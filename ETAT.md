@@ -8,22 +8,22 @@ Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. I
 
 ## En bref
 
-Les cinq étapes acceptées de la feuille de route (0.14 à 0.18) sont codées et couvertes par des tests hors jeu. Les objectifs d’écart avec WoWSims ne sont pas atteints : c’est le travail en cours. L’étape suivante hors moteurs est un essai sur le client, que personne n’a encore fait.
+Les cinq étapes acceptées de la feuille de route (0.14 à 0.18) sont codées et couvertes par des tests hors jeu. L’objectif d’écart avec WoWSims est atteint pour le Voleur ; il ne l’est pas pour le Chasseur ni le Paladin, c’est le travail en cours. L’étape suivante hors moteurs est un essai sur le client, que personne n’a encore fait.
 
 ## Mesures
 
 <!-- mesures:debut -->
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 28 | 0,55 % | 1,49 % | 0,30 % | — | 0,48 % | 1,29 % | — |
+| Voleur | 28 | 0,25 % | 0,86 % | 0,30 % | — | 0,15 % | 0,39 % | — |
 | Chasseur | 35 | 0,91 % | 2,67 % | 0,50 % | 2,16 DPS | 1,47 % | 4,73 % | 1,04 % |
-| Paladin | 13 | 0,86 % | 2,68 % | 0,50 % | 3,66 DPS | 0,92 % | 1,70 % | 0,70 % |
+| Paladin | 13 | 1,06 % | 2,73 % | 0,50 % | 3,04 DPS | 0,86 % | 1,16 % | 0,89 % |
 
 Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,30 %.
 
-Pires cas à une cible : unsealed_wrath bis 180 s avec buffs +2,68 % ; sv_weave bis 180 s avec buffs -2,67 % ; sv_weave weapon 180 s avec buffs -2,38 % ; sv_melee pre 45 s avec buffs -1,90 % ; sv_weave pre 180 s avec buffs -1,81 %.
+Pires cas à une cible : unsealed_wrath pre 45 s avec buffs -2,73 % ; sv_weave bis 180 s avec buffs -2,67 % ; sv_weave weapon 180 s avec buffs -2,38 % ; unsealed_wrath no_chest 180 s avec buffs -2,27 % ; sv_melee pre 45 s avec buffs -1,90 %.
 
-Pires changements de pièce (modèle contre référence, DPS) : unsealed_wrath no_chest -36,7 contre -28,1 ; mm no_chest -31,1 contre -26,2 ; holy_shock no_chest -6,4 contre -10,7 ; sv_weave no_chest -36,4 contre -40,6.
+Pires changements de pièce (modèle contre référence, DPS) : unsealed_wrath no_chest -35,2 contre -28,1 ; mm no_chest -31,1 contre -26,2 ; holy_shock no_chest -6,4 contre -10,7 ; sv_weave no_chest -36,4 contre -40,6.
 
 Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, hors jeu, Lua 5.1.
 <!-- mesures:fin -->
@@ -49,10 +49,10 @@ Par ordre de priorité. Chaque point donne la mesure qui le justifie et par où 
 
 <!-- taches:debut -->
 1. **Essai sur le client.** Rien n’a tourné en jeu depuis la 0.13 : rendu des vues Tenue, Combat et Bilan, `C_DamageMeter` réel (dégâts du familier, identifiants de session, valeurs protégées), temps de calcul de Tenue, coût des réévaluations de rotation toutes les 0,25 s. Installer l’archive sur un client de test, suivre la liste de contrôle de `tests/README.md`.
-2. **Paladin Vindicte.** Phase 1 à +2,7 %, torse retiré −36,7 DPS contre −28,1. Commencer par `python tests/detail.py unsealed_wrath bis 180 1`.
-3. **Chasseur hybride**, −1,8 à −2,7 % : environ 4 % de coups de mêlée en moins que la référence, Entailles lacérantes qui perdent leurs dégâts restants à chaque renouvellement, Tir visé trop fréquent. `python tests/detail.py sv_weave pre 180 1` et `../bin/trace sv_weave default`.
-4. **Voleur**, 0,55 % contre 0,30 % visé : les profils Death Mark restent entre −0,7 et −1,5 %. `python tests/check.py 1000 7 --detail`.
-5. **Chasseur en mêlée**, −1,1 à −1,9 %, et −4,7 % à huit cibles ; **Précision torse retiré**, −31,1 DPS contre −26,2.
+2. **Chasseur hybride**, −1,8 à −2,7 % : environ 4 % de coups de mêlée en moins que la référence (40,5 contre 42,1 par combat) et Tir visé trop fréquent. Les Entailles lacérantes sont hors de cause : la référence remplace aussi le saignement à chaque Morsure de la mangouste. `python tests/detail.py sv_weave pre 180 1` et, depuis `.ref/forever`, `../bin/trace sv_weave default Casting`.
+3. **Paladin Vindicte pré-raid**, environ −1 %, et −2,7 % sur 45 s : coups blancs 2 % trop faibles avec l’arme pré-raid (Destiny) alors qu’ils sont exacts en Phase 1 ; Sceau de piété à 44 DPS contre 50. Torse retiré −35 DPS contre −28. `python tests/detail.py unsealed_wrath pre 180 1`, puis compter les issues des coups blancs avec `../bin/trace unsealed_wrath default "Tag: 14}"`.
+4. **Chasseur en mêlée**, −1,1 à −1,9 %, et −4,7 % à huit cibles ; **Précision torse retiré**, −31 DPS contre −26.
+5. **Voleur, objectif atteint** (0,25 % pour 0,30 % visé). Restent : Death Mark BiS sans raid à +0,9 %, la Furie-des-vents des profils Death Mark (84 DPS contre 89), et un biais d’environ +2 DPS sur un Deathbringer en main gauche avec Croisé (+2,5 ± 1,4 contre −0,3 sur 8 000 combats).
 6. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
 7. **Multicible.** Techniques de zone des familiers ; renforts temporaires et pause n’ont pas de référence.
 8. **Plus tard**, hors périmètre accepté : Guerrier et Mage (0.19), stabilisation et diffusion (1.0).

@@ -85,6 +85,19 @@ Horion : arme remplacée +27,0 DPS contre +24,2, bijou retiré −5,9 contre −
 - **Chasseur.** Les tirs repartent à l’instant où leur recharge se termine ; seule la Morsure de serpent attend le regard suivant. Précision avec buffs : +1,9 → +0,7 %.
 - **Banc.** `RS_VARIATION=5` dans `tools/class_bench.go` et `tests/varied_check.py` comparent les 48 cas à durée variable.
 
+### 20 décembre 2026 • Voleur à l’objectif, Vindicte, état des lieux
+
+| Classe | Une cible | Maximum | Changements de pièce | Plusieurs cibles | Durée 180 ± 5 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur | 0,55 → 0,25 % | 0,86 % | — | 0,48 → 0,15 % | — |
+| Chasseur | 0,91 % | 2,67 % | 2,2 DPS | 1,47 % | 1,04 % |
+| Paladin | 0,86 → 1,06 % | 2,73 % | 3,7 → 3,0 DPS | 0,92 → 0,86 % | 0,70 → 0,89 % |
+
+- **Voleur.** Dans la référence, Garrot, Rupture et Marque de mort touchent comme des techniques de la main droite : poisons et effets d’arme peuvent suivre. Le modèle ne le faisait pas pour le Garrot ni pour la Marque de mort ; il manquait deux applications de Poison mortel par combat aux profils Death Mark. L’objectif de 0,30 % est atteint.
+- **Paladin Vindicte.** Une frappe de Furie-des-vents ou une attaque supplémentaire ne stocke ni ne consomme d’Écho (Colère descellée). Le choix du sceau suit `default.apl` : Autorité après un coup sous Piété ou quand il ne reste ni sceau ni Écho complet, Piété après trois Échos d’Autorité, Frappe sacrée avant les sceaux. Phase 1 : +2,7 → +1,0 %. Les cas pré-raid glissent d’environ +0 à −1 % : la Furie-des-vents ne gonfle plus les Échos, ce qui découvre des coups blancs 2 % trop faibles avec l’arme pré-raid. La moyenne du Paladin recule donc de 0,86 à 1,06 %, l’erreur sur les changements de pièce passe de 3,7 à 3,0 DPS.
+- **Contrôles rendus indépendants du tirage.** Trois vérifications tenaient à la graine : arrêt du survol à 200 combats (`tests/captures.lua`), ligne de duo de l’infobulle (`tests/planner.lua`), et dans `tools/package.py` le classement « incertain » d’un Deathbringer en main gauche avec Croisé. Ce dernier cache un biais possible d’environ +2 DPS, consigné dans l’état des lieux.
+- **Reprise par un tiers.** [ETAT.md](ETAT.md) donne l’état, les mesures, les tâches et la marche à suivre. `tools/setup_reference.sh` reconstruit le banc ; `tools/trace.go`, `tools/trace_test.go` et `tests/detail.py` servent au diagnostic.
+
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

@@ -150,6 +150,8 @@ function I:useStrike(id)
   self.garroteUntil=snap(t+c.garroteDur);self.garroteNext=snap(t+c.garrotePeriod)
   self:addCP(1)
   if c.initiative>0 and random()<c.initiative then self:addCP(1) end
+  -- A landed main-hand special in the reference (garrote.go): poisons and weapon procs can follow.
+  self:afterMeleeLanded("mh",true)
  elseif finish[id] then
   local cp=self.cp
   self:applyFinisher(cp)
@@ -170,7 +172,8 @@ function I:useStrike(id)
    self.exposeUntil=snap(t+30)
    if cp==5 then self:addCP(c.talents.ImprovedExposeArmor or 0) end
   end
-  if id==1325758 then self:raidProcs("mh",true) else self:afterMeleeLanded("mh",true) end
+  -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
+  self:afterMeleeLanded("mh",true)
  elseif muti then
   self:addCP(2)
   local mult=c.opportunity*(self.dpUntil>t and 1.5 or 1)*self:eureka()

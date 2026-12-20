@@ -70,7 +70,8 @@ if kind=="ROGUE" then
  assert(near(dps(eight,"Instant Poison"),dps(two,"Instant Poison"),.10) and near(dps(eight,"Deadly Poison"),dps(two,"Deadly Poison"),.10))
  -- A build without the talent gains nothing from a second target beyond area consumables.
  local muti,both=run(1),run(1,{count=2})
- assert(not both.abilities["Blade Flurry"] and both.dps-muti.dps<12 and both.dps>=muti.dps)
+ -- Sixty fights: the breath's extra rolls shift the random stream by a few DPS either way.
+ assert(not both.abilities["Blade Flurry"] and math.abs(both.dps-muti.dps)<12)
  -- Reinforcements present during the opening window only: part of the full-time gain.
  local early=run(3,{count=2,addStart=0,addEnd=20})
  assert(dps(early,"Blade Flurry")>0 and dps(early,"Blade Flurry")<dps(two,"Blade Flurry")*.75)

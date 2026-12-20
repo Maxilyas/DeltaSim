@@ -45,7 +45,11 @@ local function swing(f,name,bonus)
  if dealt>0 then
   if not extra and f.onCast then crusader(f,w.speed) end
   f.debuff=f.t+40
-  if f.sealUntil>f.t then
+  if f.sealUntil>f.t and extra then
+   -- A Windfury Totem strike or an item's extra attack can trigger the active seal, but it neither
+   -- stores nor uses an Echo (talents_retribution.go, EV-0136).
+   sealHit(f,f.seal,false,extra)
+  elseif f.sealUntil>f.t then
    if f.echoUntil<=f.t then f.echoes=0 end
    local saved=f.echoSeal~=f.seal and f.echoes or 0
    local old=f.echoSeal
@@ -136,9 +140,21 @@ local function act(f)
  end
  local idle
  local swap
- if f.twist and f.echoUntil>t and f.echoSeal==f.seal then
-  if f.seal=="command" and f.echoes>=3 and f.judge>=swingDue+1.5 then swap="righteous"
-  elseif f.seal=="righteous" and f.echoes>=1 then swap="command" end
+ if f.twist then
+  -- default.apl, Unsealed Wrath without a weapon swap. Seal of Command returns once a swing under
+  -- Righteousness has stored its Echo, or when neither seal nor a full Echo is left. Seal of
+  -- Righteousness follows three stored Echoes of Command, and while Command is still up only if
+  -- Judgement stays on cooldown past the next swing and a global cooldown. Holy Strike comes first.
+  local up=f.sealUntil>t
+  local command,righteous=up and f.seal=="command",up and f.seal=="righteous"
+  local stored=f.echoUntil>t and f.echoes or 0
+  local echoC=f.echoSeal=="command" and stored or 0
+  local echoR=f.echoSeal=="righteous" and stored or 0
+  local toSwing=swingDue-t
+  local ending=f.sealUntil-t<=toSwing
+  if not command and (echoR>=1 or not righteous and echoC<3) then swap="command"
+  elseif not righteous and echoC>=3 and (not command or f.judge-t>=toSwing+1.5) then swap="righteous" end
+  need=false
  end
  local finish=t>=f.duration*.80 and t>=f.hammer and not f.O.noHammer
  local gcd=1.5
