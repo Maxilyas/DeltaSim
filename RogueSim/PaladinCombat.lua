@@ -78,11 +78,13 @@ local function judgement(f,swift)
  local rank=f.T.sanctifiedJudgement or 0
  if rnd()<rank/3 then f:manaGain(cost*.20*rank) end
  if f.seal=="command" then
-  -- A main-hand melee special in the reference: it can miss and be dodged (seal_of_command.go).
-  local hit=holy(f,"Judgement of Command",(178+48*rnd()+.429*f.sp)*f.improved,.429,"special")
+  -- Half of the stunned amount, 339 to 373 at level 60. A melee special with no active defense in the
+  -- reference: it rolls to hit and to crit on the melee table and is never dodged (seal_of_command.go).
+  local hit=holy(f,"Judgement of Command",(169.5+17*rnd()+.429*f.sp)*f.improved,.429,"undodgeable")
   if hit>0 then f:proc("mh",false,false) end
  else
-  holy(f,"Judgement of Righteousness",(187+16*rnd()+.429*f.sp)*f.improved,.429,"undodgeable",-2*(f.T.conviction or 0))
+  -- 170 to 187 at level 60. The tooltip's 186 to 203 are the points of level 65, the rank's last level.
+  holy(f,"Judgement of Righteousness",(170+17*rnd()+.429*f.sp)*f.improved,.429,"undodgeable",-2*(f.T.conviction or 0))
  end
  if not swift then f.judge=f.t+f.judgementCD;f.judgedAt=f.t end
  return true
@@ -116,7 +118,8 @@ local function ground(f)
 end
 local function strike(f)
  local w=f.p.mh
- local base=.50*(f:weapon(w,w.two and 3.3 or 2.4)+97+24*rnd()+.429*f.sp)
+ -- 81 to 105 at level 60 (97 to 121 at level 65).
+ local base=.50*(f:weapon(w,w.two and 3.3 or 2.4)+81+24*rnd()+.429*f.sp)
  local dmg=holy(f,"Holy Strike",base*(f.T.sacredArbiter and 1.20 or 1),.429,"special")
  if dmg>0 then
   if f.T.sacredArbiter then f.debuff=f.t+40 end
@@ -127,7 +130,8 @@ end
 local function hammer(f)
  local cast=max(0,1-.2*(f.T.championOfTheLight or 0))
  f.hammer=f.t+cast+6
- f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",504+60*rnd()+.429*s.sp,.429,"undodgeable") end)
+ -- 474 to 522 at level 60.
+ f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",474+48*rnd()+.429*s.sp,.429,"undodgeable") end)
 end
 -- holy_shock.apl: Divine Favor goes out as soon as Holy Shock is off cooldown, paid for or not,
 -- and waits for the next Holy Shock.
@@ -209,7 +213,7 @@ local function act(f)
  elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(ground565) then ground(f)
  elseif not f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=.10*f.p.mana and f.mana>=ground565 then idle=true
  elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then
-  holy(f,"Exorcism",505+60*rnd()+.429*f.sp,.429)
+  holy(f,"Exorcism",475+54*rnd()+.429*f.sp,.429) -- 475 to 529 at level 60
   f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
  -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.
  -- At low mana the cheaper spell is then cast as soon as it can be paid for.
@@ -217,8 +221,10 @@ local function act(f)
  local nextAction
  if idle then
   -- Waiting is not a global cooldown: wake exactly when a cooldown ends, and after a reaction
-  -- time when the spell that is ready cannot be paid for.
-  nextAction=t+.25
+  -- time when the spell that is ready cannot be paid for. The reaction is drawn at each look, 150 to
+  -- 350 ms (core/gcd.go): a fixed 250 ms would put every out-of-mana cast on one grid, where a seal's
+  -- 30 s end at the very instant a Judgement of 7.5 s comes up.
+  nextAction=t+(f.useShock and .15+.2*rnd() or react)
   for _,v in ipairs({f.judge,f.strike,f.shock,f.consecrate,f.exorcism,f.judgedAt+react}) do if v>t then nextAction=min(nextAction,v) end end
  else
   f.gcd=t+gcd
