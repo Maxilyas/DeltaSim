@@ -133,7 +133,7 @@ local function act(f)
  if judged and not f.useShock and t>=f.gcd then gcd=.10
  elseif t<f.gcd then
   gcd=f.gcd-t
- elseif (f.useShock or f:targets()>1) and not f.O.noConsecration and t>=f.consecrate and f:spend(565*f.conduit*f.cost) then ground(f)
+ elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(565*f.conduit*f.cost) then ground(f)
  elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f)
  elseif need and change(f,swap or f.primary) then
   -- Refresh before the next swing.

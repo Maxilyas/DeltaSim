@@ -661,7 +661,7 @@ function Iter:procDamage(pr)
 			if def.school == "Physical" then dmg = (dmg + self.flatPhysical) * self:armor() end
 		end
 		r[outcome] = r[outcome] + 1
-		if outcome ~= "miss" and outcome ~= "dodge" then r.dmg = r.dmg + dmg; if def.school=="Physical" then self:storeMark(dmg,false) end end
+		if outcome ~= "miss" and outcome ~= "dodge" then r.dmg = r.dmg + dmg; if def.school=="Physical" then self:storeMark(dmg,false,true) end end
 	end
 	-- Damage over time: reapplying refreshes the duration and keeps the tick grid.
 	local dot = def.dot
@@ -678,7 +678,7 @@ function Iter:procDamage(pr)
 				local rr = record(it, pr.label)
 				rr.ticks = rr.ticks + 1
 				rr.dmg = rr.dmg + tick -- bleeds ignore armor
-				if def.school=="Physical" then it:storeMark(tick,false) end
+				if def.school=="Physical" then it:storeMark(tick,false,true) end
 				ev.t = snap(it.t + dot.period)
 				if ev.t > d.untilT + 1e-9 then ev.t = huge end
 			end)

@@ -46,7 +46,7 @@ function F:armor()
  return max(.25,5500/(5500+armor))
 end
 -- 'tick' already landed on application. 'pulse' checks spell hit every tick.
-function F:hit(name,amount,mode,school,extra,critMult)
+function F:hit(name,amount,mode,school,extra,critMult,missMod)
  local p=self.p
  local r=self:record(name)
  local periodic=mode=="tick" or mode=="pulse" or mode=="bleed" or mode=="petTick"
@@ -65,7 +65,7 @@ function F:hit(name,amount,mode,school,extra,critMult)
  if mode=="petSpell" or mode=="petTick" then
   miss=mode=="petTick" and 0 or max(0,(diff>=3 and 17 or 4+diff)-p.rangedHit*17/8);crit=2*(p.talents.ferocity or 0)
  elseif magic then
-  miss=mode=="tick" and 0 or max(0,(diff>=3 and 17 or 4+diff)-p.spellHit-self.hitBuff-self.sh-(school=="Holy" and ((p.stats.holyHit or 0)+4*(p.talents.divinePrecision or 0)) or 0))
+  miss=mode=="tick" and 0 or max(0,(diff>=3 and 17 or 4+diff)+(missMod or 0)-p.spellHit-self.hitBuff-self.sh-(school=="Holy" and ((p.stats.holyHit or 0)+4*(p.talents.divinePrecision or 0)) or 0))
   crit=p.spellCrit+self.crit
  elseif mode=="critOnly" then crit=p.crit+self.crit-diff-(diff==3 and 1.8 or 0)
  elseif mode~="always" then

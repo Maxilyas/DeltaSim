@@ -132,7 +132,8 @@ local function hawk(f)
  f:at(peck,f.t+.5,peck)
 end
 local function extra(f,name,bonus)
- local dmg=f:hit(name,f:weapon(f.p.mh,nil,bonus),"white")
+ -- The totem's strike is a main-hand special: no glancing blow, no dual-wield penalty (buffs/drivers.go).
+ local dmg=f:hit(name,f:weapon(f.p.mh,nil,bonus),name=="Windfury" and "special" or "white")
  if dmg>0 then f:proc("mh",true,true) end
 end
 local function melee(f,off)
@@ -143,7 +144,8 @@ local function melee(f,off)
   f.raptor=f.t+6
   dmg=f:hit("Raptor Strike",f:weapon(w)+70,"special",nil,f.savage,1+(1+f.edge)^2)
  else
-  dmg=f:hit(off and "Off Hand" or "Main Hand",f:weapon(w)*(off and .5*(1+.10*(f.T.predatorsEdge or 0)) or 1),off and "oh" or "white",nil,0,2+f.edge)
+  -- Predator's Edge raises the critical damage of melee abilities (spell modifier 15), not of auto attacks.
+  dmg=f:hit(off and "Off Hand" or "Main Hand",f:weapon(w)*(off and .5*(1+.10*(f.T.predatorsEdge or 0)) or 1),off and "oh" or "white")
   if f.melee and dmg>0 and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
  end
  landed(f,dmg,off and "oh" or "mh",not strike)
@@ -156,13 +158,38 @@ local function swingOH(f)
  melee(f,true)
  f:at("off",f.t+f.p.oh.speed/(f.p.hasteMult*f.speed*(f.t<f.quick and 1.30 or 1)),swingOH)
 end
+local volley
+-- Rank 3 (14317 / 14315 / 1334709). The trap arms after 0.8 s and is checked every 0.4 s (traps.go).
+local function explosive(f)
+ local T=f.T
+ local r=f:record("Explosive Trap");r.casts=r.casts+1
+ local m=1+.15*(T.cleverTraps or 0)
+ local miss=-8.5*(T.survivalTactics or 0)
+ local delay=.8+.4*rnd()+(rnd()<.24 and .4 or 0)
+ f:at("blast",f.t+delay,function(s)
+  for i=1,s:targets() do
+   s:hit("Explosive Trap",(236.2*(1+.2445*(rnd()-.5))+.10*s.rap)*m,"spell","Fire",0,nil,miss)
+   r.casts=r.casts-1
+  end
+  s:dot("blastArea",10,2,function(z)
+   for i=1,z:targets() do z:hit("Explosive Trap",33*m,"tick","Fire",-200) end
+  end)
+ end)
+end
 local function closeSkill(f)
  local t,T,w=f.t,f.T,f.p.mh
  local norm=w.two and 3.3 or w.type=="Dagger" and 1.7 or 2.4
- if not f.O.noTrap and t>=f.trap and f:spend(245*math.max(0,1-.30*(T.resourcefulness or 0)-.20*(T.survivalistsDiscipline or 0))) then
-  f.trap=t+30-((f.p.sets[2101] or 0)>=3 and 3 or 0)
+ local n=f:targets()
+ -- Resourcefulness lowers the cost of traps, Survivalist's Discipline their shared cooldown.
+ local trapCost=1-.30*(T.resourcefulness or 0)
+ local trapCD=30*(1-.20*(T.survivalistsDiscipline or 0))-((f.p.sets[2101] or 0)>=3 and 3 or 0)
+ if n>=2 and not f.O.noTrap and t>=f.trap and f:spend(520*trapCost) then
+  f.trap=t+trapCD;explosive(f)
+ elseif n>=5 and f.p.bow and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
+ elseif not f.O.noTrap and t>=f.trap and f:spend(245*trapCost) then
+  f.trap=t+trapCD
   local r=f:record("Immolation Trap");r.casts=r.casts+1
-  if rnd()*100<max(0,17-f.p.spellHit-5*(T.survivalTactics or 0)) then r.miss=r.miss+1
+  if rnd()*100<max(0,17-f.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1
   else
    f:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",-200) end)
   end
@@ -190,7 +217,7 @@ local function cast(f,name,seconds,bonus,cost)
   if s:spend(cost*s.cost) then shot(s,name,bonus,true) end
  end)
 end
-local function volley(f)
+function volley(f)
  local delay=1/f.p.hasteMult
  local r=f:record("Volley");r.casts=r.casts+1
  f.volley=f.t+30;f.casting=f.t+6*delay;f.channelEnd=f.casting
@@ -228,7 +255,7 @@ local function priority(f)
   f.secondSting=true;sting(f,false);shoot(f);f:at("shoot",t+1.8,shoot)
  elseif f.melee and not (f.p.bow and t<2.8) then
   if not closeSkill(f) then gcd=1.5 end
- elseif n>=4 and not f.melee and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
+ elseif n>=(f.weave and 5 or 4) and not f.melee and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
  elseif (n>1 and not f.O.noMulti or n==1 and f.O.multi) and not f.melee and f.multi<=t and f.mana>=239*f.cost then
   cast(f,"Multi-Shot",.5,9,239);f.multi=f.casting+6-f.setCD;f.aimed=f.multi
  elseif not f.O.noSting and f.stung<=t and f:spend(230*f.cost) then sting(f,false)

@@ -75,13 +75,17 @@ function I:pay(id)
 end
 function I:eureka() return self.eurekaUntil>self.t and 1.1 or 1 end
 function I:bleedBonus() return self.hemoUntil>self.t and 1.4 or 1 end
-function I:storeMark(dmg,bleed)
- -- Blade Flurry copies one landed melee hit. Identical armor on the second
- -- target, no recursion into poisons, echoes, combo points or other triggers.
- if not bleed and self.bfUntil>self.t and E.Targets(self.c.encounter,self.t)>1 then
+-- Blade Flurry copies one landed melee hit, white or special, onto the next target
+-- (talents_combat.go). Identical armor there, no recursion into poisons, combo points
+-- or other triggers. Item damage procs and periodic damage are not melee hits.
+function I:flurry(dmg)
+ if self.bfUntil>self.t and E.Targets(self.c.encounter,self.t)>1 then
   local r=record(self,"Blade Flurry")
   r.hits=r.hits+1;r.dmg=r.dmg+dmg
  end
+end
+function I:storeMark(dmg,bleed,proc)
+ if not bleed and not proc then self:flurry(dmg) end
  if self.markUntil<=self.t then return end
  local cp,c=self.markCP,self.c
  local cap=(156+245*cp+0.04*cp*self:ap())*(1+(c.sheetCrit+self.buffCrit)/100)*c.markMult*1.5
@@ -98,6 +102,14 @@ function I:raidProcs(hand,special,noWind)
    r.dmg=r.dmg+65*c.magicTaken*(crit and 1.5 or 1)
    if crit then r.crits=r.crits+1 else r.hits=r.hits+1 end
   else r.miss=r.miss+1 end
+  -- The breath is a cone: every other target rolls its own hit and crit.
+  for j=2,E.Targets(c.encounter,self.t) do
+   if random()>=self:spellMiss() then
+    local crit=random()<self:spellCrit()
+    r.dmg=r.dmg+65*c.magicTaken*(crit and 1.5 or 1)
+    if crit then r.crits=r.crits+1 else r.hits=r.hits+1 end
+   else r.miss=r.miss+1 end
+  end
  end
  if c.wind and not noWind and (hand=="mh" or special) and self.t>=self.windReady and random()<.20 then
   self.windReady=snap(self.t+.1)
@@ -105,7 +117,10 @@ function I:raidProcs(hand,special,noWind)
   local result=self:rollSpecial(c.mhTable,c.mhCritBonus)
   r[result]=r[result]+1
   if result=="hits" or result=="crits" then
-   r.dmg=r.dmg+(self:weaponDamage(c.mh)+246/14*c.mh.speed+self.flatPhysical)*self:armor()*(result=="crits" and 2 or 1)
+   local dmg=(self:weaponDamage(c.mh)+246/14*c.mh.speed+self.flatPhysical)*self:armor()*(result=="crits" and 2 or 1)
+   r.dmg=r.dmg+dmg
+   -- A main-hand special for Blade Flurry, but Death Mark's store leaves it out (death_mark.go).
+   self:flurry(dmg)
    self:afterMeleeLanded("mh",true,nil,"windfury")
   end
  end
