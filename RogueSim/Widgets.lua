@@ -280,7 +280,7 @@ function S.Draw()
  S.lastDrawError=err
  if not ok then
   if not recovered then S.frame:Hide() end
-  print("|cffff948bRogueSim|r  "..tostring(err))
+  print("|cffff948bDeltaSim|r  "..tostring(err))
  end
 end
 function S.open()
@@ -322,7 +322,7 @@ function S.paintRoll(roll)
  local ok,err=pcall(renderRoll,roll)
  if not ok then
   if S.rollFrame then S.rollFrame:Hide() end
-  if S.rollError~=err then print("|cffff948bRogueSim|r "..tostring(err)) end
+  if S.rollError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
  end
  S.rollError=err
 end

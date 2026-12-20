@@ -1,6 +1,10 @@
-# RogueSim 0.13.0 • WoW Forever
+# DeltaSim 0.18.0 • WoW Forever
 
-RogueSim détecte la classe du personnage de niveau 60 à la connexion. Ouvre **/rsim** hors combat. Les changements restent dans la fiche de l’addon. Ils ne modifient ni les pièces portées ni les talents en jeu.
+[Plan et journal](ROADMAP.md) · [Rapport des simulations](VALIDATION.md)
+
+Le titre devient **DeltaSim**. Le dossier technique reste `RogueSim` pour conserver les sauvegardes. Remplace ce dossier lors des mises à jour. Les commandes `/rsim` et `/roguesim` restent disponibles.
+
+DeltaSim détecte la classe du personnage de niveau 60 à la connexion. Ouvre **/dsim** hors combat. Les changements restent dans la fiche de l’addon. Ils ne modifient ni les pièces portées ni les talents en jeu.
 
 | Classe | Mesure | Profils |
 | --- | --- | --- |
@@ -20,7 +24,7 @@ Les deux classes démarrent en **DPS**. Les calculs se font dans WoW, sans conne
 
 **Périmètre** — Simulation monocible de dos au niveau 60. Les priorités, déplacements, la régénération, le comportement du familier et certains effets d’objets sont des approximations des règles de Forever. Les catalogues incluent aussi des pièces dont les effets spéciaux et bonus d’ensemble ne sont pas tous simulés. Les effets identifiés comme partiels sont signalés. Les combats à plusieurs cibles, la survie, les soins, les blocages subis et les changements d’arme pendant le combat ne sont pas couverts. Les résultats des 48 scénarios, des 19 essais de familiers et les écarts sur les changements de pièce figurent dans [VALIDATION.md](VALIDATION.md).
 
-**Mode rapide** — **/rsim ep** active le calcul par poids fixes des statistiques permanentes. Dans ce mode, **/rsim profils** permet de choisir les coefficients WoWSims et les effets temporaires sont exclus du score. Un EP correspond au poids d’un point d’agilité pour le Chasseur ou de puissance d’attaque pour le Paladin. **/rsim dps** revient à la simulation. La préférence est enregistrée par personnage.
+**Mode rapide** — **/dsim ep** active le calcul par poids fixes des statistiques permanentes. Dans ce mode, **/dsim profils** permet de choisir les coefficients WoWSims et les effets temporaires sont exclus du score. Un EP correspond au poids d’un point d’agilité pour le Chasseur ou de puissance d’attaque pour le Paladin. **/dsim dps** revient à la simulation. La préférence est enregistrée par personnage.
 
 ## Voleur
 
@@ -28,11 +32,11 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 ### Démarrage
 
-1. Décompresse **RogueSim-0.13.0.zip** dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
-2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton Voleur puis tape **/rsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
+1. Décompresse **DeltaSim-0.18.0.zip** dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
+2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton Voleur puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.
-5. La **miniature encadrée de turquoise** montre l’enchantement. Les listes d’enchantements, de pierres et d’huiles affichent leurs icônes. La **coche violette** repère un emplacement modifié. Survole une pièce pour lire son infobulle WoW. Pour une pièce simulée, RogueSim affiche aussi l’infobulle de la pièce réellement portée dans cet emplacement. Par exemple, si tu remplaces l’anneau 2, la comparaison montre uniquement l’anneau 2 porté. Si les données tardent à charger, une description locale prend le relais.
+5. La **miniature encadrée de turquoise** montre l’enchantement. Les listes d’enchantements, de pierres et d’huiles affichent leurs icônes. La **coche violette** repère un emplacement modifié. Survole une pièce pour lire son infobulle WoW. Pour une pièce simulée, DeltaSim affiche aussi l’infobulle de la pièce réellement portée dans cet emplacement. Par exemple, si tu remplaces l’anneau 2, la comparaison montre uniquement l’anneau 2 porté. Si les données tardent à charger, une description locale prend le relais.
 
 Fais glisser le modèle pour le tourner. La molette zoome et le clic droit sur le modèle recentre la vue. L’apparence vient du personnage en jeu. Le choix de race dans Modèles affecte le calcul. Les emplacements sans représentation visuelle, les effets cosmétiques et les objets non chargés peuvent rester invisibles.
 
@@ -49,7 +53,7 @@ Fais glisser le modèle pour le tourner. La molette zoome et le clic droit sur l
 La première ouverture et le retour au personnage utilisent les conditions de raid choisies pour le simulateur. La préparation est une hypothèse de combat. Elle peut différer des effets présents en jeu.
 
 - **9 buffs et 11 consommables** du jeu de référence WoWSims, avec une pierre à aiguiser élémentaire sur chaque arme compatible.
-- **Poison instantané VI et Poison mortel IV**. Pour Mutilate et Combat Venom, le poison instantané va en main droite. Pour les autres modèles, le poison mortel va en main droite. Les choix explicites de la commande `/rsim poison` ont priorité.
+- **Poison instantané VI et Poison mortel IV**. Pour Mutilate et Combat Venom, le poison instantané va en main droite. Pour les autres modèles, le poison mortel va en main droite. Les choix explicites de la commande `/dsim poison` ont priorité.
 - Par défaut, boss niveau 63 de dos, 3 731 d’armure, durée 180 ± 5 secondes et 200 combats. Les affaiblissements par défaut sont Fracasser armure, Malédiction de témérité, Malédiction des éléments et Don d’Arthas.
 - **Préparation** permet de personnaliser ou désactiver chaque effet. **Tout retirer** vide aussi les poisons et les pierres. **Appliquer le raid** rétablit le préréglage. Les paramètres de cible et de durée sont dans **Combat**.
 
@@ -59,11 +63,11 @@ Le nombre principal est le DPS de la fiche actuelle. Après une modification, la
 
 Une première estimation apparaît après 20 combats pour les séries de 60 ou plus. Les douze derniers résultats de la session sont réutilisables. **Nouvelle série** renouvelle le tirage aléatoire et vide ce cache. Dans **Combat**, le bouton **Calcul** alterne entre 3, 5 et 8 ms de travail visé par image. Choisis 3 ms pour privilégier la fluidité ou 8 ms pour terminer plus vite. Le calcul s’arrête si tu entres en combat.
 
-Dans **Dégâts**, chaque source est accompagnée d’une icône. Les coups blancs affichent les armes de ta fiche. Survole une ligne pour voir son détail. RogueSim demande l’icône du sort ou de l’objet au client WoW et utilise une texture de secours si elle est indisponible.
+Dans **Dégâts**, chaque source est accompagnée d’une icône. Les coups blancs affichent les armes de ta fiche. Survole une ligne pour voir son détail. DeltaSim demande l’icône du sort ou de l’objet au client WoW et utilise une texture de secours si elle est indisponible.
 
 ## Améliorer
 
-Ouvre **/rsim up** hors combat. Les comparaisons partent de ton équipement porté en jeu et reprennent les talents, la rotation et la préparation de ta fiche. **Essayer** applique le choix dans le simulateur et conserve tes autres essais. Le DPS de la fiche peut donc différer du classement si tu as modifié d’autres emplacements. **Revenir à mon personnage** rétablit la référence.
+Ouvre **/dsim up** hors combat. Les comparaisons partent de ton équipement porté en jeu et reprennent les talents, la rotation et la préparation de ta fiche. **Essayer** applique le choix dans le simulateur et conserve tes autres essais. Le DPS de la fiche peut donc différer du classement si tu as modifié d’autres emplacements. **Revenir à mon personnage** rétablit la référence.
 
 - **Contenu sorti** est actif par défaut pour les améliorations, les enchantements, les favoris et **Où aller ?**. Il retient les phases confirmées jusqu’à la phase active de WoWSims Forever. Une instance apparaît si elle propose au moins un objet de cette sélection. Les compteurs sont calculés avant les autres filtres.
 - Clique sur **Contenu sorti** puis **Tout le contenu** pour inclure aussi les phases futures et inconnues. Le choix est mémorisé par personnage. Un clic droit sur ce filtre ou **Effacer** rétablit le contenu sorti. Les favoris masqués restent enregistrés. **Duos**, les comparaisons des sacs et les infobulles de butin restent utilisables quelle que soit la phase.
@@ -85,39 +89,39 @@ La base indique au moins une provenance pour 3 076 des 4 132 objets. La phase su
 
 Dans **Combat**, sélectionne **Raid** (180 ± 5 s, niveau 63), **Donjon** (45 s, niveau 62), **Trash** (15 s, niveau 60) ou **Burst** (30 s, niveau 63). Les boutons conservent l’armure et les affaiblissements et remettent la cible sur le type générique. Tous les scénarios restent monocibles.
 
-**Suivre ma cible hors combat** est facultatif. Pour les créatures de niveau 60 à 63, RogueSim reprend le niveau et le type reconnus par le client. Les données des rencontres incluent Onyxia, Umbrinoth et trois créatures associées. Le suivi reprend leurs valeurs d’armure lorsqu’elles sont disponibles. Les autres cibles utilisent ton réglage manuel.
+**Suivre ma cible hors combat** est facultatif. Pour les créatures de niveau 60 à 63, DeltaSim reprend le niveau et le type reconnus par le client. Les données des rencontres incluent Onyxia, Umbrinoth et trois créatures associées. Le suivi reprend leurs valeurs d’armure lorsqu’elles sont disponibles. Les autres cibles utilisent ton réglage manuel.
 
 ## Sacs et butin
 
 ### Mode auto
 
-**Activé par défaut** pour le Voleur, le mode auto fonctionne même si RogueSim est fermé. Survole une pièce dans tes sacs, à la banque ouverte, dans le butin ou sur un lien d’objet. RogueSim ajoute ses lignes en bas de l’infobulle de WoW. Les addons qui utilisent les infobulles standard du jeu peuvent en profiter. Une interface qui remplace complètement l’infobulle peut masquer ces données.
+**Activé par défaut** pour le Voleur, le mode auto fonctionne même si DeltaSim est fermé. Survole une pièce dans tes sacs, à la banque ouverte, dans le butin ou sur un lien d’objet. DeltaSim ajoute ses lignes en bas de l’infobulle de WoW. Les addons qui utilisent les infobulles standard du jeu peuvent en profiter. Une interface qui remplace complètement l’infobulle peut masquer ces données.
 
 - Le montant signé mesure le changement de DPS par rapport à ton équipement porté en jeu. Les talents, les réglages de combat et la préparation viennent de ta fiche. Une ligne correspond à chaque emplacement compatible, y compris pour les deux mains, les bijoux et les anneaux.
 - Le nombre après **±** indique la marge statistique approximative à 95 %. Le **vert** indique un gain de DPS et le **rouge** une perte. Un écart affiché à zéro reste gris. Si la marge englobe zéro, un **?** jaune dans l’infobulle signale que le sens de l’écart reste incertain. Les mentions **Estimation** et **Calcul partiel** restent visibles. Un calcul partiel peut ignorer un effet spécial. Ouvre le détail dans **Sacs & butin** pour vérifier les limites et relancer une comparaison plus longue.
 - Garde la souris sur l’objet pour obtenir sa comparaison en priorité. Une première estimation arrive après 12 combats. Le résultat passe à 24 combats pour un grand écart net sur un seul emplacement ou à 60 dans les autres cas. Si la marge dépasse 1,5 DPS et la moitié de l’écart, le calcul se prolonge au survol jusqu’à 200 combats. À 200 combats, une marge supérieure à 0,5 DPS qui englobe zéro déclenche un dernier passage à 1 000 si tu maintiens le survol. La priorité revient aux calculs manuels et aux jets de groupe. Le mode auto se met en pause en combat.
 - Maintiens **Maj** pour lire les écarts de caractéristiques, les changements de risque de raté des techniques et les effets reconnus. Le seuil des techniques ne garantit pas que tous les coups blancs touchent. Un duo déjà simulé peut apparaître avec son gain. Une suggestion **Duo à tester** indique qu’une seconde pièce du même ensemble est disponible.
-- Le compteur indique le nombre d’objets distincts traités parmi les sacs, le butin récent et la banque ouverte. Deux exemplaires d’un même modèle avec le même suffixe partagent le résultat, même si leurs enchantements diffèrent. Les infobulles WoW conservent les liens d’origine. À la déconnexion, RogueSim conserve jusqu’à 96 comparaisons automatiques et 180 résultats du guide, terminés et sans avertissement. La reprise vérifie les conditions de simulation, les pièces, les talents et la version de l’addon.
+- Le compteur indique le nombre d’objets distincts traités parmi les sacs, le butin récent et la banque ouverte. Deux exemplaires d’un même modèle avec le même suffixe partagent le résultat, même si leurs enchantements diffèrent. Les infobulles WoW conservent les liens d’origine. À la déconnexion, DeltaSim conserve jusqu’à 96 comparaisons automatiques et 180 résultats du guide, terminés et sans avertissement. La reprise vérifie les conditions de simulation, les pièces, les talents et la version de l’addon.
 - Dans **Sacs & butin**, décoche **Mode auto** pour désactiver les calculs en arrière-plan et les lignes d’infobulle. Le réglage est conservé. La petite fenêtre des jets de groupe dispose de son propre bouton.
 
 Pour les objets donnant de la puissance d’attaque ou des dégâts des sorts contre un type de créature, l’infobulle précise si le bonus est actif. Dans **Combat**, sélectionne **Draconien** pour appliquer les 18 PA supplémentaires de Wyrmhide Spaulders. **Cible générique** applique les 12 PA et les 1,5 % de toucher qui fonctionnent contre toutes les cibles.
 
 ### Consulter les objets
 
-**Mes sacs** s’ouvre avec `/rsim sacs`. Clique sur une pièce pour la comparer à ce que tu portes. La liste lit les objets du catalogue dans le sac à dos et les sacs portés. Elle se met à jour quand tu déplaces un objet. Survole une pièce pour voir son infobulle. Cherche un nom, un emplacement ou un identifiant. Les objets absents du catalogue sont exclus.
+**Mes sacs** s’ouvre avec `/dsim sacs`. Clique sur une pièce pour la comparer à ce que tu portes. La liste lit les objets du catalogue dans le sac à dos et les sacs portés. Elle se met à jour quand tu déplaces un objet. Survole une pièce pour voir son infobulle. Cherche un nom, un emplacement ou un identifiant. Les objets absents du catalogue sont exclus.
 
-**Banque** s’ouvre avec `/rsim banque`. Ouvre d’abord ta banque en jeu. RogueSim lit les onglets personnels et de compte accessibles au personnage. La liste est vidée à la fermeture de la banque. Si un autre addon affiche hors banque un lien d’objet complet dans une infobulle WoW standard, le survol peut aussi déclencher sa comparaison.
+**Banque** s’ouvre avec `/dsim banque`. Ouvre d’abord ta banque en jeu. DeltaSim lit les onglets personnels et de compte accessibles au personnage. La liste est vidée à la fermeture de la banque. Si un autre addon affiche hors banque un lien d’objet complet dans une infobulle WoW standard, le survol peut aussi déclencher sa comparaison.
 
-**Butin récent** s’ouvre avec `/rsim butin`. Il garde en mémoire les dernières pièces reconnues dans les fenêtres de butin et les jets de groupe de cette session. Pour vérifier une pièce depuis le chat, saisis `/rsim butin ` puis insère un lien d’objet avec Maj + clic. RogueSim cherche le suffixe dans les bonus du lien Forever ou dans l’ancien champ dédié. Sur un lien abrégé, le nom anglais complet peut suffire. Par exemple, **Wanderer’s Cloak of Power** apporte 26 PA. L’enchantement de cape +3 Agilité s’applique séparément aux deux pièces si tu le portes. Si le suffixe de l’une des pièces reste illisible, la comparaison pour cet emplacement est indisponible.
+**Butin récent** s’ouvre avec `/dsim butin`. Il garde en mémoire les dernières pièces reconnues dans les fenêtres de butin et les jets de groupe de cette session. Pour vérifier une pièce depuis le chat, saisis `/dsim butin ` puis insère un lien d’objet avec Maj + clic. DeltaSim cherche le suffixe dans les bonus du lien Forever ou dans l’ancien champ dédié. Sur un lien abrégé, le nom anglais complet peut suffire. Par exemple, **Wanderer’s Cloak of Power** apporte 26 PA. L’enchantement de cape +3 Agilité s’applique séparément aux deux pièces si tu le portes. Si le suffixe de l’une des pièces reste illisible, la comparaison pour cet emplacement est indisponible.
 
 ### Pendant un jet de groupe
 
-Une petite fenêtre déplaçable s’ouvre hors combat pour les objets reconnus. Elle affiche le temps restant, le gain moyen de DPS et sa marge à 95 %. Si plusieurs jets sont ouverts, utilise les flèches. La croix ferme l’aperçu de ce jet. Tu fais ton choix de Besoin, Cupidité ou Passer avec les boutons de WoW. RogueSim ne lance aucun jet. Tu peux couper la fenêtre automatique dans **Sacs & butin**.
+Une petite fenêtre déplaçable s’ouvre hors combat pour les objets reconnus. Elle affiche le temps restant, le gain moyen de DPS et sa marge à 95 %. Si plusieurs jets sont ouverts, utilise les flèches. La croix ferme l’aperçu de ce jet. Tu fais ton choix de Besoin, Cupidité ou Passer avec les boutons de WoW. DeltaSim ne lance aucun jet. Tu peux couper la fenêtre automatique dans **Sacs & butin**.
 
 - La première estimation utilise 12 combats par configuration. La comparaison rapide passe ensuite à 60. **Affiner** prolonge le calcul sur 200 à 500 combats selon ton réglage. **Voir le détail** ouvre l’onglet complet. Le bouton **Comparer** de cet onglet utilise le nombre de combats réglé dans **Combat**.
 - **Gain probable** et **Baisse probable** indiquent que la marge exclut zéro. **Écart incertain** signifie que les simulations ne permettent pas de trancher. **À vérifier** signale une limite de calcul. Survole l’avertissement avant de conclure.
 - Si le jet démarre en combat, le calcul attend la sortie de combat et vérifie que le jet est encore ouvert. La comparaison partage le temps de calcul de RogueSim. Un nouveau test peut interrompre un calcul en cours.
-- Un partage manuel dans le chat ne déclenche pas la fenêtre. Utilise le lien d’objet avec `/rsim butin`. Le résultat mesure le DPS sur ta cible. Il ne tient pas compte des règles de distribution du groupe, de la survie, des résistances ou d’un changement futur de spécialisation.
+- Un partage manuel dans le chat ne déclenche pas la fenêtre. Utilise le lien d’objet avec `/dsim butin`. Le résultat mesure le DPS sur ta cible. Il ne tient pas compte des règles de distribution du groupe, de la survie, des résistances ou d’un changement futur de spécialisation.
 
 ### Ce que la comparaison garde fixe
 
@@ -129,7 +133,7 @@ Cette règle s’applique aux sacs, à la banque, au butin, aux jets de groupe e
 
 ## Bonus d’ensemble
 
-Survole une pièce de **Personnage** pour voir le nombre de pièces dans la simulation et les paliers modélisés. Le sélecteur montre le résultat du remplacement. Les infobulles WoW restent celles du jeu. Les lignes ajoutées par RogueSim précisent quels bonus seraient activés ou perdus. Les pièces simplement présentes dans les sacs et à la banque ne comptent pas.
+Survole une pièce de **Personnage** pour voir le nombre de pièces dans la simulation et les paliers modélisés. Le sélecteur montre le résultat du remplacement. Les infobulles WoW restent celles du jeu. Les lignes ajoutées par DeltaSim précisent quels bonus seraient activés ou perdus. Les pièces simplement présentes dans les sacs et à la banque ne comptent pas.
 
 - **Devilsaur Armor** donne 2 % de toucher lorsque les gants et les jambières sont équipés ensemble.
 - **Darkmantle Armor** donne une chance de récupérer 20 points d’énergie à partir de quatre pièces. À six pièces, 40 PA s’ajoutent au regain d’énergie. Les paliers défensifs et utilitaires à deux, trois et cinq pièces n’apportent pas de DPS dans ce modèle.
@@ -137,7 +141,7 @@ Survole une pièce de **Personnage** pour voir le nombre de pièces dans la simu
 
 ## Comparer les talents et la rotation
 
-Dans **Modèles**, choisis **Comparer les talents et rotations sur ma fiche** ou saisis `/rsim modeles`. RogueSim compare ta fiche aux sept modèles de talents de référence avec les mêmes pièces, poisons, livres de sorts, buffs et conditions de combat. Les priorités d’action sont celles des modèles WoWSims. Les armes incompatibles sont signalées. **Essayer** applique uniquement le modèle choisi à la fiche simulée. La meilleure estimation de cette liste dépend du combat et du matériel. Il reste possible de modifier un modèle à la main.
+Dans **Modèles**, choisis **Comparer les talents et rotations sur ma fiche** ou saisis `/dsim modeles`. DeltaSim compare ta fiche aux sept modèles de talents de référence avec les mêmes pièces, poisons, livres de sorts, buffs et conditions de combat. Les priorités d’action sont celles des modèles WoWSims. Les armes incompatibles sont signalées. **Essayer** applique uniquement le modèle choisi à la fiche simulée. La meilleure estimation de cette liste dépend du combat et du matériel. Il reste possible de modifier un modèle à la main.
 
 ## Ajuster la rotation
 
@@ -172,30 +176,30 @@ Les avertissements apparaissent en bas à gauche. Survole-les pour voir la liste
 
 | Commande | Fonction |
 |---|---|
-| `/rsim` ou `/roguesim` | Ouvrir ou fermer la fenêtre. Échap la ferme aussi. |
-| `/rsim read` | Revenir au personnage avec la préparation de raid. |
-| `/rsim run` | Simuler la fiche et écrire le résultat dans le chat local. |
-| `/rsim fresh` | Renouveler les tirages et recalculer le DPS. |
-| `/rsim modeles` | Comparer les talents et les rotations des modèles compatibles. |
-| `/rsim up` | Consulter les améliorations. |
-| `/rsim duos` | Tester des combinaisons de deux pièces. |
-| `/rsim enchants` | Comparer les enchantements. |
-| `/rsim favori` suivi d’un lien ou d’un ID | Ajouter ou retirer un favori. |
-| `/rsim favoris` | Retrouver la liste du personnage. |
-| `/rsim auto` | Activer ou désactiver le mode auto. |
-| `/rsim auto on` ou `/rsim auto off` | Choisir explicitement le réglage. |
-| `/rsim banque` | Consulter les pièces de la banque ouverte. |
-| `/rsim sacs` | Comparer un objet du sac à dos ou des sacs portés. |
-| `/rsim butin` | Consulter le butin récent et les jets en cours. |
-| `/rsim butin` suivi d’un lien | Comparer un objet partagé dans le chat. |
-| `/rsim poids` | Calculer les poids de la fiche. |
-| `/rsim talents` | Afficher le code des talents actuels. |
-| `/rsim talents 00530320201-3200132202012321551` | Exemple de saisie manuelle pour ton Voleur si le client ne fournit pas ses talents. |
-| `/rsim talents auto` | Revenir à la lecture automatique. |
-| `/rsim poison mh ip6` ou `/rsim poison oh dp4` | Forcer le poison actuel en main droite ou gauche. IP désigne le poison instantané, DP le poison mortel et TX1 la toxine instantanée. |
-| `/rsim poison mh auto` ou `/rsim poison oh auto` | Réactiver la détection sur la main concernée. |
-| `/rsim debug` | Afficher les talents, les caractéristiques et les avertissements. |
-| `/rsim reset` | Rétablir la fiche depuis le personnage et appliquer le raid. Les sauvegardes et réglages de combat sont conservés. |
+| `/dsim` ou `/roguesim` | Ouvrir ou fermer la fenêtre. Échap la ferme aussi. |
+| `/dsim read` | Revenir au personnage avec la préparation de raid. |
+| `/dsim run` | Simuler la fiche et écrire le résultat dans le chat local. |
+| `/dsim fresh` | Renouveler les tirages et recalculer le DPS. |
+| `/dsim modeles` | Comparer les talents et les rotations des modèles compatibles. |
+| `/dsim up` | Consulter les améliorations. |
+| `/dsim duos` | Tester des combinaisons de deux pièces. |
+| `/dsim enchants` | Comparer les enchantements. |
+| `/dsim favori` suivi d’un lien ou d’un ID | Ajouter ou retirer un favori. |
+| `/dsim favoris` | Retrouver la liste du personnage. |
+| `/dsim auto` | Activer ou désactiver le mode auto. |
+| `/dsim auto on` ou `/dsim auto off` | Choisir explicitement le réglage. |
+| `/dsim banque` | Consulter les pièces de la banque ouverte. |
+| `/dsim sacs` | Comparer un objet du sac à dos ou des sacs portés. |
+| `/dsim butin` | Consulter le butin récent et les jets en cours. |
+| `/dsim butin` suivi d’un lien | Comparer un objet partagé dans le chat. |
+| `/dsim poids` | Calculer les poids de la fiche. |
+| `/dsim talents` | Afficher le code des talents actuels. |
+| `/dsim talents 00530320201-3200132202012321551` | Exemple de saisie manuelle pour ton Voleur si le client ne fournit pas ses talents. |
+| `/dsim talents auto` | Revenir à la lecture automatique. |
+| `/dsim poison mh ip6` ou `/dsim poison oh dp4` | Forcer le poison actuel en main droite ou gauche. IP désigne le poison instantané, DP le poison mortel et TX1 la toxine instantanée. |
+| `/dsim poison mh auto` ou `/dsim poison oh auto` | Réactiver la détection sur la main concernée. |
+| `/dsim debug` | Afficher les talents, les caractéristiques et les avertissements. |
+| `/dsim reset` | Rétablir la fiche depuis le personnage et appliquer le raid. Les sauvegardes et réglages de combat sont conservés. |
 
 ## Périmètre et limites
 
@@ -212,4 +216,4 @@ Les visuels d’instance utilisent les identifiants de textures du client égale
 
 ## Sources et licence
 
-Cette version reprend le prototype RogueSim 0.2.0, notamment ses données de sorts et sa première table d’effets issues de WoWSims à la révision `928ed73`. Le catalogue, les profils et les priorités ont été régénérés à partir de [WoWSims Forever, révision 784897e](https://github.com/wowsims/forever/tree/784897e1083b0a2cb0cc1bba9c969c92bdd29cf6). Le moteur Go de cette révision sert de référence aux tests. Les quantités de composants des recettes d’enchantement proviennent des données locales de NaowhForever ProfessionsData. Les prix proviennent d’Auctionator lorsque celui-ci est disponible. Les données de catalogue restent figées jusqu’à une nouvelle génération. Voir [LICENSE](LICENSE) pour les mentions MIT.
+Cette version reprend le prototype DeltaSim 0.2.0, notamment ses données de sorts et sa première table d’effets issues de WoWSims à la révision `928ed73`. Le catalogue, les profils et les priorités ont été régénérés à partir de [WoWSims Forever, révision 784897e](https://github.com/wowsims/forever/tree/784897e1083b0a2cb0cc1bba9c969c92bdd29cf6). Le moteur Go de cette révision sert de référence aux tests. Les quantités de composants des recettes d’enchantement proviennent des données locales de NaowhForever ProfessionsData. Les prix proviennent d’Auctionator lorsque celui-ci est disponible. Les données de catalogue restent figées jusqu’à une nouvelle génération. Voir [LICENSE](LICENSE) pour les mentions MIT.

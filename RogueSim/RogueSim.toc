@@ -1,9 +1,9 @@
 ## Interface: 16001, 16002
-## Title: RogueSim |cff63dfc9Forever|r
+## Title: DeltaSim |cff54f2dcForever|r
 ## Notes: Niveau 60. Simulation DPS du voleur, du chasseur et du paladin. /rsim
 ## Author: RogueSim
-## Version: 0.13.0
-## IconTexture: Interface\Icons\Ability_Rogue_SliceDice
+## Version: 0.18.0
+## IconTexture: Interface\AddOns\RogueSim\Art\mark.tga
 ## SavedVariables: RogueSimDB
 
 Classes.lua

@@ -69,7 +69,7 @@ local function needsPrecision(r)
  return false
 end
 local function paintText(v,r)
- local title="|cff54f2dcRogueSim|r   ·   "
+ local title="|cff54f2dcDeltaSim|r   ·   "
  local out={title.."Calcul en cours…"}
  if r then
   local state
@@ -204,7 +204,7 @@ local function onItem(t,data)
  local v=L.parse(link,title)
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
-  if I.has(v.id) then t:AddLine("|cffffd27aFavori RogueSim|r",1,1,1,false) end
+  if I.has(v.id) then t:AddLine("|cffffd27aFavori DeltaSim|r",1,1,1,false) end
   return
  end
  if v.info.suffix and not v.suffix then
@@ -247,7 +247,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=RogueSimDB
- return {build="0.13.0",class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build="0.18.0",class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=RogueSimProfiles.copy(d.target),rates=RogueSimProfiles.copy(d.rates)}
 end

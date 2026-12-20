@@ -3,6 +3,7 @@
 local E, C = RogueSimEngine, RogueSimCharacter
 local RS = { tab=1, slot=16, mode=1, page=1, query="", listPage=1, chart=1 }
 RogueSim = RS
+DeltaSim = RS
 -- The independent reference harness can also load the original combat module alone.
 RS.class=RogueSimClasses and RogueSimClasses.active
 RS.mana=RS.class and RS.class.combat
@@ -41,7 +42,7 @@ local function copyDefaults(dst, src)
 end
 
 local function say(msg)
-	print("|cffffd100RogueSim|r " .. msg)
+	print("|cffffd100DeltaSim|r " .. msg)
 end
 
 local WEIGHTS = {
@@ -420,8 +421,10 @@ events:SetScript("OnEvent",function(self,e,name)
 end)
 SLASH_ROGUESIM1="/rsim"
 SLASH_ROGUESIM2="/roguesim"
+SLASH_ROGUESIM3="/dsim"
+SLASH_ROGUESIM4="/deltasim"
 SlashCmdList.ROGUESIM=function(msg)
- if combat() then say("RogueSim est disponible hors combat.");return end
+ if combat() then say("DeltaSim est disponible hors combat.");return end
  if not RogueSimDB then init() end
  local cmd,arg=(msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
  if cmd=="" then RS.toggle();return end

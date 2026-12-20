@@ -8,7 +8,7 @@ local function read(f,...)
  if ok and not (issecretvalue and issecretvalue(v)) then return v end
 end
 local function fighting() return InCombatLockdown() or UnitAffectingCombat("player") end
-local function notice(text) print("|cff54f2dcRogueSim|r  "..text) end
+local function notice(text) print("|cff54f2dcDeltaSim|r  "..text) end
 function I.explain(before,after,old,id)
  if S.ep then return S.ep.explain(before,after) end
  local list,stats={},{}
