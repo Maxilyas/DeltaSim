@@ -1,0 +1,32 @@
+"""Rewrites the measured table of ETAT.md from the saved comparison files. Run after every --save."""
+import json,re
+from pathlib import Path
+from statistics import mean
+root=Path(__file__).resolve().parents[1]
+def load(name):return json.loads((root/"tests"/name).read_text(encoding="utf-8"))
+def fr(v,unit=" %"):return ("%.2f"%v).replace(".",",")+unit
+rogue=load("comparison.json");mana=load("combat_results.json");multi=load("multi_results.json");varied=load("varied_results.json");pets=load("pet_results.json")
+rows=[]
+def line(label,single,swaps,many,spread,goal):
+    cells=[label,str(len(single)),fr(mean(single)),fr(max(single)),goal,
+           fr(mean(swaps)," DPS") if swaps else "—",fr(mean(many)) if many else "—",fr(max(many)) if many else "—",fr(mean(spread)) if spread else "—"]
+    rows.append("| "+" | ".join(cells)+" |")
+line("Voleur",[abs(100*(x["dps"]/x["wow"]-1)) for x in rogue],None,[abs(x["error"]) for x in multi if x["token"]=="ROGUE" and x["targets"]>1],None,"0,30 %")
+for key,label in (("HUNTER","Chasseur"),("PALADIN","Paladin")):
+    line(label,[abs(x["error"]) for x in mana if x["token"]==key],[abs(x["delta"]-x["reference"]) for x in mana if x["token"]==key and "delta" in x],
+         [abs(x["error"]) for x in multi if x["token"]==key and x["targets"]>1],[abs(x["error"]) for x in varied if x["token"]==key],"0,50 %")
+worst=sorted(mana,key=lambda x:-abs(x["error"]))[:5]
+swaps=sorted([x for x in mana if "delta" in x],key=lambda x:-abs(x["delta"]-x["reference"]))[:4]
+block="\n".join([
+ "| Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |",
+ "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",*rows,"",
+ "Familiers de la Maîtrise des bêtes, écart moyen sur le total : "+fr(mean(abs(x["error"]) for x in pets))+".","",
+ "Pires cas à une cible : "+" ; ".join("%s %s %d s %s %s"%(x["name"],x["gear"],x["duration"],"avec buffs" if x["buffed"] else "sans buffs",("%+.2f %%"%x["error"]).replace(".",",")) for x in worst)+".","",
+ "Pires changements de pièce (modèle contre référence, DPS) : "+" ; ".join("%s %s %s contre %s"%(x["name"],x["gear"],("%+.1f"%x["delta"]).replace(".",","),("%+.1f"%x["reference"]).replace(".",",")) for x in swaps)+".",
+ "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, hors jeu, Lua 5.1."])
+path=root/"ETAT.md"
+text=path.read_bytes().decode("utf-8").replace("\r\n","\n")
+new,count=re.subn(r"(<!-- mesures:debut -->\n).*?(<!-- mesures:fin -->)",lambda m:m.group(1)+block+"\n"+m.group(2),text,flags=re.S)
+assert count==1,"markers missing in ETAT.md"
+path.write_bytes(new.replace("\n","\r\n").encode("utf-8"))
+print(block)

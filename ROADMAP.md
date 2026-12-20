@@ -20,7 +20,7 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 - `v0.13.0` reproduit le contenu de l’archive installée, avec ses données et son rapport. Les outils de développement et les jeux de tests entrent dans le dépôt au chantier suivant.
 - Sur 28 références Voleur, 35 Chasseur et 13 Paladin, écarts absolus moyens respectifs de 0,55 %, 1,12 % et 2,37 %. Deux défauts à isoler concernent le choix des rangs économiques du Chasseur et les dégâts du Paladin après retrait du torse. Les 21 tests de changements de pièces des classes à mana avaient le bon signe.
 - Conserver le dossier technique `RogueSim`, le manifeste `RogueSim.toc` et la variable `RogueSimDB`. Le jeu retrouve ainsi ses sauvegardes sans déplacement de fichiers WTF. Le titre affiché est DeltaSim. Une seule copie de l’addon doit être installée.
-- Reprendre le développement à partir du dernier commit de main. Lire README.md, VALIDATION.md, les tests et le journal ci-dessous. Maintenir à chaque livraison les limites, la révision de référence, les tests exécutés et les tâches ouvertes.
+- Reprendre le développement à partir du dernier commit de main. Lire d’abord [ETAT.md](ETAT.md), puis README.md, VALIDATION.md, les tests et le journal ci-dessous. Maintenir à chaque livraison les limites, la révision de référence, les tests exécutés et les tâches ouvertes.
 
 ## Journal
 
@@ -87,11 +87,4 @@ Horion : arme remplacée +27,0 DPS contre +24,2, bijou retiré −5,9 contre −
 
 ### Tâches ouvertes
 
-1. **Paladin Vindicte.** Phase 1 à +2,7 %, torse retiré −36,7 DPS contre −28,1. Causes non isolées.
-2. **Chasseur hybride** (−1,8 à −2,7 %) : environ 4 % de coups de mêlée en moins que la référence, Entailles lacérantes qui perdent leurs dégâts restants à chaque renouvellement, Tir visé trop fréquent. À remesurer technique par technique.
-3. **Chasseur en mêlée** (−1,1 à −1,9 %) et **Précision torse retiré** (−31,1 DPS contre −26,2).
-4. **Régimes à faible mana.** Mesurer la sensibilité des profils à quelques points de mana avant de conclure sur un écart ; envisager de l’afficher quand un combat finit sans mana.
-5. **Voleur.** 0,55 % contre 0,30 % visé. Les profils Death Mark restent entre −0,7 et −1,5 %.
-6. **Multicible.** Chasseur en mêlée −4,7 % à huit cibles, techniques de zone des familiers. Renforts temporaires et pause sans référence.
-7. **Client.** Rien n’a été essayé en jeu : rendu des trois nouvelles vues, `C_DamageMeter` réel (dégâts du familier, identifiants de session), temps de calcul de Tenue et coût des réévaluations à 0,25 s.
-8. **Reproductibilité.** `tests/check.py --jit` change un profil sur 28 ; Lua 5.1 fait foi. `--parallel` est plus lent que l’exécution séquentielle sur ce poste.
+L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

@@ -142,3 +142,17 @@ Le générateur `tools/sources.py` lit la base de WoWSims Forever et les quantit
 `tests/multi_check.py` compare 63 cas de 1 à 8 cibles à `tests/multi_refs.json` et `tests/reference_multi.json`, sur 1 000 combats avec `--save`, et écrit `tests/multi_results.json` pour le rapport. `RS_DETAILS=<profil>` affiche les techniques des deux moteurs côte à côte.
 
 Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.
+
+## Outils de diagnostic
+
+- `tools/setup_reference.sh` reconstruit `.ref` sous Linux, macOS ou WSL et affiche les commandes des références.
+- `tests/detail.py <profil> <équipement> <durée> <buffs 0|1>` met côte à côte les techniques du modèle et de la référence pour un cas du Chasseur ou du Paladin ; `tests/check.py 1000 <n> --detail` pour le Voleur.
+- `tools/trace.go` (binaire `.ref/bin/trace`) imprime un combat de référence ligne à ligne pour un profil du Chasseur ou du Paladin, filtré par mots. `TRACE_SEEDS=24` donne les instants des lancers sur 24 combats, `TRACE_TARGETS`, `TRACE_DURATION` et `TRACE_SOLO=1` changent la rencontre.
+- `tools/trace_test.go`, copié dans `sim/rogue`, fait de même pour un profil du Voleur : `RS_TRACE=<n>`, `RS_TRACE_FILTER`, `RS_TRACE_TARGETS`, `RS_TRACE_SEED`.
+- `tests/varied_check.py` compare les 48 cas à durée 180 ± 5 s ; ses références viennent de `RS_VARIATION=5 ../bin/class_bench`.
+- `tools/status.py` réécrit le tableau de mesures de `ETAT.md` ; `tools/package.py` l’appelle.
+- `tools/eol.py` conserve les fins de ligne CRLF lors d’une modification par script depuis Linux.
+
+## Liste de contrôle sur le client
+
+À faire sur un client de test, hors combat sauf mention : `/dsim` s’ouvre sans erreur Lua pour chacune des trois classes ; les neuf onglets se dessinent ; **Tenue** termine avec les sacs réels et la banque ouverte, et aucun objet ne bouge ; `/dsim boss` puis 4 cibles et une pause donnent un résultat ; après un combat, **Bilan** affiche une ligne dont le DPS correspond au compteur Blizzard, avec le détail par sort ; en combat, la lecture est refusée avec son message ; noter le temps d’une simulation de 200 combats et le confort d’affichage pendant le calcul.

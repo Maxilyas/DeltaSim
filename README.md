@@ -1,6 +1,6 @@
 # DeltaSim 0.18.0 • WoW Forever
 
-[Plan et journal](ROADMAP.md) · [Rapport des simulations](VALIDATION.md)
+[État des lieux](ETAT.md) · [Plan et journal](ROADMAP.md) · [Rapport des simulations](VALIDATION.md)
 
 Le titre devient **DeltaSim**. Le dossier technique reste `RogueSim` pour conserver les sauvegardes. Remplace ce dossier lors des mises à jour. Les commandes `/rsim` et `/roguesim` restent disponibles.
 
