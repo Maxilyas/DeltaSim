@@ -215,33 +215,50 @@ local function bite(f)
 end
 local function kick(f)
  local w=f.p.mh
- f.kick=f.t+8-f.setCD
+ -- The kick's run speed lasts 3 s (aura 1317257).
+ f.kick=f.t+8-f.setCD;f.kickUp=f.t+3
  landed(f,f:hit("Strider Kick",f:weapon(w,normal(w)),"special",nil,0,2+f.edge),"mh",false)
 end
 local function arcane(f)
  f.hawks=0;f.arcane=f.t+6-.3*(f.T.improvedArcaneShot or 0)
  landed(f,f:hit("Arcane Shot",196+.105*f.rap,"shot","Arcane",0,f.critShot),"bow",false)
 end
+-- Time to cover a distance from a given moment: at Strider Kick's 30 % while its aura lasts (it outbids
+-- the boot enchant), at the boots' speed afterwards.
+local function trip(f,from,yards)
+ local fast=7*1.3
+ local covered=max(0,f.kickUp-from)*fast
+ if covered>=yards then return yards/fast end
+ return max(0,f.kickUp-from)+(yards-covered)/f.p.run
+end
 -- melee.apl: with Strider Kick's run speed up, Serpent Sting down and over 30% mana, the hunter runs out
--- past the dead zone (5 to 13.19 yards), takes the Auto Shot that is due, stings at the end of the kick's
--- global cooldown and runs back in. The swings wait for the return: the main hand lands on arrival,
--- the off hand half a swing later.
+-- past the dead zone (5 to 13.19 yards), takes the Auto Shot that is due, stings once the global cooldown
+-- allows and runs back in. The swings wait for the return: the main hand lands on arrival, the off hand
+-- half a swing later.
 local function sortie(f)
  local t=f.t
- local run=8.19/(7*1.3)
- local out=t+run
+ local out=t+trip(f,t,8.19)
  local release=out+.15+.2*rnd()+.5/haste(f)
- local stingAt=max(out,t+1.5)
+ local stingAt=max(out,f.gcdAt)
  -- Back after the shot and the sting: the rotation waits one look for each.
  local back=max(release,stingAt)+.15+.2*rnd()
- back=max(back,stingAt+.3+.4*rnd())+run
+ back=max(back,stingAt+.3+.4*rnd())
+ back=back+trip(f,back,8.19)
  f:at("shoot",release,function(s) shot(s,"Auto Shot",0,false) end)
  f:at("sortie",stingAt,function(s) if s:spend(230*s.cost) then sting(s,false) end end)
  local e=f.events.swing
  if e then e.time=max(e.time,back) end
  e=f.events.off
  if e then e.time=max(e.time,back+f.p.oh.speed/(f.p.hasteMult*f.speed*(back<f.quick and 1.30 or 1)*(back<f.rapid and 1.4 or 1))/2) end
+ -- The rotation waits for the return, whichever look scheduled its next action.
  f.resume=max(back,stingAt+1.5)
+ e=f.events.action
+ if e and e.time<f.resume then e.time=f.resume end
+end
+-- The rule is read at every look while the kick's aura lasts: a sting that runs out during those 3 s
+-- sends the hunter out a look later (reference traces at two targets: kick at 14.99 s, sting at 16.76 s).
+local function leave(f)
+ if f.kickUp>f.t and f.stung<=f.t and f.mana>.3*f.p.mana then sortie(f) end
 end
 local function clip(f)
  landed(f,f:hit("Wing Clip",50,"special",nil,0,2+f.edge),"mh",false)
@@ -263,7 +280,11 @@ local function closeSkill(f)
  elseif f.biteReady>t and f.biteReady<=soon and f.prey>f.biteReady and f.mana>=65*f.meleeCost then return f.biteReady-t
  elseif T.striderKick and f.kick<=t and f:spend(100*f.meleeCost) then
   kick(f)
-  if f.melee and f.p.bow and not f.O.noSting and f.stung<=t and f.mana>.3*f.p.mana then sortie(f) end
+  f.gcdAt=t+1.5
+  if f.melee and f.p.bow and not f.O.noSting and f.mana>.3*f.p.mana then
+   if f.stung<=t then sortie(f)
+   elseif f.stung<f.kickUp then f:at("leave",f.stung+(.15+.2*rnd())*rnd(),leave) end
+  end
  elseif T.striderKick and f.kick>t and f.kick<=soon and f.mana>=100*f.meleeCost then return f.kick-t
  elseif T.summonHawk and f.arcane<=t and f.p.bow and f:spend(189*f.cost) then
   hawk(f);f.arcane=t+6
@@ -490,7 +511,12 @@ end
 -- hunter stands still while a wind-up is close or running and for a reaction after each shot, as long as
 -- the target is in shot range. Returns when it arrives and when it leaves shot range.
 local function approach(f,from)
- local run,wound,period=f.p.run,.5/haste(f),f.p.bow.speed/haste(f)
+ -- A walk that starts after 5 s, behind an opening Volley, starts with Rapid Fire: the rotation presses it
+ -- at that same look. The shot already winding up keeps its length, the following ones are timed with the
+ -- 40 %, so the walk stops for a shot every 1.4 s and not every 2 s (reference traces at eight targets).
+ local fast=(from>=5 and not f.O.noRapid and f.mana>=100) and 1.4 or 1
+ local run,wound,period=f.p.run,.5/haste(f),f.p.bow.speed/(haste(f)*fast)
+ local again=wound/fast
  local t,d,moving=from,PULL,false
  local windAt,release,last=from,from+wound,-9
  local reach=0
@@ -498,19 +524,19 @@ local function approach(f,from)
  for look=1,200 do
   local r=.15+.2*rnd()
   if not moving then
-   if not release and windAt<=t and d>=REACH then release=t+wound end
+   if not release and windAt<=t and d>=REACH then release=t+again end
    if release and release<=t then
     if release>from+wound then
      local at=release
      f:at("shoot"..look,at,function(s) shot(s,"Auto Shot",0,false) end)
     end
-    last=release;windAt=release+period-wound;release=nil
+    last=release;windAt=release+period-again;release=nil
    end
   end
   local due=d>=REACH and (release~=nil or windAt-t<=r or t-last<r)
   if moving and due then
    moving=false
-   release=max(windAt,t)+wound
+   release=max(windAt,t)+again
   elseif not moving and not due then moving=true end
   if moving then
    local step=run*r
@@ -571,6 +597,7 @@ local function priority(f)
   -- A cooldown is taken the moment it ends; only the sting waits for the next look.
   for _,v in ipairs({f.arcane,f.aimed,f.sniper}) do if v>t then gcd=min(gcd,v-t) end end
  end
+ if gcd==1.5 then f.gcdAt=t+1.5 end
  -- A sortie holds the rotation until the hunter is back in melee.
  local resume=f.resume or 0
  f.resume=nil
@@ -599,7 +626,7 @@ function D.start(f)
  f.lastMelee=-1;f.volley=0;f.secondary={};f.mark=98
  f.sniper=math.huge
  if not O.noRapid and not f.weave and not f.melee then f:at("rapid",5,rapid) end
- f.rapidAt,f.arrival,f.reach=0,0,0
+ f.rapidAt,f.arrival,f.reach,f.kickUp,f.gcdAt=0,0,0,0,0
  if T.sniperShot and not f.melee and f:spend(365*f.cost) then
   shot(f,"Sniper Shot",590,true);f.sniper=15
  end
@@ -637,5 +664,6 @@ function D.start(f)
   f:at("pet",arrive,petSwing);f:at("focus",f.melee and 0 or arrive+1.6,petSkill)
   if T.bestialWrath then f:at("wrath",5,bestial) end
  end
- f:at("action",0,f.weave and look or priority)
+ -- An opening Volley holds the rotation until its channel ends: nothing is cast under it.
+ f:at("action",f.casting,f.weave and look or priority)
 end
