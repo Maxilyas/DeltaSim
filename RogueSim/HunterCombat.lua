@@ -283,6 +283,8 @@ local function priority(f)
   -- Nothing is affordable or ready: look again after a reaction time, as the reference rotation does.
   -- Polling this finely matters at low mana, where Aimed Shot (R1) becomes affordable just before the sting.
   gcd=poll
+  -- A cooldown is taken the moment it ends; only the sting waits for the next look.
+  for _,v in ipairs({f.arcane,f.aimed,f.sniper,f.runIn}) do if v>t then gcd=min(gcd,v-t) end end
  end
  f:at("action",max(f.casting+.000001,t+gcd)+((f.weave or f.melee) and .05 or 0),priority)
 end

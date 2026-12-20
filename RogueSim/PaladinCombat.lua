@@ -112,18 +112,29 @@ local function hammer(f)
  f.hammer=f.t+cast+6
  f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",504+60*rnd()+.429*s.sp,.429,"undodgeable") end)
 end
+-- holy_shock.apl: Divine Favor goes out as soon as Holy Shock is off cooldown, paid for or not,
+-- and waits for the next Holy Shock.
 local function shock(f)
- local favor=f.T.divineFavor and f.t>=f.favor and f:spend(60)
- if favor then f.favor=f.t+120 end
- holy(f,"Holy Shock",334+28*rnd()+.429*f.sp,.429,"spell",favor and 100 or 0)
+ if f.T.divineFavor and f.t>=f.favor and f:spend(60) then f.favor=f.t+120;f.favorUp=true end
+ if not f:spend(325*f.cost) then return false end
+ holy(f,"Holy Shock",334+28*rnd()+.429*f.sp,.429,"spell",f.favorUp and 100 or 0)
+ f.favorUp=nil
  f.shock=f.t+10
+ return true
 end
 local function act(f)
  local t=f.t
  local judged=t>=f.judge and judgement(f)
  if f.T.swiftJudgement and (f.swift or 0)<=t and judgement(f,true) then f.swift=t+60 end
  local swingDue=f.events.main.time
- local need=f.sealUntil<=swingDue 
+ local need=f.sealUntil<=swingDue
+ if f.useShock then
+  -- holy_shock.apl: recast a missing seal, or from 10 s left while Consecration, Holy Shock,
+  -- Holy Strike and Exorcism are all on cooldown. Cooldowns only: an unaffordable spell still counts as ready.
+  local busy=f.consecrate-t>=1.5 and f.shock-t>=1.5 and f.strike-t>=1.5 and (f.exorcism==math.huge or f.exorcism-t>=1.5)
+  need=f.sealUntil<=t or f.sealUntil-t<=10 and busy
+ end
+ local idle
  local swap
  if f.twist and f.echoUntil>t and f.echoSeal==f.seal then
   if f.seal=="command" and f.echoes>=3 and f.judge>=swingDue+1.5 then swap="righteous"
@@ -141,7 +152,8 @@ local function act(f)
  elseif t>=f.strike and f:spend(20*f.cost) then strike(f)
  elseif swap and change(f,swap) then
   -- Echoes fire on the next landed swing, not on changing seals.
- elseif f.useShock and t>=f.shock and f:spend(325*f.cost) then shock(f)
+ elseif f.useShock and t>=f.shock and shock(f) then
+  -- Cast.
  elseif finish and f:spend(425*f.conduit) then hammer(f)
  elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(565*f.conduit*f.cost) then ground(f)
  elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then
@@ -149,11 +161,18 @@ local function act(f)
   f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
  -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.
  -- At low mana the cheaper spell is then cast as soon as it can be paid for.
- else gcd=.25 end
- f.gcd=t+gcd
- local nextAction=f.gcd
- if f.judge>t then nextAction=min(nextAction,f.judge) end
- if f.strike>t and f.gcd-t<1 then nextAction=min(nextAction,f.strike) end
+ else idle=true end
+ local nextAction
+ if idle then
+  -- Waiting is not a global cooldown: wake exactly when a cooldown ends, and after a reaction
+  -- time when the spell that is ready cannot be paid for.
+  nextAction=t+.25
+  for _,v in ipairs({f.judge,f.strike,f.shock,f.consecrate,f.exorcism}) do if v>t then nextAction=min(nextAction,v) end end
+ else
+  f.gcd=t+gcd
+  nextAction=f.gcd
+  if f.judge>t then nextAction=min(nextAction,f.judge) end
+ end
  f:at("action",max(t+.05,nextAction)+(judged and .10 or .03),act)
 end
 function D.start(f)
@@ -180,6 +199,8 @@ function D.start(f)
  if not O.noCrusader then
   -- Seal before the pull, judge at range and refresh the offensive seal on approach.
   f:spend((160+91)*f.cost)
+  -- Seal of the Crusader goes out 1.5 s before the pull; mana regenerates until the fight starts.
+  f:manaGain(1.5*(p.mp5/5+min(1,f.castingRegen)*(min(p.spirit,50)/4+max(0,p.spirit-50)/8)))
   local rank=T.sanctifiedJudgement or 0
   if rank>0 and rnd()<rank/3 then f:manaGain(160*f.cost*.20*rank) end
   f.judge=(f.useShock and start or release)+f.judgementCD

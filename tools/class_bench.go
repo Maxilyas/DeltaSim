@@ -83,6 +83,12 @@ func main() {
 		}
 		filename = "../../tests/multi_refs.json"
 	}
+	// RS_VARIATION=5 draws each fight's length within that many seconds of the nominal one. A fixed
+	// length makes mana-starved rotations hinge on a few points of mana; the spread averages that out.
+	variation, _ := strconv.ParseFloat(os.Getenv("RS_VARIATION"), 64)
+	if variation > 0 {
+		filename = "../../tests/varied_refs.json"
+	}
 	for _, b := range []struct{ name, gear, apl string }{
 		{"mm", "bis_turret", "turret"}, {"bm", "bis_turret", "turret_hawk"}, {"sv", "bis_turret", "turret"},
 		{"sv_melee", "bis_melee", "melee"}, {"sv_weave", "bis_weave", "default"},
@@ -166,7 +172,7 @@ func main() {
 				raid := core.SinglePlayerRaidProto(p, &proto.PartyBuffs{}, rb, &proto.Debuffs{CurseOfRecklessness: true, GiftOfArthas: true, SunderArmor: true, CurseOfElements: true})
 				enc := core.MakeSingleTargetEncounter(0)
 				enc.Duration = 180
-				enc.DurationVariation = 0
+				enc.DurationVariation = variation
 				if scenario == 3 {
 					enc.Duration = 45
 				}

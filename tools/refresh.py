@@ -88,6 +88,7 @@ def package():
     phase('tests/combat_check.py','--save')
     phase('tests/pets.py','--save')
     phase('tests/multi_check.py','--save')
+    phase('tests/varied_check.py','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
     version=re.search(r'## Version: ([\d.]+)',(root/'RogueSim/RogueSim.toc').read_text(encoding='utf8'))[1]

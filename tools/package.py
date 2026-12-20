@@ -130,6 +130,11 @@ worst="\n".join(
 worst_swaps="\n".join(
     f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |"
     for x in sorted(swaps,key=lambda x:-abs(x['delta']-x['reference']))[:5])
+varied=json.loads(Path("tests/varied_results.json").read_text(encoding="utf-8"))
+assert len(varied)==48 and all(x['revision']==rev and x['n']==x['wowN']==1000 for x in varied)
+varied_text="\n".join(
+    f"| {label} | {len(g)} | {fr(mean(abs(x['error']) for x in g))} % | {fr(max(abs(x['error']) for x in g))} % | {fr(mean(abs(x['delta']-x['reference']) for x in d))} DPS | {fr(max(abs(x['delta']-x['reference']) for x in d))} DPS |"
+    for key,label in classes[1:] for g in [[x for x in varied if x['token']==key]] for d in [[x for x in g if 'delta' in x]])
 note=f"""# DeltaSim {version} • Comparaisons avec WoWSims Forever
 
 ## Lecture rapide
@@ -154,14 +159,23 @@ Les objectifs ne sont pas atteints. Une moyenne ne garantit pas un verdict : les
 | --- | --- | ---: | ---: | ---: |
 {worst_swaps}
 
-Corrigé dans cette version : l’Esprit des classes à mana (bonus racial humain de 10 % et Marque du fauve, 114 au lieu de 86 avec buffs), vérifié comme les autres caractéristiques. La mana dépensée et régénérée par combat rejoint la référence à quelques pour cent près. Trois règles de la référence accompagnent cette correction : la rotation est réévaluée après un temps de réaction quand rien n’est payable, ce qui laisse partir la technique la moins chère en premier ; Récupération rapide commence à l’impact de la Morsure de serpent ; le Jugement d’autorité peut être esquivé.
+Corrigé dans cette version : l’Esprit des classes à mana (bonus racial humain de 10 % et Marque du fauve, 114 au lieu de 86 avec buffs), vérifié comme les autres caractéristiques. La mana dépensée et régénérée par combat rejoint la référence. Les règles de rotation qui comptent à faible mana ont été portées avec lui : réévaluation après un temps de réaction quand rien n’est payable et à l’instant exact où une recharge se termine ; Récupération rapide à l’impact de la Morsure de serpent ; Marque du chasseur relancée ; Jugement d’autorité esquivable ; pour le Paladin Horion, sceau renouvelé dès 10 s restantes quand le reste est en recharge, Faveur divine dès que l’Horion sacré est prêt, et régénération pendant la seconde et demie qui sépare le Sceau du croisé du début du combat.
+
+Ce dernier point vaut 13 points de mana et suffisait à changer le résultat du Paladin Horion de 4 %. À court de mana, sa rotation bascule entre deux régimes (plus de Jugements ou plus d’Horions) pour quelques points de mana : de 556 à 591 DPS pour ± 20 points au départ dans le modèle, et le neuvième Horion de la référence part avec 1,3 point de marge. Un écart de quelques pour cent sur ce profil, dans un sens ou dans l’autre, n’est donc pas significatif.
+
+### Durée variable
+
+Les mêmes 48 cas avec une durée tirée à ± 5 secondes, réglage par défaut de l’addon, 1 000 combats par moteur (`tests/varied_check.py`).
+
+| Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+{varied_text}
 
 Causes identifiées, non corrigées :
 
 - **Chasseur hybride et en mêlée.** Il manque environ 4 % de coups de mêlée dans les fenêtres de l’hybride, et les Entailles lacérantes perdent leurs dégâts restants à chaque renouvellement.
-- **Chasseur Précision.** À faible mana, la référence laisse tomber la Morsure de serpent dans sept combats sur dix, le modèle dans un sur trois.
-- **Paladin.** Le Sceau d’autorité et la Consécration du Horion restent 8 % et 13 % au-dessus de la référence par combat. Le changement d’arme et le retrait du torse du Horion sont mal évalués d’environ 10 DPS.
-- **Torse retiré, Précision et Vindicte.** La perte modélisée dépasse celle de la référence de 8 et 7 DPS. La cause n’est pas isolée.
+- **Paladin Vindicte Phase 1**, +2,7 %, et **torse retiré** du Vindicte : perte de 37 DPS contre 28. Causes non isolées.
+- **Chasseur Précision, torse retiré** : perte de 31 DPS contre 26.
 
 ## Combats à plusieurs cibles
 

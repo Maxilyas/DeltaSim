@@ -70,13 +70,28 @@ Les 19 familiers de la Maîtrise des bêtes passent de 1,75 % à 0,31 % d’éca
 - **Chasseur.** Récupération rapide démarre à l’impact de la Morsure et dure 15 s, sans chevauchement avec la suivante. Marque du chasseur relancée à 98 s (60 mana, une récupération globale). Attaque du raptor de l’hybride : 21,1 lancers contre 21,4, au lieu de 17,3.
 - **Paladin.** Jugement d’autorité en attaque spéciale de mêlée, esquivable : il rendait 6 % de trop par lancer.
 
+### 20 décembre 2026 • Paladin Horion et calendrier des rotations
+
+| Classe | Une cible | Maximum | Changements de pièce | Plusieurs cibles | Durée 180 ± 5 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chasseur | 1,13 → 0,91 % | 2,67 % | 3,0 → 2,2 DPS | 1,75 → 1,47 % | 1,04 %, 1,5 DPS |
+| Paladin | 0,98 → 0,86 % | 2,68 % | 5,2 → 3,7 DPS | 1,65 → 0,92 % | 0,70 %, 4,0 DPS |
+
+Horion : arme remplacée +27,0 DPS contre +24,2, bijou retiré −5,9 contre −6,2, torse retiré −6,4 contre −10,7. Ses six cas sont à moins de 1,3 %.
+
+- **Chronologie relevée dans la référence** (Horion pré-raid) : 8 Consécrations toutes les 8 s jusqu’à 61 s puis aucune, 18 Frappes sacrées toutes les 10 s, sceau renouvelé toutes les 20 s tant que la mana le permet, 9 Horions, 16 Jugements. Le modèle donnait 9 Consécrations, 17 Frappes, un sceau toutes les 30 s.
+- **Règles portées.** Sceau renouvelé dès 10 s restantes quand Consécration, Horion, Frappe sacrée et Exorcisme sont en recharge. Faveur divine dès que l’Horion est prêt, payable ou non. Réveil à l’instant exact où une recharge se termine ; une attente n’est plus comptée comme une récupération globale. Régénération pendant les 1,5 s entre le Sceau du croisé et le début du combat.
+- **Sensibilité.** Ces 13 points de mana de départ déplaçaient le Horion de +4,5 % à −1,2 %. À court de mana, la rotation bascule entre deux régimes pour quelques points : 556 à 591 DPS pour ± 20 points dans le modèle ; dans la référence, le neuvième Horion part avec 1,3 point de marge. Un écart de quelques pour cent sur ce profil n’est pas significatif, et l’accord actuel peut se perdre sur un autre équipement.
+- **Chasseur.** Les tirs repartent à l’instant où leur recharge se termine ; seule la Morsure de serpent attend le regard suivant. Précision avec buffs : +1,9 → +0,7 %.
+- **Banc.** `RS_VARIATION=5` dans `tools/class_bench.go` et `tests/varied_check.py` comparent les 48 cas à durée variable.
+
 ### Tâches ouvertes
 
-1. **Écarts entre pièces du Paladin Horion.** Arme remplacée +14,5 DPS contre +24,2, torse retiré −21,8 contre −10,7. Le Sceau d’autorité (+8 %) et la Consécration (+13 %) sont trop forts par combat ; le nombre de Consécrations de la référence n’est pas relevé par le banc, qui ignore les lancers sans dégâts.
-2. **Chasseur hybride** (−1,8 à −3,6 %) : 40,5 coups de mêlée contre 42,1, Entailles lacérantes à 9,9 DPS contre 13,1, Tir visé trop fréquent. L’arme à distance remplacée ne rapporte que +1,1 DPS contre +9,6.
-3. **Chasseur Précision** (+1,9 %) : la Morsure de serpent tient encore trop souvent à faible mana. Le régime dépend de quelques points de mana au moment du renouvellement.
-4. **Voleur.** 0,55 % contre 0,30 % visé. Les profils Death Mark restent entre −0,7 et −1,5 %.
-5. **Torse retiré**, Précision et Vindicte : perte surestimée de 8 et 7 DPS, cause non isolée.
-6. **Multicible.** Survie à distance +2,7 % dès quatre cibles, Chasseur en mêlée −4,7 % à huit cibles, techniques de zone des familiers, Consécration du Horion. Renforts temporaires et pause sans référence.
+1. **Paladin Vindicte.** Phase 1 à +2,7 %, torse retiré −36,7 DPS contre −28,1. Causes non isolées.
+2. **Chasseur hybride** (−1,8 à −2,7 %) : environ 4 % de coups de mêlée en moins que la référence, Entailles lacérantes qui perdent leurs dégâts restants à chaque renouvellement, Tir visé trop fréquent. À remesurer technique par technique.
+3. **Chasseur en mêlée** (−1,1 à −1,9 %) et **Précision torse retiré** (−31,1 DPS contre −26,2).
+4. **Régimes à faible mana.** Mesurer la sensibilité des profils à quelques points de mana avant de conclure sur un écart ; envisager de l’afficher quand un combat finit sans mana.
+5. **Voleur.** 0,55 % contre 0,30 % visé. Les profils Death Mark restent entre −0,7 et −1,5 %.
+6. **Multicible.** Chasseur en mêlée −4,7 % à huit cibles, techniques de zone des familiers. Renforts temporaires et pause sans référence.
 7. **Client.** Rien n’a été essayé en jeu : rendu des trois nouvelles vues, `C_DamageMeter` réel (dégâts du familier, identifiants de session), temps de calcul de Tenue et coût des réévaluations à 0,25 s.
 8. **Reproductibilité.** `tests/check.py --jit` change un profil sur 28 ; Lua 5.1 fait foi. `--parallel` est plus lent que l’exécution séquentielle sur ce poste.
