@@ -643,6 +643,10 @@ end
 -------------------------------------------------------------------------------
 -- Procs
 -------------------------------------------------------------------------------
+-- Item damage over time rolls a crit on every tick: the spell data flags these effects Periodic Can Crit,
+-- all but the three listed here (16413 Fireball, 1306816 and 1309967 Rock to the Face).
+E.noTickCrit = { [16413] = true, [1306816] = true, [1309967] = true }
+
 -- Item damage: a magic spell rolls spell hit and spell crit, a physical one the melee table and armor.
 function Iter:procDamage(pr)
 	local c, def = self.c, pr.def
@@ -676,6 +680,11 @@ function Iter:procDamage(pr)
 			d.ev = self:schedule(self.t + dot.period, function(it, ev)
 				local tick = dot.tick * (def.magic and c.magicTaken or 1)
 				local rr = record(it, pr.label)
+				if not E.noTickCrit[def.spell] then
+					if def.magic then
+						if random() < it:spellCrit() then tick = tick * E.mech.magicCritMult end
+					elseif random() < it:meleeCrit(c.mhTable, 0) then tick = tick * E.mech.meleeCritMult end
+				end
 				rr.ticks = rr.ticks + 1
 				rr.dmg = rr.dmg + tick -- bleeds ignore armor
 				if def.school=="Physical" then it:storeMark(tick,false,true) end
@@ -765,12 +774,13 @@ end
 
 -- Rolls every item proc listening to this hit. `fromProc` is the proc whose swing this is, which never
 -- hears its own swing (ExtraAttackProc).
-function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing)
+function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing, weaponOnly)
 	local procs = self.c.procs
 	local t = self.t
 	for i = 1, #procs do
 		local pr = procs[i]
-		if i ~= fromProc and pr.whiteMiss == (whiteMiss or false) then
+		-- pr.hand marks a weapon's own "Chance on hit" effect or enchant.
+		if i ~= fromProc and pr.whiteMiss == (whiteMiss or false) and (pr.hand or not weaponOnly) then
 			local hears
 			-- Windfury rolls once, including for listeners restricted to white hits.
 			if hand == "mh" then hears = special and pr.mhSpecial or ((not special or countedSwing) and pr.mhWhite)
@@ -887,8 +897,13 @@ function Iter:swing(hand, label, fromProc)
 end
 
 -- Procs of a landed melee hit: the poison on that hand, Hack and Slash's extra swing, then the items.
-function Iter:afterMeleeLanded(hand, special, fromProc, noWind)
+-- quiet, for a hit that deals no damage of its own, counted over twelve reference fights:
+--   "weapon"  Garrote, Rupture and Expose Armor as they are applied: the poison and the weapon's own
+--             chance-on-hit effects and enchant roll, the other items do not (Flame Lash 0 in 133).
+--   "mark"    Death Mark, which carries Suppress Weapon Procs: nothing rolls but Windfury Totem (0 in 151).
+function Iter:afterMeleeLanded(hand, special, fromProc, noWind, quiet)
 	local c = self.c
+	if quiet == "mark" then self:raidProcs(hand, special, noWind, true) return end
 	self:poisonProc(hand)
 	if (hand == "mh" and c.mhExtraAttacks) or (hand == "oh" and c.ohExtraAttacks) then
 		if self.t >= self.hsReady and random() < c.hsExtraChance then
@@ -896,8 +911,8 @@ function Iter:afterMeleeLanded(hand, special, fromProc, noWind)
 			self:swing("mh", "Hack and Slash")
 		end
 	end
-	if #c.procs > 0 then self:rollProcs(hand, special, fromProc, false, noWind=="windfury") end
-	if c.holyGloves then self:holyGloves() end
+	if #c.procs > 0 then self:rollProcs(hand, special, fromProc, false, noWind=="windfury", quiet=="weapon") end
+	if c.holyGloves and not quiet then self:holyGloves() end
 	self:raidProcs(hand,special,noWind)
 end
 

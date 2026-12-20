@@ -149,8 +149,13 @@ function F:proc(hand,white,chain,weaponOnly)
     local hit=self:hit(q.name,a.min+rnd()*((a.max or a.min)-a.min),a.alwaysHits and "always" or a.magic and "spell" or "special",a.school or (a.magic and "Fire"),a.canCrit and 0 or -200)
     if a.dot and (hit>0 or a.min==0) and a.dot.period and a.dot.tick and a.dot.dur then
      local d=a.dot
+     -- Item damage over time rolls a crit on every tick (Periodic Can Crit), with three exceptions.
+     local still=E.noTickCrit[a.spell]
      self:dot(q,floor(d.dur/d.period),d.period,function(f)
-      f:hit(q.name,d.tick,a.school=="Physical" and "bleed" or "tick",a.school,-200)
+      if a.school=="Physical" then
+       local crit=not still and rnd()*100<f.p.crit+f.crit-f.diff-(f.diff==3 and 1.8 or 0)
+       f:hit(q.name,d.tick*(crit and 2 or 1),"bleed",a.school)
+      else f:hit(q.name,d.tick,"tick",a.school,still and -200 or 0) end
      end)
     end
    elseif a.kind=="armor" then

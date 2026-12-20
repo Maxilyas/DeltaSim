@@ -8,15 +8,15 @@ Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. I
 
 ## En bref
 
-Les cinq étapes acceptées de la feuille de route (0.14 à 0.18) sont codées et couvertes par des tests hors jeu. L’objectif d’écart avec WoWSims à une cible est atteint pour les trois classes : Voleur 0,25 % pour 0,30 % visé, Chasseur 0,40 % et Paladin 0,48 % pour 0,50 % visé. Les marges sont minces et plusieurs cas isolés dépassent encore 1 % ; ils sont listés plus bas. L’étape suivante est un essai sur le client, que personne n’a encore fait.
+Les cinq étapes acceptées de la feuille de route (0.14 à 0.18) sont codées et couvertes par des tests hors jeu. L’objectif d’écart avec WoWSims à une cible est atteint pour les trois classes : Voleur 0,24 % pour 0,30 % visé, Chasseur 0,41 % et Paladin 0,48 % pour 0,50 % visé. Les marges sont minces et plusieurs cas isolés dépassent encore 1 % ; ils sont listés plus bas. L’étape suivante est un essai sur le client, que personne n’a encore fait.
 
 ## Mesures
 
 <!-- mesures:debut -->
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 28 | 0,25 % | 0,86 % | 0,30 % | — | 0,15 % | 0,39 % | — |
-| Chasseur | 35 | 0,40 % | 1,57 % | 0,50 % | 1,76 DPS | 0,96 % | 3,37 % | 0,45 % |
+| Voleur | 28 | 0,24 % | 0,71 % | 0,30 % | — | 0,18 % | 0,47 % | — |
+| Chasseur | 35 | 0,41 % | 1,57 % | 0,50 % | 1,76 DPS | 0,96 % | 3,37 % | 0,45 % |
 | Paladin | 13 | 0,48 % | 1,53 % | 0,50 % | 0,99 DPS | 0,30 % | 0,58 % | 0,53 % |
 
 Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,50 %.
@@ -41,7 +41,7 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.18 | Bilan : combat réel lu après coup ou saisi, comparé à la simulation | `tests/review.lua` | Fait, hors jeu ; `C_DamageMeter` relu contre la documentation, jamais exécuté |
 | 0.18 | Archive `RogueSim-0.18.0.zip` | `tools/package.py`, `tests/archive_checks.py` | Se construit et passe ses tests ; non installée |
 
-Corrections de moteur depuis la reprise, toutes relevées dans le code, les données ou les journaux de la référence, aucune par coefficient d’ajustement : voir les entrées du 20 décembre 2026 dans [ROADMAP.md](ROADMAP.md). La dernière porte le Chasseur hybride et mêlée (déplacements, file d’attente des sorts) et la rotation du Paladin Vindicte.
+Corrections de moteur depuis la reprise, toutes relevées dans le code, les données ou les journaux de la référence, aucune par coefficient d’ajustement : voir les entrées du 20 décembre 2026 dans [ROADMAP.md](ROADMAP.md). Les deux dernières portent le Chasseur hybride et mêlée (déplacements, file d’attente des sorts), la rotation du Paladin Vindicte, puis les coups sans dégâts du Voleur et les ticks critiques des objets.
 
 ## Ce qui reste à faire
 
@@ -54,7 +54,7 @@ Par ordre de priorité. Chaque point donne la mesure qui le justifie et par où 
 4. **Combats courts.** Hybride 45 s à +1,6 %, Horion 45 s à +1,2 %. Deux causes relevées et non portées : le Piège d’immolation s’arme en 0,8 à 1,6 s dans la référence (un tick de trop sur 45 s chez nous), et un tir encore en vol à la fin du combat n’y compte pas (0,3 s de trajet).
 5. **Chasseur mêlée à une cible**, −0,4 à −0,9 % : 14,6 Morsures de la mangouste contre 15,2 et 13,1 Coupures d’ailes contre 12,3, donc une répartition du mana légèrement différente ; changement d’arme +6,1 DPS contre +9,3.
 6. **Vindicte en Phase 1**, +1,5 % : avec cet équipement le Jugement d’autorité est 7 % trop fort par lancer (58 DPS contre 54 pour autant de lancers) et le Sceau d’autorité 2 % ; les six autres cas sont dans ±0,4 %. Chercher un effet d’objet de l’ensemble Phase 1 plutôt que la rotation. **Précision torse retiré**, −30 DPS contre −26. **Hybride à cinq et huit cibles**, +2 %.
-7. **Voleur, objectif atteint** (0,25 % pour 0,30 % visé). Restent : Death Mark BiS sans raid à +0,9 %, la Furie-des-vents des profils Death Mark (84 DPS contre 89), et un biais d’environ +2 DPS sur un Deathbringer en main gauche avec Croisé (+2,5 ± 1,4 contre −0,3 sur 8 000 combats).
+7. **Voleur, objectif atteint** (0,24 % pour 0,30 % visé). Restent : les profils Marque de mort avec Débiter sans raid à −0,5 et −0,7 % (14,8 Marques de mort par combat contre 15,0, 44,5 Hémorragies contre 44,8 : un peu moins d’énergie dépensée), Mutilation pré-raid sans raid à +0,7 %, et un biais d’environ +2 DPS sur un Deathbringer en main gauche avec Croisé (+2,5 ± 1,4 contre −0,3 sur 8 000 combats, mesuré avant les corrections du 20 décembre). `python tests/check.py 1000 13 --detail`.
 8. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
 9. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
 10. **Plus tard**, hors périmètre accepté : Guerrier et Mage (0.19), stabilisation et diffusion (1.0).
@@ -93,4 +93,5 @@ Règles du projet :
 - **Fichiers de résultats.** Un fichier `*_results.json` plus ancien que le moteur fausse le rapport ; les régénérer avec `--save` avant `tools/package.py`.
 - **Rendu des aperçus.** Il demande les polices Segoe UI de Windows ; ailleurs, `tools/package.py` contrôle les mises en page sans les dessiner.
 - **Une moyenne qui recule n’est pas une régression.** Le retard du familier (1,8 s au lieu de 0,5 s) compensait une part du chasseur trop forte ; corriger les deux a fait passer le banc des familiers de 0,30 à 0,50 % en découvrant un vrai manque. Regarder les techniques une à une avant de juger un total.
+- **Qui entend un coup sans dégâts.** La pose d’un Garrot ou d’une Rupture déclenche le poison et les effets de l’arme, pas les autres objets ; la Marque de mort ne déclenche que le Totem Furie-des-vents. Pour trancher ce genre de règle, compter sur une douzaine de combats de référence ce qui suit chaque lancer quand rien d’autre ne frappe au même instant (méthode dans le journal du 20 décembre).
 - **Lancers sans dégâts.** `tools/class_bench.go` n’enregistre pas le nombre de lancers d’un sort qui ne fait pas de dégâts lui-même (pièges, Consécration). Les compter avec `TRACE_SEEDS`.

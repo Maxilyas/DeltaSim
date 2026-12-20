@@ -91,10 +91,10 @@ function I:storeMark(dmg,bleed,proc)
  local cap=(156+245*cp+0.04*cp*self:ap())*(1+(c.sheetCrit+self.buffCrit)/100)*c.markMult*1.5
  if self.stored<cap then self.stored=min(cap,self.stored+dmg*.12*cp*c.markMult*(bleed and 2 or 1)) end
 end
-function I:raidProcs(hand,special,noWind)
+function I:raidProcs(hand,special,noWind,windOnly)
  local c=self.c
- if c.extra or self.relic then self:extraHits(hand,special) end
- if c.chili and self.t>=self.chiliReady and random()<.05 then
+ if (c.extra or self.relic) and not windOnly then self:extraHits(hand,special) end
+ if c.chili and not windOnly and self.t>=self.chiliReady and random()<.05 then
   self.chiliReady=self.t+10
   local r=count(self,"Dragonbreath Chili")
   if random()>=self:spellMiss() then
@@ -151,7 +151,7 @@ function I:useStrike(id)
   self:addCP(1)
   if c.initiative>0 and random()<c.initiative then self:addCP(1) end
   -- A landed main-hand special in the reference (garrote.go): poisons and weapon procs can follow.
-  self:afterMeleeLanded("mh",true)
+  self:afterMeleeLanded("mh",true,nil,nil,"weapon")
  elseif finish[id] then
   local cp=self.cp
   self:applyFinisher(cp)
@@ -173,7 +173,8 @@ function I:useStrike(id)
    if cp==5 then self:addCP(c.talents.ImprovedExposeArmor or 0) end
   end
   -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
-  self:afterMeleeLanded("mh",true)
+  -- Death Mark alone carries Suppress Weapon Procs in the spell data.
+  self:afterMeleeLanded("mh",true,nil,nil,id==1325758 and "mark" or "weapon")
  elseif muti then
   self:addCP(2)
   local mult=c.opportunity*(self.dpUntil>t and 1.5 or 1)*self:eureka()
@@ -216,7 +217,10 @@ function I:can(id)
  if ready[id] and self[ready[id]]>self.t then return false end
  if finish[id] and self.cp<1 then return false end
  if (id==11269 or id==11290) and not self.stealth and self.ghostUntil<=self.t then return false end
- if id==1857 and self.stealth then return false end
+ -- Vanish is a major cooldown: the reference presses it at a look with the global cooldown ready, where
+ -- a Garrote the Ghostly Strike window allows goes first. Pressed during the global cooldown, it was
+ -- spent for nothing and the spare Vanish was missing when a Ghostly Strike was dodged.
+ if id==1857 and (self.stealth or self.t<self.gcdUntil) then return false end
  local price=self:price(id)
  if self.energy>=price then return true end
  if price<self.needEnergy then self.needEnergy=price end

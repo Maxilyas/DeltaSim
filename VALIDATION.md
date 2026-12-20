@@ -6,8 +6,8 @@ Références produites par le moteur Go de [WoWSims Forever](https://github.com/
 
 | Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 28 | 0,25 % | 0,30 % | 14 | 0,15 % |
-| Chasseur | 35 | 0,40 % | 0,50 % | 25 | 0,96 % |
+| Voleur | 28 | 0,24 % | 0,30 % | 14 | 0,18 % |
+| Chasseur | 35 | 0,41 % | 0,50 % | 25 | 0,96 % |
 | Paladin | 13 | 0,48 % | 0,50 % | 10 | 0,30 % |
 
 Les trois objectifs de travail à une cible sont atteints, avec peu de marge. Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
@@ -23,7 +23,7 @@ Les trois objectifs de travail à une cible sont atteints, avec peu de marge. Un
 | Horion sacré | Pré-raid | 180 s | Non | -0,84 % |
 | Maîtrise des bêtes | Phase 1 | 180 s | Oui | -0,82 % |
 | Survie mêlée | Bijou retiré | 180 s | Oui | -0,79 % |
-| Survie mêlée | Phase 1 | 180 s | Oui | -0,58 % |
+| Survie mêlée | Phase 1 | 180 s | Oui | -0,79 % |
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
@@ -46,7 +46,7 @@ Les mêmes 48 cas avec une durée tirée à ± 5 secondes, réglage par défaut 
 | Chasseur | 35 | 0,45 % | 1,01 % | 1,28 DPS | 2,72 DPS |
 | Paladin | 13 | 0,53 % | 1,38 % | 1,34 DPS | 3,82 DPS |
 
-Voleur : un Garrot ou une Marque de mort qui touche déclenche les poisons et les effets d’arme, comme toute technique de la main droite ; l’écart moyen des 28 profils passe ainsi de 0,55 % à 0,25 %.
+Voleur, coups sans dégâts propres : la pose d’un Garrot, d’une Rupture ou d’une Exposition d’armure laisse rouler le poison et les effets de l’arme, pas ceux des autres objets ; la Marque de mort porte l’attribut Suppress Weapon Procs et seul le Totem Furie-des-vents peut la suivre. Comptés sur douze combats de référence : aucun poison ni effet d’objet après 151 Marques de mort, aucun Fouet de flammes après 133 poses de Garrot ou de Rupture. Les effets périodiques d’objets (saignements, poisons, brûlures) peuvent être critiques à chaque tick, pour les trois classes. L’écart moyen des 28 profils du Voleur est de 0,24 %.
 
 Portés depuis la référence dans cette version, sans constante d’ajustement :
 
@@ -68,33 +68,33 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur le gain |
 | --- | ---: | ---: | ---: | ---: |
-| Voleur | 14 | 0,15 % | 0,39 % | 1,70 DPS |
+| Voleur | 14 | 0,18 % | 0,47 % | 1,95 DPS |
 | Chasseur | 25 | 0,96 % | 3,37 % | 6,14 DPS |
 | Paladin | 10 | 0,30 % | 0,58 % | 0,98 DPS |
 
 | Profil | Cibles | DPS DeltaSim | DPS WoWSims | Écart | Gain DeltaSim | Gain WoWSims |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Mutilate · Pré-raid | 1 | 1072,19 | 1068,47 | +0,35 % | +0,00 | +0,00 |
-| Mutilate · Pré-raid | 2 | 1074,00 | 1074,30 | -0,03 % | +1,81 | +5,82 |
-| Mutilate · Pré-raid | 4 | 1081,42 | 1079,65 | +0,16 % | +9,24 | +11,18 |
-| Combat SS · Pré-raid | 1 | 1014,32 | 1018,00 | -0,36 % | +0,00 | +0,00 |
-| Combat SS · Pré-raid | 2 | 1167,64 | 1169,86 | -0,19 % | +153,32 | +151,86 |
-| Combat SS · Pré-raid | 4 | 1175,97 | 1180,59 | -0,39 % | +161,64 | +162,59 |
-| Backstab · Pré-raid | 1 | 958,63 | 957,10 | +0,16 % | +0,00 | +0,00 |
-| Backstab · Pré-raid | 2 | 1093,76 | 1091,89 | +0,17 % | +135,13 | +134,79 |
-| Backstab · Pré-raid | 4 | 1103,75 | 1102,67 | +0,10 % | +145,11 | +145,57 |
-| Death Mark · Pré-raid | 1 | 1165,26 | 1160,46 | +0,41 % | +0,00 | +0,00 |
-| Death Mark · Pré-raid | 2 | 1167,09 | 1163,54 | +0,31 % | +1,84 | +3,08 |
-| Death Mark · Pré-raid | 4 | 1173,80 | 1171,92 | +0,16 % | +8,54 | +11,46 |
-| Combat Venom · Pré-raid | 1 | 1044,07 | 1045,88 | -0,17 % | +0,00 | +0,00 |
-| Combat Venom · Pré-raid | 2 | 1195,78 | 1196,08 | -0,02 % | +151,71 | +150,20 |
-| Combat Venom · Pré-raid | 4 | 1203,57 | 1201,75 | +0,15 % | +159,50 | +155,87 |
-| Hemo Seal Fate · Pré-raid | 1 | 1103,62 | 1103,90 | -0,02 % | +0,00 | +0,00 |
-| Hemo Seal Fate · Pré-raid | 2 | 1107,02 | 1106,76 | +0,02 % | +3,40 | +2,86 |
-| Hemo Seal Fate · Pré-raid | 4 | 1117,01 | 1114,29 | +0,24 % | +13,39 | +10,40 |
-| Death Mark + SnD · Pré-raid | 1 | 1159,05 | 1159,31 | -0,02 % | +0,00 | +0,00 |
-| Death Mark + SnD · Pré-raid | 2 | 1161,98 | 1162,40 | -0,04 % | +2,93 | +3,08 |
-| Death Mark + SnD · Pré-raid | 4 | 1168,52 | 1170,37 | -0,16 % | +9,47 | +11,06 |
+| Mutilate · Pré-raid | 1 | 1068,10 | 1068,47 | -0,03 % | +0,00 | +0,00 |
+| Mutilate · Pré-raid | 2 | 1073,75 | 1074,30 | -0,05 % | +5,65 | +5,82 |
+| Mutilate · Pré-raid | 4 | 1082,74 | 1079,65 | +0,29 % | +14,63 | +11,18 |
+| Combat SS · Pré-raid | 1 | 1014,27 | 1018,00 | -0,37 % | +0,00 | +0,00 |
+| Combat SS · Pré-raid | 2 | 1166,45 | 1169,86 | -0,29 % | +152,18 | +151,86 |
+| Combat SS · Pré-raid | 4 | 1175,01 | 1180,59 | -0,47 % | +160,74 | +162,59 |
+| Backstab · Pré-raid | 1 | 958,27 | 957,10 | +0,12 % | +0,00 | +0,00 |
+| Backstab · Pré-raid | 2 | 1094,37 | 1091,89 | +0,23 % | +136,10 | +134,79 |
+| Backstab · Pré-raid | 4 | 1102,80 | 1102,67 | +0,01 % | +144,53 | +145,57 |
+| Death Mark · Pré-raid | 1 | 1161,14 | 1160,46 | +0,06 % | +0,00 | +0,00 |
+| Death Mark · Pré-raid | 2 | 1165,85 | 1163,54 | +0,20 % | +4,71 | +3,08 |
+| Death Mark · Pré-raid | 4 | 1171,91 | 1171,92 | -0,00 % | +10,77 | +11,46 |
+| Combat Venom · Pré-raid | 1 | 1042,07 | 1045,88 | -0,36 % | +0,00 | +0,00 |
+| Combat Venom · Pré-raid | 2 | 1198,01 | 1196,08 | +0,16 % | +155,95 | +150,20 |
+| Combat Venom · Pré-raid | 4 | 1200,17 | 1201,75 | -0,13 % | +158,10 | +155,87 |
+| Hemo Seal Fate · Pré-raid | 1 | 1101,51 | 1103,90 | -0,22 % | +0,00 | +0,00 |
+| Hemo Seal Fate · Pré-raid | 2 | 1108,25 | 1106,76 | +0,14 % | +6,74 | +2,86 |
+| Hemo Seal Fate · Pré-raid | 4 | 1114,09 | 1114,29 | -0,02 % | +12,58 | +10,40 |
+| Death Mark + SnD · Pré-raid | 1 | 1154,83 | 1159,31 | -0,39 % | +0,00 | +0,00 |
+| Death Mark + SnD · Pré-raid | 2 | 1158,98 | 1162,40 | -0,29 % | +4,15 | +3,08 |
+| Death Mark + SnD · Pré-raid | 4 | 1167,66 | 1170,37 | -0,23 % | +12,83 | +11,06 |
 | Précision | 1 | 642,42 | 641,86 | +0,09 % | +0,00 | +0,00 |
 | Précision | 2 | 668,07 | 672,21 | -0,62 % | +25,65 | +30,36 |
 | Précision | 3 | 704,01 | 710,54 | -0,92 % | +61,59 | +68,68 |
@@ -150,10 +150,10 @@ Comparaison hors jeu avec les moteurs [Chasseur](https://github.com/wowsims/fore
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS |
 | --- | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 0,40 % | 1,57 % | 1,76 DPS |
+| Chasseur | 35 | 0,41 % | 1,57 % | 1,76 DPS |
 | Paladin | 13 | 0,48 % | 1,53 % | 0,99 DPS |
 
-Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **0,42 %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
+Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **0,43 %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
 
 ### Écart lors d’un changement de pièce
 
@@ -210,7 +210,7 @@ Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. 
 | Survie distance | Torse retiré | 180 s | Oui | 497,55 | 495,50 | +0,41 % |
 | Survie mêlée | Pré-raid | 180 s | Non | 429,61 | 431,20 | -0,37 % |
 | Survie mêlée | Pré-raid | 180 s | Oui | 601,21 | 603,37 | -0,36 % |
-| Survie mêlée | Phase 1 | 180 s | Oui | 698,61 | 702,66 | -0,58 % |
+| Survie mêlée | Phase 1 | 180 s | Oui | 697,09 | 702,66 | -0,79 % |
 | Survie mêlée | Pré-raid | 45 s | Oui | 865,37 | 866,07 | -0,08 % |
 | Survie mêlée | Arme remplacée | 180 s | Oui | 607,26 | 612,65 | -0,88 % |
 | Survie mêlée | Bijou retiré | 180 s | Oui | 585,36 | 590,04 | -0,79 % |
@@ -266,7 +266,7 @@ Le client Lua simulé contrôle aussi la reprise des sauvegardes EP, les changem
 
 ## Comparaisons de DPS du Voleur
 
-Sur les 28 configurations testées, l’écart absolu moyen entre les DPS est de **0,25 %** et le maximum de **0,86 %**. L’écart signé moyen de +0,08 % indique que DeltaSim tend à sous-estimer les DPS sur cet échantillon. Le pourcentage prend le résultat de WoWSims comme dénominateur.
+Sur les 28 configurations testées, l’écart absolu moyen entre les DPS est de **0,24 %** et le maximum de **0,71 %**. L’écart signé moyen de -0,09 % indique que DeltaSim tend à sous-estimer les DPS sur cet échantillon. Le pourcentage prend le résultat de WoWSims comme dénominateur.
 
 Les 11 caractéristiques vérifiées sur chaque configuration concordent à 0,00001 près. Il s’agit de la force, de l’agilité, de la puissance d’attaque, du toucher et du critique pour les attaques et les sorts, de l’expertise, du multiplicateur de hâte, de la pénétration d’armure et du bonus fixe aux dégâts physiques. Le critique tient compte du type d’arme en main droite.
 
@@ -276,20 +276,20 @@ Chaque moteur a simulé 1 000 combats indépendants par case de DPS. La graine d
 
 | Profil | WoWSims sans raid | DeltaSim sans raid | Écart | WoWSims raid | DeltaSim raid | Écart |
 |---|---:|---:|---:|---:|---:|---:|
-| Mutilate · Pré-raid | 675,76 | 679,71 | +0,58 % | 1068,47 | 1072,19 | +0,35 % |
-| Mutilate · BiS | 743,78 | 742,12 | -0,22 % | 1153,36 | 1148,46 | -0,42 % |
-| Combat SS · Pré-raid | 592,02 | 592,56 | +0,09 % | 1018,00 | 1014,32 | -0,36 % |
-| Combat SS · BiS | 686,30 | 684,84 | -0,21 % | 1152,87 | 1152,10 | -0,07 % |
-| Backstab · Pré-raid | 598,26 | 600,18 | +0,32 % | 957,10 | 958,63 | +0,16 % |
-| Backstab · BiS | 665,08 | 667,91 | +0,43 % | 1066,87 | 1068,05 | +0,11 % |
-| Death Mark · Pré-raid | 705,27 | 705,60 | +0,05 % | 1160,46 | 1165,26 | +0,41 % |
-| Death Mark · BiS | 795,80 | 802,67 | +0,86 % | 1278,29 | 1283,07 | +0,37 % |
-| Combat Venom · Pré-raid | 625,12 | 621,65 | -0,56 % | 1045,88 | 1044,07 | -0,17 % |
-| Combat Venom · BiS | 714,06 | 713,80 | -0,04 % | 1167,29 | 1172,74 | +0,47 % |
-| Hemo Seal Fate · Pré-raid | 657,92 | 658,87 | +0,14 % | 1103,90 | 1103,62 | -0,02 % |
-| Hemo Seal Fate · BiS | 731,82 | 731,63 | -0,03 % | 1203,93 | 1202,97 | -0,08 % |
-| Death Mark + SnD · Pré-raid | 694,29 | 693,21 | -0,16 % | 1159,31 | 1159,05 | -0,02 % |
-| Death Mark + SnD · BiS | 784,31 | 785,51 | +0,15 % | 1272,33 | 1273,90 | +0,12 % |
+| Mutilate · Pré-raid | 675,76 | 680,59 | +0,71 % | 1068,47 | 1068,10 | -0,03 % |
+| Mutilate · BiS | 743,78 | 742,47 | -0,18 % | 1153,36 | 1151,29 | -0,18 % |
+| Combat SS · Pré-raid | 592,02 | 590,88 | -0,19 % | 1018,00 | 1014,27 | -0,37 % |
+| Combat SS · BiS | 686,30 | 683,54 | -0,40 % | 1152,87 | 1152,96 | +0,01 % |
+| Backstab · Pré-raid | 598,26 | 598,51 | +0,04 % | 957,10 | 958,27 | +0,12 % |
+| Backstab · BiS | 665,08 | 666,24 | +0,18 % | 1066,87 | 1066,14 | -0,07 % |
+| Death Mark · Pré-raid | 705,27 | 701,61 | -0,52 % | 1160,46 | 1161,14 | +0,06 % |
+| Death Mark · BiS | 795,80 | 798,19 | +0,30 % | 1278,29 | 1278,53 | +0,02 % |
+| Combat Venom · Pré-raid | 625,12 | 622,47 | -0,43 % | 1045,88 | 1042,07 | -0,36 % |
+| Combat Venom · BiS | 714,06 | 715,16 | +0,15 % | 1167,29 | 1172,10 | +0,41 % |
+| Hemo Seal Fate · Pré-raid | 657,92 | 658,22 | +0,04 % | 1103,90 | 1101,51 | -0,22 % |
+| Hemo Seal Fate · BiS | 731,82 | 731,15 | -0,09 % | 1203,93 | 1204,21 | +0,02 % |
+| Death Mark + SnD · Pré-raid | 694,29 | 689,66 | -0,67 % | 1159,31 | 1154,83 | -0,39 % |
+| Death Mark + SnD · BiS | 784,31 | 780,79 | -0,45 % | 1272,33 | 1270,63 | -0,13 % |
 
 ## Conditions et portée
 
@@ -394,8 +394,8 @@ Les deux moteurs ont exécuté 1 000 combats de 180 secondes par cible, avec le 
 
 | Cible | RogueSim | WoWSims |
 |---|---:|---:|
-| Humanoïde | 7,50 | 7,51 |
-| Troll | 15,00 | 15,02 |
+| Humanoïde | 7,47 | 7,51 |
+| Troll | 14,94 | 15,02 |
 
 Le test Lua vérifie également les deux emplacements, les combats courts, les ratés, le délai partagé des bijoux et la réutilisation après 600 secondes. Si une rotation personnalisée ne prévoit ni Débiter ni Marque de mort, RogueSim suppose que le bijou est utilisé dès sa disponibilité. Le simulateur reste monocible et suppose le bijou disponible au début de chaque combat.
 

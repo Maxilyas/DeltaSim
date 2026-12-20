@@ -180,7 +180,7 @@ Les mêmes 48 cas avec une durée tirée à ± 5 secondes, réglage par défaut 
 | --- | ---: | ---: | ---: | ---: | ---: |
 {varied_text}
 
-Voleur : un Garrot ou une Marque de mort qui touche déclenche les poisons et les effets d’arme, comme toute technique de la main droite ; l’écart moyen des 28 profils passe ainsi de 0,55 % à {fr(mean(map(abs,changes)))} %.
+Voleur, coups sans dégâts propres : la pose d’un Garrot, d’une Rupture ou d’une Exposition d’armure laisse rouler le poison et les effets de l’arme, pas ceux des autres objets ; la Marque de mort porte l’attribut Suppress Weapon Procs et seul le Totem Furie-des-vents peut la suivre. Comptés sur douze combats de référence : aucun poison ni effet d’objet après 151 Marques de mort, aucun Fouet de flammes après 133 poses de Garrot ou de Rupture. Les effets périodiques d’objets (saignements, poisons, brûlures) peuvent être critiques à chaque tick, pour les trois classes. L’écart moyen des 28 profils du Voleur est de {fr(mean(map(abs,changes)))} %.
 
 Portés depuis la référence dans cette version, sans constante d’ajustement :
 

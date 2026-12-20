@@ -127,6 +127,16 @@ Chasseur : 0,91 → 0,40 %. Paladin : 1,06 → 0,48 %. Les trois classes sont so
 - **Outils.** `tests/timeline.py` imprime la chronologie d’un combat du modèle. `RS_ONLY=<profil>` limite `tests/combat_check.py` à un profil.
 - **Plusieurs cibles.** Chasseur 1,47 → 0,96 %, Paladin 0,86 → 0,30 %. Le Chasseur mêlée pose la Morsure de serpent sur trois cibles en approchant ; il reste à −3,4 % à huit cibles. La Consécration du Paladin Horion, 16 % au-dessus de la référence par lancer, y est maintenant égale (125 DPS des deux côtés à quatre cibles).
 
+### 20 décembre 2026 • Voleur : coups sans dégâts, Disparition, ticks des objets
+
+Le détail par technique des profils Marque de mort montrait 40,7 applications de Poison mortel par combat pour 35,6 dans la référence. La correction précédente (« un Garrot ou une Marque de mort qui touche déclenche poisons et effets d’arme ») était juste pour le Garrot et fausse pour la Marque de mort ; elle masquait un vrai manque ailleurs. Trois compensations sont retirées et la moyenne reste sous l’objectif : 0,25 → 0,24 % (maximum 0,86 → 0,71 %), profils sans Marque de mort 0,24 → 0,21 %, profils Marque de mort 0,27 → 0,32 %.
+
+- **Marque de mort.** Elle porte l’attribut Suppress Weapon Procs dans les données. Sur douze combats de référence, aucun poison ni effet d’objet ne suit ses 151 lancers sans autre attaque au même instant ; seul le Totem Furie-des-vents la suit (43 fois sur 195).
+- **Poses sans dégâts.** Garrot, Rupture et Exposition d’armure laissent rouler le poison et les effets de l’arme (Poison mortel 38 fois sur 133), pas ceux des autres objets (Fouet de flammes 0 sur 133). Le Fouet de flammes du Voleur, 7 à 15 % trop fort, est juste.
+- **Ticks des objets.** Sur 42 effets périodiques d’objets du catalogue, 39 sont marqués Periodic Can Crit : leurs ticks roulent un critique, physique ou magique. Le Râteau d’Eskhandar, 17 à 27 % trop faible, est juste. Vaut pour les trois classes (`E.noTickCrit` liste les trois exceptions).
+- **Disparition.** C’est un temps de recharge majeur : la référence la presse à un regard où le recharge global est prêt, donc après le Garrot que la fenêtre de la Frappe fantomatique autorise. Le modèle la pressait pendant le recharge global, pour rien, et il manquait la Disparition de secours quand une Frappe fantomatique était esquivée : un Garrot sauté dans 27 % des combats contre 4 % dans la référence. Maintenant 8 % (6,92 Garrots par combat contre 6,96), et 1,48 Disparition contre 1,4.
+- **Reste** sur les profils Marque de mort avec Débiter sans raid, −0,5 à −0,7 % : 14,8 Marques de mort par combat contre 15,0 et 44,5 Hémorragies contre 44,8.
+
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.
