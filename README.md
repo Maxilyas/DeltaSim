@@ -1,6 +1,6 @@
 # DeltaSim 0.18.0 • WoW Forever
 
-[État des lieux](ETAT.md) · [Plan et journal](ROADMAP.md) · [Rapport des simulations](VALIDATION.md)
+[État des lieux](https://github.com/Maxilyas/DeltaSim/blob/main/ETAT.md) · [Plan et journal](https://github.com/Maxilyas/DeltaSim/blob/main/ROADMAP.md) · [Rapport des simulations](VALIDATION.md) · [Contribuer](https://github.com/Maxilyas/DeltaSim/blob/main/CONTRIBUTING.md)
 
 Le titre devient **DeltaSim**. Le dossier technique reste `RogueSim` pour conserver les sauvegardes. Remplace ce dossier lors des mises à jour. Les commandes `/rsim` et `/roguesim` restent disponibles.
 
@@ -32,7 +32,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 ### Démarrage
 
-1. Décompresse **RogueSim-0.18.0.zip** (l’archive garde le nom du dossier technique) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **RogueSim-0.18.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton Voleur puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.

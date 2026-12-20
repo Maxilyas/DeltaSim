@@ -137,6 +137,15 @@ Le détail par technique des profils Marque de mort montrait 40,7 applications d
 - **Disparition.** C’est un temps de recharge majeur : la référence la presse à un regard où le recharge global est prêt, donc après le Garrot que la fenêtre de la Frappe fantomatique autorise. Le modèle la pressait pendant le recharge global, pour rien, et il manquait la Disparition de secours quand une Frappe fantomatique était esquivée : un Garrot sauté dans 27 % des combats contre 4 % dans la référence. Maintenant 8 % (6,92 Garrots par combat contre 6,96), et 1,48 Disparition contre 1,4.
 - **Reste** sur les profils Marque de mort avec Débiter sans raid, −0,5 à −0,7 % : 14,8 Marques de mort par combat contre 15,0 et 44,5 Hémorragies contre 44,8.
 
+### 20 décembre 2026 • livraison de la 0.18.0
+
+- Intégration de la [PR nº 1](https://github.com/Maxilyas/DeltaSim/pull/1) depuis `main` à la révision `fdd5cdf`. Les fichiers de jeu correspondent à ce commit. Les contrôles Lua utilisent les échantillons enregistrés de WoWSims Forever `a7ab36f9`.
+- Les 76 profils à une cible retrouvent les moyennes du dépôt. Les 63 cas de une à huit cibles, les 48 profils de durée variable et les 19 familiers ont été rejoués. Les rapports du planificateur, du butin, des ensembles et des infobulles ont été recalculés après les derniers changements du Voleur.
+- Sur Deathbringer avec Croisé en main gauche, la mesure supplémentaire de 8 000 combats donne +0,94 ± 1,34 DPS. Le signe du gain est incertain. Reproduire avec `python tests/loot_reference.py --offhand`.
+- Le [guide de contribution](CONTRIBUTING.md) distingue la fabrication depuis le dépôt (`python tools/refresh.py release`) et la mise à jour des références Go. Cette dernière inclut désormais les cibles multiples et les durées variables. Le ZIP conserve le dossier `RogueSim` pour retrouver les sauvegardes.
+- Le rendu Windows sélectionne les boutons de préparation selon leur libellé. Cela rétablit le contrôle visuel du retour sur la fiche après avoir retiré tous les buffs, même après le déplacement des onglets.
+- L’archive compte 95 fichiers. Sa somme SHA-256 est `a28b87202ba138578233b4d41269f6de2c3d6016a0473302f3cc290d5fbcfdcb`. Une seconde fabrication à partir des fichiers du dépôt, sans les sources de WoWSims, a produit les mêmes octets. Le test de retour arrière a réussi après une interruption simulée. La mise à jour depuis la 0.13 a ensuite remplacé ou ajouté 32 fichiers. Les 95 fichiers installés ont été vérifiés. L’essai réel dans Forever reste à faire.
+
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

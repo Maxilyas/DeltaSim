@@ -332,22 +332,22 @@ Le journal est testé avec des changements de filtre, la recherche d’Onyxia, l
 
 ## Guide d’équipement et combats courts en 0.10.0
 
-Le moteur attend la fin de la récupération globale pour le thé de chardon. La priorité de Poussée d’adrénaline sous Débiter reste applicable quand la technique raciale de camouflage est absente. Les douze tests supplémentaires comparent le DPS total, avec 1 000 combats par moteur et par cas. L’écart absolu moyen est de **0,25 %**, le maximum de **0,50 %**. Ces écarts portent sur les personnages complets. Ils ne mesurent pas isolément la précision de chaque déclenchement ou du gain entre deux pièces.
+Le moteur attend la fin de la récupération globale pour le thé de chardon. La priorité de Poussée d’adrénaline sous Débiter reste applicable quand la technique raciale de camouflage est absente. Les douze tests supplémentaires comparent le DPS total, avec 1 000 combats par moteur et par cas. L’écart absolu moyen est de **0,32 %**, le maximum de **0,62 %**. Ces écarts portent sur les personnages complets. Ils ne mesurent pas isolément la précision de chaque déclenchement ou du gain entre deux pièces.
 
 | Configuration | RogueSim | WoWSims | Écart |
 |---|---:|---:|---:|
-| Raid | 1014,32 | 1018,00 | -0,36 % |
-| Donjon | 1294,37 | 1297,24 | -0,22 % |
-| Trash | 1527,87 | 1528,14 | -0,02 % |
-| Burst | 1323,19 | 1325,36 | -0,16 % |
-| Fiery Weapon | 1008,40 | 1013,48 | -0,50 % |
-| Felstriker | 1007,76 | 1012,21 | -0,44 % |
-| Slayer's Crest | 1042,70 | 1044,97 | -0,22 % |
-| Earthstrike | 1020,17 | 1022,46 | -0,22 % |
-| Renataki | 999,26 | 1001,60 | -0,23 % |
-| Darkmantle + Devilsaur | 1011,54 | 1014,76 | -0,32 % |
-| Deathbringer + Felstriker | 1042,61 | 1042,19 | +0,04 % |
-| Thunderfury | 1026,10 | 1029,27 | -0,31 % |
+| Raid | 1014,27 | 1018,00 | -0,37 % |
+| Donjon | 1289,20 | 1297,24 | -0,62 % |
+| Trash | 1526,89 | 1528,14 | -0,08 % |
+| Burst | 1319,36 | 1325,36 | -0,45 % |
+| Fiery Weapon | 1009,62 | 1013,48 | -0,38 % |
+| Felstriker | 1008,58 | 1012,21 | -0,36 % |
+| Slayer's Crest | 1041,48 | 1044,97 | -0,33 % |
+| Earthstrike | 1019,00 | 1022,46 | -0,34 % |
+| Renataki | 997,63 | 1001,60 | -0,40 % |
+| Darkmantle + Devilsaur | 1012,83 | 1014,76 | -0,19 % |
+| Deathbringer + Felstriker | 1042,18 | 1042,19 | -0,00 % |
+| Thunderfury | 1026,06 | 1029,27 | -0,31 % |
 
 Les tests Lua vérifient les deux remplacements simultanés et les résultats individuels après permutation des objets dans le sac, l’enchantement porté, les filtres par source, le classement par instance, la lecture de la banque ouverte et une comparaison directe à 1 000 combats. Ils contrôlent aussi les prix absents, le survol avec Maj, les favoris, le changement de cible, les jets de groupe et l’interruption en combat.
 
@@ -361,9 +361,9 @@ Le test reprend le modèle Combat SS pré-raid avec buffs de raid, Wyrmhide Spau
 
 | Remplacement | Cible | RogueSim | WoWSims Forever |
 |---|---|---:|---:|
-| Imperial Red Mantle | Générique | -11,04 | -11,28 |
-| Imperial Red Mantle | Draconien | -17,76 | -18,01 |
-| Wanderer’s Cloak of Power | Générique | +2,25 | +2,17 |
+| Imperial Red Mantle | Générique | -10,10 | -11,28 |
+| Imperial Red Mantle | Draconien | -16,82 | -18,01 |
+| Wanderer’s Cloak of Power | Générique | +2,23 | +2,17 |
 
 Le remplacement des épaules retire 1,5 point de toucher et 12 PA, ou 30 PA face à un draconien. Il apporte 4 Agilité et 15 Intelligence avant buffs. Pour les capes, le bonus 12733 apporte 26 PA et les deux pièces gardent +3 Agilité. Les cinq configurations concordent sur la PA effective, l’agilité et les deux valeurs de toucher. Le test Go inclut dans la PA effective les bonus spécifiques à la cible.
 
@@ -375,12 +375,12 @@ Sur le profil Combat SS pré-raid, chaque moteur a simulé 1 000 combats pour ch
 
 | Pièces équipées | Toucher | PA | Regains RogueSim | Regains WoWSims | DPS RogueSim | DPS WoWSims |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 Devilsaur / 3 Darkmantle | 12,30 % | 1199 | 0,00 | 0,00 | 936,54 | 938,40 |
-| 2 Devilsaur / 3 Darkmantle | 14,30 % | 1238 | 0,00 | 0,00 | 972,92 | 975,53 |
-| 2 Devilsaur / 4 Darkmantle | 14,30 % | 1265 | 7,11 | 7,25 | 1014,32 | 1018,00 |
-| 2 Devilsaur / 5 Darkmantle | 14,80 % | 1258 | 7,16 | 7,02 | 1004,93 | 1008,90 |
-| 2 Devilsaur / 6 Darkmantle | 12,80 % | 1305 | 7,04 | 7,01 | 1007,81 | 1010,82 |
-| 1 Devilsaur / 4 Darkmantle | 12,30 % | 1244 | 6,82 | 6,89 | 981,74 | 985,70 |
+| 1 Devilsaur / 3 Darkmantle | 12,30 % | 1199 | 0,00 | 0,00 | 935,87 | 938,40 |
+| 2 Devilsaur / 3 Darkmantle | 14,30 % | 1238 | 0,00 | 0,00 | 972,30 | 975,53 |
+| 2 Devilsaur / 4 Darkmantle | 14,30 % | 1265 | 7,09 | 7,25 | 1014,27 | 1018,00 |
+| 2 Devilsaur / 5 Darkmantle | 14,80 % | 1258 | 7,11 | 7,02 | 1005,52 | 1008,90 |
+| 2 Devilsaur / 6 Darkmantle | 12,80 % | 1305 | 6,85 | 7,01 | 1009,11 | 1010,82 |
+| 1 Devilsaur / 4 Darkmantle | 12,30 % | 1244 | 6,84 | 6,89 | 982,22 | 985,70 |
 
 Les [gants et jambières Devilsaur](https://www.wowhead.com/forever/item=15063/devilsaur-gauntlets) donnent ensemble 2 % de toucher. Le [bonus de Darkmantle](https://github.com/wowsims/forever/blob/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/common/forever/items_sets.go#L530-L581) peut rendre 20 points d’énergie dès quatre pièces, y compris sur une attaque réussie du Totem Furie-des-vents. Le bonus de 40 PA s’ajoute à six pièces. Le test Lua ajoute et retire les pièces une par une. Les totaux de PA du tableau dépendent également des statistiques propres aux pièces remplacées.
 
@@ -423,15 +423,15 @@ Pour contrôler les écarts de DPS indiqués pendant un jet, les deux moteurs on
 
 | Configuration | DPS WoWSims | DPS RogueSim | Gain WoWSims | Gain RogueSim et marge à 95 % |
 |---|---:|---:|---:|---:|
-| Combat SS pré-raid | 1017,03 | 1014,10 | +0,00 | +0,00 ± 0,00 |
-| Deathbringer en main droite | 1030,55 | 1026,76 | +13,52 | +12,66 ± 2,75 |
-| Deathbringer en main gauche | 1007,57 | 1003,37 | -9,46 | -10,73 ± 2,68 |
-| Deathbringer avec Croisé en main droite | 1052,48 | 1050,23 | +35,45 | +36,13 ± 2,76 |
-| Deathbringer avec Croisé en main gauche | 1016,76 | 1017,39 | -0,27 | +3,30 ± 2,78 |
-| Band of Fallen Ambition en anneau 1 | 1025,05 | 1020,91 | +8,03 | +6,81 ± 2,18 |
-| Band of Fallen Ambition en anneau 2 | 1028,89 | 1024,73 | +11,87 | +10,63 ± 2,19 |
+| Combat SS pré-raid | 1017,03 | 1014,06 | +0,00 | +0,00 ± 0,00 |
+| Deathbringer en main droite | 1030,55 | 1028,68 | +13,52 | +14,62 ± 2,62 |
+| Deathbringer en main gauche | 1007,57 | 1005,19 | -9,46 | -8,86 ± 2,66 |
+| Deathbringer avec Croisé en main droite | 1052,48 | 1049,61 | +35,45 | +35,56 ± 2,74 |
+| Deathbringer avec Croisé en main gauche | 1016,76 | 1017,10 | -0,27 | +3,04 ± 2,65 |
+| Band of Fallen Ambition en anneau 1 | 1025,05 | 1021,77 | +8,03 | +7,71 ± 2,16 |
+| Band of Fallen Ambition en anneau 2 | 1028,89 | 1025,51 | +11,87 | +11,45 ± 2,16 |
 
-Les deux essais de Deathbringer sans enchantement sont désormais des témoins manuels. Les comparaisons de butin conservent automatiquement Croisé pour cet équipement. Pour Deathbringer (17068) sans enchantement, les deux moteurs trouvent un gain en main droite et une perte en main gauche. Après reprise de Croisé (1900) en main gauche, WoWSims trouve -0,27 DPS et DeltaSim +3,30 ± 2,78 : un écart nul ou faible, dont le signe n’est pas établi. Sur 8 000 combats le modèle donne +2,5 ± 1,4 DPS, soit un biais possible d’environ 2 DPS sur ce cas. Pour Band of Fallen Ambition (280212), les deux moteurs préfèrent remplacer le deuxième anneau. L’écart maximal entre les gains moyens des deux moteurs est de **3,56 DPS** sur ces cas.
+Les deux essais de Deathbringer sans enchantement sont désormais des témoins manuels. Les comparaisons de butin conservent automatiquement Croisé pour cet équipement. Pour Deathbringer (17068) sans enchantement, les deux moteurs trouvent un gain en main droite et une perte en main gauche. Après reprise de Croisé (1900) en main gauche, WoWSims trouve -0,27 DPS et DeltaSim +3,04 ± 2,65 DPS. Le signe du gain est sensible à l’échantillon. Le contrôle complémentaire de 8 000 combats est reproductible avec `python tests/loot_reference.py --offhand`. Pour Band of Fallen Ambition (280212), les deux moteurs préfèrent remplacer le deuxième anneau. L’écart maximal entre les gains moyens des deux moteurs est de **3,31 DPS** sur ces cas.
 
 Le point de départ utilise les pièces portées et la préparation de la fiche. Chaque variante change un seul emplacement. Le calcul associe chaque combat à son équivalent avec la même graine et estime l’incertitude de la différence. Pour deux emplacements valides, la marge utilise une correction de Bonferroni pour deux comparaisons. Les marges sont indicatives, en particulier lors de l’aperçu à 12 combats. Elles ne couvrent pas les erreurs de modélisation.
 
