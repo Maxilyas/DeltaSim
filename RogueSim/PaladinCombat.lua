@@ -69,7 +69,8 @@ local function judgement(f,swift)
  local rank=f.T.sanctifiedJudgement or 0
  if rnd()<rank/3 then f:manaGain(cost*.20*rank) end
  if f.seal=="command" then
-  local hit=holy(f,"Judgement of Command",(178+48*rnd()+.429*f.sp)*f.improved,.429,"undodgeable")
+  -- A main-hand melee special in the reference: it can miss and be dodged (seal_of_command.go).
+  local hit=holy(f,"Judgement of Command",(178+48*rnd()+.429*f.sp)*f.improved,.429,"special")
   if hit>0 then f:proc("mh",false,false) end
  else
   holy(f,"Judgement of Righteousness",(187+16*rnd()+.429*f.sp)*f.improved,.429,"undodgeable",-2*(f.T.conviction or 0))
@@ -146,7 +147,9 @@ local function act(f)
  elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then
   holy(f,"Exorcism",505+60*rnd()+.429*f.sp,.429)
   f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
- else gcd=.65 end
+ -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.
+ -- At low mana the cheaper spell is then cast as soon as it can be paid for.
+ else gcd=.25 end
  f.gcd=t+gcd
  local nextAction=f.gcd
  if f.judge>t then nextAction=min(nextAction,f.judge) end

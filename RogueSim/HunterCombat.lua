@@ -50,14 +50,17 @@ local function sting(f,low,index)
  local name=low and "Serpent Sting (R4)" or "Serpent Sting"
  local r=f:record(name);r.casts=r.casts+1
  if rnd()*100<max(0,5+f.diff-f.p.rangedHit) then r.miss=r.miss+1;return end
- -- 25 yards at 40 yards/s. Let the last tick resolve before refreshing.
- f.recuperate=f.t+15.625
- if index==1 then f.stung=f.t+15.625001 else f.secondary[index]=f.t+15.625001 end
+ -- 40 yards/s: 25 yards at the pull, about 12 from the shooting spot afterwards. Rapid Recuperation
+ -- starts when the sting lands and lasts 15 s, like the sting, which cannot be renewed before it ends.
+ local travel=f.t<1 and .625 or .3
+ if not (f.recuperate and f.recuperate>f.t) then f.recuperateFrom=f.t+travel end
+ f.recuperate=f.t+travel+15
+ if index==1 then f.stung=f.t+travel+15.000001 else f.secondary[index]=f.t+travel+15.000001 end
  local m=1+({[0]=0,.06,.13,.20})[f.T.improvedStings or 0]
  f:dot("sting"..index,5,3,function(s)
   if index>s:targets() then return end
   s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot)
- end,.625)
+ end,travel)
 end
 local function bestial(f)
  if f:spend(206) then f.wrath=f.t+18 end
@@ -233,6 +236,7 @@ function volley(f)
   end
  end)
 end
+local poll=.25
 local function priority(f)
  local t,T=f.t,f.T
  local gcd=1.5
@@ -253,8 +257,11 @@ local function priority(f)
   gcd=1.8
  elseif f.melee and f.p.bow and not f.O.noSting and not f.secondSting and t>16 and f.mana>.3*f.p.mana and f:spend(230*f.cost) then
   f.secondSting=true;sting(f,false);shoot(f);f:at("shoot",t+1.8,shoot)
+ elseif t>=f.mark and f:spend(60) then
+  -- Hunter's Mark lasts two minutes and was cast 22 s before the pull: one global cooldown to renew it.
+  f.mark=t+120
  elseif f.melee and not (f.p.bow and t<2.8) then
-  if not closeSkill(f) then gcd=1.5 end
+  if not closeSkill(f) then gcd=poll end
  elseif n>=(f.weave and 5 or 4) and not f.melee and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
  elseif (n>1 and not f.O.noMulti or n==1 and f.O.multi) and not f.melee and f.multi<=t and f.mana>=239*f.cost then
   cast(f,"Multi-Shot",.5,9,239);f.multi=f.casting+6-f.setCD;f.aimed=f.multi
@@ -273,8 +280,9 @@ local function priority(f)
  elseif T.sniperShot and t>=f.sniper and f.mana>=365*f.cost then
   cast(f,"Sniper Shot",4,590,365);f.sniper=f.casting+15
  else
-  gcd=1.5
-  for _,v in ipairs({f.arcane,f.aimed,f.sniper,f.stung,f.runIn}) do if v>t then gcd=min(gcd,v-t) end end
+  -- Nothing is affordable or ready: look again after a reaction time, as the reference rotation does.
+  -- Polling this finely matters at low mana, where Aimed Shot (R1) becomes affordable just before the sting.
+  gcd=poll
  end
  f:at("action",max(f.casting+.000001,t+gcd)+((f.weave or f.melee) and .05 or 0),priority)
 end
@@ -296,7 +304,7 @@ function D.start(f)
  if f.melee then f.ap=f.ap+110 end
  f.rapid,f.quick,f.casting,f.stung,f.hawks=0,0,0,0,0
  f.aimed,f.multi,f.arcane,f.raptor,f.prey,f.kick,f.biteReady,f.trap=0,0,0,0,0,0,0,0
- f.lastMelee=-1;f.volley=0;f.secondary={}
+ f.lastMelee=-1;f.volley=0;f.secondary={};f.mark=98
  f.runIn,f.sniper=f.weave and 2.8 or math.huge,math.huge
  if not O.noRapid then f:at("rapid",5,rapid) end
  if T.sniperShot and not f.melee and f:spend(365*f.cost) then

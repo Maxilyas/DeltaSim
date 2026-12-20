@@ -23,7 +23,7 @@ def compare(n=200,verbose=False):
                     b.ench[slot]=v.get("enchant")
             p=M.build(b,vm.table_from(dict(duration=x["Duration"],durationVariation=0)))
             assert not p.error,p.error
-            for z,fields in [('Stats',dict(strength=0,agility=1,intellect=3,ap=14,rap=15,sp=5,mana=30,mp5=31)),('Pseudo',dict(hit=12,spellHit=13,crit=14,spellCrit=15,rangedCrit=25,expertise=27))]:
+            for z,fields in [('Stats',dict(strength=0,agility=1,intellect=3,spirit=13,ap=14,rap=15,sp=5,mana=30,mp5=31)),('Pseudo',dict(hit=12,spellHit=13,crit=14,spellCrit=15,rangedCrit=25,expertise=27))]:
                 for k,pos in fields.items():
                     assert abs(p[k]-x[z][pos])<.001,(x['Name'],k,p[k],x[z][pos])
             r=E.Run(p,n,12345)

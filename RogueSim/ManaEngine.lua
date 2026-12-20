@@ -266,7 +266,7 @@ function E.RunIteration(c)
   -- Credit only full 100 ms ticks, splitting the five-second rule at its boundary.
   local tick=floor(at*10+1e-7)*.1
   local regen=max(0,tick-max(lastTick,f.lastSpent+5,f.channelEnd or 0))
-  local share=min(1,(f.castingRegen or 0)+(f.resource and f.resource>f.t and .5 or 0)+(f.recuperate and f.recuperate>f.t and .25*(f.T.rapidRecuperation or 0) or 0))
+  local share=min(1,(f.castingRegen or 0)+(f.resource and f.resource>f.t and .5 or 0)+(f.recuperate and f.recuperate>f.t and f.t>=(f.recuperateFrom or 0) and .25*(f.T.rapidRecuperation or 0) or 0))
   local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
   local elapsed=tick-lastTick
   f:manaGain(elapsed*p.mp5/5+(regen+(elapsed-regen)*share)*spirit)

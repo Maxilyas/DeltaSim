@@ -154,11 +154,14 @@ Les objectifs ne sont pas atteints. Une moyenne ne garantit pas un verdict : les
 | --- | --- | ---: | ---: | ---: |
 {worst_swaps}
 
-Causes identifiées, non corrigées dans cette version :
+Corrigé dans cette version : l’Esprit des classes à mana (bonus racial humain de 10 % et Marque du fauve, 114 au lieu de 86 avec buffs), vérifié comme les autres caractéristiques. La mana dépensée et régénérée par combat rejoint la référence à quelques pour cent près. Trois règles de la référence accompagnent cette correction : la rotation est réévaluée après un temps de réaction quand rien n’est payable, ce qui laisse partir la technique la moins chère en premier ; Récupération rapide commence à l’impact de la Morsure de serpent ; le Jugement d’autorité peut être esquivé.
 
-- **Esprit du Chasseur et du Paladin.** Le profil ignore le bonus racial humain de 10 % et l’Esprit de la Marque du fauve (86 au lieu de 114 avec buffs dans la référence). Une fois l’Esprit corrigé, la mana dépensée et régénérée par combat concorde avec la référence à quelques pour cent près, mais deux écarts de rotation à faible mana apparaissent : la Morsure de serpent du Chasseur Précision reste active en permanence (11,9 lancers contre 9,8) et le Paladin Horion perd des Jugements (14 à 16 contre 18), avec une réponse non monotone à la mana. La correction de l’Esprit est donc retenue jusqu’au portage de ces priorités.
-- **Chasseur hybride.** L’Attaque du raptor part sur 42 % des coups de mêlée contre 51 % dans la référence, faute de mana au moment du coup. C’est la conséquence directe du point précédent.
-- **Torse retiré, Précision et Vindicte.** La perte modélisée dépasse celle de la référence de 13 et 9 DPS. La cause n’est pas isolée.
+Causes identifiées, non corrigées :
+
+- **Chasseur hybride et en mêlée.** Il manque environ 4 % de coups de mêlée dans les fenêtres de l’hybride, et les Entailles lacérantes perdent leurs dégâts restants à chaque renouvellement.
+- **Chasseur Précision.** À faible mana, la référence laisse tomber la Morsure de serpent dans sept combats sur dix, le modèle dans un sur trois.
+- **Paladin.** Le Sceau d’autorité et la Consécration du Horion restent 8 % et 13 % au-dessus de la référence par combat. Le changement d’arme et le retrait du torse du Horion sont mal évalués d’environ 10 DPS.
+- **Torse retiré, Précision et Vindicte.** La perte modélisée dépasse celle de la référence de 8 et 7 DPS. La cause n’est pas isolée.
 
 ## Combats à plusieurs cibles
 

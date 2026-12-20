@@ -56,12 +56,27 @@ Les 21 changements de pièce gardent le bon signe ; erreur moyenne de 2,5 DPS po
 - **Tests ajoutés.** `tests/scenarios.py` avec `outfit.lua`, `encounter.lua`, `review.lua` pour les trois classes, `tests/multi_check.py` et ses références Go. `tests/planner_reference.py` charge de nouveau le module Combat.
 - **Archive.** `RogueSim-0.18.0.zip` construite et testée hors jeu par `tools/package.py`, sans rendu des aperçus sous Linux. Elle n’est pas installée ni essayée sur le client.
 
+### 20 décembre 2026 • Esprit et rotations à faible mana
+
+| Classe | Une cible avant | Après | Maximum | Erreur sur les changements de pièce | Plusieurs cibles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chasseur | 1,28 % | 1,13 % | 3,58 % | 2,5 → 3,0 DPS | 1,15 → 1,75 % |
+| Paladin | 0,85 % | 0,98 % | 2,79 % | 3,0 → 5,2 DPS | 1,29 → 1,65 % |
+
+Les 19 familiers de la Maîtrise des bêtes passent de 1,75 % à 0,31 % d’écart sur le total. Maîtrise des bêtes et Survie à distance sont sous 1 % dans presque tous les cas. Le bilan est mitigé : les totaux du Chasseur s’améliorent, ceux du Paladin et les écarts entre pièces reculent, parce que la mana correcte ne masque plus des excès de dégâts par technique.
+
+- **Esprit.** Bonus racial humain de 10 % et Esprit de la Marque du fauve. 114 avec buffs comme dans la référence, désormais vérifié par `tests/combat_check.py`. Mana par combat, Précision : 6 614 dépensés et 2 087 régénérés contre 6 578 et 2 079.
+- **Temps de réaction.** La référence réévalue la rotation toutes les 0,15 à 0,35 s quand rien n’est payable. Le modèle attendait 0,65 à 1,5 s et sautait par-dessus les seuils : le Tir visé de rang 1 (64 mana) doit partir avant que la Morsure de serpent (68) soit payable, et l’Horion sacré (292) avant la Consécration (531). Réévaluation toutes les 0,25 s pour les deux classes.
+- **Chasseur.** Récupération rapide démarre à l’impact de la Morsure et dure 15 s, sans chevauchement avec la suivante. Marque du chasseur relancée à 98 s (60 mana, une récupération globale). Attaque du raptor de l’hybride : 21,1 lancers contre 21,4, au lieu de 17,3.
+- **Paladin.** Jugement d’autorité en attaque spéciale de mêlée, esquivable : il rendait 6 % de trop par lancer.
+
 ### Tâches ouvertes
 
-1. **Esprit et rotations à faible mana.** Le profil des classes à mana ignore le bonus racial humain de 10 % et l’Esprit de la Marque du fauve : 86 au lieu de 114 avec buffs. Avec la correction, la mana dépensée et régénérée par combat rejoint la référence (Précision : 6 614 et 2 087 contre 6 578 et 2 079), l’hybride revient à −1,2 % et la mêlée à −0,9 %, mais Précision monte à +3,8 % et le Paladin Horion classe mal le retrait du torse (−46 DPS contre −11). Deux priorités sont à porter d’abord : la Morsure de serpent à faible mana (11,9 lancers contre 9,8) et le Jugement du Paladin Horion (14 à 16 contre 18, réponse non monotone à la mana). Corriger l’Esprit dans le même chantier, puis ajouter l’Esprit aux caractéristiques vérifiées par `tests/combat_check.py`.
-2. **Chasseur hybride.** Attaque du raptor sur 42 % des coups contre 51 %. Dépend du point 1.
-3. **Voleur.** 0,55 % contre 0,30 % visé. Les profils Death Mark restent entre −0,7 et −1,5 %.
-4. **Torse retiré**, Précision et Vindicte : perte surestimée de 13 et 9 DPS, cause non isolée.
-5. **Multicible.** Techniques de zone des familiers, Consécration du Paladin Horion 16 % trop forte par lancer, Chasseur en mêlée à huit cibles (−4,3 %). Renforts temporaires et pause sans référence.
-6. **Client.** Rien n’a été essayé en jeu : rendu des trois nouvelles vues, `C_DamageMeter` réel (dégâts du familier, identifiants de session), temps de calcul de Tenue.
-7. **Reproductibilité.** `tests/check.py --jit` change un profil sur 28 ; Lua 5.1 fait foi. `--parallel` est plus lent que l’exécution séquentielle sur ce poste.
+1. **Écarts entre pièces du Paladin Horion.** Arme remplacée +14,5 DPS contre +24,2, torse retiré −21,8 contre −10,7. Le Sceau d’autorité (+8 %) et la Consécration (+13 %) sont trop forts par combat ; le nombre de Consécrations de la référence n’est pas relevé par le banc, qui ignore les lancers sans dégâts.
+2. **Chasseur hybride** (−1,8 à −3,6 %) : 40,5 coups de mêlée contre 42,1, Entailles lacérantes à 9,9 DPS contre 13,1, Tir visé trop fréquent. L’arme à distance remplacée ne rapporte que +1,1 DPS contre +9,6.
+3. **Chasseur Précision** (+1,9 %) : la Morsure de serpent tient encore trop souvent à faible mana. Le régime dépend de quelques points de mana au moment du renouvellement.
+4. **Voleur.** 0,55 % contre 0,30 % visé. Les profils Death Mark restent entre −0,7 et −1,5 %.
+5. **Torse retiré**, Précision et Vindicte : perte surestimée de 8 et 7 DPS, cause non isolée.
+6. **Multicible.** Survie à distance +2,7 % dès quatre cibles, Chasseur en mêlée −4,7 % à huit cibles, techniques de zone des familiers, Consécration du Horion. Renforts temporaires et pause sans référence.
+7. **Client.** Rien n’a été essayé en jeu : rendu des trois nouvelles vues, `C_DamageMeter` réel (dégâts du familier, identifiants de session), temps de calcul de Tenue et coût des réévaluations à 0,25 s.
+8. **Reproductibilité.** `tests/check.py --jit` change un profil sur 28 ; Lua 5.1 fait foi. `--parallel` est plus lent que l’exécution séquentielle sur ce poste.

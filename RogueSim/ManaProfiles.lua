@@ -21,6 +21,8 @@ local names=hunter and {"Maîtrise des bêtes","Précision","Survie"} or {"Sacr�
 D.trees=names
 M.raid.arcaneIntellect=true
 db.buffs.prayerOfSpirit={spi=40}
+-- The shared catalog row holds the four attributes the Rogue uses; the mark raises Spirit as well.
+db.buffs.markOfTheWild=M.copy(db.buffs.markOfTheWild);db.buffs.markOfTheWild.spi=16
 db.buffs.greaterBlessingOfWisdom={mp5=40}
 db.buffs.manaSpringTotem={mp5=25}
 db.buffs.trueshotAura={rap=90}
@@ -188,7 +190,8 @@ function M.build(b,settings)
  p.strength=stat(hunter and 55 or 105,1,"str",.02*(T.divineStrength or 0))
  p.agility=stat(hunter and 125 or 65,2,"agi",.03*(T.lightningReflexes or 0))
  p.intellect=stat(hunter and 65 or 70,3,"int",.02*(T.divineIntellect or 0))
- p.spirit=stat(hunter and 70 or 75,4,"spi",0)
+ -- The Human Spirit: 10 % (core/racials.go).
+ p.spirit=stat(hunter and 70 or 75,4,"spi",b.race=="Human" and .10 or 0)
  p.mana=(hunter and 1720 or 1512)+20+(p.intellect-20)*15
  p.mp5=t.mp5 or 0
  local aim=.20*(T.carefulAim or 0)*p.intellect
