@@ -28,8 +28,11 @@ local function sealHit(f,seal,echo,chain)
   if dmg>0 then f:proc("mh",false,chain) end
  else
   local hand=w.two and 1.20 or .85-.17*max(0,2-w.speed)
-  local damage=17.86*w.speed*hand+(w.two and .12 or .10)*(f.sp+(f.debuff>f.t and f.jotc or 0))
+  -- Per-hit value of the top rank at level 60: 1786 base points plus the level gain (1880 in the reference).
+  local damage=18.80*w.speed*hand+(w.two and .12 or .10)*(f.sp+(f.debuff>f.t and f.jotc or 0))
   f:hit("Seal of Righteousness",damage*f.improved,"critOnly","Holy")
+  -- The seal's hit lacks Suppress Weapon Procs: the weapon's chance-on-hit effects roll on it too.
+  f:proc("mh",false,true,true)
  end
 end
 local function crusader(f,seconds)
@@ -54,6 +57,8 @@ local function swing(f,name,bonus)
    local saved=f.echoSeal~=f.seal and f.echoes or 0
    local old=f.echoSeal
    if f.twist then
+    -- The rotation reads the stacks a reaction time late: keep what it saw before this swing.
+    f.seenSeal,f.seenEchoes,f.echoAt=f.echoSeal,f.echoes,f.t
     f.echoes=min(3,f.echoes-saved+1)
     f.echoSeal=f.seal;f.echoUntil=f.t+15
    end
@@ -79,14 +84,22 @@ local function judgement(f,swift)
  else
   holy(f,"Judgement of Righteousness",(187+16*rnd()+.429*f.sp)*f.improved,.429,"undodgeable",-2*(f.T.conviction or 0))
  end
- if not swift then f.judge=f.t+f.judgementCD end
+ if not swift then f.judge=f.t+f.judgementCD;f.judgedAt=f.t end
  return true
 end
 local function change(f,key)
  if not f:spend(sealCost(f,key)) then return false end
+ -- When the seal it replaces went down, for the rotation's reaction-time read.
+ if f.seal and f.seal~=key and f.sealUntil>f.t then f.wentDown[f.seal]=f.t end
  f.seal=key;f.sealUntil=f.t+30;return true
 end
 local function ground(f)
+ -- A recast on cooldown comes with the last tick of the previous Consecration: that tick still lands.
+ local last=f.events.consecration
+ if last and last.time-f.t<.000001 then
+  local tick=last.fn
+  last.time=math.huge;tick(f)
+ end
  f.ground=f.t+8.6;f.consecrate=f.t+8
  local r=f:record("Consecration");r.casts=r.casts+1
  f:dot("consecration",8,1,function(s)
@@ -140,38 +153,61 @@ local function act(f)
  end
  local idle
  local swap
+ -- default.apl presses Holy Strike and the seals no sooner than a reaction after Judgement (judge realism
+ -- protection). holy_shock.apl has no such rule.
+ local react=f.useShock and 0 or .15+.2*rnd()
+ local realism=t-f.judgedAt>=react
  if f.twist then
   -- default.apl, Unsealed Wrath without a weapon swap. Seal of Command returns once a swing under
   -- Righteousness has stored its Echo, or when neither seal nor a full Echo is left. Seal of
   -- Righteousness follows three stored Echoes of Command, and while Command is still up only if
   -- Judgement stays on cooldown past the next swing and a global cooldown. Holy Strike comes first.
+  -- The rotation reads auras and stacks a reaction time late (include_reaction_time): a seal counts as
+  -- down once it has been down that long, the Echoes as they stood before a swing younger than that.
   local up=f.sealUntil>t
   local command,righteous=up and f.seal=="command",up and f.seal=="righteous"
-  local stored=f.echoUntil>t and f.echoes or 0
-  local echoC=f.echoSeal=="command" and stored or 0
-  local echoR=f.echoSeal=="righteous" and stored or 0
+  local seen=t-f.echoAt>=react
+  local seal,stored=seen and f.echoSeal or f.seenSeal,seen and f.echoes or f.seenEchoes
+  if f.echoUntil<=t then stored=0 end
+  local echoC=seal=="command" and stored or 0
+  local echoR=seal=="righteous" and stored or 0
+  local function down(key,active)
+   if active then return false end
+   local since=f.seal==key and f.sealUntil or f.wentDown[key]
+   return t-since>=react
+  end
+  local commandDown,righteousDown=down("command",command),down("righteous",righteous)
   local toSwing=swingDue-t
-  local ending=f.sealUntil-t<=toSwing
-  if not command and (echoR>=1 or not righteous and echoC<3) then swap="command"
-  elseif not righteous and echoC>=3 and (not command or f.judge-t>=toSwing+1.5) then swap="righteous" end
+  if not realism then
+   -- Wait out the reaction.
+  elseif commandDown and (echoR>=1 or righteousDown and echoC<3) then swap="command"
+  elseif righteousDown and echoC>=3 and (not command or f.judge-t>=toSwing+1.5) then swap="righteous" end
   need=false
  end
  local finish=t>=f.duration*.80 and t>=f.hammer and not f.O.noHammer
  local gcd=1.5
- if judged and not f.useShock and t>=f.gcd then gcd=.10
- elseif t<f.gcd then
+ -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
+ -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
+ local window=t+.4
+ local ground565=565*f.conduit*f.cost
+ if t<f.gcd then
   gcd=f.gcd-t
- elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(565*f.conduit*f.cost) then ground(f)
+ elseif f.judge>t and f.judge<=window and f.sealUntil>f.judge and f.mana>=91*f.cost then idle=true
+ elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(ground565) then ground(f)
+ elseif f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=ground565 then idle=true
  elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f)
- elseif need and change(f,swap or f.primary) then
+ elseif need and realism and change(f,swap or f.primary) then
   -- Refresh before the next swing.
- elseif t>=f.strike and f:spend(20*f.cost) then strike(f)
+ elseif realism and t>=f.strike and f:spend(20*f.cost) then strike(f)
+ elseif realism and f.strike>t and f.strike<=window and f.mana>=20*f.cost then idle=true
  elseif swap and change(f,swap) then
   -- Echoes fire on the next landed swing, not on changing seals.
  elseif f.useShock and t>=f.shock and shock(f) then
   -- Cast.
+ elseif f.useShock and f.shock<=window and f.shock>t and f.mana>=325*f.cost then idle=true
  elseif finish and f:spend(425*f.conduit) then hammer(f)
- elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(565*f.conduit*f.cost) then ground(f)
+ elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(ground565) then ground(f)
+ elseif not f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=.10*f.p.mana and f.mana>=ground565 then idle=true
  elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then
   holy(f,"Exorcism",505+60*rnd()+.429*f.sp,.429)
   f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
@@ -183,13 +219,14 @@ local function act(f)
   -- Waiting is not a global cooldown: wake exactly when a cooldown ends, and after a reaction
   -- time when the spell that is ready cannot be paid for.
   nextAction=t+.25
-  for _,v in ipairs({f.judge,f.strike,f.shock,f.consecrate,f.exorcism}) do if v>t then nextAction=min(nextAction,v) end end
+  for _,v in ipairs({f.judge,f.strike,f.shock,f.consecrate,f.exorcism,f.judgedAt+react}) do if v>t then nextAction=min(nextAction,v) end end
  else
   f.gcd=t+gcd
   nextAction=f.gcd
   if f.judge>t then nextAction=min(nextAction,f.judge) end
  end
- f:at("action",max(t+.05,nextAction)+(judged and .10 or .03),act)
+ -- Queued spells go off the instant the global cooldown or their own cooldown ends.
+ f:at("action",max(t+.000001,nextAction),act)
 end
 function D.start(f)
  local T,p,O=f.T,f.p,f.O
@@ -206,6 +243,8 @@ function D.start(f)
  f.useShock=T.holyShock and not O.noShock
  f.judgementCD=10-(T.improvedJudgement or 0)-((p.sets[2106] or 0)>=5 and .5 or 0)
  f.commandCD,f.echoes,f.echoUntil,f.stacks,f.vengeanceUntil=0,0,0,0,0
+ f.seenEchoes,f.echoAt,f.judgedAt=0,-9,-9
+ f.wentDown={command=-9,righteous=-9}
  f.favor,f.gcd,f.hammer,f.strike,f.ground,f.shock,f.consecrate=0,0,0,0,0,0,0
  f.exorcism=(p.target.mob==8 or p.target.mob==2) and 0 or math.huge
  local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])

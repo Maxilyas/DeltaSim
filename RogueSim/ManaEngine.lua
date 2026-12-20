@@ -133,13 +133,15 @@ function F:aura(id,stats,duration)
  if not self.active[id] then buff(self,stats,1);self.active[id]=true end
  self:at(id,self.t+duration,function(f) buff(f,stats,-1);f.active[id]=nil end)
 end
-function F:proc(hand,white,chain)
+-- weaponOnly: the hit is itself a proc (Seal of Righteousness). Only the weapon's own "Chance on hit"
+-- effects, enchant and oil roll on it; talents, trinkets and Windfury Totem do not hear it.
+function F:proc(hand,white,chain,weaponOnly)
  local w=self.p[hand] or {speed=1.5}
  local key=hand..(white and "White" or "Special")
  for _,q in ipairs(self.c.procs) do
   local a=q.def
   local h=a.hears
-  local hears=(h=="weapon" and hand==q.hand) or (h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and (h[key] or hand=="bow" and a.kind=="damage" and h.mhSpecial)
+  local hears=(h=="weapon" and hand==q.hand) or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and (h[key] or hand=="bow" and a.kind=="damage" and h.mhSpecial))
   if a.mob and a.mob~=self.p.target.mob or a.versusDemon and self.p.target.mob~=2 then hears=false end
   if hears and self.t>=(self.ready[q] or 0) and rnd()<(a.chance or q.ppm*w.speed/60) then
    self.ready[q]=self.t+(a.icd or 0)
@@ -167,9 +169,9 @@ function F:proc(hand,white,chain)
    self.shadowReady=self.t+10;self:hit("Shadow Oil",52.5+rnd()*8+.56*self.p.sp,"spell","Shadow")
   elseif oil==3829 and rnd()<.10 then self:hit("Frost Oil",33.8+rnd()*4+.269*self.p.sp,"spell","Frost") end
   if self.p.buffs.flametongueTotem and hand=="mh" and white then self:hit("Flametongue Totem",13.63*w.speed,"spell","Fire") end
-  if self.p.consumes[12217] and rnd()<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
+  if self.p.consumes[12217] and not weaponOnly and rnd()<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
  end
- if hand=="mh" and not chain and self.extra and self.p.buffs.windfuryTotem and (self.wfReady or 0)<=self.t and rnd()<.20 then
+ if hand=="mh" and not chain and not weaponOnly and self.extra and self.p.buffs.windfuryTotem and (self.wfReady or 0)<=self.t and rnd()<.20 then
   self.wfReady=self.t+.1
   self:extra("Windfury",246)
  end
