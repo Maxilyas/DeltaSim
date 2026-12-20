@@ -1,4 +1,4 @@
-﻿Type;ID objet ou effet;Nom WoWSims;Prise en charge en 0.13.0;Détail
+﻿Type;ID objet ou effet;Nom WoWSims;Prise en charge en 0.18.0;Détail
 Enchantement;8726;Arcanum of Binding;Hors rotation;Liaison d’esprits, sans bonus offensif direct
 Enchantement;8220;Enchant Chest - Absorption;Hors rotation;Absorption
 Enchantement;63;Enchant Chest - Lesser Absorption;Hors rotation;Absorption
@@ -67,7 +67,7 @@ Objet;18537;Counterattack Lodestone;Hors rotation;Soins, protection ou riposte s
 Objet;275441;Cremation Longbow;Hors rotation;Attaques à distance uniquement
 Objet;14145;Cursed Felblade;Hors rotation;Réduit les dégâts de la cible
 Objet;273840;Cursed Murloc Eye;Non simulé;Statistiques permanentes uniquement
-Objet;16004;Dark Iron Rifle;Non simulé;Statistiques permanentes uniquement
+Objet;16004;Dark Iron Rifle;Hors rotation;Attaques à distance uniquement
 Objet;280213;Darkened Apotheosis Signet;Hors rotation;Protection ou soin
 Objet;19288;Darkmoon Card: Blue Dragon;Hors rotation;Mana ou esprit
 Objet;19287;Darkmoon Card: Heroism;Hors rotation;Protection ou soin
@@ -98,7 +98,7 @@ Objet;20072;Defiler's Talisman;Hors rotation;Protection ou soin
 Objet;21116;Defiler's Talisman;Hors rotation;Protection ou soin
 Objet;21120;Defiler's Talisman;Hors rotation;Protection ou soin
 Objet;21115;Defiler's Talisman;Hors rotation;Protection ou soin
-Objet;12621;Demonfork;Modélisé;10 dégâts toutes les 1 s pendant 5 s · 3.25 déclenchements/min
+Objet;12621;Demonfork;Modélisé;10 dégâts toutes les 1 s pendant 5 s · 3.85 déclenchements/min
 Objet;275630;Depleted Eye of Influence;Hors rotation;Réduit les dégâts de la cible
 Objet;9465;Digmaster 5000;Hors rotation;Protection ou soin
 Objet;3456;Dog Whistle;Non simulé;Statistiques permanentes uniquement
@@ -174,7 +174,7 @@ Objet;17739;Grovekeeper's Drape;Hors rotation;Protection ou soin
 Objet;278211;Grovewalker Treads;Hors rotation;Déplacement ou exploration
 Objet;1490;Guardian Talisman;Hors rotation;Déplacement ou exploration
 Objet;279891;Guidance of Ursoc;Hors rotation;Déplacement ou exploration
-Objet;5616;Gutwrencher;Fréquence à renseigner;11 dégâts toutes les 1 s pendant 7 s
+Objet;5616;Gutwrencher;Modélisé;11 dégâts toutes les 1 s pendant 7 s · 2.05 déclenchements/min
 Objet;18634;Gyrofreeze Ice Reflector;Hors rotation;Protection ou soin
 Objet;2243;Hand of Edward the Odd;Hors rotation;Mana ou incantation
 Objet;17744;Heart of Noxxion;Hors rotation;Protection ou soin
@@ -204,7 +204,7 @@ Objet;13198;Hurd Smasher;Non simulé;Statistiques permanentes uniquement
 Objet;2824;Hurricane;Non simulé;Statistiques permanentes uniquement
 Objet;260308;Hyjal Postal Clasp;Hors rotation;Déplacement ou exploration
 Objet;18638;Hyper-Radiant Flame Reflector;Hors rotation;Protection ou soin
-Objet;17002;Ichor Spitter;Fréquence à renseigner;8 dégâts toutes les 2 s pendant 20 s
+Objet;17002;Ichor Spitter;Modélisé;8 dégâts toutes les 2 s pendant 20 s · 1.05 déclenchements/min
 Objet;219345;Infernal Lasso;Modélisé;6 × 84 dégâts de feu
 Objet;18857;Insignia of the Alliance;Hors rotation;Protection ou soin
 Objet;209612;Insignia of the Alliance;Hors rotation;Protection ou soin
@@ -213,7 +213,7 @@ Objet;209622;Insignia of the Horde;Hors rotation;Protection ou soin
 Objet;278975;Inverted Stopwatch;Hors rotation;Déplacement ou exploration
 Objet;2942;Iron Knuckles;Modélisé;25 dégâts · 1.95 déclenchements/min
 Objet;11086;Jang'thraze the Protector;Hors rotation;Protection ou soin
-Objet;274952;Jom-jom's Gabbar;Modélisé;98 dégâts · 1.85 déclenchements/min
+Objet;274952;Jom-jom's Gabbar;Modélisé;98 dégâts · 1.95 déclenchements/min
 Objet;6660;Julie's Dagger;Hors rotation;Protection ou soin
 Objet;16392;Knight-Lieutenant's Leather Boots;Hors rotation;Durée de Sprint
 Objet;23285;Knight-Lieutenant's Leather Walkers;Hors rotation;Durée de Sprint
@@ -347,7 +347,7 @@ Objet;21117;Talisman of Arathor;Hors rotation;Protection ou soin
 Objet;20071;Talisman of Arathor;Hors rotation;Protection ou soin
 Objet;22678;Talisman of Ascendance;Non simulé;Statistiques permanentes uniquement
 Objet;18820;Talisman of Ephemeral Power;Modélisé;+175 puissance des sorts
-Objet;1728;Teebu's Blazing Longsword;Fréquence à renseigner;140 dégâts
+Objet;1728;Teebu's Blazing Longsword;Modélisé;140 dégâts · 1.9 déclenchements/min
 Objet;276337;Thaelemaches' Talisman;Hors rotation;Contrôle ou menace
 Objet;23558;The Burrower's Shell;Hors rotation;Protection ou soin
 Objet;274648;The Desert Rose;Hors rotation;Déplacement ou exploration
@@ -359,7 +359,7 @@ Objet;7954;The Shatterer;Hors rotation;Contrôle ou menace
 Objet;274641;Theka's Last Breath;Hors rotation;Contrôle ou menace
 Objet;5192;Thief's Blade;Hors rotation;Effet utilitaire hors rotation
 Objet;274159;Thorncursed Grips;Non simulé;Statistiques permanentes uniquement
-Objet;6681;Thornspike;Modélisé;45 dégâts · 3.1 déclenchements/min
+Objet;6681;Thornspike;Modélisé;45 dégâts · 2.05 déclenchements/min
 Objet;744;Thunderbrew's Boot Flask;Modélisé;5 × 75 dégâts de feu
 Objet;1404;Tidal Charm;Hors rotation;Contrôle ou menace
 Objet;10837;Tooth of Eranikus;Hors rotation;Protection ou soin
@@ -384,7 +384,7 @@ Objet;286556;Winds of Tanaris;Non simulé;Statistiques permanentes uniquement
 Objet;284266;Wintersaber Hide Lined Gloves;Hors rotation;Déplacement ou exploration
 Objet;273643;Worgenbane Talisman;Hors rotation;Contrôle ou menace
 Objet;21190;Wrath of Cenarius;Modélisé;5 % sur poison · +132 puissance des sorts
-Objet;18755;Xorothian Firestick;Non simulé;Statistiques permanentes uniquement
+Objet;18755;Xorothian Firestick;Hors rotation;Attaques à distance uniquement
 Objet;282631;Xorothian Footwraps;Hors rotation;Déplacement ou exploration
 Objet;19948;Zandalarian Hero Badge;Hors rotation;Soins, protection ou riposte sans coup reçu
 Objet;19950;Zandalarian Hero Charm;Non simulé;Statistiques permanentes uniquement

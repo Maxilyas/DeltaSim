@@ -43,6 +43,7 @@ local function copyBase()
  return {sheet=b,target=M.copy(RogueSimDB.target)}
 end
 local pending,serial,prior,latest=nil,0,{},nil
+local unreadable="Dernier combat illisible : données protégées ou absentes. Tu peux saisir ton DPS."
 local function makeRow(total,duration,label,manual)
  if not total or not duration or duration<1 or duration>86400 or total<=0 then return end
  return {at=time(),dps=total/duration,total=total,duration=duration,label=label or "Combat",manual=manual,spells={}}
@@ -81,14 +82,23 @@ local function readMeter(manual)
   if id then candidates[#candidates+1]={id=id,seconds=number(s.durationSeconds)} end
  end
  table.sort(candidates,function(a,b)return a.id>b.id end)
+ -- Saved rows keep their session signature, so a reload cannot store one twice.
+ prior={}
+ for _,old in ipairs(history()) do if old.source then prior[old.source]=old end end
+ local hidden
  for _,entry in ipairs(candidates) do
   local id=entry.id
   local r=fetch(id,entry.seconds)
-  if r then
+  if not r then
+   -- An older session never stands in for a fight whose figures are protected or missing.
+   if not manual then return nil,unreadable end
+   hidden=unreadable
+  else
    local signature=id.."/"..r.duration.."/"..r.total
-   if prior[signature] then
-    if manual then R.row=prior[signature];R.page=1;R.error=nil end
-    return prior[signature]
+   local known=prior[signature]
+   if known then
+    if manual then R.row=known;R.page=1;R.error=nil end
+    return known,hidden
    end
    if not manual and latest and id<=latest then return nil,"Aucune nouvelle session terminée." end
    if not manual and pending and math.abs(pending.elapsed-r.duration)>max(6,r.duration*.2) then
@@ -100,22 +110,19 @@ local function readMeter(manual)
    r.casts=ctx and ctx.casts or nil
    r.outcome=ctx and ctx.outcome or nil
    r.source=signature
-   latest=id;prior[signature]=r
+   latest=max(latest or 0,id)
    store(r)
-   prior={}
-   for _,old in ipairs(history()) do if old.source then prior[old.source]=old end end
-   return r
+   return r,hidden
   end
  end
- return nil,"Aucun dégât personnel lisible. Tu peux saisir ton DPS."
+ return nil,hidden or "Aucun dégât personnel lisible. Tu peux saisir ton DPS."
 end
 function R.import(manual)
- if blocked() or not S.state or S.ep then return end
+ if not S.state or S.ep then return end
+ if blocked() then R.error="Le compteur se lit hors combat uniquement.";return end
  local ok,r,msg=pcall(readMeter,manual)
- if not ok or not r then
-  R.error=ok and msg or "Données protégées ou compteur incompatible."
-  return
- end
+ if not ok then R.error="Données protégées ou compteur incompatible.";return end
+ if msg then R.error=msg end
  return r
 end
 function R.manual()
@@ -171,7 +178,7 @@ local frame=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_SUCCEEDED","DAMAGE_METER_RESET"}) do pcall(frame.RegisterEvent,frame,e) end
 local boss
 frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
- if event=="DAMAGE_METER_RESET" then latest=nil;prior={};return end
+ if event=="DAMAGE_METER_RESET" then latest=nil;return end
  if not S.state or S.state.noReview or S.ep then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1

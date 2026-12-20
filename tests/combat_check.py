@@ -1,10 +1,15 @@
-"""Event simulation vs independent WoWSims Forever trial means, from tests/combat_refs.json."""
+"""Event simulation vs independent WoWSims Forever trial means, from tests/combat_refs.json.
+
+RS_SAMPLES sets the number of fights per case, RS_DETAILS=1 or all prints the techniques, and
+RS_ONLY=sv_weave keeps one build while a rotation is being worked on (never with --save)."""
 import json,os,statistics,sys
 from pathlib import Path
 import modules
 
 def compare(n=200,verbose=False):
     data=json.loads(Path("tests/combat_refs.json").read_text(encoding="utf-8"))
+    only=os.getenv("RS_ONLY")
+    assert not (only and "--save" in sys.argv)
     results=[]; baseline={}; report=[]
     for token in ("HUNTER","PALADIN"):
         vm=modules.load(token)
@@ -13,6 +18,7 @@ def compare(n=200,verbose=False):
         presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
         for x in data:
             if bool(x["Pet"])!=(token=="HUNTER"):continue
+            if only and x["Name"]!=only:continue
             tier=x["GearName"]
             variant=tier not in ("pre","bis")
             i=presets[x["Name"],"pre" if variant else tier]
@@ -23,7 +29,7 @@ def compare(n=200,verbose=False):
                     b.ench[slot]=v.get("enchant")
             p=M.build(b,vm.table_from(dict(duration=x["Duration"],durationVariation=0)))
             assert not p.error,p.error
-            for z,fields in [('Stats',dict(strength=0,agility=1,intellect=3,ap=14,rap=15,sp=5,mana=30,mp5=31)),('Pseudo',dict(hit=12,spellHit=13,crit=14,spellCrit=15,rangedCrit=25,expertise=27))]:
+            for z,fields in [('Stats',dict(strength=0,agility=1,intellect=3,spirit=13,ap=14,rap=15,sp=5,mana=30,mp5=31)),('Pseudo',dict(hit=12,spellHit=13,crit=14,spellCrit=15,rangedCrit=25,expertise=27))]:
                 for k,pos in fields.items():
                     assert abs(p[k]-x[z][pos])<.001,(x['Name'],k,p[k],x[z][pos])
             r=E.Run(p,n,12345)
@@ -43,9 +49,10 @@ def compare(n=200,verbose=False):
             results.append((label,r.dps,x['DPS'],error,token))
     errors=[abs(a[3]) for a in results]
     print(f'Mean absolute error {statistics.mean(errors):.2f}%  max {max(errors):.2f}%')
-    assert len(results)==48
+    assert only or len(results)==48
     for tok in ("HUNTER","PALADIN"):
         selected=[a for a in report if a["token"]==tok]
+        if not selected:continue
         ee=[abs(a["error"]) for a in selected]
         de=[a for a in selected if "delta" in a]
         print(tok,len(ee),round(statistics.mean(ee),2),round(max(ee),2),"delta error",round(statistics.mean(abs(a['delta']-a['reference']) for a in de),2))

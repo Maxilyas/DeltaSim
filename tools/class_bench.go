@@ -27,6 +27,7 @@ type sample struct {
 	Stats, Pseudo                []float64
 	Sets                         []string
 	Actions                      map[string][2]float64
+	Targets                      int
 }
 
 func collect(x *proto.UnitMetrics, prefix string, r *sample) {
@@ -34,7 +35,8 @@ func collect(x *proto.UnitMetrics, prefix string, r *sample) {
 		for _, m := range a.Targets {
 			key := strconv.Itoa(int(a.Id.GetSpellId()))
 			if key == "0" {
-				key = a.Id.String()
+				// protobuf deliberately varies the spacing of String() between builds.
+				key = strings.Join(strings.Fields(a.Id.String()), " ")
 			}
 			if m.Damage <= 0 {
 				continue
@@ -67,6 +69,26 @@ func main() {
 	if pets {
 		filename = "../../tests/pet_refs.json"
 	}
+	// RS_TARGETS="2,3,4,8" replays the buffed pre-raid case against several identical targets.
+	counts := []int{1}
+	multi := os.Getenv("RS_TARGETS") != ""
+	if multi {
+		counts = nil
+		for _, v := range strings.Split(os.Getenv("RS_TARGETS"), ",") {
+			k, err := strconv.Atoi(strings.TrimSpace(v))
+			if err != nil || k < 1 || k > 20 {
+				panic("RS_TARGETS")
+			}
+			counts = append(counts, k)
+		}
+		filename = "../../tests/multi_refs.json"
+	}
+	// RS_VARIATION=5 draws each fight's length within that many seconds of the nominal one. A fixed
+	// length makes mana-starved rotations hinge on a few points of mana; the spread averages that out.
+	variation, _ := strconv.ParseFloat(os.Getenv("RS_VARIATION"), 64)
+	if variation > 0 {
+		filename = "../../tests/varied_refs.json"
+	}
 	for _, b := range []struct{ name, gear, apl string }{
 		{"mm", "bis_turret", "turret"}, {"bm", "bis_turret", "turret_hawk"}, {"sv", "bis_turret", "turret"},
 		{"sv_melee", "bis_melee", "melee"}, {"sv_weave", "bis_weave", "default"},
@@ -91,77 +113,85 @@ func main() {
 			if test == 2 && b.gear == "" {
 				continue
 			}
-			f, err := siml.ReadFile(dir + "/builds/" + b.name + ".siml")
-			if err != nil {
-				panic(err)
+			if multi && test != 1 {
+				continue
 			}
-			p := f.Settings.Player
-			p.Name = b.name
-			p.Race = proto.Race_RaceHuman
-			p.Consumables = &proto.ConsumesSpec{}
-			p.Buffs = &proto.IndividualBuffs{}
-			p.Rotation = core.GetAplRotation(dir+"/apls", b.apl).Rotation
-			pet := ""
-			if pal {
-				p.Class = proto.Class_ClassPaladin
-			} else {
-				p.Class = proto.Class_ClassHunter
-				if pets {
-					p.GetHunter().GetOptions().GetClassOptions().PetType = proto.HunterOptions_PetType(test)
+			for _, count := range counts {
+				f, err := siml.ReadFile(dir + "/builds/" + b.name + ".siml")
+				if err != nil {
+					panic(err)
 				}
-				pet = p.GetHunter().GetOptions().GetClassOptions().GetPetType().String()
-			}
-			scenario := test
-			if pets {
-				scenario = 1
-			}
-			gear := "pre"
-			if scenario == 2 {
-				p.Equipment = core.GetGearSet(dir+"/gear_sets", b.gear).GearSet
-				gear = "bis"
-			}
-			// Hold the rotation fixed and change one slot. Keep the existing enchant on a replacement.
-			switch scenario {
-			case 4:
-				gear = "weapon"
+				p := f.Settings.Player
+				p.Name = b.name
+				p.Race = proto.Race_RaceHuman
+				p.Consumables = &proto.ConsumesSpec{}
+				p.Buffs = &proto.IndividualBuffs{}
+				p.Rotation = core.GetAplRotation(dir+"/apls", b.apl).Rotation
+				pet := ""
 				if pal {
-					p.Equipment.Items[14].Id = 278217
-				} else if b.name == "sv_melee" {
-					p.Equipment.Items[14].Id = 17068
+					p.Class = proto.Class_ClassPaladin
 				} else {
-					p.Equipment.Items[16].Id = 278219
+					p.Class = proto.Class_ClassHunter
+					if pets {
+						p.GetHunter().GetOptions().GetClassOptions().PetType = proto.HunterOptions_PetType(test)
+					}
+					pet = p.GetHunter().GetOptions().GetClassOptions().GetPetType().String()
 				}
-			case 5:
-				gear = "no_trinket"
-				p.Equipment.Items[12] = &proto.ItemSpec{}
-			case 6:
-				gear = "no_chest"
-				p.Equipment.Items[4] = &proto.ItemSpec{}
+				scenario := test
+				if pets {
+					scenario = 1
+				}
+				gear := "pre"
+				if scenario == 2 {
+					p.Equipment = core.GetGearSet(dir+"/gear_sets", b.gear).GearSet
+					gear = "bis"
+				}
+				// Hold the rotation fixed and change one slot. Keep the existing enchant on a replacement.
+				switch scenario {
+				case 4:
+					gear = "weapon"
+					if pal {
+						p.Equipment.Items[14].Id = 278217
+					} else if b.name == "sv_melee" {
+						p.Equipment.Items[14].Id = 17068
+					} else {
+						p.Equipment.Items[16].Id = 278219
+					}
+				case 5:
+					gear = "no_trinket"
+					p.Equipment.Items[12] = &proto.ItemSpec{}
+				case 6:
+					gear = "no_chest"
+					p.Equipment.Items[4] = &proto.ItemSpec{}
+				}
+				rb := &proto.RaidBuffs{}
+				if test > 0 {
+					rb = &proto.RaidBuffs{MarkOfTheWild: true, StrengthOfEarthTotem: 1, WindfuryTotem: true, BattleShout: 1, LeaderOfThePack: true, GraceOfAirTotem: 1, PowerWordFortitude: true, ArcaneIntellect: true}
+					p.Buffs = &proto.IndividualBuffs{GreaterBlessingOfKings: true, GreaterBlessingOfMight: 1}
+				}
+				raid := core.SinglePlayerRaidProto(p, &proto.PartyBuffs{}, rb, &proto.Debuffs{CurseOfRecklessness: true, GiftOfArthas: true, SunderArmor: true, CurseOfElements: true})
+				enc := core.MakeSingleTargetEncounter(0)
+				enc.Duration = 180
+				enc.DurationVariation = variation
+				if scenario == 3 {
+					enc.Duration = 45
+				}
+				enc.Targets[0].Stats[27] = 3731
+				enc.Targets[0].MobType = proto.MobType_MobTypeUnknown
+				for len(enc.Targets) < count {
+					enc.Targets = append(enc.Targets, enc.Targets[0])
+				}
+				stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
+				r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
+				if r.Error != nil {
+					panic(r.Error)
+				}
+				player := r.RaidMetrics.Parties[0].Players[0]
+				row := sample{b.name, p.TalentsString, gear, pet, strings.TrimSpace(string(hash)), p.Equipment, n, enc.Duration, test > 0, player.Dps.Avg, player.Dps.Stdev, stats.FinalStats.Stats, stats.FinalStats.PseudoStats, stats.Sets, map[string][2]float64{}, count}
+				collect(player, "", &row)
+				fmt.Printf("%s %d x%d %.1f\n", b.name, test, count, row.DPS)
+				output = append(output, row)
 			}
-			rb := &proto.RaidBuffs{}
-			if test > 0 {
-				rb = &proto.RaidBuffs{MarkOfTheWild: true, StrengthOfEarthTotem: 1, WindfuryTotem: true, BattleShout: 1, LeaderOfThePack: true, GraceOfAirTotem: 1, PowerWordFortitude: true, ArcaneIntellect: true}
-				p.Buffs = &proto.IndividualBuffs{GreaterBlessingOfKings: true, GreaterBlessingOfMight: 1}
-			}
-			raid := core.SinglePlayerRaidProto(p, &proto.PartyBuffs{}, rb, &proto.Debuffs{CurseOfRecklessness: true, GiftOfArthas: true, SunderArmor: true, CurseOfElements: true})
-			enc := core.MakeSingleTargetEncounter(0)
-			enc.Duration = 180
-			enc.DurationVariation = 0
-			if scenario == 3 {
-				enc.Duration = 45
-			}
-			enc.Targets[0].Stats[27] = 3731
-			enc.Targets[0].MobType = proto.MobType_MobTypeUnknown
-			stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
-			r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
-			if r.Error != nil {
-				panic(r.Error)
-			}
-			player := r.RaidMetrics.Parties[0].Players[0]
-			row := sample{b.name, p.TalentsString, gear, pet, strings.TrimSpace(string(hash)), p.Equipment, n, enc.Duration, test > 0, player.Dps.Avg, player.Dps.Stdev, stats.FinalStats.Stats, stats.FinalStats.PseudoStats, stats.Sets, map[string][2]float64{}}
-			collect(player, "", &row)
-			fmt.Printf("%s %d %.1f\n", b.name, test, row.DPS)
-			output = append(output, row)
 		}
 	}
 	raw, err := json.MarshalIndent(output, "", " ")

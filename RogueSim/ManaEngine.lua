@@ -46,7 +46,7 @@ function F:armor()
  return max(.25,5500/(5500+armor))
 end
 -- 'tick' already landed on application. 'pulse' checks spell hit every tick.
-function F:hit(name,amount,mode,school,extra,critMult)
+function F:hit(name,amount,mode,school,extra,critMult,missMod)
  local p=self.p
  local r=self:record(name)
  local periodic=mode=="tick" or mode=="pulse" or mode=="bleed" or mode=="petTick"
@@ -65,7 +65,7 @@ function F:hit(name,amount,mode,school,extra,critMult)
  if mode=="petSpell" or mode=="petTick" then
   miss=mode=="petTick" and 0 or max(0,(diff>=3 and 17 or 4+diff)-p.rangedHit*17/8);crit=2*(p.talents.ferocity or 0)
  elseif magic then
-  miss=mode=="tick" and 0 or max(0,(diff>=3 and 17 or 4+diff)-p.spellHit-self.hitBuff-self.sh-(school=="Holy" and ((p.stats.holyHit or 0)+4*(p.talents.divinePrecision or 0)) or 0))
+  miss=mode=="tick" and 0 or max(0,(diff>=3 and 17 or 4+diff)+(missMod or 0)-p.spellHit-self.hitBuff-self.sh-(school=="Holy" and ((p.stats.holyHit or 0)+4*(p.talents.divinePrecision or 0)) or 0))
   crit=p.spellCrit+self.crit
  elseif mode=="critOnly" then crit=p.crit+self.crit-diff-(diff==3 and 1.8 or 0)
  elseif mode~="always" then
@@ -133,13 +133,15 @@ function F:aura(id,stats,duration)
  if not self.active[id] then buff(self,stats,1);self.active[id]=true end
  self:at(id,self.t+duration,function(f) buff(f,stats,-1);f.active[id]=nil end)
 end
-function F:proc(hand,white,chain)
+-- weaponOnly: the hit is itself a proc (Seal of Righteousness). Only the weapon's own "Chance on hit"
+-- effects, enchant and oil roll on it; talents, trinkets and Windfury Totem do not hear it.
+function F:proc(hand,white,chain,weaponOnly)
  local w=self.p[hand] or {speed=1.5}
  local key=hand..(white and "White" or "Special")
  for _,q in ipairs(self.c.procs) do
   local a=q.def
   local h=a.hears
-  local hears=(h=="weapon" and hand==q.hand) or (h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and (h[key] or hand=="bow" and a.kind=="damage" and h.mhSpecial)
+  local hears=(h=="weapon" and hand==q.hand) or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and (h[key] or hand=="bow" and a.kind=="damage" and h.mhSpecial))
   if a.mob and a.mob~=self.p.target.mob or a.versusDemon and self.p.target.mob~=2 then hears=false end
   if hears and self.t>=(self.ready[q] or 0) and rnd()<(a.chance or q.ppm*w.speed/60) then
    self.ready[q]=self.t+(a.icd or 0)
@@ -147,8 +149,13 @@ function F:proc(hand,white,chain)
     local hit=self:hit(q.name,a.min+rnd()*((a.max or a.min)-a.min),a.alwaysHits and "always" or a.magic and "spell" or "special",a.school or (a.magic and "Fire"),a.canCrit and 0 or -200)
     if a.dot and (hit>0 or a.min==0) and a.dot.period and a.dot.tick and a.dot.dur then
      local d=a.dot
+     -- Item damage over time rolls a crit on every tick (Periodic Can Crit), with three exceptions.
+     local still=E.noTickCrit[a.spell]
      self:dot(q,floor(d.dur/d.period),d.period,function(f)
-      f:hit(q.name,d.tick,a.school=="Physical" and "bleed" or "tick",a.school,-200)
+      if a.school=="Physical" then
+       local crit=not still and rnd()*100<f.p.crit+f.crit-f.diff-(f.diff==3 and 1.8 or 0)
+       f:hit(q.name,d.tick*(crit and 2 or 1),"bleed",a.school)
+      else f:hit(q.name,d.tick,"tick",a.school,still and -200 or 0) end
      end)
     end
    elseif a.kind=="armor" then
@@ -167,9 +174,9 @@ function F:proc(hand,white,chain)
    self.shadowReady=self.t+10;self:hit("Shadow Oil",52.5+rnd()*8+.56*self.p.sp,"spell","Shadow")
   elseif oil==3829 and rnd()<.10 then self:hit("Frost Oil",33.8+rnd()*4+.269*self.p.sp,"spell","Frost") end
   if self.p.buffs.flametongueTotem and hand=="mh" and white then self:hit("Flametongue Totem",13.63*w.speed,"spell","Fire") end
-  if self.p.consumes[12217] and rnd()<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
+  if self.p.consumes[12217] and not weaponOnly and rnd()<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
  end
- if hand=="mh" and not chain and self.extra and self.p.buffs.windfuryTotem and (self.wfReady or 0)<=self.t and rnd()<.20 then
+ if hand=="mh" and not chain and not weaponOnly and self.extra and self.p.buffs.windfuryTotem and (self.wfReady or 0)<=self.t and rnd()<.20 then
   self.wfReady=self.t+.1
   self:extra("Windfury",246)
  end
@@ -266,7 +273,7 @@ function E.RunIteration(c)
   -- Credit only full 100 ms ticks, splitting the five-second rule at its boundary.
   local tick=floor(at*10+1e-7)*.1
   local regen=max(0,tick-max(lastTick,f.lastSpent+5,f.channelEnd or 0))
-  local share=min(1,(f.castingRegen or 0)+(f.resource and f.resource>f.t and .5 or 0)+(f.recuperate and f.recuperate>f.t and .25*(f.T.rapidRecuperation or 0) or 0))
+  local share=min(1,(f.castingRegen or 0)+(f.resource and f.resource>f.t and .5 or 0)+(f.recuperate and f.recuperate>f.t and f.t>=(f.recuperateFrom or 0) and .25*(f.T.rapidRecuperation or 0) or 0))
   local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
   local elapsed=tick-lastTick
   f:manaGain(elapsed*p.mp5/5+(regen+(elapsed-regen)*share)*spirit)

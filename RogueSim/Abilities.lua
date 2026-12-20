@@ -75,22 +75,26 @@ function I:pay(id)
 end
 function I:eureka() return self.eurekaUntil>self.t and 1.1 or 1 end
 function I:bleedBonus() return self.hemoUntil>self.t and 1.4 or 1 end
-function I:storeMark(dmg,bleed)
- -- Blade Flurry copies one landed melee hit. Identical armor on the second
- -- target, no recursion into poisons, echoes, combo points or other triggers.
- if not bleed and self.bfUntil>self.t and E.Targets(self.c.encounter,self.t)>1 then
+-- Blade Flurry copies one landed melee hit, white or special, onto the next target
+-- (talents_combat.go). Identical armor there, no recursion into poisons, combo points
+-- or other triggers. Item damage procs and periodic damage are not melee hits.
+function I:flurry(dmg)
+ if self.bfUntil>self.t and E.Targets(self.c.encounter,self.t)>1 then
   local r=record(self,"Blade Flurry")
   r.hits=r.hits+1;r.dmg=r.dmg+dmg
  end
+end
+function I:storeMark(dmg,bleed,proc)
+ if not bleed and not proc then self:flurry(dmg) end
  if self.markUntil<=self.t then return end
  local cp,c=self.markCP,self.c
  local cap=(156+245*cp+0.04*cp*self:ap())*(1+(c.sheetCrit+self.buffCrit)/100)*c.markMult*1.5
  if self.stored<cap then self.stored=min(cap,self.stored+dmg*.12*cp*c.markMult*(bleed and 2 or 1)) end
 end
-function I:raidProcs(hand,special,noWind)
+function I:raidProcs(hand,special,noWind,windOnly)
  local c=self.c
- if c.extra or self.relic then self:extraHits(hand,special) end
- if c.chili and self.t>=self.chiliReady and random()<.05 then
+ if (c.extra or self.relic) and not windOnly then self:extraHits(hand,special) end
+ if c.chili and not windOnly and self.t>=self.chiliReady and random()<.05 then
   self.chiliReady=self.t+10
   local r=count(self,"Dragonbreath Chili")
   if random()>=self:spellMiss() then
@@ -98,6 +102,14 @@ function I:raidProcs(hand,special,noWind)
    r.dmg=r.dmg+65*c.magicTaken*(crit and 1.5 or 1)
    if crit then r.crits=r.crits+1 else r.hits=r.hits+1 end
   else r.miss=r.miss+1 end
+  -- The breath is a cone: every other target rolls its own hit and crit.
+  for j=2,E.Targets(c.encounter,self.t) do
+   if random()>=self:spellMiss() then
+    local crit=random()<self:spellCrit()
+    r.dmg=r.dmg+65*c.magicTaken*(crit and 1.5 or 1)
+    if crit then r.crits=r.crits+1 else r.hits=r.hits+1 end
+   else r.miss=r.miss+1 end
+  end
  end
  if c.wind and not noWind and (hand=="mh" or special) and self.t>=self.windReady and random()<.20 then
   self.windReady=snap(self.t+.1)
@@ -105,7 +117,10 @@ function I:raidProcs(hand,special,noWind)
   local result=self:rollSpecial(c.mhTable,c.mhCritBonus)
   r[result]=r[result]+1
   if result=="hits" or result=="crits" then
-   r.dmg=r.dmg+(self:weaponDamage(c.mh)+246/14*c.mh.speed+self.flatPhysical)*self:armor()*(result=="crits" and 2 or 1)
+   local dmg=(self:weaponDamage(c.mh)+246/14*c.mh.speed+self.flatPhysical)*self:armor()*(result=="crits" and 2 or 1)
+   r.dmg=r.dmg+dmg
+   -- A main-hand special for Blade Flurry, but Death Mark's store leaves it out (death_mark.go).
+   self:flurry(dmg)
    self:afterMeleeLanded("mh",true,nil,"windfury")
   end
  end
@@ -135,6 +150,8 @@ function I:useStrike(id)
   self.garroteUntil=snap(t+c.garroteDur);self.garroteNext=snap(t+c.garrotePeriod)
   self:addCP(1)
   if c.initiative>0 and random()<c.initiative then self:addCP(1) end
+  -- A landed main-hand special in the reference (garrote.go): poisons and weapon procs can follow.
+  self:afterMeleeLanded("mh",true,nil,nil,"weapon")
  elseif finish[id] then
   local cp=self.cp
   self:applyFinisher(cp)
@@ -155,7 +172,9 @@ function I:useStrike(id)
    self.exposeUntil=snap(t+30)
    if cp==5 then self:addCP(c.talents.ImprovedExposeArmor or 0) end
   end
-  if id==1325758 then self:raidProcs("mh",true) else self:afterMeleeLanded("mh",true) end
+  -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
+  -- Death Mark alone carries Suppress Weapon Procs in the spell data.
+  self:afterMeleeLanded("mh",true,nil,nil,id==1325758 and "mark" or "weapon")
  elseif muti then
   self:addCP(2)
   local mult=c.opportunity*(self.dpUntil>t and 1.5 or 1)*self:eureka()
@@ -198,7 +217,10 @@ function I:can(id)
  if ready[id] and self[ready[id]]>self.t then return false end
  if finish[id] and self.cp<1 then return false end
  if (id==11269 or id==11290) and not self.stealth and self.ghostUntil<=self.t then return false end
- if id==1857 and self.stealth then return false end
+ -- Vanish is a major cooldown: the reference presses it at a look with the global cooldown ready, where
+ -- a Garrote the Ghostly Strike window allows goes first. Pressed during the global cooldown, it was
+ -- spent for nothing and the spare Vanish was missing when a Ghostly Strike was dodged.
+ if id==1857 and (self.stealth or self.t<self.gcdUntil) then return false end
  local price=self:price(id)
  if self.energy>=price then return true end
  if price<self.needEnergy then self.needEnergy=price end

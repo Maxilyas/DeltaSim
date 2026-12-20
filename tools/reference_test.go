@@ -8,6 +8,7 @@ import (
 	"github.com/wowsims/forever/sim/core/proto"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -22,6 +23,7 @@ type rsOutput struct {
 	Stats, Pseudo []float64
 	Sets          []string
 	Actions       map[string][2]float64
+	Targets       int
 }
 
 func TestRogueSimReference(t *testing.T) {
@@ -64,6 +66,19 @@ func TestRogueSimReference(t *testing.T) {
 		for _, name := range []string{"1 Devilsaur / 3 Darkmantle", "2 Devilsaur / 3 Darkmantle", "2 Devilsaur / 4 Darkmantle", "2 Devilsaur / 5 Darkmantle", "2 Devilsaur / 6 Darkmantle", "1 Devilsaur / 4 Darkmantle"} {
 			base.Name = name
 			builds = append(builds, base)
+		}
+	}
+	// Every pre-raid build against one, two and four identical targets.
+	multi := os.Getenv("RS_RAID") == "_multi"
+	var counts []int
+	if multi {
+		all := builds
+		builds = nil
+		for j := 0; j < len(all); j += 2 {
+			for _, k := range []int{1, 2, 4} {
+				builds = append(builds, all[j])
+				counts = append(counts, k)
+			}
 		}
 	}
 	// Replay both slot choices offered for the same bag or group-loot link.
@@ -194,18 +209,26 @@ func TestRogueSimReference(t *testing.T) {
 			enc.Targets[0].Level = []int32{62, 60, 63}[j-1]
 		}
 		enc.Targets[0].Stats[27] = 3731
+		targets := 1
+		if multi {
+			targets = counts[j]
+			for len(enc.Targets) < targets {
+				enc.Targets = append(enc.Targets, enc.Targets[0])
+			}
+		}
 		stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
 		r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
 		if r.Error != nil {
 			t.Fatal(r.Error)
 		}
 		player := r.RaidMetrics.Parties[0].Players[0]
-		row := rsOutput{b.Name, n, player.Dps.Avg, player.Dps.Stdev, stats.FinalStats.Stats, stats.FinalStats.PseudoStats, stats.Sets, map[string][2]float64{}}
+		row := rsOutput{b.Name, n, player.Dps.Avg, player.Dps.Stdev, stats.FinalStats.Stats, stats.FinalStats.PseudoStats, stats.Sets, map[string][2]float64{}, targets}
 		for _, a := range player.Actions {
 			for _, m := range a.Targets {
 				id := strconv.Itoa(int(a.Id.GetSpellId()))
 				if id == "0" {
-					id = a.Id.String()
+					// protobuf deliberately varies the spacing of String() between builds.
+					id = strings.Join(strings.Fields(a.Id.String()), " ")
 				}
 				totals := row.Actions[id]
 				totals[0] += float64(m.Casts) / float64(n)
@@ -231,7 +254,7 @@ func TestRogueSimReference(t *testing.T) {
 			}
 			fmt.Println(row.Sets, row.Actions["energy_27788"])
 		}
-		fmt.Println(b.Name, row.Dps)
+		fmt.Println(b.Name, targets, row.Dps)
 		out = append(out, row)
 	}
 	data, err = json.MarshalIndent(out, "", " ")

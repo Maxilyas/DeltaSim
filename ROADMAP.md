@@ -20,7 +20,7 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 - `v0.13.0` reproduit le contenu de l’archive installée, avec ses données et son rapport. Les outils de développement et les jeux de tests entrent dans le dépôt au chantier suivant.
 - Sur 28 références Voleur, 35 Chasseur et 13 Paladin, écarts absolus moyens respectifs de 0,55 %, 1,12 % et 2,37 %. Deux défauts à isoler concernent le choix des rangs économiques du Chasseur et les dégâts du Paladin après retrait du torse. Les 21 tests de changements de pièces des classes à mana avaient le bon signe.
 - Conserver le dossier technique `RogueSim`, le manifeste `RogueSim.toc` et la variable `RogueSimDB`. Le jeu retrouve ainsi ses sauvegardes sans déplacement de fichiers WTF. Le titre affiché est DeltaSim. Une seule copie de l’addon doit être installée.
-- Reprendre le développement à partir du dernier commit de main. Lire README.md, VALIDATION.md, les tests et le journal ci-dessous. Maintenir à chaque livraison les limites, la révision de référence, les tests exécutés et les tâches ouvertes.
+- Reprendre le développement à partir du dernier commit de main. Lire d’abord [ETAT.md](ETAT.md), puis README.md, VALIDATION.md, les tests et le journal ci-dessous. Maintenir à chaque livraison les limites, la révision de référence, les tests exécutés et les tâches ouvertes.
 
 ## Journal
 
@@ -37,3 +37,106 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 - 0.16 • Tenue recherche des combinaisons dans les sacs et la banque ouverte. Les grands inventaires passent par une recherche limitée. La fiche de simulation reste indépendante du personnage.
 - 0.17 • Ajouter les scénarios dans Combat, les seuils de toucher et de critique, les vagues et une interruption. Les dégâts de zone prennent en compte le nombre de cibles actives.
 - 0.18 • Bilan lit les dégâts personnels après le combat ou accepte une saisie. Les dix dernières entrées restent locales au personnage. Tests d’interface sous Lua 5.1 avec une API simulée. La validation sur le client et la mesure des écarts en multicible restent ouvertes.
+
+### 20 décembre 2026 • reprise, mesures et tests de la 0.18
+
+Banc de référence reconstruit sur une copie neuve de WoWSims [a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527) : les 48 cas, les 19 familiers et les sept jeux du Voleur redonnent les DPS enregistrés à l’identique. Les fichiers de résultats du dépôt étaient plus anciens que le moteur ; ils sont régénérés.
+
+| Classe | Une cible, écart absolu moyen | Maximum | Objectif | Plusieurs cibles avant | Plusieurs cibles après |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur, 28 cas puis 14 | 0,55 % | 1,49 % | 0,30 % | 1,63 % | 0,48 % |
+| Chasseur, 35 cas puis 25 | 1,28 % | 3,63 % | 0,50 % | 2,88 % | 1,15 % |
+| Paladin, 13 cas puis 10 | 0,85 % | 2,07 % | 0,50 % | 1,45 % | 1,29 % |
+
+Les 21 changements de pièce gardent le bon signe ; erreur moyenne de 2,5 DPS pour le Chasseur et 3,0 DPS pour le Paladin. Aucun objectif n’est atteint. Le monocible du Voleur est inchangé au bit près. Celui du Chasseur passe de 1,23 % à 1,28 % : les corrections ci-dessous retirent des erreurs qui se compensaient pour l’hybride, désormais le cas le plus défavorable (−3,1 à −3,6 %).
+
+- **Moteurs.** Déluge de lames recopie la frappe du Totem Furie-des-vents, Marque de mort l’ignore toujours. Piment souffle-de-dragon sur chaque cible. Chasseur : frappe de Furie-des-vents en attaque spéciale, Tranchant du prédateur limité aux techniques, Discipline du survivant sur la recharge des pièges, Tactiques de survie à 8,5 % par rang, Piège explosif dès deux cibles en mêlée, Salve dès cinq cibles en mêlée ou hybride. Paladin Vindicte : Consécration à sa place habituelle quel que soit le nombre de cibles.
+- **Tenue.** Les permutations d’anneaux ou de bijoux à enchantement identique ne comptent plus comme des combinaisons : la tenue portée du Voleur en produisait 64 à elle seule et le parcours exhaustif ne se déclenchait presque jamais. Les deux mains sont essayées ensemble dans la recherche progressive ; une paire face à une arme à deux mains n’était jamais simulée dans un grand inventaire.
+- **Bilan.** Un combat aux valeurs protégées est signalé au lieu d’être remplacé par la session précédente, et n’hérite plus du contexte du combat en cours. Une session déjà enregistrée n’est plus dupliquée après une réinitialisation du compteur ou un rechargement. Lecture demandée en combat : message explicite.
+- **Tests ajoutés.** `tests/scenarios.py` avec `outfit.lua`, `encounter.lua`, `review.lua` pour les trois classes, `tests/multi_check.py` et ses références Go. `tests/planner_reference.py` charge de nouveau le module Combat.
+- **Archive.** `RogueSim-0.18.0.zip` construite et testée hors jeu par `tools/package.py`, sans rendu des aperçus sous Linux. Elle n’est pas installée ni essayée sur le client.
+
+### 20 décembre 2026 • Esprit et rotations à faible mana
+
+| Classe | Une cible avant | Après | Maximum | Erreur sur les changements de pièce | Plusieurs cibles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chasseur | 1,28 % | 1,13 % | 3,58 % | 2,5 → 3,0 DPS | 1,15 → 1,75 % |
+| Paladin | 0,85 % | 0,98 % | 2,79 % | 3,0 → 5,2 DPS | 1,29 → 1,65 % |
+
+Les 19 familiers de la Maîtrise des bêtes passent de 1,75 % à 0,31 % d’écart sur le total. Maîtrise des bêtes et Survie à distance sont sous 1 % dans presque tous les cas. Le bilan est mitigé : les totaux du Chasseur s’améliorent, ceux du Paladin et les écarts entre pièces reculent, parce que la mana correcte ne masque plus des excès de dégâts par technique.
+
+- **Esprit.** Bonus racial humain de 10 % et Esprit de la Marque du fauve. 114 avec buffs comme dans la référence, désormais vérifié par `tests/combat_check.py`. Mana par combat, Précision : 6 614 dépensés et 2 087 régénérés contre 6 578 et 2 079.
+- **Temps de réaction.** La référence réévalue la rotation toutes les 0,15 à 0,35 s quand rien n’est payable. Le modèle attendait 0,65 à 1,5 s et sautait par-dessus les seuils : le Tir visé de rang 1 (64 mana) doit partir avant que la Morsure de serpent (68) soit payable, et l’Horion sacré (292) avant la Consécration (531). Réévaluation toutes les 0,25 s pour les deux classes.
+- **Chasseur.** Récupération rapide démarre à l’impact de la Morsure et dure 15 s, sans chevauchement avec la suivante. Marque du chasseur relancée à 98 s (60 mana, une récupération globale). Attaque du raptor de l’hybride : 21,1 lancers contre 21,4, au lieu de 17,3.
+- **Paladin.** Jugement d’autorité en attaque spéciale de mêlée, esquivable : il rendait 6 % de trop par lancer.
+
+### 20 décembre 2026 • Paladin Horion et calendrier des rotations
+
+| Classe | Une cible | Maximum | Changements de pièce | Plusieurs cibles | Durée 180 ± 5 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chasseur | 1,13 → 0,91 % | 2,67 % | 3,0 → 2,2 DPS | 1,75 → 1,47 % | 1,04 %, 1,5 DPS |
+| Paladin | 0,98 → 0,86 % | 2,68 % | 5,2 → 3,7 DPS | 1,65 → 0,92 % | 0,70 %, 4,0 DPS |
+
+Horion : arme remplacée +27,0 DPS contre +24,2, bijou retiré −5,9 contre −6,2, torse retiré −6,4 contre −10,7. Ses six cas sont à moins de 1,3 %.
+
+- **Chronologie relevée dans la référence** (Horion pré-raid) : 8 Consécrations toutes les 8 s jusqu’à 61 s puis aucune, 18 Frappes sacrées toutes les 10 s, sceau renouvelé toutes les 20 s tant que la mana le permet, 9 Horions, 16 Jugements. Le modèle donnait 9 Consécrations, 17 Frappes, un sceau toutes les 30 s.
+- **Règles portées.** Sceau renouvelé dès 10 s restantes quand Consécration, Horion, Frappe sacrée et Exorcisme sont en recharge. Faveur divine dès que l’Horion est prêt, payable ou non. Réveil à l’instant exact où une recharge se termine ; une attente n’est plus comptée comme une récupération globale. Régénération pendant les 1,5 s entre le Sceau du croisé et le début du combat.
+- **Sensibilité.** Ces 13 points de mana de départ déplaçaient le Horion de +4,5 % à −1,2 %. À court de mana, la rotation bascule entre deux régimes pour quelques points : 556 à 591 DPS pour ± 20 points dans le modèle ; dans la référence, le neuvième Horion part avec 1,3 point de marge. Un écart de quelques pour cent sur ce profil n’est pas significatif, et l’accord actuel peut se perdre sur un autre équipement.
+- **Chasseur.** Les tirs repartent à l’instant où leur recharge se termine ; seule la Morsure de serpent attend le regard suivant. Précision avec buffs : +1,9 → +0,7 %.
+- **Banc.** `RS_VARIATION=5` dans `tools/class_bench.go` et `tests/varied_check.py` comparent les 48 cas à durée variable.
+
+### 20 décembre 2026 • Voleur à l’objectif, Vindicte, état des lieux
+
+| Classe | Une cible | Maximum | Changements de pièce | Plusieurs cibles | Durée 180 ± 5 s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur | 0,55 → 0,25 % | 0,86 % | — | 0,48 → 0,15 % | — |
+| Chasseur | 0,91 % | 2,67 % | 2,2 DPS | 1,47 % | 1,04 % |
+| Paladin | 0,86 → 1,06 % | 2,73 % | 3,7 → 3,0 DPS | 0,92 → 0,86 % | 0,70 → 0,89 % |
+
+- **Voleur.** Dans la référence, Garrot, Rupture et Marque de mort touchent comme des techniques de la main droite : poisons et effets d’arme peuvent suivre. Le modèle ne le faisait pas pour le Garrot ni pour la Marque de mort ; il manquait deux applications de Poison mortel par combat aux profils Death Mark. L’objectif de 0,30 % est atteint.
+- **Paladin Vindicte.** Une frappe de Furie-des-vents ou une attaque supplémentaire ne stocke ni ne consomme d’Écho (Colère descellée). Le choix du sceau suit `default.apl` : Autorité après un coup sous Piété ou quand il ne reste ni sceau ni Écho complet, Piété après trois Échos d’Autorité, Frappe sacrée avant les sceaux. Phase 1 : +2,7 → +1,0 %. Les cas pré-raid glissent d’environ +0 à −1 % : la Furie-des-vents ne gonfle plus les Échos, ce qui découvre des coups blancs 2 % trop faibles avec l’arme pré-raid. La moyenne du Paladin recule donc de 0,86 à 1,06 %, l’erreur sur les changements de pièce passe de 3,7 à 3,0 DPS.
+- **Contrôles rendus indépendants du tirage.** Trois vérifications tenaient à la graine : arrêt du survol à 200 combats (`tests/captures.lua`), ligne de duo de l’infobulle (`tests/planner.lua`), et dans `tools/package.py` le classement « incertain » d’un Deathbringer en main gauche avec Croisé. Ce dernier cache un biais possible d’environ +2 DPS, consigné dans l’état des lieux.
+- **Reprise par un tiers.** [ETAT.md](ETAT.md) donne l’état, les mesures, les tâches et la marche à suivre. `tools/setup_reference.sh` reconstruit le banc ; `tools/trace.go`, `tools/trace_test.go` et `tests/detail.py` servent au diagnostic.
+
+### 20 décembre 2026 • Chasseur et Paladin à l’objectif
+
+| Profil | Une cible, écart moyen | Maximum | Changements de pièce |
+| --- | ---: | ---: | ---: |
+| Chasseur Précision | 0,48 → 0,32 % | 0,93 → 0,57 % | 1,9 → 2,2 DPS |
+| Chasseur Maîtrise des bêtes | 0,24 → 0,40 % | 0,44 → 0,82 % | 1,5 → 1,9 DPS |
+| Chasseur Survie à distance | 0,97 → 0,30 % | 1,48 → 0,47 % | 1,9 → 0,9 DPS |
+| Chasseur Survie mêlée | 1,41 → 0,51 % | 1,90 → 0,88 % | 2,7 → 2,2 DPS |
+| Chasseur Survie hybride | 1,43 → 0,47 % | 2,67 → 1,57 % | 2,8 → 1,5 DPS |
+| Paladin Vindicte | 1,33 → 0,46 % | 2,73 → 1,53 % | 3,6 → 0,4 DPS |
+| Paladin Horion | 0,73 → 0,50 % | 1,20 → 1,22 % | 2,4 → 1,6 DPS |
+
+Chasseur : 0,91 → 0,40 %. Paladin : 1,06 → 0,48 %. Les trois classes sont sous leur objectif à une cible. Tout vient de règles relevées dans le code, les données ou les journaux de la référence ; aucune constante n’a été ajustée pour approcher un résultat.
+
+- **Chasseur hybride, porté et non plus approché.** Le style ne frappait pas vraiment : il plaçait un coup de mêlée instantané dans chaque fenêtre. Il suit maintenant `weave_common.apl` et `default.apl` : position explicite (25, 13,19 puis 4,99 yards), marches à la vitesse de course, regard de la rotation toutes les 150 à 350 ms, sorts mis en file 400 ms avant la fin du recharge global ou de leur temps de recharge. Le Tir automatique repart une vitesse d’arme après le coup de mêlée, jamais en marche. L’Attaque du raptor s’arme à un regard et part avec le coup suivant. Flèches multiples remplace Visée quand l’Attaque du raptor est prête. La main gauche ne frappe pas avant une demi-vitesse après l’arrivée : dans ce va-et-vient, elle ne frappe pratiquement jamais. L’écart sur un changement d’arme à distance passe de +5,4 à +9,9 DPS pour +9,6 attendus.
+- **Enchantements de vitesse des bottes.** Vitesse mineure (4 %) et Vitesse (8 %) raccourcissent les marches de l’hybride ; `p.run` porte la vitesse de course.
+- **Tir rapide accélère aussi la mêlée** de 40 %, en produit avec Frappes rapides (journaux : 2,81 s, 2,01 s sous Tir rapide, 0,69 s en main gauche avec les deux). Hybride et mêlée.
+- **Chasseur mêlée** (`melee.apl`). Marche d’approche depuis 25 yards avec arrêt pour chaque Tir automatique dû, Morsure de serpent et Tir des arcanes en chemin, premier coup vers 4,3 s au lieu de 2,9 s. Tir rapide au premier recharge global prêt après 5 s. Sous Coup de trotteur, avec la Morsure tombée et plus de 30 % de mana, sortie à 13,19 yards pour un tir et une Morsure, puis retour : la mêlée attend environ 3 s. À cinq cibles ou plus, Salve depuis la distance d’engagement avant d’avancer.
+- **Tir automatique.** Le tir suivant est chronométré avant que le tir en cours ne déclenche une hâte : Tirs accélérés n’accélère que les tirs d’après. Survie à distance : +0,9 → +0,3 %.
+- **Familier.** Il part de la position du chasseur (5 yards en mêlée, 12 sinon) et court avec Ruée ou Piqué : première attaque vers 0,1 à 0,9 s et non 1,8 s. La part du chasseur, que ce retard compensait, est maintenant juste (497 contre 497 à 499 DPS) ; le banc des familiers passe de 0,30 à 0,50 % parce qu’il découvre un manque de 1,5 % sur les familles sans Griffe et de 5 % sur le Chien du Magma.
+- **Pièges.** Les ticks du Piège d’immolation et de la zone du Piège explosif peuvent être critiques (Periodic Can Crit dans les données). Entailles lacérantes : ticks critiques eux aussi.
+- **Débusquer la proie.** Une frappe du Totem Furie-des-vents ouvre la fenêtre ; la Morsure de la mangouste la referme après son propre coup, qui ne peut donc pas la rouvrir.
+- **Sceau de piété.** Valeur par coup du rang 8 au niveau 60 : 1 880 et non 1 786, le gain de niveau manquait (+2,9 % par coup). Ses coups laissent rouler les effets « chance au toucher » de l’arme, son enchantement et son huile (Destinée, Croisé), pas les talents, les bijoux ni le Totem Furie-des-vents. Les coups blancs du Vindicte pré-raid, 2 % trop faibles, sont exacts.
+- **File d’attente des sorts, Paladin.** Un sort prioritaire prêt dans 400 ms et payable retient les suivants, et les sorts partent à l’instant où le recharge se termine. Les latences de 30 à 100 ms que le modèle ajoutait à chaque action sont retirées : elles déphasaient Consécration, Frappe sacrée et Jugement et ouvraient des fenêtres de régénération de plus de 5 s que la référence n’a pas.
+- **Vindicte, lecture avec réaction.** `default.apl` lit les sceaux et les Échos avec un temps de réaction et ne presse ni Frappe sacrée ni sceau dans la réaction qui suit un Jugement. C’est ce qui ordonne Consécration, Frappe sacrée puis sceau après un coup sous Piété.
+- **Consécration.** Relancée à la fin de son recharge, elle perdait le dernier tick de la précédente. Il touche maintenant.
+- **Outils.** `tests/timeline.py` imprime la chronologie d’un combat du modèle. `RS_ONLY=<profil>` limite `tests/combat_check.py` à un profil.
+- **Plusieurs cibles.** Chasseur 1,47 → 0,96 %, Paladin 0,86 → 0,30 %. Le Chasseur mêlée pose la Morsure de serpent sur trois cibles en approchant ; il reste à −3,4 % à huit cibles. La Consécration du Paladin Horion, 16 % au-dessus de la référence par lancer, y est maintenant égale (125 DPS des deux côtés à quatre cibles).
+
+### 20 décembre 2026 • Voleur : coups sans dégâts, Disparition, ticks des objets
+
+Le détail par technique des profils Marque de mort montrait 40,7 applications de Poison mortel par combat pour 35,6 dans la référence. La correction précédente (« un Garrot ou une Marque de mort qui touche déclenche poisons et effets d’arme ») était juste pour le Garrot et fausse pour la Marque de mort ; elle masquait un vrai manque ailleurs. Trois compensations sont retirées et la moyenne reste sous l’objectif : 0,25 → 0,24 % (maximum 0,86 → 0,71 %), profils sans Marque de mort 0,24 → 0,21 %, profils Marque de mort 0,27 → 0,32 %.
+
+- **Marque de mort.** Elle porte l’attribut Suppress Weapon Procs dans les données. Sur douze combats de référence, aucun poison ni effet d’objet ne suit ses 151 lancers sans autre attaque au même instant ; seul le Totem Furie-des-vents la suit (43 fois sur 195).
+- **Poses sans dégâts.** Garrot, Rupture et Exposition d’armure laissent rouler le poison et les effets de l’arme (Poison mortel 38 fois sur 133), pas ceux des autres objets (Fouet de flammes 0 sur 133). Le Fouet de flammes du Voleur, 7 à 15 % trop fort, est juste.
+- **Ticks des objets.** Sur 42 effets périodiques d’objets du catalogue, 39 sont marqués Periodic Can Crit : leurs ticks roulent un critique, physique ou magique. Le Râteau d’Eskhandar, 17 à 27 % trop faible, est juste. Vaut pour les trois classes (`E.noTickCrit` liste les trois exceptions).
+- **Disparition.** C’est un temps de recharge majeur : la référence la presse à un regard où le recharge global est prêt, donc après le Garrot que la fenêtre de la Frappe fantomatique autorise. Le modèle la pressait pendant le recharge global, pour rien, et il manquait la Disparition de secours quand une Frappe fantomatique était esquivée : un Garrot sauté dans 27 % des combats contre 4 % dans la référence. Maintenant 8 % (6,92 Garrots par combat contre 6,96), et 1,48 Disparition contre 1,4.
+- **Reste** sur les profils Marque de mort avec Débiter sans raid, −0,5 à −0,7 % : 14,8 Marques de mort par combat contre 15,0 et 44,5 Hémorragies contre 44,8.
+
+### Tâches ouvertes
+
+L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

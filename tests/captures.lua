@@ -74,7 +74,8 @@ local function shoulder(mob)
  tip:hover(red,"GetBagItem",{0,3})
  if not mob then assert(has("60 combats") and has("Affinage") and has("DPS"),tip:body()) end
  mockDrain()
- assert(has("200 combats") and not has("Affinage"),tip:body())
+ -- The hover stops at 200 fights unless the margin still spans zero there, which depends on the draw.
+ assert((has("200 combats") or has("1000 combats")) and not has("Affinage"),tip:body())
  assert(has("Draconien") and has(mob==3 and "+18 PA (actif)" or "+18 PA (inactif)"),tip:body())
  local result=L.bags[3].result
  assert(result.best and has(result.n.." combats") and result.best.delta<0)
