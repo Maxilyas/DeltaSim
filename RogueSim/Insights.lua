@@ -22,10 +22,10 @@ function I.explain(before,after,old,id)
  diff("ap","PA");diff("agility","Agi");diff("strength","Force")
  diff("hit","toucher",true);diff("crit","crit.",true);diff("expertise","expertise",true)
  for i=1,#stats,3 do list[#list+1]=table.concat(stats,"   ",i,math.min(i+2,#stats)) end
- for _,hand in ipairs({"mh","oh"}) do
+ for _,hand in ipairs({"mh","oh","bow"}) do
   local first,last=RogueSimEngine.SpecialMiss(before,hand),RogueSimEngine.SpecialMiss(after,hand)
   if first and last and math.abs(first-last)>.005 and (hand=="mh" or last~=RogueSimEngine.SpecialMiss(after,"mh") or first~=RogueSimEngine.SpecialMiss(before,"mh")) then
-   local side=hand=="mh" and "MD" or "MG"
+   local side=hand=="bow" and "distance" or hand=="mh" and "MD" or "MG"
    local prefix=first<.005 and "Seuil perdu" or last<.005 and "Seuil atteint" or "Ratés"
    list[#list+1]=string.format("%s   ·   Techniques %s   %.1f → %.1f %%",prefix,side,first,last):gsub("%.",",")
   end
@@ -115,6 +115,7 @@ function I.preset(n)
  d.duration,d.durationVariation,d.target.level=p[2],p[4],p[3]
  d.followTarget=false
  d.target.mob,d.target.family=nil,nil
+ d.target.boss=nil;d.target.count=nil;d.target.pauseLen=nil;S.encounter.normalize(d)
  S.changed("Scénario "..p[1].." appliqué. Armure et affaiblissements conservés.")
 end
 local types={Beast=1,["Bête"]=1,Demon=2,["Démon"]=2,Dragonkin=3,Draconien=3,Elemental=4,["Élémentaire"]=4,Giant=5,["Géant"]=5,Humanoid=6,["Humanoïde"]=6,Mechanical=7,["Mécanique"]=7,Undead=8,["Mort-vivant"]=8}
@@ -132,7 +133,7 @@ function I.target()
  local armor=entry and entry[4] or d.manualArmor or d.target.armor
  local t=d.target
  if t.level==level and t.mob==mob and t.armor==armor and not t.family then return end
- t.level,t.mob,t.armor,t.family=level,mob,armor,nil
+ t.level,t.mob,t.armor,t.family=level,mob,armor,nil;t.boss=entry and id or nil
  S.changed((entry and entry[1] or "Cible niveau "..level).."   ·   "..(entry and "Armure WoWSims" or "Armure manuelle"))
  S.Draw()
 end

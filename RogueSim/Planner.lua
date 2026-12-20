@@ -58,6 +58,7 @@ function P.stop(reason)
  A.collect()
 end
 local function clear()
+ if S.outfit then S.outfit.best=nil;S.outfit.complete=nil;S.outfit.reason=nil end
  P.stop();P.rows={};P.zones={};P.all={};P.message=nil;P.done=0;P.total=0;S.planPage=1
 end
 local function rerun()
@@ -465,6 +466,7 @@ local function process(work,precise)
  L.scanBags(false,false,pause)
  if L.bankOpen then L.scanBags(false,true,pause) end
  P.preparing=nil
+ if P.mode==6 then S.outfit.search(work,pause);return end
  if P.mode==2 then pairsScan(work,pause)
  elseif P.mode==3 then enchants(work,pause)
  else catalog(work,pause) end
@@ -521,7 +523,7 @@ local function tick(self,dt)
   P.elapsed=0;P.sort()
   if done then
    P.stop()
-   P.message=#P.rows==0 and "Aucun résultat avec ces filtres." or "Analyse terminée"
+   P.message=P.mode==6 and (S.outfit.reason or "Recherche terminée") or #P.rows==0 and "Aucun résultat avec ces filtres." or "Analyse terminée"
    A.refresh()
   end
   refresh()
@@ -556,6 +558,7 @@ function P.run(precise)
  worker:SetScript("OnUpdate",tick)
 end
 function P.select(mode,focus)
+ if mode==6 and S.ep then return end
  P.mode=mode;P.focus=focus;P.picker=nil;P.previousZone=nil;P.zoneType=nil
  P.query="";P.zone=0;P.slot=0;P.source=0;P.phase=P.defaultPhase();P.availability=mode==1 and 3 or 0;P.deep=false;P.positive=false;P.variants=false;P.efficiency=false
  S.tab=8;S.editSlot=nil;S.message=nil

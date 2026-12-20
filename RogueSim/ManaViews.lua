@@ -10,7 +10,7 @@ for id,row in pairs(S.class.families or {}) do
 end
 table.sort(pets,function(a,b) return petNames[a]<petNames[b] end)
 local icons={
- ["Auto Shot"]=75,["Arcane Shot"]=14287,["Aimed Shot"]=20904,["Aimed Shot (R1)"]=19434,["Multi-Shot"]=14290,
+ ["Auto Shot"]=75,["Arcane Shot"]=14287,["Aimed Shot"]=20904,["Aimed Shot (R1)"]=19434,["Multi-Shot"]=2643,["Volley"]=14295,
  ["Serpent Sting"]=13555,["Serpent Sting (R4)"]=13551,["Sniper Shot"]=1310786,["Raptor Strike"]=14266,
  ["Mongoose Bite"]=14271,["Strider Kick"]=1317257,["Wing Clip"]=14268,["Immolation Trap"]=14305,
  ["Lacerating Strikes"]=1310536,["Summon Hawk"]=1293527,Hawk=1293527,Bite=17261,Claw=3009,
@@ -102,7 +102,7 @@ function D.options(ui,b,B)
   option("noSting","Morsure de serpent",344,13555)
   option("noAimed","Visée, avec rang réduit si nécessaire",376,20904)
   option("noArcane","Tir des arcanes",408,14287)
-  option("multi","Flèches multiples sur une cible",440,14290,true)
+  option("multi","Flèches multiples sur une cible",440,2643,true)
   if b.talents.intimidation and current=="ranged" then option("intimidation","Intimidation du familier",472,19577,true)
   else option("noTrap","Piège d’immolation au corps à corps",472,14305) end
   option("noQuiver","Carquois ou giberne de 15 %",504,nil)

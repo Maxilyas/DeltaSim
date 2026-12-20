@@ -81,6 +81,7 @@ local function paintText(v,r)
   elseif needsPrecision(r) then state=r.n.." combats   ·   Affinage…"
   else state=r.n.." combats" end
   out[1]=title..state
+  if not S.ep and RogueSimDB.target.count then out[1]=out[1].."   ·   "..RogueSimDB.target.count.." cibles" end
  end
  if I.has(v.id) then out[1]=out[1].."   |cffffd27aFavori|r" end
  local expand=IsShiftKeyDown and IsShiftKeyDown()

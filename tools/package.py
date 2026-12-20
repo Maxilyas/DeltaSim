@@ -1,0 +1,335 @@
+"""Build the French validation note, coverage list and reproducible, self-tested addon ZIP."""
+import csv, hashlib, io, json, os, re, subprocess, sys
+from pathlib import Path
+from statistics import mean
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+toc=Path('RogueSim/RogueSim.toc')
+data=toc.read_text(encoding='utf-8-sig')
+version=re.search(r'## Version: ([0-9.]+)',data)[1]
+sys.path.insert(0,str(root/'tests'))
+from check import runtime
+g=runtime().globals()
+db,profiles=g.RogueSimCatalog,g.RogueSimProfiles
+rev=Path('RogueSim/Catalog.lua').read_text(encoding='utf8').split()[4]
+assert re.fullmatch('[a-f0-9]{40}',rev)
+rows=json.loads(Path('tests/comparison.json').read_text(encoding='utf8'))
+assert len(rows)==28 and all(x['n']==x['wowN']==1000 and not x['stats'] for x in rows)
+def delta(x):return 100*(x['dps']/x['wow']-1)
+def fr(value,sign=False):
+    return (format(value,'+.2f' if sign else '.2f')).replace('.',',')
+changes=list(map(delta,rows))
+assert max(map(abs,changes))<2
+# Compare the damage source by itself so the rest of the rogue's DPS cannot hide a missing effect.
+era_refs=json.loads(Path("tests/reference_eranikus.json").read_text(encoding="utf-8"))
+assert [r['Name'] for r in era_refs]==['Eranikus','Eranikus (Troll)']
+eras=[]
+for ref_case in era_refs:
+    assert ref_case['N']==1000
+    b=profiles.preset(3,True)
+    assert profiles.equip(b,13,10455) is True
+    p=profiles.build(b)
+    p.durationVariation=0
+    p.target.mob=6
+    if ref_case['Name']=='Eranikus (Troll)':p.target.family=9
+    result=g.RogueSimEngine.Run(p,ref_case['N'],12345)
+    source=result.abilities['Chained Essence of Eranikus']
+    go=ref_case['Actions']['1300240'][1]
+    assert ref_case['Actions']['item_id:10455'][0]==source.casts==1
+    assert go>0 and abs(source.dps/go-1)<.02 and abs(result.dps/ref_case['Dps']-1)<.02
+    eras.append((source.dps,go))
+    print(ref_case['Name'], 'Lua / Go', source.dps,go,'total',result.dps,ref_case['Dps'])
+assert all(abs(doubled-2*normal)<1e-8 for normal,doubled in zip(*eras))
+partial=[('Objet',k,v.name) for k,v in db['items'].items() if profiles.partialItem(k)]
+partial.extend(('Enchantement',e.id,e.name) for e in db.enchants.values() if profiles.partialEnchant(e))
+csvfile=io.StringIO(newline='')
+w=csv.writer(csvfile,delimiter=';')
+w.writerow(['Type','ID objet ou effet','Nom WoWSims'])
+w.writerows(sorted(partial,key=lambda x:(x[0],x[2])))
+Path('Effets-a-verifier.csv').write_bytes(csvfile.getvalue().encode('utf-8-sig'))
+
+meta=g.RogueSimEffectInfo
+with open('tests/effects-0.3.0.csv',encoding='utf-8-sig',newline='') as f:
+    inventory=list(csv.reader(f,delimiter=';'))[1:]
+review=io.StringIO(newline='')
+writer=csv.writer(review,delimiter=';')
+writer.writerow(['Type','ID objet ou effet','Nom WoWSims',f'Prise en charge en {version}','Détail'])
+unresolved=set()
+for kind,number,name in inventory:
+    key=int(number)
+    item=kind=='Objet'
+    manual=meta.rate[key] if item else key==7940
+    outside=(meta.out if item else meta.enchOut)[key]
+    tip=(meta.tips if item else meta.enchTips)[key]
+    state='Fréquence à renseigner' if manual else 'Hors rotation' if outside else 'Modélisé' if tip else 'Non simulé'
+    if manual or not(tip or outside): unresolved.add((kind,key))
+    writer.writerow([kind,key,name,state,tip or outside or 'Statistiques permanentes uniquement'])
+assert unresolved=={(k,i) for k,i,_ in partial}
+Path('EFFETS.csv').write_bytes(review.getvalue().encode('utf-8-sig'))
+timing=json.loads(Path('tests/speed.json').read_text())
+variants=json.loads(Path('tests/variants.json').read_text())
+assert len(timing['details'])==28 and all(row['n']==50 and not row['bad'] for row in timing['details'])
+assert variants=={'total':928,'bad':0}
+old,new=timing['ui']
+a,b=[sum(t['times'][i] for t in timing['details']) for i in [0,1]]
+ref='https://github.com/wowsims/forever/tree/'+rev
+sheet=json.loads(Path('tests/sheet-speed.json').read_text())
+prev,now=[q[0] for q in sheet]
+assert prev['calls']==400 and now['calls']==200 and abs(prev['dps']-now['dps'])<1e-7
+loot=json.loads(Path("tests/loot_comparison.json").read_text(encoding="utf-8"))
+assert len(loot)==7 and all(abs(e["delta"]-e["go_delta"])<3 for e in loot)
+assert loot[1]["delta"]>0>loot[2]["delta"] and loot[6]["delta"]>loot[5]["delta"]>0
+assert abs(loot[4]["delta"])<loot[4]["margin"]
+names=["Combat SS pré-raid","Deathbringer en main droite","Deathbringer en main gauche","Deathbringer avec Croisé en main droite","Deathbringer avec Croisé en main gauche","Band of Fallen Ambition en anneau 1","Band of Fallen Ambition en anneau 2"]
+sample_rows="\n".join(f"| {name} | {fr(e['go'])} | {fr(e['lua'])} | {fr(e['go_delta'],True)} | {fr(e['delta'],True)} ± {fr(e['margin'])} |" for name,e in zip(names,loot))
+sets=json.loads(Path("tests/set_comparison.json").read_text(encoding="utf-8"))
+assert len(sets)==6 and all(q["n"]==1000 and abs(q["lua"]/q["go"]-1)<.02 for q in sets)
+set_rows="\n".join(f"| {q['name']} | {fr(q['hit'])} % | {q['ap']} | {fr(q['energy'])} | {fr(q['go_energy'])} | {fr(q['lua'])} | {fr(q['go'])} |" for q in sets)
+captures=json.loads(Path("tests/capture_comparison.json").read_text(encoding="utf-8"))
+assert len(captures)==5 and all(q["n"]==5000 and abs(q["lua"]/q["go"]-1)<.02 for q in captures)
+assert captures[2]["ap"]-captures[0]["ap"]==18 and captures[1]["ap"]==captures[3]["ap"]
+capture_rows=[]
+for i,j,item,target in [(0,1,"Imperial Red Mantle","Générique"),(2,3,"Imperial Red Mantle","Draconien"),(0,4,"Wanderer’s Cloak of Power","Générique")]:
+    lua,go=[captures[j][k]-captures[i][k] for k in ("lua","go")]
+    assert abs(lua-go)<3
+    capture_rows.append(f"| {item} | {target} | {fr(lua,True)} | {fr(go,True)} |")
+capture_rows="\n".join(capture_rows)
+plan=json.loads(Path("tests/planner_comparison.json").read_text(encoding="utf-8"))
+assert len(plan)==12 and all(q["n"]==1000 and abs(q["pct"])<2 for q in plan)
+plan_rows="\n".join(f"| {q['name']} | {fr(q['lua'])} | {fr(q['go'])} | {fr(q['pct'],True)} % |" for q in plan)
+mana=json.loads(Path("tests/combat_results.json").read_text(encoding="utf-8"))
+assert len(mana)==48 and all(x['revision']==rev and x['n']==x['wowN']==1000 for x in mana)
+labels=dict(mm='Précision',bm='Maîtrise des bêtes',sv='Survie distance',sv_melee='Survie mêlée',sv_weave='Survie hybride',unsealed_wrath='Vindicte',holy_shock='Horion sacré')
+tiers=dict(pre='Pré-raid',bis='Phase 1',weapon='Arme remplacée',no_trinket='Bijou retiré',no_chest='Torse retiré')
+pets=json.loads(Path("tests/pet_results.json").read_text(encoding="utf-8"))
+assert len(pets)==19 and all(x['revision']==rev and x['n']==x['wowN']==500 for x in pets)
+pet_rows="\n".join(f"| {x['name']} | {fr(x['pet'])} | {fr(x['ref'])} | {fr(x['petError'],True)} % | {fr(x['error'],True)} % |" for x in sorted(pets,key=lambda z:z['name']))
+mana_summary=[]
+swaps=[x for x in mana if 'delta' in x]
+for key,label in (('HUNTER','Chasseur'),('PALADIN','Paladin')):
+    group=[abs(x['error']) for x in mana if x['token']==key]
+    diff=[abs(x['delta']-x['reference']) for x in swaps if x['token']==key]
+    mana_summary.append(f"| {label} | {len(group)} | {fr(mean(group))} % | {fr(max(group))} % | {fr(mean(diff))} DPS |")
+mana_text="\n".join(mana_summary)
+mana_rows="\n".join(f"| {labels[x['name']]} | {tiers[x['gear']]} | {x['duration']} s | {'Oui' if x['buffed'] else 'Non'} | {fr(x['lua'])} | {fr(x['go'])} | {fr(x['error'],True)} % |" for x in mana)
+loot_rows="\n".join(f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |" for x in swaps)
+note=f"""# DeltaSim {version} • Comparaisons avec WoWSims Forever
+
+## Chasseur et Paladin
+
+Comparaison hors jeu avec les moteurs [Chasseur]({ref}/sim/hunter) et [Paladin]({ref}/sim/paladin) et les rotations des deux spécialisations DPS de la révision `{rev}`. Les deux moteurs utilisent chacun 1 000 combats par configuration. Le personnage est humain, de niveau 60, face à une cible générique de niveau 63 avec 3 731 d’armure. Les affaiblissements sont activés, sans consommables. Les cas de 45 ou 180 secondes ont une durée fixe.
+
+| Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS |
+| --- | ---: | ---: | ---: | ---: |
+{mana_text}
+
+Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **{fr(mean(abs(x['error']) for x in mana))} %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
+
+### Écart lors d’un changement de pièce
+
+Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. Une seule pièce change et les remplacements conservent le même enchantement. La dernière colonne donne la différence entre les deux variations. Les deux moteurs donnent le même sens de variation dans **{sum(x['delta']*x['reference']>0 for x in swaps)} cas sur {len(swaps)}**. Une petite différence mérite une vérification, même si les deux DPS totaux sont proches.
+
+| Rotation | Modification | Gain RogueSim | Gain WoWSims | Différence en DPS |
+| --- | --- | ---: | ---: | ---: |
+{loot_rows}
+
+### Résultats des combats
+
+| Rotation | Équipement | Durée | Buffs | DPS RogueSim | DPS WoWSims | Écart |
+| --- | --- | ---: | --- | ---: | ---: | ---: |
+{mana_rows}
+
+### Dégâts du familier
+
+Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de raid. Chaque famille est comparée sur 500 combats par moteur. Les deux colonnes de DPS mesurent uniquement le familier permanent, sans les faucons. L’écart absolu moyen sur cette contribution est de {fr(mean(abs(x['petError']) for x in pets))} %. L’écart sur le total inclut le Chasseur, le familier et les faucons.
+
+| Famille | DPS du familier RogueSim | DPS du familier WoWSims | Écart du familier | Écart du total |
+| --- | ---: | ---: | ---: | ---: |
+{pet_rows}
+
+Le client Lua simulé contrôle aussi la reprise des sauvegardes EP, les changements de mode, l’import des talents, les huit onglets, les comparaisons de profils, les sacs, les infobulles et les favoris. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
+
+## Comparaisons de DPS du Voleur
+
+Sur les 28 configurations testées, l’écart absolu moyen entre les DPS est de **{fr(mean(map(abs,changes)))} %** et le maximum de **{fr(max(map(abs,changes)))} %**. L’écart signé moyen de {fr(mean(changes),True)} % indique que RogueSim tend à sous-estimer les DPS sur cet échantillon. Le pourcentage prend le résultat de WoWSims comme dénominateur.
+
+Les 11 caractéristiques vérifiées sur chaque configuration concordent à 0,00001 près. Il s’agit de la force, de l’agilité, de la puissance d’attaque, du toucher et du critique pour les attaques et les sorts, de l’expertise, du multiplicateur de hâte, de la pénétration d’armure et du bonus fixe aux dégâts physiques. Le critique tient compte du type d’arme en main droite.
+
+## Résultats
+
+Chaque moteur a simulé 1 000 combats indépendants par case de DPS. La graine de départ vaut 12345. Les générateurs des deux moteurs diffèrent. Les deux colonnes « Écart » donnent RogueSim par rapport à WoWSims.
+
+| Profil | WoWSims sans raid | RogueSim sans raid | Écart | WoWSims raid | RogueSim raid | Écart |
+|---|---:|---:|---:|---:|---:|---:|
+"""
+for x,y in zip(rows[:14],rows[14:]):
+    assert x['name']==y['name'] and not x['raid'] and y['raid']
+    note+=f"| {x['name']} | {fr(x['wow'])} | {fr(x['dps'])} | {fr(delta(x),True)} % | {fr(y['wow'])} | {fr(y['dps'])} | {fr(delta(y),True)} % |\n"
+note+=f"""
+## Conditions et portée
+
+- Voleur humain niveau 60, une cible niveau 63 de dos, 3 731 d’armure, durée 180 ± 5 secondes. Dans les deux séries, la cible subit Fracasser armure, Malédiction de témérité, Malédiction des éléments et Don d’Arthas. Les deux armes portent Poison instantané VI et Poison mortel IV, répartis selon le profil.
+- La série « raid » ajoute les améliorations, consommables et deux pierres à aiguiser du scénario de référence. Elle correspond au bouton **Appliquer le raid** sans surcharge de poison. La série « sans raid » conserve les poisons et les affaiblissements de cible. Pour la reproduire, clique sur **Tout retirer** puis remets les deux poisons.
+- Les douze premiers profils suivent les [ensembles de référence du simulateur]({ref}/ui/specs/rogue/dps/presets.ts). Les deux variantes Death Mark + SnD associent les talents avec Débiter aux équipements Hemorrhage disponibles. Ces deux configurations supplémentaires ont été exécutées dans les deux moteurs.
+- Les résultats de référence viennent du [moteur Go]({ref}/sim/rogue) avec sa base intégrée et sa [rotation par défaut]({ref}/ui/specs/rogue/dps/apls/default.apl.json). La comparaison a utilisé Lua 5.1 hors jeu. Le seuil de 2 % sert au test de régression de ces profils. Il ne garantit aucune précision sur un autre équipement ou sur un combat réel.
+- L’intervalle à 95 % affiché dans l’addon décrit le bruit d’échantillonnage, avec approximation normale. Il ne couvre ni les mécaniques absentes ni les différences de modèle. Pour deux configurations identiques, les mêmes graines donnent un écart nul. De petits gains peuvent rester plus faibles que les erreurs de modèle, même avec de nombreuses itérations.
+
+## Couverture technique
+
+Le test de catalogue construit des profils et lance des combats courts pour les objets et les enchantements. Il vérifie aussi la résolution de 17 601 associations d’objet et de suffixe. Les tests parcourent 54 talents, neuf races, huit types de créature et les entrées de buffs et consommables. Ce contrôle vérifie le fonctionnement du code. Les 28 comparaisons ci-dessus portent uniquement sur les profils du tableau.
+
+Les 391 avertissements de la version 0.3.0 sont détaillés dans [EFFETS.csv](EFFETS.csv).
+
+| État de l’effet | Objets | Enchantements |
+|---|---:|---:|
+| Modélisé avec les paramètres intégrés | 41 | 2 |
+| Modélisé après saisie d’une fréquence | 15 | 1 |
+| Sans apport retenu dans la rotation étudiée | 274 | 9 |
+| Non simulé | 49 | 0 |
+
+**{sum(x[0]=='Objet' for x in partial)} objets et {sum(x[0]=='Enchantement' for x in partial)} enchantement** déclenchent encore un avertissement. [Effets-a-verifier.csv](Effets-a-verifier.csv) en donne la liste. Une fréquence manquante vaut zéro tant que l’utilisateur ne la renseigne pas. Les statistiques permanentes reconnues restent incluses. La catégorie hors rotation regroupe notamment soins, défense, contrôle et effets à distance.
+
+Les tests en Lua lancent des combats avec chacun des 56 nouveaux objets et les trois enchantements. Ils contrôlent notamment le toucher en main gauche, un gardien, les fréquences manuelles et la condition de cible mécanique. Les gardiens, les déclenchements par sort et les dégâts périodiques restent des estimations. Les 28 références du tableau ne mesurent pas la précision individuelle des nouveaux effets.
+
+## Disponibilité du contenu en 0.11.1
+
+Le filtre utilise la [phase active]({ref}/ui/sim/constants/other.ts) et la [classification des objets et enchantements]({ref}/proto/ui.proto) de la même révision que le catalogue. À la publication de la 0.11.1, la phase 1 regroupait 3 809 objets et 173 enchantements. La valeur 2 indiquait une phase inconnue pour 323 objets et 31 enchantements. Le sélecteur permet de les inclure explicitement.
+
+Les tests hors jeu contrôlent la liste des instances, la recherche d’un objet de Naxxramas, le filtrage des enchantements, la conservation des favoris et le retour au réglage par défaut. Une deuxième session Lua recharge le choix du personnage sauvegardé.
+
+## Journal et mises à jour en 0.11.0
+
+Le catalogue a été régénéré depuis [WoWSims Forever, révision {rev[:8]}]({ref}). Cette version comprend 4 132 objets, 204 sorts d’application distincts et 3 076 objets de provenance connue. Le contrôle vérifie les 112 fréquences de déclenchement comparables par identifiant de pièce et de sort. Il vérifie la correspondance des données, sans garantir le comportement de chaque effet en combat. Les prix de 164 recettes ou produits peuvent être estimés si Auctionator possède une cotation complète.
+
+Le test de Crusader vérifie que le survol et l’icône utilisent le sort d’application 20034. Le déclenchement Holy Strength 20007 reste un effet de combat. Les enchantements de gants et d’arme donnant 15 Agilité partagent l’effet 2564. Ils utilisent désormais leurs recettes respectives 25080 et 23800. La révision fournit aussi les fréquences de Riftbite et Excavator’s Brand. La cible générique n’incante pas, ce qui exclut le multiplicateur conditionnel de Riftbite.
+
+Le journal est testé avec des changements de filtre, la recherche d’Onyxia, les phases, les écrans de prix et d’infobulles, puis un aller-retour entre le classement et une instance. Les sept modèles sont évalués sur la même fiche quand leurs armes le permettent. Le DPS d’une variante retenue est vérifié avec une simulation directe avant toute utilisation en jeu.
+
+## Guide d’équipement et combats courts en 0.10.0
+
+Le moteur attend la fin de la récupération globale pour le thé de chardon. La priorité de Poussée d’adrénaline sous Débiter reste applicable quand la technique raciale de camouflage est absente. Les douze tests supplémentaires comparent le DPS total, avec 1 000 combats par moteur et par cas. L’écart absolu moyen est de **{fr(mean(abs(q['pct']) for q in plan))} %**, le maximum de **{fr(max(abs(q['pct']) for q in plan))} %**. Ces écarts portent sur les personnages complets. Ils ne mesurent pas isolément la précision de chaque déclenchement ou du gain entre deux pièces.
+
+| Configuration | RogueSim | WoWSims | Écart |
+|---|---:|---:|---:|
+{plan_rows}
+
+Les tests Lua vérifient les deux remplacements simultanés et les résultats individuels après permutation des objets dans le sac, l’enchantement porté, les filtres par source, le classement par instance, la lecture de la banque ouverte et une comparaison directe à 1 000 combats. Ils contrôlent aussi les prix absents, le survol avec Maj, les favoris, le changement de cible, les jets de groupe et l’interruption en combat.
+
+Le test de persistance sérialise les données de sauvegarde et recharge le manifeste dans deux autres machines Lua. À conditions égales, la comparaison automatique et le guide ne relancent aucun combat pour la pièce testée. Une armure différente invalide les deux résultats.
+
+Les événements du client, les infobulles, la banque et les prix d’Auctionator sont simulés dans les tests. Les aperçus utilisent des icônes de démonstration. La compatibilité avec les interfaces personnalisées et les temps réels dans WoW restent à contrôler en jeu.
+
+## Capes à suffixe et épaules en 0.9.1
+
+Le test reprend le modèle Combat SS pré-raid avec buffs de raid, Wyrmhide Spaulders sans enchantement et Serpentskin Cloak enchantée +3 Agilité. Chacun des deux moteurs simule 5 000 combats par configuration. Une seule pièce change à la fois. Les valeurs sont des variations moyennes de DPS pour ce modèle. Elles ne prédisent pas le résultat exact du personnage des captures.
+
+| Remplacement | Cible | RogueSim | WoWSims Forever |
+|---|---|---:|---:|
+{capture_rows}
+
+Le remplacement des épaules retire 1,5 point de toucher et 12 PA, ou 30 PA face à un draconien. Il apporte 4 Agilité et 15 Intelligence avant buffs. Pour les capes, le bonus 12733 apporte 26 PA et les deux pièces gardent +3 Agilité. Les cinq configurations concordent sur la PA effective, l’agilité et les deux valeurs de toucher. Le test Go inclut dans la PA effective les bonus spécifiques à la cible.
+
+Les liens reconstitués couvrent les bonus Forever, les anciens suffixes, les liens tronqués, les bonus contradictoires, les sacs et les jets. L’audit teste la lecture des 17 601 couples du catalogue à partir de liens à plusieurs bonus. Le test de survol prolonge une série imprécise de 60 à 200 combats et vérifie la réutilisation des tirages en mémoire. La marge statistique reste approximative. Elle ne tient pas compte des limites du modèle.
+
+## Ensembles et enchantements en 0.9.0
+
+Sur le profil Combat SS pré-raid, chaque moteur a simulé 1 000 combats pour chacun des six équipements. Le toucher et la puissance d’attaque sont identiques dans les deux moteurs. Les colonnes de déclenchements indiquent le nombre moyen de regains d’énergie de Darkmantle par combat.
+
+| Pièces équipées | Toucher | PA | Regains RogueSim | Regains WoWSims | DPS RogueSim | DPS WoWSims |
+|---|---:|---:|---:|---:|---:|---:|
+{set_rows}
+
+Les [gants et jambières Devilsaur](https://www.wowhead.com/forever/item=15063/devilsaur-gauntlets) donnent ensemble 2 % de toucher. Le [bonus de Darkmantle](https://github.com/wowsims/forever/blob/{rev}/sim/common/forever/items_sets.go#L530-L581) peut rendre 20 points d’énergie dès quatre pièces, y compris sur une attaque réussie du Totem Furie-des-vents. Le bonus de 40 PA s’ajoute à six pièces. Le test Lua ajoute et retire les pièces une par une. Les totaux de PA du tableau dépendent également des statistiques propres aux pièces remplacées.
+
+Les autres tests vérifient le déclenchement simultané de la perte d’un bonus et du gain d’un autre, les conditions de cible humanoïde, les coûts en énergie, le maintien de l’enchantement de chaque emplacement et l’absence de résultat trompeur quand l’enchantement porté est illisible. Ces tests ne garantissent pas la prise en charge exhaustive de tous les ensembles du jeu.
+
+## Chained Essence of Eranikus en 0.8.2
+
+L’objet 10455 déclenche le nuage 12766. Le [modèle de WoWSims Forever]({ref}/sim/common/forever/items_trinkets.go#L408-L444) et ses [tests du bijou]({ref}/sim/common/forever/items_trinkets_test.go#L365-L464) retiennent neuf pulsations du sort 1300240, de la seconde 2 à la seconde 18. Chaque pulsation vérifie le toucher des sorts et inflige 140 dégâts de Nature avant les modificateurs, doublés si la cible est un Troll. Le critique de base du voleur est nul pour ce sort. Le nuage ne bénéficie ni de sa puissance des sorts ni du critique de son équipement.
+
+Les deux moteurs ont exécuté 1 000 combats de 180 secondes par cible, avec le profil Combat SS pré-raid en conditions de raid et le bijou dans le premier emplacement. Ce tableau isole le DPS du nuage sur une seule cible de niveau 63 présente pendant toute la durée de l’effet.
+
+| Cible | RogueSim | WoWSims |
+|---|---:|---:|
+| Humanoïde | {fr(eras[0][0])} | {fr(eras[0][1])} |
+| Troll | {fr(eras[1][0])} | {fr(eras[1][1])} |
+
+Le test Lua vérifie également les deux emplacements, les combats courts, les ratés, le délai partagé des bijoux et la réutilisation après 600 secondes. Si une rotation personnalisée ne prévoit ni Débiter ni Marque de mort, RogueSim suppose que le bijou est utilisé dès sa disponibilité. Le simulateur reste monocible et suppose le bijou disponible au début de chaque combat.
+
+## Couleurs des écarts en 0.8.1
+
+Le test hors jeu compare deux emplacements d’une même arme. Un gain de 3,5 DPS avec une marge de 5,0 reste vert et porte un point d’interrogation dans l’infobulle. Une baisse de 8,0 DPS avec une marge de 2,0 apparaît en rouge. Le test vérifie aussi les valeurs nulles et les estimations, le détail du butin, la fenêtre de jet et la variation sur les onglets Personnage et Dégâts.
+
+## Comparaison automatique en 0.8.0
+
+Le mode auto utilise les mêmes profils, tirages et écarts appariés que **Sacs & butin**. Le calcul porte sur 60 combats par configuration avec une première estimation à 12. Il vise 2 ms de simulation par image en arrière-plan. Pour un survol, il utilise le budget de la fiche dans la limite de 5 ms. Ces budgets ne constituent pas une garantie de durée. Une simulation manuelle ou un jet de groupe peut interrompre le travail de fond. La file reprend hors combat.
+
+Les tests hors jeu démarrent le mode auto sur un client simulé sans ouvrir RogueSim. Ils vérifient les sacs, les onglets de banque personnels et de compte, le retrait de ces onglets après fermeture et le calcul des liens reçus. Ils contrôlent les doublons, les enchantements et suffixes, l’invalidation après changement de cible ou de pièce portée et la conservation des résultats après une modification d’équipement limitée au simulateur.
+
+Le test d’infobulle contrôle l’affichage du calcul en cours puis de la marge à 95 %, les deux emplacements d’une arme et le déplacement du curseur vers un autre objet. Il vérifie la conservation des lignes du client et des autres addons. Il ne valide pas le rendu exact, les performances en jeu ni chaque gestionnaire de sacs tiers. Les chiffres ci-dessus sur 1 000 combats et ci-dessous sur 2 000 combats concernent le modèle de calcul. La marge sur 60 combats est généralement plus grande.
+
+## Infobulles de comparaison en 0.7.1
+
+Le test reproduit le parcours **Sacs & butin → Essayer → Personnage → survol** avec la comparaison automatique du client simulée. La version 0.7.0 pouvait repositionner la première infobulle du jeu sur la seconde. La 0.7.1 utilise deux infobulles WoW réservées à RogueSim pour la pièce simulée et la pièce portée à l’emplacement choisi. Les cadres de comparaison du jeu restent sous le contrôle du client.
+
+Le test couvre les deux mains, le deuxième anneau et le premier bijou à quatre positions ou largeurs d’écran. Il vérifie aussi la fermeture des infobulles lors du changement de page et l’arrivée tardive des données d’objet. Les mesures de placement utilisent des cadres simulés hors jeu. Le rendu avec les autres addons reste à vérifier dans WoW. Le moteur de calcul et les données de la 0.7.0 sont inchangés.
+
+## Comparaison des sacs et du butin en 0.7.0
+
+Pour contrôler les écarts de DPS indiqués pendant un jet, les deux moteurs ont simulé un Voleur humain Combat SS pré-raid en conditions de raid. La puissance des deux armes et les bonus d’ensemble sont recalculés pour chaque remplacement. Chacune des sept lignes a été jouée **2 000 fois dans chaque moteur**, avec la graine 12345. Ce test supplémentaire porte sur du matériel de démonstration. Les 28 références en tête de rapport restent calculées séparément.
+
+| Configuration | DPS WoWSims | DPS RogueSim | Gain WoWSims | Gain RogueSim et marge à 95 % |
+|---|---:|---:|---:|---:|
+{sample_rows}
+
+Les deux essais de Deathbringer sans enchantement sont désormais des témoins manuels. Les comparaisons de butin conservent automatiquement Croisé pour cet équipement. Pour Deathbringer (17068) sans enchantement, les deux moteurs trouvent un gain en main droite et une perte en main gauche. Après reprise de Croisé (1900) en main gauche, les deux résultats sont proches de zéro et de signes différents. RogueSim classe ce dernier cas comme incertain. Pour Band of Fallen Ambition (280212), les deux moteurs préfèrent remplacer le deuxième anneau. L’écart maximal entre les gains moyens des deux moteurs est de **{fr(max(abs(e["delta"]-e["go_delta"]) for e in loot))} DPS** sur ces cas.
+
+Le point de départ utilise les pièces portées et la préparation de la fiche. Chaque variante change un seul emplacement. Le calcul associe chaque combat à son équivalent avec la même graine et estime l’incertitude de la différence. Pour deux emplacements valides, la marge utilise une correction de Bonferroni pour deux comparaisons. Les marges sont indicatives, en particulier lors de l’aperçu à 12 combats. Elles ne couvrent pas les erreurs de modélisation.
+
+Les tests hors jeu contrôlent la lecture des sacs, les enchantements et suffixes des liens, les deux emplacements, les pièces uniques, les déplacements dans les sacs et les données de lien tardives. Les scénarios de jets couvrent la file d’attente, le décompte, la fermeture, l’expiration, la désactivation de la fenêtre, l’entrée et la sortie de combat. Le test de prolongation de 60 à 200 combats par configuration contrôle les résultats et le nombre d’itérations. Les boutons de jet et d’équipement du jeu restent indépendants. Les tests utilisent une imitation des événements du client Forever. La vérification visuelle et le chronométrage en jeu restent à faire.
+
+## Icônes de la 0.6.0
+
+Les tests vérifient les associations d’icônes des 204 enchantements, des pierres et huiles et des sources de dégâts rencontrées sur les 14 modèles. Les textures réelles et les infobulles WoW restent à contrôler dans le client.
+
+## Correctif d’affichage 0.5.1
+
+Le test de régression clique sur **Préparation**, **Tout retirer**, puis **Personnage**. Il vérifie les deux chemins de retour, les 16 combinaisons de poisons et de pierres des deux mains, un calcul sans préparation et la reprise de la navigation après une erreur d’affichage provoquée. Ce correctif ne modifiait pas le moteur de calcul.
+
+## Fiche unique en 0.5.0
+
+Sur le banc de test Lua 5.1, le personnage importé est un Voleur Combat et le modèle chargé est Mutilate BiS en raid. La 0.4.0 simule les deux. La 0.5.0 calcule uniquement la fiche affichée. La valeur de cette fiche est identique à 0,0000001 de DPS près dans les deux versions. Le nombre de combats passe de {prev['calls']} à {now['calls']} et le temps de calcul de {fr(prev['seconds'])} s à {fr(now['seconds'])} s. Les appels à la mise à jour avant la première estimation passent de {prev['first']} à {now['first']}. La durée réelle dans WoW dépend du client et du matériel.
+
+Les tests du client simulé vérifient la reprise des sauvegardes 0.4, la modification de la fiche, le suivi des emplacements, les 14 préparations de raid, le retour au personnage, les infobulles différées, la rotation et le zoom du modèle, l’annulation du calcul, le cache et le DPS après une modification. Les aperçus utilisent une illustration originale et des icônes de démonstration. La validation visuelle 3D dans le client WoW reste à faire.
+
+## Historique des performances de la 0.4.0
+
+Le test compare les versions 0.3.0 et 0.4.0 en Lua 5.1 sur le même poste, à graines identiques. Les 1 400 combats du test principal et les 928 essais complémentaires conservent les mêmes DPS à 0,0000001 près pour les configurations communes. Le moteur évite de réévaluer les priorités quand aucune action ne peut encore se déclencher.
+
+| Mesure hors jeu | 0.3.0 | 0.4.0 |
+|---|---:|---:|
+| Moteur seul, 50 combats sur chacune des 28 configurations | {fr(a)} s | {fr(b)} s |
+| Première comparaison de 2 × 200 combats | {fr(old['seconds'])} s | {fr(new['seconds'])} s |
+| Comparaison après un changement d’enchantement | {fr(old['edit_seconds'])} s | {fr(new['edit_seconds'])} s |
+| Premier affichage, en appels à la mise à jour de l’interface | {old['first']} | {new['first']} |
+| Résultat final, en appels à la mise à jour | {old['frames']} | {new['frames']} |
+| Même calcul relancé à l’identique, en appels à la mise à jour | {old['warm']} | {new['warm']} |
+
+Le moteur seul est **{fr(a/b)} fois plus rapide** sur ce test. Après un changement d’enchantement sur l’essai, la réutilisation du calcul de référence porte ce facteur à **{fr(old['edit_seconds']/new['edit_seconds'])}**. Les durées incluent le temps d’exécution dans le banc de test, sans attente entre les images. Les mises à jour sont simulées avec un budget de 5 ms. Le premier affichage de la 0.4.0 est une estimation sur 20 combats. La 0.3.0 attendait le résultat final. La vitesse réelle dépend du client, du matériel et de la fréquence d’affichage.
+
+"""
+Path('VALIDATION.md').write_text(note,encoding='utf8')
+out=Path('RogueSim-'+version+'.zip')
+lua=[f.strip() for f in data.splitlines() if f.strip().endswith('.lua')]
+assert set(lua)=={p.name for p in Path('RogueSim').glob('*.lua')}
+with ZipFile(out,'w') as archive:
+    for path in [toc]+[toc.parent/name for name in lua]+sorted((toc.parent/'Art').glob('*.tga'))+list(map(Path,['LICENSE','README.md','VALIDATION.md','Effets-a-verifier.csv','EFFETS.csv'])):
+        info=ZipInfo(path.as_posix() if path.suffix=='.tga' else 'RogueSim/'+path.name,date_time=(2026,12,19,0,0,0))
+        info.compress_type=ZIP_DEFLATED
+        info.external_attr=0o100644<<16
+        archive.writestr(info,path.read_bytes())
+subprocess.run([sys.executable,'tests/ui.py','--zip',str(out),'--audit','--render'],check=True)
+print(out,out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())
+

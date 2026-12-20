@@ -1,0 +1,62 @@
+[
+  {
+    "name": "1 Devilsaur / 3 Darkmantle",
+    "hit": 12.3,
+    "ap": 1199,
+    "energy": 0,
+    "go_energy": 0,
+    "lua": 936.4374199215978,
+    "go": 938.3991520646472,
+    "n": 1000
+  },
+  {
+    "name": "2 Devilsaur / 3 Darkmantle",
+    "hit": 14.3,
+    "ap": 1238,
+    "energy": 0,
+    "go_energy": 0,
+    "lua": 972.8685495589826,
+    "go": 975.5320972701886,
+    "n": 1000
+  },
+  {
+    "name": "2 Devilsaur / 4 Darkmantle",
+    "hit": 14.3,
+    "ap": 1265,
+    "energy": 6.94,
+    "go_energy": 7.255,
+    "lua": 1013.8439126524772,
+    "go": 1018.0000254707543,
+    "n": 1000
+  },
+  {
+    "name": "2 Devilsaur / 5 Darkmantle",
+    "hit": 14.8,
+    "ap": 1258,
+    "energy": 7.07,
+    "go_energy": 7.016,
+    "lua": 1006.3641258054608,
+    "go": 1008.9004826044949,
+    "n": 1000
+  },
+  {
+    "name": "2 Devilsaur / 6 Darkmantle",
+    "hit": 12.8,
+    "ap": 1305,
+    "energy": 6.85,
+    "go_energy": 7.006,
+    "lua": 1008.2468848367017,
+    "go": 1010.8157494991057,
+    "n": 1000
+  },
+  {
+    "name": "1 Devilsaur / 4 Darkmantle",
+    "hit": 12.3,
+    "ap": 1244,
+    "energy": 6.907,
+    "go_energy": 6.892,
+    "lua": 981.7311168386749,
+    "go": 985.6989461126691,
+    "n": 1000
+  }
+]

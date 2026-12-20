@@ -1,4 +1,4 @@
--- Single target. Separate ranged, melee, global cooldown, pet and periodic clocks.
+-- Separate ranged, melee, global cooldown, pet and periodic clocks.
 local class=RogueSimClasses.active
 if not class or class.key~="HUNTER" then return end
 local D=class.combat
@@ -23,9 +23,13 @@ end
 local function shot(f,name,bonus,normalized)
  local w=f.p.bow
  local damage=w.min+(w.max-w.min)*rnd()+w.speed*f.ammo+f.rap/14*(normalized and 2.8 or w.speed)+bonus
+ local targets=name=="Multi-Shot" and min(3,f:targets()) or 1
+ for i=1,targets do
  local hit=f:hit(name,damage*(name=="Multi-Shot" and (1+.05*(f.T.barrage or 0)) or 1),"shot",nil,0,f.critShot)
  
  landed(f,hit,"bow",not normalized)
+ end
+ if targets>1 then local r=f:record(name);r.casts=r.casts-targets+1 end
 end
 local function shoot(f)
  -- The wind-up continues during other casts. Movement resets it in the weave path.
@@ -41,15 +45,19 @@ local function shoot(f)
   f:at("shoot",f.t+delay,shoot)
  end
 end
-local function sting(f,low)
+local function sting(f,low,index)
+ index=index or 1
  local name=low and "Serpent Sting (R4)" or "Serpent Sting"
  local r=f:record(name);r.casts=r.casts+1
  if rnd()*100<max(0,5+f.diff-f.p.rangedHit) then r.miss=r.miss+1;return end
- f.recuperate=f.t+15;f.stung=f.t+15.05
+ -- 25 yards at 40 yards/s. Let the last tick resolve before refreshing.
+ f.recuperate=f.t+15.625
+ if index==1 then f.stung=f.t+15.625001 else f.secondary[index]=f.t+15.625001 end
  local m=1+({[0]=0,.06,.13,.20})[f.T.improvedStings or 0]
- f:dot("sting",5,3,function(s)
+ f:dot("sting"..index,5,3,function(s)
+  if index>s:targets() then return end
   s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot)
- end)
+ end,.625)
 end
 local function bestial(f)
  if f:spend(206) then f.wrath=f.t+18 end
@@ -175,16 +183,37 @@ local function closeSkill(f)
  else return false end
  return true
 end
-local function cast(f,name,seconds,bonus)
+local function cast(f,name,seconds,bonus,cost)
  local finish=f.t+seconds/haste(f)
  f.casting=finish
  f:at("cast",finish,function(s)
-  shot(s,name,bonus,true)
+  if s:spend(cost*s.cost) then shot(s,name,bonus,true) end
+ end)
+end
+local function volley(f)
+ local delay=1/f.p.hasteMult
+ local r=f:record("Volley");r.casts=r.casts+1
+ f.volley=f.t+30;f.casting=f.t+6*delay;f.channelEnd=f.casting
+ for _,key in ipairs({"shoot","swing","off"}) do
+  local e=f.events[key];if e then e.time=max(e.time,f.casting) end
+ end
+ f:dot("volley",6,delay,function(s)
+  if RogueSimEngine.ReturnAt(s.p.target,s.t) then s.channelEnd=0;return end
+  if s.channelEnd==0 then return end
+  for i=1,s:targets() do
+   s:hit("Volley",112+.03*s.rap,"shot","Arcane",0,s.critShot)
+   r.casts=r.casts-1;r.ticks=r.ticks+1
+  end
  end)
 end
 local function priority(f)
  local t,T=f.t,f.T
  local gcd=1.5
+ local n=f:targets()
+ local second
+ if n>1 and not f.melee and not f.O.noSting then
+  for i=2,min(n,3) do if (f.secondary[i] or 0)<=t then second=i;break end end
+ end
  local behind=f.mana/f.p.mana<1-t/f.duration-.20
  if f.weave and f.takeWindow and t>=f.runIn and f.lastShot and f.lastShot>f.lastMelee then
   f.lastMelee=t
@@ -199,26 +228,28 @@ local function priority(f)
   f.secondSting=true;sting(f,false);shoot(f);f:at("shoot",t+1.8,shoot)
  elseif f.melee and not (f.p.bow and t<2.8) then
   if not closeSkill(f) then gcd=1.5 end
+ elseif n>=4 and not f.melee and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
+ elseif (n>1 and not f.O.noMulti or n==1 and f.O.multi) and not f.melee and f.multi<=t and f.mana>=239*f.cost then
+  cast(f,"Multi-Shot",.5,9,239);f.multi=f.casting+6-f.setCD;f.aimed=f.multi
  elseif not f.O.noSting and f.stung<=t and f:spend(230*f.cost) then sting(f,false)
+ elseif second and f:spend(230*f.cost) then sting(f,false,second)
  elseif not f.O.noSting and f.stung<=t and not f.weave and not f.melee and f:spend(80*f.cost) then sting(f,true)
  elseif T.summonHawk and f.arcane<=t and f.hawks<2 and f:spend(189*f.cost) then
   hawk(f);f.arcane=t+6;f.hawks=f.hawks+1
  elseif not f.O.noArcane and f.arcane<=t and f:spend(189*f.cost) then
   f.hawks=0;f.arcane=t+6-.3*(T.improvedArcaneShot or 0)
   landed(f,f:hit("Arcane Shot",196+.105*f.rap,"shot","Arcane",0,f.critShot),"bow",false)
- elseif f.O.multi and f.multi<=t and f:spend(230*f.cost) then
-  cast(f,"Multi-Shot",.5,9);f.multi=f.casting+10-f.setCD;f.aimed=f.multi
- elseif not f.O.noAimed and f.aimed<=t and (not behind or f.weave) and f:spend(310*f.cost) then
-  cast(f,"Aimed Shot",2,359);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
- elseif not f.O.noAimed and not f.weave and f.aimed<=t and f:spend(75*f.cost) then
-  cast(f,"Aimed Shot (R1)",2,49);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
- elseif T.sniperShot and t>=f.sniper and f:spend(365*f.cost) then
-  cast(f,"Sniper Shot",4,590);f.sniper=f.casting+15
+ elseif not f.O.noAimed and f.aimed<=t and (not behind or f.weave) and f.mana>=310*f.cost then
+  cast(f,"Aimed Shot",2,359,310);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
+ elseif not f.O.noAimed and not f.weave and f.aimed<=t and f.mana>=75*f.cost then
+  cast(f,"Aimed Shot (R1)",2,49,75);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
+ elseif T.sniperShot and t>=f.sniper and f.mana>=365*f.cost then
+  cast(f,"Sniper Shot",4,590,365);f.sniper=f.casting+15
  else
   gcd=1.5
   for _,v in ipairs({f.arcane,f.aimed,f.sniper,f.stung,f.runIn}) do if v>t then gcd=min(gcd,v-t) end end
  end
- f:at("action",max(f.casting,t+gcd)+.05,priority)
+ f:at("action",max(f.casting+.000001,t+gcd)+((f.weave or f.melee) and .05 or 0),priority)
 end
 function D.start(f)
  local p,T,O=f.p,f.T,f.O
@@ -238,13 +269,13 @@ function D.start(f)
  if f.melee then f.ap=f.ap+110 end
  f.rapid,f.quick,f.casting,f.stung,f.hawks=0,0,0,0,0
  f.aimed,f.multi,f.arcane,f.raptor,f.prey,f.kick,f.biteReady,f.trap=0,0,0,0,0,0,0,0
- f.lastMelee=-1
+ f.lastMelee=-1;f.volley=0;f.secondary={}
  f.runIn,f.sniper=f.weave and 2.8 or math.huge,math.huge
  if not O.noRapid then f:at("rapid",5,rapid) end
  if T.sniperShot and not f.melee and f:spend(365*f.cost) then
   shot(f,"Sniper Shot",590,true);f.sniper=15
  end
- if p.bow then f:at("shoot",.45,shoot) end
+ if p.bow then f:at("shoot",.5/haste(f),shoot) end
  if f.melee then
   f:at("swing",2.9,swing)
   if p.oh then f:at("off",3.3,swingOH) end

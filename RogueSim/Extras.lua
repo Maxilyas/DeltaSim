@@ -79,8 +79,10 @@ function I:pulseCloud(limit)
  local cloud=self.cloud
  local r=cloud.record
  while cloud.at<=limit do
+  for j=1,E.Targets(self.c.encounter,cloud.at) do
   if cloud.roll()<self:spellMiss() then r.miss=r.miss+1
   else r.ticks=r.ticks+1;r.dmg=r.dmg+cloud.damage end
+  end
   cloud.left=cloud.left-1
   if cloud.left==0 then self.cloud=nil;return end
   cloud.at=snap(cloud.at+cloud.period)
@@ -154,7 +156,7 @@ function I:extraCooldowns()
  if bomb and (self.bombReady or 0)<=t and (not bomb.cast or self.gcdUntil<=t) then
   local r=record(self,bomb.name);r.casts=r.casts+1
   self.bombReady=t+(bomb.cast or 0)+(bomb.cd or 60)
-  local function impact(it) magic(it,r,bomb.damage*(1+(bomb.spread or 0)*(random()-.5))) end
+  local function impact(it) for j=1,E.Targets(c.encounter,it.t) do magic(it,r,bomb.damage*(1+(bomb.spread or 0)*(random()-.5))) end end
   if bomb.cast then self.gcdUntil=snap(t+bomb.cast);self:schedule(self.gcdUntil,impact);return true end
   impact(self)
  end

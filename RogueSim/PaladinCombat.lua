@@ -12,8 +12,8 @@ local function multiplier(f,school,mode)
 end
 local function critical(f,school)
  if not f.T.vengeance then return end
- f.stacks=f.t>=f.vengeanceUntil and 1 or min(5,f.stacks+1)
- f.vengeanceUntil=f.t+30
+ -- EV-0224: all child hits resolve against the prior Vengeance stacks.
+ f.pendingCrit=(f.pendingCrit or 0)+1
 end
 local function holy(f,name,base,coef,mode,extra)
  local jotc=f.debuff>f.t and f.jotc or 0
@@ -36,7 +36,7 @@ local function crusader(f,seconds)
  if rnd()<seconds/60 then f:aura("crusader",{sp=65},10) end
 end
 local function spellcast(f,cost)
- if cost>20 then crusader(f,1.5) end
+ if cost>0 then crusader(f,1.5) end
 end
 local function swing(f,name,bonus)
  local extra=name~=nil
@@ -64,7 +64,7 @@ local function sealCost(f,key)
  return (key=="command" and 210 or 200)*f.cost
 end
 local function judgement(f,swift)
- if f.sealUntil<=f.t or not swift and not f:spend(90*f.cost) then return false end
+ if f.sealUntil<=f.t or not swift and not f:spend(91*f.cost) then return false end
  local cost=sealCost(f,f.seal)
  local rank=f.T.sanctifiedJudgement or 0
  if rnd()<rank/3 then f:manaGain(cost*.20*rank) end
@@ -82,10 +82,18 @@ local function change(f,key)
  f.seal=key;f.sealUntil=f.t+30;return true
 end
 local function ground(f)
- f.ground=f.t+8;f.consecrate=f.t+8
+ f.ground=f.t+8.6;f.consecrate=f.t+8
  local r=f:record("Consecration");r.casts=r.casts+1
  f:dot("consecration",8,1,function(s)
-  holy(s,"Consecration",39+.042*s.sp,.042,"pulse")
+  for i=1,s:targets() do
+   if i==1 then holy(s,"Consecration",39+.042*s.sp,.042,"pulse")
+   elseif i<=4 then s:hit("Consecration",39+.042*s.sp,"pulse","Holy")
+   else
+    local prev=s.ground;s.ground=0
+    s:hit("Consecration",12,"pulse","Holy")
+    s.ground=prev
+   end
+  end
  end)
 end
 local function strike(f)
@@ -121,10 +129,11 @@ local function act(f)
   elseif f.seal=="righteous" and f.echoes>=1 then swap="command" end
  end
  local finish=t>=f.duration*.80 and t>=f.hammer and not f.O.noHammer
- local gcd=1.5/f.p.hasteMult
- if t<f.gcd then
+ local gcd=1.5
+ if judged and not f.useShock and t>=f.gcd then gcd=.10
+ elseif t<f.gcd then
   gcd=f.gcd-t
- elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(565*f.conduit*f.cost) then ground(f)
+ elseif (f.useShock or f:targets()>1) and not f.O.noConsecration and t>=f.consecrate and f:spend(565*f.conduit*f.cost) then ground(f)
  elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f)
  elseif need and change(f,swap or f.primary) then
   -- Refresh before the next swing.
@@ -134,7 +143,7 @@ local function act(f)
  elseif f.useShock and t>=f.shock and f:spend(325*f.cost) then shock(f)
  elseif finish and f:spend(425*f.conduit) then hammer(f)
  elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(565*f.conduit*f.cost) then ground(f)
- elseif f.exorcism<=t and f:spend(345*f.conduit*f.cost) then
+ elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then
   holy(f,"Exorcism",505+60*rnd()+.429*f.sp,.429)
   f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
  else gcd=.65 end
@@ -158,11 +167,20 @@ function D.start(f)
  f.twist=T.unsealedWrath and f.primary=="command" and not O.seal
  f.useShock=T.holyShock and not O.noShock
  f.judgementCD=10-(T.improvedJudgement or 0)-((p.sets[2106] or 0)>=5 and .5 or 0)
- f.judge=O.noCrusader and 0 or 1.5+f.judgementCD
  f.commandCD,f.echoes,f.echoUntil,f.stacks,f.vengeanceUntil=0,0,0,0,0
  f.favor,f.gcd,f.hammer,f.strike,f.ground,f.shock,f.consecrate=0,0,0,0,0,0,0
  f.exorcism=(p.target.mob==8 or p.target.mob==2) and 0 or math.huge
- if not O.noCrusader then f:spend(90*f.cost) end
+ local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])
+ local arrival,release=20/speed,15/speed+.05
+ local start=release+.15+.2*rnd()
+ f.judge=0
+ if not O.noCrusader then
+  -- Seal before the pull, judge at range and refresh the offensive seal on approach.
+  f:spend((160+91)*f.cost)
+  local rank=T.sanctifiedJudgement or 0
+  if rank>0 and rnd()<rank/3 then f:manaGain(160*f.cost*.20*rank) end
+  f.judge=(f.useShock and start or release)+f.judgementCD
+ end
  change(f,f.primary)
- f:at("main",2.65,swing);f:at("action",2.85,act)
+ f:at("main",arrival,swing);f:at("action",O.noCrusader and arrival or start+1.5,act)
 end

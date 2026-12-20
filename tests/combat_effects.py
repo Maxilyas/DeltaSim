@@ -1,0 +1,135 @@
+"""Exercise every compatible effect entry and consumable, plus negative and deterministic cases."""
+import modules
+for token in ("HUNTER","PALADIN"):
+    vm=modules.load(token)
+    vm.execute("""
+local M,I,db,E=RogueSimProfiles,RogueSimItems,RogueSimCatalog,RogueSimEngine
+local hunter=token=="HUNTER"
+local example=hunter and 7 or 1
+local function run(b,t,n)
+ local p=M.build(b,{duration=t or 40,durationVariation=0})
+ assert(not p.error,p.error)
+ local r=E.Run(p,n or 2,6845)
+ assert(r.dps>0 and r.dps<10000)
+ return r
+end
+local seen=0
+for id,v in pairs(I.items) do
+ local i=db.items[id]
+ if i then
+  local b=M.preset(example,true,"Human")
+  for _,s in ipairs(M.slots) do
+   if M.fits(i,s) and M.equip(b,s,id) then
+    local ok,err=pcall(run,b)
+    assert(ok,tostring(id).." "..tostring(err));seen=seen+1
+    break
+   end
+  end
+ end
+end
+local count=0
+for id,v in pairs(db.consumes) do
+ local b=M.preset(example,true,"Human")
+ b.consumes[id]=true
+ if v.kind==6 then b.stones[16]=id end
+ local ok,err=pcall(run,b,32,1)
+ assert(ok,tostring(id).." "..tostring(err));count=count+1
+end
+local b=M.preset(example,true,"Human")
+assert(M.equip(b,13,10455))
+local r=run(b,45,10)
+assert(r.abilities["Chained Essence of Eranikus"].dps>0)
+assert(r.dps==run(b,45,10).dps)
+local p=M.build(b,{duration=45,durationVariation=0})
+local partial={};E.Run(p,4,6845,nil,nil,partial)
+local resumed=E.Run(p,10,6845,nil,nil,partial)
+assert(resumed.dps==r.dps)
+local y=0
+p.yieldFrame=function() y=y+1 end
+E.Run(p,1,1);assert(y>0)
+local blank=M.preset(1,true,"Human")
+blank.gear[hunter and 18 or 16]=nil
+assert(M.build(blank).error)
+b.talents={};b.options=hunter and {style="mm",pet="PetNone"} or {}
+local plain=run(b)
+if hunter then assert(not plain.abilities["Pet Attack"] and not plain.abilities["Sniper Shot"])
+else assert(not plain.abilities["Seal of Command"] and plain.abilities["Seal of Righteousness"]) end
+local c=M.preset(1,true,"Human")
+local one=run(c,180,4)
+c.consumes[13444]=true
+local two=run(c,180,4)
+assert(one.dps~=two.dps)
+local boosted=M.build(c)
+c.buffs.greaterBlessingOfWisdom=true;c.buffs.manaSpringTotem=true
+local withMana=M.build(c)
+assert(withMana.mp5-boosted.mp5==65)
+local many=0
+for id,family in pairs(RogueSimClasses.active.families or {}) do
+ local v=M.preset(3,true,"Human")
+ v.options.pet=id;v.options.uptime=.5;v.options.cobra=true
+ local withPet=run(v,90,3)
+ assert(withPet.abilities["Pet Attack"] and withPet.abilities["Pet Attack"].casts>0)
+ many=many+1
+end
+assert(many==(hunter and 19 or 0))
+local big=M.preset(example,true,"Human")
+for _,id in ipairs({12450,13452,13444,10646,12217,8956}) do big.consumes[id]=true end
+big.stones[16]=3824
+big.buffs.windfuryTotem=nil;big.buffs.flametongueTotem=true
+if hunter then
+ big.options.pet="Scorpid"
+ big.options.multi=true
+else
+ assert(M.equip(big,16,17068) and M.equip(big,17,1168))
+ big.talents={};big.options.seal="righteous"
+end
+local high=run(big,1200,1)
+assert(high.abilities["Oil of Immolation"].ticks==400 and high.abilities["Goblin Sapper Charge"].casts>=4)
+assert(high.abilities["Flametongue Totem"] and high.abilities["Shadow Oil"])
+local poor=M.preset(1,false,"Human")
+local rich=M.build(poor)
+poor.buffs.greaterBlessingOfKings=true
+local withKings=M.build(poor)
+assert(withKings.intellect>rich.intellect and withKings.mana>rich.mana)
+local d=M.build(poor,{target={level=63,armor=3731,sunder=false},duration=60,durationVariation=0})
+local noArmor=E.Run(d,60,101).dps
+d.target.exposeArmor=true
+assert(E.Run(d,60,101).dps>noArmor)
+-- Some players have no weapon in the slot unused by their rotation.
+if hunter then
+ for i,x in ipairs(RogueSimClasses.active.builds) do
+  local cfg=M.preset(i,true,"Human")
+  if x.style=="sv_melee" then
+   cfg.gear[18]=nil;cfg.ench[18]=nil
+  elseif x.style~="sv_weave" then
+   cfg.gear[16]=nil;cfg.gear[17]=nil;cfg.ench[16]=nil;cfg.ench[17]=nil
+  end
+  for _,toggle in ipairs({true,false}) do
+   for _,key in ipairs({"noAimed","noQuiver","noSting","noRapid","noTrap","noArcane","multi","intimidation"}) do cfg.options[key]=toggle end
+   local r=run(cfg,600,4)
+   if x.style=="sv_melee" then assert(not r.abilities["Auto Shot"]) end
+   if toggle then assert(not r.abilities["Aimed Shot"] and not r.abilities["Immolation Trap"] and not r.abilities["Serpent Sting"]) end
+  end
+ end
+else
+ for i in ipairs(RogueSimClasses.active.builds) do
+  for _,mob in ipairs({1,2,8,0}) do
+   for _,toggle in ipairs({true,false}) do
+    for _,seal in ipairs({"righteous","command",false}) do
+     local cfg=M.preset(i,true,"Human")
+     cfg.options.seal=seal or nil
+     for _,key in ipairs({"noHammer","noConsecration","noShock","noCrusader"}) do cfg.options[key]=toggle end
+     local p=M.build(cfg,{target={level=63,armor=3731,mob=mob},duration=240,durationVariation=5})
+     assert(not p.error,p.error)
+     local r=E.Run(p,6,774)
+     assert(r.dps>0)
+     if toggle then assert(not r.abilities["Hammer of Wrath"] and not r.abilities["Consecration"] and not r.abilities["Holy Shock"]) end
+     if seal=="righteous" then assert(not r.abilities["Seal of Command"]) end
+     assert((r.abilities["Exorcism"]~=nil)==(mob==2 or mob==8))
+    end
+   end
+  end
+ end
+end
+print(token,seen,"effect items,",count,"consumables, resource and seed tests passed")
+""")

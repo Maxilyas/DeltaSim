@@ -76,6 +76,12 @@ end
 function I:eureka() return self.eurekaUntil>self.t and 1.1 or 1 end
 function I:bleedBonus() return self.hemoUntil>self.t and 1.4 or 1 end
 function I:storeMark(dmg,bleed)
+ -- Blade Flurry copies one landed melee hit. Identical armor on the second
+ -- target, no recursion into poisons, echoes, combo points or other triggers.
+ if not bleed and self.bfUntil>self.t and E.Targets(self.c.encounter,self.t)>1 then
+  local r=record(self,"Blade Flurry")
+  r.hits=r.hits+1;r.dmg=r.dmg+dmg
+ end
  if self.markUntil<=self.t then return end
  local cp,c=self.markCP,self.c
  local cap=(156+245*cp+0.04*cp*self:ap())*(1+(c.sheetCrit+self.buffCrit)/100)*c.markMult*1.5

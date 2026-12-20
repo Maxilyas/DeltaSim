@@ -661,6 +661,8 @@ local function numberField(x,y,label,k,src,lo,hi)
   if not n or n<lo or n>hi then S.message=fmt("Valeur attendue entre %d et %d.",lo,hi);return end
   src[k]=math.floor(n)
   if k=="armor" then d.manualArmor=src[k] end
+  if k=="armor" or k=="level" then d.target.boss=nil end
+  if k=="duration" then S.encounter.normalize(d) end
   if k=="level" then d.followTarget=false end
   d.durationVariation=min(d.duration-1,d.durationVariation);S.changed()
  end)
@@ -668,7 +670,9 @@ end
 local function combat()
  local z=b
  title(22,111,265,"RÉGLAGES DE COMBAT")
- txt(282,111,727,30,"Attaque de dos sur une cible unique. La rotation suit tes talents.",muted,14)
+ txt(254,111,415,30,S.encounter.label(d.target),muted,14)
+ btn(675,110,335,35,S.arena and "Rotation et paramètres" or "Boss, cibles et seuils",function() S.arena=not S.arena;S.petSelect=nil end,true)
+ if S.arena then S.encounter.view(kit,b,B);return end
  box(22,154,474,468,panel);art("school2",22,154,474,42);if S.mana then icon(37,162,28,nil,S.mana.hunter and 19434 or 20271) else art("spec2",37,162,28,28) end;title(78,164,397,"ROTATION   /   "..specialization(B))
  if S.mana then S.mana.options(kit,b,B) else
  local opts={{"useSnD","Entretenir Débiter (Slice and Dice)"},{"prioSlice","Anticiper la fin de Débiter"},{"backstab","Utiliser Backstab"},{"stealth","Commencer en camouflage"},{"ambush","Ouverture avec Ambush"},{"useVanishGarrote","Utiliser Disparition pour les dégâts"},{"ambushVanish","Ambush après Disparition"},{"ambushGhost","Ambush après Ghostly Strike"},{"expose","Entretenir Exposer l’armure"},{"backstabRank9","Backstab rang 9 (livre)"},{"eviscerateRank9","Éviscération rang 9 (livre)"}}
@@ -696,7 +700,7 @@ local function combat()
  end,true,"En priorité, utilise Rupture dès quatre points si le saignement est absent. Auto suit WoWSims.")
  btn(38,570,442,33,"Réglages automatiques pour ces talents",function() z.options={backstabRank9=z.options.backstabRank9,eviscerateRank9=z.options.eviscerateRank9};S.changed() end)
  end
- box(508,154,502,468,panel);art("school1",508,154,502,42);art("prep3",524,162,28,28);title(565,164,399,"BOSS UNIQUE   /   ATTAQUE DE DOS")
+ box(508,154,502,468,panel);art("school1",508,154,502,42);art("prep3",524,162,28,28);title(565,164,399,"CIBLE PRINCIPALE   /   DE DOS")
  local t=d.target
  numberField(526,201,"Durée (s)","duration",d,10,1200)
  numberField(526,240,"Variation ± (s)","durationVariation",d,0,d.duration-1)
@@ -708,7 +712,7 @@ local function combat()
  btn(803,201,188,30,mobs[selected],function()
   local index=selected%#mobs+1
   -- Trolls retain Humanoid bonuses in addition to family-specific effects.
-  d.followTarget=false
+  d.followTarget=false;t.boss=nil
   if index==#mobs then t.mob,t.family=6,9 else t.mob,t.family=index-1,nil end
   S.changed()
  end,true,"Une cible générique désactive les bonus par type de créature. Troll compte aussi comme humanoïde et double les dégâts du nuage d’Eranikus.")
@@ -1008,11 +1012,11 @@ local function loot()
   box(449,611,542,2,slate);box(449,611,542*auto.done/auto.total,2,teal)
  end
 end
-local tabs={"Personnage","Dégâts","Talents","Préparation","Combat","Modèles","Sacs & butin","Améliorer"}
-local tabX={22,163,304,445,576,682,790,901,1012}
+local tabs={"Personnage","Dégâts","Talents","Préparation","Combat","Modèles","Sacs & butin","Améliorer","Bilan"}
+local tabX={22,148,249,351,479,578,677,800,915,1012}
 kit={box=box,txt=txt,hit=hit,btn=btn,title=title,icon=icon,art=art,input=input,nextValue=nextValue,pages=pages,check=check,qcolor=qcolor}
 local function guide() S.guideView(kit) end
-local views={equipment,summary,talents,buffs,combat,profiles,loot,guide}
+local views={equipment,summary,talents,buffs,combat,profiles,loot,guide,function() S.review.view(kit) end}
 function S.layout(recovering)
  out={};d=RogueSimDB;b=S.sheet;B=S.profile();S.wheel=nil
  box(0,0,1032,694,line);box(1,1,1030,692,bg)
@@ -1039,7 +1043,7 @@ function S.layout(recovering)
   local x,w=tabX[j],tabX[j+1]-tabX[j]-2
   if S.tab==j then box(x,60,w,40,"103447");art("cool",x,98,w,3) end
   art(j==8 and "bolt" or "tab"..(j==1 and 2 or j==2 and 1 or j),x+6,71,18,18,S.tab==j and teal or muted)
-  txt(x+23,60,w-25,39,v,S.tab==j and teal or ink,w<120 and 13 or 15,"CENTER")
+  txt(x+23,60,w-25,39,v,S.tab==j and teal or ink,w<130 and 13 or 15,"CENTER")
   hit(x,60,w,40,function() go(j) end)
  end
  if recovering then
@@ -1048,10 +1052,16 @@ function S.layout(recovering)
  end
  views[S.tab]()
  box(1,634,1030,59,panel);box(2,634,1028,1,line)
+ if S.tab==9 then
+  if S.busy then box(22,635,max(1,988*(S.progress or 0)),2,teal).progressBar=true end
+  txt(22,646,763,35,S.busy and "Simulation du combat…" or "Le rapport dépend des conditions de combat et de la préparation simulée.",muted,14).progress=S.busy
+  btn(810,646,200,35,"Régler le combat",function() go(5) end)
+  return out
+ end
  if S.tab==8 then
   local p=S.planner
   if p.running and p.total>0 then box(22,635,max(1,math.floor(988*p.done/p.total)),2,teal) end
-  local mode=(p.mode==3 or p.mode==4 or p.deep) and "Toutes les options" or "Sélection rapide"
+  local mode=p.mode==6 and "Tenues" or (p.mode==3 or p.mode==4 or p.deep) and "Toutes les options" or "Sélection rapide"
   local count=p.candidates or 0
   txt(22,640,523,24,S.message or p.message or "Lance l’analyse pour classer les améliorations.",teal,14)
   txt(22,665,523,20,mode.."   ·   "..count.." possibilités   ·   "..(p.skipped or 0).." incompatibles",muted,12)
@@ -1062,7 +1072,7 @@ function S.layout(recovering)
   art("bolt",766,654,19,19,bg)
   return out
  end
- local status=fmt("Boss %d    /    %d armure    /    %d ± %d s    /    %d combats",d.target.level,d.target.armor,d.duration,d.durationVariation,d.iterations)
+ local status=fmt("%s   /   niv. %d   /   %d ± %d s   /   %d combats",S.encounter.label(d.target),d.target.level,d.duration,d.durationVariation,d.iterations)
  local leading=S.tab==7 and fmt("Boss %d    ·    %d armure    ·    %d ± %d s",d.target.level,d.target.armor,d.duration,d.durationVariation)
  local r=S.results
  local result=r and fmt("%s%.1f DPS   %s",r.preview and "Estimation   " or "",r.dps,r.delta and fmt("   %s ± %.1f depuis le dernier calcul",coloredDelta(r.delta),r.margin) or "")

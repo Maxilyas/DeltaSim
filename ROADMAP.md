@@ -29,3 +29,11 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 - Sauvegarde de la 0.13 et création du dépôt. Les versions intermédiaires correspondent à des chantiers de développement. Une archive de livraison est prévue à la fin de la 0.18.
 - Révision de départ WoWSims `784897e1`. Mise à jour en cours vers [a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527), comprenant notamment des changements de fréquences d’effets et du moteur de mana.
 - Pour la 0.18, utiliser [C_DamageMeter](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/DamageMeterDocumentation.lua) après le combat. Les valeurs protégées ne peuvent pas servir aux calculs. Prévoir un état indisponible et ne pas inventer les temps d’inactivité.
+
+### Développement des versions 0.14 à 0.18
+
+- 0.14 • Le titre, les icônes et les commandes passent à DeltaSim. Le dossier et les sauvegardes restent compatibles.
+- 0.15 • Données et références régénérées sur a7ab36f9. Correction du calendrier des tirs et des dépenses de mana, du départ du Paladin, de la régénération, du bonus de Furie-des-vents et de la vulnérabilité du Sacré. Les frappes d’un même événement utilisent les anciennes charges de Vengeance. Enregistrer les contributions par technique en plus du DPS global.
+- 0.16 • Tenue recherche des combinaisons dans les sacs et la banque ouverte. Les grands inventaires passent par une recherche limitée. La fiche de simulation reste indépendante du personnage.
+- 0.17 • Ajouter les scénarios dans Combat, les seuils de toucher et de critique, les vagues et une interruption. Les dégâts de zone prennent en compte le nombre de cibles actives.
+- 0.18 • Bilan lit les dégâts personnels après le combat ou accepte une saisie. Les dix dernières entrées restent locales au personnage. Tests d’interface sous Lua 5.1 avec une API simulée. La validation sur le client et la mesure des écarts en multicible restent ouvertes.

@@ -1,0 +1,70 @@
+-- Chained Essence of Eranikus, Forever item 10455, cloud 12766 and periodic 1300240.
+local S,M,E=RogueSim,RogueSimProfiles,RogueSimEngine
+local name=RogueSimCatalog.items[10455].name
+local def=RogueSimItems.items[10455].onUse
+assert(not M.partialItem(10455) and def.spell==12766 and def.cd==600 and def.dur==20)
+assert(def.category==1141 and def.categoryCd==20 and def.period==2 and def.ticks==9)
+local opts={duration=180,durationVariation=0,target={level=63,armor=3731,mob=6}}
+local b=M.preset(3,true)
+assert(M.equip(b,13,nil) and M.equip(b,14,nil))
+local empty=E.Run(M.build(b,opts),60,12345)
+assert(M.equip(b,13,10455))
+assert(not M.equip(b,14,10455))
+assert(S.damageIcons(b)(name).id==10455)
+local p=M.build(b,opts)
+assert(not p.error and #p.warnings==0)
+local active=E.Run(p,60,12345)
+local a=assert(active.abilities[name])
+assert(a.casts==1 and a.ticks+a.miss==9 and a.miss>0 and a.miss<1 and a.crits==0)
+assert(math.abs(a.dps-(active.dps-empty.dps))<1e-8)
+-- Isolate the actual amount from all spell power, spell crit and target debuffs.
+p.spellHit=100;p.spellCrit=100;p.stats.sp=500
+local function run(seconds)
+ p.duration=seconds
+ return E.Run(p,1,12345).abilities[name]
+end
+local full=run(180)
+assert(full.dmg==1260 and full.dps==7 and full.ticks==9 and full.crits==0)
+local short=run(10)
+assert(short.ticks>0 and short.ticks<=5 and short.dmg==short.ticks*140)
+p.target.family=9
+assert(run(180).dmg==2520)
+p.target.curseOfElements=true
+assert(math.abs(run(180).dmg-2772)<1e-7)
+p.target.curseOfElements=nil;p.target.family=nil
+p.spellHit=-100
+local failed=run(180)
+assert(failed.casts==1 and failed.dmg==0 and failed.miss==9 and failed.ticks==0)
+p.spellHit=100
+assert(run(599).casts==1 and run(630).dmg==2520)
+-- If the automatic cooldown window is disabled, use it when ready.
+p.options.useSnD=false
+assert(run(10).ticks==5 and run(630).casts==2)
+-- Another offensive trinket can delay the cloud by 20 seconds, in either slot order.
+assert(M.equip(b,13,19949) and M.equip(b,14,10455))
+p=M.build(b,opts);p.spellHit=100
+assert(not run(19) and run(48).dmg==1260)
+assert(M.equip(b,14,19949)==false)
+for j=1,#RogueSimPresets do
+ local z=M.preset(j,true)
+ assert(M.equip(z,13,10455))
+ local r=E.Run(M.build(z,opts),2,12345).abilities[name]
+ assert(r and r.casts==1 and r.dps>0,z.name)
+end
+-- Both bag replacements must use the same effect as the character sheet.
+local item=assert(S.loot.parse(mockItem(10455)))
+local planned,jobs=S.loot.plan(item)
+assert(not planned.error and #planned.notes==0 and #jobs==3)
+for j=2,3 do
+ assert(jobs[j].equipment[j+11]==10455 and E.Run(jobs[j],2,12345).abilities[name].dps>0)
+end
+local oldTarget,tab=RogueSimDB.target,S.tab
+RogueSimDB.target=M.copy(M.target);S.tab=5
+for i=1,9 do clickAt(897,214) end
+assert(S.profile().target.family==9 and S.profile().target.mob==6)
+local _,vsTroll=S.loot.plan(item)
+assert(vsTroll[2].target.family==9)
+clickAt(897,214)
+assert(not S.profile().target.family and S.profile().target.mob==0)
+RogueSimDB.target,S.tab=oldTarget,tab
+print("Eranikus: 14 presets, both slots, 9 hit rolls, Troll, clipped cloud, cooldowns and loot OK")

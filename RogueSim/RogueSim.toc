@@ -30,12 +30,15 @@ UI.lua
 Icons.lua
 Loot.lua
 Insights.lua
+Encounter.lua
 Auto.lua
 Planner.lua
+Outfit.lua
 Builds.lua
 Journal.lua
 Guide.lua
 Widgets.lua
 EquipmentViews.lua
 ManaViews.lua
+Review.lua
 Layout.lua

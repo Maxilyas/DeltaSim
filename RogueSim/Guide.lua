@@ -3,7 +3,7 @@ local S,M,D=RogueSim,RogueSimProfiles,RogueSimSources
 local P,I,J=S.planner,S.insights,S.journal
 local fmt=string.format
 local panel,slate,bg,ink,muted,teal,gold="0F1B2D","182941","080F1E","F0F7FF","9CB2CA","54F2DC","B3A3FF"
-local modes={"Améliorations","Duos","Enchantements","Favoris","Où aller ?"}
+local modes={"Améliorations","Duos","Enchantements","Favoris","Où aller ?","Tenue"}
 local function limit(s,n)
  if #s<=n then return s end
  local length=0
@@ -63,8 +63,10 @@ local function view(ui)
  local box,txt,hit,btn,title,icon,art=ui.box,ui.txt,ui.hit,ui.btn,ui.title,ui.icon,ui.art
  local mode=P.mode
  for n,label in ipairs(modes) do
-  btn(22+(n-1)*199,113,192,34,label,function() P.select(n) end,mode==n)
+  local w=S.ep and 199 or 166
+  if not S.ep or n<=5 then btn(22+(n-1)*w,113,w-7,34,label,function() P.select(n) end,mode==n) end
  end
+ if mode==6 then S.outfit.view(ui);return end
  box(22,157,222,465,panel)
  art("strip",22,157,222,40)
  title(36,165,129,"FILTRES")

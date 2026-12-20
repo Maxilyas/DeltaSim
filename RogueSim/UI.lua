@@ -375,7 +375,7 @@ function RS.toggle()
  if (not RS.live or RS.stale) and not RS.read() then return end
  RS.open()
  if RS.tab==7 then RS.loot.scanBags();redraw() end
- if RS.tab~=7 and RS.tab~=8 and not RS.results and not RS.busy and not RS.profile().error then
+ if RS.tab~=7 and RS.tab~=8 and RS.tab~=9 and not RS.results and not RS.busy and not RS.profile().error then
   RS.simulate(false,true,true)
  end
 end
@@ -387,6 +387,7 @@ local function init()
  d.iterations=math.max(10,math.min(10000,math.floor(tonumber(d.iterations) or 200)))
  d.duration=math.max(10,math.min(1200,tonumber(d.duration) or 180))
  d.durationVariation=math.max(0,math.min(d.duration-1,tonumber(d.durationVariation) or 5))
+ if RS.encounter then RS.encounter.normalize(d) end
 end
 local events=CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
@@ -432,6 +433,9 @@ SlashCmdList.ROGUESIM=function(msg)
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
  if RS.mana and cmd:find("^poison") then return end
  if RS.ep and (cmd=="modeles" or cmd=="profils" or cmd=="poids" or cmd=="weights") then RS.tab=2;RS.open();RS.Draw();return end
+ if cmd=="bilan" and not RS.ep then RS.planner.stop();RS.tab=9;RS.open();return end
+ if cmd=="boss" and not RS.ep then RS.tab=5;RS.arena=true;RS.open();return end
+ if cmd=="tenue" and not RS.ep then RS.planner.open(6);return end
  if cmd=="modeles" then RS.tab=6;RS.open();RS.builds.compare();RS.Draw();return end
  if cmd=="favori" then
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return

@@ -1,0 +1,92 @@
+-- Minimal WoW UI and inventory surface, intentionally no C_Item or C_Spell.
+UIParent={GetWidth=function()return 1920 end,GetHeight=function()return 1080 end}
+UISpecialFrames={};SlashCmdList={};STANDARD_TEXT_FONT="test"
+mockFrames={}
+Enum={TooltipDataType={Item=0},BagIndex={CharacterBankTab_1=6,CharacterBankTab_2=7,AccountBankTab_1=15}}
+TooltipDataProcessor={AddTooltipPostCall=function(kind,fn)assert(kind==0);mockItemTooltip=fn end}
+local methods={}
+function methods:SetUnit(name) self.unit=name;self.preview={} end
+function methods:TryOn(link,slot) self.preview[slot or link]=link end
+function methods:UndressSlot(slot) self.hiddenSlot=slot end
+function methods:SetPortraitZoom(z) self.zoom=z end
+function methods:SetRotation(a) self.angle=a end
+function methods:SetCamDistanceScale(s) self.distance=s end
+for key in ("SetWidth SetVertexColor SetFrameStrata SetSize SetPoint SetMovable EnableMouse SetClampedToScreen RegisterForDrag StartMoving StopMovingOrSizing EnableMouseWheel SetScale SetAllPoints SetColorTexture SetFont SetTextColor SetJustifyH SetJustifyV SetWordWrap SetTexture SetTexCoord SetDesaturated RegisterForClicks ClearAllPoints SetCursorPosition SetAutoFocus SetMaxLetters HighlightText"):gmatch("%S+") do methods[key]=function()end end
+function methods:SetPoint(anchor,parent,relative,x,y)
+ if anchor=="TOPLEFT" and relative=="TOPLEFT" then self.x=x;self.y=-y end
+end
+function methods:SetSize(w,h)
+ assert(type(w)=="number" and type(h)=="number" and w>0 and h>0,"Invalid widget dimensions")
+ self.w=w;self.h=h
+end
+function methods:SetScript(event,fn) self.scripts[event]=fn end
+function methods:RegisterEvent(e) self.events[e]=true end
+function methods:UnregisterEvent(e) self.events[e]=nil end
+function methods:CreateTexture()return CreateFrame("Texture")end
+function methods:CreateFontString()return CreateFrame("FontString")end
+function methods:IsShown()return self.shown end
+function methods:Show()self.shown=true end
+function methods:Hide()self.shown=false end
+function methods:SetText(text)self.text=text end
+function methods:GetText()return self.text end
+function methods:HasFocus()return self.focus end
+function methods:ClearFocus()self.focus=false end
+function CreateFrame(kind,name)
+ local f=setmetatable({scripts={},events={},shown=true,kind=kind},{__index=methods})
+ mockFrames[#mockFrames+1]=f
+ if name then _G[name]=f end
+ return f
+end
+function mockEvent(e,...)
+ for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
+end
+function advance()
+ local running=false
+ for _,f in ipairs(mockFrames) do if f.scripts.OnUpdate then running=true;f.scripts.OnUpdate(f,.017) end end
+ return running
+end
+function UnitClass()return "Voleur","ROGUE" end
+function UnitRace()return "Humain","Human" end
+function UnitLevel()return 60 end
+function UnitGUID()return "Mock-1" end
+function UnitName()return "Voleur" end
+function UnitStat()return 0,338 end
+function UnitAttackPower()return 680,0,0 end
+function GetInventoryItemID(unit,s) return RogueSimPresets[3].gear[s] end
+function GetInventoryItemLink(unit,s)
+ local p=RogueSimPresets[3]
+ if p.gear[s] then return "item:"..p.gear[s]..":"..(p.ench[s] or 0)..":0:0:0:0:0" end
+end
+function time() return 1337 end
+function debugprofilestop()return os.clock()*1000 end
+function InCombatLockdown()return mockCombat end
+function UnitAffectingCombat()return mockCombat end
+function clickAt(x,y,button)
+ for _,e in ipairs(RogueSim.layout()) do
+  if e.k=="hit" and x>=e.x and x<e.x+e.w and y>=e.y and y<e.y+e.h and e.fn then
+   e.fn(button or "LeftButton");RogueSim.Draw();return
+  end
+ end
+ error("No button at "..x..","..y)
+end
+function initMock()
+ if RogueSim.frame then RogueSim.frame:Hide() end
+ RogueSim.editSlot=nil;RogueSim.last=nil;RogueSim.sheet=nil;RogueSim.snapshot=nil;RogueSim.previous=nil;RogueSim.tab=1;RogueSim.mode=1;RogueSim.slot=16
+ RogueSimDB=RogueSimDB or {};RogueSimDB.lootAuto=false; RogueSimDB.characters={}; RogueSim.live=nil; RogueSim.state=nil;RogueSim.project=nil;RogueSim.buffPage=1;RogueSim.side=2;RogueSim.seed=nil;RogueSim.showDiff=nil;RogueSim.page=1;RogueSim.query=""
+ mockEvent("ADDON_LOADED","RogueSim")
+ local p=RogueSimPresets[3]
+ RogueSimDB.talentString=p.code
+ RogueSimDB.poisonMH={kind="DP",rank=4}
+ RogueSimDB.poisonOH={kind="IP",rank=6}
+ SlashCmdList.ROGUESIM("")
+ local S=RogueSim
+ assert(S.live.gear[16]==p.gear[16] and S.live.ench[1]==1508)
+ assert(S.live.talents.AdrenalineRush==1)
+ if S.profile then
+  assert(S.busy);S.stop();S.Draw()
+ else
+  RogueSimProfiles.raidMode(S.live,true)
+  S.replace(RogueSimProfiles.preset(2,true))
+ end
+ S.Draw()
+end

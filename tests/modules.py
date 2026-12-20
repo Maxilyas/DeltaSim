@@ -1,0 +1,71 @@
+"""Independent client sessions with different unit classes, no shared Lua globals."""
+import ui,json
+from pathlib import Path
+from lupa.lua51 import LuaRuntime
+
+def load(token):
+    vm=LuaRuntime(unpack_returned_tuples=True)
+    vm.execute(ui.read('tests/mock.lua'))
+    vm.globals().token=token
+    vm.execute('function UnitClass()return "Localized",token end')
+    for f in ui.read('RogueSim/RogueSim.toc').splitlines():
+        if f.endswith(".lua"):vm.execute(ui.read("RogueSim/"+f),name=f)
+    for f in ["tests/loot_mock.lua","tests/auto_mock.lua"]:
+        vm.execute(ui.read(f),name=f)
+    return vm
+
+def catalogue(g,token):
+    raw=json.loads(Path(".ref/forever/assets/database/db.json").read_text(encoding="utf-8"))
+    hunter=token=="HUNTER"
+    def fits(i):
+        if i.get("reqLvl",0)>60 or i.get("armorType",0)>(3 if hunter else 4):return False
+        if i.get("classAllowlist") and (3 if hunter else 2) not in i["classAllowlist"]:return False
+        kind=i.get("type",0)
+        if kind==14:return i.get("rangedWeaponType") in ((1,2,3) if hunter else (7,))
+        if kind==13:
+            if hunter:return i.get("weaponType") in (1,2,3,6,8,9)
+            if i.get('handType')==3:return i.get("weaponType") in (5,7)
+            return i.get("weaponType") in (1,4,6,9)
+        return 1<=kind<13
+    items=g.RogueSimCatalog['items']
+    expected={i["id"]:i for i in raw['items'] if fits(i)}
+    assert set(items.keys())==set(expected),set(items.keys())^set(expected)
+    for k,i in expected.items():
+        row=items[k]
+        assert row.phase==i['phase'] and bool(g.RogueSimSources['items'][k])==bool(i.get('sources'))
+        stats=i['scalingOptions']['0'].get('stats',{})
+        for pos,stat in [(0,'str'),(1,'agi'),(3,'int'),(5,'sp'),(9,'holy'),(14,'ap'),(15,'rap'),(17,'hr'),(18,'cr'),(19,'haste')]:
+            assert (row.stats[stat] or 0)==stats.get(str(pos),0),(k,stat)
+    spells={e['applySpellIds'][0]:e for e in raw['enchants']}
+    for e in g.RogueSimCatalog.enchants.values():
+        data=spells[e.apply]
+        assert data['effectId']==e.id and data['phase']==e.phase
+    print(token,'verified',len(expected),'items and',len(g.RogueSimCatalog.enchants),'enchantments')
+
+def test(token):
+    vm=load(token)
+    g=vm.globals()
+    ui.l,ui.g,ui.s=vm,g,g.RogueSim
+    catalogue(g,token)
+    vm.execute(ui.read('tests/modules.lua'),name="tests/modules.lua")
+    for mode in [1,2,7,8]:
+        if mode==7:vm.execute('RogueSim.loot.open(1);RogueSim.loot.select(RogueSim.loot.bags[1]);mockDrain()')
+        if mode==8:vm.execute('RogueSim.planner.open(1);mockDrain(40000);assert(#RogueSim.planner.rows>0)')
+        cmds=ui.layout(mode)
+        for cmd in cmds:
+            text=(cmd.text or '')+' '+(cmd.tip or '')
+            for needle in ['poison','combats','DPS','Voleur','Éviscération','Sinister Strike']:
+                assert needle not in text,(token,mode,text)
+        if '--render' in ui.sys.argv:ui.draw(mode,token.lower()+str(mode))
+    print(token,'gear, profiles, enchanting, loot, sources, tooltip and UI checks OK')
+
+if __name__=="__main__":
+    for key in ['HUNTER','PALADIN']:test(key)
+    vm=load('MAGE')
+    vm.execute("""
+    mockEvent("ADDON_LOADED","RogueSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
+    SlashCmdList.ROGUESIM("")
+    assert(not RogueSim.live and not RogueSim.auto.started and not RogueSim.class)
+    """)
+    vm=load("ROGUE")
+    vm.execute('assert(RogueSim.class.key=="ROGUE" and not RogueSim.ep and not RogueSimCatalog.items[11726])')

@@ -2729,6 +2729,7 @@ items={
 [278503]={{2,16597,"Old Gloomlurker",0}},
 [278504]={{2,16597,"Gharalis the Abyssal",0}},
 [278505]={{2,16597,"Kathris",0}},
+[278506]={{2,16597,"Council of Thorns",0}},
 [278508]={{2,16597,"Old Gloomlurker",0}},
 [278509]={{2,16597,"Bandalar, Summit Guardian",0}},
 [278514]={{2,16597,"Old Gloomlurker",0}},

@@ -1,0 +1,126 @@
+# Contrôles de DeltaSim
+
+Ces outils servent au développement. Le client WoW charge uniquement le dossier RogueSim du ZIP.
+
+## Cycle de mise à jour
+
+Depuis la racine du projet, en conservant la copie de publication précédente et les dépendances sous `.ref`, exécuter `python tools/refresh.py check`. Examiner les changements pertinents du dépôt public WoWSims et les différences entre le dossier installé et le projet. Un paquet vérifié en attente d’installation doit être traité avant de préparer une nouvelle révision. Si le catalogue, les profils, les priorités ou le moteur changent, incrémenter ensemble la version du manifeste, la clé de cache de Auto.lua et le guide. Maintenir les données Lua manuelles et les tests des mécaniques modifiées.
+
+1. `python tools/refresh.py build <SHA complet examiné>` met à jour la copie Git locale propre, génère les définitions de protocole et extrait les effets puis toutes les références Go.
+2. `python tools/refresh.py validate` compare le modèle Lua à ces références et enregistre les empreintes des fichiers vérifiés.
+3. `python tools/refresh.py package` vérifie les empreintes, les objets, les fréquences, les enchantements et les prix, puis exécute les tests et les rendus depuis le ZIP.
+4. `python tests/install_check.py` teste le refus d’une installation modifiée et le retour arrière dans un répertoire temporaire.
+5. `python tools/install.py` vérifie le ZIP installé et le nouveau paquet. `python tools/install.py --apply --defer-in-game` installe les fichiers si WoW est fermé et contrôle le résultat octet par octet. Le programme rétablit les fichiers précédents en cas d’erreur. Les sauvegardes du personnage ne sont jamais modifiées.
+
+Les rapports de travail sont dans `.ref/reference-check.json`, `.ref/model-check.json` et `.ref/verified-release.json`. Le script de vérification ne télécharge aucun module à exécuter en jeu. La révision complète doit être examinée avant de la compiler. Les tests de données exigent des identifiants d’application uniques et distinguent les composants des recettes qui donnent un même bonus. `tests/journal.lua` couvre les filtres visuels, le retour d’une instance, les infobulles distinctes et les modèles de talents.
+
+Le script `tools/releases.py` lit la constante `CURRENT_PHASE` et l’énumération `ContentPhase` à la révision du catalogue pendant la construction et le conditionnement. Une phase inconnue reste exclue même si son identifiant est inférieur au seuil. Le test `tests/released.lua` vérifie le sélecteur, les butins, les enchantements, les favoris et le retour au réglage par défaut. Le test de sauvegarde vérifie la persistance du choix après reconnexion.
+
+## Modules de classe
+
+Le manifeste charge `Classes.lua` puis les données de base du Voleur. Les modules générés s’enregistrent avec le deuxième résultat de `UnitClass("player")`. Seul le module actif remplace les tables d’objets, de sources, de suffixes et d’enchantements. Une reconnexion charge une nouvelle machine Lua. Le mode équipement utilise `EquipmentPoints.lua` pour les règles et `EquipmentViews.lua` pour le tableau de bord. Le modèle du personnage, les cadres d’infobulle, les sacs et le journal utilisent les mêmes composants pour toutes les classes.
+
+Le Chasseur et le Paladin chargent leurs arbres avant le lecteur de talents. `ManaProfiles.lua` calcule les caractéristiques, `ManaEngine.lua` gère les événements et les deux fichiers `HunterCombat.lua` et `PaladinCombat.lua` implémentent les priorités. Le moteur historique fournit les séries reproductibles et les intervalles de confiance. Les réglages sont dans `ManaViews.lua`. Pour une autre classe, enregistrer explicitement le moteur et ajouter ses propres données, références et tests.
+
+La publication exécute `tools/class_bench.go` sur la copie locale de WoWSims avec les rotations SIML d’origine. Les 48 cas figurent dans `tests/combat_refs.json`. Le générateur des modèles ne reprend que les talents, équipements et familiers. `tests/combat_check.py --save` calcule indépendamment 1 000 combats Lua par cas et produit `tests/combat_results.json`. Il vérifie les statistiques et les différences lors des remplacements. `tests/combat_ui.py` teste les deux sessions de jeu simulées sur le paquet produit.
+
+Les poids des nouveaux modules viennent de la même révision que le catalogue. Le script `tools/gear_modules.py` est appelé pendant la construction et le conditionnement. Les coefficients non reconnus font échouer la génération. Le contrôle `tests/modules.py` utilise le ZIP prévu pour l’installation. Le répertoire `apercus` reçoit les rendus hors jeu quand `--render` est présent.
+
+## Rejouer les tests locaux
+
+Depuis la racine du projet, en PowerShell avec Python et les dépendances `lupa` et `Pillow`. Les rendus emploient les polices Segoe UI de Windows. La copie de travail contient les dépendances Python de test dans `.ref/lib`.
+
+```powershell
+$env:PYTHONPATH = ".ref/lib"
+$env:PYTHONIOENCODING = "utf-8"
+python tools/skin.py
+python tests/ui.py --audit --render
+python tests/performance.py --full --strict
+python tests/performance.py --variants --strict
+python tests/check.py 1000 --parallel --strict --save
+python tests/sheet_speed.py
+python tests/loot_reference.py
+python tests/set_reference.py
+python tests/capture_reference.py
+python tests/planner_reference.py
+python tools/package.py
+python tests/archive_checks.py
+python tests/ui.py --zip RogueSim-0.18.0.zip --render
+python tests/guide_preview.py --zip RogueSim-0.18.0.zip
+python tests/modules.py --zip RogueSim-0.18.0.zip --render
+python tests/combat_ui.py --zip RogueSim-0.18.0.zip --render
+python tests/combat_check.py --save
+python tests/pets.py --save
+python tests/combat_effects.py --zip RogueSim-0.18.0.zip
+```
+
+- `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
+- `tests/planner.lua` exerce le guide, les duos, les prix, les infobulles, les scénarios, les alertes et la priorité des tâches. Le test de reprise de `tests/ui.py` recharge les sauvegardes dans de nouvelles machines virtuelles avec une horloge différente. Les douze comparaisons avec le moteur Go figurent dans `tests/planner_reference.py`.
+- `tests/icons.lua` contrôle les données des enchantements et des pierres ou huiles ainsi que les sources de dégâts des 14 modèles. Les textures réelles sont fournies par le client en jeu.
+- `tests/auto.lua` et `tests/auto_mock.lua` s’exécutent dans une machine Lua distincte dès la connexion, sans ouverture de la fenêtre. Ils vérifient le calcul des sacs et de la banque, les objets en double, le cache des résultats, les changements de fiche et le survol. Le test appelle la fonction enregistrée auprès de `TooltipDataProcessor` et lit les lignes ajoutées à l’infobulle simulée. Il vérifie aussi le vert des gains, le rouge des pertes et le gris des écarts nuls, ainsi que l’indicateur d’incertitude.
+- `tests/loot_mock.lua` et `tests/loot.lua` simulent les sacs, les liens d’objets, les jets multiples, la mise à jour des sacs et les interruptions. Le test vérifie les remplacements possibles, les enchantements, les suffixes et l’absence de modifications du personnage. La comparaison à 200 combats doit réutiliser les 60 premiers et rejoindre une simulation directe.
+- `tests/loot_reference.py` utilise la préparation de la comparaison pour produire sept configurations à partir de la fiche Combat pré-raid. Chaque moteur exécute 2 000 combats par configuration. Le script lit `reference_loot.json` et crée `loot_comparison.json` pour le rapport.
+- `tests/check.py` lit `reference.json` et `reference_raid.json`, puis compare les profils et les résultats du modèle Lua. `--strict` attend 28 cas, aucun écart de statistique au-delà de la tolérance et un écart de DPS strictement inférieur à 2 % dans chaque cas. `--parallel` utilise des machines virtuelles Lua séparées. `python tests/check.py 1000 3 --detail` isole le troisième profil.
+- `tests/performance.py` compare `RogueSim-0.4.0.zip` à `RogueSim-0.3.0.zip` à la racine du projet. Les options `--full` et `--variants` se lancent séparément. Elles écrivent `speed.json` et `variants.json`. Les compteurs de mises à jour sont obtenus hors jeu. L’option `--strict` vérifie les échantillons un à un à 0,0000001 de DPS près.
+- `tests/sheet_speed.py` compare le nombre de combats et les durées de la fiche de la version 0.5.0 à ceux de la version 0.4.0. Les contrôles de migration et de réinitialisation sont dans `migration.lua`.
+- `tooltip.lua` reproduit le survol après un essai depuis les sacs avec la comparaison automatique du client. Il contrôle l’emplacement, le placement des deux infobulles, le chargement asynchrone, la réutilisation des boutons, le test rapide et le retour arrière. `effects.lua` exerce les 56 nouvelles règles d’objets et les trois enchantements. `tools/skin.py` crée les textures TGA du dossier Art.
+- `eranikus.lua` vérifie les pulsations du bijou, ses délais, les deux emplacements, les 14 modèles et la sélection de la cible Troll. `tools/package.py` compare le DPS du nuage et celui du personnage aux deux références de `reference_eranikus.json` sur 1 000 combats de 180 secondes.
+- `tools/package.py` construit le rapport et la liste des avertissements avec le catalogue chargé. Il écrit le ZIP puis exécute les tests d’intégration et de catalogue en lisant les fichiers Lua directement dans l’archive, après contrôle CRC.
+
+Les tests de sets parcourent les seuils de Devilsaur et de Darkmantle, les effets conditionnels et les coûts des techniques. Le scénario de comparaison à enchantement égal est dans `tests/iso.lua`. Le test `tests/set_reference.py` compare six équipements à `tests/reference_sets.json`, produit par le moteur Go avec `RS_RAID=_sets`. Les deux armes non enchantées dans `tests/loot_reference.py` sont des témoins historiques créés manuellement. La comparaison de butin impose désormais l’enchantement porté.
+
+Le test tests/captures.lua rejoue les liens Forever et les deux comparaisons des captures. Les données de tests/reference_captures.json proviennent du test Go avec RS_RAID=_captures. Pour ces cinq lignes, la PA inclut le bonus de la table MobTypeBonuses qui correspond à la cible.
+
+## Recalculer les données et les références Go
+
+Le jeu de données est figé au commit `784897e1083b0a2cb0cc1bba9c969c92bdd29cf6` du dépôt [WoWSims Forever](https://github.com/wowsims/forever). Les deux tests Go locaux ne changent aucune formule du moteur. Ils extraient les statistiques permanentes puis exécutent sa simulation complète. Les valeurs des sorts et la première liste d’effets du prototype se trouvent déjà dans `RogueSim/Data.lua` et `RogueSim/Items.lua`. Le générateur conserve ces deux tables.
+
+Pour une nouvelle copie de travail, utiliser Go 1.27.5, Python avec `grpcio-tools`, Git, et rendre `protoc-gen-go` accessible sur le PATH. Dans le projet d’origine, les exécutables et les fichiers générés existent déjà dans le répertoire ignoré `.ref`. Pour repartir d’un dossier vide de références, exécuter les commandes suivantes depuis la racine.
+
+```powershell
+git clone https://github.com/wowsims/forever.git .ref/forever
+git -C .ref/forever checkout 784897e1083b0a2cb0cc1bba9c969c92bdd29cf6
+go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+$env:PATH = "$(go env GOPATH)\bin;$env:PATH"
+Push-Location .ref/forever
+$files = Get-ChildItem -Path proto/*.proto -Name
+python -m grpc_tools.protoc -I./proto --go_opt=Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb --go_out=./sim/core $files
+Pop-Location
+```
+
+Puis générer les données et exécuter les combats. Pour le premier passage, `generate.py` s’arrête après la création de `setids.json` si `effects.json` est absent. Le test suivant l’écrit avant le second passage.
+
+```powershell
+python tools/generate.py
+Copy-Item tools/effects_test.go,tools/reference_test.go -Destination .ref/forever/sim/rogue
+Push-Location .ref/forever
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimEffects$' -count=1
+Pop-Location
+python tools/generate.py
+python tools/sources.py
+Push-Location .ref/forever
+$env:RS_N = "1000"
+$env:RS_RAID = ""
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+$env:RS_RAID = "_raid"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+$env:RS_RAID = "_sets"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+$env:RS_RAID = "_eranikus"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/common/forever -run 'TestChainedEssenceOfEranikus' -count=1
+$env:RS_RAID = "_planner"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+$env:RS_N = "2000"
+$env:RS_RAID = "_loot"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+$env:RS_N = "5000"
+$env:RS_RAID = "_captures"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+Remove-Item Env:RS_RAID,Env:RS_N
+Pop-Location
+```
+
+Rejouer les tests locaux après toute régénération. La comparaison chiffrée valide les configurations de `builds.json`. Le test de catalogue vérifie la compatibilité des données et l’exécution du Lua, sans mesurer la justesse de chaque effet rare.
+
+Le générateur `tools/sources.py` lit la base de WoWSims Forever et les quantités de réactifs de `NaowhForever_ProfessionsData/RecipeReagents.lua`. Si le chemin local diffère, passe le chemin complet de ce fichier en premier argument. Le module de données de métier est utile uniquement pour régénérer le catalogue.

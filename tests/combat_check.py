@@ -1,0 +1,62 @@
+"""Event simulation vs independent WoWSims Forever trial means, from tests/combat_refs.json."""
+import json,os,statistics,sys
+from pathlib import Path
+import modules
+
+def compare(n=200,verbose=False):
+    data=json.loads(Path("tests/combat_refs.json").read_text(encoding="utf-8"))
+    results=[]; baseline={}; report=[]
+    for token in ("HUNTER","PALADIN"):
+        vm=modules.load(token)
+        g=vm.globals()
+        M,E=g.RogueSimProfiles,g.RogueSimEngine
+        presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+        for x in data:
+            if bool(x["Pet"])!=(token=="HUNTER"):continue
+            tier=x["GearName"]
+            variant=tier not in ("pre","bis")
+            i=presets[x["Name"],"pre" if variant else tier]
+            b=M.preset(i,x["Buffed"],"Human")
+            if variant:
+                for slot,v in zip(M.slots.values(),x["Gear"]["items"]):
+                    b.gear[slot]=v.get("id")
+                    b.ench[slot]=v.get("enchant")
+            p=M.build(b,vm.table_from(dict(duration=x["Duration"],durationVariation=0)))
+            assert not p.error,p.error
+            for z,fields in [('Stats',dict(strength=0,agility=1,intellect=3,ap=14,rap=15,sp=5,mana=30,mp5=31)),('Pseudo',dict(hit=12,spellHit=13,crit=14,spellCrit=15,rangedCrit=25,expertise=27))]:
+                for k,pos in fields.items():
+                    assert abs(p[k]-x[z][pos])<.001,(x['Name'],k,p[k],x[z][pos])
+            r=E.Run(p,n,12345)
+            error=100*(r.dps/x['DPS']-1)
+            label=f"{x['Name']} {x['GearName']} {x['Duration']}s {'raid' if x['Buffed'] else 'solo'}"
+            print(f"{label:30s} {r.dps:6.1f} vs {x['DPS']:6.1f} {error:+5.1f}%")
+            if verbose and (x["Duration"]==180 and x["Buffed"] and x["GearName"]=='pre' or verbose=='all'):
+                print(' '.join(f'{k}={a.casts:.1f}/{a.dps:.1f}' for k,a in sorted(r.abilities.items())))
+            row=dict(name=x['Name'],gear=tier,buffed=x['Buffed'],duration=x['Duration'],lua=r.dps,go=x['DPS'],error=error,token=token,
+                     n=n,wowN=x['N'],revision=x["Revision"])
+            row["actions"]={k:[a.casts,a.dps] for k,a in sorted(r.abilities.items())}
+            if variant:
+                base=baseline[x["Name"]]
+                row.update(delta=r.dps-base["lua"],reference=x["DPS"]-base["go"])
+            elif tier=="pre" and x["Buffed"] and x["Duration"]==180:baseline[x["Name"]]=row
+            report.append(row)
+            results.append((label,r.dps,x['DPS'],error,token))
+    errors=[abs(a[3]) for a in results]
+    print(f'Mean absolute error {statistics.mean(errors):.2f}%  max {max(errors):.2f}%')
+    assert len(results)==48
+    for tok in ("HUNTER","PALADIN"):
+        selected=[a for a in report if a["token"]==tok]
+        ee=[abs(a["error"]) for a in selected]
+        de=[a for a in selected if "delta" in a]
+        print(tok,len(ee),round(statistics.mean(ee),2),round(max(ee),2),"delta error",round(statistics.mean(abs(a['delta']-a['reference']) for a in de),2))
+        for a in de:print(a["name"],a["gear"],round(a["delta"],1),round(a["reference"],1))
+    if "--save" in sys.argv:
+        assert all(abs(a["error"])<7 for a in report) and statistics.mean(errors)<3
+        assert len([a for a in report if "delta" in a])==21
+        assert all(a["delta"]*a["reference"]>0 for a in report if "delta" in a and abs(a["reference"])>=5)
+        assert n==1000 and all(x['N']==1000 for x in data)
+        Path('tests/combat_results.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    return results
+
+if __name__=="__main__":
+    compare(int(os.getenv("RS_SAMPLES",1000 if "--save" in sys.argv else 200)),os.getenv("RS_DETAILS"))

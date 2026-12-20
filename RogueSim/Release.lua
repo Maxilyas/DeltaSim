@@ -1,2 +1,2 @@
--- Generated from WoWSims Forever 784897e1083b0a2cb0cc1bba9c969c92bdd29cf6 by tools/releases.py
+-- Generated from WoWSims Forever a7ab36f97602f194a3e91378d6ad7e82f8ed7527 by tools/releases.py
 RogueSimSources.release={current=1,unknown=2,phases={[1]=true}}

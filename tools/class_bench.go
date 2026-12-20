@@ -1,0 +1,174 @@
+// Offline reference runner for the two mana classes. Run from the WoWSims checkout with -tags=with_db.
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/wowsims/forever/sim/common"
+	"github.com/wowsims/forever/sim/core"
+	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/hunter"
+	"github.com/wowsims/forever/sim/paladin/retribution"
+	"github.com/wowsims/forever/sim/siml"
+	"os"
+	"os/exec"
+	"strconv"
+	"strings"
+)
+
+type sample struct {
+	Name, Talents, GearName, Pet string
+	Revision                     string
+	Gear                         *proto.EquipmentSpec
+	N                            int
+	Duration                     float64
+	Buffed                       bool
+	DPS, SD                      float64
+	Stats, Pseudo                []float64
+	Sets                         []string
+	Actions                      map[string][2]float64
+}
+
+func collect(x *proto.UnitMetrics, prefix string, r *sample) {
+	for _, a := range x.Actions {
+		for _, m := range a.Targets {
+			key := strconv.Itoa(int(a.Id.GetSpellId()))
+			if key == "0" {
+				key = a.Id.String()
+			}
+			if m.Damage <= 0 {
+				continue
+			}
+			v := r.Actions[prefix+key]
+			v[0] += float64(m.Casts) / float64(r.N)
+			v[1] += m.Damage / float64(r.N) / r.Duration
+			r.Actions[prefix+key] = v
+		}
+	}
+	for _, pet := range x.Pets {
+		collect(pet, pet.Name+"/", r)
+	}
+}
+func main() {
+	hunter.RegisterHunter()
+	retribution.RegisterRetributionPaladin()
+	common.RegisterAllEffects()
+	n, _ := strconv.Atoi(os.Getenv("RS_TRIALS"))
+	if n < 1 {
+		n = 100
+	}
+	hash, err := exec.Command("git", "rev-parse", "HEAD").Output()
+	if err != nil {
+		panic(err)
+	}
+	var output []sample
+	pets := os.Getenv("RS_PETS") != ""
+	filename := "../../tests/combat_refs.json"
+	if pets {
+		filename = "../../tests/pet_refs.json"
+	}
+	for _, b := range []struct{ name, gear, apl string }{
+		{"mm", "bis_turret", "turret"}, {"bm", "bis_turret", "turret_hawk"}, {"sv", "bis_turret", "turret"},
+		{"sv_melee", "bis_melee", "melee"}, {"sv_weave", "bis_weave", "default"},
+		{"unsealed_wrath", "p1_unsealed_wrath", "default"}, {"holy_shock", "", "holy_shock"},
+	} {
+		dir := "ui/specs/hunter/dps"
+		pal := b.name == "unsealed_wrath" || b.name == "holy_shock"
+		if pal {
+			dir = "ui/specs/paladin/retribution"
+		}
+		cases := 7
+		if pets {
+			if b.name != "bm" {
+				continue
+			}
+			cases = len(proto.HunterOptions_PetType_name)
+		}
+		for test := 0; test < cases; test++ {
+			if pets && test == 0 {
+				continue
+			}
+			if test == 2 && b.gear == "" {
+				continue
+			}
+			f, err := siml.ReadFile(dir + "/builds/" + b.name + ".siml")
+			if err != nil {
+				panic(err)
+			}
+			p := f.Settings.Player
+			p.Name = b.name
+			p.Race = proto.Race_RaceHuman
+			p.Consumables = &proto.ConsumesSpec{}
+			p.Buffs = &proto.IndividualBuffs{}
+			p.Rotation = core.GetAplRotation(dir+"/apls", b.apl).Rotation
+			pet := ""
+			if pal {
+				p.Class = proto.Class_ClassPaladin
+			} else {
+				p.Class = proto.Class_ClassHunter
+				if pets {
+					p.GetHunter().GetOptions().GetClassOptions().PetType = proto.HunterOptions_PetType(test)
+				}
+				pet = p.GetHunter().GetOptions().GetClassOptions().GetPetType().String()
+			}
+			scenario := test
+			if pets {
+				scenario = 1
+			}
+			gear := "pre"
+			if scenario == 2 {
+				p.Equipment = core.GetGearSet(dir+"/gear_sets", b.gear).GearSet
+				gear = "bis"
+			}
+			// Hold the rotation fixed and change one slot. Keep the existing enchant on a replacement.
+			switch scenario {
+			case 4:
+				gear = "weapon"
+				if pal {
+					p.Equipment.Items[14].Id = 278217
+				} else if b.name == "sv_melee" {
+					p.Equipment.Items[14].Id = 17068
+				} else {
+					p.Equipment.Items[16].Id = 278219
+				}
+			case 5:
+				gear = "no_trinket"
+				p.Equipment.Items[12] = &proto.ItemSpec{}
+			case 6:
+				gear = "no_chest"
+				p.Equipment.Items[4] = &proto.ItemSpec{}
+			}
+			rb := &proto.RaidBuffs{}
+			if test > 0 {
+				rb = &proto.RaidBuffs{MarkOfTheWild: true, StrengthOfEarthTotem: 1, WindfuryTotem: true, BattleShout: 1, LeaderOfThePack: true, GraceOfAirTotem: 1, PowerWordFortitude: true, ArcaneIntellect: true}
+				p.Buffs = &proto.IndividualBuffs{GreaterBlessingOfKings: true, GreaterBlessingOfMight: 1}
+			}
+			raid := core.SinglePlayerRaidProto(p, &proto.PartyBuffs{}, rb, &proto.Debuffs{CurseOfRecklessness: true, GiftOfArthas: true, SunderArmor: true, CurseOfElements: true})
+			enc := core.MakeSingleTargetEncounter(0)
+			enc.Duration = 180
+			enc.DurationVariation = 0
+			if scenario == 3 {
+				enc.Duration = 45
+			}
+			enc.Targets[0].Stats[27] = 3731
+			enc.Targets[0].MobType = proto.MobType_MobTypeUnknown
+			stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
+			r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
+			if r.Error != nil {
+				panic(r.Error)
+			}
+			player := r.RaidMetrics.Parties[0].Players[0]
+			row := sample{b.name, p.TalentsString, gear, pet, strings.TrimSpace(string(hash)), p.Equipment, n, enc.Duration, test > 0, player.Dps.Avg, player.Dps.Stdev, stats.FinalStats.Stats, stats.FinalStats.PseudoStats, stats.Sets, map[string][2]float64{}}
+			collect(player, "", &row)
+			fmt.Printf("%s %d %.1f\n", b.name, test, row.DPS)
+			output = append(output, row)
+		}
+	}
+	raw, err := json.MarshalIndent(output, "", " ")
+	if err != nil {
+		panic(err)
+	}
+	if err = os.WriteFile(filename, raw, 0644); err != nil {
+		panic(err)
+	}
+}

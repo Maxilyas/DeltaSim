@@ -103,10 +103,19 @@ end
 local HAND_OF_SLOT = { [16] = "mh", [17] = "oh" }
 
 -- The loot panel uses the same special-attack table as the actual combat rolls.
+-- The primary enemy is always present. Secondary targets share the profile's
+-- defenses and can be restricted to a time window in seconds.
+function E.Targets(a,t)
+ if not a or not a.count or a.count<2 or t<(a.addStart or 0) or (a.addEnd and t>=a.addEnd) then return 1 end
+ return min(8,floor(a.count))
+end
+function E.ReturnAt(a,t)
+ if a and a.pauseAt and t>=a.pauseAt and t<a.pauseAt+(a.pauseLen or 0) then return a.pauseAt+a.pauseLen end
+end
 function E.SpecialMiss(p,hand)
  local w=p[hand]
  if not w then return end
- local hit=hand=="oh" and p.ohHit or p.hit
+ local hit=hand=="bow" and p.rangedHit or hand=="oh" and p.ohHit or p.hit
  return max(0,100*attackTableHand((p.target.level or 63)-60,w.skill or 0).miss-(hit or 0))
 end
 
@@ -241,7 +250,7 @@ function E.Prepare(profile)
 	local T = p.talents or {}
 	local function t(name) return T[name] or 0 end
 	local m = E.mech
-	local c = { profile = p }
+	local c = { profile = p, encounter=p.target or {} }
 	local level = p.level or 60
 
 	c.ssRank = highest("SinisterStrike", level)
@@ -1157,7 +1166,7 @@ function E.RunIteration(c)
 	it:startAbilities()
 	if c.blackthorne then it:schedule(it.duration*.75,function(actor) actor:applyStats({crit=6},1) end) end
 
-	it:act()
+	if not E.ReturnAt(c.encounter,0) then it:act() else it.recheck=0;it.cooldownAt=0;it.needEnergy=0 end
 	while true do
 		-- The next event is the earliest of these timers.
 		local t, kind = it.mhNext, 1
@@ -1206,7 +1215,10 @@ function E.RunIteration(c)
 			it.t = t
 		end
 
-		if kind == 1 then
+		local back=c.encounter.pauseAt and E.ReturnAt(c.encounter,t)
+		if back and kind==1 then it.mhNext=back
+		elseif back and kind==2 then it.ohNext=back
+		elseif kind == 1 then
 			it:swing("mh")
 			it.mhNext = snap(t + c.mh.speed / it:haste())
 		elseif kind == 2 then
@@ -1235,7 +1247,7 @@ function E.RunIteration(c)
 			ev.fn(it, ev)
 			if ev.t == evT then ev.t = huge end -- a handler that did not move its event is done with it
 		end
-		if (t>=it.recheck or t>=it.cooldownAt or it.energy>=it.needEnergy) and it.garroteNext>t and (not ev or ev.t>t) then it:act() end
+		if not back and (t>=it.recheck or t>=it.cooldownAt or it.energy>=it.needEnergy) and it.garroteNext>t and (not ev or ev.t>t) then it:act() end
 	end
 	it.m.duration = it.duration
 	return it.m

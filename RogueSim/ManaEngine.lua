@@ -5,12 +5,14 @@ local D=class and class.combat
 if not D then return end
 local E,I=RogueSimEngine,RogueSimItems
 local F={};F.__index=F
+function F:targets() return E.Targets(self.p.target,self.t) end
 D.fight=F
 local rnd,min,max,floor=E.random,math.min,math.max,math.floor
 function F:at(key,when,fn)
  local e=self.events[key]
  if not e then e={};self.events[key]=e;self.list[#self.list+1]=e end
  e.time=max(self.t,when);e.fn=fn
+ if self.held and self.held[key] then e.direct=true end
 end
 function F:record(key)
  local r=self.log[key]
@@ -89,7 +91,7 @@ function F:hit(name,amount,mode,school,extra,critMult)
  end
  if not school or school=="Physical" then
   amount=(amount+(pet and 0 or self.phys)+(p.target.giftOfArthas and 8 or 0))*self:armor()
- elseif school~="Holy" then
+ else -- Spell 1311680 uses mask 126, including Holy.
   amount=amount*(p.target.curseOfElements and 1.10 or 1)
  end
  if not pet then
@@ -101,16 +103,16 @@ function F:hit(name,amount,mode,school,extra,critMult)
   self.castingProc=true;self:proc("spell",false,true);self.castingProc=nil
  end
  if critical and p.talents.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot") and rnd()<.5*p.talents.resourcefulness then self.resource=self.t+30 end
- if critical and self.onCrit and not pet then self:onCrit(school,mode) end
+ if critical and self.onCrit and not pet and not periodic then self:onCrit(school,mode) end
  return amount,critical
 end
-function F:dot(key,count,interval,fn)
+function F:dot(key,count,interval,fn,travel)
  local function pulse(self)
   fn(self)
   count=count-1
   if count>0 then self:at(key,self.t+interval,pulse) end
  end
- self:at(key,self.t+interval,pulse)
+ self:at(key,self.t+interval+(travel or 0),pulse)
 end
 local function buff(self,stats,n)
  local p=self.p
@@ -167,8 +169,9 @@ function F:proc(hand,white,chain)
   if self.p.buffs.flametongueTotem and hand=="mh" and white then self:hit("Flametongue Totem",13.63*w.speed,"spell","Fire") end
   if self.p.consumes[12217] and rnd()<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
  end
- if hand=="mh" and not chain and self.extra and self.p.buffs.windfuryTotem and rnd()<.20 then
-  self:extra("Windfury",315)
+ if hand=="mh" and not chain and self.extra and self.p.buffs.windfuryTotem and (self.wfReady or 0)<=self.t and rnd()<.20 then
+  self.wfReady=self.t+.1
+  self:extra("Windfury",246)
  end
 end
 function E.Prepare(p)
@@ -202,7 +205,7 @@ local function activate(f,entry,start)
    local key=name
    local base=a.damage*(a.family and a.family==self.p.target.mob and a.multiplier or 1)
    self:record(key).casts=self:record(key).casts+1
-   self:dot(a,a.ticks,a.period,function(s) s:hit(key,base,"pulse","Nature",-200) end)
+   self:dot(a,a.ticks,a.period,function(s) for i=1,s:targets() do s:hit(key,base,"pulse","Nature",-200) end end)
   elseif a.custom=="damage" then
    local hit=self:hit(name,a.damage+(a.width or 0)*(2*rnd()-1),"spell","Fire")
    if hit>0 and a.dot and a.period and a.dur then self:dot(a,floor(a.dur/a.period),a.period,function(s) s:hit(name,a.dot,"tick","Fire",-200) end) end
@@ -237,7 +240,7 @@ function E.RunIteration(c)
  if p.bomb and p.bomb.damage then
   local function bomb(self)
    local a=p.bomb
-   self:hit(a.name,a.damage*(1+(a.spread or 0)*(rnd()-.5)),"spell","Fire")
+   for i=1,self:targets() do self:hit(a.name,a.damage*(1+(a.spread or 0)*(rnd()-.5)),"spell","Fire") end
    self:at("bomb",self.t+max(1,a.cd or 60)+(a.cast or 0),bomb)
   end
   f:at("bomb",p.bomb.cast or 0,bomb)
@@ -246,9 +249,13 @@ function E.RunIteration(c)
   local function juju(self) self:aura("juju",{speed=3},20);self:at(juju,self.t+60,juju) end
   f:at(juju,0,juju)
  end
- if p.consumes[8956] then f:dot("oil",floor(n/3),3,function(s) s:hit("Oil of Immolation",50,"tick","Fire",-200) end) end
+ if p.consumes[8956] then f:dot("oil",floor(n/3),3,function(s) for i=1,s:targets() do s:hit("Oil of Immolation",50,"tick","Fire",-200) end end) end
  D.start(f)
- local steps=0
+ local steps,lastTick=0,0
+ local pause=p.target.pauseAt
+ local held=pause and {cast=true,shoot=true,main=true,swing=true,off=true,action=true,execute=true}
+ f.held=held
+ if held then for key in pairs(held) do if f.events[key] then f.events[key].direct=true end end end
  while true do
   local event,at=nil,n+.000001
   for j=1,#f.list do
@@ -256,11 +263,24 @@ function E.RunIteration(c)
    if e.time<at then at=e.time;event=e end
   end
   if not event then break end
-  local regen=max(0,at-max(f.t,f.lastSpent+5))
+  -- Credit only full 100 ms ticks, splitting the five-second rule at its boundary.
+  local tick=floor(at*10+1e-7)*.1
+  local regen=max(0,tick-max(lastTick,f.lastSpent+5,f.channelEnd or 0))
   local share=min(1,(f.castingRegen or 0)+(f.resource and f.resource>f.t and .5 or 0)+(f.recuperate and f.recuperate>f.t and .25*(f.T.rapidRecuperation or 0) or 0))
   local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
-  f:manaGain((at-f.t)*p.mp5/5+(regen+(at-f.t-regen)*share)*spirit)
-  f.t=at;event.time=math.huge;event.fn(f)
+  local elapsed=tick-lastTick
+  f:manaGain(elapsed*p.mp5/5+(regen+(elapsed-regen)*share)*spirit)
+  lastTick=tick
+  f.t=at;event.time=math.huge
+  local back=event.direct and E.ReturnAt(p.target,at)
+  if back then event.time=back
+  else
+   event.fn(f)
+   if f.pendingCrit then
+    f.stacks=min(5,(f.t>=f.vengeanceUntil and 0 or f.stacks)+f.pendingCrit)
+    f.vengeanceUntil=f.t+30;f.pendingCrit=nil
+   end
+  end
   steps=steps+1
   if steps%16==0 and c.yieldFrame then c.yieldFrame() end
   if steps>500+150*n then error("Boucle de combat interrompue") end

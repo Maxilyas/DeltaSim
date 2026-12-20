@@ -1,0 +1,114 @@
+[
+  {
+    "Name": "Mutilate \u00b7 Pr\u00e9-raid",
+    "Talents": "00530311231251031-32030302020103-001",
+    "File": "muti/muti_preraid",
+    "Flip": false,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Mutilate \u00b7 BiS",
+    "Talents": "00530311231251031-32030302020103-001",
+    "File": "muti/muti",
+    "Flip": false,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Combat SS \u00b7 Pr\u00e9-raid",
+    "Talents": "00530320201-3200132202012321551",
+    "File": "sinister/sinister_preraid",
+    "Flip": true,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Combat SS \u00b7 BiS",
+    "Talents": "00530320201-3200132202012321551",
+    "File": "sinister/sinister_ar",
+    "Flip": true,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Backstab \u00b7 Pr\u00e9-raid",
+    "Talents": "005303002-3203030202012321351-005",
+    "File": "backstab/backstab_preraid",
+    "Flip": true,
+    "Slice": true,
+    "Backstab": true
+  },
+  {
+    "Name": "Backstab \u00b7 BiS",
+    "Talents": "005303002-3203030202012321351-005",
+    "File": "backstab/backstab",
+    "Flip": true,
+    "Slice": true,
+    "Backstab": true
+  },
+  {
+    "Name": "Death Mark \u00b7 Pr\u00e9-raid",
+    "Talents": "005320012-320002-025210231321101151",
+    "File": "hemo/hemo_preraid",
+    "Flip": true,
+    "Slice": false,
+    "Backstab": false
+  },
+  {
+    "Name": "Death Mark \u00b7 BiS",
+    "Talents": "005320012-320002-025210231321101151",
+    "File": "hemo/hemo",
+    "Flip": true,
+    "Slice": false,
+    "Backstab": false
+  },
+  {
+    "Name": "Combat Venom \u00b7 Pr\u00e9-raid",
+    "Talents": "00530320241001-320013220201232115",
+    "File": "sinister/sinister_preraid",
+    "Flip": false,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Combat Venom \u00b7 BiS",
+    "Talents": "00530320241001-320013220201232115",
+    "File": "sinister/sinister_ar",
+    "Flip": false,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Hemo Seal Fate \u00b7 Pr\u00e9-raid",
+    "Talents": "0053031121135102-02-0052030313210001",
+    "File": "hemo/hemo_preraid",
+    "Flip": false,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Hemo Seal Fate \u00b7 BiS",
+    "Talents": "0053031121135102-02-0052030313210001",
+    "File": "hemo/hemo",
+    "Flip": false,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Death Mark + SnD \u00b7 Pr\u00e9-raid",
+    "Talents": "005303012-320001-025210231321101151",
+    "File": "hemo/hemo_preraid",
+    "Flip": true,
+    "Slice": true,
+    "Backstab": false
+  },
+  {
+    "Name": "Death Mark + SnD \u00b7 BiS",
+    "Talents": "005303012-320001-025210231321101151",
+    "File": "hemo/hemo",
+    "Flip": true,
+    "Slice": true,
+    "Backstab": false
+  }
+]
