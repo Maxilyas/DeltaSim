@@ -2,7 +2,8 @@
 local class=RogueSimClasses.active
 if not class or class.key~="HUNTER" then return end
 local D=class.combat
-local min,max,rnd=math.min,math.max,RogueSimEngine.random
+local min,max,rnd,huge=math.min,math.max,RogueSimEngine.random,math.huge
+local petPace
 local function multiplier(f,school,mode)
  local m=f.damage
  if mode=="shot" or mode=="tick" and school=="Nature" then m=m*f.rangedDamage end
@@ -12,7 +13,7 @@ local function haste(f)
  return f.p.rangedSpeed*f.speed*(f.t<f.quick and 1.30 or 1)*(f.t<f.rapid and 1.4 or 1)
 end
 local function rapid(f)
- if f:spend(100) then f.rapid=f.t+15 end
+ if f:spend(100) then f.rapid=f.t+15;petPace(f) end
  f:at("rapid",f.t+300-60*(f.T.rapidKilling or 0),rapid)
 end
 local function landed(f,amount,hand,white)
@@ -62,16 +63,64 @@ local function bestial(f)
  if f:spend(206) then f.wrath=f.t+18 end
  f:at("wrath",f.t+120,bestial)
 end
-local function petSwing(f)
- if f.t>=f.petEnd then return end
+-- The pet's attack speed: its own Frenzy and Trickster's Dance, and its owner's melee haste, which Rapid
+-- Fire raises for every style and Quick Strikes for the melee one (core/pet.go, dynamic melee speed).
+local function petRate(f)
+ return f.p.hasteMult*f.catSpeed*f.speed*(f.frenzy>f.t and 1.30 or 1)*(f.dance>f.t and 1.30 or 1)*(f.rapid>f.t and 1.4 or 1)*(f.melee and f.quick>f.t and 1.3 or 1)
+end
+local petSwing
+-- A change of attack speed stretches or shortens what is left of the running swing (core/attack.go,
+-- rescaleSwing). Called when one of these effects starts; it wakes up again when the next one ends.
+petPace=function(f)
+ if not f.petNext then return end
+ local rate=petRate(f)
+ if rate~=f.petRate then
+  if f.petNext>f.t then f.petNext=f.t+(f.petNext-f.t)*f.petRate/rate;f:at("pet",f.petNext,petSwing) end
+  f.petRate=rate
+ end
+ local soon=f.frenzy>f.t and f.frenzy or huge
+ if f.dance>f.t and f.dance<soon then soon=f.dance end
+ if f.rapid>f.t and f.rapid<soon then soon=f.rapid end
+ if f.melee and f.quick>f.t and f.quick<soon then soon=f.quick end
+ if soon<huge then f:at("pace",soon,petPace) end
+end
+-- Blackhand's Breadth marks the target for its wearer's own hits (forever/items_trinkets.go). The pet and
+-- the hawks inherit their owner's crit chance, which the mark is no part of.
+local function marked(f)
+ for id in pairs(f.active) do
+  if type(id)=="table" and id.spell==1318944 then return id.stats.crit or 0 end
+ end
+ return 0
+end
+petSwing=function(f)
+ if f.t>=f.petEnd then f.petNext=nil;return end
  local boost=f.wrath>f.t and 1.5 or 1
- local fast=(f.frenzy>f.t and 1.30 or 1)*(f.dance>f.t and 1.30 or 1)
- local base=(f.petBase+(f.active.howl and 83/7 or 0))*f.family*boost*.83
+ -- The swing's own 20% spread, then two seconds of attack power (hunter/pets.go, petSwing). Charge's
+ -- attack power is spent by the first swing.
+ local base=(f.petSwing*(.80+.4*rnd())+f.petPower+(f.active.howl and 83/7 or 0)+f.charge)*f.family*boost*.83
+ f.charge=0
  local force=f.O.intimidation and f.T.intimidation and (f.intimidate or 0)<=f.t and f:spend(137)
  if force then f.intimidate=f.t+60 end
- local _,crit=f:hit("Pet Attack",base*(.80+.4*rnd())/f.catSpeed,"pet",nil,force and 100 or 0)
+ local _,crit=f:hit("Pet Attack",base/f.catSpeed,"pet",nil,(force and 100 or 0)-marked(f))
  if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8 end
- f:at("pet",f.t+2/(f.p.hasteMult*f.catSpeed*fast*f.speed*(f.rapid>f.t and 1.4 or 1)*(f.melee and f.quick>f.t and 1.3 or 1)),petSwing)
+ -- Timed after the hit: a Frenzy this attack starts already speeds the next one.
+ f.petRate=petRate(f);f.petNext=f.t+2/f.petRate
+ f:at("pet",f.petNext,petSwing)
+ petPace(f)
+end
+-- Level 60 points of the damaging skills, low and high (spell data: base points, points a level up to
+-- the rank's last level, spread). The catalog's base points miss Lava Breath's 0.442 a level.
+local ROLL={Bite={81,99},Claw={43,59},LavaBreath={122.868,136.868},LightningBreath={86,98},DemoralizingScreech={24,42}}
+-- A skill with no direct damage still rolls to land: a melee special for Scorpid Poison, a ranged one
+-- for Web (hunter/pets.go, hitOutcome).
+local function applied(f,r,ranged)
+ local gap=5*f.diff
+ local miss=max(0,5+gap*(gap>10 and .2 or .1)-f.p.rangedHit-f.hitBuff)
+ local dodge=ranged and 0 or max(0,5+.1*gap-f.p.expertise-f.exp)
+ local roll=rnd()*100
+ if roll<miss then r.miss=r.miss+1;return false end
+ if roll<miss+dodge then r.dodge=r.dodge+1;return false end
+ return true
 end
 -- Forever pets make one autocast decision every 800 ms. A successful cast skips a step.
 local function petSkill(f)
@@ -94,24 +143,32 @@ local function petSkill(f)
  elseif selected=="DustCloud" then
   f.dust=f.t+a.dur
   f.armorEffects[a.id]={total=-a.base,category="minor",expires=f.dust}
- elseif selected=="TrickstersDance" then f.dance=f.t+a.dur
+ elseif selected=="TrickstersDance" then f.dance=f.t+a.dur;petPace(f)
  elseif a.period>0 then
   local poison=selected=="ScorpidPoison"
   local r=f:record(a.name);r.casts=r.casts+1
-  if poison then
-   f.poisonStacks=min(5,1+((f.poisonEnd or 0)>f.t and f.poisonStacks or 0))
-   f.poisonEnd=f.t+a.dur
+  if applied(f,r,not poison) then
+   if poison then
+    f.poisonStacks=min(5,1+((f.poisonEnd or 0)>f.t and f.poisonStacks or 0))
+    f.poisonEnd=f.t+a.dur
+   end
+   -- Both poisons state Periodic Can Crit and are no magic defense: a tick rolls the pet's melee crit
+   -- and doubles (spelldata/spell.go, TickOutcome). The family's damage is physical only. Scorpid
+   -- Poison's tick reads the stacks, which are gone at the tick that falls with the poison's end.
+   f:dot(a.name,a.dur/a.period,a.period,function(s)
+    if poison and s.t>s.poisonEnd-.001 then return end
+    local m=poison and s.poisonStacks or 1
+    local crit=s.petCrit+s.crit-s.diff-(s.diff==3 and 1.8 or 0)-marked(s)-2*(s.T.ferocity or 0)
+    s:hit(a.name,a.base*s.petMagic*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",crit,2)
+   end)
   end
-  f:dot(a.name,a.dur/a.period,a.period,function(s)
-   local m=poison and s.poisonStacks or 1
-   s:hit(a.name,a.base*s.family*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",-200)
-  end)
  else
   local magic=a.school~=1
   local school=magic and (a.school==4 and "Fire" or "Nature") or nil
-  local base=a.base*(.88+.24*rnd())*f.family*(f.wrath>f.t and 1.5 or 1)
-  local _,crit=f:hit(a.name,base,magic and "petSpell" or "petSkill",school)
-  if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8 end
+  local roll=ROLL[selected]
+  local base=(roll and roll[1]+(roll[2]-roll[1])*rnd() or a.base*(.88+.24*rnd()))*(magic and f.petMagic or f.family)*(f.wrath>f.t and 1.5 or 1)
+  local _,crit=f:hit(a.name,base,magic and "petSpell" or "petSkill",school,not magic and -marked(f) or nil)
+  if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8;petPace(f) end
  end
  f:at("focus",f.t+1.6,petSkill)
 end
@@ -124,7 +181,7 @@ local function hawk(f)
  local base=(.125*72.5435+power/112)*2.5/(1.15*1.02)*(1+.03*(f.T.unleashedFury or 0))*(1+.01*(f.T.focusedFire or 0))
  local stop=f.t+18
  local function peck(s)
-  s:hit("Hawk",base*(.78+.44*rnd()),"pet")
+  s:hit("Hawk",base*(.78+.44*rnd()),"pet",nil,-marked(s))
   local t=s.t+2.5/(s.melee and s.p.rangedSpeed or haste(s))
   if t<stop then s:at(peck,t,peck) end
  end
@@ -152,7 +209,7 @@ local function melee(f,off)
  else
   -- Predator's Edge raises the critical damage of melee abilities (spell modifier 15), not of auto attacks.
   dmg=f:hit(off and "Off Hand" or "Main Hand",f:weapon(w)*(off and .5*(1+.10*(f.T.predatorsEdge or 0)) or 1),off and "oh" or "white")
-  if f.melee and dmg>0 and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
+  if f.melee and dmg>0 and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12;petPace(f) end
  end
  landed(f,dmg,off and "oh" or "mh",not strike)
 end
@@ -470,7 +527,7 @@ function look(f)
  local d=where(f)
  -- A major cooldown goes out with the global cooldown ready.
  if not O.noRapid and d>EDGE and t>=5 and t>=f.rapidAt and t>=f.gcd and f:spend(100) then
-  f.rapid=t+15;f.rapidAt=t+300-60*(T.rapidKilling or 0)
+  f.rapid=t+15;f.rapidAt=t+300-60*(T.rapidKilling or 0);petPace(f)
   aim(f);f:at("rapidEnd",f.rapid,aim)
  end
  -- Raptor Strike is armed from anywhere, so the first swing on arrival takes it.
@@ -561,7 +618,7 @@ local function priority(f)
  local behind=f.mana/f.p.mana<1-t/f.duration-.20
  -- melee.apl sends the cooldowns out from 5 s on, with the global cooldown ready.
  if f.melee and not f.O.noRapid and t>=5 and t>=f.rapidAt and f:spend(100) then
-  f.rapid=t+15;f.rapidAt=t+300-60*(T.rapidKilling or 0)
+  f.rapid=t+15;f.rapidAt=t+300-60*(T.rapidKilling or 0);petPace(f)
  end
  if t>=f.mark and f:spend(60) then
   -- Hunter's Mark lasts two minutes and was cast 22 s before the pull: one global cooldown to renew it.
@@ -651,17 +708,33 @@ function D.start(f)
  elseif p.bow then f:at("shoot",.5/haste(f),shoot) end
  f.petCrit=max(p.crit,p.rangedCrit)+2*(T.ferocity or 0)
  if pet then
-  f.petBase=2*(72.5435+.1*max(p.ap,p.rap)/14)
+  -- The swing before attack power, then two seconds of the pet's attack power: its own and a tenth of
+  -- its owner's, kept from the summon (hunter/pets.go).
+  f.petSwing=2*.7*72.5435
+  f.petPower=2*(.3*72.5435+.1*max(p.ap,p.rap)/14)
   f.family=(p.petBonus or 1)*1.25*(1+pet.bonus/100)*(1+.01*(T.focusedFire or 0))*(1+.03*(T.unleashedFury or 0))/(T.loneWolf and 1.15 or 1)
+  -- Tamed Pet Passive raises physical damage alone (school mask 1): breaths and poisons go without it.
+  f.petMagic=f.family/(1+pet.bonus/100)
   f.catSpeed=(O.pet=="Cat" and 1.25 or 1)*(O.cobra and 1.30 or 1)
   f.dance=0;f.petCD={};f.petEnd=f.duration*(O.uptime or 1)
-  -- The pet starts where the hunter stands (5 yards for the melee style, 12 otherwise) and runs in. Every
-  -- family but the Core Hound opens with Dash or Dive (20 focus, +80% speed), which costs it one
-  -- autocast step before its first damaging skill (hunter/pets.go).
-  local sprint=not f.melee and O.pet~="CoreHound"
-  local arrive=f.melee and .1 or 7/(8*(sprint and 1.8 or 1))
-  f.frenzy,f.wrath,f.focus,f.focusTime=0,0,sprint and 80 or 100,0
-  f:at("pet",arrive,petSwing);f:at("focus",f.melee and 0 or arrive+1.6,petSkill)
+  -- The pet starts where the hunter stands (5 yards for the melee style, 12 otherwise) and runs in at
+  -- 8 yards a second. Dash or Dive (20 focus, +80%) opens for every family but two: the Boar charges
+  -- (35 focus, +290%, 490 attack power for its first swing) and the Core Hound has Bestial Swiftness
+  -- alone (+30%, which an opener replaces). Its rotation looks again every reaction time on the way and
+  -- autocast starts at the first look in reach. Under the opener's 1.5 s global cooldown, one or two
+  -- 800 ms steps pass before the first skill (hunter/pets.go).
+  local opener=not f.melee and (O.pet=="Boar" and 3.9 or O.pet~="CoreHound" and 1.8)
+  local arrive=f.melee and .1 or 7/(8*(opener or 1+.3*(T.bestialSwiftness or 0)))
+  f.frenzy,f.wrath,f.focusTime=0,0,0
+  f.focus=opener==3.9 and 65 or opener and 80 or 100
+  f.charge=opener==3.9 and 490/7 or 0
+  local first=0
+  if not f.melee then
+   while first<arrive do first=first+.15+.2*rnd() end
+   if opener then first=first+(first+.8>=1.5 and .8 or 1.6) end
+  end
+  f.petNext,f.petRate=0,1
+  f:at("pet",arrive,petSwing);f:at("focus",first,petSkill)
   if T.bestialWrath then f:at("wrath",5,bestial) end
  end
  -- An opening Volley holds the rotation until its channel ends: nothing is cast under it.

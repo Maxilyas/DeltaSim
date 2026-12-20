@@ -9,6 +9,7 @@
 // times of the "Casting" lines that match. TRACE_TARGETS, TRACE_DURATION and TRACE_SOLO=1 change
 // the encounter; the default is the buffed pre-raid case of tools/class_bench.go.
 // TRACE_GEARSET names a gear set of the spec instead (bis_turret, bis_melee, bis_weave, p1_unsealed_wrath).
+// TRACE_PET names the Hunter's pet family as tests/pet_refs.json does (CoreHound, Bat, WindSerpent...).
 package main
 
 import (
@@ -62,6 +63,13 @@ func main() {
 	p.Rotation = core.GetAplRotation(dir+"/apls", apl).Rotation
 	if set := os.Getenv("TRACE_GEARSET"); set != "" {
 		p.Equipment = core.GetGearSet(dir+"/gear_sets", set).GearSet
+	}
+	if pet := os.Getenv("TRACE_PET"); pet != "" && !pal {
+		family, ok := proto.HunterOptions_PetType_value[pet]
+		if !ok {
+			panic("TRACE_PET: unknown family " + pet)
+		}
+		p.GetHunter().GetOptions().GetClassOptions().PetType = proto.HunterOptions_PetType(family)
 	}
 	rb := &proto.RaidBuffs{}
 	if os.Getenv("TRACE_SOLO") == "" {

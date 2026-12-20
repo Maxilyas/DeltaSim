@@ -1,0 +1,148 @@
+"""F2 · Hunter pets, checked against rules read in WoWSims Forever.
+
+    python tests/hunter_pets.py
+
+Read-only: it replays Lua fights and compares them with tests/pet_refs.json (500 reference fights a
+family). What it pins down, with the place in the reference each rule comes from (revision in
+RogueSim/Catalog.lua):
+
+1. Lava Breath deals its level 60 points, 122 to 137 before multipliers: 106 base points and 0.442 a
+   level up to the rank's last level, 54 (spell 444681).
+2. Tamed Pet Passive raises physical damage alone (school mask 1), so a breath or a poison goes without
+   the family's bonus: the Wind Serpent's Lightning Breath has no +7%.
+3. The Core Hound has no Dash or Dive. It runs in with Bestial Swiftness (+30%), attacks at 0.67 s and
+   casts at its first look in reach. The other families open with a sprint whose global cooldown holds
+   the first skill back, and the Boar charges: first attack at 0.22 s with 490 attack power more
+   (hunter/pets.go).
+4. A change of attack speed stretches or shortens the running swing (core/attack.go, rescaleSwing). A
+   crit that starts Frenzy is followed 1.54 s later and not 2 s, and a swing Frenzy runs out under
+   takes longer than 1.54 s.
+5. Scorpid Poison rolls to land as a melee special, its ticks roll the pet's melee crit and double, and
+   the tick that falls with the poison's end deals nothing; Web's ticks crit the same way
+   (hunter/pets.go, spelldata/spell.go).
+6. Blackhand's Breadth marks the target for its wearer's own hits: the pet's crit chance is the same
+   under the mark and after it (forever/items_trinkets.go).
+"""
+import json,statistics,sys
+from pathlib import Path
+import modules
+
+HOOK=r"""
+local F=RogueSimClasses.active.combat.fight
+local hit=F.hit
+LOG={}
+F.hit=function(self,name,amount,mode,...)
+ local dmg,crit=hit(self,name,amount,mode,...)
+ if mode=="pet" or mode=="petSkill" or mode=="petSpell" or mode=="petTick" then
+  local scale=mode=="pet" and self.family*.83 or (mode=="petSkill" and self.family or self.petMagic or self.family)
+  LOG[#LOG+1]=string.format("%s|%.4f|%.4f|%.3f|%d|%.4f|%.4f",name,self.t,amount/scale/(self.wrath>self.t and 1.5 or 1),dmg,crit and 1 or 0,self.poisonStacks or 0,(self.poisonEnd or 0)-self.t)
+ end
+ return dmg,crit
+end
+"""
+
+def fights(vm,g,pet,count):
+    """One list of (name, time, points before multipliers, damage, crit, poison stacks, poison left) a fight."""
+    M,E=g.RogueSimProfiles,g.RogueSimEngine
+    b=M.preset(3,True,"Human");b.options.pet=pet
+    p=M.build(b,vm.table_from(dict(duration=180,durationVariation=0)))
+    assert not p.error,p.error
+    out=[]
+    for seed in range(1,count+1):
+        vm.execute("LOG={}")
+        E.Run(p,1,seed)
+        rows=[line.split("|") for line in g.LOG.values()]
+        out.append([(n,float(t),float(a),float(d),c=="1",float(s),float(e)) for n,t,a,d,c,s,e in rows if n!="Hawk"])
+    return out
+
+def named(fight,name):
+    return [x for x in fight if x[0]==name]
+
+def main():
+    vm=modules.load("HUNTER");g=vm.globals()
+    vm.execute(HOOK)
+    module=g.RogueSimClasses.active
+    assert module.builds[3].style=="bm"
+    # 1 and 3. Core Hound.
+    hound=fights(vm,g,"CoreHound",40)
+    breaths=[x[2] for f in hound for x in named(f,"Lava Breath")]
+    assert 122.8<min(breaths) and max(breaths)<136.9 and abs(statistics.mean(breaths)-129.87)<.6,("Lava Breath points",min(breaths),max(breaths))
+    for f in hound:
+        assert abs(named(f,"Pet Attack")[0][1]-7/(8*1.3))<.001,("Core Hound's first attack",named(f,"Pet Attack")[0][1])
+        skill=min(x[1] for x in f if x[0]!="Pet Attack")
+        assert 7/(8*1.3)<=skill<7/(8*1.3)+.35,("Core Hound's first skill at its first look in reach",skill)
+    # 3. A sprint's global cooldown holds the first skill back; the Boar charges.
+    bat=fights(vm,g,"Bat",60)
+    for f in bat:
+        assert abs(named(f,"Pet Attack")[0][1]-7/(8*1.8))<.001
+        assert 1.5<=named(f,"Bite")[0][1]<7/(8*1.8)+.35+1.6,named(f,"Bite")[0][1]
+    boar=fights(vm,g,"Boar",60)
+    for f in boar:
+        assert abs(named(f,"Pet Attack")[0][1]-7/(8*3.9))<.001
+    first=statistics.mean(named(f,"Pet Attack")[0][2] for f in boar)
+    later=statistics.mean(x[2] for f in boar for x in named(f,"Pet Attack")[1:])
+    assert abs(first-later-70)<8,("Charge's 490 attack power on the first swing",first,later)
+    # 2. No family bonus on a breath.
+    serpent=fights(vm,g,"WindSerpent",20)
+    points=[x[2] for f in serpent for x in named(f,"Lightning Breath")]
+    assert 86<=min(points) and max(points)<=98,(min(points),max(points))
+    assert module.families.WindSerpent.bonus==7
+    # 4. The running swing follows the attack speed.
+    after_crit=[];stretched=0;slow=0;total=0
+    for f in bat:
+        attacks=named(f,"Pet Attack")
+        frenzy=-1
+        for a,b in zip(attacks,attacks[1:]):
+            gap=b[1]-a[1];total+=1
+            calm=not 3<a[1]<21.5  # Rapid Fire runs from 5 to 20 s.
+            if a[4] and calm and frenzy<=a[1]:after_crit.append(gap)
+            if a[4]:frenzy=a[1]+8
+            if calm and 1.56<gap<1.99:stretched+=1
+            if calm and gap>1.99:slow+=1
+    assert after_crit and max(after_crit)<1.55,("the attack after a crit that starts Frenzy",max(after_crit))
+    assert stretched/total>.02,("swings stretched when Frenzy runs out or shortened by a Bite's crit",stretched/total)
+    assert slow/total<.10,("share of 2 s swings",slow/total)
+    count=statistics.mean(len(named(f,"Pet Attack")) for f in bat)
+    assert abs(count-117.1)<.6,("the Bat's attacks a fight, 117.1 in the reference",count)
+    # 5. Scorpid Poison and Web.
+    scorpid=fights(vm,g,"Scorpid",40)
+    ticks=[x for f in scorpid for x in named(f,"Scorpid Poison")]
+    crits=sum(x[4] for x in ticks)/len(ticks)
+    assert .26<crits<.35,("Scorpid Poison ticks roll the pet's melee crit",crits)
+    assert all(x[3]>0 and 1<=x[5]<=5 for x in ticks)
+    assert all(abs(x[2]-5*x[5])<1e-6 for x in ticks),"five points a stack"
+    # Two seconds apart for ten seconds: the fifth tick falls with the poison's end and deals nothing.
+    assert min(x[6] for x in ticks)>1.99,("no tick at the poison's end",min(x[6] for x in ticks))
+    spider=fights(vm,g,"Spider",40)
+    web=[x for f in spider for x in named(f,"Web")]
+    assert .24<sum(x[4] for x in web)/len(web)<.37,"Web ticks roll the pet's melee crit"
+    assert all(abs(x[2]-13)<1e-6 for x in web)
+    # 6. The mark is the wearer's.
+    inside=[x[4] for f in bat for x in named(f,"Pet Attack") if 5<x[1]<25 and x[3]>0]
+    outside=[x[4] for f in bat for x in named(f,"Pet Attack") if x[1]>25 and x[3]>0]
+    gap=statistics.mean(inside)-statistics.mean(outside)
+    assert abs(gap)<.035,("the pet's crit share under Blackhand's Breadth and after it",gap)
+    # The 19 families against the reference, at the working tolerance of the task.
+    M,E=g.RogueSimProfiles,g.RogueSimEngine
+    names={"Pet Attack"}|{a.name for a in module.petSkills.values()}
+    rows={}
+    for x in json.loads(Path("tests/pet_refs.json").read_text(encoding="utf-8")):
+        b=M.preset(3,True,"Human");b.options.pet=x["Pet"]
+        r=E.Run(M.build(b,vm.table_from(dict(duration=180,durationVariation=0))),300,12345)
+        native=sum(v[1] for k,v in x["Actions"].items() if "/" in k and not k.startswith("Hawk "))
+        lua=sum(v.dps for k,v in r.abilities.items() if k in names)
+        rows[x["Pet"]]=(100*(r.dps/x["DPS"]-1),100*(lua/native-1))
+        for key,name,limit in (("444681","Lava Breath",3),("25012","Lightning Breath",3),("24587","Scorpid Poison",7),("1265883","Web",6)):
+            wanted=[v[1] for k,v in x["Actions"].items() if k.endswith("/"+key)]
+            if wanted:
+                assert abs(100*(r.abilities[name].dps/wanted[0]-1))<limit,(x["Pet"],name,r.abilities[name].dps,wanted[0])
+    assert all(abs(total)<1.2 and abs(pet)<2.5 for total,pet in rows.values()),rows
+    worst=max(rows,key=lambda k:abs(rows[k][1]))
+    print("Lava Breath %.1f points on average, Core Hound's first skill at %.2f s"%(statistics.mean(breaths),statistics.mean(min(x[1] for x in f if x[0]!="Pet Attack") for f in hound)))
+    print("Bat: %.1f attacks a fight, %.1f %% of 2 s swings, %.1f %% stretched or shortened"%(count,100*slow/total,100*stretched/total))
+    print("Scorpid Poison: %.0f %% of ticks crit; pet crit under the mark %+.1f points"%(100*crits,100*gap))
+    print("19 families at 300 fights: total within %.2f %%, pet part within %.2f %% (%s)"%(max(abs(v[0]) for v in rows.values()),abs(rows[worst][1]),worst))
+    print("hunter pets: pass")
+
+if __name__=="__main__":
+    main()
