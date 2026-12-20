@@ -4,15 +4,6 @@ local P,I,J=S.planner,S.insights,S.journal
 local fmt=string.format
 local panel,slate,bg,ink,muted,teal,gold="0F1B2D","182941","080F1E","F0F7FF","9CB2CA","54F2DC","B3A3FF"
 local modes={"Améliorations","Duos","Enchantements","Favoris","Où aller ?","Tenue"}
-local function limit(s,n)
- if #s<=n then return s end
- local length=0
- for char in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-  if length+#char>n-2 then break end
-  length=length+#char
- end
- return s:sub(1,length).."…"
-end
 local function details(q)
  local v=q.value
  local text={}
@@ -95,7 +86,9 @@ local function view(ui)
   txt(37,337,190,26,#S.loot.bags.." dans les sacs",ink,14)
   txt(37,363,190,25,S.loot.bankOpen and #S.loot.bank.." en banque" or "Banque fermée",muted,13)
   if P.focus then
-   txt(37,391,188,23,limit(P.focus.name,23),teal,13)
+   J.label(ui,37,390,188,26,P.focus.name,teal,13,true)
+   local focus=hit(37,390,188,26,nil,P.focus.name,P.focus.id)
+   focus.link=P.focus.link;focus.nativeTip=""
    btn(34,418,198,28,"Retirer la sélection",function() P.select(2) end)
   else
    txt(37,397,190,23,"Inclure un butin depuis",muted,13)
@@ -172,8 +165,8 @@ local function view(ui)
    icon(278,y+9,37,q.v)
    local x=325
    if q.other then icon(307,y+20,28,q.other);x=344 end
-   txt(x,y+3,614-x,24,limit(main,36),ui.qcolor[q.v.info.q] or ink,14)
-   txt(x,y+27,(q.other and 615 or 647)-x,24,limit(sub,q.other and 37 or 46),muted,12)
+   J.label(ui,x,y+3,614-x,24,main,ui.qcolor[q.v.info.q] or ink,14)
+   J.label(ui,x,y+27,(q.other and 615 or 647)-x,24,sub,muted,12)
    txt(617,y+3,94,24,tag,muted,12,"CENTER")
    if q.other then
     local short={"Tête","Cou","Épa.","","Torse","Taille","Jam.","Pieds","Poig.","Mains","A1","A2","B1","B2","Dos","MD","MG","Dist."}

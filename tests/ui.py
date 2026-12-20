@@ -103,7 +103,7 @@ def spans(text,base):
         elif part.startswith("|cff"):color="#"+part[4:]
         elif part:yield part,color
 
-def draw(tab,filename=None,roll=False):
+def draw(tab,filename=None,roll=False,strict=False):
     from PIL import Image,ImageDraw,ImageFont
     import functools
     @functools.lru_cache(None)
@@ -141,6 +141,7 @@ def draw(tab,filename=None,roll=False):
                 pos+=p.textlength(part,font=f)
             continue
         if p.textlength(text,font=f)>w:
+            if strict:raise AssertionError((filename,text,p.textlength(text,font=f),w))
             if tab!=1 or not s.editSlot:print('truncate',tab,text)
             while text and p.textlength(text+'…',font=f)>w:text=text[:-1]
             text+='…'

@@ -78,6 +78,35 @@ assert(t:NumLines()==1 and t.texts[1]=="Native recipe")
 hover(270,219);assert(t.slot==16)
 hover(686,219);assert(t.texts[1]:find("Composants") and not t.texts[1]:find("combats"))
 hover(778,219);assert(t.texts[1]:find("combats") and not t.texts[1]:find("Composants"))
+-- Long labels use the real product, recipe or sword tooltip. An unloaded item
+-- must still show the full name and all stats, including the final one.
+function t:SetItemByID(id)
+ self.item=id
+ self.texts[1]=id==252488 and "Forceful Rugged Armor Kit" or db.items[id].name
+end
+local function proposalFor(slot,id)
+ P.slot=slot;P.query=tostring(id);P.run();finish()
+ assert(P.rows[1].ench.id==id)
+ return hover(462,219)
+end
+local kit=proposalFor(7,8491)
+assert(kit.itemID==252488 and t.item==252488 and t.texts[1]=="Forceful Rugged Armor Kit")
+local oldItems=C_Item
+C_Item={IsItemDataCachedByID=function() return false end}
+hover(462,219)
+assert(t.texts[1]:find("Forceful Rugged Armor Kit",1,true) and t.texts[1]:find("+10 PA",1,true))
+C_Item=oldItems
+local chest=proposalFor(5,928)
+assert(chest.spellID==13941 and t.spell==13941)
+local bonus=J.bonus(P.rows[1].ench)
+assert(t.texts[#t.texts]==bonus and bonus:find("+3 Intelligence",1,true))
+P.open(5);P.query="278224";P.run();finish()
+local sword=hover(367,263)
+assert(sword.itemID==278224 and t.item==278224 and t.texts[1]==db.items[278224].name)
+C_Item={IsItemDataCachedByID=function() return false end}
+hover(367,263)
+assert(t.texts[1]:find(db.items[278224].name,1,true))
+C_Item=oldItems
 GameTooltip=old;C_Spell=nil
 local before=M.copy(S.sheet)
 SlashCmdList.ROGUESIM("modeles");finish()

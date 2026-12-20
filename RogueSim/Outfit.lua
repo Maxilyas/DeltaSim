@@ -13,7 +13,9 @@ local function trial(a,b,n)
  P.yielded=nil
  local nextFrame=S.makeSeries({a,b},n)
  repeat
-  local ok,res=nextFrame(2)
+  -- Tenue is a foreground request. Use the player's Combat setting like the sheet.
+  local ok,res,progress=nextFrame(RogueSimDB.budget or 5)
+  O.fraction=progress
   if not ok then error(res) end
   if res then
    local delta,margin=S.pairedDiff(res[1].samples,res[2].samples)
@@ -29,6 +31,7 @@ function O.search(work,pause)
  local base,ref=work.base,work.ref
  local pool,qty,slots,sets={},{},{},{}
  O.best=nil;O.index=1;O.complete=false;O.page=1;O.results={};O.reason=nil
+ O.finalCount=nil;O.fraction=0
  O.bank=L.bankOpen and #L.bank or 0
  local function add(id,suffix,where)
   local i=db.items[id]
@@ -200,8 +203,10 @@ function O.search(work,pause)
   end
  end
  local final=min(#leaders,O.deep and 10 or 5)
+ O.finalCount=final
  P.total=P.done+final;P.message="Vérification des meilleures tenues"
  for j=1,final do
+  O.fraction=0
   local r=score(leaders[j].base,O.deep and 1000 or 200,false)
   if r then O.results[#O.results+1]=r end
   P.done=P.done+1
@@ -223,11 +228,24 @@ function O.view(u)
  txt(38,220,239,24,"Porté  +  "..#L.bags.." pièces en sacs",ink,15)
  txt(38,246,236,23,L.bankOpen and #L.bank.." pièces en banque" or "Banque fermée · exclue",muted,13)
  u.check(37,284,241,"Recherche approfondie",O.deep,function() O.deep=not O.deep;P.run() end,"Augmente le nombre de variantes, puis vérifie jusqu’à dix tenues sur 1 000 combats.")
- txt(38,331,236,23,"Enchantement du slot porté",teal,13)
+ txt(38,331,236,23,"Enchantement de la pièce portée",teal,13)
  txt(38,356,236,23,"Talents et buffs de la fiche",muted,13)
  txt(38,385,242,22,O.exact and "Parcours exhaustif" or "Sélection progressive",gold,14)
  txt(38,409,245,21,"Classement estimé par simulation",muted,12)
  txt(38,441,241,24,(P.candidates or 0).." tenues comparées",ink,14)
+ if P.running then
+  if O.finalCount and O.finalCount>0 then
+   local done=P.done-P.candidates
+   local fraction=(done+(O.fraction or 0))/O.finalCount
+   txt(38,479,238,24,fmt("Vérification   %d / %d    ·    %d %%",done+1,O.finalCount,math.floor(100*fraction)),teal,14)
+   box(38,509,238,4,"273F54")
+   box(38,509,max(1,math.floor(238*fraction)),4,teal)
+  else
+   txt(38,479,238,24,"Première sélection en cours…",teal,14)
+  end
+  txt(38,530,238,24,fmt("Calcul   ·   %d ms par image",RogueSimDB.budget or 5),muted,13)
+  u.hit(38,530,238,24,nil,"Règle le temps de calcul par image dans Combat. Une valeur basse privilégie la fluidité.")
+ end
  if O.complete and #O.results>1 then
   btn(38,481,40,30,"<",function() O.index=max(1,O.index-1);O.page=1 end)
   txt(80,481,155,30,O.index.." / "..#O.results,ink,14,"CENTER")
@@ -242,7 +260,7 @@ function O.view(u)
  local result=row.note and "Calcul partiel" or math.abs(row.delta)<=row.margin and "Incertain" or row.delta>0 and "Gain estimé" or "Perte estimée"
  txt(324,163,400,40,fmt("%.1f   →   %.1f DPS",row.old,row.dps),ink,22)
  txt(681,163,306,40,fmt("%+.1f ± %.1f DPS",row.delta,row.margin),row.delta>0 and "88E2A6" or "FF948B",19,"RIGHT")
- txt(324,201,660,28,(P.running and "Provisoire" or result).."   ·   "..row.n.." combats   ·   "..#row.changes.." changements",gold,13)
+ txt(324,201,660,28,(O.complete and result or P.running and "Provisoire" or "Interrompu").."   ·   "..row.n.." combats   ·   "..#row.changes.." changements",gold,13)
  if row.note then u.hit(324,201,660,28,nil,row.note) end
  local offset=((O.page or 1)-1)*7
  for j=1,7 do
@@ -252,7 +270,7 @@ function O.view(u)
    local y=244+47*(j-1)
    box(318,y,678,43,"182941")
    if o then u.icon(322,y+3,37,o.info) end
-   txt(370,y+1,428,23,o and o.info.name or "Main gauche libérée",o and u.qcolor[o.info.quality] or muted,14)
+   txt(370,y+1,428,23,o and o.info.name or "Main gauche libérée",o and u.qcolor[o.info.q] or muted,14)
    txt(370,y+22,428,20,M.slotNames[s].."   ·   "..(o and o.origin or "Arme à deux mains"),muted,12)
    local old=db.items[S.live.gear[s]]
    txt(791,y,191,42,old and old.name or "Vide",muted,12,"RIGHT")

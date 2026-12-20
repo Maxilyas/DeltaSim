@@ -293,9 +293,12 @@ function RS.makeSeries(jobs,n,early,preview,extend)
   local function runTo(count)
    for _,entry in ipairs(work) do
     local p=entry.profile
+    -- ManaEngine calls yieldFrame every 16 events, the Rogue engine on each step.
+    -- Check the deadline roughly every 48 events on all three classes.
+    local interval=RS.mana and 3 or 48
     local ticks=0
     p.yieldFrame=function()
-     ticks=ticks+1;if ticks%48==0 then checkpoint() end
+     ticks=ticks+1;if ticks%interval==0 then checkpoint() end
     end
     local result=E.Run(p,count,seed,step,1,entry.acc)
     p.yieldFrame=nil

@@ -184,6 +184,50 @@ end
 function J.back()
  P.mode=5;P.zone=P.previousZone or 0;P.previousZone=nil;P.picker=nil;P.run()
 end
+-- Measure with the client's actual font. A single hidden FontString serves all rows.
+-- The offline harness without font metrics uses a conservative UTF-8 width.
+local ruler
+local function width(text,size)
+ if not ruler and UIParent.CreateFontString then
+  ruler=UIParent:CreateFontString(nil,"ARTWORK")
+  ruler:Hide()
+ end
+ if ruler and ruler.GetStringWidth then
+  ruler:SetFont(STANDARD_TEXT_FONT,size,"")
+  ruler:SetText(text)
+  return ruler:GetStringWidth()
+ end
+ local _,chars=text:gsub("[^\128-\191]","")
+ return chars*size*.53
+end
+-- Keep a bonus and its value together. Only split at word or stat boundaries.
+function J.label(ui,x,y,w,h,text,color,size,wrap)
+ if width(text,size)<=w-2 then
+  ui.txt(x,y,w,h,text,color,size)
+  return false
+ end
+ local smaller=math.max(11,size-1)
+ if wrap then
+  local sep=text:find("   ",1,true) and "   " or " "
+  local at,best,left,right=1,math.huge
+  while true do
+   local a,b=text:find(sep,at,true)
+   if not a then break end
+   local first,second=text:sub(1,a-1),text:sub(b+1)
+   local span=math.max(width(first,smaller),width(second,smaller))
+   if span<best then best,left,right=span,first,second end
+   at=b+1
+  end
+  if left then
+   local half=math.floor(h/2)
+   ui.txt(x,y,w,half,left,color,smaller)
+   ui.txt(x,y+half,w,half,right,color,smaller)
+   return true
+  end
+ end
+ ui.txt(x,y,w,h,text,color,smaller)
+ return true
+end
 function J.area(ui,q,j,tip)
  local x=268+((j-1)%2)*367
  local y=217+math.floor((j-1)/2)*120
@@ -203,7 +247,7 @@ function J.area(ui,q,j,tip)
  ui.hit(x,y,99,113,link,name.."\nAfficher le butin de l’instance")
  ui.hit(x+99,y,260,46,link,name.."\nAfficher le butin de l’instance")
  ui.icon(x+106,y+48,25,q.v)
- ui.txt(x+138,y+46,184,28,q.v.name,ui.qcolor[q.v.info.q] or ink,13)
+ J.label(ui,x+138,y+46,184,30,q.v.name,ui.qcolor[q.v.info.q] or ink,13,true)
  local item=ui.hit(x+99,y+46,222,31,link,q.v.name.."\n"..tip,q.v.id)
  item.nativeTip="Meilleur écart simulé dans cette instance.";item.link=q.v.link
  local fav=I.has(q.v.id)
@@ -249,16 +293,17 @@ function J.enchant(ui,q,j,tip)
  ui.box(266,y,3,67,col)
  ui.icon(278,y+14,38,q.v)
  ui.txt(326,y+7,128,26,M.slotNames[q.slot],ink,14)
- ui.txt(326,y+33,127,23,q.prior and J.enchantName(q.prior) or "Manquant",q.prior and muted or "F6C276",12)
- local old=ui.hit(270,y,188,67,nil,q.v.name.."\n"..J.bonus(q.prior),q.v.id)
+ J.label(ui,326,y+32,127,30,q.prior and J.enchantName(q.prior) or "Manquant",q.prior and muted or "F6C276",12,true)
+ local old=ui.hit(270,y,188,67,nil,q.v.name.."\n"..J.enchantName(q.prior).."\n"..J.bonus(q.prior),q.v.id)
  old.inventory=q.slot;old.nativeTip="Actuel   ·   "..J.enchantName(q.prior).."\n"..J.bonus(q.prior)
  ui.art("forward",455,y+26,15,15,teal)
  J.picture(ui,e,479,y+14,38)
- local main=J.enchantName(e)
- ui.txt(526,y+7,157,26,main,violet,14)
- ui.txt(526,y+33,158,23,J.bonus(e),muted,12)
- local proposed=ui.hit(462,y,224,67,nil,e.name.."\n"..J.bonus(e),e.product,nil,e.apply)
- proposed.nativeTip=""
+ local main,bonus=J.enchantName(e),J.bonus(e)
+ local longName=J.label(ui,526,y+3,157,32,main,violet,14,true)
+ local longBonus=J.label(ui,526,y+34,158,30,bonus,muted,12,true)
+ local proposed=ui.hit(462,y,224,67,nil,e.name.."\n"..bonus,e.product,nil,e.apply)
+ -- The recipe or kit owns the title. Keep short native tooltips untouched.
+ proposed.nativeTip=(longName or longBonus) and bonus or ""
  local price=q.cost and value(q.cost).." po" or "Non coté"
  local ratio=q.cost and q.cost>0 and v.delta>0 and value(v.delta/q.cost).." "..S.unit.."/po" or nil
  ui.txt(686,y+(ratio and 8 or 20),91,26,price,q.cost and "F9CF80" or muted,13,"CENTER")
