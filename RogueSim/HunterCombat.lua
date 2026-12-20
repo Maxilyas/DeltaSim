@@ -1,0 +1,263 @@
+-- Single target. Separate ranged, melee, global cooldown, pet and periodic clocks.
+local class=RogueSimClasses.active
+if not class or class.key~="HUNTER" then return end
+local D=class.combat
+local min,max,rnd=math.min,math.max,RogueSimEngine.random
+local function multiplier(f,school,mode)
+ local m=f.damage
+ if mode=="shot" or mode=="tick" and school=="Nature" then m=m*f.rangedDamage end
+ return m
+end
+local function haste(f)
+ return f.p.rangedSpeed*f.speed*(f.t<f.quick and 1.30 or 1)*(f.t<f.rapid and 1.4 or 1)
+end
+local function rapid(f)
+ if f:spend(100) then f.rapid=f.t+15 end
+ f:at("rapid",f.t+300-60*(f.T.rapidKilling or 0),rapid)
+end
+local function landed(f,amount,hand,white)
+ if amount<=0 then return end
+ if f.T.exposePrey and rnd()<.05*f.T.exposePrey then f.prey=f.t+10 end
+ f:proc(hand,white,false)
+end
+local function shot(f,name,bonus,normalized)
+ local w=f.p.bow
+ local damage=w.min+(w.max-w.min)*rnd()+w.speed*f.ammo+f.rap/14*(normalized and 2.8 or w.speed)+bonus
+ local hit=f:hit(name,damage*(name=="Multi-Shot" and (1+.05*(f.T.barrage or 0)) or 1),"shot",nil,0,f.critShot)
+ 
+ landed(f,hit,"bow",not normalized)
+end
+local function shoot(f)
+ -- The wind-up continues during other casts. Movement resets it in the weave path.
+ shot(f,"Auto Shot",0,false);f.lastShot=f.t
+ if not f.melee and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
+ if not f.melee then
+  local delay=f.p.bow.speed/haste(f)
+  if f.weave then
+   -- Hybrid preset: skip 10% of openings and cover 8.2 yards at run speed.
+   f.takeWindow=rnd()>=.10
+   f.runIn=max(f.runIn,f.t+8.2/7)
+  end
+  f:at("shoot",f.t+delay,shoot)
+ end
+end
+local function sting(f,low)
+ local name=low and "Serpent Sting (R4)" or "Serpent Sting"
+ local r=f:record(name);r.casts=r.casts+1
+ if rnd()*100<max(0,5+f.diff-f.p.rangedHit) then r.miss=r.miss+1;return end
+ f.recuperate=f.t+15;f.stung=f.t+15.05
+ local m=1+({[0]=0,.06,.13,.20})[f.T.improvedStings or 0]
+ f:dot("sting",5,3,function(s)
+  s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot)
+ end)
+end
+local function bestial(f)
+ if f:spend(206) then f.wrath=f.t+18 end
+ f:at("wrath",f.t+120,bestial)
+end
+local function petSwing(f)
+ if f.t>=f.petEnd then return end
+ local boost=f.wrath>f.t and 1.5 or 1
+ local fast=(f.frenzy>f.t and 1.30 or 1)*(f.dance>f.t and 1.30 or 1)
+ local base=(f.petBase+(f.active.howl and 83/7 or 0))*f.family*boost*.83
+ local force=f.O.intimidation and f.T.intimidation and (f.intimidate or 0)<=f.t and f:spend(137)
+ if force then f.intimidate=f.t+60 end
+ local _,crit=f:hit("Pet Attack",base*(.80+.4*rnd())/f.catSpeed,"pet",nil,force and 100 or 0)
+ if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8 end
+ f:at("pet",f.t+2/(f.p.hasteMult*f.catSpeed*fast*f.speed*(f.rapid>f.t and 1.4 or 1)*(f.melee and f.quick>f.t and 1.3 or 1)),petSwing)
+end
+-- Forever pets make one autocast decision every 800 ms. A successful cast skips a step.
+local function petSkill(f)
+ if f.t>=f.petEnd then return end
+ local rate=10*(1+.10*(f.T.bestialDiscipline or 0))*(not f.melee and f.quick>f.t and 1.30 or 1)*(f.rapid>f.t and 1.4 or 1)
+ f.focus=min(100,f.focus+(f.t-f.focusTime)*rate);f.focusTime=f.t
+ local selected,n=nil,0
+ for _,key in ipairs(f.pet.skills) do
+  local a=class.petSkills[key]
+  if a.cost<=f.focus and f.t>=(f.petCD[key] or 0) and (key~="DustCloud" or (f.dust or 0)<=f.t) then
+   n=n+1
+   if n==1 or rnd()<1/n then selected=key end
+  end
+ end
+ if not selected then f:at("focus",f.t+.8,petSkill);return end
+ local a=class.petSkills[selected]
+ f.focus=f.focus-a.cost;f.petCD[selected]=f.t+a.cd
+ if selected=="FuriousHowl" then
+  if not f.p.buffs.furiousHowl then f:aura("howl",{ap=83,rap=0},a.dur) end
+ elseif selected=="DustCloud" then
+  f.dust=f.t+a.dur
+  f.armorEffects[a.id]={total=-a.base,category="minor",expires=f.dust}
+ elseif selected=="TrickstersDance" then f.dance=f.t+a.dur
+ elseif a.period>0 then
+  local poison=selected=="ScorpidPoison"
+  local r=f:record(a.name);r.casts=r.casts+1
+  if poison then
+   f.poisonStacks=min(5,1+((f.poisonEnd or 0)>f.t and f.poisonStacks or 0))
+   f.poisonEnd=f.t+a.dur
+  end
+  f:dot(a.name,a.dur/a.period,a.period,function(s)
+   local m=poison and s.poisonStacks or 1
+   s:hit(a.name,a.base*s.family*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",-200)
+  end)
+ else
+  local magic=a.school~=1
+  local school=magic and (a.school==4 and "Fire" or "Nature") or nil
+  local base=a.base*(.88+.24*rnd())*f.family*(f.wrath>f.t and 1.5 or 1)
+  local _,crit=f:hit(a.name,base,magic and "petSpell" or "petSkill",school)
+  if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8 end
+ end
+ f:at("focus",f.t+1.6,petSkill)
+end
+local function hawk(f)
+ local name="Summon Hawk"
+ local damage=f:hit(name,(81+.04*f.rap)*(1+.03*(f.T.unleashedFury or 0)),"shot",nil,2*(f.T.ferocity or 0),f.critShot)
+ if damage==0 then return end
+ landed(f,damage,"bow",false)
+ local power=.8*(f.rap+14*(f.p.stats.bow or 0))
+ local base=(.125*72.5435+power/112)*2.5/(1.15*1.02)*(1+.03*(f.T.unleashedFury or 0))*(1+.01*(f.T.focusedFire or 0))
+ local stop=f.t+18
+ local function peck(s)
+  s:hit("Hawk",base*(.78+.44*rnd()),"pet")
+  local t=s.t+2.5/(s.melee and s.p.rangedSpeed or haste(s))
+  if t<stop then s:at(peck,t,peck) end
+ end
+ f:at(peck,f.t+.5,peck)
+end
+local function extra(f,name,bonus)
+ local dmg=f:hit(name,f:weapon(f.p.mh,nil,bonus),"white")
+ if dmg>0 then f:proc("mh",true,true) end
+end
+local function melee(f,off)
+ local w=off and f.p.oh or f.p.mh
+ local strike=not off and f.raptor<=f.t and f:spend(100*f.meleeCost)
+ local dmg
+ if strike then
+  f.raptor=f.t+6
+  dmg=f:hit("Raptor Strike",f:weapon(w)+70,"special",nil,f.savage,1+(1+f.edge)^2)
+ else
+  dmg=f:hit(off and "Off Hand" or "Main Hand",f:weapon(w)*(off and .5*(1+.10*(f.T.predatorsEdge or 0)) or 1),off and "oh" or "white",nil,0,2+f.edge)
+  if f.melee and dmg>0 and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
+ end
+ landed(f,dmg,off and "oh" or "mh",not strike)
+end
+local function swing(f)
+ melee(f,false)
+ f:at("swing",f.t+f.p.mh.speed/(f.p.hasteMult*f.speed*(f.t<f.quick and 1.30 or 1)),swing)
+end
+local function swingOH(f)
+ melee(f,true)
+ f:at("off",f.t+f.p.oh.speed/(f.p.hasteMult*f.speed*(f.t<f.quick and 1.30 or 1)),swingOH)
+end
+local function closeSkill(f)
+ local t,T,w=f.t,f.T,f.p.mh
+ local norm=w.two and 3.3 or w.type=="Dagger" and 1.7 or 2.4
+ if not f.O.noTrap and t>=f.trap and f:spend(245*math.max(0,1-.30*(T.resourcefulness or 0)-.20*(T.survivalistsDiscipline or 0))) then
+  f.trap=t+30-((f.p.sets[2101] or 0)>=3 and 3 or 0)
+  local r=f:record("Immolation Trap");r.casts=r.casts+1
+  if rnd()*100<max(0,17-f.p.spellHit-5*(T.survivalTactics or 0)) then r.miss=r.miss+1
+  else
+   f:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",-200) end)
+  end
+ elseif f.prey>t and f.biteReady<=t and f:spend(65*f.meleeCost) then
+  f.prey=0;f.biteReady=t+5
+  local dmg=f:hit("Mongoose Bite",f:weapon(w,norm)+57,"special",nil,f.savage,2+f.edge)
+  landed(f,dmg,"mh",false)
+  if dmg>0 and T.laceratingStrikes then
+   f:dot("lacerate",7,3,function(s) s:hit("Lacerating Strikes",dmg*.4/7,"bleed") end)
+  end
+ elseif T.striderKick and f.kick<=t and f:spend(100*f.meleeCost) then
+  f.kick=t+8-f.setCD
+  landed(f,f:hit("Strider Kick",f:weapon(w,norm),"special",nil,0,2+f.edge),"mh",false)
+ elseif T.summonHawk and f.arcane<=t and f.p.bow and f:spend(189*f.cost) then
+  hawk(f);f.arcane=t+6
+ elseif f:spend(80*f.meleeCost) then
+  landed(f,f:hit("Wing Clip",50,"special",nil,0,2+f.edge),"mh",false)
+ else return false end
+ return true
+end
+local function cast(f,name,seconds,bonus)
+ local finish=f.t+seconds/haste(f)
+ f.casting=finish
+ f:at("cast",finish,function(s)
+  shot(s,name,bonus,true)
+ end)
+end
+local function priority(f)
+ local t,T=f.t,f.T
+ local gcd=1.5
+ local behind=f.mana/f.p.mana<1-t/f.duration-.20
+ if f.weave and f.takeWindow and t>=f.runIn and f.lastShot and f.lastShot>f.lastMelee then
+  f.lastMelee=t
+  melee(f,false)
+  if f.p.oh then melee(f,true) end
+  closeSkill(f)
+  f.runIn=t+f.p.mh.speed/(f.p.hasteMult*f.speed)
+  -- Return to range, react (150-350 ms), then wind up the next shot.
+  f.events.shoot.time=t+max(f.p.bow.speed/haste(f),8.2/7+.15+.2*rnd()+.5/haste(f))
+  gcd=1.8
+ elseif f.melee and f.p.bow and not f.O.noSting and not f.secondSting and t>16 and f.mana>.3*f.p.mana and f:spend(230*f.cost) then
+  f.secondSting=true;sting(f,false);shoot(f);f:at("shoot",t+1.8,shoot)
+ elseif f.melee and not (f.p.bow and t<2.8) then
+  if not closeSkill(f) then gcd=1.5 end
+ elseif not f.O.noSting and f.stung<=t and f:spend(230*f.cost) then sting(f,false)
+ elseif not f.O.noSting and f.stung<=t and not f.weave and not f.melee and f:spend(80*f.cost) then sting(f,true)
+ elseif T.summonHawk and f.arcane<=t and f.hawks<2 and f:spend(189*f.cost) then
+  hawk(f);f.arcane=t+6;f.hawks=f.hawks+1
+ elseif not f.O.noArcane and f.arcane<=t and f:spend(189*f.cost) then
+  f.hawks=0;f.arcane=t+6-.3*(T.improvedArcaneShot or 0)
+  landed(f,f:hit("Arcane Shot",196+.105*f.rap,"shot","Arcane",0,f.critShot),"bow",false)
+ elseif f.O.multi and f.multi<=t and f:spend(230*f.cost) then
+  cast(f,"Multi-Shot",.5,9);f.multi=f.casting+10-f.setCD;f.aimed=f.multi
+ elseif not f.O.noAimed and f.aimed<=t and (not behind or f.weave) and f:spend(310*f.cost) then
+  cast(f,"Aimed Shot",2,359);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
+ elseif not f.O.noAimed and not f.weave and f.aimed<=t and f:spend(75*f.cost) then
+  cast(f,"Aimed Shot (R1)",2,49);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
+ elseif T.sniperShot and t>=f.sniper and f:spend(365*f.cost) then
+  cast(f,"Sniper Shot",4,590);f.sniper=f.casting+15
+ else
+  gcd=1.5
+  for _,v in ipairs({f.arcane,f.aimed,f.sniper,f.stung,f.runIn}) do if v>t then gcd=min(gcd,v-t) end end
+ end
+ f:at("action",max(f.casting,t+gcd)+.05,priority)
+end
+function D.start(f)
+ local p,T,O=f.p,f.T,f.O
+ f.melee=O.style=="sv_melee";f.weave=O.style=="sv_weave"
+ local pet=class.families[O.pet];f.pet=pet
+ f.damage=(pet and 1+.01*(T.focusedFire or 0) or T.loneWolf and 1.15 or 1)
+ if (p.target.mob or 0)>0 then f.damage=f.damage*(1+.01*(T.improvedTracking or 0)) end
+ f.multiplier=multiplier;f.extra=extra
+ f.rangedDamage=1+.01*(T.rangedWeaponSpecialization or 0)
+ f.cost=1-.03*(T.efficiency or 0);f.meleeCost=1-.30*(T.resourcefulness or 0)
+ f.castingRegen=.25*(T.bestialDiscipline or 0)
+ f.edge=.06*(T.predatorsEdge or 0);f.savage=2*(T.savageStrikes or 0)
+ f.critShot=2+.06*(T.mortalShots or 0)
+ f.setCD=(p.sets[2101] or 0)>=5 and 1 or 0
+ f.ammo=O.ammo or 17.5
+ f.rap=f.rap+90+(f.melee and 0 or 110)
+ if f.melee then f.ap=f.ap+110 end
+ f.rapid,f.quick,f.casting,f.stung,f.hawks=0,0,0,0,0
+ f.aimed,f.multi,f.arcane,f.raptor,f.prey,f.kick,f.biteReady,f.trap=0,0,0,0,0,0,0,0
+ f.lastMelee=-1
+ f.runIn,f.sniper=f.weave and 2.8 or math.huge,math.huge
+ if not O.noRapid then f:at("rapid",5,rapid) end
+ if T.sniperShot and not f.melee and f:spend(365*f.cost) then
+  shot(f,"Sniper Shot",590,true);f.sniper=15
+ end
+ if p.bow then f:at("shoot",.45,shoot) end
+ if f.melee then
+  f:at("swing",2.9,swing)
+  if p.oh then f:at("off",3.3,swingOH) end
+ end
+ f.petCrit=max(p.crit,p.rangedCrit)+2*(T.ferocity or 0)
+ if pet then
+  f.petBase=2*(72.5435+.1*max(p.ap,p.rap)/14)
+  f.family=(p.petBonus or 1)*1.25*(1+pet.bonus/100)*(1+.01*(T.focusedFire or 0))*(1+.03*(T.unleashedFury or 0))/(T.loneWolf and 1.15 or 1)
+  f.catSpeed=(O.pet=="Cat" and 1.25 or 1)*(O.cobra and 1.30 or 1)
+  f.dance=0;f.petCD={};f.petEnd=f.duration*(O.uptime or 1)
+  f.frenzy,f.wrath,f.focus,f.focusTime=0,0,100,1.8
+  f:at("pet",1.8,petSwing);f:at("focus",1.8,petSkill)
+  if T.bestialWrath then f:at("wrath",5,bestial) end
+ end
+ f:at("action",0,priority)
+end

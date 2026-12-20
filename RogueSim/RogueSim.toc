@@ -1,0 +1,41 @@
+## Interface: 16001, 16002
+## Title: RogueSim |cff63dfc9Forever|r
+## Notes: Niveau 60. Simulation DPS du voleur, du chasseur et du paladin. /rsim
+## Author: RogueSim
+## Version: 0.13.0
+## IconTexture: Interface\Icons\Ability_Rogue_SliceDice
+## SavedVariables: RogueSimDB
+
+Classes.lua
+Data.lua
+Items.lua
+Catalog.lua
+Sources.lua
+Release.lua
+Presets.lua
+Hunter.lua
+Paladin.lua
+Character.lua
+Profiles.lua
+Rotation.lua
+Engine.lua
+Abilities.lua
+Extras.lua
+EquipmentPoints.lua
+ManaProfiles.lua
+ManaEngine.lua
+HunterCombat.lua
+PaladinCombat.lua
+UI.lua
+Icons.lua
+Loot.lua
+Insights.lua
+Auto.lua
+Planner.lua
+Builds.lua
+Journal.lua
+Guide.lua
+Widgets.lua
+EquipmentViews.lua
+ManaViews.lua
+Layout.lua

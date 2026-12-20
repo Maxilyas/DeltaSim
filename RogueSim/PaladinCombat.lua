@@ -1,0 +1,168 @@
+-- Paladin DPS. Judgement is off the global cooldown and leaves the current seal up.
+local class=RogueSimClasses.active
+if not class or class.key~="PALADIN" then return end
+local D=class.combat
+local min,max,rnd=math.min,math.max,RogueSimEngine.random
+local function multiplier(f,school,mode)
+ if school and school~="Holy" and school~="Physical" then return 1 end
+ local m=f.weaponMult
+ if f.vengeanceUntil>f.t then m=m*(1+.01*(f.T.vengeance or 0)*f.stacks) end
+ if school=="Holy" and f.ground>f.t then m=m*(1+.05*(f.T.consecratedGround or 0)) end
+ return m
+end
+local function critical(f,school)
+ if not f.T.vengeance then return end
+ f.stacks=f.t>=f.vengeanceUntil and 1 or min(5,f.stacks+1)
+ f.vengeanceUntil=f.t+30
+end
+local function holy(f,name,base,coef,mode,extra)
+ local jotc=f.debuff>f.t and f.jotc or 0
+ return f:hit(name,base+coef*jotc/multiplier(f,"Holy"),mode or "spell","Holy",extra)
+end
+local function sealHit(f,seal,echo,chain)
+ local w=f.p.mh
+ if seal=="command" then
+  if (not echo and f.t<f.commandCD) or rnd()>=w.speed*7/60 then return end
+  if not echo then f.commandCD=f.t+1 end
+  local dmg=holy(f,"Seal of Command",.70*f.improved*(f:weapon(w)+.29*f.sp),.29,"special")
+  if dmg>0 then f:proc("mh",false,chain) end
+ else
+  local hand=w.two and 1.20 or .85-.17*max(0,2-w.speed)
+  local damage=17.86*w.speed*hand+(w.two and .12 or .10)*(f.sp+(f.debuff>f.t and f.jotc or 0))
+  f:hit("Seal of Righteousness",damage*f.improved,"critOnly","Holy")
+ end
+end
+local function crusader(f,seconds)
+ if rnd()<seconds/60 then f:aura("crusader",{sp=65},10) end
+end
+local function spellcast(f,cost)
+ if cost>20 then crusader(f,1.5) end
+end
+local function swing(f,name,bonus)
+ local extra=name~=nil
+ local w=f.p.mh
+ local dealt=f:hit(name or "Main Hand",f:weapon(w,nil,bonus),extra and "special" or "white")
+ if dealt>0 then
+  if not extra and f.onCast then crusader(f,w.speed) end
+  f.debuff=f.t+40
+  if f.sealUntil>f.t then
+   if f.echoUntil<=f.t then f.echoes=0 end
+   local saved=f.echoSeal~=f.seal and f.echoes or 0
+   local old=f.echoSeal
+   if f.twist then
+    f.echoes=min(3,f.echoes-saved+1)
+    f.echoSeal=f.seal;f.echoUntil=f.t+15
+   end
+   sealHit(f,f.seal,false,extra)
+   for i=1,saved do sealHit(f,old,true,extra) end
+  end
+  f:proc("mh",not extra,extra)
+ end
+ if not extra then f:at("main",f.t+w.speed/(f.p.hasteMult*f.speed),swing) end
+end
+local function sealCost(f,key)
+ return (key=="command" and 210 or 200)*f.cost
+end
+local function judgement(f,swift)
+ if f.sealUntil<=f.t or not swift and not f:spend(90*f.cost) then return false end
+ local cost=sealCost(f,f.seal)
+ local rank=f.T.sanctifiedJudgement or 0
+ if rnd()<rank/3 then f:manaGain(cost*.20*rank) end
+ if f.seal=="command" then
+  local hit=holy(f,"Judgement of Command",(178+48*rnd()+.429*f.sp)*f.improved,.429,"undodgeable")
+  if hit>0 then f:proc("mh",false,false) end
+ else
+  holy(f,"Judgement of Righteousness",(187+16*rnd()+.429*f.sp)*f.improved,.429,"undodgeable",-2*(f.T.conviction or 0))
+ end
+ if not swift then f.judge=f.t+f.judgementCD end
+ return true
+end
+local function change(f,key)
+ if not f:spend(sealCost(f,key)) then return false end
+ f.seal=key;f.sealUntil=f.t+30;return true
+end
+local function ground(f)
+ f.ground=f.t+8;f.consecrate=f.t+8
+ local r=f:record("Consecration");r.casts=r.casts+1
+ f:dot("consecration",8,1,function(s)
+  holy(s,"Consecration",39+.042*s.sp,.042,"pulse")
+ end)
+end
+local function strike(f)
+ local w=f.p.mh
+ local base=.50*(f:weapon(w,w.two and 3.3 or 2.4)+97+24*rnd()+.429*f.sp)
+ local dmg=holy(f,"Holy Strike",base*(f.T.sacredArbiter and 1.20 or 1),.429,"special")
+ if dmg>0 then
+  if f.T.sacredArbiter then f.debuff=f.t+40 end
+  f:proc("mh",false,false)
+ end
+ f.strike=f.t+(f.T.shieldsworn and 6 or 10)
+end
+local function hammer(f)
+ local cast=max(0,1-.2*(f.T.championOfTheLight or 0))
+ f.hammer=f.t+cast+6
+ f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",504+60*rnd()+.429*s.sp,.429,"undodgeable") end)
+end
+local function shock(f)
+ local favor=f.T.divineFavor and f.t>=f.favor and f:spend(60)
+ if favor then f.favor=f.t+120 end
+ holy(f,"Holy Shock",334+28*rnd()+.429*f.sp,.429,"spell",favor and 100 or 0)
+ f.shock=f.t+10
+end
+local function act(f)
+ local t=f.t
+ local judged=t>=f.judge and judgement(f)
+ if f.T.swiftJudgement and (f.swift or 0)<=t and judgement(f,true) then f.swift=t+60 end
+ local swingDue=f.events.main.time
+ local need=f.sealUntil<=swingDue 
+ local swap
+ if f.twist and f.echoUntil>t and f.echoSeal==f.seal then
+  if f.seal=="command" and f.echoes>=3 and f.judge>=swingDue+1.5 then swap="righteous"
+  elseif f.seal=="righteous" and f.echoes>=1 then swap="command" end
+ end
+ local finish=t>=f.duration*.80 and t>=f.hammer and not f.O.noHammer
+ local gcd=1.5/f.p.hasteMult
+ if t<f.gcd then
+  gcd=f.gcd-t
+ elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(565*f.conduit*f.cost) then ground(f)
+ elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f)
+ elseif need and change(f,swap or f.primary) then
+  -- Refresh before the next swing.
+ elseif t>=f.strike and f:spend(20*f.cost) then strike(f)
+ elseif swap and change(f,swap) then
+  -- Echoes fire on the next landed swing, not on changing seals.
+ elseif f.useShock and t>=f.shock and f:spend(325*f.cost) then shock(f)
+ elseif finish and f:spend(425*f.conduit) then hammer(f)
+ elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(565*f.conduit*f.cost) then ground(f)
+ elseif f.exorcism<=t and f:spend(345*f.conduit*f.cost) then
+  holy(f,"Exorcism",505+60*rnd()+.429*f.sp,.429)
+  f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
+ else gcd=.65 end
+ f.gcd=t+gcd
+ local nextAction=f.gcd
+ if f.judge>t then nextAction=min(nextAction,f.judge) end
+ if f.strike>t and f.gcd-t<1 then nextAction=min(nextAction,f.strike) end
+ f:at("action",max(t+.05,nextAction)+(judged and .10 or .03),act)
+end
+function D.start(f)
+ local T,p,O=f.T,f.p,f.O
+ if (p.sets[1673] or 0)>=4 or (p.sets[188] or 0)>=5 then f.onCast=spellcast end
+ f.extra=swing;f.multiplier=multiplier;f.onCrit=critical
+ f.weaponMult=p.mh.two and (1+.02*(T.twohandedWeaponSpecialization or 0)) or 1
+ f.castingRegen=.15*(T.reverence or 0)
+ f.sp=f.sp+p.holy
+ f.improved=1+.03*(T.improvedSeals or 0)
+ f.jotc=O.noCrusader and 0 or 161+(p.equipment[18]==23203 and 33 or 0)
+ f.debuff=40;f.cost=1-.02*(T.benediction or 0);f.conduit=1-.2*(T.holyConduit or 0)
+ f.primary=T.sealOfCommand and O.seal~="righteous" and "command" or "righteous"
+ f.twist=T.unsealedWrath and f.primary=="command" and not O.seal
+ f.useShock=T.holyShock and not O.noShock
+ f.judgementCD=10-(T.improvedJudgement or 0)-((p.sets[2106] or 0)>=5 and .5 or 0)
+ f.judge=O.noCrusader and 0 or 1.5+f.judgementCD
+ f.commandCD,f.echoes,f.echoUntil,f.stacks,f.vengeanceUntil=0,0,0,0,0
+ f.favor,f.gcd,f.hammer,f.strike,f.ground,f.shock,f.consecrate=0,0,0,0,0,0,0
+ f.exorcism=(p.target.mob==8 or p.target.mob==2) and 0 or math.huge
+ if not O.noCrusader then f:spend(90*f.cost) end
+ change(f,f.primary)
+ f:at("main",2.65,swing);f:at("action",2.85,act)
+end

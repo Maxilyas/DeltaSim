@@ -1,0 +1,7 @@
+* -text
+*.lua diff
+*.py diff
+*.go diff
+*.md diff
+*.tga binary
+*.png binary

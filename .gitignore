@@ -1,0 +1,10 @@
+.ref/
+__pycache__/
+*.pyc
+
+*.zip
+.env*
+WTF/
+Logs/
+*.log
+apercus/

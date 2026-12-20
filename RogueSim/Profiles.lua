@@ -1,0 +1,314 @@
+-- Build both sides from the same level-60 rules. Never add gear to sheet totals.
+local db, C = RogueSimCatalog, RogueSimCharacter
+local M = {}
+RogueSimProfiles = M
+
+M.slots = {1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
+M.slotNames = {"Tête","Cou","Épaules","","Torse","Taille","Jambes","Pieds","Poignets","Mains","Anneau 1","Anneau 2","Bijou 1","Bijou 2","Dos","Main droite","Main gauche","Distance"}
+M.mobNames={"Cible générique","Bête","Démon","Draconien","Élémentaire","Géant","Humanoïde","Mécanique","Mort-vivant","Troll"}
+M.races = {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
+local offsets = {Human={0,0},Dwarf={2,-4},NightElf={-3,5},Gnome={-5,3},HighOrderSkyborne={-3,4},Orc={3,-3},Undead={-1,-2},Troll={1,2},WindshaperSkyborne={-4,3}}
+local skills={Axe=1,Mace=3,Sword=5,Dagger=9,Fist=10}
+local kind = {1,2,3,0,5,8,9,10,6,7,11,11,12,12,4,13,13,14}
+M.raid = {markOfTheWild=true,strengthOfEarthTotem=true,windfuryTotem=true,battleShout=true,leaderOfThePack=true,graceOfAirTotem=true,powerWordFortitude=true,greaterBlessingOfKings=true,greaterBlessingOfMight=true}
+M.food = {[274275]=true,[13452]=true,[250335]=true,[247755]=true,[12460]=true,[12451]=true,[8412]=true,[12217]=true,[250072]=true,[250943]=true,[7676]=true}
+M.target = {level=63,armor=3731,sunder=true,curseOfElements=true,curseOfRecklessness=true,giftOfArthas=true}
+M.buffGroups = {
+ {"leaderOfThePack","moonkinAura","campChair"},{"windfuryTotem","flametongueTotem"},
+ {"greaterBlessingOfKings","campFishBowl"},{"markOfTheWild","campEnchantedLute"},
+ {"strengthOfEarthTotem","strengthOfEarthTotem2","campSharpeningWheel"},
+ {"greaterBlessingOfMight","greaterBlessingOfMight2","campLodestone"},
+ {"battleShout","battleShout2"},{"graceOfAirTotem","graceOfAirTotem2"},
+ {"powerWordFortitude","campFirstAidKit"},{"arcaneIntellect","campIncenseCandle"}
+}
+function M.copy(t)
+ if type(t)~="table" then return t end
+ local r={}; for k,v in pairs(t) do r[k]=M.copy(v) end; return r
+end
+function M.raidMode(b,enable)
+ b.buffs=M.copy(enable and M.raid or {})
+ b.consumes=M.copy(enable and M.food or {})
+ b.stones=enable and {[16]=18262,[17]=18262} or {}
+end
+function M.preset(index,raid,race)
+ local x=RogueSimPresets[index]
+ local ip,dp={kind="IP",rank=6},{kind="DP",rank=4}
+ local b={name=x.name,race=race or "Human",gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},talents=C.ParseTalentString(x.code),
+  options={backstab=x.backstab or false,useSnD=not x.noSlice},poisons={mh=x.flip and dp or ip,oh=x.flip and ip or dp}}
+ M.raidMode(b,raid);b.autoRaid=raid;return b
+end
+function M.live(settings,prev)
+ local p=C.Read(settings)
+ local b={name=UnitName("player") or "Actuel",race=p.race=="Scourge" and "Undead" or p.race or "Human",gear=p.equipment,ench=p.allEnchants,suffix=p.suffix,pendingLinks=p.pendingLinks,
+  talents=p.talents,poisons=p.poisons,level=p.level,options={useVanishGarrote=settings.useVanishGarrote},warnings={}}
+ if not p.sources.talents then b.unreadable=true;b.warnings[1]="Talents illisibles. Utilise /rsim talents <code>." end
+ if p.secrets>0 then b.warnings[#b.warnings+1]="Certaines valeurs sont masquées. Relis le personnage hors combat." end
+ if p.talentPoints>0 and p.talentPoints<51 and p.level==60 then b.warnings[#b.warnings+1]=p.talentPoints.."/51 points de talents lus." end
+ if not next(p.poisons) then b.warnings[#b.warnings+1]="Aucun poison lu. Vérifie les deux mains dans Préparation." end
+ if p.level~=60 then b.warnings[#b.warnings+1]="Les calculs sont prévus pour le niveau 60." end
+ M.raidMode(b,false)
+ if not prev then
+  local mh,oh=C.TemporaryEnchants()
+  for id,stone in pairs(db.consumes) do if stone.kind==6 and stone.effect then
+   if mh==stone.effect then b.stones[16]=id end
+   if oh==stone.effect then b.stones[17]=id end
+  end end
+ end
+ if prev then
+  for _,k in ipairs({"consumes","buffs","stones","options"}) do b[k]=prev[k] or {} end
+ end
+ return b
+end
+function M.fits(i,slot)
+ return i and i.kind==kind[slot] and not (slot==16 and i.hand==3 or slot==17 and i.hand==1)
+end
+-- Only occupied, matching equipment slots contribute. A preview replaces one slot.
+function M.setCounts(gear,replaceSlot,replacement)
+ local counts={}
+ for _,slot in ipairs(M.slots) do
+  local id=gear[slot]
+  if slot==replaceSlot then id=replacement end
+  local i=db.items[id]
+  if i and i.set and M.fits(i,slot) then counts[i.set]=(counts[i.set] or 0)+1 end
+ end
+ return counts
+end
+local effectInfo=RogueSimEffectInfo
+function M.rateKey(id,enchant)
+ if enchant then return id==7940 and "e7940" or nil end
+ return effectInfo.rate[id] and id or nil
+end
+function M.partialItem(id)
+ local i=db.items[id]
+ return i and not effectInfo.out[id] and (i.effects or RogueSimItems.unsupportedItems[id]) and (not RogueSimItems.items[id] or effectInfo.rate[id]) or false
+end
+function M.partialEnchant(e)
+ return e and not effectInfo.enchOut[e.id] and (e.proc or RogueSimItems.unsupportedEnchants[e.id]) and (not RogueSimItems.enchants[e.id] or e.id==7940) or false
+end
+function M.enchantFits(e,i)
+ if not i or (e.off or false)~=(i.wt=="OffHand") or i.ranged==4 then return false end
+ for _,k in ipairs(e.types) do if k==i.kind then return true end end
+ return false
+end
+function M.enchant(b,s)
+ local id=b.ench[s]
+ if id then for _,e in ipairs(db.enchants) do if e.id==id and M.enchantFits(e,db.items[b.gear[s]]) then return e end end end
+end
+local subclasses={Axe=0,Mace=4,Sword=7,Fist=13,Dagger=15}
+function M.stoneFits(i,stone)
+ local n=i and subclasses[i.wt]
+ return n and stone and stone.kind==6 and (not stone.mask or math.floor(stone.mask/2^n)%2==1)
+end
+-- Raid defaults are applied only on import, explicit reset or a new weapon.
+function M.prepareHand(b,slot)
+ local hand=slot==16 and "mh" or "oh"
+ local i=db.items[b.gear[slot]]
+ if not i or not subclasses[i.wt] then b.poisons[hand]=nil;b.stones[slot]=nil;return end
+ local instantFirst=b.talents.Mutilate or b.talents.Venom
+ local ip=(slot==16)==(not not instantFirst)
+ b.poisons[hand]=b.poisons[hand] or (ip and {kind="IP",rank=6} or {kind="DP",rank=4})
+ if not b.stones[slot] and M.stoneFits(i,db.consumes[18262]) then b.stones[slot]=18262 end
+end
+function M.prepareRaid(b,enabled,overrides)
+ M.raidMode(b,enabled)
+ b.autoRaid=enabled
+ b.poisons={}
+ if enabled then
+  b.poisons.mh=M.copy(overrides and overrides.poisonMH)
+  b.poisons.oh=M.copy(overrides and overrides.poisonOH)
+  for _,slot in ipairs({16,17}) do
+   b.stones[slot]=nil
+   M.prepareHand(b,slot)
+  end
+ end
+end
+function M.canEquip(gear,s,id)
+ local i=db.items[id]
+ if id and not M.fits(i,s) then return false,"Emplacement incompatible." end
+ if i then
+  local n=0
+  for j,other in pairs(gear) do if j~=s then
+   if i.unique and other==id then return false,"Objet unique déjà équipé." end
+   if i.limit and db.items[other] and i.limit==db.items[other].limit then n=n+1 end
+  end end
+  if n>=(i.quantity or 1) then return false,"Limite de catégorie atteinte." end
+ end
+ return true
+end
+function M.equip(b,s,id)
+ local ok,reason=M.canEquip(b.gear,s,id)
+ if not ok then return false,reason end
+ local i=db.items[id]
+ local prior=db.items[b.gear[s]]
+ local newSlot=not prior or not subclasses[prior.wt]
+ b.gear[s]=id; b.suffix[s]=nil
+ if not M.enchant(b,s) then b.ench[s]=nil end
+ if not M.stoneFits(i,db.consumes[b.stones[s]]) then b.stones[s]=nil end
+ if s==16 or s==17 then
+  local h=s==16 and "mh" or "oh"
+  if not i or not subclasses[i.wt] then b.poisons[h]=nil
+  elseif newSlot and b.autoRaid then M.prepareHand(b,s) end
+ end
+ return true
+end
+function M.points(t,tree)
+ local n=0
+ for j,tr in ipairs(RogueSimData.talentTrees) do if not tree or j==tree then
+  for _,v in ipairs(tr.talents) do n=n+(t[v.key] or 0) end
+ end end
+ return n
+end
+local talents={}
+for _,tr in ipairs(RogueSimData.talentTrees) do for _,v in ipairs(tr.talents) do talents[v.key]=v end end
+function M.validTalents(t)
+ if not t or M.points(t)>51 then return nil,"Maximum de 51 points." end
+ for _,tr in ipairs(RogueSimData.talentTrees) do
+  local spent,last,prior=0,-1,0
+  for _,v in ipairs(tr.talents) do
+   if v.row~=last then prior=spent; last=v.row end
+   local r=t[v.key] or 0
+   if r>v.max or r<0 then return nil,"Rang invalide." end
+   if r>0 and prior<v.row*5 then return nil,v.name.." exige "..v.row*5 .." points dans les rangées précédentes." end
+   local req=talents[RogueSimPrereqs[v.key]]
+   if r>0 and req and (t[req.key] or 0)<req.max then return nil,"Prérequis de "..v.name.." : "..req.name.." au maximum." end
+   spent=spent+r
+  end
+ end
+ return true
+end
+function M.rank(b,t,d)
+ local nextRank=(b.talents[t.key] or 0)+d
+ if nextRank<0 or nextRank>t.max then return false,"Rang hors limites." end
+ local T=M.copy(b.talents);T[t.key]=nextRank>0 and nextRank or nil
+ local ok,msg=M.validTalents(T);if not ok then return false,msg end
+ b.talents=T; b.options.useSnD=nil;b.options.backstab=nil
+ return true
+end
+function M.toggleBuff(b,k)
+ local on=not b.buffs[k]
+ for _,g in ipairs(M.buffGroups) do
+  for _,v in ipairs(g) do if v==k then for _,a in ipairs(g) do b.buffs[a]=nil end end end
+ end
+ b.buffs[k]=on or nil
+end
+function M.toggleFood(b,id)
+ local c=db.consumes[id];local n=0
+ if b.consumes[id] then b.consumes[id]=nil;return true end
+ local remove={}
+ for k in pairs(b.consumes) do
+  local v=db.consumes[k]
+  if (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
+   remove[#remove+1]=k
+  elseif v.kind==11 then n=n+1 end
+ end
+ if c.kind==11 and n>=3 then return false,"Trois élixirs sont déjà sélectionnés." end
+ for _,k in ipairs(remove) do b.consumes[k]=nil end
+ b.consumes[id]=true;return true
+end
+function M.build(b,settings)
+ settings=settings or {}
+ local p={level=60,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
+  talents=M.copy(b.talents),equipment=M.copy(b.gear),enchants={},poisons=M.copy(b.poisons),options=M.copy(b.options),warnings=M.copy(b.warnings or {}),
+  buffs=M.copy(b.buffs),consumes=M.copy(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
+ local function warn(s) p.warnings[#p.warnings+1]=s end
+ p.rates={}
+ local function effect(key,label)
+  if not key then warn(label.." · effet spécial non simulé.");return end
+  local value=settings.rates and settings.rates[key]
+  if value and value>0 then
+   p.rates[key]=value
+   warn(label.." · hypothèse de "..value.." déclenchements/min.")
+  else warn(label.." · effet spécial en attente d’un taux dans Équipement.") end
+ end
+ local s,T=p.stats,p.talents
+ local offset=offsets[b.race]
+ if not offset then warn("Race inconnue. Base humaine utilisée.");offset={0,0} end
+ s.str,s.agi,s.ap=80+offset[1],130+offset[2],100
+ local function add(st,scale)
+  for k,v in pairs(st or {}) do s[k]=(s[k] or 0)+(scale and math.floor(v*scale/10000+0.5) or v) end
+ end
+ local skill,flat={},{}
+ for _,slot in ipairs(M.slots) do
+  local id=b.gear[slot];local i=db.items[id]
+  if i and M.fits(i,slot) then
+   add(i.stats); if i.mobs then add(i.mobs[p.target.mob]) end
+   if i.suffix then
+    local suffix
+    for _,sid in ipairs(i.suffix) do if sid==b.suffix[slot] then suffix=db.suffixes[sid];break end end
+    if suffix then add(suffix.stats,i.points);add(suffix.extra) else warn(i.name.." : suffixe à choisir.") end
+   end
+   for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
+   if M.partialItem(id) then effect(M.rateKey(id),i.name) end
+   local e=M.enchant(b,slot)
+   if e then
+    add(e.stats);flat[slot]=e.flat
+    if slot==16 or slot==17 then p.enchants[slot==16 and "mh" or "oh"]=e.id end
+    if M.partialEnchant(e) then effect(M.rateKey(e.id,true),e.name) end
+   elseif b.ench[slot] then warn("Enchantement inconnu #"..b.ench[slot].." ("..M.slotNames[slot]..").") end
+   local stone=db.consumes[b.stones[slot]]
+   if M.stoneFits(i,stone) then
+    p.stones[slot]=b.stones[slot];add(stone.stats); flat[slot]=(flat[slot] or 0)+(stone.flat or 0)
+   elseif stone then warn(stone.name.." incompatible avec "..i.name..".") end
+  elseif id then warn(M.slotNames[slot].." : objet inconnu #"..id..".") end
+ end
+ for id,n in pairs(p.sets) do
+  for qty,st in pairs(db.sets[id] or {}) do if n>=qty then add(st) end end
+ end
+ if p.target.mob==6 then
+  if (p.sets[161] or 0)>=3 then add({ap=15}) end
+  if (p.sets[261] or 0)>=2 then add({ap=30}) end
+  if (p.sets[2099] or 0)>=4 then add({ap=36}) end
+ end
+ if (p.sets[161] or 0)>=5 then skill[skills.Dagger]=(skill[skills.Dagger] or 0)+1 end
+ if (p.sets[2136] or 0)>=4 then skill[skills.Sword]=(skill[skills.Sword] or 0)+1 end
+ local function weapon(slot)
+  local i=db.items[b.gear[slot]]
+  if not i or not skills[i.wt] or not i.speed or not i.low or not M.fits(i,slot) then return end
+  local mn,mx=i.low,i.high
+  local suf=i.suffix and db.suffixes[b.suffix[slot]]
+  if i.reduced and suf and suf.caster then mn=i.reduced.weaponDamageMin or mn;mx=i.reduced.weaponDamageMax or mx end
+  return {type=i.wt,speed=i.speed,min=mn+(flat[slot] or 0),max=mx+(flat[slot] or 0),skill=skill[skills[i.wt]] or 0}
+ end
+ p.mh,p.oh=weapon(16),weapon(17)
+ if not p.oh then p.poisons.oh=nil end
+ 
+ if not M.validTalents(T) then p.error="Vérifie les points et les prérequis des talents." end
+ if not p.mh then p.error="Choisis une arme en main droite." end
+ if T.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error="Mutilate exige deux dagues." end
+ if p.options.backstab==nil then p.options.backstab=not T.Mutilate and not T.Hemorrhage and T.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
+ if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error="Backstab et Ambush exigent une dague en main droite." end
+ for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
+ for id in pairs(b.consumes) do
+  local x=db.consumes[id]
+  if x then
+   if x.kind==1 then p.potion=x;p.potionID=id
+   elseif x.kind==5 and x.damage then
+    if (id~=13180 and id~=22151) or p.target.mob==8 then p.bomb=x
+    else warn(x.name.." exige une cible morte-vivante.") end
+   elseif id==12450 then p.juju=true
+   elseif x.kind~=12 and x.kind~=5 then add(x.stats) end
+   if x.mobs then add(x.mobs[p.target.mob]) end
+   if x.zone and p.target.zone then
+    for _,z in ipairs(x.zone) do for _,zone in ipairs(z.zoneIds) do if zone==p.target.zone then add(z.stats) end end end
+   end
+  end
+ end
+ p.primaryMult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
+ p.strength=math.floor(s.str*p.primaryMult+1e-8);p.agility=math.floor(s.agi*p.primaryMult+1e-8)
+ p.ap=s.ap+p.strength+p.agility
+ if b.race=="Undead" then
+  p.maxHealth=1523+20+(math.floor((76+(s.sta or 0))*p.primaryMult+1e-8)-20)*15+(s.hp or 0)
+ end
+ local racial=b.race=="Human" and 1 or 0
+ local crit=(s.cr or 0)/14+(T.Malice or 0)+racial
+ p.agiCrit=p.agility*RogueSimData.critPerAgi
+ p.crit=crit+p.agiCrit+(s.crit or 0);p.spellCrit=crit+(s.sc or 0)
+ local hit=(s.hr or 0)/10+(T.Precision or 0)+(b.race=="Dwarf" and 1 or 0)
+ p.hit=hit+(s.hit or 0);p.spellHit=hit+(s.sh or 0)
+ if p.equipment[10]==278264 then p.ohHit=p.hit+2 end
+ p.expertise=(s.er or 0)/10+(T.WeaponExpertise or 0)+(s.exp or 0)
+ p.hasteMult=(1+(s.haste or 0)/1000+(s.speed or 0)/100)*(b.race:find("Skyborne") and 1.02 or 1)
+ p.armorPen=s.arp or 0;p.flatPhysicalDamage=s.phys or 0
+ if p.error then table.insert(p.warnings,1,p.error) end
+ return p
+end

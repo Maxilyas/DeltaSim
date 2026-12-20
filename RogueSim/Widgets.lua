@@ -1,0 +1,328 @@
+-- Reuse regions and clickable areas across page changes.
+local S=RogueSim
+local W,H=1032,694
+local pools,counts={},{}
+local rollPools,rollCounts={},{}
+local function rgb(hex)
+ return tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255
+end
+local pending,hover,activeTip
+local preview,worn
+local doll
+local waiting={}
+local function closeTip()
+ pending=nil
+ if worn then worn:Hide() end
+ if activeTip and (activeTip==preview or not activeTip.IsOwned or activeTip:IsOwned(hover)) then activeTip:Hide() end
+ hover,activeTip=nil,nil
+end
+local function leaveTip(b)
+ if hover==b then closeTip() end
+end
+-- Use the native item renderer, but leave Blizzard's two comparison frames and
+-- their anchors entirely to its comparison manager (including Shift comparison).
+local function itemTooltip(name)
+ local tip=CreateFrame("GameTooltip",name,UIParent,"GameTooltipTemplate")
+ tip.supportsItemComparison=false
+ return tip
+end
+local function attach(t,relative,left)
+ t:ClearAllPoints()
+ t:SetPoint(left and "TOPRIGHT" or "TOPLEFT",relative,left and "TOPLEFT" or "TOPRIGHT",left and -7 or 7,0)
+end
+local function placePair(b)
+ local scale=b:GetEffectiveScale()/UIParent:GetEffectiveScale()
+ local width=UIParent:GetWidth()
+ local before=(b:GetLeft() or 0)*scale
+ local after=width-(b:GetRight() or 0)*scale
+ local left=before>after
+ local near,far=math.max(before,after),math.min(before,after)
+ local a,c=preview:GetWidth()+12,worn:GetWidth()+12
+ local together=near/(a+c)
+ local apart=math.min(near/a,far/c)
+ -- Prefer adjacent tooltips. Split around the button if clamping the pair
+ -- against the screen edge would push one tooltip over the other.
+ local split=together<1 and apart>together
+ local fit=math.min(1,math.max(together,apart),(UIParent:GetHeight()-12)/math.max(1,preview:GetHeight(),worn:GetHeight()))
+ preview:SetScale(fit);worn:SetScale(fit)
+ attach(preview,b,left)
+ if split then attach(worn,b,not left) else attach(worn,preview,left) end
+end
+local function showItem(t,id,link)
+ if link and t.SetHyperlink then return t:SetHyperlink(link) end
+ if t.SetItemByID then return t:SetItemByID(id) end
+ if t.SetHyperlink then return t:SetHyperlink("item:"..id) end
+end
+local function tooltip(b)
+ if not b.tip or not GameTooltip then return end
+ closeTip()
+ local compare=b.slot and b.itemID and S.live.gear[b.slot]
+ local t=GameTooltip
+ if compare then
+  preview=preview or itemTooltip("RogueSimPreviewTooltip")
+  worn=worn or itemTooltip("RogueSimWornTooltip")
+  t=preview
+  t:SetOwner(b,"ANCHOR_NONE");t:SetScale(1);attach(t,b,false)
+ else
+  local left=b.GetCenter and (b:GetCenter() or 0)>UIParent:GetWidth()*.6
+  t:SetOwner(b,left and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
+ end
+ hover,activeTip=b,t
+ if t.ClearLines then t:ClearLines() end
+ local native=false
+ if b.inventory and t.SetInventoryItem then
+  native=pcall(t.SetInventoryItem,t,"player",b.inventory) and (not t.NumLines or t:NumLines()>0)
+ elseif b.itemID then
+  local ready=not C_Item or not C_Item.IsItemDataCachedByID or C_Item.IsItemDataCachedByID(b.itemID)
+  if ready then
+   native=pcall(showItem,t,b.itemID,b.previewLink or b.link) and (not t.NumLines or t:NumLines()>0)
+  elseif C_Item.RequestLoadItemDataByID then
+   pending=b;C_Item.RequestLoadItemDataByID(b.itemID)
+  end
+ elseif b.spellID and t.SetSpellByID then
+  native=pcall(t.SetSpellByID,t,b.spellID) and (not t.NumLines or t:NumLines()>0)
+ end
+ if not native then t:SetText(b.tip,1,1,1,1,true)
+ elseif t.AddLine and b.nativeTip~="" then
+  t:AddLine(" ")
+  for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(line,.72,.84,.93,true) end
+ end
+ t:Show()
+ if compare then
+  worn:SetOwner(b,"ANCHOR_NONE");worn:SetScale(1);attach(worn,t,false)
+  worn:ClearLines()
+  if pcall(worn.SetInventoryItem,worn,"player",b.slot) and worn:NumLines()>0 then
+   worn:AddLine(" ")
+   worn:AddLine("Pièce portée   ·   "..RogueSimProfiles.slotNames[b.slot],.40,.96,.90)
+   worn:Show()
+   placePair(b)
+  else worn:Hide() end
+ end
+end
+local listener=CreateFrame("Frame")
+listener:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+listener:RegisterEvent("ITEM_DATA_LOAD_RESULT")
+listener:SetScript("OnEvent",function(_,_,id,ok)
+ if ok and waiting[id] and doll and doll:IsShown() then
+  waiting[id]=nil
+  doll.key=nil
+  if not S.drawing then S.Draw() end
+ end
+ if ok and pending and pending.itemID==id and pending:IsShown() and pending:IsMouseOver() and
+  (not C_Item or not C_Item.IsItemDataCachedByID or C_Item.IsItemDataCachedByID(id)) then tooltip(pending) end
+end)
+-- Only the client's preview model receives TryOn. The inventory is read-only.
+local function rotate(m)
+ if m.turn and GetCursorPosition then
+  local x=GetCursorPosition()
+  m.angle=m.angle+(x-m.turn)*.014;m.turn=x;m:SetRotation(m.angle)
+ end
+end
+local function newModel(f)
+ local ok,m=pcall(CreateFrame,"DressUpModel",nil,f)
+ if not ok or not m.SetUnit or not m.TryOn then
+  if ok and m and m.Hide then m:Hide() end
+  return f:CreateTexture(nil,"ARTWORK")
+ end
+ doll=m;m.angle=0;m.zoom=0
+ m:EnableMouse(true);m:EnableMouseWheel(true)
+ m:SetScript("OnMouseDown",function(self,button)
+  if button=="RightButton" then self.angle=0;self.zoom=0;self:SetPortraitZoom(0);self:SetRotation(0)
+  elseif GetCursorPosition then self.turn=GetCursorPosition();self:SetScript("OnUpdate",rotate) end
+ end)
+ m:SetScript("OnMouseUp",function(self) self.turn=nil;self:SetScript("OnUpdate",nil) end)
+ m:SetScript("OnHide",function(self) self.key=nil;self.turn=nil;self:SetScript("OnUpdate",nil) end)
+ m:SetScript("OnMouseWheel",function(self,d)
+  self.zoom=math.max(0,math.min(.9,self.zoom+d*.09))
+  self:SetPortraitZoom(self.zoom)
+ end)
+ return m
+end
+local visible={1,3,5,6,7,8,9,10,15,16,17}
+local function dress(m,gear)
+ if m~=doll then
+  m:SetTexture("Interface\\AddOns\\RogueSim\\Art\\shadow.tga");return
+ end
+ local key=""
+ for _,slot in ipairs(visible) do key=key.."/"..(gear[slot] or 0)..":"..(S.live.gear[slot] or 0) end
+ if m.key==key then return end
+ m.key=key;waiting={}
+ if not pcall(m.SetUnit,m,"player") then m.key=nil;return end
+ if m.Dress then pcall(m.Dress,m) end
+ for _,slot in ipairs(visible) do
+  local id=gear[slot]
+  if id~=S.live.gear[slot] then
+   if m.UndressSlot then pcall(m.UndressSlot,m,slot) end
+   if id then
+    local hand=slot==16 and "MAINHANDSLOT" or slot==17 and "SECONDARYHANDSLOT" or nil
+    if C_Item and C_Item.IsItemDataCachedByID and not C_Item.IsItemDataCachedByID(id) and C_Item.RequestLoadItemDataByID then
+     waiting[id]=true;C_Item.RequestLoadItemDataByID(id)
+    end
+    local link
+    if C_Item and C_Item.GetItemInfo then link=select(2,C_Item.GetItemInfo(id)) end
+    pcall(m.TryOn,m,link or ("item:"..id),hand)
+   end
+  end
+ end
+ if m.SetCamDistanceScale then pcall(m.SetCamDistanceScale,m,1.08) end
+ if m.SetRotation then m:SetRotation(m.angle) end
+ if m.SetPortraitZoom then m:SetPortraitZoom(m.zoom) end
+end
+local function create(k,f)
+ if k=="model" then return newModel(f) end
+ if k=="edge" then return f:CreateTexture(nil,"BORDER",nil,3) end
+ if k=="decal" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
+ if k=="art" then return f:CreateTexture(nil,"BORDER") end
+ if k=="badge" then return f:CreateTexture(nil,"ARTWORK",nil,2) end
+ if k=="fill" then return f:CreateTexture(nil,"BACKGROUND") end
+ if k=="label" then return f:CreateFontString(nil,"OVERLAY") end
+ if k=="mini" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
+ if k=="icon" then return f:CreateTexture(nil,"ARTWORK") end
+ if k=="input" then
+  local e=CreateFrame("EditBox",nil,f)
+  e:SetAutoFocus(false);e:SetFont(STANDARD_TEXT_FONT,14,"")
+  e:SetTextColor(1,1,1);e:SetMaxLetters(80)
+  e:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
+  e:SetScript("OnEscapePressed",function(self) self:SetText(self.initial); self:ClearFocus() end)
+  e:SetScript("OnEditFocusGained",function(self) self:HighlightText() end)
+  e:SetScript("OnEditFocusLost",function(self)
+   if self.commit and self.initial~=self:GetText() and not S.drawing then self.commit(self:GetText()); S.Draw() end
+  end)
+  e:SetScript("OnTextChanged",function(self,user)
+   if self.update and user and not S.drawing then self.update(self:GetText());S.Draw() end
+  end)
+  return e
+ end
+ local b=CreateFrame("Button",nil,f)
+ b.rogueSimButton=true
+ b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+ local hi=b:CreateTexture(nil,"HIGHLIGHT");hi:SetAllPoints();hi:SetColorTexture(1,1,1,.09)
+ b:SetScript("OnEnter",tooltip)
+ b:SetScript("OnLeave",leaveTip)
+ b:SetScript("OnHide",leaveTip)
+ b:SetScript("OnClick",function(self,button)
+  if self.itemID and IsModifiedClick and IsModifiedClick() and C_Item and C_Item.GetItemInfo and HandleModifiedItemClick then
+   local _,link=C_Item.GetItemInfo(self.itemID)
+   if (self.link or link) and HandleModifiedItemClick(self.link or link) then return end
+  end
+  local fn=self.action
+  for _,e in ipairs(pools.input or {}) do if e:HasFocus() then e:ClearFocus() end end
+  closeTip()
+  if fn then fn(button);S.Draw() end
+ end)
+ return b
+end
+local function region(k,x,y,w,h,popup)
+ local f,sizes,regions=S.frame,counts,pools
+ if popup then f,sizes,regions=S.rollFrame,rollCounts,rollPools end
+ local n=(sizes[k] or 0)+1;sizes[k]=n
+ regions[k]=regions[k] or {}
+ local v=regions[k][n] or create(k,f);regions[k][n]=v
+ v:ClearAllPoints();v:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y);v:SetSize(w,h);v:Show()
+ return v
+end
+local function widget(v,popup)
+ local z=region(v.k,v.x,v.y,v.w,v.h,popup)
+ if v.k=="fill" or v.k=="badge" or v.k=="edge" then
+  z:SetColorTexture(rgb(v.color))
+  if v.progressBar then S.progressBar=z end
+ elseif v.k=="model" then dress(z,v.gear)
+ elseif v.k=="art" or v.k=="decal" then
+  local asset="Interface\\AddOns\\RogueSim\\Art\\"..v.asset..".tga"
+  if v.file then
+   local ok,set=pcall(z.SetTexture,z,v.file)
+   if not ok or set==false then z:SetTexture(asset) end
+  else z:SetTexture(asset) end
+  if v.crop then z:SetTexCoord(unpack(v.crop)) else z:SetTexCoord(0,1,0,1) end
+  z:SetVertexColor(rgb(v.color or "FFFFFF"))
+ elseif v.k=="label" then
+  z:SetFont(STANDARD_TEXT_FONT,v.size,"");z:SetTextColor(rgb(v.color))
+  z:SetJustifyH(v.align or "LEFT");z:SetJustifyV("MIDDLE");z:SetWordWrap(false)
+  z:SetText(v.text)
+  if v.progress then S.progressText=z end
+ elseif v.k=="hit" then
+  if hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell) then closeTip() end
+  z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip
+ elseif v.k=="icon" or v.k=="mini" then
+  local tex
+  if v.product and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.product) end
+  if (not tex or tex==134400 or tex==0) and v.spell and C_Spell and C_Spell.GetSpellTexture then tex=C_Spell.GetSpellTexture(v.spell) end
+  if (not tex or tex==0 or tex==134400) and v.item and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.item) end
+  if tex==0 or tex==134400 then tex=nil end
+  z:SetTexture(tex or ("Interface\\Icons\\"..(v.icon or "INV_Misc_QuestionMark")))
+  z:SetTexCoord(.07,.93,.07,.93);z:SetDesaturated(v.dim or false)
+ else
+  z.commit=v.fn;z.update=v.update
+  if not z:HasFocus() or z.field~=v.key then
+   if z:HasFocus() then z:ClearFocus() end
+   z.field=v.key;z.initial=v.text;z:SetText(v.text);z:SetCursorPosition(0)
+  end
+ end
+end
+function S.updateProgress(p)
+ if S.progressBar then S.progressBar:SetWidth(math.max(1,988*p)) end
+ if S.progressText then S.progressText:SetText(string.format(S.comparing and "Comparaison    %d %%" or "Calcul en cours    %d %%",math.floor(p*100))) end
+end
+local function paint(recovering)
+ S.progressText=nil;S.progressBar=nil;counts={}
+ local commands=S.layout(recovering)
+ for _,v in ipairs(commands) do widget(v) end
+ for k,p in pairs(pools) do for j=(counts[k] or 0)+1,#p do p[j]:Hide() end end
+end
+function S.Draw()
+ if not S.frame or not S.frame:IsShown() or S.drawing then return end
+ S.drawing=true
+ local ok,err=pcall(paint,false)
+ -- A failed pass may have reused only part of the previous tab. Rebuild the
+ -- navigation alone and hide every unused region before accepting clicks.
+ local recovered=ok or pcall(paint,true)
+ S.drawing=nil
+ S.lastDrawError=err
+ if not ok then
+  if not recovered then S.frame:Hide() end
+  print("|cffff948bRogueSim|r  "..tostring(err))
+ end
+end
+function S.open()
+ if not S.frame then
+  local f=CreateFrame("Frame","RogueSimWindow",UIParent)
+  S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(W,H);f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
+  f:SetClampedToScreen(true);f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart",function(self) self:StartMoving() end)
+  f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
+  f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
+  f:SetScript("OnHide",function() closeTip();S.planner.stop() end)
+  table.insert(UISpecialFrames,"RogueSimWindow")
+ end
+ S.frame:SetScale(math.min(1,(UIParent:GetWidth()-14)/W,(UIParent:GetHeight()-14)/H))
+ S.frame:Show();S.Draw()
+end
+
+-- A separate movable window keeps the game's own group loot UI accessible.
+local function renderRoll(roll)
+ local f=S.rollFrame
+ if not f then
+  f=CreateFrame("Frame","RogueSimLootWindow",UIParent)
+  S.rollFrame=f
+  f:SetFrameStrata("DIALOG");f:SetSize(428,268)
+  f:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-60,-165)
+  f:SetClampedToScreen(true);f:SetMovable(true);f:EnableMouse(true)
+  f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart",function(self) self:StartMoving() end)
+  f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
+ end
+ f:SetScale(math.min(1,(UIParent:GetWidth()-14)/428,(UIParent:GetHeight()-14)/268))
+ rollCounts={}
+ for _,v in ipairs(S.rollLayout(roll)) do widget(v,true) end
+ for k,p in pairs(rollPools) do for j=(rollCounts[k] or 0)+1,#p do p[j]:Hide() end end
+ f:Show()
+end
+function S.paintRoll(roll)
+ if not roll then if S.rollFrame then S.rollFrame:Hide() end;return end
+ local ok,err=pcall(renderRoll,roll)
+ if not ok then
+  if S.rollFrame then S.rollFrame:Hide() end
+  if S.rollError~=err then print("|cffff948bRogueSim|r "..tostring(err)) end
+ end
+ S.rollError=err
+end

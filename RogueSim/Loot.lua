@@ -1,0 +1,413 @@
+-- Read-only inspection of bag and loot links. Never acts on a roll or an inventory slot.
+local S,M,C,db=RogueSim,RogueSimProfiles,RogueSimCharacter,RogueSimCatalog
+local L={bags={},bank={},recent={},rolls={},source=1}
+S.loot=L
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function now() return GetTime and GetTime() or time() end
+local function safe(f,...)
+ if type(f)~="function" then return nil end
+ local ok,v=pcall(f,...)
+ if ok and not (issecretvalue and issecretvalue(v)) then return v end
+ return nil
+end
+local function visible()
+ return S.tab==7 and S.frame and S.frame:IsShown()
+end
+function L.draw()
+ if S.paintRoll then S.paintRoll(L.active) end
+ if visible() then S.Draw() end
+end
+local function stopItem(item)
+ if item and S.comparing==item then S.stop() end
+end
+function L.invalidate()
+ if S.planner then S.planner.invalidate() end
+ if S.auto and S.auto.keep() then return end
+ if S.auto then S.auto.reset() end
+ for _,list in ipairs({L.bags,L.bank,L.recent}) do for _,v in ipairs(list) do v.result=nil end end
+ for _,r in ipairs(L.rolls) do if r.item then r.item.result=nil end end
+ if L.active and S.paintRoll then S.paintRoll(nil) end
+end
+function L.parse(link,title)
+ local id,enchant,suffix=C.LinkParts(link,title)
+ local i=db.items[id]
+ if not i then return end
+ local slots={}
+ for _,s in ipairs(M.slots) do if M.fits(i,s) then slots[#slots+1]=s end end
+ if #slots==0 then return end
+ -- Links keep their actual enchant for WoW. The simulation always uses the worn slot.
+ local key=id.."/"..(suffix or 0)
+ return {id=id,icon=i.icon,link=link,ench=enchant,suffix=suffix,slots=slots,info=i,
+  name=link:match("|h%[(.-)%]|h") or (suffix and i.name.." "..db.suffixes[suffix].name) or safe(C_Item and C_Item.GetItemNameByID,id) or i.name,
+  key=key,result=S.auto and S.auto.cached(key)}
+end
+local function containers(bank)
+ local list={}
+ local function add(id,name)
+  if type(id)=="number" then list[#list+1]={id=id,name=name} end
+ end
+ if not bank then
+  for i=0,NUM_BAG_SLOTS or 4 do add(i,i==0 and "Sac à dos" or "Sac "..i) end
+ elseif L.bankOpen then
+  local ids=Enum and Enum.BagIndex or {}
+  if ids.CharacterBankTab_1 then
+   for i=1,9 do add(ids["CharacterBankTab_"..i],"Banque "..i) end
+   for i=1,9 do add(ids["AccountBankTab_"..i],"Compte "..i) end
+  else
+   add(BANK_CONTAINER or -1,"Banque")
+   for i=1,NUM_BANKBAGSLOTS or 7 do add((NUM_BAG_SLOTS or 4)+i,"Banque "..i) end
+  end
+ end
+ return list
+end
+-- Publish a complete snapshot only. A bank scan can span many frames.
+function L.scanBags(afterLoad,bank,yieldScan)
+ if combat() then return end
+ local api=C_Container or {}
+ local slots=api.GetContainerNumSlots or GetContainerNumSlots
+ local links=api.GetContainerItemLink or GetContainerItemLink
+ local list,old,waiting={},{},{}
+ for _,v in ipairs(bank and L.bank or L.bags) do old[v.where]=v end
+ local found=false
+ for _,container in ipairs(containers(bank)) do
+  local bag=container.id
+  for slot=1,safe(slots,bag) or 0 do
+   if yieldScan then yieldScan() end
+   local link=safe(links,bag,slot)
+   if not link then
+    local info=safe(api.GetContainerItemInfo,bag,slot)
+    if type(info)=="table" then link=info.hyperlink end
+    local id=safe(api.GetContainerItemID,bag,slot) or (type(info)=="table" and info.itemID)
+    if not link and db.items[id] and not waiting[id] then waiting[id]=true end
+   end
+   local where=bag.."/"..slot
+   local prior=old[where]
+   local v=prior and prior.link==link and (prior.suffix or not prior.info.suffix) and prior or L.parse(link)
+   if v and prior and prior.link==link and prior.key==v.key then v=prior end
+   if v then
+    if v.info.suffix and not v.suffix then waiting[v.id]=true end
+    v.where=where;v.origin=container.name.."   ·   case "..slot
+    if L.pick==v then found=true end
+    list[#list+1]=v
+   end
+  end
+ end
+ if S.planner then S.planner.inventory(list,bank) end
+ if bank then L.bank=list;L.bankWaiting=waiting else L.bags=list;L.waiting=waiting end
+ if L.source==(bank and 3 or 1) and not found then stopItem(L.pick);L.pick=nil end
+ if not yieldScan and S.auto then S.auto.collect() end
+ if not afterLoad then
+  for id in pairs(waiting) do safe(C_Item and C_Item.RequestLoadItemDataByID,id) end
+ end
+end
+local function record(item,origin,roll)
+ item.origin=origin;item.roll=roll
+ if S.insights and origin~="Lien" then S.insights.alert(item) end
+ for j,old in ipairs(L.recent) do
+  if old.key==item.key and old.ench==item.ench and not old.roll then
+   if not roll and origin=="Butin" then return old end
+   if L.pick==old then stopItem(old);L.pick=item end
+   table.remove(L.recent,j);break
+  elseif old.link==item.link and old.roll and not roll then return old end
+ end
+ table.insert(L.recent,1,item)
+ if S.auto then S.auto.collect() end
+ if #L.recent>30 then
+  for j=#L.recent,1,-1 do
+   local old=L.recent[j]
+   if not old.roll and old~=L.pick then table.remove(L.recent,j);break end
+  end
+ end
+ return item
+end
+function L.baseline()
+ -- Always compare to what is worn, even when the simulator has unsaved equipment edits.
+ local b=M.copy(S.sheet)
+ for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(S.live[key]) end
+ b.pendingLinks=M.copy(S.live.pendingLinks)
+ b.race=S.live.race
+ return b
+end
+local function swap(b,v,slot,enchant)
+ local ok,err=M.equip(b,slot,v.id)
+ if not ok then return err end
+ b.suffix[slot]=v.suffix
+ b.ench[slot]=enchant
+ if enchant and not M.enchant(b,slot) then return "Enchantement incompatible" end
+end
+L.swap=swap
+-- Explain conditional stats on either side using the target of this simulation.
+local function mobNotes(old,new,target)
+ if old==new or not ((old and old.mobs) or new.mobs) then return end
+ local lines={}
+ local function describe(i,label)
+  if not i or not i.mobs then return end
+  for mob=1,8 do
+   local st=i.mobs[mob]
+   if st and (st.ap or st.sp) then
+    local bonus=st.ap and "+"..st.ap.." PA" or ""
+    if st.sp then bonus=bonus..(st.ap and ", " or "").."+"..st.sp.." dégâts des sorts" end
+    lines[#lines+1]=label.."   ·   "..M.mobNames[mob+1].."   ·   "..bonus..(target.mob==mob and " (actif)" or " (inactif)")
+   end
+  end
+ end
+ describe(old,"Équipé")
+ describe(new,"Objet testé")
+ if #lines>0 then return lines end
+end
+L.mobNotes=mobNotes
+function L.plan(item)
+ local b=L.baseline()
+ local ref=M.build(b,RogueSimDB)
+ local r={rows={},notes={}}
+ if S.live.level~=60 then r.error="Niveau 60 requis."
+ elseif b.needsTalents and not next(b.talents) then r.error="Renseigne tes talents dans la fiche."
+ elseif ref.error then r.error=ref.error end
+ if item.info.suffix and not item.suffix then
+  r.error="Suffixe du butin illisible."
+ end
+ if r.error then return r end
+ local jobs={ref}
+ local seen={}
+ local function warnings(p)
+  if S.ep then return end
+  for _,w in ipairs(p.warnings) do if not seen[w] then seen[w]=true;r.notes[#r.notes+1]=w end end
+ end
+ warnings(ref)
+ for _,slot in ipairs(item.slots) do
+  local z=M.copy(b)
+  local row={slot=slot,old=b.gear[slot]}
+  r.rows[#r.rows+1]=row
+  local enchant=row.old and b.ench[slot]
+  local worn=db.items[row.old]
+  if worn and worn.suffix and not b.suffix[slot] then
+   row.error="Suffixe porté illisible"
+  elseif b.pendingLinks and b.pendingLinks[slot] then
+   row.error="Enchantement en attente"
+  elseif enchant and not M.enchant(b,slot) then
+   row.error="Enchantement inconnu"
+  else
+   row.error=swap(z,item,slot,enchant)
+  end
+  if not row.error then
+   local p=M.build(z,RogueSimDB)
+   row.error=p.error
+   if not row.error then
+    row.details=S.insights.explain(ref,p,row.old,item.id)
+    row.mobNotes=mobNotes(worn,item.info,ref.target)
+    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
+    row.ench=z.ench[slot]
+    row.enchantName=(M.enchant(z,slot) or {}).name
+    row.index=#jobs+1;jobs[row.index]=p
+    warnings(p)
+   end
+  end
+ end
+ return r,jobs
+end
+local function average(result,n)
+ if n==result.iterations then return result.dps end
+ local total=0
+ for j=1,n do total=total+result.samples[j] end
+ return total/n
+end
+function L.score(r,results,count,n)
+  r.n=count;r.preview=count<n;r.dps=average(results[1],count);r.best=nil
+  for _,row in ipairs(r.rows) do
+   if row.index then
+    local replacement=results[row.index]
+    row.dps=average(replacement,count)
+    row.delta,row.margin=S.pairedDiff(results[1].samples,replacement.samples,count)
+    if #results==3 then row.margin=row.margin*2.242/1.96 end
+    row.percent=100*row.delta/math.max(.01,r.dps)
+    if not r.best or row.delta>r.best.delta then r.best=row end
+   end
+  end
+end
+function L.calculate(item,n)
+ if not item or combat() or not RogueSimDB then return end
+ if (not S.live or S.stale) and not S.read() then return end
+ local extend=n>60 and item.result and item.result.n==60
+ if S.comparing==item then S.stop() end
+ local r,jobs=L.plan(item)
+ item.result=r
+ if S.ep and jobs then S.ep.scoreLoot(r,jobs);jobs=nil end
+ if not jobs or #jobs==1 then
+  if S.auto then S.auto.publish(item,r) end
+  L.draw();return
+ end
+ if S.busy then S.stop() end
+ if item.roll then item.roll.fresh=nil end
+ local function display(results,count)
+  L.score(r,results,count,n)
+  if S.auto then S.auto.publish(item,r) end
+  L.draw()
+ end
+ S.runSeries(jobs,n,extend and 60 or 12,display,display,item)
+ L.draw()
+end
+function L.select(item)
+ if not item then return end
+ S.message=nil
+ L.pick=item
+ if item.roll and not item.roll.closed and RogueSimDB.lootPopup~=false then L.active=item.roll end
+ if not item.result or item.result.interrupted or (item.result.preview and S.comparing~=item) then
+  L.calculate(item,60)
+ else L.draw() end
+end
+function L.setSource(source)
+ L.source=source;L.pick=nil;S.resetList();S.message=nil
+ if source==1 then L.scanBags() elseif source==3 and S.auto then S.auto.scanBank() end
+end
+function L.open(source,link,entry)
+ L.setSource(source)
+ S.tab=7;S.editSlot=nil
+ if link then
+  local item=L.parse(link)
+  if item then entry=record(item,"Lien") else S.message="Objet absent du catalogue ou lien invalide." end
+ end
+ if not entry and not link and source==2 then entry=L.active and L.active.item or L.recent[1] end
+ if entry then L.select(entry) end
+ S.open()
+end
+function L.tryOn(row)
+ local v=L.pick
+ if not v or not v.result or row.error or not row.index then return end
+ local b=M.copy(S.sheet)
+ local err=swap(b,v,row.slot,row.ench)
+ if err then S.message=err;return end
+ local p=M.build(b,RogueSimDB)
+ if p.error then S.message=p.error;return end
+ S.replace(b);S.tab=1;S.editSlot=nil
+ S.simulate(false,true,true)
+end
+-- Watch rolls without hooking, reparenting or pressing any of the game's buttons.
+local events=CreateFrame("Frame")
+local update
+local function schedule()
+ events:SetScript("OnUpdate",update)
+end
+local function find(id)
+ for i,r in ipairs(L.rolls) do if r.id==id then return r,i end end
+end
+local function finish(i)
+ local r=table.remove(L.rolls,i)
+ if r==L.active then L.active=nil end
+ if r.item then
+  r.item.roll=nil;r.item.origin="Jet terminé"
+  if not (visible() and L.pick==r.item) then stopItem(r.item) end
+ end
+end
+local function addRoll(id,ms)
+ if not id or find(id) then return end
+ local r={id=id,expires=now()+((ms and ms>0) and ms or 60000)/1000}
+ L.rolls[#L.rolls+1]=r
+ schedule()
+end
+function L.available()
+ local list,index={},1
+ for _,r in ipairs(L.rolls) do
+  if r.item and not r.closed then
+   list[#list+1]=r
+   if r==L.active then index=#list end
+  end
+ end
+ return list,index
+end
+local function choose()
+ if combat() or not RogueSimDB or RogueSimDB.lootPopup==false then
+  L.active=nil;L.draw();return
+ end
+ local list,index=L.available()
+ L.active=list[index]
+ if L.active and not L.active.item.result and (not S.busy or L.active.fresh) then
+  L.active.fresh=nil
+  L.calculate(L.active.item,60)
+ end
+ L.draw()
+end
+function L.nextRoll(dir)
+ local list,index=L.available()
+ if #list==0 then return end
+ L.active=list[(index-1+dir)%#list+1]
+ L.active.fresh=true
+ if L.active.item.result and L.active.item.result.interrupted then L.active.item.result=nil end
+ choose()
+end
+function L.dismiss()
+ if L.active then
+  local r=L.active
+  r.closed=true;L.active=nil
+  if not (visible() and L.pick==r.item) then stopItem(r.item) end
+ end
+ choose()
+end
+function L.togglePopup()
+ RogueSimDB.lootPopup=RogueSimDB.lootPopup==false
+ if not RogueSimDB.lootPopup and L.active and L.pick~=L.active.item then stopItem(L.active.item) end
+ choose()
+end
+local elapsed=0
+update=function(self,dt)
+ elapsed=elapsed+dt
+ if elapsed<.15 then return end
+ elapsed=0
+ local changed=false
+ if combat() then self:SetScript("OnUpdate",nil);return end
+ for j=#L.rolls,1,-1 do
+  local r=L.rolls[j]
+  local left=safe(GetLootRollTimeLeft,r.id)
+  if left and left>0 then r.expires=math.min(r.expires,now()+left/1000) end
+  local seconds=math.ceil(r.expires-now())
+  if seconds<=0 or (left==0 and r.item) then
+   finish(j);changed=true
+  else
+   if r.seconds~=seconds and r==L.active then changed=true end
+   r.seconds=seconds
+   if not r.item then
+    local link=safe(GetLootRollItemLink,r.id)
+    if link and C.LinkParts(link) then
+     local item=L.parse(link)
+     if item then
+      r.item=record(item,"Jet en cours",r);r.fresh=true;changed=true
+     else finish(j) end
+    end
+   end
+  end
+ end
+ if changed or (L.active and not L.active.item.result and not S.busy) or (not L.active and L.resume) then choose() end
+ L.resume=nil
+ if #L.rolls==0 then self:SetScript("OnUpdate",nil) end
+end
+local function scanLoot()
+ for slot=1,safe(GetNumLootItems) or 0 do
+  local item=L.parse(safe(GetLootSlotLink,slot))
+  if item then record(item,"Butin") end
+ end
+ if visible() and L.source==2 then S.Draw() end
+end
+for _,event in ipairs({"PLAYER_ENTERING_WORLD","BAG_UPDATE_DELAYED","LOOT_READY","LOOT_OPENED",
+ "START_LOOT_ROLL","CANCEL_LOOT_ROLL","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ITEM_DATA_LOAD_RESULT"}) do
+ events:RegisterEvent(event)
+end
+events:SetScript("OnEvent",function(_,event,id,ms)
+ if not S.supported() then return end
+ if event=="START_LOOT_ROLL" then addRoll(id,ms)
+ elseif event=="CANCEL_LOOT_ROLL" then
+  local r,j=find(id)
+  if r then finish(j);choose() end
+ elseif event=="PLAYER_REGEN_DISABLED" then
+  events:SetScript("OnUpdate",nil)
+  if L.active and L.active.item.result and (not L.active.item.result.n or L.active.item.result.preview) then L.active.item.result=nil end
+  L.active=nil;S.paintRoll(nil)
+ elseif not combat() then
+  if event=="PLAYER_ENTERING_WORLD" or event=="PLAYER_REGEN_ENABLED" then
+   local ids=safe(GetActiveLootRollIDs)
+   if type(ids)=="table" then for _,k in ipairs(ids) do addRoll(k,safe(GetLootRollTimeLeft,k)) end end
+   if #L.rolls>0 then L.resume=true;schedule() end
+  elseif event=="LOOT_READY" or event=="LOOT_OPENED" then scanLoot()
+  elseif not RogueSimDB.lootAuto and visible() and L.source==1 and (event=="BAG_UPDATE_DELAYED" or (L.waiting and L.waiting[id] and ms)) then
+   L.scanBags(event=="ITEM_DATA_LOAD_RESULT");S.Draw()
+  end
+ end
+end)
