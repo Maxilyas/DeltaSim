@@ -146,6 +146,12 @@ Le détail par technique des profils Marque de mort montrait 40,7 applications d
 - Le rendu Windows sélectionne les boutons de préparation selon leur libellé. Cela rétablit le contrôle visuel du retour sur la fiche après avoir retiré tous les buffs, même après le déplacement des onglets.
 - L’archive compte 95 fichiers. Sa somme SHA-256 est `a28b87202ba138578233b4d41269f6de2c3d6016a0473302f3cc290d5fbcfdcb`. Une seconde fabrication à partir des fichiers du dépôt, sans les sources de WoWSims, a produit les mêmes octets. Le test de retour arrière a réussi après une interruption simulée. La mise à jour depuis la 0.13 a ensuite remplacé ou ajouté 32 fichiers. Les 95 fichiers installés ont été vérifiés. L’essai réel dans Forever reste à faire.
 
+### 20 décembre 2026 • travail partagé après la 0.18.0
+
+- [Tableau Claude et Codex](COLLABORATION.md). Premier chantier simultané sur le Chasseur mêlée et sur la lisibilité des petits gains de DPS.
+- Le test multicible accepte un seul profil tout en conservant son témoin à une cible. Une exécution partielle ne peut pas écraser le rapport complet. Les six cas de Survie mêlée ont été rejoués sur 1 000 combats chacun. Les 24 traces supplémentaires de WoWSims sont résumées dans F1.
+- Les changements concernent la coordination et les outils de test. L’addon installé et le ZIP 0.18.0 restent inchangés.
+
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

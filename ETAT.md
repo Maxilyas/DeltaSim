@@ -45,11 +45,13 @@ Corrections de moteur depuis la reprise, toutes relevées dans le code, les donn
 
 ## Ce qui reste à faire
 
+[Répartition entre Claude et Codex](COLLABORATION.md) · [F1, Chasseur](COLLABORATION.md#f1) · [C1, butin](COLLABORATION.md#c1)
+
 Par ordre de priorité. Chaque point donne la mesure qui le justifie et par où commencer.
 
 <!-- taches:debut -->
 1. **Essai sur le client.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier Tenue avec une banque réelle, le seuil de confort pendant 200 combats et les vues Combat et Bilan. Comparer les dégâts personnels et du familier au compteur Blizzard après un combat. Tester la lecture des valeurs protégées et les identifiants de session. Le Chasseur hybride réévalue ses priorités toutes les 150 à 350 ms de combat simulé. Le rendu Windows raccourcit trois libellés dans Améliorer, dont Forceful Rugged Armor Kit. Vérifier la lisibilité et le détail au survol dans le client.
-2. **Chasseur mêlée à plusieurs cibles**, −1,1 % à deux cibles, −3,4 % à huit. La référence y lance 1,5 Salve par combat contre 1, et sa cadence du Piège explosif n’a pas été relevée. `RS_DETAILS=sv_melee python tests/multi_check.py --mana`, puis `TRACE_TARGETS=8 ../bin/trace sv_melee melee "] Casting"`.
+2. **Chasseur mêlée à plusieurs cibles**, −1,1 % à deux cibles, −3,4 % à huit. Sur 24 traces à huit cibles, la référence lance 35 Salves et pose 48 pièges explosifs. Le modèle lance une seule Salve par combat en moyenne. Examiner [les décisions autour de 30 secondes](COLLABORATION.md#f1) et rejouer `python tests/multi_check.py --profile sv_melee --samples 1000 --details`.
 3. **Familiers.** Familles sans Griffe à −1,5 % sur la part du familier (0,8 % d’attaques en moins, 0,6 % de dégâts par attaque en moins), Chien du Magma à −5 % (Souffle de lave 18 % trop faible par lancer). Maîtrise des bêtes en Phase 1 à −0,8 % : les faucons y font 9 % de moins que la référence. `python tests/pets.py`, puis comparer `Actions` de `tests/pet_refs.json`.
 4. **Combats courts.** Hybride 45 s à +1,6 %, Horion 45 s à +1,2 %. Deux causes relevées et non portées : le Piège d’immolation s’arme en 0,8 à 1,6 s dans la référence (un tick de trop sur 45 s chez nous), et un tir encore en vol à la fin du combat n’y compte pas (0,3 s de trajet).
 5. **Chasseur mêlée à une cible**, −0,4 à −0,9 % : 14,6 Morsures de la mangouste contre 15,2 et 13,1 Coupures d’ailes contre 12,3, donc une répartition du mana légèrement différente ; changement d’arme +6,1 DPS contre +9,3.

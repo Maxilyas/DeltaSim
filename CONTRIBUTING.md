@@ -2,6 +2,8 @@
 
 Le [dépôt DeltaSim](https://github.com/Maxilyas/DeltaSim) contient les sources de l’addon, les données générées, les références de simulation, les tests et la documentation. Une seule copie de travail par machine suffit. Le dossier `Interface/AddOns/RogueSim` reçoit le résultat testé.
 
+Pour travailler à plusieurs, consulter [les tâches de Claude et Codex](COLLABORATION.md) et le modèle de passation en fin de page.
+
 ## Reprendre un chantier
 
 1. Lire [l’état des lieux](ETAT.md) et les dernières entrées du [journal](ROADMAP.md). Vérifier sur GitHub si une branche traite déjà le sujet.

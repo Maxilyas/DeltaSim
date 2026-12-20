@@ -1,10 +1,10 @@
 """Several identical targets: Lua model vs WoWSims Forever, from tests/multi_refs.json and tests/reference_multi.json."""
-import json,os,statistics,sys
+import argparse,json,os,statistics
 from pathlib import Path
 import modules
 import check
 
-def mana(n):
+def mana(n,profile=None):
     data=json.loads(Path("tests/multi_refs.json").read_text(encoding="utf-8"))
     rows=[]
     for token in ("HUNTER","PALADIN"):
@@ -13,6 +13,7 @@ def mana(n):
         M,E=g.RogueSimProfiles,g.RogueSimEngine
         presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
         for x in data:
+            if profile is not None and x["Name"]!=profile:continue
             if bool(x["Pet"])!=(token=="HUNTER"):continue
             b=M.preset(presets[x["Name"],"pre"],True,"Human")
             target=dict(M.copy(M.target).items())
@@ -25,13 +26,14 @@ def mana(n):
                 reference={k:v for k,v in sorted(x["Actions"].items()) if v[1]>0}))
     return rows
 
-def rogue(n):
+def rogue(n,profile=None):
     data=json.loads(Path("tests/reference_multi.json").read_text(encoding="utf-8"))
     builds=json.loads(Path("tests/builds.json").read_text(encoding="utf-8"))
     index={b["Name"]:i+1 for i,b in enumerate(builds)}
     l=check.runtime();g=l.globals();M=g.RogueSimProfiles
     rows=[]
     for x in data:
+        if profile is not None and x["Name"]!=profile:continue
         b=M.preset(index[x["Name"]],True)
         target=dict(M.copy(M.target).items())
         if x["Targets"]>1:target["count"]=x["Targets"]
@@ -57,18 +59,31 @@ def report(rows):
     return rows
 
 if __name__=="__main__":
-    n=int(os.getenv("RS_SAMPLES",1000 if "--save" in sys.argv else 200))
+    parser=argparse.ArgumentParser(description=__doc__)
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--mana",action="store_true",help="Hunter and Paladin only")
+    group.add_argument("--rogue",action="store_true",help="Rogue only")
+    parser.add_argument("--profile",help="Replay just one build, e.g. sv_melee, including its single-target control")
+    parser.add_argument("--samples",type=int,default=os.getenv("RS_SAMPLES"),help="Lua fights per case")
+    parser.add_argument("--details",action="store_true",help="Print action counts and DPS")
+    parser.add_argument("--save",action="store_true",help="Update the full 63-case report")
+    args=parser.parse_args()
+    n=args.samples if args.samples is not None else (1000 if args.save else 200)
+    if n<1:parser.error("--samples must be positive")
+    if args.save and (args.profile is not None or args.mana or args.rogue or n!=1000):
+        parser.error("--save requires all profiles at 1000 samples")
     rows=[]
-    if "--mana" not in sys.argv:rows+=rogue(n)
-    if "--rogue" not in sys.argv:rows+=mana(n)
+    if not args.mana:rows+=rogue(n,args.profile)
+    if not args.rogue:rows+=mana(n,args.profile)
+    if not rows:parser.error("No cases for this profile and class selection")
     report(rows)
-    detail=os.getenv("RS_DETAILS")
+    detail="all" if args.details else os.getenv("RS_DETAILS")
     if detail:
         for r in rows:
             if r["targets"]>1 and detail in (r["name"],"all"):
                 print(r["token"],r["name"],r["targets"])
                 print("  lua",{k:[round(v[0],1),round(v[1],1)] for k,v in r["actions"].items()})
                 print("  ref",{k:[round(v[0],1),round(v[1],1)] for k,v in r["reference"].items()})
-    if "--save" in sys.argv:
+    if args.save:
         assert n==1000 and all(r["wowN"]==1000 for r in rows) and len(rows)==63
         Path("tests/multi_results.json").write_text(json.dumps(rows,indent=2,ensure_ascii=False),encoding="utf-8")

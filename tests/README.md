@@ -145,6 +145,8 @@ Le générateur `tools/sources.py` lit la base de WoWSims Forever et les quantit
 
 `tests/multi_check.py` compare 63 cas de 1 à 8 cibles à `tests/multi_refs.json` et `tests/reference_multi.json`, sur 1 000 combats avec `--save`, et écrit `tests/multi_results.json` pour le rapport. `RS_DETAILS=<profil>` affiche les techniques des deux moteurs côte à côte.
 
+Pour isoler un profil sans réécrire les mesures partagées, exécuter `python tests/multi_check.py --profile sv_melee --samples 1000 --details`. Le témoin à une cible est inclus. L’option `--details` détaille les techniques en multicible. Les options `--profile`, `--mana` et `--rogue` sont incompatibles avec `--save`. Les variables `RS_SAMPLES` et `RS_DETAILS` restent disponibles. Voir [la fiche F1](../COLLABORATION.md#f1) pour reproduire les traces Go.
+
 Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.
 
 ## Outils de diagnostic
