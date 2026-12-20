@@ -130,8 +130,9 @@ end
 local function hammer(f)
  local cast=max(0,1-.2*(f.T.championOfTheLight or 0))
  f.hammer=f.t+cast+6
- -- 474 to 522 at level 60.
- f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",474+48*rnd()+.429*s.sp,.429,"undodgeable") end)
+ -- 474 to 522 at level 60. A ranged hit: Conviction's crit misses it, as it does Judgement of
+ -- Righteousness (talents_retribution.go, EV-0249).
+ f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",474+48*rnd()+.429*s.sp,.429,"undodgeable",-2*(s.T.conviction or 0)) end)
 end
 -- holy_shock.apl: Divine Favor goes out as soon as Holy Shock is off cooldown, paid for or not,
 -- and waits for the next Holy Shock.
@@ -199,7 +200,8 @@ local function act(f)
  elseif f.judge>t and f.judge<=window and f.sealUntil>f.judge and f.mana>=91*f.cost then idle=true
  elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(ground565) then ground(f)
  elseif f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=ground565 then idle=true
- elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f)
+ -- Hammer of Wrath starts a global cooldown of 1 s (spell 24239).
+ elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f);gcd=1
  elseif need and realism and change(f,swap or f.primary) then
   -- Refresh before the next swing.
  elseif realism and t>=f.strike and f:spend(20*f.cost) then strike(f)
@@ -209,7 +211,7 @@ local function act(f)
  elseif f.useShock and t>=f.shock and shock(f) then
   -- Cast.
  elseif f.useShock and f.shock<=window and f.shock>t and f.mana>=325*f.cost then idle=true
- elseif finish and f:spend(425*f.conduit) then hammer(f)
+ elseif finish and f:spend(425*f.conduit) then hammer(f);gcd=1
  elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(ground565) then ground(f)
  elseif not f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=.10*f.p.mana and f.mana>=ground565 then idle=true
  elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then

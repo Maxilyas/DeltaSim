@@ -14,6 +14,9 @@ the place in the reference each rule comes from (revision in RogueSim/Catalog.lu
 3. A rotation with nothing it can pay for looks again after a reaction time drawn between 150 and 350 ms
    (core/gcd.go), not on a fixed 250 ms grid. With the phase 1 set's Judgement every 7.5 s, the grid put
    a seal's 30 s end at the very instant a Judgement came up and that Judgement was lost.
+4. Hammer of Wrath starts a global cooldown of 1 s (spell 24239) and, as a ranged hit, goes without
+   Conviction's crit like Judgement of Righteousness (paladin/talents_retribution.go, EV-0249). With
+   1.5 s after each of its two casts, a 45 s fight lost its fifth Holy Strike.
 """
 import json,statistics,sys
 from pathlib import Path
@@ -104,9 +107,18 @@ def main():
         strike=100*(r.abilities["Holy Strike"].dps/x["Actions"]["10333"][1]-1)
         assert abs(strike)<1.2,(gear,"Holy Strike against the reference",strike)
     assert all(abs(e)<1 for e in errors.values()),errors
+    # 4. Hammer of Wrath over 45 s fights.
+    M=g.RogueSimProfiles
+    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    short=M.build(M.preset(presets["unsealed_wrath","pre"],True,"Human"),vm.table_from(dict(duration=45,durationVariation=0)))
+    r=g.RogueSimEngine.Run(short,1500,12345)
+    strikes,hammer=r.abilities["Holy Strike"].casts,r.abilities["Hammer of Wrath"]
+    assert strikes>4.7,("Holy Strikes in a 45 s fight, 4.89 in the reference",strikes)
+    assert abs(hammer.casts-2)<.05 and hammer.crits/hammer.casts<.20,("Hammer of Wrath's crit share, 16.5 % in the reference",hammer.crits/hammer.casts)
+    report.append("45 s: %.2f Holy Strikes a fight, Hammer of Wrath crits %.1f %% of the time"%(strikes,100*hammer.crits/hammer.casts))
     for line in report:print(line)
     print("gap to WoWSims at 600 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
-    print("Retribution judgements, Holy Strike and out-of-mana looks OK")
+    print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")
 
 if __name__=="__main__":
     main()
