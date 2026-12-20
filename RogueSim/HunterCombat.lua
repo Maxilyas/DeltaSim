@@ -37,11 +37,6 @@ local function shoot(f)
  if not f.melee and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
  if not f.melee then
   local delay=f.p.bow.speed/haste(f)
-  if f.weave then
-   -- Hybrid preset: skip 10% of openings and cover 8.2 yards at run speed.
-   f.takeWindow=rnd()>=.10
-   f.runIn=max(f.runIn,f.t+8.2/7)
-  end
   f:at("shoot",f.t+delay,shoot)
  end
 end
@@ -141,7 +136,10 @@ local function extra(f,name,bonus)
 end
 local function melee(f,off)
  local w=off and f.p.oh or f.p.mh
- local strike=not off and f.raptor<=f.t and f:spend(100*f.meleeCost)
+ -- The weave arms Raptor Strike at a look of its rotation; the next main-hand swing takes it.
+ local armed=not f.weave or f.raptorQueued
+ if not off then f.raptorQueued=false end
+ local strike=not off and armed and f.raptor<=f.t and f:spend(100*f.meleeCost)
  local dmg
  if strike then
   f.raptor=f.t+6
@@ -179,37 +177,55 @@ local function explosive(f)
   end)
  end)
 end
+-- Resourcefulness lowers the cost of traps, Survivalist's Discipline their shared cooldown.
+local function trapTimes(f)
+ local T=f.T
+ return 1-.30*(T.resourcefulness or 0),30*(1-.20*(T.survivalistsDiscipline or 0))-((f.p.sets[2101] or 0)>=3 and 3 or 0)
+end
+local function normal(w) return w.two and 3.3 or w.type=="Dagger" and 1.7 or 2.4 end
+local function immolate(f)
+ local T=f.T
+ local r=f:record("Immolation Trap");r.casts=r.casts+1
+ if rnd()*100<max(0,17-f.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1
+ else
+  f:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",-200) end)
+ end
+end
+local function bite(f)
+ local w=f.p.mh
+ f.prey=0;f.biteReady=f.t+5
+ local dmg=f:hit("Mongoose Bite",f:weapon(w,normal(w))+57,"special",nil,f.savage,2+f.edge)
+ landed(f,dmg,"mh",false)
+ if dmg>0 and f.T.laceratingStrikes then
+  -- The bleed's ticks can crit like the bite itself (reference log: 36 and 83 from one bite).
+  f:dot("lacerate",7,3,function(s)
+   local crit=rnd()*100<s.p.crit+s.crit-s.diff-(s.diff==3 and 1.8 or 0)
+   s:hit("Lacerating Strikes",dmg*.4/7*(crit and 2+s.edge or 1),"bleed")
+  end)
+ end
+end
+local function kick(f)
+ local w=f.p.mh
+ f.kick=f.t+8-f.setCD
+ landed(f,f:hit("Strider Kick",f:weapon(w,normal(w)),"special",nil,0,2+f.edge),"mh",false)
+end
+local function clip(f)
+ landed(f,f:hit("Wing Clip",50,"special",nil,0,2+f.edge),"mh",false)
+end
 local function closeSkill(f)
- local t,T,w=f.t,f.T,f.p.mh
- local norm=w.two and 3.3 or w.type=="Dagger" and 1.7 or 2.4
+ local t,T=f.t,f.T
  local n=f:targets()
- -- Resourcefulness lowers the cost of traps, Survivalist's Discipline their shared cooldown.
- local trapCost=1-.30*(T.resourcefulness or 0)
- local trapCD=30*(1-.20*(T.survivalistsDiscipline or 0))-((f.p.sets[2101] or 0)>=3 and 3 or 0)
+ local trapCost,trapCD=trapTimes(f)
  if n>=2 and not f.O.noTrap and t>=f.trap and f:spend(520*trapCost) then
   f.trap=t+trapCD;explosive(f)
  elseif n>=5 and f.p.bow and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
  elseif not f.O.noTrap and t>=f.trap and f:spend(245*trapCost) then
-  f.trap=t+trapCD
-  local r=f:record("Immolation Trap");r.casts=r.casts+1
-  if rnd()*100<max(0,17-f.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1
-  else
-   f:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",-200) end)
-  end
- elseif f.prey>t and f.biteReady<=t and f:spend(65*f.meleeCost) then
-  f.prey=0;f.biteReady=t+5
-  local dmg=f:hit("Mongoose Bite",f:weapon(w,norm)+57,"special",nil,f.savage,2+f.edge)
-  landed(f,dmg,"mh",false)
-  if dmg>0 and T.laceratingStrikes then
-   f:dot("lacerate",7,3,function(s) s:hit("Lacerating Strikes",dmg*.4/7,"bleed") end)
-  end
- elseif T.striderKick and f.kick<=t and f:spend(100*f.meleeCost) then
-  f.kick=t+8-f.setCD
-  landed(f,f:hit("Strider Kick",f:weapon(w,norm),"special",nil,0,2+f.edge),"mh",false)
+  f.trap=t+trapCD;immolate(f)
+ elseif f.prey>t and f.biteReady<=t and f:spend(65*f.meleeCost) then bite(f)
+ elseif T.striderKick and f.kick<=t and f:spend(100*f.meleeCost) then kick(f)
  elseif T.summonHawk and f.arcane<=t and f.p.bow and f:spend(189*f.cost) then
   hawk(f);f.arcane=t+6
- elseif f:spend(80*f.meleeCost) then
-  landed(f,f:hit("Wing Clip",50,"special",nil,0,2+f.edge),"mh",false)
+ elseif f:spend(80*f.meleeCost) then clip(f)
  else return false end
  return true
 end
@@ -236,6 +252,199 @@ function volley(f)
   end
  end)
 end
+-- Melee weave, ported from weave_common.apl.siml and default.apl.siml of the reference. The hunter shoots
+-- from 13.19 yards, walks to 4.99 once Auto Shot has gone off, swings, and walks back out. The rotation
+-- looks every reaction time (150-350 ms) and a spell can be queued up to 400 ms before it comes ready.
+local SPOT,CLOSE,EDGE,REACH,PULL=13.19,4.99,5,5+8-4/3,25
+local look,loose
+local function where(f)
+ if f.t>=f.moveEnd then return f.dist end
+ return f.moveFrom+(f.dist-f.moveFrom)*(f.t-f.moveStart)/(f.moveEnd-f.moveStart)
+end
+local function wind(f)
+ f.windEnd=f.t+.5/haste(f)
+ if f.natural==0 then f.natural=f.windEnd end
+ f:at("shoot",f.windEnd,loose)
+end
+-- Auto Shot winds up a full ranged swing after the last shot or melee swing, never on the move, and a
+-- reaction after a walk that ended with the shot overdue (core/attack.go).
+local function aim(f)
+ if f.windEnd>0 then return end
+ if f.t<f.moveEnd or f.dist<REACH then
+  if f.events.shoot then f.events.shoot.time=math.huge end
+  return
+ end
+ f:at("shoot",max(f.natural-.5/haste(f),f.reactUntil,f.pauseUntil),wind)
+end
+function loose(f)
+ f.windEnd=0
+ f.natural=f.t+f.p.bow.speed/haste(f)
+ shot(f,"Auto Shot",0,false);f.lastShot=f.t
+ -- Weaves Made: one window in ten is not taken.
+ f.takeWindow=rnd()>=.10
+ if rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
+ aim(f)
+ local e=f.events.action
+ if f.t>=f.blocked and e.time>f.t+.35 then e.time=f.t+.15+.2*rnd() end
+end
+-- Rapid Fire speeds melee swings too. A swing takes the speed of the moment it starts.
+local function quickness(f) return f.p.hasteMult*f.speed*(f.t<f.rapid and 1.4 or 1) end
+local function swingOff(f)
+ if where(f)>EDGE then return end
+ f.ohAt=f.t+f.p.oh.speed/quickness(f)
+ melee(f,true)
+ f:at("off",f.ohAt,swingOff)
+end
+local function swingMain(f)
+ if where(f)>EDGE then return end
+ f.mhAt=f.t+f.p.mh.speed/quickness(f)
+ f.lastMelee=f.t;f.swung=true
+ -- A melee swing restarts the ranged auto: the next shot goes off a full ranged swing after it.
+ f.windEnd=0;f.natural=f.t+f.p.bow.speed/haste(f);aim(f)
+ melee(f,false)
+ f:at("swing",f.mhAt,swingMain)
+ -- The swing wakes the rotation at once, unless a wait holds it.
+ if f.t>=f.blocked then look(f) end
+end
+local function arrive(f)
+ -- The off hand's next swing comes no sooner than half a swing after the attack starts.
+ if f.p.oh then
+  f.ohAt=max(f.ohAt,f.t+f.p.oh.speed/quickness(f)/2)
+  f:at("off",f.ohAt,swingOff)
+ end
+ f:at("swing",max(f.t,f.mhAt),swingMain)
+end
+local function halt(f)
+ if f.dist>=REACH then
+  if f.natural-.5/haste(f)<=f.t then f.reactUntil=f.t+.15+.2*rnd() end
+  aim(f)
+ end
+end
+local function walk(f,to)
+ local from=where(f)
+ f.moveFrom,f.dist,f.moveStart=from,to,f.t
+ f.moveEnd=f.t+math.floor(math.abs(to-from)/f.p.run*1000)/1000
+ -- Moving cancels a running wind-up: the shot waits for the walk to end.
+ f.windEnd=0;aim(f)
+ f:at("stop",f.moveEnd,halt)
+ if to<=EDGE and from>EDGE then f:at("edge",f.t+(from-EDGE)/f.p.run+.000001,arrive) end
+end
+-- The line of default.apl the rotation would press now and when it can go off: now, or within the queue
+-- window. 'only' asks about one line, for the spell queued earlier.
+local function choose(f,only)
+ local t,T,O=f.t,f.T,f.O
+ local g,soon=max(f.gcd,t),t+.4
+ if g>soon then return end
+ local d=where(f)
+ local near,far,still=d<=EDGE,d>=REACH,t>=f.moveEnd
+ local n=f:targets()
+ local mana=f.mana
+ local trapCost=trapTimes(f)
+ if (not only or only==1) and t>=f.mark and mana>=60 then return 1,g end
+ if near then
+  if (not only or only==2) and n>=2 and not O.noTrap and f.trap<=soon and mana>=520*trapCost then return 2,max(g,f.trap) end
+  if (not only or only==4) and T.striderKick and f.kick<=soon and mana>=100*f.meleeCost then return 4,max(g,f.kick) end
+  if (not only or only==5) and f.prey>t and f.biteReady<=soon and mana>=65*f.meleeCost then return 5,max(g,f.biteReady) end
+  if (not only or only==6) and not O.noTrap and f.trap<=soon and mana>=245*trapCost then return 6,max(g,f.trap) end
+  if (not only or only==7) and (not T.striderKick or f.kick-t>1.5) and mana>=80*f.meleeCost then return 7,g end
+ end
+ if not far then return end
+ if (not only or only==3) and n>=5 and still and not O.noVolley and f.volley<=soon and mana>=490*f.cost then return 3,max(g,f.volley) end
+ if (not only or only==8) and n>=2 and still and not O.noMulti and f.multi<=soon and mana>=239*f.cost then return 8,max(g,f.multi) end
+ if mana>=230*f.cost and not O.noSting then
+  if (not only or only==9) and f.stung<=t then return 9,g end
+  if (not only or only==10) and n>1 and mana>.5*f.p.mana then
+   for i=2,min(n,3) do if (f.secondary[i] or 0)<=t then f.second=i;return 10,g end end
+  end
+ end
+ if mana>=189*f.cost and f.arcane<=soon then
+  if (not only or only==11) and T.summonHawk and f.hawks<2 then return 11,max(g,f.arcane) end
+  if (not only or only==12) and not O.noArcane then return 12,max(g,f.arcane) end
+ end
+ if not still then return end
+ -- Raptor Strike ready: the half-second Multi-Shot, so the walk in waits for nothing. Otherwise Aimed
+ -- Shot, which shares its cooldown.
+ local multi=not O.noMulti and f.multi<=soon and mana>=239*f.cost
+ if (not only or only==13) and multi and f.raptor<=t then return 13,max(g,f.multi) end
+ if (not only or only==14) and not O.noAimed and f.aimed<=soon and mana>=310*f.cost then return 14,max(g,f.aimed) end
+ if (not only or only==15) and multi then return 15,max(g,f.multi) end
+end
+local function press(f,line)
+ local t,T=f.t,f.T
+ local trapCost,trapCD=trapTimes(f)
+ f.gcd=t+1.5
+ if line==1 then f:spend(60);f.mark=t+120
+ elseif line==2 then f:spend(520*trapCost);f.trap=t+trapCD;explosive(f)
+ elseif line==3 then
+  f:spend(490*f.cost);volley(f)
+  f.windEnd=0;f.pauseUntil=f.casting;aim(f)
+ elseif line==4 then f:spend(100*f.meleeCost);kick(f)
+ elseif line==5 then f:spend(65*f.meleeCost);bite(f)
+ elseif line==6 then f:spend(245*trapCost);f.trap=t+trapCD;immolate(f)
+ elseif line==7 then f:spend(80*f.meleeCost);clip(f)
+ elseif line==9 then f:spend(230*f.cost);sting(f,false)
+ elseif line==10 then f:spend(230*f.cost);sting(f,false,f.second)
+ elseif line==11 then f:spend(189*f.cost);hawk(f);f.arcane=t+6;f.hawks=f.hawks+1
+ elseif line==12 then
+  f:spend(189*f.cost);f.hawks=0;f.arcane=t+6-.3*(T.improvedArcaneShot or 0)
+  landed(f,f:hit("Arcane Shot",196+.105*f.rap,"shot","Arcane",0,f.critShot),"bow",false)
+ elseif line==14 then cast(f,"Aimed Shot",2,359,310);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
+ else cast(f,"Multi-Shot",.5,9,239);f.multi=f.casting+6-f.setCD;f.aimed=f.multi end
+end
+local function fire(f)
+ local line=f.queue;f.queue=nil
+ if line and f.t>=f.casting then
+  local same,at=choose(f,line)
+  if same and at<=f.t then press(f,same) end
+ end
+ -- The rotation goes on from a queued spell at once.
+ look(f)
+end
+function look(f)
+ local t,T,O=f.t,f.T,f.O
+ -- A cast or a channel holds the rotation until it ends.
+ if t<f.casting then f:at("action",f.casting+.000000001,look);return end
+ local wait=.15+.2*rnd()
+ local d=where(f)
+ -- A major cooldown goes out with the global cooldown ready.
+ if not O.noRapid and d>EDGE and t>=5 and t>=f.rapidAt and t>=f.gcd and f:spend(100) then
+  f.rapid=t+15;f.rapidAt=t+300-60*(T.rapidKilling or 0)
+  aim(f);f:at("rapidEnd",f.rapid,aim)
+ end
+ -- Raptor Strike is armed from anywhere, so the first swing on arrival takes it.
+ if not f.raptorQueued and f.raptor<=t and f.mana>=100*f.meleeCost then f.raptorQueued=true end
+ local line,at=choose(f)
+ if line then
+  if at<=t then press(f,line) else f.queue=line;f:at("queue",at+.000000001,fire) end
+  if t<f.casting then f:at("action",f.casting+.000000001,look);return end
+ end
+ local moving=t<f.moveEnd
+ local near=d<=EDGE
+ local after=t+wait
+ local held=false
+ if not f.swung and d~=SPOT then
+  -- The walk in at the pull: to the spot between Auto Shots, a wait after each look.
+  local due=d>=REACH and (f.windEnd>0 or f.natural-.5/haste(f)-t<=wait or t-f.lastShot<wait)
+  if moving then
+   if f.dist==SPOT and due then f.dist=d;f.moveEnd=t;f.events.stop.time=math.huge;halt(f) end
+  elseif not due then walk(f,SPOT) end
+  held=true
+ elseif not moving then
+  local left=f.gcd-t
+  local toKick=max(left,f.kick-t)
+  if near and left>0 and left<=.4 then
+   -- In melee with the global cooldown about to end: wait, so the melee key goes out before leaving.
+   after=f.gcd;held=true
+  elseif near and T.striderKick and toKick>0 and toKick<=.4 and f.mana>=100*f.meleeCost then
+   after=t+toKick;held=true
+  elseif f.lastShot<f.lastMelee then
+   if d~=SPOT then walk(f,SPOT) end
+  elseif f.takeWindow and d~=CLOSE then walk(f,CLOSE) end
+ end
+ if held then f.blocked=after
+ elseif f.gcd>t and f.gcd<after then after=f.gcd end
+ f:at("action",after,look)
+end
 local poll=.25
 local function priority(f)
  local t,T=f.t,f.T
@@ -246,36 +455,27 @@ local function priority(f)
   for i=2,min(n,3) do if (f.secondary[i] or 0)<=t then second=i;break end end
  end
  local behind=f.mana/f.p.mana<1-t/f.duration-.20
- if f.weave and f.takeWindow and t>=f.runIn and f.lastShot and f.lastShot>f.lastMelee then
-  f.lastMelee=t
-  melee(f,false)
-  if f.p.oh then melee(f,true) end
-  closeSkill(f)
-  f.runIn=t+f.p.mh.speed/(f.p.hasteMult*f.speed)
-  -- Return to range, react (150-350 ms), then wind up the next shot.
-  f.events.shoot.time=t+max(f.p.bow.speed/haste(f),8.2/7+.15+.2*rnd()+.5/haste(f))
-  gcd=1.8
- elseif f.melee and f.p.bow and not f.O.noSting and not f.secondSting and t>16 and f.mana>.3*f.p.mana and f:spend(230*f.cost) then
+ if f.melee and f.p.bow and not f.O.noSting and not f.secondSting and t>16 and f.mana>.3*f.p.mana and f:spend(230*f.cost) then
   f.secondSting=true;sting(f,false);shoot(f);f:at("shoot",t+1.8,shoot)
  elseif t>=f.mark and f:spend(60) then
   -- Hunter's Mark lasts two minutes and was cast 22 s before the pull: one global cooldown to renew it.
   f.mark=t+120
  elseif f.melee and not (f.p.bow and t<2.8) then
   if not closeSkill(f) then gcd=poll end
- elseif n>=(f.weave and 5 or 4) and not f.melee and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
+ elseif n>=4 and not f.melee and not f.O.noVolley and t>=f.volley and f:spend(490*f.cost) then volley(f)
  elseif (n>1 and not f.O.noMulti or n==1 and f.O.multi) and not f.melee and f.multi<=t and f.mana>=239*f.cost then
   cast(f,"Multi-Shot",.5,9,239);f.multi=f.casting+6-f.setCD;f.aimed=f.multi
  elseif not f.O.noSting and f.stung<=t and f:spend(230*f.cost) then sting(f,false)
  elseif second and f:spend(230*f.cost) then sting(f,false,second)
- elseif not f.O.noSting and f.stung<=t and not f.weave and not f.melee and f:spend(80*f.cost) then sting(f,true)
+ elseif not f.O.noSting and f.stung<=t and not f.melee and f:spend(80*f.cost) then sting(f,true)
  elseif T.summonHawk and f.arcane<=t and f.hawks<2 and f:spend(189*f.cost) then
   hawk(f);f.arcane=t+6;f.hawks=f.hawks+1
  elseif not f.O.noArcane and f.arcane<=t and f:spend(189*f.cost) then
   f.hawks=0;f.arcane=t+6-.3*(T.improvedArcaneShot or 0)
   landed(f,f:hit("Arcane Shot",196+.105*f.rap,"shot","Arcane",0,f.critShot),"bow",false)
- elseif not f.O.noAimed and f.aimed<=t and (not behind or f.weave) and f.mana>=310*f.cost then
+ elseif not f.O.noAimed and f.aimed<=t and not behind and f.mana>=310*f.cost then
   cast(f,"Aimed Shot",2,359,310);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
- elseif not f.O.noAimed and not f.weave and f.aimed<=t and f.mana>=75*f.cost then
+ elseif not f.O.noAimed and f.aimed<=t and f.mana>=75*f.cost then
   cast(f,"Aimed Shot (R1)",2,49,75);f.aimed=f.casting+6-f.setCD;f.multi=f.aimed
  elseif T.sniperShot and t>=f.sniper and f.mana>=365*f.cost then
   cast(f,"Sniper Shot",4,590,365);f.sniper=f.casting+15
@@ -284,13 +484,15 @@ local function priority(f)
   -- Polling this finely matters at low mana, where Aimed Shot (R1) becomes affordable just before the sting.
   gcd=poll
   -- A cooldown is taken the moment it ends; only the sting waits for the next look.
-  for _,v in ipairs({f.arcane,f.aimed,f.sniper,f.runIn}) do if v>t then gcd=min(gcd,v-t) end end
+  for _,v in ipairs({f.arcane,f.aimed,f.sniper}) do if v>t then gcd=min(gcd,v-t) end end
  end
- f:at("action",max(f.casting+.000001,t+gcd)+((f.weave or f.melee) and .05 or 0),priority)
+ f:at("action",max(f.casting+.000001,t+gcd)+(f.melee and .05 or 0),priority)
 end
 function D.start(f)
  local p,T,O=f.p,f.T,f.O
- f.melee=O.style=="sv_melee";f.weave=O.style=="sv_weave"
+ -- A hybrid without a ranged weapon has nothing to weave around: it stays in melee.
+ f.weave=O.style=="sv_weave" and p.bow~=nil
+ f.melee=O.style=="sv_melee" or O.style=="sv_weave" and not p.bow
  local pet=class.families[O.pet];f.pet=pet
  f.damage=(pet and 1+.01*(T.focusedFire or 0) or T.loneWolf and 1.15 or 1)
  if (p.target.mob or 0)>0 then f.damage=f.damage*(1+.01*(T.improvedTracking or 0)) end
@@ -307,12 +509,18 @@ function D.start(f)
  f.rapid,f.quick,f.casting,f.stung,f.hawks=0,0,0,0,0
  f.aimed,f.multi,f.arcane,f.raptor,f.prey,f.kick,f.biteReady,f.trap=0,0,0,0,0,0,0,0
  f.lastMelee=-1;f.volley=0;f.secondary={};f.mark=98
- f.runIn,f.sniper=f.weave and 2.8 or math.huge,math.huge
- if not O.noRapid then f:at("rapid",5,rapid) end
+ f.sniper=math.huge
+ if not O.noRapid and not f.weave then f:at("rapid",5,rapid) end
  if T.sniperShot and not f.melee and f:spend(365*f.cost) then
   shot(f,"Sniper Shot",590,true);f.sniper=15
  end
- if p.bow then f:at("shoot",.5/haste(f),shoot) end
+ if f.weave then
+  f.dist,f.moveFrom,f.moveStart,f.moveEnd=PULL,PULL,0,0
+  f.gcd,f.blocked,f.windEnd,f.natural,f.reactUntil,f.pauseUntil=0,0,0,0,0,0
+  f.mhAt,f.ohAt,f.rapidAt,f.lastShot,f.lastMelee=0,0,0,-1,-2
+  f.takeWindow=true
+  aim(f)
+ elseif p.bow then f:at("shoot",.5/haste(f),shoot) end
  if f.melee then
   f:at("swing",2.9,swing)
   if p.oh then f:at("off",3.3,swingOH) end
@@ -327,5 +535,5 @@ function D.start(f)
   f:at("pet",1.8,petSwing);f:at("focus",1.8,petSkill)
   if T.bestialWrath then f:at("wrath",5,bestial) end
  end
- f:at("action",0,priority)
+ f:at("action",0,f.weave and look or priority)
 end

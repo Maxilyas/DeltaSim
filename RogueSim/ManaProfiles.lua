@@ -9,6 +9,8 @@ RogueSimPresets=class.builds
 local inventory,aggregate=M.live,M.build
 local itemWarning,enchantWarning=M.partialItem,M.partialEnchant
 local function points() return RogueSim and RogueSim.ep end
+-- Run speed of the boot enchants (spells 13889 and 1328947), which the hybrid Hunter's walks use.
+local runSpeed={[911]=.04,[8737]=.08}
 local races={Human={0,0,0,0},Orc={3,-3,-3,3},Dwarf={2,-4,-1,-1},NightElf={-3,5,0,0},Undead={-1,-2,-2,5},
  Troll={1,2,-4,1},HighOrderSkyborne={-3,4,4,-3},WindshaperSkyborne={-4,3,-1,3},Gnome={-5,3,3,0}}
 local skills={Axe=1,Mace=3,Sword=5,Polearm=7,Staff=8,Dagger=9,Fist=10}
@@ -113,7 +115,7 @@ function M.build(b,settings)
  p.target=M.copy(settings.target or M.target)
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
- p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench)
+ p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench);p.run=7
  local t,T=p.stats,p.talents
  local function warn(msg) p.warnings[#p.warnings+1]=msg end
  if b.fallback then warn("Talents illisibles. Modèle "..class.builds[1].name.." utilisé.") end
@@ -130,6 +132,7 @@ function M.build(b,settings)
    local e=M.enchant(b,s)
    if e then
     flat[s]=e.flat
+    if s==8 then p.run=7*(1+(runSpeed[e.id] or 0)) end
     if s>=16 then p.enchants[s==16 and "mh" or s==17 and "oh" or "bow"]=e.id end
    end
    local stone=db.consumes[b.stones[s]]
