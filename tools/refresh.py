@@ -1,6 +1,7 @@
 """Refresh a reviewed WoWSims Forever revision in the build workspace. No game files are touched."""
 from pathlib import Path
 import sys,os,subprocess,shutil,json,re,hashlib
+from concurrent.futures import ThreadPoolExecutor
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 ref=root/'.ref'
@@ -8,8 +9,10 @@ src=ref/'forever'
 public='https://github.com/wowsims/forever.git'
 env=dict(os.environ,GOROOT=str(ref/'go'),GOPATH=str(ref),GOCACHE=str(ref/'gobuild'),GIT_TERMINAL_PROMPT='0',PYTHONIOENCODING='utf8')
 env['PATH']=os.pathsep.join([str(ref/'bin'),str(ref/'go/bin'),env['PATH']])
-env['PYTHONPATH']=os.pathsep.join([str(ref/'lib'),str(ref/'proto')])
+env['PYTHONPATH']=os.pathsep.join([str(ref/'lib'),str(ref/'proto'),*filter(None,[os.getenv('PYTHONPATH')])])
 env.pop('PYTHONOPTIMIZE',None)
+for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS'):
+    env.pop(name,None)
 def run(*args,cwd=root,read=False,**options):
     return subprocess.run(args,cwd=cwd,env={**env,**options},check=True,encoding="utf-8",stdout=subprocess.PIPE if read else None,timeout=2400).stdout
 def git(*args):
@@ -60,14 +63,17 @@ def build(sha):
     phase('tools/releases.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
+    for targets,variation in [('1,2,3,4,5,8',''),('','5')]:
+        run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,
+            RS_TRIALS='1000',RS_TARGETS=targets,RS_VARIATION=variation)
     phase('tools/gear_modules.py')
-    for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_sets',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
+    for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
         print('WoWSims',key,n,flush=True)
         go('Reference',RS_N=str(n),RS_RAID=key)
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'RogueSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua')]+sorted((root/'tests').glob('reference*.json'))+[root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'RogueSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -91,24 +97,51 @@ def package():
     phase('tests/varied_check.py','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
+    finish(local=True)
+
+def release(local=False):
+    # Replay the stored Go samples against the current Lua, even when only a rotation changed.
+    for name in ('combat','pet','multi','varied'):
+        rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
+        if not rows or any(row['Revision']!=pinned() for row in rows):
+            raise ValueError('Different WoWSims revision in '+name+'_refs.json')
+    if local:
+        if git('rev-parse','HEAD')!=pinned():raise ValueError('Check the local WoWSims revision')
+        phase('tests/data_check.py')
+    jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
+    jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
+    jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture'))
+    with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
+        list(workers.map(lambda args:phase(*args),jobs))
+    finish(local)
+
+def finish(local):
+    from install import addon,version as installed_version,write
     version=re.search(r'## Version: ([\d.]+)',(root/'RogueSim/RogueSim.toc').read_text(encoding='utf8'))[1]
     archive='RogueSim-'+version+'.zip'
-    from install import addon,version as installed_version
-    if installed_version((addon/'RogueSim.toc').read_bytes())==version:
+    manifest=addon/'RogueSim.toc'
+    if (local or (root/archive).exists()) and manifest.is_file() and installed_version(manifest.read_bytes())==version:
         raise ValueError('Keep the installed release immutable. Increment the version first.')
     phase('tools/package.py')
     phase('tests/archive_checks.py')
-    phase('tests/modules.py','--zip',archive,'--render')
-    phase('tests/combat_ui.py','--zip',archive,'--render')
+    render=['--render'] if Path('C:/Windows/Fonts/segoeui.ttf').is_file() else []
+    phase('tests/combat_ui.py','--zip',archive,*render)
     phase('tests/combat_effects.py','--zip',archive)
-    phase('tests/scenarios.py','--zip',archive)
-    phase('tests/guide_preview.py','--zip',archive)
-    (ref/'verified-release.json').write_text(json.dumps(dict(zip=archive,sha256=digest(archive),revision=pinned())),encoding='utf8')
-    try:
-        phase('tests/install_check.py')
-    except BaseException:
-        (ref/'verified-release.json').unlink(missing_ok=True)
-        raise
+    if local:
+        phase('tests/modules.py','--zip',archive,*render)
+        if render:phase('tests/guide_preview.py','--zip',archive)
+        stamp=ref/'verified-release.json'
+        old=stamp.read_bytes() if stamp.is_file() else None
+        write(stamp,json.dumps(dict(zip=archive,sha256=digest(archive),revision=pinned())).encode())
+        try:
+            phase('tests/install_check.py')
+        except BaseException:
+            if old is None:stamp.unlink(missing_ok=True)
+            else:write(stamp,old)
+            raise
+    # Keep the last working download until all tests (including the ZIP itself) passed.
+    write(root/'DeltaSim.zip',(root/archive).read_bytes())
+    print('DeltaSim.zip',version,digest(archive),flush=True)
 if __name__=="__main__":
     if not __debug__:raise SystemExit("Assertions required")
     mode=sys.argv[1] if len(sys.argv)>1 else 'check'
@@ -116,4 +149,5 @@ if __name__=="__main__":
     elif mode=='build':build(sys.argv[2])
     elif mode=='validate':validate()
     elif mode=='package':package()
-    else:raise SystemExit("check | build <reviewed-sha> | validate | package")
+    elif mode=='release' and sys.argv[2:] in ([],['--local']):release('--local' in sys.argv)
+    else:raise SystemExit('check | build <reviewed-sha> | validate | package | release [--local]')

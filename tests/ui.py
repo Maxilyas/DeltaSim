@@ -229,7 +229,16 @@ def render():
     g.RogueSimDB.iterations=200
     s.restore();s.message=None;s.previous=None;s.only=False
     draw(1,"accueil")
-    g.clickAt(507,80);g.clickAt(265,123);g.clickAt(100,77)
+    def click_label(text):
+        labels=[c for c in s.layout().values() if c.k=="label" and c.text==text and 60<=c.y<140]
+        assert len(labels)==1,(text,len(labels))
+        c=labels[0]
+        g.clickAt(c.x+c.w/2,c.y+c.h/2)
+    click_label("Préparation")
+    assert s.tab==4
+    click_label("Tout retirer")
+    click_label("Personnage")
+    assert s.tab==1 and not s.lastDrawError
     draw(1,"sans-preparation")
     s.restore();s.message=None;s.previous=None
     s.simulate(False,True)

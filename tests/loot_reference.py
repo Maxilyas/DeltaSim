@@ -1,9 +1,10 @@
 """Compare item substitutions built by the UI and WoWSims on the same gear."""
-import json
+import json,sys
 from pathlib import Path
 import ui
 
 g=ui.g
+g.checkOffhand="--offhand" in sys.argv
 ui.l.execute("""
 local S,L=RogueSim,RogueSim.loot
 local E=RogueSimEngine
@@ -29,13 +30,17 @@ assert(enchanted[2].enchants.mh==1900 and enchanted[3].enchants.oh==1900)
 assert(ring[2].equipment[11]==280212 and ring[3].equipment[12]==280212)
 local baseline
 rows={}
-for i,p in ipairs({weapon[1],weapon[2],weapon[3],enchanted[2],enchanted[3],ring[2],ring[3]}) do
- local result=E.Run(p,2000,12345)
+local cases=checkOffhand and {weapon[1],enchanted[3]} or {weapon[1],weapon[2],weapon[3],enchanted[2],enchanted[3],ring[2],ring[3]}
+for i,p in ipairs(cases) do
+ local result=E.Run(p,checkOffhand and 8000 or 2000,12345)
  baseline=baseline or result
  local diff,margin=S.pairedDiff(baseline.samples,result.samples)
  rows[i]={lua=result.dps,sd=result.stdev,delta=diff,margin=margin*2.242/1.96}
 end
 """)
+if g.checkOffhand:
+    print("Deathbringer OH (Crusader), 8000 trials",g.rows[2].delta,"+/-",g.rows[2].margin)
+    sys.exit(0)
 rows=[dict(g.rows[i].items()) for i in range(1,8)]
 refs=json.loads(Path("tests/reference_loot.json").read_text(encoding="utf-8"))
 assert len(rows)==len(refs)

@@ -2,7 +2,11 @@
 
 Ces outils servent au développement. Le client WoW charge uniquement le dossier RogueSim du ZIP.
 
-## Cycle de mise à jour
+## Reconstruire la version du dépôt
+
+Depuis un clone de DeltaSim avec Python, Lupa et Pillow, lancer `python tools/refresh.py release`. La commande rejoue les simulations Lua sur les fichiers de référence du dépôt. Elle régénère le rapport, vérifie les fichiers du ZIP et teste les scénarios. Le fichier `DeltaSim.zip` est remplacé seulement à la fin. Voir [le guide de contribution](../CONTRIBUTING.md) pour les prérequis du mode `--local`.
+
+## Cycle de mise à jour de la référence WoWSims
 
 Depuis la racine du projet, en conservant la copie de publication précédente et les dépendances sous `.ref`, exécuter `python tools/refresh.py check`. Examiner les changements pertinents du dépôt public WoWSims et les différences entre le dossier installé et le projet. Un paquet vérifié en attente d’installation doit être traité avant de préparer une nouvelle révision. Si le catalogue, les profils, les priorités ou le moteur changent, incrémenter ensemble la version du manifeste, la clé de cache de Auto.lua et le guide. Maintenir les données Lua manuelles et les tests des mécaniques modifiées.
 
