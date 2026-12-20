@@ -7,7 +7,7 @@ refs=json.loads(Path("tests/reference_planner.json").read_text(encoding="utf-8")
 def run(j):
     vm=runtime()
     g=vm.globals()
-    for name in ('tests/mock.lua','RogueSim/Sources.lua','RogueSim/UI.lua','RogueSim/Loot.lua','RogueSim/Insights.lua'):
+    for name in ('tests/mock.lua','RogueSim/Sources.lua','RogueSim/UI.lua','RogueSim/Loot.lua','RogueSim/Insights.lua','RogueSim/Encounter.lua'):
         vm.execute(Path(name).read_text(encoding='utf8'),name=name)
     g.mockEvent("ADDON_LOADED","RogueSim")
     m=g.RogueSimProfiles
