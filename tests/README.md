@@ -149,6 +149,8 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 - `tests/detail.py <profil> <équipement> <durée> <buffs 0|1>` met côte à côte les techniques du modèle et de la référence pour un cas du Chasseur ou du Paladin ; `tests/check.py 1000 <n> --detail` pour le Voleur.
 - `tools/trace.go` (binaire `.ref/bin/trace`) imprime un combat de référence ligne à ligne pour un profil du Chasseur ou du Paladin, filtré par mots. `TRACE_SEEDS=24` donne les instants des lancers sur 24 combats, `TRACE_TARGETS`, `TRACE_DURATION` et `TRACE_SOLO=1` changent la rencontre.
 - `tools/trace_test.go`, copié dans `sim/rogue`, fait de même pour un profil du Voleur : `RS_TRACE=<n>`, `RS_TRACE_FILTER`, `RS_TRACE_TARGETS`, `RS_TRACE_SEED`.
+- `tests/timeline.py <profil> <équipement> <durée> <buffs 0|1> [graine] [jusqu’à]` imprime la chronologie d’un combat du modèle (dégâts et marches du Chasseur hybride), à lire à côté de la sortie de `.ref/bin/trace`. Les deux moteurs ne tirent pas les mêmes nombres : comparer le rythme, pas les coups un à un.
+- `RS_ONLY=<profil> python tests/combat_check.py` ne rejoue que les sept cas d’un profil pendant le travail sur une rotation. Jamais avec `--save`.
 - `tests/varied_check.py` compare les 48 cas à durée 180 ± 5 s ; ses références viennent de `RS_VARIATION=5 ../bin/class_bench`.
 - `tools/status.py` réécrit le tableau de mesures de `ETAT.md` ; `tools/package.py` l’appelle.
 - `tools/eol.py` conserve les fins de ligne CRLF lors d’une modification par script depuis Linux.

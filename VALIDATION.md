@@ -7,31 +7,31 @@ Références produites par le moteur Go de [WoWSims Forever](https://github.com/
 | Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,25 % | 0,30 % | 14 | 0,15 % |
-| Chasseur | 35 | 0,91 % | 0,50 % | 25 | 1,47 % |
-| Paladin | 13 | 1,06 % | 0,50 % | 10 | 0,86 % |
+| Chasseur | 35 | 0,40 % | 0,50 % | 25 | 0,96 % |
+| Paladin | 13 | 0,48 % | 0,50 % | 10 | 0,30 % |
 
-Les objectifs ne sont pas atteints. Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous et les écarts entre pièces comptent autant.
+Les trois objectifs de travail à une cible sont atteints, avec peu de marge. Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
 
 ### Cas défavorables à une cible
 
 | Rotation | Équipement | Durée | Buffs | Écart |
 | --- | --- | ---: | --- | ---: |
-| Vindicte | Pré-raid | 45 s | Oui | -2,73 % |
-| Survie hybride | Phase 1 | 180 s | Oui | -2,67 % |
-| Survie hybride | Arme remplacée | 180 s | Oui | -2,38 % |
-| Vindicte | Torse retiré | 180 s | Oui | -2,27 % |
-| Survie mêlée | Pré-raid | 45 s | Oui | -1,90 % |
-| Survie hybride | Pré-raid | 180 s | Oui | -1,81 % |
-| Survie mêlée | Torse retiré | 180 s | Oui | -1,80 % |
-| Survie hybride | Bijou retiré | 180 s | Oui | -1,78 % |
+| Survie hybride | Pré-raid | 45 s | Oui | +1,57 % |
+| Vindicte | Phase 1 | 180 s | Oui | +1,53 % |
+| Horion sacré | Pré-raid | 45 s | Oui | +1,22 % |
+| Survie mêlée | Arme remplacée | 180 s | Oui | -0,88 % |
+| Horion sacré | Pré-raid | 180 s | Non | -0,84 % |
+| Maîtrise des bêtes | Phase 1 | 180 s | Oui | -0,82 % |
+| Survie mêlée | Bijou retiré | 180 s | Oui | -0,79 % |
+| Survie mêlée | Phase 1 | 180 s | Oui | -0,58 % |
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
-| Vindicte | Torse retiré | -35,20 | -28,12 | -7,09 |
-| Précision | Torse retiré | -31,11 | -26,22 | -4,89 |
-| Horion sacré | Torse retiré | -6,41 | -10,72 | +4,30 |
-| Survie hybride | Torse retiré | -36,38 | -40,64 | +4,25 |
-| Survie distance | Arme remplacée | +22,11 | +18,17 | +3,94 |
+| Précision | Torse retiré | -29,89 | -26,22 | -3,67 |
+| Survie mêlée | Arme remplacée | +6,05 | +9,28 | -3,22 |
+| Survie hybride | Bijou retiré | -17,97 | -15,18 | -2,79 |
+| Maîtrise des bêtes | Bijou retiré | -12,89 | -10,13 | -2,77 |
+| Précision | Arme remplacée | +17,98 | +20,67 | -2,68 |
 
 Corrigé dans cette version : l’Esprit des classes à mana (bonus racial humain de 10 % et Marque du fauve, 114 au lieu de 86 avec buffs), vérifié comme les autres caractéristiques. La mana dépensée et régénérée par combat rejoint la référence. Les règles de rotation qui comptent à faible mana ont été portées avec lui : réévaluation après un temps de réaction quand rien n’est payable et à l’instant exact où une recharge se termine ; Récupération rapide à l’impact de la Morsure de serpent ; Marque du chasseur relancée ; Jugement d’autorité esquivable ; pour le Paladin Horion, sceau renouvelé dès 10 s restantes quand le reste est en recharge, Faveur divine dès que l’Horion sacré est prêt, et régénération pendant la seconde et demie qui sépare le Sceau du croisé du début du combat.
 
@@ -43,16 +43,24 @@ Les mêmes 48 cas avec une durée tirée à ± 5 secondes, réglage par défaut 
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 1,04 % | 2,60 % | 1,45 DPS | 3,45 DPS |
-| Paladin | 13 | 0,89 % | 1,92 % | 3,74 DPS | 6,78 DPS |
+| Chasseur | 35 | 0,45 % | 1,01 % | 1,28 DPS | 2,72 DPS |
+| Paladin | 13 | 0,53 % | 1,38 % | 1,34 DPS | 3,82 DPS |
 
-Voleur : un Garrot ou une Marque de mort qui touche déclenche les poisons et les effets d’arme, comme toute technique de la main droite ; l’écart moyen des 28 profils passe ainsi de 0,55 % à 0,25 %. Paladin Vindicte : une frappe de Furie-des-vents ou une attaque supplémentaire ne stocke ni ne consomme d’Écho de sceau, et le choix du sceau suit la rotation de référence, y compris après une expiration à court de mana.
+Voleur : un Garrot ou une Marque de mort qui touche déclenche les poisons et les effets d’arme, comme toute technique de la main droite ; l’écart moyen des 28 profils passe ainsi de 0,55 % à 0,25 %.
+
+Portés depuis la référence dans cette version, sans constante d’ajustement :
+
+- **Chasseur hybride.** Le va-et-vient entre le point de tir et le corps à corps est simulé tel que la rotation de référence le joue : marches à la vitesse de course (enchantement des bottes compris), regard toutes les 150 à 350 ms, sorts mis en file 400 ms avant d’être prêts, Tir automatique relancé une vitesse d’arme après le coup de mêlée.
+- **Chasseur mêlée.** Marche d’approche entre deux tirs, sortie sous Coup de trotteur pour reposer la Morsure de serpent, Salve d’ouverture dès cinq cibles. Tir rapide accélère aussi les coups de mêlée.
+- **Chasseur, tous styles.** Le tir suivant est chronométré avant les hâtes que déclenche le tir en cours ; le familier attaque dès son arrivée (0,1 à 0,9 s) ; les ticks des pièges peuvent être critiques.
+- **Paladin.** Sceau de piété à sa valeur de niveau 60, effets « chance au toucher » de l’arme sur ses coups, file d’attente des sorts, sceaux et Échos lus avec un temps de réaction, dernier tick de Consécration conservé.
 
 Causes identifiées, non corrigées :
 
-- **Chasseur hybride et en mêlée.** Il manque environ 4 % de coups de mêlée dans les fenêtres de l’hybride, et son Tir visé part trop souvent.
-- **Paladin Vindicte pré-raid**, environ −1 % : les coups blancs sont 2 % trop faibles avec l’arme pré-raid et le Sceau de piété touche moins souvent que dans la référence. Le cas de 45 secondes est à −2,7 %.
-- **Torse retiré**, Vindicte et Précision : perte de 35 DPS contre 28, et de 31 contre 26.
+- **Combats de 45 secondes**, hybride et Horion au-dessus de +1 % : le Piège d’immolation s’arme en 0,8 à 1,6 s dans la référence, et un tir encore en vol à la fin du combat n’y compte pas.
+- **Familiers** : familles sans Griffe à −1,5 % sur la part du familier, Chien du Magma à −5 %.
+- **Vindicte en Phase 1**, +1,5 % : Jugement d’autorité 7 % trop fort par lancer avec cet équipement.
+- **Chasseur mêlée** : un peu moins de Morsures de la mangouste que la référence, et l’écart à plusieurs cibles ci-dessous.
 
 ## Combats à plusieurs cibles
 
@@ -61,8 +69,8 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur le gain |
 | --- | ---: | ---: | ---: | ---: |
 | Voleur | 14 | 0,15 % | 0,39 % | 1,70 DPS |
-| Chasseur | 25 | 1,47 % | 4,73 % | 6,19 DPS |
-| Paladin | 10 | 0,86 % | 1,16 % | 1,16 DPS |
+| Chasseur | 25 | 0,96 % | 3,37 % | 6,14 DPS |
+| Paladin | 10 | 0,30 % | 0,58 % | 0,98 DPS |
 
 | Profil | Cibles | DPS DeltaSim | DPS WoWSims | Écart | Gain DeltaSim | Gain WoWSims |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -87,50 +95,50 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Death Mark + SnD · Pré-raid | 1 | 1159,05 | 1159,31 | -0,02 % | +0,00 | +0,00 |
 | Death Mark + SnD · Pré-raid | 2 | 1161,98 | 1162,40 | -0,04 % | +2,93 | +3,08 |
 | Death Mark + SnD · Pré-raid | 4 | 1168,52 | 1170,37 | -0,16 % | +9,47 | +11,06 |
-| Précision | 1 | 646,56 | 641,86 | +0,73 % | +0,00 | +0,00 |
-| Précision | 2 | 673,35 | 672,21 | +0,17 % | +26,79 | +30,36 |
-| Précision | 3 | 707,58 | 710,54 | -0,42 % | +61,02 | +68,68 |
-| Précision | 4 | 733,51 | 722,53 | +1,52 % | +86,95 | +80,68 |
-| Précision | 5 | 749,13 | 738,87 | +1,39 % | +102,57 | +97,01 |
-| Précision | 8 | 799,73 | 786,32 | +1,71 % | +153,18 | +144,47 |
-| Maîtrise des bêtes | 1 | 710,26 | 708,30 | +0,28 % | +0,00 | +0,00 |
-| Maîtrise des bêtes | 2 | 726,28 | 721,99 | +0,60 % | +16,02 | +13,69 |
-| Maîtrise des bêtes | 3 | 763,59 | 753,75 | +1,31 % | +53,32 | +45,45 |
-| Maîtrise des bêtes | 4 | 768,42 | 761,53 | +0,91 % | +58,16 | +53,23 |
-| Maîtrise des bêtes | 5 | 784,32 | 775,68 | +1,11 % | +74,05 | +67,39 |
-| Maîtrise des bêtes | 8 | 832,12 | 821,85 | +1,25 % | +121,86 | +113,56 |
-| Survie distance | 1 | 532,55 | 528,42 | +0,78 % | +0,00 | +0,00 |
-| Survie distance | 2 | 560,60 | 552,95 | +1,38 % | +28,04 | +24,53 |
-| Survie distance | 3 | 595,68 | 588,00 | +1,31 % | +63,13 | +59,59 |
-| Survie distance | 4 | 612,10 | 605,90 | +1,02 % | +79,55 | +77,49 |
-| Survie distance | 5 | 629,61 | 622,30 | +1,17 % | +97,05 | +93,88 |
-| Survie distance | 8 | 683,88 | 678,18 | +0,84 % | +151,33 | +149,77 |
-| Survie mêlée | 1 | 596,90 | 603,37 | -1,07 % | +0,00 | +0,00 |
-| Survie mêlée | 2 | 594,70 | 606,92 | -2,01 % | -2,19 | +3,55 |
-| Survie mêlée | 3 | 604,73 | 620,53 | -2,55 % | +7,84 | +17,16 |
-| Survie mêlée | 4 | 617,56 | 632,56 | -2,37 % | +20,67 | +29,19 |
-| Survie mêlée | 5 | 642,63 | 662,84 | -3,05 % | +45,73 | +59,47 |
-| Survie mêlée | 8 | 697,03 | 731,63 | -4,73 % | +100,14 | +128,26 |
-| Survie hybride | 1 | 617,26 | 628,62 | -1,81 % | +0,00 | +0,00 |
-| Survie hybride | 2 | 657,35 | 667,92 | -1,58 % | +40,09 | +39,31 |
-| Survie hybride | 3 | 702,75 | 712,86 | -1,42 % | +85,49 | +84,24 |
-| Survie hybride | 4 | 718,03 | 729,47 | -1,57 % | +100,77 | +100,85 |
-| Survie hybride | 5 | 761,73 | 767,41 | -0,74 % | +144,47 | +138,79 |
-| Survie hybride | 8 | 859,79 | 865,33 | -0,64 % | +242,53 | +236,71 |
-| Vindicte | 1 | 626,46 | 633,12 | -1,05 % | +0,00 | +0,00 |
-| Vindicte | 2 | 659,19 | 665,58 | -0,96 % | +32,73 | +32,46 |
-| Vindicte | 3 | 692,44 | 697,85 | -0,77 % | +65,98 | +64,73 |
-| Vindicte | 4 | 722,66 | 730,42 | -1,06 % | +96,20 | +97,30 |
-| Vindicte | 5 | 732,34 | 739,45 | -0,96 % | +105,88 | +106,33 |
-| Vindicte | 8 | 752,81 | 759,17 | -0,84 % | +126,35 | +126,05 |
-| Horion sacré | 1 | 554,15 | 560,87 | -1,20 % | +0,00 | +0,00 |
-| Horion sacré | 2 | 585,37 | 592,23 | -1,16 % | +31,22 | +31,36 |
-| Horion sacré | 3 | 617,15 | 621,41 | -0,69 % | +63,00 | +60,54 |
-| Horion sacré | 4 | 647,03 | 651,31 | -0,66 % | +92,88 | +90,44 |
-| Horion sacré | 5 | 654,19 | 657,91 | -0,57 % | +100,04 | +97,04 |
-| Horion sacré | 8 | 671,87 | 678,36 | -0,96 % | +117,72 | +117,49 |
+| Précision | 1 | 642,42 | 641,86 | +0,09 % | +0,00 | +0,00 |
+| Précision | 2 | 668,07 | 672,21 | -0,62 % | +25,65 | +30,36 |
+| Précision | 3 | 704,01 | 710,54 | -0,92 % | +61,59 | +68,68 |
+| Précision | 4 | 729,09 | 722,53 | +0,91 % | +86,67 | +80,68 |
+| Précision | 5 | 745,94 | 738,87 | +0,96 % | +103,52 | +97,01 |
+| Précision | 8 | 794,58 | 786,32 | +1,05 % | +152,16 | +144,47 |
+| Maîtrise des bêtes | 1 | 707,67 | 708,30 | -0,09 % | +0,00 | +0,00 |
+| Maîtrise des bêtes | 2 | 722,36 | 721,99 | +0,05 % | +14,68 | +13,69 |
+| Maîtrise des bêtes | 3 | 758,74 | 753,75 | +0,66 % | +51,06 | +45,45 |
+| Maîtrise des bêtes | 4 | 764,49 | 761,53 | +0,39 % | +56,82 | +53,23 |
+| Maîtrise des bêtes | 5 | 779,82 | 775,68 | +0,53 % | +72,15 | +67,39 |
+| Maîtrise des bêtes | 8 | 827,65 | 821,85 | +0,71 % | +119,97 | +113,56 |
+| Survie distance | 1 | 529,62 | 528,42 | +0,23 % | +0,00 | +0,00 |
+| Survie distance | 2 | 556,21 | 552,95 | +0,59 % | +26,59 | +24,53 |
+| Survie distance | 3 | 593,10 | 588,00 | +0,87 % | +63,48 | +59,59 |
+| Survie distance | 4 | 607,96 | 605,90 | +0,34 % | +78,34 | +77,49 |
+| Survie distance | 5 | 626,32 | 622,30 | +0,65 % | +96,70 | +93,88 |
+| Survie distance | 8 | 681,21 | 678,18 | +0,45 % | +151,59 | +149,77 |
+| Survie mêlée | 1 | 601,21 | 603,37 | -0,36 % | +0,00 | +0,00 |
+| Survie mêlée | 2 | 600,02 | 606,92 | -1,14 % | -1,19 | +3,55 |
+| Survie mêlée | 3 | 614,83 | 620,53 | -0,92 % | +13,62 | +17,16 |
+| Survie mêlée | 4 | 626,17 | 632,56 | -1,01 % | +24,96 | +29,19 |
+| Survie mêlée | 5 | 651,43 | 662,84 | -1,72 % | +50,22 | +59,47 |
+| Survie mêlée | 8 | 706,99 | 731,63 | -3,37 % | +105,78 | +128,26 |
+| Survie hybride | 1 | 629,40 | 628,62 | +0,13 % | +0,00 | +0,00 |
+| Survie hybride | 2 | 672,14 | 667,92 | +0,63 % | +42,74 | +39,31 |
+| Survie hybride | 3 | 720,94 | 712,86 | +1,13 % | +91,54 | +84,24 |
+| Survie hybride | 4 | 735,17 | 729,47 | +0,78 % | +105,77 | +100,85 |
+| Survie hybride | 5 | 782,38 | 767,41 | +1,95 % | +152,98 | +138,79 |
+| Survie hybride | 8 | 880,70 | 865,33 | +1,78 % | +251,30 | +236,71 |
+| Vindicte | 1 | 635,30 | 633,12 | +0,34 % | +0,00 | +0,00 |
+| Vindicte | 2 | 667,37 | 665,58 | +0,27 % | +32,08 | +32,46 |
+| Vindicte | 3 | 700,68 | 697,85 | +0,41 % | +65,38 | +64,73 |
+| Vindicte | 4 | 732,25 | 730,42 | +0,25 % | +96,95 | +97,30 |
+| Vindicte | 5 | 739,86 | 739,45 | +0,06 % | +104,57 | +106,33 |
+| Vindicte | 8 | 762,14 | 759,17 | +0,39 % | +126,84 | +126,05 |
+| Horion sacré | 1 | 562,54 | 560,87 | +0,30 % | +0,00 | +0,00 |
+| Horion sacré | 2 | 593,24 | 592,23 | +0,17 % | +30,70 | +31,36 |
+| Horion sacré | 3 | 624,99 | 621,41 | +0,58 % | +62,45 | +60,54 |
+| Horion sacré | 4 | 653,44 | 651,31 | +0,33 % | +90,90 | +90,44 |
+| Horion sacré | 5 | 661,09 | 657,91 | +0,48 % | +98,55 | +97,04 |
+| Horion sacré | 8 | 678,65 | 678,36 | +0,04 % | +116,11 | +117,49 |
 
-Mécaniques alignées sur la référence dans cette version : le Déluge de lames recopie aussi la frappe du Totem Furie-des-vents, que la Marque de mort continue d’ignorer ; le Piment souffle-de-dragon touche chaque cible ; le Chasseur en mêlée pose le Piège explosif dès deux cibles et canalise Salve dès cinq ; la frappe de Furie-des-vents du Chasseur est une attaque spéciale sans érafle ; Tranchant du prédateur n’augmente plus les critiques des coups blancs ; Discipline du survivant réduit la recharge des pièges et non leur coût ; la Consécration du Paladin Vindicte garde sa place dans la rotation quel que soit le nombre de cibles. Restent approximatifs : les techniques de zone des familiers, la Consécration du Paladin Horion (16 % au-dessus de la référence par lancer) et le Chasseur en mêlée à huit cibles.
+Mécaniques alignées sur la référence dans cette version : le Déluge de lames recopie aussi la frappe du Totem Furie-des-vents, que la Marque de mort continue d’ignorer ; le Piment souffle-de-dragon touche chaque cible ; le Chasseur en mêlée pose le Piège explosif dès deux cibles et canalise Salve dès cinq ; la frappe de Furie-des-vents du Chasseur est une attaque spéciale sans érafle ; Tranchant du prédateur n’augmente plus les critiques des coups blancs ; Discipline du survivant réduit la recharge des pièges et non leur coût ; la Consécration du Paladin Vindicte garde sa place dans la rotation quel que soit le nombre de cibles. Dans cette version, le Chasseur en mêlée pose aussi la Morsure de serpent sur trois cibles en approchant et ouvre par Salve dès cinq cibles, et la Consécration du Paladin Horion rejoint la référence (elle était 16 % au-dessus par lancer). Restent approximatifs : les techniques de zone des familiers et le Chasseur en mêlée au-delà de quatre cibles, où la référence lance plus de Salves.
 
 ## Tenue, Combat et Bilan
 
@@ -142,10 +150,10 @@ Comparaison hors jeu avec les moteurs [Chasseur](https://github.com/wowsims/fore
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS |
 | --- | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 0,91 % | 2,67 % | 2,16 DPS |
-| Paladin | 13 | 1,06 % | 2,73 % | 3,04 DPS |
+| Chasseur | 35 | 0,40 % | 1,57 % | 1,76 DPS |
+| Paladin | 13 | 0,48 % | 1,53 % | 0,99 DPS |
 
-Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **0,95 %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
+Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **0,42 %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
 
 ### Écart lors d’un changement de pièce
 
@@ -153,106 +161,106 @@ Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. 
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
-| Précision | Arme remplacée | +20,63 | +20,67 | -0,04 |
-| Précision | Bijou retiré | -11,76 | -10,92 | -0,83 |
-| Précision | Torse retiré | -31,11 | -26,22 | -4,89 |
-| Maîtrise des bêtes | Arme remplacée | +21,99 | +21,42 | +0,56 |
-| Maîtrise des bêtes | Bijou retiré | -12,85 | -10,13 | -2,72 |
-| Maîtrise des bêtes | Torse retiré | -41,19 | -40,11 | -1,09 |
-| Survie distance | Arme remplacée | +22,11 | +18,17 | +3,94 |
-| Survie distance | Bijou retiré | -9,90 | -9,12 | -0,77 |
-| Survie distance | Torse retiré | -31,88 | -32,91 | +1,04 |
-| Survie mêlée | Arme remplacée | +7,13 | +9,28 | -2,14 |
-| Survie mêlée | Bijou retiré | -15,27 | -13,33 | -1,94 |
-| Survie mêlée | Torse retiré | -30,19 | -26,29 | -3,91 |
-| Survie hybride | Arme remplacée | +5,78 | +9,60 | -3,82 |
-| Survie hybride | Bijou retiré | -14,75 | -15,18 | +0,43 |
-| Survie hybride | Torse retiré | -36,38 | -40,64 | +4,25 |
-| Vindicte | Arme remplacée | +23,85 | +21,73 | +2,12 |
-| Vindicte | Bijou retiré | -10,92 | -12,63 | +1,71 |
-| Vindicte | Torse retiré | -35,20 | -28,12 | -7,09 |
-| Horion sacré | Arme remplacée | +26,95 | +24,24 | +2,71 |
-| Horion sacré | Bijou retiré | -5,93 | -6,23 | +0,31 |
-| Horion sacré | Torse retiré | -6,41 | -10,72 | +4,30 |
+| Précision | Arme remplacée | +17,98 | +20,67 | -2,68 |
+| Précision | Bijou retiré | -11,12 | -10,92 | -0,20 |
+| Précision | Torse retiré | -29,89 | -26,22 | -3,67 |
+| Maîtrise des bêtes | Arme remplacée | +19,63 | +21,42 | -1,79 |
+| Maîtrise des bêtes | Bijou retiré | -12,89 | -10,13 | -2,77 |
+| Maîtrise des bêtes | Torse retiré | -41,33 | -40,11 | -1,22 |
+| Survie distance | Arme remplacée | +19,55 | +18,17 | +1,37 |
+| Survie distance | Bijou retiré | -9,72 | -9,12 | -0,60 |
+| Survie distance | Torse retiré | -32,07 | -32,91 | +0,84 |
+| Survie mêlée | Arme remplacée | +6,05 | +9,28 | -3,22 |
+| Survie mêlée | Bijou retiré | -15,85 | -13,33 | -2,52 |
+| Survie mêlée | Torse retiré | -27,24 | -26,29 | -0,96 |
+| Survie hybride | Arme remplacée | +10,09 | +9,60 | +0,49 |
+| Survie hybride | Bijou retiré | -17,97 | -15,18 | -2,79 |
+| Survie hybride | Torse retiré | -39,38 | -40,64 | +1,26 |
+| Vindicte | Arme remplacée | +22,12 | +21,73 | +0,39 |
+| Vindicte | Bijou retiré | -13,29 | -12,63 | -0,65 |
+| Vindicte | Torse retiré | -28,31 | -28,12 | -0,19 |
+| Horion sacré | Arme remplacée | +22,78 | +24,24 | -1,46 |
+| Horion sacré | Bijou retiré | -8,22 | -6,23 | -1,98 |
+| Horion sacré | Torse retiré | -9,46 | -10,72 | +1,26 |
 
 ### Résultats des combats
 
 | Rotation | Équipement | Durée | Buffs | DPS DeltaSim | DPS WoWSims | Écart |
 | --- | --- | ---: | --- | ---: | ---: | ---: |
-| Précision | Pré-raid | 180 s | Non | 511,23 | 506,51 | +0,93 % |
-| Précision | Pré-raid | 180 s | Oui | 646,56 | 641,86 | +0,73 % |
-| Précision | Phase 1 | 180 s | Oui | 787,13 | 786,56 | +0,07 % |
-| Précision | Pré-raid | 45 s | Oui | 904,69 | 907,42 | -0,30 % |
-| Précision | Arme remplacée | 180 s | Oui | 667,19 | 662,52 | +0,70 % |
-| Précision | Bijou retiré | 180 s | Oui | 634,80 | 630,93 | +0,61 % |
-| Précision | Torse retiré | 180 s | Oui | 615,44 | 615,64 | -0,03 % |
-| Maîtrise des bêtes | Pré-raid | 180 s | Non | 580,59 | 578,04 | +0,44 % |
-| Maîtrise des bêtes | Pré-raid | 180 s | Oui | 710,26 | 708,30 | +0,28 % |
-| Maîtrise des bêtes | Phase 1 | 180 s | Oui | 846,38 | 847,54 | -0,14 % |
-| Maîtrise des bêtes | Pré-raid | 45 s | Oui | 935,91 | 933,43 | +0,27 % |
-| Maîtrise des bêtes | Arme remplacée | 180 s | Oui | 732,25 | 729,72 | +0,35 % |
-| Maîtrise des bêtes | Bijou retiré | 180 s | Oui | 697,41 | 698,17 | -0,11 % |
-| Maîtrise des bêtes | Torse retiré | 180 s | Oui | 669,07 | 668,19 | +0,13 % |
-| Survie distance | Pré-raid | 180 s | Non | 408,29 | 404,45 | +0,95 % |
-| Survie distance | Pré-raid | 180 s | Oui | 532,55 | 528,42 | +0,78 % |
-| Survie distance | Phase 1 | 180 s | Oui | 662,63 | 656,23 | +0,98 % |
-| Survie distance | Pré-raid | 45 s | Oui | 750,31 | 743,68 | +0,89 % |
-| Survie distance | Arme remplacée | 180 s | Oui | 554,66 | 546,59 | +1,48 % |
-| Survie distance | Bijou retiré | 180 s | Oui | 522,66 | 519,29 | +0,65 % |
-| Survie distance | Torse retiré | 180 s | Oui | 500,68 | 495,50 | +1,04 % |
-| Survie mêlée | Pré-raid | 180 s | Non | 427,82 | 431,20 | -0,78 % |
-| Survie mêlée | Pré-raid | 180 s | Oui | 596,90 | 603,37 | -1,07 % |
-| Survie mêlée | Phase 1 | 180 s | Oui | 692,13 | 702,66 | -1,50 % |
-| Survie mêlée | Pré-raid | 45 s | Oui | 849,60 | 866,07 | -1,90 % |
-| Survie mêlée | Arme remplacée | 180 s | Oui | 604,03 | 612,65 | -1,41 % |
-| Survie mêlée | Bijou retiré | 180 s | Oui | 581,62 | 590,04 | -1,43 % |
-| Survie mêlée | Torse retiré | 180 s | Oui | 566,70 | 577,09 | -1,80 % |
-| Survie hybride | Pré-raid | 180 s | Non | 421,49 | 421,50 | -0,00 % |
-| Survie hybride | Pré-raid | 180 s | Oui | 617,26 | 628,62 | -1,81 % |
-| Survie hybride | Phase 1 | 180 s | Oui | 777,57 | 798,90 | -2,67 % |
-| Survie hybride | Pré-raid | 45 s | Oui | 915,19 | 913,69 | +0,17 % |
-| Survie hybride | Arme remplacée | 180 s | Oui | 623,04 | 638,21 | -2,38 % |
-| Survie hybride | Bijou retiré | 180 s | Oui | 602,50 | 613,43 | -1,78 % |
-| Survie hybride | Torse retiré | 180 s | Oui | 580,87 | 587,98 | -1,21 % |
-| Vindicte | Pré-raid | 180 s | Non | 389,82 | 392,94 | -0,80 % |
-| Vindicte | Pré-raid | 180 s | Oui | 626,46 | 633,12 | -1,05 % |
-| Vindicte | Phase 1 | 180 s | Oui | 709,50 | 702,54 | +0,99 % |
-| Vindicte | Pré-raid | 45 s | Oui | 731,87 | 752,44 | -2,73 % |
-| Vindicte | Arme remplacée | 180 s | Oui | 650,31 | 654,85 | -0,69 % |
-| Vindicte | Bijou retiré | 180 s | Oui | 615,54 | 620,49 | -0,80 % |
-| Vindicte | Torse retiré | 180 s | Oui | 591,26 | 605,00 | -2,27 % |
-| Horion sacré | Pré-raid | 180 s | Non | 357,25 | 358,44 | -0,33 % |
-| Horion sacré | Pré-raid | 180 s | Oui | 554,15 | 560,87 | -1,20 % |
-| Horion sacré | Pré-raid | 45 s | Oui | 674,42 | 670,52 | +0,58 % |
-| Horion sacré | Arme remplacée | 180 s | Oui | 581,10 | 585,11 | -0,68 % |
-| Horion sacré | Bijou retiré | 180 s | Oui | 548,22 | 554,64 | -1,16 % |
-| Horion sacré | Torse retiré | 180 s | Oui | 547,74 | 550,15 | -0,44 % |
+| Précision | Pré-raid | 180 s | Non | 508,46 | 506,51 | +0,38 % |
+| Précision | Pré-raid | 180 s | Oui | 642,42 | 641,86 | +0,09 % |
+| Précision | Phase 1 | 180 s | Oui | 782,06 | 786,56 | -0,57 % |
+| Précision | Pré-raid | 45 s | Oui | 904,68 | 907,42 | -0,30 % |
+| Précision | Arme remplacée | 180 s | Oui | 660,40 | 662,52 | -0,32 % |
+| Précision | Bijou retiré | 180 s | Oui | 631,30 | 630,93 | +0,06 % |
+| Précision | Torse retiré | 180 s | Oui | 612,53 | 615,64 | -0,50 % |
+| Maîtrise des bêtes | Pré-raid | 180 s | Non | 579,56 | 578,04 | +0,26 % |
+| Maîtrise des bêtes | Pré-raid | 180 s | Oui | 707,67 | 708,30 | -0,09 % |
+| Maîtrise des bêtes | Phase 1 | 180 s | Oui | 840,55 | 847,54 | -0,82 % |
+| Maîtrise des bêtes | Pré-raid | 45 s | Oui | 938,71 | 933,43 | +0,57 % |
+| Maîtrise des bêtes | Arme remplacée | 180 s | Oui | 727,31 | 729,72 | -0,33 % |
+| Maîtrise des bêtes | Bijou retiré | 180 s | Oui | 694,78 | 698,17 | -0,49 % |
+| Maîtrise des bêtes | Torse retiré | 180 s | Oui | 666,35 | 668,19 | -0,28 % |
+| Survie distance | Pré-raid | 180 s | Non | 405,09 | 404,45 | +0,16 % |
+| Survie distance | Pré-raid | 180 s | Oui | 529,62 | 528,42 | +0,23 % |
+| Survie distance | Phase 1 | 180 s | Oui | 658,59 | 656,23 | +0,36 % |
+| Survie distance | Pré-raid | 45 s | Oui | 746,18 | 743,68 | +0,34 % |
+| Survie distance | Arme remplacée | 180 s | Oui | 549,17 | 546,59 | +0,47 % |
+| Survie distance | Bijou retiré | 180 s | Oui | 519,90 | 519,29 | +0,12 % |
+| Survie distance | Torse retiré | 180 s | Oui | 497,55 | 495,50 | +0,41 % |
+| Survie mêlée | Pré-raid | 180 s | Non | 429,61 | 431,20 | -0,37 % |
+| Survie mêlée | Pré-raid | 180 s | Oui | 601,21 | 603,37 | -0,36 % |
+| Survie mêlée | Phase 1 | 180 s | Oui | 698,61 | 702,66 | -0,58 % |
+| Survie mêlée | Pré-raid | 45 s | Oui | 865,37 | 866,07 | -0,08 % |
+| Survie mêlée | Arme remplacée | 180 s | Oui | 607,26 | 612,65 | -0,88 % |
+| Survie mêlée | Bijou retiré | 180 s | Oui | 585,36 | 590,04 | -0,79 % |
+| Survie mêlée | Torse retiré | 180 s | Oui | 573,97 | 577,09 | -0,54 % |
+| Survie hybride | Pré-raid | 180 s | Non | 422,83 | 421,50 | +0,31 % |
+| Survie hybride | Pré-raid | 180 s | Oui | 629,40 | 628,62 | +0,13 % |
+| Survie hybride | Phase 1 | 180 s | Oui | 801,98 | 798,90 | +0,39 % |
+| Survie hybride | Pré-raid | 45 s | Oui | 928,01 | 913,69 | +1,57 % |
+| Survie hybride | Arme remplacée | 180 s | Oui | 639,49 | 638,21 | +0,20 % |
+| Survie hybride | Bijou retiré | 180 s | Oui | 611,43 | 613,43 | -0,33 % |
+| Survie hybride | Torse retiré | 180 s | Oui | 590,03 | 587,98 | +0,35 % |
+| Vindicte | Pré-raid | 180 s | Non | 394,09 | 392,94 | +0,29 % |
+| Vindicte | Pré-raid | 180 s | Oui | 635,30 | 633,12 | +0,34 % |
+| Vindicte | Phase 1 | 180 s | Oui | 713,27 | 702,54 | +1,53 % |
+| Vindicte | Pré-raid | 45 s | Oui | 753,05 | 752,44 | +0,08 % |
+| Vindicte | Arme remplacée | 180 s | Oui | 657,42 | 654,85 | +0,39 % |
+| Vindicte | Bijou retiré | 180 s | Oui | 622,01 | 620,49 | +0,25 % |
+| Vindicte | Torse retiré | 180 s | Oui | 606,99 | 605,00 | +0,33 % |
+| Horion sacré | Pré-raid | 180 s | Non | 355,41 | 358,44 | -0,84 % |
+| Horion sacré | Pré-raid | 180 s | Oui | 562,54 | 560,87 | +0,30 % |
+| Horion sacré | Pré-raid | 45 s | Oui | 678,70 | 670,52 | +1,22 % |
+| Horion sacré | Arme remplacée | 180 s | Oui | 585,32 | 585,11 | +0,04 % |
+| Horion sacré | Bijou retiré | 180 s | Oui | 554,32 | 554,64 | -0,06 % |
+| Horion sacré | Torse retiré | 180 s | Oui | 553,08 | 550,15 | +0,53 % |
 
 ### Dégâts du familier
 
-Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de raid. Chaque famille est comparée sur 500 combats par moteur. Les deux colonnes de DPS mesurent uniquement le familier permanent, sans les faucons. L’écart absolu moyen sur cette contribution est de 1,17 %. L’écart sur le total inclut le Chasseur, le familier et les faucons.
+Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de raid. Chaque famille est comparée sur 500 combats par moteur. Les deux colonnes de DPS mesurent uniquement le familier permanent, sans les faucons. L’écart absolu moyen sur cette contribution est de 1,15 %. L’écart sur le total inclut le Chasseur, le familier et les faucons.
 
 | Famille | DPS du familier DeltaSim | DPS du familier WoWSims | Écart du familier | Écart du total |
 | --- | ---: | ---: | ---: | ---: |
-| Araignée | 162,76 | 164,19 | -0,87 % | +0,30 % |
-| Charognard | 189,14 | 190,70 | -0,82 % | +0,41 % |
-| Chauve-souris | 161,06 | 162,95 | -1,16 % | +0,08 % |
-| Chien du Magma | 193,92 | 203,83 | -4,86 % | -1,06 % |
-| Crabe | 178,87 | 181,00 | -1,18 % | +0,29 % |
-| Crocilisque | 150,83 | 152,66 | -1,20 % | +0,09 % |
-| Félin | 208,74 | 210,87 | -1,01 % | +0,08 % |
-| Gorille | 153,76 | 155,60 | -1,19 % | +0,09 % |
-| Haut-trotteur | 150,74 | 151,49 | -0,50 % | +0,38 % |
-| Hyène | 150,83 | 152,66 | -1,20 % | +0,09 % |
-| Loup | 159,97 | 160,84 | -0,54 % | +0,56 % |
-| Oiseau de proie | 200,50 | 202,66 | -1,07 % | +0,28 % |
-| Ours | 173,05 | 174,89 | -1,05 % | +0,16 % |
-| Raptor | 207,58 | 209,43 | -0,88 % | +0,16 % |
-| Renard | 155,31 | 155,58 | -0,17 % | +0,34 % |
-| Sanglier | 136,22 | 137,88 | -1,20 % | +0,43 % |
-| Scorpide | 174,87 | 177,14 | -1,28 % | +0,08 % |
-| Serpent des vents | 199,23 | 197,56 | +0,84 % | +0,82 % |
-| Tortue | 136,22 | 137,96 | -1,26 % | +0,11 % |
+| Araignée | 163,33 | 164,19 | -0,52 % | -0,28 % |
+| Charognard | 189,41 | 190,70 | -0,68 % | -0,20 % |
+| Chauve-souris | 160,56 | 162,95 | -1,47 % | -0,82 % |
+| Chien du Magma | 193,36 | 203,83 | -5,13 % | -1,94 % |
+| Crabe | 180,42 | 181,00 | -0,32 % | -0,08 % |
+| Crocilisque | 150,36 | 152,66 | -1,51 % | -0,82 % |
+| Félin | 210,51 | 210,87 | -0,17 % | +0,01 % |
+| Gorille | 153,28 | 155,60 | -1,49 % | -0,82 % |
+| Haut-trotteur | 150,24 | 151,49 | -0,83 % | -0,73 % |
+| Hyène | 150,36 | 152,66 | -1,51 % | -0,82 % |
+| Loup | 159,41 | 160,84 | -0,89 % | -0,55 % |
+| Oiseau de proie | 202,23 | 202,66 | -0,21 % | -0,06 % |
+| Ours | 173,83 | 174,89 | -0,61 % | -0,12 % |
+| Raptor | 208,52 | 209,43 | -0,43 % | -0,09 % |
+| Renard | 156,01 | 155,58 | +0,27 % | -0,13 % |
+| Sanglier | 135,80 | 137,88 | -1,51 % | -0,49 % |
+| Scorpide | 174,70 | 177,14 | -1,38 % | -0,56 % |
+| Serpent des vents | 200,22 | 197,56 | +1,34 % | +0,25 % |
+| Tortue | 135,80 | 137,96 | -1,57 % | -0,81 % |
 
 Le client Lua simulé contrôle aussi la reprise des sauvegardes EP, les changements de mode, l’import des talents, les neuf onglets, les comparaisons de profils, les sacs, les infobulles et les favoris. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
 

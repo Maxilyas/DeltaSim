@@ -98,6 +98,35 @@ Horion : arme remplacée +27,0 DPS contre +24,2, bijou retiré −5,9 contre −
 - **Contrôles rendus indépendants du tirage.** Trois vérifications tenaient à la graine : arrêt du survol à 200 combats (`tests/captures.lua`), ligne de duo de l’infobulle (`tests/planner.lua`), et dans `tools/package.py` le classement « incertain » d’un Deathbringer en main gauche avec Croisé. Ce dernier cache un biais possible d’environ +2 DPS, consigné dans l’état des lieux.
 - **Reprise par un tiers.** [ETAT.md](ETAT.md) donne l’état, les mesures, les tâches et la marche à suivre. `tools/setup_reference.sh` reconstruit le banc ; `tools/trace.go`, `tools/trace_test.go` et `tests/detail.py` servent au diagnostic.
 
+### 20 décembre 2026 • Chasseur et Paladin à l’objectif
+
+| Profil | Une cible, écart moyen | Maximum | Changements de pièce |
+| --- | ---: | ---: | ---: |
+| Chasseur Précision | 0,48 → 0,32 % | 0,93 → 0,57 % | 1,9 → 2,2 DPS |
+| Chasseur Maîtrise des bêtes | 0,24 → 0,40 % | 0,44 → 0,82 % | 1,5 → 1,9 DPS |
+| Chasseur Survie à distance | 0,97 → 0,30 % | 1,48 → 0,47 % | 1,9 → 0,9 DPS |
+| Chasseur Survie mêlée | 1,41 → 0,51 % | 1,90 → 0,88 % | 2,7 → 2,2 DPS |
+| Chasseur Survie hybride | 1,43 → 0,47 % | 2,67 → 1,57 % | 2,8 → 1,5 DPS |
+| Paladin Vindicte | 1,33 → 0,46 % | 2,73 → 1,53 % | 3,6 → 0,4 DPS |
+| Paladin Horion | 0,73 → 0,50 % | 1,20 → 1,22 % | 2,4 → 1,6 DPS |
+
+Chasseur : 0,91 → 0,40 %. Paladin : 1,06 → 0,48 %. Les trois classes sont sous leur objectif à une cible. Tout vient de règles relevées dans le code, les données ou les journaux de la référence ; aucune constante n’a été ajustée pour approcher un résultat.
+
+- **Chasseur hybride, porté et non plus approché.** Le style ne frappait pas vraiment : il plaçait un coup de mêlée instantané dans chaque fenêtre. Il suit maintenant `weave_common.apl` et `default.apl` : position explicite (25, 13,19 puis 4,99 yards), marches à la vitesse de course, regard de la rotation toutes les 150 à 350 ms, sorts mis en file 400 ms avant la fin du recharge global ou de leur temps de recharge. Le Tir automatique repart une vitesse d’arme après le coup de mêlée, jamais en marche. L’Attaque du raptor s’arme à un regard et part avec le coup suivant. Flèches multiples remplace Visée quand l’Attaque du raptor est prête. La main gauche ne frappe pas avant une demi-vitesse après l’arrivée : dans ce va-et-vient, elle ne frappe pratiquement jamais. L’écart sur un changement d’arme à distance passe de +5,4 à +9,9 DPS pour +9,6 attendus.
+- **Enchantements de vitesse des bottes.** Vitesse mineure (4 %) et Vitesse (8 %) raccourcissent les marches de l’hybride ; `p.run` porte la vitesse de course.
+- **Tir rapide accélère aussi la mêlée** de 40 %, en produit avec Frappes rapides (journaux : 2,81 s, 2,01 s sous Tir rapide, 0,69 s en main gauche avec les deux). Hybride et mêlée.
+- **Chasseur mêlée** (`melee.apl`). Marche d’approche depuis 25 yards avec arrêt pour chaque Tir automatique dû, Morsure de serpent et Tir des arcanes en chemin, premier coup vers 4,3 s au lieu de 2,9 s. Tir rapide au premier recharge global prêt après 5 s. Sous Coup de trotteur, avec la Morsure tombée et plus de 30 % de mana, sortie à 13,19 yards pour un tir et une Morsure, puis retour : la mêlée attend environ 3 s. À cinq cibles ou plus, Salve depuis la distance d’engagement avant d’avancer.
+- **Tir automatique.** Le tir suivant est chronométré avant que le tir en cours ne déclenche une hâte : Tirs accélérés n’accélère que les tirs d’après. Survie à distance : +0,9 → +0,3 %.
+- **Familier.** Il part de la position du chasseur (5 yards en mêlée, 12 sinon) et court avec Ruée ou Piqué : première attaque vers 0,1 à 0,9 s et non 1,8 s. La part du chasseur, que ce retard compensait, est maintenant juste (497 contre 497 à 499 DPS) ; le banc des familiers passe de 0,30 à 0,50 % parce qu’il découvre un manque de 1,5 % sur les familles sans Griffe et de 5 % sur le Chien du Magma.
+- **Pièges.** Les ticks du Piège d’immolation et de la zone du Piège explosif peuvent être critiques (Periodic Can Crit dans les données). Entailles lacérantes : ticks critiques eux aussi.
+- **Débusquer la proie.** Une frappe du Totem Furie-des-vents ouvre la fenêtre ; la Morsure de la mangouste la referme après son propre coup, qui ne peut donc pas la rouvrir.
+- **Sceau de piété.** Valeur par coup du rang 8 au niveau 60 : 1 880 et non 1 786, le gain de niveau manquait (+2,9 % par coup). Ses coups laissent rouler les effets « chance au toucher » de l’arme, son enchantement et son huile (Destinée, Croisé), pas les talents, les bijoux ni le Totem Furie-des-vents. Les coups blancs du Vindicte pré-raid, 2 % trop faibles, sont exacts.
+- **File d’attente des sorts, Paladin.** Un sort prioritaire prêt dans 400 ms et payable retient les suivants, et les sorts partent à l’instant où le recharge se termine. Les latences de 30 à 100 ms que le modèle ajoutait à chaque action sont retirées : elles déphasaient Consécration, Frappe sacrée et Jugement et ouvraient des fenêtres de régénération de plus de 5 s que la référence n’a pas.
+- **Vindicte, lecture avec réaction.** `default.apl` lit les sceaux et les Échos avec un temps de réaction et ne presse ni Frappe sacrée ni sceau dans la réaction qui suit un Jugement. C’est ce qui ordonne Consécration, Frappe sacrée puis sceau après un coup sous Piété.
+- **Consécration.** Relancée à la fin de son recharge, elle perdait le dernier tick de la précédente. Il touche maintenant.
+- **Outils.** `tests/timeline.py` imprime la chronologie d’un combat du modèle. `RS_ONLY=<profil>` limite `tests/combat_check.py` à un profil.
+- **Plusieurs cibles.** Chasseur 1,47 → 0,96 %, Paladin 0,86 → 0,30 %. Le Chasseur mêlée pose la Morsure de serpent sur trois cibles en approchant ; il reste à −3,4 % à huit cibles. La Consécration du Paladin Horion, 16 % au-dessus de la référence par lancer, y est maintenant égale (125 DPS des deux côtés à quatre cibles).
+
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

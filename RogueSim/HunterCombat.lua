@@ -489,10 +489,10 @@ end
 -- melee.apl "Walk in": from 25 yards into melee between Auto Shots, with a look every reaction time. The
 -- hunter stands still while a wind-up is close or running and for a reaction after each shot, as long as
 -- the target is in shot range. Returns when it arrives and when it leaves shot range.
-local function approach(f)
+local function approach(f,from)
  local run,wound,period=f.p.run,.5/haste(f),f.p.bow.speed/haste(f)
- local t,d,moving=0,PULL,false
- local windAt,release,last=0,wound,-9
+ local t,d,moving=from,PULL,false
+ local windAt,release,last=from,from+wound,-9
  local reach=0
  f:at("shoot",release,shoot)
  for look=1,200 do
@@ -500,7 +500,7 @@ local function approach(f)
   if not moving then
    if not release and windAt<=t and d>=REACH then release=t+wound end
    if release and release<=t then
-    if release>wound then
+    if release>from+wound then
      local at=release
      f:at("shoot"..look,at,function(s) shot(s,"Auto Shot",0,false) end)
     end
@@ -528,7 +528,8 @@ local function priority(f)
  local gcd=1.5
  local n=f:targets()
  local second
- if n>1 and not f.melee and not f.O.noSting then
+ -- Serpent Sting on up to three targets: at range, and on the melee hunter's way in while mana is above half.
+ if n>1 and not f.O.noSting and (not f.melee or t<f.reach and f.mana>.5*f.p.mana) then
   for i=2,min(n,3) do if (f.secondary[i] or 0)<=t then second=i;break end end
  end
  local behind=f.mana/f.p.mana<1-t/f.duration-.20
@@ -542,6 +543,7 @@ local function priority(f)
  elseif f.melee and t<f.arrival then
   -- Instants on the way in, while the target is still in shot range.
   if t<f.reach and not f.O.noSting and f.stung<=t and f:spend(230*f.cost) then sting(f,false)
+  elseif second and f:spend(230*f.cost) then sting(f,false,second)
   elseif t<f.reach and not f.O.noArcane and f.arcane<=t and f:spend(189*f.cost) then arcane(f)
   else gcd=min(poll,f.arrival-t) end
  elseif f.melee then
@@ -610,7 +612,12 @@ function D.start(f)
  elseif f.melee then
   -- The walk in from 25 yards: straight in without a ranged weapon, between Auto Shots with one.
   f.arrival=(PULL-EDGE)/p.run
-  if p.bow then f.arrival,f.reach=approach(f) end
+  if p.bow then
+   -- Five or more targets: melee.apl opens with Volley from the pull range, then walks in.
+   local from=0
+   if f:targets()>=5 and not O.noVolley and f:spend(490*f.cost) then volley(f);from=f.casting end
+   f.arrival,f.reach=approach(f,from)
+  end
   f:at("swing",f.arrival,swing)
   -- The off hand's first swing comes half a swing after the attack starts.
   if p.oh then f:at("off",f.arrival+p.oh.speed/(p.hasteMult*f.speed)/2,swingOH) end
