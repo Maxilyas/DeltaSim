@@ -115,7 +115,68 @@ for key,label in (('HUNTER','Chasseur'),('PALADIN','Paladin')):
 mana_text="\n".join(mana_summary)
 mana_rows="\n".join(f"| {labels[x['name']]} | {tiers[x['gear']]} | {x['duration']} s | {'Oui' if x['buffed'] else 'Non'} | {fr(x['lua'])} | {fr(x['go'])} | {fr(x['error'],True)} % |" for x in mana)
 loot_rows="\n".join(f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |" for x in swaps)
+multi=json.loads(Path("tests/multi_results.json").read_text(encoding="utf-8"))
+assert len(multi)==63 and all(x['n']==x['wowN']==1000 for x in multi) and all(x['revision']==rev for x in multi if 'revision' in x)
+classes=(('ROGUE','Voleur'),('HUNTER','Chasseur'),('PALADIN','Paladin'))
+multi_summary="\n".join(
+    f"| {label} | {len(g)} | {fr(mean(abs(x['error']) for x in g))} % | {fr(max(abs(x['error']) for x in g))} % | {fr(mean(abs(x['gain']-x['refGain']) for x in g))} DPS |"
+    for key,label in classes for g in [[x for x in multi if x['token']==key and x['targets']>1]])
+multi_rows="\n".join(
+    f"| {labels.get(x['name'],x['name'])} | {x['targets']} | {fr(x['lua'])} | {fr(x['go'])} | {fr(x['error'],True)} % | {fr(x['gain'],True)} | {fr(x['refGain'],True)} |"
+    for x in multi)
+worst="\n".join(
+    f"| {labels[x['name']]} | {tiers[x['gear']]} | {x['duration']} s | {'Oui' if x['buffed'] else 'Non'} | {fr(x['error'],True)} % |"
+    for x in sorted(mana,key=lambda x:-abs(x['error']))[:8])
+worst_swaps="\n".join(
+    f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |"
+    for x in sorted(swaps,key=lambda x:-abs(x['delta']-x['reference']))[:5])
 note=f"""# DeltaSim {version} • Comparaisons avec WoWSims Forever
+
+## Lecture rapide
+
+Références produites par le moteur Go de [WoWSims Forever]({ref}) à la révision `{rev}`, 1 000 combats par cas dans chaque moteur, hors jeu sous Lua 5.1. Aucune de ces valeurs n’est une mesure sur le client.
+
+| Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur | {len(rows)} | {fr(mean(abs(delta(x)) for x in rows))} % | 0,30 % | {sum(x['token']=='ROGUE' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='ROGUE' and x['targets']>1))} % |
+| Chasseur | {sum(x['token']=='HUNTER' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='HUNTER'))} % | 0,50 % | {sum(x['token']=='HUNTER' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='HUNTER' and x['targets']>1))} % |
+| Paladin | {sum(x['token']=='PALADIN' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='PALADIN'))} % | 0,50 % | {sum(x['token']=='PALADIN' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='PALADIN' and x['targets']>1))} % |
+
+Les objectifs ne sont pas atteints. Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous et les écarts entre pièces comptent autant.
+
+### Cas défavorables à une cible
+
+| Rotation | Équipement | Durée | Buffs | Écart |
+| --- | --- | ---: | --- | ---: |
+{worst}
+
+| Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
+| --- | --- | ---: | ---: | ---: |
+{worst_swaps}
+
+Causes identifiées, non corrigées dans cette version :
+
+- **Esprit du Chasseur et du Paladin.** Le profil ignore le bonus racial humain de 10 % et l’Esprit de la Marque du fauve (86 au lieu de 114 avec buffs dans la référence). Une fois l’Esprit corrigé, la mana dépensée et régénérée par combat concorde avec la référence à quelques pour cent près, mais deux écarts de rotation à faible mana apparaissent : la Morsure de serpent du Chasseur Précision reste active en permanence (11,9 lancers contre 9,8) et le Paladin Horion perd des Jugements (14 à 16 contre 18), avec une réponse non monotone à la mana. La correction de l’Esprit est donc retenue jusqu’au portage de ces priorités.
+- **Chasseur hybride.** L’Attaque du raptor part sur 42 % des coups de mêlée contre 51 % dans la référence, faute de mana au moment du coup. C’est la conséquence directe du point précédent.
+- **Torse retiré, Précision et Vindicte.** La perte modélisée dépasse celle de la référence de 13 et 9 DPS. La cause n’est pas isolée.
+
+## Combats à plusieurs cibles
+
+Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes pendant tout le combat (1 à 4 pour le Voleur, durée 180 ± 5 s). Le gain est l’écart avec le cas à une cible du même moteur. Le moteur de référence n’a ni renforts temporaires ni pause : ces deux réglages de DeltaSim sont couverts par des tests de cohérence, sans comparaison chiffrée.
+
+| Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur le gain |
+| --- | ---: | ---: | ---: | ---: |
+{multi_summary}
+
+| Profil | Cibles | DPS DeltaSim | DPS WoWSims | Écart | Gain DeltaSim | Gain WoWSims |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+{multi_rows}
+
+Mécaniques alignées sur la référence dans cette version : le Déluge de lames recopie aussi la frappe du Totem Furie-des-vents, que la Marque de mort continue d’ignorer ; le Piment souffle-de-dragon touche chaque cible ; le Chasseur en mêlée pose le Piège explosif dès deux cibles et canalise Salve dès cinq ; la frappe de Furie-des-vents du Chasseur est une attaque spéciale sans érafle ; Tranchant du prédateur n’augmente plus les critiques des coups blancs ; Discipline du survivant réduit la recharge des pièges et non leur coût ; la Consécration du Paladin Vindicte garde sa place dans la rotation quel que soit le nombre de cibles. Restent approximatifs : les techniques de zone des familiers, la Consécration du Paladin Horion (16 % au-dessus de la référence par lancer) et le Chasseur en mêlée à huit cibles.
+
+## Tenue, Combat et Bilan
+
+`tests/scenarios.py` exécute trois scénarios par classe dans le client simulé, sur les fichiers de l’archive. **Tenue** : chaque fiche construite par la recherche est contrôlée contre l’inventaire physique (exemplaires, objets uniques, mains, enchantement du slot porté), le parcours exhaustif est recompté indépendamment et les paires d’armes sont essayées ensemble. **Combat** : une cible, des renforts absents ou une pause vide redonnent le résultat monocible à l’identique ; limites par technique, fenêtres de renforts, pause et bornes de saisie. **Bilan** : l’imitation de `C_DamageMeter` suit la documentation Blizzard, ses valeurs protégées échouent à la moindre utilisation ; aucune lecture en combat, aucune donnée d’un autre joueur conservée, un combat illisible est signalé au lieu d’être remplacé par le précédent. Un balayage statique vérifie l’absence d’appel pour équiper, acheter, lancer un jet, écrire dans le chat ou lire le journal de combat. Ces contrôles ne remplacent pas un essai sur le client.
 
 ## Chasseur et Paladin
 
@@ -131,13 +192,13 @@ Les caractéristiques calculées avant combat ont été vérifiées pour les 48 
 
 Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. Une seule pièce change et les remplacements conservent le même enchantement. La dernière colonne donne la différence entre les deux variations. Les deux moteurs donnent le même sens de variation dans **{sum(x['delta']*x['reference']>0 for x in swaps)} cas sur {len(swaps)}**. Une petite différence mérite une vérification, même si les deux DPS totaux sont proches.
 
-| Rotation | Modification | Gain RogueSim | Gain WoWSims | Différence en DPS |
+| Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
 {loot_rows}
 
 ### Résultats des combats
 
-| Rotation | Équipement | Durée | Buffs | DPS RogueSim | DPS WoWSims | Écart |
+| Rotation | Équipement | Durée | Buffs | DPS DeltaSim | DPS WoWSims | Écart |
 | --- | --- | ---: | --- | ---: | ---: | ---: |
 {mana_rows}
 
@@ -145,23 +206,23 @@ Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. 
 
 Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de raid. Chaque famille est comparée sur 500 combats par moteur. Les deux colonnes de DPS mesurent uniquement le familier permanent, sans les faucons. L’écart absolu moyen sur cette contribution est de {fr(mean(abs(x['petError']) for x in pets))} %. L’écart sur le total inclut le Chasseur, le familier et les faucons.
 
-| Famille | DPS du familier RogueSim | DPS du familier WoWSims | Écart du familier | Écart du total |
+| Famille | DPS du familier DeltaSim | DPS du familier WoWSims | Écart du familier | Écart du total |
 | --- | ---: | ---: | ---: | ---: |
 {pet_rows}
 
-Le client Lua simulé contrôle aussi la reprise des sauvegardes EP, les changements de mode, l’import des talents, les huit onglets, les comparaisons de profils, les sacs, les infobulles et les favoris. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
+Le client Lua simulé contrôle aussi la reprise des sauvegardes EP, les changements de mode, l’import des talents, les neuf onglets, les comparaisons de profils, les sacs, les infobulles et les favoris. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
 
 ## Comparaisons de DPS du Voleur
 
-Sur les 28 configurations testées, l’écart absolu moyen entre les DPS est de **{fr(mean(map(abs,changes)))} %** et le maximum de **{fr(max(map(abs,changes)))} %**. L’écart signé moyen de {fr(mean(changes),True)} % indique que RogueSim tend à sous-estimer les DPS sur cet échantillon. Le pourcentage prend le résultat de WoWSims comme dénominateur.
+Sur les 28 configurations testées, l’écart absolu moyen entre les DPS est de **{fr(mean(map(abs,changes)))} %** et le maximum de **{fr(max(map(abs,changes)))} %**. L’écart signé moyen de {fr(mean(changes),True)} % indique que DeltaSim tend à sous-estimer les DPS sur cet échantillon. Le pourcentage prend le résultat de WoWSims comme dénominateur.
 
 Les 11 caractéristiques vérifiées sur chaque configuration concordent à 0,00001 près. Il s’agit de la force, de l’agilité, de la puissance d’attaque, du toucher et du critique pour les attaques et les sorts, de l’expertise, du multiplicateur de hâte, de la pénétration d’armure et du bonus fixe aux dégâts physiques. Le critique tient compte du type d’arme en main droite.
 
 ## Résultats
 
-Chaque moteur a simulé 1 000 combats indépendants par case de DPS. La graine de départ vaut 12345. Les générateurs des deux moteurs diffèrent. Les deux colonnes « Écart » donnent RogueSim par rapport à WoWSims.
+Chaque moteur a simulé 1 000 combats indépendants par case de DPS. La graine de départ vaut 12345. Les générateurs des deux moteurs diffèrent. Les deux colonnes « Écart » donnent DeltaSim par rapport à WoWSims.
 
-| Profil | WoWSims sans raid | RogueSim sans raid | Écart | WoWSims raid | RogueSim raid | Écart |
+| Profil | WoWSims sans raid | DeltaSim sans raid | Écart | WoWSims raid | DeltaSim raid | Écart |
 |---|---:|---:|---:|---:|---:|---:|
 """
 for x,y in zip(rows[:14],rows[14:]):
@@ -320,7 +381,8 @@ Le test compare les versions 0.3.0 et 0.4.0 en Lua 5.1 sur le même poste, à gr
 Le moteur seul est **{fr(a/b)} fois plus rapide** sur ce test. Après un changement d’enchantement sur l’essai, la réutilisation du calcul de référence porte ce facteur à **{fr(old['edit_seconds']/new['edit_seconds'])}**. Les durées incluent le temps d’exécution dans le banc de test, sans attente entre les images. Les mises à jour sont simulées avec un budget de 5 ms. Le premier affichage de la 0.4.0 est une estimation sur 20 combats. La 0.3.0 attendait le résultat final. La vitesse réelle dépend du client, du matériel et de la fréquence d’affichage.
 
 """
-Path('VALIDATION.md').write_text(note,encoding='utf8')
+# Same bytes on every platform: the repository keeps CRLF and the archive is compared byte for byte.
+Path('VALIDATION.md').write_bytes(note.replace('\r\n','\n').replace('\n','\r\n').encode('utf8'))
 out=Path('RogueSim-'+version+'.zip')
 lua=[f.strip() for f in data.splitlines() if f.strip().endswith('.lua')]
 assert set(lua)=={p.name for p in Path('RogueSim').glob('*.lua')}
@@ -330,6 +392,9 @@ with ZipFile(out,'w') as archive:
         info.compress_type=ZIP_DEFLATED
         info.external_attr=0o100644<<16
         archive.writestr(info,path.read_bytes())
-subprocess.run([sys.executable,'tests/ui.py','--zip',str(out),'--audit','--render'],check=True)
+# The offline renderer draws with Segoe UI; without it the layouts are still checked, not drawn.
+render=['--render'] if Path('C:/Windows/Fonts/segoeui.ttf').exists() else []
+subprocess.run([sys.executable,'tests/ui.py','--zip',str(out),'--audit']+render,check=True)
+subprocess.run([sys.executable,'tests/scenarios.py','--zip',str(out)],check=True)
 print(out,out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())
 

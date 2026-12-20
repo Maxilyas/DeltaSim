@@ -52,6 +52,8 @@ python tests/combat_ui.py --zip RogueSim-0.18.0.zip --render
 python tests/combat_check.py --save
 python tests/pets.py --save
 python tests/combat_effects.py --zip RogueSim-0.18.0.zip
+python tests/multi_check.py --save
+python tests/scenarios.py --zip RogueSim-0.18.0.zip
 ```
 
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
@@ -73,13 +75,13 @@ Le test tests/captures.lua rejoue les liens Forever et les deux comparaisons des
 
 ## Recalculer les données et les références Go
 
-Le jeu de données est figé au commit `784897e1083b0a2cb0cc1bba9c969c92bdd29cf6` du dépôt [WoWSims Forever](https://github.com/wowsims/forever). Les deux tests Go locaux ne changent aucune formule du moteur. Ils extraient les statistiques permanentes puis exécutent sa simulation complète. Les valeurs des sorts et la première liste d’effets du prototype se trouvent déjà dans `RogueSim/Data.lua` et `RogueSim/Items.lua`. Le générateur conserve ces deux tables.
+Le jeu de données est figé au commit `a7ab36f97602f194a3e91378d6ad7e82f8ed7527` du dépôt [WoWSims Forever](https://github.com/wowsims/forever). Les deux tests Go locaux ne changent aucune formule du moteur. Ils extraient les statistiques permanentes puis exécutent sa simulation complète. Les valeurs des sorts et la première liste d’effets du prototype se trouvent déjà dans `RogueSim/Data.lua` et `RogueSim/Items.lua`. Le générateur conserve ces deux tables.
 
-Pour une nouvelle copie de travail, utiliser Go 1.27.5, Python avec `grpcio-tools`, Git, et rendre `protoc-gen-go` accessible sur le PATH. Dans le projet d’origine, les exécutables et les fichiers générés existent déjà dans le répertoire ignoré `.ref`. Pour repartir d’un dossier vide de références, exécuter les commandes suivantes depuis la racine.
+Pour une nouvelle copie de travail, utiliser Go 1.27 (un Go plus ancien télécharge la chaîne 1.27.3 exigée par `go.mod`), Python avec `grpcio-tools`, Git, et rendre `protoc-gen-go` accessible sur le PATH. Dans le projet d’origine, les exécutables et les fichiers générés existent déjà dans le répertoire ignoré `.ref`. Pour repartir d’un dossier vide de références, exécuter les commandes suivantes depuis la racine.
 
 ```powershell
 git clone https://github.com/wowsims/forever.git .ref/forever
-git -C .ref/forever checkout 784897e1083b0a2cb0cc1bba9c969c92bdd29cf6
+git -C .ref/forever checkout a7ab36f97602f194a3e91378d6ad7e82f8ed7527
 go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 $env:PATH = "$(go env GOPATH)\bin;$env:PATH"
 Push-Location .ref/forever
@@ -111,6 +113,8 @@ go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
 go test -tags=with_db ./sim/common/forever -run 'TestChainedEssenceOfEranikus' -count=1
 $env:RS_RAID = "_planner"
 go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+$env:RS_RAID = "_multi"
+go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
 $env:RS_N = "2000"
 $env:RS_RAID = "_loot"
 go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
@@ -121,6 +125,20 @@ Remove-Item Env:RS_RAID,Env:RS_N
 Pop-Location
 ```
 
+Les références à plusieurs cibles des deux classes à mana viennent du même outil, depuis `.ref/forever` : `RS_TRIALS=1000 RS_TARGETS=1,2,3,4,5,8 go run -tags=with_db ../../tools/class_bench.go` écrit `tests/multi_refs.json`. Sans `RS_TARGETS`, il écrit les 48 cas de `tests/combat_refs.json`, et avec `RS_PETS=1` et `RS_TRIALS=500` les 19 familiers. Les clés d’action sont normalisées : la sortie texte de protobuf varie d’une compilation à l’autre. Les références régénérées le 20 décembre 2026 redonnent les DPS enregistrés à l’identique.
+
 Rejouer les tests locaux après toute régénération. La comparaison chiffrée valide les configurations de `builds.json`. Le test de catalogue vérifie la compatibilité des données et l’exécution du Lua, sans mesurer la justesse de chaque effet rare.
 
 Le générateur `tools/sources.py` lit la base de WoWSims Forever et les quantités de réactifs de `NaowhForever_ProfessionsData/RecipeReagents.lua`. Si le chemin local diffère, passe le chemin complet de ce fichier en premier argument. Le module de données de métier est utile uniquement pour régénérer le catalogue.
+
+## Tenue, Combat et Bilan
+
+`tests/scenarios.py` charge le manifeste dans une machine Lua par classe et par scénario, comme `tests/modules.py`, puis exécute `outfit.lua`, `encounter.lua` et `review.lua` et contrôle les trois vues dans le cadre de 1032 × 694. Il commence par un balayage statique des fichiers du manifeste.
+
+- `outfit.lua` remplace `M.build` pour capturer chaque fiche construite pendant la recherche et la confronter à l’inventaire simulé : exemplaires, objets uniques, limites de catégorie, mains, enchantement du slot porté. Le parcours exhaustif est recompté par une énumération indépendante. Le test couvre aussi la banque ouverte puis fermée, un résultat périmé, l’entrée en combat, un enchantement porté illisible et un inventaire de plus de soixante pièces.
+- `encounter.lua` compare des séries de 60 combats à graine fixe. Une cible, des renforts hors du combat ou une pause vide doivent redonner le résultat monocible à l’identique. Les limites par technique, les fenêtres de renforts, la pause, les bornes de saisie, les cartes de scénario et les seuils sont ensuite vérifiés par classe.
+- `review.lua` imite `C_DamageMeter` d’après `DamageMeterDocumentation.lua` du client. Une valeur protégée y répond « number » à `type` et échoue à toute comparaison, opération ou indexation. Le test compte les appels faits en combat (aucun), cherche dans la sauvegarde sérialisée toute trace d’un autre joueur et rejoue doublons, réinitialisation du compteur, durée incohérente, saisie manuelle et effacement.
+
+`tests/multi_check.py` compare 63 cas de 1 à 8 cibles à `tests/multi_refs.json` et `tests/reference_multi.json`, sur 1 000 combats avec `--save`, et écrit `tests/multi_results.json` pour le rapport. `RS_DETAILS=<profil>` affiche les techniques des deux moteurs côte à côte.
+
+Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.

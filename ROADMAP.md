@@ -37,3 +37,31 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 - 0.16 • Tenue recherche des combinaisons dans les sacs et la banque ouverte. Les grands inventaires passent par une recherche limitée. La fiche de simulation reste indépendante du personnage.
 - 0.17 • Ajouter les scénarios dans Combat, les seuils de toucher et de critique, les vagues et une interruption. Les dégâts de zone prennent en compte le nombre de cibles actives.
 - 0.18 • Bilan lit les dégâts personnels après le combat ou accepte une saisie. Les dix dernières entrées restent locales au personnage. Tests d’interface sous Lua 5.1 avec une API simulée. La validation sur le client et la mesure des écarts en multicible restent ouvertes.
+
+### 20 décembre 2026 • reprise, mesures et tests de la 0.18
+
+Banc de référence reconstruit sur une copie neuve de WoWSims [a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527) : les 48 cas, les 19 familiers et les sept jeux du Voleur redonnent les DPS enregistrés à l’identique. Les fichiers de résultats du dépôt étaient plus anciens que le moteur ; ils sont régénérés.
+
+| Classe | Une cible, écart absolu moyen | Maximum | Objectif | Plusieurs cibles avant | Plusieurs cibles après |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur, 28 cas puis 14 | 0,55 % | 1,49 % | 0,30 % | 1,63 % | 0,48 % |
+| Chasseur, 35 cas puis 25 | 1,28 % | 3,63 % | 0,50 % | 2,88 % | 1,15 % |
+| Paladin, 13 cas puis 10 | 0,85 % | 2,07 % | 0,50 % | 1,45 % | 1,29 % |
+
+Les 21 changements de pièce gardent le bon signe ; erreur moyenne de 2,5 DPS pour le Chasseur et 3,0 DPS pour le Paladin. Aucun objectif n’est atteint. Le monocible du Voleur est inchangé au bit près. Celui du Chasseur passe de 1,23 % à 1,28 % : les corrections ci-dessous retirent des erreurs qui se compensaient pour l’hybride, désormais le cas le plus défavorable (−3,1 à −3,6 %).
+
+- **Moteurs.** Déluge de lames recopie la frappe du Totem Furie-des-vents, Marque de mort l’ignore toujours. Piment souffle-de-dragon sur chaque cible. Chasseur : frappe de Furie-des-vents en attaque spéciale, Tranchant du prédateur limité aux techniques, Discipline du survivant sur la recharge des pièges, Tactiques de survie à 8,5 % par rang, Piège explosif dès deux cibles en mêlée, Salve dès cinq cibles en mêlée ou hybride. Paladin Vindicte : Consécration à sa place habituelle quel que soit le nombre de cibles.
+- **Tenue.** Les permutations d’anneaux ou de bijoux à enchantement identique ne comptent plus comme des combinaisons : la tenue portée du Voleur en produisait 64 à elle seule et le parcours exhaustif ne se déclenchait presque jamais. Les deux mains sont essayées ensemble dans la recherche progressive ; une paire face à une arme à deux mains n’était jamais simulée dans un grand inventaire.
+- **Bilan.** Un combat aux valeurs protégées est signalé au lieu d’être remplacé par la session précédente, et n’hérite plus du contexte du combat en cours. Une session déjà enregistrée n’est plus dupliquée après une réinitialisation du compteur ou un rechargement. Lecture demandée en combat : message explicite.
+- **Tests ajoutés.** `tests/scenarios.py` avec `outfit.lua`, `encounter.lua`, `review.lua` pour les trois classes, `tests/multi_check.py` et ses références Go. `tests/planner_reference.py` charge de nouveau le module Combat.
+- **Archive.** `RogueSim-0.18.0.zip` construite et testée hors jeu par `tools/package.py`, sans rendu des aperçus sous Linux. Elle n’est pas installée ni essayée sur le client.
+
+### Tâches ouvertes
+
+1. **Esprit et rotations à faible mana.** Le profil des classes à mana ignore le bonus racial humain de 10 % et l’Esprit de la Marque du fauve : 86 au lieu de 114 avec buffs. Avec la correction, la mana dépensée et régénérée par combat rejoint la référence (Précision : 6 614 et 2 087 contre 6 578 et 2 079), l’hybride revient à −1,2 % et la mêlée à −0,9 %, mais Précision monte à +3,8 % et le Paladin Horion classe mal le retrait du torse (−46 DPS contre −11). Deux priorités sont à porter d’abord : la Morsure de serpent à faible mana (11,9 lancers contre 9,8) et le Jugement du Paladin Horion (14 à 16 contre 18, réponse non monotone à la mana). Corriger l’Esprit dans le même chantier, puis ajouter l’Esprit aux caractéristiques vérifiées par `tests/combat_check.py`.
+2. **Chasseur hybride.** Attaque du raptor sur 42 % des coups contre 51 %. Dépend du point 1.
+3. **Voleur.** 0,55 % contre 0,30 % visé. Les profils Death Mark restent entre −0,7 et −1,5 %.
+4. **Torse retiré**, Précision et Vindicte : perte surestimée de 13 et 9 DPS, cause non isolée.
+5. **Multicible.** Techniques de zone des familiers, Consécration du Paladin Horion 16 % trop forte par lancer, Chasseur en mêlée à huit cibles (−4,3 %). Renforts temporaires et pause sans référence.
+6. **Client.** Rien n’a été essayé en jeu : rendu des trois nouvelles vues, `C_DamageMeter` réel (dégâts du familier, identifiants de session), temps de calcul de Tenue.
+7. **Reproductibilité.** `tests/check.py --jit` change un profil sur 28 ; Lua 5.1 fait foi. `--parallel` est plus lent que l’exécution séquentielle sur ce poste.

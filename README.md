@@ -22,7 +22,7 @@ Les deux classes démarrent en **DPS**. Les calculs se font dans WoW, sans conne
 - **Dégâts** affiche les sources, les techniques et le poids des statistiques mesuré par simulation. La marge statistique concerne la dispersion des combats du modèle. Elle ne mesure pas l’écart avec le jeu.
 - **Sacs & butin**, le survol automatique et **Améliorer** utilisent les pièces portées, avec les talents et la préparation de la fiche. Le comparatif conserve les enchantements par emplacement, y compris les emplacements vides. Une arme à deux mains enlève la main gauche du calcul. Les suggestions filtrent le contenu sorti par défaut.
 
-**Périmètre** — Simulation monocible de dos au niveau 60. Les priorités, déplacements, la régénération, le comportement du familier et certains effets d’objets sont des approximations des règles de Forever. Les catalogues incluent aussi des pièces dont les effets spéciaux et bonus d’ensemble ne sont pas tous simulés. Les effets identifiés comme partiels sont signalés. Les combats à plusieurs cibles, la survie, les soins, les blocages subis et les changements d’arme pendant le combat ne sont pas couverts. Les résultats des 48 scénarios, des 19 essais de familiers et les écarts sur les changements de pièce figurent dans [VALIDATION.md](VALIDATION.md).
+**Périmètre** — Simulation de dos au niveau 60, sur une cible par défaut. Les priorités, déplacements, la régénération, le comportement du familier et certains effets d’objets sont des approximations des règles de Forever. Les catalogues incluent aussi des pièces dont les effets spéciaux et bonus d’ensemble ne sont pas tous simulés. Les effets identifiés comme partiels sont signalés. La survie, les soins, les blocages subis et les changements d’arme pendant le combat ne sont pas couverts. Les résultats des 48 scénarios à une cible, des 63 cas de 1 à 8 cibles, des 19 essais de familiers et les écarts sur les changements de pièce figurent dans [VALIDATION.md](VALIDATION.md).
 
 **Mode rapide** — **/dsim ep** active le calcul par poids fixes des statistiques permanentes. Dans ce mode, **/dsim profils** permet de choisir les coefficients WoWSims et les effets temporaires sont exclus du score. Un EP correspond au poids d’un point d’agilité pour le Chasseur ou de puissance d’attaque pour le Paladin. **/dsim dps** revient à la simulation. La préférence est enregistrée par personnage.
 
@@ -32,7 +32,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 ### Démarrage
 
-1. Décompresse **DeltaSim-0.18.0.zip** dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
+1. Décompresse **RogueSim-0.18.0.zip** (l’archive garde le nom du dossier technique) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton Voleur puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.
@@ -87,7 +87,7 @@ La base indique au moins une provenance pour 3 076 des 4 132 objets. La phase su
 
 ### Scénarios de combat
 
-Dans **Combat**, sélectionne **Raid** (180 ± 5 s, niveau 63), **Donjon** (45 s, niveau 62), **Trash** (15 s, niveau 60) ou **Burst** (30 s, niveau 63). Les boutons conservent l’armure et les affaiblissements et remettent la cible sur le type générique. Tous les scénarios restent monocibles.
+Dans **Combat**, sélectionne **Raid** (180 ± 5 s, niveau 63), **Donjon** (45 s, niveau 62), **Trash** (15 s, niveau 60) ou **Burst** (30 s, niveau 63). Les boutons conservent l’armure et les affaiblissements et remettent la cible sur le type générique, seule et sans pause.
 
 **Suivre ma cible hors combat** est facultatif. Pour les créatures de niveau 60 à 63, DeltaSim reprend le niveau et le type reconnus par le client. Les données des rencontres incluent Onyxia, Umbrinoth et trois créatures associées. Le suivi reprend leurs valeurs d’armure lorsqu’elles sont disponibles. Les autres cibles utilisent ton réglage manuel.
 
@@ -157,7 +157,39 @@ Les avertissements apparaissent en bas à gauche. Survole-les pour voir la liste
 - **Grand Crusader** simule un bonus de 120 Force pendant 20 secondes après saisie de la fréquence. **Grand Sorcerer** modélise le bonus de puissance des sorts via les poisons, intéressant notamment pour les huiles. **Dismantle** modélise le déclenchement via les poisons contre une cible mécanique. Les déclenchements de mêlée de Dismantle restent à préciser.
 - Certains effets sont approximatifs, notamment les gardiens invoqués et les dégâts périodiques. [EFFETS.csv](EFFETS.csv) détaille les 391 avertissements de la version 0.3.0. [Effets-a-verifier.csv](Effets-a-verifier.csv) liste les cas qui demandent encore une fréquence ou une règle.
 
-## Les huit onglets
+## Boss, cibles et pause
+
+Dans **Combat**, le bouton **Boss, cibles et seuils** (ou `/dsim boss`) ouvre les modèles de combat. Disponible pour les trois classes en mode DPS.
+
+- Six cartes reprennent le niveau, la famille et l’armure de référence d’une cible de raid, d’Onyxia, d’Umbrinoth et de trois créatures associées. La durée et le nombre de cibles proposés sont des hypothèses de DeltaSim, modifiables.
+- **1 à 8 cibles** identiques, avec la même armure et les mêmes affaiblissements. **Arrivée des renforts** et **Départ** limitent leur présence à une fenêtre du combat.
+- **Pause de frappe** suspend les attaques directes du personnage pendant la durée indiquée. Les effets périodiques et le familier continuent.
+- **Table d’attaque** affiche ce qu’il reste de ratés, d’esquive et de marge de critique sur la cible choisie, de dos et sans effets temporaires.
+- Voleur : Déluge de lames recopie les coups de mêlée, frappe de Furie-des-vents comprise, sur une seule autre cible. Chasseur : Flèches multiples dès deux cibles (trois au plus), Morsure de serpent sur trois cibles, Salve dès quatre cibles à distance ou cinq en mêlée, Piège explosif en mêlée dès deux cibles. Paladin : la Consécration accorde son bonus aux quatre premières cibles. Les bombes, l’Huile d’immolation, le Piment souffle-de-dragon et Chained Essence of Eranikus touchent toutes les cibles.
+- Les écarts avec WoWSims de 1 à 8 cibles sont dans [VALIDATION.md](VALIDATION.md). Renforts temporaires et pause n’existent pas dans le moteur de référence : ils ne sont pas comparés.
+
+## Tenue complète
+
+Dans **Améliorer**, **Tenue** (Voleur, Chasseur et Paladin en mode DPS) cherche la meilleure combinaison parmi les pièces portées, les sacs et la banque **ouverte**.
+
+- Chaque exemplaire physique compte une fois. Deux anneaux identiques ne remplissent les deux doigts que si tu en possèdes deux et qu’ils ne sont pas uniques.
+- Chaque emplacement garde l’enchantement porté. Une pièce qui ne peut pas le recevoir est écartée, par exemple une arme à une main face à un enchantement d’arme à deux mains.
+- Une arme à deux mains libère la main gauche. Les deux mains sont essayées ensemble, pour comparer une paire à une arme à deux mains. Les ensembles possédés sont essayés complets, même si chaque pièce seule fait perdre du DPS.
+- Échanger les deux anneaux ou les deux bijoux portés n’est pas une tenue : ces permutations sont ignorées quand leurs enchantements sont identiques.
+- Jusqu’à 160 combinaisons (800 avec **Recherche approfondie**), toutes sont simulées. Au-delà, la recherche progresse emplacement par emplacement et peut manquer une combinaison. Les cinq meilleures tenues sont vérifiées sur 200 combats, dix sur 1 000 en recherche approfondie.
+- **Essayer sur la fiche** remplace la tenue simulée. Aucun objet n’est équipé en jeu. Un enchantement porté illisible arrête la recherche avec le nom de l’emplacement.
+
+## Bilan de combat
+
+L’onglet **Bilan** compare un combat réel à sa simulation. Tout reste sur ton poste, par personnage.
+
+- **Après chaque combat**, DeltaSim lit le compteur de dégâts Blizzard (`C_DamageMeter`) une fois le combat terminé, jamais pendant. Seules tes propres lignes sont conservées : total, durée, dégâts par sort, tes techniques lancées, la tenue portée au début et le nom de la rencontre. Rien n’est gardé sur les autres joueurs.
+- Les dix derniers bilans restent enregistrés. **Effacer** demande une confirmation et ne touche pas au compteur Blizzard.
+- Si le client masque les valeurs ou si la durée ne correspond pas au combat, DeltaSim l’indique et n’utilise pas le combat précédent à la place. **Saisir** accepte ton DPS et la durée relevés ailleurs.
+- **Simuler ce combat** rejoue la tenue du début sur la durée mesurée, avec la préparation et la cible de la fiche. Le détail par technique associe les sorts par identifiant ; un tiret signale une source sans correspondance.
+- Le rapport compare un combat réel à un modèle : buffs, déplacements, temps sans contact et nombre de cibles expliquent souvent l’écart. Cette fonction n’a pas encore été essayée sur le client.
+
+## Les neuf onglets
 
 | Onglet | Utilisation |
 |---|---|
@@ -168,7 +200,8 @@ Les avertissements apparaissent en bas à gauche. Survole-les pour voir la liste
 | Combat | Durée, variation, nombre de combats, armure, niveau, type de créature, affaiblissements et options de rotation de la fiche. Les rangs 9 de Backstab et Éviscération se cochent si le personnage possède les livres. |
 | Modèles | 14 configurations pré-raid ou BiS, choix de race, chargement des seuls talents et sauvegardes par personnage. Un profil complet remplace ta fiche et inclut les conditions de raid. |
 | Sacs & butin | Comparaison des objets des sacs, de la banque ouverte et du butin avec les pièces portées. Mode auto et infobulles. |
-| Améliorer | Classement des pièces, duos, enchantements, favoris et instances à cibler. |
+| Améliorer | Classement des pièces, duos, enchantements, favoris, instances à cibler et tenue complète. |
+| Bilan | Combat réel lu après coup ou saisi, comparé à sa simulation. |
 
 **Poids des stats** calcule l’effet moyen de six changements de la fiche, puis ramène le résultat à un point ou un point de pourcentage. Les variantes ajoutent 100 PA, 50 agilité, 2 points de critique, 2 de toucher, 2 d’expertise ou 3 % de hâte. Les caps et interactions peuvent modifier ces valeurs. Pour trancher entre deux objets, simule les pièces directement.
 
@@ -182,6 +215,7 @@ Les avertissements apparaissent en bas à gauche. Survole-les pour voir la liste
 | `/dsim fresh` | Renouveler les tirages et recalculer le DPS. |
 | `/dsim modeles` | Comparer les talents et les rotations des modèles compatibles. |
 | `/dsim up` | Consulter les améliorations. |
+| `/dsim boss` | Ouvrir les modèles de combat, le nombre de cibles et la pause. |
 | `/dsim duos` | Tester des combinaisons de deux pièces. |
 | `/dsim enchants` | Comparer les enchantements. |
 | `/dsim favori` suivi d’un lien ou d’un ID | Ajouter ou retirer un favori. |
@@ -203,9 +237,9 @@ Les avertissements apparaissent en bas à gauche. Survole-les pour voir la liste
 
 ## Périmètre et limites
 
-- Le calcul vise un Voleur **niveau 60**, de dos sur une **cible unique**. Il modélise les coups des deux mains, l’énergie, les points de combo, les poisons, les saignements, les temps de recharge, les effets temporaires pris en charge et les priorités d’action. Il inclut notamment Mutilate, Backstab, Hemorrhage, Ghostly Strike, Death Mark, Ambush, Rupture, Seal Fate et Boot Knife.
+- Le calcul vise un Voleur **niveau 60**, de dos, sur une cible unique par défaut. Il modélise les coups des deux mains, l’énergie, les points de combo, les poisons, les saignements, les temps de recharge, les effets temporaires pris en charge et les priorités d’action. Il inclut notamment Mutilate, Backstab, Hemorrhage, Ghostly Strike, Death Mark, Ambush, Rupture, Seal Fate et Boot Knife.
 - Le modèle reconstruit les caractéristiques à partir de la race, des pièces, des enchantements, des talents et des conditions choisies. Les buffs et consommables de raid sont modifiables. La fiche du jeu peut afficher d’autres valeurs si ses auras diffèrent.
-- Les objets hors catalogue, certains suffixes, les mécaniques de déclenchement rares, les bonus conditionnels et les usages de consommables peuvent provoquer des différences. Les effets utilitaires ou défensifs des talents, les déplacements, les phases de boss, les changements de cible, les dégâts subis, le PvP et le multicible sortent du modèle. La disponibilité des objets selon la faction, la profession et la phase du serveur reste à vérifier.
+- Les objets hors catalogue, certains suffixes, les mécaniques de déclenchement rares, les bonus conditionnels et les usages de consommables peuvent provoquer des différences. Les effets utilitaires ou défensifs des talents, les déplacements, les changements de cible, les dégâts subis et le PvP sortent du modèle. Les cibles supplémentaires sont identiques à la cible principale. La disponibilité des objets selon la faction, la profession et la phase du serveur reste à vérifier.
 - La comparaison technique et les résultats détaillés figurent dans [VALIDATION.md](VALIDATION.md). La [liste des avertissements d’effets](Effets-a-verifier.csv) couvre les objets et enchantements identifiés. Le rendu et les tests ont été réalisés hors jeu. Les icônes de l’interface viennent du client WoW à l’exécution.
 
 ## Actualisation
@@ -216,4 +250,4 @@ Les visuels d’instance utilisent les identifiants de textures du client égale
 
 ## Sources et licence
 
-Cette version reprend le prototype DeltaSim 0.2.0, notamment ses données de sorts et sa première table d’effets issues de WoWSims à la révision `928ed73`. Le catalogue, les profils et les priorités ont été régénérés à partir de [WoWSims Forever, révision 784897e](https://github.com/wowsims/forever/tree/784897e1083b0a2cb0cc1bba9c969c92bdd29cf6). Le moteur Go de cette révision sert de référence aux tests. Les quantités de composants des recettes d’enchantement proviennent des données locales de NaowhForever ProfessionsData. Les prix proviennent d’Auctionator lorsque celui-ci est disponible. Les données de catalogue restent figées jusqu’à une nouvelle génération. Voir [LICENSE](LICENSE) pour les mentions MIT.
+Cette version reprend le prototype DeltaSim 0.2.0, notamment ses données de sorts et sa première table d’effets issues de WoWSims à la révision `928ed73`. Le catalogue, les profils et les priorités ont été régénérés à partir de [WoWSims Forever, révision a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527). Le moteur Go de cette révision sert de référence aux tests. Les quantités de composants des recettes d’enchantement proviennent des données locales de NaowhForever ProfessionsData. Les prix proviennent d’Auctionator lorsque celui-ci est disponible. Les données de catalogue restent figées jusqu’à une nouvelle génération. Voir [LICENSE](LICENSE) pour les mentions MIT.
