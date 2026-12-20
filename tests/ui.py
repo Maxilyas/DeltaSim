@@ -314,6 +314,7 @@ if __name__=='__main__':
     if '--audit' in sys.argv:
         auto_tests()
         auto_tests('iso')
+        auto_tests('verdict')
         auto_tests('captures')
         auto_tests('planner')
         auto_tests('journal')

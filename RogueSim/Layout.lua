@@ -811,13 +811,13 @@ end
 local function verdict(r,row,color)
  if row.error then return row.error,red end
  if not row.delta then return r.interrupted and "Interrompu" or "Calcul en cours",muted end
- if #r.notes>0 then return "À vérifier",gold end
- if S.ep then return row.delta>0 and "Gain en EP" or row.delta<0 and "Perte en EP" or "Score identique",color end
- if r.preview then return r.interrupted and "Aperçu arrêté" or "Estimation",gold end
- if row.delta>row.margin then return "Gain probable",color end
- if row.delta < -row.margin then return "Baisse probable",color end
- if row.margin==0 and row.delta==0 then return "DPS identique",muted end
- return "Écart incertain",gold
+ if S.ep then
+  if #r.notes>0 then return "À vérifier",gold end
+  return row.delta>0 and "Gain en EP" or row.delta<0 and "Perte en EP" or "Score identique",color
+ end
+ local label,kind=S.insights.summary(r,row)
+ if kind=="gain" or kind=="loss" then return label,color end
+ return label,kind=="equal" and muted or gold
 end
 local function lineText(r,row)
  if not row.delta then return verdict(r,row) end
@@ -874,7 +874,15 @@ function S.rollLayout(roll)
    local label,color=lineText(r,row)
    if row.error then txt(155,y,257,30,label,color,12,"RIGHT")
    else
-    txt(153,y,121,30,itemName(row.old),muted,12)
+    local name,tint=itemName(row.old),muted
+    if row.delta and not S.ep then
+     local label,kind,uncertain=S.insights.summary(r,row)
+     if kind=="partial" or uncertain or kind=="equal" then
+      name=kind=="partial" and label or uncertain and "Écart incertain" or label
+      tint=kind=="equal" and muted or gold
+     end
+    end
+    txt(153,y,121,30,name,tint,12)
     txt(275,y,137,30,label,color,13,"RIGHT")
    end
    oldHit(row,14,y,397,31,r)
@@ -982,7 +990,11 @@ local function loot()
     if row.error then txt(709,y+6,273,54,label,red,12,"RIGHT")
     else
      txt(717,y+5,156,28,label,color,14,"RIGHT")
-     txt(713,y+32,160,25,row.score and fmt("%.1f EP",row.score) or row.dps and fmt("%.1f DPS",row.dps) or "…",muted,13,"RIGHT")
+     local detail,tint=row.score and fmt("%.1f EP",row.score) or "…",muted
+     if row.delta and not S.ep then
+      detail,tint=verdict(r,row,color)
+     end
+     txt(713,y+32,160,25,detail,tint,13,"RIGHT")
      btn(888,y+17,95,33,"Essayer",function() L.tryOn(row) end,nil,"Remplace cette pièce dans la fiche du simulateur. Les autres modifications sont conservées. Tu peux annuler.")
     end
     oldHit(row,446,y,438,67,r)
@@ -994,7 +1006,7 @@ local function loot()
     txt(449,464,538,24,r.best.mobNotes[1],muted,13)
     hit(445,464,550,24,nil,table.concat(r.best.mobNotes,"\n").."\nChoisis le type de cible dans Combat.")
    elseif r.best then
-    txt(449,464,538,24,S.ep and "Survole la pièce portée pour voir le détail du score." or "Si la marge dépasse le gain, augmente le nombre de combats.",muted,13)
+    txt(449,464,538,24,S.ep and "Survole la pièce portée pour voir le détail du score." or "Si la marge inclut zéro, le sens de la variation reste incertain.",muted,13)
    end
   end
  end

@@ -68,7 +68,7 @@ do
  down.delta,down.margin,down.percent=-8,2,-0.8
  r.best,r.notes,r.preview=up,{},false
  tip:hover(weapon)
- assert(has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r") and has("± 5,0 ?") and not has("± 2,0 ?"),tip:body())
+ assert(has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r") and has("± 5,0   Écart incertain") and not has("± 2,0   Écart incertain"),tip:body())
  S.tab,L.pick=7,L.bags[1]
  local view=S.layout()
  label(view,"+3.5 DPS","00ff00")
@@ -84,6 +84,7 @@ do
  r.notes={"Limite"}
  tip:hover(weapon)
  assert(has("Calcul partiel") and has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r"))
+ r.notes={}
  up.delta,up.margin,down.delta=0,0,-0.01
  tip:hover(weapon)
  assert(has("|cff9cb2caDPS identique|r") and has("|cff9cb2ca0,0 DPS|r"),tip:body())

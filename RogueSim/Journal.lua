@@ -209,7 +209,10 @@ function J.area(ui,q,j,tip)
  local fav=I.has(q.v.id)
  ui.art(fav and "pinned" or "star",x+329,y+52,18,18,fav and "FFD47C" or muted)
  ui.hit(x+321,y+46,38,31,function() I.toggle(q.v.id) end,(fav and "Retirer des favoris" or "Suivre cet objet").."\n"..q.v.name)
- local note=val.note and "Partiel" or S.ep and (q.count.." gain"..(q.count>1 and "s" or "")) or math.abs(val.delta)<=val.margin and "Incertain" or val.n<60 and "Estimation" or q.count.." gain"..(q.count>1 and "s" or "")
+ local note,kind,uncertain=I.planVerdict(val)
+ if kind=="gain" or kind=="loss" or S.ep and not val.note then
+  note=q.count.." gain"..(q.count>1 and "s" or "")
+ elseif uncertain and kind=="preview" then note="Écart incertain" end
  ui.txt(x+106,y+79,123,26,amount.." "..S.unit,col,16)
  ui.txt(x+229,y+80,117,24,note,note:match("^%d") and muted or "F5CD80",12,"RIGHT")
  if S.ep then ui.hit(x+99,y+77,134,36,link,tip) else
@@ -265,8 +268,10 @@ function J.enchant(ui,q,j,tip)
  if ratio then ui.txt(682,y+33,99,22,ratio,muted,11,"CENTER") end
  ui.hit(686,y,92,67,nil,"Composants   ·   "..price.."\n"..(q.mats or "Coût indisponible").."\nHors main-d’œuvre")
  ui.txt(780,y+6,119,28,amount.." "..S.unit,col,16,"RIGHT")
- local state=v.note and "Partiel" or S.ep and "Équipement" or math.abs(v.delta)<=v.margin and v.margin>0 and "Incertain" or v.n<60 and "Estimation" or "± "..value(v.margin)
- ui.txt(780,y+33,119,22,state,(v.note or state=="Incertain") and "F6C276" or muted,12,"RIGHT")
+ local state,kind,uncertain=I.planVerdict(v)
+ if kind=="gain" or kind=="loss" then state="± "..value(v.margin)
+ elseif uncertain and kind=="preview" then state="Écart incertain" end
+ ui.txt(780,y+33,119,22,state,(v.note or uncertain) and "F6C276" or muted,12,"RIGHT")
  if S.ep then ui.hit(778,y,126,67,nil,tip) else
  ui.hit(778,y,126,67,function() P.run(q) end,"Vérifier sur 1 000 combats\n"..tip)
  end

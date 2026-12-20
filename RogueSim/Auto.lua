@@ -76,8 +76,8 @@ local function paintText(v,r)
   if r.error then state="Indisponible"
   elseif not r.best then state="Incompatible"
   elseif S.ep then state=S.ep.profile().name..(#r.notes>0 and "   ·   Partiel" or "   ·   Équipement")
-  elseif #r.notes>0 then state="Calcul partiel"
-  elseif r.preview then state="Estimation"
+  elseif #r.notes>0 and not r.slotNotes then state="Calcul partiel   ·   "..r.n.." combats"
+  elseif r.preview or r.n<60 then state="Estimation   ·   "..r.n.." combats"
   elseif needsPrecision(r) then state=r.n.." combats   ·   Affinage…"
   else state=r.n.." combats" end
   out[1]=title..state
@@ -100,12 +100,18 @@ local function paintText(v,r)
     if S.ep then
      value=row.note and row.delta==0 and "|cfff5cd80À vérifier|r" or "|cff"..color..amount:gsub("%.",",").." EP|r"
      if row.note then value=value.."   |cfff5cd80"..row.note.."|r" end
-    elseif row.delta==0 and row.margin==0 then
-     value="|cff"..color.."DPS identique|r"
     else
-     local uncertain=math.abs(row.delta)<=row.margin
-     local margin=string.format("± %.1f",row.margin):gsub("%.",",")
-     value="|cff"..color..amount:gsub("%.",",").." DPS|r   |cff"..(uncertain and "f1c575" or "bfcde0")..margin..(uncertain and " ?" or "").."|r"
+     local label,kind,uncertain=I.summary(r,row)
+     if kind=="equal" then
+      value="|cff"..color..label.."|r"
+     else
+      local margin=string.format("± %.1f",row.margin):gsub("%.",",")
+      local caution=uncertain and "   Écart incertain" or ""
+      if kind=="partial" and r.slotNotes then
+       caution="   Calcul partiel"..caution
+      end
+      value="|cff"..color..amount:gsub("%.",",").." DPS|r   |cff"..(caution~="" and "f1c575" or "bfcde0")..margin..caution.."|r"
+     end
     end
    end
    out[#out+1]="|cffbfcde0"..RogueSimProfiles.slotNames[slot].."|r    "..value
@@ -248,7 +254,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=RogueSimDB
- return {build="0.18.0",class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build="0.18.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=RogueSimProfiles.copy(d.target),rates=RogueSimProfiles.copy(d.rates)}
 end

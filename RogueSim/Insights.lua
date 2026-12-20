@@ -38,24 +38,46 @@ function I.explain(before,after,old,id)
  end
  return list
 end
+-- Keep reliability separate from direction. Compare unrounded paired values,
+-- including the exact boundary, and distinguish an exact tie from a noisy zero.
+function I.dpsVerdict(row,partial,preview,interrupted)
+ local identical=row.delta==0 and row.margin==0
+ local uncertain=not identical and math.abs(row.delta)<=row.margin
+ if partial then return "Calcul partiel","partial",uncertain end
+ if interrupted then return "Aperçu arrêté","stopped",uncertain end
+ if preview then return "Estimation","preview",uncertain end
+ if identical then return "DPS identique","equal",false end
+ if uncertain then return "Écart incertain","uncertain",true end
+ if row.delta>0 then return "Gain probable","gain",false end
+ return "Perte probable","loss",false
+end
+function I.planVerdict(v)
+ if S.ep then return v.note and "Partiel" or "Équipement","ep",false end
+ return I.dpsVerdict(v,v.note,v.n<60)
+end
 function I.summary(r,row)
  if not r or not row or not row.delta then return end
- if S.ep then return row.note or "Score d’équipement" end
- if #r.notes>0 then return "Calcul partiel" end
- if r.preview then return "Estimation" end
- if row.margin==0 and row.delta==0 then return "DPS identique" end
- if math.abs(row.delta)<=row.margin then return "Écart incertain" end
- return row.delta>0 and "Gain probable" or "Perte probable"
+ if S.ep then return row.note or "Score d’équipement","ep",false end
+ local partial=row.note or (not r.slotNotes and #r.notes>0)
+ return I.dpsVerdict(row,partial,r.preview or r.n and r.n<60,r.interrupted)
 end
 function I.detailLines(r,row)
  local lines={}
  if not row or not row.delta then return lines end
- lines[1]=I.summary(r,row).."   ·   "..(S.ep and S.ep.profile().name or r.n.." combats")
+ local label,_,uncertain=I.summary(r,row)
+ lines[1]=label.."   ·   "..(S.ep and S.ep.profile().name or r.n.." combats")
+ if uncertain then
+  lines[#lines+1]="La marge à 95 % inclut zéro. Gain ou perte incertains."
+ end
  for _,s in ipairs(row.details or {}) do lines[#lines+1]=s end
  if #r.rows==2 and r.best and r.best~=row then
   lines[#lines+1]="Meilleur écart estimé   ·   "..M.slotNames[r.best.slot]
  end
- for i=1,math.min(2,#r.notes) do lines[#lines+1]=r.notes[i] end
+ if r.slotNotes then
+  if row.note then lines[#lines+1]=row.note end
+ else
+  for i=1,math.min(2,#r.notes) do lines[#lines+1]=r.notes[i] end
+ end
  return lines
 end
 function I.has(id)
