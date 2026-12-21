@@ -1,57 +1,31 @@
--- The two small lists: quest rewards (Quests.lua) and pieces to wear (Reminders.lua).
--- Presentation only.
+-- Two windows of the Sanctuary: quest rewards on parchment (Quests.lua) and pieces to wear on
+-- leather (Reminders.lua). Presentation only.
 local S,M=DeltaSim,DeltaSimProfiles
-local Q,R,V,T=S.quests,S.reminders,S.verdict,S.text
-local tones=S.tones
-local line,night,panel,inset,fg,dim,aqua="283D56","081120","0E1B2E","162941","F0F6FF","A4BCD3","61EFDC"
-local W,ROW=428,50
-Q.width=W
-local heads={best="gain",only="gain",lead="mixed",several="gain",trade="mixed",flat="closed",later="later",none="closed",unread="closed",waiting="closed"}
-local simTone={gain="gain",loss="loss",equal="equal"}
--- Label, tone and second line of one choice.
+local Q,R,V,F,T=S.quests,S.reminders,S.verdict,S.forge,S.text
+local paper=F.paper
+local function comma(text) return (text:gsub("%.",",")) end
+-- A margin is never written as zero.
+local function within(margin) return comma(string.format("± %.1f",math.max(.1,margin))) end
+local heads={best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}
 local function length(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
--- What fits after the slot name: numbers that count first, then the others, then how many are left.
-local function summary(row,room)
- local text,used,left=M.slotNames[row.slot],length(M.slotNames[row.slot]),#row.facts
+-- Long labels take a smaller letter instead of leaving their card.
+local function fit(text) local n=length(text);return n>=19 and 10 or n>=17 and 11 or 12 end
+-- The numbers that count first, then the others.
+local function ordered(row)
+ local list={}
  for pass=1,2 do
   for _,fact in ipairs(row.facts) do
-   if ((fact.neutral or not fact.delta) and 2 or 1)==pass then
-    local cell=S.facts.cell(fact)
-    local size=length(cell.text)+3
-    if used+size>(room or 46) then return text.."   +"..left end
-    text=text.."   |cff"..tones[cell.tone]:lower()..cell.text.."|r";used=used+size;left=left-1
-   end
+   if ((fact.neutral or not fact.delta) and 2 or 1)==pass then list[#list+1]=S.facts.cell(fact) end
   end
  end
- return text
-end
-local function describe(e,room)
- if e.loading then return T("quest.loading"),"closed","" end
- if e.kind=="other" then return T("quest.other"),"closed","" end
- if e.usable==false and not e.later then return T("quest.unusable"),"closed",e.item and M.slotNames[e.item.slots[1]] or "" end
- if e.kind=="unread" then return T("quest.missing"),"closed","" end
- local row=e.row
- if not row then return T("status.pending"),"closed","" end
- local parts={M.slotNames[row.slot]}
- local label,tone
- if row.facts then
-  label=e.later and T("view.required",e.required) or V.reading(row)
-  tone=e.later and "later" or row.direction or row.open=="aside" and "equal" or "mixed"
-  parts[1]=summary(row,room)
- elseif row.delta then
-  label=V.amount(row)
-  tone=row.partial and "mixed" or simTone[row.direction] or "mixed"
-  parts[#parts+1]=V.label(row)
-  if row.margin then parts[#parts+1]=(string.format("± %.1f",row.margin):gsub("%.",",")) end
- else label,tone=V.label(row),"closed" end
- return label,tone,table.concat(parts,"   ")
+ return list
 end
 local function tip(e)
  local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T("quest.click")}
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=V.amount(one)
-   if amount and one.margin then amount=amount..(string.format(" ± %.1f",one.margin):gsub("%.",",")) end
+   if amount and one.margin then amount=amount.." "..within(one.margin) end
    lines[#lines+1]=M.slotNames[one.slot].."   ·   "..V.label(one)..(amount and "   ·   "..amount or "")
    for _,fact in ipairs(one.facts or {}) do lines[#lines+1]="    "..S.facts.text(fact) end
    for _,text in ipairs(one.warnings) do lines[#lines+1]="    "..text end
@@ -61,87 +35,134 @@ local function tip(e)
  if e.price and e.price>0 then lines[#lines+1]=T("quest.price",Q.money(e.price)) end
  return table.concat(lines,"\n")
 end
-function Q.height(n) return 88+n*ROW+42 end
-local function short(text,n) return S.shorten(text,n) end
-local function view(ui,entries)
+
+-- ---- quest rewards. One card for each choice, four side by side at most.
+local CARD,TALL,GAP=134,224,10
+local function columns(n) return n<=4 and n or math.ceil(n/2) end
+function Q.size(n)
+ local rows=math.ceil(n/columns(n))
+ return math.max(440,columns(n)*CARD+(columns(n)-1)*GAP+90),170+rows*TALL+(rows-1)*(GAP+14)
+end
+-- What a card says under the name: a stone, the main number, then three short lines.
+local function reading(e)
+ if e.loading then return "none",nil,{T("quest.loading")} end
+ if e.kind=="other" then return "none",nil,{T("quest.other")} end
+ local slot=e.item and M.slotNames[e.item.slots[1]]
+ if e.usable==false and not e.later then return "none",nil,{T("quest.unusable"),nil,slot} end
+ if e.kind=="unread" then return "none",nil,{T("quest.missing")} end
+ local row=e.row
+ if not row then return "none",nil,{T("status.pending")} end
+ slot=M.slotNames[row.slot]
+ if row.facts then
+  local face=V.answer(row)
+  if e.later then face="none" end
+  local cells=ordered(row)
+  local more=#cells-2
+  local third=cells[3] and (more>1 and T("view.more",more) or cells[3].text) or nil
+  return face,cells[1],{cells[2],third and {text=third,tone=more>1 and "neutral" or cells[3].tone},{text=e.later and T("view.required",e.required) or V.reading(row),face=face}}
+ end
+ local face=V.answer(row)
+ return face,V.amount(row),{V.label(row),row.margin and within(row.margin) or nil,slot}
+end
+local function ink(cell) return cell.face and paper[cell.face] or cell.tone=="gain" and paper.up or cell.tone=="loss" and paper.down or paper.soft end
+local function card(ui,e,x,y,ribbon,hot)
+ F.card(ui,x,y,CARD,TALL,hot)
+ local quality=e.quality or e.item and e.item.info.q
+ F.slot(ui,x+(CARD-50)/2,y+28,50,{id=e.id,icon=e.item and e.item.info.icon},ui.qcolor[quality])
+ local name=S.shorten(e.name or "…",36)
+ local small=length(name)>23
+ F.write(ui,x+6,y+86,CARD-12,39,name,paper.ink,small and 11 or 14,"CENTER",small and 3 or 2)
+ local face,main,lines=reading(e)
+ local facts=type(main)=="table"
+ if main then
+  F.gem(ui,face,x+25,y+144,32)
+  F.write(ui,x+44,y+127,CARD-48,34,facts and main.text or main,facts and ink(main) or paper[face],facts and 12 or 16,nil,facts and 2 or nil)
+ else F.gem(ui,face,x+CARD/2,y+144,32) end
+ for j=1,3 do
+  local line=lines[j]
+  if line then
+   local text=type(line)=="table" and line.text or line
+   F.write(ui,x+5,y+162+(j-1)*17+(j==3 and 2 or 0),CARD-10,17,text,type(line)=="table" and ink(line) or paper.soft,fit(text),"CENTER")
+  end
+ end
+ if ribbon then F.ribbon(ui,x-9,y-13,CARD+18,ribbon) end
+ local text=tip(e)
+ local area=ui.hit(x,y,CARD,TALL,e.item and function() Q.detail(e) end or nil,text,e.id,e.row and e.row.slot)
+ area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$"))
+end
+local function quest(ui,entries)
  local state=Q.state()
- local h=Q.height(#entries)
- ui.box(0,0,W,h,line);ui.box(1,1,W-2,h-2,night)
- ui.art("strip",1,1,W-2,42);ui.art("run",1,1,W-2,2)
- ui.art("tab7",14,12,22,22,aqua)
- ui.txt(43,5,300,34,T("quest.title"),fg,15)
- ui.btn(W-44,9,31,26,"×",Q.dismiss,nil,T("quest.closeTip"))
- ui.box(13,48,W-26,34,inset)
+ local n=#entries
+ local w,h=Q.size(n)
+ F.window(ui,w,h,T("quest.title"),"teal",290)
+ F.parchment(ui,F.side+15,F.top+17,w-2*F.side-30,h-F.side-F.top-33)
+ F.button(ui,w-F.side-62,F.top+30,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
  local head=T("quest."..state.status,state.count or 0)
- local tone=tones[heads[state.status]] or dim
  local note=state.sell and T("quest.sell",Q.money(entries[state.sell].price))
   or state.open>0 and state.status~="unread" and T(state.open>1 and "quest.opens" or "quest.open",state.open)
   or (state.status=="several" or state.status=="trade") and T("quest.yours")
   -- One superior piece can still be worth less than a stronger weapon that costs a stat.
   or (state.status=="only" or state.status=="best") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("view.required",entries[state.pick].required) or nil
- -- The headline of two superior pieces is the longest. It never comes with a long note.
- local split=state.sell and 190 or 250
- ui.txt(23,48,note and split-23 or W-46,34,head,state.sell and fg or tone,15)
- if note then ui.txt(split,48,W-split-23,34,note,state.sell and tones.mixed or dim,13,"RIGHT") end
+ local tone=heads[state.status]
+ F.write(ui,90,F.top+(note and 26 or 34),w-180,24,head,state.sell and paper.ink or tone=="none" and paper.soft or paper[tone],17,"CENTER")
+ if note then F.write(ui,90,F.top+48,w-180,20,note,state.sell and paper.same or paper.soft,13,"CENTER") end
+ local cols=columns(n)
+ local flags={best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
  for j,e in ipairs(entries) do
-  local y=88+(j-1)*ROW
-  local pointed=state.pick==j and state.status~="lead" or state.sell==j
-  local label,color,second=describe(e)
-  ui.box(13,y,W-26,ROW-4,pointed and "133344" or panel)
-  if pointed or state.pick==j then ui.box(13,y,3,ROW-4,pointed and not state.sell and aqua or tones.mixed) end
-  local quality=e.quality or e.item and e.item.info.q
-  ui.icon(22,y+6,34,{id=e.id,icon=e.item and e.item.info.icon})
-  local wide=label and #label>0 and 150 or 0
-  ui.txt(66,y+2,W-94-wide,23,short(e.name or "…",math.floor((W-94-wide)/7.6)),ui.qcolor[quality] or fg,14)
-  ui.txt(W-26-wide+4,y+2,wide,23,label,tones[color] or dim,13,"RIGHT")
-  ui.txt(66,y+23,W-92,20,second,dim,12)
-  local area=ui.hit(13,y,W-26,ROW-4,e.item and function() Q.detail(e) end or nil,tip(e),e.id,e.row and e.row.slot)
-  area.link=e.link;area.nativeTip=select(2,tip(e):match("^([^\n]*)\n(.*)$"))
+  local line=math.floor((j-1)/cols)
+  local count=math.min(cols,n-line*cols)
+  local x=(w-count*CARD-(count-1)*GAP)/2+((j-1)%cols)*(CARD+GAP)
+  local picked=state.pick==j
+  card(ui,e,x,F.top+84+line*(TALL+GAP+14),state.sell==j and T("quest.sale") or picked and flags[state.status] and T(flags[state.status]) or nil,picked and state.status~="later" or state.sell==j)
  end
- local y=88+#entries*ROW
- ui.box(1,y,W-2,41,panel)
- local more=state.status=="lead" and not S.ep and Q.refinable()
- ui.txt(15,y,more and W-190 or W-30,41,T(Q.refining() and "quest.refining" or "quest.foot"),dim,12)
- if more and not Q.refining() then ui.btn(W-165,y+6,152,29,T("quest.refine"),Q.refine,true,T("quest.refineTip")) end
+ local y=h-F.side-50
+ local more=state.status=="lead" and not S.ep and Q.refinable() and not Q.refining()
+ F.write(ui,more and 52 or 60,y,more and w-236 or w-120,28,T(Q.refining() and "quest.refining" or "quest.foot"),paper.soft,13,more and "LEFT" or "CENTER")
+ if more then F.button(ui,w-172,y,120,28,T("quest.refine"),Q.refine,"red",T("quest.refineTip")) end
 end
-R.width=W
-function R.height(n) return 88+math.min(n,R.limit)*ROW+42 end
+function S.questLayout(entries) return S.compose(function(ui) quest(ui,entries) end) end
+
+-- ---- pieces to wear
+local WIDE,LINE=500,64
+function R.size(n) return WIDE,154+math.min(n,R.limit)*LINE end
+-- What fits after the slot name, then how many are left.
+local function summary(row,room)
+ local text,used=M.slotNames[row.slot],length(M.slotNames[row.slot])
+ local cells=ordered(row)
+ for j,cell in ipairs(cells) do
+  local size=length(cell.text)+3
+  if used+size>room then return text.."   +"..(#cells-j+1) end
+  local tone=cell.tone=="gain" and F.tone.up or cell.tone=="loss" and F.tone.down or F.dim
+  text=text.."   |cff"..tone:lower()..cell.text.."|r";used=used+size
+ end
+ return text
+end
 local function reminders(ui,rows)
  local shown=math.min(#rows,R.limit)
- local h=R.height(#rows)
+ local w,h=R.size(#rows)
  local total,new=R.counts()
- ui.box(0,0,W,h,line);ui.box(1,1,W-2,h-2,night)
- ui.art("strip",1,1,W-2,42);ui.art("run",1,1,W-2,2)
- ui.art("tab2",14,12,22,22,aqua)
- ui.txt(43,5,300,34,T("remind.title"),fg,15)
- ui.btn(W-44,9,31,26,"×",R.close,nil,T("remind.closeTip"))
- ui.box(13,48,W-26,34,inset)
+ F.window(ui,w,h,T("remind.title"),"green",250)
+ F.button(ui,w-F.side-58,F.top+24,24,24,"×",R.close,"red",T("remind.closeTip"))
  local head=new>0 and T(new>1 and "remind.levels" or "remind.level",S.live.level,new) or T(total>1 and "remind.many" or "remind.one",total)
  local old=new>0 and total-new or 0
- ui.txt(23,48,old>0 and 236 or W-46,34,head,tones.gain,15)
- if old>0 then ui.txt(260,48,W-283,34,T(old>1 and "remind.olds" or "remind.old",old),dim,13,"RIGHT") end
+ F.text(ui,84,F.top+(old>0 and 20 or 28),w-168,24,head,F.gold,17,"CENTER")
+ if old>0 then F.text(ui,84,F.top+42,w-168,18,T(old>1 and "remind.olds" or "remind.old",old),F.dim,12,"CENTER") end
  for j=1,shown do
   local e=rows[j]
-  local y=88+(j-1)*ROW
-  local label,color,second=describe(e,33)
-  local w=W-26-30
-  ui.box(13,y,w,ROW-4,e.new and "133344" or panel)
-  if e.new then ui.box(13,y,3,ROW-4,aqua) end
-  ui.icon(22,y+6,34,{id=e.id,icon=e.item.info.icon})
-  local wide=150
-  ui.txt(66,y+2,w-60-wide,23,short(e.name or "…",math.floor((w-60-wide)/7.6)),ui.qcolor[e.quality] or fg,14)
-  ui.txt(13+w-6-wide,y+2,wide,23,label,tones[color] or dim,13,"RIGHT")
-  ui.txt(66,y+23,w-60-92,20,second,dim,12)
-  ui.txt(13+w-6-90,y+23,90,20,short(e.place,13),dim,12,"RIGHT")
+  local x,y,wide=F.side+22,F.top+68+(j-1)*LINE,w-2*F.side-44
+  local row=e.row
+  F.panel(ui,x,y,wide,LINE-8,e.new and "FFE2C4" or nil,e.new)
+  F.slot(ui,x+9,y+8,40,{id=e.id,icon=e.item.info.icon},ui.qcolor[e.quality])
+  F.gem(ui,(V.answer(row)),x+70,y+(LINE-8)/2,28)
+  F.text(ui,x+92,y+5,wide-226,24,S.shorten(e.name or "…",24),ui.qcolor[e.quality] or F.ink,14)
+  F.text(ui,x+wide-130,y+5,90,24,S.shorten(e.place,12),F.dim,12,"RIGHT")
+  F.text(ui,x+92,y+28,wide-132,22,row.facts and summary(row,38) or M.slotNames[row.slot].."   ·   |cff"..F.tone[(V.answer(row))]:lower()..V.amount(row).."|r"..(row.margin and "   "..within(row.margin) or ""),F.dim,12)
   local text=tip(e)
-  local area=ui.hit(13,y,w,ROW-4,function() R.open(e) end,text,e.id,e.row.slot)
+  local area=ui.hit(x,y,wide-36,LINE-8,function() R.open(e) end,text,e.id,row.slot)
   area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$"))
-  ui.btn(W-39,y+10,26,26,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
+  F.button(ui,x+wide-32,y+16,24,24,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
  end
- local y=88+shown*ROW
- ui.box(1,y,W-2,41,panel)
- ui.txt(15,y,W-30,41,#rows>shown and T("remind.more",#rows-shown) or T("remind.foot"),dim,12)
+ F.text(ui,60,h-F.side-46,w-120,24,#rows>shown and T("remind.more",#rows-shown) or T("remind.foot"),F.dim,13,"CENTER")
 end
 function S.reminderLayout(rows) return S.compose(function(ui) reminders(ui,rows) end) end
-function S.questLayout(entries) return S.compose(function(ui) view(ui,entries) end) end

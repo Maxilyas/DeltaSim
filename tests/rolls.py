@@ -26,7 +26,7 @@ function drawn()
  assert(S.rollFrame and S.rollFrame:IsShown() and not S.rollError,tostring(S.rollError))
  local t,hits={},{}
  for _,c in ipairs(S.rollLayout(L.active)) do
-  assert(c.x>=0 and c.y>=0 and c.x+c.w<=428 and c.y+c.h<=268,c.k)
+  assert(c.x>=0 and c.y>=0 and c.x+c.w<=S.rollSize[1]+.01 and c.y+c.h<=S.rollSize[2]+.01,c.k)
   if c.k=="label" then t[#t+1]=c.text end
  end
  return "\\n"..table.concat(t,"\\n").."\\n"
@@ -47,7 +47,7 @@ def session():
 def picture(vm,name):
     if not ui.FONTS:return
     quests.bind(vm)
-    ui.draw(None,name,strict=True,commands=list(ui.s.rollLayout(ui.s.loot.active).values()),dims=(428,268))
+    ui.draw(None,name,strict=True,commands=list(ui.s.rollLayout(ui.s.loot.active).values()),dims=tuple(ui.s.rollSize.values()),scale=2)
 
 def extended():
     vm=session()
@@ -70,7 +70,7 @@ until_(function()
 end)
 assert(steps[60] and steps[200],serialize(steps))
 local r=L.active.item.result
-assert(r.best.slot==13 and r.n>=200 and has("À enchantement égal   ·   "..r.n.." combats") and not has("Calcul prolongé…"),drawn())
+assert(r.best.slot==13 and r.n>=200 and has("Perte probable   ·   "..r.n.." combats") and not has("Calcul prolongé…"),drawn())
 -- The same numbers as the engine for that many fights.
 local _,profiles=L.plan(L.active.item)
 for _,row in ipairs(r.rows) do assert(DeltaSimEngine.Run(profiles[row.index],r.n,S.seed).dps==row.dps) end

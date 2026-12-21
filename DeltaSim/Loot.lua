@@ -333,7 +333,9 @@ local function finish(i)
 end
 local function addRoll(id,ms)
  if not id or find(id) then return end
- local r={id=id,expires=now()+((ms and ms>0) and ms or 60000)/1000}
+ local whole=((ms and ms>0) and ms or 60000)/1000
+ -- A roll found after a reload only tells what is left: its bar starts from the usual minute.
+ local r={id=id,expires=now()+whole,whole=math.max(60,whole)}
  L.rolls[#L.rolls+1]=r
  schedule()
 end

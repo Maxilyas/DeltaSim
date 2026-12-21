@@ -11,8 +11,9 @@ function texts()
  local S=DeltaSim
  assert(shown() and not S.reminderError,tostring(S.reminderError))
  local t,hits={},{}
+ local width,height=S.reminders.size(#S.reminders.rows)
  for _,c in ipairs(S.reminderLayout(S.reminders.rows)) do
-  assert(c.x>=0 and c.y>=0 and c.x+c.w<=428 and c.y+c.h<=S.reminders.height(#S.reminders.rows),c.k)
+  assert(c.x>=0 and c.y>=0 and c.x+c.w<=width+.01 and c.y+c.h<=height+.01,c.k)
   if c.k=="label" then t[#t+1]=c.text end
   if c.k=="hit" then
    for _,o in ipairs(hits) do assert(c.x>=o.x+o.w or o.x>=c.x+c.w or c.y>=o.y+o.h or o.y>=c.y+c.h,"overlapping clicks") end
@@ -41,7 +42,7 @@ def picture(vm,name):
     if not ui.FONTS:return
     quests.bind(vm)
     r=ui.s.reminders
-    ui.draw(None,name,strict=True,commands=list(ui.s.reminderLayout(r.rows).values()),dims=(428,r.height(len(r.rows))))
+    ui.draw(None,name,strict=True,commands=list(ui.s.reminderLayout(r.rows).values()),dims=r.size(len(r.rows)),scale=2)
 
 def ordering():
     vm=display.session()
@@ -79,8 +80,8 @@ levelUp(23)
 for i=1,40 do advance() end
 assert(not shown(),"the level animation keeps the screen for two seconds")
 settle()
-assert(shown() and has("Niveau 23   ·   1 pièce à porter") and has("DeltaSim   /   À porter maintenant"),ids())
-assert(R.rows[1].id==720 and R.rows[1].new and has("Brawler Gloves") and has("Statistiques supérieures") and has("Sac à dos"))
+assert(shown() and has("Niveau 23   ·   1 pièce à porter") and has("À porter maintenant"),ids())
+assert(R.rows[1].id==720 and R.rows[1].new and has("Brawler Gloves") and texts():find("+8 Force",1,true) and has("Sac à dos"))
 -- The gloves already wearable are listed after, unless the new ones beat them everywhere.
 for _,e in ipairs(R.rows) do assert(e.id==720 or not e.new) end
 assert(not ids():find("776") and not ids():find("8250") and not ids():find("118"))
@@ -105,7 +106,7 @@ levelUp(25,true);levelUp(26,true);for i=1,60 do advance() end
 assert(not shown() and R.due.from==24 and R.due.to==26)
 mockCombat=false;mockLevel=26;mockEvent("PLAYER_REGEN_ENABLED");settle()
 assert(shown() and R.rows[1].id==776 and has("Niveau 26   ·   1 pièce à porter"),ids())
-assert(R.rows[1].row.open=="mixed" and has("Compromis"),"a stronger weapon that costs a stat, the day it becomes possible")
+assert(R.rows[1].row.open=="mixed" and S.verdict.answer(R.rows[1].row)=="same","a stronger weapon that costs a stat, the day it becomes possible")
 -- A fight hides the list and brings it back.
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not shown())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(shown())
@@ -176,7 +177,7 @@ assert(engineCalls==0)
 login();settle()
 local S,R=DeltaSim,DeltaSim.reminders
 assert(verdictOf(279829).rows[1].direction=="gain")
-SlashCmdList.DELTASIM("oublis");settle();assert(ids()=="279829" and has("Statistiques supérieures"))
+SlashCmdList.DELTASIM("oublis");settle();assert(ids()=="279829" and S.verdict.answer(R.rows[1].row)=="up")
 R.close();cannot[279829]=true;S.changed();S.auto.reset();settle()
 assert(verdictOf(279829).rows[1].open=="armor" and tooltip(mockItem(279829)):find("Armure à vérifier",1,true))
 SlashCmdList.DELTASIM("oublis");settle();assert(#R.rows==0)
@@ -230,7 +231,7 @@ assert(not shown() and engineCalls==0)
 levelUp(60);settle()
 -- The simulations run first. Only net gains are announced.
 assert(engineCalls>0 and shown() and R.rows[1].id==17068 and R.rows[1].new,ids())
-for _,e in ipairs(R.rows) do assert(e.row.delta-e.row.margin>0 and not e.row.partial and has((S.verdict.amount(e.row)))) end
+for _,e in ipairs(R.rows) do assert(e.row.delta-e.row.margin>0 and not e.row.partial and texts():find((S.verdict.amount(e.row)),1,true)) end
 assert(not ids():find("8250") and has("Niveau 60   ·   "..#R.rows..(#R.rows>1 and " pièces" or " pièce").." à porter"),texts())
 ''')
     picture(vm,"rappel-60")

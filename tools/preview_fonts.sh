@@ -18,4 +18,6 @@ for weight,name in ((400,'segoeui.ttf'),(600,'seguisb.ttf')):
     font.flavor=None
     font.save(target/name)
 PY
+# Marcellus (SIL Open Font License) stands in for the letters of the game in the Sanctuary windows.
+curl -fsSL -o .ref/fonts/Marcellus-Regular.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/marcellus/Marcellus-Regular.ttf || echo "Marcellus unavailable, Selawik is used instead"
 echo "Preview fonts ready in .ref/fonts"

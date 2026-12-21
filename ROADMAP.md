@@ -14,7 +14,8 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.19 | Affichage Essentiel et progression du niveau 1 au niveau 60 | Même résultat dans les deux affichages, aucun DPS sans référence, sauvegarde 0.18.2 conservée |
 | 0.20 | Récompenses de quête au choix | Aucune action sur la quête, pièces non lues signalées, ordre seulement s’il est défendable |
 | 0.21 | Améliorations oubliées à la montée de niveau | Silence sans nouveauté, aucune action sur l’équipement, refus du client jamais affirmé |
-| 0.22 | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
+| 0.22 | Refonte graphique, [le Sanctuaire](docs/SANCTUAIRE.md) | Réponse lisible avant les chiffres, jamais plus affirmative que le verdict, toutes les options conservées |
+| Plus tard | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
 | Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
 Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence sont de 0,30 % pour le Voleur et 0,50 % pour le Chasseur et le Paladin. Ce sont des cibles de travail. Comparer également les écarts **entre pièces** en DPS et la fiabilité des petits gains. Une moyenne ne suffit pas pour garantir un verdict en jeu. Ne pas ajouter de coefficient arbitraire pour faire passer un test.
@@ -285,3 +286,9 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - La règle de la 0.21.1 s’applique aux jets de groupe. L’objet affiché passe en premier, et un jet passe avant une quête. [Règles](docs/QUETES.md).
 
 `DeltaSim-0.21.2.zip` contient 106 fichiers identiques aux sources, SHA-256 `595fe540a315b4c78146f1ad9d6602c983ade87e8e0fb163bee382f03654efdc`.
+
+### 22 décembre 2026 • 0.22.0, le Sanctuaire
+
+- **Priorité donnée à la compréhension.** Le joueur demande une interface plus visuelle, dans l’ambiance de WoW, et choisit cette direction sur maquettes.
+- **Première étape.** Récompenses de quête, jet de butin et pièces à porter. [Règles, matière et limites](docs/SANCTUAIRE.md).
+- **Les combats de leveling enregistrés sont repoussés** après la refonte et la version anglaise.

@@ -7,9 +7,9 @@
 | Langue de l’interface | Français |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · exemples de simulation, chiffres du [banc d’essai](../tests/loot_comparison.json) |
-| Archive | `DeltaSim-0.21.2.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.22.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.21.2 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.22.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -43,6 +43,12 @@ Type **`/dsim`** out of combat to start. Try **`/dsim tenue`** for gear sets and
 Ouvre **`/dsim`** hors combat. Essaie **`/dsim tenue`** pour les combinaisons de pièces et **`/dsim up`** pour les améliorations. Tout est calculé localement. DeltaSim ne modifie pas ton personnage et ne choisit jamais un jet de butin à ta place.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les réglages repartent de zéro. Les résultats restent des estimations. Les effets qui demandent encore des mesures sont signalés dans l’interface.
+
+## Changelog · 0.22.0
+
+- New look for quest rewards, group loot and level-up reminders: engraved gold, leather and parchment, with original textures.
+- The answer comes first: an emerald, amber or ruby stone and a few words, then a gauge that shows the margin.
+- Quest rewards are shown side by side, with a ribbon on the one to take.
 
 ## Changelog · 0.21.2
 

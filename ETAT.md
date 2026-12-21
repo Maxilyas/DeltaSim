@@ -2,6 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.22.0** ouvre la refonte graphique [le Sanctuaire](docs/SANCTUAIRE.md) par les trois petites fenêtres. L’accueil, les objets, la progression et les réglages suivent.
 - La **0.21.2** applique cette correction à la fenêtre de butin.
 - La **0.21.1** corrige le premier retour en jeu : [emplacement d’un bijou choisi par le hasard](docs/QUETES.md), et ordre de deux bijoux à activer.
 - La **0.21.0** rappelle à la montée de niveau les [pièces possédées à porter](docs/RAPPELS.md), sacs et banque mémorisée.
@@ -52,6 +53,7 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.21.0 | Pièces à porter à la montée de niveau et à la connexion | `tests/reminders.py` | Hors jeu |
 | 0.21.1 | Combats prolongés dans la fenêtre de quête, ordre des bijoux à recharge partagée | `tests/quests.py`, `tests/use_order.py` | Scène réelle rejouée hors jeu |
 | 0.21.2 | Combats prolongés dans la fenêtre de butin | `tests/rolls.py` | Hors jeu |
+| 0.22.0 | Le Sanctuaire : quête, butin, pièces à porter | `tests/forge.py` | Hors jeu |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
@@ -73,7 +75,7 @@ Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à m
 11. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
 12. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
 13. **[C3 · Effets encore partiels](docs/C3.md).** Sur les 59 objets initiaux, 11 ont désormais un modèle intégré et 23 sont hors rotation. [25 objets et Grand Crusader](Effets-a-verifier.csv) nécessitent encore des mesures. Chercher en priorité la fréquence par main de Grand Crusader et des armes, puis les dégâts des neuf invocations et les six mécanismes inconnus.
-14. **Ensuite** vient l’enregistrement local des combats de progression (0.22). La diffusion sur CurseForge est repoussée ([conditions](docs/CURSEFORGE.md)). Plus tard, les traductions, puis le Guerrier et le Mage, la stabilisation et la diffusion (1.0).
+14. **Ensuite** viennent les pages principales du [Sanctuaire](docs/SANCTUAIRE.md), puis l’anglais et la diffusion. L’enregistrement local des combats de progression est repoussé. La diffusion sur CurseForge est repoussée ([conditions](docs/CURSEFORGE.md)). Plus tard, les traductions, puis le Guerrier et le Mage, la stabilisation et la diffusion (1.0).
 <!-- taches:fin -->
 
 ## Reprendre le travail

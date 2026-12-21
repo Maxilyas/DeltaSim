@@ -452,7 +452,7 @@ mockStart(roll,mockItem(item),40);for i=1,40 do advance() end
 assert(S.loot.active and S.rollFrame:IsShown() and not S.rollError and engineCalls==0)
 local texts={}
 for _,c in ipairs(S.rollLayout(S.loot.active)) do
- assert(c.x>=0 and c.y>=0 and c.x+c.w<=428 and c.y+c.h<=268)
+ assert(c.x>=0 and c.y>=0 and c.x+c.w<=S.rollSize[1]+.01 and c.y+c.h<=S.rollSize[2]+.01)
  if c.k=="label" then texts[#texts+1]=c.text end
 end
 local all="\\n"..table.concat(texts,"\\n").."\\n"
