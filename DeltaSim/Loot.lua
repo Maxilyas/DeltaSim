@@ -128,12 +128,13 @@ function L.baseline()
  b.race=S.live.race
  return b
 end
+-- The second value names the refusal for Verdict.lua. The text stays the one shown.
 local function swap(b,v,slot,enchant)
  local ok,err=M.equip(b,slot,v.id)
- if not ok then return err end
+ if not ok then return err,"equip" end
  b.suffix[slot]=v.suffix
  b.ench[slot]=enchant
- if enchant and not M.enchant(b,slot) then return "Enchantement incompatible" end
+ if enchant and not M.enchant(b,slot) then return "Enchantement incompatible","enchant" end
 end
 L.swap=swap
 -- Explain conditional stats on either side using the target of this simulation.
@@ -162,15 +163,15 @@ function L.replacement(b,item,slot)
  local old=b.gear[slot]
  local worn=db.items[old]
  local enchant=old and b.ench[slot]
- if old and not worn then return nil,"Pièce portée inconnue" end
- if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible" end
- if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente" end
- if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu" end
+ if old and not worn then return nil,"Pièce portée inconnue",nil,"worn_unknown" end
+ if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible",nil,"worn_suffix" end
+ if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente",nil,"enchant_pending" end
+ if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu",nil,"enchant_unknown" end
  local z=M.copy(b)
- local err=swap(z,item,slot,enchant)
- if err then return nil,err end
+ local err,code=swap(z,item,slot,enchant)
+ if err then return nil,err,nil,code end
  local p=M.build(z,DeltaSimDB)
- if p.error then return nil,p.error end
+ if p.error then return nil,p.error,nil,"build" end
  return p,nil,z
 end
 -- Keep simultaneous 95% coverage when choosing between two valid slots.
@@ -183,11 +184,11 @@ function L.plan(item)
  local b=L.baseline()
  local ref=M.build(b,DeltaSimDB)
  local r={rows={},notes={}}
- if S.live.level~=60 then r.error="Niveau 60 requis."
- elseif b.needsTalents and not next(b.talents) then r.error="Renseigne tes talents dans la fiche."
- elseif ref.error then r.error=ref.error end
+ if S.live.level~=60 then r.error,r.code="Niveau 60 requis.","level"
+ elseif b.needsTalents and not next(b.talents) then r.error,r.code="Renseigne tes talents dans la fiche.","talents"
+ elseif ref.error then r.error,r.code=ref.error,"sheet" end
  if item.info.suffix and not item.suffix then
-  r.error="Suffixe du butin illisible."
+  r.error,r.code="Suffixe du butin illisible.","suffix"
  end
  if r.error then return r end
  local jobs={ref}
@@ -198,8 +199,8 @@ function L.plan(item)
  end
  warnings(ref)
  for _,slot in ipairs(item.slots) do
-  local p,err,z=L.replacement(b,item,slot)
-  local row={slot=slot,old=b.gear[slot],error=err}
+  local p,err,z,code=L.replacement(b,item,slot)
+  local row={slot=slot,old=b.gear[slot],error=err,code=code}
   r.rows[#r.rows+1]=row
   if p then
    row.details=S.insights.explain(ref,p,row.old,item.id)
@@ -254,6 +255,11 @@ function L.calculate(item,n)
   L.score(r,results,count,n)
   if S.auto then S.auto.publish(item,r) end
   L.draw()
+  -- /dsim verdict waits for the last fight before it prints.
+  if count==n and item.report then
+   local report=item.report
+   item.report=nil;report()
+  end
  end
  S.runSeries(jobs,n,extend and 60 or 12,display,display,item)
  L.draw()

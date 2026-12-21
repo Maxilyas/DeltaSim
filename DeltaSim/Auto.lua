@@ -69,6 +69,8 @@ local function needsPrecision(r)
  return false
 end
 local function paintText(v,r)
+ -- The short display has its own wording. Both read the same result.
+ if S.display.essential() then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
  local title="|cff54f2dcDeltaSim|r   ·   "
  local out={title.."Calcul en cours…"}
  if r then
@@ -399,7 +401,7 @@ local function work(dt)
  if not ok then
   A.lastError=res
   if job.n>60 then job=nil;focus=nil;return end
-  job.result={rows={},notes={},error="Calcul indisponible."}
+  job.result={rows={},notes={},error="Calcul indisponible.",code="engine"}
  elseif not res then return
  else
   L.score(job.result,res,job.n,job.n)

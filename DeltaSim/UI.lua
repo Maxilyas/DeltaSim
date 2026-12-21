@@ -95,7 +95,7 @@ function RS.stop(message,completed)
  if RS.comparing and RS.comparing.result and not completed then
   local r=RS.comparing.result
   r.interrupted=true
-  if not r.n then r.error="Comparaison interrompue." end
+  if not r.n then r.error,r.code="Comparaison interrompue.","stopped" end
  end
  runner:SetScript("OnUpdate",nil)
  if RS.results and RS.results.preview then RS.results=nil end
@@ -146,11 +146,14 @@ local function synchronize(sheet,before,after)
   end
  end
 end
+function RS.characterKey()
+ return UnitGUID("player") or (UnitName("player").."-"..GetRealmName())
+end
 function RS.read(reset)
  if combat() then RS.message="Lecture disponible hors combat.";return false end
  if not RS.supported() then say("Classe non prise en charge. Modules disponibles   ·   "..table.concat(DeltaSimClasses.names,", "));return false end
  local saved=DeltaSimDB
- local key=UnitGUID("player") or (UnitName("player").."-"..GetRealmName())
+ local key=RS.characterKey()
  saved.characters=saved.characters or {}
  saved.characters[key]=saved.characters[key] or {}
  local state=saved.characters[key]
@@ -326,7 +329,7 @@ function RS.runSeries(jobs,n,early,preview,complete,owner)
  runner:SetScript("OnUpdate",function()
   if combat() then RS.stop("Calcul interrompu en combat.");redraw();return end
   local ok,res,progress=advance(DeltaSimDB.budget or 5)
-  if not ok then RS.stop("Erreur du moteur.");if owner then owner.result.error=RS.message;RS.loot.draw() end;say(res);redraw();return end
+  if not ok then RS.stop("Erreur du moteur.");if owner then owner.result.error,owner.result.code=RS.message,"engine";RS.loot.draw() end;say(res);redraw();return end
   if not res then RS.progress=progress;if RS.updateProgress then RS.updateProgress(progress) end;return end
   RS.stop(nil,true)
   complete(res,n)
@@ -377,6 +380,7 @@ end
 function RS.toggle()
  if RS.frame and RS.frame:IsShown() then RS.frame:Hide();return end
  if (not RS.live or RS.stale) and not RS.read() then return end
+ RS.display.opening()
  RS.open()
  if RS.tab==7 then RS.loot.scanBags();redraw() end
  if RS.tab~=7 and RS.tab~=8 and RS.tab~=9 and not RS.results and not RS.busy and not RS.profile().error then
@@ -384,9 +388,12 @@ function RS.toggle()
  end
 end
 local function init()
+ -- A saved file that already holds settings belongs to a player of an earlier version.
+ local fresh=type(DeltaSimDB)~="table" or next(DeltaSimDB)==nil
  DeltaSimDB=DeltaSimDB or {}
  copyDefaults(DeltaSimDB,DEFAULTS)
  local d=DeltaSimDB
+ RS.display.init(d,fresh)
  d.budget=d.budget==3 and 3 or d.budget==8 and 8 or 5
  d.iterations=math.max(10,math.min(10000,math.floor(tonumber(d.iterations) or 200)))
  d.duration=math.max(10,math.min(1200,tonumber(d.duration) or 180))
@@ -432,6 +439,10 @@ SlashCmdList.DELTASIM=function(msg)
  local cmd,arg=(msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
  if cmd=="" then RS.toggle();return end
  if (not RS.live or RS.stale) and not RS.read() then return end
+ if cmd=="essentiel" or cmd=="expert" or cmd=="affichage" then RS.display.command(cmd,arg);return end
+ if cmd=="contexte" then RS.context.command(arg);redraw();return end
+ if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
+ RS.display.route(cmd)
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
  if RS.mana and cmd:find("^poison") then return end
  if RS.ep and (cmd=="modeles" or cmd=="profils" or cmd=="poids" or cmd=="weights") then RS.tab=2;RS.open();RS.Draw();return end
@@ -497,5 +508,5 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
- else say("/dsim, run, fresh, sacs, banque, butin [lien], auto [on|off], poids, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
+ else say("/dsim, essentiel, expert, contexte [solo|donjon|raid|perso], verdict <lien>, run, fresh, sacs, banque, butin [lien], auto [on|off], poids, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
 end
