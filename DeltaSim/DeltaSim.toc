@@ -44,4 +44,5 @@ Widgets.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
+EssentialView.lua
 Layout.lua
