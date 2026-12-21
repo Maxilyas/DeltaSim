@@ -440,7 +440,7 @@ with ZipFile(out,'w') as archive:
 render=['--render'] if Path('C:/Windows/Fonts/segoeui.ttf').exists() else []
 subprocess.run([sys.executable,'tests/ui.py','--zip',str(out),'--audit']+render,check=True)
 subprocess.run([sys.executable,'tests/scenarios.py','--zip',str(out)],check=True)
-for regression in ('hunter_melee','hunter_pets','paladin_vindicte'):
+for regression in ('hunter_melee','hunter_pets','paladin_vindicte','display'):
     subprocess.run([sys.executable,'tests/'+regression+'.py','--zip',str(out)],check=True)
 subprocess.run([sys.executable,'tools/status.py'],check=True,stdout=subprocess.DEVNULL)
 print(out,out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())

@@ -153,6 +153,15 @@ Pour isoler un profil sans réécrire les mesures partagées, exécuter `python 
 
 Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.
 
+## Affichage Essentiel, contextes et verdicts
+
+`python tests/display.py` ouvre une machine Lua par connexion et accepte `--zip <archive>`. Il couvre une première installation, la sauvegarde 0.18.2 de `tests/saved_0182.lua`, une reconnexion, deux personnages, un changement d’affichage pendant un calcul, la bascule aller-retour et le niveau 27 des trois classes. À fiche, graine et conditions identiques, les deux affichages doivent donner les mêmes nombres, les mêmes verdicts et le même nombre de combats. Le test parcourt aussi la vue de `EssentialView.lua` avec le contrôleur réel.
+
+- `tests/verdict_examples.lua` liste 29 plans d’entrée et les champs attendus de `DeltaSim.verdict.item`. `tests/verdict_contract.lua` vérifie la pureté, la parité avec `Insights.summary`, les infobulles courtes et le dessin de chaque état.
+- `python tests/display.py --make-save` régénère `tests/saved_0182.lua` avec les sources du commit `295f62b` lues dans Git. Le fichier contient la sauvegarde et ce que la 0.18.2 produit à la connexion suivante.
+- `tests/mock.lua` remet aux suites existantes un fichier de sauvegarde qui a choisi Expert. Un test fixe `mockSavedAsIs` pour fournir son propre fichier, ou aucun pour une première installation.
+- `python tests/essential.py --demo` reste le test de rendu des trois vues avec des données de démonstration. Voir [le contrat des vues](../docs/ESSENTIEL.md) et [le rapport F4](../docs/F4.md).
+
 ## Outils de diagnostic
 
 - `tools/setup_reference.sh` reconstruit `.ref` sous Linux, macOS ou WSL et affiche les commandes des références.

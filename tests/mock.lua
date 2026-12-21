@@ -42,7 +42,15 @@ function CreateFrame(kind,name)
  if name then _G[name]=f end
  return f
 end
+-- The client loads the saved variables just before ADDON_LOADED. The suites written
+-- for the nine tabs start from a file that already chose them. A test that sets
+-- mockSavedAsIs gives the addon the exact file it prepared, or none for a first
+-- install (tests/display.py).
 function mockEvent(e,...)
+ if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockSavedAsIs then
+  DeltaSimDB=DeltaSimDB or {}
+  if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault="expert" end
+ end
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
 end
 function advance()
