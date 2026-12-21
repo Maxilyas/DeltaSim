@@ -269,3 +269,5 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Réponse du client.** `C_PlayerInfo.CanUseItem` confirme un type d’armure. Son refus est ambigu et ne sert jamais seul.
 - **CurseForge.** Projet repoussé à la demande du joueur. Les deux conditions restantes sont notées dans la [fiche](docs/CURSEFORGE.md).
 - **Retour de jeu.** Aucun bug signalé à cette date.
+
+`DeltaSim-0.21.0.zip` contient 105 fichiers identiques aux sources, SHA-256 `846ca50b841378ec6a1df17ef549a0b94bab6daaf166510c7bb9518737c755bd`. Aucune règle de simulation ne change. La vérification sur le client Forever reste à faire.
