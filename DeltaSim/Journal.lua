@@ -32,6 +32,7 @@ local function scene(ui,id,x,y,n)
  pic.file=maps[id]
  if pic.file then pic.crop=pic.file>7000000 and {.25,.75,.07,.93} or {.19,.81,.05,.95} end
 end
+J.scene=scene
 local function emblem(ui,k,v,x,y,n)
  if v==0 then return ui.art(({slot="tab1",source="tab7",zone="tab6",phase="tab5",availability="tab3"})[k],x,y,n,n,"8EBBCF") end
  if k=="zone" then return scene(ui,v,x,y,n) end

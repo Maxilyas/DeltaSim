@@ -7,17 +7,20 @@
 | Langue de l’interface | Français |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · exemples de simulation, chiffres du [banc d’essai](../tests/loot_comparison.json) |
-| Archive | `DeltaSim-0.18.2.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.19.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.18.2 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.19.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
-Compare loot, enchants and complete gear sets by simulated DPS directly in WoW Forever.
+Is this item an upgrade? Compare gear and loot in WoW Forever, from your first dagger to raid gear.
 
 ## Description
 
-**Is this drop an upgrade?** DeltaSim estimates the DPS difference for your level 60 Rogue, Hunter or Paladin without leaving the game. The interface is in French.
+**Is this drop an upgrade?** DeltaSim answers on the item tooltip for your Rogue, Hunter or Paladin, without leaving the game. The interface is in French.
+
+- **Levels 1 to 59.** See what changes against the piece you wear: weapon damage, stats, armor and required level. The Progression page shows where to find better gear within your reach. No DPS is claimed, because the reference simulator only covers level 60.
+- **Level 60.** See the simulated DPS gain or loss with its margin of error.
 
 - Hover over loot or items in your bags and open bank. Each candidate uses the enchant already on that slot, including an empty enchant.
 - Test gear you do not own. Compare talents, raid buffs, consumables, target types and fight lengths.
@@ -29,7 +32,7 @@ Type **`/dsim`** out of combat to start. Try **`/dsim tenue`** for gear sets and
 
 ---
 
-**Ce butin améliore ton DPS ?** DeltaSim compare tes pièces directement dans WoW Forever pour ton Voleur, Chasseur ou Paladin de niveau 60.
+**Ce butin améliore ton DPS ?** DeltaSim répond au survol pour ton Voleur, Chasseur ou Paladin. Du niveau 1 au 59, il montre les écarts avec la pièce portée et où trouver mieux. Au niveau 60, il simule le gain ou la perte de DPS avec sa marge.
 
 - Survole un objet dans tes sacs, à la banque ouverte ou dans le butin. Les deux pièces gardent le même enchantement.
 - Essaie du matériel que tu ne possèdes pas. Modifie tes talents, tes buffs, tes consommables et la durée du combat.
@@ -38,6 +41,12 @@ Type **`/dsim`** out of combat to start. Try **`/dsim tenue`** for gear sets and
 Ouvre **`/dsim`** hors combat. Essaie **`/dsim tenue`** pour les combinaisons de pièces et **`/dsim up`** pour les améliorations. Tout est calculé localement. DeltaSim ne modifie pas ton personnage et ne choisit jamais un jet de butin à ta place.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les réglages repartent de zéro. Les résultats restent des estimations. Les effets qui demandent encore des mesures sont signalés dans l’interface.
+
+## Changelog · 0.19.0
+
+- New Essential view with three pages: Character, Equipment and Progression. The nine expert tabs stay one click away, and your settings are kept.
+- Leveling support for Rogue, Hunter and Paladin: stat differences on every tooltip from level 1, 3,500 more leveling items, and suggestions with their source.
+- Named combat contexts at level 60: solo, dungeon, raid or your own settings.
 
 ## Changelog · 0.18.2
 

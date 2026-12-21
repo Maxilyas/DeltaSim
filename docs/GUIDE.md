@@ -1,8 +1,51 @@
-# DeltaSim 0.18.2 • WoW Forever
+# DeltaSim 0.19.0 • WoW Forever
 
 [Accueil](../README.md) · [Rapport des simulations](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md)
 
-DeltaSim détecte la classe du personnage de niveau 60 à la connexion. Ouvre **/dsim** hors combat. Les changements restent dans la fiche de l’addon. Ils ne modifient ni les pièces portées ni les talents en jeu.
+DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage maintenant ?** Survole un objet dans tes sacs, à la banque ouverte ou sur un butin. Il n’est pas nécessaire d’ouvrir la fenêtre. Pour le détail, tape **/dsim** hors combat. Les changements restent dans la fiche de l’addon. Ils ne modifient ni les pièces portées ni les talents en jeu.
+
+| Niveau | Réponse | Ce que DeltaSim n’affirme pas |
+| --- | --- | --- |
+| 1 à 59 | Écarts avec la pièce portée : arme, statistiques, armure, niveau requis | Aucun DPS. La référence de calcul ne couvre que le niveau 60 |
+| 60 | Gain ou perte de DPS simulé, avec sa marge | Un écart plus petit que la marge est dit incertain |
+
+## Affichage Essentiel
+
+![Les écarts d’une pièce au niveau 27](media/progression-equipement.png)
+
+| Page | Avant le niveau 60 | Au niveau 60 |
+| --- | --- | --- |
+| **Personnage** | Nombre de pièces supérieures dans tes sacs et la première à regarder | DPS de la fiche, contexte de combat, dernière comparaison |
+| **Équipement** | Chaque objet des sacs, du butin et de la banque ouverte, avec ses écarts | Le gain ou la perte de DPS, une ligne par emplacement |
+| **Progression** | Où trouver mieux : donjons, quêtes, artisans et marchands à ta portée | Les améliorations classées par DPS et leur origine |
+
+| Lecture avant le niveau 60 | Signification |
+| --- | --- |
+| Statistiques supérieures | Toutes les statistiques utiles égalent ou dépassent celles de la pièce portée |
+| Compromis | La pièce gagne d’un côté et perd de l’autre. À toi de choisir |
+| Plus d’armure | Seule l’armure change |
+| Niveau 32 requis | Les écarts sont donnés, la pièce attendra |
+| Type d’arme différent | DeltaSim ne tranche pas entre une dague et une épée |
+| Armure à vérifier | Mailles ou plaques, sans pièce de ce type portée. Vérifie que ton personnage peut les porter |
+
+- **Essayer sur la fiche** pose la pièce sur ton modèle. Rien n’est équipé en jeu. **Réinitialiser la fiche** remet l’équipement porté.
+- **Suivre cette pièce** l’ajoute à tes favoris. DeltaSim la signale dans le butin et à l’entrée de son instance.
+- **Maj** au survol d’un objet affiche l’enchantement utilisé, les bonus d’ensemble, la marge et les limites.
+- **Mode expert** ouvre les neuf onglets décrits plus bas. Le bouton **Essentiel** en haut de cette fenêtre fait le chemin inverse. Le choix est mémorisé par personnage. Il ne modifie ni ta fiche ni tes résultats.
+
+Une première installation et tout personnage sous le niveau 60 ouvrent l’affichage Essentiel. Un personnage de niveau 60 venant d’une version précédente garde les neuf onglets.
+
+| Commande | Effet |
+| --- | --- |
+| `/dsim essentiel`, `/dsim expert` | Choisir l’affichage |
+| `/dsim contexte solo`, `donjon`, `raid` ou `perso` | Changer le combat simulé au niveau 60, puis retrouver tes réglages |
+| `/dsim verdict` suivi d’un lien | Écrire la comparaison détaillée dans ton chat, pour toi seul |
+
+Avant le niveau 60, les suggestions excluent les butins mondiaux, les récompenses d’honneur et de réputation et les objets à suffixe aléatoire, dont le résultat est inconnu à l’avance. Le niveau d’obtention d’une récompense de quête est estimé à partir de son niveau d’objet.
+
+# Affichage Expert
+
+DeltaSim détecte la classe du personnage à la connexion. Les neuf onglets sont conçus pour le niveau 60.
 
 | Classe | Mesure | Profils |
 | --- | --- | --- |
@@ -30,9 +73,9 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 ### Démarrage
 
-Pour une première installation de la 0.18.2, ferme WoW et déplace l’ancien dossier `RogueSim` hors de `Interface\AddOns`. La nouvelle sauvegarde `DeltaSimDB` démarre vide. Les réglages de l’ancien addon ne sont pas importés.
+Pour une première installation, ferme WoW et déplace l’ancien dossier `RogueSim` hors de `Interface\AddOns`. La nouvelle sauvegarde `DeltaSimDB` démarre vide. Les réglages de l’ancien addon ne sont pas importés.
 
-1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.18.2.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.19.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton personnage puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.

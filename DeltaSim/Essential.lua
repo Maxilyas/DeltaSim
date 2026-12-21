@@ -17,8 +17,10 @@ function E.navigate(i)
  E.first[i]=1
  if tab==8 then
   if S.tab~=8 or S.planner.mode~=1 then S.planner.select(1) end
+  if S.facts.available() then S.planner.message=nil;S.path.open() end
   return
  end
+ S.path.stop()
  S.planner.stop()
  S.editSlot=nil;S.tab=tab;S.resetList();S.listPage=1;S.message=nil
  if tab==7 then L.scanBags() end
@@ -42,6 +44,16 @@ function E.open(item)
  S.planner.stop()
  L.source=sourceOf(item);L.pick=item
  S.editSlot=nil;S.tab=7;S.message=nil;E.first[2]=1
+end
+-- Put a piece on the simulated sheet and its model. Nothing is equipped in game.
+function E.preview(item,row)
+ if combat() then return end
+ local b=M.copy(S.sheet)
+ local err=L.swap(b,item,row.slot,row.enchantId)
+ if err then S.message=err;return end
+ L.pick=item
+ S.replace(b)
+ S.tab=1;S.editSlot=nil;S.message=T("essential.previewed",item.name)
 end
 -- Worn equipment only. Talents and preparation stay as the player set them.
 function E.reset()
@@ -88,6 +100,8 @@ end
 -- Clear gains first, then what is still open, then the rest.
 local function rank(v)
  if v.method=="facts" then
+  if v.cause=="level_item" then return 3 end
+  if v.open=="aside" then return 4 end
   return v.status~="partial" and 6 or v.direction=="gain" and 1 or v.direction=="equal" and 4 or v.direction=="loss" and 5 or 2
  end
  if v.delta and not v.partial and v.direction=="gain" then return 1 end
@@ -102,7 +116,33 @@ local function order(a,b)
  if x~=y then return x<y end
  local u,w=a.verdict.delta,b.verdict.delta
  if u and w and u~=w then return u>w end
+ -- Without a common number, the piece furthest above the worn one in item level.
+ if a.gap and b.gap and a.gap~=b.gap then return a.gap>b.gap end
  return a.index<b.index
+end
+-- Words and colors of a comparison without a fight, for EssentialView.lua.
+local function present(row,required,reach)
+ if row.method~="facts" then return end
+ local view={cells={}}
+ row.view=view
+ if not row.facts then
+  view.label,view.tone,view.note=V.label(row),"closed",row.reasons[1]
+  return
+ end
+ for _,fact in ipairs(row.facts) do view.cells[#view.cells+1]=S.facts.cell(fact) end
+ view.reading=V.reading(row)
+ if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
+ elseif reach then view.label,view.tone=T("view.reach",reach),"later"
+ else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
+ if row.open=="armor" or row.plain then view.note=row.warnings[1] end
+ if #view.cells==0 then view.note=T("fact.none") end
+end
+local function wornLevel(slot) return (db.items[S.live.gear[slot]] or {}).ilvl or 0 end
+local function itemLevel(item,required)
+ local parts={}
+ if required and required>1 then parts[1]=T("view.required",required) end
+ if item.info.ilvl then parts[#parts+1]=T("view.itemLevel",item.info.ilvl) end
+ return table.concat(parts,"   ·   ")
 end
 local function entry(item,index,env)
  local plan=item.result or S.auto and S.auto.cached(item.key)
@@ -117,11 +157,22 @@ local function entry(item,index,env)
   row.choose=function() E.hands[item.key]=row.slot end
   if row.slot==E.hands[item.key] then e.focus=row end
   e.rows[j]=row
+  present(row,verdict.required)
+ end
+ if verdict.method=="facts" then
+  e.gap=(item.info.ilvl or 0)-wornLevel(verdict.slot)
+  e.infoText=itemLevel(item,verdict.required)
  end
  e.focus=e.focus or e.rows[verdict.best or 1]
  for _,row in ipairs(e.rows) do row.selected=row==e.focus end
  e.open=function() L.select(item) end
  return e
+end
+-- The same reading for the group loot window, below level 60 only.
+function E.facts(item)
+ if not item.result or not item.result.facts then return end
+ local e=entry(item,1,V.env())
+ return e.focus,e.rows
 end
 local function listed(group)
  local list,seen={},{}
@@ -143,7 +194,7 @@ local function highlight()
     seen[item.key]=true
     local e=entry(item,index,env)
     if item==L.pick and (e.verdict.delta or e.verdict.method=="facts") then picked=e end
-    if e.verdict.delta and rank(e.verdict)==1 and (not best or e.verdict.delta>best.verdict.delta) then best=e end
+    if rank(e.verdict)==1 and (not best or order(e,best)) then best=e end
    end
   end
  end
@@ -157,13 +208,33 @@ local function precision(r)
  local margin=comma(string.format("%.1f",1.96*r.stdev/math.sqrt(r.iterations)))
  return T("essential.samples",r.iterations,margin)
 end
+-- Below level 60 the first panel counts what the bags hold instead of a DPS nobody can check.
+local function counts(v)
+ local up,trade,later=0,0,0
+ for _,e in ipairs(listed(L.bags)) do
+  local r=e.verdict
+  if r.cause=="level_item" then later=later+1
+  elseif r.direction=="gain" then up=up+1
+  elseif r.open and r.open~="aside" and not r.direction then trade=trade+1 end
+ end
+ v.title=T("essential.levelTitle",S.live.level)
+ if up>0 then v.headline=T(up>1 and "essential.ups" or "essential.up",up)
+ elseif trade>0 then v.headline=T(trade>1 and "essential.trades" or "essential.trade",trade)
+ else v.headline=T(#L.bags>0 and "essential.none" or "essential.emptyBags") end
+ local parts={}
+ if up>0 and trade>0 then parts[1]=T("essential.alsoTrade",trade) end
+ if later>0 then parts[#parts+1]=T("essential.alsoLater",later) end
+ v.subtitle=#parts>0 and table.concat(parts,"   ·   ") or T("essential.wornReference")
+ v.summaryTip=T("essential.levelTip")
+ v.heading=T("essential.first")
+end
 local function result(v,profile,blocked)
  local lines={}
+ if blocked and S.facts.available() then counts(v);return end
  if blocked or profile.error then
-  local facts=blocked and S.facts.available()
-  v.subtitle=facts and T("reason.levelSim") or blocked and blocked.text or profile.error
+  v.subtitle=blocked and blocked.text or profile.error
   lines[1]=v.subtitle
-  if blocked then lines[2]=T(facts and "fact.limit" or "reason.levelNext") end
+  if blocked then lines[2]=T("reason.levelNext") end
  elseif S.ep then
   v.value=profile.score
   v.subtitle=T("essential.score",S.ep.profile().name)
@@ -203,13 +274,15 @@ local function home(v,profile,blocked)
  local pick,gain=highlight()
  v.selected=pick
  if pick then pick.open=function() E.open(pick.item) end end
+ if pick and blocked and not gain then v.heading=T("essential.firstOther") end
  local facts=blocked and S.facts.available()
  if not pick then
   local auto=S.auto
   v.empty=T(facts and "essential.emptyFacts" or blocked and "essential.emptyBlocked" or not DeltaSimDB.lootAuto and "essential.emptyManual"
    or auto.total>auto.done and "essential.emptyBusy" or "essential.emptyNone")
  end
- if facts then v.action={label=T("action.facts"),tip=T("action.factsTip"),run=function() E.navigate(2) end}
+ if facts and gain then v.action={label=T("action.upgrade"),tip=pick.name.."\n"..pick.focus.view.label,run=pick.open}
+ elseif facts then v.action={label=T("action.path"),tip=T("action.pathTip"),run=function() E.navigate(3) end}
  elseif blocked then v.action={label=T("action.level"),tip=blocked.text}
  elseif profile.error then
   local talents=S.sheet.needsTalents and not next(S.sheet.talents)
@@ -235,6 +308,8 @@ local function equipment(v)
  if S.busy then v.action={label=T("action.stop"),run=stop}
  elseif not pick then
   if source~=2 then v.action={label=T(source==3 and "action.refreshBank" or "action.refreshBags"),run=function() E.setSource(source) end} end
+ elseif row and row.facts then
+  v.action={label=T("action.try"),tip=T("action.tryTip"),run=function() E.preview(pick.item,row) end}
  elseif row and row.delta and row.plan and row.plan.index then
   local item,plan=pick.item,pick.plan
   -- An open result is refined first. A settled one can go on the sheet.
@@ -250,7 +325,47 @@ local function equipment(v)
   v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
  else v.action={label=V.label(pick.verdict),tip=pick.tip} end
 end
+local function localized(item)
+ if C_Item and C_Item.GetItemNameByID then
+  local ok,text=pcall(C_Item.GetItemNameByID,item.id)
+  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
+ end
+ return item.name
+end
+local function path(v)
+ local W=S.path
+ local list={}
+ local side=S.live.level
+ for index,q in ipairs(W.rows) do
+  local item=q.v
+  local verdict=V.of(item,{facts={level=side,rows={q.row}}})
+  local row=verdict.rows[1]
+  row.old={id=S.live.gear[q.slot],enchantInfo=S.live.gear[q.slot] and M.enchant(S.live,q.slot) or nil}
+  row.selected=true
+  present(row,verdict.required,q.later and q.reach or nil)
+  local src=q.src
+  local zone=src[2]~=0 and I.zone(src[2]) or nil
+  local e={id=item.id,name=localized(item),caption=M.slotNames[q.slot],origin=I.label(src),quality=item.info.q,rows={row},focus=row,
+   item=item,index=index,infoText=itemLevel(item,verdict.required),
+   location={zone=zone or I.sources[src[1]] or src[3],boss=src[3]~=I.sources[src[1]] and src[3] or nil,zoneId=src[2],art=(src[2] or 0)%6,tip=I.label(src),
+    note=q.later and row.cause~="level_item" and T("view.reachNote",q.reach) or zone and I.sources[src[1]] or nil}}
+  e.open=function() E.pick=item.id end
+  if item.id==E.pick then v.selected=e end
+  list[#list+1]=e
+ end
+ v.items=list
+ v.selected=v.selected or list[1]
+ if #list==0 then v.empty=T(W.running and "essential.searching" or W.error and "reason.engine" or W.context and "essential.pathNone" or "essential.noSuggestion") end
+ local pick=v.selected
+ if W.running then v.action={label=T("action.stopSearch"),run=function() W.stop();W.context=nil end}
+ elseif not pick then v.action={label=T("action.analyze"),tip=T("action.pathTip"),run=W.run}
+ else
+  local followed=I.has(pick.id)
+  v.action={label=T(followed and "action.unfollow" or "action.follow"),tip=T("action.followTip"),run=function() I.toggle(pick.id) end}
+ end
+end
 local function progression(v,blocked)
+ if blocked and S.facts.available() then return path(v) end
  local P=S.planner
  local env=V.env()
  local list={}
@@ -267,10 +382,10 @@ local function progression(v,blocked)
      tip=row.warnings[1]}
     local src=(q.v.sources or I.where(q.v.id))[1]
     if src then
-     local zone=I.zone(src[2])
+     local zone=src[2]~=0 and I.zone(src[2]) or nil
      e.origin=I.label(src)
      e.location={zone=zone or I.sources[src[1]] or src[3],boss=zone and src[3] or nil,
-      note=q.v.owned and T("essential.owned") or nil,art=(src[2] or 0)%6,tip=I.label(src)}
+      note=q.v.owned and T("essential.owned") or nil,zoneId=src[2],art=(src[2] or 0)%6,tip=I.label(src)}
     end
     e.open=function() E.pick=q.key end
     if q.key==E.pick then v.selected=e end
@@ -304,7 +419,8 @@ function E.model()
  if p==1 then home(v,profile,blocked) elseif p==2 then equipment(v) else progression(v,blocked) end
  E.count[p]=v.items and #v.items or 0
  if modified(sheet,live) then v.reset=E.reset end
- v.hint=S.message or T(p==1 and "essential.hint" or p==2 and "essential.hintItems" or "essential.hintProgress")
+ local facts=blocked and S.facts.available()
+ v.hint=S.message or T(p==1 and "essential.hint" or p==2 and (facts and "essential.hintFacts" or "essential.hintItems") or facts and "essential.hintPath" or "essential.hintProgress")
  return v
 end
 -- Read by Layout.lua before each normal draw. Nil keeps the expert window.

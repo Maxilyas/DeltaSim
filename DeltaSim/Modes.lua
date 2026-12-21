@@ -7,13 +7,6 @@ local D={home={[1]=true,[7]=true,[8]=true}}
 S.display=D
 local home=D.home
 local function notice(text) print("|cffffd100DeltaSim|r "..text) end
--- The expert window has no button back to the short display yet. Say how, once a session.
-local told={}
-local function tell(key)
- if told[key] then return end
- told[key]=true
- notice(T(key))
-end
 local function character(create)
  if S.state then return S.state end
  local saved=DeltaSimDB
@@ -37,6 +30,15 @@ function D.current()
  local mode=state and state.display
  if mode~="essential" and mode~="expert" then mode=DeltaSimDB and DeltaSimDB.displayDefault end
  return mode=="essential" and "essential" or "expert"
+end
+-- Below level 60 the nine tabs refuse every calculation, whatever the saved file came from.
+-- The first reading of such a character picks the short display and says so once.
+function D.leveling(level)
+ local state=character()
+ if not state or state.display or not level or level<=0 or level>=60 then return end
+ local expert=D.current()=="expert"
+ state.display="essential"
+ if expert then notice(T("display.leveling")) end
 end
 function D.essential() return D.current()=="essential" end
 -- False until this character picks a display, so a first screen can offer the choice.
@@ -65,7 +67,6 @@ function D.set(mode)
   local tab=D.expertTab
   if tab and S.tab==1 and not home[tab] then S.tab=tab end
   D.expertTab=nil
-  tell("display.return")
  end
  D.visit=nil
  if S.auto then S.auto.refresh() end
@@ -77,9 +78,12 @@ function D.advanced(tab)
  if not D.essential() then return end
  D.visit=true;D.expertTab=nil
  if tab then S.tab=tab end
- tell("display.visit")
 end
--- End of a visit, for a button of the expert window. Same effects as its first tab.
+-- The button of the expert window: end a visit, or choose the short display again.
+function D.back()
+ if D.essential() then D.leave() else D.set("essential") end
+end
+-- End of a visit. Same effects as its first tab.
 function D.leave()
  D.visit=nil
  if S.planner then S.planner.stop() end

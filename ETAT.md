@@ -2,14 +2,15 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.19.0** ajoute l’affichage Essentiel et la progression du niveau 1 au niveau 59 pour les trois classes. Rapports [F4](docs/F4.md), [F5](docs/F5.md), [F6](docs/F6.md) et [vues](docs/ESSENTIEL.md). Les moteurs et les verdicts du niveau 60 ne changent pas.
 - La **0.18.2** couvre les 60 entrées du [bilan C3](docs/C3.md). Elle corrige les comparaisons d’armes du guide et mesure le délai de simulation. Le problème de superposition a été reproduit en jeu en 0.18.1.
-- Installer uniquement `DeltaSim/DeltaSim.toc` et ses fichiers. La sauvegarde `DeltaSimDB` démarre vide. Le [guide](docs/GUIDE.md) explique la transition. La [fiche CurseForge](docs/CURSEFORGE.md) est prête pour une revue avant diffusion.
+- Installer uniquement `DeltaSim/DeltaSim.toc` et ses fichiers. La sauvegarde `DeltaSimDB` de la 0.18.2 est conservée. Le [guide](docs/GUIDE.md) décrit les deux affichages. La [fiche CurseForge](docs/CURSEFORGE.md) est prête pour une revue avant diffusion.
 - Les simulations utilisent WoWSims Forever `a7ab36f9`, révision inscrite en tête de `DeltaSim/Catalog.lua`.
 - [Travail partagé](COLLABORATION.md) · [Comparaisons de butin](docs/C1.md) · [Interface et performances](docs/C2.md) · [Guide de contribution](CONTRIBUTING.md)
 
 ## En bref
 
-Les fonctions des versions 0.14 à 0.18 sont codées. L’écart absolu moyen à une cible reste sous le seuil fixé pour chacune des trois classes. Les 21 changements de pièce testés chez le Chasseur et le Paladin donnent le même sens de variation que WoWSims. Les petits gains restent sensibles au tirage, en particulier sur les armes du Voleur. La priorité est de confronter ces résultats à des combats sur le client Forever.
+Les fonctions des versions 0.14 à 0.18 sont codées. L’écart absolu moyen à une cible reste sous le seuil fixé pour chacune des trois classes. Les 21 changements de pièce testés chez le Chasseur et le Paladin donnent le même sens de variation que WoWSims. Les petits gains restent sensibles au tirage, en particulier sur les armes du Voleur. La priorité est de confronter ces résultats à des combats sur le client Forever, et de vérifier la 0.19.0 sur un personnage en cours de progression.
 
 ## Mesures
 
@@ -42,6 +43,7 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.18 | Bilan : combat réel lu après coup ou saisi, comparé à la simulation | `tests/review.lua` | Fait, hors jeu ; `C_DamageMeter` relu contre la documentation, jamais exécuté |
 | 0.18.1 | C1, C2 et les trois missions F | `python tools/refresh.py release` | Tests du ZIP et du retour arrière hors jeu |
 | 0.18.2 | Effets, infobulles et fin de combat du Chasseur | `python tools/refresh.py release --local` | [Mesures et limites](docs/C3.md) |
+| 0.19.0 | Affichage Essentiel, contextes, contrat de verdict, écarts et pistes du niveau 1 au 59, 3 500 objets de progression | `tests/display.py`, `tests/progression.py`, `tests/essential.py` | Hors jeu |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
@@ -50,17 +52,20 @@ La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre z
 Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à mesurer. Les prochains contrôles concernent les écarts sur plusieurs cibles et les mesures en jeu.
 
 <!-- taches:debut -->
-1. **Essai sur le client Forever.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier les infobulles natives, la lisibilité et la fluidité de Tenue avec la banque ouverte. Dans Bilan, comparer les dégâts personnels et ceux du familier au compteur Blizzard. Vérifier les valeurs protégées et les identifiants de session après deux combats rapprochés.
-2. **Chasseur hybride.** L’écart atteint +2,05 % sur cinq cibles et +1,81 % sur huit. À une cible sur 45 s, il passe à +0,95 % avec le délai d’armement du Piège d’immolation et la prise en compte des derniers tirs en vol. Contrôler aussi Précision sur 45 s (−1,09 %).
-3. **Chasseur mêlée.** L’écart à deux cibles est de −0,95 %. À huit, DeltaSim lance 1,565 Salve en moyenne sur 1 000 combats, contre 35 Salves sur 24 traces supplémentaires de WoWSims. Étendre cet échantillon avant de conclure sur la fréquence de la seconde Salve. Vérifier la hâte des sorts pendant la canalisation. Rejouer `python tests/multi_check.py --profile sv_melee --samples 1000 --details`.
-4. **Familiers.** L’écart absolu moyen sur le DPS total des 19 familles est de 0,23 %. La contribution du Chien du Magma est à +0,21 %. Vérifier séparément les faucons en phase 1 et les attaques de zone des autres familles avec `tests/pets.py` et les actions de `tests/pet_refs.json`.
-5. **Changements de pièce.** Précision sans torse donne −30,31 DPS contre −26,22. L’arme de Survie mêlée donne +6,85 contre +9,28. Pour Horion sans bijou, le test courant donne −9,87 contre −6,23. Le contrôle prolongé donne −8,46 contre −7,31. Vérifier la sensibilité à la durée et à la mana avant de modifier les effets.
-6. **Paladin.** À 180 s sans améliorations de raid, les écarts restent de −1,10 % pour Horion et −0,70 % pour Vindicte. À 45 s avec améliorations, Vindicte passe de +1,38 % à +0,09 % dans le contrôle prolongé. Le [journal](ROADMAP.md) conserve les deux mesures.
-7. **Voleur.** Les profils Marque de mort avec Débiter sans raid sont entre −0,5 et −0,7 %. Ils consomment un peu moins d’énergie que la référence. Mutilation pré-raid sans raid atteint +0,7 %. Rejouer `python tests/check.py 1000 13 --detail`. Avec Deathbringer et Croisé en main gauche, DeltaSim indique +3,04 ± 2,65 DPS et WoWSims −0,27 DPS sur 2 000 combats. Sur 8 000 combats Lua, le gain tombe à +0,94 ± 1,34 DPS et reste compatible avec zéro. Reproduire avec `python tests/loot_reference.py --offhand`.
-8. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
-9. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
-10. **[C3 · Effets encore partiels](docs/C3.md).** Sur les 59 objets initiaux, 11 ont désormais un modèle intégré et 23 sont hors rotation. [25 objets et Grand Crusader](Effets-a-verifier.csv) nécessitent encore des mesures. Chercher en priorité la fréquence par main de Grand Crusader et des armes, puis les dégâts des neuf invocations et les six mécanismes inconnus.
-11. **Plus tard** viennent le Guerrier et le Mage (0.19), puis la stabilisation et la diffusion (1.0).
+1. **0.19.0 en jeu, sur un personnage sous le niveau 60.** Contrôler l’infobulle d’un vert à suffixe et d’un objet blanc, la main gauche avant et après l’ambidextrie, la montée de niveau, les pistes de Progression et leurs noms français, le bouton Essentiel et l’essai d’une pièce sur le modèle. Noter les objets encore « absents du catalogue » avec leur identifiant.
+2. **DPS sous le niveau 60, décision ouverte.** La référence ne simule que le niveau 60. Un modèle par niveau demanderait des combats réels à plusieurs niveaux pour être validé. Voir [F5](docs/F5.md).
+3. **Mailles et plaques.** Relever en jeu le niveau d’apprentissage dans Forever, puis remplacer « Armure à vérifier » par une restriction.
+4. **Essai général sur le client Forever.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier les infobulles natives, la lisibilité et la fluidité de Tenue avec la banque ouverte. Dans Bilan, comparer les dégâts personnels et ceux du familier au compteur Blizzard. Vérifier les valeurs protégées et les identifiants de session après deux combats rapprochés.
+5. **Chasseur hybride.** L’écart atteint +2,05 % sur cinq cibles et +1,81 % sur huit. À une cible sur 45 s, il passe à +0,95 % avec le délai d’armement du Piège d’immolation et la prise en compte des derniers tirs en vol. Contrôler aussi Précision sur 45 s (−1,09 %).
+6. **Chasseur mêlée.** L’écart à deux cibles est de −0,95 %. À huit, DeltaSim lance 1,565 Salve en moyenne sur 1 000 combats, contre 35 Salves sur 24 traces supplémentaires de WoWSims. Étendre cet échantillon avant de conclure sur la fréquence de la seconde Salve. Vérifier la hâte des sorts pendant la canalisation. Rejouer `python tests/multi_check.py --profile sv_melee --samples 1000 --details`.
+7. **Familiers.** L’écart absolu moyen sur le DPS total des 19 familles est de 0,23 %. La contribution du Chien du Magma est à +0,21 %. Vérifier séparément les faucons en phase 1 et les attaques de zone des autres familles avec `tests/pets.py` et les actions de `tests/pet_refs.json`.
+8. **Changements de pièce.** Précision sans torse donne −30,31 DPS contre −26,22. L’arme de Survie mêlée donne +6,85 contre +9,28. Pour Horion sans bijou, le test courant donne −9,87 contre −6,23. Le contrôle prolongé donne −8,46 contre −7,31. Vérifier la sensibilité à la durée et à la mana avant de modifier les effets.
+9. **Paladin.** À 180 s sans améliorations de raid, les écarts restent de −1,10 % pour Horion et −0,70 % pour Vindicte. À 45 s avec améliorations, Vindicte passe de +1,38 % à +0,09 % dans le contrôle prolongé. Le [journal](ROADMAP.md) conserve les deux mesures.
+10. **Voleur.** Les profils Marque de mort avec Débiter sans raid sont entre −0,5 et −0,7 %. Ils consomment un peu moins d’énergie que la référence. Mutilation pré-raid sans raid atteint +0,7 %. Rejouer `python tests/check.py 1000 13 --detail`. Avec Deathbringer et Croisé en main gauche, DeltaSim indique +3,04 ± 2,65 DPS et WoWSims −0,27 DPS sur 2 000 combats. Sur 8 000 combats Lua, le gain tombe à +0,94 ± 1,34 DPS et reste compatible avec zéro. Reproduire avec `python tests/loot_reference.py --offhand`.
+11. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
+12. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
+13. **[C3 · Effets encore partiels](docs/C3.md).** Sur les 59 objets initiaux, 11 ont désormais un modèle intégré et 23 sont hors rotation. [25 objets et Grand Crusader](Effets-a-verifier.csv) nécessitent encore des mesures. Chercher en priorité la fréquence par main de Grand Crusader et des armes, puis les dégâts des neuf invocations et les six mécanismes inconnus.
+14. **Plus tard** viennent les récompenses de quête comparées entre elles, les traductions, puis le Guerrier et le Mage, la stabilisation et la diffusion (1.0).
 <!-- taches:fin -->
 
 ## Reprendre le travail
@@ -81,7 +86,7 @@ Boucle de travail sur un écart :
 2. **Localiser.** `python tests/detail.py holy_shock pre 180 1` met les techniques des deux moteurs côte à côte ; `python tests/check.py 1000 3 --detail` fait de même pour le Voleur. Comparer d’abord le nombre de lancers, puis les dégâts par lancer.
 3. **Lire la référence.** Depuis `.ref/forever` : `../bin/trace holy_shock holy_shock Spent Casting` imprime un combat ligne à ligne, `TRACE_SEEDS=24` les instants des lancers sur 24 combats. Pour le Voleur : `RS_TRACE=3 go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace$' -count=1 -v`. Les règles sont dans `sim/<classe>/*.go`, les rotations dans `ui/specs/<classe>/**/apls`, les valeurs des sorts dans `sim/core/spelldata/spells_auto_gen.go`.
 4. **Corriger** la mécanique dans `DeltaSim/*.lua`, avec en commentaire le fichier de la référence qui la justifie.
-5. **Vérifier** : `python tests/ui.py --audit`, `python tests/scenarios.py`, `python tests/combat_ui.py`, `python tests/combat_effects.py`, puis les quatre mesures avec `--save`.
+5. **Vérifier** : `python tests/display.py`, `python tests/progression.py`, `python tests/ui.py --audit`, `python tests/scenarios.py`, `python tests/combat_ui.py`, `python tests/combat_effects.py`, puis les quatre mesures avec `--save`.
 6. **Livrer** avec `python tools/refresh.py release`. La commande recalcule les mesures, régénère `VALIDATION.md`, ce tableau et l’archive, puis teste le ZIP. Mettre à jour ce fichier et le journal de `ROADMAP.md`.
 
 Règles du projet :
@@ -96,7 +101,7 @@ Règles du projet :
 
 - **Rotations à court de mana.** Elles basculent entre deux régimes pour quelques points de mana, dans le modèle comme dans la référence (Paladin Horion : 556 à 591 DPS pour ± 20 points de mana au départ). Avant de conclure sur un écart de ce type, mesurer la sensibilité en décalant `p.mana` de quelques points.
 - **Fichiers de résultats.** Un fichier `*_results.json` plus ancien que le moteur fausse le rapport ; les régénérer avec `--save` avant `tools/package.py`.
-- **Rendu des aperçus.** Il demande les polices Segoe UI de Windows ; ailleurs, `tools/package.py` contrôle les mises en page sans les dessiner.
+- **Rendu des aperçus.** Il utilise Segoe UI sous Windows. Ailleurs, lancer `tools/preview_fonts.sh` une fois. Sans police, les mises en page sont contrôlées sans être dessinées. Un test sur les données seules a laissé passer une fenêtre vide sous le niveau 60 : regarder l’image.
 - **Une moyenne qui recule n’est pas une régression.** Le retard du familier (1,8 s au lieu de 0,5 s) compensait une part du chasseur trop forte ; corriger les deux a fait passer le banc des familiers de 0,30 à 0,50 % en découvrant un vrai manque. Regarder les techniques une à une avant de juger un total.
 - **Qui entend un coup sans dégâts.** La pose d’un Garrot ou d’une Rupture déclenche le poison et les effets de l’arme, pas les autres objets ; la Marque de mort ne déclenche que le Totem Furie-des-vents. Pour trancher ce genre de règle, compter sur une douzaine de combats de référence ce qui suit chaque lancer quand rien d’autre ne frappe au même instant (méthode dans le journal du 20 décembre).
 - **Lancers sans dégâts.** `tools/class_bench.go` n’enregistre pas le nombre de lancers d’un sort qui ne fait pas de dégâts lui-même (pièges, Consécration). Les compter avec `TRACE_SEEDS`.

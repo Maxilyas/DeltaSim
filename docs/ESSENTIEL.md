@@ -1,6 +1,6 @@
 # DeltaSim · Interface Essentiel
 
-Le rendu Lua est prêt pour le raccordement à F4. Sans contrôleur, le client ouvre l’interface actuelle. Aucune commande, préférence ou migration de sauvegarde n’est ajoutée par le lot visuel. Le nom, les sacs et les choix du client de test sont fictifs. Les valeurs de combat viennent des simulations de ce client.
+Le rendu Lua est raccordé au contrôleur `Essential.lua` ([rapport F4](F4.md)). Sous le niveau 60, les mêmes trois pages affichent des écarts d’objets ([rapport F5](F5.md)). Le nom, les sacs et les choix du client de test sont fictifs. Les valeurs de combat viennent des simulations de ce client.
 
 ![Fiche du personnage de test](media/essentiel-personnage.png)
 
@@ -23,6 +23,17 @@ Définir `DeltaSim.essentialModel()` dans le contrôleur. `Layout.lua` l’appel
 
 Une entrée fournit `id, link, name, caption, origin, infoText, tip, open` selon les données disponibles. `rows` contient au plus deux emplacements et `focus` désigne la ligne sélectionnée. Pour Progression, ajouter `location={zone,boss,note,art,tip,open}` avec un indice d’illustration de 0 à 5. Conserver les liens complets pour les suffixes et les enchantements. L’infobulle de l’objet et celle de la pièce portée réutilisent les cadres privés de `Widgets.lua`.
 
+**Avant le niveau 60**, les champs suivants remplacent le nombre et les marges.
+
+| Champ | Attendu |
+| --- | --- |
+| `title, headline` | Titre du premier panneau et phrase affichée à la place du nombre |
+| `heading` | Titre au-dessus de la comparaison mise en avant |
+| `row.view={label, tone, reading, cells, note}` | Libellé, ton (`gain, loss, equal, mixed, later, closed`), lecture des écarts, cases `{text, tip, tone}` et avertissement. Sa présence choisit la carte d’écarts |
+| `location.zoneId` | Zone de l’illustration, partagée avec le journal par `S.journal.scene` |
+
+Une carte affiche six écarts pour deux emplacements, douze pour un seul. Le reste est compté et lisible au survol.
+
 Une ligne reprend le verdict de F4 avec `slot, unit, status, delta, margin, samples, partial, reasons, warnings`. Ajouter `old={id,enchantInfo}, enchant, selected, choose` pour afficher et sélectionner l’emplacement. Les statuts prévus sont `gain, loss, equal, uncertain, partial, stopped, preview, pending, unavailable, unusable, missing`. Le rendu évite un gain affirmatif si l’intervalle touche zéro. Un score EP n’affiche aucune marge statistique. Les mesures de la fiche et de la comparaison peuvent porter sur des nombres de combats différents.
 
 ## Reproduire les aperçus
@@ -34,7 +45,7 @@ python tests/ui.py --audit
 python tests/scenarios.py
 ```
 
-Le premier script reconstruit les deux textures si nécessaire. Le second écrit les images et le parcours autonome dans `apercus/DeltaSim-Essentiel.html`. Le rendu Python existant utilise Segoe UI sous Windows. Le HTML s’ouvre hors ligne et ne lance aucun calcul. On peut parcourir 15 états, changer de main et survoler les objets. Les icônes, le mannequin et les infobulles du navigateur sont des substituts. Les commandes de modification, de fermeture et d’accès à Expert ne sont pas actives dans ce parcours.
+Le premier script reconstruit les deux textures si nécessaire. Le second écrit les images et le parcours autonome dans `apercus/DeltaSim-Essentiel.html`. Le rendu Python utilise Segoe UI sous Windows. Ailleurs, `tools/preview_fonts.sh` installe Selawik, police libre de mêmes mesures, dans `.ref/fonts`. Le HTML s’ouvre hors ligne et ne lance aucun calcul. On peut parcourir 15 états, changer de main et survoler les objets. Les icônes, le mannequin et les infobulles du navigateur sont des substituts. Les commandes de modification, de fermeture et d’accès à Expert ne sont pas actives dans ce parcours.
 
 ## Vérification
 

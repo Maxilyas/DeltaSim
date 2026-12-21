@@ -167,6 +167,8 @@ function RS.read(reset)
  for _,k in ipairs({"talentString","poisonMH","poisonOH"}) do
   if not RS.mana and saved[k] then state[k]=saved[k];saved[k]=nil end
  end
+ -- Leveling equipment joins the catalog before the worn links are read.
+ if RS.facts then RS.facts.sync(math.max(UnitLevel("player") or 60,RS.knownLevel or 0)) end
  local live=M.live(state)
  -- PLAYER_LEVEL_UP can arrive before the unit reports its new level.
  if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
@@ -194,6 +196,7 @@ function RS.read(reset)
  end
  state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents)}
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
+ RS.display.leveling(live.level)
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
  RS.changed(reset and (RS.ep and "Équipement porté rétabli." or live.level~=60 and RS.text("level.read") or "Personnage relu et préparation de raid rétablie.") or nil)

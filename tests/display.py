@@ -113,6 +113,9 @@ assert(S.essentialModel() and seen("E S S E N T I E L"))
     print("First install: Essentiel by default, verdict on the tooltip before the window, model and reconnection OK")
     return saved
 
+def installs():
+    two_characters(first_install())
+
 def logout(vm):
     return run(vm,'mockEvent("PLAYER_LOGOUT");return serialize(DeltaSimDB)')
 
@@ -374,20 +377,19 @@ DeltaSimDB={duration=45,durationVariation=0,iterations=60,displayDefault="expert
 mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain(200000)
 '''
 
-def same_result():
-    for token,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True)):
-        reports=[]
-        for essential in (False,True):
-            vm=session(token)
-            vm.globals().essential,vm.globals().useEP=essential,ep
-            reports.append(run(vm,(ROGUE_LOGIN if token=="ROGUE" else CLASS_LOGIN)+SAME))
-        vm=session()
-        vm.globals().a,vm.globals().b=vm.execute("return "+reports[0]),vm.execute("return "+reports[1])
-        run(vm,'''
+def same_result(token,ep):
+    reports=[]
+    for essential in (False,True):
+        vm=session(token)
+        vm.globals().essential,vm.globals().useEP=essential,ep
+        reports.append(run(vm,(ROGUE_LOGIN if token=="ROGUE" else CLASS_LOGIN)+SAME))
+    vm=session()
+    vm.globals().a,vm.globals().b=vm.execute("return "+reports[0]),vm.execute("return "+reports[1])
+    run(vm,'''
 assert(#a.items>=4 and a.seed==b.seed)
 assert(DeltaSim.same(a,b),difference(a,b))
 ''')
-        print(token,"EP" if ep else "DPS","· same sheet, seed and conditions: identical results, verdicts and calls in both displays")
+    print(token,"EP" if ep else "DPS","· same sheet, seed and conditions: identical results, verdicts and calls in both displays")
 
 NAVIGATION='''
 local S,M=DeltaSim,DeltaSimProfiles
@@ -494,12 +496,17 @@ assert(S.tab==3 and D.visiting() and D.essential() and seen("Préparation"))
 S.sheet.talents=kept;S.sheet.needsTalents=nil;S.changed()
 SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
 assert(S.essentialModel() and S.tab==1)
--- The header button leaves for the nine tabs and says how to come back.
+-- The header button leaves for the nine tabs.
 clickAt(881,35)
 assert(D.current()=="expert" and S.state.display=="expert" and seen("Préparation"))
-local told=0
-for _,line in ipairs(printed) do if line:find("/dsim essentiel pour revenir",1,true) then told=told+1 end end
-assert(told==2,told)
+-- Both expert headers carry the way back, from a visit as from a choice.
+clickAt(600,30)
+assert(D.essential() and S.tab==1 and S.essentialModel())
+SlashCmdList.DELTASIM("boss");assert(D.visiting() and S.tab==5)
+clickAt(600,30)
+assert(D.essential() and not D.visiting() and S.tab==1 and S.essentialModel())
+clickAt(881,35)
+assert(D.current()=="expert")
 '''
 
 def navigation():
@@ -605,13 +612,7 @@ if __name__=="__main__":
     if "--make-save" in sys.argv:
         make_save()
         raise SystemExit
-    saved=first_install()
-    two_characters(saved)
-    legacy_save()
-    round_trip()
-    change_during_calculation()
-    same_result()
-    navigation()
-    contexts()
-    examples()
+    import parallel
+    parallel.run("display",[("same_result",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True))]+
+        [(name,()) for name in ("installs","legacy_save","round_trip","change_during_calculation","navigation","contexts","examples")])
     print("F4 display, context, controller and verdict contract OK")
