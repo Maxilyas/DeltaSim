@@ -1,0 +1,270 @@
+-- Compare the choices of a quest next to the quest giver. Read-only: the reward buttons
+-- belong to the game, nothing here selects, accepts or completes anything.
+local S,M=DeltaSim,DeltaSimProfiles
+local L,V=S.loot,S.verdict
+local T=S.text
+local Q={entries={}}
+S.quests=Q
+local frame=CreateFrame("Frame")
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function plain(v) return not (issecretvalue and issecretvalue(v)) end
+local function read(f,...)
+ if type(f)~="function" then return end
+ local r={pcall(f,...)}
+ if not r[1] then return end
+ for i=2,table.maxn(r) do if not plain(r[i]) then return end end
+ return unpack(r,2,table.maxn(r))
+end
+local function wanted() return DeltaSimDB and DeltaSimDB.questPopup~=false end
+
+-- Counted differences by number. Both lists start from the same worn equipment.
+local function numbers(e)
+ local t={}
+ for _,fact in ipairs(e.list or {}) do if fact.delta and not fact.neutral then t[fact.key]=fact.delta end end
+ return t
+end
+-- True when a brings at least as much as b on every counted number and more on one.
+local function dominates(a,b)
+ if a.slot~=b.slot or a.plain or b.plain then return false end
+ local x,y=numbers(a),numbers(b)
+ local keys,more={},false
+ for k in pairs(x) do keys[k]=true end
+ for k in pairs(y) do keys[k]=true end
+ for k in pairs(keys) do
+  local d=(x[k] or 0)-(y[k] or 0)
+  if d<-1e-9 then return false end
+  if d>1e-9 then more=true end
+ end
+ return more
+end
+local tradeoff={mixed=true,type=true,armor=true}
+-- Pure. Each entry has kind="read" (with its comparison), "unread" or "other", and may carry
+-- usable=false and price. Returns the reading of the whole offer and the entry to point at.
+function Q.decide(entries)
+ local gains,trades,later,open={},{},{},0
+ local waiting,refused,compared=false,0,0
+ local simulated=false
+ for i,e in ipairs(entries) do
+  if e.loading then waiting=true
+  elseif e.kind=="unread" and e.usable~=false then open=open+1
+  -- The client also calls a piece unusable when only its level is missing.
+  elseif e.kind=="read" and (e.usable~=false or e.later) then
+   compared=compared+1
+   if e.waiting then waiting=true
+   elseif e.blocked then open=open+1
+   else
+    if e.delta then simulated=true end
+    if e.later then if e.direction=="gain" then later[#later+1]=i end
+    elseif e.direction=="gain" and not e.partial then gains[#gains+1]=i
+    elseif tradeoff[e.open] or e.partial or e.direction=="uncertain" then trades[#trades+1]=i end
+   end
+  end
+ end
+ local out={open=open,trades=#trades}
+ if waiting then out.status="waiting";return out end
+ if compared==0 then out.status="unread" end
+ if #gains>0 and simulated then
+  -- Simulated differences can be ordered. The first is clear when its whole interval is above the others.
+  local best=gains[1]
+  for _,i in ipairs(gains) do if entries[i].delta>entries[best].delta then best=i end end
+  local low=entries[best].delta-(entries[best].margin or 0)
+  local clear=true
+  for i,e in ipairs(entries) do
+   if i~=best and e.usable~=false and e.delta and not e.later and e.delta+(e.margin or 0)>=low then clear=false end
+  end
+  out.pick=best;out.status=clear and "best" or "lead"
+  return out
+ end
+ if #gains==1 then out.pick=gains[1];out.status="only";return out end
+ if #gains>1 then
+  for _,i in ipairs(gains) do
+   local all=true
+   for _,j in ipairs(gains) do if i~=j and not dominates(entries[i],entries[j]) then all=false end end
+   if all then out.pick=i;out.status="best";return out end
+  end
+  out.count=#gains;out.status="several"
+  return out
+ end
+ if #trades>0 then out.status=simulated and "flat" or "trade";return out end
+ if #later>0 then out.pick=#later==1 and later[1] or nil;out.status="later";return out end
+ if out.status=="unread" and open>0 then return out end
+ -- Nothing helps the character. Then, and only when every piece was read, the vendor price can decide.
+ out.status=open>0 and "unread" or "none"
+ if open==0 then
+  local best,known=nil,true
+  for i,e in ipairs(entries) do
+   if not e.price then known=false
+   elseif e.price>0 and (not best or e.price>entries[best].price) then best=i end
+  end
+  if known and best then out.sell=best end
+ end
+ return out
+end
+
+-- One choice of the open quest frame.
+local function choice(i)
+ local name,icon,count,quality,usable,id=read(GetQuestItemInfo,"choice",i)
+ local link=read(GetQuestItemLink,"choice",i)
+ if id and not link and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID,id) end
+ if type(link)~="string" or link=="" then return {index=i,id=id,loading=true,name=name,texture=icon,count=count or 1} end
+ local item=L.parse(link)
+ local e={index=i,id=item and item.id or id,link=link,name=name~="" and name or item and item.name,texture=icon,
+  count=count or 1,quality=quality}
+ if usable~=nil then e.usable=usable and true or false end
+ if item then
+  item.origin=T("quest.origin")
+  -- The client knows whether this character may wear the piece, armor type included.
+  if e.usable then item.proven=true;if item.result and item.result.facts then item.result=nil end end
+  e.item=item;e.kind="read"
+ else e.kind=S.facts.equippable(link) and "unread" or "other" end
+ return e
+end
+local function price(e)
+ if e.price~=nil or not e.link then return end
+ local get=C_Item and C_Item.GetItemInfo or GetItemInfo
+ local _,_,_,_,_,_,_,_,_,_,value=read(get,e.link)
+ if type(value)=="number" then e.price=value*(e.count or 1) end
+end
+-- Copy the current comparison of a choice into the fields read by Q.decide.
+local function refresh(e)
+ price(e)
+ if e.kind~="read" then return end
+ local item=e.item
+ local v=V.of(item,item.result)
+ local row=v.rows[v.best or 1]
+ e.verdict,e.row=v,row
+ e.slot,e.direction,e.open,e.partial=row.slot,row.direction,row.open,false
+ e.delta,e.margin,e.list,e.plain,e.later=row.delta,row.margin,row.facts,row.plain,row.cause=="level_item" or nil
+ e.required=v.required
+ e.waiting=v.status=="pending" or v.status=="stopped" or row.delta and row.method=="simulation" and not row.settled or nil
+ e.blocked=nil
+ if v.method=="facts" then e.waiting=nil;if not row.facts and row.status=="missing" then e.blocked=true end
+ else
+  e.partial=row.partial
+  if not row.delta and (row.status=="missing" or row.status=="unavailable") then e.blocked=true end
+ end
+end
+function Q.state()
+ for _,e in ipairs(Q.entries) do refresh(e) end
+ return Q.decide(Q.entries)
+end
+local function shown() return Q.active and not Q.closed and wanted() and #Q.entries>1 and not combat() end
+function Q.draw()
+ if not S.paintQuest then return end
+ if not shown() then S.paintQuest(nil);return end
+ S.paintQuest(Q.entries)
+end
+-- The next comparison to run. Level 60 uses the same sixty fights as a click in the bags.
+local function pending()
+ for _,e in ipairs(Q.entries) do
+  if e.kind=="read" then
+   local r=e.item.result
+   if not r or r.interrupted then return e,60 end
+   if e.refine and r.best and r.n and r.n<e.refine then return e,e.refine end
+  end
+ end
+end
+local function collect()
+ local n=read(GetNumQuestChoices) or 0
+ local list,loading,gear={},false,false
+ for i=1,math.min(n,8) do
+  -- A choice can also be a currency on this client.
+  if read(GetQuestItemInfoLootType,"choice",i)~=1 then
+   local e=choice(i)
+   local old=Q.entries[#list+1]
+   if old and old.link and old.link==e.link then e=old end
+   list[#list+1]=e
+   if e.loading then loading=true end
+   if e.kind=="read" or e.kind=="unread" then gear=true end
+  end
+ end
+ Q.entries=list;Q.loading=loading;Q.gear=gear
+end
+local elapsed,waited=0,0
+local function tick(self,dt)
+ elapsed=elapsed+dt
+ if elapsed<.12 then return end
+ waited=waited+elapsed;elapsed=0
+ -- Closed, switched off or in combat: nothing left to do until something wakes it again.
+ if not shown() then self:SetScript("OnUpdate",nil);Q.draw();return end
+ if Q.loading and waited<20 then collect() end
+ if not Q.gear and not Q.loading then self:SetScript("OnUpdate",nil);return end
+ local e,n=pending()
+ if e and not S.busy then L.calculate(e.item,n) end
+ Q.draw()
+ if not Q.loading and not pending() and not S.busy then
+  for _,x in ipairs(Q.entries) do if x.price==nil and waited<20 then return end end
+  self:SetScript("OnUpdate",nil)
+ end
+end
+local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
+function Q.close()
+ Q.active,Q.closed,Q.loading=nil,nil,nil
+ for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
+ Q.entries={}
+ frame:SetScript("OnUpdate",nil)
+ Q.draw()
+end
+local function start(offer)
+ Q.close()
+ if not S.supported() or not DeltaSimDB then return end
+ -- The game hides some rewards until the end. Do not reveal them in the offer.
+ if offer and C_QuestLog and C_QuestLog.ShouldShowQuestRewards then
+  local id=read(GetQuestID)
+  if id and read(C_QuestLog.ShouldShowQuestRewards,id)==false then return end
+ end
+ Q.active=true;waited=0
+ collect()
+ if #Q.entries>1 then wake() end
+end
+function Q.dismiss()
+ Q.closed=true
+ for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
+ Q.draw()
+end
+function Q.refine()
+ local n=math.max(200,DeltaSimDB.iterations)
+ for _,e in ipairs(Q.entries) do if e.kind=="read" and e.delta and e.usable~=false then e.refine=n end end
+ wake()
+end
+function Q.refining()
+ for _,e in ipairs(Q.entries) do if e.refine and e.item.result and (e.item.result.n or 0)<e.refine then return true end end
+ return false
+end
+function Q.detail(e)
+ if not e.item or combat() then return end
+ L.record(e.item,T("quest.origin"))
+ L.open(2,nil,e.item)
+end
+function Q.command(arg)
+ if arg=="on" or arg=="off" then DeltaSimDB.questPopup=arg=="on" end
+ if arg=="" and Q.active and wanted() then Q.closed=nil;wake() end
+ print("|cffffd100DeltaSim|r "..T(wanted() and "quest.on" or "quest.off"))
+ Q.draw()
+end
+-- Money in words: icons would need the client's own formatter.
+function Q.money(value)
+ local parts={}
+ for _,unit in ipairs({{10000,"po"},{100,"pa"},{1,"pc"}}) do
+  local n=math.floor(value/unit[1]);value=value-n*unit[1]
+  if n>0 then parts[#parts+1]=n.." "..unit[2] end
+ end
+ return #parts>0 and table.concat(parts," ") or "0 pc"
+end
+for _,event in ipairs({"QUEST_DETAIL","QUEST_COMPLETE","QUEST_PROGRESS","QUEST_GREETING","QUEST_FINISHED","QUEST_ITEM_UPDATE",
+ "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end
+frame:SetScript("OnEvent",function(_,event)
+ if event=="QUEST_DETAIL" or event=="QUEST_COMPLETE" then start(event=="QUEST_DETAIL")
+ elseif event=="QUEST_FINISHED" or event=="QUEST_PROGRESS" or event=="QUEST_GREETING" then Q.close()
+ elseif not Q.active then return
+ elseif event=="PLAYER_REGEN_DISABLED" then frame:SetScript("OnUpdate",nil);Q.draw()
+ elseif event=="PLAYER_REGEN_ENABLED" then waited=0;wake()
+ -- The list itself can arrive after the window opened.
+ elseif event=="QUEST_ITEM_UPDATE" then waited=0;collect();wake()
+ elseif Q.loading then waited=0;wake() end
+end)
+-- Equipment, level or talents changed while the quest is open: the old answers are void.
+function Q.invalidate()
+ for _,e in ipairs(Q.entries) do if e.item then e.item.result=nil end;e.refine=nil end
+ if Q.active and not combat() then wake() end
+end

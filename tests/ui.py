@@ -107,15 +107,15 @@ def spans(text,base):
         elif part.startswith("|cff"):color="#"+part[4:]
         elif part:yield part,color
 
-def draw(tab,filename=None,roll=False,strict=False):
+def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None):
     from PIL import Image,ImageDraw,ImageFont
     import functools
     @functools.lru_cache(None)
     def font(n,b=False):
         return ImageFont.truetype(str(FONTS/('seguisb.ttf' if b else 'segoeui.ttf')),n)
-    dims=(428,268) if roll else (1032,694)
+    dims=dims or ((428,268) if roll else (1032,694))
     img=Image.new("RGB",dims);p=ImageDraw.Draw(img)
-    commands=list(s.rollLayout(s.loot.active).values()) if roll else layout(tab)
+    if commands is None:commands=list(s.rollLayout(s.loot.active).values()) if roll else layout(tab)
     for v in sorted(commands,key=lambda v:['fill','art','edge','model','icon','decal','badge','mini','label','input','hit'].index(v.k)):
         x,y,w,h=v.x,v.y,v.w,v.h
         assert x>=0 and y>=0 and x+w<=dims[0] and y+h<=dims[1],(x,y,w,h,v.text)

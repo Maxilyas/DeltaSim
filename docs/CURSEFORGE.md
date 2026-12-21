@@ -7,9 +7,9 @@
 | Langue de l’interface | Français |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · exemples de simulation, chiffres du [banc d’essai](../tests/loot_comparison.json) |
-| Archive | `DeltaSim-0.19.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.20.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.19.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.20.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -20,6 +20,7 @@ Is this item an upgrade? Compare gear and loot in WoW Forever, from your first d
 **Is this drop an upgrade?** DeltaSim answers on the item tooltip for your Rogue, Hunter or Paladin, without leaving the game. The interface is in French.
 
 - **Levels 1 to 59.** See what changes against the piece you wear: weapon damage, stats, armor and required level. The Progression page shows where to find better gear within your reach. No DPS is claimed, because the reference simulator only covers level 60.
+- **Quest rewards.** Choices are compared side by side next to the quest giver. If nothing helps you, the best vendor price is shown.
 - **Level 60.** See the simulated DPS gain or loss with its margin of error.
 
 - Hover over loot or items in your bags and open bank. Each candidate uses the enchant already on that slot, including an empty enchant.
@@ -41,6 +42,11 @@ Type **`/dsim`** out of combat to start. Try **`/dsim tenue`** for gear sets and
 Ouvre **`/dsim`** hors combat. Essaie **`/dsim tenue`** pour les combinaisons de pièces et **`/dsim up`** pour les améliorations. Tout est calculé localement. DeltaSim ne modifie pas ton personnage et ne choisit jamais un jet de butin à ta place.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les réglages repartent de zéro. Les résultats restent des estimations. Les effets qui demandent encore des mesures sont signalés dans l’interface.
+
+## Changelog · 0.20.0
+
+- Quest reward choices are compared next to the quest giver, before and at level 60. DeltaSim never selects a reward.
+- When no choice is an upgrade, the piece with the best vendor price is pointed out.
 
 ## Changelog · 0.19.0
 

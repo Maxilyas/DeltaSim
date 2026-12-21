@@ -453,6 +453,7 @@ SlashCmdList.DELTASIM=function(msg)
  if (not RS.live or RS.stale) and not RS.read() then return end
  if cmd=="essentiel" or cmd=="expert" or cmd=="affichage" then RS.display.command(cmd,arg);return end
  if cmd=="contexte" then RS.context.command(arg);redraw();return end
+ if cmd=="quete" or cmd=="quetes" then RS.quests.command(arg);return end
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
  RS.display.route(cmd)
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
@@ -520,5 +521,5 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
- else say("/dsim, essentiel, expert, contexte [solo|donjon|raid|perso], verdict <lien>, run, fresh, sacs, banque, butin [lien], auto [on|off], poids, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
+ else say("/dsim, essentiel, expert, contexte [solo|donjon|raid|perso], verdict <lien>, quetes [on|off], run, fresh, sacs, banque, butin [lien], auto [on|off], poids, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
 end

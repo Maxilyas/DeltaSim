@@ -14,6 +14,7 @@ local function visible()
  return S.tab==7 and S.frame and S.frame:IsShown()
 end
 function L.draw()
+ if S.quests then S.quests.draw() end
  if S.paintRoll then S.paintRoll(L.active) end
  if visible() then S.Draw() end
 end
@@ -26,6 +27,7 @@ function L.invalidate()
  if S.auto then S.auto.reset() end
  for _,list in ipairs({L.bags,L.bank,L.recent}) do for _,v in ipairs(list) do v.result=nil end end
  for _,r in ipairs(L.rolls) do if r.item then r.item.result=nil end end
+ if S.quests then S.quests.invalidate() end
  if L.active and S.paintRoll then S.paintRoll(nil) end
 end
 function L.parse(link,title)
@@ -120,6 +122,7 @@ local function record(item,origin,roll)
  end
  return item
 end
+L.record=record
 function L.baseline()
  -- Always compare to what is worn, even when the simulator has unsaved equipment edits.
  local b=M.copy(S.sheet)

@@ -49,18 +49,18 @@ python tests/capture_reference.py
 python tests/planner_reference.py
 python tools/package.py
 python tests/archive_checks.py
-python tests/ui.py --zip DeltaSim-0.19.0.zip --render
-python tests/guide_preview.py --zip DeltaSim-0.19.0.zip
-python tests/modules.py --zip DeltaSim-0.19.0.zip --render
-python tests/combat_ui.py --zip DeltaSim-0.19.0.zip --render
+python tests/ui.py --zip DeltaSim-0.20.0.zip --render
+python tests/guide_preview.py --zip DeltaSim-0.20.0.zip
+python tests/modules.py --zip DeltaSim-0.20.0.zip --render
+python tests/combat_ui.py --zip DeltaSim-0.20.0.zip --render
 python tests/combat_check.py --save
 python tests/pets.py --save
-python tests/combat_effects.py --zip DeltaSim-0.19.0.zip
-python tests/hunter_melee.py --zip DeltaSim-0.19.0.zip
-python tests/hunter_pets.py --zip DeltaSim-0.19.0.zip
-python tests/paladin_vindicte.py --zip DeltaSim-0.19.0.zip
+python tests/combat_effects.py --zip DeltaSim-0.20.0.zip
+python tests/hunter_melee.py --zip DeltaSim-0.20.0.zip
+python tests/hunter_pets.py --zip DeltaSim-0.20.0.zip
+python tests/paladin_vindicte.py --zip DeltaSim-0.20.0.zip
 python tests/multi_check.py --save
-python tests/scenarios.py --zip DeltaSim-0.19.0.zip
+python tests/scenarios.py --zip DeltaSim-0.20.0.zip
 ```
 
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
@@ -163,6 +163,8 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 - `python tests/progression.py` couvre aussi le Chasseur et le Paladin au niveau 27, en DPS et en EP : arme à distance, deux mains, bouclier, mailles et plaques. Voir [le rapport F6](../docs/F6.md).
 - `python tests/progression.py` couvre le Voleur aux niveaux 1, 10, 20, 27, 40 et 59, une montée de niveau à chaud et en combat, le passage à 60, un objet requis plus tard et un objet absent du catalogue. Aucun combat ne doit être simulé avant le niveau 60. Le client simulé donne le niveau requis des objets. Voir [le rapport F5](../docs/F5.md).
 - `python tools/levels.py` écrit `DeltaSim/Levels.lua` depuis `.ref/forever` : niveau requis des objets des trois catalogues, objets en mailles ou en plaques, points de vie et armure des créatures par niveau. Aucune étape Go.
+- `python tests/quests.py` couvre les récompenses de quête : décision pure, fenêtre dessinée, chargement, fermeture, combat et niveau 60. Le client simulé échoue si l’addon accepte, termine ou choisit quoi que ce soit. Voir [le rapport](../docs/QUETES.md).
+- `python tests/client_api.py` vérifie que chaque fonction et chaque événement du client utilisés par DeltaSim existent dans le [code d’interface de Forever](https://github.com/Gethe/wow-ui-source/tree/forever). La commande de téléchargement est en tête du fichier. À lancer après tout nouvel appel au client.
 - `python tests/essential.py --demo` reste le test de rendu des trois vues avec des données de démonstration. Voir [le contrat des vues](../docs/ESSENTIEL.md) et [le rapport F4](../docs/F4.md).
 
 ## Outils de diagnostic

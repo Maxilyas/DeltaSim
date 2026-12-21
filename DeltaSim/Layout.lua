@@ -845,6 +845,16 @@ end
 local function enchantText()
  return "À enchantement égal"
 end
+-- Collect the drawing commands of another window with the same primitives.
+function S.compose(draw)
+ local previous=out
+ out={}
+ local ok,err=pcall(draw,kit)
+ local result=out
+ out=previous
+ if not ok then error(err,0) end
+ return result
+end
 function S.rollLayout(roll)
  local previous=out;out={}
  local v=roll.item

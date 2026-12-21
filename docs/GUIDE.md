@@ -1,4 +1,4 @@
-# DeltaSim 0.19.0 • WoW Forever
+# DeltaSim 0.20.0 • WoW Forever
 
 [Accueil](../README.md) · [Rapport des simulations](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md)
 
@@ -33,12 +33,30 @@ DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnag
 - **Maj** au survol d’un objet affiche l’enchantement utilisé, les bonus d’ensemble, la marge et les limites.
 - **Mode expert** ouvre les neuf onglets décrits plus bas. Le bouton **Essentiel** en haut de cette fenêtre fait le chemin inverse. Le choix est mémorisé par personnage. Il ne modifie ni ta fiche ni tes résultats.
 
+## Récompenses de quête
+
+![Le choix d’une récompense au niveau 27](media/quete-27.png)
+
+Quand une quête propose plusieurs objets, une fenêtre les compare à côté du personnage. Le choix se fait toujours dans la fenêtre de quête du jeu.
+
+| Titre | Signification |
+| --- | --- |
+| Seule pièce supérieure | Une seule dépasse ce que tu portes. Les compromis éventuels sont comptés à côté |
+| Meilleur choix | Une pièce fait au moins aussi bien que toutes les autres, ou son DPS les devance au-delà de la marge |
+| 2 pièces supérieures | Pour des emplacements différents, ou sans gagnante évidente. À toi de choisir |
+| En tête, écart incertain | Au niveau 60. **Départager** prolonge les combats |
+| Rien pour maintenant | Une pièce te servira à un niveau supérieur |
+| Aucune amélioration | La pièce la mieux payée par les marchands est indiquée, si tous les objets ont pu être lus |
+
+Clique sur une ligne pour voir le détail. La croix ferme la fenêtre pour cette quête. **/dsim quetes off** l’arrête, **/dsim quetes on** la rétablit et **/dsim quetes** la rouvre.
+
 Une première installation et tout personnage sous le niveau 60 ouvrent l’affichage Essentiel. Un personnage de niveau 60 venant d’une version précédente garde les neuf onglets.
 
 | Commande | Effet |
 | --- | --- |
 | `/dsim essentiel`, `/dsim expert` | Choisir l’affichage |
 | `/dsim contexte solo`, `donjon`, `raid` ou `perso` | Changer le combat simulé au niveau 60, puis retrouver tes réglages |
+| `/dsim quetes`, `on` ou `off` | Rouvrir, activer ou arrêter la comparaison des récompenses |
 | `/dsim verdict` suivi d’un lien | Écrire la comparaison détaillée dans ton chat, pour toi seul |
 
 Avant le niveau 60, les suggestions excluent les butins mondiaux, les récompenses d’honneur et de réputation et les objets à suffixe aléatoire, dont le résultat est inconnu à l’avance. Le niveau d’obtention d’une récompense de quête est estimé à partir de son niveau d’objet.
@@ -75,7 +93,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 Pour une première installation, ferme WoW et déplace l’ancien dossier `RogueSim` hors de `Interface\AddOns`. La nouvelle sauvegarde `DeltaSimDB` démarre vide. Les réglages de l’ancien addon ne sont pas importés.
 
-1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.19.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.20.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton personnage puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.

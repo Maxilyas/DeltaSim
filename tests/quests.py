@@ -1,0 +1,347 @@
+"""Quest reward choices beside the quest giver: decision, window, lifecycle. Add --zip <archive> to test a release.
+
+The mock client answers like the Mainline family functions of the Forever interface source:
+GetQuestItemInfo returns name, texture, count, quality, usable and item id."""
+import sys
+import display,progression,ui
+
+QUEST='''
+offer,quest={},{}
+QuestFrame=CreateFrame("Frame","QuestFrame")
+QuestFrame:Hide()
+hidden=false
+C_QuestLog={ShouldShowQuestRewards=function(id) assert(id==777);return not hidden end}
+function GetQuestID()return 777 end
+function GetNumQuestChoices()return #offer end
+function GetQuestItemInfoLootType(kind,i)assert(kind=="choice");return offer[i].currency and 1 or 0 end
+prices={[776]=1520,[720]=930,[1978]=610,[4768]=455,[118]=5,[99999]=77,[270043]=1210,[8250]=4100}
+equipment={[99999]="INVTYPE_FEET"}
+function GetQuestItemInfo(kind,i)
+ assert(kind=="choice")
+ local q=offer[i]
+ if q.slow then return "",134400,1,1,false,q.id end
+ return q.name or (DeltaSimCatalog.items[q.id] or {}).name or "Récompense "..q.id,134400,q.count or 1,q.quality or 2,q.usable~=false,q.id
+end
+function GetQuestItemLink(kind,i)
+ assert(kind=="choice")
+ local q=offer[i]
+ return not q.slow and mockItem(q.id,0,q.suffix) or nil
+end
+C_Item=C_Item or {}
+C_Item.GetItemInfoInstant=function(link)
+ local id=tonumber(tostring(link):match("item:(%d+)"))
+ return id,"","",DeltaSimCatalog.items[id] and "INVTYPE_HAND" or equipment[id] or "",0,4,2
+end
+C_Item.GetItemInfo=function(link)
+ local id=tonumber(tostring(link):match("item:(%d+)"))
+ return "x",link,2,10,DeltaSimLevels[id] or 0,"","",1,"INVTYPE_HAND",0,prices[id]
+end
+requested={}
+C_Item.RequestLoadItemDataByID=function(id) requested[id]=true end
+-- Any of these would act for the player.
+for _,name in ipairs({"GetQuestReward","CompleteQuest","AcceptQuest","DeclineQuest","CloseQuest"}) do
+ _G[name]=function() error(name.." called by the addon") end
+end
+function turnIn(list,event)
+ offer=list;QuestFrame:Show()
+ mockEvent(event or "QUEST_COMPLETE");settle()
+end
+function settle(n) for i=1,n or 30 do advance() end;mockDrain(200000) end
+function leave() QuestFrame:Hide();mockEvent("QUEST_FINISHED");settle(3) end
+function visibleQuest() return DeltaSim.questFrame and DeltaSim.questFrame:IsShown() or false end
+function texts()
+ assert(visibleQuest() and not DeltaSim.questError,tostring(DeltaSim.questError))
+ local t={}
+ for _,c in ipairs(DeltaSim.questLayout(DeltaSim.quests.entries)) do
+  assert(c.x>=0 and c.y>=0 and c.x+c.w<=428 and c.y+c.h<=DeltaSim.quests.height(#DeltaSim.quests.entries),c.k)
+  if c.k=="label" then t[#t+1]=c.text end
+ end
+ return "\\n"..table.concat(t,"\\n").."\\n"
+end
+function has(text) return texts():find("\\n"..text.."\\n",1,true)~=nil end
+'''
+
+def session(token="ROGUE",level=27,saved=None):
+    vm=display.session(token,first=saved is None,level=level,saved=saved)
+    if level<60:
+        vm.execute(progression.SETUP)
+        vm.execute("worn=%s;mockBags[0]={}"%progression.GEAR[token,27][0])
+    vm.execute(QUEST,name="quest setup")
+    return vm
+
+def bind(vm):
+    g=vm.globals()
+    ui.l,ui.g,ui.s=vm,g,g.DeltaSim
+
+def picture(vm,name):
+    """Draw with the metrics of the real font: no text may leave its box."""
+    if not ui.FONTS:return
+    bind(vm)
+    ui.draw(None,name,strict=True,commands=list(ui.s.questLayout(ui.s.quests.entries).values()),dims=(428,ui.s.quests.height(len(ui.s.quests.entries))))
+
+def decision():
+    vm=display.session()
+    vm.execute('''
+local D=DeltaSim.quests.decide
+local function fact(slot,direction,open,...)
+ local list={}
+ for j,p in ipairs({...}) do list[j]={key=p[1],delta=p[2],neutral=p[3]} end
+ return {kind="read",slot=slot,direction=direction,open=open,list=list,price=100}
+end
+local function sim(delta,margin,partial)
+ return {kind="read",slot=5,delta=delta,margin=margin,partial=partial,price=100,
+  direction=math.abs(delta)<=margin and "uncertain" or delta>0 and "gain" or "loss"}
+end
+local function check(name,list,status,pick,sell,open)
+ local before=serialize(list)
+ local r=D(list)
+ assert(r.status==status and r.pick==pick and r.sell==sell and r.open==(open or 0),name.." : "..serialize(r))
+ assert(serialize(list)==before and serialize(D(list))==serialize(r),name.." is not pure")
+ return r
+end
+local up=fact(5,"gain",nil,{"agi",4},{"sta",2})
+local loss=fact(10,"loss",nil,{"agi",-3})
+local mixed=fact(9,nil,"mixed",{"agi",4},{"sta",-2})
+-- Before level 60: one clear gain is pointed at, two gains only when one contains the other.
+assert(check("one gain",{loss,up,mixed},"only",2).trades==1)
+check("dominated",{fact(5,"gain",nil,{"agi",2}),up},"best",2)
+check("same slot, no order",{fact(5,"gain",nil,{"agi",6}),up},"several")
+assert(check("two slots",{fact(10,"gain",nil,{"agi",9}),up,loss},"several").count==2)
+check("equal gains",{up,fact(5,"gain",nil,{"agi",4},{"sta",2})},"several")
+check("trade-offs",{mixed,loss},"trade")
+check("other weapon type",{fact(16,nil,"type",{"dps",5}),loss},"trade")
+local later=fact(3,"gain",nil,{"agi",8});later.later=true;later.usable=false
+check("for later",{later,loss},"later",1)
+check("a gain now wins",{later,up},"only",2)
+-- An enchant left out of the comparison forbids ordering two pieces.
+local bare=fact(5,"gain",nil,{"agi",1});bare.plain=true
+check("enchant left out",{bare,up},"several")
+-- Nothing helps: the vendor price decides, only when every piece was read and priced.
+local cheap,dear=fact(10,"loss",nil,{"agi",-3}),fact(5,"equal")
+cheap.price,dear.price=120,340
+check("vendor",{cheap,dear,{kind="other",price=5}},"none",nil,2)
+cheap.price=nil;check("price unknown",{cheap,dear},"none");cheap.price=120
+check("unread piece",{cheap,dear,{kind="unread",price=900}},"unread",nil,nil,1)
+check("unread but unusable",{cheap,dear,{kind="unread",usable=false,price=900}},"none",nil,3)
+check("a gain beside an unread piece",{up,{kind="unread",price=900}},"only",1,nil,1)
+check("only neutral numbers",{fact(5,nil,"aside",{"int",3,true}),loss},"none",nil,1)
+check("armor lost",{fact(5,"loss","guard",{"armorValue",-3,true}),loss},"none",nil,1)
+check("nothing readable",{{kind="unread"},{kind="other",price=1}},"unread",nil,nil,1)
+check("no price at all",{{kind="other",price=0},{kind="other",price=0}},"none")
+check("still loading",{up,{loading=true}},"waiting")
+local unusable=fact(5,"gain",nil,{"agi",9});unusable.usable=false
+check("unusable gain",{unusable,loss},"none",nil,1)
+-- Level 60: the whole interval must be above every other choice.
+check("clear",{sim(20,4),sim(10,5),sim(-3,2)},"best",1)
+check("overlap",{sim(20,6),sim(12,5)},"lead",1)
+check("touching",{sim(20,5),sim(10,5)},"lead",1)
+check("uncertain rival",{sim(20,4),sim(9,12)},"lead",1)
+check("partial rival",{sim(20,4),sim(40,5,true)},"lead",1)
+check("partial below",{sim(20,4),sim(3,5,true)},"best",1)
+check("no gain",{sim(1,4),sim(-3,2)},"flat")
+check("losses",{sim(-9,4),sim(-3,2)},"none",nil,1)
+local wait=sim(20,4);wait.waiting=true
+check("not finished",{wait,sim(10,5)},"waiting")
+-- An equipment score has no margin. A strict order is enough.
+local a,b=sim(12,0),sim(9,0);a.margin,b.margin=nil,nil
+check("scores",{b,a},"best",2)
+''',name="decision")
+    print("Decision: one gain, order, trade-offs, later, vendor price, unread pieces, intervals and scores, pure OK")
+
+def leveling():
+    vm=session()
+    vm.execute('''
+login()
+local S=DeltaSim
+local Q=S.quests
+-- One superior pair of gloves, a trade-off, a potion: the piece to take is named before any click.
+turnIn({{id=776},{id=720},{id=118},{id=1978}})
+assert(visibleQuest() and has("DeltaSim   /   Récompenses au choix"))
+assert(#Q.entries==4 and engineCalls==0 and not S.frame)
+local s=Q.state()
+assert(s.status=="several" and s.count==2 and s.pick==nil,serialize(s))
+assert(has("2 pièces supérieures") and has("à toi de choisir") and has("Pas un équipement") and has("Compromis"))
+leave();assert(not visibleQuest() and #Q.entries==0)
+turnIn({{id=776},{id=720},{id=118}})
+s=Q.state();assert(s.status=="only" and s.pick==2 and has("Seule pièce supérieure") and has("Statistiques supérieures") and has("1 compromis à regarder"))
+''')
+    picture(vm,"quete-27")
+    vm.execute('''
+local S,Q=DeltaSim,DeltaSim.quests
+-- Same reading as the tooltip, line by line.
+local e=Q.entries[2]
+local body=tooltip(e.link)
+for _,fact in ipairs(e.row.facts) do assert(body:find(S.facts.text(fact),1,true),body) end
+-- The detail opens on that item. Nothing is chosen in the quest.
+local n=#S.loot.recent
+Q.detail(e);mockDrain(60000)
+local v=S.essentialModel()
+assert(v.page==2 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+1)
+S.frame:Hide();assert(visibleQuest())
+leave()
+-- Nothing better: the best vendor price, stack included.
+turnIn({{id=4768},{id=118,count=200},{id=1156,usable=true}})
+local s=Q.state()
+assert(s.status=="none",serialize(s))
+assert(s.sell==nil);leave()
+prices[1156]=250
+turnIn({{id=4768},{id=118,count=5},{id=1156}})
+s=Q.state()
+assert(s.sell==1 and has("Aucune amélioration") and has("Meilleur prix   ·   4 pa 55 pc"),texts())
+''')
+    picture(vm,"quete-prix")
+    vm.execute('''
+local S,Q=DeltaSim,DeltaSim.quests
+leave()
+-- A piece that no source knows prevents both the vendor advice and any certainty.
+turnIn({{id=4768},{id=99999}})
+local s=Q.state();assert(s.open==1 and s.status=="unread" and not s.sell and has("Absent du catalogue"));leave()
+turnIn({{id=720},{id=99999}})
+s=Q.state();assert(s.status=="only" and s.pick==1 and has("1 pièce non comparée"));leave()
+-- The client says what this character cannot wear, and what it already can.
+turnIn({{id=720,usable=false},{id=4768}})
+s=Q.state();assert(s.status=="none" and has("Inutilisable") and not s.pick);leave()
+-- A better piece for later: the level is named, not hidden.
+turnIn({{id=8250,usable=false},{id=4768}})
+s=Q.state();assert(s.status=="later" and s.pick==1 and has("Rien pour maintenant") and has("Niveau 47 requis"),texts())
+''')
+    picture(vm,"quete-plus-tard")
+    vm.execute("leave();assert(engineCalls==0)")
+    print("Before level 60: choice, trade-off, vendor price, unread, unusable and later pieces, detail OK")
+    for token,ids in (("HUNTER",(279881,13136,279829)),("PALADIN",(279825,279885,279831))):
+        vm=session(token)
+        vm.execute("login();turnIn({%s})"%",".join("{id=%d}"%i for i in ids))
+        vm.execute('''
+local Q=DeltaSim.quests
+-- The client confirms that mail or plate can be worn: the reading is no longer withheld.
+for _,e in ipairs(Q.entries) do assert(e.usable and e.open~="armor" and e.row.facts,e.name) end
+assert(not has("Armure à vérifier") and engineCalls==0)
+''')
+        picture(vm,"quete-"+token.lower())
+        print(token,"level 27 quest choice, armor confirmed by the client OK")
+
+def level_sixty():
+    vm=session(level=60)
+    vm.execute(display.ROGUE_LOGIN+'''
+local S,Q=DeltaSim,DeltaSim.quests
+prices={}
+turnIn({{id=17068},{id=8250},{id=18821}})
+assert(visibleQuest() and not S.busy and engineCalls>0)
+local s=Q.state()
+assert((s.status=="best" or s.status=="lead") and Q.entries[s.pick].id==17068,serialize(s))
+for i,e in ipairs(Q.entries) do
+ local r=e.item.result
+ assert(r.best and r.n>=24 and e.delta==r.best.delta and e.margin==r.best.margin and has((S.verdict.amount(e.row))),e.name)
+ -- Same numbers as a click in the bags for the same item.
+ for _,bag in ipairs(S.loot.bags) do if bag.key==e.item.key then assert(S.verdict.current(bag).slot==e.slot) end end
+end
+''')
+    picture(vm,"quete-60")
+    vm.execute('''
+local S,Q=DeltaSim,DeltaSim.quests
+leave()
+-- Two close rings: the lead is not a promise, and the button extends the fights of both.
+turnIn({{id=18821},{id=19325},{id=17068}});leave()
+turnIn({{id=18821},{id=13098}})
+local s=Q.state()
+local before=Q.entries[1].item.result.n
+Q.refine();settle(60)
+assert(not Q.refining() and not S.busy)
+for _,e in ipairs(Q.entries) do if e.delta then assert(e.item.result.n>=200 and e.item.result.n>=before,e.item.result.n) end end
+leave()
+-- Closing the quest stops its own calculation, and a combat hides the window until it ends.
+S.newSeed();for _,item in ipairs(S.loot.bags) do item.result=nil end
+DeltaSimDB.lootAuto=false;SlashCmdList.DELTASIM("auto off")
+offer={{id=12590},{id=17068}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+for i=1,9 do advance() end
+assert(S.busy and Q.state().status=="waiting" and has("Comparaison en cours…"))
+QuestFrame:Hide();mockEvent("QUEST_FINISHED")
+assert(not S.busy and not visibleQuest())
+turnIn({{id=12590},{id=17068}});assert(visibleQuest())
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");for i=1,5 do advance() end;assert(not visibleQuest())
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(visibleQuest() and Q.state().status~="waiting")
+-- New equipment voids the answers and computes them again.
+local old=Q.entries[1].item.result
+S.live.gear[3]=8250;S.changed();settle()
+assert(Q.entries[1].item.result and Q.entries[1].item.result~=old)
+leave()
+''')
+    for token,ep in (("HUNTER",True),("PALADIN",False)):
+        vm=session(token,level=60)
+        vm.globals().useEP=ep
+        vm.execute(display.CLASS_LOGIN+'''
+prices={}
+turnIn({{id=12082},{id=11926},{id=15062}})
+local S,Q=DeltaSim,DeltaSim.quests
+local s=Q.state()
+assert(s.status~="waiting" and visibleQuest(),serialize(s))
+local all=texts()
+if useEP then assert(all:find(" EP\\n",1,true) and not all:find("DPS",1,true) and not all:find("±",1,true),all) else assert(all:find(" DPS\\n",1,true),all) end
+''')
+        picture(vm,"quete-60-"+token.lower())
+    print("Level 60: simulated order, refinement, combat, cancellation, new equipment, score mode OK")
+
+def lifecycle():
+    vm=session()
+    vm.execute('''
+login()
+local S,Q=DeltaSim,DeltaSim.quests
+-- No window without a real choice.
+turnIn({});assert(not visibleQuest());turnIn({{id=720}});assert(not visibleQuest());leave()
+turnIn({{id=118},{id=858}});assert(not visibleQuest(),"two potions");leave()
+-- A currency among the choices is not an item.
+turnIn({{id=720},{id=1,currency=true},{id=776}});assert(#Q.entries==2 and visibleQuest());leave()
+-- The offer shows the same choice, unless the game keeps the rewards hidden.
+turnIn({{id=720},{id=776}},"QUEST_DETAIL");assert(visibleQuest());leave()
+hidden=true;turnIn({{id=720},{id=776}},"QUEST_DETAIL");assert(not visibleQuest());leave()
+turnIn({{id=720},{id=776}});assert(visibleQuest(),"hidden rewards are shown at completion");leave();hidden=false
+-- Items still loading: the client is asked once and the list completes by itself.
+offer={{id=720,slow=true},{id=776,slow=true}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+for i=1,20 do advance() end
+assert(requested[720] and requested[776] and has("Chargement…") and Q.state().status=="waiting")
+offer[1].slow=nil;offer[2].slow=nil;mockEvent("QUEST_ITEM_UPDATE");settle()
+assert(not Q.loading and Q.state().status=="only" and not has("Chargement…"));leave()
+-- Beside the quest window, past the portrait the client may show there, until the player drags it.
+local where
+turnIn({{id=720},{id=776}})
+S.questFrame.SetPoint=function(self,point,relative) where=relative end
+Q.draw();assert(where==QuestFrame)
+QuestModelScene=CreateFrame("Frame");Q.draw();assert(where==QuestModelScene)
+QuestModelScene:Hide();Q.draw();assert(where==QuestFrame)
+S.questFrame.StartMoving=function() end
+S.questFrame.scripts.OnDragStart(S.questFrame);where=nil;Q.draw();assert(where==nil and visibleQuest());leave()
+-- The whole list can arrive late, or change while the window is open. Known answers are kept.
+turnIn({});assert(not visibleQuest())
+offer={{id=720},{id=776}};mockEvent("QUEST_ITEM_UPDATE");settle();assert(visibleQuest() and #Q.entries==2)
+local first=Q.entries[1]
+offer={{id=720},{id=1978}};mockEvent("QUEST_ITEM_UPDATE");settle()
+assert(Q.entries[1]==first and Q.entries[2].id==1978 and Q.state().status~="waiting");leave()
+-- Closed for this quest only. The command brings it back, and turns it off for good.
+turnIn({{id=720},{id=776}});Q.dismiss();assert(not visibleQuest())
+mockEvent("QUEST_ITEM_UPDATE");settle();assert(not visibleQuest())
+SlashCmdList.DELTASIM("quetes");settle();assert(visibleQuest())
+leave();turnIn({{id=720},{id=776}});assert(visibleQuest())
+SlashCmdList.DELTASIM("quetes off");assert(not visibleQuest() and DeltaSimDB.questPopup==false);leave()
+turnIn({{id=720},{id=776}});assert(not visibleQuest());leave()
+SlashCmdList.DELTASIM("quetes on");turnIn({{id=720},{id=776}});assert(visibleQuest())
+-- The next page of the quest giver closes it.
+mockEvent("QUEST_GREETING");settle(3);assert(not visibleQuest())
+-- Hovering the reward itself works even when the client exposes only its position.
+offer={{id=720}}
+GameTooltip.link=nil
+GameTooltip.shown=true;GameTooltip.lines={};GameTooltip:AddLine("Native item");GameTooltip:AddLine("Other addon")
+local get=GameTooltip.GetItem;GameTooltip.GetItem=nil
+GameTooltip.data={id=720};GameTooltip.info={getterName="GetQuestItem",getterArgs={"choice",1}}
+mockItemTooltip(GameTooltip,GameTooltip.data);mockDrain(60000)
+assert(GameTooltip:body():find("Statistiques supérieures",1,true),GameTooltip:body())
+GameTooltip.GetItem=get;GameTooltip:Hide()
+assert(engineCalls==0)
+''')
+    saved=display.logout(vm)
+    assert '"questPopup"]=true' in saved
+    print("Lifecycle: offer, hidden rewards, currency, loading, close, command, next page, reward tooltip, saved choice OK")
+
+if __name__=="__main__":
+    import parallel
+    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","lifecycle")])
+    print("Quest reward choices OK")
