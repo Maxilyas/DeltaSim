@@ -351,6 +351,7 @@ function RS.simulate(weights,quiet,automatic)
  local n=RogueSimDB.iterations
  if not weights then RS.results=nil end
  if not quiet then RS.tab=2;RS.listPage=1 end
+ local started=clock()
  local function preview(res)
   RS.results=res[1];RS.results.preview=true
   RS.chart=1;redraw()
@@ -368,6 +369,7 @@ function RS.simulate(weights,quiet,automatic)
   else
    publish(res[1],b);RS.chart=1
    local r=RS.results
+   r.elapsed=math.max(0,clock()-started)/1000
    if not automatic then say(string.format("%.1f DPS   ± %.1f à 95 %%   ·   %d combats",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
   end
  end

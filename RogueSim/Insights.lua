@@ -33,7 +33,7 @@ function I.explain(before,after,old,id)
  local info=RogueSimEffectInfo
  for _,k in ipairs({id,old~=id and old or nil}) do
   if k and (M.partialItem(k) or info.tips[k]) then
-   list[#list+1]=(k==id and "Objet testé" or "Équipé").."   ·   "..(M.partialItem(k) and "Effet partiel" or info.tips[k])
+   list[#list+1]=(k==id and "Objet testé" or "Équipé").."   ·   "..(info.missing[k] or info.tips[k] or "Effet partiel")
   end
  end
  return list

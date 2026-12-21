@@ -1,4 +1,4 @@
-# DeltaSim 0.18.1 • WoW Forever
+# DeltaSim 0.18.2 • WoW Forever
 
 [État des lieux](https://github.com/Maxilyas/DeltaSim/blob/main/ETAT.md) · [Plan et journal](https://github.com/Maxilyas/DeltaSim/blob/main/ROADMAP.md) · [Rapport des simulations](VALIDATION.md) · [Contribuer](https://github.com/Maxilyas/DeltaSim/blob/main/CONTRIBUTING.md)
 
@@ -32,7 +32,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 ### Démarrage
 
-1. Décompresse **DeltaSim.zip** (identique à **RogueSim-0.18.1.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **RogueSim-0.18.2.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton Voleur puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.
@@ -154,7 +154,9 @@ Les avertissements apparaissent en bas à gauche. Survole-les pour voir la liste
 - **Chained Essence of Eranikus** apparaît sous son nom dans **Dégâts**. Lorsque la cible reste dans le nuage, le bijou tente neuf pulsations de 140 dégâts de Nature à deux secondes d’intervalle. Dans **Combat**, fais défiler le type de cible jusqu’à **Troll** pour doubler ces dégâts. La race du voleur ne change pas ce bonus.
 - La simulation suppose le bijou disponible au début du combat. Elle suit la rotation pendant Débiter ou Marque de mort. Sans ces deux fenêtres, elle utilise le bijou dès que possible. Il se recharge en 10 minutes et bloque les bijoux de la même catégorie pendant 20 secondes. Seuls les dégâts sur la cible simulée sont comptés.
 - **Fréquence à régler** signifie que les données ne fournissent pas de fréquence fiable. Sélectionne l’objet ou l’enchantement puis indique une hypothèse entre 0 et 60 déclenchements par minute dans le champ qui apparaît. Valide avec Entrée. Zéro désactive l’effet. Ce réglage est enregistré par identifiant.
-- **Grand Crusader** simule un bonus de 120 Force pendant 20 secondes après saisie de la fréquence. **Grand Sorcerer** modélise le bonus de puissance des sorts via les poisons, intéressant notamment pour les huiles. **Dismantle** modélise le déclenchement via les poisons contre une cible mécanique. Les déclenchements de mêlée de Dismantle restent à préciser.
+- **Grand Crusader** simule un bonus de 120 Force pendant 20 secondes après saisie de la fréquence. WoWSims ne fournit pas de taux vérifié. Chaque arme enchantée teste ses propres coups. **Grand Sorcerer** modélise le bonus de puissance des sorts via les poisons, intéressant notamment pour les huiles. **Dismantle** modélise le déclenchement via les poisons contre une cible mécanique. Les déclenchements de mêlée de Dismantle restent à préciser.
+- Pour les neuf invocations sans dégâts connus, sélectionne l’objet dans **Équipement**. Saisis les dégâts cumulés de toutes les créatures sur la durée indiquée, pour une activation complète. Par exemple, trois créatures qui infligent chacune 400 dégâts donnent 1 200. La simulation tient compte du temps restant. Zéro désactive l’apport.
+- Dans **Combat**, sélectionne la famille de la cible pour les effets conditionnels comme *Cursed Murloc Eye* et *Swine Fists*. **Je saigne** concerne le porteur de *Fingerbreaker Stamp*. La neige modifie le nombre de coups requis par *Everlook Delivery Bot*.
 - Certains effets sont approximatifs, notamment les gardiens invoqués et les dégâts périodiques. [EFFETS.csv](EFFETS.csv) détaille les 391 avertissements de la version 0.3.0. [Effets-a-verifier.csv](Effets-a-verifier.csv) liste les cas qui demandent encore une fréquence ou une règle.
 
 ## Boss, cibles et pause

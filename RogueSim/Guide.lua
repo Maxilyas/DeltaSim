@@ -174,10 +174,10 @@ local function view(ui)
     txt(627,y+27,80,22,(short[q.slot] or q.slot).." + "..(short[q.second] or q.second),muted,11,"CENTER")
    end
    local tip=details(q)
-   local region=hit(270,y,441,55,nil,main.."\n"..tip,q.v.id)
+   local region=hit(270,y,441,55,nil,main.."\n"..tip,q.v.id,q.slot)
    region.nativeTip=tip;region.link=q.v.link
    if q.other then
-    local second=hit(304,y+18,33,32,nil,q.other.name.."\n"..tip,q.other.id)
+    local second=hit(304,y+18,33,32,nil,q.other.name.."\n"..tip,q.other.id,q.second)
     second.link=q.other.link;second.nativeTip=tip
    end
    local accuracy=val and val.n>0 and fmt("± %.1f   ·   %s",val.margin,status(q)) or (q.worn and "" or status(q))

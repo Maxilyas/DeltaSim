@@ -49,18 +49,18 @@ python tests/capture_reference.py
 python tests/planner_reference.py
 python tools/package.py
 python tests/archive_checks.py
-python tests/ui.py --zip RogueSim-0.18.1.zip --render
-python tests/guide_preview.py --zip RogueSim-0.18.1.zip
-python tests/modules.py --zip RogueSim-0.18.1.zip --render
-python tests/combat_ui.py --zip RogueSim-0.18.1.zip --render
+python tests/ui.py --zip RogueSim-0.18.2.zip --render
+python tests/guide_preview.py --zip RogueSim-0.18.2.zip
+python tests/modules.py --zip RogueSim-0.18.2.zip --render
+python tests/combat_ui.py --zip RogueSim-0.18.2.zip --render
 python tests/combat_check.py --save
 python tests/pets.py --save
-python tests/combat_effects.py --zip RogueSim-0.18.1.zip
-python tests/hunter_melee.py --zip RogueSim-0.18.1.zip
-python tests/hunter_pets.py --zip RogueSim-0.18.1.zip
-python tests/paladin_vindicte.py --zip RogueSim-0.18.1.zip
+python tests/combat_effects.py --zip RogueSim-0.18.2.zip
+python tests/hunter_melee.py --zip RogueSim-0.18.2.zip
+python tests/hunter_pets.py --zip RogueSim-0.18.2.zip
+python tests/paladin_vindicte.py --zip RogueSim-0.18.2.zip
 python tests/multi_check.py --save
-python tests/scenarios.py --zip RogueSim-0.18.1.zip
+python tests/scenarios.py --zip RogueSim-0.18.2.zip
 ```
 
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
@@ -73,6 +73,7 @@ python tests/scenarios.py --zip RogueSim-0.18.1.zip
 - `tests/performance.py` compare `RogueSim-0.4.0.zip` à `RogueSim-0.3.0.zip` à la racine du projet. Les options `--full` et `--variants` se lancent séparément. Elles écrivent `speed.json` et `variants.json`. Les compteurs de mises à jour sont obtenus hors jeu. L’option `--strict` vérifie les échantillons un à un à 0,0000001 de DPS près.
 - `tests/sheet_speed.py` compare le nombre de combats et les durées de la fiche de la version 0.5.0 à ceux de la version 0.4.0. Les contrôles de migration et de réinitialisation sont dans `migration.lua`.
 - `tooltip.lua` reproduit le survol après un essai depuis les sacs avec la comparaison automatique du client. Il contrôle l’emplacement, le placement des deux infobulles, le chargement asynchrone, la réutilisation des boutons, le test rapide et le retour arrière. `effects.lua` exerce les 56 nouvelles règles d’objets et les trois enchantements. `tools/skin.py` crée les textures TGA du dossier Art.
+- `python tests/c3_reference.py` vérifie les 14 cas de C3 avec 1 000 combats par moteur. L’option `--without` ajoute un témoin Lua qui conserve la pièce et son enchantement en retirant seulement son effet. Régénérer les données avec `TestRogueSimReference`, `RS_RAID=_c3` et `RS_N=1000`. Voir le [rapport C3](../docs/C3.md) pour les conditions, les limites et le contrôle en jeu.
 - `eranikus.lua` vérifie les pulsations du bijou, ses délais, les deux emplacements, les 14 modèles et la sélection de la cible Troll. `tools/package.py` compare le DPS du nuage et celui du personnage aux deux références de `reference_eranikus.json` sur 1 000 combats de 180 secondes.
 - `tools/package.py` construit le rapport et la liste des avertissements avec le catalogue chargé. Il écrit le ZIP puis exécute les tests d’intégration et de catalogue en lisant les fichiers Lua directement dans l’archive, après contrôle CRC.
 

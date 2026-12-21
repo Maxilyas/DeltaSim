@@ -30,9 +30,15 @@ for id,v in pairs(db.items) do
  end
  local r,p=run(b,nil,RogueSimItems.items[id] and 90 or 3)
  if RogueSimItems.items[id] then procs=procs+1 end
- for _,w in ipairs(p.warnings) do if w:find("effet spécial") then missing=missing+1 end end
+ if M.partialItem(id) then
+  local found=false
+  for _,w in ipairs(p.warnings) do if w:find(v.name.." · ",1,true)==1 then found=true;break end end
+  assert(found,id)
+  missing=missing+1
+ end
  weapon[slot]=id;count=count+1
 end
+assert(missing==25,missing)
 print("items",count,"with handlers",procs,"warning",missing,"suffix pairs",suffix)
 local fits,skipped,uncertain=0,0,0
 for _,e in ipairs(db.enchants) do
@@ -52,6 +58,7 @@ for _,e in ipairs(db.enchants) do
  end
  if ok then fits=fits+1 else skipped=skipped+1;print("incompatible",e.name,e.id) end
 end
+assert(uncertain==1,uncertain)
 print("enchants",fits,skipped,"warning",uncertain)
 local n=0
 for id,x in pairs(db.consumes) do

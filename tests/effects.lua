@@ -25,7 +25,32 @@ for id,tip in pairs(info.tips) do
  if id==10725 then assert(a["Gnomish Battle Chicken"].dps>0 and a["Battle Squawk"].casts>0) end
  n=n+1
 end
-assert(n==56 and manual==12)
+assert(n==79 and manual==10,n)
+local guardians=0
+for id,seconds in pairs(info.observed) do
+ local b=M.preset(3,true)
+ for _,s in ipairs(M.slots) do
+  if M.fits(db.items[id],s) then assert(M.equip(b,s,id));break end
+ end
+ local key=M.rateKey(id)
+ assert(key=="summon"..id and M.partialItem(id))
+ local p=M.build(b,{duration=seconds+15,durationVariation=0,rates={[key]=1200}})
+ p.options.useSnD=false
+ local name=RogueSimItems.items[id].name
+ assert(E.Run(p,1,12345).abilities[name].dmg==1200,id)
+ p.duration=seconds/2
+ assert(E.Run(p,1,12345).abilities[name].dmg==600,id)
+ p.rates[key]=nil
+ assert(not E.Run(p,1,12345).abilities[name])
+ guardians=guardians+1
+end
+assert(guardians==9)
+local stamp=M.preset(3,true)
+assert(M.equip(stamp,13,276743))
+local target=M.copy(M.target)
+local normal=M.build(stamp,{target=target})
+target.bleeding=true
+assert(M.build(stamp,{target=target}).stats.str==normal.stats.str+38)
 for id,ppm in pairs({[1728]=1.9,[899]=1,[8708]=1.95,[12531]=2.95,[274271]=2,[278665]=4.2,[285102]=4.05}) do
  assert(RogueSimItems.items[id].procs[1].ppm==ppm and not info.rate[id],id)
 end
@@ -34,9 +59,22 @@ local b=M.preset(3,true)
 b.ench[16]=7940
 assert(not run(b,7)["Grand Crusader"])
 assert(run(b,7,"e7940")["Grand Crusader"].casts>0)
+b.ench[17]=7940
+local both=M.build(b,{rates={e7940=1}})
+local byHand={}
+for _,pr in ipairs(E.Prepare(both).procs) do
+ if pr.def.rateKey=="e7940" then
+  assert(pr.def.stats.str==120 and pr.def.dur==20)
+  byHand[pr.hand]=pr
+ end
+end
+assert(byHand.mh.key~=byHand.oh.key and not byHand.mh.ohWhite and not byHand.oh.mhWhite)
+assert(byHand.mh.mhChance~=byHand.oh.ohChance)
+assert(not run(b,7)["Grand Crusader"])
+b.ench[17]=nil
 b.ench[16]=7942
 assert(run(b,7)["Grand Sorcerer"].casts>0)
 b.ench[16]=7210
 assert(not run(b,2).Dismantle)
 assert(run(b,7).Dismantle.dps>0)
-print("56 additional items, manual rates, guardians, offhand accuracy and 3 enchantments OK")
+print(n,"additional items, manual rates, guardians, offhand accuracy and 3 enchantments OK")

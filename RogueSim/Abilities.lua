@@ -332,7 +332,9 @@ end
 function I:act()
  -- The APL issues an off-GCD ability and can immediately follow it with another.
  local c,t=self.c,self.t
- if c.cloudOnReady and self:onUseReadyAt(c.cloudOnReady)<=t then self:useItem(c.cloudOnReady) end
+ if c.itemsOnReady then
+  for i=1,#c.onUse do if self:onUseReadyAt(i)<=t then self:useItem(i) end end
+ end
  -- A normal energy tick cannot affect this decision while all eligible abilities are locked.
  if t>0 and (self.gcdUntil>t or self.energy<10) and t<self.vanishReady
   and (not c.premed or self.premedReady>t) and (not c.tea or self.teaReady>t)

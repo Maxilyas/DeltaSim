@@ -64,6 +64,10 @@ for i=1,9 do clickAt(897,214) end
 assert(S.profile().target.family==9 and S.profile().target.mob==6)
 local _,vsTroll=S.loot.plan(item)
 assert(vsTroll[2].target.family==9)
+for _,pair in ipairs({{6,14},{1,7},{1,17},{4,4}}) do
+ clickAt(897,214)
+ assert(S.profile().target.mob==pair[1] and S.profile().target.family==pair[2])
+end
 clickAt(897,214)
 assert(not S.profile().target.family and S.profile().target.mob==0)
 RogueSimDB.target,S.tab=oldTarget,tab

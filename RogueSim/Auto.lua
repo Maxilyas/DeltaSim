@@ -254,7 +254,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=RogueSimDB
- return {build="0.18.1",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build="0.18.2",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=RogueSimProfiles.copy(d.target),rates=RogueSimProfiles.copy(d.rates)}
 end

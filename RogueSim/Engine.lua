@@ -127,6 +127,8 @@ local function resolveItems(p, c)
 	if not I then return end
 
 	local function addProc(def, hand, source)
+		if def.onlyFamily and (not p.target or def.onlyFamily~=p.target.family) then return end
+		if def.harmfulCast or def.hears=="rangedAuto" or def.kind=="mana" then return end
 		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target
 		if def.mob and (not p.target or p.target.mob~=def.mob) then return end
 		local ppm=def.ppm
@@ -178,7 +180,7 @@ local function resolveItems(p, c)
 		local it = I.items[id]
 		if it then
 			for _, def in ipairs(it.procs or {}) do addProc(def, HAND_OF_SLOT[slot], it.name) end
-			if it.onUse and not usedOnUse[id] then
+			if it.onUse and not usedOnUse[id] and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
 				usedOnUse[id] = true
 				c.onUse[#c.onUse + 1] = { def = it.onUse, label = it.name }
 				c.effects[#c.effects + 1] = it.name .. ": " .. (it.onUse.label or "") .. " (à activer)"
@@ -653,6 +655,8 @@ function Iter:procDamage(pr)
 	local r = record(self, pr.label)
 	if def.min and def.max and (def.max > 0) then
 		local dmg = def.min + random() * (def.max - def.min)
+		if def.family and def.family==c.family then dmg=dmg*def.multiplier end
+		if def.torture then dmg=dmg+((self.tortureEnd or 0)>self.t and self.tortureStacks or 0) end
 		local outcome = "hits"
 		if def.magic then
 			if not def.alwaysHits and random() < self:spellMiss() then outcome = "miss"
@@ -665,6 +669,10 @@ function Iter:procDamage(pr)
 			if def.school == "Physical" then dmg = (dmg + self.flatPhysical) * self:armor() end
 		end
 		r[outcome] = r[outcome] + 1
+		if def.torture and outcome=="hits" then
+			self.tortureStacks=min(def.stacks,1+((self.tortureEnd or 0)>self.t and self.tortureStacks or 0))
+			self.tortureEnd=self.t+def.dur
+		end
 		if outcome ~= "miss" and outcome ~= "dodge" then r.dmg = r.dmg + dmg; if def.school=="Physical" then self:storeMark(dmg,false,true) end end
 	end
 	-- Damage over time: reapplying refreshes the duration and keeps the tick grid.
@@ -717,6 +725,7 @@ end
 function Iter:fireProc(pr, hand)
 	local def = self.c.procs[pr.index].def
 	local kind = def.kind
+	if def.enemyChance and random()>=def.enemyChance then return end
 	if kind=="whelp" then
 		local r=record(self,pr.label);r.casts=r.casts+1
 		self:summon(13049,15,r)
@@ -785,6 +794,7 @@ function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing, weapon
 			-- Windfury rolls once, including for listeners restricted to white hits.
 			if hand == "mh" then hears = special and pr.mhSpecial or ((not special or countedSwing) and pr.mhWhite)
 			else hears = special and pr.ohSpecial or (not special and pr.ohWhite) end
+			if pr.def.torture and self.shankHit then hears=pr.hand=="mh" end
 			if hears and t >= (self.procReady[i] or 0) then
 				local chance = hand == "mh" and pr.mhChance or pr.ohChance
 				if random() < chance then
@@ -903,6 +913,8 @@ end
 --   "mark"    Death Mark, which carries Suppress Weapon Procs: nothing rolls but Windfury Totem (0 in 151).
 function Iter:afterMeleeLanded(hand, special, fromProc, noWind, quiet)
 	local c = self.c
+	if self.delivery and not quiet then self:deliveryHit() end
+	if self.ascend and special and not quiet then self:spellStacks("ascend",1) end
 	if quiet == "mark" then self:raidProcs(hand, special, noWind, true) return end
 	self:poisonProc(hand)
 	if (hand == "mh" and c.mhExtraAttacks) or (hand == "oh" and c.ohExtraAttacks) then
@@ -977,7 +989,9 @@ function Iter:castShank()
 	r.dmg = r.dmg + dmg
 	self:addEnergy(c.shankEnergy)
 	if c.boot > 0 and random() < c.boot then self:addCP(2);self.bootUntil=self.t+10 end
+	self.shankHit=true
 	self:afterMeleeLanded("oh", true)
+	self.shankHit=nil
 end
 
 -- Relentless Strikes and Ruthlessness, after a finisher lands (rogue.go ApplyFinisher).

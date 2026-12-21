@@ -67,7 +67,7 @@ def build(sha):
         run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,
             RS_TRIALS='1000',RS_TARGETS=targets,RS_VARIATION=variation)
     phase('tools/gear_modules.py')
-    for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
+    for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_c3',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
         print('WoWSims',key,n,flush=True)
         go('Reference',RS_N=str(n),RS_RAID=key)
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
@@ -81,7 +81,7 @@ def guard():
 def validate():
     guard()
     phase('tests/check.py','1000','--parallel','--strict','--save')
-    for t in ('planner','loot','set','capture'):phase('tests/'+t+'_reference.py')
+    for t in ('planner','loot','set','capture','c3'):phase('tests/'+t+'_reference.py')
     report={str(p.relative_to(root)):digest(p) for p in list((root/'tests').glob('*comparison.json'))+[root/'RogueSim'/f for f in ('Engine.lua','Profiles.lua','Data.lua','Items.lua','Abilities.lua','Extras.lua','Character.lua')]}
     (ref/'model-check.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 def package():
@@ -110,7 +110,7 @@ def release(local=False):
         phase('tests/data_check.py')
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
-    jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture'))
+    jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))
     finish(local)

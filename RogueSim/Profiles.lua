@@ -5,7 +5,8 @@ RogueSimProfiles = M
 
 M.slots = {1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
 M.slotNames = {"Tête","Cou","Épaules","","Torse","Taille","Jambes","Pieds","Poignets","Mains","Anneau 1","Anneau 2","Bijou 1","Bijou 2","Dos","Main droite","Main gauche","Distance"}
-M.mobNames={"Cible générique","Bête","Démon","Draconien","Élémentaire","Géant","Humanoïde","Mécanique","Mort-vivant","Troll"}
+M.mobNames={"Cible générique","Bête","Démon","Draconien","Élémentaire","Géant","Humanoïde","Mécanique","Mort-vivant","Troll","Murloc","Porcin","Dinosaure","Élém. de terre"}
+M.families={[10]={6,9},[11]={6,14},[12]={1,7},[13]={1,17},[14]={4,4}}
 M.races = {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
 local offsets = {Human={0,0},Dwarf={2,-4},NightElf={-3,5},Gnome={-5,3},HighOrderSkyborne={-3,4},Orc={3,-3},Undead={-1,-2},Troll={1,2},WindshaperSkyborne={-4,3}}
 local skills={Axe=1,Mace=3,Sword=5,Dagger=9,Fist=10}
@@ -76,10 +77,12 @@ end
 local effectInfo=RogueSimEffectInfo
 function M.rateKey(id,enchant)
  if enchant then return id==7940 and "e7940" or nil end
+ if effectInfo.observed[id] then return "summon"..id end
  return effectInfo.rate[id] and id or nil
 end
 function M.partialItem(id)
  local i=db.items[id]
+ if i and (effectInfo.observed[id] or effectInfo.missing[id]) then return true end
  return i and not effectInfo.out[id] and (i.effects or RogueSimItems.unsupportedItems[id]) and (not RogueSimItems.items[id] or effectInfo.rate[id]) or false
 end
 function M.partialEnchant(e)
@@ -212,10 +215,15 @@ function M.build(b,settings)
   buffs=M.copy(b.buffs),consumes=M.copy(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
  local function warn(s) p.warnings[#p.warnings+1]=s end
  p.rates={}
- local function effect(key,label)
-  if not key then warn(label.." · effet spécial non simulé.");return end
+ local function effect(key,label,id)
+  if not key then warn(label.." · "..(effectInfo.missing[id] or "effet spécial non simulé."));return end
   local value=settings.rates and settings.rates[key]
-  if value and value>0 then
+  if effectInfo.observed[id] then
+   if value and value>0 then
+    p.rates[key]=value
+    warn(label.." · estimation sur "..value.." dégâts par invocation.")
+   else warn(label.." · dégâts de l’invocation à saisir dans Équipement.") end
+  elseif value and value>0 then
    p.rates[key]=value
    warn(label.." · hypothèse de "..value.." déclenchements/min.")
   else warn(label.." · effet spécial en attente d’un taux dans Équipement.") end
@@ -238,7 +246,8 @@ function M.build(b,settings)
     if suffix then add(suffix.stats,i.points);add(suffix.extra) else warn(i.name.." : suffixe à choisir.") end
    end
    for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
-   if M.partialItem(id) then effect(M.rateKey(id),i.name) end
+   if id==276743 and p.target.bleeding then add({str=RogueSimItems.items[id].bleedStrength}) end
+   if M.partialItem(id) then effect(M.rateKey(id),i.name,id) end
    local e=M.enchant(b,slot)
    if e then
     add(e.stats);flat[slot]=e.flat

@@ -48,6 +48,10 @@ local function tip()
    ShoppingTooltip1:Show();ShoppingTooltip2:Show()
   end
  end
+ function t:SetHyperlink(link)
+  self.link=link
+  self:SetItemByID(tonumber(link:match("item:(%d+)")))
+ end
  function t:SetSpellByID(id)self.spell=id;self.id=id end
  function t:SetInventoryItem(u,k)assert(u=="player");self.slot=k end
  return t
@@ -56,7 +60,7 @@ GameTooltip,ShoppingTooltip1,ShoppingTooltip2=tip(),tip(),tip()
 GameTooltip.supportsItemComparison=true
 function CreateFrame(kind,name,parent,template)
  if kind=="GameTooltip" and template=="GameTooltipTemplate" then
-  local t=tip();private[#private+1]=t;return t
+  local t=tip();private[#private+1]=t;_G[name]=t;return t
  end
  return create(kind,name,parent,template)
 end
@@ -96,7 +100,7 @@ RogueSimDB.duration=oldDuration
 S.restore();S.Draw()
 clickAt(190,566)
 local f=find(function(b)return b.inventory==16 end)
-f.scripts.OnEnter(f);assert(GameTooltip.slot==16 and not ShoppingTooltip1.shown)
+f.scripts.OnEnter(f);assert(private[1].slot==16 and private[1].shown and not private[2].shown and not ShoppingTooltip1.shown)
 f.scripts.OnLeave(f)
 local ready,requested=false
 C_Item={IsItemDataCachedByID=function()return ready end,RequestLoadItemDataByID=function(id)requested=id end}
@@ -125,7 +129,7 @@ f.scripts.OnLeave(f);assert(not private[1].shown and not private[2].shown)
 f.scripts.OnClick(f,"RightButton")
 assert(S.busy and S.tab==1 and S.sheet.gear[16]==requested and S.live.gear[16]==original)
 while advance() do end
-assert(S.results.dps>0 and S.tab==1 and S.editSlot)
+assert(S.results.dps>0 and S.results.elapsed>=0 and S.tab==1 and S.editSlot)
 local model=findModel()
 assert(model.unit=="player" and model.preview.MAINHANDSLOT=="item:"..requested)
 model.scripts.OnMouseWheel(model,1);assert(model.zoom>0)
@@ -138,7 +142,7 @@ S.mode=2;S.Draw()
 f=find(function(b)return b.spellID and not b.itemID end)
 f.scripts.OnEnter(f);assert(GameTooltip.spell==f.spellID);f.scripts.OnLeave(f)
 S.tab=4;S.Draw()
-f=find(function(b)return b.itemID end)
+f=find(function(b)return b.itemID and RogueSimCatalog.consumes[b.itemID] and not RogueSimCatalog.items[b.itemID] end)
 f.scripts.OnEnter(f);assert(GameTooltip.id==f.itemID);f.scripts.OnLeave(f)
 CreateFrame=create;UIParent.GetWidth=oldWidth;UIParent.GetEffectiveScale=nil
 C_Item=nil;GameTooltip=nil;ShoppingTooltip1=nil;ShoppingTooltip2=nil;C_Container=nil

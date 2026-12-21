@@ -89,18 +89,23 @@ end
 function M.rateKey(id,enchant)
  if points() then return end
  if enchant then return id==7940 and "e7940" or nil end
+ if RogueSimEffectInfo.observed[id] then return "summon"..id end
  return RogueSimEffectInfo.rate[id] and id or nil
 end
 local function known(x)
  if not x then return false end
+ if x.bleedStrength or x.manaPotion then return true end
+ if x.onUse and (x.onUse.custom=="delivery" or x.onUse.step) then return true end
  if x.onUse and not x.onUse.stats and x.onUse.custom~="eranikus" and x.onUse.custom~="periodic" and x.onUse.custom~="damage" then return false end
  for _,a in ipairs(x.procs or {}) do
-  if a.rateKey or (a.kind~="damage" and a.kind~="extra" and a.kind~="armor" and a.kind~="buff") then return false end
+  if a.rateKey or (a.kind~="damage" and a.kind~="extra" and a.kind~="mana" and a.kind~="armor" and a.kind~="buff") then return false end
  end
  return x.procs or x.onUse
 end
 function M.partialItem(id)
  if points() then return itemWarning(id) end
+ if id==284050 then return hunter end
+ if RogueSimEffectInfo.observed[id] or RogueSimEffectInfo.missing[id] then return true end
  return db.items[id] and db.items[id].special and id~=23203 and not known(I.items[id]) and not RogueSimEffectInfo.out[id]
 end
 function M.partialEnchant(e)
@@ -126,6 +131,23 @@ function M.build(b,settings)
  for _,s in ipairs(M.slots) do
   local i=db.items[b.gear[s]]
   if M.fits(i,s) then
+   if b.gear[s]==276743 and p.target.bleeding then add({str=I.items[276743].bleedStrength}) end
+   local key=M.rateKey(b.gear[s])
+   if key or b.ench[s]==7940 then
+    local notes={}
+    for _,k in ipairs({key or false,b.ench[s]==7940 and "e7940" or false}) do
+     if k then
+      local value=p.rates[k]
+      local title=k=="e7940" and "Grand Crusader" or i.name
+      local summon=type(k)=="string" and k~="e7940"
+      notes[#notes+1]=title.." · "..(value and ("hypothèse "..value..(summon and " dégâts" or " / min")) or (summon and "invocation à mesurer" or "taux inconnu"))
+     end
+    end
+    if p.partial[s]=="Effet spécial non chiffré" then
+     for j,msg in ipairs(p.warnings) do if msg==M.slotNames[s].."   ·   "..p.partial[s] then table.remove(p.warnings,j);break end end
+    end
+    p.partial[s]=table.concat(notes," · ");warn(p.partial[s])
+   end
    if i.petBonus then p.petBonus=(p.petBonus or 1)*1.03 end
    if i.mobs then add(i.mobs[p.target.mob]) end
    for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end

@@ -51,6 +51,11 @@ assert(P.mode==1 and P.zone==2159)
 clickAt(310,177);finish();assert(P.mode==5 and P.zone==0)
 local old=GameTooltip
 local t={texts={}}
+function UIParent:GetEffectiveScale()return 1 end
+function t:GetWidth()return 300 end
+function t:GetHeight()return 425 end
+function t:ClearAllPoints()end
+function t:SetPoint()end
 function t:ClearLines() self.texts={} end
 function t:SetOwner(b)self.owner=b end
 function t:Show()self.shown=true end
@@ -67,6 +72,9 @@ P.open(3);P.slot=16;P.query="Crusader";P.phase=1;P.run();finish()
 local function hover(x,y)
  for _,f in ipairs(mockFrames) do
   if f.shown and f.kind=="Button" and f.x==x and f.y==y and f.scripts.OnEnter then
+   f.GetLeft=function()return x end
+   f.GetRight=function()return x+70 end
+   f.GetEffectiveScale=function()return 1 end
    f.scripts.OnEnter(f);return f
   end
  end
@@ -75,7 +83,7 @@ end
 local proposal=hover(462,219)
 assert(proposal.spellID==20034 and textures[20034] and not textures[20007] and t.spell==20034)
 assert(t:NumLines()==1 and t.texts[1]=="Native recipe")
-hover(270,219);assert(t.slot==16)
+hover(270,219);assert(RogueSimPreviewTooltip.slot==16)
 hover(686,219);assert(t.texts[1]:find("Composants") and not t.texts[1]:find("combats"))
 hover(778,219);assert(t.texts[1]:find("combats") and not t.texts[1]:find("Composants"))
 -- Long labels use the real product, recipe or sword tooltip. An unloaded item
@@ -102,12 +110,14 @@ local bonus=J.bonus(P.rows[1].ench)
 assert(t.texts[#t.texts]==bonus and bonus:find("+3 Intelligence",1,true))
 P.open(5);P.query="278224";P.run();finish()
 local sword=hover(367,263)
-assert(sword.itemID==278224 and t.item==278224 and t.texts[1]==db.items[278224].name)
+assert(sword.itemID==278224 and RogueSimPreviewTooltip.item==278224)
+assert(sword.slot==P.rows[1].best.slot and RogueSimWornTooltip.slot==sword.slot)
+assert(RogueSimPreviewTooltip.supportsItemComparison==false)
 C_Item={IsItemDataCachedByID=function() return false end}
 hover(367,263)
-assert(t.texts[1]:find(db.items[278224].name,1,true))
+assert(RogueSimPreviewTooltip.texts[1]:find(db.items[278224].name,1,true))
 C_Item=oldItems
-GameTooltip=old;C_Spell=nil
+GameTooltip=old;C_Spell=nil;UIParent.GetEffectiveScale=nil
 local before=M.copy(S.sheet)
 SlashCmdList.ROGUESIM("modeles");finish()
 assert(S.buildView and #S.buildRows==7 and S.builds.n==60 and not S.builds.partial and S.same(S.sheet,before))

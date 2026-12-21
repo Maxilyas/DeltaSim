@@ -56,13 +56,17 @@ end
 local function tooltip(b)
  if not b.tip or not GameTooltip then return end
  closeTip()
- local compare=b.slot and b.itemID and S.live.gear[b.slot]
+ local compare=not b.inventory and b.slot and b.itemID and S.live and S.live.gear[b.slot]
  local t=GameTooltip
- if compare then
+ -- Blizzard can otherwise append both equipped weapons even to the worn weapon itself.
+ if compare or b.inventory or b.itemID and RogueSimCatalog.items[b.itemID] then
   preview=preview or itemTooltip("RogueSimPreviewTooltip")
-  worn=worn or itemTooltip("RogueSimWornTooltip")
   t=preview
-  t:SetOwner(b,"ANCHOR_NONE");t:SetScale(1);attach(t,b,false)
+  t:SetScale(1)
+ end
+ if compare then
+  worn=worn or itemTooltip("RogueSimWornTooltip")
+  t:SetOwner(b,"ANCHOR_NONE");attach(t,b,false)
  else
   local left=b.GetCenter and (b:GetCenter() or 0)>UIParent:GetWidth()*.6
   t:SetOwner(b,left and "ANCHOR_LEFT" or "ANCHOR_RIGHT")

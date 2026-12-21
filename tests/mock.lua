@@ -32,6 +32,11 @@ function methods:GetText()return self.text end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
 function CreateFrame(kind,name)
+ if kind=="GameTooltip" then
+  local t=setmetatable({},{__index=function(_,k)return GameTooltip[k] or methods[k] end})
+  if name then _G[name]=t end
+  return t
+ end
  local f=setmetatable({scripts={},events={},shown=true,kind=kind},{__index=methods})
  mockFrames[#mockFrames+1]=f
  if name then _G[name]=f end

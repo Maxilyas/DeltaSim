@@ -10,7 +10,9 @@ function GetInventoryItemLink(_,slot)
  if b.gear[slot] then return mockItem(b.gear[slot],b.ench[slot]) end
 end
 local weapon=mockItem(17068,803)
-mockBags[0]={weapon,mockItem(280212),mockItem(10030)}
+-- Admiral’s Hat only changes stamina. The Gigaflux helmet still has an unresolved lightning roll.
+assert(not M.partialItem(10030) and M.partialItem(9492))
+mockBags[0]={weapon,mockItem(280212),mockItem(9492)}
 mockBags[6]={mockItem(17068)}
 mockEvent("ADDON_LOADED","RogueSim")
 local d=RogueSimDB

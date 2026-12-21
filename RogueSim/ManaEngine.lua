@@ -74,6 +74,7 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
   if not shot and mode~="undodgeable" then dodge=max(0,5+.1*gap-p.expertise-self.exp) end
   crit=(pet and self.petCrit or shot and p.rangedCrit or p.crit)+self.crit-diff-(diff==3 and 1.8 or 0)
  end
+ if mode=="spell" and self.unstable and not self.castingProc then self:spellStacks("unstable",-1) end
  local roll=rnd()*100
  if roll<miss then r.miss=r.miss+1;return 0,false end
  if roll<miss+dodge then r.dodge=r.dodge+1;return 0,false end
@@ -104,6 +105,10 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
   amount=amount*(p.target.curseOfElements and 1.10 or 1)
  end
  r.dmg=r.dmg+amount
+ if not pet and not periodic and not self.castingProc then
+  if self.delivery then self:deliveryHit() end
+  if self.ascend and not white then self:spellStacks("ascend",1) end
+ end
  if mode=="spell" and self.c.spellProcs and not self.castingProc then
   self.castingProc=true;self:proc("spell",false,true);self.castingProc=nil
  end
@@ -138,6 +143,26 @@ function F:aura(id,stats,duration)
  if not self.active[id] then buff(self,stats,1);self.active[id]=true end
  self:at(id,self.t+duration,function(f) buff(f,stats,-1);f.active[id]=nil end)
 end
+function F:spellStacks(key,change)
+ local aura=self[key]
+ local count=max(0,min(aura.limit,aura.count+change))
+ self.sp=self.sp+(count-aura.count)*aura.step
+ aura.count=count
+end
+function F:deliveryHit()
+ local mark=self.delivery
+ if self.t>=mark.expires then self.delivery=nil;return end
+ mark.left=mark.left-1
+ if mark.left>0 then return end
+ self.delivery=nil
+ local distance=self.dist or (D.hunter and not self.melee and 25 or 5)
+ self:at(mark,self.t+max(mark.def.travel,distance/10),function(s)
+  s.castingProc=true
+  s:hit(mark.name,mark.def.damage,"spell","Fire",-200)
+  s.castingProc=nil
+  s:record(mark.name).casts=s:record(mark.name).casts-1
+ end)
+end
 -- weaponOnly: the hit is itself a proc (Seal of Righteousness). Only the weapon's own "Chance on hit"
 -- effects, enchant and oil roll on it; talents, trinkets and Windfury Totem do not hear it.
 function F:proc(hand,white,chain,weaponOnly)
@@ -147,11 +172,20 @@ function F:proc(hand,white,chain,weaponOnly)
   local a=q.def
   local h=a.hears
   local hears=(h=="weapon" and hand==q.hand) or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and (h[key] or hand=="bow" and a.kind=="damage" and h.mhSpecial))
-  if a.mob and a.mob~=self.p.target.mob or a.versusDemon and self.p.target.mob~=2 then hears=false end
+  if h=="rangedAuto" then hears=hand=="bow" and white end
+  if a.meleeOnly and hand=="bow" then hears=false end
+  if a.onlyFamily and a.onlyFamily~=self.p.target.family or a.mob and a.mob~=self.p.target.mob then hears=false end
   if hears and self.t>=(self.ready[q] or 0) and rnd()<(a.chance or q.ppm*w.speed/60) then
    self.ready[q]=self.t+(a.icd or 0)
-   if a.kind=="damage" then
-    local hit=self:hit(q.name,a.min+rnd()*((a.max or a.min)-a.min),a.alwaysHits and "always" or a.magic and "spell" or "special",a.school or (a.magic and "Fire"),a.canCrit and 0 or -200)
+   if a.kind=="damage" and (not a.enemyChance or rnd()<a.enemyChance) then
+    local base=(a.min or 0)+rnd()*((a.max or a.min or 0)-(a.min or 0))
+    if a.family and a.family==self.p.target.family then base=base*a.multiplier end
+    local layers=a.torture and (self.tortureEnd or 0)>self.t and self.tortureStacks or 0
+    local was=self.castingProc
+    self.castingProc=true
+    local hit=self:hit(q.name,base+layers,a.alwaysHits and "always" or a.magic and "spell" or "special",a.school or (a.magic and "Fire"),a.canCrit and 0 or -200)
+    self.castingProc=was
+    if a.torture and hit>0 then self.tortureStacks=min(a.stacks,1+layers);self.tortureEnd=self.t+a.dur end
     if a.dot and (hit>0 or a.min==0) and a.dot.period and a.dot.tick and a.dot.dur then
      local d=a.dot
      -- Item damage over time rolls a crit on every tick (Periodic Can Crit), with three exceptions.
@@ -167,7 +201,8 @@ function F:proc(hand,white,chain,weaponOnly)
     local v=self.armorEffects[a.spell] or {category=a.category,expires=0,total=0}
     v.total=min(a.amount*(a.stacks or 1),a.amount+(v.expires>self.t and v.total or 0))
     v.expires=self.t+a.dur;self.armorEffects[a.spell]=v
-   elseif a.kind=="buff" then self:aura(q,a.stats,a.dur)
+   elseif a.kind=="mana" then self:manaGain(a.amount*(self.p.target.family==4 and 3 or 1))
+   elseif a.kind=="buff" then self:aura(q,a.versusDemon and self.p.target.mob==2 and {ap=120} or a.stats,a.dur)
    elseif a.kind=="extra" and not chain and self.extra then
     for i=1,(a.count or 1) do self:extra(q.name,0) end
    end
@@ -191,12 +226,13 @@ function E.Prepare(p)
  local function effect(data,slot)
   if not data then return end
   local use=data.onUse
-  if use and (use.stats and use.dur or use.damage and use.custom) then
+  if data.manaPotion then c.manaPotion=data.manaPotion end
+  if use and (use.stats and use.dur or use.damage and use.custom or use.step or use.observed and p.rates["summon"..use.observed]) then
    c.uses[#c.uses+1]={def=use,name=data.name or use.label or ("#"..use.spell)};c.effects[#c.effects+1]=use.label or data.name
   end
   for _,a in ipairs(data.procs or {}) do
    local ppm=a.ppm or (a.rateKey and p.rates[a.rateKey]) or 0
-   if (ppm>0 or a.chance) and ((a.kind=="damage" and a.min) or (a.kind=="buff" and a.stats and a.dur) or a.kind=="extra" or a.kind=="armor") then
+   if (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or a.kind=="extra" or a.kind=="armor") then
     if a.hears=="spell" then c.spellProcs=true end
     local name=a.label or data.name or ("#"..a.spell)
     c.procs[#c.procs+1]={def=a,ppm=ppm,hand=slot==18 and "bow" or slot==17 and "oh" or "mh",name=name}
@@ -212,10 +248,24 @@ end
 local function activate(f,entry,start)
  local a,name=entry.def,entry.name
  local function use(self)
-  if a.stats then self:aura(a,a.stats,a.dur)
+  if a.observed then
+   local r=self:record(name);r.casts=r.casts+1
+   r.dmg=r.dmg+self.p.rates["summon"..a.observed]*min(1,(self.duration-self.t)/a.dur)
+  elseif a.custom=="delivery" then
+   local r=self:record(name);r.casts=r.casts+1
+   local divisor=self.p.target.snowy and 2 or 1
+   local low,high=floor(a.low/divisor),floor(a.high/divisor)
+   self.delivery={name=name,def=a,left=low+floor(rnd()*(high-low+1)),expires=self.t+a.dur}
+  elseif a.step then
+   local r=self:record(name);r.casts=r.casts+1
+   local key=a.custom
+   self[key]={count=0,limit=a.limit,step=a.step}
+   if key=="unstable" then self:spellStacks(key,a.limit) end
+   self:at(a,self.t+a.dur,function(s) s:spellStacks(key,-a.limit);s[key]=nil end)
+  elseif a.stats then self:aura(a,a.stats,a.dur)
   elseif a.custom=="eranikus" or a.custom=="periodic" then
    local key=name
-   local base=a.damage*(a.family and a.family==self.p.target.mob and a.multiplier or 1)
+   local base=a.damage*(a.family and a.family==self.p.target.family and a.multiplier or 1)
    self:record(key).casts=self:record(key).casts+1
    self:dot(a,a.ticks,a.period,function(s) for i=1,s:targets() do s:hit(key,base,"pulse","Nature",-200) end end)
   elseif a.custom=="damage" then
@@ -240,7 +290,7 @@ function E.RunIteration(c)
    local mana=D.potions[p.potionID]
    if mana then
     if self.mana>p.mana-mana[1] then self:at("potion",self.t+2,drink);return end
-    self:manaGain(mana[1]+rnd()*(mana[2]-mana[1]))
+    self:manaGain((mana[1]+rnd()*(mana[2]-mana[1]))*(1+(c.manaPotion or 0)))
    elseif p.potionID==250951 then
     self:dot(a,12,1,function(s) s:hit(a.name,33,"tick","Nature",-200) end)
    elseif a.damage then self:hit(a.name,a.damage,"spell","Fire")

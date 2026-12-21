@@ -56,7 +56,43 @@ def fights(vm,g,targets,count):
 def spent(fight,amount):
     return [t for kind,t,a in fight if kind=="spend" and a==amount]
 
+def impact_boundaries():
+    # Keep launch, arming and first tick distinct, including the last projectile in flight.
+    vm=modules.load("HUNTER")
+    vm.execute("""
+local M,E=RogueSimProfiles,RogueSimEngine
+local F=RogueSimClasses.active.combat.fight
+local hit,at=F.hit,F.at
+local last,placed,armed,tick
+F.hit=function(self,name,...)
+ if name=="Auto Shot" then last=self.t end
+ if name=="Immolation Trap" and not tick then tick=self.t end
+ return hit(self,name,...)
+end
+F.at=function(self,name,t,...)
+ if name=="armImmolation" then placed,armed=self.t,t end
+ return at(self,name,t,...)
+end
+local profiles={}
+for i,b in ipairs(RogueSimClasses.active.builds) do
+ if b.tier=="pre" then profiles[b.style]=i end
+end
+local function run(style,duration)
+ local p=M.build(M.preset(profiles[style],true,"Human"),{duration=duration,durationVariation=0})
+ return E.Run(p,1,123).abilities["Auto Shot"]
+end
+run("mm",20)
+local launch=last
+local before=run("mm",launch+25/40-.001)
+assert(last<launch)
+local after=run("mm",launch+25/40+.001)
+assert(last==launch and before.casts==after.casts)
+run("sv_weave",20)
+assert(armed-placed>=.8 and armed-placed<=1.6 and math.abs(tick-armed-3)<1e-6)
+""")
+
 def main():
+    impact_boundaries()
     vm=modules.load("HUNTER");g=vm.globals()
     vm.execute(HOOK)
     # 1 to 3. Eight targets.

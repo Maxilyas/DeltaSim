@@ -276,6 +276,7 @@ local function meter(x,y,w)
  local value=r and fmt("%.1f",r.dps) or "—"
  txt(x+18,y+32,221,56,value,ink,42)
  local sub=r and fmt("± %.1f à 95 %%   ·   %d combats",1.96*r.stdev/math.sqrt(r.iterations),r.iterations) or fmt("Boss %d    ·    %d ± %d s    ·    %d combats",d.target.level,d.duration,d.durationVariation,d.iterations)
+ if r and r.elapsed then sub=sub..fmt("   ·   %.1f s",r.elapsed) end
  txt(x+21,y+89,w-44,25,sub,muted,13)
  if r and r.delta then
   local amount,color=S.deltaDisplay(r.delta)
@@ -420,13 +421,14 @@ local function equipment()
  local key=(mode==1 or mode==2) and M.rateKey(active,mode==2)
  if key then
   d.rates=d.rates or {}
-  txt(558,199,220,27,"Déclenchements / min",gold,13)
+  local summon=mode==1 and RogueSimEffectInfo.observed[active]
+  txt(558,199,204,27,summon and ("Dégâts sur "..summon.." s") or "Déclenchements / min",gold,13)
   input(767,196,93,"rate"..key,d.rates[key] or 0,function(value)
    local n=tonumber((value:gsub(",",".")))
-   if not n or n<0 or n>60 then S.message="Taux attendu entre 0 et 60.";return end
-   d.rates[key]=n>0 and n or nil;S.changed("Taux expérimental enregistré.")
+   if not n or n<0 or n>(summon and 10000000 or 60) then S.message=summon and "Total de dégâts invalide." or "Taux attendu entre 0 et 60.";return end
+   d.rates[key]=n>0 and n or nil;S.changed("Hypothèse enregistrée.")
   end)
-  hit(558,199,204,27,nil,"Fréquence inconnue dans WoWSims. Zéro désactive cet effet. Ce réglage est enregistré pour cet effet.")
+  hit(558,199,204,27,nil,summon and "Total des dégâts de toutes les créatures pour une activation complète. Estimation au prorata du temps actif. Zéro désactive cet effet." or "Fréquence inconnue dans WoWSims. Zéro désactive cet effet. Ce réglage est enregistré pour cet effet.")
  else
   title(558,199,310,M.slotNames[sel].."   /   "..(active and (mode==1 and itemName(active) or "#"..active) or "Aucun"))
  end
@@ -453,14 +455,16 @@ local function equipment()
    if mode==4 and (id==3824 or id==3829) then details=id==3824 and "Trait de l’ombre" or "Éclair de givre" end
    if details=="" then details="Aucun bonus offensif chiffré" end
    local meta=RogueSimEffectInfo
-   local note=mode==1 and meta.tips[id] or mode==2 and meta.enchTips[id]
-   local inactive=mode==1 and meta.out[id] or mode==2 and meta.enchOut[id]
+   local note=mode==1 and (meta.missing[id] or meta.tips[id]) or mode==2 and meta.enchTips[id]
+   local inactive=mode==1 and not (S.mana and meta.manaOnly[id]) and meta.out[id] or mode==2 and meta.enchOut[id]
    if S.ep then note=nil;inactive=nil end
    local partial=mode==1 and M.partialItem(id) or mode==2 and M.partialEnchant(i)
    local manual=partial and M.rateKey(id,mode==2)
-   if manual then
+   if manual and meta.observed[id] then
+    details=d.rates and d.rates[manual] and (d.rates[manual].." dégâts par invocation · estimation") or "Invocation · dégâts à renseigner"
+   elseif manual then
     details=(d.rates and d.rates[manual] and (d.rates[manual].." / min") or "Fréquence à régler").."   ·   "..(note or details)
-   elseif partial then details="Effet non simulé   ·   "..details
+   elseif partial then details=note or ("Effet non simulé   ·   "..details)
    elseif inactive then details=inactive.."   ·   "..details
    elseif note then details=details=="Effet spécial" and note or note.."   ·   "..details end
    if mode==2 and not (manual or partial or inactive) then details=S.journal.bonus(i) end
@@ -708,14 +712,16 @@ local function combat()
  numberField(526,318,"Armure","armor",t,0,50000)
  numberField(526,357,"Niveau","level",t,60,63)
  local mobs=M.mobNames
- local selected=t.family==9 and #mobs or (t.mob or 0)+1
+ local selected=(t.mob or 0)+1
+ for index,pair in pairs(M.families) do if pair[2]==t.family then selected=index end end
  btn(803,201,188,30,mobs[selected],function()
   local index=selected%#mobs+1
   -- Trolls retain Humanoid bonuses in addition to family-specific effects.
   d.followTarget=false;t.boss=nil
-  if index==#mobs then t.mob,t.family=6,9 else t.mob,t.family=index-1,nil end
+  local pair=M.families[index]
+  if pair then t.mob,t.family=pair[1],pair[2] else t.mob,t.family=index-1,nil end
   S.changed()
- end,true,"Une cible générique désactive les bonus par type de créature. Troll compte aussi comme humanoïde et double les dégâts du nuage d’Eranikus.")
+ end,true,"Une cible générique désactive les bonus par type de créature. Les familles activent les bonus associés aux Trolls, Murlocs, porcins, dinosaures et élémentaires de terre.")
  check(803,240,188,"Zone des flacons",t.zone,function() t.zone=not t.zone and 616 or nil;S.changed() end,"Active les bonus de flacons de la zone 616.")
  btn(803,279,188,30,"Valeurs du raid",function() d.followTarget=false;d.target=M.copy(M.target);d.duration=180;d.durationVariation=5;S.changed() end)
  btn(803,318,188,30,"Calcul    /    "..d.budget.." ms",function()
@@ -733,7 +739,9 @@ local function combat()
     d.duration==p[2] and t.level==p[3] and d.durationVariation==p[4] and not d.followTarget,
     "Niveau "..p[3].."   ·   "..p[2].." s. Réinitialise le type de cible et conserve l’armure et les affaiblissements.")
  end
- check(526,579,464,"Suivre ma cible hors combat",d.followTarget,function()
+ check(735,579,130,"Je saigne",t.bleeding,function() t.bleeding=not t.bleeding;S.changed() end,"Fingerbreaker Stamp · le porteur subit un saignement pendant tout le combat.")
+ check(865,579,126,"Neige",t.snowy,function() t.snowy=not t.snowy;S.changed() end,"Zone enneigée · livreur d’Everlook en 3 à 4 impacts.")
+ check(526,579,205,"Suivre ma cible",d.followTarget,function()
   d.followTarget=not d.followTarget
   if d.followTarget then d.manualArmor=t.armor;S.insights.target() end
  end,"Créatures de niveau 60 à 63. Utilise l’armure WoWSims si elle est renseignée, sinon l’armure manuelle. Les réductions d’armure de même catégorie ne se cumulent pas.")

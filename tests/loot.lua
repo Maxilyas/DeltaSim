@@ -86,7 +86,7 @@ assert(L.bags[2].name=="Hurlevent" and L.bags[2].ench==2564)
 local itemTip
 GameTooltip={Hide=function()end,Show=function()end,SetOwner=function()end,SetHyperlink=function(_,l)itemTip=l end}
 for _,f in ipairs(mockFrames) do if f.kind=="Button" and f.shown and f.link==link then f.scripts.OnEnter(f);break end end
-assert(itemTip==link)
+assert(itemTip==link or RogueSimPreviewTooltip and RogueSimPreviewTooltip.link==link)
 GameTooltip=nil;C_Item=nil
 -- Non-roll loot and a link pasted after a slash command.
 function GetNumLootItems()return 2 end

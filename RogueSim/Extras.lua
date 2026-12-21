@@ -13,12 +13,10 @@ function E.prepareExtras(c,p)
  local mob=p.target and p.target.mob
  c.mob=mob
  c.family=p.target and p.target.family
- -- A custom build without either APL window would never use the cloud.
- if not c.useSnD and not c.mark then
-  for i,use in ipairs(c.onUse) do
-   if use.def.custom=="eranikus" then c.cloudOnReady=i end
-  end
- end
+ c.rates=p.rates or {}
+ c.snowy=p.target and p.target.snowy
+ -- A custom build without either APL window would never use its active items.
+ c.itemsOnReady=not c.useSnD and not c.mark and #c.onUse>0
  local gear=p.equipment or {}
  local ench=p.enchants or {}
  c.blackthorne=gear[8]==278501
@@ -27,7 +25,7 @@ function E.prepareExtras(c,p)
  c.cenarius=gear[11]==21190 or gear[12]==21190
  c.grandSorcerer=ench.mh==7942 or ench.oh==7942
  c.dismantle=mob==7 and (ench.mh==7210 or ench.oh==7210)
- c.poisonEvents=c.spellProcs or c.emblem or c.cenarius or c.grandSorcerer or c.dismantle or c.holyGloves
+ c.poisonEvents=gear[13]==274760 or gear[14]==274760 or gear[13]==22678 or gear[14]==22678 or c.spellProcs or c.emblem or c.cenarius or c.grandSorcerer or c.dismantle or c.holyGloves
  c.vsMob=mob==1 and (p.race=="Dwarf" or p.race=="Troll") or mob==4 and p.race and p.race:find("Skyborne")
  c.grave=p.race=="Undead" and p.maxHealth and .04*p.maxHealth
  c.flame=p.buffs and p.buffs.flametongueTotem
@@ -40,7 +38,38 @@ function E.prepareExtras(c,p)
  c.extraCD=c.immolation or c.juju or c.bomb
 end
 
+-- Maintain each trinket independently. A later use starts from its own window.
+function I:spellStacks(key,change)
+ local aura=self[key]
+ local count=math.max(0,math.min(aura.limit,aura.count+change))
+ self.bonusSP=(self.bonusSP or 0)+(count-aura.count)*aura.step
+ aura.count=count
+end
+function I:deliveryHit()
+ local mark=self.delivery
+ if self.t>=mark.expires then self.delivery=nil;return end
+ mark.left=mark.left-1
+ if mark.left>0 then return end
+ self.delivery=nil
+ self:schedule(self.t+mark.def.travel,function(it) magic(it,mark.r,mark.def.damage,false,true) end)
+end
 function I:useRelic(def,r)
+ local key=def.custom
+ if key=="observed" then
+  local total=self.c.rates["summon"..def.observed]
+  if total then r.dmg=r.dmg+total*math.min(1,(self.duration-self.t)/def.dur) end
+  return
+ elseif key=="delivery" then
+  local divisor=self.c.snowy and 2 or 1
+  local low,high=math.floor(def.low/divisor),math.floor(def.high/divisor)
+  self.delivery={r=r,def=def,left=low+math.floor(random()*(high-low+1)),expires=self.t+def.dur}
+  return
+ elseif key=="unstable" or key=="ascend" then
+  self[key]={count=0,limit=def.limit,step=def.step}
+  if key=="unstable" then self:spellStacks(key,def.limit) end
+  self:schedule(self.t+def.dur,function(it) it:spellStacks(key,-def.limit);it[key]=nil end)
+  return
+ end
  if def.custom=="guardian" then self:summon(def.summon,def.dur,r);return end
  if def.custom=="eranikus" then
   local damage=def.damage*(def.family==self.c.family and def.multiplier or 1)
@@ -89,9 +118,9 @@ function I:pulseCloud(limit)
  end
 end
 
-magic=function(it,r,base,always)
+magic=function(it,r,base,always,noCrit)
  if not always and random()<it:spellMiss() then r.miss=r.miss+1;return false end
- local crit=random()<it:spellCrit()
+ local crit=not noCrit and random()<it:spellCrit()
  if crit then r.crits=r.crits+1 else r.hits=r.hits+1 end
  r.dmg=r.dmg+base*it.c.magicTaken*(crit and 1.5 or 1)
  return true
@@ -117,8 +146,10 @@ function I:extraHits(hand,special)
  if id==3824 and (self.shadowReady or 0)<=t and random()<.15 then
   self.shadowReady=t+10
   self:extraSpell("Shadow Oil",52.5+random()*8+.56*bonus)
+  if self.unstable then self:spellStacks("unstable",-1) end
  elseif id==3829 and random()<.1 then
   self:extraSpell("Frost Oil",33.8+random()*4+.269*bonus)
+  if self.unstable then self:spellStacks("unstable",-1) end
  end
 end
 periodic=function(it,r,delay,period,n,base,spread)
@@ -181,6 +212,8 @@ end
 -- Do not feed periodic damage or a proc's own triggered damage back into this listener.
 function I:poisonHit()
  local c,t=self.c,self.t
+ if self.delivery then self:deliveryHit() end
+ if self.ascend then self:spellStacks("ascend",1) end
  if c.holyGloves then self:holyGloves() end
  if c.grandSorcerer and (self.sorcReady or 0)<=t and random()<.07 then
   self.sorcReady=t+.1
@@ -194,6 +227,7 @@ function I:poisonHit()
  end
  if c.spellProcs then
   for _,pr in ipairs(c.spellProcs) do
+   -- The charged eye also reacts to damaging poison impacts, unlike melee-only effects.
    if t>=(self.procReady[pr.index] or 0) and random()<pr.spellChance then
     self.procReady[pr.index]=t+pr.icd;self:fireProc(pr,"mh")
    end

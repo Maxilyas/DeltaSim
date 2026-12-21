@@ -56,16 +56,21 @@ with open('tests/effects-0.3.0.csv',encoding='utf-8-sig',newline='') as f:
 review=io.StringIO(newline='')
 writer=csv.writer(review,delimiter=';')
 writer.writerow(['Type','ID objet ou effet','Nom WoWSims',f'Prise en charge en {version}','Détail'])
+from collections import Counter
+counts=Counter()
 unresolved=set()
 for kind,number,name in inventory:
     key=int(number)
     item=kind=='Objet'
     manual=meta.rate[key] if item else key==7940
+    observed=item and meta.observed[key]
+    missing=item and meta.missing[key]
     outside=(meta.out if item else meta.enchOut)[key]
     tip=(meta.tips if item else meta.enchTips)[key]
-    state='Fréquence à renseigner' if manual else 'Hors rotation' if outside else 'Modélisé' if tip else 'Non simulé'
-    if manual or not(tip or outside): unresolved.add((kind,key))
-    writer.writerow([kind,key,name,state,tip or outside or 'Statistiques permanentes uniquement'])
+    state='Dégâts à mesurer' if observed else 'Fréquence à renseigner' if manual else 'Hors rotation' if outside else 'Modélisé' if tip else 'Non simulé'
+    counts[state,kind]+=1
+    if manual or observed or not(tip or outside): unresolved.add((kind,key))
+    writer.writerow([kind,key,name,state,missing or outside or tip or 'Statistiques permanentes uniquement'])
 assert unresolved=={(k,i) for k,i,_ in partial}
 Path('EFFETS.csv').write_bytes(review.getvalue().encode('utf-8-sig'))
 timing=json.loads(Path('tests/speed.json').read_text())
@@ -194,7 +199,7 @@ Portés depuis la référence dans cette version, sans constante d’ajustement 
 
 Limites à surveiller
 
-- Sur les combats courts du Chasseur hybride, le temps d’armement du Piège d’immolation et les tirs encore en vol à la fin du combat peuvent déplacer le résultat.
+- Le Chasseur attend l’armement du Piège d’immolation et exclut les tirs qui arrivent après la fin du combat. La distance de tir reste estimée et pèse davantage sur les combats courts.
 - La part du familier peut s’écarter davantage que le total. Voir les 19 familles ci-dessous et vérifier les faucons séparément.
 - Chez le Paladin, vérifier les profils sans améliorations de raid et le manque de mana en fin de combat.
 
@@ -283,14 +288,15 @@ Les 391 avertissements de la version 0.3.0 sont détaillés dans [EFFETS.csv](EF
 
 | État de l’effet | Objets | Enchantements |
 |---|---:|---:|
-| Modélisé avec les paramètres intégrés | 41 | 2 |
-| Modélisé après saisie d’une fréquence | 15 | 1 |
-| Sans apport retenu dans la rotation étudiée | 274 | 9 |
-| Non simulé | 49 | 0 |
+| Modélisé avec les paramètres intégrés | {counts['Modélisé','Objet']} | {counts['Modélisé','Enchantement']} |
+| Modélisé après saisie d’une fréquence | {counts['Fréquence à renseigner','Objet']} | {counts['Fréquence à renseigner','Enchantement']} |
+| Dégâts de l’invocation à mesurer | {counts['Dégâts à mesurer','Objet']} | {counts['Dégâts à mesurer','Enchantement']} |
+| Sans apport retenu dans la rotation étudiée | {counts['Hors rotation','Objet']} | {counts['Hors rotation','Enchantement']} |
+| Non simulé | {counts['Non simulé','Objet']} | {counts['Non simulé','Enchantement']} |
 
-**{sum(x[0]=='Objet' for x in partial)} objets et {sum(x[0]=='Enchantement' for x in partial)} enchantement** déclenchent encore un avertissement. [Effets-a-verifier.csv](Effets-a-verifier.csv) en donne la liste. Une fréquence manquante vaut zéro tant que l’utilisateur ne la renseigne pas. Les statistiques permanentes reconnues restent incluses. La catégorie hors rotation regroupe notamment soins, défense, contrôle et effets à distance.
+**{sum(x[0]=='Objet' for x in partial)} objets et {sum(x[0]=='Enchantement' for x in partial)} enchantement** déclenchent encore un avertissement. [Effets-a-verifier.csv](Effets-a-verifier.csv) en donne la liste. Une fréquence ou une mesure manquante vaut zéro tant que l’utilisateur ne la renseigne pas. Les statistiques permanentes reconnues restent incluses. La catégorie hors rotation regroupe notamment soins, défense, contrôle et effets à distance.
 
-Les tests en Lua lancent des combats avec chacun des 56 nouveaux objets et les trois enchantements. Ils contrôlent notamment le toucher en main gauche, un gardien, les fréquences manuelles et la condition de cible mécanique. Les gardiens, les déclenchements par sort et les dégâts périodiques restent des estimations. Les 28 références du tableau ne mesurent pas la précision individuelle des nouveaux effets.
+Les tests en Lua couvrent les effets déclarés. Quatorze cas supplémentaires comparent les dégâts des objets à ceux du Voleur de référence dans WoWSims. Ils contrôlent notamment le toucher en main gauche, un gardien, les fréquences manuelles et la condition de cible mécanique. Les gardiens, les déclenchements par sort et les dégâts périodiques restent des estimations. Les 28 références du tableau ne mesurent pas la précision individuelle des nouveaux effets.
 
 ## Disponibilité du contenu en 0.11.1
 

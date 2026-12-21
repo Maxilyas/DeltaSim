@@ -248,7 +248,7 @@ function J.area(ui,q,j,tip)
  ui.hit(x+99,y,260,46,link,name.."\nAfficher le butin de l’instance")
  ui.icon(x+106,y+48,25,q.v)
  J.label(ui,x+138,y+46,184,30,q.v.name,ui.qcolor[q.v.info.q] or ink,13,true)
- local item=ui.hit(x+99,y+46,222,31,link,q.v.name.."\n"..tip,q.v.id)
+ local item=ui.hit(x+99,y+46,222,31,link,q.v.name.."\n"..tip,q.v.id,q.slot)
  item.nativeTip="Meilleur écart simulé dans cette instance.";item.link=q.v.link
  local fav=I.has(q.v.id)
  ui.art(fav and "pinned" or "star",x+329,y+52,18,18,fav and "FFD47C" or muted)
@@ -271,7 +271,7 @@ function J.enchantName(e)
  if name:find("Amalgamation") then return "Amalgame arcanique" end
  return name
 end
-local special={[1900]="+100 Force pendant 15 s",[803]="Dégâts de feu",[7940]="Déclenchement à régler",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
+local special={[1900]="+100 Force pendant 15 s",[803]="Dégâts de feu",[7940]="+120 Force · 20 s · taux inconnu",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
 function J.bonus(e)
  if not e then return "Sans enchantement" end
  local s=e.stats or {}

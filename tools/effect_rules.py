@@ -20,6 +20,12 @@ def build(items,spells,field,lua):
         row=byid[i];e=row['itemEffects'][0];sid=e['buffId'];data=spells[sid]
         proc=e['proc']
         ppm=proc.get('ppm')
+        # Two spell listeners store their PPM on the *trigger*, not the fired spell.
+        if i in (9419,274647):
+            trigger={9419:1293980,274647:1294644}[i]
+            assert str(trigger) in e['buffName'] and str(sid) in spells[trigger]
+            ppm=field(spells[trigger],'RPPM')
+            assert ppm>0 and 'ProcChancePPM' in spells[trigger]
         source='weapon'
         if i in (9419,274647,278990):source='spell'
         if i==280573:source=melee
@@ -27,6 +33,7 @@ def build(items,spells,field,lua):
         if not ppm:
             info['rate'][i]=True
             rule.update(rateKey=i)
+        if i in (9419,274647):rule['harmfulCast']=True
         if i in (280573,278990):rule['mob']=2
         if i==276786:
             rule.update(kind='buff',stats=dict(ap=60),dur=10,versusDemon=True)
@@ -92,6 +99,65 @@ def build(items,spells,field,lua):
     for i,ppm,damage,spread,both,icd in [(260205,2.95,75,6,True,0),(269741,1.6,105,21,True,0),(278304,2.8,154,31,False,.1),(17780,1.8,112,0,False,.1),(5028,2,56,0,False,0)]:
         rule=dict(hears='both' if both else 'spell',kind='damage',ppm=ppm,icd=icd,magic=True,canCrit=True,min=damage-spread,max=damage+spread,spell=byid[i]['itemEffects'][0]['buffId'])
         add(i,dict(procs=[rule]),f'{damage} dégâts · {ppm:g} déclenchements/min')
+    # C3. Use the actual damage row, including when the tooltip points to another item.
+    def points(spell,kind='E_SCHOOL_DAMAGE'):
+        return field(next(line for line in spells[spell].splitlines() if kind+',' in line),'BasePoints')
+    def hit(i,sid,hears,tip,**opts):
+        v=points(sid)
+        assert v>0
+        rule=dict(spell=sid,label=byid[i]['name'],kind='damage',hears=hears,magic=True,
+                  school=school[field(spells[sid],'School')],min=v,max=v,chance=1,canCrit=True)
+        rule.update(opts)
+        add(i,dict(procs=[rule]),tip)
+    hit(273840,1292675,melee,'2 Ombre par impact · ×4 contre les Murlocs',
+        family=14,multiplier=points(1292674,'E_APPLY_AURA'))
+    hit(10760,1293782,melee,'4 Nature par impact contre les porcins',onlyFamily=7)
+    hit(274159,1293333,melee,'2 Nature par frappe sur la cible · retour sur soi exclu',meleeOnly=True)
+    hit(7682,1293429,'weapon','Feu par frappe · +1 par cumul, 10 cumuls pendant 10 s',
+        torture=True,canCrit=False,stacks=field(spells[1293451],'MaxStack'),dur=field(spells[1293451],'DurationMs')/1000)
+    eye=spells[1311505]
+    hit(280032,1315996,'both','15 % par impact · 3 s · 75 % sur la cible · ×3 sur dinosaure',
+        chance=field(eye,'ProcChance')/100,icd=field(eye,'ICDMs')/1000,enemyChance=.75,family=17,
+        multiplier=field(next(l for l in eye.splitlines() if ' Index: 1,' in l),'BasePoints'))
+    bot=make_use(274760,custom='delivery',damage=points(1295633),travel=field(spells[1295633],'MinDuration'))
+    bounds=[field(l,'BasePoints') for l in spells[1295271].splitlines() if 'E_DUMMY,' in l]
+    assert bounds==[6,8] and bot['dur']==20
+    bot.update(low=bounds[0],high=bounds[1])
+    add(274760,dict(onUse=bot),'467 Feu après 6 à 8 impacts en 20 s · moitié en zone enneigée')
+    for i,custom,step,limit,tip in [
+        (19950,'unstable',17,12,'+204 dégâts des sorts · −17 par sort lancé, 20 s'),
+        (22678,'ascend',40,5,'+40 dégâts des sorts par cumul · 5 cumuls, 20 s')]:
+        add(i,dict(onUse=make_use(i,custom=custom,step=step,limit=limit)),tip)
+    # Creature templates absent from GuardianCreatures. Allow measured totals only.
+    info['observed']={}
+    for i in [3456,14022,14023,21326,21579,228162,268873,274761,276744]:
+        use=make_use(i,custom='observed',observed=i)
+        sid=1295661 if i==274761 else use['spell']
+        assert 'E_SUMMON,' in spells[sid]
+        use['dur']=field(spells[sid],'DurationMs')/1000
+        assert use['dur']>0
+        info['observed'][i]=use['dur']
+        add(i,dict(onUse=use),f"Invocation · dégâts totaux mesurés sur {use['dur']:g} s")
+    info['missing']={
+        22332:'Invocation à 5 % · attaques du serviteur inconnues',
+        9492:'Éclair possible · fréquence des issues inconnue',
+        7734:'Sort aléatoire · probabilités inconnues',
+        277910:'Effet de la graine non documenté par la référence',
+        12344:'Protection chromatique · déclenchement de quête non évalué',
+        277844:'Double invoqué · dégâts non documentés',
+    }
+    # Keep ranged and mana rules for Hunter and Paladin without adding them to Rogue DPS.
+    info['manaOnly']={}
+    for i,sid in [(2824,29502),(285277,1318068),(285278,1318121)]:
+        base=points(sid)
+        half=base*field(spells[sid],'Variance')/2
+        hit(i,sid,'rangedAuto','Tir automatique uniquement',min=base-half,max=base+half)
+        info['manaOnly'][i]=True
+    add(17943,dict(procs=[dict(kind='mana',hears='weapon',ppm=byid[17943]['itemEffects'][0]['proc']['ppm'],
+        amount=points(21951,'E_ENERGIZE'),spell=21951)]),'32 mana par effet · ×3 sur élémentaire de terre')
+    add(13503,dict(manaPotion=field(spells[17619],'BasePoints')/100),'Potions de mana améliorées de 20 %')
+    info['manaOnly'].update({17943:True,13503:True})
+    add(276743,dict(bleedStrength=field(spells[1314784],'BasePoints')),'+38 Force si le porteur subit un saignement')
     # Only classes of effects with no offensive component under the modeled conditions.
     reasons={
       'Déplacement ou exploration': 'MOD_INCREASE_SPEED MOD_INCREASE_SWIM_SPEED MOD_SPEED_ALWAYS MOD_MOUNTED_SPEED_ALWAYS MOD_MOUNTED_SPEED_NOT_STACK SAFE_FALL MOD_WATER_BREATHING FEATHER_FALL UNTRACKABLE MOD_NO_AMMO MOD_STEALTH MOD_STEALTH_LEVEL MOD_DETECTED_RANGE MOD_INVISIBILITY_DETECT MOD_STEALTH_DETECT TELEPORT_UNITS TRANSFORM CREATE_ITEM ACTIVATE_OBJECT CREATE_LOOT',
@@ -116,6 +182,17 @@ def build(items,spells,field,lua):
             keys=[t for n in effects for t in re.findall(r'(?:Aura|Type): dbcenums.[AE]_(\w+)',spells[n]) if t!='APPLY_AURA']
             if keys and all(k in kinds for k in keys) and not any('ENERGIZE' in spells[n] and 'Misc: 3,' in spells[n] for n in effects):
                 info['out'][id]=kinds[keys[0]]
+    explicit.update({
+        'Endurance du groupe, sans dégâts':[10030],
+        'Défense du porteur pendant 5 s':[8223],
+        'Blessures ou mana du porteur, hors rotation':[4984,11808],
+        'Mobilité ou contrôle de la cible':[273084,275009,13198,284231,286556,278939],
+        'Durée du repas, métier ou résurrection':[5199,7720,277950],
+        'Soin, protection ou riposte sans coup reçu':[280065,219326,6629,273041],
+        'Tir à distance hors rotation du Voleur':[2824,285277,285278,284050],
+        'Mana hors rotation du Voleur':[17943,13503],
+    })
+    for id in info['missing']:info['out'].pop(id,None)
     for reason,ids in explicit.items():
         for id in ids:info['out'][id]=reason
     info['enchOut']={44:'Absorption',63:'Absorption',8220:'Absorption',7223:'Riposte uniquement en cas de coup reçu',1899:'Réduit les dégâts de la cible',8216:'Bonus d’esprit',8217:'Aucune variante pour le Voleur',8721:'Soin après esquive ou parade',8726:'Liaison d’esprits, sans bonus offensif direct'}

@@ -22,6 +22,14 @@ local function landed(f,amount,hand,white)
  f:proc(hand,white,false)
 end
 local function shot(f,name,bonus,normalized)
+ -- Damage is credited on impact. A shot still in flight at the end contributes nothing.
+ -- The hybrid stands at the shooting spot after the pull. Other ranged profiles use 25 yd.
+ local distance=f.dist or (f.melee and 12 or 25)
+ local speed=name=="Multi-Shot" and 30 or name=="Sniper Shot" and 60 or 40
+ if f.t+distance/speed>f.duration then
+  local r=f:record(name);r.casts=r.casts+1
+  return
+ end
  local w=f.p.bow
  local damage=w.min+(w.max-w.min)*rnd()+w.speed*f.ammo+f.rap/14*(normalized and 2.8 or w.speed)+bonus
  local targets=name=="Multi-Shot" and min(3,f:targets()) or 1
@@ -224,12 +232,15 @@ local function swingOH(f)
 end
 local volley
 -- Rank 3 (14317 / 14315 / 1334709). The trap arms after 0.8 s and is checked every 0.4 s (traps.go).
+local function armingDelay()
+ return .8+.4*rnd()+(rnd()<.24 and .4 or 0)
+end
 local function explosive(f)
  local T=f.T
  local r=f:record("Explosive Trap");r.casts=r.casts+1
  local m=1+.15*(T.cleverTraps or 0)
  local miss=-8.5*(T.survivalTactics or 0)
- local delay=.8+.4*rnd()+(rnd()<.24 and .4 or 0)
+ local delay=armingDelay()
  f:at("blast",f.t+delay,function(s)
   for i=1,s:targets() do
    s:hit("Explosive Trap",(236.2*(1+.2445*(rnd()-.5))+.10*s.rap)*m,"spell","Fire",0,nil,miss)
@@ -249,11 +260,11 @@ local function normal(w) return w.two and 3.3 or w.type=="Dagger" and 1.7 or 2.4
 local function immolate(f)
  local T=f.T
  local r=f:record("Immolation Trap");r.casts=r.casts+1
- if rnd()*100<max(0,17-f.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1
- else
-  -- The trap's burn is flagged Periodic Can Crit: its ticks roll a spell crit.
-  f:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire") end)
- end
+ -- Both traps use the same arming clock. Roll the debuff only when it springs.
+ f:at("armImmolation",f.t+armingDelay(),function(z)
+  if rnd()*100<max(0,17-z.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1;return end
+  z:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire") end)
+ end)
 end
 local function bite(f)
  local w=f.p.mh
