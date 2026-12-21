@@ -245,6 +245,7 @@ L’objectif du joueur devient « Cette pièce améliore-t-elle mon personnage m
 - **Objets de progression.** La base de référence contient un second fichier de 3 724 objets, que les générateurs n’utilisaient pas. 3 500 conviennent à au moins une des trois classes. Ils rejoignent le catalogue sous le niveau 60 seulement.
 - **Premier balayage des sacs.** Il précédait la lecture du personnage et ignorait ces objets jusqu’au rafraîchissement suivant. Ils sont chargés à l’entrée en jeu.
 - **Pistes.** Une première version classait par niveau d’objet et proposait des pièces de lanceur de sorts au Voleur. Une piste doit désormais augmenter une statistique offensive de la classe.
+- **Fenêtre des jets de butin.** Elle affichait « Niveau 60 requis » pendant la progression. Elle donne la lecture, les écarts et le niveau requis.
 - **Tests.** `tests/display.py` passe de 2 min 30 à 40 s et l’audit de `tests/ui.py` de 85 à 38 s, avec le même rapport. Rendu possible hors de Windows avec Selawik.
 
 Les simulations du niveau 60 sont inchangées. La vérification sur le client Forever reste à faire.

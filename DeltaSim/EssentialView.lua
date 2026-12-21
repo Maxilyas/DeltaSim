@@ -148,6 +148,7 @@ local function header(ui,v)
  ui.txt(971,15,40,41,"×",dim,24,"CENTER")
  ui.hit(971,15,40,41,function() S.frame:Hide() end,words.close)
 end
+S.tones=tones
 -- Differences of one comparison in columns. The last cell counts what does not fit.
 local function cells(ui,r,x,y,w,columns,rows,size,step)
  local list=r.view.cells

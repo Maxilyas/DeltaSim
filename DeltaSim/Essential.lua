@@ -168,6 +168,12 @@ local function entry(item,index,env)
  e.open=function() L.select(item) end
  return e
 end
+-- The same reading for the group loot window, below level 60 only.
+function E.facts(item)
+ if not item.result or not item.result.facts then return end
+ local e=entry(item,1,V.env())
+ return e.focus,e.rows
+end
 local function listed(group)
  local list,seen={},{}
  local env=V.env()

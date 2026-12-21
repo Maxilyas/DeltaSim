@@ -428,6 +428,35 @@ assert(engineCalls==0)
         if ui.FONTS:ui.draw(g.DeltaSim.tab,"progression-%s-%d-%d"%(token.lower(),level,page),strict=True)
     print(token,"level %d window: counts, readings, cells, try and reset, suggestions, nothing blank or invented OK"%level)
 
+def rolls():
+    """Group loot below level 60: the small window reads like the tooltip."""
+    for token,ids in (("ROGUE",(776,720,8250,1156)),("HUNTER",(20437,279829)),("PALADIN",(279885,279825))):
+        vm=display.session(token,first=True,level=27)
+        vm.execute(SETUP)
+        vm.execute("worn=%s;mockBags[0]={};login()"%GEAR[token,27][0])
+        g=vm.globals()
+        ui.l,ui.g,ui.s=vm,g,g.DeltaSim
+        for n,item in enumerate(ids):
+            vm.globals().roll,vm.globals().item=500+n,item
+            vm.execute('''
+local S=DeltaSim
+mockStart(roll,mockItem(item),40);for i=1,40 do advance() end
+assert(S.loot.active and S.rollFrame:IsShown() and not S.rollError and engineCalls==0)
+local texts={}
+for _,c in ipairs(S.rollLayout(S.loot.active)) do
+ assert(c.x>=0 and c.y>=0 and c.x+c.w<=428 and c.y+c.h<=268)
+ if c.k=="label" then texts[#texts+1]=c.text end
+end
+local all="\\n"..table.concat(texts,"\\n").."\\n"
+assert(not all:find("Niveau 60 requis.",1,true) and not all:find("DPS",1,true) and not all:find("EP\\n",1,true),all)
+local fact=S.essential.facts(S.loot.active.item)
+assert(all:find("\\n"..fact.view.label.."\\n",1,true),all)
+for j=1,math.min(5,#fact.view.cells) do assert(all:find("\\n"..fact.view.cells[j].text.."\\n",1,true),all) end
+''')
+            if ui.FONTS:ui.draw(7,"jet-%s-%d"%(token.lower(),item),True,strict=True)
+            vm.execute("mockEnd(roll);for i=1,40 do advance() end;assert(not DeltaSim.rollFrame:IsShown())")
+    print("Group loot window below 60: reading, differences and level for the three classes, no fight OK")
+
 def suggestions():
     for token,level,faction in (("ROGUE",27,"Alliance"),("ROGUE",9,"Horde"),("HUNTER",27,"Horde"),("PALADIN",41,"Alliance")):
         vm=display.session(token,first=True,level=level)
@@ -573,6 +602,6 @@ for _,item in ipairs(S.loot.bags) do assert(not item.result or item.result.facts
 
 if __name__=="__main__":
     import parallel
-    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","expert_and_other_classes","classes","suggestions")]+
+    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","expert_and_other_classes","classes","suggestions","rolls")]+
         [("window",key) for key in GEAR])
     print("F5 and F6 below level 60 OK")

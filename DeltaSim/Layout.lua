@@ -863,10 +863,29 @@ function S.rollLayout(roll)
  btn(384,9,31,26,"×",L.dismiss,nil,"Ferme cette comparaison. Le jet reste disponible dans WoW.")
  icon(15,55,43,v)
  txt(70,50,341,25,v.name,qcolor[v.info.q] or ink,16)
- txt(70,75,341,22,enchantText().."   ·   "..(S.ep and S.ep.profile().name or r and r.n and ((r.preview and "Aperçu   ·   " or "")..r.n.." combats") or "Équipement porté"),muted,13)
+ txt(70,75,341,22,enchantText().."   ·   "..(S.ep and S.ep.profile().name or r and r.n and ((r.preview and "Aperçu   ·   " or "")..r.n.." combats") or "Comparé à ta pièce portée"),muted,13)
  itemHit(v,14,50,400,50,nil,v.origin.."   ·   "..enchantText())
  box(13,107,402,39,slate)
- if r and r.best then
+ local fact,facts=S.essential.facts(v)
+ if fact then
+  local view=fact.view
+  local tips={}
+  for _,one in ipairs(facts) do
+   tips[#tips+1]=M.slotNames[one.slot].."   ·   "..one.view.label
+   for _,cell in ipairs(one.view.cells) do tips[#tips+1]="    "..cell.tip end
+   if #one.view.cells==0 and one.view.note then tips[#tips+1]="    "..one.view.note end
+  end
+  txt(23,107,226,39,view.label,S.tones[view.tone] or muted,16)
+  txt(253,107,150,39,M.slotNames[fact.slot],muted,13,"RIGHT")
+  for j=1,min(6,#view.cells) do
+   local cell=view.cells[j]
+   local more=j==6 and #view.cells>6
+   txt(17+(j-1)%3*133,153+math.floor((j-1)/3)*31,129,29,more and S.text("view.more",#view.cells-5) or cell.text,more and muted or S.tones[cell.tone] or muted,13)
+  end
+  if #view.cells==0 then txt(17,153,394,29,view.note or "",muted,13,"CENTER") end
+  hit(13,107,402,108,nil,table.concat(tips,"\n"))
+  r=nil
+ elseif r and r.best then
   local row=r.best
   local amount,color=S.deltaDisplay(row.delta)
   local label,c=verdict(r,row,color)
@@ -904,7 +923,7 @@ function S.rollLayout(roll)
  local refine=r and r.best and r.n==60 and not r.preview and not S.busy
  local width=refine and 123 or 249
  txt(15,225,width,38,warning and "Voir les limites" or "Jet dans WoW",warning and gold or muted,13)
- hit(14,224,width,40,nil,warning and table.concat(r.notes,"\n") or S.ep and "Écart du score par rapport à ton équipement porté." or "DPS par rapport aux pièces portées. Talents et préparation de ta fiche. Aucun jet automatique.")
+ hit(14,224,width,40,nil,warning and table.concat(r.notes,"\n") or fact and S.text("roll.tip") or S.ep and "Écart du score par rapport à ton équipement porté." or "DPS par rapport aux pièces portées. Talents et préparation de ta fiche. Aucun jet automatique.")
  if refine then
   local n=max(200,min(500,DeltaSimDB.iterations))
   btn(140,229,121,30,"Affiner",function() L.calculate(v,n) end,nil,"Prolonge le calcul sur "..n.." combats par emplacement, en réutilisant les 60 premiers.")
