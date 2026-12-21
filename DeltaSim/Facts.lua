@@ -63,6 +63,7 @@ local function proven(base,kind)
  end
  return false
 end
+F.proven=proven
 local function add(dst,stats,scale)
  for k,v in pairs(stats or {}) do
   dst[k]=(dst[k] or 0)+(scale and math.floor(v*scale/10000+.5) or v)
@@ -190,6 +191,15 @@ function F.dual()
  if ok and type(can)=="boolean" and not (issecretvalue and issecretvalue(can)) then return can end
  return nil
 end
+-- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
+-- armor or weapon type. A "no" can also mean a level or an item still loading: never use it alone.
+function F.wearable(item)
+ local ask=C_PlayerInfo and C_PlayerInfo.CanUseItem
+ if type(ask)~="function" then return nil end
+ local ok,can=pcall(ask,item.id)
+ if ok and type(can)=="boolean" and not (issecretvalue and issecretvalue(can)) then return can end
+ return nil
+end
 -- One slot, from the totals of the worn equipment and at the worn enchant.
 function F.row(base,before,item,slot)
  local trial,err,code=S.loot.trial(base,item,slot)
@@ -215,7 +225,7 @@ function F.row(base,before,item,slot)
   row.direction,row.open=F.direction(row.list)
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]
-  if heavy and not item.proven and not proven(base,heavy) then row.armor,row.direction,row.open=heavy,nil,"armor" end
+  if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
  end
  return row

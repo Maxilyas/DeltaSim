@@ -37,6 +37,7 @@ local function dominates(a,b)
  end
  return more
 end
+Q.dominates=dominates
 local tradeoff={mixed=true,type=true,armor=true}
 -- Pure. Each entry has kind="read" (with its comparison), "unread" or "other", and may carry
 -- usable=false and price. Returns the reading of the whole offer and the entry to point at.

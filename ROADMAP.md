@@ -13,7 +13,7 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.18 | Bilan de combat local, comparaison avec la simulation et pistes de progression | Hors combat uniquement, pas de données de groupe conservées, traitement explicite des données indisponibles |
 | 0.19 | Affichage Essentiel et progression du niveau 1 au niveau 60 | Même résultat dans les deux affichages, aucun DPS sans référence, sauvegarde 0.18.2 conservée |
 | 0.20 | Récompenses de quête au choix | Aucune action sur la quête, pièces non lues signalées, ordre seulement s’il est défendable |
-| 0.21 | Améliorations oubliées à la montée de niveau | Après un retour de jeu sur la 0.19 et la 0.20 |
+| 0.21 | Améliorations oubliées à la montée de niveau | Silence sans nouveauté, aucune action sur l’équipement, refus du client jamais affirmé |
 | 0.22 | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
 | Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
@@ -261,3 +261,13 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Couleurs en majuscules.** Le rendu hors jeu ne reconnaît que les codes en minuscules. Garder cette forme dans les textes colorés.
 
 `DeltaSim-0.20.0.zip` contient 104 fichiers identiques aux sources, SHA-256 `62272a7965513701666775ca5d4a160443aa3e6163618ad6f44cff08d59f2cfb`. Aucune règle de simulation ne change. La vérification sur le client Forever reste à faire.
+
+### 21 décembre 2026 • 0.21.0, pièces à porter
+
+- **Rappel de niveau.** Les pièces possédées qui deviennent portables et dépassent les pièces portées sont nommées deux secondes après la montée de niveau, hors combat. [Règles et limites](docs/RAPPELS.md).
+- **Banque mémorisée.** Liens et emplacements de la dernière ouverture, avant le niveau 60.
+- **Réponse du client.** `C_PlayerInfo.CanUseItem` confirme un type d’armure. Son refus est ambigu et ne sert jamais seul.
+- **CurseForge.** Projet repoussé à la demande du joueur. Les deux conditions restantes sont notées dans la [fiche](docs/CURSEFORGE.md).
+- **Retour de jeu.** Aucun bug signalé à cette date.
+
+`DeltaSim-0.21.0.zip` contient 105 fichiers identiques aux sources, SHA-256 `846ca50b841378ec6a1df17ef549a0b94bab6daaf166510c7bb9518737c755bd`. Aucune règle de simulation ne change. La vérification sur le client Forever reste à faire.

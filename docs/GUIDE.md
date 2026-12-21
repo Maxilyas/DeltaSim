@@ -1,4 +1,4 @@
-# DeltaSim 0.20.0 • WoW Forever
+# DeltaSim 0.21.0 • WoW Forever
 
 [Accueil](../README.md) · [Rapport des simulations](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md)
 
@@ -26,7 +26,7 @@ DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnag
 | Plus d’armure | Seule l’armure change |
 | Niveau 32 requis | Les écarts sont donnés, la pièce attendra |
 | Type d’arme différent | DeltaSim ne tranche pas entre une dague et une épée |
-| Armure à vérifier | Mailles ou plaques, sans pièce de ce type portée. Vérifie que ton personnage peut les porter |
+| Armure à vérifier | Mailles ou plaques que le jeu ne confirme pas encore pour ton personnage |
 
 - **Essayer sur la fiche** pose la pièce sur ton modèle. Rien n’est équipé en jeu. **Réinitialiser la fiche** remet l’équipement porté.
 - **Suivre cette pièce** l’ajoute à tes favoris. DeltaSim la signale dans le butin et à l’entrée de son instance.
@@ -50,12 +50,23 @@ Quand une quête propose plusieurs objets, une fenêtre les compare à côté du
 
 Clique sur une ligne pour voir le détail. La croix ferme la fenêtre pour cette quête. **/dsim quetes off** l’arrête, **/dsim quetes on** la rétablit et **/dsim quetes** la rouvre.
 
+## Pièces oubliées
+
+![Une pièce débloquée à la montée de niveau](media/rappel-23.png)
+
+À la montée de niveau, DeltaSim nomme les pièces de tes sacs que tu peux enfin porter et qui dépassent les tiennes. Il se souvient aussi de ce que contenait ta banque à ta dernière visite. Rien n’est équipé pour toi.
+
+- Clique sur une ligne pour comparer. La croix de la ligne écarte cette pièce pour de bon.
+- À la connexion, une ligne dans le chat te dit si tu as oublié une pièce meilleure.
+- **/dsim oublis** ouvre la liste. **/dsim oublis off** arrête les rappels. **/dsim oublis tout** fait revenir les pièces écartées.
+
 Une première installation et tout personnage sous le niveau 60 ouvrent l’affichage Essentiel. Un personnage de niveau 60 venant d’une version précédente garde les neuf onglets.
 
 | Commande | Effet |
 | --- | --- |
 | `/dsim essentiel`, `/dsim expert` | Choisir l’affichage |
 | `/dsim contexte solo`, `donjon`, `raid` ou `perso` | Changer le combat simulé au niveau 60, puis retrouver tes réglages |
+| `/dsim oublis`, `on`, `off` ou `tout` | Voir les pièces à porter, régler le rappel, reprendre les pièces écartées |
 | `/dsim quetes`, `on` ou `off` | Rouvrir, activer ou arrêter la comparaison des récompenses |
 | `/dsim verdict` suivi d’un lien | Écrire la comparaison détaillée dans ton chat, pour toi seul |
 
@@ -93,7 +104,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 Pour une première installation, ferme WoW et déplace l’ancien dossier `RogueSim` hors de `Interface\AddOns`. La nouvelle sauvegarde `DeltaSimDB` démarre vide. Les réglages de l’ancien addon ne sont pas importés.
 
-1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.20.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.21.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton personnage puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.

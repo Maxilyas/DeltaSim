@@ -2,6 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.21.0** rappelle à la montée de niveau les [pièces possédées à porter](docs/RAPPELS.md), sacs et banque mémorisée.
 - La **0.20.0** compare les [récompenses de quête](docs/QUETES.md) à côté du donneur de quête. Toutes les fonctions du client utilisées par l’addon ont été vérifiées dans le code d’interface de Forever 1.60.1.
 - La **0.19.0** ajoute l’affichage Essentiel et la progression du niveau 1 au niveau 59 pour les trois classes. Rapports [F4](docs/F4.md), [F5](docs/F5.md), [F6](docs/F6.md) et [vues](docs/ESSENTIEL.md). Les moteurs et les verdicts du niveau 60 ne changent pas.
 - La **0.18.2** couvre les 60 entrées du [bilan C3](docs/C3.md). Elle corrige les comparaisons d’armes du guide et mesure le délai de simulation. Le problème de superposition a été reproduit en jeu en 0.18.1.
@@ -46,6 +47,7 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.18.2 | Effets, infobulles et fin de combat du Chasseur | `python tools/refresh.py release --local` | [Mesures et limites](docs/C3.md) |
 | 0.19.0 | Affichage Essentiel, contextes, contrat de verdict, écarts et pistes du niveau 1 au 59, 3 500 objets de progression | `tests/display.py`, `tests/progression.py`, `tests/essential.py` | Hors jeu |
 | 0.20.0 | Récompenses de quête au choix, avant et au niveau 60 | `tests/quests.py`, `tests/client_api.py` | Hors jeu |
+| 0.21.0 | Pièces à porter à la montée de niveau et à la connexion | `tests/reminders.py` | Hors jeu |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
@@ -54,9 +56,9 @@ La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre z
 Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à mesurer. Les prochains contrôles concernent les écarts sur plusieurs cibles et les mesures en jeu.
 
 <!-- taches:debut -->
-1. **0.19.0 et 0.20.0 en jeu, sur un personnage sous le niveau 60.** Rendre une quête à plusieurs récompenses et vérifier la place de la fenêtre, le titre et le prix. Contrôler l’infobulle d’un vert à suffixe et d’un objet blanc, la main gauche avant et après l’ambidextrie, la montée de niveau, les pistes de Progression et leurs noms français, le bouton Essentiel et l’essai d’une pièce sur le modèle. Noter les objets encore « absents du catalogue » avec leur identifiant.
+1. **0.19.0 à 0.21.0 en jeu, sur un personnage sous le niveau 60.** Monter de niveau avec une pièce en attente dans les sacs. Rendre une quête à plusieurs récompenses et vérifier la place de la fenêtre, le titre et le prix. Contrôler l’infobulle d’un vert à suffixe et d’un objet blanc, la main gauche avant et après l’ambidextrie, la montée de niveau, les pistes de Progression et leurs noms français, le bouton Essentiel et l’essai d’une pièce sur le modèle. Noter les objets encore « absents du catalogue » avec leur identifiant.
 2. **DPS sous le niveau 60, décision ouverte.** La référence ne simule que le niveau 60. Un modèle par niveau demanderait des combats réels à plusieurs niveaux pour être validé. Voir [F5](docs/F5.md).
-3. **Mailles et plaques.** Relever en jeu le niveau d’apprentissage dans Forever, puis remplacer « Armure à vérifier » par une restriction.
+3. **Mailles et plaques.** Une réponse positive de `C_PlayerInfo.CanUseItem` retire « Armure à vérifier ». Contrôler en jeu ce que signifie un refus avant de l’utiliser comme restriction.
 4. **Essai général sur le client Forever.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier les infobulles natives, la lisibilité et la fluidité de Tenue avec la banque ouverte. Dans Bilan, comparer les dégâts personnels et ceux du familier au compteur Blizzard. Vérifier les valeurs protégées et les identifiants de session après deux combats rapprochés.
 5. **Chasseur hybride.** L’écart atteint +2,05 % sur cinq cibles et +1,81 % sur huit. À une cible sur 45 s, il passe à +0,95 % avec le délai d’armement du Piège d’immolation et la prise en compte des derniers tirs en vol. Contrôler aussi Précision sur 45 s (−1,09 %).
 6. **Chasseur mêlée.** L’écart à deux cibles est de −0,95 %. À huit, DeltaSim lance 1,565 Salve en moyenne sur 1 000 combats, contre 35 Salves sur 24 traces supplémentaires de WoWSims. Étendre cet échantillon avant de conclure sur la fréquence de la seconde Salve. Vérifier la hâte des sorts pendant la canalisation. Rejouer `python tests/multi_check.py --profile sv_melee --samples 1000 --details`.
@@ -67,7 +69,7 @@ Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à m
 11. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
 12. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
 13. **[C3 · Effets encore partiels](docs/C3.md).** Sur les 59 objets initiaux, 11 ont désormais un modèle intégré et 23 sont hors rotation. [25 objets et Grand Crusader](Effets-a-verifier.csv) nécessitent encore des mesures. Chercher en priorité la fréquence par main de Grand Crusader et des armes, puis les dégâts des neuf invocations et les six mécanismes inconnus.
-14. **Ensuite** viennent les améliorations oubliées à la montée de niveau (0.21) et l’enregistrement local des combats de progression (0.22), après un retour de jeu. Plus tard, les traductions, puis le Guerrier et le Mage, la stabilisation et la diffusion (1.0).
+14. **Ensuite** vient l’enregistrement local des combats de progression (0.22). La diffusion sur CurseForge est repoussée ([conditions](docs/CURSEFORGE.md)). Plus tard, les traductions, puis le Guerrier et le Mage, la stabilisation et la diffusion (1.0).
 <!-- taches:fin -->
 
 ## Reprendre le travail

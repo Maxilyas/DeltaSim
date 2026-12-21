@@ -1,6 +1,7 @@
--- The small window beside the quest giver. Presentation only, see Quests.lua.
+-- The two small lists: quest rewards (Quests.lua) and pieces to wear (Reminders.lua).
+-- Presentation only.
 local S,M=DeltaSim,DeltaSimProfiles
-local Q,V,T=S.quests,S.verdict,S.text
+local Q,R,V,T=S.quests,S.reminders,S.verdict,S.text
 local tones=S.tones
 local line,night,panel,inset,fg,dim,aqua="283D56","081120","0E1B2E","162941","F0F6FF","A4BCD3","61EFDC"
 local W,ROW=428,50
@@ -10,21 +11,21 @@ local simTone={gain="gain",loss="loss",equal="equal"}
 -- Label, tone and second line of one choice.
 local function length(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
 -- What fits after the slot name: numbers that count first, then the others, then how many are left.
-local function summary(row)
+local function summary(row,room)
  local text,used,left=M.slotNames[row.slot],length(M.slotNames[row.slot]),#row.facts
  for pass=1,2 do
   for _,fact in ipairs(row.facts) do
    if ((fact.neutral or not fact.delta) and 2 or 1)==pass then
     local cell=S.facts.cell(fact)
     local size=length(cell.text)+3
-    if used+size>46 then return text.."   +"..left end
+    if used+size>(room or 46) then return text.."   +"..left end
     text=text.."   |cff"..tones[cell.tone]:lower()..cell.text.."|r";used=used+size;left=left-1
    end
   end
  end
  return text
 end
-local function describe(e)
+local function describe(e,room)
  if e.loading then return T("quest.loading"),"closed","" end
  if e.kind=="other" then return T("quest.other"),"closed","" end
  if e.usable==false and not e.later then return T("quest.unusable"),"closed",e.item and M.slotNames[e.item.slots[1]] or "" end
@@ -36,7 +37,7 @@ local function describe(e)
  if row.facts then
   label=e.later and T("view.required",e.required) or V.reading(row)
   tone=e.later and "later" or row.direction or row.open=="aside" and "equal" or "mixed"
-  parts[1]=summary(row)
+  parts[1]=summary(row,room)
  elseif row.delta then
   label=V.amount(row)
   tone=row.partial and "mixed" or simTone[row.direction] or "mixed"
@@ -46,7 +47,7 @@ local function describe(e)
  return label,tone,table.concat(parts,"   ")
 end
 local function tip(e)
- local lines={e.name or "",T("quest.click")}
+ local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T("quest.click")}
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=V.amount(one)
@@ -107,4 +108,43 @@ local function view(ui,entries)
  ui.txt(15,y,more and W-190 or W-30,41,T(Q.refining() and "quest.refining" or "quest.foot"),dim,12)
  if more and not Q.refining() then ui.btn(W-165,y+6,152,29,T("quest.refine"),Q.refine,true,T("quest.refineTip")) end
 end
+R.width=W
+function R.height(n) return 88+math.min(n,R.limit)*ROW+42 end
+local function reminders(ui,rows)
+ local shown=math.min(#rows,R.limit)
+ local h=R.height(#rows)
+ local total,new=R.counts()
+ ui.box(0,0,W,h,line);ui.box(1,1,W-2,h-2,night)
+ ui.art("strip",1,1,W-2,42);ui.art("run",1,1,W-2,2)
+ ui.art("tab2",14,12,22,22,aqua)
+ ui.txt(43,5,300,34,T("remind.title"),fg,15)
+ ui.btn(W-44,9,31,26,"×",R.close,nil,T("remind.closeTip"))
+ ui.box(13,48,W-26,34,inset)
+ local head=new>0 and T(new>1 and "remind.levels" or "remind.level",S.live.level,new) or T(total>1 and "remind.many" or "remind.one",total)
+ local old=new>0 and total-new or 0
+ ui.txt(23,48,old>0 and 236 or W-46,34,head,tones.gain,15)
+ if old>0 then ui.txt(260,48,W-283,34,T(old>1 and "remind.olds" or "remind.old",old),dim,13,"RIGHT") end
+ for j=1,shown do
+  local e=rows[j]
+  local y=88+(j-1)*ROW
+  local label,color,second=describe(e,33)
+  local w=W-26-30
+  ui.box(13,y,w,ROW-4,e.new and "133344" or panel)
+  if e.new then ui.box(13,y,3,ROW-4,aqua) end
+  ui.icon(22,y+6,34,{id=e.id,icon=e.item.info.icon})
+  local wide=150
+  ui.txt(66,y+2,w-60-wide,23,short(e.name or "…",math.floor((w-60-wide)/7.6)),ui.qcolor[e.quality] or fg,14)
+  ui.txt(13+w-6-wide,y+2,wide,23,label,tones[color] or dim,13,"RIGHT")
+  ui.txt(66,y+23,w-60-92,20,second,dim,12)
+  ui.txt(13+w-6-90,y+23,90,20,short(e.place,13),dim,12,"RIGHT")
+  local text=tip(e)
+  local area=ui.hit(13,y,w,ROW-4,function() R.open(e) end,text,e.id,e.row.slot)
+  area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$"))
+  ui.btn(W-39,y+10,26,26,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
+ end
+ local y=88+shown*ROW
+ ui.box(1,y,W-2,41,panel)
+ ui.txt(15,y,W-30,41,#rows>shown and T("remind.more",#rows-shown) or T("remind.foot"),dim,12)
+end
+function S.reminderLayout(rows) return S.compose(function(ui) reminders(ui,rows) end) end
 function S.questLayout(entries) return S.compose(function(ui) view(ui,entries) end) end

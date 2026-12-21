@@ -7,9 +7,9 @@
 | Langue de l’interface | Français |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · exemples de simulation, chiffres du [banc d’essai](../tests/loot_comparison.json) |
-| Archive | `DeltaSim-0.20.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.21.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.20.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.21.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -20,6 +20,7 @@ Is this item an upgrade? Compare gear and loot in WoW Forever, from your first d
 **Is this drop an upgrade?** DeltaSim answers on the item tooltip for your Rogue, Hunter or Paladin, without leaving the game. The interface is in French.
 
 - **Levels 1 to 59.** See what changes against the piece you wear: weapon damage, stats, armor and required level. The Progression page shows where to find better gear within your reach. No DPS is claimed, because the reference simulator only covers level 60.
+- **Level ups.** Pieces you already own are named the moment they become wearable and better than yours.
 - **Quest rewards.** Choices are compared side by side next to the quest giver. If nothing helps you, the best vendor price is shown.
 - **Level 60.** See the simulated DPS gain or loss with its margin of error.
 
@@ -43,6 +44,12 @@ Ouvre **`/dsim`** hors combat. Essaie **`/dsim tenue`** pour les combinaisons de
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les réglages repartent de zéro. Les résultats restent des estimations. Les effets qui demandent encore des mesures sont signalés dans l’interface.
 
+## Changelog · 0.21.0
+
+- Level-up reminder: owned pieces that become wearable and beat the ones you wear, from your bags and the last known content of your bank.
+- One chat line at login when a better piece was forgotten.
+- Mail and plate warnings disappear when the game confirms that your character can wear them.
+
 ## Changelog · 0.20.0
 
 - Quest reward choices are compared next to the quest giver, before and at level 60. DeltaSim never selects a reward.
@@ -61,6 +68,8 @@ Ouvre **`/dsim`** hors combat. Essaie **`/dsim tenue`** pour les combinaisons de
 - Improved Hunter projectile and trap timing. Updated weapon comparison tooltips and added elapsed simulation time.
 
 ## Avant envoi · notes pour la maintenance
+
+**Projet repoussé le 21 décembre 2026.** Reprendre après des essais en jeu. Restent à faire : retirer ou remplacer les composants d’enchantement (point 2), par exemple avec `C_TradeSkillUI.GetRecipeSchematic`, et traduire l’interface en anglais.
 
 1. Vérifier la [politique de modération](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies) pour le nom, l’avatar et la présentation bilingue. Utiliser les textes Summary et Description ci-dessus. Choisir la branche et les versions de jeu proposées par le portail uniquement si elles correspondent au client Forever testé. Vérifier le [nom du dossier et du manifeste](https://support.curseforge.com/support/solutions/articles/9000209856-multi-toc-for-world-of-warcraft-addons).
 2. Conserver les crédits de WoWSims. Les quantités numériques des recettes d’enchantement ont été relevées dans NaowhForever ProfessionsData. Confirmer les conditions de réutilisation de cette source avant diffusion publique ou régénérer les quantités depuis une source autorisée. Aucun fichier de cet addon n’est embarqué. Vérifier les liens publics avant de les ajouter à la fiche.
