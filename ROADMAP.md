@@ -19,7 +19,7 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 
 - `v0.13.0` reproduit le contenu de l’archive installée, avec ses données et son rapport. Les outils de développement et les jeux de tests entrent dans le dépôt au chantier suivant.
 - Sur 28 références Voleur, 35 Chasseur et 13 Paladin, écarts absolus moyens respectifs de 0,55 %, 1,12 % et 2,37 %. Deux défauts à isoler concernent le choix des rangs économiques du Chasseur et les dégâts du Paladin après retrait du torse. Les 21 tests de changements de pièces des classes à mana avaient le bon signe.
-- Conserver le dossier technique `RogueSim`, le manifeste `RogueSim.toc` et la variable `RogueSimDB`. Le jeu retrouve ainsi ses sauvegardes sans déplacement de fichiers WTF. Le titre affiché est DeltaSim. Une seule copie de l’addon doit être installée.
+- Jusqu’à la 0.18.1, le dossier technique `RogueSim` et la sauvegarde `RogueSimDB` étaient conservés. Depuis la 0.18.2, le dossier est `DeltaSim`, le manifeste `DeltaSim.toc` et la sauvegarde `DeltaSimDB`. Garder une seule installation active.
 - Reprendre le développement à partir du dernier commit de main. Lire d’abord [ETAT.md](ETAT.md), puis README.md, VALIDATION.md, les tests et le journal ci-dessous. Maintenir à chaque livraison les limites, la révision de référence, les tests exécutés et les tâches ouvertes.
 
 ## Journal
@@ -223,7 +223,13 @@ Les moyennes à une cible du Voleur et du Paladin restent à 0,24 % et 0,38 %. L
 
 Le chevauchement de Deathbringer a été reproduit en jeu avec la 0.18.1. La 0.18.2 limite la comparaison à l’emplacement retenu et ajoute la durée du calcul au résumé. Les tests de la fiche, du guide, des sacs et du butin couvrent les comparaisons natives et les objets non chargés. Voir le [banc d’essai](docs/C3.md#réactivité-hors-jeu) pour les six mesures de réactivité.
 
-La validation locale et le contrôle de restauration ont réussi. L’installation en jeu est différée tant que le client est ouvert. Le ZIP contient 95 fichiers dont 20 changent. Son SHA-256 est `64fba96457359ff64aced973f0900595c8b8b2d8b798b609f73040339b71a5c3`.
+### 21 décembre 2026 • distribution native DeltaSim 0.18.2
+
+La [PR 8](https://github.com/Maxilyas/DeltaSim/pull/8) réunit C3 et la nouvelle identité. Cette livraison remplace la préversion C3 de même numéro. Le ZIP final contient un dossier unique `DeltaSim`, un manifeste de même nom, 36 modules Lua, 53 textures et la licence. Le [guide détaillé](docs/GUIDE.md) et les contrôles restent dans le dépôt. Le [README](README.md) présente trois exemples issus des tests, avec un [logo et une fiche bilingue](docs/CURSEFORGE.md) pour une future publication.
+
+Les commandes sont `/dsim` et `/deltasim`. La sauvegarde `DeltaSimDB` est indépendante. L’ancien événement de chargement est ignoré et les fichiers du compte restent intacts. Le contrôle automatisé vérifie aussi l’installation vierge, le passage depuis les deux noms de dossier, le refus d’une copie modifiée, le jeu ouvert et la restauration après une interruption. La nouvelle identité ne modifie aucun résultat des séries de référence. Le contrôle manuel sur le client Forever reste à réaliser après la fermeture du jeu.
+
+Le SHA-256 de `DeltaSim-0.18.2.zip` est `9316652edbf59bb8166b4506f77da6feefa55d927497cdb5ea7b6249d543f159`. Les 91 fichiers sont identiques aux sources de la livraison.
 
 ### Tâches ouvertes
 

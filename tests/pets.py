@@ -5,8 +5,8 @@ import modules
 
 vm=modules.load("HUNTER")
 g=vm.globals()
-module=g.RogueSimClasses.active
-M=g.RogueSimProfiles
+module=g.DeltaSimClasses.active
+M=g.DeltaSimProfiles
 data=json.loads(Path("tests/pet_refs.json").read_text(encoding="utf-8"))
 assert len(data)==19 and set(module.families.keys())=={x['Pet'] for x in data}
 rows=[]
@@ -16,7 +16,7 @@ for x in data:
     b=M.preset(3,True,"Human")
     b.options.pet=key
     p=M.build(b,vm.table_from({'duration':180,'durationVariation':0}))
-    r=g.RogueSimEngine.Run(p,n,12345)
+    r=g.DeltaSimEngine.Run(p,n,12345)
     pet_names={'Pet Attack'}|{a.name for a in module.petSkills.values()}
     native=sum(v[1] for k,v in x['Actions'].items() if '/' in k and not k.startswith('Hawk '))
     lua=sum(v.dps for k,v in r.abilities.items() if k in pet_names)

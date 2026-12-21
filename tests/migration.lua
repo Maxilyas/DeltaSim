@@ -1,13 +1,13 @@
-local S,M=RogueSim,RogueSimProfiles
-S.frame:Hide();SlashCmdList.ROGUESIM("")
+local S,M=DeltaSim,DeltaSimProfiles
+S.frame:Hide();SlashCmdList.DELTASIM("")
 assert(S.busy)
 while advance() do end
-assert(S.results and S.results.iterations==RogueSimDB.iterations)
+assert(S.results and S.results.iterations==DeltaSimDB.iterations)
 local old=M.preset(2,false)
 local earlier=M.preset(4,true)
 local key=UnitGUID("player")
-local state={talentString=RogueSimPresets[3].code,project=M.copy(old),saved={earlier},current={buffs={},stones={},consumes={}},shared=false}
-RogueSimDB.characters[key]=state
+local state={talentString=DeltaSimPresets[3].code,project=M.copy(old),saved={earlier},current={buffs={},stones={},consumes={}},shared=false}
+DeltaSimDB.characters[key]=state
 S.snapshot=nil;S.previous=nil
 assert(S.read())
 local active=state.sheet
@@ -29,7 +29,7 @@ assert(M.equip(active,16,19019));S.changed()
 assert(not S.live.buffs.windfuryTotem)
 S.restore();assert(S.sheet.gear[16]==S.live.gear[16] and S.sheet.stones[16]==18262)
 S.undo();assert(S.sheet.gear[16]==19019 and not next(S.sheet.buffs))
-SlashCmdList.ROGUESIM("reset");assert(S.sheet.gear[16]==S.live.gear[16])
+SlashCmdList.DELTASIM("reset");assert(S.sheet.gear[16]==S.live.gear[16])
 local get=GetInventoryItemID
 local link=GetInventoryItemLink
 GetInventoryItemID=function(w,s) if s==16 then return 19019 end return get(w,s) end

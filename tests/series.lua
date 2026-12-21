@@ -1,5 +1,5 @@
-local S,M,E=RogueSim,RogueSimProfiles,RogueSimEngine
-RogueSimDB.iterations=60
+local S,M,E=DeltaSim,DeltaSimProfiles,DeltaSimEngine
+DeltaSimDB.iterations=60
 S.newSeed()
 local calls=0
 local old=E.RunIteration

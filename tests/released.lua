@@ -1,13 +1,13 @@
-local S,M,db,D=RogueSim,RogueSimProfiles,RogueSimCatalog,RogueSimSources
+local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
 local P,I,J=S.planner,S.insights,S.journal
 local equipped=M.preset(3,true)
 equipped.ench[3]=nil
 function GetInventoryItemID(unit,slot) return equipped.gear[slot] end
 function GetInventoryItemLink(unit,slot) if equipped.gear[slot] then return mockItem(equipped.gear[slot],equipped.ench[slot]) end end
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
 d.duration=15;d.durationVariation=0;d.iterations=18
-d.talentString=RogueSimPresets[3].code
+d.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local function finish()
  mockDrain(40000)

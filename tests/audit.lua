@@ -1,4 +1,4 @@
-local db,M,E=RogueSimCatalog,RogueSimProfiles,RogueSimEngine
+local db,M,E=DeltaSimCatalog,DeltaSimProfiles,DeltaSimEngine
 local function run(b,t,duration)
  local p=M.build(b,{target=t,duration=duration or 5,durationVariation=0})
  assert(not p.error,p.error)
@@ -15,21 +15,21 @@ for id,v in pairs(db.items) do
  b.gear[11],b.gear[12],b.gear[13],b.gear[14]=nil,nil,nil,nil
  b.ench={}
  if slot==16 or slot==17 then b.gear[16],b.gear[17]=nil,nil end
- if slot==17 then b.gear[16]=RogueSimPresets[3].gear[16] end
+ if slot==17 then b.gear[16]=DeltaSimPresets[3].gear[16] end
  assert(M.equip(b,slot,id))
  if v.suffix then
   for _,sid in pairs(v.suffix) do
    assert(db.suffixes[sid],tostring(id).." suffix "..sid)
    assert(v.points,id)
    local link="item:"..id.."::::::::60:1485::1:2:999999:"..sid..":1:28:5239:::::"
-   assert(select(3,RogueSimCharacter.LinkParts(link))==sid,link)
+   assert(select(3,DeltaSimCharacter.LinkParts(link))==sid,link)
    b.suffix[slot]=sid
    assert(M.build(b).ap>0)
    suffix=suffix+1
   end
  end
- local r,p=run(b,nil,RogueSimItems.items[id] and 90 or 3)
- if RogueSimItems.items[id] then procs=procs+1 end
+ local r,p=run(b,nil,DeltaSimItems.items[id] and 90 or 3)
+ if DeltaSimItems.items[id] then procs=procs+1 end
  if M.partialItem(id) then
   local found=false
   for _,w in ipairs(p.warnings) do if w:find(v.name.." · ",1,true)==1 then found=true;break end end
@@ -89,7 +89,7 @@ for _,race in ipairs(M.races) do
  for mob=1,8 do run(M.preset(7,true,race),{mob=mob},60) end
 end
 local total=0
-for _,tree in ipairs(RogueSimData.talentTrees) do
+for _,tree in ipairs(DeltaSimData.talentTrees) do
  for _,node in ipairs(tree.talents) do
   local p=M.preset(1,false)
   p.talents={[node.key]=node.max}

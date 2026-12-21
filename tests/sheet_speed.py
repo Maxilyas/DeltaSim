@@ -9,7 +9,7 @@ def run(legacy):
     def read(name):
         return (archive.read("RogueSim/"+name) if archive else (Path("RogueSim")/name).read_bytes()).decode('utf-8-sig')
     l=LuaRuntime(unpack_returned_tuples=True)
-    l.execute(Path('tests/mock.lua').read_text(encoding="utf-8-sig"))
+    l.execute(Path('tests/mock.lua').read_text(encoding="utf-8-sig").replace('DeltaSim','RogueSim').replace('DELTASIM','ROGUESIM'))
     for name in read('RogueSim.toc').splitlines():
         if name.endswith('.lua'):l.execute(read(name),name=name)
     l.execute('''

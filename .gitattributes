@@ -5,3 +5,4 @@
 *.md diff
 *.tga binary
 *.png binary
+*.gif binary

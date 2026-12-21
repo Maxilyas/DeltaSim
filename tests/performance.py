@@ -7,7 +7,7 @@ def load(original):
     l=LuaRuntime(unpack_returned_tuples=True)
     z=zipfile.ZipFile("RogueSim-0.3.0.zip") if original else zipfile.ZipFile("RogueSim-0.4.0.zip")
     def read(f):return (z.read(f) if z else Path(f).read_bytes()).decode('utf-8-sig')
-    l.execute(Path('tests/mock.lua').read_text(encoding="utf-8-sig"))
+    l.execute(Path('tests/mock.lua').read_text(encoding="utf-8-sig").replace('DeltaSim','RogueSim').replace('DELTASIM','ROGUESIM'))
     for f in read("RogueSim/RogueSim.toc").splitlines():
         if f.endswith(".lua"):l.execute(read("RogueSim/"+f),name=f)
     l.execute("""

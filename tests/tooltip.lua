@@ -1,5 +1,5 @@
 local function findModel() for _,f in ipairs(mockFrames) do if f.kind=="DressUpModel" then return f end end end
-local S,M=RogueSim,RogueSimProfiles
+local S,M=DeltaSim,DeltaSimProfiles
 S.restore()
 clickAt(190,566);assert(S.tab==1 and S.editSlot)
 local original=S.live.gear[16]
@@ -80,10 +80,10 @@ local function checkPair(slot,id)
 end
 -- Repeat the complete bag → try on → character hover sequence for two-slot items.
 S.editSlot=nil
-local oldDuration=RogueSimDB.duration
-RogueSimDB.duration=15
+local oldDuration=DeltaSimDB.duration
+DeltaSimDB.duration=15
 for _,case in ipairs({{1,1,16},{1,2,17},{2,2,12},{4,1,13}}) do
- SlashCmdList.ROGUESIM("sacs")
+ SlashCmdList.DELTASIM("sacs")
  local item=S.loot.bags[case[1]]
  clickAt(100,233+(case[1]-1)*51);mockFinish()
  clickAt(928,350+(case[2]-1)*73);mockFinish()
@@ -96,7 +96,7 @@ for _,case in ipairs({{1,1,16},{1,2,17},{2,2,12},{4,1,13}}) do
  end
  width=1920;S.undo();S.Draw()
 end
-RogueSimDB.duration=oldDuration
+DeltaSimDB.duration=oldDuration
 S.restore();S.Draw()
 clickAt(190,566)
 local f=find(function(b)return b.inventory==16 end)
@@ -142,7 +142,7 @@ S.mode=2;S.Draw()
 f=find(function(b)return b.spellID and not b.itemID end)
 f.scripts.OnEnter(f);assert(GameTooltip.spell==f.spellID);f.scripts.OnLeave(f)
 S.tab=4;S.Draw()
-f=find(function(b)return b.itemID and RogueSimCatalog.consumes[b.itemID] and not RogueSimCatalog.items[b.itemID] end)
+f=find(function(b)return b.itemID and DeltaSimCatalog.consumes[b.itemID] and not DeltaSimCatalog.items[b.itemID] end)
 f.scripts.OnEnter(f);assert(GameTooltip.id==f.itemID);f.scripts.OnLeave(f)
 CreateFrame=create;UIParent.GetWidth=oldWidth;UIParent.GetEffectiveScale=nil
 C_Item=nil;GameTooltip=nil;ShoppingTooltip1=nil;ShoppingTooltip2=nil;C_Container=nil

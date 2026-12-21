@@ -1,13 +1,13 @@
-local S,M,db=RogueSim,RogueSimProfiles,RogueSimCatalog
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local P,I,J=S.planner,S.insights,S.journal
 local equipped=M.preset(3,true)
 equipped.ench[16]=803
 function GetInventoryItemID(unit,slot) return equipped.gear[slot] end
 function GetInventoryItemLink(unit,slot) if equipped.gear[slot] then return mockItem(equipped.gear[slot],equipped.ench[slot]) end end
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
 d.duration=15;d.durationVariation=0;d.iterations=60
-d.talentString=RogueSimPresets[3].code
+d.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local function finish()
  mockDrain(40000)
@@ -18,7 +18,7 @@ for _,e in ipairs(db.enchants) do
  assert(e.apply and e.apply>0 and e.phase and e.icon)
  if e.id==2564 then seen[e.apply]=e end
 end
-assert(seen[25080].phase==RogueSimSources.release.unknown and seen[23800].phase==1)
+assert(seen[25080].phase==DeltaSimSources.release.unknown and seen[23800].phase==1)
 local keys={}
 Auctionator={API={v1={GetAuctionPriceByItemID=function(_,id) keys[id]=true;return 10000 end}}}
 local a=I.cost(seen[25080]);local gloves=keys
@@ -35,9 +35,9 @@ assert(P.zoneText=="onyxia")
 clickAt(677,280);assert(P.zone==2159 and not P.picker)
 P.query="17068";P.run();finish();assert(#P.rows>0)
 clickAt(87,389);assert(P.picker=="phase")
-clickAt(575,375);assert(P.phase==RogueSimSources.release.current and not P.picker)
+clickAt(575,375);assert(P.phase==DeltaSimSources.release.current and not P.picker)
 clickAt(87,389);clickAt(816,375);assert(P.phase==0)
-clickAt(87,389,"RightButton");assert(P.phase==RogueSimSources.release.current)
+clickAt(87,389,"RightButton");assert(P.phase==DeltaSimSources.release.current)
 clickAt(77,318);clickAt(310,306)
 assert(P.source==2 and P.zone==2159)
 clickAt(70,354);clickAt(932,181);assert(not P.picker and P.zone==2159)
@@ -83,7 +83,7 @@ end
 local proposal=hover(462,219)
 assert(proposal.spellID==20034 and textures[20034] and not textures[20007] and t.spell==20034)
 assert(t:NumLines()==1 and t.texts[1]=="Native recipe")
-hover(270,219);assert(RogueSimPreviewTooltip.slot==16)
+hover(270,219);assert(DeltaSimPreviewTooltip.slot==16)
 hover(686,219);assert(t.texts[1]:find("Composants") and not t.texts[1]:find("combats"))
 hover(778,219);assert(t.texts[1]:find("combats") and not t.texts[1]:find("Composants"))
 -- Long labels use the real product, recipe or sword tooltip. An unloaded item
@@ -110,16 +110,16 @@ local bonus=J.bonus(P.rows[1].ench)
 assert(t.texts[#t.texts]==bonus and bonus:find("+3 Intelligence",1,true))
 P.open(5);P.query="278224";P.run();finish()
 local sword=hover(367,263)
-assert(sword.itemID==278224 and RogueSimPreviewTooltip.item==278224)
-assert(sword.slot==P.rows[1].best.slot and RogueSimWornTooltip.slot==sword.slot)
-assert(RogueSimPreviewTooltip.supportsItemComparison==false)
+assert(sword.itemID==278224 and DeltaSimPreviewTooltip.item==278224)
+assert(sword.slot==P.rows[1].best.slot and DeltaSimWornTooltip.slot==sword.slot)
+assert(DeltaSimPreviewTooltip.supportsItemComparison==false)
 C_Item={IsItemDataCachedByID=function() return false end}
 hover(367,263)
-assert(RogueSimPreviewTooltip.texts[1]:find(db.items[278224].name,1,true))
+assert(DeltaSimPreviewTooltip.texts[1]:find(db.items[278224].name,1,true))
 C_Item=oldItems
 GameTooltip=old;C_Spell=nil;UIParent.GetEffectiveScale=nil
 local before=M.copy(S.sheet)
-SlashCmdList.ROGUESIM("modeles");finish()
+SlashCmdList.DELTASIM("modeles");finish()
 assert(S.buildView and #S.buildRows==7 and S.builds.n==60 and not S.builds.partial and S.same(S.sheet,before))
 local n,prev=0,math.huge
 for _,v in ipairs(S.buildRows) do
@@ -132,5 +132,5 @@ local chosen=S.buildRows[1]
 S.builds.choose(chosen.index)
 assert(S.tab==3 and S.same(before.gear,S.sheet.gear) and S.same(before.poisons,S.sheet.poisons))
 assert(S.same(S.sheet.talents,M.preset(chosen.index,true).talents))
-assert(math.abs(RogueSimEngine.Run(S.profile(),60,S.seed).dps-chosen.dps)<.00001)
+assert(math.abs(DeltaSimEngine.Run(S.profile(),60,S.seed).dps-chosen.dps)<.00001)
 print("Journal: list filters, zone navigation, separate native enchant and cost tooltips, recipe phases, all compatible talent models OK")

@@ -29,6 +29,6 @@ function mockStep()
 end
 function mockFinish()
  local n=0
- while RogueSim.busy do n=n+1;assert(n<16000);advance() end
- assert(not RogueSim.rollError and not RogueSim.lastDrawError,RogueSim.rollError or RogueSim.lastDrawError)
+ while DeltaSim.busy do n=n+1;assert(n<16000);advance() end
+ assert(not DeltaSim.rollError and not DeltaSim.lastDrawError,DeltaSim.rollError or DeltaSim.lastDrawError)
 end

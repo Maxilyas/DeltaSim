@@ -9,8 +9,8 @@ def compare(n):
     rows=[];base={}
     for token in ("HUNTER","PALADIN"):
         vm=modules.load(token);g=vm.globals()
-        M,E=g.RogueSimProfiles,g.RogueSimEngine
-        presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+        M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+        presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
         for x in data:
             if bool(x["Pet"])!=(token=="HUNTER"):continue
             tier=x["GearName"];variant=tier not in ("pre","bis")

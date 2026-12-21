@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image,ImageDraw
 import math
-folder=Path(__file__).resolve().parents[1]/'RogueSim'/'Art'
+folder=Path(__file__).resolve().parents[1]/'DeltaSim'/'Art'
 folder.mkdir(exist_ok=True)
 def save(im,name):
     im.save(folder/(name+'.tga'))

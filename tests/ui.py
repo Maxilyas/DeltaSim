@@ -9,14 +9,14 @@ if '--zip' in sys.argv:
     archive=zipfile.ZipFile(sys.argv[sys.argv.index('--zip')+1])
     assert archive.testzip() is None
 def read(f):
-    if archive and f.startswith('RogueSim/'):
+    if archive and f.startswith('DeltaSim/'):
         return archive.read(f).decode('utf-8-sig')
     return Path(f).read_text(encoding="utf-8-sig")
 def source(f):
     l.execute(read(f),name=str(f))
 def test_runtime():
     vm=LuaRuntime(unpack_returned_tuples=True)
-    scripts=["tests/mock.lua"]+["RogueSim/"+f for f in read("RogueSim/RogueSim.toc").splitlines() if f.endswith(".lua")]
+    scripts=["tests/mock.lua"]+["DeltaSim/"+f for f in read("DeltaSim/DeltaSim.toc").splitlines() if f.endswith(".lua")]
     for path in scripts+["tests/loot_mock.lua","tests/auto_mock.lua"]:
         vm.execute(read(path),name=path)
     return vm
@@ -26,21 +26,21 @@ def auto_tests(test='auto'):
 def memo_tests():
     def login(data="{}", changed=False):
         vm=test_runtime()
-        vm.globals().RogueSimDB=vm.execute("return "+data)
+        vm.globals().DeltaSimDB=vm.execute("return "+data)
         vm.globals().changeTarget=changed
         vm.globals().reloaded=data!="{}"
         vm.execute("""
 mockBags[0]={mockItem(8250)}
 if reloaded then function time() return 77543 end end
 calls=0
-local run=RogueSimEngine.RunIteration
-RogueSimEngine.RunIteration=function(...) calls=calls+1;return run(...) end
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
-d.duration=15;d.durationVariation=0;d.talentString=RogueSimPresets[3].code
+local run=DeltaSimEngine.RunIteration
+DeltaSimEngine.RunIteration=function(...) calls=calls+1;return run(...) end
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+d.duration=15;d.durationVariation=0;d.talentString=DeltaSimPresets[3].code
 if changeTarget then d.target.armor=d.target.armor+300 end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-local S=RogueSim
+local S=DeltaSim
 if reloaded then assert(S.insights.has(8250)) else S.insights.toggle(8250) end
 assert(S.auto.done==1)
 bagCalls=calls
@@ -49,7 +49,7 @@ P.open(1)
 if reloaded then
  assert(S.state.showUnreleased and P.phase==0)
 else
- assert(not S.state.showUnreleased and P.phase==RogueSimSources.release.current)
+ assert(not S.state.showUnreleased and P.phase==DeltaSimSources.release.current)
  S.journal.select("phase",0)
 end
 P.query="8250";P.availability=0;P.run();mockDrain()
@@ -70,24 +70,24 @@ end
 """)
         return vm
     first=login()
-    saved=first.eval("serialize(RogueSimDB)")
+    saved=first.eval("serialize(DeltaSimDB)")
     assert first.globals().calls>first.globals().bagCalls>0
-    assert first.eval('RogueSim.state.wishes[8250]')
+    assert first.eval('DeltaSim.state.wishes[8250]')
     again=login(saved)
     assert again.globals().calls==0,(again.globals().bagCalls,again.globals().calls)
-    assert again.eval("RogueSim.seed")==first.eval("RogueSim.seed")
+    assert again.eval("DeltaSim.seed")==first.eval("DeltaSim.seed")
     changed=login(saved,True)
     assert changed.globals().calls>changed.globals().bagCalls>0
     print("SavedVariables round trip OK, cold / warm / different target iterations",first.globals().calls,again.globals().calls,changed.globals().calls, flush=True)
 source('tests/mock.lua')
-for f in read("RogueSim/RogueSim.toc").splitlines():
-    if f.endswith(".lua"):source("RogueSim/"+f)
+for f in read("DeltaSim/DeltaSim.toc").splitlines():
+    if f.endswith(".lua"):source("DeltaSim/"+f)
 g=l.globals()
 if __name__=="__main__" and "--audit" in sys.argv:
     source("tests/loot_mock.lua")
     source("tests/loot_cold.lua")
 g.initMock()
-s=g.RogueSim
+s=g.DeltaSim
 def layout(tab):
     s.tab=tab;s.Draw()
     assert not s.drawing and not s.lastDrawError,s.lastDrawError
@@ -119,13 +119,13 @@ def draw(tab,filename=None,roll=False,strict=False):
         if v.k in ('art','model','decal'):
             from PIL import ImageChops
             from io import BytesIO
-            f='RogueSim/Art/'+(v.asset or 'shadow')+'.tga'
+            f='DeltaSim/Art/'+(v.asset or 'shadow')+'.tga'
             tex=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA').resize((max(1,round(w)),round(h)),Image.Resampling.LANCZOS)
             if v.color:tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,"#"+v.color))
             img.paste(tex,(round(x),round(y)),tex)
         if v.k in ('icon','mini'):
             from glyphs import glyph
-            entry=g.RogueSimCatalog['items'][v.item] if v.item else None
+            entry=g.DeltaSimCatalog['items'][v.item] if v.item else None
             img.paste(glyph(w,entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim), (x,y))
         if v.k not in ('label','input'):continue
         color='#'+(v.color or 'F2F4F7')
@@ -153,7 +153,7 @@ def draw(tab,filename=None,roll=False,strict=False):
         candidate=next(v for v in layout(tab) if v.k=="hit" and v.x==557 and v.item==19019)
         p.rectangle((candidate.x,candidate.y,candidate.x+candidate.w-1,candidate.y+candidate.h-1),outline='#5DF2DC',width=2)
         for i,key in enumerate((s.live.gear[16],candidate.item)):
-            item=g.RogueSimCatalog['items'][key]
+            item=g.DeltaSimCatalog['items'][key]
             x,y=13+i*271,310
             accent=['#B3A3FF','#56F2DC'][i]
             p.rounded_rectangle((x,y,x+263,y+157),5,'#050B16',outline=accent,width=1)
@@ -188,10 +188,10 @@ def draw_auto_tooltips(sets=False):
     p.text((25,16),"APERÇU HORS JEU    /    "+title,font=font(14,True),fill="#8FECE3")
     for x,index in ([(24,10),(490,9)] if sets else [(24,2),(432,6)]):
         if sets:
-            b=g.RogueSimProfiles.preset(3,True)
-            assert g.RogueSimProfiles.equip(b,9,278977)
+            b=g.DeltaSimProfiles.preset(3,True)
+            assert g.DeltaSimProfiles.equip(b,9,278977)
             b.ench[9]=None
-            if index==10:assert g.RogueSimProfiles.equip(b,10,226828)
+            if index==10:assert g.DeltaSimProfiles.equip(b,10,226828)
             b.level=60
             s.live=b
             s.changed()
@@ -227,7 +227,7 @@ def draw_auto_tooltips(sets=False):
     img.save("apercus/ensembles.png" if sets else "apercus/survol-auto.png")
 def render():
     g.initMock()
-    g.RogueSimDB.iterations=200
+    g.DeltaSimDB.iterations=200
     s.restore();s.message=None;s.previous=None;s.only=False
     draw(1,"accueil")
     def click_label(text):
@@ -260,31 +260,31 @@ def render():
     draw(1,"resume")
     for i in range(2,7):draw(i)
     g.initMock()
-    g.RogueSimDB.target=g.RogueSimProfiles.copy(g.RogueSimProfiles.target)
-    g.RogueSimDB.duration=180
-    g.RogueSimDB.durationVariation=0
-    eranikus=g.RogueSimProfiles.preset(3,True)
-    assert g.RogueSimProfiles.equip(eranikus,13,10455)
+    g.DeltaSimDB.target=g.DeltaSimProfiles.copy(g.DeltaSimProfiles.target)
+    g.DeltaSimDB.duration=180
+    g.DeltaSimDB.durationVariation=0
+    eranikus=g.DeltaSimProfiles.preset(3,True)
+    assert g.DeltaSimProfiles.equip(eranikus,13,10455)
     s.replace(eranikus)
     s.last=None
     s.chart=1
     s.simulate(False,True)
     while g.advance():pass
-    name=g.RogueSimCatalog['items'][10455].name
+    name=g.DeltaSimCatalog['items'][10455].name
     assert s.results.abilities[name].dps>0
     for page in range(1,6):
         s.listPage=page
         if any(c.k=="label" and c.text==name for c in layout(2)):break
     else:raise AssertionError("Eranikus missing from damage breakdown")
     draw(2,"eranikus")
-    g.RogueSimDB.durationVariation=5
+    g.DeltaSimDB.durationVariation=5
     g.initMock()
     source("tests/loot_mock.lua")
     s.loot.recent=l.table();s.loot.pick=None
-    g.RogueSimDB.lootPopup=True
+    g.DeltaSimDB.lootPopup=True
     source("tests/auto_mock.lua")
     s.auto.set(True);g.mockDrain()
-    g.SlashCmdList.ROGUESIM("sacs")
+    g.SlashCmdList.DELTASIM("sacs")
     g.clickAt(135,230);g.mockFinish()
     draw_auto_tooltips()
     draw(7,"sacs")
@@ -296,7 +296,7 @@ def render():
     g.mockStart(596,g.mockItem(17068),38);g.mockStep();g.mockFinish()
     g.mockStart(597,g.mockItem(280212),42);g.mockStep()
     draw(7,"jet",True)
-    g.SlashCmdList.ROGUESIM("butin");g.mockFinish()
+    g.SlashCmdList.DELTASIM("butin");g.mockFinish()
     draw(7,"butin")
     s.loot.calculate(s.loot.active.item,200);g.mockFinish()
     draw(7,"jet-affine",True)
@@ -304,7 +304,7 @@ def render():
     g.mockFinish()
     draw_auto_tooltips(True)
 if __name__=='__main__':
-    g.RogueSimDB.iterations=10
+    g.DeltaSimDB.iterations=10
     source('tests/empty_preparation.lua')
     g.initMock()
     source('tests/migration.lua')

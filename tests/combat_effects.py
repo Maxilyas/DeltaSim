@@ -3,11 +3,11 @@ import modules
 for token in ("HUNTER","PALADIN"):
     vm=modules.load(token)
     vm.execute("""
-local M,I,db,E=RogueSimProfiles,RogueSimItems,RogueSimCatalog,RogueSimEngine
+local M,I,db,E=DeltaSimProfiles,DeltaSimItems,DeltaSimCatalog,DeltaSimEngine
 local hunter=token=="HUNTER"
 -- Gift of Arthas is a target bonus on direct physical hits. It follows
 -- attacker multipliers but still inherits armor and the outcome of the roll.
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local function strike(mode,school,extra,gift,flat,seed)
  local f=setmetatable({log={},diff=3,crit=0,hitBuff=0,exp=0,petCrit=0,sh=0,phys=flat,
   p={mh={},talents={},target={giftOfArthas=gift},stats={},hit=100,rangedHit=100,
@@ -118,7 +118,7 @@ c.buffs.greaterBlessingOfWisdom=true;c.buffs.manaSpringTotem=true
 local withMana=M.build(c)
 assert(withMana.mp5-boosted.mp5==65)
 local many=0
-for id,family in pairs(RogueSimClasses.active.families or {}) do
+for id,family in pairs(DeltaSimClasses.active.families or {}) do
  local v=M.preset(3,true,"Human")
  v.options.pet=id;v.options.uptime=.5;v.options.cobra=true
  local withPet=run(v,90,3)
@@ -151,7 +151,7 @@ d.target.exposeArmor=true
 assert(E.Run(d,60,101).dps>noArmor)
 -- Some players have no weapon in the slot unused by their rotation.
 if hunter then
- for i,x in ipairs(RogueSimClasses.active.builds) do
+ for i,x in ipairs(DeltaSimClasses.active.builds) do
   local cfg=M.preset(i,true,"Human")
   if x.style=="sv_melee" then
    cfg.gear[18]=nil;cfg.ench[18]=nil
@@ -166,7 +166,7 @@ if hunter then
   end
  end
 else
- for i in ipairs(RogueSimClasses.active.builds) do
+ for i in ipairs(DeltaSimClasses.active.builds) do
   for _,mob in ipairs({1,2,8,0}) do
    for _,toggle in ipairs({true,false}) do
     for _,seal in ipairs({"righteous","command",false}) do

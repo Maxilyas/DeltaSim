@@ -3,7 +3,7 @@
     python tests/hunter_melee.py
 
 Read-only: it replays Lua fights and compares them with tests/multi_refs.json. What it pins down, with
-the place in the reference each rule comes from (revision in RogueSim/Catalog.lua):
+the place in the reference each rule comes from (revision in DeltaSim/Catalog.lua):
 
 1. Five targets or more open with Volley from the pull range and nothing is cast under its channel
    (melee.apl, volley.go). The reference traces at eight targets show the first Serpent Sting when the
@@ -22,7 +22,7 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local spend,hit=F.spend,F.hit
 LOG={}
 F.spend=function(self,a)
@@ -38,8 +38,8 @@ end
 VOLLEY,TRAP,STING,ARCANE=490,520,230,189
 
 def fights(vm,g,targets,count):
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     b=M.preset(presets["sv_melee","pre"],True,"Human")
     target=dict(M.copy(M.target).items())
     if targets>1:target["count"]=targets
@@ -60,8 +60,8 @@ def impact_boundaries():
     # Keep launch, arming and first tick distinct, including the last projectile in flight.
     vm=modules.load("HUNTER")
     vm.execute("""
-local M,E=RogueSimProfiles,RogueSimEngine
-local F=RogueSimClasses.active.combat.fight
+local M,E=DeltaSimProfiles,DeltaSimEngine
+local F=DeltaSimClasses.active.combat.fight
 local hit,at=F.hit,F.at
 local last,placed,armed,tick
 F.hit=function(self,name,...)
@@ -74,7 +74,7 @@ F.at=function(self,name,t,...)
  return at(self,name,t,...)
 end
 local profiles={}
-for i,b in ipairs(RogueSimClasses.active.builds) do
+for i,b in ipairs(DeltaSimClasses.active.builds) do
  if b.tier=="pre" then profiles[b.style]=i end
 end
 local function run(style,duration)
@@ -126,8 +126,8 @@ def main():
     assert 1.9<=single<=2.1,("Serpent Stings a fight at one target",single)
     # The six reference cases, at the working tolerance of the task.
     refs={x["Targets"]:x for x in json.loads(Path("tests/multi_refs.json").read_text(encoding="utf-8")) if x["Name"]=="sv_melee"}
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     errors={}
     for targets,x in sorted(refs.items()):
         b=M.preset(presets["sv_melee","pre"],True,"Human")

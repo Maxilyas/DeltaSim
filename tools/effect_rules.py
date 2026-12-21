@@ -8,7 +8,7 @@ def build(items,spells,field,lua):
         assert i in byid
         info['tips'][i]=tip
         row=dict(name=byid[i]['name'],**rule)
-        out.append(f'RogueSimItems.items[{i}]='+lua(row))
+        out.append(f'DeltaSimItems.items[{i}]='+lua(row))
     def make_use(i,**kw):
         e=byid[i]['itemEffects'][0];u=e['onUse']
         return dict(spell=e['buffId'],dur=e.get('effectDurationMs',0)/1000,cd=u['cooldownMs']/1000,category=u.get('categoryId'),categoryCd=max(0,u.get('categoryCooldownMs',0))/1000)|kw
@@ -197,5 +197,5 @@ def build(items,spells,field,lua):
         for id in ids:info['out'][id]=reason
     info['enchOut']={44:'Absorption',63:'Absorption',8220:'Absorption',7223:'Riposte uniquement en cas de coup reçu',1899:'Réduit les dégâts de la cible',8216:'Bonus d’esprit',8217:'Aucune variante pour le Voleur',8721:'Soin après esquive ou parade',8726:'Liaison d’esprits, sans bonus offensif direct'}
     info['enchTips']={7940:'+120 Force pendant 20 s · fréquence à renseigner',7942:'7 % sur poison · +70 puissance des sorts pendant 20 s',7210:'Dégâts de Nature contre les mécaniques · déclenchement partiel'}
-    out.append('RogueSimEffectInfo='+lua(info))
+    out.append('DeltaSimEffectInfo='+lua(info))
     return out

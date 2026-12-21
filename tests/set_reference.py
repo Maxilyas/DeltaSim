@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from check import runtime
 g=runtime().globals()
-M=g.RogueSimProfiles
+M=g.DeltaSimProfiles
 refs=json.loads(Path("tests/reference_sets.json").read_text(encoding="utf-8"))
 edits=[{9:None,10:None},{9:None},{},{5:226825},{5:226825,6:226832},{9:None,10:226828}]
 rows=[]
@@ -16,7 +16,7 @@ for ref,swap in zip(refs,edits,strict=True):
     assert (f"{p.sets[143]} Devilsaur / {p.sets[1676]} Darkmantle")==ref["Name"]
     for key,v in (("hit",ref["Pseudo"][12]),("spellHit",ref["Pseudo"][13]),("ap",ref["Stats"][14])):
         assert abs(p[key]-v)<1e-6,(key,p[key],v)
-    r=g.RogueSimEngine.Run(p,ref["N"],12345)
+    r=g.DeltaSimEngine.Run(p,ref["N"],12345)
     source=r.abilities["Rogue Armor Energize"]
     energy=source.casts if source else 0
     go=ref["Actions"].get("energy_27788",[0,0])

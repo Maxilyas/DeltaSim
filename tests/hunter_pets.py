@@ -4,7 +4,7 @@
 
 Read-only: it replays Lua fights and compares them with tests/pet_refs.json (500 reference fights a
 family). What it pins down, with the place in the reference each rule comes from (revision in
-RogueSim/Catalog.lua):
+DeltaSim/Catalog.lua):
 
 1. Lava Breath deals its level 60 points, 122 to 137 before multipliers: 106 base points and 0.442 a
    level up to the rank's last level, 54 (spell 444681).
@@ -28,7 +28,7 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local hit=F.hit
 LOG={}
 F.hit=function(self,name,amount,mode,...)
@@ -43,7 +43,7 @@ end
 
 def fights(vm,g,pet,count):
     """One list of (name, time, points before multipliers, damage, crit, poison stacks, poison left) a fight."""
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
     b=M.preset(3,True,"Human");b.options.pet=pet
     p=M.build(b,vm.table_from(dict(duration=180,durationVariation=0)))
     assert not p.error,p.error
@@ -61,7 +61,7 @@ def named(fight,name):
 def main():
     vm=modules.load("HUNTER");g=vm.globals()
     vm.execute(HOOK)
-    module=g.RogueSimClasses.active
+    module=g.DeltaSimClasses.active
     assert module.builds[3].style=="bm"
     # 1 and 3. Core Hound.
     hound=fights(vm,g,"CoreHound",40)
@@ -123,7 +123,7 @@ def main():
     gap=statistics.mean(inside)-statistics.mean(outside)
     assert abs(gap)<.035,("the pet's crit share under Blackhand's Breadth and after it",gap)
     # The 19 families against the reference, at the working tolerance of the task.
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
     names={"Pet Attack"}|{a.name for a in module.petSkills.values()}
     rows={}
     for x in json.loads(Path("tests/pet_refs.json").read_text(encoding="utf-8")):

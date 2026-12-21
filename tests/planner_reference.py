@@ -7,23 +7,23 @@ refs=json.loads(Path("tests/reference_planner.json").read_text(encoding="utf-8")
 def run(j):
     vm=runtime()
     g=vm.globals()
-    for name in ('tests/mock.lua','RogueSim/Sources.lua','RogueSim/UI.lua','RogueSim/Loot.lua','RogueSim/Insights.lua','RogueSim/Encounter.lua'):
+    for name in ('tests/mock.lua','DeltaSim/Sources.lua','DeltaSim/UI.lua','DeltaSim/Loot.lua','DeltaSim/Insights.lua','DeltaSim/Encounter.lua'):
         vm.execute(Path(name).read_text(encoding='utf8'),name=name)
-    g.mockEvent("ADDON_LOADED","RogueSim")
-    m=g.RogueSimProfiles
+    g.mockEvent("ADDON_LOADED","DeltaSim")
+    m=g.DeltaSimProfiles
     b=m.preset(3,True)
     if j<4:
-        g.RogueSim.insights.preset(j+1)
+        g.DeltaSim.insights.preset(j+1)
     if j==4:b.ench[16]=803
     swaps={5:{17:12590},6:{14:23041},7:{14:21180},8:{14:19954},9:{10:226828,7:226827},10:{16:17068,17:12590},11:{16:19019}}
     for slot,item in swaps.get(j,{}).items():
         assert m.equip(b,slot,item) is True
-    p=m.build(b,g.RogueSimDB)
+    p=m.build(b,g.DeltaSimDB)
     assert not p.error and len(p.warnings)==0
     ref=refs[j]
     for k,target in dict(ap=ref["Stats"][14],agi=ref["Stats"][1],hit=ref["Pseudo"][12],spellHit=ref["Pseudo"][13]).items():
         assert abs(getattr(p,k if k!="agi" else "agility")-target)<1e-6,(j,k,target)
-    r=g.RogueSimEngine.Run(p,ref['N'],12345)
+    r=g.DeltaSimEngine.Run(p,ref['N'],12345)
     row=dict(name=ref['Name'],n=ref['N'],go=ref['Dps'],lua=r.dps,pct=(r.dps/ref['Dps']-1)*100)
     print(j,row,flush=True)
     return row

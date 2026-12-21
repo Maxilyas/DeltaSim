@@ -1,4 +1,4 @@
-local db,M,E,info=RogueSimCatalog,RogueSimProfiles,RogueSimEngine,RogueSimEffectInfo
+local db,M,E,info=DeltaSimCatalog,DeltaSimProfiles,DeltaSimEngine,DeltaSimEffectInfo
 local function run(b,mob,key)
  local cfg={duration=300,durationVariation=0,target=M.copy(M.target),rates={}}
  if key then cfg.rates[key]=10 end
@@ -36,7 +36,7 @@ for id,seconds in pairs(info.observed) do
  assert(key=="summon"..id and M.partialItem(id))
  local p=M.build(b,{duration=seconds+15,durationVariation=0,rates={[key]=1200}})
  p.options.useSnD=false
- local name=RogueSimItems.items[id].name
+ local name=DeltaSimItems.items[id].name
  assert(E.Run(p,1,12345).abilities[name].dmg==1200,id)
  p.duration=seconds/2
  assert(E.Run(p,1,12345).abilities[name].dmg==600,id)
@@ -52,9 +52,9 @@ local normal=M.build(stamp,{target=target})
 target.bleeding=true
 assert(M.build(stamp,{target=target}).stats.str==normal.stats.str+38)
 for id,ppm in pairs({[1728]=1.9,[899]=1,[8708]=1.95,[12531]=2.95,[274271]=2,[278665]=4.2,[285102]=4.05}) do
- assert(RogueSimItems.items[id].procs[1].ppm==ppm and not info.rate[id],id)
+ assert(DeltaSimItems.items[id].procs[1].ppm==ppm and not info.rate[id],id)
 end
-assert(not info.rate[9386] and RogueSimItems.items[9386].procs[1].ppm>0)
+assert(not info.rate[9386] and DeltaSimItems.items[9386].procs[1].ppm>0)
 local b=M.preset(3,true)
 b.ench[16]=7940
 assert(not run(b,7)["Grand Crusader"])

@@ -1,9 +1,9 @@
 -- Tenue (0.16). Every profile the search builds is checked against the physical
 -- inventory: copies, unique items, hands, slot enchants and set thresholds.
 -- Runs once per class; `token` is set by tests/scenarios.py.
-local S,M,E,db=RogueSim,RogueSimProfiles,RogueSimEngine,RogueSimCatalog
+local S,M,E,db=DeltaSim,DeltaSimProfiles,DeltaSimEngine,DeltaSimCatalog
 local P,A,L,O=S.planner,S.auto,S.loot,S.outfit
-local class=RogueSimClasses.active
+local class=DeltaSimClasses.active
 local kind=token or "ROGUE"
 -- The simulator never moves, buys or rolls on anything. Any such client call fails the test.
 local forbidden={"EquipItemByName","EquipCursorItem","PickupInventoryItem","PickupContainerItem","UseContainerItem",
@@ -29,13 +29,13 @@ function GetInventoryItemLink(unit,slot)
  if worn.gear[slot] then return mockItem(worn.gear[slot],worn.ench[slot],worn.suffix[slot]) end
 end
 mockBags={[0]={}}
-RogueSimDB={duration=15,durationVariation=0,iterations=18,lootAuto=false}
-if kind~="ROGUE" then RogueSimDB.characters={["Mock-1"]={talentString=worn.code}} end
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
-if kind=="ROGUE" then d.talentString=RogueSimPresets[3].code end
+DeltaSimDB={duration=15,durationVariation=0,iterations=18,lootAuto=false}
+if kind~="ROGUE" then DeltaSimDB.characters={["Mock-1"]={talentString=worn.code}} end
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+if kind=="ROGUE" then d.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-SlashCmdList.ROGUESIM("auto off");mockDrain()
+SlashCmdList.DELTASIM("auto off");mockDrain()
 assert(S.live and not S.ep and S.unit~="EP")
 
 local function key(id,suffix) return (id or 0).."/"..(suffix or 0) end
@@ -47,7 +47,7 @@ local function stock()
  for bag,list in pairs(mockBags) do
   if bag<6 or L.bankOpen then
    for _,link in ipairs(list) do
-    local id,_,suffix=RogueSimCharacter.LinkParts(link)
+    local id,_,suffix=DeltaSimCharacter.LinkParts(link)
     add(id,suffix~=0 and suffix or nil)
    end
   end

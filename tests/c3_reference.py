@@ -6,7 +6,7 @@ cli=argparse.ArgumentParser(description=__doc__)
 cli.add_argument("--without",action="store_true",help="also measure the same gear without this effect")
 args=cli.parse_args()
 g=runtime().globals()
-M,I,E=g.RogueSimProfiles,g.RogueSimItems,g.RogueSimEngine
+M,I,E=g.DeltaSimProfiles,g.DeltaSimItems,g.DeltaSimEngine
 n=1000
 slots={6:10,12:13,14:16,15:17}
 cases=json.loads(Path("tests/reference_c3.json").read_text(encoding="utf-8"))

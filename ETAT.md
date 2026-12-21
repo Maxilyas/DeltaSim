@@ -3,8 +3,9 @@
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
 - La **0.18.2** couvre les 60 entrées du [bilan C3](docs/C3.md). Elle corrige les comparaisons d’armes du guide et mesure le délai de simulation. Le problème de superposition a été reproduit en jeu en 0.18.1.
-- Les simulations utilisent WoWSims Forever `a7ab36f9`, révision inscrite en tête de `RogueSim/Catalog.lua`.
-- [Les cinq PR fusionnées](COLLABORATION.md) · [Comparaisons de butin](docs/C1.md) · [Interface et performances](docs/C2.md) · [Guide de contribution](CONTRIBUTING.md)
+- Installer uniquement `DeltaSim/DeltaSim.toc` et ses fichiers. La sauvegarde `DeltaSimDB` démarre vide. Le [guide](docs/GUIDE.md) explique la transition. La [fiche CurseForge](docs/CURSEFORGE.md) est prête pour une revue avant diffusion.
+- Les simulations utilisent WoWSims Forever `a7ab36f9`, révision inscrite en tête de `DeltaSim/Catalog.lua`.
+- [Travail partagé](COLLABORATION.md) · [Comparaisons de butin](docs/C1.md) · [Interface et performances](docs/C2.md) · [Guide de contribution](CONTRIBUTING.md)
 
 ## En bref
 
@@ -78,8 +79,8 @@ Boucle de travail sur un écart :
 
 1. **Mesurer.** `python tests/combat_check.py` (48 cas Chasseur et Paladin), `python tests/check.py 1000 --strict` (28 cas Voleur), `python tests/multi_check.py`, `python tests/varied_check.py`. La variable `RS_SAMPLES` règle le nombre de combats.
 2. **Localiser.** `python tests/detail.py holy_shock pre 180 1` met les techniques des deux moteurs côte à côte ; `python tests/check.py 1000 3 --detail` fait de même pour le Voleur. Comparer d’abord le nombre de lancers, puis les dégâts par lancer.
-3. **Lire la référence.** Depuis `.ref/forever` : `../bin/trace holy_shock holy_shock Spent Casting` imprime un combat ligne à ligne, `TRACE_SEEDS=24` les instants des lancers sur 24 combats. Pour le Voleur : `RS_TRACE=3 go test -tags=with_db ./sim/rogue -run '^TestRogueSimTrace$' -count=1 -v`. Les règles sont dans `sim/<classe>/*.go`, les rotations dans `ui/specs/<classe>/**/apls`, les valeurs des sorts dans `sim/core/spelldata/spells_auto_gen.go`.
-4. **Corriger** la mécanique dans `RogueSim/*.lua`, avec en commentaire le fichier de la référence qui la justifie.
+3. **Lire la référence.** Depuis `.ref/forever` : `../bin/trace holy_shock holy_shock Spent Casting` imprime un combat ligne à ligne, `TRACE_SEEDS=24` les instants des lancers sur 24 combats. Pour le Voleur : `RS_TRACE=3 go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace$' -count=1 -v`. Les règles sont dans `sim/<classe>/*.go`, les rotations dans `ui/specs/<classe>/**/apls`, les valeurs des sorts dans `sim/core/spelldata/spells_auto_gen.go`.
+4. **Corriger** la mécanique dans `DeltaSim/*.lua`, avec en commentaire le fichier de la référence qui la justifie.
 5. **Vérifier** : `python tests/ui.py --audit`, `python tests/scenarios.py`, `python tests/combat_ui.py`, `python tests/combat_effects.py`, puis les quatre mesures avec `--save`.
 6. **Livrer** avec `python tools/refresh.py release`. La commande recalcule les mesures, régénère `VALIDATION.md`, ce tableau et l’archive, puis teste le ZIP. Mettre à jour ce fichier et le journal de `ROADMAP.md`.
 
@@ -89,7 +90,7 @@ Règles du projet :
 - La fiche de simulation n’équipe rien, n’achète rien, ne lance aucun jet et n’écrit pas dans le chat. `tests/scenarios.py` le vérifie par balayage des sources.
 - Lua 5.1 fait foi, comme dans le jeu. `--jit` change un profil du Voleur sur 28.
 - Les fichiers texte sont en CRLF et `.gitattributes` désactive toute conversion. Depuis Linux, passer par `tools/eol.py` ou un éditeur qui conserve les fins de ligne ; `git diff --stat` qui annonce un fichier entier modifié signale l’erreur.
-- Ne pas lancer `git stash`, changer de branche ni modifier `RogueSim/*.lua` pendant qu’une mesure tourne : elle chargerait les fichiers d’un autre état. Pour essayer une idée pendant ce temps, copier `RogueSim`, `tests` et `tools` ailleurs et lancer les scripts depuis la copie.
+- Ne pas lancer `git stash`, changer de branche ni modifier `DeltaSim/*.lua` pendant qu’une mesure tourne : elle chargerait les fichiers d’un autre état. Pour essayer une idée pendant ce temps, copier `DeltaSim`, `tests` et `tools` ailleurs et lancer les scripts depuis la copie.
 
 ## Pièges connus
 

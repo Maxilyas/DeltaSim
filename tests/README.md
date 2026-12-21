@@ -1,6 +1,6 @@
 # Contrôles de DeltaSim
 
-Ces outils servent au développement. Le client WoW charge uniquement le dossier RogueSim du ZIP.
+Ces outils servent au développement. Le client WoW charge uniquement le dossier DeltaSim du ZIP. `tests/archive_checks.py` vérifie le nom, les fichiers, la texture du manifeste, les deux commandes et l’indépendance de `DeltaSimDB` vis-à-vis de l’ancienne sauvegarde.
 
 ## Reconstruire la version du dépôt
 
@@ -49,18 +49,18 @@ python tests/capture_reference.py
 python tests/planner_reference.py
 python tools/package.py
 python tests/archive_checks.py
-python tests/ui.py --zip RogueSim-0.18.2.zip --render
-python tests/guide_preview.py --zip RogueSim-0.18.2.zip
-python tests/modules.py --zip RogueSim-0.18.2.zip --render
-python tests/combat_ui.py --zip RogueSim-0.18.2.zip --render
+python tests/ui.py --zip DeltaSim-0.18.2.zip --render
+python tests/guide_preview.py --zip DeltaSim-0.18.2.zip
+python tests/modules.py --zip DeltaSim-0.18.2.zip --render
+python tests/combat_ui.py --zip DeltaSim-0.18.2.zip --render
 python tests/combat_check.py --save
 python tests/pets.py --save
-python tests/combat_effects.py --zip RogueSim-0.18.2.zip
-python tests/hunter_melee.py --zip RogueSim-0.18.2.zip
-python tests/hunter_pets.py --zip RogueSim-0.18.2.zip
-python tests/paladin_vindicte.py --zip RogueSim-0.18.2.zip
+python tests/combat_effects.py --zip DeltaSim-0.18.2.zip
+python tests/hunter_melee.py --zip DeltaSim-0.18.2.zip
+python tests/hunter_pets.py --zip DeltaSim-0.18.2.zip
+python tests/paladin_vindicte.py --zip DeltaSim-0.18.2.zip
 python tests/multi_check.py --save
-python tests/scenarios.py --zip RogueSim-0.18.2.zip
+python tests/scenarios.py --zip DeltaSim-0.18.2.zip
 ```
 
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
@@ -73,7 +73,7 @@ python tests/scenarios.py --zip RogueSim-0.18.2.zip
 - `tests/performance.py` compare `RogueSim-0.4.0.zip` à `RogueSim-0.3.0.zip` à la racine du projet. Les options `--full` et `--variants` se lancent séparément. Elles écrivent `speed.json` et `variants.json`. Les compteurs de mises à jour sont obtenus hors jeu. L’option `--strict` vérifie les échantillons un à un à 0,0000001 de DPS près.
 - `tests/sheet_speed.py` compare le nombre de combats et les durées de la fiche de la version 0.5.0 à ceux de la version 0.4.0. Les contrôles de migration et de réinitialisation sont dans `migration.lua`.
 - `tooltip.lua` reproduit le survol après un essai depuis les sacs avec la comparaison automatique du client. Il contrôle l’emplacement, le placement des deux infobulles, le chargement asynchrone, la réutilisation des boutons, le test rapide et le retour arrière. `effects.lua` exerce les 56 nouvelles règles d’objets et les trois enchantements. `tools/skin.py` crée les textures TGA du dossier Art.
-- `python tests/c3_reference.py` vérifie les 14 cas de C3 avec 1 000 combats par moteur. L’option `--without` ajoute un témoin Lua qui conserve la pièce et son enchantement en retirant seulement son effet. Régénérer les données avec `TestRogueSimReference`, `RS_RAID=_c3` et `RS_N=1000`. Voir le [rapport C3](../docs/C3.md) pour les conditions, les limites et le contrôle en jeu.
+- `python tests/c3_reference.py` vérifie les 14 cas de C3 avec 1 000 combats par moteur. L’option `--without` ajoute un témoin Lua qui conserve la pièce et son enchantement en retirant seulement son effet. Régénérer les données avec `TestDeltaSimReference`, `RS_RAID=_c3` et `RS_N=1000`. Voir le [rapport C3](../docs/C3.md) pour les conditions, les limites et le contrôle en jeu.
 - `eranikus.lua` vérifie les pulsations du bijou, ses délais, les deux emplacements, les 14 modèles et la sélection de la cible Troll. `tools/package.py` compare le DPS du nuage et celui du personnage aux deux références de `reference_eranikus.json` sur 1 000 combats de 180 secondes.
 - `tools/package.py` construit le rapport et la liste des avertissements avec le catalogue chargé. Il écrit le ZIP puis exécute les tests d’intégration et de catalogue en lisant les fichiers Lua directement dans l’archive, après contrôle CRC.
 
@@ -83,7 +83,7 @@ Le test tests/captures.lua rejoue les liens Forever et les deux comparaisons des
 
 ## Recalculer les données et les références Go
 
-Le jeu de données est figé au commit `a7ab36f97602f194a3e91378d6ad7e82f8ed7527` du dépôt [WoWSims Forever](https://github.com/wowsims/forever). Les deux tests Go locaux ne changent aucune formule du moteur. Ils extraient les statistiques permanentes puis exécutent sa simulation complète. Les valeurs des sorts et la première liste d’effets du prototype se trouvent déjà dans `RogueSim/Data.lua` et `RogueSim/Items.lua`. Le générateur conserve ces deux tables.
+Le jeu de données est figé au commit `a7ab36f97602f194a3e91378d6ad7e82f8ed7527` du dépôt [WoWSims Forever](https://github.com/wowsims/forever). Les deux tests Go locaux ne changent aucune formule du moteur. Ils extraient les statistiques permanentes puis exécutent sa simulation complète. Les valeurs des sorts et la première liste d’effets du prototype se trouvent déjà dans `DeltaSim/Data.lua` et `DeltaSim/Items.lua`. Le générateur conserve ces deux tables.
 
 Pour une nouvelle copie de travail, utiliser Go 1.27 (un Go plus ancien télécharge la chaîne 1.27.3 exigée par `go.mod`), Python avec `grpcio-tools`, Git, et rendre `protoc-gen-go` accessible sur le PATH. Dans le projet d’origine, les exécutables et les fichiers générés existent déjà dans le répertoire ignoré `.ref`. Pour repartir d’un dossier vide de références, exécuter les commandes suivantes depuis la racine.
 
@@ -104,31 +104,31 @@ Puis générer les données et exécuter les combats. Pour le premier passage, `
 python tools/generate.py
 Copy-Item tools/effects_test.go,tools/reference_test.go -Destination .ref/forever/sim/rogue
 Push-Location .ref/forever
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimEffects$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimEffects$' -count=1
 Pop-Location
 python tools/generate.py
 python tools/sources.py
 Push-Location .ref/forever
 $env:RS_N = "1000"
 $env:RS_RAID = ""
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 $env:RS_RAID = "_raid"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 $env:RS_RAID = "_sets"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 $env:RS_RAID = "_eranikus"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 go test -tags=with_db ./sim/common/forever -run 'TestChainedEssenceOfEranikus' -count=1
 $env:RS_RAID = "_planner"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 $env:RS_RAID = "_multi"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 $env:RS_N = "2000"
 $env:RS_RAID = "_loot"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 $env:RS_N = "5000"
 $env:RS_RAID = "_captures"
-go test -tags=with_db ./sim/rogue -run '^TestRogueSimReference$' -count=1
+go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference$' -count=1
 Remove-Item Env:RS_RAID,Env:RS_N
 Pop-Location
 ```

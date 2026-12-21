@@ -5,9 +5,9 @@ import modules, ui
 def test(token):
     vm=modules.load(token)
     g=vm.globals()
-    ui.l,ui.g,ui.s=vm,g,g.RogueSim
+    ui.l,ui.g,ui.s=vm,g,g.DeltaSim
     vm.execute("""
-local S,M=RogueSim,RogueSimProfiles
+local S,M=DeltaSim,DeltaSimProfiles
 local x=S.class.builds[1]
 function UnitName()return "Elara" end
 function GetInventoryItemID(unit,slot)return x.gear[slot] end
@@ -17,11 +17,11 @@ C_Traits=nil;C_SpecializationInfo=nil
 local old=M.copy(x)
 old.talents={};old.options={};old.poisons={};old.buffs={};old.consumes={};old.stones={};old.suffix={}
 old.race="Human";old.gear[3]=8250;old.name="Sauvegarde"
-RogueSimDB={duration=60,durationVariation=0,iterations=60,lootAuto=false,
+DeltaSimDB={duration=60,durationVariation=0,iterations=60,lootAuto=false,
  characters={["Mock-1"]={talentString=x.code,sheet=old,saved={M.copy(old)}}}}
 mockBags[0]={mockItem(12082)}
-mockEvent("ADDON_LOADED","RogueSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-SlashCmdList.ROGUESIM("")
+mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
+SlashCmdList.DELTASIM("")
 mockDrain()
 assert(S.live and S.unit=="DPS" and not S.ep and S.mana)
 assert(S.sheet.gear[3]==8250 and S.sheet.dpsVersion and S.state.saved[1].gear[3]==8250)
@@ -49,7 +49,7 @@ assert(not S.lastDrawError,S.lastDrawError)
         assert sum(c.k=="hit" and c.x in (38,260) and c.h==30 for c in cmds)==20
         ui.s.petSelect=None
     vm.execute("""
-local S,M=RogueSim,RogueSimProfiles
+local S,M=DeltaSim,DeltaSimProfiles
 local function finish()
  mockDrain(40000)
  assert(not S.busy and not S.planner.running and not S.planner.lastError and not S.lastDrawError,S.lastDrawError or S.planner.lastError or S.message)
@@ -70,7 +70,7 @@ GameTooltip:hover(mockItem(12082));finish()
 assert(GameTooltip:body():find("DPS"),GameTooltip:body())
 GameTooltip:Hide()
 S.auto.set(false);finish()
-S.tab=8;RogueSimDB.duration=20;RogueSimDB.iterations=10
+S.tab=8;DeltaSimDB.duration=20;DeltaSimDB.iterations=10
 S.state.wishes={[12082]=true};S.planner.open(4);finish()
 assert(#S.planner.rows>0)
 """)

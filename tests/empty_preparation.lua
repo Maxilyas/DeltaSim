@@ -1,5 +1,5 @@
 -- Exercise the button frames currently shown, not another call to layout().
-local S=RogueSim
+local S=DeltaSim
 local function find(kind,x,y)
  for _,f in ipairs(mockFrames) do
   if f.shown and f.kind==kind and f.x==x and f.y==y then return f end
@@ -40,7 +40,7 @@ for j=1,2 do
  click(869,441);click(22,111);click(22,60)
  checkSheet();assert(S.sheet.poisons.mh and S.sheet.stones[17])
 end
-local M=RogueSimProfiles
+local M=DeltaSimProfiles
 local base=M.copy(S.sheet)
 for mask=0,15 do
  local z=M.copy(base)

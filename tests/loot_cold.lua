@@ -1,9 +1,9 @@
 -- Before the player has ever opened the simulator, restore the active roll after /reload.
-local S=RogueSim
+local S=DeltaSim
 assert(not S.frame and not S.live)
-mockEvent("ADDON_LOADED","RogueSim")
-assert(RogueSimDB.lootAuto);RogueSimDB.lootAuto=false
-RogueSimDB.talentString=RogueSimPresets[3].code
+mockEvent("ADDON_LOADED","DeltaSim")
+assert(DeltaSimDB.lootAuto);DeltaSimDB.lootAuto=false
+DeltaSimDB.talentString=DeltaSimPresets[3].code
 mockRolls[61]={link=mockItem(278488,1508),ends=mockTime+25}
 function GetActiveLootRollIDs()return {61} end
 mockEvent("PLAYER_ENTERING_WORLD");mockStep();mockFinish()

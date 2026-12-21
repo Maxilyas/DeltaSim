@@ -1,6 +1,6 @@
-local S,M,E=RogueSim,RogueSimProfiles,RogueSimEngine
+local S,M,E=DeltaSim,DeltaSimProfiles,DeltaSimEngine
 local L=S.loot
-assert(not S.optimize and not RogueSimOptimizer)
+assert(not S.optimize and not DeltaSimOptimizer)
 local function clicked(x,y)
  for _,cmd in ipairs(S.rollLayout(assert(L.active))) do
   if cmd.k=="hit" and cmd.fn and x>=cmd.x and x<cmd.x+cmd.w and y>=cmd.y and y<cmd.y+cmd.h then cmd.fn();return end
@@ -9,7 +9,7 @@ local function clicked(x,y)
 end
 local function noAction() error("Unexpected game action") end
 RollOnLoot=noAction;EquipItemByName=noAction;PickupContainerItem=noAction
-RogueSimDB.duration=45;RogueSimDB.iterations=200;RogueSimDB.lootPopup=true;RogueSimDB.lootEnchant=false
+DeltaSimDB.duration=45;DeltaSimDB.iterations=200;DeltaSimDB.lootPopup=true;DeltaSimDB.lootEnchant=false
 S.newSeed()
 local worn=S.live.gear[16]
 local oldResult=S.results
@@ -17,7 +17,7 @@ local edited=M.copy(S.sheet)
 assert(M.equip(edited,16,19019))
 S.replace(edited)
 local sheet=M.copy(edited)
-SlashCmdList.ROGUESIM("sacs")
+SlashCmdList.DELTASIM("sacs")
 assert(S.tab==7 and #L.bags==8 and not L.pick)
 assert(L.bags[3].ench==1508 and L.bags[8].suffix==12718)
 local pref,base=L.plan(L.bags[1])
@@ -64,7 +64,7 @@ assert(L.pick.result.rows[2].ench==1900)
 clickAt(927,351);mockFinish()
 assert(S.sheet.gear[16]==17068 and S.sheet.ench[16]==1900 and S.live.gear[16]==worn)
 S.undo();assert(S.same(S.sheet,sheet))
-SlashCmdList.ROGUESIM("sacs")
+SlashCmdList.DELTASIM("sacs")
 clickAt(140,278)
 mockBags[0][2]=mockItem(12590,2564)
 mockEvent("BAG_UPDATE_DELAYED")
@@ -86,16 +86,16 @@ assert(L.bags[2].name=="Hurlevent" and L.bags[2].ench==2564)
 local itemTip
 GameTooltip={Hide=function()end,Show=function()end,SetOwner=function()end,SetHyperlink=function(_,l)itemTip=l end}
 for _,f in ipairs(mockFrames) do if f.kind=="Button" and f.shown and f.link==link then f.scripts.OnEnter(f);break end end
-assert(itemTip==link or RogueSimPreviewTooltip and RogueSimPreviewTooltip.link==link)
+assert(itemTip==link or DeltaSimPreviewTooltip and DeltaSimPreviewTooltip.link==link)
 GameTooltip=nil;C_Item=nil
 -- Non-roll loot and a link pasted after a slash command.
 function GetNumLootItems()return 2 end
 function GetLootSlotLink(k)return mockItem(k==1 and 17068 or 12217) end
 mockEvent("LOOT_READY");mockEvent("LOOT_OPENED")
 assert(#L.recent==1 and L.recent[1].id==17068 and not L.active)
-SlashCmdList.ROGUESIM("butin "..link);mockFinish()
+SlashCmdList.DELTASIM("butin "..link);mockFinish()
 assert(L.pick.name=="Hurlevent" and L.pick.link==link and L.pick.result.n==60)
-SlashCmdList.ROGUESIM("butin item:9999999")
+SlashCmdList.DELTASIM("butin item:9999999")
 assert(not L.pick and S.message)
 S.frame:Hide()
 -- First uncached roll while the main window is closed.
@@ -117,11 +117,11 @@ clicked(399,23)
 assert(L.active.id==1 and not mockRolls[2].canceled)
 mockEnd(1);mockEnd(2);mockEnd(3);mockStep()
 assert(not L.active and not S.rollFrame:IsShown() and #L.rolls==0 and L.pick.origin=="Jet terminé")
-clickAt(520,559);assert(RogueSimDB.lootPopup==false)
+clickAt(520,559);assert(DeltaSimDB.lootPopup==false)
 mockStart(4,mockItem(17068),30);mockStep()
 assert(not S.rollFrame:IsShown() and not S.busy)
 mockEnd(4);clickAt(520,559)
-assert(RogueSimDB.lootPopup)
+assert(DeltaSimDB.lootPopup)
 -- Don't show anything or start simulations during combat. Reopen for live rolls only.
 S.frame:Hide();mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 mockStart(5,mockItem(12590),33);mockStep()
@@ -137,6 +137,6 @@ assert(not L.active and not S.rollFrame:IsShown() and #L.rolls==0)
 mockEnd(5)
 assert(S.same(S.sheet,sheet) and S.live.gear[16]==worn)
 assert(not S.rollError and not S.lastDrawError and not advance())
-GetLootSlotLink=nil;GetNumLootItems=nil;C_Container=nil;RogueSimDB.duration=180
+GetLootSlotLink=nil;GetNumLootItems=nil;C_Container=nil;DeltaSimDB.duration=180
 S.open();S.restore();S.Draw()
 print("Bags, equipped baseline, linked items, exact tooltips, dual slots, identical enchants, precision, roll queue, expiration, combat and no inventory actions OK")

@@ -6,14 +6,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
-toc=Path('RogueSim/RogueSim.toc')
+toc=Path('DeltaSim/DeltaSim.toc')
 data=toc.read_text(encoding='utf-8-sig')
 version=re.search(r'## Version: ([0-9.]+)',data)[1]
 sys.path.insert(0,str(root/'tests'))
 from check import runtime
 g=runtime().globals()
-db,profiles=g.RogueSimCatalog,g.RogueSimProfiles
-rev=Path('RogueSim/Catalog.lua').read_text(encoding='utf8').split()[4]
+db,profiles=g.DeltaSimCatalog,g.DeltaSimProfiles
+rev=Path('DeltaSim/Catalog.lua').read_text(encoding='utf8').split()[4]
 assert re.fullmatch('[a-f0-9]{40}',rev)
 rows=json.loads(Path('tests/comparison.json').read_text(encoding='utf8'))
 assert len(rows)==28 and all(x['n']==x['wowN']==1000 and not x['stats'] for x in rows)
@@ -34,7 +34,7 @@ for ref_case in era_refs:
     p.durationVariation=0
     p.target.mob=6
     if ref_case['Name']=='Eranikus (Troll)':p.target.family=9
-    result=g.RogueSimEngine.Run(p,ref_case['N'],12345)
+    result=g.DeltaSimEngine.Run(p,ref_case['N'],12345)
     source=result.abilities['Chained Essence of Eranikus']
     go=ref_case['Actions']['1300240'][1]
     assert ref_case['Actions']['item_id:10455'][0]==source.casts==1
@@ -50,7 +50,7 @@ w.writerow(['Type','ID objet ou effet','Nom WoWSims'])
 w.writerows(sorted(partial,key=lambda x:(x[0],x[2])))
 Path('Effets-a-verifier.csv').write_bytes(csvfile.getvalue().encode('utf-8-sig'))
 
-meta=g.RogueSimEffectInfo
+meta=g.DeltaSimEffectInfo
 with open('tests/effects-0.3.0.csv',encoding='utf-8-sig',newline='') as f:
     inventory=list(csv.reader(f,delimiter=';'))[1:]
 review=io.StringIO(newline='')
@@ -316,7 +316,7 @@ Le journal est testé avec des changements de filtre, la recherche d’Onyxia, l
 
 Le moteur attend la fin de la récupération globale pour le thé de chardon. La priorité de Poussée d’adrénaline sous Débiter reste applicable quand la technique raciale de camouflage est absente. Les douze tests supplémentaires comparent le DPS total, avec 1 000 combats par moteur et par cas. L’écart absolu moyen est de **{fr(mean(abs(q['pct']) for q in plan))} %**, le maximum de **{fr(max(abs(q['pct']) for q in plan))} %**. Ces écarts portent sur les personnages complets. Ils ne mesurent pas isolément la précision de chaque déclenchement ou du gain entre deux pièces.
 
-| Configuration | RogueSim | WoWSims | Écart |
+| Configuration | DeltaSim | WoWSims | Écart |
 |---|---:|---:|---:|
 {plan_rows}
 
@@ -330,7 +330,7 @@ Les événements du client, les infobulles, la banque et les prix d’Auctionato
 
 Le test reprend le modèle Combat SS pré-raid avec buffs de raid, Wyrmhide Spaulders sans enchantement et Serpentskin Cloak enchantée +3 Agilité. Chacun des deux moteurs simule 5 000 combats par configuration. Une seule pièce change à la fois. Les valeurs sont des variations moyennes de DPS pour ce modèle. Elles ne prédisent pas le résultat exact du personnage des captures.
 
-| Remplacement | Cible | RogueSim | WoWSims Forever |
+| Remplacement | Cible | DeltaSim | WoWSims Forever |
 |---|---|---:|---:|
 {capture_rows}
 
@@ -342,7 +342,7 @@ Les liens reconstitués couvrent les bonus Forever, les anciens suffixes, les li
 
 Sur le profil Combat SS pré-raid, chaque moteur a simulé 1 000 combats pour chacun des six équipements. Le toucher et la puissance d’attaque sont identiques dans les deux moteurs. Les colonnes de déclenchements indiquent le nombre moyen de regains d’énergie de Darkmantle par combat.
 
-| Pièces équipées | Toucher | PA | Regains RogueSim | Regains WoWSims | DPS RogueSim | DPS WoWSims |
+| Pièces équipées | Toucher | PA | Regains DeltaSim | Regains WoWSims | DPS DeltaSim | DPS WoWSims |
 |---|---:|---:|---:|---:|---:|---:|
 {set_rows}
 
@@ -356,12 +356,12 @@ L’objet 10455 déclenche le nuage 12766. Le [modèle de WoWSims Forever]({ref}
 
 Les deux moteurs ont exécuté 1 000 combats de 180 secondes par cible, avec le profil Combat SS pré-raid en conditions de raid et le bijou dans le premier emplacement. Ce tableau isole le DPS du nuage sur une seule cible de niveau 63 présente pendant toute la durée de l’effet.
 
-| Cible | RogueSim | WoWSims |
+| Cible | DeltaSim | WoWSims |
 |---|---:|---:|
 | Humanoïde | {fr(eras[0][0])} | {fr(eras[0][1])} |
 | Troll | {fr(eras[1][0])} | {fr(eras[1][1])} |
 
-Le test Lua vérifie également les deux emplacements, les combats courts, les ratés, le délai partagé des bijoux et la réutilisation après 600 secondes. Si une rotation personnalisée ne prévoit ni Débiter ni Marque de mort, RogueSim suppose que le bijou est utilisé dès sa disponibilité. Le simulateur reste monocible et suppose le bijou disponible au début de chaque combat.
+Le test Lua vérifie également les deux emplacements, les combats courts, les ratés, le délai partagé des bijoux et la réutilisation après 600 secondes. Si une rotation personnalisée ne prévoit ni Débiter ni Marque de mort, DeltaSim suppose que le bijou est utilisé dès sa disponibilité. Le simulateur reste monocible et suppose le bijou disponible au début de chaque combat.
 
 ## Couleurs des écarts en 0.8.1
 
@@ -371,13 +371,13 @@ Le test hors jeu compare deux emplacements d’une même arme. Un gain de 3,5 DP
 
 Le mode auto utilise les mêmes profils, tirages et écarts appariés que **Sacs & butin**. Le calcul porte sur 60 combats par configuration avec une première estimation à 12. Il vise 2 ms de simulation par image en arrière-plan. Pour un survol, il utilise le budget de la fiche dans la limite de 5 ms. Ces budgets ne constituent pas une garantie de durée. Une simulation manuelle ou un jet de groupe peut interrompre le travail de fond. La file reprend hors combat.
 
-Les tests hors jeu démarrent le mode auto sur un client simulé sans ouvrir RogueSim. Ils vérifient les sacs, les onglets de banque personnels et de compte, le retrait de ces onglets après fermeture et le calcul des liens reçus. Ils contrôlent les doublons, les enchantements et suffixes, l’invalidation après changement de cible ou de pièce portée et la conservation des résultats après une modification d’équipement limitée au simulateur.
+Les tests hors jeu démarrent le mode auto sur un client simulé sans ouvrir DeltaSim. Ils vérifient les sacs, les onglets de banque personnels et de compte, le retrait de ces onglets après fermeture et le calcul des liens reçus. Ils contrôlent les doublons, les enchantements et suffixes, l’invalidation après changement de cible ou de pièce portée et la conservation des résultats après une modification d’équipement limitée au simulateur.
 
 Le test d’infobulle contrôle l’affichage du calcul en cours puis de la marge à 95 %, les deux emplacements d’une arme et le déplacement du curseur vers un autre objet. Il vérifie la conservation des lignes du client et des autres addons. Il ne valide pas le rendu exact, les performances en jeu ni chaque gestionnaire de sacs tiers. Les chiffres ci-dessus sur 1 000 combats et ci-dessous sur 2 000 combats concernent le modèle de calcul. La marge sur 60 combats est généralement plus grande.
 
 ## Infobulles de comparaison en 0.7.1
 
-Le test reproduit le parcours **Sacs & butin → Essayer → Personnage → survol** avec la comparaison automatique du client simulée. La version 0.7.0 pouvait repositionner la première infobulle du jeu sur la seconde. La 0.7.1 utilise deux infobulles WoW réservées à RogueSim pour la pièce simulée et la pièce portée à l’emplacement choisi. Les cadres de comparaison du jeu restent sous le contrôle du client.
+Le test reproduit le parcours **Sacs & butin → Essayer → Personnage → survol** avec la comparaison automatique du client simulée. La version 0.7.0 pouvait repositionner la première infobulle du jeu sur la seconde. La 0.7.1 utilise deux infobulles WoW réservées à DeltaSim pour la pièce simulée et la pièce portée à l’emplacement choisi. Les cadres de comparaison du jeu restent sous le contrôle du client.
 
 Le test couvre les deux mains, le deuxième anneau et le premier bijou à quatre positions ou largeurs d’écran. Il vérifie aussi la fermeture des infobulles lors du changement de page et l’arrivée tardive des données d’objet. Les mesures de placement utilisent des cadres simulés hors jeu. Le rendu avec les autres addons reste à vérifier dans WoW. Le moteur de calcul et les données de la 0.7.0 sont inchangés.
 
@@ -385,7 +385,7 @@ Le test couvre les deux mains, le deuxième anneau et le premier bijou à quatre
 
 Pour contrôler les écarts de DPS indiqués pendant un jet, les deux moteurs ont simulé un Voleur humain Combat SS pré-raid en conditions de raid. La puissance des deux armes et les bonus d’ensemble sont recalculés pour chaque remplacement. Chacune des sept lignes a été jouée **2 000 fois dans chaque moteur**, avec la graine 12345. Ce test supplémentaire porte sur du matériel de démonstration. Les 28 références en tête de rapport restent calculées séparément.
 
-| Configuration | DPS WoWSims | DPS RogueSim | Gain WoWSims | Gain RogueSim et marge à 95 % |
+| Configuration | DPS WoWSims | DPS DeltaSim | Gain WoWSims | Gain DeltaSim et marge à 95 % |
 |---|---:|---:|---:|---:|
 {sample_rows}
 
@@ -427,12 +427,12 @@ Le moteur seul est **{fr(a/b)} fois plus rapide** sur ce test. Après un changem
 """
 # Same bytes on every platform: the repository keeps CRLF and the archive is compared byte for byte.
 Path('VALIDATION.md').write_bytes(note.replace('\r\n','\n').replace('\n','\r\n').encode('utf8'))
-out=Path('RogueSim-'+version+'.zip')
+out=Path('DeltaSim-'+version+'.zip')
 lua=[f.strip() for f in data.splitlines() if f.strip().endswith('.lua')]
-assert set(lua)=={p.name for p in Path('RogueSim').glob('*.lua')}
+assert set(lua)=={p.name for p in Path('DeltaSim').glob('*.lua')}
 with ZipFile(out,'w') as archive:
-    for path in [toc]+[toc.parent/name for name in lua]+sorted((toc.parent/'Art').glob('*.tga'))+list(map(Path,['LICENSE','README.md','VALIDATION.md','Effets-a-verifier.csv','EFFETS.csv'])):
-        info=ZipInfo(path.as_posix() if path.suffix=='.tga' else 'RogueSim/'+path.name,date_time=(2026,12,19,0,0,0))
+    for path in [toc]+[toc.parent/name for name in lua]+sorted((toc.parent/'Art').glob('*.tga'))+[Path('LICENSE')]:
+        info=ZipInfo(path.as_posix() if path.suffix=='.tga' else 'DeltaSim/'+path.name,date_time=(2026,12,19,0,0,0))
         info.compress_type=ZIP_DEFLATED
         info.external_attr=0o100644<<16
         archive.writestr(info,path.read_bytes())

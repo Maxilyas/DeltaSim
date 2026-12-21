@@ -1,5 +1,5 @@
 -- Simulated gear can differ from worn gear. All comparisons take the latter's enchant by slot.
-local S,M,L=RogueSim,RogueSimProfiles,RogueSim.loot
+local S,M,L=DeltaSim,DeltaSimProfiles,DeltaSim.loot
 local preset=M.preset(3,true)
 assert(M.equip(preset,10,226828) and M.equip(preset,9,nil))
 preset.ench[10],preset.ench[16],preset.ench[17]=8206,1900,2564
@@ -14,11 +14,11 @@ local raw=mockItem(15063)
 local weapon=mockItem(17068,803)
 mockBags[0]={hand,raw,weapon}
 mockBags[6]={hand}
-mockEvent("ADDON_LOADED","RogueSim")
-RogueSimDB.lootEnchant=false
-RogueSimDB.duration=45
-RogueSimDB.durationVariation=0
-RogueSimDB.talentString=RogueSimPresets[3].code
+mockEvent("ADDON_LOADED","DeltaSim")
+DeltaSimDB.lootEnchant=false
+DeltaSimDB.duration=45
+DeltaSimDB.durationVariation=0
+DeltaSimDB.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local tip=GameTooltip
 local function has(s) return tip:body():find(s,1,true) end
@@ -31,7 +31,7 @@ local clean,cleanJobs=L.plan(L.parse(raw))
 assert(S.same(jobs,cleanJobs) and r.rows[1].ench==8206 and clean.rows[1].ench==8206)
 local b=L.baseline()
 assert(M.equip(b,10,15063))
-assert(S.same(M.build(b,RogueSimDB),jobs[2]))
+assert(S.same(M.build(b,DeltaSimDB),jobs[2]))
 local edited=M.copy(S.sheet)
 edited.ench[10]=927
 S.replace(edited);mockDrain()
@@ -55,7 +55,7 @@ mockEvent("UNIT_INVENTORY_CHANGED","player");mockDrain()
 assert(L.bags[1].result~=old and not L.bags[1].result.best.ench and has("Sans enchantement") and not has("Greater Agility"),tip:body())
 local unenchanted,none=L.plan(L.parse(hand))
 assert(not unenchanted.rows[1].ench)
-b=L.baseline();assert(M.equip(b,10,15063) and S.same(M.build(b,RogueSimDB),none[2]))
+b=L.baseline();assert(M.equip(b,10,15063) and S.same(M.build(b,DeltaSimDB),none[2]))
 mockStart(700,hand,40);mockStep();mockFinish()
 assert(L.active.item.result.best and not L.active.item.result.best.ench)
 mockEnd(700);mockDrain()
@@ -70,7 +70,7 @@ pending=false;preset.ench[10]=8206
 mockEvent("ITEM_DATA_LOAD_RESULT",226828,true);mockDrain()
 assert(L.bags[1].result.best.ench==8206 and has("Greater Agility"))
 -- Try-on must carry the calculated enchant, even when the working sheet used a different one.
-SlashCmdList.ROGUESIM("sacs")
+SlashCmdList.DELTASIM("sacs")
 clickAt(120,226);mockFinish()
 clickAt(927,351);mockFinish()
 assert(S.sheet.gear[10]==15063 and S.sheet.ench[10]==8206 and S.live.gear[10]==226828)

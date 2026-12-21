@@ -8,8 +8,8 @@ def load(token):
     vm.execute(ui.read('tests/mock.lua'))
     vm.globals().token=token
     vm.execute('function UnitClass()return "Localized",token end')
-    for f in ui.read('RogueSim/RogueSim.toc').splitlines():
-        if f.endswith(".lua"):vm.execute(ui.read("RogueSim/"+f),name=f)
+    for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
+        if f.endswith(".lua"):vm.execute(ui.read("DeltaSim/"+f),name=f)
     for f in ["tests/loot_mock.lua","tests/auto_mock.lua"]:
         vm.execute(ui.read(f),name=f)
     return vm
@@ -27,30 +27,30 @@ def catalogue(g,token):
             if i.get('handType')==3:return i.get("weaponType") in (5,7)
             return i.get("weaponType") in (1,4,6,9)
         return 1<=kind<13
-    items=g.RogueSimCatalog['items']
+    items=g.DeltaSimCatalog['items']
     expected={i["id"]:i for i in raw['items'] if fits(i)}
     assert set(items.keys())==set(expected),set(items.keys())^set(expected)
     for k,i in expected.items():
         row=items[k]
-        assert row.phase==i['phase'] and bool(g.RogueSimSources['items'][k])==bool(i.get('sources'))
+        assert row.phase==i['phase'] and bool(g.DeltaSimSources['items'][k])==bool(i.get('sources'))
         stats=i['scalingOptions']['0'].get('stats',{})
         for pos,stat in [(0,'str'),(1,'agi'),(3,'int'),(5,'sp'),(9,'holy'),(14,'ap'),(15,'rap'),(17,'hr'),(18,'cr'),(19,'haste')]:
             assert (row.stats[stat] or 0)==stats.get(str(pos),0),(k,stat)
     spells={e['applySpellIds'][0]:e for e in raw['enchants']}
-    for e in g.RogueSimCatalog.enchants.values():
+    for e in g.DeltaSimCatalog.enchants.values():
         data=spells[e.apply]
         assert data['effectId']==e.id and data['phase']==e.phase
-    print(token,'verified',len(expected),'items and',len(g.RogueSimCatalog.enchants),'enchantments')
+    print(token,'verified',len(expected),'items and',len(g.DeltaSimCatalog.enchants),'enchantments')
 
 def test(token):
     vm=load(token)
     g=vm.globals()
-    ui.l,ui.g,ui.s=vm,g,g.RogueSim
+    ui.l,ui.g,ui.s=vm,g,g.DeltaSim
     catalogue(g,token)
     vm.execute(ui.read('tests/modules.lua'),name="tests/modules.lua")
     for mode in [1,2,7,8]:
-        if mode==7:vm.execute('RogueSim.loot.open(1);RogueSim.loot.select(RogueSim.loot.bags[1]);mockDrain()')
-        if mode==8:vm.execute('RogueSim.planner.open(1);mockDrain(40000);assert(#RogueSim.planner.rows>0)')
+        if mode==7:vm.execute('DeltaSim.loot.open(1);DeltaSim.loot.select(DeltaSim.loot.bags[1]);mockDrain()')
+        if mode==8:vm.execute('DeltaSim.planner.open(1);mockDrain(40000);assert(#DeltaSim.planner.rows>0)')
         cmds=ui.layout(mode)
         for cmd in cmds:
             text=(cmd.text or '')+' '+(cmd.tip or '')
@@ -63,9 +63,9 @@ if __name__=="__main__":
     for key in ['HUNTER','PALADIN']:test(key)
     vm=load('MAGE')
     vm.execute("""
-    mockEvent("ADDON_LOADED","RogueSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-    SlashCmdList.ROGUESIM("")
-    assert(not RogueSim.live and not RogueSim.auto.started and not RogueSim.class)
+    mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
+    SlashCmdList.DELTASIM("")
+    assert(not DeltaSim.live and not DeltaSim.auto.started and not DeltaSim.class)
     """)
     vm=load("ROGUE")
-    vm.execute('assert(RogueSim.class.key=="ROGUE" and not RogueSim.ep and not RogueSimCatalog.items[11726])')
+    vm.execute('assert(DeltaSim.class.key=="ROGUE" and not DeltaSim.ep and not DeltaSimCatalog.items[11726])')

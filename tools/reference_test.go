@@ -26,7 +26,7 @@ type rsOutput struct {
 	Targets       int
 }
 
-func TestRogueSimReference(t *testing.T) {
+func TestDeltaSimReference(t *testing.T) {
 	var builds []rsBuild
 	data, err := os.ReadFile("../../../../tests/builds.json")
 	if err != nil {

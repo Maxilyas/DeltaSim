@@ -7,8 +7,8 @@ from zipfile import ZipFile
 import modules, ui
 
 SETUP = """
-local S,M,db=RogueSim,RogueSimProfiles,RogueSimCatalog
-local worn=token=="ROGUE" and M.preset(3,true) or RogueSimClasses.active.builds[1]
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local worn=token=="ROGUE" and M.preset(3,true) or DeltaSimClasses.active.builds[1]
 function GetInventoryItemID(_,slot) return worn.gear[slot] end
 function GetInventoryItemLink(_,slot)
  if worn.gear[slot] then return mockItem(worn.gear[slot],worn.ench[slot]) end
@@ -31,10 +31,10 @@ for bag=0,3 do
   table.insert(mockBags[bag],mockItem(ids[index]))
  end
 end
-RogueSimDB={duration=180,durationVariation=0,iterations=200,budget=5,lootAuto=false}
-if token~="ROGUE" then RogueSimDB.characters={["Mock-1"]={talentString=worn.code}} end
-mockEvent("ADDON_LOADED","RogueSim")
-if token=="ROGUE" then RogueSimDB.talentString=RogueSimPresets[3].code end
+DeltaSimDB={duration=180,durationVariation=0,iterations=200,budget=5,lootAuto=false}
+if token~="ROGUE" then DeltaSimDB.characters={["Mock-1"]={talentString=worn.code}} end
+mockEvent("ADDON_LOADED","DeltaSim")
+if token=="ROGUE" then DeltaSimDB.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 assert(S.read())
 S.open()
@@ -55,8 +55,8 @@ def measure(token, outfit, budget):
     # The mock's os.clock can round to whole milliseconds on Windows.
     g.debugprofilestop=lambda: perf_counter()*1000
     vm.execute(SETUP)
-    g.RogueSimDB.budget=budget
-    s=g.RogueSim
+    g.DeltaSimDB.budget=budget
+    s=g.DeltaSim
     step=g.step
     start=perf_counter()
     if outfit:

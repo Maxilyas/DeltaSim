@@ -17,7 +17,7 @@ function mockExternalTip()
  function t:hover(link,getter,opts)
   self.shown=true;self.lines={}
   self:AddLine("Native item");self:AddLine("Other addon")
-  self.link=link;self.data={id=RogueSimCharacter.LinkParts(link),hyperlink=link}
+  self.link=link;self.data={id=DeltaSimCharacter.LinkParts(link),hyperlink=link}
   self.info={getterName=getter or "GetBagItem",getterArgs=opts or {0,1}}
   mockItemTooltip(self,self.data)
  end
@@ -34,8 +34,8 @@ ItemRefTooltip=mockExternalTip()
 function mockDrain(limit)
  for i=1,limit or 15000 do
   local busy=advance()
-  assert(not RogueSim.auto.lastError,RogueSim.auto.lastError)
-  assert(not RogueSim.auto.lastTipError,RogueSim.auto.lastTipError)
+  assert(not DeltaSim.auto.lastError,DeltaSim.auto.lastError)
+  assert(not DeltaSim.auto.lastTipError,DeltaSim.auto.lastTipError)
   if not busy then return i end
  end
  error("Unexpected idle task or slow comparison")

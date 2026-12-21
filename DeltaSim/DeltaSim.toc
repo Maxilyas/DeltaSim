@@ -1,0 +1,47 @@
+## Interface: 16001, 16002
+## Title: DeltaSim
+## Notes: Compare DPS, gear and loot in WoW Forever. Level 60 Rogue, Hunter and Paladin. /dsim
+## Notes-frFR: Compare ton DPS, ton équipement et ton butin sur WoW Forever. Voleur, Chasseur et Paladin de niveau 60. /dsim
+## Author: Maxilyas
+## Version: 0.18.2
+## IconTexture: Interface\AddOns\DeltaSim\Art\mark.tga
+## SavedVariables: DeltaSimDB
+## X-License: MIT
+## X-Website: https://github.com/Maxilyas/DeltaSim
+
+Classes.lua
+Data.lua
+Items.lua
+Catalog.lua
+Sources.lua
+Release.lua
+Presets.lua
+Hunter.lua
+Paladin.lua
+Character.lua
+Profiles.lua
+Rotation.lua
+Engine.lua
+Abilities.lua
+Extras.lua
+EquipmentPoints.lua
+ManaProfiles.lua
+ManaEngine.lua
+HunterCombat.lua
+PaladinCombat.lua
+UI.lua
+Icons.lua
+Loot.lua
+Insights.lua
+Encounter.lua
+Auto.lua
+Planner.lua
+Outfit.lua
+Builds.lua
+Journal.lua
+Guide.lua
+Widgets.lua
+EquipmentViews.lua
+ManaViews.lua
+Review.lua
+Layout.lua

@@ -1,0 +1,522 @@
+-- Background comparisons use the same profiles, simulator and paired samples as Sacs & butin.
+local S,L=DeltaSim,DeltaSim.loot
+local I,M=DeltaSim.insights,DeltaSimProfiles
+local A={total=0,done=0}
+S.auto=A
+local frame=CreateFrame("Frame")
+local update
+local cache,groups,queue,extra={},{},{},{}
+local watching={}
+local job,focus,dirty,scan,scanDelay,delay,context
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function enabled() return A.started and DeltaSimDB and DeltaSimDB.lootAuto end
+local function wake()
+ if not combat() then frame:SetScript("OnUpdate",update) end
+end
+local function redraw()
+ if S.tab==7 and S.frame and S.frame:IsShown() then S.Draw() end
+end
+function A.cached(key) return enabled() and cache[key] or nil end
+function A.collect()
+ if enabled() then dirty=true;wake() end
+end
+-- The engine has one random stream. A foreground action always takes precedence.
+-- A cancelled iteration is discarded and starts again from its own seed.
+function A.preempt()
+ if job then job=nil;A.collect() end
+end
+local function usable(v)
+ return not (issecretvalue and issecretvalue(v))
+end
+local function allowed(t)
+ return (t==GameTooltip or t==ItemRefTooltip or t==AtlasLootTooltip) and not (t.IsForbidden and t:IsForbidden())
+end
+local function itemLink(t,data,info)
+ if data and not usable(data.id) then return end
+ if t.GetItem then
+  local ok,title,link=pcall(t.GetItem,t)
+  if ok and usable(link) and link then return link,title end
+ end
+ if data and usable(data.hyperlink) and data.hyperlink then return data.hyperlink end
+ if data and usable(data.guid) and data.guid and C_Item and C_Item.GetItemLinkByGUID then
+  local link=C_Item.GetItemLinkByGUID(data.guid)
+  if usable(link) and link then return link end
+ end
+ -- The client can expose the source a little earlier than the final hyperlink.
+ local args=info and info.getterArgs
+ if not args or not usable(args[1]) or not usable(args[2]) then return end
+ local k=info.getterName
+ if k=="GetBagItem" and C_Container and C_Container.GetContainerItemLink then
+  return C_Container.GetContainerItemLink(args[1],args[2])
+ elseif k=="GetLootRollItem" and GetLootRollItemLink then return GetLootRollItemLink(args[1])
+ elseif k=="GetLootItem" and GetLootSlotLink then return GetLootSlotLink(args[1])
+ elseif k=="GetHyperlink" then return args[1] end
+end
+-- Keep bag scans short. Spend extra iterations only while a noisy result
+-- actually stays on screen, without hiding the 60-fight result in the meantime.
+local function needsPrecision(r)
+ if not r or r.preview or r.interrupted or not r.best then return false end
+ if r.n==200 then
+  for _,row in ipairs(r.rows) do
+   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 1000 end
+  end
+  return false
+ end
+ if r.n~=60 then return false end
+ for _,row in ipairs(r.rows) do
+  if row.margin and row.margin>1.5 and math.abs(row.delta)<2*row.margin then return 200 end
+ end
+ return false
+end
+local function paintText(v,r)
+ local title="|cff54f2dcDeltaSim|r   ·   "
+ local out={title.."Calcul en cours…"}
+ if r then
+  local state
+  if r.error then state="Indisponible"
+  elseif not r.best then state="Incompatible"
+  elseif S.ep then state=S.ep.profile().name..(#r.notes>0 and "   ·   Partiel" or "   ·   Équipement")
+  elseif #r.notes>0 and not r.slotNotes then state="Calcul partiel   ·   "..r.n.." combats"
+  elseif r.preview or r.n<60 then state="Estimation   ·   "..r.n.." combats"
+  elseif needsPrecision(r) then state=r.n.." combats   ·   Affinage…"
+  else state=r.n.." combats" end
+  out[1]=title..state
+  if not S.ep and DeltaSimDB.target.count then out[1]=out[1].."   ·   "..DeltaSimDB.target.count.." cibles" end
+ end
+ if I.has(v.id) then out[1]=out[1].."   |cffffd27aFavori|r" end
+ local expand=IsShiftKeyDown and IsShiftKeyDown()
+ local pair=r and r.rows[2] and r.rows[1].delta and r.rows[2].delta
+ local shared=pair and r.rows[1].ench==r.rows[2].ench
+ for j,slot in ipairs(v.slots) do
+  local row=r and r.rows[j]
+  local value="…"
+  if r and r.error then
+   value=j==1 and r.error or ""
+   out[j+1]="|cffb3a3ff"..value.."|r"
+  else
+   if row and row.error then value=(row.error:find("Enchantement",1,true) or row.error:find("Suffixe",1,true)) and row.error or "Incompatible"
+   elseif row and row.delta then
+    local amount,color=S.deltaDisplay(row.delta)
+    if S.ep then
+     value=row.note and row.delta==0 and "|cfff5cd80À vérifier|r" or "|cff"..color..amount:gsub("%.",",").." EP|r"
+     if row.note then value=value.."   |cfff5cd80"..row.note.."|r" end
+    else
+     local label,kind,uncertain=I.summary(r,row)
+     if kind=="equal" then
+      value="|cff"..color..label.."|r"
+     else
+      local margin=string.format("± %.1f",row.margin):gsub("%.",",")
+      local caution=uncertain and "   Écart incertain" or ""
+      if kind=="partial" and r.slotNotes then
+       caution="   Calcul partiel"..caution
+      end
+      value="|cff"..color..amount:gsub("%.",",").." DPS|r   |cff"..(caution~="" and "f1c575" or "bfcde0")..margin..caution.."|r"
+     end
+    end
+   end
+   out[#out+1]="|cffbfcde0"..DeltaSimProfiles.slotNames[slot].."|r    "..value
+   if row and row.delta and (row.ench or v.ench or pair and not shared) and (not shared or j==2) then
+    local name=row.enchantName and row.enchantName:gsub("^Enchant .- %- ","") or "Sans enchantement"
+    out[#out+1]="|cff9cb2caSimulation   ·   "..name.."|r"
+   end
+   if row and row.mobNotes and not row.error then
+    for _,note in ipairs(row.mobNotes) do out[#out+1]="|cff9cb2ca"..note.."|r" end
+   end
+   if row and row.setChanges and not row.error then
+    for _,change in ipairs(row.setChanges) do out[#out+1]=change end
+   end
+   if expand and row and row.delta then
+    for _,line in ipairs(I.detailLines(r,row)) do out[#out+1]=line end
+   end
+  end
+ end
+ if S.planner and r and r.best then
+  local duo=S.planner.hint(v,expand)
+  if duo then out[#out+1]="|cffffd27a"..duo.."|r" end
+ end
+ return out
+end
+local function lineAt(t,n)
+ if t.GetLeftLine then return t:GetLeftLine(n) end
+ local name=t.GetName and t:GetName()
+ return name and _G[name.."TextLeft"..n]
+end
+-- Never clear, re-anchor or reconstruct a tooltip owned by the game. Change only
+-- our own lines, and only while they are still attached to the same item.
+local function current(t,w)
+ if not allowed(t) or not t:IsShown() or (t.GetOwner and t:GetOwner()~=w.owner) then return false end
+ if t:NumLines()<(w.index[#w.texts] or 0) then return false end
+ if w.data and t.GetPrimaryTooltipData and t:GetPrimaryTooltipData()~=w.data then
+  local link=itemLink(t,t:GetPrimaryTooltipData(),t.GetPrimaryTooltipInfo and t:GetPrimaryTooltipInfo())
+  if not usable(link) or link~=w.link then return false end
+ end
+ for j,text in ipairs(w.texts) do
+  local line=lineAt(t,w.index[j])
+  if not line or line~=w.lines[j] then return false end
+  local old=line:GetText()
+  if not usable(old) or (old or '')~=text then return false end
+ end
+ return true
+end
+local function replace(t,w,r,clear)
+ if not current(t,w) then watching[t]=nil;return end
+ local texts=paintText(w.item,r)
+ -- Another addon may have added prices or inventory details below us.
+ -- Append at the current end and only edit verified lines at their own indices.
+ if not clear then
+  for j=#w.lines+1,#texts do
+   w.index[j]=t:NumLines()+1
+   t:AddLine(texts[j],1,1,1,false)
+   w.lines[j]=lineAt(t,w.index[j])
+  end
+ end
+ for j=#texts,#w.lines+1,-1 do texts[j]=nil end
+ for j,line in ipairs(w.lines) do
+  texts[j]=not clear and texts[j] or ""
+  line:SetText(texts[j])
+ end
+ w.texts=texts
+ if t:IsShown() then t:Show() end
+end
+local function notify(key,r,clear)
+ if combat() then return end
+ for t,w in pairs(watching) do
+  if not key or w.item.key==key then
+   if not pcall(replace,t,w,r,clear) then watching[t]=nil end
+  end
+ end
+end
+function A.refresh()
+ if not enabled() or combat() then return end
+ for t,w in pairs(watching) do
+  local k=w.item.key
+  local r=cache[k] or (job and job.item.key==k and job.result.best and job.result)
+  if not pcall(replace,t,w,r,false) then watching[t]=nil end
+ end
+end
+local function onItem(t,data)
+ if combat() or not allowed(t) or (not enabled() and not (S.state and S.state.wishes)) then return end
+ local owner=t.GetOwner and t:GetOwner()
+ if owner and owner.deltaSimButton then return end
+ local info=t.GetProcessingTooltipInfo and t:GetProcessingTooltipInfo()
+ if info and (info.append or info.excludeLines) then return end
+ if info and info.getterName=="GetInventoryItem" then
+  local slot=info.getterArgs and info.getterArgs[2]
+  if not usable(slot) or type(slot)~="number" or slot<=19 then return end
+ end
+ local link,title=itemLink(t,data,info)
+ if usable(link) and not link and data and usable(data.id) and type(data.id)=="number" and
+    (t==AtlasLootTooltip or info and info.getterName=="GetItemByID") then link="item:"..data.id end
+ if not usable(link) or type(link)~="string" then return end
+ local v=L.parse(link,title)
+ if not v or (data and data.id and data.id~=v.id) then return end
+ if not enabled() then
+  if I.has(v.id) then t:AddLine("|cffffd27aFavori DeltaSim|r",1,1,1,false) end
+  return
+ end
+ if v.info.suffix and not v.suffix then
+  -- Some tooltip providers shorten GetItem(). Prefer a specific link from the
+  -- same tooltip, keeping its original link for stale-tooltip checks.
+  local function recover(other)
+   if not usable(other) or type(other)~="string" or other==link then return end
+   local full=L.parse(other)
+   if full and full.id==v.id and full.suffix then v=full end
+  end
+  if data then recover(data.hyperlink) end
+  if not v.suffix then recover(itemLink({},nil,info)) end
+ end
+ local prior=watching[t]
+ if prior and prior.item.key==v.key and current(t,prior) then return end
+ local r=cache[v.key] or (job and job.item.key==v.key and job.result.best and job.result)
+ local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={},texts=paintText(v,r)}
+ for j,text in ipairs(w.texts) do
+  w.index[j]=t:NumLines()+1
+  t:AddLine(text,1,1,1,false)
+  w.lines[j]=lineAt(t,w.index[j])
+ end
+ watching[t]=w
+ if not cache[v.key] or needsPrecision(cache[v.key]) then
+  if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
+  wake()
+ end
+end
+local function post(t,data)
+ if t~=GameTooltip and t~=ItemRefTooltip and t~=AtlasLootTooltip then return end
+ local ok,err=pcall(onItem,t,data)
+ if not ok then A.lastTipError=err end
+end
+if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+ TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item,post)
+elseif GameTooltip and GameTooltip.HookScript then
+ pcall(GameTooltip.HookScript,GameTooltip,"OnTooltipSetItem",post)
+end
+
+-- A change to a hypothetical item alone cannot change the worn reference.
+local function inputs()
+ local d=DeltaSimDB
+ return {build="0.18.2",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+  duration=d.duration,variation=d.durationVariation,
+  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
+end
+A.inputs=inputs
+-- Persist only compact completed comparisons. Never persist frames, profiles with
+-- callbacks or a pointer to a row a second time. Validate every simulation input.
+local function saveMemo()
+ if S.ep or not enabled() or not S.state or not context or not A.keep() then return end
+ local memo={context=M.copy(context),rows={}}
+ local count=0
+ local function save(k)
+  local r=cache[k]
+  if count>=96 or memo.rows[k] or not r or not r.best or r.preview or r.interrupted or #r.notes>0 then return end
+  local copy=M.copy(r)
+  for j,row in ipairs(r.rows) do if r.best==row then copy.best=j end end
+  memo.rows[k]=copy;count=count+1
+ end
+ for _,v in ipairs(queue) do save(v.key) end
+ for j=#extra,1,-1 do save(extra[j]) end
+ S.state.lootMemo=memo
+end
+local function restoreMemo()
+ local memo=S.state and S.state.lootMemo
+ if S.state then S.state.lootMemo=nil end
+ if not memo or type(memo.context)~="table" or type(memo.rows)~="table" or not memo.context.seed then return end
+ local seen=inputs()
+ seen.seed=seen.seed or memo.context.seed
+ if not S.same(seen,memo.context) then return end
+ S.seed=seen.seed
+ for k,r in pairs(memo.rows) do
+  if type(r)=="table" and r.rows and r.rows[r.best] and r.n and r.n>=24 then
+   r.best=r.rows[r.best];cache[k]=r
+   if #extra<64 then extra[#extra+1]=k;extra[k]=true end
+  end
+ end
+end
+function A.keep()
+ return enabled() and context and S.live and S.sheet and not S.stale and S.same(context,inputs())
+end
+local function rebuild()
+ if not context then restoreMemo() end
+ context=inputs()
+ dirty=nil
+ queue={};groups={};A.done=0
+ local function add(v)
+  local k=v.key
+  if not groups[k] then
+   groups[k]={}
+   queue[#queue+1]=v
+   if cache[k] then A.done=A.done+1 end
+  end
+  local list=groups[k]
+  list[#list+1]=v
+  if cache[k] and S.comparing~=v then v.result=cache[k] end
+ end
+ for _,roll in ipairs(L.rolls) do if roll.item then add(roll.item) end end
+ for _,list in ipairs({L.recent,L.bags,L.bank}) do for _,v in ipairs(list) do add(v) end end
+ A.total=#queue
+ -- Retain the current inventory plus a small history for other links.
+ for k in pairs(cache) do
+  if not groups[k] and not extra[k] then cache[k]=nil end
+ end
+ if job and not groups[job.item.key] and not (focus and focus.item.key==job.item.key) then job=nil end
+ redraw()
+end
+function A.publish(item,r)
+ if not enabled() then return end
+ if context and not context.seed then context.seed=S.seed end
+ local k=item.key
+ local previous=cache[k]
+ if previous and (previous.n or 0)>(r.n or 0) then return end
+ if not r.preview and not r.interrupted and (not r.n or r.n>=60 or r.fast) then
+  if groups[k] then
+   if not previous then A.done=A.done+1 end
+   for _,v in ipairs(groups[k]) do if S.comparing~=v then v.result=r end end
+  elseif not extra[k] then
+   if #extra>=64 then
+    local old=table.remove(extra,1)
+    extra[old]=nil
+    if not groups[old] then cache[old]=nil end
+   end
+   extra[#extra+1]=k;extra[k]=true
+  end
+  cache[k]=r
+ end
+ notify(k,r)
+end
+local function start(v,refine)
+ local r,jobs=L.plan(v)
+ if S.ep and jobs then S.ep.scoreLoot(r,jobs);jobs=nil end
+ if not jobs or #jobs==1 then A.publish(v,r);redraw();return end
+ local function preview(results,n)
+  L.score(r,results,n,60)
+  notify(v.key,r)
+ end
+ if refine then
+  job={item=v,result=r,n=refine,advance=S.makeSeries(jobs,refine,cache[v.key].n,nil,true)}
+ else
+  job={item=v,result=r,profiles=jobs,n=24,advance=S.makeSeries(jobs,24,12,preview)}
+ end
+end
+function A.focused() return enabled() and focus~=nil end
+local function work(dt)
+ local planner=S.planner
+ if S.busy or planner.running and not (planner.yielded and focus) then return end
+ if not S.live or S.stale then
+  if not S.read() then frame:SetScript("OnUpdate",nil) end
+  return
+ end
+ if delay then delay=delay-dt;if delay>0 then return end;delay=nil end
+ if dirty then rebuild() end
+ if focus then
+  local w=watching[focus.t]
+  local ok,valid=false,false
+  if w then ok,valid=pcall(current,focus.t,w) end
+  local saved=cache[focus.item.key]
+  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved)) then focus=nil
+  else
+   if saved and focus.refine~=needsPrecision(saved) then
+    focus.refine=needsPrecision(saved);focus.delay=saved.n==200 and 1.5 or .65
+   end
+   focus.delay=focus.delay-dt
+   if focus.delay>0 then return end
+   if job and job.item.key~=focus.item.key then job=nil end
+  end
+ end
+ if planner.running and not focus then job=nil;return end
+ if job and job.n>60 and (not focus or not focus.refine) then job=nil end
+ if not job then
+  local v=focus and focus.item
+  if not v then
+   for _,candidate in ipairs(queue) do if not cache[candidate.key] then v=candidate;break end end
+  end
+  if not v then
+   if not scan and not scanDelay then frame:SetScript("OnUpdate",nil) end
+   return
+  end
+  start(v,focus and focus.refine)
+  if not job then return end
+ end
+ local ok,res=job.advance(focus and math.min(5,DeltaSimDB.budget) or 2)
+ if not ok then
+  A.lastError=res
+  if job.n>60 then job=nil;focus=nil;return end
+  job.result={rows={},notes={},error="Calcul indisponible."}
+ elseif not res then return
+ else
+  L.score(job.result,res,job.n,job.n)
+  if job.n==24 then
+   local r=job.result
+   if #r.rows==1 and #r.notes==0 and math.abs(r.best.delta)>math.max(45,4*r.best.margin) then
+    r.fast=true
+   else
+    job.n=60;job.advance=S.makeSeries(job.profiles,60,24,nil,true)
+    r.preview=true;notify(job.item.key,r)
+    return
+   end
+  end
+ end
+ A.publish(job.item,job.result);job=nil
+ redraw()
+end
+local function requestScan(afterLoad)
+ if not enabled() and not (L.bankOpen and L.source==3 and S.frame and S.frame:IsShown()) then return end
+ scan=nil;scanDelay=afterLoad and .05 or .16
+ A.afterLoad=afterLoad
+ wake()
+end
+function A.scanBank()
+ if L.bankOpen then requestScan() end
+end
+local function startScan()
+ local bank=L.bankOpen
+ local after=A.afterLoad
+ scan=coroutine.create(function()
+  local n=0
+  local function pause()
+   n=n+1
+   if n%25==0 then coroutine.yield() end
+  end
+  if enabled() then L.scanBags(after,false,pause) end
+  if bank and L.bankOpen then L.scanBags(after,true,pause) end
+ end)
+end
+local function tick(self,dt)
+ if combat() then self:SetScript("OnUpdate",nil);return end
+ if scanDelay then
+  scanDelay=scanDelay-dt
+  if scanDelay<=0 then scanDelay=nil;startScan() end
+ end
+ if scan then
+  local ok,err=coroutine.resume(scan)
+  if not ok then error(err) end
+  if coroutine.status(scan)=="dead" then scan=nil;dirty=true;redraw() end
+  if not focus then return end
+ end
+ if not enabled() then
+  if not scan and not scanDelay then self:SetScript("OnUpdate",nil) end
+ elseif not scanDelay or focus or job then work(dt) end
+end
+update=function(self,dt)
+ local ok,err=pcall(tick,self,dt)
+ if not ok then
+  A.lastError=err;job=nil;scan=nil
+  self:SetScript("OnUpdate",nil)
+ end
+end
+function A.reset()
+ job=nil;focus=nil;context=nil;cache={};extra={};A.done=0;A.lastError=nil
+ if enabled() then
+  notify(nil,nil)
+  if not combat() then
+   for t,w in pairs(watching) do
+    if not focus or t==GameTooltip then focus={item=w.item,t=t,delay=.08} end
+   end
+  end
+  delay=.25;A.collect()
+ end
+end
+local function startSession()
+ if not S.supported() then return end
+ A.started=true
+ if enabled() then requestScan();A.collect() end
+end
+function A.set(on)
+ DeltaSimDB.lootAuto=on and true or false
+ if on then A.lastError=nil;startSession()
+ else
+  notify(nil,nil,true)
+  if S.state then S.state.lootMemo=nil end
+  watching={};cache={};extra={};queue={};groups={}
+  job=nil;context=nil;scan=nil;scanDelay=nil;focus=nil;dirty=nil;delay=nil
+  A.done=0;A.total=0;frame:SetScript("OnUpdate",nil)
+ end
+ redraw()
+end
+for _,event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","MODIFIER_STATE_CHANGED","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED",
+ "PLAYERBANKSLOTS_CHANGED",
+ "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end
+-- These two events are absent on clients using legacy bank bags.
+for _,event in ipairs({"PLAYER_ACCOUNT_BANK_TAB_SLOTS_CHANGED","BANK_TABS_CHANGED"}) do
+ pcall(frame.RegisterEvent,frame,event)
+end
+frame:SetScript("OnEvent",function(self,event,id,ok)
+ if event=="PLAYER_ENTERING_WORLD" then startSession();return end
+ if event=="MODIFIER_STATE_CHANGED" then
+  if id=="LSHIFT" or id=="RSHIFT" then A.refresh() end
+  return
+ end
+ if event=="PLAYER_LOGOUT" then saveMemo();return end
+ if not A.started then return end
+ if event=="PLAYER_REGEN_DISABLED" then
+  self:SetScript("OnUpdate",nil);job=nil;focus=nil;scan=nil;watching={}
+ elseif event=="BANKFRAME_OPENED" then
+  L.bankOpen=true;requestScan()
+ elseif event=="BANKFRAME_CLOSED" then
+  L.bankOpen=nil;scan=nil;if S.planner then S.planner.inventory({},true) end;L.bank={};L.bankWaiting=nil
+  if L.source==3 then L.pick=nil end
+  A.collect();redraw()
+ elseif event=="ITEM_DATA_LOAD_RESULT" then
+  if ok and usable(id) and ((L.waiting and L.waiting[id]) or (L.bankWaiting and L.bankWaiting[id])) then requestScan(true) end
+ elseif event=="BAG_UPDATE_DELAYED" or event=="PLAYER_REGEN_ENABLED" or L.bankOpen then
+  requestScan()
+ end
+end)
