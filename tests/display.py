@@ -389,57 +389,6 @@ assert(DeltaSim.same(a,b),difference(a,b))
 ''')
         print(token,"EP" if ep else "DPS","· same sheet, seed and conditions: identical results, verdicts and calls in both displays")
 
-LEVELING='''
-mockBags[0]=bags
-mockEvent("ADDON_LOADED","DeltaSim")
-if DeltaSim.class.key=="ROGUE" then DeltaSimDB.talentString=DeltaSimPresets[3].code end
-mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
-local S=DeltaSim
-local V,L=S.verdict,S.loot
-assert(S.live.level==27 and S.display.essential())
-local method,unit,blocked=S.method()
-assert(blocked and blocked.code=="level" and unit=="DPS" and method=="simulation")
-local tip=GameTooltip
-tip:hover(mockBags[0][1]);mockDrain(60000)
-local body=tip:body()
-assert(body:find("Indisponible",1,true) and body:find("niveau 60",1,true) and not body:find("DPS",1,true),body)
-tip:Hide()
-SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.frame:IsShown() and not S.lastDrawError and not S.busy and not S.results)
-for page=1,3 do
- S.essential.navigate(page);mockDrain(60000);S.Draw()
- assert(not S.lastDrawError,S.lastDrawError)
- local v=assert(S.essentialModel())
- assert(v.page==page and v.level==27 and v.value==nil and v.subtitle:find("niveau 60",1,true),v.subtitle)
- assert(v.action and not v.action.run and not v.setContext)
- if page==2 then
-  assert(#v.items>0)
-  for _,e in ipairs(v.items) do
-   for _,row in ipairs(e.rows) do
-    assert(row.status=="unavailable" and row.cause=="level" and row.delta==nil and row.margin==nil and row.samples==nil)
-    assert(row.reasons[1]:find("niveau 60",1,true) and row.old)
-   end
-  end
-  assert(seen("Indisponible") and not seen("Gain probable"))
- elseif page==3 then
-  assert(#v.items==0 and v.empty:find("niveau actuel 27",1,true) and not S.planner.running,v.empty)
- end
-end
--- No fight was simulated for a character the engine does not model yet.
-assert(engineCalls==0,engineCalls)
-SlashCmdList.DELTASIM("contexte solo")
-assert(DeltaSimDB.duration==180 and DeltaSimDB.target.level==63 and engineCalls==0)
-'''
-
-def leveling():
-    # The Rogue reads item facts below 60 (tests/progression.py). The two other classes keep the gate.
-    for token,bags in (("HUNTER","{mockItem(12082),mockItem(17075)}"),("PALADIN","{mockItem(12082),mockItem(11926)}")):
-        vm=session(token,first=True,level=27)
-        vm.globals().bags=vm.execute("return "+bags)
-        run(vm,LEVELING)
-        checked_layout(vm,token+" level 27")
-        print(token,"level 27: unavailable said plainly on the tooltip and the three views, no fight simulated")
-
 NAVIGATION='''
 local S,M=DeltaSim,DeltaSimProfiles
 local D,L,P,E=S.display,S.loot,S.planner,S.essential
@@ -662,7 +611,6 @@ if __name__=="__main__":
     round_trip()
     change_during_calculation()
     same_result()
-    leveling()
     navigation()
     contexts()
     examples()

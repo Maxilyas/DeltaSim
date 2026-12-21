@@ -82,6 +82,7 @@ local function factual(item,plan,required)
     add(v.reasons,T("reason.level_item",required,plan.level))
    else
     v.status,v.partial="partial",true
+    if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
     add(v.warnings,T("fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end

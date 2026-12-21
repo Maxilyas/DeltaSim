@@ -1,4 +1,4 @@
-"""F5 · Rogue below level 60: item facts on the tooltip, restrictions, level changes and the step to 60.
+"""F5 and F6 · Below level 60: item facts on the tooltip, restrictions, level changes and the step to 60.
 
 Each session is a new Lua machine. Add --zip <archive> to test a release. Required levels come from
 DeltaSim/Levels.lua, written from the pinned WoWSims database. The mock client answers only for the
@@ -303,18 +303,6 @@ assert(seen("Niveau 60 requis.") and expert:find("Statistiques supérieures",1,t
 S.display.set("essential")
 assert(tooltip(mockItem(720))==expert)
 ''')
-    for token in ("HUNTER","PALADIN"):
-        vm=display.session(token,first=True,level=27)
-        vm.execute(SETUP)
-        vm.execute('''
-mockBags[0]={mockItem(12082)}
-login()
-local S=DeltaSim
-assert(not S.facts.available())
-local body=tooltip(mockItem(12082))
-assert(body:find("Indisponible",1,true) and not body:find("Statistiques",1,true),body)
-assert(S.loot.bags[1].result.facts==nil and engineCalls==0)
-''')
     vm=display.session()
     vm.execute(SETUP)
     vm.execute(display.ROGUE_LOGIN+'''
@@ -322,7 +310,86 @@ local S=DeltaSim
 assert(not S.facts.available() and S.loot.bags[1].result.facts==nil)
 assert(tooltip(mockItem(2092))=="")
 ''')
-    print("Expert display, Hunter, Paladin and level 60: unchanged gates, same facts in both displays OK")
+    print("Expert display and level 60: unchanged gates, same facts in both displays OK")
+
+CLASSES='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F,V,L=S.facts,S.verdict,S.loot
+assert(S.live.level==27 and F.available() and (S.ep~=nil)==(useEP==true) and engineCalls==0)
+local function row(id,slot)
+ local v=verdictOf(id)
+ assert(v.method=="facts" and v.unit==nil and v.delta==nil and v.margin==nil and v.samples==nil,id)
+ for _,r in ipairs(v.rows) do if not slot or r.slot==slot then return r,v end end
+end
+local function fact(r,key) for _,f in ipairs(r.facts) do if f.key==key then return f end end end
+'''
+
+def classes():
+    hunter=CLASSES+'''
+-- Ranged weapons are compared in their own slot, at their own damage per second.
+local bow=row(20437)
+local old,new=DeltaSimCatalog.items[2505],DeltaSimCatalog.items[20437]
+assert(bow.slot==18 and bow.status=="partial" and bow.direction=="gain" and V.label(bow)=="Statistiques supérieures")
+assert(math.abs(fact(bow,"dps").delta-((new.low+new.high)/2/new.speed-(old.low+old.high)/2/old.speed))<1e-9 and fact(bow,"weaponSpeed").neutral)
+assert(row(13136).slot==18 and not row(13136).open)
+-- Mail with no mail worn: the numbers, no reading, and a warning. No pet, ammunition or ability is involved.
+local mail=row(279881)
+assert(mail.status=="partial" and mail.open=="armor" and mail.direction==nil and V.label(mail)=="Armure à vérifier")
+assert(mail.warnings[1]:find("mailles",1,true) and fact(mail,"agi").delta==9 and fact(mail,"spi").delta==16)
+assert(tooltip(mockItem(279881)):find("Armure à vérifier",1,true))
+-- A two-handed polearm against a one-handed axe: another weapon type, so no reading.
+local trident=row(279910)
+assert(trident.slot==16 and trident.open=="type" and fact(trident,"weaponType").to=="Polearm" and not fact(trident,"offHand"))
+-- Spell numbers are listed for the Hunter but stay outside better or worse.
+assert(not fact(row(279829),"sp") and row(279829).open=="armor")
+-- Once a mail piece is worn, mail reads like any other armor.
+worn[5]=279881
+mockEvent("PLAYER_EQUIPMENT_CHANGED",5);mockDrain(60000)
+local shoulders=row(279829)
+assert(shoulders.open==nil and shoulders.direction=="gain" and #shoulders.warnings==1,shoulders.open)
+assert(engineCalls==0)
+'''
+    paladin=CLASSES+'''
+-- Mail is worn, plate is not: plate gets the warning, mail reads normally.
+local plate=row(279825)
+assert(plate.open=="armor" and plate.warnings[1]:find("plaques",1,true) and V.label(plate)=="Armure à vérifier")
+local mail=row(279829)
+assert(mail.open==nil and mail.direction=="gain")
+-- A two-handed mace empties the shield hand: its numbers are counted once and the cause is named.
+local mallet=row(279885,16)
+local shield=DeltaSimCatalog.items[279831]
+assert(mallet.status=="partial" and mallet.open=="mixed" and fact(mallet,"offHand") and fact(mallet,"offHand").neutral)
+local old,new=DeltaSimCatalog.items[281586],DeltaSimCatalog.items[279885]
+assert(fact(mallet,"sta").delta==(new.stats.sta or 0)-(old.stats.sta or 0)-shield.stats.sta)
+assert(fact(mallet,"rap").neutral and not fact(mallet,"weaponType"))
+assert(tooltip(mockItem(279885)):find("main gauche retirée",1,true))
+-- The shield hand refuses a two-handed weapon and accepts a shield.
+local buckler=row(279831,17)
+assert(buckler.direction=="equal" and #buckler.facts==0)
+assert(engineCalls==0)
+'''
+    for token,gear,bags,script in (
+        ("HUNTER","{[16]=279887,[18]=2505,[5]=252434,[10]=10401}","{mockItem(20437),mockItem(13136),mockItem(279881),mockItem(279829),mockItem(279910)}",hunter),
+        ("PALADIN","{[16]=281586,[17]=279831,[5]=279881}","{mockItem(279825),mockItem(279885),mockItem(279829),mockItem(279831)}",paladin)):
+        for ep in (False,True):
+            vm=display.session(token,first=True,level=27)
+            vm.execute(SETUP)
+            vm.globals().useEP=ep
+            vm.execute("worn=%s;mockBags[0]=%s"%(gear,bags))
+            if ep:vm.execute('DeltaSimDB={characters={["Mock-1"]={useEP=true}},displayDefault="essential"}')
+            vm.execute("login()")
+            vm.execute(script,name=token+" facts")
+            vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(2);mockDrain(60000)')
+            cmds=display.checked_layout(vm,token+" level 27")
+            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and c.y>90),token
+            # Level 60 brings back the simulation or the score of the class.
+            vm.execute('''
+mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)
+local S=DeltaSim
+assert(S.live.level==60 and not S.facts.available())
+for _,item in ipairs(S.loot.bags) do assert(not item.result or item.result.facts==nil,item.name) end
+''')
+        print(token,"level 27 in DPS and EP modes: ranged, two hands, mail and plate, then level 60 OK")
 
 if __name__=="__main__":
     level_one()
@@ -331,4 +398,5 @@ if __name__=="__main__":
     level_up()
     to_sixty()
     expert_and_other_classes()
-    print("F5 item facts below level 60 OK")
+    classes()
+    print("F5 and F6 item facts below level 60 OK")
