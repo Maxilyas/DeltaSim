@@ -7,7 +7,7 @@ local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
 local watching={}
-local job,focus,dirty,scan,scanDelay,delay,context
+local job,focus,asked,dirty,scan,scanDelay,delay,context
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function enabled() return A.started and DeltaSimDB and DeltaSimDB.lootAuto end
 local function wake()
@@ -56,15 +56,25 @@ local function itemLink(t,data,info)
 end
 -- Keep bag scans short. Spend extra iterations only while a noisy result
 -- actually stays on screen, without hiding the 60-fight result in the meantime.
+-- Sixty fights can name the wrong slot of a trinket or a ring, and show a number that is too
+-- low for the right one. A gap within both margins, wide enough to be read, asks for more fights.
+local function slotUnclear(r)
+ local a,b=r.rows[1],r.rows[2]
+ if not (a and b and a.delta and b.delta and a.margin and b.margin) then return false end
+ local margin=math.sqrt(a.margin^2+b.margin^2)
+ return margin>3 and math.abs(a.delta-b.delta)<=margin
+end
 local function needsPrecision(r)
- if not r or r.preview or r.interrupted or not r.best then return false end
+ if not r or r.preview or r.interrupted or r.final or not r.best then return false end
  if r.n==200 then
+  if slotUnclear(r) then return 1000 end
   for _,row in ipairs(r.rows) do
    if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 1000 end
   end
   return false
  end
  if r.n~=60 then return false end
+ if slotUnclear(r) then return 200 end
  for _,row in ipairs(r.rows) do
   if row.margin and row.margin>1.5 and math.abs(row.delta)<2*row.margin then return 200 end
  end
@@ -270,7 +280,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build="0.21.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build="0.21.1",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
 end
@@ -372,6 +382,21 @@ local function start(v,refine)
   job={item=v,result=r,profiles=jobs,n=24,advance=S.makeSeries(jobs,24,12,preview)}
  end
 end
+A.precision=needsPrecision
+-- One comparison that another window keeps on screen. It runs in the background, after a
+-- tooltip and before the bags, and the finished answer stays readable meanwhile.
+function A.improve(item,n)
+ if not item then asked=nil;return end
+ if not enabled() then return false end
+ if not cache[item.key] then
+  local r=item.result
+  if not r or r.preview or r.interrupted or not r.best then return false end
+  A.publish(item,r)
+  if not cache[item.key] then return false end
+ end
+ asked={item=item,n=n};wake()
+ return true
+end
 function A.focused() return enabled() and focus~=nil end
 local function work(dt)
  local planner=S.planner
@@ -398,9 +423,12 @@ local function work(dt)
   end
  end
  if planner.running and not focus then job=nil;return end
- if job and job.n>60 and (not focus or not focus.refine) then job=nil end
+ local wanted=not focus and asked
+ if wanted and (cache[wanted.item.key] or {n=0}).n>=wanted.n then asked=nil;wanted=nil end
+ if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) then job=nil end
+ if wanted and job and job.item.key~=wanted.item.key then job=nil end
  if not job then
-  local v=focus and focus.item
+  local v=focus and focus.item or wanted and wanted.item
   if not v then
    for _,candidate in ipairs(queue) do if not cache[candidate.key] then v=candidate;break end end
   end
@@ -411,13 +439,19 @@ local function work(dt)
    end
    return
   end
-  start(v,focus and focus.refine)
+  if wanted and not cache[v.key] then asked=nil;return end
+  start(v,focus and focus.refine or wanted and wanted.n)
   if not job then return end
  end
- local ok,res=job.advance(focus and math.min(5,DeltaSimDB.budget) or 2)
+ local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or 2)
  if not ok then
   A.lastError=res
-  if job.n>60 then job=nil;focus=nil;return end
+  if job.n>60 then
+   -- Keep the finished answer, and do not start the same failure again.
+   local saved=cache[job.item.key]
+   if saved then saved.final=true end
+   job=nil;focus=nil;asked=nil;return
+  end
   job.result={rows={},notes={},error="Calcul indisponible.",code="engine"}
  elseif not res then return
  else
@@ -482,7 +516,7 @@ update=function(self,dt)
  end
 end
 function A.reset()
- job=nil;focus=nil;context=nil;cache={};extra={};A.done=0;A.lastError=nil
+ job=nil;focus=nil;asked=nil;context=nil;cache={};extra={};A.done=0;A.lastError=nil
  if enabled() then
   notify(nil,nil)
   if not combat() then
@@ -505,7 +539,7 @@ function A.set(on)
   notify(nil,nil,true)
   if S.state then S.state.lootMemo=nil end
   watching={};cache={};extra={};queue={};groups={}
-  job=nil;context=nil;scan=nil;scanDelay=nil;focus=nil;dirty=nil;delay=nil
+  job=nil;context=nil;scan=nil;scanDelay=nil;focus=nil;asked=nil;dirty=nil;delay=nil
   A.done=0;A.total=0;frame:SetScript("OnUpdate",nil)
  end
  redraw()
@@ -526,7 +560,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
  if event=="PLAYER_LOGOUT" then saveMemo();return end
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
-  self:SetScript("OnUpdate",nil);job=nil;focus=nil;scan=nil;watching={}
+  self:SetScript("OnUpdate",nil);job=nil;focus=nil;asked=nil;scan=nil;watching={}
  elseif event=="BANKFRAME_OPENED" then
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then

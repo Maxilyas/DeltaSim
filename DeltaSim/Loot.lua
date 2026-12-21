@@ -253,7 +253,9 @@ end
 function L.calculate(item,n)
  if not item or combat() or not DeltaSimDB then return end
  if (not S.live or S.stale) and not S.read() then return end
- local extend=n>60 and item.result and item.result.n==60
+ local old=item.result
+ local from=old and old.best and not old.preview and not old.interrupted and (old.n==60 or old.n==200) and old.n
+ local extend=from and n>from
  if S.comparing==item then S.stop() end
  local r,jobs=L.plan(item)
  item.result=r
@@ -274,7 +276,7 @@ function L.calculate(item,n)
    item.report=nil;report()
   end
  end
- S.runSeries(jobs,n,extend and 60 or 12,display,display,item)
+ S.runSeries(jobs,n,extend and from or 12,display,display,item)
  L.draw()
 end
 function L.select(item)

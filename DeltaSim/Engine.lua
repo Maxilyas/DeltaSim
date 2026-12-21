@@ -182,11 +182,12 @@ local function resolveItems(p, c)
 			for _, def in ipairs(it.procs or {}) do addProc(def, HAND_OF_SLOT[slot], it.name) end
 			if it.onUse and not usedOnUse[id] and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
 				usedOnUse[id] = true
-				c.onUse[#c.onUse + 1] = { def = it.onUse, label = it.name }
+				c.onUse[#c.onUse + 1] = { id = id, def = it.onUse, label = it.name }
 				c.effects[#c.effects + 1] = it.name .. ": " .. (it.onUse.label or "") .. " (à activer)"
 			end
 		end
 	end
+	if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.onUse) end
 	for hand, eid in pairs(p.enchants or {}) do
 		local e = I.enchants[eid]
 		if e and (eid~=912 or (p.target and p.target.mob==2)) then

@@ -40,11 +40,14 @@ assert(run(599).casts==1 and run(630).dmg==2520)
 -- If the automatic cooldown window is disabled, use it when ready.
 p.options.useSnD=false
 assert(run(10).ticks==5 and run(630).casts==2)
--- Another offensive trinket can delay the cloud by 20 seconds, in either slot order.
-assert(M.equip(b,13,19949) and M.equip(b,14,10455))
-p=M.build(b,opts);p.spellHit=100
-assert(not run(19) and run(48).dmg==1260)
-assert(M.equip(b,14,19949)==false)
+-- A trinket that suffers more from waiting delays the cloud by 20 seconds, in either slot.
+for _,two in ipairs({{21180,10455},{10455,21180}}) do
+ assert(M.equip(b,13,nil) and M.equip(b,14,nil))
+ assert(M.equip(b,13,two[1]) and M.equip(b,14,two[2]))
+ p=M.build(b,opts);p.spellHit=100
+ assert(not run(19) and run(48).dmg==1260)
+ assert(M.equip(b,14,two[1])==false)
+end
 for j=1,#DeltaSimPresets do
  local z=M.preset(j,true)
  assert(M.equip(z,13,10455))

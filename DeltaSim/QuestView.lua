@@ -51,6 +51,7 @@ local function tip(e)
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=V.amount(one)
+   if amount and one.margin then amount=amount..(string.format(" ± %.1f",one.margin):gsub("%.",",")) end
    lines[#lines+1]=M.slotNames[one.slot].."   ·   "..V.label(one)..(amount and "   ·   "..amount or "")
    for _,fact in ipairs(one.facts or {}) do lines[#lines+1]="    "..S.facts.text(fact) end
    for _,text in ipairs(one.warnings) do lines[#lines+1]="    "..text end
@@ -104,7 +105,7 @@ local function view(ui,entries)
  end
  local y=88+#entries*ROW
  ui.box(1,y,W-2,41,panel)
- local more=state.status=="lead" and not S.ep
+ local more=state.status=="lead" and not S.ep and Q.refinable()
  ui.txt(15,y,more and W-190 or W-30,41,T(Q.refining() and "quest.refining" or "quest.foot"),dim,12)
  if more and not Q.refining() then ui.btn(W-165,y+6,152,29,T("quest.refine"),Q.refine,true,T("quest.refineTip")) end
 end

@@ -281,6 +281,100 @@ if useEP then assert(all:find(" EP\\n",1,true) and not all:find("DPS",1,true) an
         picture(vm,"quete-60-"+token.lower())
     print("Level 60: simulated order, refinement, combat, cancellation, new equipment, score mode OK")
 
+def drakkisath():
+    # A real turn-in, 21 December 2026: Eranikus and Hand of Justice worn, Drakkisath's three rewards.
+    # After 60 fights Eye of the Beast read -16.9 and -15.1, against the wrong slot.
+    vm=session(level=60)
+    vm.execute('''
+login=function()
+ local p=DeltaSimPresets[9]
+ worn,enchant={},{}
+ for k,v in pairs(p.gear) do worn[k]=v end
+ for k,v in pairs(p.ench) do enchant[k]=v end
+ worn[13],worn[14]=10455,11815
+ enchant[16],enchant[17]=803,803
+ mockBags[0]={}
+ GetInventoryItemID=function(_,s) return worn[s] end
+ GetInventoryItemLink=function(_,s) return worn[s] and mockItem(worn[s],enchant[s]) or nil end
+ mockEvent("ADDON_LOADED","DeltaSim")
+ DeltaSimDB.talentString=p.code
+ mockEvent("PLAYER_ENTERING_WORLD");settle()
+end
+''')
+    return vm
+
+def trinkets(seed):
+    vm=drakkisath()
+    vm.globals().seed=seed
+    vm.execute('''
+login();prices={}
+local S,Q=DeltaSim,DeltaSim.quests
+S.seed=seed*7919
+offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+local first,longer,steps=nil,false,{}
+for i=1,200000 do
+ local busy=advance()
+ local s=Q.state()
+ if s.status~="waiting" then
+  if not first then first=Q.entries[2].item.result;assert(first.n==60) end
+  -- The bags, the window and a click stay available: nothing holds the foreground.
+  if Q.refining() then longer=true;assert(not S.busy and has("Calcul prolongé…")) end
+  steps[Q.entries[2].item.result.n]=true
+ else assert(not first,"the finished answer left the screen") end
+ if not busy then break end
+end
+assert(first and longer and steps[60] and steps[200],serialize(steps))
+local s=Q.state()
+assert(s.status=="best" and s.pick==3 and has("Meilleur choix") and has("Le choix se fait dans la fenêtre de quête."),texts())
+for _,e in ipairs(Q.entries) do
+ local r=e.item.result
+ local a,b=r.rows[1],r.rows[2]
+ local margin=math.sqrt(a.margin^2+b.margin^2)
+ assert(r.n==600 or math.abs(a.delta-b.delta)>margin or margin<=3,e.name)
+ assert(e.slot==13,e.name.." is compared with slot "..e.slot)
+end
+local tyranny,eye,breadth=Q.entries[1],Q.entries[2],Q.entries[3]
+assert(math.abs(eye.delta-tyranny.delta)<6 and eye.delta<0 and breadth.delta-breadth.margin>0,eye.delta.." "..tyranny.delta)
+-- Both slots with their margins on the line of the window.
+local n=0
+for _,c in ipairs(S.questLayout(Q.entries)) do
+ if c.k=="hit" and c.nativeTip and c.nativeTip:find("Bijou 1   ·   ",1,true) then n=n+1;assert(select(2,c.nativeTip:gsub(" DPS ± %d","")) ==2,c.nativeTip) end
+end
+assert(n==3)
+''')
+    if seed==1:picture(vm,"quete-bijoux")
+    print("Trinkets of a real turn-in, draw",seed,": extra fights in the background, right slot, margins OK")
+
+def trinkets_stop():
+    vm=drakkisath()
+    vm.globals().DeltaSim.seed=7919
+    vm.execute('''
+login();prices={}
+local S,Q=DeltaSim,DeltaSim.quests
+-- Leaving stops the extra fights. So does a fight, and new equipment voids them.
+S.newSeed();settle()
+local function opened()
+ offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+ for i=1,60000 do advance();if Q.state().status~="waiting" and Q.refining() then return end end
+ error("never refined")
+end
+opened();for i=1,40 do advance() end
+QuestFrame:Hide();mockEvent("QUEST_FINISHED")
+local calls=engineCalls;settle();assert(engineCalls-calls<=2,"still computing after the quest was closed")
+S.newSeed();settle();opened()
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");calls=engineCalls;for i=1,60 do advance() end
+assert(engineCalls==calls and not visibleQuest())
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
+assert(visibleQuest() and not Q.refining() and Q.entries[2].item.result.n>=200)
+leave()
+-- Without automatic comparisons the window still finishes its own answers.
+SlashCmdList.DELTASIM("auto off");S.newSeed();settle()
+turnIn({{id=13966},{id=13968}})
+assert(not Q.refining() and Q.entries[2].item.result.n>=200 and Q.entries[2].slot==13,Q.entries[2].item.result.n)
+leave()
+''')
+    print("Extra fights stop with the quest, a fight or new equipment, and work without automatic comparisons OK")
+
 def lifecycle():
     vm=session()
     vm.execute('''
@@ -343,5 +437,5 @@ assert(engineCalls==0)
 
 if __name__=="__main__":
     import parallel
-    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","lifecycle")])
+    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
     print("Quest reward choices OK")
