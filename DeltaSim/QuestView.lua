@@ -62,11 +62,7 @@ local function tip(e)
  return table.concat(lines,"\n")
 end
 function Q.height(n) return 88+n*ROW+42 end
-local function short(text,n)
- local i=0
- for pos in text:gmatch("()[%z\1-\127\194-\244]") do i=i+1;if i>n then return text:sub(1,pos-1).."…" end end
- return text
-end
+local function short(text,n) return S.shorten(text,n) end
 local function view(ui,entries)
  local state=Q.state()
  local h=Q.height(#entries)

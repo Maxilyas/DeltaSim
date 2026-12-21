@@ -15,7 +15,7 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 | Fenêtre de progression, objets de leveling, 0.19.0 | Claude | [PR 14](https://github.com/Maxilyas/DeltaSim/pull/14) |
 | Récompenses de quête, 0.20.0 | Claude | [PR 15](https://github.com/Maxilyas/DeltaSim/pull/15) · [Rapport](docs/QUETES.md) |
 | Pièces à porter, 0.21.0 | Claude | [PR 16](https://github.com/Maxilyas/DeltaSim/pull/16) · [Rapport](docs/RAPPELS.md) |
-| Premier retour en jeu, 0.21.1 | Claude | [Rapport](docs/QUETES.md) |
+| Premier retour en jeu, 0.21.1 et 0.21.2 | Claude | [PR 17](https://github.com/Maxilyas/DeltaSim/pull/17) · [Rapport](docs/QUETES.md) |
 
 Depuis le 21 décembre 2026, Claude a repris l’ensemble des responsabilités. [Le relais](docs/RELAIS.md) garde le point de départ et les critères.
 

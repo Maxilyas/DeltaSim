@@ -347,9 +347,26 @@ function L.available()
  end
  return list,index
 end
+-- The roll on screen first, then the others that wait behind it: more fights when chance still
+-- decides the number or the slot. Only with automatic comparisons, otherwise "Affiner" asks.
+local function extend()
+ if not S.auto then return end
+ local item,n
+ if L.active and not combat() and not S.ep then
+  local list,index=L.available()
+  for j=0,#list-1 do
+   local one=list[(index-1+j)%#list+1].item
+   -- Every open roll gets its first answer before one of them is extended.
+   if not one.result then item,n=nil,nil;break end
+   local more=S.auto.further((S.auto.latest(one)))
+   if more and not item then item,n=one,more end
+  end
+ end
+ S.auto.improve("roll",item,n)
+end
 local function choose()
  if combat() or not DeltaSimDB or DeltaSimDB.lootPopup==false then
-  L.active=nil;L.draw();return
+  L.active=nil;extend();L.draw();return
  end
  local list,index=L.available()
  L.active=list[index]
@@ -357,6 +374,7 @@ local function choose()
   L.active.fresh=nil
   L.calculate(L.active.item,60)
  end
+ extend()
  L.draw()
 end
 function L.nextRoll(dir)
@@ -408,8 +426,10 @@ update=function(self,dt)
    end
   end
  end
+ if L.active and S.auto and select(2,S.auto.latest(L.active.item)) then changed=true end
  if changed or (L.active and not L.active.item.result and not S.busy) or (not L.active and L.resume) then choose() end
  L.resume=nil
+ extend()
  if #L.rolls==0 then self:SetScript("OnUpdate",nil) end
 end
 local function scanLoot()

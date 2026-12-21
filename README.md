@@ -1,7 +1,7 @@
 [![DeltaSim · Ce butin augmente ton DPS ? Trois comparaisons simulées sur 2 000 combats.](docs/media/deltasim.gif)](docs/GUIDE.md)
 
 <p align="center">
-  <strong>0.21.1</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
+  <strong>0.21.2</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
 </p>
 
 **DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage. Survole un objet dans tes sacs, à la banque ou sur un butin.
@@ -28,7 +28,7 @@ Les deux pièces sont comparées avec l’enchantement porté, ou sans enchantem
 ### Premier essai
 
 1. Ferme WoW. Si tu utilisais RogueSim, déplace son dossier hors de `Interface/AddOns`.
-2. Décompresse **DeltaSim-0.21.1.zip** dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+2. Décompresse **DeltaSim-0.21.2.zip** dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Connecte ton **Voleur**, **Chasseur** ou **Paladin**. Tape **`/dsim`** hors combat.
 
 | Tu veux… | Commande |

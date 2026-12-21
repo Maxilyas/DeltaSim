@@ -159,6 +159,12 @@ local function setPreview(slot,id)
  end
  return note
 end
+-- Cut at n characters, never inside an accent.
+function S.shorten(text,n)
+ local i=0
+ for pos in text:gmatch("()[%z\1-\127\194-\244]") do i=i+1;if i>n then return text:sub(1,pos-1).."…" end end
+ return text
+end
 local function itemName(id)
  local i=db.items[id]
  if not i then return id and ("#"..id) or "Vide" end
@@ -919,7 +925,7 @@ function S.rollLayout(roll)
       tint=kind=="equal" and muted or gold
      end
     end
-    txt(153,y,121,30,name,tint,12)
+    txt(153,y,121,30,S.shorten(name,18),tint,12)
     txt(275,y,137,30,label,color,13,"RIGHT")
    end
    oldHit(row,14,y,397,31,r)
@@ -930,10 +936,12 @@ function S.rollLayout(roll)
  end
  box(1,222,426,45,panel)
  local warning=r and #r.notes>0
- local refine=r and r.best and r.n==60 and not r.preview and not S.busy
- local width=refine and 123 or 249
+ local improving=r and r.best and S.auto and S.auto.improving(v.key)
+ local refine=r and r.best and r.n==60 and not r.preview and not S.busy and not improving
+ local width=(refine or improving) and 123 or 249
  txt(15,225,width,38,warning and "Voir les limites" or "Jet dans WoW",warning and gold or muted,13)
  hit(14,224,width,40,nil,warning and table.concat(r.notes,"\n") or fact and S.text("roll.tip") or S.ep and "Écart du score par rapport à ton équipement porté." or "DPS par rapport aux pièces portées. Talents et préparation de ta fiche. Aucun jet automatique.")
+ if improving then txt(140,225,121,38,S.text("quest.refining"),teal,13) end
  if refine then
   local n=max(200,min(500,DeltaSimDB.iterations))
   btn(140,229,121,30,"Affiner",function() L.calculate(v,n) end,nil,"Prolonge le calcul sur "..n.." combats par emplacement, en réutilisant les 60 premiers.")

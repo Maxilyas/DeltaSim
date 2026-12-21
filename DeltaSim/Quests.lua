@@ -131,9 +131,7 @@ local function refresh(e)
  price(e)
  if e.kind~="read" then return end
  local item=e.item
- local r=item.result
- local better=S.auto and r and r.best and not r.preview and S.auto.cached(item.key)
- if better and not better.preview and (better.n or 0)>(r.n or 0) then r=better;item.result=better end
+ local r=S.auto.latest(item)
  -- While more fights run, the finished answer stays on screen.
  if r and r.best and not r.preview and not r.interrupted then e.done=r
  elseif e.done and r and r.preview and S.comparing==item then r=e.done end
@@ -163,13 +161,11 @@ function Q.draw()
 end
 -- More fights for a finished answer: asked by the player, or because chance still decides the
 -- number or the slot. This window stays open while the player reads it.
-local LIMIT=600
 local function extend(e)
  local r=e.item.result
  if e.usable==false or not r or not r.best or not r.n or r.final then return end
  if e.refine and r.n<e.refine then return e.refine end
- local n=S.auto and S.auto.precision(r)
- if n then n=math.min(n,LIMIT);if r.n<n then return n end end
+ return S.auto.further(r)
 end
 -- The next comparison to run. Level 60 uses the same sixty fights as a click in the bags.
 local function pending()
@@ -210,7 +206,7 @@ local function tick(self,dt)
  if Q.loading and waited<20 then collect() end
  if not Q.gear and not Q.loading then self:SetScript("OnUpdate",nil);return end
  local e,n=pending()
- if e and not S.busy and not (n>60 and S.auto and S.auto.improve(e.item,n)) then L.calculate(e.item,n) end
+ if e and not S.busy and not (n>60 and S.auto.improve("quest",e.item,n)) then L.calculate(e.item,n) end
  Q.draw()
  if not Q.loading and not pending() and not S.busy then
   for _,x in ipairs(Q.entries) do if x.price==nil and waited<20 then return end end
@@ -222,7 +218,7 @@ function Q.close()
  Q.active,Q.closed,Q.loading=nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
- if S.auto then S.auto.improve(nil) end
+ S.auto.improve("quest",nil)
  frame:SetScript("OnUpdate",nil)
  Q.draw()
 end
@@ -240,7 +236,7 @@ local function start(offer)
 end
 function Q.dismiss()
  Q.closed=true
- if S.auto then S.auto.improve(nil) end
+ S.auto.improve("quest",nil)
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.draw()
 end

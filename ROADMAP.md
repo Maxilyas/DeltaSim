@@ -279,3 +279,7 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Bijoux à recharge partagée.** L’ordre d’activation vient d’une mesure et non de l’emplacement. Écart volontaire avec WoWSims, limité aux paires qui partagent une recharge.
 
 `DeltaSim-0.21.1.zip` contient 106 fichiers identiques aux sources, SHA-256 `a94a0f832fd650a1f2ee1ddee6113e012320d0bf3398090589f419b53c08e79c`. La correction reste à revoir en jeu.
+
+### 21 décembre 2026 • 0.21.2, fenêtre de butin
+
+- La règle de la 0.21.1 s’applique aux jets de groupe. L’objet affiché passe en premier, et un jet passe avant une quête. [Règles](docs/QUETES.md).
