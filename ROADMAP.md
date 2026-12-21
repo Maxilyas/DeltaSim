@@ -283,3 +283,5 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 ### 21 décembre 2026 • 0.21.2, fenêtre de butin
 
 - La règle de la 0.21.1 s’applique aux jets de groupe. L’objet affiché passe en premier, et un jet passe avant une quête. [Règles](docs/QUETES.md).
+
+`DeltaSim-0.21.2.zip` contient 106 fichiers identiques aux sources, SHA-256 `595fe540a315b4c78146f1ad9d6602c983ade87e8e0fb163bee382f03654efdc`.
