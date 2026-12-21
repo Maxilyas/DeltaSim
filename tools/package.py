@@ -168,9 +168,9 @@ Références produites par le moteur Go de [WoWSims Forever]({ref}) à la révis
 | --- | --- | ---: | ---: | ---: |
 {worst_swaps}
 
-Corrigé dans cette version : l’Esprit des classes à mana (bonus racial humain de 10 % et Marque du fauve, 114 au lieu de 86 avec buffs), vérifié comme les autres caractéristiques. La mana dépensée et régénérée par combat rejoint la référence. Les règles de rotation qui comptent à faible mana ont été portées avec lui : réévaluation après un temps de réaction quand rien n’est payable et à l’instant exact où une recharge se termine ; Récupération rapide à l’impact de la Morsure de serpent ; Marque du chasseur relancée ; Jugement d’autorité esquivable ; pour le Paladin Horion, sceau renouvelé dès 10 s restantes quand le reste est en recharge, Faveur divine dès que l’Horion sacré est prêt, et régénération pendant la seconde et demie qui sépare le Sceau du croisé du début du combat.
+L’Esprit des classes à mana tient compte du bonus racial humain de 10 % et de la Marque du fauve (114 au lieu de 86 avec les améliorations de raid). Quand le personnage manque de mana, il réévalue ses priorités après un temps de réaction et dès qu’une recharge se termine. Le Chasseur récupère de la mana à l’impact de la Morsure de serpent et relance sa Marque. Le Paladin Horion renouvelle son sceau dès qu’il reste 10 secondes si le reste est en recharge. Il déclenche Faveur divine dès que l’Horion sacré est prêt.
 
-Ce dernier point vaut 13 points de mana et suffisait à changer le résultat du Paladin Horion de 4 %. À court de mana, sa rotation bascule entre deux régimes (plus de Jugements ou plus d’Horions) pour quelques points de mana : de 556 à 591 DPS pour ± 20 points au départ dans le modèle, et le neuvième Horion de la référence part avec 1,3 point de marge. Un écart de quelques pour cent sur ce profil, dans un sens ou dans l’autre, n’est donc pas significatif.
+Pendant les 1,5 seconde qui séparent le Sceau du croisé du début du combat, le Paladin régénère 13 points de mana. Dans le profil Horion, cette différence suffisait à déplacer le résultat de 4 %. Le neuvième Horion de la référence part avec 1,3 point de marge. Avec 20 points de mana en plus ou en moins au départ, la répartition des Jugements et des Horions change et le modèle passe de 556 à 591 DPS. Vérifier les écarts sur plusieurs durées quand la mana vient à manquer.
 
 ### Durée variable
 
@@ -188,13 +188,15 @@ Portés depuis la référence dans cette version, sans constante d’ajustement 
 - **Chasseur mêlée.** Marche d’approche entre deux tirs, sortie sous Coup de trotteur pour reposer la Morsure de serpent, Salve d’ouverture dès cinq cibles. Tir rapide accélère aussi les coups de mêlée.
 - **Chasseur, tous styles.** Le tir suivant est chronométré avant les hâtes que déclenche le tir en cours ; le familier attaque dès son arrivée (0,1 à 0,9 s) ; les ticks des pièges peuvent être critiques.
 - **Paladin.** Sceau de piété à sa valeur de niveau 60, effets « chance au toucher » de l’arme sur ses coups, file d’attente des sorts, sceaux et Échos lus avec un temps de réaction, dernier tick de Consécration conservé.
+- **Don d’Arthas.** Le bonus de 8 dégâts physiques s’applique aux coups directs après les multiplicateurs de l’attaquant, avant les critiques, les éraflures et l’armure. Le test couvre aussi les attaques du familier et exclut le bonus sur les dégâts périodiques et magiques.
+- **Familiers.** Les tests vérifient le Souffle de lave, le bonus physique des familles, la première attaque, la Frénésie et les poisons.
+- **Vindicte.** Le Jugement d’autorité peut rater mais ne peut pas être esquivé. Les valeurs sont calculées au niveau 60. Marteau de courroux utilise un temps de recharge global de 1 seconde.
 
-Causes identifiées, non corrigées :
+Limites à surveiller
 
-- **Combats de 45 secondes**, hybride et Horion au-dessus de +1 % : le Piège d’immolation s’arme en 0,8 à 1,6 s dans la référence, et un tir encore en vol à la fin du combat n’y compte pas.
-- **Familiers** : familles sans Griffe à −1,5 % sur la part du familier, Chien du Magma à −5 %.
-- **Vindicte en Phase 1**, +1,5 % : Jugement d’autorité 7 % trop fort par lancer avec cet équipement.
-- **Chasseur mêlée** : un peu moins de Morsures de la mangouste que la référence, et l’écart à plusieurs cibles ci-dessous.
+- Sur les combats courts du Chasseur hybride, le temps d’armement du Piège d’immolation et les tirs encore en vol à la fin du combat peuvent déplacer le résultat.
+- La part du familier peut s’écarter davantage que le total. Voir les 19 familles ci-dessous et vérifier les faucons séparément.
+- Chez le Paladin, vérifier les profils sans améliorations de raid et le manque de mana en fin de combat.
 
 ## Combats à plusieurs cibles
 
@@ -208,7 +210,7 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 {multi_rows}
 
-Mécaniques alignées sur la référence dans cette version : le Déluge de lames recopie aussi la frappe du Totem Furie-des-vents, que la Marque de mort continue d’ignorer ; le Piment souffle-de-dragon touche chaque cible ; le Chasseur en mêlée pose le Piège explosif dès deux cibles et canalise Salve dès cinq ; la frappe de Furie-des-vents du Chasseur est une attaque spéciale sans érafle ; Tranchant du prédateur n’augmente plus les critiques des coups blancs ; Discipline du survivant réduit la recharge des pièges et non leur coût ; la Consécration du Paladin Vindicte garde sa place dans la rotation quel que soit le nombre de cibles. Dans cette version, le Chasseur en mêlée pose aussi la Morsure de serpent sur trois cibles en approchant et ouvre par Salve dès cinq cibles, et la Consécration du Paladin Horion rejoint la référence (elle était 16 % au-dessus par lancer). Restent approximatifs : les techniques de zone des familiers et le Chasseur en mêlée au-delà de quatre cibles, où la référence lance plus de Salves.
+Mécaniques alignées sur la référence dans cette version : le Déluge de lames recopie aussi la frappe du Totem Furie-des-vents, que la Marque de mort continue d’ignorer ; le Piment souffle-de-dragon touche chaque cible ; le Chasseur en mêlée pose le Piège explosif dès deux cibles et canalise Salve dès cinq ; la frappe de Furie-des-vents du Chasseur est une attaque spéciale sans érafle ; Tranchant du prédateur n’augmente plus les critiques des coups blancs ; Discipline du survivant réduit la recharge des pièges et non leur coût ; la Consécration du Paladin Vindicte garde sa place dans la rotation quel que soit le nombre de cibles. Dans cette version, le Chasseur en mêlée pose aussi la Morsure de serpent sur trois cibles en approchant et ouvre par Salve dès cinq cibles, et la Consécration du Paladin Horion rejoint la référence (elle était 16 % au-dessus par lancer). La seconde Salve dépend de la mana restante après le deuxième Piège explosif. Sa fréquence, la durée de canalisation et les techniques de zone des familiers restent approximatives.
 
 ## Tenue, Combat et Bilan
 
@@ -432,6 +434,8 @@ with ZipFile(out,'w') as archive:
 render=['--render'] if Path('C:/Windows/Fonts/segoeui.ttf').exists() else []
 subprocess.run([sys.executable,'tests/ui.py','--zip',str(out),'--audit']+render,check=True)
 subprocess.run([sys.executable,'tests/scenarios.py','--zip',str(out)],check=True)
+for regression in ('hunter_melee','hunter_pets','paladin_vindicte'):
+    subprocess.run([sys.executable,'tests/'+regression+'.py','--zip',str(out)],check=True)
 subprocess.run([sys.executable,'tools/status.py'],check=True,stdout=subprocess.DEVNULL)
 print(out,out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())
 

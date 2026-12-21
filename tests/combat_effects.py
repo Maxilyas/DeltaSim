@@ -5,6 +5,34 @@ for token in ("HUNTER","PALADIN"):
     vm.execute("""
 local M,I,db,E=RogueSimProfiles,RogueSimItems,RogueSimCatalog,RogueSimEngine
 local hunter=token=="HUNTER"
+-- Gift of Arthas is a target bonus on direct physical hits. It follows
+-- attacker multipliers but still inherits armor and the outcome of the roll.
+local F=RogueSimClasses.active.combat.fight
+local function strike(mode,school,extra,gift,flat,seed)
+ local f=setmetatable({log={},diff=3,crit=0,hitBuff=0,exp=0,petCrit=0,sh=0,phys=flat,
+  p={mh={},talents={},target={giftOfArthas=gift},stats={},hit=100,rangedHit=100,
+     spellHit=100,spellCrit=0,crit=0,expertise=100},
+  armor=function() return .75 end,multiplier=function() return 1.25 end},F)
+ E.Seed(seed or 11)
+ local damage=f:hit("Test",100,mode,school,extra)
+ return damage,f.log.Test
+end
+assert(strike("special",nil,200,true,4)==(104*1.25+8)*2*.75)
+assert(strike("special","Physical",-200,false,4)==104*1.25*.75)
+assert(strike("petSkill",nil,200,true,4)==108*2*.75)
+assert(strike("petSkill",nil,200,false,4)==100*2*.75)
+assert(strike("tick","Physical",-200,true,4)==100*1.25*.75)
+assert(strike("petSpell","Fire",-200,true,4)==100)
+local glanced=false
+for seed=1,100 do
+ local d,r=strike("pet",nil,0,true,4,seed*7919)
+ if r.glance==1 then
+  local base=strike("pet",nil,0,false,4,seed*7919)
+  assert(math.abs(d/base-1.08)<1e-10)
+  glanced=true;break
+ end
+end
+assert(glanced)
 local example=hunter and 7 or 1
 local function run(b,t,n)
  local p=M.build(b,{duration=t or 40,durationVariation=0})

@@ -77,6 +77,15 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
  local roll=rnd()*100
  if roll<miss then r.miss=r.miss+1;return 0,false end
  if roll<miss+dodge then r.dodge=r.dodge+1;return 0,false end
+ -- WoWSims calcDamageInternal: the target flat bonus follows the attacker's
+ -- modifiers and precedes armor, glancing blows and critical strikes.
+ local physical=not school or school=="Physical"
+ if physical and not periodic and not pet then amount=amount+self.phys end
+ if not pet then
+  if self.multiplier then amount=amount*self:multiplier(school,mode) end
+  if self.vsMob then amount=amount*1.05 end
+ end
+ if physical and not periodic and p.target.giftOfArthas then amount=amount+8 end
  local glance=white and (10+10*diff) or 0
  local critical=false
  if roll<miss+dodge+glance then
@@ -89,14 +98,10 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
    amount=amount*(critMult or (magic and 1.5 or 2));r.crits=r.crits+1
   else r.hits=r.hits+1 end
  end
- if not school or school=="Physical" then
-  amount=(amount+(pet and 0 or self.phys)+(p.target.giftOfArthas and 8 or 0))*self:armor()
+ if physical then
+  amount=amount*self:armor()
  else -- Spell 1311680 uses mask 126, including Holy.
   amount=amount*(p.target.curseOfElements and 1.10 or 1)
- end
- if not pet then
-  if self.multiplier then amount=amount*self:multiplier(school,mode) end
-  if self.vsMob then amount=amount*1.05 end
  end
  r.dmg=r.dmg+amount
  if mode=="spell" and self.c.spellProcs and not self.castingProc then

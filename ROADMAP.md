@@ -152,6 +152,53 @@ Le détail par technique des profils Marque de mort montrait 40,7 applications d
 - Le test multicible accepte un seul profil tout en conservant son témoin à une cible. Une exécution partielle ne peut pas écraser le rapport complet. Les six cas de Survie mêlée ont été rejoués sur 1 000 combats chacun. Les 24 traces supplémentaires de WoWSims sont résumées dans F1.
 - Les changements concernent la coordination et les outils de test. L’addon installé et le ZIP 0.18.0 restent inchangés.
 
+### 21 décembre 2026 • intégration de la 0.18.1
+
+Les cinq missions sont réunies dans [1943a86](https://github.com/Maxilyas/DeltaSim/commit/1943a8699bdced68bebae2c784e1474aa61ec81b). Cette révision sert de base au dernier correctif partagé et à la fabrication du ZIP. Les comparaisons ci-dessous partent de la 0.18.0 et de [WoWSims Forever a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527).
+
+- [C1 · Butin](https://github.com/Maxilyas/DeltaSim/pull/3) aligne les marges entre les sacs, le butin et Améliorer. Chaque comparaison conserve l’enchantement porté sur l’emplacement. Le [cas Deathbringer](docs/C1.md) reste incertain.
+- [C2 · Interface](https://github.com/Maxilyas/DeltaSim/pull/6) rétablit les trois libellés tronqués, précise la progression de Tenue et protège l’import de Bilan. À 5 ms, la recherche avec 60 objets demande 50 à 56 % d’appels en moins sur le client simulé, pour un temps de calcul total comparable. Voir [le protocole et les limites](docs/C2.md).
+- [F1 · Survie mêlée](https://github.com/Maxilyas/DeltaSim/pull/2) corrige l’approche et la seconde Salve. À huit cibles, 729,25 DPS contre 731,63 dans la référence, soit −0,33 % au lieu de −3,37 %. Sur 24 traces Go supplémentaires, 11 combats ont une seconde Salve. Les 1 000 combats Lua en donnent 56,5 %.
+- [F2 · Familiers](https://github.com/Maxilyas/DeltaSim/pull/4) corrige entre autres les attaques et le Souffle de lave. Sur 19 familles et 500 combats par moteur et par famille, l’écart absolu moyen sur le total descend de 0,50 % à 0,18 %. La part du Chien du Magma passe de −5,13 % à +0,21 %.
+- [F3 · Vindicte](https://github.com/Maxilyas/DeltaSim/pull/5) corrige les valeurs de niveau 60, les jets du Jugement d’autorité, les décisions à faible mana et le Marteau de courroux. En phase 1, l’écart passe de +1,53 % à −0,19 %.
+- Le test de F2 a conduit à vérifier le Don d’Arthas dans [le calcul de dégâts de référence](https://github.com/wowsims/forever/blob/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/core/spell_result.go#L429-L457). Le bonus de 8 dégâts physiques des coups directs suit les multiplicateurs de l’attaquant. L’armure et le résultat du coup s’appliquent aussi au bonus. `tests/combat_effects.py` reproduit le défaut des critiques et des éraflures et vérifie aussi le familier, les sorts et les dégâts périodiques sur les deux modules à mana.
+
+#### Comparaisons après intégration
+
+`python tools/refresh.py release --local` a rejoué 76 profils à une cible, 63 scénarios de une à huit cibles et 48 profils à durée variable, sur 1 000 combats par moteur et par cas. Les références versionnées restent inchangées. Les [résultats détaillés](VALIDATION.md) sont calculés sur ces séries standard.
+
+| Mesure | 0.18.0 | 0.18.1 |
+| --- | ---: | ---: |
+| Écart absolu moyen à une cible, Voleur | 0,24 % | 0,24 % |
+| Chasseur | 0,41 % | 0,37 % |
+| Paladin | 0,48 % | 0,38 % |
+| Sens des changements de pièce conforme, durée fixe | 21/21 | 21/21 |
+| Sens des changements de pièce conforme, durée variable | 21/21 | 21/21 |
+| Erreur moyenne sur les écarts entre pièces du Chasseur, durée fixe | 1,76 DPS | 1,26 DPS |
+| Même mesure, durée variable | 1,28 DPS | 1,42 DPS |
+| Erreur moyenne sur les écarts entre pièces du Paladin, durée fixe | 0,99 DPS | 1,86 DPS |
+| Même mesure, durée variable | 1,34 DPS | 1,33 DPS |
+
+Les signes concordent pour les 15 changements du Chasseur et les 6 du Paladin. L’amplitude reste moins précise sur certains objets, notamment le retrait du torse en Précision et du bijou en Horion. Les résultats pour ces objets ne suffisent pas à garantir le classement de deux pièces proches.
+
+#### Contrôle indépendant du Paladin
+
+Pour distinguer l’effet du nombre de combats, reprise des cas 1, 2 et 3 de `unsealed_wrath` et 1 et 5 de `holy_shock` dans `tools/class_bench.go`, graine 12345 et 20 000 combats Go par cas. Côté Lua, 8 000 combats par cas à 180 s et 24 000 à 45 s. Durée fixe, une cible et améliorations de raid. Les séries prolongées sont conservées ici séparément.
+
+| Profil | DeltaSim | WoWSims | Écart |
+| --- | ---: | ---: | ---: |
+| Vindicte pré-raid, 180 s | 632,17 | 632,72 | −0,09 % |
+| Vindicte phase 1, 180 s | 702,41 | 703,36 | −0,13 % |
+| Vindicte pré-raid, 45 s | 759,66 | 759,00 | +0,09 % |
+| Horion pré-raid, 180 s | 563,21 | 561,19 | +0,36 % |
+| Horion sans bijou, 180 s | 554,75 | 553,88 | +0,16 % |
+
+Sur 45 s, l’écart de +1,38 % de la série standard est sensible à l’échantillon. Le retrait du bijou coûte 8,46 DPS contre 7,31 dans la série prolongée. L’écart entre ces deux pertes reste de 1,15 DPS.
+
+#### Archive et suite
+
+Le contrôle du ZIP inclut désormais `hunter_melee.py`, `hunter_pets.py` et `paladin_vindicte.py`. Le contrôle `python tests/responsiveness.py --repeat 1 --baseline RogueSim-0.18.1.zip` a comparé le ZIP aux sources avec 60 objets. Pour les trois classes, la fiche et les cinq tenues finalistes par classe concordent exactement, y compris les marges et le classement. Les vérifications d’installation et de retour arrière utilisent un répertoire temporaire. L’archive compte 95 fichiers dont 17 changent depuis la 0.18.0. Son SHA-256 est `7833254fed77adda1be629ecaa0142f68c261fbeac10491d0e1cfba8a789abfb`. L’installation de référence reste en 0.18.0. Vérifier en jeu la fluidité de Tenue, les infobulles et les totaux du familier dans Bilan. [C3](COLLABORATION.md#c3) reste à faire.
+
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.

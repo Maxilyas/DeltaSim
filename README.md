@@ -1,4 +1,4 @@
-# DeltaSim 0.18.0 • WoW Forever
+# DeltaSim 0.18.1 • WoW Forever
 
 [État des lieux](https://github.com/Maxilyas/DeltaSim/blob/main/ETAT.md) · [Plan et journal](https://github.com/Maxilyas/DeltaSim/blob/main/ROADMAP.md) · [Rapport des simulations](VALIDATION.md) · [Contribuer](https://github.com/Maxilyas/DeltaSim/blob/main/CONTRIBUTING.md)
 
@@ -32,7 +32,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 ### Démarrage
 
-1. Décompresse **DeltaSim.zip** (identique à **RogueSim-0.18.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **RogueSim-0.18.1.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\RogueSim\RogueSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton Voleur puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.
@@ -81,7 +81,7 @@ Ouvre **/dsim up** hors combat. Les comparaisons partent de ton équipement port
 
 La sélection rapide retient des candidats selon leurs caractéristiques, leur niveau, les ensembles et les favoris. Elle teste en général quatre choix par emplacement, 24 si un seul emplacement est demandé, trois par instance dans **Où aller ?** ou douze par famille de duos. Un objet peut donc manquer dans cette première sélection. Les chiffres de DPS affichés proviennent toujours de simulations. La **Recherche complète** inclut toutes les variantes compatibles du filtre, y compris les suffixes et les duos moins évidents. Choisis d’abord un emplacement ou une instance pour limiter le temps de calcul.
 
-Chaque résultat débute sur 24 combats. Le classement est réexaminé à 200 combats pour les premiers résultats. Clique sur un écart de DPS pour passer à **1 000 combats**. Un **?** ou **Incertain** invite à vérifier l’écart. **Partiel** indique qu’une mécanique peut manquer au calcul. Fermer la fenêtre, changer d’onglet ou entrer en combat interrompt l’analyse. Les résultats terminés peuvent être réutilisés.
+Chaque résultat débute sur 24 combats. Le classement est réexaminé à 200 combats pour les premiers résultats. Clique sur un écart de DPS pour passer à **1 000 combats**. La mention **Écart incertain** invite à vérifier le résultat. **Calcul partiel** indique qu’une mécanique peut manquer au calcul. Fermer la fenêtre, changer d’onglet ou entrer en combat interrompt l’analyse. Les résultats terminés peuvent être réutilisés.
 
 La base indique au moins une provenance pour 3 076 des 4 132 objets. La phase suit la version de WoWSims intégrée à l’addon. Une ouverture récente ou une restriction de serveur peut être reflétée avec du retard.
 
@@ -98,7 +98,7 @@ Dans **Combat**, sélectionne **Raid** (180 ± 5 s, niveau 63), **Donjon** (45 s
 **Activé par défaut** pour le Voleur, le mode auto fonctionne même si DeltaSim est fermé. Survole une pièce dans tes sacs, à la banque ouverte, dans le butin ou sur un lien d’objet. DeltaSim ajoute ses lignes en bas de l’infobulle de WoW. Les addons qui utilisent les infobulles standard du jeu peuvent en profiter. Une interface qui remplace complètement l’infobulle peut masquer ces données.
 
 - Le montant signé mesure le changement de DPS par rapport à ton équipement porté en jeu. Les talents, les réglages de combat et la préparation viennent de ta fiche. Une ligne correspond à chaque emplacement compatible, y compris pour les deux mains, les bijoux et les anneaux.
-- Le nombre après **±** indique la marge statistique approximative à 95 %. Le **vert** indique un gain de DPS et le **rouge** une perte. Un écart affiché à zéro reste gris. Si la marge englobe zéro, un **?** jaune dans l’infobulle signale que le sens de l’écart reste incertain. Les mentions **Estimation** et **Calcul partiel** restent visibles. Un calcul partiel peut ignorer un effet spécial. Ouvre le détail dans **Sacs & butin** pour vérifier les limites et relancer une comparaison plus longue.
+- Le nombre après **±** indique la marge statistique approximative à 95 %. Le **vert** indique un gain de DPS et le **rouge** une perte. Un écart affiché à zéro reste gris. Quand l’intervalle atteint ou traverse zéro, l’infobulle affiche **Écart incertain**. **DPS identique** suppose un écart et une marge tous deux nuls avant arrondi. Les mentions **Estimation** et **Calcul partiel** restent visibles. Un calcul partiel peut ignorer un effet spécial. Ouvre le détail dans **Sacs & butin** pour vérifier les limites et relancer une comparaison plus longue.
 - Garde la souris sur l’objet pour obtenir sa comparaison en priorité. Une première estimation arrive après 12 combats. Le résultat passe à 24 combats pour un grand écart net sur un seul emplacement ou à 60 dans les autres cas. Si la marge dépasse 1,5 DPS et la moitié de l’écart, le calcul se prolonge au survol jusqu’à 200 combats. À 200 combats, une marge supérieure à 0,5 DPS qui englobe zéro déclenche un dernier passage à 1 000 si tu maintiens le survol. La priorité revient aux calculs manuels et aux jets de groupe. Le mode auto se met en pause en combat.
 - Maintiens **Maj** pour lire les écarts de caractéristiques, les changements de risque de raté des techniques et les effets reconnus. Le seuil des techniques ne garantit pas que tous les coups blancs touchent. Un duo déjà simulé peut apparaître avec son gain. Une suggestion **Duo à tester** indique qu’une seconde pièce du même ensemble est disponible.
 - Le compteur indique le nombre d’objets distincts traités parmi les sacs, le butin récent et la banque ouverte. Deux exemplaires d’un même modèle avec le même suffixe partagent le résultat, même si leurs enchantements diffèrent. Les infobulles WoW conservent les liens d’origine. À la déconnexion, DeltaSim conserve jusqu’à 96 comparaisons automatiques et 180 résultats du guide, terminés et sans avertissement. La reprise vérifie les conditions de simulation, les pièces, les talents et la version de l’addon.
@@ -119,7 +119,7 @@ Pour les objets donnant de la puissance d’attaque ou des dégâts des sorts co
 Une petite fenêtre déplaçable s’ouvre hors combat pour les objets reconnus. Elle affiche le temps restant, le gain moyen de DPS et sa marge à 95 %. Si plusieurs jets sont ouverts, utilise les flèches. La croix ferme l’aperçu de ce jet. Tu fais ton choix de Besoin, Cupidité ou Passer avec les boutons de WoW. DeltaSim ne lance aucun jet. Tu peux couper la fenêtre automatique dans **Sacs & butin**.
 
 - La première estimation utilise 12 combats par configuration. La comparaison rapide passe ensuite à 60. **Affiner** prolonge le calcul sur 200 à 500 combats selon ton réglage. **Voir le détail** ouvre l’onglet complet. Le bouton **Comparer** de cet onglet utilise le nombre de combats réglé dans **Combat**.
-- **Gain probable** et **Baisse probable** indiquent que la marge exclut zéro. **Écart incertain** signifie que les simulations ne permettent pas de trancher. **À vérifier** signale une limite de calcul. Survole l’avertissement avant de conclure.
+- **Gain probable** et **Perte probable** indiquent que la marge exclut zéro. **Écart incertain** signifie que les simulations ne permettent pas de trancher. **Calcul partiel** signale une limite de calcul. Survole l’avertissement avant de conclure.
 - Si le jet démarre en combat, le calcul attend la sortie de combat et vérifie que le jet est encore ouvert. La comparaison partage le temps de calcul de RogueSim. Un nouveau test peut interrompre un calcul en cours.
 - Un partage manuel dans le chat ne déclenche pas la fenêtre. Utilise le lien d’objet avec `/dsim butin`. Le résultat mesure le DPS sur ta cible. Il ne tient pas compte des règles de distribution du groupe, de la survie, des résistances ou d’un changement futur de spécialisation.
 
@@ -177,6 +177,7 @@ Dans **Améliorer**, **Tenue** (Voleur, Chasseur et Paladin en mode DPS) cherche
 - Une arme à deux mains libère la main gauche. Les deux mains sont essayées ensemble, pour comparer une paire à une arme à deux mains. Les ensembles possédés sont essayés complets, même si chaque pièce seule fait perdre du DPS.
 - Échanger les deux anneaux ou les deux bijoux portés n’est pas une tenue : ces permutations sont ignorées quand leurs enchantements sont identiques.
 - Jusqu’à 160 combinaisons (800 avec **Recherche approfondie**), toutes sont simulées. Au-delà, la recherche progresse emplacement par emplacement et peut manquer une combinaison. Les cinq meilleures tenues sont vérifiées sur 200 combats, dix sur 1 000 en recherche approfondie.
+- La vérification finale indique la tenue en cours et la progression. Le réglage **Combat → Calcul** vaut aussi pour Tenue. Choisis 3 ms pour privilégier la fluidité, 5 ms par défaut ou 8 ms pour avancer plus vite.
 - **Essayer sur la fiche** remplace la tenue simulée. Aucun objet n’est équipé en jeu. Un enchantement porté illisible arrête la recherche avec le nom de l’emplacement.
 
 ## Bilan de combat
@@ -184,6 +185,7 @@ Dans **Améliorer**, **Tenue** (Voleur, Chasseur et Paladin en mode DPS) cherche
 L’onglet **Bilan** compare un combat réel à sa simulation. Tout reste sur ton poste, par personnage.
 
 - **Après chaque combat**, DeltaSim lit le compteur de dégâts Blizzard (`C_DamageMeter`) une fois le combat terminé, jamais pendant. Seules tes propres lignes sont conservées : total, durée, dégâts par sort, tes techniques lancées, la tenue portée au début et le nom de la rencontre. Rien n’est gardé sur les autres joueurs.
+- Pour le Chasseur, le total reprend les dégâts de ta ligne dans le compteur. Les dégâts de familier présentés séparément ne sont pas ajoutés. Vérifie comment le compteur les regroupe avant de comparer.
 - Les dix derniers bilans restent enregistrés. **Effacer** demande une confirmation et ne touche pas au compteur Blizzard.
 - Si le client masque les valeurs ou si la durée ne correspond pas au combat, DeltaSim l’indique et n’utilise pas le combat précédent à la place. **Saisir** accepte ton DPS et la durée relevés ailleurs.
 - **Simuler ce combat** rejoue la tenue du début sur la durée mesurée, avec la préparation et la cible de la fiche. Le détail par technique associe les sorts par identifiant ; un tiret signale une source sans correspondance.

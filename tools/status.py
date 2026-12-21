@@ -23,7 +23,7 @@ block="\n".join([
  "Familiers de la Maîtrise des bêtes, écart moyen sur le total : "+fr(mean(abs(x["error"]) for x in pets))+".","",
  "Pires cas à une cible : "+" ; ".join("%s %s %d s %s %s"%(x["name"],x["gear"],x["duration"],"avec buffs" if x["buffed"] else "sans buffs",("%+.2f %%"%x["error"]).replace(".",",")) for x in worst)+".","",
  "Pires changements de pièce (modèle contre référence, DPS) : "+" ; ".join("%s %s %s contre %s"%(x["name"],x["gear"],("%+.1f"%x["delta"]).replace(".",","),("%+.1f"%x["reference"]).replace(".",",")) for x in swaps)+".",
- "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, hors jeu, Lua 5.1."])
+ "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, sauf les familles de familiers ("+str(pets[0]["n"])+"). Tests hors jeu sous Lua 5.1."])
 path=root/"ETAT.md"
 text=path.read_bytes().decode("utf-8").replace("\r\n","\n")
 new,count=re.subn(r"(<!-- mesures:debut -->\n).*?(<!-- mesures:fin -->)",lambda m:m.group(1)+block+"\n"+m.group(2),text,flags=re.S)
