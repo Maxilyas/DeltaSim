@@ -4,7 +4,11 @@
 
 La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v0.18.0) avec [WoWSims Forever a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527). Partir du dernier `main` qui contient aussi le test ciblé. [Mesures](VALIDATION.md) · [Limites connues](ETAT.md) · [Installation](CONTRIBUTING.md).
 
-## Tableau des tâches
+## Cycle 0.19 à 0.21
+
+[Relais détaillé, test de niveau 27, périmètres et procédure](docs/RELAIS.md). Claude prend F4 (logique Essentiel et Expert), F5 (Voleur 1–60), puis F6 (Chasseur et Paladin). Codex garde le rendu des écrans. Aucune de ces missions n’est encore livrée.
+
+## Tableau des tâches 0.18.2
 
 | Ordre | Responsable | Mission | État |
 | --- | --- | --- | --- |
