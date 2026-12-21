@@ -5,17 +5,52 @@ local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local T=S.text
 local F={}
 S.facts=F
+-- Equipment below the class catalogs (Leveling.lua) joins them under level 60 only, so the
+-- level-60 lists, searches and simulations never see it. One bit per class, as in tools/levels.py.
+local bit=({ROGUE=1,HUNTER=2,PALADIN=4})[S.class and S.class.key]
+-- The Rogue catalog does not keep these numbers. Both sides of a comparison must agree.
+local dropped=S.class and S.class.key=="ROGUE" and {"spi","mp5","rap","holy"} or {}
+local installed
+function F.sync(level)
+ if not bit then return end
+ local sources=DeltaSimSources.items
+ if level and level>0 and level<60 and not installed and DeltaSimLeveling then
+  installed={}
+  for id,i in pairs(DeltaSimLeveling) do
+   if math.floor(i.for_/bit)%2==1 and not db.items[id] then
+    for _,k in ipairs(dropped) do i.stats[k]=nil end
+    i.leveling=true
+    db.items[id]=i;installed[#installed+1]=id
+    if i.src and not sources[id] then sources[id]=i.src end
+   end
+  end
+ elseif level and level>=60 then
+  if installed then
+   for _,id in ipairs(installed) do db.items[id]=nil;sources[id]=nil end
+   installed=nil
+   -- Listed bags and loot can hold one of these items. They leave with their catalog row.
+   local L=S.loot
+   for _,name in ipairs({"bags","bank","recent"}) do
+    for j=#L[name],1,-1 do if L[name][j].info.leveling then table.remove(L[name],j) end end
+   end
+   if L.pick and L.pick.info.leveling then L.pick=nil end
+  end
+  DeltaSimLeveling=nil
+ end
+end
 -- Display order. Weapon speed and type are shown but carry no better or worse.
 local order={"dps","agi","str","ap","rap","cr","crit","rcrit","hr","hit","rhit","er","haste","speed","rspeed","arp","phys",
- "sta","hp","int","spi","mp5","sp","holy","sc","fire","nature","pierce"}
+ "sta","hp","armorValue","int","spi","mp5","sp","holy","sc","fire","nature","pierce"}
 local weapons={[16]=true,[17]=true,[18]=true}
 -- Listed but outside better or worse: no rule ties these numbers to the class's damage yet.
+-- Armor is shown the same way: a few points between two pieces are not a trade-off.
 local aside={
  ROGUE={int=true,sp=true,sc=true,fire=true,nature=true,pierce=true},
  HUNTER={sp=true,sc=true,fire=true,nature=true,holy=true,pierce=true},
  PALADIN={rap=true,rcrit=true,rhit=true,rspeed=true},
 }
 local caster=aside[S.class and S.class.key] or {}
+caster.armorValue=true
 -- Any supported class below level 60. At 60 the simulation or the score answers.
 function F.available()
  local level=S.live and S.live.level
@@ -41,6 +76,7 @@ function F.total(sheet)
   local i=db.items[id]
   if i and M.fits(i,slot) then
    add(t.stats,i.stats)
+   add(t.stats,{armorValue=DeltaSimArmor[id]})
    local suffix=i.suffix and db.suffixes[sheet.suffix[slot]]
    if suffix then add(t.stats,suffix.stats,i.points);add(t.stats,suffix.extra) end
    local e=M.enchant(sheet,slot)
@@ -81,7 +117,7 @@ function F.diff(before,after)
  end
  return list
 end
--- gain or loss only when every number agrees. Opposite signs are a trade-off and a
+-- gain or loss only when every counted number agrees. Opposite signs are a trade-off and a
 -- change of weapon type gives no reading: the second value says which.
 function F.direction(list)
  local up,down=false,false
@@ -91,7 +127,15 @@ function F.direction(list)
   if fact.delta and not fact.neutral and fact.delta<0 then down=true end
  end
  if up and down then return nil,"mixed" end
- return up and "gain" or down and "loss" or "equal"
+ if up or down then return up and "gain" or "loss" end
+ -- White armor often differs by its armor alone: then, and only then, armor decides.
+ local other=false
+ for _,fact in ipairs(list) do
+  if fact.key=="armorValue" then return fact.delta>0 and "gain" or "loss","guard" end
+  if fact.delta then other=true end
+ end
+ if other then return nil,"aside" end
+ return "equal"
 end
 local function number(v,sign)
  local text=string.format(sign and "%+.1f" or "%.1f",v):gsub("%.0$","")
@@ -105,6 +149,15 @@ function F.text(fact)
  local text=number(fact.delta,true).." "..T("fact."..fact.key)
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
  return text
+end
+-- Short text and tone for a cell of the window. The tooltip keeps the full words.
+function F.cell(fact)
+ local key="cell."..fact.key
+ local text
+ if fact.key=="weaponSpeed" then text=T(key,number(fact.from),number(fact.to))
+ elseif not fact.delta then text=F.text(fact)
+ else text=number(fact.delta,true).." "..(S.texts[key] or T("fact."..fact.key)) end
+ return {text=text,tip=F.text(fact),tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
 -- the database gives no level. Nil when neither knows yet.
@@ -126,26 +179,44 @@ function F.equippable(link)
  if not ok or type(where)~="string" or (issecretvalue and issecretvalue(where)) then return false end
  return where:find("^INVTYPE_")~=nil and not ignored[where]
 end
--- One row per possible slot, from the worn equipment and at the worn enchant.
+-- A weapon in the off hand needs Dual Wield, learned while leveling. Nil when the client does not say.
+function F.dual()
+ if type(CanDualWield)~="function" then return nil end
+ local ok,can=pcall(CanDualWield)
+ if ok and type(can)=="boolean" and not (issecretvalue and issecretvalue(can)) then return can end
+ return nil
+end
+-- One slot, from the totals of the worn equipment and at the worn enchant.
+function F.row(base,before,item,slot)
+ local trial,err,code=S.loot.trial(base,item,slot)
+ if trial and slot==17 and item.info.wt~="Shield" and item.info.wt~="OffHand" and F.dual()==false then
+  trial,err,code=nil,T("reason.dual"),"dual"
+ end
+ local row={slot=slot,old=base.gear[slot],error=err,code=code}
+ if trial then
+  local e=M.enchant(trial,slot)
+  row.ench,row.enchantName=trial.ench[slot],e and e.name
+  row.list=F.diff(before,F.total(trial))
+  -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
+  if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end
+  row.direction,row.open=F.direction(row.list)
+  -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
+  local heavy=DeltaSimHeavyArmor[item.id]
+  if heavy and not proven(base,heavy) then row.armor,row.direction,row.open=heavy,nil,"armor" end
+  row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
+ end
+ return row
+end
 function F.plan(base,item)
  local plan={level=S.live.level,rows={}}
  local before=F.total(base)
- for _,slot in ipairs(item.slots) do
-  local trial,err,code=S.loot.trial(base,item,slot)
-  local row={slot=slot,old=base.gear[slot],error=err,code=code}
-  if trial then
-   local e=M.enchant(trial,slot)
-   row.ench,row.enchantName=trial.ench[slot],e and e.name
-   row.list=F.diff(before,F.total(trial))
-   -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
-   if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end
-   row.direction,row.open=F.direction(row.list)
-   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
-   local heavy=DeltaSimHeavyArmor[item.id]
-   if heavy and not proven(base,heavy) then row.armor,row.direction,row.open=heavy,nil,"armor" end
-   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
-  end
-  plan.rows[#plan.rows+1]=row
- end
+ for _,slot in ipairs(item.slots) do plan.rows[#plan.rows+1]=F.row(base,before,item,slot) end
  return plan
 end
+-- Ready before the first bag scan, which runs ahead of the first reading of the character.
+local events=CreateFrame("Frame")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:SetScript("OnEvent",function()
+ local level=UnitLevel("player")
+ if type(level)=="number" and not (issecretvalue and issecretvalue(level)) then F.sync(level) end
+end)

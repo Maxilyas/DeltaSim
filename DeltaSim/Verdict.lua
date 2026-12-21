@@ -6,7 +6,7 @@ local T=S.text
 local V={statuses={"gain","loss","equal","uncertain","partial","stopped","preview","pending","unavailable","unusable","missing"}}
 S.verdict=V
 -- Why a comparison has no number, by the code set where the refusal happens.
-local causes={level="unavailable",talents="missing",sheet="missing",suffix="missing",worn_unknown="missing",
+local causes={level="unavailable",dual="unusable",talents="missing",sheet="missing",suffix="missing",worn_unknown="missing",
  worn_suffix="missing",enchant_pending="missing",enchant_unknown="missing",engine="missing",
  enchant="unavailable",equip="unusable",build="unusable",stopped="stopped"}
 -- The original message is kept when it names the exact rule that refused the item.
@@ -71,6 +71,9 @@ local function factual(item,plan,required)
  local out={id=item.id,key=item.key,method="facts",partial=false,rows={},reasons={},warnings={},level=plan.level,required=required}
  local locked=required~=nil and plan.level~=nil and required>plan.level
  local first
+ -- With two slots, the one where the piece reads best comes first.
+ local order={gain=1,mixed=2,type=3,armor=3,aside=4,equal=4,loss=5}
+ local function place(v) return order[v.direction or v.open] or 6 end
  for j,row in ipairs(plan.rows) do
   local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},old={id=row.old}}
   if row.error then refuse(v,row.code or "equip",row.error)
@@ -88,7 +91,7 @@ local function factual(item,plan,required)
    end
    for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
    if #row.list==0 then add(v.reasons,T("fact.none")) end
-   first=first or v
+   if not first or place(v)<place(first) then first=v end
   end
   out.rows[j]=v
   for _,text in ipairs(v.warnings) do add(out.warnings,text) end
@@ -96,6 +99,7 @@ local function factual(item,plan,required)
  for _,v in ipairs(out.rows) do
   if not first or not first.facts and (rank[v.status] or 6)<(rank[first.status] or 6) then first=v end
  end
+ for j,v in ipairs(out.rows) do if v==first then out.best=j end end
  out.slot,out.status,out.partial,out.direction,out.open,out.cause=first.slot,first.status,first.partial,first.direction,first.open,first.cause
  for _,text in ipairs(first.reasons) do add(out.reasons,text) end
  return out
@@ -173,10 +177,15 @@ end
 
 -- Text for a verdict, with the words of the Essentiel view. The keys are in Texts.lua.
 local scored={gain=true,loss=true,equal=true,partial=true}
+-- What the numbers say on their own, whatever the level the piece asks for.
+function V.reading(v)
+ if v.open=="guard" then return T("fact.guard."..v.direction) end
+ return T("fact."..(v.direction or v.open or "mixed"))
+end
 function V.label(v)
  if v.method=="facts" and v.facts then
   if v.cause=="level_item" then return T("fact.later") end
-  return T("fact."..(v.direction or v.open or "mixed"))
+  return V.reading(v)
  end
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end

@@ -8,6 +8,9 @@ if '--zip' in sys.argv:
     import zipfile
     archive=zipfile.ZipFile(sys.argv[sys.argv.index('--zip')+1])
     assert archive.testzip() is None
+# Segoe UI on Windows. Elsewhere tools/preview_fonts.sh puts an open font with the same
+# metrics under the same names in .ref/fonts.
+FONTS=next((d for d in (Path('C:/Windows/Fonts'),Path('.ref/fonts')) if (d/'segoeui.ttf').is_file()),None)
 def read(f):
     if archive and f.startswith('DeltaSim/'):
         return archive.read(f).decode('utf-8-sig')
@@ -108,7 +111,7 @@ def draw(tab,filename=None,roll=False,strict=False):
     import functools
     @functools.lru_cache(None)
     def font(n,b=False):
-        return ImageFont.truetype('C:/Windows/Fonts/'+('seguisb.ttf' if b else 'segoeui.ttf'),n)
+        return ImageFont.truetype(str(FONTS/('seguisb.ttf' if b else 'segoeui.ttf')),n)
     dims=(428,268) if roll else (1032,694)
     img=Image.new("RGB",dims);p=ImageDraw.Draw(img)
     commands=list(s.rollLayout(s.loot.active).values()) if roll else layout(tab)
@@ -183,7 +186,7 @@ def draw_auto_tooltips(sets=False):
     img=Image.new("RGB",(960 if sets else 844,370 if sets else 320),"#080F1E")
     p=ImageDraw.Draw(img)
     def font(n,b=False):
-        return ImageFont.truetype("C:/Windows/Fonts/"+("seguisb.ttf" if b else "segoeui.ttf"),n)
+        return ImageFont.truetype(str(FONTS/("seguisb.ttf" if b else "segoeui.ttf")),n)
     title="BONUS DE SET ET ENCHANTEMENTS" if sets else "INFOBULLES DES OBJETS"
     p.text((25,16),"APERÇU HORS JEU    /    "+title,font=font(14,True),fill="#8FECE3")
     for x,index in ([(24,10),(490,9)] if sets else [(24,2),(432,6)]):
@@ -303,6 +306,12 @@ def render():
     g.mockEnd(596);g.mockEnd(597)
     g.mockFinish()
     draw_auto_tooltips(True)
+def catalogue_audit():
+    g.DeltaSimDB.iterations=10
+    source('tests/loot_mock.lua')
+    source('tests/effects.lua')
+    g.initMock();source('tests/sets.lua');source('tests/eranikus.lua')
+    source('tests/audit.lua')
 if __name__=='__main__':
     g.DeltaSimDB.iterations=10
     source('tests/empty_preparation.lua')
@@ -313,19 +322,12 @@ if __name__=='__main__':
     g.initMock()
     source('tests/integration.lua')
     if '--audit' in sys.argv:
-        auto_tests()
-        auto_tests('iso')
-        auto_tests('verdict')
-        auto_tests('captures')
-        auto_tests('planner')
-        auto_tests('journal')
-        auto_tests('released')
-        memo_tests()
+        import parallel
+        parallel.run('ui',[('auto_tests',(t,)) for t in ('planner','auto','verdict','journal','captures','iso','released')]+
+            [('catalogue_audit',()),('memo_tests',())])
+        # These three continue the session of the tests above and keep their order.
         g.initMock()
         source('tests/series.lua')
         g.initMock();source('tests/icons.lua')
         g.initMock();source('tests/loot_mock.lua');source('tests/loot.lua')
-        source('tests/effects.lua')
-        g.initMock();source('tests/sets.lua');source('tests/eranikus.lua')
-        source('tests/audit.lua')
     if '--render' in sys.argv:render()

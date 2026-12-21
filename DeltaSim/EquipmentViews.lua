@@ -95,11 +95,12 @@ local function profiles(ui,p)
  end
 end
 function EP.window(ui,p,go,views,recovering)
- ui.txt(234,12,228,36,class.name.."    /    "..EP.profile().name,class.color,15)
- if S.previous then ui.btn(466,14,132,32,"Annuler",S.undo) end
- ui.btn(606,14,148,32,"Mode simulation",function() S.toggleMode(false) end,true)
- ui.btn(762,14,204,32,"Revenir à mon personnage",S.restore,true,"Relire les pièces et enchantements portés.")
- ui.btn(974,14,36,32,"×",function() S.frame:Hide() end)
+ ui.txt(234,12,S.previous and 206 or 308,36,class.name.."    /    "..EP.profile().name,class.color,15)
+ if S.previous then ui.btn(446,14,96,32,"Annuler",S.undo) end
+ ui.btn(548,14,104,32,S.text("display.essential"),S.display.back,nil,S.text("display.backTip"))
+ ui.btn(658,14,106,32,"Simulation",function() S.toggleMode(false) end,true)
+ ui.btn(770,14,196,32,"Revenir à mon personnage",S.restore,true,"Relire les pièces et enchantements portés.")
+ ui.btn(970,14,40,32,"×",function() S.frame:Hide() end)
  ui.box(1,60,1030,41,panel)
  for j,tab in ipairs(tabs) do
   local x=22+(j-1)*248

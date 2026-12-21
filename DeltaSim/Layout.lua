@@ -1055,15 +1055,16 @@ function S.layout(recovering)
   S.ep.window(kit,B,go,views,recovering)
   return out
  end
- txt(233,12,228,36,S.class.name:upper().."    /    "..(b.level or 60).."    /    "..specialization(B),muted,13)
+ txt(233,12,S.previous and 207 or 309,36,S.class.name:upper().."  /  "..(b.level or 60).."  /  "..specialization(B),muted,13)
  if S.previous then
-  btn(466,14,132,32,"     Annuler",function() S.undo() end,nil,"Annule la dernière modification de ta fiche.")
-  art("undo",480,20,19,19,gold)
+  btn(446,14,96,32,"     Annuler",function() S.undo() end,nil,"Annule la dernière modification de ta fiche.")
+  art("undo",455,20,19,19,gold)
  end
- if S.mana then btn(606,14,148,32,"Passer en EP",function() S.toggleMode(true) end,nil,"Comparer les poids d’équipement sans simuler les combats.")
- else btn(606,14,148,32,"Sauvegardes",function() go(6) end,nil,"Nommer et enregistrer ta fiche dans Modèles.") end
- btn(762,14,204,32,"Revenir à mon personnage",function() S.restore();if not S.profile().error then S.simulate(false,true,true) end end,true,S.mana and "Relit les objets et talents du personnage et rétablit les buffs de raid." or "Relit ton équipement et tes talents. Réactive les poisons, les pierres, les buffs et les consommables du raid. Tu peux annuler.")
- btn(974,14,36,32,"×",function() S.frame:Hide() end)
+ btn(548,14,104,32,S.text("display.essential"),S.display.back,nil,S.text("display.backTip"))
+ if S.mana then btn(658,14,106,32,"Passer en EP",function() S.toggleMode(true) end,nil,"Comparer les poids d’équipement sans simuler les combats.")
+ else btn(658,14,106,32,"Sauvegardes",function() go(6) end,nil,"Nommer et enregistrer ta fiche dans Modèles.") end
+ btn(770,14,196,32,"Revenir à mon personnage",function() S.restore();if not S.profile().error then S.simulate(false,true,true) end end,true,S.mana and "Relit les objets et talents du personnage et rétablit les buffs de raid." or "Relit ton équipement et tes talents. Réactive les poisons, les pierres, les buffs et les consommables du raid. Tu peux annuler.")
+ btn(970,14,40,32,"×",function() S.frame:Hide() end)
  box(1,60,1030,41,panel)
  for j,v in ipairs(tabs) do
   local x,w=tabX[j],tabX[j+1]-tabX[j]-2

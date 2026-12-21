@@ -14,6 +14,7 @@ Data.lua
 Items.lua
 Catalog.lua
 Levels.lua
+Leveling.lua
 Sources.lua
 Release.lua
 Presets.lua
@@ -35,6 +36,7 @@ Texts.lua
 Modes.lua
 Verdict.lua
 Facts.lua
+Path.lua
 Icons.lua
 Loot.lua
 Insights.lua

@@ -2,7 +2,9 @@
 local S,db,M=DeltaSim,DeltaSimCatalog,DeltaSimProfiles
 local fmt=string.format
 local night,panel,inset,line,fg,dim,aqua="081120","0E1B2E","162941","283D56","F0F6FF","A4BCD3","61EFDC"
-local mint,rose,amber="69ECA6","FF8689","FFD183"
+local mint,rose,amber,violet="69ECA6","FF8689","FFD183","BFB0FF"
+-- Rows compared without a fight carry their own words and tone (Essential.lua).
+local tones={gain=mint,loss=rose,equal=dim,neutral=dim,mixed=amber,later=violet,closed=dim}
 local words={
  pages={"Personnage","Équipement","Progression"},sources={"Sacs","Butin","Banque"},
  statuses={gain="Gain probable",loss="Perte probable",equal="Identique",uncertain="Écart incertain",
@@ -17,6 +19,7 @@ local words={
  source="Où trouver cet objet",options="Emplacements possibles",
  progress="Pistes d’amélioration",same="À enchantement égal",none="Aucun objet à afficher",
  try="Comparer",old="Remplace",compare="Comparaison avec les pièces portées",uncertain="La marge inclut zéro. Le gain reste incertain.",
+ more="+ %d autres",
  score="Score indicatif",scoreGain="Gain en EP",scoreLoss="Perte en EP",
 }
 local pageArt={"tab2","tab7","tab9"}
@@ -34,8 +37,14 @@ local function shorten(text,n)
  end
  return text
 end
+-- The client knows the localized name once the item is cached. The catalog is in English.
+local function clientName(id)
+ if not id or not C_Item or not C_Item.GetItemNameByID then return end
+ local ok,text=pcall(C_Item.GetItemNameByID,id)
+ if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
+end
 local function name(v)
- return v.name or (db.items[v.id] or {}).name or words.empty
+ return v.name or clientName(v.id) or (db.items[v.id] or {}).name or words.empty
 end
 local function quality(ui,v)
  return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim
@@ -68,6 +77,7 @@ local function hover(ui,v,x,y,w,h,fn,tip)
  return area
 end
 local function verdict(r)
+ if r.view then return r.view.label,tones[r.view.tone] or dim,"—","" end
  local delta=r.delta
  local score=r.unit=="EP"
  local sampled=r.unit=="DPS" and r.samples and r.samples>1 and r.margin and r.margin>=0
@@ -97,6 +107,16 @@ local function note(r)
  return words.compare
 end
 local function rowTip(r)
+ if r.view then
+  local lines={M.slotNames[r.slot] or "",r.view.label}
+  if r.view.reading and r.view.reading~=r.view.label then lines[#lines+1]=r.view.reading end
+  for _,cell in ipairs(r.view.cells) do lines[#lines+1]=cell.tip end
+  if r.enchant then lines[#lines+1]=r.enchant end
+  for _,v in ipairs(r.sets or {}) do lines[#lines+1]=v end
+  if #r.view.cells==0 then for _,v in ipairs(r.reasons or {}) do lines[#lines+1]=v end end
+  for _,v in ipairs(r.warnings or {}) do lines[#lines+1]=v end
+  return table.concat(lines,"\n")
+ end
  local label,_,amount,detail=verdict(r)
  local lines={M.slotNames[r.slot] or "",label.."    "..amount}
  if detail~="" then lines[#lines+1]=detail end
@@ -128,6 +148,17 @@ local function header(ui,v)
  ui.txt(971,15,40,41,"×",dim,24,"CENTER")
  ui.hit(971,15,40,41,function() S.frame:Hide() end,words.close)
 end
+-- Differences of one comparison in columns. The last cell counts what does not fit.
+local function cells(ui,r,x,y,w,columns,rows,size,step)
+ local list=r.view.cells
+ local room=columns*rows
+ local width=math.floor(w/columns)
+ for j=1,math.min(#list,room) do
+  local text,color=list[j].text,tones[list[j].tone] or dim
+  if j==room and #list>room then text,color=fmt(words.more,#list-room+1),dim end
+  ui.txt(x+(j-1)%columns*width,y+math.floor((j-1)/columns)*step,width-8,step-2,shorten(text,math.floor(width/7.2)),color,size)
+ end
+end
 local slots={1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
 local function character(ui,v)
  ui.art("horizon",22,93,460,516)
@@ -153,8 +184,8 @@ local function home(ui,v)
  character(ui,v)
  local x=502
  ui.art("current",x,93,508,157)
- ui.txt(525,109,270,24,v.unit=="EP" and words.ep or words.sim,aqua,13)
- ui.txt(525,135,463,67,v.value and number(v.value) or "—",fg,49)
+ ui.txt(525,109,400,24,v.title or v.unit=="EP" and words.ep or words.sim,aqua,13)
+ ui.txt(525,135,463,67,v.headline or v.value and number(v.value) or "—",fg,v.headline and 29 or 49)
  local hint=v.subtitle or words.noResult
  ui.txt(526,204,456,26,shorten(hint,51),dim,14)
  ui.hit(502,93,508,157,nil,v.summaryTip or hint)
@@ -163,7 +194,7 @@ local function home(ui,v)
  if v.setContext then ui.art("forward",981,272,18,18,dim) end
  ui.hit(502,258,508,46,v.setContext,v.contextTip or v.context)
  ui.box(502,312,508,1,line)
- ui.txt(503,326,460,39,words.last,fg,21)
+ ui.txt(503,326,460,39,v.heading or words.last,fg,21)
  local pick=v.selected
  local r=pick and pick.focus
  if not r then
@@ -176,6 +207,13 @@ local function home(ui,v)
  ui.txt(595,395,389,33,shorten(name(pick),31),quality(ui,pick),19)
  ui.txt(595,429,389,24,shorten(pick.origin or words.try,24).."    ·    "..M.slotNames[r.slot],dim,14)
  ui.box(522,474,468,1,line)
+ if r.view then
+  ui.txt(523,482,466,30,label,tint,17)
+  if #r.view.cells>0 then cells(ui,r,523,516,468,3,3,14,28)
+  else ui.txt(523,516,466,28,shorten(r.view.note or "",58),dim,14) end
+  hover(ui,pick,502,379,508,230,pick.open,rowTip(r)).slot=r.slot
+  return
+ end
  ui.txt(523,487,226,43,amount,tint,27)
  ui.txt(750,487,239,43,label,tint,17,"RIGHT")
  ui.txt(524,532,220,22,detail,dim,13)
@@ -215,11 +253,11 @@ local function list(ui,v)
   ui.txt(98,y+7,347,29,shorten(name(obj),35),quality(ui,obj),16)
   local r=obj.focus
   local caption=r and obj.rows and #obj.rows>1 and M.slotNames[r.slot] or obj.caption
-  ui.txt(98,y+36,188,25,shorten(caption or "",21),dim,13)
+  ui.txt(98,y+36,170,25,shorten(caption or "",21),dim,13)
   if r then
    local label,color,delta=verdict(r)
    local limited=r.partial or r.status=="partial" or r.status=="stopped"
-   ui.txt(282,y+36,168,25,(limited or delta=="—") and label or delta,color,14,"RIGHT")
+   ui.txt(270,y+36,180,25,(limited or delta=="—") and label or delta,color,14,"RIGHT")
   end
   hover(ui,obj,22,y,446,71,obj.open,r and rowTip(r) or obj.tip).slot=r and r.slot or obj.slot
  end
@@ -229,7 +267,32 @@ local function list(ui,v)
   ui.box(475,153+math.floor((start-1)*456/#entries),4,math.max(2,math.floor(2736/#entries)),aqua)
  end
 end
-local function comparison(ui,r,y)
+-- A comparison without a fight: the reading, then every difference that fits.
+local function factCard(ui,r,y,tall)
+ local old=r.old or {}
+ local view=r.view
+ local lines=tall and math.min(6,math.ceil(#view.cells/2)) or 2
+ local h=tall and math.max(150,104+lines*32+(view.note and 36 or 0)) or 150
+ frame(ui,502,y,508,h,r.selected and aqua or line,panel)
+ item(ui,old,524,y+21,41)
+ ui.txt(582,y+12,150,26,M.slotNames[r.slot],fg,16)
+ ui.txt(582,y+40,225,24,shorten(name(old),25),quality(ui,old),14)
+ ui.txt(738,y+12,251,26,view.label,tones[view.tone] or dim,16,"RIGHT")
+ local second=view.reading~=view.label and view.reading or r.enchant or ""
+ ui.txt(812,y+40,177,24,shorten(second,25),dim,13,"RIGHT")
+ ui.box(523,y+78,466,1,line)
+ if #view.cells>0 then
+  if tall then cells(ui,r,523,y+92,470,2,lines,16,32)
+  else cells(ui,r,523,y+86,470,3,2,14,28) end
+ end
+ if view.note and (tall or #view.cells==0) then
+  ui.txt(523,#view.cells==0 and y+92 or y+h-38,466,26,shorten(view.note,60),#view.cells==0 and dim or amber,13)
+ end
+ local area=hover(ui,old,502,y,508,h,r.choose,rowTip(r))
+ if old.id then area.inventory=r.slot end
+end
+local function comparison(ui,r,y,tall)
+ if r.view then return factCard(ui,r,y,tall) end
  local label,tint,delta,detail=verdict(r)
  local old=r.old or {}
  frame(ui,502,y,508,150,r.selected and aqua or line,panel)
@@ -254,7 +317,8 @@ local function destination(ui,v,pick)
  if src then
   ui.txt(502,244,490,34,words.source,fg,19)
   ui.box(502,288,508,125,panel)
-  ui.art("vista"..(src.art or 0),514,300,101,101)
+  if src.zoneId and src.zoneId~=0 and S.journal and S.journal.scene then S.journal.scene(ui,src.zoneId,514,300,101)
+  else ui.art("vista"..(src.art or 0),514,300,101,101) end
   ui.txt(632,300,355,36,shorten(src.zone,27),aqua,19)
   ui.txt(632,337,355,26,shorten(src.boss or "",35),fg,15)
   ui.txt(632,366,355,25,shorten(src.note or "",40),dim,13)
@@ -284,7 +348,8 @@ local function equipment(ui,v)
  end
  for j,row in ipairs(pick.rows or {}) do
   if j>2 then break end
-  comparison(ui,row,293+(j-1)*166)
+  -- A single slot uses the room of both cards.
+  comparison(ui,row,293+(j-1)*166,#pick.rows==1)
  end
  if not (pick.rows and pick.rows[1]) then
   ui.txt(503,310,490,33,shorten(pick.tip or words.noResult,49),amber,15)
