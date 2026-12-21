@@ -87,6 +87,9 @@ local function caption(item)
 end
 -- Clear gains first, then what is still open, then the rest.
 local function rank(v)
+ if v.method=="facts" then
+  return v.status~="partial" and 6 or v.direction=="gain" and 1 or v.direction=="equal" and 4 or v.direction=="loss" and 5 or 2
+ end
  if v.delta and not v.partial and v.direction=="gain" then return 1 end
  if v.delta and (v.partial or v.direction=="uncertain") then return 2 end
  if not v.delta and (v.status=="pending" or v.status=="stopped") then return 3 end
@@ -139,8 +142,8 @@ local function highlight()
    if not seen[item.key] and (item.result or item==L.pick) then
     seen[item.key]=true
     local e=entry(item,index,env)
-    if item==L.pick and e.verdict.delta then picked=e end
-    if rank(e.verdict)==1 and (not best or e.verdict.delta>best.verdict.delta) then best=e end
+    if item==L.pick and (e.verdict.delta or e.verdict.method=="facts") then picked=e end
+    if e.verdict.delta and rank(e.verdict)==1 and (not best or e.verdict.delta>best.verdict.delta) then best=e end
    end
   end
  end
@@ -157,9 +160,10 @@ end
 local function result(v,profile,blocked)
  local lines={}
  if blocked or profile.error then
-  v.subtitle=blocked and blocked.text or profile.error
+  local facts=blocked and S.facts.available()
+  v.subtitle=facts and T("reason.levelSim") or blocked and blocked.text or profile.error
   lines[1]=v.subtitle
-  if blocked then lines[2]=T("reason.levelNext") end
+  if blocked then lines[2]=T(facts and "fact.limit" or "reason.levelNext") end
  elseif S.ep then
   v.value=profile.score
   v.subtitle=T("essential.score",S.ep.profile().name)
@@ -199,12 +203,14 @@ local function home(v,profile,blocked)
  local pick,gain=highlight()
  v.selected=pick
  if pick then pick.open=function() E.open(pick.item) end end
+ local facts=blocked and S.facts.available()
  if not pick then
   local auto=S.auto
-  v.empty=T(blocked and "essential.emptyBlocked" or not DeltaSimDB.lootAuto and "essential.emptyManual"
+  v.empty=T(facts and "essential.emptyFacts" or blocked and "essential.emptyBlocked" or not DeltaSimDB.lootAuto and "essential.emptyManual"
    or auto.total>auto.done and "essential.emptyBusy" or "essential.emptyNone")
  end
- if blocked then v.action={label=T("action.level"),tip=blocked.text}
+ if facts then v.action={label=T("action.facts"),tip=T("action.factsTip"),run=function() E.navigate(2) end}
+ elseif blocked then v.action={label=T("action.level"),tip=blocked.text}
  elseif profile.error then
   local talents=S.sheet.needsTalents and not next(S.sheet.talents)
   v.action={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,

@@ -33,6 +33,7 @@ UI.lua
 Texts.lua
 Modes.lua
 Verdict.lua
+Facts.lua
 Icons.lua
 Loot.lua
 Insights.lua

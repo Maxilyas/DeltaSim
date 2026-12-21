@@ -70,7 +70,8 @@ local function needsPrecision(r)
 end
 local function paintText(v,r)
  -- The short display has its own wording. Both read the same result.
- if S.display.essential() then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
+ -- Item facts below level 60 have no expert layout: both displays use the short one.
+ if S.display.essential() or r and r.facts then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
  local title="|cff54f2dcDeltaSim|r   ·   "
  local out={title.."Calcul en cours…"}
  if r then
@@ -196,6 +197,16 @@ function A.refresh()
   if not pcall(replace,t,w,r,false) then watching[t]=nil end
  end
 end
+-- An equippable item that the catalog does not know is not worth zero. Say that it is unread.
+local unread={}
+local function unknown(t,link)
+ local text="|cff54f2dcDeltaSim|r   ·   |cffb3a3ff"..S.text("fact.unknown").."|r"
+ local last=unread[t]
+ if last and last.link==link and lineAt(t,last.index)==last.line and last.line:GetText()==text then return end
+ local index=t:NumLines()+1
+ t:AddLine(text,1,1,1,false)
+ unread[t]={link=link,index=index,line=lineAt(t,index)}
+end
 local function onItem(t,data)
  if combat() or not allowed(t) or (not enabled() and not (S.state and S.state.wishes)) then return end
  local owner=t.GetOwner and t:GetOwner()
@@ -211,6 +222,7 @@ local function onItem(t,data)
     (t==AtlasLootTooltip or info and info.getterName=="GetItemByID") then link="item:"..data.id end
  if not usable(link) or type(link)~="string" then return end
  local v=L.parse(link,title)
+ if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
   if I.has(v.id) then t:AddLine("|cffffd27aFavori DeltaSim|r",1,1,1,false) end

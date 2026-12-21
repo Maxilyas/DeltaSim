@@ -159,17 +159,23 @@ end
 L.mobNotes=mobNotes
 -- Build exactly one replacement from worn gear. Also used by the single-item
 -- planner, including when a filter only shows one of two possible slots.
-function L.replacement(b,item,slot)
+-- The sheet with this one piece replaced, before any profile is built.
+function L.trial(b,item,slot)
  local old=b.gear[slot]
  local worn=db.items[old]
  local enchant=old and b.ench[slot]
- if old and not worn then return nil,"Pièce portée inconnue",nil,"worn_unknown" end
- if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible",nil,"worn_suffix" end
- if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente",nil,"enchant_pending" end
- if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu",nil,"enchant_unknown" end
+ if old and not worn then return nil,"Pièce portée inconnue","worn_unknown" end
+ if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible","worn_suffix" end
+ if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente","enchant_pending" end
+ if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu","enchant_unknown" end
  local z=M.copy(b)
  local err,code=swap(z,item,slot,enchant)
- if err then return nil,err,nil,code end
+ if err then return nil,err,code end
+ return z
+end
+function L.replacement(b,item,slot)
+ local z,err,code=L.trial(b,item,slot)
+ if not z then return nil,err,nil,code end
  local p=M.build(z,DeltaSimDB)
  if p.error then return nil,p.error,nil,"build" end
  return p,nil,z
@@ -190,6 +196,8 @@ function L.plan(item)
  if item.info.suffix and not item.suffix then
   r.error,r.code="Suffixe du butin illisible.","suffix"
  end
+ -- Below level 60 the simulation stays refused. The plan carries what the items alone say.
+ if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
  if r.error then return r end
  local jobs={ref}
  local seen={}
