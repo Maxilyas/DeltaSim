@@ -11,7 +11,8 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.16 | Effets, ensembles, seuils et recherche d’une tenue dans les sacs et la banque | Respecter les enchantements par emplacement, exemplaires, objets uniques, mains et seuils d’ensemble |
 | 0.17 | Combat multicible et profils de boss | Monocible inchangé, cible secondaire, limites par sort, phases et indisponibilité |
 | 0.18 | Bilan de combat local, comparaison avec la simulation et pistes de progression | Hors combat uniquement, pas de données de groupe conservées, traitement explicite des données indisponibles |
-| Plus tard | Guerrier et Mage (0.19), puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
+| 0.19 | Affichage Essentiel et progression du niveau 1 au niveau 60 | Même résultat dans les deux affichages, aucun DPS sans référence, sauvegarde 0.18.2 conservée |
+| Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
 Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence sont de 0,30 % pour le Voleur et 0,50 % pour le Chasseur et le Paladin. Ce sont des cibles de travail. Comparer également les écarts **entre pièces** en DPS et la fiabilité des petits gains. Une moyenne ne suffit pas pour garantir un verdict en jeu. Ne pas ajouter de coefficient arbitraire pour faire passer un test.
 
@@ -234,3 +235,16 @@ Le SHA-256 de `DeltaSim-0.18.2.zip` est `9316652edbf59bb8166b4506f77da6feefa55d9
 ### Tâches ouvertes
 
 L’état des lieux, les mesures à jour, la liste priorisée de ce qui reste à faire et la marche à suivre pour reprendre le travail sont dans [ETAT.md](ETAT.md). Ce journal garde l’historique des chantiers.
+
+### 21 décembre 2026 • 0.19.0, affichage Essentiel et progression
+
+L’objectif du joueur devient « Cette pièce améliore-t-elle mon personnage maintenant ? », du niveau 1 au niveau 60. Les PR 9 à 13 réunissent le relais, les vues de Codex et les missions F4, F5 et F6. Claude reprend ensuite l’ensemble du projet.
+
+- **Référence relue.** WoWSims Forever fixe le niveau du personnage à 60. Un DPS inférieur ne peut pas être validé contre elle. Avant le niveau 60, DeltaSim compare les objets et n’avance aucun DPS.
+- **Défaut trouvé par Codex au niveau 27.** L’infobulle donnait les écarts, la fenêtre affichait « Calcul partiel » et un tiret. Les tests vérifiaient les données sans regarder l’écran. Les trois pages affichent maintenant les écarts, les compromis et le niveau requis. Le test lit les textes dessinés et mesure leur largeur.
+- **Objets de progression.** La base de référence contient un second fichier de 3 724 objets, que les générateurs n’utilisaient pas. 3 500 conviennent à au moins une des trois classes. Ils rejoignent le catalogue sous le niveau 60 seulement.
+- **Premier balayage des sacs.** Il précédait la lecture du personnage et ignorait ces objets jusqu’au rafraîchissement suivant. Ils sont chargés à l’entrée en jeu.
+- **Pistes.** Une première version classait par niveau d’objet et proposait des pièces de lanceur de sorts au Voleur. Une piste doit désormais augmenter une statistique offensive de la classe.
+- **Tests.** `tests/display.py` passe de 2 min 30 à 40 s et l’audit de `tests/ui.py` de 85 à 38 s, avec le même rapport. Rendu possible hors de Windows avec Selawik.
+
+Les simulations du niveau 60 sont inchangées. La vérification sur le client Forever reste à faire.

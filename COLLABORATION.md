@@ -6,7 +6,15 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 
 ## Cycle 0.19 à 0.21
 
-[Relais détaillé, test de niveau 27, périmètres et procédure](docs/RELAIS.md). Claude prend F4 (logique Essentiel et Expert), F5 (Voleur 1–60), puis F6 (Chasseur et Paladin). Codex garde le rendu des écrans. Aucune de ces missions n’est encore livrée.
+| Mission | Responsable | État |
+| --- | --- | --- |
+| Vues Essentiel | Codex, puis Claude | [PR 10](https://github.com/Maxilyas/DeltaSim/pull/10) · [Contrat](docs/ESSENTIEL.md) |
+| F4 · Affichage, contextes, verdict | Claude | [PR 11](https://github.com/Maxilyas/DeltaSim/pull/11) · [Rapport](docs/F4.md) |
+| F5 · Voleur du niveau 1 au 59 | Claude | [PR 12](https://github.com/Maxilyas/DeltaSim/pull/12) · [Rapport](docs/F5.md) |
+| F6 · Chasseur et Paladin | Claude | [PR 13](https://github.com/Maxilyas/DeltaSim/pull/13) · [Rapport](docs/F6.md) |
+| Fenêtre de progression, objets de leveling, 0.19.0 | Claude | [État](ETAT.md) |
+
+Depuis le 21 décembre 2026, Claude a repris l’ensemble des responsabilités. [Le relais](docs/RELAIS.md) garde le point de départ et les critères.
 
 ## Tableau des tâches 0.18.2
 
