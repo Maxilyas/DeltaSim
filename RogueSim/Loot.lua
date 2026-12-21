@@ -156,6 +156,29 @@ local function mobNotes(old,new,target)
  if #lines>0 then return lines end
 end
 L.mobNotes=mobNotes
+-- Build exactly one replacement from worn gear. Also used by the single-item
+-- planner, including when a filter only shows one of two possible slots.
+function L.replacement(b,item,slot)
+ local old=b.gear[slot]
+ local worn=db.items[old]
+ local enchant=old and b.ench[slot]
+ if old and not worn then return nil,"Pièce portée inconnue" end
+ if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible" end
+ if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente" end
+ if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu" end
+ local z=M.copy(b)
+ local err=swap(z,item,slot,enchant)
+ if err then return nil,err end
+ local p=M.build(z,RogueSimDB)
+ if p.error then return nil,p.error end
+ return p,nil,z
+end
+-- Keep simultaneous 95% coverage when choosing between two valid slots.
+function L.itemDiff(a,b,n,dual)
+ local delta,margin=S.pairedDiff(a,b,n)
+ if dual then margin=margin*2.242/1.96 end
+ return delta,margin
+end
 function L.plan(item)
  local b=L.baseline()
  local ref=M.build(b,RogueSimDB)
@@ -175,34 +198,24 @@ function L.plan(item)
  end
  warnings(ref)
  for _,slot in ipairs(item.slots) do
-  local z=M.copy(b)
-  local row={slot=slot,old=b.gear[slot]}
+  local p,err,z=L.replacement(b,item,slot)
+  local row={slot=slot,old=b.gear[slot],error=err}
   r.rows[#r.rows+1]=row
-  local enchant=row.old and b.ench[slot]
-  local worn=db.items[row.old]
-  if worn and worn.suffix and not b.suffix[slot] then
-   row.error="Suffixe porté illisible"
-  elseif b.pendingLinks and b.pendingLinks[slot] then
-   row.error="Enchantement en attente"
-  elseif enchant and not M.enchant(b,slot) then
-   row.error="Enchantement inconnu"
-  else
-   row.error=swap(z,item,slot,enchant)
-  end
-  if not row.error then
-   local p=M.build(z,RogueSimDB)
-   row.error=p.error
-   if not row.error then
-    row.details=S.insights.explain(ref,p,row.old,item.id)
-    row.mobNotes=mobNotes(worn,item.info,ref.target)
-    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
-    row.ench=z.ench[slot]
-    row.enchantName=(M.enchant(z,slot) or {}).name
-    row.index=#jobs+1;jobs[row.index]=p
-    warnings(p)
+  if p then
+   row.details=S.insights.explain(ref,p,row.old,item.id)
+   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target)
+   row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
+   row.ench=z.ench[slot]
+   row.enchantName=(M.enchant(z,slot) or {}).name
+   row.index=#jobs+1;jobs[row.index]=p
+   if not S.ep then
+    row.note=ref.warnings[1] or p.warnings[1]
    end
+   warnings(p)
   end
  end
+ -- A warning that only belongs to one usable alternative stays on that row.
+ if #jobs==3 and #r.notes>0 and (not r.rows[1].note or not r.rows[2].note) then r.slotNotes=true end
  return r,jobs
 end
 local function average(result,n)
@@ -217,8 +230,7 @@ function L.score(r,results,count,n)
    if row.index then
     local replacement=results[row.index]
     row.dps=average(replacement,count)
-    row.delta,row.margin=S.pairedDiff(results[1].samples,replacement.samples,count)
-    if #results==3 then row.margin=row.margin*2.242/1.96 end
+    row.delta,row.margin=L.itemDiff(results[1].samples,replacement.samples,count,#results==3)
     row.percent=100*row.delta/math.max(.01,r.dps)
     if not r.best or row.delta>r.best.delta then r.best=row end
    end

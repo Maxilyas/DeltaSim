@@ -305,6 +305,9 @@ local function apply(base,q)
  return b
 end
 local function variant(work,q)
+ if not q.ench and not q.other and not S.ep then
+  return L.replacement(work.base,q.v,q.slot)
+ end
  for _,slot in ipairs({q.slot,q.second}) do
   local old=work.base.gear[slot]
   if work.base.pendingLinks and work.base.pendingLinks[slot] or old and not db.items[old] or work.base.ench[slot] and not M.enchant(work.base,slot) then
@@ -337,7 +340,7 @@ local function evaluate(work,q,n)
  while A.focused() do P.yielded=true;coroutine.yield() end
  P.yielded=nil
  if q.worn then q.value={delta=0,margin=0,n=0,details={},sets={}};return end
- q.applied=work.base.ench[q.slot]
+ q.applied=work.base.gear[q.slot] and work.base.ench[q.slot]
  if q.second then q.applied2=work.base.ench[q.second] end
  local cached=P.cache[q.key]
  if cached and (S.ep or cached.n>=n) then
@@ -378,7 +381,23 @@ local function evaluate(work,q,n)
   res=values
   if not res then coroutine.yield() end
  until res
- local delta,margin=S.pairedDiff(res[1].samples,res[2].samples)
+ -- Match loot even when the other hand is outside the visible filter.
+ -- Validate the alternate loadout without simulating any extra fights.
+ local dual=false
+ if not q.other and not q.ench then
+  work.dual=work.dual or {}
+  dual=work.dual[q.v.key]
+  if dual==nil then
+   dual=false
+   for _,slot in ipairs(M.slots) do
+    if slot~=q.slot and M.fits(q.v.info,slot) and L.replacement(work.base,q.v,slot) then
+     dual=true;break
+    end
+   end
+   work.dual[q.v.key]=dual
+  end
+ end
+ local delta,margin=L.itemDiff(res[1].samples,res[2].samples,n,dual)
  local val={n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,
   details=I.explain(work.ref,p,work.base.gear[q.slot],q.v.id),sets=changes(work.ref,p),
   note=work.ref.warnings[1] or p.warnings[1]}

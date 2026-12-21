@@ -34,6 +34,9 @@ local function details(q)
   else
   line(fmt("%.1f → %.1f DPS   ·   %d combats",v.base,v.dps,v.n))
   line(fmt("Écart   %+.2f ± %.2f DPS à 95 %%",v.delta,v.margin))
+  local label,_,uncertain=I.planVerdict(v)
+  if not v.note then line(label) end
+  if uncertain then line("La marge inclut zéro. Gain ou perte incertains.") end
   end
   if v.note then line("Calcul partiel   ·   "..v.note) end
   for _,s in ipairs(v.details) do line(s) end
@@ -52,12 +55,10 @@ local function status(q)
  local val=q.value
  if q.error then return "Indisponible" end
  if q.worn then return "En jeu" end
- if val.note then return "Partiel" end
- if S.ep then return "Équipement" end
- if val.n<60 then return math.abs(val.delta)<=val.margin and val.margin>0 and "Estimation ?" or "Estimation" end
- if val.delta==0 and val.margin==0 then return "Identique" end
- if math.abs(val.delta)<=val.margin then return "Incertain" end
- return val.n.." combats"
+ local label,kind,uncertain=I.planVerdict(val)
+ if kind=="gain" or kind=="loss" then return val.n.." combats" end
+ if uncertain and kind=="preview" then return "Écart incertain" end
+ return label
 end
 local function view(ui)
  local box,txt,hit,btn,title,icon,art=ui.box,ui.txt,ui.hit,ui.btn,ui.title,ui.icon,ui.art
