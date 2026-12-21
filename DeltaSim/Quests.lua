@@ -259,6 +259,8 @@ frame:SetScript("OnEvent",function(_,event)
  elseif not Q.active then return
  elseif event=="PLAYER_REGEN_DISABLED" then frame:SetScript("OnUpdate",nil);Q.draw()
  elseif event=="PLAYER_REGEN_ENABLED" then waited=0;wake()
+ -- The list itself can arrive after the window opened.
+ elseif event=="QUEST_ITEM_UPDATE" then waited=0;collect();wake()
  elseif Q.loading then waited=0;wake() end
 end)
 -- Equipment, level or talents changed while the quest is open: the old answers are void.

@@ -310,6 +310,12 @@ QuestModelScene=CreateFrame("Frame");Q.draw();assert(where==QuestModelScene)
 QuestModelScene:Hide();Q.draw();assert(where==QuestFrame)
 S.questFrame.StartMoving=function() end
 S.questFrame.scripts.OnDragStart(S.questFrame);where=nil;Q.draw();assert(where==nil and visibleQuest());leave()
+-- The whole list can arrive late, or change while the window is open. Known answers are kept.
+turnIn({});assert(not visibleQuest())
+offer={{id=720},{id=776}};mockEvent("QUEST_ITEM_UPDATE");settle();assert(visibleQuest() and #Q.entries==2)
+local first=Q.entries[1]
+offer={{id=720},{id=1978}};mockEvent("QUEST_ITEM_UPDATE");settle()
+assert(Q.entries[1]==first and Q.entries[2].id==1978 and Q.state().status~="waiting");leave()
 -- Closed for this quest only. The command brings it back, and turns it off for good.
 turnIn({{id=720},{id=776}});Q.dismiss();assert(not visibleQuest())
 mockEvent("QUEST_ITEM_UPDATE");settle();assert(not visibleQuest())
