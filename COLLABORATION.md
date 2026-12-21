@@ -1,27 +1,27 @@
 # DeltaSim · Travail en parallèle
 
-**Première paire de tâches** — Claude (Fable 5.2) prend [F1](#f1). Codex prend [C1](#c1). Les deux travaux peuvent démarrer sur le même `main`. Les fichiers de simulation et d’interface sont distincts.
+**Intégration 0.18.1.** F1, F2, F3, C1 et C2 sont fusionnées dans `main`. Prochaine mission Codex disponible, [C3](#c3). Les fiches terminées ci-dessous conservent les hypothèses et mesures de départ. Pour les résultats après fusion, consulter [le bilan](ETAT.md), [le journal](ROADMAP.md) et [les mesures détaillées](VALIDATION.md).
 
-La base mesurée est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v0.18.0) avec [WoWSims Forever a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527). Partir du dernier `main` qui contient aussi le test ciblé. [Mesures](VALIDATION.md) · [Limites connues](ETAT.md) · [Installation](CONTRIBUTING.md).
+La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v0.18.0) avec [WoWSims Forever a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527). Partir du dernier `main` qui contient aussi le test ciblé. [Mesures](VALIDATION.md) · [Limites connues](ETAT.md) · [Installation](CONTRIBUTING.md).
 
 ## Tableau des tâches
 
-| Ordre | Responsable | Mission | État au départ |
+| Ordre | Responsable | Mission | État |
 | --- | --- | --- | --- |
 | 0 | Codex | C0 · Rejouer un seul profil multicible et protéger le rapport complet | Livré et testé |
-| 1 | Claude | [F1 · Chasseur Survie mêlée, Salve et pièges](#f1) | Prêt |
-| 1 | Codex | [C1 · Petits gains, équipement et infobulles](#c1) | Prêt |
-| 2 | Claude | [F2 · Familiers, priorité au Chien du Magma](#f2) | Après F1, même fichier |
-| 2 | Codex | [C2 · Lisibilité et réactivité en jeu](#c2) | Après C1 |
-| 3 | Claude | [F3 · Paladin Vindicte en phase 1](#f3) | Indépendant du Chasseur |
-| 3 | Codex | [C3 · Effets incomplets et décisions de butin](#c3) | Après C2 |
-| À chaque fusion | Codex | [Intégration et validation](#integration) | Après réception des changements |
+| 1 | Claude | [F1 · Chasseur Survie mêlée, Salve et pièges](#f1) | [Fusionnée · PR 2](https://github.com/Maxilyas/DeltaSim/pull/2) |
+| 1 | Codex | [C1 · Petits gains, équipement et infobulles](#c1) | [Fusionnée · PR 3](https://github.com/Maxilyas/DeltaSim/pull/3) · [Rapport](docs/C1.md) |
+| 2 | Claude | [F2 · Familiers, priorité au Chien du Magma](#f2) | [Fusionnée · PR 4](https://github.com/Maxilyas/DeltaSim/pull/4) |
+| 2 | Codex | [C2 · Lisibilité et réactivité en jeu](#c2) | [Fusionnée · PR 6](https://github.com/Maxilyas/DeltaSim/pull/6) · [Rapport](docs/C2.md) |
+| 3 | Claude | [F3 · Paladin Vindicte en phase 1](#f3) | [Fusionnée · PR 5](https://github.com/Maxilyas/DeltaSim/pull/5) |
+| 3 | Codex | [C3 · Effets incomplets et décisions de butin](#c3) | À faire |
+| À chaque fusion | Codex | [Intégration et validation](#integration) | 0.18.1 · contrôles hors jeu |
 
 Ce tableau donne l’ordre proposé. Les [demandes de fusion ouvertes](https://github.com/Maxilyas/DeltaSim/pulls) et les [branches](https://github.com/Maxilyas/DeltaSim/branches) indiquent le travail en cours. Avant de commencer, vérifier les PR déjà fusionnées et les éventuels travaux en cours pour le même identifiant. Les deux assistants échangent par les commits et les PR. Chacun intervient quand une session lui est confiée.
 
-## Message de démarrage pour Claude
+## Relais pour Claude
 
-> Lis CLAUDE.md et COLLABORATION.md dans Maxilyas/DeltaSim. Prends F1 sur une branche dédiée issue du dernier main. Reproduis les six cas, vérifie la deuxième Salve autour de 30 secondes et corrige uniquement une cause démontrée. Ajoute un test, pousse la branche et prépare une PR avec les mesures avant/après, les limites et le SHA. Codex gère C1 et l’intégration. Si F1 est déjà fusionnée, passe à F2.
+Les trois missions F sont intégrées. Repartir du dernier `main` pour tout nouveau travail. Les écarts encore ouverts figurent dans [ETAT.md](ETAT.md). La correction partagée du Don d’Arthas proposée dans F2 a été vérifiée sur les deux classes à mana. Le test figure dans `tests/combat_effects.py`.
 
 ## Démarrer
 

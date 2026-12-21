@@ -2,9 +2,9 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
-- La version **0.18.0** a été installée et ses 95 fichiers ont été vérifiés. Les trois moteurs et l’interface ont été testés hors jeu. Le premier essai après redémarrage du client reste à confirmer.
-- **Référence** : WoWSims Forever `a7ab36f9`, révision inscrite en tête de `RogueSim/Catalog.lua`.
-- La [PR nº 1](https://github.com/Maxilyas/DeltaSim/pull/1) est intégrée à `main` depuis [fdd5cdf](https://github.com/Maxilyas/DeltaSim/commit/fdd5cdf26f996c87b7464e4b9ef1273f955238ea). Le [guide de contribution](CONTRIBUTING.md) décrit le cycle de livraison.
+- L’archive **0.18.1** regroupe les cinq missions de Claude et Codex. Les tests portent sur les fichiers du ZIP, hors jeu. L’installation de référence reste en 0.18.0.
+- Les simulations utilisent WoWSims Forever `a7ab36f9`, révision inscrite en tête de `RogueSim/Catalog.lua`.
+- [Les cinq PR fusionnées](COLLABORATION.md) · [Comparaisons de butin](docs/C1.md) · [Interface et performances](docs/C2.md) · [Guide de contribution](CONTRIBUTING.md)
 
 ## En bref
 
@@ -16,16 +16,16 @@ Les fonctions des versions 0.14 à 0.18 sont codées. L’écart absolu moyen à
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,24 % | 0,71 % | 0,30 % | — | 0,18 % | 0,47 % | — |
-| Chasseur | 35 | 0,41 % | 1,57 % | 0,50 % | 1,76 DPS | 0,96 % | 3,37 % | 0,45 % |
-| Paladin | 13 | 0,48 % | 1,53 % | 0,50 % | 0,99 DPS | 0,30 % | 0,58 % | 0,53 % |
+| Chasseur | 35 | 0,37 % | 1,67 % | 0,50 % | 1,26 DPS | 0,84 % | 2,04 % | 0,33 % |
+| Paladin | 13 | 0,38 % | 1,38 % | 0,50 % | 1,86 DPS | 0,25 % | 0,49 % | 0,34 % |
 
-Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,50 %.
+Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,18 %.
 
-Pires cas à une cible : sv_weave pre 45 s avec buffs +1,57 % ; unsealed_wrath bis 180 s avec buffs +1,53 % ; holy_shock pre 45 s avec buffs +1,22 % ; sv_melee weapon 180 s avec buffs -0,88 % ; holy_shock pre 180 s sans buffs -0,84 %.
+Pires cas à une cible : sv_weave pre 45 s avec buffs +1,67 % ; unsealed_wrath pre 45 s avec buffs +1,38 % ; holy_shock pre 180 s sans buffs -1,10 % ; sv_melee weapon 180 s avec buffs -0,91 % ; unsealed_wrath pre 180 s sans buffs -0,70 %.
 
-Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -29,9 contre -26,2 ; sv_melee weapon +6,1 contre +9,3 ; sv_weave no_trinket -18,0 contre -15,2 ; bm no_trinket -12,9 contre -10,1.
+Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -30,3 contre -26,2 ; holy_shock no_trinket -9,9 contre -6,2 ; holy_shock weapon +21,4 contre +24,2 ; sv_weave no_trinket -18,0 contre -15,2.
 
-Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, hors jeu, Lua 5.1.
+Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500). Tests hors jeu sous Lua 5.1.
 <!-- mesures:fin -->
 
 Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [VALIDATION.md](VALIDATION.md).
@@ -39,27 +39,25 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.16 | Tenue : recherche dans les sacs et la banque ouverte | `tests/outfit.lua` par `tests/scenarios.py` | Fait, hors jeu |
 | 0.17 | Boss, 1 à 8 cibles, renforts, pause, seuils | `tests/encounter.lua`, `tests/multi_check.py` | Fait ; renforts et pause sans référence |
 | 0.18 | Bilan : combat réel lu après coup ou saisi, comparé à la simulation | `tests/review.lua` | Fait, hors jeu ; `C_DamageMeter` relu contre la documentation, jamais exécuté |
-| 0.18 | `DeltaSim.zip` et copie versionnée `RogueSim-0.18.0.zip` | `python tools/refresh.py release` | Tests du ZIP et du retour arrière hors jeu |
+| 0.18.1 | `DeltaSim.zip` et copie versionnée `RogueSim-0.18.1.zip` | `python tools/refresh.py release` | Tests du ZIP et du retour arrière hors jeu |
 
-Corrections de moteur depuis la reprise, toutes relevées dans le code, les données ou les journaux de la référence, aucune par coefficient d’ajustement : voir les entrées du 20 décembre 2026 dans [ROADMAP.md](ROADMAP.md). Les deux dernières portent le Chasseur hybride et mêlée (déplacements, file d’attente des sorts), la rotation du Paladin Vindicte, puis les coups sans dégâts du Voleur et les ticks critiques des objets.
+La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
 ## Ce qui reste à faire
 
-[Répartition entre Claude et Codex](COLLABORATION.md) · [F1, Chasseur](COLLABORATION.md#f1) · [C1, butin](COLLABORATION.md#c1)
-
-Par ordre de priorité. Chaque point donne la mesure qui le justifie et par où commencer.
+Le prochain chantier de développement est [C3, les effets qui peuvent inverser une décision de butin](COLLABORATION.md#c3). Les autres points ci-dessous servent à cibler les vérifications en jeu et à réduire les écarts de simulation.
 
 <!-- taches:debut -->
-1. **Essai sur le client.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier Tenue avec une banque réelle, le seuil de confort pendant 200 combats et les vues Combat et Bilan. Comparer les dégâts personnels et du familier au compteur Blizzard après un combat. Tester la lecture des valeurs protégées et les identifiants de session. Le Chasseur hybride réévalue ses priorités toutes les 150 à 350 ms de combat simulé. Le rendu Windows raccourcit trois libellés dans Améliorer, dont Forceful Rugged Armor Kit. Vérifier la lisibilité et le détail au survol dans le client.
-2. **Chasseur mêlée à plusieurs cibles**, −1,1 % à deux cibles, −3,4 % à huit. Sur 24 traces à huit cibles, la référence lance 35 Salves et pose 48 pièges explosifs. Le modèle lance une seule Salve par combat en moyenne. Examiner [les décisions autour de 30 secondes](COLLABORATION.md#f1) et rejouer `python tests/multi_check.py --profile sv_melee --samples 1000 --details`.
-3. **Familiers.** Familles sans Griffe à −1,5 % sur la part du familier (0,8 % d’attaques en moins, 0,6 % de dégâts par attaque en moins), Chien du Magma à −5 % (Souffle de lave 18 % trop faible par lancer). Maîtrise des bêtes en Phase 1 à −0,8 % : les faucons y font 9 % de moins que la référence. `python tests/pets.py`, puis comparer `Actions` de `tests/pet_refs.json`.
-4. **Combats courts.** Hybride 45 s à +1,6 %, Horion 45 s à +1,2 %. Deux causes relevées et non portées : le Piège d’immolation s’arme en 0,8 à 1,6 s dans la référence (un tick de trop sur 45 s chez nous), et un tir encore en vol à la fin du combat n’y compte pas (0,3 s de trajet).
-5. **Chasseur mêlée à une cible**, −0,4 à −0,9 % : 14,6 Morsures de la mangouste contre 15,2 et 13,1 Coupures d’ailes contre 12,3, donc une répartition du mana légèrement différente ; changement d’arme +6,1 DPS contre +9,3.
-6. **Vindicte en Phase 1**, +1,5 % : avec cet équipement le Jugement d’autorité est 7 % trop fort par lancer (58 DPS contre 54 pour autant de lancers) et le Sceau d’autorité 2 % ; les six autres cas sont dans ±0,4 %. Chercher un effet d’objet de l’ensemble Phase 1 plutôt que la rotation. **Précision torse retiré**, −30 DPS contre −26. **Hybride à cinq et huit cibles**, +2 %.
+1. **Essai sur le client Forever.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier les infobulles natives, la lisibilité et la fluidité de Tenue avec la banque ouverte. Dans Bilan, comparer les dégâts personnels et ceux du familier au compteur Blizzard. Vérifier les valeurs protégées et les identifiants de session après deux combats rapprochés.
+2. **Chasseur hybride.** L’écart atteint +2,04 % à cinq cibles et +1,86 % à huit. À une cible sur 45 s, il vaut +1,67 %. Examiner l’armement du Piège d’immolation (0,8 à 1,6 s) et les tirs encore en vol à la fin du combat.
+3. **Chasseur mêlée.** L’écart à deux cibles est de −0,95 %. À huit, DeltaSim lance 1,565 Salve en moyenne sur 1 000 combats, contre 35 Salves sur 24 traces supplémentaires de WoWSims. Étendre cet échantillon avant de conclure sur la fréquence de la seconde Salve. Vérifier la hâte des sorts pendant la canalisation. Rejouer `python tests/multi_check.py --profile sv_melee --samples 1000 --details`.
+4. **Familiers.** L’écart absolu moyen sur le DPS total des 19 familles descend à 0,18 %. La contribution du Chien du Magma est à +0,21 %. Vérifier séparément les faucons en phase 1 et les attaques de zone des autres familles avec `tests/pets.py` et les actions de `tests/pet_refs.json`.
+5. **Changements de pièce.** Précision sans torse donne −30,34 DPS contre −26,22. L’arme de Survie mêlée donne +6,70 contre +9,28. Pour Horion sans bijou, le test courant donne −9,87 contre −6,23. Le contrôle prolongé donne −8,46 contre −7,31. Vérifier la sensibilité à la durée et à la mana avant de modifier les effets.
+6. **Paladin.** À 180 s sans améliorations de raid, les écarts restent de −1,10 % pour Horion et −0,70 % pour Vindicte. À 45 s avec améliorations, Vindicte passe de +1,38 % à +0,09 % dans le contrôle prolongé. Le [journal](ROADMAP.md) conserve les deux mesures.
 7. **Voleur.** Les profils Marque de mort avec Débiter sans raid sont entre −0,5 et −0,7 %. Ils consomment un peu moins d’énergie que la référence. Mutilation pré-raid sans raid atteint +0,7 %. Rejouer `python tests/check.py 1000 13 --detail`. Avec Deathbringer et Croisé en main gauche, DeltaSim indique +3,04 ± 2,65 DPS et WoWSims −0,27 DPS sur 2 000 combats. Sur 8 000 combats Lua, le gain tombe à +0,94 ± 1,34 DPS et reste compatible avec zéro. Reproduire avec `python tests/loot_reference.py --offhand`.
 8. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
 9. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
-10. **Effets incomplets.** Le [catalogue des avertissements du Voleur](Effets-a-verifier.csv) recense 59 objets et un enchantement, Grand Crusader. Identifier d’abord ceux qui faussent une décision de butin. Vérifier les fréquences et les conditions de déclenchement dans la référence avant de lever les avertissements.
+10. **[C3 · Effets incomplets](COLLABORATION.md#c3).** Le [catalogue des avertissements du Voleur](Effets-a-verifier.csv) recense 59 objets et un enchantement, Grand Crusader. Identifier d’abord ceux qui faussent une décision de butin. Vérifier les fréquences et les conditions de déclenchement dans la référence avant de lever les avertissements.
 11. **Plus tard** viennent le Guerrier et le Mage (0.19), puis la stabilisation et la diffusion (1.0).
 <!-- taches:fin -->
 
