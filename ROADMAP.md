@@ -277,3 +277,5 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Fenêtre de quête vue sur le client Forever**, Voleur niveau 60. Place, texte et conseil corrects.
 - **Emplacement choisi par le hasard.** À 60 combats, un bijou pouvait être comparé au mauvais emplacement avec une perte exagérée. Le calcul se prolonge en arrière-plan tant que l’écart entre les deux emplacements reste dans leurs marges. [Scène et règles](docs/QUETES.md).
 - **Bijoux à recharge partagée.** L’ordre d’activation vient d’une mesure et non de l’emplacement. Écart volontaire avec WoWSims, limité aux paires qui partagent une recharge.
+
+`DeltaSim-0.21.1.zip` contient 106 fichiers identiques aux sources, SHA-256 `a94a0f832fd650a1f2ee1ddee6113e012320d0bf3398090589f419b53c08e79c`. La correction reste à revoir en jeu.
