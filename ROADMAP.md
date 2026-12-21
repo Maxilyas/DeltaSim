@@ -259,3 +259,5 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Code d’interface du client.** Le dépôt public de l’interface de Forever 1.60.1 a servi à vérifier les appels de quête, puis les 79 fonctions et 31 événements déjà utilisés. Tous existent. `tests/client_api.py` garde ce contrôle.
 - **Portrait de quête.** Le client affiche certains personnages à droite de la fenêtre de quête. La comparaison se place alors après ce portrait.
 - **Couleurs en majuscules.** Le rendu hors jeu ne reconnaît que les codes en minuscules. Garder cette forme dans les textes colorés.
+
+`DeltaSim-0.20.0.zip` contient 104 fichiers identiques aux sources, SHA-256 `62272a7965513701666775ca5d4a160443aa3e6163618ad6f44cff08d59f2cfb`. Aucune règle de simulation ne change. La vérification sur le client Forever reste à faire.
