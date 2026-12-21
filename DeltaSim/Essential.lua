@@ -1,0 +1,308 @@
+-- Controller of the Essentiel display. It fills the table that EssentialView.lua draws
+-- (docs/ESSENTIEL.md) from results that already exist. Building the table never
+-- starts a calculation. Only a click or a command does.
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local L,I,D,V,X=S.loot,S.insights,S.display,S.verdict,S.context
+local T=S.text
+local E={first={1,1,1},count={0,0,0},hands={}}
+S.essential=E
+local tabs={1,7,8}
+local function page() return S.tab==7 and 2 or S.tab==8 and 3 or 1 end
+local function comma(text) return (text:gsub("%.",",")) end
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+
+-- Same steps as a tab change in the expert window.
+function E.navigate(i)
+ local tab=tabs[i] or 1
+ E.first[i]=1
+ if tab==8 then
+  if S.tab~=8 or S.planner.mode~=1 then S.planner.select(1) end
+  return
+ end
+ S.planner.stop()
+ S.editSlot=nil;S.tab=tab;S.resetList();S.listPage=1;S.message=nil
+ if tab==7 then L.scanBags() end
+end
+function E.setSource(i)
+ E.first[2]=1
+ L.setSource(i)
+end
+function E.scroll(step)
+ local p=page()
+ E.first[p]=math.max(1,math.min(E.first[p]+step,math.max(1,E.count[p]-5)))
+end
+local function sourceOf(item)
+ for source,list in ipairs({L.bags,L.recent,L.bank}) do
+  for _,other in ipairs(list) do if other==item then return source end end
+ end
+ return 2
+end
+-- Show a known comparison on the equipment page without computing anything.
+function E.open(item)
+ S.planner.stop()
+ L.source=sourceOf(item);L.pick=item
+ S.editSlot=nil;S.tab=7;S.message=nil;E.first[2]=1
+end
+-- Worn equipment only. Talents and preparation stay as the player set them.
+function E.reset()
+ if combat() or not S.sheet or not S.live then return end
+ local b=M.copy(S.sheet)
+ for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(S.live[key]) end
+ S.replace(b)
+ S.tab=1;S.message=T("essential.restored")
+ if not S.ep and not S.profile().error then S.simulate(false,true,true) end
+end
+local function modified(sheet,live)
+ for _,slot in ipairs(M.slots) do
+  for _,key in ipairs({"gear","ench","suffix"}) do
+   if sheet[key][slot]~=live[key][slot] then return true end
+  end
+ end
+ return false
+end
+local function slots(sheet,live)
+ local out={}
+ for _,slot in ipairs(M.slots) do
+  local id=sheet.gear[slot]
+  local e=M.enchant(sheet,slot)
+  local data={id=id,enchantInfo=e}
+  if id and id==live.gear[slot] and sheet.ench[slot]==live.ench[slot] and sheet.suffix[slot]==live.suffix[slot] then
+   data.inventory=slot
+  elseif id then
+   data.changed=true;data.slot=slot
+   local info=db.items[id]
+   -- Same local preview link as the expert sheet. It never goes to chat.
+   if info and info.suffix and sheet.suffix[slot] then
+    data.previewLink="item:"..id..":"..(e and e.id or "")..string.rep(":",11).."1:"..sheet.suffix[slot]
+   end
+  elseif live.gear[slot] then data.changed=true end
+  out[slot]=data
+ end
+ return out
+end
+local function caption(item)
+ local first=item.slots[1]
+ if #item.slots==1 then return M.slotNames[first] end
+ return T(first==11 and "caption.ring" or first==13 and "caption.trinket" or "caption.weapon")
+end
+-- Clear gains first, then what is still open, then the rest.
+local function rank(v)
+ if v.delta and not v.partial and v.direction=="gain" then return 1 end
+ if v.delta and (v.partial or v.direction=="uncertain") then return 2 end
+ if not v.delta and (v.status=="pending" or v.status=="stopped") then return 3 end
+ if v.direction=="equal" then return 4 end
+ if v.direction=="loss" then return 5 end
+ return 6
+end
+local function order(a,b)
+ local x,y=rank(a.verdict),rank(b.verdict)
+ if x~=y then return x<y end
+ local u,w=a.verdict.delta,b.verdict.delta
+ if u and w and u~=w then return u>w end
+ return a.index<b.index
+end
+local function entry(item,index,env)
+ local plan=item.result or S.auto and S.auto.cached(item.key)
+ local verdict=V.of(item,plan,env)
+ local e={id=item.id,link=item.link,name=item.name,origin=item.origin,caption=caption(item),quality=item.info.q,
+  rows={},item=item,plan=plan,verdict=verdict,index=index,tip=verdict.reasons[1]}
+ for j,row in ipairs(verdict.rows) do
+  if j>2 then break end
+  row.old=row.old or {id=S.live.gear[row.slot]}
+  row.old.enchantInfo=row.old.id and M.enchant(S.live,row.slot) or nil
+  row.plan=plan and plan.rows[j]
+  row.choose=function() E.hands[item.key]=row.slot end
+  if row.slot==E.hands[item.key] then e.focus=row end
+  e.rows[j]=row
+ end
+ e.focus=e.focus or e.rows[verdict.best or 1]
+ for _,row in ipairs(e.rows) do row.selected=row==e.focus end
+ e.open=function() L.select(item) end
+ return e
+end
+local function listed(group)
+ local list,seen={},{}
+ local env=V.env()
+ for index,item in ipairs(group) do
+  if not seen[item.key] then seen[item.key]=true;list[#list+1]=entry(item,index,env) end
+ end
+ table.sort(list,order)
+ return list
+end
+-- The comparison to show first: the clearest gain, else the player's last pick.
+local function highlight()
+ local best,picked
+ local seen={}
+ local env=V.env()
+ for _,group in ipairs({L.recent,L.bags,L.bank}) do
+  for index,item in ipairs(group) do
+   if not seen[item.key] and (item.result or item==L.pick) then
+    seen[item.key]=true
+    local e=entry(item,index,env)
+    if item==L.pick and e.verdict.delta then picked=e end
+    if rank(e.verdict)==1 and (not best or e.verdict.delta>best.verdict.delta) then best=e end
+   end
+  end
+ end
+ return best or picked,best~=nil
+end
+local function phrase(verdict)
+ local amount=V.amount(verdict)
+ return V.label(verdict)..(amount and "   ·   "..amount or "")
+end
+local function precision(r)
+ local margin=comma(string.format("%.1f",1.96*r.stdev/math.sqrt(r.iterations)))
+ return T("essential.samples",r.iterations,margin)
+end
+local function result(v,profile,blocked)
+ local lines={}
+ if blocked or profile.error then
+  v.subtitle=blocked and blocked.text or profile.error
+  lines[1]=v.subtitle
+  if blocked then lines[2]=T("reason.levelNext") end
+ elseif S.ep then
+  v.value=profile.score
+  v.subtitle=T("essential.score",S.ep.profile().name)
+  lines[1]=T("reason.score")
+ else
+  local r=S.results
+  local running=S.busy and not S.comparing
+  if r then
+   v.value=r.dps
+   v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
+   lines[1]=v.subtitle
+  else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
+ end
+ for j=1,math.min(4,#(profile.warnings or {})) do
+  if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
+ end
+ if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
+end
+local function context(v,blocked)
+ local c=X.current()
+ if blocked then
+  v.context=T("context.blocked")
+  v.contextTip=T("context.blockedTip")
+ elseif not c then
+  v.context=T("context.scoreLabel",S.ep.profile().name)
+  v.contextTip=T("context.score")
+ else
+  v.context=X.label(c)
+  v.contextTip=X.tip(c)
+  v.setContext=function()
+   if X.cycle() and not S.profile().error then S.simulate(false,true,true) end
+  end
+ end
+end
+local function stop() S.stop(T("essential.cancelled")) end
+local function home(v,profile,blocked)
+ local pick,gain=highlight()
+ v.selected=pick
+ if pick then pick.open=function() E.open(pick.item) end end
+ if not pick then
+  local auto=S.auto
+  v.empty=T(blocked and "essential.emptyBlocked" or not DeltaSimDB.lootAuto and "essential.emptyManual"
+   or auto.total>auto.done and "essential.emptyBusy" or "essential.emptyNone")
+ end
+ if blocked then v.action={label=T("action.level"),tip=blocked.text}
+ elseif profile.error then
+  local talents=S.sheet.needsTalents and not next(S.sheet.talents)
+  v.action={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,
+   run=function() D.advanced(talents and 3 or 1) end}
+ elseif S.busy then v.action={label=T("action.stop"),run=stop}
+ elseif gain then v.action={label=T("action.upgrade"),tip=pick.name.."\n"..phrase(pick.focus),run=pick.open}
+ elseif not S.ep and not S.results then
+  v.action={label=T("action.simulate"),tip=T("action.simulateTip"),run=function() S.simulate(false,true) end}
+ else v.action={label=T("action.search"),tip=T("action.searchTip"),run=function() E.navigate(3) end} end
+end
+local function equipment(v)
+ local source=L.source==3 and 3 or L.source==2 and 2 or 1
+ local list=listed(source==1 and L.bags or source==3 and L.bank or L.recent)
+ v.source=source;v.setSource=E.setSource;v.items=list
+ for _,e in ipairs(list) do if e.item==L.pick then v.selected=e end end
+ v.selected=v.selected or list[1]
+ if #list==0 then
+  v.empty=T(source==3 and not L.bankOpen and "essential.bankClosed" or source==2 and "essential.noLoot" or "essential.noItem")
+ end
+ local pick=v.selected
+ local row=pick and pick.focus
+ if S.busy then v.action={label=T("action.stop"),run=stop}
+ elseif not pick then
+  if source~=2 then v.action={label=T(source==3 and "action.refreshBank" or "action.refreshBags"),run=function() E.setSource(source) end} end
+ elseif row and row.delta and row.plan and row.plan.index then
+  local item,plan=pick.item,pick.plan
+  -- An open result is refined first. A settled one can go on the sheet.
+  local open=row.direction=="uncertain" or row.status=="stopped" or row.status=="preview" and not row.settled
+  if open and not S.ep and plan.n<DeltaSimDB.iterations then
+   v.action={label=T("action.refine",DeltaSimDB.iterations),tip=T("action.refineTip"),
+    run=function() L.pick=item;L.calculate(item,DeltaSimDB.iterations) end}
+  else
+   v.action={label=T("action.try"),tip=T("action.tryTip"),
+    run=function() L.pick=item;item.result=item.result or plan;L.tryOn(row.plan) end}
+  end
+ elseif pick.verdict.status=="pending" or pick.verdict.status=="stopped" then
+  v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
+ else v.action={label=V.label(pick.verdict),tip=pick.tip} end
+end
+local function progression(v,blocked)
+ local P=S.planner
+ local env=V.env()
+ local list={}
+ if not blocked and P.mode==1 then
+  for _,q in ipairs(P.rows) do
+   local value=q.value
+   if q.v and value and value.delta and value.delta>0 and not (q.worn or q.other or q.ench or q.area) then
+    local row=V.value(value,q.slot,env)
+    local worn=M.enchant(S.live,q.slot)
+    row.old={id=S.live.gear[q.slot],enchantInfo=S.live.gear[q.slot] and worn or nil}
+    row.enchant=worn and (worn.name:gsub("^Enchant .- %- ","")) or nil
+    row.selected=true
+    local e={id=q.v.id,link=q.v.link,name=q.v.name,caption=M.slotNames[q.slot],quality=q.v.info.q,rows={row},focus=row,q=q,
+     tip=row.warnings[1]}
+    local src=(q.v.sources or I.where(q.v.id))[1]
+    if src then
+     local zone=I.zone(src[2])
+     e.origin=I.label(src)
+     e.location={zone=zone or I.sources[src[1]] or src[3],boss=zone and src[3] or nil,
+      note=q.v.owned and T("essential.owned") or nil,art=(src[2] or 0)%6,tip=I.label(src)}
+    end
+    e.open=function() E.pick=q.key end
+    if q.key==E.pick then v.selected=e end
+    list[#list+1]=e
+   end
+  end
+ end
+ v.items=list
+ v.selected=v.selected or list[1]
+ if #list==0 then
+  v.empty=blocked and T("essential.levelRule",S.live.level) or P.running and T("essential.searching")
+   or P.mode==1 and P.message or T("essential.noSuggestion")
+ end
+ local pick=v.selected
+ if blocked then v.action={label=T("action.level"),tip=blocked.text}
+ elseif P.running then v.action={label=T("action.stopSearch"),run=function() P.stop() end}
+ elseif S.busy then v.action={label=T("action.stop"),run=stop}
+ elseif pick then v.action={label=T("action.try"),tip=T("action.tryTip"),run=function() P.try(pick.q) end}
+ else v.action={label=T("action.analyze"),tip=T("action.analyzeTip"),run=function() P.select(1) end} end
+end
+function E.model()
+ local sheet,live=S.sheet,S.live
+ local p=page()
+ local _,unit,blocked=S.method()
+ local profile=S.profile()
+ local v={page=p,navigate=E.navigate,expert=function() D.set("expert") end,
+  name=live.name or "",class=S.class and S.class.name or "",level=live.level or 60,
+  gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first[p],scroll=E.scroll}
+ result(v,profile,blocked)
+ context(v,blocked)
+ if p==1 then home(v,profile,blocked) elseif p==2 then equipment(v) else progression(v,blocked) end
+ E.count[p]=v.items and #v.items or 0
+ if modified(sheet,live) then v.reset=E.reset end
+ v.hint=S.message or T(p==1 and "essential.hint" or p==2 and "essential.hintItems" or "essential.hintProgress")
+ return v
+end
+-- Read by Layout.lua before each normal draw. Nil keeps the expert window.
+function S.essentialModel()
+ if not D.essential() or D.visiting() or not S.live or not S.sheet then return nil end
+ return E.model()
+end

@@ -1,0 +1,250 @@
+-- Three independent choices. The display is presentation only, the context is the
+-- fight being simulated and the method is how a difference is measured.
+-- Changing the display never touches the sheet, a cache or a running series.
+local S,M=DeltaSim,DeltaSimProfiles
+local T=S.text
+local D={home={[1]=true,[7]=true,[8]=true}}
+S.display=D
+local home=D.home
+local function notice(text) print("|cffffd100DeltaSim|r "..text) end
+-- The expert window has no button back to the short display yet. Say how, once a session.
+local told={}
+local function tell(key)
+ if told[key] then return end
+ told[key]=true
+ notice(T(key))
+end
+local function character(create)
+ if S.state then return S.state end
+ local saved=DeltaSimDB
+ if not saved then return end
+ local key=S.characterKey()
+ if create then
+  saved.characters=saved.characters or {}
+  saved.characters[key]=saved.characters[key] or {}
+ end
+ return saved.characters and saved.characters[key]
+end
+-- A saved file from an earlier version keeps the nine tabs. A first install starts
+-- with the short display. Each character can then choose its own.
+function D.init(saved,fresh)
+ if saved.displayDefault~="essential" and saved.displayDefault~="expert" then
+  saved.displayDefault=fresh and "essential" or "expert"
+ end
+end
+function D.current()
+ local state=character()
+ local mode=state and state.display
+ if mode~="essential" and mode~="expert" then mode=DeltaSimDB and DeltaSimDB.displayDefault end
+ return mode=="essential" and "essential" or "expert"
+end
+function D.essential() return D.current()=="essential" end
+-- False until this character picks a display, so a first screen can offer the choice.
+function D.chosen()
+ local state=character()
+ return state and (state.display=="essential" or state.display=="expert") or false
+end
+-- An advanced tab opened from the short display. The preference stays as it is.
+function D.visiting()
+ return D.essential() and (D.visit or not home[S.tab]) or false
+end
+function D.shown()
+ return D.essential() and not D.visiting() and "essential" or "expert"
+end
+-- The expert tab left behind comes back on return unless the player moved on.
+function D.set(mode)
+ if mode~="essential" and mode~="expert" then return false end
+ local state=character(true)
+ if not state then return false end
+ local before=D.current()
+ state.display=mode
+ if mode=="essential" then
+  if before~=mode then D.expertTab=S.tab end
+  if not home[S.tab] then S.tab=1 end
+ elseif before~=mode then
+  local tab=D.expertTab
+  if tab and S.tab==1 and not home[tab] then S.tab=tab end
+  D.expertTab=nil
+  tell("display.return")
+ end
+ D.visit=nil
+ if S.auto then S.auto.refresh() end
+ if S.Draw then S.Draw() end
+ return true
+end
+function D.toggle() return D.set(D.essential() and "expert" or "essential") end
+function D.advanced(tab)
+ if not D.essential() then return end
+ D.visit=true;D.expertTab=nil
+ if tab then S.tab=tab end
+ tell("display.visit")
+end
+-- End of a visit, for a button of the expert window. Same effects as its first tab.
+function D.leave()
+ D.visit=nil
+ if S.planner then S.planner.stop() end
+ S.editSlot=nil;S.tab=1;S.resetList();S.listPage=1;S.message=nil
+end
+function D.opening()
+ D.visit=nil
+ if D.essential() and not home[S.tab] then S.tab=1 end
+ local saved=DeltaSimDB
+ if saved and saved.displayDefault=="expert" and not saved.displayNotice then
+  saved.displayNotice=true
+  notice(T("display.notice"))
+ end
+end
+-- Slash commands that lead to a short view end a visit. Those that open an expert
+-- tab start one. A command that does not navigate leaves the screen as it is.
+local short={sacs=true,sac=true,butin=true,banque=true,up=true,ameliorations=true}
+local expert={boss=true,bilan=true,tenue=true,modeles=true,profils=true,poids=true,weights=true,
+ favoris=true,duos=true,enchants=true,fresh=true}
+function D.route(cmd)
+ if not D.essential() then return end
+ if short[cmd] then D.visit=nil elseif expert[cmd] then D.advanced() end
+end
+function D.command(cmd,arg)
+ local mode=cmd=="essentiel" and "essential" or cmd=="expert" and "expert" or
+  (arg=="essentiel" and "essential" or arg=="expert" and "expert" or nil)
+ if cmd=="affichage" and arg~="" and not mode then notice(T("display.usage"));return end
+ if mode then D.set(mode) end
+ notice(T("display.now",T("display."..D.current())))
+ if mode and not (S.frame and S.frame:IsShown()) then S.toggle() end
+end
+
+-- Named fights reuse the scenario presets of the Combat tab, so both stay in step.
+-- Applying one changes the encounter only. Preparation is never touched here.
+local X={list={{key="solo",preset=3},{key="dungeon",preset=2},{key="raid",preset=1},{key="custom"}}}
+S.context=X
+local aliases={solo="solo",donjon="dungeon",dungeon="dungeon",raid="raid"}
+local debuffs={"sunder","exposeArmor","curseOfRecklessness","faerieFire","curseOfElements","giftOfArthas"}
+local function preset(def) return def.preset and S.insights.presets[def.preset] end
+-- Pure reading of the settings. Target levels are offsets from the player's level.
+function X.describe(saved,sheet,level)
+ local t=saved.target
+ local follow=saved.followTarget
+ local c={key="custom",duration=saved.duration,variation=saved.durationVariation,level=t.level,armor=t.armor,
+  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,follow=follow or nil,warnings={}}
+ if not follow and not t.boss and not t.mob and not t.family and not t.count and not t.pauseLen then
+  for _,def in ipairs(X.list) do
+   local p=preset(def)
+   if p and saved.duration==p[2] and saved.durationVariation==p[4] and t.level==(level or 60)+p[3]-60 then c.key=def.key end
+  end
+ end
+ c.raidBuffs=sheet and sheet.buffs and next(sheet.buffs)~=nil or false
+ c.raidDebuffs=false
+ for _,k in ipairs(debuffs) do if t[k] then c.raidDebuffs=true end end
+ -- A solo fight with raid support is still the player's choice. Say so.
+ if c.key=="solo" then
+  if c.raidBuffs then c.warnings[#c.warnings+1]=T("context.raidBuffs") end
+  if c.raidDebuffs then c.warnings[#c.warnings+1]=T("context.raidDebuffs") end
+ end
+ return c
+end
+function X.current()
+ if S.ep or not DeltaSimDB or not DeltaSimDB.target then return nil end
+ return X.describe(DeltaSimDB,S.sheet,S.live and S.live.level)
+end
+local function length(c)
+ return c.variation and c.variation>0 and T("context.durationRange",c.duration,c.variation) or T("context.duration",c.duration)
+end
+-- The short label fits one line of the Essentiel sheet. The full one adds the rest.
+function X.label(c,full)
+ if not c then return T("context.score") end
+ local text=T("context.line",T("context."..c.key),c.level,length(c))
+ if full then
+  if c.targets>1 then text=text.."   ·   "..T("context.targets",c.targets) end
+  if c.follow then text=text.."   ·   "..T("context.follow") end
+ end
+ return text
+end
+function X.tip(c)
+ local lines={T("context."..c.key),T("context.target",c.level,c.armor),length(c)}
+ if c.targets>1 then lines[#lines+1]=T("context.targets",c.targets) end
+ if c.pause then lines[#lines+1]=T("context.pause",c.pause) end
+ if c.follow then lines[#lines+1]=T("context.follow") end
+ lines[#lines+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
+ lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
+ for _,text in ipairs(c.warnings) do lines[#lines+1]=text end
+ lines[#lines+1]=T("context.cycle")
+ return table.concat(lines,"\n")
+end
+-- Leveling fights are solo by default. At level 60 the player's own settings stand.
+function X.recommended(level)
+ if (level or 60)<60 then return "solo" end
+ local c=X.current()
+ return c and c.key or "raid"
+end
+local function blocked()
+ if S.ep then return T("context.score") end
+ local _,_,refusal=S.method()
+ return refusal and T("context.blockedTip")
+end
+-- The player's own encounter is kept aside before a named fight replaces it.
+local function keep(saved)
+ local c=X.current()
+ if c and c.key=="custom" then
+  saved.customContext={duration=saved.duration,durationVariation=saved.durationVariation,followTarget=saved.followTarget,
+   manualArmor=saved.manualArmor,target=M.copy(saved.target)}
+ end
+end
+function X.apply(name)
+ local key=aliases[name]
+ local refusal=blocked()
+ if refusal then return false,refusal end
+ if not key then return false,T("context.unknown") end
+ keep(DeltaSimDB)
+ for _,def in ipairs(X.list) do
+  if def.key==key then
+   S.insights.preset(def.preset)
+   S.message=T("context.applied",T("context."..key))
+   return true,S.message
+  end
+ end
+end
+function X.restore()
+ local saved=DeltaSimDB
+ local own=saved.customContext
+ if blocked() or not own then return false end
+ saved.duration,saved.durationVariation,saved.followTarget,saved.manualArmor=own.duration,own.durationVariation,own.followTarget,own.manualArmor
+ saved.target=M.copy(own.target)
+ S.encounter.normalize(saved)
+ S.changed(T("context.restored"))
+ return true
+end
+-- Solo, dungeon, raid, then back to the player's own encounter when there is one.
+function X.cycle()
+ local c=X.current()
+ if blocked() or not c then return false end
+ local order={"solo","dungeon","raid"}
+ local index=0
+ for j,key in ipairs(order) do if key==c.key then index=j end end
+ if c.key=="custom" then keep(DeltaSimDB) end
+ if index==#order and DeltaSimDB.customContext then return X.restore() end
+ return (X.apply(order[index%#order+1]))
+end
+function X.command(arg)
+ if arg=="perso" or arg=="personnalise" or arg=="personnalisé" then
+  if not X.restore() then notice(blocked() or T("context.noCustom")) end
+ elseif arg~="" then
+  local ok,message=X.apply(arg)
+  if not ok then
+   notice(message)
+   if not blocked() then notice(T("context.usage")) end
+   return
+  end
+ end
+ local c=X.current()
+ notice(X.label(c,true))
+ for _,text in ipairs(c and c.warnings or {}) do notice(text) end
+end
+
+-- How a difference is measured for this character right now. The third value is
+-- set when the method cannot answer yet, with the reason to show.
+function S.method()
+ local level=S.live and S.live.level
+ local method=S.ep and "score" or "simulation"
+ local unit=S.ep and "EP" or "DPS"
+ if level and level~=60 then return method,unit,{code="level",text=T("reason.level")} end
+ return method,unit
+end

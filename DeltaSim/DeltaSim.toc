@@ -30,6 +30,9 @@ ManaEngine.lua
 HunterCombat.lua
 PaladinCombat.lua
 UI.lua
+Texts.lua
+Modes.lua
+Verdict.lua
 Icons.lua
 Loot.lua
 Insights.lua
@@ -44,5 +47,6 @@ Widgets.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
+Essential.lua
 EssentialView.lua
 Layout.lua
