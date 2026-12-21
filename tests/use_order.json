@@ -1,0 +1,2274 @@
+{
+ "ROGUE": [
+  {
+   "id": 21670,
+   "name": "Badge of the Swarmguard",
+   "cost": 3.11,
+   "margin": 1.28,
+   "kept": 3.1,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     4.54,
+     4.01
+    ],
+    "Combat SS · Pré-raid": [
+     3.29,
+     3.15
+    ],
+    "Backstab · Pré-raid": [
+     4.1,
+     2.81
+    ],
+    "Death Mark · Pré-raid": [
+     0.69,
+     3.37
+    ],
+    "Combat Venom · Pré-raid": [
+     2.93,
+     3.39
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     3.76,
+     3.45
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     2.49,
+     3.41
+    ]
+   }
+  },
+  {
+   "id": 23570,
+   "name": "Jom Gabbar",
+   "cost": 3.03,
+   "margin": 0.82,
+   "kept": 3.0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     3.32,
+     1.94
+    ],
+    "Combat SS · Pré-raid": [
+     5.06,
+     1.48
+    ],
+    "Backstab · Pré-raid": [
+     5.09,
+     1.91
+    ],
+    "Death Mark · Pré-raid": [
+     -1.08,
+     2.57
+    ],
+    "Combat Venom · Pré-raid": [
+     4.92,
+     1.76
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     3.06,
+     2.66
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     0.81,
+     2.51
+    ]
+   }
+  },
+  {
+   "id": 21180,
+   "name": "Earthstrike",
+   "cost": 1.85,
+   "margin": 0.33,
+   "kept": 1.9,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     1.98,
+     0.73
+    ],
+    "Combat SS · Pré-raid": [
+     3.49,
+     0.35
+    ],
+    "Backstab · Pré-raid": [
+     2.67,
+     0.58
+    ],
+    "Death Mark · Pré-raid": [
+     -0.79,
+     1.97
+    ],
+    "Combat Venom · Pré-raid": [
+     3.82,
+     0.19
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     1.94,
+     0.66
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.13,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": 23041,
+   "name": "Slayer's Crest",
+   "cost": 1.72,
+   "margin": 0.34,
+   "kept": 1.7,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     1.82,
+     0.74
+    ],
+    "Combat SS · Pré-raid": [
+     3.23,
+     0.35
+    ],
+    "Backstab · Pré-raid": [
+     2.48,
+     0.59
+    ],
+    "Death Mark · Pré-raid": [
+     -0.69,
+     2.0
+    ],
+    "Combat Venom · Pré-raid": [
+     3.54,
+     0.18
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     1.85,
+     0.67
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.16,
+     0.41
+    ]
+   }
+  },
+  {
+   "id": 22954,
+   "name": "Kiss of the Spider",
+   "cost": 2.29,
+   "margin": 1.27,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     1.07,
+     3.92
+    ],
+    "Combat SS · Pré-raid": [
+     2.36,
+     3.26
+    ],
+    "Backstab · Pré-raid": [
+     1.67,
+     2.73
+    ],
+    "Death Mark · Pré-raid": [
+     5.33,
+     3.24
+    ],
+    "Combat Venom · Pré-raid": [
+     5.61,
+     3.17
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     -0.98,
+     3.44
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     0.93,
+     3.62
+    ]
+   }
+  },
+  {
+   "id": 19342,
+   "name": "Venomous Totem",
+   "cost": 1.8,
+   "margin": 1.25,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.53,
+     4.04
+    ],
+    "Combat SS · Pré-raid": [
+     -0.41,
+     3.02
+    ],
+    "Backstab · Pré-raid": [
+     1.45,
+     2.64
+    ],
+    "Death Mark · Pré-raid": [
+     1.51,
+     3.43
+    ],
+    "Combat Venom · Pré-raid": [
+     5.23,
+     3.1
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     2.99,
+     3.34
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     1.3,
+     3.4
+    ]
+   }
+  },
+  {
+   "id": 219345,
+   "name": "Infernal Lasso",
+   "cost": 0.45,
+   "margin": 0.78,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.96,
+     1.84
+    ],
+    "Combat SS · Pré-raid": [
+     0.02,
+     1.4
+    ],
+    "Backstab · Pré-raid": [
+     1.38,
+     1.82
+    ],
+    "Death Mark · Pré-raid": [
+     0.51,
+     2.44
+    ],
+    "Combat Venom · Pré-raid": [
+     1.38,
+     1.71
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     -0.9,
+     2.56
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.22,
+     2.31
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": 0.43,
+   "margin": 0.34,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.87,
+     0.91
+    ],
+    "Combat SS · Pré-raid": [
+     0.24,
+     0.11
+    ],
+    "Backstab · Pré-raid": [
+     0.35,
+     0.31
+    ],
+    "Death Mark · Pré-raid": [
+     0.84,
+     1.76
+    ],
+    "Combat Venom · Pré-raid": [
+     0.23,
+     0.27
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.76,
+     1.03
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.27,
+     0.77
+    ]
+   }
+  },
+  {
+   "id": 249470,
+   "name": "Molten Heart of the Mountain",
+   "cost": 0.38,
+   "margin": 0.3,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.42,
+     0.05
+    ],
+    "Combat SS · Pré-raid": [
+     0.38,
+     0.05
+    ],
+    "Backstab · Pré-raid": [
+     0.21,
+     0.05
+    ],
+    "Death Mark · Pré-raid": [
+     0.87,
+     1.77
+    ],
+    "Combat Venom · Pré-raid": [
+     0.47,
+     0.06
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.59,
+     0.77
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.27,
+     0.77
+    ]
+   }
+  },
+  {
+   "id": 280071,
+   "name": "Flamebreak Talisman",
+   "cost": 0.28,
+   "margin": 0.39,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -1.17,
+     1.54
+    ],
+    "Combat SS · Pré-raid": [
+     0.79,
+     0.15
+    ],
+    "Backstab · Pré-raid": [
+     0.5,
+     0.28
+    ],
+    "Death Mark · Pré-raid": [
+     1.32,
+     1.81
+    ],
+    "Combat Venom · Pré-raid": [
+     0.5,
+     0.15
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     -0.02,
+     1.28
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     0.02,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": 13965,
+   "name": "Blackhand's Breadth",
+   "cost": 0.21,
+   "margin": 0.58,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -1.66,
+     2.54
+    ],
+    "Combat SS · Pré-raid": [
+     0.66,
+     0.43
+    ],
+    "Backstab · Pré-raid": [
+     0.87,
+     0.65
+    ],
+    "Death Mark · Pré-raid": [
+     0.05,
+     1.98
+    ],
+    "Combat Venom · Pré-raid": [
+     1.02,
+     0.28
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.81,
+     2.29
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.3,
+     0.44
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": 0.13,
+   "margin": 0.57,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -2.03,
+     2.42
+    ],
+    "Combat SS · Pré-raid": [
+     0.53,
+     0.43
+    ],
+    "Backstab · Pré-raid": [
+     0.68,
+     0.65
+    ],
+    "Death Mark · Pré-raid": [
+     0.04,
+     1.97
+    ],
+    "Combat Venom · Pré-raid": [
+     1.15,
+     0.29
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.64,
+     2.26
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.14,
+     0.44
+    ]
+   }
+  },
+  {
+   "id": 21473,
+   "name": "Eye of Moam",
+   "cost": 0.12,
+   "margin": 0.28,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.55,
+     0.71
+    ],
+    "Combat SS · Pré-raid": [
+     -0.02,
+     0.04
+    ],
+    "Backstab · Pré-raid": [
+     -0.0,
+     0.01
+    ],
+    "Death Mark · Pré-raid": [
+     1.38,
+     1.8
+    ],
+    "Combat Venom · Pré-raid": [
+     0,
+     0
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     -0.0,
+     0.0
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     0.01,
+     0.36
+    ]
+   }
+  },
+  {
+   "id": 8348,
+   "name": "Helm of Fire",
+   "cost": 0.11,
+   "margin": 0.11,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.67,
+     0.75
+    ],
+    "Combat SS · Pré-raid": [
+     0,
+     0
+    ],
+    "Backstab · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Death Mark · Pré-raid": [
+     -0.0,
+     0.0
+    ],
+    "Combat Venom · Pré-raid": [
+     0,
+     0
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.07,
+     0.28
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": 0.1,
+   "margin": 0.3,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Combat SS · Pré-raid": [
+     -0.02,
+     0.04
+    ],
+    "Backstab · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Death Mark · Pré-raid": [
+     1.05,
+     1.78
+    ],
+    "Combat Venom · Pré-raid": [
+     -0.01,
+     0.07
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.11,
+     0.84
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.4,
+     0.78
+    ]
+   }
+  },
+  {
+   "id": 10455,
+   "name": "Chained Essence of Eranikus",
+   "cost": 0.09,
+   "margin": 0.25,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Combat SS · Pré-raid": [
+     -0.04,
+     0.05
+    ],
+    "Backstab · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Death Mark · Pré-raid": [
+     0.69,
+     1.71
+    ],
+    "Combat Venom · Pré-raid": [
+     -0.02,
+     0.13
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.02,
+     0.16
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.03,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": 11905,
+   "name": "Linken's Boomerang",
+   "cost": -0.0,
+   "margin": 1.25,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -1.39,
+     4.04
+    ],
+    "Combat SS · Pré-raid": [
+     -0.94,
+     3.11
+    ],
+    "Backstab · Pré-raid": [
+     -1.3,
+     2.73
+    ],
+    "Death Mark · Pré-raid": [
+     1.42,
+     3.31
+    ],
+    "Combat Venom · Pré-raid": [
+     -2.1,
+     3.09
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     2.27,
+     3.26
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     2.0,
+     3.41
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": -0.04,
+   "margin": 0.32,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.21,
+     0.71
+    ],
+    "Combat SS · Pré-raid": [
+     -0.08,
+     0.3
+    ],
+    "Backstab · Pré-raid": [
+     -0.01,
+     0.56
+    ],
+    "Death Mark · Pré-raid": [
+     -0.18,
+     1.93
+    ],
+    "Combat Venom · Pré-raid": [
+     -0.0,
+     0.0
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.55,
+     0.64
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.38,
+     0.36
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": -0.04,
+   "margin": 0.33,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.28,
+     0.72
+    ],
+    "Combat SS · Pré-raid": [
+     -0.08,
+     0.3
+    ],
+    "Backstab · Pré-raid": [
+     -0.04,
+     0.54
+    ],
+    "Death Mark · Pré-raid": [
+     -0.08,
+     1.94
+    ],
+    "Combat Venom · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.63,
+     0.65
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.47,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": -0.04,
+   "margin": 0.32,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.21,
+     0.71
+    ],
+    "Combat SS · Pré-raid": [
+     -0.08,
+     0.3
+    ],
+    "Backstab · Pré-raid": [
+     -0.01,
+     0.56
+    ],
+    "Death Mark · Pré-raid": [
+     -0.18,
+     1.93
+    ],
+    "Combat Venom · Pré-raid": [
+     0.0,
+     0.0
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.55,
+     0.64
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.38,
+     0.36
+    ]
+   }
+  },
+  {
+   "id": 13968,
+   "name": "Eye of the Beast",
+   "cost": -0.07,
+   "margin": 0.67,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.24,
+     0.71
+    ],
+    "Combat SS · Pré-raid": [
+     -0.14,
+     1.42
+    ],
+    "Backstab · Pré-raid": [
+     -0.03,
+     0.56
+    ],
+    "Death Mark · Pré-raid": [
+     -0.87,
+     2.31
+    ],
+    "Combat Venom · Pré-raid": [
+     0.35,
+     1.82
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.58,
+     2.56
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.09,
+     2.07
+    ]
+   }
+  },
+  {
+   "id": 249469,
+   "name": "Frozen Heart of the Mountain",
+   "cost": -0.09,
+   "margin": 0.31,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.0,
+     0.0
+    ],
+    "Combat SS · Pré-raid": [
+     -0.03,
+     0.05
+    ],
+    "Backstab · Pré-raid": [
+     -0.0,
+     0.0
+    ],
+    "Death Mark · Pré-raid": [
+     0.12,
+     1.75
+    ],
+    "Combat Venom · Pré-raid": [
+     -0.0,
+     0.0
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     -0.12,
+     0.83
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.6,
+     0.89
+    ]
+   }
+  },
+  {
+   "id": 274759,
+   "name": "Everlook Pathcarver",
+   "cost": -0.18,
+   "margin": 1.25,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -1.46,
+     4.04
+    ],
+    "Combat SS · Pré-raid": [
+     -1.06,
+     3.11
+    ],
+    "Backstab · Pré-raid": [
+     -1.41,
+     2.73
+    ],
+    "Death Mark · Pré-raid": [
+     1.46,
+     3.31
+    ],
+    "Combat Venom · Pré-raid": [
+     -2.28,
+     3.09
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     1.85,
+     3.25
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     1.63,
+     3.42
+    ]
+   }
+  },
+  {
+   "id": 19949,
+   "name": "Zandalarian Hero Medallion",
+   "cost": -0.21,
+   "margin": 0.33,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -0.28,
+     0.71
+    ],
+    "Combat SS · Pré-raid": [
+     -0.19,
+     0.3
+    ],
+    "Backstab · Pré-raid": [
+     -0.15,
+     0.56
+    ],
+    "Death Mark · Pré-raid": [
+     -0.08,
+     1.94
+    ],
+    "Combat Venom · Pré-raid": [
+     -0.2,
+     0.13
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.11,
+     0.64
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.67,
+     0.37
+    ]
+   }
+  },
+  {
+   "id": 13171,
+   "name": "Smokey's Lighter",
+   "cost": -0.28,
+   "margin": 1.24,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     -1.43,
+     3.97
+    ],
+    "Combat SS · Pré-raid": [
+     -0.75,
+     3.09
+    ],
+    "Backstab · Pré-raid": [
+     -0.31,
+     2.66
+    ],
+    "Death Mark · Pré-raid": [
+     2.0,
+     3.19
+    ],
+    "Combat Venom · Pré-raid": [
+     -2.54,
+     3.01
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     1.73,
+     3.35
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.66,
+     3.51
+    ]
+   }
+  },
+  {
+   "id": 13382,
+   "name": "Cannonball Runner",
+   "cost": -0.52,
+   "margin": 1.25,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.33,
+     3.91
+    ],
+    "Combat SS · Pré-raid": [
+     -1.32,
+     3.18
+    ],
+    "Backstab · Pré-raid": [
+     -3.4,
+     2.65
+    ],
+    "Death Mark · Pré-raid": [
+     -1.79,
+     3.21
+    ],
+    "Combat Venom · Pré-raid": [
+     0.71,
+     3.25
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     2.38,
+     3.47
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -0.58,
+     3.39
+    ]
+   }
+  },
+  {
+   "id": 274760,
+   "name": "Everlook Delivery Bot",
+   "cost": -0.71,
+   "margin": 1.22,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     0.32,
+     3.81
+    ],
+    "Combat SS · Pré-raid": [
+     -2.01,
+     3.08
+    ],
+    "Backstab · Pré-raid": [
+     -1.39,
+     2.61
+    ],
+    "Death Mark · Pré-raid": [
+     -0.65,
+     3.21
+    ],
+    "Combat Venom · Pré-raid": [
+     -0.82,
+     3.04
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.83,
+     3.29
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -1.21,
+     3.46
+    ]
+   }
+  },
+  {
+   "id": 19954,
+   "name": "Renataki's Charm of Trickery",
+   "cost": -1.34,
+   "margin": 1.24,
+   "kept": 0,
+   "builds": {
+    "Mutilate · Pré-raid": [
+     1.19,
+     3.76
+    ],
+    "Combat SS · Pré-raid": [
+     -5.26,
+     3.2
+    ],
+    "Backstab · Pré-raid": [
+     0.96,
+     2.71
+    ],
+    "Death Mark · Pré-raid": [
+     -1.34,
+     3.37
+    ],
+    "Combat Venom · Pré-raid": [
+     -3.88,
+     3.09
+    ],
+    "Hemo Seal Fate · Pré-raid": [
+     0.77,
+     3.26
+    ],
+    "Death Mark + SnD · Pré-raid": [
+     -1.83,
+     3.48
+    ]
+   }
+  }
+ ],
+ "HUNTER": [
+  {
+   "id": 21180,
+   "name": "Earthstrike",
+   "cost": 0.62,
+   "margin": 0.1,
+   "kept": 0.6,
+   "builds": {
+    "Précision": [
+     0.78,
+     0.32
+    ],
+    "Maîtrise des bêtes": [
+     0.5,
+     0.19
+    ],
+    "Survie à distance": [
+     0.36,
+     0.27
+    ],
+    "Survie en mêlée": [
+     0.77,
+     0.12
+    ],
+    "Survie hybride": [
+     0.67,
+     0.14
+    ]
+   }
+  },
+  {
+   "id": 23041,
+   "name": "Slayer's Crest",
+   "cost": 0.6,
+   "margin": 0.14,
+   "kept": 0.6,
+   "builds": {
+    "Précision": [
+     0.72,
+     0.31
+    ],
+    "Maîtrise des bêtes": [
+     0.46,
+     0.18
+    ],
+    "Survie à distance": [
+     0.33,
+     0.25
+    ],
+    "Survie en mêlée": [
+     0.83,
+     0.39
+    ],
+    "Survie hybride": [
+     0.65,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": 22954,
+   "name": "Kiss of the Spider",
+   "cost": 0.87,
+   "margin": 0.95,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.54,
+     2.02
+    ],
+    "Maîtrise des bêtes": [
+     6.64,
+     1.72
+    ],
+    "Survie à distance": [
+     1.12,
+     1.83
+    ],
+    "Survie en mêlée": [
+     0.64,
+     2.19
+    ],
+    "Survie hybride": [
+     -4.58,
+     2.71
+    ]
+   }
+  },
+  {
+   "id": 13171,
+   "name": "Smokey's Lighter",
+   "cost": 0.79,
+   "margin": 0.91,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.35,
+     1.87
+    ],
+    "Maîtrise des bêtes": [
+     3.0,
+     1.61
+    ],
+    "Survie à distance": [
+     0.35,
+     1.68
+    ],
+    "Survie en mêlée": [
+     -0.25,
+     2.21
+    ],
+    "Survie hybride": [
+     0.51,
+     2.61
+    ]
+   }
+  },
+  {
+   "id": 13965,
+   "name": "Blackhand's Breadth",
+   "cost": 0.67,
+   "margin": 0.46,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.68,
+     0.35
+    ],
+    "Maîtrise des bêtes": [
+     0.31,
+     0.26
+    ],
+    "Survie à distance": [
+     0.58,
+     1.06
+    ],
+    "Survie en mêlée": [
+     0.24,
+     0.23
+    ],
+    "Survie hybride": [
+     1.55,
+     1.98
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": 0.52,
+   "margin": 0.73,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     -0.29,
+     1.61
+    ],
+    "Maîtrise des bêtes": [
+     1.24,
+     1.42
+    ],
+    "Survie à distance": [
+     1.16,
+     1.11
+    ],
+    "Survie en mêlée": [
+     -0.47,
+     1.87
+    ],
+    "Survie hybride": [
+     0.97,
+     1.98
+    ]
+   }
+  },
+  {
+   "id": 10455,
+   "name": "Chained Essence of Eranikus",
+   "cost": 0.51,
+   "margin": 0.9,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.45,
+     1.91
+    ],
+    "Maîtrise des bêtes": [
+     -0.35,
+     1.64
+    ],
+    "Survie à distance": [
+     0.15,
+     1.73
+    ],
+    "Survie en mêlée": [
+     0.98,
+     2.12
+    ],
+    "Survie hybride": [
+     1.33,
+     2.56
+    ]
+   }
+  },
+  {
+   "id": 280071,
+   "name": "Flamebreak Talisman",
+   "cost": 0.36,
+   "margin": 0.32,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.69,
+     0.69
+    ],
+    "Maîtrise des bêtes": [
+     0.47,
+     0.63
+    ],
+    "Survie à distance": [
+     0.24,
+     0.5
+    ],
+    "Survie en mêlée": [
+     -0.26,
+     0.83
+    ],
+    "Survie hybride": [
+     0.66,
+     0.82
+    ]
+   }
+  },
+  {
+   "id": 11905,
+   "name": "Linken's Boomerang",
+   "cost": 0.32,
+   "margin": 0.9,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.08,
+     1.9
+    ],
+    "Maîtrise des bêtes": [
+     0.91,
+     1.57
+    ],
+    "Survie à distance": [
+     -0.11,
+     1.64
+    ],
+    "Survie en mêlée": [
+     -0.13,
+     2.15
+    ],
+    "Survie hybride": [
+     0.84,
+     2.6
+    ]
+   }
+  },
+  {
+   "id": 274759,
+   "name": "Everlook Pathcarver",
+   "cost": 0.31,
+   "margin": 0.9,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.1,
+     1.91
+    ],
+    "Maîtrise des bêtes": [
+     0.9,
+     1.57
+    ],
+    "Survie à distance": [
+     -0.09,
+     1.65
+    ],
+    "Survie en mêlée": [
+     -0.17,
+     2.16
+    ],
+    "Survie hybride": [
+     0.78,
+     2.61
+    ]
+   }
+  },
+  {
+   "id": 249470,
+   "name": "Molten Heart of the Mountain",
+   "cost": 0.15,
+   "margin": 0.02,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.17,
+     0.03
+    ],
+    "Maîtrise des bêtes": [
+     0.18,
+     0.03
+    ],
+    "Survie à distance": [
+     0.14,
+     0.04
+    ],
+    "Survie en mêlée": [
+     0.07,
+     0.05
+    ],
+    "Survie hybride": [
+     0.17,
+     0.06
+    ]
+   }
+  },
+  {
+   "id": 23570,
+   "name": "Jom Gabbar",
+   "cost": 0.14,
+   "margin": 0.05,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.12,
+     0.16
+    ],
+    "Maîtrise des bêtes": [
+     0.12,
+     0.04
+    ],
+    "Survie à distance": [
+     0.08,
+     0.06
+    ],
+    "Survie en mêlée": [
+     0.21,
+     0.1
+    ],
+    "Survie hybride": [
+     0.16,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": 219345,
+   "name": "Infernal Lasso",
+   "cost": 0.11,
+   "margin": 0.92,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     1.45,
+     1.92
+    ],
+    "Maîtrise des bêtes": [
+     1.08,
+     1.7
+    ],
+    "Survie à distance": [
+     -0.99,
+     1.67
+    ],
+    "Survie en mêlée": [
+     -1.39,
+     2.24
+    ],
+    "Survie hybride": [
+     0.42,
+     2.64
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": 0.01,
+   "margin": 0.04,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.08,
+     0.17
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     -0.05,
+     0.11
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 8348,
+   "name": "Helm of Fire",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0,
+     0
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13382,
+   "name": "Cannonball Runner",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0,
+     0
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 19949,
+   "name": "Zandalarian Hero Medallion",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0,
+     0
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 21670,
+   "name": "Badge of the Swarmguard",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0,
+     0
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 249469,
+   "name": "Frozen Heart of the Mountain",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0,
+     0
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": -0.02,
+   "margin": 0.03,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     -0.08,
+     0.15
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     -0.0,
+     0.0
+    ],
+    "Survie hybride": [
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": -0.02,
+   "margin": 0.03,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     -0.08,
+     0.15
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     -0.0,
+     0.0
+    ],
+    "Survie hybride": [
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": -0.02,
+   "margin": 0.03,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     -0.08,
+     0.15
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 21473,
+   "name": "Eye of Moam",
+   "cost": -0.03,
+   "margin": 0.07,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     -0.11,
+     0.35
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     -0.03,
+     0.06
+    ],
+    "Survie en mêlée": [
+     0,
+     0
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": -0.03,
+   "margin": 0.21,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     -0.15,
+     0.46
+    ],
+    "Maîtrise des bêtes": [
+     0.34,
+     0.41
+    ],
+    "Survie à distance": [
+     0.2,
+     0.38
+    ],
+    "Survie en mêlée": [
+     -0.62,
+     0.61
+    ],
+    "Survie hybride": [
+     0.1,
+     0.49
+    ]
+   }
+  },
+  {
+   "id": 13968,
+   "name": "Eye of the Beast",
+   "cost": -0.18,
+   "margin": 0.14,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0,
+     0
+    ],
+    "Maîtrise des bêtes": [
+     0,
+     0
+    ],
+    "Survie à distance": [
+     0,
+     0
+    ],
+    "Survie en mêlée": [
+     -0.91,
+     0.68
+    ],
+    "Survie hybride": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 274760,
+   "name": "Everlook Delivery Bot",
+   "cost": -0.46,
+   "margin": 0.9,
+   "kept": 0,
+   "builds": {
+    "Précision": [
+     0.05,
+     1.89
+    ],
+    "Maîtrise des bêtes": [
+     -1.42,
+     1.64
+    ],
+    "Survie à distance": [
+     -2.25,
+     1.7
+    ],
+    "Survie en mêlée": [
+     0.39,
+     2.15
+    ],
+    "Survie hybride": [
+     0.92,
+     2.57
+    ]
+   }
+  }
+ ],
+ "PALADIN": [
+  {
+   "id": 19343,
+   "name": "Scrolls of Blinding Light",
+   "cost": 3.04,
+   "margin": 2.23,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     6.36,
+     3.51
+    ],
+    "Horion sacré": [
+     -0.28,
+     2.75
+    ]
+   }
+  },
+  {
+   "id": 274760,
+   "name": "Everlook Delivery Bot",
+   "cost": 0.63,
+   "margin": 2.07,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     1.36,
+     3.19
+    ],
+    "Horion sacré": [
+     -0.1,
+     2.64
+    ]
+   }
+  },
+  {
+   "id": 219345,
+   "name": "Infernal Lasso",
+   "cost": 0.52,
+   "margin": 2.17,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     1.85,
+     3.35
+    ],
+    "Horion sacré": [
+     -0.82,
+     2.76
+    ]
+   }
+  },
+  {
+   "id": 22954,
+   "name": "Kiss of the Spider",
+   "cost": 0.44,
+   "margin": 2.32,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.71,
+     3.63
+    ],
+    "Horion sacré": [
+     1.6,
+     2.9
+    ]
+   }
+  },
+  {
+   "id": 280071,
+   "name": "Flamebreak Talisman",
+   "cost": 0.06,
+   "margin": 0.15,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0.02,
+     0.21
+    ],
+    "Horion sacré": [
+     0.09,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": 13965,
+   "name": "Blackhand's Breadth",
+   "cost": 0.02,
+   "margin": 0.23,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.05,
+     0.33
+    ],
+    "Horion sacré": [
+     0.09,
+     0.31
+    ]
+   }
+  },
+  {
+   "id": 8348,
+   "name": "Helm of Fire",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0,
+     0
+    ],
+    "Horion sacré": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13382,
+   "name": "Cannonball Runner",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0,
+     0
+    ],
+    "Horion sacré": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 14554,
+   "name": "Cloudkeeper Legplates",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0,
+     0
+    ],
+    "Horion sacré": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 19949,
+   "name": "Zandalarian Hero Medallion",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0,
+     0
+    ],
+    "Horion sacré": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 21670,
+   "name": "Badge of the Swarmguard",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0,
+     0
+    ],
+    "Horion sacré": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 249469,
+   "name": "Frozen Heart of the Mountain",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0,
+     0
+    ],
+    "Horion sacré": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": -0.04,
+   "margin": 0.23,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.05,
+     0.34
+    ],
+    "Horion sacré": [
+     -0.02,
+     0.32
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": -0.09,
+   "margin": 0.09,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.22,
+     0.14
+    ],
+    "Horion sacré": [
+     0.04,
+     0.13
+    ]
+   }
+  },
+  {
+   "id": 13171,
+   "name": "Smokey's Lighter",
+   "cost": -0.11,
+   "margin": 2.18,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     1.65,
+     3.38
+    ],
+    "Horion sacré": [
+     -1.86,
+     2.74
+    ]
+   }
+  },
+  {
+   "id": 249470,
+   "name": "Molten Heart of the Mountain",
+   "cost": -0.17,
+   "margin": 0.04,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.23,
+     0.06
+    ],
+    "Horion sacré": [
+     -0.1,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": 23570,
+   "name": "Jom Gabbar",
+   "cost": -0.19,
+   "margin": 0.08,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.09,
+     0.11
+    ],
+    "Horion sacré": [
+     -0.28,
+     0.11
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": -0.41,
+   "margin": 0.19,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -2.56,
+     0.14
+    ],
+    "Horion sacré": [
+     1.75,
+     0.36
+    ]
+   }
+  },
+  {
+   "id": 11905,
+   "name": "Linken's Boomerang",
+   "cost": -0.43,
+   "margin": 2.08,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0.76,
+     3.26
+    ],
+    "Horion sacré": [
+     -1.61,
+     2.59
+    ]
+   }
+  },
+  {
+   "id": 10455,
+   "name": "Chained Essence of Eranikus",
+   "cost": -0.47,
+   "margin": 2.15,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -0.94,
+     3.32
+    ],
+    "Horion sacré": [
+     -0.0,
+     2.72
+    ]
+   }
+  },
+  {
+   "id": 274759,
+   "name": "Everlook Pathcarver",
+   "cost": -0.78,
+   "margin": 2.08,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     0.44,
+     3.26
+    ],
+    "Horion sacré": [
+     -2.0,
+     2.58
+    ]
+   }
+  },
+  {
+   "id": 13968,
+   "name": "Eye of the Beast",
+   "cost": -0.98,
+   "margin": 1.55,
+   "kept": 0,
+   "builds": {
+    "Vindicte": [
+     -1.83,
+     2.74
+    ],
+    "Horion sacré": [
+     -0.14,
+     1.46
+    ]
+   }
+  },
+  {
+   "id": 21473,
+   "name": "Eye of Moam",
+   "cost": -0.3,
+   "margin": 0.04,
+   "kept": -0.3,
+   "builds": {
+    "Vindicte": [
+     -0.45,
+     0.07
+    ],
+    "Horion sacré": [
+     -0.15,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": -0.68,
+   "margin": 0.15,
+   "kept": -0.7,
+   "builds": {
+    "Vindicte": [
+     -0.92,
+     0.23
+    ],
+    "Horion sacré": [
+     -0.44,
+     0.18
+    ]
+   }
+  },
+  {
+   "id": 23041,
+   "name": "Slayer's Crest",
+   "cost": -0.79,
+   "margin": 0.09,
+   "kept": -0.8,
+   "builds": {
+    "Vindicte": [
+     -0.49,
+     0.14
+    ],
+    "Horion sacré": [
+     -1.09,
+     0.13
+    ]
+   }
+  },
+  {
+   "id": 21180,
+   "name": "Earthstrike",
+   "cost": -0.85,
+   "margin": 0.1,
+   "kept": -0.8,
+   "builds": {
+    "Vindicte": [
+     -0.53,
+     0.15
+    ],
+    "Horion sacré": [
+     -1.17,
+     0.14
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": -1.17,
+   "margin": 0.23,
+   "kept": -1.2,
+   "builds": {
+    "Vindicte": [
+     -1.45,
+     0.36
+    ],
+    "Horion sacré": [
+     -0.88,
+     0.27
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": -1.51,
+   "margin": 0.19,
+   "kept": -1.5,
+   "builds": {
+    "Vindicte": [
+     -0.56,
+     0.35
+    ],
+    "Horion sacré": [
+     -2.46,
+     0.17
+    ]
+   }
+  }
+ ]
+}

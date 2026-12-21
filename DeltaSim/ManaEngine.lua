@@ -223,12 +223,12 @@ function F:proc(hand,white,chain,weaponOnly)
 end
 function E.Prepare(p)
  local c={profile=p,procs={},uses={},effects={}}
- local function effect(data,slot)
+ local function effect(data,slot,id)
   if not data then return end
   local use=data.onUse
   if data.manaPotion then c.manaPotion=data.manaPotion end
   if use and (use.stats and use.dur or use.damage and use.custom or use.step or use.observed and p.rates["summon"..use.observed]) then
-   c.uses[#c.uses+1]={def=use,name=data.name or use.label or ("#"..use.spell)};c.effects[#c.effects+1]=use.label or data.name
+   c.uses[#c.uses+1]={id=id,def=use,name=data.name or use.label or ("#"..use.spell)};c.effects[#c.effects+1]=use.label or data.name
   end
   for _,a in ipairs(data.procs or {}) do
    local ppm=a.ppm or (a.rateKey and p.rates[a.rateKey]) or 0
@@ -241,8 +241,9 @@ function E.Prepare(p)
   end
  end
  for _,s in ipairs(DeltaSimProfiles.slots) do
-  effect(I.items[p.equipment[s]],s);effect(I.enchants[p.ench[s]],s)
+  effect(I.items[p.equipment[s]],s,p.equipment[s]);effect(I.enchants[p.ench[s]],s)
  end
+ if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
  return c
 end
 local function activate(f,entry,start)

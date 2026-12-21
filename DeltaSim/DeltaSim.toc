@@ -3,7 +3,7 @@
 ## Notes: Is this item an upgrade? Compare gear and loot in WoW Forever from level 1 to 60. Rogue, Hunter and Paladin. /dsim
 ## Notes-frFR: Cette pièce améliore-t-elle ton personnage ? Compare ton équipement et ton butin sur WoW Forever du niveau 1 au niveau 60. Voleur, Chasseur et Paladin. /dsim
 ## Author: Maxilyas
-## Version: 0.21.0
+## Version: 0.21.1
 ## IconTexture: Interface\AddOns\DeltaSim\Art\mark.tga
 ## SavedVariables: DeltaSimDB
 ## X-License: MIT
@@ -26,6 +26,7 @@ Rotation.lua
 Engine.lua
 Abilities.lua
 Extras.lua
+UseOrder.lua
 EquipmentPoints.lua
 ManaProfiles.lua
 ManaEngine.lua

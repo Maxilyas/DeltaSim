@@ -48,3 +48,34 @@ Un compromis est toujours compté à côté d’une pièce supérieure : une arm
 - Les objets donnés en plus du choix ne sont pas dans la fenêtre.
 - La base ne distingue pas les objets au choix des objets donnés ensemble. Seul le client le sait.
 - Un addon qui remplace la fenêtre de quête peut changer l’endroit où la comparaison s’affiche.
+
+## 0.21.1 · Quand le hasard choisit l’emplacement
+
+Premier retour en jeu, le 21 décembre 2026 : un Voleur porte Chained Essence of Eranikus et Hand of Justice, et rend « General Drakkisath’s Demise ». Le choix conseillé était bon. Eye of the Beast affichait −15,1 DPS au bijou 2 et −16,9 au bijou 1, alors que sa valeur au bijou 1 est proche de −6.
+
+![Les trois récompenses après affinage](media/quete-bijoux.png)
+
+**Cause.** Un bijou qui change les tirages du combat, comme Hand of Justice, donne une marge de 12 à 15 DPS sur 60 combats. La meilleure des deux réponses peut alors désigner le mauvais emplacement. Sur 24 tirages de cette scène, l’erreur apparaît 2 à 5 fois selon la pièce.
+
+**Correction.** DeltaSim compare aussi les deux emplacements entre eux. Tant que leur écart reste dans leurs deux marges réunies, la fenêtre de quête prolonge le calcul à 200 puis 600 combats. La même règle s’applique à l’infobulle d’un objet survolé, jusqu’à 1 000 combats.
+
+- Le calcul prolongé passe en arrière-plan. La réponse déjà affichée reste à l’écran, avec « Calcul prolongé… » en bas de la fenêtre.
+- Il s’arrête quand la quête se ferme, en combat ou si l’équipement change.
+- L’infobulle d’une ligne donne la marge de chaque emplacement.
+- **Départager** pousse à 1 000 combats et disparaît quand il n’apporterait plus rien.
+
+Les fenêtres de butin et le rappel de niveau gardent 60 combats, avec leur marge.
+
+## 0.21.1 · Deux bijoux à activer
+
+Deux bijoux d’une même famille ne s’activent pas ensemble : le premier bloque l’autre pendant 10 à 30 secondes. WoWSims active d’abord celui de l’emplacement 1. Un joueur active d’abord le plus utile, et l’emplacement n’a alors aucune importance.
+
+DeltaSim s’écarte ici volontairement de sa référence. `tools/use_order.py` mesure ce que perd chaque bijou quand son premier usage attend 20 secondes, avec les mêmes combats des deux côtés, sur les profils pré-raid de la classe. Le plus pénalisé passe en premier. Certains gagnent au contraire à attendre, surtout chez le Paladin : ils passent en dernier. Une valeur n’est retenue que si elle dépasse deux fois sa marge et si aucun profil ne la contredit. Toutes les mesures sont dans [`tests/use_order.json`](../tests/use_order.json).
+
+- **Voleur** : Badge of the Swarmguard, Jom Gabbar, Earthstrike puis Slayer’s Crest passent en premier. Un départ retardé leur coûte 2 à 3 DPS en moyenne.
+- **Chasseur** : Earthstrike et Slayer’s Crest, pour 0,6 DPS.
+- **Paladin** : six bijoux gagnent 0,3 à 1,5 DPS à partir en second.
+- Intervertir les deux bijoux ne change plus le résultat.
+- Un seul bijou à activer, ou deux recharges séparées : rien ne change. Les profils de référence de WoWSims sont dans ce cas, les mesures de [VALIDATION.md](../VALIDATION.md) restent donc valables.
+
+`python tests/quests.py` rejoue la scène de ce joueur avec trois tirages. `python tests/use_order.py` contrôle l’ordre pour les trois classes.

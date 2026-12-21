@@ -2,6 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.21.1** corrige le premier retour en jeu : [emplacement d’un bijou choisi par le hasard](docs/QUETES.md), et ordre de deux bijoux à activer.
 - La **0.21.0** rappelle à la montée de niveau les [pièces possédées à porter](docs/RAPPELS.md), sacs et banque mémorisée.
 - La **0.20.0** compare les [récompenses de quête](docs/QUETES.md) à côté du donneur de quête. Toutes les fonctions du client utilisées par l’addon ont été vérifiées dans le code d’interface de Forever 1.60.1.
 - La **0.19.0** ajoute l’affichage Essentiel et la progression du niveau 1 au niveau 59 pour les trois classes. Rapports [F4](docs/F4.md), [F5](docs/F5.md), [F6](docs/F6.md) et [vues](docs/ESSENTIEL.md). Les moteurs et les verdicts du niveau 60 ne changent pas.
@@ -46,8 +47,9 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.18.1 | C1, C2 et les trois missions F | `python tools/refresh.py release` | Tests du ZIP et du retour arrière hors jeu |
 | 0.18.2 | Effets, infobulles et fin de combat du Chasseur | `python tools/refresh.py release --local` | [Mesures et limites](docs/C3.md) |
 | 0.19.0 | Affichage Essentiel, contextes, contrat de verdict, écarts et pistes du niveau 1 au 59, 3 500 objets de progression | `tests/display.py`, `tests/progression.py`, `tests/essential.py` | Hors jeu |
-| 0.20.0 | Récompenses de quête au choix, avant et au niveau 60 | `tests/quests.py`, `tests/client_api.py` | Hors jeu |
+| 0.20.0 | Récompenses de quête au choix, avant et au niveau 60 | `tests/quests.py`, `tests/client_api.py` | Fenêtre vue en jeu le 21 décembre 2026, Voleur niveau 60 |
 | 0.21.0 | Pièces à porter à la montée de niveau et à la connexion | `tests/reminders.py` | Hors jeu |
+| 0.21.1 | Combats prolongés dans la fenêtre de quête, ordre des bijoux à recharge partagée | `tests/quests.py`, `tests/use_order.py` | Scène réelle rejouée hors jeu |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
