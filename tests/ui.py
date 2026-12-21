@@ -5,8 +5,9 @@ os.chdir(Path(__file__).resolve().parents[1])
 l=LuaRuntime(unpack_returned_tuples=True)
 archive=None
 if '--zip' in sys.argv:
-    import zipfile
-    archive=zipfile.ZipFile(sys.argv[sys.argv.index('--zip')+1])
+    import io,zipfile
+    # In memory: worker processes inherit this object and must not share a file position.
+    archive=zipfile.ZipFile(io.BytesIO(Path(sys.argv[sys.argv.index('--zip')+1]).read_bytes()))
     assert archive.testzip() is None
 # Segoe UI on Windows. Elsewhere tools/preview_fonts.sh puts an open font with the same
 # metrics under the same names in .ref/fonts.
