@@ -248,4 +248,4 @@ L’objectif du joueur devient « Cette pièce améliore-t-elle mon personnage m
 - **Fenêtre des jets de butin.** Elle affichait « Niveau 60 requis » pendant la progression. Elle donne la lecture, les écarts et le niveau requis.
 - **Tests.** `tests/display.py` passe de 2 min 30 à 40 s et l’audit de `tests/ui.py` de 85 à 38 s, avec le même rapport. Rendu possible hors de Windows avec Selawik.
 
-Les simulations du niveau 60 sont inchangées. La vérification sur le client Forever reste à faire.
+Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats régénérés sont identiques, valeur par valeur. `DeltaSim-0.19.0.zip` contient 102 fichiers identiques aux sources, SHA-256 `e0eaa6684d6afffa6d76dfee0fc8889c17d1009a62d38acb2f227da65e67aa7c`. La vérification sur le client Forever reste à faire.
