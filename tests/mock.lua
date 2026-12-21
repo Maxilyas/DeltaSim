@@ -32,6 +32,11 @@ function methods:GetText()return self.text end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
 function CreateFrame(kind,name)
+ if kind=="GameTooltip" then
+  local t=setmetatable({},{__index=function(_,k)return GameTooltip[k] or methods[k] end})
+  if name then _G[name]=t end
+  return t
+ end
  local f=setmetatable({scripts={},events={},shown=true,kind=kind},{__index=methods})
  mockFrames[#mockFrames+1]=f
  if name then _G[name]=f end
@@ -52,9 +57,9 @@ function UnitGUID()return "Mock-1" end
 function UnitName()return "Voleur" end
 function UnitStat()return 0,338 end
 function UnitAttackPower()return 680,0,0 end
-function GetInventoryItemID(unit,s) return RogueSimPresets[3].gear[s] end
+function GetInventoryItemID(unit,s) return DeltaSimPresets[3].gear[s] end
 function GetInventoryItemLink(unit,s)
- local p=RogueSimPresets[3]
+ local p=DeltaSimPresets[3]
  if p.gear[s] then return "item:"..p.gear[s]..":"..(p.ench[s] or 0)..":0:0:0:0:0" end
 end
 function time() return 1337 end
@@ -62,31 +67,31 @@ function debugprofilestop()return os.clock()*1000 end
 function InCombatLockdown()return mockCombat end
 function UnitAffectingCombat()return mockCombat end
 function clickAt(x,y,button)
- for _,e in ipairs(RogueSim.layout()) do
+ for _,e in ipairs(DeltaSim.layout()) do
   if e.k=="hit" and x>=e.x and x<e.x+e.w and y>=e.y and y<e.y+e.h and e.fn then
-   e.fn(button or "LeftButton");RogueSim.Draw();return
+   e.fn(button or "LeftButton");DeltaSim.Draw();return
   end
  end
  error("No button at "..x..","..y)
 end
 function initMock()
- if RogueSim.frame then RogueSim.frame:Hide() end
- RogueSim.editSlot=nil;RogueSim.last=nil;RogueSim.sheet=nil;RogueSim.snapshot=nil;RogueSim.previous=nil;RogueSim.tab=1;RogueSim.mode=1;RogueSim.slot=16
- RogueSimDB=RogueSimDB or {};RogueSimDB.lootAuto=false; RogueSimDB.characters={}; RogueSim.live=nil; RogueSim.state=nil;RogueSim.project=nil;RogueSim.buffPage=1;RogueSim.side=2;RogueSim.seed=nil;RogueSim.showDiff=nil;RogueSim.page=1;RogueSim.query=""
- mockEvent("ADDON_LOADED","RogueSim")
- local p=RogueSimPresets[3]
- RogueSimDB.talentString=p.code
- RogueSimDB.poisonMH={kind="DP",rank=4}
- RogueSimDB.poisonOH={kind="IP",rank=6}
- SlashCmdList.ROGUESIM("")
- local S=RogueSim
+ if DeltaSim.frame then DeltaSim.frame:Hide() end
+ DeltaSim.editSlot=nil;DeltaSim.last=nil;DeltaSim.sheet=nil;DeltaSim.snapshot=nil;DeltaSim.previous=nil;DeltaSim.tab=1;DeltaSim.mode=1;DeltaSim.slot=16
+ DeltaSimDB=DeltaSimDB or {};DeltaSimDB.lootAuto=false; DeltaSimDB.characters={}; DeltaSim.live=nil; DeltaSim.state=nil;DeltaSim.project=nil;DeltaSim.buffPage=1;DeltaSim.side=2;DeltaSim.seed=nil;DeltaSim.showDiff=nil;DeltaSim.page=1;DeltaSim.query=""
+ mockEvent("ADDON_LOADED","DeltaSim")
+ local p=DeltaSimPresets[3]
+ DeltaSimDB.talentString=p.code
+ DeltaSimDB.poisonMH={kind="DP",rank=4}
+ DeltaSimDB.poisonOH={kind="IP",rank=6}
+ SlashCmdList.DELTASIM("")
+ local S=DeltaSim
  assert(S.live.gear[16]==p.gear[16] and S.live.ench[1]==1508)
  assert(S.live.talents.AdrenalineRush==1)
  if S.profile then
   assert(S.busy);S.stop();S.Draw()
  else
-  RogueSimProfiles.raidMode(S.live,true)
-  S.replace(RogueSimProfiles.preset(2,true))
+  DeltaSimProfiles.raidMode(S.live,true)
+  S.replace(DeltaSimProfiles.preset(2,true))
  end
  S.Draw()
 end

@@ -26,7 +26,7 @@ type rsOutput struct {
 	Targets       int
 }
 
-func TestRogueSimReference(t *testing.T) {
+func TestDeltaSimReference(t *testing.T) {
 	var builds []rsBuild
 	data, err := os.ReadFile("../../../../tests/builds.json")
 	if err != nil {
@@ -40,6 +40,36 @@ func TestRogueSimReference(t *testing.T) {
 		builds = []rsBuild{builds[2], builds[2]}
 		builds[0].Name = "Eranikus"
 		builds[1].Name = "Eranikus (Troll)"
+	}
+	// C3 uses the same pre-raid gear and slot enchants for every variant.
+	c3 := os.Getenv("RS_RAID") == "_c3"
+	variants := []struct {
+		id     int32
+		slot   proto.ItemSlot
+		family proto.CreatureFamily
+	}{
+		{273840, proto.ItemSlot_ItemSlotTrinket1, 0},
+		{273840, proto.ItemSlot_ItemSlotTrinket1, 14},
+		{280032, proto.ItemSlot_ItemSlotTrinket1, 0},
+		{280032, proto.ItemSlot_ItemSlotTrinket1, 17},
+		{274760, proto.ItemSlot_ItemSlotTrinket1, 0},
+		{10760, proto.ItemSlot_ItemSlotHands, 0},
+		{10760, proto.ItemSlot_ItemSlotHands, 7},
+		{274159, proto.ItemSlot_ItemSlotHands, 0},
+		{7682, proto.ItemSlot_ItemSlotMainHand, 0},
+		{7682, proto.ItemSlot_ItemSlotOffHand, 0},
+		{9419, proto.ItemSlot_ItemSlotMainHand, 0},
+		{274647, proto.ItemSlot_ItemSlotMainHand, 0},
+		{19950, proto.ItemSlot_ItemSlotTrinket1, 0},
+		{22678, proto.ItemSlot_ItemSlotTrinket1, 0},
+	}
+	if c3 {
+		base := builds[2]
+		builds = nil
+		for _, v := range variants {
+			base.Name = fmt.Sprintf("%d/%d/%d", v.id, v.slot, v.family)
+			builds = append(builds, base)
+		}
 	}
 	planner := os.Getenv("RS_RAID") == "_planner"
 	if planner {
@@ -154,6 +184,10 @@ func TestRogueSimReference(t *testing.T) {
 				gear.Items[proto.ItemSlot_ItemSlotHands].Id = 226828
 			}
 		}
+		if c3 {
+			v := variants[j]
+			gear.Items[v.slot].Id = v.id
+		}
 		if eranikus {
 			gear.Items[proto.ItemSlot_ItemSlotTrinket1] = &proto.ItemSpec{Id: 10455}
 		}
@@ -189,6 +223,11 @@ func TestRogueSimReference(t *testing.T) {
 		p := core.WithSpec(&proto.Player{Name: "Rogue", Race: proto.Race_RaceHuman, Class: proto.Class_ClassRogue, Equipment: gear, Rotation: rot, TalentsString: b.Talents, Consumables: c, Buffs: ib, ReactionTimeMs: 10, DistanceFromTarget: 5}, DefaultOptions)
 		raid := core.SinglePlayerRaidProto(p, &proto.PartyBuffs{}, rb, &proto.Debuffs{CurseOfRecklessness: true, GiftOfArthas: true, SunderArmor: true, CurseOfElements: true})
 		enc := core.MakeSingleTargetEncounter(5)
+		if c3 {
+			enc.DurationVariation = 0
+			enc.Targets[0].MobType = proto.MobType_MobTypeUnknown
+			enc.Targets[0].CreatureFamily = variants[j].family
+		}
 		if eranikus {
 			enc.DurationVariation = 0
 			enc.Targets[0].MobType = proto.MobType_MobTypeHumanoid
@@ -229,6 +268,10 @@ func TestRogueSimReference(t *testing.T) {
 				if id == "0" {
 					// protobuf deliberately varies the spacing of String() between builds.
 					id = strings.Join(strings.Fields(a.Id.String()), " ")
+				}
+				// For C3 keep the damage to the wearer separate from enemy DPS (Thorncurse).
+				if c3 && m.UnitIndex == player.UnitIndex && m.Damage > 0 {
+					id = "self_" + id
 				}
 				totals := row.Actions[id]
 				totals[0] += float64(m.Casts) / float64(n)

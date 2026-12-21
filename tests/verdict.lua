@@ -1,5 +1,5 @@
 -- Same item, sheet, seed, sample count and worn enchant, with or without a slot filter.
-local S,M=RogueSim,RogueSimProfiles
+local S,M=DeltaSim,DeltaSimProfiles
 local L,P,I=S.loot,S.planner,S.insights
 local b=M.preset(3,true)
 assert(M.equip(b,10,226828) and M.equip(b,9,nil))
@@ -10,11 +10,13 @@ function GetInventoryItemLink(_,slot)
  if b.gear[slot] then return mockItem(b.gear[slot],b.ench[slot]) end
 end
 local weapon=mockItem(17068,803)
-mockBags[0]={weapon,mockItem(280212),mockItem(10030)}
+-- Admiral’s Hat only changes stamina. The Gigaflux helmet still has an unresolved lightning roll.
+assert(not M.partialItem(10030) and M.partialItem(9492))
+mockBags[0]={weapon,mockItem(280212),mockItem(9492)}
 mockBags[6]={mockItem(17068)}
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
-d.duration,d.durationVariation,d.talentString=45,0,RogueSimPresets[3].code
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+d.duration,d.durationVariation,d.talentString=45,0,DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local function finish()
  mockDrain(40000)
@@ -97,8 +99,8 @@ assert(has(S.layout(),"Calcul partiel"))
 local trinket=L.parse(mockItem(11815))
 local one,jobs=L.plan(trinket)
 assert(#one.rows==2 and #jobs==2)
-local a=RogueSimEngine.Run(jobs[1],20,S.seed)
-local z=RogueSimEngine.Run(jobs[2],20,S.seed)
+local a=DeltaSimEngine.Run(jobs[1],20,S.seed)
+local z=DeltaSimEngine.Run(jobs[2],20,S.seed)
 L.score(one,{a,z},20,20)
 local _,margin=S.pairedDiff(a.samples,z.samples)
 close(one.best.margin,margin)

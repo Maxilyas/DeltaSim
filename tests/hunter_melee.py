@@ -3,7 +3,7 @@
     python tests/hunter_melee.py
 
 Read-only: it replays Lua fights and compares them with tests/multi_refs.json. What it pins down, with
-the place in the reference each rule comes from (revision in RogueSim/Catalog.lua):
+the place in the reference each rule comes from (revision in DeltaSim/Catalog.lua):
 
 1. Five targets or more open with Volley from the pull range and nothing is cast under its channel
    (melee.apl, volley.go). The reference traces at eight targets show the first Serpent Sting when the
@@ -22,7 +22,7 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local spend,hit=F.spend,F.hit
 LOG={}
 F.spend=function(self,a)
@@ -38,8 +38,8 @@ end
 VOLLEY,TRAP,STING,ARCANE=490,520,230,189
 
 def fights(vm,g,targets,count):
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     b=M.preset(presets["sv_melee","pre"],True,"Human")
     target=dict(M.copy(M.target).items())
     if targets>1:target["count"]=targets
@@ -56,7 +56,43 @@ def fights(vm,g,targets,count):
 def spent(fight,amount):
     return [t for kind,t,a in fight if kind=="spend" and a==amount]
 
+def impact_boundaries():
+    # Keep launch, arming and first tick distinct, including the last projectile in flight.
+    vm=modules.load("HUNTER")
+    vm.execute("""
+local M,E=DeltaSimProfiles,DeltaSimEngine
+local F=DeltaSimClasses.active.combat.fight
+local hit,at=F.hit,F.at
+local last,placed,armed,tick
+F.hit=function(self,name,...)
+ if name=="Auto Shot" then last=self.t end
+ if name=="Immolation Trap" and not tick then tick=self.t end
+ return hit(self,name,...)
+end
+F.at=function(self,name,t,...)
+ if name=="armImmolation" then placed,armed=self.t,t end
+ return at(self,name,t,...)
+end
+local profiles={}
+for i,b in ipairs(DeltaSimClasses.active.builds) do
+ if b.tier=="pre" then profiles[b.style]=i end
+end
+local function run(style,duration)
+ local p=M.build(M.preset(profiles[style],true,"Human"),{duration=duration,durationVariation=0})
+ return E.Run(p,1,123).abilities["Auto Shot"]
+end
+run("mm",20)
+local launch=last
+local before=run("mm",launch+25/40-.001)
+assert(last<launch)
+local after=run("mm",launch+25/40+.001)
+assert(last==launch and before.casts==after.casts)
+run("sv_weave",20)
+assert(armed-placed>=.8 and armed-placed<=1.6 and math.abs(tick-armed-3)<1e-6)
+""")
+
 def main():
+    impact_boundaries()
     vm=modules.load("HUNTER");g=vm.globals()
     vm.execute(HOOK)
     # 1 to 3. Eight targets.
@@ -90,8 +126,8 @@ def main():
     assert 1.9<=single<=2.1,("Serpent Stings a fight at one target",single)
     # The six reference cases, at the working tolerance of the task.
     refs={x["Targets"]:x for x in json.loads(Path("tests/multi_refs.json").read_text(encoding="utf-8")) if x["Name"]=="sv_melee"}
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     errors={}
     for targets,x in sorted(refs.items()):
         b=M.preset(presets["sv_melee","pre"],True,"Human")

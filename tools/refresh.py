@@ -25,16 +25,18 @@ def target():
     if not re.fullmatch('[a-f0-9]{40}',sha):raise ValueError("Unexpected revision")
     return sha
 def pinned():
-    return (root/'RogueSim/Catalog.lua').read_text(encoding='utf8').split()[4]
+    return (root/'DeltaSim/Catalog.lua').read_text(encoding='utf8').split()[4]
 def digest(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def check():
     new=target()
     local=pinned()
-    from install import addon,version
-    actual=version((addon/'RogueSim.toc').read_bytes())
-    workspace=version((root/'RogueSim/RogueSim.toc').read_bytes())
-    installed=(addon/'Catalog.lua').read_text(encoding="utf-8-sig").split()[4]
+    from install import current,version
+    addon=current()
+    actual=version((addon/(addon.name+'.toc')).read_bytes()) if addon else None
+    workspace=version((root/'DeltaSim/DeltaSim.toc').read_bytes())
+    installed=(addon/'Catalog.lua').read_text(encoding="utf-8-sig").split()[4] if addon else None
+    if addon and addon.name!='DeltaSim':print('Legacy installation pending replacement:',addon.name)
     print("Installed",actual,installed,"Workspace",workspace,local,"WoWSims",new,flush=True)
     if actual!=workspace or installed!=local:print("Workspace and game differ. Check pending build or install before advancing.")
     if new!=local:
@@ -56,7 +58,7 @@ def build(sha):
     run(sys.executable,'-m','grpc_tools.protoc','-I./proto','--go_opt=Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb','--go_out=./sim/core',*files,cwd=src)
     phase('tools/generate.py','--sets-only')
     def go(name,**settings):
-        run(str(ref/'go/bin/go.exe'),'test','-tags=with_db','./sim/rogue','-run','^TestRogueSim'+name+'$','-count=1',cwd=src,**settings)
+        run(str(ref/'go/bin/go.exe'),'test','-tags=with_db','./sim/rogue','-run','^TestDeltaSim'+name+'$','-count=1',cwd=src,**settings)
     go('Effects')
     phase('tools/generate.py')
     phase('tools/sources.py')
@@ -67,13 +69,13 @@ def build(sha):
         run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,
             RS_TRIALS='1000',RS_TARGETS=targets,RS_VARIATION=variation)
     phase('tools/gear_modules.py')
-    for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
+    for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_c3',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
         print('WoWSims',key,n,flush=True)
         go('Reference',RS_N=str(n),RS_RAID=key)
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'RogueSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -81,8 +83,8 @@ def guard():
 def validate():
     guard()
     phase('tests/check.py','1000','--parallel','--strict','--save')
-    for t in ('planner','loot','set','capture'):phase('tests/'+t+'_reference.py')
-    report={str(p.relative_to(root)):digest(p) for p in list((root/'tests').glob('*comparison.json'))+[root/'RogueSim'/f for f in ('Engine.lua','Profiles.lua','Data.lua','Items.lua','Abilities.lua','Extras.lua','Character.lua')]}
+    for t in ('planner','loot','set','capture','c3'):phase('tests/'+t+'_reference.py')
+    report={str(p.relative_to(root)):digest(p) for p in list((root/'tests').glob('*comparison.json'))+[root/'DeltaSim'/f for f in ('Engine.lua','Profiles.lua','Data.lua','Items.lua','Abilities.lua','Extras.lua','Character.lua')]}
     (ref/'model-check.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 def package():
     guard()
@@ -110,16 +112,16 @@ def release(local=False):
         phase('tests/data_check.py')
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
-    jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture'))
+    jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))
     finish(local)
 
 def finish(local):
     from install import addon,version as installed_version,write
-    version=re.search(r'## Version: ([\d.]+)',(root/'RogueSim/RogueSim.toc').read_text(encoding='utf8'))[1]
-    archive='RogueSim-'+version+'.zip'
-    manifest=addon/'RogueSim.toc'
+    version=re.search(r'## Version: ([\d.]+)',(root/'DeltaSim/DeltaSim.toc').read_text(encoding='utf8'))[1]
+    archive='DeltaSim-'+version+'.zip'
+    manifest=addon/'DeltaSim.toc'
     if (local or (root/archive).exists()) and manifest.is_file() and installed_version(manifest.read_bytes())==version:
         raise ValueError('Keep the installed release immutable. Increment the version first.')
     phase('tools/package.py')

@@ -19,7 +19,7 @@ Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence so
 
 - `v0.13.0` reproduit le contenu de l’archive installée, avec ses données et son rapport. Les outils de développement et les jeux de tests entrent dans le dépôt au chantier suivant.
 - Sur 28 références Voleur, 35 Chasseur et 13 Paladin, écarts absolus moyens respectifs de 0,55 %, 1,12 % et 2,37 %. Deux défauts à isoler concernent le choix des rangs économiques du Chasseur et les dégâts du Paladin après retrait du torse. Les 21 tests de changements de pièces des classes à mana avaient le bon signe.
-- Conserver le dossier technique `RogueSim`, le manifeste `RogueSim.toc` et la variable `RogueSimDB`. Le jeu retrouve ainsi ses sauvegardes sans déplacement de fichiers WTF. Le titre affiché est DeltaSim. Une seule copie de l’addon doit être installée.
+- Jusqu’à la 0.18.1, le dossier technique `RogueSim` et la sauvegarde `RogueSimDB` étaient conservés. Depuis la 0.18.2, le dossier est `DeltaSim`, le manifeste `DeltaSim.toc` et la sauvegarde `DeltaSimDB`. Garder une seule installation active.
 - Reprendre le développement à partir du dernier commit de main. Lire d’abord [ETAT.md](ETAT.md), puis README.md, VALIDATION.md, les tests et le journal ci-dessous. Maintenir à chaque livraison les limites, la révision de référence, les tests exécutés et les tâches ouvertes.
 
 ## Journal
@@ -198,6 +198,38 @@ Sur 45 s, l’écart de +1,38 % de la série standard est sensible à l’échan
 #### Archive et suite
 
 Le contrôle du ZIP inclut désormais `hunter_melee.py`, `hunter_pets.py` et `paladin_vindicte.py`. Le contrôle `python tests/responsiveness.py --repeat 1 --baseline RogueSim-0.18.1.zip` a comparé le ZIP aux sources avec 60 objets. Pour les trois classes, la fiche et les cinq tenues finalistes par classe concordent exactement, y compris les marges et le classement. Les vérifications d’installation et de retour arrière utilisent un répertoire temporaire. L’archive compte 95 fichiers dont 17 changent depuis la 0.18.0. Son SHA-256 est `7833254fed77adda1be629ecaa0142f68c261fbeac10491d0e1cfba8a789abfb`. L’installation de référence reste en 0.18.0. Vérifier en jeu la fluidité de Tenue, les infobulles et les totaux du familier dans Bilan. [C3](COLLABORATION.md#c3) reste à faire.
+
+### 21 décembre 2026 • 0.18.2, effets et précision
+
+Le [rapport C3](docs/C3.md) reprend les 59 objets et Grand Crusader de la 0.18.1. Onze effets ont un modèle intégré et 23 sont hors rotation du Voleur. Les alertes restent présentes pour dix armes et Grand Crusader sans taux vérifié, neuf invocations sans dégâts connus et six objets encore sans règle fiable. Le Voleur utilise aussi ses objets actifs quand la rotation personnalisée ne prévoit ni Débiter ni Marque de mort. Les contrôles incluent les neuf invocations tronquées et les deux armes enchantées simultanément.
+
+Les 14 variantes de `tests/c3_reference.py` mesurent séparément l’effet et les dégâts totaux sur 1 000 combats. Le témoin `--without` conserve la pièce et l’enchantement. Sur une cible Murloc, Cursed Murloc Eye contribue à hauteur de 17,75 DPS, contre 17,77 dans WoWSims. Les dégâts de Thorncursed Grips subis par le porteur sont exclus des dégâts infligés. Ces contrôles utilisent la même révision `a7ab36f9` que la 0.18.1.
+
+Le Chasseur attend l’armement du Piège d’immolation et écarte les projectiles qui arrivent après la fin du combat. La distance est approchée. Les tests encadrent la limite d’impact à une milliseconde près et vérifient le premier dégât du piège trois secondes après son déclenchement.
+
+| Écarts du Chasseur avec WoWSims | 0.18.1 | 0.18.2 |
+| --- | ---: | ---: |
+| 35 cas à une cible, moyenne absolue | 0,37 % | 0,32 % |
+| Maximum absolu à une cible | 1,67 % | 1,09 % |
+| Survie hybride, 45 s | +1,67 % | +0,95 % |
+| Précision, 45 s | −0,57 % | −1,09 % |
+| Durées variables, moyenne absolue | 0,33 % | 0,28 % |
+| 25 cas à plusieurs cibles, moyenne absolue | 0,84 % | 0,76 % |
+| Survie hybride, cinq cibles | +2,04 % | +2,05 % |
+| Changements de pièce, erreur moyenne | 1,26 DPS | 1,29 DPS |
+| Total des profils avec familier, moyenne absolue | 0,18 % | 0,23 % |
+
+Les moyennes à une cible du Voleur et du Paladin restent à 0,24 % et 0,38 %. Les 21 changements de pièce contrôlés chez le Chasseur et le Paladin ont le même sens que la référence. Les petits gains restent à confirmer par un échantillon plus long.
+
+Le chevauchement de Deathbringer a été reproduit en jeu avec la 0.18.1. La 0.18.2 limite la comparaison à l’emplacement retenu et ajoute la durée du calcul au résumé. Les tests de la fiche, du guide, des sacs et du butin couvrent les comparaisons natives et les objets non chargés. Voir le [banc d’essai](docs/C3.md#réactivité-hors-jeu) pour les six mesures de réactivité.
+
+### 21 décembre 2026 • distribution native DeltaSim 0.18.2
+
+La [PR 8](https://github.com/Maxilyas/DeltaSim/pull/8) réunit C3 et la nouvelle identité. Cette livraison remplace la préversion C3 de même numéro. Le ZIP final contient un dossier unique `DeltaSim`, un manifeste de même nom, 36 modules Lua, 53 textures et la licence. Le [guide détaillé](docs/GUIDE.md) et les contrôles restent dans le dépôt. Le [README](README.md) présente trois exemples issus des tests, avec un [logo et une fiche bilingue](docs/CURSEFORGE.md) pour une future publication.
+
+Les commandes sont `/dsim` et `/deltasim`. La sauvegarde `DeltaSimDB` est indépendante. L’ancien événement de chargement est ignoré et les fichiers du compte restent intacts. Le contrôle automatisé vérifie aussi l’installation vierge, le passage depuis les deux noms de dossier, le refus d’une copie modifiée, le jeu ouvert et la restauration après une interruption. La nouvelle identité ne modifie aucun résultat des séries de référence. Le contrôle manuel sur le client Forever reste à réaliser après la fermeture du jeu.
+
+Le SHA-256 de `DeltaSim-0.18.2.zip` est `9316652edbf59bb8166b4506f77da6feefa55d927497cdb5ea7b6249d543f159`. Les 91 fichiers sont identiques aux sources de la livraison.
 
 ### Tâches ouvertes
 

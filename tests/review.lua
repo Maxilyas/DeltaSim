@@ -1,8 +1,8 @@
 -- Bilan (0.18). The meter mock follows Blizzard's DamageMeterDocumentation.lua:
 -- session data is secret in combat, and a secret value fails on any use.
-local S,M=RogueSim,RogueSimProfiles
+local S,M=DeltaSim,DeltaSimProfiles
 local R=S.review
-local class=RogueSimClasses.active
+local class=DeltaSimClasses.active
 local kind=token or "ROGUE"
 local worn
 if kind=="ROGUE" then worn=M.preset(3,true)
@@ -15,8 +15,8 @@ end
 function GetInventoryItemID(unit,slot) return worn.gear[slot] end
 function GetInventoryItemLink(unit,slot) if worn.gear[slot] then return mockItem(worn.gear[slot],worn.ench[slot]) end end
 mockBags={[0]={}}
-RogueSimDB={duration=60,durationVariation=0,iterations=20,lootAuto=false}
-if kind~="ROGUE" then RogueSimDB.characters={["Mock-1"]={talentString=worn.code}} end
+DeltaSimDB={duration=60,durationVariation=0,iterations=20,lootAuto=false}
+if kind~="ROGUE" then DeltaSimDB.characters={["Mock-1"]={talentString=worn.code}} end
 
 local secrets=setmetatable({},{__mode="k"})
 local rawtype=type
@@ -94,12 +94,12 @@ local function texts()
  return table.concat(t,"\n")
 end
 
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
-if kind=="ROGUE" then d.talentString=RogueSimPresets[3].code end
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+if kind=="ROGUE" then d.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-SlashCmdList.ROGUESIM("auto off");mockDrain()
-SlashCmdList.ROGUESIM("");mockDrain(40000)
+SlashCmdList.DELTASIM("auto off");mockDrain()
+SlashCmdList.DELTASIM("");mockDrain(40000)
 assert(S.live and not S.ep and S.state and not S.state.reviews)
 draw()
 assert(texts():find("Ton combat et sa simulation",1,true))
@@ -145,9 +145,9 @@ assert(row.spells[spells[1].spellID]==35000 and row.spells[spells[2].spellID]==2
 assert(row.casts[spells[1].spellID]==2 and not row.casts[10181])
 assert(S.same(row.snapshot.sheet.gear,S.live.gear) and row.snapshot.target.level==d.target.level)
 -- Only the player's own figures are kept: no name, GUID, spell or amount from anyone else.
-local flat=table.concat(serialize(RogueSimDB),"\n")
+local flat=table.concat(serialize(DeltaSimDB),"\n")
 for _,needle in ipairs({"Coéquipière","Player-77","0BADF00D","987654","4321","10181","MAGE"}) do assert(not flat:find(needle,1,true),needle) end
-assert(RogueSimDB.characters["Mock-1"].reviews==h and not RogueSimDB.reviews)
+assert(DeltaSimDB.characters["Mock-1"].reviews==h and not DeltaSimDB.reviews)
 draw()
 local screen=texts()
 assert(screen:find("Onyxia",1,true) and screen:find("1000.0",1,true) and screen:find("MESURÉ",1,true))
@@ -265,7 +265,7 @@ assert(misuse==0)
 draw()
 if kind=="HUNTER" then
  assert(texts():find("Familier",1,true))
- assert(not table.concat(serialize(RogueSimDB),"\n"):find("Pet-111",1,true))
+ assert(not table.concat(serialize(DeltaSimDB),"\n"):find("Pet-111",1,true))
 end
 -- A session with a protected ID cannot safely be sorted against older sessions.
 local bad=session(82,50,40000)

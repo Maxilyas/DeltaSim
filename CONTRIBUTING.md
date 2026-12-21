@@ -1,6 +1,6 @@
 # Développer et livrer DeltaSim
 
-Le [dépôt DeltaSim](https://github.com/Maxilyas/DeltaSim) contient les sources de l’addon, les données générées, les références de simulation, les tests et la documentation. Une seule copie de travail par machine suffit. Le dossier `Interface/AddOns/RogueSim` reçoit le résultat testé.
+Le [dépôt DeltaSim](https://github.com/Maxilyas/DeltaSim) contient les sources de l’addon, les données générées, les références de simulation, les tests et la documentation. Une seule copie de travail par machine suffit. Le dossier `Interface/AddOns/DeltaSim` reçoit le résultat testé.
 
 Pour travailler à plusieurs, consulter [les tâches de Claude et Codex](COLLABORATION.md) et le modèle de passation en fin de page.
 
@@ -30,7 +30,7 @@ python tools/refresh.py release
 Cette commande fonctionne à partir des références déjà versionnées. Elle rejoue les simulations Lua, recalcule les comparaisons d’objets et les rapports, contrôle le contenu du ZIP et teste l’interface avec un client simulé. Les rendus graphiques utilisent les polices Segoe UI si elles sont disponibles.
 
 - **DeltaSim.zip** est la copie à installer. Sa mise à jour intervient après les contrôles.
-- **RogueSim-x.y.z.zip** contient les mêmes octets. L’installateur utilise ce nom versionné pour identifier chaque version. Conserver la version précédente pour le retour arrière.
+- **DeltaSim-x.y.z.zip** contient les mêmes octets. L’installateur utilise ce nom versionné pour identifier chaque version. Conserver la version précédente pour le retour arrière.
 - Les ZIP, les dépendances locales, les aperçus et les fichiers du compte restent hors de Git. Le bouton GitHub *Download ZIP* fournit les sources du projet.
 - Pour chaque modification du code livré après une installation, incrémenter la version dans le manifeste, la clé de cache dans `Auto.lua` et le guide. Une archive déjà installée sert de référence pour détecter les modifications locales.
 
@@ -38,7 +38,7 @@ Relire `git diff` et documenter les mesures et les limites dans `ETAT.md` et `RO
 
 ## Installation et mise à jour des références
 
-Pour un premier essai, extraire le dossier `RogueSim` du ZIP dans `Interface/AddOns` et relancer le client. Le [guide de test](tests/README.md) contient la liste des vérifications en jeu.
+Pour un premier essai, extraire le dossier `DeltaSim` du ZIP dans `Interface/AddOns` et relancer le client. Si `RogueSim` existe encore, le déplacer hors de `AddOns` avant de lancer le jeu. La sauvegarde `DeltaSimDB` démarre vide. Le [guide de test](tests/README.md) contient la liste des vérifications en jeu.
 
 Sur la machine de livraison configurée avec `.ref/forever` à la révision du catalogue, le client et l’ancienne archive, utiliser les contrôles supplémentaires ci-dessous. La variable `DELTASIM_ADDONS` permet d’indiquer le dossier `Interface/AddOns`.
 
@@ -48,6 +48,14 @@ python tools/install.py
 python tools/install.py --apply --defer-in-game
 ```
 
-La première commande ajoute le contrôle des catalogues et le test de retour arrière dans un répertoire temporaire. La deuxième simule la mise à jour. La troisième applique les fichiers si WoW est fermé. Le dossier de sauvegardes du personnage reste intact.
+La première commande ajoute le contrôle des catalogues et le test de retour arrière dans un répertoire temporaire. La deuxième simule la mise à jour. La troisième applique les fichiers si WoW est fermé. Pour attendre la fermeture de cette session sous Windows, utiliser `python tools/install.py --apply --wait-for-exit`. Cette commande s’arrête après une installation ou si une autre livraison a remplacé celle qui était en attente. Le dossier de sauvegardes du personnage reste intact.
 
 Pour intégrer une nouvelle révision de WoWSims, suivre [la procédure de mise à jour](tests/README.md). C’est ce chantier qui nécessite les sources WoWSims, Go et les générateurs. Vérifier les changements de données et de mécaniques avant de renouveler les valeurs de référence.
+
+## Identité et distribution
+
+La [fiche CurseForge](docs/CURSEFORGE.md) contient les textes et la liste des vérifications avant publication. Le dossier distribué contient le manifeste, les modules Lua, les textures et la licence. Le [guide](docs/GUIDE.md) et les rapports restent dans le dépôt.
+
+Le programme d’installation local accepte un dossier absent ou une installation reconnue octet par octet. Il prépare le nouveau dossier hors de `AddOns`, conserve le précédent sous `Interface/DeltaSim-backup-…` et le rétablit si l’activation échoue. Il refuse les modifications locales et les doubles installations. Les anciennes archives versionnées servent de référence pour ce contrôle.
+
+Pour reproduire le logo et l’animation sous Windows, exécuter `python tools/branding.py` avec Pillow et les polices Segoe UI et Consolas. Le bandeau puise les écarts et les marges dans `tests/loot_comparison.json`.

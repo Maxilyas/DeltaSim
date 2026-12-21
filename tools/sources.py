@@ -4,10 +4,10 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
 from check import runtime
 from source_rows import db,src,lua,zones
-catalog=runtime().globals().RogueSimCatalog
+catalog=runtime().globals().DeltaSimCatalog
 items=set(catalog['items'].keys())
 out=['-- Source metadata from the WoWSims Forever revision used by Catalog.lua. See tools/sources.py.',
-     'RogueSimSources={zones='+lua({k:z['name'] for k,z in zones.items()})+',','items={']
+     'DeltaSimSources={zones='+lua({k:z['name'] for k,z in zones.items()})+',','items={']
 count=0
 for i in db["items"]:
     if i["id"] not in items:continue
@@ -28,5 +28,5 @@ from source_rows import recipe_costs
 valid={(e.id,e.apply) for e in catalog.enchants.values()}
 costs,phases=recipe_costs(valid,Path(sys.argv[1]) if len(sys.argv)>1 else None)
 out.extend(['costs='+lua(costs)+',','phase='+lua(phases),'}'])
-Path('RogueSim/Sources.lua').write_text('\n'.join(out)+'\n',encoding='utf8')
+Path('DeltaSim/Sources.lua').write_text('\n'.join(out)+'\n',encoding='utf8')
 print(count,'items with sources,',len(costs),'enchant price recipes,',len(bosses),'named bosses')

@@ -10,11 +10,11 @@ os.chdir(root)
 def runtime():
     l=LuaRuntime(unpack_returned_tuples=True)
     for f in ('Data','Items','Catalog','Presets','Character','Profiles','Rotation','Engine','Abilities','Extras'):
-        path=root/'RogueSim'/(f+'.lua')
+        path=root/'DeltaSim'/(f+'.lua')
         if path.exists():l.execute(path.read_text(encoding='utf8'),name=f)
     return l
 def run(which):
-    l=runtime();g=l.globals();M=g.RogueSimProfiles
+    l=runtime();g=l.globals();M=g.DeltaSimProfiles
     rows=[]
     for j in ('','_raid'):
         data=json.loads(Path('tests/reference'+j+'.json').read_text(encoding='utf8'))
@@ -32,7 +32,7 @@ def run(which):
                 if abs(actual-expect)>1e-5:diff[key]=round(actual-expect,3)
             out=[i,j,r['Name'],diff]
             if n:
-                res=g.RogueSimEngine.Run(p,n,12345)
+                res=g.DeltaSimEngine.Run(p,n,12345)
                 out+=['%.2f | %.2f | %+.2f%%'%(res.dps,r['Dps'],100*(res.dps/r['Dps']-1))]
                 rows.append(dict(name=r['Name'],raid=bool(j),stats=diff,n=n,dps=res.dps,sd=res.stdev,wow=r['Dps'],wowSD=r['SD'],wowN=r['N']))
                 if '--detail' in sys.argv:

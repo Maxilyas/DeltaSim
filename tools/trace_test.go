@@ -16,7 +16,7 @@ import (
 // RS_TRACE is the build's position (1 to 14), RS_TRACE_FILTER a comma-separated list of words a line
 // must contain one of, RS_TRACE_TARGETS the number of targets and RS_TRACE_SEED the fight.
 // Copied into sim/rogue by tools/setup_reference.sh; it skips itself unless RS_TRACE is set.
-func TestRogueSimTrace(t *testing.T) {
+func TestDeltaSimTrace(t *testing.T) {
 	index, _ := strconv.Atoi(os.Getenv("RS_TRACE"))
 	if index < 1 {
 		t.Skip("RS_TRACE not set")

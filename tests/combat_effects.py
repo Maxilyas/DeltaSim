@@ -3,11 +3,11 @@ import modules
 for token in ("HUNTER","PALADIN"):
     vm=modules.load(token)
     vm.execute("""
-local M,I,db,E=RogueSimProfiles,RogueSimItems,RogueSimCatalog,RogueSimEngine
+local M,I,db,E=DeltaSimProfiles,DeltaSimItems,DeltaSimCatalog,DeltaSimEngine
 local hunter=token=="HUNTER"
 -- Gift of Arthas is a target bonus on direct physical hits. It follows
 -- attacker multipliers but still inherits armor and the outcome of the roll.
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local function strike(mode,school,extra,gift,flat,seed)
  local f=setmetatable({log={},diff=3,crit=0,hitBuff=0,exp=0,petCrit=0,sh=0,phys=flat,
   p={mh={},talents={},target={giftOfArthas=gift},stats={},hit=100,rangedHit=100,
@@ -41,6 +41,32 @@ local function run(b,t,n)
  assert(r.dps>0 and r.dps<10000)
  return r
 end
+-- Keep the measured summons explicitly partial even when the user has entered a number.
+local function case(id,slot,seconds,rates)
+ local b=M.preset(example,true,"Human")
+ assert(M.equip(b,slot,id))
+ local p=M.build(b,{duration=seconds or 45,durationVariation=0,rates=rates})
+ assert(not p.error,p.error)
+ return p
+end
+local function source(p,id)
+ return E.Run(p,6,774).abilities[I.items[id].name]
+end
+local barov=case(14022,13)
+assert(barov.partial[13] and not source(barov,14022))
+barov=case(14022,13,hunter and 15 or 10,{summon14022=1200})
+assert(barov.partial[13] and source(barov,14022).dmg==600)
+local fists=case(10760,10)
+assert(not source(fists,10760))
+fists.target.family=7
+assert(source(fists,10760).dmg>0)
+local eye=case(273840,13)
+local ordinary=source(eye,273840)
+eye.target.family=14
+assert(math.abs(source(eye,273840).dmg-4*ordinary.dmg)<1e-8 and ordinary.dmg>0)
+assert(source(case(274760,13),274760).dmg>0)
+assert(E.Prepare(case(13503,13)).manaPotion==.2)
+if hunter then assert(source(case(2824,18),2824).dmg>0) end
 local seen=0
 for id,v in pairs(I.items) do
  local i=db.items[id]
@@ -92,7 +118,7 @@ c.buffs.greaterBlessingOfWisdom=true;c.buffs.manaSpringTotem=true
 local withMana=M.build(c)
 assert(withMana.mp5-boosted.mp5==65)
 local many=0
-for id,family in pairs(RogueSimClasses.active.families or {}) do
+for id,family in pairs(DeltaSimClasses.active.families or {}) do
  local v=M.preset(3,true,"Human")
  v.options.pet=id;v.options.uptime=.5;v.options.cobra=true
  local withPet=run(v,90,3)
@@ -125,7 +151,7 @@ d.target.exposeArmor=true
 assert(E.Run(d,60,101).dps>noArmor)
 -- Some players have no weapon in the slot unused by their rotation.
 if hunter then
- for i,x in ipairs(RogueSimClasses.active.builds) do
+ for i,x in ipairs(DeltaSimClasses.active.builds) do
   local cfg=M.preset(i,true,"Human")
   if x.style=="sv_melee" then
    cfg.gear[18]=nil;cfg.ench[18]=nil
@@ -140,7 +166,7 @@ if hunter then
   end
  end
 else
- for i in ipairs(RogueSimClasses.active.builds) do
+ for i in ipairs(DeltaSimClasses.active.builds) do
   for _,mob in ipairs({1,2,8,0}) do
    for _,toggle in ipairs({true,false}) do
     for _,seal in ipairs({"righteous","command",false}) do

@@ -3,7 +3,7 @@
     python tests/paladin_vindicte.py
 
 Read-only: it replays Lua fights and compares them with tests/combat_refs.json. What it pins down, with
-the place in the reference each rule comes from (revision in RogueSim/Catalog.lua):
+the place in the reference each rule comes from (revision in DeltaSim/Catalog.lua):
 
 1. A spell deals its level 60 points. Three tooltips state those of the rank's last level, 65: Judgement
    of Command is half of 339 to 373, Judgement of Righteousness 170 to 187, Holy Strike adds 81 to 105
@@ -23,7 +23,7 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local spend,hit=F.spend,F.hit
 LOG={}
 F.spend=function(self,a)
@@ -43,8 +43,8 @@ end
 JUDGEMENT=81.9  # 91 mana with Benediction 5/5.
 
 def case(g,vm,gear):
-    M=g.RogueSimProfiles
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M=g.DeltaSimProfiles
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     b=M.preset(presets["unsealed_wrath",gear],True,"Human")
     p=M.build(b,vm.table_from(dict(duration=180,durationVariation=0)))
     assert not p.error,p.error
@@ -54,7 +54,7 @@ def fights(vm,g,p,count):
     out=[]
     for seed in range(1,count+1):
         vm.execute("LOG={}")
-        g.RogueSimEngine.Run(p,1,seed)
+        g.DeltaSimEngine.Run(p,1,seed)
         out.append([(x[0],float(x[1]),float(x[2]),float(x[3]),float(x[4])) for x in (line.split("|") for line in g.LOG.values())])
     return out
 
@@ -89,7 +89,7 @@ def main():
         assert total>300 and grid/total<.05,(label,"share of late casts a multiple of 250 ms after the one before",grid/total)
         report.append("%s: %.1f judgements a fight, %.1f %% of late casts on the 250 ms grid"%(label,statistics.mean(sum(1 for x in f if x[0]=="spend" and abs(x[2]-JUDGEMENT)<.01) for f in log),100*grid/total))
     # 2. Never dodged, in the set that is dodged.
-    r=g.RogueSimEngine.Run(pre,300,12345)
+    r=g.DeltaSimEngine.Run(pre,300,12345)
     assert r.abilities["Main Hand"].dodge>1 and r.abilities["Holy Strike"].dodge>.3,"the pre-raid set is dodged"
     assert r.abilities["Judgement of Command"].dodge==0 and r.abilities["Judgement of Righteousness"].dodge==0
     # The reference cases, at the working tolerance of the task: both sets within 1%, and judgement damage
@@ -98,7 +98,7 @@ def main():
     errors={}
     for gear,p in (("pre",pre),("bis",bis)):
         x=refs[gear,180,True]
-        r=g.RogueSimEngine.Run(p,600,12345)
+        r=g.DeltaSimEngine.Run(p,600,12345)
         errors[gear]=100*(r.dps/x["DPS"]-1)
         a=r.abilities["Judgement of Command"]
         wanted=x["Actions"]["20968"]
@@ -108,10 +108,10 @@ def main():
         assert abs(strike)<1.2,(gear,"Holy Strike against the reference",strike)
     assert all(abs(e)<1 for e in errors.values()),errors
     # 4. Hammer of Wrath over 45 s fights.
-    M=g.RogueSimProfiles
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M=g.DeltaSimProfiles
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     short=M.build(M.preset(presets["unsealed_wrath","pre"],True,"Human"),vm.table_from(dict(duration=45,durationVariation=0)))
-    r=g.RogueSimEngine.Run(short,1500,12345)
+    r=g.DeltaSimEngine.Run(short,1500,12345)
     strikes,hammer=r.abilities["Holy Strike"].casts,r.abilities["Hammer of Wrath"]
     assert strikes>4.7,("Holy Strikes in a 45 s fight, 4.89 in the reference",strikes)
     assert abs(hammer.casts-2)<.05 and hammer.crits/hammer.casts<.20,("Hammer of Wrath's crit share, 16.5 % in the reference",hammer.crits/hammer.casts)

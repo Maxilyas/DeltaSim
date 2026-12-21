@@ -1,5 +1,5 @@
 -- Forever links reproduced from the two equipment comparisons (level 60, Combat).
-local S,L,C,M=RogueSim,RogueSim.loot,RogueSimCharacter,RogueSimProfiles
+local S,L,C,M=DeltaSim,DeltaSim.loot,DeltaSimCharacter,DeltaSimProfiles
 local worn=M.preset(3,true)
 assert(M.equip(worn,3,12082) and M.equip(worn,15,8259))
 worn.ench[3]=nil
@@ -28,10 +28,10 @@ assert(not L.parse("item:10108:849:::::::60:1485::1:2:12733:12728").suffix)
 assert(not L.parse("item:10108:849:::::::60:1485::1:2:12733").suffix)
 assert(not L.parse(raw).suffix and not L.parse(mockItem(10108,849,12737)).suffix)
 mockBags[0]={power,agi,red}
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
 d.duration,d.durationVariation=45,0
-d.talentString=RogueSimPresets[3].code
+d.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 assert(S.live.gear[15]==8259 and S.live.ench[15]==849 and not S.live.pendingLinks)
 assert(S.auto.total==3 and L.bags[1].result~=L.bags[2].result)
@@ -69,7 +69,7 @@ local function shoulder(mob)
  assert(math.abs(ref.hit-rep.hit-1.5)<1e-8 and math.abs(ref.spellHit-rep.spellHit-1.5)<1e-8)
  assert(ref.stats.ap-rep.stats.ap==(mob==3 and 30 or 12))
  assert(rep.stats.agi-ref.stats.agi==4 and rep.stats.int-(ref.stats.int or 0)==15)
- local prepared=RogueSimEngine.Prepare(ref)
+ local prepared=DeltaSimEngine.Prepare(ref)
  assert(math.abs(prepared.mhTable.hit-ref.hit/100)<1e-8 and math.abs(prepared.ohTable.hit-ref.hit/100)<1e-8)
  tip:hover(red,"GetBagItem",{0,3})
  if not mob then assert(has("60 combats") and has("Affinage") and has("DPS"),tip:body()) end
@@ -79,8 +79,8 @@ local function shoulder(mob)
  assert(has("Draconien") and has(mob==3 and "+18 PA (actif)" or "+18 PA (inactif)"),tip:body())
  local result=L.bags[3].result
  assert(result.best and has(result.n.." combats") and result.best.delta<0)
- local left=RogueSimEngine.Run(ref,result.n,S.seed)
- local right=RogueSimEngine.Run(rep,result.n,S.seed)
+ local left=DeltaSimEngine.Run(ref,result.n,S.seed)
+ local right=DeltaSimEngine.Run(rep,result.n,S.seed)
  local diff,margin=S.pairedDiff(left.samples,right.samples)
  assert(math.abs(result.best.delta-diff)<1e-8 and math.abs(result.best.margin-margin)<1e-8)
 end

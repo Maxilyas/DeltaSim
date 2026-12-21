@@ -19,14 +19,14 @@ function UIParent:CreateFontString()
  return f
 end
 """)
-g.RogueSimDB.duration=45
-g.RogueSimDB.target.level=62
-g.RogueSimDB.durationVariation=0
+g.DeltaSimDB.duration=45
+g.DeltaSimDB.target.level=62
+g.DeltaSimDB.durationVariation=0
 ui.l.execute("""
 -- Deterministic demo prices for layout testing, no account data.
 Auctionator={API={v1={GetAuctionPriceByItemID=function(_,id) return 3000+(id%13000) end}}}
 mockBags[0]={mockItem(15063),mockItem(15062),mockItem(280212),mockItem(18821),mockItem(19120),mockItem(17068),mockItem(12590),mockItem(19019),mockItem(11815),mockItem(228165)}
-RogueSim.state.wishes={[15063]=true,[12082]=true,[17068]=true,[11815]=true,[19019]=true,[10108]=true}
+DeltaSim.state.wishes={[15063]=true,[12082]=true,[17068]=true,[11815]=true,[19019]=true,[10108]=true}
 """)
 for mode in [1,2,3,4,5]:
  p.open(mode)

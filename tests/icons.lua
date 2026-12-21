@@ -1,4 +1,4 @@
-local S,M,E,db=RogueSim,RogueSimProfiles,RogueSimEngine,RogueSimCatalog
+local S,M,E,db=DeltaSim,DeltaSimProfiles,DeltaSimEngine,DeltaSimCatalog
 local marks,stones=0,0
 for _,e in ipairs(db.enchants) do assert(e.icon and e.spell and e.apply);marks=marks+1 end
 for id,v in pairs(db.consumes) do if v.kind==6 then assert(v.icon,id);stones=stones+1 end end

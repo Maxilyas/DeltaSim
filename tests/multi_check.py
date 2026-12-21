@@ -10,8 +10,8 @@ def mana(n,profile=None):
     for token in ("HUNTER","PALADIN"):
         vm=modules.load(token)
         g=vm.globals()
-        M,E=g.RogueSimProfiles,g.RogueSimEngine
-        presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+        M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+        presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
         for x in data:
             if profile is not None and x["Name"]!=profile:continue
             if bool(x["Pet"])!=(token=="HUNTER"):continue
@@ -30,7 +30,7 @@ def rogue(n,profile=None):
     data=json.loads(Path("tests/reference_multi.json").read_text(encoding="utf-8"))
     builds=json.loads(Path("tests/builds.json").read_text(encoding="utf-8"))
     index={b["Name"]:i+1 for i,b in enumerate(builds)}
-    l=check.runtime();g=l.globals();M=g.RogueSimProfiles
+    l=check.runtime();g=l.globals();M=g.DeltaSimProfiles
     rows=[]
     for x in data:
         if profile is not None and x["Name"]!=profile:continue
@@ -39,7 +39,7 @@ def rogue(n,profile=None):
         if x["Targets"]>1:target["count"]=x["Targets"]
         p=M.build(b,l.table_from(dict(duration=180,durationVariation=5,target=l.table_from(target))))
         assert not p.error,p.error
-        r=g.RogueSimEngine.Run(p,n,12345)
+        r=g.DeltaSimEngine.Run(p,n,12345)
         rows.append(dict(token="ROGUE",name=x["Name"],targets=x["Targets"],lua=r.dps,go=x["Dps"],n=n,wowN=x["N"],
             actions={k:[a.casts or 0,a.dps] for k,a in sorted(r.abilities.items())},
             reference={k:v for k,v in sorted(x["Actions"].items()) if v[1]>0}))

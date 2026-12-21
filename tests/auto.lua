@@ -1,12 +1,12 @@
-local S,L,E=RogueSim,RogueSim.loot,RogueSimEngine
+local S,L,E=DeltaSim,DeltaSim.loot,DeltaSimEngine
 local A=S.auto
 local tip=GameTooltip
 local function has(str) return tip:body():find(str,1,true) end
 assert(not S.frame and not S.live)
-mockEvent("ADDON_LOADED","RogueSim")
-assert(RogueSimDB.lootAuto)
-RogueSimDB.talentString=RogueSimPresets[3].code
-RogueSimDB.duration=24
+mockEvent("ADDON_LOADED","DeltaSim")
+assert(DeltaSimDB.lootAuto)
+DeltaSimDB.talentString=DeltaSimPresets[3].code
+DeltaSimDB.duration=24
 local base=mockBags[0]
 local weapon,ring,helm=base[1],base[2],base[3]
 mockBags[0]={weapon,ring,helm,weapon,mockItem(17068,1900),mockItem(15603,0,-12718),mockItem(15603),mockItem(12217)}
@@ -62,7 +62,7 @@ do
   end
   error("Missing label "..part.." in "..color)
  end
- r.rows=RogueSimProfiles.copy(rows)
+ r.rows=DeltaSimProfiles.copy(rows)
  local up,down=r.rows[1],r.rows[2]
  up.delta,up.margin,up.percent=3.5,5,0.35
  down.delta,down.margin,down.percent=-8,2,-0.8
@@ -113,8 +113,8 @@ for _,row in ipairs(liveResult.rows) do
 end
 predicted=tip:body()
 calls=n
-local trial=RogueSimProfiles.copy(S.sheet)
-assert(RogueSimProfiles.equip(trial,16,19019))
+local trial=DeltaSimProfiles.copy(S.sheet)
+assert(DeltaSimProfiles.equip(trial,16,19019))
 S.replace(trial);mockDrain()
 assert(L.bags[1].result==liveResult and n==calls)
 S.undo();mockDrain()
@@ -145,13 +145,13 @@ mockDrain()
 assert(tip:body()=="" and tip:NumLines()==2)
 tip:hover(mockItem(19019),"GetInventoryItem",{"player",16})
 assert(tip:body()=="")
-tip.owner.rogueSimButton=true;tip:hover(weapon);assert(tip:body()=="");tip.owner.rogueSimButton=nil
+tip.owner.deltaSimButton=true;tip:hover(weapon);assert(tip:body()=="");tip.owner.deltaSimButton=nil
 tip.forbidden=true;tip:hover(weapon);assert(tip:body()=="");tip.forbidden=nil
 local shopping=mockExternalTip();shopping:hover(ring);assert(shopping:body()=="")
 ItemRefTooltip:hover(weapon,"GetHyperlink");assert(ItemRefTooltip:body()==predicted)
 -- Refresh an already visible tooltip on a settings or real equipment change.
 tip:hover(weapon);local old=L.bags[1].result
-RogueSimDB.target.armor=2600;S.changed()
+DeltaSimDB.target.armor=2600;S.changed()
 assert(has("Calcul en cours"))
 mockDrain()
 assert(L.bags[1].result~=old and has(L.bags[1].result.n.." combats"))
@@ -170,7 +170,7 @@ S.simulate(false,true,true)
 assert(S.busy)
 tip:hover(ring)
 mockFinish()
-local direct=E.Run(S.profile(),RogueSimDB.iterations,S.seed)
+local direct=E.Run(S.profile(),DeltaSimDB.iterations,S.seed)
 assert(S.results and S.results.dps==direct.dps)
 do
  local r,tab=S.results,S.tab
@@ -206,20 +206,20 @@ end
 mockEnd(102);mockDrain()
 assert(A.total==A.done and not S.busy)
 -- Toggling never disables manual comparison.
-SlashCmdList.ROGUESIM("sacs")
-clickAt(504,592);assert(not RogueSimDB.lootAuto)
+SlashCmdList.DELTASIM("sacs")
+clickAt(504,592);assert(not DeltaSimDB.lootAuto)
 tip:hover(weapon);assert(tip:body()=="")
-mockEvent("BANKFRAME_OPENED");SlashCmdList.ROGUESIM("banque");mockDrain()
+mockEvent("BANKFRAME_OPENED");SlashCmdList.DELTASIM("banque");mockDrain()
 assert(L.source==3 and #L.bank==3)
-mockEvent("BANKFRAME_CLOSED");SlashCmdList.ROGUESIM("sacs")
+mockEvent("BANKFRAME_CLOSED");SlashCmdList.DELTASIM("sacs")
 local stop=n
 mockEvent("BAG_UPDATE_DELAYED");mockStep()
 assert(n==stop)
 clickAt(135,230);mockFinish();assert(L.pick.result.best)
-SlashCmdList.ROGUESIM("auto on");mockDrain()
-assert(RogueSimDB.lootAuto)
+SlashCmdList.DELTASIM("auto on");mockDrain()
+assert(DeltaSimDB.lootAuto)
 tip:hover(weapon);assert(has("DPS"))
-SlashCmdList.ROGUESIM("auto off");assert(not has("DeltaSim"))
+SlashCmdList.DELTASIM("auto off");assert(not has("DeltaSim"))
 assert(not S.lastDrawError and not A.lastError and not A.lastTipError and not advance())
 E.RunIteration=original
 print("Auto mode: cold login, native tooltip refresh, deduplication, bank, loot, changes, foreground priority, combat pause, opt-out OK")

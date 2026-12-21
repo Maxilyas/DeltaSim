@@ -1,6 +1,6 @@
 # DeltaSim · Travail en parallèle
 
-**Intégration 0.18.1.** F1, F2, F3, C1 et C2 sont fusionnées dans `main`. Prochaine mission Codex disponible, [C3](#c3). Les fiches terminées ci-dessous conservent les hypothèses et mesures de départ. Pour les résultats après fusion, consulter [le bilan](ETAT.md), [le journal](ROADMAP.md) et [les mesures détaillées](VALIDATION.md).
+**Intégration 0.18.2.** F1, F2, F3, C1 et C2 sont fusionnées dans `main`. Les résultats de [C3](#c3) sont dans le [rapport 0.18.2](docs/C3.md). Les fiches terminées ci-dessous conservent les hypothèses et mesures de départ. Pour les résultats après fusion, consulter [le bilan](ETAT.md), [le journal](ROADMAP.md) et [les mesures détaillées](VALIDATION.md).
 
 La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v0.18.0) avec [WoWSims Forever a7ab36f9](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527). Partir du dernier `main` qui contient aussi le test ciblé. [Mesures](VALIDATION.md) · [Limites connues](ETAT.md) · [Installation](CONTRIBUTING.md).
 
@@ -14,8 +14,8 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 | 2 | Claude | [F2 · Familiers, priorité au Chien du Magma](#f2) | [Fusionnée · PR 4](https://github.com/Maxilyas/DeltaSim/pull/4) |
 | 2 | Codex | [C2 · Lisibilité et réactivité en jeu](#c2) | [Fusionnée · PR 6](https://github.com/Maxilyas/DeltaSim/pull/6) · [Rapport](docs/C2.md) |
 | 3 | Claude | [F3 · Paladin Vindicte en phase 1](#f3) | [Fusionnée · PR 5](https://github.com/Maxilyas/DeltaSim/pull/5) |
-| 3 | Codex | [C3 · Effets incomplets et décisions de butin](#c3) | À faire |
-| À chaque fusion | Codex | [Intégration et validation](#integration) | 0.18.1 · contrôles hors jeu |
+| 3 | Codex | [C3 · Effets incomplets et décisions de butin](#c3) | [PR 8](https://github.com/Maxilyas/DeltaSim/pull/8) · [60 cas examinés, 26 encore partiels](docs/C3.md) |
+| À chaque fusion | Codex | [Intégration et validation](#integration) | 0.18.2 · contrôles hors jeu |
 
 Ce tableau donne l’ordre proposé. Les [demandes de fusion ouvertes](https://github.com/Maxilyas/DeltaSim/pulls) et les [branches](https://github.com/Maxilyas/DeltaSim/branches) indiquent le travail en cours. Avant de commencer, vérifier les PR déjà fusionnées et les éventuels travaux en cours pour le même identifiant. Les deux assistants échangent par les commits et les PR. Chacun intervient quand une session lui est confiée.
 
@@ -34,7 +34,7 @@ Les trois missions F sont intégrées. Repartir du dernier `main` pour tout nouv
 <a id="f1"></a>
 ## F1 · Claude · Chasseur Survie mêlée
 
-**Branche suggérée** `claude/f1-chasseur-multicible` · **Périmètre** `RogueSim/HunterCombat.lua` et tests ciblés du Chasseur.
+**Branche suggérée** `claude/f1-chasseur-multicible` · **Périmètre** `DeltaSim/HunterCombat.lua` et tests ciblés du Chasseur.
 
 Reproduire la configuration pré-raid avec buffs, 180 secondes, graine 12345. Cette commande conserve le témoin à une cible et rejoue les six configurations en lecture seule.
 
@@ -72,7 +72,7 @@ bash tools/setup_reference.sh
 <a id="c1"></a>
 ## C1 · Codex · Petits gains et infobulles
 
-**Branche suggérée** `codex/c1-verdict-butin` · **Périmètre** `RogueSim/Auto.lua`, `Insights.lua`, `Loot.lua`, `Guide.lua` et tests d’infobulles.
+**Branche suggérée** `codex/c1-verdict-butin` · **Périmètre** `DeltaSim/Auto.lua`, `Insights.lua`, `Loot.lua`, `Guide.lua` et tests d’infobulles.
 
 - Vérifier le même remplacement dans le sac, la banque ouverte, le butin et Améliorer. Partir de la même fiche et du même enchantement par emplacement. Garder les deux mains distinctes.
 - Harmoniser les mentions « Estimation », « Calcul partiel », « Écart incertain » et « DPS identique ». Garder le vert et le rouge du montant. Si la marge inclut zéro, rendre l’incertitude explicite. Préserver le mode EP et la comparaison native de WoW.
@@ -82,7 +82,7 @@ bash tools/setup_reference.sh
 <a id="f2"></a>
 ## F2 · Claude · Familiers
 
-**Branche suggérée** `claude/f2-familiers` · **Périmètre** fonctions du familier dans `RogueSim/HunterCombat.lua` et tests ciblés. Repartir du `main` contenant F1 pour éviter de modifier simultanément le même fichier.
+**Branche suggérée** `claude/f2-familiers` · **Périmètre** fonctions du familier dans `DeltaSim/HunterCombat.lua` et tests ciblés. Repartir du `main` contenant F1 pour éviter de modifier simultanément le même fichier.
 
 Comparer la part du familier et le total sur les 19 familles. Commencer par le Chien du Magma, dont la contribution est inférieure d’environ 5,1 % à la référence. Décomposer Souffle de lave, attaques automatiques et dépenses de focalisation. Utiliser les actions de `tests/pet_refs.json` et les témoins avec et sans Griffe.
 
@@ -91,14 +91,14 @@ Comparer la part du familier et le total sur les 19 familles. Commencer par le C
 <a id="c2"></a>
 ## C2 · Codex · Interface et client Forever
 
-**Branche suggérée** `codex/c2-interface` · **Périmètre** `RogueSim/Guide.lua`, `Outfit.lua`, `Review.lua` et rendus dans `tests/`.
+**Branche suggérée** `codex/c2-interface` · **Périmètre** `DeltaSim/Guide.lua`, `Outfit.lua`, `Review.lua` et rendus dans `tests/`.
 
 Vérifier les trois libellés raccourcis dans Améliorer, notamment Forceful Rugged Armor Kit. Rendre l’intitulé complet accessible au survol. Mesurer la durée de Tenue avec un inventaire chargé et la réactivité pendant une série de 200 combats. Rejouer `python tests/scenarios.py` et sous Windows `python tests/ui.py --audit --render`. Pour Bilan, distinguer les observations du client simulé des vérifications sur un client réel. Documenter les contrôles encore impossibles sans session de jeu, notamment les dégâts du familier et les valeurs protégées.
 
 <a id="f3"></a>
 ## F3 · Claude · Paladin Vindicte
 
-**Branche suggérée** `claude/f3-vindicte` · **Périmètre** `RogueSim/PaladinCombat.lua` et tests ciblés.
+**Branche suggérée** `claude/f3-vindicte` · **Périmètre** `DeltaSim/PaladinCombat.lua` et tests ciblés.
 
 Reproduire le profil de phase 1 à +1,53 % avec `python tests/detail.py unsealed_wrath bis 180 1 1000`. Comparer au témoin `pre` à +0,34 %. Isoler les changements d’équipement et les dégâts par frappe de Jugement d’autorité et de Sceau d’autorité. Si la cause vient d’un effet partagé, joindre sa preuve à la PR pour coordination avec C3.
 
@@ -107,9 +107,11 @@ Reproduire le profil de phase 1 à +1,53 % avec `python tests/detail.py unsealed
 <a id="c3"></a>
 ## C3 · Codex · Effets incomplets
 
-**Branche suggérée** `codex/c3-effets` · **Périmètre** `Effets-a-verifier.csv` en lecture, définitions manuelles, générateurs et tests d’effets.
+**Branche** `codex/c3-effets` · **Périmètre** `Effets-a-verifier.csv` en lecture, définitions manuelles, générateurs et tests d’effets.
 
-Trier les 59 objets et l’enchantement Grand Crusader selon leur effet potentiel sur le classement. Sélectionner une première famille documentée, comparer un objet avec et sans l’effet et tester sa condition de déclenchement. Garder un avertissement si les données sont insuffisantes. Vérifier les trois classes, les ensembles et les doubles emplacements avec `python tests/ui.py --audit` et `python tests/combat_effects.py`. Publier la liste des cas résolus et des inconnues.
+**Résultat.** 11 modèles intégrés, 23 effets hors rotation du Voleur, 10 objets et Grand Crusader sans fréquence, 9 invocations à mesurer et 6 inconnues. Le [rapport C3](docs/C3.md) donne les identifiants, les mesures et la méthode de reprise.
+
+**Mission initiale.** Trier les 59 objets et l’enchantement Grand Crusader selon leur effet potentiel sur le classement. Sélectionner une première famille documentée, comparer un objet avec et sans l’effet et tester sa condition de déclenchement. Garder un avertissement si les données sont insuffisantes. Vérifier les trois classes, les ensembles et les doubles emplacements avec `python tests/ui.py --audit` et `python tests/combat_effects.py`. Publier la liste des cas résolus et des inconnues.
 
 <a id="integration"></a>
 ## Intégration · Codex

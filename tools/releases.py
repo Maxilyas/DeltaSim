@@ -23,7 +23,7 @@ def release_data(constants, proto):
 
 def main():
     repo = root / ".ref/forever"
-    revision = (root / "RogueSim/Catalog.lua").read_text(encoding="utf8").split()[4]
+    revision = (root / "DeltaSim/Catalog.lua").read_text(encoding="utf8").split()[4]
     if not re.fullmatch('[a-f0-9]{40}', revision):
         raise ValueError("Missing WoWSims revision")
 
@@ -33,8 +33,8 @@ def main():
     current, unknown, phases = release_data(read_source("ui/sim/constants/other.ts"), read_source("proto/ui.proto"))
     parts = ",".join(f"[{n}]=true" for n in phases)
     lua = (f"-- Generated from WoWSims Forever {revision} by tools/releases.py\n"
-           f"RogueSimSources.release={{current={current},unknown={unknown},phases={{{parts}}}}}\n")
-    (root / "RogueSim/Release.lua").write_text(lua, encoding="utf8", newline="\n")
+           f"DeltaSimSources.release={{current={current},unknown={unknown},phases={{{parts}}}}}\n")
+    (root / "DeltaSim/Release.lua").write_text(lua, encoding="utf8", newline="\n")
     print("WoWSims current phase", current, "unknown marker", unknown)
 
 

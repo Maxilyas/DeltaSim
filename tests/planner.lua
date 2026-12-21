@@ -1,4 +1,4 @@
-local S,M,E=RogueSim,RogueSimProfiles,RogueSimEngine
+local S,M,E=DeltaSim,DeltaSimProfiles,DeltaSimEngine
 local P,A,L,I=S.planner,S.auto,S.loot,S.insights
 local b=M.preset(3,true)
 assert(M.equip(b,10,226828) and M.equip(b,7,226827))
@@ -7,10 +7,10 @@ function GetInventoryItemID(unit,slot) return b.gear[slot] end
 function GetInventoryItemLink(unit,slot) if b.gear[slot] then return mockItem(b.gear[slot],b.ench[slot]) end end
 mockBags[0]={mockItem(15063,931),mockItem(15062),mockItem(280212),mockItem(12590),mockItem(17068)}
 mockBags[6]={mockItem(18821),mockItem(19120)}
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
 d.duration=15;d.durationVariation=0;d.iterations=18
-d.talentString=RogueSimPresets[3].code
+d.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local function finish()
  local steps=mockDrain(40000)
@@ -98,7 +98,7 @@ AtlasLootTooltip:Hide()
 -- Price the actual application materials. Never use a formula's vendor price.
 local calls={}
 Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id)
- assert(caller=="RogueSim" and id~=16252);calls[id]=true
+ assert(caller=="DeltaSim" and id~=16252);calls[id]=true
  return id==14344 and 10000 or id==12811 and 30000 or 5000
 end}}}
 local price=I.cost(M.enchant(b,16));assert(price==10 and calls[14344] and calls[12811])
@@ -116,7 +116,7 @@ assert(S.sheet.gear[15]==old and S.sheet.ench[15]==best.ench.id and not S.live.e
 S.undo();finish()
 -- Sources, acquisition filters, favorites, grouping, exact lookup and drill-down.
 I.toggle(17068);I.toggle(11815)
-SlashCmdList.ROGUESIM("favoris");finish()
+SlashCmdList.DELTASIM("favoris");finish()
 assert(#P.rows==3 and find(17068) and find(11815))
 reset(1);P.source=4;P.slot=10;P.query="15063";P.run();finish()
 assert(#P.rows==1 and P.rows[1].v.id==15063 and P.rows[1].v.owned)

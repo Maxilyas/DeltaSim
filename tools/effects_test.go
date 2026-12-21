@@ -11,7 +11,7 @@ import (
 )
 
 // Use stat-free items in the reference engine to isolate the permanent bonuses of each set.
-func TestRogueSimEffects(t *testing.T) {
+func TestDeltaSimEffects(t *testing.T) {
 	var sets []int32
 	data, err := os.ReadFile("../../setids.json")
 	if err != nil {

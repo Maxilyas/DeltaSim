@@ -3,7 +3,7 @@ from pathlib import Path
 import json,re,subprocess,sys
 root=Path(__file__).resolve().parents[1]
 src=root/'.ref/forever'
-dest=root/'RogueSim'
+dest=root/'DeltaSim'
 spec=src/'ui/specs/rogue/dps'
 rev=subprocess.check_output(['git','-C',str(src),'rev-parse','HEAD'],text=True).strip()
 def read(p): return json.loads(p.read_text(encoding="utf-8"))
@@ -35,7 +35,7 @@ for b in builds:
 trees=read(src/'ui/sim/talents/trees/rogue.json')
 def talentKey(t):return t['fieldName'][0].upper()+t['fieldName'][1:]
 req={talentKey(t):next(talentKey(q) for q in tree['talents'] if q['location']==t['prereqLocation']) for tree in trees for t in tree['talents'] if 'prereqLocation' in t}
-output('Presets.lua',['RogueSimPresets = {']+[lua(p)+',' for p in presets]+['}','RogueSimPrereqs = '+lua(req)])
+output('Presets.lua',['DeltaSimPresets = {']+[lua(p)+',' for p in presets]+['}','DeltaSimPrereqs = '+lua(req)])
 
 def rogue(i):
     return not i.get('classAllowlist') or 4 in i['classAllowlist']
@@ -52,7 +52,7 @@ sets=sorted(setNames)
 
 if '--sets-only' in sys.argv:sys.exit(0)
 if not (src/'effects.json').exists():
-    print('Run TestRogueSimEffects and repeat');exit()
+    print('Run TestDeltaSimEffects and repeat');exit()
 stat={0:'str',1:'agi',2:'sta',3:'int',5:'sp',7:'fire',10:'nature',12:'pierce',14:'ap',17:'hr',18:'cr',19:'haste',20:'arp',21:'er',29:'hp',37:'phys'}
 pseudo={12:'hit',13:'sh',14:'crit',15:'sc',20:'speed',27:'exp'}
 def stats(a,p=()):
@@ -79,7 +79,7 @@ for sid in sets:
             add=delta(v,prev)
             if add:bonuses.setdefault(sid,{})[n]=add
             prev=v
-catalog=['RogueSimCatalog = {','items = {']
+catalog=['DeltaSimCatalog = {','items = {']
 weapons={1:'Axe',2:'Dagger',3:'Fist',4:'Mace',5:'OffHand',9:'Sword'}
 def unit(e):
     data=e['unitStats']
@@ -161,14 +161,14 @@ for item in items:
                 cd=use['cooldownMs']/1000,category=use.get('categoryId'),categoryCd=max(0,use.get('categoryCooldownMs',0))/1000,
                 dot=field(dot,"BasePoints"),period=field(dot,"PeriodMs")/1000,dur=field(data,"DurationMs")/1000))
         else:continue
-        catalog.append(f'RogueSimItems.items[{iid}] = RogueSimItems.items[{iid}] or '+lua(rule))
+        catalog.append(f'DeltaSimItems.items[{iid}] = DeltaSimItems.items[{iid}] or '+lua(rule))
 from effect_rules import build
 catalog+=build(items,spells,field,lua)
 # Match a known item and its individual trigger. Shared spells can have distinct rates.
 rates={i["id"]:{e["buffId"]:e["proc"]["ppm"] for e in i.get("itemEffects",[]) if e.get("proc",{}).get("ppm")} for i in items}
 catalog.extend(["do","local rates="+lua({i:t for i,t in rates.items() if t}),
     "for id,spells in pairs(rates) do",
-    " for _,proc in ipairs((RogueSimItems.items[id] or {}).procs or {}) do",
+    " for _,proc in ipairs((DeltaSimItems.items[id] or {}).procs or {}) do",
     "  if proc.ppm and spells[proc.spell] then proc.ppm=spells[proc.spell] end",
     " end","end","end"])
 
@@ -177,7 +177,7 @@ raw=(dest/'Items.lua').read_text(encoding="utf-8")+'\n'+'\n'.join(catalog)
 ids=set(map(int,re.findall(r'\bspell\s*=\s*(\d+)',raw)))
 ids.update(map(int,re.findall(r'\d+', (dest/'Data.lua').read_text(encoding='utf-8'))))
 ids.update([8512,8227,435467])
-catalog.append('RogueSimSpellIcons = '+lua({x['id']:x.get('icon') for x in db['spellIcons'] if x['id'] in ids}))
+catalog.append('DeltaSimSpellIcons = '+lua({x['id']:x.get('icon') for x in db['spellIcons'] if x['id'] in ids}))
 output('Catalog.lua',catalog)
 print(len(items),'items',len(enchants),'enchants',len(consumes),'consumes',len(buffs),'buffs',len(bonuses),'static sets')
 
@@ -245,7 +245,7 @@ def action(a):
     elif 'autocastOtherCooldowns' in a:cmd='s:autoCooldowns()'
     else:raise ValueError(a)
     return 'if '+condition+' and '+cmd+' then return true end'
-lines=['local max = math.max','function RogueSimAPL(s)',' local c,t,en,cp = s.c,s.t,s.energy,s.cp',' local T = c.talents']
+lines=['local max = math.max','function DeltaSimAPL(s)',' local c,t,en,cp = s.c,s.t,s.energy,s.cp',' local T = c.talents']
 for i,v in enumerate(apl['valueVariables']):
     val='c.'+opts[i] if i<len(opts) else expr(v['value'])
     lines.append(' local v%d = %s -- %s'%(i,val,v['name']))

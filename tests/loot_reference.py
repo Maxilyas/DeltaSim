@@ -6,8 +6,8 @@ import ui
 g=ui.g
 g.checkOffhand="--offhand" in sys.argv
 ui.l.execute("""
-local S,L=RogueSim,RogueSim.loot
-local E=RogueSimEngine
+local S,L=DeltaSim,DeltaSim.loot
+local E=DeltaSimEngine
 local function plan(id)
  local item=assert(L.parse("item:"..id..":0:0:0:0:0:0"))
  local r,jobs=L.plan(item)
@@ -20,9 +20,9 @@ local weapon={enchanted[1]}
 for j=2,3 do
  local b=L.baseline()
  local slot=j+14
- assert(RogueSimProfiles.equip(b,slot,17068))
+ assert(DeltaSimProfiles.equip(b,slot,17068))
  b.ench[slot]=nil
- weapon[j]=RogueSimProfiles.build(b,RogueSimDB)
+ weapon[j]=DeltaSimProfiles.build(b,DeltaSimDB)
 end
 assert(weapon[2].equipment[16]==17068 and weapon[3].equipment[17]==17068)
 assert(not weapon[2].enchants.mh and not weapon[3].enchants.oh)

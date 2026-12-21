@@ -1,23 +1,23 @@
-local S,M,db=RogueSim,RogueSimProfiles,RogueSimCatalog
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local P,L,EP=S.planner,S.loot,S.class.ep
 local hunter=token=="HUNTER"
 assert(EP and S.class.key==token and S.unit=="DPS")
-RogueSimEngine.Run=function() error("Unexpected call to the rogue engine") end
+DeltaSimEngine.Run=function() error("Unexpected call to the rogue engine") end
 function UnitName()return "Elara" end
 local gear={[1]=18490,[2]=22403,[3]=8250,[5]=11726,[10]=15063,[13]=19120,[15]=8259,[16]=17068,[17]=hunter and 17075 or 1168,[18]=hunter and 18482 or 22401}
 local ench={[15]=849,[18]=hunter and 664 or nil}
 function GetInventoryItemID(unit,slot)return gear[slot] end
 function GetInventoryItemLink(unit,slot)if gear[slot] then return mockItem(gear[slot],ench[slot]) end end
 mockBags[0]={mockItem(12082),mockItem(11926),mockItem(11931),mockItem(15062),mockItem(17075)}
-RogueSimDB={talentString="legacy",characters={["Mock-1"]={useEP=true},["Mock-2"]={useEP=true},rogue={snapshot="untouched"}}}
-mockEvent("ADDON_LOADED","RogueSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-SlashCmdList.ROGUESIM("")
+DeltaSimDB={talentString="legacy",characters={["Mock-1"]={useEP=true},["Mock-2"]={useEP=true},rogue={snapshot="untouched"}}}
+mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
+SlashCmdList.DELTASIM("")
 local function finish()
  mockDrain(40000)
  assert(not S.busy and not P.running and not P.lastError and not S.lastDrawError,P.lastError or S.lastDrawError)
 end
 finish()
-assert(S.live and S.auto.started and RogueSimDB.talentString=="legacy" and RogueSimDB.characters.rogue.snapshot=="untouched")
+assert(S.live and S.auto.started and DeltaSimDB.talentString=="legacy" and DeltaSimDB.characters.rogue.snapshot=="untouched")
 assert(not S.sheet.needsTalents and not next(S.sheet.poisons))
 local function near(a,b)assert(math.abs(a-b)<.00001,tostring(a).." vs "..tostring(b)) end
 for slot,id in pairs(gear) do assert(M.fits(db.items[id],slot),id) end
@@ -130,5 +130,5 @@ mockEvent("BANKFRAME_CLOSED");mockDrain()
 assert(not S.loot.bankOpen)
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not S.frame:IsShown())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain()
-SlashCmdList.ROGUESIM("")
+SlashCmdList.DELTASIM("")
 print(token,"17 slots x 3 modes + suffix, bank and combat passed")

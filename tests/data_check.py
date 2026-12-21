@@ -4,15 +4,15 @@ import json,re,os
 from check import runtime
 l=runtime()
 g=l.globals()
-l.execute(Path('RogueSim/Sources.lua').read_text(encoding="utf-8"))
+l.execute(Path('DeltaSim/Sources.lua').read_text(encoding="utf-8"))
 d=json.loads(Path(".ref/forever/assets/database/db.json").read_text(encoding='utf-8'))
-c=g.RogueSimCatalog
-sources=g.RogueSimSources
-l.execute(Path('RogueSim/Release.lua').read_text(encoding="utf-8"))
+c=g.DeltaSimCatalog
+sources=g.DeltaSimSources
+l.execute(Path('DeltaSim/Release.lua').read_text(encoding="utf-8"))
 release=sources.release
 assert release.phases[release.current] and not release.phases[release.unknown]
 assert all(n==release.unknown or release.phases[n] for n in sources.phases.values())
-assert Path('RogueSim/Catalog.lua').read_text(encoding="utf8").split()[4] in Path('RogueSim/Release.lua').read_text(encoding="utf8")
+assert Path('DeltaSim/Catalog.lua').read_text(encoding="utf8").split()[4] in Path('DeltaSim/Release.lua').read_text(encoding="utf8")
 
 items=c['items']
 loaded=set(items.keys())
@@ -34,7 +34,7 @@ for i in d['items']:
     raw=i["scalingOptions"]["0"].get("stats",{})
     for pos,name in [(0,'str'),(1,'agi'),(14,'ap'),(17,'hr'),(18,'cr'),(19,'haste'),(20,'arp')]:
         assert (items[k].stats[name] or 0)==raw.get(str(pos),0),(k,name)
-    a=g.RogueSimItems['items'][k]
+    a=g.DeltaSimItems['items'][k]
     if not a or not a.procs:continue
     for v in i.get("itemEffects",[]):
         ppm=v.get("proc",{}).get("ppm")
@@ -63,7 +63,7 @@ for e in c.enchants.values():
 assert not spells
 assert len(list(sources.costs.keys()))>120
 assert sources.costs[20034] and not sources.costs[20007]
-toc=Path('RogueSim/RogueSim.toc').read_text(encoding="utf-8-sig")
+toc=Path('DeltaSim/DeltaSim.toc').read_text(encoding="utf-8-sig")
 version=re.search(r'## Version: ([\d.]+)',toc)[1]
-assert f'build="{version}"' in Path('RogueSim/Auto.lua').read_text(encoding='utf8')
+assert f'build="{version}"' in Path('DeltaSim/Auto.lua').read_text(encoding='utf8')
 print("WoWSims data verified",len(loaded),"items,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"recipes or finished products")

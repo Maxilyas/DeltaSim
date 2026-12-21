@@ -1,7 +1,7 @@
 -- Combat (0.17): targets, reinforcements and a pause. `token` is set by tests/scenarios.py.
-local S,M,E,db=RogueSim,RogueSimProfiles,RogueSimEngine,RogueSimCatalog
+local S,M,E,db=DeltaSim,DeltaSimProfiles,DeltaSimEngine,DeltaSimCatalog
 local X=S.encounter
-local class=RogueSimClasses.active
+local class=DeltaSimClasses.active
 local kind=token or "ROGUE"
 local N,seed=60,4242
 local function run(i,target,options,duration)
@@ -137,14 +137,14 @@ end
 function GetInventoryItemID(unit,slot) return worn.gear[slot] end
 function GetInventoryItemLink(unit,slot) if worn.gear[slot] then return mockItem(worn.gear[slot],worn.ench[slot]) end end
 mockBags={[0]={}}
-RogueSimDB={duration=180,durationVariation=5,iterations=20,lootAuto=false}
-if kind~="ROGUE" then RogueSimDB.characters={["Mock-1"]={talentString=worn.code}} end
-mockEvent("ADDON_LOADED","RogueSim")
-local d=RogueSimDB
-if kind=="ROGUE" then d.talentString=RogueSimPresets[3].code end
+DeltaSimDB={duration=180,durationVariation=5,iterations=20,lootAuto=false}
+if kind~="ROGUE" then DeltaSimDB.characters={["Mock-1"]={talentString=worn.code}} end
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+if kind=="ROGUE" then d.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-SlashCmdList.ROGUESIM("auto off");mockDrain()
-SlashCmdList.ROGUESIM("boss");mockDrain(40000)
+SlashCmdList.DELTASIM("auto off");mockDrain()
+SlashCmdList.DELTASIM("boss");mockDrain(40000)
 assert(S.tab==5 and S.arena and S.frame:IsShown() and not S.lastDrawError,S.lastDrawError)
 local function texts()
  local t={}
@@ -163,7 +163,7 @@ t.count=2.7;t.addStart=-4;X.normalize(d)
 assert(t.count==2 and t.addStart==0 and not t.addEnd)
 -- A scenario card sets level, armor, duration and target count from the catalog rows.
 X.select(2);S.Draw()
-local boss=RogueSimSources.bosses[10184]
+local boss=DeltaSimSources.bosses[10184]
 assert(t.boss==10184 and t.level==boss[2] and t.armor==boss[4] and d.duration==180 and d.durationVariation==0 and not t.count and not d.followTarget)
 assert(X.label(t):find(boss[1],1,true) and X.label(t):find("1 cible",1,true))
 X.select(4);S.Draw()

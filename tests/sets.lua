@@ -1,5 +1,5 @@
 -- Regression checks at every piece count, on the way up and back down.
-local M,E,S,db=RogueSimProfiles,RogueSimEngine,RogueSim,RogueSimCatalog
+local M,E,S,db=DeltaSimProfiles,DeltaSimEngine,DeltaSim,DeltaSimCatalog
 local function bare(i)
  local b=M.preset(i or 3,false)
  b.gear={[16]=b.gear[16],[17]=b.gear[17]};b.ench={}

@@ -8,7 +8,7 @@ import json,sys
 import modules
 
 HOOK='''
-local F=RogueSimClasses.active.combat.fight
+local F=DeltaSimClasses.active.combat.fight
 local hit,at=F.hit,F.at
 TIMELINE={}
 F.hit=function(self,name,...)
@@ -25,8 +25,8 @@ def main(name,gear,duration,buffed,seed=1,until=60):
     data=json.loads(open("tests/combat_refs.json",encoding="utf-8").read())
     x=[r for r in data if r["Name"]==name and r["GearName"]==gear and r["Duration"]==duration and r["Buffed"]==buffed][0]
     vm=modules.load("HUNTER" if x["Pet"] else "PALADIN");g=vm.globals()
-    M,E=g.RogueSimProfiles,g.RogueSimEngine
-    presets={(b.style,b.tier):i for i,b in g.RogueSimClasses.active.builds.items()}
+    M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     variant=gear not in ("pre","bis")
     b=M.preset(presets[name,"pre" if variant else gear],buffed,"Human")
     if variant:

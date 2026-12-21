@@ -1,4 +1,4 @@
-local S,M,E=RogueSim,RogueSimProfiles,RogueSimEngine
+local S,M,E=DeltaSim,DeltaSimProfiles,DeltaSimEngine
 local a=S.profile()
 assert(a.ap==1265 and a.agility==551)
 assert(a.poisons.mh.kind=="DP" and a.poisons.oh.kind=="IP")
@@ -25,12 +25,12 @@ S.mode=1;S.slot=16
 S.tab=3;clickAt(903,120);assert(M.points(S.sheet.talents)==0)
 clickAt(60,212);assert(M.points(S.sheet.talents)==1)
 clickAt(60,212,"RightButton");assert(M.points(S.sheet.talents)==0)
-for i,preset in ipairs(RogueSimPresets) do
+for i,preset in ipairs(DeltaSimPresets) do
  local z=M.preset(i,true)
  assert(M.points(z.talents)==51 and M.validTalents(z.talents))
- assert(RogueSimCharacter.TalentString(z.talents)==preset.code)
+ assert(DeltaSimCharacter.TalentString(z.talents)==preset.code)
  local p=M.build(z);assert(not p.error and #p.warnings==0)
- for slot,id in pairs(z.gear) do assert(M.fits(RogueSimCatalog.items[id],slot)) end
+ for slot,id in pairs(z.gear) do assert(M.fits(DeltaSimCatalog.items[id],slot)) end
  for slot,id in pairs(z.ench) do assert(M.enchant(z,slot).id==id) end
 end
 local v=M.preset(3,false)
@@ -44,7 +44,7 @@ local r=E.Run(M.build(x),5,7)
 assert(r.abilities.Ambush and r.abilities["Expose Armor"])
 assert(E.Run(M.build(x),5,7).dps==r.dps)
 S.replace(M.preset(3,true))
-RogueSimDB.iterations=10
+DeltaSimDB.iterations=10
 S.simulate(false);assert(S.busy)
 local frames=0
 while advance() do frames=frames+1;assert(frames<5000) end
@@ -55,21 +55,21 @@ S.simulate(false);S.simulate(false);assert(not S.busy)
 S.simulate(false);mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 assert(not S.busy and not S.frame:IsShown());mockCombat=false
 -- An unreadable import must not silently select arbitrary talents.
-SlashCmdList.ROGUESIM("talents auto")
+SlashCmdList.DELTASIM("talents auto")
 assert(S.live.unreadable and S.profile().error)
 S.replace(M.preset(3,true))
 S.simulate(false);while advance() do end
 assert(S.results.dps>0)
-local real=RogueSimPresets[3]
-local t=RogueSimCharacter.ParseTalentString(real.code)
+local real=DeltaSimPresets[3]
+local t=DeltaSimCharacter.ParseTalentString(real.code)
 C_SpecializationInfo={GetTalentInfo=function(q)
- local v=RogueSimData.talentTrees[q.specializationIndex].talents[q.talentIndex]
+ local v=DeltaSimData.talentTrees[q.specializationIndex].talents[q.talentIndex]
  return {tier=v.row+1,column=v.col+1,rank=t[v.key] or 0}
 end}
-S.read();assert(RogueSimCharacter.TalentString(S.live.talents)==real.code)
+S.read();assert(DeltaSimCharacter.TalentString(S.live.talents)==real.code)
 C_SpecializationInfo=nil
 local nodes,rank={},{}
-for j,tree in ipairs(RogueSimData.talentTrees) do
+for j,tree in ipairs(DeltaSimData.talentTrees) do
  local id=j+1186;nodes[id]={}
  for _,v in ipairs(tree.talents) do
   table.insert(nodes[id],v.def);rank[v.def]=t[v.key] or 0
@@ -79,7 +79,7 @@ C_Traits={GetConfigIDByTreeID=function(id)return id end,GetConfigInfo=function(i
  GetTreeNodes=function(id)return nodes[id] end,
  GetNodeInfo=function(_,id)return {activeRank=rank[id],activeEntry={entryID=id}} end,
  GetEntryInfo=function(_,id)return {definitionID=id} end}
-S.read();assert(RogueSimCharacter.TalentString(S.live.talents)==real.code)
+S.read();assert(DeltaSimCharacter.TalentString(S.live.talents)==real.code)
 S.open();S.tab=4
 clickAt(282,123);S.read()
 assert(not next(S.profile().buffs) and not next(S.sheet.stones) and not next(S.sheet.poisons) and not next(S.sheet.consumes))
@@ -91,10 +91,10 @@ clickAt(154,595);assert(S.tab==1 and S.mode==4 and S.slot==16)
 clickAt(569,78)
 for j=1,4 do S.buffPage=j;S.Draw() end
 S.buffPage=1
-SlashCmdList.ROGUESIM("poison mh auto")
+SlashCmdList.DELTASIM("poison mh auto")
 C_PaperDollInfo={GetTemporaryEnchantmentInfo=function(slot)return {enchantID=slot==16 and 627 or 625} end}
 S.read();assert(S.live.poisons.mh.kind=="DP")
-assert(not M.validTalents(RogueSimCharacter.ParseTalentString("999")))
+assert(not M.validTalents(DeltaSimCharacter.ParseTalentString("999")))
 assert(not M.validTalents({AdrenalineRush=1}))
 C_Traits=nil;C_PaperDollInfo=nil
 S.state.talentString=real.code;S.restore()
