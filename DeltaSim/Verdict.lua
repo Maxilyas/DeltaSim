@@ -133,7 +133,7 @@ function V.current(item,env)
  return V.of(item,item.result or S.auto and S.auto.cached(item.key),env)
 end
 
--- Text for a verdict. The keys are in Texts.lua.
+-- Text for a verdict, with the words of the Essentiel view. The keys are in Texts.lua.
 local scored={gain=true,loss=true,equal=true,partial=true}
 function V.label(v)
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
@@ -214,7 +214,7 @@ function V.command(arg)
  local item=id and S.loot.parse(arg:find("item:",1,true) and arg or "item:"..id)
  if not item then say(arg=="" and T("command.verdict") or T("command.verdictUnknown"));return end
  local function report()
-  for _,line in ipairs(V.lines(item,V.current(item),true)) do say(line) end
+  for _,line in ipairs(V.lines(item,V.current(item),true)) do print(line) end
  end
  local _,_,blocked=S.method()
  if blocked or S.busy then report();return end
