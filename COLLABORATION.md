@@ -13,7 +13,8 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 | F5 · Voleur du niveau 1 au 59 | Claude | [PR 12](https://github.com/Maxilyas/DeltaSim/pull/12) · [Rapport](docs/F5.md) |
 | F6 · Chasseur et Paladin | Claude | [PR 13](https://github.com/Maxilyas/DeltaSim/pull/13) · [Rapport](docs/F6.md) |
 | Fenêtre de progression, objets de leveling, 0.19.0 | Claude | [PR 14](https://github.com/Maxilyas/DeltaSim/pull/14) |
-| Récompenses de quête, 0.20.0 | Claude | [Rapport](docs/QUETES.md) |
+| Récompenses de quête, 0.20.0 | Claude | [PR 15](https://github.com/Maxilyas/DeltaSim/pull/15) · [Rapport](docs/QUETES.md) |
+| Pièces à porter, 0.21.0 | Claude | [Rapport](docs/RAPPELS.md) |
 
 Depuis le 21 décembre 2026, Claude a repris l’ensemble des responsabilités. [Le relais](docs/RELAIS.md) garde le point de départ et les critères.
 

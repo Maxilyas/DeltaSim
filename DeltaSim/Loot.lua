@@ -28,6 +28,7 @@ function L.invalidate()
  for _,list in ipairs({L.bags,L.bank,L.recent}) do for _,v in ipairs(list) do v.result=nil end end
  for _,r in ipairs(L.rolls) do if r.item then r.item.result=nil end end
  if S.quests then S.quests.invalidate() end
+ if S.reminders then S.reminders.invalidate() end
  if L.active and S.paintRoll then S.paintRoll(nil) end
 end
 function L.parse(link,title)
@@ -95,6 +96,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
   end
  end
  if S.planner then S.planner.inventory(list,bank) end
+ if bank and S.reminders then S.reminders.remember(list) end
  if bank then L.bank=list;L.bankWaiting=waiting else L.bags=list;L.waiting=waiting end
  if L.source==(bank and 3 or 1) and not found then stopItem(L.pick);L.pick=nil end
  if not yieldScan and S.auto then S.auto.collect() end

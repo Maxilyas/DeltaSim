@@ -27,6 +27,7 @@ local function useful(r,slot)
  -- A weapon can hit harder and cost a stat. That trade-off is worth showing, named as such.
  return r.direction=="gain" and fights or r.open=="mixed" and harder
 end
+W.useful=useful
 local function faction()
  local f=UnitFactionGroup and UnitFactionGroup("player")
  return f=="Alliance" and 1 or f=="Horde" and 2 or nil

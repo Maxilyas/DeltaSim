@@ -5,6 +5,7 @@ local pools,counts={},{}
 -- Each extra window keeps its own reusable regions.
 local rollSet={pools={},counts={}}
 local questSet={pools={},counts={}}
+local remindSet={pools={},counts={}}
 local function rgb(hex)
  return tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255
 end
@@ -354,6 +355,27 @@ local function renderQuest(entries)
   else f:SetPoint("LEFT",UIParent,"LEFT",420,40) end
  end
  show(questSet,S.questLayout(entries),w,h)
+end
+-- Under the place of the group loot window, so that both can be open.
+local function renderReminder(rows)
+ local w,h=S.reminders.width,S.reminders.height(#rows)
+ local f=S.reminderFrame
+ if not f then
+  f=window(remindSet,"DeltaSimReminderWindow",w,h)
+  S.reminderFrame=f
+  f:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-60,-445)
+ end
+ f:SetSize(w,h)
+ show(remindSet,S.reminderLayout(rows),w,h)
+end
+function S.paintReminder(rows)
+ if not rows then if S.reminderFrame then S.reminderFrame:Hide() end;return end
+ local ok,err=pcall(renderReminder,rows)
+ if not ok then
+  if S.reminderFrame then S.reminderFrame:Hide() end
+  if S.reminderError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
+ end
+ S.reminderError=err
 end
 function S.paintQuest(entries)
  if not entries then if S.questFrame then S.questFrame:Hide() end;return end
