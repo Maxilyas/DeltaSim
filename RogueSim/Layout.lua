@@ -1072,7 +1072,8 @@ function S.layout(recovering)
  end
  if S.tab==8 then
   local p=S.planner
-  if p.running and p.total>0 then box(22,635,max(1,math.floor(988*p.done/p.total)),2,teal) end
+  -- Tenue has a growing candidate count and a separate finalist progress bar.
+  if p.running and p.mode~=6 and p.total>0 then box(22,635,max(1,math.floor(988*p.done/p.total)),2,teal) end
   local mode=p.mode==6 and "Tenues" or (p.mode==3 or p.mode==4 or p.deep) and "Toutes les options" or "Sélection rapide"
   local count=p.candidates or 0
   txt(22,640,523,24,S.message or p.message or "Lance l’analyse pour classer les améliorations.",teal,14)

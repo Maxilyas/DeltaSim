@@ -44,7 +44,7 @@ local meter={available=true,sessions={},calls=0,inCombat=0}
 local function called() meter.calls=meter.calls+1;if mockCombat then meter.inCombat=meter.inCombat+1 end end
 Enum.DamageMeterType={DamageDone=0,Dps=1,HealingDone=2,Hps=3,Absorbs=4,Interrupts=5,Dispels=6,DamageTaken=7}
 local function find(id)
- for _,s in ipairs(meter.sessions) do if s.id==id then return s end end
+ for _,s in ipairs(meter.sessions) do if not secrets[s] and not secrets[s.id] and s.id==id then return s end end
  error("session inconnue")
 end
 C_DamageMeter={
@@ -52,7 +52,7 @@ C_DamageMeter={
  GetAvailableCombatSessions=function()
   called()
   local out={}
-  for _,s in ipairs(meter.sessions) do out[#out+1]={sessionID=s.id,name=s.name,durationSeconds=s.listed} end
+  for _,s in ipairs(meter.sessions) do out[#out+1]=secrets[s] and s or {sessionID=s.id,name=s.name,durationSeconds=s.listed} end
   return out
  end,
  GetCombatSessionFromID=function(id,kind)
@@ -65,7 +65,7 @@ C_DamageMeter={
   called();assert(kind==0 and guid~=nil)
   if mockCombat then return secret() end
   for _,src in ipairs(find(id).sources) do
-   if src.guid==guid then return {combatSpells=src.spells,maxAmount=0,totalAmount=src.totalAmount} end
+   if not secrets[src] and src.guid==guid then return {combatSpells=src.spells,maxAmount=0,totalAmount=src.totalAmount} end
   end
   error("source inconnue")
  end,
@@ -250,6 +250,34 @@ R.dps="300";R.seconds="1200";R.manual();R.compare();mockDrain(40000);assert(S.st
 table.insert(S.state.reviews,1,{at=1,dps=10,total=50,duration=5,label="Court",spells={}})
 R.choose(1);R.compare()
 assert(not S.busy and R.error:find("Durée hors simulation",1,true))
+
+-- A hidden source or spell can coexist with a readable player total.
+-- A pet may be listed on its own or already counted by the meter. Never add it twice.
+local extras=session(81,50,40000,{{spellID=75,totalAmount=30000},secret(),{spellID=secret(),totalAmount=500}})
+table.insert(extras.sources,1,secret())
+if kind=="HUNTER" then
+ table.insert(extras.sources,1,{isLocalPlayer=false,name="Familier isolé",totalAmount=10000,
+  sourceGUID="Pet-111",spells={{spellID=17253,totalAmount=10000}}})
+end
+local imported=R.import(true)
+assert(imported and imported.dps==800 and imported.spells[75]==30000 and not imported.spells[17253])
+assert(misuse==0)
+draw()
+if kind=="HUNTER" then
+ assert(texts():find("Familier",1,true))
+ assert(not table.concat(serialize(RogueSimDB),"\n"):find("Pet-111",1,true))
+end
+-- A session with a protected ID cannot safely be sorted against older sessions.
+local bad=session(82,50,40000)
+bad.id=secret()
+local last=h[1]
+assert(not R.import(false) and h[1]==last and R.error:find("illisible",1,true))
+assert(R.import(true)==last and R.error:find("illisible",1,true))
+assert(misuse==0)
+table.remove(meter.sessions)
+table.insert(meter.sessions,secret())
+assert(not R.import(false) and h[1]==last and R.error:find("illisible",1,true))
+assert(misuse==0)
 
 -- Erase needs a confirmation and only clears this character's local rows.
 draw()

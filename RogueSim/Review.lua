@@ -53,8 +53,10 @@ local function collect(source,details,seconds)
  local row=makeRow(number(source.totalAmount),seconds)
  if not row then return end
  for _,s in ipairs(safe(details and details.combatSpells) or {}) do
-  local id,total=number(s.spellID),number(s.totalAmount)
-  if id and total and total>0 then row.spells[id]=(row.spells[id] or 0)+total end
+  if safe(s) then
+   local id,total=number(s.spellID),number(s.totalAmount)
+   if id and total and total>0 then row.spells[id]=(row.spells[id] or 0)+total end
+  end
  end
  return row
 end
@@ -64,7 +66,7 @@ local function fetch(id,seconds)
  local session=query(api.GetCombatSessionFromID,id,kind)
  if not session then return end
  for _,src in ipairs(safe(session.combatSources) or {}) do
-  if safe(src.isLocalPlayer) then
+  if safe(src) and safe(src.isLocalPlayer) then
    local guid=safe(src.sourceGUID) or query(UnitGUID,"player")
    local details=guid and query(api.GetCombatSessionSourceFromID,id,kind,guid,number(src.sourceCreatureID))
    return collect(src,details,number(session.durationSeconds) or seconds)
@@ -76,16 +78,21 @@ local function readMeter(manual)
  if not api or query(api.IsDamageMeterAvailable)==false then return nil,"Compteur Blizzard indisponible." end
  local sessions=query(api.GetAvailableCombatSessions)
  if not sessions then return nil,"Aucune session accessible hors combat." end
- local candidates={}
+ local candidates,hidden={}
  for _,s in ipairs(sessions) do
-  local id=number(s.sessionID)
-  if id then candidates[#candidates+1]={id=id,seconds=number(s.durationSeconds)} end
+  local id=safe(s) and number(s.sessionID)
+  if id then
+   candidates[#candidates+1]={id=id,seconds=number(s.durationSeconds)}
+  else
+   -- Unknown ordering. Never pair an older session with the latest pull automatically.
+   if not manual then return nil,unreadable end
+   hidden=unreadable
+  end
  end
  table.sort(candidates,function(a,b)return a.id>b.id end)
  -- Saved rows keep their session signature, so a reload cannot store one twice.
  prior={}
  for _,old in ipairs(history()) do if old.source then prior[old.source]=old end end
- local hidden
  for _,entry in ipairs(candidates) do
   local id=entry.id
   local r=fetch(id,entry.seconds)
@@ -279,6 +286,9 @@ function R.view(u)
    txt(420,479,563,27,fmt("%+.1f DPS   ·   %d simulations   ·   dispersion %.1f",r.dps-r.model,r.n,r.sd),muted,13,"RIGHT")
   end
   txt(320,514,664,26,r.warn or r.advice or "Vérifie les buffs, le temps de contact et les cibles avant de comparer.",gold,13)
+  if S.class.key=="HUNTER" and r.source then
+   txt(320,537,664,21,"Familier · le total du joueur est repris tel quel, sans ajouter les dégâts listés à part.",muted,12)
+  end
   btn(759,558,228,40,S.busy and "Arrêter" or "Simuler ce combat",function() if S.busy then S.stop() else R.compare() end end,"main")
  end
  if R.error then txt(320,566,426,27,R.error,"FF948B",12);u.hit(320,566,426,27,nil,R.error) end
