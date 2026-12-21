@@ -173,9 +173,13 @@ end
 -- True for a link the client calls equippable. Bags, ammunition, shirts and tabards never count.
 local ignored={INVTYPE_BAG=true,INVTYPE_QUIVER=true,INVTYPE_AMMO=true,INVTYPE_TABARD=true,INVTYPE_BODY=true,INVTYPE_NON_EQUIP_IGNORE=true}
 function F.equippable(link)
+ local instant=C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
  local get=C_Item and C_Item.GetItemInfo or GetItemInfo
- if type(get)~="function" then return false end
- local ok,_,_,_,_,_,_,_,_,where=pcall(get,link)
+ local ok,where,_
+ -- The instant form needs no item data. The other one answers once the item is loaded.
+ if type(instant)=="function" then ok,_,_,_,where=pcall(instant,link)
+ elseif type(get)=="function" then ok,_,_,_,_,_,_,_,_,where=pcall(get,link)
+ else return false end
  if not ok or type(where)~="string" or (issecretvalue and issecretvalue(where)) then return false end
  return where:find("^INVTYPE_")~=nil and not ignored[where]
 end
@@ -211,7 +215,7 @@ function F.row(base,before,item,slot)
   row.direction,row.open=F.direction(row.list)
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]
-  if heavy and not proven(base,heavy) then row.armor,row.direction,row.open=heavy,nil,"armor" end
+  if heavy and not item.proven and not proven(base,heavy) then row.armor,row.direction,row.open=heavy,nil,"armor" end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
  end
  return row

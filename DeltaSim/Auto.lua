@@ -50,6 +50,8 @@ local function itemLink(t,data,info)
   return C_Container.GetContainerItemLink(args[1],args[2])
  elseif k=="GetLootRollItem" and GetLootRollItemLink then return GetLootRollItemLink(args[1])
  elseif k=="GetLootItem" and GetLootSlotLink then return GetLootSlotLink(args[1])
+ elseif k=="GetQuestItem" and GetQuestItemLink then return GetQuestItemLink(args[1],args[2])
+ elseif k=="GetQuestLogItem" and GetQuestLogItemLink then return GetQuestLogItemLink(args[1],args[2],args[3])
  elseif k=="GetHyperlink" then return args[1] end
 end
 -- Keep bag scans short. Spend extra iterations only while a noisy result
@@ -268,7 +270,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build="0.19.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build="0.20.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
 end

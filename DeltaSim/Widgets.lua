@@ -2,7 +2,9 @@
 local S=DeltaSim
 local W,H=1032,694
 local pools,counts={},{}
-local rollPools,rollCounts={},{}
+-- Each extra window keeps its own reusable regions.
+local rollSet={pools={},counts={}}
+local questSet={pools={},counts={}}
 local function rgb(hex)
  return tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255
 end
@@ -218,7 +220,7 @@ local function create(k,f)
 end
 local function region(k,x,y,w,h,popup)
  local f,sizes,regions=S.frame,counts,pools
- if popup then f,sizes,regions=S.rollFrame,rollCounts,rollPools end
+ if popup then f,sizes,regions=popup.frame,popup.counts,popup.pools end
  local n=(sizes[k] or 0)+1;sizes[k]=n
  regions[k]=regions[k] or {}
  local v=regions[k][n] or create(k,f);regions[k][n]=v
@@ -302,24 +304,31 @@ function S.open()
  S.frame:Show();S.Draw()
 end
 
--- A separate movable window keeps the game's own group loot UI accessible.
-local function renderRoll(roll)
- local f=S.rollFrame
- if not f then
-  f=CreateFrame("Frame","DeltaSimLootWindow",UIParent)
-  S.rollFrame=f
-  f:SetFrameStrata("DIALOG");f:SetSize(428,268)
-  f:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-60,-165)
-  f:SetClampedToScreen(true);f:SetMovable(true);f:EnableMouse(true)
-  f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart",function(self) self:StartMoving() end)
-  f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
- end
- f:SetScale(math.min(1,(UIParent:GetWidth()-14)/428,(UIParent:GetHeight()-14)/268))
- rollCounts={}
- for _,v in ipairs(S.rollLayout(roll)) do widget(v,true) end
- for k,p in pairs(rollPools) do for j=(rollCounts[k] or 0)+1,#p do p[j]:Hide() end end
+-- Separate movable windows keep the game's own loot and quest windows accessible.
+local function window(set,name,w,h)
+ local f=CreateFrame("Frame",name,UIParent)
+ set.frame=f
+ f:SetFrameStrata("DIALOG");f:SetSize(w,h)
+ f:SetClampedToScreen(true);f:SetMovable(true);f:EnableMouse(true)
+ f:RegisterForDrag("LeftButton")
+ f:SetScript("OnDragStart",function(self) self.moved=true;self:StartMoving() end)
+ f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
+ return f
+end
+local function show(set,commands,w,h)
+ local f=set.frame
+ f:SetScale(math.min(1,(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h))
+ set.counts={}
+ for _,v in ipairs(commands) do widget(v,set) end
+ for k,p in pairs(set.pools) do for j=(set.counts[k] or 0)+1,#p do p[j]:Hide() end end
  f:Show()
+end
+local function renderRoll(roll)
+ if not S.rollFrame then
+  S.rollFrame=window(rollSet,"DeltaSimLootWindow",428,268)
+  S.rollFrame:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-60,-165)
+ end
+ show(rollSet,S.rollLayout(roll),428,268)
 end
 function S.paintRoll(roll)
  if not roll then if S.rollFrame then S.rollFrame:Hide() end;return end
@@ -329,4 +338,29 @@ function S.paintRoll(roll)
   if S.rollError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
  end
  S.rollError=err
+end
+-- Beside the quest window of the game until the player moves it.
+local function renderQuest(entries)
+ local w,h=S.quests.width,S.quests.height(#entries)
+ local f=S.questFrame or window(questSet,"DeltaSimQuestWindow",w,h)
+ S.questFrame=f
+ f:SetSize(w,h)
+ if not f.moved then
+  f:ClearAllPoints()
+  -- The client shows the portrait of some quests on that same side.
+  local function open(frame) return frame and frame.IsShown and frame:IsShown() end
+  local beside=open(QuestFrame) and (open(QuestModelScene) and QuestModelScene or QuestFrame)
+  if beside then f:SetPoint("TOPLEFT",beside,"TOPRIGHT",8,-12)
+  else f:SetPoint("LEFT",UIParent,"LEFT",420,40) end
+ end
+ show(questSet,S.questLayout(entries),w,h)
+end
+function S.paintQuest(entries)
+ if not entries then if S.questFrame then S.questFrame:Hide() end;return end
+ local ok,err=pcall(renderQuest,entries)
+ if not ok then
+  if S.questFrame then S.questFrame:Hide() end
+  if S.questError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
+ end
+ S.questError=err
 end

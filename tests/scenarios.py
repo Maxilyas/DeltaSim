@@ -5,7 +5,7 @@ import modules,ui
 # The sheet never equips, buys, rolls, sends or reads the combat log.
 FORBIDDEN=("EquipItemByName","EquipCursorItem","PickupContainerItem","UseContainerItem","PickupInventoryItem","UseInventoryItem",
     "AutoEquipCursorItem","C_EquipmentSet","RollOnLoot","ConfirmLootRoll","BuyMerchantItem","PlaceAuctionBid","PlaceBid","SellCursorItem",
-    "DeleteCursorItem","SendAddonMessage","SendChatMessage","COMBAT_LOG_EVENT","CombatLogGetCurrentEventInfo")
+    "DeleteCursorItem","GetQuestReward","CompleteQuest","AcceptQuest","DeclineQuest","ConfirmAcceptQuest","CloseQuest","SendAddonMessage","SendChatMessage","COMBAT_LOG_EVENT","CombatLogGetCurrentEventInfo")
 
 def static_scan():
     files=["DeltaSim/"+f for f in ui.read("DeltaSim/DeltaSim.toc").splitlines() if f.endswith(".lua")]

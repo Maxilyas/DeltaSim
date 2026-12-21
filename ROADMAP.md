@@ -12,6 +12,9 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.17 | Combat multicible et profils de boss | Monocible inchangé, cible secondaire, limites par sort, phases et indisponibilité |
 | 0.18 | Bilan de combat local, comparaison avec la simulation et pistes de progression | Hors combat uniquement, pas de données de groupe conservées, traitement explicite des données indisponibles |
 | 0.19 | Affichage Essentiel et progression du niveau 1 au niveau 60 | Même résultat dans les deux affichages, aucun DPS sans référence, sauvegarde 0.18.2 conservée |
+| 0.20 | Récompenses de quête au choix | Aucune action sur la quête, pièces non lues signalées, ordre seulement s’il est défendable |
+| 0.21 | Améliorations oubliées à la montée de niveau | Après un retour de jeu sur la 0.19 et la 0.20 |
+| 0.22 | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
 | Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
 Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence sont de 0,30 % pour le Voleur et 0,50 % pour le Chasseur et le Paladin. Ce sont des cibles de travail. Comparer également les écarts **entre pièces** en DPS et la fiabilité des petits gains. Une moyenne ne suffit pas pour garantir un verdict en jeu. Ne pas ajouter de coefficient arbitraire pour faire passer un test.
@@ -249,3 +252,10 @@ L’objectif du joueur devient « Cette pièce améliore-t-elle mon personnage m
 - **Tests.** `tests/display.py` passe de 2 min 30 à 40 s et l’audit de `tests/ui.py` de 85 à 38 s, avec le même rapport. Rendu possible hors de Windows avec Selawik.
 
 Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats régénérés sont identiques, valeur par valeur. `DeltaSim-0.19.0.zip` contient 102 fichiers identiques aux sources, SHA-256 `e0eaa6684d6afffa6d76dfee0fc8889c17d1009a62d38acb2f227da65e67aa7c`. La vérification sur le client Forever reste à faire.
+
+### 21 décembre 2026 • 0.20.0, récompenses de quête
+
+- **Fenêtre de choix.** Les objets au choix sont comparés à côté du donneur de quête, avec la même lecture que l’infobulle. [Règles et limites](docs/QUETES.md).
+- **Code d’interface du client.** Le dépôt public de l’interface de Forever 1.60.1 a servi à vérifier les appels de quête, puis les 79 fonctions et 31 événements déjà utilisés. Tous existent. `tests/client_api.py` garde ce contrôle.
+- **Portrait de quête.** Le client affiche certains personnages à droite de la fenêtre de quête. La comparaison se place alors après ce portrait.
+- **Couleurs en majuscules.** Le rendu hors jeu ne reconnaît que les codes en minuscules. Garder cette forme dans les textes colorés.
