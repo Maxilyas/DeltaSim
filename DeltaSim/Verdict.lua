@@ -64,9 +64,45 @@ function V.row(r,row,env)
  return v
 end
 local headline={"delta","margin","samples","base","value","percent","direction","settled","cause"}
+local rank={pending=1,stopped=2,unavailable=3,missing=4,unusable=5}
+-- Below level 60: what the items alone say. No unit, no number that sums them up.
+-- plan comes from Facts.plan. required is the level the client asks, when it is known.
+local function factual(item,plan,required)
+ local out={id=item.id,key=item.key,method="facts",partial=false,rows={},reasons={},warnings={},level=plan.level,required=required}
+ local locked=required~=nil and plan.level~=nil and required>plan.level
+ local first
+ for j,row in ipairs(plan.rows) do
+  local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},old={id=row.old}}
+  if row.error then refuse(v,row.code or "equip",row.error)
+  else
+   v.facts,v.direction,v.open=row.list,row.direction,row.open
+   v.enchant,v.enchantId,v.sets=clean(row.enchantName),row.ench,row.setChanges
+   if locked then
+    v.status,v.cause="unusable","level_item"
+    add(v.reasons,T("reason.level_item",required,plan.level))
+   else
+    v.status,v.partial="partial",true
+    add(v.warnings,T("fact.limit"))
+    if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
+   end
+   for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
+   if #row.list==0 then add(v.reasons,T("fact.none")) end
+   first=first or v
+  end
+  out.rows[j]=v
+  for _,text in ipairs(v.warnings) do add(out.warnings,text) end
+ end
+ for _,v in ipairs(out.rows) do
+  if not first or not first.facts and (rank[v.status] or 6)<(rank[first.status] or 6) then first=v end
+ end
+ out.slot,out.status,out.partial,out.direction,out.open,out.cause=first.slot,first.status,first.partial,first.direction,first.open,first.cause
+ for _,text in ipairs(first.reasons) do add(out.reasons,text) end
+ return out
+end
 -- item is an entry from Loot.parse. r is its plan, or nil before any calculation.
 -- env.unavailable={code=,text=} when the method refuses this character.
-function V.item(item,r,env)
+function V.item(item,r,env,required)
+ if r and r.facts then return factual(item,r.facts,required) end
  local out={id=item.id,key=item.key,method=env.method,unit=env.unit,partial=false,rows={},reasons={},warnings={},
   context=env.context,profile=env.profile}
  local function all(code,text)
@@ -98,7 +134,6 @@ function V.item(item,r,env)
  end
  -- No slot has a number. Waiting wins over a refusal, and a refusal that a later
  -- reading could lift wins over an item that cannot be worn.
- local rank={pending=1,stopped=2,unavailable=3,missing=4,unusable=5}
  local first
  for _,v in ipairs(out.rows) do
   if not first or (rank[v.status] or 6)<(rank[first.status] or 6) then first=v end
@@ -118,11 +153,13 @@ end
 -- Session readers. They gather the current method, context and cached result.
 function V.env()
  local method,unit,blocked=S.method()
+ -- A plan that carries item facts answers below level 60. Until it exists, the item waits.
+ if S.facts.available() then blocked=nil end
  return {method=method,unit=unit,unavailable=blocked,context=S.context.current(),profile=S.ep and S.ep.profile().name or nil}
 end
 -- V.of reads exactly the plan it is given, nil meaning that nothing is known yet.
 function V.of(item,r,env)
- local v=V.item(item,r,env or V.env())
+ local v=V.item(item,r,env or V.env(),r and r.facts and S.facts.required(item) or nil)
  if not r and v.status=="pending" and DeltaSimDB and not DeltaSimDB.lootAuto then
   v.cause="auto_off";add(v.reasons,T("reason.auto_off"))
  end
@@ -136,6 +173,10 @@ end
 -- Text for a verdict, with the words of the Essentiel view. The keys are in Texts.lua.
 local scored={gain=true,loss=true,equal=true,partial=true}
 function V.label(v)
+ if v.method=="facts" and v.facts then
+  if v.cause=="level_item" then return T("fact.later") end
+  return T("fact."..(v.direction or v.open or "mixed"))
+ end
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end
 local function comma(text) return (text:gsub("%.",",")) end
@@ -163,11 +204,47 @@ local function detail(out,v)
  for _,line in ipairs(v.mobs or {}) do quiet(line) end
  for _,line in ipairs(v.sets or {}) do out[#out+1]=line end
 end
+-- Stat differences of one slot, three to a line, colored by sign.
+local shade={gain="00ff00",loss="ff3333",equal="9cb2ca"}
+local function factLines(out,v,expand)
+ local parts={}
+ for _,fact in ipairs(v.facts) do
+  local color=(fact.neutral or not fact.delta) and "9cb2ca" or fact.delta>0 and "00ff00" or "ff3333"
+  parts[#parts+1]="|cff"..color..S.facts.text(fact).."|r"
+ end
+ for i=1,#parts,3 do out[#out+1]=table.concat(parts,"   ",i,math.min(i+2,#parts)) end
+ if v.cause=="level_item" then out[#out+1]="|cffb3a3ff"..v.reasons[1].."|r" end
+ if expand then
+  if v.enchant then out[#out+1]="|cff9cb2ca"..T("fact.enchant",v.enchant).."|r" end
+  for _,line in ipairs(v.sets or {}) do out[#out+1]=line end
+  for _,text in ipairs(v.warnings) do out[#out+1]="|cfff1c575"..text.."|r" end
+ end
+end
+local function factTitle(v)
+ local color=v.cause=="level_item" and "b3a3ff" or shade[v.direction] or "f1c575"
+ return "|cff"..color..V.label(v).."|r"
+end
 -- Short form: verdict, difference and slot. With expand: reasons, limits and context.
 function V.lines(item,verdict,expand)
  local title="|cff54f2dcDeltaSim|r   ·   "
  local slots=M.slotNames
  local out={}
+ if verdict.method=="facts" then
+  local favorite=verdict.favorite and "   |cffffd27a"..T("tip.favorite").."|r" or ""
+  local rows=verdict.rows
+  if #rows<2 then
+   local v=rows[1]
+   out[1]=title..(v.facts and factTitle(v) or "|cff"..tint[v.status]..V.label(v).."|r").."   ·   "..slots[v.slot]..favorite
+   if v.facts then factLines(out,v,expand) else for _,text in ipairs(v.reasons) do out[#out+1]="|cffb3a3ff"..text.."|r" end end
+  else
+   out[1]=title..T("fact.title")..favorite
+   for _,v in ipairs(rows) do
+    out[#out+1]="|cffbfcde0"..slots[v.slot].."|r    "..(v.facts and factTitle(v) or "|cffb3a3ff"..(v.reasons[1] or V.label(v)).."|r")
+    if v.facts then factLines(out,v,expand) end
+   end
+  end
+  return out
+ end
  local rows=verdict.rows
  local numbers=verdict.delta~=nil
  local favorite=verdict.favorite and "   |cffffd27a"..T("tip.favorite").."|r" or ""

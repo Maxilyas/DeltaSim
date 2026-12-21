@@ -113,7 +113,8 @@ function D.command(cmd,arg)
 end
 
 -- Named fights reuse the scenario presets of the Combat tab, so both stay in step.
--- Applying one changes the encounter only. Preparation is never touched here.
+-- Applying one changes the encounter only: length, target level and the armor of a
+-- creature of that level (DeltaSimCreatures). Preparation is never touched here.
 local X={list={{key="solo",preset=3},{key="dungeon",preset=2},{key="raid",preset=1},{key="custom"}}}
 S.context=X
 local aliases={solo="solo",donjon="dungeon",dungeon="dungeon",raid="raid"}
@@ -196,8 +197,11 @@ function X.apply(name)
  keep(DeltaSimDB)
  for _,def in ipairs(X.list) do
   if def.key==key then
+   local level=preset(def)[3]
+   local creature=DeltaSimCreatures and DeltaSimCreatures[level]
+   if creature then DeltaSimDB.target.armor=creature.armor end
    S.insights.preset(def.preset)
-   S.message=T("context.applied",T("context."..key))
+   S.message=T("context.applied",T("context."..key),level)
    return true,S.message
   end
  end

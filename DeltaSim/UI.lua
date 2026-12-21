@@ -122,7 +122,8 @@ local function characterSheet(live,state)
  z.warnings=nil;z.pendingLinks=nil;z.name=live.name
  z.unreadable=nil
  if RS.ep and not RS.mana then return z end
- M.prepareRaid(z,true,state)
+ -- Raid preparation is the default of a level-60 sheet only. A leveling sheet keeps what was read.
+ if live.level==60 then M.prepareRaid(z,true,state) end
  if live.unreadable or not next(live.talents) then z.needsTalents=true end
  return z
 end
@@ -167,6 +168,8 @@ function RS.read(reset)
   if not RS.mana and saved[k] then state[k]=saved[k];saved[k]=nil end
  end
  local live=M.live(state)
+ -- PLAYER_LEVEL_UP can arrive before the unit reports its new level.
+ if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
  if RS.mana then
   RS.mana.migrate(state.sheet,live)
   for _,v in ipairs(state.saved or {}) do RS.mana.migrate(v,live) end
@@ -191,7 +194,9 @@ function RS.read(reset)
  end
  state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents)}
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
- RS.changed(reset and (RS.ep and "Équipement porté rétabli." or "Personnage relu et préparation de raid rétablie.") or nil)
+ -- The single sheet belongs to the character and follows its level.
+ state.sheet.level=live.level
+ RS.changed(reset and (RS.ep and "Équipement porté rétabli." or live.level~=60 and RS.text("level.read") or "Personnage relu et préparation de raid rétablie.") or nil)
  return true
 end
 function RS.toggleMode(use)
@@ -406,6 +411,7 @@ events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:RegisterEvent("UNIT_INVENTORY_CHANGED")
 events:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 events:RegisterEvent("PLAYER_TALENT_UPDATE")
+events:RegisterEvent("PLAYER_LEVEL_UP")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent",function(self,e,name)
@@ -427,6 +433,9 @@ events:SetScript("OnEvent",function(self,e,name)
   if RS.frame and RS.frame:IsShown() then RS.frame:Hide() end
  elseif (e=="PLAYER_EQUIPMENT_CHANGED" or e=="PLAYER_TALENT_UPDATE") and RS.live then
   RS.stale=true;RS.changed("Équipement modifié. Relis le personnage avant de simuler.")
+ elseif e=="PLAYER_LEVEL_UP" then
+  if type(name)=="number" and not (issecretvalue and issecretvalue(name)) then RS.knownLevel=name end
+  if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
  elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or C.enchantsChanged(RS.live)) then RS.read();RS.stale=nil end
  if RS.stale and not combat() then RS.read();RS.stale=nil end
  redraw()
