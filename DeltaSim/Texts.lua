@@ -164,6 +164,7 @@ local T={
  ["fact.heavy3"]="Armure en mailles : vérifie que ton personnage peut la porter à ce niveau.",
  ["fact.heavy4"]="Armure en plaques : vérifie que ton personnage peut la porter à ce niveau.",
  ["fact.later"]="Utilisable plus tard",
+ ["fact.plain"]="Enchantement porté non compté des deux côtés.",
  ["fact.none"]="Aucun écart de statistiques.",
  ["fact.limit"]="Avant le niveau 60, DeltaSim compare les statistiques sans simuler de combat.",
  ["fact.requiredUnknown"]="Niveau requis non lu.",

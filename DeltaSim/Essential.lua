@@ -134,7 +134,7 @@ local function present(row,required,reach)
  if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
  elseif reach then view.label,view.tone=T("view.reach",reach),"later"
  else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
- if row.open=="armor" then view.note=row.warnings[1] end
+ if row.open=="armor" or row.plain then view.note=row.warnings[1] end
  if #view.cells==0 then view.note=T("fact.none") end
 end
 local function wornLevel(slot) return (db.items[S.live.gear[slot]] or {}).ilvl or 0 end

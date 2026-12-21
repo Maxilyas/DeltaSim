@@ -189,10 +189,19 @@ end
 -- One slot, from the totals of the worn equipment and at the worn enchant.
 function F.row(base,before,item,slot)
  local trial,err,code=S.loot.trial(base,item,slot)
+ local plain
+ -- An enchant that is not in the data, or that cannot move to this piece, would hide everything
+ -- else. Leave it out of both sides and say so. At level 60 the simulation still refuses.
+ if code=="enchant_unknown" or code=="enchant" then
+  local bare=M.copy(base)
+  bare.ench[slot]=nil
+  trial,err,code=S.loot.trial(bare,item,slot)
+  if trial then before,plain=F.total(bare),true end
+ end
  if trial and slot==17 and item.info.wt~="Shield" and item.info.wt~="OffHand" and F.dual()==false then
   trial,err,code=nil,T("reason.dual"),"dual"
  end
- local row={slot=slot,old=base.gear[slot],error=err,code=code}
+ local row={slot=slot,old=base.gear[slot],error=err,code=code,plain=plain}
  if trial then
   local e=M.enchant(trial,slot)
   row.ench,row.enchantName=trial.ench[slot],e and e.name

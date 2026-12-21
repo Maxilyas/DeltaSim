@@ -170,6 +170,14 @@ assert(row.enchantId==1887 and row.status=="partial" and row.open=="mixed" and r
 local expected={str=8-5,agi=-6,sta=7-6,armorValue=DeltaSimArmor[720]-DeltaSimArmor[1978]}
 for _,fact in ipairs(row.facts) do assert(expected[fact.key]==fact.delta,fact.key);expected[fact.key]=nil end
 assert(not next(expected))
+-- An enchant that no source knows, or that cannot move to the piece, is left out of both sides.
+local known=S.live.ench[10]
+S.live.ench[10]=987654
+local odd=L.parse(mockItem(720));L.calculate(odd,60)
+local plain=V.current(odd).rows[1]
+assert(plain.facts and plain.plain and plain.enchantId==nil and plain.warnings[1]=="Enchantement porté non compté des deux côtés.")
+for _,f in ipairs(plain.facts) do assert(({str=3,agi=-6,sta=1,armorValue=DeltaSimArmor[720]-DeltaSimArmor[1978]})[f.key]==f.delta,f.key) end
+S.live.ench[10]=known
 -- Caster numbers are listed but do not make an item better or worse for the Rogue.
 local adept=verdictOf(4768).rows[1]
 local int
