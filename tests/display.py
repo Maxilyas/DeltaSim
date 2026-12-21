@@ -432,7 +432,8 @@ assert(DeltaSimDB.duration==180 and DeltaSimDB.target.level==63 and engineCalls=
 '''
 
 def leveling():
-    for token,bags in (("ROGUE","{mockItem(8250),mockItem(17068)}"),("HUNTER","{mockItem(12082),mockItem(17075)}"),("PALADIN","{mockItem(12082),mockItem(11926)}")):
+    # The Rogue reads item facts below 60 (tests/progression.py). The two other classes keep the gate.
+    for token,bags in (("HUNTER","{mockItem(12082),mockItem(17075)}"),("PALADIN","{mockItem(12082),mockItem(11926)}")):
         vm=session(token,first=True,level=27)
         vm.globals().bags=vm.execute("return "+bags)
         run(vm,LEVELING)

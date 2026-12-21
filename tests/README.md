@@ -160,6 +160,7 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 - `tests/verdict_examples.lua` liste 29 plans d’entrée et les champs attendus de `DeltaSim.verdict.item`. `tests/verdict_contract.lua` vérifie la pureté, la parité avec `Insights.summary`, les infobulles courtes et le dessin de chaque état.
 - `python tests/display.py --make-save` régénère `tests/saved_0182.lua` avec les sources du commit `295f62b` lues dans Git. Le fichier contient la sauvegarde et ce que la 0.18.2 produit à la connexion suivante.
 - `tests/mock.lua` remet aux suites existantes un fichier de sauvegarde qui a choisi Expert. Un test fixe `mockSavedAsIs` pour fournir son propre fichier, ou aucun pour une première installation.
+- `python tests/progression.py` couvre le Voleur aux niveaux 1, 10, 20, 27, 40 et 59, une montée de niveau à chaud et en combat, le passage à 60, un objet requis plus tard et un objet absent du catalogue. Aucun combat ne doit être simulé avant le niveau 60. Le client simulé donne le niveau requis des objets. Voir [le rapport F5](../docs/F5.md).
 - `python tests/essential.py --demo` reste le test de rendu des trois vues avec des données de démonstration. Voir [le contrat des vues](../docs/ESSENTIEL.md) et [le rapport F4](../docs/F4.md).
 
 ## Outils de diagnostic
