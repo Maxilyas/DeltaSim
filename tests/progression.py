@@ -1,21 +1,23 @@
 """F5 · Rogue below level 60: item facts on the tooltip, restrictions, level changes and the step to 60.
 
-Each session is a new Lua machine. Add --zip <archive> to test a release. Required levels are
-given by the mock client: world drops at item level minus five, an assumption until the catalog
-carries the level from the WoWSims database."""
+Each session is a new Lua machine. Add --zip <archive> to test a release. Required levels come from
+DeltaSim/Levels.lua, written from the pinned WoWSims database. The mock client answers only for the
+two quest rewards that the database gives no level, and answers 1 for everything else: a level
+known to the database must win."""
 import sys
 import display,ui
 
-# Catalog items by item level. The second number is the level the mock client asks for.
 SETUP='''
-need={[14151]=13,[1935]=19,[2041]=0,[1121]=19,[4768]=12,[1978]=22,[720]=23,[776]=26,[16886]=27,[270043]=27,[252447]=20,[1156]=17,[6332]=19}
-names={}
+-- Outlaw Sabre and Dreamer's Chestguard are quest rewards without a level in the database.
+client={[16886]=27,[270043]=27}
+need=setmetatable({},{__index=function(_,id) return DeltaSimLevels[id] or client[id] end})
+assert(need[14151]==13 and need[1935]==19 and need[776]==26 and need[720]==23 and need[17068]==60 and need[2041]==nil)
 C_Item={GetItemInfo=function(link)
  local id=tonumber(tostring(link):match("item:(%d+)")) or tonumber(link)
  if id==118 then return "Minor Healing Potion",link,1,5,1,"","",5,"" end
  if id==2092 or id==6126 or id==47 then return "Starting gear",link,1,2,1,"","",1,id==2092 and "INVTYPE_WEAPON" or id==47 and "INVTYPE_FEET" or "INVTYPE_LEGS" end
- if not need[id] and not DeltaSimCatalog.items[id] then return nil end
- return "x",link,2,10,need[id] or 0,"","",1,"INVTYPE_HAND"
+ if not DeltaSimCatalog.items[id] then return nil end
+ return "x",link,2,10,client[id] or (DeltaSimLevels[id] and 1) or 0,"","",1,"INVTYPE_HAND"
 end}
 worn={}
 enchant={}

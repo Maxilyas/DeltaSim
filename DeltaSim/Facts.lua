@@ -92,8 +92,11 @@ function F.text(fact)
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
  return text
 end
--- Minimum level asked by the client for this link. Nil when it is not known yet.
+-- Minimum level of the item: the pinned database first, then the client for an item that
+-- the database gives no level. Nil when neither knows yet.
 function F.required(item)
+ local known=DeltaSimLevels and DeltaSimLevels[item.id]
+ if known then return known end
  local get=C_Item and C_Item.GetItemInfo or GetItemInfo
  if type(get)~="function" then return nil end
  local ok,_,_,_,_,level=pcall(get,item.link or item.id)

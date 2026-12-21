@@ -587,7 +587,8 @@ for step=1,4 do
  assert(S.same(S.sheet,sheet),"preparation or sheet changed by a context")
  assert(S.results and not S.busy)
  if now.key~="custom" then
-  assert(d.target.armor==4100 and d.target.faerieFire and not d.target.count and not d.target.mob)
+  -- A named fight takes the armor of a creature of its level. Debuffs stay as the player set them.
+  assert(d.target.armor==DeltaSimCreatures[d.target.level].armor and d.target.faerieFire and not d.target.count and not d.target.mob)
  end
 end
 assert(table.concat(seen," ")=="solo dungeon raid custom",table.concat(seen," "))
@@ -595,9 +596,10 @@ assert(S.same(own,{duration=d.duration,variation=d.durationVariation,follow=d.fo
 -- Solo with raid support is allowed and said.
 SlashCmdList.DELTASIM("contexte solo")
 c=X.current()
-assert(c.key=="solo" and c.level==60 and c.duration==15 and #c.warnings==2 and S.same(S.sheet,sheet))
+assert(c.key=="solo" and c.level==60 and c.armor==3566 and c.duration==15 and #c.warnings==2 and S.same(S.sheet,sheet))
 assert(printed[#printed]:find("affaiblissements",1,true),printed[#printed])
-SlashCmdList.DELTASIM("contexte donjon");assert(X.current().key=="dungeon" and #X.current().warnings==0)
+SlashCmdList.DELTASIM("contexte donjon");assert(X.current().key=="dungeon" and X.current().armor==3677 and #X.current().warnings==0)
+SlashCmdList.DELTASIM("contexte raid");assert(X.current().key=="raid" and X.current().armor==3731)
 SlashCmdList.DELTASIM("contexte perso");assert(X.current().key=="custom" and d.target.count==3 and d.duration==95)
 SlashCmdList.DELTASIM("contexte nimportequoi");assert(X.current().key=="custom")
 -- The scenario buttons of the Combat tab and the named contexts are the same settings.
