@@ -44,10 +44,9 @@ function CreateFrame(kind,name)
  if name then _G[name]=f end
  return f
 end
--- The client loads the saved variables just before ADDON_LOADED. The suites written
--- for the nine tabs start from a file that already chose them. A test that sets
--- mockSavedAsIs gives the addon the exact file it prepared, or none for a first
--- install (tests/display.py).
+-- The client loads the saved variables just before ADDON_LOADED. Without mockSavedAsIs the file
+-- comes from 0.23 and had chosen the nine tabs of that time: it must behave like any other. A test
+-- that sets it gives the addon the exact file it prepared, or none for a first install.
 function mockEvent(e,...)
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockSavedAsIs then
   DeltaSimDB=DeltaSimDB or {}
@@ -86,24 +85,17 @@ function clickAt(x,y,button)
  end
  error("No button at "..x..","..y)
 end
+-- The window open on a level 60 Rogue in a known outfit, its bags not read.
 function initMock()
- if DeltaSim.frame then DeltaSim.frame:Hide() end
- DeltaSim.editSlot=nil;DeltaSim.last=nil;DeltaSim.sheet=nil;DeltaSim.snapshot=nil;DeltaSim.previous=nil;DeltaSim.tab=1;DeltaSim.mode=1;DeltaSim.slot=16
- DeltaSimDB=DeltaSimDB or {};DeltaSimDB.lootAuto=false; DeltaSimDB.characters={}; DeltaSim.live=nil; DeltaSim.state=nil;DeltaSim.project=nil;DeltaSim.buffPage=1;DeltaSim.side=2;DeltaSim.seed=nil;DeltaSim.showDiff=nil;DeltaSim.page=1;DeltaSim.query=""
+ local S=DeltaSim
+ DeltaSimDB=DeltaSimDB or {};DeltaSimDB.lootAuto=false;DeltaSimDB.characters={}
  mockEvent("ADDON_LOADED","DeltaSim")
  local p=DeltaSimPresets[3]
  DeltaSimDB.talentString=p.code
  DeltaSimDB.poisonMH={kind="DP",rank=4}
  DeltaSimDB.poisonOH={kind="IP",rank=6}
  SlashCmdList.DELTASIM("")
- local S=DeltaSim
  assert(S.live.gear[16]==p.gear[16] and S.live.ench[1]==1508)
  assert(S.live.talents.AdrenalineRush==1)
- if S.profile then
-  assert(S.busy);S.stop();S.Draw()
- else
-  DeltaSimProfiles.raidMode(S.live,true)
-  S.replace(DeltaSimProfiles.preset(2,true))
- end
- S.Draw()
+ assert(S.busy);S.stop();S.Draw()
 end
