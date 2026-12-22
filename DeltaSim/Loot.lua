@@ -197,13 +197,14 @@ end
 -- the ones of a single side count. An effect left out can only help its owner. When it is on one side
 -- alone, the gap is a floor: "gain" when the new piece has more to give, "loss" when the worn one has.
 function L.limits(ref,p,new,old)
+ -- Two worn copies of a piece give the same sentence twice: each one has to find its own on the other side.
  local left={}
- for _,w in ipairs(ref.warnings) do left[w]=true end
+ for _,w in ipairs(ref.warnings) do left[w]=(left[w] or 0)+1 end
  local more,less,common
  for _,w in ipairs(p.warnings) do
-  if left[w] then left[w]=nil;common=common or {};common[#common+1]=w else more=more or w end
+  if (left[w] or 0)>0 then left[w]=left[w]-1;common=common or {};common[#common+1]=w else more=more or w end
  end
- for _,w in ipairs(ref.warnings) do if left[w] then less=less or w end end
+ for _,w in ipairs(ref.warnings) do if left[w]>0 then less=less or w end end
  local function silent(id)
   local key=id and M.partialItem(id) and M.rateKey(id)
   return id and M.partialItem(id) and not (key and DeltaSimDB.rates and (DeltaSimDB.rates[key] or 0)>0)

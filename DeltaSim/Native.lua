@@ -113,6 +113,12 @@ function F.empty(ui,x,y,size)
  F.stretch(ui,"skin4","rim",x,y,size,size,"5F574A")
  F.text(ui,x,y,size,size,"+",F.dim,size*.42,"CENTER")
 end
+-- A small question mark that explains the line beside it.
+function F.help(ui,x,y,size,tip)
+ F.stretch(ui,"skin5","disc",x,y,size,size,"6F675A")
+ F.text(ui,x,y,size,size,"?",F.ink,size*.66,"CENTER")
+ return ui.hit(x-3,y-3,size+6,size+6,nil,tip)
+end
 -- The answer as a sign. size is its width.
 function F.mark(ui,kind,cx,cy,size)
  piece(ui,"skin7","mark_"..kind,cx-size/2,cy-size/2,size/32)

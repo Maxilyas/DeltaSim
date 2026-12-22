@@ -17,6 +17,7 @@ Levels.lua
 Leveling.lua
 Sources.lua
 Release.lua
+Proof.lua
 Presets.lua
 Hunter.lua
 Paladin.lua

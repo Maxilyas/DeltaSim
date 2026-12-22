@@ -256,11 +256,13 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)
+   F.help(ui,X+WI-38,Y+94,19,V.origin(r))
    if r.view.note and #r.view.cells>0 then F.text(ui,X+20,y+106,WI-40,34,r.view.note,tone.same,12,nil,2) end
    y=y+146
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   F.text(ui,X+18,y+50,WI-36,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.text(ui,X+18,y+50,WI-66,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.help(ui,X+WI-38,y+51,19,V.origin(r))
    for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
     if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
    end

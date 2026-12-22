@@ -15,6 +15,9 @@ g=runtime().globals()
 db,profiles=g.DeltaSimCatalog,g.DeltaSimProfiles
 rev=Path('DeltaSim/Catalog.lua').read_text(encoding='utf8').split()[4]
 assert re.fullmatch('[a-f0-9]{40}',rev)
+sys.path.insert(0,str(root/'tools'))
+import proof
+assert proof.fresh(),'Run tools/proof.py: the results changed'
 rows=json.loads(Path('tests/comparison.json').read_text(encoding='utf8'))
 assert len(rows)==28 and all(x['n']==x['wowN']==1000 and not x['stats'] for x in rows)
 def delta(x):return 100*(x['dps']/x['wow']-1)
