@@ -14,28 +14,7 @@ function W.size()
 end
 local function comma(text) return (text:gsub("%.",",")) end
 local function plain(text) return (text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end
-local function chars(text) return select(2,plain(text):gsub("[%z\1-\127\194-\244]","")) end
--- A careful guess of the width of a text in the letters of the game.
-local function long(text,size) return chars(text)*size*.57 end
-local function fit(text,size,w)
- local room=math.max(5,math.floor(w/(size*.62)))
- return chars(text)>room and S.shorten(text,room-1) or text
-end
--- The same for a text on several lines: words fill them one after the other, the last one is cut.
-local function lay(text,size,w,lines)
- local room=math.max(4,math.floor(w/(size*.6)))
- local out,used,line={},0,1
- for word in tostring(text):gmatch("%S+") do
-  if used>0 and used+1+chars(word)>room then line=line+1;used=0 end
-  if line>lines then
-   local last=table.remove(out)
-   out[#out+1]=S.shorten(last,math.max(1,math.min(chars(last)-1,room-2)));break
-  end
-  word=S.shorten(word,room-1)
-  out[#out+1]=word;used=used+(used>0 and 1 or 0)+chars(word)
- end
- return table.concat(out," ")
-end
+local long,fit,lay=F.width,F.fit,F.lay
 local function capital(text) return (text:gsub("^%l",string.upper)) end
 local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
 -- The client knows the localized name once the item is cached. The catalog is in English.
@@ -194,7 +173,7 @@ local function list(ui,v,x,top,limit)
   if on then F.well(ui,x+5,y,LIST-10,LINE-4,true) end
   icon(ui,e,x+12,y+5,38)
   local value=r and brief(r) or ""
-  local wide=chars(value)>7
+  local wide=long(value,16)>62
   F.text(ui,x+58,y+3,wide and 158 or 186,22,fit(name(e),13,wide and 158 or 186),quality(ui,e),13)
   F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[r.slot] or e.caption or "",12,158),dim,12)
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
@@ -263,7 +242,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     note=T(face=="up" and "items.more" or "items.less",comma(fmt(p<9.95 and "%.1f" or "%.0f",p)))
    end
   end
-  F.text(ui,X+58+chars(word)*12,Y+88,WI-76-chars(word)*12,32,fit(note or "",13,WI-76-chars(word)*12),dim,13)
+  local after=long(word,20)+16
+  F.text(ui,X+58+after,Y+88,WI-74-after,32,fit(note or "",13,WI-74-after),dim,13)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)
@@ -495,9 +475,9 @@ local function map(ui,v,X,Y)
   if p.recommended and not on then F.mark(ui,"up",x+15,y-15,18) end
   -- Two lines at most, inside the map whatever the pin.
   local size=on and 14 or 13
-  local wide=math.min(138,chars(p.name)*size*.62+16)
+  local wide=math.min(138,long(p.name,size)+16)
   local text=lay(p.name,size,wide-4,2)
-  local tall=chars(text)*size*.6>wide-8 and 36 or 20
+  local tall=long(text,size)>wide-4 and 36 or 20
   local lx=math.max(X+8,math.min(X+MAPW-8-wide,x-wide/2))
   local ly=y+z/2+3
   if ly+tall>Y+MAPH-6 then ly=y-z/2-tall-3 end

@@ -39,6 +39,44 @@ F.nine=nine
 function F.text(ui,x,y,w,h,text,color,size,align,lines)
  return ui.add("label",x,y,w,h,{text=tostring(text),color=color or F.ink,size=size or 14,align=align,shadow=true,lines=lines})
 end
+-- Widths of the letters from space to tilde, in hundredths of their size, for a font like the one
+-- of the client. The letters of the game are up to 16 % wider: measured on a player's screenshot.
+local letters="2728395954828023303042682240223954545454545454545454222268686845966557627051496971273658479075755675605352696293595557303830684227515946595231595724245024865759595935423457487246484530243068"
+-- An accented letter is as wide as its base, near enough. Colour codes take no room.
+function F.width(text,size)
+ local total=0
+ text=tostring(text):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")
+ for c in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+  local b=c:byte()
+  total=total+(b>=32 and b<=126 and tonumber(letters:sub(2*b-63,2*b-62)) or b==226 and 73 or 60)
+ end
+ return total*size*.0116
+end
+-- Cut a text to a width, with the sign that says so.
+function F.fit(text,size,w)
+ text=tostring(text)
+ if F.width(text,size)<=w then return text end
+ local out=""
+ for c in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+  if F.width(out..c.."…",size)>w then break end
+  out=out..c
+ end
+ return (out:gsub("[%s,:]+$","")).."…"
+end
+-- The same on several lines: words fill them one after the other, the last line is cut.
+function F.lay(text,size,w,lines)
+ local out,line,n={},"",1
+ for word in tostring(text):gmatch("%S+") do
+  word=F.fit(word,size,w)
+  local trial=line=="" and word or line.." "..word
+  if F.width(trial,size)>w then
+   if n==lines then line=F.fit(line.." "..word.."…",size,w);break end
+   out[#out+1]=line;line=word;n=n+1
+  else line=trial end
+ end
+ out[#out+1]=line
+ return table.concat(out," ")
+end
 -- What the frame of a window needs around its stone.
 F.out=8
 -- x, y, w, h are those of the stone. The title is centred, the second line is smaller and dim.
