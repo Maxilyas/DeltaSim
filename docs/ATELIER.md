@@ -91,19 +91,19 @@ Mesuré hors jeu, tenues pré-raid des modèles de WoWSims, six recherches par l
 
 | Personnage | Combat | Talents de départ | Meilleure spé connue | Trouvé | Points déplacés | Temps en jeu |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Voleur, Combat | Solo, 15 s | 720 | 720 | 720 | 0 | 6 s |
-| | Donjon, 45 s | 562 | 639 | 647 à 649 | 32 à 34 | 19 s |
-| | Raid, 180 s | 1 015 | 1 159 | 1 155 à 1 159 | 32 à 34 | 29 s |
-| Chasseur, Précision | Solo, 15 s | 696 | 696 | 726 | 13 | 6 s |
-| | Donjon, 45 s | 577 | 595 | 604 à 607 | 24 | 10 s |
-| | Raid, 180 s | 636 | 693 | 715 | 15 | 24 s |
-| Paladin, Vindicte | Solo, 15 s | 406 | 406 | 427 à 428 | 8 ou 9 | 6 s |
-| | Donjon, 45 s | 462 | 462 | 462 | 0 | 4 s |
-| | Raid, 180 s | 632 | 632 | 654 à 657 | 2 | 12 s |
+| Voleur, Combat | Solo, 15 s | 720 | 720 | 720 | 0 | 7 s |
+| | Donjon, 45 s | 562 | 639 | 647 à 649 | 32 à 34 | 18 s |
+| | Raid, 180 s | 1 015 | 1 159 | 1 155 à 1 159 | 32 à 34 | 28 s |
+| Chasseur, Précision | Solo, 15 s | 696 | 696 | 726 | 13 | 7 s |
+| | Donjon, 45 s | 577 | 595 | 604 à 607 | 24 | 9 s |
+| | Raid, 180 s | 636 | 693 | 715 | 15 | 20 s |
+| Paladin, Vindicte | Solo, 15 s | 406 | 406 | 427 à 428 | 8 ou 9 | 5 s |
+| | Donjon, 45 s | 462 | 462 | 462 | 0 | 3 s |
+| | Raid, 180 s | 632 | 632 | 654 à 657 | 2 | 11 s |
 
 - **Contre la meilleure spécialisation connue** : de 0 à +5 %, et 0,3 % en dessous au pire. Les modèles publiés sont déjà très bons pour leur propre tenue. L’écart grandit avec une autre tenue : +8 % pour le Voleur à deux dagues sur 15 secondes.
 - **Contre une recherche dix à trente fois plus longue**, qui essaie en plus tous les échanges d’un ou deux points : 0,9 % de moins au pire, 0,2 % en moyenne.
-- **Le temps** : 1 à 10 secondes de calcul, 2 000 à 10 000 combats. Le temps en jeu suppose 60 images par seconde et la vitesse normale. La première réponse utile arrive en une à sept secondes. Une image prend 5 à 6 millisecondes de calcul, comme les autres recherches.
+- **Le temps** : 1 à 10 secondes de calcul, 2 000 à 10 000 combats. Le temps en jeu suppose 60 images par seconde et la vitesse normale. La première réponse utile arrive en une à sept secondes. Huit cibles pendant 3 minutes demandent 17 à 23 secondes, un combat de dix minutes environ 80. Une image prend 5 à 6 millisecondes de calcul, comme les autres recherches.
 - **Le nombre affiché** : sur 72 réponses, 0,8 DPS sous la vérité en moyenne, une seule hors de sa marge. Lu sur les combats qui ont choisi l’arbre, il serait trop flatteur de 2,6 DPS chez le Chasseur et de 5,5 chez le Paladin.
 
 ## Régler ma façon de jouer
