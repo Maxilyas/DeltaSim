@@ -11,7 +11,7 @@ from lupa.lua51 import LuaRuntime
 OLD={"0182":("0.18.2","295f62bb27b45a70e928f16b69a12a76a7fbddf8"),"0231":("0.23.1","76773d8c7632142630259b00e6085a817e81a459")}
 HELPERS=ui.read("tests/display.lua")
 
-def session(token="ROGUE",saved=None,first=False,guid="Mock-1",level=60,source=None):
+def session(token="ROGUE",saved=None,first=False,guid="Mock-1",level=60,source=None,after=None):
     """A logged-out client. first: the saved file is the one given, or none at all. Without it the file
     comes from 0.23 and had chosen the nine tabs (tests/mock.lua). source reads the addon of another revision."""
     if source:
@@ -21,7 +21,7 @@ def session(token="ROGUE",saved=None,first=False,guid="Mock-1",level=60,source=N
             if f.endswith(".lua"):vm.execute(source("DeltaSim/"+f),name=f)
         for f in ("tests/loot_mock.lua","tests/auto_mock.lua"):vm.execute(ui.read(f),name=f)
     else:
-        vm=modules.load(token)
+        vm=modules.load(token,after)
     g=vm.globals()
     g.mockGuid,g.mockLevel,g.mockSavedAsIs=guid,level,first
     vm.execute("function UnitGUID()return mockGuid end function UnitLevel()return mockLevel end")

@@ -62,6 +62,7 @@ def build(sha):
     go('Effects')
     phase('tools/generate.py')
     phase('tools/sources.py')
+    phase('tools/gear.py')
     phase('tools/areas.py')
     phase('tools/releases.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
@@ -77,7 +78,7 @@ def build(sha):
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -93,6 +94,7 @@ def package():
     phase('tools/releases.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
+    phase('tools/gear.py')
     phase('tools/gear_modules.py')
     phase('tests/data_check.py')
     phase('tests/combat_check.py','--save')

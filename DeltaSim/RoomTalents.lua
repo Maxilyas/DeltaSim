@@ -14,8 +14,10 @@ local function auto(b)
 end
 local H=S.companion
 local function label(v) return H.spell(v.spell,v.name) end
--- Below level 60 no fight measures a talent: the room shows the way to a build instead.
-local function walking() return S.live and S.live.level<60 end
+-- Below level 60 no fight measures a talent, nor ever for a class without an engine: the room shows the way to a
+-- build instead.
+local function walking() return S.live and (S.live.level<60 or not S.engine) end
+R.walking=walking
 
 -- ---- what is measured
 local function pointRows()

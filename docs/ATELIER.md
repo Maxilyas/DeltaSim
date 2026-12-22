@@ -158,6 +158,7 @@ Sous la liste des tenues, une bande dit qui est en cible et ce que l’on peut e
 - **Une pièce inconnue** du catalogue, ou cachée par le client, laisse la mienne à sa place, et le panneau de droite dit combien. Un enchantement illisible ne compte pas, et c’est dit.
 - **Les noms ne sont pas enregistrés.** Les six dernières tenues lues restent en mémoire jusqu’à la déconnexion. Seul **Garder** en met une dans la sauvegarde, sous ce nom et telle qu’elle a été lue : un emplacement illisible reste le mien, et la phrase pour la discussion le dit aussi.
 - **Un bouton DeltaSim** apparaît à côté de la fenêtre d’inspection du jeu, pour un joueur de la même classe et au niveau 60. Il ouvre cette salle sur sa tenue.
+- **Une classe sans moteur** compare ces tenues par points, quand son rôle en a. Sinon la salle et le bouton n’apparaissent pas ([les neuf classes](CLASSES.md)).
 
 ### Ce que le client permet
 

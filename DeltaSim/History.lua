@@ -16,7 +16,7 @@ local FROM=10
 -- What this character can see here: its DPS, the level of its pieces, or nothing.
 function H.kind()
  local level=S.live and S.live.level
- if level==60 then return not S.ep and "dps" or nil end
+ if level==60 then return S.engine and not S.ep and "dps" or nil end
  return level and level>=FROM and level<60 and type(GetAverageItemLevel)=="function" and "level" or nil
 end
 
@@ -43,7 +43,7 @@ local function code(talents) return talents and next(talents) and C.TalentString
 local function silent() return not S.state or not S.live or S.live.pendingLinks or InCombatLockdown() end
 -- An outfit already on the list is not added again: going back and forth between two of them is no way.
 local function note()
- if S.ep or S.stale or silent() or S.live.level~=60 then return end
+ if H.kind()~="dps" or S.stale or silent() then return end
  local o=sorted(W.real())
  local text,talents=X.pack(o),code(o.talents)
  local list,now=stored(),time()

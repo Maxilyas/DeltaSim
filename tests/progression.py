@@ -2,7 +2,7 @@
 restrictions, level changes and the step to 60.
 
 Each session is a new Lua machine. Add --zip <archive> to test a release. Required levels come from
-DeltaSim/Levels.lua, written from the pinned WoWSims database. The mock client answers only for the
+DeltaSim/Gear.lua, written from the pinned WoWSims database. The mock client answers only for the
 two quest rewards that the database gives no level, and answers 1 for everything else: a level
 known to the database must win."""
 import sys
@@ -12,7 +12,6 @@ SETUP='''
 -- Outlaw Sabre and Dreamer's Chestguard are quest rewards without a level in the database.
 client={[16886]=27,[270043]=27}
 need=setmetatable({},{__index=function(_,id) return DeltaSimLevels[id] or client[id] end})
-assert(need[14151]==13 and need[1935]==19 and need[776]==26 and need[720]==23 and need[17068]==60 and need[2041]==nil)
 C_Item={GetItemInfo=function(link)
  local id=tonumber(tostring(link):match("item:(%d+)")) or tonumber(link)
  if id==118 then return "Minor Healing Potion",link,1,5,1,"","",5,"" end
@@ -59,6 +58,7 @@ login()
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,V=S.facts,S.verdict
 assert(S.live.level==1 and S.sheet.level==1 and F.available())
+assert(need[14151]==13 and need[1935]==19 and need[776]==26 and need[720]==23 and need[17068]==60 and need[2041]==nil)
 assert(not next(S.live.talents) and M.points(S.sheet.talents)==0)
 -- Nothing of a level-60 raid is granted: no buff, consumable, stone or poison on the sheet.
 for _,k in ipairs({"buffs","consumes","stones","poisons"}) do assert(not next(S.sheet[k]),k) end

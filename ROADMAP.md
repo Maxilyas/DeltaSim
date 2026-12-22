@@ -349,3 +349,9 @@ Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a cho
 Défauts plus anciens corrigés au passage : une infobulle fermée au milieu d’un combat pouvait reprendre sa série sur le hasard d’un autre calcul, le total restait vide après un changement d’équipement fenêtre ouverte, et la comparaison de butin avec WoWSims (`tests/loot_reference.py`) ne démarrait plus.
 
 `DeltaSim-0.25.0.zip` contient 88 fichiers identiques aux sources, SHA-256 `aec9337383c734e63942068b7b42e9998b9ba86661878bc8d67a5b0c5548b769`. Les 33 contrôles passent sur l’archive. Hors jeu seulement.
+
+### 22 décembre 2026 • 0.26.0, les neuf classes
+
+- **Six classes de plus**, du niveau 1 au niveau 60 : Guerrier, Mage, Démoniste, Prêtre, Chaman, Druide. Sacs, butin, quêtes, jets, infobulles, carte de niveau, lieux, voie des talents, compétences d’armes et Atelier. Aucun combat simulé, et DeltaSim le dit : le mot DPS n’apparaît jamais pour elles. [Ce que chaque classe reçoit](docs/CLASSES.md).
+- **Le rôle.** Les statistiques utiles dépendent de la façon de jouer. Le rôle vient du choix du joueur, sinon de la destination de ses talents, sinon de ses talents. Au niveau 60, les poids publiés par WoWSims donnent des points quand ils existent.
+- **Une seule table d’objets.** 11 484 pièces écrites une fois, au lieu de quatre fichiers. L’addon se charge en 89 ms au lieu de 130 pour le Voleur, avec 16 Mo au plus fort au lieu de 23 (client de test). Les tables du Voleur, du Chasseur et du Paladin sont identiques champ par champ, et leurs écrans aussi : 2,6 millions de lignes comparées.

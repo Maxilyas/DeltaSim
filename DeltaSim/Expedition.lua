@@ -25,7 +25,8 @@ local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}
 local function short(delta) return math.abs(delta)<.05 and "=" or comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
 local function room(margin) return comma(fmt(margin<9.95 and "%.1f" or "%.0f",math.max(.1,margin))) end
 local function amount(r) if r.delta and r.unit then return short(r.delta) end end
-local function shade(cell) return cell.tone=="gain" and tone.up or cell.tone=="loss" and tone.down or ink end
+-- What does not count for a role is written in grey: the page of the role says so.
+local function shade(cell) return cell.tone=="gain" and tone.up or cell.tone=="loss" and tone.down or S.roles.now and "9C9588" or ink end
 local function rowTip(r)
  local lines={M.slotNames[r.slot] or ""}
  if r.view then
@@ -94,6 +95,15 @@ local function frame(ui,v,X,Y)
  if v.more then F.button(ui,X+WIDE-188,Y+12,142,28,v.more.label,v.more.run,"dark",v.more.tip,13) end
  F.text(ui,X+WIDE-190,Y+TALL+9,172,18,T("display.version",S.auto.build),dim,11,"RIGHT")
 end
+-- The buttons at the right of the bar: the kind of fight, or the role of a class that has several. Names of roles are
+-- longer: each button then has the width of its own.
+local function choices(ui,v,X,Y)
+ local n,wide,total=#v.contexts,{},0
+ for k,c in ipairs(v.contexts) do wide[k]=v.roles and math.ceil(long(c.label,14))+18 or n>3 and 74 or 86;total=total+wide[k]+6 end
+ local x=X+WIDE-18-total+6
+ if not v.undo then F.text(ui,x-150,Y+2,140,34,T("home.play"),dim,13,"RIGHT") end
+ for k,c in ipairs(v.contexts) do F.button(ui,x,Y+2,wide[k],34,c.label,c.run,c.on and "red" or "dark",c.tip,long(c.label,14)<=wide[k]-8 and 14 or 13);x=x+wide[k]+6 end
+end
 local function bar(ui,v,X,Y)
  local y=Y+588
  if v.busy and not v.value then
@@ -124,13 +134,7 @@ local function bar(ui,v,X,Y)
   F.text(ui,X+20,y,v.contexts and 330 or 770,38,v.contexts and lay(v.subtitle or "",13,330,2) or fit(v.subtitle or "",13,770),dim,13,nil,v.contexts and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and 334 or 700,38,nil,v.summaryTip) end
  end
- if v.contexts then
-  local n=#v.contexts
-  local w=n>3 and 74 or 86
-  local x=X+WIDE-18-n*(w+6)+6
-  if not v.undo then F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT") end
-  for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,long(c.label,14)<=w-8 and 14 or 13) end
- end
+ if v.contexts then choices(ui,v,X,y) end
 end
 
 -- ---- page 1, the list of pieces and the answer for one of them
@@ -146,11 +150,12 @@ local function group(e)
  if face=="none" and r.status~="pending" and r.status~="stopped" then return "none","items.none" end
  return face,groups[face]
 end
--- The first difference that counts, then a remark if there is none.
-local function leading(r)
+-- The first difference that counts, then a remark if there is none. good: what a trade-off brings, for a place that
+-- advises it to a role.
+local function leading(r,good)
  local first
  for _,cell in ipairs(r.view and r.view.cells or {}) do
-  if cell.tone~="neutral" then return cell end
+  if cell.tone=="gain" or cell.tone=="loss" and not (good and S.roles.now and r.open=="mixed") then return cell end
   first=first or cell
  end
  return first
@@ -159,7 +164,7 @@ local function brief(r)
  local number=amount(r)
  if number then return number end
  local cell=leading(r)
- return cell and cell.text or ""
+ return cell and F.word(cell,11,92) or ""
 end
 local LIST,LINE=318,52
 local function list(ui,v,x,top,limit)
@@ -233,23 +238,30 @@ local function counted(list)
 end
 local function cells(ui,r,x,y,w,rows)
  local all=counted(r.view.cells)
+ -- Beside the chart the panel is narrow: the words take no more room than they need.
+ local head=96
+ if r.view.parted and w<300 then
+  head=0
+  for _,cell in ipairs(all) do head=math.max(head,long(S.path.word(cell.side),13)+8) end
+  head=math.min(96,math.ceil(head))
+ end
  -- A trade-off with two sides: what helps to kill, what helps to hold, each behind its word.
  if r.view.parted then
   local line=0
-  for _,name in ipairs({"kill","hold","mana"}) do
+  local ways=S.path.ways()
+  for _,name in ipairs(ways) do
    local list={}
    for _,cell in ipairs(all) do if cell.side==name then list[#list+1]=cell end end
-   local free=rows-line-(name=="kill" and 1 or 0)
+   local free=rows-line-(name==ways[1] and 1 or 0)
    if #list>0 and free>0 then
-    F.text(ui,x,y+line*26,96,24,S.path.word(name),gold,13)
+    F.text(ui,x,y+line*26,head,24,S.path.word(name),gold,13)
     local fits=free*2
     for j=1,math.min(fits,#list) do
      local cell,more=list[j],j==fits and #list>fits
-     local text=more and T("view.more",#list-fits+1) or cell.text
-     local wide=(w-96)/2
-     if cell.brief and not more and long(text,12)>wide-8 then text=cell.brief end
+     local wide=(w-head)/2
+     local text=more and T("view.more",#list-fits+1) or F.word(cell,12,wide-8)
      local size=long(text,14)<=wide-8 and 14 or 12
-     F.text(ui,x+96+(j-1)%2*wide,y+(line+math.floor((j-1)/2))*26,wide-8,24,fit(text,size,wide-8),more and dim or shade(cell),size)
+     F.text(ui,x+head+(j-1)%2*wide,y+(line+math.floor((j-1)/2))*26,wide-8,24,fit(text,size,wide-8),more and dim or shade(cell),size)
     end
     line=line+math.min(free,math.ceil(#list/2))
    end
@@ -259,8 +271,7 @@ local function cells(ui,r,x,y,w,rows)
  local fits=rows*2
  for j=1,math.min(fits,#all) do
   local cell,more=all[j],j==fits and #all>fits
-  local text=more and T("view.more",#all-fits+1) or cell.text
-  if cell.brief and not more and long(text,12)>w/2-8 then text=cell.brief end
+  local text=more and T("view.more",#all-fits+1) or F.word(cell,12,w/2-8)
   local size=long(text,14)<=w/2-8 and 14 or 12
   F.text(ui,x+(j-1)%2*(w/2),y+math.floor((j-1)/2)*26,w/2-8,24,fit(text,size,w/2-8),more and dim or shade(cell),size)
  end
@@ -441,7 +452,7 @@ local function column(ui,v,o,cx,Y,w)
  local line=0
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do
   if line<7 and cell.tone~="neutral" then
-   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(cell.text,size,w-4),shade(cell),size,"CENTER");line=line+1
+   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(F.word(cell,size,w-4),size,w-4),shade(cell),size,"CENTER");line=line+1
   end
  end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
@@ -631,13 +642,13 @@ end
 local function reward(ui,o,x,y,w)
  local r=o.verdict
  local value=o.value.delta and (o.rough and "…" or short(o.value.delta)) or ""
- local cell=leading(r)
+ local cell=leading(r,true)
  local text=w-48-(cell and 118 or value~="" and 62 or 0)
  icon(ui,o,x,y+2,38)
  F.text(ui,x+48,y,text,22,fit(name(o),14,text),quality(ui,o),14)
  F.text(ui,x+48,y+22,text,18,fit(o.from,12,text),dim,12)
  if value~="" then F.text(ui,x+w-60,y,60,42,value,o.rough and dim or tone.up,19,"RIGHT")
- elseif cell then F.text(ui,x+w-112,y,112,42,fit(cell.text,13,112),shade(cell),13,"RIGHT") end
+ elseif cell then F.text(ui,x+w-112,y,112,42,fit(F.word(cell,13,112),13,112),shade(cell),13,"RIGHT") end
  hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
 end
 local function tag(p)
@@ -724,14 +735,17 @@ local function settings(ui,v,X,Y)
   local n=row.options and #row.options or 0
   local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
   for _,q in ipairs(row.options or {}) do width=math.max(width,math.ceil(long(q.label,13))+8) end
-  local taken=row.kind=="switch" and 96 or n*(width+6)+20
+  local wide,total={},0
+  for j,q in ipairs(row.options or {}) do wide[j]=row.fit and math.ceil(long(q.label,13))+18 or width;total=total+wide[j]+6 end
+  local taken=row.kind=="switch" and 96 or total+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)
   if row.kind=="switch" then
    F.switch(ui,x+w-82,y+24,row.on,row.run,row.title)
   end
+  local at=x+w-14-total
   for j,q in ipairs(row.options or {}) do
-   F.button(ui,x+w-14-(n-j+1)*(width+6),y+26,width,34,q.label,q.run,q.on and "red" or "dark",q.tip or row.title,13)
+   F.button(ui,at,y+26,wide[j],34,q.label,q.run,q.on and "red" or "dark",q.tip or row.title,13);at=at+wide[j]+6
   end
  end
 end

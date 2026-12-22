@@ -1,5 +1,5 @@
 -- The page "Combat": what the sheet is worth in each fight, where its damage comes from and what
--- would raise it. F.model() only reads finished results. The fights that are not chosen are
+-- would raise it. For a class without an engine it is the page "Rôle": what counts, and how it is compared. F.model() only reads finished results. The fights that are not chosen are
 -- simulated by a worker of their own while the page is open, on a copy of the settings.
 local S,M=DeltaSim,DeltaSimProfiles
 local N,X,T=S.native,S.context,S.text
@@ -73,7 +73,7 @@ local worker=CreateFrame("Frame")
 local opened,awake,fresh,job,tried,sheet,failed,asked
 local function rest() awake=nil;worker:SetScript("OnUpdate",nil) end
 local function ready()
- if S.ep or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
+ if S.ep or not S.engine or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
  local p=S.profile()
  return not p.error and p or nil
 end
@@ -332,7 +332,7 @@ local function score(m,p)
  m.title,m.sub,m.unit=T("fight.scoreTitle"),T("fight.scoreSub"),T("fight.points")
  m.blocked={code="score",title=m.title,text={T("fight.scoreNote")}}
  m.from,m.note,m.total=T("fight.scoreFrom"),p.error or T("fight.scoreNote"),p.score
- for j,q in ipairs(S.class.profiles) do
+ for j,q in ipairs(S.roles.now and S.roles.now.profiles or S.class.profiles) do
   local on=q==active
   m.contexts[j]={key=q.key,label=q.name,on=on,value=on and p.score or nil,land="land_solo",tint=GREY,
    locked=q.description,lines=on and {q.description,T("fight.scoreOn")} or {"",T("fight.scoreOff")},
@@ -358,12 +358,68 @@ local function score(m,p)
  m.rules={{label=T("room.pieces"),tip=T("room.piecesTip"),run=lab("pieces")},
   {label=T("fight.scoreRule0"),tip=T("fight.scoreRuleTip0"),run=function() S.toggleMode(false);if not S.ep and not S.profile().error then S.simulate(false,true,true) end end}}
 end
+-- The role of a class that nothing simulates. One tile for each, then what counts for the chosen one: its statistics
+-- by side, or at level 60 the points of its published weights.
+local grounds={kill="land_raid",hold="land_dungeon",heal="land_solo"}
+local function played(m,p)
+ local R=S.roles
+ local now=R.now
+ m.title,m.sub=T("fight.title"),T("role.why."..R.why)
+ for j,role in ipairs(R.list) do
+  local on=role==now
+  local text="role."..S.class.key.."."..role.key
+  m.contexts[j]={key=role.key,label=role.name,on=on,land=grounds[role.side],locked=T("role.side."..role.side),lines={T(text..".1"),T(text..".2")},tip=R.about(role),run=function() R.choose(role.key) end}
+ end
+ local items={label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end}
+ local places={label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end}
+ local road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")}
+ if S.ep and not p.error then
+  local active=S.ep.profile()
+  for _,t in ipairs(m.contexts) do if t.on then t.value=p.score end end
+  m.unit=T("points.unit")
+  m.blocked={code="score"}
+  m.from,m.note,m.total=T("fight.scoreFrom"),T("fight.scoreNote"),p.score
+  local list,all={},{}
+  for word,weight in pairs(active.weights) do
+   local amount=p.stats[word] or 0
+   local name=S.ep.labels[word]
+   if amount*weight>0 then
+    list[#list+1]={name=name,key=word,value=amount*weight,tip=name.."\n"..T("fight.scoreShare",one(amount),comma(fmt("%.2f",weight)),one(amount*weight),one(100*amount*weight/max(1,p.score)))}
+   end
+   if not R.percent[word] then
+    -- A weapon counts one by one, the other statistics by ten.
+    local single=S.texts["fight.score."..word]
+    local gain=weight*(single and 1 or 10)
+    local label=single or T("fight.scoreTen",name)
+    all[#all+1]={name=label,value=gain,state="up",text="+"..one(gain),tip=label.."\n"..T("fight.scoreGain",one(gain),active.name)}
+   end
+  end
+  m.bars=lines(list,p.score)
+  table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
+  m.weights={title=T("fight.scoreGains"),rows={}}
+  for j=1,min(4,#all) do m.weights.rows[j]=all[j] end
+  for _,q in ipairs(R.variants() or {}) do m.rules[#m.rules+1]=q end
+  if #m.rules>0 then m.rulesTitle=T("set.weights") else m.rules={road,places} end
+  return
+ end
+ local known={title=T("role.counts",now.name),groups={},text={},actions={items,places,road}}
+ for _,side in ipairs(now.ways) do
+  if side~="rest" then
+   local names=R.names(now,side)
+   if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
+  end
+ end
+ known.how=T("role.how")
+ known.text={T("role.colors"),T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ m.known=known
+end
 function F.model()
  local m={title=T("fight.title"),sub="",unit=T("fight.unit"),contexts={},bars={},weights={rows={}},rules={}}
  if not S.live or not S.sheet then
   m.blocked={code="read",title=T("fight.missing"),text={T("fight.unread")},actions={{label=T("fight.read"),run=function() S.read() end}}}
   return m
  end
+ if not S.engine then played(m,S.profile());return m end
  local _,_,refusal=S.method()
  if refusal then early(m);return m end
  local p=S.profile()
@@ -435,10 +491,37 @@ local function drawGains(ui,x,y,g,unit)
   N.button(ui,x+RIGHT/2-80,y+158,160,38,g.label,g.run,g.busy and "dark" or "red",g.tip or g.label)
  end
 end
-local function drawRules(ui,x,y,w,list,across)
- N.text(ui,x,y,w,26,T("fight.rules"),N.gold,17)
+local function drawRules(ui,x,y,w,list,across,title)
+ N.text(ui,x,y,w,26,title or T("fight.rules"),N.gold,17)
  local each=(w-8*(across-1))/across
- for j,q in ipairs(list) do N.button(ui,x+(j-1)%across*(each+8),y+30+floor((j-1)/across)*46,each,38,q.label,q.run,"dark",q.tip) end
+ for j,q in ipairs(list) do N.button(ui,x+(j-1)%across*(each+8),y+30+floor((j-1)/across)*46,each,38,q.label,q.run,q.on and "red" or "dark",q.tip) end
+end
+-- What counts for a role, side by side, and how the pieces are compared.
+local function drawKnown(ui,x,y,w,h,k)
+ N.well(ui,x,y,LEFT,h)
+ N.text(ui,x+16,y+10,LEFT-32,26,N.fit(k.title,17,LEFT-32),N.gold,17)
+ local at=y+46
+ for _,g in ipairs(k.groups) do
+  local rows=N.rows(g.text,14,LEFT-136,6)
+  N.text(ui,x+16,at,100,22,g.word,N.gold,13)
+  N.text(ui,x+116,at,LEFT-132,rows*18+4,N.lay(g.text,14,LEFT-136,6),N.ink,14,nil,rows)
+  at=at+rows*18+16
+ end
+ local side=x+w-RIGHT-6
+ local wide=RIGHT+6
+ N.well(ui,side,y,wide,h)
+ N.text(ui,side+16,y+10,wide-32,26,k.how,N.gold,17)
+ at=y+46
+ for j,text in ipairs(k.text) do
+  local rows=N.rows(text,14,wide-34,4)
+  N.text(ui,side+16,at,wide-32,rows*18+4,N.lay(text,14,wide-34,rows),j==2 and N.ink or "E4DCCB",14,nil,rows)
+  at=at+rows*18+16
+ end
+ local each=(wide-32-8)/2
+ for j,q in ipairs(k.actions) do
+  local whole=j==#k.actions and #k.actions%2==1
+  N.button(ui,side+16+(j-1)%2*(each+8),y+h-100+floor((j-1)/2)*46,whole and wide-32 or each,38,q.label,q.run,j==1 and "red" or "dark",q.tip,14)
+ end
 end
 local function drawBlocked(ui,x,y,w,h,b)
  N.well(ui,x,y,w,h)
@@ -460,6 +543,7 @@ function F.draw(ui,x,y,w,h,m)
  local each=(w-10*(n-1))/max(1,n)
  for j,t in ipairs(m.contexts) do drawTile(ui,t,x+(j-1)*(each+10),y,each,m.unit) end
  local side=x+w-RIGHT
+ if m.known then drawKnown(ui,x,y+TOP,w,h-TOP-2,m.known);return end
  local b=m.blocked
  if b and b.code~="score" then
   local top,under=n>0 and TOP or 0,#m.rules>0 and 84 or 0
@@ -468,7 +552,7 @@ function F.draw(ui,x,y,w,h,m)
  else
   drawBars(ui,x,y+TOP,m)
   drawGains(ui,side,y+TOP,m.weights,m.unit)
-  drawRules(ui,side,y+TOP+30+183+16,RIGHT,m.rules,2)
+  drawRules(ui,side,y+TOP+30+183+16,RIGHT,m.rules,2,m.rulesTitle)
   if m.note then N.text(ui,x,y+TOP+30+8*ROW+8,LEFT,min(4,math.ceil(letters(m.note)/50))*17+4,m.note,N.dim,14,nil,4) end
  end
  if opened then wake() end

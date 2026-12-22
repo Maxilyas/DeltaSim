@@ -7,9 +7,9 @@
 | Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF anglais](media/en/deltasim.gif), [GIF français](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
-| Archive | `DeltaSim-0.25.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.26.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.25.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.26.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -17,9 +17,10 @@ Is this item an upgrade? Compare gear and loot in WoW Forever, from your first d
 
 ## Description
 
-**Is this drop an upgrade?** DeltaSim answers on the item tooltip for your Rogue, Hunter or Paladin, without leaving the game. The interface is in English or in French.
+**Is this drop an upgrade?** DeltaSim answers on the item tooltip for all nine classes, without leaving the game. The interface is in English or in French.
 
-- **Any item, right where you see it.** Better, worse or too close to call. At level 60, the DPS gain comes from full fights simulated inside the game, with its margin of error and the abilities behind it.
+- **Any item, right where you see it.** Better, worse or too close to call. At level 60, for the Rogue, the Hunter and the Paladin, the DPS gain comes from full fights simulated inside the game, with its margin of error and the abilities behind it.
+- **As you play it.** Warrior, Mage, Warlock, Priest, Shaman and Druid compare stats at every level, with the ones that count for your role: to kill, to survive or to heal. At level 60, the roles whose weights WoWSims publishes also get points. No DPS is claimed for them.
 - **From level 1.** Before level 60, the stats of both pieces are compared. No DPS is claimed, because the reference simulator only covers level 60. From level 50, a piece worth keeping for 60 says so.
 - **Every level up**, one small card: what to wear, which talent comes next, what to learn, and the dungeon now within your reach.
 - **Where to go next.** Places sorted from easy to hard, based on the bosses you already killed. Follow one and it stays on screen.
@@ -33,9 +34,10 @@ Type **`/dsim`** out of combat, or use the addon menu beside the minimap. Everyt
 
 ---
 
-**Ce butin améliore ton DPS ?** DeltaSim répond au survol pour ton Voleur, ton Chasseur ou ton Paladin, du niveau 1 au niveau 60.
+**Ce butin améliore ton DPS ?** DeltaSim répond au survol pour les neuf classes, du niveau 1 au niveau 60.
 
-- **N’importe quel objet, là où tu le vois.** Mieux, moins bien ou trop proche pour trancher. Au niveau 60, le gain vient de combats complets simulés dans le jeu, avec sa marge et les techniques qui le portent.
+- **N’importe quel objet, là où tu le vois.** Mieux, moins bien ou trop proche pour trancher. Au niveau 60, pour le Voleur, le Chasseur et le Paladin, le gain vient de combats complets simulés dans le jeu, avec sa marge et les techniques qui le portent.
+- **Comme tu joues.** Guerrier, Mage, Démoniste, Prêtre, Chaman et Druide comparent les statistiques à tous les niveaux, celles qui comptent pour leur rôle : tuer, tenir ou soigner. Au niveau 60, les rôles dont WoWSims publie les poids ont aussi des points. Aucun DPS n’est annoncé pour eux.
 - **Dès le niveau 1.** Avant le niveau 60, les statistiques des deux pièces sont comparées, sans inventer de DPS. À partir du niveau 50, une pièce à garder pour la suite est signalée.
 - **À chaque niveau**, une petite carte : quoi mettre, quel talent placer, quoi apprendre, et le donjon à ta portée.
 - **Où aller ensuite.** Les lieux du plus facile au plus dur, selon les boss que tu as déjà tués.
@@ -45,6 +47,12 @@ Type **`/dsim`** out of combat, or use the addon menu beside the minimap. Everyt
 Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. Tout est calculé sur ton ordinateur. DeltaSim ne modifie jamais ton personnage.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
+
+## Changelog · 0.26.0
+
+- All nine classes, from level 1 to 60. Warrior, Mage, Warlock, Priest, Shaman and Druid get everything that needs no simulated fight: bags, loot, quest rewards, the card of each level, places to go, talent road. At level 60, WoWSims weights give points where they exist.
+- Your role decides which stats count: a Druid can be a cat, a bear, a moonkin or a healer. DeltaSim reads it from your talents, and you can change it.
+- Lighter: the addon loads about a third faster and needs less memory while loading.
 
 ## Changelog · 0.25.0
 

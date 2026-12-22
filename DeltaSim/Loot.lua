@@ -253,13 +253,13 @@ function L.plan(item)
  local b=L.baseline()
  local ref=M.build(b,DeltaSimDB)
  local r={rows={},notes={}}
- if S.live.level~=60 then r.error,r.code=T("error.level"),"level"
+ if S.live.level~=60 or S.facts and S.facts.available() then r.error,r.code=T("error.level"),"level"
  elseif b.needsTalents and not next(b.talents) then r.error,r.code=T("reason.talents"),"talents"
  elseif ref.error then r.error,r.code=ref.error,"sheet" end
  if item.info.suffix and not item.suffix then
   r.error,r.code=T("reason.suffix"),"suffix"
  end
- -- Below level 60 the simulation stays refused. The plan carries what the items alone say.
+ -- Without a fight or points to count, the plan carries what the items alone say.
  if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
  if r.error then return r end
  return r,L.pairs(r,item,b,ref)

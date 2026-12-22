@@ -52,7 +52,7 @@ Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50
 
 ## Le niveau des pièces, niveau après niveau
 
-Page Combat, **Ma progression**. Il n’existe aucun DPS avant le niveau 60 : la vue montre le niveau moyen des pièces portées, celui que le jeu écrit sur la fiche de personnage à partir du niveau 10, et les pièces arrivées à chaque niveau. C’est un repère et la page le dit : une pièce d’un niveau plus bas peut mieux convenir. Le nombre vient du client (`GetAverageItemLevel`), il est relu à chaque changement. [La même vue au niveau 60](FENETRE.md#ma-progression) suit le DPS.
+Page Combat, ou Rôle pour une classe sans moteur, **Ma progression**. Il n’existe aucun DPS avant le niveau 60 : la vue montre le niveau moyen des pièces portées, celui que le jeu écrit sur la fiche de personnage à partir du niveau 10, et les pièces arrivées à chaque niveau. C’est un repère et la page le dit : une pièce d’un niveau plus bas peut mieux convenir. Le nombre vient du client (`GetAverageItemLevel`), il est relu à chaque changement. [La même vue au niveau 60](FENETRE.md#ma-progression) suit le DPS.
 
 ## Pour tuer, pour tenir
 

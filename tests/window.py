@@ -94,7 +94,7 @@ def commands():
         vm.execute(GUARD+display.CLASS_LOGIN+POOR+"assert(S.ep and engineCalls==0 and not touched)",name="commands in points")
     vm=display.session(first=True,level=27)
     vm.execute(GUARD+progression.SETUP+"worn=%s;mockBags[0]=%s;login()"%progression.GEAR["ROGUE",27]+POOR+"assert(engineCalls==0 and not touched)",name="commands at level 27")
-    vm=display.session("MAGE",first=True)
+    vm=display.session("MONK",first=True)
     vm.execute('mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");for _,w in ipairs({"","atelier","sacs","expert"}) do SlashCmdList.DELTASIM(w) end;assert(not DeltaSim.frame and #printed>=4)')
     print("Commands: every word of the help line, those of older versions, in points, at level 27, in combat, another class OK")
 

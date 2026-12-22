@@ -1,6 +1,6 @@
 -- Shared input for combat and item comparisons. The EP profile remains an optional view.
 local class=DeltaSimClasses.active
-if not class or not class.ep then return end
+if not class or class.engine~="mana" then return end
 local M,C,db,I=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog,DeltaSimItems
 local S,T=DeltaSim,DeltaSim.text
 local hunter=class.key=="HUNTER"
@@ -29,7 +29,7 @@ db.buffs.manaSpringTotem={mp5=25}
 db.buffs.trueshotAura={rap=90}
 D.potions={[13444]={1350,2250},[13443]={900,1500},[6149]={700,900},[3827]={455,585},[3385]={280,360},[2455]={140,180}}
 M.food={[13444]=true,[250943]=true,[250937]=true,[13452]=true,[12450]=true,[12451]=true,[12460]=true}
-db.sets=class.sharedSets
+class.sharedSets=db.sets
 if db.sets[261] and db.sets[261][3] then db.sets[261][3].rcrit=1 end
 db.sets[361]={[2]={agi=20}}
 db.sets[2101]={[2]={speed=1,rspeed=1},[4]={ap=24,rap=24}}

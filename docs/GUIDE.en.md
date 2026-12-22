@@ -1,8 +1,8 @@
-# DeltaSim 0.25.0 • Player guide
+# DeltaSim 0.26.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
-DeltaSim answers one question: **does this item improve my character?** It follows a Rogue, a Hunter or a Paladin from level 1 to level 60. It never changes your character: nothing is equipped, bought, learned or rolled on for you.
+DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The Rogue, the Hunter and the Paladin also have simulated fights at level 60: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
 
 ## Install
 
@@ -62,9 +62,25 @@ DeltaSim compares the stats of both items and gives no DPS: the reference behind
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
 
-On the Combat page, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
+On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 
 In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them.
+
+## Your class and your role
+
+![The Role page of a level 27 Druid](media/en/role.jpg)
+
+DeltaSim simulates the fights of the **Rogue**, the **Hunter** and the **Paladin** at level 60. For the **Warrior**, the **Mage**, the **Warlock**, the **Priest**, the **Shaman** and the **Druid**, it compares items by their stats, at every level. It says so and gives no DPS.
+
+These six classes have a **Role** page instead of **Combat**. A Druid can be a cat, a bear, a caster or a healer, and each of them looks at other stats.
+
+- **Your role** follows the build you aim for, or else the talents you learned. Click another role to choose for yourself. In the settings, **Auto** goes back to your talents.
+- **Green and red** show what counts for your role. Grey shows what does not.
+- **A trade-off** is sorted into **To kill**, **To survive** and **To heal**.
+- **A special effect** or a set bonus is not counted. When it could change the answer, the item is marked “Check it”.
+- **The Workshop** keeps the rooms **Items** and **Talents**, and **Outfits** when your role has points.
+
+**Points at level 60.** WoWSims publishes the weight of each stat for some roles: every role of the Warrior and the Priest, the Elemental and Enhancement Shaman, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
 
 ## The window
 
@@ -89,6 +105,8 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 ### Combat
 
 ![The same character in three fights](media/en/combat.jpg)
+
+*Rogue, Hunter and Paladin. The other classes find their [role](#your-class-and-your-role) here.*
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
@@ -166,6 +184,8 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | `/dsim forgotten`, `on`, `off`, `all` | See the level card and the forgotten items again, turn it on or off, bring back what you set aside |
 | `/dsim quests`, `on`, `off` | Open the comparison of rewards again, turn it on or off |
 | `/dsim favorite` followed by a link | Follow an item, or stop following it |
+| `/dsim role`, `role` followed by a name, `role auto` | See your role, choose it, follow your talents (the six classes compared by stats) |
+| `/dsim points`, `stats` | Compare by points or by stats at level 60 (the same classes) |
 | `/dsim auto` | Turn the automatic comparisons on or off |
 | `/dsim perf` | Memory and calculation time used |
 

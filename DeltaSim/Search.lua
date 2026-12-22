@@ -634,7 +634,7 @@ function Q.halted(kind)
 end
 function Q.lock(key) Q.stop();Q.keep[key]=not Q.keep[key] or nil end
 function Q.start(kind)
- if S.ep or not S.live or not S.sheet then return end
+ if not S.engine or S.ep or not S.live or not S.sheet then return end
  S.seed=S.seed or math.floor(time()%100000)+1
  local base=M.copy(S.sheet)
  local now=B.conditions(base)

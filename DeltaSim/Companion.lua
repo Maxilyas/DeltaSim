@@ -25,16 +25,16 @@ H.spell=spell
 function H.split(t) return M.points(t,1).." / "..M.points(t,2).." / "..M.points(t,3) end
 function H.builds()
  local list,seen={},{}
- local function add(name,code,options)
+ local function add(name,code,options,role)
   local talents=C.ParseTalentString(code)
   local id=code..(options and options.style or "")
   if seen[id] or not talents or not M.validTalents(talents) then return end
   seen[id]=true
-  list[#list+1]={name=name,code=code,talents=talents,options=options}
+  list[#list+1]={name=name,code=code,talents=talents,options=options,role=role}
  end
  for _,p in ipairs(DeltaSimPresets) do
   local name=p.name:match("^(.-) ·") or p.name
-  add(S.texts["build."..name] or name,p.code,S.mana and {style=p.style,pet=p.pet} or {backstab=p.backstab or nil,useSnD=not p.noSlice})
+  add(S.texts["build."..name] or name,p.code,S.class.combat and {style=p.style,pet=p.pet} or p.role and {} or {backstab=p.backstab or nil,useSnD=not p.noSlice},p.role)
  end
  for _,saved in ipairs(S.state and S.state.saved or {}) do
   if saved.talents and next(saved.talents) then add(saved.name or "?",C.TalentString(saved.talents),M.copy(saved.options)) end
@@ -53,10 +53,12 @@ function H.target()
  if parsed.talents then return {name=road.name or T("road.own"),code=road.code,talents=parsed.talents,options=road.options} end
 end
 function H.lost() return S.state and S.state.road and not H.target() or false end
--- nil forgets it.
-function H.choose(build)
+-- nil forgets it. edited: only a point of it moved.
+function H.choose(build,edited)
  if not S.state then return end
- S.state.road=build and {name=build.name,code=build.code,options=M.copy(build.options)} or nil
+ S.state.road=build and {name=build.name,code=build.code,options=M.copy(build.options),role=build.role} or nil
+ -- The destination says how the player wants to play (Roles.lua).
+ if S.roles.now then S.roles.follow(build and not edited) end
  H.sync();S.auto.collect()
  if S.reminders then S.reminders.update() end
 end
@@ -66,7 +68,7 @@ function H.edit(talent,d)
  local b={talents=M.copy(now and now.talents or H.learned() or {}),options={}}
  local ok,why=M.rank(b,talent,d)
  if not ok then return why end
- H.choose({name=T("road.mine"),code=C.TalentString(b.talents)})
+ H.choose({name=T("road.mine"),code=C.TalentString(b.talents),role=S.state.road and S.state.road.role},true)
 end
 
 -- ---- where the character stands on it
@@ -165,7 +167,7 @@ local function points()
   line.tip=T("card.nextTip",road.target.name)
  else
   -- No destination, or talents that cannot be read. At level 60 the workshop measures them instead.
-  local sixty=S.live.level>=60
+  local sixty=S.engine and S.live.level>=60
   line.text=road and T(road.done and "card.arrived" or "road.to",road.target.name) or T(sixty and "card.measure" or "card.choose")
   line.tip=T((road or sixty) and "card.openTip" or "card.chooseTip")
  end
@@ -248,7 +250,7 @@ end
 local FIRST=50
 function H.applies()
  local level=S.live and S.live.level
- return level~=nil and level>=FIRST and level<60 and not S.ep and DeltaSimDB~=nil
+ return level~=nil and level>=FIRST and level<60 and S.class~=nil and S.class.engine~=nil and (not S.roles.now or S.roles.fights()) and not S.ep and DeltaSimDB~=nil
 end
 -- Without a destination, the known build that keeps most of the points already placed, among those the
 -- weapons in hand allow. Its name is always told.
@@ -265,7 +267,8 @@ local function draft()
  local function with(build)
   local z=M.copy(b)
   z.talents=M.copy(build.talents);z.options=M.copy(build.options or {})
-  if S.mana and not z.options.style then S.mana.auto(z) end
+  local combat=S.class.combat
+  if combat and not z.options.style then combat.auto(z) end
   return z,M.build(z,DeltaSimDB)
  end
  local target=H.target()

@@ -6,6 +6,9 @@ DeltaSim = RS
 -- The independent reference harness can also load the original combat module alone.
 RS.class=DeltaSimClasses and DeltaSimClasses.active
 RS.mana=RS.class and RS.class.combat
+-- What fights for this character. Nil when nothing does: no series starts, statistics and points answer. A class that
+-- has roles sets both again with each reading: its engine may leave some of them out, or wait for level 60 (Roles.lua).
+RS.engine=not DeltaSimClasses and "rogue" or RS.class and RS.class.engine or nil
 RS.unit="DPS"
 function RS.supported()
  local _,key=UnitClass("player")
@@ -139,7 +142,8 @@ local function characterSheet(live,state)
  local z=M.copy(live)
  z.warnings=nil;z.pendingLinks=nil;z.name=live.name
  z.unreadable=nil
- if RS.ep and not RS.mana then return z end
+ z.engine=RS.roles and RS.roles.now and RS.engine or nil
+ if not RS.engine then return z end
  -- Raid preparation is the default of a level-60 sheet only. A leveling sheet keeps what was read.
  if live.level==60 then M.prepareRaid(z,true,state) end
  if live.unreadable or not next(live.talents) then z.needsTalents=true end
@@ -168,19 +172,22 @@ end
 function RS.characterKey()
  return UnitGUID("player") or (UnitName("player").."-"..GetRealmName())
 end
+-- What stands in the way of every answer: pieces that the client will not open (Armory.lua), or another class.
+function RS.unable()
+ if DeltaSimArmory.refused then return RS.text("ui.noData") end
+ local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
+ return RS.text("ui.noClass",table.concat(names,", "))
+end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
- if not RS.supported() then
-  local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
-  say(RS.text("ui.noClass",table.concat(names,", ")));return false
- end
+ if not RS.supported() then say(RS.unable());return false end
  local saved=DeltaSimDB
  local key=RS.characterKey()
  saved.characters=saved.characters or {}
  saved.characters[key]=saved.characters[key] or {}
  local state=saved.characters[key]
  RS.state=state
- if RS.mana then
+ if RS.mana and not (RS.roles and RS.roles.now) then
   RS.ep=state.useEP and RS.class.ep or nil
   RS.unit=RS.ep and "EP" or "DPS"
  end
@@ -193,11 +200,16 @@ function RS.read(reset)
  local live=M.live(state)
  -- PLAYER_LEVEL_UP can arrive before the unit reports its new level.
  if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
+ if RS.roles and RS.roles.now then
+  RS.live=live;RS.roles.sync()
+  -- A sheet made for statistics has nothing to fight with, and the other way round.
+  if state.sheet and state.sheet.engine~=RS.engine then reset=true end
+ end
  if RS.mana then
   RS.mana.migrate(state.sheet,live)
   for _,v in ipairs(state.saved or {}) do RS.mana.migrate(v,live) end
  end
- if not RS.ep and reset and state.talentString then
+ if (not RS.ep or not RS.engine) and reset and state.talentString then
   local detected=M.live({})
   if not detected.unreadable and not detected.fallback and next(detected.talents) then
    state.talentString=nil;live=detected
@@ -219,12 +231,13 @@ function RS.read(reset)
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
- RS.changed(reset and (RS.text(RS.ep and "ui.wornBack" or live.level~=60 and "level.read" or "ui.readRaid")) or nil)
+ RS.changed(reset and (RS.text(RS.ep and "ui.wornBack" or (live.level~=60 or not RS.engine) and "level.read" or "ui.readRaid")) or nil)
  if RS.history then RS.history.level() end
  return true
 end
 function RS.toggleMode(use)
  if not RS.mana or combat() or not RS.state then return end
+ if use and RS.roles and RS.roles.now and not RS.roles.scored() then return end
  if RS.planner then RS.planner.stop() end
  RS.state.useEP=use or nil;RS.ep=use and RS.class.ep or nil;RS.unit=use and "EP" or "DPS"
  RS.last=nil;RS.past={}
@@ -308,6 +321,7 @@ local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
 function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
+ assert(RS.engine or RS.roles.now and RS.roles.fights(),"Nothing fights for this character")
  fresh=fresh and true or nil
  RS.seed=RS.seed or math.floor((time() or 1)%100000)+1
  local seed=RS.seed+(fresh and FRESH or 0)
@@ -383,7 +397,7 @@ function RS.runSeries(jobs,n,early,preview,complete,owner)
  end)
 end
 function RS.simulate(weights,quiet,automatic)
- if RS.ep then
+ if RS.ep or not RS.engine then
   redraw();return
  end
  if RS.busy then RS.stop(RS.text("essential.cancelled"));redraw();return end
@@ -542,6 +556,7 @@ SlashCmdList.DELTASIM=function(msg)
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
  if RS.mana and cmd:find("^poison") then return end
+ if RS.roles and RS.roles.now and RS.roles.command(cmd,arg) then return end
  if cmd=="favori" then
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return
  end
@@ -596,5 +611,6 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
+ elseif not RS.engine then say(RS.text("role.usage"));return
  else say(RS.text("ui.help"));return end
 end

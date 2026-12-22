@@ -1,6 +1,7 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world]
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role]
+    python tests/pictures.py classes [MAGE ...] [27 ...]     three sheets for each class without fights and each level
 
 --english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
 --publish copies those of the guide to docs/media, or to docs/media/en.
@@ -15,6 +16,7 @@ import display,goals,ingame,leveling,progression,quests,reminders,rolls,ui
 FRENCH='''
 local nouns={[1]="Casque",[2]="Collier",[3]="Épaulières",[5]="Plastron",[6]="Ceinture",[7]="Jambières",[8]="Bottes",[9]="Brassards",[10]="Gants",[11]="Anneau",[13]="Talisman",[15]="Cape",[18]="Arc"}
 local arms={Dagger="Dague",Sword="Épée",Mace="Masse",Axe="Hache",Fist="Griffes",Shield="Bouclier",OffHand="Orbe",Polearm="Lance",Staff="Bâton"}
+local shots={[4]="Couteau de jet",[5]="Baguette",[6]="Idole",[7]="Libram",[8]="Totem"}
 local ends={"du loup","de l’aube","du veilleur","des cendres","du faucon","de la tempête","du rôdeur","des ombres","de granit","du crépuscule","de la meute","du brasier","de minuit","du corbeau","de l’embuscade","du dragon",
  "de la vigie","du lynx","des brumes","de l’orage","du champion","de la lune","du serpent","des sables","de l’hiver","du gardien","de la ronce","du tonnerre","du givre","de l’ermite","de la chasse"}
 local names={}
@@ -23,7 +25,7 @@ local function french(id)
  local i=DeltaSimCatalog.items[id]
  if not i then return end
  local noun
- for _,slot in ipairs(DeltaSimProfiles.slots) do if DeltaSimProfiles.fits(i,slot) then noun=slot>=16 and slot<18 and (arms[i.wt] or "Arme") or nouns[slot];break end end
+ for _,slot in ipairs(DeltaSimProfiles.slots) do if DeltaSimProfiles.fits(i,slot) then noun=slot>=16 and slot<18 and (arms[i.wt] or "Arme") or slot==18 and shots[i.ranged] or nouns[slot];break end end
  names[id]=(noun or "Objet").." "..ends[(id*7919+math.floor(id/31))%#ends+1]
  return names[id]
 end
@@ -195,26 +197,83 @@ openBags(true)
     ingame.sheet(PREFIX+"infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/"+PREFIX+"infobulles-detail.png")
     dock.picture(PREFIX+"fiche",before=client());print("apercus/"+PREFIX+"fiche.png")
 
-PARTS=("sixty","others","low","tour","small","world")
+def role():
+    """What takes the place of the fight for a class that has none."""
+    import classes
+    vm=classes.session("DRUID",27)
+    vm.execute(client()+"begin();E.navigate(3)");show(vm,"role")
+
+def of_class(token,level):
+    """One sheet of four pages for a class that has no engine: the bags, a slot, the places, the role. Then two more."""
+    import classes
+    from PIL import Image
+    vm=classes.session(token,level)
+    vm.execute(FRENCH+"begin()")
+    def sheet(name,steps):
+        images=[]
+        for j,step in enumerate(steps):
+            vm.execute(step+";mockDrain(100000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)")
+            ui.bind(vm)
+            part="classe-%s-%d-%s-%d"%(token.lower(),level,name,j)
+            ui.draw(None,part,commands=display.checked_layout(vm,part),dims=tuple(ui.s.extent()),scale=1)
+            images.append(Image.open("apercus/%s.png"%part).convert("RGB"))
+        w,h=images[0].size
+        whole=Image.new("RGB",(2*w,h*((len(images)+1)//2)))
+        for j,img in enumerate(images):whole.paste(img,(w*(j%2),h*(j//2)))
+        whole.save("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
+        from pathlib import Path
+        for j in range(len(images)):Path("apercus/classe-%s-%d-%s-%d.png"%(token.lower(),level,name,j)).unlink()
+        print("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
+    sheet("pages",["E.navigate(1)","E.pickSlot(16)","E.enter(1);E.navigate(2)","E.navigate(3)"])
+    sheet("atelier",["for _,b in ipairs(H.builds()) do if b.role==R.now.key then H.choose(b);break end end;E.lab('talents')","E.lab('pieces',16)","E.navigate(4);E.settings=2","E.navigate(4);E.settings=4"])
+    # What opens by itself: two tooltips, a quest reward, a loot roll and the card of a level, in the order of the role.
+    vm.execute("S.frame:Hide();function carried(slot) for _,i in ipairs(S.loot.bags) do if i.slots[1]==slot then return i.id end end end")
+    tips=[ingame.shot(vm,n) for n in (vm.eval("carried(5)"),vm.eval("carried(16)")) if n]
+    vm.execute("local list={};for _,q in ipairs({{10,1},{8,4},{7,2}}) do local id=pick(q[1],level,q[2]);if id then list[#list+1]={id=id} end end;turnIn(list)")
+    name="classe-%s-%d-"%(token.lower(),level);parts=[]
+    def small(kind,draw,found):
+        if vm.eval(found):draw(vm,name+kind);parts.append(name+kind)
+    small("quete",quests.picture,"S.questFrame and S.questFrame:IsShown()")
+    vm.execute("leave();mockStart(1,mockItem(pick(5,level,1)),40);for i=1,400 do advance() end")
+    small("jet",rolls.picture,"S.rollFrame and S.rollFrame:IsShown()")
+    if level<60:
+        vm.execute("mockEnd(0);S.loot.active=nil;free=level>=10 and 1 or 0;reminding=true;levelUp(level+1);for i=1,200 do advance() end")
+        small("carte",reminders.picture,"S.reminderFrame and S.reminderFrame:IsShown() and true or false")
+    ingame.sheet(name+"fenetres",[tips]+[[Image.open("apercus/%s.png"%p).convert("RGB")] for p in parts])
+    from pathlib import Path
+    for p in parts:Path("apercus/%s.png"%p).unlink()
+    print("apercus/%sfenetres.png"%name)
+
+PARTS=("sixty","others","low","tour","small","world","role")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
-    parallel.run("pictures",[(n,()) for n in PARTS if not names or n in names])
+    jobs=[(n,()) for n in PARTS if not names or n in names]
+    # The six classes at five levels, only when asked: python tests/pictures.py classes [MAGE ...] [27 ...]
+    if "classes" in names:
+        import classes
+        chosen=[n for n in names if n in classes.CLASSES] or classes.CLASSES
+        jobs+=[("of_class",(token,level)) for token in chosen for level in [int(n) for n in names if n.isdigit()] or classes.LEVELS]
+    parallel.run("pictures",jobs)
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
-def publish():
-    """Copies the pictures of the guide to docs/media, the English ones to docs/media/en."""
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
+def publish(start):
+    """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en."""
     from pathlib import Path
     from PIL import Image
     for name,(target,width) in MEDIA.items():
-        img=Image.open("apercus/%s.png"%(PREFIX+name)).convert("RGB")
+        drawn=Path("apercus/%s.png"%(PREFIX+name))
+        if not drawn.exists() or drawn.stat().st_mtime<start:continue
+        img=Image.open(drawn).convert("RGB")
         if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
         folder=Path("docs/media/en" if PREFIX else "docs/media");folder.mkdir(exist_ok=True)
         img.save(folder/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
         print(folder.as_posix()+"/"+target)
 if __name__=="__main__":
-    run([a for a in sys.argv[1:] if a in PARTS])
-    if "--publish" in sys.argv:publish()
+    from time import time
+    start=time()
+    run([a for a in sys.argv[1:] if a in PARTS or a=="classes" or a.isupper() or a.isdigit()])
+    if "--publish" in sys.argv:publish(start)

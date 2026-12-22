@@ -22,6 +22,7 @@ end
 -- A cheap ordering for the shortlist only. Scores never become displayed DPS.
 function P.priority(v,sets,slot)
  if S.ep then return S.ep.priority(v,slot) end
+ if not S.engine then return S.class.ep.priority(v,slot) end
  if S.mana then return S.class.ep.priority(v,slot)+(v.info.effects and 35 or 0)+(v.info.set and sets[v.info.set] and 40 or 0) end
  local i=v.info
  local function score(t,scale)
@@ -101,7 +102,7 @@ end
 -- task: a search over something else than outfits. base is the sheet it starts from, search(work,pause) does the
 -- work, holds() says whether that sheet is still the one on screen, fail(text) receives what stopped it.
 function P.run(task)
- if combat() or (not S.live or S.stale) and not S.read() then return end
+ if not S.engine or combat() or (not S.live or S.stale) and not S.read() then return end
  if S.busy then S.stop() end
  P.stop();S.message=nil
  local base=task and task.base or L.baseline()

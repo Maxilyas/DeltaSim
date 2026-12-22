@@ -1,4 +1,5 @@
--- A deterministic equipment module. No combat samples, rogue talents or poison defaults.
+-- A deterministic equipment module. No combat samples, rogue talents or poison defaults. Hunter and Paladin can choose
+-- it instead of their fights. A class without an engine has nothing else at level 60, and reads its weights by role.
 local class=DeltaSimClasses.active
 if not class or class.mode~="equipment" then return end
 local M,C,db=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
@@ -8,6 +9,8 @@ class.ep=EP
 local keys={}
 EP.labels=keys
 S.language.follow(function()
+ -- The words of a class that has roles are in Roles.lua.
+ if class.roles then return end
  if class.key=="PALADIN" then M.slotNames[18]=T("slot.libram") end
  for _,k in ipairs({"str","agi","int","spi","ap","rap","sp","holy","pierce","cr","hr","er","haste","arp","mp5","mh","oh","bow","holyHit","rhit"}) do keys[k]=T("stat."..k) end
  for _,profile in ipairs(class.profiles) do
@@ -15,6 +18,7 @@ S.language.follow(function()
  end
 end)
 function EP.profile()
+ if class.roles then return DeltaSim.roles.weights() end
  local state=DeltaSim and DeltaSim.state
  for _,profile in ipairs(class.profiles) do
   if state and profile.key==state.gearProfile then return profile end
@@ -27,7 +31,7 @@ function EP.select(profile)
  S.changed(T("ui.profile",profile.name))
  if S.loot.pick then S.loot.pick.result=nil end
 end
-function M.live()
+function M.live(state)
  local b={gear={},ench={},suffix={},talents={},buffs={},consumes={},stones={},options={},poisons={},
   level=UnitLevel("player"),name=UnitName("player"),race=select(2,UnitRace("player")),warnings={}}
  for _,slot in ipairs(M.slots) do
@@ -40,6 +44,11 @@ function M.live()
     b.pendingLinks=b.pendingLinks or {};b.pendingLinks[slot]=id
    end
   end
+ end
+ if not class.engine then
+  if b.race=="Scourge" then b.race="Undead" end
+  local talents=C.Talents(state)
+  b.talents,b.unreadable=talents or {},not talents or nil
  end
  return b
 end
@@ -100,11 +109,12 @@ end
 function EP.priority(v,slot)
  local t={}
  accumulate(t,v.info,db.suffixes[v.suffix],nil,slot)
- return points(t,EP.profile())
+ if class.roles then t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[v.id] or 0) end
+ return points(t,class.roles and {weights=DeltaSim.roles.priority()} or EP.profile())
 end
 function M.build(b)
  local profile=EP.profile()
- local p={equipment=b.gear,ench=b.ench,stats={},warnings={},sets=M.setCounts(b.gear),target={},key=profile.key,partial={}}
+ local p={equipment=b.gear,ench=b.ench,stats={},warnings={},sets=M.setCounts(b.gear),target={},key=profile and profile.key,partial={}}
  local t=p.stats
  for _,slot in ipairs(M.slots) do
   local id=b.gear[slot]
@@ -125,10 +135,17 @@ function M.build(b)
  end
  if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error=T("error.offHand") end
  if b.level and b.level~=60 then p.error=T("error.level") end
- p.score=points(t,profile)
+ if class.roles then
+  -- Printed armor is a number like the others for a tank.
+  for _,slot in ipairs(M.slots) do t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[b.gear[slot]] or 0) end
+  if not S.ep and not class.engine then p.error=T("reason.level") end
+ end
+ if profile then p.score=points(t,profile) end
  return p
 end
+-- The remark of a comparison, then the side it can only strengthen.
 function EP.note(before,after)
+ if class.roles then return DeltaSim.roles.note(before,after) end
  for _,slot in ipairs(M.slots) do
   if before.equipment[slot]~=after.equipment[slot] or before.ench[slot]~=after.ench[slot] then
    local note=after.partial[slot] or before.partial[slot]
@@ -149,16 +166,18 @@ function EP.explain(before,after)
  table.sort(changes,function(a,b)return math.abs(a.amount)>math.abs(b.amount) end)
  if before.equipment[17] and not after.equipment[17] then lines[1]=T("diff.offHand") end
  local sets={}
- for id,n in pairs(before.sets) do sets[id]=true end
- for id,n in pairs(after.sets) do sets[id]=true end
+ -- A class that has roles is told of a set when a bonus comes or goes (Describe.lua).
+ for id,n in pairs(class.roles and {} or before.sets) do sets[id]=true end
+ for id,n in pairs(class.roles and {} or after.sets) do sets[id]=true end
  for id in pairs(sets) do
   local a,b=before.sets[id] or 0,after.sets[id] or 0
   if a~=b then lines[#lines+1]=T("diff.set",S.names.set(id),a,b) end
  end
  for i=1,math.min(5,#changes) do
   local q=changes[i]
-  lines[#lines+1]=string.format("%+.1f %s   ·   %+.1f EP",q.diff,keys[q.key],q.amount)
+  lines[#lines+1]=class.roles and DeltaSim.roles.line(q) or string.format("%+.1f %s   ·   %+.1f EP",q.diff,keys[q.key],q.amount)
  end
+ if class.roles then lines[#lines+1]=DeltaSim.roles.unweighed(before,after) end
  return lines
 end
 -- Loot and the journal share one scoring path, including the reference enchant.
@@ -169,7 +188,7 @@ function EP.scoreLoot(r,jobs)
    local p=jobs[row.index]
    row.score=p.score;row.delta=p.score-r.score;row.margin=0
    row.percent=r.score>0 and 100*row.delta/r.score or 0
-   row.note=EP.note(jobs[1],p)
+   row.note,row.floor=EP.note(jobs[1],p)
    if row.note then r.notes[#r.notes+1]=row.note end
    if not r.best or row.delta>r.best.delta then r.best=row end
   end

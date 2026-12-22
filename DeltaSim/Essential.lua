@@ -154,7 +154,12 @@ local function present(row,required,reach)
   view.label,view.tone,view.note=V.label(row),"closed",row.reasons[1]
   return
  end
- for _,fact in ipairs(row.facts) do view.cells[#view.cells+1]=S.facts.cell(fact) end
+ for _,fact in ipairs(row.facts) do
+  local cell=S.facts.cell(fact)
+  -- Alone between two white pieces, armor decides: it is not one of the greys of a role.
+  if S.roles.now and row.open=="guard" and fact.key=="armorValue" then cell.tone=fact.delta>0 and "gain" or "loss" end
+  view.cells[#view.cells+1]=cell
+ end
  view.reading=V.sides(row) or V.reading(row)
  view.parted=S.path.parted(row)~=nil or nil
  if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
@@ -297,6 +302,8 @@ local function result(v,profile,blocked)
 end
 local function stop() S.stop(T("essential.cancelled")) end
 local function contexts(v)
+ -- Without a fight to choose, there is a role to choose.
+ if not S.engine then v.contexts,v.roles=S.roles.options(),true;return end
  local c=X.current()
  if not c then return end
  v.contexts={}
@@ -517,7 +524,7 @@ local function reasons(p)
  elseif p.kind=="craft" then first=T("why.craft")
  elseif p.kind=="world" then first=T("why.world")
  elseif p.kind=="honor" then first=T("why.honor")
- elseif not p.reach then first=G.facts and T("why.level",p.at) or T(p.kind=="raid" and "why.raid" or "why.harder")
+ elseif not p.reach then first=G.low and T("why.level",p.at) or T(p.kind=="raid" and "why.raid" or "why.harder")
  elseif p.kind=="raid" then first=T("why.raidNow")
  elseif p.key==G.recommended then first=T("why.first")
  else first=T("why.near") end
@@ -608,9 +615,10 @@ pages[1]=function()
 end
 pages[2]=function(v)
  local list={}
- if S.ep then list[1]={kind="note",key="score"}
- elseif v.contexts then list[1]={kind="choice",key="context",options=v.contexts}
- else list[1]={kind="note",key="low"} end
+ if S.roles.now then S.roles.settings(list) end
+ if S.ep and S.engine then list[#list+1]={kind="note",key="score"}
+ elseif S.engine and v.contexts then list[#list+1]={kind="choice",key="context",options=v.contexts}
+ elseif S.engine then list[#list+1]={kind="note",key="low"} end
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end
@@ -652,17 +660,18 @@ pages[4]=function()
   for _,q in ipairs(values) do options[#options+1]={label=q[2],on=d[field]==q[1],run=function() d[field]=q[1] end} end
   list[#list+1]={kind="choice",key=key,options=options}
  end
- if S.mana or S.ep then
+ if not S.engine then S.roles.methods(list)
+ elseif (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
   list[1]={kind="choice",key="method",options={{label="DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
  end
- if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
+ if S.engine and not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
- if not S.ep then
+ if S.engine and not S.ep then
   list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± "..T("fight.seconds",5),on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
   list[#list+1]={kind="choice",key="seed",options={{label=T("set.newSeed"),run=function() S.newSeed();if not S.profile().error then S.simulate(false,true,true) end end}}}
  end
- if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
+ if S.engine and S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
 local function settings(v)
@@ -696,7 +705,8 @@ local function marks(v)
    local o=lit[slot]
    m.lit,m.dim=o and true or nil,not o or nil
    if o then
-    m.mark=o.later and "none" or "up";m.fn=o.open
+    -- A role can ask for a trade-off: its sign says so.
+   m.mark=o.later and "none" or not S.engine and V.badge(o.verdict) or "up";m.fn=o.open
     tip=o.name.."   "..(o.value.delta and G.amount(o.value).." "..v.unit or "").."\n"..o.from.."\n"..tip
    end
   end
@@ -725,12 +735,12 @@ function E.model()
  v.busy=S.busy and not S.comparing or nil
  v.stop=S.busy and stop or nil
  result(v,profile,blocked)
- if not blocked and not v.missing then contexts(v) end
+ if not S.engine or not blocked and not v.missing then contexts(v) end
  if v.missing then repair(v,profile) end
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
-  local both=not S.ep and v.level==60
+  local both=S.engine and not S.ep and v.level==60
   -- The way of the character has its own page, at every level where it has one (History.lua).
   local way=S.history.kind()
   if E.past and way then
