@@ -283,11 +283,11 @@ function M.build(b,settings)
    if value and value>0 then
     p.rates[key]=value
     warn(label.." · estimation sur "..value.." dégâts par invocation.")
-   else warn(label.." · dégâts de l’invocation à saisir dans Équipement.") end
+   else warn(label.." · dégâts de l’invocation à saisir dans l’Atelier.") end
   elseif value and value>0 then
    p.rates[key]=value
    warn(label.." · hypothèse de "..value.." déclenchements/min.")
-  else warn(label.." · effet spécial en attente d’un taux dans Équipement.") end
+  else warn(label.." · effet non compté : sa fréquence se règle dans l’Atelier.") end
  end
  local s,T=p.stats,p.talents
  local offset=offsets[b.race]
@@ -347,7 +347,7 @@ function M.build(b,settings)
  if not p.mh then p.error="Choisis une arme en main droite." end
  if T.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error="Mutilate exige deux dagues." end
  if p.options.backstab==nil then p.options.backstab=not T.Mutilate and not T.Hemorrhage and T.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
- if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error="Backstab et Ambush exigent une dague en main droite." end
+ if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error="Attaque sournoise et Embuscade exigent une dague en main droite." end
  for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
  for id in pairs(b.consumes) do
   local x=db.consumes[id]

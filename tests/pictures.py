@@ -7,7 +7,7 @@ The offline client has no French catalogue: pieces get simple French names made 
 places, the bosses and the quests a name of the same kind. Numbers are those of the addon. Icons and the
 letters stand in for those of the game."""
 import sys
-import display,goals,ingame,progression,quests,reminders,rolls,ui
+import display,goals,ingame,leveling,progression,quests,reminders,rolls,ui
 
 FRENCH='''
 local nouns={[1]="Casque",[2]="Collier",[3]="Épaulières",[5]="Plastron",[6]="Ceinture",[7]="Jambières",[8]="Bottes",[9]="Brassards",[10]="Gants",[11]="Anneau",[13]="Talisman",[15]="Cape",[18]="Arc"}
@@ -30,13 +30,15 @@ local function name(id)
  return french(id) or c and (brews[c.kind] or "Philtre").." "..ends[(id*7+math.floor(id/31))%#ends+1] or nil
 end
 -- The enchants, the techniques and the known fights, as the French client would name them.
-local marks={"Croisé","Arme flamboyante","Agilité supérieure","Force majeure","Célérité","Frappe puissante","Esquive","Vitalité","Endurance majeure","Puissance d’assaut","Adresse","Bouclier de givre","Protection","Robustesse"}
-DeltaSim.describe.enchant=function(e) return e and marks[(e.id*13)%#marks+1] or "Aucun" end
+local marks={["Crusader"]="Croisé",["Fiery Weapon"]="Arme flamboyante",["Unholy Weapon"]="Arme impie",["Lifestealing"]="Vol de vie",["Icy Chill"]="Frisson glacial",
+ ["Striking"]="Frappe",["Greater Striking"]="Frappe supérieure",["Superior Striking"]="Frappe excellente",["Agility"]="Agilité",["Greater Agility"]="Agilité supérieure",["Superior Agility"]="Agilité excellente",
+ ["Strength"]="Force",["Greater Strength"]="Force supérieure",["Superior Strength"]="Force excellente",["Greater Stats"]="Caractéristiques supérieures",["Minor Speed"]="Vitesse mineure",["Minor Haste"]="Hâte mineure"}
+local plain=DeltaSim.describe.enchant
+DeltaSim.describe.enchant=function(e) return e and marks[e.name] or plain(e) end
 local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Poison mortel",[8512]="Totem Furie-des-vents",[11337]="Poison instantané",[1329549]="Frappe d’ouverture",[11290]="Garrot",
  [1329256]="Éclaboussure de sang",[14128]="Létalité",[16513]="Poisons abominables",[14177]="Sang froid",[14113]="Poisons améliorés"}
 for name,text in pairs({["Shadow Bolt"]="Trait de l’ombre",["Hack and Slash"]="Coup en plus",["Fatal Wounds"]="Blessure fatale"}) do DeltaSim.texts["source."..name]=text end
 C_Spell={GetSpellName=function(id) return spells[id] end}
-for j,text in pairs({[4]="Diablotin",[5]="Gangregarde",[6]="Chasseur"}) do DeltaSim.encounter.presets[j][2]=text end
 C_Item=C_Item or {}
 C_Item.GetItemNameByID=name
 C_Item.RequestLoadItemDataByID=C_Item.RequestLoadItemDataByID or function() end
@@ -56,7 +58,6 @@ for _,list in pairs(DeltaSimSources.items) do for _,src in ipairs(list) do
  if src[1]<=3 and src[3]~="Trash" and src[3]~="Multiple NPCs" then local n=0;for c in src[3]:gmatch(".") do n=n+c:byte() end;src[3]=bosses[n%#bosses+1]
  elseif src[1]==6 then src[3]="le quartier-maître" end
 end end
-DeltaSim.texts["from.boss"]="Butin : %s"
 function UnitName()return "Élara" end
 '''
 def show(vm,name):
@@ -101,6 +102,11 @@ E.lab("pieces",16);calm();W.change(W.rooms.pieces.shown[1].apply);mockFinish();c
     vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("Ma tenue de donjon");calm()');show(vm,"atelier-tenues")
     vm.execute('W.reset();mockFinish();W.rooms.sets.view="best";P.run();mockDrain(400000);S.Draw()');show(vm,"atelier-meilleure")
     vm.execute('W.rooms.sets.view="trade"');show(vm,"atelier-echange")
+    # The best outfit of the whole game for this character, kept as a target, then the map that counts what is left.
+    vm.execute('''W.rooms.sets.view="best";S.ideal.choose("free");S.ideal.start()
+local n=0;while (S.ideal.waiting or P.running) and n<60000 do advance();n=n+1 end;assert(S.outfit.complete,tostring(P.lastError)..tostring(S.outfit.reason))
+S.Draw()''');show(vm,"tenue-ideale")
+    vm.execute('S.ideal.keep(S.outfit.results[1],"free");E.navigate(2);S.Draw();search();calm()');show(vm,"objectifs-tenue-visee")
 
 def low():
     vm=display.session(first=True,level=27)
@@ -128,6 +134,9 @@ mockStart(1,mockItem(17068),40);until_(function() return fights(1)>=60 end);fram
     vm=reminders.session(22,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768,[11]=1156}","{mockItem(720),mockItem(1978),mockItem(252447),mockItem(8250)}")
     vm.execute(FRENCH+"login();levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
     reminders.picture(vm,"a-porter");print("apercus/a-porter.png")
+    vm=leveling.session(22,leveling.GEAR,"{mockItem(720),mockItem(1978)}")
+    vm.execute(FRENCH+leveling.TAUGHT+"start();free=1;levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
+    reminders.picture(vm,"carte-de-niveau");print("apercus/carte-de-niveau.png")
 
 def world():
     """What the addon adds to the game itself: tooltips, signs on the bags, the followed goal, beside the character window."""
@@ -154,4 +163,20 @@ def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
     parallel.run("pictures",[(n,()) for n in PARTS if not names or n in names])
-if __name__=="__main__":run([a for a in sys.argv[1:] if a in PARTS])
+# The pictures of the guide: their name in docs/media and the width they are kept at.
+MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
+ "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),
+ "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
+def publish():
+    """Copies the pictures of the guide to docs/media."""
+    from pathlib import Path
+    from PIL import Image
+    for name,(target,width) in MEDIA.items():
+        img=Image.open("apercus/%s.png"%name).convert("RGB")
+        if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
+        img.save(Path("docs/media")/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
+        print("docs/media/"+target)
+if __name__=="__main__":
+    run([a for a in sys.argv[1:] if a in PARTS])
+    if "--publish" in sys.argv:publish()

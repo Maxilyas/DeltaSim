@@ -131,7 +131,7 @@ local function readWeapon(slot, warnings, level)
 		end
 	end
 	if not (w.min and w.speed) then
-		warnings[#warnings + 1] = "Dégâts de l'arme " .. (slot == 16 and "main droite" or "main gauche") .. " illisibles dans l'infobulle."
+		warnings[#warnings + 1] = "Dégâts de l’arme " .. (slot == 16 and "main droite" or "main gauche") .. " illisibles dans l’infobulle."
 	end
 	return w
 end
@@ -412,7 +412,7 @@ function C.Read(settings)
 	local _, race = UnitRace("player")
 	p.race = race -- "Orc", "Troll", "Human", ...
 	local _, class = UnitClass("player")
-	if class ~= "ROGUE" then warn[#warn + 1] = "Ce personnage n'est pas un Voleur." end
+	if class ~= "ROGUE" then warn[#warn + 1] = "Ce personnage n’est pas un Voleur." end
 
 	-- Primary stats and the character sheet
 	-- The same formulas as Forever's character sheet (PaperDollFrameStats.lua).

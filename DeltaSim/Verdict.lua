@@ -246,7 +246,7 @@ function V.because(v)
   if #out<2 and c[2]*way>=.2*math.abs(v.delta) then
    out[#out+1]=source(c[1]).." "..(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2]):gsub("%.",",")) end
  end
- if #out>0 then return T("tip.because",table.concat(out,", ")) end
+ if #out>0 then return T("tip.because",table.concat(out,T("tip.and"))) end
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
@@ -405,6 +405,16 @@ function V.supposed(a)
  return out
 end
 -- Stat differences of one slot, colored by sign, on lines of the same length as the rest.
+-- What an answer leaves out, for a line under the name of the piece: "Éclair possible · fréquence inconnue".
+function V.limit(text,id,old)
+ local function bare(item,mine)
+  local info=item and DeltaSimCatalog.items[item]
+  local name=info and info.name.." · "
+  if name and text:sub(1,#name)==name then text=(mine and T("limit.mine") or "")..text:sub(#name+1) end
+ end
+ bare(id);bare(old,true)
+ return (text:gsub("^%l",string.upper))
+end
 local function letters(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
 local function factLines(out,v)
  local F=S.native
@@ -431,7 +441,7 @@ local function detail(out,v,alone,told)
  if v.percent and v.method=="simulation" and math.abs(v.percent)>=.05 then quiet(T("tip.percent",comma(string.format("%+.1f",v.percent)))) end
  local why=V.because(v)
  if why then out[#out+1]=ink(why,F.ink) end
- if v.delta and v.method=="simulation" then quiet(T("tip.enchant",v.enchant or T("tip.noEnchant"))) end
+ if v.delta and v.method=="simulation" then quiet(v.enchant and T("tip.enchant",v.enchant) or T("tip.noEnchant")) end
  if v.facts and v.enchant then quiet(T("fact.enchant",v.enchant)) end
  if v.cause=="level_item" then quiet(v.reasons[1]);if v.open=="untrained" then quiet(v.reasons[2]) end end
  if v.direction=="uncertain" then quiet(T("reason.uncertain")) end

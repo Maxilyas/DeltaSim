@@ -126,7 +126,7 @@ local function line(ui,row,x,y,w,full)
  local size=F.width(row.name,14)<=wide and 14 or 12
  F.text(ui,x+50,y+2,wide,22,F.fit(row.name,size,wide),F.ink,size)
  F.text(ui,x+50,y+23,wide,18,F.fit(row.text,12,wide),F.dim,12)
- if on then F.mark(ui,"up",x+w-222,y+21,18) end
+ if on then F.text(ui,x+w-250,y,46,W.LINE-4,T("prep.active"),"9FD8FF",12) end
  W.value(ui,row.value,x+w-8,y,W.LINE-4,full)
  local tip=row.name.."\n"..row.text..(row.value and "\n"..T("prep.brings",W.explain(row.value)) or "").."\n"..T(on and "prep.takeOff" or "prep.putOn")
  ui.hit(x,y,w,W.LINE-3,function() toggle(row) end,tip,row.id).nativeTip=tip:gsub("^[^\n]*\n","",1)

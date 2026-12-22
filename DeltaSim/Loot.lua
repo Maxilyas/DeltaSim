@@ -235,7 +235,8 @@ function L.pairs(r,item,b,ref)
    row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target,row.old,item.id,ref.sets,p.sets)
    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
    row.ench=z.ench[slot]
-   row.enchantName=(M.enchant(z,slot) or {}).name
+   local e=M.enchant(z,slot)
+   row.enchantName=e and S.describe.enchant(e)
    row.index=#jobs+1;jobs[row.index]=p
    if not S.ep then
     row.note,row.floor,r.common=L.limits(ref,p,item.id,row.old)

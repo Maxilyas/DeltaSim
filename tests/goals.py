@@ -166,7 +166,7 @@ S.state.raids=false;killed({[2159]=1});assert(place(2159).reach and not place(16
 killed({[1477]=2});K.zones[1477].names["shade of eranikus"]=6
 E.pickPlace(1477);search();local v=S.essentialModel()
 local named=0
-for _,o in ipairs(v.map.selected.pieces) do if o.from=="Butin de Shade of Eranikus" then assert(o.killed==6);named=named+1 else assert(not o.killed) end end
+for _,o in ipairs(v.map.selected.pieces) do if o.from=="Butin : Shade of Eranikus" then assert(o.killed==6);named=named+1 else assert(not o.killed) end end
 assert(v.map.selected.key==1477 and v.map.selected.why:find("2 boss",1,true) and named>0,v.map.selected.why)
 ''')
     print("Reach: bosses killed, raids by history or by choice, easiest place that gives most of the gain OK")
@@ -343,7 +343,36 @@ for _,c in ipairs(S.layout()) do if c.k=="label" then assert(not c.text:find("%d
 ''')
         print(token,level,"goals: pieces within reach, dungeons by level, no fight and no DPS OK")
 
-PARTS=("kills","numbers","together","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling")
+def nearby():
+    """Before level 60, the quest of the journal and those of the present zone come first, never far better ones."""
+    gear,bags=progression.GEAR["ROGUE",12]
+    vm=display.session("ROGUE",first=True,level=12)
+    vm.execute(progression.SETUP+"worn=%s;mockBags[0]=%s"%(gear,bags)+'''
+accepted={};C_QuestLog={IsQuestFlaggedCompleted=function() return false end,IsOnQuest=function(id) return accepted[id] or false end}
+place="Nowhere";function GetRealZoneText() return place end
+login();S=DeltaSim;G,E=S.goals,S.essential
+SlashCmdList.DELTASIM("");mockDrain(60000);E.navigate(2);S.Draw();mockDrain(60000)
+local quests=G.place("quests")
+for _,row in ipairs(quests.rows) do assert(not row.value or not row.value.near) end
+-- Standing where a candidate is given: it takes the lead when the others are not clearly better.
+local rows={};for _,row in ipairs(quests.rows) do if row.value and not row.value.later then rows[#rows+1]=row end end
+local pick;for _,row in ipairs(rows) do for _,p in ipairs(quests.pieces) do if p~=row and p.fam==row.fam and p.value.gap>row.value.gap and p.value.gap-row.value.gap<3 and row.where.quests[2]~=p.where.quests[2] and S.biomes.of(row.where.quests[2]) then pick=pick or row end end end
+if pick then
+ place=S.insights.zone(pick.where.quests[2]);S.Draw();mockDrain(60000);S.Draw();quests=G.place("quests")
+ local lead;for _,row in ipairs(quests.pieces) do if row.item.id==pick.item.id then lead=row end end
+ assert(lead and lead.value.near==3,"the quest of this zone leads")
+ E.pickPlace("quests");E.all=true;S.Draw();assert(seen("où tu es"),"named")
+end
+-- A quest of the journal counts wherever it is.
+place="Nowhere"
+local id;for _,row in ipairs(rows) do local ids=row.where.quests[5];id=id or type(ids)=="number" and ids end
+accepted[id]=true;mockEvent("QUEST_ACCEPTED",id);S.Draw();mockDrain(60000);S.Draw()
+local n=0;for _,row in ipairs(G.place("quests").rows) do if row.value and row.value.near then n=n+1;assert(row.value.near==6 and row.where.quests[5]==id) end end
+assert(n>0)
+''')
+    print("Nearby: quests of the journal and of the zone first, before level 60 OK")
+
+PARTS=("kills","numbers","together","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling","nearby")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

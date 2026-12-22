@@ -326,7 +326,7 @@ Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a cho
 - **La tenue idéale.** La meilleure tenue de tout le jeu pour ce personnage, gardée comme but. Pour trois personnages mesurés, elle égale ou dépasse les modèles publiés par WoWSims.
 - **L’Atelier.** Chaque pièce, talent, potion, affaiblissement, habitude de jeu et lieu montre ce qu’il rapporte avant le clic. [Les cinq salles](docs/ATELIER.md).
 - **Compagnon de progression.** Une carte par niveau, la voie vers une spécialisation, la compétence d’arme, et dès le niveau 50 « Garde cette pièce pour le niveau 60 ». [Règles](docs/PROGRESSION.md).
-- **Moteur.** Une source de hasard par type de jet : les deux tenues comparées ont la même chance, et leur écart se lit sur beaucoup moins de combats. Un combat se calcule 2,5 à 3,3 fois plus vite. [Mesures](docs/MOTEUR.md).
+- **Moteur.** Une source de hasard par type de jet : les deux tenues comparées ont la même chance. À précision égale, il faut 7 à 17 fois moins de combats, et chacun se calcule environ deux fois plus vite. [Mesures](docs/MOTEUR.md).
 - **Lieux du combat.** Trente-quatre objets valent plus en forêt, dans la neige ou de nuit. Les règles de WoWSims sont reprises, et vérifiées sur 233 fiches.
 - **Chaque nombre s’explique.** Techniques qui portent l’écart, « au moins » quand un effet n’est pas compté, et un « ? » qui dit d’où vient le nombre.
 - **Données retirées.** Les quantités de composants relevées dans un autre addon ne sont plus dans DeltaSim. Le jeu les donne.

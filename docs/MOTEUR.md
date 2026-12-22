@@ -1,0 +1,164 @@
+# Le moteur de combat
+
+Ce document décrit ce qui a changé dans le moteur, comment chaque point a été vérifié, et ce qui reste incertain. Les mesures se refont avec `tests/engine.py`.
+
+En bref : deux tenues comparées partagent maintenant leur chance, un combat coûte moins de temps et presque aucune mémoire, et la marge affichée tient même si le nombre est relu plusieurs fois.
+
+## Une chance par décision
+
+Avant, un combat lisait une seule suite de tirages. Dès qu’une pièce ajoutait un coup, tous les tirages suivants se décalaient : les deux combats comparés n’avaient plus rien en commun. L’écart mesuré contenait surtout du hasard.
+
+Chaque décision a maintenant sa propre suite, nommée d’après ce qu’elle décide (`"mh hit"`, `"20007mh mh"`) et jamais d’après son ordre d’arrivée.
+
+- **Générateur.** Lehmer, module 2^35 − 31, multiplicateur 185852 (L’Ecuyer, 1999). Les produits restent sous 2^53 : les nombres de Lua sont exacts.
+- **Départ.** Le combat *i* d’une graine donne ses propres départs. Il ne dépend ni des combats précédents ni du découpage entre deux images. Une série interrompue reprend au même point.
+- **Un tirage, une décision.** Les coups ratés sont en bas de l’intervalle, les critiques en haut. Un peu plus de toucher ou de critique ne change donc que les coups concernés.
+- **Effets.** Ce qui reste du tirage qui a déclenché un effet décide de son résultat. L’écart type d’une différence passe de 11,99 à 11,77 DPS chez le Voleur.
+- **Plusieurs cibles.** Les autres cibles ont leurs propres suites. Pour le Voleur, les coups et les poisons sur la cible principale sont les mêmes au dernier chiffre avec une ou plusieurs cibles (`tests/encounter.lua`).
+
+Deux idées ont été mesurées puis abandonnées, faute de gain : consommer les tirages d’un coup raté, et séparer les suites par technique.
+
+### Ce que cela change
+
+Écart type de la différence entre deux tenues, par combat, en DPS. Moyenne quadratique sur 960 comparaisons : armes, bijoux, anneaux, armures, ensembles et enchantements, dans trois combats (45 s sans raid, 180 s en raid, 90 s contre trois cibles).
+
+| | Voleur avant | après | Chasseur avant | après | Paladin avant | après |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arme | 67,1 | 24,1 | 40,5 | 14,3 | 60,5 | 35,2 |
+| Bijou | 67,6 | 8,5 | 38,9 | 9,8 | 57,5 | 10,9 |
+| Anneau | 45,9 | 8,7 | 31,5 | 10,6 | 43,0 | 12,3 |
+| Armure | 54,9 | 14,2 | 32,9 | 11,7 | 42,2 | 13,9 |
+| Ensemble | 55,0 | 14,3 | 38,1 | 13,6 | 42,3 | 14,1 |
+| Enchantement | 52,5 | 6,0 | 27,4 | 4,8 | 43,8 | 5,9 |
+| **Tout** | **58,5** | **14,3** | **35,4** | **11,2** | **49,7** | **19,3** |
+
+À précision égale, il faut environ 17 fois moins de combats au Voleur, 10 fois moins au Chasseur et 7 fois moins au Paladin. Le gain est le plus faible pour les armes : une autre vitesse déplace tous les coups.
+
+Les moyennes n’ont pas bougé. Sur 54 profils et 300 combats de chaque côté, l’ancien et le nouveau tirage diffèrent de 0,83 erreur type en moyenne quadratique, 1,99 au plus.
+
+## Un combat écrit d’un seul tenant
+
+Le combat d’un profil est préparé une fois, puis rejoué. Son état tient dans des variables locales au lieu de tables. La rotation est générée par `tools/rotation.py`, sans les branches que le profil n’utilise pas.
+
+Temps médian d’un combat, en millisecondes, sur les profils de chaque classe (Lua 5.1, meilleure mesure sur quatre, machine partagée) :
+
+| | 15 s | 45 s | 180 s | 180 s, 4 cibles | Gain le plus faible | Mémoire par combat |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Voleur | 0,48 → 0,22 (×2,2) | 1,67 → 0,63 (×2,7) | 4,80 → 2,41 (×2,0) | 4,92 → 2,32 (×2,1) | ×1,5 | 12 à 25 Ko → 0 |
+| Chasseur | 0,35 → 0,18 (×1,9) | 1,05 → 0,49 (×2,1) | 3,63 → 1,42 (×2,6) | 3,67 → 1,57 (×2,3) | ×1,7 | 13 à 77 Ko → 0 |
+| Paladin | 0,18 → 0,09 (×2,0) | 0,65 → 0,27 (×2,4) | 2,48 → 1,00 (×2,5) | 2,97 → 1,08 (×2,8) | ×1,8 | 11 à 190 Ko → 0 |
+
+La réécriture ne change aucun résultat : 500 profils tirés au sort par classe donnent les mêmes échantillons et les mêmes dégâts par technique, au dernier chiffre, que la version simple du moteur (`tests/engine.py --plain`).
+
+En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko rendus à la fin. Une série très courte gagne donc moins.
+
+## Une marge qui résiste aux relectures
+
+Une comparaison est relue à mesure que ses combats arrivent. L’ancienne règle (1,96 erreur type à chaque lecture), appliquée au moteur actuel, déclare différentes deux pièces strictement égales **27 % du temps** en six lectures, de 12 à 1 000 combats, et jusqu’à 56 % pour certaines pièces.
+
+`S.pairedDiff` réunit deux raisons de douter :
+
+1. chaque lecture se fait à 99 %, avec la loi de Student (99,5 % quand la meilleure de deux places est gardée) ;
+2. une réserve d’un combat et demi. Deux combats appariés sont souvent presque identiques, puis l’un d’eux tourne tout autrement. Une série courte peut ne pas avoir encore rencontré celui-là.
+
+Part de fausses annonces entre deux pièces égales, sur l’ensemble des lectures :
+
+| Lectures | Voleur | Chasseur (deux profils) | Paladin | Pire pièce |
+| --- | ---: | ---: | ---: | ---: |
+| Infobulle : 12, 24, 60, 200, 600 | 3,2 % | 3,5 et 2,3 % | 2,9 % | 6,5 % |
+| Atelier : 6, 24, 200 | 1,6 % | 1,8 et 1,1 % | 1,5 % | 4,1 % |
+| Objectifs : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
+
+La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-unes la dépassent sur l’infobulle.
+
+Marge moyenne (quadratique) selon le nombre de combats, en DPS :
+
+| Combats | 8 | 12 | 24 | 40 | 60 | 100 | 200 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Voleur, avant, telle qu’affichée | 40,3 | 33,1 | 23,4 | 18,2 | 14,8 | 11,5 | 8,1 |
+| Voleur, avant, avec la règle actuelle | 72,4 | 52,8 | 33,7 | 25,2 | 20,2 | 15,4 | 10,8 |
+| **Voleur, après** | **20,0** | **14,3** | **8,8** | **6,4** | **5,1** | **3,8** | **2,7** |
+| Chasseur, avant, telle qu’affichée | 24,5 | 20,1 | 14,2 | 11,0 | 9,0 | 6,9 | 4,9 |
+| Chasseur, avant, avec la règle actuelle | 44,1 | 32,1 | 20,4 | 15,2 | 12,3 | 9,3 | 6,5 |
+| **Chasseur, après** | **15,4** | **11,0** | **6,8** | **5,0** | **3,9** | **3,0** | **2,1** |
+| Paladin, avant, telle qu’affichée | 34,7 | 28,4 | 20,1 | 15,5 | 12,6 | 9,8 | 6,9 |
+| Paladin, avant, avec la règle actuelle | 62,7 | 45,4 | 28,9 | 21,4 | 17,2 | 13,1 | 9,2 |
+| **Paladin, après** | **25,6** | **18,4** | **11,6** | **8,5** | **6,8** | **5,2** | **3,6** |
+
+La ligne du milieu est la comparaison juste : la même règle des deux côtés. La ligne « telle qu’affichée » était trop optimiste.
+
+## Le nombre d’un gagnant
+
+La meilleure pièce parmi quarante a souvent eu de la chance pendant les combats qui l’ont choisie. Relire ces combats la flatte. Son nombre vient donc de combats nouveaux (`S.makeSeries(…, fresh)`), pour les Objectifs, la tenue idéale et les finalistes des tenues.
+
+| | Avant : choix sur 12 combats | | Après : choix sur 6 combats | |
+| --- | ---: | ---: | ---: | ---: |
+| | mêmes combats | combats nouveaux | mêmes combats | combats nouveaux |
+| Voleur | +3,63 DPS | +0,10 | +0,48 | −0,07 |
+| Chasseur | +2,23 | −0,19 | +0,44 | 0,00 |
+| Paladin | +3,16 | −0,51 | +0,81 | 0,00 |
+
+Mesure sur un profil par classe, 45 s sans raid, nombre lu sur 60 combats.
+
+## Longueur des séries
+
+| Usage | Avant | Maintenant |
+| --- | --- | --- |
+| Infobulle et sacs, première réponse | 12, 24 puis 60 | 12, 24 puis 60 |
+| Infobulle, écart net dès 24 combats | plus de 45 DPS et 4 marges | plus de 20 DPS et 3 marges |
+| Infobulle, prolongée | 200 si l’écart est sous 2 marges, puis 1 000 | 200 si l’écart est sous 1,5 marge, puis 600 |
+| Atelier | 12, 60, 200 | 6, 24, 200 |
+| Objectifs, premier choix | 8 à 24 selon la durée | 6 à 12 selon la durée |
+| Objectifs, nombre affiché | 60, puis 200 | inchangé, sur des combats nouveaux |
+| Tenues, premier tri | 12 (36 en recherche approfondie) | 8 (24) |
+
+Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparavant. Perte moyenne par rapport à la vraie meilleure pièce, en DPS, pour huit cas :
+
+| | 24 combats, avant | 6 combats, après | 12 combats, après |
+| --- | ---: | ---: | ---: |
+| Voleur Combat, 45 s / 180 s | 5,62 / 1,71 | 3,72 / 0,11 | 2,09 / 0,01 |
+| Chasseur Précision, 45 s / 180 s | 2,12 / 1,69 | 1,32 / 1,67 | 0,86 / 0,77 |
+| Chasseur hybride, 45 s / 180 s | 2,24 / 3,40 | 1,34 / 0,68 | 0,87 / 0,25 |
+| Paladin, 45 s / 180 s | 1,54 / 2,68 | 0,90 / 1,79 | 0,61 / 1,16 |
+
+L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces huit cas, la première ligne d’une liste est flattée de 1,5 DPS en moyenne et de 4,3 au plus, contre 3,8 et 6,6 avant. La pièce choisie perd 0,5 DPS sur la meilleure, contre 1,3.
+
+## Écart avec WoWSims
+
+Écart moyen absolu, 1 000 combats par cas. Les fichiers de `tests/` et `DeltaSim/Proof.lua` contiennent les valeurs « après ».
+
+| | Cas | Avant | Après |
+| --- | ---: | ---: | ---: |
+| Voleur | 28 | 0,24 % | 0,24 % |
+| Chasseur | 35 | 0,32 % | 0,30 % |
+| Paladin | 13 | 0,38 % | 0,47 % |
+| Chasseur, préparations variées | 35 | 0,28 % | 0,28 % |
+| Paladin, préparations variées | 13 | 0,34 % | 0,36 % |
+| Voleur, plusieurs cibles | 14 | 0,18 % | 0,17 % |
+| Chasseur, plusieurs cibles | 25 | 0,76 % | 0,80 % |
+| Paladin, plusieurs cibles | 10 | 0,25 % | 0,30 % |
+
+Le Paladin paraît moins bon. C’est le tirage : trois autres graines donnent 0,40, 0,36 et 0,32 %, et le bruit seul produit environ 0,37 % sur ces 13 cas. La valeur enregistrée reste celle de la graine prévue, sans la choisir. Elle reste sous l’objectif de travail de 0,50 %, de peu.
+
+Le Chasseur contre plusieurs cibles garde un vrai écart de modèle, de 0,65 à 0,80 % quelle que soit la graine. Il existait avant et n’a pas été traité ici.
+
+Deux profils joués avec une même graine partagent leur chance. Une seule graine pour tous les cas ferait monter ou descendre tous les écarts ensemble : chaque cas a donc la sienne, tirée de son nom (`luck` dans `tests/check.py`).
+
+## Vérifier
+
+~~~sh
+python tests/engine.py --class ROGUE     # puis HUNTER, PALADIN
+python tests/engine.py --class ROGUE --margins
+python tests/engine.py --class ROGUE --plain
+~~~
+
+Sont contrôlés : la qualité des suites et leur indépendance deux à deux, les suites partagées par accident, l’identité au bit près, la reprise d’une série, les fausses annonces, la vitesse et la mémoire. `--save` refait les empreintes de `tests/engine_prints.json` : à n’utiliser que pour un changement voulu du modèle, une fois `--plain` passé.
+
+## Limites
+
+- Le gain de vitesse n’atteint pas deux dans tous les cas : les combats de 15 secondes et le Chasseur hybride restent parfois en dessous.
+- Les vitesses sont mesurées avec Lua 5.1 hors du jeu. Le client WoW n’a pas été essayé.
+- **La première ligne d’une liste de l’Atelier reste un peu flattée**, d’environ 1,5 DPS : elle est classée et lue sur les mêmes combats. Lui donner des combats nouveaux, comme aux Objectifs, supprimerait ce biais.
+- La marge couvre le hasard des combats, pas les erreurs du modèle. L’écart avec WoWSims donne une idée des secondes.
+- Un Chasseur à court de mana peut basculer d’une technique à l’autre pour une petite différence. L’alignement l’aide moins.
+- Le DPS d’une seule tenue garde sa marge simple à 95 % : elle décrit un nombre lu seul, pas une comparaison.

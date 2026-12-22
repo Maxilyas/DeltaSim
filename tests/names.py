@@ -27,10 +27,26 @@ assert(draws==0);for i=1,30 do advance() end
 assert(draws==1,draws)
 S.Draw=draw;assert(seen("Brassards de la dernière heure") and seen("Quête « La dernière heure »"))
 assert(loads[id]==1)
+-- Enchants, sets and random suffixes too: the work of an enchanter is a spell of the client, a kit is an item.
+local D,db,cross,kit,sid,cloak=S.describe,DeltaSimCatalog
+for _,e in ipairs(db.enchants) do if e.name=="Enchant Weapon - Crusader" then cross=e elseif e.product and e.name=="Light Armor Kit" then kit=e end end
+assert(D.enchant(cross)=="Crusader" and D.enchant(kit)=="Light Armor Kit" and D.enchant(nil)=="Aucun")
+C_Spell={GetSpellName=function(id) return id==cross.apply and "Ench. d’arme (Croisé)" or nil end}
+known[kit.product]="Renfort d’armure léger"
+assert(D.enchant(cross)=="Croisé" and D.enchant(kit)=="Renfort d’armure léger",D.enchant(cross))
+C_Spell.GetSpellName=function() return "Enchant Weapon - Crusader" end;assert(D.enchant(cross)=="Crusader")
+for id,i in pairs(db.items) do if i.suffix and (not cloak or id<cloak) then cloak,sid=id,i.suffix[1] end end
+local english=S.names.of(cloak).." "..db.suffixes[sid].name
+assert(S.names.suffixed(cloak,sid)==english and S.names.suffix(cloak,sid)==db.suffixes[sid].name)
+known[cloak]="Cape de magistrat"
+C_Item.GetItemInfo=function(link) assert(link:find("^item:"..cloak..":") and link:find(":1:"..sid.."$"),link);return "Cape de magistrat de l’aigle" end
+assert(S.names.suffixed(cloak,sid)=="Cape de magistrat de l’aigle" and S.names.suffix(cloak,sid)=="de l’aigle")
+C_Item.GetItemInfo=function() return "autre chose" end;assert(S.names.suffixed(cloak,sid)=="Cape de magistrat "..db.suffixes[sid].name)
+assert(S.names.set(184)==db.setNames[184]);C_Item.GetItemSetInfo=function(id) return "Armure sombreforme" end;assert(S.names.set(184)=="Armure sombreforme")
 -- A refusal or a secret value changes nothing.
 mockEvent("ITEM_DATA_LOAD_RESULT",17068,false);issecretvalue=function(v) return v=="x" end
 assert(S.names.of(17068)=="Deathbringer")
 ''')
-    print("Names: asked once, one drawing for all the answers, quests too, English until then OK")
+    print("Names: asked once, one drawing for all the answers, quests, enchants, sets and suffixes too, English until then OK")
 
 if __name__=="__main__":french()
