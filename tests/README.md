@@ -67,7 +67,7 @@ Le même dessin sert de contrôle sans rien peindre (`dry`) : chaque texte tient
 
 - `tests/window.py` couvre la fenêtre entière. `commands` joue chaque mot de la ligne d’aide et ceux des anciennes versions. `stream` ouvre 420 fois une page, une salle, un sac ou une infobulle au hasard, avec des jets et des combats en jeu, et refait chaque nombre avec le moteur seul : deux calculs ne partagent jamais une série de tirages. `pages` dessine toutes les vues, en calcul puis terminées, pour les trois classes, en DPS et en points, du niveau 1 au niveau 60, libre ou accrochée, avec des noms plus longs que ceux du jeu.
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`, et joue les fichiers `.lua` décrits plus bas. L’option `--audit` parcourt aussi le catalogue et les règles d’objets, puis reprend une sauvegarde en cours de calcul.
-- `tests/display.py` couvre les connexions : première installation, sauvegardes des versions 0.18.2 et 0.24.0, deux personnages, un changement pendant un calcul, la navigation.
+- `tests/display.py` couvre les connexions : première installation, sauvegardes des versions 0.18.2 et 0.23.1, deux personnages, un changement pendant un calcul, la navigation.
 - `tests/essential.py` couvre la page Équipement, la visite guidée et le petit écran, `tests/goals.py` les objectifs, `tests/fight.py` la page Combat, `tests/workshop.py` et `tests/ideal.py` l’Atelier, `tests/dock.py` la fenêtre accrochée à celle du personnage, `tests/explain.py` les explications, `tests/names.py` les noms demandés au client et `tests/api.py` ce que les autres addons peuvent lire.
 
 ### Les scénarios de `tests/ui.py`
