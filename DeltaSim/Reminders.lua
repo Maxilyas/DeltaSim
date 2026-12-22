@@ -275,8 +275,11 @@ function R.invalidate()
  end) end
 end
 for _,event in ipairs({"PLAYER_LEVEL_UP","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end
+-- A visit to the trainer with the card open: what was just learned leaves it.
+pcall(frame.RegisterEvent,frame,"LEARNED_SPELL_IN_SKILL_LINE")
 frame:SetScript("OnEvent",function(self,event,level)
  if not S.supported() or not DeltaSimDB then return end
+ if event=="LEARNED_SPELL_IN_SKILL_LINE" then R.update();return end
  if event=="PLAYER_LEVEL_UP" then
   if not wanted() or type(level)~="number" or issecretvalue and issecretvalue(level) then return end
   -- Several levels can arrive before the end of one fight.

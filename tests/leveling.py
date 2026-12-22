@@ -98,6 +98,7 @@ assert(has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and e
 known[1766],known[1856]=true,true;free=0
 mockEvent("PLAYER_TALENT_UPDATE");settle()
 assert(shown() and kinds()=="learn place" and has("1 technique") and has("Exposer l’armure"),texts())
+known[8647]=true;mockEvent("LEARNED_SPELL_IN_SKILL_LINE",8647,1);assert(kinds()=="place");known[8647]=nil;R.lines=H.refresh({{kind="learn"},R.lines[1]},22,23);R.draw()
 -- The place is refused for good, a level later too.
 local key=R.lines[2].key
 click("Ne plus me proposer ce lieu");assert(kinds()=="learn" and S.state.refused[key])
@@ -490,6 +491,10 @@ assert(body:find("Simulé comme si tu avais le niveau 60",1,true) and body:find(
 -- A destination that the weapons in hand do not allow gives no answer. Another one starts again.
 H.choose(H.builds()[1]);settle();assert(not H.now and not V.current(item).ahead)
 H.choose(H.builds()[5]);settle();assert(H.now.name=="Combat, venin" and V.current(item).ahead.chosen)
+-- A destination changed in the middle of a series: its fights are not those of the new one.
+local want=V.current(item).ahead.row.delta
+S.newSeed();local seed=S.seed;settle();want=V.current(item).ahead.row.delta;H.choose(H.builds()[2]);for i=1,12 do advance() end;H.choose(H.builds()[5]);settle()
+assert(S.seed==seed and V.current(item).ahead.row.delta==want)
 -- Kept over a level, and over a login.
 local calls=engineCalls;levelUp(57);settle();assert(V.current(L.bags[1]).ahead and engineCalls==calls,"a level more computes nothing")
 open();E.navigate(1);S.Draw();assert(seen("À garder pour le niveau 60"))

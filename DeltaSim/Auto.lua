@@ -329,18 +329,20 @@ function A.publish(item,r)
  end
  notify(k,r)
 end
--- The answer for level 60 joins the one of today. It never replaces it.
-local function foresee(v,r)
- S.companion.keep(v,r)
+-- The answer for level 60 joins the one of today. It never replaces it. basis is the memory it was
+-- made for: another destination or another fight has a new one, and an old series has no place there.
+local function foresee(v,r,basis)
+ if basis==S.companion.memory() then S.companion.keep(v,r) end
  notify(v.key,cache[v.key])
  L.draw()
 end
 local function start(v,refine,later)
  if later then
   local r,jobs=S.companion.plan(v)
-  if not jobs or #jobs==1 then foresee(v,r);redraw();return end
-  if refine then job={item=v,result=r,n=refine,ahead=true,advance=S.makeSeries(jobs,refine,S.companion.value(v).n,nil,true)}
-  else job={item=v,result=r,profiles=jobs,n=24,ahead=true,advance=S.makeSeries(jobs,24,12)} end
+  local basis=S.companion.memory()
+  if not jobs or #jobs==1 then foresee(v,r,basis);redraw();return end
+  if refine then job={item=v,result=r,n=refine,ahead=basis,advance=S.makeSeries(jobs,refine,S.companion.value(v).n,nil,true)}
+  else job={item=v,result=r,profiles=jobs,n=24,ahead=basis,advance=S.makeSeries(jobs,24,12)} end
   return
  end
  local r,jobs=L.plan(v)
@@ -425,6 +427,7 @@ local function work(dt)
   end
  end
  if planner.running and not focus then job=nil;return end
+ if job and job.ahead and job.ahead~=S.companion.memory() then job=nil end
  -- Below level 60 an answer takes no fight: it never waits behind those of the level to come.
  if job and job.ahead and not focus then
   for _,candidate in ipairs(queue) do if not cache[candidate.key] then start(candidate);return end end
@@ -480,7 +483,7 @@ local function work(dt)
    end
   end
  end
- if job.ahead then foresee(job.item,job.result) else A.publish(job.item,job.result) end
+ if job.ahead then foresee(job.item,job.result,job.ahead) else A.publish(job.item,job.result) end
  job=nil
  redraw()
 end

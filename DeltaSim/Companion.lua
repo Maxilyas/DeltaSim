@@ -291,8 +291,9 @@ end
 -- changes: a level more keeps them.
 function H.sync()
  if not H.applies() then H.now=nil;return end
- local now=draft()
- if now.error then H.now=nil;return end
+ local ok,now=pcall(draft)
+ if not ok then H.lastError=now end
+ if not ok or now.error then H.now=nil;return end
  S.seed=S.seed or S.state.sixty and S.state.sixty.context and S.state.sixty.context.seed or math.floor(time()%100000)+1
  now.context,now.values=context(now),{}
  -- The same fights under another name keep their answers.
@@ -304,6 +305,8 @@ function H.sync()
  S.state.sixty=nil
  H.now=now
 end
+-- What the answers were made for. The same table as long as they hold.
+function H.memory() return H.now and H.now.values end
 function H.save()
  local now=H.now
  if not now or not S.state then return end
