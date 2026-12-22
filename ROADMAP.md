@@ -372,3 +372,5 @@ Le joueur a filmé deux minutes de la 0.26.0 : Voleur de niveau 60, client en an
 - **La meilleure tenue** disait « déjà parmi les meilleures » à côté d’un gain de +82 DPS, quand une pièce avait un effet non compté. Elle dit maintenant quoi changer, avec le signe « à vérifier ».
 - **Adversaire** : les habitudes du Voleur ont leurs icônes, comme celles des autres classes. Les choix entre plusieurs mots ont la place d’écrire leur nombre dessous, et les noms longs ne sont plus coupés.
 - **Page d’un emplacement** : la barre d’une pièce trop proche pour trancher est ambre. Le vert reste aux gains sûrs.
+
+`DeltaSim-0.26.1.zip` contient 96 fichiers identiques aux sources, SHA-256 `6f1af3a3b88501b84f5692e2face4fd8caa5b64ff4fe892d9abcb028a46422de`. Les 34 contrôles passent sur l’archive. Hors jeu seulement.
