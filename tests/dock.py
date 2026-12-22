@@ -665,6 +665,7 @@ local view=S.view or {}
 local was=view.blank
 S.view=view;view.blank=12;S.Draw();placed("margin")
 do local _,_,_,t=mockRect(S.frame);local _,_,_,u=mockRect(CharacterFrame);assert(math.abs(t-12*S.frame:GetScale()-u)<1e-6,"the stone is not level") end
+move(16,4);advance(.2);assert(S.dock.active());placed("against the top of the screen");move(16,116);advance(.2)
 view.blank=was;S.Draw()
 local s=S.frame:GetScale()
 stats(false);advance(.2);assert(S.dock.active() and S.frame:GetScale()>s);placed("folded")
