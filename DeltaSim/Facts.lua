@@ -160,7 +160,7 @@ function F.cell(fact)
  elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or nil,side=S.path and S.path.side(fact),
+ return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that

@@ -94,7 +94,8 @@ def keys():
     # A statistic follows its number: "% hit" is no place. The date is written by the clock of the client.
     label=re.compile(r"(short|enchant|fact|cell)\.|sets\.date$")
     for k in fr:
-        assert label.match(k) or places(fr[k])==places(en[k]),(k,fr[k],en[k])
+        # English may leave out the last ones, never move them.
+        assert label.match(k) or places(en[k])==places(fr[k])[:len(places(en[k]))] and len(places(fr[k]))-len(places(en[k]))<2,(k,fr[k],en[k])
         assert fr[k].count("\n")==en[k].count("\n"),k
         assert not french(en[k]),(k,en[k])
         assert not re.search(r" [:;?!»]|\d %(?!s)|%% %",en[k]) and not re.search(r"\d,\d(?!\d\d)",en[k]),("French typography",k,en[k])

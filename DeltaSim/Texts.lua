@@ -1025,6 +1025,7 @@ local T={
  ["small.new"]="Nouveau",
  ["small.other"]="%d autre",
  ["small.others"]="%d autres",
+ ["small.speed"]="vitesse %s au lieu de %s",
  ["small.level"]="niveau %d requis",
  ["small.empty"]="C’est mieux, l’emplacement est vide",
  ["small.within"]="à %s %s près",

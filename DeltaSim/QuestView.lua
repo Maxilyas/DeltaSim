@@ -305,7 +305,7 @@ local function changes(row)
  if row.delta then return P.number(row.delta).." "..row.unit,select(3,P.answer(row)),row.margin and T("small.within",P.margin(row.margin),row.unit) end
  local cells=ordered(row)
  if not cells[1] then return T("fact.none"),F.dim end
- return cells[1].text,ink(cells[1]),cells[2] and "|cff"..ink(cells[2]):lower()..cells[2].text.."|r"..(#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or "")
+ return cells[1].text,ink(cells[1]),cells[2] and "|cff"..ink(cells[2]):lower()..(cells[2].small or cells[2].text).."|r"..(#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or "")
 end
 local names={talent="card.place",learn="card.study",place="card.go"}
 -- What stops the card, on the card itself.

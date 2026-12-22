@@ -1047,7 +1047,7 @@ local T={
  ["small.kept"]="%s, %s",
  ["small.new"]="New",
  ["small.other"]="%d more",
- ["small.others"]="%d more",
+ ["small.others"]="%d more",["small.speed"]="speed %s",
  ["small.level"]="requires level %d",
  ["small.empty"]="An upgrade: this slot is empty",
  ["small.within"]="give or take %s %s",
