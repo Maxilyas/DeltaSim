@@ -63,6 +63,10 @@ python tests/multi_check.py --save
 python tests/scenarios.py --zip DeltaSim-0.23.1.zip
 ```
 
+- `tests/engine.py --class ROGUE` (ou `HUNTER`, `PALADIN`) contrôle le moteur : qualité et indépendance des suites de tirages, empreintes de `tests/engine_prints.json`, reprise d’une série, fausses annonces, vitesse et mémoire. `--plain` compare 500 profils tirés au sort à la version simple du moteur, au dernier chiffre. Il lui faut l’historique Git. `--margins` imprime les marges selon le nombre de combats. Les profils sont dans `tests/engine_cases.lua`. Voir [docs/MOTEUR.md](../docs/MOTEUR.md).
+- `DeltaSim/Rotation.lua` est généré par `tools/rotation.py`, que `tools/generate.py` appelle. Ne pas le modifier à la main.
+- Une table `E.trace` posée avant de préparer un combat reçoit ses événements dans `ManaEngine.lua` (`attack`, `landed`, `spend`, `at`). `tests/hunter_melee.py` et `tests/timeline.py` s’en servent.
+- Les contrôles contre WoWSims donnent une graine à chaque cas (`luck` dans `tests/check.py`). Deux profils joués avec une même graine partagent leur chance : une seule graine ferait bouger tous les écarts ensemble.
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
 - `tests/planner.lua` exerce le guide, les duos, les prix, les infobulles, les scénarios, les alertes et la priorité des tâches. Le test de reprise de `tests/ui.py` recharge les sauvegardes dans de nouvelles machines virtuelles avec une horloge différente. Les douze comparaisons avec le moteur Go figurent dans `tests/planner_reference.py`.
 - `tests/icons.lua` contrôle les données des enchantements et des pierres ou huiles ainsi que les sources de dégâts des 14 modèles. Les textures réelles sont fournies par le client en jeu.
