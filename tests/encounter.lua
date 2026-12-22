@@ -53,10 +53,10 @@ if kind=="ROGUE" then
  local one,two,eight=run(3),run(3,{count=2}),run(3,{count=8})
  -- Blade Flurry copies melee hits onto exactly one more target.
  assert(dps(one,"Blade Flurry")==0 and dps(two,"Blade Flurry")>100)
- -- The breath's extra rolls shift the random stream, so compare within the sampling noise.
- local function near(a,b,share) return math.abs(a-b)<=(share or .04)*math.max(a,b) end
- assert(near(dps(two,"Blade Flurry"),dps(eight,"Blade Flurry"),.08))
- assert(near(dps(two,"Sinister Strike"),dps(one,"Sinister Strike")) and near(dps(two,"Main Hand"),dps(one,"Main Hand")))
+ -- The other targets have rolls of their own: nothing changes for the main one, to the last digit.
+ local function same(a,b) return a>0 and math.abs(a-b)<1e-9*a end
+ assert(same(dps(two,"Blade Flurry"),dps(eight,"Blade Flurry")))
+ assert(same(dps(two,"Sinister Strike"),dps(one,"Sinister Strike")) and same(dps(two,"Main Hand"),dps(one,"Main Hand")))
  -- Windfury strikes are copied; Death Mark's store still ignores them (single target is unchanged above).
  local plain=M.preset(3,true,"Human");plain.buffs.windfuryTotem=nil
  local t=M.copy(M.target);t.count=2
@@ -67,11 +67,11 @@ if kind=="ROGUE" then
  assert(dps(two,"Blade Flurry")>dps(without,"Blade Flurry")*1.05)
  -- The breath of Dragonbreath Chili reaches every target, a poison only the main one.
  assert(dps(eight,"Dragonbreath Chili")>dps(one,"Dragonbreath Chili")*5)
- assert(near(dps(eight,"Instant Poison"),dps(two,"Instant Poison"),.10) and near(dps(eight,"Deadly Poison"),dps(two,"Deadly Poison"),.10))
+ assert(same(dps(eight,"Instant Poison"),dps(two,"Instant Poison")) and same(dps(eight,"Deadly Poison"),dps(two,"Deadly Poison")))
  -- A build without the talent gains nothing from a second target beyond area consumables.
  local muti,both=run(1),run(1,{count=2})
- -- Sixty fights: the breath's extra rolls shift the random stream by a few DPS either way.
- assert(not both.abilities["Blade Flurry"] and math.abs(both.dps-muti.dps)<12)
+ -- What the breath does to the second target is the whole difference.
+ assert(not both.abilities["Blade Flurry"] and math.abs(both.dps-muti.dps-(dps(both,"Dragonbreath Chili")-dps(muti,"Dragonbreath Chili")))<1e-6)
  -- Reinforcements present during the opening window only: part of the full-time gain.
  local early=run(3,{count=2,addStart=0,addEnd=20})
  assert(dps(early,"Blade Flurry")>0 and dps(early,"Blade Flurry")<dps(two,"Blade Flurry")*.75)

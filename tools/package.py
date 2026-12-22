@@ -266,7 +266,7 @@ Les 11 caractéristiques vérifiées sur chaque configuration concordent à 0,00
 
 ## Résultats
 
-Chaque moteur a simulé 1 000 combats indépendants par case de DPS. La graine de départ vaut 12345. Les générateurs des deux moteurs diffèrent. Les deux colonnes « Écart » donnent DeltaSim par rapport à WoWSims.
+Chaque moteur a simulé 1 000 combats indépendants par case de DPS. Chaque cas a sa propre graine, tirée de son nom : deux profils joués avec une même graine partagent leur chance, et une seule graine ferait bouger tous les écarts ensemble (docs/MOTEUR.md). Les générateurs des deux moteurs diffèrent. Les deux colonnes « Écart » donnent DeltaSim par rapport à WoWSims.
 
 | Profil | WoWSims sans raid | DeltaSim sans raid | Écart | WoWSims raid | DeltaSim raid | Écart |
 |---|---:|---:|---:|---:|---:|---:|
@@ -281,7 +281,7 @@ note+=f"""
 - La série « raid » ajoute les améliorations, consommables et deux pierres à aiguiser du scénario de référence. Elle correspond au bouton **Appliquer le raid** sans surcharge de poison. La série « sans raid » conserve les poisons et les affaiblissements de cible. Pour la reproduire, clique sur **Tout retirer** puis remets les deux poisons.
 - Les douze premiers profils suivent les [ensembles de référence du simulateur]({ref}/ui/specs/rogue/dps/presets.ts). Les deux variantes Death Mark + SnD associent les talents avec Débiter aux équipements Hemorrhage disponibles. Ces deux configurations supplémentaires ont été exécutées dans les deux moteurs.
 - Les résultats de référence viennent du [moteur Go]({ref}/sim/rogue) avec sa base intégrée et sa [rotation par défaut]({ref}/ui/specs/rogue/dps/apls/default.apl.json). La comparaison a utilisé Lua 5.1 hors jeu. Le seuil de 2 % sert au test de régression de ces profils. Il ne garantit aucune précision sur un autre équipement ou sur un combat réel.
-- L’intervalle à 95 % affiché dans l’addon décrit le bruit d’échantillonnage, avec approximation normale. Il ne couvre ni les mécaniques absentes ni les différences de modèle. Pour deux configurations identiques, les mêmes graines donnent un écart nul. De petits gains peuvent rester plus faibles que les erreurs de modèle, même avec de nombreuses itérations.
+- L’intervalle à 95 % affiché dans l’addon décrit le bruit d’échantillonnage de toutes les lectures d’un même résultat (docs/MOTEUR.md). Il ne couvre ni les mécaniques absentes ni les différences de modèle. Pour deux configurations identiques, les mêmes graines donnent un écart nul. De petits gains peuvent rester plus faibles que les erreurs de modèle, même avec de nombreuses itérations.
 
 ## Couverture technique
 
@@ -394,7 +394,7 @@ Pour contrôler les écarts de DPS indiqués pendant un jet, les deux moteurs on
 
 Les deux essais de Deathbringer sans enchantement sont désormais des témoins manuels. Les comparaisons de butin conservent automatiquement Croisé pour cet équipement. Pour Deathbringer (17068) sans enchantement, les deux moteurs trouvent un gain en main droite et une perte en main gauche. Après reprise de Croisé (1900) en main gauche, WoWSims trouve {fr(loot[4]['go_delta'],True)} DPS et DeltaSim {fr(loot[4]['delta'],True)} ± {fr(loot[4]['margin'])} DPS. Le signe du gain est sensible à l’échantillon. Le contrôle complémentaire de 8 000 combats est reproductible avec `python tests/loot_reference.py --offhand`. Pour Band of Fallen Ambition (280212), les deux moteurs préfèrent remplacer le deuxième anneau. L’écart maximal entre les gains moyens des deux moteurs est de **{fr(max(abs(e["delta"]-e["go_delta"]) for e in loot))} DPS** sur ces cas.
 
-Le point de départ utilise les pièces portées et la préparation de la fiche. Chaque variante change un seul emplacement. Le calcul associe chaque combat à son équivalent avec la même graine et estime l’incertitude de la différence. Pour deux emplacements valides, la marge utilise une correction de Bonferroni pour deux comparaisons. Les marges sont indicatives, en particulier lors de l’aperçu à 12 combats. Elles ne couvrent pas les erreurs de modélisation.
+Le point de départ utilise les pièces portées et la préparation de la fiche. Chaque variante change un seul emplacement. Le calcul associe chaque combat à son équivalent avec la même graine et estime l’incertitude de la différence. La marge tient pour l’ensemble des lectures d’un résultat, de 12 à 1 000 combats, et pour le choix entre deux emplacements valides (docs/MOTEUR.md). Elles ne couvrent pas les erreurs de modélisation.
 
 Les tests hors jeu contrôlent la lecture des sacs, les enchantements et suffixes des liens, les deux emplacements, les pièces uniques, les déplacements dans les sacs et les données de lien tardives. Les scénarios de jets couvrent la file d’attente, le décompte, la fermeture, l’expiration, la désactivation de la fenêtre, l’entrée et la sortie de combat. Le test de prolongation de 60 à 200 combats par configuration contrôle les résultats et le nombre d’itérations. Les boutons de jet et d’équipement du jeu restent indépendants. Les tests utilisent une imitation des événements du client Forever. La vérification visuelle et le chronométrage en jeu restent à faire.
 
