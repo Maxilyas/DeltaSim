@@ -16,9 +16,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 ## Without opening the window
 
-![The tooltip of an item](media/infobulles.png)
-
-*The pictures of this guide show the French version.*
+![The tooltip of an item](media/en/infobulles.png)
 
 | Where | What DeltaSim adds |
 | --- | --- |
@@ -33,7 +31,7 @@ Every alert can be turned off in **Settings**.
 
 ## Read an answer
 
-![An item compared with the equipped one](media/equipement.jpg)
+![An item compared with the equipped one](media/en/equipement.jpg)
 
 | Sign | Word | What it means |
 | --- | --- | --- |
@@ -56,7 +54,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ## Before level 60
 
-![A level 27 Rogue](media/niveau-27.jpg)
+![A level 27 Rogue](media/en/niveau-27.jpg)
 
 DeltaSim compares the stats of both items and gives no DPS: the reference behind the calculation only covers level 60.
 
@@ -74,7 +72,7 @@ Type `/dsim`, or click the small DeltaSim button of the character window. DeltaS
 
 ### Gear
 
-![Everything that can go on the shoulders](media/emplacement.jpg)
+![Everything that can go on the shoulders](media/en/emplacement.jpg)
 
 The best of what you own, in your bags, your recent loot and your open bank. Click a slot of your character to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. The slot marked “replace” has the most to gain.
 
@@ -82,7 +80,7 @@ Several items are better? Their gains do not always add up. **What if I wear the
 
 ### Goals
 
-![Where to find better](media/objectifs.jpg)
+![Where to find better](media/en/objectifs.jpg)
 
 Places go from the easiest to the hardest, based on what you already defeated. The suggested place is the easiest one that gives most of the gain. It shows its two best items and the gain of all its items worn together. **Follow** keeps it under the minimap.
 
@@ -90,7 +88,7 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 ### Combat
 
-![The same character in three fights](media/combat.jpg)
+![The same character in three fights](media/en/combat.jpg)
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
@@ -100,7 +98,7 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ### Workshop
 
-![The Workshop](media/atelier-pieces.jpg)
+![The Workshop](media/en/atelier-pieces.jpg)
 
 Put anything you want on your trial character. Every line shows what it brings before you even click.
 
