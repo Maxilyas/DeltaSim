@@ -11,7 +11,7 @@ local function safe(f,...)
  return nil
 end
 local function visible()
- return S.tab==7 and S.frame and S.frame:IsShown()
+ return (S.tab==7 or S.essential and S.essential.listing()) and S.frame and S.frame:IsShown()
 end
 function L.draw()
  if S.quests then S.quests.draw() end

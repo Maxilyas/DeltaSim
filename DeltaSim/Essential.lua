@@ -11,6 +11,7 @@ local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.
 
 -- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat, 4 settings.
 -- The equipment list is the loot tab of the expert window, seen differently: same source, same pick.
+-- S.tab belongs to the nine tabs. Here it stays on the first one.
 function E.enter(page,slot)
  E.page,E.slot,E.choice=page,slot,nil
 end
@@ -19,23 +20,25 @@ function E.navigate(page)
  if E.page==3 and page~=3 and S.fight then S.fight.close() end
  S.planner.stop();S.editSlot=nil;S.message=nil;S.resetList();S.listPage=1
  E.enter(page);E.first,E.all=1,nil
- S.tab=page==1 and 7 or 1
+ S.tab=1
  if page==1 then L.scanBags()
  elseif page==3 and S.fight then S.fight.open()
  elseif page==4 then E.settings=E.settings or 1 end
 end
 -- A click on the character: everything that can take this place. A second click goes back.
 function E.pickSlot(slot,key)
- if E.page==1 and E.slot==slot and not key then E.enter(1);S.tab=7;return end
+ if E.page==1 and E.slot==slot and not key then E.enter(1);return end
  if E.page==3 and S.fight then S.fight.close() end
- S.message=nil
- E.enter(1,slot);E.choice=key;S.tab=7
+ S.message=nil;S.tab=1
+ E.enter(1,slot);E.choice=key
 end
 function E.pickPlace(key)
  E.navigate(2)
  E.place=key;E.all=nil
 end
-function E.watching() return D.essential() and not D.visiting() and (E.page==1 or E.page==2) end
+-- Is the main window on a page that shows goals, or on the list of the pieces of the player?
+function E.watching() return D.shown()=="essential" and (E.page==1 or E.page==2) end
+function E.listing() return D.shown()=="essential" and E.page==1 end
 function E.setSource(i)
  E.first=1
  L.setSource(i)
@@ -52,7 +55,7 @@ function E.open(item)
  S.planner.stop()
  E.enter(1)
  L.source=sourceOf(item);L.pick=item
- S.editSlot=nil;S.tab=7;S.message=nil;E.first=1
+ S.editSlot=nil;S.tab=1;S.message=nil;E.first=1
 end
 
 -- ---- the sheet. Nothing here is equipped in game.
@@ -62,7 +65,7 @@ function E.preview(item,row)
  local err=L.swap(b,item,row.slot,row.enchantId)
  if err then S.message=err;return end
  S.replace(b)
- S.tab=7;S.editSlot=nil;S.message=T("essential.previewed",item.name)
+ S.tab=1;S.editSlot=nil;S.message=T("essential.previewed",item.name)
 end
 -- Worn equipment only. Talents and preparation stay as the player set them.
 function E.reset()
@@ -319,7 +322,7 @@ local function equipment(v)
     run=function() L.pick=item;L.calculate(item,DeltaSimDB.iterations) end}
   else
    v.action={label=T("action.try"),tip=T("action.tryTip"),
-    run=function() L.pick=item;item.result=item.result or plan;L.tryOn(row.plan);S.tab=7 end}
+    run=function() L.pick=item;item.result=item.result or plan;L.tryOn(row.plan) end}
   end
  elseif pick.verdict.status=="pending" or pick.verdict.status=="stopped" then
   v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
@@ -428,7 +431,7 @@ local function chart(v,env)
   if S.busy then v.action={label=T("action.stop"),run=stop}
   else v.action={label=T("action.wear"),tip=T("action.tryTip"),run=function()
    if pick.entry and pick.verdict.plan and pick.verdict.plan.index then
-    L.pick=pick.item;pick.item.result=pick.item.result or pick.entry.plan;L.tryOn(pick.verdict.plan);S.tab=7
+    L.pick=pick.item;pick.item.result=pick.item.result or pick.entry.plan;L.tryOn(pick.verdict.plan)
    else
     E.preview(pick.item,pick.verdict)
     if not S.ep and S.live.level==60 and not S.profile().error then S.simulate(false,true,true) end
@@ -443,7 +446,7 @@ local function chart(v,env)
  if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search") end
  -- Switched off, the pieces of the bags still answer. The rest of the game waits for a click.
  if not G.blocked and G.waiting() and #G.places==0 then v.second={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end
- v.back={label=T("action.back"),run=function() E.enter(1);S.tab=7 end}
+ v.back={label=T("action.back"),run=function() E.enter(1) end}
 end
 
 -- ---- page 2, the places

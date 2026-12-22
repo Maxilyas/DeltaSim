@@ -109,13 +109,14 @@ local function killed(zones) K.zones={};for z,n in pairs(zones) do K.zones[z]={b
 -- Stratholme done: the dungeons up to it and one step more are within reach, raids are not.
 killed({[2017]=5})
 assert(place(2017).reach and place(1477).reach and place(2057).reach and place(1583).reach and not place(16871).reach)
-assert(place(G.recommended).kind=="dungeon" or place(G.recommended).kind=="craft",tostring(G.recommended))
+assert(place(G.recommended).kind=="dungeon",tostring(G.recommended))
 assert(place(2017).seen.bosses==5)
 -- The recommendation is the easiest place that gives three quarters of the best one within reach.
-local top=0;for _,p in ipairs(G.places) do if p.reach then top=math.max(top,p.gain) end end
+local function advice(p) return p.reach and p.kind~="world" and p.kind~="craft" end
+local top=0;for _,p in ipairs(G.places) do if advice(p) then top=math.max(top,p.gain) end end
 for _,p in ipairs(G.places) do
  if p.key==G.recommended then break end
- assert(not p.reach or p.gain<.75*top or p.kind=="quests",G.name(p))
+ assert(not advice(p) or p.gain<.75*top or p.kind=="quests",G.name(p))
 end
 killed({[2017]=5,[16871]=2});assert(place(16871).reach and place(16597).reach and place(2159).reach)
 killed({[2017]=5});S.state.raids=true;G.progressed();assert(place(16871).reach)
@@ -225,8 +226,8 @@ for _,p in ipairs(G.shown) do assert(not p.best.value.old and p.best.value.n>=60
 -- Another kind of fight and back: nothing to compute again.
 S.context.apply("dungeon");S.simulate(false,true,true);while S.busy do advance() end;S.Draw();search()
 local calls=engineCalls;local ready=G.recommended
-S.context.apply("solo");while S.busy do advance() end;S.Draw();calls=engineCalls;search()
-S.context.apply("dungeon");S.Draw();search();assert(engineCalls-calls<=0 and G.recommended==ready,engineCalls-calls)
+S.context.apply("solo");S.Draw();search();assert(engineCalls>calls)
+calls=engineCalls;S.context.apply("dungeon");S.Draw();search();assert(engineCalls==calls and G.recommended==ready,engineCalls-calls)
 ''')
     print("Memory: next session without a fight, one piece changed, back to an earlier kind of fight OK")
 
@@ -279,9 +280,9 @@ for _,p in ipairs(G.places) do
   assert(v.facts and not v.delta and reach<=level+W.ahead and v.later==(reach>level) and v.gap>0 and W.useful(v.facts,v.slot),row.item.name)
   assert(row.item.info.phase==1 and not row.item.info.suffix and DeltaSimProfiles.fits(row.item.info,v.slot))
  end
- if p.reach then best=math.max(best,p.gain) end
+ if p.reach and p.kind~="world" and p.kind~="craft" then best=math.max(best,p.gain) end
 end
-local pick=assert(G.place(G.recommended));assert(pick.reach and pick.gain>=.5*best)
+local pick=assert(G.place(G.recommended));assert(pick.reach and pick.gain>=.5*best and pick.kind~="world" and pick.kind~="craft",G.name(pick).." "..pick.gain.." "..best)
 -- Dungeons follow each other by the level of their loot.
 local last=0;for _,p in ipairs(G.places) do if p.kind=="dungeon" then assert(p.level>=last);last=p.level end end
 for _,c in ipairs(S.layout()) do if c.k=="label" then assert(not c.text:find("%d DPS"),c.text) end end

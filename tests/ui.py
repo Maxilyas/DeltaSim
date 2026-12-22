@@ -142,7 +142,8 @@ def wrapped(p,text,font,width):
         if lines[-1] and p.textlength(trial,font=font)*GAME>width:lines.append(word)
         else:lines[-1]=trial
     return lines
-def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1):
+def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1,dry=False):
+    """dry only checks that every text fits its box, without painting anything."""
     from PIL import Image,ImageDraw,ImageFont
     import functools
     @functools.lru_cache(None)
@@ -159,6 +160,7 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
     for v in sorted(commands,key=lambda v:order.index(v.k)):
         x,y,w,h=v.x,v.y,v.w,v.h
         assert x>=-.01 and y>=-.01 and x+w<=dims[0]+.01 and y+h<=dims[1]+.01,(v.k,x,y,w,h,v.text)
+        if dry and v.k!='label':continue
         if v.k in SKINS:skin(img,v,scale);continue
         if v.k=='label' and (v.shadow or v.lines or scale>1):
             parts=list(spans(v.text,'#'+(v.color or 'F2F4F7')));plain=''.join(q for q,_ in parts);size=v.size or 14
@@ -236,6 +238,7 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
         p.polygon([(591,349),(608,363),(601,363),(604,371),(599,373),(595,365),(591,371)],'white',outline='#060D1B')
         p.rounded_rectangle((85,472,476,493),3,'#050B16')
         p.text((280,482),'Aperçu hors jeu · infobulles et icônes de démonstration',font=font(12),anchor='mm',fill='#C3CDDF')
+    if dry:return
     name=filename or ['personnage','degats','talents','buffs','combat','profils','sacs'][tab-1]
     Path('apercus').mkdir(exist_ok=True)
     img.save('apercus/'+name+'.png')

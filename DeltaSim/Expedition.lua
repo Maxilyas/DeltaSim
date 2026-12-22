@@ -17,7 +17,25 @@ local function plain(text) return (text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""
 local function chars(text) return select(2,plain(text):gsub("[%z\1-\127\194-\244]","")) end
 -- A careful guess of the width of a text in the letters of the game.
 local function long(text,size) return chars(text)*size*.57 end
-local function fit(text,size,w) return S.shorten(text,math.max(4,math.floor(w/(size*.625)))) end
+local function fit(text,size,w)
+ local room=math.max(5,math.floor(w/(size*.62)))
+ return chars(text)>room and S.shorten(text,room-1) or text
+end
+-- The same for a text on several lines: words fill them one after the other, the last one is cut.
+local function lay(text,size,w,lines)
+ local room=math.max(4,math.floor(w/(size*.6)))
+ local out,used,line={},0,1
+ for word in tostring(text):gmatch("%S+") do
+  if used>0 and used+1+chars(word)>room then line=line+1;used=0 end
+  if line>lines then
+   local last=table.remove(out)
+   out[#out+1]=S.shorten(last,math.max(1,math.min(chars(last)-1,room-2)));break
+  end
+  word=S.shorten(word,room-1)
+  out[#out+1]=word;used=used+(used>0 and 1 or 0)+chars(word)
+ end
+ return table.concat(out," ")
+end
 local function capital(text) return (text:gsub("^%l",string.upper)) end
 local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
 -- The client knows the localized name once the item is cached. The catalog is in English.
@@ -92,7 +110,7 @@ end
 local pages={"gear","goals","fight","settings"}
 local function frame(ui,v,X,Y)
  for i,key in ipairs(pages) do F.tab(ui,X+18+(i-1)*126,Y+TALL,122,T("tab."..key),v.page==i,function() v.navigate(i) end) end
- F.window(ui,X,Y,WIDE,TALL,v.title,S.shorten(v.message or v.sub or "",98))
+ F.window(ui,X,Y,WIDE,TALL,v.title,fit(v.message or v.sub or "",13,WIDE-60))
  F.button(ui,X+WIDE-38,Y+11,26,26,"×",function() S.frame:Hide() end,"red",T("set.close"))
  if v.back then F.button(ui,X+14,Y+12,128,28,v.back.label,v.back.run,"dark",nil,13) end
  F.text(ui,X+WIDE-190,Y+TALL+9,172,18,T("display.version",S.auto.build),dim,11,"RIGHT")
@@ -112,7 +130,7 @@ local function bar(ui,v,X,Y)
   F.text(ui,X+22+w,y+8,240,24,T(v.reset and "bar.tried" or "bar.worn",v.unit),dim,14)
   ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
  else
-  F.text(ui,X+20,y,v.contexts and 330 or 770,38,S.shorten(v.subtitle or "",v.contexts and 90 or 104),dim,13,nil,v.contexts and 2 or nil)
+  F.text(ui,X+20,y,v.contexts and 330 or 770,38,v.contexts and lay(v.subtitle or "",13,330,2) or fit(v.subtitle or "",13,770),dim,13,nil,v.contexts and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and 334 or 700,38,nil,v.summaryTip) end
  end
  if v.contexts then
@@ -178,7 +196,7 @@ local function list(ui,v,x,top,limit)
   local value=r and brief(r) or ""
   local wide=chars(value)>7
   F.text(ui,x+58,y+3,wide and 158 or 186,22,fit(name(e),13,wide and 158 or 186),quality(ui,e),13)
-  F.text(ui,x+58,y+24,158,18,S.shorten(r and e.rows and #e.rows>1 and M.slotNames[r.slot] or e.caption or "",22),dim,12)
+  F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[r.slot] or e.caption or "",12,158),dim,12)
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   hover(ui,e,x+5,y,LIST-10,LINE-4,e.open,r and rowTip(r) or e.tip).slot=r and r.slot or e.slot
   y=y+LINE
@@ -224,9 +242,11 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   local face,word=V.answer(r)
   local number=amount(r)
   icon(ui,pick,X+16,Y+16,56)
-  F.text(ui,X+84,Y+14,number and WI-190 or WI-100,30,S.shorten(name(pick),number and 28 or 38),quality(ui,pick),17)
+  local box=number and WI-206 or WI-100
+  local size=long(name(pick),17)<=box and 17 or 14
+  F.text(ui,X+84,Y+14,box,30,fit(name(pick),size,box),quality(ui,pick),size)
   local wide=number and WI-200 or WI-100
-  F.text(ui,X+84,Y+44,wide,22,S.shorten(M.slotNames[r.slot]..(r.old and r.old.id and T("items.insteadOf",S.yours(r.slot,r.old.id)) or T("items.freeSlot")),math.floor(wide/7.5)),dim,13)
+  F.text(ui,X+84,Y+44,wide,22,fit(M.slotNames[r.slot]..(r.old and r.old.id and T("items.insteadOf",S.yours(r.slot,r.old.id)) or T("items.freeSlot")),13,wide),dim,13)
   hover(ui,pick,X+12,Y+10,WI-130,66,nil,rowTip(r)).slot=r.slot
   if number then
    F.text(ui,X+WI-118,Y+10,102,38,number,tone[face],28,"RIGHT")
@@ -243,7 +263,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     note=T(face=="up" and "items.more" or "items.less",comma(fmt(p<9.95 and "%.1f" or "%.0f",p)))
    end
   end
-  F.text(ui,X+58+chars(word)*12,Y+88,WI-80-chars(word)*12,32,S.shorten(note or "",34),dim,13)
+  F.text(ui,X+58+chars(word)*12,Y+88,WI-76-chars(word)*12,32,fit(note or "",13,WI-76-chars(word)*12),dim,13)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)
@@ -263,7 +283,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    F.text(ui,X+18,y,WI-36,24,T("items.changes"),gold,14)
    for k,line in ipairs(lines) do
     local bare=plain(line[1])
-    F.text(ui,X+18,y+4+k*21,WI-36,21,#bare>58 and S.shorten(bare,58) or line[1],line[2],13)
+    F.text(ui,X+18,y+4+k*21,WI-36,21,long(bare,13)>WI-36 and fit(bare,13,WI-36) or line[1],line[2],13)
    end
    ui.hit(X+14,y,WI-28,28+#lines*21,nil,rowTip(r))
    y=y+36+#lines*21
@@ -273,7 +293,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if old and old.id and y<=Y+HE-170 then
    F.text(ui,X+18,y,WI-36,22,T("items.wear"),gold,14)
    icon(ui,old,X+18,y+26,34)
-   F.text(ui,X+62,y+26,WI-80,34,S.shorten(name(old),40),quality(ui,old),14)
+   F.text(ui,X+62,y+26,WI-80,34,fit(name(old),14,WI-80),quality(ui,old),14)
    hover(ui,old,X+14,y+22,WI-28,42,nil,M.slotNames[r.slot]).inventory=r.slot
   end
   -- The other hand, ring or trinket
@@ -284,7 +304,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     F.well(ui,X+14,top,WI-28,46)
     F.mark(ui,kind,X+34,top+23,22)
     F.text(ui,X+54,top+2,WI-190,22,T("items.also").."   ·   "..M.slotNames[other.slot],ink,13)
-    F.text(ui,X+54,top+23,WI-190,18,S.shorten(other.old and other.old.id and T("roll.instead",name(other.old)) or T("items.nothing"),36),dim,12)
+    F.text(ui,X+54,top+23,WI-190,18,fit(other.old and other.old.id and T("roll.instead",name(other.old)) or T("items.nothing"),12,WI-190),dim,12)
     F.text(ui,X+WI-134,top,108,46,amount(other) or answered,tone[kind],amount(other) and 17 or 13,"RIGHT")
     hover(ui,other.old or {},X+14,top,WI-28,46,other.choose,rowTip(other)).slot=other.slot
     break
@@ -292,7 +312,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   end
  end
  local a,wide=v.action,v.numbers and 200 or 260
- if a then F.button(ui,X+14,Y+HE-54,wide,40,S.shorten(a.label,30),a.run,a.run and "red" or "dark",a.tip or a.label,15) end
+ if a then F.button(ui,X+14,Y+HE-54,wide,40,fit(a.label,15,wide-8),a.run,a.run and "red" or "dark",a.tip or a.label,15) end
  if v.numbers then F.button(ui,X+WI-200,Y+HE-54,186,40,T("items.numbers"),v.numbers,"dark",T("items.numbersTip"),14) end
 end
 local function gear(ui,v,X,Y)
@@ -330,8 +350,8 @@ local function column(ui,v,o,cx,Y,w)
  F.text(ui,cx-w/2,Y+16,w,18,o.later and T("view.level",o.later) or "",dim,12,"CENTER")
  icon(ui,o,cx-22,Y+38,44)
  local size=w<100 and 11 or 12
- F.text(ui,cx-w/2+2,Y+86,w-4,30,fit(name(o),size,2*w-34),quality(ui,o),size,"CENTER",2)
- F.text(ui,cx-w/2+2,Y+118,w-4,30,fit(o.where or "",11,2*w-34),dim,11,"CENTER",2)
+ F.text(ui,cx-w/2+2,Y+86,w-4,30,lay(name(o),size,w-4,2),quality(ui,o),size,"CENTER",2)
+ F.text(ui,cx-w/2+2,Y+118,w-4,30,lay(o.where or "",11,w-4,2),dim,11,"CENTER",2)
  local line=0
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do
   if line<7 and cell.tone~="neutral" then
@@ -399,7 +419,7 @@ local function chart(ui,v,X,Y)
   if ty+48>Y+base then ty=math.max(Y+4,math.min(y-24,high)-49) end
   F.text(ui,cx-w/2,ty,w,22,o.rough and "…" or short(value),o.rough and dim or tone[face],17,"CENTER")
   local label=name(o)
-  F.text(ui,cx-w/2,ty+20,w,28,S.shorten(label,math.floor(w/6)*2-5),quality(ui,o),w<92 and 11 or 12,"CENTER",2)
+  F.text(ui,cx-w/2,ty+20,w,28,lay(label,w<92 and 11 or 12,w,2),quality(ui,o),w<92 and 11 or 12,"CENTER",2)
   hover(ui,o,cx-w/2,math.min(ty,y-24),w,math.abs(ty-y)+72,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
   end
  end
@@ -415,9 +435,9 @@ local function detail(ui,v,X,Y)
  local r=o.verdict
  local face=V.answer(r)
  icon(ui,o,X+16,Y+18,58)
- F.text(ui,X+88,Y+10,250,26,S.shorten(name(o),30),quality(ui,o),16)
- F.text(ui,X+88,Y+36,250,20,S.shorten(o.where or "",34),ink,13)
- F.text(ui,X+88,Y+56,250,36,S.shorten(o.from or "",66),dim,12,nil,2)
+ F.text(ui,X+88,Y+10,250,26,fit(name(o),long(name(o),16)<=250 and 16 or 14,250),quality(ui,o),long(name(o),16)<=250 and 16 or 14)
+ F.text(ui,X+88,Y+36,250,20,fit(o.where or "",13,250),ink,13)
+ F.text(ui,X+88,Y+56,250,36,lay(o.from or "",12,250,2),dim,12,nil,2)
  if o.killed then F.text(ui,X+88,Y+94,250,20,T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed),tier[1],12)
  elseif o.accepted then F.text(ui,X+88,Y+94,250,20,T("from.accepted"),tier[1],12) end
  hover(ui,o,X+10,Y+8,330,112,nil,(o.from or "").."\n"..rowTip(r)).slot=o.slot
@@ -429,7 +449,7 @@ local function detail(ui,v,X,Y)
   local text=o.rough and T("items.rough") or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
   local limit=r.partial and r.warnings[1] and plain(r.warnings[1]) or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
-  if limit then F.text(ui,X+354,Y+88,250,20,#plain(limit)>38 and S.shorten(plain(limit),38) or limit,r.partial and tone.same or ink,12) end
+  if limit then F.text(ui,X+354,Y+88,250,20,long(limit,12)>250 and fit(plain(limit),12,250) or limit,r.partial and tone.same or ink,12) end
   ui.hit(X+350,Y+8,262,112,nil,rowTip(r))
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
  if v.action then F.button(ui,X+CHART-148,Y+20,132,40,v.action.label,v.action.run,"red",v.action.tip,15) end
@@ -474,9 +494,9 @@ local function map(ui,v,X,Y)
   F.text(ui,x-z/2,y-z/2,z,z,j,on and "1C1916" or p.reach and ink or dim,on and 21 or 15,"CENTER").shadow=not on
   if p.recommended and not on then F.mark(ui,"up",x+15,y-15,18) end
   -- Two lines at most, inside the map whatever the pin.
-  local text=S.shorten(p.name,40)
   local size=on and 14 or 13
-  local wide=math.min(138,chars(text)*size*.62+16)
+  local wide=math.min(138,chars(p.name)*size*.62+16)
+  local text=lay(p.name,size,wide-4,2)
   local tall=chars(text)*size*.6>wide-8 and 36 or 20
   local lx=math.max(X+8,math.min(X+MAPW-8-wide,x-wide/2))
   local ly=y+z/2+3
@@ -544,8 +564,8 @@ local function chosen(ui,v,X,Y)
  end
  local text,color=tag(p)
  F.text(ui,X+16,Y+8,250,18,text,color,12)
- F.text(ui,X+16,Y+25,262,26,S.shorten(p.name,30),ink,#p.name>24 and 15 or 18)
- F.text(ui,X+16,Y+52,262,54,S.shorten(p.why or "",112),"E4DCCB",12,nil,3)
+ F.text(ui,X+16,Y+25,262,26,fit(p.name,long(p.name,18)<=262 and 18 or 14,262),ink,long(p.name,18)<=262 and 18 or 14)
+ F.text(ui,X+16,Y+52,262,54,lay(p.why or "",12,262,3),"E4DCCB",12,nil,3)
  for j=1,math.min(2,#p.pieces) do reward(ui,p.pieces[j],X+298,Y+(p.count>1 and 10 or 34)+(j-1)*48,350) end
  if v.action then F.button(ui,X+CHART-120,Y+14,106,38,v.action.label,v.action.run,p.followed and "dark" or "red",v.action.tip,15) end
  if v.second then F.button(ui,X+CHART-120,Y+60,106,36,v.second.label,v.second.run,"dark",v.second.tip,13) end

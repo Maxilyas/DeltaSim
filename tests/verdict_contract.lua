@@ -117,36 +117,30 @@ assert(printed[#printed]:find("absent du catalogue",1,true))
 SlashCmdList.DELTASIM("verdict")
 assert(printed[#printed]:find("/dsim verdict",1,true))
 
--- Every example through the Essentiel view of Sanctuary.lua, as page 2 would show it.
-local words={gain="Gain probable",loss="Perte probable",equal="Identique",uncertain="Écart incertain",partial="Calcul partiel",
- stopped="Calcul arrêté",preview="Estimation",pending="Calcul en cours",unavailable="Indisponible",unusable="Incompatible",missing="Données manquantes"}
+-- Every example through the real view, on the list of pieces: the word follows V.answer, never more.
 local controller=S.essentialModel
-local view={page=2,name="Maxilyas",class="Voleur",level=60,gear=S.sheet.gear,unit="DPS",source=1,first=1,
- navigate=function() end,expert=function() end,setSource=function() end,scroll=function() end,items={}}
+SlashCmdList.DELTASIM("essentiel");S.essential.navigate(1)
+local view=S.essential.model()
 function S.essentialModel() return view end
 for _,x in ipairs(examples) do
  local v=V.item(x.item,x.plan,x.env)
  local focus=v.rows[v.best or 1]
  for _,row in ipairs(v.rows) do row.selected=row==focus end
  local entry={id=x.item.id,name=x.item.name,caption=M.slotNames[x.item.slots[1]],origin="Sac à dos   ·   case 1",rows=v.rows,focus=focus,tip=v.reasons[1]}
- view.items={entry};view.selected=entry;view.unit=x.env.unit
- for page=1,2 do
-  view.page=page
-  S.open()
-  assert(not S.lastDrawError,x.name.." "..tostring(S.lastDrawError))
-  local label=words[focus.status]
-  if x.env.method=="score" and focus.status=="gain" then label="Gain en EP" end
-  if x.env.method=="score" and focus.status=="loss" then label="Perte en EP" end
-  local found=false
-  for _,cmd in ipairs(S.layout()) do
-   assert(cmd.x>=0 and cmd.y>=0 and cmd.x+cmd.w<=S.extent()+.01 and cmd.y+cmd.h<=select(2,S.extent())+.01,x.name)
-   if cmd.k=="label" and cmd.text:find(label,1,true) then found=true end
-   -- The view never shows a margin for a score, nor a confident gain for an open result.
-   if cmd.k=="label" and x.env.method=="score" then assert(not cmd.text:find("±",1,true),cmd.text) end
-   if cmd.k=="label" and #v.rows==1 and focus.status~="gain" then assert(not cmd.text:find("Gain probable",1,true),x.name) end
-  end
-  assert(found,x.name.." : "..label.." not drawn on page "..page)
+ view.items={entry};view.selected=entry;view.unit=x.env.unit;view.sub="Exemple"
+ S.open()
+ assert(not S.lastDrawError,x.name.." "..tostring(S.lastDrawError))
+ local face,word=V.answer(focus)
+ local found,sure=false,false
+ for _,cmd in ipairs(S.layout()) do
+  assert(cmd.x>=0 and cmd.y>=0 and cmd.x+cmd.w<=S.extent()+.01 and cmd.y+cmd.h<=select(2,S.extent())+.01,x.name)
+  if cmd.k=="label" and cmd.text==word then found=true end
+  if cmd.k=="label" and cmd.text=="C’est mieux" then sure=true end
+  -- The view never shows a margin for a score, nor a confident gain for an open result.
+  if cmd.k=="label" and x.env.method=="score" then assert(not cmd.text:find("±",1,true) and not cmd.text:find("DPS",1,true) and not cmd.text:find("%d près"),cmd.text) end
+  if cmd.k=="label" and #v.rows==1 and focus.status~="gain" then assert(not cmd.text:find("Gain probable",1,true) and not cmd.text:find("dégâts en plus",1,true),x.name) end
  end
+ assert(found and sure==(face=="up"),x.name.." : "..word.." not drawn")
 end
 S.essentialModel=controller
-echo("Verdict contract: "..#examples.." examples, 11 states, purity, Insights parity, tooltips, chat report and the Essentiel view OK")
+echo("Verdict contract: "..#examples.." examples, 11 states, purity, Insights parity, tooltips, chat report and the main window OK")

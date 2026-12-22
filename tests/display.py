@@ -92,12 +92,12 @@ assert(S.frame:IsShown() and not S.lastDrawError and S.results and not S.busy)
 local v=assert(S.essentialModel())
 assert(v.page==1 and v.unit=="DPS" and v.value==S.results.dps and v.level==60 and v.class=="Voleur")
 assert(v.subtitle:find(DeltaSimDB.iterations.." combats",1,true),v.subtitle)
-assert(v.context:find("niv. 63",1,true) and v.setContext and v.action and v.action.run and not v.reset)
+assert(#v.contexts>=3 and v.contexts[1].label=="Solo" and v.contexts[1].tip:find("niveau 63",1,true) and v.action and v.action.run and not v.reset)
 for _,slot in ipairs(DeltaSimProfiles.slots) do
  local data=v.slots[slot]
  assert(data.id==S.live.gear[slot] and (not data.id or data.inventory==slot) and not data.changed)
 end
-assert(seen("Mon personnage") and not seen("Préparation"))
+assert(seen("Ton équipement") and not seen("Préparation"))
 for _,line in ipairs(printed) do assert(not line:find("Nouvelle fenêtre",1,true),line) end
 assert(not D.chosen() and DeltaSimDB.characters["Mock-1"].display==nil)
 ''')
@@ -109,7 +109,7 @@ assert(not D.chosen() and DeltaSimDB.characters["Mock-1"].display==nil)
 local S=DeltaSim
 assert(DeltaSimDB.displayDefault=="essential" and S.display.essential() and not S.display.chosen())
 SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.essentialModel() and seen("Mon personnage"))
+assert(S.essentialModel() and seen("Ton équipement"))
 ''')
     print("First install: Essentiel by default, verdict on the tooltip before the window, model and reconnection OK")
     return saved
@@ -216,7 +216,7 @@ assert(DeltaSimDB.displayDefault=="essential" and S.display.current()=="expert" 
 assert(new.tab==old.tab and S.same(new.tabs,old.tabs) and #new.tabs==9,#new.tabs)
 assert(new.dps==old.dps and new.samples==old.samples,new.dps.." vs "..old.dps)
 assert(new.body==old.body,new.body.."\\n"..old.body)
-local added={displayDefault="essential",sanctuary="told"}
+local added={displayDefault="essential",sanctuary="told",goalsAuto=false}
 for k,v in pairs(added) do assert(new.saved[k]==v,k);new.saved[k]=nil end
 -- A later version may refuse the comparisons memorized by 0.18.2 and compute them again.
 local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
@@ -268,7 +268,7 @@ mockEvent("PLAYER_LOGOUT");S.display.init(DeltaSimDB);assert(S.display.current()
     run(vm,ROGUE_LOGIN+'''
 local S=DeltaSim
 SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.essentialModel() and seen("Mon personnage") and not S.display.chosen())
+assert(S.essentialModel() and seen("Ton équipement") and not S.display.chosen())
 local told=0;for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then told=told+1 end end;assert(told==1,told)
 press("Réglages");assert(seen("DeltaSim "..S.auto.build))
 SlashCmdList.DELTASIM("expert");assert(not S.essentialModel() and seen(S.auto.build))
@@ -323,10 +323,9 @@ assert(S.same(before,after),difference(before,after))
 assert(S.results==results and S.previous==previous and L.pick==pick and L.bags[1].result==plan and P.rows[1]==first)
 for j,item in ipairs(L.bags) do assert(item.result==bagResults[j],j) end
 assert(engineCalls==calls and S.state.wishes[8250] and #S.state.saved==1 and S.sheet.gear[16]==19019 and not S.sheet.buffs.battleShout)
--- A tab that both displays share stays where the player moved.
-D.set("essential");S.essential.navigate(2);D.set("expert")
-assert(S.tab==7)
+-- The pages of the main window never move the tab of the nine others.
 S.tab=3;D.set("essential");assert(S.tab==1)
+for page=1,4 do S.essential.navigate(page);S.Draw();assert(S.tab==1 and S.essentialModel().page==page) end
 S.essential.navigate(1);D.set("expert");assert(S.tab==3)
 assert(engineCalls==calls)
 ''')
@@ -393,7 +392,8 @@ for j,item in ipairs(L.bags) do
  for k,row in ipairs(r.rows) do rows[k]={row.slot,row.delta,row.margin,row.dps or row.score,v.rows[k].status,row.error} end
  out.items[j]={item.id,r.n,r.dps or r.score,rows,v.status,v.slot,v.delta,v.margin,v.samples}
 end
-if essential then S.essential.navigate(3) else P.open(1) end
+if essential then S.display.advanced(8) end
+P.open(1)
 mockDrain(200000)
 for j=1,math.min(8,#P.rows) do
  local q=P.rows[j]
@@ -434,18 +434,21 @@ DeltaSimDB.iterations=60
 SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
 local function model() S.Draw();assert(not S.lastDrawError,S.lastDrawError);return assert(S.essentialModel()) end
 local v=model()
--- Personnage: the result, the clearest gain of the bags and one action.
-assert(v.page==1 and v.value==S.results.dps and v.selected and v.selected.focus.direction=="gain")
-assert(v.action.label=="Voir la comparaison" and v.better[v.selected.focus.slot] and v.gains[1].id==v.selected.id)
-local best=v.selected
+-- Équipement: the sentence counts the clear gains of the bags, and the list starts with them.
+local gains=0
+for _,item in ipairs(L.bags) do local r=S.verdict.current(item);if r.direction=="gain" and not r.partial then gains=gains+1 end end
+assert(v.page==1 and v.value==S.results.dps and v.selected and v.selected.focus.direction=="gain" and #v.items==5 and v.source==1)
+assert(gains>0 and #v.hold.gains==gains and v.sub:find(gains>1 and "^"..gains.." pièces que tu possèdes sont mieux" or "^1 pièce que tu possèdes est mieux"),v.sub)
 for _,item in ipairs(L.bags) do
  local other=S.verdict.current(item)
- if other.direction=="gain" and not other.partial then assert(other.delta<=best.verdict.delta) end
+ if other.direction=="gain" and not other.partial then assert(other.delta<=v.items[1].verdict.delta) end
 end
-press(v.selected.name)
-v=model()
-assert(v.page==2 and S.tab==7 and v.source==1 and v.selected.id==best.id and #v.items==5)
--- Équipement: gains first, both hands kept, and a try on the simulated sheet only.
+-- The character wears the answer: an arrow where something better is owned, a question where it is close.
+for _,slot in ipairs(M.slots) do
+ local m=v.marks[slot]
+ assert((m.mark=="up")==(v.hold.better[slot]~=nil) and m.fn and not m.lit and not m.dim and not m.selected,slot)
+end
+-- Gains first, both hands kept, and a try on the simulated sheet only.
 local last=1
 for _,e in ipairs(v.items) do
  local r=({gain=1,uncertain=2,loss=5,equal=4})[e.verdict.direction] or 6
@@ -470,17 +473,24 @@ local talents,buffs,wornGear=M.copy(S.sheet.talents),M.copy(S.sheet.buffs),M.cop
 press("Essayer sur la fiche");mockDrain(60000)
 v=model()
 assert(v.page==1 and S.sheet.gear[slot]==17068 and S.live.gear[slot]~=17068 and S.same(S.live.gear,wornGear))
-assert(v.slots[slot].changed and v.slots[slot].slot==slot and not v.slots[slot].inventory and v.gear[slot]==17068)
-assert(v.reset and v.value==S.results.dps and S.results.delta)
+assert(v.slots[slot].changed and v.slots[slot].slot==slot and not v.slots[slot].inventory and v.gear[slot]==17068 and v.marks[slot].tried.id==17068)
+assert(v.reset and v.value==S.results.dps and S.results.delta and seen("essai") and seen("DPS avec la tenue essayée"))
 -- Back to the worn equipment. Talents and preparation are not reset.
 M.toggleBuff(S.sheet,"battleShout");S.changed();S.simulate(false,true);mockDrain(60000)
 buffs=M.copy(S.sheet.buffs)
 press("Remettre ma vraie tenue");mockDrain(60000)
 v=model()
-assert(S.sheet.gear[slot]==S.live.gear[slot] and not v.reset and v.slots[slot].inventory==slot)
+assert(S.sheet.gear[slot]==S.live.gear[slot] and not v.reset and v.slots[slot].inventory==slot and seen("DPS avec ta tenue"))
 assert(S.same(S.sheet.talents,talents) and S.same(S.sheet.buffs,buffs) and not S.sheet.buffs.battleShout and v.value==S.results.dps)
+-- One slot: a click on the character shows what is owned for it, a second click goes back.
+E.pickSlot(16);v=model()
+assert(v.page==1 and v.chart and v.chart.slot==16 and v.title=="Main droite" and v.marks[16].selected and not v.items)
+assert(#v.chart.options>0 and v.chart.selected and v.chart.selected.tier==0 and v.back)
+for _,o in ipairs(v.chart.options) do assert(o.verdict.slot==16 and o.value.delta>0,o.name) end
+press("Mes objets");v=model();assert(v.items and not v.chart)
+E.pickSlot(16);E.pickSlot(16);assert(model().items);E.pickSlot(16);E.pickSlot(15);assert(model().chart.slot==15)
+E.navigate(1)
 -- Sources: recent loot, then a closed and an open bank.
-press("Mes objets");v=model();assert(v.page==2)
 press("Butin");v=model()
 assert(v.source==2 and L.source==2)
 press("Banque");v=model()
@@ -489,23 +499,6 @@ mockBags[6]={mockItem(19120)}
 mockEvent("BANKFRAME_OPENED");mockDrain(60000);v=model()
 assert(#v.items==1 and v.items[1].id==19120 and v.items[1].focus.delta)
 mockEvent("BANKFRAME_CLOSED");mockDrain(60000)
--- Progression reuses the upgrade analysis of the expert tab.
-press("Progresser");mockDrain(200000)
-v=model()
-assert(v.page==3 and S.tab==8 and P.mode==1 and not P.running and #v.items>0 and v.selected==v.items[1])
-local count=0
-for _,q in ipairs(P.rows) do if q.value and q.value.delta>0 and not q.worn then count=count+1 end end
-assert(#v.items==count)
-for j,e in ipairs(v.items) do
- local q=e.q
- assert(e.focus.delta==q.value.delta and e.focus.margin==q.value.margin and e.focus.samples==q.value.n and e.focus.slot==q.slot)
- assert(e.location and e.location.zone and e.location.art>=0 and e.location.art<=5)
- local label=S.insights.planVerdict(q.value)
- local _,kind=S.insights.planVerdict(q.value)
- assert(e.focus.status==kind,e.focus.status.." "..kind)
-end
-if #v.items>1 then v.items[2].open();v=model();assert(v.selected==v.items[2]) end
-assert(v.action.label=="Essayer sur la fiche")
 -- Advanced shortcuts open the expert window for a visit. The choice stays Essentiel.
 SlashCmdList.DELTASIM("boss")
 assert(S.tab==5 and D.essential() and D.visiting() and not S.essentialModel() and seen("Préparation"))
@@ -513,21 +506,25 @@ S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000)
 assert(not D.visiting() and S.tab==1 and S.essentialModel())
 SlashCmdList.DELTASIM("tenue");mockDrain(400000)
 assert(S.tab==8 and P.mode==6 and D.visiting() and not S.essentialModel())
-SlashCmdList.DELTASIM("sacs");assert(S.tab==7 and not D.visiting() and S.essentialModel().page==2)
-SlashCmdList.DELTASIM("up");mockDrain(200000)
-assert(S.tab==8 and P.mode==1 and S.essentialModel().page==3)
+SlashCmdList.DELTASIM("sacs");assert(not D.visiting() and S.essentialModel().page==1 and S.essentialModel().items)
+for _,q in ipairs({{"up",2},{"objectifs",2},{"combat",3},{"reglages",4},{"sacs",1}}) do
+ SlashCmdList.DELTASIM(q[1]);mockDrain(60000);assert(S.essentialModel().page==q[2] and not D.visiting() and not P.running and not S.lastDrawError,q[1])
+end
 SlashCmdList.DELTASIM("poids");mockDrain(200000)
 assert(S.tab==2 and D.visiting() and S.weights)
 SlashCmdList.DELTASIM("essentiel")
 assert(not D.visiting() and S.tab==1 and S.essentialModel())
 D.advanced(4);S.Draw();assert(S.tab==4 and seen("Préparation") and D.shown()=="expert")
 D.leave();assert(S.tab==1 and S.essentialModel() and D.shown()=="essential")
+-- A link in the chat opens the list on that piece, whatever the page.
+E.navigate(4);SlashCmdList.DELTASIM("butin "..mockItem(18821));mockDrain(60000);v=model()
+assert(v.page==1 and v.source==2 and v.selected.id==18821 and v.selected.focus.delta)
 -- A sheet that cannot be simulated names what to fix and opens the right expert tab.
 local kept=M.copy(S.sheet.talents)
 S.sheet.talents={};S.sheet.needsTalents=true;S.changed()
 v=model()
-assert(v.value==nil and v.subtitle:find("talents",1,true) and v.action.label=="Choisir mes talents")
-v.action.run();S.Draw()
+assert(v.value==nil and v.missing:find("talents",1,true) and v.repair.label=="Choisir mes talents")
+press("Choisir mes talents")
 assert(S.tab==3 and D.visiting() and D.essential() and seen("Préparation"))
 S.sheet.talents=kept;S.sheet.needsTalents=nil;S.changed()
 SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
@@ -548,10 +545,13 @@ assert(D.current()=="expert")
 def navigation():
     vm=session()
     run(vm,ROGUE_LOGIN+NAVIGATION)
-    for page in (1,2,3):
+    for page in (1,2,3,4):
         run(vm,'DeltaSim.display.set("essential");DeltaSim.essential.navigate(%d);mockDrain(200000)'%page)
         checked_layout(vm,"essential page %d"%page)
-    print("Essentiel with the real view: three pages, both hands, try and reset, sources, bank, shortcuts and return OK")
+    for slot in (1,11,13,16,17,18):
+        run(vm,'DeltaSim.essential.enter(1);DeltaSim.essential.pickSlot(%d);mockDrain(60000)'%slot)
+        checked_layout(vm,"slot %d"%slot)
+    print("Main window: list, one slot, both hands, try and reset, sources, bank, shortcuts, repair and return OK")
 
 CONTEXTS='''
 local S,M=DeltaSim,DeltaSimProfiles
@@ -572,8 +572,8 @@ assert(X.current().key=="custom" and X.label(X.current()):find("Personnalisé",1
 local seen={}
 for step=1,4 do
  local v=assert(S.essentialModel())
- assert(#v.context<=45 and v.contextTip:find("armure",1,true),v.context)
- v.setContext();mockDrain(60000)
+ for _,c in ipairs(v.contexts) do assert(c.tip:find("armure",1,true) and c.on==(({Solo="solo",Donjon="dungeon",Raid="raid",Perso="custom"})[c.label]==X.current().key),c.label) end
+ press(({"Solo","Donjon","Raid","Perso"})[step]);mockDrain(60000)
  local now=X.current()
  seen[step]=now.key
  assert(S.same(S.sheet,sheet),"preparation or sheet changed by a context")
@@ -619,15 +619,16 @@ local function flip(title,get)
  press(title);assert(get()==was and S.same(all,d),title..": "..tostring(difference(all,d)))
 end
 for _,k in ipairs({"lootPopup","questPopup","reminders"}) do assert(d[k]~=false);d[k]=true end
-local tab=S.tab
-press("Réglages");assert(S.essentialModel().page==4 and S.tab==tab and seen("Quand veux-tu être prévenu ?"))
+press("Réglages");assert(S.essentialModel().page==4 and S.tab==1 and seen("Quand veux-tu être prévenu ?"))
 flip("Au moment d’un jet de butin",function() return d.lootPopup~=false end)
 flip("Devant une récompense de quête",function() return d.questPopup~=false end)
 flip("À la montée de niveau",function() return d.reminders~=false end)
 local on=d.lootAuto
 press("Dans les infobulles");assert(d.lootAuto==not on);press("Dans les infobulles");assert(d.lootAuto==on);mockDrain(60000)
 -- The fights are those of /dsim contexte. The player's own encounter comes back.
-press("Mon combat");local own=M.copy(d.target);d.target.armor=4100;S.encounter.normalize(d);S.changed()
+press("Mon combat")
+for _,q in ipairs({{"Oui",true},{"Non",false},{"Auto",nil}}) do press(q[1]);assert(S.state.raids==q[2]);for _,o in ipairs(row("Conseiller des raids").options) do assert(o.on==(o.label==q[1])) end end
+local own=M.copy(d.target);d.target.armor=4100;S.encounter.normalize(d);S.changed()
 assert(S.context.current().key=="custom" and seen("Perso"))
 for _,q in ipairs({{"Solo","solo"},{"Donjon","dungeon"},{"Raid","raid"},{"Perso","custom"}}) do
  press(q[1]);assert(S.context.current().key==q[2] and S.essentialModel().page==4);mockDrain(60000);assert(S.results and not S.busy)
@@ -638,6 +639,7 @@ press("Affichage")
 for _,q in ipairs({{"80 %",.8},{"110 %",1.1},{"100 %",1}}) do press(q[1]);assert(d.windowScale==q[2]) end
 press("Calcul")
 press("1000");assert(d.iterations==1000);press("500");assert(d.iterations==500);press("200");assert(d.iterations==200)
+assert(d.goalsAuto==false);press("Chercher où trouver mieux");assert(d.goalsAuto==true);press("Chercher où trouver mieux");assert(d.goalsAuto==false)
 press("Douce");assert(d.budget==3);press("Rapide");assert(d.budget==8);press("Normale");assert(d.budget==5)
 -- Every advanced tab opens from here for a visit, then the main window comes back.
 local reached={}
@@ -645,27 +647,28 @@ local function visit(menu,title,label)
  press("Réglages");press(menu)
  for _,q in ipairs(row(title).options) do if q.label==label then q.run() end end
  S.Draw();mockDrain(200000);assert(not S.lastDrawError and D.visiting() and not S.essentialModel() and seen("Préparation"),label)
- reached[S.tab]=true;D.back();S.Draw();assert(S.essentialModel().page==1 and not D.visiting())
+ reached[S.tab]=true;D.back();S.Draw();assert(S.essentialModel().page==4 and not D.visiting())
 end
 visit("Mon combat","Boss, cibles et durée","Ouvrir");visit("Mon combat","Préparation","Ouvrir");visit("Mon combat","Talents","Ouvrir")
 visit("Mode expert","Résultats","Dégâts");visit("Mode expert","Résultats","Bilan");visit("Mode expert","Personnage","Talents")
-visit("Mode expert","Personnage","Préparation");visit("Mode expert","Modèles","Modèles");visit("Mode expert","Modèles","Tenue")
+visit("Mode expert","Personnage","Préparation");visit("Mode expert","Modèles","Modèles");visit("Mode expert","Modèles","Tenue");visit("Mode expert","Recherche avancée","Ouvrir")
 for _,t in ipairs({2,3,4,5,6,8,9}) do assert(reached[t],"tab "..t) end
-press("Mes objets");mockDrain(60000);local id=S.essentialModel().selected.id
+press("Équipement");mockDrain(60000);local id=S.essentialModel().selected.id
 press("Tous les chiffres");assert(S.tab==7 and D.visiting() and S.loot.pick.id==id);D.back();S.Draw()
 -- Leaving the settings never leaves them open behind another page.
-press("Réglages");press("Mes objets");assert(S.essentialModel().page==2)
-press("Réglages");SlashCmdList.DELTASIM("sacs");assert(S.essentialModel().page==2)
-press("Réglages");S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.essentialModel().page==2)
-press("Réglages");press("Mode expert");press("Passer en expert");assert(D.current()=="expert" and seen("Préparation"))
-D.back();assert(S.essentialModel().page==2)
+press("Réglages");press("Objectifs");assert(S.essentialModel().page==2)
+press("Réglages");SlashCmdList.DELTASIM("sacs");assert(S.essentialModel().page==1)
+-- The window opens again where it was closed.
+press("Réglages");S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.essentialModel().page==4)
+press("Mode expert");press("Passer en expert");assert(D.current()=="expert" and seen("Préparation"))
+D.back();assert(S.essentialModel().page==4)
 '''
 
 def settings():
     vm=session()
     run(vm,ROGUE_LOGIN+SETTINGS)
     for i in range(1,6):
-        run(vm,'DeltaSim.essential.navigate(4);DeltaSim.essential.settings.index=%d'%i)
+        run(vm,'DeltaSim.essential.navigate(4);DeltaSim.essential.settings=%d'%i)
         checked_layout(vm,"settings %d"%i)
     vm=session("HUNTER")
     vm.globals().useEP=False
@@ -709,21 +712,19 @@ for i=1,20000 do
   local v=S.essentialModel()
   local open=0
   for _,item in ipairs(S.loot.bags) do local s=S.verdict.current(item).status;if s=="pending" or s=="stopped" then open=open+1 end end
-  local title
-  for _,c in ipairs(S.layout()) do if c.k=="label" and c.color==S.forge.gold and c.x>500 and c.y>130 and c.y<150 then title=c.text end end
-  assert(title,"no title")
-  if not S.loot.scanned then assert(title=="Je compare tes sacs",title) end
-  if open>0 then assert(title~="Tu portes déjà le meilleur" and title~="Rien à comparer",title.." with "..open.." open") end
+  local title=v.sub:gsub("%. Clique.*$","."):gsub("^%d+ pièces? encore à comparer","N encore à comparer")
+  if not S.loot.scanned then assert(title=="Je regarde ce que contiennent tes sacs.",title) end
+  if open>0 then assert(not title:find("Tu portes déjà le meilleur",1,true) and not title:find("Rien à comparer",1,true),title.." with "..open.." open") end
   if title~=last then states[#states+1]=title.." ("..open..")";last=title end
   if not S.busy and open==0 then break end
  end
 end
-assert(#states>=2 and states[1]=="Je compare tes sacs (0)" and last=="1 pièce que tu possèdes est mieux",table.concat(states," > "))
+assert(#states>=2 and states[1]=="N encore à comparer. (5)" and last=="1 pièce que tu possèdes est mieux.",table.concat(states," > "))
 ''')
     # Nothing better, nothing comparable, comparisons switched off, talents missing.
     for bags,before,title in (("mockItem(8250)","","Tu portes déjà le meilleur"),("","","Rien à comparer"),
             ("mockItem(8250),mockItem(17068)","DeltaSimDB.lootAuto=false;","Comparaison automatique coupée"),
-            ("mockItem(8250)","NEEDS=true","Il me manque une information")):
+            ("mockItem(8250)","NEEDS=true","Choisis tes talents ou charge un modèle.")):
         vm=session(first=True)
         run(vm,'mockBags[0]={%s};mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.talentString=DeltaSimPresets[3].code;%s mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000);SlashCmdList.DELTASIM("");mockDrain(60000)'%(bags,before))
         run(vm,'if NEEDS then DeltaSim.sheet.talents={};DeltaSim.sheet.needsTalents=true;DeltaSim.changed() end;DeltaSim.Draw();assert(not DeltaSim.lastDrawError,DeltaSim.lastDrawError);assert(seen("%s"),"%s")'%(title,title))
@@ -741,7 +742,7 @@ local S=DeltaSim
 SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
 assert(S.ep and S.context.current()==nil and not S.context.apply("raid") and not S.context.cycle())
 local v=assert(S.essentialModel())
-assert(v.unit=="EP" and v.value==S.profile().score and not v.setContext and v.context:find(S.ep.profile().name,1,true))
+assert(v.unit=="EP" and v.value==S.profile().score and not v.contexts and v.subtitle:find(S.ep.profile().name,1,true) and seen("EP avec ta tenue"))
 local d=DeltaSimProfiles.copy(DeltaSimDB.target)
 SlashCmdList.DELTASIM("contexte raid")
 assert(S.same(d,DeltaSimDB.target))
@@ -754,7 +755,7 @@ body=GameTooltip:body()
 assert(not body:find("±",1,true) and not body:find("combats",1,true) and body:find("Statistiques seules",1,true),body)
 function IsShiftKeyDown()return false end
 GameTooltip:Hide()
-S.essential.navigate(2);mockDrain(60000);S.Draw()
+S.essential.navigate(1);mockDrain(60000);S.Draw()
 v=S.essentialModel()
 assert(#v.items>0 and not S.lastDrawError)
 for _,e in ipairs(v.items) do

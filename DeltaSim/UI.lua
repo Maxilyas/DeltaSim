@@ -390,7 +390,7 @@ function RS.toggle()
  if (not RS.live or RS.stale) and not RS.read() then return end
  RS.display.opening()
  RS.open()
- if RS.tab==7 then RS.loot.scanBags();redraw() end
+ if RS.tab==7 or RS.essential.listing() then RS.loot.scanBags();redraw() end
  if (RS.display.shown()=="essential" or RS.tab~=7) and RS.tab~=8 and RS.tab~=9 and not RS.results and not RS.busy and not RS.profile().error then
   RS.simulate(false,true,true)
  end

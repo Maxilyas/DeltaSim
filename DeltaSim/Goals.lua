@@ -86,6 +86,11 @@ local function effort(p)
  if G.facts then return math.max(.2,math.min(.8,.2+.6*(p.level-20)/45)) end
  return math.max(.2,math.min(.8,.24+.52*(p.level-52)/11))
 end
+local function easier(a,b)
+ if a.effort~=b.effort then return a.effort<b.effort end
+ if a.level~=b.level then return a.level<b.level end
+ return tostring(a.key)<tostring(b.key)
+end
 local function newPlace(key)
  local zone=type(key)=="number" and key or nil
  local p={key=key,zone=zone,kind=zone and (D.kind[zone]==2 and "raid" or "dungeon") or key,rows={},pieces={},gain=0}
@@ -212,7 +217,7 @@ local function collect(work,pause)
   table.sort(p.rows,function(a,b) if a.rank~=b.rank then return a.rank<b.rank end return a.item.id<b.item.id end)
   list[#list+1]=p
  end
- table.sort(list,function(a,b) if a.effort~=b.effort then return a.effort<b.effort end return tostring(a.key)<tostring(b.key) end)
+ table.sort(list,easier)
  return list,rows
 end
 
@@ -267,12 +272,15 @@ local function summarize()
  end
 end
 -- The easiest place within reach that gives most of what the best one gives. Somebody who never
--- killed a dungeon boss, in the equipment of such a player, starts with quests: their reward is certain.
+-- killed a dungeon boss, in the equipment of such a player, starts with quests: their reward is
+-- certain. Rare monsters and craftsmen stay on the map without being the advice: nobody can plan
+-- the first ones, and the price of the second is not known.
+local planned={quests=true,shop=true,dungeon=true,raid=true}
 local function choose()
  G.recommended=nil
  local top,quests=0,nil
  for _,p in ipairs(G.places) do
-  if p.reach and p.gain>0 then
+  if p.reach and p.gain>0 and planned[p.kind] then
    if p.kind=="quests" then quests=p end
    top=math.max(top,p.gain)
   end
@@ -281,7 +289,7 @@ local function choose()
  local beginner=not G.facts and G.at.dungeon==0 and G.at.raid==0 and G.at.worn<57
  if quests and (beginner or quests.gain>=.5*top) then G.recommended=quests.key;return end
  for _,p in ipairs(G.places) do
-  if p.reach and p.gain>=.75*top then G.recommended=p.key;return end
+  if p.reach and planned[p.kind] and p.gain>=.75*top then G.recommended=p.key;return end
  end
 end
 -- At most nine places on the map, like the stages of a journey: the recommended and the followed
@@ -295,7 +303,7 @@ local function show()
   for _,near in ipairs({true,false}) do
    for _,p in ipairs(G.places) do if (p.reach or false)==near and #list<(near and 6 or G.limit) and (p.left>0 or p.best) then list[#list+1]=p end end
   end
-  table.sort(list,function(a,b) if a.effort~=b.effort then return a.effort<b.effort end return tostring(a.key)<tostring(b.key) end)
+  table.sort(list,easier)
   G.shown,G.hidden=list,0
   return
  end
@@ -321,7 +329,7 @@ local function show()
  add(1,function(p) return not p.reach and p.kind=="raid" end,near)
  add(G.limit,function(p) return p.reach and p.gain>=.12*top or not p.reach end,gain)
  G.hidden=total-#list
- table.sort(list,function(a,b) if a.effort~=b.effort then return a.effort<b.effort end return tostring(a.key)<tostring(b.key) end)
+ table.sort(list,easier)
  G.shown=list
 end
 local function settle()

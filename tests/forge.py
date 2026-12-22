@@ -108,8 +108,9 @@ def loot():
     print("Loot window: while computing and after, one and two slots, longest names OK")
 
 def main_window(level,part):
-    """The four pages with the longest names of the catalogue, in a list long enough to scroll."""
+    """Every page with the longest names of the catalogue, in lists long enough to scroll."""
     vm=display.session(first=True,level=level)
+    if part=="path":vm.globals().mockGoals=True
     if part=="path" and level<60:
         import progression
         vm.execute(progression.SETUP+"worn=%s"%progression.GEAR["ROGUE",level][0])
@@ -120,35 +121,48 @@ for _,id in ipairs(long) do
  local i=DeltaSimCatalog.items[id]
  if #mockBags[0]<9 and (seen[i.kind] or 0)<2 then seen[i.kind]=(seen[i.kind] or 0)+1;table.insert(mockBags[0],mockItem(id)) end
 end
-mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.talentString=DeltaSimPresets[3].code;mockEvent("PLAYER_ENTERING_WORLD")
+mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.talentString=DeltaSimPresets[3].code;DeltaSimDB.duration=15;DeltaSimDB.durationVariation=0
+mockEvent("PLAYER_ENTERING_WORLD")
 SlashCmdList.DELTASIM("");for i=1,8 do advance() end
+E,G=DeltaSim.essential,DeltaSim.goals
 """)
     g=vm.globals();s=g.DeltaSim
+    painted=set()
     def picture(name):
+        # One picture of each page to look at. The others only check that every text fits.
         display.checked_layout(vm,name)
-        if ui.FONTS:ui.draw(None,name,strict=True,commands=list(s.layout().values()),dims=tuple(s.extent()),scale=2)
+        if ui.FONTS:ui.draw(None,name,strict=True,commands=list(s.layout().values()),dims=tuple(s.extent()),scale=2,dry=name in painted)
+        painted.add(name)
     if part=="own":
-        picture("sanctuaire-%d-calcul"%level)
+        picture("fenetre-%d-calcul"%level)
         vm.execute("mockDrain(60000)")
-        picture("sanctuaire-%d-1"%level)
-        vm.execute("DeltaSim.essential.navigate(2);mockDrain(60000)")
         n=vm.eval("#DeltaSim.essentialModel().items")
         assert n>=7,n
         for i in range(1,n+1):
             vm.execute("DeltaSim.essentialModel().items[%d].open();for i=1,40 do advance() end;if DeltaSim.wheel then DeltaSim.wheel(%d) end"%(i,-1 if i%2 else 1))
-            picture("sanctuaire-%d-2"%level)
-        print("Level",level,": character and items, every comparison state, longest names, scrolling OK")
+            picture("fenetre-%d-liste"%level)
+        for i in range(1,6):
+            vm.execute("E.navigate(4);E.settings=%d"%i)
+            picture("fenetre-%d-reglages-%d"%(level,i))
+        print("Level",level,": every piece of a long list, five settings pages, longest names, scrolling OK")
         return
-    # At level 60 the search keeps refining. Its first suggestions are enough to read the page.
-    vm.execute("DeltaSim.essential.navigate(3);for i=1,%d do advance() end"%(2500 if level==60 else 20000))
-    assert vm.eval("#DeltaSim.essentialModel().items")>3
-    for i in range(1,min(8,vm.eval("#DeltaSim.essentialModel().items"))+1):
-        vm.execute("DeltaSim.essentialModel().items[%d].open()"%i)
-        picture("sanctuaire-%d-3"%level)
-    for i in range(1,6):
-        vm.execute("DeltaSim.essential.navigate(4);DeltaSim.essential.settings.index=%d"%i)
-        picture("sanctuaire-%d-4-%d"%(level,i))
-    print("Level",level,": suggestions with their source, five settings pages OK")
+    # The search goes on behind the pages: its first frames, then whatever it knows after a while.
+    vm.execute("mockDrain(3000);E.navigate(2);DeltaSim.Draw()")
+    picture("fenetre-%d-recherche"%level)
+    vm.execute("for i=1,%d do if not advance() then break end end"%(1500 if level==60 else 20000))
+    assert vm.eval("#G.shown")>3
+    # The longest names of the places and pieces this character can meet.
+    vm.execute("""
+for _,p in ipairs(G.places) do for _,row in ipairs(p.rows) do local i=DeltaSimCatalog.items[long[(row.item.id%40)+1]];row.item.name=i.name end end
+""")
+    for j in range(1,vm.eval("#G.shown")+1):
+        vm.execute("E.place=G.shown[%d].key;E.all=nil"%j);picture("fenetre-%d-lieu"%level)
+        vm.execute("E.all=true;E.first=%d"%(1+j%2*4));picture("fenetre-%d-pieces"%level)
+    for slot in (1,8,11,13,16,17,18):
+        vm.execute("E.enter(1);E.pickSlot(%d);for i=1,30 do advance() end"%slot)
+        for k in range(1,min(3,vm.eval("#DeltaSim.essentialModel().chart.options"))+1):
+            vm.execute("DeltaSim.essentialModel().chart.options[%d].open()"%k);picture("fenetre-%d-emplacement"%level)
+    print("Level",level,": places, their pieces and seven slots with the longest names OK")
 
 if __name__=="__main__":
     import parallel

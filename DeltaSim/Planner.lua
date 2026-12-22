@@ -531,8 +531,10 @@ local function process(work,precise)
   end
  end
 end
+-- A change of display alone does not stop an analysis: the tab left behind comes back with it.
+local function left() return S.tab~=8 and S.display.expertTab~=8 end
 local function tick(self,dt)
- if combat() or S.tab~=8 or not S.frame or not S.frame:IsShown() then P.stop();return end
+ if combat() or left() or not S.frame or not S.frame:IsShown() then P.stop();return end
  local ok,why=coroutine.resume(P.running)
  P.elapsed=P.elapsed+dt
  if not ok then

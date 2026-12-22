@@ -358,14 +358,14 @@ GEAR={
 }
 
 def window(token,level):
-    """What the player reads in the three pages, not only the data behind them."""
+    """What the player reads in the pages, not only the data behind them."""
     vm=display.session(token,first=True,level=level)
     vm.execute(SETUP)
     vm.execute("canDual=mockLevel>=10;worn=%s;mockBags[0]=%s;login();SlashCmdList.DELTASIM('');mockDrain(60000)"%GEAR[token,level])
     g=vm.globals()
     ui.l,ui.g,ui.s=vm,g,g.DeltaSim
     vm.execute('''
-S,V,F,W,E=DeltaSim,DeltaSim.verdict,DeltaSim.facts,DeltaSim.path,DeltaSim.essential
+S,V,F,G,E=DeltaSim,DeltaSim.verdict,DeltaSim.facts,DeltaSim.goals,DeltaSim.essential
 function model() S.Draw();assert(not S.lastDrawError,S.lastDrawError);return assert(S.essentialModel()) end
 function screen()
  local t={}
@@ -376,51 +376,35 @@ function shows(text) return screen():find("\\n"..text.."\\n",1,true)~=nil end
 function honest()
  local all=screen()
  for _,word in ipairs({"\\n—\\n","Calcul partiel","Gain probable","Niveau 60 requis.","±"," EP\\n","combats"}) do assert(not all:find(word,1,true),word.." in "..all) end
+ assert(not all:find("%d DPS"),all)
 end
--- Character page: the count of the bags, recomputed from the verdicts.
+-- The list: what the bags hold, recomputed from the verdicts.
 local v=model()
-local up,later=0,0
-for _,item in ipairs(S.loot.bags) do
- local r=V.current(item)
- if r.cause=="level_item" then later=later+1 elseif r.direction=="gain" then up=up+1 end
-end
+local up=0
+for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
-assert(shows(v.headline) and v.value==nil and v.title:find("NIVEAU "..S.live.level,1,true))
-if up>0 then assert(v.headline:find("^"..up.." pièce") and v.selected.verdict.direction=="gain" and v.action.label=="Voir la comparaison",v.headline) end
-if later>0 then assert(v.subtitle:find(later.." pour plus tard",1,true),v.subtitle) end
--- A card names two differences and counts the others. Its tooltip gives them all.
-if v.selected then
- local cells=v.selected.focus.view.cells
- for j,cell in ipairs(cells) do if j<3 or #cells==3 then assert(shows(cell.text),cell.text) end end
- for _,c in ipairs(S.layout()) do
-  if c.k=="hit" and c.item==v.selected.id and c.slot==v.selected.focus.slot and c.w>500 then for _,cell in ipairs(cells) do assert(c.tip:find(cell.tip,1,true),cell.tip) end;cells=nil end
- end
- assert(not cells,"no card")
-end
--- Equipment page: every item shows the reading of its tooltip, or the level it asks for.
-E.navigate(2);mockDrain(60000)
-v=model();honest()
+assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces, sans inventer de DPS."))
+if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
+-- Every item shows the reading of its tooltip, or the level it asks for.
 for _,e in ipairs(v.items) do
  local r=e.focus
  local expected=r.cause=="level_item" and "Niveau "..e.verdict.required.." requis" or V.label(r)
  assert(r.view.label==expected,e.name.." "..r.view.label)
  e.open();mockDrain(60000)
  local now=model();honest()
- assert(shows(expected),e.name.." "..expected)
+ assert(shows(expected) or shows((select(2,V.answer(r)))),e.name.." "..expected)
  assert(now.selected.id==e.id)
  local body=tooltip(e.link)
  for _,row in ipairs(now.selected.rows) do
-  for j,cell in ipairs(row.view.cells) do
-   assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body)
-  end
+  for j,cell in ipairs(row.view.cells) do assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body) end
  end
  -- Each place in turn: the other hand, ring or trinket is one click away, and its answer is already on screen.
  for j=1,#now.selected.rows do
   local row=now.selected.rows[j]
   if row~=now.selected.focus then assert(shows("Aussi possible   ·   "..DeltaSimProfiles.slotNames[row.slot]));row.choose();now=model();honest();row=now.selected.rows[j] end
   assert(row==now.selected.focus)
-  for k,cell in ipairs(row.view.cells) do if k<6 then assert(shows(cell.text),cell.text.." not in the window") end end
+  if #row.view.cells<=8 then for k,cell in ipairs(row.view.cells) do assert(shows(cell.text),cell.text.." not in the window") end end
  end
 end
 -- Trying a piece changes the simulated sheet only. The worn gear comes back in one click.
@@ -435,21 +419,37 @@ if v.selected.focus.facts then
  assert(v.page==1 and S.sheet.gear[slot]==id and S.same(S.live.gear,gear) and v.reset)
  v.reset();v=model();assert(S.same(S.sheet.gear,gear) and not v.reset)
 end
-E.navigate(3);mockDrain(60000)
-v=model();honest()
-assert(#v.items>0 and not W.running and not W.error,W.error)
-for _,e in ipairs(v.items) do
- e.open();local now=model();honest()
- assert(now.selected.id==e.id and shows(e.location.zone) and shows(e.focus.view.label))
+-- One slot after the other: what is owned, then what exists elsewhere, never a number that sums it up.
+local tried=0
+for _,slot in ipairs(DeltaSimProfiles.slots) do
+ E.enter(1);E.pickSlot(slot);mockDrain(60000);v=model();honest()
+ assert(v.chart and v.chart.facts and v.chart.slot==slot and #v.chart.options<=7)
+ for _,o in ipairs(v.chart.options) do
+  assert(o.verdict.view and o.verdict.slot==slot and not o.value.delta and (o.tier>0)==(o.place~=nil),o.name)
+  o.open();assert(model().chart.selected.key==o.key);tried=tried+1
+ end
+ if #v.chart.options==0 then assert(v.empty and v.empty~="") end
+end
+assert(tried>10,tried)
+-- The places, then the pieces of each one.
+E.navigate(2);mockDrain(60000);v=model();honest()
+assert(G.ready and not G.error and #v.map.places>1 and v.map.selected.recommended)
+for _,p in ipairs(v.map.places) do
+ E.pickPlace(p.key);local now=model();honest()
+ assert(now.map.selected.key==p.key and shows(p.amount) and #now.map.selected.pieces==p.count and now.map.selected.why~="",p.name)
+ local lit=0;for _,m in pairs(now.marks) do if m.lit then lit=lit+1 end end
+ assert(lit==p.count or p.count>lit and lit>0,p.name)
+ E.all=true;assert(model().map.all);honest();E.all=nil
 end
 assert(engineCalls==0)
 ''')
-    for page in (1,2,3):
-        vm.execute("E.navigate(%d);mockDrain(60000)"%page)
-        display.checked_layout(vm,"%s %d page %d"%(token,level,page))
+    pages=(("liste","E.navigate(1)"),("main","E.enter(1);E.pickSlot(16)"),("dos","E.enter(1);E.pickSlot(15)"),("lieux","E.navigate(2);E.place=nil"),("pieces","E.navigate(2);E.all=true"))
+    for name,step in pages:
+        vm.execute(step+";mockDrain(60000)")
+        display.checked_layout(vm,"%s %d %s"%(token,level,name))
         # With a font of the right metrics, no text may run out of its box.
-        if ui.FONTS:ui.draw(g.DeltaSim.tab,"progression-%s-%d-%d"%(token.lower(),level,page),strict=True)
-    print(token,"level %d window: counts, readings, cells, try and reset, suggestions, nothing blank or invented OK"%level)
+        if ui.FONTS:ui.draw(None,"progression-%s-%d-%s"%(token.lower(),level,name),strict=True,commands=list(ui.s.layout().values()),dims=tuple(ui.s.extent()),scale=2)
+    print(token,"level %d window: readings, cells, every slot, every place, try and reset, nothing blank or invented OK"%level)
 
 def rolls():
     """Group loot below level 60: the small window reads like the tooltip."""
@@ -489,60 +489,53 @@ def suggestions():
         vm.execute("canDual=mockLevel>=10;worn=%s;mockBags[0]={mockItem(720)};login()"%gear)
         n=vm.execute('''
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
-local W,F=S.path,S.facts
+local G,F=S.goals,S.facts
 local level,side=S.live.level,mockFaction=="Alliance" and 1 or 2
-assert(#W.rows==0 and W.context==nil)
-SlashCmdList.DELTASIM("");S.essential.navigate(3)
-assert(W.running)
-mockDrain(60000)
-assert(not W.running and W.fresh() and #W.rows>3,#W.rows)
+assert(#G.places==0 and not G.sign)
+SlashCmdList.DELTASIM("");S.essential.navigate(2);S.Draw()
+assert(G.awake);mockDrain(60000)
+assert(not G.awake and G.ready and #G.places>4)
 local base=S.loot.baseline()
 local before=F.total(base)
-local per,ids,was={},{},false
 local fights=({ROGUE={"agi","str","ap","cr","hr","er","haste","phys","crit","hit","speed"},HUNTER={"agi","ap","rap","cr","hr","haste","crit","hit","speed","rcrit","rhit","rspeed"},
  PALADIN={"str","ap","cr","hr","er","haste","crit","hit","speed"}})[S.class.key]
-for _,q in ipairs(W.rows) do
- local i=q.v.info
- local where=q.v.name.." slot "..q.slot
- assert(not ids[q.v.id],where.." twice");ids[q.v.id]=true
- local k=q.slot..(q.later and "l" or "n");per[k]=(per[k] or 0)+1
- assert(per[k]<=(q.later and 1 or 2),where)
- -- Within reach: neither the stated level nor item level minus five is above the window.
- local need=math.max(DeltaSimLevels[q.v.id] or 0,i.ilvl-5)
- assert(need==q.reach and need<=level+5 and (need>level)==q.later and not i.suffix,where.." "..need)
- assert(q.later or not was,"usable now comes first");was=was or q.later
- assert(({[1]=1,[3]=1,[4]=1,[5]=1,[6]=1})[q.src[1]] and (q.src[1]~=3 or q.src[2]~=0) and (q.src[4]==0 or q.src[4]==side),where)
- assert(not i.faction or i.faction==side,where)
- -- Recompute the numbers from the raw rows of the two items.
- local z=M.copy(base);assert(M.equip(z,q.slot,q.v.id))
- local after=F.total(z)
- local useful,worse=false,false
- for _,key in ipairs(fights) do if (after.stats[key] or 0)>(before.stats[key] or 0)+1e-9 then useful=true end end
- for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
- local a,b=before.weapons[q.slot],after.weapons[q.slot]
- local harder=b and b.dps>(a and a.dps or 0)
- if q.row.direction=="gain" then assert(not worse and (useful or harder),where) else assert(q.row.open=="mixed" and harder,where) end
- if q.slot==17 and i.low then assert(CanDualWield(),where) end
+local count=0
+for _,p in ipairs(G.places) do
+ for _,row in ipairs(p.pieces) do
+  local i,v,id=row.item.info,row.value,row.item.id
+  local where=row.item.name.." slot "..v.slot.." "..G.name(p)
+  count=count+1
+  -- Within reach: neither the stated level nor item level minus five is above the window.
+  local need=math.max(DeltaSimLevels[id] or 0,i.ilvl-5)
+  assert(need==v.reach and need<=level+5 and (need>level)==v.later and not i.suffix,where.." "..need)
+  local src=row.where[p.key]
+  assert(({[1]=1,[3]=1,[4]=1,[5]=1,[6]=1})[src[1]] and (src[1]~=3 or src[2]~=0) and (src[4]==0 or src[4]==side),where)
+  assert(not i.faction or i.faction==side,where)
+  -- Recompute the numbers from the raw rows of the two items.
+  local z=M.copy(base);assert(M.equip(z,v.slot,id))
+  local after=F.total(z)
+  local useful,worse=false,false
+  for _,key in ipairs(fights) do if (after.stats[key] or 0)>(before.stats[key] or 0)+1e-9 then useful=true end end
+  for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
+  local a,b=before.weapons[v.slot],after.weapons[v.slot]
+  local harder=b and b.dps>(a and a.dps or 0)
+  if v.facts.direction=="gain" then assert(not worse and (useful or harder),where) else assert(v.facts.open=="mixed" and harder,where) end
+  if v.slot==17 and i.low then assert(CanDualWield(),where) end
+ end
 end
--- Same list until the gear, the level or the phase changes.
-local rows=W.rows
-S.essential.navigate(1);S.essential.navigate(3);assert(W.rows==rows and not W.running)
-W.run();advance();mockCombat=true;advance();assert(not W.running and not W.context);mockCombat=false
-S.essential.navigate(1);S.essential.navigate(3);mockDrain(60000);assert(#W.rows==#rows)
--- Following a piece is a favorite: named on its tooltip and signalled in the loot.
-local v=S.essentialModel()
-local id=v.selected.id
-assert(v.action.label=="Suivre cette pièce");v.action.run()
-assert(S.insights.has(id) and S.essentialModel().action.label=="Ne plus suivre")
-S.essentialModel().action.run();assert(not S.insights.has(id))
-S.essential.navigate(1);assert(engineCalls==0)
+assert(count>8,count)
+-- Same list until the gear, the bags or the level change.
+local places=G.places
+S.essential.navigate(1);S.essential.navigate(2);S.Draw();mockDrain(60000);assert(G.places==places)
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not S.frame:IsShown());mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED")
+SlashCmdList.DELTASIM("");mockDrain(60000);assert(G.places==places and engineCalls==0)
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)
 for _,i in pairs(db.items) do assert(not i.leveling,i.name) end
 for _,name in ipairs({"bags","bank","recent"}) do for _,item in ipairs(S.loot[name]) do assert(not item.info.leveling) end end
 assert(not D.items[2379] or not DeltaSimLeveling)
-return #rows
+return count
 ''')
-        print(token,"level",level,faction+":",n,"suggestions within reach, sourced, recomputed, cached, stopped in combat, followed OK")
+        print(token,"level",level,faction+":",n,"suggestions within reach, sourced, recomputed, kept until something changes OK")
 
 CLASSES='''
 local S,M=DeltaSim,DeltaSimProfiles
@@ -611,9 +604,9 @@ assert(engineCalls==0)
             if ep:vm.execute('DeltaSimDB={characters={["Mock-1"]={useEP=true}},displayDefault="essential"}')
             vm.execute("login()")
             vm.execute(script,name=token+" facts")
-            vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(2);mockDrain(60000)')
+            vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(1);mockDrain(60000)')
             cmds=display.checked_layout(vm,token+" level 27")
-            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and c.y>90),token
+            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and "sans inventer" not in c.text),token
             # Level 60 brings back the simulation or the score of the class.
             vm.execute('''
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)
