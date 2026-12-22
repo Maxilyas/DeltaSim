@@ -699,8 +699,6 @@ end
 function G.settled()
  return G.quiet and not G.blocked and not G.error and not G.facts and not S.ep and G.sign~=nil and S.same(G.sign,signature()) or false
 end
--- One more question for a search that was over.
-function G.again() G.quiet=nil;G.wake() end
 local function launch()
  local base=L.baseline()
  G.facts=F.available() or nil
