@@ -5,6 +5,7 @@ and of two scripts that upload to it every week (BigWigsMods/packager, Questie),
 Nothing here opens a connection to the real one."""
 import contextlib,io,json,os,re,sys,threading
 from email import message_from_bytes
+from fnmatch import fnmatch
 from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
 from zipfile import ZipFile
@@ -141,7 +142,12 @@ def the_workflow():
     import suites
     parts=[int(n) for n in re.search(r'part: \[([\d, ]+)\]',code)[1].split(',')];n=int(re.search(r'--part "\$\{\{ matrix\.part \}\}/(\d+)"',code)[1])
     assert parts==list(range(1,n+1)) and sorted(s for i in parts for s in suites.share(i,n))==sorted(suites.SUITES)
-    print('Workflow: pinned actions, one job with the key, no pull request,',len(suites.SUITES),'suites in',n,'parts, each once OK')
+    # What the suites read of WoWSims is what the job downloads: a file that is missing there only fails after the merge.
+    taken=[p.strip("'") for p in re.search(r'sparse-checkout set --no-cone (.*)',code)[1].split()]
+    read={(s,p) for s in {s.split()[0] for s in suites.SUITES} for p in re.findall(r"""(?:\.ref/forever/|FOREVER/["'])([\w./-]+)""",Path('tests/%s.py'%s).read_text(encoding='utf-8'))}
+    missing=[(s,p) for s,p in sorted(read) if not any(('/'+p+'/').startswith(q) if q.endswith('/') else fnmatch('/'+p,q) for q in taken)]
+    assert len(read)>4 and not missing,('Add these to the sparse checkout of release.yml',missing)
+    print('Workflow: pinned actions, one job with the key, no pull request,',len(suites.SUITES),'suites in',n,'parts, each once,',len(read),'paths of WoWSims OK')
 
 def versions():
     """The right flavour or nothing."""
