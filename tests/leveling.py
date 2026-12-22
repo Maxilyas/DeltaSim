@@ -94,8 +94,9 @@ assert(has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and e
 ''')
     picture(vm,"23")
     vm.execute('''
--- A learned technique and a placed point leave the card as soon as the character is read again.
-known[1766],known[1856]=true,true;free=0
+-- A learned technique and a placed point leave the card as soon as the client tells one of them.
+free=0;mockEvent("TRAIT_CONFIG_UPDATED",1187);assert(kinds()=="learn place",kinds())
+known[1766],known[1856]=true,true
 mockEvent("PLAYER_TALENT_UPDATE");settle()
 assert(shown() and kinds()=="learn place" and has("1 technique") and has("Exposer l’armure"),texts())
 known[8647]=true;mockEvent("LEARNED_SPELL_IN_SKILL_LINE",8647,1);assert(kinds()=="place");known[8647]=nil;R.lines=H.refresh({{kind="learn"},R.lines[1]},22,23);R.draw()

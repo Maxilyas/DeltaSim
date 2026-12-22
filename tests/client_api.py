@@ -22,6 +22,8 @@ def used():
         events.update((e,f) for e in re.findall(r'"([A-Z][A-Z]+(?:_[A-Z0-9]+)+)"',text) if not e.endswith(('SLOT','TOPLEFT')))
         code=re.sub(r'"(?:\\.|[^"\\\n])*"','""',text)
         functions.update((n,f) for n in re.findall(r'\bC_[A-Z]\w+\.[A-Z]\w+',code))
+        # read(C_Item,"GetItemNameByID",id)
+        functions.update((space+'.'+n,f) for space,n in re.findall(r'\b(C_[A-Z]\w+),"([A-Z]\w+)"',text))
         for alias,space in re.findall(r'\blocal (\w+)\s*=\s*(C_[A-Z]\w+)',code):
             functions.update((space+'.'+n,f) for n in re.findall(r'\b'+alias+r'\.([A-Z]\w+)',code))
         defined=set(re.findall(r'\bfunction (?:\w+[.:])?(\w+)',code))|set(re.findall(r'\blocal (?:function )?(\w+)',code))

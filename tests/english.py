@@ -35,7 +35,7 @@ def french(text):
     """What is French in a text, if anything."""
     plain=re.sub(r"\|c[0-9a-fA-F]{8}|\|r|\|T.*?\|t|\|H.*?\|h|\|h","",text)
     # A name cut by the width of its box, and a dish.
-    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's","",plain)
+    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's|Je'neu","",plain)
     if plain.strip() in ("Français",):return None
     m=LETTERS.search(plain) or next((w for w in FRENCH.finditer(plain) if w[0] not in ENGLISH),None)
     return m and m[0]
