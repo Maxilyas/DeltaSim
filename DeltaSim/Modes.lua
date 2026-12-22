@@ -3,7 +3,7 @@
 -- Changing the display never touches the sheet, a cache or a running series.
 local S,M=DeltaSim,DeltaSimProfiles
 local T=S.text
-local D={home={[1]=true,[7]=true,[8]=true}}
+local D={home={[1]=true,[7]=true}}
 S.display=D
 local home=D.home
 local function notice(text) print("|cffffd100DeltaSim|r "..text) end
@@ -87,7 +87,6 @@ function D.leave()
 end
 function D.opening()
  D.visit=nil
- if S.essential then S.essential.settings=nil end
  -- Nobody chose the nine tabs over a window that did not exist yet. Each character sees it once.
  local state,moved=character(),false
  if state and not state.sanctuary then
@@ -103,12 +102,16 @@ function D.opening()
 end
 -- Slash commands that lead to a short view end a visit. Those that open an expert
 -- tab start one. A command that does not navigate leaves the screen as it is.
-local short={sacs=true,sac=true,butin=true,banque=true,up=true,ameliorations=true}
+local short={sacs=1,sac=1,butin=1,banque=1,up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,reglages=4,["réglages"]=4}
 local expert={boss=true,bilan=true,tenue=true,modeles=true,profils=true,poids=true,weights=true,
  favoris=true,duos=true,enchants=true,fresh=true}
 function D.route(cmd)
  if not D.essential() then return end
- if short[cmd] then D.visit=nil;S.essential.settings=nil elseif expert[cmd] then D.advanced() end
+ if short[cmd] then
+  D.visit=nil
+  if not home[S.tab] then S.tab=1 end
+  S.essential.navigate(short[cmd])
+ elseif expert[cmd] then D.advanced() end
 end
 function D.command(cmd,arg)
  local mode=cmd=="essentiel" and "essential" or cmd=="expert" and "expert" or

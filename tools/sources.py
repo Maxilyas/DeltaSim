@@ -3,7 +3,7 @@ import json,re,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
 from check import runtime
-from source_rows import db,src,lua,zones
+from source_rows import db,where,lua,zones
 catalog=runtime().globals().DeltaSimCatalog
 items=set(catalog['items'].keys())
 out=['-- Source metadata from the WoWSims Forever revision used by Catalog.lua. See tools/sources.py.',
@@ -11,8 +11,8 @@ out=['-- Source metadata from the WoWSims Forever revision used by Catalog.lua. 
 count=0
 for i in db["items"]:
     if i["id"] not in items:continue
-    where=list(dict.fromkeys(src(s) for s in i.get("sources",[])))
-    if where:out.append("["+str(i["id"])+"]="+lua(where)+",");count+=1
+    rows=where(i)
+    if rows:out.append("["+str(i["id"])+"]="+lua(rows)+",");count+=1
 out.append('},')
 bosses={}
 for enc in db['encounters']:

@@ -1,44 +1,46 @@
--- Controller of the Essentiel display. It fills the table that Sanctuary.lua draws
--- (docs/ESSENTIEL.md) from results that already exist. Building the table never
--- starts a calculation. Only a click or a command does.
+-- Controller of the main window. It fills the table that Expedition.lua draws (docs/ESSENTIEL.md)
+-- from results that already exist. Building the table never starts a calculation.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
-local L,I,D,V,X=S.loot,S.insights,S.display,S.verdict,S.context
+local L,I,D,V,X,G=S.loot,S.insights,S.display,S.verdict,S.context,S.goals
 local T=S.text
-local E={first={1,1,1},count={0,0,0},hands={}}
+local E={page=1,first=1,count=0,rows=7,hands={}}
 S.essential=E
-local tabs={1,7,8}
--- The settings are a fourth page without a tab of their own. Any move to another tab closes them.
-local function page()
- if E.settings and E.settings.tab~=S.tab then E.settings=nil end
- return E.settings and 4 or S.tab==7 and 2 or S.tab==8 and 3 or 1
-end
 local function comma(text) return (text:gsub("%.",",")) end
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.95 and "%+.1f" or "%+.0f") or (v<9.95 and "%.1f" or "%.0f"),v)) end
 
--- Same steps as a tab change in the expert window.
-function E.navigate(i)
- if i==4 then S.message=nil;E.settings={tab=S.tab,index=E.settings and E.settings.index or 1};return end
- E.settings=nil
- local tab=tabs[i] or 1
- E.first[i]=1
- if tab==8 then
-  if S.tab~=8 or S.planner.mode~=1 then S.planner.select(1) end
-  if S.facts.available() then S.planner.message=nil;S.path.open() end
-  return
- end
- S.path.stop()
- S.planner.stop()
- S.editSlot=nil;S.tab=tab;S.resetList();S.listPage=1;S.message=nil
- if tab==7 then L.scanBags() end
+-- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat, 4 settings.
+-- The equipment list is the loot tab of the expert window, seen differently: same source, same pick.
+function E.enter(page,slot)
+ E.page,E.slot,E.choice=page,slot,nil
 end
+function E.navigate(page)
+ if page==E.page and not E.slot and not E.all then return end
+ if E.page==3 and page~=3 and S.fight then S.fight.close() end
+ S.planner.stop();S.editSlot=nil;S.message=nil;S.resetList();S.listPage=1
+ E.enter(page);E.first,E.all=1,nil
+ S.tab=page==1 and 7 or 1
+ if page==1 then L.scanBags()
+ elseif page==3 and S.fight then S.fight.open()
+ elseif page==4 then E.settings=E.settings or 1 end
+end
+-- A click on the character: everything that can take this place. A second click goes back.
+function E.pickSlot(slot,key)
+ if E.page==1 and E.slot==slot and not key then E.enter(1);S.tab=7;return end
+ if E.page==3 and S.fight then S.fight.close() end
+ S.message=nil
+ E.enter(1,slot);E.choice=key;S.tab=7
+end
+function E.pickPlace(key)
+ E.navigate(2)
+ E.place=key;E.all=nil
+end
+function E.watching() return D.essential() and not D.visiting() and (E.page==1 or E.page==2) end
 function E.setSource(i)
- E.first[2]=1
+ E.first=1
  L.setSource(i)
 end
-function E.scroll(step)
- local p=page()
- E.first[p]=math.max(1,math.min(E.first[p]+step,math.max(1,E.count[p]-5)))
-end
+function E.scroll(step) E.first=math.max(1,math.min(E.first+step,math.max(1,E.count-E.rows+1))) end
 local function sourceOf(item)
  for source,list in ipairs({L.bags,L.recent,L.bank}) do
   for _,other in ipairs(list) do if other==item then return source end end
@@ -47,20 +49,20 @@ local function sourceOf(item)
 end
 -- Show a known comparison on the equipment page without computing anything.
 function E.open(item)
- E.settings=nil
  S.planner.stop()
+ E.enter(1)
  L.source=sourceOf(item);L.pick=item
- S.editSlot=nil;S.tab=7;S.message=nil;E.first[2]=1
+ S.editSlot=nil;S.tab=7;S.message=nil;E.first=1
 end
--- Put a piece on the simulated sheet and its model. Nothing is equipped in game.
+
+-- ---- the sheet. Nothing here is equipped in game.
 function E.preview(item,row)
  if combat() then return end
  local b=M.copy(S.sheet)
  local err=L.swap(b,item,row.slot,row.enchantId)
  if err then S.message=err;return end
- L.pick=item
  S.replace(b)
- S.tab=1;S.editSlot=nil;S.message=T("essential.previewed",item.name)
+ S.tab=7;S.editSlot=nil;S.message=T("essential.previewed",item.name)
 end
 -- Worn equipment only. Talents and preparation stay as the player set them.
 function E.reset()
@@ -68,7 +70,7 @@ function E.reset()
  local b=M.copy(S.sheet)
  for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(S.live[key]) end
  S.replace(b)
- S.tab=1;S.message=T("essential.restored")
+ S.message=T("essential.restored")
  if not S.ep and not S.profile().error then S.simulate(false,true,true) end
 end
 local function modified(sheet,live)
@@ -99,6 +101,8 @@ local function slots(sheet,live)
  end
  return out
 end
+
+-- ---- pieces the player owns
 local function caption(item)
  local first=item.slots[1]
  if #item.slots==1 then return M.slotNames[first] end
@@ -127,7 +131,7 @@ local function order(a,b)
  if a.gap and b.gap and a.gap~=b.gap then return a.gap>b.gap end
  return a.index<b.index
 end
--- Words and colors of a comparison without a fight, for Sanctuary.lua.
+-- Words and colors of a comparison without a fight, for Expedition.lua.
 local function present(row,required,reach)
  if row.method~="facts" then return end
  local view={cells={}}
@@ -151,6 +155,10 @@ local function itemLevel(item,required)
  if item.info.ilvl then parts[#parts+1]=T("view.itemLevel",item.info.ilvl) end
  return table.concat(parts,"   ·   ")
 end
+local function worn(row)
+ row.old=row.old or {id=S.live.gear[row.slot]}
+ row.old.enchantInfo=row.old.id and M.enchant(S.live,row.slot) or nil
+end
 local function entry(item,index,env)
  local plan=item.result or S.auto and S.auto.cached(item.key)
  local verdict=V.of(item,plan,env)
@@ -158,8 +166,7 @@ local function entry(item,index,env)
   rows={},item=item,plan=plan,verdict=verdict,index=index,tip=verdict.reasons[1]}
  for j,row in ipairs(verdict.rows) do
   if j>2 then break end
-  row.old=row.old or {id=S.live.gear[row.slot]}
-  row.old.enchantInfo=row.old.id and M.enchant(S.live,row.slot) or nil
+  worn(row)
   row.plan=plan and plan.rows[j]
   row.choose=function() E.hands[item.key]=row.slot end
   if row.slot==E.hands[item.key] then e.focus=row end
@@ -190,73 +197,55 @@ local function listed(group)
  table.sort(list,order)
  return list
 end
--- What the bags and the bank hold for the front page: clear gains, then what is too close to call.
+-- What the bags and the bank hold: clear gains, what is too close to call, what is not known yet.
 local function owned()
- local gains,close,better={},{},{}
- -- wait: not compared yet. unknown: compared, and nobody can say.
- local rest={wait=0,unknown=0,total=0}
+ local hold={all={},gains={},close={},better={},open={},wait=0,unknown=0,total=0}
  local groups={}
  for _,group in ipairs({L.bags,L.bank}) do for _,item in ipairs(group) do groups[#groups+1]=item end end
  for _,e in ipairs(listed(groups)) do
   local place,status=rank(e.verdict),e.verdict.status
-  rest.total=rest.total+1
-  if place==1 then gains[#gains+1]=e;better[e.focus.slot]=true
-  elseif place==2 then close[#close+1]=e
-  elseif e.verdict.cause=="level_item" or status=="unusable" then rest.total=rest.total-1
-  elseif status=="pending" or status=="stopped" then rest.wait=rest.wait+1
-  elseif place==6 then rest.unknown=rest.unknown+1 end
-  e.open=function() E.open(e.item) end
+  hold.all[#hold.all+1]=e;hold.total=hold.total+1
+  if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=true
+  elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=true
+  elseif e.verdict.cause=="level_item" or status=="unusable" then hold.total=hold.total-1
+  elseif status=="pending" or status=="stopped" then hold.wait=hold.wait+1
+  elseif place==6 then hold.unknown=hold.unknown+1 end
  end
- return gains,close,better,rest
+ return hold
 end
--- The comparison to show first: the clearest gain, else the player's last pick.
-local function highlight()
- local best,picked
- local seen={}
- local env=V.env()
- for _,group in ipairs({L.recent,L.bags,L.bank}) do
-  for index,item in ipairs(group) do
-   if not seen[item.key] and (item.result or item==L.pick) then
-    seen[item.key]=true
-    local e=entry(item,index,env)
-    if item==L.pick and (e.verdict.delta or e.verdict.method=="facts") then picked=e end
-    if rank(e.verdict)==1 and (not best or order(e,best)) then best=e end
-   end
+-- One sentence about them. It never announces a gain that is still open.
+local function sentence(v,hold)
+ local gains,close=#hold.gains,#hold.close
+ if v.missing then return v.missing,"none" end
+ if gains>0 then return T(gains>1 and "home.gains" or "home.gain",gains),"up" end
+ -- Switched off, the bags are not even listed before the player opens them.
+ if not DeltaSimDB.lootAuto and close==0 and (hold.wait>0 or #L.bags==0) then return T("home.manual"),"none" end
+ if (hold.wait>0 or not L.scanned) and DeltaSimDB.lootAuto then return T(hold.wait==0 and "home.open" or hold.wait>1 and "home.lefts" or "home.left",hold.wait),"none" end
+ if close>0 then
+  -- One sentence for one reason. Several reasons share a broader one.
+  local kinds,key={}
+  for _,e in ipairs(hold.close) do
+   local r=e.verdict
+   key=r.method=="facts" and (r.open=="mixed" and "home.mixed" or "home.check") or r.partial and "home.check" or "home.close"
+   kinds[key]=true
   end
+  if next(kinds,(next(kinds))) then return T("home.look",close),"same" end
+  return T(key..(close>1 and "s" or ""),close),"same"
  end
- return best or picked,best~=nil
+ if #L.bags==0 then return T("home.empty"),"none" end
+ if hold.unknown>0 then return T("home.unknown"),"none" end
+ return T("home.best"),"same"
 end
-local function phrase(verdict)
- local amount=V.amount(verdict)
- return V.label(verdict)..(amount and "   ·   "..amount or "")
-end
+
+-- ---- what the sheet is worth, for the bar at the bottom of every page
 local function precision(r)
- local margin=comma(string.format("%.1f",1.96*r.stdev/math.sqrt(r.iterations)))
- return T("essential.samples",r.iterations,margin)
-end
--- Below level 60 the first panel counts what the bags hold instead of a DPS nobody can check.
-local function counts(v)
- local up,trade,later=0,0,0
- for _,e in ipairs(listed(L.bags)) do
-  local r=e.verdict
-  if r.cause=="level_item" then later=later+1
-  elseif r.direction=="gain" then up=up+1
-  elseif r.open and r.open~="aside" and not r.direction then trade=trade+1 end
- end
- v.title=T("essential.levelTitle",S.live.level)
- if up>0 then v.headline=T(up>1 and "essential.ups" or "essential.up",up)
- elseif trade>0 then v.headline=T(trade>1 and "essential.trades" or "essential.trade",trade)
- else v.headline=T(#L.bags>0 and "essential.none" or "essential.emptyBags") end
- local parts={}
- if up>0 and trade>0 then parts[1]=T("essential.alsoTrade",trade) end
- if later>0 then parts[#parts+1]=T("essential.alsoLater",later) end
- v.subtitle=#parts>0 and table.concat(parts,"   ·   ") or T("essential.wornReference")
- v.summaryTip=T("essential.levelTip")
- v.heading=T("essential.first")
+ return T("essential.samples",r.iterations,comma(string.format("%.1f",1.96*r.stdev/math.sqrt(r.iterations))))
 end
 local function result(v,profile,blocked)
  local lines={}
- if blocked and S.facts.available() then counts(v);return end
+ if blocked and S.facts.available() then
+  v.value=nil;v.subtitle=T("bar.facts");v.summaryTip=T("essential.levelTip");return
+ end
  if blocked or profile.error then
   v.subtitle=blocked and blocked.text or profile.error
   lines[1]=v.subtitle
@@ -279,22 +268,6 @@ local function result(v,profile,blocked)
  end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
 end
-local function context(v,blocked)
- local c=X.current()
- if blocked then
-  v.context=T("context.blocked")
-  v.contextTip=T("context.blockedTip")
- elseif not c then
-  v.context=T("context.scoreLabel",S.ep.profile().name)
-  v.contextTip=T("context.score")
- else
-  v.context=X.label(c)
-  v.contextTip=X.tip(c)
-  v.setContext=function()
-   if X.cycle() and not S.profile().error then S.simulate(false,true,true) end
-  end
- end
-end
 local function stop() S.stop(T("essential.cancelled")) end
 local function contexts(v)
  local c=X.current()
@@ -308,37 +281,22 @@ local function contexts(v)
  for _,key in ipairs({"solo","dungeon","raid"}) do choice(key,T("context."..key),function() return (X.apply(key)) end) end
  if c.key=="custom" or DeltaSimDB.customContext then choice("custom",T("context.own"),function() return X.restore() end) end
 end
-local function home(v,profile,blocked)
- v.gains,v.close,v.better,v.rest=owned()
- v.missing=not blocked and profile.error or nil
- if not blocked and not v.missing then contexts(v) end
- v.busy=S.busy and not S.comparing or nil
- local pick,gain=highlight()
- v.selected=pick
- if pick then pick.open=function() E.open(pick.item) end end
- if pick and blocked and not gain then v.heading=T("essential.firstOther") end
- local facts=blocked and S.facts.available()
- if not pick then
-  local auto=S.auto
-  v.empty=T(facts and "essential.emptyFacts" or blocked and "essential.emptyBlocked" or not DeltaSimDB.lootAuto and "essential.emptyManual"
-   or auto.total>auto.done and "essential.emptyBusy" or "essential.emptyNone")
+local function advanced(tab)
+ return function()
+  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
+  D.advanced(tab)
  end
- if facts and gain then v.action={label=T("action.upgrade"),tip=pick.name.."\n"..pick.focus.view.label,run=pick.open}
- elseif facts then v.action={label=T("action.path"),tip=T("action.pathTip"),run=function() E.navigate(3) end}
- elseif blocked then v.action={label=T("action.level"),tip=blocked.text}
- elseif profile.error then
-  local talents=S.sheet.needsTalents and not next(S.sheet.talents)
-  v.action={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,
-   run=function() D.advanced(talents and 3 or 1) end}
- elseif S.busy then v.action={label=T("action.stop"),run=stop}
- elseif gain then v.action={label=T("action.upgrade"),tip=pick.name.."\n"..phrase(pick.focus),run=pick.open}
- elseif not S.ep and not S.results then
-  v.action={label=T("action.simulate"),tip=T("action.simulateTip"),run=function() S.simulate(false,true) end}
- else v.action={label=T("action.search"),tip=T("action.searchTip"),run=function() E.navigate(3) end} end
 end
+-- The one thing to do when the sheet cannot be calculated.
+local function repair(v,profile)
+ local talents=S.sheet.needsTalents and not next(S.sheet.talents)
+ v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=advanced(talents and 3 or 1)}
+end
+
+-- ---- page 1, the list: my bags, the loot of the session, the bank
 local function equipment(v)
  local source=L.source==3 and 3 or L.source==2 and 2 or 1
- local list=listed(source==1 and L.bags or source==3 and L.bank or L.recent)
+ local list=source==1 and #L.bank==0 and v.hold.all or listed(source==1 and L.bags or source==3 and L.bank or L.recent)
  v.source=source;v.setSource=E.setSource;v.items=list
  for _,e in ipairs(list) do if e.item==L.pick then v.selected=e end end
  v.selected=v.selected or list[1]
@@ -361,34 +319,217 @@ local function equipment(v)
     run=function() L.pick=item;L.calculate(item,DeltaSimDB.iterations) end}
   else
    v.action={label=T("action.try"),tip=T("action.tryTip"),
-    run=function() L.pick=item;item.result=item.result or plan;L.tryOn(row.plan) end}
+    run=function() L.pick=item;item.result=item.result or plan;L.tryOn(row.plan);S.tab=7 end}
   end
  elseif pick.verdict.status=="pending" or pick.verdict.status=="stopped" then
   v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
  else v.action={label=V.label(row or pick.verdict),tip=pick.tip} end
+ v.title=T("page.gear")
+ local text,face=sentence(v,v.hold)
+ -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
+ text=text:find("[.…]$") and text or text.."."
+ v.sub=#text<56 and text.." "..T("page.gearHow") or text;v.face=face
 end
--- ---- settings, in plain words. Each one changes an option that already exists.
-local function advanced(tab)
- return function()
-  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
-  E.settings=nil;D.advanced(tab)
+
+-- ---- everything that can take one place, from what is owned to what a raid holds
+local function localized(item)
+ if C_Item and C_Item.GetItemNameByID then
+  local ok,text=pcall(C_Item.GetItemNameByID,item.id)
+  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
+ end
+ return item.name
+end
+-- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
+local function origin(src)
+ local kind,label=src[1],src[3]
+ if kind<=2 then
+  if label=="Trash" or label=="Multiple NPCs" then return T("from.many") end
+  return T("from.boss",label)
+ end
+ if kind==3 then return T("from.boss",label) end
+ if kind==4 then return T("from.craft",label) end
+ if kind==5 then return T("from.quest",label) end
+ if kind==6 then return T("from.vendor",label) end
+ if kind==7 then return T("from.pvp") end
+ return T("from.reputation",label)
+end
+local function verdictOf(row,value,env)
+ local out
+ if value.facts then
+  out=V.of(row.item,{facts={level=S.live.level,rows={value.facts}}},env).rows[1]
+  present(out,S.facts.required(row.item),value.later and value.reach or nil)
+ else out=V.value(value,value.slot,env) end
+ worn(out);out.old.id=S.live.gear[value.slot];out.selected=true
+ return out
+end
+-- A piece of a place, ready to draw. where is the place for its name, nil on the page of that place.
+local function piece(row,value,p,env)
+ local src=row.where[p.key]
+ local info=row.item.info
+ local o={key=row.key,id=row.item.id,link=row.item.link,name=localized(row.item),quality=info.q,slot=value.slot,tier=p.tier,item=row.item,
+  verdict=verdictOf(row,value,env),value=value,row=row,place=p,from=origin(src),rough=G.rough(value) or nil,later=value.later and value.reach or nil}
+ o.where=p.zone and G.name(p) or src[2] and src[2]>0 and I.zone(src[2]) or G.name(p)
+ o.accepted=src[1]==5 and G.accepted(src[5]) or nil
+ local killed=p.seen and src[1]<=2 and p.seen.names[S.progress.plain(src[3])]
+ o.killed=killed or nil
+ return o
+end
+local function chart(v,env)
+ local slot=E.slot
+ local c={slot=slot,options={},worn=S.live.gear[slot],facts=S.facts.available() or nil}
+ for _,e in ipairs(v.hold.all) do
+  for _,row in ipairs(e.rows) do
+   local place=row.slot==slot and rank(row)
+   if place and (place==1 or place==2 and (row.facts or row.delta and row.delta>0)) then
+    c.options[#c.options+1]={key="own"..e.item.key,id=e.id,link=e.link,name=e.name,quality=e.quality,slot=slot,tier=0,item=e.item,verdict=row,entry=e,
+     where=e.origin,from=T("from.own"),value={delta=row.delta,margin=row.margin,n=row.samples,gap=e.gap}}
+   end
+  end
+ end
+ for _,one in ipairs(G.list(slot)) do c.options[#c.options+1]=piece(one.row,one.value,one.place,env) end
+ -- Seven at most: two owned, two easy, three medium and two hard ones at first, then the biggest
+ -- differences. A list of raid weapons alone would tell nobody where to start.
+ local function worth(o) return o.value.delta or (o.value.gap or 0)-(o.later and 1000 or 0) end
+ if #c.options>7 then
+  local top,rest={},{}
+  table.sort(c.options,function(a,b) if worth(a)~=worth(b) then return worth(a)>worth(b) end return a.key<b.key end)
+  local seats={[0]=2,2,3,2}
+  for tier=0,3 do
+   for _,o in ipairs(c.options) do
+    if o.tier==tier then
+     if o.key==E.choice or seats[tier]>0 and #top<7 then seats[tier]=seats[tier]-1;top[#top+1]=o else rest[#rest+1]=o end
+    end
+   end
+  end
+  table.sort(rest,function(a,b) if worth(a)~=worth(b) then return worth(a)>worth(b) end return a.key<b.key end)
+  for _,o in ipairs(rest) do if #top<7 then top[#top+1]=o end end
+  c.hidden=#c.options-#top;c.options=top
+ end
+ table.sort(c.options,function(a,b)
+  local x,y=a.place and a.place.effort or 0,b.place and b.place.effort or 0
+  if x~=y then return x<y end
+  if worth(a)~=worth(b) then return worth(a)<worth(b) end
+  return a.key<b.key
+ end)
+ local best
+ for _,o in ipairs(c.options) do
+  o.open=function() E.choice=o.key end
+  if o.key==E.choice then c.selected=o end
+  -- Without a click, the piece that is easiest to get among those that bring most of the gain.
+  if not o.later and (not best or worth(o)>worth(best)) then best=o end
+ end
+ if not c.selected then
+  for _,o in ipairs(c.options) do if best and not o.later and worth(o)>=.75*worth(best) and (not o.place or o.place.reach) then c.selected=o;break end end
+  c.selected=c.selected or best or c.options[1]
+ end
+ local pick=c.selected
+ if pick then
+  if pick.row and pick.value.delta and not S.ep then pick.verdict.reasons=(G.explain(pick.row,slot) or {}).details or pick.verdict.reasons end
+  if S.busy then v.action={label=T("action.stop"),run=stop}
+  else v.action={label=T("action.wear"),tip=T("action.tryTip"),run=function()
+   if pick.entry and pick.verdict.plan and pick.verdict.plan.index then
+    L.pick=pick.item;pick.item.result=pick.item.result or pick.entry.plan;L.tryOn(pick.verdict.plan);S.tab=7
+   else
+    E.preview(pick.item,pick.verdict)
+    if not S.ep and S.live.level==60 and not S.profile().error then S.simulate(false,true,true) end
+   end
+  end} end
+  if pick.place then v.second={label=T("action.map"),tip=T("action.mapTip"),run=function() E.pickPlace(pick.place.key) end}
+  else v.second={label=T("action.detail"),tip=T("action.detailTip"),run=function() E.open(pick.item) end} end
+ end
+ v.chart=c
+ v.title=M.slotNames[slot]
+ v.sub=T(c.facts and "page.slotFacts" or "page.slot")
+ if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or "page.search") end
+ v.back={label=T("action.back"),run=function() E.enter(1);S.tab=7 end}
+end
+
+-- ---- page 2, the places
+local function plural(key,n,...) return T(n>1 and key.."s" or key,n,...) end
+-- Two short sentences: what this place asks, then what stands beyond it.
+local function reasons(p)
+ local first,second
+ local seen=p.seen and p.seen.bosses or 0
+ if seen>0 then first=plural("why.seen",seen)
+ elseif p.kind=="quests" then first=T("why.quests")
+ elseif p.kind=="shop" then first=T("why.shop")
+ elseif p.kind=="craft" then first=T("why.craft")
+ elseif p.kind=="world" then first=T("why.world")
+ elseif p.kind=="honor" then first=T("why.honor")
+ elseif not p.reach then first=G.facts and T("why.level",p.at) or T(p.kind=="raid" and "why.raid" or "why.harder")
+ elseif p.kind=="raid" then first=T("why.raidNow")
+ elseif p.key==G.recommended then first=T("why.first")
+ else first=T("why.near") end
+ if not G.facts and p.gain>0 and not p.rough then
+  for _,q in ipairs(G.places) do
+   if q.effort>p.effort and not q.rough and q.gain>=p.gain*1.15 and q.kind~="honor" then second=T("why.beyond",G.name(q),G.amount(q.best.value));break end
+  end
+  if not second and p.key==G.recommended and p.tier<3 then second=T("why.enough") end
+ elseif G.facts and p.key==G.recommended and p.kind~="quests" then second=T("why.most") end
+ return first..(second and " "..second or "")
+end
+local function map(v,env)
+ local m={places={},progress=G.total>0 and G.done/G.total or 0,ready=G.ready,facts=G.facts or S.facts.available() or nil,hidden=G.hidden,error=G.error}
+ local key=E.place
+ for j,p in ipairs(G.shown) do
+  local place={key=p.key,index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
+   recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
+   -- A leader of a dozen fights is flattered by chance: no number before it is settled.
+   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and not p.rough and G.amount(p.best.value) or "…",p=p}
+  place.open=function() E.place=p.key;E.first=1 end
+  m.places[j]=place
+  if p.key==key then m.selected=place end
+ end
+ if not m.selected then
+  for _,place in ipairs(m.places) do if place.recommended then m.selected=place end end
+ end
+ if not m.selected and G.ready then m.selected=m.places[1] end
+ local pick=m.selected
+ if pick then
+  pick.why=reasons(pick.p)
+  pick.pieces={}
+  for j,row in ipairs(pick.p.pieces) do
+   local o=piece(row,row.value,pick.p,env)
+   o.open=function() E.pickSlot(row.value.slot,row.key) end
+   pick.pieces[j]=o
+  end
+  v.action={label=T(pick.followed and "action.unfollow" or "action.follow"),tip=T("action.followTip"),run=function() G.follow(pick.key) end}
+  if pick.count>2 or E.all then
+   v.second={label=E.all and T("action.back2map") or T("action.all",pick.count),tip=T("action.allTip"),run=function() E.all=not E.all or nil;E.first=1 end}
+  end
+  if E.all then m.all=pick.pieces end
+ end
+ v.map=m
+ v.title=T("page.goals")
+ v.sub=T(m.facts and "page.goalsFacts" or "page.goalsHow")
+ if #m.places==0 then
+  v.empty=G.blocked or m.error and T("reason.engine") or T(G.ready and "page.goalsBest" or "page.search")
  end
 end
+
+-- ---- settings, in plain words. Each one changes an option that already exists.
 local pages={}
 pages[1]=function()
  local d=DeltaSimDB
- return {
+ local list={
   {kind="switch",key="loot",on=d.lootPopup~=false,run=L.togglePopup},
   {kind="switch",key="quest",on=d.questPopup~=false,run=function() d.questPopup=d.questPopup==false;S.quests.draw() end},
   {kind="switch",key="level",on=d.reminders~=false,run=function() d.reminders=d.reminders==false;S.reminders.draw() end},
   {kind="switch",key="auto",on=d.lootAuto and true or false,run=function() S.auto.set(not d.lootAuto) end},
  }
+ if S.bags then list[#list+1]={kind="switch",key="bags",on=d.bagMarks~=false,run=function() S.bags.set(d.bagMarks==false) end} end
+ return list
 end
 pages[2]=function(v)
  local list={}
  if S.ep then list[1]={kind="note",key="score"}
  elseif v.contexts then list[1]={kind="choice",key="context",options=v.contexts}
  else list[1]={kind="note",key="low"} end
+ if S.live.level==60 then
+  local state=S.state
+  local function raids(value) return function() state.raids=value;G.settle() end end
+  list[#list+1]={kind="choice",key="raids",options={{label=T("set.guess"),on=state.raids==nil,run=raids(nil)},{label=T("set.yes"),on=state.raids==true,run=raids(true)},{label=T("set.no"),on=state.raids==false,run=raids(false)}}}
+ end
  if not S.ep then
   list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=advanced(5)}}}
   list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=advanced(4)}}}
@@ -397,11 +538,15 @@ pages[2]=function(v)
  return list
 end
 pages[3]=function()
+ local d=DeltaSimDB
  local options={}
  for _,n in ipairs({.8,.9,1,1.1}) do
-  options[#options+1]={label=string.format("%d %%",n*100+.5),on=math.abs((DeltaSimDB.windowScale or 1)-n)<.01,run=function() DeltaSimDB.windowScale=n end}
+  options[#options+1]={label=string.format("%d %%",n*100+.5),on=math.abs((d.windowScale or 1)-n)<.01,run=function() d.windowScale=n end}
  end
- return {{kind="choice",key="size",options=options}}
+ local list={{kind="choice",key="size",options=options}}
+ if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
+ if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
+ return list
 end
 pages[4]=function()
  local d,list=DeltaSimDB,{}
@@ -425,124 +570,91 @@ pages[5]=function()
   list[2]={kind="choice",key="sheet",options={{label=T("set.talents"),run=advanced(3)},{label=T("set.prepare"),run=advanced(4)}}}
   list[3]={kind="choice",key="models",options={{label=T("set.models"),run=advanced(6)},{label=T("set.outfit"),run=function() advanced(8)();S.planner.open(6) end}}}
  end
- list[#list+1]={kind="choice",key="expert",options={{label=T("set.switch"),run=function() E.settings=nil;D.set("expert") end}}}
+ list[#list+1]={kind="choice",key="catalog",options={{label=T("set.open"),run=function() advanced(8)();S.planner.open(1) end}}}
+ list[#list+1]={kind="choice",key="expert",options={{label=T("set.switch"),run=function() D.set("expert") end}}}
  return list
 end
 local function settings(v)
- if not S.ep and S.live.level==60 then contexts(v) end
- local index=E.settings.index
- local set={index=index,title=T("set.title"..index),about=T("set.about"..index),names={},rows=pages[index](v),
-  pick=function(i) E.settings.index=i end}
+ local index=type(E.settings)=="number" and E.settings or 1
+ local set={index=index,title=T("set.title"..index),about=T("set.about"..index),names={},rows=pages[index](v),pick=function(i) E.settings=i end}
  for i=1,#pages do set.names[i]=T("set.page"..i) end
  for _,row in ipairs(set.rows) do row.title,row.text=T("set."..row.key),T("set."..row.key.."Text") end
  v.settings=set
+ v.title,v.sub=T("nav.settings"),set.about
 end
-local function localized(item)
- if C_Item and C_Item.GetItemNameByID then
-  local ok,text=pcall(C_Item.GetItemNameByID,item.id)
-  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
- end
- return item.name
-end
-local function path(v)
- local W=S.path
- local list={}
- local side=S.live.level
- for index,q in ipairs(W.rows) do
-  local item=q.v
-  local verdict=V.of(item,{facts={level=side,rows={q.row}}})
-  local row=verdict.rows[1]
-  row.old={id=S.live.gear[q.slot],enchantInfo=S.live.gear[q.slot] and M.enchant(S.live,q.slot) or nil}
-  row.selected=true
-  present(row,verdict.required,q.later and q.reach or nil)
-  local src=q.src
-  local zone=src[2]~=0 and I.zone(src[2]) or nil
-  local e={id=item.id,name=localized(item),caption=M.slotNames[q.slot],origin=I.label(src),quality=item.info.q,rows={row},focus=row,
-   item=item,index=index,infoText=itemLevel(item,verdict.required),
-   location={zone=zone or I.sources[src[1]] or src[3],boss=src[3]~=I.sources[src[1]] and src[3] or nil,zoneId=src[2],art=(src[2] or 0)%6,tip=I.label(src),
-    note=q.later and row.cause~="level_item" and T("view.reachNote",q.reach) or zone and I.sources[src[1]] or nil}}
-  e.open=function() E.pick=item.id end
-  if item.id==E.pick then v.selected=e end
-  list[#list+1]=e
- end
- v.items=list
- v.selected=v.selected or list[1]
- if #list==0 then v.empty=T(W.running and "essential.searching" or W.error and "reason.engine" or W.context and "essential.pathNone" or "essential.noSuggestion") end
- local pick=v.selected
- if W.running then v.action={label=T("action.stopSearch"),run=function() W.stop();W.context=nil end}
- elseif not pick then v.action={label=T("action.analyze"),tip=T("action.pathTip"),run=W.run}
- else
-  local followed=I.has(pick.id)
-  v.action={label=T(followed and "action.unfollow" or "action.follow"),tip=T("action.followTip"),run=function() I.toggle(pick.id) end}
- end
-end
-local function progression(v,blocked)
- if blocked and S.facts.available() then return path(v) end
- local P=S.planner
- local env=V.env()
- local list={}
- if not blocked and P.mode==1 then
-  for _,q in ipairs(P.rows) do
-   local value=q.value
-   if q.v and value and value.delta and value.delta>0 and not (q.worn or q.other or q.ench or q.area) then
-    local row=V.value(value,q.slot,env)
-    local worn=M.enchant(S.live,q.slot)
-    row.old={id=S.live.gear[q.slot],enchantInfo=S.live.gear[q.slot] and worn or nil}
-    row.enchant=worn and (worn.name:gsub("^Enchant .- %- ","")) or nil
-    row.selected=true
-    local e={id=q.v.id,link=q.v.link,name=q.v.name,caption=M.slotNames[q.slot],quality=q.v.info.q,rows={row},focus=row,q=q,
-     tip=row.warnings[1]}
-    local src=(q.v.sources or I.where(q.v.id))[1]
-    if src then
-     local zone=src[2]~=0 and I.zone(src[2]) or nil
-     e.origin=I.label(src)
-     e.location={zone=zone or I.sources[src[1]] or src[3],boss=zone and src[3] or nil,
-      note=q.v.owned and T("essential.owned") or nil,zoneId=src[2],art=(src[2] or 0)%6,tip=I.label(src)}
-    end
-    e.open=function() E.pick=q.key end
-    if q.key==E.pick then v.selected=e end
-    list[#list+1]=e
+
+-- ---- the character: what a click on each slot does, and what each slot shows
+local function marks(v)
+ local out={}
+ local lit={}
+ if v.map and v.map.selected then for _,o in ipairs(v.map.selected.pieces) do lit[o.slot]=o end end
+ for _,slot in ipairs(M.slots) do
+  local data=v.slots[slot]
+  local m={id=data.id,fn=function() E.pickSlot(slot) end}
+  local tip=T("page.slotTip")
+  if v.page==1 then
+   m.selected=E.slot==slot or nil
+   m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] and "same" or nil
+   if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
+  elseif v.page==2 and v.map.selected then
+   local o=lit[slot]
+   m.lit,m.dim=o and true or nil,not o or nil
+   if o then
+    m.mark=o.later and "none" or "up";m.fn=o.open
+    tip=o.name.."   "..(o.value.delta and G.amount(o.value).." "..v.unit or "").."\n"..o.from.."\n"..tip
    end
   end
+  if data.changed and data.id then
+   local info=db.items[data.id]
+   m.tried={id=data.id,icon=info and info.icon,quality=info and info.q}
+  end
+  m.tip=tip
+  out[slot]=m
  end
- v.items=list
- v.selected=v.selected or list[1]
- if #list==0 then
-  v.empty=blocked and T("essential.levelRule",S.live.level) or P.running and T("essential.searching")
-   or P.mode==1 and P.message or T("essential.noSuggestion")
- end
- v.search=P.running and P.total>0 and P.done/P.total or nil
- local pick=v.selected
- if blocked then v.action={label=T("action.level"),tip=blocked.text}
- elseif P.running then v.action={label=T("action.stopSearch"),run=function() P.stop() end}
- elseif S.busy then v.action={label=T("action.stop"),run=stop}
- elseif pick then v.action={label=T("action.try"),tip=T("action.tryTip"),run=function() P.try(pick.q) end}
- else v.action={label=T("action.analyze"),tip=T("action.analyzeTip"),run=function() P.select(1) end} end
+ v.marks=out
+ local n=0
+ for _ in pairs(lit) do n=n+1 end
+ v.many=n>4 or nil
 end
 function E.model()
  local sheet,live=S.sheet,S.live
- local p=page()
  local _,unit,blocked=S.method()
  local profile=S.profile()
- local v={page=p,navigate=E.navigate,expert=function() D.set("expert") end,
+ local env=V.env()
+ local v={page=E.page,navigate=E.navigate,expert=function() D.set("expert") end,
   name=live.name or "",class=S.class and S.class.name or "",level=live.level or 60,
-  gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first[p],scroll=E.scroll}
- result(v,profile,blocked)
- context(v,blocked)
- if p==1 then home(v,profile,blocked) elseif p==2 then equipment(v) elseif p==3 then progression(v,blocked) else settings(v) end
- E.count[p]=v.items and #v.items or 0
- if modified(sheet,live) then v.reset=E.reset end
+  gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first,scroll=E.scroll}
  local facts=blocked and S.facts.available()
+ v.missing=not blocked and profile.error or nil
+ v.busy=S.busy and not S.comparing or nil
+ v.stop=S.busy and stop or nil
+ result(v,profile,blocked)
+ if not blocked and not v.missing then contexts(v) end
+ if v.missing then repair(v,profile) end
+ v.hold=owned()
+ if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
+ elseif v.page==3 then
+  v.fight=S.fight and S.fight.model() or {}
+  v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
+ else settings(v) end
+ E.count=v.items and #v.items or v.map and v.map.all and #v.map.all or 0
+ E.rows=v.items and 7 or 8
+ if modified(sheet,live) then v.reset=E.reset end
  -- Every number of the focused piece, in the nine tabs.
- if p==2 and v.selected and not facts then
+ if v.items and v.selected and not facts then
   local pick=v.selected.item
   v.numbers=function() advanced(7)();L.pick=pick end
  end
- v.hint=S.message or T(p==4 and "essential.hintSettings" or p==1 and "essential.hint" or p==2 and (facts and "essential.hintFacts" or "essential.hintItems") or facts and "essential.hintPath" or "essential.hintProgress")
+ v.message=S.message
+ marks(v)
  return v
 end
 -- Read by Layout.lua before each normal draw. Nil keeps the expert window.
 function S.essentialModel()
  if not D.essential() or D.visiting() or not S.live or not S.sheet then return nil end
- return E.model()
+ -- What the player looks at is measured first.
+ G.watch(E.page==2 and E.place or nil,E.page==1 and E.slot or nil)
+ local v=E.model()
+ S.dockSlots=v.marks
+ return v
 end

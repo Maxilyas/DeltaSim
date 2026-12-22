@@ -20,6 +20,14 @@ def src(s):
     elif k=='pvp':label="JcJ"
     else:label=factions.get(a.get('repFactionId'),'Réputation')
     return (code,zone,label,a.get('faction') or a.get('factionId') or 0)
+def where(item):
+    """The places of an item, without repeats. A quest row ends with its number, or the list of
+    those that share its name. A craft row ends with true when the piece cannot change hands."""
+    rows={}
+    for s in item.get('sources',[]):
+        ids=rows.setdefault(src(s),[]);q=s.get('quest',{}).get('id')
+        if q and q not in ids:ids.append(q)
+    return [r+((ids[0] if len(ids)==1 else tuple(ids)),) if ids else r+(True,) if r[0]==4 and item.get('bindType')==1 else r for r,ids in rows.items()]
 def lua(a):
     if isinstance(a,(list,tuple)):return "{"+",".join(lua(v) for v in a)+"}"
     if isinstance(a,dict):return "{"+",".join("["+lua(k)+"]="+lua(v) for k,v in a.items())+"}"

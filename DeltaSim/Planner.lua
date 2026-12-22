@@ -158,6 +158,7 @@ local function priority(v,sets,slot)
  if i.speed and i.speed>0 and i.low then value=value+6*(i.low+i.high)/i.speed end
  return value+(i.ilvl or 0)*.1+(i.skills and 25 or 0)+(i.effects and 28 or 0)+(i.set and sets[i.set] and 24 or 0)+(I.has(v.id) and 5000 or 0)
 end
+P.priority=priority
 local function keyFor(v,slot) return slot.."="..v.key end
 local function offer(work,v,slot,other,second,tag)
  if P.slot~=0 and P.slot~=slot and P.slot~=second then return end
@@ -573,6 +574,7 @@ function P.run(precise)
  P.message=precise and "Calcul sur 1 000 combats" or "Sélection des pièces"
  local work={base=base,ref=ref,buckets={},seen={},found=0}
  A.preempt()
+ if S.goals then S.goals.preempt() end
  P.running=coroutine.create(function() process(work,precise) end)
  worker:SetScript("OnUpdate",tick)
 end

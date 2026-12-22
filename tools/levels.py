@@ -21,7 +21,7 @@ for name in ('Catalog.lua','Hunter.lua','Paladin.lua'):
     listed.update(int(n) for n in re.findall(r'\[(\d+)\]=\{name="',(dest/name).read_text(encoding='utf8')))
 sys.path.insert(0,str(root/'tools'))
 from gear_modules import classes,eligible,weapons,extract,pseudo
-from source_rows import src as source_row
+from source_rows import where
 def rogue(i):
     # Same rule as fits() in tools/generate.py.
     if i.get('classAllowlist') and 4 not in i['classAllowlist']:return False
@@ -83,7 +83,7 @@ for k in sorted(extra):
         low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),reduced=a.get('reducedCasterWeaponDamage'),
         unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),faction=i.get('factionRestriction'),
         suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None,
-        class_=mask,src=list(dict.fromkeys(tuple(source_row(x)) for x in i.get('sources',[])))[:4] or None)
+        class_=mask,src=where(i)[:4] or None)
     text='[%d]='%k+lua({('for_' if f=='class_' else f):v for f,v in row.items() if v not in (None,False)})+','
     if row['suffix']:
         # The same few suffix lists come back on hundreds of items.

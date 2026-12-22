@@ -293,6 +293,7 @@ function L.setSource(source)
  if source==1 then L.scanBags() elseif source==3 and S.auto then S.auto.scanBank() end
 end
 function L.open(source,link,entry)
+ if S.essential then S.essential.enter(1) end
  L.setSource(source)
  S.tab=7;S.editSlot=nil
  if link then

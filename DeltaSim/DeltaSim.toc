@@ -44,6 +44,8 @@ Insights.lua
 Encounter.lua
 Auto.lua
 Planner.lua
+Progress.lua
+Goals.lua
 Outfit.lua
 Quests.lua
 Reminders.lua
@@ -59,7 +61,7 @@ EquipmentViews.lua
 ManaViews.lua
 Review.lua
 Essential.lua
-Sanctuary.lua
+Expedition.lua
 QuestView.lua
 Layout.lua
 RollView.lua

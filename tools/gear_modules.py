@@ -1,7 +1,7 @@
 """Build the standalone class equipment modules from the pinned WoWSims revision."""
 import json,re,subprocess
 from pathlib import Path
-from source_rows import db,src,lua,recipe_costs
+from source_rows import db,where,lua,recipe_costs
 root=Path(__file__).resolve().parents[1]
 repo=root/'.ref/forever'
 revision=(root/'DeltaSim/Catalog.lua').read_text(encoding="utf8").split()[4]
@@ -134,7 +134,7 @@ def build(key,c):
             suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None)
         lines.append('['+str(i['id'])+']='+row+',')
         if i.get('setId'):sets[i['setId']]=i['setName']
-        if i.get('sources'):sources[i['id']]=list(dict.fromkeys(src(s) for s in i['sources']))
+        if i.get('sources'):sources[i['id']]=where(i)
     lines+=['}','db.setNames='+lua(sets),'db.sets={}','db.enchants={']
     valid=set()
     for i in db['enchants']:

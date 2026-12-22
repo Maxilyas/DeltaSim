@@ -2,7 +2,7 @@
 local S=DeltaSim
 -- The nine tabs and the Sanctuary do not have the same size.
 local function extent()
- if S.drawn=="essential" then return S.forge.main.w,S.forge.main.h end
+ if S.drawn=="essential" then return S.view.size() end
  return 1032,694
 end
 S.extent=extent
@@ -312,7 +312,7 @@ function S.Draw()
  if not ok then
   if not recovered then S.frame:Hide() end
   print("|cffff948bDeltaSim|r  "..tostring(err))
- end
+ elseif S.goals then S.goals.wake() end
 end
 function S.open()
  if not S.frame then

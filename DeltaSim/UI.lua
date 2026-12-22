@@ -330,6 +330,7 @@ function RS.runSeries(jobs,n,early,preview,complete,owner)
  -- Discard the unfinished background iteration before reseeding for a foreground job.
  if RS.planner then RS.planner.stop() end
  if RS.auto then RS.auto.preempt() end
+ if RS.goals then RS.goals.preempt() end
  local advance=RS.makeSeries(jobs,n,early,preview,owner)
  RS.busy=true;RS.comparing=owner;RS.progress=0;RS.message=nil
  redraw()
@@ -390,7 +391,7 @@ function RS.toggle()
  RS.display.opening()
  RS.open()
  if RS.tab==7 then RS.loot.scanBags();redraw() end
- if RS.tab~=7 and RS.tab~=8 and RS.tab~=9 and not RS.results and not RS.busy and not RS.profile().error then
+ if (RS.display.shown()=="essential" or RS.tab~=7) and RS.tab~=8 and RS.tab~=9 and not RS.results and not RS.busy and not RS.profile().error then
   RS.simulate(false,true,true)
  end
 end
@@ -466,6 +467,7 @@ SlashCmdList.DELTASIM=function(msg)
  if cmd=="favori" then
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return
  end
+ if RS.display.essential() and (cmd=="up" or cmd=="ameliorations" or cmd:find("^objectif") or cmd=="combat" or cmd=="reglages" or cmd=="réglages") then RS.open();RS.Draw();return end
  if cmd=="up" or cmd=="ameliorations" or cmd=="favoris" or cmd=="duos" or cmd=="enchants" then
   RS.planner.open(({favoris=4,duos=2,enchants=3})[cmd] or 1);return
  end
