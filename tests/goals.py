@@ -253,7 +253,7 @@ def memory():
 login();engineCalls=0;SlashCmdList.DELTASIM("")
 local before=engineCalls
 while S.busy do advance() end;before=engineCalls;search()
-assert(G.ready and engineCalls==before and G.recommended=="quests",engineCalls-before)
+assert(G.ready and engineCalls==before and G.recommended=="quests" and G.together(G.place("quests")),engineCalls-before)
 -- One piece changed: the other slots only start from what they were worth, no number is reused.
 gearT[8]=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED");S.Draw()
 local old

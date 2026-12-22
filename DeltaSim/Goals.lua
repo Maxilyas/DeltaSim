@@ -574,7 +574,7 @@ local function memory(context)
     if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5],floor=v[6]} end
    end
   end
-  memories[#memories+1]={context=saved.context,values=values}
+  memories[#memories+1]={context=saved.context,values=values,bundles=type(saved.bundles)=="table" and saved.bundles or nil}
   -- A character that did not simulate anything yet takes the seed of its memory.
   if not S.seed and saved.context.seed then S.seed=saved.context.seed;context.seed=S.seed end
  end
@@ -615,7 +615,7 @@ function G.save()
    values[key]=copy;count=count+1
   end
  end
- S.state.goals={context=M.copy(m.context),values=values,bases=bases}
+ S.state.goals={context=M.copy(m.context),values=values,bases=bases,bundles=m.bundles and M.copy(m.bundles)}
 end
 
 -- ---- the search itself, spread over frames
