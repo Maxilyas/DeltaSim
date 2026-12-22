@@ -684,7 +684,8 @@ function G.follow(key)
  if not p or state.goal and state.goal.key==key then state.goal=nil
  else state.goal={key=key,name=G.name(p),lines=lines(p)} end
  show()
- if S.tracker then S.tracker.set(true) end
+ -- The first followed place shows itself. Switched off since, the text on screen stays off.
+ if S.tracker and state.goal and DeltaSimDB.tracker==nil then S.tracker.set(true) elseif S.tracker then S.tracker.draw() end
 end
 function G.following(key) local goal=S.state and S.state.goal;return goal and (not key or goal.key==key) and goal or nil end
 -- New numbers replace the old ones. A piece found since stays on the list, checked off.
@@ -704,7 +705,7 @@ function G.tracked()
  for _,line in ipairs(goal.lines or {}) do
   local done=mine[line.id] or nil
   if not done then left=left+1 end
-  list[#list+1]={text=line.text,where=line.where,amount=line.amount,tone="up",done=done}
+  list[#list+1]={text=line.text,where=line.where,amount=line.amount,tone=line.rough and "same" or "up",done=done}
  end
  return {place=goal.name,note=left==0 and T("goal.reached") or nil,lines=list}
 end
