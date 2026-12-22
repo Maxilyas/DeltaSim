@@ -23,7 +23,9 @@ H.spell=spell
 
 -- ---- the builds to walk to: the known ones, then the outfits the player kept
 function H.split(t) return M.points(t,1).." / "..M.points(t,2).." / "..M.points(t,3) end
-function H.builds()
+local function title(p) local name=p.name:match("^(.-) ·") or p.name;return S.texts["build."..name] or name end
+-- fights: only those that the engine of the class can play (a Warrior's tank has none).
+function H.builds(fights)
  local list,seen={},{}
  local function add(name,code,options,role)
   local talents=C.ParseTalentString(code)
@@ -33,8 +35,11 @@ function H.builds()
   list[#list+1]={name=name,code=code,talents=talents,options=options,role=role}
  end
  for _,p in ipairs(DeltaSimPresets) do
-  local name=p.name:match("^(.-) ·") or p.name
-  add(S.texts["build."..name] or name,p.code,S.class.combat and {style=p.style,pet=p.pet} or p.role and {} or {backstab=p.backstab or nil,useSnD=not p.noSlice},p.role)
+  -- The Warrior's list of priorities follows his talents and his weapon: a build leaves his habits alone.
+  local D=S.class.combat
+  local options=nil
+  if not (D and D.warrior) then options=D and {style=p.style,pet=p.pet} or p.role and {} or {backstab=p.backstab or nil,useSnD=not p.noSlice} end
+  if not (fights and S.roles.now and p.role) or S.roles.fights({key=p.role}) then add(title(p),p.code,options,p.role) end
  end
  for _,saved in ipairs(S.state and S.state.saved or {}) do
   if saved.talents and next(saved.talents) then add(saved.name or "?",C.TalentString(saved.talents),M.copy(saved.options)) end
@@ -49,6 +54,11 @@ function H.target()
  if parsed.code~=road.code then
   local talents=C.ParseTalentString(road.code)
   parsed={code=road.code,talents=talents and next(talents) and M.validTalents(talents) and talents or nil}
+  -- Kept before the Paladin had roles: the same build has one now, and maybe another name.
+  local style=S.roles.list and not road.role and road.options and road.options.style
+  for _,p in ipairs(style and DeltaSimPresets or {}) do
+   if p.code==road.code and p.style==style then road.name,road.role=title(p),p.role;break end
+  end
  end
  if parsed.talents then return {name=road.name or T("road.own"),code=road.code,talents=parsed.talents,options=road.options} end
 end
@@ -56,7 +66,7 @@ function H.lost() return S.state and S.state.road and not H.target() or false en
 -- nil forgets it. edited: only a point of it moved.
 function H.choose(build,edited)
  if not S.state then return end
- S.state.road=build and {name=build.name,code=build.code,options=M.copy(build.options),role=build.role} or nil
+ S.state.road=build and {name=build.name,code=build.code,options=M.copy(build.options),role=build.role,at=S.live and S.live.level==60 and 60 or nil} or nil
  -- The destination says how the player wants to play (Roles.lua).
  if S.roles.now then S.roles.follow(build and not edited) end
  H.sync();S.auto.collect()
@@ -277,7 +287,7 @@ local function draft()
   return {base=z,ref=ref,name=target.name,chosen=true,out=out,error=ref.error}
  end
  local have,best=H.learned() or {},nil
- for _,build in ipairs(H.builds()) do
+ for _,build in ipairs(H.builds(true)) do
   local z,ref=with(build)
   if not ref.error then
    local common=0

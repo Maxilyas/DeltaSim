@@ -25,9 +25,11 @@ local function capital(text) return (text:gsub("^%l",string.upper)) end
 local order={"dps","str","agi","ap","feral","heal","sp","arcane","fire","frost","holy","nature","shadow","int","cr","crit","sc","hr","hit","sh","er","exp",
  "haste","speed","cast","arp","phys","feralSkill","pierce","sta","armorValue","def","dodge","dodgep","parry","parryp","block","blockp","blockv","hp","hp5",
  "spi","mp5","mana","rap","rcrit","rhit","rspeed","holyHit","resArcane","resFire","resFrost","resNature","resShadow"}
-local holds,flows={},{}
+local holds,flows,hurts={},{},{}
 for word in ("sta armorValue def dodge dodgep parry parryp block blockp blockv hp hp5"):gmatch("%S+") do holds[word]=true end
 for word in ("spi mp5 mana"):gmatch("%S+") do flows[word]=true end
+-- To a healer who also counts them, these numbers are for killing (the Paladin).
+for word in ("sp arcane fire frost holy nature shadow"):gmatch("%S+") do hurts[word]=true end
 -- A wand shoots for its own damage: it is the weapon of these classes until they reach the last level.
 local wands={MAGE=true,WARLOCK=true,PRIEST=true}
 for _,role in ipairs(list) do
@@ -40,7 +42,7 @@ for _,role in ipairs(list) do
  for _,word in ipairs(order) do
   role.count[word]=count[word]
   -- Agility makes a tank harder to hit. Intelligence is damage for a caster, only mana for the others.
-  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and not role.caster) and "mana" or job
+  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and not role.caster) and "mana" or hurts[word] and "kill" or job
  end
  role.sides.dps="kill"
  -- What the role is there for comes first, then what else counts, then the rest in grey.
@@ -100,16 +102,18 @@ local function guess(talents)
  return best
 end
 R.guess=guess
--- The choice of the player, else the destination of the talents, else the talents learned, else the usual one.
+-- The choice of the player, else the destination of the talents, else the talents learned, else the usual one. A class
+-- that fights has no page for its destination at level 60: one kept from the lower levels says nothing any more.
 function R.read()
  local state,live=S.state or {},S.live or {}
  local role=state.role and R.find(state.role)
  if role then return role,"chosen" end
- local road=type(state.road)=="table" and state.road or nil
+ local road=type(state.road)=="table" and (live.level~=60 or not class.engine or live.fallback or state.road.at==60) and state.road or nil
  role=road and (R.find(road.role) or type(road.code)=="string" and guess(C.ParseTalentString(road.code)))
  if role then return role,"road" end
- role=guess(live.talents)
- if role then return role,"talents" end
+ -- Talents that could not be read are only stand-ins: they name the role of the fights, not that of a lower level.
+ role=(not live.fallback or live.level==60) and guess(live.talents)
+ if role then return role,live.fallback and "first" or "talents" end
  return R.find(class.first),"first"
 end
 -- Under one point, about one statistic more or less, the weights are not precise enough to decide.
@@ -118,6 +122,14 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
+-- What the places offered was compared for another role or in another way: a page that is open must not mix the two.
+local function forget()
+ local G=S.goals
+ if not G then return end
+ G.preempt()
+ G.places,G.rows,G.shown,G.recommended,G.ready,G.facts,G.quiet,G.sign={},{},{},nil,nil,nil,nil,nil
+ G.settle()
+end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}
@@ -129,13 +141,15 @@ function R.sync()
  S.unit=engine and (ep and "EP" or "DPS") or ep and R.unit or ""
  -- Other sentences: the words that some files keep are written again.
  if voice then S.language.again() end
+ if moved then forget() end
  return moved
 end
 -- ---- the sentences of a class that nothing fights for start with "plain." (Texts.lua). When its engine only waits
--- for level 60, the ones about fights are those of every class. When it leaves this role out, they say so.
-local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true}
+-- for level 60, the ones about fights are those of every class. When it leaves this role out, they say so. A sentence
+-- written for somebody who strikes has another one, ending with ".caster", for who fights with spells.
+local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 function S.language.voice(key)
- if S.engine then return end
+ if S.engine then return S.engine=="caster" and S.texts[key..".caster"] or nil end
  local words=S.texts
  if class.engine and R.fights() then return words["later."..key] or not usual[key] and words["plain."..key] or nil end
  local text=words["plain."..key]
@@ -215,7 +229,7 @@ function R.about(role)
 end
 -- The names of what counts, on one side: "Force, Agilité, critique".
 local rates={cr=true,hr=true,er=true,haste=true,def=true,dodge=true,parry=true,block=true}
-local twins={crit="cr",sc="cr",hit="hr",sh="hr",exp="er",speed="haste",cast="haste",dodgep="dodge",parryp="parry",blockp="block",feral="ap",hp="sta"}
+local twins={crit="cr",sc="cr",hit="hr",sh="hr",rhit="hr",holyHit="hr",exp="er",speed="haste",cast="haste",dodgep="dodge",parryp="parry",blockp="block",feral="ap",hp="sta"}
 function R.names(role,side)
  local out={}
  if side=="kill" and role.main then out[1]=T("role.weapon") end
@@ -291,36 +305,23 @@ function R.weigh(facts,old,new)
  end
 end
 
--- ---- is a piece worth going for? It raises what the role is there for. When it costs something else, it must bring at
--- least as much as it takes: the page then names it as a trade-off.
+-- ---- is a piece worth going for? It raises what the role is there for. When it costs something else, it must clearly
+-- bring more than it takes (Path.lua): the page then names it as a trade-off.
 local function raises(r)
  local role=R.now
  local first=role.ways[1]
- local up,down,fights=0,0,false
  for _,fact in ipairs(r.list or {}) do
-  if fact.delta and not fact.neutral and fact.key~="unskilled" then
+  if fact.delta and not fact.neutral and fact.key~="unskilled" and fact.delta>0 then
    local side=fact.key=="dps" and "kill" or role.sides[fact.key]
-   if fact.delta>0 then
-    if side==first or side=="kill" and role.side=="hold" or side=="mana" and role.side=="heal" or fact.key=="dps" then fights=true end
-    if side==first and fact.key~="dps" then up=up+fact.delta end
-   elseif fact.key~="dps" then down=down-fact.delta end
+   if side==first or side=="kill" and role.side=="hold" or side=="mana" and role.side=="heal" or fact.key=="dps" then return true end
   end
  end
- return fights,up,down
+ return false
 end
-function R.useful(r,slot)
- local fights,up,down=raises(r)
- if r.direction=="gain" then return fights end
- if r.open~="mixed" then return false end
- local worn=db.items[r.old]
- local blow=worn and worn.low and (worn.speed or 0)>0 and (worn.low+worn.high)/2/worn.speed or 0
- for _,fact in ipairs(r.list) do
-  if fact.key=="dps" and fact.slot==slot and not fact.neutral then
-   if fact.delta<0 then return false end
-   if fact.delta>=math.max(.5,.05*blow) then return true end
-  end
- end
- return up>0 and up>=down
+function R.useful(r)
+ if r.direction~="gain" and r.open~="mixed" or not raises(r) then return false end
+ local up,down=S.path.balance(r.list)
+ return up>=1.25*down
 end
 -- It would be, if an effect that nobody reads did not stand in the way: something to check, never an advice.
 function R.check(r) return r.open=="effect" and r.seems=="gain" and raises(r) or false end
@@ -333,10 +334,10 @@ function R.priority()
 end
 local ep=class.ep
 ep.labels=setmetatable({},{__index=function(_,word) return capital(S.texts["fact."..word] or word) end})
--- "+15 Force   ·   +33 pts"
+-- "+15 Force   ·   +33 pts", in the unit of the answer above it.
 function R.line(q)
  local number=S.facts.number
- return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..R.unit
+ return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..S.unit
 end
 -- What a comparison by points leaves aside: stamina for who kills, said rather than forgotten.
 function R.unweighed(before,after)
@@ -348,7 +349,7 @@ function R.unweighed(before,after)
  if #out>0 then return T("points.aside",table.concat(out,", ")) end
 end
 -- What a percentage says, its rating says better: left out of the lists of what is worth the most.
-R.percent={crit=true,sc=true,hit=true,sh=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true}
+R.percent={crit=true,sc=true,hit=true,sh=true,rhit=true,holyHit=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true}
 R.sync()
 
 -- ---- /dsim role, points, stats. What asks for a fight says that there is none.

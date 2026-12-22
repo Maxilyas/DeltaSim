@@ -89,6 +89,15 @@ func main() {
 	if variation > 0 {
 		filename = "../../tests/varied_refs.json"
 	}
+	// RS_READY=1 replays the two buffed cases with the whole preparation that the addon gives for a raid
+	// (ManaProfiles.lua): flask, food, elixirs, mana potion, explosive, and a stone or an oil on the weapons.
+	ready := os.Getenv("RS_READY") != ""
+	if ready {
+		filename = "../../tests/ready_refs.json"
+	}
+	if out := os.Getenv("RS_OUT"); out != "" {
+		filename = out
+	}
 	for _, b := range []struct{ name, gear, apl string }{
 		{"mm", "bis_turret", "turret"}, {"bm", "bis_turret", "turret_hawk"}, {"sv", "bis_turret", "turret"},
 		{"sv_melee", "bis_melee", "melee"}, {"sv_weave", "bis_weave", "default"},
@@ -113,7 +122,7 @@ func main() {
 			if test == 2 && b.gear == "" {
 				continue
 			}
-			if multi && test != 1 {
+			if multi && test != 1 || ready && test != 1 && test != 2 {
 				continue
 			}
 			for _, count := range counts {
@@ -125,6 +134,19 @@ func main() {
 				p.Name = b.name
 				p.Race = proto.Race_RaceHuman
 				p.Consumables = &proto.ConsumesSpec{}
+				if ready && pal {
+					p.Consumables = &proto.ConsumesSpec{FlaskId: 13512, FoodId: 13933, ResourcePotId: 13444, MhImbueId: 3824,
+						ElixirIds: []int32{21546, 13452, 13454, 250341}, ExtraIds: []int32{8410, 12460, 12451, 12217, 10646}}
+				} else if ready {
+					p.Consumables = &proto.ConsumesSpec{FlaskId: 274274, FoodId: 250072, ResourcePotId: 13444, MhImbueId: 20747,
+						ElixirIds: []int32{13452, 9206, 250341}, ExtraIds: []int32{8412, 12460, 12217, 10646}}
+					if b.name == "sv_melee" || b.name == "sv_weave" {
+						p.Consumables.MhImbueId = 12404
+					}
+					if b.name == "sv_melee" {
+						p.Consumables.OhImbueId = 12404
+					}
+				}
 				p.Buffs = &proto.IndividualBuffs{}
 				p.Rotation = core.GetAplRotation(dir+"/apls", b.apl).Rotation
 				pet := ""

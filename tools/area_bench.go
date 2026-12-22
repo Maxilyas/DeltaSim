@@ -1,4 +1,4 @@
-// Reference numbers of the area bonuses ("biomes"), for tests/areas.py. Run from the WoWSims checkout
+// Reference numbers of the area bonuses ("biomes"), for tests/biomes.py. Run from the WoWSims checkout
 // with -tags=with_db: RS_TRIALS=2000 go run -tags=with_db ../../tools/area_bench.go
 // The sheet of ComputeStats leaves area stats out (sim/core/character.go registerAreaStatsAura). Each row
 // is the sheet outside the areas, plus what they change on the character once the fight has started.

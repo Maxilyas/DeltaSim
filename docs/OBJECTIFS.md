@@ -8,18 +8,21 @@ La page Objectifs répond à trois questions : où aller, dans quel ordre, et po
 
 `Goals.lua` parcourt le catalogue de la classe et garde ce que ce personnage peut réellement obtenir.
 
-- Une source connue, de sa faction, dans une phase sortie.
+- Une source connue, de sa faction, dans une phase sortie. Le camp d’une pièce se lit dans ses vendeurs et ses quêtes, puis dans le grade écrit dans son nom (`side`, dans `tools/gear.py`).
 - Pas une quête déjà terminée. Une quête acceptée est signalée.
 - Un objet lié à son artisan seulement si le personnage a ce métier.
 - Pas de suffixe aléatoire : personne ne sait lequel tombera.
+- Une limite par famille de pièces d’artisan. La base en compte deux, le client une seule avant un déblocage : son nombre passe devant (`M.limit`).
 
 Honneur, réputations et récompenses qui terminent un raid forment un lieu à part, jamais conseillé en premier.
 
-Pour chaque lieu et chaque emplacement, un classement sur le papier retient quelques candidats (`G.tries`). Ce classement ne devient jamais un nombre affiché.
+Pour chaque lieu et chaque emplacement, un classement sur le papier retient quelques candidats (`G.tries`). Ce classement ne devient jamais un nombre affiché. Chaque candidat reçoit ensuite une estimation.
 
 ## L’ordre des lieux
 
-L’effort va de 0 à 1 : marchands, quêtes, donjons selon le niveau de leur butin, monstres rares, artisans, puis raids.
+L’effort va de 0 à 1 : marchands, quêtes, hôtel des ventes, donjons selon le niveau de leur butin, monstres rares, artisans, puis raids.
+
+L’hôtel des ventes n’existe qu’avec Auctionator (`I.price`, `Insights.lua`) : une pièce qui se lie quand elle est équipée, un prix vu depuis sept jours au plus, et pas plus d’or que le personnage n’en a. Il n’est jamais le conseil « Commence ici » : une pièce vue hier peut être vendue aujourd’hui.
 
 Un lieu est **à ta portée** si le personnage y a déjà tué un boss, ou s’il dépasse de peu ce qu’il a fait ou ce qu’il porte. Les victoires viennent des statistiques du jeu et des combats gagnés avec l’addon (`Kills.lua`). Le joueur peut aussi dire si les raids font partie de ses projets.
 
@@ -27,9 +30,15 @@ Le lieu conseillé est le plus facile qui donne au moins trois quarts du meilleu
 
 ## Les nombres
 
-1. Une série courte, de six à douze combats selon leur durée, trouve la meilleure pièce de chaque lieu ([pourquoi si peu suffit](MOTEUR.md)).
-2. Les premières passent à 60 combats, puis à 200 si un doute subsiste. Ces combats sont nouveaux : une pièce choisie parce qu’elle a eu de la chance ne garde pas cette chance dans son nombre.
-3. Un lieu montre « … » tant que son nombre peut encore bouger.
+1. Quelques combats mesurent ce que vaut chaque statistique et chaque effet pour cette fiche. Toutes les pièces ont alors une estimation d’un coup, écrite en gris avec « ≈ » ([comment, et ce que cela perd](MOTEUR.md#lestimation)).
+2. La carte est dessinée une fois, à partir de ces estimations. Jusqu’à la recherche suivante, ses lieux gardent leur place : seuls leurs nombres changent.
+3. Les combats vont à ce que l’estimation laisse ouvert : les pièces assez proches de la première d’un lieu pour la dépasser. Les autres sont écartées sans combat. Une bague et un bijou sont essayés dans leurs deux emplacements.
+4. La première de chaque lieu reçoit son nombre : 24 combats si l’écart dépasse largement sa marge, sinon 60, puis 200. Ces combats sont nouveaux : une pièce choisie parce qu’elle a eu de la chance ne garde pas cette chance dans son nombre.
+5. Le lieu conseillé d’abord, avec toutes ses pièces, puis le reste de la carte. Les lieux absents de la carte viennent en dernier, sans faire attendre la page. Ouvrir un lieu ou un emplacement le fait passer devant.
+
+**Fenêtre fermée.** La même recherche travaille hors combat, après l’équipement porté et les sacs, à 2 ms par image. La fenêtre s’ouvre alors sur une carte finie. Le réglage « Chercher où trouver mieux » l’arrête.
+
+**Ce qui est gardé.** Trois combats différents en mémoire, le dernier d’une session à l’autre avec la valeur des statistiques. Une pièce changée fait refaire les estimations. Les nombres des autres emplacements disent seulement par où commencer.
 
 **Tout porté.** Les gains de plusieurs pièces ne s’additionnent pas : deux armes veulent la même main, un ensemble se casse. La page simule donc la tenue entière du lieu. À Stratholme, treize pièces dont les gains séparés font 167 DPS en donnent 147 ensemble.
 
@@ -49,7 +58,7 @@ Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les aff
 4. Un dernier choix entre les pièces retenues des deux côtés, sur davantage de combats.
 5. Le résultat est mesuré sur 200 combats qui n’ont pas servi à le choisir.
 
-Mesuré hors jeu sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
+Mesuré hors jeu avec la 0.24.0, sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
 
 | Personnage | Tenue portée | Modèle pré-raid de WoWSims | Trouvée hors raid | Avec honneur, réputations et jetons |
 | --- | ---: | ---: | ---: | ---: |
@@ -69,10 +78,10 @@ Le lieu suivi reste affiché sous la mini-carte (`Tracker.lua`) avec les pièces
 
 ## Vérifications
 
-`python tests/goals.py` : victoires lues en deux langues, 60 combats derrière chaque lieu, portée, quêtes terminées, interruptions, mémoire, lieu suivi, tenue entière d’un lieu, trois classes de 12 à 45. `python tests/ideal.py` : tenue idéale.
+`python tests/goals.py` : victoires lues en deux langues, des combats nouveaux derrière chaque lieu, portée, quêtes terminées, interruptions, travail fenêtre fermée, mémoire, lieu suivi, tenue entière d’un lieu, trois classes de 12 à 45. `python tests/ideal.py` : tenue idéale.
 
 ## Limites
 
 - La probabilité de butin et le temps de trajet ne sont pas comptés.
-- 3 076 des 4 132 objets du Voleur ont une source dans la base de référence. Les autres n’apparaissent pas sur la carte.
+- 3 077 des 4 132 objets du Voleur ont une source dans la base de référence. Les autres n’apparaissent pas sur la carte.
 - Le prix d’un artisan n’est pas connu. Ses pièces restent sur la carte sans être le conseil principal.

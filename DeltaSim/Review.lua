@@ -144,11 +144,13 @@ function R.manual()
 end
 -- White hits have no spell of their own: 0 stands for them on both sides.
 local aliases={["Main Hand"]=0,["Off Hand"]=0,["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
- ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715}
-local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}}}
+ ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715,
+ ["Deep Wounds"]=412609,["Sweeping Strikes"]=12723,["Extra Attack: Weaponmaster"]=0}
+local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}},
+ WARRIOR={{12328,"deathWish"}}}
 local function advice(r,p)
  if not r.casts or not next(r.casts) then return end
- for _,v in ipairs(cooldowns[S.class.key] or {}) do
+ for _,v in ipairs(S.mana and S.mana.cooldowns or cooldowns[S.class.key] or {}) do
   if not r.casts[v[1]] and (not v[2] or p.talents[v[2]]) and r.duration>=30 then
    return T("review.unused",T("review.spell."..v[1]))
   end
@@ -176,7 +178,7 @@ function R.compare()
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
   for name,v in pairs(z.abilities) do
    local icon=icons(name)
-   local id=aliases[name] or icon.spell
+   local id=S.mana and S.mana.meter and S.mana.meter(name,snap.sheet) or aliases[name] or icon.spell
    if id and v.dps>0 then r.predicted[id]=(r.predicted[id] or 0)+v.dps end
   end
   r.advice=advice(r,p)

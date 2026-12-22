@@ -480,7 +480,7 @@ local function tip()
  function t:SetText(s) self.lines={s} end
  function t:Show() self.shown=true end
  function t:Hide() self.shown=false end
- function t:body() return self.shown and table.concat(self.lines,"\n") or "" end
+ function t:body() return self.shown and (table.concat(self.lines,"\n"):gsub("\194\160"," ")) or "" end
  return t
 end
 GameTooltip=tip()
@@ -499,7 +499,8 @@ GetInventoryItemID=function(_,s) return worn[s] end
 GetInventoryItemLink=function(_,s) return worn[s] and mockItem(worn[s]) or nil end
 mockEvent("ADDON_LOADED","DeltaSim")
 -- No comparison and no search of its own in the background: every wait of these tests is for the window.
-do local d=DeltaSimDB;d.talentString=DeltaSimPresets[3].code;d.lootAuto=false;d.goalsAuto=false;d.duration=15;d.durationVariation=0;d.iterations=10 end
+-- The words of the guided tour stand over the character: tests/essential.py has them.
+do local d=DeltaSimDB;d.tour=nil;d.talentString=DeltaSimPresets[3].code;d.lootAuto=false;d.goalsAuto=false;d.duration=15;d.durationVariation=0;d.iterations=10 end
 mockEvent("PLAYER_ENTERING_WORLD")
 function settle() for i=1,4000 do if not advance() and not S.busy then break end end;for i=1,8 do advance(.05) end end
 function dsim(arg) SlashCmdList.DELTASIM(arg or "");settle() end
@@ -945,7 +946,7 @@ def worth():
     vm=client()
     run(vm,'''
 local S,given=DeltaSim
-S.worth=function() return given end
+getmetatable(S.worth).__call=function() return given end
 player();assert(not tag(),"a frame before the first number");player()
 given={dps=923.6,margin=1.24,n=200,fight="Raid"}
 player();local b=assert(tag());assert(b:IsVisible() and b.word.text=="924 DPS   ·   Raid",b.word.text)
@@ -975,19 +976,22 @@ DeltaSimDB.iterations=60
 player();assert(not tag());player()
 dsim();settle();mockDrain(60000);assert(S.results.dps and not S.results.preview)
 local b=assert(tag());local dps=S.results.dps
-assert(b:IsVisible() and b.word.text:find(S.whole(dps).." DPS",1,true),b.word.text)
+assert(b:IsVisible() and S.worth().dps==dps and b.word.text:find(S.whole(dps).." DPS",1,true),b.word.text)
 -- A trial does not change it: it is about what is worn.
 S.workshop.change(function(z) local ok,err=DeltaSimProfiles.equip(z,17,nil);if not ok then return err end end);settle();mockDrain(60000)
 assert(S.results.gain and S.results.dps~=dps and S.worth().dps==dps and b.word.text:find(S.whole(dps).." DPS",1,true))
 S.workshop.reset();settle();mockDrain(60000)
--- Another fight has its own number, another outfit has none yet.
+-- Another fight has its own number, which comes by itself. Back to it later, its number is still there.
+DeltaSimDB.goalsAuto=nil
 S.context.apply("solo");assert(not S.worth());S.dock.tag();assert(not b:IsVisible())
-S.simulate(false,true,true);mockDrain(60000);assert(S.worth().fight=="Solo" and b:IsVisible())
-S.live.gear[13]=nil;assert(not S.worth());S.frame:Hide()
+mockDrain(60000);local solo=S.worth();assert(solo.fight=="Solo" and solo.dps~=dps and b:IsVisible() and b.word.text:find("Solo",1,true))
+S.context.apply("raid");mockDrain(60000);S.context.apply("solo");assert(S.worth().dps==solo.dps and S.worth().n>=solo.n)
+-- Another outfit has none yet.
+S.live.gear[13]=nil;S.version=S.version+1;assert(not S.worth());S.frame:Hide()
 ''')
     # In combat nothing is created, and a missing line of the game changes nothing.
-    vm=client();run(vm,'DeltaSim.worth=function() return {dps=900} end;mockCombat=true;player();assert(#mockState[PaperDollLevelInfo].children==0);player();mockCombat=false;player();assert(#mockState[PaperDollLevelInfo].children==1)')
-    vm=client();run(vm,'DeltaSim.worth=function() return {dps=900} end;PaperDollLevelInfo=nil;player();assert(badge() and not DeltaSim.dockError);dsim();assert(DeltaSim.dock.active())')
+    vm=client();run(vm,'getmetatable(DeltaSim.worth).__call=function() return {dps=900} end;mockCombat=true;player();assert(#mockState[PaperDollLevelInfo].children==0);player();mockCombat=false;player();assert(#mockState[PaperDollLevelInfo].children==1)')
+    vm=client();run(vm,'getmetatable(DeltaSim.worth).__call=function() return {dps=900} end;PaperDollLevelInfo=nil;player();assert(badge() and not DeltaSim.dockError);dsim();assert(DeltaSim.dock.active())')
     print("Worth: under the level, with a number only, away with its page, a click opens DeltaSim OK")
 
 def reading():
@@ -997,8 +1001,9 @@ def reading():
 DeltaSimDB.docked=false;DeltaSimDB.iterations=60
 dsim("atelier");S.workshop.rooms.pieces.pick(13,"item");S.Draw()
 local row
-for _,f in ipairs(mockFrames) do if f.deltaSimButton and f:IsVisible() and f.itemID and f.slot==13 and not f.inventory then row=row or f end end
+for _,f in ipairs(mockFrames) do if f.deltaSimButton and f:IsVisible() and f.itemID and f.itemID~=S.sheet.gear[13] and f.slot==13 and not f.inventory then row=row or f end end
 point(middle(row))
+local piece=row.itemID
 local tip,before=DeltaSimPreviewTooltip,row.tip
 assert(hovered==row and tip:IsOwned(row) and tip.shown)
 for i=1,4000 do
@@ -1006,7 +1011,8 @@ for i=1,4000 do
  assert(hovered==row and tip.shown,"the tooltip closed under the mouse")
  if row.tip~=before then break end
 end
-assert(row.tip~=before and tip:body():find(row.nativeTip:match("[^\\n]+$"),1,true),"no number came")
+assert(row.itemID==piece,"another line came under the mouse")
+assert(row.tip~=before and tip:body():find((row.nativeTip:match("[^\\n]+$"):gsub("\\194\\160"," ")),1,true),"no number came")
 point(5,5);assert(not tip.shown)
 for i=1,400 do advance() end
 assert(not tip.shown,"a tooltip nobody asked for")

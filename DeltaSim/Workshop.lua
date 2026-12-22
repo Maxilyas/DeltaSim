@@ -146,20 +146,46 @@ function W.explain(v)
  if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.comma(string.format("%.1f",v.margin))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
  local why=S.verdict.because(v)
- return text..(why and "\n"..why or "")..(v.note and "\n"..v.note or "")
+ return text..(why and "\n"..why or "")..(v.more and "\n"..v.more or "")..(v.note and "\n"..v.note or "")
+end
+-- New numbers must not take a line from under the mouse: while it is over the list, the lines keep their places and
+-- the new ones come last. The order follows as soon as the mouse is elsewhere.
+function W.steady(room,id,shown)
+ if S.hovered() and room.steady==id and room.order then
+  local at,n={},#room.order
+  for j,key in ipairs(room.order) do at[key]=j end
+  for j,row in ipairs(shown) do at[row.key]=at[row.key] or n+j end
+  table.sort(shown,function(a,b) return at[a.key]<at[b.key] end)
+  S.hold()
+ end
+ room.steady,room.order=id,{}
+ for j,row in ipairs(shown) do room.order[j]=row.key end
+ return shown
 end
 -- The scale of a list: its biggest difference fills the gauge.
 function W.scale(rows)
  local full=0
- for _,row in ipairs(rows) do local v=row.value;if v and (v.n>=S.bench.first or S.ep) then full=math.max(full,math.abs(v.delta)) end end
+ for _,row in ipairs(rows) do local v=row.value;if v and (v.n>=S.bench.first or S.ep) or not v and row.guess then full=math.max(full,math.abs((v or row.guess).delta)) end end
  return math.max(1,full*1.05)
 end
--- right is where the numbers end. Dimmed, a number still waits for more fights.
-function W.value(ui,v,right,y,h,full,wide)
- if not v then F.text(ui,right-66,y,66,h,"…",F.dim,17,"RIGHT");return end
- local face=S.bench.face(v)
- if wide~=0 then F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,face,v.delta,v.margin or 0,full) end
- F.text(ui,right-66,y,66,h,math.abs(v.delta)<.05 and "=" or whole(v.delta),v.n>0 and v.n<S.bench.firm and F.dim or F.tone[face],17,"RIGHT")
+-- right is where the numbers end. Dimmed, a number still waits for more fights. guess is what the row is estimated at
+-- before them: grey as well, with its sign of "about", and no word of better or worse.
+function W.value(ui,v,right,y,h,full,wide,guess)
+ if not v then
+  if guess and wide~=0 then F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,"none",guess.delta,guess.margin,full) end
+  local text=guess and "≈"..whole(guess.delta) or "…"
+  F.text(ui,right-66,y,66,h,text,F.dim,#text>5 and 15 or 17,"RIGHT");return
+ end
+ local text,color,rough=W.note(v)
+ if wide~=0 then F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,rough and "none" or S.bench.face(v),v.delta,v.margin or 0,full) end
+ F.text(ui,right-66,y,66,h,text,color,rough and #text>5 and 15 or 17,"RIGHT")
+end
+-- The short number of a value and its color. A few fights only point somewhere: "≈", without a color.
+function W.note(v)
+ if not v then return "…",F.dim end
+ local rough=v.n>0 and v.n<S.bench.firm
+ if math.abs(v.delta)<.05 then return "=",F.dim,rough end
+ return (rough and "≈" or "")..whole(v.delta),rough and F.dim or F.tone[S.bench.face(v)],rough
 end
 -- The answer of a search: a sign, what to do and what it brings, then how sure it is. without: nothing worth a change
 -- was found, the title says so on two lines. rough: the search goes on, the number has no colour yet.

@@ -2,13 +2,15 @@
 versions, two characters, pages, fights, settings, the front page and the verdict contract.
 
 Each session is a new Lua machine, as after a login. Add --zip <archive> to test a release.
---make-save rebuilds tests/saved_0182.lua and tests/saved_0231.lua by running those sources from Git."""
+--make-save rebuilds tests/saved_0182.lua, saved_0231.lua and saved_0261.lua by running those sources from Git."""
 import subprocess,sys
 from pathlib import Path
 import modules,ui
 from lupa.lua51 import LuaRuntime
 
 OLD={"0182":("0.18.2","295f62bb27b45a70e928f16b69a12a76a7fbddf8"),"0231":("0.23.1","76773d8c7632142630259b00e6085a817e81a459")}
+# The last version in which a Paladin had one way to be played.
+OLD_PALADIN=("0.26.1","cbf76576ae397905192309d113daa6061c19a4d7")
 HELPERS=ui.read("tests/display.lua")
 
 def session(token="ROGUE",saved=None,first=False,guid="Mock-1",level=60,source=None,after=None):
@@ -17,6 +19,7 @@ def session(token="ROGUE",saved=None,first=False,guid="Mock-1",level=60,source=N
     if source:
         vm=LuaRuntime(unpack_returned_tuples=True)
         vm.execute(ui.read("tests/mock.lua"))
+        if token!="ROGUE":vm.execute('function UnitClass()return "Localized","%s" end'%token)
         for f in source("DeltaSim/DeltaSim.toc").splitlines():
             if f.endswith(".lua"):vm.execute(source("DeltaSim/"+f),name=f)
         for f in ("tests/loot_mock.lua","tests/auto_mock.lua"):vm.execute(ui.read(f),name=f)
@@ -98,7 +101,7 @@ assert(S.frame:IsShown() and not S.lastDrawError and S.results and not S.busy)
 local v=assert(S.essentialModel())
 assert(v.page==1 and v.unit=="DPS" and v.value==S.results.dps and v.level==60 and v.class=="Voleur")
 assert(v.subtitle:find(DeltaSimDB.iterations.." combats",1,true),v.subtitle)
-assert(#v.contexts>=3 and v.contexts[1].label=="Solo" and v.contexts[1].tip:find("niveau 63",1,true) and v.action and v.action.run and not v.reset)
+assert(#v.contexts>=3 and v.contexts[1].label=="Solo" and v.contexts[1].tip:find("niveau 60",1,true) and v.contexts[3].tip:find("niveau 63",1,true) and v.action and v.action.run and not v.reset)
 for _,slot in ipairs(DeltaSimProfiles.slots) do
  local data=v.slots[slot]
  assert(data.id==S.live.gear[slot] and (not data.id or data.inventory==slot) and not data.changed)
@@ -216,8 +219,48 @@ mockEvent("PLAYER_LOGOUT")
 return serialize({saved=DeltaSimDB,dps=S.results.dps,samples=S.results.iterations,rows=rows,body=body})
 '''
 
-def make_save():
+# A Paladin of 0.26.1: at level 60 he fights, with the weights of Holy Shock, a piece on trial without one buff, an outfit
+# kept and a road. His other character levels with most of his points in the Holy tree.
+PALADIN='''
+local x=DeltaSim.class.builds[1]
+function UnitName()return "Elara" end
+if mockLevel==60 then worn,sealed=x.gear,x.ench else worn,sealed={[1]=3836,[3]=4705,[5]=273035,[16]=13042},{} end
+function GetInventoryItemID(unit,slot)return worn[slot] end
+function GetInventoryItemLink(unit,slot)if worn[slot] then return mockItem(worn[slot],sealed[slot]) end end
+mockBags[0]=mockLevel==60 and {mockItem(12082),mockItem(11926),mockItem(15062)} or {mockItem(7759),mockItem(9889,0,12735)}
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+if not d.characters then d.duration=45;d.durationVariation=0;d.iterations=60;d.characters={["Mock-1"]={talentString=x.code},["Mock-2"]={talentString="5532001502-5"}} end
+mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
+local S,M=DeltaSim,DeltaSimProfiles
+local body=""
+SlashCmdList.DELTASIM("");mockDrain(60000)
+if not S.state.wishes then
+ S.insights.toggle(8250)
+ if mockLevel==60 then
+  S.toggleMode(true);S.class.ep.select(S.class.profiles[2]);S.toggleMode(false)
+  S.companion.choose(S.companion.builds()[2]);S.context.apply("dungeon")
+ end
+ assert(M.equip(S.sheet,mockLevel==60 and 3 or 5,mockLevel==60 and 12082 or 7759));if mockLevel==60 then M.toggleBuff(S.sheet,"battleShout") end;S.changed()
+ local copy=M.copy(S.sheet);copy.name=mockLevel==60 and "DPS" or "HEAL";S.state.saved={copy}
+ if mockLevel==60 then S.simulate(false,true);mockDrain(60000) end
+end
+'''
+def paladin_save():
     sys.path.insert(0,"tools")
+    import eol
+    version,commit=OLD_PALADIN
+    def last(path):return subprocess.check_output(["git","show",commit+":"+path]).decode("utf-8-sig")
+    vm=session("PALADIN",source=last,first=True);vm.execute(PALADIN);saved=logout(vm)
+    vm=session("PALADIN",source=last,first=True,saved=saved,guid="Mock-2",level=39);vm.execute(PALADIN);saved=logout(vm)
+    vm=session("PALADIN",source=last,first=True,saved=saved)
+    eol.write("tests/saved_0261.lua","-- Saved variables of two Paladins, written by the v"+version+" sources ("+commit[:7]+") in the mock client, and what the same\n"
+        "-- sources produce when the first one comes back. Rebuild with python tests/display.py --make-save.\n"
+        "return {saved="+saved+",\nrelog="+vm.execute(PALADIN+REPORT)+"}\n",crlf=True)
+    print("tests/saved_0261.lua rebuilt from",commit[:7])
+
+def make_save():
+    paladin_save()
     import eol
     for name,(version,commit) in OLD.items():
         def old(path):
@@ -294,6 +337,82 @@ SlashCmdList.DELTASIM("tenues");S.workshop.rooms.sets.view="list";S.Draw();asser
     again.execute(LOGINS[name])
     run(again,'assert(notices()==0 and DeltaSim.essentialModel() and #DeltaSim.state.saved==1)')
     print("Saved file of",OLD[name][0],change and "changed by 0.23" or "","· same sheet, outfits, pieces, fights, settings and numbers, told once OK")
+
+def old_paladins():
+    """Two Paladins of 0.26.1, when the class had one way to be played: nothing of theirs moves, and each has a role."""
+    vm=session("PALADIN",first=True)
+    vm.globals().fixture=vm.execute(ui.read("tests/saved_0261.lua"))
+    vm.execute("DeltaSimDB=DeltaSimProfiles.copy(fixture.saved)")
+    vm.globals().report=vm.execute("return "+vm.execute(PALADIN+REPORT))
+    run(vm,'''
+local S,H=DeltaSim,DeltaSim.companion
+local old,new=fixture.relog,report
+-- Fights and nothing else, with the numbers of before.
+assert(S.roles.now.key=="retribution" and S.engine=="mana" and S.unit=="DPS" and not S.ep and notices()==0)
+local spread=S.results.stdev*math.sqrt(1/new.samples+1/old.samples)
+assert(new.samples==old.samples and math.abs(new.dps-old.dps)<3.5*spread,new.dps.." vs "..old.dps)
+for key,rows in pairs(old.rows) do
+ for j,was in ipairs(rows) do
+  local slot,delta,margin=unpack(assert(new.rows[key],key)[j])
+  assert(slot==was[1] and math.abs(delta-was[2])<=1.5*(margin+was[3]),key.." "..slot..": "..delta.." instead of "..was[2])
+ end
+end
+for who,was in pairs(old.saved.characters) do
+ local state=new.saved.characters[who]
+ for _,k in ipairs({"sheet","saved","wishes","reviews","imported","talentString","gearProfile"}) do
+  local now=DeltaSimProfiles.copy(state[k]) or false
+  -- The sheet says which engine it is for since a class can have a role that does not fight.
+  if k=="sheet" then assert(who~="Mock-1" or now.engine=="mana");now.engine=nil end
+  local d=difference(now,was[k] or false,k);assert(not d,who..": "..tostring(d))
+ end
+ assert(state.role==nil)
+end
+assert(S.workshop.trying() and S.sheet.gear[3]==12082 and not S.sheet.buffs.battleShout and S.state.saved[1].name=="DPS")
+-- His destination stays in the file. At level 60 the talents speak, not a road kept from the lower levels.
+assert(S.roles.why=="talents" and S.state.road.code==old.saved.characters["Mock-1"].road.code)
+-- The weights he had chosen for the points.
+S.toggleMode(true);assert(S.ep and S.ep.profile().key=="HolyShock" and S.unit=="EP" and S.profile().score);S.toggleMode(false)
+assert(S.unit=="DPS" and S.sheet.gear[3]==12082)
+''',"0.26.1, level 60")
+    saved=logout(vm)
+    # The other one levels with most of his points in the Holy tree: he heals, and says otherwise in one click.
+    vm=session("PALADIN",first=True,saved=saved,guid="Mock-2",level=39)
+    vm.execute(PALADIN)
+    run(vm,'''
+local S=DeltaSim
+assert(S.roles.now.key=="holy" and S.roles.why=="talents" and not S.engine and not S.ep and S.unit=="" and notices()==0)
+assert(S.workshop.trying() and S.sheet.gear[5]==7759 and S.state.saved[1].name=="HEAL" and S.state.saved[1].gear[5]==7759 and S.state.wishes[8250])
+E=S.essential;for page=1,5 do E.navigate(page);S.Draw();assert(not S.lastDrawError and not seen(" DPS"),S.lastDrawError or page) end
+S.roles.choose("retribution");mockDrain(60000);assert(S.roles.why=="chosen" and S.state.saved[1].name=="HEAL" and S.sheet.gear[5]==7759)
+S.roles.choose(nil);assert(S.roles.now.key=="holy")
+-- With a destination: the same build has a role now, and the name of today. The list knows it.
+S.state.road=DeltaSimProfiles.copy(DeltaSimDB.characters["Mock-1"].road);assert(S.state.road.name=="Horion sacré" and not S.state.road.role)
+S.read();assert(S.roles.now.key=="retribution" and S.roles.why=="road")
+SlashCmdList.DELTASIM("talents");S.workshop.rooms.talents.view="list";S.Draw()
+assert(S.state.road.role=="retribution" and S.state.road.name==S.texts["build.PALADIN.shock"])
+local on,odd=0,0
+for _,c in ipairs(S.layout()) do if c.text==S.texts["road.chosen"] then on=on+1 elseif c.text=="Horion sacré" then odd=odd+1 end end
+assert(on==1 and odd==0,on.." "..odd)
+''',"0.26.1, level 39")
+    # A healer at level 60, whom 0.26.1 made fight and whose road was that of a fighter.
+    vm=session("PALADIN",first=True)
+    vm.globals().fixture=vm.execute(ui.read("tests/saved_0261.lua"))
+    vm.execute('''DeltaSimDB=DeltaSimProfiles.copy(fixture.saved)
+local s=DeltaSimDB.characters["Mock-1"]
+for _,b in ipairs(DeltaSim.class.builds) do if b.role=="holy" then s.talentString=b.code;for _,x in ipairs({s.sheet,s.imported,s.saved[1]}) do x.talents=DeltaSimCharacter.ParseTalentString(b.code) end end end''')
+    vm.execute(PALADIN)
+    run(vm,'''
+local S=DeltaSim
+assert(S.roles.now.key=="holy" and S.roles.why=="talents" and not S.engine and not S.ep and not S.lastDrawError)
+-- What was on trial was there for its fights: he starts from what he wears. What he kept is still in the file.
+assert(S.same(S.sheet.gear,S.live.gear) and S.state.saved[1].name=="DPS" and S.essentialModel().value==nil and not seen("DPS"))
+S.roles.choose("retribution");mockDrain(60000);S.simulate(false,true);mockDrain(60000)
+assert(S.engine=="mana" and S.results and S.results.dps>0 and seen("DPS"))
+-- His outfit, in the list where he left it.
+SlashCmdList.DELTASIM("tenues");S.workshop.rooms.sets.view="list";S.Draw();assert(not S.lastDrawError);local kept=false
+for _,c in ipairs(S.layout()) do kept=kept or c.text=="DPS" end;assert(kept)
+''',"0.26.1, a healer at level 60")
+    print("Saved file of",OLD_PALADIN[0],"· two Paladins and a healer: a role for each, same sheet, outfits, road, weights, fights and numbers OK")
 
 TOUR='''
 -- Every page, every room, the settings and the real fights, one after the other.
@@ -450,7 +569,7 @@ local v=model()
 -- Équipement: the sentence counts the clear gains of the bags, and the list starts with them.
 local gains=0
 for _,item in ipairs(L.bags) do local r=S.verdict.current(item);if r.direction=="gain" and not r.partial then gains=gains+1 end end
-assert(v.page==1 and v.value==S.results.dps and v.selected and v.selected.focus.direction=="gain" and #v.items==5 and v.source==1)
+assert(v.page==1 and v.value==S.results.dps and v.selected and v.selected.focus.direction=="gain" and #v.items==6 and v.items[6].free and v.source==1)
 assert(gains>0 and #v.hold.gains==gains and v.sub:find(gains>1 and "^"..gains.." pièces que tu possèdes sont mieux" or "^1 pièce que tu possèdes est mieux"),v.sub)
 for _,item in ipairs(L.bags) do
  local other=S.verdict.current(item)
@@ -464,9 +583,11 @@ end
 -- Gains first, both hands kept, and a try on the simulated sheet only.
 local last=1
 for _,e in ipairs(v.items) do
- local r=({gain=1,uncertain=2,loss=5,equal=4})[e.verdict.direction] or 6
- if e.verdict.partial then r=2 end
- assert(r>=last,e.name);last=r
+ if not e.free then
+  local r=({gain=1,uncertain=2,loss=5,equal=4})[e.verdict.direction] or 6
+  if e.verdict.partial then r=2 end
+  assert(r>=last,e.name);last=r
+ end
 end
 local weapon
 for _,e in ipairs(v.items) do if e.id==17068 then weapon=e end end
@@ -704,7 +825,7 @@ for i=1,20000 do
   for _,item in ipairs(S.loot.bags) do local s=S.verdict.current(item).status;if s=="pending" or s=="stopped" then open=open+1 end end
   local title=v.sub:gsub("%. Clique.*$","."):gsub("^%d+ pièces? encore à comparer","N encore à comparer")
   if not S.loot.scanned then assert(title=="Je regarde ce que contiennent tes sacs.",title) end
-  if open>0 then assert(not title:find("Tu portes déjà le meilleur",1,true) and not title:find("Rien à comparer",1,true),title.." with "..open.." open") end
+  if open>0 then assert(not title:find("Rien de mieux dans tes sacs",1,true) and not title:find("Rien à comparer",1,true),title.." with "..open.." open") end
   if title~=last then states[#states+1]=title.." ("..open..")";last=title end
   if not S.busy and open==0 then break end
  end
@@ -712,7 +833,7 @@ end
 assert(#states>=2 and states[1]=="N encore à comparer. (5)" and last=="1 pièce que tu possèdes est mieux.",table.concat(states," > "))
 ''')
     # Nothing better, nothing comparable, comparisons switched off, talents missing.
-    for bags,before,title in (("mockItem(8250)","","Tu portes déjà le meilleur"),("","","Rien à comparer"),
+    for bags,before,title in (("mockItem(8250)","","Rien de mieux dans tes sacs"),("","","Rien à comparer"),
             ("mockItem(8250),mockItem(17068)","DeltaSimDB.lootAuto=false;","Comparaison automatique coupée"),
             ("mockItem(8250)","NEEDS=true","Choisis tes talents ou charge un modèle.")):
         vm=session(first=True)
@@ -732,7 +853,9 @@ local S=DeltaSim
 SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
 assert(S.ep and S.context.current()==nil and not S.context.apply("raid") and not S.context.cycle())
 local v=assert(S.essentialModel())
-assert(v.unit=="EP" and v.value==S.profile().score and not v.contexts and v.subtitle:find(S.ep.profile().name,1,true) and seen("EP avec ta tenue"))
+assert(v.unit=="EP" and v.value==S.profile().score and v.subtitle:find(S.ep.profile().name,1,true) and seen("EP avec ta tenue"))
+-- A fight means nothing to points: nothing to choose, or the roles of a class that has several.
+assert(S.roles.list and #v.contexts==#S.roles.list and v.contexts[1].label==S.roles.now.name and v.contexts[1].on or not S.roles.list and not v.contexts)
 local d=DeltaSimProfiles.copy(DeltaSimDB.target)
 SlashCmdList.DELTASIM("contexte raid")
 assert(S.same(d,DeltaSimDB.target))
@@ -768,7 +891,7 @@ if __name__=="__main__":
         make_save()
         raise SystemExit
     import parallel
-    parallel.run("display",[("one_number",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True))]+
-        [("old_save",("0182",)),("old_save",("0182",CHOSEN)),("old_save",("0231",))]+
+    parallel.run("display",[("one_number",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True),("WARRIOR",False),("WARRIOR",True))]+
+        [("old_save",("0182",)),("old_save",("0182",CHOSEN)),("old_save",("0231",)),("old_paladins",())]+
         [(name,()) for name in ("installs","round_trip","change_during_calculation","navigation","front_page","immediate_client","settings","contexts","examples")])
     print("The window across sessions OK")

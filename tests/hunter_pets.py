@@ -1,4 +1,4 @@
-"""F2 · Hunter pets, checked against rules read in WoWSims Forever.
+"""Hunter pets, checked against rules read in WoWSims Forever.
 
     python tests/hunter_pets.py
 

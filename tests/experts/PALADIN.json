@@ -1,0 +1,102 @@
+[
+ {
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 1,
+  "must": [
+   7719
+  ],
+  "why": "Raging Berserker's Helm, from Herod, is the helmet of every mail and plate wearer around level 40."
+ },
+ {
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 3,
+  "must": [
+   274607
+  ],
+  "why": "More Strength, more Stamina and more armor than the worn pauldrons, in a dungeon of this level."
+ },
+ {
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 16,
+  "must": [
+   6830
+  ],
+  "why": "Bonebiter, the reward of the Scarlet Monastery for the Alliance: slow, twenty Strength."
+ },
+ {
+  "role": "holy",
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 1,
+  "must": [
+   9431,
+   7720
+  ],
+  "never": [
+   7719
+  ],
+  "why": "Papal Fez and Whitemane's Chapeau: healing, Intellect and Spirit, in two dungeons of this level. A helmet of Strength heals nobody."
+ },
+ {
+  "role": "holy",
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 5,
+  "must": [
+   10764
+  ],
+  "never": [
+   274428
+  ],
+  "why": "Deathchill Armor: healing, Intellect and Spirit on mail, with more armor than the worn shirt."
+ },
+ {
+  "role": "holy",
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 16,
+  "must": [
+   7721
+  ],
+  "never": [
+   6830
+  ],
+  "why": "Hand of Righteousness, from the Scarlet Monastery: the mace of a healer. The damage of a two-hander is nothing to him."
+ },
+ {
+  "role": "tank",
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 5,
+  "must": [
+   274428
+  ],
+  "never": [
+   9623
+  ],
+  "why": "Dark Golem Breastplate: twice the armor of the worn shirt, and parry. Never a robe."
+ },
+ {
+  "role": "tank",
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 9,
+  "must": [
+   10333
+  ],
+  "why": "Scarlet Wristguards: the most Stamina of the mail bracers of this level, with a hundred points of armor."
+ },
+ {
+  "role": "tank",
+  "level": 39,
+  "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
+  "slot": 10,
+  "must": [
+   7724
+  ],
+  "why": "Gauntlets of Divinity: more Stamina, a hundred points of armor, and the attack power that keeps the enemies on him."
+ }
+]

@@ -3,7 +3,7 @@
 -- fight, as for the Rogue (Abilities.lua): what the engine reads often is a local of that function. `f` holds
 -- what the engine shares with HunterCombat.lua and PaladinCombat.lua, `k` the functions it lends them.
 local class=DeltaSimClasses.active
-local D=class and class.combat
+local D=class and class.engine=="mana" and class.combat
 if not D then return end
 local E,I=DeltaSimEngine,DeltaSimItems
 local min,max,floor,huge=math.min,math.max,math.floor,math.huge

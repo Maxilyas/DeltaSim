@@ -61,8 +61,9 @@ local function client(space,ask,id)
  local ok,text=pcall(space[ask],id)
  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
 end
--- Sources without a spell of their own, or that share the one of another source.
-local own={["Pet Attack"]=true,Hawk=true}
+-- Sources without a spell of their own, or that share the one of another source. The two hands can throw two ranks of a
+-- poison, and the client would name one of them.
+local own={["Pet Attack"]=true,Hawk=true,["Deadly Poison"]=true,["Instant Poison"]=true}
 -- What a player calls a damage source. The engine writes in English: the client answers first, then
 -- Texts.lua. The second value is set for the attacks that an item or a talent adds.
 function S.sourceName(name,visual)
@@ -73,7 +74,21 @@ function S.sourceName(name,visual)
  local text=not own[base] and client(C_Spell,"GetSpellName",visual.spell) or S.texts["source."..base] or client(C_Item,"GetItemNameByID",visual.id) or base
  return rank and S.text("source.rank",text,rank) or text,extra>0
 end
--- Hunter and Paladin name their own techniques and the pet.
+-- What burns after the blow of a spell belongs to that spell for the player: one source instead of two records.
+function S.sources(abilities)
+ local out
+ for name,v in pairs(abilities) do
+  local base=name:match("^(.+) burn$")
+  if base then
+   if not out then out={};for k,q in pairs(abilities) do out[k]=q end end
+   local both={}
+   for _,q in ipairs({v,abilities[base] or {}}) do for k,n in pairs(q) do both[k]=type(n)=="number" and (both[k] or 0)+n or n end end
+   out[name],out[base]=nil,both
+  end
+ end
+ return out or abilities
+end
+-- Hunter, Paladin and Warrior name their own techniques and the pet.
 if S.class and S.class.combat then
  local icons={
   ["Auto Shot"]=75,["Arcane Shot"]=14287,["Aimed Shot"]=20904,["Aimed Shot (R1)"]=19434,["Multi-Shot"]=2643,["Volley"]=14295,
@@ -84,11 +99,29 @@ if S.class and S.class.combat then
   ["Judgement of Command"]=20968,["Judgement of Righteousness"]=20286,["Holy Shock"]=20930,
   ["Hammer of Wrath"]=24239,Consecration=20924,Exorcism=10314,Windfury=8512
  }
+ if S.class.combat.warrior then icons={
+  Bloodthirst=23894,["Mortal Strike"]=21553,Whirlwind=1680,["Heroic Strike"]=11567,Cleave=20569,Execute=20662,Overpower=11585,Slam=11605,
+  ["Spearing Strike"]=1310222,Rend=11574,Hamstring=7373,["Sunder Armor"]=11597,["Deep Wounds"]=12834,["Sweeping Strikes"]=12292,
+  ["Death Wish"]=12328,Recklessness=1719,["Berserker Rage"]=18499,["Reckless Swings"]=1329555,Bloodrage=2687,["Battle Shout"]=11551,
+  ["Battle Stance"]=2457,["Berserker Stance"]=2458,["Extra Attack: Weaponmaster"]=1290261
+ } end
  for _,a in pairs(S.class.petSkills or {}) do icons[a.name]=a.id end
  local other=S.damageIcons
  function S.damageIcons(b)
-  local ask=other(b)
+  local ask,own=other(b),S.class.combat
+  -- An effect of a piece or of a set is named after it.
+  local pieces={}
+  if own.icon then
+   for _,slot in ipairs(M.slots) do
+    local i=db.items[b.gear[slot]]
+    if i then pieces[i.name]=b.gear[slot];if i.set then pieces[db.setNames[i.set] or ""]=b.gear[slot] end end
+   end
+  end
   return function(name)
+   if own.icon then
+    local id=own.icon(name,b)
+    if id then return {spell=id} elseif pieces[name] then return item(pieces[name]) end
+   end
    if name=="Pet Attack" then return {icon="Ability_Hunter_Pet_"..(b.options.pet or "Raptor")} end
    if icons[name] then return {spell=icons[name]} end
    return ask(name)

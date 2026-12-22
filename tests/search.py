@@ -41,7 +41,7 @@ def session(token="ROGUE"):
 
 def solver():
     """The exact solver: legal, every point spent, never beaten, whatever has to stay and whatever hangs on another talent."""
-    for token in ("ROGUE","HUNTER","PALADIN"):
+    for token in ("ROGUE","HUNTER","PALADIN","WARRIOR"):
         vm=session(token)
         vm.execute('''
 login();Q=S.search
@@ -104,7 +104,7 @@ local best=m.answers[#m.answers]
 local n=1200
 local known,name=fights(S.sheet,n,424242),"the sheet"
 for _,b in ipairs(H.builds()) do
- local z=M.copy(S.sheet);z.talents,z.options=M.copy(b.talents),M.copy(b.options)
+ local z=M.copy(S.sheet);z.talents,z.options=M.copy(b.talents),M.copy(b.options or S.sheet.options)
  local r=fights(z,n,424242);if r and r.dps>known.dps then known,name=r,b.name end
 end
 local found=best and fights(with(best),n,424242) or fights(S.sheet,n,424242)
@@ -124,7 +124,7 @@ for j,a in ipairs(m.answers) do
 end
 gained=string.format("%.0f DPS, the best known build %.0f (%s), the sheet %.0f",found.dps,known.dps,name,fights(S.sheet,n,424242).dps)
 '''
-CASES=(("ROGUE",3,3,45),("ROGUE",1,1,15),("HUNTER",1,1,45),("HUNTER",7,7,15),("PALADIN",1,1,60),("PALADIN",3,3,15))
+CASES=(("ROGUE",3,3,45),("ROGUE",1,1,15),("HUNTER",1,1,45),("HUNTER",7,7,15),("PALADIN",1,1,60),("PALADIN",3,3,15),("WARRIOR",3,3,45),("WARRIOR",1,1,45))
 def better(token,gear,build,seconds):
     """At least as good as the best known build, legal, and the number of the engine alone."""
     vm=session(token);g=vm.globals();g.gear,g.build,g.seconds=gear,build,seconds
@@ -211,8 +211,9 @@ Q.start("talents");steps(40);W.rooms.talents.show("trees");S.Draw();assert(not P
 Q.start("talents");steps(40);E.navigate(1);S.Draw();assert(not P.running);steps(5);E.navigate(5);S.Draw();talents();assert(halted())
 Q.start("talents");steps(40);S.frame:Hide();steps(2);assert(not P.running);S.frame:Show();S.Draw()
 Q.start("talents");steps(40);W.change(function(b) b.stones[16]=nil end);assert(not P.running and not Q.halted("talents"));settle();W.undo();settle();talents()
--- A total asked in the middle takes the engine, then the player starts again.
-Q.start("talents");steps(40);S.simulate(false,true,true);assert(not P.running and S.busy);settle()
+-- A total asked in the middle takes the engine, then the player starts again. One that is known comes without a fight.
+local usual=DeltaSimDB.iterations
+Q.start("talents");steps(40);DeltaSimDB.iterations=usual+20;S.simulate(false,true,true);assert(not P.running and S.busy);settle();DeltaSimDB.iterations=usual
 -- To the end, with a tooltip that needs fights, new loot and a drawing at any moment.
 local n=0
 local m=seek("talents",function()
@@ -227,7 +228,7 @@ assert(not mixed,"two calculations share the random stream")
 
 def tuning():
     """The habits: as good as every combination of them, facts and shared duties left alone, one button, undo."""
-    for token,gear,build in (("PALADIN",1,1),("HUNTER",7,1),("ROGUE",3,3)):
+    for token,gear,build in (("PALADIN",1,1),("HUNTER",7,1),("ROGUE",3,3),("WARRIOR",3,3)):
         vm=session(token);g=vm.globals();g.gear,g.build=gear,build
         vm.execute('''
 start(gear,build,30)
@@ -235,6 +236,7 @@ local R=W.rooms.target
 -- A way to play that nobody would choose.
 W.change(function(b)
  if S.class.key=="PALADIN" then b.options.seal,b.options.noHammer="righteous",true
+ elseif S.class.key=="WARRIOR" then b.options.overpower,b.options.rend,b.options.heroicRank9=false,false,true
  elseif S.class.key=="HUNTER" then b.options.noAimed,b.options.noRapid,b.options.noQuiver,b.options.ammo,b.options.uptime=true,true,true,7.5,.75
  else b.options.useSnD,b.options.evisCP,b.options.eviscerateRank9=false,3,true end
 end);settle();habits()
@@ -251,7 +253,7 @@ assert(a.options.pet==own.options.pet)
 -- Every combination of the habits, when they are few enough to be tried one by one.
 if S.mana then
  local axes={}
- for _,o in ipairs(R.switches(own)) do if not o.plain and not o.pets then axes[#axes+1]=o end end
+ for _,o in ipairs(R.switches(own)) do if not o.plain and not o.pets and not (o.shared and o.on(own)) then axes[#axes+1]=o end end
  local top,count=0,0
  local function walk(j,b)
   local o=axes[j]
@@ -353,13 +355,13 @@ def drawing(token):
     vm.execute('habits()');look("habits before")
     vm.execute('Q.start("habits");for i=1,4 do advance() end;S.Draw()');look("habits running")
     vm.execute('while P.running do advance() end;S.Draw()');look("habits done")
-    vm.execute('''W.change(function(b) if S.class.key=="PALADIN" then b.options.seal,b.options.noHammer,b.options.noConsecration="righteous",true,true elseif S.class.key=="HUNTER" then b.options.noAimed,b.options.noRapid,b.options.noArcane,b.options.style=true,true,true,"sv_melee" else b.options.useSnD,b.options.evisCP,b.options.ruptureMode=false,3,1 end end);settle();habits();seek("habits");S.Draw()''');look("habits to change")
+    vm.execute('''W.change(function(b) if S.class.key=="PALADIN" then b.options.seal,b.options.noHammer,b.options.noConsecration="righteous",true,true elseif S.class.key=="HUNTER" then b.options.noAimed,b.options.noRapid,b.options.noArcane,b.options.style=true,true,true,"sv_melee" elseif S.class.key=="WARRIOR" then b.options.overpower,b.options.rend,b.options.sunder=false,false,"keep" else b.options.useSnD,b.options.evisCP,b.options.ruptureMode=false,3,1 end end);settle();habits();seek("habits");S.Draw()''');look("habits to change")
     # Without a weapon there is no fight: the page says why.
     vm.execute('W.change(function(b) b.gear[16],b.gear[17],b.gear[18]=nil,nil,nil end);talents();Q.start("talents");S.Draw()');look("no weapon")
     print("Drawing:",token,"every state of both searches fits OK")
 
 JOBS=[("solver",())]+[("better",c) for c in CASES]+[("kept",()),("button",()),("interruptions",()),("tuning",()),("whole",()),("honest",("HUNTER",5)),("honest",("PALADIN",3)),
- ("drawing",("ROGUE",)),("drawing",("HUNTER",)),("drawing",("PALADIN",))]
+ ("drawing",("ROGUE",)),("drawing",("HUNTER",)),("drawing",("PALADIN",)),("drawing",("WARRIOR",)),("drawing",("MAGE",))]
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in {j[0] for j in JOBS}]

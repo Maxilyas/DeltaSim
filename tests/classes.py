@@ -1,8 +1,9 @@
-"""The nine classes through the same pages. Warrior, Mage, Warlock, Priest, Shaman and Druid are compared without a
+"""The nine classes through the same pages. Warrior, Paladin, Warlock, Priest, Shaman and Druid are compared without a
 fight, at levels 1, 12, 27, 45 and 60: the bags, every slot, the places, the road of the talents, a quest, a loot roll,
-the card of a level, the points at 60. No fight, no DPS, no blank, no word of another class. The Rogue, the Hunter and
-the Paladin follow the same way before level 60, where they have no fight either. Add --zip <archive> to test a
-release, --draw to write the pictures in apercus/.
+the card of a level, the points at 60. No fight, no DPS, no blank, no word of another class. The Warrior has fights at
+level 60 for two of his roles and the Paladin for one (tests/combat_ui.py): only the others are walked there. The Rogue,
+the Hunter and the Mage follow the same way before level 60, where they have no fight either (tests/mage.py at 60). Add
+--zip <archive> to test a release, --draw to write the pictures in apercus/.
 
 What a class may wear is checked here by hand, and against the reference in tests/modules.py."""
 import sys
@@ -12,12 +13,14 @@ LEVELS=(1,12,27,45,60)
 CLASSES={
  # name, roles in order, ranged slot, words that belong to the class alone
  "WARRIOR":("Guerrier",("arms","fury","tank"),"Distance"),
- "MAGE":("Mage",("arcane","fire","frost"),"Baguette"),
+ "PALADIN":("Paladin",("retribution","holy","tank"),"Libram"),
  "WARLOCK":("Démoniste",("affliction","demonology","destruction"),"Baguette"),
  "PRIEST":("Prêtre",("shadow","smite","disc","holy"),"Baguette"),
  "SHAMAN":("Chaman",("elemental","enhancement","restoration"),"Totem"),
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
+# The roles that an engine plays at level 60.
+FIGHTS={"WARRIOR":("arms","fury"),"PALADIN":("retribution",)}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -74,13 +77,22 @@ function reread() mockEvent("PLAYER_EQUIPMENT_CHANGED");mockDrain(60000);S.read(
 function begin()
  start();R=S.roles
  for id in pairs(DeltaSimCatalog.items) do assert(type(id)=="number") end
- local role=S.class.first
+ local role=usual or S.class.first
+ if usual then R.choose(usual);mockDrain(60000);engineCalls=0 end
  S.state.talentString=level>=10 and learn(role,level) or nil
  dress(level);reread();open()
 end
 -- ---- what must never be read by a class that has no engine
 local allowed={}
 for _,key in ipairs({"role.noFight","plain.fact.limit","plain.essential.levelTip","plain.reason.level","plain.origin.facts","plain.context.score","plain.fight.scoreNote"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
+-- A class whose engine waits for level 60, or leaves a role out, says so.
+if DeltaSim.class.engine then
+ for key,text in pairs(DeltaSim.texts) do if key:find("^later%.") then allowed[#allowed+1]=text end end
+ for _,key in ipairs({"role.fightsLater","fact.limit","essential.levelTip","reason.level","reason.levelNext","context.score","context.blockedTip","origin.facts","history.howLevel","road.how","road.later","help.1Low"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
+ for _,key in ipairs({"role.noFight","plain.fact.limit","plain.essential.levelTip","plain.reason.level","plain.origin.facts","plain.context.score","plain.fight.scoreNote"}) do
+  allowed[#allowed+1]=(DeltaSim.texts[key]:gsub(DeltaSim.texts["role.ofClass"],DeltaSim.texts["role.ofRole"]))
+ end
+end
 local function strip(text)
  text=text:gsub("|T.-|t",""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")
  for _,sentence in ipairs(allowed) do
@@ -92,6 +104,8 @@ end
 -- Not a word of a fight in the sentences written for them, in either language.
 for _,texts in pairs(DeltaSim.language.list) do for key,text in pairs(texts) do if key:find("^plain%.") or key:find("^role%.") or key:find("^points%.") then assert(not text:find("DPS"),key) end end end
 local banned={"DPS","[Ss]imul","[^%a]EP[^%a]","combats","Voleur","Chasseur","Paladin","pernicieuse","sournoise","Embuscade","Débiter","Estropier","camouflage","points de combo","[Ff]amilier","Vindicte","Précision","dague en main droite","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
+-- His own name and the name of a role are not words of another class.
+if token=="PALADIN" then for j=#banned,1,-1 do if banned[j]=="Paladin" or banned[j]=="Vindicte" then table.remove(banned,j) end end end
 foreign={}
 for key,text in pairs(DeltaSim.texts) do
  local other=key:match("^role%.(%u+)%.%w+$") or key:match("^tree%.(%u+)%.%d$")
@@ -115,7 +129,7 @@ function screen(where)
   if c.k=="hit" then honest(c.tip or "",where.." tip");honest(c.nativeTip or "",where.." tip") end
  end
  assert(words>=12,where..": "..words.." words")
- assert(engineCalls==0,where..": a fight")
+ assert(engineCalls==0 or mayFight,where..": a fight")
  for _,q in ipairs({S.goals.error,S.auto.lastError,S.auto.lastTipError,S.bench.error,S.companion.lastError,S.reminders.error,S.questError,S.rollError,S.fight.lastError}) do error(where..": "..tostring(q)) end
 end
 -- The numbers of a comparison, from the rows of the catalogue alone.
@@ -152,12 +166,14 @@ def drawn(vm,name):
 def walk(token,level):
     """Everything a player of this class opens at this level, role after role."""
     vm=session(token,level)
-    name,roles,ranged=CLASSES[token]
+    name,roles,ranged=CLASSES[token];known=len(roles)
+    if level==60:roles=[r for r in roles if r not in FIGHTS.get(token,())]
+    if len(roles)<known:vm.execute('usual="%s"'%roles[0])
     vm.execute('''
 begin()
 assert(S.text("class."..S.class.key)=="%s" and S.live.level==level and S.roles.now and not S.engine and not S.mana and DeltaSimProfiles.slotNames[18]=="%s")
 assert(#R.list==%d and #S.loot.bags>=(level<12 and 3 or 8),#S.loot.bags)
-'''%(name,ranged,len(roles)))
+'''%(name,ranged,known))
     for role in roles:
         vm.execute('R.choose("%s");mockDrain(100000);assert(R.now.key=="%s" and R.why=="chosen")'%(role,role))
         vm.execute('''
@@ -170,6 +186,8 @@ assert(#v.contexts==#R.list and v.roles and #v.items>=(level<12 and 3 or 8))
 for _,c in ipairs(v.contexts) do assert(c.on==(c.label==role.name)) end
 for _,e in ipairs(v.items) do
  e.open();mockDrain(60000);screen("bags "..e.name)
+ -- What needs no new piece has no item to compare (Tips.lua).
+ if e.free then honest(e.name..". "..e.caption..". "..(e.note or ""),e.key) else
  local item,verdict=e.item,V.current(e.item)
  honest(tooltip(e.link),"tooltip "..e.name)
  IsShiftKeyDown=function() return true end;honest(tooltip(e.link),"details "..e.name);IsShiftKeyDown=nil
@@ -216,12 +234,15 @@ for _,e in ipairs(v.items) do
    local weights,sum=R.weights().weights,0
    if row.slot~=16 and row.slot~=17 then
     for key,d in pairs(numbers) do sum=sum+(weights[key] or 0)*d end
-    sum=sum+(weights.armorValue or 0)*((DeltaSimArmor[item.id] or 0)-(DeltaSimArmor[S.live.gear[row.slot]] or 0))
+    -- Printed armor, and the armor that a ring gives.
+    local function armor(id) return (DeltaSimArmor[id] or 0)+((DeltaSimCatalog.items[id] or {stats={}}).stats.armorValue or 0) end
+    sum=sum+(weights.armorValue or 0)*(armor(item.id)-armor(S.live.gear[row.slot]))
     assert(math.abs(sum-row.delta)<1e-6,e.name.." "..sum.." "..row.delta)
    end
    local face=V.answer(row)
    if face=="up" then assert(row.delta>=1 and not R.silent(S.live.gear[row.slot]),e.name) elseif face=="down" then assert(row.delta<=-1 and not R.silent(item.id),e.name) end
   else assert(row.error or row.cause or #row.reasons>0,e.name) end
+ end
  end
 end
 -- The page of the role says what counts, and that nothing is simulated.
@@ -254,7 +275,7 @@ end
 ''',name="places %s %d %s"%(token,level,role))
     # The rest does not depend on the role: the usual one of the class.
     vm.execute('''
-R.choose(nil);mockDrain(100000);assert(R.why==(level<10 and "first" or "talents") and R.now.key==S.class.first,R.why)
+if usual then R.choose(usual) else R.choose(nil);mockDrain(100000);assert(R.why==(level<10 and "first" or "talents") and R.now.key==S.class.first,R.why) end
 E.navigate(1)
 for _,slot in ipairs(DeltaSimProfiles.slots) do E.enter(1);E.pickSlot(slot);mockDrain(60000);screen("slot "..slot) end
 E.enter(1)
@@ -288,13 +309,15 @@ end
     small(vm,token,level)
     print("%s level %d: %d roles, bags, tooltips, slots, places, rooms, settings, quest, roll%s, no fight OK"%(token,level,len(roles),"" if level==60 else ", card of the level"))
 
-KNOWN={"ROGUE":"Voleur","HUNTER":"Chasseur","PALADIN":"Paladin"}
+KNOWN={"ROGUE":"Voleur","HUNTER":"Chasseur","MAGE":"Mage"}
 def known(token,level):
-    """The three classes that have their fights, before the level of the fights."""
+    """The classes that have their fights, before the level of the fights. Those that have roles too go through each of them."""
     vm=session(token,level)
     vm.execute('''
 -- Their pages speak of fights to come: what they must not hold is a number of one, a role, or a word of another class.
-local words={"Guerrier","Démoniste","Prêtre","Chaman","Druide","ton rôle","Je joue en","pas de combat pour","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
+local words={"Guerrier","Démoniste","Prêtre","Chaman","Druide","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
+local roled=DeltaSim.class.roles~=nil
+for _,w in ipairs(roled and {} or {"ton rôle","Je joue en","pas de combat pour"}) do words[#words+1]=w end
 for key,name in pairs({ROGUE="Voleur",HUNTER="Chasseur",PALADIN="Paladin"}) do if key~=S_token then words[#words+1]=name end end
 if S_token~="ROGUE" then for _,w in ipairs({"pernicieuse","sournoise","Embuscade","Débiter","Estropier","camouflage","points de combo","dague en main droite"}) do words[#words+1]=w end end
 function honest(text,where)
@@ -311,13 +334,19 @@ if level>=10 then
  S.state.talentString=DeltaSimCharacter.TalentString(have)
 end
 dress(level);reread();open()
-assert(S.text("class."..S.class.key)==S_name and S.live.level==level and not R.now and not R.list and S.engine and S.facts.available())
+assert(S.text("class."..S.class.key)==S_name and S.live.level==level and S.facts.available())
+assert(roled and R.now and #R.list==#S.class.roles and not S.engine and not S.mana and R.fights() or not roled and not R.now and not R.list and S.engine)
+for _,role in ipairs(R.list or {{}}) do
+if roled then R.choose(role.key);mockDrain(100000);assert(R.now.key==role.key and R.why=="chosen") end
 E.navigate(1);screen("bags")
-local v=S.essentialModel();assert(#v.items>=(level<12 and 3 or 8) and not v.contexts and not v.roles)
+local v=S.essentialModel();assert(#v.items>=(level<12 and 3 or 8) and (roled and #v.contexts==#R.list or not roled and not v.contexts and not v.roles))
 for _,e in ipairs(v.items) do
  e.open();mockDrain(60000);screen("bags "..e.name)
+ -- What needs no new piece has no item to compare (Tips.lua).
+ if e.free then honest(e.name..". "..e.caption..". "..(e.note or ""),e.key) else
  honest(tooltip(e.link),"tooltip "..e.name)
  for _,row in ipairs(V.current(e.item).rows) do assert(row.facts and not row.delta or row.error or row.cause or #row.reasons>0,e.name) end
+ end
 end
 for _,slot in ipairs(DeltaSimProfiles.slots) do E.enter(1);E.pickSlot(slot);mockDrain(60000);screen("slot "..slot) end
 E.enter(1)
@@ -325,9 +354,10 @@ E.navigate(2);mockDrain(100000);screen("places");assert(G.ready and not G.blocke
 E.navigate(3);screen("fight")
 E.navigate(5);for _,room in ipairs(S.essentialModel().rooms) do room.run();mockDrain(60000);screen("room "..room.key) end
 for i=1,4 do E.navigate(4);E.settings=i;screen("settings "..i) end
+end
 '''.replace("S_token",'"%s"'%token).replace("S_name",'"%s"'%KNOWN[token]),name="known %s %d"%(token,level))
     small(vm,token,level)
-    print("%s level %d: bags, tooltips, slots, places, rooms, settings, quest, roll, card of the level, no fight, no role OK"%(token,level))
+    print("%s level %d: bags, tooltips, slots, places, rooms, settings, quest, roll, card of the level, no fight OK"%(token,level))
 
 def small(vm,token,level):
     """The windows that open by themselves: the reward of a quest, a loot roll, the card of a level."""
@@ -414,17 +444,25 @@ assert(R.now.key=="bear" and R.why=="chosen" and S.ep and S.unit=="pts" and not 
 R.choose("restoration");assert(not S.ep and S.facts.available() and S.unit=="")
 R.choose("bear");R.method(true);assert(not S.ep and S.state.plain);printed={};SlashCmdList.DELTASIM("points");assert(S.ep and heard("Comparaison par points.") and not S.state.plain)
 SlashCmdList.DELTASIM("stats");assert(not S.ep);R.method(false)
--- The levels: statistics, then points, in the same session.
 ''',name="roles again")
+    # The levels: statistics, then points, in the same session.
+    up=session("SHAMAN",59)
+    up.execute('''
+begin();assert(not S.ep and S.facts.available() and R.now.key==S.class.first)
+levelUp(60);settle();assert(S.live.level==60 and S.ep and not S.facts.available() and engineCalls==0,tostring(S.ep))
+''',name="level 60")
     up=session("WARRIOR",59)
     up.execute('''
-begin();assert(not S.ep and S.facts.available() and R.now.key=="arms")
-levelUp(60);settle();assert(S.live.level==60 and S.ep and not S.facts.available() and engineCalls==0,tostring(S.ep))
--- A Fury Warrior: the weapon in hand chooses the weights, unless the player did.
-R.choose("fury")
+-- From level 50 on, the fights of level 60 are played in advance (Companion.lua).
+begin();assert(not S.ep and not S.engine and S.facts.available() and R.now.key=="arms" and engineCalls>0)
+DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
+levelUp(60);settle();assert(S.live.level==60 and S.engine=="rage" and S.unit=="DPS" and not S.ep and not S.facts.available(),tostring(S.engine))
+assert(S.sheet.engine=="rage" and not next(S.sheet.buffs),"a raid prepared behind the player")
+-- Points beside the fights. A Fury Warrior: the weapon in hand chooses the weights, unless the player did.
+R.choose("fury");S.toggleMode(true);assert(S.ep and S.unit=="EP")
 local function hold(two) worn[16]=pick(16,57,1,two and 4 or 2);worn[17]=not two and pick(17,57,1,2) or nil;reread() end
 hold(true);assert(R.weights().key=="fury2h");hold(false);assert(R.weights().key=="fury")
-E.navigate(3);local v=S.essentialModel();assert(#v.fight.rules==2 and v.fight.rulesTitle);v.fight.rules[2].run();assert(R.weights().key=="fury2h" and S.state.gearProfile=="fury2h")
+R.choose("tank");E.navigate(3);local v=S.essentialModel();assert(not S.engine and #v.fight.rules==2 and v.fight.rulesTitle);R.choose("fury");S.state.gearProfile="fury2h";assert(R.weights().key=="fury2h" and S.state.gearProfile=="fury2h")
 S.state.gearProfile=nil
 -- From one weapon in each hand to a single one, the points say that they do not know.
 local two=S.loot.parse(mockItem(pick(16,57,2,4)));S.loot.calculate(two,60)
@@ -573,6 +611,7 @@ def proficiencies():
      "WARRIOR":("Axe Dagger Fist Mace Sword","Axe Mace Polearm Staff Sword","1 2 3 4",4,True,"Shield OffHand"),
      "MAGE":("Dagger Sword","Staff","5",None,False,"OffHand"),"WARLOCK":("Dagger Sword","Staff","5",None,False,"OffHand"),
      "PRIEST":("Dagger Mace","Staff","5",None,False,"OffHand"),
+     "PALADIN":("Axe Mace Sword","Axe Mace Polearm Sword","7",4,False,"Shield OffHand"),
      "SHAMAN":("Axe Dagger Fist Mace","Axe Mace Staff","8",3,False,"Shield OffHand"),
      "DRUID":("Dagger Fist Mace","Mace Polearm Staff","6",None,False,"OffHand"),
     }
@@ -594,7 +633,7 @@ assert(words(single)==sorted("%s"),words(single));assert(words(double)==sorted("
 assert(words(other)==sorted("%s"),words(other))
 assert(heavy==%d and second==%s and (S.class.dual or false)==%s,heavy)
 '''%(single,double,ranged,other,heavy or 0,str(dual).lower(),str(dual).lower()),name="proficiencies "+token)
-    print("Proficiencies of the six classes: weapons, hands, ranged slot, heaviest armor, two weapons OK")
+    print("Proficiencies of the seven classes: weapons, hands, ranged slot, heaviest armor, two weapons OK")
 
 def talents():
     """The road of the talents with the known builds: legal steps, role that follows, trees with the names of the class."""
@@ -614,33 +653,17 @@ for _,b in ipairs(list) do
 end
 ''',name="talents "+token)
         drawn(vm,"%s-27-talents"%token.lower())
-    print("Talents: every known build of the six classes is legal, reached point by point, and gives its role OK")
+    print("Talents: every known build of these classes is legal, reached point by point, and gives its role OK")
 
-# The next class will have an engine and roles. Here the Paladin receives three of them, for this test alone: the engine
-# plays one. What it does not play, and the levels before 60, are compared like the classes above.
-ROLES={"Paladin.lua":'''
-local module=DeltaSimClasses.active
-module.first,module.fights="vengeance",{vengeance=true}
-module.roles={
- {key="vengeance",side="kill",tree=3,main=true,counts={"str","agi","ap","cr","crit","hr","hit","er","exp","haste","speed","arp","sp","holy"},weights={"UnsealedWrath"}},
- {key="shield",side="hold",tree=2,main=true,counts={"sta","str","agi","armorValue"},weights={}},
- {key="light",side="heal",tree=1,counts={"heal","int","spi","mp5","cr","sc"},weights={}}}
-for _,profile in ipairs(module.profiles) do profile.role="vengeance" end
-for _,build in ipairs(module.builds) do build.role="vengeance" end
-''',"TextsEN.lua":'''
-for key,text in pairs({["role.PALADIN.vengeance"]="Vengeance",["role.PALADIN.shield"]="Bouclier",["role.PALADIN.light"]="Lumière",["points.PALADIN.UnsealedWrath"]="Vengeance",["points.PALADIN.HolyShock"]="Horion",["ranged.PALADIN"]="Libram"}) do
- DeltaSim.language.list.fr[key]=text
-end
-for _,role in ipairs({"vengeance","shield","light"}) do for j=1,2 do DeltaSim.language.list.fr["role.PALADIN."..role.."."..j]="..." end end
-DeltaSim.language.key=nil;DeltaSim.language.speak()
-'''}
 def both():
-    """A class that has an engine and roles: fights at level 60 for the roles that it plays, statistics for the rest."""
+    """The Paladin has an engine for one of his three roles: fights at level 60 for Retribution, statistics for the two others,
+    points that no longer hide a statistic, and files from before his roles."""
     def session(level,saved=None):
-        vm=display.session("PALADIN",first=saved is None,level=level,saved=saved,after=ROLES)
+        vm=display.session("PALADIN",first=saved is None,level=level,saved=saved)
         vm.execute(leveling.CLIENT+quests.QUEST+HEARD,name="classes client");vm.execute("level=%d;R=DeltaSim.roles"%level)
         vm.execute('''
 function all() S.Draw();assert(not S.lastDrawError,S.lastDrawError);local t={};for _,c in ipairs(S.layout()) do t[#t+1]=c.text or "";t[#t+1]=c.tip or "" end;return table.concat(t," ") end
+function bar() local t={};for _,c in ipairs(S.essentialModel().contexts or {}) do t[#t+1]=(c.on and "*" or "")..c.label end;return table.concat(t," ") end
 function gear(at)
  local db,M=DeltaSimCatalog,DeltaSimProfiles
  worn={};mockBags[0]={}
@@ -652,12 +675,55 @@ function gear(at)
  end
 end
 function reread() mockEvent("PLAYER_EQUIPMENT_CHANGED");mockDrain(60000);S.read(true);S.auto.collect();mockDrain(100000) end
+-- So many points of a known build, one after the other.
+function points(build,n)
+ local have={}
+ for j,step in ipairs((H.steps(DeltaSimCharacter.ParseTalentString(S.class.builds[build].code),{}))) do if j<=n then have[step.talent.key]=step.rank end end
+ return DeltaSimCharacter.TalentString(have)
+end
 ''',name="both client")
         return vm
+    # Level 39, most points in the Holy tree: he heals, until he says that he fights.
+    young=session(39)
+    young.execute('''
+start();R=S.roles;gear(37);S.state.talentString=points(4,30);reread();open()
+assert(R.now.key=="holy" and R.why=="talents" and not S.engine and S.facts.available())
+E.navigate(1);assert(bar()=="Vindicte *Sacré Protection",bar())
+press("Vindicte");assert(R.now.key=="retribution" and R.why=="chosen" and S.state.role=="retribution" and bar()=="*Vindicte Sacré Protection",bar())
+press("Protection");assert(R.now.key=="tank" and bar()=="Vindicte Sacré *Protection")
+E.navigate(4);E.settings=2;S.Draw();press("Auto");assert(R.now.key=="holy" and not S.state.role and R.why=="talents")
+SlashCmdList.DELTASIM("role vindicte");assert(R.now.key=="retribution" and heard("Ton rôle : Vindicte."));SlashCmdList.DELTASIM("role auto");assert(R.now.key=="holy")
+-- What he learns decides, and before the tenth level nothing does.
+S.state.talentString=points(5,30);S.read();assert(R.now.key=="tank" and R.why=="talents")
+S.state.talentString=points(1,30);S.read();assert(R.now.key=="retribution" and R.why=="talents")
+S.state.talentString=points(3,51);S.read();assert(R.now.key=="retribution","Holy Shock is a way to fight")
+S.state.talentString=nil;S.read();assert(R.now.key=="retribution" and R.why=="first")
+-- The road says it too.
+for name,role in pairs({["Vindicte"]="retribution",["Vindicte, Horion sacré"]="retribution",["Sacré"]="holy",["Protection"]="tank"}) do
+ local found;for _,b in ipairs(H.builds()) do if b.name==name then found=b end end
+ assert(found and found.role==role,name);H.choose(found);assert(R.now.key==role and R.why=="road",name)
+end
+assert(#H.builds()==4 and #H.builds(true)==2)
+-- What each role is said to look at: words that a player knows, each once.
+local seen={}
+for _,role in ipairs(R.list) do
+ R.choose(role.key);E.navigate(3);S.Draw()
+ local k=S.essentialModel().fight.known
+ local text="";for _,g in ipairs(k.groups) do text=text..g.word..": "..g.text.."\\n" end
+ seen[role.key]=text;assert(not text:find("%%",1,true),text)
+end
+assert(seen.holy:find("Pour soigner: Soins, Intelligence, critique, hâte",1,true) and seen.holy:find("Pour tuer: Dégâts des sorts, dégâts du Sacré",1,true) and seen.holy:find("mana / 5 s",1,true),seen.holy)
+assert(seen.tank:find("Pour tenir: Endurance, armure, défense, esquive, parade, blocage",1,true) and seen.tank:find("dégâts des sorts",1,true),seen.tank)
+assert(seen.retribution:find("Pour tuer: Dégâts de l’arme, Force, Agilité, puissance d’attaque, dégâts des sorts, dégâts du Sacré",1,true),seen.retribution)
+-- A shield is no wrong piece for who holds a two-hander: it says what stands in its way.
+R.choose("tank");assert(DeltaSimCatalog.items[S.live.gear[16]].hand==4 and not S.live.gear[17])
+local shield=S.loot.parse(mockItem(7726));S.loot.calculate(shield,60);local v=S.verdict.current(shield)
+assert(v.cause=="hands" and v.status=="unusable" and S.verdict.label(v)=="Mains déjà prises" and v.reasons[1]=="Remplace d’abord l’arme à deux mains.",S.verdict.label(v))
+''',name="both, level 39")
     low=session(52)
     low.execute('''
 start();R=S.roles;gear(50);S.state.talentString=S.class.builds[1].code;reread()
-assert(R.now.key=="vengeance" and R.why=="talents" and R.fights() and not S.engine and not S.mana and S.facts.available() and S.unit=="",R.why)
+assert(R.now.key=="retribution" and R.why=="talents" and R.fights() and not S.engine and not S.mana and S.facts.available() and S.unit=="",R.why)
 E.navigate(3);local text=all()
 assert(text:find("Avant le niveau 60, je ne simule pas de combat",1,true) and text:find("Au niveau 60, je simule tes combats",1,true) and not text:find("pour ta classe",1,true),text)
 assert(#S.essentialModel().contexts==3)
@@ -666,49 +732,70 @@ DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 H.choose(H.builds()[1]);settle();assert(R.why=="road" and H.applies() and H.now and H.now.ref and not H.now.ref.error,tostring(H.lastError))
 local later=0;for _,item in ipairs(S.loot.bags) do local v=S.verdict.current(item);assert(v.method=="facts" and not v.delta);if v.ahead then later=later+1;assert(v.ahead.row.unit=="DPS" and v.ahead.row.margin) end end
 assert(later>0,"no answer for level 60")
-H.choose(nil);R.choose("shield");assert(not H.applies() and not R.fights())
-E.navigate(3);text=all();assert(text:find("Je ne simule pas de combat pour ce rôle",1,true) and not text:find("pour ta classe",1,true),text)
-assert(S.text("fact.limit")=="DeltaSim compare les statistiques. Il ne simule pas de combat pour ce rôle.",S.text("fact.limit"))
+H.choose(nil)
+for _,name in ipairs({"holy","tank"}) do
+ R.choose(name);assert(not H.applies() and not R.fights())
+ for _,item in ipairs(S.loot.bags) do assert(not S.verdict.current(item).ahead,"level 60 for a role without fights") end
+ E.navigate(3);text=all();assert(text:find("Je ne simule pas de combat pour ce rôle",1,true) and text:find("WoWSims ne donne pas de poids pour ce rôle : au niveau 60 aussi",1,true) and not text:find("pour ta classe",1,true),text)
+ assert(S.text("fact.limit")=="DeltaSim compare les statistiques. Il ne simule pas de combat pour ce rôle.",S.text("fact.limit"))
+end
 R.choose(nil);assert(S.text("fact.limit")==S.texts["fact.limit"])
--- The last level: the fights begin with a whole sheet.
+-- The last level: the fights begin with the sheet he had. No raid is prepared behind his back (tests/progression.py).
+local held=S.sheet.gear[16];assert(held and not next(S.sheet.buffs))
 levelUp(60);settle()
-assert(S.engine=="mana" and S.mana and S.unit=="DPS" and not S.facts.available() and S.sheet.autoRaid and S.sheet.engine=="mana" and S.sheet.options.style~=nil or S.sheet.needsTalents,tostring(S.engine))
+assert(S.engine=="mana" and S.mana and S.unit=="DPS" and not S.facts.available() and S.sheet.engine=="mana" and S.sheet.options.style~=nil and not S.profile().error,tostring(S.engine))
+assert(S.sheet.gear[16]==held and not S.sheet.autoRaid and not next(S.sheet.buffs) and not next(S.sheet.consumes))
 ''',name="both, before 60")
     vm=session(60)
     vm.execute('''
-start();R=S.roles;gear(60);S.state.talentString=S.class.builds[1].code;reread()
-assert(S.engine=="mana" and S.mana==S.class.combat and S.unit=="DPS" and not S.ep and R.now.key=="vengeance")
+start();R=S.roles;gear(60);S.state.talentString=S.class.builds[1].code;reread();open()
+assert(S.engine=="mana" and S.mana==S.class.combat and S.unit=="DPS" and not S.ep and R.now.key=="retribution")
 assert(S.text("fact.limit")==S.texts["fact.limit"] and S.text("tab.fight")==S.texts["tab.fight"])
-E.navigate(1);local text=all();assert(text:find("DPS",1,true) and #S.essentialModel().contexts==3 and not S.essentialModel().roles)
+E.navigate(1);local text=all();assert(text:find("DPS",1,true) and bar()=="Solo Donjon *Raid" and not S.essentialModel().roles,bar())
 local function answered() for _,item in ipairs(S.loot.bags) do for _,row in ipairs(S.verdict.current(item).rows) do if row.margin then return row end end end end
 assert(answered() and answered().unit=="DPS")
 S.simulate(false,true,true);mockDrain(100000);assert(S.results and S.results.dps>50)
--- The role stays within reach in the settings, above the fight.
-E.navigate(4);E.settings=2;local rows=S.essentialModel().settings.rows
-assert(rows[1].key=="role" and rows[2].key=="context" and #rows[1].options==4)
+-- The role stands in the bar beside the fights, one click away from the others: they are in the settings, above the fight.
+S.Draw();press("Vindicte");assert(E.page==4 and E.settings==2);local rows=S.essentialModel().settings.rows
+assert(rows[1].key=="role" and rows[2].key=="context" and #rows[1].options==4 and rows[1].options[1].on)
 -- A role that the engine leaves out: its statistics, its page, no DPS anywhere.
-rows[1].options[4].run();mockDrain(100000)
-assert(R.now.key=="light" and not S.engine and not S.mana and S.facts.available() and S.unit=="" and not S.sheet.engine and not S.results)
-for _,item in ipairs(S.loot.bags) do for _,row in ipairs(S.verdict.current(item).rows) do assert(not row.margin and not row.delta) end end
-for page=1,5 do E.navigate(page);mockDrain(60000);text=all();assert(not text:find("DPS",1,true),page.." "..text) end
-E.navigate(3);text=all();assert(not text:find("DPS",1,true) and text:find("pour ce rôle",1,true))
-E.navigate(4);E.settings=4;assert(#S.essentialModel().settings.rows==1,"no method to choose")
-S.simulate(false,true,true);assert(not S.busy);S.toggleMode(true);assert(not S.ep)
-printed={};SlashCmdList.DELTASIM("dps");assert(heard("pour ce rôle"))
--- And back, with the points of its own weights beside the fights.
-SlashCmdList.DELTASIM("role vengeance");mockDrain(100000)
+for k,name in ipairs({"holy","tank"}) do
+ S.essentialModel().settings.rows[1].options[2+k].run();mockDrain(100000)
+ assert(R.now.key==name and not S.engine and not S.mana and S.facts.available() and S.unit=="" and not S.sheet.engine and not S.sheet.autoRaid and not S.results)
+ for _,item in ipairs(S.loot.bags) do for _,row in ipairs(S.verdict.current(item).rows) do assert(not row.margin and not row.delta) end end
+ for page=1,5 do E.navigate(page);mockDrain(60000);text=all();assert(not text:find("DPS",1,true),page.." "..text) end
+ E.navigate(3);text=all();assert(not text:find("DPS",1,true) and text:find("pour ce rôle",1,true))
+ assert(bar()==(name=="holy" and "Vindicte *Sacré Protection" or "Vindicte Sacré *Protection"),bar())
+ E.navigate(4);E.settings=4;assert(#S.essentialModel().settings.rows==1,"no method to choose")
+ S.simulate(false,true,true);assert(not S.busy);S.toggleMode(true);assert(not S.ep)
+ printed={};SlashCmdList.DELTASIM("dps");assert(heard("pour ce rôle"));printed={};SlashCmdList.DELTASIM("points");assert(heard("WoWSims ne donne pas de poids pour ce rôle"))
+ E.navigate(4);E.settings=2
+end
+-- Back in one click of the bar, from the page of a slot: what it offered to a tank leaves with him.
+E.enter(1);E.pickSlot(5);S.Draw();mockDrain(100000);assert(S.goals.facts and #S.goals.list(5)>0 and S.essentialModel().chart.facts)
+press("Vindicte");assert(not S.lastDrawError and #S.goals.list(5)==0 and not S.essentialModel().chart.facts,S.lastDrawError);mockDrain(100000)
 assert(S.engine=="mana" and S.sheet.autoRaid and S.unit=="DPS" and answered())
-S.toggleMode(true);mockDrain(100000);assert(S.ep and S.unit=="EP" and S.state.useEP and #S.fight.model().contexts==2)
-E.navigate(3);all();S.toggleMode(false);assert(not S.ep and S.unit=="DPS")
+-- Other talents learned while that page is open: the same, without a word from the player.
+R.choose(nil);local code=S.state.talentString;S.state.talentString=S.class.builds[5].code;S.read();S.Draw();mockDrain(100000);S.Draw()
+assert(R.now.key=="tank" and #S.goals.list(5)>0 and S.essentialModel().chart.facts and not S.lastDrawError)
+S.state.talentString=code;S.read();S.Draw();assert(R.now.key=="retribution" and S.engine=="mana" and S.sheet.autoRaid and not S.lastDrawError,S.lastDrawError);mockDrain(100000)
+-- With the points of its own weights beside the fights, the bar holds the roles again.
+S.toggleMode(true);mockDrain(100000);assert(S.ep and S.unit=="EP" and S.state.useEP and #S.fight.model().contexts==2 and bar()=="*Vindicte Sacré Protection",bar())
+-- A percentage is worth its rating, shared between the blows and the spells. The list of what pays most tells the rating alone.
+local w=R.weights().weights;assert(w.hr==7.76 and math.abs(w.hit+w.sh-77.6)<1e-9 and w.holyHit==5.1 and w.rhit==2.5)
+for _,row in ipairs(S.fight.model().weights.rows) do assert(not row.name:find("%%"),row.name) end
+E.navigate(3);text=all();assert(text:find("Tout dans l’arbre Vindicte.",1,true) and text:find("Avec le talent Horion sacré.",1,true));press("Horion");assert(R.weights().key=="HolyShock" and S.state.gearProfile=="HolyShock")
+E.enter(1);E.pickSlot(5);assert(all():find("Plus haut : plus de points",1,true))
+S.toggleMode(false);assert(not S.ep and S.unit=="DPS")
 SlashCmdList.DELTASIM("role");assert(E.page==4 and E.settings==2)
-SlashCmdList.DELTASIM("role shield");mockEvent("PLAYER_LOGOUT")
+SlashCmdList.DELTASIM("role protection");mockEvent("PLAYER_LOGOUT")
 ''',name="both, at 60")
     again=session(60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('''
-start();R=S.roles;assert(R.now.key=="shield" and R.why=="chosen" and not S.engine and S.facts.available())
+start();R=S.roles;assert(R.now.key=="tank" and R.why=="chosen" and not S.engine and S.facts.available())
 S.roles.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS")
 ''',name="both, next session")
-    print("A class with an engine and roles: fights for the roles it plays, statistics for the others and before 60 OK")
+    print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for one role, statistics for two and before 60, points OK")
 
 # What a client may answer to a text of code: no such function, an error, nothing, or a text that does not run.
 REFUSALS={"missing":"loadstring=nil","forbidden":"loadstring=function() error('forbidden') end","empty":"loadstring=function() return nil,'refused' end",

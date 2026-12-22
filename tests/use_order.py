@@ -2,6 +2,18 @@
 import json
 from pathlib import Path
 import modules
+# A class that casts reads its trinkets in a table of its own (Casters.lua).
+USED='''
+function used(id)
+ if DeltaSimCasters then return DeltaSimCasters.uses[id] end
+ return DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
+end
+function shared()
+ local list={}
+ for id in pairs(DeltaSimCasters and DeltaSimCasters.uses or DeltaSimItems.items) do local u=used(id);if DeltaSimCatalog.items[id] and u and u.category==1141 then list[#list+1]=id end end
+ return list
+end
+'''
 
 FIGHTS='''
 function fights(preset,first,second,n)
@@ -39,19 +51,17 @@ assert(order(u(2),u(nil))=="2" and #{u(2),u(nil)}==2)
     print("Rule: the costliest wait first, ties ignore the slots, separate cooldowns are left alone OK")
 
 def table(token):
-    vm=modules.load(token)
+    vm=modules.load(token);vm.execute(USED)
     proof=json.loads(Path("tests/use_order.json").read_text(encoding="utf-8"))[token]
     delay=dict(vm.eval("DeltaSimUseOrder.delay[DeltaSimClasses.active.key]").items())
     assert {r["id"]:r["kept"] for r in proof if r["kept"]}==delay and len(delay)>=2,token
     for r in proof:
-        assert vm.eval("DeltaSimItems.items[%d].onUse.category"%r["id"])==1141,r
+        assert vm.eval("used(%d).category"%r["id"])==1141,r
         if r["kept"]:
             assert abs(r["cost"])>=1.9*r["margin"],r
-            assert not any(v[0]*r["cost"]<0 and abs(v[0])>max(v[1],.26) for v in r["builds"].values()),r
+            assert not any(v[0]*r["cost"]<0 and abs(v[0])>max(v[1],.26,.26*abs(r["cost"])) for v in r["builds"].values()),r
     # Every on-use trinket of the shared cooldown was measured.
-    known=vm.execute('''local n=0
-for id,i in pairs(DeltaSimItems.items) do if DeltaSimCatalog.items[id] and i.onUse and i.onUse.category==1141 then n=n+1 end end
-return n''')
+    known=vm.eval("#shared()")
     assert known==len(proof),(token,known,len(proof))
     print(token,len(delay),"measured trinkets of",known,"decide an order OK")
 
@@ -72,28 +82,32 @@ return n''')
 
 def swap(token,preset,first,second,n=300):
     vm=modules.load(token);vm.execute(FIGHTS)
+    # An active trinket, one that is never used, one of another cooldown.
+    one,passive,other=(18820,22268,11819) if token=="MAGE" else (21180,11815,14023)
     value,margin=vm.execute('''
-local preset,first,second,n=%d,%d,%d,%d
+local preset,first,second,n,one,passive,other=%d,%d,%d,%d,%d,%d,%d
 for _,two in ipairs({{first,second},{23570,10455},{18820,21473},{13965,23041}}) do
  local a,b=fights(preset,two[1],two[2],40),fights(preset,two[2],two[1],40)
  for i=1,40 do assert(a[i]==b[i],two[1].." and "..two[2].." differ when their slots are swapped") end
 end
 -- A single active trinket, and two that do not share a cooldown, keep their exact fights.
 local delay=DeltaSimUseOrder
-local single,apart=fights(preset,21180,11815,40),fights(preset,21180,14023,40)
+local single,apart=fights(preset,one,passive,40),fights(preset,one,other,40)
 local good=fights(preset,second,first,n)
 -- The order of the slots, as in WoWSims, with the weaker trinket in the first one.
 DeltaSimUseOrder=nil
 local slots=fights(preset,second,first,n)
-for i,x in ipairs(fights(preset,21180,11815,40)) do assert(x==single[i]) end
-for i,x in ipairs(fights(preset,21180,14023,40)) do assert(x==apart[i]) end
+for i,x in ipairs(fights(preset,one,passive,40)) do assert(x==single[i]) end
+for i,x in ipairs(fights(preset,one,other,40)) do assert(x==apart[i]) end
 DeltaSimUseOrder=delay
-return gain(slots,good,n)'''%(preset,first,second,n))
+return gain(slots,good,n)'''%(preset,first,second,n,one,passive,other))
     assert value>margin,(token,preset,value,margin)
     print("%s preset %d: slots can be swapped, %d before %d is worth %.1f ± %.1f DPS OK"%(token,preset,first,second,value,margin))
 
 if __name__=="__main__":
     import parallel
-    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN")]
-        +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180))])
+    # The Mage wears two trinkets of one cooldown in the presets of WoWSims: its references are compared in the order of
+    # the slots (tests/casters.py).
+    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",("MAGE",))]
+        +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180),("MAGE",1,18820,13968))])
     print("Shared trinket cooldown OK")

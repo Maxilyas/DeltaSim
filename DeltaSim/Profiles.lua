@@ -11,7 +11,13 @@ S.language.follow(function()
  for mob=0,13 do M.mobNames[mob+1]=T("mob."..mob) end
 end)
 M.families={[10]={6,9},[11]={6,14},[12]={1,7},[13]={1,17},[14]={4,4}}
-M.races = {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
+-- The peoples of each class, as the character creation of the client offers them (CLASS_RACES of the reference).
+local peoples={WARRIOR="Human Dwarf NightElf Gnome HighOrderSkyborne Orc Undead Tauren Troll WindshaperSkyborne",PALADIN="Human Dwarf Undead",
+ HUNTER="Human Dwarf NightElf HighOrderSkyborne Orc Tauren Troll WindshaperSkyborne",ROGUE="Human Dwarf NightElf Gnome HighOrderSkyborne Orc Undead Troll WindshaperSkyborne",
+ PRIEST="Human Dwarf NightElf Gnome Undead Troll",SHAMAN="Dwarf Orc Tauren Troll WindshaperSkyborne",MAGE="Human Gnome HighOrderSkyborne Orc Undead Troll",
+ WARLOCK="Human Gnome Orc Undead Troll",DRUID="NightElf HighOrderSkyborne Tauren WindshaperSkyborne"}
+M.races = {}
+for race in (peoples[DeltaSimClasses and DeltaSimClasses.active and DeltaSimClasses.active.key] or peoples.ROGUE):gmatch("%a+") do M.races[#M.races+1]=race end
 local offsets = {Human={0,0},Dwarf={2,-4},NightElf={-3,5},Gnome={-5,3},HighOrderSkyborne={-3,4},Orc={3,-3},Undead={-1,-2},Troll={1,2},WindshaperSkyborne={-4,3}}
 local skills={Axe=1,Mace=3,Sword=5,Dagger=9,Fist=10}
 local kind = {1,2,3,0,5,8,9,10,6,7,11,11,12,12,4,13,13,14}
@@ -149,9 +155,19 @@ function M.enchantFits(e,i)
  for _,k in ipairs(e.types) do if k==i.kind then return true end end
  return false
 end
+-- The enchants that carry this number: one for each kind of piece. The search of an outfit asks a hundred thousand times.
+local named,of,count
+local nobody={}
+function M.enchants(id)
+ if of~=db.enchants or count~=#db.enchants then
+  named,of,count={},db.enchants,#db.enchants
+  for _,e in ipairs(of) do named[e.id]=named[e.id] or {};named[e.id][#named[e.id]+1]=e end
+ end
+ return named[id] or nobody
+end
 function M.enchant(b,s)
  local id=b.ench[s]
- if id then for _,e in ipairs(db.enchants) do if e.id==id and M.enchantFits(e,db.items[b.gear[s]]) then return e end end end
+ if id then for _,e in ipairs(M.enchants(id)) do if M.enchantFits(e,db.items[b.gear[s]]) then return e end end end
 end
 local subclasses={Axe=0,Mace=4,Sword=7,Fist=13,Dagger=15}
 function M.stoneFits(i,stone)
@@ -181,6 +197,23 @@ function M.prepareRaid(b,enabled,overrides)
   end
  end
 end
+-- How many pieces of one family can be worn together. The reference counts two crafted pieces of the "Artisan's Tier", as
+-- after an unlock that this character may not have: the client answers for him (ItemDocumentation.lua).
+local allowed={}
+function M.limit(id,i)
+ local family=i.limit
+ if allowed[family]==nil and C_Item and type(C_Item.GetItemUniquenessByID)=="function" then
+  local ok,_,_,count,category=pcall(C_Item.GetItemUniquenessByID,id)
+  local function plain(v) return type(v)=="number" and not (issecretvalue and issecretvalue(v)) end
+  if ok and plain(count) and count>0 and plain(category) and category==family then allowed[family]=count end
+ end
+ local most=allowed[family] or i.quantity or 1
+ -- What the character wears already is allowed, whatever the count says.
+ local worn=0
+ for _,other in pairs(DeltaSim.live and DeltaSim.live.gear or {}) do if db.items[other] and db.items[other].limit==family then worn=worn+1 end end
+ return math.max(most,worn)
+end
+function M.forget() allowed={} end
 function M.canEquip(gear,s,id)
  local i=db.items[id]
  if id and not M.fits(i,s) then return false,T("error.slot") end
@@ -190,7 +223,7 @@ function M.canEquip(gear,s,id)
    if i.unique and other==id then return false,T("error.unique") end
    if i.limit and db.items[other] and i.limit==db.items[other].limit then n=n+1 end
   end end
-  if n>=(i.quantity or 1) then return false,T("error.limit") end
+  if i.limit and n>=M.limit(id,i) then return false,T("error.limit") end
  end
  return true
 end
@@ -217,6 +250,19 @@ function M.hold(b,s)
  end
  return done
 end
+-- The enchant of a place follows the pieces that can hold it. An empty place, or a piece that cannot, puts it aside:
+-- the next one takes it back, as it does for a poison.
+function M.follow(b,s)
+ local e,aside=b.ench[s],b.aside and b.aside[s]
+ if e and not M.enchant(b,s) then
+  b.ench[s]=nil;b.aside=M.copy(b.aside or {});b.aside[s]=e
+ elseif not e and aside and b.gear[s] then
+  b.ench[s]=aside
+  if not M.enchant(b,s) then b.ench[s]=nil;return end
+  b.aside=M.copy(b.aside);b.aside[s]=nil
+  if not next(b.aside) then b.aside=nil end
+ end
+end
 function M.equip(b,s,id)
  local ok,reason=M.canEquip(b.gear,s,id)
  if not ok then return false,reason end
@@ -224,7 +270,7 @@ function M.equip(b,s,id)
  local prior=db.items[b.gear[s]]
  local newSlot=not prior or not subclasses[prior.wt]
  b.gear[s]=id; b.suffix[s]=nil
- if not M.enchant(b,s) then b.ench[s]=nil end
+ M.follow(b,s)
  if (s==16 or s==17) and not M.hold(b,s) and newSlot and b.autoRaid then M.prepareHand(b,s) end
  return true
 end
@@ -268,26 +314,35 @@ function M.toggleBuff(b,k)
  end
  b.buffs[k]=on or nil
 end
--- What cannot stay beside this consumable, and how many elixirs are already there.
+-- What cannot stay beside this consumable.
 function M.rivals(b,id)
- local c=db.consumes[id];local n=0
+ local c=db.consumes[id]
  local remove={}
  for k in pairs(b.consumes) do
   local v=db.consumes[k]
   if k==id then
   elseif (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
    remove[#remove+1]=k
-  elseif v.kind==11 then n=n+1 end
+  end
  end
- return remove,n
+ return remove
 end
 function M.toggleFood(b,id)
- local c=db.consumes[id]
  if b.consumes[id] then b.consumes[id]=nil;return true end
- local remove,n=M.rivals(b,id)
- if c.kind==11 and n>=3 then return false,T("error.elixirs") end
- for _,k in ipairs(remove) do b.consumes[k]=nil end
+ for _,k in ipairs(M.rivals(b,id)) do b.consumes[k]=nil end
  b.consumes[id]=true;return true
+end
+-- Elixirs, scrolls, Juju Power, Juju Might and Bogling Root: as many as wanted, but each statistic counts the strongest
+-- of them alone. Three buffs of the group already give more of theirs than any of them (ruling R-0054 of the reference).
+local beside={[12451]=true,[12460]=true,[5206]=true}
+function M.brew(id,x) return x.kind==11 or x.kind==4 or beside[id] or false end
+function M.brews(b)
+ local best,full={},{int=b.buffs.arcaneIntellect,spi=b.buffs.prayerOfSpirit,sta=b.buffs.powerWordFortitude}
+ for id in pairs(b.consumes) do
+  local x=db.consumes[id]
+  if x and M.brew(id,x) then for k,v in pairs(x.stats) do if not full[k] then best[k]=math.max(best[k] or 0,v) end end end
+ end
+ return best
 end
 function M.build(b,settings)
  settings=settings or {}
@@ -371,6 +426,7 @@ function M.build(b,settings)
  if p.options.backstab==nil then p.options.backstab=not t.Mutilate and not t.Hemorrhage and t.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
  if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error=T("error.dagger") end
  for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
+ add(M.brews(b))
  for id in pairs(b.consumes) do
   local x=db.consumes[id]
   if x then
@@ -379,7 +435,7 @@ function M.build(b,settings)
     if (id~=13180 and id~=22151) or p.target.mob==8 then p.bomb=x
     else warn(T("warn.undead",x.name)) end
    elseif id==12450 then p.juju=true
-   elseif x.kind~=12 and x.kind~=5 then add(x.stats) end
+   elseif x.kind~=12 and x.kind~=5 and not M.brew(id,x) then add(x.stats) end
    if x.mobs then add(x.mobs[p.target.mob]) end
    if x.zone and p.target.zone then
     for _,z in ipairs(x.zone) do for _,zone in ipairs(z.zoneIds) do if zone==p.target.zone then add(z.stats) end end end

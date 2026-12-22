@@ -85,7 +85,7 @@ function F.rows(text,size,w,lines)
  local line,n="",1
  for word in (tostring(text):gsub(" ([:;!?»%%])","\194\160%1")):gmatch("%S+") do
   local trial=line=="" and word or line.." "..word
-  if F.width(trial,size)>w then line=word;n=n+1 else line=trial end
+  if line~="" and F.width(trial,size)>w then line=word;n=n+1 else line=trial end
  end
  return math.min(n,lines or n)
 end
@@ -104,14 +104,18 @@ function F.button(ui,x,y,w,h,text,fn,kind,tip,size)
  nine(ui,"skin4","button_"..(kind=="red" and "red" or "dark"),x,y,w,h,{6,7},1)
  local letter=text=="×" and h*.7 or size or math.min(15,h*.46)
  if text~="" then F.text(ui,x+4,y,w-8,h,text,kind=="red" and "FFE28A" or "EFE8DA",letter,"CENTER") end
- return ui.hit(x,y,w,h,fn,tip or text)
+ local area=ui.hit(x,y,w,h,fn,tip or text)
+ area.echo=not tip or tip==text or nil
+ return area
 end
 -- The tabs hang under the window, like those of the character.
 function F.tab(ui,x,y,w,text,on,fn)
  local h=on and 38 or 34
  nine(ui,"skin3",on and "tab_on" or "tab",x,y,w,h,{8,10},1)
  F.text(ui,x+4,y,w-8,h-2,text,on and F.gold or "D8CFBE",14,"CENTER")
- return ui.hit(x,y,w,h,fn,text)
+ local area=ui.hit(x,y,w,h,fn,text)
+ area.echo=true
+ return area
 end
 -- An item in a border of its quality.
 function F.slot(ui,x,y,size,item,color)
@@ -195,7 +199,7 @@ function F.scroll(ui,x,y,h,first,shown,total,move)
  S.wheel=function(step) move(-step) end
  ui.add("fill",x,y,4,h,{color="0B0A09"})
  local size=math.max(18,math.floor(shown*h/total))
- ui.add("fill",x,y+math.floor((first-1)*(h-size)/math.max(1,total-shown)),4,size,{color="A08A55"})
+ ui.add("edge",x,y+math.floor((first-1)*(h-size)/math.max(1,total-shown)),4,size,{color="A08A55"})
 end
 -- A dotted way between two points.
 function F.way(ui,x1,y1,x2,y2,color,size,step,alpha)
@@ -209,5 +213,5 @@ end
 function F.slope(ui,x,base,w,h1,h2,color,alpha)
  local low,high=math.min(h1,h2),math.max(h1,h2)
  if low>.2 then ui.add("fill",x,base-low,w,low,{color=color}) end
- if high-low>.2 then F.stretch(ui,"skin3","wedge",x,base-high,w,high-low,color,alpha,h1>h2) end
+ if high-low>.2 then F.stretch(ui,"glow","wedge",x,base-high,w,high-low,color,alpha,h1>h2) end
 end

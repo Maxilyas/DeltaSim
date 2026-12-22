@@ -2,7 +2,8 @@
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local P,L,EP,W,B,E,T=S.planner,S.loot,S.class.ep,S.workshop,S.bench,S.essential,S.texts
 local hunter=token=="HUNTER"
-assert(EP and S.class.key==token and S.unit=="DPS")
+-- A class that has roles learns what fights for it with the first reading of the character.
+assert(EP and S.class.key==token and S.unit==(S.roles.now and "" or "DPS"))
 DeltaSimEngine.Run=function() error("Unexpected call to the rogue engine") end
 function UnitName()return "Elara" end
 local gear={[1]=18490,[2]=22403,[3]=8250,[5]=11726,[10]=15063,[13]=19120,[15]=8259,[16]=17068,[17]=hunter and 17075 or 1168,[18]=hunter and 18482 or 22401}

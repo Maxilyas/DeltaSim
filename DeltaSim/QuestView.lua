@@ -48,7 +48,8 @@ function P.worn(row)
 end
 function P.place(row)
  local id,slot=P.worn(row),M.slotNames[row.slot]
- return id and T("small.instead",slot,S.yours(row.slot,id)) or row.old and T("small.free",slot) or slot
+ -- The hand that a two-hander fills is empty, not free.
+ return id and T("small.instead",slot,S.yours(row.slot,id)) or row.old and row.cause~="hands" and T("small.free",slot) or slot
 end
 -- The word above its number, or above its sign when there is no number.
 -- alone: the word is already written elsewhere. instead: another word than the one of the verdict.
@@ -211,7 +212,7 @@ local function alone(e,state)
  if state.status=="waiting" or state.status=="later" or state.status=="unread" then return T("quest."..state.status),heads[state.status] end
  local row=e.row
  if state.status=="keep" then return T("quest.keepOne"),"up" end
- if row and row.cause=="untrained" then return row.reasons[1],"none" end
+ if row and (row.cause=="untrained" or row.cause=="hands") then return row.reasons[1],"none" end
  if e.usable==false or not row or not (row.delta or row.facts) then return T("quest.unusable"),"none" end
  local face,word=V.answer(row)
  local id=P.worn(row)

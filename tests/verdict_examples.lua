@@ -14,7 +14,7 @@ local function example(name,item,env,plan,expect)
  examples[#examples+1]={name=name,item=item,env=env,plan=plan,expect=expect}
 end
 
--- The example of docs/RELAIS.md: one slot, 2 000 fights, a clear gain.
+-- One slot, 2 000 fights, a clear gain.
 example("gain",{id=19019,key="19019/0",slots={16},name="Thunderfury"},sim,
  {n=2000,dps=1000,notes={},best=1,rows={{slot=16,old=17068,index=2,ench=1900,enchantName="Enchant Weapon - Crusader",delta=35.56,margin=2.74,dps=1035.56}}},
  {status="gain",slot=16,delta=35.56,margin=2.74,samples=2000,partial=false,direction="gain",settled=true,percent=3.556,

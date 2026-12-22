@@ -1,5 +1,5 @@
--- A deterministic equipment module. No combat samples, rogue talents or poison defaults. Hunter and Paladin can choose
--- it instead of their fights. A class without an engine has nothing else at level 60, and reads its weights by role.
+-- A deterministic equipment module. No combat samples, rogue talents or poison defaults. A class that has fights can
+-- choose it instead of them. A role that nothing fights for has nothing else at level 60, when its weights are published.
 local class=DeltaSimClasses.active
 if not class or class.mode~="equipment" then return end
 local M,C,db=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
@@ -11,7 +11,6 @@ EP.labels=keys
 S.language.follow(function()
  -- The words of a class that has roles are in Roles.lua.
  if class.roles then return end
- if class.key=="PALADIN" then M.slotNames[18]=T("slot.libram") end
  for _,k in ipairs({"str","agi","int","spi","ap","rap","sp","holy","pierce","cr","hr","er","haste","arp","mp5","mh","oh","bow","holyHit","rhit"}) do keys[k]=T("stat."..k) end
  for _,profile in ipairs(class.profiles) do
   profile.name,profile.description=T("profile."..class.key.."."..profile.key),T("profile."..class.key.."."..profile.key..".how")
@@ -73,10 +72,10 @@ function M.equip(b,slot,id)
  local ok,reason=M.canEquip(b.gear,slot,id)
  if not ok then return false,reason end
  if slot==16 and (db.items[id] or {}).hand==4 then
-  b.gear[17]=nil;b.suffix[17]=nil;b.ench[17]=nil
+  b.gear[17]=nil;b.suffix[17]=nil;M.follow(b,17)
  end
  b.gear[slot]=id;b.suffix[slot]=nil
- if not M.enchant(b,slot) then b.ench[slot]=nil end
+ M.follow(b,slot)
  return true
 end
 function M.rateKey() return nil end

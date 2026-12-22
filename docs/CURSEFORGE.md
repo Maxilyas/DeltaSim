@@ -1,52 +1,70 @@
-# DeltaSim · Préparation de la fiche CurseForge
+# DeltaSim · La fiche CurseForge
 
-| Champ | Valeur |
+Tout ce que la fiche demande, prêt à copier. La marche à suivre, clic par clic, est dans [PUBLIER.md](PUBLIER.md). Les changelogs de cette page partent avec chaque version : le titre `## Changelog · x.y.z` doit porter le numéro du manifeste, et chaque changement tenir sur une ligne.
+
+## Les champs
+
+| Champ | À mettre |
 | --- | --- |
-| Nom du projet | DeltaSim |
-| Jeu | World of Warcraft · Forever |
-| Langues de l’interface | Français, anglais |
-| Avatar | [PNG 400 × 400](media/deltasim.png) |
-| Animation de présentation | [GIF anglais](media/en/deltasim.gif), [GIF français](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
-| Archive | `DeltaSim-0.26.1.zip` · dossier unique `DeltaSim` |
-| Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.26.1 · bêta en attendant les vérifications sur le client Forever |
+| Game | World of Warcraft |
+| Name | `DeltaSim` |
+| Summary | `Shows on the item itself if a drop, a quest reward or a bag item is an upgrade, then where to find better. Nine classes, level 1 to 60.` |
+| Class | Addons |
+| Main category | Tooltip |
+| Additional categories | Bags & Inventory, Quests & Leveling, puis Combat si la liste le propose |
+| Logo | [deltasim.png](media/deltasim.png), PNG de 400 × 400, la taille demandée |
+| Description | [page.html](curseforge/page.html), à coller en entier : anglais d’abord, puis français, comme la modération le demande |
+| Project License | MIT License. Le [fichier LICENSE](../LICENSE) porte les deux mentions, DeltaSim et WoWSims |
+| Source | `https://github.com/Maxilyas/DeltaSim` |
+| Issues | `https://github.com/Maxilyas/DeltaSim/issues` |
+| Allow comments | Oui. La fiche y renvoie les joueurs |
+| Experimental | Non, sinon l’addon n’apparaît pas dans l’application |
+| Game version | WoW Forever, 1.60.1 |
+| Release type | Beta, jusqu’à décision contraire |
 
-## Summary
+Le résumé fait 135 caractères. Un autre projet Forever publié donne 150 comme limite ; CurseForge ne l’écrit nulle part.
 
-Is this item an upgrade? Compare gear and loot in WoW Forever, from your first dagger to raid gear.
+## Les images
 
-## Description
+Huit images de 1920 × 1080 dans [docs/curseforge](curseforge), à mettre dans l’onglet Images, dans cet ordre. Chacune pèse moins de 400 Ko : au-delà de 2 Mo, CurseForge les refuse, d’après un autre projet Forever. Le titre et la légende se copient en anglais.
 
-**Is this drop an upgrade?** DeltaSim answers on the item tooltip for all nine classes, without leaving the game. The interface is in English or in French.
+| Fichier | Title | Description | En français |
+| --- | --- | --- | --- |
+| [1-need-or-pass.jpg](curseforge/1-need-or-pass.jpg) | Need or pass? | The answer shows during the roll, in your bags and on any item you hover. | Besoin ou passer ? La réponse s’affiche pendant le jet, dans tes sacs et au survol de n’importe quel objet. |
+| [2-your-bags.jpg](curseforge/2-your-bags.jpg) | What you own that is better | Your bags, your loot and your bank, sorted: the gain, its margin and what changes. | Ce que tu as déjà de mieux. Tes sacs, ton butin et ta banque, triés : le gain, sa marge et ce qui change. |
+| [3-one-slot.jpg](curseforge/3-one-slot.jpg) | One slot, from easy to hard | Your item is at zero. Higher brings more, further right is harder to get. | Un emplacement, du facile au dur. Ta pièce est à zéro. Plus haut rapporte plus, plus à droite est plus dur à obtenir. |
+| [4-where-to-go.jpg](curseforge/4-where-to-go.jpg) | Where to go next | Places from the easiest to the hardest, based on the bosses you already killed. | Où aller ensuite. Les lieux du plus facile au plus dur, selon les boss que tu as déjà tués. |
+| [5-workshop.jpg](curseforge/5-workshop.jpg) | What if? | Any item, enchant, poison, talent or target on your trial character. Nothing changes in the game. | Et si ? N’importe quel objet, enchantement, poison, talent ou adversaire sur ton personnage d’essai. Rien ne change en jeu. |
+| [6-your-damage.jpg](curseforge/6-your-damage.jpg) | Where your damage comes from | The same character solo, in a dungeon and in a raid, and what each stat is worth. | D’où viennent tes dégâts. Le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. |
+| [7-leveling.jpg](curseforge/7-leveling.jpg) | On the road to 60 | Quest rewards side by side, and one small card for each new level. | Sur la route du niveau 60. Les récompenses de quête côte à côte, et une petite carte à chaque niveau. |
+| [8-nine-classes.jpg](curseforge/8-nine-classes.jpg) | All nine classes | Cat, bear, caster or healer: your role decides which stats count. | Les neuf classes. Chat, ours, lanceur de sorts ou soigneur : ton rôle décide des statistiques qui comptent. |
 
-- **Any item, right where you see it.** Better, worse or too close to call. At level 60, for the Rogue, the Hunter and the Paladin, the DPS gain comes from full fights simulated inside the game, with its margin of error and the abilities behind it.
-- **As you play it.** Warrior, Mage, Warlock, Priest, Shaman and Druid compare stats at every level, with the ones that count for your role: to kill, to survive or to heal. At level 60, the roles whose weights WoWSims publishes also get points. No DPS is claimed for them.
-- **From level 1.** Before level 60, the stats of both pieces are compared. No DPS is claimed, because the reference simulator only covers level 60. From level 50, a piece worth keeping for 60 says so.
-- **Every level up**, one small card: what to wear, which talent comes next, what to learn, and the dungeon now within your reach.
-- **Where to go next.** Places sorted from easy to hard, based on the bosses you already killed. Follow one and it stays on screen.
-- **Your ideal gear.** The best outfit in the whole game for your talents, your race and your fights, found in a minute or two and kept as a goal.
-- **The workshop.** Try any piece, enchant, talent, potion, raid buff, target or place. Each choice shows what it brings before you click.
-- **Quest rewards and loot rolls** compared side by side. DeltaSim never equips, buys, learns or rolls for you.
+La description en contient six autres : l’animation [anglaise](media/en/deltasim.gif) et [française](media/deltasim.gif), 836 × 470, quinze secondes, moins de 1 Mo, et quatre vues, `page-slot.jpg`, `page-level.jpg`, `page-map.jpg` et `page-workshop.jpg`. Leurs adresses mènent au dépôt GitHub, qui est public : elles s’affichent dès que la version est fusionnée sur `main`.
 
-Type **`/dsim`** out of combat, or use the addon menu beside the minimap. Everything is computed on your computer.
+Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`, avec les fenêtres, les textes et les nombres de l’addon. Le personnage est une démonstration, les icônes et les lettres remplacent celles du jeu, et chaque image le dit. CurseForge demande cette mention dès qu’une image peut tromper sur le contenu.
 
-**Upgrading from RogueSim?** Move the old folder out of `Interface/AddOns` before installing. Simulations are estimates checked against WoWSims. The few effects that are not counted are named on the pieces that have them.
+## D’où viennent ces règles
 
----
+Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
-**Ce butin améliore ton DPS ?** DeltaSim répond au survol pour les neuf classes, du niveau 1 au niveau 60.
+## Changelog · 0.27.0
 
-- **N’importe quel objet, là où tu le vois.** Mieux, moins bien ou trop proche pour trancher. Au niveau 60, pour le Voleur, le Chasseur et le Paladin, le gain vient de combats complets simulés dans le jeu, avec sa marge et les techniques qui le portent.
-- **Comme tu joues.** Guerrier, Mage, Démoniste, Prêtre, Chaman et Druide comparent les statistiques à tous les niveaux, celles qui comptent pour leur rôle : tuer, tenir ou soigner. Au niveau 60, les rôles dont WoWSims publie les poids ont aussi des points. Aucun DPS n’est annoncé pour eux.
-- **Dès le niveau 1.** Avant le niveau 60, les statistiques des deux pièces sont comparées, sans inventer de DPS. À partir du niveau 50, une pièce à garder pour la suite est signalée.
-- **À chaque niveau**, une petite carte : quoi mettre, quel talent placer, quoi apprendre, et le donjon à ta portée.
-- **Où aller ensuite.** Les lieux du plus facile au plus dur, selon les boss que tu as déjà tués.
-- **Ta tenue idéale.** La meilleure de tout le jeu pour tes talents, ta race et tes combats, gardée comme but.
-- **L’Atelier.** Essaie une pièce, un enchantement, un talent, une potion, un adversaire ou un lieu. Chaque choix montre ce qu’il rapporte avant le clic.
-
-Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. Tout est calculé sur ton ordinateur. DeltaSim ne modifie jamais ton personnage.
-
-**Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
+- Answers come first, precision after. The goals start from estimates shown in grey as “≈ +12”, and only the pieces that matter fight. About a fifth of the fights for the same advice.
+- With the window closed, DeltaSim prepares your total and your goals gently after login. Most of the time everything is there when you open it.
+- Simulated fights at level 60 for the Mage (Arcane, Fire, Frost) and for the Arms and Fury Warrior.
+- “Full raid” now gives the Hunter, the Paladin and the Warrior their flask, food, elixirs, potion and weapon oils or stones. Their raid DPS was too low without them.
+- Two elixirs or scrolls that give the same stat no longer add up, and there is no limit of three any more, as in the game.
+- Rogue poisons are compared as pairs, one for each hand, with the average number of Deadly Poison charges. A low rank no longer looks as good as the highest one.
+- Below level 60, spell damage counts for a Paladin, and an item that costs a little is offered when it clearly pays. Items that ask for a higher level stand apart, and the workshop opens on “My level”.
+- The Paladin has three roles: Retribution, with its fights at level 60, Holy and Protection. Healing power, armor and defense are now compared. Your talents choose the role, one click changes it.
+- Fixed: “Try it” on an item to go and get lost the enchant of the one it replaces, so the trial total was too low. The enchant now follows everywhere, and the page names it.
+- Gear, “Without a new item”: what other poisons than those on your blades would bring, or your two weapons swapped, plus a line for missing enchants and talent points.
+- Workshop: every item of the list has its estimate at once, in grey, before the first fight.
+- With Auctionator, the auction house is a place of the map: items sold by other players, at a known price, within your gold.
+- Gear that only the other faction can get is no longer listed. Items without a known source say when the auction house sells them.
+- The Preparation page shows what a click really does when a buff takes the place of another one. Numbers from a few fights are written “≈”, in grey, everywhere.
+- The guided tour no longer hides what it explains, a “?” beside each title sums up its signs, item tooltips stand beside the page, and lists stay still under the mouse.
+- Combat: an icon in front of every source of damage. Workshop, Target: icons for the Rogue’s habits, and names that are no longer cut.
 
 ## Changelog · 0.26.1
 
@@ -136,12 +154,3 @@ Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. 
 - New DeltaSim folder and independent settings. Open with `/dsim` or `/deltasim`.
 - Reviewed 59 item effects and Grand Crusader. Added target families and support for measured summon damage.
 - Improved Hunter projectile and trap timing. Updated weapon comparison tooltips and added elapsed simulation time.
-
-## Avant envoi · notes pour la maintenance
-
-**Projet repoussé le 21 décembre 2026.** Reprendre après des essais en jeu et la version anglaise de l’interface.
-
-1. Vérifier la [politique de modération](https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies) pour le nom, l’avatar et la présentation bilingue. Utiliser les textes Summary et Description ci-dessus. Choisir la branche et les versions de jeu proposées par le portail uniquement si elles correspondent au client Forever testé. Vérifier le [nom du dossier et du manifeste](https://support.curseforge.com/support/solutions/articles/9000209856-multi-toc-for-world-of-warcraft-addons).
-2. Conserver les crédits de WoWSims. Depuis la 0.24.0, aucune donnée d’un autre addon n’est embarquée : les composants d’enchantement sont lus dans le jeu avec `C_TradeSkillUI.GetRecipeSchematic`. Vérifier les liens publics avant de les ajouter à la fiche.
-3. Rejouer les [contrôles en jeu](../tests/README.md#liste-de-contrôle-sur-le-client) sur une installation propre. Ajouter les captures du client après avoir masqué les informations personnelles.
-4. Utiliser l’archive de distribution vérifiée et l’avatar séparé. Le ZIP automatique du dépôt contient aussi les outils et ne convient pas à l’installation directe.

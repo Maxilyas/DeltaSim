@@ -1,4 +1,4 @@
-"""F1 · Melee Survival Hunter against several targets, checked against rules read in WoWSims Forever.
+"""Melee Survival Hunter against several targets, checked against rules read in WoWSims Forever.
 
     python tests/hunter_melee.py
 

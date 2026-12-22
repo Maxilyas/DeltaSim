@@ -3,14 +3,19 @@
 local M,db=DeltaSimProfiles,DeltaSimCatalog
 local class=DeltaSimClasses.active
 local presets=class.builds or DeltaSimPresets
+-- The Paladin's prints are older than his roles: they start from the builds that his engine plays, the first ones.
+local known=#presets
+if class.key=="PALADIN" then while not presets[known].style do known=known-1 end end
 local rogue=class.key=="ROGUE"
+local X=DeltaSimCasters -- a class that casts keeps the effects of its pieces in a table of its own
 engineCases={}
 local C=engineCases
+local function moving(id,i) if X then return X.procs[id]~=nil or X.uses[id]~=nil end return not not i.effects end
 -- Level 60 pieces of the released phase that fit a slot, best item level first.
 local function pieces(slot,effects)
  local list={}
  for id,i in pairs(db.items) do
-  if M.fits(i,slot) and (i.phase or 0)<=DeltaSimSources.release.current and (i.ilvl or 0)>=52 and not i.suffix and (effects==nil or not not i.effects==effects) then
+  if M.fits(i,slot) and (i.phase or 0)<=DeltaSimSources.release.current and (i.ilvl or 0)>=52 and not i.suffix and (effects==nil or moving(id,i)==effects) then
    list[#list+1]=id
   end
  end
@@ -60,7 +65,7 @@ function C.replacements(index)
    end
   end
  end
- for _,slot in ipairs(rogue and {16,17} or class.key=="PALADIN" and {16} or {16,18}) do
+ for _,slot in ipairs((rogue or class.key=="WARRIOR" and db.items[b.gear[16]].hand~=4) and {16,17} or (class.key=="PALADIN" or class.key=="WARRIOR") and {16} or {16,18}) do
   swap("weapon",slot,class.key=="PALADIN" and 5 or 3,true);swap("weapon",slot,class.key=="PALADIN" and 5 or 3,false)
  end
  swap("trinket",13,5,true);swap("trinket",14,3,true)
@@ -84,7 +89,8 @@ function C.replacements(index)
 end
 -- Unusual sheets and fights, number k: any race, talents, options, special items, consumables, targets, pauses.
 local effects={}
-for id in pairs(DeltaSimItems.items) do if db.items[id] then effects[#effects+1]=id end end
+for id in pairs(DeltaSimItems.items) do if db.items[id] and not X then effects[#effects+1]=id end end
+for _,list in ipairs(X and {X.procs,X.uses,X.low} or {}) do for id in pairs(list) do if db.items[id] then effects[#effects+1]=id end end end
 table.sort(effects)
 local all={}
 for id in pairs(db.items) do all[#all+1]=id end
@@ -95,7 +101,7 @@ table.sort(consumes)
 local buffs={}
 for name in pairs(db.buffs) do buffs[#buffs+1]=name end
 table.sort(buffs)
-local races={"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
+local races=class.key=="WARRIOR" and M.races or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
 local families={}
 for name in pairs(class.families or {}) do families[#families+1]=name end
 table.sort(families)
@@ -106,13 +112,14 @@ function C.random(k)
  local function pick(t) return t[math.floor(u()*#t)+1] end
  local function range(a,b) return a+math.floor(u()*(b-a+1)) end
  local function maybe(p) return u()<p or nil end
- local b=M.preset(range(1,#presets),u()<.6,pick(races))
+ local b=M.preset(range(1,known),u()<.6,pick(races))
  local o=b.options
  for _=1,range(0,6) do
   local id=pick(u()<.75 and effects or all)
   for _,slot in ipairs(M.slots) do
    if M.fits(db.items[id],slot) and M.canEquip(b.gear,slot,id) and (slot~=16 or u()<.5) then
-    M.equip(b,slot,id)
+    -- An enchant put aside stays out: these characters are those of the stored prints, drawn before it came back.
+    M.equip(b,slot,id);b.aside=nil
     if db.items[id].suffix then b.suffix[slot]=pick(db.items[id].suffix) end
     break
    end
@@ -124,7 +131,7 @@ function C.random(k)
    for _,e in ipairs(db.enchants) do if M.enchantFits(e,db.items[b.gear[slot]]) and (e.proc or DeltaSimItems.enchants[e.id]) then list[#list+1]=e.id end end
    if #list>0 then b.ench[slot]=pick(list) end
   end
-  if u()<.15 then b.stones[slot]=pick({3824,3829,18262}) end
+  if u()<.15 then b.stones[slot]=pick(X and {20750,20747,18262} or {3824,3829,18262}) end
  end
  for _=1,range(0,4) do local id=pick(consumes);if db.consumes[id].kind~=6 then b.consumes[id]=true end end
  for _=1,range(0,3) do local name=pick(buffs);b.buffs[name]=not b.buffs[name] or nil end
@@ -155,6 +162,16 @@ function C.random(k)
   if maybe(.1) then o.multi=true end
   if maybe(.1) then o.noQuiver=true end
   for _,name in ipairs({"noAimed","noArcane","noMulti","noRapid","noSting","noTrap","noVolley"}) do if maybe(.07) then o[name]=true end end
+ elseif class.key=="MAGE" then
+  if maybe(.25) then o.style=pick(class.combat.lists(b.talents)) end
+  for _,name in ipairs({"noScorch","noFireBlast","noBlast","noMind","noCone","noLance","noBarrier","noBlizzard","noEvocation","noGems","bookFire","bookFrost","bookMissiles"}) do if maybe(.1) then o[name]=true end end
+ elseif class.key=="WARRIOR" then
+  for _,name in ipairs({"overpower","rend","hamstring","dance"}) do if maybe(.12) then o[name]=false end end
+  for _,name in ipairs({"recklessness","shoutRank7","heroicRank9"}) do if maybe(.25) then o[name]=true end end
+  if maybe(.4) then o.sunder=pick({"none","keep"}) end
+  -- Talents of all kinds: a build with some points taken away, others added without a look at the tree.
+  b.loose=true
+  for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  else
   if maybe(.15) then o.seal="righteous" end
   for _,name in ipairs({"noConsecration","noCrusader","noHammer","noShock"}) do if maybe(.1) then o[name]=true end end

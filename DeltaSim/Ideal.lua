@@ -13,6 +13,8 @@ N.width={measured=6,paper=5}
 -- Fights for a first look at every candidate, then for the three best: while exploring, then while
 -- choosing among what the explorations kept.
 N.fights={6,24,24,60}
+-- A known outfit made for another role is no start for this one.
+local function mine(q) return not (S.roles.now and q.role) or q.role==S.roles.now.key end
 local function word(src,key)
  if not src then return T("best.unknown") end
  local how=S.essential.origin(src)
@@ -68,7 +70,7 @@ function N.pool(scope,pause)
  for _,pieces in pairs(sets) do if #pieces>1 then for _,q in ipairs(pieces) do take(q.id,q.src,q.key) end end end
  -- The outfits WoWSims publishes for this class before raids, or for all of them.
  for _,q in ipairs(DeltaSimPresets) do
-  if q.tier=="pre" or q.tier and not free then
+  if mine(q) and (q.tier=="pre" or q.tier and not free) then
    for _,id in pairs(q.gear) do
     local i=db.items[id]
     if i and not i.suffix and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side) then
@@ -340,7 +342,7 @@ function N.search(work,pause)
  local kept={climb(rounds)}
  local others,jobs={},{ref}
  for _,q in ipairs(DeltaSimPresets) do
-  local z=(q.tier=="pre" or O.scope=="all" and q.tier) and gathered(q.gear)
+  local z=mine(q) and (q.tier=="pre" or O.scope=="all" and q.tier) and gathered(q.gear)
   if z then others[#others+1]=z;jobs[#jobs+1]=z.profile end
  end
  if #others>0 then

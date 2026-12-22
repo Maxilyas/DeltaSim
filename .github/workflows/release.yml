@@ -1,0 +1,202 @@
+# Publishes DeltaSim. docs/PUBLIER.md explains it to its owner, in French.
+#
+# On main, when ## Version of DeltaSim/DeltaSim.toc has no GitHub release yet: the archive is made from the tracked
+# files, every suite runs on it, the release is created with it, then the same file goes to CurseForge. Any other push
+# stops after the first job. By hand (Run workflow): the same, or a rehearsal that publishes nothing.
+#
+# The checks are those of tools/package.py on the archive: archive_checks, then the list of tools/suites.py. The long
+# comparisons with WoWSims are played before the merge, by tools/refresh.py release.
+#
+# The key of CurseForge reaches one step of one job, which installs nothing and runs the code of main alone. No pull
+# request starts this file, and GitHub hands no secret to a fork. That job never holds the right to write here.
+# tests/publish.py watches over these rules.
+name: Publier DeltaSim
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      repetition:
+        description: "Répétition : tout faire, ne rien publier"
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One version at a time, in their order.
+concurrency:
+  group: publier
+  cancel-in-progress: false
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  version:
+    name: Version et archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.state.outputs.version }}
+      tag: ${{ steps.state.outputs.tag }}
+      zip: ${{ steps.state.outputs.zip }}
+      github: ${{ steps.state.outputs.github }}
+      curseforge: ${{ steps.state.outputs.curseforge }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ce qui reste à publier
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/curseforge.py state
+      - name: L'archive et ses notes
+        if: steps.state.outputs.github == 'true' || inputs.repetition
+        run: |
+          python3 tools/archive.py | tee archive.txt
+          { python3 tools/curseforge.py notes; echo; echo "SHA-256 : \`$(cut -d' ' -f3 archive.txt)\`"; } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.state.outputs.github == 'true' || inputs.repetition
+        with:
+          name: archive
+          path: |
+            DeltaSim-*.zip
+            notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  checks:
+    name: Contrôles ${{ matrix.part }} sur 4
+    needs: version
+    if: needs.version.outputs.github == 'true' || inputs.repetition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      ZIP: ${{ needs.version.outputs.zip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive
+      - name: Lua 5.1 et les bibliothèques des contrôles
+        run: |
+          python -m pip install --only-binary ":all:" lupa==2.9 pillow==13.0.0 numpy==2.5.3
+      # Two suites read its database, ready and mage. The commit is the one that DeltaSim/Catalog.lua names.
+      - name: Les données de WoWSims, à la révision du catalogue
+        run: |
+          sha="$(awk 'NR==1{print $5}' DeltaSim/Catalog.lua)"
+          git init -q .ref/forever
+          cd .ref/forever
+          git remote add origin https://github.com/wowsims/forever.git
+          git sparse-checkout set --no-cone '/assets/database/*.json' /ui/specs/ /ui/sim/player/classes/capabilities_auto_gen.ts /sim/core/base_stats.go /sim/core/spelldata/spells_auto_gen.go
+          git fetch -q --depth 1 --filter=blob:none origin "$sha"
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$sha"
+      - name: Les polices, pour mesurer les textes
+        run: |
+          bash tools/preview_fonts.sh || echo "::warning::Sans polices, les textes ne sont pas mesurés dans leurs boîtes."
+      - name: L'archive contre ses sources
+        if: matrix.part == 1
+        run: python tests/archive_checks.py
+      - name: Les suites
+        run: python tools/suites.py --zip "$ZIP" --part "${{ matrix.part }}/4"
+
+  release:
+    name: Version sur GitHub
+    needs: [version, checks]
+    if: >-
+      needs.version.outputs.github == 'true' && !inputs.repetition
+      && github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive
+      - name: La version, avec son fichier et ses notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          ZIP: ${{ needs.version.outputs.zip }}
+          VERSION: ${{ needs.version.outputs.version }}
+          BETA: ${{ vars.CF_RELEASE_TYPE != 'release' }}
+        run: gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "DeltaSim $VERSION" --notes-file notes.md --prerelease="$BETA"
+
+  curseforge:
+    name: CurseForge
+    needs: [version, checks, release]
+    # A version already on GitHub skips the two jobs before this one: a skipped job is not a failed one.
+    if: >-
+      !cancelled() && !failure()
+      && (needs.version.outputs.curseforge == 'true' || inputs.repetition)
+      && github.ref == 'refs/heads/main' && !github.event.repository.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Settings, Environments, curseforge: "Required reviewers" makes this job wait for a click.
+    environment: curseforge
+    permissions:
+      contents: read
+    outputs:
+      file: ${{ steps.send.outputs.file }}
+    env:
+      ZIP: ${{ needs.version.outputs.zip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Le fichier de la version
+        if: ${{ !inputs.repetition }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: gh release download "$TAG" --pattern "$ZIP"
+      - name: Le fichier de la répétition
+        if: inputs.repetition
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive
+      - name: L'envoi
+        id: send
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_RELEASE_TYPE: ${{ vars.CF_RELEASE_TYPE }}
+          CF_MANUAL_RELEASE: ${{ vars.CF_MANUAL_RELEASE }}
+          REPETITION: ${{ inputs.repetition && '--dry-run' || '' }}
+        run: python3 tools/curseforge.py upload "$ZIP" ${REPETITION:+"$REPETITION"}
+
+  note:
+    name: Noter l'envoi
+    needs: [version, curseforge]
+    if: ${{ !cancelled() && !failure() && needs.curseforge.outputs.file != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Une ligne dans la version, pour ne pas l'envoyer deux fois
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+          FILE: ${{ needs.curseforge.outputs.file }}
+        run: python3 tools/curseforge.py note "$TAG" "$FILE"

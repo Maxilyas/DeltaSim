@@ -61,7 +61,12 @@ local WEIGHTS = {
 	{ label = "Hâte", unit = "%", delta = 3, change = function(v) v.hasteMult = v.hasteMult * 1.03 end },
 }
 
-if RS.mana then
+local M,db=DeltaSimProfiles,DeltaSimCatalog
+if RS.mana and RS.mana.weights then WEIGHTS=RS.mana.weights
+elseif RS.mana and RS.mana.warrior then
+ -- Strength gives him two attack power, Agility only critical strikes.
+ WEIGHTS[2]={label="Force",unit="For",delta=50,change=function(p) p.ap=p.ap+100*p.primaryMult end}
+elseif RS.mana then
  local hunt=RS.mana.hunter
  WEIGHTS[1].change=function(p) p.ap=p.ap+100;if hunt then p.rap=p.rap+100 end end
  WEIGHTS[2].change=function(p)
@@ -75,6 +80,21 @@ if RS.mana then
  WEIGHTS[6].change=function(p) p.hasteMult=p.hasteMult*1.03;p.rangedSpeed=p.rangedSpeed*1.03 end
  if hunt then WEIGHTS[5]={label="PA à distance",unit="PA",delta=100,change=function(p) p.rap=p.rap+100 end}
  else WEIGHTS[5]={label="Puissance des sorts",unit="PS",delta=100,change=function(p) p.sp=p.sp+100 end} end
+end
+-- The same profile with a little more of one statistic, for each of them (Fight.lua).
+function RS.variants(p)
+ local list={}
+ for j,w in ipairs(WEIGHTS) do list[j]=M.copy(p);w.change(list[j]) end
+ return list
+end
+-- What each one brings, from the samples of the profile and of its variants. n fights of each.
+function RS.weigh(base,others,n)
+ local rows={n=n}
+ for j,w in ipairs(WEIGHTS) do
+  local mean,margin=RS.pairedDiff(base,others[j],n)
+  rows[j]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
+ end
+ return rows
 end
 -- The margin of a comparison: two honest reasons to doubt it (tests/engine.py, docs/MOTEUR.md).
 -- 1. It is read again as its fights come in (12, 24, 60, 200, 600, 1 000). Read at 95 % each time, two equal pieces
@@ -107,7 +127,6 @@ local function pairedDiff(a, b, count, ways)
 end
 
 
-local M,db=DeltaSimProfiles,DeltaSimCatalog
 local runner=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
@@ -119,8 +138,11 @@ function RS.stop(message,completed)
   if not r.n then r.error,r.code=RS.text("reason.stopped"),"stopped" end
  end
  runner:SetScript("OnUpdate",nil)
+ -- A total that nobody stopped, cut by another calculation: the page that wanted it asks again (Fight.lua).
+ if RS.gentle and not completed and not message then RS.interrupted=true end
+ RS.gentle=nil
  if RS.results and RS.results.preview then RS.results=nil end
- RS.busy=nil; RS.progress=nil; RS.message=message;RS.comparing=nil;RS.weighing=nil
+ RS.busy=nil; RS.paused=nil; RS.progress=nil; RS.message=message;RS.comparing=nil;RS.weighing=nil
 end
 local same
 RS.past={}
@@ -137,6 +159,7 @@ function RS.changed(message)
   RS.snapshot=M.copy(RS.sheet)
  end
  RS.results=nil;RS.weights=nil
+ if RS.worth then RS.worth.stir() end
 end
 local function characterSheet(live,state)
  local z=M.copy(live)
@@ -191,9 +214,9 @@ function RS.read(reset)
   RS.ep=state.useEP and RS.class.ep or nil
   RS.unit=RS.ep and "EP" or "DPS"
  end
- -- Migrate the original overrides to this character once.
+ -- Migrate the original overrides to this character once: only a Rogue ever wrote them.
  for _,k in ipairs({"talentString","poisonMH","poisonOH"}) do
-  if not RS.mana and saved[k] then state[k]=saved[k];saved[k]=nil end
+  if (not RS.class or RS.class.key=="ROGUE") and saved[k] then state[k]=saved[k];saved[k]=nil end
  end
  -- Leveling equipment joins the catalog before the worn links are read.
  if RS.facts then RS.facts.sync(math.max(UnitLevel("player") or 60,RS.knownLevel or 0)) end
@@ -202,8 +225,15 @@ function RS.read(reset)
  if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
  if RS.roles and RS.roles.now then
   RS.live=live;RS.roles.sync()
-  -- A sheet made for statistics has nothing to fight with, and the other way round.
-  if state.sheet and state.sheet.engine~=RS.engine then reset=true end
+  -- The role was only known now: its pieces of the lower levels are read with the others.
+  if RS.facts and RS.facts.sync(math.max(live.level or 60,RS.knownLevel or 0)) then live=M.live(state);RS.live=live end
+  -- A sheet made for statistics has nothing to fight with, and the other way round. One from before the roles of the
+  -- Paladin does not say which it is (ManaProfiles.lua).
+  local sheet,fights=state.sheet,RS.class.combat
+  if sheet and sheet.engine==nil and fights and fights.older and fights.older(sheet) then sheet.engine=RS.class.engine end
+  -- The sheet of a leveling character goes on at level 60, as for every class: no raid is prepared behind the player.
+  if sheet and sheet.engine==nil and RS.engine and (sheet.level or 60)<60 and next(sheet.talents or {}) then sheet.engine=RS.engine end
+  if sheet and sheet.engine~=RS.engine then reset=true end
  end
  if RS.mana then
   RS.mana.migrate(state.sheet,live)
@@ -275,23 +305,39 @@ end
 function RS.restore()
  if RS.read(true) then RS.last=nil end
 end
+-- Finished totals: what the window shows and what it is compared to. The searches play hundreds of series, they never
+-- push these out.
+local totals={}
+local function total(p,n)
+ for i,entry in ipairs(totals) do
+  if entry.n==n and entry.seed==RS.seed and same(p,entry.profile) then
+   if i>1 then table.remove(totals,i);table.insert(totals,1,entry) end
+   return entry
+  end
+ end
+end
 local function series(p,n,fresh)
+ local done=not fresh and total(p,n)
+ if done then return done end
  for i,entry in ipairs(cache) do
   if entry.n==n and entry.fresh==fresh and same(p,entry.profile) then
    table.remove(cache,i);table.insert(cache,1,entry)
    return entry
   end
  end
- return {profile=M.copy(p),n=n,acc={},fresh=fresh}
+ -- The worn equipment has fights already, played before the window opened (Worth.lua).
+ local known=not fresh and RS.worth and RS.worth.fights(p,n)
+ return {profile=M.copy(p),n=n,acc=known and M.copy(known) or {},fresh=fresh}
 end
 local function remember(entry,result)
  entry.result=result
+ if RS.worth and not entry.fresh then RS.worth.take(entry.profile,result) end
  if entry.n~=24 and entry.n~=60 and entry.n~=200 then entry.acc=nil end
  table.insert(cache,1,entry)
  if #cache>12 then table.remove(cache) end
 end
 function RS.newSeed()
- cache={};RS.last=nil
+ cache={};totals={};RS.last=nil
  RS.seed=((RS.seed or time())+7919)%1000000+1
  RS.changed(RS.text("ui.newSeed"))
 end
@@ -317,7 +363,8 @@ local function publish(result,profile,own)
 end
 -- One cooperative runner. `fresh`: fights that no other series has seen. The best of many pieces is flattered by the
 -- few fights that chose it: its number comes from fresh ones. `kept`: the caller holds the finished fights of each job
--- and asks for more of them (Search.lua), the short memory of this file is left alone.
+-- and asks for more of them (Search.lua), the short memory of this file is left alone. early: the numbers of fights,
+-- one or a list, after which preview receives what is known.
 local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
@@ -341,15 +388,19 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
    entry.enqueued=true;work[#work+1]=entry;total=total+n-(entry.acc.n or 0)
   end
  end
- local progress,deadline,checks=0,0,0
+ local progress,deadline,checks,done,between,asks=0,0,0,0,false,nil
  local function checkpoint()
   -- Some clients only update GetTime between frames.
   checks=checks+1
   if (not debugprofilestop and checks>=64) or clock()>=deadline then coroutine.yield() end
  end
  local co=coroutine.create(function()
-  local done=0
-  local function step() done=done+1;progress=done/total;checkpoint() end
+  local function step()
+   done=done+1;progress=done/total
+   -- Between two fights and once there is a number to show, a gentle series lets the others go first.
+   -- The sixtieth is not the place to stop: its number has to be told first.
+   if asks and done>60*#work and asks() then between=true;coroutine.yield();between=false else checkpoint() end
+  end
   local function runTo(count)
    for _,entry in ipairs(work) do
     local p=entry.profile
@@ -358,7 +409,8 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
     p.yieldFrame=function()
      ticks=ticks+1;if ticks%3==0 then checkpoint() end
     end
-    local result=E.Run(p,count,seed,step,1,entry.acc)
+    -- Fights that are there already count: a first number never has fewer of them.
+    local result=E.Run(p,math.max(count,entry.acc.n or 0),seed,step,1,entry.acc)
     p.yieldFrame=nil
     if count<n then entry.preview=result
     else E.Forget(entry.acc);if kept then entry.result=result else remember(entry,result) end end
@@ -367,29 +419,43 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
    for j,entry in ipairs(entries) do results[j]=entry.result or entry.preview end
    return results
   end
-  if early and preview and n>early and total>0 then preview(runTo(early),early) end
+  for _,count in ipairs(preview and total>0 and (type(early)=="table" and early or {early}) or {}) do
+   if n>count then preview(runTo(count),count) end
+  end
   return runTo(n)
  end)
- return function(budget)
+ -- ask: who else wants the engine. The last value says that the series stands between two fights for them.
+ return function(budget,ask)
+  asks=ask
   -- Counts the turns at the random stream. A background series that lost its own starts again (Fight.lua).
   RS.turn=(RS.turn or 0)+1
   checks=0;deadline=clock()+budget
   local ok,res=coroutine.resume(co)
-  return ok,res,progress
+  return ok,res,progress,between
  end
 end
-function RS.runSeries(jobs,n,early,preview,complete,owner)
+-- Is the engine taken? A gentle total that lets the others go first does not hold it.
+function RS.engaged() return RS.busy and not RS.paused or false end
+local function wanted()
+ local A,G,B,F=RS.auto,RS.goals,RS.bench,RS.fight
+ return A and (A.focused() or not A.idle()) or G and G.awake and not G.later or B and B.awake or F and F.hungry and F.hungry() or false
+end
+-- gentle: nobody asked for this number with a click. It shows a first one, then goes last.
+function RS.runSeries(jobs,n,early,preview,complete,owner,gentle)
  -- Discard the unfinished background iteration before reseeding for a foreground job.
  if RS.planner then RS.planner.stop() end
  if RS.bench then RS.bench.preempt() end
  if RS.auto then RS.auto.preempt() end
  if RS.goals then RS.goals.preempt() end
+ if RS.worth then RS.worth.preempt() end
  local advance=RS.makeSeries(jobs,n,early,preview,owner)
- RS.busy=true;RS.comparing=owner;RS.progress=0;RS.message=nil
+ RS.busy=true;RS.gentle=gentle or nil;RS.comparing=owner;RS.progress=0;RS.message=nil
  redraw()
  runner:SetScript("OnUpdate",function()
   if combat() then RS.stop(RS.text("ui.fighting"));redraw();return end
-  local ok,res,progress=advance(DeltaSimDB.budget or 5)
+  if RS.paused then if wanted() then return end;RS.paused=nil end
+  local ok,res,progress,between=advance(DeltaSimDB.budget or 5,gentle and wanted or nil)
+  if between then RS.paused=true end
   if not ok then RS.stop(RS.text("ui.engine"));if owner then owner.result.error,owner.result.code=RS.message,"engine";RS.loot.draw() end;say(res);redraw();return end
   if not res then RS.progress=progress;if RS.updateProgress then RS.updateProgress(progress) end;return end
   RS.stop(nil,true)
@@ -407,7 +473,7 @@ function RS.simulate(weights,quiet,automatic)
  local b=RS.profile()
  local jobs={b}
  if weights then
-  for _,w in ipairs(WEIGHTS) do local p=M.copy(b);w.change(p);jobs[#jobs+1]=p end
+  for _,p in ipairs(RS.variants(b)) do jobs[#jobs+1]=p end
  end
  for _,p in ipairs(jobs) do if p.error then RS.message=p.error;say(p.error);redraw();return end end
  local own=not weights and RS.workshop and RS.workshop.own(b)
@@ -416,30 +482,36 @@ function RS.simulate(weights,quiet,automatic)
  if not weights then RS.results=nil end
  local started=clock()
  local function preview(res)
+  if RS.worth then RS.worth.take(b,res[1]) end
   RS.results=res[1];RS.results.preview=true
   gain(RS.results,res[1],own and res[2])
   redraw()
  end
  local function complete(res)
+  for j,p in ipairs(weights and {} or jobs) do
+   if not total(p,n) then table.insert(totals,1,{profile=M.copy(p),n=n,seed=RS.seed,result=res[j]});totals[9]=nil end
+  end
   if weights then
-   RS.weights={n=n}
-   for i,w in ipairs(WEIGHTS) do
-    local mean,margin=pairedDiff(res[1].samples,res[i+1].samples)
-    RS.weights[i]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
-   end
+   local samples={}
+   for j=2,#res do samples[j-1]=res[j].samples end
+   RS.weights=RS.weigh(res[1].samples,samples,n)
    if not RS.results then publish(res[1],b) end
    if not automatic then say(RS.text("ui.weighed",n)) end
   else
    publish(res[1],b,own and res[2])
-   if RS.dock then RS.dock.keep(own and res[2] or res[1]) end
    if RS.history then RS.history.note() end
    local r=RS.results
    r.elapsed=math.max(0,clock()-started)/1000
    if not automatic then say(RS.text("ui.result",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
   end
  end
+ -- The same outfits in the same fight, already played: the number is there at once, without a bar.
+ local ready={}
+ for j,p in ipairs(weights and {} or jobs) do local known=total(p,n);ready[j]=known and known.result or nil end
+ if not weights and ready[1] and (#jobs==1 or ready[2]) then RS.message=nil;complete(ready);redraw();return end
  RS.weighing=weights or nil
- RS.runSeries(jobs,n,not weights and n>=60 and 20 or nil,preview,complete)
+ if automatic then RS.interrupted=nil end
+ RS.runSeries(jobs,n,not weights and (n>60 and {20,60} or n==60 and 20) or nil,preview,complete,nil,automatic and not weights)
 end
 -- The worth of the sheet, for whoever opens the window: known already, on its way, or asked now. What
 -- the player was just told stays.
@@ -548,7 +620,7 @@ SlashCmdList.DELTASIM=function(msg)
   end
   say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and RS.comma(string.format("%.2f",time)) or "?",RS.auto.total-RS.auto.done))
   -- Each part goes on without the one that failed, and says nothing: its error can be read here.
-  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},
+  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Guess",RS.auto.lastGuessError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},
    {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
    {"Dock",RS.dockError},{"Inspect",RS.inspect.lastError},{"History",RS.history.lastError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
    if part[2] then say("|cffff948b"..part[1].."|r   "..tostring(part[2]):gsub("|","||")) end
@@ -608,7 +680,7 @@ SlashCmdList.DELTASIM=function(msg)
  elseif cmd=="debug" then
   local p=RS.profile()
   say(RS.text("ui.debugTalents",C.TalentString(p.talents)))
-  say(RS.text("ui.debugSheet",p.ap,p.crit))
+  say(RS.text("ui.debugSheet",p.ap or p.sp,p.crit or p.spellCrit))
   for _,w in ipairs(p.warnings) do say(w) end
   return
  elseif cmd=="reset" or cmd=="read" then

@@ -1,7 +1,7 @@
 -- DeltaSim engine: an event-driven combat simulation of a dual-wield Rogue against one raid boss.
--- Pure Lua 5.1 with no WoW API calls, so it runs in game and offline (tests/run.lua).
+-- Pure Lua 5.1 with no WoW API calls, so it runs in game and offline (tests/check.py).
 -- Mechanics follow WoWSims Forever (github.com/wowsims/forever, MIT): file references below point into
--- that repository. Spell numbers come from Data.lua, item effects from Items.lua; tools/wowsims writes both.
+-- that repository. Spell numbers come from Data.lua, item effects from Items.lua.
 
 DeltaSimEngine = DeltaSimEngine or {}
 local E = DeltaSimEngine
@@ -266,6 +266,9 @@ local function listeners(c)
 	end
 end
 
+-- The Warrior's fight reads the same tables and the same listeners (WarriorCombat.lua).
+E.attackTable,E.resolveItems,E.listeners = attackTableHand,resolveItems,listeners
+
 -- Applies set bonus spell modifiers to the prepared constants.
 local function applyMods(c)
 	for _, m in ipairs(c.mods) do
@@ -450,19 +453,27 @@ function E.Prepare(profile)
 		c.garroteTickCrit = D.ranks.Garrote.tickCrit
 	end
 
-	-- Poisons. Both hands share one poison spell, of the highest rank either carries (poisons.go).
+	-- Poisons. The reference gives both hands the highest rank that either carries (poisons.go): a first rank would then
+	-- be worth as much as the last one. Here each hand throws its own Instant Poison. Deadly Poison is one debuff for
+	-- both hands: two ranks do not stack, and the weaker one changes nothing beside the stronger.
 	local ip, dp = 0, 0
 	for hand, ps in pairs(p.poisons or {}) do
-		if ps and ps.kind == "IP" then ip = max(ip, ps.rank) end
-		if ps and ps.kind == "DP" then dp = max(dp, ps.rank) end
-		if hand == "mh" then c.mhPoison = ps and ps.kind end
-		if hand == "oh" and c.dw then c.ohPoison = ps and ps.kind end
+		if ps and (hand == "mh" or c.dw) then
+			if ps.kind == "IP" then ip = max(ip, ps.rank) end
+			if ps.kind == "DP" then dp = max(dp, ps.rank) end
+		end
+	end
+	for hand, key in pairs({ mh = "mhPoison", oh = "ohPoison" }) do
+		local ps = p.poisons and p.poisons[hand]
+		if ps and (hand == "mh" or c.dw) and not (ps.kind == "DP" and ps.rank < dp) then
+			c[key] = ps.kind
+			if ps.kind == "IP" then c[key .. "Base"] = D.ranks.InstantPoison.e[1][ps.rank] end
+		end
 	end
 	c.ipRank, c.dpRank = ip, dp
 	-- Proc chance: (base + flat points) x (1 + percent) (spell_mod.go).
 	c.poisonFlat = val("ImprovedPoisons", 1, t("ImprovedPoisons")) / 100
 	if ip > 0 then
-		c.ipBase = D.ranks.InstantPoison.e[1][ip]
 		c.ipVar = D.ranks.InstantPoison.e[1].var
 		c.ipChance = D.measured.instantPoisonChance + c.poisonFlat
 	end
@@ -520,7 +531,7 @@ local function newLog(c, past)
 		local old = past and past[name]
 		if old then
 			r = { name = name, dmg = 0, total = old.dmg, casts = old.casts, hits = old.hits, crits = old.crits, miss = old.miss,
-				dodge = old.dodge, glance = old.glance, ticks = old.ticks }
+				dodge = old.dodge, glance = old.glance, ticks = old.ticks, stacks = old.stacks }
 		else
 			r = { name = name, dmg = 0, total = 0, casts = 0, hits = 0, crits = 0, miss = 0, dodge = 0, glance = 0, ticks = 0 }
 		end
@@ -585,13 +596,13 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	for _, r in ipairs(log) do
 		if r.total ~= 0 or r.casts ~= 0 or r.hits ~= 0 or r.crits ~= 0 or r.miss ~= 0 or r.dodge ~= 0 or r.glance ~= 0 or r.ticks ~= 0 then
 			agg[r.name] = { dmg = r.total, casts = r.casts, hits = r.hits, crits = r.crits, miss = r.miss, dodge = r.dodge,
-				glance = r.glance, ticks = r.ticks }
+				glance = r.glance, ticks = r.ticks, stacks = r.stacks }
 		end
 	end
 	acc.total,acc.sq,acc.duration,acc.samples,acc.agg,acc.n=total,sq,totalDur,samples,agg,n
 	if accumulator then prepared[acc] = c end
 	local mean = total / n
-	local res = { dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples,
+	local res = { dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples, duration = totalDur / n,
 		abilities = {}, effects = c.effects }
 	for name, a in pairs(agg) do
 		local r = {}

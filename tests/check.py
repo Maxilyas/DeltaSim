@@ -19,6 +19,8 @@ def runtime():
     for f in ('Language','Texts','TextsEN','Data','Items','Catalog','Sources','Areas','Presets','Gear','Armory','Character','Profiles','Rotation','Engine','Abilities','Extras'):
         path=root/'DeltaSim'/(f+'.lua')
         if path.exists():l.execute(path.read_text(encoding='utf8'),name=f)
+    # A weapon that changes hands asks which class holds it (Profiles.lua): these comparisons are the Rogue's.
+    l.execute('DeltaSimClasses=DeltaSimClasses or {active={key="ROGUE"},keys={"ROGUE"}}')
     return l
 def run(which):
     l=runtime();g=l.globals();M=g.DeltaSimProfiles

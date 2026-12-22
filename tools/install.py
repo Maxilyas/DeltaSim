@@ -4,8 +4,10 @@ from pathlib import Path
 from zipfile import ZipFile
 from tempfile import NamedTemporaryFile, TemporaryDirectory, mkdtemp
 root=Path(__file__).resolve().parents[1]
-addons=Path(os.environ.get('DELTASIM_ADDONS',r'F:\World Of Warcraft\_forever_\Interface\AddOns')).resolve()
-addon=addons/'DeltaSim'
+# Where the game keeps its addons on this machine. Nobody can guess it, so there is no default.
+place=os.environ.get('DELTASIM_ADDONS')
+addons=Path(place).resolve() if place else None
+addon=addons and addons/'DeltaSim'
 def require(ok,why):
     if not ok: raise RuntimeError(why)
 def version(raw):
@@ -77,6 +79,7 @@ def game_open():
 def ensure_closed():
     require(not game_open(),'WoW is open. Leave this build pending for the next run.')
 def main():
+    require(addons,'Set DELTASIM_ADDONS to the Interface/AddOns folder of the game.')
     report=json.loads((root/'.ref/verified-release.json').read_text(encoding="utf-8"))
     match=re.fullmatch(r'DeltaSim-(\d+\.\d+\.\d+)\.zip',report['zip'])
     require(match,'Invalid release name')

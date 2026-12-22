@@ -30,21 +30,34 @@ local function keys(current)
  return list
 end
 -- The settings of a fight, on a copy. DeltaSimDB only changes when the player clicks.
-local function settings(key,current)
- local d=DeltaSimDB
- local z={duration=d.duration,durationVariation=d.durationVariation,followTarget=d.followTarget,target=M.copy(d.target),rates=d.rates,customContext=d.customContext}
- if key~=current then X.write(z,key) end
- return z
-end
+local settings=X.settings
 
 -- ---- finished numbers. Each belongs to one profile, one count of fights and one seed.
 local known,measured={},{}
+-- Fights already played for a profile that has no final number yet: {profile, play, seed, acc, result}.
+local begun={}
+local FIRST,WEIGH=20,24 -- a first number for a fight, a first idea of what would help
 local taken,heard
 local function matches(q,p) return q.n==DeltaSimDB.iterations and q.seed==S.seed and S.same(q.profile,p) end
 local function find(list,p) for _,q in ipairs(list) do if matches(q,p) then return q end end end
 local function remember(p,r)
  table.insert(known,1,{profile=p,n=r.iterations,seed=S.seed,dps=r.dps,stdev=r.stdev,abilities=r.abilities})
  known[9]=nil
+end
+local function hold(p,make)
+ S.seed=S.seed or math.floor((time() or 1)%100000)+1
+ for _,q in ipairs(begun) do if q.seed==S.seed and S.same(q.profile,p) then return q end end
+ if not make then return end
+ local ahead=S.worth.fights(p,DeltaSimDB.iterations)
+ local q={profile=p,play=M.copy(p),seed=S.seed,acc=ahead and M.copy(ahead) or {}}
+ table.insert(begun,1,q);begun[9]=nil
+ return q
+end
+-- A number that still moves: the fights played so far.
+local function rough(p)
+ local q=hold(p)
+ local r=q and q.result
+ return r and {dps=r.dps,stdev=r.stdev,n=r.iterations,iterations=r.iterations,abilities=r.abilities,preview=true} or nil
 end
 -- The number of the chosen fight stays on its tile once another one is chosen.
 local function harvest()
@@ -56,7 +69,9 @@ local function weighed(p)
  local w=S.weights
  if w and w~=heard then
   heard=w
-  table.insert(measured,1,{profile=p,n=w.n,seed=S.seed,rows=w});measured[7]=nil
+  -- A better measure of the same sheet takes the place of the first one.
+  for j=#measured,1,-1 do if matches(measured[j],p) then table.remove(measured,j) end end
+  table.insert(measured,1,{profile=p,n=w.wanted or w.n,fights=w.n,rough=w.rough,seed=S.seed,rows=w});measured[7]=nil
  end
  return find(measured,p),#measured>0
 end
@@ -64,50 +79,111 @@ end
 -- The weights of this very sheet in this very fight, for Exchange.lua. Nil until they are measured.
 function F.weights()
  local q=S.live and S.sheet and not S.ep and weighed(S.profile())
- return q and q.rows or nil
+ return q and not q.rough and q.rows or nil
 end
 
 -- ---- the worker. The engine has one random stream: this work gives way to every other, and a
 -- series cut in the middle of a fight is thrown away, never taken up again.
 local worker=CreateFrame("Frame")
 local opened,awake,fresh,job,tried,sheet,failed,asked
-local function rest() awake=nil;worker:SetScript("OnUpdate",nil) end
+-- lacking: a fight without any number, or no idea yet of what would help. The total of the window lets that go first.
+local lacking
+local function rest() awake,lacking=nil,nil;worker:SetScript("OnUpdate",nil) end
+function F.hungry() return opened and awake and lacking or false end
 local function ready()
  if S.ep or not S.engine or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
  local p=S.profile()
  return not p.error and p or nil
 end
-local function start()
- if not ready() then return end
+local function further(have,want,steps)
+ for _,n in ipairs(steps) do if have<n then return min(n,want) end end
+ return want
+end
+-- One statistic more at a time: two hundred fights settle what can be settled, whatever the total asks for.
+local function enough() return min(DeltaSimDB.iterations,200) end
+local function weigh(p,n)
+ local q=hold(p,true)
+ q.others=q.others or {}
+ local jobs,kept={},{}
+ -- The total of the window played this very profile: its fights serve again.
+ local last=S.last
+ local total=last and S.same(last.profile,p) and last.result.samples
+ q.base=total and #total>=n and total or nil
+ if not q.base and (q.acc.n or 0)<n then jobs[1],kept[1]=q.play,q.acc end
+ for j,other in ipairs(S.variants(p)) do
+  local one=q.others[j] or {acc={}}
+  q.others[j]=one
+  if (one.acc.n or 0)<n then jobs[#jobs+1],kept[#kept+1]=other,one.acc end
+ end
+ return {weights=true,profile=p,hold=q,n=n,part=0,advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)}
+end
+local function stoppedFor(p) return asked and matches(asked,p) end
+-- What the page still lacks, the most visible first: a number for each fight, what would help most, then precision.
+-- first: only what has nothing to show yet.
+local function start(first)
+ local p=ready()
+ if not p then return end
  local n,current=DeltaSimDB.iterations,X.current().key
+ local list={}
  for _,key in ipairs(keys(current)) do
-  local p=key~=current and M.build(S.sheet,settings(key,current))
-  if p and not p.error and not find(known,p) and not (failed and matches(failed,p)) then
-   return {key=key,profile=p,n=n,part=0,advance=S.makeSeries({p},n)}
+  local other=key~=current and M.build(S.sheet,settings(key,current))
+  if other and not other.error and not find(known,other) and not (failed and matches(failed,other)) then
+   local q=hold(other,true)
+   list[#list+1]={key=key,profile=other,hold=q,have=q.result and q.result.iterations or 0}
   end
  end
+ local function play(t,upto)
+  t.n,t.part=upto,0
+  t.advance=S.makeSeries({t.hold.play},max(upto,t.hold.acc.n or 0),nil,nil,nil,nil,{t.hold.acc})
+  return t
+ end
+ for _,t in ipairs(list) do if t.have==0 then return play(t,min(FIRST,n)) end end
+ local q=weighed(p)
+ local open=not stoppedFor(p) and not (failed and matches(failed,p))
+ if open and not q then return weigh(p,min(WEIGH,n)) end
+ if first then return end
+ if open and q.rough then return weigh(p,further(q.fights,enough(),{WEIGH,60})) end
+ for _,t in ipairs(list) do return play(t,further(t.have,n,{FIRST,60,200,500})) end
 end
 -- The chosen fight goes through the common calculation, once: a player who stops it is obeyed,
 -- whoever started it. S.changed makes a new snapshot of the sheet each time.
 local function attempt(p) sheet=S.snapshot;tried=p and {profile=p,n=DeltaSimDB.iterations,seed=S.seed} end
--- Another background search (Goals.lua, Bench.lua) stopped in the middle of a fight.
+-- Another background search (Goals.lua, Bench.lua, Worth.lua) stopped in the middle of a fight.
 local function held(other) return other and other.holding end
 -- Escape and combat hide the window without leaving the page. The next drawing wakes the worker.
 local function hidden() return S.frame and not S.frame:IsShown() end
+local function finish(res)
+ if job.weights then
+  local samples,q={},job.hold
+  for j,one in ipairs(q.others) do samples[j]=one.acc.samples end
+  local rows=S.weigh(q.base or q.acc.samples,samples,job.n)
+  rows.wanted,rows.rough=DeltaSimDB.iterations,job.n<enough() or nil
+  S.weights=rows;weighed(job.profile)
+ else
+  local r=res[1]
+  job.hold.result=r
+  if r.iterations>=DeltaSimDB.iterations then
+   remember(job.profile,r)
+   for j,q in ipairs(begun) do if q==job.hold and not q.others then table.remove(begun,j);break end end
+  end
+ end
+end
 local function tick()
  if combat() or hidden() then job=nil;rest();return end
- if S.busy or S.planner.running or held(S.goals) or held(S.bench) then
+ if S.engaged() or S.planner.running or held(S.goals) or held(S.bench) or held(S.worth) then
   job=nil
   if S.busy and not S.comparing and sheet~=S.snapshot then attempt(ready()) end
   return
  end
- if fresh then
+ -- The total of the chosen fight stands between two fights while the page looks for its first numbers.
+ local waiting=S.busy
+ if fresh and not waiting then
   fresh=nil
   local p=ready()
   if not p then job=nil;rest();return end
   harvest()
-  if (not S.results or S.results.iterations~=DeltaSimDB.iterations) and not (tried and matches(tried,p)) then
-   S.simulate(false,true,true);attempt(p);return
+  if (not S.results or S.results.iterations~=DeltaSimDB.iterations) and not (tried and matches(tried,p) and not S.interrupted) then
+   lacking=true;S.simulate(false,true,true);attempt(p);return
   end
  end
  if not S.auto.idle() then
@@ -117,22 +193,19 @@ local function tick()
  -- A series short enough to start and end between two frames leaves only this trace.
  if job and job.turn~=S.turn then job=nil end
  if not job then
-  job=start()
+  job=start(waiting)
   if not job then
-   -- Then what would help most, once for each sheet: a player who stops it is obeyed.
-   local p=ready()
-   if p and S.results and not S.results.preview and not weighed(p) and not (asked and matches(asked,p)) then
-    asked={profile=p,n=DeltaSimDB.iterations,seed=S.seed};S.simulate(true,true,true);return
-   end
-   rest();return
+   lacking=nil
+   if not waiting then rest() end
+   return
   end
   S.Draw()
  end
  local ok,res,part=job.advance(DeltaSimDB.budget or 5)
  job.turn=S.turn
  if ok and not res then job.part=part;S.updateProgress(part);return end
- if ok then remember(job.profile,res[1])
- else F.lastError,failed=tostring(res),{profile=job.profile,n=job.n,seed=S.seed} end
+ if ok then finish(res)
+ else F.lastError,failed=tostring(res),{profile=job.profile,n=DeltaSimDB.iterations,seed=S.seed} end
  job=nil
  S.Draw()
 end
@@ -142,7 +215,7 @@ local function update()
 end
 local function wake()
  fresh=true
- if not awake and not combat() then awake=true;worker:SetScript("OnUpdate",update) end
+ if not awake and not combat() then awake,lacking=true,true;worker:SetScript("OnUpdate",update) end
 end
 function F.open()
  if not opened then opened=true;tried,sheet=nil,nil end
@@ -154,6 +227,13 @@ worker:SetScript("OnEvent",function() if opened then wake() end end)
 
 -- ---- the model
 local function stop() S.stop(T("essential.cancelled")) end
+-- The measure of the statistics starts by itself. A player who stops it is obeyed until the next click.
+local function halt()
+ local p=ready()
+ if p then asked={profile=p,n=DeltaSimDB.iterations,seed=S.seed} end
+ job=nil;S.Draw()
+end
+local function again() asked,failed=nil,nil;if S.weighing then S.stop() end;wake();S.Draw() end
 local function lab(room) return function() S.essential.lab(room) end end
 local function rules(m)
  for _,room in ipairs({"target","prep","talents","sets"}) do m.rules[#m.rules+1]={label=T("room."..room),tip=T("room."..room).."\n"..T("room."..room.."Tip"),run=lab(room)} end
@@ -185,7 +265,7 @@ local function sources(r)
  local ask=S.damageIcons(S.sheet)
  local list,sum={},0
  for _,v in pairs(r.abilities) do sum=sum+v.dps end
- for key,v in pairs(r.abilities) do
+ for key,v in pairs(S.sources(r.abilities)) do
   if v.dps>0 then
    local visual=ask(key)
    local name,extra=S.sourceName(key,visual)
@@ -198,7 +278,7 @@ local function sources(r)
    if extra then tip[#tip+1]=T("fight.extra") end
    tip[#tip+1]=T(r.preview and "fight.rough" or "fight.average",r.n or r.iterations)
    -- Fights of different lengths: the engine averages the total by fight and the sources by second.
-   list[#list+1]={name=name,key=key,value=v.dps*r.dps/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=visual.spell}
+   list[#list+1]={name=name,key=key,value=v.dps*r.dps/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=visual.spell,icon=visual.icon}
   end
  end
  local out=lines(list,r.dps)
@@ -211,7 +291,7 @@ local function sources(r)
  return out
 end
 local function note(c)
- local far=S.mana and S.mana.hunter and S.sheet.options.style~="sv_melee"
+ local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  if c.key~="solo" then
   local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or "fight.note")
   return c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
@@ -239,9 +319,9 @@ local function tile(key,c,current,r,why)
  local on=key==current
  local running=S.busy and not S.comparing and not S.weighing
  local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..(key=="custom" and "solo" or key),tint=key=="custom" and GREY or nil,
-  lines={who(c),length(c.duration)}}
+  lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and key~="raid" and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
- if on and running and (not r or r.preview) then t.busy,t.part=true,S.progress or 0
+ if on and running and not r then t.busy,t.part=true,S.progress or 0
  elseif not on and not r and job and job.key==key then t.busy,t.part=true,job.part
  elseif on and not r and not why and not S.busy then t.locked=T("fight.todo") end
  t.tip=describe(c,t,why)
@@ -258,7 +338,8 @@ local function tiles(m,current,r)
   if key~=current.key then
    local d=settings(key,current.key)
    c=X.describe(d,S.sheet,S.live.level);c.key=key
-   found=not m.blocked and find(known,M.build(S.sheet,d)) or nil
+   local p=not m.blocked and M.build(S.sheet,d)
+   found=p and (find(known,p) or rough(p)) or nil
   end
   m.contexts[j]=tile(key,c,current.key,found,m.blocked and m.blocked.text[1])
  end
@@ -273,11 +354,21 @@ local function gains(m,p)
  end
  local q,before=weighed(p)
  if not q then
+  if job and job.weights then
+   g.busy,g.part,g.text,g.label,g.run=true,job.part,T("fight.weighing"),T("home.stop"),halt
+   return
+  end
+  -- The page measures this by itself once its first numbers are there: nothing to click meanwhile.
+  if awake and not stoppedFor(p) then
+   g.busy,g.part,g.text,g.label,g.run=true,job and job.part or S.progress or 0,T("fight.gainsNext"),T("home.stop"),halt
+   return
+  end
   g.old=before
-  g.text,g.label,g.tip=T(before and "fight.again" or "fight.first"),T(before and "fight.redo" or "fight.run"),T("fight.gainsTip",DeltaSimDB.iterations)
-  g.run=function() if S.busy then S.stop() end;S.simulate(true,true,true) end
+  g.text,g.label,g.tip=T(before and "fight.again" or "fight.first"),T(before and "fight.redo" or "fight.run"),T("fight.gainsTip",enough())
+  g.run=again
   return
  end
+ g.rough=q.rough
  local all={}
  for j,w in ipairs(q.rows) do
   local by=w.unit=="%" and 1 or 10
@@ -289,7 +380,7 @@ local function gains(m,p)
   else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and T("fight.tiny") or number end
   local what=S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
   row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
-   ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.n)
+   ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.fights)
   all[j]=row
  end
  table.sort(all,function(a,b)
@@ -345,11 +436,14 @@ local function score(m,p)
   if amount*weight>0 then
    list[#list+1]={name=name,key=key,value=amount*weight,tip=name.."\n"..T("fight.scoreShare",one(amount),comma(fmt("%.2f",weight)),one(amount*weight),one(100*amount*weight/max(1,p.score)))}
   end
-  -- Weapons and percentages count one by one, the other statistics by ten.
-  local single=S.texts["fight.score."..key]
-  local gain=weight*(single and 1 or 10)
-  name=single or T("fight.scoreTen",name)
-  all[#all+1]={name=name,value=gain,state="up",text="+"..one(gain),tip=name.."\n"..T("fight.scoreGain",one(gain),active.name)}
+  -- Weapons and percentages count one by one, the other statistics by ten. A role gives a percentage the worth of its
+  -- rating (Roles.lua): the rating alone is told.
+  if not (S.roles.now and S.roles.percent[key]) then
+   local single=S.texts["fight.score."..key]
+   local gain=weight*(single and 1 or 10)
+   name=single or T("fight.scoreTen",name)
+   all[#all+1]={name=name,value=gain,state="up",text="+"..one(gain),tip=name.."\n"..T("fight.scoreGain",one(gain),active.name)}
+  end
  end
  m.bars=lines(list,p.score)
  table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
@@ -445,21 +539,23 @@ local function drawTile(ui,t,x,y,w,unit)
   N.text(ui,x+8,y+29,w-16,40,whole(t.value),t.rough and N.dim or N.ink,30,"CENTER")
   local side=N.width(whole(t.value),30)/2+4
   N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(unit,12,w/2-side-4),N.dim,12)
-  if t.busy then N.timer(ui,x+w/2-50,y+65,100,5,t.part,true) end
  elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
  else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end
- for j=1,2 do N.text(ui,x+6,y+52+j*20,w-12,20,S.shorten(t.lines[j],w<200 and 24 or 28),N.ink,w<200 and 12 or 14,"CENTER") end
+ for j=1,2 do local size=N.width(t.lines[j],14)<=w-14 and 14 or 12;N.text(ui,x+6,y+52+j*20,w-12,20,N.fit(t.lines[j],size,w-14),N.ink,size,"CENTER") end
  ui.hit(x,y,w,TILE,t.run,t.tip)
 end
 local function drawBars(ui,x,y,m)
  N.text(ui,x,y,300,26,m.from,N.gold,17)
  if #m.bars>0 then N.text(ui,x+300,y+4,LEFT-300,22,m.rough and T("fight.estimate") or m.unit,N.dim,12,"RIGHT") end
- local top=1
- for _,b in ipairs(m.bars) do top=max(top,b.value) end
+ local top,left=1,0
+ for _,b in ipairs(m.bars) do top=max(top,b.value);if b.spell or b.item or b.icon then left=33 end end
  for j,b in ipairs(m.bars) do
   local at=y+30+(j-1)*ROW
-  local n=letters(b.name)
-  N.text(ui,x,at,192,ROW,S.shorten(b.name,27),b.others and N.dim or N.ink,n>22 and 12 or n>19 and 13 or 14)
+  -- The picture of the spell, or of the weapon for its own blows. What is left over has none.
+  if b.spell or b.item or b.icon then ui.icon(x,at+3,25,{id=b.item,icon=b.icon},b.spell) end
+  local size=14
+  while size>11 and N.width(b.name,size)>190-left do size=size-1 end
+  N.text(ui,x+left,at,193-left,ROW,N.fit(b.name,size,190-left),b.others and N.dim or N.ink,size)
   N.nine(ui,"skin4","bar",x+196,at+7,172,17,{4,4},1)
   N.fill(ui,x+197,at+8,170*b.value/top,15,gold)
   N.text(ui,x+LEFT-48,at,48,ROW,b.text,N.ink,15,"RIGHT")
@@ -480,7 +576,7 @@ local function drawGains(ui,x,y,g,unit)
   N.well(ui,x,at,RIGHT,42)
   local margin=row.margin and (row.state=="up" or row.state=="down")
   N.text(ui,x+12,at,190,42,row.name,N.ink,15)
-  N.text(ui,x+RIGHT-(margin and 137 or 162),at,margin and 80 or 150,42,row.text,N.tone[row.state] or N.dim,(margin or row.state=="up") and 19 or 14,"RIGHT")
+  N.text(ui,x+RIGHT-(margin and 137 or 162),at,margin and 80 or 150,42,row.text,not g.rough and N.tone[row.state] or N.dim,(margin or row.state=="up") and 19 or 14,"RIGHT")
   if margin then N.text(ui,x+RIGHT-51,at,48,42,within(row.margin),N.dim,13) end
   ui.hit(x,at,RIGHT,42,nil,row.tip)
  end

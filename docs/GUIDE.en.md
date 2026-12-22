@@ -1,12 +1,12 @@
-# DeltaSim 0.26.1 • Player guide
+# DeltaSim 0.27.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
-DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The Rogue, the Hunter and the Paladin also have simulated fights at level 60: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
+DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The Rogue, the Hunter and the Mage, and the Paladin and the Warrior who deal damage, also have simulated fights at level 60: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
 
 ## Install
 
-1. Close WoW. If you used RogueSim, move its folder out of `Interface/AddOns`.
+1. Close WoW.
 2. Unzip the archive into `Interface/AddOns`. Check that you have `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Start WoW, log in and type **`/dsim`** out of combat.
 
@@ -50,7 +50,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 **Share.** The small button beside the “?” writes the answer in your chat line, with the link of the item: “… instead of …: +31 DPS for me in a raid, give or take 4”. You send it with Enter, or clear it. DeltaSim never sends anything by itself. **Shift-click** on the number does the same. An outfit of the Workshop and a real fight can be shared too.
 
-**Same enchant on both.** The item on trial gets the enchant of the one you wear, or none if yours has none.
+**Same enchant on both.** The item on trial gets the enchant of the one you wear, or none if yours has none. If it does not fit, the item is compared without it, and the page says so.
 
 ## Before level 60
 
@@ -70,17 +70,17 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 ![The Role page of a level 27 Druid](media/en/role.jpg)
 
-DeltaSim simulates the fights of the **Rogue**, the **Hunter** and the **Paladin** at level 60. For the **Warrior**, the **Mage**, the **Warlock**, the **Priest**, the **Shaman** and the **Druid**, it compares items by their stats, at every level. It says so and gives no DPS.
+DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage**, the Retribution **Paladin** and the Arms or Fury **Warrior** at level 60. For the Holy or Protection Paladin, the Protection Warrior, the **Warlock**, the **Priest**, the **Shaman** and the **Druid**, it compares items by their stats, at every level. It says so and gives no DPS.
 
-These six classes have a **Role** page instead of **Combat**. A Druid can be a cat, a bear, a caster or a healer, and each of them looks at other stats.
+Without simulated fights, a **Role** page takes the place of **Combat**. A Druid can be a cat, a bear, a caster or a healer, a Paladin can kill, heal or tank, and each of them looks at other stats.
 
-- **Your role** follows the build you aim for, or else the talents you learned. Click another role to choose for yourself. In the settings, **Auto** goes back to your talents.
+- **Your role** follows the build you aim for, or else the talents you learned. Click another role to choose for yourself, on this page or in the bar at the bottom. At level 60, if your role has its fights, a click on its name in the bar opens the choice. In the settings, **Auto** goes back to your talents.
 - **Green and red** show what counts for your role. Grey shows what does not.
 - **A trade-off** is sorted into **To kill**, **To survive** and **To heal**.
 - **A special effect** or a set bonus is not counted. When it could change the answer, the item is marked “Check it”.
 - **The Workshop** keeps the rooms **Items** and **Talents**, and **Outfits** when your role has points.
 
-**Points at level 60.** WoWSims publishes the weight of each stat for some roles: every role of the Warrior and the Priest, the Elemental and Enhancement Shaman, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
+**Points at level 60.** WoWSims publishes the weight of each stat for some roles: the Protection Warrior, every role of the Priest, the Elemental and Enhancement Shaman, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
 
 ## The window
 
@@ -105,6 +105,8 @@ The row at the top shows each item you wear and, below it, what you can gain the
 
 Below, the best of what you own, in your bags, your recent loot and your open bank.
 
+**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, items without an enchant, a talent point left behind. A gain is only told once it is larger than its margin.
+
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
 ### Goals
@@ -119,7 +121,7 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 ![The same character in three fights](media/en/combat.jpg)
 
-*Rogue, Hunter and Paladin. The other classes find their [role](#your-class-and-your-role) here.*
+*Rogue, Hunter, Mage, Retribution Paladin, Arms and Fury Warrior. The others find their [role](#your-class-and-your-role) here.*
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
@@ -135,7 +137,7 @@ Put anything you want on your trial character. Every line shows what it brings b
 
 | Room | For |
 | --- | --- |
-| **Items** | Any item of the game, its enchant, its suffix, its poisons and its stones. **Whole character** sorts your enchants by gain or by gold |
+| **Items** | Any item of the game, its enchant, its suffix, its poisons and its stones. **Whole character** sorts your enchants by gain or by gold. Poisons are compared as pairs, one hand with the other |
 | **Talents** | The three trees, with the value of each talent. **My best talents** says which points to move for your outfit and your fight. The known builds, or a WoWSims code |
 | **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
 | **Target** | A target or a place by its picture, the length, the level, the armor, the number of targets, and how you play. **Tune the way I play** finds the habits that bring the most |
@@ -174,12 +176,12 @@ What is not counted: your survival, healing, movement, weapon swaps, and a few r
 
 - The names of items, quests, enchants, sets, bosses and factions come from the game, in its language. An English name shows until the client answers, and stays if it does not know the creature.
 - Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
-- The price of an enchant needs Auctionator and recent prices. Without a price, nothing is made up.
+- The price of an enchant or of an item needs Auctionator and recent prices. Without a price, nothing is made up. With it, the auction house becomes a place of the map, within your gold.
 - Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.
 
 ## EP mode
 
-For the Hunter and the Paladin, **Settings**, then **Calculation**, offers a comparison by points: each stat is multiplied by a weight published by WoWSims. The result is immediate and simulates no fight. DPS mode is still the better choice.
+For the Hunter, the Retribution Paladin and the Warrior, **Settings**, then **Calculation**, offers a comparison by points: each stat is multiplied by a weight published by WoWSims. The result is immediate and simulates no fight. DPS mode is still the better choice.
 
 ## Commands
 
@@ -197,7 +199,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | `/dsim forgotten`, `on`, `off`, `all` | See the level card and the forgotten items again, turn it on or off, bring back what you set aside |
 | `/dsim quests`, `on`, `off` | Open the comparison of rewards again, turn it on or off |
 | `/dsim favorite` followed by a link | Follow an item, or stop following it |
-| `/dsim role`, `role` followed by a name, `role auto` | See your role, choose it, follow your talents (the six classes compared by stats) |
+| `/dsim role`, `role` followed by a name, `role auto` | See your role, choose it, follow your talents (Warrior, Paladin, Mage, Warlock, Priest, Shaman, Druid) |
 | `/dsim points`, `stats` | Compare by points or by stats at level 60 (the same classes) |
 | `/dsim auto` | Turn the automatic comparisons on or off |
 | `/dsim perf` | Memory and calculation time used |
@@ -208,4 +210,4 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 - **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
 - **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
-- **An error message**: `/console scriptErrors 1`, then send the text with the version written at the bottom of the window.
+- **An error message, or advice that looks wrong to you**: write it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with the version written at the bottom of the window. `/console scriptErrors 1` shows the text of the errors.

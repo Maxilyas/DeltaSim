@@ -13,7 +13,7 @@ local places={
  [2057]="inv_misc_book_09",[2100]="inv_misc_gem_amethyst_01",[2437]="spell_fire_volcano",[2557]="ability_warrior_savageblow",[16544]="spell_holy_magicalsentry",
  [16550]="inv_elemental_primal_water",[16554]="ability_hunter_pet_bear",[16611]="inv_crown_01",[16620]="inv_misc_key_15",[16667]="inv_misc_stonetablet_11",
  [16732]="inv_misc_shovel_01",[16842]="inv_banner_01",[16919]="inv_hammer_05",
- quests="inv_misc_note_05",shop="inv_misc_coin_08",craft="inv_hammer_20",world="inv_misc_monsterclaw_04",honor="inv_jewelry_trinketpvp_01"}
+ quests="inv_misc_note_05",shop="inv_misc_coin_08",auction="inv_misc_coin_10",craft="inv_hammer_20",world="inv_misc_monsterclaw_04",honor="inv_jewelry_trinketpvp_01"}
 -- The targets of WoWSims, by creature. Zero is the raid boss without a name.
 local targets={[0]="spell_shadow_deathscream",[10184]=places[2159],[259913]="spell_shadow_metamorphosis",[265793]="spell_shadow_summonimp",
  [266100]="spell_shadow_demonictactics",[266079]="spell_shadow_summonfelhunter"}

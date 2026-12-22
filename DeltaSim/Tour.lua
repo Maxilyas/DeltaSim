@@ -39,33 +39,17 @@ local function dim(color)
  for i=1,5,2 do out=out..string.format("%02X",math.floor(tonumber(color:sub(i,i+1),16)*.32)) end
  return out
 end
-local over={label=true,icon=true,mini=true,art=true,decal=true,badge=true,skin6=true,skin7=true}
--- out holds the commands of the page. X, Y are the corner of the panel, docked: the character of the
--- game stands beside it.
-function Z.draw(ui,out,X,Y,docked)
+-- out holds the commands of the page. X, Y are the corner of the panel. The page only shows what the words speak about:
+-- they stand in a window of their own, over the character, and hide nothing.
+function Z.draw(ui,out,X,Y)
  local s=steps[Z.step]
  if not s then return end
  local wide,high=S.extent()
  local x,y,w,h=X+s.x,Y+s.y,s.w,s.h
  if s.key=="fight" and low() then x,w=X+14,788 end
- local text=T("tour."..s.key..(s.key=="sheet" and docked and "Docked" or low() and S.texts["tour."..s.key.."Low"] and "Low" or "Text"))
- -- The words never cover what they speak about: beside it, else under it, else above it.
- local BW=math.min(400,x-X-22)
- local beside=BW>=300
- if not beside then BW=400 end
- local lines=F.rows(text,14,BW-40,7)
- local BH=98+lines*18
- local bx,by=x-BW-14,math.min(y+40,Y+580-BH)
- if not beside then
-  bx=math.max(X+8,math.min(x+w-BW,x+w/2-BW/2))
-  by=y+h+14
-  if by+BH>high-10 then by=y-BH-14 end
- end
- -- Nothing of the page shows through the words.
  for j=#out,1,-1 do
   local c=out[j]
-  local under=c.x<bx+BW and c.x+c.w>bx and c.y<by+BH and c.y+c.h>by
-  if c.k=="hit" or c.k=="input" or under and over[c.k] then table.remove(out,j)
+  if c.k=="hit" or c.k=="input" then table.remove(out,j)
   elseif c.k=="label" and (c.x+c.w/2<x or c.x+c.w/2>x+w or c.y+c.h/2<y or c.y+c.h/2>y+h) then
    c.color,c.shadow=dim(c.color or "FFFFFF"),nil
    c.text=c.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")
@@ -74,19 +58,29 @@ function Z.draw(ui,out,X,Y,docked)
  local function veil(a,b,c,d) if c>.5 and d>.5 then F.stretch(ui,"skin7","gloss",a,b,c,d,"0A0908",.62) end end
  veil(0,0,wide,y);veil(0,y+h,wide,high-y-h);veil(0,y,x,h);veil(x+w,y,wide-x-w,h)
  for _,q in ipairs({{x,y,w,2},{x,y+h-2,w,2},{x,y,2,h},{x+w-2,y,2,h}}) do F.stretch(ui,"skin7","gloss",q[1],q[2],q[3],q[4],"FFD21A") end
- ui.add("badge",bx,by,BW,BH,{color="14110E"})
- for _,q in ipairs({{bx,by,BW,2},{bx,by+BH-2,BW,2},{bx,by,2,BH},{bx+BW-2,by,2,BH}}) do F.stretch(ui,"skin7","gloss",q[1],q[2],q[3],q[4],"A08A55") end
- F.text(ui,bx+20,by+12,BW-100,28,T("tour."..s.key),F.gold,18)
- F.text(ui,bx+BW-80,by+12,60,28,T("tour.step",Z.step,#steps),F.dim,13,"RIGHT")
- F.text(ui,bx+20,by+42,BW-40,lines*18,text,F.ink,14,nil,lines)
- local function button(a,b,label,fn,kind)
-  F.stretch(ui,"skin7",kind=="red" and "button_red" or "button_dark",a,by+BH-46,b,32)
-  F.text(ui,a+4,by+BH-46,b-8,32,label,kind=="red" and "FFE28A" or "EFE8DA",14,"CENTER")
-  ui.hit(a,by+BH-46,b,32,fn,label)
- end
- local slim=BW<370
- local onward=slim and 104 or 120
- button(bx+(slim and 16 or 20),slim and 84 or 110,T("tour.leave"),Z.stop)
- if Z.step>1 then button(bx+BW-(slim and 206 or 250),slim and 80 or 100,T("tour.back"),function() go(-1) end) end
- button(bx+BW-onward-(slim and 16 or 20),onward,T(Z.step==#steps and "tour.finish" or "tour.next"),function() go(1) end,"red")
+end
+-- The words: always the same window at the same place, so that "Suivant" never moves away from the mouse.
+local WIDE,TALL,EDGE=388,356,16
+Z.size={WIDE,TALL}
+function Z.words()
+ return S.compose(function(ui)
+  local s=steps[Z.step]
+  local out=EDGE
+  local w=WIDE-2*out
+  F.window(ui,out,out,w,TALL-2*out,T("tour."..s.key),T("tour.step",Z.step,#steps))
+  -- Under each piece of a role that nothing fights for stands its item level too.
+  local early=low() or s.key=="sheet" and S.facts.available()
+  local text=T("tour."..s.key..(early and S.texts["tour."..s.key.."Low"] and "Low" or "Text"))
+  -- One block for each idea, from the top.
+  local at=out+72
+  for part in text:gmatch("[^\n]+") do
+   local rows=F.rows(part,15,w-46,8)
+   F.text(ui,out+22,at,w-44,rows*19,F.lay(part,15,w-46,rows),F.ink,15,nil,rows);at=at+rows*19+14
+  end
+  local y=TALL-out-52
+  local last=Z.step==#steps
+  if not last then F.button(ui,out+18,y,96,34,T("tour.leave"),Z.stop,"dark") end
+  if Z.step>1 then F.button(ui,out+w-238,y,96,34,T("tour.back"),function() go(-1) end,"dark") end
+  F.button(ui,out+w-136,y,118,34,T(last and "tour.finish" or "tour.next"),function() go(1) end,"red")
+ end)
 end

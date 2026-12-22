@@ -5,8 +5,10 @@ local F,T,B,W,D=S.native,S.text,S.bench,S.workshop,S.describe
 local R={part="group",kind="all",query="",first=1,needs="fights"}
 W.rooms.prep=R
 local parts={"group","drink","enemy"}
-local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,7}}
-local debuffs={{"sunder",7386},{"exposeArmor",8647},{"curseOfRecklessness",704},{"faerieFire",770},{"curseOfElements",1490},{"giftOfArthas",11374}}
+local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,7,12,13}}
+local debuffs={{"sunder",7386},{"exposeArmor",8647},{"curseOfRecklessness",704},{"faerieFire",770},{"curseOfElements",1311680},{"giftOfArthas",11374}}
+-- The curse has a new spell in this client. Its picture comes from there, this one stands for it before it answers.
+DeltaSimSpellIcons[1311680]=DeltaSimSpellIcons[1311680] or "warlock_curse_shadow"
 local function weapon(slot) local i=db.items[S.sheet.gear[slot]];return i and i.low and i.kind==13 end
 
 -- ---- the choices
@@ -14,7 +16,7 @@ local function groupRows()
  local rows={}
  for _,q in ipairs(D.buffs) do
   local k=q[1]
-  local text=D.buffTips[k] or D.item({stats=db.buffs[k] or {}})
+  local text=S.mana and S.mana.help and not S.mana.help(k) and "" or D.buffTips[k] or D.item({stats=db.buffs[k] or {}})
   -- One that changes nothing in this simulation only shows while an older sheet still holds it.
   if text~="" or S.sheet.buffs[k] then rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
    base=function(b)
@@ -32,14 +34,14 @@ local function drinkRows()
  for _,k in ipairs(kinds) do if k[1]==R.kind and k[2] then allowed={};for j=2,#k do allowed[k[j]]=true end end end
  for id,i in pairs(db.consumes) do
   local kind=i.kind or 0
-  local text=D.consume(id,i)
+  local text=not (S.mana and S.mana.drink and not S.mana.drink(id,i)) and D.consume(id,i) or nil
   local name=D.name(id) or i.name
-  if kind~=6 and kind~=13 and not (S.mana and kind==12) and (not allowed or allowed[kind]) and (text or wanted~="")
+  if kind~=6 and (kind~=13 or S.mana and S.mana.scrolls) and not (S.mana and kind==12 and not S.mana.potions[id]) and (not allowed or allowed[kind]) and (text or wanted~="")
      and (wanted=="" or name:lower():find(wanted,1,true) or i.name:lower():find(wanted,1,true) or tostring(id):find(wanted,1,true)) then
    rows[#rows+1]={key="c"..id,id=id,icon=i.icon,name=name,text=text or T("prep.nothing"),
     order=(M.food[id] and 1000 or 0)+(i.stats.ap or 0)+2*(i.stats.agi or 0)+(i.stats.str or 0)+(i.stats.sp or 0)+(i.damage or 0)/10+(S.mana and S.mana.potions[id] and 200 or 0),
     base=function(b)
-     for _,other in ipairs((M.rivals(b,id))) do b.consumes[other]=nil end
+     for _,other in ipairs(M.rivals(b,id)) do b.consumes[other]=nil end
      b.consumes[id]=nil
     end,
     apply=function(b) b.consumes[id]=true end,
@@ -56,21 +58,55 @@ local function enemyRows()
  local rows={}
  for _,q in ipairs(debuffs) do
   local k=q[1]
-  rows[#rows+1]={key="d"..k,debuff=k,name=T("debuff."..k),spell=q[2],text="",
+  if not (S.mana and S.mana.debuffs) or S.mana.debuffs[k] then rows[#rows+1]={key="d"..k,debuff=k,name=T("debuff."..k),spell=q[2],text="",
    base=function(_,fight) fight.target[k]=nil end,
-   apply=function(_,fight) fight.target[k]=true end}
+   apply=function(_,fight) fight.target[k]=true end} end
  end
  return rows
 end
+-- Two elixirs of the same statistic do not add up: said where the second one brings nothing.
+local function brewed(row) local i=row.id and db.consumes[row.id];return i and M.brew(row.id,i) and "\n"..T("prep.brew") or "" end
 local function active(row)
  if row.buff then return S.sheet.buffs[row.buff] and true or false end
  if row.debuff then return DeltaSimDB.target[row.debuff] and true or false end
  return S.sheet.consumes[row.id] and true or false
 end
+-- Many choices share one place: a click puts one in and takes another out. Beside a choice that waits, the number is
+-- the one of that click, once both are measured.
+local function replaced(row)
+ if row.debuff or active(row) or not row.run then return end
+ local b,out=M.copy(S.sheet),{}
+ row.run(b)
+ local field=row.buff and "buffs" or "consumes"
+ for k,on in pairs(S.sheet[field]) do if on and not b[field][k] then out[#out+1]=(row.buff and "b" or "c")..k end end
+ return #out>0 and out or nil
+end
+local function click(row)
+ local v=row.value
+ if not v or not row.out or active(row) then return v end
+ local names,delta,square,n={},v.delta,(v.margin or 0)^2,v.n
+ for j,key in ipairs(row.out) do
+  local other=R.by[key]
+  if not other then return v end
+  names[j]=other.name
+  if not other.value then return nil,table.concat(names,", ") end
+  delta,square,n=delta-other.value.delta,square+(other.value.margin or 0)^2,math.min(n,other.value.n)
+ end
+ return {delta=delta,margin=math.sqrt(square),n=n,note=v.note,floor=v.floor},table.concat(names,", ")
+end
+local function told(row)
+ local v,names=click(row)
+ if not row.value then return "" end
+ return names and "\n"..T("prep.instead",names,v and W.explain(v) or "…") or "\n"..T("prep.brings",W.explain(row.value))
+end
 local function list()
  local id="prep|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
  if R.id~=id then R.id,R.rows=id,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end
- if not B.current(id) then B.show(id,R.rows) end
+ if not B.current(id) then
+  B.show(id,R.rows);R.by={}
+  for _,row in ipairs(R.rows) do R.by[row.key]=row end
+  for _,row in ipairs(R.rows) do row.out=replaced(row) end
+ end
  local rows=R.rows
  if R.part=="drink" then
   rows={}
@@ -82,6 +118,7 @@ local function list()
    if x.order~=y.order then return x.order>y.order end
    return x.id<y.id
   end)
+  W.steady(R,id,rows)
  end
  return rows
 end
@@ -104,11 +141,10 @@ local function tiles(ui,rows,x,y,w,h)
   if row then
    seen[#seen+1]=row
    local on,v=active(row),row.value
-   local face=B.face(v)
-   local note=v and (math.abs(v.delta)<.05 and "=" or W.number(v.delta)) or row.error and "" or "…"
-   local color=v and (v.n>0 and v.n<B.firm and F.dim or math.abs(v.delta)<.05 and F.dim or F.tone[face]) or F.dim
-   local tip=row.name..(row.text~="" and "\n"..row.text or "")
-   if v then tip=tip.."\n"..T("prep.brings",W.explain(v)) end
+   local note,color=W.note((click(row)))
+   if not v and row.error then note="" end
+   local tip=row.name..(row.text~="" and "\n"..row.text or "")..brewed(row)
+   tip=tip..told(row)
    tip=tip.."\n"..T(on and "prep.takeOff" or "prep.putOn")
    local spell,item=row.spell or D.buffIcons[row.buff],D.buffItems[row.buff]
    F.check(ui,x+(j-1)%columns*(wide+6),y+math.floor((j-1)/columns)*tall,wide,tall-4,row.name,on,function() toggle(row) end,tip,item and {id=item} or spell and {spell=spell} or nil,note,color).nativeTip=tip:gsub("^[^\n]*\n","",1)
@@ -126,9 +162,10 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+50,y+2,wide,22,F.fit(row.name,size,wide),F.ink,size)
  F.text(ui,x+50,y+23,wide,18,F.fit(row.text,12,wide),F.dim,12)
  if on then F.text(ui,x+w-250,y,46,W.LINE-4,T("prep.active"),"9FD8FF",12) end
- W.value(ui,row.value,x+w-8,y,W.LINE-4,full)
- local tip=row.name.."\n"..row.text..(row.value and "\n"..T("prep.brings",W.explain(row.value)) or "").."\n"..T(on and "prep.takeOff" or "prep.putOn")
- ui.hit(x,y,w,W.LINE-3,function() toggle(row) end,tip,row.id).nativeTip=tip:gsub("^[^\n]*\n","",1)
+ W.value(ui,(click(row)),x+w-8,y,W.LINE-4,full)
+ local tip=row.name.."\n"..row.text..brewed(row)..told(row).."\n"..T(on and "prep.takeOff" or "prep.putOn")
+ local area=ui.hit(x,y,w,W.LINE-3,function() toggle(row) end,tip,row.id)
+ area.nativeTip=tip:gsub("^[^\n]*\n","",1);area.row=true
 end
 local function count(t) local n=0;for _,on in pairs(t) do if on then n=n+1 end end return n end
 local function hand(ui,slot,x,y,w)

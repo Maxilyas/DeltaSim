@@ -1,0 +1,927 @@
+-- Fights of the classes that cast spells. E.Run plays the series (Engine.lua); E.NewFight prepares a profile once and
+-- returns the function that plays one fight. What is read often is a local of that function.
+-- The class (MageCombat.lua) describes its spells and chooses the next one; `k` holds the functions it uses, `own` what
+-- it answers. The order of things at the end of a cast follows WoWSims Forever: docs/MAGE.md.
+local class=DeltaSimClasses and DeltaSimClasses.active
+if not class or class.engine~="caster" then return end
+local D,E,X=class.combat,DeltaSimEngine,DeltaSimCasters
+local min,max,floor,huge=math.min,math.max,math.floor,math.huge
+local MOD,MUL=E.MOD,E.MUL
+-- What answers to a hit takes effect a hundredth of a second later. The next spell can be asked .4 s ahead.
+local BATCH,QUEUE=.01,.4
+-- A spell that waits for its cooldown goes a nanosecond after it, as in the reference: on a clock where everything falls
+-- on the half second, that settles which of two equal times is the longer. Two times closer than SAME are one instant:
+-- what was planned first goes first.
+local LATE,SAME=1e-9,5e-10
+-- How the list of the class is read: before the running cast lands; once it has landed, with the next spell already
+-- chosen; free to act; while the global cooldown of an instant runs.
+local BEFORE,AFTER,FREE,BUSY=1,2,3,4
+D.BEFORE,D.AFTER,D.FREE,D.BUSY=BEFORE,AFTER,FREE,BUSY
+
+function E.Prepare(p)
+ local c={profile=p,cast={},hit={},damage={},miss={},tick={},low={},uses={},effects={}}
+ local db,copies=DeltaSimCatalog,{}
+ -- A stream follows the effect, wherever the piece that holds it is worn.
+ local function add(rule,name)
+  local id="proc"..rule.id
+  copies[id]=(copies[id] or 0)+1
+  if copies[id]>1 then id=id.."#"..copies[id] end
+  local list=c[rule.on]
+  local one={rule=rule,id=id,name=name}
+  list[#list+1]=one
+  if rule.ticks then c.tick[#c.tick+1]=one end
+  c.effects[#c.effects+1]=name
+ end
+ for _,slot in ipairs(DeltaSimProfiles.slots) do
+  local id=p.equipment[slot]
+  if id then
+   local name=db.items[id] and db.items[id].name or tostring(id)
+   for _,rule in ipairs(X.procs[id] or {}) do add(rule,name) end
+   if X.low[id] then c.low[#c.low+1]=X.low[id];c.effects[#c.effects+1]=name end
+   local use=X.uses[id]
+   local other=not use and DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
+   if other and other.observed and p.rates["summon"..other.observed] then use={cd=other.cd,category=other.category,categoryCd=other.categoryCd,summon=p.rates["summon"..other.observed],dur=other.dur or 1} end
+   if use and (not use.only or use.only==class.key) then c.uses[#c.uses+1]={id=id,def=use,name=name};c.effects[#c.effects+1]=name end
+  end
+  local enchant=X.enchants[p.ench[slot]]
+  if enchant then add(enchant,db.enchants and db.enchants[p.ench[slot]] and db.enchants[p.ench[slot]].name or tostring(p.ench[slot])) end
+ end
+ local worn={}
+ for id in pairs(p.sets) do if X.bonuses[id] then worn[#worn+1]=id end end
+ table.sort(worn)
+ for _,id in ipairs(worn) do
+  for step,rule in pairs(X.bonuses[id]) do if p.sets[id]>=step then add(rule,db.setNames[id] or tostring(id)) end end
+ end
+ -- Touch of the Grave: a share of the health of the Undead, that nothing raises.
+ if p.race=="Undead" then
+  local harm=.04*p.maxHealth
+  add({id=1260201,on="damage",chance=.3,icd=15,kind="bolt",bare=true,bolts={{school="shadow",min=harm,max=harm}}},"Touch of the Grave")
+ end
+ if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
+ local mob=p.target.mob
+ c.vsMob=mob==1 and (p.race=="Dwarf" or p.race=="Troll") or mob==4 and p.race and p.race:find("Skyborne")
+ return c
+end
+
+function E.NewFight(c)
+ local p=c.profile
+ local record=c.record
+ local R -- the streams of the running fight (Engine.lua)
+ local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
+ local enc=p.target
+ local cursed=enc.curseOfElements and 1.10 or 1
+ local level=max(0,min(3,(enc.level or 63)-60))
+ local resisted=level==3 and 17 or 4+level -- the points of misses before any hit
+ local crowd=enc.count and enc.count>=2 and min(8,floor(enc.count)) or 1
+ local crowdFrom,crowdTo=enc.addStart or 0,enc.addEnd or huge
+ local pauseAt=enc.pauseAt or huge
+ local pauseEnd=enc.pauseAt and enc.pauseAt+(enc.pauseLen or 0) or huge
+ local trace=E.trace
+ local own={}
+ -- Shared with the class: the length of the fight and the distance to the target.
+ local f={duration=0,distance=20}
+ local t=0
+
+ ------------------------------------------------------------------------------
+ -- What buffs change. `version` moves with them: each spell keeps its table of the hit for one value of it.
+ ------------------------------------------------------------------------------
+ local version=0
+ local sp,crit,hit,speed,pierce,fury,taken=0,0,0,1,0,1,0
+ local power={}
+ local direct,ticks,price=1,1,1
+ local schools=D.schools
+ local stock,mods={},{}
+
+ -- ---- mana. Spirit gives a quarter per second for the first fifty points, an eighth beyond. It stops for five
+ -- seconds after each payment, save the share that talents and armors let through. Credited every tenth of a second.
+ local mana,full,steady,energized=0,p.mana,0,0
+ local spirit,doubled,flow,surge,share,boost=0,1,0,1,0,1
+ local lastTick,paidAt,restAt=0,-10,-10
+ local function credit(now)
+  local tick=floor(now*10+1e-6)*.1
+  local elapsed=tick-lastTick
+  if elapsed<=0 then return end
+  local count=elapsed
+  if restAt>lastTick then
+   count=tick>restAt and tick-restAt or 0
+   count=count+(elapsed-count)*share
+  end
+  lastTick=tick
+  mana=mana+(elapsed*steady+count*flow*surge)*boost
+  if mana>full then mana=full end
+ end
+ local function gain(amount)
+  mana=mana+amount
+  if mana>full then mana=full end
+  if trace and trace.gain then trace.gain(t,amount,mana) end
+ end
+ local function flows()
+  local points=spirit*doubled
+  flow=min(points,50)/4+max(0,points-50)/8
+ end
+ local function buff(st,n)
+  if st.spi or st.spirit or st.mp5 then
+   credit(t)
+   spirit=spirit+n*(st.spi or 0)*p.spiMult
+   if st.spirit then doubled=n>0 and 1+st.spirit/100 or 1 end
+   steady=steady+n*(st.mp5 or 0)/5
+   flows()
+  end
+  sp=sp+n*(st.sp or 0)
+  crit=crit+n*((st.sc or 0)+(st.cr or 0)/14)
+  if st.int then
+   local points=st.int*p.intMult
+   crit=crit+n*points*p.critPerInt
+   if own.wits then own.wits(n*points) end
+   full=full+n*points*15*p.manaMult
+   if mana>full then mana=full end
+  end
+  hit=hit+n*((st.sh or 0)+(st.hr or 0)/10)
+  pierce=pierce+n*(st.pierce or 0)
+  taken=taken+n*(st.taken or 0)
+  for i=1,#schools do local word=schools[i];if st[word] then power[word]=power[word]+n*st[word] end end
+  if st.cast then if n>0 then speed=speed*(1+st.cast/100) else speed=speed/(1+st.cast/100) end end
+  if st.fury then fury=n>0 and 1+st.fury/100 or 1 end
+  version=version+1
+ end
+ -- Multipliers of direct hits, of ticks and of the price of spells, while something lasts. Made again from scratch each
+ -- time: a product taken away leaves a rounding behind.
+ local function modify(id,m)
+  if stock[id]==nil then mods[#mods+1]=id end
+  stock[id]=m or false
+  direct,ticks,price=1,1,1
+  for i=1,#mods do
+   local one=stock[mods[i]]
+   if one then direct,ticks,price=direct*(one.direct or 1),ticks*(one.ticks or 1),price*(one.price or 1) end
+  end
+ end
+ -- What the character wears for a time: a={stats=, mods=, start=, fade=}. Worn again, it lasts from now.
+ local worn,fading={},huge
+ local function drop(a)
+  a.on=false
+  if a.stats then buff(a.stats,-1) end
+  if a.mods then modify(a,nil) end
+  if a.fade then a.fade() end
+ end
+ local function wear(a,dur)
+  if not a.on then
+   if not a.known then worn[#worn+1]=a;a.known=true end
+   a.on=true
+   if a.stats then buff(a.stats,1) end
+   if a.mods then modify(a,a.mods) end
+   if a.start then a.start() end
+  end
+  a.till=t+(dur or a.dur)
+  if a.till<fading then fading=a.till end
+ end
+ local function shed(a) if a.on then drop(a) end end
+ local function expire(now)
+  fading=huge
+  for i=1,#worn do
+   local a=worn[i]
+   if a.on then
+    if a.till<=now then
+     t=a.till
+     drop(a)
+    elseif a.till<fading then fading=a.till end
+   end
+  end
+ end
+ -- Effects of the next batch, in order.
+ local soonAt,soonPlay,waiting={},{},0
+ local function soon(play) waiting=waiting+1;soonAt[waiting]=t+BATCH;soonPlay[waiting]=play end
+ local function flush(now)
+  local i=1
+  while i<=waiting do
+   if soonAt[i]<=now then
+    if soonAt[i]>=fading then expire(soonAt[i]) end
+    t=soonAt[i]
+    soonPlay[i]()
+    i=i+1
+   else break end
+  end
+  local left=waiting-i+1
+  for j=1,left do soonAt[j],soonPlay[j]=soonAt[i+j-1],soonPlay[i+j-1] end
+  waiting=left
+ end
+
+ -- ---- what the player sees. Between two instants of attention a person takes 150 to 350 ms to react.
+ local reaction,drawn=.25,-huge
+ local function react()
+  if drawn~=t then drawn=t;reaction=.15+.2*roll("reaction") end
+  return reaction
+ end
+ -- A counted aura. `was` is its count before the last change, what the player still sees during a reaction.
+ local stacks={}
+ local function stack(limit,dur)
+  local a={limit=limit,dur=dur,n=0,was=0,till=0,from=0,changed=-huge,gone=-huge}
+  stacks[#stacks+1]=a
+  return a
+ end
+ local function count(a)
+  if a.n>0 and t>=a.till then
+   if a.till-a.changed>=reaction then a.was=a.n end
+   a.changed,a.gone,a.n=a.till,a.till,0
+  end
+  return a.n
+ end
+ local function set(a,n)
+  if n==count(a) then return end
+  if t-a.changed>=reaction then a.was=a.n end
+  if a.n==0 then a.from=t elseif n==0 then a.gone=t end
+  a.changed,a.n=t,n
+ end
+ -- n more, lasting from now unless it keeps the end it had.
+ local function raise(a,n,keep)
+  local old=count(a)
+  if old==0 or not keep then a.till=t+a.dur end
+  set(a,min(a.limit,old+n))
+ end
+ local function seen(a)
+  local n=count(a)
+  return t-a.changed>=react() and n or a.was
+ end
+ local function seenUp(a) return count(a)>0 and t-a.from>=react() end
+ local function seenDown(a) return count(a)==0 and t-a.gone>=react() end
+
+ ------------------------------------------------------------------------------
+ -- Spells
+ ------------------------------------------------------------------------------
+ local clocks={}
+ local function clock(category)
+  local one=clocks[category]
+  if not one then one={at=0};clocks[category]=one end
+  return one
+ end
+ local talent=D.V
+ -- The number that the talents add to a field of a spell, or the product of what each multiplies.
+ local function added(row,field)
+  local sum=0
+  for name,effect in pairs(row.talents and row.talents[field] or {}) do sum=sum+talent(p.talents,name,effect) end
+  return sum
+ end
+ local function multiplied(row,field)
+  local product,names=1,{}
+  for name in pairs(row.talents and row.talents[field] or {}) do names[#names+1]=name end
+  table.sort(names)
+  for _,name in ipairs(names) do product=product*(1+talent(p.talents,name,row.talents[field][name])/100) end
+  return product
+ end
+ local always=p.steadyMult or 1 -- what a set adds against one kind of creature
+ -- row: Casters.lua. how: harmful (true unless said), act (what the cast does instead of one hit), and functions that
+ -- answer for the moment: power, more (coefficient), scale, weak (the part of scale that is the target's), sure (points
+ -- of crit), quick (share of the cast time), price, before, done (once the cast is over), land(amount, critical, main).
+ local function spell(row,how)
+  how=how or {}
+  local S={row=row,name=how.name or row.name,school=row.school,gcd=row.gcd or 0,castTime=row.cast and row.cast+added(row,"cast")/1000 or 0,
+   base=row.base,gain=row.gain or 0,spread=row.spread or 0,coef=row.coef or 0,flight=row.speed or 0,binary=row.binary,paid=1.5,
+   raw=row.cost or row.share and floor(row.share*p.baseMana/100+.5) or 0,
+   mult=multiplied(row,"direct")*cursed*always,critStatic=added(row,"crit"),critMult=1+.5*(1+added(row,"bonus")/100),
+   harmful=how.harmful~=false,still=how.still}
+  for word,v in pairs(how) do S[word]=v end
+  S.cost=S.raw*multiplied(row,"cost")
+  S.cd=row.cd and row.cd+added(row,"cd")/1000
+  S.clock=row.cd and clock(row.category or S.name) or {at=0}
+  if row.category and not row.cd then S.clock={at=0} end
+  S.r=record(S.name)
+  S.main={hit=S.name,roll=S.name.." damage"}
+  S.adds={hit=S.name.." adds",roll=S.name.." adds damage"}
+  return S
+ end
+ -- A partial resistance is worth its mean: the share that piercing takes back.
+ local function pierced()
+  local points=p.pierce+pierce
+  local part=points/(points+499)
+  return part>=.01 and part or 0,points
+ end
+ local function weigh(S)
+  S.seen=version
+  local part,points=pierced()
+  local miss=resisted-p.spellHit-hit
+  if S.binary then miss=miss-points/6 end
+  S.whole=S.mult*(1+part)
+  if miss<0 then miss=0 end
+  S.miss,S.room,S.chance=miss,1-miss/100,p.spellCrit+crit+S.critStatic
+ end
+ -- One spell on one enemy, settled as it leaves: the damage and whether it is critical, nothing on a miss. One draw
+ -- decides both, misses at the bottom and critical strikes at the top.
+ local function strike(S,w)
+  local s=R[w.hit]*MUL%MOD;R[w.hit]=s
+  local u=s/MOD*100
+  s=R[w.roll]*MUL%MOD;R[w.roll]=s
+  if S.seen~=version then weigh(S) end
+  if u<S.miss then return end
+  local v=1+S.spread*(s/MOD-.5)
+  local coef=S.more and S.coef+S.more(w==S.main) or S.coef
+  local amount=floor(S.base*v+.5)+S.gain+coef*(S.still and 1 or v)*((sp+power[S.school])*fury+(S.power and S.power() or 0))
+  amount=amount*S.whole*direct
+  if S.scale then amount=amount*S.scale(w==S.main) end
+  if taken>0 then amount=amount+coef*taken*cursed*(S.weak and S.weak(w==S.main) or 1) end
+  if u>=100-S.room*(S.chance+(S.sure and S.sure() or 0)) then return amount*S.critMult,true end
+  return amount,false
+ end
+
+ -- ---- effects of pieces, enchants, sets and races, and Judgement of Wisdom
+ local wise=p.buffs.judgementOfWisdom and X.wisdom or nil
+ local function wisdom() gain(wise) end
+ local onCast,onHit,onDamage,onMiss,onTick={},{},{},{},{}
+ local brief={} -- what the next spell that lands takes with it
+ local spenders={} -- what each damaging cast changes: a trinket that grows or fades with them
+ -- once: a spell that hits several enemies counts for one. noCrit: a critical strike does not count.
+ local function hear(list,S,area,critical,main)
+  for i=1,#list do
+   local l=list[i]
+   if (main or not l.once) and not (critical and l.noCrit) then
+    local name=l.id
+    local s=R[name]*MUL%MOD;R[name]=s
+    local chance=l.chance or l.rate*(area or S.paid)
+    if area and l.area then chance=l.rate*l.area end
+    s=s/MOD
+    -- Below its chance p, a roll over p is uniform again: it decides the outcome of the effect.
+    if s<chance and t>=l.ready then l.ready=t+l.icd;l.play(s/chance) end
+   end
+  end
+ end
+ -- A damaging spell lands on one enemy. `area`: the seconds it counts for the effects priced by the minute.
+ -- What a channel does by itself (proc) sets nothing off.
+ local function landed(S,amount,critical,main,area)
+  if not S.proc then
+   for i=1,#brief do shed(brief[i]) end
+   if wise then
+    local s=R.wisdom*MUL%MOD;R.wisdom=s
+    if s/MOD<.5 then soon(wisdom) end
+   end
+   if #onHit>0 then hear(onHit,S,area,critical,main) end
+   if amount>0 then
+    if #onDamage>0 then hear(onDamage,S,area,critical,main) end
+    if critical and own.crit then own.crit() end
+   end
+  end
+  if S.land then S.land(amount,critical,main) end
+  if own.landed then own.landed(S,amount,critical,main) end
+ end
+ -- A damaging spell has been cast. Each arcane missile counts as one.
+ local function cast(S)
+  for i=1,#spenders do spenders[i]() end
+  if #onCast>0 then hear(onCast,S,nil,false,true) end
+ end
+ local function deal(S,amount,critical,main)
+  local r=S.r
+  r.dmg=r.dmg+amount
+  if critical then r.crits=r.crits+1 else r.hits=r.hits+1 end
+  if trace and trace.landed then trace.landed(t,S.name,amount,critical) end
+  landed(S,amount,critical,main)
+ end
+ -- Spells on their way.
+ local flying,arriveAt,arriving,arriveDamage,arriveCrit,sent=0,{},{},{},{},{}
+ local function send(S)
+  local amount,critical=strike(S,S.main)
+  if not amount then
+   S.r.miss=S.r.miss+1
+   if #onMiss>0 then hear(onMiss,S,nil,false,true) end
+   return
+  end
+  if S.leave then S.leave(critical) end
+  if S.flight>0 then
+   flying=flying+1
+   arriveAt[flying],arriving[flying],arriveDamage[flying],arriveCrit[flying],sent[flying]=t+f.distance/S.flight,S,amount,critical,t
+  else deal(S,amount,critical,true) end
+ end
+ local function targets()
+  if crowd==1 or t<crowdFrom or t>=crowdTo then return 1 end
+  return crowd
+ end
+ -- The same spell on every enemy, at once.
+ local function sweep(S)
+  for i=1,targets() do
+   local amount,critical=strike(S,i==1 and S.main or S.adds)
+   if amount then deal(S,amount,critical,i==1)
+   else
+    S.r.miss=S.r.miss+1
+    if #onMiss>0 and not S.proc then hear(onMiss,S,nil,false,i==1) end
+   end
+  end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Appointments: damage over time and what comes back at fixed times
+ ------------------------------------------------------------------------------
+ local dates,times,plays,since=0,{},{},{}
+ local function date(play) dates=dates+1;times[dates]=huge;since[dates]=0;plays[dates]=play;return dates end
+ -- A damage over time effect on the target. how: tick(d) the damage of one tick, name, mult, crit (points, nothing
+ -- when it never strikes), critMult. Applied again, it starts over.
+ local burns={}
+ local function burn(period,ticksCount,how)
+  local d={left=0,r=record(how.name)}
+  burns[#burns+1]=d
+  local r,name=d.r,how.name.." tick"
+  local i
+  i=date(function()
+   d.left=d.left-1
+   times[i]=d.left>0 and t+period or huge
+   since[i]=t
+   local amount=how.tick(d)
+   r.ticks=r.ticks+1
+   if how.crit then
+    local s=R[name]*MUL%MOD;R[name]=s
+    if s/MOD*100<p.spellCrit+crit+how.crit() then amount=amount*how.critMult;r.crits=r.crits+1 end
+   end
+   r.dmg=r.dmg+amount
+   if #onTick>0 then hear(onTick,d,nil,false,true) end
+   if trace and trace.landed then trace.landed(t,how.name,amount,false) end
+  end)
+  d.paid=1.5
+  -- A tick due at this very instant still counts.
+  function d.start()
+   if d.left>0 and times[i]-t<SAME then plays[i]() end
+   d.left=ticksCount;times[i]=t+period;since[i]=t
+  end
+  function d.stop() d.left=0;times[i]=huge end
+  d.period,d.count=period,ticksCount
+  return d
+ end
+ -- The spell power that a tick reads, with its coefficient.
+ local function spellPower(school) return (sp+power[school])*fury end
+ -- play() every `period` seconds, `n` times.
+ local function pulses(play)
+  local left,period,i=0,1,nil
+  i=date(function()
+   left=left-1
+   times[i]=left>0 and t+period or huge
+   since[i]=t
+   play()
+  end)
+  return function(n,every) left,period=n,every;times[i]=t+every;since[i]=t end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Casts. One spell at a time: a cast, a channel, or the global cooldown of an instant.
+ ------------------------------------------------------------------------------
+ local lookAt,gcdAt=0,0
+ local lookFrom=0 -- when the next look was planned
+ local casting,castEnd,castCost -- the running cast
+ local channel,beat,beats,pace,onBeat,onOver,paying,clip -- the running channel
+ local pick,pickAt,kept -- the spell that waits for its turn
+ local function cost(S)
+  local n=S.cost
+  if n==0 then return 0 end
+  if S.harmful then
+   if own.free and own.free() then return 0 end
+   n=n*price
+  end
+  if S.price then n=n*S.price() end
+  return n
+ end
+ local function left() return casting and mana-castCost or mana end
+ local function hasted(seconds) return floor(seconds/speed*1000+.5)/1000 end
+ local function castTime(S) return hasted(S.castTime*(S.quick and S.quick() or 1)) end
+ -- The time from which the spell can go, its price aside: nothing when it is more than `window` away. The cooldown of
+ -- the running cast starts as it lands.
+ local function ready(S,window)
+  local at=S.clock.at
+  if casting and casting.cd and casting.clock==S.clock then at=castEnd+casting.cd end
+  if at>t+(window or QUEUE) then return end
+  return at>t and at or t
+ end
+ local function usable(S)
+  local at=ready(S)
+  if at and cost(S)<=left() then return at end
+ end
+ local function pay(amount)
+  credit(t)
+  mana=mana-amount;paidAt=t;restAt=t+5
+  if trace and trace.spend then trace.spend(t,amount,mana) end
+ end
+ -- The cast is over: it is paid, then it acts.
+ local function complete(S)
+  local n=cost(S)
+  if n>mana then return end
+  if n>0 then pay(n) end
+  if S.cd then S.clock.at=t+S.cd end
+  S.r.casts=S.r.casts+1
+  if trace and trace.cast then trace.cast(t,S.name,n) end
+  if S.harmful and own.begins then own.begins(S) end
+  if S.before then S.before() end
+  if S.act then S.act(n) else send(S) end
+  if S.harmful then cast(S) end
+  if S.done then S.done() end
+  if own.done then own.done(S) end
+ end
+ -- Starts a spell now. False when the mana is short.
+ local function begin(S)
+  local n=cost(S)
+  if n>mana then return false end
+  local wait=S.castTime>0 and castTime(S) or 0
+  local lock=S.gcd>0 and max(1,hasted(S.gcd)) or 0
+  gcdAt=t+max(wait,lock)
+  S.paid=max(wait,1.5)
+  if wait>0 then
+   casting,castEnd,castCost=S,t+wait,n
+   lookAt=castEnd
+  else
+   complete(S)
+   lookAt=gcdAt
+   if channel then lookAt=own.hold and gcdAt or huge end
+  end
+  return true
+ end
+ -- A channel of `n` ticks. While it was paid with mana, Spirit stays as it is while casting.
+ local function start(S,period,n,tick,over,paid)
+  channel,beat,beats,pace,onBeat,onOver,paying=S,t+period,n,period,tick,over,paid
+  clip=.1+.15*roll("clip")
+  if paid then restAt=huge end
+ end
+ local function stop()
+  local over=onOver
+  credit(t)
+  if paying then restAt=max(paidAt+5,t) end
+  channel,onOver,own.hold=nil,nil,nil
+  if over then over() end
+  lookAt=t>=gcdAt and t+clip or gcdAt
+ end
+ local list
+ -- Reads the list, and plays the first thing that can go until a spell starts or nothing is left.
+ local function look()
+  local S,at
+  repeat S,at=list(FREE) until S~=true
+  if S then
+   if at and at>t then
+    pick,pickAt,kept=S,at+LATE,false
+    while list(AFTER)==true do end
+    lookAt=min(t+react(),pickAt)
+    return
+   end
+   pick=nil
+   if begin(S) then
+    if not casting and not channel then while list(BUSY)==true do end end
+    return
+   end
+  end
+  lookAt=t+react()
+ end
+ -- A spell waits for its turn. What uses no turn goes ahead of it, and mana above all.
+ local function serve()
+  local S,at
+  repeat S,at=list(AFTER) until S~=true
+  if S then
+   pick,pickAt,kept=S,at and at>t and at+LATE or t,true
+  end
+  if pickAt<=t then
+   local one=pick
+   pick=nil
+   if not begin(one) then look() end
+  else lookAt=min(t+react(),pickAt) end
+ end
+ local function turn()
+  credit(t)
+  if t>=pauseAt and t<pauseEnd then
+   -- No enemy to cast at: the running spell is lost.
+   casting,pick=nil,nil
+   if channel then stop() end
+   gcdAt=pauseEnd;lookAt=pauseEnd
+  elseif casting then
+   local S,holds=casting,gcdAt<=castEnd
+   local after,at
+   if holds and t>=0 then after,at=list(BEFORE) end
+   casting=nil
+   pick=nil
+   complete(S)
+   if t<0 then own.prologue()
+   elseif not holds then lookAt=gcdAt
+   elseif after then pick,pickAt,kept=after,at and at>t and at+LATE or t,true;serve()
+   else look() end
+  elseif channel then
+   if own.hold and own.hold() then stop() else lookAt=huge end
+  elseif t<0 then own.prologue()
+  elseif pick and kept then serve()
+  elseif pick and t>=pickAt then
+   local one=pick
+   pick=nil
+   if not begin(one) then look() end
+  else look() end
+ end
+ local function drum()
+  beats=beats-1
+  beat=t+pace
+  onBeat()
+  if beats==0 then stop()
+  elseif own.hold then credit(t);if own.hold() then stop() end end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Trinkets, potions, racial abilities: whatever goes with the spells when the list calls for it. The first that came
+ -- back goes first.
+ ------------------------------------------------------------------------------
+ local majors={}
+ local function major(m) m.at,m.r=0,m.r or record(m.name);m.clock=m.category and clock(m.category);majors[#majors+1]=m;return m end
+ local function others()
+  local first,when=nil,huge
+  for i=1,#majors do
+   local m=majors[i]
+   local at=m.clock and max(m.at,m.clock.at) or m.at
+   if at<=t and at<when and (not m.fits or m.fits()) then first,when=m,at end
+  end
+  if not first then return false end
+  if first.cd then first.at=t+first.cd end
+  if first.clock then first.clock.at=max(first.clock.at,t+first.categoryCd) end
+  first.r.casts=first.r.casts+1
+  if trace and trace.major then trace.major(t,first.name) end
+  first.play()
+  return true
+ end
+ local function room(most) return function() return mana+most<=full end end
+ -- A potion or a rune also leaves room for what comes back in five seconds.
+ local function thirst(most) return function() return full-mana-(steady+flow*surge*min(share,1))*boost*5>=most end end
+
+ -- One blow of an item: no spell power, no talent. u is the rest of the roll that set it off.
+ local function bolt(q,rule,b)
+  local r=record(q.name)
+  local low,span=b.min,b.max-b.min
+  local name=q.id.." "..b.school
+  local worth=1
+  local v=rule.versus
+  if v then
+   for _,id in ipairs(v.mobs or {}) do if enc.mob==id then worth=v.times end end
+   for _,id in ipairs(v.families or {}) do if enc.family==id then worth=v.times end end
+  end
+  if not rule.bare then worth=worth*cursed end
+  return function(u)
+   local miss=max(0,resisted-p.spellHit-hit)
+   u=u*100
+   if u<miss then r.miss=r.miss+1;return end
+   if b.speed and t+f.distance/b.speed>f.duration then return end
+   local amount=(low+span*roll(name.." damage"))*worth
+   if not rule.bare then
+    amount=amount*(1+pierced())*(own.bolt and own.bolt(b.school) or 1)
+    if u>=100-(1-miss/100)*(p.spellCrit+crit) then r.crits=r.crits+1;r.dmg=r.dmg+amount*1.5;return end
+   end
+   r.hits=r.hits+1;r.dmg=r.dmg+amount
+  end
+ end
+ local function effect(q)
+  local rule=q.rule
+  local l={id=q.id,chance=rule.chance,rate=rule.ppm and rule.ppm/60,icd=rule.icd or 0,ready=0,area=rule.area,once=rule.once,noCrit=rule.noCrit}
+  local low,span=rule.mana and rule.mana[1] or 0,rule.mana and rule.mana[2]-rule.mana[1] or 0
+  local play
+  if rule.kind=="buff" then
+   local st=rule.stats
+   if rule.against and rule.against.mob==enc.mob then st=DeltaSimProfiles.copy(st);for word,v in pairs(rule.against) do if word~="mob" then st[word]=(st[word] or 0)+v end end end
+   if rule.spirit then st={spirit=rule.spirit} end
+   local a={stats=st,dur=rule.dur}
+   if rule.spent=="hit" then brief[#brief+1]=a end
+   play=function(u) wear(a);if low>0 then gain(low+u*span) end end
+   if rule.stacks then
+    -- Each time one more, and the whole pile lasts from then.
+    local n=0
+    local pile={dur=rule.dur,fade=function() buff(st,-n);n=0 end,reset=function() n=0 end}
+    play=function() wear(pile);if n<rule.stacks then n=n+1;buff(st,1) end end
+   end
+  elseif rule.kind=="mana" then play=function(u) gain(low+u*span) end
+  elseif rule.kind=="sure" then play=function() if own.sure then own.sure(rule.dur) end end
+  else
+   local first=bolt(q,rule,rule.bolts[1])
+   local second=rule.bolts[2] and bolt(q,rule,rule.bolts[2])
+   local other=q.id.." second"
+   if rule.either then play=function(u) if u<.5 then first(2*u) else second(2*u-1) end end
+   else play=function(u) first(u);if second then second(roll(other)) end;if low>0 then gain(low+span*u) end end end
+  end
+  if rule.share then
+   local strikes=play
+   play=function(u) if u<rule.share then strikes(u/rule.share) end end
+  end
+  if rule.now or rule.kind=="bolt" then l.play=play
+  else
+   local kept=0
+   local function later() play(kept) end
+   l.play=function(u) kept=u;soon(later) end
+  end
+  return l
+ end
+ -- Some places double an effect.
+ local function placed(a)
+  for area,more in pairs(a.areas or {}) do
+   if enc.biomes and enc.biomes[area] then
+    local b={}
+    for word,v in pairs(a) do b[word]=v end
+    if b.dur then b.dur=b.dur*(more.dur or 1) end
+    if a.stats then b.stats={};for word,v in pairs(a.stats) do b.stats[word]=v*more.times end end
+    if a.mana then b.mana={a.mana[1]*more.times,a.mana[2]*more.times} end
+    return b
+   end
+  end
+  return a
+ end
+ local function use(entry)
+  local a,name=placed(entry.def),entry.name
+  local m={name=name,cd=a.cd,category=a.category,categoryCd=a.categoryCd or 0,r=record(name)}
+  if a.summon then
+   m.play=function() m.r.dmg=m.r.dmg+a.summon*min(1,(f.duration-t)/a.dur) end
+  elseif a.mana then
+   local n,low,span=a.count or 1,a.mana[1],a.mana[2]-a.mana[1]
+   m.fits=room(a.mana[2]*n)
+   if a.every then
+    local go=pulses(function() gain(low+span*.5) end)
+    local toll=a.stats and {stats=a.stats,dur=a.dur}
+    m.play=function() go(n,a.every);if toll then wear(toll) end end
+   else m.play=function() gain(low+span*roll(name)) end end
+  elseif a.bolt then
+   local go=bolt({name=name,id=name},a,a.bolt)
+   if a.every then
+    local volley=pulses(function() go(roll(name)) end)
+    m.play=function() volley(a.count,a.every) end
+   else m.play=function() go(roll(name)) end end
+  elseif a.step then
+   -- Grows or fades with each damaging cast.
+   local n=0
+   local st={sp=a.step}
+   local one
+   one={dur=a.dur,start=function() if a.falls then n=a.count;for _=1,n do buff(st,1) end end end,fade=function() for _=1,n do buff(st,-1) end;n=0 end,reset=function() n=0 end}
+   spenders[#spenders+1]=function()
+    if not one.on then return end
+    if a.falls then if n>0 then n=n-1;buff(st,-1) end
+    elseif n<a.count then n=n+1;buff(st,1) end
+   end
+   m.play=function() wear(one) end
+  elseif a.key then m.play=function() if own.item then own.item(a.key,a.dur) end end
+  else
+   local times=1
+   for _,id in ipairs(a.versus and a.versus.families or {}) do if enc.family==id then times=a.versus.times end end
+   local st={}
+   for word,v in pairs(a.stats) do st[word]=v*times end
+   local one={stats=st,dur=a.dur}
+   if a.spent then
+    local before=own.crit
+    own.crit=function() if before then before() end;if one.on and not one.going then one.going=true;soon(function() one.going=nil;shed(one) end) end end
+   end
+   m.play=function() wear(one) end
+  end
+  major(m)
+ end
+ local function racial()
+  local race=p.race
+  if race=="Troll" then major({name="Berserking",cd=180,play=function() wear(f.berserk) end});f.berserk={stats={cast=10},dur=15}
+  elseif race=="Orc" then major({name="Blood Fury",cd=120,play=function() wear(f.fury) end});f.fury={stats={fury=10},dur=15}
+  elseif race=="Gnome" then major({name="Eureka!",cd=120,play=function() wear(f.eureka) end});f.eureka={mods={direct=1.1,price=.9},dur=8}
+  elseif race=="NightElf" then major({name="Elune's Light",cd=180,play=function() wear(f.elune) end});f.elune={stats={sc=10},dur=15} end
+ end
+ racial()
+ for _,entry in ipairs(c.uses) do use(entry) end
+ for _,key in ipairs({"potion","rune"}) do
+  local id=p[key]
+  local a=id and X.mana[id]
+  if a then
+   local name=DeltaSimCatalog.consumes[id].name
+   major({name=name,category=a.category,categoryCd=a.cd,fits=thirst(a.high),play=function() gain(a.low+(a.high-a.low)*roll(key)) end})
+  end
+ end
+ if p.drink then
+  local a=DeltaSimCatalog.consumes[p.drink]
+  local one={stats=a.stats,dur=a.duration or 30}
+  major({name=a.name,category=a.category or 4,categoryCd=a.cd or 120,play=function() wear(one) end})
+ end
+ if p.buffs.powerInfusions then
+  local one={mods={direct=1.2,ticks=1.2},dur=15}
+  major({name="Power Infusion",cd=180,play=function() wear(one) end})
+ end
+ if p.buffs.manaTideTotems then
+  local one={stats={mp5=605},dur=13}
+  local from=min(p.duration/2,40)
+  major({name="Mana Tide Totem",cd=300,fits=function() return t>=from end,play=function() wear(one) end})
+ end
+ if p.buffs.innervates then
+  -- Everything but what totems and blessings give comes back five times faster, casting or not.
+  local before
+  local one={dur=20,start=function() credit(t);before=share;share=1;surge=surge*5;steady=steady+4*(p.mp5-energized)/5;if own.innervated then own.innervated() end end,
+   fade=function() credit(t);share=before;surge=surge/5;steady=steady-4*(p.mp5-energized)/5 end}
+  own.innervate=one
+  local low=D.innervateAt or function() return 1000 end
+  major({name="Innervate",cd=360,fits=function() return mana<=low(full) end,play=function() wear(one) end})
+ end
+ local bomb=p.bomb and p.bomb.damage and p.bomb
+ local lit
+ if bomb then
+  -- It leaves the hand while the global cooldown of an instant runs.
+  lit={at=0,r=record(bomb.name)}
+  local others2=bomb.name.." adds"
+  lit.play=function()
+   lit.at=t+max(1,bomb.cd or 60)
+   lit.r.casts=lit.r.casts+1
+   for i=1,targets() do
+    local src=i>1 and others2 or bomb.name
+    local miss=max(0,resisted-p.spellHit-hit)
+    local u=roll(src)*100
+    if u<miss then lit.r.miss=lit.r.miss+1
+    else
+     local amount=bomb.damage*(1+(bomb.spread or 0)*(roll(src.." damage")-.5))*cursed
+     if u>=100-(1-miss/100)*(p.spellCrit+crit) then lit.r.crits=lit.r.crits+1;amount=amount*1.5 else lit.r.hits=lit.r.hits+1 end
+     lit.r.dmg=lit.r.dmg+amount
+    end
+   end
+  end
+ end
+
+ D.fight(c,f,own,{roll=roll,record=record,spell=spell,burn=burn,spellPower=spellPower,sweep=sweep,strike=strike,landed=landed,deal=deal,send=send,cast=cast,targets=targets,
+  wear=wear,shed=shed,soon=soon,stack=stack,count=count,set=set,raise=raise,seen=seen,seenUp=seenUp,seenDown=seenDown,react=react,
+  ready=ready,usable=usable,cost=cost,castTime=castTime,begin=begin,start=start,major=major,others=others,room=room,gain=gain,clock=clock,buff=buff,
+  -- Whether a is shorter than b, two equal times aside.
+  shorter=function(a,b) return a<b-SAME end,
+  now=function() return t end,left=left,full=function() return full end,casting=function() return casting end,held=function() return pick end,
+  pierced=pierced,taken=function() return taken end,direct=function() return direct end,ticks=function() return ticks end,crowd=crowd,
+  -- A cast that ends as the fight begins, or a script that starts before it.
+  open=function(S) casting,castEnd,castCost,gcdAt,lookAt=S,0,cost(S),0,0;S.paid=max(castTime(S),1.5) end,
+  from=function(when) t=when;lastTick=floor(when*10+1e-6)*.1;lookAt=when end,
+  look=function(when) lookAt=when end,gcd=function() return gcdAt end,
+  -- The share of Spirit while casting, and what multiplies all of it for a time.
+  regen=function(casts,times) credit(t);share=casts or min(1,p.castingRegen);surge=times or 1 end,
+  boost=function(times) credit(t);boost=boost*times end,
+ })
+ list=own.list
+ for _,q in ipairs(c.cast) do onCast[#onCast+1]=effect(q) end
+ for _,q in ipairs(c.hit) do onHit[#onHit+1]=effect(q) end
+ for _,q in ipairs(c.damage) do onDamage[#onDamage+1]=effect(q) end
+ for _,q in ipairs(c.miss) do onMiss[#onMiss+1]=effect(q) end
+ for name in pairs(p.buffs) do if D.energizes[name] and p.buffs[name] then energized=energized+(DeltaSimCatalog.buffs[name].mp5 or 0) end end
+ for _,q in ipairs(c.tick) do for _,l in ipairs(onDamage) do if l.id==q.id then onTick[#onTick+1]=l end end end
+ local procs={onCast,onHit,onDamage,onMiss}
+ -- What helps against a target that is low lasts until the end.
+ local lows={}
+ for i,a in ipairs(c.low) do
+  local one={stats=a.stats,dur=huge}
+  local at
+  at=date(function() times[at]=huge;wear(one) end)
+  lows[i]={under=a.under,at=at}
+ end
+
+ ------------------------------------------------------------------------------
+ -- The clock
+ ------------------------------------------------------------------------------
+ local function play()
+  local last=f.duration+.000001
+  local steps,most,yieldFrame=0,500+150*f.duration,c.yieldFrame
+  while true do
+   local when,what,first=lookAt,0,lookFrom
+   if channel and beat<=when then when,what,first=beat,-1,beat-pace end
+   for i=1,flying do
+    local at=arriveAt[i]
+    if at<when+SAME and (at<when-SAME or sent[i]<first) then when,what,first=at,i,sent[i] end
+   end
+   for i=1,dates do
+    local at=times[i]
+    if at<when+SAME and (at<when-SAME or since[i]<first) then when,what,first=at,-1-i,since[i] end
+   end
+   if when>last then return end
+   if waiting>0 and soonAt[1]<=when then flush(when) end
+   if when>=fading then expire(when) end
+   t=when
+   if what==0 then
+    lookFrom=t
+    turn()
+    if lit and lit.at<=t and not casting and not channel and gcdAt>t and t>=0 then lit.play() end
+   elseif what==-1 then
+    if t>=pauseAt and t<pauseEnd then turn() else drum() end
+   elseif what<0 then plays[-1-what]()
+   else
+    local S,amount,critical=arriving[what],arriveDamage[what],arriveCrit[what]
+    -- The others keep their order.
+    for i=what,flying-1 do arriveAt[i],arriving[i],arriveDamage[i],arriveCrit[i],sent[i]=arriveAt[i+1],arriving[i+1],arriveDamage[i+1],arriveCrit[i+1],sent[i+1] end
+    flying=flying-1
+    deal(S,amount,critical,true)
+   end
+   steps=steps+1
+   if steps%16==0 then
+    if yieldFrame then yieldFrame() end
+    if steps>most then error("Boucle de combat interrompue") end
+   end
+  end
+ end
+ return function()
+  R=c.rng
+  local n=p.duration+(p.durationVariation>0 and (roll("duration")*2-1)*p.durationVariation or 0)
+  f.duration,f.distance=n,20
+  t=0
+  -- What the last fight left behind.
+  for i=1,#worn do local a=worn[i];a.on=false;a.going=nil;if a.reset then a.reset() end end
+  for i=1,#mods do stock[mods[i]]=false end
+  for i=1,#stacks do local a=stacks[i];a.n,a.was,a.till,a.from,a.changed,a.gone=0,0,0,0,-huge,-huge end
+  for _,one in pairs(clocks) do one.at=0 end
+  for i=1,#majors do majors[i].at=0 end
+  for i=1,#procs do for j=1,#procs[i] do procs[i][j].ready=0 end end
+  for i=1,dates do times[i]=huge end
+  for i=1,#burns do burns[i].left=0 end
+  if lit then lit.at=0 end
+  for i=1,#lows do times[lows[i].at],since[lows[i].at]=n*(1-lows[i].under),0 end
+  version=version+1
+  sp,crit,hit,speed,pierce,fury,taken=p.sp,0,0,p.castSpeed,0,1,0
+  for i=1,#schools do power[schools[i]]=p.power[schools[i]] end
+  direct,ticks,price=1,1,1
+  full=p.mana
+  mana,steady,spirit,doubled,surge,share,boost=full,p.mp5/5,p.spirit,1,1,min(1,p.castingRegen),1
+  flows()
+  lastTick,paidAt,restAt=0,-10,-10
+  fading,waiting,flying,reaction,drawn=huge,0,0,.25,-huge
+  lookAt,gcdAt,casting,channel,pick,own.hold=0,0,nil,nil,nil,nil
+  own.reset()
+  play()
+  return n
+ end
+end

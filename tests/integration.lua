@@ -101,7 +101,11 @@ assert(not next(S.profile().buffs) and not next(S.sheet.stones) and not next(S.s
 press(T["prep.raid"]);assert(S.profile().buffs.windfuryTotem and S.sheet.stones[16]==18262)
 local prev=M.copy(S.sheet.poisons.mh)
 press(string.format(T["prep.hand"],M.slotNames[16]));assert(W.room=="pieces" and W.rooms.pieces.slot==16 and W.rooms.pieces.aspect=="poison")
-for _,q in ipairs(W.rooms.pieces.shown) do if q.poison and not (q.poison.kind==prev.kind and q.poison.rank==prev.rank) then press(q.poison.name);break end end
+-- Both hands are chosen together: the first pair with another poison in the main hand.
+for _,q in ipairs(W.rooms.pieces.shown) do
+ local m=q.couple and q.couple[1]
+ if m and not (m.kind==prev.kind and m.rank==prev.rank) then press(M.slotNames[16]..": "..q.main.name.."\n"..M.slotNames[17]..": "..q.off.name);break end
+end
 S.read();assert(S.sheet.poisons.mh.kind~=prev.kind or S.sheet.poisons.mh.rank~=prev.rank);S.stop()
 SlashCmdList.DELTASIM("poison mh auto")
 C_PaperDollInfo={GetTemporaryEnchantmentInfo=function(slot)return {enchantID=slot==16 and 627 or 625} end}

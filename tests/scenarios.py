@@ -46,5 +46,5 @@ if __name__=="__main__":
     static_scan();textures()
     import parallel
     tests=[a for a in sys.argv[1:] if a in ("outfit","encounter","review")] or ("outfit","encounter","review")
-    parallel.run("scenarios",[("run",(token,test)) for token in ("ROGUE","HUNTER","PALADIN") for test in tests])
-    print("Outfit, encounter and review scenarios OK for three classes")
+    parallel.run("scenarios",[("run",(token,test)) for token in ("ROGUE","HUNTER","PALADIN","WARRIOR") for test in tests])
+    print("Outfit, encounter and review scenarios OK for four classes")

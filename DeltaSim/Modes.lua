@@ -71,7 +71,10 @@ function X.describe(saved,sheet,level)
    if p and saved.duration==p[2] and saved.durationVariation==p[4] and t.level==(level or 60)+p[3]-60 then c.key=def.key end
   end
  end
- c.raidBuffs=sheet and sheet.buffs and next(sheet.buffs)~=nil or false
+ -- What the character casts on itself is no help from a group.
+ local own=S.mana and S.mana.own or {}
+ c.raidBuffs=false
+ for k in pairs(sheet and sheet.buffs or {}) do if not own[k] then c.raidBuffs=true end end
  c.raidDebuffs=false
  for _,k in ipairs(debuffs) do if t[k] then c.raidDebuffs=true end end
  -- A solo fight with raid support is still the player's choice. Say so.
@@ -114,7 +117,8 @@ end
 -- What the group and the bags bring to the simulated fight: two counts, and the words for both.
 function X.helped()
  local buffs,drinks=0,0
- for _,on in pairs(S.sheet and S.sheet.buffs or {}) do if on then buffs=buffs+1 end end
+ local own=S.mana and S.mana.own or {}
+ for k,on in pairs(S.sheet and S.sheet.buffs or {}) do if on and not own[k] then buffs=buffs+1 end end
  for _,on in pairs(S.sheet and S.sheet.consumes or {}) do if on then drinks=drinks+1 end end
  local T=S.text
  return buffs,drinks,T(buffs>1 and "count.buffs" or buffs==1 and "count.buff" or "count.noBuff",buffs),T(drinks>1 and "count.drinks" or drinks==1 and "count.drink" or "count.noDrink",drinks)
@@ -186,6 +190,19 @@ function X.restore()
  X.write(DeltaSimDB,"custom")
  S.changed(T("context.restored"))
  return true
+end
+-- The settings with another fight written on a copy, then how that fight reads: a button says what it leads to.
+function X.settings(key,current)
+ local d=DeltaSimDB
+ local z={duration=d.duration,durationVariation=d.durationVariation,followTarget=d.followTarget,target=M.copy(d.target),rates=d.rates,customContext=d.customContext}
+ if key~=current then X.write(z,key) end
+ return z
+end
+function X.other(key,current)
+ if key==current.key then return current end
+ local c=X.describe(X.settings(key,current.key),S.sheet,S.live and S.live.level)
+ c.key=key
+ return c
 end
 -- Solo, dungeon, raid, then back to the player's own encounter when there is one.
 function X.cycle()

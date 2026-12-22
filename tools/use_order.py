@@ -4,8 +4,9 @@ Two items of one shared cooldown cannot be used together. The one that loses the
 waiting goes first. The cost is the DPS lost when the first use waits for a 20 second shared
 cooldown, with the same fights on both sides, averaged over the pre-raid builds of the class. Every measure is kept in tests/use_order.json.
 
-    python tools/use_order.py            measure the three classes and write the file
+    python tools/use_order.py            measure every class that has an engine and write the file
     python tools/use_order.py ROGUE      measure one class and print it
+    python tools/use_order.py MAGE --save   measure one class and write it beside the others
 """
 import contextlib,io,json,sys
 from concurrent.futures import ProcessPoolExecutor
@@ -18,19 +19,25 @@ SHORT,LONG=100,1000
 CODE='''
 local M,E=DeltaSimProfiles,DeltaSimEngine
 local items=DeltaSimItems.items
+local X=DeltaSimCasters -- a class that casts reads its own table
 local slots={[12]=14,[9]=7,[1]=1}
 -- The first trinket is empty on one side. On the other its use does nothing but hold the cooldown.
 local function run(preset,id,late,n)
- items[13966]={name="blank",onUse=late and {spell=1,label="blank",stats={ap=0},dur=1,cd=900,category=1141,categoryCd=20} or nil}
+ -- This interpreter leaves garbage behind its compiled fights: hundreds of megabytes for a long series.
+ collectgarbage()
+ if X then X.uses[13966]=late and {spell=1,stats={sp=0},dur=1,cd=900,category=1141,categoryCd=20} or nil
+ else items[13966]={name="blank",onUse=late and {spell=1,label="blank",stats={ap=0},dur=1,cd=900,category=1141,categoryCd=20} or nil} end
  local b=M.preset(preset,true)
  local slot=slots[DeltaSimCatalog.items[id].kind]
+ if not slot then for _,s in ipairs(M.slots) do if M.fits(DeltaSimCatalog.items[id],s) then slot=s;break end end end
  b.gear[13],b.gear[14]=13966,nil
  b.gear[slot],b.ench[slot],b.suffix[slot]=id,nil,nil
  local p=M.build(b,{duration=180,durationVariation=5,target=M.copy(M.target)})
  assert(not p.error,p.error)
  return E.Run(p,n,4242)
 end
-DeltaSimUseOrder=nil
+-- The blank trinket always goes first: a piece of another slot, used before the trinkets, waits for it too.
+DeltaSimUseOrder.delay={[DeltaSimClasses.active.key]={[13966]=99}}
 function cost(preset,id,n)
  local early,late=run(preset,id,false,n),run(preset,id,true,n)
  local sum,square=0,0
@@ -94,21 +101,23 @@ def items(token):
         vm=runtime(token)
     names=json.loads(vm.execute('''
 local out={}
-for id,i in pairs(DeltaSimItems.items) do
- local c=DeltaSimCatalog.items[id]
- if c and i.onUse and i.onUse.category==1141 and id~=13966 then out[#out+1]=string.format("[%d,%q]",id,c.name or c.n) end
+local uses=DeltaSimCasters and DeltaSimCasters.uses or nil
+for id,i in pairs(uses or DeltaSimItems.items) do
+ local c,use=DeltaSimCatalog.items[id],uses and i or i.onUse
+ if c and use and use.category==1141 and id~=13966 then out[#out+1]=string.format("[%d,%q]",id,c.name or c.n) end
 end
 table.sort(out);return "["..table.concat(out,",").."]"'''))
-    # The builds of the reference, in their pre-raid equipment.
+    # The builds of the reference, in their pre-raid equipment. A role that the engine leaves out has no fight.
     builds=json.loads(vm.execute('''
 local out={}
-for i,p in ipairs(DeltaSimPresets) do out[i]=string.format("%q",p.name) end
+local fights=DeltaSimClasses.active.fights
+for i,p in ipairs(DeltaSimPresets) do out[i]=string.format("%q",fights and not fights[p.role] and "" or p.name) end
 return "["..table.concat(out,",").."]"'''))
-    return dict(names),{i:n for i,n in enumerate(builds,1) if i%2}
+    return dict(names),{i:n for i,n in enumerate(builds,1) if i%2 and n}
 
 def kept(cost,margin,builds):
-    # A build that clearly says the opposite: no rule for the class.
-    if any(v[0]*cost<0 and abs(v[0])>max(v[1],.25) for v in builds):return 0
+    # A build that clearly says the opposite, by more than a quarter of what the others lose: no rule for the class.
+    if any(v[0]*cost<0 and abs(v[0])>max(v[1],.25,abs(cost)/4) for v in builds):return 0
     # Many items are measured at once: twice the margin keeps the lucky ones out.
     # A negative cost is real too: some items do better after the opening of the fight.
     return round(cost,1) if abs(cost)>2*margin and abs(cost)>=.25 else 0
@@ -137,10 +146,12 @@ def write(proof):
     eol.write(ROOT/'DeltaSim/UseOrder.lua',TEMPLATE%'\n'.join(text),crlf=True)
 
 def main():
-    chosen=sys.argv[1:] or ['ROGUE','HUNTER','PALADIN'];proof={}
-    for token in chosen:
+    chosen=[a for a in sys.argv[1:] if not a.startswith('-')];keep='--save' in sys.argv or not chosen
+    # One class at a time: the measures of the others stay.
+    proof=json.loads(eol.read(ROOT/'tests/use_order.json')) if chosen else {}
+    for token in chosen or ['ROGUE','HUNTER','PALADIN','MAGE','WARRIOR']:
         proof[token]=table(token)
         print(token,list(proof[token][0]['builds']),flush=True)
         for r in proof[token]:print('  %7d %-38s %+6.2f ± %.2f  -> %-5s'%(r['id'],r['name'],r['cost'],r['margin'],r['kept']),' '.join('%+.1f'%v[0] for v in r['builds'].values()),flush=True)
-    if not sys.argv[1:]:write(proof)
+    if keep:write(proof)
 if __name__=='__main__':main()

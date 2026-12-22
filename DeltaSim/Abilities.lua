@@ -351,7 +351,7 @@ function E.NewFight(c)
   if u<spellMiss then r.miss=r.miss+1;return end
   local name=main and "poison damage mh" or "poison damage oh"
   local s=R[name]*MUL%MOD;R[name]=s
-  local dmg=(c.ipBase+D.measured.instantPoisonAp*power())*(1+c.ipVar*(s/MOD-0.5))*c.ipMult*c.natureTaken
+  local dmg=((main and c.mhPoisonBase or c.ohPoisonBase)+D.measured.instantPoisonAp*power())*(1+c.ipVar*(s/MOD-0.5))*c.ipMult*c.natureTaken
   if venomUntil>t then dmg=dmg*c.venomIP end
   if u>=spellTop then r.crits=r.crits+1;dmg=dmg*1.5 else r.hits=r.hits+1 end
   r.dmg=r.dmg+dmg
@@ -374,6 +374,7 @@ function E.NewFight(c)
   if spellStats~=stats then spellTable() end
   if c.dpTickCrit and roll("deadly tick")<spellCrit then dmg=dmg*1.5 end
   deadlyLog.ticks=deadlyLog.ticks+1;deadlyLog.dmg=deadlyLog.dmg+dmg
+  deadlyLog.stacks=(deadlyLog.stacks or 0)+dpStacks
  end
  end
  -- Every item effect that listens to this hit (Engine.lua sorts them by kind of hit). `from` is the proc whose

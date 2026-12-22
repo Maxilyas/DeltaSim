@@ -9,8 +9,10 @@ S.facts=F
 -- level-60 lists, searches and simulations never see them. Statistics can read them at any level.
 function F.sync(level)
  if not S.class then return end
- if level and level>0 and (level<60 or not S.class.engine) then DeltaSimArmory.extend()
- elseif level and level>=60 and DeltaSimArmory.shrink() then
+ -- A role that the engine leaves out reads them at level 60 too. True when they have just joined.
+ local both=S.class.fights~=nil
+ if level and level>0 and (level<60 or not S.class.engine or both and S.roles.now and not S.roles.fights()) then return DeltaSimArmory.extend(both)
+ elseif level and level>=60 and DeltaSimArmory.shrink(both) then
   -- Listed bags and loot can hold one of these items. They leave with their catalog row.
   local L=S.loot
   for _,name in ipairs({"bags","bank","recent"}) do
@@ -161,7 +163,7 @@ function F.cell(fact)
  elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.delta and S.texts["brief."..fact.key] and S.count(number(fact.delta,true),T("brief."..fact.key)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
+ return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.key=="unskilled" and fact.rank and T("brief.unskilled",fact.rank,fact.max) or fact.delta and S.texts["brief."..fact.key] and S.count(number(fact.delta,true),T("brief."..fact.key)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
@@ -238,6 +240,13 @@ function F.trained(i)
  if own~=false then return own and true or nil end
  for _,other in ipairs(every) do if other~=id and line(other) then return false end end
 end
+-- The line of a weapon for this character: {name,rank,max}, false when it is not learned, nil when nobody says.
+function F.skill(i)
+ local id=school(i)
+ if not id or id==BARE then return nil end
+ if F.trained(i)==false then return false end
+ return line(id) or nil
+end
 -- Changes with each point learned: the comparisons that show a rank have to be made again.
 function F.skills()
  local t={}
@@ -257,7 +266,7 @@ local function schooling(list,old,new,slot)
  local cost=((worn and worn.skill or 5*S.live.level)-own.skill)*COST
  -- A full skill for an empty hand is no news.
  if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
- if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil} end
+ if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil,rank=own.rank,max=own.max} end
  -- Both types are learned and their skills are compared: the type itself hides nothing more, except
  -- for a Rogue between a dagger and another weapon, whose techniques change with it.
  if old and not worn then return end
@@ -275,11 +284,11 @@ function F.wearable(item)
 end
 -- One slot, from the totals of the worn equipment and at the worn enchant.
 function F.row(base,before,item,slot)
- local trial,err,code=S.loot.trial(base,item,slot)
+ local trial,err,code,lost=S.loot.trial(base,item,slot)
  local plain
- -- An enchant that is not in the data, or that cannot move to this piece, would hide everything
- -- else. Leave it out of both sides and say so. At level 60 the simulation still refuses.
- if code=="enchant_unknown" or code=="enchant" then
+ -- An enchant that is not in the data would hide everything else. Leave it out of both sides and say so. At level 60
+ -- the simulation still refuses.
+ if code=="enchant_unknown" then
   local bare=M.copy(base)
   bare.ench[slot]=nil
   trial,err,code=S.loot.trial(bare,item,slot)
@@ -291,7 +300,7 @@ function F.row(base,before,item,slot)
  local row={slot=slot,old=base.gear[slot],error=err,code=code,plain=plain}
  if trial then
   local e=M.enchant(trial,slot)
-  row.ench,row.enchantName=trial.ench[slot],e and S.describe.enchant(e)
+  row.ench,row.enchantName,row.enchantLost=trial.ench[slot],e and S.describe.enchant(e),lost and S.describe.enchant(lost)
   row.list=F.diff(before,F.total(trial))
   local role=S.roles and S.roles.now
   if role then S.roles.weigh(row.list,row.old,item.id) end
@@ -332,7 +341,7 @@ events:SetScript("OnEvent",function(_,event)
   end
   return
  end
- lines={}
+ lines={};M.forget()
  local level=UnitLevel("player")
  if type(level)=="number" and not (issecretvalue and issecretvalue(level)) then F.sync(level) end
 end)

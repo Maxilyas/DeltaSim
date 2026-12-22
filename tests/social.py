@@ -207,7 +207,9 @@ room()
 -- The id is there, the whole link comes a moment later: with its enchant and its suffix.
 local gear=M.copy(gearT);gear[16],gear[15]=17068,15421
 local slow=someone({name="Tard",gear=gear,ench={[16]=1900},late={[16]=true,[15]=true}})
-target(slow);press("Lire sa tenue");mockEvent("INSPECT_READY",slow.guid);frames(5)
+-- What the lists on screen asked for their names is another matter.
+target(slow);for j=#loads,1,-1 do loads[j]=nil end
+press("Lire sa tenue");mockEvent("INSPECT_READY",slow.guid);frames(5)
 local called={};for _,id in ipairs(loads) do called[id]=(called[id] or 0)+1 end
 assert(K.wait and #K.seen==0 and called[17068]==1 and called[15421]==1);slow.late=nil;frames(30);settle()
 assert(#K.seen==1 and K.seen[1].ench[16]==1900 and K.seen[1].bare==0 and not S.inspect.note(K.seen[1]) and #requests==1)
@@ -320,7 +322,7 @@ Z.stamp=(Z.stamp or 0)+1;S.Draw();settle();S.Draw()
 local one,two;for _,q in ipairs(Z.rows) do if q.saved==1 then one=q elseif q.saved==2 then two=q end end
 assert(one.pick~=two.pick and one.key~=two.key and one.value.delta~=two.value.delta)
 ''')
-    for token in ("HUNTER","PALADIN"):
+    for token in ("HUNTER","PALADIN","WARRIOR"):
         for mode in ("DPS","EP"):
             vm=display.session(token,first=True);vm.globals().mode=mode
             vm.execute(workshop.SETUP+workshop.CLASSES+OTHER+"gearT={};for s,id in pairs(DeltaSimPresets[1].gear) do gearT[s]=id end;gearT[1]=nil;gearT[8]=nil;login()",name="others")
@@ -340,7 +342,7 @@ end
 assert(not K.lastError)
 ''')
             workshop.picture(vm,"other player "+token+" "+mode)
-    print("Hands: two-handed, unique, sides, one name twice, Hunter and Paladin, DPS and points OK")
+    print("Hands: two-handed, unique, sides, one name twice, Hunter, Paladin and Warrior, DPS and points OK")
 
 # ---- one sentence in the chat line
 CHAT='''
@@ -438,7 +440,7 @@ DeltaSimDB.target.count=3;S.encounter.normalize(DeltaSimDB);S.changed();assert(s
 for _,key in ipairs({"solo","dungeon","raid"}) do S.context.apply(({solo="solo",dungeon="donjon",raid="raid"})[key]);assert(say({delta=31.4,margin=4.2,direction="gain"}):find("pour moi "..T["tip.in."..key]..", à",1,true)) end
 ''')
     # In points, for the classes that have weights: no fight, no margin.
-    for token in ("HUNTER","PALADIN"):
+    for token in ("HUNTER","PALADIN","WARRIOR"):
         vm=display.session(token,first=True);vm.globals().mode="EP"
         vm.execute(workshop.SETUP+workshop.CLASSES+CHAT+"local twin=DeltaSimPresets[1];mockBags[0]={};for _,s in ipairs({1,16,8,5}) do mockBags[0][#mockBags[0]+1]=mockItem(twin.gear[s]) end;login();SlashCmdList.DELTASIM('');E.navigate(1);S.Draw();mockDrain(60000)")
         vm.execute('''
@@ -810,7 +812,7 @@ clock=clock+86400;worn[16]=12590;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);settle
 assert(#kept()==2 and #columns()==2 and seen("DPS depuis le"));press("Avant le niveau 60");assert(#columns()==49 and seen("Le niveau moyen de tes pièces, niveau après niveau."));press("Depuis le niveau 60");assert(#columns()==2)
 press("Avant le niveau 60");E.face();E.face("past");S.Draw();assert(#columns()==2,"the page opens on the DPS")
 ''')
-    for token in ("HUNTER","PALADIN"):
+    for token in ("HUNTER","PALADIN","WARRIOR"):
         for mode in ("DPS","EP"):
             vm=display.session(token,first=True);vm.globals().mode=mode
             vm.execute(workshop.SETUP+workshop.CLASSES+OTHER+CLOCK+"gearT={};for s,id in pairs(DeltaSimPresets[1].gear) do gearT[s]=id end;local head=gearT[1];gearT[1]=nil;login()",name="way of a class")

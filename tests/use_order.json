@@ -2270,5 +2270,1188 @@
     ]
    }
   }
+ ],
+ "MAGE": [
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": 5.25,
+   "margin": 0.15,
+   "kept": 5.2,
+   "builds": {
+    "MAGE.arcane": [
+     4.23,
+     0.34
+    ],
+    "MAGE.arcaneFire": [
+     4.94,
+     0.36
+    ],
+    "MAGE.fire": [
+     2.99,
+     0.39
+    ],
+    "MAGE.frostfire": [
+     8.97,
+     0.37
+    ],
+    "MAGE.frost": [
+     5.44,
+     0.42
+    ],
+    "MAGE.frostMana": [
+     4.91,
+     0.37
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": 2.96,
+   "margin": 0.1,
+   "kept": 3.0,
+   "builds": {
+    "MAGE.arcane": [
+     2.53,
+     0.15
+    ],
+    "MAGE.arcaneFire": [
+     2.3,
+     0.17
+    ],
+    "MAGE.fire": [
+     2.43,
+     0.22
+    ],
+    "MAGE.frostfire": [
+     1.69,
+     0.27
+    ],
+    "MAGE.frost": [
+     4.09,
+     0.33
+    ],
+    "MAGE.frostMana": [
+     4.74,
+     0.33
+    ]
+   }
+  },
+  {
+   "id": 21473,
+   "name": "Eye of Moam",
+   "cost": 2.51,
+   "margin": 0.16,
+   "kept": 2.5,
+   "builds": {
+    "MAGE.arcane": [
+     5.28,
+     0.34
+    ],
+    "MAGE.arcaneFire": [
+     4.99,
+     0.29
+    ],
+    "MAGE.fire": [
+     2.97,
+     0.21
+    ],
+    "MAGE.frostfire": [
+     1.01,
+     0.77
+    ],
+    "MAGE.frost": [
+     0.44,
+     0.26
+    ],
+    "MAGE.frostMana": [
+     0.39,
+     0.26
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": 2.42,
+   "margin": 0.11,
+   "kept": 2.4,
+   "builds": {
+    "MAGE.arcane": [
+     0.85,
+     0.14
+    ],
+    "MAGE.arcaneFire": [
+     0.85,
+     0.16
+    ],
+    "MAGE.fire": [
+     1.79,
+     0.31
+    ],
+    "MAGE.frostfire": [
+     1.55,
+     0.29
+    ],
+    "MAGE.frost": [
+     4.47,
+     0.35
+    ],
+    "MAGE.frostMana": [
+     5.04,
+     0.35
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": 1.84,
+   "margin": 0.11,
+   "kept": 1.8,
+   "builds": {
+    "MAGE.arcane": [
+     3.78,
+     0.19
+    ],
+    "MAGE.arcaneFire": [
+     3.22,
+     0.23
+    ],
+    "MAGE.fire": [
+     2.13,
+     0.25
+    ],
+    "MAGE.frostfire": [
+     -0.34,
+     0.32
+    ],
+    "MAGE.frost": [
+     0.98,
+     0.3
+    ],
+    "MAGE.frostMana": [
+     1.26,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": 19339,
+   "name": "Mind Quickening Gem",
+   "cost": 1.13,
+   "margin": 0.41,
+   "kept": 1.1,
+   "builds": {
+    "MAGE.arcane": [
+     0.74,
+     1.31
+    ],
+    "MAGE.arcaneFire": [
+     4.17,
+     1.07
+    ],
+    "MAGE.fire": [
+     0.55,
+     1.08
+    ],
+    "MAGE.frostfire": [
+     -0.29,
+     0.94
+    ],
+    "MAGE.frost": [
+     0.21,
+     0.7
+    ],
+    "MAGE.frostMana": [
+     1.42,
+     0.8
+    ]
+   }
+  },
+  {
+   "id": 19959,
+   "name": "Hazza'rah's Charm of Magic",
+   "cost": 0.29,
+   "margin": 0.11,
+   "kept": 0.3,
+   "builds": {
+    "MAGE.arcane": [
+     0.85,
+     0.4
+    ],
+    "MAGE.arcaneFire": [
+     1.01,
+     0.45
+    ],
+    "MAGE.fire": [
+     -0.12,
+     0.2
+    ],
+    "MAGE.frostfire": [
+     0,
+     0
+    ],
+    "MAGE.frost": [
+     0,
+     0
+    ],
+    "MAGE.frostMana": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13968,
+   "name": "Eye of the Beast",
+   "cost": 0.51,
+   "margin": 0.3,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0.7,
+     0.85
+    ],
+    "MAGE.arcaneFire": [
+     2.05,
+     0.97
+    ],
+    "MAGE.fire": [
+     0.09,
+     0.94
+    ],
+    "MAGE.frostfire": [
+     0.19,
+     0.88
+    ],
+    "MAGE.frost": [
+     0,
+     0
+    ],
+    "MAGE.frostMana": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13965,
+   "name": "Blackhand's Breadth",
+   "cost": 0.2,
+   "margin": 0.24,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0.31,
+     0.53
+    ],
+    "MAGE.arcaneFire": [
+     1.43,
+     0.73
+    ],
+    "MAGE.fire": [
+     -1.38,
+     0.71
+    ],
+    "MAGE.frostfire": [
+     0.53,
+     0.7
+    ],
+    "MAGE.frost": [
+     0.18,
+     0.42
+    ],
+    "MAGE.frostMana": [
+     0.14,
+     0.42
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": 0.13,
+   "margin": 0.15,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0.2,
+     0.32
+    ],
+    "MAGE.arcaneFire": [
+     0.54,
+     0.39
+    ],
+    "MAGE.fire": [
+     -0.85,
+     0.33
+    ],
+    "MAGE.frostfire": [
+     0.68,
+     0.4
+    ],
+    "MAGE.frost": [
+     0.19,
+     0.36
+    ],
+    "MAGE.frostMana": [
+     0.0,
+     0.34
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": 0.06,
+   "margin": 0.11,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0.43,
+     0.29
+    ],
+    "MAGE.arcaneFire": [
+     0.42,
+     0.32
+    ],
+    "MAGE.fire": [
+     0.04,
+     0.21
+    ],
+    "MAGE.frostfire": [
+     0.02,
+     0.24
+    ],
+    "MAGE.frost": [
+     0.09,
+     0.25
+    ],
+    "MAGE.frostMana": [
+     -0.65,
+     0.34
+    ]
+   }
+  },
+  {
+   "id": 13171,
+   "name": "Smokey's Lighter",
+   "cost": 0.05,
+   "margin": 0.02,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0,
+     0
+    ],
+    "MAGE.arcaneFire": [
+     0.03,
+     0.04
+    ],
+    "MAGE.fire": [
+     0,
+     0
+    ],
+    "MAGE.frostfire": [
+     0,
+     0
+    ],
+    "MAGE.frost": [
+     0.14,
+     0.09
+    ],
+    "MAGE.frostMana": [
+     0.13,
+     0.08
+    ]
+   }
+  },
+  {
+   "id": 11905,
+   "name": "Linken's Boomerang",
+   "cost": 0.01,
+   "margin": 0.01,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0.02,
+     0.03
+    ],
+    "MAGE.arcaneFire": [
+     0.03,
+     0.03
+    ],
+    "MAGE.fire": [
+     0,
+     0
+    ],
+    "MAGE.frostfire": [
+     0,
+     0
+    ],
+    "MAGE.frost": [
+     0.01,
+     0.02
+    ],
+    "MAGE.frostMana": [
+     0.01,
+     0.02
+    ]
+   }
+  },
+  {
+   "id": 249469,
+   "name": "Frozen Heart of the Mountain",
+   "cost": 0.01,
+   "margin": 0.02,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0,
+     0
+    ],
+    "MAGE.arcaneFire": [
+     0,
+     0
+    ],
+    "MAGE.fire": [
+     0,
+     0
+    ],
+    "MAGE.frostfire": [
+     0,
+     0
+    ],
+    "MAGE.frost": [
+     0.03,
+     0.09
+    ],
+    "MAGE.frostMana": [
+     0.02,
+     0.09
+    ]
+   }
+  },
+  {
+   "id": 219345,
+   "name": "Infernal Lasso",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     0,
+     0
+    ],
+    "MAGE.arcaneFire": [
+     0,
+     0
+    ],
+    "MAGE.fire": [
+     0.01,
+     0.01
+    ],
+    "MAGE.frostfire": [
+     0.01,
+     0.01
+    ],
+    "MAGE.frost": [
+     0,
+     0
+    ],
+    "MAGE.frostMana": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 272439,
+   "name": "Serenity Field",
+   "cost": -0.24,
+   "margin": 0.11,
+   "kept": 0,
+   "builds": {
+    "MAGE.arcane": [
+     -0.22,
+     0.23
+    ],
+    "MAGE.arcaneFire": [
+     -0.05,
+     0.24
+    ],
+    "MAGE.fire": [
+     -0.09,
+     0.19
+    ],
+    "MAGE.frostfire": [
+     0.08,
+     0.16
+    ],
+    "MAGE.frost": [
+     -0.03,
+     0.24
+    ],
+    "MAGE.frostMana": [
+     -1.16,
+     0.42
+    ]
+   }
+  }
+ ],
+ "WARRIOR": [
+  {
+   "id": 23570,
+   "name": "Jom Gabbar",
+   "cost": 1.29,
+   "margin": 0.16,
+   "kept": 1.3,
+   "builds": {
+    "WARRIOR.arms": [
+     0.35,
+     0.27
+    ],
+    "WARRIOR.fury": [
+     1.76,
+     0.27
+    ],
+    "WARRIOR.fury2h": [
+     1.77,
+     0.3
+    ]
+   }
+  },
+  {
+   "id": 13171,
+   "name": "Smokey's Lighter",
+   "cost": 0.43,
+   "margin": 0.07,
+   "kept": 0.4,
+   "builds": {
+    "WARRIOR.arms": [
+     0.45,
+     0.12
+    ],
+    "WARRIOR.fury": [
+     0.4,
+     0.12
+    ],
+    "WARRIOR.fury2h": [
+     0.43,
+     0.12
+    ]
+   }
+  },
+  {
+   "id": 11905,
+   "name": "Linken's Boomerang",
+   "cost": 0.4,
+   "margin": 0.06,
+   "kept": 0.4,
+   "builds": {
+    "WARRIOR.arms": [
+     0.41,
+     0.1
+    ],
+    "WARRIOR.fury": [
+     0.39,
+     0.1
+    ],
+    "WARRIOR.fury2h": [
+     0.39,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": 19951,
+   "name": "Gri'lek's Charm of Might",
+   "cost": 0.84,
+   "margin": 0.68,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0.74,
+     1.09
+    ],
+    "WARRIOR.fury": [
+     0.95,
+     1.04
+    ],
+    "WARRIOR.fury2h": [
+     0.83,
+     1.37
+    ]
+   }
+  },
+  {
+   "id": 21180,
+   "name": "Earthstrike",
+   "cost": 0.65,
+   "margin": 0.11,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.39,
+     0.18
+    ],
+    "WARRIOR.fury": [
+     1.24,
+     0.18
+    ],
+    "WARRIOR.fury2h": [
+     1.11,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": 23041,
+   "name": "Slayer's Crest",
+   "cost": 0.61,
+   "margin": 0.1,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.36,
+     0.17
+    ],
+    "WARRIOR.fury": [
+     1.15,
+     0.17
+    ],
+    "WARRIOR.fury2h": [
+     1.03,
+     0.19
+    ]
+   }
+  },
+  {
+   "id": 274759,
+   "name": "Everlook Pathcarver",
+   "cost": 0.02,
+   "margin": 0.02,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0.02,
+     0.04
+    ],
+    "WARRIOR.fury2h": [
+     0.04,
+     0.05
+    ]
+   }
+  },
+  {
+   "id": 8348,
+   "name": "Helm of Fire",
+   "cost": 0.01,
+   "margin": 0.01,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0.02,
+     0.03
+    ]
+   }
+  },
+  {
+   "id": 10455,
+   "name": "Chained Essence of Eranikus",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13382,
+   "name": "Cannonball Runner",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13965,
+   "name": "Blackhand's Breadth",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 13968,
+   "name": "Eye of the Beast",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 18820,
+   "name": "Talisman of Ephemeral Power",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 19950,
+   "name": "Zandalarian Hero Charm",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 21473,
+   "name": "Eye of Moam",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 22678,
+   "name": "Talisman of Ascendance",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 23046,
+   "name": "The Restrained Essence of Sapphiron",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 219345,
+   "name": "Infernal Lasso",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 249469,
+   "name": "Frozen Heart of the Mountain",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 274609,
+   "name": "Serpentbane Crown",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 274760,
+   "name": "Everlook Delivery Bot",
+   "cost": 0.0,
+   "margin": 0.0,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0,
+     0
+    ],
+    "WARRIOR.fury": [
+     0,
+     0
+    ],
+    "WARRIOR.fury2h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": 270226,
+   "name": "Golden Banana",
+   "cost": -0.02,
+   "margin": 0.3,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.18,
+     0.35
+    ],
+    "WARRIOR.fury": [
+     -0.01,
+     0.66
+    ],
+    "WARRIOR.fury2h": [
+     0.13,
+     0.48
+    ]
+   }
+  },
+  {
+   "id": 249470,
+   "name": "Molten Heart of the Mountain",
+   "cost": -0.06,
+   "margin": 0.04,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.06,
+     0.07
+    ],
+    "WARRIOR.fury": [
+     -0.05,
+     0.07
+    ],
+    "WARRIOR.fury2h": [
+     -0.08,
+     0.07
+    ]
+   }
+  },
+  {
+   "id": 272438,
+   "name": "Weakness Analyzer",
+   "cost": -0.06,
+   "margin": 0.58,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     0.32,
+     0.84
+    ],
+    "WARRIOR.fury": [
+     -0.88,
+     1.05
+    ],
+    "WARRIOR.fury2h": [
+     0.39,
+     1.08
+    ]
+   }
+  },
+  {
+   "id": 280071,
+   "name": "Flamebreak Talisman",
+   "cost": -0.08,
+   "margin": 0.4,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.22,
+     0.52
+    ],
+    "WARRIOR.fury": [
+     0.01,
+     0.81
+    ],
+    "WARRIOR.fury2h": [
+     -0.05,
+     0.73
+    ]
+   }
+  },
+  {
+   "id": 14554,
+   "name": "Cloudkeeper Legplates",
+   "cost": -0.12,
+   "margin": 0.1,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.22,
+     0.15
+    ],
+    "WARRIOR.fury": [
+     -0.03,
+     0.17
+    ],
+    "WARRIOR.fury2h": [
+     -0.12,
+     0.18
+    ]
+   }
+  },
+  {
+   "id": 21670,
+   "name": "Badge of the Swarmguard",
+   "cost": -0.57,
+   "margin": 0.13,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -1.91,
+     0.24
+    ],
+    "WARRIOR.fury": [
+     0.45,
+     0.19
+    ],
+    "WARRIOR.fury2h": [
+     -0.25,
+     0.24
+    ]
+   }
+  },
+  {
+   "id": 6972,
+   "name": "Fire Hardened Hauberk",
+   "cost": -1.06,
+   "margin": 0.64,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -1.2,
+     1.0
+    ],
+    "WARRIOR.fury": [
+     -0.54,
+     0.97
+    ],
+    "WARRIOR.fury2h": [
+     -1.46,
+     1.34
+    ]
+   }
+  },
+  {
+   "id": 7133,
+   "name": "Brutal Hauberk",
+   "cost": -1.06,
+   "margin": 0.64,
+   "kept": 0,
+   "builds": {
+    "WARRIOR.arms": [
+     -1.2,
+     1.0
+    ],
+    "WARRIOR.fury": [
+     -0.54,
+     0.97
+    ],
+    "WARRIOR.fury2h": [
+     -1.46,
+     1.34
+    ]
+   }
+  },
+  {
+   "id": 19949,
+   "name": "Zandalarian Hero Medallion",
+   "cost": -0.31,
+   "margin": 0.07,
+   "kept": -0.3,
+   "builds": {
+    "WARRIOR.arms": [
+     -0.17,
+     0.11
+    ],
+    "WARRIOR.fury": [
+     -0.31,
+     0.13
+    ],
+    "WARRIOR.fury2h": [
+     -0.44,
+     0.13
+    ]
+   }
+  },
+  {
+   "id": 22954,
+   "name": "Kiss of the Spider",
+   "cost": -2.67,
+   "margin": 0.72,
+   "kept": -2.7,
+   "builds": {
+    "WARRIOR.arms": [
+     -3.1,
+     1.28
+    ],
+    "WARRIOR.fury": [
+     -1.25,
+     1.09
+    ],
+    "WARRIOR.fury2h": [
+     -3.65,
+     1.36
+    ]
+   }
+  }
  ]
 }

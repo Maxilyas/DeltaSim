@@ -86,6 +86,24 @@ def lua(x):
     if isinstance(x,bool):return 'true' if x else 'false'
     if isinstance(x,float) and x==int(x):x=int(x)
     return json.dumps(x,ensure_ascii=False)
+# Honor gear of the newest vendors has no other mark of its side than the rank in its name.
+RANKS={1:('Grand Marshal','Field Marshal','Marshal','Lieutenant Commander','Knight-Champion','Knight-Captain','Knight-Lieutenant','Sergeant Major','Master Sergeant','Highlander','Sentinel'),
+    2:('High Warlord','Warlord','General','Champion','Centurion','Legionnaire','Blood Guard','First Sergeant','Senior Sergeant','Outrider','Defiler','Scout')}
+def side(i):
+    """1 for the Alliance, 2 for the Horde, None when both sides can get it. A piece that binds when picked up belongs to the
+    side of every vendor and quest that gives it. The sets of the Paladin and of the Shaman are left alone: their quests date
+    from when each class belonged to one side, and both have the two today."""
+    if i.get('factionRestriction') or i.get('bindType')!=1:return i.get('factionRestriction')
+    if i.get('classAllowlist') and set(i['classAllowlist'])<={2,7}:return None
+    seen=set()
+    for source in i.get('sources',[]):
+        for kind,a in source.items():
+            if kind!='pvp':seen.add(a.get('faction') or 0)
+    if seen:return seen.pop() if len(seen)==1 and seen<={1,2} else None
+    if not i.get('sources'):return None
+    name=i['name'].removeprefix('Premier ')
+    for number,ranks in RANKS.items():
+        if any(name.startswith(rank+"'s ") for rank in ranks):return number
 def row(i,early):
     a=i['scalingOptions']['0']
     effects=i.get('itemEffects',[])
@@ -98,7 +116,7 @@ def row(i,early):
         stats=numbers(a.get('stats',{}),i.get('pseudoStats',{})),
         wt=WEAPONS.get(i.get('weaponType')),hand=i.get('handType'),ranged=i.get('rangedWeaponType'),speed=i.get('weaponSpeed'),
         low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),reduced=a.get('reducedCasterWeaponDamage'),
-        unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),faction=i.get('factionRestriction'))
+        unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),faction=side(i))
     stated=not any('Stealth' not in v.get('buffName','') for v in effects)
     known=bool(effects or a.get('weaponSkills') or a.get('mobTypeStats') or a.get('areaStats'))
     if early:return out|dict(leveling=True,effects=known)

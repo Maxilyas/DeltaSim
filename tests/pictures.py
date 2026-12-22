@@ -1,6 +1,6 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role]
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role] [mage]
     python tests/pictures.py classes [MAGE ...] [27 ...]     three sheets for each class without fights and each level
 
 --english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
@@ -162,8 +162,17 @@ S.essential.face("past")''');show(vm,"niveau-27-progression");vm.execute("GetAve
 
 def tour():
     vm=display.session(first=True);vm.globals().mockTour=True
-    vm.execute(client()+display.ROGUE_LOGIN+'SlashCmdList.DELTASIM("");mockDrain(60000);for i=1,2 do press(DeltaSim.texts["tour.next"]) end')
+    vm.execute(client()+display.ROGUE_LOGIN+'''SlashCmdList.DELTASIM("");mockDrain(60000)
+for i=1,2 do
+ for _,c in pairs(DeltaSim.tour.words()) do if c.k=="hit" and c.tip==DeltaSim.texts["tour.next"] then c.fn("LeftButton");break end end
+ DeltaSim.Draw()
+end''')
     show(vm,"visite")
+    # Its words have a window of their own, over the character (renderTour in Widgets.lua).
+    from PIL import Image
+    ui.draw(None,PREFIX+"visite-mots",commands=[c for c in vm.eval("DeltaSim.tour.words()").values()],dims=tuple(vm.eval("DeltaSim.tour.size").values()),scale=2)
+    page,words=(Image.open("apercus/%s.png"%(PREFIX+n)) for n in ("visite","visite-mots"))
+    page.paste(words,(60,260));page.save("apercus/%svisite.png"%PREFIX)
 
 def small():
     """The windows that open by themselves: a reward, a loot roll, pieces that became wearable."""
@@ -206,6 +215,18 @@ def role():
     vm=classes.session("DRUID",27)
     vm.execute(client()+"begin();E.navigate(3)");show(vm,"role")
 
+def mage():
+    """A level 60 Mage in its three roles: the pages that a class which fights with spells does not share with the others."""
+    import classes
+    for role in ("frost","fire","arcane"):
+        vm=classes.session("MAGE",60)
+        vm.execute(client()+'''
+start();S.state.talentString=learn("%s",60);dress(60);reread();open()
+S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=200;W=S.workshop
+function calm() S.Draw();mockDrain(400000);S.Draw() end'''%role)
+        for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("preparation",'E.lab("prep")'),("habitudes",'E.lab("target")')):
+            vm.execute(code+";calm()");show(vm,"mage-%s-%s"%(role,name))
+
 def of_class(token,level):
     """One sheet of four pages for a class that has no engine: the bags, a slot, the places, the role. Then two more."""
     import classes
@@ -247,7 +268,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","role")
+PARTS=("sixty","others","low","tour","small","world","role","mage")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
@@ -264,12 +285,14 @@ MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",126
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
 def publish(start):
-    """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en."""
+    """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
+    page shows stays in apercus."""
     from pathlib import Path
     from PIL import Image
+    shown="".join(p.read_text(encoding="utf8") for p in [Path("README.md"),*Path("docs").glob("*.md")])
     for name,(target,width) in MEDIA.items():
         drawn=Path("apercus/%s.png"%(PREFIX+name))
-        if not drawn.exists() or drawn.stat().st_mtime<start:continue
+        if not drawn.exists() or drawn.stat().st_mtime<start or "media/"+("en/" if PREFIX else "")+target not in shown:continue
         img=Image.open(drawn).convert("RGB")
         if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
         folder=Path("docs/media/en" if PREFIX else "docs/media");folder.mkdir(exist_ok=True)

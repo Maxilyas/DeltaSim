@@ -11,7 +11,7 @@ env=dict(os.environ,GOROOT=str(ref/'go'),GOPATH=str(ref),GOCACHE=str(ref/'gobuil
 env['PATH']=os.pathsep.join([str(ref/'bin'),str(ref/'go/bin'),env['PATH']])
 env['PYTHONPATH']=os.pathsep.join([str(ref/'lib'),str(ref/'proto'),*filter(None,[os.getenv('PYTHONPATH')])])
 env.pop('PYTHONOPTIMIZE',None)
-for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS'):
+for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS','RS_READY','RS_HABITS','RS_PIECES','RS_TALENTS','RS_SETS','RS_WEAR','RS_CASE','RS_TRACE','RS_OUT','RS_SWAPS','RS_EFFECTS'):
     env.pop(name,None)
 def run(*args,cwd=root,read=False,**options):
     return subprocess.run(args,cwd=cwd,env={**env,**options},check=True,encoding="utf-8",stdout=subprocess.PIPE if read else None,timeout=2400).stdout
@@ -42,7 +42,7 @@ def check():
     if new!=local:
         git('fetch','--no-tags','--depth=100','--filter=blob:none',public,'refs/heads/master')
         new=git("rev-parse","FETCH_HEAD")
-        changes=git('diff','--name-only',local,new,'--','assets/database/db.json','ui/sim/constants/other.ts','ui/specs/rogue','ui/specs/hunter/dps','ui/specs/paladin/retribution','ui/sim/talents/trees/rogue.json','ui/sim/talents/trees/hunter.json','ui/sim/talents/trees/paladin.json','sim/hunter','sim/paladin','sim/rogue','sim/common','sim/core','sim/encounters','proto','go.mod','go.sum')
+        changes=git('diff','--name-only',local,new,'--','assets/database/db.json','ui/sim/constants/other.ts','ui/specs/rogue','ui/specs/hunter/dps','ui/specs/paladin','ui/sim/talents/trees/rogue.json','ui/sim/talents/trees/hunter.json','ui/sim/talents/trees/paladin.json','sim/hunter','sim/paladin','sim/rogue','sim/common','sim/core','sim/encounters','proto','go.mod','go.sum')
         print(new,git("log","-1","--format=%cs %s",new))
         print(changes or 'Pas de différence pertinente.')
         (ref/'pending-diff.txt').write_text(new+'\n'+changes+'\n',encoding='utf8')
@@ -50,7 +50,7 @@ def build(sha):
     if not re.fullmatch('[0-9a-f]{40}',sha) or git('rev-parse',sha)!=sha:raise ValueError("Use a fetched revision")
     if git("status","--porcelain","--untracked-files=no"):raise ValueError('Tracked files in the reference repository have local changes')
     if git('rev-parse','HEAD')!=sha:git("switch","--detach",sha)
-    for filename in ['effects_test.go','reference_test.go']:
+    for filename in ['effects_test.go','reference_test.go','poison_test.go']:
         path=src/'sim/rogue'/filename
         if git('ls-files','--','sim/rogue/'+filename):raise ValueError('Test name collision')
         shutil.copyfile(root/'tools'/filename,path)
@@ -67,18 +67,33 @@ def build(sha):
     phase('tools/releases.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
+    run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
     for targets,variation in [('1,2,3,4,5,8',''),('','5')]:
         run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,
             RS_TRIALS='1000',RS_TARGETS=targets,RS_VARIATION=variation)
+    sys.path.insert(0,str(root/'tests'));import casters
+    for token,(name,_) in casters.CLASSES.items():
+        for more in ({},{'RS_VARIATION':'5'},{'RS_TARGETS':'1,2,3,4,5,8'},{'RS_SWAPS':casters.swaps(token)}):
+            run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/caster_bench.go',name,cwd=src,RS_TRIALS='4000',**more)
+    # The Warrior: his cases, then the plain statistics of his sets, which his module reads.
+    for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='1,2,3,4,5,8'),dict(RS_HABITS='1'),dict(RS_PIECES='1'),dict(RS_TALENTS='1'),dict(RS_SETS='1')):
+        run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/warrior_bench.go',cwd=src,RS_TRIALS='5000',**settings)
+    phase('tools/warrior_rotation.py')
     phase('tools/gear_modules.py')
+    # Then every piece that he can wear, one at a time, with a bench built once.
+    bench=ref/'bin/warrior_bench.exe';bench.parent.mkdir(exist_ok=True)
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/warrior_bench.go',cwd=src)
+    for old in (ref/'wear').glob('*.json'):old.unlink()
+    env['WARRIOR_BENCH']=str(bench);phase('tools/warrior_wear.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/area_bench.go',cwd=src,RS_TRIALS='1000')
     for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_c3',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
         print('WoWSims',key,n,flush=True)
         go('Reference',RS_N=str(n),RS_RAID=key)
+    go('Poisons',RS_N='4000')
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','WarriorRotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tools/caster_bench.go',root/'tools/warrior_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -94,6 +109,7 @@ def package():
     phase('tools/releases.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
+    run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
     phase('tools/gear.py')
     phase('tools/gear_modules.py')
     phase('tests/data_check.py')
@@ -101,13 +117,14 @@ def package():
     phase('tests/pets.py','--save')
     phase('tests/multi_check.py','--save')
     phase('tests/varied_check.py','--save')
+    phase('tests/warrior_check.py','--strict')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
     finish(local=True)
 
 def release(local=False):
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied'):
+    for name in ('combat','pet','multi','varied','mage','mage_varied','mage_multi','mage_gear','warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')]):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         if not rows or any(row['Revision']!=pinned() for row in rows):
             raise ValueError('Different WoWSims revision in '+name+'_refs.json')
@@ -117,6 +134,7 @@ def release(local=False):
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
     jobs.append(('tests/biomes.py','1000','--save'))
+    jobs.append(('tests/warrior_check.py','--strict'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

@@ -163,7 +163,7 @@ def tooltip(name,color,native,lines,scale=2):
 
 # The client writes up to 16 % wider than the preview font, measured on a player's screenshot.
 GAME=1.16
-SKINS=('skin1','skin2','skin3','skin4','skin5','skin6','skin7')
+SKINS=('skin1','skin2','skin3','skin4','skin5','skin6','skin7','glow')
 def skin(img,v,scale,cache={}):
     """One piece of a texture, cut, repeated and tinted like the client does."""
     from PIL import Image
@@ -205,6 +205,14 @@ def layout():
     for v in cmd:
         assert v.x>=-.01 and v.y>=-.01 and v.x+v.w<=wide+.01 and v.y+v.h<=high+.01,(v.k,v.text,v.x,v.y)
     return cmd
+def stacking():
+    """The kinds of drawing from the lowest to the highest, read in the table of Widgets.lua."""
+    import re
+    ranks=dict(BACKGROUND=0,BORDER=1,ARTWORK=2,OVERLAY=3)
+    table=re.search(r'^local layers=\{(.*?)^S\.layers=layers',read('DeltaSim/Widgets.lua'),re.S|re.M)[1]
+    found=[(ranks[layer],int(sub),k) for k,layer,sub in re.findall(r'(\w+)=\{"([A-Z]+)",(-?\d+)\}',table)]
+    assert len(found)==16 and len({f[:2] for f in found})==16,found
+    return [k for _,_,k in sorted(found)]
 def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=False,ground=None):
     """Draws a window like the client does. Every text must fit its box, and no text may cover another.
     dry only checks that, without painting anything."""
@@ -216,7 +224,8 @@ def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=F
     dims=dims or (tuple(s.rollSize.values()) if roll else tuple(s.extent()))
     img=ground.copy() if ground else Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622');p=ImageDraw.Draw(img)
     if commands is None:commands=list(s.rollLayout(s.loot.active).values()) if roll else layout()
-    order=['skin1','skin2','skin3','fill','art','skin4','edge','skin5','model','icon','decal','badge','mini','skin6','skin7','label','input','hit']
+    # The layers of the client, as Widgets.lua gives them: a picture that stacks them another way hides a mistake.
+    order=stacking()+['model','label','input','hit']
     written=[]
     for v in sorted(commands,key=lambda v:order.index(v.k)):
         x,y,w,h=v.x,v.y,v.w,v.h
@@ -246,7 +255,7 @@ def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=F
                 write_runs(img,p,(x+w*side)*scale-side*run_width(p,runs,face,scale),top+j*tall,runs,face,scale,v.shadow)
         elif dry:continue
         elif v.k in SKINS:skin(img,v,scale)
-        elif v.k in ("fill","edge","badge"):p.rectangle((round(x*scale),round(y*scale),round((x+w)*scale)-1,round((y+h)*scale)-1),'#'+v.color)
+        elif v.k in ("under","fill","edge","badge"):p.rectangle((round(x*scale),round(y*scale),round((x+w)*scale)-1,round((y+h)*scale)-1),'#'+v.color)
         elif v.k in ('art','model','decal'):
             f='DeltaSim/Art/'+(v.asset or 'native_hero')+'.tga'
             tex=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA').resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.LANCZOS)

@@ -1,4 +1,4 @@
-"""C3. Check damage by source and active cooldowns before comparing total DPS."""
+"""Fourteen effects of pieces, one by one. Check damage by source and active cooldowns before comparing total DPS."""
 import argparse,json
 from pathlib import Path
 from check import runtime

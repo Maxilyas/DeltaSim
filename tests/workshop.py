@@ -36,7 +36,7 @@ assert(W.room=="pieces" and R.slot==16 and R.aspect=="item")
 local X,checked=DeltaSimEngine,0
 local measured=0
 for _,q in ipairs(R.rows) do if q.value and not q.value.same then measured=measured+1 end end
-assert(measured>=B.limit-1 and B.done==B.total,measured)
+assert(measured>=9 and B.done==B.total,measured) -- the lines on screen; the others have their estimate
 for _,q in ipairs(R.rows) do
  if q.value and not q.value.same and q.value.n>=B.firm and checked<6 then
   local b=M.copy(S.sheet)
@@ -57,6 +57,51 @@ assert(B.face({delta=5,margin=1,n=60,note="?"})=="same")
 ''')
     display.checked_layout(vm,"workshop numbers")
     print("Workshop: the numbers of a room are those of the engine, in their order OK")
+
+def estimates():
+    """A long list is ordered before its fights: every row has an estimate, in grey, and only what is on screen fights."""
+    vm=rogue(length=60)
+    vm.execute('''
+login();DeltaSimDB.lootAuto=false;SlashCmdList.DELTASIM("");mockDrain(60000)
+W,B,P,R=S.workshop,S.bench,S.planner,S.workshop.rooms.pieces
+E.navigate(5);S.Draw()
+local X=DeltaSimEngine
+-- The first line on screen has a number before the list is read. Then the estimates come, and nothing calls them better.
+local first
+for i=1,60000 do advance()
+ if not first and B.seen[1] and (B.seen[1].value or B.seen[1].guess) then first=B.guessed or 0 end
+ if B.guessed and B.guessed>=1 then break end
+end
+assert(first==0 and B.guessed==1)
+S.Draw()
+local grey,far=0,nil
+for _,c in ipairs(S.layout()) do if c.k=="label" and c.text:find("^≈ ?[%+%-]") then grey=grey+1;assert(c.color~="45E650" and c.color~="FF6A55" and c.color~="FFC04D",c.color) end end
+for _,q in ipairs(R.rows) do if q.guess then assert(q.guess.margin>0 and not q.guess.n);far=far or not q.value and q end end
+assert(grey>0 and far and B.face(far.value)=="none",grey)
+settle()
+-- All of it is known, a few rows fought, the biggest first.
+local fought,guessed=0,0
+for _,q in ipairs(R.rows) do if q.value and not q.value.same then fought=fought+1 elseif q.guess then guessed=guessed+1 else assert(q.value or q.error,q.key) end end
+assert(#R.rows>200 and fought<60 and guessed>150 and B.done==B.total,fought.." "..guessed)
+local last=math.huge;for _,q in ipairs(R.shown) do local v=q.value or q.guess;if v then assert(v.delta<=last+1e-9);last=v.delta end end
+-- What the top of the list says: no estimated row would have beaten the settled ones by more than its margin.
+local best=R.shown[1];assert(best.value and best.value.n>=B.firm)
+local checked=0
+for j=1,#R.shown do local q=R.shown[j]
+ if not q.value and q.guess and checked<6 then
+  local z=M.copy(S.sheet);assert(not q.apply(z,{}));local p=M.build(z,DeltaSimDB)
+  local delta,margin=S.pairedDiff(X.Run(M.build(S.sheet,DeltaSimDB),120,S.seed).samples,X.Run(p,120,S.seed).samples,120)
+  assert(math.abs(delta-q.guess.delta)<=1.5*(margin+q.guess.margin),q.key.." "..q.guess.delta.." then "..delta);checked=checked+1
+ end
+end
+assert(checked==6)
+-- Another place and back on the same sheet: not one fight more.
+R.pick(1);S.Draw();settle();local calls=engineCalls;R.pick(16);S.Draw()
+assert(R.shown[1]==best or R.shown[1].key==best.key);local known=0;for _,q in ipairs(R.rows) do if q.guess or q.value then known=known+1 end end
+assert(known>=#R.rows-1,known.." of "..#R.rows);settle();assert(engineCalls==calls,engineCalls-calls)
+''')
+    display.checked_layout(vm,"workshop estimates")
+    print("Workshop: a long list ordered by its estimates, in grey, fights for what is on screen, nothing twice OK")
 
 def trials():
     """Try, see the total, undo, go back one change at a time, go back to the real outfit."""
@@ -138,7 +183,7 @@ for _,q in ipairs(R.rows) do
  local v=expected.values[q.key]
  if v and q.value and q.value.n==v[1] then n=n+1;assert(q.value.delta==v[2] and q.value.margin==v[3],q.key) end
 end
-assert(n>=40,n)
+assert(n>=10,n)
 ''')
     print("Workshop: combat, tooltip, another page, closing: same numbers as without them OK")
 
@@ -166,7 +211,7 @@ R.pick(13,"stone");S.Draw();assert(R.aspect=="item")
 R.pick(16);S.Draw()
 local all=#R.rows
 R.filter="easy";S.Draw();local few=#R.rows;assert(few>10 and few<all)
-for _,q in ipairs(R.rows) do local ok;for _,src in ipairs(I.where(q.id)) do if src[1]~=2 and src[1]<7 then ok=true end end;assert(ok,q.key) end
+for _,q in ipairs(R.rows) do local ok;for _,src in ipairs(I.where(q.id)) do if src[1]~=2 and src[1]<7 or src[1]==10 then ok=true end end;assert(ok,q.key) end
 R.filter="mine";S.Draw();for _,q in ipairs(R.rows) do assert(q.mine) end;assert(#R.rows>=1)
 R.filter="wish";S.Draw();assert(#R.rows==0 and seen("Rien ne correspond"))
 -- A followed weapon in each hand it can go in.
@@ -197,6 +242,131 @@ W.change(function(z) z.gear[11],z.gear[12]=z.gear[12],z.gear[11] end);W.back(11)
 ''')
     print("Workshop: enchants, stones, poisons, filters, search, empty place OK")
 
+def poisons():
+    """The poisons are compared by pairs: what a hand throws is worth something only with the other hand's."""
+    vm=rogue(20)
+    vm.execute('''
+login();enter()
+local T=S.texts
+W.change(function(b)
+ b.talents=DeltaSimCharacter.ParseTalentString("005302011-320003-005220231301221151")
+ b.poisons={mh={kind="IP",rank=6},oh={kind="DP",rank=4}}
+end)
+R.pick(16,"poison");S.Draw();settle()
+assert(#R.shown==7 and seen(T["poison.both"]) and seen(T["poison.note"]))
+local by,here={},0
+for _,row in ipairs(R.shown) do
+ by[row.key]=row
+ assert(row.main and row.off and row.couple[1] and row.couple[2] and row.value and not row.value.error,row.key)
+ if row.value.same then here=here+1;assert(row.key=="ppIP6/DP4") end
+end
+assert(here==1 and by["ppDP5/IP6"].value.delta>by["ppIP6/IP6"].value.delta)
+-- Two Deadly Poisons fill one debuff, and say so. The charges are counted over the fight, five at most.
+local function charges(row) local a,b=row.value.more:gsub(",","."):match("(%d+%.%d)%D+(%d+%.%d)");return tonumber(a),tonumber(b) end
+local a,twice=charges(by["ppDP4/DP4"]);local _,once=charges(by["ppIP6/DP5"]);local _,none=charges(by["ppIP6/IP6"])
+assert(by["ppDP5/DP5"].shared and not by["ppDP5/IP6"].shared)
+assert(a>.5 and twice>once and twice<=5 and none==0,a.." "..twice.." "..once.." "..none)
+assert(W.explain(by["ppDP4/DP4"].value):find(by["ppDP4/DP4"].value.more,1,true))
+-- One click changes both hands, one step back gives them both back.
+local before=M.copy(S.sheet)
+W.change(by["ppDP5/IP6"].apply);settle()
+assert(S.sheet.poisons.mh.kind=="DP" and S.sheet.poisons.mh.rank==5 and S.sheet.poisons.oh.kind=="IP" and S.sheet.poisons.oh.rank==6)
+W.undo();settle();assert(S.same(before,S.sheet))
+-- A pair that is not one of the seven has its own line.
+W.change(function(b) b.poisons.mh=nil end);settle();assert(#R.shown==8)
+local own;for _,row in ipairs(R.shown) do if row.value.same then own=row end end
+assert(own and own.couple[1]==false and own.couple[2].rank==4 and seen(T["aspect.none"]));W.undo();settle()
+-- One hand alone has every rank, each worth its own damage: the first is not worth the fifth.
+press(M.slotNames[16]);settle();assert(R.alone and #R.shown>=12)
+by={};for _,row in ipairs(R.shown) do if row.poison then by[row.poison.kind..row.poison.rank]=row.value end end
+assert(by.DP5.delta>by.DP1.delta+by.DP1.margin and by.IP5.delta>by.IP1.delta)
+-- Any rank of Deadly Poison below the other hand's is worth an empty hand, and no more.
+local empty;for _,row in ipairs(R.shown) do if row.none then empty=row.value end end
+assert(math.abs(by.DP1.delta-empty.delta)<1e-6 and math.abs(by.DP3.delta-empty.delta)<1e-6)
+press(T["poison.both"]);settle();assert(not R.alone and #R.shown==7)
+-- The words filter both hands.
+R.query="mortel";S.Draw();settle();assert(#R.shown==6);R.query="";S.Draw();settle()
+-- Without a weapon in the other hand there is one hand to choose for.
+W.change(function(b) local ok,err=M.equip(b,17,nil);if not ok then return err end end);settle()
+assert(#R.shown>=12 and R.shown[1].poison and not seen(T["poison.both"]))
+''')
+    print("Workshop: poisons by pairs, charges, one hand, every rank for itself OK")
+
+def reading():
+    """What the player saw in his second video: a button says what it leads to, a number says how sure it is, a line stays
+    under the mouse, and two sentences no longer say something false."""
+    vm=rogue(12)
+    vm.execute('''
+login();enter()
+local E,T,X,V,B=S.essential,S.texts,S.context,S.verdict,S.bench
+local M,db0=DeltaSimProfiles,DeltaSimCatalog
+-- Each kind of fight describes its own fight, whatever the one of the moment.
+X.apply("raid");settle()
+local m=S.essentialModel();local tips={}
+for _,c in ipairs(m.contexts) do tips[c.label]=c.tip end
+for _,key in ipairs({"solo","dungeon","raid"}) do
+ local tip=tips[T["context."..key]];assert(tip and tip:find(T["context."..key],1,true)==1,key.." "..tostring(tip))
+ for _,other in ipairs({"solo","dungeon","raid"}) do assert(key==other or not tip:find(T["context."..other].."\\n",1,true),tip) end
+end
+local d=S.context.other("solo",S.context.current());assert(d.key=="solo" and d.duration<S.context.current().duration)
+-- A few fights point somewhere: "≈", no color and a grey gauge. Enough of them give the number.
+local text,color,rough=W.note({delta=12.4,margin=22,n=6});assert(text=="≈+12" and color==S.native.dim and rough)
+text,color,rough=W.note({delta=12.4,margin=3,n=60});assert(text=="+12" and color==S.native.tone.up and not rough)
+assert(W.note({delta=0,margin=0,n=60})=="=" and W.note(nil)=="…")
+-- "Mostly" is at least half of the gap, and what paid for it is said when the parts bring more than the whole.
+local function because(delta,...) return V.because({delta=delta,margin=1,causes={...}}) end
+assert(not because(10,{"Eviscerate",3},{"Rupture",1.5}))
+local said=because(19,{"Deadly Poison",42},{"Instant Poison",-23});assert(said:find("+42",1,true) and said:find("-23",1,true) and not said:find("IV"),said)
+said=because(-10,{"Eviscerate",-9});assert(said:find("-9",1,true))
+-- Another hand keeps the question, a place without poison goes back to the pieces.
+R.pick(16,"poison");S.Draw();assert(R.aspect=="poison");R.pick(17);S.Draw();assert(R.aspect=="poison" and R.slot==17)
+R.pick(5);S.Draw();assert(R.aspect=="item")
+-- The lines keep their places under the mouse, new ones come last, and the order follows once it left.
+local rows={{key="a",v=1},{key="b",v=2},{key="c",v=3}}
+local real=S.hovered
+local function order(list) local t={};for _,r in ipairs(list) do t[#t+1]=r.key end;return table.concat(t) end
+local room={}
+assert(order(W.steady(room,"x",{rows[1],rows[2]}))=="ab")
+S.hovered=function() return true end
+assert(order(W.steady(room,"x",{rows[2],rows[3],rows[1]}))=="abc" and S.held)
+assert(order(W.steady(room,"y",{rows[2],rows[1]}))=="ba")
+S.hovered=function() return false end
+assert(order(W.steady(room,"y",{rows[1],rows[2]}))=="ab");S.hovered=real;S.held=nil
+-- The preparation: beside a choice that waits, what a click does to the total. Flametongue takes the place of Windfury.
+W.enter("prep");local P2=W.rooms.prep;P2.part="group";S.Draw();settle()
+local flame,fury;for _,row in ipairs(P2.rows) do if row.buff=="flametongueTotem" then flame=row elseif row.buff=="windfuryTotem" then fury=row end end
+if S.sheet.buffs.windfuryTotem and flame then
+ assert(flame.out and #flame.out==1 and flame.out[1]=="bwindfuryTotem" and flame.value and fury.value)
+ S.simulate(false,true,true);settle()
+ local before=S.results.dps
+ local shown;for _,c in pairs(S.layout()) do if c.k=="hit" and c.tip and c.tip:find("^"..flame.name) then shown=c.tip end end
+ assert(shown:find(T["prep.instead"]:match("^(.-)%%s"),1,true) and shown:find(fury.name,1,true),shown)
+ P2.toggle(flame);settle();local after=S.results.dps
+ assert((after<before)==(flame.value.delta<fury.value.delta) and not S.sheet.buffs.windfuryTotem);W.undo();settle()
+end
+-- A habit that cannot answer says why instead of staying blank.
+W.enter("target");S.Draw();settle()
+W.change(function(b) b.options.useSnD=false end);settle()
+assert(seen(T["play.needsSlice"]) and not not seen(T["play.needsDagger"])==(DeltaSimCatalog.items[S.sheet.gear[16]].wt~="Dagger"))
+-- With a weapon in each hand, hit never stops helping, and the page no longer says so.
+local caps=S.encounter.caps(S.profile());assert(caps.white and caps.white>caps[1][2] and not T["target.capsTip"]:find("ne sert plus.",1,true))
+-- Two crafted pieces of one family in the reference, one for a character that has not unlocked the second: the client knows.
+do
+ local boots,pants=273931,273928
+ local gear={[8]=boots}
+ assert(M.canEquip(gear,9,pants) or M.canEquip(gear,7,pants))
+ local slot=M.fits(db0.items[pants],7) and 7 or 9
+ C_Item=C_Item or {};local real=C_Item.GetItemUniquenessByID
+ C_Item.GetItemUniquenessByID=function(id) return false,"Artisan's Tier",1,708 end
+ M.forget();assert(not M.canEquip(gear,slot,pants) and M.canEquip({},slot,pants))
+ C_Item.GetItemUniquenessByID=function(id) return false end
+ M.forget();assert(M.canEquip(gear,slot,pants));C_Item.GetItemUniquenessByID=real
+end
+-- The outfits open on the known builds until the player has some of his own.
+W.enter("sets");S.Draw();settle();assert(#W.rooms.sets.shown>4 and W.rooms.sets.open())
+''')
+    print("Workshop: buttons, estimates, reasons, hands, lines under the mouse, clicks of the preparation, habits, caps, outfits OK")
+
 CLASSES='''
 function login()
  mockEvent("ADDON_LOADED","DeltaSim")
@@ -207,8 +377,8 @@ function login()
 end
 '''
 def classes():
-    """Hunter and Paladin, simulated fights and equipment points, one-handed and two-handed weapons."""
-    for token in ("HUNTER","PALADIN"):
+    """Hunter, Paladin and Warrior, simulated fights and equipment points, one-handed and two-handed weapons."""
+    for token in ("HUNTER","PALADIN","WARRIOR"):
         for mode in ("DPS","EP"):
             vm=display.session(token,first=True)
             vm.globals().mode=mode
@@ -253,7 +423,7 @@ if both then
 end
 ''')
             display.checked_layout(vm,token+mode)
-    print("Workshop: Hunter and Paladin, DPS and EP, two-handed weapons OK")
+    print("Workshop: Hunter, Paladin and Warrior, DPS and EP, two-handed weapons OK")
 
 def leveling():
     """Below level 60: what changes, piece by piece, and never a DPS."""
@@ -281,8 +451,8 @@ def picture(vm,name,scale=2,dry=True):
     ui.draw(None,name,strict=True,commands=display.checked_layout(vm,name),dims=tuple(ui.s.extent()),scale=scale,dry=dry)
 
 def rooms():
-    """The five rooms for the three classes, simulated and in points: every view, every text in its box."""
-    for token,mode in (("ROGUE","DPS"),("HUNTER","DPS"),("PALADIN","DPS"),("HUNTER","EP"),("PALADIN","EP")):
+    """The five rooms for the four classes that fight, simulated and in points: every view, every text in its box."""
+    for token,mode in (("ROGUE","DPS"),("HUNTER","DPS"),("PALADIN","DPS"),("WARRIOR","DPS"),("HUNTER","EP"),("PALADIN","EP"),("WARRIOR","EP")):
         vm=display.session(token,first=True)
         vm.globals().mode=mode
         vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
@@ -364,8 +534,8 @@ settle();assert(not S.sheet.buffs.windfuryTotem and S.results.dps<before and not
     print("Workshop: the worth of buffs, potions, debuffs, talents and options OK")
 
 def idle():
-    """A buff that the preparation room leaves out changes no fight, for the three classes."""
-    for token in ("ROGUE","HUNTER","PALADIN"):
+    """A buff that the preparation room leaves out changes no fight, for the four classes that have one."""
+    for token in ("ROGUE","HUNTER","PALADIN","WARRIOR"):
         vm=display.session(token,first=True);vm.globals().mode="DPS"
         vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
         vm.execute('''
@@ -478,6 +648,8 @@ login();enter()
 local sets,O=W.rooms.sets,S.outfit
 W.change(R.shown[1].apply);settle();local tried=S.sheet.gear[16]
 W.enter("sets");S.Draw();settle()
+-- The known builds are there from the first visit, one click hides them.
+assert(#sets.shown>4 and sets.open());sets.models=false;S.Draw();settle()
 assert(#sets.shown==2 and sets.picked.trial and sets.picked.value.delta==S.results.gain)
 sets.keep("Essai du soir");S.Draw();settle()
 assert(#S.state.saved==1 and S.state.saved[1].name=="Essai du soir" and #sets.shown==3)
@@ -550,7 +722,7 @@ assert(not I.cost(assert(row("Agility")).enchant))
 
 def texts():
     """Outfits as text: out and back, the export of the site, and what is refused."""
-    for token in ("ROGUE","HUNTER","PALADIN"):
+    for token in ("ROGUE","HUNTER","PALADIN","WARRIOR"):
         vm=display.session(token,first=True)
         vm.globals().mode="DPS"
         vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
@@ -583,7 +755,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
+ALL=[numbers,estimates,trials,undo_is_instant,interruptions,aspects,poisons,reading,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

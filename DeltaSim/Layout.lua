@@ -36,7 +36,7 @@ function S.layout(recovering)
   local v=S.essentialModel(recovering)
   if v then
    local X,Y=S.essentialView(ui,v)
-   if S.tour.step and not recovering then S.tour.draw(ui,out,X,Y,S.dock.active()) end
+   if S.tour.step and not recovering then S.tour.draw(ui,out,X,Y) end
   end
  end)
 end
