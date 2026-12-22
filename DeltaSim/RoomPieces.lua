@@ -100,7 +100,7 @@ function builders.item(b,slot)
  for id,i in pairs(db.items) do
   if M.fits(i,slot) and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side)
      and (R.filter~="easy" or easy(id)) and (R.filter~="wish" or I.has(id))
-     and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
+     and (S.facts.low() and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) or not S.facts.low() and not i.leveling) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
    if i.suffix then
     -- One suffix per piece, the best on paper. The others wait behind « Suffixe » once it is tried.
     local best,top
@@ -148,7 +148,9 @@ function builders.enchant(b,slot)
  for _,e in ipairs(db.enchants) do
   if not seen[e.id] and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),e.id) then
    seen[e.id]=true
-   rows[#rows+1]={key=slot.."e"..e.id,enchant=e,order=(e.proc or e.flat or next(e.stats or {})) and 1 or 0,apply=function(sheet) sheet.ench[slot]=e.id end}
+   -- For a role, what counts for it comes first.
+   local worth=S.engine and ((e.proc or e.flat or next(e.stats or {})) and 1 or 0) or P.priority({id=0,info={stats=e.stats or {}}},{},slot)
+   rows[#rows+1]={key=slot.."e"..e.id,enchant=e,order=worth,apply=function(sheet) sheet.ench[slot]=e.id end}
   end
  end
  rows[#rows+1]={key=slot.."e0",none=true,order=-1,apply=function(sheet) sheet.ench[slot]=nil end}

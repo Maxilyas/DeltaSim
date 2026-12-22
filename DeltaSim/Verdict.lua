@@ -41,7 +41,10 @@ function V.row(r,row,env)
   -- A stat score has no fight sample, so it carries no margin.
   v.base,v.value=r.score,row.score
   v.direction=row.delta>0 and "gain" or row.delta<0 and "loss" or "equal"
-  if row.note then v.partial=true;add(v.warnings,row.note) end
+  if S.roles.now and row.delta~=0 and math.abs(row.delta)<S.roles.least then v.direction="uncertain" end
+  -- What the points leave out can only help its owner: on the side of the answer, it makes it surer.
+  v.least=row.floor and row.floor==v.direction or nil
+  if row.note then v.partial=not v.least;add(v.warnings,row.note) end
   v.status=v.partial and "partial" or v.direction
   v.settled=true
  else
@@ -77,7 +80,7 @@ local function factual(item,plan,required)
  local locked=required~=nil and plan.level~=nil and required>plan.level
  local first
  -- With two slots, the one where the piece reads best comes first.
- local order={gain=1,mixed=2,type=3,armor=3,aside=4,equal=4,loss=5}
+ local order={gain=1,mixed=2,effect=2,type=3,armor=3,aside=4,equal=4,loss=5}
  local function place(v) return order[v.direction or v.open] or 6 end
  for j,row in ipairs(plan.rows) do
   local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},old={id=row.old}}
@@ -96,6 +99,7 @@ local function factual(item,plan,required)
     v.status,v.partial="partial",true
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
     if row.techniques then add(v.warnings,row.techniques) end
+    if row.beyond then v.least=row.least;add(v.warnings,row.beyond) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
     add(v.warnings,T("fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
@@ -188,12 +192,13 @@ function V.current(item,env)
  return V.of(item,item.result or S.auto and S.auto.cached(item.key),env)
 end
 
--- "Mieux pour tuer, moins bien pour tenir", when the two sides of a trade-off say it.
+-- "Mieux pour tuer, moins bien pour tenir", when the two sides of a trade-off say it. A healer heals instead.
 function V.sides(v)
  if v.open~="mixed" then return end
- local kill,hold=S.path.sides(v.facts)
- if kill=="gain" and hold=="loss" then return T("fact.kill") end
- if kill=="loss" and hold=="gain" then return T("fact.hold") end
+ local job,hold=S.path.sides(v.facts)
+ local heals=S.path.job()=="heal"
+ if job=="gain" and hold=="loss" then return T(heals and "fact.heals" or "fact.kill") end
+ if job=="loss" and hold=="gain" then return T(heals and "fact.holds" or "fact.hold") end
 end
 -- Text for a verdict, with the words of the Essentiel view. The keys are in Texts.lua.
 local scored={gain=true,loss=true,equal=true,partial=true}
@@ -309,7 +314,7 @@ function V.phrase(v,required)
  if v.cause=="level_item" then return T("tip.later",required),face end
  if v.cause=="untrained" then return v.reasons[1],face end
  if v.open=="type" then return T("tip.type"),face end
- if v.open=="aside" or v.open=="armor" then return V.reading(v),face end
+ if v.open=="aside" or v.open=="armor" or v.open=="effect" then return V.reading(v),face end
  if V.sides(v) then return V.sides(v),face end
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end

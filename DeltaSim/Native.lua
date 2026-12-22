@@ -78,6 +78,15 @@ function F.lay(text,size,w,lines)
  out[#out+1]=line
  return (table.concat(out," "):gsub("\194\160"," "))
 end
+-- How many lines F.lay fills.
+function F.rows(text,size,w,lines)
+ local line,n="",1
+ for word in (tostring(text):gsub(" ([:;!?»%%])","\194\160%1")):gmatch("%S+") do
+  local trial=line=="" and word or line.." "..word
+  if F.width(trial,size)>w then line=word;n=n+1 else line=trial end
+ end
+ return math.min(n,lines or n)
+end
 -- What the frame of a window needs around its stone.
 F.out=8
 -- x, y, w, h are those of the stone. The title is centred, the second line is smaller and dim.

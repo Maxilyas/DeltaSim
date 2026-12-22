@@ -21,6 +21,7 @@ end
 -- A cheap ordering for the shortlist only. Scores never become displayed DPS.
 function P.priority(v,sets,slot)
  if S.ep then return S.ep.priority(v,slot) end
+ if not S.engine then return S.class.ep.priority(v,slot) end
  if S.mana then return S.class.ep.priority(v,slot)+(v.info.effects and 35 or 0)+(v.info.set and sets[v.info.set] and 40 or 0) end
  local i=v.info
  local function score(t,scale)
@@ -88,7 +89,7 @@ local function tick(_,dt)
  if coroutine.status(P.running)=="dead" then P.stop();refresh() end
 end
 function P.run()
- if combat() or (not S.live or S.stale) and not S.read() then return end
+ if not S.engine or combat() or (not S.live or S.stale) and not S.read() then return end
  if S.busy then S.stop() end
  P.stop();S.message=nil
  local base=L.baseline()

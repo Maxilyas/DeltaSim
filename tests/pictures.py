@@ -12,6 +12,7 @@ import display,goals,ingame,leveling,progression,quests,reminders,rolls,ui
 FRENCH='''
 local nouns={[1]="Casque",[2]="Collier",[3]="Épaulières",[5]="Plastron",[6]="Ceinture",[7]="Jambières",[8]="Bottes",[9]="Brassards",[10]="Gants",[11]="Anneau",[13]="Talisman",[15]="Cape",[18]="Arc"}
 local arms={Dagger="Dague",Sword="Épée",Mace="Masse",Axe="Hache",Fist="Griffes",Shield="Bouclier",OffHand="Orbe",Polearm="Lance",Staff="Bâton"}
+local shots={[4]="Couteau de jet",[5]="Baguette",[6]="Idole",[7]="Libram",[8]="Totem"}
 local ends={"du loup","de l’aube","du veilleur","des cendres","du faucon","de la tempête","du rôdeur","des ombres","de granit","du crépuscule","de la meute","du brasier","de minuit","du corbeau","de l’embuscade","du dragon",
  "de la vigie","du lynx","des brumes","de l’orage","du champion","de la lune","du serpent","des sables","de l’hiver","du gardien","de la ronce","du tonnerre","du givre","de l’ermite","de la chasse"}
 local names={}
@@ -20,7 +21,7 @@ local function french(id)
  local i=DeltaSimCatalog.items[id]
  if not i then return end
  local noun
- for _,slot in ipairs(DeltaSimProfiles.slots) do if DeltaSimProfiles.fits(i,slot) then noun=slot>=16 and slot<18 and (arms[i.wt] or "Arme") or nouns[slot];break end end
+ for _,slot in ipairs(DeltaSimProfiles.slots) do if DeltaSimProfiles.fits(i,slot) then noun=slot>=16 and slot<18 and (arms[i.wt] or "Arme") or slot==18 and shots[i.ranged] or nouns[slot];break end end
  names[id]=(noun or "Objet").." "..ends[(id*7919+math.floor(id/31))%#ends+1]
  return names[id]
 end

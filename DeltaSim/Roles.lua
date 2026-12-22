@@ -1,0 +1,312 @@
+-- How the character plays, for the classes that DeltaSim compares without a fight. A Druid can be a cat, a bear, a
+-- moonkin or a healer, and each of them looks at other numbers. The player says which one, else the talents do.
+-- The roles and what counts for them come from the reference (tools/gear_modules.py). docs/CLASSES.md
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local C,T=DeltaSimCharacter,S.text
+local R={}
+S.roles=R
+local class=S.class
+local list=class and class.roles
+-- Nil for a class with an engine: every other module then keeps its own rule. now is the role of the moment.
+R.list=list
+if not list then return end
+local key=class.key
+class.name,class.unit=T("class."..key),T("points.unit")
+M.slotNames[18]=T("ranged."..key)
+DeltaSimPresets=class.builds
+local function capital(text) return (text:gsub("^%l",string.upper)) end
+local trees={}
+for j=1,3 do trees[j]=T("tree."..key.."."..j) end
+R.trees=trees
+
+-- ---- the numbers a role looks at. Three sides: what the role is there for, what keeps it alive, what refills it.
+local order={"dps","str","agi","ap","feral","heal","sp","arcane","fire","frost","holy","nature","shadow","int","cr","crit","sc","hr","hit","sh","er","exp",
+ "haste","speed","cast","arp","phys","feralSkill","pierce","sta","armorValue","def","dodge","dodgep","parry","parryp","block","blockp","blockv","hp","hp5",
+ "spi","mp5","mana","rap","rcrit","rhit","rspeed","holyHit","resArcane","resFire","resFrost","resNature","resShadow"}
+local holds,flows={},{}
+for word in ("sta armorValue def dodge dodgep parry parryp block blockp blockv hp hp5"):gmatch("%S+") do holds[word]=true end
+for word in ("spi mp5 mana"):gmatch("%S+") do flows[word]=true end
+-- A wand shoots for its own damage: it is the weapon of these classes until they reach the last level.
+local wands={MAGE=true,WARLOCK=true,PRIEST=true}
+for _,role in ipairs(list) do
+ role.name=T("role."..key.."."..role.key)
+ -- side is what the role is for: "kill", "hold" or "heal". caster: neither its weapon nor its form strikes.
+ role.caster=not role.main
+ local count={sta=true,hp=true}
+ for _,word in ipairs(role.counts) do count[word]=true end
+ role.count,role.sides,role.order={},{},{}
+ local job=role.side=="heal" and "heal" or "kill"
+ for _,word in ipairs(order) do
+  role.count[word]=count[word]
+  -- Agility makes a tank harder to hit. Intelligence is damage for a caster, only mana for the others.
+  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and not role.caster) and "mana" or job
+ end
+ role.sides.dps="kill"
+ -- What the role is there for comes first, then what else counts, then the rest in grey.
+ local first=role.side=="hold" and "hold" or job
+ local function rank(word)
+  if not (word=="dps" and (role.main or wands[key]) or count[word]) then return 3 end
+  return (role.sides[word]==first and not (first=="hold" and word=="agi") or word=="dps" and first=="kill" and role.main) and 1 or 2
+ end
+ for pass=1,3 do for _,word in ipairs(order) do if rank(word)==pass then role.order[#role.order+1]=word end end end
+ role.ways=role.side=="hold" and {"hold","kill","mana","rest"} or role.side=="heal" and {"heal","kill","hold","mana","rest"} or {"kill","hold","mana","rest"}
+ role.profiles={}
+ for _,profile in ipairs(class.profiles) do
+  if profile.role==role.key then role.profiles[#role.profiles+1]=profile;profile.name=T("points."..key.."."..profile.key) end
+ end
+end
+function R.find(name) for _,role in ipairs(list) do if role.key==name then return role end end end
+-- Do the blows of this hand count? A bow only calls the enemy, and a caster's staff hits nothing.
+function R.blow(role,slot)
+ if slot==18 then return wands[key] and S.live~=nil and (S.live.level or 60)<60 end
+ return role.main and (slot==16 or role.off) or false
+end
+
+-- ---- which one
+-- The known build closest to these talents names the role. Before the tenth level there is nothing to read.
+local function guess(talents)
+ local tree,most
+ for j=1,3 do local n=M.points(talents or {},j);if n>(most or 0) then tree,most=j,n end end
+ if not tree then return end
+ local best,near
+ for _,role in ipairs(list) do
+  if role.tree==tree then
+   local common=0
+   for _,build in ipairs(class.builds) do
+    if build.role==role.key then
+     local n=0
+     for word,rank in pairs(C.ParseTalentString(build.code) or {}) do n=n+math.min(rank,talents[word] or 0) end
+     common=math.max(common,n)
+    end
+   end
+   if not best or common>near then best,near=role,common end
+  end
+ end
+ return best
+end
+R.guess=guess
+-- The choice of the player, else the destination of the talents, else the talents learned, else the usual one.
+function R.read()
+ local state,live=S.state or {},S.live or {}
+ local role=state.role and R.find(state.role)
+ if role then return role,"chosen" end
+ local road=type(state.road)=="table" and state.road or nil
+ role=road and (R.find(road.role) or type(road.code)=="string" and guess(C.ParseTalentString(road.code)))
+ if role then return role,"road" end
+ role=guess(live.talents)
+ if role then return role,"talents" end
+ return R.find(class.first),"first"
+end
+-- Under one point, about one statistic more or less, the weights are not precise enough to decide.
+R.least=1
+-- Points only exist at level 60, for the roles whose weights are published.
+function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
+function R.sync()
+ local role,why=R.read()
+ local ep=R.scored(role) and not (S.state and S.state.plain) and class.ep or nil
+ local moved=R.now~=role or S.ep~=ep
+ R.now,R.why,S.ep,S.unit=role,why,ep,ep and class.unit or ""
+ return moved
+end
+R.now,R.why=R.find(class.first),"first"
+local function renew(text)
+ if S.planner then S.planner.stop() end
+ S.past={};S.changed(text)
+ if S.auto then S.auto.reset() end
+ if S.reminders then S.reminders.update() end
+ S.Draw()
+end
+-- nil goes back to the talents.
+function R.choose(name)
+ if InCombatLockdown() or not S.state then return end
+ S.state.role=name
+ if R.sync() then renew(T("role.now",R.now.name)) else S.Draw() end
+end
+-- The destination of the talents changed. A new one says how the player wants to play: the last choice wins.
+function R.follow(new)
+ if new and S.state then S.state.role=nil end
+ if R.sync() then renew() end
+end
+-- Points or statistics alone.
+function R.method(plain)
+ if InCombatLockdown() or not S.state then return end
+ S.state.plain=plain or nil
+ if R.sync() then renew() end
+end
+-- The weights of the role. A Fury Warrior has two sets of them: what is in the hand decides, unless the player did.
+function R.weights()
+ local role,state=R.now,S.state
+ local two=S.live and (db.items[S.live.gear[16]] or {}).hand==4
+ local first
+ for _,profile in ipairs(role.profiles) do
+  if state and state.gearProfile==profile.key then return profile end
+  if profile.two and two then first=profile elseif not first and not profile.two then first=profile end
+ end
+ return first
+end
+-- One button for each role, for the bar and the settings.
+function R.options()
+ local out={}
+ for j,role in ipairs(list) do
+  out[j]={label=role.name,on=role==R.now,key=role.key,tip=R.about(role),run=function() R.choose(role.key) end}
+ end
+ return out
+end
+-- The rows of the settings page: the role, the weights when it has two sets of them, then the method.
+function R.settings(rows)
+ local options=R.options()
+ table.insert(options,1,{label=T("set.guess"),on=not (S.state and S.state.role),tip=T("role.auto"),run=function() R.choose(nil) end})
+ for j=2,#options do options[j].on=options[j].on and not options[1].on end
+ rows[1]={kind="choice",key="role",options=options,fit=true}
+ local weights=R.variants()
+ if weights then rows[2]={kind="choice",key="weights",options=weights,fit=true} end
+end
+function R.variants()
+ if not S.ep or #R.now.profiles<2 then return end
+ local out,now={},R.weights()
+ for j,profile in ipairs(R.now.profiles) do
+  out[j]={label=profile.name,on=profile==now,tip=T("points."..key.."."..profile.key..".text"),run=function() if profile~=R.weights() then class.ep.select(profile);renew() end end}
+ end
+ return out
+end
+function R.methods(rows)
+ if not R.scored() then return end
+ rows[1]={kind="choice",key="method",options={{label=T("points.name"),on=S.ep~=nil,run=function() R.method(false) end},{label=T("points.facts"),on=S.ep==nil,run=function() R.method(true) end}}}
+end
+function R.about(role)
+ return role.name.."\n"..T("role.side."..role.side).."\n"..T("role."..key.."."..role.key..".1").." "..T("role."..key.."."..role.key..".2")
+  ..(role==R.now and "\n"..T("role.why."..R.why) or "\n"..T("role.pick"))
+end
+-- The names of what counts, on one side: "Force, Agilité, critique".
+local rates={cr=true,hr=true,er=true,haste=true,def=true,dodge=true,parry=true,block=true}
+local twins={crit="cr",sc="cr",hit="hr",sh="hr",exp="er",speed="haste",cast="haste",dodgep="dodge",parryp="parry",blockp="block",feral="ap",hp="sta"}
+function R.names(role,side)
+ local out={}
+ if side=="kill" and role.main then out[1]=T("role.weapon") end
+ for _,word in ipairs(role.order) do
+  if word~="dps" and role.count[word] and role.sides[word]==side and not (twins[word] and role.count[twins[word]]) then out[#out+1]=T((rates[word] and "role.stat." or "fact.")..word) end
+ end
+ if side=="kill" and R.blow(role,18) then out[#out+1]=T("role.wand") end
+ return out
+end
+
+-- ---- what the numbers leave out. Nothing fights for these classes: an effect or the bonus of a set stays unread.
+-- It can only help its owner, so it never weakens an answer that already goes its way.
+local function silent(id)
+ local i=db.items[id]
+ return i and ((i.ranged or 0)>5 or i.effects and not (i.stated and not i.skills and not i.mobs)) or false
+end
+R.silent=silent
+-- more: the new outfit has something else to give. less: the old one had.
+function R.beyond(old,new)
+ local more,less=false,false
+ for _,slot in ipairs(M.slots) do
+  if old[slot]~=new[slot] then more=more or silent(new[slot]);less=less or silent(old[slot]) end
+ end
+ local a,b=M.setCounts(old),M.setCounts(new)
+ for set,steps in pairs(db.setSteps) do
+  for _,n in ipairs(steps) do
+   if (a[set] or 0)<n and (b[set] or 0)>=n then more=true elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=true end
+  end
+ end
+ return more,less
+end
+local function two(id) return (db.items[id] or {}).hand==4 end
+-- The remark beside a number of points, then the side it can only strengthen.
+function R.note(before,after)
+ local old,new=before.equipment,after.equipment
+ -- The weights were measured with one way to hold the weapons.
+ if R.now.main and not R.now.forms and old[16] and new[16] and two(old[16])~=two(new[16]) then return T("points.hands") end
+ local more,less=R.beyond(old,new)
+ if more and less then return T("limit.both") end
+ if more then return T("limit.new"),"gain" end
+ if less then return T("limit.old"),"loss" end
+end
+-- The same for a comparison of statistics (Facts.lua): an answer that an unread effect could turn is left open.
+function R.settle(row,old,new)
+ local more,less=R.beyond(old,new)
+ if not (more or less) then return end
+ row.beyond=T(more and less and "limit.both" or more and "limit.new" or "limit.old")
+ if row.open=="mixed" or row.open=="type" or row.open=="armor" or row.open=="untrained" then return end
+ if row.direction=="gain" and not less or row.direction=="loss" and not more then row.least=true;return end
+ row.direction,row.open=nil,"effect"
+end
+-- A tank counts armor, but a few points between two pieces are not a trade-off: a twentieth of the piece.
+function R.weigh(facts,old,new)
+ if R.now.side~="hold" then return end
+ for _,fact in ipairs(facts) do
+  if fact.key=="armorValue" and math.abs(fact.delta)<.05*math.max(DeltaSimArmor[old] or 0,DeltaSimArmor[new] or 0) then fact.neutral=true end
+ end
+end
+
+-- ---- is a piece worth going for? It raises what the role is there for. When it costs something else, it must bring at
+-- least as much as it takes: the page then names it as a trade-off.
+function R.useful(r,slot)
+ local role=R.now
+ local first=role.ways[1]
+ local up,down,fights=0,0,false
+ for _,fact in ipairs(r.list or {}) do
+  if fact.delta and not fact.neutral and fact.key~="unskilled" then
+   local side=fact.key=="dps" and "kill" or role.sides[fact.key]
+   if fact.delta>0 then
+    if side==first or side=="kill" and role.side=="hold" or side=="mana" and role.side=="heal" or fact.key=="dps" then fights=true end
+    if side==first and fact.key~="dps" then up=up+fact.delta end
+   elseif fact.key~="dps" then down=down-fact.delta end
+  end
+ end
+ if r.direction=="gain" then return fights end
+ if r.open~="mixed" then return false end
+ local worn=db.items[r.old]
+ local blow=worn and worn.low and (worn.speed or 0)>0 and (worn.low+worn.high)/2/worn.speed or 0
+ for _,fact in ipairs(r.list) do
+  if fact.key=="dps" and fact.slot==slot and not fact.neutral then
+   if fact.delta<0 then return false end
+   if fact.delta>=math.max(.5,.05*blow) then return true end
+  end
+ end
+ return up>0 and up>=down
+end
+-- An order for the lists only, never a number on screen: the weights of the role, else what a caster looks at.
+local rough={kill={sp=1,int=.6,hr=1,sh=8,cr=.6,sc=8,haste=.8,cast=8,pierce=1,spi=.3,mp5=.8,mana=.03,sta=.2,arcane=.8,fire=.8,frost=.8,nature=.6,shadow=.8,holy=.8},
+ heal={heal=1,int=.6,cr=.5,sc=6,haste=.4,cast=4,spi=.5,mp5=1,mana=.03,sta=.2}}
+function R.priority()
+ local profile=R.weights()
+ return profile and profile.weights or rough[R.now.side] or rough.kill
+end
+local ep=class.ep
+ep.labels=setmetatable({},{__index=function(_,word) return capital(S.texts["fact."..word] or word) end})
+-- "+15 Force   ·   +33 pts"
+function R.line(q)
+ local number=S.facts.number
+ return number(q.diff,true).." "..T("fact."..q.key).."   ·   "..number(q.amount,true).." "..class.unit
+end
+-- What a comparison by points leaves aside: stamina for who kills, said rather than forgotten.
+function R.unweighed(before,after)
+ local weights,out=R.weights().weights,{}
+ for _,word in ipairs({"sta","hp","armorValue"}) do
+  local d=(after.stats[word] or 0)-(before.stats[word] or 0)
+  if not weights[word] and math.abs(d)>.5 then out[#out+1]=string.format("%+.0f ",d)..T("fact."..word) end
+ end
+ if #out>0 then return T("points.aside",table.concat(out,", ")) end
+end
+-- What a percentage says, its rating says better: left out of the lists of what is worth the most.
+R.percent={crit=true,sc=true,hit=true,sh=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true}
+R.sync()
+
+-- ---- /dsim role, points, stats. What asks for a fight says that there is none.
+local fights={dps=true,run=true,fresh=true,poison=true,bilan=true,boss=true,preparation=true,["préparation"]=true}
+function R.command(cmd,arg)
+ local function say(text) print("|cffffd100DeltaSim|r "..text) end
+ if cmd=="role" or cmd=="rôle" then
+  for _,role in ipairs(list) do if arg==role.key or arg==role.name:lower() then R.choose(role.key);say(T("role.now",role.name));return true end end
+  if arg=="auto" then R.choose(nil);say(T("role.now",R.now.name));return true end
+  S.essential.navigate(3);S.essential.enter(3);S.open()
+  return true
+ end
+ if cmd=="points" or cmd=="ep" or cmd=="stats" then
+  R.method(cmd=="stats")
+  say(T(S.ep and "points.on" or cmd=="stats" and "points.off" or #R.now.profiles==0 and "points.none" or "points.later"))
+  return true
+ end
+ if fights[cmd] then say(T("role.noFight"));return true end
+end

@@ -289,6 +289,8 @@ local function result(v,profile,blocked)
 end
 local function stop() S.stop(T("essential.cancelled")) end
 local function contexts(v)
+ -- A class without an engine has a role to choose, not a fight.
+ if S.roles.now then v.contexts,v.roles=S.roles.options(),true;return end
  local c=X.current()
  if not c then return end
  v.contexts={}
@@ -506,7 +508,7 @@ local function reasons(p)
  elseif p.kind=="craft" then first=T("why.craft")
  elseif p.kind=="world" then first=T("why.world")
  elseif p.kind=="honor" then first=T("why.honor")
- elseif not p.reach then first=G.facts and T("why.level",p.at) or T(p.kind=="raid" and "why.raid" or "why.harder")
+ elseif not p.reach then first=G.low and T("why.level",p.at) or T(p.kind=="raid" and "why.raid" or "why.harder")
  elseif p.kind=="raid" then first=T("why.raidNow")
  elseif p.key==G.recommended then first=T("why.first")
  else first=T("why.near") end
@@ -597,7 +599,8 @@ pages[1]=function()
 end
 pages[2]=function(v)
  local list={}
- if S.ep then list[1]={kind="note",key="score"}
+ if S.roles.now then S.roles.settings(list)
+ elseif S.ep then list[1]={kind="note",key="score"}
  elseif v.contexts then list[1]={kind="choice",key="context",options=v.contexts}
  else list[1]={kind="note",key="low"} end
  if S.live.level==60 then
@@ -635,17 +638,18 @@ pages[4]=function()
   for _,q in ipairs(values) do options[#options+1]={label=q[2],on=d[field]==q[1],run=function() d[field]=q[1] end} end
   list[#list+1]={kind="choice",key=key,options=options}
  end
- if S.mana or S.ep then
+ if S.roles.now then S.roles.methods(list)
+ elseif S.mana or S.ep then
   list[1]={kind="choice",key="method",options={{label="DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
  end
- if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
+ if S.engine and not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
- if not S.ep then
+ if S.engine and not S.ep then
   list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± 5 s",on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
   list[#list+1]={kind="choice",key="seed",options={{label=T("set.newSeed"),run=function() S.newSeed();if not S.profile().error then S.simulate(false,true,true) end end}}}
  end
- if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
+ if S.engine and S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
 local function settings(v)
@@ -679,7 +683,8 @@ local function marks(v)
    local o=lit[slot]
    m.lit,m.dim=o and true or nil,not o or nil
    if o then
-    m.mark=o.later and "none" or "up";m.fn=o.open
+    -- A role can ask for a trade-off: its sign says so.
+   m.mark=o.later and "none" or S.roles.now and V.badge(o.verdict) or "up";m.fn=o.open
     tip=o.name.."   "..(o.value.delta and G.amount(o.value).." "..v.unit or "").."\n"..o.from.."\n"..tip
    end
   end
@@ -708,12 +713,12 @@ function E.model()
  v.busy=S.busy and not S.comparing or nil
  v.stop=S.busy and stop or nil
  result(v,profile,blocked)
- if not blocked and not v.missing then contexts(v) end
+ if S.roles.now or not blocked and not v.missing then contexts(v) end
  if v.missing then repair(v,profile) end
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
-  local both=not S.ep and v.level==60
+  local both=S.engine and not S.ep and v.level==60
   if E.real and both then
    v.real=true;v.title,v.sub=T("real.view.real"),T("real.view.realTip")
    v.back={label=T("real.view.sim"),run=function() E.real=nil end}

@@ -4,7 +4,23 @@ local fmt,max=string.format,math.max
 local W={}
 S.describe=W
 local statLabels={holy="dégâts du Sacré",rap="PA à distance",pierce="pén. des sorts",mp5="mana / 5 s",spi="Esprit",str="Force",agi="Agilité",ap="PA",cr="score de critique",hr="score de toucher",er="score d’expertise",haste="score de hâte",arp="pén. d’armure",crit="% critique",hit="% toucher",phys="dégâts",sta="Endurance",sp="dégâts des sorts",speed="% hâte",hp="PV",int="Intelligence",sc="% critique des sorts",sh="% toucher des sorts"}
+-- For a class that has roles: every statistic, in the words and the order of its comparisons.
+local function said(stats)
+ local l={}
+ for _,word in ipairs(S.roles.now.order) do
+  local v=stats[word]
+  if v and v~=0 then l[#l+1]=(fmt("%.1f",v):gsub("%.0$",""):gsub("%.",",")).." "..S.text("fact."..word) end
+ end
+ return l
+end
 function W.item(i)
+ if S.roles.now then
+  local l=said(i.stats or {})
+  if i.low then table.insert(l,1,fmt("%d–%d / %.1f s",i.low,i.high,i.speed)) end
+  if i.flat then l[#l+1]="+"..i.flat.." "..S.text("role.weapon") end
+  if i.effects or i.proc then l[#l+1]=S.text("limit.effect") end
+  return table.concat(l,"   ")
+ end
  local l={}
  if i.low then l[1]=fmt("%d–%d / %.1f s",i.low,i.high,i.speed) end
  if i.flat then l[#l+1]="+"..i.flat.." arme" end
@@ -30,13 +46,16 @@ local setText={
  [2136]={[4]="1 en épées"},
 }
 if S.mana then setText={[1673]={[4]="Courroux du croisé · +65 aux sorts pendant 10 s"},[2101]={[3]="Pièges · recharge réduite de 3 s",[5]="Visée, Flèches multiples et Coup de pied · recharge réduite de 1 s"},[2106]={[5]="Jugement · recharge réduite de 0,5 s"}} end
+-- What a set gives is only known to an engine. The others say at how many pieces it gives something.
+if not S.engine then setText={} end
 for sid in pairs(db.setNames) do
  local tiers=setText[sid] or {}
  setText[sid]=tiers
  for n,stats in pairs(db.sets[sid] or {}) do
   tiers[n]=tiers[n] or (stats.hit and stats.hit==stats.sh and stats.hit.." % de toucher" or W.item({stats=stats}))
  end
- local model=not S.mana and DeltaSimItems.sets[sid]
+ for _,n in ipairs(not S.engine and db.setSteps[sid] or {}) do tiers[n]=S.text("sets.bonus",n) end
+ local model=not S.mana and S.engine and DeltaSimItems.sets[sid]
  if model then
   for n,bonus in pairs(model.bonuses) do
    local proc=bonus.procs and bonus.procs[1]
@@ -45,19 +64,19 @@ for sid in pairs(db.setNames) do
  end
 end
 function W.sets(counts,id)
- if S.ep then return "" end
+ if S.ep and S.engine then return "" end
  local sid=db.items[id] and db.items[id].set
  if not sid then return "" end
  local count=counts[sid] or 0
- local lines={fmt("Simulation   ·   %s   ·   %d pièce%s",S.names.set(sid),count,count==1 and "" or "s")}
+ local lines={S.engine and fmt("Simulation   ·   %s   ·   %d pièce%s",S.names.set(sid),count,count==1 and "" or "s") or S.text(count>1 and "sets.counts" or "sets.count",S.names.set(sid),count)}
  for n=1,9 do
   local label=setText[sid][n]
   if label then
    local state=count>=n and "|cff00ff00Actif" or "|cff9cb2caInactif"
-   lines[#lines+1]=state.."   ·   "..n.." p.   "..label.."|r"
+   lines[#lines+1]=S.engine and state.."   ·   "..n.." p.   "..label.."|r" or (count>=n and "|cff00ff00" or "|cff9cb2ca")..label.."|r"
   end
  end
- if #lines==1 then lines[2]=S.ep and "Bonus d’ensemble exclus du score EP." or "|cff9cb2caAucun bonus d’ensemble simulé.|r" end
+ if #lines==1 and S.engine then lines[2]=S.ep and "Bonus d’ensemble exclus du score EP." or "|cff9cb2caAucun bonus d’ensemble simulé.|r" end
  return "\n"..table.concat(lines,"\n")
 end
 function S.setChanges(before,after,oldID,newID)
@@ -65,6 +84,16 @@ function S.setChanges(before,after,oldID,newID)
  local new=db.items[newID] and db.items[newID].set
  if old==new then return end
  local changes={}
+ if not S.engine then
+  -- Each number of pieces crossed, on the way up or down.
+  for _,sid in ipairs({old or false,new or false}) do
+   local a,b=before[sid] or 0,after[sid] or 0
+   for _,n in ipairs(sid and db.setSteps[sid] or {}) do
+    if (a>=n)~=(b>=n) then changes[#changes+1]=(b>=n and "|cff00ff00" or "|cffff3333")..S.text(b>=n and "sets.won" or "sets.lost",S.names.set(sid),n).."|r" end
+   end
+  end
+  return changes[1] and changes or nil
+ end
  local function change(sid,gain)
   if not sid then return end
   local a,b=before[sid] or 0,after[sid] or 0
@@ -184,6 +213,12 @@ local special={[1900]="+100 Force · 15 s",[803]="Dégâts de feu",[7940]="+120 
 function W.bonus(e)
  if not e then return "Sans enchantement" end
  local s=e.stats or {}
+ if S.roles.now then
+  local l=said(s)
+  for j,text in ipairs(l) do l[j]=(text:find("^%-") and "" or "+")..text end
+  if e.flat then table.insert(l,1,"+"..e.flat.." "..S.text("role.weapon")) end
+  return l[1] and table.concat(l,"   ") or S.text("limit.effect")
+ end
  local l={}
  if e.flat then l[#l+1]="+"..e.flat.." dégâts de l’arme" end
  for _,pair in ipairs({{"agi","Agilité"},{"rap","PA à distance"},{"holy","dégâts du Sacré"},{"str","Force"},{"ap","PA"},{"hit","% toucher"},{"crit","% critique"},{"hr","score de toucher"},{"cr","score de critique"},{"haste","score de hâte"},{"er","score d’expertise"},{"sp","dégâts des sorts"},{"sta","Endurance"},{"int","Intelligence"},{"hp","PV"}}) do

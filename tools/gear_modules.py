@@ -133,8 +133,9 @@ def spec(path):
     link=code[code.index("getSpecSitePath('%s', '%s')"%(who,which)):]
     flag=lambda n:re.search(r'static '+n+r' = (true|false);',link)[1]=='true'
     return named('epStats')+[n for n in named('epPseudoStats') if not n.startswith('SchoolHit')],'hold' if flag('isTankSpec') else 'heal' if flag('isHealingSpec') else 'kill'
-def weights(path,marker,ways,schools):
-    """Published weights, rounded, with the percentages at the rate of their rating."""
+def weights(path,marker,ways,counts,forms):
+    """Published weights, rounded, for the statistics of the role alone. A rating raises the blows and the spells: when
+    a role has both, a percentage of one of them is worth half of it. A weight under zero is noise around zero."""
     text=(SPECS/path).read_text(encoding='utf8')
     section=text.split('export const '+marker+' =',1)[1].split('\n);',1)[0]
     rows=re.findall(r'\[(?:Pseudo)?Stat\.(?:Pseudo)?Stat(\w+)\]:\s*(-?[\d.]+),',section)
@@ -146,12 +147,14 @@ def weights(path,marker,ways,schools):
         if name in ('BonusArmor','ArmorNoMods'):continue
         if name=='Health':keys=[('hp',1)]
         elif name in RATING:
-            base,percent=RATING[name];keys=[(base,1)]+[(percent[w],PER[base]) for w in ways if w in percent]
+            base,percent=RATING[name];found=[percent[w] for w in ways if w in percent];keys=[(base,1)]+[(k,PER[base]/len(found)) for k in found]
         else:
             keys=[(k,1) for k in COUNT[name][:1]]
             if keys[0][0] in ('dodge','parry','block'):keys.append((keys[0][0]+'p',PER[keys[0][0]]))
+        # What a weapon adds to the attack power in forms is attack power there (sim/druid/forms.go).
+        if name=='AttackPower' and forms:keys.append(('feral',1))
         for k,by in keys:
-            if v and not (k in SCHOOLS and schools and k not in schools):out[k]=round(v*by,4)
+            if v>0 and (k in counts or k in ('mh','oh','hp')):out[k]=round(v*by,4)
     return out
 NAMES=json.loads((repo/'sim/siml/names.json').read_text(encoding='utf8'))
 SPOTS=dict(zip(['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger1','finger2','trinket1','trinket2','main_hand','off_hand','ranged'],SLOTS))
@@ -178,14 +181,14 @@ def code(path,marker=None):
     if path.endswith('.json'):return json.loads(text)['player']['talentsString']
     return re.search(r'export const '+marker+r'\b.*?talentsString: \'([\d-]+)\'',text,re.S)[1]
 # Each role: its key, the spec of the reference that says what counts, its tree, the schools it deals when the spec
-# covers several, its weights [key, file, constant] and its builds [key, talents, outfits by tier]. The words are in
+# covers several, its weights [key, file, constant, for two hands] and its builds [key, talents, outfits by tier]. The words are in
 # Texts.lua: role.<class>.<key>, points.<class>.<key>, build.<class>.<key>.
 W,P,D,S='warrior','priest','druid','shaman'
 PLAIN={
  'Warrior':dict(color='D9B48A',first='arms',roles=[
   dict(key='arms',spec='warrior/dps',tree=1,weights=[('arms','warrior/dps/presets.ts','PreBiSArmsEpWeights')],
    builds=[('arms',('warrior/dps/presets.ts','ArmsTalents'),dict(pre='warrior/dps/gear_sets/prebis_arms.gear.json',bis='warrior/dps/gear_sets/bis_arms.gear.json'))]),
-  dict(key='fury',spec='warrior/dps',tree=2,weights=[('fury','warrior/dps/presets.ts','PreBiSFuryEpWeights'),('fury2h','warrior/dps/presets.ts','PreBiSFury2HEpWeights')],
+  dict(key='fury',spec='warrior/dps',tree=2,weights=[('fury','warrior/dps/presets.ts','PreBiSFuryEpWeights'),('fury2h','warrior/dps/presets.ts','PreBiSFury2HEpWeights',True)],
    builds=[('fury',('warrior/dps/presets.ts','FuryTalents'),dict(pre='warrior/dps/gear_sets/prebis_fury.gear.json',bis='warrior/dps/gear_sets/bis_fury.gear.json')),
     ('fury2h',('warrior/dps/presets.ts','Fury2HTalents'),dict(pre='warrior/dps/gear_sets/prebis_fury_2h.gear.json',bis='warrior/dps/gear_sets/bis_fury_2h.gear.json'))]),
   dict(key='tank',spec='warrior/protection',tree=3,weights=[('balanced','warrior/protection/presets.ts','PreBiSBalancedEpWeights'),('threat','warrior/protection/presets.ts','PreBiSOffensiveEpWeights')],
@@ -243,8 +246,10 @@ def plain(key,c):
             else:found=COUNT[name]
             counts+=[k for k in found if k not in counts and k not in ('mh','oh') and not (k in SCHOOLS and schools and k not in schools)]
         assert not schools-set(counts),(key,r['key'])
+        if r.get('forms'):counts.append('feral')
         roles.append(dict(key=r['key'],side=side,tree=r.get('tree'),counts=counts,main='MainHandDps' in stats,off='OffHandDps' in stats,forms=r.get('forms'),weights=[w[0] for w in r['weights']] or None))
-        for name,path,marker in r['weights']:profiles.append(dict(key=name,role=r['key'],weights=weights(path,marker,ways,schools)))
+        # A fourth field: these weights are for a two-handed weapon.
+        for name,path,marker,*two in r['weights']:profiles.append(dict(key=name,role=r['key'],two=bool(two),weights=weights(path,marker,ways,counts,r.get('forms'))))
         for name,where,outfits in r['builds']:
             talents_=code(*where)
             for tier in ('pre','bis'):
@@ -254,7 +259,7 @@ def plain(key,c):
     clean=lambda rows:[{k:v for k,v in x.items() if v is not None and v is not False} for x in rows]
     write(key,['-- Generated by tools/gear_modules.py from WoWSims Forever '+revision+' (MIT)',
         'local module=DeltaSimClasses.register("'+token+'",'+table(mode='equipment',color=c['color'],first=c['first'],dual=ABLE[token]['dual'])+')',
-        'if not module then return end','module.roles='+lua(clean(roles)),'module.profiles='+lua(profiles),*talents(key),'module.builds='+lua(clean(models))])
+        'if not module then return end','module.roles='+lua(clean(roles)),'module.profiles='+lua(clean(profiles)),*talents(key),'module.builds='+lua(clean(models))])
     print(key,len(roles),'roles,',len(profiles),'sets of weights,',len(models),'builds')
 if __name__=='__main__':
     for key,c in classes.items():build(key,c)

@@ -99,9 +99,9 @@ def row(i,early):
         wt=WEAPONS.get(i.get('weaponType')),hand=i.get('handType'),ranged=i.get('rangedWeaponType'),speed=i.get('weaponSpeed'),
         low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),reduced=a.get('reducedCasterWeaponDamage'),
         unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),faction=i.get('factionRestriction'))
-    if early:return out|dict(leveling=True)
     stated=not any('Stealth' not in v.get('buffName','') for v in effects)
     known=bool(effects or a.get('weaponSkills') or a.get('mobTypeStats') or a.get('areaStats'))
+    if early:return out|dict(leveling=True,effects=known)
     return out|dict(set=i.get('setId'),skills={x['skill']:x['value'] for x in a.get('weaponSkills',[])} or None,mobs=kinds or None,areas=areas.stats(a),
         effects=known,stated=known and stated,
         special=any(v.get('buffId') not in (27206,1294786,1308917,1291097) for v in effects),

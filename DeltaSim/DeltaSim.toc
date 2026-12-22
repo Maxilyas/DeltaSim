@@ -23,6 +23,12 @@ Proof.lua
 Presets.lua
 Hunter.lua
 Paladin.lua
+Warrior.lua
+Mage.lua
+Warlock.lua
+Priest.lua
+Shaman.lua
+Druid.lua
 Gear.lua
 Armory.lua
 Character.lua
@@ -39,6 +45,7 @@ HunterCombat.lua
 PaladinCombat.lua
 UI.lua
 Texts.lua
+Roles.lua
 Modes.lua
 Verdict.lua
 Facts.lua

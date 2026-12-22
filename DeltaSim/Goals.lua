@@ -1,5 +1,6 @@
 -- Where to find better, from the easiest place to the hardest. A piece is compared to the worn one
--- exactly like loot: same profiles, same paired fights at level 60, its statistics alone below.
+-- exactly like loot: same profiles, same paired fights at level 60, its statistics alone below, or its points and
+-- its statistics for a class without an engine. facts: no number answers. low: level 60 is still to come.
 -- The work runs while the window is open, out of combat, after every other calculation.
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
 local L,I,P,W,F,K,T=S.loot,S.insights,S.planner,S.path,S.facts,S.kills,S.text
@@ -64,14 +65,14 @@ local function whither(src,i)
  if inside[zone] and W.faction() and W.faction()~=inside[zone] then return nil end
  if kind<=2 or kind==5 and D.kind[zone] then
   -- Dungeons of the first levels have nothing left to teach at level 60.
-  return medians[zone] and (G.facts or medians[zone]>=50) and zone or nil
+  return medians[zone] and (G.low or medians[zone]>=50) and zone or nil
  end
  if kind==3 then return zone~=0 and "world" or nil end
  -- The goggles and trinkets of engineers only work for engineers, whatever their binding.
  if kind==4 then return (not src[5] and (src[3]~="Ingénierie" or i.kind==14) or practises(skills[src[3]])) and "craft" or nil end
  if kind==5 then
   -- At level 60 a reward above dungeon loot ends a raid: Onyxia's head, not an errand.
-  if slow[zone] or not G.facts and i.ilvl>63 then return "honor" end
+  if slow[zone] or not G.low and i.ilvl>63 then return "honor" end
   return (not trades[zone] or practises(trades[zone])) and "quests" or nil
  end
  if kind==6 then return W.shop(src[3]) and "shop" or "honor" end
@@ -80,7 +81,7 @@ end
 -- Below level 60, raids, honor and reputation wait: they are for later, and ranks are not read.
 local function placeOf(src,i)
  local key=whither(src,i)
- return not (G.facts and (key=="honor" or D.kind[key]==2)) and key or nil
+ return not (G.low and (key=="honor" or D.kind[key]==2)) and key or nil
 end
 -- The first way this character has to get a piece: its source and its place. free leaves raids out,
 -- ranks lets honor, reputations and tokens in.
@@ -97,7 +98,7 @@ end
 local function effort(p)
  if p.kind=="raid" then return math.max(.88,math.min(1,.9+(p.level-66)/60)) end
  if p.kind~="dungeon" then return ({shop=.04,quests=.09,world=.34,craft=.52,honor=.85})[p.kind] end
- if G.facts then return math.max(.2,math.min(.8,.2+.6*(p.level-20)/45)) end
+ if G.low then return math.max(.2,math.min(.8,.2+.6*(p.level-20)/45)) end
  return math.max(.2,math.min(.8,.24+.52*(p.level-52)/11))
 end
 local function easier(a,b)
@@ -137,7 +138,7 @@ local function reachable(p,at)
  local seen=p.zone and K.zone(p.zone)
  if seen and seen.bosses>0 then return true end
  if p.kind=="honor" then return false end
- if G.facts then return p.kind~="raid" and (not p.at or S.live.level>=p.at) end
+ if G.low then return p.kind~="raid" and (not p.at or S.live.level>=p.at) end
  if p.kind=="raid" then
   local choice=S.state and S.state.raids
   if choice~=nil then return choice end
@@ -194,7 +195,7 @@ local function collect(work,pause)
  for id,i in pairs(db.items) do
   -- A random suffix is not known before the piece drops, so it cannot be promised here.
   if i.kind and i.ilvl and not i.suffix and not mine[id] and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side)
-     and (not G.facts or (W.reach(id) or 99)<=level+W.ahead) then
+     and (not G.low or (W.reach(id) or 99)<=level+W.ahead) and (G.low or not i.leveling) then
    local row
    for _,src in ipairs(D.items[id] or {}) do
     local key=(src[4]==0 or not side or src[4]==side) and placeOf(src,i)
@@ -239,6 +240,8 @@ end
 -- {slot,facts,gap,reach,later}. old marks a number measured with other equipment: it only ranks.
 local function clear(v)
  if v.facts then return true end
+ -- Points that an unread effect could turn say nothing sure (Roles.lua).
+ if S.roles.now and (v.note and v.floor~="gain" or v.delta<S.roles.least) then return false end
  return v.delta>=.05 and (not v.margin or v.delta>v.margin)
 end
 -- A gap just inside its margin: a few more fights usually settle it.
@@ -303,7 +306,7 @@ local function choose()
   end
  end
  if top<=0 then return end
- local beginner=not G.facts and G.at.dungeon==0 and G.at.raid==0 and G.at.worn<57
+ local beginner=not G.low and G.at.dungeon==0 and G.at.raid==0 and G.at.worn<57
  if quests and (beginner or quests.gain>=.5*top) then G.recommended=quests.key;return end
  for _,p in ipairs(G.places) do
   if p.reach and planned[p.kind] and p.gain>=.75*top then G.recommended=p.key;return end
@@ -656,7 +659,7 @@ local function prepare(work)
     local gap=i.ilvl-((db.items[work.base.gear[slot]] or {}).ilvl or 0)
     if (slot~=17 or two or not i.low) and gap>0 then
      local r=F.row(work.base,before,row.item,slot)
-     if not r.error and W.useful(r,slot) then row.values[slot]={slot=slot,facts=r,gap=gap,reach=reach,later=reach>S.live.level,near=near} end
+     if not r.error and W.useful(r,slot) then row.values[slot]={slot=slot,facts=r,gap=gap,reach=G.low and reach or nil,later=G.low and reach>S.live.level,near=near} end
     end
     pause(true)
    end
@@ -667,7 +670,7 @@ local function prepare(work)
    local r,jobs=L.plan(row.item)
    if jobs then S.ep.scoreLoot(r,jobs) end
    for _,one in ipairs(r.rows) do
-    if one.delta then row.values[one.slot]={slot=one.slot,n=0,delta=one.delta,base=r.score,score=one.score,note=one.note} end
+    if one.delta then row.values[one.slot]={slot=one.slot,n=0,delta=one.delta,base=r.score,score=one.score,note=one.note,floor=one.floor} end
    end
    best(row);row.failed=not row.value or nil;pause(true)
   end
@@ -693,9 +696,9 @@ local function analyse(work)
   if clock()>=G.deadline then coroutine.yield() end
  end
 end
--- The search starts alone with the window. Switched off, it waits for a click. Below level 60
--- it takes no time and never waits.
-local function allowed() return DeltaSimDB.goalsAuto~=false or G.asked or F.available() end
+-- The search starts alone with the window. Switched off, it waits for a click. Below level 60, or
+-- without an engine, it takes no time and never waits.
+local function allowed() return DeltaSimDB.goalsAuto~=false or G.asked or F.available() or not S.engine end
 function G.waiting() return not allowed() end
 function G.ask() G.asked=true;G.quiet=nil;G.wake() end
 -- Below level 60 the places are known in a few frames, without a fight: the card of a level and the
@@ -724,7 +727,7 @@ function G.settled()
 end
 local function launch()
  local base=L.baseline()
- G.facts=F.available() or nil
+ G.facts,G.low=F.available() or nil,F.low() or nil
  local ref=not G.facts and M.build(base,DeltaSimDB) or nil
  G.blocked=not G.facts and (S.live.level~=60 and T("reason.level") or base.needsTalents and not next(base.talents) and T("reason.talents") or ref.error) or nil
  if not G.facts and not S.ep and not G.blocked and not S.seed and not (S.state and S.state.goals) then S.seed=math.floor(time()%100000)+1 end

@@ -1,5 +1,5 @@
 """Independent client sessions with different unit classes, no shared Lua globals."""
-import ui,json
+import ui,json,re
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
@@ -64,9 +64,76 @@ def test(token):
         else:display.checked_layout(vm,word)
     print(token,'gear, profiles, enchanting, loot, sources, tooltip and UI checks OK')
 
+# The six classes without an engine: number, heaviest armor, weapons (True: with two hands too), ranged slot, two weapons.
+PLAIN={'WARRIOR':(1,4,{1:True,2:False,3:False,4:True,5:False,6:True,7:False,8:True,9:True},{1,2,3,4},True),
+ 'MAGE':(8,1,{2:False,5:False,8:True,9:False},{5},False),'WARLOCK':(9,1,{2:False,5:False,8:True,9:False},{5},False),'PRIEST':(5,1,{2:False,4:False,5:False,8:True},{5},False),
+ 'SHAMAN':(7,3,{1:True,2:False,3:False,4:True,5:False,7:False,8:True},{8},False),'DRUID':(11,2,{2:False,3:False,4:True,5:False,6:True,8:True},{6},False)}
+STATS={0:'str',1:'agi',2:'sta',3:'int',4:'heal',5:'sp',6:'arcane',7:'fire',8:'frost',9:'holy',10:'nature',11:'shadow',12:'pierce',13:'spi',14:'ap',15:'rap',16:'feral',17:'hr',18:'cr',19:'haste',20:'arp',
+ 21:'er',22:'def',23:'block',24:'blockv',25:'dodge',26:'parry',29:'hp',30:'mana',31:'mp5',32:'resArcane',33:'resFire',34:'resFrost',35:'resNature',36:'resShadow',37:'phys',39:'hp5'}
+# Where the reference publishes the weights of a role, and what they are called there.
+WEIGHTS={'WARRIOR':{'arms':('warrior/dps/presets.ts','PreBiSArmsEpWeights'),'fury':('warrior/dps/presets.ts','PreBiSFuryEpWeights'),'fury2h':('warrior/dps/presets.ts','PreBiSFury2HEpWeights'),
+  'balanced':('warrior/protection/presets.ts','PreBiSBalancedEpWeights'),'threat':('warrior/protection/presets.ts','PreBiSOffensiveEpWeights')},
+ 'PRIEST':{'shadow':('priest/dps/presets.ts','ShadowEpWeights'),'smite':('priest/dps/presets.ts','SmiteEpWeights'),'discOne':('priest/healer/presets.ts','DiscSingleTargetEpWeights'),
+  'discRaid':('priest/healer/presets.ts','DiscRaidHealingEpWeights'),'holyOne':('priest/healer/presets.ts','HolySingleTargetEpWeights'),'holyRaid':('priest/healer/presets.ts','HolyRaidHealingEpWeights')},
+ 'SHAMAN':{'elemental':('shaman/elemental/presets.ts','DefaultEpWeights'),'enhancement':('shaman/enhancement/presets.ts','PreRaidEpWeights')},
+ 'DRUID':{'balance':('druid/balance/presets.ts','DefaultEpWeights'),'cat':('druid/feral_ep.ts','CatEp'),'bear':('druid/feralbear/ep.ts','BearEp')},'MAGE':{},'WARLOCK':{}}
+PUBLISHED={'Strength':'str','Agility':'agi','Stamina':'sta','Intellect':'int','Spirit':'spi','HealingPower':'heal','SpellDamage':'sp','ShadowDamage':'shadow','HolyDamage':'holy','ArcaneDamage':'arcane',
+ 'NatureDamage':'nature','FireDamage':'fire','SpellPiercing':'pierce','AttackPower':'ap','HitRating':'hr','CritRating':'cr','HasteRating':'haste','ExpertiseRating':'er','ArmorPenetration':'arp','DefenseRating':'def',
+ 'BlockValue':'blockv','DodgeRating':'dodge','ParryRating':'parry','Armor':'armorValue','MP5':'mp5','HP5':'hp5','MainHandDps':'mh','OffHandDps':'oh','PhysicalDamage':'phys','Health':'hp'}
+def plain(token):
+    """What a class without an engine loads, against the reference: pieces, numbers, weights, talents."""
+    number,armor,weapons,ranged,dual=PLAIN[token]
+    vm=load(token);g=vm.globals()
+    raw=json.loads(Path(".ref/forever/assets/database/db.json").read_text(encoding="utf-8"))
+    left=json.loads(Path(".ref/forever/assets/database/leftover_db.json").read_text(encoding="utf-8"))
+    def fits(i):
+        kind=i.get('type',0)
+        if i.get('reqLvl',0)>60 or i.get('armorType',0)>armor or i.get('classAllowlist') and number not in i['classAllowlist']:return False
+        if kind==14:return i.get('rangedWeaponType') in ranged
+        if kind==13:
+            w,hand=i.get('weaponType'),i.get('handType')
+            return w in weapons and hand in (1,2,3,4) and (hand!=4 or weapons[w]) and (hand!=3 or dual or w in (5,7))
+        return 1<=kind<13
+    def compare(rows,early):
+        items=g.DeltaSimCatalog['items']
+        for i in rows:
+            row,k=items[i['id']],i['id']
+            stats=i['scalingOptions']['0'].get('stats',{})
+            wrong={n:(row.stats[n],stats.get(str(p),0)) for p,n in STATS.items() if (row.stats[n] or 0)!=stats.get(str(p),0)}
+            assert not wrong,(k,wrong)
+            assert row.name==i['name'] and row.ilvl==i['scalingOptions']['0'].get('ilvl') and bool(row.leveling)==early,k
+            assert (g.DeltaSimLevels[k] or 0)==i.get('reqLvl',0) and (g.DeltaSimArmor[k] or 0)==round(stats.get('27',0)),k
+            assert (g.DeltaSimHeavyArmor[k] or 0)==(i.get('armorType',0) if i.get('armorType',0)>2 else 0),k
+            if not early:assert bool(row.effects)==bool(i.get('itemEffects') or any(i['scalingOptions']['0'].get(n) for n in ('weaponSkills','mobTypeStats','areaStats'))),k
+    first=[i for i in raw['items'] if fits(i)]
+    assert set(g.DeltaSimCatalog['items'].keys())=={i['id'] for i in first}
+    compare(first,False)
+    # Statistics can read white pieces and random greens at any level, 60 included.
+    vm.execute('function GetInventoryItemID() end function GetInventoryItemLink() end mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()')
+    more=[i for i in left['items'] if fits(i)]
+    assert set(g.DeltaSimCatalog['items'].keys())=={i['id'] for i in first+more} and g.DeltaSimLeveling is None and g.DeltaSimGear is None
+    compare(more,True)
+    module=g.DeltaSimClasses.active
+    seen={p.key:p for p in module.profiles.values()}
+    assert set(seen)==set(WEIGHTS[token])
+    for name,(path,marker) in WEIGHTS[token].items():
+        text=(Path('.ref/forever/ui/specs')/path).read_text(encoding='utf8').split('export const '+marker+' =')[1].split('\n);')[0]
+        rows=dict(re.findall(r'\[(?:Pseudo)?Stat\.(?:Pseudo)?Stat(\w+)\]:\s*(-?[\d.]+),',text))
+        counts=set(next(r for r in module.roles.values() if r.key==seen[name].role).counts.values())|{'mh','oh','hp'}
+        for stat,value in rows.items():
+            k=PUBLISHED.get(stat)
+            if k:assert abs((seen[name].weights[k] or 0)-(max(0,round(float(value),4)) if k in counts else 0))<1e-6,(token,name,stat,value,seen[name].weights[k])
+    files=' '.join(p.read_text(encoding='utf8') for p in (Path('.ref/forever/ui/specs')/token.lower()).rglob('*') if p.suffix in ('.ts','.siml','.json'))
+    for b in module.builds.values():
+        assert '"%s"'%b.code in files or "'%s'"%b.code in files,(token,b.name,b.code)
+        for ids in (b.gear or {}).values() if b.gear else ():assert ids in {i['id'] for i in first},(b.name,ids)
+    print(token,'verified',len(first),'+',len(more),'items,',len(seen),'sets of weights,',len(module.builds),'builds, against the reference')
+
 if __name__=="__main__":
     for key in ['HUNTER','PALADIN']:test(key)
-    vm=load('MAGE')
+    for key in PLAIN:plain(key)
+    # A class that the game does not have yet is told so, without an error.
+    vm=load('MONK')
     vm.execute("""
     mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
     SlashCmdList.DELTASIM("")

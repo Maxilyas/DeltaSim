@@ -9,11 +9,13 @@ local function combat() return InCombatLockdown() or UnitAffectingCombat("player
 function W.open() return S.essential and S.essential.page==5 and S.frame and S.frame:IsShown() or false end
 local function here() return W.rooms[W.room] end
 -- A buff or a target means nothing to a sum of points, nor below level 60 where nothing is
--- simulated. room.needs says so: "fights", "sixty", "simulation".
+-- simulated. room.needs says so: "fights", "sixty", "simulation". Without an engine, whole outfits need
+-- points and the talents only show the way to a build.
 function W.useful(key)
  local room=W.rooms[key]
  if not room then return false end
  local sixty=S.live and S.live.level==60
+ if not S.engine then return room.needs~="fights" and (room.needs~="sixty" or S.ep~=nil) end
  if room.needs=="fights" then return sixty and not S.ep elseif room.needs=="sixty" then return sixty elseif room.needs=="simulation" then return not S.ep or not sixty end
  return true
 end
@@ -171,7 +173,7 @@ function W.model(v)
   if W.useful(key) then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() W.enter(key) end} end
  end
  v.rooms=names
- v.sub=S.message or T("room."..W.room..(W.room=="talents" and S.live.level<60 and "Road" or "").."Tip")
+ v.sub=S.message or T("room."..W.room..(W.room=="talents" and W.rooms.talents.walking() and "Road" or "").."Tip")
  v.undo=#S.past>0 and W.undo or nil
  v.trying=W.trying()
  if v.trying then v.reset,v.resetTip=W.reset,T("work.resetTip") end

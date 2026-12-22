@@ -25,8 +25,9 @@ local kept=({ROGUE=words("str agi sta int sp fire nature pierce ap hr cr haste a
 -- Their pieces known below level 60 only also carry these.
 local low=kept and key~="ROGUE" and words(mana.." fire nature hp phys") or kept
 local function trim(stats,keep) for k in pairs(stats) do if not keep[k] then stats[k]=nil end end end
-local function fit(rows,keep)
+local function fit(rows,keep,early)
  for _,i in pairs(rows) do
+  if early then i.effects=nil end
   trim(i.stats,keep)
   for _,stats in pairs(i.mobs or {}) do trim(stats,keep) end
   for _,stats in pairs(i.areas or {}) do stats.heal=nil end
@@ -53,7 +54,7 @@ function A.extend()
  if early or not DeltaSimLeveling then return end
  early={}
  for _,text in ipairs(DeltaSimLeveling) do compile(early,text) end
- if low then fit(early,low) end
+ if low then fit(early,low,true) end
  for id,i in pairs(early) do db.items[id]=i end
  DeltaSimLeveling,gear=nil,nil
 end
@@ -67,7 +68,9 @@ function A.shrink()
  return joined
 end
 
--- ---- enchants, suffixes and sets
+-- ---- enchants, suffixes and sets. The numbers of the set bonuses were measured on a Rogue: the classes that have no
+-- engine only read at how many pieces a set gives something.
+if not kept then db.sets={} end
 for _,row in ipairs(gear.enchants) do
  if row[1]:find(key,1,true) then
   local e=row[2]

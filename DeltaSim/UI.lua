@@ -6,6 +6,8 @@ DeltaSim = RS
 -- The independent reference harness can also load the original combat module alone.
 RS.class=DeltaSimClasses and DeltaSimClasses.active
 RS.mana=RS.class and RS.class.combat
+-- What fights for this class. Nil when nothing does: no series ever starts, statistics and points answer (Roles.lua).
+RS.engine=not DeltaSimClasses and "rogue" or RS.class and RS.class.engine or nil
 RS.unit="DPS"
 function RS.supported()
  local _,key=UnitClass("player")
@@ -139,7 +141,7 @@ local function characterSheet(live,state)
  local z=M.copy(live)
  z.warnings=nil;z.pendingLinks=nil;z.name=live.name
  z.unreadable=nil
- if RS.ep and not RS.mana then return z end
+ if not RS.engine then return z end
  -- Raid preparation is the default of a level-60 sheet only. A leveling sheet keeps what was read.
  if live.level==60 then M.prepareRaid(z,true,state) end
  if live.unreadable or not next(live.talents) then z.needsTalents=true end
@@ -194,7 +196,7 @@ function RS.read(reset)
   RS.mana.migrate(state.sheet,live)
   for _,v in ipairs(state.saved or {}) do RS.mana.migrate(v,live) end
  end
- if not RS.ep and reset and state.talentString then
+ if (not RS.ep or not RS.engine) and reset and state.talentString then
   local detected=M.live({})
   if not detected.unreadable and not detected.fallback and next(detected.talents) then
    state.talentString=nil;live=detected
@@ -214,9 +216,10 @@ function RS.read(reset)
  end
  state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents)}
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
+ if RS.roles and RS.roles.list then RS.roles.sync() end
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
- RS.changed(reset and (RS.ep and "Équipement porté rétabli." or live.level~=60 and RS.text("level.read") or "Personnage relu et préparation de raid rétablie.") or nil)
+ RS.changed(reset and (RS.ep and "Équipement porté rétabli." or (live.level~=60 or not RS.engine) and RS.text("level.read") or "Personnage relu et préparation de raid rétablie.") or nil)
  return true
 end
 function RS.toggleMode(use)
@@ -303,6 +306,7 @@ local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
 function RS.makeSeries(jobs,n,early,preview,extend,fresh)
+ assert(RS.engine,"No engine for this class")
  fresh=fresh and true or nil
  RS.seed=RS.seed or math.floor((time() or 1)%100000)+1
  local seed=RS.seed+(fresh and FRESH or 0)
@@ -377,7 +381,7 @@ function RS.runSeries(jobs,n,early,preview,complete,owner)
  end)
 end
 function RS.simulate(weights,quiet,automatic)
- if RS.ep then
+ if RS.ep or not RS.engine then
   redraw();return
  end
  if RS.busy then RS.stop("Calcul annulé.");redraw();return end
@@ -526,6 +530,7 @@ SlashCmdList.DELTASIM=function(msg)
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
  if RS.mana and cmd:find("^poison") then return end
+ if RS.roles and RS.roles.list and RS.roles.command(cmd,arg) then return end
  if cmd=="favori" then
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return
  end
@@ -580,5 +585,6 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
+ elseif not RS.engine then say(RS.text("role.usage"));return
  else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug");return end
 end

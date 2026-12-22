@@ -58,7 +58,8 @@ end
 local function score(row)
  local ref,p=profiles(row)
  if not ref then row.error=p;return end
- finish(row,{n=0,delta=p.score-ref.score,base=ref.score,dps=p.score,note=S.ep.note and S.ep.note(ref,p)})
+ local note,floor=S.ep.note(ref,p)
+ finish(row,{n=0,delta=p.score-ref.score,base=ref.score,dps=p.score,note=note,floor=floor})
 end
 -- id names the list. The rows of the same list on the same sheet keep their numbers.
 function B.show(id,rows)
@@ -68,7 +69,7 @@ function B.show(id,rows)
  B.base=M.copy(S.sheet)
  B.ref=M.build(B.base,DeltaSimDB)
  B.memory=memory(B.base)
- B.blocked=S.live.level~=60 and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
+ B.blocked=(S.live.level~=60 or S.facts.available()) and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
  for _,row in ipairs(rows) do row.value=not row.fixed and B.memory.values[row.key] or row.fixed or nil end
  if S.ep and not B.blocked then for _,row in ipairs(rows) do if not row.value then score(row) end end end
  B.count()
@@ -87,7 +88,7 @@ function B.look(rows) B.seen=rows or {} end
 -- The answer as a sign, with the same rule as everywhere: a gap inside its margin is not a gain.
 function B.face(v)
  if not v then return "none" end
- if v.same or v.margin and math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05 then return "same" end
+ if v.same or v.margin and math.abs(v.delta)<=v.margin or math.abs(v.delta)<(S.roles.now and S.roles.least or .05) then return "same" end
  local face=v.delta>0 and "up" or "down"
  if v.note and v.floor~=(face=="up" and "gain" or "loss") then return "same" end
  return face

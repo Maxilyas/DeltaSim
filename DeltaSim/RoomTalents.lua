@@ -5,7 +5,7 @@ local F,T,B,W=S.native,S.text,S.bench,S.workshop
 local R={first=1,needs="simulation"}
 W.rooms.talents=R
 local trees=DeltaSimData.talentTrees
-local names=S.mana and S.mana.trees or {"Assassinat","Combat","Finesse"}
+local names=S.mana and S.mana.trees or S.roles.trees or {"Assassinat","Combat","Finesse"}
 local MAX=51
 local function auto(b)
  b.needsTalents,b.fallback=nil,nil
@@ -14,8 +14,10 @@ local function auto(b)
 end
 local H=S.companion
 local function label(v) return H.spell(v.spell,v.name) end
--- Below level 60 no fight measures a talent: the room shows the way to a build instead.
-local function walking() return S.live and S.live.level<60 end
+-- Below level 60 no fight measures a talent, nor ever for a class without an engine: the room shows the way to a
+-- build instead.
+local function walking() return S.live and (S.live.level<60 or not S.engine) end
+R.walking=walking
 
 -- ---- what is measured
 local function pointRows()

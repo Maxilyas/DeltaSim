@@ -25,8 +25,9 @@ end
 function Z.opening()
  if DeltaSimDB and DeltaSimDB.tour and not Z.step and S.live and S.sheet then Z.start() end
 end
--- Below level 60 the bar holds one sentence instead of the three fights: the frame takes it whole.
-local function low() return S.facts.available() end
+-- Below level 60 the bar holds one sentence instead of the three fights: the frame takes it whole. The roles of a
+-- class without an engine are there at any level.
+local function low() return S.facts.available() and not S.roles.now end
 local function go(way)
  local n=Z.step+way
  if n<1 then return elseif n>#steps then Z.stop();S.essential.navigate(1);return end

@@ -10719,7 +10719,7 @@ i[4729]={name="Aurora Mantle",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_02",
 i[4732]={name="Glyphed Cloak",kind=4,ilvl=37,q=2,phase=1,icon="inv_chest_cloth_14",stats={sta=2,int=7},leveling=true}l[4732]=32 a[4732]=24
 i[4744]={name="Arcane Runed Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_18",stats={sta=1,heal=9,sp=9},leveling=true}a[4744]=23 w[4744]={p[1833]}
 i[4767]={name="Coppercloth Gloves",kind=7,ilvl=15,q=2,phase=1,icon="inv_gauntlets_05",stats={str=3},leveling=true}l[4767]=10 a[4767]=17
-i[4771]={name="Harvest Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_10",stats={spi=2},leveling=true}l[4771]=12 a[4771]=15 w[4771]={p[98]}
+i[4771]={name="Harvest Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_10",stats={spi=2},leveling=true,effects=true}l[4771]=12 a[4771]=15 w[4771]={p[98]}
 i[4772]={name="Warm Cloak",kind=4,ilvl=13,q=2,phase=1,icon="inv_misc_cape_12",stats={spi=1},leveling=true}l[4772]=8 a[4772]=12 w[4772]={p[1837]}
 i[4781]={name="Whispering Vest",kind=5,ilvl=20,q=2,phase=1,icon="inv_shirt_10",stats={spi=6},leveling=true}l[4781]=15 a[4781]=34 w[4781]={p[1474],p[1841],p[1842],p[1843]}
 i[4782]={name="Solstice Robe",kind=5,ilvl=18,q=2,phase=1,icon="inv_chest_cloth_17",stats={sta=1,int=1,spi=5},leveling=true}l[4782]=13 a[4782]=32 w[4782]={p[1474],p[1841],p[1842],p[1843]}
@@ -10958,7 +10958,7 @@ i[7438]={name="Twilight Belt",kind=8,ilvl=36,q=2,phase=1,icon="inv_belt_10",stat
 i[7446]={name="Sentinel Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_06",stats={},leveling=true,suffix=s[12],points=8}l[7446]=31 a[7446]=24
 i[7460]={name="Knight's Cloak",kind=4,ilvl=34,q=2,phase=1,icon="inv_misc_cape_16",stats={},leveling=true,suffix=s[12],points=7}l[7460]=29 a[7460]=23
 i[7492]={name="Captain's Cloak",kind=4,ilvl=39,q=2,phase=1,icon="inv_misc_cape_01",stats={},leveling=true,suffix=s[12],points=9}l[7492]=34 a[7492]=26
-i[7506]={name="Gnomish Universal Remote",kind=12,ilvl=25,q=2,phase=1,icon="inv_misc_pocketwatch_01",stats={},unique=true,leveling=true}w[7506]={p[159]}
+i[7506]={name="Gnomish Universal Remote",kind=12,ilvl=25,q=2,phase=1,icon="inv_misc_pocketwatch_01",stats={},unique=true,leveling=true,effects=true}w[7506]={p[159]}
 i[7711]={name="Robe of Doan",kind=5,ilvl=39,q=2,phase=1,icon="inv_chest_cloth_25",stats={sta=4,fire=16,spi=8},leveling=true}l[7711]=34 a[7711]=52 w[7711]={p[172]}
 i[7712]={name="Mantle of Doan",kind=3,ilvl=39,q=2,phase=1,icon="inv_shoulder_05",stats={int=6,heal=7,sp=7,spi=8},leveling=true}l[7712]=34 a[7712]=39 w[7712]={p[172]}
 i[7738]={name="Evergreen Gloves",kind=7,ilvl=18,q=2,phase=1,icon="inv_gauntlets_18",stats={int=3,spi=2},leveling=true}a[7738]=20 w[7738]={p[2048]}
@@ -11326,7 +11326,7 @@ i[15864]={name="Condor Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer_07",
 i[16034]={name="PVP Plate Cloak Alliance",kind=4,ilvl=60,q=1,phase=1,icon="inv_misc_cape_21",stats={},leveling=true}
 i[16036]={name="PVP Cloth Robe Horde",kind=5,ilvl=60,q=1,phase=1,icon="inv_chest_cloth_08",stats={},leveling=true}
 i[16037]={name="PVP Cloth Legs Horde",kind=9,ilvl=60,q=1,phase=1,icon="inv_pants_09",stats={},leveling=true}
-i[16658]={name="Wildhunter Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=2,ap=10,rap=10},leveling=true}a[16658]=22 w[16658]={p[2167]}
+i[16658]={name="Wildhunter Cloak",kind=4,ilvl=32,q=2,phase=1,icon="inv_misc_cape_10",stats={sta=2,ap=10,rap=10},leveling=true,effects=true}a[16658]=22 w[16658]={p[2167]}
 i[16661]={name="Soft Willow Cape",kind=4,ilvl=27,q=2,phase=1,icon="inv_misc_cape_15",stats={int=5},leveling=true}a[16661]=20 w[16661]={p[2168]}
 i[16740]={name="Shredder Operating Gloves",kind=7,ilvl=31,q=2,phase=1,icon="inv_gauntlets_18",stats={agi=2,sta=5,int=6},leveling=true}a[16740]=27 w[16740]={p[2169]}
 i[16791]={name="Silkstream Cuffs",kind=6,ilvl=38,q=2,phase=1,icon="inv_bracer_13",stats={sta=4,int=5,spi=4},leveling=true}a[16791]=22 w[16791]={p[2171]}
@@ -11563,7 +11563,7 @@ i[279179]={name="Veteran Adventurer's Cloak",kind=4,ilvl=1,q=1,phase=1,stats={},
 i[279180]={name="Veteran Adventurer's Hood",kind=1,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279180]=1
 i[279181]={name="Veteran Adventurer's Shoulderpads",kind=3,ilvl=1,q=1,phase=1,stats={},leveling=true}l[279181]=1
 i[279391]={name="Taurajo Headband",kind=1,ilvl=23,q=1,phase=1,icon="inv_misc_bandana_01",stats={},leveling=true}a[279391]=28 w[279391]={p[2268]}
-i[279835]={name="Vine Pruner's Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=6,heal=5,sp=5},leveling=true}l[279835]=1 a[279835]=24 w[279835]={p[2271]}
+i[279835]={name="Vine Pruner's Cloak",kind=4,ilvl=36,q=2,phase=1,icon="inv_misc_cape_13",stats={sta=6,heal=5,sp=5},leveling=true,effects=true}l[279835]=1 a[279835]=24 w[279835]={p[2271]}
 i[279837]={name="Fallen Guard's Pendant",kind=2,ilvl=36,q=2,phase=1,icon="inv_jewelry_necklace_44",stats={str=3,resArcane=7},leveling=true}l[279837]=1 w[279837]={p[2272]}
 i[279845]={name="Solid Gold Band",kind=11,ilvl=36,q=2,phase=1,icon="inv_jewelry_ring_03",stats={heal=11,sp=4,spi=5},leveling=true}l[279845]=1 w[279845]={p[2273]}
 i[279848]={name="Construct Cloak",kind=4,ilvl=36,q=2,phase=1,stats={str=5,spi=5},leveling=true}l[279848]=1 a[279848]=24 w[279848]={p[2274]}
@@ -11571,7 +11571,7 @@ i[279865]={name="Grave Shroud",kind=4,ilvl=23,q=2,phase=1,stats={str=3,sta=3},le
 i[279867]={name="Slain Baron's Signet",kind=11,ilvl=23,q=2,phase=1,icon="inv_jewelry_ring_19",stats={sta=3,def=1},leveling=true}l[279867]=1 w[279867]={p[2275],p[2276]}
 i[279870]={name="Tarnished Locket",kind=2,ilvl=24,q=2,phase=1,icon="inv_jewelry_necklace_08",stats={sta=6},leveling=true}l[279870]=1 w[279870]={p[2278]}
 i[279877]={name="Blight Gloves",kind=7,ilvl=24,q=2,phase=1,stats={heal=5,sp=5,resNature=4},leveling=true}l[279877]=1 a[279877]=24 w[279877]={p[2280]}
-i[279899]={name="Catacomb Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=2,ap=3,rap=3},leveling=true}l[279899]=1 a[279899]=15
+i[279899]={name="Catacomb Cloak",kind=4,ilvl=17,q=2,phase=1,icon="inv_misc_cape_11",stats={sta=2,ap=3,rap=3},leveling=true,effects=true}l[279899]=1 a[279899]=15
 i[280096]={name="Tomb Robber's Gloves",kind=7,ilvl=17,q=2,phase=1,icon="inv_gauntlets_18",stats={sta=1,int=2},leveling=true}a[280096]=19 w[280096]={p[2282]}
 i[280306]={name="Whimsical Waistwrap",kind=8,ilvl=35,q=2,phase=1,stats={},leveling=true,suffix=s[10],points=10}l[280306]=30 a[280306]=26 w[280306]={p[238]}
 i[280363]={name="Nightclaw Mantle",kind=3,ilvl=20,q=2,phase=1,icon="inv_shoulder_06",stats={},leveling=true}l[280363]=15 w[280363]={p[2283],p[2284]}
@@ -11791,7 +11791,7 @@ i[3545]={name="Black Leather D02 Bracers",kind=6,ilvl=1,q=1,phase=1,icon="inv_br
 i[3547]={name="White Leather D03 Breastplate",kind=5,ilvl=1,q=1,phase=1,icon="inv_chest_fur",stats={},leveling=true}l[3547]=1 a[3547]=17
 i[3548]={name="Unused White Leather D03 Pants",kind=9,ilvl=1,q=1,phase=1,icon="inv_pants_02",stats={},leveling=true}l[3548]=1 a[3548]=14
 i[3549]={name="Unused White Leather D03 Gloves",kind=7,ilvl=1,q=1,phase=1,icon="inv_gauntlets_05",stats={},leveling=true}l[3549]=1 a[3549]=10
-i[3566]={name="Raptorbane Armor",kind=5,ilvl=29,q=2,phase=1,icon="inv_chest_leather_01",stats={sta=3,ap=16,rap=16},leveling=true}a[3566]=92 w[3566]={p[1775]}
+i[3566]={name="Raptorbane Armor",kind=5,ilvl=29,q=2,phase=1,icon="inv_chest_leather_01",stats={sta=3,ap=16,rap=16},leveling=true,effects=true}a[3566]=92 w[3566]={p[1775]}
 i[3578]={name="Harvester's Pants",kind=9,ilvl=15,q=2,phase=1,icon="inv_pants_05",stats={agi=2,spi=3},leveling=true}a[3578]=61 w[3578]={p[1544]}
 i[3583]={name="Weathered Belt",kind=8,ilvl=12,q=1,phase=1,icon="inv_belt_06",stats={},leveling=true}a[3583]=33 w[3583]={p[1768]}
 i[3585]={name="Camouflaged Tunic",kind=5,ilvl=22,q=2,phase=1,icon="inv_chest_leather_08",stats={agi=2,sta=6},leveling=true}a[3585]=81 w[3585]={p[1767]}
@@ -12340,7 +12340,7 @@ i[283473]={name="Batwing Bindings",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_0
 i[284165]={name="Duskstalker's Hide",kind=5,ilvl=11,q=2,phase=1,icon="inv_chest_leather_09",stats={agi=2},leveling=true}l[284165]=6 a[284165]=58 w[284165]={p[2334]}
 i[284320]={name="Flayed Scorpid Bands",kind=6,ilvl=13,q=2,phase=1,icon="inv_bracer_04",stats={agi=1,sta=1},leveling=true}l[284320]=8 a[284320]=28 w[284320]={p[2343]}
 i[284382]={name="Budding Leaf Belt",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_03",stats={sta=6,heal=13,sp=6},leveling=true}l[284382]=27 a[284382]=54 w[284382]={p[2348]}
-i[284573]={name="Ursol'lok's Paws",kind=7,ilvl=33,q=2,phase=1,stats={sta=6},leveling=true}l[284573]=28 a[284573]=61 w[284573]={p[2349]}
+i[284573]={name="Ursol'lok's Paws",kind=7,ilvl=33,q=2,phase=1,stats={sta=6},leveling=true,effects=true}l[284573]=28 a[284573]=61 w[284573]={p[2349]}
 i[284707]={name="Basilisk Sinew Belt",kind=8,ilvl=39,q=2,phase=1,icon="inv_belt_26",stats={sta=7,heal=10,sp=10},leveling=true}l[284707]=34 a[284707]=61 w[284707]={p[2358]}
 i[284712]={name="Hyena Hide Helm",kind=1,ilvl=36,q=2,phase=1,stats={str=10,armorValue=82},leveling=true}l[284712]=31 a[284712]=84 w[284712]={p[2359]}
 i[285254]={name="Scout Ranger's Gloves",kind=7,ilvl=11,q=2,phase=1,stats={agi=1},leveling=true}l[285254]=6 a[285254]=36 w[285254]={p[2367]}
@@ -12913,7 +12913,7 @@ i[270068]={name="Stromgarde Bracers",kind=6,ilvl=39,q=2,phase=1,icon="inv_bracer
 i[271768]={name="Songblade Stabilizer",kind=8,ilvl=33,q=2,phase=1,icon="inv_belt_35",stats={sta=6,dodge=5},leveling=true}h[271768]=3 a[271768]=117 w[271768]={p[2236]}
 i[274745]={name="Deckswabber's Mitts",kind=7,ilvl=35,q=2,phase=1,stats={str=2,agi=9},leveling=true}l[274745]=30 h[274745]=3 a[274745]=133 w[274745]={p[1067],p[1068]}
 i[274916]={name="Verger Greaves",kind=10,ilvl=38,q=2,phase=1,icon="inv_boots_01",stats={str=7,heal=8,sp=8},leveling=true}h[274916]=3 a[274916]=153
-i[274929]={name="Hurley's Felling Axe",kind=13,ilvl=39,q=2,phase=1,icon="inv_misc_1h_lumberaxe_a_01",stats={str=7},wt="Axe",hand=4,speed=3.3,low=73,high=110,leveling=true}
+i[274929]={name="Hurley's Felling Axe",kind=13,ilvl=39,q=2,phase=1,icon="inv_misc_1h_lumberaxe_a_01",stats={str=7},wt="Axe",hand=4,speed=3.3,low=73,high=110,leveling=true,effects=true}
 i[274959]={name="Farholde Horns",kind=1,ilvl=39,q=2,phase=1,icon="inv_helmet_25",stats={sta=13,ap=12,rap=12},leveling=true}h[274959]=3 a[274959]=184 w[274959]={p[2242]}
 i[276719]={name="DNT HEAD",kind=1,ilvl=10,q=2,phase=1,stats={},leveling=true}h[276719]=3 a[276719]=88
 i[276720]={name="Criminal's Pauldrons",kind=3,ilvl=22,q=2,phase=1,stats={sta=2,spi=4},leveling=true}h[276720]=3 a[276720]=130 w[276720]={p[2246]}
@@ -12957,7 +12957,7 @@ i[277234]={name="Alacritous Treads",kind=10,ilvl=28,q=2,phase=1,stats={str=5,agi
 i[277286]={name="Encroacher's Claim",kind=13,ilvl=23,q=2,phase=1,icon="inv_axe_17",stats={str=4,spi=6},wt="Axe",hand=4,speed=3.3,low=40,high=60,leveling=true}l[277286]=1 w[277286]={p[2264]}
 i[277672]={name="Rough Copper Chain Boots",kind=10,ilvl=10,q=2,phase=1,stats={str=1},leveling=true}l[277672]=4 h[277672]=3 a[277672]=74 w[277672]={p[50]}
 i[279388]={name="Brewer's Bracers",kind=6,ilvl=25,q=2,phase=1,icon="inv_bracer_02",stats={str=4,sta=2},leveling=true}h[279388]=3 a[279388]=80 w[279388]={p[2267]}
-i[279836]={name="Thorn Protecting Girdle",kind=8,ilvl=36,q=2,phase=1,stats={sta=8,ap=12,rap=12},leveling=true}l[279836]=1 h[279836]=3 a[279836]=122 w[279836]={p[2271]}
+i[279836]={name="Thorn Protecting Girdle",kind=8,ilvl=36,q=2,phase=1,stats={sta=8,ap=12,rap=12},leveling=true,effects=true}l[279836]=1 h[279836]=3 a[279836]=122 w[279836]={p[2271]}
 i[279869]={name="Remembrance Armor",kind=5,ilvl=24,q=2,phase=1,stats={str=3,sta=5,int=3},leveling=true}l[279869]=1 h[279869]=3 a[279869]=180 w[279869]={p[2277]}
 i[280095]={name="Cryptwalker Bracers",kind=6,ilvl=17,q=2,phase=1,icon="inv_bracer_03",stats={str=2,spi=2},leveling=true}h[280095]=3 a[280095]=69 w[280095]={p[2281]}
 i[280308]={name="Clanking Cord",kind=8,ilvl=35,q=2,phase=1,stats={},leveling=true,suffix=s[16],points=10}l[280308]=30 h[280308]=3 a[280308]=120 w[280308]={p[238]}
@@ -13283,7 +13283,7 @@ i[6315]={name="Steelarrow Crossbow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon
 i[6739]={name="Cliffrunner's Aim",kind=14,ilvl=29,q=2,phase=1,icon="inv_weapon_bow_08",stats={agi=2,int=2},ranged=1,speed=2.3,low=19,high=36,leveling=true}w[6739]={p[2000]}
 i[6798]={name="Blasting Hackbut",kind=14,ilvl=37,q=2,phase=1,icon="inv_weapon_rifle_04",stats={agi=3,sta=4},ranged=3,speed=2.8,low=30,high=56,leveling=true}w[6798]={p[2009]}
 i[8179]={name="Cadet's Bow",kind=14,ilvl=6,q=1,phase=1,icon="inv_weapon_bow_05",stats={},ranged=1,speed=2,low=3,high=6,leveling=true}l[8179]=1 w[8179]={p[14]}
-i[8180]={name="Hunting Bow",kind=14,ilvl=11,q=2,phase=1,icon="inv_weapon_bow_03",stats={},ranged=1,speed=2.6,low=8,high=16,leveling=true}l[8180]=6
+i[8180]={name="Hunting Bow",kind=14,ilvl=11,q=2,phase=1,icon="inv_weapon_bow_03",stats={},ranged=1,speed=2.6,low=8,high=16,leveling=true,effects=true}l[8180]=6
 i[8181]={name="Hunting Rifle",kind=14,ilvl=9,q=1,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.7,low=5,high=11,leveling=true}l[8181]=4
 i[8182]={name="Pellet Rifle",kind=14,ilvl=7,q=1,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.6,low=4,high=9,leveling=true}l[8182]=2 w[8182]={p[14]}
 i[8183]={name="Precision Bow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_bow_04",stats={hr=3},ranged=1,speed=2.6,low=20,high=37,leveling=true}l[8183]=22
@@ -13310,7 +13310,7 @@ i[15906]={name="Left-Handed Brass Knuckles",kind=13,ilvl=15,q=1,phase=1,icon="in
 i[15907]={name="Left-Handed Claw",kind=13,ilvl=25,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=3,speed=1.5,low=12,high=23,leveling=true}l[15907]=20 w[15907]={p[2156],p[2157],p[2158],p[2150]}
 i[15909]={name="Left-Handed Blades",kind=13,ilvl=35,q=1,phase=1,icon="inv_gauntlets_07",stats={},wt="Fist",hand=3,speed=1.5,low=18,high=34,leveling=true}l[15909]=30 w[15909]={p[2156],p[2157],p[2150]}
 i[17042]={name="Nail Spitter",kind=14,ilvl=38,q=2,phase=1,icon="inv_weapon_rifle_01",stats={str=3,sta=4},ranged=3,speed=1.9,low=21,high=40,leveling=true}w[17042]={p[2178]}
-i[217314]={name="Moonsight Rifle",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_rifle_06",stats={},ranged=3,speed=1.7,low=13,high=24,leveling=true}l[217314]=23 w[217314]={p[238],p[2195]}
+i[217314]={name="Moonsight Rifle",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_rifle_06",stats={},ranged=3,speed=1.7,low=13,high=24,leveling=true,effects=true}l[217314]=23 w[217314]={p[238],p[2195]}
 i[217315]={name="Precision Bow",kind=14,ilvl=27,q=2,phase=1,icon="inv_weapon_bow_04",stats={hr=3},ranged=1,speed=2.6,low=20,high=37,leveling=true}l[217315]=23 w[217315]={p[2195]}
 i[263404]={name="Bow of Hours",kind=14,ilvl=13,q=2,phase=1,icon="inv_bow_1h_skybornec60_b_01",stats={agi=1},ranged=1,speed=2.3,low=8,high=16,leveling=true}w[263404]={p[2222]}
 i[269742]={name="Walton's Second-Favorite Gun",kind=14,ilvl=18,q=2,phase=1,icon="inv_weapon_rifle_05",stats={agi=2},ranged=3,speed=2.2,low=11,high=20,leveling=true}w[269742]={p[2234]}
@@ -13335,7 +13335,7 @@ i[286753]={name="Snarlsnout Shooter",kind=14,ilvl=12,q=2,phase=1,stats={str=1},r
 i[816]={name="Small Hand Blade",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=1},wt="Dagger",hand=2,speed=1.5,low=6,high=12,leveling=true}l[816]=6 w[816]={p[1472]}
 i[820]={name="Slicer Blade",kind=13,ilvl=17,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=2},wt="Dagger",hand=2,speed=1.5,low=9,high=17,leveling=true}l[820]=12
 i[1287]={name="Giant Tarantula Fang",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={sta=1},wt="Dagger",hand=2,speed=1.4,low=7,high=14,leveling=true}l[1287]=10
-i[1465]={name="Tigerbane",kind=13,ilvl=38,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={ap=10,rap=10},wt="Dagger",hand=2,speed=1.9,low=27,high=51,leveling=true}l[1465]=33
+i[1465]={name="Tigerbane",kind=13,ilvl=38,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={ap=10,rap=10},wt="Dagger",hand=2,speed=1.9,low=27,high=51,leveling=true,effects=true}l[1465]=33
 i[1917]={name="Jeweled Dagger",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={sta=1},wt="Dagger",hand=2,speed=1.6,low=7,high=14,leveling=true}l[1917]=7
 i[2020]={name="Hollowfang Blade",kind=13,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={str=2},wt="Dagger",hand=2,speed=1.4,low=8,high=17,leveling=true}l[2020]=13
 i[2088]={name="Long Crawler Limb",kind=13,ilvl=15,q=2,phase=1,icon="inv_misc_bone_06",stats={sta=1},wt="Dagger",hand=2,speed=1.6,low=8,high=16,leveling=true}l[2088]=10
@@ -13418,7 +13418,7 @@ i[282284]={name="Webwood Slicer",kind=13,ilvl=10,q=2,phase=1,stats={agi=1},wt="D
 i[283462]={name="Bayne's Bite",kind=13,ilvl=12,q=2,phase=1,icon="inv_weapon_shortblade_04",stats={str=1},wt="Dagger",hand=2,speed=1.6,low=7,high=14,leveling=true}l[283462]=7 w[283462]={p[1685]}
 i[284174]={name="Serrated Shadowclaw",kind=13,ilvl=15,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=1},wt="Dagger",hand=2,speed=1.7,low=9,high=17,leveling=true}l[284174]=10 w[284174]={p[2338]}
 i[285236]={name="Worn Ranger's Dagger",kind=13,ilvl=8,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={},wt="Dagger",hand=2,speed=1.7,low=5,high=10,leveling=true}l[285236]=3 w[285236]={p[2366]}
-i[286534]={name="Silithid Piercer",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_monsterclaw_10",stats={agi=3},wt="Dagger",hand=2,speed=1.6,low=15,high=28,leveling=true}l[286534]=21 w[286534]={p[2376]}
+i[286534]={name="Silithid Piercer",kind=13,ilvl=26,q=2,phase=1,icon="inv_misc_monsterclaw_10",stats={agi=3},wt="Dagger",hand=2,speed=1.6,low=15,high=28,leveling=true,effects=true}l[286534]=21 w[286534]={p[2376]}
 i[286730]={name="Pristine Orcish Dagger",kind=13,ilvl=12,q=2,phase=1,stats={agi=1},wt="Dagger",hand=2,speed=2.4,low=10,high=20,leveling=true}w[286730]={p[2382]}
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE MAGE WARLOCK",early=true,[==[
@@ -13499,7 +13499,7 @@ i[280399]={name="Damaged Scimitar",kind=13,ilvl=2,q=1,phase=1,icon="inv_sword_36
 i[281293]={name="Weathered Deathstalker's Blade",kind=13,ilvl=25,q=2,phase=1,stats={str=4},wt="Sword",hand=2,speed=2.4,low=21,high=40,leveling=true}w[281293]={p[2301]}
 i[281728]={name="Restored Shortsword",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Sword",hand=2,speed=2.2,low=1,high=4,leveling=true}l[281728]=1
 i[283255]={name="Syndicate Executioner's Slicer",kind=13,ilvl=38,q=2,phase=1,icon="inv_sword_24",stats={str=4,agi=4},wt="Sword",hand=1,speed=2.6,low=37,high=70,leveling=true}l[283255]=33 w[283255]={p[2328]}
-i[284702]={name="Slimy Sword",kind=13,ilvl=25,q=2,phase=1,icon="inv_sword_24",stats={sta=3},wt="Sword",hand=2,speed=1.6,low=14,high=27,leveling=true}l[284702]=20 w[284702]={p[2356]}
+i[284702]={name="Slimy Sword",kind=13,ilvl=25,q=2,phase=1,icon="inv_sword_24",stats={sta=3},wt="Sword",hand=2,speed=1.6,low=14,high=27,leveling=true,effects=true}l[284702]=20 w[284702]={p[2356]}
 i[285239]={name="Explorer's Shortsword",kind=13,ilvl=8,q=2,phase=1,icon="inv_sword_24",stats={str=1},wt="Sword",hand=1,speed=2.6,low=8,high=15,leveling=true}l[285239]=3 w[285239]={p[2366]}
 i[286735]={name="Sentinel's Slasher",kind=13,ilvl=10,q=1,phase=1,stats={},wt="Sword",hand=2,speed=2.4,low=7,high=14,leveling=true}w[286735]={p[2384],p[164]}
 i[286755]={name="Helm Splitter",kind=13,ilvl=13,q=2,phase=1,stats={str=1},wt="Sword",hand=2,speed=2.4,low=11,high=22,leveling=true}l[286755]=8 w[286755]={p[2396]}
@@ -13897,7 +13897,7 @@ i[263407]={name="Empyrean Greatsword",kind=13,ilvl=15,q=2,phase=1,icon="inv_swor
 i[269717]={name="Wildgore Greatsword",kind=13,ilvl=18,q=2,phase=1,icon="inv_sword_40",stats={str=5},wt="Sword",hand=4,speed=3.1,low=29,high=44,leveling=true}w[269717]={p[2234]}
 i[271795]={name="Wanderer's Broadsword",kind=13,ilvl=38,q=2,phase=1,stats={sta=8,hr=10},wt="Sword",hand=4,speed=2.4,low=51,high=77,leveling=true}l[271795]=35
 i[277104]={name="Zephrali Greatsword",kind=13,ilvl=14,q=1,phase=1,stats={},wt="Sword",hand=4,speed=3.1,low=20,high=31,leveling=true}l[277104]=9 w[277104]={p[2259]}
-i[279864]={name="Monstrous Cleaver",kind=13,ilvl=23,q=2,phase=1,stats={sta=6,ap=4,rap=4},wt="Sword",hand=4,speed=3.3,low=40,high=60,leveling=true}l[279864]=1 w[279864]={p[2275],p[2276]}
+i[279864]={name="Monstrous Cleaver",kind=13,ilvl=23,q=2,phase=1,stats={sta=6,ap=4,rap=4},wt="Sword",hand=4,speed=3.3,low=40,high=60,leveling=true,effects=true}l[279864]=1 w[279864]={p[2275],p[2276]}
 i[281729]={name="Restored Longsword",kind=13,ilvl=1,q=2,phase=1,stats={},wt="Sword",hand=4,speed=3.1,low=4,high=6,leveling=true}l[281729]=1
 ]==]},
 {"WARRIOR",early=true,[==[
@@ -13953,11 +13953,11 @@ i[285280]={name="Mithril Blacksmith Hammer",kind=14,ilvl=39,q=2,phase=1,icon="in
 i[285282]={name="Jagged Knives",kind=14,ilvl=18,q=2,phase=1,icon="inv_weapon_shortblade_05",stats={},ranged=4,speed=1.8,low=10,high=19,leveling=true,suffix=s[9],points=2}l[285282]=13 w[285282]={p[14]}
 i[285283]={name="Serrated Axes",kind=14,ilvl=38,q=2,phase=1,icon="inv_throwingaxe_02",stats={},ranged=4,speed=2.1,low=27,high=51,leveling=true,suffix=s[9],points=5}l[285283]=33 w[285283]={p[2370],p[179],p[1384],p[2362]}
 i[287059]={name="Footman's Pocketknife",kind=14,ilvl=10,q=2,phase=1,icon="inv_weapon_shortblade_17",stats={str=1},ranged=4,speed=2,low=6,high=13,leveling=true}l[287059]=1 w[287059]={p[1593]}
-i[287060]={name="Rezlak's Spare Knife",kind=14,ilvl=11,q=2,phase=1,stats={},ranged=4,speed=1.8,low=6,high=13,leveling=true}l[287060]=1
+i[287060]={name="Rezlak's Spare Knife",kind=14,ilvl=11,q=2,phase=1,stats={},ranged=4,speed=1.8,low=6,high=13,leveling=true,effects=true}l[287060]=1
 i[287061]={name="Cheese Knife",kind=14,ilvl=12,q=2,phase=1,stats={sta=1},ranged=4,speed=1.9,low=7,high=14,leveling=true}l[287061]=1
 i[287062]={name="Darnassian Knife",kind=14,ilvl=14,q=2,phase=1,stats={agi=1},ranged=4,speed=1.6,low=7,high=14,leveling=true}l[287062]=1
 i[287063]={name="Serrated Knife",kind=14,ilvl=17,q=2,phase=1,stats={agi=1,spi=1},ranged=4,speed=2,low=10,high=20,leveling=true}l[287063]=12
-i[287064]={name="Beastculler's Knife",kind=14,ilvl=23,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={agi=1},ranged=4,speed=1.6,low=11,high=22,leveling=true}l[287064]=1 w[287064]={p[2268]}
+i[287064]={name="Beastculler's Knife",kind=14,ilvl=23,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={agi=1},ranged=4,speed=1.6,low=11,high=22,leveling=true,effects=true}l[287064]=1 w[287064]={p[2268]}
 i[287066]={name="Wizlo's Tuning Wrench",kind=14,ilvl=30,q=2,phase=1,stats={agi=2,spi=2},ranged=4,speed=2,low=19,high=37,leveling=true}l[287066]=1 w[287066]={p[2136]}
 i[287067]={name="Dragonmaw Skinflayer",kind=14,ilvl=32,q=2,phase=1,stats={str=3,spi=3},ranged=4,speed=1.8,low=18,high=35,leveling=true}l[287067]=1
 i[287069]={name="Yeti Skinner",kind=14,ilvl=34,q=2,phase=1,stats={ap=7,rap=7},ranged=4,speed=1.9,low=21,high=39,leveling=true}l[287069]=1 w[287069]={p[1662]}
@@ -14033,7 +14033,7 @@ i[268484]={name="Moonsilver Blade",kind=13,ilvl=31,q=2,phase=1,icon="inv_sword_2
 i[7298]={name="Blade of Cunning",kind=13,ilvl=13,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={agi=2},wt="Dagger",hand=2,speed=2,low=9,high=18,unique=true,leveling=true}w[7298]={p[2029],p[2030],p[2031],p[2032]}
 i[7948]={name="Girdle of Thero-shan",kind=8,ilvl=32,q=2,phase=1,icon="inv_belt_22",stats={agi=6,sta=6},leveling=true}a[7948]=54
 i[7949]={name="Leggings of Thero-shan",kind=9,ilvl=36,q=2,phase=1,icon="inv_pants_12",stats={agi=10,ap=10,rap=10,resFrost=11},leveling=true}a[7949]=90
-i[7951]={name="Hands of Thero-shan",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_15",stats={resNature=8},leveling=true}a[7951]=60
+i[7951]={name="Hands of Thero-shan",kind=7,ilvl=32,q=2,phase=1,icon="inv_gauntlets_15",stats={resNature=8},leveling=true,effects=true}a[7951]=60
 i[7952]={name="Boots of Thero-shan",kind=10,ilvl=36,q=2,phase=1,icon="inv_boots_08",stats={agi=10,sta=3},leveling=true}a[7952]=71
 ]==]},
 {"PRIEST",early=true,[==[

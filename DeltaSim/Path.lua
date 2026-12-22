@@ -11,6 +11,7 @@ local offense=({
  PALADIN={dps=true,str=true,ap=true,cr=true,crit=true,hr=true,hit=true,er=true,haste=true,speed=true},
 })[S.class and S.class.key] or {}
 function W.useful(r,slot)
+ if S.roles.now then return S.roles.useful(r,slot) end
  local fights,harder=false,false
  local worn=db.items[r.old]
  local blow=worn and worn.low and (worn.speed or 0)>0 and (worn.low+worn.high)/2/worn.speed or 0
@@ -24,10 +25,19 @@ function W.useful(r,slot)
 end
 -- Two questions about a trade-off: does it kill faster, does it hold longer. Signs only, no weights:
 -- a side whose numbers disagree, armor included, has no answer. mana answers neither.
+-- A class that has several roles sorts its numbers for each of them (Roles.lua): a healer heals before it kills.
 local holds,mana={sta=true,hp=true,armorValue=true},{int=true,spi=true,mp5=true}
 -- The word in front of each side. A Rogue has no mana: the rest is only the rest.
 function W.word(side) return S.text("side."..(side=="mana" and S.class.key=="ROGUE" and "other" or side)) end
-function W.side(fact) return holds[fact.key] and "hold" or mana[fact.key] and "mana" or "kill" end
+function W.side(fact)
+ local role=S.roles.now
+ if role then return fact.neutral and fact.delta and fact.key~="armorValue" and "rest" or role.sides[fact.key] or "kill" end
+ return holds[fact.key] and "hold" or mana[fact.key] and "mana" or "kill"
+end
+local ways={"kill","hold","mana"}
+function W.ways() return S.roles.now and S.roles.now.ways or ways end
+-- What stands against holding on: killing, or healing for a healer.
+function W.job() return S.roles.now and S.roles.now.side=="heal" and "heal" or "kill" end
 function W.sides(list)
  local out={}
  for _,fact in ipairs(list or {}) do
@@ -37,15 +47,15 @@ function W.sides(list)
    out[side]=(out[side]==nil or out[side]==way) and way or "both"
   end
  end
- return out.kill,out.hold
+ return out[W.job()],out.hold
 end
--- The facts of a trade-off that has both sides, what helps to kill first. Nil otherwise.
+-- The facts of a trade-off that has both sides, what the player is there for first. Nil otherwise.
 function W.parted(row)
  if row.open~="mixed" or not row.facts then return end
  local kill,hold=W.sides(row.facts)
  if not (kill and hold) then return end
  local groups={}
- for _,name in ipairs({"kill","hold","mana"}) do
+ for _,name in ipairs(W.ways()) do
   local list={}
   for _,fact in ipairs(row.facts) do if W.side(fact)==name then list[#list+1]=fact end end
   if #list>0 then groups[#groups+1]={name=name,facts=list} end
