@@ -57,7 +57,7 @@ function W.sets(counts,id)
    lines[#lines+1]=state.."   ·   "..n.." p.   "..label.."|r"
   end
  end
- if #lines==1 then lines[2]=S.ep and "Bonus de set exclus du score EP." or "|cff9cb2caAucun bonus de set modélisé pour le DPS.|r" end
+ if #lines==1 then lines[2]=S.ep and "Bonus d’ensemble exclus du score EP." or "|cff9cb2caAucun bonus d’ensemble simulé.|r" end
  return "\n"..table.concat(lines,"\n")
 end
 function S.setChanges(before,after,oldID,newID)
@@ -180,7 +180,7 @@ function W.enchant(e)
  local name=(S.names.spell(e.apply) or e.name):gsub("^Enchant .- %- ","")
  return name:match("%((.+)%)%s*$") or name
 end
-local special={[1900]="+100 Force pendant 15 s",[803]="Dégâts de feu",[7940]="+120 Force · 20 s · taux inconnu",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
+local special={[1900]="+100 Force · 15 s",[803]="Dégâts de feu",[7940]="+120 Force · 20 s · taux inconnu",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
 function W.bonus(e)
  if not e then return "Sans enchantement" end
  local s=e.stats or {}
@@ -191,5 +191,5 @@ function W.bonus(e)
   if n and n~=0 then l[#l+1]=(n>0 and "+" or "")..value(n).." "..pair[2] end
  end
  if #l>0 then return table.concat(l,"   ") end
- return special[e.id] or DeltaSimEffectInfo.enchTips[e.id] or (e.proc and "Effet au déclenchement" or "Voir l’enchantement")
+ return special[e.id] or DeltaSimEffectInfo.enchTips[e.id] or (e.proc and "Effet aléatoire" or "Voir l’enchantement")
 end

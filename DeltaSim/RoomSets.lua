@@ -102,7 +102,8 @@ end
 local function line(ui,row,x,y,w,full)
  local on=R.picked==row
  if on then F.well(ui,x,y,w,W.LINE-3,true) end
- F.text(ui,x+12,y+2,w-160,22,F.fit(row.name,14,w-160),row.worn and F.gold or row.trial and "9FD8FF" or F.ink,14)
+ local size=F.width(row.name,14)<=w-160 and 14 or 12
+ F.text(ui,x+12,y+2,w-160,22,F.fit(row.name,size,w-160),row.worn and F.gold or row.trial and "9FD8FF" or F.ink,size)
  F.text(ui,x+12,y+23,w-160,18,F.fit(summary(row),12,w-160),F.dim,12)
  if row.worn then F.text(ui,x+w-110,y,100,W.LINE-4,T("sets.reference"),F.dim,12,"RIGHT")
  elseif not row.error and not B.blocked then W.value(ui,row.value,x+w-8,y,W.LINE-4,full,60) end
@@ -112,7 +113,8 @@ end
 local function detail(ui,row,X0,Y,w,h)
  F.well(ui,X0,Y,w,h)
  if not row then return end
- F.text(ui,X0+14,Y+6,w-28,24,F.fit(row.name,16,w-28),F.gold,16)
+ local size=F.width(row.name,16)<=w-28 and 16 or 13
+ F.text(ui,X0+14,Y+6,w-28,24,F.fit(row.name,size,w-28),F.gold,size)
  local y=Y+34
  if row.worn then F.text(ui,X0+14,y,w-28,60,T("sets.wornHow"),F.dim,13,nil,3);return end
  -- Does it hold elsewhere?

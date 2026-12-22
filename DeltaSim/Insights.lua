@@ -19,7 +19,7 @@ function I.explain(before,after,old,id)
   stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..label.."|r"
  end
  if S.mana then if S.mana.hunter then diff("rap","PA à distance");diff("rangedCrit","critique à distance",true) else diff("sp","dégâts des sorts");diff("holy","dégâts du Sacré") end;diff("mana","mana") end
- diff("ap","PA");diff("agility","Agilité");diff("strength","Force")
+ diff("ap",S.mana and S.mana.hunter and "PA" or "puissance d’attaque");diff("agility","Agilité");diff("strength","Force")
  diff("hit","toucher",true);diff("crit","critique",true);diff("expertise","expertise",true)
  -- A weapon says more by its blows than by its statistics.
  for _,hand in ipairs({"mh","oh","bow"}) do
@@ -71,7 +71,7 @@ function I.detailLines(r,row)
  local label,_,uncertain=I.summary(r,row)
  lines[1]=label.."   ·   "..(S.ep and S.ep.profile().name or r.n.." combats")
  if uncertain then
-  lines[#lines+1]="La marge à 95 % inclut zéro. Gain ou perte incertains."
+  lines[#lines+1]=S.text("reason.uncertain")
  end
  for _,s in ipairs(row.details or {}) do lines[#lines+1]=s end
  if #r.rows==2 and r.best and r.best~=row then

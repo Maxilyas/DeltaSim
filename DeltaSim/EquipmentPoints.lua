@@ -133,8 +133,8 @@ function EP.note(before,after)
    if note then return note end
   end
  end
- for id,n in pairs(before.sets) do if n~=(after.sets[id] or 0) and n>=2 then return "Bonus de set non chiffré" end end
- for id,n in pairs(after.sets) do if n~=(before.sets[id] or 0) and n>=2 then return "Bonus de set non chiffré" end end
+ for id,n in pairs(before.sets) do if n~=(after.sets[id] or 0) and n>=2 then return "Bonus d’ensemble non chiffré" end end
+ for id,n in pairs(after.sets) do if n~=(before.sets[id] or 0) and n>=2 then return "Bonus d’ensemble non chiffré" end end
 end
 function EP.explain(before,after)
  local changes,lines={},{}

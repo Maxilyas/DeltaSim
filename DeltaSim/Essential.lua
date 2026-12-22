@@ -477,7 +477,7 @@ local function chart(v,env)
  end
  v.chart=c
  v.title=M.slotNames[slot]
- v.sub=T(c.facts and "page.slotFacts" or "page.slot")
+ v.sub=T(c.facts and "page.slotFacts" or "page.slot",S.yours(slot,c.worn))
  if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search") end
  -- Switched off, the pieces of the bags still answer. The rest of the game waits for a click.
  if not G.blocked and G.waiting() and #G.places==0 then v.second={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end

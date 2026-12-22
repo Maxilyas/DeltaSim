@@ -103,7 +103,7 @@ local function bar(ui,v,X,Y)
   F.button(ui,X+18,y+2,232,36,v.repair.label,v.repair.run,"red",v.repair.tip,15)
  elseif v.value then
   local number=v.unit=="EP" and comma(fmt("%.0f",v.value)) or digits(v.value)
-  local w=#number*15+10
+  local w=math.ceil(long(number,27))+8
   F.text(ui,X+20,y,w,38,number,v.stale and dim or ink,27)
   if v.gain then
    local face=v.gainMargin and math.abs(v.gain)<=v.gainMargin and "same" or v.gain>0 and "up" or "down"
@@ -242,6 +242,7 @@ local function cells(ui,r,x,y,w,rows)
  for j=1,math.min(fits,#all) do
   local cell,more=all[j],j==fits and #all>fits
   local text=more and T("view.more",#all-fits+1) or cell.text
+  if cell.brief and long(text,12)>w/2-8 then text=cell.brief end
   local size=long(text,14)<=w/2-8 and 14 or 12
   F.text(ui,x+(j-1)%2*(w/2),y+math.floor((j-1)/2)*26,w/2-8,24,fit(text,size,w/2-8),more and dim or shade(cell),size)
  end
@@ -376,7 +377,7 @@ end
 local function gear(ui,v,X,Y)
  for i=1,3 do
   local label=T("items.source"..i)
-  F.button(ui,X+18+(i-1)*107,Y+68,104,30,label,function() v.setSource(i) end,v.source==i and "red" or "dark",label,13)
+  F.button(ui,X+18+(i-1)*107,Y+68,104,30,label,function() v.setSource(i) end,v.source==i and "red" or "dark",T("items.sourceTip"..i),13)
  end
  list(ui,v,X+18,Y+106,Y+576)
  answer(ui,v,v.selected,X+352,Y+68,WIDE-370,508)
