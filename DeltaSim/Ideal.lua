@@ -282,7 +282,8 @@ function N.search(work,pause)
     for _,slot in ipairs(open) do
      if M.fits(q.info,slot) then
       local worth=worthOf(slot,q)
-      if not by[slot] or worth>by[slot].worth then by[slot]={slot=slot,q=q,worth=worth} end
+      local other=by[slot]
+      if not other or worth>other.worth or worth==other.worth and q.key<other.q.key then by[slot]={slot=slot,q=q,worth=worth} end
      end
     end
    end
