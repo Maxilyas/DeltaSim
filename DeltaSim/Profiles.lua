@@ -48,9 +48,16 @@ function M.preset(index,raid,race)
   options={backstab=x.backstab or false,useSnD=not x.noSlice},poisons={mh=x.flip and dp or ip,oh=x.flip and ip or dp}}
  M.raidMode(b,raid);b.autoRaid=raid;return b
 end
+-- The name of a people as the data write it. The client says Scourge for an undead, and one single word for the two Skyborne
+-- peoples: their faction tells them apart (CLASS_RACES of the reference).
+function M.people(race)
+ if race=="Scourge" then return "Undead" end
+ if race=="Skyborne" then return UnitFactionGroup and UnitFactionGroup("player")=="Horde" and "WindshaperSkyborne" or "HighOrderSkyborne" end
+ return race
+end
 function M.live(settings,prev)
  local p=C.Read(settings)
- local b={name=UnitName("player") or T("sheet.current"),race=p.race=="Scourge" and "Undead" or p.race or "Human",gear=p.equipment,ench=p.allEnchants,suffix=p.suffix,pendingLinks=p.pendingLinks,
+ local b={name=UnitName("player") or T("sheet.current"),race=M.people(p.race) or "Human",gear=p.equipment,ench=p.allEnchants,suffix=p.suffix,pendingLinks=p.pendingLinks,
   talents=p.talents,poisons=p.poisons,level=p.level,options={useVanishGarrote=settings.useVanishGarrote},warnings={}}
  if not p.sources.talents then b.unreadable=true;b.warnings[1]=T("warn.talents") end
  if p.secrets>0 then b.warnings[#b.warnings+1]=T("warn.hidden") end

@@ -366,6 +366,16 @@ local function show()
   for _,p in ipairs(G.places) do
    if G.fixed[p.key] or goal and p.key==goal.key and p.best or G.look and p.key==G.look.place then list[#list+1]=p end
   end
+  -- The map holds nine places. When the player asks for another one, the one that brings the least leaves it, the farthest of
+  -- two equal ones.
+  while #list>G.limit do
+   local out
+   for j,p in ipairs(list) do
+    local kept=p.key==G.recommended or goal and p.key==goal.key or G.look and p.key==G.look.place
+    if not kept and (not out or p.gain<=list[out].gain) then out=j end
+   end
+   table.remove(list,out)
+  end
   G.shown,G.hidden=list,math.max(0,total-#list)
   return
  end
@@ -1027,7 +1037,22 @@ end
 function G.settled()
  return G.quiet and not G.blocked and not G.error and not G.facts and not S.ep and G.sign~=nil and S.same(G.sign,signature()) or false
 end
+-- The places are in points, in statistics or in damage. When the player changes it, or reaches level 60, they are of no use
+-- any more: a page that reads one kind as another one stops on an error. The search in progress leaves with them.
+function G.forget()
+ G.preempt()
+ G.places,G.rows,G.shown,G.hidden={},{},{},0
+ G.recommended,G.collected,G.ready,G.facts,G.quiet,G.fixed,G.sign,G.checked=nil,nil,nil,nil,nil,nil,nil,nil
+ settle()
+end
+local kind
+local function same()
+ local now=S.ep and "points" or F.available() and "statistics" or "damage"
+ if kind and kind~=now then G.forget() end
+ kind=now
+end
 local function launch()
+ same()
  local base=L.baseline()
  G.facts,G.low=F.available() or nil,F.low() or nil
  local ref=not G.facts and M.build(base,DeltaSimDB) or nil
@@ -1143,8 +1168,9 @@ function G.announce(here)
   end
  end
 end
--- What the player looks at: a place, a slot, or nothing in particular.
+-- What the player looks at: a place, a slot, or nothing in particular. Read before each drawing.
 function G.watch(place,slot)
+ same()
  local look=(place or slot) and {place=place,slot=slot} or nil
  if S.same(G.look or false,look or false) then return end
  G.look=look

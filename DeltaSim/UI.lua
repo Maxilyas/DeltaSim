@@ -252,6 +252,9 @@ function RS.read(reset)
   table.insert(state.saved,1,old)
   state.project=nil
  end
+ -- Until 0.27.0 a Skyborne was kept under the single word of the client, that no engine knows.
+ for _,v in ipairs(state.saved or {}) do v.race=M.people(v.race) end
+ if state.sheet then state.sheet.race=M.people(state.sheet.race) end
  if reset or not state.sheet then
   state.sheet=characterSheet(live,state)
  elseif state.imported then

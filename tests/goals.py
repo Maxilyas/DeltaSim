@@ -209,6 +209,97 @@ for _,row in ipairs(G.rows) do for _,src in pairs(row.where) do assert(src[4]==0
 ''')
     print("Sources: finished and accepted quests, crafts bound to their maker, battlegrounds, factions OK")
 
+# An ordinary outfit of level 60, dungeon pieces: more than nine places have something for it. In the best gear few do.
+ORDINARY='''
+local db,M=DeltaSimCatalog,DeltaSimProfiles
+local list=token=="ROGUE" and DeltaSimPresets or DeltaSimClasses.active.builds
+local best;for j=#list,1,-1 do if next(list[j].gear or {}) then best=list[j] end end
+gearT={}
+local ids={};for id,i in pairs(db.items) do if i.kind and not i.suffix and i.ilvl and i.ilvl<=57 and i.ilvl>=50 then ids[#ids+1]=id end end;table.sort(ids)
+for _,id in ipairs(ids) do
+ local i=db.items[id]
+ for _,s in ipairs(M.slots) do
+  local like=best.gear[s] and db.items[best.gear[s]]
+  if (s<16 or s>17 or like and i.wt==like.wt and i.hand==like.hand) and not gearT[s] and M.fits(i,s) and M.canEquip(gearT,s,id) and (s>15 or i.stats.agi or i.stats.str or i.stats.ap or i.stats.sp) then gearT[s]=id;break end
+ end
+end
+for _,s in ipairs({16,17,18}) do gearT[s]=gearT[s] or best.gear[s] end
+function GetInventoryItemID(_,slot) return gearT[slot] end
+function GetInventoryItemLink(_,slot) return gearT[slot] and mockItem(gearT[slot]) or nil end
+mockBags[0]={}
+'''
+def on_the_map():
+    """« Sur la carte », for every piece of every place of the character: the map shows its place, and never more than the nine
+    that it holds. The published 0.27.0 lost the page for one piece in two."""
+    vm=rogue()
+    vm.execute('''token="ROGUE"'''+ORDINARY+'''
+login();open();mockDrain(400000)
+local S,E,G=DeltaSim,DeltaSim.essential,DeltaSim.goals
+assert(#G.places>G.limit and #G.shown==G.limit and not S.lastDrawError,#G.places.." "..#G.shown)
+local tried,joined=0,0
+for _,slot in ipairs(DeltaSimProfiles.slots) do
+ E.navigate(1);E.pickSlot(slot);S.Draw()
+ local keys={};for _,o in ipairs(S.essentialModel().chart.options) do if o.place then keys[#keys+1]={o.key,o.place.key} end end
+ for _,one in ipairs(keys) do
+  local before={};for _,p in ipairs(G.shown) do before[p.key]=true end
+  E.navigate(1);E.pickSlot(slot,one[1]);S.Draw()
+  S.essentialModel().second.run();S.Draw()
+  assert(not S.lastDrawError,S.lastDrawError)
+  local v=S.essentialModel();assert(v.page==2 and v.map.selected and v.map.selected.key==one[2] and #G.shown<=G.limit,one[2])
+  tried=tried+1;if not before[one[2]] then joined=joined+1 end
+ end
+end
+assert(tried>60 and joined>20,tried.." "..joined)
+said=tried.." pieces, "..joined.." places that the map had left out"
+''')
+    print("On the map: "+vm.eval("said")+", never more than nine, the page never lost OK")
+
+def one_kind():
+    """Points, statistics and damage are three kinds of places. A switch between two of them, or level 60 reached with the page
+    open, leaves none of the old ones to a page that reads them as the others."""
+    vm=display.session("PALADIN",first=True);g=vm.globals();g.token="PALADIN";g.mockGoals=True
+    vm.execute('''
+'''+ORDINARY+'''
+function GetTalentInfo() return nil end;C_Traits=nil;C_SpecializationInfo=nil
+mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.characters={["Mock-1"]={talentString=DeltaSimClasses.active.builds[1].code}};DeltaSimDB.tour=nil
+mockEvent("PLAYER_ENTERING_WORLD")
+local S,E,G=DeltaSim,DeltaSim.essential,DeltaSim.goals
+SlashCmdList.DELTASIM("");mockDrain(400000)
+for round=1,2 do
+ for _,use in ipairs({true,false}) do
+  S.toggleMode(use);assert((S.ep~=nil)==use)
+  for _,page in ipairs({2,1,2}) do
+   E.navigate(page);if page==1 then E.pickSlot(16) end
+   for i=1,60 do advance();S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
+  end
+  mockDrain(400000);S.Draw();assert(not S.lastDrawError and #G.places>3 and G.ready,tostring(S.lastDrawError))
+ end
+end
+''')
+    for token,watched in (("ROGUE",True),("HUNTER",True),("HUNTER",False)):
+        vm=display.session(token,first=True,level=59);g=vm.globals();g.token=token;g.mockGoals=True;g.watched=watched
+        vm.execute(ORDINARY+'''
+if token~="ROGUE" then function GetTalentInfo() return nil end;C_Traits=nil;C_SpecializationInfo=nil end
+mockEvent("ADDON_LOADED","DeltaSim")
+local list=token=="ROGUE" and DeltaSimPresets or DeltaSimClasses.active.builds
+if token=="ROGUE" then DeltaSimDB.talentString=list[1].code else DeltaSimDB.characters={["Mock-1"]={talentString=list[1].code}} end
+DeltaSimDB.tour=nil;mockEvent("PLAYER_ENTERING_WORLD");for i=1,300 do advance() end
+local S,E,G=DeltaSim,DeltaSim.essential,DeltaSim.goals
+SlashCmdList.DELTASIM("");E.navigate(2);for i=1,200 do advance() end
+assert(G.facts and #G.places>0 and not S.lastDrawError)
+if not watched then S.frame:Hide();S.frame.scripts.OnHide(S.frame) end
+mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60)
+for i=1,watched and 900 or 0 do
+ advance();if i%150==0 then E.navigate(i%300==0 and 2 or 1);E.pickSlot(i%300~=0 and 16 or nil) end
+ assert(not S.lastDrawError and not G.error,"frame "..i..": "..tostring(S.lastDrawError or G.error))
+end
+mockDrain(400000);assert(not G.facts and S.live.level==60 and G.ready and G.quiet)
+if watched then S.frame:Hide();S.frame.scripts.OnHide(S.frame) end
+-- What was searched with the window closed is what the page shows, from its first drawing.
+local kept=G.places;SlashCmdList.DELTASIM("");S.Draw();assert(G.places==kept and not S.lastDrawError,"thrown away by a drawing")
+''')
+    print("One kind: damage and points switched back and forth, level 60 with the window open, no page lost OK")
+
 def interruptions():
     """The engine has one random stream: whatever interrupts the search, its numbers stay the same."""
     vm=rogue()
@@ -590,7 +681,7 @@ assert(type(G.quests(G.place("quests") or G.places[1]))=="table")
 ''')
     print("A quest turned in: counted, the search starts again OK")
 
-PARTS=("kills","numbers","together","reach","sources","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
+PARTS=("kills","numbers","together","reach","sources","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

@@ -5,7 +5,7 @@
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
 1. **Confirmer la 0.27 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
-2. **Sortir sur CurseForge.** La fiche, les images et l’envoi sont prêts. Il reste à créer la page et à y brancher l’envoi ([marche à suivre](docs/PUBLIER.md)).
+2. **Sortir sur CurseForge.** La fiche existe et GitHub y envoie chaque version, en bêta : CurseForge doit encore les approuver. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
 3. **Corriger [douze effets du Voleur](docs/VOLEUR-CHASSEUR-PALADIN.md#douze-effets-du-voleur-mal-comptés)** mal comptés, dans la prochaine version.
 4. **Un DPS avant le niveau 60 ?** Rien ne permet encore de le vérifier. [Ce qu’il faudrait](ETAT.md#décision-ouverte--un-dps-avant-le-niveau-60), à commencer par des combats de progression enregistrés sur la machine du joueur, à sa demande.
 5. **Des combats simulés pour le Démoniste, le Prêtre, le Chaman et le Druide**, l’un après l’autre, comparés à WoWSims comme les cinq premières classes. Pas de moteur sans cette mesure.
@@ -16,6 +16,13 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.27.1 · 22 décembre 2026 · Une page qui ne se perd plus
+
+- Corrigé : au niveau 60, « Sur la carte » pouvait perdre la page Objectifs jusqu’au prochain `/reload`.
+- Corrigé : passer des points aux DPS, ou atteindre le niveau 60 fenêtre ouverte, perdait la même page un moment.
+- Corrigé : la race des Skyborne n’était pas reconnue. Un Voleur lisait « Race inconnue », les autres classes prenaient les statistiques d’un humain.
+- Le total de la dernière session revient dès la connexion, même quand le client arrondit les nombres qu’il enregistre.
 
 ### 0.27.0 · 22 décembre 2026 · Des réponses sans attendre
 
