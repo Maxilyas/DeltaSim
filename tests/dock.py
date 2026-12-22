@@ -1072,7 +1072,7 @@ function regions(f,out)
  return out
 end
 '''
-def picture(name="fiche",size=(1707,960)):
+def picture(name="fiche",size=(1707,960),before=""):
     """The character window as a plain dark rectangle, our window and our signs from what the addon really placed."""
     import quests
     from io import BytesIO
@@ -1080,10 +1080,13 @@ def picture(name="fiche",size=(1707,960)):
     from glyphs import glyph
     if not ui.FONTS:return
     vm=client(size)
-    vm.execute(REGIONS)
+    vm.execute(REGIONS+before)
     run(vm,'''
-dsim()
-C_Item={GetItemQualityColor=function(q) return unpack(({[3]={0,.44,.87},[4]={.64,.21,.93}})[q]) end}
+-- The page with its answers, not the visit of a new player.
+DeltaSimDB.tour=nil;DeltaSimDB.lootAuto=true;DeltaSimDB.duration=15
+mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(12590),mockItem(15063)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
+dsim();mockDrain(60000);S.Draw()
+C_Item=C_Item or {};C_Item.GetItemQualityColor=function(q) return unpack(({[3]={0,.44,.87},[4]={.64,.21,.93}})[q]) end
 signs(function(t)
  for _,v in pairs(t) do v.dim=true end
  for slot,mark in pairs({[16]="up",[13]="up",[11]="same",[8]="down"}) do t[slot].dim=nil;t[slot].lit=slot==13 or nil;t[slot].mark=mark end

@@ -13,7 +13,7 @@ FRENCH='''
 local nouns={[1]="Casque",[2]="Collier",[3]="Épaulières",[5]="Plastron",[6]="Ceinture",[7]="Jambières",[8]="Bottes",[9]="Brassards",[10]="Gants",[11]="Anneau",[13]="Talisman",[15]="Cape",[18]="Arc"}
 local arms={Dagger="Dague",Sword="Épée",Mace="Masse",Axe="Hache",Fist="Griffes",Shield="Bouclier",OffHand="Orbe",Polearm="Lance",Staff="Bâton"}
 local ends={"du loup","de l’aube","du veilleur","des cendres","du faucon","de la tempête","du rôdeur","des ombres","de granit","du crépuscule","de la meute","du brasier","de minuit","du corbeau","de l’embuscade","du dragon",
- "de la vigie","du lynx","des brumes","de l’orage","du champion","de la lune","du serpent","des sables","de l’hiver","du gardien","de la ronce","du tonnerre","de la lame","du voleur","de la chasse"}
+ "de la vigie","du lynx","des brumes","de l’orage","du champion","de la lune","du serpent","des sables","de l’hiver","du gardien","de la ronce","du tonnerre","du givre","de l’ermite","de la chasse"}
 local names={}
 local function french(id)
  if names[id] then return names[id] end
@@ -24,16 +24,25 @@ local function french(id)
  names[id]=(noun or "Objet").." "..ends[(id*7919+math.floor(id/31))%#ends+1]
  return names[id]
 end
-local drinks={["Elixir"]="Élixir",["Potion"]="Potion",["Flask"]="Flacon"}
-local function name(id) return french(id) end
+local brews={[1]="Potion",[2]="Élixir",[3]="Ragoût",[6]="Pierre à aiguiser",[11]="Flacon"}
+local function name(id)
+ local c=DeltaSimCatalog.consumes[id]
+ return french(id) or c and (brews[c.kind] or "Philtre").." "..ends[(id*31)%#ends+1] or nil
+end
+-- The enchants, the techniques and the known fights, as the French client would name them.
+local marks={"Croisé","Arme flamboyante","Agilité supérieure","Force majeure","Célérité","Frappe puissante","Esquive","Vitalité","Endurance majeure","Puissance d’assaut","Adresse","Bouclier de givre","Protection","Robustesse"}
+DeltaSim.describe.enchant=function(e) return e and marks[(e.id*13)%#marks+1] or "Aucun" end
+local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Poison mortel",[8512]="Totem Furie-des-vents",[11337]="Poison instantané",[1329549]="Frappe d’ouverture",[11290]="Garrot"}
+C_Spell={GetSpellName=function(id) return spells[id] end}
+for j,text in pairs({[4]="Diablotin gangrené",[5]="Gangregarde enragé",[6]="Chasseur corrompu"}) do DeltaSim.encounter.presets[j][2]=text end
 C_Item=C_Item or {}
 C_Item.GetItemNameByID=name
 C_Item.RequestLoadItemDataByID=C_Item.RequestLoadItemDataByID or function() end
 local zones={[1583]="Pic Rochenoire",[1584]="Profondeurs de Rochenoire",[2017]="Stratholme",[2057]="Scholomance",[1477]="Temple englouti",[2159]="Repaire d’Onyxia",[2677]="Repaire de l’Aile noire",[2717]="Cœur du Magma",
- [3428]="Ahn’Qiraj",[3429]="Ruines d’Ahn’Qiraj",[3456]="Naxxramas",[2557]="Hache-tripes",[1977]="Zul’Gurub",[16597]="Sommet d’Hyjal",[16871]="Refuge des Saisons",[16667]="Terrasse du Façonneur",[1581]="Les Mortemines",[718]="Cavernes des Lamentations",
- [719]="Profondeurs de Brassenoire",[717]="La Prison",[209]="Donjon d’Ombrecroc",[491]="Kraal de Tranchebauge",[722]="Souilles de Tranchebauge",[796]="Monastère écarlate",[721]="Gnomeregan",[1337]="Uldaman",[1176]="Zul’Farrak",[2100]="Maraudon",[2437]="Gouffre de Ragefeu"}
+ [3428]="Ahn’Qiraj",[3429]="Ruines d’Ahn’Qiraj",[3456]="Naxxramas",[2557]="Hache-tripes",[1977]="Zul’Gurub",[16597]="Sommet d’Hyjal",[16871]="Refuge des Saisons",[1581]="Les Mortemines",[718]="Cavernes des Lamentations",
+ [719]="Profondeurs de Brassenoire",[717]="La Prison",[209]="Donjon d’Ombrecroc",[491]="Kraal de Tranchebauge",[722]="Souilles de Tranchebauge",[796]="Monastère écarlate",[721]="Gnomeregan",[1337]="Uldaman",[1176]="Zul’Farrak",[16544]="Cité de Dalaran",[16554]="Fort de Gueule-noire",[16667]="Terrasse du Façonneur",[2100]="Maraudon",[2437]="Gouffre de Ragefeu"}
 C_Map={GetAreaInfo=function(id) return zones[id] end}
-local titles={"La menace du Pic","Un dernier service","La clé du donjon","L’alchimiste disparu","Les reliques volées","Au nom de l’Alliance","La chute du général","Le secret de la crypte","Une dette d’honneur","Le masque brisé"}
+local titles={"La menace du Pic","Dernier service","La clé perdue","L’alchimiste","Reliques volées","Au nom du roi","Le général","La crypte","Une dette","Le masque brisé"}
 local log=C_QuestLog or {}
 C_QuestLog=setmetatable({GetTitleForQuestID=function(id) return titles[id%#titles+1] end},{__index=log})
 -- The bosses of the catalogue are in English. A name of the same length, always the same for the same boss.
@@ -105,14 +114,13 @@ def tour():
 def small():
     """The windows that open by themselves: a reward, a loot roll, pieces that became wearable."""
     vm=quests.session()
-    vm.execute(FRENCH+'login();turnIn({{id=720},{id=776},{id=1978}})');quests.picture(vm,"recompense-de-quete");print("apercus/recompense-de-quete.png")
+    vm.execute(FRENCH+'login();for id in pairs({[720]=1,[776]=1,[1978]=1}) do DeltaSimCatalog.items[id].name=C_Item.GetItemNameByID(id) end;turnIn({{id=720},{id=776},{id=1978}})');quests.picture(vm,"recompense-de-quete");print("apercus/recompense-de-quete.png")
     vm=rolls.session()
     vm.execute(FRENCH+'''login()
 mockStart(1,mockItem(17068),40);until_(function() return fights(1)>=60 end);frames(900)''')
     rolls.picture(vm,"jet-de-butin");print("apercus/jet-de-butin.png")
-    gear,bags=progression.GEAR["ROGUE",27]
-    vm=reminders.session(26,gear,"{mockItem(776),mockItem(720),mockItem(16886),mockItem(1978)}")
-    vm.execute(FRENCH+"login();levelUp(27);settle();assert(shown())")
+    vm=reminders.session(22,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768,[11]=1156}","{mockItem(720),mockItem(1978),mockItem(252447),mockItem(8250)}")
+    vm.execute(FRENCH+"login();levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
     reminders.picture(vm,"a-porter");print("apercus/a-porter.png")
 
 def world():
@@ -131,9 +139,9 @@ openBags(true)
 """)
     ingame.bag_picture(vm,"sacs","Sac à dos",4);print("apercus/sacs.png")
     better=vm.eval("better")
-    ingame.sheet("infobulles",[[ingame.shot(vm,better),ingame.shot(vm,17068),ingame.shot(vm,8250)]]);print("apercus/infobulles.png")
+    ingame.sheet("infobulles",[[ingame.shot(vm,better),ingame.shot(vm,17068),ingame.shot(vm,13965)]]);print("apercus/infobulles.png")
     ingame.sheet("infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/infobulles-detail.png")
-    dock.picture("fiche");print("apercus/fiche.png")
+    dock.picture("fiche",before=FRENCH);print("apercus/fiche.png")
 
 PARTS=("sixty","low","tour","small","world")
 def run(names=()):
