@@ -16,6 +16,10 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 ## Without opening the window
 
+![The tooltip of an item](media/infobulles.png)
+
+*The pictures of this guide show the French version.*
+
 | Where | What DeltaSim adds |
 | --- | --- |
 | When you hover an item | “Better than your axe”, the gain and its margin. **Shift** shows the enchant that was used, the set bonuses and the limits |
@@ -30,8 +34,6 @@ Every alert can be turned off in **Settings**.
 ## Read an answer
 
 ![An item compared with the equipped one](media/equipement.jpg)
-
-*The pictures of this guide show the French version.*
 
 | Sign | Word | What it means |
 | --- | --- | --- |
@@ -52,6 +54,8 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ## Before level 60
 
+![A level 27 Rogue](media/niveau-27.jpg)
+
 DeltaSim compares the stats of both items and gives no DPS: the reference behind the calculation only covers level 60.
 
 - An item with higher or equal numbers on every useful stat is better. Otherwise it is a trade-off, sorted into **To kill** and **To survive**.
@@ -66,6 +70,8 @@ Type `/dsim`, or click the small DeltaSim button of the character window. DeltaS
 
 ### Gear
 
+![Everything that can go on the shoulders](media/emplacement.jpg)
+
 The best of what you own, in your bags, your recent loot and your open bank. Click a slot of your character to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. The slot marked “replace” has the most to gain.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
@@ -79,6 +85,8 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 **My ideal outfit** looks for the best outfit of your character among everything that exists. Keep it as a goal: the map counts the items you already have.
 
 ### Combat
+
+![The same character in three fights](media/combat.jpg)
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
