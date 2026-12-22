@@ -215,7 +215,9 @@ local function create(k,f)
    if self.commit and self.initial~=self:GetText() and not S.drawing then self.commit(self:GetText()); S.Draw() end
   end)
   e:SetScript("OnTextChanged",function(self,user)
-   if self.update and user and not S.drawing then self.update(self:GetText());S.Draw() end
+   -- Applied at each letter: nothing is left to do when the focus goes. The client takes it at the press of a mouse
+   -- button, before the click: a list that went back to its top then would be clicked on another line.
+   if self.update and user and not S.drawing then self.initial=self:GetText();self.update(self.initial);S.Draw() end
   end)
   return e
  end
