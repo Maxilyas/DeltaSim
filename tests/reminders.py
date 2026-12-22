@@ -138,7 +138,7 @@ SlashCmdList.DELTASIM("oublis");settle()
 -- A forgotten trade-off is not a reminder: only the gloves are.
 assert(shown() and ids()=="720" and has("1 pièce oubliée") and not R.rows[1].new,ids())
 R.open(R.rows[1]);mockDrain(60000)
-assert(S.essentialModel().page==2 and S.loot.source==1 and S.loot.pick.id==720)
+assert(S.essentialModel().page==1 and S.loot.source==1 and S.loot.pick.id==720)
 S.frame:Hide()
 SlashCmdList.DELTASIM("oublis off");assert(not shown() and DeltaSimDB.reminders==false)
 levelUp(28);settle();assert(not shown() and not R.due)

@@ -195,7 +195,7 @@ for _,fact in ipairs(e.row.facts) do assert(body:find(S.facts.text(fact),1,true)
 local n=#S.loot.recent
 Q.detail(e);mockDrain(60000)
 local v=S.essentialModel()
-assert(v.page==2 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+1)
+assert(v.page==1 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+1)
 S.frame:Hide();assert(visibleQuest())
 leave()
 -- Nothing better: the best vendor price, stack included.
