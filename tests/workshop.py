@@ -241,7 +241,179 @@ W.reset();assert(not W.trying())
     display.checked_layout(vm,"workshop leveling")
     print("Workshop: below level 60, statistics and no DPS OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling]
+def picture(vm,name,scale=2,dry=True):
+    """Every text of the page fits its box, with the letters of the game."""
+    import quests
+    quests.bind(vm)
+    ui.draw(None,name,strict=True,commands=display.checked_layout(vm,name),dims=tuple(ui.s.extent()),scale=scale,dry=dry)
+
+def rooms():
+    """The five rooms for the three classes, simulated and in points: every view, every text in its box."""
+    for token,mode in (("ROGUE","DPS"),("HUNTER","DPS"),("PALADIN","DPS"),("HUNTER","EP"),("PALADIN","EP")):
+        vm=display.session(token,first=True)
+        vm.globals().mode=mode
+        vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
+        vm.execute('''
+login()
+if S.sheet.needsTalents then S.replace(M.preset(1,true,S.sheet.race)) end
+DeltaSimDB.duration=15
+enter()
+if B.blocked then R.pick(18);S.Draw();W.change(R.shown[1].apply);settle() end
+-- Every view of every room, each prepared by one line.
+views={{"pieces","R.pick(16)"},{"pieces","R.pick(16,'enchant')"},{"pieces","R.pick(8)"},{"talents",""},{"talents","W.rooms.talents.models=true"},
+ {"prep",""},{"prep","W.rooms.prep.part='drink'"},{"prep","W.rooms.prep.part='enemy'"},{"target",""},{"target","W.fight(function(d) d.target.count=5;d.target.pauseLen=5 end)"},
+ {"sets",""},{"sets","W.rooms.sets.models=true"},{"sets","W.rooms.sets.view='trade'"}}
+if S.class.key=="HUNTER" then views[#views+1]={"target","W.rooms.target.pets=true"} end
+if not S.ep then views[#views+1]={"sets","W.rooms.sets.view='best'"} end
+''')
+        for i in range(1,vm.eval("#views")+1):
+            vm.execute(f"local v=views[{i}];W.enter(v[1]);assert(loadstring(v[2]))();S.Draw();settle()")
+            picture(vm,f"atelier-{token.lower()}-{mode.lower()}-{i}")
+        vm.execute("W.leave();E.navigate(1);S.Draw();for i=1,5 do advance() end;assert(not B.awake and not S.lastDrawError)")
+        print(f"Workshop rooms: {token} {mode}, {vm.eval('#views')} views OK")
+
+def worth():
+    """What a talent, a potion, a group buff or an option is worth: the sheet with it against the sheet without it."""
+    vm=rogue()
+    vm.execute('''
+login();enter();W.change(function(b) M.prepareRaid(b,true,S.state) end);settle()
+local X,seed,checked=DeltaSimEngine,S.seed,0
+local function same(q,with,without,fightWith,fightWithout)
+ local a=X.Run(M.build(without,fightWithout or DeltaSimDB),q.value.n,seed)
+ local b=X.Run(M.build(with,fightWith or DeltaSimDB),q.value.n,seed)
+ local delta,margin=S.pairedDiff(a.samples,b.samples,q.value.n)
+ assert(math.abs(delta-q.value.delta)<1e-9 and math.abs(margin-q.value.margin)<1e-9,q.key);checked=checked+1
+end
+-- Active or not, a buff is measured against its absence.
+W.enter("prep");S.Draw();settle()
+local rooms=W.rooms
+for _,k in ipairs({"windfuryTotem","greaterBlessingOfKings","moonkinAura"}) do
+ for _,q in ipairs(rooms.prep.shown) do if q.buff==k then
+  local without=M.copy(S.sheet)
+  if not without.buffs[k] then M.toggleBuff(without,k) end;without.buffs[k]=nil
+  local with=M.copy(without);with.buffs[k]=true
+  same(q,with,without)
+ end end
+end
+-- Two potions are read side by side: each against no potion.
+rooms.prep.part="drink";S.Draw();settle()
+local potions=0
+for _,q in ipairs(rooms.prep.shown) do if q.value and DeltaSimCatalog.consumes[q.id].kind==1 and potions<3 then
+ local without=M.copy(S.sheet);for id in pairs(without.consumes) do if DeltaSimCatalog.consumes[id].kind==1 then without.consumes[id]=nil end end
+ local with=M.copy(without);with.consumes[q.id]=true
+ same(q,with,without);potions=potions+1
+end end
+assert(potions==3)
+rooms.prep.part="enemy";S.Draw();settle()
+for _,q in ipairs(rooms.prep.shown) do if q.debuff=="sunder" then
+ local off,on={},{};for k,v in pairs(DeltaSimDB) do off[k]=v;on[k]=v end
+ off.target,on.target=M.copy(DeltaSimDB.target),M.copy(DeltaSimDB.target);off.target.sunder=nil;on.target.sunder=true
+ same(q,S.sheet,S.sheet,on,off)
+end end
+W.enter("talents");S.Draw();settle()
+local q=rooms.talents.by.Precision
+local without=M.copy(S.sheet);without.loose=true;without.talents.Precision=nil
+local with=M.copy(S.sheet);with.loose=true
+same(q,with,without)
+-- An illegal tree is only for the measure: the sheet refuses it.
+local broken=M.copy(S.sheet);broken.talents={AdrenalineRush=1};assert(M.build(broken,DeltaSimDB).error)
+W.enter("target");S.Draw();settle()
+for _,o in ipairs(rooms.target.rows) do if o.key=="ouseSnD" then
+ local off,on=M.copy(S.sheet),M.copy(S.sheet);off.options.useSnD=false;on.options.useSnD=true;same(o,on,off)
+end end
+assert(checked==9,checked)
+-- A click changes the sheet, and the total follows.
+local before=S.results.dps
+W.enter("prep");rooms.prep.part="group";S.Draw()
+for _,q in ipairs(rooms.prep.shown) do if q.buff=="windfuryTotem" then rooms.prep.toggle(q);break end end
+settle();assert(not S.sheet.buffs.windfuryTotem and S.results.dps<before and not S.results.gain,"The preparation is not a trial")
+''')
+    print("Workshop: the worth of buffs, potions, debuffs, talents and options OK")
+
+def outfits():
+    """Saved outfits, models, three fights, the best one of the bags, locks and followed pieces."""
+    vm=rogue()
+    vm.execute('''
+mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(12590)}
+login();enter()
+local sets,O=W.rooms.sets,S.outfit
+W.change(R.shown[1].apply);settle();local tried=S.sheet.gear[16]
+W.enter("sets");S.Draw();settle()
+assert(#sets.shown==2 and sets.picked.trial and sets.picked.value.delta==S.results.gain)
+sets.keep("Essai du soir");S.Draw();settle()
+assert(#S.state.saved==1 and S.state.saved[1].name=="Essai du soir" and #sets.shown==3)
+W.reset();settle();S.Draw();settle()
+assert(#sets.shown==2 and seen("Essai du soir"))
+local row;for _,q in ipairs(sets.shown) do if q.saved then row=q end end
+assert(#row.diff==1 and row.diff[1].slot==16 and row.value.n>=B.firm)
+-- The same difference in the three named fights, without touching the settings.
+local d=DeltaSimDB
+local length,level=d.duration,d.target.level
+for _,q in ipairs(row.places) do assert(q.value and q.value.n>=B.first,q.where) end
+assert(d.duration==length and d.target.level==level)
+local solo,X=row.places[1],DeltaSimEngine
+local fight={duration=d.duration,durationVariation=0,target=M.copy(d.target)};S.context.fight("solo",fight)
+assert(fight.duration==15 and fight.target.level==60)
+local a=X.Run(M.build(W.real(),fight),solo.value.n,S.seed);local z=W.real();sets.wear(z,row.outfit);local b=X.Run(M.build(z,fight),solo.value.n,S.seed)
+assert(math.abs(S.pairedDiff(a.samples,b.samples)-solo.value.delta)<1e-9)
+W.change(function(q) sets.wear(q,row.outfit) end);settle();assert(S.sheet.gear[16]==tried);W.undo();settle()
+sets.models=true;S.Draw();settle();assert(#sets.shown>10);sets.models=false
+-- The best of the bags, as a list of moves.
+sets.view="best";S.Draw()
+P.mode=6;P.run();local n=0;while P.running and n<60000 do advance();n=n+1 end
+assert(O.complete and not P.lastError and O.results[1].delta>0,P.lastError)
+local best=O.results[1]
+assert(best.base.gear[16]==17068 or best.base.gear[17]==17068)
+S.Draw();assert(seen("Essayer cette tenue"))
+-- A locked place keeps its piece.
+O.locked={[16]=true,[17]=true};P.run();n=0;while P.running and n<60000 do advance();n=n+1 end
+for _,q in ipairs(O.results) do assert(q.base.gear[16]==S.live.gear[16] and q.base.gear[17]==S.live.gear[17]) end
+O.locked=nil
+-- A followed piece can take part before the player has it.
+I.toggle(19019);O.wishes=true;P.run();n=0;while P.running and n<60000 do advance();n=n+1 end
+local used;for _,q in ipairs(O.results) do for _,id in pairs(q.base.gear) do if id==19019 then used=true end end end
+assert(O.pool["19019/0"] and used);O.wishes=nil;I.toggle(19019)
+-- Leaving the room stops the search.
+P.run();for i=1,5 do advance() end;assert(P.running);W.enter("pieces");S.Draw();assert(not P.running)
+''')
+    print("Workshop: saved outfits, models, three fights, best of the bags, locks, followed pieces OK")
+
+def texts():
+    """Outfits as text: out and back, the export of the site, and what is refused."""
+    for token in ("ROGUE","HUNTER","PALADIN"):
+        vm=display.session(token,first=True)
+        vm.globals().mode="DPS"
+        vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
+        vm.execute('''
+login()
+local T=S.exchange
+local n=0
+for j=1,#DeltaSimPresets do
+ local b=M.preset(j,true,"Orc");b.level=60
+ local got=assert(T.import(T.export(b)))
+ for _,slot in ipairs(M.slots) do
+  assert(got.gear[slot]==b.gear[slot] and got.ench[slot]==b.ench[slot] and got.suffix[slot]==b.suffix[slot],j.."/"..slot)
+ end
+ assert(S.same(got.talents,b.talents) and got.unknown==0 and got.enchants==0);n=n+1
+end
+assert(n>=3)
+-- The export of the site: other names, empty objects, an unknown piece, an enchant for another kind.
+local class=S.class.key:sub(1,1)..S.class.key:sub(2):lower()
+local b=M.preset(1,true,"Human")
+local text=string.format([[{"player":{"name":"x","race":"RaceOrc","class":"Class%s","equipment":{"items":[{"id":%d},{},{"id":999999999},{"id":%d,"enchant":%d}]},"talentsString":"%s"},"raidBuffs":{"a":[1,2.5,-3e2,null,true]}}]],
+ class,b.gear[1],b.gear[15],b.ench[16] or 0,DeltaSimPresets[1].code)
+local got=assert(T.import(text))
+assert(got.gear[1]==b.gear[1] and got.gear[15]==b.gear[15] and got.unknown==1 and got.read==2 and got.talents)
+for _,bad in ipairs({"","{","[1,2","{\\"a\\":}","hello",'{"class":"mage","gear":{"items":[]}}','{"class":"'..S.class.key:lower()..'","gear":{"items":[]}}',string.rep("[",200)}) do
+ local none,why=T.import(bad);assert(not none and why and why~="",bad)
+end
+-- Pawn reads names and numbers only.
+local line=T.pawn({{name="Agilité",value=1.25},{name="Critique",value=14},{name="Toucher",value=-1}})
+assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,true) and line:find("CritRating=14.000",1,true) and not line:find("Hit"),line)
+''')
+    print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
+
+ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,texts,rooms]
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
     for f in ALL:

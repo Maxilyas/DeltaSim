@@ -267,7 +267,8 @@ function RS.newSeed()
 end
 -- What the pieces and the talents on trial bring over what the character really has.
 local function gain(r,result,own)
- if own then r.gain,r.gainMargin=pairedDiff(own.samples,result.samples) end
+ -- One side can come whole from the cache while the other is still a preview: the shared fights count.
+ if own then r.gain,r.gainMargin=pairedDiff(own.samples,result.samples,math.min(#own.samples,#result.samples)) end
 end
 local function publish(result,profile,own)
  local r={dps=result.dps,stdev=result.stdev,iterations=result.iterations,abilities=result.abilities}
