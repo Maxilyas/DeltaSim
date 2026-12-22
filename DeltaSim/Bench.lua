@@ -106,6 +106,8 @@ end
 -- ---- fights
 local function run(jobs,n)
  while S.auto and S.auto.focused() do B.yielded=true;coroutine.yield() end
+ -- A tooltip that closed leaves its series in the middle of a fight. It is lost: the next fight has other luck.
+ if B.yielded then S.auto.preempt() end
  B.yielded,B.holding=nil,true
  local advance=S.makeSeries(jobs,n)
  local res

@@ -346,7 +346,10 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   F.text(ui,X+18,y+50,WI-(told and 146 or 66),22,r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore"),dim,13)
+   local line=r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore")
+   local beside=WI-(told and 146 or 66)
+   local two=long(line,13)>beside
+   F.text(ui,X+18,y+(two and 45 or 50),beside,two and 32 or 22,lay(line,two and 12 or 13,beside,two and 2 or 1),dim,two and 12 or 13,nil,two and 2 or nil)
    if told then S.share.button(ui,X+WI-122,y+50,tell) end
    F.help(ui,X+WI-38,y+51,19,V.origin(r))
    for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do

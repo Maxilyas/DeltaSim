@@ -25,7 +25,7 @@ local checks={
  ["/dsim"]=function() S.frame:Show();go("");assert(not S.frame:IsShown());go("");assert(S.frame:IsShown()) end,
  sacs=function() go("sacs");at(1);assert(L.source==1 and #L.bags==5) end,
  objectifs=function() go("objectifs");at(2) end,
- combat=function() go("combat");at(3);assert(not E.real) end,
+ combat=function() E.navigate(3);E.face("past");go("combat");at(3);assert(not E.real and not E.past) end,
  bilan=function() go("bilan");at(3);assert(E.real and seen(T["real.title"]));go("combat");assert(not E.real) end,
  atelier=function() go("atelier");at(5,"pieces") end,
  talents=function()
@@ -132,6 +132,12 @@ doors[#doors+1]=function() E.lab("prep");W.rooms.prep.part=({"group","drink","en
 doors[#doors+1]=function() E.lab("talents");W.rooms.talents.models=dice(2)==1 or nil end
 doors[#doors+1]=function() E.lab("target");W.rooms.target.where=dice(2)==1 or nil end
 doors[#doors+1]=function() E.lab("sets");W.rooms.sets.view="best";if not P.running then P.run() end end
+-- The outfit of another player in the list, and the way of the character: outfits that fight again.
+local function other(changes) local o=M.copy(S.live.gear);for slot,id in pairs(changes) do o[slot]=id end;return o end
+S.inspect.seen={{name="Kaelis",guid="Player-1-0002",gear=other({[16]=17068,[13]=11815,[3]=15058}),ench={[16]=1900},suffix={},miss={},read=17,bare=0}}
+S.state.history={};for j,changes in ipairs({{[16]=12590},{[16]=19019},{[16]=12590,[13]=11815},{[3]=15058}}) do S.state.history[j]={at=j*7200-90000,o=S.exchange.pack({gear=other(changes),ench={},suffix={}})} end
+doors[#doors+1]=function() E.lab("sets");W.rooms.sets.view,W.rooms.sets.key="list","setseenPlayer-1-0002" end
+doors[#doors+1]=function() E.navigate(3);E.face("past") end
 local acts={
  function() GameTooltip:hover(mockItem(hovered[dice(#hovered)])) end,function() GameTooltip:Hide() end,
  function() if S.busy then S.stop() end;S.simulate(false,true,true) end,function() if S.busy then S.stop() end end,
@@ -195,6 +201,8 @@ for _,q in ipairs({{"pieces",function() R.pick(16,"item") end},{"pieces",functio
  {"prep",function() W.rooms.prep.part="group" end},{"prep",function() W.rooms.prep.part="drink" end},{"target",function() W.rooms.target.where=nil end}}) do
  E.lab(q[1]);q[2]();measured(q[1])
 end
+E.lab("sets");W.rooms.sets.view,W.rooms.sets.key="list","setseenPlayer-1-0002";measured("another outfit")
+E.navigate(3);E.face("past");measured("the way")
 E.lab("sets");W.rooms.sets.view="best";P.run();mockDrain(400000);sound("best")
 local best=O.results[1]
 near(best.delta,(pair(M.build(L.baseline(),DeltaSimDB),M.build(best.base,DeltaSimDB),best.n,true)),"best outfit")
@@ -227,6 +235,8 @@ C_Map={GetAreaInfo=function(id) return "Sanctuaire englouti des profondeurs de R
 local log=C_QuestLog or {}
 C_QuestLog=setmetatable({GetTitleForQuestID=function(id) return "La dernière heure du général des profondeurs, deuxième partie" end},{__index=log})
 function UnitName() return "Maxilyassandrine" end
+function GetAverageItemLevel() return 24.6,23.2,23.2 end
+function date(format,at) local n=math.floor((at or 0)/86400);return {year=1970,month=n%12+1,day=n%28+1} end
 '''
 VIEWS='''
 views={}
@@ -251,7 +261,20 @@ if sixty and not EP then
  add("vrais combats, simulés",function() S.stop();S.review.compare();mockFinish() end)
  add("vrais combats, saisie",function() S.review.form=true end)
 end
-for i=1,4 do add("réglages "..i,function() S.review.form=nil;E.navigate(4);E.settings=i end) end
+-- The way of the character: one outfit, then many, with every piece changed at one step.
+if S.history.kind() then
+ add("progression, un point",function() S.review.form=nil;E.navigate(3);E.face("past") end)
+ add("progression",function()
+  local function kept(j) local o={gear=M.copy(S.live.gear),ench={},suffix={}};if j%3==0 then for _,slot in ipairs(M.slots) do o.gear[slot]=nil end;o.gear[16]=S.live.gear[16];o.gear[18]=S.live.gear[18] elseif j%3==1 then o.gear[1]=900000+j end;return S.exchange.pack(o) end
+  S.state.history,S.state.levels={},{}
+  for j=1,24 do S.state.history[j]={at=86400*9*j,o=kept(j)} end
+  for level=10,59 do S.state.levels[level]={i=level%7+level,o=kept(level)} end
+  E.navigate(3);E.face("past")
+ end)
+ add("progression, une marche",function() local list=S.layout();for _,c in ipairs(list) do if c.k=="hit" and c.fn and c.h>250 then c.fn();break end end end)
+ if sixty then add("progression, avant le niveau 60",function() S.history.before=true end) end
+end
+for i=1,4 do add("réglages "..i,function() S.history.before=nil;S.review.form=nil;E.navigate(4);E.settings=i end) end
 local function room(key,name,fn) if W.useful(key) then add("atelier "..name,function() E.lab(key);fn() end) end end
 local R=W.rooms
 for _,slot in ipairs({1,13,16,17,18}) do for _,aspect in ipairs({"item","enchant","stone","poison"}) do room("pieces","pièces "..slot.." "..aspect,function() R.pieces.pick(slot,aspect) end) end end
@@ -277,6 +300,10 @@ room("target","adversaires",function() W.fight(function(d) d.target.count=8;d.ta
 room("target","lieu",function() W.fight(function(d) d.target.count=1;d.target.pauseLen=0;d.duration=15 end);S.stop();R.target.where=true end)
 if S.class.key=="HUNTER" then room("target","familiers",function() R.target.where=nil;R.target.pets=true end) end
 room("sets","tenues",function() R.target.where,R.target.pets=nil,nil;R.sets.view="list" end)
+room("sets","tenue d’un autre",function()
+ local o={name="Maxilyassandrine",guid="Player-1-0002",gear=M.copy(DeltaSimPresets[1].gear),ench=M.copy(DeltaSimPresets[1].ench),suffix={},miss={[1]=true,[2]=true},read=15,bare=3}
+ o.gear[1],o.gear[2]=nil,nil;S.inspect.seen={o};R.sets.meet(o)
+end)
 room("sets","modèles",function() R.sets.models=true end)
 room("sets","échange",function() R.sets.view="trade";R.sets.report="3 pièces, 2 inconnues, 1 enchantement laissé de côté, talents lus." end)
 if not EP then
