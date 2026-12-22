@@ -1,278 +1,343 @@
 -- Paladin DPS. Judgement is off the global cooldown and leaves the current seal up.
+-- D.fight prepares a profile for the engine (ManaEngine.lua, E.NewFight) and returns the function that starts a
+-- fight. What a fight changes often is a local of D.fight. Appointments and attacks receive the time as `t`.
 local class=DeltaSimClasses.active
 if not class or class.key~="PALADIN" then return end
 local D=class.combat
-local min,max=math.min,math.max
--- A uniform draw of the stream that decides one kind of thing (Engine.lua).
-local function rnd(f,src) return DeltaSimEngine.roll(f.rng,src) end
-local function multiplier(f,school,mode)
- if school and school~="Holy" and school~="Physical" then return 1 end
- local m=f.weaponMult
- if f.vengeanceUntil>f.t then m=m*(1+.01*(f.T.vengeance or 0)*f.stacks) end
- if school=="Holy" and f.ground>f.t then m=m*(1+.05*(f.T.consecratedGround or 0)) end
- return m
-end
-local function critical(f,school)
- if not f.T.vengeance then return end
- -- EV-0224: all child hits resolve against the prior Vengeance stacks.
- f.pendingCrit=(f.pendingCrit or 0)+1
-end
-local function holy(f,name,base,coef,mode,extra,u)
- local jotc=f.debuff>f.t and f.jotc or 0
- return f:hit(name,base+coef*jotc/multiplier(f,"Holy"),mode or "spell","Holy",extra,nil,nil,u)
-end
-local function sealHit(f,seal,echo,chain)
- local w=f.p.mh
- if seal=="command" then
-  -- Swings, echoes and extra attacks each have their luck: one more of a kind never shifts the others.
-  local kind=echo and "command echo" or chain and "command extra" or "command"
-  local u,chance=rnd(f,kind),w.speed*7/60
-  if u>=chance or not echo and f.t<f.commandCD then return end
-  if not echo then f.commandCD=f.t+1 end
-  local dmg=holy(f,"Seal of Command",.70*f.improved*(f:weapon(w,"Seal of Command")+.29*f.sp),.29,"special",nil,u/chance)
-  if dmg>0 then f:proc("mh",false,chain) end
- else
-  local hand=w.two and 1.20 or .85-.17*max(0,2-w.speed)
-  -- Per-hit value of the top rank at level 60: 1786 base points plus the level gain (1880 in the reference).
-  local damage=18.80*w.speed*hand+(w.two and .12 or .10)*(f.sp+(f.debuff>f.t and f.jotc or 0))
-  f:hit("Seal of Righteousness",damage*f.improved,"critOnly","Holy")
-  -- The seal's hit lacks Suppress Weapon Procs: the weapon's chance-on-hit effects roll on it too.
-  f:proc("mh",false,true,true)
+local min,max,huge=math.min,math.max,math.huge
+function D.fight(c,f,own,k)
+ local p=c.profile
+ local T,O=p.talents,p.options
+ local roll,record,attack,weapon,listener=k.roll,k.record,k.attack,k.weapon,k.listener
+ local at,dot,targets,spend,aura,now=k.at,k.dot,k.targets,k.spend,k.aura,k.now
+
+ ------------------------------------------------------------------------------
+ -- What the profile decides
+ ------------------------------------------------------------------------------
+ local w=p.mh
+ local weaponMult=w.two and (1+.02*(T.twohandedWeaponSpecialization or 0)) or 1
+ local vengeanceMult,groundMult=.01*(T.vengeance or 0),1+.05*(T.consecratedGround or 0)
+ local cost,conduit=1-.02*(T.benediction or 0),1-.2*(T.holyConduit or 0)
+ local improved=1+.03*(T.improvedSeals or 0)
+ local crusaderPower=O.noCrusader and 0 or 161+(p.equipment[18]==23203 and 33 or 0)
+ local primary=T.sealOfCommand and O.seal~="righteous" and "command" or "righteous"
+ local twist=T.unsealedWrath and primary=="command" and not O.seal
+ local useShock=T.holyShock and not O.noShock
+ local judgementCD=10-(T.improvedJudgement or 0)-((p.sets[2106] or 0)>=5 and .5 or 0)
+ local sanctified=T.sanctifiedJudgement or 0
+ local conviction=-2*(T.conviction or 0)
+ local exorcismCD=15*(1-({[0]=0,.17,.33})[T.purifyingPower or 0])
+ local sealCost={command=210*cost,righteous=200*cost}
+ local groundCost,exorcismCost,hammerCost=565*conduit*cost,345*conduit*cost,425*conduit
+ local strikeCost,judgeCost,shockCost=20*cost,91*cost,325*cost
+ f.castingRegen=.15*(T.reverence or 0)
+
+ ------------------------------------------------------------------------------
+ -- What a fight changes
+ ------------------------------------------------------------------------------
+ local seal,sealUntil,debuffUntil,groundUntil=nil,0,0,0
+ local commandReady,echoes,echoUntil,echoSeal,stacks,vengeanceUntil=0,0,0,nil,0,0
+ local seenEchoes,seenSeal,echoAt,judgedAt=0,nil,-9,-9
+ local downCommand,downRighteous=-9,-9
+ local favor,favorUp,gcd,hammerReady,strikeReady,shockReady,groundReady,judgeReady,exorcismReady,swiftReady=0,nil,0,0,0,0,0,0,0,0
+
+ -- The multiplier of Holy and physical damage; other schools take none.
+ local function physicalMult(t)
+  if vengeanceUntil>t then return weaponMult*(1+vengeanceMult*stacks) end
+  return weaponMult
  end
-end
-local function crusader(f,seconds,src)
- if rnd(f,src)<seconds/60 then f:aura("crusader",{sp=65},10) end
-end
-local function spellcast(f,cost)
- if cost>0 then crusader(f,1.5,"crusader spell") end
-end
-local function swing(f,name,bonus,u)
- local extra=name~=nil
- local w=f.p.mh
- local dealt=f:hit(name or "Main Hand",f:weapon(w,name or "Main Hand",nil,bonus),extra and "special" or "white",nil,nil,nil,nil,u)
- if dealt>0 then
-  if not extra and f.onCast then crusader(f,w.speed,"crusader swing") end
-  f.debuff=f.t+40
-  if f.sealUntil>f.t and extra then
+ local function holyMult(t)
+  local m=weaponMult
+  if vengeanceUntil>t then m=m*(1+vengeanceMult*stacks) end
+  if groundUntil>t then m=m*groundMult end
+  return m
+ end
+ own.scale=function(school)
+  if school=="Holy" then return holyMult end
+  if not school or school=="Physical" then return physicalMult end
+  return 1
+ end
+ if T.vengeance then
+  -- EV-0224: all child hits resolve against the prior Vengeance stacks.
+  own.onCrit=function() f.pending=(f.pending or 0)+1 end
+  own.after=function()
+   local t=now()
+   stacks=min(5,(t>=vengeanceUntil and 0 or stacks)+f.pending)
+   vengeanceUntil=t+30;f.pending=nil
+  end
+ end
+ local onCast
+ if (p.sets[1673] or 0)>=4 or (p.sets[188] or 0)>=5 then
+  local power={sp=65}
+  local function crusader(seconds,src)
+   if roll(src)<seconds/60 then aura("crusader",power,10) end
+  end
+  onCast=function() crusader(w.speed,"crusader swing") end
+  own.onCast=function() crusader(1.5,"crusader spell") end
+ end
+ -- A Holy attack: Judgement of the Crusader adds its spell power after the attacker's multipliers.
+ local function holy(name,coef,mode)
+  local hit=attack(name,mode or "spell","Holy")
+  return function(t,base,extra,u)
+   return hit(base+coef*(debuffUntil>t and crusaderPower or 0)/holyMult(t),extra,u)
+  end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Swings and seals
+ ------------------------------------------------------------------------------
+ local mhWhite,mhSpecial,mhSeal
+ local commandHit=holy("Seal of Command",.29,"special")
+ local righteousHit=attack("Seal of Righteousness","critOnly","Holy")
+ local handed=w.two and 1.20 or .85-.17*max(0,2-w.speed)
+ local commandChance=w.speed*7/60
+ local function sealHit(t,which,echo,chain)
+  if which=="command" then
+   -- Swings, echoes and extra attacks each have their luck: one more of a kind never shifts the others.
+   local u=roll(echo and "command echo" or chain and "command extra" or "command")
+   if u>=commandChance or not echo and t<commandReady then return end
+   if not echo then commandReady=t+1 end
+   if commandHit(t,.70*improved*(weapon(w,"Seal of Command damage")+.29*f.sp),nil,u/commandChance)>0 then mhSpecial(t,chain) end
+  else
+   -- Per-hit value of the top rank at level 60: 1786 base points plus the level gain (1880 in the reference).
+   local damage=18.80*w.speed*handed+(w.two and .12 or .10)*(f.sp+(debuffUntil>t and crusaderPower or 0))
+   righteousHit(damage*improved)
+   -- The seal's hit lacks Suppress Weapon Procs: the weapon's chance-on-hit effects roll on it too.
+   mhSeal(t,true)
+  end
+ end
+ own.extra=function(name,bonus)
+  local hit,damageRoll=attack(name,"special"),name.." damage"
+  return function(u)
+   if hit(weapon(w,damageRoll,nil,bonus),nil,u)<=0 then return end
+   local t=now()
+   debuffUntil=t+40
    -- A Windfury Totem strike or an item's extra attack can trigger the active seal, but it neither
    -- stores nor uses an Echo (talents_retribution.go, EV-0136).
-   sealHit(f,f.seal,false,extra)
-  elseif f.sealUntil>f.t then
-   if f.echoUntil<=f.t then f.echoes=0 end
-   local saved=f.echoSeal~=f.seal and f.echoes or 0
-   local old=f.echoSeal
-   if f.twist then
-    -- The rotation reads the stacks a reaction time late: keep what it saw before this swing.
-    f.seenSeal,f.seenEchoes,f.echoAt=f.echoSeal,f.echoes,f.t
-    f.echoes=min(3,f.echoes-saved+1)
-    f.echoSeal=f.seal;f.echoUntil=f.t+15
-   end
-   sealHit(f,f.seal,false,extra)
-   for i=1,saved do sealHit(f,old,true,extra) end
+   if sealUntil>t then sealHit(t,seal,false,true) end
+   mhSpecial(t,true)
   end
-  f:proc("mh",not extra,extra)
  end
- if not extra then f:at("main",f.t+w.speed/(f.p.hasteMult*f.speed),swing) end
-end
-local function sealCost(f,key)
- return (key=="command" and 210 or 200)*f.cost
-end
-local function judgement(f,swift)
- if f.sealUntil<=f.t or not swift and not f:spend(91*f.cost) then return false end
- local cost=sealCost(f,f.seal)
- local rank=f.T.sanctifiedJudgement or 0
- if rnd(f,"sanctified")<rank/3 then f:manaGain(cost*.20*rank) end
- if f.seal=="command" then
-  -- Half of the stunned amount, 339 to 373 at level 60. A melee special with no active defense in the
-  -- reference: it rolls to hit and to crit on the melee table and is never dodged (seal_of_command.go).
-  local hit=holy(f,"Judgement of Command",(169.5+17*rnd(f,"Judgement damage")+.429*f.sp)*f.improved,.429,"undodgeable")
-  if hit>0 then f:proc("mh",false,false) end
- else
-  -- 170 to 187 at level 60. The tooltip's 186 to 203 are the points of level 65, the rank's last level.
-  holy(f,"Judgement of Righteousness",(170+17*rnd(f,"Judgement damage")+.429*f.sp)*f.improved,.429,"undodgeable",-2*(f.T.conviction or 0))
+ mhWhite,mhSpecial,mhSeal=listener("mh",true),listener("mh",false),listener("mh",false,true)
+ local swingHit=attack("Main Hand","white")
+ local function swing(t)
+  if swingHit(weapon(w,"Main Hand damage"))>0 then
+   if onCast then onCast() end
+   debuffUntil=t+40
+   if sealUntil>t then
+    if echoUntil<=t then echoes=0 end
+    local saved=echoSeal~=seal and echoes or 0
+    local old=echoSeal
+    if twist then
+     -- The rotation reads the stacks a reaction time late: keep what it saw before this swing.
+     seenSeal,seenEchoes,echoAt=echoSeal,echoes,t
+     echoes=min(3,echoes-saved+1)
+     echoSeal=seal;echoUntil=t+15
+    end
+    sealHit(t,seal,false,false)
+    for _=1,saved do sealHit(t,old,true,false) end
+   end
+   mhWhite(t,false)
+  end
+  at("main",t+w.speed/(p.hasteMult*f.speed),swing)
  end
- if not swift then f.judge=f.t+f.judgementCD;f.judgedAt=f.t end
- return true
-end
-local function change(f,key)
- if not f:spend(sealCost(f,key)) then return false end
- -- When the seal it replaces went down, for the rotation's reaction-time read.
- if f.seal and f.seal~=key and f.sealUntil>f.t then f.wentDown[f.seal]=f.t end
- f.seal=key;f.sealUntil=f.t+30;return true
-end
-local function ground(f)
- -- A recast on cooldown comes with the last tick of the previous Consecration: that tick still lands.
- local last=f.events.consecration
- if last and last.time-f.t<.000001 then
-  local tick=last.fn
-  last.time=math.huge;tick(f)
+
+ ------------------------------------------------------------------------------
+ -- Abilities
+ ------------------------------------------------------------------------------
+ -- Half of the stunned amount, 339 to 373 at level 60. A melee special with no active defense in the
+ -- reference: it rolls to hit and to crit on the melee table and is never dodged (seal_of_command.go).
+ local commandJudge=holy("Judgement of Command",.429,"undodgeable")
+ -- 170 to 187 at level 60. The tooltip's 186 to 203 are the points of level 65, the rank's last level.
+ local righteousJudge=holy("Judgement of Righteousness",.429,"undodgeable")
+ local function judgement(t,swift)
+  if sealUntil<=t or not swift and not spend(judgeCost) then return false end
+  if roll("sanctified")<sanctified/3 then k.gain(sealCost[seal]*.20*sanctified) end
+  local base=(seal=="command" and 169.5 or 170)+17*roll("Judgement damage")+.429*f.sp
+  if seal=="command" then
+   if commandJudge(t,base*improved)>0 then mhSpecial(t,false) end
+  else righteousJudge(t,base*improved,conviction) end
+  if not swift then judgeReady=t+judgementCD;judgedAt=t end
+  return true
  end
- f.ground=f.t+8.6;f.consecrate=f.t+8
- local r=f:record("Consecration");r.casts=r.casts+1
- f:dot("consecration",8,1,function(s)
-  for i=1,s:targets() do
-   if i==1 then holy(s,"Consecration",39+.042*s.sp,.042,"pulse")
-   elseif i<=4 then s:hit("Consecration",39+.042*s.sp,"pulse","Holy",nil,nil,nil,rnd(s,"Consecration adds"))
+ local function change(t,key)
+  if not spend(sealCost[key]) then return false end
+  -- When the seal it replaces went down, for the rotation's reaction-time read.
+  if seal and seal~=key and sealUntil>t then
+   if seal=="command" then downCommand=t else downRighteous=t end
+  end
+  seal=key;sealUntil=t+30;return true
+ end
+ local groundLog,groundHit=record("Consecration"),holy("Consecration",.042,"pulse")
+ local groundOther=attack("Consecration","pulse","Holy")
+ local function groundPulse(t)
+  for i=1,targets() do
+   if i==1 then groundHit(t,39+.042*f.sp)
+   elseif i<=4 then groundOther(39+.042*f.sp,nil,roll("Consecration adds"))
    else
-    local prev=s.ground;s.ground=0
-    s:hit("Consecration",12,"pulse","Holy",nil,nil,nil,rnd(s,"Consecration adds"))
-    s.ground=prev
+    local before=groundUntil;groundUntil=0
+    groundOther(12,nil,roll("Consecration adds"))
+    groundUntil=before
    end
   end
- end)
-end
-local function strike(f)
- local w=f.p.mh
- -- 81 to 105 at level 60 (97 to 121 at level 65).
- local base=.50*(f:weapon(w,"Holy Strike",w.two and 3.3 or 2.4)+81+24*rnd(f,"Holy Strike damage")+.429*f.sp)
- local dmg=holy(f,"Holy Strike",base*(f.T.sacredArbiter and 1.20 or 1),.429,"special")
- if dmg>0 then
-  if f.T.sacredArbiter then f.debuff=f.t+40 end
-  f:proc("mh",false,false)
  end
- f.strike=f.t+(f.T.shieldsworn and 6 or 10)
-end
-local function hammer(f)
- local cast=max(0,1-.2*(f.T.championOfTheLight or 0))
- f.hammer=f.t+cast+6
+ local function ground(t)
+  -- A recast on cooldown comes with the last tick of the previous Consecration: that tick still lands.
+  k.finish("consecration")
+  groundUntil=t+8.6;groundReady=t+8
+  groundLog.casts=groundLog.casts+1
+  dot("consecration",8,1,groundPulse)
+ end
+ local strikeHit,strikeSpeed=holy("Holy Strike",.429,"special"),w.two and 3.3 or 2.4
+ local function strike(t)
+  -- 81 to 105 at level 60 (97 to 121 at level 65).
+  local base=.50*(weapon(w,"Holy Strike damage",strikeSpeed)+81+24*roll("Holy Strike damage")+.429*f.sp)
+  if strikeHit(t,base*(T.sacredArbiter and 1.20 or 1))>0 then
+   if T.sacredArbiter then debuffUntil=t+40 end
+   mhSpecial(t,false)
+  end
+  strikeReady=t+(T.shieldsworn and 6 or 10)
+ end
  -- 474 to 522 at level 60. A ranged hit: Conviction's crit misses it, as it does Judgement of
  -- Righteousness (talents_retribution.go, EV-0249).
- f:at("execute",f.t+cast,function(s) holy(s,"Hammer of Wrath",474+48*rnd(s,"Hammer of Wrath damage")+.429*s.sp,.429,"undodgeable",-2*(s.T.conviction or 0)) end)
-end
--- holy_shock.apl: Divine Favor goes out as soon as Holy Shock is off cooldown, paid for or not,
--- and waits for the next Holy Shock.
-local function shock(f)
- if f.T.divineFavor and f.t>=f.favor and f:spend(60) then f.favor=f.t+120;f.favorUp=true end
- if not f:spend(325*f.cost) then return false end
- holy(f,"Holy Shock",334+28*rnd(f,"Holy Shock damage")+.429*f.sp,.429,"spell",f.favorUp and 100 or 0)
- f.favorUp=nil
- f.shock=f.t+10
- return true
-end
-local function act(f)
- local t=f.t
- local judged=t>=f.judge and judgement(f)
- if f.T.swiftJudgement and (f.swift or 0)<=t and judgement(f,true) then f.swift=t+60 end
- local swingDue=f.events.main.time
- local need=f.sealUntil<=swingDue
- if f.useShock then
-  -- holy_shock.apl: recast a missing seal, or from 10 s left while Consecration, Holy Shock,
-  -- Holy Strike and Exorcism are all on cooldown. Cooldowns only: an unaffordable spell still counts as ready.
-  local busy=f.consecrate-t>=1.5 and f.shock-t>=1.5 and f.strike-t>=1.5 and (f.exorcism==math.huge or f.exorcism-t>=1.5)
-  need=f.sealUntil<=t or f.sealUntil-t<=10 and busy
+ local hammerHit,hammerCast=holy("Hammer of Wrath",.429,"undodgeable"),max(0,1-.2*(T.championOfTheLight or 0))
+ local function hammerLands(t) hammerHit(t,474+48*roll("Hammer of Wrath damage")+.429*f.sp,conviction) end
+ local function hammer(t)
+  hammerReady=t+hammerCast+6
+  at("execute",t+hammerCast,hammerLands)
  end
- local idle
- local swap
- -- default.apl presses Holy Strike and the seals no sooner than a reaction after Judgement (judge realism
- -- protection). holy_shock.apl has no such rule.
- local react=f.useShock and 0 or .15+.2*rnd(f,"look")
- local realism=t-f.judgedAt>=react
- if f.twist then
-  -- default.apl, Unsealed Wrath without a weapon swap. Seal of Command returns once a swing under
-  -- Righteousness has stored its Echo, or when neither seal nor a full Echo is left. Seal of
-  -- Righteousness follows three stored Echoes of Command, and while Command is still up only if
-  -- Judgement stays on cooldown past the next swing and a global cooldown. Holy Strike comes first.
-  -- The rotation reads auras and stacks a reaction time late (include_reaction_time): a seal counts as
-  -- down once it has been down that long, the Echoes as they stood before a swing younger than that.
-  local up=f.sealUntil>t
-  local command,righteous=up and f.seal=="command",up and f.seal=="righteous"
-  local seen=t-f.echoAt>=react
-  local seal,stored=seen and f.echoSeal or f.seenSeal,seen and f.echoes or f.seenEchoes
-  if f.echoUntil<=t then stored=0 end
-  local echoC=seal=="command" and stored or 0
-  local echoR=seal=="righteous" and stored or 0
-  local function down(key,active)
-   if active then return false end
-   local since=f.seal==key and f.sealUntil or f.wentDown[key]
-   return t-since>=react
+ -- holy_shock.apl: Divine Favor goes out as soon as Holy Shock is off cooldown, paid for or not,
+ -- and waits for the next Holy Shock.
+ local shockHit=holy("Holy Shock",.429,"spell")
+ local function shock(t)
+  if T.divineFavor and t>=favor and spend(60) then favor=t+120;favorUp=true end
+  if not spend(shockCost) then return false end
+  shockHit(t,334+28*roll("Holy Shock damage")+.429*f.sp,favorUp and 100 or 0)
+  favorUp=nil
+  shockReady=t+10
+  return true
+ end
+ local exorcismHit=holy("Exorcism",.429)
+
+ ------------------------------------------------------------------------------
+ -- The rotation
+ ------------------------------------------------------------------------------
+ local function act(t)
+  if t>=judgeReady then judgement(t) end
+  if T.swiftJudgement and swiftReady<=t and judgement(t,true) then swiftReady=t+60 end
+  local swingDue=k.due("main")
+  local need=sealUntil<=swingDue
+  if useShock then
+   -- holy_shock.apl: recast a missing seal, or from 10 s left while Consecration, Holy Shock,
+   -- Holy Strike and Exorcism are all on cooldown. Cooldowns only: an unaffordable spell still counts as ready.
+   local busy=groundReady-t>=1.5 and shockReady-t>=1.5 and strikeReady-t>=1.5 and (exorcismReady==huge or exorcismReady-t>=1.5)
+   need=sealUntil<=t or sealUntil-t<=10 and busy
   end
-  local commandDown,righteousDown=down("command",command),down("righteous",righteous)
-  local toSwing=swingDue-t
-  if not realism then
-   -- Wait out the reaction.
-  elseif commandDown and (echoR>=1 or righteousDown and echoC<3) then swap="command"
-  elseif righteousDown and echoC>=3 and (not command or f.judge-t>=toSwing+1.5) then swap="righteous" end
-  need=false
+  local idle,swap
+  -- default.apl presses Holy Strike and the seals no sooner than a reaction after Judgement (judge realism
+  -- protection). holy_shock.apl has no such rule.
+  local react=useShock and 0 or .15+.2*roll("look")
+  local realism=t-judgedAt>=react
+  if twist then
+   -- default.apl, Unsealed Wrath without a weapon swap. Seal of Command returns once a swing under
+   -- Righteousness has stored its Echo, or when neither seal nor a full Echo is left. Seal of
+   -- Righteousness follows three stored Echoes of Command, and while Command is still up only if
+   -- Judgement stays on cooldown past the next swing and a global cooldown. Holy Strike comes first.
+   -- The rotation reads auras and stacks a reaction time late (include_reaction_time): a seal counts as
+   -- down once it has been down that long, the Echoes as they stood before a swing younger than that.
+   if realism then
+    local up=sealUntil>t
+    local command,righteous=up and seal=="command",up and seal=="righteous"
+    local seen=t-echoAt>=react
+    local which,stored=seenSeal,seenEchoes
+    if seen then which,stored=echoSeal,echoes end
+    if echoUntil<=t then stored=0 end
+    local echoC=which=="command" and stored or 0
+    local echoR=which=="righteous" and stored or 0
+    local commandDown=not command and t-(seal=="command" and sealUntil or downCommand)>=react
+    local righteousDown=not righteous and t-(seal=="righteous" and sealUntil or downRighteous)>=react
+    if commandDown and (echoR>=1 or righteousDown and echoC<3) then swap="command"
+    elseif righteousDown and echoC>=3 and (not command or judgeReady-t>=swingDue-t+1.5) then swap="righteous" end
+   end -- otherwise wait out the reaction
+   need=false
+  end
+  local mana=f.mana
+  local finish=t>=f.duration*.80 and t>=hammerReady and not O.noHammer
+  local wait=1.5
+  -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
+  -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
+  local window=t+.4
+  if t<gcd then
+   wait=gcd-t
+  elseif judgeReady>t and judgeReady<=window and sealUntil>judgeReady and mana>=judgeCost then idle=true
+  elseif useShock and not O.noConsecration and groundReady<=window and mana>=groundCost then
+   if t>=groundReady then spend(groundCost);ground(t) else idle=true end
+  -- Hammer of Wrath starts a global cooldown of 1 s (spell 24239).
+  elseif finish and not useShock and spend(hammerCost) then hammer(t);wait=1
+  elseif need and realism and change(t,swap or primary) then
+   -- Refresh before the next swing.
+  elseif realism and strikeReady<=window and mana>=strikeCost then
+   if t>=strikeReady then spend(strikeCost);strike(t) else idle=true end
+  elseif swap and change(t,swap) then
+   -- Echoes fire on the next landed swing, not on changing seals.
+  elseif useShock and t>=shockReady and shock(t) then
+   -- Cast.
+  elseif useShock and shockReady<=window and shockReady>t and f.mana>=shockCost then idle=true
+  elseif finish and spend(hammerCost) then hammer(t);wait=1
+  elseif not useShock and not O.noConsecration and groundReady<=window and mana>=.10*p.mana and mana>=groundCost then
+   if t>=groundReady then spend(groundCost);ground(t) else idle=true end
+  elseif exorcismReady<=t and f.mana>=.10*p.mana and spend(exorcismCost) then
+   exorcismHit(t,475+54*roll("Exorcism damage")+.429*f.sp) -- 475 to 529 at level 60
+   exorcismReady=t+exorcismCD
+  -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.
+  -- At low mana the cheaper spell is then cast as soon as it can be paid for.
+  else idle=true end
+  local nextAction
+  if idle then
+   -- Waiting is not a global cooldown: wake exactly when a cooldown ends, and after a reaction
+   -- time when the spell that is ready cannot be paid for. The reaction is drawn at each look, 150 to
+   -- 350 ms (core/gcd.go): a fixed 250 ms would put every out-of-mana cast on one grid, where a seal's
+   -- 30 s end at the very instant a Judgement of 7.5 s comes up.
+   nextAction=t+(useShock and .15+.2*roll("look") or react)
+   if judgeReady>t and judgeReady<nextAction then nextAction=judgeReady end
+   if strikeReady>t and strikeReady<nextAction then nextAction=strikeReady end
+   if shockReady>t and shockReady<nextAction then nextAction=shockReady end
+   if groundReady>t and groundReady<nextAction then nextAction=groundReady end
+   if exorcismReady>t and exorcismReady<nextAction then nextAction=exorcismReady end
+   if judgedAt+react>t and judgedAt+react<nextAction then nextAction=judgedAt+react end
+  else
+   gcd=t+wait
+   nextAction=gcd
+   if judgeReady>t and judgeReady<nextAction then nextAction=judgeReady end
+  end
+  -- Queued spells go off the instant the global cooldown or their own cooldown ends.
+  at("action",max(t+.000001,nextAction),act)
  end
- local finish=t>=f.duration*.80 and t>=f.hammer and not f.O.noHammer
- local gcd=1.5
- -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
- -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
- local window=t+.4
- local ground565=565*f.conduit*f.cost
- if t<f.gcd then
-  gcd=f.gcd-t
- elseif f.judge>t and f.judge<=window and f.sealUntil>f.judge and f.mana>=91*f.cost then idle=true
- elseif f.useShock and not f.O.noConsecration and t>=f.consecrate and f:spend(ground565) then ground(f)
- elseif f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=ground565 then idle=true
- -- Hammer of Wrath starts a global cooldown of 1 s (spell 24239).
- elseif finish and not f.useShock and f:spend(425*f.conduit) then hammer(f);gcd=1
- elseif need and realism and change(f,swap or f.primary) then
-  -- Refresh before the next swing.
- elseif realism and t>=f.strike and f:spend(20*f.cost) then strike(f)
- elseif realism and f.strike>t and f.strike<=window and f.mana>=20*f.cost then idle=true
- elseif swap and change(f,swap) then
-  -- Echoes fire on the next landed swing, not on changing seals.
- elseif f.useShock and t>=f.shock and shock(f) then
-  -- Cast.
- elseif f.useShock and f.shock<=window and f.shock>t and f.mana>=325*f.cost then idle=true
- elseif finish and f:spend(425*f.conduit) then hammer(f);gcd=1
- elseif not f.useShock and not f.O.noConsecration and t>=f.consecrate and f.mana>=.10*f.p.mana and f:spend(ground565) then ground(f)
- elseif not f.useShock and not f.O.noConsecration and f.consecrate<=window and f.mana>=.10*f.p.mana and f.mana>=ground565 then idle=true
- elseif f.exorcism<=t and f.mana>=.10*f.p.mana and f:spend(345*f.conduit*f.cost) then
-  holy(f,"Exorcism",475+54*rnd(f,"Exorcism damage")+.429*f.sp,.429) -- 475 to 529 at level 60
-  f.exorcism=t+15*(1-({[0]=0,.17,.33})[f.T.purifyingPower or 0])
- -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.
- -- At low mana the cheaper spell is then cast as soon as it can be paid for.
- else idle=true end
- local nextAction
- if idle then
-  -- Waiting is not a global cooldown: wake exactly when a cooldown ends, and after a reaction
-  -- time when the spell that is ready cannot be paid for. The reaction is drawn at each look, 150 to
-  -- 350 ms (core/gcd.go): a fixed 250 ms would put every out-of-mana cast on one grid, where a seal's
-  -- 30 s end at the very instant a Judgement of 7.5 s comes up.
-  nextAction=t+(f.useShock and .15+.2*rnd(f,"look") or react)
-  for _,v in ipairs({f.judge,f.strike,f.shock,f.consecrate,f.exorcism,f.judgedAt+react}) do if v>t then nextAction=min(nextAction,v) end end
- else
-  f.gcd=t+gcd
-  nextAction=f.gcd
-  if f.judge>t then nextAction=min(nextAction,f.judge) end
- end
- -- Queued spells go off the instant the global cooldown or their own cooldown ends.
- f:at("action",max(t+.000001,nextAction),act)
-end
-function D.start(f)
- local T,p,O=f.T,f.p,f.O
- if (p.sets[1673] or 0)>=4 or (p.sets[188] or 0)>=5 then f.onCast=spellcast end
- f.extra=swing;f.multiplier=multiplier;f.onCrit=critical
- f.weaponMult=p.mh.two and (1+.02*(T.twohandedWeaponSpecialization or 0)) or 1
- f.castingRegen=.15*(T.reverence or 0)
- f.sp=f.sp+p.holy
- f.improved=1+.03*(T.improvedSeals or 0)
- f.jotc=O.noCrusader and 0 or 161+(p.equipment[18]==23203 and 33 or 0)
- f.debuff=40;f.cost=1-.02*(T.benediction or 0);f.conduit=1-.2*(T.holyConduit or 0)
- f.primary=T.sealOfCommand and O.seal~="righteous" and "command" or "righteous"
- f.twist=T.unsealedWrath and f.primary=="command" and not O.seal
- f.useShock=T.holyShock and not O.noShock
- f.judgementCD=10-(T.improvedJudgement or 0)-((p.sets[2106] or 0)>=5 and .5 or 0)
- f.commandCD,f.echoes,f.echoUntil,f.stacks,f.vengeanceUntil=0,0,0,0,0
- f.seenEchoes,f.echoAt,f.judgedAt=0,-9,-9
- f.wentDown={command=-9,righteous=-9}
- f.favor,f.gcd,f.hammer,f.strike,f.ground,f.shock,f.consecrate=0,0,0,0,0,0,0
- f.exorcism=(p.target.mob==8 or p.target.mob==2) and 0 or math.huge
+
+ ------------------------------------------------------------------------------
+ -- The pull
+ ------------------------------------------------------------------------------
  local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])
  local arrival,release=20/speed,15/speed+.05
- local start=release+.15+.2*rnd(f,"start")
- f.judge=0
- if not O.noCrusader then
-  -- Seal before the pull, judge at range and refresh the offensive seal on approach.
-  f:spend((160+91)*f.cost)
-  -- Seal of the Crusader goes out 1.5 s before the pull; mana regenerates until the fight starts.
-  f:manaGain(1.5*(p.mp5/5+min(1,f.castingRegen)*(min(p.spirit,50)/4+max(0,p.spirit-50)/8)))
-  local rank=T.sanctifiedJudgement or 0
-  if rank>0 and rnd(f,"sanctified")<rank/3 then f:manaGain(160*f.cost*.20*rank) end
-  f.judge=(f.useShock and start or release)+f.judgementCD
+ local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
+ return function()
+  f.sp=f.sp+p.holy
+  seal,sealUntil,debuffUntil,groundUntil=nil,0,40,0
+  commandReady,echoes,echoUntil,echoSeal,stacks,vengeanceUntil=0,0,0,nil,0,0
+  seenEchoes,seenSeal,echoAt,judgedAt,downCommand,downRighteous=0,nil,-9,-9,-9,-9
+  favor,favorUp,gcd,hammerReady,strikeReady,shockReady,groundReady,swiftReady=0,nil,0,0,0,0,0,0
+  exorcismReady=(p.target.mob==8 or p.target.mob==2) and 0 or huge
+  local start=release+.15+.2*roll("start")
+  judgeReady=0
+  if not O.noCrusader then
+   -- Seal before the pull, judge at range and refresh the offensive seal on approach.
+   spend((160+91)*cost)
+   -- Seal of the Crusader goes out 1.5 s before the pull; mana regenerates until the fight starts.
+   k.gain(1.5*(p.mp5/5+min(1,f.castingRegen)*spirit))
+   if sanctified>0 and roll("sanctified")<sanctified/3 then k.gain(160*cost*.20*sanctified) end
+   judgeReady=(useShock and start or release)+judgementCD
+  end
+  change(0,primary)
+  at("main",arrival,swing);at("action",O.noCrusader and arrival or start+1.5,act)
  end
- change(f,f.primary)
- f:at("main",arrival,swing);f:at("action",O.noCrusader and arrival or start+1.5,act)
 end
