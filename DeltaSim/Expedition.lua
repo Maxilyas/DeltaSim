@@ -434,10 +434,13 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   F.text(ui,X+58+after,Y+88,free,32,lay(note or "",single and 13 or 12,free,single and 1 or 2),dim,single and 13 or 12,nil,not single and 2 or nil)
   local y=Y+134
   if r.view then
-   cells(ui,r,X+20,y,WI-40,4)
+   -- The answer for later and the one for the other place both take a box: the differences then give up a line.
+   local rows=pick.ahead and #(pick.rows or {})>1 and 3 or 4
+   cells(ui,r,X+20,y,WI-40,rows)
    F.help(ui,X+WI-38,Y+94,19,V.origin(r,pick.ahead))
-   if r.view.note and #r.view.cells>0 then F.text(ui,X+20,y+106,WI-40,34,r.view.note,tone.same,12,nil,2) end
-   y=y+146
+   y=y+rows*26
+   if r.view.note and #r.view.cells>0 then F.text(ui,X+20,y+2,WI-40,34,r.view.note,tone.same,12,nil,2);y=y+32 end
+   y=y+10
    if pick.ahead then
     local a=pick.ahead
     local text,color=V.ahead(a,#(pick.rows or {})>1)
