@@ -357,11 +357,12 @@ local function join(left,right,width)
  local a,b=width and measure(left),width and measure(right)
  return left..(a and b and "|TInterface\\Common\\spacer:1:"..math.max(GAP,math.floor(width-a-b)).."|t" or "   ")..right
 end
--- "Au niveau 60 : +14 DPS, à 5 près", and its tone. two: the piece can go to two places.
-function V.ahead(a,two)
+-- "Au niveau 60 : +14 DPS, à 5 près", and its tone. two: the piece can go to two places. brief: on a card.
+function V.ahead(a,two,brief)
  local v=a.row
  local text
- if a.face=="up" or a.face=="down" then
+ if brief then text=(a.face=="up" or a.face=="down") and short(v) or T(v.direction=="equal" and "sixty.equal" or "sixty.near")
+ elseif a.face=="up" or a.face=="down" then
   local margin=string.format(digits(v)==0 and v.margin>=1 and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")
   text=T("sixty.gap",short(v),comma(margin))
  else text=T(v.direction=="equal" and "sixty.equal" or "sixty.close") end
@@ -369,9 +370,9 @@ function V.ahead(a,two)
 end
 -- What this answer supposes.
 function V.supposed(a)
- local out={T("sixty.how",a.name,T("tip.in."..a.context))}
- if a.out>0 then out[2]=T(a.out>1 and "sixty.outs" or "sixty.out",a.out) end
- if not a.chosen then out[#out+1]=T("sixty.choose") end
+ local out={T("sixty.how",T("tip.in."..a.context)),T("sixty.talents",a.name),T("sixty.gear")}
+ if a.out>0 then out[4]=T(a.out>1 and "sixty.outs" or "sixty.out",a.out) end
+ if not a.chosen then for line in T("sixty.choose"):gmatch("[^\n]+") do out[#out+1]=line end end
  return out
 end
 -- Stat differences of one slot, colored by sign, on lines of the same length as the rest.
@@ -381,7 +382,7 @@ local function factLines(out,v)
  -- A trade-off is written on two lines, what helps to kill then what helps to hold.
  for _,group in ipairs(S.path.parted(v) or {{facts=v.facts}}) do
   local line,used="",0
-  if group.name then line=ink(T("side."..group.name),F.ink);used=letters(T("side."..group.name)) end
+  if group.name then line=ink(S.path.word(group.name),F.ink);used=letters(S.path.word(group.name)) end
   for _,fact in ipairs(group.facts) do
    local text=S.facts.text(fact)
    local n=letters(text)

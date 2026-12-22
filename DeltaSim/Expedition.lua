@@ -228,7 +228,7 @@ local function cells(ui,r,x,y,w,rows)
    for _,cell in ipairs(all) do if cell.side==name then list[#list+1]=cell end end
    local free=rows-line-(name=="kill" and 1 or 0)
    if #list>0 and free>0 then
-    F.text(ui,x,y+line*26,96,24,T("side."..name),gold,13)
+    F.text(ui,x,y+line*26,96,24,S.path.word(name),gold,13)
     local fits=free*2
     for j=1,math.min(fits,#list) do
      local cell,more=list[j],j==fits and #list>fits
@@ -285,7 +285,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   end
   local after=long(word,20)+16
-  F.text(ui,X+58+after,Y+88,WI-74-after,32,fit(note or "",13,WI-74-after),dim,13)
+  local size=long(note or "",13)<=WI-74-after and 13 or 12
+  F.text(ui,X+58+after,Y+88,WI-74-after,32,fit(note or "",size,WI-74-after),dim,size)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)

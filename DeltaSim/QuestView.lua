@@ -183,7 +183,7 @@ local function card(ui,e,x,y,w,flag,hot,full)
   F.text(ui,x+6,y+151,w-12,28,word,tone,fit(word,w-12,19),"CENTER")
   local cells=ordered(row)
   local reading=#cells==0 and T("fact.equal") or not e.later and telling[row.open] and V.reading(row)
-  local ahead=e.ahead and V.ahead(e.ahead)
+  local ahead=e.ahead and V.ahead(e.ahead,nil,true)
   local room=math.min((reading and 3 or 4)-(ahead and 1 or 0),#cells)
   for j=1,room do
    local more=j==room and #cells>room

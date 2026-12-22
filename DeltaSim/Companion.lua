@@ -165,8 +165,10 @@ local function points()
   line.spell,line.icon=road.steps[1].talent.spell,nil
   line.tip=T("card.nextTip",road.target.name)
  else
-  line.text=T(road and road.done and road.extra==0 and "card.arrived" or "card.choose")
-  line.tip=T("card.chooseTip")
+  -- No destination, or talents that cannot be read. At level 60 the workshop measures them instead.
+  local sixty=S.live.level>=60
+  line.text=road and T(road.done and "card.arrived" or "road.to",road.target.name) or T(sixty and "card.measure" or "card.choose")
+  line.tip=T((road or sixty) and "card.openTip" or "card.chooseTip")
  end
  return line
 end
@@ -320,9 +322,17 @@ end
 function H.missing(item)
  return H.now~=nil and not H.now.values[item.key] and not item.info.leveling and not (item.info.suffix and not item.suffix)
 end
+-- The rewards of the quest on screen first, with more fights when chance still decides: the choice is
+-- for good. The second value is that number of fights.
 function H.next(queue)
  if not H.now then return end
- for _,e in ipairs(S.quests and S.quests.active and S.quests.entries or {}) do if e.item and H.missing(e.item) then return e.item end end
+ local rewards=S.quests and S.quests.active and S.quests.entries or {}
+ for _,e in ipairs(rewards) do if e.item and H.missing(e.item) then return e.item end end
+ for _,e in ipairs(rewards) do
+  local r=e.item and H.value(e.item)
+  local n=r and S.auto.further(r)
+  if n then return e.item,n end
+ end
  for _,item in ipairs(queue) do if H.missing(item) then return item end end
 end
 -- The rows and the fights of Loot.plan, on the sheet of level 60.

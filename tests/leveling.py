@@ -481,7 +481,7 @@ local body=tooltip(item.link)
 assert(body:find("Au niveau 60, main droite : +",1,true) and body:find("DPS, à ",1,true) and body:find("Garde cette pièce pour le niveau 60",1,true),body)
 function IsShiftKeyDown() return true end
 body=tooltip(item.link);IsShiftKeyDown=nil
-assert(body:find("comme si tu avais le niveau 60 : ton équipement d’aujourd’hui, les talents « "..v.ahead.name.." », sans préparation",1,true) and body:find("Tu n’as pas choisi de destination",1,true),body)
+assert(body:find("Simulé comme si tu avais le niveau 60",1,true) and body:find("Talents : "..v.ahead.name,1,true) and body:find("Ton équipement d’aujourd’hui, sans préparation",1,true) and body:find("Destination non choisie",1,true),body)
 -- A destination that the weapons in hand do not allow gives no answer. Another one starts again.
 H.choose(H.builds()[1]);settle();assert(not H.now and not V.current(item).ahead)
 H.choose(H.builds()[5]);settle();assert(H.now.name=="Combat, venin" and V.current(item).ahead.chosen)
@@ -553,6 +553,41 @@ assert(H.now.out==1 and not by[720].ahead and not by[chest].ahead and by[17068].
 ''')
     print("Safety: hypothesis named, destination, kept over a level and a login, combat, tooltip first, same numbers when interrupted, silent elsewhere OK")
 
+def rewards():
+    """Quest rewards and rolls from level 50 on: what is worth keeping, and nothing sold too early."""
+    vm=session(56,before="every,offset=1,0")
+    vm.execute(quests.QUEST+SIXTY+'''
+local D=DeltaSim.quests.decide
+local function e(way,more) local t={kind="read",slot=5,direction=way,list={},price=100};for k,v in pairs(more or {}) do t[k]=v end;return t end
+local r=D({e("loss"),e("loss",{keep=true}),e(nil,{open="mixed"})});assert(r.status=="keep" and r.pick==2 and r.trades==1 and not r.sell)
+r=D({e("loss",{keep=true}),e("loss",{keep=true})});assert(r.status=="keep" and not r.pick and r.count==2)
+r=D({e("gain"),e("loss",{keep=true})});assert(r.status=="only" and r.pick==1)
+assert(D({e("loss"),e("loss",{price=200})}).sell==2)
+-- An answer on its way, or a weapon still to learn: no advice to sell.
+assert(not D({e("loss",{unsure=true}),e("loss",{price=200})}).sell and not D({e(nil,{untrained=true}),e("loss")}).sell)
+DeltaSimDB={duration=15,durationVariation=0,talentString="0053-32"}
+-- Shoulders worse than the worn ones today, and clearly better at sixty with a set of the character.
+for _,k in ipairs({17068,8250}) do prices[k]=900 end
+start();H.choose(H.builds()[2]);settle()
+turnIn({{id=17068},{id=8250}});settle()
+local x,y=Q and Q.entries or S.quests.entries,nil
+assert(x[1].ahead and x[1].keep and not x[1].unsure and x[2].ahead,"both read for level 60")
+assert(has("Rien de mieux aujourd’hui, une pièce le sera au niveau 60") and has("Pour le niveau 60") and texts():find("\\nAu niveau 60 : ",1,true),texts())
+''')
+    if ui.FONTS:
+        quests.bind(vm)
+        def draw(name):
+            q=ui.s.quests
+            ui.draw(None,"niveau-"+name,strict=True,commands=list(ui.s.questLayout(q.entries).values()),dims=q.size(len(q.entries)),scale=2,dry=dry())
+        draw("quete-56")
+        vm.execute("leave();turnIn({{id=17068}});settle();assert(has('Pas mieux aujourd’hui, mieux au niveau 60'),texts())")
+        draw("quete-seule-56")
+        vm.execute("leave();turnIn({{id=8250}});settle();assert(not texts():find('Garde',1,true))")
+        draw("quete-moins-bien-56")
+        vm.execute("leave();mockStart(1,mockItem(17068),60);for i=1,400 do advance() end;assert(L.active and S.verdict.current(L.active.item).ahead)")
+        ui.draw(None,"niveau-jet-56",roll=True,strict=True,scale=2,dry=dry())
+    print("Rewards: a piece to keep, no early sale, one reward, a roll OK")
+
 def sides():
     """Signs only, and never a word that one of the numbers contradicts."""
     vm=session(27,"{[10]=4768}","{}")
@@ -591,9 +626,29 @@ assert(n>5 and sample,n);mockBags[0]={mockItem(sample)};mockEvent("BAG_UPDATE_DE
     window(vm,"deux-cotes")
     print("Sides: pure, contradicted by nothing, every number kept OK")
 
+def pictures():
+    """The tooltips of the game and the small windows, drawn with --draw."""
+    import ingame
+    from ingame import shot,sheet
+    if not ui.FONTS or dry():print("Pictures: only with --draw and the preview fonts");return
+    vm=session(27,"{[16]=1935,[5]=2041,[8]=1121,[10]=4768,[18]=2505}","{}",before='skills={[173]={"Dagues",135},[43]={"Épées",1},[45]={"Arcs",135}}')
+    vm.globals().mockWidth=ui.game_width
+    vm.execute("for id,i in pairs(DeltaSimCatalog.items) do if i.wt=='Mace' and i.hand==1 and i.ilvl and i.ilvl<=32 and (DeltaSimLevels[id] or 99)<=27 and not i.suffix then mace=id end end;cannot[mace]=true;start();for id,i in pairs(DeltaSimCatalog.items) do if i.kind==7 and (DeltaSimLevels[id] or 99)<=27 and not i.suffix then local item=L.parse(mockItem(id));local r=V.of(item,L.plan(item)).rows[1];if V.sides(r) and #r.facts>2 then if S.path.sides(r.facts)=='gain' then kill=id else hold=id end end end end")
+    names=[v for v in ("kill","hold") if vm.eval(v)]
+    vm.execute("mockBags[0]={mockItem(3935),mockItem(mace),kill and mockItem(kill),hold and mockItem(hold)};mockEvent('BAG_UPDATE_DELAYED');settle()")
+    sheet("niveau-infobulles-27",[[shot(vm,3935),shot(vm,vm.eval("mace"))],[shot(vm,vm.eval(v)) for v in names]])
+    vm=session(56,before="every,offset=1,0")
+    vm.globals().mockWidth=ui.game_width
+    vm.execute(SIXTY+'''
+DeltaSimDB={duration=60,durationVariation=0,talentString="0053-32"}
+worn[1],enchant[1]=nil,nil;worn[7]=nil;enchant[7]=nil
+mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(720)}
+start();H.choose(H.builds()[2]);settle()''')
+    sheet("niveau-infobulles-56",[[shot(vm,17068),shot(vm,8250)],[shot(vm,17068,True)]])
+
 if __name__=="__main__":
     import parallel
-    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","moments","names","entrance","weapons","road","sixty","safety","sides"]
+    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","moments","names","entrance","weapons","road","sixty","safety","rewards","sides"]
     if len(jobs)==1:globals()[jobs[0]]()
     else:parallel.run("leveling",[(n,()) for n in jobs])
     print("Leveling OK")

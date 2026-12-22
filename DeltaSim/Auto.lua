@@ -29,7 +29,11 @@ local function ahead(item,close)
 end
 local function sleep() awake=false;frame:SetScript("OnUpdate",nil) end
 -- Is the answer of level 60 on its way for this piece?
-function A.reads(item) return A.started and DeltaSimDB.lootAuto and ahead(item) or false end
+function A.reads(item)
+ if not A.started or not DeltaSimDB.lootAuto then return false end
+ local r=S.companion.value(item)
+ return ahead(item) or r and A.further(r)~=nil or false
+end
 -- Nothing left to compare in the background.
 function A.idle() return not awake or calm end
 local function redraw()
@@ -426,7 +430,7 @@ local function work(dt)
  end
  local wanted,owner
  if not focus then wanted,owner=wantedNow() end
- if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) then job=nil end
+ if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) and not (job.asked and S.quests.active) then job=nil end
  if wanted and job and job.item.key~=wanted.item.key then job=nil end
  if not job then
   local v=focus and focus.item or wanted and wanted.item
@@ -440,13 +444,15 @@ local function work(dt)
    -- The answer to that call can ask for another reading of the bags.
    if dirty then return end
   end
-  if not v and S.companion then v=S.companion.next(queue);later=v~=nil end
+  local more
+  if not v and S.companion then v,more=S.companion.next(queue);later=v~=nil end
   if not v then
    if not scan and not scanDelay then sleep() end
    return
   end
   if wanted and not cache[v.key] then asked[owner]=nil;return end
-  start(v,focus and focus.refine or wanted and wanted.n,later)
+  start(v,focus and focus.refine or wanted and wanted.n or more,later)
+  if job and more then job.asked=true end
   if not job then return end
  end
  local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or 2)

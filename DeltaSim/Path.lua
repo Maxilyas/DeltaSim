@@ -22,6 +22,8 @@ end
 -- Two questions about a trade-off: does it kill faster, does it hold longer. Signs only, no weights:
 -- a side whose numbers disagree, armor included, has no answer. mana answers neither.
 local holds,mana={sta=true,hp=true,armorValue=true},{int=true,spi=true,mp5=true}
+-- The word in front of each side. A Rogue has no mana: the rest is only the rest.
+function W.word(side) return S.text("side."..(side=="mana" and S.class.key=="ROGUE" and "other" or side)) end
 function W.side(fact) return holds[fact.key] and "hold" or mana[fact.key] and "mana" or "kill" end
 function W.sides(list)
  local out={}
