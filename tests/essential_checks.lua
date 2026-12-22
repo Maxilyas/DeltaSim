@@ -7,7 +7,7 @@ local function seen(text)
 end
 v.navigate(2);S.Draw()
 local tone=S.forge.tone
-assert(seen("C’est mieux")==tone.up and seen("Trop proche ou compromis")==tone.same)
+assert(seen("C’est mieux")==tone.up and seen("À regarder de près")==tone.same)
 press("Aussi possible   ·   Main gauche");assert(v.selected.focus.slot==17)
 press("Essayer sur la fiche");assert(v.tried==17)
 press("Aussi possible   ·   Main droite");assert(v.selected.focus.slot==16)
