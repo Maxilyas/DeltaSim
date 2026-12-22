@@ -307,8 +307,10 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 ### 22 décembre 2026 • 0.23.1, crash signalé en jeu
 
 - **Ce que dit le rapport du client.** Deux plantages, l’un à la connexion, l’autre après `/dsim`. Celui dont le rapport est connu est un `ACCESS_VIOLATION` dans `Wow_loader.dll+0x38A59F`, sur le fil « Async Pending », build 71542. Ce fichier appartient au jeu. Les addons s’exécutent sur le fil principal, et le rapport n’en nomme aucun.
-- **Contexte.** Des joueurs décrivent des plantages dans ce module avec tous leurs addons désactivés, jusqu’au build 71542. Blizzard n’a pas confirmé de correction. Des modules d’Overwolf étaient aussi chargés dans le jeu.
+- **Contexte.** Des joueurs décrivent des plantages dans ce module, certains avec tous leurs addons désactivés, et un message du 21 décembre cite le build 71542 ([sujet](https://eu.forums.blizzard.com/en/wow/t/wow-forever-%E2%80%93-frequent-error-132-accessviolation-crashes-%E2%80%93-wowloaderdll-%E2%80%93-extensive-troubleshooting-completed/642117)). Aucune réponse de Blizzard n’y figure. Des modules d’Overwolf étaient aussi chargés dans le jeu.
 - **Ce que l’on ne sait pas.** Le lien avec DeltaSim n’est ni établi ni exclu. L’essai avec et sans l’addon reste à faire.
 - **Vérifié hors jeu.** Même mémoire (26 Mo au maximum) et mêmes durées d’image que la 0.21.0 sur une connexion avec 100 objets, arrêt des calculs à la fin, valeurs d’affichage finies.
 - **Trouvé en cherchant.** La comparaison des sacs s’arrêtait si le client répondait à une demande d’objet pendant la lecture. Corrigé.
 - **« Rien n’avait changé ».** Un personnage qui avait déjà choisi les neuf onglets ne voyait pas la nouvelle fenêtre. Chaque personnage la voit maintenant une fois. La version est affichée.
+
+`DeltaSim-0.23.1.zip` contient 115 fichiers identiques aux sources, SHA-256 `04f60b55abc7d3eedf9a9173333f8e0c7e19db305f171bba701ad5c87d16198b`. Aucune règle de simulation ne change.
