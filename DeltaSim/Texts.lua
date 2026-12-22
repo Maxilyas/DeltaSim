@@ -101,7 +101,7 @@ local T={
  ["fight.what.Puissance d'attaque"]="Chaque coup fait un peu plus de dégâts.",
  ["fight.what.PA à distance"]="Chaque tir fait un peu plus de dégâts.",
  ["fight.what.Puissance des sorts"]="Tes sorts et tes effets magiques font un peu plus de dégâts.",
- ["fight.what.Agilité"]="Des coups plus souvent critiques. Pour un Voleur ou un Chasseur, plus forts aussi.",
+ ["fight.what.Agilité"]="Tes coups sont plus forts et plus souvent critiques.",["fight.what.Agilité.PALADIN"]="Tes coups sont plus souvent critiques.",
  ["fight.what.Critique"]="Tes coups sont plus souvent critiques, et font alors bien plus de dégâts.",
  ["fight.what.Toucher"]="Tes coups et tes sorts ratent moins souvent.",
  ["fight.what.Expertise"]="Ta cible esquive moins souvent.",
