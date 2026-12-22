@@ -382,7 +382,7 @@ local function equipment(v)
  local weak=G.weakest()
  -- Nothing to compare: the most useful thing to look for takes the place of an empty panel.
  if not pick and source~=2 then
-  local searching=G.awake and not G.ready and not G.facts and G.total>0
+  local searching=source==1 and G.awake and not G.ready and not G.facts and G.total>0
   v.hint=T(searching and "advice.wait" or "advice.click");v.progress=searching and G.done/G.total or nil
  end
  if not pick and v.missing then v.hint,v.progress,v.action=v.missing,nil,nil

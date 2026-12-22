@@ -338,6 +338,28 @@ function L.open(source,link,entry)
  if entry then L.select(entry) end
  S.open();S.total()
 end
+-- A piece dropped on the window. In the room of the pieces it goes on trial, elsewhere it gets its answer. It never left
+-- its bag: the cursor only showed it.
+function L.drop(link)
+ local item=L.parse(link)
+ if not item then S.message=T("error.link");return end
+ local E,W=S.essential,S.workshop
+ if E.page==5 and W.room=="pieces" then
+  local R=W.rooms.pieces
+  local slot=M.fits(item.info,R.slot) and R.slot or item.slots[1]
+  R.pick(slot,"item")
+  W.change(function(b)
+   local ok,err=M.equip(b,slot,item.id)
+   if not ok then return err end
+   b.suffix[slot]=item.suffix
+  end,T("essential.previewed",item.name))
+  return
+ end
+ for _,list in ipairs({L.bags,L.bank}) do for _,v in ipairs(list) do
+  if v.key==item.key then E.navigate(1);E.open(v);L.select(v);return end
+ end end
+ L.open(2,link)
+end
 function L.tryOn(row)
  local v=L.pick
  if not v or not v.result or row.error or not row.index then return end

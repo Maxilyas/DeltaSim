@@ -1127,6 +1127,7 @@ local T={
  ["items.nogap"]="No gap over %d fights.",
  ["items.precise"]="%s, give or take %s, over %d fights.",
  ["items.near"]="%s, give or take %s",
+ ["items.drop"]="Drop any item here: DeltaSim tells you what it is worth.",
  ["items.rough"]="First estimate, getting more precise…",
  ["set.worth"]="On your character sheet",["set.worthText"]="Your DPS under your level, without opening DeltaSim.",
  ["set.bags"]="On your bags",["set.bagsText"]="A green arrow on items that beat yours.",

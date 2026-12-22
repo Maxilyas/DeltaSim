@@ -305,12 +305,16 @@ local function list(ui,v,x,top,limit)
   local value=r and brief(r) or ""
   if key=="items.keep" then value=short(e.ahead.row.delta).." "..e.ahead.row.unit end
   local wide=long(value,16)>62
-  F.text(ui,x+58,y+3,wide and 158 or 186,22,fit(name(e),13,wide and 158 or 186),quality(ui,e),13)
+  local box=wide and 158 or 186
+  local size=long(name(e),13)<=box and 13 or 12
+  F.text(ui,x+58,y+3,box,22,fit(name(e),size,box),quality(ui,e),size)
   F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[key=="items.keep" and e.ahead.row.slot or r.slot] or e.caption or "",12,158),dim,12)
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   hover(ui,e,x+5,y,LIST-10,LINE-4,e.open,r and rowTip(r) or e.tip).slot=r and r.slot or e.slot
   y=y+LINE
  end
+ -- How to ask about any other piece, when the list leaves room for it.
+ if last==1 and limit-y>=44 then F.text(ui,x+16,limit-38,LIST-32,32,lay(T("items.drop"),12,LIST-32,2),dim,12,"CENTER",2) end
  if last>1 and v.scroll then
   S.wheel=function(step) v.scroll(-step) end
   local h=limit-top
@@ -475,10 +479,11 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   local function settle()
    local row,col=0,0
    for _,line in ipairs(lines) do
-    line.brief=long(plain(line[1]),13)<=half-8
+    local size=long(plain(line[1]),13)
+    line.brief,line.tall=size<=half-8,size>WI-36 and 2 or 1
     if not line.brief and col>0 then row,col=row+1,0 end
     line.row,line.col=row,col
-    if line.brief and col==0 then col=1 else row,col=row+1,0 end
+    if line.brief and col==0 then col=1 else row,col=row+line.tall,0 end
    end
    count=row+col
   end
@@ -489,7 +494,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    F.text(ui,X+18,y,WI-36,24,T("items.changes"),gold,14)
    for _,line in ipairs(lines) do
     local bare,wide=plain(line[1]),line.brief and half-8 or WI-36
-    F.text(ui,X+18+line.col*half,y+25+line.row*21,wide,21,long(bare,13)>wide and fit(bare,13,wide) or line[1],line[2],13)
+    F.text(ui,X+18+line.col*half,y+25+line.row*21,wide,21*line.tall-(line.tall>1 and 6 or 0),line.tall>1 and lay(bare,13,wide,2) or line[1],line[2],13,nil,line.tall>1 and 2 or nil)
    end
    ui.hit(X+14,y,WI-28,28+count*21,nil,rowTip(r))
    y=y+36+count*21
@@ -634,12 +639,15 @@ local function chart(ui,v,X,Y)
   -- The number stands at the end of its margin, below the piece when there is room.
   local low=o.value.margin and height(math.max(0,value-o.value.margin)) or y+22
   local high=o.value.margin and height(value+o.value.margin) or y-22
-  local ty=math.max(y+24,low+1)
-  if ty+48>Y+base then ty=math.max(Y+4,math.min(y-24,high)-49) end
-  F.text(ui,cx-w/2,ty,w,22,o.rough and "…" or short(value),o.rough and dim or tone[face],17,"CENTER")
   local label=name(o)
-  F.text(ui,cx-w/2,ty+20,w,28,lay(label,w<92 and 11 or 12,w,2),quality(ui,o),w<92 and 11 or 12,"CENTER",2)
-  hover(ui,o,cx-w/2,math.min(ty,y-24),w,math.abs(ty-y)+72,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
+  local letter=w<92 and 11 or 12
+  local lines=F.rows(label,letter,w,3)
+  local tall=20+lines*14
+  local ty=math.max(y+24,low+1)
+  if ty+tall>Y+base then ty=math.max(Y+4,math.min(y-24,high)-tall-1) end
+  F.text(ui,cx-w/2,ty,w,22,o.rough and "…" or short(value),o.rough and dim or tone[face],17,"CENTER")
+  F.text(ui,cx-w/2,ty+20,w,lines*14,lay(label,letter,w,lines),quality(ui,o),letter,"CENTER",lines)
+  hover(ui,o,cx-w/2,math.min(ty,y-24),w,math.abs(ty-y)+tall+24,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
   end
  end
 end

@@ -1107,6 +1107,7 @@ local T={
  ["items.nogap"]="Aucun écart sur %d combats.",
  ["items.precise"]="%s, à %s près, sur %d combats.",
  ["items.near"]="%s, à %s près",
+ ["items.drop"]="Glisse ici n’importe quelle pièce : DeltaSim te dit ce qu’elle vaut.",
  ["items.rough"]="Première estimation, je précise…",
  ["set.worth"]="Sur ta fiche de personnage",["set.worthText"]="Ton DPS sous ton niveau, sans ouvrir DeltaSim.",
  ["set.bags"]="Dans les sacs",["set.bagsText"]="Une flèche verte sur les pièces qui font mieux que les tiennes.",
