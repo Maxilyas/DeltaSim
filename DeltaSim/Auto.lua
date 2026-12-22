@@ -76,16 +76,16 @@ end
 local function needsPrecision(r)
  if not r or r.preview or r.interrupted or r.final or not r.best then return false end
  if r.n==200 then
-  if slotUnclear(r) then return 1000 end
+  if slotUnclear(r) then return 600 end
   for _,row in ipairs(r.rows) do
-   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 1000 end
+   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 600 end
   end
   return false
  end
  if r.n~=60 then return false end
  if slotUnclear(r) then return 200 end
  for _,row in ipairs(r.rows) do
-  if row.margin and row.margin>1.5 and math.abs(row.delta)<2*row.margin then return 200 end
+  if row.margin and row.margin>1.5 and math.abs(row.delta)<1.5*row.margin then return 200 end
  end
  return false
 end
@@ -428,7 +428,7 @@ local function work(dt)
   L.score(job.result,res,job.n,job.n)
   if job.n==24 then
    local r=job.result
-   if #r.rows==1 and #r.notes==0 and math.abs(r.best.delta)>math.max(45,4*r.best.margin) then
+   if #r.rows==1 and #r.notes==0 and math.abs(r.best.delta)>math.max(20,3*r.best.margin) then
     r.fast=true
    else
     job.n=60;job.advance=S.makeSeries(job.profiles,60,24,nil,true)

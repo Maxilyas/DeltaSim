@@ -75,7 +75,7 @@ local function shoulder(mob)
  -- Sixty fights can already settle it: whether the hover asks for more depends on the draw.
  if not mob then assert(has("60 combats") and has("DPS"),tip:body()) end
  mockDrain()
- assert((has(" 60 combats") or has("200 combats") or has("1000 combats")) and not has("Affinage"),tip:body())
+ assert((has(" 60 combats") or has("200 combats") or has("600 combats")) and not has("Affinage"),tip:body())
  assert(has("Draconien") and has(mob==3 and "+18 PA (actif)" or "+18 PA (inactif)"),tip:body())
  local result=L.bags[3].result
  assert(result.best and has(result.n.." combats") and result.best.delta<0)

@@ -139,7 +139,7 @@ function O.search(work,pause)
   if issue then P.skipped=P.skipped+1;return false end
   return true
  end
- local n=O.deep and 36 or 12
+ local n=O.deep and 24 or 8
  if O.exact then
   P.total=combinations
   -- Clear future choices so unique rings, trinkets and weapons can trade places.
