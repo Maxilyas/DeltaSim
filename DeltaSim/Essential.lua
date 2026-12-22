@@ -718,7 +718,8 @@ local function most(v,slot)
  for _,e in ipairs(v.hold.gains) do
   for _,r in ipairs(e.rows) do if r.slot==slot and r.delta and r.direction=="gain" and not r.partial then top=math.max(top or 0,r.delta) end end
  end
- local one=G.top(slot)
+ -- Just after level 60, the places still hold what they said in statistics.
+ local one=not G.facts and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
  if top and top>=.05 then return {text=whole(top,true),sure=true} end
  if one and one.value.delta>=.05 then return {text="≈"..whole(one.value.delta,true)} end
