@@ -223,8 +223,13 @@ again();inside()
 local ok,short=S.makeSeries({S.profile()},2)(1e9)
 assert(ok and short and not S.busy);finish()
 -- Another worker says that its series is cut in the middle of a fight: the page waits.
-local goals=S.goals
-again();inside();S.goals={holding=true};stopped();S.goals=goals;finish()
+for _,name in ipairs({"goals","bench"}) do
+ local other=S[name] or {}
+ local missing=not S[name]
+ again();inside();S[name]=other;other.holding=true;stopped();other.holding=nil
+ if missing then S[name]=nil end
+ finish()
+end
 -- A calculation asked by the player goes first and gives what it gives alone.
 S.newSeed();S.seed=4242;S.changed();S.Draw();inside()
 S.simulate(false,true,true);assert(S.busy)
@@ -443,7 +448,11 @@ def low_level(token):
 local m=model()
 assert(m.blocked and m.blocked.code=="level" and #m.blocked.text==2 and #m.rules==0 and #m.bars==0 and engineCalls==0)
 for _,t in ipairs(m.contexts) do assert(not t.value and not t.run and t.locked) end
-press("Comparer mes pièces");assert(S.tab==7);press("Où trouver mieux ?");mockDrain(60000);assert(S.tab==8)
+-- Page 1 holds the equipment, page 2 the goals.
+local asked,navigate={},S.essential.navigate
+S.essential.navigate=function(i) asked[#asked+1]=i end
+press("Comparer mes pièces");press("Où trouver mieux ?");S.essential.navigate=navigate
+assert(#asked==2 and asked[1]==1 and asked[2]==2)
 ''')
     picture(vm)
     text=text_of(vm)

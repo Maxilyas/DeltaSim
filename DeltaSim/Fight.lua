@@ -85,9 +85,11 @@ end
 -- The chosen fight goes through the common calculation, once: a player who stops it is obeyed,
 -- whoever started it. S.changed makes a new snapshot of the sheet each time.
 local function attempt(p) sheet=S.snapshot;tried=p and {profile=p,n=DeltaSimDB.iterations,seed=S.seed} end
+-- Another background search (Goals.lua, Bench.lua) stopped in the middle of a fight.
+local function held(other) return other and other.holding end
 local function tick()
  if combat() then job=nil;rest();return end
- if S.busy or S.planner.running or S.goals and S.goals.holding then
+ if S.busy or S.planner.running or held(S.goals) or held(S.bench) then
   job=nil
   if S.busy and not S.comparing and sheet~=S.snapshot then attempt(ready()) end
   return
@@ -309,8 +311,8 @@ local function early(m)
  end
  m.blocked={code="level",title=T("fight.levelTitle"),text={T("fight.levelWhy"),T("fight.levelNow")},
   part=S.live.level/60,at=T("fight.levelAt",S.live.level),actions={
-   {label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(2) end},
-   {label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(3) end}}}
+   {label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end},
+   {label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end}}}
 end
 -- The other method: a sum of statistics, for the classes that have weights.
 local function score(m,p)
