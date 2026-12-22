@@ -439,6 +439,8 @@ with ZipFile(out,'w') as archive:
         info.compress_type=ZIP_DEFLATED
         info.external_attr=0o100644<<16
         archive.writestr(info,path.read_bytes())
+# The archive against its sources, then in use: ten seconds, before the long list.
+subprocess.run([sys.executable,'tests/archive_checks.py'],check=True)
 # The same files as in the game: every suite reads the archive, not the working tree.
 import suites
 failed=suites.run(out)

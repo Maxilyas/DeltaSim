@@ -745,7 +745,7 @@ local T={
 ["slot.cost"]="Composants   ·   %s po",
 ["slot.same"]="Déjà sur ton personnage d’essai.",
 ["slot.favorite"]="Suivre cette pièce : DeltaSim te prévient quand elle tombe.",
-["wish.on"]="Tu suis maintenant : %s.",["wish.off"]="Tu ne suis plus : %s.",["wish.loot"]="Pièce suivie dans le butin",
+["wish.tip"]="Suivie dans DeltaSim",["wish.on"]="Tu suis maintenant : %s.",["wish.off"]="Tu ne suis plus : %s.",["wish.loot"]="Pièce suivie dans le butin",
 ["wish.here"]="%d pièce suivie ici : %s",["wish.heres"]="%d pièces suivies ici : %s…",
 ["filter.all"]="Tout",
 ["filter.allTip"]="Toutes les pièces du jeu, contenu sorti.",
