@@ -178,6 +178,13 @@ local function list(ui,v,x,top,limit)
   F.text(ui,x+20,top+30,LIST-40,70,v.empty or T("items.empty"),dim,14,"CENTER",3)
   return
  end
+ -- One sign for a heading: the one that all its pieces share, else the question.
+ local sign={}
+ for _,e in ipairs(entries) do
+  local face,key=group(e)
+  local badge=face=="same" and e.focus and V.badge(e.focus) or face
+  sign[key]=(sign[key]==nil or sign[key]==badge) and badge or "check"
+ end
  local y,shown=top+6,nil
  for j=0,8 do
   local e=entries[start+j]
@@ -185,7 +192,7 @@ local function list(ui,v,x,top,limit)
   local face,key=group(e)
   if key~=shown then
    if y+26+LINE>limit-4 then break end
-   F.mark(ui,face,x+19,y+13,18)
+   F.mark(ui,sign[key],x+19,y+13,18)
    F.text(ui,x+34,y,LIST-44,26,T(key),tone[face],14)
    y=y+27;shown=key
   end

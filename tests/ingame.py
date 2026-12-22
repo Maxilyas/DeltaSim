@@ -116,14 +116,14 @@ BankFrame=frame(nil)
 client(function() local p=frame(BankFrame,Panel);BankFrame.BankPanel=p;p.itemButtonPool=pool(p,BankSlot);p.shown=true end)()
 bankPage=client(function(n) BankFrame:Show();BankFrame.BankPanel.currentPage=n;BankFrame.BankPanel:GenerateItemSlotsForSelectedTab() end)
 closeBank=client(function() BankFrame:Hide() end)
--- The sign on each slot on screen: "up", "same" or "-".
+-- The sign on each slot on screen: its name in the atlas, or "-".
 function signs()
  local out={}
  local function look(b,bag,slot)
   local t,face=textures[b],"-"
   if t and t.shown then
    assert(t.file=="Interface\\\\AddOns\\\\DeltaSim\\\\Art\\\\native.tga" and t.layer=="OVERLAY" and t.sub==3)
-   for _,k in ipairs({"up","same"}) do
+   for _,k in ipairs({"up","same","check","mixed","none"}) do
     local p=DeltaSimNative["mark_"..k]
     if t.crop[1]==p[1] and t.crop[2]==p[2] and t.crop[3]==p[3] and t.crop[4]==p[4] then face=k end
    end
@@ -176,7 +176,7 @@ function agree()
    local v=V.of(item,item.result)
    local r=v.rows[v.best or 1]
    local answer,word=V.answer(r)
-   if answer=="up" or answer=="same" and word~="Pareil" then want=answer end
+   if answer=="up" or answer=="same" and word~="Pareil" then want=({["À vérifier"]="check",["Compromis"]="mixed"})[word] or answer end
    if r.delta and not r.settled then want="-" end
   end
   assert(face==want,where.." "..tostring(link).." : "..face.." instead of "..want);n=n+1
@@ -201,17 +201,17 @@ for i=1,60000 do
 end
 -- They came one by one, each right as soon as it was there.
 assert(#steps>=3 and steps[1]=="- - - - | - - -",table.concat(steps,"\\n"))
-assert(agree()==7 and row(0)=="up - same same" and row(1)=="- - up",row(0).." | "..row(1))
+assert(agree()==7 and row(0)=="up - same check" and row(1)=="- - up",row(0).." | "..row(1))
 -- The same in one combined bag, and after another opening that deals the buttons again.
 local calls=engineCalls
 for i=1,3 do
- openBags(true);assert(agree()==7 and row(0)=="up - same same" and row(1)=="- - up")
- openBags();assert(agree()==7 and row(0)=="up - same same" and row(1)=="- - up")
+ openBags(true);assert(agree()==7 and row(0)=="up - same check" and row(1)=="- - up")
+ openBags();assert(agree()==7 and row(0)=="up - same check" and row(1)=="- - up")
 end
 assert(engineCalls==calls)
 -- A piece that moves takes its sign along before the bags are read again.
 mockBags[0][1],mockBags[0][2]=mockBags[0][2],mockBags[0][1]
-mockEvent("BAG_UPDATE_DELAYED");advance();assert(row(0)=="- up same same",row(0));mockDrain(60000);assert(agree()==7)
+mockEvent("BAG_UPDATE_DELAYED");advance();assert(row(0)=="- up same check",row(0));mockDrain(60000);assert(agree()==7)
 -- New equipment voids the answers: the signs leave at once, then the new ones arrive.
 local read,link=GetInventoryItemID,GetInventoryItemLink
 GetInventoryItemID=function(u,k) if k==16 then return 17068 end;return read(u,k) end
@@ -219,16 +219,16 @@ GetInventoryItemLink=function(u,k) if k==16 then return mockItem(17068) end;retu
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16);advance();assert(not lit(),row(0))
 mockDrain(60000);assert(agree()==7)
 GetInventoryItemID,GetInventoryItemLink=read,link;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockDrain(60000)
-assert(row(0)=="- up same same")
+assert(row(0)=="- up same check")
 -- Switched off, no sign is left, and none comes back until it is switched on.
 S.bags.set(false);assert(not lit() and DeltaSimDB.bagMarks==false)
 openBags(true);mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000);assert(not lit())
-S.bags.set(true);advance();assert(agree()==7 and row(0)=="- up same same")
+S.bags.set(true);advance();assert(agree()==7 and row(0)=="- up same check")
 -- A fight removes them before anything can move. A bag opened meanwhile shows none, then they return.
 openBags();mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not lit())
 calls=engineCalls
 openBags();S.bags.refresh();mockEvent("BAG_UPDATE_DELAYED");for i=1,5 do advance() end;assert(not lit() and engineCalls==calls)
-mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000);assert(agree()==7 and row(0)=="- up same same")
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain(60000);assert(agree()==7 and row(0)=="- up same check")
 -- No bag open: nothing is even scheduled.
 closeBags();S.bags.refresh();assert(not advance())
 """)
@@ -241,7 +241,7 @@ local S=DeltaSim
 openBags();SlashCmdList.DELTASIM("sacs");mockDrain(60000);S.loot.pick=nil
 local before=row(0)
 S.loot.select(S.loot.bags[4]);mockDrain(60000)
-assert(before=="- - - -" and row(0)=="- - - same" and agree(),before.." > "..row(0))
+assert(before=="- - - -" and row(0)=="- - - check" and agree(),before.." > "..row(0))
 S.changed("x");for i=1,3 do advance() end;assert(not lit(),row(0))
 """)
     print("Bag signs at level 60: they follow the answers, moves, new gear, combined bags, fights and the switch, no fight simulated for them OK")
@@ -253,7 +253,7 @@ mockBags[6]={mockItem(17068),mockItem(8250),mockItem(19120)};mockBags[7]={mockIt
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
 local S=DeltaSim
 bankPage(1);mockEvent("BANKFRAME_OPENED");openBags(true);mockDrain(60000)
-assert(agree()==11 and signs()["6/1"]=="up" and signs()["6/2"]=="-" and signs()["7/1"]=="same" and row(0)=="up - same same")
+assert(agree()==11 and signs()["6/1"]=="up" and signs()["6/2"]=="-" and signs()["7/1"]=="check" and row(0)=="up - same check")
 -- The second page deals the same buttons to other slots. Its signs are right in the same instant.
 local calls=engineCalls
 bankPage(2);assert(agree()==9 and signs()["7/3"]=="up" and signs()["7/2"]=="same" and not signs()["6/1"])
@@ -271,7 +271,7 @@ worn={[16]=776,[17]=14151,[5]=2041,[8]=1121,[10]=1978,[11]=1156}
 mockBags[0]={mockItem(720),mockItem(4768),mockItem(252447),mockItem(16886),mockItem(1156),mockItem(8250),mockItem(118)}
 openBags();login()
 local S,V=DeltaSim,DeltaSim.verdict
-assert(row(0)=="same - up same - - -" and agree()==7 and engineCalls==0,row(0))
+assert(row(0)=="mixed - up check - - -" and agree()==7 and engineCalls==0,row(0))
 -- The level that unlocks a piece brings its sign.
 mockBags[0][6]=mockItem(720);mockBags[0][1]=mockItem(17068)
 DeltaSimDB.talentString=DeltaSimPresets[3].code;DeltaSimDB.duration=15;DeltaSimDB.durationVariation=0

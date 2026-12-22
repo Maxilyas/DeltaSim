@@ -56,6 +56,9 @@ piece('select',64,64,f'<g filter="url(#b2)" opacity=".8">{edge(4,4,56,56,5,"#FFB
 def mark(glyph,colour): return f'<circle cx="16" cy="17" r="14" fill="#000" opacity=".5" filter="url(#b1)"/><circle cx="16" cy="16" r="14" fill="#0A0908"/><circle cx="16" cy="16" r="12.6" fill="none" stroke="{colour}" stroke-opacity=".55" stroke-width="1.2"/><path d="{glyph}" fill="{colour}"/>'
 for name,glyph,colour in (('up','M16,5.500L25,16H19.500V25.500H12.500V16H7Z','#45E650'),('down','M16,26.500L25,16H19.500V6.500H12.500V16H7Z','#FF6A55'),('same','M8.500,10.500H23.500V14.500H8.500ZM8.500,17.500H23.500V21.500H8.500Z','#FFC04D'),('none','M7.500,14h4.400v4.400h-4.400zM13.800,14h4.400v4.400h-4.400zM20.100,14h4.400v4.400h-4.400z','#C6BFB2')):
     piece('mark_'+name,32,34,mark(glyph,colour))
+# Two more readings of the amber sign: a gain on one side with a loss on the other, and something that is not counted.
+piece('mark_mixed',32,34,mark('M14.400,6.700H17.600V10.900H21.800V14.100H17.600V18.300H14.400V14.100H10.200V10.900H14.400ZM10.200,21H21.800V24.200H10.200Z','#FFC04D'))
+piece('mark_check',32,34,mark('M14.300,21.800h3.600v3.600h-3.600z','#FFC04D')+'<path d="M11.300,12.300C11.300,6.500 20.900,6.700 20.900,11.900C20.900,15.600 16.100,15.400 16.100,19.900" fill="none" stroke="#FFC04D" stroke-width="3.300"/>')
 piece('tick',14,34,'<rect x="5" y="4" width="4" height="26" fill="#0A0908" opacity=".7"/><rect x="6" y="5" width="2" height="24" fill="#FFD21A"/><path d="M2.500,2h9l-4.500,6z M2.500,32h9l-4.500,-6z" fill="#FFD21A"/>')
 for on in (True,False):
     x=43 if on else 19
@@ -105,7 +108,7 @@ def relief(w=1552,h=572):
     return Image.fromarray(np.clip(c,0,255).astype('uint8')).convert('RGBA').resize((1024,512),Image.LANCZOS)
 def hero():
     """The stand-in shown when the client offers no model: the silhouette of the first versions, lit."""
-    f=BytesIO();Image.open(ROOT/'DeltaSim/Art/shadow.tga').convert('RGBA').save(f,'PNG');data=base64.b64encode(f.getvalue()).decode()
+    f=BytesIO();Image.open(ROOT/'tools/forge/silhouette.png').convert('RGBA').save(f,'PNG');data=base64.b64encode(f.getvalue()).decode()
     glow=lambda n,c,a,e,k:f'<feSpecularLighting in="h" surfaceScale="7" specularConstant="{k}" specularExponent="12" lighting-color="{c}" result="{n}"><feDistantLight azimuth="{a}" elevation="{e}"/></feSpecularLighting>'
     piece('hero',256,256,f'<image href="data:image/png;base64,{data}" width="256" height="256" filter="url(#lit)"/>',f'<filter id="lit" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values=".42 0 0 0 0  0 .42 0 0 0  0 0 .46 0 .01  0 0 0 1 0" result="c"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="h"/>{glow("l1","#FF9A45",168,14,1.5)}{glow("l2","#FFB066",12,14,1.3)}{glow("l3","#74FFF0",270,18,1.5)}<feComposite in="c" in2="l1" operator="arithmetic" k2="1" k3=".8" result="a1"/><feComposite in="a1" in2="l2" operator="arithmetic" k2="1" k3=".7" result="a2"/><feComposite in="a2" in2="l3" operator="arithmetic" k2="1" k3=".9" result="a3"/><feComposite in="a3" in2="SourceAlpha" operator="in" result="fin"/><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="g"/><feFlood flood-color="#5DF6E6" flood-opacity=".5"/><feComposite in2="g" operator="in" result="gg"/><feMerge><feMergeNode in="gg"/><feMergeNode in="fin"/></feMerge></filter>')
 hero()
