@@ -446,7 +446,8 @@ local function column(ui,v,o,cx,Y,w)
  local line=0
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do
   if line<7 and cell.tone~="neutral" then
-   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(cell.text,size,w-4),shade(cell),size,"CENTER");line=line+1
+   local text=cell.brief and long(cell.text,size)>w-4 and cell.brief or cell.text
+   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(text,size,w-4),shade(cell),size,"CENTER");line=line+1
   end
  end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot

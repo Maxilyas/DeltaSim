@@ -146,7 +146,12 @@ local function present(row,required,reach)
   view.label,view.tone,view.note=V.label(row),"closed",row.reasons[1]
   return
  end
- for _,fact in ipairs(row.facts) do view.cells[#view.cells+1]=S.facts.cell(fact) end
+ for _,fact in ipairs(row.facts) do
+  local cell=S.facts.cell(fact)
+  -- Alone between two white pieces, armor decides: it is not one of the greys of a role.
+  if S.roles.now and row.open=="guard" and fact.key=="armorValue" then cell.tone=fact.delta>0 and "gain" or "loss" end
+  view.cells[#view.cells+1]=cell
+ end
  view.reading=V.sides(row) or V.reading(row)
  view.parted=S.path.parted(row)~=nil or nil
  if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"

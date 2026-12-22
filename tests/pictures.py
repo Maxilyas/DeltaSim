@@ -159,11 +159,41 @@ openBags(true)
     ingame.sheet("infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/infobulles-detail.png")
     dock.picture("fiche",before=FRENCH);print("apercus/fiche.png")
 
+def of_class(token,level):
+    """One sheet of four pages for a class that has no engine: the bags, a slot, the places, the role. Then two more."""
+    import classes
+    from PIL import Image
+    vm=classes.session(token,level)
+    vm.execute(FRENCH+"begin()")
+    def sheet(name,steps):
+        images=[]
+        for j,step in enumerate(steps):
+            vm.execute(step+";mockDrain(100000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)")
+            ui.bind(vm)
+            part="classe-%s-%d-%s-%d"%(token.lower(),level,name,j)
+            ui.draw(None,part,commands=display.checked_layout(vm,part),dims=tuple(ui.s.extent()),scale=1)
+            images.append(Image.open("apercus/%s.png"%part).convert("RGB"))
+        w,h=images[0].size
+        whole=Image.new("RGB",(2*w,h*((len(images)+1)//2)))
+        for j,img in enumerate(images):whole.paste(img,(w*(j%2),h*(j//2)))
+        whole.save("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
+        from pathlib import Path
+        for j in range(len(images)):Path("apercus/classe-%s-%d-%s-%d.png"%(token.lower(),level,name,j)).unlink()
+        print("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
+    sheet("pages",["E.navigate(1)","E.pickSlot(16)","E.enter(1);E.navigate(2)","E.navigate(3)"])
+    sheet("atelier",["for _,b in ipairs(H.builds()) do if b.role==R.now.key then H.choose(b);break end end;E.lab('talents')","E.lab('pieces',16)","E.navigate(4);E.settings=2","E.navigate(4);E.settings=4"])
+
 PARTS=("sixty","low","tour","small","world")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
-    parallel.run("pictures",[(n,()) for n in PARTS if not names or n in names])
+    jobs=[(n,()) for n in PARTS if not names or n in names]
+    # The six classes at five levels, only when asked: python tests/pictures.py classes [MAGE ...]
+    if "classes" in names:
+        import classes
+        chosen=[n for n in names if n in classes.CLASSES] or classes.CLASSES
+        jobs+=[("of_class",(token,level)) for token in chosen for level in classes.LEVELS]
+    parallel.run("pictures",jobs)
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),
@@ -179,5 +209,5 @@ def publish():
         img.save(Path("docs/media")/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
         print("docs/media/"+target)
 if __name__=="__main__":
-    run([a for a in sys.argv[1:] if a in PARTS])
+    run([a for a in sys.argv[1:] if a in PARTS or a=="classes" or a.isupper()])
     if "--publish" in sys.argv:publish()

@@ -162,8 +162,9 @@ function EP.explain(before,after)
  table.sort(changes,function(a,b)return math.abs(a.amount)>math.abs(b.amount) end)
  if before.equipment[17] and not after.equipment[17] then lines[1]="Main gauche retirée dans le calcul." end
  local sets={}
- for id,n in pairs(before.sets) do sets[id]=true end
- for id,n in pairs(after.sets) do sets[id]=true end
+ -- A class that has roles is told of a set when a bonus comes or goes (Describe.lua).
+ for id,n in pairs(class.roles and {} or before.sets) do sets[id]=true end
+ for id,n in pairs(class.roles and {} or after.sets) do sets[id]=true end
  for id in pairs(sets) do
   local a,b=before.sets[id] or 0,after.sets[id] or 0
   if a~=b then lines[#lines+1]=DeltaSim.names.set(id).."   ·   "..a.." → "..b.." pièces" end

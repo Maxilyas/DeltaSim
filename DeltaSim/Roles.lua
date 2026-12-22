@@ -197,16 +197,16 @@ local function silent(id)
  return i and ((i.ranged or 0)>5 or i.effects and not (i.stated and not i.skills and not i.mobs)) or false
 end
 R.silent=silent
--- more: the new outfit has something else to give. less: the old one had.
+-- more: the new outfit has something else to give. less: the old one had. Each says what: an effect or a set.
 function R.beyond(old,new)
- local more,less=false,false
+ local more,less
  for _,slot in ipairs(M.slots) do
-  if old[slot]~=new[slot] then more=more or silent(new[slot]);less=less or silent(old[slot]) end
+  if old[slot]~=new[slot] then more=more or silent(new[slot]) and "limit.new";less=less or silent(old[slot]) and "limit.old" end
  end
  local a,b=M.setCounts(old),M.setCounts(new)
  for set,steps in pairs(db.setSteps) do
   for _,n in ipairs(steps) do
-   if (a[set] or 0)<n and (b[set] or 0)>=n then more=true elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=true end
+   if (a[set] or 0)<n and (b[set] or 0)>=n then more=more or "limit.setNew" elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=less or "limit.setOld" end
   end
  end
  return more,less
@@ -219,14 +219,14 @@ function R.note(before,after)
  if R.now.main and not R.now.forms and old[16] and new[16] and two(old[16])~=two(new[16]) then return T("points.hands") end
  local more,less=R.beyond(old,new)
  if more and less then return T("limit.both") end
- if more then return T("limit.new"),"gain" end
- if less then return T("limit.old"),"loss" end
+ if more then return T(more),"gain" end
+ if less then return T(less),"loss" end
 end
 -- The same for a comparison of statistics (Facts.lua): an answer that an unread effect could turn is left open.
 function R.settle(row,old,new)
  local more,less=R.beyond(old,new)
  if not (more or less) then return end
- row.beyond=T(more and less and "limit.both" or more and "limit.new" or "limit.old")
+ row.beyond=T(more and less and "limit.both" or more or less)
  if row.open=="mixed" or row.open=="type" or row.open=="armor" or row.open=="untrained" then return end
  if row.direction=="gain" and not less or row.direction=="loss" and not more then row.least=true;return end
  row.direction,row.open=nil,"effect"

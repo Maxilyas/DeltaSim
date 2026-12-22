@@ -1093,7 +1093,7 @@ local T={
  ["points.SHAMAN.elemental"]="Élémentaire",["points.SHAMAN.enhancement"]="Amélioration",["points.DRUID.balance"]="Équilibre",["points.DRUID.cat"]="Chat",["points.DRUID.bear"]="Ours",
  ["points.aside"]="Sans points : %s",["points.hands"]="Une arme à deux mains change ta façon de jouer : les points ne le disent pas",
  ["points.on"]="Comparaison par points.",["points.off"]="Comparaison par statistiques.",["points.none"]="WoWSims ne donne pas de poids pour ce rôle : je compare les statistiques.",["points.later"]="Les points arrivent au niveau 60. D’ici là, je compare les statistiques.",
- ["limit.effect"]="Effet spécial",["limit.new"]="Un effet de cette pièce n’est pas compté",["limit.old"]="Un effet de ta pièce n’est pas compté",["limit.both"]="Des effets ne sont pas comptés, des deux côtés",
+ ["limit.effect"]="Effet spécial",["limit.new"]="Un effet de cette pièce n’est pas compté",["limit.old"]="Un effet de ta pièce n’est pas compté",["limit.both"]="Des effets ne sont pas comptés, des deux côtés",["limit.setNew"]="Le bonus d’ensemble que tu gagnes n’est pas compté",["limit.setOld"]="Le bonus d’ensemble que tu perds n’est pas compté",
  ["set.role"]="Je joue en",["set.roleText"]="Auto suit tes talents.",["set.weights"]="Poids des points",["set.weightsText"]="Ils changent avec ta façon de jouer.",
  ["sets.bonus"]="Un bonus à %d pièces",["sets.count"]="%s   ·   %d pièce",["sets.counts"]="%s   ·   %d pièces",["sets.won"]="%s   ·   bonus à %d pièces gagné",["sets.lost"]="%s   ·   bonus à %d pièces perdu",
  ["fact.effect"]="Un effet n’est pas compté",["fact.heals"]="Mieux pour soigner, moins bien pour tenir",["fact.holds"]="Mieux pour tenir, moins bien pour soigner",
@@ -1106,6 +1106,8 @@ local T={
  ["fact.def"]="score de défense",["fact.dodge"]="score d’esquive",["fact.dodgep"]="% d’esquive",["fact.parry"]="score de parade",["fact.parryp"]="% de parade",["fact.block"]="score de blocage",["fact.blockp"]="% de blocage",["fact.blockv"]="valeur de blocage",
  ["fact.hp5"]="vie / 5 s",["fact.mana"]="points de mana",
  ["fact.resArcane"]="résistance aux Arcanes",["fact.resFire"]="résistance au Feu",["fact.resFrost"]="résistance au Givre",["fact.resNature"]="résistance à la Nature",["fact.resShadow"]="résistance à l’Ombre",
+ -- For the narrow columns, when the whole word does not fit.
+ ["brief.int"]="Int.",["brief.sta"]="End.",["brief.agi"]="Agi.",["brief.sp"]="sorts",["brief.mp5"]="mana/5 s",["brief.pierce"]="pén.",["brief.armorValue"]="arm.",["brief.arp"]="pén.",["brief.blockv"]="bloc.",
  ["cell.arcane"]="Arcanes",["cell.fire"]="Feu",["cell.frost"]="Givre",["cell.holy"]="Sacré",["cell.nature"]="Nature",["cell.shadow"]="Ombre",
  ["cell.feral"]="PA en forme",["cell.sh"]="% toucher sorts",["cell.cast"]="% hâte sorts",["cell.def"]="défense",["cell.dodge"]="esquive",["cell.parry"]="parade",["cell.block"]="blocage",["cell.blockv"]="val. de blocage",["cell.mana"]="mana",
  ["cell.resArcane"]="rés. Arcanes",["cell.resFire"]="rés. Feu",["cell.resFrost"]="rés. Givre",["cell.resNature"]="rés. Nature",["cell.resShadow"]="rés. Ombre",
