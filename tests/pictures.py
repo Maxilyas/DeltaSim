@@ -1,6 +1,9 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/ui.py --render [names]
+    python tests/pictures.py [--english] [--publish] [sixty] [low] [tour] [small] [world]
+
+--english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
+--publish copies those of the guide to docs/media, or to docs/media/en.
 
 A level 60 Rogue with its real talents and the equipment of its quests, and the same class at level 27.
 The offline client has no French catalogue: pieces get simple French names made from their place, and the
@@ -60,7 +63,16 @@ for _,list in pairs(DeltaSimSources.items) do for _,src in ipairs(list) do
 end end
 function UnitName()return "Élara" end
 '''
+# For the English client nothing is missing: the catalogue has the names, and the language follows the client.
+ENGLISH='''
+function GetLocale() return "enUS" end
+function UnitName()return "Elara" end
+'''
+PREFIX="en-" if "--english" in sys.argv else ""
+def client():return ENGLISH if PREFIX else FRENCH
+def said(french,english):return english if PREFIX else french
 def show(vm,name):
+    name=PREFIX+name
     ui.bind(vm)
     vm.execute("DeltaSim.message=nil;DeltaSim.Draw();assert(not DeltaSim.lastDrawError,DeltaSim.lastDrawError)")
     ui.draw(None,name,commands=display.checked_layout(vm,name),dims=tuple(ui.s.extent()),scale=2)
@@ -68,7 +80,7 @@ def show(vm,name):
 
 def sixty():
     vm=goals.rogue(length=45)
-    vm.execute(FRENCH,name="french")
+    vm.execute(client(),name="names")
     vm.execute('''
 -- What a player carries: some better pieces, some worse, two too close to tell, then the rest of the bags.
 mockBags[0]={mockItem(12590),mockItem(15063),mockItem(17768),mockItem(12082),mockItem(8250),mockItem(13965),mockItem(18821),mockItem(9492)}
@@ -86,7 +98,7 @@ E.navigate(1);calm()''')
     vm.execute('''
 S.state.reviews={{at=1,dps=402,total=402*94,duration=94,label="Le chef de guerre",spells={[0]=402*94*.44,[11294]=402*94*.31,[11300]=402*94*.17,[11337]=402*94*.08}},
  {at=1,dps=371,total=371*61,duration=61,label="La matriarche",spells={}},{at=1,dps=318,total=318*48,duration=48,label="Saisie manuelle",spells={},manual=true}}
-S.review.choose(1);E.real=true;S.review.compare();mockFinish()''');show(vm,"vrais-combats")
+S.review.choose(1);E.real=true;S.review.compare();mockFinish()'''.replace("Le chef de guerre",said("Le chef de guerre","The warchief")).replace("La matriarche",said("La matriarche","The matriarch")).replace("Saisie manuelle",said("Saisie manuelle","Typed by hand")));show(vm,"vrais-combats")
     for i,name in enumerate(("alertes","combat","affichage","calcul"),1):
         vm.execute("E.navigate(4);E.settings=%d"%i);show(vm,"reglages-"+name)
     # The workshop, with one weapon on trial.
@@ -99,7 +111,7 @@ E.lab("pieces",16);calm();W.change(W.rooms.pieces.shown[1].apply);mockFinish();c
     vm.execute('W.rooms.prep.part="drink";calm()');show(vm,"atelier-consommables")
     vm.execute('W.enter("target");calm()');show(vm,"atelier-adversaire")
     vm.execute('W.rooms.target.where=true;calm()');show(vm,"atelier-lieu")
-    vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("Ma tenue de donjon");calm()');show(vm,"atelier-tenues")
+    vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("%s");calm()'%said("Ma tenue de donjon","My dungeon outfit"));show(vm,"atelier-tenues")
     vm.execute('W.reset();mockFinish();W.rooms.sets.view="best";P.run();mockDrain(400000);S.Draw()');show(vm,"atelier-meilleure")
     vm.execute('W.rooms.sets.view="trade"');show(vm,"atelier-echange")
     # The best outfit of the whole game for this character, kept as a target, then the map that counts what is left.
@@ -111,7 +123,7 @@ S.Draw()''');show(vm,"tenue-ideale")
 def low():
     vm=display.session(first=True,level=27)
     gear,bags=progression.GEAR["ROGUE",27]
-    vm.execute(progression.SETUP+FRENCH+"worn=%s;mockBags[0]=%s;login();SlashCmdList.DELTASIM('');mockDrain(60000);E=DeltaSim.essential"%(gear,bags))
+    vm.execute(progression.SETUP+client()+"worn=%s;mockBags[0]=%s;login();SlashCmdList.DELTASIM('');mockDrain(60000);E=DeltaSim.essential"%(gear,bags))
     vm.execute("E.navigate(1)");show(vm,"niveau-27-equipement")
     vm.execute("E.pickSlot(16);mockDrain(60000)");show(vm,"niveau-27-emplacement")
     vm.execute("E.navigate(2);DeltaSim.Draw();mockDrain(60000)");show(vm,"niveau-27-objectifs")
@@ -120,29 +132,29 @@ def low():
 
 def tour():
     vm=display.session(first=True);vm.globals().mockTour=True
-    vm.execute(FRENCH+display.ROGUE_LOGIN+'SlashCmdList.DELTASIM("");mockDrain(60000);press("Suivant");press("Suivant")')
+    vm.execute(client()+display.ROGUE_LOGIN+'SlashCmdList.DELTASIM("");mockDrain(60000);for i=1,2 do press(DeltaSim.texts["tour.next"]) end')
     show(vm,"visite")
 
 def small():
     """The windows that open by themselves: a reward, a loot roll, pieces that became wearable."""
     vm=quests.session()
-    vm.execute(FRENCH+'login();for id in pairs({[720]=1,[776]=1,[1978]=1}) do DeltaSimCatalog.items[id].name=C_Item.GetItemNameByID(id) end;turnIn({{id=720},{id=776},{id=1978}})');quests.picture(vm,"recompense-de-quete");print("apercus/recompense-de-quete.png")
+    vm.execute(client()+'login();for id in pairs({[720]=1,[776]=1,[1978]=1}) do DeltaSimCatalog.items[id].name=DeltaSim.names.of(id) end;turnIn({{id=720},{id=776},{id=1978}})');quests.picture(vm,PREFIX+"recompense-de-quete");print("apercus/"+PREFIX+"recompense-de-quete.png")
     vm=rolls.session()
-    vm.execute(FRENCH+'''login()
+    vm.execute(client()+'''login()
 mockStart(1,mockItem(17068),40);until_(function() return fights(1)>=60 end);frames(900)''')
-    rolls.picture(vm,"jet-de-butin");print("apercus/jet-de-butin.png")
+    rolls.picture(vm,PREFIX+"jet-de-butin");print("apercus/"+PREFIX+"jet-de-butin.png")
     vm=reminders.session(22,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768,[11]=1156}","{mockItem(720),mockItem(1978),mockItem(252447),mockItem(8250)}")
-    vm.execute(FRENCH+"login();levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
-    reminders.picture(vm,"a-porter");print("apercus/a-porter.png")
+    vm.execute(client()+"login();levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
+    reminders.picture(vm,PREFIX+"a-porter");print("apercus/"+PREFIX+"a-porter.png")
     vm=leveling.session(22,leveling.GEAR,"{mockItem(720),mockItem(1978)}")
-    vm.execute(FRENCH+leveling.TAUGHT+"start();free=1;levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
-    reminders.picture(vm,"carte-de-niveau");print("apercus/carte-de-niveau.png")
+    vm.execute(client()+(leveling.TAUGHT.replace("Coup de pied","Kick").replace("Disparition","Vanish").replace("Exposer l’armure","Expose Armor").replace("Rang ","Rank ") if PREFIX else leveling.TAUGHT)+"start();free=1;levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
+    reminders.picture(vm,PREFIX+"carte-de-niveau");print("apercus/"+PREFIX+"carte-de-niveau.png")
 
 def world():
     """What the addon adds to the game itself: tooltips, signs on the bags, the followed goal, beside the character window."""
     import dock
     vm=ingame.session();vm.globals().mockWidth=ui.game_width
-    vm.execute(FRENCH+ingame.LOGIN+"""
+    vm.execute(client()+ingame.LOGIN+"""
 better=DeltaSimPresets[3].gear[3]
 local read,link=GetInventoryItemID,GetInventoryItemLink
 GetInventoryItemID=function(u,k) if k==3 then return 8250 end;return read(u,k) end
@@ -152,11 +164,11 @@ mockBags[1]={mockItem(13965),mockItem(18814),mockItem(118),mockItem(10108)}
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000);SlashCmdList.DELTASIM("contexte donjon");mockDrain(200000)
 openBags(true)
 """)
-    ingame.bag_picture(vm,"sacs","Sac à dos",4);print("apercus/sacs.png")
+    ingame.bag_picture(vm,PREFIX+"sacs",said("Sac à dos","Backpack"),4);print("apercus/"+PREFIX+"sacs.png")
     better=vm.eval("better")
-    ingame.sheet("infobulles",[[ingame.shot(vm,better),ingame.shot(vm,17068),ingame.shot(vm,13965)]]);print("apercus/infobulles.png")
-    ingame.sheet("infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/infobulles-detail.png")
-    dock.picture("fiche",before=FRENCH);print("apercus/fiche.png")
+    ingame.sheet(PREFIX+"infobulles",[[ingame.shot(vm,better),ingame.shot(vm,17068),ingame.shot(vm,13965)]]);print("apercus/"+PREFIX+"infobulles.png")
+    ingame.sheet(PREFIX+"infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/"+PREFIX+"infobulles-detail.png")
+    dock.picture(PREFIX+"fiche",before=client());print("apercus/"+PREFIX+"fiche.png")
 
 PARTS=("sixty","low","tour","small","world")
 def run(names=()):
@@ -169,14 +181,15 @@ MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",126
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
 def publish():
-    """Copies the pictures of the guide to docs/media."""
+    """Copies the pictures of the guide to docs/media, the English ones to docs/media/en."""
     from pathlib import Path
     from PIL import Image
     for name,(target,width) in MEDIA.items():
-        img=Image.open("apercus/%s.png"%name).convert("RGB")
+        img=Image.open("apercus/%s.png"%(PREFIX+name)).convert("RGB")
         if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
-        img.save(Path("docs/media")/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
-        print("docs/media/"+target)
+        folder=Path("docs/media/en" if PREFIX else "docs/media");folder.mkdir(exist_ok=True)
+        img.save(folder/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
+        print(folder.as_posix()+"/"+target)
 if __name__=="__main__":
     run([a for a in sys.argv[1:] if a in PARTS])
     if "--publish" in sys.argv:publish()
