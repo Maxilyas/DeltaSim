@@ -14,6 +14,8 @@ local function wanted() return DeltaSimDB and DeltaSimDB.bagMarks~=false end
 function B.face(item,env)
  local v=V.current(item,env)
  local row=v.rows[v.best or 1]
+ -- Worth nothing today, but not to be sold: it is clearly better at level 60.
+ if v.ahead and v.ahead.keep then return "same" end
  if not row or row.delta and not row.settled then return end
  local face=V.answer(row)
  if face=="up" or face=="same" and row.direction~="equal" and row.open~="aside" then return face end

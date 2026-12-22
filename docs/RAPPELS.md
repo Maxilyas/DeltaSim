@@ -1,6 +1,26 @@
-# Pièces à porter maintenant
+# La carte de niveau
 
-Livré dans la 0.21.0. À la montée de niveau, une petite fenêtre nomme les pièces déjà possédées qui deviennent portables et dépassent la pièce portée. À la connexion, une ligne dans le chat compte celles qui ont été oubliées. Rien n’est équipé.
+À la montée de niveau, une petite carte dit ce que le niveau apporte, dans l’ordre où l’on s’en sert. Elle remplace la fenêtre « À porter maintenant » de la 0.21.0 et garde toutes ses règles. À la connexion, une ligne dans le chat compte les pièces oubliées. Rien n’est équipé, placé ni appris à la place du joueur.
+
+![La carte du niveau 23](media/carte-23.png)
+
+| Ligne | Quand elle paraît | Un clic |
+| --- | --- | --- |
+| **À mettre** | Une pièce des sacs ou de la banque vient d’être débloquée. Trois au plus, puis leur nombre | Sa comparaison |
+| **À placer** | Le client compte des points de talent libres. Le prochain talent est nommé si une destination est choisie ([voie](PROGRESSION.md#la-voie-des-talents)) | Les arbres de l’atelier |
+| **À apprendre** | Le client donne des techniques pour ces niveaux et le personnage ne les connaît pas. Leurs noms sont sur la ligne, leurs rangs dans l’infobulle | Rien |
+| **Nouveau lieu** | Un donjon entre à portée : jamais visité, avec au moins une pièce utile. Un seul, celui qui en donne le plus | La page Objectifs, sur ce lieu |
+
+- **Silence** quand rien n’est nouveau. Une ligne disparaît aussi quand le client ne répond pas.
+- **La croix d’une ligne** écarte une pièce ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
+- **« Ne plus me le dire »**, en bas de la carte, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
+- **Pendant les cinq étapes** de la première ouverture, la carte attend son tour.
+- **Une carte laissée ouverte** garde ses niveaux : la suivante les couvre aussi.
+- **Un point placé, une technique apprise** quittent la carte dès que le personnage est relu.
+- Quand seules des pièces sont nouvelles, la fenêtre garde son titre « À porter maintenant ».
+- Au niveau 60, la carte attend la simulation des sacs. Le nouveau lieu n’est nommé que si la page Objectifs a déjà ses réponses.
+
+## Les pièces
 
 ![Une pièce débloquée au niveau 23](media/rappel-23.png)
 
@@ -33,10 +53,12 @@ Livré dans la 0.21.0. À la montée de niveau, une petite fenêtre nomme les pi
 
 ## Vérifications
 
+`python tests/leveling.py` : les quatre lignes, leur ordre, plusieurs niveaux pendant un combat, carte ouverte, lignes faites ou refusées, client muet ou qui cache ses valeurs, noms les plus longs, niveau 60.
+
 `python tests/reminders.py` : ordre pur, ligne de connexion, délai, pièce débloquée puis portée, niveau silencieux, deux niveaux pendant un combat, pièce écartée, rechargement, banque fermée, ambidextrie, armure seule, refus du client, niveau 60 et comparaison automatique coupée. Le client simulé échoue si l’addon tente d’équiper ou de déplacer un objet.
 
 ## Limites
 
-- Aucun essai sur le client Forever. Vérifier en premier la réponse de `CanUseItem` sur une pièce en mailles ou en plaques.
+- Aucun essai sur le client Forever. Vérifier en premier la réponse de `CanUseItem` sur une pièce en mailles ou en plaques, puis les points de [PROGRESSION.md](PROGRESSION.md#à-vérifier-en-jeu).
 - La banque mémorisée peut dater. L’emplacement affiché est le dernier connu.
 - Au niveau 60, le rappel demande la comparaison automatique et ne porte que sur les sacs et la banque ouverte.

@@ -16,7 +16,7 @@ with ZipFile(f"DeltaSim-{release}.zip") as archive:
     assert re.findall(r"^## SavedVariables.*$",toc.replace(chr(13),""),re.M)==["## SavedVariables: DeltaSimDB"]
     scripts=[line.strip() for line in toc.splitlines() if line.strip().endswith(".lua")]
     assert len(scripts)==len(set(scripts))
-    expected={"DeltaSim/DeltaSim.toc","DeltaSim/LICENSE"}|{"DeltaSim/"+f for f in scripts}
+    expected={"DeltaSim/DeltaSim.toc","DeltaSim/Bindings.xml","DeltaSim/LICENSE"}|{"DeltaSim/"+f for f in scripts}
     expected.update(p.as_posix() for p in Path("DeltaSim/Art").glob("*.tga"))
     assert set(files)==expected,set(files)^expected
     icon=re.search(r"^## IconTexture: (.+)$",toc,re.M)[1].strip().replace(chr(92),"/")

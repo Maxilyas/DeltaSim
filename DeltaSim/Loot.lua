@@ -222,19 +222,8 @@ function L.causes(a,b)
  for j=#list,1,-1 do if j>5 or math.abs(list[j][2])<.05 then table.remove(list,j) end end
  return list
 end
-function L.plan(item)
- local b=L.baseline()
- local ref=M.build(b,DeltaSimDB)
- local r={rows={},notes={}}
- if S.live.level~=60 then r.error,r.code="Niveau 60 requis.","level"
- elseif b.needsTalents and not next(b.talents) then r.error,r.code="Renseigne tes talents dans la fiche.","talents"
- elseif ref.error then r.error,r.code=ref.error,"sheet" end
- if item.info.suffix and not item.suffix then
-  r.error,r.code="Suffixe du butin illisible.","suffix"
- end
- -- Below level 60 the simulation stays refused. The plan carries what the items alone say.
- if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
- if r.error then return r end
+-- One row for each place the piece can take on the sheet b, then the profiles that have to fight.
+function L.pairs(r,item,b,ref)
  local jobs={ref}
  local seen={}
  for _,slot in ipairs(item.slots) do
@@ -256,7 +245,22 @@ function L.plan(item)
  end
  -- A warning that only belongs to one usable alternative stays on that row.
  if #jobs==3 and #r.notes>0 and (not r.rows[1].note or not r.rows[2].note) then r.slotNotes=true end
- return r,jobs
+ return jobs
+end
+function L.plan(item)
+ local b=L.baseline()
+ local ref=M.build(b,DeltaSimDB)
+ local r={rows={},notes={}}
+ if S.live.level~=60 then r.error,r.code="Niveau 60 requis.","level"
+ elseif b.needsTalents and not next(b.talents) then r.error,r.code="Renseigne tes talents dans la fiche.","talents"
+ elseif ref.error then r.error,r.code=ref.error,"sheet" end
+ if item.info.suffix and not item.suffix then
+  r.error,r.code="Suffixe du butin illisible.","suffix"
+ end
+ -- Below level 60 the simulation stays refused. The plan carries what the items alone say.
+ if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
+ if r.error then return r end
+ return r,L.pairs(r,item,b,ref)
 end
 local function average(result,n)
  if n==result.iterations then return result.dps end

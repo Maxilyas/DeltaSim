@@ -42,4 +42,28 @@ assert((face==nil or face=="up" or face=="same" or face=="down") and gap==nil,to
 ''')
     print("API: the answers of the tooltip, silence for the rest, listeners, Baganator OK")
 
-if __name__=="__main__":answers()
+def entries():
+    """The addon menu of the client and the key: the functions the manifest names, the window opens and closes."""
+    import re,xml.etree.ElementTree as xml,ui
+    toc=ui.read('DeltaSim/DeltaSim.toc')
+    names=re.findall(r'## AddonCompartmentFunc\w*: (\w+)',toc);assert len(names)==3
+    root=xml.fromstring(ui.read('DeltaSim/Bindings.xml'));keys=root.findall('Binding');assert len(keys)==1 and keys[0].get('category')=='ADDONS'
+    vm=display.session(first=True)
+    vm.globals().key,vm.globals().names=keys[0].text,vm.table_from(names)
+    vm.globals().bound=keys[0].get('name')
+    vm.execute(display.ROGUE_LOGIN+'''
+for _,name in pairs(names) do assert(type(_G[name])=="function",name) end
+assert(type(_G["BINDING_NAME_"..bound])=="string")
+local S=DeltaSim
+local press=assert(loadstring(key))
+press();assert(S.frame:IsShown());press();assert(not S.frame:IsShown())
+_G[names[1]]("DeltaSim","RightButton");assert(S.frame:IsShown() and S.essential.page==4)
+_G[names[1]]("DeltaSim","RightButton");assert(S.frame:IsShown() and S.essential.page==4)
+_G[names[1]]("DeltaSim","LeftButton");assert(not S.frame:IsShown())
+mockCombat=true;press();assert(not S.frame:IsShown() and printed[#printed]:find("hors combat",1,true));mockCombat=nil
+local owned;function GameTooltip:SetOwner(o) owned=o end
+_G[names[2]]("DeltaSim",CreateFrame("Button"));assert(owned);_G[names[3]]("DeltaSim",CreateFrame("Button"));_G[names[2]]("DeltaSim")
+''')
+    print("Entries: addon menu, right click, key, nothing in combat OK")
+
+if __name__=="__main__":answers();entries()

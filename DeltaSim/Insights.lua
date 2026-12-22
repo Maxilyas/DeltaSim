@@ -197,25 +197,43 @@ function I.target()
 end
 local aliases={["Blackrock Depths"]=1584,["Profondeurs de Rochenoire"]=1584,["Pic Rochenoire"]=1583,["Cœur du Magma"]=2717,["Repaire d’Onyxia"]=2159}
 local lastZone
+local pause=CreateFrame("Frame")
 function I.zoneAlert()
- if not S.state or fighting() then return end
+ if fighting() then return end
  local name=read(GetInstanceInfo) or read(GetRealZoneText)
  if not name or name=="" or name==lastZone then return end
+ local function here(zone) return zone==aliases[name] or D.zones[zone]==name or I.zone(zone)==name end
+ local instance=false
+ for zone in pairs(D.kind) do if here(zone) then instance=true;break end end
+ if not S.state and not (instance and S.goals and S.read()) then return end
  lastZone=name
  local n,example=0
  local phase=S.planner.defaultPhase()
  for id in pairs(S.state.wishes or {}) do
   for _,where in ipairs(I.where(id)) do
    local zone=where[2]
-   if zone~=0 and S.planner.fitsPhase(db.items[id],phase) and (zone==aliases[name] or D.zones[zone]==name or I.zone(zone)==name) then
+   if zone~=0 and S.planner.fitsPhase(db.items[id],phase) and here(zone) then
     n=n+1;example=example or db.items[id].name;break
    end
   end
  end
  if n>0 then notice(name.."   ·   "..n.." favori"..(n>1 and "s" or "").."   ·   "..example..(n>1 and "…   /dsim favoris" or "")) end
- -- What the search of the goals page already knows about this place.
- local text=S.goals and S.goals.announce(function(z) return z==aliases[name] or D.zones[z]==name or I.zone(z)==name end)
- if text then notice(name.."   ·   "..text) end
+ if not instance or not S.goals then return end
+ -- What is left to win here. Below level 60 it takes a few frames, at level 60 only what the goals page
+ -- already measured is told.
+ local function tell(late)
+  if fighting() or lastZone~=name then return end
+  -- A line of the chat stays as it was written: a moment for the names in the language of the game.
+  if not late and S.goals.naming(here) then
+   local left=1.5
+   pause:SetScript("OnUpdate",function(self,dt) left=left-dt;if left<=0 then self:SetScript("OnUpdate",nil);tell(true) end end)
+   return
+  end
+  local text,quests=S.goals.announce(here)
+  if text then notice(name.."   ·   "..text) end
+  if quests then notice(quests) end
+ end
+ if not S.goals.survey(tell) then tell() end
 end
 local events=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_TARGET_CHANGED","PLAYER_REGEN_ENABLED","ZONE_CHANGED_NEW_AREA","PLAYER_ENTERING_WORLD"}) do events:RegisterEvent(e) end

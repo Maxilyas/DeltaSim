@@ -42,7 +42,9 @@ local tradeoff={mixed=true,type=true,armor=true}
 -- Pure. Each entry has kind="read" (with its comparison), "unread" or "other", and may carry
 -- usable=false and price. Returns the reading of the whole offer and the entry to point at.
 function Q.decide(entries)
- local gains,trades,later,open={},{},{},0
+ local gains,trades,later,keeps,open={},{},{},{},0
+ -- Reasons not to sell yet: a weapon still to learn, or an answer for level 60 that is on its way.
+ local hold=false
  local waiting,refused,compared=false,0,0
  local simulated=false
  for i,e in ipairs(entries) do
@@ -55,6 +57,8 @@ function Q.decide(entries)
    elseif e.blocked then open=open+1
    else
     if e.delta then simulated=true end
+    if e.keep then keeps[#keeps+1]=i end
+    if e.untrained or e.unsure then hold=true end
     if e.later then if e.direction=="gain" then later[#later+1]=i end
     elseif e.direction=="gain" and not e.partial then gains[#gains+1]=i
     elseif tradeoff[e.open] or e.partial or e.direction=="uncertain" then trades[#trades+1]=i end
@@ -86,12 +90,14 @@ function Q.decide(entries)
   out.count=#gains;out.status="several"
   return out
  end
+ -- Nothing better today, but better at level 60: the reward to take, or to choose among.
+ if #keeps>0 then out.status,out.count,out.pick="keep",#keeps,#keeps==1 and keeps[1] or nil;return out end
  if #trades>0 then out.status=simulated and "flat" or "trade";return out end
  if #later>0 then out.pick=#later==1 and later[1] or nil;out.status="later";return out end
  if out.status=="unread" and open>0 then return out end
  -- Nothing helps the character. Then, and only when every piece was read, the vendor price can decide.
  out.status=open>0 and "unread" or "none"
- if open==0 then
+ if open==0 and not hold then
   local best,known=nil,true
   for i,e in ipairs(entries) do
    if not e.price then known=false
@@ -141,6 +147,8 @@ local function refresh(e)
  e.slot,e.direction,e.open,e.partial=row.slot,row.direction,row.open,false
  e.delta,e.margin,e.list,e.plain,e.later=row.delta,row.margin,row.facts,row.plain,row.cause=="level_item" or nil
  e.required=v.required
+ e.ahead,e.keep,e.untrained=v.ahead,v.ahead and v.ahead.keep or nil,row.cause=="untrained" or nil
+ e.unsure=S.auto.reads(item) or nil
  e.waiting=v.status=="pending" or v.status=="stopped" or row.delta and row.method=="simulation" and not row.settled or nil
  e.blocked=nil
  if v.method=="facts" then e.waiting=nil;if not row.facts and row.status=="missing" then e.blocked=true end
@@ -241,6 +249,8 @@ local function start(offer)
  Q.active=true;waited=0
  collect()
  if #Q.entries>1 or Q.gear or Q.loading then wake() end
+ -- From level 50 on, the rewards also fight as if the character were level 60.
+ if S.companion.applies() then S.auto.collect() end
 end
 function Q.dismiss()
  Q.closed=true

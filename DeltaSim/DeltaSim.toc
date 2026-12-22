@@ -4,8 +4,11 @@
 ## Notes-frFR: Cette pièce améliore-t-elle ton personnage ? Compare ton équipement et ton butin sur WoW Forever du niveau 1 au niveau 60. Voleur, Chasseur et Paladin. /dsim
 ## Author: Maxilyas
 ## Version: 0.23.1
-## IconTexture: Interface\AddOns\DeltaSim\Art\mark.tga
+## IconTexture: Interface\AddOns\DeltaSim\Art\icon.tga
 ## SavedVariables: DeltaSimDB
+## AddonCompartmentFunc: DeltaSim_OnAddonMenu
+## AddonCompartmentFuncOnEnter: DeltaSim_OnAddonMenuEnter
+## AddonCompartmentFuncOnLeave: DeltaSim_OnAddonMenuLeave
 ## X-License: MIT
 ## X-Website: https://github.com/Maxilyas/DeltaSim
 
@@ -57,6 +60,7 @@ Outfit.lua
 Ideal.lua
 Bench.lua
 Quests.lua
+Companion.lua
 Reminders.lua
 NativeAtlas.lua
 Native.lua

@@ -1,8 +1,9 @@
--- Pieces already owned that read better than the worn ones: named when a level makes them
--- wearable, and counted once at login. Nothing is ever equipped from here.
+-- The card of a level. First the pieces already owned that read better than the worn ones: named when
+-- a level makes them wearable, and counted once at login. Then what Companion.lua adds: the points to
+-- place, the techniques to learn, a dungeon within reach. Nothing is ever done from here.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local L,F,V,T=S.loot,S.facts,S.verdict,S.text
-local R={rows={},limit=5}
+local R={rows={},lines={},limit=5}
 S.reminders=R
 local frame,worker=CreateFrame("Frame"),CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -135,7 +136,11 @@ local function search(from,pause)
  end
  return found
 end
-local function visible() return R.active and #R.rows>0 and wanted() and not combat() end
+-- Never over the five steps of the first opening (Tour.lua).
+local function visible()
+ local touring=S.tour and S.tour.step and S.frame and S.frame:IsShown()
+ return R.active and #R.rows+#R.lines>0 and wanted() and not combat() and not touring
+end
 function R.draw() if S.paintReminder then S.paintReminder(visible() and R.rows or nil) end end
 function R.counts()
  local new=0
@@ -144,19 +149,47 @@ function R.counts()
 end
 local function finish(rows,mode)
  R.rows=rows
+ -- A card that came by itself carries the button that stops it.
+ if mode=="level" then R.came=true elseif mode=="ask" then R.came=nil end
  local total,new=R.counts()
  if mode=="login" then
   if total>0 then say(T(total>1 and "remind.logins" or "remind.login",total)) end
   return
  end
- if mode=="level" and new>0 then R.active=true
- elseif mode=="ask" then R.active=total>0;if total==0 then say(T("remind.nothing")) end
- elseif mode=="refresh" and total==0 then R.active=nil end
+ local H=S.companion
+ if mode=="level" then
+  -- Old pieces only follow a new one. Without anything new the level stays silent.
+  if new==0 then R.rows={} end
+  local from,to,token=R.from,S.live.level,{}
+  R.to,R.token,R.lines=to,token,{}
+  H.lines(from,to,function(lines)
+   if R.token~=token then return end
+   R.lines=lines
+   R.active=#R.rows+#lines>0 or nil
+   R.draw()
+  end)
+  return
+ end
+ R.lines=H.refresh(R.lines,R.from or S.live.level,R.to or S.live.level)
+ if mode=="ask" then R.active=total+#R.lines>0;if not R.active then say(T("remind.nothing")) end
+ else
+  if R.bare then R.rows={} end
+  if #R.rows+#R.lines==0 then R.active=nil end
+ end
+ R.draw()
+end
+-- A point placed or a destination chosen while the card is open.
+function R.update()
+ if not R.active or combat() or not S.live or S.stale then return end
+ R.lines=S.companion.refresh(R.lines,R.from or S.live.level,R.to or S.live.level)
+ if #R.rows+#R.lines==0 then R.active=nil end
  R.draw()
 end
 function R.run(mode,from)
  if combat() or not S.live or S.stale then return false end
- R.from=from
+ if mode~="ask" or from then R.from=from end
+ -- A card without any piece stays without the forgotten ones.
+ R.bare=mode=="refresh" and #R.rows==0
  L.scanBags()
  local deadline,checks=clock()+(DeltaSimDB.budget or 5),0
  local function pause() checks=checks+1;if checks%8==0 and clock()>=deadline then coroutine.yield() end end
@@ -181,10 +214,10 @@ local function tick(self,dt)
  due.wait=due.wait-dt
  if due.wait>0 then return end
  -- At level 60 the simulations of the bags come first. Auto.lua calls back when they are done.
- if not F.available() then
+ if not F.available() and DeltaSimDB.lootAuto then
   self:SetScript("OnUpdate",nil);due.idle=true
   -- They can already be finished when the bags hold almost nothing.
-  if S.auto and DeltaSimDB.lootAuto and S.auto.done>=S.auto.total then R.idle() end
+  if S.auto and S.auto.done>=S.auto.total then R.idle() end
   return
  end
  R.due=nil;self:SetScript("OnUpdate",nil)
@@ -199,12 +232,20 @@ function R.idle()
  elseif not due and not R.greeted then R.greeted=true;R.run("login") end
 end
 function R.close() R.active=nil;R.draw() end
+-- The small button of the card. The settings page brings it back.
+function R.silence() DeltaSimDB.reminders=false;R.active=nil;say(T("card.offSaid"));R.draw() end
+function R.refuse(line)
+ if line.refuse then line.refuse() end
+ for j=#R.lines,1,-1 do if R.lines[j]==line then table.remove(R.lines,j) end end
+ if #R.rows+#R.lines==0 then R.active=nil end
+ R.draw()
+end
 function R.ignore(e)
  if not S.state then return end
  S.state.reminded=S.state.reminded or {}
  S.state.reminded[e.key]=true
  for j=#R.rows,1,-1 do if R.rows[j].key==e.key then table.remove(R.rows,j) end end
- if #R.rows==0 then R.active=nil end
+ if #R.rows+#R.lines==0 then R.active=nil end
  R.draw()
 end
 function R.open(e)
@@ -218,7 +259,7 @@ function R.command(arg)
   say(T(wanted() and "remind.on" or "remind.off"));R.draw()
   return
  end
- if arg=="tout" and S.state then S.state.reminded=nil end
+ if arg=="tout" and S.state then S.state.reminded,S.state.refused=nil,nil end
  if not wanted() then say(T("remind.off"));return end
  if not F.available() then
   -- Level 60 answers come from the automatic comparisons. Without them, silence would read as "nothing".
@@ -238,12 +279,16 @@ function R.invalidate()
  end) end
 end
 for _,event in ipairs({"PLAYER_LEVEL_UP","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end
+-- A visit to the trainer with the card open: what was just learned leaves it.
+pcall(frame.RegisterEvent,frame,"LEARNED_SPELL_IN_SKILL_LINE")
 frame:SetScript("OnEvent",function(self,event,level)
  if not S.supported() or not DeltaSimDB then return end
+ if event=="LEARNED_SPELL_IN_SKILL_LINE" then R.update();return end
  if event=="PLAYER_LEVEL_UP" then
   if not wanted() or type(level)~="number" or issecretvalue and issecretvalue(level) then return end
   -- Several levels can arrive before the end of one fight.
-  local from=R.due and R.due.from or level-1
+  -- A card still open was not read yet: it covers its levels too.
+  local from=R.due and R.due.from or R.active and R.came and R.from or level-1
   R.due={from=math.min(from,level-1),to=level,wait=2}
   if not combat() then self:SetScript("OnUpdate",tick) end
  elseif event=="PLAYER_REGEN_DISABLED" then R.draw()

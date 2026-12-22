@@ -73,6 +73,36 @@ local n=0;for _,line in ipairs(printed) do if line:find("une seule fenêtre",1,t
 SlashCmdList.DELTASIM("");SlashCmdList.DELTASIM("");n=0;for _,line in ipairs(printed) do if line:find("une seule fenêtre",1,true) then n=n+1 end end;assert(n==1)''')
     print("Tour: five steps, alone on the page, once, again from the settings; an older player gets one line OK")
 
+def advice():
+    """Bags without anything to compare: the page names the most useful thing to look for, or what to do."""
+    import goals
+    vm=goals.rogue()
+    vm.execute('''
+login();SlashCmdList.DELTASIM("");S.Draw()
+local v=S.essentialModel();assert(#v.items==0 and v.hint and not v.advice)
+search();for i=1,5 do advance() end;S.Draw();v=S.essentialModel()
+local w=assert(G.weakest())
+assert(v.advice and v.advice.slot==w.slot and v.advice.id==w.row.item.id and v.advice.amount==G.amount(w) and v.weak==w.slot)
+assert(seen(v.advice.name) and seen("Rien de mieux dans tes sacs"))
+v.action.run();S.Draw();v=S.essentialModel();assert(E.slot==w.slot and v.chart.selected.id==w.row.item.id)
+-- The loot page keeps its own words, a sheet that cannot be simulated says why.
+E.enter(1);L.setSource(2);assert(not S.essentialModel().advice)
+''')
+    display.checked_layout(vm,"advice")
+    hunter=display.session("HUNTER",first=True);hunter.globals().mockGoals=True
+    hunter.execute(display.ROGUE_LOGIN.replace("mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(9492),mockItem(12590)}","mockBags[0]={}")+'''
+local S=DeltaSim
+SlashCmdList.DELTASIM("");mockDrain(60000);S.Draw()
+local v=S.essentialModel()
+if S.profile().error then
+ assert(v.hint==S.profile().error and v.repair and not v.action)
+ S.essential.navigate(2);S.Draw();for i=1,20 do advance() end;S.Draw()
+ assert(S.essentialModel().map.blocked and seen("Dès que ta fiche est complète"))
+ for _,c in ipairs(S.layout()) do assert(c.k~="fill" or not c.progress) end
+end
+''')
+    print("Advice: an empty page names the weakest slot and its way out, a blocked sheet says why OK")
+
 def small_screen():
     """The native tooltips of both pieces, at a reduced scale, beside a real pooled click region."""
     vm=display.session(first=True)
@@ -120,5 +150,5 @@ SlashCmdList.DELTASIM("expert");S.Draw();assert(seen("Préparation") and S.exten
 
 if __name__=="__main__":
     import parallel
-    parallel.run("essential",[("words",()),("small_screen",())])
+    parallel.run("essential",[("words",()),("advice",()),("tour",()),("small_screen",())])
     print("Main window against its numbers OK")
