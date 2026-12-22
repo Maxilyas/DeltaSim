@@ -519,7 +519,7 @@ W.enter("sets");W.rooms.sets.view="best"
 local O,kept=S.outfit,{S.outfit.complete,S.outfit.results,S.outfit.index}
 O.complete,O.index,O.results=true,1,{{delta=82,margin=5,n=200,note="Un effet n’est pas compté.",changes={16},base=M.copy(S.sheet)}}
 local T=S.texts;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
-assert(not seen(T["best.already"]) and seen(string.format(T["best.move"],1)) and seen("+82 DPS") and seen(T["tip.partial"]))
+assert(not seen(T["best.already"]) and seen(string.format(T["best.move"],1)) and seen("+82 DPS") and seen(T["best.open"]))
 O.results[1].delta=3;assert(seen(T["best.already"]))
 O.complete,O.results,O.index=kept[1],kept[2],kept[3];S.Draw()
 ''')
