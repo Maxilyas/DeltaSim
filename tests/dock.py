@@ -306,8 +306,10 @@ local function arrange()
  if m then m:ClearAllPoints();m:SetPoint("TOPLEFT",UIParent,"TOPLEFT",16+(c and c:GetWidth()+82 or 0)+32,-116);m:Raise() end
 end
 arrange=native(arrange);mockArrange=arrange
+openings=0
 ShowUIPanel=native(function(f)
  if f:IsShown() then return end
+ if not secure and f==CharacterFrame then openings=openings+1 end
  if mockCombat and not secure then blocked[#blocked+1]="ShowUIPanel";return end
  if panelsClosed then return end
  if panels.left and panels.left~=f then
@@ -427,15 +429,15 @@ for _,name in ipairs({"MainHand","SecondaryHand","Ranged"}) do
 end
 c.RefreshDisplay=native(function() c:SetSize(c.rightPaneCollapsed and 398 or 631,484) end)
 c.ToggleRightPane=native(function() c.rightPaneCollapsed=not c.rightPaneCollapsed;c.RightPaneHost:SetShown(not c.rightPaneCollapsed);c.RefreshDisplay();arrange() end)
-c.ShowSubFrame=native(function(tab) c.activeSubframe=tab;for _,n in ipairs(CHARACTERFRAME_SUBFRAMES) do _G[n]:SetShown(n==tab) end end)
-c:SetScript("OnShow",native(function() if EventRegistry then EventRegistry:TriggerEvent("CharacterFrame.Show") end end))
+-- What an addon makes the game write keeps its mark. The game that reads it is not trusted any more, and the health of the
+-- player is hidden from such a caller (UnitHealth, SecretReturns): an error in CharacterFrame.lua, OnShow.
+c.ShowSubFrame=native(function(tab) c.activeSubframe=tab;if not secure then blocked[#blocked+1]="a mark on CharacterFrame.activeSubframe" end;for _,n in ipairs(CHARACTERFRAME_SUBFRAMES) do _G[n]:SetShown(n==tab) end end)
+c:SetScript("OnShow",native(function() c.RefreshDisplay();if EventRegistry then EventRegistry:TriggerEvent("CharacterFrame.Show") end end))
 c:SetScript("OnHide",native(function() if EventRegistry then EventRegistry:TriggerEvent("CharacterFrame.Hide") end end))
 c.CloseButton:SetScript("OnClick",native(function() HideUIPanel(c) end))
 c.RightPaneToggleButton:SetScript("OnClick",native(function() c.ToggleRightPane() end))
-openings=0
 ToggleCharacter=native(function(tab,onlyShow)
  local sub=_G[tab]
- if not secure and not c:IsShown() then openings=openings+1 end
  if c:IsShown() then
   if sub:IsShown() then if not onlyShow then HideUIPanel(c) end else c.ShowSubFrame(tab) end
  else c.ShowSubFrame(tab);ShowUIPanel(c) end
@@ -722,9 +724,9 @@ keepsPlace=false;S.frame:Hide();dsim();assert(S.dock.active());placed("usual pla
     print("Folding, tabs, scale, screen, another addon, both sides, lost and found room OK")
 
 CASES={
- "no character window":"CharacterFrame=nil","no equipment page":"PaperDollFrame=nil","no function to open it":"ToggleCharacter=nil","no function to close it":"HideUIPanel=nil",
+ "no character window":"CharacterFrame=nil","no equipment page":"PaperDollFrame=nil","no function to open it":"ShowUIPanel=nil","no function to close it":"HideUIPanel=nil",
  "one slot missing":"CharacterRangedSlot=nil","another slot missing":"CharacterHeadSlot=nil",
- "it never opens":"panelsClosed=true","opening fails":"ToggleCharacter=function() error('refused') end",
+ "it never opens":"panelsClosed=true","opening fails":"ShowUIPanel=function() error('refused') end",
  "no place read":"inside=1;function CharacterFrame:GetLeft() end;inside=0","place fails":"inside=1;function CharacterFrame:GetTop() error('secret') end;inside=0",
  "scale fails":"inside=1;function CharacterFrame:GetEffectiveScale() error('secret') end;inside=0",
  "size fails":"local own=S.extent;S.extent=function() if S.dock.active() then error('size') end return own() end",
@@ -854,8 +856,12 @@ player("PaperDollFrame");advance(.2);assert(PaperDollFrame:IsVisible() and visib
 player("SkillsFrame");assert(visibleSigns()==0);player("PaperDollFrame");assert(visibleSigns()==17)
 -- The page of the pet hides the slots of the hunter.
 pets(true);assert(visibleSigns()==0);S.Draw();assert(visibleSigns()==0);pets(false);assert(visibleSigns()==17)
--- Opened while another page is on screen: back to the equipment.
-S.frame:Hide();player("ReputationFrame");assert(ReputationFrame:IsVisible());dsim();assert(S.dock.active() and PaperDollFrame:IsVisible() and visibleSigns()==17)
+-- Opened while another page is on screen: the player keeps it, and our window hangs when the equipment comes back.
+S.frame:Hide();player("ReputationFrame");assert(ReputationFrame:IsVisible());dsim();assert(not S.dock.active() and ReputationFrame:IsVisible() and S.frame:IsVisible())
+player("PaperDollFrame");advance(.2);signs();assert(S.dock.active() and PaperDollFrame:IsVisible() and visibleSigns()==17)
+-- The same when the character window was closed on that page.
+S.frame:Hide();player("ReputationFrame");player("ReputationFrame");assert(not CharacterFrame:IsShown());dsim();assert(not S.dock.active() and not CharacterFrame:IsShown())
+player();advance(.2);signs();assert(S.dock.active() and visibleSigns()==17)
 -- No signs, no overlay.
 given=false;S.Draw();assert(visibleSigns()==0)
 -- And without room, the player stays on the page he was reading.
