@@ -348,9 +348,12 @@ function S.open()
   f:SetScript("OnDragStart",function(self) if not S.dock.active() then self.moved=true;self:StartMoving() end end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
-  f:SetScript("OnHide",function() closeTip();S.planner.stop();S.dock.detach() end)
+  -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
+  f:SetScript("OnHide",function(self) closeTip();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
+ -- Closed while the interface was hidden, it sent no OnHide.
+ if not S.frame:IsShown() then S.dock.detach() end
  S.dock.attach()
  S.frame:Show();S.Draw()
 end
