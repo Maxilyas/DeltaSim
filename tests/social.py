@@ -51,7 +51,7 @@ function strip(text,button)
  assert(found==(button or false),text..(found and ": a button too many" or ": no button"))
 end
 function room() SlashCmdList.DELTASIM("");mockDrain(60000);W,B,P=S.workshop,S.bench,S.planner;Z=W.rooms.sets;K=S.inspect;H=S.share;E.lab("sets");S.Draw();settle() end
-function read(o) target(o);press("Lire sa tenue");mockEvent("INSPECT_READY",o.guid);frames(3);settle();S.Draw() end
+function read(o) target(o);press(S.texts["other.read"]);mockEvent("INSPECT_READY",o.guid);frames(3);settle();S.Draw() end
 '''
 KAELIS='''
 local gear,ench=M.copy(gearT),{[16]=1900}

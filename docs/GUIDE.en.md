@@ -92,7 +92,7 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
-![What each change of outfit brought](media/progression.jpg)
+![What each change of outfit brought](media/en/progression.jpg)
 
 **My progress** tells your way since level 60: one step for each outfit you wore, and what each of them brought you. Hover a step to read it, click it to see the items. Your old outfits fight again, with the same calculation, the same preparation and the fight chosen at the bottom: only your gear makes the line go up. DeltaSim notes an outfit once its total is calculated, one per hour at most.
 
@@ -112,7 +112,7 @@ Put anything you want on your trial character. Every line shows what it brings b
 
 **Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
 
-![What the outfit of another player would do on you](media/tenue-d-un-autre.jpg)
+![What the outfit of another player would do on you](media/en/tenue-d-un-autre.jpg)
 
 **The outfit of another player.** Target a player of your class, next to you, and click **Read outfit** in the **Outfits** room. You see what it would do on you, with your talents, then what each item would change. Click an item to try it alone. **Keep** saves the outfit, otherwise it is forgotten when you leave the game. The inspect window of the game has a small DeltaSim button too. The other player receives nothing.
 

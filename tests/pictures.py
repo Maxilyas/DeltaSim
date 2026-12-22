@@ -1,6 +1,6 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/pictures.py [--english] [--publish] [sixty] [low] [tour] [small] [world]
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world]
 
 --english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
 --publish copies those of the guide to docs/media, or to docs/media/en.
@@ -124,10 +124,10 @@ def others():
     """The outfit of another player beside mine, then what each change of outfit brought since level 60."""
     import social,workshop
     vm=workshop.rogue(length=45)
-    vm.execute(FRENCH+social.CHAT.replace("local names=","local unused=").replace('(names[id] or "Objet "..id)','(C_Item.GetItemNameByID(id) or "Objet "..id)').replace("if names[id] then return names[id],mockItem(id) end","local n=C_Item.GetItemNameByID(id);if n then return n,mockItem(id) end")+social.OTHER+social.CLOCK,name="others")
+    vm.execute(client()+social.OTHER+social.CLOCK,name="others")
     vm.execute('login();S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=200')
     vm.execute(social.KAELIS+"room();read(kaelis)");show(vm,"tenue-d-un-autre")
-    vm.execute("target(someone({name='Brannoch',class='Chaman',token='SHAMAN'}))");show(vm,"tenue-autre-classe")
+    vm.execute("target(someone({name='Brannoch',class='%s',token='SHAMAN'}))"%said("Chaman","Shaman"));show(vm,"tenue-autre-classe")
     # Three weeks of play, one evening after the other.
     vm.execute('''
 for _,evening in ipairs({{2,{[15]=15421}},{1,{[16]=12590}},{3,{[3]=12082,[10]=15063}},{1,{[13]=13965}},{4,{[11]=18821,[8]=226831}},{2,{[15]=272414}},{6,{[16]=17068}}}) do wear(24*evening[1],evening[2]) end
