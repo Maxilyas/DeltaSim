@@ -272,7 +272,7 @@ local function result(v,profile,blocked)
   if r then
    v.value,v.gain,v.gainMargin=r.dps,r.gain,r.gainMargin
    v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
-   lines[1]=v.subtitle
+   lines[1],lines[2]=T("fight.what.dps"),v.subtitle
   else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
  end
  for j=1,math.min(4,#(profile.warnings or {})) do
