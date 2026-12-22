@@ -1,5 +1,6 @@
+-- The method that adds points up, for the two classes that have weights: no fight, no DPS, the same score everywhere.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
-local P,L,EP=S.planner,S.loot,S.class.ep
+local P,L,EP,W,B,E,T=S.planner,S.loot,S.class.ep,S.workshop,S.bench,S.essential,S.texts
 local hunter=token=="HUNTER"
 assert(EP and S.class.key==token and S.unit=="DPS")
 DeltaSimEngine.Run=function() error("Unexpected call to the rogue engine") end
@@ -14,7 +15,7 @@ mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrai
 SlashCmdList.DELTASIM("")
 local function finish()
  mockDrain(40000)
- assert(not S.busy and not P.running and not P.lastError and not S.lastDrawError,P.lastError or S.lastDrawError)
+ assert(not S.busy and not P.running and not B.error and not S.lastDrawError,B.error or S.lastDrawError)
 end
 finish()
 assert(S.live and S.auto.started and DeltaSimDB.talentString=="legacy" and DeltaSimDB.characters.rogue.snapshot=="untouched")
@@ -51,7 +52,7 @@ local expected=hunter and (.34*12+15*1.32-4-15*.81) or (12+15*7.76-4*1.91-15*1.4
 near(result.best.delta,expected)
 GameTooltip:hover(mockItem(12082));finish()
 local text=GameTooltip:body()
-assert(text:find("EP") and not text:find("DPS") and text:find("00ff00"),text)
+assert(text:find("+"..(hunter and "7,7" or "98,6").." EP",1,true) and not text:find("DPS"),text)
 GameTooltip:Hide()
 local score=S.profile().score
 L.pick=v;L.tryOn(result.best);finish()
@@ -66,33 +67,44 @@ mockStart(481,mockItem(12082),30);mockStep();mockFinish()
 assert(L.active and L.active.item.result.best)
 for _,c in ipairs(S.rollLayout(L.active)) do assert(not (c.text or ""):find("DPS")) end
 mockEnd(481);finish()
-P.open(1);P.query="12082";P.run();finish()
-near(P.rows[1].value.delta,expected)
-clickAt(300,78);assert(S.tab==2)
-clickAt(130,286);finish()
+-- The workshop and the bags give one score, without a margin.
+local function worth(id,slot)
+ SlashCmdList.DELTASIM("atelier");W.rooms.pieces.pick(slot,"item");W.rooms.pieces.query=tostring(id);S.Draw();finish()
+ local q=W.rooms.pieces.rows[1];assert(q.id==id and not q.value.margin and q.value.n==0)
+ return q.value.delta
+end
+near(worth(12082,3),expected)
+-- The other profile of the class is one click away on the combat page.
+SlashCmdList.DELTASIM("combat");press(S.class.profiles[2].name);finish()
 assert(EP.profile()==S.class.profiles[2] and S.state.gearProfile==EP.profile().key)
 local new=EP.profile()
 local delta=hunter and (.39*12+15*1.43-4-15*.44) or (12+15*7.23-4*1.91-15*1.77)
-P.open(1);P.query="12082";P.run();finish()
-near(P.rows[1].value.delta,delta)
+near(worth(12082,3),delta)
+DeltaSimDB.detailed=true
 GameTooltip:hover(mockItem(12082));finish()
 assert(GameTooltip:body():find(new.name,1,true),GameTooltip:body())
 GameTooltip:Hide()
-for mode=2,5 do
- if mode==4 then S.state.wishes={[17068]=true} end
- P.open(mode);finish()
- assert(#P.rows>0,tostring(mode))
+DeltaSimDB.detailed=nil
+-- No page and no room gives a number of a fight, or a word of another class.
+S.state.wishes={[17068]=true}
+local function quiet(where)
+ S.Draw();finish()
  for _,c in ipairs(S.layout()) do
-  local t=(c.text or "")..(c.tip or "")
-  assert(not t:find("DPS") and not t:find("combats"),t)
+  local t=(c.text or "").." "..(c.tip or "")
+  for _,word in ipairs({"poison","Voleur","Éviscération","Sinister Strike","%d DPS","%d combats","±"}) do assert(not t:find(word),where..": "..t) end
  end
 end
+for _,word in ipairs({"sacs","objectifs","combat","atelier","tenues","favoris","boss","preparation","talents"}) do SlashCmdList.DELTASIM(word);quiet(word) end
+assert(#W.rooms.pieces.rows>0)
+for i=1,4 do E.navigate(4);E.settings=i;if i~=4 then quiet("settings "..i) end end
+-- The rooms that only mean something to a fight are not offered.
+for _,room in ipairs(W.order) do E.lab(room);assert((W.room==room)==(room=="pieces" or room=="sets"),room) end
 EP.select(first)
 -- A physical equipment change must invalidate the old tooltip, including its sign.
 gear[3]=12082
 mockEvent("PLAYER_EQUIPMENT_CHANGED",3,true);finish()
 GameTooltip:hover(mockItem(8250));finish()
-assert(GameTooltip:body():find("ff3333"),GameTooltip:body())
+assert(GameTooltip:body():find("-"..(hunter and "7,7" or "98,6").." EP",1,true),GameTooltip:body())
 GameTooltip:Hide()
 gear[3]=8250;mockEvent("PLAYER_EQUIPMENT_CHANGED",3,true);finish()
 local proc=L.parse(mockItem(10455));L.calculate(proc,60);finish()
@@ -106,22 +118,17 @@ assert(S.read() and S.state~=previous and EP.profile()==first)
 function UnitGUID()return "Mock-1" end
 assert(S.read() and S.state==previous and EP.profile()==new)
 EP.select(first)
-S.tab=1;S.editSlot=nil;finish()
+finish()
 
 for _,slot in ipairs(M.slots) do
- for mode=1,3 do
-  S.mode=mode;S.editSlot=true;S.slot=slot;S.tab=1;S.page=1;S.Draw()
-  assert(not S.lastDrawError,S.lastDrawError)
-  for _,cmd in ipairs(S.layout()) do
-   if cmd.text then assert(not cmd.text:find("DPS") and not cmd.text:find("poison"),cmd.text) end
-  end
+ for _,aspect in ipairs({"item","enchant","suffix"}) do
+  E.lab("pieces");W.rooms.pieces.pick(slot,aspect);quiet(slot.." "..aspect)
  end
 end
-S.sheet.gear[15]=10108;S.mode=3;S.slot=15;S.Draw()
-assert(not S.lastDrawError,S.lastDrawError)
-clickAt(658,254)
-assert(S.sheet.suffix[15])
-assert(S.profile().score>0)
+-- A random suffix is chosen on the piece that has one.
+W.change(function(b) b.gear[15]=10108 end)
+W.rooms.pieces.pick(15,"suffix");S.Draw();assert(W.rooms.pieces.aspect=="suffix" and #W.rooms.pieces.shown>1)
+W.change(W.rooms.pieces.shown[1].apply);assert(S.sheet.suffix[15] and S.profile().score>0)
 S.restore();S.Draw()
 mockBags[6]={mockItem(12082)}
 mockEvent("BANKFRAME_OPENED");mockDrain()
@@ -131,4 +138,4 @@ assert(not S.loot.bankOpen)
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not S.frame:IsShown())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");mockDrain()
 SlashCmdList.DELTASIM("")
-print(token,"17 slots x 3 modes + suffix, bank and combat passed")
+echo(token,"points: one score in the bags, the workshop and the tooltip, 17 places, suffix, bank, no fight named OK")

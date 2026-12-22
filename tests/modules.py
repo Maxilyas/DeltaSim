@@ -51,20 +51,17 @@ def catalogue(g,token):
     print(token,'verified',len(expected),'items and',len(g.DeltaSimCatalog.enchants),'enchantments')
 
 def test(token):
+    import display,workshop
     vm=load(token)
-    g=vm.globals()
-    ui.l,ui.g,ui.s=vm,g,g.DeltaSim
-    catalogue(g,token)
+    vm.execute(ui.read('tests/display.lua'),name="tests/display.lua")
+    ui.bind(vm)
+    catalogue(ui.g,token)
     vm.execute(ui.read('tests/modules.lua'),name="tests/modules.lua")
-    for mode in [1,2,7,8]:
-        if mode==7:vm.execute('DeltaSim.loot.open(1);DeltaSim.loot.select(DeltaSim.loot.bags[1]);mockDrain()')
-        if mode==8:vm.execute('DeltaSim.planner.open(1);mockDrain(40000);assert(#DeltaSim.planner.rows>0)')
-        cmds=ui.layout(mode)
-        for cmd in cmds:
-            text=(cmd.text or '')+' '+(cmd.tip or '')
-            for needle in ['poison','combats','DPS','Voleur','Éviscération','Sinister Strike']:
-                assert needle not in text,(token,mode,text)
-        if '--render' in ui.sys.argv:ui.draw(mode,token.lower()+str(mode))
+    # The pages of this method, with every text in its box.
+    for word in ("sacs","combat","atelier","tenues","reglages"):
+        vm.execute('SlashCmdList.DELTASIM("%s");DeltaSim.Draw();mockDrain(60000)'%word)
+        if ui.FONTS:workshop.picture(vm,"points-%s-%s"%(token.lower(),word))
+        else:display.checked_layout(vm,word)
     print(token,'gear, profiles, enchanting, loot, sources, tooltip and UI checks OK')
 
 if __name__=="__main__":

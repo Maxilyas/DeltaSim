@@ -32,8 +32,8 @@ function D.route(cmd)
  elseif room then
   E.lab(room)
   local pieces=S.workshop.rooms.pieces
-  if cmd=="enchants" then pieces.pick(pieces.slot,"enchant")
-  elseif cmd=="favoris" then pieces.pick(pieces.slot,"item");pieces.filter="wish"
+  if cmd=="enchants" then pieces.pick(pieces.slot,"enchant");pieces.query=""
+  elseif cmd=="favoris" then pieces.pick(pieces.slot,"item");pieces.filter,pieces.query="wish",""
   elseif cmd=="modeles" or cmd=="profils" then S.workshop.rooms.talents.models=true
   elseif (cmd=="tenue" or cmd=="duos") and not S.ep then S.workshop.rooms.sets.view="best" end
  else
