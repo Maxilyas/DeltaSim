@@ -161,6 +161,16 @@ local function current(b,row)
  return not p and row.none or p and row.poison and p.kind==row.poison.kind and p.rank==row.poison.rank or false
 end
 
+-- Below level 60: what each piece changes, and in which order it is worth looking at.
+local ways={gain=1,mixed=3,equal=4,loss=5}
+local function read(b)
+ local before=S.facts.total(b)
+ for _,row in ipairs(R.rows) do
+  local r=S.facts.row(b,before,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={R.slot}},R.slot)
+  row.change=r
+  row.rank=row.fixed and 0 or r.error and 6 or (S.path.useful(r,R.slot) and 0 or 1)+(ways[r.direction or r.open] or 4)
+ end
+end
 -- ---- the list follows the place, the filter and the words. Its numbers follow the sheet.
 local function list()
  local b=S.sheet
@@ -177,10 +187,19 @@ local function list()
  if not B.current(id) then
   for _,row in ipairs(R.rows) do row.fixed=current(b,row) and {n=0,delta=0,margin=0,same=true} or nil;row.error=nil end
   B.show(id,R.rows)
+  if S.facts.available() and R.aspect=="item" then read(b) end
  end
  local shown={}
  for _,row in ipairs(R.rows) do if not row.error then shown[#shown+1]=row end end
- if not S.facts.available() then
+ if S.facts.available() then
+  if R.aspect=="item" then
+   table.sort(shown,function(x,y)
+    if x.rank~=y.rank then return x.rank<y.rank end
+    if x.order~=y.order then return x.order>y.order end
+    return x.key<y.key
+   end)
+  end
+ else
   -- What is measured first, from the biggest gain to the biggest loss. The rest keeps its rank.
   table.sort(shown,function(x,y)
    local u,v=x.value,y.value
@@ -217,7 +236,7 @@ local function card(ui,X,Y,h)
    F.well(ui,X+8,y,LEFT-16,54,on)
    picture(ui,q or {},X+16,y+8,38,q and q.color and ui.qcolor[q.color] or nil)
    F.text(ui,X+62,y+5,LEFT-78,18,T("aspect."..aspect),on and F.gold or F.dim,12)
-   F.text(ui,X+62,y+22,LEFT-78,28,F.lay(q and q.name or T("aspect.none"),12,LEFT-80,2),q and q.color and ui.qcolor[q.color] or q and F.ink or F.dim,12,nil,2)
+   F.text(ui,X+62,y+22,LEFT-78,28,F.lay(q and q.name or T(aspect=="item" and b.gear[slot] and "slot.unknown" or "aspect.none"),12,LEFT-80,2),q and q.color and ui.qcolor[q.color] or q and F.ink or F.dim,12,nil,2)
    local tip=T("aspect."..aspect)..(q and "\n"..q.name..(q.text and "\n"..q.text or "") or "")
    local area=ui.hit(X+8,y,LEFT-16,54,function() R.aspect,R.first,R.query=aspect,1,"" end,tip,q and aspect~="enchant" and q.id or nil,nil,q and q.enchant and q.enchant.apply or nil)
    area.nativeTip=q and q.text or ""
@@ -285,13 +304,13 @@ local function title(row)
 end
 -- Below level 60 a piece shows what it changes instead of a number.
 local function changes(ui,row,x,y,w)
- local r=S.facts.row(S.sheet,S.facts.total(S.sheet),{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={R.slot}},R.slot)
+ local r=row.change
  local n=0
  for _,fact in ipairs(r and r.list or {}) do
   local cell=S.facts.cell(fact)
   if cell.tone~="neutral" and n<2 then F.text(ui,x,y+3+n*20,w,20,cell.text,cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT");n=n+1 end
  end
- if n==0 then F.text(ui,x,y,w,LINE-4,T("fact.none"),F.dim,12,"RIGHT") end
+ if n==0 then F.text(ui,x,y,w,LINE-4,F.fit(r and r.error or T("fact.none"),12,w),F.dim,12,"RIGHT") end
 end
 local function line(ui,row,x,y,w,full)
  local v=row.value
@@ -313,6 +332,10 @@ local function line(ui,row,x,y,w,full)
  else W.value(ui,nil,right,y,LINE-4) end
  local tip=name.."\n"..text
  if v and not on then tip=tip.."\n"..W.explain(v) end
+ if row.enchant then
+  local cost,lines=I.cost(row.enchant)
+  if cost then tip=tip.."\n"..T("slot.cost",(string.format("%.2f",cost):gsub("%.",","))).."\n"..lines end
+ end
  if star then tip=tip..S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),R.slot,row.id) end
  tip=tip.."\n"..T(on and "slot.same" or "slot.try")
  local area=ui.hit(x,y,w-(star and 30 or 0),LINE-3,function() if not on then W.change(row.apply) end end,tip,not row.enchant and row.id or nil,star and R.slot or nil,row.enchant and row.enchant.apply or nil)

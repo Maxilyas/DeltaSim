@@ -2,7 +2,7 @@
 -- builds side by side. The worth of a talent is the damage lost without all its points.
 local S,M,C=DeltaSim,DeltaSimProfiles,DeltaSimCharacter
 local F,T,B,W=S.native,S.text,S.bench,S.workshop
-local R={first=1}
+local R={first=1,needs="simulation"}
 W.rooms.talents=R
 local trees=DeltaSimData.talentTrees
 local names=S.mana and S.mana.trees or {"Assassinat","Combat","Finesse"}
@@ -65,11 +65,28 @@ local function models()
  end
  return list
 end
-local function current()
- local code=C.TalentString(S.sheet.talents)
- return code
+-- What the same character would do as another people. The class decides which ones exist.
+local peoples={Human="Humain",Dwarf="Nain",NightElf="Elfe de la nuit",Gnome="Gnome",Orc="Orc",Undead="Mort-vivant",Troll="Troll",
+ HighOrderSkyborne="Skyborne du Haut Ordre",WindshaperSkyborne="Skyborne Forgevent"}
+local function races()
+ local list={}
+ for _,race in ipairs(M.races) do
+  list[#list+1]={key="r"..race,race=race,name=peoples[race] or race,text=race==S.live.race and T("talent.myRace") or "",code="",apply=function(b) b.race=race end}
+ end
+ return list
 end
+R.people=function(race) return peoples[race] or race end
+local function current() return C.TalentString(S.sheet.talents) end
 local function rows()
+ if R.races then
+  local id="talents|races"
+  if not B.current(id) then
+   R.id,R.rows=id,races()
+   for _,row in ipairs(R.rows) do row.fixed=row.race==S.sheet.race and {n=0,delta=0,margin=0,same=true} or nil end
+   B.show(id,R.rows)
+  end
+  return R.rows
+ end
  if R.models then
   local id="talents|models"
   if R.id~=id or R.stamp~=#(S.state.saved or {}) then R.id,R.stamp,R.rows=id,#(S.state.saved or {}),models() end
@@ -84,7 +101,7 @@ local function rows()
  if not B.current(id) then B.show(id,R.rows) end
  return R.rows
 end
-function R.enter() R.models=nil end
+function R.enter() R.models,R.races=nil,nil end
 
 -- ---- drawing
 local CELL,ICON=60,36
@@ -117,7 +134,7 @@ local function tree(ui,j,tr,x,y,w,h)
   F.text(ui,p[1]+13,p[2]+23,24,14,n.."/"..v.max,n>0 and color or F.dim,10,"CENTER")
   local row=R.by and R.by[v.key]
   local value=row and row.value
-  if row and not row.error then
+  if row and not row.error and not B.blocked then
    local text=value and (math.abs(value.delta)<.05 and "=" or W.number(value.delta)) or "…"
    local face=B.face(value)
    F.text(ui,p[1]-10,p[2]+ICON,ICON+20,15,text,value and value.n>=B.firm and math.abs(value.delta)>=.05 and F.tone[face] or F.dim,12,"CENTER")
@@ -153,19 +170,24 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+14,y+2,w-300,22,F.fit(row.name,14,w-300),F.ink,14)
  F.text(ui,x+14,y+23,w-300,18,row.text,F.dim,12)
  if on then F.text(ui,x+w-200,y,190,W.LINE-4,T("talent.now"),"9FD8FF",13,"RIGHT")
- else W.value(ui,v,x+w-8,y,W.LINE-4,full) end
- ui.hit(x,y,w,W.LINE-3,function() if not on then W.change(row.apply,T("talent.taken",row.name)) end end,row.name.."\n"..row.text.."\n"..row.code..(v and not on and "\n"..W.explain(v) or ""))
+ elseif not B.blocked then W.value(ui,v,x+w-8,y,W.LINE-4,full) end
+ ui.hit(x,y,w,W.LINE-3,function() if not on then W.change(row.apply,T(row.race and "talent.raceTaken" or "talent.taken",row.name)) end end,row.name..(row.text~="" and "\n"..row.text or "")..(row.code~="" and "\n"..row.code or "")..(v and not on and "\n"..W.explain(v) or ""))
 end
 function R.draw(ui,X,Y,w,h)
  local list=rows()
  local y=Y+h-32
- F.button(ui,X,y,130,30,T(R.models and "talent.trees" or "talent.models"),function() R.models=not R.models or nil end,R.models and "red" or "dark",T("talent.modelsTip"),13)
- F.button(ui,X+136,y,130,30,T("talent.back"),function() W.change(function(b) b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options);auto(b);b.needsTalents=S.live.unreadable end) end,"dark",T("talent.backTip"),13)
- F.button(ui,X+272,y,92,30,T("talent.clear"),function() W.change(function(b) b.talents={};auto(b) end) end,"dark",nil,13)
+ local listed=R.models or R.races
+ F.button(ui,X,y,112,30,T(R.models and "talent.trees" or "talent.models"),function() R.models,R.races,R.first=not R.models or nil,nil,1 end,R.models and "red" or "dark",T("talent.modelsTip"),13)
+ F.button(ui,X+118,y,72,30,T("talent.race"),function() R.races,R.models,R.first=not R.races or nil,nil,1 end,R.races and "red" or "dark",T("talent.raceTip",R.people(S.sheet.race)),13)
+ F.button(ui,X+196,y,102,30,T("talent.back"),function() W.change(function(b) b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options);auto(b);b.needsTalents=S.live.unreadable end) end,"dark",T("talent.backTip"),13)
+ F.button(ui,X+304,y,64,30,T("talent.clear"),function() W.change(function(b) b.talents={};auto(b) end) end,"dark",nil,13)
  local spent=M.points(S.sheet.talents)
+ -- One point a level from the tenth on: a leveling character prepares its last tree.
+ local owned=math.max(0,S.live.level-9)
  F.text(ui,X+374,y,96,30,T("talent.spent",spent,MAX),spent==MAX and F.ink or F.tone.same,13,"CENTER")
+ ui.hit(X+374,y,96,30,nil,T(owned<MAX and "talent.owned" or "talent.how",S.live.level,owned))
  code(ui,X+474,y,w-500)
- if R.models then
+ if listed then
   local sorted={}
   for _,row in ipairs(list) do if not row.error then sorted[#sorted+1]=row end end
   table.sort(sorted,function(a,b)
@@ -175,7 +197,7 @@ function R.draw(ui,X,Y,w,h)
    return a.key<b.key
   end)
   R.shown=sorted
-  F.text(ui,X+4,Y,w-8,26,T("talent.modelsNote"),F.dim,13)
+  F.text(ui,X+4,Y,w-8,26,T(R.races and "talent.racesNote" or "talent.modelsNote"),F.dim,13)
   W.window(ui,R,sorted,X,Y+30,w,h-70,function(...) line(ui,...) end)
  else
   R.shown=list

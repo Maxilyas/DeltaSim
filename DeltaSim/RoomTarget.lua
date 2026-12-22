@@ -2,7 +2,7 @@
 -- choice of the rotation shows what it brings in this very fight.
 local S,M=DeltaSim,DeltaSimProfiles
 local F,T,B,W,X=S.native,S.text,S.bench,S.workshop,S.encounter
-local R={first=1}
+local R={first=1,needs="fights"}
 W.rooms.target=R
 local LEFT=384
 
@@ -196,8 +196,8 @@ local function pets(ui,X0,Y,w,h)
   return a.name<b.name
  end)
  R.shown=list
- W.window(ui,R,list,X0,Y+36,w,h-36,function(q,row,x,y,wide,full)
-  local v=row.value
+ W.window(ui,R,list,X0,Y+36,w,h-36,function(row,x,y,wide,full)
+  local q,v=ui,row.value
   local on=v and v.same
   if on then F.well(q,x,y,wide,W.LINE-3,true) end
   F.stretch(q,"skin4","rim",x+5,y+3,37,37,"7E9ED6");q.icon(x+8,y+6,31,{icon=row.pet~="PetNone" and "Ability_Hunter_Pet_"..row.pet or nil},row.pet=="PetNone" and 415370 or nil)

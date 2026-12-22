@@ -105,12 +105,19 @@ local function run(jobs,n)
  B.holding=nil
  return res
 end
+-- A limit that both sides share does not blur their difference. One that belongs to a single side does.
+local function limit(a,b)
+ local seen={}
+ for _,w in ipairs(a) do seen[w]=true end
+ for _,w in ipairs(b) do if not seen[w] then return w end;seen[w]=nil end
+ return (next(seen))
+end
 local function measure(row,n)
  local ref,p=profiles(row)
  if not ref then row.error=p;return end
  local res=run({ref,p},n)
  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
- finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=p.warnings[1] or ref.warnings[1]})
+ finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=limit(ref.warnings,p.warnings)})
 end
 local function open(row,n) return not row.error and not row.fixed and (not row.value or row.value.n<n) end
 local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5 end

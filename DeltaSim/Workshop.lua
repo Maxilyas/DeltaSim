@@ -7,9 +7,18 @@ S.workshop=W
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 -- Is this page on screen?
 function W.open() return S.essential and S.essential.page==5 and S.display.shown()=="essential" and S.frame and S.frame:IsShown() or false end
-local function here() local room=W.rooms[W.room];return room end
+local function here() return W.rooms[W.room] end
+-- A buff or a target means nothing to a sum of points, nor below level 60 where nothing is
+-- simulated. room.needs says so: "fights", "sixty", "simulation".
+function W.useful(key)
+ local room=W.rooms[key]
+ if not room then return false end
+ local sixty=S.live and S.live.level==60
+ if room.needs=="fights" then return sixty and not S.ep elseif room.needs=="sixty" then return sixty elseif room.needs=="simulation" then return not S.ep end
+ return true
+end
 function W.enter(room)
- local next=room and W.rooms[room] and room or W.room
+ local next=room and W.useful(room) and room or W.useful(W.room) and W.room or "pieces"
  if W.inside and next~=W.room then W.leave() end
  W.room=next
  if not W.inside then W.inside=true;if here() and here().enter then here().enter() end end
@@ -150,10 +159,11 @@ end
 
 -- ---- the page
 function W.model(v)
+ if not W.useful(W.room) then W.enter("pieces") end
  v.title=T("page.work")
  local names={}
  for i,key in ipairs(W.order) do
-  if W.rooms[key] then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() W.enter(key) end} end
+  if W.useful(key) then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() W.enter(key) end} end
  end
  v.rooms=names
  v.sub=S.message or T("room."..W.room.."Tip")

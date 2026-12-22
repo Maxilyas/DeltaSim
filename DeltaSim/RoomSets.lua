@@ -2,7 +2,7 @@
 -- and outfits that come from elsewhere or go there. Always under the same preparation and fight.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,T,B,W,D,O,P,L,X=S.native,S.text,S.bench,S.workshop,S.describe,S.outfit,S.planner,S.loot,S.exchange
-local R={view="list",models=false,first=1,line=1}
+local R={view="list",models=false,first=1,line=1,needs="sixty"}
 W.rooms.sets=R
 local parts={"gear","ench","suffix","talents","options"}
 local views={"list","best","trade"}
@@ -101,7 +101,7 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+12,y+2,w-160,22,F.fit(row.name,14,w-160),row.worn and F.gold or row.trial and "9FD8FF" or F.ink,14)
  F.text(ui,x+12,y+23,w-160,18,F.fit(summary(row),12,w-160),F.dim,12)
  if row.worn then F.text(ui,x+w-110,y,100,W.LINE-4,T("sets.reference"),F.dim,12,"RIGHT")
- elseif not row.error then W.value(ui,row.value,x+w-8,y,W.LINE-4,full,60) end
+ elseif not row.error and not B.blocked then W.value(ui,row.value,x+w-8,y,W.LINE-4,full,60) end
  ui.hit(x,y,w,W.LINE-3,function() R.key,R.line,R.sure=row.key,1,nil end,row.name.."\n"..summary(row)..(row.value and not row.worn and "\n"..W.explain(row.value) or ""))
 end
 -- What the chosen outfit changes, place by place.
@@ -112,7 +112,7 @@ local function detail(ui,row,X0,Y,w,h)
  local y=Y+34
  if row.worn then F.text(ui,X0+14,y,w-28,60,T("sets.wornHow"),F.dim,13,nil,3);return end
  -- Does it hold elsewhere?
- if row.places and not S.ep then
+ if row.places and not S.ep and not B.blocked then
   local wide=(w-28)/3
   for j,q in ipairs(row.places) do
    local v=q.value
@@ -287,7 +287,6 @@ end
 function R.enter() R.view="list" end
 function R.leave() if P.running and P.mode==6 then P.stop() end end
 function R.draw(ui,X0,Y,w,h)
- local shown=S.ep and 2 or 3
  local wide=170
  local n=0
  for _,key in ipairs(views) do

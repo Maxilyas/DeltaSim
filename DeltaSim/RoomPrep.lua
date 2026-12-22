@@ -2,7 +2,7 @@
 -- Everything is measured against its absence, so that two potions can be read side by side.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,T,B,W,D=S.native,S.text,S.bench,S.workshop,S.describe
-local R={part="group",kind="all",query="",first=1}
+local R={part="group",kind="all",query="",first=1,needs="fights"}
 W.rooms.prep=R
 local parts={"group","drink","enemy"}
 local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,7}}
