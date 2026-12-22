@@ -195,7 +195,7 @@ local function onItem(t,data)
  if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
-  if I.has(v.id) then t:AddLine("|cffffd27aFavori DeltaSim|r",1,1,1,false) end
+  if I.has(v.id) then t:AddLine("|cffffd27a"..S.text("wish.tip").."|r",1,1,1,false) end
   return
  end
  if v.info.suffix and not v.suffix then
