@@ -831,7 +831,9 @@ assert(#heard==3 and S.dock.active());assert(key("C")=="game" and not CharacterF
 DeltaSimDB.docked=false;dsim();assert(not S.dock.active() and S.frame:IsShown());assert(key("W")=="game")
 player();assert(key("ESCAPE")=="game" and not S.frame:IsShown() and not CharacterFrame:IsShown());DeltaSimDB.docked=nil
 -- Alt+Z hides everything: the character window did not close.
-open();UIParent:Hide();assert(CharacterFrame:IsShown() and S.frame:IsShown());UIParent:Show();CloseAllWindows();assert(not S.frame:IsShown())
+open();UIParent:Hide();assert(CharacterFrame:IsShown() and S.frame:IsShown());UIParent:Show();settle();assert(S.dock.active() and S.frame:IsVisible());placed("back from Alt+Z")
+CloseAllWindows();assert(not S.frame:IsShown() and not S.dock.active())
+open();UIParent:Hide();CloseAllWindows();UIParent:Show();assert(not S.frame:IsShown());open();placed("closed under Alt+Z")
 -- Nothing of ours runs or listens once the window is closed.
 open();S.frame:Hide()
 for _,f in ipairs(mockFrames) do

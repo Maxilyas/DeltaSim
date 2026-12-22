@@ -215,7 +215,9 @@ local function create(k,f)
    if self.commit and self.initial~=self:GetText() and not S.drawing then self.commit(self:GetText()); S.Draw() end
   end)
   e:SetScript("OnTextChanged",function(self,user)
-   if self.update and user and not S.drawing then self.update(self:GetText());S.Draw() end
+   -- Applied at each letter: nothing is left to do when the focus goes. The client takes it at the press of a mouse
+   -- button, before the click: a list that went back to its top then would be clicked on another line.
+   if self.update and user and not S.drawing then self.initial=self:GetText();self.update(self.initial);S.Draw() end
   end)
   return e
  end
@@ -226,12 +228,15 @@ local function create(k,f)
  b:SetScript("OnEnter",tooltip)
  b:SetScript("OnLeave",leaveTip)
  b:SetScript("OnHide",leaveTip)
+ -- New numbers can put another line under the mouse before the button is released: the one that was pressed answers.
+ b:SetScript("OnMouseDown",function(self) self.pressed=self.action end)
  b:SetScript("OnClick",function(self,button)
   if self.itemID and IsModifiedClick and IsModifiedClick() and C_Item and C_Item.GetItemInfo and HandleModifiedItemClick then
    local _,link=C_Item.GetItemInfo(self.itemID)
    if (self.link or link) and HandleModifiedItemClick(self.link or link) then return end
   end
-  local fn=self.action
+  local fn=self.pressed or self.action
+  self.pressed=nil
   for _,e in ipairs(pools.input or {}) do if e:HasFocus() then e:ClearFocus() end end
   closeTip()
   if fn then fn(button);S.Draw() end
@@ -343,9 +348,12 @@ function S.open()
   f:SetScript("OnDragStart",function(self) if not S.dock.active() then self.moved=true;self:StartMoving() end end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
-  f:SetScript("OnHide",function() closeTip();S.planner.stop();S.dock.detach() end)
+  -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
+  f:SetScript("OnHide",function(self) closeTip();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
+ -- Closed while the interface was hidden, it sent no OnHide.
+ if not S.frame:IsShown() then S.dock.detach() end
  S.dock.attach()
  S.frame:Show();S.Draw()
 end

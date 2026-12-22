@@ -110,6 +110,26 @@ for _,aspect in ipairs({"enchant","stone","poison"}) do
  assert(n>=7,aspect.." "..n)
 end
 C_Item=nil;C_Spell=nil
+-- Words typed, the list scrolled, then a click on a line. The client takes the focus at the press of the button, before the
+-- click (Blizzard_Game/Mainline/EventImplementation.lua): the line under the mouse stays the one that was read.
+do
+ S.essential.lab("pieces");R.pick(16,"item");R.query="";S.Draw();settle()
+ local box;for _,f in ipairs(mockFrames) do if f.kind=="EditBox" and f.shown and f.field=="pieces" then box=f end end
+ box.focus=true;box:SetText("a");box.scripts.OnTextChanged(box,true)
+ assert(R.query=="a" and #R.shown>20);R.first=6;S.Draw()
+ local target=R.shown[7]
+ local f=button(function(f) return f.itemID==target.id and f.slot==16 and f.x>650 end,"row "..target.id)
+ box.focus=false;box.scripts.OnEditFocusLost(box)
+ assert(R.first==6 and f.itemID==target.id and R.query=="a","the click would choose another piece")
+ -- Escape leaves the words that were already applied. What waits for a confirmation is still taken at the end.
+ box.focus=true;box.scripts.OnEscapePressed(box);assert(R.query=="a" and box:GetText()=="a")
+ -- A list sorted again between the press and the release: the piece that was pressed is the one that is tried.
+ local worn,other=S.sheet.gear[16],R.shown[8]
+ f=button(function(f) return f.itemID==target.id and f.slot==16 and f.x>650 end,"row "..target.id)
+ f.scripts.OnMouseDown(f,"LeftButton");R.first=5;S.Draw();assert(f.itemID~=target.id)
+ f.scripts.OnClick(f,"LeftButton");assert(S.sheet.gear[16]==target.id and target.id~=worn);W.undo();S.stop()
+ R.query="";S.Draw();settle()
+end
 
 -- The known builds on this very equipment: from the best to the worst, each one like a direct simulation.
 W.enter("talents")
