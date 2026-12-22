@@ -1,13 +1,14 @@
-"""Convert the pinned WoWSims database and rogue presets into standalone Lua 5.1."""
+"""Convert the pinned WoWSims database and rogue presets into standalone Lua 5.1: consumables, buffs, set bonuses and
+effects of the engine. The equipment of the nine classes is written by tools/gear.py."""
 from pathlib import Path
-import json,re,subprocess,sys
-import areas
+import json,re,sys
 from eol import write
+from gear import enchants,revision,wears
 root=Path(__file__).resolve().parents[1]
 src=root/'.ref/forever'
 dest=root/'DeltaSim'
 spec=src/'ui/specs/rogue/dps'
-rev=subprocess.check_output(['git','-C',str(src),'rev-parse','HEAD'],text=True).strip()
+rev=revision()
 def read(p): return json.loads(p.read_text(encoding="utf-8"))
 def lua(x):
     if isinstance(x,dict):
@@ -41,14 +42,8 @@ output('Presets.lua',['DeltaSimPresets = {']+[lua(p)+',' for p in presets]+['}',
 
 def rogue(i):
     return not i.get('classAllowlist') or 4 in i['classAllowlist']
-def fits(i):
-    if not rogue(i) or not i.get('type') or i.get('reqLvl',0)>60 or i.get('armorType',0)>2:return False
-    if i['type']==13:return i.get('weaponType') in (1,2,3,4,5,9) and i.get('handType') in (1,2,3)
-    if i['type']==14:return i.get('rangedWeaponType') in (1,2,3,4)
-    return True
-items=[i for i in db['items'] if fits(i)]
-setNames={i['setId']:i['setName'] for i in items if i.get('setId')}
-sets=sorted(setNames)
+items=[i for i in db['items'] if wears(i,'ROGUE')]
+sets=sorted({i['setId'] for i in items if i.get('setId')})
 (src/'setids.json').write_text(json.dumps(sets))
 
 
@@ -81,8 +76,7 @@ for sid in sets:
             add=delta(v,prev)
             if add:bonuses.setdefault(sid,{})[n]=add
             prev=v
-catalog=['DeltaSimCatalog = {','items = {']
-weapons={1:'Axe',2:'Dagger',3:'Fist',4:'Mace',5:'OffHand',9:'Sword'}
+catalog=['DeltaSimCatalog = {','consumes = {']
 def unit(e):
     data=e['unitStats']
     return stats(data.get('stats',[]),data.get('pseudoStats',[]))
@@ -93,25 +87,6 @@ def mobstats(a):
             st=out.setdefault(n,{})
             for k,v in unit(e).items():st[k]=st.get(k,0)+v
     return out or None
-for i in items:
-    a=i['scalingOptions']['0']
-    row=dict(name=i['name'],kind=i['type'],ilvl=a.get('ilvl'),q=i['quality'],phase=i['phase'],icon=i.get('icon'),stats=stats(a.get('stats',{}),i.get('pseudoStats',[])),
-        wt=weapons.get(i.get('weaponType')),hand=i.get('handType'),ranged=i.get('rangedWeaponType'),speed=i.get('weaponSpeed'),
-        low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),set=i.get('setId'),unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),
-        faction=i.get('factionRestriction'),effects=any('Stealth' not in e.get('buffName','') for e in i.get('itemEffects',[])),skills={s['skill']:s['value'] for s in a.get('weaponSkills',[])} or None,
-        suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None,mobs=mobstats(a),areas=areas.stats(a))
-    reduced=a.get('reducedCasterWeaponDamage')
-    if reduced:row['reduced']=reduced
-    catalog.append(f"[{i['id']}]="+lua(row)+',')
-catalog+=['},','enchants = {']
-enchants=[i for i in db['enchants'] if rogue(i) and 'Enchant 2H Weapon' not in i['name'] and i.get('enchantType',0) not in [1,2,4]]
-for i in enchants:
-    catalog.append(lua(dict(id=i['effectId'],name=i['name'],types=[i['type']]+i.get('extraTypes',[]),stats=unit(i),apply=i['applySpellIds'][0],product=i.get('itemId') if not i['name'].startswith('Enchant ') else None,phase=i['phase'],
-        flat=i.get('weaponDamage'),off=i.get('enchantType')==5,proc=i.get('procKind'),icon=i.get('icon'),spell=i['spellId']))+',')
-catalog+=['},','suffixes = {']
-for i in db['randomSuffixes']:
-    catalog.append(f"[{i['id']}]="+lua(dict(name=i['name'],stats=stats(i['unitStats']['stats']),extra=stats([],i['unitStats'].get('pseudoStats',[])),caster=i.get('reducedCasterDps')))+',')
-catalog+=['},','consumes = {']
 consumes=[i for i in db['consumables'] if rogue(i) and i.get('lvl',0)<=60]
 spellText=(src/'sim/core/spelldata/spells_auto_gen.go').read_text(encoding="utf-8")
 spells={int(k):v for k,v in re.findall(r'^\t\{ID: (\d+), Name: (.*?)(?=^\t\{ID: |\Z)',spellText,re.M|re.S)}
@@ -136,7 +111,7 @@ for i in consumes:
     properties=unit(tmp) if 'unitStats' in tmp else unit(i)
     if i['id']==18262:properties={'crit':2}
     catalog.append(f"[{i['id']}]="+lua(dict(name=i['name'],kind=i.get('type',0),icon=consumableIcons.get(i['id']),stats=properties,**consumeData(i),flat=tmp.get('weaponDamage'),group=i.get('groupKey'),effect=tmp.get('effectId'),mask=i.get('weaponSubclassMask'),mobs=mobstats(i),zone=[dict(zoneIds=z['zoneIds'],stats=unit(z)) for z in i.get('zoneStats',[])] or None))+',')
-catalog+=['},','buffs = '+lua(buffs)+',','sets = '+lua(bonuses)+',','setNames = '+lua({sid:setNames[sid] for sid in sets})+',','}']
+catalog+=['},','buffs = '+lua(buffs)+',','sets = '+lua(bonuses)+',','}']
 # Expand the prototype with single-target effects where both the rate and spell damage are available.
 # Skip unknown proc rates, ranged-only weapons and target debuffs.
 for item in items:
@@ -179,9 +154,10 @@ raw=(dest/'Items.lua').read_text(encoding="utf-8")+'\n'+'\n'.join(catalog)
 ids=set(map(int,re.findall(r'\bspell\s*=\s*(\d+)',raw)))
 ids.update(map(int,re.findall(r'\d+', (dest/'Data.lua').read_text(encoding='utf-8'))))
 ids.update([8512,8227,435467])
+ids.update(e['spell'] for who,e in enchants() if 'ROGUE' in who)
 catalog.append('DeltaSimSpellIcons = '+lua({x['id']:x.get('icon') for x in db['spellIcons'] if x['id'] in ids}))
 output('Catalog.lua',catalog)
-print(len(items),'items',len(enchants),'enchants',len(consumes),'consumes',len(buffs),'buffs',len(bonuses),'static sets')
+print(len(consumes),'consumes',len(buffs),'buffs',len(bonuses),'static sets')
 
 
 # The rotation is compiled by its own script.

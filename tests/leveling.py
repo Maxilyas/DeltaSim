@@ -581,7 +581,7 @@ start();settle();assert(H.now);S.toggleMode(true);settle();assert(not H.now);for
     vm=session(55)
     vm.execute(SIXTY+'''
 DeltaSimDB={duration=15,durationVariation=0,talentString="0053-32"}
-for id,i in pairs(DeltaSimLeveling) do if i.for_%2==1 and i.kind==7 and not i.suffix then gloves=id elseif i.for_%2==1 and i.kind==5 and not i.suffix and not chest then chest=id end end
+DeltaSimArmory.extend();for id,i in pairs(DeltaSimCatalog.items) do if i.leveling and i.kind==7 and not i.suffix then gloves=id elseif i.leveling and i.kind==5 and not i.suffix and not chest then chest=id end end
 worn[10],enchant[10]=gloves,nil;mockBags[0]={mockItem(720),mockItem(17068),mockItem(chest)}
 start();settle()
 local by={};for _,i in ipairs(L.bags) do by[i.id]=V.current(i) end

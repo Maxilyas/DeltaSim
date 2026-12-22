@@ -14,7 +14,7 @@ def luck(*case):
     return 12345+zlib.crc32("/".join(map(str,case)).encode())%900000
 def runtime():
     l=LuaRuntime(unpack_returned_tuples=True)
-    for f in ('Data','Items','Catalog','Areas','Presets','Character','Profiles','Rotation','Engine','Abilities','Extras'):
+    for f in ('Data','Items','Catalog','Sources','Areas','Presets','Gear','Armory','Character','Profiles','Rotation','Engine','Abilities','Extras'):
         path=root/'DeltaSim'/(f+'.lua')
         if path.exists():l.execute(path.read_text(encoding='utf8'),name=f)
     return l

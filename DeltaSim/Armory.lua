@@ -1,0 +1,91 @@
+-- The equipment of the class that is playing, out of the single table of Gear.lua. The texts of that class are
+-- compiled and everything else is let go: the other rows never become tables. Measured in docs/CLASSES.md.
+local gear=DeltaSimGear
+DeltaSimGear=nil
+DeltaSimCatalog=DeltaSimCatalog or {}
+DeltaSimSources=DeltaSimSources or {}
+local db,sources=DeltaSimCatalog,DeltaSimSources
+-- The independent reference harness loads the Rogue without the registry.
+local class=DeltaSimClasses and DeltaSimClasses.active
+local key=class and class.key or not DeltaSimClasses and "ROGUE" or nil
+local A={}
+DeltaSimArmory=A
+-- Required level, mail (3) or plate (4), and printed armor of each piece. Nil when the reference does not say.
+DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor={},{},{}
+db.items,db.enchants,db.suffixes,db.setNames,db.setSteps={},{},{},{},{}
+sources.items,sources.costs,sources.phase={},{},{}
+if not key then return end
+
+-- ---- what each engine reads. These three classes keep the numbers they always had, not one more: a new column would
+-- change the lists and the comparisons that their tests hold still. A class without a line here keeps everything.
+local function words(text) local t={};for word in text:gmatch("%S+") do t[word]=true end return t end
+local rates=" hit sh crit sc speed exp"
+local mana="str agi sta int sp holy pierce spi ap rap hr cr haste arp er mp5 holyHit rspeed rhit rcrit"..rates
+local kept=({ROGUE=words("str agi sta int sp fire nature pierce ap hr cr haste arp er hp phys"..rates),HUNTER=words(mana),PALADIN=words(mana)})[key]
+-- Their pieces known below level 60 only also carry these.
+local low=kept and key~="ROGUE" and words(mana.." fire nature hp phys") or kept
+local function trim(stats,keep) for k in pairs(stats) do if not keep[k] then stats[k]=nil end end end
+local function fit(rows,keep)
+ for _,i in pairs(rows) do
+  trim(i.stats,keep)
+  for _,stats in pairs(i.mobs or {}) do trim(stats,keep) end
+  for _,stats in pairs(i.areas or {}) do stats.heal=nil end
+  -- To the Rogue, a piece whose numbers say everything has no effect left to describe.
+  if key=="ROGUE" then i.effects,i.special,i.petBonus=i.effects and not i.stated or nil,nil,nil end
+  i.stated=nil
+ end
+end
+
+-- ---- pieces
+local open="local i,l,h,a,w,p,s=...\n"
+local function compile(rows,text) assert(loadstring(open..text,"Gear.lua"))(rows,DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor,sources.items,gear.places,gear.suffixes) end
+local waiting={}
+for _,part in ipairs(gear.parts) do
+ if part[1]:find(key,1,true) then
+  if part.early then waiting[#waiting+1]=part[2] else compile(db.items,part[2]) end
+ end
+end
+if kept then fit(db.items,kept) end
+-- Starting gear, white pieces and random greens. They join the catalogue when the character needs them (Facts.lua).
+DeltaSimLeveling=waiting
+local early
+function A.extend()
+ if early or not DeltaSimLeveling then return end
+ early={}
+ for _,text in ipairs(DeltaSimLeveling) do compile(early,text) end
+ if low then fit(early,low) end
+ for id,i in pairs(early) do db.items[id]=i end
+ DeltaSimLeveling,gear=nil,nil
+end
+-- What had joined leaves again: true when something did. The texts go too: nobody comes back from level 60.
+function A.shrink()
+ local joined=early~=nil
+ for id in pairs(early or {}) do
+  db.items[id],sources.items[id],DeltaSimLevels[id],DeltaSimHeavyArmor[id],DeltaSimArmor[id]=nil,nil,nil,nil,nil
+ end
+ early,DeltaSimLeveling,gear=nil,nil,nil
+ return joined
+end
+
+-- ---- enchants, suffixes and sets
+for _,row in ipairs(gear.enchants) do
+ if row[1]:find(key,1,true) then
+  local e=row[2]
+  if kept then trim(e.stats,kept) end
+  -- The Rogue has one hand for objects and no shield, staff or two-handed weapon: one word is enough.
+  if key=="ROGUE" then e.off,e.rule=e.rule==5 or nil,nil end
+  db.enchants[#db.enchants+1]=e
+  sources.phase[e.apply]=e.phase
+  -- A kit or a scope costs itself. The reagents of an enchant are read from the client in game (Insights.lua).
+  if e.product and (e.name:find("Armor Kit",1,true) or e.name:find("Scope",1,true)) then sources.costs[e.apply]={e.product,1} end
+ end
+end
+for id,s in pairs(gear.random) do
+ if kept then trim(s.stats,kept);trim(s.extra,kept) end
+ db.suffixes[id]=s
+end
+for _,i in pairs(db.items) do
+ local set=i.set and gear.sets[i.set]
+ if set then db.setNames[i.set],db.setSteps[i.set]=set[1],set[2] end
+end
+gear.parts,gear.enchants,gear.random,gear.sets=nil,nil,nil,nil

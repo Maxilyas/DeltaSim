@@ -5,37 +5,18 @@ local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local T=S.text
 local F={}
 S.facts=F
--- Equipment below the class catalogs (Leveling.lua) joins them under level 60 only, so the
--- level-60 lists, searches and simulations never see it. One bit per class, as in tools/levels.py.
-local bit=({ROGUE=1,HUNTER=2,PALADIN=4})[S.class and S.class.key]
--- The Rogue catalog does not keep these numbers. Both sides of a comparison must agree.
-local dropped=S.class and S.class.key=="ROGUE" and {"spi","mp5","rap","holy"} or {}
-local installed
+-- Starting gear, white pieces and random greens (Armory.lua) join the catalogue under level 60 only, so the
+-- level-60 lists, searches and simulations never see them.
 function F.sync(level)
- if not bit then return end
- local sources=DeltaSimSources.items
- if level and level>0 and level<60 and not installed and DeltaSimLeveling then
-  installed={}
-  for id,i in pairs(DeltaSimLeveling) do
-   if math.floor(i.for_/bit)%2==1 and not db.items[id] then
-    for _,k in ipairs(dropped) do i.stats[k]=nil end
-    i.leveling=true
-    db.items[id]=i;installed[#installed+1]=id
-    if i.src and not sources[id] then sources[id]=i.src end
-   end
+ if not S.class then return end
+ if level and level>0 and level<60 then DeltaSimArmory.extend()
+ elseif level and level>=60 and DeltaSimArmory.shrink() then
+  -- Listed bags and loot can hold one of these items. They leave with their catalog row.
+  local L=S.loot
+  for _,name in ipairs({"bags","bank","recent"}) do
+   for j=#L[name],1,-1 do if L[name][j].info.leveling then table.remove(L[name],j) end end
   end
- elseif level and level>=60 then
-  if installed then
-   for _,id in ipairs(installed) do db.items[id]=nil;sources[id]=nil end
-   installed=nil
-   -- Listed bags and loot can hold one of these items. They leave with their catalog row.
-   local L=S.loot
-   for _,name in ipairs({"bags","bank","recent"}) do
-    for j=#L[name],1,-1 do if L[name][j].info.leveling then table.remove(L[name],j) end end
-   end
-   if L.pick and L.pick.info.leveling then L.pick=nil end
-  end
-  DeltaSimLeveling=nil
+  if L.pick and L.pick.info.leveling then L.pick=nil end
  end
 end
 -- Display order. Weapon speed and type are shown but carry no better or worse.

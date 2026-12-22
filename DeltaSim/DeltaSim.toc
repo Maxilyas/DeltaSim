@@ -16,8 +16,6 @@ Classes.lua
 Data.lua
 Items.lua
 Catalog.lua
-Levels.lua
-Leveling.lua
 Sources.lua
 Areas.lua
 Release.lua
@@ -25,6 +23,8 @@ Proof.lua
 Presets.lua
 Hunter.lua
 Paladin.lua
+Gear.lua
+Armory.lua
 Character.lua
 Profiles.lua
 Rotation.lua

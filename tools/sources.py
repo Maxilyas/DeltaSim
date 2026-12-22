@@ -1,20 +1,9 @@
-"""Build the small source index used by the in-game planner. Run after generate.py."""
-import json,re,sys
-from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
-from check import runtime
-from source_rows import db,where,lua,zones,npcs as names,factions
+"""Zones, creatures, factions and bosses, for the pages that name a place. Run after generate.py. The sources of each piece
+are in Gear.lua (tools/gear.py)."""
+from source_rows import db,lua,zones,npcs as names,factions
 from eol import write
-catalog=runtime().globals().DeltaSimCatalog
-items=set(catalog['items'].keys())
 out=['-- Source metadata from the WoWSims Forever revision used by Catalog.lua. See tools/sources.py.',
-     'DeltaSimSources={zones='+lua({k:z['name'] for k,z in zones.items()})+',','items={']
-count=0
-for i in db["items"]:
-    if i["id"] not in items:continue
-    rows=where(i)
-    if rows:out.append("["+str(i["id"])+"]="+lua(rows)+",");count+=1
-out.append('},')
+     'DeltaSimSources={zones='+lua({k:z['name'] for k,z in zones.items()})+',']
 bosses={}
 for enc in db['encounters']:
     if enc['path'].startswith('Default/'):continue
@@ -34,10 +23,6 @@ for i in db['items']:
 out.append('npcs='+lua(dict(sorted(npcs.items())))+',')
 out.append('factions='+lua(dict(sorted(reps.items())))+',')
 out.append('kind='+lua({k:z.get("instanceType",0) for k,z in zones.items() if z.get("instanceType") in [1,2]})+',')
-out.append('phases='+lua(sorted({i['phase'] for i in db['items'] if i['id'] in items}|{e.phase for e in catalog.enchants.values()}))+',')
-from source_rows import recipe_costs
-valid={(e.id,e.apply) for e in catalog.enchants.values()}
-costs,phases=recipe_costs(valid)
-out.extend(['costs='+lua(costs)+',','phase='+lua(phases),'}'])
+out.extend(['phases='+lua(sorted({i['phase'] for i in db['items']+db['enchants']}))+',','}'])
 write('DeltaSim/Sources.lua','\n'.join(out)+'\n')
-print(count,'items with sources,',len(costs),'kits and scopes,',len(bosses),'named bosses')
+print(len(zones),'zones,',len(npcs),'creatures,',len(bosses),'named bosses')
