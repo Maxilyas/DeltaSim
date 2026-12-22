@@ -204,7 +204,12 @@ local function dropped()
 end
 local function create(k,f)
  if skins[k] then return f:CreateTexture(nil,skins[k][1],nil,skins[k][2]) end
- if k=="model" then return newModel(f) end
+ if k=="model" then
+  -- The natural place to put a piece on: the character itself.
+  local m=newModel(f)
+  if m==doll then m:SetScript("OnReceiveDrag",dropped) end
+  return m
+ end
  if k=="edge" then return f:CreateTexture(nil,"BORDER",nil,3) end
  if k=="decal" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
  if k=="art" then return f:CreateTexture(nil,"BORDER") end
