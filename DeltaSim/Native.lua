@@ -66,7 +66,8 @@ end
 -- The same on several lines: words fill them one after the other, the last line is cut.
 function F.lay(text,size,w,lines)
  local out,line,n={},"",1
- for word in tostring(text):gmatch("%S+") do
+ -- The screen breaks lines the same way (Widgets.lua): a sign stays with its word.
+ for word in (tostring(text):gsub(" ([:;!?»%%])","\194\160%1")):gmatch("%S+") do
   word=F.fit(word,size,w)
   local trial=line=="" and word or line.." "..word
   if F.width(trial,size)>w then
@@ -75,7 +76,7 @@ function F.lay(text,size,w,lines)
   else line=trial end
  end
  out[#out+1]=line
- return table.concat(out," ")
+ return (table.concat(out," "):gsub("\194\160"," "))
 end
 -- What the frame of a window needs around its stone.
 F.out=8

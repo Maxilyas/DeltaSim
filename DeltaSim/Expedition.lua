@@ -225,9 +225,27 @@ end
 local function answer(ui,v,pick,X,Y,WI,HE)
  F.well(ui,X,Y,WI,HE)
  local r=pick and pick.focus
- if not r then
+ if not r and v.advice then
+  local a=v.advice
+  F.text(ui,X+20,Y+30,WI-40,26,T("advice.title"),ink,17,"CENTER")
+  F.text(ui,X+30,Y+60,WI-60,40,T("advice.text"),dim,13,"CENTER",2)
+  F.well(ui,X+14,Y+118,WI-28,176,true)
+  F.text(ui,X+28,Y+126,WI-56,22,M.slotNames[a.slot],gold,14)
+  if a.old.id then icon(ui,a.old,X+28,Y+154,44) else F.empty(ui,X+28,Y+154,44) end
+  F.text(ui,X+82,Y+154,WI-120,24,fit(name(a.old),14,WI-122),quality(ui,a.old),14)
+  F.text(ui,X+82,Y+178,WI-120,20,T(a.old.id and "advice.now" or "items.nothing"),dim,12)
+  if a.old.id then hover(ui,a.old,X+24,Y+150,WI-48,52,nil,M.slotNames[a.slot]).inventory=a.slot end
+  icon(ui,a,X+28,Y+230,44)
+  local wide=WI-120-(a.amount and 74 or 0)
+  F.text(ui,X+82,Y+230,wide,24,fit(name(a),14,wide),quality(ui,a),14)
+  F.text(ui,X+82,Y+254,wide,20,fit(a.from,12,wide),dim,12)
+  if a.amount then F.text(ui,X+WI-104,Y+230,76,44,a.amount,tone.up,22,"RIGHT") end
+  F.mark(ui,"up",X+50,Y+215,22)
+  hover(ui,a,X+24,Y+226,WI-48,52,a.open,a.from).slot=a.slot
+ elseif not r then
   F.mark(ui,"none",X+WI/2,Y+150,46)
-  F.text(ui,X+40,Y+190,WI-80,60,pick and pick.tip or v.empty or T("items.empty"),ink,15,"CENTER",3)
+  F.text(ui,X+40,Y+190,WI-80,60,pick and pick.tip or v.hint or v.empty or T("items.empty"),ink,15,"CENTER",3)
+  if not pick and v.progress then F.timer(ui,X+110,Y+262,WI-220,10,v.progress) end
  else
   local face,word=V.answer(r)
   local number=amount(r)
@@ -469,7 +487,7 @@ local function map(ui,v,X,Y)
   F.stretch(ui,"skin3","plate",X+148,Y+94,MAPW-296,96)
   F.text(ui,X+168,Y+100,MAPW-336,52,v.empty or "",ink,16,"CENTER",2)
   if m.idle and v.action then F.button(ui,X+MAPW/2-75,Y+148,150,34,v.action.label,v.action.run,"red",v.action.tip,15)
-  elseif not m.ready and not m.error then F.timer(ui,X+248,Y+164,MAPW-496,12,m.progress) end
+  elseif not m.ready and not m.error and not m.blocked then F.timer(ui,X+248,Y+164,MAPW-496,12,m.progress) end
   return
  end
  local at={}
@@ -559,7 +577,7 @@ local function chosen(ui,v,X,Y)
  local p=v.map.selected
  F.well(ui,X,Y,CHART,112,p~=nil)
  if not p then
-  F.text(ui,X+30,Y+20,CHART-60,70,v.map.ready and T("page.goalsBestText") or T("home.wait"),dim,14,"CENTER",3)
+  F.text(ui,X+30,Y+20,CHART-60,70,T(v.map.blocked and "page.goalsBlocked" or v.map.ready and "page.goalsBestText" or "home.wait"),dim,14,"CENTER",3)
   return
  end
  local text,color=tag(p)
