@@ -13,13 +13,16 @@ local asked={}
 local job,focus,dirty,scan,scanDelay,delay,context
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function enabled() return A.started and DeltaSimDB and DeltaSimDB.lootAuto end
-local awake=false
+-- calm: the pieces have their answer of today. What is left are fights for the level to come.
+local awake,calm=false,false
 local function wake()
- if not combat() then awake=true;frame:SetScript("OnUpdate",update) end
+ if not combat() then if not awake then calm=false end;awake=true;frame:SetScript("OnUpdate",update) end
 end
+-- From level 50 on, the same pieces also fight as if the character were level 60 (Companion.lua).
+local function ahead(item) return S.companion and S.companion.missing(item) or false end
 local function sleep() awake=false;frame:SetScript("OnUpdate",nil) end
 -- Nothing left to compare in the background.
-function A.idle() return not awake end
+function A.idle() return not awake or calm end
 local function redraw()
  if S.bags then S.bags.refresh() end
  if S.tracker then S.tracker.draw() end
@@ -27,7 +30,7 @@ local function redraw()
 end
 function A.cached(key) return enabled() and cache[key] or nil end
 function A.collect()
- if enabled() then dirty=true;wake() end
+ if enabled() then dirty=true;calm=false;wake() end
 end
 -- The engine has one random stream. A foreground action always takes precedence.
 -- A cancelled iteration is discarded and starts again from its own seed.
@@ -146,7 +149,7 @@ function A.refresh()
  if not enabled() or combat() then return end
  for t,w in pairs(watching) do
   local k=w.item.key
-  local r=cache[k] or (job and job.item.key==k and job.result.best and job.result)
+  local r=cache[k] or (job and not job.ahead and job.item.key==k and job.result.best and job.result)
   if not pcall(replace,t,w,r,false) then watching[t]=nil end
  end
 end
@@ -195,7 +198,7 @@ local function onItem(t,data)
  end
  local prior=watching[t]
  if prior and prior.item.key==v.key and current(t,prior) then return end
- local r=cache[v.key] or (job and job.item.key==v.key and job.result.best and job.result)
+ local r=cache[v.key] or (job and not job.ahead and job.item.key==v.key and job.result.best and job.result)
  local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={},texts=paintText(v,r)}
  for j,text in ipairs(w.texts) do
   w.index[j]=t:NumLines()+1
@@ -203,7 +206,7 @@ local function onItem(t,data)
   w.lines[j]=lineAt(t,w.index[j])
  end
  watching[t]=w
- if not cache[v.key] or needsPrecision(cache[v.key]) then
+ if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
   wake()
  end
@@ -224,7 +227,7 @@ local function inputs()
  local d=DeltaSimDB
  return {build=A.build,comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
-  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
+  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with
@@ -264,6 +267,7 @@ function A.keep()
 end
 local function rebuild()
  if not context then restoreMemo() end
+ if S.companion then S.companion.sync() end
  context=inputs()
  dirty=nil
  queue={};groups={};A.done=0
@@ -311,7 +315,19 @@ function A.publish(item,r)
  end
  notify(k,r)
 end
-local function start(v,refine)
+-- The answer for level 60 joins the one of today. It never replaces it.
+local function foresee(v,r)
+ S.companion.keep(v,r)
+ notify(v.key,cache[v.key])
+ if S.quests and S.quests.active then S.quests.draw() end
+end
+local function start(v,refine,later)
+ if later then
+  local r,jobs=S.companion.plan(v)
+  if not jobs or #jobs==1 then foresee(v,r);redraw();return end
+  job={item=v,result=r,profiles=jobs,n=24,ahead=true,advance=S.makeSeries(jobs,24,12)}
+  return
+ end
  local r,jobs=L.plan(v)
  if S.ep and jobs then S.ep.scoreLoot(r,jobs);jobs=nil end
  if not jobs or #jobs==1 then A.publish(v,r);redraw();return end
@@ -382,7 +398,7 @@ local function work(dt)
   local ok,valid=false,false
   if w then ok,valid=pcall(current,focus.t,w) end
   local saved=cache[focus.item.key]
-  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved)) then focus=nil
+  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved) and not ahead(focus.item)) then focus=nil
   else
    if saved and focus.refine~=needsPrecision(saved) then
     focus.refine=needsPrecision(saved);focus.delay=saved.n==200 and 1.5 or .65
@@ -393,24 +409,33 @@ local function work(dt)
   end
  end
  if planner.running and not focus then job=nil;return end
+ -- Below level 60 an answer takes no fight: it never waits behind those of the level to come.
+ if job and job.ahead and not focus then
+  for _,candidate in ipairs(queue) do if not cache[candidate.key] then start(candidate);return end end
+ end
  local wanted,owner
  if not focus then wanted,owner=wantedNow() end
  if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) then job=nil end
  if wanted and job and job.item.key~=wanted.item.key then job=nil end
  if not job then
   local v=focus and focus.item or wanted and wanted.item
+  local later=focus and cache[v.key] and ahead(v) or false
   if not v then
    for _,candidate in ipairs(queue) do if not cache[candidate.key] then v=candidate;break end end
   end
+  if not v and not scan and not scanDelay and not calm then
+   calm=true
+   if S.reminders then S.reminders.idle() end
+   -- The answer to that call can ask for another reading of the bags.
+   if dirty then return end
+  end
+  if not v and S.companion then v=S.companion.next(queue);later=v~=nil end
   if not v then
-   if not scan and not scanDelay then
-    sleep()
-    if S.reminders then S.reminders.idle() end
-   end
+   if not scan and not scanDelay then sleep() end
    return
   end
   if wanted and not cache[v.key] then asked[owner]=nil;return end
-  start(v,focus and focus.refine or wanted and wanted.n)
+  start(v,focus and focus.refine or wanted and wanted.n,later)
   if not job then return end
  end
  local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or 2)
@@ -432,12 +457,13 @@ local function work(dt)
     r.fast=true
    else
     job.n=60;job.advance=S.makeSeries(job.profiles,60,24,nil,true)
-    r.preview=true;notify(job.item.key,r)
+    r.preview=true;if not job.ahead then notify(job.item.key,r) end
     return
    end
   end
  end
- A.publish(job.item,job.result);job=nil
+ if job.ahead then foresee(job.item,job.result) else A.publish(job.item,job.result) end
+ job=nil
  redraw()
 end
 local function requestScan(afterLoad)
@@ -533,7 +559,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
   if id=="LSHIFT" or id=="RSHIFT" then A.refresh() end
   return
  end
- if event=="PLAYER_LOGOUT" then saveMemo();return end
+ if event=="PLAYER_LOGOUT" then saveMemo();if S.companion then S.companion.save() end;return end
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
   sleep();job=nil;focus=nil;asked={};scan=nil;watching={}

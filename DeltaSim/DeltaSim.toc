@@ -51,6 +51,7 @@ Goals.lua
 Outfit.lua
 Bench.lua
 Quests.lua
+Companion.lua
 Reminders.lua
 NativeAtlas.lua
 Native.lua

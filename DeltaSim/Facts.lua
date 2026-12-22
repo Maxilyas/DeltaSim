@@ -146,6 +146,7 @@ F.number=number
 function F.text(fact)
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.from),number(fact.to)) end
  if fact.key=="offHand" then return T("fact.offHand") end
+ if fact.key=="skill" then return T("fact.skill",fact.name,fact.rank,fact.max) end
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.from)),T("weapon."..tostring(fact.to))) end
  local text=number(fact.delta,true).." "..T("fact."..fact.key)
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
@@ -156,6 +157,7 @@ function F.cell(fact)
  local key="cell."..fact.key
  local text
  if fact.key=="weaponSpeed" then text=T(key,number(fact.from),number(fact.to))
+ elseif fact.key=="skill" then text=T(key,fact.name,fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
  else text=number(fact.delta,true).." "..(S.texts[key] or T("fact."..fact.key)) end
  return {text=text,tip=F.text(fact),tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
@@ -191,6 +193,73 @@ function F.dual()
  if ok and type(can)=="boolean" and not (issecretvalue and issecretvalue(can)) then return can end
  return nil
 end
+-- ---- weapon skills. The numbers are the lines of the client's own character sheet
+-- (Camelot/PaperDollFrameStats.lua, WEAPON_SUBCLASS_TO_SKILL_ID). Fist weapons share the line of bare
+-- hands there, so that line proves nothing about them.
+local BARE=162
+local schools={Sword={43,55},Axe={44,172},Mace={54,160},Dagger={173},Polearm={229},Staff={136},Fist={BARE}}
+local shots={45,226,46,176}
+local every={43,55,44,172,54,160,173,229,136,45,226,46,176,BARE}
+local function school(i)
+ if not i or not i.low then return end
+ if i.ranged then return shots[i.ranged] end
+ local pair=schools[i.wt]
+ return pair and (i.hand==4 and pair[2] or pair[1])
+end
+local lines={}
+local function plain(v) return type(v)=="number" and not (issecretvalue and issecretvalue(v)) end
+-- A line of the client: its table, false when this character has none, nil when it cannot be read.
+local function line(id)
+ if not id then return nil end
+ if lines[id]==nil then
+  local ask=type(C_SkillInfo)=="table" and C_SkillInfo.GetSkillLineInfoByID
+  if type(ask)~="function" then return nil end
+  local ok,info=pcall(ask,id)
+  if not ok or issecretvalue and issecretvalue(info) then return nil end
+  if info==nil then lines[id]=false
+  elseif type(info)~="table" or not plain(info.rank) or not plain(info.maxRank) then return nil
+  elseif info.rank<=0 then lines[id]=false
+  else
+   local name=info.name
+   if type(name)~="string" or issecretvalue and issecretvalue(name) or name=="" then return nil end
+   lines[id]={name=name,rank=info.rank,max=info.maxRank,skill=info.rank+(plain(info.modifier) and info.modifier or 0)}
+  end
+ end
+ return lines[id]
+end
+-- True when the character learned this type of weapon, false when the client shows its other weapon
+-- lines and not this one. Nil when it does not say.
+function F.trained(i)
+ local id=school(i)
+ if not id or id==BARE then return nil end
+ local own=line(id)
+ if own~=false then return own and true or nil end
+ for _,other in ipairs(every) do if other~=id and line(other) then return false end end
+end
+-- Changes with each point learned: the comparisons that show a rank have to be made again.
+function F.skills()
+ local t={}
+ for _,id in ipairs(every) do local own=line(id);if own then t[#t+1]=id..":"..own.skill.."/"..own.max end end
+ return table.concat(t," ")
+end
+-- What a weapon of another line changes at first. The client writes the rule in its Skills panel
+-- (Camelot/SkillsFrame.lua, GetHitDodgeParryChance and GetCriticalHitChance): each point below the
+-- defense of the target costs 0.04 of hit and 0.04 of critical strike. Compared to the weapon in the
+-- hand, or to a full skill when there is none. Under one percent it is written but does not count.
+local COST=.04
+local function schooling(list,old,new,slot)
+ local id=school(new)
+ local own=line(id)
+ if not own or school(old)==id then return end
+ local worn=line(school(old))
+ list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max}
+ local cost=((worn and worn.skill or 5*S.live.level)-own.skill)*COST
+ if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil} end
+ -- Both types are learned and their skills are compared: the type itself hides nothing more, except
+ -- for a Rogue between a dagger and another weapon, whose techniques change with it.
+ if old and not worn or S.class.key=="ROGUE" and slot==16 and old and (old.wt=="Dagger")~=(new.wt=="Dagger") then return end
+ for _,fact in ipairs(list) do if fact.key=="weaponType" and fact.slot==slot then fact.blocks=nil end end
+end
 -- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
 -- armor or weapon type. A "no" can also mean a level or an item still loading: never use it alone.
 function F.wearable(item)
@@ -222,10 +291,12 @@ function F.row(base,before,item,slot)
   row.list=F.diff(before,F.total(trial))
   -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
   if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end
+  if weapons[slot] then schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
   row.direction,row.open=F.direction(row.list)
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]
   if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
+  if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then row.untrained,row.direction,row.open=T("reason.untrained."..school(item.info)),nil,"untrained" end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
  end
  return row
@@ -238,8 +309,20 @@ function F.plan(base,item)
 end
 -- Ready before the first bag scan, which runs ahead of the first reading of the character.
 local events=CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:SetScript("OnEvent",function()
+events:RegisterEvent("PLAYER_ENTERING_WORLD");events:RegisterEvent("PLAYER_REGEN_ENABLED")
+pcall(events.RegisterEvent,events,"SKILL_LINES_CHANGED")
+local learned
+events:SetScript("OnEvent",function(_,event)
+ if event~="PLAYER_ENTERING_WORLD" then
+  -- A point of weapon skill, often won in the middle of a fight: read after it.
+  if event=="SKILL_LINES_CHANGED" then learned=true end
+  if learned and not InCombatLockdown() and not UnitAffectingCombat("player") then
+   learned=nil;lines={}
+   if F.available() and S.loot then S.loot.invalidate() end
+  end
+  return
+ end
+ lines={}
  local level=UnitLevel("player")
  if type(level)=="number" and not (issecretvalue and issecretvalue(level)) then F.sync(level) end
 end)

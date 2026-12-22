@@ -597,8 +597,17 @@ end
 local function allowed() return DeltaSimDB.goalsAuto~=false or G.asked or F.available() end
 function G.waiting() return not allowed() end
 function G.ask() G.asked=true;G.quiet=nil;G.wake() end
+-- Below level 60 the places are known in a few frames, without a fight: the card of a level and the
+-- entrance of a dungeon ask for them while the window is closed.
+local asking={}
 local function wanted()
- return S.frame and S.frame:IsShown() and S.essential and S.essential.watching() and S.live and S.sheet and not S.stale and not combat() and allowed()
+ if not S.live or not S.sheet or S.stale or combat() then return false end
+ return #asking>0 and F.available() or S.frame and S.frame:IsShown() and S.essential and S.essential.watching() and allowed()
+end
+local function reply()
+ local list=asking
+ asking={}
+ for _,fn in ipairs(list) do fn() end
 end
 local function signature()
  local bags=0
@@ -622,6 +631,12 @@ local function rest() G.awake=nil;worker:SetScript("OnUpdate",nil) end
 function G.preempt() G.running,G.holding,G.yielded=nil,nil,nil end
 function G.stop() G.preempt();rest() end
 local function tick()
+ if #asking>0 and not combat() and (not S.live or S.stale) then
+  if not S.read() then asking={};G.stop() end
+  return
+ end
+ -- Asked before the character was read, and it turns out to be of level 60.
+ if #asking>0 and not F.available() then reply() end
  if not wanted() then G.stop();return end
  -- A series in progress goes to its end. Between two, everything else comes first.
  if S.busy or S.planner.running or not G.holding and not (G.running and G.yielded) and not S.auto.idle() then return end
@@ -632,30 +647,75 @@ local function tick()
   G.checked=clock()
   if not S.same(G.sign,signature()) then G.preempt();launch() end
  end
- if G.quiet then rest();redraw(true);return end
+ if G.quiet then rest();redraw(true);reply();return end
  local work=G.work
  G.running=G.running or coroutine.create(function() analyse(work) end)
  G.deadline=clock()+(DeltaSimDB.budget or 5)
  local ok,why=coroutine.resume(G.running)
  if not ok then
   -- What is already measured stays readable. A new sheet or another place starts again.
-  G.error=tostring(why);G.quiet=true;G.stop();redraw(true);return
+  G.error=tostring(why);G.quiet=true;G.stop();redraw(true);reply();return
  end
- if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked=true,nil;G.stop();redraw(true) else redraw() end
+ if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked=true,nil;G.stop();redraw(true);reply() else redraw() end
 end
 -- Called after each drawing of a page that shows goals. Costs little when the answers are current.
 function G.wake()
- if G.awake or not wanted() then return end
- if G.quiet and S.same(G.sign,signature()) then return end
+ if G.awake or not wanted() and (#asking==0 or combat()) then return end
+ if wanted() and G.quiet and S.same(G.sign,signature()) then reply();return end
  G.awake,G.checked=true,nil;worker:SetScript("OnUpdate",tick)
 end
--- One sentence about the place the player just entered, from finished answers only.
+-- fn runs once, out of combat, when the places are those of the character as it is. False at level 60,
+-- where only the fights already done can answer.
+function G.survey(fn)
+ if S.live and not F.available() then return false end
+ asking[#asking+1]=fn
+ G.wake()
+ return true
+end
+-- The name of a quest in the language of the client, when it knows it.
+local function questName(src)
+ local ask=type(C_QuestLog)=="table" and C_QuestLog.GetTitleForQuestID
+ for _,id in ipairs(type(ask)=="function" and (type(src[5])=="table" and src[5] or {src[5]}) or {}) do
+  local ok,text=pcall(ask,id)
+  if ok and type(text)=="string" and plain(text) and text~="" then return text end
+ end
+ return src[3]
+end
+G.questName=questName
+-- The quests of a place that reward a useful piece, those still to accept first.
+function G.quests(p)
+ local list,seen={},{}
+ for _,row in ipairs(p.rows) do
+  local src=row.where[p.key]
+  if src[1]==5 and row.value and clear(row.value) then
+   local name=questName(src)
+   if not seen[name] then seen[name]=true;list[#list+1]={name=name,taken=G.accepted(src[5]),row=row} end
+  end
+ end
+ table.sort(list,function(a,b) if a.taken~=b.taken then return b.taken end return a.name<b.name end)
+ return list
+end
+-- What is left to win in the place the player just entered, from finished answers only, then its quests.
 function G.announce(here)
  if G.blocked then return end
  for _,p in ipairs(G.places) do
   if p.zone and here(p.zone) and p.best and not p.rough and #p.pieces>0 then
    local best=G.amount(p.best.value)
-   return T(#p.pieces>1 and "goal.heres" or "goal.here",#p.pieces,p.best.item.name..(best and " ("..best..")" or ""))
+   local text=T(#p.pieces>1 and "goal.heres" or "goal.here",#p.pieces,p.best.item.name..(best and " ("..best..")" or ""))
+   if G.facts then
+    -- Without a common number nothing is called the best: up to three names, those that fit now first.
+    local names={}
+    for pass=1,2 do for _,row in ipairs(p.pieces) do if (row.value.later or false)==(pass==2) then names[#names+1]=row.item.name end end end
+    local more=#names-3
+    for j=#names,4,-1 do names[j]=nil end
+    text=T(#p.pieces>1 and "goal.all" or "goal.here",#p.pieces,table.concat(names,", "))..(more>0 and " "..T(more>1 and "goal.mores" or "goal.more",more) or "")
+   end
+   local open,taken={},{}
+   for _,q in ipairs(G.quests(p)) do local list=q.taken and taken or open;list[#list+1]="« "..q.name.." »" end
+   local quests={}
+   if #open>0 then quests[1]=T(#open>1 and "goal.questsOpen" or "goal.questOpen",table.concat(open,", ")) end
+   if #taken>0 then quests[#quests+1]=T(#taken>1 and "goal.questsTaken" or "goal.questTaken",table.concat(taken,", ")) end
+   return text,quests[1] and table.concat(quests," ") or nil
   end
  end
 end
@@ -729,7 +789,9 @@ function G.tracked()
  return {place=goal.name,note=left==0 and T("goal.reached") or nil,lines=list}
 end
 local events=CreateFrame("Frame")
-for _,event in ipairs({"QUEST_TURNED_IN","PLAYER_LOGOUT"}) do pcall(events.RegisterEvent,events,event) end
+for _,event in ipairs({"QUEST_TURNED_IN","PLAYER_LOGOUT","PLAYER_REGEN_ENABLED"}) do pcall(events.RegisterEvent,events,event) end
 events:SetScript("OnEvent",function(_,event)
- if event=="PLAYER_LOGOUT" then G.save() else G.quests=(G.quests or 0)+1 end
+ if event=="PLAYER_LOGOUT" then G.save()
+ elseif event=="PLAYER_REGEN_ENABLED" then if #asking>0 then G.wake() end
+ else G.quests=(G.quests or 0)+1 end
 end)

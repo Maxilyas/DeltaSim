@@ -6,7 +6,7 @@ local T=S.text
 local V={statuses={"gain","loss","equal","uncertain","partial","stopped","preview","pending","unavailable","unusable","missing"}}
 S.verdict=V
 -- Why a comparison has no number, by the code set where the refusal happens.
-local causes={level="unavailable",dual="unusable",talents="missing",sheet="missing",suffix="missing",worn_unknown="missing",
+local causes={level="unavailable",dual="unusable",untrained="unusable",talents="missing",sheet="missing",suffix="missing",worn_unknown="missing",
  worn_suffix="missing",enchant_pending="missing",enchant_unknown="missing",engine="missing",
  enchant="unavailable",equip="unusable",build="unusable",stopped="stopped"}
 -- The original message is kept when it names the exact rule that refused the item.
@@ -88,6 +88,10 @@ local function factual(item,plan,required)
    if locked then
     v.status,v.cause="unusable","level_item"
     add(v.reasons,T("reason.level_item",required,plan.level))
+    add(v.reasons,row.untrained)
+   elseif row.untrained then
+    v.status,v.cause="unusable","untrained"
+    add(v.reasons,row.untrained)
    else
     v.status,v.partial="partial",true
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
@@ -175,12 +179,21 @@ function V.of(item,r,env)
   v.cause="auto_off";add(v.reasons,T("reason.auto_off"))
  end
  if S.insights.has(item.id) then v.favorite=true end
+ -- From level 50 on, what the simulation says of level 60 stands beside the answer of today.
+ if v.method=="facts" and S.companion then v.ahead=S.companion.reading(item,v.rows[v.best or 1]) end
  return v
 end
 function V.current(item,env)
  return V.of(item,item.result or S.auto and S.auto.cached(item.key),env)
 end
 
+-- "Mieux pour tuer, moins bien pour tenir", when the two sides of a trade-off say it.
+function V.sides(v)
+ if v.open~="mixed" then return end
+ local kill,hold=S.path.sides(v.facts)
+ if kill=="gain" and hold=="loss" then return T("fact.kill") end
+ if kill=="loss" and hold=="gain" then return T("fact.hold") end
+end
 -- Text for a verdict, with the words of the Essentiel view. The keys are in Texts.lua.
 local scored={gain=true,loss=true,equal=true,partial=true}
 -- What the numbers say on their own, whatever the level the piece asks for.
@@ -191,7 +204,7 @@ end
 function V.label(v)
  if v.method=="facts" and v.facts then
   if v.cause=="level_item" then return T("fact.later") end
-  return V.reading(v)
+  return V.sides(v) or V.reading(v)
  end
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end
@@ -201,6 +214,7 @@ local function comma(text) return (text:gsub("%.",",")) end
 function V.answer(v)
  if not v or v.status=="pending" or v.status=="stopped" then return "none",T("answer.wait") end
  if v.cause=="level_item" then return "none",T("answer.later") end
+ if v.cause=="untrained" then return "none",T("answer.untrained") end
  if v.facts then
   if v.direction=="gain" then return "up",T("answer.gain") end
   if v.direction=="loss" then return "down",T("answer.loss") end
@@ -254,8 +268,10 @@ V.sign="|TInterface\\AddOns\\DeltaSim\\Art\\mark.tga:13:13:0:0:64:64:0:64:0:64:1
 function V.phrase(v,required)
  local face,word=V.answer(v)
  if v.cause=="level_item" then return T("tip.later",required),face end
+ if v.cause=="untrained" then return v.reasons[1],face end
  if v.open=="type" then return T("tip.type"),face end
  if v.open=="aside" or v.open=="armor" then return V.reading(v),face end
+ if V.sides(v) then return V.sides(v),face end
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
@@ -340,12 +356,44 @@ local function join(left,right,width)
  local a,b=width and measure(left),width and measure(right)
  return left..(a and b and "|TInterface\\Common\\spacer:1:"..math.max(GAP,math.floor(width-a-b)).."|t" or "   ")..right
 end
+-- "Au niveau 60 : +14 DPS, à 5 près", and its tone. two: the piece can go to two places.
+function V.ahead(a,two)
+ local v=a.row
+ local text
+ if a.face=="up" or a.face=="down" then
+  local margin=string.format(digits(v)==0 and v.margin>=1 and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")
+  text=T("sixty.gap",short(v),comma(margin))
+ else text=T(v.direction=="equal" and "sixty.equal" or "sixty.close") end
+ return T("sixty.at")..(two and ", "..slots[v.slot]:gsub("^%u",string.lower) or "").." : "..text,S.native.tone[a.face]
+end
+-- What this answer supposes.
+function V.supposed(a)
+ local out={T("sixty.how",a.name,T("tip.in."..a.context))}
+ if a.out>0 then out[2]=T(a.out>1 and "sixty.outs" or "sixty.out",a.out) end
+ if not a.chosen then out[#out+1]=T("sixty.choose") end
+ return out
+end
 -- Stat differences of one slot, colored by sign, on lines of the same length as the rest.
 local function letters(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
 local function factLines(out,v)
  local F=S.native
  local line,used="",0
- for _,fact in ipairs(v.facts) do
+ -- A trade-off is written on two lines, what helps to kill then what helps to hold.
+ local kill,hold=nil,nil
+ if v.open=="mixed" then kill,hold=S.path.sides(v.facts) end
+ local list,side=v.facts,nil
+ if kill and hold then
+  list={}
+  for _,name in ipairs({"kill","hold","mana"}) do
+   for _,fact in ipairs(v.facts) do if S.path.side(fact)==name then list[#list+1]=fact end end
+  end
+ end
+ for _,fact in ipairs(list) do
+  local now=kill and hold and S.path.side(fact)
+  if now and now~=side then
+   if used>0 then out[#out+1]=line end
+   side=now;line=ink(T("side."..now),F.ink);used=letters(T("side."..now))
+  end
   local text=S.facts.text(fact)
   local n=letters(text)
   if used>0 and used+3+n>46 then out[#out+1]=line;line,used="",0 end
@@ -365,7 +413,7 @@ local function detail(out,v,alone,told)
  if why then out[#out+1]=ink(why,F.ink) end
  if v.delta and v.method=="simulation" then quiet(T("tip.enchant",v.enchant or T("tip.noEnchant"))) end
  if v.facts and v.enchant then quiet(T("fact.enchant",v.enchant)) end
- if v.cause=="level_item" then quiet(v.reasons[1]) end
+ if v.cause=="level_item" then quiet(v.reasons[1]);if v.open=="untrained" then quiet(v.reasons[2]) end end
  if v.direction=="uncertain" then quiet(T("reason.uncertain")) end
  if v.method=="score" and v.delta then quiet(T("reason.score")) end
  for _,text in ipairs(v.warnings) do
@@ -437,6 +485,17 @@ function V.lines(item,verdict,expand,plain)
   end
   if v.facts then factLines(out,v) end
   if expand and (v.delta or v.facts) then detail(out,v,#rows<2,told) end
+ end
+ local later=verdict.ahead
+ if later then
+  local text,color=V.ahead(later,#rows>1)
+  out[#out+1]=ink(text,color)
+  if later.keep then out[#out+1]=ink(T("sixty.keep"),F.gold) end
+  if expand then
+   for _,line in ipairs(V.supposed(later)) do out[#out+1]=ink(line,F.dim) end
+   if later.row.samples then out[#out+1]=ink(T("tip.samples",later.row.samples),F.dim) end
+   if later.row.least then out[#out+1]=ink(T("tip.least"),F.dim) end
+  end
  end
  if expand and verdict.delta then
   if verdict.context then

@@ -280,14 +280,78 @@ function S.questLayout(entries) return S.compose(function(ui) quest(ui,entries) 
 
 -- ---- pieces to wear. At the left the piece, at the right what it changes.
 local LINE=62
-function R.size(n) return P.wide+2*OUT,TOP+math.min(n,R.limit)*LINE+46+2*OUT end
+-- With other lines than pieces, the window is the card of the level: a word on the left says what each
+-- line is for. Three pieces at most leave the room to the rest.
+local KIND,FIRST,ROW=104,3,56
+function R.size(n)
+ if #R.lines>0 then return P.wide+2*OUT,TOP+(math.min(n,FIRST)+#R.lines)*ROW+46+2*OUT end
+ return P.wide+2*OUT,TOP+math.min(n,R.limit)*LINE+46+2*OUT
+end
 local function changes(row)
  if row.delta then return P.number(row.delta).." "..row.unit,select(3,P.answer(row)),row.margin and T("small.within",P.margin(row.margin),row.unit) end
  local cells=ordered(row)
  if not cells[1] then return T("fact.none"),F.dim end
  return cells[1].text,ink(cells[1]),cells[2] and "|cff"..ink(cells[2]):lower()..cells[2].text.."|r"..(#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or "")
 end
+local names={talent="card.place",learn="card.study",place="card.go"}
+-- What stops the card, on the card itself.
+local function stop(ui,x,y) F.button(ui,x,y,138,26,T("card.off"),R.silence,nil,T("card.offTip"),13) end
+-- One line of the card: its word, its picture, then what it brings.
+local function entry(ui,X,y,w,word,hot)
+ if word then F.text(ui,X,y,KIND-8,ROW-6,T(word),F.gold,14) end
+ F.well(ui,X+KIND,y,w-KIND,ROW-6,hot)
+ return X+KIND
+end
+local function bring(ui,line,X,y,w)
+ local x=entry(ui,X,y,w,names[line.kind])
+ if line.kind=="place" then
+  local p=DeltaSimNative.land_dungeon
+  F.stretch(ui,"skin4","rim",x+8,y+6,38,38,F.effort[2])
+  ui.add("fill",x+10,y+8,34,34,{color="10161A"})
+  -- The gate of the picture alone.
+  ui.add("skin5",x+10,y+8,34,34,{asset="native",crop={p[1]+.34*(p[2]-p[1]),p[1]+.56*(p[2]-p[1]),p[3],p[4]}})
+ elseif line.spell then
+  F.stretch(ui,"skin4","rim",x+8,y+6,38,38,line.kind=="talent" and F.gold or "7E9ED6")
+  ui.icon(x+11,y+9,32,nil,line.spell)
+ else F.empty(ui,x+8,y+6,38) end
+ local room=w-KIND-60-(line.refuse and 38 or 10)
+ F.text(ui,x+60,y+2,room,26,F.fit(line.title,17,room),F.ink,17)
+ F.text(ui,x+60,y+27,room,18,F.fit(line.text,13,room),F.dim,13)
+ ui.hit(x,y,w-KIND-(line.refuse and 38 or 0),ROW-6,line.run,line.title.."\n"..line.tip)
+ if line.refuse then F.button(ui,X+w-32,y+14,22,22,"×",function() R.refuse(line) end,nil,T("card.refuseTip")) end
+end
+local function owned(ui,e,X,y,w,first)
+ local x=entry(ui,X,y,w,first and "card.wear" or nil,e.new)
+ F.slot(ui,x+8,y+6,38,picture(e),quality(ui,e))
+ F.mark(ui,(V.answer(e.row)),x+44,y+8,17)
+ local name,wide=F.lay(e.name or "…",14,190,2),nil
+ wide=F.width(name,14)>190
+ F.text(ui,x+60,y+(wide and 0 or 3),190,wide and 34 or 24,name,quality(ui,e) or F.ink,14,nil,wide and 2 or nil)
+ local place=M.slotNames[e.row.slot]
+ if e.place~="" then place=T("small.kept",place,e.place:gsub("^%u",string.lower)) end
+ F.text(ui,x+60,y+(wide and 33 or 27),190,17,F.fit(place,12,190),F.dim,12)
+ local gain,color,second=changes(e.row)
+ F.text(ui,x+246,y+3,120,24,gain,color,fit(gain,120,16),"RIGHT")
+ if second then F.text(ui,x+246,y+27,120,17,second,F.dim,fit(second,120,12),"RIGHT") end
+ hover(ui,e,x,y,w-KIND-38,ROW-6,function() R.open(e) end)
+ F.button(ui,X+w-32,y+14,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
+end
+local function level(ui,rows)
+ local w,h=R.size(#rows)
+ local X,wide=OUT+PAD,w-2*OUT-2*PAD
+ local from,to=R.from or S.live.level-1,R.to or S.live.level
+ F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T("card.title",to))
+ F.button(ui,X+wide-24,OUT+12,24,24,"×",R.close,"red",T("card.closeTip"))
+ F.text(ui,OUT+20,OUT+38,w-2*OUT-40,20,T(to-from>1 and "card.subs" or "card.sub",to-from),F.dim,14,"CENTER")
+ local y=OUT+TOP
+ for j=1,math.min(#rows,FIRST) do owned(ui,rows[j],X,y,wide,j==1);y=y+ROW end
+ for _,line in ipairs(R.lines) do bring(ui,line,X,y,wide);y=y+ROW end
+ local more=#rows-FIRST
+ F.text(ui,X,h-OUT-39,R.came and wide-150 or wide,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("card.foot"),F.dim,13,not R.came and "CENTER" or nil)
+ if R.came then stop(ui,X+wide-138,h-OUT-39) end
+end
 local function reminders(ui,rows)
+ if #R.lines>0 then level(ui,rows);return end
  local shown=math.min(#rows,R.limit)
  local w,h=R.size(#rows)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
@@ -317,6 +381,10 @@ local function reminders(ui,rows)
   hover(ui,e,X,y,wide-36,LINE-6,function() R.open(e) end)
   F.button(ui,X+wide-32,y+17,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
  end
- F.text(ui,X,h-OUT-36,wide,22,#rows>shown and T("remind.more",#rows-shown) or T("remind.foot"),F.dim,14,"CENTER")
+ local more=#rows-shown
+ if R.came then
+  F.text(ui,X,h-OUT-39,wide-150,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("remind.foot"),F.dim,14)
+  stop(ui,X+wide-138,h-OUT-39)
+ else F.text(ui,X,h-OUT-36,wide,22,more>0 and T("remind.more",more) or T("remind.foot"),F.dim,14,"CENTER") end
 end
 function S.reminderLayout(rows) return S.compose(function(ui) reminders(ui,rows) end) end
