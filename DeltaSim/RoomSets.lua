@@ -201,39 +201,55 @@ local function locks(ui,x,y,w)
  end
 end
 local function best(ui,X0,Y,w,h)
+ local N,G=S.ideal,S.goals
+ N.follow()
  local left=330
+ local wide=N.scope~="mine"
  F.well(ui,X0,Y,left,h)
  F.text(ui,X0+14,Y+8,left-28,24,T("best.title"),F.gold,16)
- F.text(ui,X0+14,Y+34,left-28,36,T(L.bankOpen and "best.withBank" or "best.noBank",#L.bags,#L.bank),F.dim,12,nil,2)
- F.text(ui,X0+14,Y+80,left-28,20,T("best.keepThese"),F.ink,13)
- locks(ui,X0+12,Y+104,left-24)
- F.check(ui,X0+14,Y+186,left-28,32,T("best.wishes"),O.wishes,function() O.wishes=not O.wishes or nil end,T("best.wishesTip"))
- F.check(ui,X0+14,Y+224,left-28,32,T("best.deep"),O.deep,function() O.deep=not O.deep or nil end,T("best.deepTip"))
- local running=P.running
- if running then
+ for j,key in ipairs(N.scopes) do
+  F.button(ui,X0+14+(j-1)*102,Y+38,98,30,T("best.in."..key),function() N.choose(key);R.line=1 end,N.scope==key and "red" or "dark",T("best.in."..key.."Tip"),13)
+ end
+ F.text(ui,X0+14,Y+76,left-28,36,wide and T("best.in."..N.scope.."Tip") or T(L.bankOpen and "best.withBank" or "best.noBank",#L.bags,#L.bank),F.dim,12,nil,2)
+ F.text(ui,X0+14,Y+118,left-28,20,T("best.keepThese"),F.ink,13)
+ locks(ui,X0+12,Y+142,left-24)
+ local y=Y+224
+ if not wide then
+  F.check(ui,X0+14,y,left-28,32,T("best.wishes"),O.wishes,function() O.wishes=not O.wishes or nil end,T("best.wishesTip"));y=y+38
+ end
+ if wide then
+  F.check(ui,X0+14,y,left-28,32,T("best.ranks"),N.ranks,function() N.withRanks(not N.ranks) end,T("best.ranksTip"));y=y+38
+ end
+ F.check(ui,X0+14,y,left-28,32,T("best.deep"),O.deep,function() O.deep=not O.deep or nil end,T("best.deepTip"))
+ local running=P.running or N.waiting
+ y=Y+306
+ if N.waiting then
+  F.text(ui,X0+14,y,left-28,22,T("best.measuring"),F.gold,13)
+  F.timer(ui,X0+14,y+26,left-28,10,G.total>0 and G.done/G.total or 0)
+ elseif running then
   local final=O.finalCount and O.finalCount>0
-  local part=final and ((P.done-(P.candidates or 0))+(O.fraction or 0))/O.finalCount or O.exact and P.total>0 and P.done/P.total or nil
-  F.text(ui,X0+14,Y+272,left-28,22,final and T("best.checking") or T("best.trying",P.candidates or 0),F.gold,13)
-  if part then F.timer(ui,X0+14,Y+298,left-28,10,part) end
- elseif O.reason then F.text(ui,X0+14,Y+272,left-28,40,O.reason,F.tone.same,13,nil,2) end
+  local part=final and ((P.done-(P.candidates or 0))+(O.fraction or 0))/O.finalCount or O.exact and P.total>0 and P.done/P.total or (O.bound or 0)>0 and O.steps/O.bound or nil
+  F.text(ui,X0+14,y,left-28,22,final and T("best.checking") or T("best.trying",P.candidates or 0),F.gold,13)
+  if part then F.timer(ui,X0+14,y+26,left-28,10,part) end
+ elseif O.reason then F.text(ui,X0+14,y,left-28,40,O.reason,F.tone.same,13,nil,2) end
  F.button(ui,X0+14,Y+h-50,left-28,38,T(running and "action.stop" or O.complete and "best.again" or "best.start"),function()
-  if running then P.stop() else P.run() end
+  if running then N.stop() else N.start() end
  end,running and "dark" or "red",T("best.startTip"),15)
  -- The answer is a list of moves, not a table of outfits.
- local x,wide=X0+left+8,w-left-8
- F.well(ui,x,Y,wide,h)
+ local x,broad=X0+left+8,w-left-8
+ F.well(ui,x,Y,broad,h)
  local row=O.complete and O.results[O.index] or O.best
  if not row then
-  F.mark(ui,"none",x+wide/2,Y+150,44)
-  F.text(ui,x+40,Y+190,wide-80,60,T(running and "best.wait" or "best.how"),F.ink,15,"CENTER",3);return
+  F.mark(ui,"none",x+broad/2,Y+150,44)
+  F.text(ui,x+40,Y+190,broad-80,60,T(running and "best.wait" or wide and "best.howIdeal" or "best.how"),F.ink,15,"CENTER",3);return
  end
  local value={delta=row.delta,margin=row.margin,n=row.n,note=row.note}
  local face=B.face(value)
  local none=#row.changes==0 or O.complete and face~="up"
  F.mark(ui,none and "same" or face,x+30,Y+30,30)
- F.text(ui,x+54,Y+12,wide-160,36,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none and F.ink or F.tone[face],none and 14 or 18,nil,none and 2 or nil)
- if not none then F.text(ui,x+wide-110,Y+8,96,36,W.number(row.delta),F.tone[face],26,"RIGHT") end
- F.text(ui,x+14,Y+50,wide-28,20,O.complete and W.explain(value):gsub("\n.*","") or T("best.soFar"),F.dim,12)
+ F.text(ui,x+54,Y+12,broad-160,36,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none and F.ink or F.tone[face],none and 14 or 18,nil,none and 2 or nil)
+ if not none then F.text(ui,x+broad-110,Y+8,96,36,W.number(row.delta),F.tone[face],26,"RIGHT") end
+ F.text(ui,x+14,Y+50,broad-28,20,O.complete and W.explain(value):gsub("\n.*","") or T("best.soFar"),F.dim,12)
  local LINE=44
  local shown=math.floor((h-128)/LINE)
  R.line=math.max(1,math.min(R.line,math.max(1,#row.changes-shown+1)))
@@ -245,19 +261,25 @@ local function best(ui,X0,Y,w,h)
   local o=O.pool and O.pool[(id or 0).."/"..(sid or 0)]
   local i=db.items[id]
   if id then F.slot(ui,x+14,y,36,{id=id,icon=i and i.icon},i and ui.qcolor[i.q]) else F.empty(ui,x+14,y,36) end
-  F.text(ui,x+58,y,wide-76,20,F.fit(id and D.name(id) or T("best.free"),14,wide-78),i and ui.qcolor[i.q] or F.dim,14)
-  F.text(ui,x+58,y+20,wide-76,18,F.fit(M.slotNames[slot].."   ·   "..(o and o.origin or T("best.twoHands")),12,wide-78),F.dim,12)
-  ui.hit(x+10,y-2,wide-28,LINE-2,nil,M.slotNames[slot]..(o and "\n"..o.origin or ""),id,slot)
+  F.text(ui,x+58,y,broad-76,20,F.fit(id and D.name(id) or T("best.free"),14,broad-78),i and ui.qcolor[i.q] or F.dim,14)
+  F.text(ui,x+58,y+20,broad-76,18,F.fit(M.slotNames[slot].."   ·   "..(o and o.origin or T("best.twoHands")),12,broad-78),F.dim,12)
+  ui.hit(x+10,y-2,broad-28,LINE-2,nil,M.slotNames[slot]..(o and "\n"..o.origin or ""),id,slot)
  end
- F.scroll(ui,x+wide-7,Y+76,shown*LINE-6,R.line,shown,#row.changes,function(step) R.line=R.line+step end)
+ F.scroll(ui,x+broad-7,Y+76,shown*LINE-6,R.line,shown,#row.changes,function(step) R.line=R.line+step end)
  if O.complete then
-  local n=#O.results
+  local n,at=#O.results,Y+h-46
   if n>1 then
-   F.button(ui,x+14,Y+h-44,30,32,"<",function() O.index=math.max(1,O.index-1);R.line=1 end,"dark",T("best.others"),15)
-   F.text(ui,x+46,Y+h-44,70,32,T("best.rank",O.index,n),F.dim,13,"CENTER")
-   F.button(ui,x+118,Y+h-44,30,32,">",function() O.index=math.min(n,O.index+1);R.line=1 end,"dark",T("best.others"),15)
+   F.button(ui,x+14,at+2,28,32,"<",function() O.index=math.max(1,O.index-1);R.line=1 end,"dark",T("best.others"),15)
+   F.text(ui,x+42,at+2,54,32,T("best.rank",O.index,n),F.dim,12,"CENTER")
+   F.button(ui,x+96,at+2,28,32,">",function() O.index=math.min(n,O.index+1);R.line=1 end,"dark",T("best.others"),15)
   end
-  if #row.changes>0 then F.button(ui,x+wide-226,Y+h-46,212,36,T("best.wear"),function() W.change(function(b) wear(b,row.base) end,T("best.worn")) end,"red",T("sets.tryTip"),14) end
+  if #row.changes>0 then
+   F.button(ui,x+broad-162,at,148,36,T("best.wear"),function() W.change(function(b) wear(b,row.base) end,T("best.worn")) end,O.scope and "dark" or "red",T("sets.tryTip"),13)
+   if O.scope and not none then
+    local kept=N.current() and S.same(N.current().gear,row.base.gear)
+    F.button(ui,x+broad-318,at,150,36,T(kept and "best.unaim" or "best.aim"),function() if kept then N.drop() else N.keep(row,O.scope) end end,kept and "dark" or "red",T("best.aimTip"),13)
+   end
+  end
  end
 end
 
@@ -289,7 +311,7 @@ local function trade(ui,X0,Y,w,h)
  for j=1,3 do F.text(ui,X0+4,Y+338+(j-1)*22,w-8,20,T("trade.how"..j),F.dim,12) end
 end
 function R.enter() R.view="list" end
-function R.leave() P.stop() end
+function R.leave() S.ideal.stop() end
 function R.draw(ui,X0,Y,w,h)
  local wide=170
  local n=0

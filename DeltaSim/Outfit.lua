@@ -28,6 +28,8 @@ local function differs(base,b,s)
  return b.gear[s]~=base.gear[s] or b.suffix[s]~=base.suffix[s]
 end
 function O.search(work,pause)
+ -- Beyond the bags, the search is another one (Ideal.lua).
+ if O.scope then return S.ideal.search(work,pause) end
  local base,ref=work.base,work.ref
  local pool,qty,slots,sets={},{},{},{}
  O.best=nil;O.index=1;O.complete=false;O.page=1;O.results={};O.reason=nil

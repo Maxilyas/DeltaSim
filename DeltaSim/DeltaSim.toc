@@ -52,6 +52,7 @@ Planner.lua
 Kills.lua
 Goals.lua
 Outfit.lua
+Ideal.lua
 Bench.lua
 Quests.lua
 Reminders.lua

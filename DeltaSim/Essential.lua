@@ -39,7 +39,7 @@ function E.pickPlace(key)
  E.place=key;E.all=nil
 end
 -- Is the main window on a page that shows goals, or on the list of the pieces of the player?
-function E.watching() return E.page==1 or E.page==2 end
+function E.watching() return E.page==1 or E.page==2 or E.page==5 and S.ideal.waiting or false end
 function E.listing() return E.page==1 end
 function E.setSource(i)
  E.first=1
@@ -367,6 +367,7 @@ local function origin(src)
  if kind==7 then return T("from.pvp") end
  return T("from.reputation",label)
 end
+E.origin=origin
 local function verdictOf(row,value,env)
  local out
  if value.facts then
@@ -516,6 +517,19 @@ local function map(v,env)
    v.second={label=E.all and T("action.back2map") or T("action.all",pick.count),tip=T("action.allTip"),run=function() E.all=not E.all or nil;E.first=1 end}
   end
   if E.all then m.all=pick.pieces end
+ end
+ -- The outfit to aim for: one click away, then what is left of it.
+ if G.settled() or S.state.ideal and G.ready and not G.facts and not S.ep then
+  local t=S.ideal.progress()
+  local function open() E.lab("sets");S.workshop.rooms.sets.view="best";if not t then S.ideal.choose("free") end end
+  if not t then m.aim={label=T("goal.aim"),tip=T("goal.aimTip"),run=open}
+  else
+   local left=#t.left
+   local tip=left==0 and T("goal.aimedAll") or left==1 and T("goal.aimedOne") or T("goal.aimedTip",left)
+   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),(string.format("%.0f",math.max(1,t.gap.margin)))) end
+   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." DPS" or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
+    gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
+  end
  end
  v.map=m
  v.title=T("page.goals")

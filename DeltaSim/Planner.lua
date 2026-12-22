@@ -50,6 +50,7 @@ function P.invalidate()
  if not P.context or S.live and S.sheet and not S.stale and S.same(P.context,A.inputs()) then return end
  forget()
 end
+P.forget=forget
 local snapshots={}
 function P.inventory(list,bank)
  local ids={}

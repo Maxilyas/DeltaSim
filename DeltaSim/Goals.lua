@@ -79,6 +79,17 @@ local function placeOf(src,i)
  local key=whither(src,i)
  return not (G.facts and (key=="honor" or D.kind[key]==2)) and key or nil
 end
+-- The first way this character has to get a piece: its source and its place. free leaves raids out,
+-- ranks lets honor, reputations and tokens in.
+function G.from(id,free,ranks)
+ local i,side=db.items[id],W.faction()
+ for _,src in ipairs(i and D.items[id] or {}) do
+  local key=(src[4]==0 or not side or src[4]==side) and placeOf(src,i)
+  -- The head of a dragon is turned in to a quest giver, and still ends a raid.
+  local raid=D.kind[key]==2 or key=="honor" and src[1]==5 and not slow[G.zone(src[2])]
+  if key and not (src[1]==5 and G.finished(src[5])) and not (free and raid) and (ranks or raid or key~="honor") then return src,key end
+ end
+end
 -- From 0 to 1, for the order of the places and for the charts.
 local function effort(p)
  if p.kind=="raid" then return math.max(.88,math.min(1,.9+(p.level-66)/60)) end
@@ -452,6 +463,39 @@ local function gather(work)
  for _,row in ipairs(p.pieces) do if open(row.value) then return end end
  return p
 end
+-- The outfit the player aims for (Ideal.lua), worn as a whole against the present one.
+local function aimKey(t)
+ local ids={"ideal"}
+ for _,slot in ipairs(M.slots) do ids[#ids+1]=(t.gear[slot] or 0)..":"..(t.suffix[slot] or 0) end
+ return table.concat(ids,"/")
+end
+local function aim() return not G.facts and not S.ep and S.state and S.state.ideal or nil end
+function G.gap()
+ local t=aim()
+ local list=t and G.work and G.work.memory and G.work.memory.bundles
+ return list and list[aimKey(t)] or nil
+end
+local function reckon(work,t)
+ local z=M.copy(work.base)
+ -- The places first: a unique ring or a weapon can move from one side to the other.
+ for _,slot in ipairs(M.slots) do if z.gear[slot]~=t.gear[slot] then z.gear[slot],z.suffix[slot]=nil,nil end end
+ for _,slot in ipairs(M.slots) do
+  local id=t.gear[slot]
+  if id and z.gear[slot]~=id then
+   local _,code=L.swap(z,{id=id,suffix=t.suffix[slot]},slot,work.base.ench[slot])
+   if code=="enchant" then z.ench[slot]=nil end
+  end
+ end
+ local value=false
+ local built=M.build(z,DeltaSimDB)
+ if not built.error then
+  local res=run({work.ref,built},G.firm)
+  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,G.firm)
+  value={n=G.firm,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps}
+ end
+ work.memory.bundles=work.memory.bundles or {}
+ work.memory.bundles[aimKey(t)]=value
+end
 -- About nine minutes of fighting for each piece, whatever the length of a fight.
 local function quick() return math.max(8,math.min(24,math.floor(540/math.max(10,DeltaSimDB.duration)+.5))) end
 -- Slots tried in the first pass. Once one ring shows which finger holds the weaker one, only that one.
@@ -630,7 +674,9 @@ local function analyse(work)
   local row,n,slots
   if G.facts or S.ep then G.ready=true else row,n,slots=todo(work) end
   local place=gather(work)
+  local target=aim()
   if place then bundle(work,place)
+  elseif target and G.ready and (work.memory.bundles or {})[aimKey(target)]==nil then reckon(work,target)
   elseif not row then return
   else measure(work,row,n,slots) end
   if clock()>=G.deadline then coroutine.yield() end
@@ -649,6 +695,12 @@ local function signature()
  for id in pairs(G.owned()) do bags=bags+id*7919%104729 end
  return {context=S.auto.inputs(),bags=bags,phase=P.defaultPhase(),dual=F.dual(),quests=G.quests}
 end
+-- Every piece worth comparing has its number, for the sheet and the fight of right now.
+function G.settled()
+ return G.quiet and not G.blocked and not G.error and not G.facts and not S.ep and G.sign~=nil and S.same(G.sign,signature()) or false
+end
+-- One more question for a search that was over.
+function G.again() G.quiet=nil;G.wake() end
 local function launch()
  local base=L.baseline()
  G.facts=F.available() or nil

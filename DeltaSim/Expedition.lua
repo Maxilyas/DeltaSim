@@ -503,6 +503,10 @@ local function map(ui,v,X,Y)
   F.stretch(ui,"skin3","plate",X+MAPW-232,Y+10,222,30)
   F.text(ui,X+MAPW-226,Y+11,120,28,T("page.searching"),ink,12)
   F.timer(ui,X+MAPW-104,Y+20,86,9,m.progress)
+ elseif m.aim then
+  local a=m.aim
+  F.button(ui,X+MAPW-(a.gap and 262 or 172)-10,Y+10,a.gap and 262 or 172,32,a.label,a.run,"dark",a.tip,13)
+  if a.part then F.fill(ui,X+MAPW-(a.gap and 262 or 172)-8,Y+39,((a.gap and 262 or 172)-4)*a.part,2,tone.up) end
  end
 end
 local function climb(ui,v,X,Y)
