@@ -139,7 +139,7 @@ local function fight(job,list,n)
   P.yielded=nil
   local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,held)
   repeat
-   local ok,res=advance(DeltaSimDB.budget or 5)
+   local ok,res=advance(P.left())
    if not ok then error(res,0) end
    if not res then coroutine.yield() end
   until res
@@ -202,15 +202,16 @@ local function worths(job,cur,floor,n)
  return worth
 end
 -- The builds these worths allow, from a few points moved to all of them: every point that stays where toward has it
--- earns a small bonus, a larger one each time.
+-- earns a small bonus, a larger one each time. A point that brings nothing goes where the closest known build has it.
 local bonuses={.00001,.0005,.001,.002,.004,.008}
 local function candidates(job,cur,worth,floor,toward,dps)
- local list,seen={},{[cur.key]=true}
+ local list,seen,guide,most={},{[cur.key]=true},{},0
+ for _,b in ipairs(job.known) do local n=MAX-moved(b.talents,cur.talents);if n>most then guide,most=b.talents,n end end
  for _,k in ipairs(bonuses) do
   local bent={}
   for key,gains in pairs(worth) do
-   local x,line=toward[key] or 0,{}
-   for r=0,#gains do line[r]=gains[r]+k*dps*min(r,x) end
+   local x,y,line=toward[key] or 0,guide[key] or 0,{}
+   for r=0,#gains do line[r]=gains[r]+dps*(k*min(r,x)+.000001*min(r,y)) end
    bent[key]=line
   end
   local talents=Q.solve(bent,floor);job.pause()
@@ -307,8 +308,9 @@ end
 -- the best one that keeps nothing.
 Q.few=10
 Q.keep={}
--- Fights of a first look: the same length of simulated combat whatever the fight, never fewer than five.
-local function amount() return max(5,min(24,math.ceil(540/DeltaSimDB.duration))) end
+-- Fights of a first look: as many seconds of simulated combat whatever the fight, never fewer than five fights.
+Q.seconds=540
+local function amount() return max(5,min(24,math.ceil(Q.seconds/DeltaSimDB.duration))) end
 -- What stays: the talents the player locked, and those that change nothing in this fight. The simulation cannot say what
 -- they are for, so it does not throw them away. sure: the locked ones alone.
 local function floors(job,n)
@@ -353,7 +355,7 @@ local function fresh(job,list)
   P.yielded,job.step=nil,nil
   local advance=S.makeSeries(jobs,n,from,nil,from~=nil,true)
   repeat
-   local ok,res,part=advance(DeltaSimDB.budget or 5)
+   local ok,res,part=advance(P.left())
    if not ok then error(res,0) end
    job.part=max(job.part,.9+.1*(part or 0)*n/600)
    if res then return res end
@@ -425,7 +427,7 @@ end
 local function talents(job)
  local n,base=job.look,last.base
  local own=try(base.talents,settled(base))
- job.own=own
+ job.own,job.known=own,S.companion.builds()
  fight(job,{own},n)
  if own.error then job.reason=own.error;return end
  local kept,sure=floors(job,2*n)
@@ -447,7 +449,7 @@ local function talents(job)
  -- Then the whole trees, from there and from the known builds, the best one first: a search that goes up from one side
  -- only can stop on a hill.
  local ends,starts={explore(job,near,sure,n,true)},{};step()
- for _,b in ipairs(S.companion.builds()) do
+ for _,b in ipairs(job.known) do
   if not S.same(b.talents,base.talents) then
    local z,v=played(job,try(b.talents,own.options),n,true)
    if z then starts[#starts+1]={q=z,v=v} end

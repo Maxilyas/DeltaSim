@@ -79,12 +79,14 @@ local function search(work,task)
  P.preparing=nil
  S.outfit.search(work,pause)
 end
+-- What is left of this frame for the fights, after the profiles that had to be built.
+function P.left() return math.max(.5,(DeltaSimDB.budget or 5)-math.abs(clock()-(P.began or 0))) end
 local function tick(_,dt)
  if combat() or not S.workshop.open() then P.stop();return end
  P.elapsed=P.elapsed+dt
  -- A drawing has a frame of its own: on top of a slice of fights it would be felt.
  if P.moved and P.elapsed>=.35 then P.elapsed,P.moved=0,nil;refresh();return end
- P.moved=true
+ P.moved,P.began=true,clock()
  local ok,why=coroutine.resume(P.running)
  if not ok then
   P.lastError=tostring(why)

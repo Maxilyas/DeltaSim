@@ -42,7 +42,7 @@ local function fight(ui,X0,Y,w,h)
  F.well(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,152,24,T("target.fight"),F.gold,15)
  local where=R.spot() or S.biomes.label(t)
- F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1 end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
+ F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1;R.quit() end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
  -- Six fights to start from. Each one can be changed below: the first lights only while it is still that target.
  local function chosen(a) if a[1]==0 then return not t.boss and t.level==63 and t.armor==3731 and not t.family and not t.mob end return t.boss==a[1] end
  local list=X.presets
@@ -160,10 +160,10 @@ local function switches(sheet)
  return list
 end
 R.switches=switches
--- What differs between two sheets, in words: {name=,from=,to=,spell=}.
+-- What differs between two sheets, in words. A switch explains itself, a word says what it replaces.
 function R.compare(a,b)
  local list=switches(b)
- local function add(o,x,y) list[#list+1]={name=o.name,from=x,to=y,spell=o.spell} end
+ local function add(o,x,y,switch) list[#list+1]={name=o.name,from=x,to=y,text=switch and o.tip or T("tune.instead",x)} end
  local options=list;list={}
  for _,o in ipairs(options) do
   if o.pets then
@@ -172,7 +172,7 @@ function R.compare(a,b)
   elseif o.values then
    local function word(z) local now=o.read(z);for _,v in ipairs(o.values) do if v[1]==now then return v[2] end end return "?" end
    if o.read(a)~=o.read(b) then add(o,word(a),word(b)) end
-  elseif o.on(a)~=o.on(b) then add(o,T(o.on(a) and "play.yes" or "play.no"),T(o.on(b) and "play.yes" or "play.no")) end
+  elseif o.on(a)~=o.on(b) then add(o,T(o.on(a) and "play.yes" or "play.no"),T(o.on(b) and "play.yes" or "play.no"),true) end
  end
  return list
 end
@@ -333,9 +333,55 @@ local function spots(ui,X0,Y,w,h)
  end
  B.look(seen)
 end
+-- ---- the best way to play for this sheet (Search.lua): which habits change, and what they bring together
+function R.quit() R.tune=nil;S.search.stop() end
+function R.enter() R.tune=nil end
+function R.leave() S.search.stop() end
+local function tune(ui,X0,Y,w,h)
+ local Q=S.search
+ local running,job=Q.running("habits"),Q.habits
+ local found,on=Q.found("habits")
+ if running then found=nil end
+ F.well(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
+ F.button(ui,X0+w-126,Y+5,116,26,T("play.petsBack"),R.quit,"dark",nil,12)
+ local a=found and found.answers[1]
+ local so=running and job.best
+ local list
+ if so then
+  list=R.compare(S.sheet,setmetatable({options=so.q.options},{__index=S.sheet}))
+  W.head(ui,X0,Y+34,w,so,T(#list>1 and "tune.many" or "tune.one",#list),nil,T("seek.soFar"),true)
+ elseif a then
+  list=a.habits
+  W.head(ui,X0,Y+34,w,a,T(#list>1 and "tune.many" or "tune.one",#list),nil,W.precise(a))
+  local why=S.verdict.because(a)
+  ui.hit(X0+10,Y+40,w-20,66,nil,T("tune.about")..(why and "\n"..why or ""))
+ else
+  F.mark(ui,found and "same" or "none",X0+w/2,Y+150,44)
+  F.text(ui,X0+34,Y+190,w-68,60,T(running and "tune.wait" or found and "tune.none" or Q.halted("habits") and "seek.halted" or "tune.how"),F.ink,15,"CENTER",3)
+ end
+ for j,c in ipairs(list or {}) do
+  local y=Y+112+(j-1)*44
+  if y+42>Y+h-58 then break end
+  F.well(ui,X0+10,y,w-20,40)
+  F.text(ui,X0+22,y+1,w-120,21,F.fit(c.name,14,w-122),F.ink,14)
+  F.text(ui,X0+22,y+20,w-120,18,F.fit(c.text,12,w-122),F.dim,12)
+  F.text(ui,X0+w-96,y,76,40,F.fit(c.to,15,76),F.gold,15,"RIGHT")
+ end
+ local y=Y+h-46
+ if running then
+  F.text(ui,X0+14,y-2,w-150,18,T("seek.trying",job.tried),F.gold,12);F.timer(ui,X0+14,y+20,w-156,10,job.part)
+  F.button(ui,X0+w-130,y,120,36,T("home.stop"),Q.stop,"dark",nil,14)
+ elseif a then
+  F.button(ui,X0+10,y,w-20,36,T(on and "seek.on" or "tune.put"),not on and function()
+   W.change(function(b) b.options=M.copy(a.options) end,T("tune.done"));R.tune=nil
+  end or nil,on and "dark" or "red",T(on and "seek.onTip" or "tune.putTip"),15)
+ else F.button(ui,X0+10,y,w-20,36,T(found and "seek.again" or Q.halted("habits") and "seek.resume" or "tune.start"),function() Q.start("habits") end,found and "dark" or "red",T("tune.startTip"),15) end
+end
 local function play(ui,X0,Y,w,h)
  if R.where then spots(ui,X0,Y,w,h);return end
  if R.pets and S.mana and S.mana.hunter then pets(ui,X0,Y,w,h);return end
+ if R.tune then tune(ui,X0,Y,w,h);return end
  F.well(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
  F.button(ui,X0+w-126,Y+5,116,26,T("play.reset"),function() W.change(function(b)
@@ -349,7 +395,8 @@ local function play(ui,X0,Y,w,h)
  local by={}
  for _,row in ipairs(R.rows) do by[row.key]=row end
  local tall=34
- local shown=math.floor((h-42)/tall)
+ local shown=math.floor((h-88)/tall)
+ F.button(ui,X0+10,Y+h-46,w-20,36,T("tune.start"),function() R.tune=true;if not S.search.found("habits") then S.search.start("habits") end end,"red",T("tune.startTip"),15)
  R.first=math.max(1,math.min(R.first,math.max(1,#list-shown+1)))
  local seen={}
  for j=0,shown-1 do
