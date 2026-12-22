@@ -925,7 +925,7 @@ local T={
 ["best.in.free"]="Hors raid",["best.in.freeTip"]="Quêtes, donjons, artisans, marchands et monstres rares, en plus de ce que tu as.",
 ["best.in.all"]="Tout",["best.in.allTip"]="Tout ce qui existe aujourd’hui, raids compris.",
 ["best.ranks"]="Avec honneur, réputations et jetons",["best.ranksTip"]="Ces pièces demandent des semaines. Sans la coche, la recherche reste à ce qui s’obtient en jouant.",
-["best.unknown"]="Source inconnue, dans un modèle de WoWSims",["best.worn1"]="Déjà portée",["best.incomplete"]="Pièce portée illisible : %s.",
+["best.unknown"]="Source inconnue, dans un modèle de WoWSims",["best.worn1"]="Déjà portée",["best.open"]="Effet non compté",["best.incomplete"]="Pièce portée illisible : %s.",
 ["best.measuring"]="Je compare d’abord les pièces du jeu…",["best.howIdeal"]="La tenue idéale de ton personnage : ses talents, sa race et ton combat décident.",
 ["best.aim"]="En faire mon but",["best.unaim"]="Ne plus viser",["best.aimTip"]="Ses pièces sont suivies : DeltaSim te prévient quand l’une d’elles tombe, et la page Objectifs compte celles qui manquent.",
 ["best.withBank"]="%d pièces dans tes sacs et %d à la banque, en plus de ce que tu portes.",
