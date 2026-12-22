@@ -22,15 +22,15 @@ Les fonctions des versions 0.14 à 0.18 sont codées. L’écart absolu moyen à
 <!-- mesures:debut -->
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 28 | 0,24 % | 0,71 % | 0,30 % | — | 0,18 % | 0,47 % | — |
-| Chasseur | 35 | 0,32 % | 1,09 % | 0,50 % | 1,29 DPS | 0,76 % | 2,05 % | 0,28 % |
-| Paladin | 13 | 0,38 % | 1,38 % | 0,50 % | 1,86 DPS | 0,25 % | 0,49 % | 0,34 % |
+| Voleur | 28 | 0,24 % | 0,78 % | 0,30 % | — | 0,17 % | 0,36 % | — |
+| Chasseur | 35 | 0,30 % | 0,93 % | 0,50 % | 1,32 DPS | 0,80 % | 2,14 % | 0,28 % |
+| Paladin | 13 | 0,47 % | 1,16 % | 0,50 % | 1,28 DPS | 0,30 % | 0,52 % | 0,36 % |
 
-Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,23 %.
+Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,21 %.
 
-Pires cas à une cible : unsealed_wrath pre 45 s avec buffs +1,38 % ; holy_shock pre 180 s sans buffs -1,10 % ; mm pre 45 s avec buffs -1,09 % ; sv_weave pre 45 s avec buffs +0,95 % ; mm bis 180 s avec buffs -0,76 %.
+Pires cas à une cible : unsealed_wrath pre 45 s avec buffs +1,16 % ; mm pre 45 s avec buffs -0,93 % ; holy_shock pre 180 s sans buffs -0,82 % ; sv_melee weapon 180 s avec buffs -0,75 % ; mm no_chest 180 s avec buffs -0,73 %.
 
-Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -30,3 contre -26,2 ; holy_shock no_trinket -9,9 contre -6,2 ; holy_shock weapon +21,4 contre +24,2 ; sv_melee weapon +6,9 contre +9,3.
+Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -31,2 contre -26,2 ; sv_melee weapon +6,5 contre +9,3 ; unsealed_wrath no_chest -30,2 contre -28,1 ; holy_shock no_trinket -8,3 contre -6,2.
 
 Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500). Tests hors jeu sous Lua 5.1.
 <!-- mesures:fin -->
