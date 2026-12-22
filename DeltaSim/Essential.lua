@@ -21,7 +21,7 @@ function E.navigate(page)
  if E.page==3 and page~=3 and S.fight then S.fight.close() end
  if E.page==5 and page~=5 then S.workshop.leave() end
  S.planner.stop();S.editSlot=nil;S.message=nil;S.resetList();S.listPage=1
- E.enter(page);E.first,E.all=1,nil
+ E.enter(page);E.first,E.all,E.real=1,nil,nil
  S.tab=1
  if page==1 then L.scanBags()
  elseif page==3 and S.fight then S.fight.open()
@@ -295,16 +295,16 @@ local function contexts(v)
  for _,key in ipairs({"solo","dungeon","raid"}) do choice(key,T("context."..key),function() return (X.apply(key)) end) end
  if c.key=="custom" or DeltaSimDB.customContext then choice("custom",T("context.own"),function() return X.restore() end) end
 end
-local function advanced(tab)
- return function()
-  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
-  D.advanced(tab)
- end
+-- One room of the workshop, from any page.
+function E.lab(room,slot)
+ E.navigate(5);S.workshop.enter(room)
+ if slot then S.workshop.pickSlot(slot) end
 end
+local function lab(room) return function() E.lab(room) end end
 -- The one thing to do when the sheet cannot be calculated.
 local function repair(v,profile)
  local talents=S.sheet.needsTalents and not next(S.sheet.talents)
- v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=advanced(talents and 3 or 1)}
+ v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=lab(talents and "talents" or "pieces")}
 end
 
 -- ---- page 1, the list: my bags, the loot of the session, the bank
@@ -546,12 +546,12 @@ pages[2]=function(v)
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end
+  list[#list+1]={kind="switch",key="upcoming",on=state.showUnreleased and true or false,run=function() state.showUnreleased=not state.showUnreleased or nil;S.planner.phase=S.planner.defaultPhase();G.quiet=nil end}
   list[#list+1]={kind="choice",key="raids",options={{label=T("set.guess"),on=state.raids==nil,run=raids(nil)},{label=T("set.yes"),on=state.raids==true,run=raids(true)},{label=T("set.no"),on=state.raids==false,run=raids(false)}}}
  end
  if not S.ep then
-  list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=advanced(5)}}}
-  list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=advanced(4)}}}
-  list[#list+1]={kind="choice",key="talents",options={{label=T("set.open"),run=advanced(3)}}}
+  list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=lab("target")}}}
+  list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=lab("prep")}}}
  end
  return list
 end
@@ -563,6 +563,7 @@ pages[3]=function()
  end
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
+ list[#list+1]={kind="switch",key="detail",on=d.detailed and true or false,run=function() d.detailed=not d.detailed or nil;S.auto.refresh() end}
  if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
  return list
 end
@@ -579,18 +580,11 @@ pages[4]=function()
  end
  if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
- if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
- return list
-end
-pages[5]=function()
- local list={}
  if not S.ep then
-  list[1]={kind="choice",key="results",options={{label=T("set.damage"),run=advanced(2)},{label=T("set.review"),run=advanced(9)}}}
-  list[2]={kind="choice",key="sheet",options={{label=T("set.talents"),run=advanced(3)},{label=T("set.prepare"),run=advanced(4)}}}
-  list[3]={kind="choice",key="models",options={{label=T("set.models"),run=advanced(6)},{label=T("set.outfit"),run=function() advanced(8)();S.planner.open(6) end}}}
+  list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± 5 s",on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
+  list[#list+1]={kind="choice",key="seed",options={{label=T("set.newSeed"),run=function() S.newSeed();if not S.profile().error then S.simulate(false,true,true) end end}}}
  end
- list[#list+1]={kind="choice",key="catalog",options={{label=T("set.open"),run=function() advanced(8)();S.planner.open(1) end}}}
- list[#list+1]={kind="choice",key="expert",options={{label=T("set.switch"),run=function() D.set("expert") end}}}
+ if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
 local function settings(v)
@@ -643,7 +637,7 @@ function E.model()
  local _,unit,blocked=S.method()
  local profile=S.profile()
  local env=V.env()
- local v={page=E.page,navigate=E.navigate,expert=function() D.set("expert") end,
+ local v={page=E.page,navigate=E.navigate,
   name=live.name or "",class=S.class and S.class.name or "",level=live.level or 60,
   gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first,scroll=E.scroll}
  local facts=blocked and S.facts.available()
@@ -656,17 +650,27 @@ function E.model()
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
-  v.fight=S.fight and S.fight.model() or {}
-  v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
+  local both=not S.ep and v.level==60
+  if E.real and both then
+   v.real=true;v.title,v.sub=T("real.view.real"),T("real.view.realTip")
+   v.back={label=T("real.view.sim"),run=function() E.real=nil end}
+  else
+   v.fight=S.fight.model()
+   v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
+   if both then v.back={label=T("real.view.real"),run=function() E.real=true end} end
+  end
  elseif v.page==5 then S.workshop.model(v)
  else settings(v) end
  E.count=v.items and #v.items or v.map and v.map.all and #v.map.all or 0
  E.rows=v.items and 7 or 8
  if v.page~=5 and modified(sheet,live) then v.reset=E.reset end
- -- Every number of the focused piece, in the nine tabs.
- if v.items and v.selected and not facts then
-  local pick=v.selected.item
-  v.numbers=function() advanced(7)();L.pick=pick end
+ -- The focused piece on the character of the workshop, among everything else that fits there.
+ if v.items and v.selected and v.selected.focus then
+  local pick,row=v.selected.item,v.selected.focus
+  v.numbers=function()
+   if row.facts or row.delta then E.preview(pick,row) end
+   E.lab("pieces",row.slot);S.workshop.run()
+  end
  end
  v.message=S.message
  marks(v)

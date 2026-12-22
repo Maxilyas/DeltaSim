@@ -91,7 +91,7 @@ local function frame(ui,v,X,Y)
  for i,p in ipairs(pages) do F.tab(ui,X+18+(i-1)*122,Y+TALL,118,T("tab."..p[2]),v.page==p[1],function() v.navigate(p[1]) end) end
  F.window(ui,X,Y,WIDE,TALL,v.title,fit(v.message or v.sub or "",13,WIDE-60))
  F.button(ui,X+WIDE-38,Y+11,26,26,"×",function() S.frame:Hide() end,"red",T("set.close"))
- if v.back then F.button(ui,X+14,Y+12,128,28,v.back.label,v.back.run,"dark",nil,13) end
+ if v.back then F.button(ui,X+14,Y+12,142,28,v.back.label,v.back.run,"dark",nil,13) end
  F.text(ui,X+WIDE-190,Y+TALL+9,172,18,T("display.version",S.auto.build),dim,11,"RIGHT")
 end
 local function bar(ui,v,X,Y)
@@ -633,7 +633,8 @@ function S.essentialView(ui,v)
  if v.page==1 and v.chart then chart(ui,v,X+18,Y+68);detail(ui,v,X+18,Y+442)
  elseif v.page==1 then gear(ui,v,X,Y)
  elseif v.page==2 then goals(ui,v,X,Y)
- elseif v.page==3 and S.fight then S.fight.draw(ui,X+18,Y+68,CHART,508,v.fight)
+ elseif v.page==3 and v.real then S.review.draw(ui,X+18,Y+68,CHART,508)
+ elseif v.page==3 then S.fight.draw(ui,X+18,Y+68,CHART,508,v.fight)
  elseif v.page==4 then settings(ui,v,X,Y)
  elseif v.page==5 then S.workshop.draw(ui,X+18,Y+68,CHART,508,v) end
  bar(ui,v,X,Y)

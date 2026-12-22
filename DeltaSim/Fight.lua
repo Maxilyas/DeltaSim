@@ -65,7 +65,7 @@ end
 -- ---- the worker. The engine has one random stream: this work gives way to every other, and a
 -- series cut in the middle of a fight is thrown away, never taken up again.
 local worker=CreateFrame("Frame")
-local opened,awake,fresh,job,tried,sheet,failed
+local opened,awake,fresh,job,tried,sheet,failed,asked
 local function rest() awake=nil;worker:SetScript("OnUpdate",nil) end
 local function ready()
  if S.ep or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
@@ -113,7 +113,14 @@ local function tick()
  if job and job.turn~=S.turn then job=nil end
  if not job then
   job=start()
-  if not job then rest();return end
+  if not job then
+   -- Then what would help most, once for each sheet: a player who stops it is obeyed.
+   local p=ready()
+   if p and S.results and not S.results.preview and not weighed(p) and not (asked and matches(asked,p)) then
+    asked={profile=p,n=DeltaSimDB.iterations,seed=S.seed};S.simulate(true,true,true);return
+   end
+   rest();return
+  end
   S.Draw()
  end
  local ok,res,part=job.advance(DeltaSimDB.budget or 5)
@@ -142,14 +149,9 @@ worker:SetScript("OnEvent",function() if opened then wake() end end)
 
 -- ---- the model
 local function stop() S.stop(T("essential.cancelled")) end
-local function advanced(tab)
- return function()
-  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
-  S.essential.settings=nil;S.display.advanced(tab)
- end
-end
+local function lab(room) return function() S.essential.lab(room) end end
 local function rules(m)
- for _,tab in ipairs({5,4,3,6}) do m.rules[#m.rules+1]={label=T("fight.rule"..tab),tip=T("fight.rule"..tab).."\n"..T("fight.ruleTip"..tab),run=advanced(tab)} end
+ for _,room in ipairs({"target","prep","talents","sets"}) do m.rules[#m.rules+1]={label=T("room."..room),tip=T("room."..room).."\n"..T("room."..room.."Tip"),run=lab(room)} end
 end
 -- Eight lines at most, the last one for everything else. The whole numbers written beside the bars
 -- add up to the whole total, each less than one away from its own value.
@@ -346,7 +348,7 @@ local function score(m,p)
  table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
  m.weights={title=T("fight.scoreGains"),rows={}}
  for j=1,min(4,#all) do m.weights.rows[j]=all[j] end
- m.rules={{label=T("fight.scoreRule2"),tip=T("fight.scoreRuleTip2"),run=advanced(2)},
+ m.rules={{label=T("room.pieces"),tip=T("room.piecesTip"),run=lab("pieces")},
   {label=T("fight.scoreRule0"),tip=T("fight.scoreRuleTip0"),run=function() S.toggleMode(false);if not S.ep and not S.profile().error then S.simulate(false,true,true) end end}}
 end
 function F.model()
@@ -361,7 +363,7 @@ function F.model()
  if S.ep then score(m,p);return m end
  if not p.error then simulated(m,p);return m end
  local talents=S.sheet.needsTalents and not next(S.sheet.talents)
- m.blocked={code="sheet",title=T("fight.missing"),text={p.error},actions={{label=T(talents and "action.talents" or "action.fix"),run=advanced(talents and 3 or 1)}}}
+ m.blocked={code="sheet",title=T("fight.missing"),text={p.error},actions={{label=T(talents and "action.talents" or "action.fix"),run=lab(talents and "talents" or "pieces")}}}
  tiles(m,X.current())
  rules(m)
  return m
