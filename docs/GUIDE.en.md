@@ -1,0 +1,152 @@
+# DeltaSim 0.24.0 • Player guide
+
+[Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
+
+DeltaSim answers one question: **does this item improve my character?** It follows a Rogue, a Hunter or a Paladin from level 1 to level 60. It never changes your character: nothing is equipped, bought, learned or rolled on for you.
+
+## Install
+
+1. Close WoW. If you used RogueSim, move its folder out of `Interface/AddOns`.
+2. Unzip the archive into `Interface/AddOns`. Check that you have `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+3. Start WoW, log in and type **`/dsim`** out of combat.
+
+After an update, restart the game completely: `/reload` does not load the new images. Your settings, your outfits and your favorites are kept.
+
+**Language.** DeltaSim is in French on a French client and in English everywhere else. You can choose in **Settings**, **Display**, **Language**, then type `/reload`. Item, quest, spell and zone names always come from the game.
+
+## Without opening the window
+
+| Where | What DeltaSim adds |
+| --- | --- |
+| When you hover an item | “Better than your axe”, the gain and its margin. **Shift** shows the enchant that was used, the set bonuses and the limits |
+| On your bags and your bank | A green arrow on what is better, an amber sign on what deserves a look |
+| On a quest reward | The items you can choose, side by side, or the single item against yours |
+| During a loot roll | The item, yours, the answer and the time left. You roll with the buttons of the game |
+| When you gain a level | A small card: what to equip, which points to spend, what to learn, and the new dungeon within reach |
+| When you enter a dungeon | One line in the chat: what it can still improve |
+
+Every alert can be turned off in **Settings**.
+
+## Read an answer
+
+![An item compared with the equipped one](media/equipement.jpg)
+
+*The pictures of this guide show the French version.*
+
+| Sign | Word | What it means |
+| --- | --- | --- |
+| Green arrow | Upgrade | The gain is larger than its margin of error |
+| Red arrow | Worse | The loss is larger than its margin of error |
+| Amber sign | Too close | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
+| Amber sign | Check it, Trade-off | An effect is not counted, or the item wins on one side and loses on the other |
+| Three dots | Later, Calculating | Your level is too low, or the answer is not ready yet |
+
+The middle of the bar is your item. The bright part shows the gap, the pale part its margin.
+
+- **Mostly** names the abilities that carry the gap.
+- **At least** means that one effect of the item is not counted: the real gain can only be larger.
+- The small **?** explains where the number comes from: how many fights, which ones, which margin, and how far DeltaSim is from WoWSims.
+
+**Same enchant on both.** The item on trial gets the enchant of the one you wear, or none if yours has none.
+
+## Before level 60
+
+DeltaSim compares the stats of both items and gives no DPS: the reference behind the calculation only covers level 60.
+
+- An item with higher or equal numbers on every useful stat is better. Otherwise it is a trade-off, sorted into **To kill** and **To survive**.
+- Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such.
+- **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
+
+In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them.
+
+## The window
+
+Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable.
+
+### Gear
+
+The best of what you own, in your bags, your recent loot and your open bank. Click a slot of your character to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. The slot marked “replace” has the most to gain.
+
+### Goals
+
+![Where to find better](media/objectifs.jpg)
+
+Places go from the easiest to the hardest, based on what you already defeated. The suggested place is the easiest one that gives most of the gain. It shows its two best items and the gain of all its items worn together. **Follow** keeps it under the minimap.
+
+**My ideal outfit** looks for the best outfit of your character among everything that exists. Keep it as a goal: the map counts the items you already have.
+
+### Combat
+
+Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
+
+### Workshop
+
+![The Workshop](media/atelier-pieces.jpg)
+
+Put anything you want on your trial character. Every line shows what it brings before you even click.
+
+| Room | For |
+| --- | --- |
+| **Items** | Any item of the game, its enchant, its suffix, its poisons and its stones. **Whole character** sorts your enchants by gain or by gold |
+| **Talents** | The three trees, with the value of each talent. The known builds, or a WoWSims code |
+| **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
+| **Target** | The length, the level, the armor, the number of targets, the place, and how you play |
+| **Outfits** | Compare whole outfits, find the best one, import and export |
+
+**Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
+
+### Settings
+
+Alerts, fight, display, calculation. The guided tour can be seen again, the windows go up to 130%, and the language can be changed.
+
+## Solo, dungeon, raid
+
+This choice, at the bottom of the window, sets the length of the fight and its target. An item can be better in a raid and worse in solo play: hit matters more against a boss, and a trinket you use weighs more in a short fight.
+
+| Choice | Simulated fight |
+| --- | --- |
+| Solo | A monster of your level, 15 seconds |
+| Dungeon | A level 62 boss, 45 seconds |
+| Raid | A level 63 boss, 3 minutes |
+| Custom | Your own settings, made in **Target** |
+
+**Can you trust it?** The rules of combat are checked against WoWSims, the reference simulator of the community: a few tenths of a percent apart on average, depending on the class, with details in [VALIDATION.md](../VALIDATION.md) (in French). The simulation assumes a player who chains abilities well, always in contact, without moving or dying. The displayed DPS is a reasonable maximum. The **gap** between two items is what DeltaSim measures best: both outfits play the same fight.
+
+What is not counted: your survival, healing, movement, weapon swaps, and a few rare effects pointed out on each item concerned.
+
+## Sources, names and prices
+
+- Item and quest names come from the game, in its language. An English name shows until the client answers.
+- Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
+- The price of an enchant needs Auctionator and recent prices. Without a price, nothing is made up.
+- Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.
+
+## EP mode
+
+For the Hunter and the Paladin, **Settings**, then **Calculation**, offers a comparison by points: each stat is multiplied by a weight published by WoWSims. The result is immediate and simulates no fight. DPS mode is still the better choice.
+
+## Commands
+
+The French words of the [French guide](GUIDE.md#commandes) work too.
+
+| Command | Effect |
+| --- | --- |
+| `/dsim` | Open or close the window |
+| `/dsim goals`, `fight`, `workshop`, `talents`, `buffs`, `target`, `outfit`, `settings` | Go straight to a page or a room |
+| `/dsim bags`, `bank`, `loot` | Open the matching list |
+| `/dsim loot` followed by a link | Compare an item you do not own |
+| `/dsim verdict` followed by a link | Write the whole comparison in your chat, for you alone |
+| `/dsim context solo`, `dungeon`, `raid`, `custom` | Change the simulated fight |
+| `/dsim forgotten`, `on`, `off`, `all` | See the level card and the forgotten items again, turn it on or off, bring back what you set aside |
+| `/dsim quests`, `on`, `off` | Open the comparison of rewards again, turn it on or off |
+| `/dsim favorite` followed by a link | Follow an item, or stop following it |
+| `/dsim auto` | Turn the automatic comparisons on or off |
+| `/dsim perf` | Memory and calculation time used |
+
+## If something goes wrong
+
+- **“Some information is missing”**: the page says what. Most of the time your talents could not be read. Choose a build in the Workshop, or paste a WoWSims code.
+- **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
+- **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
+- **The window does not attach**: it opens alone when the screen is too narrow, or when a quest, a vendor or the bank is open.
+- **An error message**: `/console scriptErrors 1`, then send the text with the version written at the bottom of the window.

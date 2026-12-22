@@ -62,7 +62,7 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
     def cut(text):
         """A sentence of the addon whose end is lost. A name can lose its own."""
         head=re.sub(r"\|c[0-9a-fA-F]{8}|\|r","",text)
-        return head.endswith("…") and len(head)>9 and any(v.startswith(head[:-1]) and v!=head for v in said)
+        return head.endswith("…") and len(head)>9 and head not in said and any(v.startswith(head[:-1]) for v in said)
     walker=vm.globals().walk(token,level,mode,vm.table_from(parts.split(",")))
     while True:
         step=walker()

@@ -46,6 +46,23 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 
 **Taille.** 80, 90, 100, 115 ou 130 %, réduite d’elle-même si l’écran est trop petit.
 
+## Deux langues
+
+Le français pour un client français, l’anglais pour tous les autres, ou le choix fait dans **Réglages**, **Affichage**, **Langue**. Une seule langue par session : le choix est gardé dans `DeltaSimDB.language` et s’applique au `/reload` suivant.
+
+| Fichier | Contenu |
+| --- | --- |
+| `Texts.lua` | Tous les textes en français, une clé chacun. C’est la référence |
+| `TextsEN.lua` | Les mêmes clés en anglais, et les notes des effets, que les fichiers de données écrivent en français |
+| `Language.lua` | Le choix de la langue, et ce qui change avec elle : virgule, milliers, « % », guillemets, pluriel, élision |
+
+- **Un texte nouveau** s’ajoute aux deux fichiers, sous la même clé et avec les mêmes `%s` et `%d` dans le même ordre. Une clé oubliée en anglais s’affiche en français et fait échouer `tests/english.py`.
+- **Écrire un nombre** : `S.comma` pour un nombre seul, `S.numbers` pour ceux d’une phrase, `S.whole` pour les milliers, `S.percent`, `S.count` devant un nom de statistique, `S.quote` pour un titre, `S.many` pour choisir le pluriel. Jamais de virgule ni de « % » écrits à la main.
+- **Une table de mots gardée par un fichier** se remplit dans `S.language.follow(fonction)`. Les fichiers se chargent avant la sauvegarde : la langue choisie n’est connue qu’à `ADDON_LOADED`, et ces fonctions repassent si elle diffère de celle du client.
+- **Ce qui est enregistré avec des mots** (réponses gardées, origine d’une pièce en banque, lieu suivi, destination) est refait ou redit par `S.language.renew` quand la langue change. Un nom tapé par le joueur reste tel quel.
+- **Les commandes** françaises et anglaises marchent dans les deux langues (`D.words` dans `Modes.lua`).
+- **Restent des données**, comparées et jamais affichées telles quelles : les métiers de `Sources.lua`, les noms de modèles et de familiers de `Hunter.lua` et `Paladin.lua`, les types de créature et les lieux lus dans le client (`Insights.lua`, `Kills.lua`).
+
 ## La matière
 
 `tools/forge/forge.py` dessine toutes les pièces en SVG ou les calcule. Rien ne vient des images du jeu. La commande demande Node avec Playwright et Chromium, NumPy et Pillow.
@@ -81,6 +98,7 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 - `tests/display.py`, `tests/progression.py` : navigation, réglages, anciennes sauvegardes, niveaux 1 à 60.
 - `tests/dock.py` : accrochage, refus, combat, touches, retour à la fenêtre libre.
 - `tests/explain.py`, `tests/names.py`, `tests/api.py` : explications, noms du client, table publique.
+- `tests/english.py` : clés et formats des deux langues, choix de la langue, commandes, et une marche dans toutes les vues en anglais, sans mot français ni texte qui déborde.
 - `tests/forge.py` : textures lisibles par le client, plan sans chevauchement, découpes exactes.
 
 ## À confirmer en jeu

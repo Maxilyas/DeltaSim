@@ -1,6 +1,6 @@
 # DeltaSim 0.24.0 • Guide de jeu
 
-[Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md)
+[Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
 DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne un Voleur, un Chasseur ou un Paladin du niveau 1 au niveau 60. Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
 
@@ -93,7 +93,7 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 
 ### Réglages
 
-Alertes, combat, affichage, calcul. La visite guidée peut être revue, et les fenêtres agrandies jusqu’à 130 %.
+Alertes, combat, affichage, calcul. La visite guidée peut être revue, et les fenêtres agrandies jusqu’à 130 %. DeltaSim suit la langue du jeu, français ou anglais. **Affichage**, **Langue** permet d’en choisir une autre, au `/reload` suivant.
 
 ## Solo, donjon, raid
 
