@@ -8,6 +8,8 @@ local gold,ink,dim,tone,tier=F.gold,F.ink,F.dim,F.tone,F.effort
 local EDGE,SHEET,WIDE,TALL,GAP=16,400,816,640,12
 local W={}
 S.view=W
+-- Empty units above the bronze edge: the dock levels it with the top of the character window.
+W.blank=EDGE-4
 -- Nothing is drawn outside this size.
 function W.size()
  return 2*EDGE+WIDE+(S.dock and S.dock.active() and 0 or SHEET+GAP),2*EDGE+TALL+26
