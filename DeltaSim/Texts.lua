@@ -131,7 +131,7 @@ local T={
  ["money.gold"]="%d po",["money.silver"]="%d pa",["money.copper"]="%d pc",
  ["cost.materials"]="Composants inconnus",["cost.auctionator"]="Auctionator indisponible",["cost.price"]="Prix manquant pour l’objet #%d",["cost.line"]="%d × %s   ·   %.2f po",
  ["wish.help"]="Utilise /dsim favori suivi d’un lien ou d’un identifiant d’objet.",
- ["wish.tip"]="Favori DeltaSim",["wish.word"]="favoris",
+ ["wish.word"]="favoris",
  ["roll.base"]="%.1f %s portés, %.1f avec cet objet",["roll.equal"]="À enchantement égal",["roll.seconds"]="%s s",
  -- The enemy, and what is left to gain against it.
  ["encounter.raid"]="Cible de raid",["encounter.open"]="durée et nombre de cibles modifiables",["encounter.target"]="%d cible",["encounter.pause"]="pause %d s",

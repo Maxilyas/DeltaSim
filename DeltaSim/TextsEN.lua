@@ -172,7 +172,7 @@ local T={
  ["money.gold"]="%dg",["money.silver"]="%ds",["money.copper"]="%dc",
  ["cost.materials"]="Unknown reagents",["cost.auctionator"]="Auctionator not available",["cost.price"]="No price for item #%d",["cost.line"]="%d × %s   ·   %.2fg",
  ["wish.help"]="Type /dsim favorite, then a link or an item number.",
- ["wish.tip"]="DeltaSim favorite",["wish.word"]="favorites",
+ ["wish.tip"]="Followed in DeltaSim",["wish.word"]="favorites",
  ["roll.base"]="%.1f %s equipped, %.1f with this item",["roll.equal"]="Same enchant on both",["roll.seconds"]="%s sec",
  -- The enemy, and what is left to gain against it.
  ["encounter.raid"]="Raid target",["encounter.open"]="length and number of targets can be changed",["encounter.target"]="%d target",["encounter.pause"]="%d sec pause",

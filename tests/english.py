@@ -90,6 +90,9 @@ def keys():
     lists={k:dict(vm.eval("DeltaSim.language.list."+k)) for k in ("fr","en")}
     fr,en=lists["fr"],lists["en"]
     assert set(fr)==set(en),set(fr)^set(en)
+    for name in ("Texts","TextsEN"):
+        written=re.findall(r'\["([^"]+)"\]=',ui.read("DeltaSim/%s.lua"%name))
+        assert len(written)==len(set(written)),(name,"written twice",[k for k in set(written) if written.count(k)>1])
     def places(text):return [x for x in re.findall(r"%[-+0-9.]*[a-zA-Z%]",text) if x!="%%"]
     # A statistic follows its number: "% hit" is no place. The date is written by the clock of the client.
     label=re.compile(r"(short|enchant|fact|cell)\.|sets\.date$")
