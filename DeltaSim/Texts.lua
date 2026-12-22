@@ -508,6 +508,7 @@ local T={
 ["tip.percent"]="%s %% de tes dégâts",["tip.common"]="Des deux côtés : %s",
 ["home.weak"]="Ton point faible : %s",["home.weakGain"]=", %s à gagner (%s).",["home.weakPlace"]=", à renouveler (%s).",
 ["home.weakTip"]="Ton point faible : c’est ici que tu as le plus à gagner sans attendre.",["sheet.weak"]="à changer",
+["perf.line"]="%s Mo de mémoire   ·   %s ms par image ces derniers instants   ·   %d pièces en attente. Rien ne tourne en combat.",
 ["page.lost"]="Affichage interrompu",["page.lostText"]="Clique sur un onglet pour continuer.",
 ["best.failed"]="La recherche s’est arrêtée. Relance-la.",
 ["work.back"]="Ta tenue et tes talents sont de retour.",

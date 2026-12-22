@@ -45,6 +45,7 @@ Insights.lua
 Encounter.lua
 Auto.lua
 Bags.lua
+Api.lua
 Planner.lua
 Kills.lua
 Goals.lua
