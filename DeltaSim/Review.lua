@@ -288,7 +288,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  local rows=techniques(r)
  local y=Y+130
- F.text(ui,X+20,y,200,20,T("real.by"),F.gold,14)
+ F.text(ui,X+20,y,w-220,20,T("real.by"),F.gold,14)
  F.text(ui,X+w-190,y,80,20,T("real.you"),F.dim,12,"RIGHT");F.text(ui,X+w-100,y,80,20,T("real.model"),F.dim,12,"RIGHT")
  y=y+24
  local shown=math.floor((h-240)/30)

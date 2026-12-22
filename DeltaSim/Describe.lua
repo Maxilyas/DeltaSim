@@ -3,7 +3,7 @@ local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local fmt,max=string.format,math.max
 local W={}
 S.describe=W
-local statLabels={holy="Sacré",rap="PA dist.",pierce="Pén. sorts",mp5="Mana / 5 s",spi="Esprit",str="Force",agi="Agi",ap="PA",cr="Crit.",hr="Toucher",er="Expertise",haste="Hâte",arp="Pén.",crit="% crit.",hit="% toucher",phys="Dégâts",sta="End.",sp="Sorts",speed="% hâte",hp="PV",int="Int.",sc="% crit. sorts",sh="% toucher sorts"}
+local statLabels={holy="dégâts du Sacré",rap="PA à distance",pierce="pén. des sorts",mp5="mana / 5 s",spi="Esprit",str="Force",agi="Agilité",ap="PA",cr="score de critique",hr="score de toucher",er="score d’expertise",haste="score de hâte",arp="pén. d’armure",crit="% critique",hit="% toucher",phys="dégâts",sta="Endurance",sp="dégâts des sorts",speed="% hâte",hp="PV",int="Intelligence",sc="% critique des sorts",sh="% toucher des sorts"}
 function W.item(i)
  local l={}
  if i.low then l[1]=fmt("%d–%d / %.1f s",i.low,i.high,i.speed) end
@@ -49,7 +49,7 @@ function W.sets(counts,id)
  local sid=db.items[id] and db.items[id].set
  if not sid then return "" end
  local count=counts[sid] or 0
- local lines={fmt("Simulation   ·   %s   ·   %d pièce%s",db.setNames[sid],count,count==1 and "" or "s")}
+ local lines={fmt("Simulation   ·   %s   ·   %d pièce%s",S.names.set(sid),count,count==1 and "" or "s")}
  for n=1,9 do
   local label=setText[sid][n]
   if label then
@@ -57,7 +57,7 @@ function W.sets(counts,id)
    lines[#lines+1]=state.."   ·   "..n.." p.   "..label.."|r"
   end
  end
- if #lines==1 then lines[2]=S.ep and "Bonus de set exclus du score EP." or "|cff9cb2caAucun bonus de set modélisé pour le DPS.|r" end
+ if #lines==1 then lines[2]=S.ep and "Bonus d’ensemble exclus du score EP." or "|cff9cb2caAucun bonus d’ensemble simulé.|r" end
  return "\n"..table.concat(lines,"\n")
 end
 function S.setChanges(before,after,oldID,newID)
@@ -71,7 +71,7 @@ function S.setChanges(before,after,oldID,newID)
   local n=max(a,b)
   local label=setText[sid][n]
   if not label or a==b then return end
-  local name=db.setNames[sid]:gsub(" Armor$","")
+  local name=S.names.set(sid):gsub(" Armor$","")
   if sid==1676 and n==4 or sid==184 and n==5 then label="Regain d’énergie"
   elseif #label>26 then label="Bonus "..n.." pièces" end
   local state=gain and "|cff00ff00Actif" or "|cffff3333Perdu"
@@ -173,20 +173,23 @@ end
 local function value(n) return (fmt("%.2f",n):gsub("0+$",""):gsub("%.$",""):gsub("%.",",")) end
 function W.enchant(e)
  if not e then return "Aucun" end
- local name=e.name:gsub("^Enchant .- %- ","")
- if name:find("Amalgamation") then return "Amalgame arcanique" end
- return name
+ if e.name:find("Amalgamation") then return "Amalgame arcanique" end
+ -- The client names an armor kit by its item and the work of an enchanter by its spell:
+ -- "Enchant Weapon - Crusader" in English, "Ench. d’arme (Croisé)" in French.
+ if e.product then S.names.ask(e.product);return S.names.item(e.product) or (e.name:gsub("^Enchant .- %- ","")) end
+ local name=(S.names.spell(e.apply) or e.name):gsub("^Enchant .- %- ","")
+ return name:match("%((.+)%)%s*$") or name
 end
-local special={[1900]="+100 Force pendant 15 s",[803]="Dégâts de feu",[7940]="+120 Force · 20 s · taux inconnu",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
+local special={[1900]="+100 Force · 15 s",[803]="Dégâts de feu",[7940]="+120 Force · 20 s · taux inconnu",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
 function W.bonus(e)
  if not e then return "Sans enchantement" end
  local s=e.stats or {}
  local l={}
  if e.flat then l[#l+1]="+"..e.flat.." dégâts de l’arme" end
- for _,pair in ipairs({{"agi","Agi"},{"rap","PA à distance"},{"holy","Sacré"},{"str","Force"},{"ap","PA"},{"hit","% toucher"},{"crit","% critique"},{"hr","score de toucher"},{"cr","score de critique"},{"haste","hâte"},{"er","expertise"},{"sp","sorts"},{"sta","Endurance"},{"int","Intelligence"},{"hp","PV"}}) do
+ for _,pair in ipairs({{"agi","Agilité"},{"rap","PA à distance"},{"holy","dégâts du Sacré"},{"str","Force"},{"ap","PA"},{"hit","% toucher"},{"crit","% critique"},{"hr","score de toucher"},{"cr","score de critique"},{"haste","score de hâte"},{"er","score d’expertise"},{"sp","dégâts des sorts"},{"sta","Endurance"},{"int","Intelligence"},{"hp","PV"}}) do
   local n=s[pair[1]]
   if n and n~=0 then l[#l+1]=(n>0 and "+" or "")..value(n).." "..pair[2] end
  end
  if #l>0 then return table.concat(l,"   ") end
- return special[e.id] or DeltaSimEffectInfo.enchTips[e.id] or (e.proc and "Effet au déclenchement" or "Voir l’enchantement")
+ return special[e.id] or DeltaSimEffectInfo.enchTips[e.id] or (e.proc and "Effet aléatoire" or "Voir l’enchantement")
 end

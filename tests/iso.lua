@@ -71,7 +71,7 @@ mockEvent("ITEM_DATA_LOAD_RESULT",226828,true);mockDrain()
 assert(L.bags[1].result.best.ench==8206 and has("Greater Agility"))
 -- Try-on must carry the calculated enchant, even when the working sheet used a different one.
 SlashCmdList.DELTASIM("sacs");mockDrain()
-L.select(L.bags[1]);S.Draw();press("Essayer sur la fiche");mockFinish()
+L.select(L.bags[1]);S.Draw();press("Essayer sans l’équiper");mockFinish()
 assert(S.sheet.gear[10]==15063 and S.sheet.ench[10]==8206 and S.live.gear[10]==226828)
 local found=false
 for _,v in ipairs(S.layout()) do

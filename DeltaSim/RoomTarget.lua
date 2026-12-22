@@ -43,11 +43,13 @@ local function fight(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,152,24,T("target.fight"),F.gold,15)
  local where=R.spot() or S.biomes.label(t)
  F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1 end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
- -- Six fights to start from. Each one can be changed below.
+ -- Six fights to start from. Each one can be changed below: the first lights only while it is still that target.
+ local function chosen(a) if a[1]==0 then return not t.boss and t.level==63 and t.armor==3731 and not t.family and not t.mob end return t.boss==a[1] end
  local list=X.presets
  for j,a in ipairs(list) do
   local x,y=X0+10+((j-1)%3)*122,Y+34+math.floor((j-1)/3)*42
-  F.button(ui,x,y,118,36,F.fit(a[2],12,109),set(function() X.choose(j) end),(t.boss or 0)==a[1] and "red" or "dark",a[2].."\n"..T("target.presetTip"),12)
+  local size=F.width(a[2],12)<=109 and 12 or 10
+  F.button(ui,x,y,118,36,F.fit(a[2],size,109),set(function() X.choose(j) end),chosen(a) and "red" or "dark",a[2].."\n"..T("target.presetTip"),size)
  end
  local x,wide=X0+14,w-28
  local y=Y+124
@@ -70,7 +72,7 @@ local function fight(ui,X0,Y,w,h)
  local row=y+244
  local options={{"follow",d.followTarget,function(q) q.followTarget=not q.followTarget;if q.followTarget then q.manualArmor=q.target.armor;S.insights.target() end end}}
  if S.class.key=="ROGUE" then options[2]={"bleeding",t.bleeding,function(q) q.target.bleeding=not q.target.bleeding or nil end} end
- for j,o in ipairs(options) do F.check(ui,x+(j-1)*(wide/2+3),row,wide/2-3,30,T("target."..o[1]),o[2],set(o[3]),T("target."..o[1].."Tip")) end
+ for j,o in ipairs(options) do F.check(ui,x+(j-1)*(wide/2+3),row,wide/2-3,30,T("target."..o[1]),o[2],set(o[3]),T("target."..o[1].."Tip",S.names.of(276743))) end
  -- What is left to gain against this target: four numbers players look for.
  if not S.ep then
   local caps=X.caps(S.profile())

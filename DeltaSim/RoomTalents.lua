@@ -149,8 +149,7 @@ local function code(ui,x,y,w)
   if not ok then S.message=err or T("talent.wrong");return end
   W.change(function(b) b.talents=talents;auto(b) end,T("talent.read"))
  end)
- ui.hit(x+w+2,y,22,30,nil,T("talent.codeTip"))
- F.text(ui,x+w+2,y,22,30,"?",F.gold,15,"CENTER")
+ F.help(ui,x+w+5,y+6,18,T("talent.codeTip"))
 end
 local function line(ui,row,x,y,w,full)
  local v=row.value
@@ -265,8 +264,7 @@ local function walk(ui,X,Y,w,h)
   if not ok or not next(talents) then S.message=err or T("talent.wrong");return end
   H.choose({name=T("road.own"),code=C.TalentString(talents)});R.view="trees";S.message=T("road.read")
  end,nil,T("road.code"))
- ui.hit(X+w-24,y,22,30,nil,T("road.codeTip"))
- F.text(ui,X+w-24,y,22,30,"?",F.gold,15,"CENTER")
+ F.help(ui,X+w-21,y+6,18,T("road.codeTip"))
  if listed then destinations(ui,X,Y,w,h,road);return end
  local order,n={},0
  for _,step in ipairs(road and road.steps or {}) do

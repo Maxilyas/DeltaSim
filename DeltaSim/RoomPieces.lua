@@ -7,7 +7,7 @@ W.rooms.pieces=R
 local LEFT,LINE=236,W.LINE
 local hands={[16]="mh",[17]="oh"}
 local aspects={"item","enchant","suffix","poison","stone"}
-local filters={"all","easy","mine","wish"}
+local filters={"all","easy","mine","wish",at={0,66,152,252},wide={62,82,96,82}}
 
 -- ---- the choices of one place
 local function fits(b,slot,aspect)
@@ -31,7 +31,7 @@ local function held(b,slot,aspect)
  if aspect=="item" then return i and {id=id,icon=i.icon,name=S.describe.name(id),color=i.q,text=i.ilvl and T("view.itemLevel",i.ilvl)} end
  if aspect=="suffix" then
   local s=db.suffixes[b.suffix[slot]]
-  return s and {id=id,icon=i and i.icon,name=s.name,text=S.describe.suffix(i,s)}
+  return s and {id=id,icon=i and i.icon,name=S.names.suffix(id,b.suffix[slot]),text=S.describe.suffix(i,s)}
  end
  if aspect=="enchant" then
   local e=M.enchant(b,slot)
@@ -161,8 +161,8 @@ function builders.suffix(b,slot)
  local sets=M.setCounts(b.gear)
  for _,sid in ipairs(i.suffix or {}) do
   local s=db.suffixes[sid]
-  if s and matches(s.name,sid) then
-   rows[#rows+1]={key=slot.."i"..id.."/"..sid,random=s,info=i,order=P.priority({id=id,info=i,suffix=sid},sets,slot),apply=function(sheet) sheet.suffix[slot]=sid end}
+  if s and matches(s.name,S.names.suffix(id,sid),sid) then
+   rows[#rows+1]={key=slot.."i"..id.."/"..sid,random=s,name=S.names.suffix(id,sid),info=i,order=P.priority({id=id,info=i,suffix=sid},sets,slot),apply=function(sheet) sheet.suffix[slot]=sid end}
   end
  end
  return rows
@@ -340,11 +340,11 @@ end
 local function title(row)
  if row.none then return T("aspect.none"),"" end
  if row.enchant then return S.describe.enchant(row.enchant),S.describe.bonus(row.enchant) end
- if row.random then return row.random.name,S.describe.suffix(row.info,row.random) end
+ if row.random then return row.name,S.describe.suffix(row.info,row.random) end
  if row.poison then return row.poison.name,"" end
  if row.stone then return S.describe.name(row.id) or row.stone.name,S.describe.item(row.stone) end
  local src=I.where(row.id)[1]
- return S.describe.name(row.id)..(row.suffix and " "..db.suffixes[row.suffix].name or ""),I.label(src)
+ return row.suffix and S.names.suffixed(row.id,row.suffix) or S.describe.name(row.id),I.label(src)
 end
 -- Below level 60 a piece shows what it changes instead of a number.
 local function changes(ui,row,x,y,w)
@@ -379,7 +379,7 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+50,y+23,wide,18,F.fit(text,12,wide),F.dim,12)
  if on then
   local mine=R.aspect~="item" or S.live.gear[slot]==row.id
-  F.text(ui,right-190,y,190,LINE-4,T(R.aspect~="item" and "slot.now" or mine and "slot.worn" or "slot.tried"),mine and F.dim or "9FD8FF",13,"RIGHT")
+  F.text(ui,right-190,y,190,LINE-4,T(R.aspect~="item" and "slot.now" or mine and "slot.worn" or "slot.tried").."   ·   "..T("sets.reference"),mine and F.dim or "9FD8FF",13,"RIGHT")
  elseif S.facts.available() then if row.id and star then changes(ui,row,right-190,y,190) end
  elseif v then
   W.value(ui,v,right,y,LINE-4,full)
@@ -409,7 +409,7 @@ function R.draw(ui,X,Y,w,h)
  F.input(ui,x,Y,190,30,"pieces",R.query,function(text) R.query=text;R.first=1 end,function(text) R.query=text;R.first=1 end,T("slot.search"))
  if R.aspect=="item" then
   for j,key in ipairs(filters) do
-   F.button(ui,x+198+(j-1)*84,Y,80,30,T("filter."..key),function() R.filter,R.first=key,1 end,R.filter==key and "red" or "dark",T("filter."..key.."Tip"),13)
+   F.button(ui,x+198+filters.at[j],Y,filters.wide[j],30,T("filter."..key),function() R.filter,R.first=key,1 end,R.filter==key and "red" or "dark",T("filter."..key.."Tip"),13)
   end
  elseif R.aspect=="enchant" and not S.ep and not S.facts.available() then
   for j,all in ipairs({false,true}) do

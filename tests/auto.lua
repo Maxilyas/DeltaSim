@@ -41,7 +41,7 @@ assert(L.bags[6].result.best and L.bags[7].result.error)
 assert(not S.results and #S.past==0 and S.live.gear[16]==S.sheet.gear[16])
 local calls=n
 tip:hover(weapon)
-assert(has("Main droite") and has("Main gauche") and has("± ") and has("60 combats") and has("Crusader") and has("Contexte   ·   "),tip:body())
+assert(has("Main droite") and has("Main gauche") and has("± ") and has("60 combats") and has("Crusader") and has("Combat   ·   "),tip:body())
 -- Without the details: a line, the answer, its gauge, its precision and the other hand.
 do
  local long=tip:body()

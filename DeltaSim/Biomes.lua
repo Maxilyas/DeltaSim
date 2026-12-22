@@ -179,7 +179,7 @@ function B.compare(lines,old,new,target,before,after)
  for id,list in pairs(before and after and data.sets or {}) do
   for pieces in pairs(list) do
    if ((before[id] or 0)>=pieces)~=((after[id] or 0)>=pieces) then
-    lines[#lines+1]=(db.setNames[id] or "").."   ·   "..B.setNote(id,pieces,target)
+    lines[#lines+1]=(S.names.set(id) or "").."   ·   "..B.setNote(id,pieces,target)
    end
   end
  end

@@ -16,7 +16,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 
 | Salle | Contenu |
 | --- | --- |
-| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, sans raid, à moi, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
+| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid, mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
 | Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. Spécialisations connues, races, code WoWSims |
 | Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
 | Adversaire | Six combats de départ, durée, niveau, armure, type, nombre de cibles, pause, lieu. Chaque choix de la rotation montre ce qu’il change |

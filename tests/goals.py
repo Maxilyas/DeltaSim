@@ -166,7 +166,7 @@ S.state.raids=false;killed({[2159]=1});assert(place(2159).reach and not place(16
 killed({[1477]=2});K.zones[1477].names["shade of eranikus"]=6
 E.pickPlace(1477);search();local v=S.essentialModel()
 local named=0
-for _,o in ipairs(v.map.selected.pieces) do if o.from=="Butin de Shade of Eranikus" then assert(o.killed==6);named=named+1 else assert(not o.killed) end end
+for _,o in ipairs(v.map.selected.pieces) do if o.from=="Butin : Shade of Eranikus" then assert(o.killed==6);named=named+1 else assert(not o.killed) end end
 assert(v.map.selected.key==1477 and v.map.selected.why:find("2 boss",1,true) and named>0,v.map.selected.why)
 ''')
     print("Reach: bosses killed, raids by history or by choice, easiest place that gives most of the gain OK")

@@ -54,9 +54,9 @@ local count=#printed
 function GetInstanceInfo()return "Onyxia's Lair" end
 mockEvent("ZONE_CHANGED_NEW_AREA")
 local n=#printed;mockEvent("ZONE_CHANGED_NEW_AREA")
-assert(n>count and #printed==n and printed[count+1]:find("favori",1,true),printed[count+1])
+assert(n>count and #printed==n and printed[count+1]:find("suivie",1,true),printed[count+1])
 mockStart(561,mockItem(17068),30);mockStep();mockFinish()
-assert(#printed>n and printed[n+1]:find("Favori dans le butin",1,true))
+assert(#printed>n and printed[n+1]:find("Pièce suivie dans le butin",1,true))
 mockEnd(561);mockDrain(60000)
 -- The four known fights set the length and the level of the target, and forget what was measured in another one.
 local before=S.auto.inputs()
@@ -77,6 +77,6 @@ assert(d.target.mob==2 and d.target.armor==2641 and d.target.level==62)
 -- The threshold where special attacks stop missing is named when a piece loses it.
 local a={target={level=63},mh={skill=0},hit=8};local z=M.copy(a);z.hit=6.5
 assert(E.SpecialMiss(a,"mh")==0 and math.abs(E.SpecialMiss(z,"mh")-1.5)<.00001)
-assert(I.explain(a,z,8259,8250)[2]:find("Seuil perdu"))
+assert(I.explain(a,z,8259,8250)[2]:find("Techniques de nouveau ratées en main droite : 1,5 %",1,true))
 mockDrain(60000);assert(not S.auto.lastError and not S.auto.lastTipError and not S.lastDrawError)
 echo("Prices, followed pieces, alerts, known fights and the followed target OK")

@@ -17,7 +17,7 @@ local function slotTip(row)
  local amount=P.exact(row)
  tip=tip.."\n"..V.label(row)..(amount and "   ·   "..amount or "")
  if row.base and row.value and row.delta then tip=tip..comma(string.format("\n%.1f %s portés, %.1f avec cet objet",row.base,row.unit or S.unit,row.value)) end
- if row.enchant then tip=tip.."\nÀ enchantement égal   ·   "..row.enchant end
+ if row.enchant then tip=tip.."\n"..T("tip.enchant",row.enchant) end
  for _,list in ipairs({row.warnings,row.reasons,row.mobs or {},row.sets or {}}) do
   for _,line in ipairs(list) do tip=tip.."\n"..line end
  end
