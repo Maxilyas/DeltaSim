@@ -71,7 +71,7 @@ GetStatisticsCategoryList=nil;K.scan();assert(K.zones[1583].kills==1)
     print("Kills: statistics in two languages, victories seen, unreadable values, missing functions OK")
 
 def numbers():
-    """Every number on the map comes from sixty fights at least, others than those that chose the piece."""
+    """Every number on the map comes from fights that did not choose the piece: twenty-four when they are clear, else more."""
     vm=rogue()
     vm.execute('''
 login();open()
@@ -79,7 +79,7 @@ assert(G.ready and G.quiet and not G.blocked and G.done==G.total and #G.shown<=9
 local last=0
 for _,p in ipairs(G.places) do assert(p.effort>=last);last=p.effort end
 for _,p in ipairs(G.shown) do
- assert(p.best and not p.rough and p.best.value.n>=60 and p.best.value.delta>p.best.value.margin and p.gain==p.best.value.delta,G.name(p))
+ assert(p.best and not p.rough and p.best.value.fresh and p.best.value.n>=24 and p.best.value.delta>p.best.value.margin and p.gain==p.best.value.delta,G.name(p))
 end
 -- Somebody who killed nothing, in quest equipment: quests first, no raid within reach, nothing owned or worn.
 local first=place("quests")
@@ -88,25 +88,24 @@ for _,p in ipairs(G.places) do if p.tier==3 then assert(not p.reach,G.name(p)) e
 assert(place(1477).reach and not place(2017).reach and place(2017).level>place(1477).level)
 local mine=G.owned()
 for _,row in ipairs(G.rows) do assert(not mine[row.item.id] and not row.item.info.suffix and row.item.info.phase==1) end
-for _,row in ipairs(first.pieces) do assert(row.value.n>=60 and row.value.delta>row.value.margin,row.item.name) end
+for _,row in ipairs(first.pieces) do local v=row.value;assert(v.fresh and (v.n>=60 or v.n>=24 and v.delta>=1.5*v.margin) and v.delta>v.margin,row.item.name) end
 -- The pieces of the recommended place, compared again like loot, on the fights that did not choose them.
 for j=1,3 do
  local row=first.pieces[j]
  local plan,jobs=L.plan(L.parse("item:"..row.item.id))
- local worn=DeltaSimEngine.Run(jobs[1],60,S.seed+S.fresh)
  local same=0
  for _,one in ipairs(plan.rows) do
   local v=row.values[one.slot]
-  if v and v.n==60 then
-   local other=DeltaSimEngine.Run(jobs[one.index],60,S.seed+S.fresh)
-   local delta,margin=L.itemDiff(worn.samples,other.samples,60,#jobs==3)
-   assert(v.delta==delta and v.margin==margin and v.dps==other.dps,row.item.name);same=same+1
+  if v and v.fresh then
+   local worn,other=DeltaSimEngine.Run(jobs[1],v.n,S.seed+S.fresh),DeltaSimEngine.Run(jobs[one.index],v.n,S.seed+S.fresh)
+   local delta,margin=S.pairedDiff(worn.samples,other.samples,v.n)
+   assert(v.delta==delta and v.margin==margin and math.abs(v.dps-other.dps)<1e-6,row.item.name);same=same+1
   end
  end
  assert(same>0,row.item.name)
 end
 ''')
-    print("Numbers: sixty fights behind each place, equal to the comparison of the same piece on fresh fights, quests first OK")
+    print("Numbers: fights of its own behind each place, equal to the comparison of the same piece on fresh fights, quests first OK")
 
 def together():
     """All the pieces of a place worn at once: one series of its own, exactly the fights of that outfit."""
@@ -217,8 +216,9 @@ def interruptions():
     plain=vm.eval("serialize({values=values(),best=G.recommended,seed=S.seed})")
     vm=rogue()
     vm.globals().expected=vm.execute("return "+plain)
+    vm.globals().mockGoals=None # the search waits for the window here
     vm.execute('''
-login();S.seed=expected.seed
+login();DeltaSimDB.goalsAuto=nil;S.seed=expected.seed
 -- An item in the bag to hover, and to compare by hand.
 mockBags[0]={mockItem(17068)};mockEvent("BAG_UPDATE_DELAYED")
 SlashCmdList.DELTASIM("");local frames=0
@@ -256,9 +256,58 @@ assert(checked>250 and G.recommended==expected.best,checked)
 ''')
     print("Interruptions: combat, closing, another page, a comparison, a tooltip: same numbers as an uninterrupted search OK")
 
+def before_the_window():
+    """Out of combat and with the window closed: the worn equipment, then the search. Nothing is left when it opens."""
+    vm=rogue(length=45)
+    vm.execute('''
+told=0
+local close=DeltaSim
+local login_=login
+function login() login_() end
+login();S.worth.watch(function() told=told+1 end)
+S.context.apply("raid");assert(not S.frame or not S.frame:IsShown())
+-- Gently: each frame gives two milliseconds, and a fight can only end a little later.
+local frames,long=0,0
+local stopped
+while advance() do
+ frames=frames+1
+ -- Combat stops everything at once, and nothing is lost of what was finished.
+ if frames==60 then
+  mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");local calls=engineCalls;for i=1,30 do advance() end
+  assert(engineCalls==calls and not G.running and not S.worth.holding,"a fight during a fight");mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED")
+ end
+ assert(frames<60000)
+end
+local w=S.worth()
+assert(w and w.n==200 and not w.rough and w.dps>100 and w.margin>0 and w.fight=="Raid" and told>=2,serialize(w))
+assert(G.quiet and G.ready and not G.later and G.recommended and #G.shown>5)
+-- The number is the one of the worn equipment, to the last digit, whatever is tried on the sheet.
+local sum=DeltaSimEngine.Run(M.build(L.baseline(),DeltaSimDB),200,S.seed);assert(math.abs(sum.dps-w.dps)<1e-9)
+assert(M.equip(S.sheet,8,nil));S.changed();assert(S.worth().dps==w.dps);S.undo()
+-- The window opens on finished answers.
+local calls=engineCalls;SlashCmdList.DELTASIM("");local n=0;while S.busy do advance();n=n+1 end
+assert(engineCalls==calls and n<5 and S.results.iterations==200 and math.abs(S.results.dps-w.dps)<1e-9,engineCalls-calls)
+E.navigate(2);S.Draw();for i=1,20 do advance() end;assert(engineCalls==calls and G.settled())
+-- Another fight and back: its number comes at once.
+S.context.apply("solo");mockDrain(60000);local solo=S.worth();assert(solo.fight=="Solo" and solo.dps~=w.dps)
+S.context.apply("raid");assert(S.worth().dps==w.dps);mockDrain(60000)
+S.frame:Hide();mockEvent("PLAYER_LOGOUT")
+''')
+    saved=vm.eval("serialize(DeltaSimDB)");dps=vm.eval("S.worth().dps")
+    # The next session knows the number before any fight, and another outfit makes it leave.
+    vm=rogue(length=45,saved=saved);vm.globals().before=dps
+    vm.execute('''
+engineCalls=0;login();assert(math.abs(S.worth().dps-before)<1e-6 and engineCalls==0,engineCalls)
+gearT[8]=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED");assert(S.worth()==nil);mockDrain(60000);assert(S.worth().n==200 and S.worth().dps~=before)
+''')
+    # Switched off, nothing runs ahead. In points and below level 60 there is no number at all.
+    vm=rogue(goals=False,length=45);vm.execute("login();assert(engineCalls==0 and S.worth()==nil and not G.sign)")
+    vm=rogue(length=45);vm.execute("function UnitLevel() return 27 end login();assert(engineCalls==0 and S.worth()==nil)")
+    print("Before the window: the worn equipment and the search, gently, stopped by combat, remembered, switched off OK")
+
 def memory():
     vm=rogue()
-    vm.execute("login();open();mockEvent('PLAYER_LOGOUT')")
+    vm.execute("login();open();mockDrain(60000);mockEvent('PLAYER_LOGOUT')")
     saved=vm.eval("serialize(DeltaSimDB)")
     size=vm.eval("#serialize(S.state.goals)");assert size<90000,size
     vm=rogue(saved=saved)
@@ -267,12 +316,12 @@ login();engineCalls=0;SlashCmdList.DELTASIM("")
 local before=engineCalls
 while S.busy do advance() end;before=engineCalls;search()
 assert(G.ready and engineCalls==before and G.recommended=="quests" and G.together(G.place("quests")),engineCalls-before)
--- One piece changed: the other slots only start from what they were worth, no number is reused.
+-- One piece changed: what fought for the other slots only says where to start, no number is reused.
 gearT[8]=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED");S.Draw()
 local old
 search(function() if G.collected and not old and not G.sign.context.base.gear[8] then old=0;for _,row in ipairs(G.rows) do if row.value and row.value.old then old=old+1 end end end end)
-assert(old and old>200,tostring(old))
-for _,p in ipairs(G.shown) do assert(not p.best.value.old and p.best.value.n>=60,G.name(p)) end
+assert(old and old>20,tostring(old))
+for _,p in ipairs(G.shown) do assert(not p.best.value.old and p.best.value.fresh and p.best.value.n>=24,G.name(p)) end
 ''')
     print("Memory: next session without a fight, one piece changed OK")
 
@@ -280,7 +329,7 @@ def another_fight():
     vm=rogue(length=45)
     vm.execute('''
 login();SlashCmdList.DELTASIM("");while S.busy do advance() end
-S.context.apply("solo");S.Draw();search()
+S.context.apply("solo");S.Draw();search();mockDrain(60000)
 local calls,best=engineCalls,G.recommended
 -- Another kind of fight and back: nothing to compute again. A few frames of it are enough.
 local sign=G.sign
@@ -347,6 +396,158 @@ for _,c in ipairs(S.layout()) do if c.k=="label" then assert(not c.text:find("%d
 ''')
         print(token,level,"goals: pieces within reach, dungeons by level, no fight and no DPS OK")
 
+# Every "Try it" of the equipment pages, through its button. The outfit on trial has to be the one behind the number that was
+# read: the same piece, the same enchant, the same profile.
+TRIALS='''
+function trials(own)
+ local S,L,M,E,W=DeltaSim,DeltaSim.loot,DeltaSimProfiles,DeltaSim.essential,DeltaSim.workshop
+ local count={kept=0,lost=0,bare=0,goals=0,bags=0}
+ local function check(o,r,where,run)
+  local base,slot=L.baseline(),r.slot
+  local z,err,_,lost=L.trial(base,o,slot);assert(z,err)
+  local worn=S.live.ench[slot]
+  assert(z.ench[slot]==(not lost and worn or nil),"the number has another enchant")
+  run();mockDrain(400000)
+  assert(S.sheet.gear[slot]==o.id and S.sheet.ench[slot]==z.ench[slot] and S.sheet.suffix[slot]==z.suffix[slot],where..": "..M.slotNames[slot].." "..o.name.." enchant "..tostring(S.sheet.ench[slot]).." instead of "..tostring(z.ench[slot]))
+  if S.engine and S.live.level==60 then assert(S.same(M.build(S.sheet,DeltaSimDB),M.build(z,DeltaSimDB)),where..": another profile") end
+  -- The page says it, in the panel and in the tooltip of the number.
+  local text=S.verdict.charm(r)
+  assert((text~=nil)==(worn~=nil) and (r.lost~=nil)==(lost~=nil),where..": "..tostring(text))
+  if text then assert(S.verdict.origin(r):find(r.lost or r.enchant,1,true)) end
+  count[lost and "lost" or worn and "kept" or "bare"]=count[lost and "lost" or worn and "kept" or "bare"]+1
+  count[where]=count[where]+1
+  W.reset();mockDrain(400000);assert(not W.trying() and S.sheet.ench[slot]==worn)
+ end
+ for _,slot in ipairs(M.slots) do
+  E.navigate(1);E.enter(1);E.pickSlot(slot)
+  -- The search goes on meanwhile: the list is read again after each trial.
+  local seen={}
+  for _=1,12 do
+   local o
+   for _,q in ipairs(E.model().chart.options) do if not q.own and not seen[q.key] then o=q;break end end
+   if not o then break end
+   seen[o.key]=true;E.choice=o.key
+   local v=E.model()
+   assert(v.chart.selected.key==o.key and v.action and v.action.label==S.texts["action.wear"],o.name)
+   check(o.item,v.chart.selected.verdict,o.entry and "bags" or "goals",v.action.run)
+  end
+ end
+ E.enter(1)
+ for _,item in ipairs(L.bags) do
+  L.select(item);mockDrain(400000)
+  local v=E.model()
+  local e=v.selected
+  if e.item==item and v.action.label==S.texts["action.try"] then check(item,e.focus,"bags",v.action.run) end
+ end
+ return count
+end
+'''
+def trials():
+    """What the player tries is what was measured: the piece takes the enchant of the one it replaces, from the bags and
+    from the pieces to look for, at level 60 and below. An enchant that cannot follow is said, and left on both counts."""
+    vm=rogue()
+    vm.execute('''
+enchT=DeltaSimPresets[3].ench
+-- A gun with a scope, that a thrown weapon cannot take.
+gearT[18]=2099
+function GetInventoryItemLink(u,s) if gearT[s] then return mockItem(gearT[s],s==18 and 664 or enchT[s]) end end
+login()
+local thrown
+for id,i in pairs(DeltaSimCatalog.items) do if i.ranged==4 and not i.leveling and (not thrown or id<thrown) then thrown=id end end
+mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(9492),mockItem(12590),mockItem(thrown)}
+mockEvent("BAG_UPDATE_DELAYED")
+open();mockDrain(400000)
+'''+TRIALS+'''
+assert(S.live.ench[1] and S.live.ench[16] and S.live.ench[18]==664)
+local n=trials()
+assert(n.kept>=12 and n.lost>=1 and n.goals>=12 and n.bags>=6,n.kept.." "..n.lost.." "..n.bare.." "..n.goals.." "..n.bags)
+said=string.format("%d pieces keep the enchant, %d cannot, %d places have none",n.kept,n.lost,n.bare)
+assert(not S.lastDrawError)
+-- In the workshop one piece follows another: an empty place, or a piece that cannot hold the enchant, keeps it for the
+-- next one, and the list counts it already.
+local W,M,L,E=S.workshop,DeltaSimProfiles,S.loot,S.essential
+local R=W.rooms.pieces
+for _,slot in ipairs({5,10,15,16}) do
+ local worn=S.live.ench[slot]
+ E.lab("pieces",slot);R.pick(slot,"item");mockDrain(400000);S.Draw()
+ press(S.texts["slot.remove"]);mockDrain(400000);S.Draw()
+ assert(not S.sheet.gear[slot] and not S.sheet.ench[slot] and S.sheet.aside[slot]==worn,"slot "..slot)
+ local row;for _,q in ipairs(R.shown) do if q.id~=S.live.gear[slot] and not row then row=q end end
+ local z=M.copy(S.sheet);row.apply(z);assert(z.ench[slot]==worn and not z.aside)
+ press(S.describe.name(row.id));mockDrain(400000)
+ assert(S.sheet.gear[slot]==row.id and S.sheet.ench[slot]==worn and not S.sheet.aside)
+ W.reset();mockDrain(60000);assert(not W.trying() and not S.sheet.aside)
+end
+local gun;for id,i in pairs(DeltaSimCatalog.items) do if i.ranged==3 and not i.leveling and id~=2099 and (not gun or id<gun) then gun=id end end
+W.change(function(b) M.equip(b,18,mockBags[0][6] and tonumber(mockBags[0][6]:match("item:(%d+)"))) end);assert(S.sheet.gear[18] and not S.sheet.ench[18] and S.sheet.aside[18]==664)
+W.change(function(b) M.equip(b,18,gun) end);assert(S.sheet.gear[18]==gun and S.sheet.ench[18]==664 and not S.sheet.aside)
+-- Without an enchant by choice, the place stays without.
+W.reset();W.change(function(b) b.ench[5]=nil end);W.change(function(b) M.equip(b,5,DeltaSimPresets[1].gear[5]) end);assert(S.sheet.ench[5]==nil)
+W.reset();mockDrain(60000);assert(not S.lastDrawError)
+''')
+    print("Tried from the bags and from the goals, level 60: %s, always the profile that was measured OK"%vm.globals().said)
+    # A Paladin of level 39, with a shield in the bags and an enchant on a weapon held in both hands.
+    vm=display.session("PALADIN",first=True,level=39)
+    vm.execute('''
+local worn={[1]=3836,[3]=4705,[5]=273035,[6]=273023,[7]=7455,[8]=273042,[10]=4107,[11]=1156,[13]=273298,[15]=281305,[16]=13042}
+local ench={}
+function GetInventoryItemID(_,slot) return worn[slot] end
+function GetInventoryItemLink(_,slot) local id=worn[slot];if id then return mockItem(id,ench[slot],id==7455 and 12755 or id==281305 and 12733 or nil) end end
+mockBags[0]={mockItem(274962),mockItem(9889,nil,12735)}
+UnitFactionGroup=function() return "Alliance","Alliance" end
+DeltaSimDB={duration=60,durationVariation=0,iterations=200}
+mockEvent("ADDON_LOADED","DeltaSim")
+-- Half of the pieces have the first enchant that fits them.
+for _,slot in ipairs({5,8,10,15,16}) do
+ for _,e in ipairs(DeltaSimCatalog.enchants) do if not ench[slot] and DeltaSimProfiles.enchantFits(e,DeltaSimCatalog.items[worn[slot]]) then ench[slot]=e.id end end
+end
+mockEvent("PLAYER_ENTERING_WORLD");mockDrain(400000)
+SlashCmdList.DELTASIM("");mockDrain(400000)
+'''+TRIALS+'''
+assert(DeltaSim.live.ench[16] and DeltaSim.live.ench[5] and DeltaSim.facts.available())
+local n=trials()
+assert(n.kept>=6 and n.goals>=20,n.kept.." "..n.lost.." "..n.bare.." "..n.goals.." "..n.bags)
+said=string.format("%d pieces keep the enchant, %d cannot, %d places have none",n.kept,n.lost,n.bare)
+assert(not DeltaSim.lastDrawError)
+''')
+    print("Tried by a Paladin of level 39: %s OK"%vm.globals().said)
+
+def auction():
+    """With Auctionator and gold, the pieces that another player sells are a place of the map: known price, recent, within
+    the means of the character. Without a price, nothing."""
+    HOUSE='''
+asked,gold,age=0,100,1
+Auctionator={API={v1={GetAuctionPriceByItemID=function(who,id) assert(who=="DeltaSim");asked=asked+1;return id%5~=0 and (id%997+1)*1000 or nil end,GetAuctionAgeByItemID=function() return age end}}}
+function GetMoney() return gold*10000 end
+function house()
+ local G,I=DeltaSim.goals,DeltaSim.insights
+ local p=assert(G.place("auction"),"no auction house");assert(p.tier==1 and p.reach and asked>0 and #p.rows>0)
+ for _,row in ipairs(p.rows) do
+  local src=row.where.auction;assert(src[1]==10 and src[6]<=gold and I.traded(row.item.id) and row.item.id%5~=0 and math.abs(src[6]-I.price(row.item.id))<1e-9)
+  assert(DeltaSim.essential.origin(src):find("Hôtel des ventes, vers ",1,true))
+ end
+ return p
+end
+'''
+    vm=display.session("ROGUE",first=True,level=27)
+    vm.execute(HOUSE+'''
+local api=Auctionator;Auctionator=nil
+mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.lootAuto=15,0,false;mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
+local S,G,I=DeltaSim,DeltaSim.goals,DeltaSim.insights
+SlashCmdList.DELTASIM("");S.essential.navigate(2);S.Draw();mockDrain(400000)
+assert(G.ready and not G.place("auction"),"nobody gave a price")
+Auctionator=api
+local n=0
+local function search() n=n+1;mockBags[0]={mockItem(n%2==1 and 1121 or 2041)};mockEvent("BAG_UPDATE_DELAYED");S.loot.scanBags();S.Draw();mockDrain(400000);assert(G.ready and not G.error,G.error) end
+search();local p=house()
+-- An old price is no price, and an empty purse buys nothing.
+age=30;assert(not I.price(p.rows[1].item.id));age=nil;gold=0;search();assert(not G.place("auction"))
+assert(not S.lastDrawError)
+''')
+    vm=rogue()
+    vm.execute(HOUSE+'login();open();E.navigate(2);S.Draw();house();assert(not S.lastDrawError)')
+    print("Auction house: a known price, recent, within the means of the character, at levels 27 and 60 OK")
+
 def nearby():
     """Before level 60, the quest of the journal and those of the present zone come first, never far better ones."""
     gear,bags=progression.GEAR["ROGUE",12]
@@ -389,7 +590,7 @@ assert(type(G.quests(G.place("quests") or G.places[1]))=="table")
 ''')
     print("A quest turned in: counted, the search starts again OK")
 
-PARTS=("kills","numbers","together","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling","nearby","turned_in")
+PARTS=("kills","numbers","together","reach","sources","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

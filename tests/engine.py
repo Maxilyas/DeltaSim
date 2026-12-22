@@ -9,8 +9,8 @@ import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 import ui
-CLASSES=("ROGUE","HUNTER","PALADIN")
-ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR")
+ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","WarriorRotation","WarriorCombat")
 PRINTS=Path("tests/engine_prints.json")
 # The engine as it was first written with these streams, one method per step, before it was made fast.
 PLAIN={name:"6a5ad2f92d4d42305e27dabf81f7f49ae45f3870" for name in ("Rotation","Engine","Abilities","Extras")}
@@ -243,7 +243,7 @@ def chance(vm):
             assert abs(z)<5.6,(names[a//n],names[b//n],lag,"are correlated",z)
     print(f"streams: uniform, {3*len(pairs)} pairs of streams, rolls, neighbouring fights uncorrelated (largest {worst:.1f} standard errors)")
 # Purposes that two places of the code share on purpose. Everything else belongs to one function.
-SHARED={"look","sanctified","Holy Strike damage","poison damage mh","poison damage oh","first energy","duration","oil damage","initiative"}
+SHARED={"look","sanctified","Holy Strike damage","poison damage mh","poison damage oh","first energy","duration","oil damage","initiative","reaction"}
 CREATURE=re.compile(r"\d+ (hit|skill|burst)$") # one stream per loop of a summoned creature (Extras.lua)
 def coverage(vm,token):
     for name in ENGINE:
@@ -256,7 +256,7 @@ def coverage(vm,token):
     vm.execute("""
     local C=engineCases
     local worn,other=C.sheet(true,1),C.sheet(true,1)
-    local id=token=="ROGUE" and 11815 or 21180
+    local id=token=="ROGUE" and 11815 or token=="MAGE" and 22268 or 21180
     M.equip(worn,13,id);M.equip(worn,14,nil)
     M.equip(other,13,nil);M.equip(other,14,id)
     other.gear[11],other.gear[12]=other.gear[12],other.gear[11]
@@ -283,16 +283,23 @@ def identity(vm,token,save):
     assert not wrong and prints.keys()==saved[token].keys(),(token,"fights changed",wrong[:10],len(wrong))
     print(token,len(prints),"unusual profiles give the recorded fights, digit for digit")
 def plain(vm,token):
+    if token=="MAGE":print(token,"never had a plain engine");return
     old=load(token,True)
     if not old:print(token,"the plain engine is not in this clone's history");return
+    # Since the ranks of the two hands are told apart (Engine.lua, poisons), two different ones no longer give the plain fight.
+    mixed=vm.eval('''function(k) local ok,p=pcall(engineCases.random,k)
+     local a,b=ok and p and p.poisons and p.poisons.mh,ok and p and p.poisons and p.poisons.oh
+     return a and b and a.kind==b.kind and a.rank~=b.rank or false end''')
     for k in range(1,501):
+        if mixed(k):continue
         assert vm.globals().finger(k,2)==old.globals().finger(k,2),(token,k)
     print(token,"500 unusual profiles give the same fights as the plain engine")
     for index,label in CASES[token]:
         for d,count in ((15,1),(45,1),(180,1),(180,4)):
             a,b=[g.globals().cost(g.globals().profile(index,d>15,d,count),max(4,1200//d)) for g in (old,vm)]
             print(f"  {label:18s} {d:3d} s x{count}  {a[0]:5.2f} -> {b[0]:5.2f} ms  {a[0]/b[0]:.1f}x   {a[1]:5.1f} -> {b[1]:4.1f} KB")
-CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precision"),(3,"Beasts"),(7,"Melee"),(9,"Weave")],PALADIN=[(1,"Retribution"),(3,"Holy Shock")])
+CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precision"),(3,"Beasts"),(7,"Melee"),(9,"Weave")],PALADIN=[(1,"Retribution"),(3,"Holy Shock")],WARRIOR=[(3,"Fury"),(5,"Fury, two hands"),(1,"Arms")],
+ MAGE=[(1,"Arcane"),(3,"Arcane and Fire"),(5,"Fire"),(7,"Frostfire"),(9,"Frost")])
 def speed(vm,token):
     unit=vm.globals().yardstick()
     for index,label in CASES[token]:

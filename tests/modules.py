@@ -66,8 +66,8 @@ def test(token):
         else:display.checked_layout(vm,word)
     print(token,'gear, profiles, enchanting, loot, sources, tooltip and UI checks OK')
 
-# The six classes without an engine: number, heaviest armor, weapons (True: with two hands too), ranged slot, two weapons.
-PLAIN={'WARRIOR':(1,4,{1:True,2:False,3:False,4:True,5:False,6:True,7:False,8:True,9:True},{1,2,3,4},True),
+# The classes that have roles: number, heaviest armor, weapons (True: with two hands too), ranged slot, two weapons.
+PLAIN={'WARRIOR':(1,4,{1:True,2:False,3:False,4:True,5:False,6:True,7:False,8:True,9:True},{1,2,3,4},True),'PALADIN':(2,4,{1:True,4:True,5:False,6:True,7:False,9:True},{7},False),
  'MAGE':(8,1,{2:False,5:False,8:True,9:False},{5},False),'WARLOCK':(9,1,{2:False,5:False,8:True,9:False},{5},False),'PRIEST':(5,1,{2:False,4:False,5:False,8:True},{5},False),
  'SHAMAN':(7,3,{1:True,2:False,3:False,4:True,5:False,7:False,8:True},{8},False),'DRUID':(11,2,{2:False,3:False,4:True,5:False,6:True,8:True},{6},False)}
 STATS={0:'str',1:'agi',2:'sta',3:'int',4:'heal',5:'sp',6:'arcane',7:'fire',8:'frost',9:'holy',10:'nature',11:'shadow',12:'pierce',13:'spi',14:'ap',15:'rap',16:'feral',17:'hr',18:'cr',19:'haste',20:'arp',
@@ -75,6 +75,7 @@ STATS={0:'str',1:'agi',2:'sta',3:'int',4:'heal',5:'sp',6:'arcane',7:'fire',8:'fr
 # Where the reference publishes the weights of a role, and what they are called there.
 WEIGHTS={'WARRIOR':{'arms':('warrior/dps/presets.ts','PreBiSArmsEpWeights'),'fury':('warrior/dps/presets.ts','PreBiSFuryEpWeights'),'fury2h':('warrior/dps/presets.ts','PreBiSFury2HEpWeights'),
   'balanced':('warrior/protection/presets.ts','PreBiSBalancedEpWeights'),'threat':('warrior/protection/presets.ts','PreBiSOffensiveEpWeights')},
+ 'PALADIN':{'UnsealedWrath':('paladin/retribution/presets.ts','UnsealedWrathEpWeights'),'HolyShock':('paladin/retribution/presets.ts','HolyShockEpWeights')},
  'PRIEST':{'shadow':('priest/dps/presets.ts','ShadowEpWeights'),'smite':('priest/dps/presets.ts','SmiteEpWeights'),'discOne':('priest/healer/presets.ts','DiscSingleTargetEpWeights'),
   'discRaid':('priest/healer/presets.ts','DiscRaidHealingEpWeights'),'holyOne':('priest/healer/presets.ts','HolySingleTargetEpWeights'),'holyRaid':('priest/healer/presets.ts','HolyRaidHealingEpWeights')},
  'SHAMAN':{'elemental':('shaman/elemental/presets.ts','DefaultEpWeights'),'enhancement':('shaman/enhancement/presets.ts','PreRaidEpWeights')},
@@ -83,13 +84,15 @@ PUBLISHED={'Strength':'str','Agility':'agi','Stamina':'sta','Intellect':'int','S
  'NatureDamage':'nature','FireDamage':'fire','SpellPiercing':'pierce','AttackPower':'ap','HitRating':'hr','CritRating':'cr','HasteRating':'haste','ExpertiseRating':'er','ArmorPenetration':'arp','DefenseRating':'def',
  'BlockValue':'blockv','DodgeRating':'dodge','ParryRating':'parry','Armor':'armorValue','MP5':'mp5','HP5':'hp5','MainHandDps':'mh','OffHandDps':'oh','PhysicalDamage':'phys','Health':'hp'}
 def plain(token):
-    """What a class without an engine loads, against the reference: pieces, numbers, weights, talents."""
+    """What a class of Gear.lua loads, with or without an engine, against the reference: pieces, numbers, weights, talents."""
     number,armor,weapons,ranged,dual=PLAIN[token]
     vm=load(token);g=vm.globals()
     raw=json.loads(Path(".ref/forever/assets/database/db.json").read_text(encoding="utf-8"))
     left=json.loads(Path(".ref/forever/assets/database/leftover_db.json").read_text(encoding="utf-8"))
     def fits(i):
         kind=i.get('type',0)
+        # A ring that the first three classes never had (tools/gear.py, FORGOTTEN).
+        if token=='PALADIN' and i['id']==12947:return False
         if i.get('reqLvl',0)>60 or i.get('armorType',0)>armor or i.get('classAllowlist') and number not in i['classAllowlist']:return False
         if kind==14:return i.get('rangedWeaponType') in ranged
         if kind==13:
@@ -110,10 +113,23 @@ def plain(token):
     first=[i for i in raw['items'] if fits(i)]
     assert set(g.DeltaSimCatalog['items'].keys())=={i['id'] for i in first}
     compare(first,False)
-    # Statistics can read white pieces and random greens at any level, 60 included.
-    vm.execute('function GetInventoryItemID() end function GetInventoryItemLink() end mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()')
+    # Statistics can read white pieces and random greens at any level, 60 included when nothing fights for the class.
+    vm.execute('if DeltaSimClasses.active.engine then function UnitLevel() return 45 end end function GetInventoryItemID() end function GetInventoryItemLink() end mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()')
+    # A class with fights plays the effects of its pieces at the rate of the database. The Paladin's are older: they share
+    # the table that was written for the Rogue, and their numbers are held still (tests/engine.py).
+    rates=0
+    for i in first if g.DeltaSimClasses.active.engine and token!='PALADIN' else ():
+        known=g.DeltaSimItems['items'][i['id']]
+        for e in i.get('itemEffects') or ():
+            ppm=e.get('proc',{}).get('ppm')
+            for r in known.procs.values() if ppm and known and known.procs else ():
+                if r.spell==e['buffId'] and r.ppm:assert r.ppm==ppm,(token,i['id'],i['name'],r.ppm,ppm);rates+=1
+    # A class that fights at level 60 leaves them aside until it needs them.
+    if g.DeltaSimClasses.active.engine:g.DeltaSimArmory.extend()
     more=[i for i in left['items'] if fits(i)]
-    assert set(g.DeltaSimCatalog['items'].keys())=={i['id'] for i in first+more} and g.DeltaSimLeveling is None and g.DeltaSimGear is None
+    assert set(g.DeltaSimCatalog['items'].keys())=={i['id'] for i in first+more} and g.DeltaSimGear is None
+    # Their texts stay for a class with a role that nothing fights for: it still reads them at level 60.
+    assert (g.DeltaSimLeveling is None)==(not g.DeltaSimClasses.active.fights),token
     compare(more,True)
     module=g.DeltaSimClasses.active
     seen={p.key:p for p in module.profiles.values()}
@@ -129,7 +145,7 @@ def plain(token):
     for b in module.builds.values():
         assert '"%s"'%b.code in files or "'%s'"%b.code in files,(token,b.name,b.code)
         for ids in (b.gear or {}).values() if b.gear else ():assert ids in {i['id'] for i in first},(b.name,ids)
-    print(token,'verified',len(first),'+',len(more),'items,',len(seen),'sets of weights,',len(module.builds),'builds, against the reference')
+    print(token,'verified',len(first),'+',len(more),'items,',len(seen),'sets of weights,',len(module.builds),'builds,',*(['%d rates of effects,'%rates] if rates else []),'against the reference')
 
 if __name__=="__main__":
     for key in ['HUNTER','PALADIN']:test(key)

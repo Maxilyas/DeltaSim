@@ -1,16 +1,18 @@
-# DeltaSim 0.26.1 • Comparaisons avec WoWSims Forever
+# DeltaSim 0.27.0 • Comparaisons avec WoWSims Forever
 
 ## Lecture rapide
 
-Références produites par le moteur Go de [WoWSims Forever](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527) à la révision `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`, 1 000 combats par cas dans chaque moteur, hors jeu sous Lua 5.1. Aucune de ces valeurs n’est une mesure sur le client.
+Références produites par le moteur Go de [WoWSims Forever](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527) à la révision `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`, 1 000 combats par cas dans chaque moteur (5 000 pour les références du Guerrier), hors jeu sous Lua 5.1. Aucune de ces valeurs n’est une mesure sur le client.
 
 | Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,24 % | 0,30 % | 14 | 0,17 % |
 | Chasseur | 35 | 0,30 % | 0,50 % | 25 | 0,80 % |
 | Paladin | 13 | 0,47 % | 0,50 % | 10 | 0,30 % |
+| Mage | 72 | 0,20 % | 0,50 % | 30 | 0,20 % |
+| Guerrier | 46 | 0,20 % | 0,50 % | 15 | 0,11 % |
 
-Les trois objectifs de travail à une cible sont atteints, avec peu de marge. Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
+Les objectifs de travail à une cible sont atteints, avec peu de marge. Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
 
 ### Cas défavorables à une cible
 
@@ -19,19 +21,19 @@ Les trois objectifs de travail à une cible sont atteints, avec peu de marge. Un
 | Vindicte | Pré-raid | 45 s | Oui | +1,16 % |
 | Précision | Pré-raid | 45 s | Oui | -0,93 % |
 | Horion sacré | Pré-raid | 180 s | Non | -0,82 % |
+| Fureur, arme à deux mains | Pré-raid | 45 s | Oui | +0,82 % |
 | Survie mêlée | Arme remplacée | 180 s | Oui | -0,75 % |
 | Précision | Torse retiré | 180 s | Oui | -0,73 % |
 | Survie hybride | Pré-raid | 180 s | Non | +0,71 % |
 | Vindicte | Pré-raid | 180 s | Non | -0,70 % |
-| Vindicte | Torse retiré | 180 s | Oui | -0,64 % |
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
 | Précision | Torse retiré | -31,18 | -26,22 | -4,96 |
 | Survie mêlée | Arme remplacée | +6,51 | +9,28 | -2,76 |
+| Fureur, arme à deux mains | Bottes remplacées | -0,39 | -2,79 | +2,40 |
+| Armes | Arme remplacée | +9,59 | +11,93 | -2,34 |
 | Vindicte | Torse retiré | -30,22 | -28,12 | -2,10 |
-| Horion sacré | Bijou retiré | -8,28 | -6,23 | -2,05 |
-| Survie hybride | Torse retiré | -38,74 | -40,64 | +1,89 |
 
 L’Esprit des classes à mana tient compte du bonus racial humain de 10 % et de la Marque du fauve (114 au lieu de 86 avec les améliorations de raid). Quand le personnage manque de mana, il réévalue ses priorités après un temps de réaction et dès qu’une recharge se termine. Le Chasseur récupère de la mana à l’impact de la Morsure de serpent et relance sa Marque. Le Paladin Horion renouvelle son sceau dès qu’il reste 10 secondes si le reste est en recharge. Il déclenche Faveur divine dès que l’Horion sacré est prêt.
 
@@ -39,12 +41,13 @@ Pendant les 1,5 seconde qui séparent le Sceau du croisé du début du combat, l
 
 ### Durée variable
 
-Les mêmes 48 cas avec une durée tirée à ± 5 secondes, réglage par défaut de l’addon, 1 000 combats par moteur (`tests/varied_check.py`).
+Les mêmes 94 cas avec une durée tirée à ± 5 secondes, réglage par défaut de l’addon, autant de combats (`tests/varied_check.py`).
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Chasseur | 35 | 0,28 % | 0,95 % | 0,83 DPS | 4,71 DPS |
 | Paladin | 13 | 0,36 % | 1,09 % | 1,08 DPS | 1,80 DPS |
+| Guerrier | 46 | 0,20 % | 0,66 % | 0,83 DPS | 2,56 DPS |
 
 Voleur, coups sans dégâts propres : la pose d’un Garrot, d’une Rupture ou d’une Exposition d’armure laisse rouler le poison et les effets de l’arme, pas ceux des autres objets ; la Marque de mort porte l’attribut Suppress Weapon Procs et seul le Totem Furie-des-vents peut la suivre. Comptés sur douze combats de référence : aucun poison ni effet d’objet après 151 Marques de mort, aucun Fouet de flammes après 133 poses de Garrot ou de Rupture. Les effets périodiques d’objets (saignements, poisons, brûlures) peuvent être critiques à chaque tick, pour les trois classes. L’écart moyen des 28 profils du Voleur est de 0,24 %.
 
@@ -63,6 +66,7 @@ Limites à surveiller
 - Le Chasseur attend l’armement du Piège d’immolation et exclut les tirs qui arrivent après la fin du combat. La distance de tir reste estimée et pèse davantage sur les combats courts.
 - La part du familier peut s’écarter davantage que le total. Voir les 19 familles ci-dessous et vérifier les faucons séparément.
 - Chez le Paladin, vérifier les profils sans améliorations de raid et le manque de mana en fin de combat.
+- Le Guerrier ne reçoit aucun coup : ni rage des dégâts subis, ni talents qui en dépendent. Ses règles, ses écarts et ses limites sont dans [GUERRIER.md](docs/GUERRIER.md).
 
 ## Combats à plusieurs cibles
 
@@ -73,6 +77,7 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Voleur | 14 | 0,17 % | 0,36 % | 1,23 DPS |
 | Chasseur | 25 | 0,80 % | 2,14 % | 5,36 DPS |
 | Paladin | 10 | 0,30 % | 0,52 % | 0,97 DPS |
+| Guerrier | 15 | 0,11 % | 0,32 % | 1,66 DPS |
 
 | Profil | Cibles | DPS DeltaSim | DPS WoWSims | Écart | Gain DeltaSim | Gain WoWSims |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -139,6 +144,24 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Horion sacré | 4 | 653,56 | 651,31 | +0,35 % | +91,45 | +90,44 |
 | Horion sacré | 5 | 659,72 | 657,91 | +0,27 % | +97,61 | +97,04 |
 | Horion sacré | 8 | 678,12 | 678,36 | -0,04 % | +116,01 | +117,49 |
+| Fureur, deux armes | 1 | 828,63 | 830,05 | -0,17 % | +0,00 | +0,00 |
+| Fureur, deux armes | 2 | 1025,84 | 1025,82 | +0,00 % | +197,22 | +195,77 |
+| Fureur, deux armes | 3 | 1122,33 | 1122,24 | +0,01 % | +293,70 | +292,20 |
+| Fureur, deux armes | 4 | 1217,07 | 1215,73 | +0,11 % | +388,44 | +385,69 |
+| Fureur, deux armes | 5 | 1217,07 | 1215,31 | +0,14 % | +388,44 | +385,26 |
+| Fureur, deux armes | 8 | 1217,07 | 1215,18 | +0,16 % | +388,44 | +385,13 |
+| Fureur, arme à deux mains | 1 | 833,94 | 832,51 | +0,17 % | +0,00 | +0,00 |
+| Fureur, arme à deux mains | 2 | 991,87 | 989,14 | +0,28 % | +157,93 | +156,63 |
+| Fureur, arme à deux mains | 3 | 1081,01 | 1080,98 | +0,00 % | +247,06 | +248,47 |
+| Fureur, arme à deux mains | 4 | 1186,90 | 1188,00 | -0,09 % | +352,95 | +355,49 |
+| Fureur, arme à deux mains | 5 | 1186,90 | 1184,81 | +0,18 % | +352,95 | +352,31 |
+| Fureur, arme à deux mains | 8 | 1186,90 | 1186,57 | +0,03 % | +352,95 | +354,06 |
+| Armes | 1 | 893,86 | 894,87 | -0,11 % | +0,00 | +0,00 |
+| Armes | 2 | 1086,53 | 1090,05 | -0,32 % | +192,67 | +195,17 |
+| Armes | 3 | 1173,57 | 1175,07 | -0,13 % | +279,70 | +280,20 |
+| Armes | 4 | 1261,03 | 1260,49 | +0,04 % | +367,17 | +365,62 |
+| Armes | 5 | 1261,03 | 1262,35 | -0,10 % | +367,17 | +367,47 |
+| Armes | 8 | 1261,03 | 1261,23 | -0,02 % | +367,17 | +366,35 |
 
 Mécaniques alignées sur la référence dans cette version : le Déluge de lames recopie aussi la frappe du Totem Furie-des-vents, que la Marque de mort continue d’ignorer ; le Piment souffle-de-dragon touche chaque cible ; le Chasseur en mêlée pose le Piège explosif dès deux cibles et canalise Salve dès cinq ; la frappe de Furie-des-vents du Chasseur est une attaque spéciale sans érafle ; Tranchant du prédateur n’augmente plus les critiques des coups blancs ; Discipline du survivant réduit la recharge des pièges et non leur coût ; la Consécration du Paladin Vindicte garde sa place dans la rotation quel que soit le nombre de cibles. Dans cette version, le Chasseur en mêlée pose aussi la Morsure de serpent sur trois cibles en approchant et ouvre par Salve dès cinq cibles, et la Consécration du Paladin Horion rejoint la référence (elle était 16 % au-dessus par lancer). La seconde Salve dépend de la mana restante après le deuxième Piège explosif. Sa fréquence, la durée de canalisation et les techniques de zone des familiers restent approximatives.
 
@@ -146,20 +169,21 @@ Mécaniques alignées sur la référence dans cette version : le Déluge de lame
 
 `tests/scenarios.py` exécute trois scénarios par classe dans le client simulé, sur les fichiers de l’archive. **Tenue** : chaque fiche construite par la recherche est contrôlée contre l’inventaire physique (exemplaires, objets uniques, mains, enchantement du slot porté), le parcours exhaustif est recompté indépendamment et les paires d’armes sont essayées ensemble. **Combat** : une cible, des renforts absents ou une pause vide redonnent le résultat monocible à l’identique ; limites par technique, fenêtres de renforts, pause et bornes de saisie. **Bilan** : l’imitation de `C_DamageMeter` suit la documentation Blizzard, ses valeurs protégées échouent à la moindre utilisation ; aucune lecture en combat, aucune donnée d’un autre joueur conservée, un combat illisible est signalé au lieu d’être remplacé par le précédent. Un balayage statique vérifie l’absence d’appel pour équiper, acheter, lancer un jet, écrire dans le chat ou lire le journal de combat. Ces contrôles ne remplacent pas un essai sur le client.
 
-## Chasseur et Paladin
+## Chasseur, Paladin et Guerrier
 
-Comparaison hors jeu avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/hunter) et [Paladin](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/paladin) et les rotations des deux spécialisations DPS de la révision `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. Les deux moteurs utilisent chacun 1 000 combats par configuration. Le personnage est humain, de niveau 60, face à une cible générique de niveau 63 avec 3 731 d’armure. Les affaiblissements sont activés, sans consommables. Les cas de 45 ou 180 secondes ont une durée fixe.
+Comparaison hors jeu avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/hunter), [Paladin](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/paladin) et [Guerrier](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/warrior) et les rotations de leurs spécialisations DPS à la révision `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. DeltaSim joue 1 000 combats par configuration, WoWSims autant, et 5 000 pour le Guerrier. Le personnage est humain, de niveau 60, face à une cible générique de niveau 63 avec 3 731 d’armure. Les affaiblissements sont activés, sans consommables. Les cas de 45 ou 180 secondes ont une durée fixe.
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS |
 | --- | ---: | ---: | ---: | ---: |
 | Chasseur | 35 | 0,30 % | 0,93 % | 1,32 DPS |
 | Paladin | 13 | 0,47 % | 1,16 % | 1,28 DPS |
+| Guerrier | 46 | 0,20 % | 0,82 % | 0,89 DPS |
 
-Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **0,34 %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
+Les caractéristiques calculées avant combat ont été vérifiées pour les 94 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **0,27 %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
 
 ### Écart lors d’un changement de pièce
 
-Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. Une seule pièce change et les remplacements conservent le même enchantement. La dernière colonne donne la différence entre les deux variations. Les deux moteurs donnent le même sens de variation dans **21 cas sur 21**. Une petite différence mérite une vérification, même si les deux DPS totaux sont proches.
+Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. Une seule pièce change et les remplacements conservent le même enchantement. La dernière colonne donne la différence entre les deux variations. Les deux moteurs donnent le même sens de variation dans **40 cas sur 40**. Une petite différence mérite une vérification, même si les deux DPS totaux sont proches.
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
@@ -184,6 +208,25 @@ Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. 
 | Horion sacré | Arme remplacée | +22,85 | +24,24 | -1,39 |
 | Horion sacré | Bijou retiré | -8,28 | -6,23 | -2,05 |
 | Horion sacré | Torse retiré | -10,83 | -10,72 | -0,11 |
+| Fureur, deux armes | Arme remplacée | +25,51 | +25,27 | +0,24 |
+| Fureur, deux armes | Arme gauche remplacée | +12,50 | +10,93 | +1,57 |
+| Fureur, deux armes | Bijou retiré | -21,32 | -22,30 | +0,98 |
+| Fureur, deux armes | Torse retiré | -48,08 | -48,70 | +0,61 |
+| Fureur, deux armes | Anneau remplacé | +10,94 | +10,85 | +0,09 |
+| Fureur, deux armes | Bottes remplacées | +8,47 | +7,00 | +1,47 |
+| Fureur, deux armes | Enchantement d’arme retiré | -36,70 | -38,14 | +1,43 |
+| Fureur, arme à deux mains | Arme remplacée | +20,98 | +21,06 | -0,08 |
+| Fureur, arme à deux mains | Bijou retiré | -18,82 | -19,16 | +0,34 |
+| Fureur, arme à deux mains | Torse retiré | -44,13 | -44,27 | +0,14 |
+| Fureur, arme à deux mains | Anneau remplacé | +7,22 | +5,89 | +1,33 |
+| Fureur, arme à deux mains | Bottes remplacées | -0,39 | -2,79 | +2,40 |
+| Fureur, arme à deux mains | Enchantement d’arme retiré | -36,86 | -38,14 | +1,27 |
+| Armes | Arme remplacée | +9,59 | +11,93 | -2,34 |
+| Armes | Bijou retiré | -18,97 | -19,10 | +0,13 |
+| Armes | Torse retiré | -42,30 | -41,61 | -0,69 |
+| Armes | Anneau remplacé | +6,24 | +6,45 | -0,21 |
+| Armes | Bottes remplacées | -1,51 | -1,41 | -0,10 |
+| Armes | Enchantement d’arme retiré | -37,99 | -36,56 | -1,43 |
 
 ### Résultats des combats
 
@@ -237,6 +280,52 @@ Chaque variante reprend la configuration pré-raid avec buffs sur 180 secondes. 
 | Horion sacré | Arme remplacée | 180 s | Oui | 586,04 | 585,11 | +0,16 % |
 | Horion sacré | Bijou retiré | 180 s | Oui | 554,91 | 554,64 | +0,05 % |
 | Horion sacré | Torse retiré | 180 s | Oui | 552,36 | 550,15 | +0,40 % |
+| Fureur, deux armes | Pré-raid | 180 s | Non | 529,02 | 529,51 | -0,09 % |
+| Fureur, deux armes | Pré-raid | 180 s | Oui | 828,26 | 830,05 | -0,21 % |
+| Fureur, deux armes | Phase 1 | 180 s | Non | 611,00 | 611,92 | -0,15 % |
+| Fureur, deux armes | Phase 1 | 180 s | Oui | 968,14 | 968,36 | -0,02 % |
+| Fureur, deux armes | Pré-raid | 45 s | Non | 578,53 | 581,07 | -0,44 % |
+| Fureur, deux armes | Pré-raid | 45 s | Oui | 904,04 | 901,62 | +0,27 % |
+| Fureur, deux armes | Phase 1 | 45 s | Non | 654,83 | 655,90 | -0,16 % |
+| Fureur, deux armes | Phase 1 | 45 s | Oui | 1032,48 | 1031,27 | +0,12 % |
+| Fureur, deux armes | Pré-raid | 300 s | Oui | 827,81 | 828,53 | -0,09 % |
+| Fureur, deux armes | Arme remplacée | 180 s | Oui | 853,78 | 855,32 | -0,18 % |
+| Fureur, deux armes | Arme gauche remplacée | 180 s | Oui | 840,76 | 840,98 | -0,03 % |
+| Fureur, deux armes | Bijou retiré | 180 s | Oui | 806,94 | 807,75 | -0,10 % |
+| Fureur, deux armes | Torse retiré | 180 s | Oui | 780,18 | 781,35 | -0,15 % |
+| Fureur, deux armes | Anneau remplacé | 180 s | Oui | 839,20 | 840,89 | -0,20 % |
+| Fureur, deux armes | Bottes remplacées | 180 s | Oui | 836,74 | 837,05 | -0,04 % |
+| Fureur, deux armes | Enchantement d’arme retiré | 180 s | Oui | 791,56 | 791,91 | -0,04 % |
+| Fureur, arme à deux mains | Pré-raid | 180 s | Non | 447,75 | 446,38 | +0,31 % |
+| Fureur, arme à deux mains | Pré-raid | 180 s | Oui | 830,12 | 832,51 | -0,29 % |
+| Fureur, arme à deux mains | Phase 1 | 180 s | Non | 518,47 | 515,76 | +0,53 % |
+| Fureur, arme à deux mains | Phase 1 | 180 s | Oui | 947,28 | 948,59 | -0,14 % |
+| Fureur, arme à deux mains | Pré-raid | 45 s | Non | 481,66 | 483,59 | -0,40 % |
+| Fureur, arme à deux mains | Pré-raid | 45 s | Oui | 887,71 | 880,52 | +0,82 % |
+| Fureur, arme à deux mains | Phase 1 | 45 s | Non | 564,38 | 563,98 | +0,07 % |
+| Fureur, arme à deux mains | Phase 1 | 45 s | Oui | 1009,62 | 1008,13 | +0,15 % |
+| Fureur, arme à deux mains | Pré-raid | 300 s | Oui | 830,03 | 831,18 | -0,14 % |
+| Fureur, arme à deux mains | Arme remplacée | 180 s | Oui | 851,10 | 853,56 | -0,29 % |
+| Fureur, arme à deux mains | Bijou retiré | 180 s | Oui | 811,30 | 813,35 | -0,25 % |
+| Fureur, arme à deux mains | Torse retiré | 180 s | Oui | 786,00 | 788,24 | -0,28 % |
+| Fureur, arme à deux mains | Anneau remplacé | 180 s | Oui | 837,35 | 838,39 | -0,12 % |
+| Fureur, arme à deux mains | Bottes remplacées | 180 s | Oui | 829,73 | 829,71 | +0,00 % |
+| Fureur, arme à deux mains | Enchantement d’arme retiré | 180 s | Oui | 793,26 | 794,37 | -0,14 % |
+| Armes | Pré-raid | 180 s | Non | 532,82 | 532,38 | +0,08 % |
+| Armes | Pré-raid | 180 s | Oui | 897,16 | 894,87 | +0,26 % |
+| Armes | Phase 1 | 180 s | Non | 595,04 | 596,01 | -0,16 % |
+| Armes | Phase 1 | 180 s | Oui | 1005,77 | 1004,79 | +0,10 % |
+| Armes | Pré-raid | 45 s | Non | 539,88 | 541,47 | -0,29 % |
+| Armes | Pré-raid | 45 s | Oui | 886,34 | 884,55 | +0,20 % |
+| Armes | Phase 1 | 45 s | Non | 604,39 | 605,99 | -0,26 % |
+| Armes | Phase 1 | 45 s | Oui | 992,85 | 997,62 | -0,48 % |
+| Armes | Pré-raid | 300 s | Oui | 894,21 | 895,23 | -0,11 % |
+| Armes | Arme remplacée | 180 s | Oui | 906,75 | 906,80 | -0,01 % |
+| Armes | Bijou retiré | 180 s | Oui | 878,19 | 875,78 | +0,28 % |
+| Armes | Torse retiré | 180 s | Oui | 854,86 | 853,27 | +0,19 % |
+| Armes | Anneau remplacé | 180 s | Oui | 903,40 | 901,33 | +0,23 % |
+| Armes | Bottes remplacées | 180 s | Oui | 895,65 | 893,47 | +0,24 % |
+| Armes | Enchantement d’arme retiré | 180 s | Oui | 859,17 | 858,31 | +0,10 % |
 
 ### Dégâts du familier
 
@@ -265,6 +354,20 @@ Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de 
 | Tortue | 137,67 | 137,96 | -0,21 % | -0,13 % |
 
 Le client Lua simulé contrôle aussi la reprise des sauvegardes en points, l’import des talents, les cinq pages et les cinq salles de l’Atelier, les tenues gardées, les sacs, les infobulles et les pièces suivies. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
+
+## Mage
+
+Comparaison hors jeu avec le [moteur du Mage](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/mage) et ses listes de priorités d’origine à la même révision : six spécialisations, tenue pré-raid et tenue de raid, seul, en raid ou avec tous les consommables, six peuples, 45, 180 et 300 secondes. WoWSims joue 4 000 combats par cas, DeltaSim 1 000. Les changements de pièce remplacent une ou plusieurs pièces de la tenue pré-raid : bijoux, bâtons, enchantements et ensembles. Les deux bijoux d’un même temps de recharge partent ici dans l’ordre de leurs emplacements, comme dans WoWSims ; l’addon choisit le meilleur ordre. Détail des règles et des limites dans [docs/MAGE.md](docs/MAGE.md).
+
+| Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Toutes** | 0,20 % | 0,93 % | 0,74 DPS | 3,07 DPS | 0,20 % | 0,19 % |
+| Arcanes | 0,14 % | 0,40 % | 0,64 DPS | 1,21 DPS | 0,24 % | 0,22 % |
+| Arcanes et Feu | 0,17 % | 0,41 % | — | — | 0,23 % | 0,18 % |
+| Feu | 0,28 % | 0,93 % | 0,84 DPS | 2,67 DPS | 0,25 % | 0,21 % |
+| Givrefeu | 0,15 % | 0,35 % | 0,63 DPS | 0,99 DPS | 0,12 % | 0,15 % |
+| Givre | 0,11 % | 0,37 % | 0,75 DPS | 3,07 DPS | 0,18 % | 0,14 % |
+| Givre, économe en mana | 0,35 % | 0,58 % | — | — | 0,19 % | 0,28 % |
 
 ## Comparaisons de DPS du Voleur
 

@@ -257,7 +257,7 @@ local function settled(base)
  if not S.mana then
   if o.useSnD==nil then o.useSnD=(base.talents.ImprovedSliceAndDice or 0)>=3 end
   o.backstab=M.build(base,DeltaSimDB).options.backstab and true or false
- end
+ elseif S.mana.lists then o.style=S.mana.style(base) end
  return o
 end
 local function ways(talents,options,free)
@@ -271,6 +271,14 @@ local function ways(talents,options,free)
   end
   return list
  end
+ -- A class that casts: each list of priorities that these talents can play.
+ if S.mana.lists then
+  for _,name in ipairs(S.mana.lists(talents)) do if free or name==options.style then add({style=name}) end end
+  if #list==0 then add({style=S.mana.style({talents=talents})}) end
+  return list
+ end
+ -- The Warrior's list follows the talents and the weapon by itself (WarriorProfiles.lua).
+ if S.mana.warrior then add({});return list end
  local known=S.class.builds[S.mana.detect(talents)]
  if not S.mana.hunter then add({style=known.style});return list end
  -- Lone Wolf is worth something without a pet only, the other builds with one.
@@ -400,7 +408,7 @@ local function automatic(q)
   if o.useSnD==((q.talents.ImprovedSliceAndDice or 0)>=3) then o.useSnD=nil end
   local z=sheet({talents=q.talents,options=M.copy(o)});z.options.backstab=nil
   if o.backstab==(M.build(z,DeltaSimDB).options.backstab and true or false) then o.backstab=nil end
- end
+ elseif S.mana.lists and o.style==S.mana.style({talents=q.talents}) then o.style=nil end
  return o
 end
 local function answers(job,list)
@@ -428,7 +436,7 @@ end
 local function talents(job,only)
  local n,base=job.look,last.base
  local own=try(base.talents,settled(base))
- job.own,job.known=own,S.companion.builds()
+ job.own,job.known=own,S.companion.builds(true)
  fight(job,{own},n)
  if own.error then job.reason=own.error;return end
  local kept,sure=floors(job,2*n)
@@ -450,9 +458,12 @@ local function talents(job,only)
  -- Then the whole trees, from there and from the known builds, the best one first: a search that goes up from one side
  -- only can stop on a hill.
  local ends,starts={explore(job,near,sure,n,true)},{};step()
+ -- Two specialisations of a caster have no spell in common, so no luck in common either: they ask for more fights.
+ local first,last_look=n,6*n
+ if S.mana and S.mana.caster then first,last_look=8*n,24*n end
  for _,b in ipairs(job.known) do
   if not S.same(b.talents,base.talents) then
-   local z,v=played(job,try(b.talents,own.options),n,true)
+   local z,v=played(job,try(b.talents,own.options),first,true)
    if z then starts[#starts+1]={q=z,v=v} end
   end
  end
@@ -461,23 +472,23 @@ local function talents(job,only)
  local lift=0
  for j=1,3 do
   local one=starts[j]
-  local _,top=best(ends,n)
+  local _,top=best(ends,first)
   if one and (j==1 or one.v+max(1.5*lift,.04*top)>top) then
    local z=explore(job,one.q,sure,n,true)
-   fight(job,{z},n);lift=max(lift,mean(z,n)-one.v)
+   fight(job,{z},first);lift=max(lift,mean(z,first)-one.v)
    ends[#ends+1]=z
   end
   step()
  end
  -- The best of them with more fights, then without the points moved for nothing.
- local top=climb(job,(best(ends,6*n)),sure,3*n)
+ local top=climb(job,(best(ends,last_look)),sure,3*n)
  local list={{name="best",q=simplest(job,top,sure,n)}}
  if not only then table.insert(list,1,{name="few",q=simplest(job,near,kept,n)}) end
  step()
  if loose then
   -- The same search with the points that change nothing in this fight: from both sides again.
   local held={explore(job,near,kept,n,false),explore(job,top,kept,n,false)};step()
-  list[3]={name="kept",q=simplest(job,climb(job,(best(held,6*n)),kept,3*n),kept,n)};step()
+  list[3]={name="kept",q=simplest(job,climb(job,(best(held,last_look)),kept,3*n),kept,n)};step()
  end
  -- An answer is a gain beyond its margin, never less. From the one that asks the least to the one that asks the most:
  -- each has to do clearly better than the one before it, on the same fights.

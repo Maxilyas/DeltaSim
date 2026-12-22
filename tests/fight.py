@@ -29,7 +29,8 @@ function S.makeSeries(jobs,n,...)
  local own=debug.getinfo(2,"S").source:find("Fight.lua",1,true)
  for _,p in ipairs(jobs) do p.fromPage=own and true or nil end
  local advanceSeries=series(jobs,n,...)
- for _,p in ipairs(jobs) do p.fromPage=nil end
+ -- A series that goes on from kept fights plays the profile itself, the others play a copy.
+ if not (own and select(5,...)) then for _,p in ipairs(jobs) do p.fromPage=nil end end
  return advanceSeries
 end
 function DeltaSimEngine.Prepare(p,...) local c=prepare(p,...);private[c]=p.fromPage;return c end
@@ -38,7 +39,7 @@ function DeltaSimEngine.RunIteration(c)
  if private[c] then
   mine=mine+1
   assert(opened and not mockCombat,"the page is closed or the player fights")
-  assert(not S.busy and not S.planner.running and S.auto.idle(),"another calculation is working")
+  assert(not S.engaged() and not S.planner.running and S.auto.idle(),"another calculation is working")
  end
  running=me
  local r=run(c)
@@ -101,7 +102,8 @@ assert(m.title=="Ton combat" and m.sub=="Un boss de niveau 63, pendant 3 min" an
 assert(#m.contexts==3 and m.contexts[3].on and not m.contexts[1].on)
 m.contexts[3].run();assert(not S.busy and S.results and serialize(DeltaSimDB)==db,"the chosen fight is not started again")
 for j,q in ipairs({{"Solo","Un monstre de ton niveau","15 s"},{"Donjon","Un boss de niveau 62","45 s"},{"Raid","Un boss de niveau 63","3 min"}}) do
- local t=m.contexts[j];assert(t.label==q[1] and t.lines[1]==q[2] and t.lines[2]==q[3],t.label)
+ -- A raid stands behind these three fights: the two that are not one say it.
+ local t=m.contexts[j];assert(t.label==q[1] and t.lines[1]==q[2] and t.lines[2]==q[3]..(j<3 and " · "..S.texts["fight.helped"] or ""),t.label.." "..t.lines[2])
 end
 -- The chosen fight reads the common result. The others wait for the page to be open.
 assert(m.contexts[3].value==S.results.dps and m.total==S.results.dps and not m.contexts[1].value and not m.contexts[2].value)
@@ -127,7 +129,8 @@ assert(count<=8 and #m.bars==count or m.bars[8].name=="Autres")
 assert(m.bars[1].tip:find("utilisation",1,true) or m.bars[1].tip:find("coup",1,true))
 -- The page opens: its worker fills the other fights and goes to sleep.
 F.open();mockDrain(400000)
-assert(mine==120 and mockDrain(50)==1 and serialize(DeltaSimDB)==db and S.results.dps==m.total)
+-- Two other fights, then six statistics one after the other. The chosen fight is never played again.
+assert(mine==120+360 and mockDrain(50)==1 and serialize(DeltaSimDB)==db and S.results.dps==m.total)
 m=model()
 local found={}
 for _,t in ipairs(m.contexts) do
@@ -153,10 +156,11 @@ M.toggleBuff(S.sheet,"greaterBlessingOfKings");S.changed()
 m=F.model();for _,t in ipairs(m.contexts) do assert(not t.value,t.label) end
 S.Draw();mockDrain(400000)
 m=model();for _,t in ipairs(m.contexts) do assert(t.value and t.value~=found[t.key][1],t.label) end
-assert(mine==before+120)
+-- The total stood between two fights when the statistics began: their first twenty-four fights had to be played again.
+local after=mine;assert(after==before+480 or after==before+504,after-before)
 M.toggleBuff(S.sheet,"greaterBlessingOfKings");S.changed()
 for _,t in ipairs(F.model().contexts) do assert(t.value==found[t.key][1],t.label) end
-S.Draw();mockDrain(400000);assert(mine==before+120)
+S.Draw();mockDrain(400000);assert(mine==after)
 -- More fights asked: every number is measured again, the chosen one too.
 DeltaSimDB.iterations=80;S.Draw();mockDrain(400000)
 for _,t in ipairs(model().contexts) do assert(t.n==80 and t.value~=found[t.key][1],t.label) end
@@ -201,13 +205,13 @@ def twin(token):
 GIVING_WAY='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F,A,P,L=S.fight,S.auto,S.planner,S.loot
-local function done() for _,t in ipairs(F.model().contexts) do if not t.value then return false end end return true end
+local function done() local m=F.model();for _,t in ipairs(m.contexts) do if not t.value or t.rough then return false end end return true end
 -- Every number has to be measured again, and the worker of the page is cut in the middle of a fight.
 local function again() S.newSeed();S.Draw() end
 local function inside()
  local before=mine
  for i=1,60000 do advance();if mine>before and running.mine and not running.done then break end end
- assert(mine>before and running.mine and not running.done and not done(),"the worker never started")
+ assert(mine>before and running.mine and not running.done,"the worker never started")
 end
 local function stopped(n) local at=mine;frames(n or 200);assert(mine==at,"still running") end
 local function finish() mockDrain(400000);assert(done() and not F.lastError,F.lastError) end
@@ -226,7 +230,7 @@ S.open();finish()
 -- A series that starts and ends between two frames leaves nothing running, but it drew numbers.
 again();inside()
 local ok,short=S.makeSeries({S.profile()},2)(1e9)
-assert(ok and short and not S.busy);finish()
+assert(ok and short and not S.engaged());finish()
 -- Another worker says that its series is cut in the middle of a fight: the page waits.
 for _,name in ipairs({"goals","bench"}) do
  local other=S[name] or {}
@@ -237,7 +241,7 @@ for _,name in ipairs({"goals","bench"}) do
 end
 -- A calculation asked by the player goes first and gives what it gives alone.
 S.newSeed();S.seed=4242;S.changed();S.Draw();inside()
-S.simulate(false,true,true);assert(S.busy)
+if S.busy then S.stop() end;S.simulate(false,true);assert(S.busy or S.results and not S.results.preview)
 local at=mine
 while S.busy do assert(mine==at);advance() end
 finish()
@@ -294,17 +298,32 @@ def giving_way():
 GAINS='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F=S.fight
--- Once every fight of the page has its number, the weights come by themselves. A player who stops them is obeyed.
-F.open();S.Draw()
-local waited=0;while not S.weighing do advance();waited=waited+1;assert(waited<400000) end
-for _,t in ipairs(F.model().contexts) do assert(t.value,t.label) end
-local said,value,page=#printed,S.results.dps,S.essential.page
-frames(3);local m=model()
-assert(S.busy and m.weights.busy and m.weights.label=="Arrêter" and m.contexts[3].value==value and not m.contexts[3].busy)
-press("Arrêter");assert(not S.busy and not S.weighing and not S.weights);S.Draw();mockDrain(400000);assert(not S.weights)
-m=model();assert(#m.weights.rows==0 and m.weights.label=="Calculer" and not m.weights.old and m.weights.tip:find("60 combats",1,true))
-press("Calculer");assert(S.busy and S.weighing);mockDrain(400000)
-assert(S.essential.page==page and #printed==said and S.results.dps==value and #S.weights==6)
+-- Every fight has a first number, then the weights come by themselves, before the numbers are refined.
+DeltaSimDB.iterations=400;S.newSeed();F.open();S.Draw()
+-- Until then the block says that the measure comes, not that something changed.
+local first=F.model().weights;assert(first.busy and first.text==S.texts["fight.gainsNext"] and first.label=="Arrêter" and not first.old)
+local waited=0;while F.model().weights.text~=S.texts["fight.weighing"] do advance();waited=waited+1;assert(waited<400000) end
+for _,t in ipairs(F.model().contexts) do assert(t.value and t.rough and not t.busy,t.label) end
+local said,page=#printed,S.essential.page
+frames(2);local m=model()
+assert(m.weights.busy and m.weights.label=="Arrêter" and not S.weighing)
+-- A player who stops them is obeyed: the other numbers go on without them.
+press("Arrêter");S.Draw();mockDrain(400000);assert(not S.weights and #F.model().weights.rows==0)
+for _,t in ipairs(F.model().contexts) do assert(t.n==400 and not t.rough,t.label) end
+m=model();assert(#m.weights.rows==0 and m.weights.label=="Calculer" and not m.weights.old and m.weights.tip:find("200 combats",1,true))
+press("Calculer")
+-- Twenty-four fights give a first idea, in grey, without a word on the total.
+waited=0;while not S.weights do advance();waited=waited+1;assert(waited<400000) end
+m=model();assert(S.weights.n==24 and m.weights.rough and #m.weights.rows==4 and m.weights.rows[1].tip:find("24 combats",1,true) and not F.weights())
+mockDrain(400000);assert(S.weights.n==200 and not F.model().weights.rough and F.weights()==S.weights)
+DeltaSimDB.iterations=60;S.newSeed();S.Draw();mockDrain(400000)
+assert(S.essential.page==page and #printed==said and #S.weights==6 and S.weights.n==60)
+-- The same fights as one long measure of every statistic together.
+do
+ local p=S.profile();local base,others=DeltaSimEngine.Run(p,60,S.seed).samples,{}
+ for j,q in ipairs(S.variants(p)) do others[j]=DeltaSimEngine.Run(q,60,S.seed).samples end
+ for j,w in ipairs(S.weigh(base,others,60)) do assert(w.value==S.weights[j].value and w.margin==S.weights[j].margin and w.name==S.weights[j].name,w.name) end
+end
 m=model()
 local rows=m.weights.rows
 assert(#rows==4 and not m.weights.label)
@@ -344,19 +363,18 @@ local kept=serialize(model().weights.rows)
 -- Another fight or another sheet: the measure belongs to the old one, and says so.
 press("Donjon")
 local m=F.model()
-if S.busy then S.stop();m=F.model() end
-assert(#m.weights.rows==0 and m.weights.old and m.weights.label=="Recalculer" and m.weights.text:find("a changé",1,true))
-S.simulate(false,true,true);mockDrain(400000);local other=serialize(model().weights.rows);assert(#model().weights.rows==4 and other~=kept)
+assert(#m.weights.rows==0 and (m.weights.text==S.texts["fight.gainsNext"] or m.weights.text==S.texts["fight.weighing"]) and not m.weights.old,m.weights.text)
+-- The player stops it: only then does the block say that the measure belongs to another fight.
+m.weights.run();m=F.model();assert(m.weights.old and m.weights.label=="Recalculer" and m.weights.text:find("a changé",1,true),m.weights.text)
+m.weights.run();S.Draw();mockDrain(400000);local other=serialize(model().weights.rows);assert(#model().weights.rows==4 and other~=kept)
 local calls=engineCalls;press("Raid");mockDrain(400000);assert(serialize(model().weights.rows)==kept and engineCalls-calls<=60,"measured again: "..engineCalls-calls)
-M.toggleBuff(S.sheet,"battleShout");S.changed();assert(F.model().weights.old)
+M.toggleBuff(S.sheet,"battleShout");S.changed();assert(#F.model().weights.rows==0)
 M.toggleBuff(S.sheet,"battleShout");S.changed();assert(serialize(F.model().weights.rows)==kept)
 S.Draw();mockDrain(400000)
-DeltaSimDB.iterations=80;assert(F.model().weights.old);DeltaSimDB.iterations=60
--- Without any result yet, one click gives the weights and the number of the fight.
+DeltaSimDB.iterations=80;assert(#F.model().weights.rows==0);DeltaSimDB.iterations=60
+-- Without any result yet, the page brings the number of the fight, then the weights, without a click.
 S.newSeed();F.close();S.Draw();assert(not S.results and seen("à calculer"))
-F.model().weights.run();frames(2);m=model()
-assert(S.weighing and m.empty.busy and m.empty.text:find("mesure en cours",1,true) and seen("en attente") and not seen("à calculer"))
-mockDrain(400000);m=model();assert(S.results and m.total==S.results.dps and #m.weights.rows==4)
+F.open();S.Draw();mockDrain(400000);m=model();assert(S.results and m.total==S.results.dps and #m.weights.rows==4)
 '''
 def gains():
     vm=session("ROGUE")
@@ -381,13 +399,16 @@ m=model();assert(m.empty.label=="Calculer" and m.empty.run and m.contexts[3].loc
 press("Donjon");started();press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
 press("Calculer");started();press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
 DeltaSimDB.budget=budget
-press("Raid");S.stop();S.Draw();frames(2)
-if S.busy then S.stop();S.Draw();frames(30) end;assert(not S.busy and not S.results)
-F.close();m.empty.run();assert(S.busy)
+local function halt() S.stop(S.text("essential.cancelled")) end
+press("Raid");halt();S.Draw();frames(2)
+if S.busy then halt();S.Draw();frames(30) end;assert(not S.busy and not S.results)
+-- Cut by something else, the total comes back by itself.
+press("Donjon");S.stop();S.Draw();mockDrain(400000);assert(S.results and not S.results.preview);press("Raid");halt();S.newSeed();S.Draw();if S.busy then halt() end;frames(30)
+S.newSeed();F.close();m.empty.run();assert(S.busy)
 -- An estimate is said to be one, with the fights behind it.
 while S.busy and not S.results do advance() end
 m=model()
-assert(S.results.preview and m.rough and m.contexts[3].rough and m.contexts[3].busy and m.contexts[3].tip:find("Estimation sur 20 combats",1,true))
+assert(S.results.preview and m.rough and m.contexts[3].rough and not m.contexts[3].busy and m.contexts[3].tip:find("Estimation sur 20 combats",1,true))
 assert(seen("estimation") and m.bars[1].tip:find("20 combats",1,true))
 mockDrain(400000);m=model();assert(not m.rough and not seen("estimation") and m.contexts[3].n==60)
 -- The bars of a calculation move between two drawings.
@@ -447,6 +468,13 @@ def low_level(token):
     vm.execute("worn=%s;mockBags[0]={mockItem(720)}"%progression.GEAR[token,27][0])
     vm.execute(HOST.replace("DeltaSimDB.iterations=60",""),name="host")
     vm.execute('login();SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.fight.open();S=DeltaSim;S.Draw();mockDrain(60000)')
+    if vm.eval("DeltaSim.roles.now~=nil"):
+        # A class with several roles has its choice there, at every level (tests/classes.py checks that page).
+        vm.execute('assert(not model().blocked and engineCalls==0);DeltaSim.essential.navigate(3);DeltaSim.Draw();assert(not DeltaSim.lastDrawError)')
+        text=text_of(vm)
+        assert "DPS" not in text and "Avant le niveau 60, je ne simule pas de combat" in text.replace("\n"," "),text
+        print(token,": level 27 shows its roles, no number, no fight OK")
+        return
     vm.execute('''
 local m=model()
 assert(m.blocked and m.blocked.code=="level" and #m.blocked.text==2 and #m.rules==0 and #m.bars==0 and engineCalls==0)
@@ -474,7 +502,8 @@ local sum,shown=0,0
 for _,b in ipairs(m.bars) do sum=sum+b.value;shown=shown+b.shown end
 assert(#m.bars<=8 and math.abs(sum-m.total)<1e-6 and shown==math.floor(m.total+.5))
 assert(#m.weights.rows==4 and m.weights.rows[1].text:find("^%+") and not m.weights.rows[1].margin and #m.rules==2)
-local best=0;for k,w in pairs(S.ep.profile().weights) do best=math.max(best,w*(S.texts["fight.score."..k] and 1 or 10)) end
+-- A rating and its percentage are the same statistic: the page gives the first one.
+local best=0;for k,w in pairs(S.ep.profile().weights) do if not (S.roles.now and S.roles.percent[k]) then best=math.max(best,w*(S.texts["fight.score."..k] and 1 or 10)) end end
 assert(m.weights.rows[1].value==best)
 local name=m.contexts[2].label
 press(name);assert(S.ep.profile().name==name and model().contexts[2].on and model().contexts[2].value==S.profile().score)

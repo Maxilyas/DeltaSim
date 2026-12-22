@@ -1,5 +1,7 @@
 -- Measures a list of variants of the sheet in idle frames: the pieces of a slot, enchants, buffs,
 -- talents, whole outfits. What is on screen goes first. The sheet itself never changes here.
+-- Every row that Estimate.lua can read has an estimate before the first fight: row.guess, {delta, margin}. It orders the
+-- list and it is written in grey. row.value is a number that fought, and the only one that can be better or worse.
 local S,M=DeltaSim,DeltaSimProfiles
 local B={done=0,total=0,rows={}}
 S.bench=B
@@ -7,7 +9,7 @@ S.bench=B
 -- margin is ± 7 to 12 DPS after 24 fights and ± 2 to 4 after 200. It was ± 14 to 20 after 60 fights before both sides
 -- shared their luck.
 B.first,B.firm,B.last=6,24,200
--- Rows measured without being asked for. The others wait until they come on screen.
+-- Rows without an estimate that are measured without being asked for. The others wait until they come on screen.
 B.limit=48
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -15,6 +17,7 @@ local function clock() return debugprofilestop and debugprofilestop() or GetTime
 
 -- ---- one memory per sheet and fight, so that undoing a change brings its numbers back at once
 local memories={}
+local kept={} -- the lists read last, see readings()
 local function conditions(base)
  local d=DeltaSimDB
  local b=M.copy(base)
@@ -43,13 +46,13 @@ local function fight()
  return {duration=d.duration,durationVariation=d.durationVariation,target=M.copy(d.target),rates=M.copy(d.rates)}
 end
 local function profiles(row)
- local b,f=M.copy(B.base),fight()
+ local z,g=M.copy(B.base),fight()
  local ref=B.ref
  if row.base then
-  row.base(b,f);ref=M.build(b,f)
+  row.base(z,g);ref=M.build(z,g)
   if ref.error then return nil,ref.error end
+  z,g=M.copy(z),M.copy(g)
  end
- local z,g=M.copy(b),M.copy(f)
  local err=row.apply(z,g)
  if err then return nil,err end
  local p=M.build(z,g)
@@ -72,7 +75,21 @@ function B.show(id,rows,ground)
  B.ref=M.build(B.base,DeltaSimDB)
  B.memory=memory(ground or B.base)
  B.blocked=(S.live.level~=60 or S.facts.available()) and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
- for _,row in ipairs(rows) do row.value=not row.fixed and B.memory.values[row.key] or row.fixed or nil end
+ B.guessed=nil
+ for _,row in ipairs(rows) do row.value,row.guess=not row.fixed and B.memory.values[row.key] or row.fixed or nil,nil end
+ -- A list that was read on this very sheet has its estimates back at once, whatever happened in between.
+ local read
+ for _,one in ipairs(kept) do if one.memory==B.memory and one.id==id then read=one end end
+ if read then
+  local model=S.guess.model(B.ref)
+  local byKey={}
+  for _,row in ipairs(rows) do byKey[row.key]=row end
+  for _,one in ipairs(read.list) do
+   one.row=byKey[one.row.key] or one.row
+   local v=S.guess.value(model,one.terms)
+   if v then one.row.guess={delta=v.delta,margin=v.margin} end
+  end
+ end
  if S.ep and not B.blocked then for _,row in ipairs(rows) do if not row.value then score(row) end end end
  B.count()
 end
@@ -89,7 +106,7 @@ end
 function B.count()
  local done,total=0,0
  for j,row in ipairs(B.rows) do
-  if j<=B.limit or row.value then total=total+1;if row.value or row.error then done=done+1 end end
+  if j<=B.limit or row.value or row.guess then total=total+1;if row.value or row.error or row.guess then done=done+1 end end
  end
  B.done,B.total=done,total
 end
@@ -106,12 +123,12 @@ function B.face(v)
 end
 
 -- ---- fights
-local function run(jobs,n)
+local function run(jobs,n,kept)
  while S.auto and S.auto.focused() do B.yielded=true;coroutine.yield() end
  -- A tooltip that closed leaves its series in the middle of a fight. It is lost: the next fight has other luck.
  if B.yielded then S.auto.preempt() end
  B.yielded,B.holding=nil,true
- local advance=S.makeSeries(jobs,n)
+ local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
  local res
  repeat
   local ok,values=advance(math.max(.5,B.deadline-clock()))
@@ -128,17 +145,68 @@ local function measure(row,n)
  local res=run({ref,p},n)
  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
  local note,floor=S.loot.limits(ref,p,row.id,row.slot and B.base.gear[row.slot])
- finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2])})
+ finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2]),more=row.tell and row.tell(res[1],res[2]) or nil})
+end
+-- Every row as a difference with the sheet: {list of {row, terms}}, kept with the numbers of this sheet, for the last
+-- three lists only: five hundred pieces weigh a quarter of a megabyte. The rows that prepare another side fight.
+local function readings()
+ local m=B.memory
+ for _,one in ipairs(kept) do if one.memory==m and one.id==B.id then return one end end
+ local list={}
+ for _,row in ipairs(B.rows) do
+  if not row.fixed and not row.base then
+   local ref,p=profiles(row)
+   if ref then
+    local terms,blind=S.guess.read(S.guess.model(B.ref),p)
+    if not blind then list[#list+1]={row=row,terms=terms} end
+   end
+   if clock()>=B.deadline then coroutine.yield() end
+  end
+ end
+ table.insert(kept,1,{memory=m,id=B.id,list=list});kept[4]=nil
+ return kept[1]
+end
+-- The estimates in three times: what the statistics say, the effects that could reach the top of the list, then, once
+-- the lines on screen are settled, the other effects. stage: 1, 2 or 3.
+local function estimate(stage)
+ local Q,list=S.guess,readings().list
+ local model,first,only=Q.model(B.ref),Q.first(),{}
+ local bar=-math.huge
+ if stage==2 then
+  local known={}
+  for _,one in ipairs(list) do local v=Q.value(model,one.terms);if v then known[#known+1]=v.delta-v.margin end end
+  table.sort(known,function(a,b) return a>b end)
+  bar=known[12] or bar
+ end
+ for _,one in ipairs(list) do
+  local value=stage==2 and Q.value(model,one.terms,true)
+  local wanted=stage~=2 or value.delta+value.margin+Q.most()*Q.dps(model)>=bar
+  for _,t in ipairs(one.terms) do if wanted and (stage>1 or not t.step.light) then only[t.step]=true end end
+ end
+ while true do
+  local s,n=Q.next(model,first,first,nil,only)
+  if not s then break end
+  Q.measure(model,s,n,run)
+  if clock()>=B.deadline then coroutine.yield() end
+ end
+ local news
+ for _,one in ipairs(list) do
+  local v=not one.row.guess and Q.value(model,one.terms)
+  if v then one.row.guess,news={delta=v.delta,margin=v.margin},true end
+ end
+ B.guessed=stage
+ if news then B.count();B.moved,B.drawn=true,0;coroutine.yield() end
 end
 local function open(row,n) return not row.error and not row.fixed and (not row.value or row.value.n<n) end
 local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5 end
--- What to measure next: a first idea of what the player sees, then of the likely best, then firm
--- numbers for both, then the doubts among the leaders.
-local function todo()
+-- What to measure next: a first idea of what the player sees and of the rows that no estimate knows, then firm
+-- numbers for what he sees and for the likely best, then the doubts among the leaders.
+local function todo(quick)
  for _,row in ipairs(B.seen) do if open(row,B.first) then return row,B.first end end
+ if quick then return end
  for j,row in ipairs(B.rows) do
   if j>B.limit then break end
-  if open(row,B.first) then return row,B.first end
+  if open(row,B.first) and not row.guess then return row,B.first end
  end
  for _,row in ipairs(B.seen) do if open(row,B.firm) then return row,B.firm end end
  -- wanted: the lines whose numbers the player came for get the margin of a settled one.
@@ -154,10 +222,13 @@ local function todo()
  for _,row in ipairs(B.seen) do if open(row,B.last) and doubtful(row.value) then return row,B.last end end
 end
 local function work()
+ -- A handful of questions fights as fast as it is read.
+ local stage=#B.rows>8 and (B.guessed or 0) or 3
  while true do
-  local row,n=todo()
-  if not row then return end
-  measure(row,n);B.count()
+  local row,n=todo(stage<2)
+  if row then measure(row,n);B.count()
+  elseif stage<3 then stage=stage+1;estimate(stage)
+  else return end
   if clock()>=B.deadline then coroutine.yield() end
  end
 end
@@ -175,7 +246,7 @@ function B.preempt() B.running,B.holding,B.yielded=nil,nil,nil end
 function B.close() B.preempt();rest();B.id=nil end
 local function tick()
  if not wanted() then B.preempt();rest();return end
- if S.busy or S.planner and S.planner.running then return end
+ if S.engaged() or S.planner and S.planner.running or S.worth.holding then return end
  if B.yielded and S.auto.focused() then return end
  -- A drawing has a frame of its own: on top of a slice of fights it would be felt.
  if B.running and B.moved and due() then B.moved=nil;redraw();return end
@@ -188,7 +259,7 @@ local function tick()
 end
 -- Called after each drawing: costs one look at the list when everything is known.
 function B.wake()
- if B.awake or not wanted() or B.error or not todo() then return end
+ if B.awake or not wanted() or B.error or not todo() and (#B.rows<=8 or B.guessed==3) then return end
  if S.auto then S.auto.preempt() end
  B.awake=true;worker:SetScript("OnUpdate",tick)
 end

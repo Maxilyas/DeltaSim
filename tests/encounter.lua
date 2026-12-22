@@ -21,7 +21,7 @@ local function same(a,b)
  for k in pairs(b.abilities) do if not a.abilities[k] then return false end end
  return true
 end
-local builds=kind=="ROGUE" and {3,1} or kind=="HUNTER" and {1,3,7,9} or {1,3}
+local builds=kind=="ROGUE" and {3,1} or kind=="HUNTER" and {1,3,7,9} or kind=="WARRIOR" and {1,3,5} or {1,3}
 for _,i in ipairs(builds) do
  local one=run(i)
  -- Single target unchanged: one target, reinforcements that never arrive, an empty pause.
@@ -110,6 +110,24 @@ elseif kind=="HUNTER" then
  -- The pet and periodic damage continue through a pause.
  local idle=run(3,{pauseAt=0,pauseLen=179})
  assert(dps(idle,"Pet Attack")>dps(run(3),"Pet Attack")*.9 and casts(idle,"Auto Shot")<=2)
+elseif kind=="WARRIOR" then
+ local one,two,four,five,eight=run(3),run(3,{count=2}),run(3,{count=4}),run(3,{count=5}),run(3,{count=8})
+ local function hits(r,name) local a=r.abilities[name];return (a.hits+a.crits+a.miss+a.dodge)/a.casts end
+ -- Whirlwind strikes four targets at most with each hand.
+ assert(math.abs(hits(one,"Whirlwind")-2)<1e-9 and math.abs(hits(two,"Whirlwind")-4)<1e-9 and math.abs(hits(four,"Whirlwind")-8)<1e-9 and math.abs(hits(eight,"Whirlwind")-8)<1e-9)
+ -- Cleave takes the place of Heroic Strike from two targets, and hits two.
+ assert(casts(one,"Cleave")==0 and casts(one,"Heroic Strike")>10 and casts(two,"Heroic Strike")==0 and math.abs(hits(eight,"Cleave")-2)<1e-9)
+ -- Nothing he has reaches a fifth target but the breath of the Chili, which he has not drunk here.
+ assert(casts(five,"Dragonbreath Chili")==0 and same(five,eight))
+ -- Arms: Sweeping Strikes needs a second target, and hits it alone.
+ local arms,pair,crowd=run(1),run(1,{count=2}),run(1,{count=8})
+ assert(casts(arms,"Sweeping Strikes")==0 and dps(pair,"Sweeping Strikes")>50 and dps(crowd,"Sweeping Strikes")<dps(pair,"Sweeping Strikes")*1.2)
+ -- Reinforcements for thirty seconds: part of the gain.
+ local wave=run(3,{count=4,addStart=60,addEnd=90})
+ assert(wave.dps>one.dps*1.01 and wave.dps-one.dps<(four.dps-one.dps)*.4)
+ -- Bleeding goes on through a pause.
+ local still=run(1,{pauseAt=60,pauseLen=60})
+ assert(still.abilities["Deep Wounds"].ticks>0 and casts(still,"Main Hand")<casts(arms,"Main Hand")*.75)
 else
  local one,two,four,five,eight=run(3),run(3,{count=2}),run(3,{count=4}),run(3,{count=5}),run(3,{count=8})
  -- Consecration: full pulses on four targets, a small one beyond.

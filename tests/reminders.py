@@ -116,7 +116,7 @@ assert(not shown() and R.due.from==24 and R.due.to==26)
 mockCombat=false;mockLevel=26;mockEvent("PLAYER_REGEN_ENABLED");settle()
 assert(shown() and R.rows[1].id==776 and texts():find("\\nNiveau 26 : 1 nouvelle pièce",1,true),texts())
 -- Its two sides are on the line: what it gains, what it costs.
-assert(has("+7,2 dégâts/s") and has("-3 Endurance, 2 autres"),texts())
+assert(has("+3,7 dégâts/s") and has("-3 Force, 2 autres"),texts())
 assert(R.rows[1].row.open=="mixed" and S.verdict.answer(R.rows[1].row)=="same","a stronger weapon that costs a stat, the day it becomes possible")
 -- A fight hides the list and brings it back.
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not shown())

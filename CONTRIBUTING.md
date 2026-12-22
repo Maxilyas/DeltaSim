@@ -54,8 +54,8 @@ Pour intégrer une nouvelle révision de WoWSims, suivre [la procédure de mise 
 
 ## Identité et distribution
 
-La [fiche CurseForge](docs/CURSEFORGE.md) contient les textes et la liste des vérifications avant publication. Le dossier distribué contient le manifeste, les modules Lua, les textures et la licence. Le [guide](docs/GUIDE.md) et les rapports restent dans le dépôt.
+La [fiche CurseForge](docs/CURSEFORGE.md) contient les textes, les images et les changelogs. Après une fusion sur `main`, [un travail GitHub](.github/workflows/release.yml) refait l’archive avec `tools/archive.py`, la contrôle et la publie ([PUBLIER.md](docs/PUBLIER.md)). Le dossier distribué contient le manifeste, les modules Lua, les textures et la licence. Le [guide](docs/GUIDE.md) et les rapports restent dans le dépôt.
 
 Le programme d’installation local accepte un dossier absent ou une installation reconnue octet par octet. Il prépare le nouveau dossier hors de `AddOns`, conserve le précédent sous `Interface/DeltaSim-backup-…` et le rétablit si l’activation échoue. Il refuse les modifications locales et les doubles installations. Les anciennes archives versionnées servent de référence pour ce contrôle.
 
-Pour reproduire le logo et l’animation sous Windows, exécuter `python tools/branding.py` avec Pillow et les polices Segoe UI et Consolas. Le bandeau puise les écarts et les marges dans `tests/loot_comparison.json`.
+`python tools/branding.py` redessine le logo. `python tools/showcase.py animation gallery` redessine l’animation et les images de la fiche CurseForge, avec les fenêtres et les nombres de l’addon. Les polices viennent de `tools/preview_fonts.sh`.

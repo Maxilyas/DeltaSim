@@ -2964,5 +2964,4441 @@
     },
     "delta": -10.828622170147923,
     "reference": -10.715576889607291
+  },
+  {
+    "name": "fury",
+    "gear": "pre",
+    "buffed": false,
+    "duration": 180,
+    "lua": 529.0178048666866,
+    "go": 529.507832431666,
+    "error": -0.09254396912866669,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.5,
+        0
+      ],
+      "Berserker Rage": [
+        3.425,
+        0
+      ],
+      "Berserker Stance": [
+        22.399,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        2.114,
+        0
+      ],
+      "Bloodthirst": [
+        18.118,
+        53.99887388048176
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        80.223,
+        23.10791364366972
+      ],
+      "Execute": [
+        13.988,
+        73.43081882381952
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.166,
+        7.378390186397899
+      ],
+      "Flame Lash": [
+        0,
+        16.65557653744045
+      ],
+      "Heroic Strike": [
+        18.32,
+        50.05205644761707
+      ],
+      "Holy Strength": [
+        10.301,
+        0
+      ],
+      "Main Hand": [
+        60.863,
+        88.13881484547125
+      ],
+      "Off Hand": [
+        144.823,
+        74.69804363695089
+      ],
+      "Overpower": [
+        13.901,
+        44.287097215343415
+      ],
+      "Reckless Swings": [
+        10.41,
+        0
+      ],
+      "Rend": [
+        6.575,
+        17.67537812399999
+      ],
+      "Spearing Strike": [
+        8.75,
+        11.86879110608691
+      ],
+      "Sunder Armor": [
+        2.108,
+        0
+      ],
+      "Whirlwind": [
+        19.321,
+        67.72605041940766
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 180,
+    "lua": 828.263691934179,
+    "go": 830.0453787217701,
+    "error": -0.21464932318939756,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.692,
+        0
+      ],
+      "Berserker Rage": [
+        0.459,
+        0
+      ],
+      "Berserker Stance": [
+        22.576,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.687,
+        0
+      ],
+      "Bloodthirst": [
+        18.767,
+        77.62644338497704
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        128.928,
+        38.71922489078525
+      ],
+      "Execute": [
+        14.312,
+        92.81876110746528
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.145,
+        9.672091239929564
+      ],
+      "Flame Lash": [
+        0,
+        21.319560540889558
+      ],
+      "Hamstring": [
+        16.99,
+        5.538469991764466
+      ],
+      "Heroic Strike": [
+        24.48,
+        81.76224696849384
+      ],
+      "Holy Strength": [
+        13.087,
+        0
+      ],
+      "Main Hand": [
+        58.464,
+        112.04491697384648
+      ],
+      "Off Hand": [
+        151.359,
+        102.17180563229687
+      ],
+      "Overpower": [
+        15.2,
+        59.57558885139947
+      ],
+      "Reckless Swings": [
+        9.016,
+        0
+      ],
+      "Rend": [
+        6.418,
+        21.54335502000002
+      ],
+      "Spearing Strike": [
+        8.756,
+        15.108732835445108
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.739,
+        90.4060597129623
+      ],
+      "Windfury Totem": [
+        35.62,
+        99.9564347839243
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "bis",
+    "buffed": false,
+    "duration": 180,
+    "lua": 610.997297994774,
+    "go": 611.9228455108512,
+    "error": -0.15125232255456256,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        16.449,
+        0
+      ],
+      "Berserker Rage": [
+        3.663,
+        0
+      ],
+      "Berserker Stance": [
+        16.41,
+        0
+      ],
+      "Bloodrage": [
+        2.195,
+        0
+      ],
+      "Bloodthirst": [
+        18.87,
+        65.4897389721022
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        66.732,
+        29.536379051632366
+      ],
+      "Execute": [
+        15.339,
+        80.7280834512901
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.979,
+        3.439822046862624
+      ],
+      "Flame Lash": [
+        0,
+        17.35044629122148
+      ],
+      "Heroic Strike": [
+        19.355,
+        62.11434198255462
+      ],
+      "Holy Strength": [
+        10.974,
+        0
+      ],
+      "Main Hand": [
+        58.037,
+        101.50790212786202
+      ],
+      "Off Hand": [
+        88.911,
+        94.35673475625049
+      ],
+      "Overpower": [
+        5.23,
+        18.862651116890238
+      ],
+      "Reckless Swings": [
+        10.607,
+        0
+      ],
+      "Rend": [
+        6.586,
+        19.727429850000043
+      ],
+      "Rumination": [
+        3.597,
+        4.619178984513949
+      ],
+      "Shadow Bolt": [
+        0,
+        11.16209120449264
+      ],
+      "Spearing Strike": [
+        8.789,
+        14.243091527434224
+      ],
+      "Sunder Armor": [
+        2.045,
+        0
+      ],
+      "Whirlwind": [
+        19.627,
+        87.85940663166733
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "bis",
+    "buffed": true,
+    "duration": 180,
+    "lua": 968.1378228899601,
+    "go": 968.3571768631114,
+    "error": -0.02265217611767678,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        16.648,
+        0
+      ],
+      "Berserker Rage": [
+        0.673,
+        0
+      ],
+      "Berserker Stance": [
+        16.603,
+        0
+      ],
+      "Bloodrage": [
+        1.784,
+        0
+      ],
+      "Bloodthirst": [
+        19.286,
+        92.48202680409702
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        114.066,
+        51.0067065985539
+      ],
+      "Execute": [
+        16.096,
+        105.88216570619731
+      ],
+      "Extra Attack: Hand of Justice": [
+        2.441,
+        5.602928562715332
+      ],
+      "Flame Lash": [
+        0,
+        22.747910154174807
+      ],
+      "Hamstring": [
+        21.15,
+        7.297852841260023
+      ],
+      "Heroic Strike": [
+        25.411,
+        99.93509566794911
+      ],
+      "Holy Strength": [
+        14.132,
+        0
+      ],
+      "Main Hand": [
+        55.732,
+        128.62122768837548
+      ],
+      "Off Hand": [
+        93.059,
+        126.88955568806836
+      ],
+      "Overpower": [
+        6.36,
+        28.007383855530872
+      ],
+      "Reckless Swings": [
+        9.026,
+        0
+      ],
+      "Rend": [
+        6.349,
+        23.864335511999986
+      ],
+      "Rumination": [
+        3.734,
+        6.083280732861935
+      ],
+      "Shadow Bolt": [
+        0,
+        16.027556762930654
+      ],
+      "Spearing Strike": [
+        8.873,
+        18.152531027738014
+      ],
+      "Sunder Armor": [
+        2.046,
+        0
+      ],
+      "Whirlwind": [
+        20.133,
+        115.70469331119334
+      ],
+      "Windfury Totem": [
+        35.748,
+        119.83257197631329
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "pre",
+    "buffed": false,
+    "duration": 45,
+    "lua": 578.5292098205796,
+    "go": 581.0731291676601,
+    "error": -0.4377967624702439,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        5.339,
+        0
+      ],
+      "Berserker Rage": [
+        0.59,
+        0
+      ],
+      "Berserker Stance": [
+        5.226,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodthirst": [
+        4.234,
+        56.6991835357903
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        21.5,
+        20.094852760076314
+      ],
+      "Execute": [
+        3.669,
+        82.02813865211716
+      ],
+      "Extra Attack: Flurry Axe": [
+        1.343,
+        8.287275329112733
+      ],
+      "Flame Lash": [
+        0,
+        16.862331020935283
+      ],
+      "Heroic Strike": [
+        5.002,
+        58.84416920034712
+      ],
+      "Holy Strength": [
+        2.778,
+        0
+      ],
+      "Main Hand": [
+        15.291,
+        96.62607130623105
+      ],
+      "Off Hand": [
+        36.362,
+        83.20168743805534
+      ],
+      "Overpower": [
+        3.449,
+        48.186657976246316
+      ],
+      "Reckless Swings": [
+        2.16,
+        0
+      ],
+      "Rend": [
+        2.021,
+        20.611139592000008
+      ],
+      "Spearing Strike": [
+        2.183,
+        13.02135410100962
+      ],
+      "Sunder Armor": [
+        2.081,
+        0
+      ],
+      "Whirlwind": [
+        4.965,
+        74.06634890865753
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 45,
+    "lua": 904.0428491673381,
+    "go": 901.6215223142598,
+    "error": 0.26855246831989366,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        5.28,
+        0
+      ],
+      "Berserker Rage": [
+        0.076,
+        0
+      ],
+      "Berserker Stance": [
+        5.169,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodthirst": [
+        4.466,
+        83.32952350559331
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        33.671,
+        32.7561013231997
+      ],
+      "Execute": [
+        3.771,
+        105.97446615057319
+      ],
+      "Extra Attack: Flurry Axe": [
+        1.214,
+        9.81313610242219
+      ],
+      "Flame Lash": [
+        0,
+        20.799860073672924
+      ],
+      "Hamstring": [
+        2.712,
+        3.993699814700423
+      ],
+      "Heroic Strike": [
+        7.015,
+        101.55090088335197
+      ],
+      "Holy Strength": [
+        3.335,
+        0
+      ],
+      "Main Hand": [
+        14.19,
+        119.57523269634981
+      ],
+      "Off Hand": [
+        37.885,
+        112.2874287890049
+      ],
+      "Overpower": [
+        3.513,
+        61.14042301187013
+      ],
+      "Reckless Swings": [
+        1.844,
+        0
+      ],
+      "Rend": [
+        2.014,
+        25.563774720000005
+      ],
+      "Spearing Strike": [
+        2.197,
+        16.52701374204211
+      ],
+      "Sunder Armor": [
+        2.097,
+        0
+      ],
+      "Whirlwind": [
+        5.123,
+        100.46485262999187
+      ],
+      "Windfury Totem": [
+        8.966,
+        110.2664357245658
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "bis",
+    "buffed": false,
+    "duration": 45,
+    "lua": 654.8334056533622,
+    "go": 655.8999897427767,
+    "error": -0.16261382925661927,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        3.856,
+        0
+      ],
+      "Berserker Rage": [
+        0.737,
+        0
+      ],
+      "Berserker Stance": [
+        3.818,
+        0
+      ],
+      "Bloodthirst": [
+        4.416,
+        68.09547716354383
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        16.731,
+        24.852778111827963
+      ],
+      "Execute": [
+        4.091,
+        91.25965706403117
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.49,
+        3.700991482629506
+      ],
+      "Flame Lash": [
+        0,
+        17.29384366562538
+      ],
+      "Heroic Strike": [
+        4.769,
+        65.91231984947092
+      ],
+      "Holy Strength": [
+        2.953,
+        0
+      ],
+      "Main Hand": [
+        14.888,
+        111.10014091058105
+      ],
+      "Off Hand": [
+        22.163,
+        102.60930769211588
+      ],
+      "Overpower": [
+        1.299,
+        20.0014538437163
+      ],
+      "Reckless Swings": [
+        2.167,
+        0
+      ],
+      "Rend": [
+        2.002,
+        22.892162400000014
+      ],
+      "Rumination": [
+        0.876,
+        4.908421460509386
+      ],
+      "Shadow Bolt": [
+        0,
+        11.53961108589432
+      ],
+      "Spearing Strike": [
+        2.102,
+        14.727526710673438
+      ],
+      "Sunder Armor": [
+        2.035,
+        0
+      ],
+      "Whirlwind": [
+        5.096,
+        95.93971421274158
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "bis",
+    "buffed": true,
+    "duration": 45,
+    "lua": 1032.4784503347944,
+    "go": 1031.265799980295,
+    "error": 0.11758853580934314,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        3.975,
+        0
+      ],
+      "Berserker Rage": [
+        0.125,
+        0
+      ],
+      "Berserker Stance": [
+        3.928,
+        0
+      ],
+      "Bloodthirst": [
+        4.528,
+        95.39020203486366
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        28.267,
+        41.97406697808726
+      ],
+      "Execute": [
+        4.306,
+        117.23209274861034
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.624,
+        5.851969493638917
+      ],
+      "Flame Lash": [
+        0,
+        22.335419276270294
+      ],
+      "Hamstring": [
+        3.625,
+        5.560465650950518
+      ],
+      "Heroic Strike": [
+        6.888,
+        116.90478146004865
+      ],
+      "Holy Strength": [
+        3.549,
+        0
+      ],
+      "Main Hand": [
+        13.735,
+        135.36027193674533
+      ],
+      "Off Hand": [
+        23.208,
+        135.97954498456932
+      ],
+      "Overpower": [
+        1.46,
+        28.2823382858954
+      ],
+      "Reckless Swings": [
+        1.831,
+        0
+      ],
+      "Rend": [
+        1.995,
+        28.491672215999998
+      ],
+      "Rumination": [
+        0.908,
+        6.490257347986484
+      ],
+      "Shadow Bolt": [
+        0,
+        16.095024801982134
+      ],
+      "Spearing Strike": [
+        2.113,
+        18.691009990247625
+      ],
+      "Sunder Armor": [
+        2.048,
+        0
+      ],
+      "Whirlwind": [
+        5.273,
+        127.63449702441015
+      ],
+      "Windfury Totem": [
+        9.03,
+        130.20483610448872
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 300,
+    "lua": 827.8069383808531,
+    "go": 828.5314240499938,
+    "error": -0.08744214740815659,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        38.207,
+        0
+      ],
+      "Berserker Rage": [
+        0.786,
+        0
+      ],
+      "Berserker Stance": [
+        38.095,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        3.725,
+        0
+      ],
+      "Bloodthirst": [
+        31.309,
+        79.88732363084198
+      ],
+      "Death Wish": [
+        2,
+        0
+      ],
+      "Deep Wounds": [
+        213.027,
+        39.338083048256806
+      ],
+      "Execute": [
+        24.142,
+        87.04430400815835
+      ],
+      "Extra Attack: Flurry Axe": [
+        8.55,
+        9.8305083558302
+      ],
+      "Flame Lash": [
+        0,
+        21.301639204726353
+      ],
+      "Hamstring": [
+        28.943,
+        5.757818869672636
+      ],
+      "Heroic Strike": [
+        40.409,
+        84.09796000951047
+      ],
+      "Holy Strength": [
+        21.772,
+        0
+      ],
+      "Main Hand": [
+        97.349,
+        111.1553318465316
+      ],
+      "Off Hand": [
+        252.042,
+        102.45209883943643
+      ],
+      "Overpower": [
+        25.409,
+        59.728767864869596
+      ],
+      "Reckless Swings": [
+        15.273,
+        0
+      ],
+      "Rend": [
+        10.682,
+        21.661471061999993
+      ],
+      "Spearing Strike": [
+        14.452,
+        15.35238361742157
+      ],
+      "Sunder Armor": [
+        2.106,
+        0
+      ],
+      "Whirlwind": [
+        32.275,
+        90.28235710041005
+      ],
+      "Windfury Totem": [
+        59.137,
+        99.91689092318781
+      ]
+    }
+  },
+  {
+    "name": "fury",
+    "gear": "weapon",
+    "buffed": true,
+    "duration": 180,
+    "lua": 853.7785567458055,
+    "go": 855.3171618951944,
+    "error": -0.17988708960073874,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.7,
+        0
+      ],
+      "Berserker Rage": [
+        0.508,
+        0
+      ],
+      "Berserker Stance": [
+        22.593,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.732,
+        0
+      ],
+      "Bloodthirst": [
+        18.595,
+        76.33221932691656
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        123.503,
+        41.73293292206704
+      ],
+      "Execute": [
+        14.314,
+        91.54573498919085
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.085,
+        10.00900181989997
+      ],
+      "Flame Lash": [
+        0,
+        21.0176063119318
+      ],
+      "Hamstring": [
+        16.59,
+        5.374725053187843
+      ],
+      "Heroic Strike": [
+        23.548,
+        82.45161061427103
+      ],
+      "Holy Strength": [
+        13.149,
+        0
+      ],
+      "Main Hand": [
+        56.319,
+        113.8330224950968
+      ],
+      "Off Hand": [
+        150.882,
+        99.91472492999308
+      ],
+      "Overpower": [
+        15.104,
+        62.03323154195089
+      ],
+      "Reckless Swings": [
+        9.023,
+        0
+      ],
+      "Rend": [
+        6.433,
+        21.39327035999999
+      ],
+      "Shadow Bolt": [
+        0,
+        15.543594099757623
+      ],
+      "Spearing Strike": [
+        8.726,
+        15.832952536940349
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.688,
+        92.66286200934614
+      ],
+      "Windfury Totem": [
+        34.905,
+        104.10106773525521
+      ]
+    },
+    "delta": 25.51486481162658,
+    "reference": 25.271783173424296
+  },
+  {
+    "name": "fury",
+    "gear": "offhand",
+    "buffed": true,
+    "duration": 180,
+    "lua": 840.7634040960592,
+    "go": 840.9752545558721,
+    "error": -0.025191045594419315,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        21.663,
+        0
+      ],
+      "Berserker Rage": [
+        0.684,
+        0
+      ],
+      "Berserker Stance": [
+        21.531,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.756,
+        0
+      ],
+      "Bloodthirst": [
+        18.476,
+        77.82884633861784
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        107.761,
+        43.13084075334353
+      ],
+      "Execute": [
+        14.4,
+        92.07393618308622
+      ],
+      "Flame Lash": [
+        0,
+        21.478923640710534
+      ],
+      "Hamstring": [
+        16.859,
+        5.491707158053673
+      ],
+      "Heroic Strike": [
+        22.678,
+        76.57492498048447
+      ],
+      "Holy Strength": [
+        13.233,
+        0
+      ],
+      "Main Hand": [
+        59.9,
+        116.30904695762588
+      ],
+      "Off Hand": [
+        91.935,
+        114.3106740908498
+      ],
+      "Overpower": [
+        13.607,
+        54.03971497667673
+      ],
+      "Reckless Swings": [
+        9.053,
+        0
+      ],
+      "Rend": [
+        6.478,
+        21.992515740000016
+      ],
+      "Rumination": [
+        3.348,
+        4.952473786999857
+      ],
+      "Spearing Strike": [
+        8.95,
+        15.71729935594692
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.709,
+        98.95399928931867
+      ],
+      "Windfury Totem": [
+        34.491,
+        97.90850084434523
+      ]
+    },
+    "delta": 12.499712161880211,
+    "reference": 10.92987583410195
+  },
+  {
+    "name": "fury",
+    "gear": "no_trinket",
+    "buffed": true,
+    "duration": 180,
+    "lua": 806.9441313932901,
+    "go": 807.7467096357507,
+    "error": -0.09936013763800489,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.692,
+        0
+      ],
+      "Berserker Rage": [
+        0.459,
+        0
+      ],
+      "Berserker Stance": [
+        22.576,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.687,
+        0
+      ],
+      "Bloodthirst": [
+        18.767,
+        77.62644338497704
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        128.928,
+        38.71922489078525
+      ],
+      "Execute": [
+        14.312,
+        92.81876110746528
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.145,
+        9.672091239929564
+      ],
+      "Hamstring": [
+        16.99,
+        5.538469991764466
+      ],
+      "Heroic Strike": [
+        24.48,
+        81.76224696849384
+      ],
+      "Holy Strength": [
+        13.087,
+        0
+      ],
+      "Main Hand": [
+        58.464,
+        112.04491697384648
+      ],
+      "Off Hand": [
+        151.359,
+        102.17180563229687
+      ],
+      "Overpower": [
+        15.2,
+        59.57558885139947
+      ],
+      "Reckless Swings": [
+        9.016,
+        0
+      ],
+      "Rend": [
+        6.418,
+        21.54335502000002
+      ],
+      "Spearing Strike": [
+        8.756,
+        15.108732835445108
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.739,
+        90.4060597129623
+      ],
+      "Windfury Totem": [
+        35.62,
+        99.9564347839243
+      ]
+    },
+    "delta": -21.3195605408888,
+    "reference": -22.29866908601946
+  },
+  {
+    "name": "fury",
+    "gear": "no_chest",
+    "buffed": true,
+    "duration": 180,
+    "lua": 780.1795875900297,
+    "go": 781.3468047257086,
+    "error": -0.14938528302917975,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.71,
+        0
+      ],
+      "Berserker Rage": [
+        0.466,
+        0
+      ],
+      "Berserker Stance": [
+        22.597,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.697,
+        0
+      ],
+      "Bloodthirst": [
+        18.65,
+        71.60811198184744
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        119.983,
+        36.05320335565281
+      ],
+      "Execute": [
+        14.356,
+        90.46791830506638
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.204,
+        9.085383912670833
+      ],
+      "Flame Lash": [
+        0,
+        21.061571551045272
+      ],
+      "Hamstring": [
+        16.601,
+        5.318159529201844
+      ],
+      "Heroic Strike": [
+        23.444,
+        74.55887509895092
+      ],
+      "Holy Strength": [
+        12.995,
+        0
+      ],
+      "Main Hand": [
+        58.873,
+        105.99282272889938
+      ],
+      "Off Hand": [
+        150.363,
+        95.34393213442061
+      ],
+      "Overpower": [
+        15.186,
+        56.73132338293807
+      ],
+      "Reckless Swings": [
+        9.04,
+        0
+      ],
+      "Rend": [
+        6.432,
+        20.481274409999997
+      ],
+      "Spearing Strike": [
+        8.779,
+        14.337764389554392
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.71,
+        84.87129637190456
+      ],
+      "Windfury Totem": [
+        35.447,
+        94.26795043787654
+      ]
+    },
+    "delta": -48.084104344149296,
+    "reference": -48.698573996061555
+  },
+  {
+    "name": "fury",
+    "gear": "ring",
+    "buffed": true,
+    "duration": 180,
+    "lua": 839.2033834893373,
+    "go": 840.8929618725837,
+    "error": -0.20092668863392893,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.673,
+        0
+      ],
+      "Berserker Rage": [
+        0.468,
+        0
+      ],
+      "Berserker Stance": [
+        22.563,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.692,
+        0
+      ],
+      "Bloodthirst": [
+        18.791,
+        79.40514932056816
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        129.911,
+        39.01302519512818
+      ],
+      "Execute": [
+        14.288,
+        92.76509049589086
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.16,
+        9.835104927314235
+      ],
+      "Flame Lash": [
+        0,
+        21.356227852698265
+      ],
+      "Hamstring": [
+        16.919,
+        5.517864336696187
+      ],
+      "Heroic Strike": [
+        24.588,
+        83.06249303974089
+      ],
+      "Holy Strength": [
+        13.071,
+        0
+      ],
+      "Main Hand": [
+        58.367,
+        113.54258371222917
+      ],
+      "Off Hand": [
+        151.436,
+        103.71019528441276
+      ],
+      "Overpower": [
+        15.23,
+        60.47782473095016
+      ],
+      "Reckless Swings": [
+        8.939,
+        0
+      ],
+      "Rend": [
+        6.426,
+        21.864301643999994
+      ],
+      "Spearing Strike": [
+        8.758,
+        15.383974694253585
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.755,
+        91.90832344398486
+      ],
+      "Windfury Totem": [
+        35.621,
+        101.36122481146985
+      ]
+    },
+    "delta": 10.939691555158333,
+    "reference": 10.847583150813534
+  },
+  {
+    "name": "fury",
+    "gear": "feet",
+    "buffed": true,
+    "duration": 180,
+    "lua": 836.7385911659092,
+    "go": 837.0496032241804,
+    "error": -0.03715575003837568,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        23.874,
+        0
+      ],
+      "Berserker Rage": [
+        0.43,
+        0
+      ],
+      "Berserker Stance": [
+        23.75,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.669,
+        0
+      ],
+      "Bloodthirst": [
+        18.637,
+        77.61599603664813
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        132.993,
+        40.00532883071331
+      ],
+      "Execute": [
+        13.985,
+        90.93086908534072
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.133,
+        9.635353998491196
+      ],
+      "Flame Lash": [
+        0,
+        21.182063850174153
+      ],
+      "Hamstring": [
+        15.996,
+        5.1964761341019905
+      ],
+      "Heroic Strike": [
+        24.481,
+        81.99339047483865
+      ],
+      "Holy Strength": [
+        12.981,
+        0
+      ],
+      "Main Hand": [
+        58.668,
+        112.86664928584389
+      ],
+      "Off Hand": [
+        151.837,
+        103.07861700685076
+      ],
+      "Overpower": [
+        16.997,
+        67.27983907398433
+      ],
+      "Reckless Swings": [
+        8.901,
+        0
+      ],
+      "Rend": [
+        6.461,
+        21.761757108000015
+      ],
+      "Spearing Strike": [
+        8.735,
+        15.158901202593668
+      ],
+      "Sunder Armor": [
+        2.13,
+        0
+      ],
+      "Whirlwind": [
+        19.639,
+        90.44545598362836
+      ],
+      "Windfury Totem": [
+        35.411,
+        99.58789309470008
+      ]
+    },
+    "delta": 8.474899231730205,
+    "reference": 7.0042245024102385
+  },
+  {
+    "name": "fury",
+    "gear": "enchant",
+    "buffed": true,
+    "duration": 180,
+    "lua": 791.5587585323873,
+    "go": 791.9067069820514,
+    "error": -0.0439380607079598,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        22.692,
+        0
+      ],
+      "Berserker Rage": [
+        0.459,
+        0
+      ],
+      "Berserker Stance": [
+        22.576,
+        0
+      ],
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.687,
+        0
+      ],
+      "Bloodthirst": [
+        18.767,
+        71.7202196357491
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        128.928,
+        38.71922489078525
+      ],
+      "Execute": [
+        14.312,
+        92.81876110746528
+      ],
+      "Extra Attack: Flurry Axe": [
+        5.145,
+        9.108191011783045
+      ],
+      "Flame Lash": [
+        0,
+        21.319560540889558
+      ],
+      "Hamstring": [
+        16.99,
+        5.538469991764466
+      ],
+      "Heroic Strike": [
+        24.48,
+        78.44588427982386
+      ],
+      "Holy Strength": [
+        3.688,
+        0
+      ],
+      "Main Hand": [
+        58.464,
+        105.84543098573361
+      ],
+      "Off Hand": [
+        151.359,
+        96.15420491817339
+      ],
+      "Overpower": [
+        15.2,
+        56.699028187850466
+      ],
+      "Reckless Swings": [
+        9.016,
+        0
+      ],
+      "Rend": [
+        6.418,
+        20.489228099999995
+      ],
+      "Spearing Strike": [
+        8.756,
+        14.33107321310329
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        19.739,
+        85.3797096056061
+      ],
+      "Windfury Totem": [
+        35.62,
+        94.98977206365998
+      ]
+    },
+    "delta": -36.70493340179166,
+    "reference": -38.13867173971869
+  },
+  {
+    "name": "fury_2h",
+    "gear": "pre",
+    "buffed": false,
+    "duration": 180,
+    "lua": 447.7492095417418,
+    "go": 446.3835592032645,
+    "error": 0.3059365225983601,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        11.134,
+        0
+      ],
+      "Berserker Rage": [
+        3.754,
+        0
+      ],
+      "Berserker Stance": [
+        11.073,
+        0
+      ],
+      "Bloodrage": [
+        2.543,
+        0
+      ],
+      "Bloodthirst": [
+        19.081,
+        66.38006123044055
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        28.251,
+        17.281370643113974
+      ],
+      "Destiny": [
+        7.297,
+        0
+      ],
+      "Execute": [
+        11.933,
+        62.703264224143865
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.098,
+        2.8858323755608155
+      ],
+      "Flame Lash": [
+        0,
+        10.661775200848039
+      ],
+      "Heroic Strike": [
+        2.576,
+        9.786347318576167
+      ],
+      "Holy Strength": [
+        7.276,
+        0
+      ],
+      "Main Hand": [
+        59.62,
+        156.07185601279377
+      ],
+      "Overpower": [
+        7.134,
+        34.70949492923927
+      ],
+      "Reckless Swings": [
+        10.902,
+        0
+      ],
+      "Rend": [
+        6.041,
+        17.940003141959995
+      ],
+      "Sunder Armor": [
+        2.114,
+        0
+      ],
+      "Whirlwind": [
+        18.785,
+        69.32920446506488
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 180,
+    "lua": 830.1246810481475,
+    "go": 832.5061368186908,
+    "error": -0.2860586445216806,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.426,
+        0
+      ],
+      "Berserker Rage": [
+        0.572,
+        0
+      ],
+      "Berserker Stance": [
+        14.345,
+        0
+      ],
+      "Bloodrage": [
+        1.732,
+        0
+      ],
+      "Bloodthirst": [
+        16.998,
+        85.72425880962177
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        64.604,
+        39.55937103831275
+      ],
+      "Destiny": [
+        12.206,
+        0
+      ],
+      "Execute": [
+        14.411,
+        95.40522264395034
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.764,
+        6.1671186911810025
+      ],
+      "Flame Lash": [
+        0,
+        18.82021850563392
+      ],
+      "Hamstring": [
+        42.847,
+        14.301116438473665
+      ],
+      "Heroic Strike": [
+        6.771,
+        32.376347265854676
+      ],
+      "Holy Strength": [
+        11.992,
+        0
+      ],
+      "Main Hand": [
+        59.132,
+        204.98514841730838
+      ],
+      "Overpower": [
+        11.394,
+        70.46584293553143
+      ],
+      "Reckless Swings": [
+        5.73,
+        0
+      ],
+      "Rend": [
+        6.036,
+        23.00427252551998
+      ],
+      "Sunder Armor": [
+        2.125,
+        0
+      ],
+      "Whirlwind": [
+        18.005,
+        87.93198806201596
+      ],
+      "Windfury Totem": [
+        35.409,
+        151.38377571474325
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "bis",
+    "buffed": false,
+    "duration": 180,
+    "lua": 518.4689558454322,
+    "go": 515.760299211957,
+    "error": 0.5251774201337156,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        6.942,
+        0
+      ],
+      "Berserker Rage": [
+        3.936,
+        0
+      ],
+      "Berserker Stance": [
+        6.922,
+        0
+      ],
+      "Bloodrage": [
+        2.477,
+        0
+      ],
+      "Bloodthirst": [
+        20.969,
+        74.87792876810104
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        33.225,
+        25.921637469168125
+      ],
+      "Execute": [
+        12.81,
+        75.49968843653492
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.11,
+        3.4420665639495747
+      ],
+      "Flame Lash": [
+        0,
+        11.479043336255135
+      ],
+      "Heroic Strike": [
+        4.738,
+        21.033123492840783
+      ],
+      "Holy Strength": [
+        7.67,
+        0
+      ],
+      "Main Hand": [
+        57.398,
+        178.44614375815289
+      ],
+      "Overpower": [
+        2.523,
+        13.723388324339211
+      ],
+      "Reckless Swings": [
+        10.891,
+        0
+      ],
+      "Rend": [
+        5.235,
+        16.372889226719995
+      ],
+      "Rotcleaver": [
+        0,
+        11.53533543685419
+      ],
+      "Sunder Armor": [
+        2.042,
+        0
+      ],
+      "Whirlwind": [
+        19.672,
+        86.13771103251726
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "bis",
+    "buffed": true,
+    "duration": 180,
+    "lua": 947.2765419696096,
+    "go": 948.5908633470416,
+    "error": -0.13855513775395956,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        8.27,
+        0
+      ],
+      "Berserker Rage": [
+        0.437,
+        0
+      ],
+      "Berserker Stance": [
+        8.22,
+        0
+      ],
+      "Bloodrage": [
+        1.517,
+        0
+      ],
+      "Bloodthirst": [
+        19.213,
+        96.36052482799731
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        76.542,
+        59.83781835992216
+      ],
+      "Execute": [
+        15.671,
+        118.06085710623829
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.816,
+        7.231431092674941
+      ],
+      "Flame Lash": [
+        0,
+        20.870885716811046
+      ],
+      "Hamstring": [
+        47.856,
+        17.621642637773665
+      ],
+      "Heroic Strike": [
+        10.124,
+        54.97556794320466
+      ],
+      "Holy Strength": [
+        13.002,
+        0
+      ],
+      "Main Hand": [
+        55.102,
+        217.3050042837089
+      ],
+      "Overpower": [
+        4.393,
+        28.899991224204868
+      ],
+      "Reckless Swings": [
+        4.796,
+        0
+      ],
+      "Rend": [
+        5.221,
+        20.612629581840014
+      ],
+      "Rotcleaver": [
+        0,
+        20.0836282939075
+      ],
+      "Sunder Armor": [
+        2.044,
+        0
+      ],
+      "Whirlwind": [
+        19.032,
+        105.04964284035468
+      ],
+      "Windfury Totem": [
+        37.201,
+        180.36691806096997
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "pre",
+    "buffed": false,
+    "duration": 45,
+    "lua": 481.6587581261989,
+    "go": 483.5893162280281,
+    "error": -0.39921438233736506,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        2.854,
+        0
+      ],
+      "Berserker Rage": [
+        0.776,
+        0
+      ],
+      "Berserker Stance": [
+        2.793,
+        0
+      ],
+      "Bloodthirst": [
+        4.243,
+        64.59913812051337
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        7.085,
+        14.78053824760119
+      ],
+      "Destiny": [
+        1.901,
+        0
+      ],
+      "Execute": [
+        3.309,
+        74.93631475396336
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.274,
+        2.837735855948112
+      ],
+      "Flame Lash": [
+        0,
+        10.408253213163434
+      ],
+      "Heroic Strike": [
+        0.476,
+        8.144995033158528
+      ],
+      "Holy Strength": [
+        1.889,
+        0
+      ],
+      "Main Hand": [
+        15.307,
+        172.2276523525694
+      ],
+      "Overpower": [
+        1.831,
+        38.767713028402966
+      ],
+      "Reckless Swings": [
+        2.461,
+        0
+      ],
+      "Rend": [
+        1.707,
+        19.761585910559994
+      ],
+      "Sunder Armor": [
+        2.126,
+        0
+      ],
+      "Whirlwind": [
+        4.914,
+        75.19483161031813
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 45,
+    "lua": 887.7136618390698,
+    "go": 880.5237288222432,
+    "error": 0.8165518749214895,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        3.352,
+        0
+      ],
+      "Berserker Rage": [
+        0.094,
+        0
+      ],
+      "Berserker Stance": [
+        3.258,
+        0
+      ],
+      "Bloodthirst": [
+        4.157,
+        92.81665559103699
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        15.757,
+        32.05933238448407
+      ],
+      "Destiny": [
+        3.078,
+        0
+      ],
+      "Execute": [
+        3.686,
+        104.26994816965208
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.413,
+        6.247498526243506
+      ],
+      "Flame Lash": [
+        0,
+        18.367820397869842
+      ],
+      "Hamstring": [
+        8.54,
+        12.69984673666872
+      ],
+      "Heroic Strike": [
+        2.225,
+        44.97790068358494
+      ],
+      "Holy Strength": [
+        3.055,
+        0
+      ],
+      "Main Hand": [
+        14.533,
+        217.18398713408047
+      ],
+      "Overpower": [
+        2.651,
+        72.50959801746443
+      ],
+      "Reckless Swings": [
+        1.411,
+        0
+      ],
+      "Rend": [
+        1.575,
+        23.467957751040014
+      ],
+      "Sunder Armor": [
+        2.15,
+        0
+      ],
+      "Whirlwind": [
+        4.841,
+        99.30240855810754
+      ],
+      "Windfury Totem": [
+        8.926,
+        163.81070788883693
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "bis",
+    "buffed": false,
+    "duration": 45,
+    "lua": 564.3805643558219,
+    "go": 563.9769033244527,
+    "error": 0.0715740359205741,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        1.793,
+        0
+      ],
+      "Berserker Rage": [
+        0.898,
+        0
+      ],
+      "Berserker Stance": [
+        1.773,
+        0
+      ],
+      "Bloodthirst": [
+        4.867,
+        76.95504401386296
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        8.437,
+        22.176287471669525
+      ],
+      "Execute": [
+        3.528,
+        91.6044689328116
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.282,
+        3.5022196311498868
+      ],
+      "Flame Lash": [
+        0,
+        11.400023832533995
+      ],
+      "Heroic Strike": [
+        0.884,
+        17.727941775887427
+      ],
+      "Holy Strength": [
+        2.005,
+        0
+      ],
+      "Main Hand": [
+        14.897,
+        200.13772295058502
+      ],
+      "Overpower": [
+        0.65,
+        15.549946598646812
+      ],
+      "Reckless Swings": [
+        2.602,
+        0
+      ],
+      "Rend": [
+        1.404,
+        17.61205900848001
+      ],
+      "Rotcleaver": [
+        0,
+        12.252516899556149
+      ],
+      "Sunder Armor": [
+        2.041,
+        0
+      ],
+      "Whirlwind": [
+        5.184,
+        95.46233324063876
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "bis",
+    "buffed": true,
+    "duration": 45,
+    "lua": 1009.6158566792603,
+    "go": 1008.1254333990406,
+    "error": 0.14784105537288816,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        1.949,
+        0
+      ],
+      "Berserker Rage": [
+        0.073,
+        0
+      ],
+      "Berserker Stance": [
+        1.906,
+        0
+      ],
+      "Bloodthirst": [
+        4.686,
+        104.89350444869947
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        18.581,
+        48.59292720501573
+      ],
+      "Execute": [
+        3.919,
+        126.02585716560299
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.431,
+        7.470702306568701
+      ],
+      "Flame Lash": [
+        0,
+        20.22584494848912
+      ],
+      "Hamstring": [
+        9.776,
+        16.02446466268606
+      ],
+      "Heroic Strike": [
+        3.072,
+        71.3487402430423
+      ],
+      "Holy Strength": [
+        3.313,
+        0
+      ],
+      "Main Hand": [
+        13.512,
+        229.63465750599462
+      ],
+      "Overpower": [
+        1.031,
+        29.938815847712014
+      ],
+      "Reckless Swings": [
+        1.258,
+        0
+      ],
+      "Rend": [
+        1.294,
+        20.574356004959977
+      ],
+      "Rotcleaver": [
+        0,
+        19.82905224123981
+      ],
+      "Sunder Armor": [
+        2.058,
+        0
+      ],
+      "Whirlwind": [
+        5.112,
+        119.63870902674554
+      ],
+      "Windfury Totem": [
+        9.338,
+        195.41822507250396
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 300,
+    "lua": 830.030572621564,
+    "go": 831.1847392215752,
+    "error": -0.13885801140816056,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        24.102,
+        0
+      ],
+      "Berserker Rage": [
+        0.848,
+        0
+      ],
+      "Berserker Stance": [
+        24.02,
+        0
+      ],
+      "Bloodrage": [
+        2.815,
+        0
+      ],
+      "Bloodthirst": [
+        28.485,
+        88.1193398889233
+      ],
+      "Death Wish": [
+        2,
+        0
+      ],
+      "Deep Wounds": [
+        108.386,
+        40.73230241892566
+      ],
+      "Destiny": [
+        19.973,
+        0
+      ],
+      "Execute": [
+        23.648,
+        87.75821215369564
+      ],
+      "Extra Attack: Hand of Justice": [
+        3.017,
+        6.45418351328805
+      ],
+      "Flame Lash": [
+        0,
+        18.96750390603294
+      ],
+      "Hamstring": [
+        72.948,
+        14.901320922380087
+      ],
+      "Heroic Strike": [
+        11.127,
+        33.23746208724736
+      ],
+      "Holy Strength": [
+        20.078,
+        0
+      ],
+      "Main Hand": [
+        98.453,
+        206.9696307117215
+      ],
+      "Overpower": [
+        18.94,
+        70.8971483097946
+      ],
+      "Reckless Swings": [
+        9.581,
+        0
+      ],
+      "Rend": [
+        9.972,
+        23.116146009264007
+      ],
+      "Sunder Armor": [
+        2.125,
+        0
+      ],
+      "Whirlwind": [
+        29.202,
+        87.9985283159107
+      ],
+      "Windfury Totem": [
+        58.352,
+        150.87879438438011
+      ]
+    }
+  },
+  {
+    "name": "fury_2h",
+    "gear": "weapon",
+    "buffed": true,
+    "duration": 180,
+    "lua": 851.1037369091129,
+    "go": 853.5634717560353,
+    "error": -0.28817245914495304,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.285,
+        0
+      ],
+      "Berserker Rage": [
+        0.557,
+        0
+      ],
+      "Berserker Stance": [
+        14.2,
+        0
+      ],
+      "Bloodrage": [
+        1.72,
+        0
+      ],
+      "Bloodthirst": [
+        16.951,
+        75.78148219725823
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        63.958,
+        50.10836740132622
+      ],
+      "Execute": [
+        14.194,
+        94.91975524217615
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.745,
+        6.230085246804585
+      ],
+      "Flame Lash": [
+        0,
+        19.121434197646
+      ],
+      "Hamstring": [
+        42.911,
+        14.330340685265279
+      ],
+      "Heroic Strike": [
+        6.822,
+        33.1963418765388
+      ],
+      "Holy Strength": [
+        12.18,
+        0
+      ],
+      "Main Hand": [
+        57.353,
+        203.8536610266297
+      ],
+      "Overpower": [
+        11.257,
+        70.88140464777591
+      ],
+      "Reckless Swings": [
+        5.734,
+        0
+      ],
+      "Rend": [
+        6.022,
+        21.18270596219998
+      ],
+      "Rotcleaver": [
+        0,
+        18.498822131845227
+      ],
+      "Sunder Armor": [
+        2.125,
+        0
+      ],
+      "Whirlwind": [
+        18.124,
+        89.80025980383262
+      ],
+      "Windfury Totem": [
+        35.029,
+        153.19907648981453
+      ]
+    },
+    "delta": 20.97905586096533,
+    "reference": 21.05733493734442
+  },
+  {
+    "name": "fury_2h",
+    "gear": "no_trinket",
+    "buffed": true,
+    "duration": 180,
+    "lua": 811.3044625425146,
+    "go": 813.346312786805,
+    "error": -0.25104315495011464,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.426,
+        0
+      ],
+      "Berserker Rage": [
+        0.572,
+        0
+      ],
+      "Berserker Stance": [
+        14.345,
+        0
+      ],
+      "Bloodrage": [
+        1.732,
+        0
+      ],
+      "Bloodthirst": [
+        16.998,
+        85.72425880962177
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        64.604,
+        39.55937103831275
+      ],
+      "Destiny": [
+        12.206,
+        0
+      ],
+      "Execute": [
+        14.411,
+        95.40522264395034
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.764,
+        6.1671186911810025
+      ],
+      "Hamstring": [
+        42.847,
+        14.301116438473665
+      ],
+      "Heroic Strike": [
+        6.771,
+        32.376347265854676
+      ],
+      "Holy Strength": [
+        11.992,
+        0
+      ],
+      "Main Hand": [
+        59.132,
+        204.98514841730838
+      ],
+      "Overpower": [
+        11.394,
+        70.46584293553143
+      ],
+      "Reckless Swings": [
+        5.73,
+        0
+      ],
+      "Rend": [
+        6.036,
+        23.00427252551998
+      ],
+      "Sunder Armor": [
+        2.125,
+        0
+      ],
+      "Whirlwind": [
+        18.005,
+        87.93198806201596
+      ],
+      "Windfury Totem": [
+        35.409,
+        151.38377571474325
+      ]
+    },
+    "delta": -18.820218505632965,
+    "reference": -19.15982403188582
+  },
+  {
+    "name": "fury_2h",
+    "gear": "no_chest",
+    "buffed": true,
+    "duration": 180,
+    "lua": 785.9986582675153,
+    "go": 788.2402823600951,
+    "error": -0.2843833463912815,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.48,
+        0
+      ],
+      "Berserker Rage": [
+        0.615,
+        0
+      ],
+      "Berserker Stance": [
+        14.398,
+        0
+      ],
+      "Bloodrage": [
+        1.747,
+        0
+      ],
+      "Bloodthirst": [
+        16.739,
+        78.9350692275753
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        59.916,
+        36.73778048813959
+      ],
+      "Destiny": [
+        12.165,
+        0
+      ],
+      "Execute": [
+        14.405,
+        92.57728297285713
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.764,
+        5.85588298835944
+      ],
+      "Flame Lash": [
+        0,
+        18.679603978299294
+      ],
+      "Hamstring": [
+        42.915,
+        14.032684373069808
+      ],
+      "Heroic Strike": [
+        6.259,
+        28.46561279233742
+      ],
+      "Holy Strength": [
+        11.95,
+        0
+      ],
+      "Main Hand": [
+        59.406,
+        194.87375719920675
+      ],
+      "Overpower": [
+        11.386,
+        67.26950479479964
+      ],
+      "Reckless Swings": [
+        5.818,
+        0
+      ],
+      "Rend": [
+        6.049,
+        21.909984523199995
+      ],
+      "Sunder Armor": [
+        2.125,
+        0
+      ],
+      "Whirlwind": [
+        17.977,
+        83.33618491788455
+      ],
+      "Windfury Totem": [
+        35.313,
+        143.325310011786
+      ]
+    },
+    "delta": -44.126022780632184,
+    "reference": -44.265854458595754
+  },
+  {
+    "name": "fury_2h",
+    "gear": "ring",
+    "buffed": true,
+    "duration": 180,
+    "lua": 837.3450687241758,
+    "go": 838.3923533010116,
+    "error": -0.12491580734392826,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.411,
+        0
+      ],
+      "Berserker Rage": [
+        0.576,
+        0
+      ],
+      "Berserker Stance": [
+        14.32,
+        0
+      ],
+      "Bloodrage": [
+        1.737,
+        0
+      ],
+      "Bloodthirst": [
+        16.932,
+        86.88744252539291
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        65.051,
+        39.8297892929899
+      ],
+      "Destiny": [
+        12.162,
+        0
+      ],
+      "Execute": [
+        14.369,
+        95.33489683978439
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.754,
+        6.18433393928115
+      ],
+      "Flame Lash": [
+        0,
+        18.791762121736205
+      ],
+      "Hamstring": [
+        42.816,
+        14.297699934801992
+      ],
+      "Heroic Strike": [
+        6.819,
+        32.92547807202952
+      ],
+      "Holy Strength": [
+        11.968,
+        0
+      ],
+      "Main Hand": [
+        59.087,
+        207.12752568442954
+      ],
+      "Overpower": [
+        11.396,
+        71.22661822289605
+      ],
+      "Reckless Swings": [
+        5.784,
+        0
+      ],
+      "Rend": [
+        6.058,
+        23.220886321800016
+      ],
+      "Sunder Armor": [
+        2.131,
+        0
+      ],
+      "Whirlwind": [
+        18.036,
+        89.13567671374169
+      ],
+      "Windfury Totem": [
+        35.31,
+        152.38295905529253
+      ]
+    },
+    "delta": 7.220387676028281,
+    "reference": 5.8862164823207195
+  },
+  {
+    "name": "fury_2h",
+    "gear": "feet",
+    "buffed": true,
+    "duration": 180,
+    "lua": 829.7297118742692,
+    "go": 829.7134647410843,
+    "error": 0.0019581619288278063,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.397,
+        0
+      ],
+      "Berserker Rage": [
+        0.587,
+        0
+      ],
+      "Berserker Stance": [
+        14.296,
+        0
+      ],
+      "Bloodrage": [
+        1.692,
+        0
+      ],
+      "Bloodthirst": [
+        16.937,
+        85.76069797422971
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        65.941,
+        40.350522886753126
+      ],
+      "Destiny": [
+        12.049,
+        0
+      ],
+      "Execute": [
+        14.29,
+        95.04893536733918
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.752,
+        6.130824261281017
+      ],
+      "Flame Lash": [
+        0,
+        18.448002100595293
+      ],
+      "Hamstring": [
+        42.767,
+        14.236991292636047
+      ],
+      "Heroic Strike": [
+        6.835,
+        32.73775470806648
+      ],
+      "Holy Strength": [
+        11.83,
+        0
+      ],
+      "Main Hand": [
+        59.096,
+        205.39988868572547
+      ],
+      "Overpower": [
+        11.321,
+        69.99779015547419
+      ],
+      "Reckless Swings": [
+        5.773,
+        0
+      ],
+      "Rend": [
+        6.115,
+        23.262301509719975
+      ],
+      "Sunder Armor": [
+        2.14,
+        0
+      ],
+      "Whirlwind": [
+        18.066,
+        88.45020163235344
+      ],
+      "Windfury Totem": [
+        35.063,
+        149.90580130009567
+      ]
+    },
+    "delta": -0.39496917387828034,
+    "reference": -2.7926720776065395
+  },
+  {
+    "name": "fury_2h",
+    "gear": "enchant",
+    "buffed": true,
+    "duration": 180,
+    "lua": 793.2619127476249,
+    "go": 794.3684359813108,
+    "error": -0.13929597194013432,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Battle Stance": [
+        14.426,
+        0
+      ],
+      "Berserker Rage": [
+        0.572,
+        0
+      ],
+      "Berserker Stance": [
+        14.345,
+        0
+      ],
+      "Bloodrage": [
+        1.732,
+        0
+      ],
+      "Bloodthirst": [
+        16.998,
+        79.03467590350694
+      ],
+      "Death Wish": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        64.604,
+        39.55937103831275
+      ],
+      "Destiny": [
+        12.206,
+        0
+      ],
+      "Execute": [
+        14.411,
+        95.40522264395034
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.764,
+        5.826873642570962
+      ],
+      "Flame Lash": [
+        0,
+        18.82021850563392
+      ],
+      "Hamstring": [
+        42.847,
+        14.301116438473665
+      ],
+      "Heroic Strike": [
+        6.771,
+        30.902398111456844
+      ],
+      "Main Hand": [
+        59.132,
+        193.69959487739516
+      ],
+      "Overpower": [
+        11.394,
+        66.9277791974804
+      ],
+      "Reckless Swings": [
+        5.73,
+        0
+      ],
+      "Rend": [
+        6.036,
+        21.80195675591998
+      ],
+      "Sunder Armor": [
+        2.125,
+        0
+      ],
+      "Whirlwind": [
+        18.005,
+        83.23186850355829
+      ],
+      "Windfury Totem": [
+        35.409,
+        143.75083712936546
+      ]
+    },
+    "delta": -36.86276830052259,
+    "reference": -38.137700837380066
+  },
+  {
+    "name": "arms",
+    "gear": "pre",
+    "buffed": false,
+    "duration": 180,
+    "lua": 532.8187498928565,
+    "go": 532.3789138795818,
+    "error": 0.08261709880084123,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        2.384,
+        0
+      ],
+      "Deep Wounds": [
+        32.465,
+        19.969188311632564
+      ],
+      "Destiny": [
+        8.156,
+        0
+      ],
+      "Execute": [
+        10.338,
+        51.00212195370928
+      ],
+      "Extra Attack: Weaponmaster": [
+        6.619,
+        16.787196766460344
+      ],
+      "Flame Lash": [
+        0,
+        11.71447853568669
+      ],
+      "Heroic Strike": [
+        6.651,
+        25.099490082649545
+      ],
+      "Holy Strength": [
+        7.997,
+        0
+      ],
+      "Main Hand": [
+        44.801,
+        113.2631025782561
+      ],
+      "Mortal Strike": [
+        24.734,
+        137.63873555682974
+      ],
+      "Overpower": [
+        14.888,
+        71.1659077574404
+      ],
+      "Reckless Swings": [
+        7.666,
+        0
+      ],
+      "Rend": [
+        7.477,
+        20.049171780000037
+      ],
+      "Slam": [
+        12.558,
+        42.96842498790501
+      ],
+      "Spearing Strike": [
+        11.001,
+        23.160931582287137
+      ],
+      "Sunder Armor": [
+        3.011,
+        0
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 180,
+    "lua": 897.1624169955833,
+    "go": 894.8736238991968,
+    "error": 0.25576718714912516,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.993,
+        0
+      ],
+      "Deep Wounds": [
+        65.395,
+        40.02457736418539
+      ],
+      "Destiny": [
+        12.379,
+        0
+      ],
+      "Execute": [
+        11.857,
+        74.68098426154695
+      ],
+      "Extra Attack: Weaponmaster": [
+        9.081,
+        29.955447563145196
+      ],
+      "Flame Lash": [
+        0,
+        18.968268666366786
+      ],
+      "Hamstring": [
+        33.245,
+        10.974440532564678
+      ],
+      "Heroic Strike": [
+        13.258,
+        63.093383040352506
+      ],
+      "Holy Strength": [
+        12.19,
+        0
+      ],
+      "Main Hand": [
+        39.076,
+        129.5092516950413
+      ],
+      "Mortal Strike": [
+        24.642,
+        173.12042089952902
+      ],
+      "Overpower": [
+        17.778,
+        107.19183330660697
+      ],
+      "Reckless Swings": [
+        2.466,
+        0
+      ],
+      "Rend": [
+        7.385,
+        26.0834181768
+      ],
+      "Slam": [
+        12.224,
+        53.96093028334513
+      ],
+      "Spearing Strike": [
+        10.111,
+        27.792039840778834
+      ],
+      "Sunder Armor": [
+        3.009,
+        0
+      ],
+      "Windfury Totem": [
+        34.749,
+        141.80742136532214
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "bis",
+    "buffed": false,
+    "duration": 180,
+    "lua": 595.0420675600064,
+    "go": 596.0092232448513,
+    "error": -0.16227193256832528,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Bloodrage": [
+        2.377,
+        0
+      ],
+      "Deep Wounds": [
+        35.853,
+        28.07892869240032
+      ],
+      "Execute": [
+        10.595,
+        57.312403905016865
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.056,
+        3.1678630597005335
+      ],
+      "Extra Attack: Weaponmaster": [
+        6.492,
+        19.29378148882438
+      ],
+      "Flame Lash": [
+        0,
+        12.643593324838033
+      ],
+      "Heroic Strike": [
+        8.017,
+        35.29841742298182
+      ],
+      "Holy Strength": [
+        8.501,
+        0
+      ],
+      "Main Hand": [
+        41.721,
+        124.34323344661486
+      ],
+      "Mortal Strike": [
+        25.182,
+        159.87474892538998
+      ],
+      "Overpower": [
+        10.887,
+        56.56046972063991
+      ],
+      "Reckless Swings": [
+        8.057,
+        0
+      ],
+      "Rend": [
+        7.163,
+        19.96499113800002
+      ],
+      "Slam": [
+        12.708,
+        51.42824086263894
+      ],
+      "Spearing Strike": [
+        11.082,
+        27.075395572961366
+      ],
+      "Sunder Armor": [
+        3,
+        0
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "bis",
+    "buffed": true,
+    "duration": 180,
+    "lua": 1005.7704837028868,
+    "go": 1004.7894637250187,
+    "error": 0.09763438145851122,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Bloodrage": [
+        1.998,
+        0
+      ],
+      "Deep Wounds": [
+        74.949,
+        58.339923501120104
+      ],
+      "Execute": [
+        12.732,
+        87.89937996577116
+      ],
+      "Extra Attack: Hand of Justice": [
+        1.7,
+        6.563171967281778
+      ],
+      "Extra Attack: Weaponmaster": [
+        9.301,
+        35.17755977259081
+      ],
+      "Flame Lash": [
+        0,
+        21.28090188500145
+      ],
+      "Hamstring": [
+        37.095,
+        13.42291731006794
+      ],
+      "Heroic Strike": [
+        15.594,
+        84.7013214994595
+      ],
+      "Holy Strength": [
+        13.476,
+        0
+      ],
+      "Main Hand": [
+        35.432,
+        134.95661985576984
+      ],
+      "Mortal Strike": [
+        25.107,
+        195.67537238912934
+      ],
+      "Overpower": [
+        12.521,
+        79.60107868119215
+      ],
+      "Reckless Swings": [
+        2.469,
+        0
+      ],
+      "Rend": [
+        7.147,
+        25.642863647999988
+      ],
+      "Slam": [
+        12.342,
+        62.37878572506736
+      ],
+      "Spearing Strike": [
+        10.351,
+        32.03410926095856
+      ],
+      "Sunder Armor": [
+        3,
+        0
+      ],
+      "Windfury Totem": [
+        36.008,
+        168.0964782414784
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "pre",
+    "buffed": false,
+    "duration": 45,
+    "lua": 539.8763801970414,
+    "go": 541.4731343253264,
+    "error": -0.29489073918221864,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        8.604,
+        17.234212075008937
+      ],
+      "Destiny": [
+        2.073,
+        0
+      ],
+      "Execute": [
+        2.702,
+        65.52215629332244
+      ],
+      "Extra Attack: Weaponmaster": [
+        1.759,
+        17.68287056473763
+      ],
+      "Flame Lash": [
+        0,
+        12.041875061679155
+      ],
+      "Heroic Strike": [
+        1.08,
+        16.55649699017235
+      ],
+      "Holy Strength": [
+        2.194,
+        0
+      ],
+      "Main Hand": [
+        11.999,
+        119.97116278958488
+      ],
+      "Mortal Strike": [
+        5.909,
+        133.59105881293698
+      ],
+      "Overpower": [
+        3.737,
+        71.63172968256478
+      ],
+      "Reckless Swings": [
+        1.824,
+        0
+      ],
+      "Rend": [
+        2.125,
+        20.324675531999965
+      ],
+      "Slam": [
+        3,
+        41.124702600671384
+      ],
+      "Spearing Strike": [
+        2.835,
+        24.19543979436379
+      ],
+      "Sunder Armor": [
+        3.015,
+        0
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 45,
+    "lua": 886.3352738807446,
+    "go": 884.546223636255,
+    "error": 0.20225627521588407,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Deep Wounds": [
+        16.339,
+        31.952846959762372
+      ],
+      "Destiny": [
+        3.11,
+        0
+      ],
+      "Execute": [
+        2.947,
+        83.89325119758416
+      ],
+      "Extra Attack: Weaponmaster": [
+        2.186,
+        29.39824129545588
+      ],
+      "Flame Lash": [
+        0,
+        18.241841520572905
+      ],
+      "Hamstring": [
+        6.437,
+        8.546935831446026
+      ],
+      "Heroic Strike": [
+        3.537,
+        66.80775501239827
+      ],
+      "Holy Strength": [
+        3.15,
+        0
+      ],
+      "Main Hand": [
+        9.821,
+        127.25638398139697
+      ],
+      "Mortal Strike": [
+        5.908,
+        166.98820875674141
+      ],
+      "Overpower": [
+        4.371,
+        105.58239986077184
+      ],
+      "Reckless Swings": [
+        0.832,
+        0
+      ],
+      "Rend": [
+        2.142,
+        26.06104458719998
+      ],
+      "Slam": [
+        3,
+        52.74604419368966
+      ],
+      "Spearing Strike": [
+        2.403,
+        26.57929777004144
+      ],
+      "Sunder Armor": [
+        3.016,
+        0
+      ],
+      "Windfury Totem": [
+        8.804,
+        142.2810229136831
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "bis",
+    "buffed": false,
+    "duration": 45,
+    "lua": 604.3887028676102,
+    "go": 605.991432039647,
+    "error": -0.2644805004325401,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Deep Wounds": [
+        9.133,
+        23.127541387151883
+      ],
+      "Execute": [
+        2.808,
+        70.86760897330309
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.311,
+        3.5456125939370975
+      ],
+      "Extra Attack: Weaponmaster": [
+        1.766,
+        20.487169608176004
+      ],
+      "Flame Lash": [
+        0,
+        13.053768679877743
+      ],
+      "Heroic Strike": [
+        1.443,
+        25.49570304601651
+      ],
+      "Holy Strength": [
+        2.405,
+        0
+      ],
+      "Main Hand": [
+        11.711,
+        137.56223358934903
+      ],
+      "Mortal Strike": [
+        6.111,
+        155.3164567048388
+      ],
+      "Overpower": [
+        2.832,
+        58.37231088502817
+      ],
+      "Reckless Swings": [
+        1.842,
+        0
+      ],
+      "Rend": [
+        2.04,
+        20.206775759999992
+      ],
+      "Slam": [
+        3,
+        47.91669856116249
+      ],
+      "Spearing Strike": [
+        2.93,
+        28.436823078768892
+      ],
+      "Sunder Armor": [
+        3.001,
+        0
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "bis",
+    "buffed": true,
+    "duration": 45,
+    "lua": 992.8540405129562,
+    "go": 997.6164097960669,
+    "error": -0.47737479419411866,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Deep Wounds": [
+        18.297,
+        45.08161237352986
+      ],
+      "Execute": [
+        3.328,
+        97.30645570997194
+      ],
+      "Extra Attack: Hand of Justice": [
+        0.429,
+        6.189899457457795
+      ],
+      "Extra Attack: Weaponmaster": [
+        2.343,
+        35.60509392031131
+      ],
+      "Flame Lash": [
+        0,
+        20.75101307954994
+      ],
+      "Hamstring": [
+        7.54,
+        10.906320705510952
+      ],
+      "Heroic Strike": [
+        3.771,
+        80.60761002967485
+      ],
+      "Holy Strength": [
+        3.537,
+        0
+      ],
+      "Main Hand": [
+        9.683,
+        143.98554808151997
+      ],
+      "Mortal Strike": [
+        5.958,
+        185.29547199000373
+      ],
+      "Overpower": [
+        3.204,
+        81.24102678946619
+      ],
+      "Reckless Swings": [
+        0.66,
+        0
+      ],
+      "Rend": [
+        2.045,
+        25.710079944000036
+      ],
+      "Slam": [
+        3,
+        60.097403936563175
+      ],
+      "Spearing Strike": [
+        2.458,
+        30.316132564377025
+      ],
+      "Sunder Armor": [
+        3.002,
+        0
+      ],
+      "Windfury Totem": [
+        9.214,
+        169.7603719310198
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "pre",
+    "buffed": true,
+    "duration": 300,
+    "lua": 894.2121022017459,
+    "go": 895.2334039403215,
+    "error": -0.11408217500379347,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        3.912,
+        0
+      ],
+      "Deep Wounds": [
+        108.078,
+        40.541370192228754
+      ],
+      "Destiny": [
+        20.208,
+        0
+      ],
+      "Execute": [
+        20.447,
+        74.22128157787739
+      ],
+      "Extra Attack: Weaponmaster": [
+        15.087,
+        30.151712761176253
+      ],
+      "Flame Lash": [
+        0,
+        18.997009228526387
+      ],
+      "Hamstring": [
+        57.145,
+        11.249674068354945
+      ],
+      "Heroic Strike": [
+        21.749,
+        62.27401332783084
+      ],
+      "Holy Strength": [
+        20.389,
+        0
+      ],
+      "Main Hand": [
+        65.402,
+        130.17386707610382
+      ],
+      "Mortal Strike": [
+        41.103,
+        172.21917846376053
+      ],
+      "Overpower": [
+        29.18,
+        105.20124256325025
+      ],
+      "Reckless Swings": [
+        3.987,
+        0
+      ],
+      "Rend": [
+        11.996,
+        25.377152305320035
+      ],
+      "Slam": [
+        20.541,
+        54.20033646448401
+      ],
+      "Spearing Strike": [
+        16.964,
+        28.03592902077199
+      ],
+      "Sunder Armor": [
+        3.016,
+        0
+      ],
+      "Windfury Totem": [
+        57.669,
+        141.5693351520599
+      ]
+    }
+  },
+  {
+    "name": "arms",
+    "gear": "weapon",
+    "buffed": true,
+    "duration": 180,
+    "lua": 906.7503225146907,
+    "go": 906.8049486304512,
+    "error": -0.0060240204735384495,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.994,
+        0
+      ],
+      "Deep Wounds": [
+        69.905,
+        54.5893779303064
+      ],
+      "Execute": [
+        11.747,
+        74.71829941750725
+      ],
+      "Flame Lash": [
+        0,
+        18.15299903069388
+      ],
+      "Hamstring": [
+        34.295,
+        11.830826599066642
+      ],
+      "Heroic Strike": [
+        10.185,
+        51.156839461946056
+      ],
+      "Holy Strength": [
+        11.712,
+        0
+      ],
+      "Main Hand": [
+        39.815,
+        141.43439060959653
+      ],
+      "Mortal Strike": [
+        24.34,
+        179.39354697284367
+      ],
+      "Overpower": [
+        16.363,
+        102.67118704575735
+      ],
+      "Reckless Swings": [
+        2.604,
+        0
+      ],
+      "Rend": [
+        7.394,
+        25.059570748800002
+      ],
+      "Rotcleaver": [
+        0,
+        17.25477768482519
+      ],
+      "Slam": [
+        12.195,
+        57.13585890051038
+      ],
+      "Spearing Strike": [
+        10.234,
+        29.68355325118651
+      ],
+      "Sunder Armor": [
+        3.009,
+        0
+      ],
+      "Windfury Totem": [
+        33.228,
+        143.66909486164957
+      ]
+    },
+    "delta": 9.58790551910738,
+    "reference": 11.931324731254449
+  },
+  {
+    "name": "arms",
+    "gear": "no_trinket",
+    "buffed": true,
+    "duration": 180,
+    "lua": 878.1941483292185,
+    "go": 875.7755152270557,
+    "error": 0.2761704409532051,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.993,
+        0
+      ],
+      "Deep Wounds": [
+        65.395,
+        40.02457736418539
+      ],
+      "Destiny": [
+        12.379,
+        0
+      ],
+      "Execute": [
+        11.857,
+        74.68098426154695
+      ],
+      "Extra Attack: Weaponmaster": [
+        9.081,
+        29.955447563145196
+      ],
+      "Hamstring": [
+        33.245,
+        10.974440532564678
+      ],
+      "Heroic Strike": [
+        13.258,
+        63.093383040352506
+      ],
+      "Holy Strength": [
+        12.19,
+        0
+      ],
+      "Main Hand": [
+        39.076,
+        129.5092516950413
+      ],
+      "Mortal Strike": [
+        24.642,
+        173.12042089952902
+      ],
+      "Overpower": [
+        17.778,
+        107.19183330660697
+      ],
+      "Reckless Swings": [
+        2.466,
+        0
+      ],
+      "Rend": [
+        7.385,
+        26.0834181768
+      ],
+      "Slam": [
+        12.224,
+        53.96093028334513
+      ],
+      "Spearing Strike": [
+        10.111,
+        27.792039840778834
+      ],
+      "Sunder Armor": [
+        3.009,
+        0
+      ],
+      "Windfury Totem": [
+        34.749,
+        141.80742136532214
+      ]
+    },
+    "delta": -18.968268666364793,
+    "reference": -19.098108672141052
+  },
+  {
+    "name": "arms",
+    "gear": "no_chest",
+    "buffed": true,
+    "duration": 180,
+    "lua": 854.8628758481681,
+    "go": 853.2670271877494,
+    "error": 0.18702804744235024,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.994,
+        0
+      ],
+      "Deep Wounds": [
+        61.029,
+        37.37913591011088
+      ],
+      "Destiny": [
+        12.365,
+        0
+      ],
+      "Execute": [
+        11.89,
+        73.01362172766112
+      ],
+      "Extra Attack: Weaponmaster": [
+        9.108,
+        28.508588705121593
+      ],
+      "Flame Lash": [
+        0,
+        18.856896359584592
+      ],
+      "Hamstring": [
+        33.262,
+        10.769082381099453
+      ],
+      "Heroic Strike": [
+        12.801,
+        58.02548482622765
+      ],
+      "Holy Strength": [
+        12.173,
+        0
+      ],
+      "Main Hand": [
+        39.468,
+        123.88350892013086
+      ],
+      "Mortal Strike": [
+        24.539,
+        164.62892574474574
+      ],
+      "Overpower": [
+        17.741,
+        102.25160671949254
+      ],
+      "Reckless Swings": [
+        2.462,
+        0
+      ],
+      "Rend": [
+        7.385,
+        24.8172710304
+      ],
+      "Slam": [
+        12.222,
+        51.384435311084076
+      ],
+      "Spearing Strike": [
+        10.117,
+        26.340829324765327
+      ],
+      "Sunder Armor": [
+        3.009,
+        0
+      ],
+      "Windfury Totem": [
+        34.693,
+        135.00348888774343
+      ]
+    },
+    "delta": -42.2995411474152,
+    "reference": -41.60659671144742
+  },
+  {
+    "name": "arms",
+    "gear": "ring",
+    "buffed": true,
+    "duration": 180,
+    "lua": 903.4044458080682,
+    "go": 901.3257466538919,
+    "error": 0.23062684738490713,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.99,
+        0
+      ],
+      "Deep Wounds": [
+        65.664,
+        40.203992489030924
+      ],
+      "Destiny": [
+        12.339,
+        0
+      ],
+      "Execute": [
+        11.887,
+        74.95912695894243
+      ],
+      "Extra Attack: Weaponmaster": [
+        9.052,
+        30.177798720359434
+      ],
+      "Flame Lash": [
+        0,
+        18.962414670910764
+      ],
+      "Hamstring": [
+        33.29,
+        10.99010388785945
+      ],
+      "Heroic Strike": [
+        13.227,
+        63.4224395894869
+      ],
+      "Holy Strength": [
+        12.149,
+        0
+      ],
+      "Main Hand": [
+        39.09,
+        130.9366285712282
+      ],
+      "Mortal Strike": [
+        24.619,
+        174.4496315531309
+      ],
+      "Overpower": [
+        17.703,
+        107.7702891142146
+      ],
+      "Reckless Swings": [
+        2.432,
+        0
+      ],
+      "Rend": [
+        7.401,
+        26.389612045200007
+      ],
+      "Slam": [
+        12.215,
+        54.349284474834796
+      ],
+      "Spearing Strike": [
+        10.115,
+        28.06786988389397
+      ],
+      "Sunder Armor": [
+        3.009,
+        0
+      ],
+      "Windfury Totem": [
+        34.637,
+        142.72525384897511
+      ]
+    },
+    "delta": 6.242028812484932,
+    "reference": 6.452122754695097
+  },
+  {
+    "name": "arms",
+    "gear": "feet",
+    "buffed": true,
+    "duration": 180,
+    "lua": 895.651178563502,
+    "go": 893.4658793497799,
+    "error": 0.24458675638652227,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.996,
+        0
+      ],
+      "Deep Wounds": [
+        66.528,
+        40.73470338843947
+      ],
+      "Destiny": [
+        12.211,
+        0
+      ],
+      "Execute": [
+        11.872,
+        74.93836931876668
+      ],
+      "Extra Attack: Weaponmaster": [
+        8.922,
+        29.46062532231191
+      ],
+      "Flame Lash": [
+        0,
+        18.62898247631129
+      ],
+      "Hamstring": [
+        33.262,
+        10.955360673598245
+      ],
+      "Heroic Strike": [
+        13.257,
+        63.1896838646062
+      ],
+      "Holy Strength": [
+        12.035,
+        0
+      ],
+      "Main Hand": [
+        39.093,
+        130.00117854510887
+      ],
+      "Mortal Strike": [
+        24.61,
+        172.99820981578222
+      ],
+      "Overpower": [
+        17.721,
+        106.67497046615856
+      ],
+      "Reckless Swings": [
+        2.453,
+        0
+      ],
+      "Rend": [
+        7.463,
+        26.407861238399995
+      ],
+      "Slam": [
+        12.202,
+        53.74337241233474
+      ],
+      "Spearing Strike": [
+        10.097,
+        27.849169820213888
+      ],
+      "Sunder Armor": [
+        3.013,
+        0
+      ],
+      "Windfury Totem": [
+        34.35,
+        140.06869122147137
+      ]
+    },
+    "delta": -1.5112384320813135,
+    "reference": -1.4077445494168614
+  },
+  {
+    "name": "arms",
+    "gear": "enchant",
+    "buffed": true,
+    "duration": 180,
+    "lua": 859.1744318572294,
+    "go": 858.3128406736199,
+    "error": 0.10038195198538435,
+    "token": "WARRIOR",
+    "n": 1000,
+    "wowN": 5000,
+    "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+    "actions": {
+      "Blackhand's Breadth": [
+        1,
+        0
+      ],
+      "Bloodrage": [
+        1.993,
+        0
+      ],
+      "Deep Wounds": [
+        65.395,
+        40.02457736418539
+      ],
+      "Destiny": [
+        12.379,
+        0
+      ],
+      "Execute": [
+        11.857,
+        74.68098426154695
+      ],
+      "Extra Attack: Weaponmaster": [
+        9.081,
+        28.25835635005699
+      ],
+      "Flame Lash": [
+        0,
+        18.968268666366786
+      ],
+      "Hamstring": [
+        33.245,
+        10.974440532564678
+      ],
+      "Heroic Strike": [
+        13.258,
+        60.05613319508721
+      ],
+      "Main Hand": [
+        39.076,
+        122.23042057454481
+      ],
+      "Mortal Strike": [
+        24.642,
+        165.54247933286535
+      ],
+      "Overpower": [
+        17.778,
+        101.56161013386657
+      ],
+      "Reckless Swings": [
+        2.466,
+        0
+      ],
+      "Rend": [
+        7.385,
+        24.683700472800016
+      ],
+      "Slam": [
+        12.224,
+        51.40065334872949
+      ],
+      "Spearing Strike": [
+        10.111,
+        26.26246959735255
+      ],
+      "Sunder Armor": [
+        3.009,
+        0
+      ],
+      "Windfury Totem": [
+        34.749,
+        134.53033802726293
+      ]
+    },
+    "delta": -37.987985138353906,
+    "reference": -36.56078322557687
   }
 ]

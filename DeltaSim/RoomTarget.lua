@@ -1,6 +1,6 @@
 -- Fourth room of the workshop: who is fought, for how long, and how the character plays. Every
 -- choice of the rotation shows what it brings in this very fight.
-local S,M=DeltaSim,DeltaSimProfiles
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,T,B,W,X=S.native,S.text,S.bench,S.workshop,S.encounter
 local R={first=1,needs="fights"}
 W.rooms.target=R
@@ -112,7 +112,7 @@ local function fight(ui,X0,Y,w,h)
    F.text(ui,cx,cy,box,19,F.fit(c[1],size,box),F.dim,size)
    F.text(ui,cx+box,cy,46,19,S.percent(string.format("%.1f",c[2])),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
   end
-  ui.hit(x,row+34,wide,58,nil,T("target.capsTip"))
+  ui.hit(x,row+34,wide,58,nil,T("target.capsTip")..(caps.white and "\n"..T("target.capsWhite",S.percent(string.format("%.1f",caps.white))) or ""))
  end
 end
 
@@ -158,8 +158,32 @@ local function paladin(b)
  if b.talents.holyShock then list[#list+1]=flag("noShock",true,20930) end
  return list
 end
+-- What the reference does by itself is on, until the player says otherwise. Each of its lists has its own switches.
+local function warrior(b)
+ local two=(DeltaSimCatalog.items[b.gear[16]] or {}).hand==4
+ local many,arms=DeltaSimDB.target.count or 1,S.mana.style(b.talents,two)=="arms"
+ local list={}
+ local function add(key,spell,usual,plain)
+  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),spell=spell,plain=plain,
+   on=function(z) local v=z.options[key];if v==nil then return usual end return v end,
+   put=function(z,v) z.options[key]=v;if v==usual then z.options[key]=nil end end}
+ end
+ if arms then if many>1 or b.options.recklessness or b.options.dance==false then add("dance",2457,true) end else add("overpower",11585,true);add("rend",11574,true) end
+ -- Hamstring only hits often enough to matter with the totem that answers it.
+ if b.buffs.windfuryTotem and many<2 then add("hamstring",7373,true) end
+ add("recklessness",1719,false)
+ if many<2 then
+  local o=words("sunder",{{nil,T("play.auto")},{"keep",T("play.sunderKeep")},{"none",T("play.never")}})
+  o.spell,o.shared,o.on=11597,true,function(z) return z.options.sunder~="none" end
+  list[#list+1]=o
+ end
+ add("shoutRank7",25289,false,true);add("heroicRank9",25286,false,true)
+ return list
+end
 local function switches(sheet)
- if S.mana then return (S.mana.hunter and hunter or paladin)(sheet or S.sheet) end
+ -- A class that casts names its own (MageCombat.lua).
+ if S.mana and S.mana.habits then return S.mana.habits(sheet or S.sheet,flag,words) end
+ if S.mana then return (S.mana.hunter and hunter or S.mana.warrior and warrior or paladin)(sheet or S.sheet) end
  local list={}
  local function option(key,spell,default,rival)
   local function read(b)
@@ -175,10 +199,16 @@ local function switches(sheet)
  end
  local no=function() return false end
  option("useSnD",6774,function(b) return (b.talents.ImprovedSliceAndDice or 0)>=3 end)
- option("prioSlice",6774,no);option("backstab",11281,function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
+ option("prioSlice",6774,no)
+ -- Refreshing early a buff that is never cast only saves energy for nothing.
+ list[#list].needs=function(b) if not list[1].on(b) then return "play.needsSlice" end end
+ option("backstab",11281,function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
  option("useVanishGarrote",1857,function() return true end)
  option("stealth",1787,no);option("ambush",11269,no,function(b) b.options.stealth=true end)
  option("ambushVanish",1857,no);option("ambushGhost",14278,no);option("expose",11198,no);list[#list].shared=true
+ for _,o in ipairs(list) do
+  if o.key=="backstab" or o.key:find("^ambush") then o.needs=function(b) local i=db.items[b.gear[16]];if not i or i.wt~="Dagger" then return "play.needsDagger" end end end
+ end
  list[#list+1]={key="evisCP",spell=11300,name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
  list[#list+1]={key="ruptureMode",spell=11275,name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}
  for _,q in ipairs({{"backstabRank9",25300},{"eviscerateRank9",31016}}) do
@@ -213,7 +243,7 @@ local function rows(list)
    for j,v in ipairs(o.values) do
     if j>1 then out[#out+1]={key="o"..o.key..tostring(v[1]),option=o,index=j,base=function(b) o.write(b,o.values[1][1]) end,apply=function(b) o.write(b,v[1]) end} end
    end
-  else out[#out+1]={key="o"..o.key,option=o,base=function(b) o.put(b,false) end,apply=function(b) o.put(b,true) end} end
+  elseif not (o.needs and o.needs(S.sheet)) then out[#out+1]={key="o"..o.key,option=o,base=function(b) o.put(b,false) end,apply=function(b) o.put(b,true) end} end
  end
  return out
 end
@@ -320,10 +350,7 @@ local function spots(ui,X0,Y,w,h)
  local seen={}
  local function note(row)
   seen[#seen+1]=row
-  local v=row.value
-  if not v then return "…",F.dim end
-  if math.abs(v.delta)<.05 then return "=",F.dim end
-  return W.number(v.delta),v.n>0 and v.n<B.firm and F.dim or F.tone[B.face(v)]
+  return W.note(row.value)
  end
  local function worth(row) return row.value and "\n"..T("place.brings",W.explain(row.value)) or "" end
  local half=(w-26)/2
@@ -416,7 +443,7 @@ local function play(ui,X0,Y,w,h)
  F.well(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
  F.button(ui,X0+w-126,Y+5,116,26,T("play.reset"),function() W.change(function(b)
-  if S.mana then S.mana.auto(b) else b.options={backstabRank9=b.options.backstabRank9,eviscerateRank9=b.options.eviscerateRank9} end
+  if S.mana then S.mana.auto(b,true) else b.options={backstabRank9=b.options.backstabRank9,eviscerateRank9=b.options.eviscerateRank9} end
  end,T("play.resetDone")) end,"dark",T("play.resetTip"),12)
  local list=switches()
  local sign={}
@@ -426,12 +453,21 @@ local function play(ui,X0,Y,w,h)
  local by={}
  for _,row in ipairs(R.rows) do by[row.key]=row end
  -- A choice between words needs two lines in its buttons: the word, then what it is worth.
- local space=h-88
+ -- The poisons are chosen with the weapons, for both hands at once: a door leads there.
+ local poisons=S.class.key=="ROGUE" and not S.ep
+ local space=h-88-(poisons and 34 or 0)
  local function high(o) return o.values and 46 or 34 end
  local function count(from,step)
   local n,used=0,0
   while list[from+n*step] and used+high(list[from+n*step])<=space do used=used+high(list[from+n*step]);n=n+1 end
   return n
+ end
+ if poisons then
+  local words={}
+  for j,hand in ipairs({"mh","oh"}) do local p=S.describe.poison(S.sheet.poisons[hand]);words[j]=p and p.name or T("aspect.none") end
+  local text=table.concat(words,"   /   ")
+  local size=F.width(text,13)<=w-36 and 13 or 11
+  F.button(ui,X0+10,Y+h-80,w-20,30,F.fit(text,size,w-34),function() W.enter("pieces");W.rooms.pieces.pick(16,"poison") end,"dark",T("play.poisons").."\n"..T("play.poisonsTip"),size)
  end
  F.button(ui,X0+10,Y+h-46,w-20,36,T("tune.start"),function() R.tune=true;if not S.search.found("habits") then S.search.start("habits") end end,"red",T("tune.startTip"),15)
  -- The names of the choices take what they need, their buttons share the rest.
@@ -445,11 +481,8 @@ local function play(ui,X0,Y,w,h)
   local o=list[R.first+j]
   local tall=high(o)
   local function note(row)
-   local v=row and row.value
    if not row or row.error then return "",F.dim end
-   if not v then return "…",F.dim end
-   if math.abs(v.delta)<.05 then return "=",F.dim end
-   return W.number(v.delta),v.n>0 and v.n<B.firm and F.dim or F.tone[B.face(v)]
+   return W.note(row.value)
   end
   if o.pets then
    local pet=S.class.families[S.sheet.options.pet]
@@ -469,7 +502,9 @@ local function play(ui,X0,Y,w,h)
     F.button(ui,x,y+3,wide-4,tall-10,"",function() W.change(function(b) o.write(b,v[1]) end) end,now==v[1] and "red" or "dark",
      o.name.."   ·   "..v[2]..(row and row.value and "\n"..T("play.against",o.values[1][2],W.explain(row.value)) or "").."\n"..o.tip)
     local has=k>1 and text~=""
-    F.text(ui,x+2,y+(has and 5 or 3),wide-8,has and 16 or tall-10,F.fit(v[2],12,wide-8),now==v[1] and "FFE28A" or "EFE8DA",12,"CENTER")
+    -- A long word gets smaller letters before it loses its end.
+    local size=F.width(v[2],12)>wide-8 and 11 or 12
+    F.text(ui,x+2,y+(has and 5 or 3),wide-8,has and 16 or tall-10,F.fit(v[2],size,wide-8),now==v[1] and "FFE28A" or "EFE8DA",size,"CENTER")
     if has then F.text(ui,x+2,y+20,wide-8,16,text,color,12,"CENTER") end
    end
   else
@@ -477,6 +512,8 @@ local function play(ui,X0,Y,w,h)
    seen[#seen+1]=row
    local on=o.on(S.sheet)
    local text,color=note(row)
+   local why=o.needs and o.needs(S.sheet)
+   if why then text,color=T(why),F.dim end
    F.check(ui,X0+10,y,w-26,tall-4,o.name,on,function() W.change(function(b) o.put(b,not on) end) end,
     o.name.."\n"..o.tip..(row and row.value and "\n"..T("prep.brings",W.explain(row.value)) or ""),o.spell and {spell=o.spell} or nil,text,color)
   end

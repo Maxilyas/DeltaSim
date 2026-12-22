@@ -108,8 +108,8 @@ Mesure sur un profil par classe, 45 s sans raid, nombre lu sur 60 combats.
 | Infobulle, écart net dès 24 combats | plus de 45 DPS et 4 marges | plus de 20 DPS et 3 marges |
 | Infobulle, prolongée | 200 si l’écart est sous 2 marges, puis 1 000 | 200 si l’écart est sous 1,5 marge, puis 600 |
 | Atelier | 12, 60, 200 | 6, 24, 200 |
-| Objectifs, premier choix | 8 à 24 selon la durée | 6 à 12 selon la durée |
-| Objectifs, nombre affiché | 60, puis 200 | inchangé, sur des combats nouveaux |
+| Objectifs, premier choix | 8 à 24 pour chaque pièce | une estimation, puis 6 à 48 combats pour ce qu’elle laisse ouvert |
+| Objectifs, nombre affiché | 60, puis 200 | 24 combats nouveaux si l’écart dépasse 1,5 marge, sinon 60, puis 200 |
 | Tenues, premier tri | 12 (36 en recherche approfondie) | 8 (24) |
 
 Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparavant. Perte moyenne par rapport à la vraie meilleure pièce, en DPS, pour huit cas :
@@ -122,6 +122,65 @@ Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparava
 | Paladin, 45 s / 180 s | 1,54 / 2,68 | 0,90 / 1,79 | 0,61 / 1,16 |
 
 L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces huit cas, la première ligne d’une liste est flattée de 1,5 DPS en moyenne et de 4,3 au plus, contre 3,8 et 6,6 avant. La pièce choisie perd 0,5 DPS sur la meilleure, contre 1,3.
+
+## L’estimation
+
+Faire combattre chaque pièce coûte cher : 6 606 combats pour les Objectifs d’un Voleur en raid. L’équipement porté n’y comptait que pour 132 : le rejouer moins souvent n’aurait rien changé. `Estimate.lua` donne donc un nombre à chaque pièce avant ses combats, et les combats vont là où ce nombre ne suffit pas.
+
+**Un pas.** Le profil porté avec un seul changement : 100 points de puissance d’attaque, 1 ou 3 % de toucher, une arme plus lente à dégâts par seconde égaux, un effet de plus. Il joue contre le profil porté avec la même chance. Six combats de raid suffisent, vingt-quatre combats courts, et un tiers pour un effet, parce que le reste du combat ne bouge pas.
+
+**Une pièce** devient une somme de pas : la différence entre deux profils déjà construits. Les plafonds, les ensembles, les talents et les améliorations y sont donc comptés comme en combat. Un effet perdu avec la pièce portée est mesuré une fois pour toutes ses remplaçantes. Passer d’une à deux mains est un pas aussi.
+
+**Ce qui ne s’additionne pas** n’a pas d’estimation : d’autres talents, d’autres habitudes, une amélioration d’arme qui frappe. Ces profils combattent. Un nombre du profil que le fichier ne connaît pas n’est pas ignoré : il est mesuré tel quel.
+
+**L’erreur.** L’estimation porte deux erreurs types de ses pas, une réserve de 0,5 DPS et de 6 % de la somme, et une part du DPS quand le rythme de l’arme change : 1,2 % pour le Voleur, 2 % pour le Guerrier, 2,5 % pour le Chasseur et le Paladin, le double pour un changement de prise. Elle s’écrit en gris, avec « ≈ ». Elle classe et elle annonce. Elle n’est jamais un verdict.
+
+Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 secondes, contre 200 combats (`tests/estimate.py`) :
+
+| | Écart moyen de l’estimation | Ce que valent ces pièces | Dans les marges |
+| --- | ---: | ---: | ---: |
+| Voleur | 0,22 % du DPS | 3,1 % | 40 sur 40 |
+| Chasseur | 0,11 % du DPS | 2,2 % | 40 sur 40 |
+| Paladin | 0,11 % du DPS | 2,1 % | 40 sur 40 |
+| Mage | 0,05 % du DPS | 2,5 % | 40 sur 40 |
+| Guerrier | 0,41 % du DPS | 4,5 % | 39 sur 40 |
+
+### Ce que la recherche y perd
+
+Une pièce que l’estimation laisse loin derrière est écartée sans combat. Pour mesurer la perte, chaque candidate a joué 120 combats dans 42 cas : quatorze personnages de cinq classes, en solo, en donjon et en raid. La recherche est comparée à ce classement complet.
+
+| | Cas | Perte sur la meilleure pièce d’un lieu | Au pire | Perte sur les trois meilleures d’un emplacement | Combats en raid |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur | 12 | 0,05 % | 0,7 % | 0,03 % | 907 à 1 648 |
+| Chasseur | 9 | 0,03 % | 0,6 % | 0,04 % | 1 362 à 1 840 |
+| Paladin | 6 | 0,15 % | 2,3 % | 0,10 % | 1 970 à 2 298 |
+| Mage | 6 | 0,10 % | 0,8 % | 0,03 % | 1 184 à 1 382 |
+| Guerrier | 9 | 0,20 % | 1,7 % | 0,13 % | 1 336 à 3 352 |
+
+Les pertes sont en part du DPS. Le lieu conseillé suit la même règle qu’avant sur ces nombres. Une fois sur 42, la recherche n’a rien conseillé alors qu’un lieu apportait 2,7 DPS à un Voleur déjà équipé pour les raids.
+
+Deux pièces à moins de 0,2 % l’une de l’autre sont tenues pour égales : les départager demandait jusqu’à un tiers de combats en plus, sans rien changer aux pertes.
+
+Pour le même Voleur, de la page ouverte à froid jusqu’à la fin :
+
+| | Avant | Carte dessinée | Carte finie | Tout, lieux hors de la carte compris |
+| --- | ---: | ---: | ---: | ---: |
+| Solo, 45 s | 8 652 combats | 1 496 | 3 026 | 3 548 |
+| Donjon, 90 s | 6 126 | 1 496 | 2 588 | 2 996 |
+| Raid, 180 s | 6 606 | 372 | 1 293 | 1 708 |
+
+## Le total de la tenue portée
+
+`Worth.lua` tient un seul nombre : le DPS de l’équipement porté dans le combat choisi, jamais celui d’un essai. `S.worth()` le rend avec sa marge, son nombre de combats et `rough` tant qu’il bouge.
+
+- **Il revient tout de suite.** Les quatre derniers nombres sont gardés d’une session à l’autre, chacun avec son profil et son combat. Un autre profil n’en reçoit aucun. Une nouvelle version les oublie.
+- **Il arrive par étapes** : 12, 24, 60, puis 200 combats. Les 60 premiers passent avant les sacs et les Objectifs.
+- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher de meilleures pièces » le coupe.
+- **Le total de la fenêtre repart de ces combats** et rend les siens. Les huit derniers totaux finis ont leur propre mémoire : les recherches ne les chassent plus, et changer de page ne relance rien.
+
+- **Puis ce que le personnage peut faire sans nouvelle pièce** (`Tips.lua`), en tout dernier : les quatre paires de poisons face à celle qui est vraiment sur les lames, et les deux armes échangées. Un premier regard en 24 combats, puis 60 et 200 pour la meilleure de chaque question, tant qu’elle peut être un gain. Les deux côtés partagent leur hasard. Rien n’est dit avant que le gain dépasse sa marge. Les réponses sont gardées avec le total. Les poisons d’une fiche restent ceux d’un raid préparé : seul ce conseil lit ceux du jeu, et il se tait quand il n’y en a aucun.
+
+Un total que personne n’a demandé par un clic laisse passer les autres dès son soixantième combat, entre deux combats, puis reprend. Un calcul demandé par le joueur garde le moteur jusqu’au bout.
 
 ## Écart avec WoWSims
 
@@ -138,7 +197,11 @@ L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces hu
 | Chasseur, plusieurs cibles | 25 | 0,76 % | 0,80 % |
 | Paladin, plusieurs cibles | 10 | 0,25 % | 0,30 % |
 
+Le Guerrier est venu ensuite, avec le même moteur de tirages : [ses règles et ses écarts](GUERRIER.md).
+
 Le Paladin paraît moins bon. C’est le tirage : trois autres graines donnent 0,40, 0,36 et 0,32 %, et le bruit seul produit environ 0,37 % sur ces 13 cas. La valeur enregistrée reste celle de la graine prévue, sans la choisir. Elle reste sous l’objectif de travail de 0,50 %, de peu.
+
+Le Mage est arrivé après ces mesures : 0,20 % en moyenne sur 72 cas à une cible, 0,20 % sur 30 cas à plusieurs cibles. Son moteur et ceux des classes qui se battent avec des sorts sont décrits dans [MAGE.md](MAGE.md).
 
 Le Chasseur contre plusieurs cibles garde un vrai écart de modèle, de 0,65 à 0,80 % quelle que soit la graine. Il existait avant et n’a pas été traité ici.
 
@@ -149,9 +212,10 @@ Deux profils joués avec une même graine partagent leur chance. Une seule grain
 ## Vérifier
 
 ~~~sh
-python tests/engine.py --class ROGUE     # puis HUNTER, PALADIN
+python tests/engine.py --class ROGUE     # puis HUNTER, PALADIN, MAGE
 python tests/engine.py --class ROGUE --margins
 python tests/engine.py --class ROGUE --plain
+python tests/estimate.py                 # les estimations, pour les cinq classes
 ~~~
 
 Sont contrôlés : la qualité des suites et leur indépendance deux à deux, les suites partagées par accident, l’identité au bit près, la reprise d’une série, les fausses annonces, la vitesse et la mémoire. `--save` refait les empreintes de `tests/engine_prints.json` : à n’utiliser que pour un changement voulu du modèle, une fois `--plain` passé.
@@ -161,6 +225,7 @@ Sont contrôlés : la qualité des suites et leur indépendance deux à deux, le
 - Le gain de vitesse n’atteint pas deux dans tous les cas : les combats de 15 secondes et le Chasseur hybride restent parfois en dessous.
 - Les vitesses sont mesurées avec Lua 5.1 hors du jeu. Le client WoW n’a pas été essayé.
 - **La première ligne d’une liste de l’Atelier reste un peu flattée**, d’environ 1,5 DPS : elle est classée et lue sur les mêmes combats. Lui donner des combats nouveaux, comme aux Objectifs, supprimerait ce biais.
+- L’estimation suppose que les différences s’ajoutent. Deux effets qui se renforcent, ou une arme qui change la rotation, s’en écartent. Le Guerrier y perd le plus : sa rage rend chaque combat plus différent du suivant.
 - La marge couvre le hasard des combats, pas les erreurs du modèle. L’écart avec WoWSims donne une idée des secondes.
 - Un Chasseur à court de mana peut basculer d’une technique à l’autre pour une petite différence. L’alignement l’aide moins.
 - Le DPS d’une seule tenue garde sa marge simple à 95 % : elle décrit un nombre lu seul, pas une comparaison.

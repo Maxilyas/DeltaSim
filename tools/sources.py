@@ -1,6 +1,9 @@
 """Zones, creatures, factions and bosses, for the pages that name a place. Run after generate.py. The sources of each piece
 are in Gear.lua (tools/gear.py)."""
+import json
+from pathlib import Path
 from source_rows import db,lua,zones,npcs as names,factions
+leftover=json.loads(Path('.ref/forever/assets/database/leftover_db.json').read_text(encoding='utf8'))
 from eol import write
 out=['-- Source metadata from the WoWSims Forever revision used by Catalog.lua. See tools/sources.py.',
      'DeltaSimSources={zones='+lua({k:z['name'] for k,z in zones.items()})+',']
@@ -23,6 +26,10 @@ for i in db['items']:
 out.append('npcs='+lua(dict(sorted(npcs.items())))+',')
 out.append('factions='+lua(dict(sorted(reps.items())))+',')
 out.append('kind='+lua({k:z.get("instanceType",0) for k,z in zones.items() if z.get("instanceType") in [1,2]})+',')
+# Pieces that can change hands: the auction house (Insights.lua). Most of those without a source are among them.
+known={}
+for i in leftover['items']+db['items']:known[i['id']]=i
+out.append('traded='+lua(' '.join(str(n) for n,i in sorted(known.items()) if i.get('bindType')==2))+',')
 out.extend(['phases='+lua(sorted({i['phase'] for i in db['items']+db['enchants']}))+',','}'])
 write('DeltaSim/Sources.lua','\n'.join(out)+'\n')
 print(len(zones),'zones,',len(npcs),'creatures,',len(bosses),'named bosses')

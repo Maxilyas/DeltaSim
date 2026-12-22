@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.26.1"
+A.build="0.27.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -36,6 +36,14 @@ function A.reads(item)
 end
 -- Nothing left to compare in the background.
 function A.idle() return not awake or calm end
+-- A first idea for the pieces that wait for their fights: {[key]={[slot]={delta, margin}}}. The steps behind it are
+-- those of the goals (Estimate.lua). It is for the pages alone: no sign, no reminder, no verdict comes from it.
+local guesses,gauge,vague={},nil,false
+function A.guess(item) return enabled() and not cache[item.key] and guesses[item.key] or nil end
+local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
+local function shown() return S.frame and S.frame:IsShown() and true or false end
+-- What the player looks at can use what he allows. Behind a closed window the work stays gentle.
+local function pace() return shown() and DeltaSimDB.budget or 2 end
 local function redraw()
  if S.bags then S.bags.refresh() end
  if S.tracker then S.tracker.draw() end
@@ -48,7 +56,7 @@ end
 -- The engine has one random stream. A foreground action always takes precedence.
 -- A cancelled iteration is discarded and starts again from its own seed.
 function A.preempt()
- if job then job=nil;A.collect() end
+ if job or gauge then job,gauge=nil,nil;A.collect() end
 end
 local function usable(v)
  return not (issecretvalue and issecretvalue(v))
@@ -304,7 +312,53 @@ local function rebuild()
  end
  if S.companion then S.companion.prune(function(k) return groups[k] or extra[k] end) end
  if job and not groups[job.item.key] and not (focus and focus.item.key==job.item.key) then job=nil end
+ vague=false
+ for _,v in ipairs(queue) do if not cache[v.key] and not guesses[v.key] then vague=true;break end end
  redraw()
+end
+-- Reads the waiting pieces as differences with the worn equipment, then measures what is not known of them yet.
+local function estimate()
+ local Q,base=S.guess,L.baseline()
+ local ref=S.engine and not S.ep and S.live.level==60 and not S.facts.available() and M.build(base,DeltaSimDB) or nil
+ if not ref or ref.error or base.needsTalents and not next(base.talents) then return end
+ local model,list,only=Q.model(ref),{},{}
+ local function rest(force) if force or clock()>=gauge.deadline then coroutine.yield() end end
+ for _,v in ipairs(queue) do
+  if not cache[v.key] and not (v.info.suffix and not v.suffix) then
+   for _,slot in ipairs(v.slots) do
+    local p=L.replacement(base,v,slot)
+    if p then
+     local terms,blind=Q.read(model,p)
+     if not blind then
+      list[#list+1]={key=v.key,slot=slot,terms=terms}
+      for _,t in ipairs(terms) do only[t.step]=true end
+     end
+    end
+    rest()
+   end
+  end
+ end
+ local function fights(jobs,n,kept)
+  local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
+  while true do
+   local ok,res=advance(math.max(.5,gauge.deadline-clock()))
+   if not ok then error(res,0) end
+   if res then return end
+   rest(true)
+  end
+ end
+ local first=Q.first()
+ while true do
+  for _,one in ipairs(list) do
+   local value=Q.value(model,one.terms)
+   if value then guesses[one.key]=guesses[one.key] or {};guesses[one.key][one.slot]={delta=value.delta,margin=value.margin} end
+  end
+  local step,n=Q.next(model,first,first,nil,only)
+  if not step then break end
+  Q.measure(model,step,n,fights)
+  if clock()-(gauge.drawn or 0)>=250 then gauge.drawn=clock();redraw() end
+  rest()
+ end
 end
 function A.publish(item,r)
  if S.bags then S.bags.refresh() end
@@ -403,7 +457,7 @@ local function work(dt)
  local planner=S.planner
  local goals=S.goals
  local bench=S.bench
- if S.busy or planner.running and not (planner.yielded and focus) or goals and goals.holding or bench and (bench.holding or bench.awake and not focus) then return end
+ if S.engaged() or planner.running and not (planner.yielded and focus) or goals and (goals.holding or goals.urgent() and not focus) or S.worth.holding or S.worth.urgent and not focus or bench and (bench.holding or bench.awake and not focus) then return end
  if not S.live or S.stale then
   if not S.read() then sleep() end
   return
@@ -436,6 +490,17 @@ local function work(dt)
  if not focus then wanted,owner=wantedNow() end
  if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) and not (job.asked and S.quests.active) then job=nil end
  if wanted and job and job.item.key~=wanted.item.key then job=nil end
+ -- Every waiting piece has its estimate before the first of them fights.
+ if vague and not job and not focus and not wanted then
+  gauge=gauge or {co=coroutine.create(estimate)}
+  gauge.deadline=clock()+pace()
+  local ok,why=coroutine.resume(gauge.co)
+  if not ok then A.lastGuessError=tostring(why) end
+  if gauge and (not ok or coroutine.status(gauge.co)=="dead") then gauge,vague=nil,false;redraw() end
+  return
+ end
+ -- A tooltip takes the engine: what was measured stays, the rest is asked again after it.
+ gauge=nil
  if not job then
   local v=focus and focus.item or wanted and wanted.item
   local later=focus and cache[v.key] and ahead(v,true) or false
@@ -459,7 +524,7 @@ local function work(dt)
   if job and more then job.asked=true end
   if not job then return end
  end
- local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or 2)
+ local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or pace())
  if not ok then
   A.lastError=res
   if job.n>60 then
@@ -533,12 +598,12 @@ end
 update=function(self,dt)
  local ok,err=pcall(tick,self,dt)
  if not ok then
-  A.lastError=err;job=nil;scan=nil
+  A.lastError=err;job=nil;gauge=nil;scan=nil
   sleep()
  end
 end
 function A.reset()
- job=nil;focus=nil;asked={};context=nil;cache={};extra={};A.done=0;A.lastError=nil
+ job=nil;gauge=nil;guesses={};focus=nil;asked={};context=nil;cache={};extra={};A.done=0;A.lastError=nil
  if enabled() then
   notify(nil,nil)
   if not combat() then
@@ -566,7 +631,7 @@ function A.set(on)
   notify(nil,nil,true)
   if S.state then S.state.lootMemo=nil end
   watching={};cache={};extra={};queue={};groups={}
-  job=nil;context=nil;scan=nil;scanDelay=nil;focus=nil;asked={};dirty=nil;delay=nil
+  job=nil;gauge=nil;guesses={};context=nil;scan=nil;scanDelay=nil;focus=nil;asked={};dirty=nil;delay=nil
   A.done=0;A.total=0;sleep()
  end
  redraw()
@@ -587,7 +652,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
  if event=="PLAYER_LOGOUT" then saveMemo();if S.companion then S.companion.save() end;return end
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
-  sleep();job=nil;focus=nil;asked={};scan=nil;watching={}
+  sleep();job=nil;gauge=nil;focus=nil;asked={};scan=nil;watching={}
  elseif event=="BANKFRAME_OPENED" then
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then

@@ -36,6 +36,7 @@ Premier retour sur la 0.26.0 : le joueur ne savait plus comment revenir à son �
 - Le total et l’écart, puis une image par changement : un clic ne retire que lui.
 - « Reprendre ma tenue » retire tout (`W.reset`). Pour des talents seuls : « Reprendre mes talents ».
 - « Essayer » devient « Remettre la mienne » tant que cette pièce est à l’essai.
+- **L’enchantement suit.** Une pièce essayée reprend celui de la pièce qu’elle remplace, et le nombre affiché le compte déjà : une seule règle, `L.enchant` dans `Loot.lua`. S’il ne va pas dessus, l’essai et le nombre se font sans lui, et la page le dit (`V.charm`). Il attend alors de côté (`M.follow`) : la pièce suivante le reprend, même après un emplacement laissé vide. `tests/goals.py` clique chaque « Essayer » et compare le profil obtenu à celui qui a été mesuré.
 - Sur le personnage, l’emplacement essayé ou vidé porte « essai », et le clic droit remet la pièce (`W.back`). Partout ailleurs, le clic droit reste celui du jeu.
 - Une arme à deux mains emmène l’autre main, un anneau unique qui a changé de doigt emmène l’autre doigt (`W.mine`).
 
@@ -136,7 +137,7 @@ Un nouveau fichier de texture demande un redémarrage complet de WoW. Un simple 
 
 ## Première ouverture
 
-Une nouvelle installation voit une visite de cinq étapes (`Tour.lua`), chacune sur la vraie page : les emplacements, la réponse, essayer et revenir, les lieux, le combat. La bulle ne couvre jamais ce dont elle parle. Les réglages permettent de la revoir. Une ancienne sauvegarde reçoit une ligne dans le chat, une seule fois, et garde sa fiche, ses tenues et ses favoris.
+Une nouvelle installation voit une visite de cinq étapes (`Tour.lua`), chacune sur la vraie page : les emplacements, la réponse, essayer et revenir, les lieux, le combat. Ses mots ont leur propre fenêtre (`S.tourFrame`), posée sur le personnage : le bouton « Suivant » reste sous la souris et la page reste visible. Un voile assombrit tout, sauf ce dont l’étape parle. Les réglages permettent de la revoir. Une ancienne sauvegarde reçoit une ligne dans le chat, une seule fois, et garde sa fiche, ses tenues et ses favoris.
 
 ## Pour les autres addons
 

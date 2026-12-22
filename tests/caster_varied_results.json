@@ -1,0 +1,5046 @@
+[
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "pre",
+  "state": "solo",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 459.3673197303418,
+  "go": 458.3494300345765,
+  "error": 0.2220772251616987,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    23.159,
+    95.52524287921253
+   ],
+   "Arcane Missiles": [
+    10.19,
+    138.50463838465367
+   ],
+   "Arcane Power": [
+    1.061,
+    0
+   ],
+   "Arcane Wrath": [
+    13.358,
+    149.99922717036316
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    15.25,
+    75.25478284481483
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 669.1457381026402,
+  "go": 671.1604082069275,
+  "error": -0.3001771379318563,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.739,
+    149.91154528676543
+   ],
+   "Arcane Missiles": [
+    14.187,
+    198.39693096640107
+   ],
+   "Arcane Power": [
+    1.016,
+    0
+   ],
+   "Arcane Wrath": [
+    19.026,
+    229.0546099302003
+   ],
+   "Evocation": [
+    0.813,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.15,
+    91.7880841182204
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.988,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "bis",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 739.336359328318,
+  "go": 737.272229068141,
+  "error": 0.27996853520253495,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    33.53,
+    162.2389892212842
+   ],
+   "Arcane Missiles": [
+    13.895,
+    218.10130671156466
+   ],
+   "Arcane Power": [
+    2,
+    0
+   ],
+   "Arcane Wrath": [
+    18.677,
+    238.52024330478784
+   ],
+   "Evocation": [
+    0.977,
+    0
+   ],
+   "Fire Blast": [
+    17.923,
+    102.8031935867883
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.998,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    12.069065716502633
+   ],
+   "Soulrip Staff": [
+    0,
+    5.584364797735527
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 45,
+  "targets": 1,
+  "lua": 797.6559873926702,
+  "go": 798.5092890240991,
+  "error": -0.10686182905544905,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    9.402,
+    172.757884549079
+   ],
+   "Arcane Missiles": [
+    3.828,
+    233.35996693487044
+   ],
+   "Arcane Power": [
+    1,
+    0
+   ],
+   "Arcane Wrath": [
+    5.502,
+    278.65563143129515
+   ],
+   "Evocation": [
+    0.002,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    5.105,
+    112.30321552125572
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    0.96,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 300,
+  "targets": 1,
+  "lua": 637.2111957527588,
+  "go": 639.0280465795952,
+  "error": -0.28431472398763313,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    53.287,
+    137.85253045281792
+   ],
+   "Arcane Missiles": [
+    22.349,
+    188.32795828886674
+   ],
+   "Arcane Power": [
+    2,
+    0
+   ],
+   "Arcane Wrath": [
+    30.223,
+    220.49944790402128
+   ],
+   "Evocation": [
+    0.999,
+    0
+   ],
+   "Eye of the Beast": [
+    1.029,
+    0
+   ],
+   "Fire Blast": [
+    29.745,
+    90.51892451540691
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2.977,
+    0
+   ],
+   "Presence of Mind": [
+    2,
+    0
+   ],
+   "Robe of the Archmage": [
+    1.007,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "weapon",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 665.7542065047562,
+  "go": 667.7995269558617,
+  "error": -0.30627761304787837,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.674,
+    147.34052407308636
+   ],
+   "Arcane Missiles": [
+    14.173,
+    195.26952344199418
+   ],
+   "Arcane Power": [
+    1.019,
+    0
+   ],
+   "Arcane Wrath": [
+    19.04,
+    227.49892260748751
+   ],
+   "Evocation": [
+    0.817,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.157,
+    90.5067355883745
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.988,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Soulrip Staff": [
+    0,
+    5.141381197858359
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "no_trinket",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 660.6938486766579,
+  "go": 662.4250368375293,
+  "error": -0.26134099174998093,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.739,
+    147.80340450534044
+   ],
+   "Arcane Missiles": [
+    14.187,
+    195.57509101112032
+   ],
+   "Arcane Power": [
+    1.016,
+    0
+   ],
+   "Arcane Wrath": [
+    19.026,
+    226.47806695940753
+   ],
+   "Evocation": [
+    0.813,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.15,
+    90.84319862536016
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.988,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "no_chest",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 633.095693924877,
+  "go": 633.1418286315591,
+  "error": -0.007286630671965444,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.529,
+    141.50815316056145
+   ],
+   "Arcane Missiles": [
+    14.14,
+    188.08991795741494
+   ],
+   "Arcane Power": [
+    1.012,
+    0
+   ],
+   "Arcane Wrath": [
+    18.968,
+    215.28850293004038
+   ],
+   "Evocation": [
+    0.863,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.093,
+    88.21914415188427
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.989,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "no_ring",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 651.703441986236,
+  "go": 653.5154572263724,
+  "error": -0.2772719788185052,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.621,
+    145.84885707922754
+   ],
+   "Arcane Missiles": [
+    14.158,
+    193.54081540750346
+   ],
+   "Arcane Power": [
+    1.013,
+    0
+   ],
+   "Arcane Wrath": [
+    19.016,
+    222.35670875253578
+   ],
+   "Evocation": [
+    0.842,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.139,
+    89.97537319536106
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.985,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "pre",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 820.3003907654703,
+  "go": 821.7167934733199,
+  "error": -0.17237115257953128,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    35.671,
+    188.83107532285533
+   ],
+   "Arcane Missiles": [
+    14.31,
+    244.82699028626485
+   ],
+   "Arcane Power": [
+    1.019,
+    0
+   ],
+   "Arcane Wrath": [
+    19.312,
+    278.1009498165528
+   ],
+   "Evocation": [
+    0.447,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.459,
+    108.53168325695613
+   ],
+   "Major Mana Potion": [
+    1.481,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.97,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "bis",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 907.4468150804724,
+  "go": 906.4502073904157,
+  "error": 0.10994621457762754,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    35.003,
+    207.321399376413
+   ],
+   "Arcane Missiles": [
+    14.072,
+    269.2662087253747
+   ],
+   "Arcane Power": [
+    2,
+    0
+   ],
+   "Arcane Wrath": [
+    19.067,
+    291.7942383629489
+   ],
+   "Evocation": [
+    0.773,
+    0
+   ],
+   "Fire Blast": [
+    18.181,
+    120.82055647235264
+   ],
+   "Major Mana Potion": [
+    1.771,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.995,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    12.356719096644184
+   ],
+   "Soulrip Staff": [
+    0,
+    5.866619558562093
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Gnome",
+  "duration": 180,
+  "targets": 1,
+  "lua": 677.4288863878047,
+  "go": 679.2565578945113,
+  "error": -0.26906939439375055,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.79,
+    150.39277558630488
+   ],
+   "Arcane Missiles": [
+    14.192,
+    200.4999382824577
+   ],
+   "Arcane Power": [
+    1.014,
+    0
+   ],
+   "Arcane Wrath": [
+    19.014,
+    234.02632353393506
+   ],
+   "Eureka!": [
+    2,
+    0
+   ],
+   "Evocation": [
+    0.804,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.142,
+    92.51429159564255
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.986,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "pre",
+  "state": "solo",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 459.91160369729516,
+  "go": 459.78887715464913,
+  "error": 0.026691933786104904,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    18.667,
+    77.59356631670698
+   ],
+   "Arcane Missiles": [
+    7.11,
+    100.34381948139209
+   ],
+   "Arcane Power": [
+    1.067,
+    0
+   ],
+   "Arcane Wrath": [
+    5.317,
+    63.50946650134938
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    14.832,
+    75.67182640939204
+   ],
+   "Ignite": [
+    0,
+    24.420542411194216
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    5.617,
+    45.15193513751024
+   ],
+   "Pyroblast burn": [
+    0,
+    19.78120751099755
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    19.736,
+    53.37291743124687
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 744.3724106745677,
+  "go": 745.7680698710927,
+  "error": -0.18714386588932763,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.897,
+    149.83690523058945
+   ],
+   "Arcane Missiles": [
+    12.881,
+    181.97914656263117
+   ],
+   "Arcane Power": [
+    1.037,
+    0
+   ],
+   "Arcane Wrath": [
+    9.476,
+    119.54468304627576
+   ],
+   "Evocation": [
+    0.989,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.63,
+    132.93150344875596
+   ],
+   "Ignite": [
+    0,
+    33.782602310542586
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.68,
+    79.38365950485091
+   ],
+   "Pyroblast burn": [
+    0,
+    34.60476332077365
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    3.692,
+    12.307040786723121
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "bis",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 819.9166688072062,
+  "go": 817.9371211604658,
+  "error": 0.2420170934327892,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    31.825,
+    153.7827009932652
+   ],
+   "Arcane Missiles": [
+    12.066,
+    192.4845789838259
+   ],
+   "Arcane Power": [
+    2,
+    0
+   ],
+   "Arcane Wrath": [
+    8.801,
+    118.32090718069963
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    23.872,
+    141.25959064433664
+   ],
+   "Ignite": [
+    0,
+    35.777936721585334
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    11.546731769253931
+   ],
+   "Pyroblast": [
+    9.512,
+    87.83047612618289
+   ],
+   "Pyroblast burn": [
+    0,
+    40.91429115007396
+   ],
+   "Scorch": [
+    9.411,
+    32.50298872762749
+   ],
+   "Soulrip Staff": [
+    0,
+    5.440453839757595
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 45,
+  "targets": 1,
+  "lua": 884.7076409556793,
+  "go": 881.1931128522572,
+  "error": 0.39883744574968905,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    9.486,
+    174.80548284030337
+   ],
+   "Arcane Missiles": [
+    3.507,
+    212.86271065345633
+   ],
+   "Arcane Power": [
+    1,
+    0
+   ],
+   "Arcane Wrath": [
+    3.759,
+    192.01118462860651
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    7.002,
+    157.43163511481592
+   ],
+   "Ignite": [
+    0,
+    34.05234347860484
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    0.993,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    2.301,
+    83.49247990503726
+   ],
+   "Pyroblast burn": [
+    0,
+    29.699220400225215
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    0.003,
+    0.04595238017478435
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 300,
+  "targets": 1,
+  "lua": 669.7702055840772,
+  "go": 671.0379532577476,
+  "error": -0.1889233936047563,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    45.143,
+    116.41893269257426
+   ],
+   "Arcane Missiles": [
+    17.068,
+    146.5127365132778
+   ],
+   "Arcane Power": [
+    2,
+    0
+   ],
+   "Arcane Wrath": [
+    12.012,
+    92.60513339708302
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1.043,
+    0
+   ],
+   "Fire Blast": [
+    34.602,
+    107.42724132074416
+   ],
+   "Ignite": [
+    0,
+    37.841572710773775
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2.999,
+    0
+   ],
+   "Presence of Mind": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    14.437,
+    70.36865822510876
+   ],
+   "Pyroblast burn": [
+    0,
+    31.480184744261386
+   ],
+   "Robe of the Archmage": [
+    1.015,
+    0
+   ],
+   "Scorch": [
+    38.714,
+    67.09918182474993
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "weapon",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 741.5816623395601,
+  "go": 742.3229908034396,
+  "error": -0.09986602504080677,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.829,
+    147.15464488855562
+   ],
+   "Arcane Missiles": [
+    12.914,
+    179.59979543843238
+   ],
+   "Arcane Power": [
+    1.04,
+    0
+   ],
+   "Arcane Wrath": [
+    9.458,
+    119.05713202551735
+   ],
+   "Evocation": [
+    0.988,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.597,
+    130.95549328627934
+   ],
+   "Ignite": [
+    0,
+    35.24352842260479
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.731,
+    78.25323056765913
+   ],
+   "Pyroblast burn": [
+    0,
+    33.98851299087549
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    3.734,
+    12.224045017237234
+   ],
+   "Soulrip Staff": [
+    0,
+    5.103085687048497
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "no_trinket",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 734.5790864556666,
+  "go": 735.599298614388,
+  "error": -0.13869129030480432,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.897,
+    147.6517725597396
+   ],
+   "Arcane Missiles": [
+    12.881,
+    179.3424421487966
+   ],
+   "Arcane Power": [
+    1.037,
+    0
+   ],
+   "Arcane Wrath": [
+    9.476,
+    118.24990173652003
+   ],
+   "Evocation": [
+    0.989,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.63,
+    131.62202156467504
+   ],
+   "Ignite": [
+    0,
+    33.39146533455132
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.68,
+    78.27081424043828
+   ],
+   "Pyroblast burn": [
+    0,
+    33.90792724369242
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    3.692,
+    12.139570028111978
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "no_chest",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 704.5172980038575,
+  "go": 707.0503977366039,
+  "error": -0.35826296694766446,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.677,
+    141.2722933571653
+   ],
+   "Arcane Missiles": [
+    12.872,
+    172.84670618239966
+   ],
+   "Arcane Power": [
+    1.04,
+    0
+   ],
+   "Arcane Wrath": [
+    9.464,
+    112.42338800514467
+   ],
+   "Evocation": [
+    0.994,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.484,
+    127.39322890712117
+   ],
+   "Ignite": [
+    0,
+    31.11436718565172
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.538,
+    74.55812150586375
+   ],
+   "Pyroblast burn": [
+    0,
+    32.11984881707283
+   ],
+   "Scorch": [
+    4.114,
+    12.787518057337822
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "no_ring",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 725.989646845669,
+  "go": 725.8564769224154,
+  "error": 0.018346591576645643,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.829,
+    145.96105482598134
+   ],
+   "Arcane Missiles": [
+    12.9,
+    177.89545947293718
+   ],
+   "Arcane Power": [
+    1.042,
+    0
+   ],
+   "Arcane Wrath": [
+    9.495,
+    116.49864900032372
+   ],
+   "Evocation": [
+    0.989,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.594,
+    130.1636742089385
+   ],
+   "Ignite": [
+    0,
+    32.80240500566555
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.568,
+    76.86707424200584
+   ],
+   "Pyroblast burn": [
+    0,
+    33.33205125434434
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    3.842,
+    12.469814984879987
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "pre",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 917.4528064712102,
+  "go": 915.962943982167,
+  "error": 0.16265532343111566,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    35.286,
+    186.21833449999434
+   ],
+   "Arcane Missiles": [
+    13.012,
+    224.1879100812729
+   ],
+   "Arcane Power": [
+    1.023,
+    0
+   ],
+   "Arcane Wrath": [
+    9.817,
+    146.92765713591896
+   ],
+   "Evocation": [
+    0.704,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.979,
+    155.9761225839552
+   ],
+   "Ignite": [
+    0,
+    43.45179720060635
+   ],
+   "Major Mana Potion": [
+    1.637,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.998,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.967,
+    100.02424498929012
+   ],
+   "Pyroblast burn": [
+    0,
+    45.59829825579565
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    3.602,
+    15.053214599815522
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "bis",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 1026.1836256341335,
+  "go": 1023.1054842681255,
+  "error": 0.3008625614210114,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.799,
+    206.12936092725525
+   ],
+   "Arcane Missiles": [
+    12.804,
+    245.43009467562945
+   ],
+   "Arcane Power": [
+    2,
+    0
+   ],
+   "Arcane Wrath": [
+    9.444,
+    148.49543408642893
+   ],
+   "Evocation": [
+    0.98,
+    0
+   ],
+   "Fire Blast": [
+    25.728,
+    175.23704690956055
+   ],
+   "Ignite": [
+    0,
+    46.54790986182353
+   ],
+   "Major Mana Potion": [
+    1.933,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.999,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    12.134141459901189
+   ],
+   "Pyroblast": [
+    10.319,
+    115.7098184207955
+   ],
+   "Pyroblast burn": [
+    0,
+    55.024963143851025
+   ],
+   "Scorch": [
+    3.378,
+    15.774082204341974
+   ],
+   "Soulrip Staff": [
+    0,
+    5.6946512321143
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "arcane_fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "HighOrderSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 745.6809965427227,
+  "go": 745.7138085841352,
+  "error": -0.00440008499705824,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    34.745,
+    148.60709084129925
+   ],
+   "Arcane Missiles": [
+    12.749,
+    178.85440118010607
+   ],
+   "Arcane Power": [
+    1.04,
+    0
+   ],
+   "Arcane Wrath": [
+    9.391,
+    118.98076331936319
+   ],
+   "Evocation": [
+    0.996,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    25.962,
+    134.9665230781553
+   ],
+   "Ignite": [
+    0,
+    33.90721127146289
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Presence of Mind": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    9.865,
+    80.56922668584083
+   ],
+   "Pyroblast burn": [
+    0,
+    35.082401724216965
+   ],
+   "Read Leyline": [
+    0.558,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    4.432,
+    14.702318184696724
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "pre",
+  "state": "solo",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 386.2612839857146,
+  "go": 384.8986624204738,
+  "error": 0.35402086270497346,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    10.867,
+    61.303428022142015
+   ],
+   "Frostfire Bolt": [
+    22.991,
+    147.87051008619943
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.150495861027778
+   ],
+   "Ignite": [
+    0,
+    50.600502273609095
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    6.635,
+    56.228264774427664
+   ],
+   "Pyroblast burn": [
+    0,
+    24.160250246442157
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    13.875,
+    41.838018152608356
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 668.4609151900568,
+  "go": 668.4292293089634,
+  "error": 0.004740349419818379,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    19.833,
+    113.20285040302623
+   ],
+   "Frostfire Bolt": [
+    39.116,
+    260.5337438770397
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.79969463162474
+   ],
+   "Ignite": [
+    0,
+    95.44790684591537
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    12.458,
+    108.62904767773438
+   ],
+   "Pyroblast burn": [
+    0,
+    44.74867479137027
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    12.914,
+    40.9579671979406
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "bis",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 697.3194689559353,
+  "go": 697.1626311694142,
+  "error": 0.022496585374631728,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    16.623,
+    103.96843413691973
+   ],
+   "Frostfire Bolt": [
+    36.62,
+    275.6147582497171
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    5.1207029408513005
+   ],
+   "Ignite": [
+    0,
+    105.52087308907984
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    7.045785255135051
+   ],
+   "Pyroblast": [
+    11.347,
+    110.61465609608062
+   ],
+   "Pyroblast burn": [
+    0,
+    45.004572167991874
+   ],
+   "Scorch": [
+    11.327,
+    40.84976149323568
+   ],
+   "Soulrip Staff": [
+    0,
+    3.4236943470223817
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 45,
+  "targets": 1,
+  "lua": 710.6429145464242,
+  "go": 706.8485291965121,
+  "error": 0.5368031753882674,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    5.272,
+    121.97116254426022
+   ],
+   "Frostfire Bolt": [
+    8.982,
+    237.23478279367865
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    3.322951741899897
+   ],
+   "Ignite": [
+    0,
+    93.36867237551762
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1,
+    0
+   ],
+   "Pyroblast": [
+    3.953,
+    130.8238503744498
+   ],
+   "Pyroblast burn": [
+    0,
+    46.85280781575789
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    6.272,
+    77.2870313810525
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 300,
+  "targets": 1,
+  "lua": 502.59623635383286,
+  "go": 501.07679072011894,
+  "error": 0.30323608314211103,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    21.209,
+    72.62202613928669
+   ],
+   "Frostfire Bolt": [
+    55.296,
+    218.89771092791767
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    5.99280030747103
+   ],
+   "Ignite": [
+    0,
+    73.60352926759249
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    3,
+    0
+   ],
+   "Pyroblast": [
+    13.057,
+    68.6037333002692
+   ],
+   "Pyroblast burn": [
+    0,
+    28.37115370749187
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    18,
+    34.4720362572893
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "weapon",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 665.9454581829443,
+  "go": 666.1751516506982,
+  "error": -0.034479440907508874,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    19.634,
+    111.0491531258113
+   ],
+   "Frostfire Bolt": [
+    38.772,
+    253.9885420820879
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.8488431334870805
+   ],
+   "Ignite": [
+    0,
+    97.84681221047818
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    12.567,
+    108.70998427791983
+   ],
+   "Pyroblast burn": [
+    0,
+    44.47541423063959
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    13.262,
+    41.47218956391765
+   ],
+   "Soulrip Staff": [
+    0,
+    3.404602464604385
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "no_trinket",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 653.8975606162301,
+  "go": 654.095845726637,
+  "error": -0.0303143815546858,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    19.809,
+    111.69407514132398
+   ],
+   "Frostfire Bolt": [
+    38.979,
+    253.54131056772644
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.78431896283538
+   ],
+   "Ignite": [
+    0,
+    93.05519198708677
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    12.43,
+    106.13690682257894
+   ],
+   "Pyroblast burn": [
+    0,
+    43.568789504117326
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    13.283,
+    40.98103694144201
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "no_chest",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 610.8959260536698,
+  "go": 610.9109499379506,
+  "error": -0.0024592592885008813,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.87,
+    103.91062066033408
+   ],
+   "Frostfire Bolt": [
+    38.157,
+    237.69756273010157
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.7013552021231
+   ],
+   "Ignite": [
+    0,
+    85.31564193913734
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    11.778,
+    97.68641508475064
+   ],
+   "Pyroblast burn": [
+    0,
+    40.05221303345589
+   ],
+   "Scorch": [
+    13.975,
+    41.40888473766229
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "no_ring",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 646.6998246180876,
+  "go": 646.4040814096661,
+  "error": 0.04575206390662334,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    19.445,
+    108.96786467303767
+   ],
+   "Frostfire Bolt": [
+    38.651,
+    251.55397927796983
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.7694071166947305
+   ],
+   "Ignite": [
+    0,
+    91.776054304889
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    12.166,
+    104.01873685061446
+   ],
+   "Pyroblast burn": [
+    0,
+    42.89542507853961
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    13.803,
+    42.58383974904546
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "pre",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 898.474805227382,
+  "go": 895.481163038945,
+  "error": 0.334305433994575,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    21.084,
+    142.1300847194572
+   ],
+   "Frostfire Bolt": [
+    40.072,
+    354.43893965024716
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.657684311627169
+   ],
+   "Ignite": [
+    0,
+    132.42253276426223
+   ],
+   "Major Mana Potion": [
+    1.713,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    13.569,
+    148.1033198249544
+   ],
+   "Pyroblast burn": [
+    0,
+    61.01985246336969
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    13.61,
+    55.70664133560191
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "bis",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 1031.6903560189257,
+  "go": 1030.6927887152592,
+  "error": 0.09678609519621073,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Evocation": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    20.967,
+    154.37546365182044
+   ],
+   "Frostfire Bolt": [
+    40.999,
+    403.77558821101815
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.803898282155652
+   ],
+   "Ignite": [
+    0,
+    160.53265101567666
+   ],
+   "Major Mana Potion": [
+    2,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    8.089439597719513
+   ],
+   "Pyroblast": [
+    14.436,
+    175.14810484449117
+   ],
+   "Pyroblast burn": [
+    0,
+    69.95150932317178
+   ],
+   "Scorch": [
+    10.98,
+    51.163402832884465
+   ],
+   "Soulrip Staff": [
+    0,
+    3.8101964919746125
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "ffb",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Orc",
+  "duration": 180,
+  "targets": 1,
+  "lua": 648.9913079461313,
+  "go": 648.8075263779123,
+  "error": 0.028326053682681263,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blood Fury": [
+    2,
+    0
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    18.973,
+    108.4901559783696
+   ],
+   "Frostfire Bolt": [
+    38.286,
+    255.6851275464376
+   ],
+   "Frostfire Bolt burn": [
+    0,
+    4.78481046728646
+   ],
+   "Ignite": [
+    0,
+    90.79456583749541
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    11.861,
+    103.65427192885593
+   ],
+   "Pyroblast burn": [
+    0,
+    43.285981788861235
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    13.388,
+    42.1588579250979
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "pre",
+  "state": "solo",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 518.1815925727951,
+  "go": 515.1951658473395,
+  "error": 0.5796690115567937,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    6.451,
+    18.314246916989
+   ],
+   "Arcane Missiles": [
+    4.139,
+    39.560425063104795
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    19.785,
+    115.60671915685491
+   ],
+   "Fireball": [
+    9.788,
+    79.86870382515927
+   ],
+   "Fireball burn": [
+    0,
+    3.801463918374262
+   ],
+   "Ignite": [
+    0,
+    51.94428406627568
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Pyroblast": [
+    9.92,
+    88.55975825108392
+   ],
+   "Pyroblast burn": [
+    0,
+    39.28277910420399
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    24.602,
+    81.09787997437881
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 736.5029511265051,
+  "go": 735.1614479105152,
+  "error": 0.1824773619186315,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.662,
+    25.037585462773734
+   ],
+   "Arcane Missiles": [
+    5.967,
+    57.40095809665213
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.732,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.389,
+    176.2934667516164
+   ],
+   "Fireball": [
+    17.569,
+    143.98737552757524
+   ],
+   "Fireball burn": [
+    0,
+    6.388518886214836
+   ],
+   "Ignite": [
+    0,
+    76.80466964698905
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.976,
+    0
+   ],
+   "Pyroblast": [
+    14.448,
+    133.14803410152055
+   ],
+   "Pyroblast burn": [
+    0,
+    56.72546483688814
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    17.652,
+    60.70970503148268
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "bis",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 833.6389554592347,
+  "go": 830.951949331832,
+  "error": 0.32336480220827024,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.574,
+    29.27142246950263
+   ],
+   "Arcane Missiles": [
+    5.844,
+    65.75763444191372
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.985,
+    0
+   ],
+   "Fire Blast": [
+    29.02,
+    189.34181673652006
+   ],
+   "Fireball": [
+    17.147,
+    156.4401328386305
+   ],
+   "Fireball burn": [
+    0,
+    6.54206551096934
+   ],
+   "Ignite": [
+    0,
+    88.42774452806542
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    9.902578613180571
+   ],
+   "Pyroblast": [
+    15.049,
+    153.84758868596728
+   ],
+   "Pyroblast burn": [
+    0,
+    64.64123282553281
+   ],
+   "Scorch": [
+    16.856,
+    64.87254076689571
+   ],
+   "Soulrip Staff": [
+    0,
+    4.577342691591379
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 45,
+  "targets": 1,
+  "lua": 786.5466081917192,
+  "go": 788.9658916833869,
+  "error": -0.30663980752142495,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    2,
+    22.988009570768327
+   ],
+   "Arcane Missiles": [
+    1.213,
+    44.70795481630425
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    0.996,
+    0
+   ],
+   "Fire Blast": [
+    7.817,
+    187.11016935535372
+   ],
+   "Fireball": [
+    3.203,
+    108.54675979176534
+   ],
+   "Fireball burn": [
+    0,
+    4.227754917823395
+   ],
+   "Ignite": [
+    0,
+    96.08718436497146
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    0.803,
+    0
+   ],
+   "Pyroblast": [
+    4.604,
+    164.77860930235562
+   ],
+   "Pyroblast burn": [
+    0,
+    60.129765899985706
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    7.429,
+    97.85059039008925
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 300,
+  "targets": 1,
+  "lua": 719.808171717415,
+  "go": 718.9787687861128,
+  "error": 0.11535847333885574,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    14.325,
+    24.70957206706116
+   ],
+   "Arcane Missiles": [
+    10.09,
+    58.555359281866174
+   ],
+   "Combustion": [
+    2,
+    0
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    46.178,
+    166.57817958170685
+   ],
+   "Fireball": [
+    28.019,
+    137.54164204327137
+   ],
+   "Fireball burn": [
+    0,
+    6.289471510376838
+   ],
+   "Ignite": [
+    0,
+    76.10500685156663
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2.987,
+    0
+   ],
+   "Pyroblast": [
+    22.487,
+    125.63892860668102
+   ],
+   "Pyroblast burn": [
+    0,
+    54.68148679142692
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    33.388,
+    69.68603022879721
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "weapon",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 748.6003446720907,
+  "go": 746.1100107963563,
+  "error": 0.3337756952324522,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.642,
+    27.334593787248888
+   ],
+   "Arcane Missiles": [
+    5.934,
+    62.30771518166071
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.746,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.347,
+    174.70278858732755
+   ],
+   "Fireball": [
+    17.465,
+    141.92162118590625
+   ],
+   "Fireball burn": [
+    0,
+    6.407637660765576
+   ],
+   "Ignite": [
+    0,
+    80.35916920905996
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.974,
+    0
+   ],
+   "Pyroblast": [
+    14.687,
+    134.32892215349253
+   ],
+   "Pyroblast burn": [
+    0,
+    56.82119647985351
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    17.631,
+    60.16074613198817
+   ],
+   "Soulrip Staff": [
+    0,
+    4.2387683909638225
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "no_trinket",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 724.1012689739641,
+  "go": 723.2835930238992,
+  "error": 0.11305053203907178,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.659,
+    24.508715842339118
+   ],
+   "Arcane Missiles": [
+    5.95,
+    56.193148109722884
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.73,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.366,
+    174.01709561676114
+   ],
+   "Fireball": [
+    17.539,
+    140.90485416627288
+   ],
+   "Fireball burn": [
+    0,
+    6.377218077752261
+   ],
+   "Ignite": [
+    0,
+    75.53851619287401
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.969,
+    0
+   ],
+   "Pyroblast": [
+    14.45,
+    131.30749665249456
+   ],
+   "Pyroblast burn": [
+    0,
+    55.465489708420286
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    17.745,
+    59.76834293220696
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "no_chest",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 693.3669881618594,
+  "go": 692.0613544076365,
+  "error": 0.18865867107120682,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.631,
+    23.578626856290086
+   ],
+   "Arcane Missiles": [
+    5.948,
+    54.2717641274501
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.835,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.291,
+    169.34323106958277
+   ],
+   "Fireball": [
+    17.391,
+    134.64144162794588
+   ],
+   "Fireball burn": [
+    0,
+    6.301242717426705
+   ],
+   "Ignite": [
+    0,
+    70.06381451427526
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.997,
+    0
+   ],
+   "Pyroblast": [
+    14.255,
+    124.98755043634948
+   ],
+   "Pyroblast burn": [
+    0,
+    52.86199051050742
+   ],
+   "Scorch": [
+    17.681,
+    57.31006681800117
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "no_ring",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 717.0576387914136,
+  "go": 715.8260664759975,
+  "error": 0.17204910146386698,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.644,
+    24.447514505920317
+   ],
+   "Arcane Missiles": [
+    5.965,
+    56.23102865860219
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.814,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.318,
+    172.632853594808
+   ],
+   "Fireball": [
+    17.361,
+    139.19209972832516
+   ],
+   "Fireball burn": [
+    0,
+    6.274618687900443
+   ],
+   "Ignite": [
+    0,
+    74.29487396583667
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.983,
+    0
+   ],
+   "Pyroblast": [
+    14.291,
+    129.00913435573668
+   ],
+   "Pyroblast burn": [
+    0,
+    54.95456224254213
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    17.873,
+    60.0260832144402
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "pre",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 943.7188846082807,
+  "go": 944.6521111917828,
+  "error": -0.09879050419150381,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.842,
+    31.91613893090571
+   ],
+   "Arcane Missiles": [
+    6.307,
+    75.48359972571438
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.109,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.931,
+    210.2772006649502
+   ],
+   "Fireball": [
+    18.241,
+    190.91252122907574
+   ],
+   "Fireball burn": [
+    0,
+    6.645538871490503
+   ],
+   "Ignite": [
+    0,
+    101.7559671347269
+   ],
+   "Major Mana Potion": [
+    1.013,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.972,
+    0
+   ],
+   "Pyroblast": [
+    14.888,
+    171.7353421149546
+   ],
+   "Pyroblast burn": [
+    0,
+    76.06107845897334
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    17.712,
+    78.93278757042307
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "bis",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 1051.9407376890651,
+  "go": 1051.3988644907386,
+  "error": 0.051538309258969406,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.746,
+    36.550756430753474
+   ],
+   "Arcane Missiles": [
+    6.107,
+    84.26953902385651
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.548,
+    0
+   ],
+   "Fire Blast": [
+    29.476,
+    224.57716598716038
+   ],
+   "Fireball": [
+    17.816,
+    205.57337113149975
+   ],
+   "Fireball burn": [
+    0,
+    6.838562763597529
+   ],
+   "Ignite": [
+    0,
+    115.841488855225
+   ],
+   "Major Mana Potion": [
+    1.141,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    10.067896356856123
+   ],
+   "Pyroblast": [
+    15.446,
+    196.03873249037065
+   ],
+   "Pyroblast burn": [
+    0,
+    85.73231266220094
+   ],
+   "Scorch": [
+    16.634,
+    81.63406372482095
+   ],
+   "Soulrip Staff": [
+    0,
+    4.8122431115008855
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "fire",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Undead",
+  "duration": 180,
+  "targets": 1,
+  "lua": 736.2810279379001,
+  "go": 735.7307456210256,
+  "error": 0.07479398137835158,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Arcane Blast": [
+    8.654,
+    24.902409104090733
+   ],
+   "Arcane Missiles": [
+    5.973,
+    57.27279814943289
+   ],
+   "Combustion": [
+    1,
+    0
+   ],
+   "Evocation": [
+    0.805,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Fire Blast": [
+    29.325,
+    174.9998140964913
+   ],
+   "Fireball": [
+    17.443,
+    142.12306890956103
+   ],
+   "Fireball burn": [
+    0,
+    6.320869963104926
+   ],
+   "Ignite": [
+    0,
+    73.73833253893523
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.981,
+    0
+   ],
+   "Pyroblast": [
+    14.289,
+    131.0742232555647
+   ],
+   "Pyroblast burn": [
+    0,
+    56.095098195192406
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Scorch": [
+    17.658,
+    60.39507763454514
+   ],
+   "Touch of the Grave": [
+    0,
+    9.35881298955403
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "pre",
+  "state": "solo",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 467.7668186491183,
+  "go": 465.6397297815275,
+  "error": 0.4568100038604639,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    7.509,
+    112.22065688265833
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    0.99,
+    0
+   ],
+   "Frostbolt": [
+    42.484,
+    317.89072767331953
+   ],
+   "Ice Barrier": [
+    2.49,
+    0
+   ],
+   "Ice Lance": [
+    3.591,
+    37.582807083668214
+   ],
+   "Mana gem": [
+    1.574,
+    0
+   ],
+   "Robe of the Archmage": [
+    0.998,
+    0
+   ],
+   "Weakness Analyzer": [
+    0.998,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 695.5822150386617,
+  "go": 695.1031555610471,
+  "error": 0.0689191918900045,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.802,
+    181.54530862527344
+   ],
+   "Evocation": [
+    0.996,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    57.617,
+    454.6740951467048
+   ],
+   "Ice Barrier": [
+    3.975,
+    0
+   ],
+   "Ice Lance": [
+    5.51,
+    59.3863457683783
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.809,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "bis",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 780.55709300056,
+  "go": 779.9439780360631,
+  "error": 0.07861012864549544,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.94,
+    199.75380955203178
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    57.467,
+    497.9270308610552
+   ],
+   "Ice Barrier": [
+    3.942,
+    0
+   ],
+   "Ice Lance": [
+    6.735,
+    75.42987762223332
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.922,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    7.4617951278892045
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 45,
+  "targets": 1,
+  "lua": 741.1768507817563,
+  "go": 740.110284127229,
+  "error": 0.14410915202793806,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    2.945,
+    181.54378960888567
+   ],
+   "Eye of the Beast": [
+    0.546,
+    0
+   ],
+   "Frostbolt": [
+    15.841,
+    497.9441238204105
+   ],
+   "Ice Barrier": [
+    1,
+    0
+   ],
+   "Ice Lance": [
+    1.425,
+    61.2245372863745
+   ],
+   "Mana Tide Totem": [
+    0.81,
+    0
+   ],
+   "Mana gem": [
+    0.849,
+    0
+   ],
+   "Robe of the Archmage": [
+    0.95,
+    0
+   ],
+   "Weakness Analyzer": [
+    0.95,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 300,
+  "targets": 1,
+  "lua": 629.2419922418801,
+  "go": 630.0929222059455,
+  "error": -0.13504832923472154,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    17.012,
+    156.10396100270873
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    89.946,
+    421.73036624270577
+   ],
+   "Ice Barrier": [
+    4.84,
+    0
+   ],
+   "Ice Lance": [
+    8.036,
+    51.38260808629281
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2.502,
+    0
+   ],
+   "Robe of the Archmage": [
+    1.02,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "weapon",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 687.9006706012268,
+  "go": 686.7852508794306,
+  "error": 0.16241171754458605,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.698,
+    177.8972027357111
+   ],
+   "Evocation": [
+    0.998,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    57.728,
+    448.7582758342686
+   ],
+   "Ice Barrier": [
+    3.972,
+    0
+   ],
+   "Ice Lance": [
+    5.42,
+    57.63241438494055
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.8,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Soulrip Staff": [
+    0,
+    3.639773247207646
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "no_trinket",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 683.2059514647751,
+  "go": 682.7609808751421,
+  "error": 0.06517223480795309,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.802,
+    178.6404517595513
+   ],
+   "Evocation": [
+    0.996,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    57.617,
+    445.8849950873289
+   ],
+   "Ice Barrier": [
+    3.975,
+    0
+   ],
+   "Ice Lance": [
+    5.51,
+    58.70490346643263
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.809,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "no_chest",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 658.8463301850965,
+  "go": 658.066101400377,
+  "error": 0.1185638924507959,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.824,
+    173.26691622923107
+   ],
+   "Evocation": [
+    0.999,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    57.644,
+    428.4955141231511
+   ],
+   "Ice Barrier": [
+    3.915,
+    0
+   ],
+   "Ice Lance": [
+    5.48,
+    57.1109054021565
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.882,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "no_ring",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 680.1702935539373,
+  "go": 680.4735472990146,
+  "error": -0.044565104151517154,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.719,
+    177.17636527945254
+   ],
+   "Evocation": [
+    0.998,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    57.717,
+    445.572585830305
+   ],
+   "Ice Barrier": [
+    3.966,
+    0
+   ],
+   "Ice Lance": [
+    5.411,
+    57.444825419351204
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.802,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "pre",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 905.992829280446,
+  "go": 905.4643819384441,
+  "error": 0.05836202423230574,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.126,
+    231.50475696327743
+   ],
+   "Evocation": [
+    0.51,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    59.245,
+    603.0541023439746
+   ],
+   "Ice Barrier": [
+    3.93,
+    0
+   ],
+   "Ice Lance": [
+    5.767,
+    71.4312352505739
+   ],
+   "Major Mana Potion": [
+    1.056,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.74,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "bis",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 991.552060871859,
+  "go": 990.0324715123846,
+  "error": 0.1534888403360135,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.084,
+    249.0845381086571
+   ],
+   "Evocation": [
+    0.838,
+    0
+   ],
+   "Frostbolt": [
+    58.162,
+    644.891823309799
+   ],
+   "Ice Barrier": [
+    3.908,
+    0
+   ],
+   "Ice Lance": [
+    7.014,
+    89.81028017261895
+   ],
+   "Major Mana Potion": [
+    1.033,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.863,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    7.698765268844386
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Troll",
+  "duration": 180,
+  "targets": 1,
+  "lua": 695.9889081159954,
+  "go": 695.0556912336287,
+  "error": 0.13426505158318225,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Berserking": [
+    1.013,
+    0
+   ],
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.904,
+    181.7062910012008
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    58.161,
+    454.9144979720848
+   ],
+   "Ice Barrier": [
+    3.96,
+    0
+   ],
+   "Ice Lance": [
+    5.524,
+    59.38658054086878
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.837,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "pre",
+  "state": "solo",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 501.9599221921205,
+  "go": 501.95057147333443,
+  "error": 0.0018628764100414585,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    8.013,
+    120.01821809330107
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    0.996,
+    0
+   ],
+   "Frostbolt": [
+    45.574,
+    342.5493484541682
+   ],
+   "Ice Barrier": [
+    2.772,
+    0
+   ],
+   "Ice Lance": [
+    3.969,
+    39.26290410824181
+   ],
+   "Mana gem": [
+    1.627,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 709.5498116879719,
+  "go": 712.2776234082944,
+  "error": -0.3829702956650194,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.095,
+    185.37732578709156
+   ],
+   "Evocation": [
+    0.529,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    59.171,
+    467.3193063792331
+   ],
+   "Ice Barrier": [
+    3.937,
+    0
+   ],
+   "Ice Lance": [
+    5.637,
+    56.82598980638139
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.687,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "bis",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 786.5814147065462,
+  "go": 788.4295651262981,
+  "error": -0.23440907108245312,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.071,
+    200.85345431050754
+   ],
+   "Evocation": [
+    0.793,
+    0
+   ],
+   "Frostbolt": [
+    58.268,
+    505.799706672673
+   ],
+   "Ice Barrier": [
+    3.924,
+    0
+   ],
+   "Ice Lance": [
+    6.908,
+    72.3543421716823
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.801,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    7.5467823441441295
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 45,
+  "targets": 1,
+  "lua": 735.9869660349113,
+  "go": 737.3547641871621,
+  "error": -0.18550068687201993,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    2.935,
+    180.11694594876923
+   ],
+   "Eye of the Beast": [
+    0.535,
+    0
+   ],
+   "Frostbolt": [
+    15.882,
+    500.36663107311114
+   ],
+   "Ice Barrier": [
+    1,
+    0
+   ],
+   "Ice Lance": [
+    1.371,
+    54.96910518181631
+   ],
+   "Mana Tide Totem": [
+    0.822,
+    0
+   ],
+   "Mana gem": [
+    0.704,
+    0
+   ],
+   "Robe of the Archmage": [
+    0.941,
+    0
+   ],
+   "Weakness Analyzer": [
+    0.941,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Human",
+  "duration": 300,
+  "targets": 1,
+  "lua": 702.0252550866727,
+  "go": 701.4933389747422,
+  "error": 0.07582625270654564,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    19.88,
+    183.59179584649925
+   ],
+   "Evocation": [
+    1,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    97.113,
+    460.70486741758447
+   ],
+   "Ice Barrier": [
+    5.722,
+    0
+   ],
+   "Ice Lance": [
+    9.483,
+    57.745761663728956
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    2.524,
+    0
+   ],
+   "Robe of the Archmage": [
+    1.012,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "weapon",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 699.3639197170822,
+  "go": 700.9916395192201,
+  "error": -0.23220245583160937,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.98,
+    180.98861135781598
+   ],
+   "Evocation": [
+    0.591,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    59.093,
+    459.47215581686504
+   ],
+   "Ice Barrier": [
+    3.925,
+    0
+   ],
+   "Ice Lance": [
+    5.565,
+    55.252637645085954
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.68,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Soulrip Staff": [
+    0,
+    3.61838888348023
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "no_trinket",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 696.932600985648,
+  "go": 699.6000680425586,
+  "error": -0.3812845622462535,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.095,
+    182.37765564524568
+   ],
+   "Evocation": [
+    0.529,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    59.171,
+    458.3220938398141
+   ],
+   "Ice Barrier": [
+    3.937,
+    0
+   ],
+   "Ice Lance": [
+    5.637,
+    56.206708834407586
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.687,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "no_chest",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 665.8233467570262,
+  "go": 667.6756376422469,
+  "error": -0.27742376399438884,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.962,
+    174.6155591689421
+   ],
+   "Evocation": [
+    0.718,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    58.633,
+    436.78069616997897
+   ],
+   "Ice Barrier": [
+    3.927,
+    0
+   ],
+   "Ice Lance": [
+    5.583,
+    54.392025821205586
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.778,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "no_ring",
+  "state": "raid",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 690.5234500231096,
+  "go": 693.662050474623,
+  "error": -0.4524682371431332,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    11.955,
+    179.8764523562762
+   ],
+   "Evocation": [
+    0.641,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    58.966,
+    455.4368671867046
+   ],
+   "Ice Barrier": [
+    3.921,
+    0
+   ],
+   "Ice Lance": [
+    5.566,
+    55.185660654503806
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.675,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "pre",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 914.937439335027,
+  "go": 918.3111025434426,
+  "error": -0.3673769378450986,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.377,
+    234.54530289786564
+   ],
+   "Evocation": [
+    0.015,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    60.271,
+    612.5435246104547
+   ],
+   "Ice Barrier": [
+    3.997,
+    0
+   ],
+   "Ice Lance": [
+    5.803,
+    67.89844966055557
+   ],
+   "Major Mana Potion": [
+    1.015,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.71,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "bis",
+  "state": "full",
+  "race": "Human",
+  "duration": 180,
+  "targets": 1,
+  "lua": 1016.4117770638755,
+  "go": 1019.7225161939208,
+  "error": -0.3246705919961901,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.559,
+    256.9389202883873
+   ],
+   "Evocation": [
+    0.026,
+    0
+   ],
+   "Frostbolt": [
+    60.019,
+    664.7054985527536
+   ],
+   "Ice Barrier": [
+    3.991,
+    0
+   ],
+   "Ice Lance": [
+    7.185,
+    86.89657424014942
+   ],
+   "Major Mana Potion": [
+    1.02,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.871,
+    0
+   ],
+   "Prism of Duality": [
+    0,
+    7.903836949757047
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ },
+ {
+  "token": "MAGE",
+  "name": "frost_med",
+  "gear": "pre",
+  "state": "raid",
+  "race": "Gnome",
+  "duration": 180,
+  "targets": 1,
+  "lua": 710.5873589756288,
+  "go": 713.3346373774389,
+  "error": -0.38513178217594035,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "a7ab36f97602f194a3e91378d6ad7e82f8ed7527",
+  "actions": {
+   "Blink": [
+    1,
+    0
+   ],
+   "Cold Snap": [
+    1,
+    0
+   ],
+   "Cone of Cold": [
+    12.092,
+    186.1629260863893
+   ],
+   "Eureka!": [
+    1.881,
+    0
+   ],
+   "Evocation": [
+    0.558,
+    0
+   ],
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Frostbolt": [
+    59.091,
+    466.67966033567603
+   ],
+   "Ice Barrier": [
+    3.931,
+    0
+   ],
+   "Ice Lance": [
+    5.623,
+    57.715780673976646
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Mana gem": [
+    1.695,
+    0
+   ],
+   "Robe of the Archmage": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ]
+  }
+ }
+]

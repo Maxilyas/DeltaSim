@@ -39,6 +39,19 @@ Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur v
 - L’ordre suit les règles des arbres : l’arbre principal d’abord, de haut en bas, chaque étape étant un arbre permis. **L’ordre est une proposition, il n’est pas mesuré**, et la fenêtre l’écrit.
 - Rien n’est placé en jeu. Des talents remis à zéro repartent du premier point. Des talents illisibles donnent la destination entière, sans prochain point. Un code qui ne va plus dans les arbres n’est plus une destination.
 
+## Quelles pièces proposer
+
+Aucun nombre ne résume une pièce avant le niveau 60 : la page montre ses écarts, statistique par statistique. Il faut pourtant choisir lesquelles montrer, et dans quel ordre. `W.balance` (`Path.lua`) pèse ce qui monte et ce qui descend. Ce poids trie et filtre, il ne s’affiche jamais.
+
+- **Une petite table par classe et par rôle** (`basis`) : Force, Agilité, puissance d’attaque, dégâts de l’arme, dégâts des sorts, soins. Ces rapports ne dépendent pas du niveau. Un point de pourcentage, lui, vaut un centième de ce que le personnage fait déjà : son poids suit le niveau. Les poids de raid de WoWSims donnaient à un Paladin de niveau 39 des casques de toucher et de tissu.
+- **Un compromis est proposé** quand ce qu’il apporte vaut au moins 1,25 fois ce qu’il coûte. Avant la 0.27, une pièce qui perdait une seule statistique était écartée : ce Paladin lisait « Rien de mieux » pour la moitié de ses emplacements. Les dégâts des sorts et du Sacré comptent pour lui : ses sceaux et ses jugements sont des sorts.
+- **Un écart trop petit** n’est pas un but : un dixième de ce que vaut la pièce portée, un vingtième pour une arme.
+- **Les pièces des cinq niveaux suivants** ont leur propre colonne, « Plus tard », deux au plus, et ne sont jamais choisies d’office. L’Atelier s’ouvre sur « Mon niveau ».
+- **Un monstre rare vit dans une région.** Le niveau où elle commence se lit dans ce que donnent ses quêtes et ses monstres : le premier quart des niveaux d’objet, moins cinq. Sur trente-six régions connues, l’écart moyen est de 1,6 niveau, le pire de 7. Une épaulière de niveau 30 portée par un monstre des Maleterres n’est donc pas proposée au niveau 39.
+- **Sans source connue**, une pièce qui se lie quand elle est équipée se vend à l’hôtel des ventes : 2 595 pièces l’annoncent au lieu de « Source inconnue ».
+
+`tests/progression.py` rejoue ce Paladin (`paladin`) et refait chaque compromis avec des poids écrits à part.
+
 ## Au niveau 60, dès le niveau 50
 
 Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50, l’infobulle ajoute une ligne : « Au niveau 60 : +14 DPS, à 5 près ».

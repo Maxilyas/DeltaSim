@@ -48,7 +48,7 @@ local function models()
  end
  local live=S.live
  if live and next(live.talents or {}) and not live.unreadable and M.validTalents(live.talents) then model(T("talent.mine"),C.TalentString(live.talents),live.talents) end
- for _,b in ipairs(H.builds()) do model(b.name,b.code,b.talents,b.options) end
+ for _,b in ipairs(H.builds(true)) do model(b.name,b.code,b.talents,b.options) end
  return list
 end
 -- What the same character would do as another people. The class decides which ones exist.
@@ -133,9 +133,8 @@ local function tree(ui,j,tr,x,y,w,h)
   local row=R.by and R.by[v.key]
   local value=row and row.value
   if row and not row.error and not B.blocked then
-   local text=value and (math.abs(value.delta)<.05 and "=" or W.number(value.delta)) or "…"
-   local face=B.face(value)
-   F.text(ui,p[1]-10,p[2]+ICON,ICON+20,15,text,value and value.n>=B.firm and math.abs(value.delta)>=.05 and F.tone[face] or F.dim,12,"CENTER")
+   local text,shade=W.note(value)
+   F.text(ui,p[1]-10,p[2]+ICON,ICON+20,15,text,shade,12,"CENTER")
   end
   local name=label(v)
   local need=DeltaSimPrereqs[v.key]
@@ -392,7 +391,7 @@ local function best(ui,X,Y,w,h)
  local t=a.talents
  F.text(ui,x+broad-124,top+50,110,20,H.split(t),F.ink,12,"RIGHT")
  local why,close,most=S.verdict.because(a),nil,0
- for _,b in ipairs(H.builds()) do local n=MAX-Q.moved(b.talents,t);if n>most then close,most=b,n end end
+ for _,b in ipairs(H.builds(true)) do local n=MAX-Q.moved(b.talents,t);if n>most then close,most=b,n end end
  ui.hit(x+10,top+6,broad-20,66,nil,T("seek.about")..(why and "\n"..why or "")..(close and "\n"..T("seek.close",close.name,most,MAX) or "").."\n"..C.TalentString(t))
  answer(ui,a,x,top+78,broad,Y+h-54)
  -- What the two colours of the list mean, where there is room for it.

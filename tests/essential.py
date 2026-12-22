@@ -57,15 +57,21 @@ assert(Z.step==1 and E.page==1 and DeltaSimDB.tour)
             for step in range(1,6):
                 vm.execute('''
 S.Draw();assert(Z.step==%d)
-local n=0
-for _,c in pairs(S.layout()) do if c.k=="hit" then n=n+1;assert(c.tip=="Passer" or c.tip=="Retour" or c.tip=="Suivant" or c.tip=="C’est parti",c.tip) end;assert(c.k~="input") end
-assert(n==(%d==1 and 2 or 3))'''%(step,step))
+for _,c in pairs(S.layout()) do assert(c.k~="hit" and c.k~="input") end
+-- The words have a window of their own: same size, same place, and "Suivant" under the same point at every step.
+local by,n={},0
+for _,c in pairs(Z.words()) do if c.k=="hit" then n=n+1;by[c.tip]=c;assert(c.x>=0 and c.y>=0 and c.x+c.w<=Z.size[1] and c.y+c.h<=Z.size[2]) end end
+assert(n==(%d==1 and 2 or %d==5 and 2 or 3))
+local on=by[%d<5 and "Suivant" or "C’est parti"]
+where=where or on.x..","..on.y;assert(on.x..","..on.y==where and (by["Passer"]~=nil)==(%d<5) and S.tourFrame:IsShown())
+function answer(label) for _,c in pairs(Z.words()) do if c.k=="hit" and c.tip==label then c.fn("LeftButton");S.Draw();return end end;error(label) end'''%(step,step,step,step,step))
+                ui.draw(None,"visite-mots",strict=True,commands=[c for c in vm.eval("DeltaSim.tour.words()").values()],dims=tuple(vm.eval("DeltaSim.tour.size").values()),scale=2,dry=True)
                 ui.draw(None,"visite",strict=True,commands=display.checked_layout(vm,"tour"),dims=tuple(ui.s.extent()),scale=2,dry=True)
-                if step==3:vm.execute('press("Retour");assert(Z.step==2);press("Suivant")')
-                vm.execute('press("%s")'%("Suivant" if step<5 else "C’est parti"))
-            vm.execute("assert(not Z.step and not DeltaSimDB.tour and E.page==1);S.frame:Hide();SlashCmdList.DELTASIM('');assert(not Z.step)")
+                if step==3:vm.execute('answer("Retour");assert(Z.step==2);answer("Suivant")')
+                vm.execute('answer("%s")'%("Suivant" if step<5 else "C’est parti"))
+            vm.execute("assert(not Z.step and not DeltaSimDB.tour and E.page==1 and not S.tourFrame:IsShown());S.frame:Hide();SlashCmdList.DELTASIM('');assert(not Z.step)")
             # From the settings, then left in the middle.
-            vm.execute('''E.navigate(4);E.settings=3;S.Draw();press("Revoir");assert(Z.step==1);press("Suivant");press("Passer");assert(not Z.step)''')
+            vm.execute('''E.navigate(4);E.settings=3;S.Draw();press("Revoir");assert(Z.step==1);S.frame:Hide();S.paintTour();assert(not S.tourFrame:IsShown());S.open();assert(S.tourFrame:IsShown());answer("Suivant");answer("Passer");assert(not Z.step)''')
     old=display.session(saved="{displayDefault='expert',lootAuto=true,sanctuary='told'}",first=True)
     old.globals().mockTour=True
     old.execute(display.ROGUE_LOGIN+'''SlashCmdList.DELTASIM("");assert(not DeltaSim.tour.step and not DeltaSimDB.tour and DeltaSimDB.window==24 and not DeltaSimDB.displayDefault)
@@ -73,13 +79,41 @@ local n=0;for _,line in ipairs(printed) do if line:find("une seule fenêtre",1,t
 SlashCmdList.DELTASIM("");SlashCmdList.DELTASIM("");n=0;for _,line in ipairs(printed) do if line:find("une seule fenêtre",1,true) then n=n+1 end end;assert(n==1)''')
     print("Tour: five steps, alone on the page, once, again from the settings; an older player gets one line OK")
 
+def estimates():
+    """A piece that waits for its fights shows its estimate in grey: no sign, no count, no gain announced."""
+    vm=display.session(first=True)
+    # The window opens at once: no fight was played yet.
+    vm.execute(display.ROGUE_LOGIN.replace("mockDrain(60000)","for i=1,3 do advance() end"),name="login")
+    vm.execute('''
+local S=DeltaSim;local E,V=S.essential,S.verdict
+SlashCmdList.DELTASIM("");S.stop();S.Draw()
+local model=S.essentialModel
+local waiting=0
+function S.essentialModel(...)
+ local v=model(...)
+ waiting=0
+ for _,e in ipairs(v.items or {}) do for _,r in ipairs(e.rows or {}) do if not r.delta and not r.view then r.guess={delta=12.34,margin=9};waiting=waiting+1 end end end
+ return v
+end
+S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+local v=S.essentialModel();assert(waiting>0 and #v.hold.gains==0 and not v.sub:find("sont mieux",1,true),v.sub)
+local grey,sign=0
+for _,c in ipairs(S.layout()) do
+ if c.k=="label" and c.text:find("^≈ ?%+12") then grey=grey+1;assert(c.color~="3FE04A" and c.color~="FFFFFF",c.color) end
+end
+assert(grey>1 and seen(S.texts["answer.guess"]) and seen(S.texts["answer.guessNote"]:match("^[^:]+:")),grey)
+''')
+    print("Estimates: grey, beside a piece that waits, and nothing else says it is better OK")
+
 def advice():
     """Bags without anything to compare: the page names the most useful thing to look for, or what to do."""
     import goals
-    vm=goals.rogue()
+    # The search ran before the window: the advice waits for nothing. Without that, the page says that it is looking.
+    vm=goals.rogue();vm.execute('login();SlashCmdList.DELTASIM("");S.Draw();local v=S.essentialModel();assert(#v.items==1 and v.items[1].free and v.advice)')
+    vm=goals.rogue(goals=False)
     vm.execute('''
-login();SlashCmdList.DELTASIM("");S.Draw()
-local v=S.essentialModel();assert(#v.items==0 and v.hint and not v.advice)
+login();DeltaSimDB.goalsAuto=nil;SlashCmdList.DELTASIM("");S.Draw()
+local v=S.essentialModel();assert(#v.items==1 and v.items[1].free and v.hint and not v.advice)
 search();for i=1,5 do advance() end;S.Draw();v=S.essentialModel()
 local w=assert(G.weakest())
 assert(v.advice and v.advice.slot==w.slot and v.advice.id==w.row.item.id and v.advice.amount==G.amount(w) and v.weak==w.slot)
@@ -155,6 +189,87 @@ function GetCursorInfo() return "money",12 end;f.scripts.OnReceiveDrag(f);f.scri
 ''')
     print("Drop: from the bags, on a button, in the workshop, not a piece OK")
 
+def free():
+    """What the character can do without a new piece. Its fights come last, with the window closed, and nothing is told
+    before the gain is beyond its margin. The numbers are those of a direct simulation of both outfits."""
+    LOGIN='''
+ids={};for id,p in pairs(DeltaSimData.poisonEnchants) do ids[p.kind..p.rank]=id end
+C_PaperDollInfo=C_PaperDollInfo or {}
+C_PaperDollInfo.GetTemporaryEnchantmentInfo=function(slot) local id=ids[slot==16 and mh or slot==17 and oh or ""];return id and {enchantID=id} or {} end
+'''
+    READY='''
+S,M,E,W,K=DeltaSim,DeltaSimProfiles,DeltaSim.essential,DeltaSim.workshop,DeltaSim.tips
+DeltaSimDB.goalsAuto=true
+function rest() S.worth.wake();mockDrain(400000);assert(not S.worth.lastError and not S.worth.awake and not S.lastDrawError,S.worth.lastError or S.lastDrawError) end
+function row(key) for _,e in ipairs(K.rows()) do if e.key=="tip/"..key then return e end end end
+'''
+    vm=display.session("ROGUE",first=True)
+    vm.globals().mockGoals=True
+    vm.execute('mh,oh="DP5","DP5"'+LOGIN+display.ROGUE_LOGIN+READY+'''
+assert(not S.frame);rest()
+-- The same poison on both blades: another pair is better, and the page says which one.
+local e=assert(row("poison"),"no advice for two Deadly Poisons")
+local r=e.focus
+assert(S.verdict.answer(r)=="up" and r.samples==K.firm and r.delta>r.margin and r.delta>=K.least and #K.rows()<=3)
+local base=S.loot.baseline();base.poisons={mh={kind="DP",rank=5},oh={kind="DP",rank=5}}
+local other=M.copy(base);e.apply(other)
+assert(not S.same(other.poisons,base.poisons))
+local a,b=DeltaSimEngine.Run(M.build(base,DeltaSimDB),r.samples,S.seed),DeltaSimEngine.Run(M.build(other,DeltaSimDB),r.samples,S.seed)
+local delta,margin=S.pairedDiff(a.samples,b.samples,r.samples)
+assert(math.abs(delta-r.delta)<1e-9 and math.abs(margin-r.margin)<1e-9,"not the numbers of a direct simulation")
+-- It stands above the bags, and the piece that was read at first stays the one that is read.
+SlashCmdList.DELTASIM("");rest();E.navigate(1);S.Draw()
+local v=S.essentialModel()
+assert(v.items[1].free and not v.selected.free and seen("Sans nouvelle pièce")==S.native.tone.up)
+press(e.name);v=S.essentialModel();assert(v.selected.key==e.key and seen("Ce serait mieux") and seen("Aujourd’hui"))
+display=S.layout()
+-- Tried like a piece: the sheet changes, nothing of the character does, and one click goes back.
+press("Essayer sans l’équiper");mockDrain(60000)
+assert(S.same(S.sheet.poisons,other.poisons) and S.live.poisons.mh.rank==5 and S.live.poisons.oh.kind=="DP")
+W.undo();mockDrain(60000)
+press("Voir dans l’atelier");assert(E.page==5 and W.room=="pieces" and W.rooms.pieces.aspect=="poison")
+-- A click on a piece leaves the advice.
+E.navigate(1);press(S.loot.bags[1].name);assert(not S.essentialModel().selected.free)
+-- Without an enchant, or with a talent point left: a door, no number.
+local bare=row("bare");assert(bare and not bare.focus and bare.go);E.tip="tip/bare";S.Draw();press("Voir")
+assert(W.rooms.pieces.aspect=="enchant" and not S.live.ench[W.rooms.pieces.slot] and not S.lastDrawError)
+-- No poison on either blade: they last half an hour, nothing is said.
+mh,oh=nil,nil;S.read();assert(not S.live.poisons.mh and not row("poison"));rest();assert(not row("poison"))
+-- The best pair is on: nothing to say either.
+mh,oh=other.poisons.mh.kind..other.poisons.mh.rank,other.poisons.oh.kind..other.poisons.oh.rank;S.read();rest();assert(not row("poison"))
+-- One hand only.
+oh=nil;S.read();rest();e=row("poison");assert(e and not e.now[2].id and e.after[2].id)
+S.Draw();assert(not S.lastDrawError)
+saved=mockSaved and mockSaved() or nil
+''')
+    display.checked_layout(vm,"free")
+    # Both weapons the wrong way round, and a switch that stops everything.
+    vm=display.session("ROGUE",first=True)
+    vm.globals().mockGoals=True
+    vm.execute('''
+local p=DeltaSimPresets[3]
+local a,b=p.gear[16],p.gear[17]
+-- A slow blade in the off hand, a fast one in the main hand.
+local slow,fast
+for id,i in pairs(DeltaSimCatalog.items) do
+ if i.low and not i.leveling and not i.ranged and i.wt=="Sword" and DeltaSimProfiles.fits(i,16) and DeltaSimProfiles.fits(i,17) then
+  local dps=(i.low+i.high)/2/i.speed
+  if i.speed>=2.6 and (not slow or dps>slow.dps) then slow={id=id,dps=dps} end
+  if i.speed<=1.8 and (not fast or dps<fast.dps) and i.q>=3 then fast={id=id,dps=dps} end
+ end
+end
+p.gear[16],p.gear[17]=fast.id,slow.id;p.ench[16],p.ench[17]=1900,1900
+'''+display.ROGUE_LOGIN.replace("d.durationVariation=0","d.durationVariation=0;d.goalsAuto=false")+READY.replace("DeltaSimDB.goalsAuto=true","")+'''
+S.worth.wake();mockDrain(60000);assert(not row("hands") and not (S.worth.record() or {}).tips,"switched off")
+DeltaSimDB.goalsAuto=true;rest()
+local e=assert(row("hands"),"no advice for a fast blade in the main hand")
+assert(e.now[1].id==S.live.gear[16] and e.after[1].id==S.live.gear[17] and e.focus.delta>e.focus.margin)
+SlashCmdList.DELTASIM("");rest();E.navigate(1);press(e.name);press("Essayer sans l’équiper");mockDrain(60000)
+assert(S.sheet.gear[16]==S.live.gear[17] and S.sheet.gear[17]==S.live.gear[16] and S.sheet.ench[16]==S.live.ench[17])
+assert(S.same(S.sheet.poisons,S.loot.baseline().poisons),"a poison belongs to the hand")
+''')
+    print("Free advice: poisons, weapons swapped, enchants missing, same numbers as a direct simulation, tried and undone OK")
+
 def small_screen():
     """The native tooltips of both pieces, at a reduced scale, beside a real pooled click region."""
     vm=display.session(first=True)
@@ -171,7 +286,7 @@ function CreateFrame(kind,id,...)
  function tip:SetOwner(b)self.owner=b end
  function tip:SetScale(n)self.scale=n end
  function tip:ClearAllPoints()end
- function tip:SetPoint(a,relative)self.anchor=relative end
+ function tip:SetPoint(a,relative,_,x,y)self.anchor,self.corner,self.x,self.y=relative,a,x,y end
  function tip:GetWidth()return 298 end
  function tip:GetHeight()return 374 end
  function tip:ClearLines()self.slot=nil;self.link=nil end
@@ -196,6 +311,19 @@ frame.scripts.OnEnter(frame)
 local a,b=DeltaSimPreviewTooltip,DeltaSimWornTooltip
 assert(a.shown and b.shown and a.link==pick.link and b.slot==pick.focus.slot)
 frame.scripts.OnLeave(frame);assert(not a.shown and not b.shown)
+assert(a.anchor==frame,"no room beside the page: beside the button")
+-- With room on the left, over the character, both tooltips leave the page alone and stand at the height of the button.
+function UIParent:GetWidth()return 1400 end
+function S.frame:GetLeft()return 900 end
+function S.frame:GetRight()return 1500 end
+function S.frame:GetEffectiveScale()return self.scale end
+function frame:GetTop()return 500 end
+frame.scripts.OnEnter(frame)
+assert(a.anchor==UIParent and a.corner=="TOPRIGHT" and b.anchor==a and math.abs(a.x-((900+S.paneX)*S.frame.scale-6))<1e-6 and math.abs(a.y-500*S.frame.scale)<1e-6)
+frame.scripts.OnLeave(frame)
+-- A button whose tooltip would only repeat its label stays silent, and still knows the mouse.
+local quiet;for _,f in ipairs(mockFrames) do if f.kind=="Button" and f.shown and f.echo and not f.itemID then quiet=f end end
+assert(quiet);GameTooltip.shown=false;quiet.scripts.OnEnter(quiet);assert(not GameTooltip.shown and not S.hovered());quiet.scripts.OnLeave(quiet)
 -- Every page and room takes the same place.
 local w,h=S.extent()
 for _,cmd in ipairs({"atelier","boss","combat","reglages","sacs"}) do SlashCmdList.DELTASIM(cmd);S.stop();local a,b=S.extent();assert(a==w and b==h and S.frame.scale<.8 and not S.lastDrawError,cmd) end
@@ -204,5 +332,5 @@ for _,cmd in ipairs({"atelier","boss","combat","reglages","sacs"}) do SlashCmdLi
 
 if __name__=="__main__":
     import parallel
-    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("drop",()),("small_screen",())])
+    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("drop",()),("free",()),("estimates",()),("small_screen",())])
     print("Main window against its numbers OK")

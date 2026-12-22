@@ -39,7 +39,6 @@ local function owned()
  end
  return list
 end
-local function wornLevel(slot) return (db.items[S.live.gear[slot]] or {}).ilvl or 0 end
 -- A worn piece of the same weapon or armor type proves the type is learned. Otherwise a plain
 -- "no" from the client is enough to stay silent, never to call the piece unusable.
 local function allowed(item,slot)
@@ -61,7 +60,8 @@ local function reading(entry,base,before,pause)
     if row.direction=="gain" and (row.open~="guard" or not base.gear[slot]) then kind="gain"
     elseif S.path.useful(row,slot) then kind="trade" end
    end
-   local gap=(item.info.ilvl or 0)-wornLevel(slot)
+   local up,down=S.path.balance(row.list)
+   local gap=up-down
    if kind and (not best or kind=="gain" and best.kind=="trade" or kind==best.kind and gap>best.gap) then
     best={kind=kind,row=row,slot=slot,gap=gap,list=row.list,plain=row.plain}
    end

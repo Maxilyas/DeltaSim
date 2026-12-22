@@ -535,6 +535,8 @@ function walk(token,level,mode,parts)
   mockEvent("PLAYER_ENTERING_WORLD");settle();said("login")
   if level==60 and S.sheet.needsTalents and token~="ROGUE" then S.replace(DeltaSimProfiles.preset(1,true,S.sheet.race)) end
   if mode=="EP" and not S.ep then S.toggleMode(true) end
+  -- A role that the engine of the class leaves out: "holy", "tank".
+  if S.roles.list and S.roles.find(mode) then S.roles.choose(mode);settle() end
   local on={};for _,p in ipairs(parts) do on[p]=true end
   SlashCmdList.DELTASIM("");main("first");settle();said("opening")
   if on.tips then for j,link in ipairs(mockBags[0]) do tip("tip "..j,link) end;for _,s in ipairs({16,5}) do if worn[s] then tip("tip worn "..s,GetInventoryItemLink("player",s)) end end;tip("tip unknown",mockItem(99999)) end

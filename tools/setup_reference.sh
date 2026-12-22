@@ -23,8 +23,10 @@ go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
   --go_out=./sim/core proto/*.proto)
 
 # The Rogue references and traces run as Go tests inside the reference package.
-cp "$root/tools/effects_test.go" "$root/tools/reference_test.go" "$root/tools/trace_test.go" "$ref/forever/sim/rogue/"
+cp "$root/tools/effects_test.go" "$root/tools/reference_test.go" "$root/tools/trace_test.go" "$root/tools/poison_test.go" "$ref/forever/sim/rogue/"
 (cd "$ref/forever" && go build -tags=with_db -o "$ref/bin/class_bench" "$root/tools/class_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/caster_bench" "$root/tools/caster_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/warrior_bench" "$root/tools/warrior_bench.go" \
   && go build -tags=with_db -o "$ref/bin/area_bench" "$root/tools/area_bench.go" \
   && go build -tags=with_db -o "$ref/bin/trace" "$root/tools/trace.go")
 
@@ -35,10 +37,19 @@ Reference $sha ready under .ref/forever.
     RS_TRIALS=500 RS_PETS=1 ../bin/class_bench                -> tests/pet_refs.json
     RS_TRIALS=1000 RS_TARGETS=1,2,3,4,5,8 ../bin/class_bench  -> tests/multi_refs.json
     RS_TRIALS=1000 RS_VARIATION=5 ../bin/class_bench          -> tests/varied_refs.json
+    RS_TRIALS=4000 RS_READY=1 ../bin/class_bench              -> tests/ready_refs.json
+    RS_TRIALS=5000 ../bin/warrior_bench                       -> tests/warrior_refs.json, with RS_TARGETS or RS_VARIATION
+      as above (_multi, _varied), RS_HABITS=1 (_habits), RS_PIECES=1 (_pieces), RS_TALENTS=1 (_talents), RS_SETS=1 (warrior_sets)
+    python3 tools/warrior_wear.py, from the root               -> tests/warrior_wear_refs.json, every piece one at a time
     RS_TRIALS=1000 ../bin/area_bench                          -> tests/area_refs.json
+    RS_TRIALS=4000 ../bin/caster_bench mage                   -> tests/mage_refs.json (RS_VARIATION, RS_TARGETS and RS_SWAPS: the three others)
     RS_N=1000 RS_RAID=_raid go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference\$' -count=1
+    RS_N=4000 go test -tags=with_db ./sim/rogue -run '^TestDeltaSimPoisons\$' -count=1        -> tests/poison_refs.json
   One reference fight, line by line:
     ../bin/trace holy_shock holy_shock Spent Casting
+    TRACE_SEED=3 ../bin/caster_bench mage trace frost Frostbolt
+    RS_TRACE=1 RS_ONLY=arms RS_CASE="pre raid 180" ../bin/warrior_bench Execute Rend
     RS_TRACE=3 RS_TRACE_FILTER="Blade Flurry,22482" go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace\$' -count=1 -v
   Lua side: python tests/detail.py holy_shock pre 180 1    python tests/check.py 1000 3 --detail
+    python tests/warrior_check.py refs 2000 --only=arms --case="pre raid 180" --detail
 TXT

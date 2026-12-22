@@ -47,6 +47,7 @@ function X.label(t)
 end
 -- Current white attack table. These are ceilings before temporary effects.
 function X.caps(p)
+ if S.mana and S.mana.caps then return S.mana.caps(p) end
  local a=p.target
  local diff=max(0,min(3,(a.level or 63)-60))
  local ranged=S.mana and S.mana.hunter and p.options.style~="sv_melee" and p.bow
@@ -61,8 +62,9 @@ function X.caps(p)
  local critCap=100-white-dodge-(10+10*diff)+suppression
  local spell=(diff==3 and 17 or 4+diff)-(p.spellHit or 0)
  if S.class.key=="PALADIN" then spell=spell-4*(p.talents.divinePrecision or 0)-(p.stats.holyHit or 0) end
+ -- white: with a weapon in each hand, the automatic blows go on missing long after the techniques stopped.
  return {{T(ranged and "caps.shots" or "caps.techniques"),max(0,miss-hit)},
  {T(ranged and "caps.rangedCrit" or "caps.dodge"),ranged and p.rangedCrit or dodge},
- {T("caps.room"),ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0))},
- {T(S.class.key=="PALADIN" and "caps.holy" or "caps.spells"),max(0,spell)}}
+ {T("caps.room"),ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0)-(p.stanceCrit or 0))},
+ {T(S.class.key=="PALADIN" and "caps.holy" or "caps.spells"),max(0,spell)},white=p.oh and not ranged and white>.05 and white or nil}
 end

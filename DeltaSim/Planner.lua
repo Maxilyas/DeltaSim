@@ -23,6 +23,7 @@ end
 function P.priority(v,sets,slot)
  if S.ep then return S.ep.priority(v,slot) end
  if not S.engine then return S.class.ep.priority(v,slot) end
+ if S.mana and S.mana.priority then return S.mana.priority(v)+(v.info.set and sets[v.info.set] and 40 or 0) end
  if S.mana then return S.class.ep.priority(v,slot)+(v.info.effects and 35 or 0)+(v.info.set and sets[v.info.set] and 40 or 0) end
  local i=v.info
  local function score(t,scale)

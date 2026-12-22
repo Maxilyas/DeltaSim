@@ -35,10 +35,12 @@ end
 -- Native set highlights reflect the player's equipment. Show the simulated thresholds separately.
 -- What a set gives is only known to an engine. The others say at how many pieces it gives something.
 local class=S.class
-local special=class and class.roles and {} or S.mana and {[1673]={4},[2101]={3,5},[2106]={5}} or {[143]={2},[161]={3,5},[184]={5},[261]={2},[478]={5},[497]={5},[498]={3},[1676]={4},[2099]={2,4,5},[2136]={4}}
-local setText
+local special=class and class.combat and class.combat.warrior and {[1]={4},[65]={2},[123]={3},[141]={3},[142]={2},[161]={3},[163]={3},[189]={5},[261]={2},[474]={5},[496]={3},[523]={6},[1778]={4},[2071]={2},[2102]={4,5},[2130]={3},[2136]={5}}
+ or class and class.engine=="mana" and {[1673]={4},[2101]={3,5},[2106]={5}} or class and class.roles and {} or {[143]={2},[161]={3,5},[184]={5},[261]={2},[478]={5},[497]={5},[498]={3},[1676]={4},[2099]={2,4,5},[2136]={4}}
+-- setText: what an engine counts. steps: the numbers of pieces that give something, for the roles without one.
+local setText,steps
 S.language.follow(function()
- setText={}
+ setText,steps={},{}
  for sid,list in pairs(special) do
   setText[sid]={}
   for _,n in ipairs(list) do setText[sid][n]=T("bonus."..sid.."."..n) end
@@ -49,7 +51,7 @@ S.language.follow(function()
   for n,stats in pairs(db.sets[sid] or {}) do
    tiers[n]=tiers[n] or (stats.hit and stats.hit==stats.sh and T("bonus.hit",stats.hit) or W.item({stats=stats}))
   end
-  for _,n in ipairs(class and class.roles and db.setSteps[sid] or {}) do tiers[n]=tiers[n] or T("sets.bonus",n) end
+  steps[sid]={};for _,n in ipairs(class and class.roles and db.setSteps[sid] or {}) do steps[sid][n]=T("sets.bonus",n) end
   local model=S.engine=="rogue" and DeltaSimItems.sets[sid]
   if model then
    for n,bonus in pairs(model.bonuses) do
@@ -66,7 +68,7 @@ function W.sets(counts,id)
  local worn=counts[sid] or 0
  local lines={S.engine and T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn) or T(worn>1 and "sets.counts" or "sets.count",S.names.set(sid),worn)}
  for n=1,9 do
-  local label=setText[sid][n]
+  local label=setText[sid][n] or not S.engine and steps[sid][n]
   if label then
    lines[#lines+1]=(worn>=n and "|cff00ff00" or "|cff9cb2ca")..(S.engine and T("bonus.line",T(worn>=n and "bonus.on" or "bonus.off"),n,label) or label).."|r"
   end
@@ -141,6 +143,12 @@ W.buffs={}
 for j,k in ipairs({"markOfTheWild","greaterBlessingOfKings","greaterBlessingOfMight","battleShout","leaderOfThePack","moonkinAura","strengthOfEarthTotem","graceOfAirTotem",
  "windfuryTotem","powerWordFortitude","furiousHowl","atieshMage","campChair","campLodestone","campFishBowl","campSharpeningWheel","campEnchantedLute","darkInspiration"}) do W.buffs[j]={k} end
 W.buffTips={windfuryTotem="",flametongueTotem="",greaterBlessingOfKings="",campFishBowl=""}
+-- Those of a class that casts are other ones (CasterProfiles.lua).
+local spells=class and class.combat and class.combat.caster and class.combat
+if spells then
+ W.buffTips.windfuryTotem,W.buffTips.flametongueTotem=nil,nil
+ for _,k in ipairs(spells.tips) do W.buffTips[k]="" end
+end
 local listed,extras={},{}
 for _,v in ipairs(W.buffs) do listed[v[1]]=true end
 for k in pairs(db.buffs) do if not listed[k] then extras[#extras+1]=k end end
@@ -159,13 +167,17 @@ W.buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMi
  atieshMage=28142,atieshWarlock=28143,atieshPriest=28144,atieshDruid=28145,darkInspiration=1326168,admiralsHat=12022,aspectOfTheWild=20190,
  campChair=1307229,campLodestone=1307254,campFishBowl=1307245,campSharpeningWheel=1307392,campEnchantedLute=1307234,campFirstAidKit=1307244,campIncenseCandle=1307251,campFactionBanner=1307239,campManaWell=1307259,
  concentrationAura=19746,fireResistanceAura=19900,fireResistanceTotem=10538,frostResistanceAura=19898,frostResistanceTotem=10479,shadowResistanceAura=19896,natureResistanceTotem=10601,shadowProtection=10958,
- greaterBlessingOfWisdom=25894,innervates=29166,manaSpringTotem=10497,manaTideTotems=1325256,powerInfusions=10060,prayerOfSpirit=27681,stoneskinTotem=10408,thorns=9910,trueshotAura=20906}
+ greaterBlessingOfWisdom=25894,judgementOfWisdom=20355,innervates=29166,manaSpringTotem=10497,manaTideTotems=1325256,powerInfusions=10060,prayerOfSpirit=27681,stoneskinTotem=10408,thorns=9910,trueshotAura=20906}
 -- A buff that comes from an item shows that item.
 W.buffItems={headmastersCharge=13937}
 -- What a consumable does in the simulation. Nil when nothing of it is simulated.
 function W.consume(id,i)
  local mana=S.mana and S.mana.potions[id]
- if mana then return mana[1].."–"..mana[2].." mana" end
+ if mana then
+  if not S.mana.warrior then return mana[1].."–"..mana[2].." mana" end
+  local more=W.item(i)
+  return T("use.rage",mana[1],mana[2])..(more~="" and "   "..more or "")
+ end
  if S.texts["use."..id] and not (S.mana and id==7676) then return T("use."..id) end
  if i.zone then return T("use.zone") end
  local text=W.item(i)
@@ -190,7 +202,7 @@ function W.bonus(e)
   local l=said(s)
   for j,text in ipairs(l) do l[j]=(text:find("^%-") and "" or "+")..text end
   if e.flat then table.insert(l,1,"+"..e.flat.." "..S.text("role.weapon")) end
-  return l[1] and table.concat(l,"   ") or S.text("limit.effect")
+  return l[1] and table.concat(l,"   ") or S.mana and S.mana.tell and S.mana.tell(e.id,true) or S.text("limit.effect")
  end
  local l={}
  if e.flat then l[#l+1]=T("enchant.flat",e.flat) end

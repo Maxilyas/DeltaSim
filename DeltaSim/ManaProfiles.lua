@@ -1,6 +1,7 @@
--- Shared input for combat and item comparisons. The EP profile remains an optional view.
+-- Shared input for combat and item comparisons, for each class whose engine came after the Rogue's. The EP profile
+-- remains an optional view. WarriorProfiles.lua adds what only the Warrior has.
 local class=DeltaSimClasses.active
-if not class or class.engine~="mana" then return end
+if not class or not class.engine or class.engine=="rogue" then return end
 local M,C,db,I=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog,DeltaSimItems
 local S,T=DeltaSim,DeltaSim.text
 local hunter=class.key=="HUNTER"
@@ -12,7 +13,7 @@ local itemWarning,enchantWarning=M.partialItem,M.partialEnchant
 local function points() return DeltaSim and DeltaSim.ep end
 -- Run speed of the boot enchants (spells 13889 and 1328947), which the hybrid Hunter's walks use.
 local runSpeed={[911]=.04,[8737]=.08}
-local races={Human={0,0,0,0},Orc={3,-3,-3,3},Dwarf={2,-4,-1,-1},NightElf={-3,5,0,0},Undead={-1,-2,-2,5},
+local races={Human={0,0,0,0},Orc={3,-3,-3,3},Dwarf={2,-4,-1,-1},NightElf={-3,5,0,0},Undead={-1,-2,-2,5},Tauren={5,-5,-5,2},
  Troll={1,2,-4,1},HighOrderSkyborne={-3,4,4,-3},WindshaperSkyborne={-4,3,-1,3},Gnome={-5,3,3,0}}
 local skills={Axe=1,Mace=3,Sword=5,Polearm=7,Staff=8,Dagger=9,Fist=10}
 function M.stoneFits(i,stone)
@@ -20,15 +21,22 @@ function M.stoneFits(i,stone)
  local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
  return k and (not stone.mask or math.floor(stone.mask/2^k)%2==1)
 end
-M.raid.arcaneIntellect=true
-db.buffs.prayerOfSpirit={spi=40}
--- The shared catalog row holds the four attributes the Rogue uses; the mark raises Spirit as well.
-db.buffs.markOfTheWild=M.copy(db.buffs.markOfTheWild);db.buffs.markOfTheWild.spi=16
-db.buffs.greaterBlessingOfWisdom={mp5=40}
-db.buffs.manaSpringTotem={mp5=25}
-db.buffs.trueshotAura={rap=90}
+if class.engine=="mana" then
+ M.raid.arcaneIntellect=true
+ db.buffs.prayerOfSpirit={spi=40}
+ -- The shared catalog row holds the four attributes the Rogue uses; the mark raises Spirit as well.
+ db.buffs.markOfTheWild=M.copy(db.buffs.markOfTheWild);db.buffs.markOfTheWild.spi=16
+ db.buffs.greaterBlessingOfWisdom={mp5=40}
+ db.buffs.manaSpringTotem={mp5=25}
+ db.buffs.trueshotAura={rap=90}
+ -- What the shared catalogue leaves out of the consumables, because only a class with mana uses it.
+ for word,rows in pairs({mana={[13511]=2000},holy={[21546]=40},mp5={[20745]=5,[20747]=10,[250336]=10,[250339]=3,[250340]=6,[250341]=20},
+  spi={[1181]=3,[1712]=7,[4424]=11,[7806]=2,[7807]=2,[7808]=2,[8424]=25,[10306]=15,[11584]=2,[13447]=18,[13813]=10,[16971]=12,[17197]=2,[17198]=2,[18284]=25,[19318]=10,
+   [249871]=1,[249872]=3,[249873]=5,[249874]=10,[249875]=15,[249876]=20,[250338]=25,[250344]=3,[250345]=6,[250346]=10,[250347]=18,[250348]=25}}) do
+  for id,n in pairs(rows) do db.consumes[id].stats[word]=n end
+ end
+end
 D.potions={[13444]={1350,2250},[13443]={900,1500},[6149]={700,900},[3827]={455,585},[3385]={280,360},[2455]={140,180}}
-M.food={[13444]=true,[250943]=true,[250937]=true,[13452]=true,[12450]=true,[12451]=true,[12460]=true}
 class.sharedSets=db.sets
 if db.sets[261] and db.sets[261][3] then db.sets[261][3].rcrit=1 end
 db.sets[361]={[2]={agi=20}}
@@ -39,7 +47,25 @@ function M.raidMode(b,enable)
  b.buffs=M.copy(enable and M.raid or {})
  b.consumes={};b.stones={};b.poisons={};b.kept=nil;b.autoRaid=enable
 end
-M.prepareRaid=M.raidMode
+-- The whole preparation of the reference's page (its builds): what each class drinks and eats, and what goes on its
+-- weapons.
+function M.prepareRaid(b,enable)
+ M.raidMode(b,enable)
+ if not enable then return end
+ b.consumes=M.copy(M.food)
+ local oil=D.oil(b)
+ for _,slot in ipairs({16,17}) do if M.stoneFits(db.items[b.gear[slot]],db.consumes[oil]) then b.stones[slot]=oil end end
+end
+if class.engine=="mana" then
+ -- One potion a fight here: mana, which brings these two classes ten times what attack power does.
+ M.food=hunter and {[274274]=true,[250072]=true,[13452]=true,[9206]=true,[250341]=true,[12460]=true,[8412]=true,[12217]=true,[10646]=true,[13444]=true}
+  or {[13512]=true,[13933]=true,[13452]=true,[13454]=true,[21546]=true,[250341]=true,[12460]=true,[12451]=true,[8410]=true,[12217]=true,[10646]=true,[13444]=true}
+ -- A Hunter who strikes sharpens his weapons, one who only shoots oils his for mana. The Paladin's oil strikes.
+ function D.oil(b)
+  local style=(b.options or {}).style
+  return not hunter and 3824 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
+ end
+end
 function D.detect(t)
  if not hunter then return t.holyShock and 3 or 1 end
  if t.striderKick then return 7 end
@@ -90,6 +116,9 @@ function D.migrate(b,live)
  b.talents=M.copy(live.talents);b.options=M.copy(live.options);b.fallback=live.fallback
  b.dpsVersion=1;M.raidMode(b,true)
 end
+-- Until 0.26.1 every sheet of a Paladin was for his fights, and none said so. The raid that it was prepared for tells it,
+-- or the lack of the mark that his sheets carry since they fight.
+if class.roles and class.engine=="mana" then function D.older(b) return b.autoRaid~=nil or not b.dpsVersion end end
 function M.rateKey(id,enchant)
  if points() then return end
  if enchant then return id==7940 and "e7940" or nil end
@@ -119,6 +148,8 @@ end
 function M.build(b,settings)
  local p=aggregate(b)
  if points() then return p end
+ -- What only the other roles of a Paladin look at stays out of his fights.
+ if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] then p.stats[word]=nil end end end
  settings=settings or {}
  p.level=60;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
@@ -129,7 +160,7 @@ function M.build(b,settings)
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench);p.run=7
  local t,has=p.stats,p.talents
  local function warn(msg) p.warnings[#p.warnings+1]=msg end
- if b.fallback then warn(T("warn.model",S.modelName(class.builds[1].name))) end
+ if b.fallback then warn(T("warn.model",S.modelName(class.builds[tonumber(b.fallback) or 1].name))) end
  local function add(stats)
   for k,v in pairs(stats or {}) do t[k]=(t[k] or 0)+v end
  end
@@ -179,6 +210,12 @@ function M.build(b,settings)
   local a=db.buffs[k];if k~="trueshotAura" or not has.trueshotAura then add(a) end
   if a and a.crit then add({rcrit=a.crit}) end
  end end
+ local function give(q)
+  add(q)
+  if q.crit and not q.rcrit then add({rcrit=q.crit}) end
+  if q.ap and not q.rap then add({rap=q.ap}) end
+ end
+ give(M.brews(b))
  for id in pairs(b.consumes) do
   local a=db.consumes[id]
   if a then
@@ -187,11 +224,7 @@ function M.build(b,settings)
     if not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(T("warn.potion",a.name)) end
    elseif id==12450 then p.juju=true
    elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then p.bomb=a
-   elseif a.kind~=6 and a.kind~=12 then
-    add(a.stats)
-    if a.stats and a.stats.crit and not a.stats.rcrit then add({rcrit=a.stats.crit}) end
-    if a.stats and a.stats.ap and not a.stats.rap then add({rap=a.stats.ap}) end
-   end
+   elseif a.kind~=6 and a.kind~=12 and not M.brew(id,a) then give(a.stats) end
    if a.mobs then add(a.mobs[p.target.mob]) end
    for _,z in ipairs(a.zone or {}) do for _,zone in ipairs(z.zoneIds) do if zone==p.target.zone then add(z.stats) end end end
   end
@@ -208,6 +241,7 @@ function M.build(b,settings)
   return {type=i.wt or "Ranged",speed=i.speed,min=lo+(flat[s] or 0),max=hi+(flat[s] or 0),skill=skill[k] or 0,two=i.hand==4}
  end
  p.mh,p.oh,p.bow=weapon(16),weapon(17),weapon(18)
+ if D.sheet then return D.sheet(p,b,skill,skills) end
  local style=p.options.style
  if has.shieldsworn then warn(T("warn.shield")) end
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
@@ -224,7 +258,7 @@ function M.build(b,settings)
  p.intellect=stat(hunter and 65 or 70,3,"int",.02*(has.divineIntellect or 0))
  -- The Human Spirit: 10 % (core/racials.go).
  p.spirit=stat(hunter and 70 or 75,4,"spi",b.race=="Human" and .10 or 0)
- p.mana=(hunter and 1720 or 1512)+20+(p.intellect-20)*15
+ p.mana=(hunter and 1720 or 1512)+20+(p.intellect-20)*15+(t.mana or 0)
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and (100+p.strength+p.agility+aim) or (160+2*p.strength))

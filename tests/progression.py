@@ -169,7 +169,7 @@ assert(M.enchant(S.live,10) and M.enchant(S.live,16),"fixture enchants")
 -- The worn enchant goes on the candidate, so it never shows up as a difference.
 local gloves=verdictOf(720)
 local row=gloves.rows[1]
-assert(row.enchantId==1887 and row.status=="partial" and row.open=="mixed" and row.direction==nil and V.label(row)=="Compromis")
+assert(row.enchantId==1887 and row.status=="partial" and row.open=="mixed" and row.direction==nil and V.label(row)=="Compromis plutôt défavorable")
 local expected={str=8-5,agi=-6,sta=7-6,armorValue=DeltaSimArmor[720]-DeltaSimArmor[1978]}
 for _,fact in ipairs(row.facts) do assert(expected[fact.key]==fact.delta,fact.key);expected[fact.key]=nil end
 assert(not next(expected))
@@ -396,7 +396,9 @@ local v=model()
 local up=0
 for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
-assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il calculera ton DPS."))
+-- A class that has roles holds them there: the sentence keeps the other half.
+if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("Je compare les statistiques. En vert et en rouge",1,true))
+else assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il calculera ton DPS.")) end
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
 -- An amber sign on a slot of the character says which kind: never the dots of an answer that is not there.
@@ -444,7 +446,7 @@ for _,slot in ipairs(DeltaSimProfiles.slots) do
  E.enter(1);E.pickSlot(slot);mockDrain(60000);v=model();honest()
  local own=v.chart and v.chart.own
  assert(v.chart and v.chart.facts and v.chart.slot==slot and #v.chart.options<=(own and 8 or 7))
- assert((own~=nil)==(S.live.gear[slot]~=nil) and (not own or v.chart.options[1]==own and own.id==S.live.gear[slot] and own.where=="Tu la portes en jeu"))
+ assert((own~=nil)==(S.live.gear[slot]~=nil) and (not own or v.chart.options[1]==own and own.id==S.live.gear[slot] and own.where=="Tu la portes en jeu" and shows("Ta pièce")))
  for _,o in ipairs(v.chart.options) do
   assert(o==own or o.verdict.view and o.verdict.slot==slot and not o.value.delta and (o.tier>0)==(o.place~=nil),o.name)
   o.open();assert(model().chart.selected.key==o.key);honest();tried=tried+1
@@ -501,6 +503,94 @@ for j=1,math.min(5,#fact.view.cells) do assert(all:find("\\n"..fact.view.cells[j
             vm.execute("mockEnd(roll);for i=1,40 do advance() end;assert(not DeltaSim.rollFrame:IsShown())")
     print("Group loot window below 60: reading, differences and level for the three classes, no fight OK")
 
+def paladin():
+    """The seals and the judgements of a Paladin are spells: spell damage is offered to him. What costs a little is offered
+    too when it clearly pays, what asks for a higher level stands apart, and a rare monster of a far region is no goal."""
+    vm=display.session("PALADIN",first=True,level=39)
+    vm.execute(SETUP)
+    vm.globals().mockFaction="Alliance"
+    vm.execute('''
+canDual=false
+worn={[1]=3836,[3]=4705,[15]=281305,[5]=273035,[10]=4107,[6]=273023,[7]=274962,[8]=273042,[11]=1156,[13]=273298,[16]=13042}
+login()
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local G,E,W=S.goals,S.essential,S.path
+SlashCmdList.DELTASIM("");E.navigate(2);S.Draw();mockDrain(60000);assert(G.ready)
+local function offered(slot) local now,later={},{} for _,one in ipairs(G.list(slot)) do (one.value.later and later or now)[one.row.item.info.name]=one end return now,later end
+-- A helmet of the Scarlet Monastery against one that asks for five more levels.
+local now,later=offered(1);assert(now["Raging Berserker's Helm"] and later["Embrace of the Lycan"])
+-- Nine points of spell damage and four of Stamina against three points of mana; eight of Holy damage on a cloak.
+now=offered(5);assert(now["Archon Chestpiece"] and now["Archon Chestpiece"].value.facts.open=="mixed")
+now=offered(15);assert(now["Cloak of the Divine Storm"])
+local spells=0
+for _,slot in ipairs(M.slots) do for _,one in ipairs(G.list(slot)) do for _,fact in ipairs(one.value.facts.list) do if (fact.key=="sp" or fact.key=="holy") and fact.delta>0 and not fact.neutral then spells=spells+1;break end end end end
+assert(spells>5,spells)
+-- One point of Strength is not a reason to go somewhere.
+for _,p in ipairs(G.places) do for _,row in ipairs(p.pieces) do local up,down=W.balance(row.value.facts.list);assert(up-down>=1,row.item.info.name) end end
+-- High Priestess MacDonnell carries shoulders of level 30, and lives in the Western Plaguelands.
+for _,one in ipairs(G.list(3)) do assert(one.src[1]~=3 or one.src[2]~=28,one.row.item.info.name) end
+-- On the page of a slot, the pieces of the next levels are the last ones, two at most, and none of them is chosen.
+for _,slot in ipairs({1,3,16}) do
+ E.pickSlot(slot);S.Draw()
+ local c,n=S.essentialModel().chart,0
+ for j,o in ipairs(c.options) do if o.later then n=n+1;assert(o.tier==4 and o.later>39) else assert(n==0 and o.tier~=4,o.name) end end
+ assert(n<=2 and not c.selected.later and #c.options<=8)
+end
+-- The workshop opens on what can be worn today. "All" adds the next five levels, which say so.
+E.lab("pieces",1);S.Draw()
+local R=S.workshop.rooms.pieces
+assert(R.filter=="easy")
+for _,row in ipairs(R.shown) do assert(not row.later and (W.reach(row.id) or 99)<=39,row.info.name) end
+local few=#R.shown
+R.filter="all";S.Draw();assert(#R.shown>few)
+local high=0;for _,row in ipairs(R.shown) do if row.later then high=high+1;assert(row.later>39 and row.later<=44) end end;assert(high>0)
+-- What pays comes first, and the piece of the player is not repeated below itself.
+assert(W.useful(R.shown[1].change,1));for _,row in ipairs(R.shown) do assert(row.id~=3836) end
+-- A blade without a known source can be bought; one that binds at once cannot.
+local I=S.insights
+assert(I.label(I.where(13042)[1])==S.texts["kind.10"] and I.where(8708)[1][1]==9)
+-- The label of a trade-off says which way it leans, and its answer stays a trade-off.
+local V=S.verdict
+local tusken=now;now=offered(1);tusken=now["Tusken Helm"].value.facts
+local view={open=tusken.open,facts=tusken.list,direction=tusken.direction}
+assert(V.lean(view)=="for" and V.reading(view)==S.texts["fact.mixed.for"] and select(2,V.answer(view))==S.texts["answer.mixed"])
+local turned={};for j,fact in ipairs(tusken.list) do turned[j]=M.copy(fact);turned[j].delta=fact.delta and -fact.delta end
+assert(V.lean({open="mixed",facts=turned})=="against" and V.lean({open="mixed",facts={{key="str",delta=3},{key="agi",delta=-8}}})==nil)
+-- Stones: those of this level, with what they add to this weapon.
+R.pick(16,"stone");S.Draw()
+local by={};for _,row in ipairs(R.shown) do if row.stone then by[row.id]=row;assert(R.asks[row.id]<=39,row.stone.name) end end
+assert(by[12404] and not by[18262] and math.abs(by[12404].change.list[1].delta-8/3.3)<1e-9)
+R.filter="easy"
+assert(not S.lastDrawError and engineCalls==0)
+''')
+    # The same character heals: healing power, Intellect, the power of his spells and mana are offered to him and shown.
+    vm.execute('''
+mockBags[0]={mockItem(9889,0,12735)};mockEvent("BAG_UPDATE_DELAYED")
+S,V,F,G,E,W=DeltaSim,DeltaSim.verdict,DeltaSim.facts,DeltaSim.goals,DeltaSim.essential,DeltaSim.path
+assert(S.roles.now.key=="retribution" and S.roles.why=="first")
+S.roles.choose("holy");SlashCmdList.DELTASIM("sacs");mockDrain(60000);S.Draw()
+-- Huntsman's Cap of Healing: both numbers, each of them good for him, on the tooltip and on the page.
+local cap=verdictOf(9889).rows[1];local by={};for _,f in ipairs(cap.facts) do by[f.key]=f end
+assert(by.heal.delta==35 and not by.heal.neutral and by.sp.delta==12 and not by.sp.neutral and by.str.neutral and cap.open=="mixed")
+local body=tooltip(mockItem(9889,0,12735));assert(body:find("+35 soins",1,true) and body:find("+12 dégâts des sorts",1,true) and body:find("-11 Endurance",1,true),body)
+E.pickSlot(1);S.Draw();mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+local text="";for _,c in ipairs(S.layout()) do if c.k=="label" then text=text.."\\n"..c.text end end
+assert(text:find("+35 soins",1,true) and text:find("+12 aux sorts",1,true),text)
+E.navigate(2);S.Draw();mockDrain(60000);assert(G.ready and #G.places>4)
+local n={heal=0,int=0,sp=0,mana=0}
+for _,p in ipairs(G.places) do for _,row in ipairs(p.pieces) do
+ local r,use=row.value.facts,false
+ for _,f in ipairs(r.list) do if f.delta and f.delta>0 and not f.neutral then
+  if n[f.key] then n[f.key]=n[f.key]+1 elseif f.key=="mp5" or f.key=="spi" then n.mana=n.mana+1 end
+  use=use or f.key=="heal" or f.key=="int" or f.key=="mp5" or f.key=="spi" or f.key=="cr" or f.key=="haste"
+ end end
+ local up,down=W.balance(r.list);assert(use and up>=1.25*down,row.item.info.name)
+end end
+for what,count in pairs(n) do assert(count>=8,what.." "..count) end
+assert(not S.lastDrawError and engineCalls==0)
+''')
+    print("Paladin at level 39: spell damage, trade-offs that pay, next levels apart, far regions left out, workshop at his level, stones, the same one who heals OK")
+
 def suggestions():
     for token,level,faction in (("ROGUE",27,"Alliance"),("ROGUE",9,"Horde"),("HUNTER",27,"Horde"),("PALADIN",41,"Alliance")):
         vm=display.session(token,first=True,level=level)
@@ -519,7 +609,12 @@ assert(not G.awake and G.ready and #G.places>4)
 local base=S.loot.baseline()
 local before=F.total(base)
 local fights=({ROGUE={"agi","str","ap","cr","hr","er","haste","phys","crit","hit","speed"},HUNTER={"agi","ap","rap","cr","hr","haste","crit","hit","speed","rcrit","rhit","rspeed"},
- PALADIN={"str","ap","cr","hr","er","haste","crit","hit","speed"}})[S.class.key]
+ PALADIN={"str","agi","ap","sp","holy","pierce","arp","cr","hr","er","haste","crit","sc","hit","speed"}})[S.class.key]
+-- What a point is worth beside the first statistic of the class, on the safe side: a trade-off that is shown must hold
+-- with these numbers too, written here and not read from the addon.
+local worth=({ROGUE={agi=1,str=.6,ap=.6,sta=.25,spi=.1},HUNTER={agi=1,ap=.1,rap=.45,str=.1,sta=.3,int=.15,spi=.1},
+ PALADIN={str=1,agi=.4,ap=.45,sp=.55,holy=.5,sta=.3,int=.2,spi=.1,mp5=.6}})[S.class.key]
+local blow=({ROGUE=8.5,HUNTER=6,PALADIN=6.3})[S.class.key]
 local count=0
 for _,p in ipairs(G.places) do
  for _,row in ipairs(p.pieces) do
@@ -540,7 +635,15 @@ for _,p in ipairs(G.places) do
   for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
   local a,b=before.weapons[v.slot],after.weapons[v.slot]
   local harder=b and b.dps>(a and a.dps or 0)
-  if v.facts.direction=="gain" then assert(not worse and (useful or harder),where) else assert(v.facts.open=="mixed" and harder,where) end
+  if v.facts.direction=="gain" then assert(not worse and (useful or harder),where)
+  else
+   assert(v.facts.open=="mixed" and (useful or harder),where)
+   local up,down=0,0
+   for key,w in pairs(worth) do local d=((after.stats[key] or 0)-(before.stats[key] or 0))*w;if d>0 then up=up+d else down=down-d end end
+   for _,key in ipairs({"cr","hr","er","haste"}) do local d=((after.stats[key] or 0)-(before.stats[key] or 0))*.3;if d>0 then up=up+d else down=down-d end end
+   if (v.slot==18)==(S.class.key=="HUNTER") or v.slot==16 and S.class.key~="HUNTER" then local d=((b and b.dps or 0)-(a and a.dps or 0))*blow;if d>0 then up=up+d else down=down-d end end
+   assert(up>down,where.." "..up.." "..down)
+  end
   if v.slot==17 and i.low then assert(CanDualWield(),where) end
  end
 end
@@ -561,7 +664,8 @@ return count
 CLASSES='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F,V,L=S.facts,S.verdict,S.loot
-assert(S.live.level==27 and F.available() and (S.ep~=nil)==(useEP==true) and engineCalls==0)
+-- Points wait for level 60 when the class has roles.
+assert(S.live.level==27 and F.available() and (S.ep~=nil)==(useEP==true and not S.roles.now) and engineCalls==0)
 local function row(id,slot)
  local v=verdictOf(id)
  assert(v.method=="facts" and v.unit==nil and v.delta==nil and v.margin==nil and v.samples==nil,id)
@@ -639,6 +743,6 @@ for _,item in ipairs(S.loot.bags) do assert(not item.result or item.result.facts
 
 if __name__=="__main__":
     import parallel
-    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","old_file","classes","suggestions","rolls")]+
+    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","old_file","classes","suggestions","paladin","rolls")]+
         [("window",key) for key in GEAR])
     print("F5 and F6 below level 60 OK")

@@ -110,3 +110,41 @@ seen={src[2] for row in dict(sources['items']).values() for src in row.values() 
 left=sorted(z for z in seen&set(dict(sources.kind)) if z not in drawn)
 print("Emblems: %d pictures, all of the client; instances without one: %s"%(len(used),left or "none"))
 assert not left
+# The peoples of each class, and what each of them changes on a character without equipment or talents.
+import modules
+capabilities=Path(".ref/forever/ui/sim/player/classes/capabilities_auto_gen.ts").read_text(encoding="utf-8")
+allowed={a.upper():re.findall(r"Race\.Race(\w+)",b) for a,b in re.findall(r"\[Class\.Class(\w+)\]: \[(Race\.[^\]]*)\]",capabilities)}
+assert len(allowed)==9,allowed.keys()
+base=Path(".ref/forever/sim/core/base_stats.go").read_text(encoding="utf-8")
+def table(text):return {k:{s:int(n) for s,n in re.findall(r"stats\.(\w+):\s*(-?\d+)",v)} for k,v in re.findall(r"proto\.\w+?_(?:Race|Class)(\w+):\s*(?:stats\.Stats)?\{([^}]*)\}",text)}
+offsets,bare=table(base[base.index("var RaceOffsets"):base.index("var ClassBaseStats")]),table(base[base.index("var ClassBaseStats"):])
+people=0
+for token,races in allowed.items():
+    vm=modules.load(token) if token!="ROGUE" else modules.load("ROGUE");g=vm.globals();M=g.DeltaSimProfiles
+    assert list(M.races.values())==races,(token,list(M.races.values()),races)
+    if not g.DeltaSimClasses.active.engine:continue
+    for race in races:
+        b=M.preset(1,False,race);b.loose=True;b.talents=vm.table_from({});b.gear=vm.table_from({k:v for k,v in b.gear.items() if k in (16,17,18)});b.ench=vm.table_from({})
+        b.suffix,b.buffs=vm.table_from({}),vm.table_from({})
+        p=M.build(b,vm.table_from(dict(duration=60,durationVariation=0)))
+        for j,(field,name,key) in enumerate((("strength","Strength","str"),("agility","Agility","agi"),("intellect","Intellect","int"),("spirit","Spirit","spi"))):
+            if p[field] is None:continue
+            value=bare[token.capitalize()][name]+offsets[race].get(name,0)+sum((g.DeltaSimCatalog['items'][i].stats[key] or 0) for i in b.gear.values())
+            if name=="Spirit" and race=="Human":value=int(value*1.1+1e-8)
+            assert p[field]==value,(token,race,name,p[field],value);people+=1
+print("Peoples: nine classes as in the character creation, %d base statistics as in the reference OK"%people)
+# Whose side a piece is on. The Horde's honor weapons are no goal for an Alliance player.
+gear=Path("DeltaSim/Gear.lua").read_text(encoding="utf-8")
+sides={int(n):int(f) for n,f in re.findall(r"\ni\[(\d+)\]=\{.*?,faction=([12])[,}]",gear)}
+assert (sides[12584],sides[272452],sides[23467])==(1,2,2) and not any(k in sides for k in (15411,11815,13965,13361,12535))
+both=0
+for i in d['items']:
+    ways={a.get('faction') or 0 for s in i.get('sources',[]) for k,a in s.items() if k!='pvp'}
+    if i['id'] in sides and not i.get('factionRestriction'):assert not ways or ways=={sides[i['id']]},(i['id'],i['name'],ways)
+    if ways=={1,2} or 0 in ways:both+=1
+print("Sides: %d pieces for one side only, none that the other side can get, %d open to both OK"%(len(sides),both))
+# The level of each stone and oil that the workshop lists below level 60.
+asks=dict((int(a),int(b)) for a,b in re.findall(r"\[(\d+)\]=(\d+)",re.search(r"^local asks=\{(.*?)\}",Path("DeltaSim/RoomPieces.lua").read_text(encoding="utf-8"),re.M)[1]))
+levels={c['id']:c['lvl'] for c in d['consumables'] if c.get('type')==6}
+assert asks=={k:levels[k] for k in asks} and not [c['name'] for c in d['consumables'] if c.get('type')==6 and c['lvl']<50 and c['id'] not in asks],[c['name'] for c in d['consumables'] if c.get('type')==6 and c['id'] not in asks]
+print("Stones and oils: %d, each at the level of the database OK"%len(asks))

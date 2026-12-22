@@ -126,7 +126,7 @@ N.start();for i=1,50 do advance() end;assert(P.running);E.lab("talents");S.Draw(
     print("Interruptions: the same answer after a tooltip and drawings, stopped by a fight or another room OK")
 
 def classes():
-    for token in ("HUNTER","PALADIN"):
+    for token in ("HUNTER","PALADIN","WARRIOR"):
         vm=session(token,1)
         vm.execute('''
 local r=find("free",true);legal(r,true,true)

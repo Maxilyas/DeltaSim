@@ -1,11 +1,9 @@
-"""The icon, the avatar and the presentation animation of DeltaSim, in the material of its windows.
+"""The icon and the avatar of DeltaSim, in the material of its windows: DeltaSim/Art/icon.tga, docs/media/deltasim.png.
 
-    python tools/branding.py              icon and avatar: DeltaSim/Art/icon.tga, docs/media/deltasim.png
-    python tools/branding.py --animation  docs/media/deltasim.gif and docs/media/en/deltasim.gif, from the pictures of
-                                          tests/pictures.py --publish, then with --english
+    python tools/branding.py
 
-Only original material: the stone of tools/forge, the mark below, the open font of the previews."""
-import sys
+tools/showcase.py uses the same material for the animation and the pictures of the CurseForge page. Only original
+material: the stone of tools/forge, the mark below, the open font of the previews."""
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
 ROOT=Path(__file__).resolve().parents[1]
@@ -53,70 +51,4 @@ def pictures():
     avatar=stone(400,400,1.2);mark(avatar,76,78,248);frame(avatar,14);avatar.save(MEDIA/'deltasim.png')
     print('icon.tga, deltasim.png')
 
-# What the animation shows: a picture of docs/media, the part of it, a title and one line.
-CLASSES='Voleur, Chasseur, Paladin'
-SLIDES=[
-    ('equipement.jpg','Est-ce mieux ?','La réponse d’abord, puis le gain et sa marge.'),
-    ('objectifs.jpg','Où trouver mieux ?','Du plus facile au plus dur, selon ce que tu as vaincu.'),
-    ('carte-23.png','Du niveau 1 au niveau 60','Quoi mettre, quoi placer, quoi apprendre, où aller.'),
-    ('atelier-pieces.jpg','Et si je changeais ceci ?','Tout le jeu sur ton personnage d’essai, mesuré en direct.'),
-    ('tenue-ideale.jpg','La tenue à viser','La meilleure de tout le jeu pour ton personnage.'),
-]
-ENGLISH=[
-    ('en/equipement.jpg','Is it an upgrade?','The answer first, then the gain and its margin.'),
-    ('en/objectifs.jpg','Where to find better?','From easy to hard, based on what you have killed.'),
-    ('en/carte-23.png','From level 1 to 60','What to wear, what to learn, where to go.'),
-    ('en/atelier-pieces.jpg','What if I changed this?','The whole game on your trial character, measured live.'),
-    ('en/tenue-ideale.jpg','The gear to aim for','The best in the whole game for your character.'),
-]
-def animation(slides=SLIDES,classes=CLASSES,target='deltasim.gif'):
-    W,H=1120,560
-    frames,times=[],[]
-    left=360
-    shots=[]
-    for name,title,line in slides:
-        path=MEDIA/name
-        if not path.exists():print('missing',name);continue
-        shot=Image.open(path).convert('RGB');k=min((W-left-24)/shot.width,(H-48)/shot.height)
-        shots.append((shot.resize((round(shot.width*k),round(shot.height*k)),Image.Resampling.LANCZOS),title,line))
-    def slide(shot,title,line):
-        img=stone(W,H,1.05);d=ImageDraw.Draw(img)
-        mark(img,34,40,58);d=ImageDraw.Draw(img)
-        d.text((106,69),'DeltaSim',font=font(42),fill=GOLD,anchor='lm')
-        d.text((34,132),'WoW Forever',font=font(20),fill=DIM,anchor='lm')
-        y=220
-        for part in wrap(d,title,font(30),left-60):d.text((34,y),part,font=font(30),fill=CREAM,anchor='lm');y+=38
-        y+=12
-        for part in wrap(d,line,font(19),left-60):d.text((34,y),part,font=font(19),fill=DIM,anchor='lm');y+=27
-        d.text((34,H-64),'/dsim',font=font(26),fill=GOLD,anchor='lm')
-        d.text((34,H-34),classes,font=font(17),fill=DIM,anchor='lm')
-        box=(left+(W-left-24-shot.width)//2,(H-shot.height)//2)
-        img.paste(shot,box);frame(img,8);return img
-    all_=[slide(*s) for s in shots]
-    for j,img in enumerate(all_):
-        frames.append(img);times.append(3400)
-        after=all_[(j+1)%len(all_)]
-        for k in (.33,.66):frames.append(Image.blend(img,after,k));times.append(70)
-    palette=[colours(f) for f in frames]
-    palette[0].save(MEDIA/target,save_all=True,append_images=palette[1:],duration=times,loop=0,optimize=True)
-    print(target,len(frames),round((MEDIA/target).stat().st_size/1e6,2),'Mo')
-def colours(img):
-    """256 colours chosen with more weight for the few vivid pixels: green gains, gold titles, red buttons."""
-    import numpy as np
-    a=np.asarray(img).reshape(-1,3);vivid=a[(a.max(1).astype(int)-a.min(1))>90]
-    # The colours that carry a meaning keep their exact shade (Native.lua).
-    signs=np.array([[int(c[i:i+2],16)*k//10 for i in (0,2,4)] for c in ('45E650','3FD14A','FF6A55','FFC04D','FFD21A','C98BFF','7FB2FF') for k in (10,8,6,4)],a.dtype)
-    pool=np.concatenate([a[::3]]+[vivid]*4+[np.repeat(signs,max(1,len(a)//160),0)]);side=int(len(pool)**.5)
-    table=Image.fromarray(pool[:side*side].reshape(side,side,3)).quantize(256,method=Image.Quantize.MEDIANCUT)
-    return img.quantize(palette=table,dither=Image.Dither.NONE)
-def wrap(d,text,f,w):
-    lines=['']
-    text=text.replace(' ?','\u00a0?')
-    for word in text.split(' '):
-        trial=(lines[-1]+' '+word).strip()
-        if lines[-1] and d.textlength(trial,font=f)>w:lines.append(word)
-        else:lines[-1]=trial
-    return [line.replace('\u00a0',' ') for line in lines]
-if __name__=='__main__':
-    pictures()
-    if '--animation' in sys.argv:animation();animation(ENGLISH,'Rogue, Hunter, Paladin','en/deltasim.gif')
+if __name__=='__main__':pictures()

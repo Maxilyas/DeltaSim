@@ -51,7 +51,7 @@ local checks={
  quetes=function() go("quetes off");assert(d.questPopup==false);go("quetes on");assert(d.questPopup) end,
  oublis=function() go("oublis off");assert(d.reminders==false);go("oublis on");assert(d.reminders);go("oublis tout") end,
  auto=function() go("auto off");assert(not d.lootAuto);go("auto on");assert(d.lootAuto);go("auto");assert(not d.lootAuto);go("auto");assert(d.lootAuto);local n=#printed;go("auto peut-être");assert(#printed==n+1 and d.lootAuto);mockDrain(60000) end,
- run=function() S.stop();S.changed();local n=#printed;go("run");assert(S.busy);mockDrain(60000);assert(S.results and said(n):find("DPS",1,true)) end,
+ run=function() S.stop();S.changed();local n=#printed;go("run");assert(S.busy or S.results,"a total that is known comes at once");mockDrain(60000);assert(S.results and said(n):find("DPS",1,true)) end,
  fresh=function() local seed=S.seed;go("fresh");assert(S.seed~=seed and S.busy);mockDrain(60000);assert(S.results) end,
  poison=function() go("poison mh dp4");assert(S.sheet.poisons.mh.kind=="DP" and S.sheet.poisons.mh.rank==4);go("poison oh ip6");assert(S.sheet.poisons.oh.kind=="IP");local n=#printed;go("poison mh zz9");go("poison xx ip6");assert(#printed==n+2 and S.sheet.poisons.mh.kind=="DP");go("poison mh auto");assert(not S.state.poisonMH) end,
  reset=function() W.change(function(b) M.equip(b,16,19019) end);S.stop();go("reset");assert(S.sheet.gear[16]==S.live.gear[16]) end,
@@ -170,9 +170,10 @@ for _,row in ipairs(G.rows) do
  local plan,jobs=L.plan(L.parse("item:"..row.item.id))
  for _,one in ipairs(plan.rows) do
   local v=row.values[one.slot]
-  if v and one.index and v.n>=G.firm and not v.old and (done.goals or 0)<12 then
+  if v and one.index and v.fresh and not v.old and (done.goals or 0)<12 then
    local a,b=X.Run(jobs[1],v.n,seed+S.fresh),X.Run(jobs[one.index],v.n,seed+S.fresh)
-   local delta,margin=L.itemDiff(a.samples,b.samples,v.n,#jobs==3)
+   -- One slot, chosen by other fights: one comparison.
+   local delta,margin=S.pairedDiff(a.samples,b.samples,v.n)
    near(v.delta,delta,row.item.name);near(v.margin,margin,row.item.name);near(v.dps,b.dps,row.item.name);count("goals")
   end
  end
@@ -361,7 +362,7 @@ def pages(token,level,ep=False,docked=False):
     vm.execute("assert(not touched and (S.live.level==60 or engineCalls==0) and (not S.ep or engineCalls==0))")
     print(token,"level",level,"in points" if ep else "","beside the character window" if docked else "","·",n,"views, every text in its box, nothing over anything OK")
 
-JOBS=[("commands",()),("stream",())]+[("pages",a) for a in (("ROGUE",60),("HUNTER",60),("PALADIN",60),("HUNTER",60,True),("PALADIN",60,True),("ROGUE",60,False,True),("ROGUE",27),("HUNTER",27),("PALADIN",27),("ROGUE",1))]
+JOBS=[("commands",()),("stream",())]+[("pages",a) for a in (("ROGUE",60),("HUNTER",60),("PALADIN",60),("WARRIOR",60),("MAGE",60),("HUNTER",60,True),("PALADIN",60,True),("WARRIOR",60,True),("ROGUE",60,False,True),("ROGUE",27),("HUNTER",27),("PALADIN",27),("ROGUE",1))]
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in {j[0] for j in JOBS}]

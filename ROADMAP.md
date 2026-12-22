@@ -19,7 +19,8 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.25 | Version anglaise | Français identique, aucun mot français à l’écran en anglais |
 | 0.26.1 | [Premier retour en jeu](docs/FENETRE.md#ce-qui-est-à-lessai) : essayer et revenir | Tenue rendue identique, poison et pierre compris |
 | Plus tard | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
-| Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
+| 0.27 | Réponses sans attente, [Mage](docs/MAGE.md) et [Guerrier](docs/GUERRIER.md) simulés, préparation de raid complète | Perte de l’estimation mesurée, écart avec WoWSims par classe, aucun nombre affirmé avant ses combats |
+| Plus tard | Démoniste, Prêtre, Chaman et Druide, puis stabilisation et diffusion (1.0) | Mêmes références, même exigence |
 
 Les objectifs d’écart absolu moyen avec WoWSims sur profils de référence sont de 0,30 % pour le Voleur et 0,50 % pour le Chasseur et le Paladin. Ce sont des cibles de travail. Comparer également les écarts **entre pièces** en DPS et la fiabilité des petits gains. Une moyenne ne suffit pas pour garantir un verdict en jeu. Ne pas ajouter de coefficient arbitraire pour faire passer un test.
 
@@ -373,4 +374,51 @@ Le joueur a filmé deux minutes de la 0.26.0 : Voleur de niveau 60, client en an
 - **Adversaire** : les habitudes du Voleur ont leurs icônes, comme celles des autres classes. Les choix entre plusieurs mots ont la place d’écrire leur nombre dessous, et les noms longs ne sont plus coupés.
 - **Page d’un emplacement** : la barre d’une pièce trop proche pour trancher est ambre. Le vert reste aux gains sûrs.
 
-`DeltaSim-0.26.1.zip` contient 96 fichiers identiques aux sources, SHA-256 `6f1af3a3b88501b84f5692e2face4fd8caa5b64ff4fe892d9abcb028a46422de`. Les 34 contrôles passent sur l’archive. Hors jeu seulement.
+### 22 décembre 2026 • 0.27.0, des réponses sans attendre
+
+Le même joueur trouve que DeltaSim « charge pas mal ». Sa capture de `/dsim perf` le confirme : 11 220 combats pour la page Objectifs en raid, sur une machine deux à trois fois plus lente que le client de test.
+
+- **Une estimation d’abord.** La valeur de chaque statistique est mesurée une fois autour du personnage, par des combats qui partagent leur hasard. Toutes les pièces reçoivent alors un nombre, en gris et avec « ≈ ». Seules celles qui comptent combattent ensuite. En raid, les premiers conseils demandent environ 370 combats au lieu de 1 878, et la carte entière 1 140 au lieu de 6 606 ([le détail](docs/MOTEUR.md)).
+- **Fenêtre fermée**, DeltaSim prépare doucement le total de la tenue portée, puis les objectifs. Un total déjà calculé s’affiche sans barre.
+- **Le [Mage](docs/MAGE.md)** a son moteur : 72 cas à une cible, 0,20 % d’écart moyen avec WoWSims, 0,93 % au pire. La partie commune aux lanceurs de sorts est prête pour les classes suivantes.
+- **Le [Guerrier](docs/GUERRIER.md) Armes et Fureur** aussi : 46 cas à une cible, 0,20 % d’écart moyen, 0,82 % au pire. Ses 218 pièces à effet ont été jouées une par une contre la référence.
+- **Raid complet.** Le bouton promettait des consommables au Chasseur et au Paladin, qui n’en recevaient aucun. Ils ont maintenant ceux de WoWSims, le Guerrier aussi. Seize cas, mêmes statistiques au centième. Un Paladin préparé passe de 636 à 920 DPS sur la tenue d’avant raid.
+- **Élixirs et parchemins.** Deux pièces de la même statistique s’additionnaient. Le jeu ne garde que la plus forte. La limite de trois élixirs n’existe pas non plus. Les combats enregistrés ne changent que pour les profils concernés, preuve faite sur 1 464 profils.
+- **Les peuples.** La vue Race proposait ceux du Voleur à toutes les classes. Un Chasseur tauren avait les statistiques d’un humain.
+- **Poisons.** Le joueur a vu « Deadly Poison I » annoncé aussi bon que le rang V en main droite. Comme la référence, DeltaSim donnait aux deux mains le rang le plus haut. Chaque main lance maintenant son propre rang, et deux rangs de Poison mortel ne se cumulent pas. L’Atelier compare les paires de poisons, plus une main à la fois : pour ses talents, le meilleur choix était l’inverse du sien, et la liste ne le montrait pas. L’infobulle dit combien de charges tiennent en moyenne. Quatorze paires contrôlées contre WoWSims.
+- **Page Combat** : une icône devant chaque source de dégâts, celle de l’arme pour les coups de chaque main.
+- **Les pièces de l’autre faction.** Un Voleur de l’Alliance voyait les armes « High Warlord » de la Horde dans l’Atelier. Seules 233 pièces portaient leur camp. Il est maintenant déduit des vendeurs, des quêtes, puis du grade écrit dans le nom : 2 040 pièces sont réservées à un camp, aucune que l’autre peut obtenir.
+- **Paladin de niveau 39 (vidéo du joueur).** Les dégâts des sorts n’étaient pas dans les statistiques utiles de sa classe, et une pièce qui coûtait une seule statistique était écartée : « Rien de mieux » pour la moitié de ses emplacements. Les compromis qui paient clairement sont maintenant proposés, les pièces d’un niveau plus haut ont leur colonne, l’Atelier s’ouvre sur « Mon niveau », et les réglages sans effet avant le niveau 60 se taisent. Règle et mesures dans [PROGRESSION.md](docs/PROGRESSION.md).
+- **Vidéo du Voleur, 111 secondes regardées image par image.** Sa tenue rejouée donne 1 021,7 DPS pour 1 024 à l’écran, et chaque barre de dégâts tombe à 1 ou 2 DPS près : les nombres tiennent. Ce qui n’allait pas, c’étaient des phrases et des dessins :
+  - Barres de défilement, courbe d’effort et liens entre talents étaient dessinés sous leur panneau. Les aperçus empilaient les couches autrement que le client et le cachaient. La table des couches est maintenant unique (`S.layers`, `Widgets.lua`), et les aperçus la lisent.
+  - L’infobulle de « Solo » et de « Donjon » décrivait le raid. « À zéro, la statistique ne sert plus » était faux pour le toucher. « Tu portes déjà le meilleur » s’affichait au-dessus de « +25 ».
+  - La Préparation montre l’effet d’un clic : Langue de feu, qui prend la place de Furie-des-vents, passe de +11 à −74. « Surtout » demande la moitié de l’écart, et dit ce qui l’a payé.
+  - Moins de vingt-quatre combats donnent « ≈ », en gris, partout. Les lignes d’une liste restent sous la souris. Les infobulles d’objets se posent à côté de la page.
+  - La visite guidée a sa propre fenêtre et ne cache plus ce qu’elle décrit. Un « ? » à côté de chaque titre en garde l’essentiel. Les Tenues s’ouvrent sur les modèles connus.
+  - Le client dit combien de pièces d’artisan un personnage peut porter : une seule avant le déblocage, là où la référence en compte deux. Un type d’arme peu monté est signalé au niveau 60.
+- **L’hôtel des ventes est un lieu de la carte.** Avec Auctionator, les pièces vendues par d’autres joueurs sont comparées comme les autres : prix connu, vu depuis moins d’une semaine, et dans le budget du personnage. Sans prix, rien n’est proposé. L’Atelier écrit le prix à côté de la source.
+- **Les trois rôles du [Paladin](docs/CLASSES.md).** Vindicte garde ses combats et ses nombres, identiques sur 300 profils inhabituels. Sacré et Protection sont comparés par leurs statistiques, à tous les niveaux : le joueur de la vidéo soignait, et l’addon ne lui montrait jamais la puissance des soins. Ses talents choisissent, un clic change, une sauvegarde de 0.26 garde tout.
+- **« Essayer » garde l’enchantement.** Dans la page d’un emplacement, une pièce à aller chercher était posée sans l’enchantement de celle qu’elle remplace, alors que son chiffre le comptait : le total d’essai était trop bas. Une seule règle maintenant pour tous les essais et tous les chiffres, écrite sous la pièce (« Avec ton enchantement · Crusader »). Quand il ne va pas dessus, elle est comparée sans, et la page le dit. Un contrôle clique chaque « Essayer » et compare le profil à celui qui a été mesuré.
+- **Ce que tu peux gagner sans nouvelle pièce.** La page Équipement compare les poisons vraiment posés sur tes lames aux autres paires, et tes deux armes à la même tenue main échangée. Avec Poison mortel V des deux côtés, elle répond « Change tes poisons, +18 DPS » et montre les deux mains, aujourd’hui et en mieux. Les pièces sans enchantement et les points de talent oubliés ont leur ligne, sans nombre.
+- **La liste de l’Atelier est triée tout de suite.** Chaque pièce a son estimation, en gris avec « ≈ », avant tout combat : les 507 armes ont un nombre, contre 49 avant. Une vingtaine se battent ensuite.
+- **Le graphique d’un emplacement** montre la marge par une bande légère derrière la pièce, et le nom de la pièce remplacée n’est plus coupé.
+- **La fiche [CurseForge](docs/CURSEFORGE.md)** et [sa publication](docs/PUBLIER.md) sont prêtes. À la fusion d’une nouvelle version, GitHub refait l’archive, la contrôle, crée la version et l’envoie si la clé existe.
+
+**Mal comptés chez le Voleur, à corriger dans la version suivante.** 110 pièces ont été jouées une par une contre WoWSims, en raid de 180 secondes. Douze effets ne sont pas justes :
+
+| Pièce | Gain dans WoWSims | Gain dans DeltaSim | Pourquoi |
+| --- | ---: | ---: | --- |
+| Gnomish Battle Chicken | +17,8 | +3,4 | sa furie manque |
+| Scented Runewood Brooch | −12,2 | −0,2 | ne marche que contre les Furbolgs |
+| Ragged John's Neverending Cup | −12,2 | −19,8 | DeltaSim la boit, pas WoWSims |
+| Barman Shanker, main droite | −9,8 | −18,4 | doublée dans le dos |
+| Bolt's Charged Eyeball | +16,1 | +11,1 | entend aussi les dégâts sur la durée |
+| Prism of Duality | −7,0 | −0,9 | cause à trouver |
+| Highborne Research Tablet | +0,1 | +3,5 | cause à trouver |
+| Darkmoon Card: Maelstrom | +3,7 | +2,4 | entend aussi les techniques sans coup d’arme |
+| Gut Ripper, main droite | −34,1 | −35,5 | deux fois plus profonde sous 25 % de vie |
+| Everlook Pathcarver | −7,6 | −7,4 | ignore l’armure |
+| Torturing Poker, main droite | −80,0 | −80,4 | entend les coups sans dégâts |
+| Demonfork, main droite | −2,0 | −2,6 | ses ticks ne sont jamais critiques |
+
+`DeltaSim-0.27.0.zip` contient 106 fichiers identiques aux sources, SHA-256 `2ed4f21e10ffe84cbc9685d746543eb6903a7a640f604c25875586d55efaf080`. Les 42 contrôles passent sur l’archive. Les comparaisons avec WoWSims des cinq moteurs donnent les mêmes nombres qu’avant. Hors jeu seulement.

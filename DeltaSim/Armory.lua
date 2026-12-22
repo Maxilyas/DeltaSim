@@ -19,12 +19,16 @@ end
 clear()
 if not key then return end
 
--- ---- what each engine reads. These three classes keep the numbers they always had, not one more: a new column would
--- change the lists and the comparisons that their tests hold still. A class without a line here keeps everything.
+-- ---- what each engine reads. These two classes keep the numbers they always had, not one more: a new column would
+-- change the lists and the comparisons that their tests hold still. A class without a line here keeps everything: each
+-- of its roles says which numbers are its own (Roles.lua).
 local function words(text) local t={};for word in text:gmatch("%S+") do t[word]=true end return t end
 local rates=" hit sh crit sc speed exp"
 local mana="str agi sta int sp holy pierce spi ap rap hr cr haste arp er mp5 holyHit rspeed rhit rcrit"..rates
-local kept=({ROGUE=words("str agi sta int sp fire nature pierce ap hr cr haste arp er hp phys"..rates),HUNTER=words(mana),PALADIN=words(mana)})[key]
+local kept=({ROGUE=words("str agi sta int sp fire nature pierce ap hr cr haste arp er hp phys"..rates),HUNTER=words(mana)})[key]
+-- The Paladin's pieces carry more, for the roles that heal and hold. His fights read this and leave the rest aside
+-- (ManaProfiles.lua).
+A.fights=words(mana.." mh oh bow")
 -- Their pieces known below level 60 only also carry these.
 local low=kept and key~="ROGUE" and words(mana.." fire nature hp phys") or kept
 local function trim(stats,keep) for k in pairs(stats) do if not keep[k] then stats[k]=nil end end end
@@ -64,28 +68,31 @@ end
 if kept then fit(db.items,kept) end
 -- Starting gear, white pieces and random greens. They join the catalogue when the character needs them (Facts.lua).
 DeltaSimLeveling=waiting
+-- both: the engine of the class leaves a role out, which still reads them at level 60. Their texts stay for it.
 local early
-function A.extend()
+function A.extend(both)
  if early or not DeltaSimLeveling then return end
  early={}
  for _,text in ipairs(DeltaSimLeveling) do if not compile(early,text) then break end end
  if low then fit(early,low,true) end
  for id,i in pairs(early) do db.items[id]=i end
- DeltaSimLeveling,gear=nil,nil
+ if not both then DeltaSimLeveling,gear=nil,nil end
+ return true
 end
 -- What had joined leaves again: true when something did. The texts go too: nobody comes back from level 60.
-function A.shrink()
+function A.shrink(both)
  local joined=early~=nil
  for id in pairs(early or {}) do
   db.items[id],sources.items[id],DeltaSimLevels[id],DeltaSimHeavyArmor[id],DeltaSimArmor[id]=nil,nil,nil,nil,nil
  end
- early,DeltaSimLeveling,gear=nil,nil,nil
+ early=nil
+ if not both then DeltaSimLeveling,gear=nil,nil end
  return joined
 end
 
--- ---- enchants, suffixes and sets. The numbers of the set bonuses were measured on a Rogue: the classes that have no
--- engine only read at how many pieces a set gives something.
-if not kept then db.sets={} end
+-- ---- enchants, suffixes and sets. The numbers of the set bonuses were measured on a Rogue. The Paladin's fights have
+-- always counted them (ManaProfiles.lua). The other classes only read at how many pieces a set gives something.
+if not kept and key~="PALADIN" then db.sets={} end
 for _,row in ipairs(gear.enchants) do
  if row[1]:find(key,1,true) then
   local e=row[2]

@@ -3,7 +3,7 @@ local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
 local T=S.text
 local I={sources={}}
 S.insights=I
-S.language.follow(function() for j=1,9 do I.sources[j]=T("kind."..j) end end)
+S.language.follow(function() for j=1,10 do I.sources[j]=T("kind."..j) end end)
 local function read(f,...)
  if type(f)~="function" then return end
  local ok,v=pcall(f,...)
@@ -18,11 +18,29 @@ function I.explain(before,after,old,id)
   local v=(after[field] or 0)-(before[field] or 0)
   if math.abs(v)<.005 then return end
   local value=percent and S.percent((string.format("%+.2f",v):gsub("0$",""):gsub("%.0$",""))) or string.format("%+.0f",v)
-  stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..T("diff."..label).."|r"
+  stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..T(label:find("%.") and label or "diff."..label).."|r"
  end
- if S.mana then if S.mana.hunter then diff("rap","rap");diff("rangedCrit","rcrit",true) else diff("sp","sp");diff("holy","holy") end;diff("mana","mana") end
- diff("ap",S.mana and S.mana.hunter and "ap" or "power");diff("agility","agi");diff("strength","str")
- diff("hit","hit",true);diff("crit","crit",true);diff("expertise","er",true)
+ if S.mana and S.mana.lines then
+  for _,q in ipairs(S.mana.lines) do if not (q[4] and (after[q[4]] or 0)~=(before[q[4]] or 0)) then diff(q[1],q[2],q[3]) end end
+ else
+  if S.mana and not S.mana.warrior then if S.mana.hunter then diff("rap","rap");diff("rangedCrit","rcrit",true) else diff("sp","sp");diff("holy","holy") end;diff("mana","mana") end
+  diff("ap",S.mana and S.mana.hunter and "ap" or "power");diff("agility","agi");diff("strength","str")
+  diff("hit","hit",true);diff("crit","crit",true);diff("expertise","er",true)
+ end
+ -- Half of what some bracers bring is here: a point of skill makes every blow and every poison land more often.
+ for _,hand in ipairs({"mh","oh","bow"}) do
+  local a,b=before[hand],after[hand]
+  local v=a and b and (b.skill or 0)-(a.skill or 0) or 0
+  if v~=0 then stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..string.format("%+.0f",v).." "..T("diff.skill").."|r";break end
+ end
+ -- The fights are those of a trained hand. A new type of weapon asks for some training first.
+ local fresh=db.items[id]
+ if fresh and fresh.low and old~=id then
+  local own=S.facts.skill(fresh)
+  local worn=S.facts.skill(db.items[old])
+  if own==false then list[#list+1]="|cffffc04d"..T("skill.none").."|r"
+  elseif own and own.rank<own.max-4 and not (worn and worn.name==own.name) then list[#list+1]="|cffffc04d"..T("skill.low",own.name,own.rank,own.max).."|r" end
+ end
  -- A weapon says more by its blows than by its statistics.
  for _,hand in ipairs({"mh","oh","bow"}) do
   local a,b=before[hand],after[hand]
@@ -33,7 +51,14 @@ function I.explain(before,after,old,id)
    list[#list+1]=S.numbers(table.concat(words,"   "))
   end
  end
- for i=1,#stats,3 do list[#list+1]=table.concat(stats,"   ",i,math.min(i+2,#stats)) end
+ -- Three on a line, or as many as the panel holds when their names are long.
+ local wide=S.mana and S.mana.lines and 56
+ local first,letters=1,0
+ for i=1,#stats do
+  letters=letters+3+#(stats[i]:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""):gsub("[\128-\191]",""))
+  local text=stats[i+1] and wide and stats[i+1]:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""):gsub("[\128-\191]","") or ""
+  if i==#stats or i-first==2 or wide and letters+#text>wide then list[#list+1]=table.concat(stats,"   ",first,i);first,letters=i+1,0 end
+ end
  for _,hand in ipairs({"mh","oh","bow"}) do
   local first,last=DeltaSimEngine.SpecialMiss(before,hand),DeltaSimEngine.SpecialMiss(after,hand)
   if first and last and math.abs(first-last)>.005 and (hand=="mh" or last~=DeltaSimEngine.SpecialMiss(after,"mh") or first~=DeltaSimEngine.SpecialMiss(before,"mh")) then
@@ -44,7 +69,17 @@ function I.explain(before,after,old,id)
  local info=DeltaSimEffectInfo
  for _,k in ipairs({id,old~=id and old or nil}) do
   -- An effect left out is told by the limits of the answer.
-  if k and not M.partialItem(k) and info.tips[k] then list[#list+1]=T(k==id and "biome.tested" or "biome.worn").."   ·   "..S.note(info.tips[k]) end
+  if k and not M.partialItem(k) and info.tips[k] then
+   local text=T(k==id and "biome.tested" or "biome.worn").."   ·   "..S.note(info.tips[k])
+   -- The effects of a caster are told in whole sentences: the end goes on the next line.
+   while wide and S.native.width(text,13)>400 do
+    local at=0
+    for j in text:gmatch("()[,:] ") do if S.native.width(text:sub(1,j),13)<=400 then at=j end end
+    if at==0 then break end
+    list[#list+1],text=text:sub(1,at),text:sub(at+2)
+   end
+   list[#list+1]=text
+  end
  end
  return list
 end
@@ -114,15 +149,35 @@ function I.zone(id)
  end
  return zoneNames[id]
 end
-local unknown={{9,0,"",0}}
-function I.where(id) return D.items[id] or unknown end
+local unknown,sold={{9,0,"",0}},{{10,0,"",0}}
+-- These ones do not bind before they are worn: somebody can sell them.
+local traded
+function I.traded(id)
+ if not traded then
+  traded={}
+  for n in (D.traded or ""):gmatch("%d+") do traded[tonumber(n)]=true end
+ end
+ return traded[id] or false
+end
+function I.where(id) return D.items[id] or I.traded(id) and sold or unknown end
+-- What a piece costs at the auction house, in gold, as Auctionator last saw it. Nil without it, without a price, or when
+-- that was more than a week ago.
+function I.price(id)
+ local a=Auctionator and Auctionator.API and Auctionator.API.v1
+ if not a or not a.GetAuctionPriceByItemID or not I.traded(id) then return end
+ local age=a.GetAuctionAgeByItemID and read(a.GetAuctionAgeByItemID,"DeltaSim",id)
+ if type(age)=="number" and age>7 then return end
+ local price=read(a.GetAuctionPriceByItemID,"DeltaSim",id)
+ return type(price)=="number" and price>0 and price/10000 or nil
+end
+function I.gold(price) return T("slot.gold",S.comma(string.format(price<10 and "%.1f" or "%.0f",math.max(.1,price)))) end
 -- Who has it. The database writes the trades and one more word in French, the rest is a name of the client.
-function I.who(src) return src[1]==9 and I.sources[9] or S.texts["craft."..src[3]] or S.names.giver(src) end
+function I.who(src) return src[1]>=9 and I.sources[src[1]] or S.texts["craft."..src[3]] or S.names.giver(src) end
 function I.label(src)
  if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
  if src[1]==7 then return S.text("from.pvp") end
  local zone=I.zone(src[2])
- local prefix=zone or (src[1]~=9 and I.sources[src[1]])
+ local prefix=zone or (src[1]<9 and I.sources[src[1]])
  local who=I.who(src)
  return prefix and prefix~=who and prefix~=src[3] and prefix.."   ·   "..who or who
 end

@@ -132,6 +132,7 @@ function L.baseline()
  -- Always compare to what is worn, even when the simulator has unsaved equipment edits.
  local b=M.copy(S.sheet)
  for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(S.live[key]) end
+ b.aside=nil
  -- A weapon on trial may have put a poison or a stone aside: the worn one has them.
  M.hold(b,16);M.hold(b,17)
  b.pendingLinks=M.copy(S.live.pendingLinks)
@@ -141,12 +142,26 @@ end
 -- The second value names the refusal for Verdict.lua. The text stays the one shown.
 local function swap(b,v,slot,enchant)
  local ok,err=M.equip(b,slot,v.id)
- if not ok then return err,"equip" end
+ -- A shield is no wrong piece for who holds a two-hander: it waits for another weapon.
+ if not ok then return err,err==T("error.twoHands") and "hands" or "equip" end
  b.suffix[slot]=v.suffix
  b.ench[slot]=enchant
  if enchant and not M.enchant(b,slot) then return T("error.enchant"),"enchant" end
 end
 L.swap=swap
+-- The enchant that a piece takes in this place: the one of the piece that leaves, so that both sides are what the
+-- character has. Every trial and every number follow this rule. The second value is an enchant that cannot go with it:
+-- the piece is then compared without it, as it would be in the game.
+function L.enchant(b,item,slot)
+ local id=b.gear[slot] and b.ench[slot] or b.aside and b.aside[slot]
+ if not id then return end
+ local lost
+ for _,e in ipairs(M.enchants(id)) do
+  if M.enchantFits(e,db.items[item.id]) then return id end
+  lost=lost or e
+ end
+ return nil,lost
+end
 -- Explain conditional stats on either side using the target of this simulation. The ids and the set
 -- counts add what the biomes of the fight change.
 local function mobNotes(old,new,target,oldID,newID,before,after)
@@ -181,16 +196,17 @@ function L.trial(b,item,slot)
  if b.pendingLinks and b.pendingLinks[slot] then return nil,T("error.enchantWait"),"enchant_pending" end
  if enchant and not M.enchant(b,slot) then return nil,T("part.enchant"),"enchant_unknown" end
  local z=M.copy(b)
- local err,code=swap(z,item,slot,enchant)
+ local keep,lost=L.enchant(b,item,slot)
+ local err,code=swap(z,item,slot,keep)
  if err then return nil,err,code end
- return z
+ return z,nil,nil,lost
 end
 function L.replacement(b,item,slot)
- local z,err,code=L.trial(b,item,slot)
+ local z,err,code,lost=L.trial(b,item,slot)
  if not z then return nil,err,nil,code end
  local p=M.build(z,DeltaSimDB)
  if p.error then return nil,p.error,nil,"build" end
- return p,nil,z
+ return p,nil,z,nil,lost
 end
 -- Keep simultaneous coverage when choosing between two valid slots.
 function L.itemDiff(a,b,n,dual)
@@ -219,8 +235,9 @@ end
 function L.causes(a,b)
  if not a.abilities or not b.abilities then return end
  local list={}
- for name,v in pairs(b.abilities) do list[#list+1]={name,v.dps-(a.abilities[name] and a.abilities[name].dps or 0)} end
- for name,v in pairs(a.abilities) do if not b.abilities[name] then list[#list+1]={name,-v.dps} end end
+ local before,after=S.sources(a.abilities),S.sources(b.abilities)
+ for name,v in pairs(after) do list[#list+1]={name,v.dps-(before[name] and before[name].dps or 0)} end
+ for name,v in pairs(before) do if not after[name] then list[#list+1]={name,-v.dps} end end
  table.sort(list,function(x,y) if math.abs(x[2])~=math.abs(y[2]) then return math.abs(x[2])>math.abs(y[2]) end return x[1]<y[1] end)
  for j=#list,1,-1 do if j>5 or math.abs(list[j][2])<.05 then table.remove(list,j) end end
  return list
@@ -230,7 +247,7 @@ function L.pairs(r,item,b,ref)
  local jobs={ref}
  local seen={}
  for _,slot in ipairs(item.slots) do
-  local p,err,z,code=L.replacement(b,item,slot)
+  local p,err,z,code,lost=L.replacement(b,item,slot)
   local row={slot=slot,old=b.gear[slot],error=err,code=code}
   r.rows[#r.rows+1]=row
   if p then
@@ -239,7 +256,7 @@ function L.pairs(r,item,b,ref)
    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
    row.ench=z.ench[slot]
    local e=M.enchant(z,slot)
-   row.enchantName=e and S.describe.enchant(e)
+   row.enchantName,row.enchantLost=e and S.describe.enchant(e),lost and S.describe.enchant(lost)
    row.index=#jobs+1;jobs[row.index]=p
    if not S.ep then
     row.note,row.floor,r.common=L.limits(ref,p,item.id,row.old)

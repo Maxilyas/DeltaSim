@@ -8,9 +8,9 @@ S.verdict=V
 -- Why a comparison has no number, by the code set where the refusal happens.
 local causes={level="unavailable",dual="unusable",untrained="unusable",talents="missing",sheet="missing",suffix="missing",worn_unknown="missing",
  worn_suffix="missing",enchant_pending="missing",enchant_unknown="missing",engine="missing",
- enchant="unavailable",equip="unusable",build="unusable",stopped="stopped"}
+ enchant="unavailable",equip="unusable",hands="unusable",build="unusable",stopped="stopped"}
 -- The original message is kept when it names the exact rule that refused the item.
-local specific={sheet=true,equip=true,build=true}
+local specific={sheet=true,equip=true,hands=true,build=true}
 local function add(list,text)
  if not text then return end
  for _,old in ipairs(list) do if old==text then return end end
@@ -26,6 +26,16 @@ local function blank(slot,env)
  return {slot=slot,method=env.method,unit=env.unit,partial=false,reasons={},warnings={}}
 end
 local function clean(name) return name and (name:gsub("^Enchant .- %- ","")) or nil end
+-- What the new piece does with the enchant of the one it replaces, in one line. Nil when there is none.
+function V.charm(v)
+ return v.lost and T("tip.enchantLost",v.lost) or v.enchant and T("tip.enchant",v.enchant) or nil
+end
+-- The same for a number that has no plan of its own: b is what the character wears.
+function V.enchanted(v,b,item)
+ local id,lost=S.loot.enchant(b,item,v.slot)
+ local e=id and DeltaSimProfiles.enchant(b,v.slot)
+ v.enchant,v.enchantId,v.lost=e and clean(S.describe.enchant(e)),id,lost and clean(S.describe.enchant(lost))
+end
 -- r is a plan from Loot.plan, scored or not. row is one of its rows.
 -- env.method is "simulation" or "score" and env.unit its unit.
 function V.row(r,row,env)
@@ -34,7 +44,7 @@ function V.row(r,row,env)
  if row.error then refuse(v,row.code or "equip",row.error);return v end
  if not row.delta then v.status="pending";return v end
  v.delta=row.delta
- v.enchant,v.enchantId=clean(row.enchantName),row.ench
+ v.enchant,v.enchantId,v.lost=clean(row.enchantName),row.ench,clean(row.enchantLost)
  v.sets,v.mobs=row.setChanges,row.mobNotes
  for _,line in ipairs(row.details or {}) do add(v.reasons,line) end
  if env.method=="score" then
@@ -87,7 +97,7 @@ local function factual(item,plan,required)
   if row.error then refuse(v,row.code or "equip",row.error)
   else
    v.facts,v.direction,v.open=row.list,row.direction,row.open
-   v.enchant,v.enchantId,v.sets,v.mobs=clean(row.enchantName),row.ench,row.setChanges,row.mobNotes
+   v.enchant,v.enchantId,v.lost,v.sets,v.mobs=clean(row.enchantName),row.ench,clean(row.enchantLost),row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
     add(v.reasons,T("reason.level_item",required,plan.level))
@@ -183,6 +193,9 @@ function V.of(item,r,env)
  if not r and v.status=="pending" and DeltaSimDB and not DeltaSimDB.lootAuto then
   v.cause="auto_off";add(v.reasons,T("reason.auto_off"))
  end
+ -- A piece that waits for its fights has an estimate already. The page writes it in grey: the answer stays pending.
+ local guess=not r and v.status=="pending" and S.auto and S.auto.guess(item)
+ if guess then for _,row in ipairs(v.rows) do row.guess=guess[row.slot] end end
  if S.insights.has(item.id) then v.favorite=true end
  -- From level 50 on, what the simulation says of level 60 stands beside the answer of today.
  if v.method=="facts" and S.companion then v.ahead=S.companion.reading(item,v.rows[v.best or 1]) end
@@ -200,11 +213,20 @@ function V.sides(v)
  if job=="gain" and hold=="loss" then return T(heals and "fact.heals" or "fact.kill") end
  if job=="loss" and hold=="gain" then return T(heals and "fact.holds" or "fact.hold") end
 end
+-- Which way a trade-off leans for this class at this level. Only its label says so: the measure sorts pieces and is no
+-- verdict (S.path.balance), so the answer stays a trade-off.
+function V.lean(v)
+ if v.open~="mixed" or not (v.facts or v.list) then return end
+ local up,down=S.path.balance(v.facts or v.list)
+ return up>=1.25*down and "for" or down>=1.25*up and "against" or nil
+end
 -- Text for a verdict, with the words of the Essentiel view. The keys are in Texts.lua.
 local scored={gain=true,loss=true,equal=true,partial=true}
 -- What the numbers say on their own, whatever the level the piece asks for.
 function V.reading(v)
  if v.open=="guard" then return T("fact.guard."..v.direction) end
+ local way=V.lean(v)
+ if way then return T("fact.mixed."..way) end
  return T("fact."..(v.direction or v.open or "mixed"))
 end
 function V.label(v)
@@ -212,6 +234,7 @@ function V.label(v)
   if v.cause=="level_item" then return T("fact.later") end
   return V.sides(v) or V.reading(v)
  end
+ if v.cause=="hands" then return T("status.hands") end
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end
 -- The sign of an answer, drawn by F.mark: the amber ones are told apart, "=" too close or equal, "±" a
@@ -253,12 +276,17 @@ local function source(name)
 end
 function V.because(v)
  if not v.causes or not v.margin or math.abs(v.delta)<=v.margin then return end
- local way,out=v.delta>0 and 1 or -1,{}
- for _,c in ipairs(v.causes) do
-  if #out<2 and c[2]*way>=.2*math.abs(v.delta) then
-   out[#out+1]=source(c[1]).." "..comma(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2])) end
+ local way,gap,out,sum=v.delta>0 and 1 or -1,math.abs(v.delta),{},0
+ local function say(c) out[#out+1]=source(c[1]).." "..comma(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2])) end
+ for _,c in ipairs(v.causes) do if #out<2 and c[2]*way>=.2*gap then say(c);sum=sum+c[2]*way end end
+ -- "Mostly" is half of the gap at least. When the ones named bring more than the whole, something else paid for it.
+ if sum<.5*gap then return end
+ if sum>1.25*gap then
+  local cost
+  for _,c in ipairs(v.causes) do if c[2]*way<0 and (not cost or c[2]*way<cost[2]*way) then cost=c end end
+  if cost and math.abs(cost[2])>=.2*gap then say(cost) end
  end
- if #out>0 then return T("tip.because",table.concat(out,T("tip.and"))) end
+ return T("tip.because",#out>2 and table.concat(out,", ") or table.concat(out,T("tip.and")))
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
@@ -282,10 +310,12 @@ V.sign="|TInterface\\AddOns\\DeltaSim\\Art\\mark.tga:13:13:0:0:64:64:0:64:0:64:1
 function V.origin(v,later)
  local out={T("origin.title")}
  local function add(key,...) out[#out+1]=T("origin."..key,...) end
- if v.view or not v.delta then add("facts")
+ -- The piece on trial has the enchant of the one it replaces.
+ local function charm() if v.lost then add("enchantLost",v.lost) elseif v.enchant then add("enchant",v.enchant) end end
+ if v.view or not v.delta then add("facts");charm()
  elseif S.ep then add("score");add("scoreWhy")
  else
-  add("fights",v.samples or 0)
+  add("fights",v.samples or 0);charm()
   local c=S.context.current()
   if c then add("context",S.context.label(c,true)) end
   local buffs,drinks,group,bags=S.context.helped()
@@ -454,8 +484,7 @@ local function detail(out,v,alone,told)
  if v.percent and v.method=="simulation" and math.abs(v.percent)>=.05 then quiet(T("tip.percent",comma(string.format("%+.1f",v.percent)))) end
  local why=V.because(v)
  if why then out[#out+1]=ink(why,F.ink) end
- if v.delta and v.method=="simulation" then quiet(v.enchant and T("tip.enchant",v.enchant) or T("tip.noEnchant")) end
- if v.facts and v.enchant then quiet(T("fact.enchant",v.enchant)) end
+ if v.delta and v.method=="simulation" then quiet(V.charm(v) or T("tip.noEnchant")) elseif v.facts and V.charm(v) then quiet(V.charm(v)) end
  if v.cause=="level_item" then quiet(v.reasons[1]);if v.open=="untrained" then quiet(v.reasons[2]) end end
  if v.direction=="uncertain" then quiet(T("reason.uncertain")) end
  if v.method=="score" and v.delta then quiet(T("reason.score")) end

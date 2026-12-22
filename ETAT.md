@@ -2,6 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.27.0** donne [ses réponses sans attendre](docs/OBJECTIFS.md) : une estimation d’abord, les combats ensuite. Le [Mage](docs/MAGE.md) et le [Guerrier](docs/GUERRIER.md) Armes ou Fureur ont leur moteur. Le raid complet du Chasseur, du Paladin et du Guerrier comprend leurs consommables. Le [Paladin](docs/PROGRESSION.md) a ses trois rôles, une pièce essayée garde l’enchantement, la page Équipement dit ce qui se gagne sans nouvelle pièce, et [la publication](docs/PUBLIER.md) sur CurseForge est prête : elle part de GitHub à la fusion.
 - La **0.26.1** répond au premier retour en jeu sur la nouvelle fenêtre : [essayer une pièce et revenir à la sienne](docs/FENETRE.md#ce-qui-est-à-lessai), tous les emplacements dans la page, le DPS sous le niveau, des images pour les lieux. Elle corrige un poison perdu après un essai.
 - La **0.26.0** ouvre l’addon [aux neuf classes](docs/CLASSES.md) du niveau 1 au niveau 60, sans combat simulé pour les six nouvelles. Une seule table d’objets, plus légère à charger.
 - La **0.25.0** cherche [les meilleurs talents et la meilleure façon de jouer](docs/ATELIER.md#mes-meilleurs-talents), lit la tenue d’un autre joueur, partage une réponse, montre la progression, et parle anglais ou français.
@@ -28,14 +29,16 @@ Les fonctions des versions 0.14 à 0.18 sont codées. L’écart absolu moyen à
 | Voleur | 28 | 0,24 % | 0,78 % | 0,30 % | — | 0,17 % | 0,36 % | — |
 | Chasseur | 35 | 0,30 % | 0,93 % | 0,50 % | 1,32 DPS | 0,80 % | 2,14 % | 0,28 % |
 | Paladin | 13 | 0,47 % | 1,16 % | 0,50 % | 1,28 DPS | 0,30 % | 0,52 % | 0,36 % |
+| Guerrier | 46 | 0,20 % | 0,82 % | 0,50 % | 0,89 DPS | 0,11 % | 0,32 % | 0,20 % |
+| Mage | 72 | 0,20 % | 0,93 % | 0,50 % | 0,74 DPS | 0,20 % | 0,40 % | 0,19 % |
 
 Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,21 %.
 
-Pires cas à une cible : unsealed_wrath pre 45 s avec buffs +1,16 % ; mm pre 45 s avec buffs -0,93 % ; holy_shock pre 180 s sans buffs -0,82 % ; sv_melee weapon 180 s avec buffs -0,75 % ; mm no_chest 180 s avec buffs -0,73 %.
+Pires cas à une cible : unsealed_wrath pre 45 s avec buffs +1,16 % ; mm pre 45 s avec buffs -0,93 % ; holy_shock pre 180 s sans buffs -0,82 % ; fury_2h pre 45 s avec buffs +0,82 % ; sv_melee weapon 180 s avec buffs -0,75 %.
 
-Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -31,2 contre -26,2 ; sv_melee weapon +6,5 contre +9,3 ; unsealed_wrath no_chest -30,2 contre -28,1 ; holy_shock no_trinket -8,3 contre -6,2.
+Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -31,2 contre -26,2 ; sv_melee weapon +6,5 contre +9,3 ; fury_2h feet -0,4 contre -2,8 ; arms weapon +9,6 contre +11,9.
 
-Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500). Tests hors jeu sous Lua 5.1.
+Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Mage (4 000) et celles du Guerrier (5 000). Tests hors jeu sous Lua 5.1.
 <!-- mesures:fin -->
 
 Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [VALIDATION.md](VALIDATION.md).
@@ -68,6 +71,14 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.25.0 | Interface en anglais | `tests/english.py` | Hors jeu |
 | 0.26.0 | Six classes de plus, rôles, points, table unique | `tests/classes.py` | Voleur niveau 60 filmé en jeu, client anglais, le 22 décembre 2026. Les autres classes hors jeu |
 | 0.26.1 | Essais et retour, rangée des emplacements, pièce déposée, DPS sous le niveau, images | `tests/workshop.py`, `tests/essential.py`, `tests/dock.py`, `tests/data_check.py` | Hors jeu |
+| 0.27.0 | Mage, Guerrier Armes et Fureur | `tests/mage.py`, `tests/warrior.py`, `tests/combat_check.py` | Hors jeu |
+| 0.27.0 | Raid complet, règle des élixirs | `tests/ready.py` | 16 cas de WoWSims, mêmes statistiques |
+| 0.27.0 | Estimation, total de la tenue portée | `tests/goals.py`, `tests/window.py`, `tests/dock.py` | Hors jeu |
+| 0.27.0 | Pièce essayée avec l’enchantement de celle qu’elle remplace | `tests/goals.py` (`trials`) | 119 essais au niveau 60, 73 au niveau 39, toujours le profil mesuré |
+| 0.27.0 | Paires de poisons, gain sans nouvelle pièce | `tests/workshop.py`, `tests/essential.py` (`free`), `tests/ready.py` | 14 paires à moins de 0,6 % de WoWSims |
+| 0.27.0 | Paladin Vindicte, Sacré, Protection ; pièces « Plus tard » | `tests/classes.py`, `tests/progression.py`, `tests/experts.py` | Hors jeu |
+| 0.27.0 | Hôtel des ventes sur la carte | `tests/goals.py` (`auction`) | Hors jeu, Auctionator simulé |
+| 0.27.0 | Fiche CurseForge, envoi automatique | `tests/publish.py` | Contre un faux CurseForge ; jamais lancé sur GitHub |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 

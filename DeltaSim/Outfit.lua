@@ -135,7 +135,7 @@ function O.search(work,pause)
  local function put(b,s,o)
   if s==17 and (db.items[b.gear[16]] or {}).hand==4 then return not o.id end
   if not o.id then return M.equip(b,s,nil) end
-  local issue=L.swap(b,o,s,base.ench[s])
+  local issue=L.swap(b,o,s,(L.enchant(base,o,s)))
   if issue then P.skipped=P.skipped+1;return false end
   return true
  end

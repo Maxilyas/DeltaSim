@@ -2,11 +2,14 @@
 -- the bags can make, and outfits that come from elsewhere or go there. Always under the same preparation and fight.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,T,B,W,D,O,P,L,X=S.native,S.text,S.bench,S.workshop,S.describe,S.outfit,S.planner,S.loot,S.exchange
-local R={view="list",models=false,first=1,line=1,needs="sixty"}
+local R={view="list",first=1,line=1,needs="sixty"}
 W.rooms.sets=R
 local parts={"gear","ench","suffix","talents","options"}
 local views={"list","best","trade"}
 local function saved() S.state.saved=S.state.saved or {};return S.state.saved end
+-- The known builds are listed until there is an outfit to compare, of the player or just read on somebody else: among
+-- fifteen raid builds nobody would find it. The button decides from then on.
+function R.open() if R.models==nil then return #saved()==0 and #S.inspect.seen==0 end return R.models end
 
 -- Wear an outfit and keep the preparation: a stone or a poison leaves only with its weapon.
 local function wear(b,o)
@@ -70,7 +73,7 @@ local function rows()
  if W.trying() then add("trial",T("sets.trial"),M.copy(S.sheet),{trial=true}) end
  for _,o in ipairs(S.inspect.seen) do add("seen"..o.guid,belongs(o.name),borrowed(o,real),{seen=o,read=o}) end
  for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o.miss and borrowed(o,real) or o,{saved=j,read=o.other and o or nil}) end end
- if R.models then
+ if R.open() then
   for j,p in ipairs(DeltaSimPresets) do
    -- A class that has roles only sees the outfits of its own, and some of its builds come without one.
    local mine=not S.roles.now or p.gear and p.role==S.roles.now.key
@@ -131,7 +134,7 @@ local function ahead(a,b)
  return a.order<b.order
 end
 local function list()
- local id="sets|"..tostring(R.models).."|"..#saved().."|"..(R.stamp or 0)
+ local id="sets|"..tostring(R.open()).."|"..#saved().."|"..(R.stamp or 0)
  if not B.current(id) then
   R.rows=rows()
   local all={}
@@ -314,7 +317,7 @@ local function compare(ui,X0,Y,w,h)
  local left=w-336
  F.input(ui,X0,Y,left-268,30,"setname",R.name or "",function(text) R.name=text end,function(text) R.name=text end,T("sets.name"))
  F.button(ui,X0+left-262,Y,128,30,T("sets.keepShort"),function() R.keep() end,"dark",T("sets.keepTip"),13)
- F.button(ui,X0+left-128,Y,128,30,T("sets.models"),function() R.models=not R.models;R.first=1 end,R.models and "red" or "dark",T("sets.modelsTip"),13)
+ F.button(ui,X0+left-128,Y,128,30,T("sets.models"),function() R.models=not R.open();R.first=1 end,R.open() and "red" or "dark",T("sets.modelsTip"),13)
  W.window(ui,R,shown,X0,Y+38,left,h-44-STRIP,function(...) line(ui,...) end)
  strip(ui,X0,Y+h-STRIP,left)
  -- All the changes of the chosen outfit, on screen or under the scroll: the biggest ones have to be found.
@@ -475,7 +478,8 @@ function R.draw(ui,X0,Y,w,h)
    F.button(ui,X0+n*(wide+6),Y,wide,30,T("sets.view."..key),function() if R.view~=key then R.leave();R.view,R.first,R.line,R.report=key,1,1,nil end end,R.view==key and "red" or "dark",T("sets.view."..key.."Tip"),13);n=n+1
   end
  end
- if R.view~="list" and B.id and B.id:find("^sets|") then B.close() end
  local draw=R.view=="best" and best or R.view=="trade" and trade or compare
+ -- Only when the list leaves: closed under its own drawing, it would start again at every frame.
+ if draw~=compare and B.id and B.id:find("^sets|") then B.close() end
  draw(ui,X0,Y+38,w,h-38)
 end

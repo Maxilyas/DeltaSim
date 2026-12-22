@@ -2,7 +2,6 @@
 import csv, hashlib, io, json, os, re, subprocess, sys
 from pathlib import Path
 from statistics import mean
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
@@ -112,15 +111,17 @@ plan=json.loads(Path("tests/planner_comparison.json").read_text(encoding="utf-8"
 assert len(plan)==12 and all(q["n"]==1000 and abs(q["pct"])<2 for q in plan)
 plan_rows="\n".join(f"| {q['name']} | {fr(q['lua'])} | {fr(q['go'])} | {fr(q['pct'],True)} % |" for q in plan)
 mana=json.loads(Path("tests/combat_results.json").read_text(encoding="utf-8"))
-assert len(mana)==48 and all(x['revision']==rev and x['n']==x['wowN']==1000 for x in mana)
-labels=dict(mm='Précision',bm='Maîtrise des bêtes',sv='Survie distance',sv_melee='Survie mêlée',sv_weave='Survie hybride',unsealed_wrath='Vindicte',holy_shock='Horion sacré')
-tiers=dict(pre='Pré-raid',bis='Phase 1',weapon='Arme remplacée',no_trinket='Bijou retiré',no_chest='Torse retiré')
+# The references of the Warrior hold 5 000 fights a case, the others 1 000.
+def played(x):return x['n']==1000 and x['wowN']==(5000 if x['token']=='WARRIOR' else 1000)
+assert len(mana)==94 and all(x['revision']==rev and played(x) for x in mana)
+labels=dict(mm='Précision',bm='Maîtrise des bêtes',sv='Survie distance',sv_melee='Survie mêlée',sv_weave='Survie hybride',unsealed_wrath='Vindicte',holy_shock='Horion sacré',fury='Fureur, deux armes',fury_2h='Fureur, arme à deux mains',arms='Armes')
+tiers=dict(pre='Pré-raid',bis='Phase 1',weapon='Arme remplacée',no_trinket='Bijou retiré',no_chest='Torse retiré',offhand='Arme gauche remplacée',ring='Anneau remplacé',feet='Bottes remplacées',enchant='Enchantement d’arme retiré')
 pets=json.loads(Path("tests/pet_results.json").read_text(encoding="utf-8"))
 assert len(pets)==19 and all(x['revision']==rev and x['n']==x['wowN']==500 for x in pets)
 pet_rows="\n".join(f"| {x['name']} | {fr(x['pet'])} | {fr(x['ref'])} | {fr(x['petError'],True)} % | {fr(x['error'],True)} % |" for x in sorted(pets,key=lambda z:z['name']))
 mana_summary=[]
 swaps=[x for x in mana if 'delta' in x]
-for key,label in (('HUNTER','Chasseur'),('PALADIN','Paladin')):
+for key,label in (('HUNTER','Chasseur'),('PALADIN','Paladin'),('WARRIOR','Guerrier')):
     group=[abs(x['error']) for x in mana if x['token']==key]
     diff=[abs(x['delta']-x['reference']) for x in swaps if x['token']==key]
     mana_summary.append(f"| {label} | {len(group)} | {fr(mean(group))} % | {fr(max(group))} % | {fr(mean(diff))} DPS |")
@@ -128,8 +129,8 @@ mana_text="\n".join(mana_summary)
 mana_rows="\n".join(f"| {labels[x['name']]} | {tiers[x['gear']]} | {x['duration']} s | {'Oui' if x['buffed'] else 'Non'} | {fr(x['lua'])} | {fr(x['go'])} | {fr(x['error'],True)} % |" for x in mana)
 loot_rows="\n".join(f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |" for x in swaps)
 multi=json.loads(Path("tests/multi_results.json").read_text(encoding="utf-8"))
-assert len(multi)==63 and all(x['n']==x['wowN']==1000 for x in multi) and all(x['revision']==rev for x in multi if 'revision' in x)
-classes=(('ROGUE','Voleur'),('HUNTER','Chasseur'),('PALADIN','Paladin'))
+assert len(multi)==81 and all(map(played,multi)) and all(x['revision']==rev for x in multi if 'revision' in x)
+classes=(('ROGUE','Voleur'),('HUNTER','Chasseur'),('PALADIN','Paladin'),('WARRIOR','Guerrier'))
 multi_summary="\n".join(
     f"| {label} | {len(g)} | {fr(mean(abs(x['error']) for x in g))} % | {fr(max(abs(x['error']) for x in g))} % | {fr(mean(abs(x['gain']-x['refGain']) for x in g))} DPS |"
     for key,label in classes for g in [[x for x in multi if x['token']==key and x['targets']>1]])
@@ -143,26 +144,40 @@ worst_swaps="\n".join(
     f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |"
     for x in sorted(swaps,key=lambda x:-abs(x['delta']-x['reference']))[:5])
 varied=json.loads(Path("tests/varied_results.json").read_text(encoding="utf-8"))
-assert len(varied)==48 and all(x['revision']==rev and x['n']==x['wowN']==1000 for x in varied)
+assert len(varied)==94 and all(x['revision']==rev and played(x) for x in varied)
 varied_text="\n".join(
     f"| {label} | {len(g)} | {fr(mean(abs(x['error']) for x in g))} % | {fr(max(abs(x['error']) for x in g))} % | {fr(mean(abs(x['delta']-x['reference']) for x in d))} DPS | {fr(max(abs(x['delta']-x['reference']) for x in d))} DPS |"
     for key,label in classes[1:] for g in [[x for x in varied if x['token']==key]] for d in [[x for x in g if 'delta' in x]])
-goals=[("Voleur",mean(abs(delta(x)) for x in rows),.30),
+# The classes that fight with spells: one target, changes of gear, several targets, lengths that vary (tests/casters.py).
+spells={k:json.loads(Path("tests/caster_%sresults.json"%k).read_text(encoding="utf-8")) for k in ("","gear_","multi_","varied_")}
+assert [len(v) for v in spells.values()]==[72,74,36,72] and all(x['revision']==rev and x['n']==1000 and x['wowN']==4000 and abs(x['error'])<2 for v in spells.values() for x in v)
+mage=dict(arcane='Arcanes',arcane_fire='Arcanes et Feu',fire='Feu',ffb='Givrefeu',frost='Givre',frost_med='Givre, économe en mana')
+def gap(cases,top=mean):return top(abs(x['error']) for x in cases)
+def swaps_of(cases,top):
+    gaps=[abs(x['delta']-x['reference']) for x in cases if x['delta'] or x['reference']]
+    return fr(top(gaps))+' DPS' if gaps else '—'
+mage_text="\n".join(
+    f"| {label} | {fr(gap(a))} % | {fr(gap(a,max))} % | {swaps_of(b,mean)} | {swaps_of(b,max)} | {fr(gap(c))} % | {fr(gap(d))} % |"
+    for key,label in [(None,'**Toutes**'),*mage.items()] for a,b,c,d in [[[x for x in v if key in (None,x['name']) and (k!='multi_' or x['targets']>1)] for k,v in spells.items()]])
+goals=[("Mage",gap(spells['']),.50),("Voleur",mean(abs(delta(x)) for x in rows),.30),
     ("Chasseur",mean(abs(x['error']) for x in mana if x['token']=='HUNTER'),.50),
-    ("Paladin",mean(abs(x['error']) for x in mana if x['token']=='PALADIN'),.50)]
+    ("Paladin",mean(abs(x['error']) for x in mana if x['token']=='PALADIN'),.50),
+    ("Guerrier",mean(abs(x['error']) for x in mana if x['token']=='WARRIOR'),.50)]
 missed=[name for name,value,goal in goals if value>goal]
-verdict="Les trois objectifs de travail à une cible sont atteints, avec peu de marge." if not missed else "Objectif à une cible non atteint : "+", ".join(missed)+"."
+verdict="Les objectifs de travail à une cible sont atteints, avec peu de marge." if not missed else "Objectif à une cible non atteint : "+", ".join(missed)+"."
 note=f"""# DeltaSim {version} • Comparaisons avec WoWSims Forever
 
 ## Lecture rapide
 
-Références produites par le moteur Go de [WoWSims Forever]({ref}) à la révision `{rev}`, 1 000 combats par cas dans chaque moteur, hors jeu sous Lua 5.1. Aucune de ces valeurs n’est une mesure sur le client.
+Références produites par le moteur Go de [WoWSims Forever]({ref}) à la révision `{rev}`, 1 000 combats par cas dans chaque moteur (5 000 pour les références du Guerrier), hors jeu sous Lua 5.1. Aucune de ces valeurs n’est une mesure sur le client.
 
 | Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Voleur | {len(rows)} | {fr(mean(abs(delta(x)) for x in rows))} % | 0,30 % | {sum(x['token']=='ROGUE' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='ROGUE' and x['targets']>1))} % |
 | Chasseur | {sum(x['token']=='HUNTER' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='HUNTER'))} % | 0,50 % | {sum(x['token']=='HUNTER' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='HUNTER' and x['targets']>1))} % |
 | Paladin | {sum(x['token']=='PALADIN' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='PALADIN'))} % | 0,50 % | {sum(x['token']=='PALADIN' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='PALADIN' and x['targets']>1))} % |
+| Mage | {len(spells[''])} | {fr(gap(spells['']))} % | 0,50 % | {sum(x['targets']>1 for x in spells['multi_'])} | {fr(gap([x for x in spells['multi_'] if x['targets']>1]))} % |
+| Guerrier | {sum(x['token']=='WARRIOR' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='WARRIOR'))} % | 0,50 % | {sum(x['token']=='WARRIOR' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='WARRIOR' and x['targets']>1))} % |
 
 {verdict} Une moyenne ne garantit pas un verdict : les cas défavorables ci-dessous, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
 
@@ -182,7 +197,7 @@ Pendant les 1,5 seconde qui séparent le Sceau du croisé du début du combat, l
 
 ### Durée variable
 
-Les mêmes 48 cas avec une durée tirée à ± 5 secondes, réglage par défaut de l’addon, 1 000 combats par moteur (`tests/varied_check.py`).
+Les mêmes {len(varied)} cas avec une durée tirée à ± 5 secondes, réglage par défaut de l’addon, autant de combats (`tests/varied_check.py`).
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -205,6 +220,7 @@ Limites à surveiller
 - Le Chasseur attend l’armement du Piège d’immolation et exclut les tirs qui arrivent après la fin du combat. La distance de tir reste estimée et pèse davantage sur les combats courts.
 - La part du familier peut s’écarter davantage que le total. Voir les 19 familles ci-dessous et vérifier les faucons séparément.
 - Chez le Paladin, vérifier les profils sans améliorations de raid et le manque de mana en fin de combat.
+- Le Guerrier ne reçoit aucun coup : ni rage des dégâts subis, ni talents qui en dépendent. Ses règles, ses écarts et ses limites sont dans [GUERRIER.md](docs/GUERRIER.md).
 
 ## Combats à plusieurs cibles
 
@@ -224,15 +240,15 @@ Mécaniques alignées sur la référence dans cette version : le Déluge de lame
 
 `tests/scenarios.py` exécute trois scénarios par classe dans le client simulé, sur les fichiers de l’archive. **Tenue** : chaque fiche construite par la recherche est contrôlée contre l’inventaire physique (exemplaires, objets uniques, mains, enchantement du slot porté), le parcours exhaustif est recompté indépendamment et les paires d’armes sont essayées ensemble. **Combat** : une cible, des renforts absents ou une pause vide redonnent le résultat monocible à l’identique ; limites par technique, fenêtres de renforts, pause et bornes de saisie. **Bilan** : l’imitation de `C_DamageMeter` suit la documentation Blizzard, ses valeurs protégées échouent à la moindre utilisation ; aucune lecture en combat, aucune donnée d’un autre joueur conservée, un combat illisible est signalé au lieu d’être remplacé par le précédent. Un balayage statique vérifie l’absence d’appel pour équiper, acheter, lancer un jet, écrire dans le chat ou lire le journal de combat. Ces contrôles ne remplacent pas un essai sur le client.
 
-## Chasseur et Paladin
+## Chasseur, Paladin et Guerrier
 
-Comparaison hors jeu avec les moteurs [Chasseur]({ref}/sim/hunter) et [Paladin]({ref}/sim/paladin) et les rotations des deux spécialisations DPS de la révision `{rev}`. Les deux moteurs utilisent chacun 1 000 combats par configuration. Le personnage est humain, de niveau 60, face à une cible générique de niveau 63 avec 3 731 d’armure. Les affaiblissements sont activés, sans consommables. Les cas de 45 ou 180 secondes ont une durée fixe.
+Comparaison hors jeu avec les moteurs [Chasseur]({ref}/sim/hunter), [Paladin]({ref}/sim/paladin) et [Guerrier]({ref}/sim/warrior) et les rotations de leurs spécialisations DPS à la révision `{rev}`. DeltaSim joue 1 000 combats par configuration, WoWSims autant, et 5 000 pour le Guerrier. Le personnage est humain, de niveau 60, face à une cible générique de niveau 63 avec 3 731 d’armure. Les affaiblissements sont activés, sans consommables. Les cas de 45 ou 180 secondes ont une durée fixe.
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les variations de DPS |
 | --- | ---: | ---: | ---: | ---: |
 {mana_text}
 
-Les caractéristiques calculées avant combat ont été vérifiées pour les 48 cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **{fr(mean(abs(x['error']) for x in mana))} %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
+Les caractéristiques calculées avant combat ont été vérifiées pour les {len(mana)} cas. Sur cet échantillon, l’écart absolu moyen de DPS est de **{fr(mean(abs(x['error']) for x in mana))} %**. Ces comparaisons servent au développement et ne garantissent pas la précision pour une autre combinaison. Elles ne constituent pas une mesure en jeu. Les déplacements du Chasseur hybride, le choix des rangs à faible mana, les familiers et le calendrier des sceaux restent approximatifs. Les effets spéciaux et ensembles ne sont pas tous couverts.
 
 ### Écart lors d’un changement de pièce
 
@@ -257,6 +273,14 @@ Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de 
 {pet_rows}
 
 Le client Lua simulé contrôle aussi la reprise des sauvegardes en points, l’import des talents, les cinq pages et les cinq salles de l’Atelier, les tenues gardées, les sacs, les infobulles et les pièces suivies. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
+
+## Mage
+
+Comparaison hors jeu avec le [moteur du Mage]({ref}/sim/mage) et ses listes de priorités d’origine à la même révision : six spécialisations, tenue pré-raid et tenue de raid, seul, en raid ou avec tous les consommables, six peuples, 45, 180 et 300 secondes. WoWSims joue 4 000 combats par cas, DeltaSim 1 000. Les changements de pièce remplacent une ou plusieurs pièces de la tenue pré-raid : bijoux, bâtons, enchantements et ensembles. Les deux bijoux d’un même temps de recharge partent ici dans l’ordre de leurs emplacements, comme dans WoWSims ; l’addon choisit le meilleur ordre. Détail des règles et des limites dans [docs/MAGE.md](docs/MAGE.md).
+
+| Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+{mage_text}
 
 ## Comparaisons de DPS du Voleur
 
@@ -430,15 +454,9 @@ Le moteur seul est **{fr(a/b)} fois plus rapide** sur ce test. Après un changem
 """
 # Same bytes on every platform: the repository keeps CRLF and the archive is compared byte for byte.
 Path('VALIDATION.md').write_bytes(note.replace('\r\n','\n').replace('\n','\r\n').encode('utf8'))
-out=Path('DeltaSim-'+version+'.zip')
-lua=[f.strip() for f in data.splitlines() if f.strip().endswith('.lua')]
-assert set(lua)=={p.name for p in Path('DeltaSim').glob('*.lua')}
-with ZipFile(out,'w') as archive:
-    for path in [toc,toc.parent/'Bindings.xml']+[toc.parent/name for name in lua]+sorted((toc.parent/'Art').glob('*.tga'))+[Path('LICENSE')]:
-        info=ZipInfo(path.as_posix() if path.suffix=='.tga' else 'DeltaSim/'+path.name,date_time=(2026,12,19,0,0,0))
-        info.compress_type=ZIP_DEFLATED
-        info.external_attr=0o100644<<16
-        archive.writestr(info,path.read_bytes())
+# The archive itself is made by tools/archive.py: the release workflow builds the same one from the same files.
+import archive
+out=archive.build().relative_to(root)
 # The archive against its sources, then in use: ten seconds, before the long list.
 subprocess.run([sys.executable,'tests/archive_checks.py'],check=True)
 # The same files as in the game: every suite reads the archive, not the working tree.

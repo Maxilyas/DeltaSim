@@ -25,6 +25,15 @@ local function closeTip()
  if activeTip and (activeTip==preview or not activeTip.IsOwned or activeTip:IsOwned(hover)) then activeTip:Hide() end
  hover,activeTip=nil,nil
 end
+-- A list that is still counting keeps its lines in place under the mouse (W.steady), and takes its order once it left.
+local settler=CreateFrame("Frame")
+local function settle(self)
+ if S.hovered() then return end
+ self:SetScript("OnUpdate",nil)
+ if S.held then S.held=nil;S.Draw() end
+end
+function S.hovered() return hover~=nil and hover.row==true end
+function S.hold() S.held=true;settler:SetScript("OnUpdate",settle) end
 local function leaveTip(b)
  if hover==b then closeTip() end
 end
@@ -57,14 +66,34 @@ local function placePair(b)
  attach(preview,b,left)
  if split then attach(worn,b,not left) else attach(worn,preview,left) end
 end
+-- An item tooltip is tall. Opened beside its button it hides the pieces that the player compares: it stands beside the
+-- page instead, at the height of the button, when the screen has room there.
+local function aside(b,one,two)
+ local f=S.frame
+ if not f or b.home~=f or not f.GetLeft or not f:GetLeft() or not b.GetTop or not b:GetTop() then return false end
+ local screen=UIParent:GetEffectiveScale()
+ local scale=f:GetEffectiveScale()/screen
+ local width=one:GetWidth()+8+(two and two:GetWidth()+8 or 0)
+ local from,till=(f:GetLeft()+(S.paneX or 0))*scale,UIParent:GetWidth()-f:GetRight()*scale
+ local left=from>=width
+ if not left and till<width then return false end
+ one:ClearAllPoints()
+ one:SetPoint(left and "TOPRIGHT" or "TOPLEFT",UIParent,"BOTTOMLEFT",left and from-6 or f:GetRight()*scale+6,b:GetTop()*b:GetEffectiveScale()/screen)
+ if two then attach(two,one,left) end
+ return true
+end
 local function showItem(t,id,link)
  if link and t.SetHyperlink then return t:SetHyperlink(link) end
  if t.SetItemByID then return t:SetItemByID(id) end
  if t.SetHyperlink then return t:SetHyperlink("item:"..id) end
 end
+-- A number never leaves its sign or its unit at the end of a line.
+local function bound(text) return (text:gsub("± (%d)","±\194\160%1"):gsub("(%d) ([%a%%])","%1\194\160%2")) end
 local function tooltip(b)
  if not b.tip or not GameTooltip then return end
  closeTip()
+ -- The words of a button are already on it.
+ if b.echo then hover=b;return end
  local compare=not b.inventory and b.slot and b.itemID and S.live and S.live.gear[b.slot]
  local t=GameTooltip
  -- Blizzard can otherwise append both equipped weapons even to the worn weapon itself.
@@ -95,11 +124,11 @@ local function tooltip(b)
  elseif b.spellID and t.SetSpellByID then
   native=pcall(t.SetSpellByID,t,b.spellID) and (not t.NumLines or t:NumLines()>0)
  end
- if not native then t:SetText(b.tip,1,1,1,1,true)
+ if not native then t:SetText(bound(b.tip),1,1,1,1,true)
  elseif t.AddLine and b.nativeTip~="" then
   local function ours()
    t:AddLine(" ")
-   for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(line,.72,.84,.93,true) end
+   for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(bound(line),.72,.84,.93,true) end
   end
   ours()
   -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
@@ -108,6 +137,7 @@ local function tooltip(b)
   if info then info.rebuildPostCall=function() if hover==b then ours();t:Show() end end end
  end
  t:Show()
+ if native and not compare and t==preview then aside(b,t) end
  if compare then
   worn:SetOwner(b,"ANCHOR_NONE");worn:SetScale(1);attach(worn,t,false)
   worn:ClearLines()
@@ -115,7 +145,7 @@ local function tooltip(b)
    worn:AddLine(" ")
    worn:AddLine(S.text("tip.worn",DeltaSimProfiles.slotNames[b.slot]),.40,.96,.90)
    worn:Show()
-   placePair(b)
+   if not aside(b,preview,worn) then placePair(b) end
   else worn:Hide() end
  end
 end
@@ -190,9 +220,16 @@ local function dress(m,gear,asset)
  if m.SetRotation then m:SetRotation(m.angle) end
  if m.SetPortraitZoom then m:SetPortraitZoom(m.zoom) end
 end
--- The material of the windows, from the shadow under the stone to the signs on top.
--- Icons sit between skin5 and skin6, texts above everything.
-local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",1},skin7={"ARTWORK",5}}
+-- The material of the windows, from the shadow under the stone to the signs on top. Every kind of drawing has its own
+-- place, written here alone: the pictures of tests/ui.py read this table, so they stack like the client does. Two
+-- drawings of one kind over each other come in no promised order.
+local layers={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},under={"BACKGROUND",1},skin3={"BACKGROUND",2},fill={"BACKGROUND",3},glow={"BACKGROUND",4},
+ art={"BORDER",0},skin4={"BORDER",1},edge={"BORDER",3},skin5={"BORDER",5},
+ icon={"ARTWORK",0},skin6={"ARTWORK",1},badge={"ARTWORK",2},decal={"ARTWORK",3},mini={"ARTWORK",4},skin7={"ARTWORK",5}}
+S.layers=layers
+-- The ones cut in the atlas of the addon, and the ones that are a single color.
+local skins,plain={glow=true},{under=true,fill=true,edge=true,badge=true}
+for j=1,7 do skins["skin"..j]=true end
 -- A piece carried by the cursor and dropped on the main window, or clicked there: DeltaSim answers, the game keeps it.
 local function dropped()
  if not GetCursorInfo or not ClearCursor or not S.frame:IsShown() then return false end
@@ -203,21 +240,14 @@ local function dropped()
  return true
 end
 local function create(k,f)
- if skins[k] then return f:CreateTexture(nil,skins[k][1],nil,skins[k][2]) end
+ if layers[k] then return f:CreateTexture(nil,layers[k][1],nil,layers[k][2]) end
  if k=="model" then
   -- The natural place to put a piece on: the character itself.
   local m=newModel(f)
   if m==doll then m:SetScript("OnReceiveDrag",dropped) end
   return m
  end
- if k=="edge" then return f:CreateTexture(nil,"BORDER",nil,3) end
- if k=="decal" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
- if k=="art" then return f:CreateTexture(nil,"BORDER") end
- if k=="badge" then return f:CreateTexture(nil,"ARTWORK",nil,2) end
- if k=="fill" then return f:CreateTexture(nil,"BACKGROUND") end
  if k=="label" then return f:CreateFontString(nil,"OVERLAY") end
- if k=="mini" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
- if k=="icon" then return f:CreateTexture(nil,"ARTWORK") end
  if k=="input" then
   local e=CreateFrame("EditBox",nil,f)
   e:SetAutoFocus(false);e:SetFont(STANDARD_TEXT_FONT,14,"")
@@ -236,7 +266,7 @@ local function create(k,f)
   return e
  end
  local b=CreateFrame("Button",nil,f)
- b.deltaSimButton=true
+ b.deltaSimButton,b.home=true,f
  b:RegisterForClicks("LeftButtonUp","RightButtonUp")
  local hi=b:CreateTexture(nil,"HIGHLIGHT");hi:SetAllPoints();hi:SetColorTexture(1,1,1,.09)
  b:SetScript("OnEnter",tooltip)
@@ -275,7 +305,7 @@ local live={}
 local function widget(v,popup)
  local z=region(v.k,v.x,v.y,v.w,v.h,popup)
  live[z]=v.progressBar and (tonumber(v.progressBar) or 988) or nil
- if v.k=="fill" or v.k=="badge" or v.k=="edge" then
+ if plain[v.k] then
   z:SetColorTexture(rgb(v.color))
  elseif skins[v.k] then
   z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "native")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
@@ -302,9 +332,9 @@ local function widget(v,popup)
   z:SetText((tostring(v.text):gsub(" ([:;!?»%%])","\194\160%1"):gsub("« ","«\194\160")))
   if v.progress then S.progressText=z end
  elseif v.k=="hit" then
-  local again=hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell)
+  local again=hover==z and (z.tip~=v.tip or z.echo~=v.echo or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell)
   if again then closeTip() end
-  z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip
+  z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip;z.echo=v.echo;z.row=v.row
   -- The mouse did not move: the client sends no OnEnter for the new text under it.
   if again and z.IsMouseOver and z:IsMouseOver() then pcall(tooltip,z) end
  elseif v.k=="icon" or v.k=="mini" then
@@ -354,7 +384,7 @@ function S.Draw()
  if not ok then
   if not recovered then S.frame:Hide() end
   if not told then print("|cffff948bDeltaSim|r  "..tostring(err)) end
- else S.goals.wake();S.bench.wake() end
+ else S.goals.wake();S.bench.wake();S.paintTour() end
 end
 function S.open()
  if not S.frame then
@@ -366,7 +396,7 @@ function S.open()
   f:SetScript("OnReceiveDrag",dropped);f:SetScript("OnMouseUp",dropped)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
   -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
-  f:SetScript("OnHide",function(self) closeTip();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)
+  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
  -- Closed while the interface was hidden, it sent no OnHide.
@@ -393,6 +423,28 @@ local function show(set,commands,w,h)
  for _,v in ipairs(commands) do widget(v,set) end
  for k,p in pairs(set.pools) do for j=(set.counts[k] or 0)+1,#p do p[j]:Hide() end end
  f:Show()
+end
+-- The words of the guided tour, over the character that the page hangs on, or over the one it draws.
+local tourSet={pools={},counts={}}
+local function renderTour()
+ local w,h=S.tour.size[1],S.tour.size[2]
+ local f=S.tourFrame or window(tourSet,"DeltaSimTourWindow",w,h)
+ S.tourFrame=f
+ f:SetFrameStrata("FULLSCREEN")
+ show(tourSet,S.tour.words(),w,h)
+ f:SetScale(S.frame.GetScale and S.frame:GetScale() or 1)
+ if not f.moved then
+  f:ClearAllPoints()
+  if S.dock.active() then f:SetPoint("TOPRIGHT",S.frame,"TOPLEFT",(S.paneX or 0)-4,-130) else f:SetPoint("TOPLEFT",S.frame,"TOPLEFT",30,-130) end
+ end
+end
+function S.paintTour()
+ if not S.tour.step or not S.frame or not S.frame:IsShown() then if S.tourFrame then S.tourFrame:Hide() end;return end
+ local ok,err=pcall(renderTour)
+ if ok then return end
+ -- Without its words the veil would only hide the page.
+ S.tour.step=nil;if S.tourFrame then S.tourFrame:Hide() end
+ print("|cffff948bDeltaSim|r "..tostring(err));S.Draw()
 end
 local function renderRoll(roll)
  if not S.rollFrame then

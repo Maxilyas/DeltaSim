@@ -11,6 +11,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 - Chaque changement relance le total. Tant que quelque chose est à l’essai, [la barre du bas](FENETRE.md#ce-qui-est-à-lessai) est dorée, sur toutes les pages : ce total, l’écart avec la vraie tenue sur les mêmes combats, une image par changement et « Reprendre ma tenue ».
 - « Tes essais » liste ce qui diffère, avec une croix pour revenir sur un seul changement. **Annuler** défait le dernier, jusqu’à vingt.
 - La pièce du joueur reste au-dessus de la liste de son emplacement, quels que soient le filtre et la recherche. « Laisser vide » est un essai comme un autre.
+- **Les poisons se choisissent par paire.** Ce qu’un poison apporte à une main dépend de l’autre. Poison mortel est un seul affaiblissement de cinq charges pour les deux mains, et l’arme qui touche le plus souvent les entretient le mieux. La liste compare sept paires et la tienne (`together`, `RoomPieces.lua`) ; « Main droite » ou « Main gauche » montre tous les rangs d’une seule main. L’infobulle donne les charges en moyenne sur le combat (`stacks`). La référence donne aux deux mains le rang le plus haut ; ici chaque main lance le sien, et un rang plus faible de Poison mortel n’apporte rien à côté d’un plus fort (`Engine.lua`).
 - **Le poison et la pierre d’une main** ne se perdent pas. Une arme qui ne les prend pas, ou une main vide, les met de côté dans la fiche (`kept`, `M.hold`). Ils reviennent avec la première arme qui les prend. La tenue rendue est donc exactement celle d’avant, et `L.baseline`, ce à quoi tout est comparé, les garde pendant l’essai.
 
 ## Cinq salles
@@ -34,11 +35,12 @@ Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP,
 `Bench.lua` mesure des variantes de la fiche pendant les images libres. Une ligne est une fonction `apply(fiche, combat)`, comparée à la même fiche sans elle. Une ligne peut avoir sa propre référence avec `base`.
 
 1. Les lignes visibles d’abord, sur une première série courte, en gris.
-2. Puis les mieux placées sur davantage de combats. Le nombre prend alors sa couleur.
-3. La ligne sous la souris passe en premier.
-4. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
+2. Au-delà de huit lignes, toute la liste reçoit une [estimation](MOTEUR.md#lestimation), avec « ≈ » : ce que disent les statistiques, puis les effets qui pourraient atteindre la tête de la liste. Elle la classe, sans jamais prendre une couleur. Les 507 armes d’un Voleur ont ainsi toutes un nombre, et une vingtaine seulement combattent.
+3. Les lignes visibles et les mieux placées passent à davantage de combats. Le nombre prend alors sa couleur.
+4. Les autres effets sont mesurés en dernier, une fois l’écran servi.
+5. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
 
-La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire : revenir en arrière est immédiat. `B.join` ajoute des lignes à la liste affichée : les pièces d’une tenue que le joueur vient de choisir. Une liste dont les nombres ne dépendent pas de toute la fiche le dit avec `ground` : [la progression](FENETRE.md#ma-progression) ne refait que la marche nouvelle.
+La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire, et les estimations des trois dernières : revenir en arrière est immédiat. `B.join` ajoute des lignes à la liste affichée : les pièces d’une tenue que le joueur vient de choisir. Une liste dont les nombres ne dépendent pas de toute la fiche le dit avec `ground` : [la progression](FENETRE.md#ma-progression) ne refait que la marche nouvelle.
 
 Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête.
 

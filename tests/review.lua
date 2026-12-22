@@ -120,6 +120,7 @@ assert(#(S.state.reviews or {})==0)
 -- A fight. Nothing is read from the meter until combat has ended.
 local spells=kind=="ROGUE" and {{spellID=11294,totalAmount=30000},{spellID=6603,totalAmount=20000},{spellID=11294,totalAmount=5000},{spellID=11337,totalAmount=6500}}
  or kind=="HUNTER" and {{spellID=75,totalAmount=30000},{spellID=20904,totalAmount=20000},{spellID=75,totalAmount=5000},{spellID=25295,totalAmount=6500}}
+ or kind=="WARRIOR" and {{spellID=21553,totalAmount=30000},{spellID=6603,totalAmount=20000},{spellID=21553,totalAmount=5000},{spellID=11585,totalAmount=6500}}
  or {{spellID=20424,totalAmount=30000},{spellID=6603,totalAmount=20000},{spellID=20424,totalAmount=5000},{spellID=1280349,totalAmount=6500}}
 local before=meter.calls
 mockCombat=true

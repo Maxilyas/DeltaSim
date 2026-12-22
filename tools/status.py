@@ -12,9 +12,12 @@ def line(label,single,swaps,many,spread,goal):
            fr(mean(swaps)," DPS") if swaps else "—",fr(mean(many)) if many else "—",fr(max(many)) if many else "—",fr(mean(spread)) if spread else "—"]
     rows.append("| "+" | ".join(cells)+" |")
 line("Voleur",[abs(100*(x["dps"]/x["wow"]-1)) for x in rogue],None,[abs(x["error"]) for x in multi if x["token"]=="ROGUE" and x["targets"]>1],None,"0,30 %")
-for key,label in (("HUNTER","Chasseur"),("PALADIN","Paladin")):
+for key,label in (("HUNTER","Chasseur"),("PALADIN","Paladin"),("WARRIOR","Guerrier")):
     line(label,[abs(x["error"]) for x in mana if x["token"]==key],[abs(x["delta"]-x["reference"]) for x in mana if x["token"]==key and "delta" in x],
          [abs(x["error"]) for x in multi if x["token"]==key and x["targets"]>1],[abs(x["error"]) for x in varied if x["token"]==key],"0,50 %")
+spells={k:load("caster_%sresults.json"%k) for k in ("","gear_","multi_","varied_")}
+line("Mage",[abs(x["error"]) for x in spells[""]],[abs(x["delta"]-x["reference"]) for x in spells["gear_"] if x["delta"] or x["reference"]],
+     [abs(x["error"]) for x in spells["multi_"] if x["targets"]>1],[abs(x["error"]) for x in spells["varied_"]],"0,50 %")
 worst=sorted(mana,key=lambda x:-abs(x["error"]))[:5]
 swaps=sorted([x for x in mana if "delta" in x],key=lambda x:-abs(x["delta"]-x["reference"]))[:4]
 block="\n".join([
@@ -23,7 +26,7 @@ block="\n".join([
  "Familiers de la Maîtrise des bêtes, écart moyen sur le total : "+fr(mean(abs(x["error"]) for x in pets))+".","",
  "Pires cas à une cible : "+" ; ".join("%s %s %d s %s %s"%(x["name"],x["gear"],x["duration"],"avec buffs" if x["buffed"] else "sans buffs",("%+.2f %%"%x["error"]).replace(".",",")) for x in worst)+".","",
  "Pires changements de pièce (modèle contre référence, DPS) : "+" ; ".join("%s %s %s contre %s"%(x["name"],x["gear"],("%+.1f"%x["delta"]).replace(".",","),("%+.1f"%x["reference"]).replace(".",",")) for x in swaps)+".",
- "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, sauf les familles de familiers ("+str(pets[0]["n"])+"). Tests hors jeu sous Lua 5.1."])
+ "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, sauf les familles de familiers ("+str(pets[0]["n"])+"), les références du Mage (4 000) et celles du Guerrier (5 000). Tests hors jeu sous Lua 5.1."])
 path=root/"ETAT.md"
 text=path.read_bytes().decode("utf-8").replace("\r\n","\n")
 new,count=re.subn(r"(<!-- mesures:debut -->\n).*?(<!-- mesures:fin -->)",lambda m:m.group(1)+block+"\n"+m.group(2),text,flags=re.S)

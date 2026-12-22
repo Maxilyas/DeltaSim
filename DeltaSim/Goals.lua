@@ -1,10 +1,14 @@
 -- Where to find better, from the easiest place to the hardest. A piece is compared to the worn one
 -- exactly like loot: same profiles, same paired fights at level 60, its statistics alone below, or its points and
 -- its statistics for a class without an engine. facts: no number answers. low: level 60 is still to come.
--- The work runs while the window is open, out of combat, after every other calculation.
+-- Every piece has an estimate at once (Estimate.lua). Fights go to what the estimate cannot say and to what it leaves
+-- open among the leaders: the others are set aside without one.
+-- The work runs out of combat, after every other calculation: gently before the window opens, then with it.
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
-local L,I,P,W,F,K,T=S.loot,S.insights,S.planner,S.path,S.facts,S.kills,S.text
-local G={places={},rows={},shown={},hidden=0,done=0,total=0,limit=9,firm=60}
+local L,I,P,W,F,K,Q,T=S.loot,S.insights,S.planner,S.path,S.facts,S.kills,S.guess,S.text
+local G={places={},rows={},shown={},hidden=0,done=0,total=0,limit=9,least=24,firm=60}
+-- Two pieces closer than this share of the damage are worth the same trip: no fight tells them apart.
+G.nearly=.002
 S.goals=G
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -15,7 +19,7 @@ local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 local alias={[1417]=1477,[133]=721,[1717]=491,[1517]=1337,[978]=1176,[1216]=16554,[3217]=2557,[19]=1977,[16587]=16597,[16590]=16597,[16805]=16597}
 function G.zone(z) return alias[z] or z end
 -- What it takes: 1 alone, 2 five players or a craftsman, 3 a raid or weeks of honor and reputation.
-local tiers={shop=1,quests=1,world=2,craft=2,honor=3}
+local tiers={shop=1,auction=1,quests=1,world=2,craft=2,honor=3}
 -- Quests that ask for weeks: the three battlegrounds, then two categories without a zone, the
 -- Darkmoon Faire and the Library, and fishing. The last two categories ask for a trade. The other
 -- ones are class quests.
@@ -42,20 +46,24 @@ local function quest(ids,name)
 end
 function G.finished(ids) return quest(ids,"IsQuestFlaggedCompleted") end
 function G.accepted(ids) return quest(ids,"IsOnQuest") end
--- The item level in the middle of what an instance drops: the harder it is, the higher it stands.
-local medians={}
+-- The item level in the middle of what an instance drops: the harder it is, the higher it stands. wild is the level at
+-- which a region begins, read from what its quests and its rare monsters give: within two levels of the known one on
+-- average (docs/PROGRESSION.md).
+local medians,wild={},{}
 local function measureZones(phase,pause)
- local all={}
+ local all,out={},{}
  for id,i in pairs(db.items) do
   if i.ilvl and P.fitsPhase(i,phase) then
    for _,src in ipairs(D.items[id] or {}) do
-    if src[1]<=2 then local z=G.zone(src[2]);all[z]=all[z] or {};table.insert(all[z],i.ilvl) end
+    if src[1]<=2 then local z=G.zone(src[2]);all[z]=all[z] or {};table.insert(all[z],i.ilvl)
+    elseif (src[1]==3 or src[1]==5) and i.ilvl>3 then local z=src[2];out[z]=out[z] or {};table.insert(out[z],i.ilvl) end
    end
   end
   pause()
  end
- medians={}
+ medians,wild={},{}
  for z,list in pairs(all) do table.sort(list);medians[z]=list[math.ceil(#list/2)] end
+ for z,list in pairs(out) do table.sort(list);wild[z]=#list>4 and list[math.ceil(#list/4)]-5 or nil end
 end
 -- The Stockade is inside Stormwind, Ragefire Chasm inside Orgrimmar: nowhere to go for the other side.
 local inside={[717]=1,[2437]=2}
@@ -67,7 +75,8 @@ local function whither(src,i)
   -- Dungeons of the first levels have nothing left to teach at level 60.
   return medians[zone] and (G.low or medians[zone]>=50) and zone or nil
  end
- if kind==3 then return zone~=0 and "world" or nil end
+ -- A rare monster lives where its region says, whatever the level of what it carries.
+ if kind==3 then return zone~=0 and not (G.low and (wild[src[2]] or 0)>S.live.level+1) and "world" or nil end
  -- The goggles and trinkets of engineers only work for engineers, whatever their binding.
  if kind==4 then return (not src[5] and (src[3]~="Ingénierie" or i.kind==14) or practises(skills[src[3]])) and "craft" or nil end
  if kind==5 then
@@ -97,7 +106,7 @@ end
 -- From 0 to 1, for the order of the places and for the charts.
 local function effort(p)
  if p.kind=="raid" then return math.max(.88,math.min(1,.9+(p.level-66)/60)) end
- if p.kind~="dungeon" then return ({shop=.04,quests=.09,world=.34,craft=.52,honor=.85})[p.kind] end
+ if p.kind~="dungeon" then return ({shop=.04,quests=.09,auction=.14,world=.34,craft=.52,honor=.85})[p.kind] end
  if G.low then return math.max(.2,math.min(.8,.2+.6*(p.level-20)/45)) end
  return math.max(.2,math.min(.8,.24+.52*(p.level-52)/11))
 end
@@ -155,7 +164,7 @@ local function family(slot) return slot==12 and 11 or slot==14 and 13 or slot en
 G.tries={weapon=4,other=5,offhand=2,ring=2,armor=1}
 local function allowance(fam,other)
  local class,n=S.class and S.class.key,G.tries
- if G.facts then return 6 end
+ if G.facts then return 8 end
  if fam==13 or fam==18 and class=="PALADIN" then return 99 end
  return fam==16 and (other and n.other or n.weapon) or fam==17 and n.offhand or fam==11 and n.ring or fam==18 and class=="HUNTER" and n.weapon or n.armor
 end
@@ -168,7 +177,7 @@ end
 local function candidate(work,id,i,worn)
  local item=L.parse("item:"..id)
  if not item then return false end
- local row={key=item.key,item=item,where={},values={},fam=family(item.slots[1]),order=i.ilvl}
+ local row={key=item.key,item=item,where={},values={},fam=family(item.slots[1]),order=worn and 0 or W.measure(id)}
  if worn then
   row.order=P.priority(item,work.ref.sets,item.slots[1])
   local least=math.huge
@@ -177,6 +186,11 @@ local function candidate(work,id,i,worn)
   if row.fam~=13 and row.order<least*.97 then return false end
  end
  return row
+end
+-- What this character can spend, in gold.
+local function purse()
+ local ok,n=pcall(GetMoney or error)
+ return ok and type(n)=="number" and plain(n) and n/10000 or 0
 end
 local function collect(work,pause)
  local base,phase=work.base,P.defaultPhase()
@@ -191,26 +205,36 @@ local function collect(work,pause)
   end
  end
  local hand=(db.items[base.gear[16]] or {}).wt
- local pools={}
+ local pools,gold={},purse()
  for id,i in pairs(db.items) do
   -- A random suffix is not known before the piece drops, so it cannot be promised here.
   if i.kind and i.ilvl and not i.suffix and not mine[id] and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side)
      and (not G.low or (W.reach(id) or 99)<=level+W.ahead) and (G.low or not i.leveling) then
    local row
+   local function put(key,src)
+    if not row.where[key] then
+     -- A weapon of another type can cost the fighting style: it never takes the place of the others.
+     local other=row.fam==16 and i.wt~=hand
+     -- Nor does a piece of the next levels take the place of one to wear today.
+     local name=key.."/"..row.fam..(other and "/other" or "")..(G.low and W.reach(id)>level and "/later" or "")
+     local pool=pools[name] or {key=key,fam=row.fam,other=other}
+     pools[name]=pool;pool[#pool+1]=row
+    end
+    if not row.where[key] or src[1]==5 and G.accepted(src[5]) then row.where[key]=src end
+   end
    for _,src in ipairs(D.items[id] or {}) do
     local key=(src[4]==0 or not side or src[4]==side) and placeOf(src,i)
     if key and not (src[1]==5 and G.finished(src[5])) then
      if row==nil then row=candidate(work,id,i,worn) end
-     if row then
-      if not row.where[key] then
-       -- A weapon of another type can cost the fighting style: it never takes the place of the others.
-       local other=row.fam==16 and i.wt~=hand
-       local name=key.."/"..row.fam..(other and "/other" or "")
-       local pool=pools[name] or {key=key,fam=row.fam,other=other}
-       pools[name]=pool;pool[#pool+1]=row
-      end
-      if not row.where[key] or src[1]==5 and G.accepted(src[5]) then row.where[key]=src end
-     end
+     if row then put(key,src) end
+    end
+   end
+   -- What another player sells, when its price is known and within the means of this character.
+   if gold>0 and row~=false and I.traded(id) then
+    local price=I.price(id)
+    if price and price<=gold then
+     if row==nil then row=candidate(work,id,i,worn) end
+     if row then put("auction",{10,0,"",0,false,price}) end
     end
    end
   end
@@ -237,7 +261,7 @@ local function collect(work,pause)
 end
 
 -- ---- answers. A value is {slot,n,delta,margin,base,dps,note} or, from the statistics alone,
--- {slot,facts,gap,reach,later}. old marks a number measured with other equipment: it only ranks.
+-- {slot,facts,gap,reach,later}, where gap only sorts (W.balance). old marks a number measured with other equipment: it only ranks.
 -- check: better, but for an effect that nobody reads (Roles.lua). It has its place on the page of a slot, to be looked
 -- at, and never on the map.
 local function check(v) return v.check or not S.engine and not v.facts and v.note~=nil and v.floor~="gain" and v.delta>=S.roles.least or false end
@@ -249,11 +273,14 @@ local function clear(v)
 end
 -- A gap just inside its margin: a few more fights usually settle it.
 local function doubtful(v) return v.n<200 and v.delta<=v.margin and v.delta>.6*v.margin end
--- A number that more fights will still move.
-local function open(v) return not v.facts and v.margin~=nil and (v.old or v.n<G.firm or doubtful(v)) end
+-- A number that more fights will still move. fresh: read on fights that did not choose the piece. Twenty-four of them
+-- are enough for a gap well outside its margin, as in a tooltip.
+local function open(v)
+ return not v.facts and v.margin~=nil and (v.old or not v.fresh or v.n<G.firm and math.abs(v.delta)<1.5*v.margin or doubtful(v))
+end
 G.clear,G.rough=clear,open
 -- near is a small push, below level 60, for the quest of the journal and for the zone the player is in.
-local function weight(v) return (v.facts and v.gap+(v.near or 0)+(v.slot==16 and 100 or 0)-(v.later and 1000 or 0) or v.delta)-(check(v) and 1e6 or 0) end
+local function weight(v) return (v.facts and v.gap+(v.near or 0)-(v.later and 1000 or 0) or v.delta)-(check(v) and 1e6 or 0) end
 local function best(row)
  row.value=nil
  for _,slot in ipairs(row.item.slots) do
@@ -267,8 +294,9 @@ local function above(a,b)
  return a.item.id<b.item.id
 end
 -- One piece for each slot of a place: a clear gain, or a promising one that is still being measured.
+local lists={}
 local function summarize()
- G.at=standing()
+ G.at,lists=standing(),{}
  for _,p in ipairs(G.places) do
   local by={}
   p.left=0
@@ -277,7 +305,7 @@ local function summarize()
    if v and (clear(v) or open(v) and v.delta>0) then
     local fam=family(v.slot)
     if not by[fam] or above(row,by[fam]) then by[fam]=row end
-   elseif not v and not row.failed then p.left=p.left+1 end
+   elseif not v and not row.failed and not row.aside then p.left=p.left+1 end
   end
   p.pieces={}
   for _,row in pairs(by) do p.pieces[#p.pieces+1]=row end
@@ -301,9 +329,11 @@ end
 local planned={quests=true,shop=true,dungeon=true,raid=true}
 local function choose()
  G.recommended=nil
+ local fixed=G.fixed
+ local function fits(p) return planned[p.kind] and (not fixed or fixed[p.key]) end
  local top,quests=0,nil
  for _,p in ipairs(G.places) do
-  if p.reach and p.gain>0 and planned[p.kind] then
+  if p.reach and p.gain>0 and fits(p) then
    if p.kind=="quests" then quests=p end
    top=math.max(top,p.gain)
   end
@@ -312,11 +342,12 @@ local function choose()
  local beginner=not G.low and G.at.dungeon==0 and G.at.raid==0 and G.at.worn<57
  if quests and (beginner or quests.gain>=.5*top) then G.recommended=quests.key;return end
  for _,p in ipairs(G.places) do
-  if p.reach and planned[p.kind] and p.gain>=.75*top then G.recommended=p.key;return end
+  if p.reach and fits(p) and p.gain>=.75*top then G.recommended=p.key;return end
  end
 end
 -- At most nine places on the map, like the stages of a journey: the recommended and the followed
--- one, five places within reach, the dungeons that come next, then one raid on the horizon.
+-- one, five places within reach, the dungeons that come next, then one raid on the horizon. The estimates draw
+-- it once: until the next search the places keep their order and only their numbers change.
 local function show()
  local list,taken,total,top={},{},0,0
  local goal=S.state and S.state.goal
@@ -330,8 +361,16 @@ local function show()
   G.shown,G.hidden=list,0
   return
  end
+ for _,p in ipairs(G.places) do if p.best then total=total+1 end end
+ if G.fixed then
+  for _,p in ipairs(G.places) do
+   if G.fixed[p.key] or goal and p.key==goal.key and p.best or G.look and p.key==G.look.place then list[#list+1]=p end
+  end
+  G.shown,G.hidden=list,math.max(0,total-#list)
+  return
+ end
  for _,p in ipairs(G.places) do
-  if p.best then total=total+1;if p.reach then top=math.max(top,p.gain) end end
+  if p.best and p.reach then top=math.max(top,p.gain) end
  end
  for _,key in ipairs({G.recommended or false,goal and goal.key or false,G.look and G.look.place or false}) do take(key and G.place(key)) end
  local function add(count,test,better)
@@ -351,9 +390,13 @@ local function show()
  add(G.limit-1-#list,function(p) return not p.reach and p.kind=="dungeon" end,near)
  add(1,function(p) return not p.reach and p.kind=="raid" end,near)
  add(G.limit,function(p) return p.reach and p.gain>=.12*top or not p.reach end,gain)
+ -- Below level 60, a place within reach whose pieces all wait for a level: for later, like a far dungeon.
+ if G.facts then add(G.limit,function(p) return p.reach and p.gain==0 end,near) end
  G.hidden=total-#list
  table.sort(list,easier)
  G.shown=list
+ -- Points and statistics are all there at once. Fights go on: what they start from stays.
+ if not G.facts and not S.ep and #list>0 then G.fixed={};for _,p in ipairs(list) do G.fixed[p.key]=true end end
 end
 local function settle()
  summarize()
@@ -362,9 +405,12 @@ local function settle()
  G.refreshGoal()
 end
 G.settle=settle
--- What can replace the piece of one slot: the best of each place, easiest first.
+-- What can replace the piece of one slot: the best of each place, easiest first. Read at every drawing for all the
+-- slots: the answer stays until the next summary.
 function G.list(slot)
+ if lists[slot] then return lists[slot] end
  local list,seen={},{}
+ lists[slot]=list
  for _,p in ipairs(G.places) do
   local top
   for _,row in ipairs(p.rows) do
@@ -386,6 +432,12 @@ function G.top(slot)
  end
  return top
 end
+-- The estimate of a piece before its fights, or nil: {guess, delta, margin}. A number to announce, never a verdict.
+function G.guess(row,slot)
+ local v=row.values[slot or row.item.slots[1]]
+ if v and v.guess then return v end
+ return G.work and G.work.model and row.terms and row.terms[slot] and Q.value(G.work.model,row.terms[slot]) or nil
+end
 -- The place of the character with the most to gain from what is within reach. Below level 60 the
 -- numbers do not add up: the piece that lags the most behind the level, a weapon before the rest, and
 -- only toward places that can be planned: nobody hunts a rare monster for a level 5 dagger.
@@ -405,14 +457,13 @@ function G.weakest()
  return best
 end
 
--- ---- fights. A short pass finds the best piece of each place, a long one gives its number.
-local function run(jobs,n)
+-- ---- fights. The estimate ranks, a few fights settle what it leaves open, new ones give the number of a leader.
+-- The fights of the worn equipment are played once for the whole search, and each piece goes on from its own.
+local function run(jobs,n,kept,fresh)
  -- Between two series only: a tooltip can take the engine without breaking a fight.
  while S.auto.focused() do G.yielded=true;coroutine.yield() end
  G.yielded,G.holding=nil,true
- -- The few fights that choose the best piece of a place flatter it: its number comes from others.
- local fresh=n>=G.firm
- local advance=S.makeSeries(jobs,n,fresh and G.firm or nil,nil,fresh,fresh)
+ local advance=S.makeSeries(jobs,n,nil,nil,nil,fresh,kept)
  local res
  repeat
   local ok,values=advance(math.max(.5,G.deadline-clock()))
@@ -423,24 +474,77 @@ local function run(jobs,n)
  G.holding=nil
  return res
 end
-local function measure(work,row,n,slots)
- local jobs,index={work.ref},{}
- for _,slot in ipairs(slots) do
-  local p=L.replacement(work.base,row.item,slot)
-  if p then jobs[#jobs+1]=p;index[slot]=#jobs else row.values[slot]=nil;row.refused=row.refused or {};row.refused[slot]=true end
+-- n fights of a profile against the worn one: the mean gap, its margin and both results. own holds the worn side: its
+-- damage by technique is kept at each length, so that both sides of a comparison have the same fights.
+local function against(work,own,p,held,n,fresh)
+ local jobs,kept={},{}
+ if (own.n or 0)<n then jobs[1],kept[1]=work.model.play,own end
+ if (held.n or 0)<n then jobs[#jobs+1],kept[#kept+1]=p,held end
+ if #jobs>0 then
+  local res=run(jobs,n,kept,fresh)
+  own.at=own.at or {}
+  if jobs[1]==work.model.play then own.at[n]={dps=res[1].dps,abilities=res[1].abilities} end
+  if jobs[#jobs]==p then held.last=res[#jobs] end
  end
- if #jobs>1 then
-  local res=run(jobs,n)
-  for slot,j in pairs(index) do
-   local delta,margin=L.itemDiff(res[1].samples,res[j].samples,n,#jobs==3)
-   local note,floor=L.limits(work.ref,jobs[j],row.item.id,work.base.gear[slot])
-   row.values[slot]={slot=slot,n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[j].dps,note=note,floor=floor,causes=L.causes(res[1],res[j])}
+ local delta,margin=S.pairedDiff(own.samples,held.samples,n)
+ return delta,margin,own.at and own.at[n],held.last
+end
+local function quick() return math.max(6,math.min(12,math.floor(270/math.max(10,DeltaSimDB.duration)+.5))) end
+-- One standard error of a number, whatever it comes from.
+local function doubt(v) return v.margin/(v.fresh and 2.6 or 2) end
+-- An estimate and a few fights say more together than either alone. An effect that the estimate does not know leaves
+-- the fights alone.
+local function blend(guess,delta,margin)
+ if not guess then return delta,margin/1.3 end
+ local a,b=(2/guess.margin)^2,(2.6/math.max(.1,margin))^2
+ return (a*guess.delta+b*delta)/(a+b),2/math.sqrt(a+b)
+end
+local function guessed(work,row,slot) return row.terms and row.terms[slot] and Q.value(work.model,row.terms[slot]) or nil end
+-- The estimate of every piece that has no fight of its own. An effect seen in one place is worth the same in the other.
+local function appraise(work)
+ local base=Q.dps(work.model)
+ for _,row in ipairs(G.rows) do
+  for slot in pairs(row.terms or {}) do
+   local v=row.values[slot]
+   if not v or v.guess or v.old then
+    local g=guessed(work,row,slot)
+    if g and row.blind[slot] and not row.excess then g=nil end
+    if g then
+     if row.blind[slot] then g.delta,g.margin=g.delta+row.excess,math.sqrt(g.margin^2+row.unsure^2) end
+     local limit=row.limit[slot]
+     g.slot,g.base,g.dps,g.note,g.floor=slot,base,base+g.delta,limit[1],limit[2]
+     row.values[slot]=g
+    elseif v and v.guess then row.values[slot]=nil end
+   end
   end
+  best(row)
  end
- best(row)
- if #jobs==3 and (row.fam==11 or row.fam==13) then work.weak[row.fam]=row.value.slot end
- row.failed=not row.value or nil
+end
+local function measure(work,row,slot,n,fresh)
+ local p=L.replacement(work.base,row.item,slot)
+ local held=row[fresh and "new" or "held"] or {}
+ row[fresh and "new" or "held"]=held
+ held[slot]=held[slot] or {}
+ if not work.new then work.new={} end
+ local delta,margin,ref,own=against(work,fresh and work.new or work.model.own,p,held[slot],n,fresh)
+ local limit=row.limit[slot]
+ local v={slot=slot,n=n,note=limit[1],floor=limit[2]}
+ local base=ref and ref.dps or Q.dps(work.model)
+ if fresh then
+  v.fresh,v.delta,v.margin=true,delta,margin
+  v.causes=ref and own and L.causes(ref,own)
+ else
+  local g=guessed(work,row,slot)
+  if row.blind[slot] then
+   row.excess,row.unsure=g and delta-g.delta or nil,margin/1.3
+   g=nil
+  end
+  v.delta,v.margin=blend(g,delta,margin)
+ end
+ v.base,v.dps=base,base+v.delta
+ row.values[slot],row.aside=v,nil
  work.memory.values[row.key]=row.values
+ if row.blind[slot] and not fresh then appraise(work) else best(row) end
 end
 -- Every piece of a place worn together. Two of them can ask for the same hand or break a set: their
 -- gains do not add up, so this outfit is simulated as a whole.
@@ -469,9 +573,9 @@ local function bundle(work,p)
  local value=false
  local built=M.build(z,DeltaSimDB)
  if count>1 and not built.error then
-  local res=run({work.ref,built},G.firm)
-  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,G.firm)
-  value={n=G.firm,delta=delta,margin=margin,base=res[1].dps,count=count,left=left}
+  work.new=work.new or {}
+  local delta,margin,ref=against(work,work.new,built,{},G.firm,true)
+  value={n=G.firm,delta=delta,margin=margin,base=ref and ref.dps or Q.dps(work.model),count=count,left=left}
  end
  work.memory.bundles=work.memory.bundles or {}
  work.memory.bundles[bundleKey(p)]=value
@@ -510,65 +614,134 @@ local function reckon(work,t)
  local value=false
  local built=M.build(z,DeltaSimDB)
  if not built.error then
-  local res=run({work.ref,built},G.firm)
-  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,G.firm)
-  value={n=G.firm,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps}
+  work.new=work.new or {}
+  local delta,margin,ref=against(work,work.new,built,{},G.firm,true)
+  local worn=ref and ref.dps or Q.dps(work.model)
+  value={n=G.firm,delta=delta,margin=margin,base=worn,dps=worn+delta}
  end
  work.memory.bundles=work.memory.bundles or {}
  work.memory.bundles[aimKey(t)]=value
 end
--- Both sides share their luck (docs/MOTEUR.md): six fights choose a piece as well as twenty-four did before.
--- Short fights differ more from one to the next, they get up to twelve.
-local function quick() return math.max(6,math.min(12,math.floor(270/math.max(10,DeltaSimDB.duration)+.5))) end
--- Slots tried in the first pass. Once one ring shows which finger holds the weaker one, only that one.
-local function tried(work,row)
- local weak=work.weak[row.fam]
- return weak and not (row.refused and row.refused[weak]) and {weak} or row.item.slots
+-- The loss to expect from keeping a when b could be the better one.
+local function regret(a,b)
+ local gap,sd=weight(a)-weight(b),math.sqrt(doubt(a)^2+doubt(b)^2)
+ if sd<=0 then return math.max(0,-gap) end
+ local z=gap/sd
+ if z>4 then return 0 end
+ -- The tail of the normal law (Abramowitz and Stegun 26.2.17).
+ local x=math.abs(z)
+ local t=1/(1+.2316419*x)
+ local density=math.exp(-x*x/2)*.3989423
+ local tail=density*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))))
+ if z<0 then tail=1-tail end
+ return sd*(density-z*tail)
 end
--- More fights for a leader: its number first, then the doubt that is left.
-local function firmer(v) return open(v) and ((v.old or v.n<G.firm) and G.firm or 200) or nil end
--- What to do next. The question of the player goes first.
+-- What is left to do for the best of these pieces: {row, slot}. It stops when the leader has its number and nobody
+-- else is worth a fight. slot looks at one place of the character only.
+local function contest(work,rows,slot)
+ local dps=Q.dps(work.model)
+ local lead,at
+ -- A ring or a trinket stands once for each place it can take: the right piece in the wrong one is a loss too.
+ local function each(fn)
+  for _,row in ipairs(rows) do
+   for _,s in ipairs(row.item.slots) do
+    local v=row.values[s]
+    if v and (not slot or s==slot) and not check(v) then fn(v,row) end
+   end
+  end
+ end
+ each(function(v,row) if not lead or weight(v)>weight(lead) then lead,at=v,row end end)
+ local ahead=math.max(0,lead and weight(lead) or 0)
+ -- What no estimate knows, the most promising first.
+ local pick,where,top
+ for _,row in ipairs(rows) do
+  if row.blind and not row.failed then
+   for s,terms in pairs(row.terms) do
+    if row.blind[s] and not row.values[s] and (not slot or s==slot) then
+     local g=Q.value(work.model,terms)
+     local least=g and g.delta or 0
+     if least+(g and g.margin or 0)+Q.most()*dps>ahead then
+      if not top or least>top or least==top and row.item.id<pick.item.id then pick,where,top=row,s,least end
+     else row.aside=true end
+    end
+   end
+  end
+ end
+ if pick then return pick,where,quick() end
+ if not lead or weight(lead)<=0 then return end
+ local cap,worst=4*quick(),math.max(.3,G.nearly*dps)
+ -- A number read on new fights is final: it never goes back to those that choose.
+ local function may(v) return not v.fresh and (v.old or v.n<cap) end
+ local other,by
+ each(function(v,row)
+  if v~=lead and (may(v) or may(lead)) then
+   local loss=regret(lead,v)
+   if loss>worst then other,by,worst=v,row,loss end
+  end
+ end)
+ if other then
+  -- The less certain of the two fights, as long as it may.
+  if may(lead) and (not may(other) or doubt(lead)>doubt(other)) then other,by=lead,at end
+  return by,other.slot,math.min(cap,math.max(quick(),other.old and 0 or 2*other.n))
+ end
+ if open(lead) then return at,lead.slot,not lead.fresh and G.least or lead.n<G.firm and G.firm or 200,true end
+end
+-- The same question for each slot of a place, the best piece first.
+local function all(work,p)
+ local row,slot,n,fresh=contest(work,p.rows)
+ if row then return row,slot,n,fresh end
+ local by,order={},{}
+ for _,q in ipairs(p.rows) do
+  -- A blade is judged with those of the hand where it does best.
+  local fam=q.value and family(q.value.slot) or q.fam
+  if not by[fam] then by[fam]={};order[#order+1]=fam end
+  table.insert(by[fam],q)
+ end
+ table.sort(order)
+ for _,fam in ipairs(order) do
+  row,slot,n,fresh=contest(work,by[fam])
+  if row then return row,slot,n,fresh end
+ end
+end
+-- What to do next. The question of the player goes first, then the places on the map with the advice at their head.
 local function todo(work)
  local look=G.look
  if look then
-  for _,p in ipairs(G.places) do
-   for _,row in ipairs(p.rows) do
-    if look.place==p.key and not row.value and not row.failed then return row,quick(),tried(work,row) end
-    if look.slot and not row.values[look.slot] and not (row.refused and row.refused[look.slot]) then
-     for _,slot in ipairs(row.item.slots) do if slot==look.slot then return row,quick(),{slot} end end
-    end
-   end
-  end
   local p=look.place and G.place(look.place)
-  local rows=p and p.pieces or {}
-  if look.slot then rows={};for _,one in ipairs(G.list(look.slot)) do rows[#rows+1]=one.row end end
-  for _,row in ipairs(rows) do
-   local n=firmer(look.slot and row.values[look.slot] or row.value)
-   if n then return row,n,row.item.slots end
+  if p then
+   local row,slot,n,fresh=all(work,p)
+   if row then return row,slot,n,fresh end
+  elseif look.slot then
+   for _,q in ipairs(G.places) do
+    local row,slot,n,fresh=contest(work,q.rows,look.slot)
+    if row then return row,slot,n,fresh end
+   end
   end
  end
+ local first=G.recommended and G.place(G.recommended)
+ if first then
+  local row,slot,n,fresh=contest(work,first.rows)
+  if row then return row,slot,n,fresh end
+ end
  for _,near in ipairs({true,false}) do
-  local choice
   for _,p in ipairs(G.places) do
-   if p.reach==near then
-    for _,row in ipairs(p.rows) do
-     if not row.value and not row.failed and (not choice or row.rank<choice.rank) then choice=row end
-    end
+   if (p.reach or false)==near and G.fixed and G.fixed[p.key] then
+    local row,slot,n,fresh=contest(work,p.rows)
+    if row then return row,slot,n,fresh end
    end
   end
-  if choice then return choice,quick(),tried(work,choice) end
-  for _,p in ipairs(G.places) do
-   local n=p.reach==near and p.best and firmer(p.best.value)
-   if n then return p.best,n,p.best.item.slots end
+  if near and first then
+   local row,slot,n,fresh=all(work,first)
+   if row then return row,slot,n,fresh end
   end
-  if near then
-   -- A leader that lost its lead can change the advice: read it again each time.
-   G.ready=true;choose()
-   local p=G.recommended and G.place(G.recommended)
-   for _,row in ipairs(p and p.pieces or {}) do
-    local n=firmer(row.value)
-    if n then return row,n,row.item.slots end
-   end
+ end
+end
+-- Then the ones that the map leaves out: their number is ready when the player gets there.
+local function beyond(work)
+ for _,p in ipairs(G.places) do
+  if not (G.fixed and G.fixed[p.key]) then
+   local row,slot,n,fresh=contest(work,p.rows)
+   if row then return row,slot,n,fresh end
   end
  end
 end
@@ -590,10 +763,10 @@ local function memory(context)
    values[key]={}
    for slot,v in pairs(list) do
     local base=saved.bases[v[1]]
-    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5],floor=v[6]} end
+    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5],floor=v[6],fresh=v[7]} end
    end
   end
-  memories[#memories+1]={context=saved.context,values=values,bundles=type(saved.bundles)=="table" and saved.bundles or nil}
+  memories[#memories+1]={context=saved.context,values=values,bundles=type(saved.bundles)=="table" and saved.bundles or nil,worth=saved.worth}
   -- A character that did not simulate anything yet takes the seed of its memory.
   if not S.seed and saved.context.seed then S.seed=saved.context.seed;context.seed=S.seed end
  end
@@ -630,19 +803,27 @@ function G.save()
  for key,list in pairs(m.values) do
   if count<700 then
    local copy={}
-   for slot,v in pairs(list) do bases[v.n]=bases[v.n] or v.base;copy[slot]={v.n,v.delta,v.margin,v.note,v.old,v.floor} end
-   values[key]=copy;count=count+1
+   for slot,v in pairs(list) do if not v.guess then bases[v.n]=bases[v.n] or v.base end;if not v.guess then copy[slot]={v.n,v.delta,v.margin,v.note,v.old,v.floor,v.fresh} end end
+   if next(copy) then values[key]=copy;count=count+1 end
   end
  end
- S.state.goals={context=M.copy(m.context),values=values,bases=bases,bundles=m.bundles and M.copy(m.bundles)}
+ S.state.goals={context=M.copy(m.context),values=values,bases=bases,bundles=m.bundles and M.copy(m.bundles),worth=m.model and Q.save(m.model) or m.worth}
 end
 
 -- ---- the search itself, spread over frames
+-- Below level 60 the places are known in a few frames, without a fight: the card of a level and the
+-- entrance of a dungeon ask for them while the window is closed.
+local asking={}
+local function reply()
+ local list=asking
+ asking={}
+ for _,fn in ipairs(list) do fn() end
+end
 -- Another addon can set this clock back (debugprofilestart): the time gone by has no sign.
 local function since(t) return math.abs(clock()-(t or 0)) end
 local function redraw()
  G.drawn=clock();settle()
- if S.essential and S.essential.watching() then S.Draw() end
+ if S.essential and S.essential.watching() and S.frame and S.frame:IsShown() then S.Draw() end
 end
 local function prepare(work)
  local n=0
@@ -662,16 +843,22 @@ local function prepare(work)
   local off=db.items[work.base.gear[17]]
   local two=F.dual() or off and off.low and true or false
   local here=G.sign and G.sign.zone
+  local held={}
+  for _,slot in ipairs(M.slots) do held[slot]=W.measure(work.base.gear[slot],work.base.suffix[slot]) end
   for _,row in ipairs(rows) do
    local i,reach=row.item.info,W.reach(row.item.id)
    local src=row.where.quests
    local near=src and (G.accepted(src[5]) and 6 or here and src[2]==here and 3) or nil
+   local own=W.measure(row.item.id)
    for _,slot in ipairs(row.item.slots) do
-    local gap=i.ilvl-((db.items[work.base.gear[slot]] or {}).ilvl or 0)
-    if (slot~=17 or two or not i.low) and gap>0 then
+    -- One point of Strength is not worth a dungeon: a tenth of what the place holds, half of that for a weapon, whose
+    -- damage weighs more than everything else, and one point for the first levels.
+    local least=math.max(1,((slot>15) and .05 or .1)*held[slot])
+    if (slot~=17 or two or not i.low) and own-held[slot]>=.8*least then
      local r=F.row(work.base,before,row.item,slot)
+     local up,down=W.balance(r.list)
      local doubt=not r.error and S.roles.now and S.roles.check(r) or nil
-     if not r.error and (doubt or W.useful(r,slot)) then row.values[slot]={slot=slot,facts=r,gap=gap,check=doubt,reach=G.low and reach or nil,later=G.low and reach>S.live.level,near=near} end
+     if not r.error and up-down>=least and (doubt or W.useful(r,slot)) then row.values[slot]={slot=slot,facts=r,gap=up-down,check=doubt,reach=G.low and reach or nil,later=G.low and reach>S.live.level,near=near} end
     end
     pause(true)
    end
@@ -686,45 +873,148 @@ local function prepare(work)
    end
    best(row);row.failed=not row.value or nil;pause(true)
   end
+ else
+  work.model=Q.model(work.ref)
+  Q.load(work.model,work.memory.worth)
+  work.memory.model=work.model
+  for _,row in ipairs(rows) do
+   row.terms,row.blind,row.limit={},{},{}
+   for _,slot in ipairs(row.item.slots) do
+    local p=L.replacement(work.base,row.item,slot)
+    if p then
+     local why
+     row.terms[slot],why=Q.read(work.model,p)
+     row.blind[slot]=why and true or nil
+     row.limit[slot]={L.limits(work.ref,p,row.item.id,work.base.gear[slot])}
+    else row.values[slot]=nil end
+    pause(true)
+   end
+   row.failed=next(row.terms)==nil or nil
+  end
  end
  G.places,G.rows,G.total=places,rows,#rows
  G.collected=true
 end
+-- The worth of each statistic and of each effect, then every estimate: the map is drawn from them.
+-- A piece whose statistics leave it behind the best one of its slot, even with the strongest effect ever seen, does
+-- not need to show its own.
+local function sift(work)
+ local m=work.model
+ local dps=Q.dps(m)
+ local tops,known={},{}
+ for _,p in ipairs(G.places) do
+  local top={}
+  tops[p]=top
+  for _,row in ipairs(p.rows) do
+   for slot,terms in pairs(row.terms) do
+    local v=Q.value(m,terms)
+    if v then top[slot]=math.max(top[slot] or 0,v.delta-v.margin) end
+   end
+  end
+ end
+ for _,s in pairs(m.steps) do if s.light and s.n==0 then s.idle=true end end
+ for _,p in ipairs(G.places) do
+  for _,row in ipairs(p.rows) do
+   for slot,terms in pairs(row.terms) do
+    local v=Q.value(m,terms,true)
+    if v.delta+v.margin+Q.most()*dps>(tops[p][slot] or 0) then
+     known[row]=true
+     for _,t in ipairs(terms) do t.step.idle=nil end
+    end
+   end
+  end
+ end
+ for _,row in ipairs(G.rows) do if not known[row] then row.aside=true end end
+end
+local function learn(work)
+ local m,first=work.model,Q.first()
+ local sifted
+ local function fights(jobs,n,kept) return run(jobs,n,kept) end
+ while true do
+  local s,n=Q.next(m,first,2*first,math.max(.5,.002*Q.dps(m)))
+  if s and s.light and not sifted then sifted=true;sift(work);s,n=Q.next(m,first,2*first,math.max(.5,.002*Q.dps(m))) end
+  if not G.ready and (not s or s.n>0) then
+   appraise(work);G.ready=true
+   summarize();choose();show();choose();G.moved,G.drawn=true,0
+   coroutine.yield()
+  end
+  if not s then break end
+  Q.measure(m,s,n,fights)
+  if not G.ready then
+   local known,wanted=0,0
+   for _,one in pairs(m.steps) do if one.use>0 and not one.idle then wanted=wanted+1;if one.n>0 then known=known+1 end end end
+   G.done=math.floor(.3*#G.rows*known/math.max(1,wanted))
+  end
+  if G.ready then appraise(work) end
+  if clock()>=G.deadline then coroutine.yield() end
+ end
+ work.learned=true
+end
 local function analyse(work)
  if not G.collected then prepare(work) end
+ if work.model and not work.learned then learn(work) end
  while true do
   summarize()
-  local done=0
-  for _,row in ipairs(G.rows) do if row.value or row.failed then done=done+1 end end
-  G.done=done
-  local row,n,slots
-  if G.facts or S.ep then G.ready=true else row,n,slots=todo(work) end
+  if G.facts or S.ep then G.ready=true;G.done=#G.rows
+   local waiting=0
+   for _,row in ipairs(G.rows) do if not row.value and not row.failed then waiting=waiting+1 end end
+   G.done=#G.rows-waiting
+   return
+  end
+  choose()
+  if not G.later then
+   local settled=0
+   for _,p in ipairs(G.shown) do if not p.rough then settled=settled+1 end end
+   G.done=math.floor(#G.rows*(.3+.7*settled/math.max(1,#G.shown)))
+  end
   local place=gather(work)
   local target=aim()
   if place then bundle(work,place)
-  elseif target and G.ready and (work.memory.bundles or {})[aimKey(target)]==nil then reckon(work,target)
-  elseif not row then return
-  else measure(work,row,n,slots) end
+  elseif target and (work.memory.bundles or {})[aimKey(target)]==nil then reckon(work,target)
+  else
+   local row,slot,n,fresh=todo(work)
+   if not row then
+    -- Everything on screen has its number. What follows changes none of it.
+    if not G.later then
+     G.later,G.quiet,G.asked,G.done=true,true,nil,#G.rows;redraw();reply()
+     coroutine.yield()
+    end
+    row,slot,n,fresh=beyond(work)
+   end
+   if not row then break end
+   local before=row.values[slot]
+   measure(work,row,slot,n,fresh)
+   -- Each answer goes further than the last one, or the search is over: never the same question twice.
+   local after=row.values[slot]
+   if before and not before.old and (before.fresh or false)==(after.fresh or false) and after.n<=before.n then error("The search asks the same question again") end
+  end
   if clock()>=G.deadline then coroutine.yield() end
  end
+ G.done=#G.rows
+ -- The numbers stay, their fights leave.
+ for _,row in ipairs(G.rows) do row.held,row.new=nil,nil end
+ work.new=nil
 end
 -- The search starts alone with the window. Switched off, it waits for a click. Below level 60, or
 -- without an engine, it takes no time and never waits.
 local function allowed() return DeltaSimDB.goalsAuto~=false or G.asked or F.available() or not S.engine end
 function G.waiting() return not allowed() end
 function G.ask() G.asked=true;G.quiet=nil;G.wake() end
--- Below level 60 the places are known in a few frames, without a fight: the card of a level and the
--- entrance of a dungeon ask for them while the window is closed.
-local asking={}
+local function watched() return S.frame and S.frame:IsShown() and S.essential and S.essential.watching() or false end
+-- With the window closed the same search runs ahead, for a character that fights (Worth.lua gives it its turn).
+local function early() return DeltaSimDB.goalsAuto~=false and S.engine and not S.ep and S.live.level==60 and not F.available() and not (S.frame and S.frame:IsShown()) end
 local function wanted()
  if not S.live or not S.sheet or S.stale or combat() then return false end
- return #asking>0 and F.available() or S.frame and S.frame:IsShown() and S.essential and S.essential.watching() and allowed()
+ return #asking>0 and F.available() or watched() and allowed() or G.before and early() or false
 end
-local function reply()
- local list=asking
- asking={}
- for _,fn in ipairs(list) do fn() end
+-- Starts or goes on with the window closed. False when nothing is left to look for.
+function G.ahead()
+ if not S.live or not S.sheet or S.stale or combat() or not early() then return false end
+ G.before=true;G.wake()
+ return G.awake or false
 end
+-- The page of the goals waits for its map: that goes before the bags. The page of the equipment shows the bags first.
+function G.urgent() return G.awake and not G.ready and watched() and S.essential.page~=1 end
 local function signature()
  local bags=0
  for id in pairs(G.owned()) do bags=bags+id*7919%104729 end
@@ -745,14 +1035,14 @@ local function launch()
  if not G.facts and not S.ep and not G.blocked and not S.seed and not (S.state and S.state.goals) then S.seed=math.floor(time()%100000)+1 end
  G.work={base=base,ref=ref,weak={},memory=(G.facts or S.ep or G.blocked) and {values={}} or memory(S.auto.inputs())}
  G.sign=signature()
- G.error,G.collected,G.ready,G.quiet=nil,nil,nil,nil
+ G.error,G.collected,G.ready,G.quiet,G.fixed,G.later=nil,nil,nil,nil,nil,nil
  if G.blocked then G.places,G.rows,G.shown,G.recommended,G.quiet={},{},{},nil,true end
 end
 local function rest() G.awake=nil;worker:SetScript("OnUpdate",nil) end
 -- A calculation asked by the player takes the engine: the series in progress is thrown away and
 -- the search goes on afterwards from what is finished.
 function G.preempt() G.running,G.holding,G.yielded=nil,nil,nil end
-function G.stop() G.preempt();rest() end
+function G.stop() G.preempt();rest();if S.worth then S.worth.wake() end end
 local function tick()
  if #asking>0 and not combat() and (not S.live or S.stale) then
   if not S.read() then asking={};G.stop() end
@@ -762,7 +1052,11 @@ local function tick()
  if #asking>0 and not F.available() then reply() end
  if not wanted() then G.stop();return end
  -- A series in progress goes to its end. Between two, everything else comes first.
- if S.busy or S.planner.running or not G.holding and not (G.running and G.yielded) and not S.auto.idle() then return end
+ if S.engaged() or S.planner.running or S.worth.holding then return end
+ if not G.holding and not (G.running and G.yielded) and not S.auto.idle() then
+  if not G.urgent() or S.auto.focused() then return end
+  S.auto.preempt()
+ end
  if G.yielded and S.auto.focused() then return end
  -- Reading every condition costs more than a frame should spend: twice a second is enough, and at
  -- once when the sheet or the fight just changed, even in the middle of a series.
@@ -770,24 +1064,24 @@ local function tick()
   G.checked=clock()
   if not S.same(G.sign,signature()) then G.preempt();launch() end
  end
- if G.quiet then rest();redraw();reply();return end
+ if G.quiet and not G.later then rest();redraw();reply();return end
  -- A drawing has a frame of its own: on top of a slice of fights it would be felt.
  if G.running and G.moved and since(G.drawn)>=400 then G.moved=nil;redraw();return end
  G.moved=true
  local work=G.work
  G.running=G.running or coroutine.create(function() analyse(work) end)
- G.deadline=clock()+(DeltaSimDB.budget or 5)
+ G.deadline=clock()+(watched() and DeltaSimDB.budget or watched() and 5 or S.worth.gentle)
  local ok,why=coroutine.resume(G.running)
  if not ok then
   -- What is already measured stays readable. A new sheet or another place starts again.
   G.error=tostring(why);G.quiet=true;G.stop();redraw();reply();return
  end
- if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked=true,nil;G.stop();redraw();reply() end
+ if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked,G.later=true,nil,nil;G.stop();redraw();reply() end
 end
 -- Called after each drawing of a page that shows goals. Costs little when the answers are current.
 function G.wake()
  if G.awake or not wanted() and (#asking==0 or combat()) then return end
- if wanted() and G.quiet and S.same(G.sign,signature()) then reply();return end
+ if wanted() and G.quiet and not G.later and S.same(G.sign,signature()) then reply();return end
  G.awake,G.checked=true,nil;worker:SetScript("OnUpdate",tick)
 end
 -- fn runs once, out of combat, when the places are those of the character as it is. False at level 60,

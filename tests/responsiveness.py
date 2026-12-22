@@ -95,7 +95,7 @@ def measure(token, outfit, budget):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeat",type=int,default=3)
-    parser.add_argument("--classes",nargs="+",default=["ROGUE","HUNTER","PALADIN"],choices=["ROGUE","HUNTER","PALADIN"])
+    parser.add_argument("--classes",nargs="+",default=["ROGUE","HUNTER","PALADIN","WARRIOR"],choices=["ROGUE","HUNTER","PALADIN","WARRIOR"])
     parser.add_argument("--budget",type=int,choices=[3,5,8],default=5)
     parser.add_argument("--baseline",help="Optional git archive ZIP for an exact comparison with a prior revision")
     args=parser.parse_args()

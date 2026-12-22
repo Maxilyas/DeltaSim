@@ -24,7 +24,8 @@ local function tip()
  function t:SetText(text)self.texts={text} end
  function t:NumLines()return #self.texts end
  function t:AddLine(text)self.texts[#self.texts+1]=text end
- function t:all()return table.concat(self.texts,"\n") end
+ -- A number and its unit stay on one line: a space that does not break. Read here as any other.
+ function t:all()return (table.concat(self.texts,"\n"):gsub("\194\160"," ")) end
  return t
 end
 local create,old=CreateFrame,GameTooltip
@@ -61,6 +62,7 @@ f.scripts.OnLeave(f);assert(not GameTooltip.shown)
 -- The worn enchant is in place, the others are measured against it like a direct simulation.
 assert(e.value.same)
 e,f=look(15,849)
+f.scripts.OnLeave(f)
 assert(e.value and (e.value.same or e.value.n>=B.firm));R.query="";R.pick(15,"enchant");S.Draw();settle()
 local checked=0
 for _,q in ipairs(R.rows) do
@@ -98,11 +100,12 @@ GameTooltip=old;CreateFrame=create;UIParent.GetEffectiveScale=nil
 local items,spells={},{}
 C_Item={GetItemIconByID=function(i)items[i]=true;return i end}
 C_Spell={GetSpellTexture=function(i)spells[i]=true;return i end}
-for _,aspect in ipairs({"enchant","stone","poison"}) do
- R.pick(16,aspect);S.Draw()
- local n=0
+for _,aspect in ipairs({"enchant","stone","poison","pair"}) do
+ -- The poisons of one hand, then both hands together: two smaller icons on each line.
+ R.pick(16,aspect=="pair" and "poison" or aspect);R.alone=aspect=="poison" or nil;S.Draw()
+ local n,size=0,aspect=="pair" and 25 or 31
  for _,v in ipairs(S.layout()) do
-  if v.k=="icon" and v.w>30 and v.w<32 and v.x>660 then
+  if v.k=="icon" and math.abs(v.w-size)<1 and v.x>660 then
    n=n+1
    assert(aspect=="enchant" and v.spell and (v.product and items[v.product] or not v.product and spells[v.spell]) or aspect~="enchant" and v.item and items[v.item],aspect)
   end

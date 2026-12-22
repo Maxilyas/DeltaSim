@@ -77,8 +77,10 @@ local function check(b,have)
    assert(uses[k]<=(have[k] or 0),"exemplaire absent "..k)
    if i.unique then assert(not unique[id],"unique en double "..id);unique[id]=true end
    assert(M.canEquip(b.gear,s,id))
-   -- The enchant stays with the worn slot, never with the bag copy.
-   assert(b.ench[s]==worn.ench[s],"enchantement du slot "..s)
+   -- The enchant stays with the worn slot, never with the bag copy. One that the piece cannot hold is not counted.
+   local fits=false
+   for _,e in ipairs(worn.ench[s] and M.enchants(worn.ench[s]) or {}) do fits=fits or M.enchantFits(e,i) end
+   assert(b.ench[s]==(fits and worn.ench[s] or nil),"enchantement du slot "..s)
    if b.ench[s] then assert(M.enchant(b,s),"enchantement incompatible "..s) end
   else
    assert(not b.ench[s] or s==17 and not worn.gear[17] or b.ench[s]==worn.ench[s],"enchantement orphelin "..s)
@@ -264,7 +266,7 @@ else
  assert(S.sheet.gear[16]==freed.base.gear[16] and not S.sheet.gear[17])
  assert(S.same(S.live.gear,before.gear) and not touched)
  W.undo();mockFinish()
- -- A two-hand-only enchant cannot follow the slot onto a one-hander: those outfits are left out.
+ -- A two-hand-only enchant cannot follow the slot onto a one-hander: those outfits are tried without it.
  worn=old
  local twoHandOnly
  for _,e in ipairs(db.enchants) do if e.rule==1 and M.enchantFits(e,db.items[worn.gear[16]]) then twoHandOnly=e.id;break end end
@@ -274,7 +276,8 @@ else
  mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockEvent("BAG_UPDATE_DELAYED");mockDrain()
  S.restore();mockDrain(60000)
  search(false)
- assert(P.skipped>0 and not any(function(b) return b.gear[16]==one end))
+ local n=0;for _,r in ipairs(O.results) do if r.base.gear[16]==one then n=n+1 end end
+ assert(any(function(b) return b.gear[16]==one and not b.ench[16] end),"skipped "..P.skipped.." results "..#O.results.." one-handers "..n)
  assert(any(function(b) return b.gear[16]==two and b.ench[16]==twoHandOnly end))
 end
 

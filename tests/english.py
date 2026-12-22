@@ -35,7 +35,7 @@ def french(text):
     """What is French in a text, if anything."""
     plain=re.sub(r"\|c[0-9a-fA-F]{8}|\|r|\|T.*?\|t|\|H.*?\|h|\|h","",text)
     # A name cut by the width of its box, and a dish.
-    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's|Je'neu","",plain)
+    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's|Artisan's|Je'neu","",plain)
     if plain.strip() in ("Français",):return None
     m=LETTERS.search(plain) or next((w for w in FRENCH.finditer(plain) if w[0] not in ENGLISH),None)
     return m and m[0]
@@ -85,7 +85,7 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
 
 def keys():
     """The same keys with the same places for numbers and names, nothing French in the English table, every note of the
-    data files translated for the three classes."""
+    data files translated for the classes that have an engine."""
     vm=client()
     lists={k:dict(vm.eval("DeltaSim.language.list."+k)) for k in ("fr","en")}
     fr,en=lists["fr"],lists["en"]
@@ -104,10 +104,11 @@ def keys():
         assert not re.search(r" [:;?!»]|\d %(?!s)|%% %",en[k]) and not re.search(r"\d,\d(?!\d\d)",en[k]),("French typography",k,en[k])
     same=[k for k in fr if fr[k]==en[k] and re.search("[A-Za-zÀ-ÿ]{4}",re.sub("%.","",fr[k]))]
     notes=set()
-    for token in ("ROGUE","HUNTER","PALADIN"):
+    for token in ("ROGUE","HUNTER","PALADIN","WARRIOR"):
         vm=client(token)
         for text,said in vm.execute("""
 local out={}
+for _,steps in pairs(DeltaSim.class.setMissing or {}) do for _,text in pairs(steps) do out[text]=DeltaSim.note(text) end end
 for _,kind in ipairs({"tips","missing","enchTips"}) do for _,text in pairs(DeltaSimEffectInfo[kind]) do out[text]=DeltaSim.note(text) end end
 return out""").items():
             assert text!=said and not french(said),(text,said);notes.add(text)
@@ -181,11 +182,13 @@ mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000);S=DeltaSim;S.essential.navig
 
 LOW="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,chat"
 WALKS=[(t,l,"DPS",LOW) for t in ("ROGUE","HUNTER","PALADIN") for l in (1,12,27,45,57)]
-WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat","content")]
+WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat","content")]
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
-# The classes without an engine, each at the beginning of its road and at its end, two of them in between.
+# The Paladin who heals and the one who holds have no fight at level 60 either.
+WALKS+=[("PALADIN",60,role,LOW) for role in ("holy","tank")]
+# The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
-WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60)]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("WARRIOR","PRIEST","DRUID")]
+WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60) if t!="WARRIOR" or l<60]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("PRIEST","DRUID")]
 
 if __name__=="__main__":
     args=[a for a in sys.argv[1:] if not a.startswith("--") and not a.endswith(".zip")]
