@@ -143,5 +143,5 @@ Pour le Chasseur et le Paladin, **Réglages**, puis **Calcul**, propose une comp
 - **« Il me manque une information »** : la page dit laquelle. Le plus souvent, les talents n’ont pas pu être lus. Choisis une spécialisation dans l’Atelier, ou colle un code WoWSims.
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
-- **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit ou qu’une quête, un marchand ou la banque est ouvert.
+- **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
 - **Un message d’erreur** : `/console scriptErrors 1`, puis envoie le texte avec la version écrite en bas de la fenêtre.

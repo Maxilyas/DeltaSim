@@ -144,7 +144,10 @@ def window(words):
         point,rel,to,x,y=vm.eval('function(n) return unpack(mockState[_G[n]].points[1]) end')(name)
         assert (point,to,x,y)==(a['point'],a.get('relativePoint',a['point']),float(a['x']),float(a['y'])),(name,a,point,to,x,y)
         assert vm.eval('function(f,n) return f==_G[n] end')(rel,a['relativeTo']),(name,a)
-    names=set(re.findall(r'\b(?:Toggle|Hide|Spell|Cursor|Static|Smart|Insecure|CHARACTER_)\w+',ui.read('DeltaSim/Dock.lua')))
+    # Opened by ToggleCharacter from an addon, this window ends on the health bar of the player, hidden from addons.
+    assert 'showNumeric = true' in code and 'self.activeSubframe == "PaperDollFrame"' in code
+    assert not re.search(r'\bToggleCharacter\(',re.sub(r'--[^\n]*','',ui.read('DeltaSim/Dock.lua')))
+    names=set(re.findall(r'\b(?:Show|Hide|Spell|Cursor|Static|Smart|Insecure|CHARACTER_)\w+',ui.read('DeltaSim/Dock.lua')))
     assert len(slots)==19 and not names-words,(len(slots),names-words)
     print('Character window: 19 slots, 6 side tabs, sizes, events and',len(names),'names as in the client')
 if __name__=='__main__':
