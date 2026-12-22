@@ -22,12 +22,13 @@ local function plain(text)
 end
 K.plain=plain
 local places,bosses
--- Names of the instances and of their bosses, in the language of the client and in English.
-local function names()
+-- Names of the instances and of their bosses, in the language of the client and in English. Four thousand pieces take
+-- longer than a frame: pause cuts the list, and nothing is known before its end.
+local function names(pause)
  if places then return end
- places,bosses={},{}
+ local where,who={},{}
  for zone in pairs(D.kind) do
-  for _,name in ipairs({D.zones[zone] or "",I.zone(zone) or ""}) do if name~="" then places[plain(name)]=zone end end
+  for _,name in ipairs({D.zones[zone] or "",I.zone(zone) or ""}) do if name~="" then where[plain(name)]=zone end end
  end
  for _,list in pairs(D.items) do
   for _,src in ipairs(list) do
@@ -35,10 +36,12 @@ local function names()
    if src[1]<=2 and D.kind[zone] and src[3]~="Trash" and src[3]~="Multiple NPCs" and src[3]~="Tribute" then
     local name=plain(src[3])
     -- A name shared by two places proves neither.
-    if bosses[name]~=nil and bosses[name]~=zone then bosses[name]=false elseif bosses[name]==nil then bosses[name]=zone end
+    if who[name]~=nil and who[name]~=zone then who[name]=false elseif who[name]==nil then who[name]=zone end
    end
   end
+  if pause then pause() end
  end
+ places,bosses=where,who
 end
 -- "Edwin VanCleef kills (Deadmines)": the place is written between brackets. Without it, a boss
 -- known to drop something names its own place.
@@ -75,7 +78,7 @@ end
 local function boss(text) return plain((text:gsub("%s*%b()%s*$",""))) end
 -- Read every line of the Statistics tab once. pause lets a long list span several frames.
 function K.scan(pause)
- names()
+ names(pause)
  K.zones={}
  local list=call(GetStatisticsCategoryList)
  for _,category in pairs(type(list)=="table" and list or {}) do
