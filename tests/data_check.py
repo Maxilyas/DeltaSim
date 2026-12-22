@@ -98,4 +98,4 @@ for i in d['items']:
     found={e['areaType'] for e in i['scalingOptions']['0'].get('areaStats',[])}|set(areas['items'][i['id']].areas.values() if areas['items'][i['id']] else [])
     for rule in (areas.sets[i.get('setId')] or {}).values():found|=set(rule.areas.values())
     assert set(i.get('areaTypes',[]))<=found and (found==set(i.get('areaTypes',[])) or i['id']==278224),(i['id'],found)
-print("WoWSims data verified",len(loaded),"items,",placed,"with area stats,",len(list(areas['items'].keys())),"area effects,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"recipes or finished products")
+print("WoWSims data verified",len(loaded),"items,",placed,"with area stats,",len(list(areas['items'].keys())),"area effects,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"kits and scopes")

@@ -127,8 +127,8 @@ local hyjal=B.of(16597);assert(#hyjal==2 and hyjal[1]==1 and hyjal[2]==2);hyjal[
 assert(#B.of(17185)==4 and B.of(206)==nil and B.of(nil)==nil and B.of(123456)==nil)
 -- Choices on a target.
 local t={}
-assert(not B.has(t,"forest") and #B.active(t)==0 and B.label(t)==nil and B.short(t)==nil)
-assert(B.set(t,"forest",true) and B.set(t,2,true) and B.has(t,1) and B.has(t,"mountain") and B.label(t)=="Forêt et prairie, Montagne" and B.short(t)=="2 biomes")
+assert(not B.has(t,"forest") and #B.active(t)==0 and B.label(t)==nil)
+assert(B.set(t,"forest",true) and B.set(t,2,true) and B.has(t,1) and B.has(t,"mountain") and B.label(t)=="Forêt et prairie, Montagne")
 B.set(t,"day",true);B.set(t,"night",true);assert(not B.has(t,"day") and B.has(t,"night"))
 B.set(t,"spring",true);B.set(t,"winter",true);assert(not B.has(t,"spring") and B.has(t,"winter") and B.has(t,"night"))
 B.set(t,"snow",true);assert(t.snowy and not t.biomes[3] and B.has(t,"snow"))
@@ -229,14 +229,20 @@ E.select(1);none("no boss, no biome")
 -- A scenario or a named fight after a boss leaves nothing behind.
 E.select(2);I.preset(1);none("scenario");assert(S.message:find("Biomes retirés",1,true))
 B.set(d.target,"forest",true);S.changed()
-local c=X.current();assert(c.key=="raid" and c.biomes=="Forêt et prairie" and X.label(c,true):find("Biomes   ·   Forêt et prairie",1,true) and X.label(c):find("1 biome",1,true) and X.tip(c):find("Forêt et prairie",1,true))
--- The fight with a biome is the player's own: a turn of the contexts brings it back.
+-- The fight with a biome is the player's own, and says which: a turn of the contexts brings it back.
+local c=X.current();assert(c.key=="custom" and c.biomes=="Forêt et prairie" and X.label(c,true):find("Biomes   ·   Forêt et prairie",1,true) and X.tip(c):find("Forêt et prairie",1,true))
 local own=M.copy(d.target)
 d.customContext=nil
 assert(X.cycle() and X.current().key=="solo");none("solo");assert(S.message:find("retirés",1,true))
 assert(X.cycle() and X.cycle() and X.current().key=="raid");none("raid")
 assert(X.cycle() and S.same(d.target,own) and X.current().biomes)
 X.apply("raid");none("raid again");assert(X.restore() and B.has(d.target,"forest"))
+-- The same fight for a comparison, on a copy: no place either.
+local copy={duration=1,target=M.copy(d.target)};X.fight("raid",copy);assert(copy.target.biomes==nil and copy.duration==180 and B.has(d.target,"forest"))
+for _,name in ipairs({"raid","custom"}) do
+ local saved={duration=1,target=M.copy(d.target),customContext=d.customContext}
+ X.write(saved,name);assert(B.has(saved.target,"forest")==(name=="custom"))
+end
 -- The number moves with the biome and comes back without it. The comparisons in memory follow.
 local sheet=S.sheet
 assert(M.equip(sheet,13,19120))
