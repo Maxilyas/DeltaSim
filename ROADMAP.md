@@ -292,3 +292,5 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Priorité donnée à la compréhension.** Le joueur demande une interface plus visuelle, dans l’ambiance de WoW, et choisit cette direction sur maquettes.
 - **Première étape.** Récompenses de quête, jet de butin et pièces à porter. [Règles, matière et limites](docs/SANCTUAIRE.md).
 - **Les combats de leveling enregistrés sont repoussés** après la refonte et la version anglaise.
+
+`DeltaSim-0.22.0.zip` contient 115 fichiers identiques aux sources, SHA-256 `6a2837f49e7e6d67f3cbbcd234537905cf2b748477a987b081ac946f4466641a`. Aucune règle de simulation ne change.
