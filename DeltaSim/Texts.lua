@@ -941,7 +941,7 @@ local T={
 ["rate.summonTip"]="Total des dégâts des créatures pour une activation complète. Zéro ignore cet effet.",
 ["rate.wrong"]="Donne un nombre positif, 60 au plus pour une fréquence.",
  -- The outfit of another player.
- ["other.title"]="La tenue d’un autre joueur",["other.who"]="%s, %s de niveau %d",["other.someone"]="Ce joueur",["other.name"]="La tenue de %s",["other.yours"]="%s, tes talents",
+ ["other.title"]="La tenue d’un autre joueur",["other.who"]="%s, %s de niveau %d",["other.someone"]="Ce joueur",["other.name"]="La tenue de %s",["other.nameOf"]="La tenue d’%s",["other.yours"]="%s, tes talents",
  ["other.ready"]="Vois ce que sa tenue donnerait sur toi.",["other.again"]="Sa tenue est dans la liste.",
  ["other.read"]="Lire sa tenue",["other.reread"]="Relire",["other.readTip"]="Lit ce que ce joueur porte, comme la fenêtre d’inspection du jeu. Il ne reçoit rien, et rien n’est gardé sans toi.",
  ["other.none"]="Cible un joueur de ta classe, à côté de toi : tu compareras sa tenue à la tienne.",
@@ -990,7 +990,7 @@ local T={
  ["share.points"]="%s : %s pour moi, statistiques seules.",["share.pointsPart"]="%s : %s pour moi, statistiques seules, sans un effet spécial.",
  ["share.facts"]="%s, au niveau %d :",["share.nothing"]="aucun écart de statistiques",
  ["share.one"]="sur %s contre une cible de niveau %d",["share.many"]="sur %s contre %d cibles de niveau %d",
- ["share.trial"]="Une tenue que j’essaie",["share.outfit"]="La tenue %s",["share.talents"]="%s, avec d’autres talents",["share.mostly"]="Surtout %s.",
+ ["share.trial"]="Une tenue que j’essaie",["share.outfit"]="La tenue %s",["share.talents"]="%s, avec d’autres talents",["share.mostly"]="Surtout %s.",["share.part"]="Une partie de cette tenue n’a pas pu être lue.",
  ["share.boss"]="%s : %s DPS en %s.",["share.fight"]="Un de mes combats : %s DPS en %s.",["share.typed"]="%s DPS en %s, saisis à la main.",["share.model"]="C’est %s de ce que la simulation attend de ma tenue.",
 -- Pages.
  ["tab.gear"]="Équipement",["tab.goals"]="Objectifs",["tab.fight"]="Combat",["tab.settings"]="Réglages",

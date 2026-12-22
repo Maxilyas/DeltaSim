@@ -228,7 +228,11 @@ for slot in pairs(o.miss) do assert(z.outfit.gear[slot]==real.gear[slot] and z.o
 for _,q in ipairs(z.parts) do assert(not o.miss[q.slot] and q.slot~=16,"an unknown piece is no difference") end
 assert(#z.parts==1 and z.parts[1].slot==15 and z.outfit.suffix[15]==12718)
 assert(S.inspect.note(o)=="2 pièces inconnues : les tiennes restent à leur place. 1 enchantement illisible, non compté.",S.inspect.note(o))
-assert(seen("2 pièces inconnues"))
+assert(seen("2 pièces inconnues") and S.share.outfit(z):find("Une partie de cette tenue n’a pas pu être lue.",1,true))
+-- Kept, it still says so, and my piece of the day stays where nobody could read his.
+press("Garder");settle();S.Draw();z=Z.picked
+assert(z.saved==1 and seen("2 pièces inconnues") and S.state.saved[1].gear[1]==nil and #z.parts==1 and z.outfit.gear[1]==gearT[1] and S.share.outfit(z):find("^La tenue d’Étrange : ") and S.share.outfit(z):find("Une partie de cette tenue",1,true))
+S.live.gear[1]=nil;Z.stamp=Z.stamp+1;S.Draw();assert(Z.picked.saved==1 and Z.picked.outfit.gear[1]==nil and #Z.picked.parts==1,"no piece of mine passes for his");S.live.gear[1]=gearT[1];table.remove(S.state.saved,1);Z.stamp=Z.stamp+1;S.Draw()
 -- A place that the client hides, whatever it holds.
 mockTime=mockTime+5
 gear=M.copy(gearT);gear[13]=11815;hidden[11815]=true

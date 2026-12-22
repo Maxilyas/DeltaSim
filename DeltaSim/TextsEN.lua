@@ -960,7 +960,7 @@ local T={
 ["rate.summonTip"]="Total damage of the creatures for one full use. Zero ignores this effect.",
 ["rate.wrong"]="Type a positive number, 60 at most for a rate.",
  -- The outfit of another player.
- ["other.title"]="The outfit of another player",["other.who"]="%s, %s, level %d",["other.someone"]="This player",["other.name"]="Outfit of %s",["other.yours"]="%s, your talents",
+ ["other.title"]="The outfit of another player",["other.who"]="%s, %s, level %d",["other.someone"]="This player",["other.name"]="Outfit of %s",["other.nameOf"]="Outfit of %s",["other.yours"]="%s, your talents",
  ["other.ready"]="See what this outfit would do on you.",["other.again"]="This outfit is in the list.",
  ["other.read"]="Read outfit",["other.reread"]="Read again",["other.readTip"]="Reads what this player wears, like the inspect window of the game. They receive nothing, and nothing is kept without you.",
  ["other.none"]="Target a player of your class, next to you: you can then compare both outfits.",
@@ -1009,7 +1009,7 @@ local T={
  ["share.points"]="%s: %s for me, stats only.",["share.pointsPart"]="%s: %s for me, stats only, without one special effect.",
  ["share.facts"]="%s, at level %d:",["share.nothing"]="no stat changes",
  ["share.one"]="over %s against a level %d target",["share.many"]="over %s against %d level %d targets",
- ["share.trial"]="An outfit I am trying",["share.outfit"]="The outfit %s",["share.talents"]="%s, with other talents",["share.mostly"]="Mostly %s.",
+ ["share.trial"]="An outfit I am trying",["share.outfit"]="The outfit %s",["share.talents"]="%s, with other talents",["share.mostly"]="Mostly %s.",["share.part"]="Part of this outfit could not be read.",
  ["share.boss"]="%s: %s DPS in %s.",["share.fight"]="One of my fights: %s DPS in %s.",["share.typed"]="%s DPS in %s, typed in by hand.",["share.model"]="That is %s of what the simulation expects from my outfit.",
 
 -- Pages.

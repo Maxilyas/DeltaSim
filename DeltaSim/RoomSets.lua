@@ -42,6 +42,10 @@ local function borrowed(o,real)
  if o.miss[16] and (db.items[z.gear[16]] or {}).hand==4 then mine(17) end
  return z
 end
+-- "La tenue de Kaelis", "La tenue d’Élara".
+local vowels={}
+for c in ("AEIOUÀÁÂÃÄÅÆÈÉÊËÌÍÎÏÒÓÔÕÖØÙÚÛÜ"):gmatch("[%z\1-\127\194-\244][\128-\191]*") do vowels[c]=true end
+local function belongs(name) return T(vowels[name:match("^[%z\1-\127\194-\244][\128-\191]*")] and "other.nameOf" or "other.name",name) end
 -- Rings and trinkets have no side: the ones that both outfits wear face each other.
 local function facing(o,real)
  local z={gear=M.copy(o.gear),ench=M.copy(o.ench or {}),suffix=M.copy(o.suffix or {}),talents=o.talents,options=o.options}
@@ -54,6 +58,7 @@ local function facing(o,real)
 end
 R.facing=facing
 -- pick is what the player chose, key what is measured, against what: two outfits kept under one name are two questions.
+-- read: the outfit as it was read on somebody else, with what it could not tell.
 local function rows()
  local real=W.real()
  local list,against={},X.sign(real)
@@ -66,8 +71,8 @@ local function rows()
  end
  add("worn",T("sets.worn"),real,{fixed={n=0,delta=0,margin=0,same=true},worn=true})
  if W.trying() then add("trial",T("sets.trial"),M.copy(S.sheet),{trial=true}) end
- for _,o in ipairs(S.inspect.seen) do add("seen"..o.guid,T("other.name",o.name),borrowed(o,real),{seen=o}) end
- for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o,{saved=j}) end end
+ for _,o in ipairs(S.inspect.seen) do add("seen"..o.guid,belongs(o.name),borrowed(o,real),{seen=o,read=o}) end
+ for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o.miss and borrowed(o,real) or o,{saved=j,read=o.other and o or nil}) end end
  if R.models then
   for j=1,#DeltaSimPresets do
    local o,p=M.preset(j,false,S.sheet.race),DeltaSimPresets[j]
@@ -215,7 +220,7 @@ local function detail(ui,row,X0,Y,w,h)
   end
   y=y+50
  end
- local note=row.seen and S.inspect.note(row.seen)
+ local note=row.read and S.inspect.note(row.read)
  if note then
   local two=F.width(note,12)>w-28
   F.text(ui,X0+14,y-4,w-28,two and 32 or 18,F.lay(note,12,w-28,two and 2 or 1),F.tone.same,12,nil,two and 2 or nil)
@@ -268,12 +273,13 @@ function R.meet(o)
  R.view,R.key,R.first,R.line,R.sure="list","setseen"..o.guid,1,1,nil
  R.stamp=(R.stamp or 0)+1
 end
--- The player keeps the outfit of somebody else. From here on, and only from here, this name is in the saved file. other
--- tells the chat that the name is a sentence already (Share.lua).
+-- The player keeps the outfit of somebody else, as it was read: the places that nobody could read stay mine. From here
+-- on, and only from here, this name is in the saved file. other tells the chat that it is a sentence already.
 function R.adopt(row)
  for j=#S.inspect.seen,1,-1 do if S.inspect.seen[j]==row.seen then table.remove(S.inspect.seen,j) end end
- local o=row.outfit
- keep({name=row.name,other=true,gear=M.copy(o.gear),ench=M.copy(o.ench),suffix=M.copy(o.suffix),dpsVersion=S.mana and 1 or nil})
+ local o,miss=row.seen
+ for slot in pairs(o.miss) do miss=miss or {};miss[slot]=true end
+ keep({name=row.name,other=true,miss=miss,bare=o.bare>0 and o.bare or nil,gear=M.copy(o.gear),ench=M.copy(o.ench),suffix=M.copy(o.suffix),dpsVersion=S.mana and 1 or nil})
 end
 -- Under the list, the outfit of somebody else: who is targeted, why he can or cannot be read, and the button that does.
 local STRIP=54

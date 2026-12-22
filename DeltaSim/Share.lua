@@ -87,12 +87,13 @@ H.ready=firm
 function H.outfit(row,place)
  local v=place and place.value or row.value
  if not firm(v) then return end
- local name=row.trial and T("share.trial") or (row.seen or row.outfit.other) and short(row.name) or T("share.outfit",S.quote(short(row.name)))
+ local name=row.trial and T("share.trial") or row.read and short(row.name) or T("share.outfit",S.quote(short(row.name)))
  -- Read without them, the gap would be the one of the pieces.
  if row.talents then name=T("share.talents",name) end
  local face=B.face(v)
  local own=v.note and v.floor~=(v.delta>0 and "gain" or "loss")
  local text=reading(name,{delta=v.delta,margin=v.margin,partial=own or nil,least=v.note and not own or nil},fight(place and place.where),"share.near")
+ if row.read and S.inspect.note(row.read) then text=text.." "..T("share.part") end
  if face~="up" or place then return sign(text) end
  local best={}
  for _,q in ipairs(row.parts or {}) do if not q.talents and row.shown.gear[q.slot] and firm(q.value) and B.face(q.value)=="up" then best[#best+1]=q end end
