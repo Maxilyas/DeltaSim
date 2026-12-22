@@ -48,6 +48,15 @@ Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. 
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
 
+## Changelog · 0.27.0
+
+- Try an item and come back: while something is on trial, the bar at the bottom turns gold on every page, with one picture for each trial and “Back to my gear”.
+- All your slots in one row, with what each one can gain. Your own item is the zero line of every comparison.
+- Drop an item from your bags on the window: DeltaSim tells you what it is worth.
+- Your DPS under your level, on the character sheet.
+- Pictures for raids, dungeons, targets and the stages of the map.
+- Fixed: emptying a hand, then going back to your gear, lost its poison and its sharpening stone.
+
 ## Changelog · 0.26.0
 
 - All nine classes, from level 1 to 60. Warrior, Mage, Warlock, Priest, Shaman and Druid get everything that needs no simulated fight: bags, loot, quest rewards, the card of each level, places to go, talent road. At level 60, WoWSims weights give points where they exist.
