@@ -225,8 +225,8 @@ for _,q in ipairs(list) do assert(said("« "..q.name.." »")==1,q.name) end
 journal=true;where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");where="Profondeurs de Brassenoire";printed={};mockEvent("ZONE_CHANGED_NEW_AREA");settle()
 assert(said("Déjà dans ton journal : « ")==1 and said("ici : « ")==0,table.concat(printed,"/"))
 -- Left before the answer, or fighting: nothing is said.
-where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");printed={};where="La Prison";G.sign=nil;mockEvent("ZONE_CHANGED_NEW_AREA");where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");settle();assert(#printed==0,table.concat(printed,"/"))
-mockCombat=true;where="La Prison";mockEvent("ZONE_CHANGED_NEW_AREA");settle(50);assert(#printed==0);mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(said("La Prison")==1)
+where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");printed={};where="Cavernes des lamentations";G.sign=nil;mockEvent("ZONE_CHANGED_NEW_AREA");where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");settle();assert(#printed==0,table.concat(printed,"/"))
+mockCombat=true;where="Cavernes des lamentations";mockEvent("ZONE_CHANGED_NEW_AREA");settle(50);assert(#printed==0);mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(said("Cavernes des lamentations")==1)
 ''')
     vm=display.session()
     vm.execute(CLIENT+"worn,enchant=DeltaSimPresets[3].gear,DeltaSimPresets[3].ench")
