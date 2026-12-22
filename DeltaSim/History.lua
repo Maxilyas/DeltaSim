@@ -73,7 +73,23 @@ local listener=CreateFrame("Frame")
 listener:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 listener:SetScript("OnEvent",H.level)
 
--- ---- the outfits of the page, oldest first. The one that is worn ends the list, kept already or not.
+-- ---- the outfits of the page, oldest first
+-- A piece that the data do not know has no number. The last one that they knew at this place fights instead of it, or
+-- the next one when there was none: nothing is counted until a known piece comes. Both hands, both rings, both trinkets
+-- go together: a pair is one that was really worn.
+local groups,member={{1},{2},{3},{15},{5},{9},{10},{6},{7},{8},{11,12},{13,14},{16,17},{18}},{}
+for _,group in ipairs(groups) do for _,slot in ipairs(group) do member[slot]=group end end
+local function complete(list)
+ for _,p in ipairs(list) do p.fight=M.copy(p.outfit) end
+ for _,group in ipairs(groups) do
+  local function known(p) for _,slot in ipairs(group) do if p.fight.gear[slot] and not db.items[p.fight.gear[slot]] then return false end end return true end
+  local function take(p,from) for _,slot in ipairs(group) do for _,part in ipairs({"gear","ench","suffix"}) do p.fight[part][slot]=from.fight[part][slot] end end end
+  local first=1
+  while list[first] and not known(list[first]) do first=first+1 end
+  if list[first] then for j,p in ipairs(list) do if not known(p) then take(p,list[j<first and first or j-1]) end end end
+ end
+end
+-- The one that is worn ends the list, kept already or not.
 local function outfits()
  local list={}
  for _,q in ipairs(stored()) do
@@ -84,6 +100,7 @@ local function outfits()
  local real=sorted(W.real())
  local key=X.pack(real).."|"..(code(real.talents) or "")
  if #list==0 or list[#list].key~=key then list[#list+1]={outfit=real,key=key.."|now",now=true} end
+ complete(list)
  return list
 end
 local function levels()
@@ -94,19 +111,6 @@ local function levels()
  end
  return list
 end
--- A piece that the data do not know has no number. It takes the place of the one that came after it, or before: its
--- change weighs nothing, and the page says so. Both hands, both rings, both trinkets go together: a pair is one that
--- was really worn.
-local groups={{1},{2},{3},{15},{5},{9},{10},{6},{7},{8},{11,12},{13,14},{16,17},{18}}
-local function complete(list)
- for _,p in ipairs(list) do p.fight=M.copy(p.outfit) end
- for _,group in ipairs(groups) do
-  local function known(p) for _,slot in ipairs(group) do if p.fight.gear[slot] and not db.items[p.fight.gear[slot]] then return false end end return true end
-  local function take(p,from) for _,slot in ipairs(group) do for _,part in ipairs({"gear","ench","suffix"}) do p.fight[part][slot]=from.fight[part][slot] end end end
-  for j=#list-1,1,-1 do if not known(list[j]) then take(list[j],list[j+1]) end end
-  for j=2,#list do if not known(list[j]) then take(list[j],list[j-1]) end end
- end
-end
 -- Worn under the preparation of today. Other talents bring back the way of playing that goes with them.
 local function dress(b,o)
  local real=W.real()
@@ -115,15 +119,27 @@ local function dress(b,o)
  if S.mana then S.mana.auto(b)
  else for _,key in ipairs({"useSnD","backstab","ambush","ambushVanish","ambushGhost"}) do b.options[key]=nil end end
 end
--- What changed between two outfits, place by place, then the talents. measured: a piece without data is told.
-local function changes(a,b,measured)
+-- All that the old outfits take from today. The pieces of today are no part of it: after a new one, only its own step
+-- has to be measured.
+local function ground()
+ local g,real=M.copy(S.sheet),W.real()
+ g.gear,g.ench,g.suffix,g.talents,g.options=nil,nil,nil,real.talents,real.options
+ return g
+end
+-- What changed between two outfits, place by place, then the talents.
+local function changes(a,b)
  local new=Z.facing(b,a)
  local list={}
- for _,c in ipairs(Z.changes(a,new)) do
-  local id,old=new.gear[c.slot],a.gear[c.slot]
-  list[#list+1]={slot=c.slot,piece=c.piece,id=id,old=old,enchant=M.enchant(new,c.slot),unknown=measured and (id and not db.items[id] or c.piece and old and not db.items[old]) or nil}
- end
+ for _,c in ipairs(Z.changes(a,new)) do list[#list+1]={slot=c.slot,piece=c.piece,id=new.gear[c.slot],old=a.gear[c.slot],enchant=M.enchant(new,c.slot)} end
  if b.talents and a.talents and not S.same(a.talents,b.talents) then list[#list+1]={talents=b.talents} end
+ return list
+end
+-- The same for a step that is measured: what fought, then what could not.
+local function measured(a,b)
+ local list,told=changes(a.fight,b.fight),{}
+ local function lost(id) return id and not db.items[id] or nil end
+ for _,c in ipairs(list) do if c.slot then c.unknown,told[member[c.slot]]=lost(c.id) or c.piece and lost(c.old),true end end
+ for _,c in ipairs(changes(a.outfit,b.outfit)) do if c.slot and not told[member[c.slot]] then c.unknown=true;list[#list+1]=c end end
  return list
 end
 -- One question for each step, and one for the whole way: that one first, then the chosen step. All of them end with as
@@ -133,13 +149,12 @@ local function measure(list,picked)
  for j,p in ipairs(list) do keys[j]=p.key end
  local id="history|"..table.concat(keys,"|")
  if not B.current(id) then
-  complete(list)
   local rows={}
   local function ask(a,b) return {key="step"..X.sign(a.fight)..">"..X.sign(b.fight),base=function(z) dress(z,a.fight) end,apply=function(z) dress(z,b.fight) end} end
   for j=2,#list do rows[#rows+1]=ask(list[j-1],list[j]) end
   if #list>2 then rows[#rows+1]=ask(list[1],list[#list]) end
   for _,row in ipairs(rows) do row.wanted=true end
-  B.show(id,rows)
+  B.show(id,rows,ground())
  end
  local seen={B.rows[#B.rows],B.rows[picked-1]}
  for _,row in ipairs(B.rows) do seen[#seen+1]=row end
@@ -343,7 +358,7 @@ function H.draw(ui,X,Y,w,h)
  local top=S.results and (S.results.gain and S.results.dps-S.results.gain or S.results.dps) or v and v.dps
  local y=Y+HEAD+GAP
  local steps,texts={},{}
- for j=2,n do steps[j]=changes(list[j-1].outfit,list[j].outfit,true);texts[j]={result(rows[j-1],steps[j])} end
+ for j=2,n do steps[j]=measured(list[j-1],list[j]);texts[j]={result(rows[j-1],steps[j])} end
  if ready and top then
   local points,value={},top
   for j=n,1,-1 do

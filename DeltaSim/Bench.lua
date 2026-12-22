@@ -60,14 +60,15 @@ local function score(row)
  if not ref then row.error=p;return end
  finish(row,{n=0,delta=p.score-ref.score,base=ref.score,dps=p.score,note=S.ep.note and S.ep.note(ref,p)})
 end
--- id names the list. The rows of the same list on the same sheet keep their numbers.
-function B.show(id,rows)
+-- id names the list. The rows of the same list on the same sheet keep their numbers. ground: what these numbers
+-- depend on, when it is less than the whole sheet (History.lua).
+function B.show(id,rows,ground)
  B.close()
  if not S.seed and not S.ep then S.seed=math.floor(time()%100000)+1 end
  B.id,B.rows,B.version,B.seen,B.error=id,rows,S.version,{},nil
  B.base=M.copy(S.sheet)
  B.ref=M.build(B.base,DeltaSimDB)
- B.memory=memory(B.base)
+ B.memory=memory(ground or B.base)
  B.blocked=S.live.level~=60 and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
  for _,row in ipairs(rows) do row.value=not row.fixed and B.memory.values[row.key] or row.fixed or nil end
  if S.ep and not B.blocked then for _,row in ipairs(rows) do if not row.value then score(row) end end end

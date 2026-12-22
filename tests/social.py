@@ -333,3 +333,486 @@ assert(not K.lastError)
 ''')
             workshop.picture(vm,"other player "+token+" "+mode)
     print("Hands: two-handed, unique, sides, one name twice, Hunter and Paladin, DPS and points OK")
+
+# ---- one sentence in the chat line
+CHAT='''
+-- Every link that the client gives is known here. The server refuses any other one.
+made={}
+local names=setmetatable({},{__index=function(_,id) local i=DeltaSimCatalog.items[id];return i and i.name end})
+function mockItem(id,ench,suffix)
+ local tail=":"..(ench and ench>0 and ench or "").."::::"..(suffix and suffix~=0 and suffix or "")..":60:::::"
+ local link="|cffa335ee|Hitem:"..id..tail.."|h["..(names[id] or "Objet "..id).."]|h|r"
+ made[link]=true
+ return link
+end
+C_Item=C_Item or {}
+C_Item.GetItemInfo=function(what) local id=tonumber(what) or tonumber(tostring(what):match("item:(%d+)"));if names[id] then return names[id],mockItem(id) end end
+chat={opened={},inserted={}}
+local line={Insert=function(self,text) chat.inserted[#chat.inserted+1]=text end}
+ChatFrameUtil={OpenChat=function(text) chat.opened[#chat.opened+1]=text end,GetActiveWindow=function() if chat.active then return line end end}
+-- Nothing is ever sent by the addon, nor written in the place of the player by a slash command.
+function SendChatMessage() error("DeltaSim sent a message") end
+C_ChatInfo={SendChatMessage=SendChatMessage,SendAddonMessage=SendChatMessage};SendAddonMessage=SendChatMessage
+ChatEdit_SendText=SendChatMessage;ChatFrame_SendTell=SendChatMessage
+-- What the line of the client accepts: its own links as they are, no other code, 255 visible bytes, one line, no command.
+function legal(text)
+ assert(type(text)=="string",tostring(text))
+ local rest=text:gsub("|c%x%x%x%x%x%x%x%x|Hitem:[^|]+|h%[[^|]+%]|h|r",function(link) assert(made[link],"a link that the client did not make: "..link);return link:match("%[.-%]") end)
+ assert(not rest:find("[|%c]") and rest==DeltaSim.share.visible(text),text)
+ assert(#rest<=255 and #text<=1023,#rest.." visible bytes: "..rest)
+ assert(rest:sub(1,1)~="/" and rest:find(" (DeltaSim)",1,true)==#rest-10,rest)
+ return rest
+end
+'''
+def sentences():
+    """The words of every answer: clear, close, equal, at least, partial, in points, below level 60, another fight."""
+    vm=workshop.rogue()
+    vm.execute(CHAT+OTHER+'''
+mockBags[0]={mockItem(12590),mockItem(15063),mockItem(17768),mockItem(12082),mockItem(13965),mockItem(9492,0),mockItem(19019)}
+login()'''+KAELIS)
+    vm.execute('''
+local H,V,T=S.share,S.verdict,S.texts
+DeltaSimDB.duration=15;S.context.write(DeltaSimDB,"raid");S.changed();SlashCmdList.DELTASIM("");mockDrain(400000);E.navigate(1);S.Draw();mockDrain(400000)
+local faces={}
+for _,e in ipairs(S.essentialModel().items) do
+ local r=e.focus
+ local face=V.answer(r)
+ local text=H.piece(r,e)
+ assert((text~=nil)==(face~="none" and r.settled~=nil) or not r.delta,e.name)
+ if text then
+  local words=legal(text)
+  faces[r.partial and "partial" or r.delta==0 and "equal" or face]=words
+  -- The number of the sentence is the one of the page, with its margin and its fight.
+  if r.delta~=0 then
+   assert(words:find("DPS",1,true) and words:find("en raid",1,true) and words:find(" près",1,true),words)
+   local told=tonumber((words:match("([%+%-][%d,]+) DPS"):gsub(",",".")))
+   assert(math.abs(told-r.delta)<=(math.abs(r.delta)<9.95 and .051 or .51),words.." / "..r.delta)
+  end
+  if face~="up" and face~="down" then assert(not words:find("pour moi en raid, à",1,true) or r.partial or r.least,"more sure than the verdict: "..words) end
+  -- The piece of the bag with its own link, the worn one with its own.
+  assert(text:find(e.link,1,true)==1 and text:find(GetInventoryItemLink("player",r.slot),1,true),text)
+ end
+end
+assert(faces.up and faces.equal and faces.partial,serialize(faces))
+assert(faces.equal:find("aucun écart pour moi en raid.",1,true) and faces.partial:find("sans compter un de ses effets",1,true))
+-- A synthetic answer for each word.
+local pick={id=17068,link=mockItem(17068)}
+local function row(t) local r={slot=16,old={id=S.live.gear[16]},unit="DPS",samples=200,settled=true,status="settled"};for k,v in pairs(t) do r[k]=v end;return r end
+local function say(t) return legal(H.piece(row(t),pick)) end
+local a,b="[Deathbringer] au lieu de ["..DeltaSimCatalog.items[S.live.gear[16]].name.."]"
+assert(say({delta=31.4,margin=4.2,direction="gain"})==a.." : +31 DPS pour moi en raid, à 4 près. (DeltaSim)")
+assert(say({delta=-31.4,margin=4.2,direction="loss"})==a.." : -31 DPS pour moi en raid, à 4 près. (DeltaSim)")
+assert(say({delta=3.04,margin=1.26,direction="gain"})==a.." : +3 DPS pour moi en raid, à 1,3 près. (DeltaSim)")
+assert(say({delta=2,margin=4.2,direction="uncertain"})==a.." : trop proche pour trancher en raid (+2 DPS, à 4,2 près). (DeltaSim)")
+-- Rounding never lets the margin catch up with a clear gap, nor a doubtful one leave its margin.
+assert(say({delta=12.4,margin=11.6,direction="gain"}):find("+12,4 DPS pour moi en raid, à 11,6 près",1,true))
+assert(say({delta=11.6,margin=12.4,direction="uncertain"}):find("trop proche pour trancher en raid (+12 DPS, à 12 près)",1,true))
+assert(say({delta=12.6,margin=13.4,direction="uncertain"}):find("trop proche pour trancher en raid (+13 DPS, à 13 près)",1,true))
+assert(say({delta=31,margin=4,direction="gain",least=true}):find("au moins +31 DPS pour moi en raid",1,true))
+assert(say({delta=31,margin=4,direction="gain",partial=true}):find("+31 DPS pour moi en raid, à 4 près, sans compter un de ses effets",1,true))
+assert(say({delta=0,margin=0,direction="equal"}):find("aucun écart",1,true))
+assert(legal(H.piece(row({delta=31,margin=4,direction="gain",old={}}),pick)):find("^%[Deathbringer%] : %+31 DPS"),"an empty place has no other piece")
+for _,t in ipairs({{status="pending"},{status="stopped",delta=5,margin=1},{delta=31,margin=4,direction="gain",settled=false},{delta=5},{cause="level_item",facts={}},{cause="untrained",facts={}},{status="unknown"}}) do
+ local r=row(t);if t.settled==false then r.settled=nil end
+ assert(not H.can(r) and H.piece(r,pick)==nil,serialize(t))
+end
+-- A client that has not the piece yet, or that hides its link: the name alone, without a code.
+local get=C_Item.GetItemInfo
+C_Item.GetItemInfo=function() end;assert(H.link(17068)=="Deathbringer");C_Item.GetItemInfo=function() error("not now") end;assert(H.link(17068)=="Deathbringer")
+C_Item.GetItemInfo=function(id) local link=mockItem(id);hidden[link]=true;return "x",link end;assert(H.link(17068)=="Deathbringer");hidden={}
+C_Item.GetItemInfo=function() return "x","|cffa335ee|Hitem:17068|h[Deathbringer]|h" end;assert(H.link(17068)=="Deathbringer");C_Item.GetItemInfo=get
+-- The fight of the player: its length and its enemies, not "avec tes réglages".
+DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.target.level=33,0,62;S.changed()
+assert(say({delta=31.4,margin=4.2,direction="gain"}):find("pour moi sur 33 s contre une cible de niveau 62, à 4 près",1,true))
+DeltaSimDB.target.count=3;S.encounter.normalize(DeltaSimDB);S.changed();assert(say({delta=31.4,margin=4.2,direction="gain"}):find("contre 3 cibles de niveau 62",1,true))
+for _,key in ipairs({"solo","dungeon","raid"}) do S.context.apply(({solo="solo",dungeon="donjon",raid="raid"})[key]);assert(say({delta=31.4,margin=4.2,direction="gain"}):find("pour moi "..T["tip.in."..key]..", à",1,true)) end
+''')
+    # In points, for the classes that have weights: no fight, no margin.
+    for token in ("HUNTER","PALADIN"):
+        vm=display.session(token,first=True);vm.globals().mode="EP"
+        vm.execute(workshop.SETUP+workshop.CLASSES+CHAT+"local twin=DeltaSimPresets[1];mockBags[0]={};for _,s in ipairs({1,16,8,5}) do mockBags[0][#mockBags[0]+1]=mockItem(twin.gear[s]) end;login();SlashCmdList.DELTASIM('');E.navigate(1);S.Draw();mockDrain(60000)")
+        vm.execute('''
+local n=0
+for _,e in ipairs(S.essentialModel().items) do
+ local text=S.share.piece(e.focus,e)
+ if text then n=n+1;local words=legal(text);assert(words:find("EP pour moi, statistiques seules",1,true) and not words:find("DPS",1,true) and not words:find("près",1,true),words) end
+end
+assert(n>=2,n)
+''')
+    # Below level 60: the statistics that change, never a DPS, whatever the length.
+    vm=display.session(first=True,level=27)
+    gear,bags=progression.GEAR["ROGUE",27]
+    vm.execute(progression.SETUP+CHAT+"worn=%s;mockBags[0]=%s;login();S=DeltaSim;SlashCmdList.DELTASIM('');mockDrain(60000);E=S.essential;E.navigate(1);S.Draw()"%(gear,bags))
+    vm.execute('''
+local H,n=S.share,0
+for _,e in ipairs(S.essentialModel().items) do
+ local text=H.piece(e.focus,e)
+ assert((text~=nil)==(S.verdict.answer(e.focus)~="none"),e.name)
+ if text then
+  n=n+1
+  local words=legal(text)
+  assert(words:find("au niveau 27 :",1,true) and not words:find("DPS",1,true) and not words:find("60",1,true),words)
+  for _,cell in ipairs(e.focus.view.cells) do assert(words:find(cell.text,1,true) or words:find("…",1,true),words) end
+ end
+end
+assert(n>=4,n)
+-- More statistics than the line can hold: as many as fit, and the sign that says so.
+local e;for _,q in ipairs(S.essentialModel().items) do if not e and H.can(q.focus) then e=q end end
+local r=DeltaSimProfiles.copy(e.focus);local one=r.facts[1];r.facts={};for j=1,40 do r.facts[j]=one end
+local words=legal(H.piece(r,e));assert(words:find("…. (DeltaSim)",1,true) and #words>200,words)
+r.facts={};assert(legal(H.piece(r,e)):find("aucun écart de statistiques",1,true))
+''')
+    print("Sentences: gain, loss, close, equal, partial, at least, points, level 27, any fight, legal links OK")
+
+def outfits():
+    """The sentence of an outfit, in the fight of the bar and in the three others, and the one of a real fight."""
+    vm=workshop.rogue()
+    vm.execute(CHAT+OTHER+"login()"+KAELIS)
+    vm.execute('''
+S.context.write(DeltaSimDB,"dungeon");S.changed()
+room();read(kaelis)
+local row=Z.picked
+local words=legal(H.outfit(row))
+assert(words:find("^La tenue de Kaelis : %+%d+ DPS pour moi en donjon, à %d+[,%d]* près%. Surtout %[Deathbringer%] %(%+%d+%)"),words)
+-- The two pieces of the sentence are the two biggest clear gains.
+local best={};for _,q in ipairs(row.parts) do best[#best+1]=q end;table.sort(best,function(a,b) return a.value.delta>b.value.delta end)
+assert(words:find("["..DeltaSimCatalog.items[best[2].slot and kaelis.gear[best[2].slot]].name.."]",1,true),words)
+for _,q in ipairs(row.places) do
+ local text=legal(H.outfit(row,q))
+ assert(text:find(S.texts["tip.in."..q.where],1,true) and not text:find("Surtout",1,true),text)
+end
+-- Kept, tried, and an outfit of the player: each under its own words. A name is typed by hand: no code, no flood.
+press("Garder");settle();S.Draw();assert(legal(H.outfit(Z.picked))==words)
+press("Essayer");settle();S.Draw();for _,q in ipairs(Z.rows) do if q.trial then row=q end end
+assert(legal(H.outfit(row)):find("^Une tenue que j’essaie : "))
+Z.keep("|cffff0000Raid|r   "..string.rep("é",80));settle();S.Draw()
+words=legal(H.outfit(Z.picked));assert(words:find("^La tenue « cffff0000Raidr é") and words:find("é… » : +",1,true),words)
+W.undo();settle();S.Draw()
+-- Other talents are told: the gap is not the one of the pieces alone.
+local learned
+for j=1,#DeltaSimPresets do
+ local b=M.copy(S.sheet);b.talents,b.options=M.preset(j,true,"Human").talents,{}
+ if not learned and not S.same(b.talents,S.sheet.talents) and not M.build(b,DeltaSimDB).error then learned=b.talents end
+end
+S.state.saved={{name="Finesse",gear=M.copy(S.sheet.gear),ench=M.copy(S.sheet.ench),suffix={},talents=assert(learned),options={}}};Z.stamp=(Z.stamp or 0)+1;Z.key=nil;S.Draw();settle();S.Draw()
+row=Z.picked;assert(row.talents and #row.parts==1);words=legal(H.outfit(row));assert(words:find("^La tenue « Finesse », avec d’autres talents : ") and not words:find("Surtout",1,true),words)
+-- A loss carries no list of gains, a doubt stays a doubt, a number on its way is not told.
+row={name="x",outfit={},parts={},shown={gear={}},value={n=200,delta=2,margin=5}};assert(legal(H.outfit(row)):find("trop proche de la mienne pour trancher en donjon (+2 DPS, à 5 près)",1,true))
+row.value={n=200,delta=-20,margin=5};assert(legal(H.outfit(row)):find(" : -20 DPS pour moi en donjon, à 5 près. (DeltaSim)",1,true))
+row.value={n=6,delta=20,margin=5};assert(not H.outfit(row));row.value=nil;assert(not H.outfit(row));row.value={n=0,delta=0,margin=0,same=true};assert(not H.outfit(row))
+row.value={n=200,delta=20,margin=5,note="x"};assert(legal(H.outfit(row)):find("sans compter un de ses effets",1,true))
+row.value={n=200,delta=20,margin=5,note="x",floor="gain"};assert(legal(H.outfit(row)):find("au moins +20 DPS",1,true))
+-- A real fight: a boss by its name, any other one without the word of the counter, a typed one as typed.
+local function fight(t) return legal(H.fight(t)) end
+assert(fight({dps=402.4,duration=94.2,label="Le chef de guerre",boss=true,model=733})=="Le chef de guerre : 402 DPS en 94 s. C’est 55 % de ce que la simulation attend de ma tenue. (DeltaSim)")
+assert(fight({dps=371,duration=61,label="Session Blizzard"})=="Un de mes combats : 371 DPS en 61 s. (DeltaSim)")
+assert(fight({dps=318,duration=48,label="Saisie manuelle",manual=true})=="318 DPS en 48 s, saisis à la main. (DeltaSim)")
+fight({dps=318,duration=48,label="|cffff0000"..string.rep("Très long ",40).."|r",boss=true,model=300})
+''')
+    print("Sentences: another player, kept, tried, other talents, a doubt, three fights, real fights OK")
+
+def chat():
+    """The controls: one button beside the answer, the key on its number. The line of the player opens, nothing is sent."""
+    vm=workshop.rogue()
+    vm.execute(CHAT+OTHER+"mockBags[0]={mockItem(12590),mockItem(15063)};login()"+KAELIS)
+    vm.execute('''
+local H,T=S.share,S.texts
+local shift=false
+function IsShiftKeyDown() return shift end
+SlashCmdList.DELTASIM("");mockDrain(400000);E.navigate(1);S.Draw();mockDrain(400000);S.Draw()
+local function last() return chat.opened[#chat.opened] end
+local v=S.essentialModel()
+press("Partager");assert(#chat.opened==1 and last()==H.piece(v.selected.focus,v.selected) and S.message==T["share.done"]);legal(last())
+-- The line is open already: the sentence is added where the player writes.
+chat.active=true;press("Partager");assert(#chat.opened==1 and #chat.inserted==1 and chat.inserted[1]==last());chat.active=nil
+-- The number: nothing on a plain click, the sentence with the key, and its tooltip says so.
+local function number(text) for _,c in ipairs(S.layout()) do if c.k=="hit" and (c.tip or ""):find(T["share.shift"],1,true) and (not text or c.tip:find(text,1,true)) then return c end end end
+local c=assert(number());clickAt(c.x+5,c.y+5);assert(#chat.opened==1);shift=true;clickAt(c.x+5,c.y+5);assert(#chat.opened==2);shift=false;legal(last())
+-- The chart of one place.
+E.pickSlot(16);S.Draw();mockDrain(400000);S.Draw();c=assert(number());shift=true;clickAt(c.x+5,c.y+5);shift=false;assert(#chat.opened==3);legal(last())
+-- An outfit, and each of its three fights.
+E.lab("sets");W,B,Z,K=S.workshop,S.bench,S.workshop.rooms.sets,S.inspect;S.Draw();settle();read(kaelis)
+press("Partager");assert(#chat.opened==4 and last()==H.outfit(Z.picked))
+for j,where in ipairs({"Solo","Donjon","Raid"}) do c=assert(number(where),where);shift=true;clickAt(c.x+5,c.y+5);shift=false;assert(#chat.opened==4+j and last():find("pour moi "..T["tip.in."..Z.picked.places[j].where],1,true)) end
+-- A real fight.
+S.state.reviews={{at=1,dps=402,total=402*94,duration=94,label="Le chef de guerre",boss=true,spells={}}}
+E.navigate(3);E.face("real");S.review.choose(1);S.Draw();press("Partager");assert(#chat.opened==8 and last()==H.fight(S.state.reviews[1]))
+-- Older names of the client, then none: said, never an error.
+ChatFrameUtil={GetActiveWindow=function() error("later") end};local old;function ChatFrame_OpenChat(text) old=text end;press("Partager");assert(old==last())
+ChatFrame_OpenChat=nil;ChatFrameUtil=nil;press("Partager");assert(S.message==T["share.none"])
+ChatFrameUtil={OpenChat=function() error("not now") end};press("Partager");assert(S.message==T["share.none"] and not S.lastDrawError)
+-- No answer yet, no control.
+S.changed();E.navigate(1);S.auto.set(false);S.auto.reset();S.Draw()
+for _,c in ipairs(S.layout()) do assert(c.text~="Partager" or S.essentialModel().selected.focus.settled) end
+''')
+    print("Chat: button, key on the number, open line, older client, no client: nothing is ever sent OK")
+
+# ---- the way of the character
+CLOCK='''
+clock=1764806400 -- the 4th of December 2025
+function time() return clock end
+local months={31,28,31,30,31,30,31,31,30,31,30,31}
+function date(format,at)
+ local n,y,m=math.floor((at or clock)/86400),1970,1
+ while n>=(y%4==0 and 366 or 365) do n=n-(y%4==0 and 366 or 365);y=y+1 end
+ while n>=months[m]+(m==2 and y%4==0 and 1 or 0) do n=n-months[m]-(m==2 and y%4==0 and 1 or 0);m=m+1 end
+ return format=="*t" and {year=y,month=m,day=n+1} or string.format("%02d/%02d",n+1,m)
+end
+function wear(hours,pieces)
+ clock=clock+hours*3600
+ for slot,id in pairs(pieces) do gearT[slot]=id or nil end
+ mockEvent("PLAYER_EQUIPMENT_CHANGED",16);settle();S.Draw()
+end
+function kept() return S.state.history or {} end
+-- What the page measured, and what the engine says of the same outfits when it is asked directly.
+function check(row,a,b,n)
+ local X=DeltaSimEngine
+ local v=row.value
+ assert(v and v.n==(n or 200),v and v.n)
+ local one,two=X.Run(M.build(a,DeltaSimDB),v.n,S.seed),X.Run(M.build(b,DeltaSimDB),v.n,S.seed)
+ local delta,margin=S.pairedDiff(one.samples,two.samples,v.n)
+ assert(math.abs(delta-v.delta)<1e-9 and math.abs(margin-v.margin)<1e-9,delta.." / "..v.delta)
+end
+function worn(pieces) local b=W.real();for slot,id in pairs(pieces) do b.gear[slot]=id;b.ench[slot]=nil;b.suffix[slot]=nil end;return b end
+function past() E.navigate(3);E.face("past");S.Draw();settle();S.Draw() end
+-- The areas of the columns, from the oldest one.
+function columns()
+ local list={}
+ for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and c.h>250 then list[#list+1]=c end end
+ table.sort(list,function(a,b) return a.x<b.x end)
+ return list
+end
+'''
+def steps():
+    """One point for a new outfit, one an hour, and numbers that are those of the engine today."""
+    vm=workshop.rogue()
+    vm.execute(CLOCK+OTHER+'''
+login();DeltaSimDB.iterations=60
+local first=M.copy(gearT)
+assert(not S.state.history,"nothing is noted before a total is settled")
+SlashCmdList.DELTASIM("");settle();W,B,H=S.workshop,S.bench,S.history
+assert(#kept()==1 and kept()[1].at==clock and not H.lastError)
+past();assert(seen("Ta première tenue est notée.") and #columns()==0)
+-- The total of a new outfit comes alone while the window is open. Less than an hour later it is drawn, not kept.
+wear(.5,{[16]=17068});assert(S.results and S.results.gain==nil and #kept()==1)
+assert(#columns()==2 and seen("Maintenant") and columns()[2].tip:find("^Maintenant : Deathbringer, %+"),columns()[2].tip)
+check(B.rows[1],worn(first),W.real())
+wear(.6,{});assert(#kept()==2 and kept()[2].at==clock,"an hour later the next total keeps it")
+S.Draw();assert(not seen("Maintenant") and columns()[2].tip:find("^4 déc%. : Deathbringer, %+%d+ DPS, à %d+[,%d]* près"),columns()[2].tip)
+-- Back to the first outfit, or the same rings on the other side: nothing new.
+wear(30,{[16]=first[16]});assert(#kept()==2 and #columns()==3 and seen("Maintenant"));wear(1,{[16]=17068,[11]=first[12],[12]=first[11]});assert(#kept()==2 and #columns()==2)
+wear(24,{[11]=18821,[12]=first[12]});wear(24*7,{[3]=12082,[10]=15063,[1]=false});wear(24*14,{[1]=first[1],[13]=13965})
+assert(#kept()==5 and #columns()==5)
+-- Only what was worn and when: no DPS in the file, whoever reads it later.
+for _,q in ipairs(kept()) do for k,v in pairs(q) do assert(k=="at" and type(v)=="number" or (k=="o" or k=="t") and type(v)=="string",k) end end
+assert(#serialize(kept())<1400,#serialize(kept()))
+-- Each step against the one before, the whole way against the first outfit, and the steps add up to it.
+local all={worn(first),worn({[16]=17068,[11]=first[11]}),nil}
+all[1],all[2]=worn(first),worn(first);all[2].gear[16]=17068
+all[3]=M.copy(all[2]);all[3].gear[11]=18821
+all[4]=M.copy(all[3]);all[4].gear[3],all[4].gear[10],all[4].gear[1]=12082,15063,nil
+all[5]=W.real()
+local sum=0
+for j=2,5 do check(B.rows[j-1],all[j-1],all[j]);sum=sum+B.rows[j-1].value.delta end
+check(B.rows[5],all[1],all[5]);assert(math.abs(sum-B.rows[5].value.delta)<1e-9)
+local tips=columns()
+assert(tips[1].tip:find("^4 déc%.\\nLa première tenue notée") and tips[4].tip:find("Epaulets",1,true) or tips[4].tip:find("et 1 autre",1,true),tips[4].tip)
+assert(tips[5].tip:find("^2[67] déc%. : "),tips[5].tip)
+-- A click shows what changed at this step, a piece taken off included.
+local c=tips[4];clickAt(c.x+c.w/2,c.y+9);assert(seen("sans "..S.describe.name(first[1])) and seen(S.describe.name(12082)) and seen(S.describe.name(15063)))
+-- Another fight: the same outfits, other numbers, the total of the bar on top. Nothing is written by looking.
+local before,file=B.rows[5].value.delta,serialize(kept())
+press("Raid");settle();S.Draw();assert(S.context.current().key=="raid" and seen("près, en raid"));check(B.rows[1],all[1],all[2]);assert(B.rows[5].value.delta~=before)
+S.context.apply("solo");S.total();settle();S.Draw();settle();S.Draw();assert(seen("près, en solo") or seen("Pas d’écart net"));assert(serialize(kept())==file)
+-- Another preparation: every old outfit takes it too.
+M.toggleBuff(S.sheet,"greaterBlessingOfKings");S.changed();S.total();settle();S.Draw();settle();S.Draw();all[1],all[2]=worn(first),worn(first);all[2].gear[16]=17068;check(B.rows[1],all[1],all[2])
+-- A piece on trial changes the sheet, not the way: the last point stays the worn outfit.
+local own,delta=S.results.dps,B.rows[1].value.delta
+W.change(function(b) M.equip(b,16,19019) end);settle();S.Draw();settle();S.Draw()
+assert(math.abs(S.results.dps-S.results.gain-own)<1e-9 and B.rows[1].value.delta==delta and #kept()==5 and #columns()==5);W.undo();settle()
+-- Other talents are a step like a piece.
+local mine=S.live.talents
+local other;for j=1,#DeltaSimPresets do local b=W.real();b.talents,b.options=M.preset(j,true,"Human").talents,{};if not other and not S.same(b.talents,mine) and not M.build(b,DeltaSimDB).error then other=j end end
+S.state.talentString=DeltaSimPresets[assert(other)].code;clock=clock+7200;S.read(true);S.total();settle();S.Draw();settle();S.Draw()
+assert(#kept()==6 and columns()[6].tip:find("Talents %d") and kept()[6].t~=kept()[5].t and kept()[6].o==kept()[5].o,columns()[6].tip)
+c=columns()[6];clickAt(c.x+c.w/2,c.y+9);assert(seen("Talents") and seen("la même tenue")==nil)
+local b=W.real();b.talents=M.copy(mine);b.options.useSnD,b.options.backstab,b.options.ambush,b.options.ambushVanish,b.options.ambushGhost=nil,nil,nil,nil,nil
+check(B.rows[5],b,W.real())
+assert(not H.lastError and not B.error and not S.lastDrawError)
+saved=serialize(DeltaSimDB)
+''')
+    # Another version of the calculation: whatever was seen yesterday, both sides fight by the rules of today.
+    numbers=vm.eval("serialize({DeltaSim.bench.rows[1].value.delta,DeltaSim.bench.rows[6].value.delta})")
+    after=display.session(first=True,saved=vm.eval("saved"))
+    after.execute(workshop.SETUP+CLOCK,name="later")
+    after.globals().gear=vm.eval("serialize(gearT)");after.globals().numbers=numbers;after.globals().seed=vm.eval("DeltaSim.seed")
+    after.execute('''
+gearT=loadstring("return "..gear)();numbers=loadstring("return "..numbers)()
+-- A fight gives its length: a quarter more damage every second is a shorter one.
+local fight=DeltaSimEngine.RunIteration
+DeltaSimEngine.RunIteration=function(c) return fight(c)/1.25 end
+clock=1764806400+90*86400
+login();S.seed=seed;SlashCmdList.DELTASIM("");settle();W,B,H=S.workshop,S.bench,S.history;past()
+assert(#kept()==6 and #columns()==6)
+for j,row in ipairs({1,6}) do assert(math.abs(B.rows[row].value.delta-1.25*numbers[j])<1e-6,B.rows[row].value.delta.." / "..numbers[j]) end
+''')
+    print("Steps: one an hour, one outfit once, today's rules for every outfit, any fight, trial, talents OK")
+
+def saved():
+    """A full list, two characters, an old file, a damaged one, pieces that left the data."""
+    vm=workshop.rogue()
+    vm.execute(CLOCK+OTHER+'''
+login();DeltaSimDB.iterations=20;SlashCmdList.DELTASIM("");settle();W,B,H=S.workshop,S.bench,S.history
+-- Two dozen at most: the first one stays, the others are the last ones.
+local rings={};for id,i in pairs(DeltaSimCatalog.items) do if M.fits(i,11) and not i.suffix then rings[#rings+1]=id end end
+table.sort(rings);local start=clock
+for j=1,30 do wear(24,{[11]=rings[j*3]}) end
+assert(#kept()==24 and kept()[1].at==start and kept()[24].at==clock and kept()[2].at==start+8*86400,(kept()[2].at-start)/86400)
+for j=2,24 do assert(kept()[j].at>kept()[j-1].at) end
+assert(#serialize(kept())<6500,#serialize(kept()))
+-- The clock of the machine was set back: the list goes on.
+local last=#kept();clock=start-86400*30;wear(0,{[11]=rings[100]});assert(kept()[24].at==clock and #kept()==24)
+-- In combat, in points, with a talent sheet that cannot be read: nothing is noted, nothing fails.
+local file=serialize(S.state.history)
+clock=clock+86400*60;gearT[11]=rings[101];mockCombat=true;mockEvent("PLAYER_EQUIPMENT_CHANGED",11);H.note();assert(serialize(S.state.history)==file);mockCombat=nil
+S.live.pendingLinks={[11]=1};S.stale=nil;H.note();assert(serialize(S.state.history)==file);S.live.pendingLinks=nil
+-- Looking at a full list writes nothing, and it stays readable.
+mockEvent("PLAYER_REGEN_ENABLED");S.frame:Hide();SlashCmdList.DELTASIM("");settle();S.Draw();past();file=serialize(DeltaSimDB);for i=1,5 do S.Draw() end;settle();assert(serialize(DeltaSimDB)==file and #columns()>=24)
+assert(not H.lastError and not B.error and not S.lastDrawError)
+saved=serialize(DeltaSimDB)
+''')
+    text=vm.eval("saved")
+    # Another character of the same account has a way of its own.
+    other=display.session(first=True,saved=text,guid="Mock-2")
+    other.execute(workshop.SETUP+CLOCK,name="another character")
+    other.execute('''login();SlashCmdList.DELTASIM("");settle();S.state.talentString=DeltaSimPresets[3].code;S.read(true);S.total();settle()
+assert(#kept()==1 and #DeltaSimDB.characters["Mock-1"].history==24 and #DeltaSimDB.characters["Mock-2"].history==1)''')
+    # A file that a crash or a hand has damaged, and one from before: what can be read is, the rest is ignored.
+    vm=workshop.rogue()
+    vm.execute(CLOCK+OTHER+"login();DeltaSimDB.iterations=20;SlashCmdList.DELTASIM('');settle();W,B,H=S.workshop,S.bench,S.history")
+    vm.execute('''
+local good=kept()[1]
+local now=M.copy(gearT)
+for j,broken in ipairs({"text",12,true,{},{1,2},{"x",{}},{{at="x",o="1=2"}},{{at=1}},{{o="1=2"}},{{at=1,o=5}},{{at=1,o=""}},{{at=1,o="rien"}},{{at=1,o="1=2=3,,16=x"}},{[3]=good},{{at=-5,o=good.o,t="zz"}},{{at=1e12,o="1=999999999/77/88,16=17068",t="999"}},{{at=0,o="99=17068,16=17068"}}}) do
+ S.state.history=broken;gearT[16]=j%2==0 and 17068 or now[16];clock=clock+7200
+ mockEvent("PLAYER_EQUIPMENT_CHANGED",16);settle();S.Draw();past();settle();S.Draw()
+ assert(not S.lastDrawError and not B.error and not H.lastError,j..": "..tostring(S.lastDrawError)..tostring(B.error)..tostring(H.lastError))
+ assert(type(S.state.history)=="table" and #kept()>=1,j)
+ for _,c in ipairs(columns()) do clickAt(c.x+c.w/2,c.y+9);assert(not S.lastDrawError,S.lastDrawError) end
+end
+-- A piece without data: its change weighs nothing, and it is told. The other changes of the step count, and the next known
+-- piece is measured against the last one that was.
+gearT=M.copy(now);S.state.history=nil;clock=clock+7200
+local function unknown(id) assert(not DeltaSimCatalog.items[id]);return id end
+wear(2,{[5]=unknown(900001)});wear(2,{[5]=now[5]});wear(2,{[5]=unknown(900002),[16]=17068});wear(2,{[16]=unknown(900003),[17]=now[17]});wear(2,{[16]=12590})
+assert(#kept()==5);past()
+local tips=columns();assert(#tips==5)
+assert(tips[2].tip:find("non compté",1,true) and B.rows[1].value.delta==0,tips[2].tip)
+local one,two=worn(now),worn(now);one.gear[16],two.gear[16]=now[16],17068
+check(B.rows[2],one,two);assert(tips[3].tip:find("DPS, à",1,true))
+assert(tips[4].tip:find("non compté",1,true) and B.rows[3].value.delta==0,tips[4].tip)
+one.gear[16],two.gear[16]=17068,12590;check(B.rows[4],one,two);assert(tips[5].tip:find("Felstriker, ",1,true) and tips[5].tip:find("DPS",1,true),tips[5].tip)
+clickAt(tips[3].x+5,tips[3].y+9);assert(seen("pièce inconnue") and seen("Deathbringer"))
+clickAt(tips[5].x+5,tips[5].y+9);assert(not seen("pièce inconnue") and seen("Felstriker"))
+-- The first pieces of all had no data: the way starts with the ones that came after them.
+S.state.history=nil;gearT=M.copy(now);clock=clock+7200;wear(2,{[5]=900004,[16]=900005,[11]=900006});wear(2,now);past();assert(#columns()==2 and B.rows[1].value.delta==0 and columns()[2].tip:find("non compté",1,true))
+''')
+    print("Saved list: full, damaged, old, two characters, clock set back, unknown pieces OK")
+
+LEVELS='''
+average=6.4
+function GetAverageItemLevel() return average+1,average,average end
+function reach(n,value,pieces)
+ for s,id in pairs(pieces or {}) do worn[s]=id or nil end
+ mockLevel,average=n,value
+ mockEvent("PLAYER_LEVEL_UP",n);mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE");mockDrain(60000)
+end
+function settle() local n=0;while (S.busy or S.bench.awake) and n<60000 do advance();n=n+1 end;assert(not S.lastDrawError,S.lastDrawError) end
+'''
+def levels():
+    """Below level 60: the average of the character sheet, one step for each level, and no DPS anywhere."""
+    vm=display.session(first=True,level=9)
+    vm.execute(progression.SETUP+LEVELS+CLOCK.replace("function worn(","function clothed(").replace("gearT[slot]=id","worn[slot]=id"))
+    vm.execute('''
+worn={[16]=2092,[5]=2379,[8]=1121};mockBags[0]={mockItem(776)};login();S,E,M,H=DeltaSim,DeltaSim.essential,DeltaSimProfiles,DeltaSim.history
+SlashCmdList.DELTASIM("");mockDrain(60000);E.navigate(3);S.Draw()
+-- The game shows that number from level 10 on: nothing before.
+assert(not S.state.levels and not H.kind() and not seen("Ma progression"))
+reach(10,6.4);S.Draw();assert(seen("Ma progression") and S.state.levels[10].i==6);press("Ma progression");assert(seen("Le niveau moyen de tes pièces est de 6.") and seen("Ton combat"))
+-- The game counts a moment after the change: the level keeps its last number and its last pieces.
+reach(11,7.9);worn[16]=14151;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);average=9.2;mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE");mockDrain(60000)
+assert(S.state.levels[11].i==9 and S.state.levels[11].o:find("16=14151",1,true) and S.state.levels[10].o:find("16=2092",1,true))
+reach(13,8.1,{[5]=false});reach(14,12,{[5]=2041,[10]=4768,[11]=1156})
+S.Draw();local c=columns();assert(#c==4 and c[2].tip:find("^Niveau 11 : ") and c[2].tip:find(", 9 de moyenne, +3",1,true) and c[3].tip:find("sans ",1,true) and c[3].tip:find("8 de moyenne, -1",1,true),c[3].tip)
+assert(seen("12") and seen("Il était de 6 au niveau 10. Un repère, pas une note.") and seen("Niveau 14"))
+-- A landmark is not an answer: no colour of a gain, no DPS.
+for _,q in ipairs(S.layout()) do if q.k=="label" and not q.text:find("Avant le niveau 60",1,true) then assert(not q.text:find("DPS",1,true) and q.color~=S.native.tone.up and q.color~=S.native.tone.down,q.text) end end
+assert(engineCalls==0)
+-- What the client hides or does not have writes nothing.
+local file=serialize(S.state.levels)
+function issecretvalue(v) return v==33 end;average=33;mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE");assert(serialize(S.state.levels)==file);issecretvalue=nil
+mockCombat=true;average=34;mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE");assert(serialize(S.state.levels)==file);mockCombat=nil
+local get=GetAverageItemLevel;function GetAverageItemLevel() error("later") end;mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE");assert(serialize(S.state.levels)==file and not H.lastError);GetAverageItemLevel=get
+for _,broken in ipairs({"x",{[12]=5,[13]={i="a",o="1=2"},[14]={i=3},[15]={i=3,o="x"}},{}}) do S.state.levels=broken;S.Draw();assert(not S.lastDrawError and #columns()==0);average=12;mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE");assert(S.state.levels[14].i==12 and not H.lastError) end
+S.state.levels=loadstring("return "..file)()
+for n=15,59 do reach(n,12+n/3) end
+local n=0;for k in pairs(S.state.levels) do n=n+1 end;assert(n==49 and #serialize(S.state.levels)<9000,n)
+S.Draw();assert(#columns()==49)
+-- At level 60 the page follows the DPS. The levels are one click away.
+DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.iterations=15,0,20;S.state.talentString=DeltaSimPresets[3].code
+reach(60,40);S.frame:Hide();SlashCmdList.DELTASIM("");settle();E.navigate(3);E.face("past");S.Draw();settle();S.Draw()
+assert(#kept()==1 and seen("Ta première tenue est notée.") and not S.state.levels[60])
+clock=clock+86400;worn[16]=12590;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);settle();S.Draw();settle();S.Draw()
+assert(#kept()==2 and #columns()==2 and seen("DPS depuis le"));press("Avant le niveau 60");assert(#columns()==49 and seen("Le niveau moyen de tes pièces, niveau après niveau."));press("Depuis le niveau 60");assert(#columns()==2)
+''')
+    for token in ("HUNTER","PALADIN"):
+        for mode in ("DPS","EP"):
+            vm=display.session(token,first=True);vm.globals().mode=mode
+            vm.execute(workshop.SETUP+workshop.CLASSES+OTHER+CLOCK+"gearT={};for s,id in pairs(DeltaSimPresets[1].gear) do gearT[s]=id end;local head=gearT[1];gearT[1]=nil;login()",name="way of a class")
+            vm.execute('''
+if S.sheet.needsTalents then S.replace(M.preset(1,true,S.sheet.race)) end
+DeltaSimDB.iterations=20;SlashCmdList.DELTASIM("");settle();W,B,H=S.workshop,S.bench,S.history;S.total();settle();E.navigate(3);S.Draw()
+if S.ep then assert(not H.kind() and not S.state.history and not seen("Ma progression"));return end
+local before=#kept();E.face("past");S.Draw();wear(48,{[1]=DeltaSimPresets[1].gear[1]});assert(#kept()==before+1 and #columns()==before+1 and B.rows[1].value.n==200,#kept())
+assert(not H.lastError and not B.error)''')
+    print("Levels: average of the sheet, one step a level, no DPS, damaged list, looked at from level 60, other classes OK")
+
+def pages():
+    """Every state of the three features fits its box, with the letters of the game."""
+    vm=workshop.rogue(length=45)
+    vm.execute(CHAT+OTHER+CLOCK+"mockBags[0]={mockItem(12590),mockItem(15063)};login()"+KAELIS)
+    look=lambda name:workshop.picture(vm,name)
+    vm.execute("SlashCmdList.DELTASIM('');W,B,H=S.workshop,S.bench,S.history;DeltaSimDB.iterations=60;S.Draw()")
+    vm.execute("E.navigate(3);E.face('past');S.Draw()");look("way of one outfit")
+    vm.execute("settle();for j,pieces in ipairs({{[16]=17068},{[11]=18821},{[3]=12082,[10]=15063,[1]=false,[13]=13965},{[1]=19984}}) do wear(26,pieces) end;S.Draw()");look("way of five outfits")
+    vm.execute("for j,c in ipairs(columns()) do if j==4 then clickAt(c.x+5,c.y+9) end end");look("way, four changes")
+    vm.execute("press('Raid');S.Draw()");look("way, measuring");vm.execute("for i=1,40 do advance() end;S.Draw()");look("way, first numbers");vm.execute("settle()");look("way in a raid")
+    vm.execute('''
+local rings={};for id,i in pairs(DeltaSimCatalog.items) do if M.fits(i,11) and not i.suffix then rings[#rings+1]=id end end
+table.sort(rings);for j=1,24 do wear(24*3,{[11]=rings[j*5],[16]=j%3==0 and 17068 or j%3==1 and 12590 or 9684}) end;S.Draw()''');look("way of two dozen outfits")
+    vm.execute("wear(.2,{[16]=17068,[5]=900001})");look("way, unknown piece")
+    vm.execute("S.replace((function() local b=M.copy(S.sheet);b.talents={};b.needsTalents=true;return b end)());S.Draw()");look("way without talents");vm.execute("S.restore();S.Draw();settle()")
+    # The room of the outfits, with the longest names the game allows.
+    vm=session()
+    look=lambda name:workshop.picture(vm,name)
+    vm.execute("room()");look("strip, nobody")
+    vm.execute('''names={"none","ready"}
+people={none=false,ready=kaelis,other=someone({name="Wwwwwwwwwwww",class="Chevalier de la mort",token="DEATHKNIGHT"}),enemy=someone({name="Wwwwwwwwwwww",enemy=true}),far=someone({name="Wwwwwwwwwwww",far=true}),refused=someone({name="Wwwwwwwwwwww",refused=true}),self=someone({name="Wwwwwwwwwwww",guid=UnitGUID("player")})}''')
+    for name in ("ready","other","enemy","far","refused","self"):
+        vm.execute("target(people['%s'])"%name);look("strip, "+name)
+    vm.execute("target(kaelis);press('Lire sa tenue')");look("strip, reading");vm.execute("frames(400)");look("strip, silent")
+    vm.execute("press('Lire sa tenue')");look("strip, too fast")
+    vm.execute("mockTime=mockTime+9;kaelis.name='Wwwwwwwwwwww';kaelis.gear[1],kaelis.gear[2]=999999,999998;kaelis.ench[16]=424242;press('Lire sa tenue');mockEvent('INSPECT_READY',kaelis.guid);frames(1);S.Draw()");look("outfit just read")
+    vm.execute("frames(400);settle()");look("outfit measured, with what is missing")
+    vm.execute("K.failed={why='gone',who={name='Wwwwwwwwwwww',class='Voleur',level=60}};target(nil);K.failed={why='gone',who={name='Wwwwwwwwwwww',class='Voleur',level=60}}");look("strip, gone")
+    vm.execute("K.failed={why='empty',who={guid=kaelis.guid}};units.target=kaelis");look("strip, empty")
+    vm.execute("press('Garder');settle()");look("outfit kept")
+    vm.execute("press('Essayer');settle()");look("outfit tried")
+    print("Pages: every state of the outfits, the way and the strip fits OK")
+
+ALL=[same_class,refusals,combat,missing,window,hands,sentences,outfits,chat,steps,saved,levels,pages]
+if __name__=="__main__":
+    import parallel
+    names=[f.__name__ for f in ALL]
+    parallel.run("social",[(name,()) for name in [a for a in sys.argv[1:] if a in names] or names])
+    print("Outfits of others, sentences, way of the character OK")

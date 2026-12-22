@@ -268,11 +268,12 @@ function R.meet(o)
  R.view,R.key,R.first,R.line,R.sure="list","setseen"..o.guid,1,1,nil
  R.stamp=(R.stamp or 0)+1
 end
--- The player keeps the outfit of somebody else. From here on, and only from here, this name is in the saved file.
+-- The player keeps the outfit of somebody else. From here on, and only from here, this name is in the saved file. other
+-- tells the chat that the name is a sentence already (Share.lua).
 function R.adopt(row)
  for j=#S.inspect.seen,1,-1 do if S.inspect.seen[j]==row.seen then table.remove(S.inspect.seen,j) end end
  local o=row.outfit
- keep({name=row.name,gear=M.copy(o.gear),ench=M.copy(o.ench),suffix=M.copy(o.suffix),dpsVersion=S.mana and 1 or nil})
+ keep({name=row.name,other=true,gear=M.copy(o.gear),ench=M.copy(o.ench),suffix=M.copy(o.suffix),dpsVersion=S.mana and 1 or nil})
 end
 -- Under the list, the outfit of somebody else: who is targeted, why he can or cannot be read, and the button that does.
 local STRIP=54

@@ -831,7 +831,7 @@ local T={
  ["month.1"]="janv.",["month.2"]="févr.",["month.3"]="mars",["month.4"]="avr.",["month.5"]="mai",["month.6"]="juin",["month.7"]="juil.",["month.8"]="août",["month.9"]="sept.",["month.10"]="oct.",["month.11"]="nov.",["month.12"]="déc.",
  ["history.tip"]="%s : %s",["history.gap"]="%s, à %s près",["history.close"]="trop proche pour trancher (%s, à %s près)",["history.equal"]="aucun écart",
  ["history.other"]="et %d autre",["history.others"]="et %d autres",["history.without"]="sans %s",["history.talents"]="Talents %s",["history.instead"]="À la place de %s",
- ["history.unknown"]="non compté",["history.notKnown"]="pièce inconnue",["history.notKnownTip"]="DeltaSim ne connaît pas une de ces deux pièces : ce changement ne compte pas dans la courbe.",
+ ["history.unknown"]="non compté",["history.notKnown"]="pièce inconnue",["history.notKnownTip"]="DeltaSim n’a pas de données sur une pièce de cet emplacement : ce changement ne compte pas dans la courbe.",
  -- A sentence for the chat, in the words of the player.
  ["share.button"]="Partager",["share.tip"]="Écrit cette réponse dans ta ligne de discussion. Rien n’est envoyé : Entrée l’envoie, Échap l’efface.",["share.shift"]="Maj + clic : écrire ce nombre dans ta ligne de discussion.",
  ["share.done"]="Ta phrase est dans la ligne de discussion. Entrée l’envoie, Échap l’efface.",["share.none"]="La ligne de discussion du jeu ne répond pas.",["share.sign"]="(DeltaSim)",
@@ -841,7 +841,7 @@ local T={
  ["share.points"]="%s : %s pour moi, statistiques seules.",["share.pointsPart"]="%s : %s pour moi, statistiques seules, sans un effet spécial.",
  ["share.facts"]="%s, au niveau %d :",["share.nothing"]="aucun écart de statistiques",
  ["share.one"]="sur %d s contre une cible de niveau %d",["share.many"]="sur %d s contre %d cibles de niveau %d",
- ["share.other"]="La tenue de %s",["share.trial"]="Une tenue que j’essaie",["share.outfit"]="La tenue « %s »",["share.mostly"]="Surtout %s.",
+ ["share.trial"]="Une tenue que j’essaie",["share.outfit"]="La tenue « %s »",["share.talents"]="%s, avec d’autres talents",["share.mostly"]="Surtout %s.",
  ["share.boss"]="%s : %s DPS en %s s.",["share.fight"]="Un de mes combats : %s DPS en %s s.",["share.typed"]="%s DPS en %s s, saisis à la main.",["share.model"]="C’est %d %% de ce que la simulation attend de ma tenue.",
 -- Pages.
  ["tab.gear"]="Équipement",["tab.goals"]="Objectifs",["tab.fight"]="Combat",["tab.settings"]="Réglages",

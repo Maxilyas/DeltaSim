@@ -22,6 +22,14 @@ local function worn(slot,id)
  local ok,link=pcall(GetInventoryItemLink,"player",slot)
  return H.link(id,ok and S.live.gear[slot]==id and link or nil)
 end
+-- A name typed by the player, or given by the game: no code of the client in it, and no more than sixty bytes.
+local function short(text)
+ text=text:gsub("|",""):gsub("%s+"," ")
+ if #text<=60 then return text end
+ local out=""
+ for c in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do if #out+#c>57 then break end;out=out..c end
+ return out.."…"
+end
 -- What the reader sees of a text: the colours and the numbers of a link take no room in the line.
 function H.visible(text) return (text:gsub("|c[^|]+|H[^|]+|h",""):gsub("|h|r","")) end
 -- A gap and its margin. Whole numbers from ten on, as in the window, unless rounding let the margin catch up with the gap.
@@ -39,7 +47,8 @@ local function fight(key)
  if key~="custom" then return key and T("tip.in."..key) or "" end
  return c.targets>1 and T("share.many",c.duration,c.targets,c.level) or T("share.one",c.duration,c.level)
 end
--- The same reading as the window: v has the gap, its margin, and what its answer leaves out. mine: "trop proche de la mienne".
+-- The same reading as the window: v has the gap, its margin, and what its answer leaves out. close is the sentence for
+-- a gap inside its margin.
 local function reading(what,v,where,close)
  local gap,margin=numbers(v.delta,v.margin)
  if S.ep then return T(v.partial and "share.pointsPart" or "share.points",what,gap) end
@@ -76,7 +85,9 @@ H.ready=firm
 function H.outfit(row,place)
  local v=place and place.value or row.value
  if not firm(v) then return end
- local name=row.seen and T("share.other",row.seen.name) or T(row.trial and "share.trial" or "share.outfit",(row.name:gsub("%s+"," ")))
+ local name=row.trial and T("share.trial") or (row.seen or row.outfit.other) and short(row.name) or T("share.outfit",short(row.name))
+ -- Read without them, the gap would be the one of the pieces.
+ if row.talents then name=T("share.talents",name) end
  local face=B.face(v)
  local own=v.note and v.floor~=(v.delta>0 and "gain" or "loss")
  local text=reading(name,{delta=v.delta,margin=v.margin,partial=own or nil,least=v.note and not own or nil},fight(place and place.where),"share.near")
@@ -96,9 +107,9 @@ end
 function H.fight(r)
  local dps=string.format("%.0f",r.dps)
  local seconds=string.format("%.0f",r.duration)
- local text=r.manual and T("share.typed",dps,seconds) or r.boss and T("share.boss",r.label,dps,seconds) or T("share.fight",dps,seconds)
+ local text=r.manual and T("share.typed",dps,seconds) or r.boss and T("share.boss",short(r.label),dps,seconds) or T("share.fight",dps,seconds)
  if r.model and r.model>0 then text=text.." "..T("share.model",math.floor(100*r.dps/r.model+.5)) end
- return sign((text:gsub("|","")))
+ return sign(text)
 end
 
 -- ---- into the chat line
