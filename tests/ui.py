@@ -101,12 +101,84 @@ def layout(tab):
         assert v.x>=-.01 and v.y>=-.01 and v.x+v.w<=wide+.01 and v.y+v.h<=high+.01,(v.k,v.text,v.x,v.y)
     return cmd
 
+class Inline(str):
+    """A texture written inside a text. It reads as no letter: joining or measuring words skips it."""
+    def picture(self,scale=1):
+        from PIL import Image,ImageChops
+        from io import BytesIO
+        size=max(1,round(self.w*scale)),max(1,round(self.h*scale))
+        # Files of the client are not here. The only one in use is its transparent spacer.
+        if not self.path.startswith('Interface/AddOns/'):
+            assert self.path=='Interface/Common/spacer',self.path
+            return Image.new('RGBA',size)
+        f=self.path.removeprefix('Interface/AddOns/')
+        img=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA')
+        assert img.size==self.file and 0<=self.box[0]<self.box[2]<=img.width and 0<=self.box[1]<self.box[3]<=img.height,(f,self.file,self.box)
+        return ImageChops.multiply(img.crop(self.box).resize(size,Image.Resampling.LANCZOS),Image.new('RGBA',size,self.tint+(255,)))
+def inline(code):
+    """|Tpath:height:width:offsetX:offsetY:textureWidth:textureHeight:left:right:top:bottom:r:g:b|t"""
+    path,*rest=code[2:-2].split(':')
+    n=[int(v) for v in rest]
+    t=Inline();t.path=path.replace('\\','/')
+    t.h,t.w=n[0],n[1] if len(n)>1 else n[0]
+    assert t.h>0 and t.w>0 and all(v==0 for v in n[2:4]),code
+    t.file=tuple(n[4:6]);t.box=(n[6],n[8],n[7],n[9]) if len(n)>9 else None
+    t.tint=tuple(n[10:13]) if len(n)>12 else (255,255,255)
+    assert len(n) in (2,10,13) and all(0<=v<=255 for v in t.tint),code
+    return t
 def spans(text,base):
+    """The runs of a line and their colour. An inline texture comes as an Inline."""
     color=base
-    for part in re.split(r"(\|cff[\da-f]{6}|\|r)",text):
+    for part in re.split(r"(\|cff[\da-fA-F]{6}|\|r|\|T.*?\|t)",text):
         if part=="|r":color=base
         elif part.startswith("|cff"):color="#"+part[4:]
+        elif part.startswith("|T"):yield inline(part),color
         elif part:yield part,color
+def fonts(q,font):
+    """The letters of a run with their font. Marcellus has no arrow: that one comes from the other font."""
+    from PIL import ImageFont
+    for part in re.split('(→)',q):
+        if part:yield part,ImageFont.truetype(str(FONTS/'segoeui.ttf'),font.size*.9) if part=='→' else font
+def run_width(p,parts,font,scale=1):
+    return sum(q.w*scale if isinstance(q,Inline) else sum(p.textlength(t,font=f) for t,f in fonts(q,font)) for q,_ in parts)
+def write_runs(img,p,x,y,parts,font,scale=1,shadow=False):
+    """Draw the runs from x, centred on y like the client does, textures included. Returns the end."""
+    for q,color in parts:
+        if isinstance(q,Inline):
+            tile=q.picture(scale);img.paste(tile,(round(x),round(y-tile.height/2)),tile);x+=q.w*scale
+            continue
+        for t,f in fonts(q,font):
+            if shadow:p.text((x+scale,y+scale),t,font=f,anchor='lm',fill='#000000')
+            p.text((x,y),t,font=f,anchor='lm',fill=color);x+=p.textlength(t,font=f)
+    return x
+def letters(size):
+    """Closer to the letters of the game than the interface font of the preview."""
+    from PIL import ImageFont
+    own=FONTS/'Marcellus-Regular.ttf'
+    return ImageFont.truetype(str(own if own.exists() else FONTS/'segoeui.ttf'),size)
+def game_width(text):
+    """Width of a line in a tooltip of the game, for a client that is asked to measure it."""
+    from PIL import Image,ImageDraw
+    return run_width(ImageDraw.Draw(Image.new('RGB',(1,1))),spans(text or '','#FFFFFF'),letters(127.2),10)/10
+def tooltip(name,color,native,lines,scale=2):
+    """A stand-in for a tooltip of the game: twelve units a letter, the lines of the item, then ours."""
+    from PIL import Image,ImageDraw
+    p=ImageDraw.Draw(Image.new('RGB',(1,1)))
+    title,body=letters(14*1.06*scale),letters(12*1.06*scale)
+    rows=[(list(spans(name,color)),title,17,None)]
+    for left,right in native:rows.append((list(spans(left,'#FFFFFF')),body,14,right))
+    for text in lines:rows.append((list(spans(text,'#FFFFFF')),body,14 if text else 6,None))
+    heights=[max([h]+[q.h for q,_ in parts if isinstance(q,Inline)])+2 for parts,_,h,_ in rows]
+    wide=max(run_width(p,parts,f,scale)/scale+(run_width(p,[(right,0)],f)/scale+30 if right else 0) for parts,f,_,right in rows)
+    w,h=round((wide+20)*scale),round((sum(heights)+18)*scale)
+    img=Image.new('RGB',(w,h),'#0A0C16');p=ImageDraw.Draw(img)
+    p.rounded_rectangle((0,0,w-1,h-1),4*scale,'#0A0C16',outline='#8D8672',width=scale)
+    y=9.0
+    for (parts,f,_,right),tall in zip(rows,heights):
+        write_runs(img,p,10*scale,(y+tall/2)*scale,parts,f,scale,True)
+        if right:p.text((w-10*scale,(y+tall/2)*scale),right,font=f,anchor='rm',fill='#FFFFFF')
+        y+=tall
+    return img
 
 # The client writes up to 16 % wider than the preview font, measured on a player's screenshot.
 GAME=1.16
@@ -142,14 +214,14 @@ def wrapped(p,text,font,width):
         if lines[-1] and p.textlength(trial,font=font)*GAME>width:lines.append(word)
         else:lines[-1]=trial
     return lines
-def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1):
+def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1,ground=None):
     from PIL import Image,ImageDraw,ImageFont
     import functools
     @functools.lru_cache(None)
     def font(n,b=False):
         return ImageFont.truetype(str(FONTS/('seguisb.ttf' if b else 'segoeui.ttf')),n)
     dims=dims or (tuple(s.rollSize.values()) if roll else tuple(s.extent()))
-    img=Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622' if roll or commands else 0);p=ImageDraw.Draw(img)
+    img=ground.copy() if ground else Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622' if roll or commands else 0);p=ImageDraw.Draw(img)
     def title(n):
         # Closer to the letters of the game than the interface font of the preview.
         own=FONTS/'Marcellus-Regular.ttf'
@@ -165,17 +237,16 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
             measure=font(round(size))
             lines=wrapped(p,plain,measure,w) if v.lines else [plain]
             assert len(lines)<=(v.lines or 1),(filename,plain,lines)
-            for q in lines:assert p.textlength(q,font=measure)*GAME<=w+.5,(filename,q,round(p.textlength(q,font=measure)*GAME),w)
+            signs=sum(q.w for q,_ in parts if isinstance(q,Inline))
+            for q in lines:assert p.textlength(q,font=measure)*GAME+signs<=w+.5,(filename,q,round(p.textlength(q,font=measure)*GAME+signs),w)
             assert len(lines)*size*1.18<=h+2,(filename,plain,len(lines),size,h)
             f=title(size*scale*1.06);a={'CENTER':'m','RIGHT':'r'}.get(v.align,'l');tall=size*scale*1.18
             top=(y+h/2)*scale-tall*(len(lines)-1)/2
             for j,q in enumerate(lines):
                 at=((x+{'m':w/2,'r':w,'l':0}[a])*scale,top+j*tall)
                 runs=parts if len(lines)==1 else [(q,parts[0][1])]
-                left=at[0]-{'m':.5,'r':1,'l':0}[a]*sum(p.textlength(t,font=f) for t,_ in runs)
-                for t,c in runs:
-                    if v.shadow:p.text((left+scale,at[1]+scale),t,font=f,anchor='lm',fill='#000000')
-                    p.text((left,at[1]),t,font=f,anchor='lm',fill=c);left+=p.textlength(t,font=f)
+                left=at[0]-{'m':.5,'r':1,'l':0}[a]*run_width(p,runs,f,scale)
+                write_runs(img,p,left,at[1],runs,f,scale,v.shadow)
             continue
         if v.k in ("fill","edge","badge"):p.rectangle((round(x*scale),round(y*scale),round((x+w)*scale)-1,round((y+h)*scale)-1),'#'+v.color)
         if v.k in ('art','model','decal'):
@@ -240,16 +311,13 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
     Path('apercus').mkdir(exist_ok=True)
     img.save('apercus/'+name+'.png')
 def draw_auto_tooltips(sets=False):
-    # Stand-ins for WoW artwork and item text. Draw the exact lines from the live post-call.
-    from PIL import Image,ImageDraw,ImageFont
-    from glyphs import glyph
-    img=Image.new("RGB",(960 if sets else 844,370 if sets else 320),"#080F1E")
-    p=ImageDraw.Draw(img)
-    def font(n,b=False):
-        return ImageFont.truetype(str(FONTS/("seguisb.ttf" if b else "segoeui.ttf")),n)
-    title="BONUS DE SET ET ENCHANTEMENTS" if sets else "INFOBULLES DES OBJETS"
-    p.text((25,16),"APERÇU HORS JEU    /    "+title,font=font(14,True),fill="#8FECE3")
-    for x,index in ([(24,10),(490,9)] if sets else [(24,2),(432,6)]):
+    """The short display on two items of the bags, from the live post-call. sets: with Shift, for the bonuses."""
+    from PIL import Image
+    g.mockWidth=game_width
+    s.display.set("essential")
+    l.execute("function IsShiftKeyDown()return %s end"%str(sets).lower())
+    tiles=[]
+    for index in (10,9) if sets else (2,6):
         if sets:
             b=g.DeltaSimProfiles.preset(3,True)
             assert g.DeltaSimProfiles.equip(b,9,278977)
@@ -258,35 +326,25 @@ def draw_auto_tooltips(sets=False):
             b.level=60
             s.live=b
             s.changed()
-            link=g.mockItem(15063,931) if index==10 else g.mockItem(226830,7656)
-            v=s.loot.parse(link)
+            v=s.loot.parse(g.mockItem(15063,931) if index==10 else g.mockItem(226830,7656))
         else:v=s.loot.bags[index]
         item=v.info
         g.GameTooltip.hover(g.GameTooltip,v.link,"GetBagItem")
         g.mockDrain()
-        text=g.GameTooltip.body(g.GameTooltip)
-        assert "DPS" in text and re.search(r"(24|60|200|1000) combats",text),text
-        w=446 if sets else 387
-        p.rounded_rectangle((x,54,x+w,img.height-23),7,"#0E1521","#536078",width=2)
-        img.paste(glyph(48,item.kind,item.wt or "",v.id,False),(x+18,75))
-        p.text((x+82,72),v.name,font=font(20,True),fill="#83BCFF" if sets else "#D195FF")
-        if sets:
-            slot="Mains" if index==10 else "Poignets"
-            desc="Gants portés   ·   Greater Agility" if index==10 else "Poignets portés   ·   Sans enchantement"
-            assert ("Devilsaur 1 → 2" if index==10 else "Darkmantle 3 → 4") in text,text
-        else:
-            slot="Dague" if item.wt else "Anneau"
-            desc=(f"{int(item.low)} – {int(item.high)} dégâts    ·    Vitesse {item.speed:.2f}" if item.wt else f"+{item.stats.str} Force     +{item.stats.agi} Agilité     +{item.stats.hr} Toucher")
-        p.text((x+82,101),slot+"   ·   Niveau d’objet "+str(item.ilvl),font=font(15),fill="#ECD997")
-        p.text((x+18,136),desc.replace(".",","),font=font(15),fill="#EBEFF7")
-        p.line((x+17,168,x+w-16,168),fill="#354053")
-        for j,line in enumerate(text.splitlines()):
-            pos=x+18
-            for part,color in spans(line,"#D9E3F3"):
-                face=font(16,j==0 or "DPS" in part)
-                p.text((pos,180+j*26),part,font=face,fill=color)
-                pos+=p.textlength(part,font=face)
-            assert pos<x+w-9 and 180+j*26+20<img.height-22
+        lines=g.GameTooltip.body(g.GameTooltip).split("\n")
+        text="\n".join(lines)
+        assert "DPS" in text and sum("native.tga:10:" in q for q in lines)==1,text
+        if sets:assert ("Devilsaur 1 → 2" if index==10 else "Darkmantle 3 → 4") in text and re.search(r"(24|60|200|1000) combats",text),text
+        else:assert "combats" not in text,text
+        slot=g.DeltaSimProfiles.slotNames[v.slots[1]]
+        desc=f"{int(item.low)} – {int(item.high)} dégâts" if item.wt else " ".join(f"+{int(item.stats[k])} {word}" for k,word in (("str","Force"),("agi","Agilité"),("hr","Toucher"),("ap","PA")) if item.stats[k])
+        tiles.append(tooltip(v.name,"#5CA4FF" if sets else "#C58BFF",[(slot,"Dague" if item.wt else ""),(desc,f"Vitesse {item.speed:.2f}".replace(".",",") if item.wt else "")],lines))
+    l.execute("IsShiftKeyDown=nil")
+    s.display.set("expert")
+    g.mockWidth=None
+    img=Image.new("RGB",(sum(t.width+24 for t in tiles)+24,max(t.height for t in tiles)+48),"#2A3438")
+    x=24
+    for t in tiles:img.paste(t,(x,24));x+=t.width+24
     img.save("apercus/ensembles.png" if sets else "apercus/survol-auto.png")
 def render():
     g.initMock()

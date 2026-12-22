@@ -29,6 +29,8 @@ function methods:Show()self.shown=true end
 function methods:Hide()self.shown=false end
 function methods:SetText(text)self.text=text end
 function methods:GetText()return self.text end
+-- mockWidth gives the width of a text to the tests that draw one.
+function methods:GetStringWidth()return mockWidth and mockWidth(self.text) or nil end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
 function CreateFrame(kind,name)

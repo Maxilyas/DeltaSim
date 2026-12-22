@@ -443,7 +443,7 @@ from concurrent.futures import ThreadPoolExecutor
 def verify(job):
     name,*options=job
     return subprocess.run([sys.executable,'tests/'+name+'.py','--zip',str(out),*options]).returncode
-jobs=[('ui','--audit',*render)]+[(name,) for name in ('scenarios','display','progression','quests','reminders','use_order','rolls','forge','hunter_melee','hunter_pets','paladin_vindicte')]
+jobs=[('ui','--audit',*render)]+[(name,) for name in ('scenarios','display','progression','quests','reminders','use_order','rolls','ingame','forge','hunter_melee','hunter_pets','paladin_vindicte')]
 with ThreadPoolExecutor(2) as pool:
     failed=[job[0] for job,code in zip(jobs,pool.map(verify,jobs)) if code]
 if failed:sys.exit('Failed on the archive: '+', '.join(failed))

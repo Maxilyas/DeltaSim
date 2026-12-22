@@ -73,7 +73,7 @@ local seenKeys={}
 for _,f in ipairs(tunic.rows[1].facts) do seenKeys[f.key]=f end
 assert(seenKeys.agi.delta==11 and seenKeys.sta.delta==5 and seenKeys.armorValue.delta==DeltaSimArmor[2041] and seenKeys.armorValue.neutral)
 local body=tooltip(mockItem(2041))
-assert(body:find("Statistiques supérieures",1,true) and body:find("+11 Agilité",1,true) and body:find("Torse",1,true),body)
+assert(body:find("Mieux qu’un emplacement vide",1,true) and body:find("+11 Agilité",1,true) and not body:find("native.tga:10:",1,true),body)
 assert(not body:find("DPS",1,true) and not body:find("±",1,true) and not body:find("combats",1,true),body)
 -- The worn starting dagger is read, so the level-13 dagger gets real numbers and its restriction.
 local blade=verdictOf(14151)
@@ -112,22 +112,24 @@ for _,item in ipairs(L.bags) do
  -- The plan still refuses the simulation: the expert tabs say so, as before.
  assert(item.result.error=="Niveau 60 requis." and item.result.code=="level" and item.result.best==nil)
  for _,row in ipairs(v.rows) do
+  -- The first line says it about the piece worn. Neither a number that sums it up nor a gauge.
+  if row.facts then assert(body:find((V.phrase(row,v.required)),1,true),body) end
+  assert(not body:find("native.tga:10:",1,true),body)
   if row.facts then
    local locked=(need[item.id] or 0)>level
    assert(row.status==(locked and "unusable" or "partial") and row.partial==not locked,item.name.." "..row.status)
    if locked then
     later=later+1
     assert(row.cause=="level_item" and row.reasons[1]:find("Niveau "..need[item.id].." requis",1,true))
-    assert(body:find("Utilisable plus tard",1,true) or #v.rows>1,body)
+    assert(body:find("Plus tard, au niveau "..need[item.id],1,true) and V.answer(row)=="none",body)
    else
     usable=usable+1
-    assert(row.warnings[1]:find("sans simuler",1,true) and body:find(V.label(row),1,true),body)
+    assert(row.warnings[1]:find("sans simuler",1,true),body)
+    assert((body:find("Mieux q",1,true)~=nil)==(function() for _,q in ipairs(v.rows) do if q.direction=="gain" then return true end end return false end)(),body)
    end
    -- Same reading in the bags, on the tooltip and after a click in the list.
-   for _,text in ipairs(row.reasons) do
-    -- Without any difference the label alone says it.
-    if #row.facts>0 then assert(body:find(text,1,true),text.." missing in "..body) end
-   end
+   -- Without any difference the first line alone says it.
+   for _,fact in ipairs(row.facts) do assert(body:find(F.text(fact),1,true),F.text(fact).." missing in "..body) end
   end
  end
  local before=serialize(v)
@@ -236,7 +238,7 @@ local S=DeltaSim
 local V,L=S.verdict,S.loot
 assert(S.live.level==26)
 local sabre=verdictOf(16886)
-assert(sabre.status=="unusable" and sabre.required==27 and tooltip(mockItem(16886)):find("Niveau 27 requis   ·   tu es niveau 26",1,true))
+assert(sabre.status=="unusable" and sabre.required==27 and tooltip(mockItem(16886)):find("Plus tard, au niveau 27",1,true))
 assert(verdictOf(776).status=="partial")
 local done=S.auto.done
 -- The event carries the new level. The unit still answers 26 for a moment.
@@ -247,7 +249,7 @@ assert(S.auto.done==done and engineCalls==0)
 sabre=verdictOf(16886)
 assert(sabre.status=="partial" and sabre.level==27 and sabre.rows[1].facts)
 local body=tooltip(mockItem(16886))
-assert(not body:find("Niveau 27 requis",1,true) and body:find("Type d’arme différent",1,true),body)
+assert(not body:find("Plus tard",1,true) and body:find("Type d’arme différent, à vérifier",1,true),body)
 -- A level gained in combat is read when the fight ends.
 mockLevel=27
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
@@ -330,7 +332,28 @@ assert(told==1,told)
 local short=tooltip(mockItem(720))
 SlashCmdList.DELTASIM("expert");mockDrain(60000)
 S.tab=7;S.loot.select(S.loot.bags[2]);mockDrain(60000)
-assert(seen("Niveau 60 requis.") and tooltip(mockItem(720))==short and engineCalls==0)
+assert(seen("Niveau 60 requis.") and engineCalls==0)
+-- The Expert display keeps its own words, to the letter: one slot, two slots with Shift, later, unread.
+local title,quiet,limit="|cff54f2dcDeltaSim|r   ·   ","|cffb3a3ff","|cfff1c575Avant le niveau 60, DeltaSim compare les statistiques sans simuler de combat.|r"
+local function expert(id,...)
+ local body=tooltip(mockItem(id))
+ assert(body==table.concat({...},"\\n"),body)
+end
+expert(720,title.."|cff00ff00Statistiques supérieures|r   ·   Mains",
+ "|cff00ff00+8 Force|r   |cff00ff00+7 Endurance|r   |cff9cb2ca+62 armure|r")
+assert(short~=tooltip(mockItem(720)) and short:find("Mieux qu’un emplacement vide",1,true),short)
+expert(8250,title..quiet.."Utilisable plus tard|r   ·   Épaules",
+ "|cff00ff00+4 Agilité|r   |cff9cb2ca+51 armure|r   |cff9cb2ca+15 Intelligence|r",
+ quiet.."Niveau 47 requis   ·   tu es niveau 27.|r")
+expert(99999,title..quiet.."Objet absent du catalogue   ·   aucune comparaison|r")
+function IsShiftKeyDown()return true end
+expert(776,title.."Écarts de statistiques",
+ "|cffbfcde0Main droite|r    |cfff1c575Compromis|r",
+ "|cff00ff00+3,7 dégâts/s de l’arme   (17 à 33)|r   |cff9cb2cavitesse 1,9 > 1,3|r   |cff00ff00+3 Agilité|r",
+ "|cffff3333-3 Force|r",limit,
+ "|cffbfcde0Main gauche|r    |cff00ff00Statistiques supérieures|r",
+ "|cff00ff00+19,2 dégâts/s de l’arme   (17 à 33)|r   |cff00ff00+7 Agilité|r",limit)
+function IsShiftKeyDown()return false end
 S.read();assert(S.state.display=="expert" and not S.essentialModel())
 ''')
     vm=display.session()

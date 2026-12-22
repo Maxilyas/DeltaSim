@@ -17,6 +17,7 @@ local function wake()
  if not combat() then frame:SetScript("OnUpdate",update) end
 end
 local function redraw()
+ if S.bags then S.bags.refresh() end
  if S.tab==7 and S.frame and S.frame:IsShown() then S.Draw() end
 end
 function A.cached(key) return enabled() and cache[key] or nil end
@@ -85,8 +86,8 @@ local function needsPrecision(r)
 end
 local function paintText(v,r)
  -- The short display has its own wording. Both read the same result.
- -- Item facts below level 60 have no expert layout: both displays use the short one.
- if S.display.essential() or r and r.facts then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
+ if S.display.essential() then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
+ if r and r.facts then return S.verdict.expert(S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
  local title="|cff54f2dcDeltaSim|r   ·   "
  local out={title.."Calcul en cours…"}
  if r then
@@ -215,7 +216,8 @@ end
 -- An equippable item that the catalog does not know is not worth zero. Say that it is unread.
 local unread={}
 local function unknown(t,link)
- local text="|cff54f2dcDeltaSim|r   ·   |cffb3a3ff"..S.text("fact.unknown").."|r"
+ local text=S.text("fact.unknown").."|r"
+ text=S.display.essential() and S.verdict.sign.." |cff"..S.native.dim..text or "|cff54f2dcDeltaSim|r   ·   |cffb3a3ff"..text
  local last=unread[t]
  if last and last.link==link and lineAt(t,last.index)==last.line and last.line:GetText()==text then return end
  local index=t:NumLines()+1
@@ -350,6 +352,7 @@ local function rebuild()
  redraw()
 end
 function A.publish(item,r)
+ if S.bags then S.bags.refresh() end
  if not enabled() then return end
  if context and not context.seed then context.seed=S.seed end
  local k=item.key
@@ -559,6 +562,7 @@ function A.reset()
   end
   delay=.25;A.collect()
  end
+ if S.bags then S.bags.refresh() end
 end
 local function startSession()
  if not S.supported() then return end
