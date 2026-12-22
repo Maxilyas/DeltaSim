@@ -366,8 +366,12 @@ local function equipment(v)
  end
  if weak then
   v.weak=weak.slot
-  local where=G.name(weak.place)
-  weak=T("home.weak",S.yours(weak.slot,S.live.gear[weak.slot]))..(weak.delta and T("home.weakGain",G.amount(weak),where) or T("home.weakPlace",where))
+  local where,id=G.name(weak.place),S.live.gear[weak.slot]
+  -- The place is told when there is room for its whole name.
+  local gain=weak.delta and G.amount(weak)
+  local short=id and T("home.weak",S.yours(weak.slot,id))..(gain and T("home.weakAmount",gain) or "") or T("home.weakEmpty",M.slotNames[weak.slot])
+  local full=short..T(gain and "home.weakFrom" or "home.weakWhere",where)
+  weak=(S.native.width(text.." "..full..".",13)<=700 and full or short).."."
  end
  v.sub=#text<56 and text.." "..(weak or T("page.gearHow")) or text;v.face=face
 end
