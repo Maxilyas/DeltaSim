@@ -14,7 +14,10 @@ local function length(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")
 local NAME=.64
 local function fit(text,w,size,broad)
  local plain=text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")
- return math.max(10,math.min(size,math.floor(w/(length(plain)*(broad or .57)))))
+ local best=math.max(10,math.min(size,math.floor(w/(length(plain)*(broad or .57)))))
+ -- Wide letters take more than the average: "+14 Shadow damage".
+ while not broad and best>11 and F.width(plain,best)>w do best=best-1 end
+ return best
 end
 P.fit=fit
 -- Whole numbers from ten up: the margin of a simulation is wider than their decimals. The
@@ -82,7 +85,7 @@ function P.cells(ui,x,y,w,row,lines)
  for j=1,math.min(room,#row.facts) do
   local cell=S.facts.cell(row.facts[j])
   local more=j==room and #row.facts>room
-  local text=more and T("view.more",#row.facts-room+1) or F.word(cell,14,wide-8)
+  local text=more and T("view.more",#row.facts-room+1) or cell.text
   F.text(ui,x+(j-1)%3*wide,y+math.floor((j-1)/3)*24,wide-8,22,text,more and F.dim or ink(cell),fit(text,wide-8,14))
  end
  if #row.facts==0 then F.text(ui,x,y,w,22,T("fact.none"),F.dim,14) end
@@ -187,7 +190,7 @@ local function card(ui,e,x,y,w,flag,hot,full)
   local room=math.min((reading and 3 or 4)-(ahead and 1 or 0),#cells)
   for j=1,room do
    local more=j==room and #cells>room
-   line(162+j*17,more and T("view.more",#cells-room+1) or F.word(cells[j],13,w-12),more and F.dim or ink(cells[j]))
+   line(162+j*17,more and T("view.more",#cells-room+1) or cells[j].text,more and F.dim or ink(cells[j]))
   end
   if reading then line(179+room*17,reading) end
   if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
@@ -309,9 +312,10 @@ local function changes(row,room)
  local second=cells[2]
  if not second then return cells[1].text,ink(cells[1]) end
  local rest=#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or ""
- -- A long pair of speeds keeps only the new one where the room is small.
+ -- A long pair of speeds keeps only the new one where the room is small, a statistic its short word where the smallest
+ -- letters do not fit either.
  local text=second.small or second.text
- if room and second.brief and F.width(text..rest,12)>room then text=second.brief end
+ if room and second.brief and F.width(text..rest,second.small and 12 or 10)>room then text=second.brief end
  return cells[1].text,ink(cells[1]),"|cff"..ink(second):lower()..text.."|r"..rest
 end
 local names={talent="card.place",learn="card.study",place="card.go"}

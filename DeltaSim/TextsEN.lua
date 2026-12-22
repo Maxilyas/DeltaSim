@@ -53,6 +53,7 @@ local T={
  -- What the window and its commands say.
  ["ui.readLater"]="Your character can only be read out of combat.",
  ["ui.noClass"]="This class is not supported. Available classes   ·   %s",
+ ["ui.noData"]="The game refuses to open the item list of DeltaSim: nothing can be compared until the addon is updated.",
  ["ui.wornBack"]="Back to your equipped gear.",["ui.readRaid"]="Character read again, with full raid preparation.",
  ["ui.modeEP"]="Stat weights · EP",["ui.modeDPS"]="Combat simulation · DPS",["ui.profile"]="Active profile   ·   %s",
  ["ui.undone"]="Last change undone.",["ui.newSeed"]="A new series of fights is ready.",

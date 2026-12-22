@@ -12,6 +12,7 @@ local T={
  -- What the window and its commands say.
  ["ui.readLater"]="Lecture disponible hors combat.",
  ["ui.noClass"]="Classe non prise en charge. Modules disponibles   ·   %s",
+ ["ui.noData"]="Le jeu refuse d’ouvrir la liste d’objets de DeltaSim : rien ne peut être comparé avant une mise à jour de l’addon.",
  ["ui.wornBack"]="Équipement porté rétabli.",["ui.readRaid"]="Personnage relu et préparation de raid rétablie.",
  ["ui.modeEP"]="Mode équipement · EP",["ui.modeDPS"]="Simulation de combat · DPS",["ui.profile"]="Profil actif   ·   %s",
  ["ui.undone"]="Dernière modification annulée.",["ui.newSeed"]="Nouvelle série de combats prête.",

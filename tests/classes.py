@@ -690,8 +690,56 @@ S.roles.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS")
 ''',name="both, next session")
     print("A class with an engine and roles: fights for the roles it plays, statistics for the others and before 60 OK")
 
+# What a client may answer to a text of code: no such function, an error, nothing, or a text that does not run.
+REFUSALS={"missing":"loadstring=nil","forbidden":"loadstring=function() error('forbidden') end","empty":"loadstring=function() return nil,'refused' end",
+ "broken":"local real=loadstring;loadstring=function() return real('error(\\'x\\')') end"}
+def refused():
+    """The pieces are texts that the addon compiles (Armory.lua). A client that would refuse them gets one sentence, never a Lua error."""
+    vm=session("MAGE",27);vm.execute('begin();S.roles.choose("fire");mockEvent("PLAYER_LOGOUT")')
+    saved=vm.eval("serialize(DeltaSimDB)")
+    for token in (*KNOWN,*CLASSES):
+        for name,code in REFUSALS.items():
+            vm=display.session(token,first=True,level=27,saved=saved,after={"Classes.lua":code})
+            vm.execute(quests.QUEST+'''
+engineCalls=0;local run=DeltaSimEngine.Run;DeltaSimEngine.Run=function(...) engineCalls=engineCalls+1;return run(...) end
+local kept=serialize(DeltaSimDB.characters)
+mockBags[0]={mockItem(17068),mockItem(118),mockItem(720)};printed={}
+mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain(1000)
+local S=DeltaSim
+assert(#printed==1 and printed[1]:find("Le jeu refuse d’ouvrir la liste d’objets de DeltaSim",1,true),table.concat(printed," | "))
+assert(not S.class and not S.supported() and not S.live and not next(DeltaSimCatalog.items) and DeltaSimGear==nil)
+-- The game goes on: every event that the addon listens to, a tooltip, a roll, a reward, the menu.
+for _,e in ipairs({"BAG_UPDATE_DELAYED","BAG_NEW_ITEMS_UPDATED","PLAYER_EQUIPMENT_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED","UNIT_INVENTORY_CHANGED","ITEM_DATA_LOAD_RESULT",
+ "BANKFRAME_OPENED","BANK_TABS_CHANGED","PLAYER_ACCOUNT_BANK_TAB_SLOTS_CHANGED","BANKFRAME_CLOSED","LOOT_READY","LOOT_OPENED","GET_ITEM_INFO_RECEIVED","SKILL_LINES_CHANGED","MODIFIER_STATE_CHANGED",
+ "PLAYER_REGEN_DISABLED","UNIT_SPELLCAST_SUCCEEDED","ENCOUNTER_START","ENCOUNTER_END","PLAYER_REGEN_ENABLED","DAMAGE_METER_RESET","ZONE_CHANGED_NEW_AREA","PLAYER_TARGET_CHANGED","PLAYER_ENTERING_WORLD",
+ "QUEST_GREETING","QUEST_DETAIL","QUEST_PROGRESS","QUEST_COMPLETE","QUEST_ITEM_UPDATE","QUEST_DATA_LOAD_RESULT","QUEST_FINISHED","QUEST_TURNED_IN"}) do mockEvent(e,1,1) end
+mockLevel=28;mockEvent("PLAYER_LEVEL_UP",28)
+GameTooltip:hover(mockItem(17068));GameTooltip:Hide()
+mockStart(1,mockItem(17068),40);for i=1,30 do advance() end;mockEnd(1)
+local tip=GameTooltip;GameTooltip=setmetatable({},{__index=function() return function() end end})
+DeltaSim_OnAddonMenuEnter(nil,{});DeltaSim_OnAddonMenuLeave();GameTooltip=tip
+assert(#printed==1,"told more than once")
+-- Asked, from the menu or from the chat, it says the same thing again. Nothing is drawn and nothing is written.
+for _,button in ipairs({"LeftButton","RightButton"}) do printed={};DeltaSim_OnAddonMenu(nil,button);assert(#printed==1 and printed[1]:find("Le jeu refuse",1,true)) end
+for _,word in ipairs({"","sacs","role","points","run","atelier"}) do
+ printed={};SlashCmdList.DELTASIM(word)
+ for _,line in ipairs(printed) do assert(line:find("Le jeu refuse",1,true),word..": "..line) end
+ assert(#printed>=1,word)
+end
+mockEvent("PLAYER_LOGOUT")
+assert(not S.frame and engineCalls==0 and serialize(DeltaSimDB.characters)==kept)
+''',name="refused %s %s"%(token,name))
+    # One group of texts only, the one of the levels before 60: the pieces of the catalogue still answer.
+    vm=session("MAGE",27)
+    vm.execute('''
+local n=0;for _ in pairs(DeltaSimCatalog.items) do n=n+1 end
+loadstring=nil;DeltaSimArmory.extend();local m=0;for _ in pairs(DeltaSimCatalog.items) do m=m+1 end
+assert(n==m and n>2000 and not DeltaSimArmory.refused);start();dress(27);reread();assert(S.live and #S.loot.bags>0)
+''',name="refused late")
+    print("Pieces refused by the client: one sentence for the nine classes, no Lua error, the saved file untouched OK")
+
 if __name__=="__main__":
-    jobs=[(n,()) for n in ("roles","rules","proficiencies","talents","both")]+[("walk",(token,level)) for level in LEVELS for token in CLASSES]+[("known",(token,level)) for level in LEVELS[:-1] for token in KNOWN]
+    jobs=[(n,()) for n in ("roles","rules","proficiencies","talents","both","refused")]+[("walk",(token,level)) for level in LEVELS for token in CLASSES]+[("known",(token,level)) for level in LEVELS[:-1] for token in KNOWN]
     wanted=[a for a in sys.argv[1:] if not a.startswith('-') and not a.endswith('.zip')]
     if wanted:jobs=[j for j in jobs if j[0] in wanted or any(str(a) in wanted for a in j[1])]
     import parallel

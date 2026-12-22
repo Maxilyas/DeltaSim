@@ -11,9 +11,12 @@ local key=class and class.key or not DeltaSimClasses and "ROGUE" or nil
 local A={}
 DeltaSimArmory=A
 -- Required level, mail (3) or plate (4), and printed armor of each piece. Nil when the reference does not say.
-DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor={},{},{}
-db.items,db.enchants,db.suffixes,db.setNames,db.setSteps={},{},{},{},{}
-sources.items,sources.costs,sources.phase={},{},{}
+local function clear()
+ DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor={},{},{}
+ db.items,db.enchants,db.suffixes,db.setNames,db.setSteps={},{},{},{},{}
+ sources.items,sources.costs,sources.phase={},{},{}
+end
+clear()
 if not key then return end
 
 -- ---- what each engine reads. These three classes keep the numbers they always had, not one more: a new column would
@@ -39,12 +42,24 @@ end
 
 -- ---- pieces
 local open="local i,l,h,a,w,p,s=...\n"
-local function compile(rows,text) assert(loadstring(open..text,"Gear.lua"))(rows,DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor,sources.items,gear.places,gear.suffixes) end
+-- True when the text of a group of pieces was read. A client can lack loadstring, or refuse it: never an error here.
+local function compile(rows,text)
+ local ok,run=pcall(loadstring,open..text,"Gear.lua")
+ return ok and type(run)=="function" and pcall(run,rows,DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor,sources.items,gear.places,gear.suffixes)
+end
 local waiting={}
-for _,part in ipairs(gear.parts) do
+for _,part in ipairs(gear and gear.parts or {}) do
  if part[1]:find(key,1,true) then
-  if part.early then waiting[#waiting+1]=part[2] else compile(db.items,part[2]) end
+  if part.early then waiting[#waiting+1]=part[2] elseif not A.refused and not compile(db.items,part[2]) then A.refused=true end
  end
+end
+-- Without its pieces the class is put aside, as one that DeltaSim does not know, and the player is told why (UI.lua).
+if A.refused or not gear then
+ A.refused=true;clear();gear=nil
+ function A.extend() end
+ function A.shrink() end
+ if DeltaSimClasses then DeltaSimClasses.active=nil end
+ return
 end
 if kept then fit(db.items,kept) end
 -- Starting gear, white pieces and random greens. They join the catalogue when the character needs them (Facts.lua).
@@ -53,7 +68,7 @@ local early
 function A.extend()
  if early or not DeltaSimLeveling then return end
  early={}
- for _,text in ipairs(DeltaSimLeveling) do compile(early,text) end
+ for _,text in ipairs(DeltaSimLeveling) do if not compile(early,text) then break end end
  if low then fit(early,low,true) end
  for id,i in pairs(early) do db.items[id]=i end
  DeltaSimLeveling,gear=nil,nil

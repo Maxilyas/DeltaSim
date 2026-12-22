@@ -51,7 +51,7 @@ Chargement de tout l’addon dans le client de test, meilleur temps sur cinq, av
 
 Les fichiers Lua passent de 4,97 à 3,53 Mo, textes anglais compris. Avant, chaque classe sans module gardait pour rien le catalogue du Voleur. L’arrivée des pièces d’avant le niveau 60 se fait au premier chargement du personnage, en 7 à 17 ms.
 
-Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque classe. `Gear.lua` la garde donc en 61 textes, un par groupe de classes, et `Armory.lua` ne compile que ceux de la classe. Pour les trois premières classes, les tables obtenues sont identiques à celles d’avant, champ par champ.
+Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque classe. `Gear.lua` la garde donc en 61 textes, un par groupe de classes, et `Armory.lua` ne compile que ceux de la classe, avec `loadstring`, dont le client de Forever se sert aussi. S’il venait à le refuser, DeltaSim le dirait en une phrase et ne comparerait rien. Pour les trois premières classes, les tables obtenues sont identiques à celles d’avant, champ par champ.
 
 ## Ce qui s’écarte de la référence
 

@@ -551,7 +551,11 @@ function A.reset()
  if S.bags then S.bags.refresh() end
 end
 local function startSession()
- if not S.supported() then return end
+ if not S.supported() then
+  -- Nothing else would say that no comparison is coming.
+  if DeltaSimArmory.refused and not A.told then A.told=true;print("|cffffd100DeltaSim|r "..S.unable()) end
+  return
+ end
  A.started=true
  if enabled() then requestScan();A.collect() end
 end

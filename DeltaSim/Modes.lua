@@ -217,7 +217,7 @@ end
 -- The entry of the client's addon menu, beside the minimap, and the key of its bindings page
 -- (Blizzard_Minimap/Mainline/AddonCompartment.lua, Bindings.xml). Both open and close the window.
 function DeltaSim_OnAddonMenu(_,button)
- if not S.supported() then return end
+ if not S.supported() then notice(S.unable());return end
  if InCombatLockdown() or UnitAffectingCombat("player") then notice(T("menu.combat"));return end
  if button~="RightButton" then S.toggle();return end
  if not (S.frame and S.frame:IsShown()) then S.toggle() end

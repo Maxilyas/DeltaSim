@@ -172,12 +172,15 @@ end
 function RS.characterKey()
  return UnitGUID("player") or (UnitName("player").."-"..GetRealmName())
 end
+-- What stands in the way of every answer: pieces that the client will not open (Armory.lua), or another class.
+function RS.unable()
+ if DeltaSimArmory.refused then return RS.text("ui.noData") end
+ local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
+ return RS.text("ui.noClass",table.concat(names,", "))
+end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
- if not RS.supported() then
-  local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
-  say(RS.text("ui.noClass",table.concat(names,", ")));return false
- end
+ if not RS.supported() then say(RS.unable());return false end
  local saved=DeltaSimDB
  local key=RS.characterKey()
  saved.characters=saved.characters or {}
