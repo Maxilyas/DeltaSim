@@ -376,6 +376,7 @@ for _,name in ipairs(CHARACTERFRAME_SUBFRAMES) do
  local f=game("Frame",name,c);f:SetAllPoints(c);f:EnableMouse(true)
  if name~="PaperDollFrame" then st[f].shown=false end
 end
+local info=game("Frame","PaperDollLevelInfo",PaperDollFrame,220,20);info:SetPoint("CENTER",c.LeftPaneHost,"TOP",0,-20);info:SetFrameStrata("HIGH");info:SetFrameLevel(520)
 local items=game("Frame","PaperDollItemsFrame",PaperDollFrame);items:SetAllPoints(PaperDollFrame);items:SetFrameLevel(100)
 local set=game("Frame","GearManagerPopupFrame",PaperDollFrame,525,495);set:SetPoint("TOPLEFT",PaperDollFrame,"TOPRIGHT",0,5);set:SetFrameLevel(50);set:EnableMouse(true);st[set].shown=false
 local ids={Head=1,Neck=2,Shoulder=3,Shirt=4,Chest=5,Waist=6,Legs=7,Feet=8,Wrist=9,Hands=10,Finger0=11,Finger1=12,Trinket0=13,Trinket1=14,Back=15,MainHand=16,SecondaryHand=17,Ranged=18,Tabard=19}
@@ -451,7 +452,7 @@ function quest(on) secure=true;if on then ShowUIPanel(QuestFrame) else HideUIPan
 function stats(on) inside=inside+1;if (not c.rightPaneCollapsed)~=on then c.ToggleRightPane() end;inside=inside-1 end
 function move(x,y) inside=inside+1;c:ClearAllPoints();c:SetPoint("TOPLEFT",UIParent,"TOPLEFT",x,-y);inside=inside-1 end
 function tabs(on) inside=inside+1;c.ModeTabs:SetShown(on);inside=inside-1 end
-function pets(on) inside=inside+1;items:SetShown(not on);inside=inside-1 end
+function pets(on) inside=inside+1;items:SetShown(not on);info:SetShown(not on);inside=inside-1 end
 function sets(on) inside=inside+1;GearManagerPopupFrame:SetShown(on);inside=inside-1 end
 -- An action bar on the right of the screen, in the same strata as the windows.
 MultiBarRight=game("Frame","MultiBarRight",UIParent,40,420);inside=inside+1;MultiBarRight:SetPoint("RIGHT",UIParent,"RIGHT",-40,0);MultiBarRight:SetFrameLevel(30);MultiBarRight:EnableMouse(true);inside=inside-1
@@ -529,6 +530,8 @@ function sign(slot)
 end
 function visibleSigns() local n=0;for _,slot in ipairs(DeltaSimProfiles.slots) do local b=sign(slot);if b and b:IsVisible() then n=n+1 end end;return n end
 function badge() for _,c in ipairs(mockState[CharacterFrame].children) do if c.deltaSimButton then return c end end end
+-- What the worn equipment is worth, under the line of the game that gives the level.
+function tag() for _,c in ipairs(PaperDollLevelInfo and mockState[PaperDollLevelInfo].children or {}) do if c.deltaSimButton then return c end end end
 function apart(a,b) local l,r,d,t=mockRect(a);local x,y,z,w=mockRect(b);return r<=x+1e-6 or y<=l+1e-6 or t<=z+1e-6 or w<=d+1e-6 end
 -- Inside the screen, and never over the character window, its tabs or our button.
 function placed(what)
@@ -923,7 +926,69 @@ if S.dockSlots then
  end
 end
 ''')
-    print("17 slots: left to DeltaSim, right to the game, held keys, cursor, poison, hammer and drag OK")
+    run(vm,'''
+-- A piece on trial hides the worn one: the right button is ours there, and the game's again once it is gone.
+local _,f=sign(17);local x,y=middle(f);local uses,n=#used,#clicks
+signs(function(t) t[17].tried={id=17068,quality=4} end);n=#clicks
+tap(x,y,"RightButton");assert(#used==uses and #clicks==n+1 and clicks[#clicks][1]==17 and clicks[#clicks][2]=="RightButton")
+signs();n=#clicks;tap(x,y,"RightButton");assert(#used==uses+1 and #clicks==n)
+-- The same with the pages of the addon: a slot left empty says so on the character, and gets its piece back.
+given=nil;S.dockSlots=nil;local M,W=DeltaSimProfiles,S.workshop
+W.change(function(z) local ok,err=M.equip(z,17,nil);if not ok then return err end end);S.Draw();settle()
+local b=sign(17);assert(b.word:IsShown() and not S.sheet.gear[17] and S.live.gear[17])
+tap(x,y,"RightButton");settle();assert(S.sheet.gear[17]==S.live.gear[17] and not W.trying() and not sign(17).word:IsShown() and #used==uses+1)
+''')
+    print("17 slots: left to DeltaSim, right to the game or back from a trial, held keys, cursor, poison, hammer and drag OK")
+
+def worth():
+    """What the worn equipment is worth, under the level of the character: only with a number, clear of the slots, gone with its page."""
+    vm=client()
+    run(vm,'''
+local S,given=DeltaSim
+S.worth=function() return given end
+player();assert(not tag(),"a frame before the first number");player()
+given={dps=923.6,margin=1.24,n=200,fight="Raid"}
+player();local b=assert(tag());assert(b:IsVisible() and b.word.text=="924 DPS   ·   Raid",b.word.text)
+-- Under the line of the game, inside the window, on no slot and no button.
+local l,r,d,t=mockRect(b);local a,c,e,g=mockRect(PaperDollLevelInfo);local wl,wr=mockRect(CharacterFrame)
+assert(t<=e+1.001 and math.abs((l+r)/2-(a+c)/2)<.01 and l>wl and r<wr)
+for _,slot in ipairs(DeltaSimProfiles.slots) do local _,f=sign(slot);assert(apart(b,f),slot) end
+assert(apart(b,CharacterFrame.RightPaneToggleButton) and apart(b,CharacterFrame.CloseButton))
+point(middle(b));assert(GameTooltip:body():find("± 1,2",1,true) and GameTooltip:body():find("200 combats",1,true),GameTooltip:body());point(5,5)
+-- Not settled yet: it looks like it.
+given={dps=1204,n=24,rough=true};S.dock.tag();assert(b.word.text=="≈ 1 204 DPS",b.word.text)
+-- The page of the pet, another page, no number any more, the choice of the player.
+pets(true);assert(not b:IsVisible());pets(false);assert(b:IsVisible())
+given=nil;S.dock.tag();assert(not b:IsVisible());given={dps=900};S.dock.tag();assert(b:IsVisible())
+DeltaSimDB.sheetWorth=false;S.dock.tag();assert(not b:IsVisible());DeltaSimDB.sheetWorth=nil;S.dock.tag();assert(b:IsVisible())
+''')
+    run(vm,'''
+local S=DeltaSim
+local x,y=middle(tag());if not (S.frame and S.frame:IsShown()) then tap(x,y,"LeftButton");settle() end
+assert(S.frame:IsShown() and S.dock.active())
+''')
+    # The real number: the last total of the worn equipment, there at once after a login, silent for another one.
+    vm=client()
+    run(vm,'''
+local S=DeltaSim
+DeltaSimDB.iterations=60
+player();assert(not tag());player()
+dsim();settle();mockDrain(60000);assert(S.results.dps and not S.results.preview)
+local b=assert(tag());local dps=S.results.dps
+assert(b:IsVisible() and b.word.text:find(S.whole(dps).." DPS",1,true),b.word.text)
+-- A trial does not change it: it is about what is worn.
+S.workshop.change(function(z) local ok,err=DeltaSimProfiles.equip(z,17,nil);if not ok then return err end end);settle();mockDrain(60000)
+assert(S.results.gain and S.results.dps~=dps and S.worth().dps==dps and b.word.text:find(S.whole(dps).." DPS",1,true))
+S.workshop.reset();settle();mockDrain(60000)
+-- Another fight has its own number, another outfit has none yet.
+S.context.apply("solo");assert(not S.worth());S.dock.tag();assert(not b:IsVisible())
+S.simulate(false,true,true);mockDrain(60000);assert(S.worth().fight=="Solo" and b:IsVisible())
+S.live.gear[13]=nil;assert(not S.worth());S.frame:Hide()
+''')
+    # In combat nothing is created, and a missing line of the game changes nothing.
+    vm=client();run(vm,'DeltaSim.worth=function() return {dps=900} end;mockCombat=true;player();assert(#mockState[PaperDollLevelInfo].children==0);player();mockCombat=false;player();assert(#mockState[PaperDollLevelInfo].children==1)')
+    vm=client();run(vm,'DeltaSim.worth=function() return {dps=900} end;PaperDollLevelInfo=nil;player();assert(badge() and not DeltaSim.dockError);dsim();assert(DeltaSim.dock.active())')
+    print("Worth: under the level, with a number only, away with its page, a click opens DeltaSim OK")
 
 def reading():
     """A number that settles under a mouse that does not move: the client sends no OnEnter, the tooltip stays and follows."""
@@ -1117,6 +1182,7 @@ def picture(name="fiche",size=(1707,960),before=""):
 DeltaSimDB.tour=nil;DeltaSimDB.lootAuto=true;DeltaSimDB.duration=15
 mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(12590),mockItem(15063)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
 dsim();mockDrain(60000);S.Draw()
+if not S.worth or not S.worth() then S.worth=function() return {dps=S.results.dps,margin=1,n=200,fight=S.text("context.raid")} end end;S.dock.tag()
 C_Item=C_Item or {};C_Item.GetItemQualityColor=function(q) return unpack(({[3]={0,.44,.87},[4]={.64,.21,.93}})[q]) end
 signs(function(t)
  for _,v in pairs(t) do v.dim=true end
@@ -1167,6 +1233,7 @@ placed("picture")
                     tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,tuple(round(c*255) for c in z.tint.values())))
             img.paste(tex,at,tex)
     ours(g.badge())
+    l,t,r,b=rect(g.PaperDollLevelInfo);p.text(((l+r)/2,(t+b)/2),"Niveau 60 Voleur",font=face(13),anchor="mm",fill="#FFD21A");ours(g.tag())
     for slot in s.dockSlots:
         v=s.dockSlots[slot];sign=g.sign(slot);ours(sign[0] if isinstance(sign,tuple) else sign,v.tried and v.tried.id)
     img.save("apercus/"+name+".png")
@@ -1174,5 +1241,5 @@ placed("picture")
 
 if __name__=="__main__":
     import parallel
-    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","reading","drawing","fighting","drawings","beside","relog","picture")])
+    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","worth","reading","drawing","fighting","drawings","beside","relog","picture")])
     print("Character window OK")

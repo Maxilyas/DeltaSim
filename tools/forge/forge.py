@@ -44,6 +44,10 @@ piece('map_edge',48,48,edge(0,0,48,48,2,'#0A0908')+edge(2,2,44,44,2,'#A08A55')+e
 piece('gloss',16,16,box(0,0,16,16,'url(#g)'),fade('g',(0,'#FFFFFF'),(.35,'#E6E6E6'),(1,'#A9A9A9')))
 piece('disc',48,48,'<circle cx="24" cy="24" r="21" fill="#fff"/>')
 piece('ring',48,48,'<circle cx="24" cy="24" r="22.8" fill="none" stroke="#000" stroke-width="2.2" opacity=".9"/><circle cx="24" cy="24" r="20.4" fill="none" stroke="#fff" stroke-width="3.6"/>')
+# A round picture: the icon is square, the ring is wide enough to hide its corners.
+piece('medal',64,64,'<path fill-rule="evenodd" fill="#16120E" d="M32,1A31,31 0 1 1 31.990,1ZM32,11A21,21 0 1 0 32.010,11Z"/><circle cx="32" cy="32" r="27.400" fill="none" stroke="url(#z)" stroke-width="4.400"/><circle cx="32" cy="32" r="30.300" fill="none" stroke="#0A0908" stroke-width="1.600"/><circle cx="32" cy="32" r="24.700" fill="none" stroke="#0A0908" stroke-width="1"/><circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>',fade('z',(0,'#FFFFFF'),(.5,'#D8D8D8'),(1,'#8E8E8E')))
+# One step back, where the word has no room.
+piece('undo',24,24,'<path d="M8,9.500H15A5.200,5.200 0 0 1 15,19.900H8" fill="none" stroke="#fff" stroke-width="2.800"/><path d="M10.500,3.500L3.500,9.500L10.500,15.500Z" fill="#fff"/>')
 piece('halo',72,72,'<circle cx="36" cy="38" r="22" fill="#fff" filter="url(#b6)"/>')
 piece('dot',12,12,'<circle cx="6" cy="6" r="4.6" fill="#fff"/>')
 piece('wedge',64,32,'<path d="M0,32L64,0V32Z" fill="#fff"/>')

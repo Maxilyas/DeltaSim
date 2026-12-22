@@ -193,9 +193,23 @@ end
 -- The material of the windows, from the shadow under the stone to the signs on top.
 -- Icons sit between skin5 and skin6, texts above everything.
 local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",1},skin7={"ARTWORK",5}}
+-- A piece carried by the cursor and dropped on the main window, or clicked there: DeltaSim answers, the game keeps it.
+local function dropped()
+ if not GetCursorInfo or not ClearCursor or not S.frame:IsShown() then return false end
+ local kind,id,link=GetCursorInfo()
+ if kind~="item" or not S.live then return false end
+ ClearCursor();closeTip()
+ S.loot.drop(type(link)=="string" and link or "item:"..tostring(id));S.Draw()
+ return true
+end
 local function create(k,f)
  if skins[k] then return f:CreateTexture(nil,skins[k][1],nil,skins[k][2]) end
- if k=="model" then return newModel(f) end
+ if k=="model" then
+  -- The natural place to put a piece on: the character itself.
+  local m=newModel(f)
+  if m==doll then m:SetScript("OnReceiveDrag",dropped) end
+  return m
+ end
  if k=="edge" then return f:CreateTexture(nil,"BORDER",nil,3) end
  if k=="decal" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
  if k=="art" then return f:CreateTexture(nil,"BORDER") end
@@ -235,12 +249,14 @@ local function create(k,f)
    local _,link=C_Item.GetItemInfo(self.itemID)
    if (self.link or link) and HandleModifiedItemClick(self.link or link) then return end
   end
+  if f==S.frame and dropped() then return end
   local fn=self.pressed or self.action
   self.pressed=nil
   for _,e in ipairs(pools.input or {}) do if e:HasFocus() then e:ClearFocus() end end
   closeTip()
   if fn then fn(button);S.Draw() end
  end)
+ if f==S.frame then b:SetScript("OnReceiveDrag",dropped) end
  return b
 end
 -- The same clickable area, tooltip included, on another frame than our windows (Dock.lua).
@@ -347,6 +363,7 @@ function S.open()
   f:SetClampedToScreen(true);f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart",function(self) if not S.dock.active() then self.moved=true;self:StartMoving() end end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
+  f:SetScript("OnReceiveDrag",dropped);f:SetScript("OnMouseUp",dropped)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
   -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
   f:SetScript("OnHide",function(self) closeTip();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)

@@ -94,6 +94,9 @@ function calm() S.Draw();mockDrain(400000);S.Draw() end
 E.navigate(1);calm()''')
     show(vm,"equipement")
     vm.execute("E.pickSlot(3);search();calm()");show(vm,"emplacement")
+    # On trial from that page, a second one on the other finger, then everything back.
+    vm.execute("S.essentialModel().action.run();mockFinish();W.change(function(z) DeltaSimProfiles.equip(z,12,18821) end);mockFinish();calm()");show(vm,"essai")
+    vm.execute("W.reset();mockFinish();calm()")
     vm.execute("E.navigate(2);search();calm()");show(vm,"objectifs")
     vm.execute("E.all=true;calm()");show(vm,"objectifs-pieces")
     vm.execute("E.navigate(3);calm()");show(vm,"combat")
@@ -256,7 +259,7 @@ def run(names=()):
         jobs+=[("of_class",(token,level)) for token in chosen for level in [int(n) for n in names if n.isdigit()] or classes.LEVELS]
     parallel.run("pictures",jobs)
 # The pictures of the guide: their name in docs/media and the width they are kept at.
-MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
+MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}

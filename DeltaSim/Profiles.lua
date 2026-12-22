@@ -171,7 +171,7 @@ end
 function M.prepareRaid(b,enabled,overrides)
  M.raidMode(b,enabled)
  b.autoRaid=enabled
- b.poisons={}
+ b.poisons={};b.kept=nil
  if enabled then
   b.poisons.mh=M.copy(overrides and overrides.poisonMH)
   b.poisons.oh=M.copy(overrides and overrides.poisonOH)
@@ -194,6 +194,29 @@ function M.canEquip(gear,s,id)
  end
  return true
 end
+-- The poison and the stone of a hand leave with a weapon that cannot take them, and wait in the sheet for one that can:
+-- a trial never spoils the preparation. bare remembers that a hand had no poison by choice. True when there is nothing
+-- left to prepare.
+function M.hold(b,s)
+ local h=s==16 and "mh" or "oh"
+ local i=db.items[b.gear[s]]
+ local k=M.copy(b.kept and b.kept[s] or {})
+ local armed=i and subclasses[i.wt] and true or false
+ local done=not armed
+ if DeltaSimClasses.active.key=="ROGUE" then
+  if not armed and not k.bare then k.bare,k.poison,b.poisons[h]=true,b.poisons[h],nil
+  elseif armed and k.bare then b.poisons[h],k.bare,k.poison,done=k.poison,nil,nil,true end
+ end
+ local stone=b.stones[s]
+ if stone and not M.stoneFits(i,db.consumes[stone]) then k.stone,b.stones[s]=stone,nil
+ elseif not stone and k.stone and M.stoneFits(i,db.consumes[k.stone]) then b.stones[s],k.stone=k.stone,nil
+ elseif stone then k.stone=nil end
+ if next(k) or b.kept then
+  b.kept=M.copy(b.kept or {});b.kept[s]=next(k) and k or nil
+  if not next(b.kept) then b.kept=nil end
+ end
+ return done
+end
 function M.equip(b,s,id)
  local ok,reason=M.canEquip(b.gear,s,id)
  if not ok then return false,reason end
@@ -202,12 +225,7 @@ function M.equip(b,s,id)
  local newSlot=not prior or not subclasses[prior.wt]
  b.gear[s]=id; b.suffix[s]=nil
  if not M.enchant(b,s) then b.ench[s]=nil end
- if not M.stoneFits(i,db.consumes[b.stones[s]]) then b.stones[s]=nil end
- if s==16 or s==17 then
-  local h=s==16 and "mh" or "oh"
-  if not i or not subclasses[i.wt] then b.poisons[h]=nil
-  elseif newSlot and b.autoRaid then M.prepareHand(b,s) end
- end
+ if (s==16 or s==17) and not M.hold(b,s) and newSlot and b.autoRaid then M.prepareHand(b,s) end
  return true
 end
 function M.points(t,tree)

@@ -15,7 +15,7 @@ local parts={"Head","Neck","Shoulder",nil,"Chest","Waist","Legs","Feet","Wrist",
 -- active: our window hangs. held: it was moved and must be given back its own place. asked: this page
 -- has had its try. lost: it would hang with more room. broken: an error closed this road until the next login.
 local active,held,asked,lost,broken=false,false,false,false,false
-local told,opened,seen,aside,slots,badge,eye,ears,keys
+local told,opened,seen,aside,slots,badge,worth,eye,ears,keys
 local home,over={},{}
 local show
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -153,7 +153,8 @@ local function overlay(slot)
  b:RegisterForDrag("LeftButton")
  b:SetScript("OnDragStart",function() if slots and not slots[slot].tried then aside=slot;show() end end)
  -- The right button uses the piece, as always. Refused in combat, where nothing is created.
- if b.SetPassThroughButtons and pcall(b.SetPassThroughButtons,b,"RightButton") then b:RegisterForClicks("LeftButtonUp") end
+ if b.SetPassThroughButtons then b.passes=pcall(b.SetPassThroughButtons,b,"RightButton") end
+ if b.passes then b:RegisterForClicks("LeftButtonUp") end
  -- The stick of a gamepad must not stop on both.
  if SmartNavigation_MarkFrameIgnored then pcall(SmartNavigation_MarkFrameIgnored,b) end
  return b
@@ -171,6 +172,9 @@ local function dress()
    local try=v.tried
    local gold=v.selected or v.lit
    local p=v.mark and DeltaSimNative["mark_"..v.mark]
+   -- A piece on trial hides the worn one: there, the right button brings the worn one back.
+   if b.passes and try then b.passes=false;pcall(b.SetPassThroughButtons,b);b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+   elseif b.passes==false and not try and pcall(b.SetPassThroughButtons,b,"RightButton") then b.passes=true;b:RegisterForClicks("LeftButtonUp") end
    b.icon:SetShown(try and true or false);b.plate:SetShown(try and true or false);b.word:SetShown(try and true or false)
    b.rim:SetShown(try and try.id and true or false)
    if try and try.id then
@@ -298,7 +302,58 @@ local function sign()
  end
  K.foot(badge,c,420)
 end
+-- What the worn equipment is worth in the chosen fight, under the level of the character. It hangs from the line of the
+-- game, and leaves with it when the page of the pet takes its place. Nothing below level 60, nor without a number.
+local function tag()
+ local host=PaperDollLevelInfo
+ local v=host and DeltaSimDB and DeltaSimDB.sheetWorth~=false and S.worth and S.worth() or nil
+ if not worth then
+  if not v or combat() or not S.supported() then return end
+  worth=S.area(host)
+  worth:SetSize(100,18);worth:SetPoint("TOP",host,"BOTTOM",0,1);worth:RegisterForClicks("LeftButtonUp")
+  worth.back=piece(worth,"plate",0,100,18)
+  local z=worth:CreateTexture(nil,"ARTWORK",nil,1)
+  z:SetTexture(ART.."mark.tga");z:SetVertexColor(1,.82,.10);z:SetSize(12,12);z:SetPoint("LEFT",worth,"LEFT",7,0)
+  worth.word=worth:CreateFontString(nil,"OVERLAY")
+  worth.word:SetFont(STANDARD_TEXT_FONT,12,"");worth.word:SetPoint("LEFT",worth,"LEFT",20,0);worth.word:SetPoint("RIGHT",worth,"RIGHT",-6,0);worth.word:SetJustifyH("CENTER")
+  worth.action=function() SlashCmdList.DELTASIM("") end
+ end
+ worth:SetShown(v and true or false)
+ if not v then return end
+ local text=(v.rough and "≈ " or "")..S.whole(v.dps).." DPS"..(v.fight and "   ·   "..v.fight or "")
+ local wide=math.ceil(S.native.width(text,12))+30
+ worth:SetSize(wide,18);worth.back:SetSize(wide,18)
+ worth.word:SetText(text)
+ if v.rough then worth.word:SetTextColor(.72,.68,.61) else worth.word:SetTextColor(1,1,1) end
+ worth.tip=T("dock.worth")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
+ worth.nativeTip=worth.tip
+end
+-- Nothing is made before the player opens the character window.
+function K.tag()
+ if not CharacterFrame or not CharacterFrame:IsShown() then return end
+ local ok,err=pcall(tag)
+ if not ok then S.dockError=err;if worth then worth:Hide() end end
+end
+-- The last total of the worn equipment stays with the character: it is there at once after a login, as long as the
+-- equipment, the talents and the fight are the same.
+local worn={"gear","ench","suffix","talents"}
+function K.keep(r)
+ if S.ep or not S.state or not S.live or S.live.level~=60 then return end
+ local real,c=S.workshop.real(),S.context.current()
+ local w={dps=r.dps,margin=1.96*r.stdev/math.sqrt(r.iterations),n=r.iterations,fight=c and c.key,build=S.auto.build}
+ for _,key in ipairs(worn) do w[key]=M.copy(real[key]) end
+ S.state.worth=w
+ K.tag()
+end
+function S.worth()
+ local w,c=S.state and S.state.worth,S.live and S.engine and not S.ep and S.live.level==60 and not S.stale and S.context.current()
+ if not w or not c or w.fight~=c.key or w.build~=S.auto.build then return end
+ local real=S.workshop.real()
+ for _,key in ipairs(worn) do if not S.same(w[key],real[key]) then return end end
+ return {dps=w.dps,margin=w.margin,n=w.n,fight=T(c.key=="custom" and "context.own" or "context."..c.key)}
+end
 local function shown()
+ K.tag()
  local ok,err=pcall(sign)
  if ok then return end
  S.dockError=err

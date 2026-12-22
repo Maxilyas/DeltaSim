@@ -128,6 +128,33 @@ E.enter(1);E.setSource(3);assert(not S.essentialModel().together);E.setSource(1)
     display.checked_layout(vm,"together")
     print("Together: from several better pieces to the best outfit of the bags in one click OK")
 
+def drop():
+    """A piece carried by the mouse to the window: its answer, in the list of its bag when it comes from there, on trial in the workshop."""
+    vm=display.session(first=True)
+    vm.execute(SETUP+'''
+local T,W,f=S.texts,S.workshop,S.frame
+local cursor,back=nil,0
+function GetCursorInfo() if cursor then return "item",cursor,mockItem(cursor) end end
+function ClearCursor() cursor=nil;back=back+1 end
+local worn=M.copy(S.live.gear)
+E.navigate(4);S.Draw();cursor=17068;f.scripts.OnReceiveDrag(f);mockDrain(60000)
+local v=S.essentialModel();assert(back==1 and v.page==1 and v.source==1 and v.selected.id==17068 and v.selected.focus.delta)
+-- Picked up, then clicked on a button: the button does nothing.
+E.navigate(1);S.Draw();for _,item in ipairs(L.bags) do assert(item.id~=13965) end;cursor=13965
+local loot;for _,b in ipairs(mockFrames) do if b.deltaSimButton and b.shown and b.tip==T["items.sourceTip2"] then loot=b end end
+loot.scripts.OnMouseDown(loot,"LeftButton");loot.scripts.OnClick(loot,"LeftButton");mockDrain(60000)
+v=S.essentialModel();assert(back==2 and v.source==2 and v.selected.id==13965 and v.selected.focus.delta and not S.busy)
+-- In the room of the pieces it goes on trial, in the place being looked at when it fits there.
+E.lab("pieces",12);S.Draw();cursor=18821;f.scripts.OnMouseUp(f,"LeftButton");mockDrain(60000)
+assert(back==3 and E.page==5 and S.sheet.gear[12]==18821 and #S.essentialModel().trial.items==1 and S.same(S.live.gear,worn))
+E.lab("pieces",5);cursor=17068;f.scripts.OnReceiveDrag(f);mockDrain(60000);assert(W.slot()==16 and S.sheet.gear[16]==17068)
+press(T["home.restore"]);mockDrain(60000);assert(not W.trying())
+-- Something that nobody wears, or that is not an item: one line, or nothing at all.
+cursor=118;f.scripts.OnReceiveDrag(f);assert(back==5 and S.message==T["error.link"])
+function GetCursorInfo() return "money",12 end;f.scripts.OnReceiveDrag(f);f.scripts.OnMouseUp(f,"LeftButton");assert(back==5)
+''')
+    print("Drop: from the bags, on a button, in the workshop, not a piece OK")
+
 def small_screen():
     """The native tooltips of both pieces, at a reduced scale, beside a real pooled click region."""
     vm=display.session(first=True)
@@ -177,5 +204,5 @@ for _,cmd in ipairs({"atelier","boss","combat","reglages","sacs"}) do SlashCmdLi
 
 if __name__=="__main__":
     import parallel
-    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("small_screen",())])
+    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("drop",()),("small_screen",())])
     print("Main window against its numbers OK")

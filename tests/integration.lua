@@ -7,7 +7,7 @@ assert(a.ap==1265 and a.agility==551)
 assert(a.poisons.mh.kind=="DP" and a.poisons.oh.kind=="IP")
 assert(a.stones[16]==18262 and a.stones[17]==18262 and a.buffs.windfuryTotem)
 assert(a.equipment[16]==S.live.gear[16])
-assert(not W.trying() and not seen(T["bar.trial"]))
+assert(not W.trying() and not seen(T["bar.trying"]))
 for _,q in ipairs({{"goals",2},{"fight",3},{"work",5},{"settings",4},{"gear",1},{"work",5}}) do press(T["tab."..q[1]]);assert(A.page==q[2] and not S.lastDrawError) end
 for _,room in ipairs({"sets","target","prep","talents","pieces"}) do press(T["room."..room]);assert(W.room==room and not S.lastDrawError) end
 -- An outfit kept under a name comes back whole, and what the character wears never moves.

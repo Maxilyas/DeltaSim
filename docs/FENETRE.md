@@ -15,9 +15,29 @@ Refaite en 0.24.0. Une seule fenêtre remplace la fenêtre principale du [Sanctu
 | Atelier | Et si je changeais ceci ? | `Workshop.lua`, [les cinq salles](ATELIER.md) |
 | Réglages | Quand et comment être prévenu ? | `Essential.lua` |
 
+**La rangée des emplacements** surmonte la page Équipement et celle d’un emplacement : ce que porte chacun, et le plus grand gain connu parmi les affaires du joueur et ce qui est à sa portée (`G.top`). En couleur, il est établi. Personne n’a à deviner que le personnage se clique. Sur la page d’un emplacement, la pièce du joueur se tient à zéro, à gauche : tout lui est comparé.
+
+**Une pièce tenue par la souris** se dépose n’importe où sur la fenêtre (`L.drop`). Elle reçoit sa réponse, ou va à l’essai dans la salle Pièces. Le curseur est vidé : la pièce n’a jamais quitté son sac.
+
 La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements du jeu répondent alors à la place du mannequin. Sans cadre du personnage, sans place à l’écran ou en cas d’erreur, elle s’ouvre seule, avec son mannequin, et se déplace. Quand le personnage montre une autre page, réputation ou monnaies, elle s’ouvre seule aussi, et s’accroche dès que l’équipement revient.
 
 `Dock.lua` ouvre la fenêtre du personnage par `ShowUIPanel`, jamais par `ToggleCharacter` : appelée par un addon, cette fonction laisse une marque que le jeu relit au moment de toucher la barre de vie, dont la valeur est cachée aux addons. Il s’arrêterait alors sur une erreur, à l’ouverture puis à chaque changement de vie.
+
+### Sous le niveau du personnage
+
+Au niveau 60, pour une classe qui combat, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
+
+## Ce qui est à l’essai
+
+![La barre dorée](media/essai.jpg)
+
+Premier retour sur la 0.26.0 : le joueur ne savait plus comment revenir à son équipement. Dès que la fiche diffère du personnage (`W.trying`), la barre du bas change donc de couleur sur les cinq pages (`E.trial`, `trial` dans `Expedition.lua`).
+
+- Le total et l’écart, puis une image par changement : un clic ne retire que lui.
+- « Reprendre ma tenue » retire tout (`W.reset`). Pour des talents seuls : « Reprendre mes talents ».
+- « Essayer » devient « Remettre la mienne » tant que cette pièce est à l’essai.
+- Sur le personnage, l’emplacement essayé ou vidé porte « essai », et le clic droit remet la pièce (`W.back`). Partout ailleurs, le clic droit reste celui du jeu.
+- Une arme à deux mains emmène l’autre main, un anneau unique qui a changé de doigt emmène l’autre doigt (`W.mine`).
 
 ## Règles d’écriture
 
@@ -72,10 +92,11 @@ La troisième vue de la page Combat. Une marche par tenue portée : le total à 
 | `fight`, `real`, `past` | Page 3 : simulation, vrais combats ou progression. `E.face` passe de l’une à l’autre et arrête le travail de celle qui s’en va |
 | `back`, `more` | Les boutons de part et d’autre du titre |
 | `settings` | Page 4 : `switch`, `choice` ou `note`, une par ligne |
-| `marks[slot]` | Ce que montre chaque emplacement du personnage, et l’effet d’un clic |
+| `marks[slot]` | Ce que montre chaque emplacement du personnage et de la rangée, le gain possible (`best`), et l’effet d’un clic |
 | `value`, `gain`, `contexts` | La barre du bas : total, écart avec la vraie tenue, combat choisi |
+| `trial` | La barre dorée : `items`, un par changement avec son retour, `label` et `run` pour tout reprendre |
 
-`Native.lua` donne les briques : `window`, `well`, `button`, `tab`, `slot`, `check`, `gauge`, `mark`, `input`, `scroll`, `help`. Un cadre est coupé en neuf pour changer de taille sans déformer ses coins. Les couches vont de `skin1`, la pierre, à `skin7`, au-dessus des icônes.
+`Native.lua` donne les briques : `window`, `well`, `button`, `tab`, `slot`, `check`, `gauge`, `mark`, `input`, `scroll`, `help`. `medal` met une icône dans un anneau de bronze. Un cadre est coupé en neuf pour changer de taille sans déformer ses coins. Les couches vont de `skin1`, la pierre, à `skin7`, au-dessus des icônes.
 
 **Largeur des textes.** Les lettres du jeu sont jusqu’à 16 % plus larges que celles des aperçus, d’après une capture du joueur. `F.width` compte cette marge, `F.fit` coupe avec « … », `F.lay` coupe sur plusieurs lignes. Les aperçus stricts refusent un texte qui déborde. Un signe comme « : » reste avec le mot qui le précède.
 
@@ -104,16 +125,18 @@ Le français pour un client français, l’anglais pour tous les autres, ou le c
 
 | Texture | Contenu |
 | --- | --- |
-| `native.tga` | Cadres, boutons, onglets, signes, pastilles, paysages. Plan dans `NativeAtlas.lua` |
+| `native.tga` | Cadres, boutons, onglets, signes, pastilles, anneau, paysages. Plan dans `NativeAtlas.lua` |
 | `native_stone.tga` | La pierre du fond, qui se répète |
 | `native_relief.tga` | La carte de la page Objectifs |
 | `native_hero.tga` | La silhouette, quand le client ne fournit pas de modèle |
+
+**Les images des lieux et des cibles** (`Emblems.lua`) sont des icônes du jeu : la tête d’Onyxia, le scarabée d’Ahn’Qiraj, une épée du Refuge des Saisons. Chacune figure dans la base de WoWSims Forever, donc dans le client (`tests/data_check.py`). Les aperçus hors du jeu dessinent un symbole à la place.
 
 Un nouveau fichier de texture demande un redémarrage complet de WoW. Un simple `/reload` ne suffit pas.
 
 ## Première ouverture
 
-Une nouvelle installation voit une visite de cinq étapes (`Tour.lua`), chacune sur la vraie page. Les réglages permettent de la revoir. Une ancienne sauvegarde reçoit une ligne dans le chat, une seule fois, et garde sa fiche, ses tenues et ses favoris.
+Une nouvelle installation voit une visite de cinq étapes (`Tour.lua`), chacune sur la vraie page : les emplacements, la réponse, essayer et revenir, les lieux, le combat. La bulle ne couvre jamais ce dont elle parle. Les réglages permettent de la revoir. Une ancienne sauvegarde reçoit une ligne dans le chat, une seule fois, et garde sa fiche, ses tenues et ses favoris.
 
 ## Pour les autres addons
 
@@ -129,9 +152,9 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 
 ## Vérifications
 
-- `tests/essential.py` : mots et nombres de la page 1, page vide, visite guidée, petit écran.
+- `tests/essential.py` : mots et nombres de la page 1, page vide, pièce déposée, visite guidée, petit écran.
 - `tests/display.py`, `tests/progression.py` : navigation, réglages, anciennes sauvegardes, niveaux 1 à 60.
-- `tests/dock.py` : accrochage, refus, combat, touches, retour à la fenêtre libre.
+- `tests/dock.py` : accrochage, refus, combat, touches, clic droit sur un essai, DPS sous le niveau, retour à la fenêtre libre.
 - `tests/explain.py`, `tests/names.py`, `tests/api.py` : explications, noms du client, table publique.
 - `tests/social.py` : la tenue d’un autre joueur, les phrases pour la discussion, la progression et ses sauvegardes.
 - `tests/english.py` : clés et formats des deux langues, choix de la langue, commandes, et une marche dans toutes les vues en anglais, sans mot français ni texte qui déborde.

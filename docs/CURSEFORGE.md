@@ -7,9 +7,9 @@
 | Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF anglais](media/en/deltasim.gif), [GIF français](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
-| Archive | `DeltaSim-0.26.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.26.1.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.26.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.26.1 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -47,6 +47,15 @@ Type **`/dsim`** out of combat, or use the addon menu beside the minimap. Everyt
 Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. Tout est calculé sur ton ordinateur. DeltaSim ne modifie jamais ton personnage.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
+
+## Changelog · 0.26.1
+
+- Try an item and come back: while something is on trial, the bar at the bottom turns gold on every page, with one picture for each trial and “Back to my gear”.
+- All your slots in one row, with what each one can gain. Your own item is the zero line of every comparison.
+- Drop an item from your bags on the window: DeltaSim tells you what it is worth.
+- Your DPS under your level, on the character sheet.
+- Pictures for raids, dungeons, targets and the stages of the map.
+- Fixed: emptying a hand, then going back to your gear, lost its poison and its sharpening stone.
 
 ## Changelog · 0.26.0
 

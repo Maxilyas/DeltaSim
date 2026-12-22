@@ -1,4 +1,4 @@
-# DeltaSim 0.26.0 • Guide de jeu
+# DeltaSim 0.26.1 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -82,13 +82,26 @@ Ces six classes ont une page **Rôle** à la place de **Combat**. Un Druide peut
 
 ## La fenêtre
 
-Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables.
+Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables. Au niveau 60, avec une classe simulée, le DPS de ta tenue est aussi écrit sous ton niveau, sur la fiche du personnage : un clic ouvre DeltaSim.
+
+### Essayer une pièce, puis revenir à la tienne
+
+![Une pièce à l’essai : la barre du bas devient dorée](media/essai.jpg)
+
+1. Clique sur un emplacement, dans la rangée du haut ou sur ton personnage. **Ta pièce** est à gauche, à zéro. Les autres sont plus haut quand elles rapportent plus.
+2. Clique sur une pièce, puis sur **Essayer**. Elle est sur ton personnage d’essai. Rien n’est équipé en jeu.
+3. La barre du bas devient dorée : ton nouveau total, l’écart avec ta vraie tenue, et une image par essai. Essaie d’autres pièces, elles s’ajoutent.
+4. **Reprendre ma tenue** retire tout. Un clic sur une image, ou un clic droit sur l’emplacement, ne remet que cette pièce-là.
+
+**Une pièce de tes sacs ?** Glisse-la sur la fenêtre : DeltaSim dit ce qu’elle vaut. Elle ne quitte pas ton sac. Dans l’Atelier, salle **Pièces**, elle est aussitôt mise à l’essai.
 
 ### Équipement
 
 ![Tout ce qui peut aller sur les épaules](media/emplacement.jpg)
 
-Ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte. Clique sur un emplacement de ton personnage pour voir tout ce qui peut le remplacer : à droite le plus dur à obtenir, en haut le plus gros gain. L’emplacement marqué « à changer » est celui qui a le plus à gagner.
+La rangée du haut montre chaque pièce que tu portes et, dessous, ce que tu peux y gagner avec ce que tu possèdes ou ce qui est à ta portée. Clique sur l’une d’elles pour voir tout ce qui peut la remplacer : à droite le plus dur à obtenir, en haut le plus gros gain. **Toutes les pièces** ouvre la liste complète.
+
+En dessous, ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
@@ -123,10 +136,10 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 | **Pièces** | N’importe quel objet du jeu, son enchantement, son suffixe, ses poisons et ses pierres. **Tout le personnage** classe tes enchantements par gain ou par or |
 | **Talents** | Les trois arbres, avec la valeur de chaque talent. **Mes meilleurs talents** dit quels points déplacer pour ta tenue et ton combat. Les spécialisations connues, ou un code WoWSims |
 | **Préparation** | Les améliorations de ton groupe, tes potions, les affaiblissements de l’ennemi |
-| **Adversaire** | La durée, le niveau, l’armure, le nombre de cibles, le lieu, et tes habitudes de jeu. **Régler ma façon de jouer** trouve celles qui rapportent le plus |
+| **Adversaire** | Une cible ou un lieu en image, la durée, le niveau, l’armure, le nombre de cibles, et tes habitudes de jeu. **Régler ma façon de jouer** trouve celles qui rapportent le plus |
 | **Tenues** | Comparer des tenues entières et ce que rapporte chaque pièce, lire celle d’un autre joueur, chercher la meilleure, puis les talents qui lui vont, importer et exporter |
 
-**Annuler** revient en arrière, jusqu’à vingt fois. La croix d’un essai n’annule que lui.
+**Annuler** revient en arrière, jusqu’à vingt fois. La croix d’un essai n’annule que lui. Dans **Pièces**, ta pièce reste toujours au-dessus de la liste : un clic la remet.
 
 **Avant de chercher tes meilleurs talents**, choisis ton combat : un talent marqué « = » ne rapporte rien dans celui-ci, mais il peut servir ailleurs. Clique dessus pour le garder. La réponse nomme les points que tu perds. **Garder l’utilitaire**, quand il reste un gain, n’en perd aucun.
 

@@ -378,6 +378,14 @@ function G.list(slot)
  return list
 end
 
+-- The best piece within reach for one place. Nil when nothing there is worth a look.
+function G.top(slot)
+ local top
+ for _,one in ipairs(G.list(slot)) do
+  if one.place.reach and not check(one.value) and (not top or weight(one.value)>weight(top.value)) then top=one end
+ end
+ return top
+end
 -- The place of the character with the most to gain from what is within reach. Below level 60 the
 -- numbers do not add up: the piece that lags the most behind the level, a weapon before the rest, and
 -- only toward places that can be planned: nobody hunts a rare monster for a level 5 dagger.

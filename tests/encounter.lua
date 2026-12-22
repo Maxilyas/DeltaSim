@@ -147,7 +147,10 @@ SlashCmdList.DELTASIM("auto off");mockDrain()
 SlashCmdList.DELTASIM("boss");mockFinish()
 local W,T=S.workshop,S.texts
 assert(W.open() and W.room=="target" and S.frame:IsShown() and not S.lastDrawError,S.lastDrawError)
-assert(seen(T["target.fight"]) and seen(T["target.play"]) and seen(T["target.caps"]) and seen(T["target.alone"]))
+assert(seen(T["target.fight"]) and seen(T["target.play"]) and seen(T["target.caps"]) and not seen(T["target.alone"]))
+-- The rare settings wait behind one button, which tells them when they are used.
+press(T["target.more"]);assert(seen(T["target.alone"]) and seen(T["target.less"]))
+press(T["target.less"]);assert(not seen(T["target.alone"]) and seen(T["target.more"]))
 local t=d.target
 -- Clamps: one to eight targets, windows inside the fight, pause shorter than the fight.
 t.count=12;t.addStart=500;t.addEnd=2;t.pauseLen=999;t.pauseAt=999
@@ -164,7 +167,8 @@ local boss=DeltaSimSources.bosses[10184]
 assert(t.boss==10184 and t.level==boss[2] and t.armor==boss[4] and d.duration==180 and d.durationVariation==0 and not t.count and not d.followTarget)
 assert(X.label(t):find(boss[1],1,true) and X.label(t):find("1 cible",1,true))
 press(X.presets[4][2]);S.stop()
-assert(t.count==3 and d.duration==30 and seen(string.format(T["target.window"],0,30)) and X.label(t):find("3 cibles",1,true) and not S.lastDrawError)
+assert(t.count==3 and d.duration==30 and seen(string.format(T["context.targets"],3)) and X.label(t):find("3 cibles",1,true) and not S.lastDrawError)
+press(string.format(T["context.targets"],3));assert(seen(string.format(T["target.window"],0,30)));press(T["target.less"])
 press(X.presets[1][2]);S.stop()
 assert(not t.boss and t.level==63 and t.armor==3731 and not t.count)
 -- A dial moves by one step, stops at its ends and never leaves the values of the engine.
@@ -172,10 +176,12 @@ local function dial(label,way)
  local at;for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and c.tip==T["target."..label] and (not at or (way>0)==(c.x>at.x)) then at=c end end
  clickAt(at.x+5,at.y+5);S.stop();assert(not S.lastDrawError,S.lastDrawError)
 end
+press(T["target.more"])
 for i=1,9 do dial("count",1) end;assert(t.count==8)
 dial("adds",1);assert(t.addStart==5);dial("adds",-1);dial("adds",-1);assert(t.addStart==0)
 dial("pause",1);assert(t.pauseLen==5 and t.pauseAt==87);dial("pause",-1);assert(not t.pauseLen)
 for i=1,9 do dial("count",-1) end;assert(not t.count and not t.addStart)
+press(T["target.less"])
 for i=1,5 do dial("level",-1) end;assert(t.level==60);for i=1,5 do dial("level",1) end;assert(t.level==63)
 for i=1,20 do dial("length",-1) end;assert(d.duration==10);for i=1,20 do dial("length",1) end;assert(d.duration==1200)
 for i=1,20 do dial("armor",-1) end;assert(t.armor==0 and d.manualArmor==0)

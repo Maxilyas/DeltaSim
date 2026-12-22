@@ -76,22 +76,28 @@ function E.preview(item,row)
  S.replace(b)
  S.message=T("essential.previewed",item.name)
 end
--- Worn equipment only. Talents and preparation stay as the player set them.
-function E.reset()
- if combat() or not S.sheet or not S.live then return end
- local b=M.copy(S.sheet)
- for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(S.live[key]) end
- S.replace(b)
- S.message=T("essential.restored")
- if not S.ep and not S.profile().error then S.simulate(false,true,true) end
-end
-local function modified(sheet,live)
- for _,slot in ipairs(M.slots) do
-  for _,key in ipairs({"gear","ench","suffix"}) do
-   if sheet[key][slot]~=live[key][slot] then return true end
+-- Is this piece the one on trial in this place? The button that tried it puts the one of the player back.
+local function onTrial(slot,item) return S.workshop.tried(slot) and S.sheet.gear[slot]==item.id and S.sheet.suffix[slot]==item.suffix end
+local function mine(slot) return {label=T("action.mine"),tip=T("action.mineTip"),run=function() S.workshop.back(slot) end} end
+-- Everything on trial, wherever it was put on: a picture for each change with its own way back, and the way back for all
+-- of them. Nil when the sheet is the character of the game. Expedition.lua shows it at the foot of every page.
+local function trial()
+ local W=S.workshop
+ if not W.trying() then return end
+ local t={items={},run=W.reset,tip=T("work.resetTip")}
+ local gear
+ for _,c in ipairs(W.changes()) do
+  -- Talents that nobody could read yet are not a trial: they have to be chosen first.
+  if c.slot or not S.sheet.needsTalents then
+   gear=gear or c.slot~=nil
+   local info=c.id and db.items[c.id]
+   t.items[#t.items+1]={slot=c.slot,id=c.id,icon=info and info.icon,quality=info and info.q,enchant=c.enchant,talents=c.aspect=="talents" or nil,
+    name=c.name,run=function() W.change(c.run,c.slot and T("work.mine",M.slotNames[c.slot]) or T("work.mineTalents")) end}
   end
  end
- return false
+ if #t.items==0 then return end
+ t.label=T(gear and "home.restore" or "home.restoreTalents")
+ return t
 end
 local function slots(sheet,live)
  local out={}
@@ -341,7 +347,9 @@ local function equipment(v)
  end
  local pick=v.selected
  local row=pick and pick.focus
- if S.busy then v.action={label=T("action.stop"),run=stop}
+ -- The total of a trial is on its way: the button already says how to come back from it.
+ if S.busy and S.comparing then v.action={label=T("action.stop"),run=stop}
+ elseif row and onTrial(row.slot,pick.item) then v.action=mine(row.slot)
  elseif not pick then
   if source~=2 then v.action={label=T(source==3 and "action.refreshBank" or "action.refreshBags"),run=function() E.setSource(source) end} end
  elseif row and row.facts then
@@ -377,7 +385,7 @@ local function equipment(v)
  local weak=G.weakest()
  -- Nothing to compare: the most useful thing to look for takes the place of an empty panel.
  if not pick and source~=2 then
-  local searching=G.awake and not G.ready and not G.facts and G.total>0
+  local searching=source==1 and G.awake and not G.ready and not G.facts and G.total>0
   v.hint=T(searching and "advice.wait" or "advice.click");v.progress=searching and G.done/G.total or nil
  end
  if not pick and v.missing then v.hint,v.progress,v.action=v.missing,nil,nil
@@ -488,10 +496,27 @@ local function chart(v,env)
   for _,o in ipairs(c.options) do if best and not o.later and worth(o)>=.75*worth(best) and (not o.place or o.place.reach) then c.selected=o;break end end
   c.selected=c.selected or best or c.options[1]
  end
+ -- The piece of the player stands first, at the height of zero: everything is compared to it.
+ local tried=S.workshop.tried(slot)
+ local worn=S.live.gear[slot]
+ if worn then
+  local info=db.items[worn] or {}
+  local own={own=true,key="mine",id=worn,name=S.names.item(worn) or info.name,quality=info.q,slot=slot,tier=0,value={delta=0},tried=tried or nil,
+   where=T("chart.worn"),from=T("chart.ownText"),open=function() E.choice="mine" end}
+  if tried then
+   local id=S.sheet.gear[slot]
+   own.from=id and id~=worn and T("chart.ownTried",S.names.item(id) or (db.items[id] or {}).name or "") or T("chart.ownBack")
+  end
+  table.insert(c.options,1,own);c.own=own
+  if E.choice=="mine" or not c.selected then c.selected=own end
+ end
  local pick=c.selected
- if pick then
+ if pick and pick.own then
+  v.action=tried and mine(slot) or nil
+ elseif pick then
   if pick.row and pick.value.delta and not S.ep then pick.verdict.reasons=(G.explain(pick.row,slot) or {}).details or pick.verdict.reasons end
-  if S.busy then v.action={label=T("action.stop"),run=stop}
+  if S.busy and S.comparing then v.action={label=T("action.stop"),run=stop}
+  elseif onTrial(slot,pick.item) then v.action=mine(slot)
   else v.action={label=T("action.wear"),tip=T("action.tryTip"),run=function()
    if pick.entry and pick.verdict.plan and pick.verdict.plan.index then
     L.pick=pick.item;pick.item.result=pick.item.result or pick.entry.plan;L.tryOn(pick.verdict.plan)
@@ -506,10 +531,11 @@ local function chart(v,env)
  v.chart=c
  v.title=M.slotNames[slot]
  v.sub=T(c.facts and "page.slotFacts" or "page.slot",S.yours(slot,c.worn))
- if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search") end
+ if #c.options==(c.own and 1 or 0) then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search") end
  -- Switched off, the pieces of the bags still answer. The rest of the game waits for a click.
  if not G.blocked and G.waiting() and #G.places==0 then v.second={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end
  v.back={label=T("action.back"),run=function() E.enter(1) end}
+ v.more={label=T("action.pieces"),tip=T("action.piecesTip"),run=function() E.lab("pieces",slot) end}
 end
 
 -- ---- page 2, the places
@@ -545,10 +571,10 @@ local function map(v,env)
  local m={places={},progress=G.total>0 and G.done/G.total or 0,ready=G.ready,facts=G.facts or S.facts.available() or nil,hidden=G.hidden,error=G.error}
  local key=E.place
  for j,p in ipairs(G.shown) do
-  local place={key=p.key,index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
+  local place={key=p.key,icon=S.emblem.of(p.key) or "inv_misc_spyglass_01",index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
    recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
-   -- A leader of a dozen fights is flattered by chance: no number before it is settled.
-   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and not p.rough and G.amount(p.best.value) or "…",p=p}
+   -- A leader that more fights can still move says so. Without any piece yet, three dots.
+   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
   -- Under the mouse, a pin says why it is for now or for later.
   place.tip=place.name.."\n"..reasons(p)
   place.open=function() E.place=p.key;E.first=1 end
@@ -611,6 +637,7 @@ pages[1]=function()
   {kind="switch",key="auto",on=d.lootAuto and true or false,run=function() S.auto.set(not d.lootAuto) end},
  }
  if S.bags then list[#list+1]={kind="switch",key="bags",on=d.bagMarks~=false,run=function() S.bags.set(d.bagMarks==false) end} end
+ if S.engine then list[#list+1]={kind="switch",key="worth",on=d.sheetWorth~=false,run=function() d.sheetWorth=d.sheetWorth==false;S.dock.tag() end} end
  return list
 end
 pages[2]=function(v)
@@ -684,6 +711,21 @@ local function settings(v)
 end
 
 -- ---- the character: what a click on each slot does, and what each slot shows
+-- What the row of places writes under each piece: the most this place can gain, from what the player owns or from what is
+-- within reach. sure is a settled gain, the only one in color.
+local function most(v,slot)
+ local top
+ for _,e in ipairs(v.hold.gains) do
+  for _,r in ipairs(e.rows) do if r.slot==slot and r.delta and r.direction=="gain" and not r.partial then top=math.max(top or 0,r.delta) end end
+ end
+ -- Just after level 60, the places still hold what they said in statistics.
+ local one=not G.facts and G.top(slot) or nil
+ if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
+ if top and top>=.05 then return {text=whole(top,true),sure=true} end
+ if one and one.value.delta>=.05 then return {text="≈"..whole(one.value.delta,true)} end
+ if one or G.awake and not G.ready then return {text="…"} end
+ return G.ready and {text="="} or nil
+end
 local function marks(v)
  local out={}
  local lit={}
@@ -696,6 +738,11 @@ local function marks(v)
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] or nil
    m.weak=v.weak==slot and not m.mark or nil
+   -- Below level 60 no gain is a number: the item level tells which piece lags behind.
+   if S.facts.available() then
+    local info=db.items[data.id]
+    m.best=info and info.ilvl and {text=tostring(info.ilvl),weak=v.weak==slot or nil,tip=T("view.itemLevel",info.ilvl)} or nil
+   else m.best=most(v,slot) end
    if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
   elseif v.page==5 then
@@ -710,9 +757,13 @@ local function marks(v)
     tip=o.name.."   "..(o.value.delta and G.amount(o.value).." "..v.unit or "").."\n"..o.from.."\n"..tip
    end
   end
-  if data.changed and data.id then
+  -- On trial, a place left empty too: the right button puts the piece of the player back.
+  if data.changed then
    local info=db.items[data.id]
+   local open=m.fn
    m.tried={id=data.id,icon=info and info.icon,quality=info and info.q}
+   m.fn=function(button) if button=="RightButton" then S.workshop.back(slot) else open() end end
+   tip=T("page.slotBack").."\n"..tip
   end
   m.tip=tip
   out[slot]=m
@@ -759,7 +810,8 @@ function E.model()
  else settings(v) end
  E.count=v.items and #v.items or v.map and v.map.all and #v.map.all or 0
  E.rows=v.items and 7 or 8
- if v.page~=5 and modified(sheet,live) then v.reset,v.resetTip=E.reset,T("home.restoreTip") end
+ v.trial=trial()
+ if v.trial then v.reset,v.resetTip=v.trial.run,v.trial.tip end
  -- The focused piece on the character of the workshop, among everything else that fits there.
  if v.items and v.selected and v.selected.focus then
   local pick,row=v.selected.item,v.selected.focus

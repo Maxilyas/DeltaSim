@@ -17,6 +17,7 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.22 et 0.23 | Refonte graphique, première version | Réponse lisible avant les chiffres, jamais plus affirmative que le verdict |
 | 0.24 | Une seule fenêtre de cinq pages, [objectifs](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [compagnon de progression](docs/PROGRESSION.md), [moteur plus rapide](docs/MOTEUR.md) | Aucune fonction perdue, sauvegardes reprises, écart avec WoWSims inchangé ou réduit |
 | 0.25 | Version anglaise | Français identique, aucun mot français à l’écran en anglais |
+| 0.26.1 | [Premier retour en jeu](docs/FENETRE.md#ce-qui-est-à-lessai) : essayer et revenir | Tenue rendue identique, poison et pierre compris |
 | Plus tard | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
 | Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
@@ -357,3 +358,19 @@ Défauts plus anciens corrigés au passage : une infobulle fermée au milieu d�
 - **Une seule table d’objets.** 11 484 pièces écrites une fois, au lieu de quatre fichiers. L’addon se charge en 89 ms au lieu de 130 pour le Voleur, avec 16 Mo au plus fort au lieu de 23 (client de test). Les tables du Voleur, du Chasseur et du Paladin sont identiques champ par champ, et leurs écrans aussi : 2,6 millions de lignes comparées.
 
 `DeltaSim-0.26.0.zip` contient 95 fichiers identiques aux sources, SHA-256 `34bb1cead04aed08fb080d7e15d1ce62a6a0a7023e5061e2e14ef91abf0fb302`. Les 34 contrôles passent sur l’archive. Hors jeu seulement.
+
+### 22 décembre 2026 • 0.26.1, premier retour en jeu sur la nouvelle fenêtre
+
+Le joueur a filmé deux minutes de la 0.26.0 : Voleur de niveau 60, client en anglais, fenêtre accrochée à celle du personnage. La fenêtre s’accroche, les textures et les polices s’affichent, les infobulles natives restent à leur place. Ses mots : il n’avait pas compris que le personnage se clique, ne savait ni comment essayer une pièce ni comment revenir à la sienne, et voyait trop de chargements.
+
+- **Essayer et revenir.** Tant que quelque chose est à l’essai, la barre du bas est dorée sur toutes les pages, avec une image par essai et « Reprendre ma tenue ». Le bouton n’existait que sous le mannequin de DeltaSim, donc jamais quand la fenêtre est accrochée. « Essayer » devient « Remettre la mienne », et la pièce du joueur reste au-dessus de la liste de l’Atelier. [Le détail](docs/FENETRE.md#ce-qui-est-à-lessai).
+- **Un vrai défaut trouvé au passage.** Vider une main puis revenir à sa tenue perdait le poison et la pierre de cette main. Le total affiché était trop bas, et les sacs étaient comparés à une référence fausse. Ils attendent maintenant dans la fiche et reviennent avec l’arme.
+- **Tous les emplacements dans la page**, avec ce que chacun peut gagner. Une pièce glissée sur la fenêtre reçoit sa réponse.
+- **Le DPS de la tenue** sous le niveau, sur la fiche du personnage.
+- **Des images** pour les raids, les donjons, les cibles et les étapes de la carte : quarante-six icônes du jeu, vérifiées dans ses données.
+- **La visite** ne couvre plus ce qu’elle montre, et ne coupe plus de texte.
+- **La meilleure tenue** disait « déjà parmi les meilleures » à côté d’un gain de +82 DPS, quand une pièce avait un effet non compté. Elle dit maintenant quoi changer, avec le signe « à vérifier ».
+- **Adversaire** : les habitudes du Voleur ont leurs icônes, comme celles des autres classes. Les choix entre plusieurs mots ont la place d’écrire leur nombre dessous, et les noms longs ne sont plus coupés.
+- **Page d’un emplacement** : la barre d’une pièce trop proche pour trancher est ambre. Le vert reste aux gains sûrs.
+
+`DeltaSim-0.26.1.zip` contient 96 fichiers identiques aux sources, SHA-256 `6f1af3a3b88501b84f5692e2face4fd8caa5b64ff4fe892d9abcb028a46422de`. Les 34 contrôles passent sur l’archive. Hors jeu seulement.

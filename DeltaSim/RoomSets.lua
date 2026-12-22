@@ -13,10 +13,7 @@ local function wear(b,o)
  for _,key in ipairs(parts) do if o[key] then b[key]=M.copy(o[key]) end end
  b.needsTalents,b.fallback=nil,nil
  for _,slot in ipairs({16,17}) do
-  local i=db.items[b.gear[slot]]
-  if not M.stoneFits(i,db.consumes[b.stones[slot]]) then b.stones[slot]=nil end
-  local hand=slot==16 and "mh" or "oh"
-  if not i or not i.low then b.poisons[hand]=nil elseif b.autoRaid and M.prepareHand and not S.mana then M.prepareHand(b,slot) end
+  if not M.hold(b,slot) and b.autoRaid and not S.mana then M.prepareHand(b,slot) end
  end
 end
 R.wear=wear
@@ -392,8 +389,12 @@ local function best(ui,X0,Y,w,h)
  local value={delta=row.delta,margin=row.margin,n=row.n,note=row.note}
  local face=B.face(value)
  local extra=row.extra
- local none=not extra and (#row.changes==0 or O.complete and face~="up")
- W.head(ui,x,Y,broad,value,none and T("best.already") or #row.changes==0 and T("best.sameGear") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,O.complete and W.precise(row) or T("best.soFar"))
+ -- A clear gap with an effect that is not counted has to be looked at: neither a gain nor "already the best".
+ local open=row.note and row.delta>(row.margin or 0)
+ local none=not extra and (#row.changes==0 or O.complete and face~="up" and not open)
+ W.head(ui,x,Y,broad,value,none and T("best.already") or #row.changes==0 and T("best.sameGear") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,
+  O.complete and W.precise(row)..(open and face~="up" and "  "..T("best.open") or "") or T("best.soFar"))
+ if open and face~="up" and O.complete then ui.hit(x+10,Y+48,broad-20,22,nil,row.note) end
  -- The talents and the habits found for this outfit, and their part of the number.
  local LINE,top=44,Y+76
  if extra then
