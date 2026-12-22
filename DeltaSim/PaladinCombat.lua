@@ -4,7 +4,7 @@
 local class=DeltaSimClasses.active
 if not class or class.key~="PALADIN" then return end
 local D=class.combat
-local min,max,huge=math.min,math.max,math.huge
+local min,max,huge,abs=math.min,math.max,math.huge,math.abs
 function D.fight(c,f,own,k)
  local p=c.profile
  local T,O=p.talents,p.options
@@ -121,6 +121,7 @@ function D.fight(c,f,own,k)
   end
  end
  mhWhite,mhSpecial,mhSeal=listener("mh",true),listener("mh",false),listener("mh",false,true)
+ local late=0 -- when Hammer of Wrath opens
  local swingHit=attack("Main Hand","white")
  local function swing(t)
   if swingHit(weapon(w,"Main Hand damage"))>0 then
@@ -142,6 +143,7 @@ function D.fight(c,f,own,k)
    mhWhite(t,false)
   end
   at("main",t+w.speed/(p.hasteMult*f.speed),swing)
+  k.wake() -- the seal to keep up and the Echoes depend on the swing
  end
 
  ------------------------------------------------------------------------------
@@ -224,6 +226,42 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  -- The rotation
  ------------------------------------------------------------------------------
+ -- After a look that found nothing: when the next one can find something, with how much mana. Reactions are drawn
+ -- for every look and matter for 350 ms after a Judgement, a swing or a seal that went down: no rest until then.
+ local function restFrom(t,swap)
+  local mana,till,cut=huge,huge,huge
+  local function option(ready,price)
+   if ready>t then
+    if ready<till then till=ready end
+    if ready<cut then cut=ready end
+   elseif price<mana then mana=price end
+  end
+  if swift and swiftReady<=t then return end
+  option(judgeReady,judgeCost)
+  option(strikeReady,strikeCost)
+  if not noGround then option(groundReady,groundCost) elseif groundReady>t then cut=min(cut,groundReady);till=min(till,cut) end
+  if exorcismReady<huge then option(exorcismReady,exorcismCost) end
+  if useShock then
+   option(shockReady,T.divineFavor and 60 or shockCost)
+   if sealUntil-10>t then till=min(till,sealUntil-10-1e-9) else mana=min(mana,sealCost[primary]) end
+  else
+   if t-judgedAt<.36 or t-echoAt<.36 then return end
+   if twist then
+    if t-(seal=="command" and sealUntil<=t and sealUntil or downCommand)<.36 or t-(seal=="righteous" and sealUntil<=t and sealUntil or downRighteous)<.36 then return end
+    local swingDue=k.due("main")
+    if echoUntil>t then till=min(till,echoUntil) end
+    if abs(judgeReady-swingDue-1.5)<1e-6 then return end
+    if swap then mana=min(mana,sealCost.righteous) end
+   else mana=min(mana,sealCost[primary]) end
+  end
+  if sealUntil>t then till=min(till,sealUntil) end
+  if swift then till=min(till,swiftReady) end
+  if not noHammer then
+   local ready=max(late,hammerReady)
+   if ready>t then till=min(till,ready) else mana=min(mana,hammerCost) end
+  end
+  k.rest(mana,till,cut,"look")
+ end
  local function act(t)
   if t>=judgeReady then judgement(t) end
   if swift and swiftReady<=t and judgement(t,true) then swiftReady=t+60 end
@@ -264,7 +302,7 @@ function D.fight(c,f,own,k)
    need=false
   end
   local mana=f.mana
-  local finish=t>=f.duration*.80 and t>=hammerReady and not noHammer
+  local finish=t>=late and t>=hammerReady and not noHammer
   local wait=1.5
   -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
   -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
@@ -313,17 +351,20 @@ function D.fight(c,f,own,k)
    if judgeReady>t and judgeReady<nextAction then nextAction=judgeReady end
   end
   -- Queued spells go off the instant the global cooldown or their own cooldown ends.
-  at("action",max(t+.000001,nextAction),act)
+  k.look(max(t+.000001,nextAction))
+  if idle then restFrom(t,swap) end
  end
 
  ------------------------------------------------------------------------------
  -- The pull
  ------------------------------------------------------------------------------
  local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])
+ own.look=act
  local arrival,release=20/speed,15/speed+.05
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  return function()
   f.sp=f.sp+p.holy
+  late=f.duration*.80
   seal,sealUntil,debuffUntil,groundUntil=nil,0,40,0
   commandReady,echoes,echoUntil,echoSeal,stacks,vengeanceUntil=0,0,0,nil,0,0
   seenEchoes,seenSeal,echoAt,judgedAt,downCommand,downRighteous=0,nil,-9,-9,-9,-9
@@ -340,6 +381,6 @@ function D.fight(c,f,own,k)
    judgeReady=(useShock and start or release)+judgementCD
   end
   change(0,primary)
-  at("main",arrival,swing);at("action",O.noCrusader and arrival or start+1.5,act)
+  at("main",arrival,swing);k.look(O.noCrusader and arrival or start+1.5)
  end
 end

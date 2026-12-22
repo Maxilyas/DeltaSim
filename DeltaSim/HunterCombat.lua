@@ -16,6 +16,7 @@ function D.fight(c,f,own,k)
  local p=c.profile
  local T,O=p.talents,p.options
  local roll,record,attack,weapon,listener,at,move,due=k.roll,k.record,k.attack,k.weapon,k.listener,k.at,k.move,k.due
+ local nextLook=k.look
  local dot,targets,spend,aura,active=k.dot,k.targets,k.spend,k.aura,k.active
 
  ------------------------------------------------------------------------------
@@ -89,7 +90,7 @@ function D.fight(c,f,own,k)
    if hit(weapon(mh,damageRoll,nil,bonus),nil,u)>0 then
     local t=k.now()
     -- An extra attack opens the Expose Prey window like any other hit (reference logs).
-    if expose and roll("prey extra")<expose then prey=t+10 end
+    if expose and roll("prey extra")<expose then prey=t+10;k.wake() end
     mhWhite(t,true)
    end
   end
@@ -99,7 +100,7 @@ function D.fight(c,f,own,k)
  local bowWhite,bowSpecial=listener("bow",true),listener("bow",false)
  local function landed(t,amount,stream,heard)
   if amount<=0 then return end
-  if expose and roll(stream)<expose then prey=t+10 end
+  if expose and roll(stream)<expose then prey=t+10;k.wake() end
   heard(t,false)
  end
 
@@ -497,8 +498,8 @@ function D.fight(c,f,own,k)
   if when then move("off",max(when,back+oh.speed/(p.hasteMult*f.speed*(back<quickUntil and 1.30 or 1)*(back<rapidUntil and 1.4 or 1))/2)) end
   -- The rotation waits for the return, whichever look scheduled its next action.
   resume=max(back,stingAt+1.5)
-  when=due("action")
-  if when and when<resume then move("action",resume) end
+  if k.nextLook()<resume then nextLook(resume) end
+  k.wake()
  end
  -- The rule is read at every look while the kick's aura lasts: a sting that runs out during those 3 s
  -- sends the hunter out a look later (reference traces at two targets: kick at 14.99 s, sting at 16.76 s).
@@ -568,7 +569,7 @@ function D.fight(c,f,own,k)
    takeWindow=roll("weave window")>=.10
    if deadly and roll("quick shots")<deadly then quickUntil=t+12 end
    aim(t)
-   if t>=blocked and due("action")>t+.35 then move("action",t+reaction("after shot")) end
+   if t>=blocked and k.nextLook()>t+.35 then nextLook(t+reaction("after shot")) end
   end
   -- Rapid Fire speeds melee swings too. A swing takes the speed of the moment it starts.
   local function quickness(t) return p.hasteMult*f.speed*(t<rapidUntil and 1.4 or 1) end
@@ -679,7 +680,7 @@ function D.fight(c,f,own,k)
   end
   look=function(t)
    -- A cast or a channel holds the rotation until it ends.
-   if t<casting then at("action",casting+.000000001,look);return end
+   if t<casting then nextLook(casting+.000000001);return end
    local wait=reaction("look")
    local d=where(t)
    -- A major cooldown goes out with the global cooldown ready.
@@ -692,7 +693,7 @@ function D.fight(c,f,own,k)
    local line,when=choose(t)
    if line then
     if when<=t then press(t,line) else queue=line;at("queue",when+.000000001,fire) end
-    if t<casting then at("action",casting+.000000001,look);return end
+    if t<casting then nextLook(casting+.000000001);return end
    end
    local moving=t<moveEnd
    local near=d<=EDGE
@@ -719,7 +720,7 @@ function D.fight(c,f,own,k)
    end
    if held then blocked=after
    elseif gcd>t and gcd<after then after=gcd end
-   at("action",after,look)
+   nextLook(after)
   end
   own.pull=function()
    dist,moveFrom,moveStart,moveEnd=PULL,PULL,0,0
@@ -779,8 +780,48 @@ function D.fight(c,f,own,k)
   return t,out
  end
  local stingCost,arcaneCost=230*cost,189*cost
+ -- After a look that found nothing: when the next one can find something, with how much mana. A cooldown that
+ -- the hunter waits for ends the rest a quarter of a second early, where the last wait gets shorter.
+ local crowdFrom,crowdTo=p.target.addStart or 0,p.target.addEnd or huge
+ local restMana,restUntil
+ local function option(t,ready,price)
+  if ready>t then
+   if ready<restUntil then restUntil=ready end
+  elseif price<restMana then restMana=price end
+ end
+ local function restFrom(t)
+  restMana,restUntil=huge,huge
+  local early=.25+1e-9
+  option(t,markReady,60)
+  if crowd>1 then
+   if crowdFrom>t then restUntil=min(restUntil,crowdFrom) end
+   if crowdTo>t then restUntil=min(restUntil,crowdTo) end
+  end
+  if melee then
+   early=.4+1e-9 -- the queue window of closeSkill
+   if not noRapid then option(t,max(5,rapidAt),100) end
+   if not noTrap then option(t,trap-early,245*trapCost);if crowd>1 then option(t,trap,520*trapCost) end end
+   if crowd>=5 and bow and not noVolley then option(t,volleyReady,490*cost) end
+   if prey>t then option(t,biteReady-early,65*meleeCost) end
+   if hasKick then option(t,kick-early,100*meleeCost) end
+   if hasHawk and bow then option(t,arcane-early,arcaneCost) end
+   option(t,0,80*meleeCost)
+  else
+   if crowd>=4 and not noVolley then option(t,volleyReady,490*cost) end
+   if crowd>1 and not noMulti or O.multi then option(t,multi,239*cost) end
+   if not noSting then
+    option(t,stung,80*cost)
+    if crowd>1 then option(t,secondary[2] or 0,stingCost);option(t,secondary[3] or 0,stingCost) end
+   end
+   option(t,arcane-early,arcaneCost);option(t,arcane,arcaneCost)
+   option(t,aimed-early,75*cost);option(t,aimed,75*cost)
+   if hasSniper then option(t,sniper-early,365*cost);option(t,sniper,365*cost) end
+  end
+  k.rest(restMana,restUntil)
+ end
  local function priority(t)
   local wait=1.5
+  local idle
   local n=crowd==1 and 1 or targets()
   local other
   -- Serpent Sting on up to three targets: at range, and on the melee hunter's way in while mana is above half.
@@ -805,7 +846,7 @@ function D.fight(c,f,own,k)
    else wait=min(POLL,arrival-t) end
   elseif melee then
    local done=closeSkill(t)
-   if not done then wait=POLL elseif done~=true then wait=done end
+   if not done then wait,idle=POLL,true elseif done~=true then wait=done end
   elseif n>=4 and not noVolley and t>=volleyReady and mana>=490*cost then spend(490*cost);volley(t)
   elseif (n>1 and not noMulti or n==1 and O.multi) and multi<=t and mana>=239*cost then
    cast(t,multiShot,.5,239);multi=casting+6-setCD;aimed=multi
@@ -829,12 +870,14 @@ function D.fight(c,f,own,k)
    if arcane>t and arcane-t<wait then wait=arcane-t end
    if aimed>t and aimed-t<wait then wait=aimed-t end
    if sniper>t and sniper-t<wait then wait=sniper-t end
+   idle=wait==POLL
   end
   if wait==1.5 then gcdAt=t+1.5 end
   -- A sortie holds the rotation until the hunter is back in melee.
   local back=resume
   resume=0
-  at("action",max(casting+.000001,t+wait,back),priority)
+  nextLook(max(casting+.000001,t+wait,back))
+  if idle then restFrom(t) end
  end
 
  ------------------------------------------------------------------------------
@@ -864,6 +907,7 @@ function D.fight(c,f,own,k)
   at("pet",arrive,petSwing);at("focus",first,petSkill)
   if T.bestialWrath then at("wrath",5,bestial) end
  end
+ own.look=weave and look or priority
  return function()
   f.rap=f.rap+90+(melee and 0 or 110)
   if melee then f.ap=f.ap+110 end
@@ -890,6 +934,6 @@ function D.fight(c,f,own,k)
   elseif bow then at("shoot",.5/haste(0),shoot) end
   if pet then summon() end
   -- An opening Volley holds the rotation until its channel ends: nothing is cast under it.
-  at("action",casting,weave and look or priority)
+  nextLook(casting)
  end
 end

@@ -65,9 +65,13 @@ function E.NewFight(c)
  -- Clocks. One slot per key, in the order of their first use in the fight: at one instant the first slot goes first.
  ------------------------------------------------------------------------------
  local count,times,plays,direct,slots=0,{},{},{},{}
+ local moved=true -- an appointment changed: the earliest one has to be found again
+ -- The looks of the rotation have a clock apart. A look that found nothing to do says when the next one can find
+ -- something: not before `restUntil`, nor with less mana than `restMana`. Until then the clock looks for it.
+ local lookAt,lookOrder,resting,restUntil,restMana,restCut,restRoll=huge,0,false,0,0,huge,nil
  local pauseAt=p.target.pauseAt or huge
  local pauseEnd=p.target.pauseAt and p.target.pauseAt+(p.target.pauseLen or 0) or huge
- local held={cast=true,shoot=true,main=true,swing=true,off=true,action=true,execute=true}
+ local held={cast=true,shoot=true,main=true,swing=true,off=true,execute=true}
  -- play(t) runs at that time, not before now. A key has one appointment: a new one replaces it.
  local function at(key,when,play)
   local i=slots[key]
@@ -77,10 +81,20 @@ function E.NewFight(c)
    direct[i]=held[key]
   end
   times[i]=when<t and t or when
-  plays[i]=play
+  plays[i]=play;moved=true
  end
+ -- The next look of the rotation. At one instant it takes its turn like any other appointment.
+ local function look(when)
+  if lookOrder==0 then lookOrder=count+1;count=lookOrder;times[lookOrder]=huge end
+  lookAt=when<t and t or when
+ end
+ -- Every look until then waits 250 ms, or a reaction drawn from the stream `src`, never past `cut`.
+ local function rest(mana,till,cut,src)
+  resting,restMana,restUntil,restCut,restRoll=true,mana,till,cut or huge,src
+ end
+ local function wake() resting=false end
  -- Changes the time of an appointment that was made before, and reads it.
- local function move(key,when) local i=slots[key];if i then times[i]=when end end
+ local function move(key,when) local i=slots[key];if i then times[i]=when;moved=true end end
  local function due(key) local i=slots[key];return i and times[i] end
  -- `n` pulses every `interval` seconds. Starting one again replaces the previous one.
  local dots={}
@@ -522,6 +536,7 @@ function E.NewFight(c)
   starters[#starters+1]={"bomb",a.cast or 0,bomb}
  end
  local start=D.fight(c,f,own,{roll=roll,record=record,attack=attack,weapon=weapon,listener=listener,at=at,move=move,due=due,
+  look=look,nextLook=function() return lookAt end,rest=rest,wake=wake,
   dot=dot,targets=targets,gain=gain,spend=spend,aura=aura,active=active,weaken=weaken,
   crowd=crowd,now=function() return t end,
   channel=function(till) if till then channelEnd=till end return channelEnd end,
@@ -534,7 +549,7 @@ function E.NewFight(c)
    local i=slots[key]
    if i and times[i]-t<.000001 then
     local play=plays[i]
-    times[i]=huge;play(t)
+    times[i]=huge;moved=true;play(t)
    end
   end})
  for _,q in ipairs(c.procs) do q.play=effect(q) end
@@ -567,13 +582,18 @@ function E.NewFight(c)
  local function play()
   local last=f.duration+.000001
   local steps,lastTick,most=0,0,500+150*f.duration
+  local play,soon,first=own.look,last,nil
   while true do
-   local when,i=last,nil
-   for j=1,count do
-    local one=times[j]
-    if one<when then when=one;i=j end
+   if moved then
+    soon,first,moved=last,nil,false
+    for j=1,count do
+     local one=times[j]
+     if one<soon then soon=one;first=j end
+    end
    end
-   if not i then return end
+   local when,i=soon,first
+   if lookAt<when or lookAt==when and first and lookOrder<first then when=lookAt;i=0
+   elseif not first then return end
    -- Credit only full 100 ms ticks, splitting the five-second rule at its boundary.
    local tick=floor(when*10+1e-7)*.1
    if tick~=lastTick then
@@ -593,12 +613,23 @@ function E.NewFight(c)
     f.mana=mana<fullMana and mana or fullMana
     lastTick=tick
    end
-   t=when;times[i]=huge
-   if pausing and direct[i] and t>=pauseAt and t<pauseEnd then times[i]=pauseEnd
+   t=when
+   local stopped=pausing and t>=pauseAt and t<pauseEnd
+   if i==0 then
+    lookAt=huge
+    if stopped then lookAt=pauseEnd
+    elseif resting and when<restUntil and f.mana<restMana then
+     if restRoll then
+      local s=R[restRoll]*MUL%MOD;R[restRoll]=s
+      lookAt=when+(.15+.2*(s/MOD))
+      if restCut<lookAt then lookAt=restCut end
+     else lookAt=when+.25 end
+    else resting=false;play(when) end
    else
-    plays[i](when)
-    if after and f.pending then after() end
+    times[i]=huge;moved=true
+    if stopped and direct[i] then times[i]=pauseEnd else plays[i](when) end
    end
+   if after and f.pending then after() end
    steps=steps+1
    if steps%16==0 then
     if yieldFrame then yieldFrame() end
@@ -616,7 +647,7 @@ function E.NewFight(c)
   stats=stats+1;armorUntil=-1
   delivery,ascend,unstable,casting,juju=nil,nil,nil,nil,nil
   shadowReady,windReady,tortureEnd,tortureStacks=0,0,0,0
-  count=0
+  count,lookAt,lookOrder,resting,moved=0,huge,0,false,true
   for key in pairs(slots) do slots[key]=nil end
   for key in pairs(ready) do ready[key]=nil end
   for key in pairs(active) do active[key]=nil end
