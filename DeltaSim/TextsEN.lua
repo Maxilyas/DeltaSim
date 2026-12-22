@@ -1128,7 +1128,7 @@ local T={
  ["items.precise"]="%s, give or take %s, over %d fights.",
  ["items.near"]="%s, give or take %s",
  ["items.drop"]="Drop any item here: DeltaSim tells you what it is worth.",
- ["items.rough"]="First estimate, getting more precise…",
+ ["items.rough"]="About %s, getting more precise.",
  ["set.worth"]="On your character sheet",["set.worthText"]="Your DPS under your level, without opening DeltaSim.",
  ["set.bags"]="On your bags",["set.bagsText"]="A green arrow on items that beat yours.",
  ["set.raids"]="Suggest raids",["set.raidsText"]="Auto looks at the bosses you killed and at your gear.",

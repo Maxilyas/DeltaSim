@@ -25,6 +25,12 @@ local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empt
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
 local function short(delta) return math.abs(delta)<.05 and "=" or comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
+-- A gain that more fights can still move says so: a sign before it, and never a color.
+local function gain(o)
+ local delta=o.value.delta
+ if o.rough then return math.abs(delta)<.05 and "…" or "≈ "..short(delta),dim end
+ return short(delta),tone[(V.answer(o.verdict))]
+end
 local function room(margin) return comma(fmt(margin<9.95 and "%.1f" or "%.0f",math.max(.1,margin))) end
 local function amount(r) if r.delta and r.unit then return short(r.delta) end end
 -- What does not count for a role is written in grey: the page of the role says so.
@@ -323,8 +329,8 @@ local function list(ui,v,x,top,limit)
  end
 end
 -- The gauge and what its middle stands for.
-local function gauge(ui,r,x,y,w)
- F.gauge(ui,x,y,w,14,(V.answer(r)),r.delta,r.margin,V.span(r))
+local function gauge(ui,r,x,y,w,rough)
+ F.gauge(ui,x,y,w,14,rough and "none" or (V.answer(r)),r.delta,r.margin,V.span(r))
  F.text(ui,x,y+20,w*.3,18,T("items.low"),dim,12)
  F.text(ui,x+w*.28,y+20,w*.44,18,capital(S.yours(r.slot,r.old and r.old.id)),dim,12,"CENTER")
  F.text(ui,x+w*.7,y+20,w*.3,18,T("items.high"),dim,12,"RIGHT")
@@ -627,10 +633,9 @@ local function chart(ui,v,X,Y)
   local value=o.value.delta or 0
   local y=math.min(height(value),Y+base-26)
   local on=c.selected==o
-  local face=V.answer(o.verdict)
   if o.value.margin then
    local a1,b1=height(value+o.value.margin),height(math.max(0,value-o.value.margin))
-   F.stretch(ui,"skin3","gloss",cx-6,a1,12,math.max(2,b1-a1),"3FD14A",.34)
+   F.stretch(ui,"skin3","gloss",cx-6,a1,12,math.max(2,b1-a1),o.rough and "8C857A" or "3FD14A",.34)
   end
   if on then F.stretch(ui,"skin5","select",cx-31,y-31,62,62) end
   icon(ui,o,cx-22,y-22,44)
@@ -645,7 +650,8 @@ local function chart(ui,v,X,Y)
   local tall=20+lines*14
   local ty=math.max(y+24,low+1)
   if ty+tall>Y+base then ty=math.max(Y+4,math.min(y-24,high)-tall-1) end
-  F.text(ui,cx-w/2,ty,w,22,o.rough and "…" or short(value),o.rough and dim or tone[face],17,"CENTER")
+  local text,color=gain(o)
+  F.text(ui,cx-w/2,ty,w,22,text,color,o.rough and 15 or 17,"CENTER")
   F.text(ui,cx-w/2,ty+20,w,lines*14,lay(label,letter,w,lines),quality(ui,o),letter,"CENTER",lines)
   hover(ui,o,cx-w/2,math.min(ty,y-24),w,math.abs(ty-y)+tall+24,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
   end
@@ -681,8 +687,8 @@ local function detail(ui,v,X,Y)
   cells(ui,r,X+354,Y+12,264,3)
   if o.later then F.text(ui,X+354,Y+92,264,22,T("view.reachNote",o.later),dim,12) end
  elseif r.delta then
-  gauge(ui,r,X+354,Y+22,250)
-  local text=o.rough and T("items.rough") or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
+  gauge(ui,r,X+354,Y+22,250,o.rough)
+  local text=o.rough and T("items.rough",short(r.delta).." "..r.unit) or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
   local limit=r.partial and r.warnings[1] and V.limit(plain(r.warnings[1]),o.id,r.old and r.old.id) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and S.numbers(r.reasons[1])
   if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
@@ -777,13 +783,14 @@ local function climb(ui,v,X,Y)
 end
 local function reward(ui,o,x,y,w)
  local r=o.verdict
- local value=o.value.delta and (o.rough and "…" or short(o.value.delta)) or ""
+ local value,color="",dim
+ if o.value.delta then value,color=gain(o) end
  local cell=leading(r,true)
  local text=w-48-(cell and 118 or value~="" and 62 or 0)
  icon(ui,o,x,y+2,38)
  F.text(ui,x+48,y,text,22,fit(name(o),14,text),quality(ui,o),14)
  F.text(ui,x+48,y+22,text,18,fit(o.from,12,text),dim,12)
- if value~="" then F.text(ui,x+w-60,y,60,42,value,o.rough and dim or tone.up,19,"RIGHT")
+ if value~="" then F.text(ui,x+w-66,y,66,42,value,color,o.rough and 15 or 19,"RIGHT")
  elseif cell then F.text(ui,x+w-112,y,112,42,fit(F.word(cell,13,112),13,112),shade(cell),13,"RIGHT") end
  hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
 end
@@ -833,8 +840,9 @@ local function everything(ui,v,X,Y)
   if r.view then
    for k=1,math.min(2,#r.view.cells) do F.text(ui,X+524,y+2+(k-1)*21,240,20,r.view.cells[k].text,shade(r.view.cells[k]),13,"RIGHT") end
   elseif r.delta then
-   F.gauge(ui,X+530,y+18,150,11,(V.answer(r)),r.delta,r.margin,V.span(r))
-   F.text(ui,X+686,y,80,44,o.rough and "…" or short(r.delta),o.rough and dim or tone[(V.answer(r))],17,"RIGHT")
+   F.gauge(ui,X+530,y+18,150,11,o.rough and "none" or (V.answer(r)),r.delta,r.margin,V.span(r))
+   local text,color=gain(o)
+   F.text(ui,X+686,y,80,44,text,color,o.rough and 15 or 17,"RIGHT")
   end
   hover(ui,o,X+6,y,CHART-12,45,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
   if j>0 then ui.add("fill",X+10,y-1,CHART-20,1,{color="3A342A"}) end

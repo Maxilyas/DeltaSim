@@ -570,8 +570,8 @@ local function map(v,env)
  for j,p in ipairs(G.shown) do
   local place={key=p.key,icon=S.emblem.of(p.key) or "inv_misc_spyglass_01",index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
    recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
-   -- A leader of a dozen fights is flattered by chance: no number before it is settled.
-   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and not p.rough and G.amount(p.best.value) or "…",p=p}
+   -- A leader that more fights can still move says so. Without any piece yet, three dots.
+   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
   -- Under the mouse, a pin says why it is for now or for later.
   place.tip=place.name.."\n"..reasons(p)
   place.open=function() E.place=p.key;E.first=1 end
@@ -718,6 +718,7 @@ local function most(v,slot)
  local one=G.top(slot)
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
  if top and top>=.05 then return {text=whole(top,true),sure=true} end
+ if one and one.value.delta>=.05 then return {text="≈"..whole(one.value.delta,true)} end
  if one or G.awake and not G.ready then return {text="…"} end
  return G.ready and {text="="} or nil
 end
