@@ -102,13 +102,13 @@ LEVELS='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F,V,L=S.facts,S.verdict,S.loot
 local level=S.live.level
-assert(F.available() and S.auto.done==S.auto.total and #L.bags==#mockBags[0] and engineCalls==0)
+assert(F.available() and S.auto.done==S.auto.total and #L.bags==#mockBags[0] and (level>=50 or engineCalls==0))
 local usable,later=0,0
 for _,item in ipairs(L.bags) do
  local v=V.current(item)
  local body=tooltip(item.link)
  assert(v.method=="facts" and v.level==level and v.required==(need[item.id] or 0),item.name)
- assert(v.unit==nil and v.delta==nil and v.margin==nil and v.samples==nil and not body:find("DPS",1,true))
+ assert(v.unit==nil and v.delta==nil and v.margin==nil and v.samples==nil and (v.ahead or not body:find("DPS",1,true)))
  -- The plan still refuses the simulation: the expert tabs say so, as before.
  assert(item.result.error=="Niveau 60 requis." and item.result.code=="level" and item.result.best==nil)
  for _,row in ipairs(v.rows) do
@@ -136,7 +136,8 @@ for _,item in ipairs(L.bags) do
  L.select(item);mockDrain(60000)
  assert(not S.busy and serialize(V.current(item))==before,item.name)
 end
-assert(engineCalls==0)
+-- From level 50 on the pieces also fight as if at level 60, on a line of their own (tests/leveling.py).
+assert(level>=50 or engineCalls==0)
 return usable,later
 '''
 
@@ -283,7 +284,7 @@ end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
 local S=DeltaSim
 local V,L=S.verdict,S.loot
-assert(S.live.level==59 and S.facts.available() and engineCalls==0)
+assert(S.live.level==59 and S.facts.available())
 assert(verdictOf(8250).method=="facts" and not next(S.sheet.buffs) and S.profile().error=="Niveau 60 requis.")
 SlashCmdList.DELTASIM("");mockDrain(60000)
 local v=S.essentialModel()
@@ -295,7 +296,7 @@ assert(v.page==2 and #v.items==3 and not S.lastDrawError)
 for _,e in ipairs(v.items) do
  for _,row in ipairs(e.rows) do assert(row.method=="facts" and row.unit==nil and (row.status=="partial" or row.status=="unusable")) end
 end
-assert(not seen("Calcul partiel") and not seen("Gain probable") and engineCalls==0)
+assert(not seen("Calcul partiel") and not seen("Gain probable"))
 -- Level 60: the simulation takes over, with the fights it needs and without adding raid buffs behind the player.
 mockLevel=60
 mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)

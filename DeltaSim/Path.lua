@@ -19,6 +19,36 @@ function W.useful(r,slot)
  -- A weapon can hit harder and cost a stat. That trade-off is worth showing, named as such.
  return r.direction=="gain" and fights or r.open=="mixed" and harder
 end
+-- Two questions about a trade-off: does it kill faster, does it hold longer. Signs only, no weights:
+-- a side whose numbers disagree, armor included, has no answer. mana answers neither.
+local holds,mana={sta=true,hp=true,armorValue=true},{int=true,spi=true,mp5=true}
+-- The word in front of each side. A Rogue has no mana: the rest is only the rest.
+function W.word(side) return S.text("side."..(side=="mana" and S.class.key=="ROGUE" and "other" or side)) end
+function W.side(fact) return holds[fact.key] and "hold" or mana[fact.key] and "mana" or "kill" end
+function W.sides(list)
+ local out={}
+ for _,fact in ipairs(list or {}) do
+  local side=W.side(fact)
+  if fact.delta and (not fact.neutral or side=="hold") then
+   local way=fact.delta>0 and "gain" or "loss"
+   out[side]=(out[side]==nil or out[side]==way) and way or "both"
+  end
+ end
+ return out.kill,out.hold
+end
+-- The facts of a trade-off that has both sides, what helps to kill first. Nil otherwise.
+function W.parted(row)
+ if row.open~="mixed" or not row.facts then return end
+ local kill,hold=W.sides(row.facts)
+ if not (kill and hold) then return end
+ local groups={}
+ for _,name in ipairs({"kill","hold","mana"}) do
+  local list={}
+  for _,fact in ipairs(row.facts) do if W.side(fact)==name then list[#list+1]=fact end end
+  if #list>0 then groups[#groups+1]={name=name,facts=list} end
+ end
+ return groups
+end
 function W.faction()
  local f=UnitFactionGroup and UnitFactionGroup("player")
  return f=="Alliance" and 1 or f=="Horde" and 2 or nil

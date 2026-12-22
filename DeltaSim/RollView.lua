@@ -80,12 +80,20 @@ local function view(ui,roll)
   local tips={}
   for _,one in ipairs(verdict.rows) do tips[#tips+1]=slotTip(one) end
   local tip=table.concat(tips,"\n")
-  local lines=math.min(3,math.max(row.direction=="equal" and 0 or 1,math.ceil(#row.facts/3)))
-  local top=y+80+12*(3-lines)
+  -- From level 50 on, the last line is for level 60.
+  local ahead=verdict.ahead
+  local room=ahead and 2 or 3
+  local lines=math.min(room,math.max(row.direction=="equal" and 0 or 1,math.ceil(#row.facts/3)))
+  local top=y+80+12*(room-lines)
   F.well(ui,X,y+74,WIDE,116)
   if label==select(2,V.answer(row)) then label=T("answer.mixedNote") end
+  if ahead then
+   local text,color=V.ahead(ahead,#verdict.rows>1)
+   F.text(ui,X+14,top+30+lines*24,WIDE-28,22,text,color,14)
+   tip=tip.."\n"..text.."\n"..table.concat(V.supposed(ahead),"\n")
+  end
   F.text(ui,X+14,top,WIDE-28,22,label,F.dim,14)
-  if lines>0 then P.cells(ui,X+14,top+30,WIDE-28,row,3) end
+  if lines>0 then P.cells(ui,X+14,top+30,WIDE-28,row,room) end
   ui.hit(X+WIDE-140,y,140,62,nil,tip);ui.hit(X,y+74,WIDE,116,nil,tip)
  else
   local count=verdict.samples and verdict.samples>0 and T("small.fights",verdict.samples)
