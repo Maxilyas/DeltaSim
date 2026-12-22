@@ -84,13 +84,26 @@ These six classes have a **Role** page instead of **Combat**. A Druid can be a c
 
 ## The window
 
-Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable.
+Type `/dsim`, or click the small DeltaSim button of the character window. DeltaSim attaches beside it, and the slots of the game become clickable. At level 60, with a simulated class, the DPS of your gear is also written under your level on the character sheet: a click opens DeltaSim.
+
+### Try an item, then go back to yours
+
+![An item on trial: the bar at the bottom turns gold](media/en/essai.jpg)
+
+1. Click a slot, in the row at the top or on your character. **Your item** is on the left, at zero. The others stand higher when they bring more.
+2. Click an item, then **Try it**. It is on your trial character. Nothing is equipped in the game.
+3. The bar at the bottom turns gold: your new total, the gap with your real gear, and one picture for each trial. Try more items, they add up.
+4. **Back to my gear** takes everything off. A click on a picture, or a right-click on the slot, only puts that item back.
+
+**An item from your bags?** Drop it on the window: DeltaSim tells you what it is worth. It does not leave your bag. In the Workshop, in the **Items** room, it goes on trial at once.
 
 ### Gear
 
 ![Everything that can go on the shoulders](media/en/emplacement.jpg)
 
-The best of what you own, in your bags, your recent loot and your open bank. Click a slot of your character to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. The slot marked “replace” has the most to gain.
+The row at the top shows each item you wear and, below it, what you can gain there with what you own or what is within reach. Click one of them to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. **All items** opens the whole list.
+
+Below, the best of what you own, in your bags, your recent loot and your open bank.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
@@ -125,10 +138,10 @@ Put anything you want on your trial character. Every line shows what it brings b
 | **Items** | Any item of the game, its enchant, its suffix, its poisons and its stones. **Whole character** sorts your enchants by gain or by gold |
 | **Talents** | The three trees, with the value of each talent. **My best talents** says which points to move for your outfit and your fight. The known builds, or a WoWSims code |
 | **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
-| **Target** | The length, the level, the armor, the number of targets, the place, and how you play. **Tune the way I play** finds the habits that bring the most |
+| **Target** | A target or a place by its picture, the length, the level, the armor, the number of targets, and how you play. **Tune the way I play** finds the habits that bring the most |
 | **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, then the talents that suit it, import and export |
 
-**Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
+**Undo** goes back up to twenty steps. The cross of a trial only takes back that one. In **Items**, your own item always stays above the list: one click brings it back.
 
 **Before you look for your best talents**, choose your fight: a talent marked “=” brings nothing in this one, but it may help you elsewhere. Click it to keep it. The answer names the points you lose. **Keep the utility**, when there is still a gain, loses none.
 

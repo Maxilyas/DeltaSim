@@ -8,9 +8,10 @@ L’Atelier répond à « et si je changeais ceci ? ». Il remplace les neuf ong
 
 La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la préparation. Le vrai personnage (`W.real()`) est l’équipement porté avec les talents appris, sous la même préparation et le même combat.
 
-- Chaque changement relance le total. La barre du bas montre ce total et l’écart avec la vraie tenue, avec les mêmes combats pour les deux.
+- Chaque changement relance le total. Tant que quelque chose est à l’essai, [la barre du bas](FENETRE.md#ce-qui-est-à-lessai) est dorée, sur toutes les pages : ce total, l’écart avec la vraie tenue sur les mêmes combats, une image par changement et « Reprendre ma tenue ».
 - « Tes essais » liste ce qui diffère, avec une croix pour revenir sur un seul changement. **Annuler** défait le dernier, jusqu’à vingt.
-- « Remettre ma vraie tenue » reprend l’équipement et les talents du personnage.
+- La pièce du joueur reste au-dessus de la liste de son emplacement, quels que soient le filtre et la recherche. « Laisser vide » est un essai comme un autre.
+- **Le poison et la pierre d’une main** ne se perdent pas. Une arme qui ne les prend pas, ou une main vide, les met de côté dans la fiche (`kept`, `M.hold`). Ils reviennent avec la première arme qui les prend. La tenue rendue est donc exactement celle d’avant, et `L.baseline`, ce à quoi tout est comparé, les garde pendant l’essai.
 
 ## Cinq salles
 
@@ -23,7 +24,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 | Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid, mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
 | Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. [Mes meilleurs talents](#mes-meilleurs-talents), spécialisations connues, races, code WoWSims |
 | Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
-| Adversaire | Six combats de départ, durée, niveau, armure, type, nombre de cibles, pause, lieu. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
+| Adversaire | Six combats de départ et les lieux du moment, en images (`Emblems.lua`). Durée, niveau, armure, type ; derrière un bouton, nombre de cibles, renforts et pause. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
 | Tenues | Comparer des tenues entières en solo, en donjon et en raid, avec ce que rapporte chaque pièce. Lire [celle d’un autre joueur](#la-tenue-dun-autre-joueur). Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale), puis [les talents et les habitudes qui lui vont](#la-tenue-puis-les-talents-et-les-habitudes). Importer et exporter |
 
 Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP, pas d’adversaire avant le niveau 60.

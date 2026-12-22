@@ -98,3 +98,15 @@ for i in d['items']:
     for rule in (areas.sets[i.get('setId')] or {}).values():found|=set(rule.areas.values())
     assert set(i.get('areaTypes',[]))<=found and (found==set(i.get('areaTypes',[])) or i['id']==278224),(i['id'],found)
 print("WoWSims data verified",len(loaded),"items,",placed,"with area stats,",len(list(areas['items'].keys())),"area effects,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"kits and scopes")
+# Every raid, dungeon and stage of the map has a picture, and each picture is an icon of the client.
+import re
+emblems=Path("DeltaSim/Emblems.lua").read_text(encoding="utf-8")
+known={row.get("icon","").lower() for part in ("itemIcons","spellIcons","items") for row in d[part]}
+used=set(re.findall(r'"([a-z0-9_]+)"',emblems))
+assert used<=known,sorted(used-known)
+drawn={int(n) for n in re.findall(r"\[(\d+)\]=",emblems)}
+seen={src[2] for row in dict(sources['items']).values() for src in row.values() if src[1]<=2}
+# Another entrance of the same place takes its name and its picture from it (Goals.lua).
+left=sorted(z for z in seen&set(dict(sources.kind)) if z not in drawn)
+print("Emblems: %d pictures, all of the client; instances without one: %s"%(len(used),left or "none"))
+assert not left
