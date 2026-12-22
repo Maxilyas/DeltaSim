@@ -77,7 +77,10 @@ local function search(work,task)
  L.scanBags(false,false,pause)
  if L.bankOpen then L.scanBags(false,true,pause) end
  P.preparing=nil
- S.outfit.search(work,pause)
+ local O=S.outfit
+ O.following=nil
+ O.search(work,pause)
+ if O.whole and O.complete then S.search.follow(work,pause) end
 end
 -- What is left of this frame for the fights, after the profiles that had to be built.
 function P.left() return math.max(.5,(DeltaSimDB.budget or 5)-math.abs(clock()-(P.began or 0))) end

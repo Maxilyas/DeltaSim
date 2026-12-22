@@ -279,7 +279,7 @@ def honest(token,build):
 start(1,build,15);talents()
 local sum,flat,wrong,count=0,0,0,0
 for seed=1,8 do
- S.seed=seed*977;S.changed();local m=seek("talents")
+ S.seed=seed*977;S.newSeed();local m=seek("talents")
  for _,a in ipairs(m.answers) do
   local real,around=truth(a,4000)
   count=count+1;sum=sum+a.delta-real

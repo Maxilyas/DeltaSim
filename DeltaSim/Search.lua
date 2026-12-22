@@ -346,10 +346,8 @@ local function simplest(job,q,floor,n)
  return q
 end
 -- The number of an answer comes from fights that did not serve to choose it: two hundred, six hundred when a doubt is
--- left. All the answers and the sheet share them. Returns one result for each try, then the number of fights.
-local function fresh(job,list)
- local jobs={}
- for j,q in ipairs(list) do jobs[j]=M.build(sheet(q),DeltaSimDB) end
+-- left. All of them share these fights. Returns one result for each profile, then the number of fights.
+local function fresh(job,jobs)
  local function go(n,from)
   while S.auto.focused() do P.yielded=true;coroutine.yield() end
   P.yielded,job.step=nil,nil
@@ -363,7 +361,7 @@ local function fresh(job,list)
   until false
  end
  local n,res=200,go(200)
- for j=2,#list do
+ for j=2,#jobs do
   local delta,margin=S.pairedDiff(res[1].samples,res[j].samples,n)
   if n==200 and margin>.5 and abs(delta)<=1.5*margin then n=600;res=go(600,200);break end
  end
@@ -393,6 +391,7 @@ local function idle(job,q,other)
  for _,one in ipairs(list) do if not one.q.error and alike(q,one.q,job.look) then out[one.key]=true end end
  return out
 end
+local function profiles(list) local out={};for j,q in ipairs(list) do out[j]=M.build(sheet(q),DeltaSimDB) end;return out end
 -- The options to write on the sheet. A choice that the talents make by themselves stays automatic.
 local function automatic(q)
  local o=M.copy(q.options)
@@ -409,7 +408,7 @@ local function answers(job,list)
  if #tries==1 then return {} end
  local gone={}
  for j=2,#tries do gone[j]={idle(job,job.own,tries[j]),idle(job,tries[j],job.own)} end
- local res,n=fresh(job,tries)
+ local res,n=fresh(job,profiles(tries))
  local out={}
  for _,one in ipairs(list) do
   local r=one.at and res[one.at]
@@ -424,7 +423,8 @@ local function answers(job,list)
  end
  return out
 end
-local function talents(job)
+-- only: the best build alone, for the search of the outfit.
+local function talents(job,only)
  local n,base=job.look,last.base
  local own=try(base.talents,settled(base))
  job.own,job.known=own,S.companion.builds()
@@ -432,7 +432,7 @@ local function talents(job)
  if own.error then job.reason=own.error;return end
  local kept,sure=floors(job,2*n)
  job.kept=kept
- local loose=not S.same(kept,sure) or S.mana and S.mana.hunter or false
+ local loose=not only and (not S.same(kept,sure) or S.mana and S.mana.hunter) or false
  local steps,done=loose and 8 or 6,0
  -- About a hundred tries a step: the bar moves between two of them.
  local mark=0
@@ -445,7 +445,7 @@ local function talents(job)
   return pick,top
  end
  -- A few points around the build of the player: the first useful answer.
- local near=explore(job,own,kept,n,false,Q.few);step()
+ local near=only and own or explore(job,own,kept,n,false,Q.few);step()
  -- Then the whole trees, from there and from the known builds, the best one first: a search that goes up from one side
  -- only can stop on a hill.
  local ends,starts={explore(job,near,sure,n,true)},{};step()
@@ -470,7 +470,8 @@ local function talents(job)
  end
  -- The best of them with more fights, then without the points moved for nothing.
  local top=climb(job,(best(ends,6*n)),sure,3*n)
- local list={{name="few",q=simplest(job,near,kept,n)},{name="best",q=simplest(job,top,sure,n)}}
+ local list={{name="best",q=simplest(job,top,sure,n)}}
+ if not only then table.insert(list,1,{name="few",q=simplest(job,near,kept,n)}) end
  step()
  if loose then
   -- The same search with the points that change nothing in this fight: from both sides again.
@@ -562,14 +563,57 @@ local function habits(job)
  local z={talents=base.talents,options=M.copy(base.options)}
  for _,one in ipairs(choices) do if has(q,one) and not has(own,one) then if one.option.values then one.option.write(z,one.value) else one.option.put(z,one.value) end end end
  if #R.compare(sheet(z),sheet(q))>0 then z.options=M.copy(q.options) end
- local res,m=fresh(job,{own,q})
+ local res,m=fresh(job,profiles({own,q}))
  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,m)
  if delta<=margin then return {} end
  return {{name="best",talents=base.talents,options=z.options,delta=delta,margin=margin,n=m,dps=res[2].dps,base=res[1].dps,causes=S.loot.causes(res[1],res[2]),habits=changed}}
 end
 
+-- ---- after the best outfit (Outfit.lua, Ideal.lua): the talents, then the habits, that suit it best. One round is
+-- enough: with them, the search of the outfit finds the same one again, or one worth 0.3 % more (docs/ATELIER.md).
+function Q.follow(work,pause)
+ local O=S.outfit
+ local row=O.results[1]
+ -- No outfit does clearly better than the worn one: that one is kept.
+ if not row or row.delta<=row.margin then row={base=work.base,delta=0,margin=0,n=0,changes={}} end
+ local function job() local j={look=amount(),tried=0,part=0,keep=M.copy(Q.keep),pause=pause};last.tries={};return j end
+ local base=M.copy(row.base)
+ last={base=base,now=B.conditions(base),tries={}}
+ local first=job()
+ O.following=first
+ local found=talents(first,true)
+ local a=found and found[1]
+ local extra={points=0,habits=0}
+ if a then
+  -- The room of the talents can show them, once this outfit is on the character on trial.
+  Q.remember("talents",last.now,found,first)
+  base.talents,base.options=M.copy(a.talents),M.copy(a.options);extra.points,extra.habits=a.points,#a.habits
+ end
+ local second=job();O.following=second
+ local b=habits(second)
+ b=b and b[1]
+ if b then base.options=M.copy(b.options);extra.habits=extra.habits+#b.habits end
+ if a or b then
+  -- One number for the whole, from fights that chose neither.
+  local with=M.build(base,DeltaSimDB)
+  local res,n=fresh(second,{work.ref,M.build(row.base,DeltaSimDB),with})
+  local delta,margin=S.pairedDiff(res[1].samples,res[3].samples,n)
+  extra.delta,extra.margin=S.pairedDiff(res[2].samples,res[3].samples,n)
+  if extra.delta>extra.margin then
+   row.base,row.delta,row.margin,row.old,row.dps,row.n,row.extra=base,delta,margin,res[1].dps,res[3].dps,n,extra
+   row.note=with.warnings[1] or work.ref.warnings[1]
+   O.results[1],O.best,O.index=row,row,1
+  end
+ end
+ O.following=nil
+end
+
 -- ---- the controls, and the last answers: undoing a change or going back to another fight finds them again.
 local memory={}
+function Q.remember(kind,now,found,job)
+ table.insert(memory,1,{kind=kind,now=now,answers=found,keep=job.keep,kept=job.kept,tried=job.tried})
+ while #memory>8 do table.remove(memory) end
+end
 function Q.running(kind) return P.task~=nil and P.task.kind==kind end
 function Q.stop() if P.task then P.stop() end end
 -- Stopped before its end, and nothing changed since: it goes on from the fights already fought.
@@ -592,8 +636,7 @@ function Q.start(kind)
    local found=(kind=="talents" and talents or habits)(job)
    job.best,job.part=nil,1
    if found then
-    table.insert(memory,1,{kind=kind,now=now,answers=found,keep=job.keep,kept=job.kept,talents=base.talents,options=base.options,tried=job.tried})
-    while #memory>8 do table.remove(memory) end
+    Q.remember(kind,now,found,job)
     -- Finished: the fights of the search are not needed any more.
     last.tries={}
    end

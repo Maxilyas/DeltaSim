@@ -233,12 +233,17 @@ local function best(ui,X0,Y,w,h)
  if wide then
   F.check(ui,X0+14,y,left-28,32,T("best.ranks"),N.ranks,function() N.withRanks(not N.ranks) end,T("best.ranksTip"));y=y+38
  end
- F.check(ui,X0+14,y,left-28,32,T("best.deep"),O.deep,function() O.deep=not O.deep or nil end,T("best.deepTip"))
+ F.check(ui,X0+14,y,left-28,32,T("best.deep"),O.deep,function() O.deep=not O.deep or nil end,T("best.deepTip"));y=y+38
+ -- One search or three: the answer on screen is for the question that was asked.
+ F.check(ui,X0+14,y,left-28,32,T("best.whole"),O.whole,function() N.stop();O.whole=not O.whole or nil;P.forget() end,T("best.wholeTip"))
  local running=P.running or N.waiting
- y=Y+306
+ y=Y+338
  if N.waiting then
   F.text(ui,X0+14,y,left-28,22,T("best.measuring"),F.gold,13)
   F.timer(ui,X0+14,y+26,left-28,10,G.total>0 and G.done/G.total or 0)
+ elseif running and O.following then
+  F.text(ui,X0+14,y,left-28,22,T("best.following"),F.gold,13)
+  F.timer(ui,X0+14,y+26,left-28,10,O.following.part)
  elseif running then
   local final=O.finalCount and O.finalCount>0
   local part=final and ((P.done-(P.candidates or 0))+(O.fraction or 0))/O.finalCount or O.exact and P.total>0 and P.done/P.total or (O.bound or 0)>0 and O.steps/O.bound or nil
@@ -258,15 +263,26 @@ local function best(ui,X0,Y,w,h)
  end
  local value={delta=row.delta,margin=row.margin,n=row.n,note=row.note}
  local face=B.face(value)
- local none=#row.changes==0 or O.complete and face~="up"
- W.head(ui,x,Y,broad,value,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,O.complete and W.precise(row) or T("best.soFar"))
- local LINE=44
- local shown=math.floor((h-128)/LINE)
+ local extra=row.extra
+ local none=not extra and (#row.changes==0 or O.complete and face~="up")
+ W.head(ui,x,Y,broad,value,none and T("best.already") or #row.changes==0 and T("best.sameGear") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,O.complete and W.precise(row) or T("best.soFar"))
+ -- The talents and the habits found for this outfit, and their part of the number.
+ local LINE,top=44,Y+76
+ if extra then
+  local parts={}
+  if extra.points>0 then parts[1]=T(extra.points>1 and "best.extraPoints" or "best.extraPoint",extra.points) end
+  if extra.habits>0 then parts[#parts+1]=T(extra.habits>1 and "best.extraHabits" or "best.extraHabit",extra.habits) end
+  local text=T("best.extra",table.concat(parts,T("tip.and")),W.number(extra.delta))
+  F.text(ui,x+14,Y+72,broad-28,20,F.fit(text,13,broad-30),"9FD8FF",13)
+  ui.hit(x+10,Y+72,broad-20,20,nil,text.."\n"..T("best.extraTip"))
+  top=Y+98
+ end
+ local shown=math.floor((Y+h-52-top)/LINE)
  R.line=math.max(1,math.min(R.line,math.max(1,#row.changes-shown+1)))
  for j=0,shown-1 do
   local slot=row.changes[R.line+j]
   if not slot then break end
-  local y=Y+76+j*LINE
+  local y=top+j*LINE
   local id,sid=row.base.gear[slot],row.base.suffix[slot]
   local o=O.pool and O.pool[(id or 0).."/"..(sid or 0)]
   local i=db.items[id]
@@ -275,7 +291,7 @@ local function best(ui,X0,Y,w,h)
   F.text(ui,x+58,y+20,broad-76,18,F.fit(M.slotNames[slot].."   ·   "..(o and o.origin or T("best.twoHands")),12,broad-78),F.dim,12)
   ui.hit(x+10,y-2,broad-28,LINE-2,nil,M.slotNames[slot]..(o and "\n"..o.origin or ""),id,slot)
  end
- F.scroll(ui,x+broad-7,Y+76,shown*LINE-6,R.line,shown,#row.changes,function(step) R.line=R.line+step end)
+ F.scroll(ui,x+broad-7,top,shown*LINE-6,R.line,shown,#row.changes,function(step) R.line=R.line+step end)
  if O.complete then
   local n,at=#O.results,Y+h-46
   if n>1 then
@@ -283,9 +299,9 @@ local function best(ui,X0,Y,w,h)
    F.text(ui,x+42,at+2,54,32,T("best.rank",O.index,n),F.dim,12,"CENTER")
    F.button(ui,x+96,at+2,28,32,">",function() O.index=math.min(n,O.index+1);R.line=1 end,"dark",T("best.others"),15)
   end
-  if #row.changes>0 then
+  if #row.changes>0 or extra then
    F.button(ui,x+broad-162,at,148,36,T("best.wear"),function() W.change(function(b) wear(b,row.base) end,T("best.worn")) end,O.scope and "dark" or "red",T("sets.tryTip"),13)
-   if O.scope and not none then
+   if O.scope and not none and #row.changes>0 then
     local kept=N.current() and S.same(N.current().gear,row.base.gear)
     F.button(ui,x+broad-318,at,150,36,T(kept and "best.unaim" or "best.aim"),function() if kept then N.drop() else N.keep(row,O.scope) end end,kept and "dark" or "red",T("best.aimTip"),13)
    end
