@@ -151,7 +151,7 @@ function EP.explain(before,after)
  for id,n in pairs(after.sets) do sets[id]=true end
  for id in pairs(sets) do
   local a,b=before.sets[id] or 0,after.sets[id] or 0
-  if a~=b then lines[#lines+1]=db.setNames[id].."   ·   "..a.." → "..b.." pièces" end
+  if a~=b then lines[#lines+1]=DeltaSim.names.set(id).."   ·   "..a.." → "..b.." pièces" end
  end
  for i=1,math.min(5,#changes) do
   local q=changes[i]

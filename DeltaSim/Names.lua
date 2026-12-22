@@ -21,6 +21,23 @@ function N.of(id)
  local i=db.items[id] or db.consumes[id]
  return N.item(id) or i and i.name
 end
+function N.spell(id) return read(C_Spell,"GetSpellName",id) end
+-- The name of an equipment set.
+function N.set(id) return read(C_Item,"GetItemSetInfo",id) or db.setNames[id] end
+-- A piece with a random suffix, under its whole name: "Cape de magistrat de l’aigle".
+function N.suffixed(id,sid)
+ local ok,text
+ if type(C_Item)=="table" and type(C_Item.GetItemInfo)=="function" then ok,text=pcall(C_Item.GetItemInfo,"item:"..id..string.rep(":",12).."1:"..sid) end
+ local bare=N.item(id)
+ if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" and (not bare or text~=bare and text:find(bare,1,true)) then return text end
+ return N.of(id).." "..db.suffixes[sid].name
+end
+-- The suffix alone, when the client gives both names.
+function N.suffix(id,sid)
+ local whole,bare=N.suffixed(id,sid),N.item(id)
+ local rest=bare and whole:sub(1,#bare+1)==bare.." " and whole:sub(#bare+2) or ""
+ return rest~="" and rest or db.suffixes[sid].name
+end
 -- Called for every piece that is drawn.
 function N.ask(id) if type(id)=="number" and not asked.item[id] and not N.item(id) then request("item",C_Item,"RequestLoadItemDataByID",id) end end
 -- ids is one quest number or the versions of one quest. label is the name in the catalog.
