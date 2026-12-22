@@ -62,6 +62,7 @@ def build(sha):
     go('Effects')
     phase('tools/generate.py')
     phase('tools/sources.py')
+    phase('tools/areas.py')
     phase('tools/releases.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
@@ -69,13 +70,14 @@ def build(sha):
         run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,
             RS_TRIALS='1000',RS_TARGETS=targets,RS_VARIATION=variation)
     phase('tools/gear_modules.py')
+    run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/area_bench.go',cwd=src,RS_TRIALS='1000')
     for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_c3',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
         print('WoWSims',key,n,flush=True)
         go('Reference',RS_N=str(n),RS_RAID=key)
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','Presets.lua','Sources.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -112,6 +114,7 @@ def release(local=False):
         phase('tests/data_check.py')
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
+    jobs.append(('tests/biomes.py','1000','--save'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

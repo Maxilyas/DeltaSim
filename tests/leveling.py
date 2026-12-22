@@ -179,6 +179,16 @@ start();free=1;levelUp(60);settle();assert(shown() and #R.rows==0 and kinds()=="
 ''')
     print("Moments: levels 2 to 14 and 60, several levels in a fight, open card, silent client, secret values OK")
 
+def tour():
+    """The card waits behind the five steps of the first opening."""
+    vm=session(22,GEAR,"{mockItem(720)}",before="mockTour=true")
+    vm.execute('''
+start();DeltaSimDB.tour=true;open();S.tour.opening();S.Draw();assert(S.tour.step)
+free=1;levelUp(23);settle();assert(R.active and not shown())
+S.tour.stop();assert(shown() and has("Niveau 23"))
+''')
+    print("Tour: the card comes after the steps OK")
+
 def names():
     """The longest names in every box."""
     vm=session(22,GEAR,"{mockItem(720),mockItem(1978)}",before="taught={[23]={1,2,3,4,5,6}};for i=1,6 do spells[i]={'Attaque sournoise de la mangouste '..i,'Rang '..i} end")
@@ -228,6 +238,19 @@ assert(said("Déjà dans ton journal : « ")==1 and said("ici : « ")==0,table.c
 -- Left before the answer, or fighting: nothing is said.
 where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");printed={};where="Cavernes des lamentations";G.sign=nil;mockEvent("ZONE_CHANGED_NEW_AREA");where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");settle();assert(#printed==0,table.concat(printed,"/"))
 mockCombat=true;where="Cavernes des lamentations";mockEvent("ZONE_CHANGED_NEW_AREA");settle(50);assert(#printed==0);mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(said("Cavernes des lamentations")==1)
+''')
+    # The names of the game arrive a moment later: the line of the chat waits for them, not longer.
+    vm=session(24,GEAR,"{}")
+    vm.execute('''
+C_Map={GetAreaInfo=function(id) return id==717 and "La Prison" or nil end};where="Azeroth"
+function GetInstanceInfo() return where end
+local french,asked={},0
+C_Item.GetItemNameByID=function(id) return french[id] end
+C_Item.RequestLoadItemDataByID=function(id) asked=asked+1;wanted=wanted or {};wanted[#wanted+1]=id end
+start();printed={};where="La Prison";mockEvent("ZONE_CHANGED_NEW_AREA");for i=1,60 do advance() end
+assert(#printed==0 and asked>0);for _,id in ipairs(wanted) do french[id]="Pièce "..id;mockEvent("ITEM_DATA_LOAD_RESULT",id,true) end
+settle();assert(said("ici : Pièce ")==1,table.concat(printed,"/"))
+french={};S.goals.places[1]=S.goals.places[1];where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");printed={};where="La Prison";mockEvent("ZONE_CHANGED_NEW_AREA");settle();assert(said("La Prison")==1,"a client without an answer does not hide the line")
 ''')
     vm=display.session()
     vm.execute(CLIENT+"worn,enchant=DeltaSimPresets[3].gear,DeltaSimPresets[3].ench")
@@ -658,7 +681,7 @@ start();H.choose(H.builds()[2]);settle()''')
 
 if __name__=="__main__":
     import parallel
-    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","moments","names","entrance","weapons","road","sixty","safety","rewards","sides"]
+    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","moments","tour","names","entrance","weapons","road","sixty","safety","rewards","sides"]
     if len(jobs)==1:globals()[jobs[0]]()
     else:parallel.run("leveling",[(n,()) for n in jobs])
     print("Leveling OK")

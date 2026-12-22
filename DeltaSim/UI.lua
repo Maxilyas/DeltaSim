@@ -467,6 +467,18 @@ SlashCmdList.DELTASIM=function(msg)
  if cmd=="contexte" then RS.context.command(arg);redraw();return end
  if cmd=="oubli" or cmd=="oublis" then RS.reminders.command(arg);return end
  if cmd=="quete" or cmd=="quetes" then RS.quests.command(arg);return end
+ if cmd=="perf" then
+  -- What the addon costs right now, as the client measures it.
+  if UpdateAddOnMemoryUsage then pcall(UpdateAddOnMemoryUsage) end
+  local ok,memory=pcall(GetAddOnMemoryUsage or function() end,"DeltaSim")
+  local time
+  if C_AddOnProfiler and C_AddOnProfiler.GetAddOnMetric and Enum.AddOnProfilerMetric then
+   local read,value=pcall(C_AddOnProfiler.GetAddOnMetric,"DeltaSim",Enum.AddOnProfilerMetric.RecentAverageTime)
+   time=read and type(value)=="number" and value or nil
+  end
+  say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and (string.format("%.2f",time):gsub("%.",",")) or "?",RS.auto.total-RS.auto.done))
+  return
+ end
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
  if RS.mana and cmd:find("^poison") then return end

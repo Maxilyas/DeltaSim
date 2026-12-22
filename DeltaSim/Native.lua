@@ -103,6 +103,7 @@ function F.tab(ui,x,y,w,text,on,fn)
 end
 -- An item in a border of its quality.
 function F.slot(ui,x,y,size,item,color)
+ S.names.ask(item and item.id)
  local b=math.max(1,size/24)
  F.stretch(ui,"skin4","rim",x,y,size,size,color or "8A8172")
  ui.icon(x+b*2,y+b*2,size-b*4,item)
@@ -111,6 +112,12 @@ end
 function F.empty(ui,x,y,size)
  F.stretch(ui,"skin4","rim",x,y,size,size,"5F574A")
  F.text(ui,x,y,size,size,"+",F.dim,size*.42,"CENTER")
+end
+-- A small question mark that explains the line beside it.
+function F.help(ui,x,y,size,tip)
+ F.stretch(ui,"skin5","disc",x,y,size,size,"6F675A")
+ F.text(ui,x,y,size,size,"?",F.ink,size*.66,"CENTER")
+ return ui.hit(x-3,y-3,size+6,size+6,nil,tip)
 end
 -- The answer as a sign. size is its width.
 function F.mark(ui,kind,cx,cy,size)

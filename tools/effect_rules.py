@@ -158,6 +158,13 @@ def build(items,spells,field,lua):
     add(13503,dict(manaPotion=field(spells[17619],'BasePoints')/100),'Potions de mana améliorées de 20 %')
     info['manaOnly'].update({17943:True,13503:True})
     add(276743,dict(bleedStrength=field(spells[1314784],'BasePoints')),'+38 Force si le porteur subit un saignement')
+    # items_sets.go defiasJuggernautCrit: landed hits of either hand, priced on the weapon that hit.
+    # tools/areas.py holds its swamp factor. `shared` also gives the bonus to the two mana classes.
+    trigger,crit=spells[1324684],spells[1324683]
+    assert 'ProcChancePPM' in trigger and 'A_MOD_CRIT_PCT,' in crit
+    out.append('DeltaSimItems.sets[2136]='+lua(dict(name="Defias Enforcer's Garb",shared=True,bonuses={5:dict(procs=[dict(spell=1324683,
+        label='Defias Juggernaut',hears=melee,ppm=field(trigger,'RPPM'),icd=field(trigger,'ICDMs')/1000,kind='buff',
+        stats=dict(crit=points(1324683,'A_MOD_CRIT_PCT')),dur=field(crit,'DurationMs')/1000)])})))
     # Only classes of effects with no offensive component under the modeled conditions.
     reasons={
       'Déplacement ou exploration': 'MOD_INCREASE_SPEED MOD_INCREASE_SWIM_SPEED MOD_SPEED_ALWAYS MOD_MOUNTED_SPEED_ALWAYS MOD_MOUNTED_SPEED_NOT_STACK SAFE_FALL MOD_WATER_BREATHING FEATHER_FALL UNTRACKABLE MOD_NO_AMMO MOD_STEALTH MOD_STEALTH_LEVEL MOD_DETECTED_RANGE MOD_INVISIBILITY_DETECT MOD_STEALTH_DETECT TELEPORT_UNITS TRANSFORM CREATE_ITEM ACTIVATE_OBJECT CREATE_LOOT',

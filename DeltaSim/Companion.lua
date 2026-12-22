@@ -207,7 +207,8 @@ local function place(from,to)
     if not ignored[row.key] then
      all=all+1
      if not row.value.later then now=now+1 end
-     if all<=6 then names[#names+1]=row.item.name.."   "..T(row.value.later and "view.level" or "card.now",row.value.reach) end
+     S.names.ask(row.item.id)
+    if all<=6 then names[#names+1]=S.names.of(row.item.id).."   "..T(row.value.later and "view.level" or "card.now",row.value.reach) end
     end
    end
    if all>0 and (not most or now>most.now or now==most.now and all>most.all) then best,most=p,{now=now,all=all,names=names} end

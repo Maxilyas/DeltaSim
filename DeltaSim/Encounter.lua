@@ -6,6 +6,7 @@ local list={{0,"Cible de raid",180,1,13262},{10184,"Onyxia",180,1,18423},{259913
  {265793,"Fel Imp",30,3,11815},{266100,"Enraged Felguard",45,2,17068},{266079,"Felhunter",45,3,18646}}
 function X.normalize(d)
  local t=d.target
+ S.biomes.normalize(t)
  local function clamp(v,lo,hi) return max(lo,min(hi,math.floor(tonumber(v) or lo))) end
  t.count=clamp(t.count,1,8)
  if t.count==1 then t.count=nil;t.addStart=nil;t.addEnd=nil
@@ -24,10 +25,16 @@ function X.choose(index)
  t.boss=boss and a[1] or nil
  t.level=boss and boss[2] or 63;t.mob=boss and boss[3] or nil;t.armor=boss and boss[4] or 3731
  t.family=nil;t.addStart=nil;t.addEnd=nil;t.pauseAt=nil;t.pauseLen=nil;t.count=a[4]
+ -- A preset encounter of WoWSims is in the zone of its first target. "Cible de raid" is nowhere.
+ S.biomes.place(t,DeltaSimAreas.bosses[a[1]])
  d.followTarget=false;d.duration=a[3];d.durationVariation=0
  X.normalize(d)
 end
-function X.select(index) X.choose(index);S.changed(list[index][2].."   ·   durée et nombre de cibles modifiables") end
+function X.select(index)
+ X.choose(index)
+ local biomes=S.biomes.label(DeltaSimDB.target)
+ S.changed(list[index][2].."   ·   durée et nombre de cibles modifiables"..(biomes and "   ·   "..biomes or ""))
+end
 function X.label(t)
  local boss=D.bosses[t.boss]
  local n=t.count or 1

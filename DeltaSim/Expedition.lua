@@ -8,6 +8,8 @@ local gold,ink,dim,tone,tier=F.gold,F.ink,F.dim,F.tone,F.effort
 local EDGE,SHEET,WIDE,TALL,GAP=16,400,816,640,12
 local W={}
 S.view=W
+-- Empty units above the bronze edge: the dock levels it with the top of the character window.
+W.blank=EDGE-4
 -- Nothing is drawn outside this size.
 function W.size()
  return 2*EDGE+WIDE+(S.dock and S.dock.active() and 0 or SHEET+GAP),2*EDGE+TALL+26
@@ -17,13 +19,7 @@ local function plain(text) return (text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""
 local long,fit,lay=F.width,F.fit,F.lay
 local function capital(text) return (text:gsub("^%l",string.upper)) end
 local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
--- The client knows the localized name once the item is cached. The catalog is in English.
-local function clientName(id)
- if not id or not C_Item or not C_Item.GetItemNameByID then return end
- local ok,text=pcall(C_Item.GetItemNameByID,id)
- if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
-end
-local function name(v) return v and (v.name or clientName(v.id) or (db.items[v.id] or {}).name) or T("roll.empty") end
+local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
 local function short(delta) return comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
@@ -285,11 +281,14 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   end
   local after=long(word,20)+16
-  local size=long(note or "",13)<=WI-74-after and 13 or 12
-  F.text(ui,X+58+after,Y+88,WI-74-after,32,fit(note or "",size,WI-74-after),dim,size)
+  -- The "?" of a comparison without a fight stands at the end of this line.
+  local free=WI-74-after-(r.view and 28 or 0)
+  local short=long(note or "",13)<=free
+  F.text(ui,X+58+after,Y+88,free,32,lay(note or "",short and 13 or 12,free,short and 1 or 2),dim,short and 13 or 12,nil,not short and 2 or nil)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)
+   F.help(ui,X+WI-38,Y+94,19,V.origin(r,pick.ahead))
    if r.view.note and #r.view.cells>0 then F.text(ui,X+20,y+106,WI-40,34,r.view.note,tone.same,12,nil,2) end
    y=y+146
    if pick.ahead then
@@ -306,7 +305,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   F.text(ui,X+18,y+50,WI-36,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.text(ui,X+18,y+50,WI-66,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.help(ui,X+WI-38,y+51,19,V.origin(r))
    for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
     if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
    end
@@ -548,6 +548,10 @@ local function map(ui,v,X,Y)
   F.stretch(ui,"skin3","plate",X+MAPW-232,Y+10,222,30)
   F.text(ui,X+MAPW-226,Y+11,120,28,T("page.searching"),ink,12)
   F.timer(ui,X+MAPW-104,Y+20,86,9,m.progress)
+ elseif m.aim then
+  local a=m.aim
+  F.button(ui,X+MAPW-(a.gap and 262 or 172)-10,Y+10,a.gap and 262 or 172,32,a.label,a.run,"dark",a.tip,13)
+  if a.part then F.fill(ui,X+MAPW-(a.gap and 262 or 172)-8,Y+39,((a.gap and 262 or 172)-4)*a.part,2,tone.up) end
  end
 end
 local function climb(ui,v,X,Y)
@@ -602,7 +606,12 @@ local function chosen(ui,v,X,Y)
   return
  end
  local text,color=tag(p)
- F.text(ui,X+16,Y+8,250,18,text,color,12)
+ local all=p.together
+ F.text(ui,X+16,Y+8,all and 110 or 250,18,all and fit(text,12,108) or text,color,12)
+ if all then
+  F.text(ui,X+126,Y+8,160,18,T("goal.together",all.amount),tone.up,12)
+  ui.hit(X+124,Y+6,164,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
+ end
  F.text(ui,X+16,Y+25,262,26,fit(p.name,long(p.name,18)<=262 and 18 or 14,262),ink,long(p.name,18)<=262 and 18 or 14)
  F.text(ui,X+16,Y+52,262,54,lay(p.why or "",12,262,3),"E4DCCB",12,nil,3)
  for j=1,math.min(2,#p.pieces) do reward(ui,p.pieces[j],X+298,Y+(p.count>1 and 10 or 34)+(j-1)*48,350) end
@@ -661,7 +670,7 @@ local function settings(ui,v,X,Y)
   local y=Y+102+(k-1)*94
   F.well(ui,x,y,w,86)
   local n=row.options and #row.options or 0
-  local width=n>3 and 66 or n==1 and 150 or 92
+  local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)
@@ -685,4 +694,5 @@ function S.essentialView(ui,v)
  elseif v.page==4 then settings(ui,v,X,Y)
  elseif v.page==5 then S.workshop.draw(ui,X+18,Y+68,CHART,508,v) end
  bar(ui,v,X,Y)
+ return X,Y
 end

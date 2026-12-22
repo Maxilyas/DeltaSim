@@ -66,6 +66,21 @@ local function matches(...)
  return false
 end
 local builders={}
+-- What the player follows, wherever it goes: one line for each place it fits.
+function builders.wish(b)
+ local rows={}
+ local mine,sets,facts=owned(),M.setCounts(b.gear),S.facts.available()
+ for id in pairs(S.state.wishes or {}) do
+  local i=db.items[id]
+  for _,slot in ipairs(i and M.slots or {}) do
+   if M.fits(i,slot) and matches(i.name,S.describe.name(id),id,M.slotNames[slot]) then
+    rows[#rows+1]={key=slot.."i"..id.."/0",id=id,slot=slot,info=i,mine=mine[id.."/0"],place=slot,order=facts and i.ilvl or P.priority({id=id,info=i},sets,slot),
+     apply=function(sheet) local ok,err=M.equip(sheet,slot,id);if not ok then return err end end}
+   end
+  end
+ end
+ return rows
+end
 function builders.item(b,slot)
  local rows,side,phase,mine={},S.path.faction(),P.defaultPhase(),owned()
  local level=S.live.level
@@ -85,7 +100,7 @@ function builders.item(b,slot)
  for id,i in pairs(db.items) do
   if M.fits(i,slot) and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side)
      and (R.filter~="easy" or easy(id)) and (R.filter~="wish" or I.has(id))
-     and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) and matches(i.name,S.describe.name(id),id) then
+     and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
    if i.suffix then
     -- One suffix per piece, the best on paper. The others wait behind « Suffixe » once it is tried.
     local best,top
@@ -103,7 +118,31 @@ function builders.item(b,slot)
  end
  return rows
 end
+-- The three most promising enchants of each place, for the whole character. Statistics say nothing of an
+-- effect that triggers: all of those are measured.
+local function everywhere(b)
+ local rows={}
+ for _,slot in ipairs(M.slots) do
+  local i=db.items[b.gear[slot]]
+  local list,seen={},{}
+  for _,e in ipairs(i and db.enchants or {}) do
+   local worth=e.proc and 1000 or e.flat and 4*e.flat or P.priority({id=0,info={stats=e.stats}},{},slot)
+   if not seen[e.id] and worth>0 and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),M.slotNames[slot]) then
+    seen[e.id]=true
+    list[#list+1]={key=slot.."e"..e.id,enchant=e,slot=slot,place=slot,order=worth,apply=function(sheet) sheet.ench[slot]=e.id end}
+   end
+  end
+  table.sort(list,function(x,y) if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
+  local plain=0
+  for _,row in ipairs(list) do
+   if not row.enchant.proc then plain=plain+1 end
+   if plain<=3 then rows[#rows+1]=row end
+  end
+ end
+ return rows
+end
 function builders.enchant(b,slot)
+ if R.whole then return everywhere(b) end
  local rows,seen={},{}
  local i=db.items[b.gear[slot]]
  for _,e in ipairs(db.enchants) do
@@ -152,7 +191,7 @@ function builders.stone(b,slot)
 end
 -- Is this row what the sheet holds already?
 local function current(b,row)
- local slot=R.slot
+ local slot=row.slot or R.slot
  if R.aspect=="item" then return b.gear[slot]==row.id and b.suffix[slot]==row.suffix end
  if R.aspect=="enchant" then return b.ench[slot]==(row.enchant and row.enchant.id) end
  if R.aspect=="suffix" then return db.suffixes[b.suffix[slot]]==row.random end
@@ -166,22 +205,26 @@ local ways={gain=1,mixed=3,equal=4,loss=5}
 local function read(b)
  local before=S.facts.total(b)
  for _,row in ipairs(R.rows) do
-  local r=S.facts.row(b,before,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={R.slot}},R.slot)
+  local slot=row.slot or R.slot
+  local r=S.facts.row(b,before,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}},slot)
   row.change=r
-  row.rank=row.fixed and 0 or r.error and 6 or (S.path.useful(r,R.slot) and 0 or 1)+(ways[r.direction or r.open] or 4)
+  row.rank=row.fixed and 0 or r.error and 6 or (S.path.useful(r,slot) and 0 or 1)+(ways[r.direction or r.open] or 4)
  end
 end
 -- ---- the list follows the place, the filter and the words. Its numbers follow the sheet.
 local function list()
  local b=S.sheet
- if not fits(b,R.slot,R.aspect) then R.aspect="item" end
+ if R.whole and (R.aspect~="enchant" or S.facts.available() or S.ep) then R.whole=nil end
+ if not R.whole and not fits(b,R.slot,R.aspect) then R.aspect="item" end
+ -- Followed pieces are few: all of them are listed, whatever the place.
+ local followed=R.aspect=="item" and R.filter=="wish"
  local bags=""
  if R.filter=="mine" then for key in pairs(owned()) do bags=bags..key end end
  local wishes=0
  if R.filter=="wish" then for _ in pairs(S.state.wishes or {}) do wishes=wishes+1 end end
- local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",S.ep and S.ep.profile().key or "",S.live.level,#bags,wishes},"|")
+ local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",R.whole and "whole" or "",S.ep and S.ep.profile().key or "",S.live.level,#bags,wishes},"|")
  if R.id~=id then
-  R.id,R.rows=id,builders[R.aspect](b,R.slot)
+  R.id,R.rows=id,(followed and builders.wish or builders[R.aspect])(b,R.slot)
   table.sort(R.rows,function(x,y) if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
  end
  if not B.current(id) then
@@ -201,8 +244,11 @@ local function list()
   end
  else
   -- What is measured first, from the biggest gain to the biggest loss. The rest keeps its rank.
+  local gold=R.whole and R.gold
+  if gold then for _,row in ipairs(shown) do local cost=I.cost(row.enchant);row.rate=cost and cost>0 and row.value and row.value.delta/cost or nil end end
   table.sort(shown,function(x,y)
    local u,v=x.value,y.value
+   if gold and (x.rate~=y.rate) then if x.rate and y.rate then return x.rate>y.rate end return x.rate~=nil end
    if (u~=nil)~=(v~=nil) then return u~=nil end
    if u and u.delta~=v.delta then return u.delta>v.delta end
    if x.order~=y.order then return x.order>y.order end
@@ -212,7 +258,7 @@ local function list()
  return shown
 end
 function R.pick(slot,aspect)
- if R.slot~=slot then R.first,R.query=1,"" end
+ if R.slot~=slot then R.first,R.query,R.whole=1,"",nil end
  R.slot,R.aspect=slot,aspect or R.slot==slot and R.aspect or "item"
 end
 
@@ -315,6 +361,14 @@ local function line(ui,row,x,y,w,full)
  local on=v and v.same
  if on then F.well(ui,x,y,w,LINE-3,true) end
  local name,text=title(row)
+ local slot=row.slot or R.slot
+ -- The place and the price come first: an effect can be long, and its tooltip says it whole.
+ local before={}
+ if row.place then before[1]=M.slotNames[slot] end
+ local price=row.enchant and I.cost(row.enchant)
+ if price then before[#before+1]=T("slot.gold",(string.format(price<10 and "%.1f" or "%.0f",price):gsub("%.",","))) end
+ if text~="" then before[#before+1]=text end
+ text=table.concat(before,"   ·   ")
  local color=row.info and not row.random and ui.qcolor[row.info.q] or F.ink
  picture(ui,row,x+5,y+3,37,row.info and color or nil)
  local star=R.aspect=="item"
@@ -324,7 +378,7 @@ local function line(ui,row,x,y,w,full)
  F.text(ui,x+50,y+2,wide,22,F.fit(name,size,wide),color,size)
  F.text(ui,x+50,y+23,wide,18,F.fit(text,12,wide),F.dim,12)
  if on then
-  local mine=R.aspect~="item" or S.live.gear[R.slot]==row.id
+  local mine=R.aspect~="item" or S.live.gear[slot]==row.id
   F.text(ui,right-190,y,190,LINE-4,T(R.aspect~="item" and "slot.now" or mine and "slot.worn" or "slot.tried"),mine and F.dim or "9FD8FF",13,"RIGHT")
  elseif S.facts.available() then if row.id and star then changes(ui,row,right-190,y,190) end
  elseif v then
@@ -336,9 +390,9 @@ local function line(ui,row,x,y,w,full)
   local cost,lines=I.cost(row.enchant)
   if cost then tip=tip.."\n"..T("slot.cost",(string.format("%.2f",cost):gsub("%.",","))).."\n"..lines end
  end
- if star then tip=tip..S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),R.slot,row.id) end
+ if star then tip=tip..S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),slot,row.id) end
  tip=tip.."\n"..T(on and "slot.same" or "slot.try")
- local area=ui.hit(x,y,w-(star and 30 or 0),LINE-3,function() if not on then W.change(row.apply) end end,tip,not row.enchant and row.id or nil,star and R.slot or nil,row.enchant and row.enchant.apply or nil)
+ local area=ui.hit(x,y,w-(star and 30 or 0),LINE-3,function() if not on then W.change(row.apply) end end,tip,not row.enchant and row.id or nil,star and slot or nil,row.enchant and row.enchant.apply or nil)
  area.nativeTip=tip:gsub("^[^\n]*\n","",1)
  if row.suffix then area.previewLink="item:"..row.id..string.rep(":",12).."1:"..row.suffix end
  if row.enchant then area.item=row.enchant.product end
@@ -357,6 +411,12 @@ function R.draw(ui,X,Y,w,h)
   for j,key in ipairs(filters) do
    F.button(ui,x+198+(j-1)*84,Y,80,30,T("filter."..key),function() R.filter,R.first=key,1 end,R.filter==key and "red" or "dark",T("filter."..key.."Tip"),13)
   end
+ elseif R.aspect=="enchant" and not S.ep and not S.facts.available() then
+  for j,all in ipairs({false,true}) do
+   local on=(R.whole or false)==all
+   F.button(ui,x+198+(j-1)*112,Y,all and 148 or 108,30,all and T("slot.whole") or M.slotNames[R.slot],function() R.whole,R.first=all or nil,1 end,on and "red" or "dark",T(all and "slot.wholeTip" or "slot.oneTip"),13)
+  end
+  if R.whole and Auctionator then F.button(ui,x+wide-72,Y,72,30,T("slot.byGold"),function() R.gold,R.first=not R.gold or nil,1 end,R.gold and "red" or "dark",T("slot.byGoldTip"),13) end
  else F.text(ui,x+206,Y,wide-210,30,T("aspect."..R.aspect).."   ·   "..M.slotNames[R.slot],F.gold,14) end
  local top=Y+38
  W.window(ui,R,rows,x,top,wide,h-38,function(...) line(ui,...) end)

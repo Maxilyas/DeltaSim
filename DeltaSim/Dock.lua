@@ -19,7 +19,6 @@ local told,opened,seen,aside,slots,badge,eye,ears,keys
 local home,over={},{}
 local show
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
--- The page of the next drawing. S.drawn still names the last one.
 local function host(slot) return _G["Character"..parts[slot].."Slot"] end
 
 -- ---- places, all in the units of UIParent whatever the scale of a frame. Nothing if it was never placed.
@@ -353,14 +352,12 @@ function K.attach()
  lost,opened=false,false
  asked=K.wanted()
  if not asked or broken or not S.frame or combat() then return false end
- -- The size and the page answer for the place the window is about to take.
- local drawn=S.drawn
- active,S.drawn=true,"essential"
+ -- The size of the page answers for the place the window is about to take.
+ active=true
  local ok,done=pcall(hang)
  if ok and done then S.frame.moved=nil;return true end
  if not ok then broken,lost,S.dockError=true,false,done end
  K.detach()
- S.drawn=drawn
  if opened then pcall(HideUIPanel,CharacterFrame) end
  return false
 end
@@ -373,11 +370,11 @@ function K.place()
  K.detach()
  return false
 end
--- Called once the page is known. True when the window just took hold of the character window or let
--- go of it: the page has to be laid out again.
+-- Called at each drawing. True when the window just took hold of the character window or let go of
+-- it: the page has to be laid out again.
 function K.follow()
  local was=active
- if S.drawn~="essential" or not K.wanted() then asked,lost=false,false;K.detach();watch(false)
+ if not K.wanted() then asked,lost=false,false;K.detach();watch(false)
  elseif active then K.place()
  elseif not asked then K.attach() end
  return active~=was

@@ -504,7 +504,7 @@ settle()
 -- The size and the signs of the test, whatever the pages of the addon ask for. page() and given=nil leave them theirs.
 do
  local layout,extent=S.layout,S.extent
- function page(w,h) S.extent=function() if w and S.drawn=="essential" then return w,h end return extent() end end
+ function page(w,h) S.extent=function() if w then return w,h end return extent() end end
  S.layout=function(...) local out=layout(...);if given~=nil then S.dockSlots=given or nil end;return out end
 end
 -- Every slot, and what its click must do.
@@ -611,7 +611,9 @@ tap(x,y,"LeftButton");assert(not S.frame:IsShown() and CharacterFrame:IsShown())
     print("Login: no frame, no event, no hook. Button at the first opening, clear of the game's controls OK")
 
 GEOMETRY='''
-dsim();S.frame:Hide();if CharacterFrame:IsShown() then player() end
+-- Before its first opening the character window has neither its place nor its real width.
+dsim();assert(S.dock.active() or openings==0,"the character window opened for nothing the first time")
+S.frame:Hide();if CharacterFrame:IsShown() then player() end
 local tried,hung=0,0
 for _,whole in ipairs({1,.64,.71}) do
  mockScale=whole
@@ -691,10 +693,10 @@ move(650,90);advance(.2);assert(not S.dock.active());move(16,116);advance(.2);as
 -- Not when the player has put the free window somewhere.
 move(650,90);advance(.2);free("lost");move(16,116);advance(.2);assert(not S.dock.active())
 local x,y=mockRect(S.frame);S.frame:Hide();S.open();settle();assert(S.dock.active());placed("asked again")
--- It finds its place back on the nine tabs.
-dsim("expert");assert(not S.dock.active());local p,rel,to,a,b=S.frame:GetPoint(1);assert(p=="TOPLEFT" and rel==UIParent)
+-- It finds the place the player gave it when it hangs no more.
+DeltaSimDB.docked=false;S.Draw();assert(not S.dock.active());local p,rel,to,a,b=S.frame:GetPoint(1);assert(p=="TOPLEFT" and rel==UIParent)
 -- While it hangs, the window does not move.
-dsim("essentiel");assert(S.dock.active())
+DeltaSimDB.docked=nil;S.Draw();assert(S.dock.active())
 S.frame.scripts.OnDragStart(S.frame);assert(not mockState[S.frame].moving)
 -- The gear set window of the game opens where ours hangs: it comes in front of it.
 sets(true);tap(100,screenH-300,"LeftButton");local f=tap(700,screenH-300,"LeftButton");assert(f==GearManagerPopupFrame,"covered by ours")
@@ -982,39 +984,35 @@ player();assert(badge())
 ''')
     print("Combat: signs gone, no call that the client refuses, the character window stays the player's OK")
 
-def experts():
+def drawings():
     vm=client()
     run(vm,'''
-dsim();signs();assert(S.dock.active() and S.drawn=="essential")
-dsim("expert");assert(not S.dock.active() and S.drawn=="expert" and visibleSigns()==0 and CharacterFrame:IsShown());free("nine tabs")
-dsim("essentiel");assert(S.dock.active() and visibleSigns()==17);placed("back")
--- A visit to an advanced tab, then the way back. The character window was closed in between.
-dsim("boss");assert(not S.dock.active() and S.drawn=="expert");player();assert(not CharacterFrame:IsShown() and S.frame:IsShown())
-S.display.back();S.Draw();assert(S.dock.active() and CharacterFrame:IsShown());placed("after a visit")
--- Opened straight on the nine tabs: the character window is left alone.
-S.frame:Hide();player();dsim("expert");assert(S.frame:IsShown() and not CharacterFrame:IsShown() and not S.dock.active());free("expert first")
-S.frame:Hide();dsim("essentiel");assert(S.dock.active())
+-- Every page and every room hangs, wherever a command leads first.
+for _,word in ipairs({"","up","combat","reglages","atelier","modeles","preparation","boss","tenues"}) do
+ dsim(word);signs();assert(S.dock.active() and visibleSigns()==17 and not S.lastDrawError,word);placed("page "..word)
+ S.frame:Hide();player();dsim(word);assert(S.dock.active() and CharacterFrame:IsShown() and visibleSigns()==17,word);placed("page "..word.." first")
+end
 -- The page answers for where the window is, from its very first drawing.
 S.frame:Hide();player()
 local layout,seen=S.layout,{}
 S.layout=function(...) seen[#seen+1]=S.dock.active();return layout(...) end
 S.open();assert(seen[1]==true and #seen==1);S.Draw();assert(#seen==2)
-S.display.set("expert");assert(#seen==4 and seen[4]==false,"laid out again once free");S.display.set("essential");assert(#seen==6 and seen[6]==true)
+DeltaSimDB.docked=false;S.Draw();assert(#seen==4 and seen[4]==false,"laid out again once free");DeltaSimDB.docked=nil;S.Draw();assert(#seen==6 and seen[6]==true)
 S.layout=layout
--- An error in a page: the nine tabs' navigation, in a free window.
+-- An error in a page: what is left of it stays where it is, without the signs of the page before.
 local own=S.essentialView
-S.essentialView=function() error("page") end;S.Draw()
-assert(S.lastDrawError and not S.dock.active() and S.frame:IsVisible() and visibleSigns()==0 and S.drawn=="expert" and select(2,S.frame:GetPoint(1))==UIParent)
-S.essentialView=own;S.Draw();assert(not S.lastDrawError and S.dock.active() and visibleSigns()==17)
+S.essentialView=function(ui,v) if v.page==4 then error("page") end;return own(ui,v) end
+S.essential.navigate(4);S.Draw()
+assert(S.lastDrawError and S.dock.active() and S.frame:IsVisible() and visibleSigns()==0);placed("failed page")
+S.essentialView=own;S.essential.navigate(1);S.Draw();assert(not S.lastDrawError and S.dock.active() and visibleSigns()==17)
 -- A page smaller beside the character than alone: each place gets its own size, from the first drawing.
-local size=S.extent
-S.extent=function() if S.drawn~="essential" then return size() end;if S.dock.active() then return 1300,900 end return 1128,768 end
+S.extent=function() if S.dock.active() then return 1300,900 end return 1128,768 end
 local function sized(w,h) assert(mockState[S.frame].w==w and mockState[S.frame].h==h,mockState[S.frame].w) end
 S.Draw();sized(1300,900);assert(math.abs(S.frame:GetScale()-(1920-8-16-631-64-4)/1300)<1e-6);placed("own size")
 DeltaSimDB.docked=false;S.Draw();sized(1128,768);free("alone");DeltaSimDB.docked=nil;S.Draw();sized(1300,900);placed("own size again")
 S.frame:Hide();player();S.open();sized(1300,900);placed("own size at once")
 ''')
-    print("Nine tabs never hang, return, visits, first drawing and a failed page OK")
+    print("Every page and room hangs, first drawing, a failed page, a size for each place OK")
 
 def beside():
     """A quest, a merchant or a bank on screen is never pushed away to hang."""
@@ -1024,6 +1022,11 @@ def beside():
 quest(true);assert(QuestFrame:IsShown());dsim()
 assert(QuestFrame:IsShown() and not CharacterFrame:IsShown());free("beside a quest");S.frame:Hide()
 quest(false);dsim();assert(S.dock.active()==(screenW>1100))
+''')
+    run(client(),'''
+-- Refused at its very first opening. The quest closed, the character window opens: ours joins it.
+quest(true);dsim();assert(not S.dock.active() and S.frame:IsShown())
+quest(false);player();advance(.2);assert(S.dock.active());placed("joined after a refusal")
 ''')
     vm=client((1920,1080))
     run(vm,'''
@@ -1137,5 +1140,5 @@ placed("picture")
 
 if __name__=="__main__":
     import parallel
-    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","drawing","fighting","experts","beside","relog","picture")])
+    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","drawing","fighting","drawings","beside","relog","picture")])
     print("Character window OK")

@@ -144,9 +144,10 @@ local function swap(b,v,slot,enchant)
  if enchant and not M.enchant(b,slot) then return "Enchantement incompatible","enchant" end
 end
 L.swap=swap
--- Explain conditional stats on either side using the target of this simulation.
-local function mobNotes(old,new,target)
- if old==new or not ((old and old.mobs) or new.mobs) then return end
+-- Explain conditional stats on either side using the target of this simulation. The ids and the set
+-- counts add what the biomes of the fight change.
+local function mobNotes(old,new,target,oldID,newID,before,after)
+ if old==new then return end
  local lines={}
  local function describe(i,label)
   if not i or not i.mobs then return end
@@ -161,6 +162,7 @@ local function mobNotes(old,new,target)
  end
  describe(old,"Équipé")
  describe(new,"Objet testé")
+ S.biomes.compare(lines,oldID,newID,target,before,after)
  if #lines>0 then return lines end
 end
 L.mobNotes=mobNotes
@@ -197,13 +199,14 @@ end
 -- the ones of a single side count. An effect left out can only help its owner. When it is on one side
 -- alone, the gap is a floor: "gain" when the new piece has more to give, "loss" when the worn one has.
 function L.limits(ref,p,new,old)
+ -- Two worn copies of a piece give the same sentence twice: each one has to find its own on the other side.
  local left={}
- for _,w in ipairs(ref.warnings) do left[w]=true end
+ for _,w in ipairs(ref.warnings) do left[w]=(left[w] or 0)+1 end
  local more,less,common
  for _,w in ipairs(p.warnings) do
-  if left[w] then left[w]=nil;common=common or {};common[#common+1]=w else more=more or w end
+  if (left[w] or 0)>0 then left[w]=left[w]-1;common=common or {};common[#common+1]=w else more=more or w end
  end
- for _,w in ipairs(ref.warnings) do if left[w] then less=less or w end end
+ for _,w in ipairs(ref.warnings) do if left[w]>0 then less=less or w end end
  local function silent(id)
   local key=id and M.partialItem(id) and M.rateKey(id)
   return id and M.partialItem(id) and not (key and DeltaSimDB.rates and (DeltaSimDB.rates[key] or 0)>0)
@@ -231,7 +234,7 @@ function L.pairs(r,item,b,ref)
   r.rows[#r.rows+1]=row
   if p then
    row.details=S.insights.explain(ref,p,row.old,item.id)
-   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target)
+   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target,row.old,item.id,ref.sets,p.sets)
    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
    row.ench=z.ench[slot]
    row.enchantName=(M.enchant(z,slot) or {}).name

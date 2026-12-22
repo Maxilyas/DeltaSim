@@ -136,7 +136,11 @@ local function search(from,pause)
  end
  return found
 end
-local function visible() return R.active and #R.rows+#R.lines>0 and wanted() and not combat() end
+-- Never over the five steps of the first opening (Tour.lua).
+local function visible()
+ local touring=S.tour and S.tour.step and S.frame and S.frame:IsShown()
+ return R.active and #R.rows+#R.lines>0 and wanted() and not combat() and not touring
+end
 function R.draw() if S.paintReminder then S.paintReminder(visible() and R.rows or nil) end end
 function R.counts()
  local new=0

@@ -33,20 +33,12 @@ def lua(a):
     if isinstance(a,dict):return "{"+",".join("["+lua(k)+"]="+lua(v) for k,v in a.items())+"}"
     return json.dumps(a,ensure_ascii=False)
 
-def recipe_costs(valid,override=None,required=True):
-    file=override or Path(r'F:\World Of Warcraft\_forever_\Interface\AddOns\NaowhForever_ProfessionsData\RecipeReagents.lua')
-    if not file.exists() and override is None and not required:
-        return {},{}
-    reagents={int(k):list(map(int,re.findall(r'\d+',v))) for k,v in re.findall(r'\[(\d+)\]\s*=\s*\{\s*([\d, ]+)\}',file.read_text(encoding="utf8"))}
+def recipe_costs(valid):
+    """What a kit or a scope costs: itself. The reagents of an enchant are read from the client in game."""
     costs,phases={},{}
     for e in db['enchants']:
         if (e['effectId'],e['applySpellIds'][0]) not in valid:continue
         spell=e['applySpellIds'][0]
         phases[spell]=e.get('phase',1)
-        if e['name'].startswith("Enchant "):
-            for sid in e.get("applySpellIds",[]):
-                if sid in reagents and len(reagents[sid])%2==0:
-                    costs[spell]=reagents[sid];break
-        elif e.get("itemId") and ("Armor Kit" in e["name"] or "Scope" in e["name"]):
-            costs[spell]=[e["itemId"],1]
+        if e.get("itemId") and ("Armor Kit" in e["name"] or "Scope" in e["name"]):costs[spell]=[e["itemId"],1]
     return costs,phases

@@ -84,7 +84,7 @@ local function factual(item,plan,required)
   if row.error then refuse(v,row.code or "equip",row.error)
   else
    v.facts,v.direction,v.open=row.list,row.direction,row.open
-   v.enchant,v.enchantId,v.sets=clean(row.enchantName),row.ench,row.setChanges
+   v.enchant,v.enchantId,v.sets,v.mobs=clean(row.enchantName),row.ench,row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
     add(v.reasons,T("reason.level_item",required,plan.level))
@@ -264,6 +264,35 @@ local WIDE,GAP=212,14
 local function ink(text,color) return "|cff"..color..text.."|r" end
 -- The mark of DeltaSim, at the start of the first line.
 V.sign="|TInterface\\AddOns\\DeltaSim\\Art\\mark.tga:13:13:0:0:64:64:0:64:0:64:169:143:85|t"
+-- Where a number comes from, for the "?" beside it: what was compared, in which fight, how sure it is,
+-- and how close this engine is to WoWSims for the class of the player.
+-- later is the reading at level 60 that stands beside an answer below it.
+function V.origin(v,later)
+ local out={T("origin.title")}
+ local function add(key,...) out[#out+1]=T("origin."..key,...) end
+ if v.view or not v.delta then add("facts")
+ elseif S.ep then add("score");add("scoreWhy")
+ else
+  add("fights",v.samples or 0)
+  local c=S.context.current()
+  if c then add("context",S.context.label(c,true)) end
+  if v.margin and v.margin>0 then
+   local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
+   add("margin",(digits:format(v.delta-v.margin):gsub("%.",",")),(digits:format(v.delta+v.margin):gsub("%.",",")))
+  end
+  local proof=DeltaSimProof and DeltaSimProof[S.class and S.class.key]
+  if proof then
+   local several=c and c.targets>1
+   add("proof",(string.format("%.2f",several and proof.severalGap or proof.gap):gsub("%.",",")),several and proof.several or proof.cases)
+  end
+ end
+ for j,text in ipairs(v.warnings or {}) do if j<=3 then out[#out+1]=text end end
+ if later then
+  add("sixty",later.row.samples or 0)
+  for _,text in ipairs(V.supposed(later)) do out[#out+1]=text end
+ end
+ return table.concat(out,"\n")
+end
 -- "Mieux que ta hache", with the answer that colours the number beside it. It follows V.answer.
 -- required is the level of an item asked for later.
 function V.phrase(v,required)

@@ -283,7 +283,7 @@ local function widget(v,popup)
   z:SetTexCoord(.07,.93,.07,.93);z:SetDesaturated(v.dim or false)
  else
   z.commit=v.fn;z.update=v.update
-  if z.SetMaxLetters then z:SetMaxLetters((v.key=="import" or v.key=="export") and 0 or 80) end
+  if z.SetMaxLetters then z:SetMaxLetters((v.key=="import" or v.key:find("^export")) and 0 or 80) end
   if not z:HasFocus() or z.field~=v.key then
    if z:HasFocus() then z:ClearFocus() end
    z.field=v.key;z.initial=v.text;z:SetText(v.text);z:SetCursorPosition(0)
@@ -297,7 +297,7 @@ end
 local function paint(recovering)
  S.progressText=nil;live={};counts={}
  local commands=S.layout(recovering)
- -- The page is known now. Hanging on the character window, or letting go of it, changes what it shows.
+ -- Hanging on the character window, or letting go of it, changes what the page shows.
  if S.dock.follow() then commands=S.layout(recovering) end
  local w,h=S.extent()
  S.frame:SetSize(w,h);if not S.dock.active() then S.frame:SetScale(scaled(w,h)) end
@@ -313,7 +313,8 @@ function S.Draw()
  local recovered=ok or pcall(paint,true)
  S.drawing=nil
  S.lastDrawError=err
- S.dock.paint(S.dockSlots)
+ -- The signs belong to the page: none beside one that failed.
+ S.dock.paint(ok and S.dockSlots or nil)
  if not ok then
   if not recovered then S.frame:Hide() end
   print("|cffff948bDeltaSim|r  "..tostring(err))

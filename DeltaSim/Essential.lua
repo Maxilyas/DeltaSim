@@ -39,7 +39,7 @@ function E.pickPlace(key)
  E.place=key;E.all=nil
 end
 -- Is the main window on a page that shows goals, or on the list of the pieces of the player?
-function E.watching() return E.page==1 or E.page==2 end
+function E.watching() return E.page==1 or E.page==2 or E.page==5 and S.ideal.waiting or false end
 function E.listing() return E.page==1 end
 function E.setSource(i)
  E.first=1
@@ -358,13 +358,7 @@ local function equipment(v)
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds
-local function localized(item)
- if C_Item and C_Item.GetItemNameByID then
-  local ok,text=pcall(C_Item.GetItemNameByID,item.id)
-  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
- end
- return item.name
-end
+local function localized(item) return S.names.item(item.id) or item.name end
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
  local kind,label=src[1],src[3]
@@ -374,11 +368,12 @@ local function origin(src)
  end
  if kind==3 then return T("from.boss",label) end
  if kind==4 then return T("from.craft",label) end
- if kind==5 then return T("from.quest",label) end
+ if kind==5 then return T("from.quest",S.names.quest(src[5],label)) end
  if kind==6 then return T("from.vendor",label) end
  if kind==7 then return T("from.pvp") end
  return T("from.reputation",label)
 end
+E.origin=origin
 local function verdictOf(row,value,env)
  local out
  if value.facts then
@@ -515,6 +510,8 @@ local function map(v,env)
  local pick=m.selected
  if pick then
   pick.why=reasons(pick.p)
+  local all=G.together(pick.p)
+  pick.together=all and all.delta>all.margin and {amount=G.amount(all),margin=all.margin,count=all.count,left=all.left} or nil
   pick.pieces={}
   for j,row in ipairs(pick.p.pieces) do
    local o=piece(row,row.value,pick.p,env)
@@ -526,6 +523,19 @@ local function map(v,env)
    v.second={label=E.all and T("action.back2map") or T("action.all",pick.count),tip=T("action.allTip"),run=function() E.all=not E.all or nil;E.first=1 end}
   end
   if E.all then m.all=pick.pieces end
+ end
+ -- The outfit to aim for: one click away, then what is left of it.
+ if G.settled() or S.state.ideal and G.ready and not G.facts and not S.ep then
+  local t=S.ideal.progress()
+  local function open() E.lab("sets");S.workshop.rooms.sets.view="best";if not t then S.ideal.choose("free") end end
+  if not t then m.aim={label=T("goal.aim"),tip=T("goal.aimTip"),run=open}
+  else
+   local left=#t.left
+   local tip=left==0 and T("goal.aimedAll") or left==1 and T("goal.aimedOne") or T("goal.aimedTip",left)
+   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),(string.format("%.0f",math.max(1,t.gap.margin)))) end
+   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." DPS" or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
+    gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
+  end
  end
  v.map=m
  v.title=T("page.goals")
@@ -569,12 +579,15 @@ pages[2]=function(v)
 end
 pages[3]=function()
  local d=DeltaSimDB
- local options={}
- for _,n in ipairs({.8,.9,1,1.1}) do
-  options[#options+1]={label=string.format("%d %%",n*100+.5),on=math.abs((d.windowScale or 1)-n)<.01,run=function() d.windowScale=n end}
+ -- An older size lights the nearest choice.
+ local options,scales,near={},{.8,.9,1,1.15,1.3},nil
+ for j,n in ipairs(scales) do if not near or math.abs(S.ownScale()-n)<math.abs(S.ownScale()-scales[near]) then near=j end end
+ for j,n in ipairs(scales) do
+  options[j]={label=string.format("%d %%",n*100+.5),on=j==near,run=function() d.windowScale=n end}
  end
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
+ list[#list+1]={kind="choice",key="tour",options={{label=T("set.see"),run=S.tour.start}}}
  list[#list+1]={kind="switch",key="detail",on=d.detailed and true or false,run=function() d.detailed=not d.detailed or nil;S.auto.refresh() end}
  if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
  return list

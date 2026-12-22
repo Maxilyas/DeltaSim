@@ -16,12 +16,13 @@ local function groupRows()
  for _,q in ipairs(D.buffs) do
   local k=q[1]
   local text=D.buffTips[k] or D.item({stats=db.buffs[k] or {}})
-  rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
+  -- One that changes nothing in this simulation only shows while an older sheet still holds it.
+  if text~="" or S.sheet.buffs[k] then rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
    base=function(b)
     if b.buffs[k] then M.toggleBuff(b,k) else M.toggleBuff(b,k);b.buffs[k]=nil end
    end,
    apply=function(b) b.buffs[k]=true end,
-   run=function(b) M.toggleBuff(b,k) end}
+   run=function(b) M.toggleBuff(b,k) end} end
  end
  return rows
 end
@@ -110,8 +111,8 @@ local function tiles(ui,rows,x,y,w,h)
    local tip=row.name..(row.text~="" and "\n"..row.text or "")
    if v then tip=tip.."\n"..T("prep.brings",W.explain(v)) end
    tip=tip.."\n"..T(on and "prep.takeOff" or "prep.putOn")
-   local spell=row.spell or D.buffIcons[row.buff]
-   F.check(ui,x+(j-1)%columns*(wide+6),y+math.floor((j-1)/columns)*tall,wide,tall-4,row.name,on,function() toggle(row) end,tip,spell and {spell=spell} or nil,note,color).nativeTip=tip:gsub("^[^\n]*\n","",1)
+   local spell,item=row.spell or D.buffIcons[row.buff],D.buffItems[row.buff]
+   F.check(ui,x+(j-1)%columns*(wide+6),y+math.floor((j-1)/columns)*tall,wide,tall-4,row.name,on,function() toggle(row) end,tip,item and {id=item} or spell and {spell=spell} or nil,note,color).nativeTip=tip:gsub("^[^\n]*\n","",1)
   end
  end
  B.look(seen)

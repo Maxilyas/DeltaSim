@@ -34,6 +34,9 @@ function S.layout(recovering)
  S.wheel=nil
  return S.compose(function(ui)
   local v=S.essentialModel(recovering)
-  if v then S.essentialView(ui,v) end
+  if v then
+   local X,Y=S.essentialView(ui,v)
+   if S.tour.step and not recovering then S.tour.draw(ui,out,X,Y,S.dock.active()) end
+  end
  end)
 end

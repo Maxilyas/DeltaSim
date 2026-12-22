@@ -40,7 +40,9 @@ local function fight(ui,X0,Y,w,h)
  local d=DeltaSimDB
  local t=d.target
  F.well(ui,X0,Y,w,h)
- F.text(ui,X0+14,Y+6,w-28,24,T("target.fight"),F.gold,15)
+ F.text(ui,X0+14,Y+6,152,24,T("target.fight"),F.gold,15)
+ local where=R.spot() or S.biomes.label(t)
+ F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1 end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
  -- Six fights to start from. Each one can be changed below.
  local list=X.presets
  for j,a in ipairs(list) do
@@ -76,8 +78,10 @@ local function fight(ui,X0,Y,w,h)
   for j,c in ipairs(caps) do
    local cx=x+((j-1)%2)*(wide/2+3)
    local cy=row+58+math.floor((j-1)/2)*19
-   F.text(ui,cx,cy,wide/2-60,19,F.fit(c[1],12,wide/2-60),F.dim,12)
-   F.text(ui,cx+wide/2-60,cy,50,19,(string.format("%.1f %%",c[2]):gsub("%.",",")),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
+   local box=wide/2-52
+   local size=F.width(c[1],12)<=box and 12 or 11
+   F.text(ui,cx,cy,box,19,F.fit(c[1],size,box),F.dim,size)
+   F.text(ui,cx+box,cy,46,19,(string.format("%.1f %%",c[2]):gsub("%.",",")),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
   end
   ui.hit(x,row+38,wide,58,nil,T("target.capsTip"))
  end
@@ -206,7 +210,111 @@ local function pets(ui,X0,Y,w,h)
   q.hit(x,y,wide,W.LINE-3,function() if not on then W.change(row.apply) end end,row.name.."\n"..row.text..(v and not on and "\n"..W.explain(v) or ""))
  end)
 end
+-- ---- where the fight takes place. Some items are worth more in a forest, in the snow or in a city.
+local function same(target,zone)
+ local want=M.areas({biomes={}})
+ for _,id in ipairs(S.biomes.of(zone) or {}) do want[id]=true end
+ for id,b in ipairs(S.biomes.list) do if b.kind=="terrain" and (M.areas(target)[id] or false)~=(want[id] or false) then return false end end
+ return (target.zone or false)==(DeltaSimAreas.flasks[zone] and zone or false)
+end
+-- The instances of today: raids, then the dungeons whose loot is made for level 60.
+local function places()
+ if R.places and R.phase==S.planner.defaultPhase() then return R.places end
+ R.phase=S.planner.defaultPhase()
+ local all,list={},{}
+ for id,i in pairs(DeltaSimCatalog.items) do
+  if i.ilvl and S.planner.fitsPhase(i,R.phase) then
+   for _,src in ipairs(DeltaSimSources.items[id] or {}) do
+    local zone=S.goals.zone(src[2])
+    if src[1]<=2 and DeltaSimSources.kind[zone] and S.biomes.of(zone) then all[zone]=all[zone] or {};table.insert(all[zone],i.ilvl) end
+   end
+  end
+ end
+ for zone,levels in pairs(all) do
+  table.sort(levels)
+  list[#list+1]={zone=zone,raid=DeltaSimSources.kind[zone]==2,level=levels[math.ceil(#levels/2)]}
+ end
+ table.sort(list,function(a,b)
+  if a.raid~=b.raid then return a.raid end
+  if a.level~=b.level then return a.level>b.level end
+  return a.zone<b.zone
+ end)
+ while #list>8 do table.remove(list) end
+ R.places=list
+ return list
+end
+-- The name of the place whose biomes are exactly those of the fight, when one was chosen.
+function R.spot()
+ local t=DeltaSimDB.target
+ if not S.biomes.label(t) then return end
+ if R.zone and same(t,R.zone) then return S.insights.zone(R.zone) end
+ for _,q in ipairs(places()) do if same(t,q.zone) then return S.insights.zone(q.zone) end end
+end
+local function spots(ui,X0,Y,w,h)
+ local t,B2=DeltaSimDB.target,S.biomes
+ F.well(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,w-150,24,T("place.title"),F.gold,15)
+ F.button(ui,X0+w-126,Y+5,116,26,T("play.petsBack"),function() R.where=nil;R.first=1 end,"dark",nil,12)
+ local id="target|where"
+ if not B.current(id) then
+  R.spots={}
+  for _,q in ipairs(places()) do
+   R.spots["z"..q.zone]={key="z"..q.zone,base=function(_,fight) B2.clear(fight.target) end,apply=function(_,fight) B2.clear(fight.target);B2.place(fight.target,q.zone) end}
+  end
+  for index in ipairs(B2.list) do
+   R.spots["b"..index]={key="b"..index,base=function(_,fight) B2.set(fight.target,index,false) end,apply=function(_,fight) B2.set(fight.target,index,true) end}
+  end
+  local list={}
+  for _,row in pairs(R.spots) do list[#list+1]=row end
+  table.sort(list,function(a,b) return a.key>b.key end)
+  B.show(id,list)
+ end
+ local seen={}
+ local function note(row)
+  seen[#seen+1]=row
+  local v=row.value
+  if not v then return "…",F.dim end
+  if math.abs(v.delta)<.05 then return "=",F.dim end
+  return W.number(v.delta),v.n>0 and v.n<B.firm and F.dim or F.tone[B.face(v)]
+ end
+ local function worth(row) return row.value and "\n"..T("place.brings",W.explain(row.value)) or "" end
+ local half=(w-26)/2
+ local y=Y+36
+ F.button(ui,X0+10,y,half,28,T("place.here"),function()
+  local _,zone,name=B2.here()
+  if not zone then S.message=T("place.lost");return end
+  R.zone=zone;W.fight(function(d) d.target.boss=nil;B2.place(d.target,zone) end,T("place.moved",name))
+ end,"dark",T("place.hereTip"),12)
+ F.button(ui,X0+16+half,y,half,28,T("place.clear"),function() R.zone=nil;W.fight(function(d) B2.clear(d.target) end) end,"dark",T("place.clearTip"),12)
+ y=y+34
+ for j,q in ipairs(places()) do
+  local row=R.spots["z"..q.zone]
+  local on=B2.label(t) and same(t,q.zone) or false
+  local x,top=X0+10+((j-1)%2)*(half+6),y+math.floor((j-1)/2)*30
+  local text,color=note(row)
+  local name=S.insights.zone(q.zone) or "?"
+  local names={}
+  for _,index in ipairs(B2.of(q.zone)) do names[#names+1]=B2.list[index].name end
+  F.check(ui,x,top,half,27,name,on,function() R.zone=not on and q.zone or nil;W.fight(function(d) d.target.boss=nil;if on then B2.clear(d.target) else B2.place(d.target,q.zone) end end) end,
+   name.."\n"..table.concat(names,", ")..(DeltaSimAreas.flasks[q.zone] and "\n"..T("place.flasks") or "")..worth(row),nil,text,color)
+ end
+ y=y+math.ceil(#places()/2)*30+4
+ F.text(ui,X0+14,y,w-28,20,T("place.oneByOne"),F.dim,12)
+ y=y+20
+ -- The ground, then what changes with the hour and the season.
+ local here=M.areas(t)
+ for index,b in ipairs(B2.list) do
+  local row=R.spots["b"..index]
+  local text,color=note(row)
+  if text=="…" then text="" end
+  F.check(ui,X0+10+((index-1)%2)*(half+6),y+math.floor((index-1)/2)*27,half,24,b.name,here[index] or false,function()
+   R.zone=nil;W.fight(function(d) B2.set(d.target,index,not here[index]) end)
+  end,b.name..worth(row),nil,text=="=" and "" or text,color)
+ end
+ B.look(seen)
+end
 local function play(ui,X0,Y,w,h)
+ if R.where then spots(ui,X0,Y,w,h);return end
  if R.pets and S.mana and S.mana.hunter then pets(ui,X0,Y,w,h);return end
  F.well(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
