@@ -108,9 +108,9 @@ calls=n
 mockDrain()
 liveResult=L.bags[1].result
 assert(liveResult.n==600 and has("600 combats"),tip:body())
-assert(n-calls>=2*(1000-60) and n-calls<=3*(1000-60),n-calls)
+assert(n-calls>=2*(600-60) and n-calls<=3*(600-60),n-calls)
 for _,row in ipairs(liveResult.rows) do
- local ref=E.Run(prepared[row.index],1000,S.seed)
+ local ref=E.Run(prepared[row.index],600,S.seed)
  assert(math.abs(ref.dps-row.dps)<1e-8)
 end
 predicted=tip:body()
