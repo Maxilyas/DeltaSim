@@ -16,9 +16,9 @@ function D.init(saved,fresh)
   for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary,state.plannerMemo=nil,nil,nil end
  end
 end
+function D.tell() if D.news then D.news=nil;notice(T("display.notice")) end end
 function D.opening()
- if D.news then D.news=nil;notice(T("display.notice")) end
- S.tour.opening()
+ D.tell();S.tour.opening()
 end
 -- Slash commands lead to a page, and to a room of the workshop.
 local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}
@@ -32,12 +32,15 @@ function D.route(cmd)
  elseif room then
   E.lab(room)
   local pieces=S.workshop.rooms.pieces
-  if cmd=="enchants" then pieces.pick(pieces.slot,"enchant") elseif cmd=="favoris" then pieces.filter="wish" elseif cmd=="tenue" and not S.ep then S.workshop.rooms.sets.view="best" end
+  if cmd=="enchants" then pieces.pick(pieces.slot,"enchant")
+  elseif cmd=="favoris" then pieces.pick(pieces.slot,"item");pieces.filter="wish"
+  elseif cmd=="modeles" or cmd=="profils" then S.workshop.rooms.talents.models=true
+  elseif (cmd=="tenue" or cmd=="duos") and not S.ep then S.workshop.rooms.sets.view="best" end
  else
   E.navigate(page);E.enter(page)
   E.real=cmd=="bilan" or nil
  end
- S.open()
+ S.open();S.total()
  return true
 end
 

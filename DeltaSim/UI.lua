@@ -398,15 +398,17 @@ function RS.simulate(weights,quiet,automatic)
  RS.weighing=weights or nil
  RS.runSeries(jobs,n,not weights and n>=60 and 20 or nil,preview,complete)
 end
+-- The worth of the sheet, for whoever opens the window: known already, on its way, or asked now.
+function RS.total()
+ if RS.live and not RS.results and not RS.busy and not RS.profile().error then RS.simulate(false,true,true) end
+end
 function RS.toggle()
  if RS.frame and RS.frame:IsShown() then RS.frame:Hide();return end
  if (not RS.live or RS.stale) and not RS.read() then return end
  RS.display.opening()
  RS.open()
  if RS.essential.listing() then RS.loot.scanBags();redraw() end
- if not RS.results and not RS.busy and not RS.profile().error then
-  RS.simulate(false,true,true)
- end
+ RS.total()
 end
 local function init()
  -- A saved file that already holds settings belongs to a player of an earlier version.
@@ -464,6 +466,7 @@ SlashCmdList.DELTASIM=function(msg)
  local cmd,arg=(msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
  if cmd=="" then RS.toggle();return end
  if (not RS.live or RS.stale) and not RS.read() then return end
+ RS.display.tell()
  if cmd=="contexte" then RS.context.command(arg);redraw();return end
  if cmd=="oubli" or cmd=="oublis" then RS.reminders.command(arg);return end
  if cmd=="quete" or cmd=="quetes" then RS.quests.command(arg);return end
@@ -496,7 +499,7 @@ SlashCmdList.DELTASIM=function(msg)
   RS.loot.open(cmd=="butin" and 2 or 1,(msg or ""):match("^%s*%S+%s+(.+)$"))
   return
  end
- if cmd~="talents" and RS.display.route(cmd) then return end
+ if (cmd~="talents" or arg=="") and RS.display.route(cmd) then return end
  if RS.ep then
   if cmd=="run" then RS.open();RS.Draw()
   else say("Mode équipement en EP. /dsim sacs, objectifs, atelier, enchants, favoris, dps.") end
@@ -505,7 +508,6 @@ SlashCmdList.DELTASIM=function(msg)
  if cmd=="fresh" then RS.newSeed();RS.simulate(false);return
  elseif cmd=="run" then RS.simulate(false,true);return
  elseif cmd=="talents" then
-  if arg=="" then say(C.TalentString(RS.live.talents));return end
   if arg=="auto" then RS.state.talentString=nil
   elseif M.validTalents(C.ParseTalentString(arg)) then RS.state.talentString=arg
   else say("Code de talents invalide.");return end

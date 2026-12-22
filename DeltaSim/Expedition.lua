@@ -623,9 +623,13 @@ local function settings(ui,v,X,Y)
  end
  local x,w=X+206,WIDE-224
  F.text(ui,x,Y+66,w,30,set.title,gold,18)
+ -- Six rows still end above the bar.
+ local pitch=math.min(94,math.floor(474/math.max(1,#set.rows)))
+ local up=pitch<94 and 5 or 0
  for k,row in ipairs(set.rows) do
-  local y=Y+102+(k-1)*94
-  F.well(ui,x,y,w,86)
+  local y=Y+102+(k-1)*pitch
+  F.well(ui,x,y,w,pitch-8+up/2)
+  y=y-up
   local n=row.options and #row.options or 0
   local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
