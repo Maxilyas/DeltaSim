@@ -1,5 +1,7 @@
+-- Only what exists in the game today is proposed. The rest waits for the player to ask for it.
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
-local P,I,J=S.planner,S.insights,S.journal
+local P,I,B,W=S.planner,S.insights,S.bench,S.workshop
+local R=W.rooms.pieces
 local equipped=M.preset(3,true)
 equipped.ench[3]=nil
 function GetInventoryItemID(unit,slot) return equipped.gear[slot] end
@@ -8,19 +10,8 @@ mockEvent("ADDON_LOADED","DeltaSim")
 local d=DeltaSimDB
 d.duration=15;d.durationVariation=0;d.iterations=18
 d.talentString=DeltaSimPresets[3].code
-mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
-local function finish()
- mockDrain(40000)
- assert(not P.running and not P.lastError and not S.lastDrawError,P.lastError or S.lastDrawError)
-end
-local function label(text)
- for _,cmd in ipairs(S.layout()) do
-  if cmd.k=="label" and cmd.text:find(text,1,true) then return true end
- end
-end
-local function find(mode,id,slot)
- P.open(mode);P.query=tostring(id);P.slot=slot or 0;P.run();finish()
-end
+mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
+local function finish() mockDrain(60000);S.Draw();assert(not B.error and not S.lastDrawError,B.error or S.lastDrawError) end
 local r=D.release
 local function released(t)
  return t.phase and r.phases[t.phase] and t.phase<=r.current or false
@@ -41,52 +32,38 @@ for _,e in ipairs(db.enchants) do
  assert((P.fitsPhase(e) or false)==released(e) and P.fitsPhase(e,0))
  if released(e) then enchants=enchants+1 end
 end
-for _,z in ipairs(P.zoneList) do
- if z~=0 then
-  assert(not not P.zoneAllowed(z)==not not zones[z])
-  if P.zoneAllowed(z) then
-   instances=instances+1
-   if D.kind[z]==2 then raids=raids+1 end
-  end
- end
+for z in pairs(zones) do instances=instances+1;if D.kind[z]==2 then raids=raids+1 end end
+-- The room of the pieces: the whole catalogue of a place, minus what is not out.
+local function list(slot,aspect,query)
+ SlashCmdList.DELTASIM("atelier");R.pick(slot,aspect);R.query=query or "";R.filter="all";S.Draw()
+ for _,q in ipairs(R.rows) do if q.info or q.enchant then assert(P.fitsPhase(q.info or q.enchant,P.defaultPhase()),q.key) end end
+ return #R.rows
 end
-find(1,17068)
-assert(P.phase==r.current and #P.rows>0 and label("Contenu sorti"))
-clickAt(70,354);clickAt(528,226)
-assert(label("Onyxia") and (not not label("Naxxramas"))==(not not zones[3456]))
-clickAt(932,181)
-clickAt(87,389)
-assert(label(items.." objets") and label("Tout le contenu"))
-assert(r.phases[2] or not label("Phase 2"))
-clickAt(420,370)
 local hidden=not released(db.items[23041])
-find(1,23041)
-assert((#P.rows==0)==hidden and not S.state.showUnreleased)
-if hidden then clickAt(610,461) else J.select("phase",0) end
+assert(P.defaultPhase()==r.current and not S.state.showUnreleased)
+assert(list(16,"item","17068")==1 and (list(13,"item","23041")==0)==hidden)
+local trinkets,threads=list(13,"item"),list(3,"enchant")
+local later;for _,e in ipairs(db.enchants) do if e.apply==29483 then later=e end end
+local function thread() for _,q in ipairs(R.rows) do if q.enchant==later then return true end end return false end
+assert(later.id==2717 and (list(3,"enchant","2717")>1 and thread())==released(later))
+-- A piece the player follows himself is in the list of followed pieces, for its two places, out or not.
+S.state.wishes={[23041]=true};R.pick(13,"item");R.filter="wish";S.Draw()
+assert(#R.rows==2 and R.rows[1].id==23041 and R.rows[2].id==23041 and I.has(23041));R.filter="all"
+-- The setting shows everything, on every page at once, and is kept for this character alone.
+SlashCmdList.DELTASIM("reglages");press("Mon combat");press("Contenu à venir")
+assert(S.state.showUnreleased and P.defaultPhase()==0)
+assert(list(13,"item","23041")==1 and list(13,"item")>trinkets and list(3,"enchant","2717")>1 and thread() and list(3,"enchant")>=threads)
 finish()
-assert(P.phase==0 and S.state.showUnreleased and #P.rows>0 and P.rows[1].v.id==23041)
-find(5,23041)
-assert(P.phase==0 and #P.rows==1 and P.rows[1].area==3456)
-clickAt(70,354);clickAt(528,226)
-assert(label("Naxxramas"));clickAt(932,181)
-J.select("zone",3456);finish()
-clickAt(87,389,"RightButton");finish()
-assert(P.phase==r.current and not S.state.showUnreleased and P.zone==(zones[3456] and 3456 or 0))
-assert((#P.rows==0)==hidden)
-S.state.wishes={[23041]=true}
-find(4,23041)
-assert((#P.rows==0)==hidden and I.has(23041))
-if hidden then assert(label("favori masqué")) end
-J.select("phase",0);finish()
-assert(#P.rows>0 and I.has(23041))
-find(3,2717,3)
-assert(P.phase==0 and #P.rows>0 and P.rows[1].ench.apply==29483)
-local shouldShow=released(P.rows[1].ench)
-clickAt(70,314);assert(label(enchants.." enchantements"))
-clickAt(420,370);finish()
-assert((#P.rows>0)==shouldShow and P.phase==r.current)
-J.select("phase",0);finish()
-P.open(1);clickAt(199,175)
-assert(P.phase==r.current and not S.state.showUnreleased and I.has(23041))
-P.stop()
-print("Release filter OK:",items,"items,",enchants,"enchants,",instances,"instances,",raids,"raids")
+DeltaSimDB.goalsAuto=true;SlashCmdList.DELTASIM("objectifs")
+local G=S.goals
+local function collected() G.quiet=nil;G.stop();G.sign,G.collected=nil,nil;G.wake();for i=1,4000 do if G.collected then break end;advance() end;assert(G.collected and not G.error,G.error);G.stop();return #G.rows,G.place(3456) end
+local all,naxx=collected()
+assert(naxx and D.kind[3456]==2)
+SlashCmdList.DELTASIM("reglages");press("Mon combat");press("Contenu à venir")
+assert(not S.state.showUnreleased and P.defaultPhase()==r.current and I.has(23041))
+SlashCmdList.DELTASIM("objectifs")
+local now,gone=collected()
+assert(now<all and (gone~=nil)==(zones[3456]~=nil))
+for _,row in ipairs(G.rows) do assert(released(row.item.info),row.item.name) end
+assert((list(13,"item","23041")==0)==hidden and list(13,"item")==trinkets)
+echo("Release filter OK:",items,"items,",enchants,"enchants,",instances,"instances,",raids,"raids")

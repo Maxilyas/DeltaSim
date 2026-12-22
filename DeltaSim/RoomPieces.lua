@@ -264,7 +264,7 @@ end
 
 -- ---- drawing
 local function picture(ui,q,x,y,size,color)
- W.picture(ui,{id=q.id,icon=q.icon or q.info and q.info.icon or q.stone and q.stone.icon,enchant=q.enchant},x,y,size,color)
+ W.picture(ui,{id=q.id or q.poison and q.poison.id,icon=q.icon or q.info and q.info.icon or q.stone and q.stone.icon,enchant=q.enchant},x,y,size,color)
 end
 local function card(ui,X,Y,h)
  local b,slot=S.sheet,R.slot

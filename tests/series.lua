@@ -33,4 +33,4 @@ assert(S.results.preview)
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 assert(not S.results and not S.busy)
 mockCombat=false
-print("Preview, weights, resuming, cache reuse, single-enchant invalidation and combat cancellation OK")
+echo("Preview, weights, resuming, cache reuse, single-enchant invalidation and combat cancellation OK")

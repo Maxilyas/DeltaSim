@@ -77,4 +77,4 @@ assert(run(b,7)["Grand Sorcerer"].casts>0)
 b.ench[16]=7210
 assert(not run(b,2).Dismantle)
 assert(run(b,7).Dismantle.dps>0)
-print(n,"additional items, manual rates, guardians, offhand accuracy and 3 enchantments OK")
+echo(n,"additional items, manual rates, guardians, offhand accuracy and 3 enchantments OK")

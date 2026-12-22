@@ -1,8 +1,12 @@
+"""The mock client of the Lua suites, and the pictures of its windows.
+
+    python tests/ui.py --audit      every Lua suite, each in its own client
+    python tests/ui.py --render     one picture of each page, room and small window in apercus/ (pictures.py)
+Add --zip <archive> to test a release, or the names of suites to run."""
 from pathlib import Path
 import os,re,sys
 from lupa.lua51 import LuaRuntime
 os.chdir(Path(__file__).resolve().parents[1])
-l=LuaRuntime(unpack_returned_tuples=True)
 archive=None
 if '--zip' in sys.argv:
     import io,zipfile
@@ -16,29 +20,40 @@ def read(f):
     if archive and f.startswith('DeltaSim/'):
         return archive.read(f).decode('utf-8-sig')
     return Path(f).read_text(encoding="utf-8-sig")
-def source(f):
-    l.execute(read(f),name=str(f))
-def test_runtime():
+def client(mocks=("loot_mock","auto_mock")):
+    """A logged-out client with the files of the addon, in the order of the manifest."""
     vm=LuaRuntime(unpack_returned_tuples=True)
     scripts=["tests/mock.lua"]+["DeltaSim/"+f for f in read("DeltaSim/DeltaSim.toc").splitlines() if f.endswith(".lua")]
-    for path in scripts+["tests/loot_mock.lua","tests/auto_mock.lua"]:
-        vm.execute(read(path),name=path)
+    for path in scripts+["tests/%s.lua"%m for m in mocks]+["tests/display.lua"]:vm.execute(read(path),name=path)
     return vm
-def auto_tests(test='auto'):
-    path=f'tests/{test}.lua'
-    test_runtime().execute(read(path),name=path)
+# The window under test, for the drawing functions. bind says which client they read.
+l=g=s=None
+def bind(vm):
+    global l,g,s
+    l,g=vm,vm.globals();s=g.DeltaSim
+    return vm
+# Suites that start before the login, then those that start with the window open on a level 60 Rogue.
+COLD=("insights","auto","verdict","captures","iso","released","loot_cold")
+STARTED=("empty_preparation","migration","tooltip","integration","rooms","series","icons","loot")
+def suite(name):
+    vm=client()
+    if name in STARTED:vm.execute("initMock()")
+    vm.execute(read("tests/%s.lua"%name),name="tests/%s.lua"%name)
+def catalogue_audit():
+    """Every item, enchant, consumable, buff and talent goes through the engine."""
+    vm=client();vm.execute("initMock();DeltaSimDB.iterations=10")
+    for name in ("effects","sets","eranikus","audit"):vm.execute(read("tests/%s.lua"%name),name="tests/%s.lua"%name)
 def memo_tests():
-    def login(data="{}", changed=False):
-        vm=test_runtime()
+    """The comparisons of a session are read again at the next login, for the same fight only. The
+    goals have their own memory, checked by goals.py."""
+    def login(data="{}",changed=False):
+        vm=client()
         vm.globals().DeltaSimDB=vm.execute("return "+data)
         vm.globals().changeTarget=changed
         vm.globals().reloaded=data!="{}"
         vm.execute("""
-mockBags[0]={mockItem(8250)}
+mockBags[0]={mockItem(8250),mockItem(17068)}
 if reloaded then function time() return 77543 end end
-calls=0
-local run=DeltaSimEngine.RunIteration
-DeltaSimEngine.RunIteration=function(...) calls=calls+1;return run(...) end
 mockEvent("ADDON_LOADED","DeltaSim")
 local d=DeltaSimDB
 d.duration=15;d.durationVariation=0;d.talentString=DeltaSimPresets[3].code
@@ -46,60 +61,26 @@ if changeTarget then d.target.armor=d.target.armor+300 end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local S=DeltaSim
 if reloaded then assert(S.insights.has(8250)) else S.insights.toggle(8250) end
-assert(S.auto.done==1)
-bagCalls=calls
-local P=S.planner
-P.open(1)
-if reloaded then
- assert(S.state.showUnreleased and P.phase==0)
-else
- assert(not S.state.showUnreleased and P.phase==DeltaSimSources.release.current)
- S.journal.select("phase",0)
-end
-P.query="8250";P.availability=0;P.run();mockDrain()
-assert(not P.running and #P.rows==1 and not P.lastError,P.lastError or tostring(#P.rows)..' '..tostring(P.message)..' '..calls)
+assert(S.auto.done==2 and not S.auto.lastError)
+if reloaded then assert(S.state.showUnreleased and S.planner.defaultPhase()==0)
+else assert(not S.state.showUnreleased and S.planner.defaultPhase()==DeltaSimSources.release.current);S.state.showUnreleased=true end
 mockEvent("PLAYER_LOGOUT")
 local w=S.state
-assert(w.wishes[8250] and w.lootMemo and next(w.lootMemo.rows) and w.plannerMemo and next(w.plannerMemo.results))
-function serialize(v)
- local t=type(v)
- if t=="string" then return string.format("%q",v) end
- if t=="boolean" then return tostring(v) end
- if t=="number" then return string.format("%.17g",v) end
- assert(t=="table" and not getmetatable(v))
- local s={"{"}
- for k,x in pairs(v) do s[#s+1]="["..serialize(k).."]="..serialize(x).."," end
- s[#s+1]="}";return table.concat(s)
-end
+assert(w.wishes[8250] and w.lootMemo and w.lootMemo.rows["8250/0"] and w.lootMemo.rows["17068/0"])
+values=serialize(w.lootMemo.rows)
 """)
         return vm
     first=login()
     saved=first.eval("serialize(DeltaSimDB)")
-    assert first.globals().calls>first.globals().bagCalls>0
-    assert first.eval('DeltaSim.state.wishes[8250]')
+    assert first.globals().engineCalls>0
     again=login(saved)
-    assert again.globals().calls==0,(again.globals().bagCalls,again.globals().calls)
+    assert again.globals().engineCalls==0,again.globals().engineCalls
+    again.globals().expected=again.execute("return "+first.globals()["values"])
+    again.execute("local d=difference(DeltaSim.state.lootMemo.rows,expected);assert(not d,d)")
     assert again.eval("DeltaSim.seed")==first.eval("DeltaSim.seed")
     changed=login(saved,True)
-    assert changed.globals().calls>changed.globals().bagCalls>0
-    print("SavedVariables round trip OK, cold / warm / different target iterations",first.globals().calls,again.globals().calls,changed.globals().calls, flush=True)
-source('tests/mock.lua')
-for f in read("DeltaSim/DeltaSim.toc").splitlines():
-    if f.endswith(".lua"):source("DeltaSim/"+f)
-g=l.globals()
-if __name__=="__main__" and "--audit" in sys.argv:
-    source("tests/loot_mock.lua")
-    source("tests/loot_cold.lua")
-g.initMock()
-s=g.DeltaSim
-def layout(tab):
-    s.tab=tab;s.Draw()
-    assert not s.drawing and not s.lastDrawError,s.lastDrawError
-    cmd=list(s.layout().values())
-    wide,high=s.extent()
-    for v in cmd:
-        assert v.x>=-.01 and v.y>=-.01 and v.x+v.w<=wide+.01 and v.y+v.h<=high+.01,(v.k,v.text,v.x,v.y)
-    return cmd
+    assert changed.globals().engineCalls>0
+    print("Saved comparisons: cold, same fight, other target",first.globals().engineCalls,again.globals().engineCalls,changed.globals().engineCalls,"fights OK",flush=True)
 
 class Inline(str):
     """A texture written inside a text. It reads as no letter: joining or measuring words skips it."""
@@ -202,8 +183,7 @@ def skin(img,v,scale,cache={}):
         return ((i%size,(i+1)%size) if v.wrap else (i.clip(0,size-1),(i+1).clip(0,size-1)))+(f,)
     a0,a1,fu=grid(us,W);b0,b1,fv=grid(vs,H)
     fu=fu[None,:,None];fv=fv[:,None,None]
-    p=t.copy() if False else t
-    s=(p[b0][:,a0]*(1-fu)+p[b0][:,a1]*fu)*(1-fv)+(p[b1][:,a0]*(1-fu)+p[b1][:,a1]*fu)*fv
+    s=(t[b0][:,a0]*(1-fu)+t[b0][:,a1]*fu)*(1-fv)+(t[b1][:,a0]*(1-fu)+t[b1][:,a1]*fu)*fv
     s=s.reshape(h,m,w,n,4).mean((1,3))
     c=v.color or 'FFFFFF';s[...,:3]*=np.array([int(c[i:i+2],16)/255 for i in (0,2,4)]);s[...,3]*=v.alpha or 1
     piece=Image.fromarray(s.clip(0,255).round().astype('uint8'),'RGBA');img.paste(piece,(x0,y0),piece)
@@ -213,248 +193,83 @@ def wrapped(p,text,font,width):
     lines=['']
     for word in text.split(' '):
         trial=(lines[-1]+' '+word).strip()
-        if lines[-1] and p.textlength(trial,font=font)*GAME>width:lines.append(word)
+        if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
         else:lines[-1]=trial
     return [line.replace('\u00a0',' ') for line in lines]
-def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1,dry=False,ground=None):
-    """dry only checks that every text fits its box, without painting anything."""
-    from PIL import Image,ImageDraw,ImageFont
+def layout():
+    """The commands of the main window, all inside it."""
+    s.Draw()
+    assert not s.drawing and not s.lastDrawError,s.lastDrawError
+    cmd=list(s.layout().values())
+    wide,high=s.extent()
+    for v in cmd:
+        assert v.x>=-.01 and v.y>=-.01 and v.x+v.w<=wide+.01 and v.y+v.h<=high+.01,(v.k,v.text,v.x,v.y)
+    return cmd
+def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=False,ground=None):
+    """Draws a window like the client does. Every text must fit its box, and no text may cover another.
+    dry only checks that, without painting anything."""
+    from PIL import Image,ImageChops,ImageDraw,ImageFont
+    from io import BytesIO
+    from glyphs import glyph
     import functools
-    @functools.lru_cache(None)
-    def font(n,b=False):
-        return ImageFont.truetype(str(FONTS/('seguisb.ttf' if b else 'segoeui.ttf')),n)
+    measure=functools.lru_cache(None)(lambda n:ImageFont.truetype(str(FONTS/'segoeui.ttf'),n))
     dims=dims or (tuple(s.rollSize.values()) if roll else tuple(s.extent()))
-    img=ground.copy() if ground else Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622' if roll or commands else 0);p=ImageDraw.Draw(img)
-    def title(n):
-        # Closer to the letters of the game than the interface font of the preview.
-        own=FONTS/'Marcellus-Regular.ttf'
-        return ImageFont.truetype(str(own),round(n)) if own.exists() else font(round(n))
-    if commands is None:commands=list(s.rollLayout(s.loot.active).values()) if roll else layout(tab)
+    img=ground.copy() if ground else Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622');p=ImageDraw.Draw(img)
+    if commands is None:commands=list(s.rollLayout(s.loot.active).values()) if roll else layout()
     order=['skin1','skin2','skin3','fill','art','skin4','edge','skin5','model','icon','decal','badge','mini','skin6','skin7','label','input','hit']
+    written=[]
     for v in sorted(commands,key=lambda v:order.index(v.k)):
         x,y,w,h=v.x,v.y,v.w,v.h
         assert x>=-.01 and y>=-.01 and x+w<=dims[0]+.01 and y+h<=dims[1]+.01,(v.k,x,y,w,h,v.text)
-        if dry and v.k!='label':continue
-        if v.k in SKINS:skin(img,v,scale);continue
-        if v.k=='label' and (v.shadow or v.lines or scale>1):
+        if v.k=='label':
             parts=list(spans(v.text,'#'+(v.color or 'F2F4F7')));plain=''.join(q for q,_ in parts);size=v.size or 14
-            measure=font(round(size))
-            lines=wrapped(p,plain,measure,w) if v.lines else [plain]
+            font=measure(round(size))
+            lines=wrapped(p,plain,font,w) if v.lines else [plain]
             assert len(lines)<=(v.lines or 1),(filename,plain,lines)
             signs=sum(q.w for q,_ in parts if isinstance(q,Inline))
-            for q in lines:assert p.textlength(q,font=measure)*GAME+signs<=w+.5,(filename,q,round(p.textlength(q,font=measure)*GAME+signs),w)
+            wide=max(p.textlength(q,font=font) for q in lines)*GAME+signs
+            assert wide<=w+.5,(filename,plain,round(wide),w)
             assert len(lines)*size*1.18<=h+2,(filename,plain,len(lines),size,h)
-            f=title(size*scale*1.06);a={'CENTER':'m','RIGHT':'r'}.get(v.align,'l');tall=size*scale*1.18
+            side={'CENTER':.5,'RIGHT':1}.get(v.align,0)
+            if plain.strip():
+                # The letters themselves, a little smaller than their line.
+                left,tall=x+(w-wide)*side,len(lines)*size*1.18-size*.4
+                box=(left,y+(h-tall)/2,left+wide,y+(h+tall)/2)
+                for text,o in written:
+                    assert box[0]>=o[2]-1 or o[0]>=box[2]-1 or box[1]>=o[3]-1 or o[1]>=box[3]-1,(filename,'one text over another',plain,text,box,o)
+                written.append((plain,box))
+            if dry:continue
+            face=letters(size*scale*1.06);tall=size*scale*1.18
             top=(y+h/2)*scale-tall*(len(lines)-1)/2
             for j,q in enumerate(lines):
-                at=((x+{'m':w/2,'r':w,'l':0}[a])*scale,top+j*tall)
                 runs=parts if len(lines)==1 else [(q,parts[0][1])]
-                left=at[0]-{'m':.5,'r':1,'l':0}[a]*run_width(p,runs,f,scale)
-                write_runs(img,p,left,at[1],runs,f,scale,v.shadow)
-            continue
-        if v.k in ("fill","edge","badge"):p.rectangle((round(x*scale),round(y*scale),round((x+w)*scale)-1,round((y+h)*scale)-1),'#'+v.color)
-        if v.k in ('art','model','decal'):
-            from PIL import ImageChops
-            from io import BytesIO
+                write_runs(img,p,(x+w*side)*scale-side*run_width(p,runs,face,scale),top+j*tall,runs,face,scale,v.shadow)
+        elif dry:continue
+        elif v.k in SKINS:skin(img,v,scale)
+        elif v.k in ("fill","edge","badge"):p.rectangle((round(x*scale),round(y*scale),round((x+w)*scale)-1,round((y+h)*scale)-1),'#'+v.color)
+        elif v.k in ('art','model','decal'):
             f='DeltaSim/Art/'+(v.asset or 'native_hero')+'.tga'
             tex=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA').resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.LANCZOS)
             if v.color:tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,"#"+v.color))
             img.paste(tex,(round(x*scale),round(y*scale)),tex)
-        if v.k in ('icon','mini'):
-            from glyphs import glyph
+        elif v.k in ('icon','mini'):
             entry=g.DeltaSimCatalog['items'][v.item] if v.item else None
             side=max(1,round(w*scale));picture=glyph(max(16,round(w)),entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim)
             img.paste(picture if side==picture.width else picture.resize((side,side),Image.Resampling.LANCZOS),(round(x*scale),round(y*scale)))
-        if v.k=='input' and scale>1:
-            f=title(14*scale);text=v.text
-            while text and p.textlength(text,font=f)>w*scale:text=text[:-1]
-            p.text((x*scale,(y+h/2)*scale),text,font=f,anchor='lm',fill='#F2F4F7');continue
-        if v.k not in ('label','input'):continue
-        color='#'+(v.color or 'F2F4F7')
-        f=font(v.size or 14,(v.size or 14)>15 or color=='#F1C575')
-        text=v.text
-        if v.k=="label" and "|cff" in text:
-            parts=list(spans(text,color))
-            width=sum(p.textlength(part,font=f) for part,_ in parts)
-            assert width<=w,(text,width,w)
-            pos=x+{"CENTER":(w-width)/2,"RIGHT":w-width}.get(v.align,0)
-            for part,tint in parts:
-                p.text((pos,y+h/2-1),part,font=f,anchor="lm",fill=tint)
-                pos+=p.textlength(part,font=f)
-            continue
-        if p.textlength(text,font=f)>w:
-            if strict:raise AssertionError((filename,text,p.textlength(text,font=f),w))
-            if tab!=1 or not s.editSlot:print('truncate',tab,text)
-            while text and p.textlength(text+'…',font=f)>w:text=text[:-1]
-            text+='…'
-        a={'CENTER':'m','RIGHT':'r'}.get(v.align,'l')
-        p.text((x+{'m':w/2,'r':w,'l':0}[a],y+h/2-1),text,font=f,anchor=a+'m',fill=color)
-    if filename=="survol":
-        # The offline client has no GameTooltip. Show the real item data and
-        # tooltip content in a stand-in frame with explicit preview labelling.
-        candidate=next(v for v in layout(tab) if v.k=="hit" and v.x==557 and v.item==19019)
-        p.rectangle((candidate.x,candidate.y,candidate.x+candidate.w-1,candidate.y+candidate.h-1),outline='#5DF2DC',width=2)
-        for i,key in enumerate((s.live.gear[16],candidate.item)):
-            item=g.DeltaSimCatalog['items'][key]
-            x,y=13+i*271,310
-            accent=['#B3A3FF','#56F2DC'][i]
-            p.rounded_rectangle((x,y,x+263,y+157),5,'#050B16',outline=accent,width=1)
-            p.text((x+12,y+10),['PORTÉ','OBJET SURVOLÉ'][i],font=font(11,True),fill=accent)
-            p.text((x+251,y+10),'Niv. '+str(item.ilvl),font=font(11),fill='#BECBE2',anchor='ra')
-            text=item.name
-            if len(text)>35:text=text.replace(' of the Windseeker','\nof the Windseeker')
-            p.text((x+12,y+31),text,font=font(13,True),fill=['#83BCFF','#FFAD58'][i])
-            p.text((x+12,y+72),str(int(item.low))+'–'+str(int(item.high))+' dégâts',font=font(13),fill='white')
-            p.text((x+251,y+72),'Vit. '+str(item.speed),font=font(13),fill='white',anchor='ra')
-            info=[]
-            for k,word in [('agi','Agilité'),('str','Force'),('ap','PA'),('sta','Endurance'),('hr','Toucher'),('cr','Critique')]:
-                if item.stats[k]:info.append('+'+str(int(item.stats[k]))+' '+word)
-            if not info:info=['Effet spécial'] if item.effects else ['Main droite']
-            p.text((x+12,y+95),'   '.join(info),font=font(12),fill='#9CE7A5')
-            p.text((x+12,y+128),candidate.tip.splitlines()[-1] if i else 'Main droite du personnage',font=font(12),fill=accent)
-        p.polygon([(591,349),(608,363),(601,363),(604,371),(599,373),(595,365),(591,371)],'white',outline='#060D1B')
-        p.rounded_rectangle((85,472,476,493),3,'#050B16')
-        p.text((280,482),'Aperçu hors jeu · infobulles et icônes de démonstration',font=font(12),anchor='mm',fill='#C3CDDF')
+        elif v.k=='input':
+            face=letters(14*scale);text=v.text
+            while text and p.textlength(text,font=face)>w*scale:text=text[:-1]
+            p.text((x*scale,(y+h/2)*scale),text,font=face,anchor='lm',fill='#F2F4F7')
     if dry:return
-    name=filename or ['personnage','degats','talents','buffs','combat','profils','sacs'][tab-1]
     Path('apercus').mkdir(exist_ok=True)
-    img.save('apercus/'+name+'.png')
-def draw_auto_tooltips(sets=False):
-    """The short display on two items of the bags, from the live post-call. sets: with Shift, for the bonuses."""
-    from PIL import Image
-    g.mockWidth=game_width
-    s.display.set("essential")
-    l.execute("function IsShiftKeyDown()return %s end"%str(sets).lower())
-    tiles=[]
-    for index in (10,9) if sets else (2,6):
-        if sets:
-            b=g.DeltaSimProfiles.preset(3,True)
-            assert g.DeltaSimProfiles.equip(b,9,278977)
-            b.ench[9]=None
-            if index==10:assert g.DeltaSimProfiles.equip(b,10,226828)
-            b.level=60
-            s.live=b
-            s.changed()
-            v=s.loot.parse(g.mockItem(15063,931) if index==10 else g.mockItem(226830,7656))
-        else:v=s.loot.bags[index]
-        item=v.info
-        g.GameTooltip.hover(g.GameTooltip,v.link,"GetBagItem")
-        g.mockDrain()
-        lines=g.GameTooltip.body(g.GameTooltip).split("\n")
-        text="\n".join(lines)
-        assert "DPS" in text and sum("native.tga:10:" in q for q in lines)==1,text
-        if sets:assert ("Devilsaur 1 → 2" if index==10 else "Darkmantle 3 → 4") in text and re.search(r"(24|60|200|1000) combats",text),text
-        else:assert "combats" not in text,text
-        slot=g.DeltaSimProfiles.slotNames[v.slots[1]]
-        desc=f"{int(item.low)} – {int(item.high)} dégâts" if item.wt else " ".join(f"+{int(item.stats[k])} {word}" for k,word in (("str","Force"),("agi","Agilité"),("hr","Toucher"),("ap","PA")) if item.stats[k])
-        tiles.append(tooltip(v.name,"#5CA4FF" if sets else "#C58BFF",[(slot,"Dague" if item.wt else ""),(desc,f"Vitesse {item.speed:.2f}".replace(".",",") if item.wt else "")],lines))
-    l.execute("IsShiftKeyDown=nil")
-    s.display.set("expert")
-    g.mockWidth=None
-    img=Image.new("RGB",(sum(t.width+24 for t in tiles)+24,max(t.height for t in tiles)+48),"#2A3438")
-    x=24
-    for t in tiles:img.paste(t,(x,24));x+=t.width+24
-    img.save("apercus/ensembles.png" if sets else "apercus/survol-auto.png")
-def render():
-    g.initMock()
-    g.DeltaSimDB.iterations=200
-    s.restore();s.message=None;s.previous=None;s.only=False
-    draw(1,"accueil")
-    def click_label(text):
-        labels=[c for c in s.layout().values() if c.k=="label" and c.text==text and 60<=c.y<140]
-        assert len(labels)==1,(text,len(labels))
-        c=labels[0]
-        g.clickAt(c.x+c.w/2,c.y+c.h/2)
-    click_label("Préparation")
-    assert s.tab==4
-    click_label("Tout retirer")
-    click_label("Personnage")
-    assert s.tab==1 and not s.lastDrawError
-    draw(1,"sans-preparation")
-    s.restore();s.message=None;s.previous=None
-    s.simulate(False,True)
-    while g.advance():pass
-    assert s.results.dps>0
-    draw(1,"personnage")
-    g.clickAt(187,569)
-    draw(1,"equipement")
-    draw(1,"survol")
-    s.mode=2;draw(1,"enchantements")
-    s.mode=4;draw(1,"pierres")
-    s.mode=1;s.Draw()
-    g.clickAt(654,349,'RightButton')
-    while g.advance():pass
-    assert s.sheet.gear[16]==19019 and s.results.delta
-    g.clickAt(935,177)
-    draw(1,"modifications")
-    draw(1,"resume")
-    for i in range(2,7):draw(i)
-    g.initMock()
-    g.DeltaSimDB.target=g.DeltaSimProfiles.copy(g.DeltaSimProfiles.target)
-    g.DeltaSimDB.duration=180
-    g.DeltaSimDB.durationVariation=0
-    eranikus=g.DeltaSimProfiles.preset(3,True)
-    assert g.DeltaSimProfiles.equip(eranikus,13,10455)
-    s.replace(eranikus)
-    s.last=None
-    s.chart=1
-    s.simulate(False,True)
-    while g.advance():pass
-    name=g.DeltaSimCatalog['items'][10455].name
-    assert s.results.abilities[name].dps>0
-    for page in range(1,6):
-        s.listPage=page
-        if any(c.k=="label" and c.text==name for c in layout(2)):break
-    else:raise AssertionError("Eranikus missing from damage breakdown")
-    draw(2,"eranikus")
-    g.DeltaSimDB.durationVariation=5
-    g.initMock()
-    source("tests/loot_mock.lua")
-    s.loot.recent=l.table();s.loot.pick=None
-    g.DeltaSimDB.lootPopup=True
-    source("tests/auto_mock.lua")
-    s.auto.set(True);g.mockDrain()
-    g.SlashCmdList.DELTASIM("sacs")
-    g.clickAt(135,230);g.mockFinish()
-    draw_auto_tooltips()
-    draw(7,"sacs")
-    l.execute("mockBags[6]={mockItem(12590,1900),mockItem(18821),mockItem(278260)};mockBags[15]={mockItem(19289)}")
-    g.mockEvent("BANKFRAME_OPENED");g.mockDrain()
-    g.clickAt(346,145);g.mockDrain();g.clickAt(120,233);g.mockFinish()
-    draw(7,"banque")
-    g.mockEvent("BANKFRAME_CLOSED");g.mockDrain()
-    g.mockStart(596,g.mockItem(17068),38);g.mockStep();g.mockFinish()
-    g.mockStart(597,g.mockItem(280212),42);g.mockStep()
-    draw(7,"jet",True)
-    g.SlashCmdList.DELTASIM("butin");g.mockFinish()
-    draw(7,"butin")
-    s.loot.calculate(s.loot.active.item,200);g.mockFinish()
-    draw(7,"jet-affine",True)
-    g.mockEnd(596);g.mockEnd(597)
-    g.mockFinish()
-    draw_auto_tooltips(True)
-def catalogue_audit():
-    g.DeltaSimDB.iterations=10
-    source('tests/loot_mock.lua')
-    source('tests/effects.lua')
-    g.initMock();source('tests/sets.lua');source('tests/eranikus.lua')
-    source('tests/audit.lua')
-if __name__=='__main__':
-    g.DeltaSimDB.iterations=10
-    source('tests/empty_preparation.lua')
-    g.initMock()
-    source('tests/migration.lua')
-    g.initMock()
-    source('tests/loot_mock.lua');source('tests/tooltip.lua')
-    g.initMock()
-    source('tests/integration.lua')
-    if '--audit' in sys.argv:
+    img.save('apercus/'+filename+'.png')
+if __name__=="__main__":
+    if '--render' in sys.argv:
+        import pictures
+        pictures.run()
+    names=[a for a in sys.argv[1:] if a in COLD+STARTED+('catalogue_audit','memo_tests')]
+    if names or '--render' not in sys.argv or '--audit' in sys.argv:
         import parallel
-        parallel.run('ui',[('auto_tests',(t,)) for t in ('planner','auto','verdict','journal','captures','iso','released')]+
-            [('catalogue_audit',()),('memo_tests',())])
-        # These three continue the session of the tests above and keep their order.
-        g.initMock()
-        source('tests/series.lua')
-        g.initMock();source('tests/icons.lua')
-        g.initMock();source('tests/loot_mock.lua');source('tests/loot.lua')
-    if '--render' in sys.argv:render()
+        jobs=[('suite',(t,)) for t in COLD+STARTED]
+        if '--audit' in sys.argv or names:jobs+=[('catalogue_audit',()),('memo_tests',())]
+        parallel.run('ui',[j for j in jobs if not names or j[0] in names or j[1] and j[1][0] in names])

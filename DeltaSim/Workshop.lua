@@ -138,7 +138,7 @@ function W.value(ui,v,right,y,h,full,wide)
  if not v then F.text(ui,right-66,y,66,h,"…",F.dim,17,"RIGHT");return end
  local face=S.bench.face(v)
  F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,face,v.delta,v.margin or 0,full)
- F.text(ui,right-66,y,66,h,whole(v.delta),v.n>0 and v.n<S.bench.firm and F.dim or F.tone[face],17,"RIGHT")
+ F.text(ui,right-66,y,66,h,math.abs(v.delta)<.05 and "=" or whole(v.delta),v.n>0 and v.n<S.bench.firm and F.dim or F.tone[face],17,"RIGHT")
 end
 function W.picture(ui,q,x,y,size,color)
  if q.spell or q.enchant then

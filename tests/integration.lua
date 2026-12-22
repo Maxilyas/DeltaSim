@@ -1,30 +1,36 @@
+-- One session through the window: the sheet it starts from, every tab and room, talents, builds, the runner, reading.
 local S,M,E=DeltaSim,DeltaSimProfiles,DeltaSimEngine
+local W,A,T=S.workshop,S.essential,S.texts
+DeltaSimDB.duration=15;DeltaSimDB.durationVariation=0;DeltaSimDB.iterations=10;S.changed();S.Draw()
 local a=S.profile()
 assert(a.ap==1265 and a.agility==551)
 assert(a.poisons.mh.kind=="DP" and a.poisons.oh.kind=="IP")
 assert(a.stones[16]==18262 and a.stones[17]==18262 and a.buffs.windfuryTotem)
 assert(a.equipment[16]==S.live.gear[16])
-for _,v in ipairs(S.layout()) do if v.text then
- for _,word in ipairs({"essai","Équipé","projet"}) do assert(not v.text:find(word,1,true),v.text) end
-end end
-for tab,x in ipairs({52,180,270,375,500,600,700,822,941}) do clickAt(x,75);assert(S.tab==tab) end
-clickAt(600,77)
-clickAt(920,169)
-assert(#S.state.saved==1)
-clickAt(265,313)
-assert(S.tab==1)
-clickAt(186,566)
+assert(not W.trying() and not seen(T["bar.trial"]))
+for _,q in ipairs({{"goals",2},{"fight",3},{"work",5},{"settings",4},{"gear",1},{"work",5}}) do press(T["tab."..q[1]]);assert(A.page==q[2] and not S.lastDrawError) end
+for _,room in ipairs({"sets","target","prep","talents","pieces"}) do press(T["room."..room]);assert(W.room==room and not S.lastDrawError) end
+-- An outfit kept under a name comes back whole, and what the character wears never moves.
 local old=S.live.gear[16]
-clickAt(603,246)
-assert(S.live.gear[16]==old)
+W.change(function(b) M.equip(b,16,19019) end);mockFinish()
+press(T["room.sets"]);press(T["sets.keepShort"]);assert(#S.state.saved==1 and S.state.saved[1].gear[16]==19019)
+W.reset();mockFinish();assert(S.sheet.gear[16]==old)
+W.rooms.sets.key="setsaved1/"..S.state.saved[1].name;S.Draw();press(T["sets.try"]);mockFinish()
+assert(S.sheet.gear[16]==19019 and S.live.gear[16]==old);W.reset();mockFinish()
+-- Every place and every aspect of it draws.
 for _,slot in ipairs(M.slots) do
- S.slot=slot
- for mode=1,4 do S.mode=mode;S.Draw() end
+ for _,aspect in ipairs({"item","enchant","suffix","poison","stone"}) do W.enter("pieces");W.rooms.pieces.pick(slot,aspect);S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
 end
-S.mode=1;S.slot=16
-S.tab=3;clickAt(903,120);assert(M.points(S.sheet.talents)==0)
-clickAt(60,212);assert(M.points(S.sheet.talents)==1)
-clickAt(60,212,"RightButton");assert(M.points(S.sheet.talents)==0)
+-- One point put on a talent, then taken back. An illegal one is refused.
+press(T["room.talents"]);press(T["talent.clear"]);assert(M.points(S.sheet.talents)==0)
+local first=DeltaSimData.talentTrees[1].talents[1]
+local cell;for _,c in ipairs(S.layout()) do if c.k=="hit" and c.spell==first.spell then cell=c end end
+clickAt(cell.x+5,cell.y+5);assert(M.points(S.sheet.talents)==1 and S.sheet.talents[first.key]==1)
+clickAt(cell.x+5,cell.y+5,"RightButton");assert(M.points(S.sheet.talents)==0)
+local last=DeltaSimData.talentTrees[2].talents[#DeltaSimData.talentTrees[2].talents]
+for _,c in ipairs(S.layout()) do if c.k=="hit" and c.spell==last.spell then clickAt(c.x+5,c.y+5);break end end
+assert(M.points(S.sheet.talents)==0 and S.message and seen(S.message:sub(1,20)))
+press(T["talent.back"]);assert(S.same(S.sheet.talents,S.live.talents));S.stop()
 for i,preset in ipairs(DeltaSimPresets) do
  local z=M.preset(i,true)
  assert(M.points(z.talents)==51 and M.validTalents(z.talents))
@@ -44,11 +50,11 @@ local r=E.Run(M.build(x),5,7)
 assert(r.abilities.Ambush and r.abilities["Expose Armor"])
 assert(E.Run(M.build(x),5,7).dps==r.dps)
 S.replace(M.preset(3,true))
-DeltaSimDB.iterations=10
+DeltaSimDB.iterations=10;A.navigate(4)
 S.simulate(false);assert(S.busy)
 local frames=0
 while advance() do frames=frames+1;assert(frames<5000) end
-assert(S.results and S.results.dps>0 and not S.results.delta)
+assert(S.results and S.results.dps>0)
 S.simulate(true);while advance() do end
 assert(#S.weights==6)
 S.simulate(false);S.simulate(false);assert(not S.busy)
@@ -80,17 +86,15 @@ C_Traits={GetConfigIDByTreeID=function(id)return id end,GetConfigInfo=function(i
  GetNodeInfo=function(_,id)return {activeRank=rank[id],activeEntry={entryID=id}} end,
  GetEntryInfo=function(_,id)return {definitionID=id} end}
 S.read();assert(DeltaSimCharacter.TalentString(S.live.talents)==real.code)
-S.open();S.tab=4
-clickAt(282,123);S.read()
+-- The preparation, all of it or nothing, and one click for each poison.
+A.lab("prep");S.open();S.simulate(false);S.stop()
+press(T["prep.none"]);S.read()
 assert(not next(S.profile().buffs) and not next(S.sheet.stones) and not next(S.sheet.poisons) and not next(S.sheet.consumes))
-clickAt(115,123);assert(S.profile().buffs.windfuryTotem and S.sheet.stones[16]==18262)
+press(T["prep.raid"]);assert(S.profile().buffs.windfuryTotem and S.sheet.stones[16]==18262)
 local prev=M.copy(S.sheet.poisons.mh)
-clickAt(147,558)
-S.read();assert(S.sheet.poisons.mh.kind~=prev.kind or S.sheet.poisons.mh.rank~=prev.rank)
-clickAt(154,595);assert(S.tab==1 and S.mode==4 and S.slot==16)
-clickAt(569,78)
-for j=1,4 do S.buffPage=j;S.Draw() end
-S.buffPage=1
+press(string.format(T["prep.hand"],M.slotNames[16]));assert(W.room=="pieces" and W.rooms.pieces.slot==16 and W.rooms.pieces.aspect=="poison")
+for _,q in ipairs(W.rooms.pieces.shown) do if q.poison and not (q.poison.kind==prev.kind and q.poison.rank==prev.rank) then press(q.poison.name);break end end
+S.read();assert(S.sheet.poisons.mh.kind~=prev.kind or S.sheet.poisons.mh.rank~=prev.rank);S.stop()
 SlashCmdList.DELTASIM("poison mh auto")
 C_PaperDollInfo={GetTemporaryEnchantmentInfo=function(slot)return {enchantID=slot==16 and 627 or 625} end}
 S.read();assert(S.live.poisons.mh.kind=="DP")
@@ -98,9 +102,10 @@ assert(not M.validTalents(DeltaSimCharacter.ParseTalentString("999")))
 assert(not M.validTalents({AdrenalineRush=1}))
 C_Traits=nil;C_PaperDollInfo=nil
 S.state.talentString=real.code;S.restore()
+-- A client that cannot measure time still cuts a long fight into frames.
 local profiler=debugprofilestop
-S.newSeed();debugprofilestop=nil;GetTime=function() return 1 end
+A.navigate(4);DeltaSimDB.duration=180;S.newSeed();debugprofilestop=nil;GetTime=function() return 1 end
 S.simulate(false);assert(advance() and S.busy)
 S.stop();debugprofilestop=profiler
 S.frame:Hide()
-print("UI, profiles, inventory, talent ranks, rotations, runner, manual and automatic reads OK")
+echo("UI, profiles, inventory, talent ranks, rotations, runner, manual and automatic reads OK")

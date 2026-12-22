@@ -1,4 +1,4 @@
--- Combat (0.17): targets, reinforcements and a pause. `token` is set by tests/scenarios.py.
+-- The fight of the workshop: targets, reinforcements and a pause. `token` is set by tests/scenarios.py.
 local S,M,E,db=DeltaSim,DeltaSimProfiles,DeltaSimEngine,DeltaSimCatalog
 local X=S.encounter
 local class=DeltaSimClasses.active
@@ -125,7 +125,7 @@ else
  assert(c(wave)>c(one) and c(wave)<c(four)*.6)
 end
 
--- Interface: scenario cards, clamps, thresholds and the /dsim boss shortcut.
+-- The room: known fights, dials, thresholds and the /dsim boss shortcut.
 local worn
 if kind=="ROGUE" then worn=M.preset(3,true)
 else
@@ -144,14 +144,10 @@ local d=DeltaSimDB
 if kind=="ROGUE" then d.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 SlashCmdList.DELTASIM("auto off");mockDrain()
-SlashCmdList.DELTASIM("boss");mockDrain(40000)
-assert(S.tab==5 and S.arena and S.frame:IsShown() and not S.lastDrawError,S.lastDrawError)
-local function texts()
- local t={}
- for _,c in pairs(S.layout()) do if c.text then t[#t+1]=c.text end end
- return table.concat(t,"\n")
-end
-assert(texts():find("CIBLES ET DÉPLACEMENT",1,true) and texts():find("TABLE D’ATTAQUE",1,true))
+SlashCmdList.DELTASIM("boss");mockFinish()
+local W,T=S.workshop,S.texts
+assert(W.open() and W.room=="target" and S.frame:IsShown() and not S.lastDrawError,S.lastDrawError)
+assert(seen(T["target.fight"]) and seen(T["target.play"]) and seen(T["target.caps"]) and seen(T["target.alone"]))
 local t=d.target
 -- Clamps: one to eight targets, windows inside the fight, pause shorter than the fight.
 t.count=12;t.addStart=500;t.addEnd=2;t.pauseLen=999;t.pauseAt=999
@@ -161,15 +157,29 @@ t.count=1;t.pauseLen=0;X.normalize(d)
 assert(not t.count and not t.addStart and not t.addEnd and not t.pauseAt and not t.pauseLen)
 t.count=2.7;t.addStart=-4;X.normalize(d)
 assert(t.count==2 and t.addStart==0 and not t.addEnd)
--- A scenario card sets level, armor, duration and target count from the catalog rows.
-X.select(2);S.Draw()
+S.changed();S.Draw()
+-- A known fight sets level, armor, duration and target count from the catalog rows.
+press(X.presets[2][2]);S.stop()
 local boss=DeltaSimSources.bosses[10184]
 assert(t.boss==10184 and t.level==boss[2] and t.armor==boss[4] and d.duration==180 and d.durationVariation==0 and not t.count and not d.followTarget)
 assert(X.label(t):find(boss[1],1,true) and X.label(t):find("1 cible",1,true))
-X.select(4);S.Draw()
-assert(t.count==3 and d.duration==30 and X.label(t):find("3 cibles",1,true) and not S.lastDrawError)
-X.select(1);S.Draw()
+press(X.presets[4][2]);S.stop()
+assert(t.count==3 and d.duration==30 and seen(string.format(T["target.window"],0,30)) and X.label(t):find("3 cibles",1,true) and not S.lastDrawError)
+press(X.presets[1][2]);S.stop()
 assert(not t.boss and t.level==63 and t.armor==3731 and not t.count)
+-- A dial moves by one step, stops at its ends and never leaves the values of the engine.
+local function dial(label,way)
+ local at;for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and c.tip==T["target."..label] and (not at or (way>0)==(c.x>at.x)) then at=c end end
+ clickAt(at.x+5,at.y+5);S.stop();assert(not S.lastDrawError,S.lastDrawError)
+end
+for i=1,9 do dial("count",1) end;assert(t.count==8)
+dial("adds",1);assert(t.addStart==5);dial("adds",-1);dial("adds",-1);assert(t.addStart==0)
+dial("pause",1);assert(t.pauseLen==5 and t.pauseAt==87);dial("pause",-1);assert(not t.pauseLen)
+for i=1,9 do dial("count",-1) end;assert(not t.count and not t.addStart)
+for i=1,5 do dial("level",-1) end;assert(t.level==60);for i=1,5 do dial("level",1) end;assert(t.level==63)
+for i=1,20 do dial("length",-1) end;assert(d.duration==10);for i=1,20 do dial("length",1) end;assert(d.duration==1200)
+for i=1,20 do dial("armor",-1) end;assert(t.armor==0 and d.manualArmor==0)
+press(X.presets[1][2]);S.stop();assert(d.duration==180 and t.armor==3731)
 -- Thresholds follow the white table of the built profile.
 local p=M.build(S.sheet,d)
 local caps=X.caps(p)
@@ -186,11 +196,10 @@ t.count=4;t.addStart=20;t.addEnd=90;t.pauseAt=100;t.pauseLen=15;X.normalize(d);S
 assert(not S.lastDrawError,S.lastDrawError)
 local inputs=S.auto.inputs()
 assert(inputs.target.count==4 and inputs.target.addEnd==90 and inputs.target.pauseLen==15)
-S.simulate(false,true);mockDrain(40000)
+S.stop();S.simulate(false,true);mockFinish()
 local many=S.results.dps
 t.count=nil;t.pauseLen=nil;X.normalize(d);S.changed()
 assert(not S.same(inputs,S.auto.inputs()))
-S.simulate(false,true);mockDrain(40000)
+S.simulate(false,true);mockFinish()
 assert(S.results.dps~=many and not S.lastDrawError)
-S.arena=nil;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
-print(kind,"Encounter: single target unchanged, per-spell target limits, reinforcement windows, pause, clamps, scenarios and thresholds OK")
+echo(kind,"Encounter: single target unchanged, per-spell target limits, reinforcement windows, pause, clamps, scenarios and thresholds OK")

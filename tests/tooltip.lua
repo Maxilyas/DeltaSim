@@ -1,7 +1,9 @@
+-- The native tooltips of a piece on trial and of the worn one: from the bags to the character, on every width of
+-- screen, while the client loads the item, and on a button that changes its item.
 local function findModel() for _,f in ipairs(mockFrames) do if f.kind=="DressUpModel" then return f end end end
-local S,M=DeltaSim,DeltaSimProfiles
-S.restore()
-clickAt(190,566);assert(S.tab==1 and S.editSlot)
+local S,M,T=DeltaSim,DeltaSimProfiles,DeltaSim.texts
+local W,E,R=S.workshop,S.essential,S.workshop.rooms.pieces
+S.restore();DeltaSimDB.lootAuto=false
 local original=S.live.gear[16]
 local function find(pred)
  for _,f in ipairs(mockFrames) do if f.shown and f.kind=="Button" and pred(f) then return f end end
@@ -79,36 +81,36 @@ local function checkPair(slot,id)
  assert(private[1]:GetRight()<private[2]:GetLeft() or private[2]:GetRight()<private[1]:GetLeft())
 end
 -- Repeat the complete bag → try on → character hover sequence for two-slot items.
-S.editSlot=nil
 local oldDuration=DeltaSimDB.duration
 DeltaSimDB.duration=15
-for _,case in ipairs({{1,1,16},{1,2,17},{2,2,12},{4,1,13}}) do
+for _,case in ipairs({{1,16},{1,17},{2,12},{4,13}}) do
  SlashCmdList.DELTASIM("sacs")
  local item=S.loot.bags[case[1]]
- clickAt(100,233+(case[1]-1)*51);mockFinish()
- clickAt(928,350+(case[2]-1)*73);mockFinish()
- assert(S.tab==1 and S.sheet.gear[case[3]]==item.id)
- local cell=find(function(b)return b.itemID==item.id and b.slot==case[3] end)
+ S.loot.select(item);mockFinish();S.Draw()
+ if S.essentialModel().selected.focus.slot~=case[2] then press(T["items.also"].."   ·   "..M.slotNames[case[2]]) end
+ press(T["items.numbers"]);mockDrain(60000)
+ assert(E.page==5 and W.room=="pieces" and R.slot==case[2] and S.sheet.gear[case[2]]==item.id and S.live.gear[case[2]]~=item.id)
+ local cell=find(function(b)return b.itemID==item.id and b.slot==case[2] and b.w==50 end)
  for _,coords in ipairs({{1920,380},{1920,1810},{820,368},{660,260}}) do
   width=coords[1];locate(cell,coords[2])
-  cell.scripts.OnEnter(cell);checkPair(case[3],item.id)
+  cell.scripts.OnEnter(cell);checkPair(case[2],item.id)
   cell.scripts.OnLeave(cell);assert(not private[1].shown and not private[2].shown)
  end
- width=1920;S.undo();S.Draw()
+ width=1920;press(T["work.undo"]);assert(S.sheet.gear[case[2]]==S.live.gear[case[2]])
 end
 DeltaSimDB.duration=oldDuration
-S.restore();S.Draw()
-clickAt(190,566)
+S.restore();E.lab("pieces",16);S.Draw();mockDrain(60000);S.Draw()
 local f=find(function(b)return b.inventory==16 end)
 f.scripts.OnEnter(f);assert(private[1].slot==16 and private[1].shown and not private[2].shown and not ShoppingTooltip1.shown)
 f.scripts.OnLeave(f)
-local ready,requested=false
-C_Item={IsItemDataCachedByID=function()return ready end,RequestLoadItemDataByID=function(id)requested=id end}
-f=find(function(b)return b.slot==16 and b.itemID~=original end)
+local ready,asked=false,{}
+C_Item={IsItemDataCachedByID=function()return ready end,RequestLoadItemDataByID=function(id)asked[id]=true end}
+f=find(function(b)return b.slot==16 and b.itemID~=original and b.x>660 end)
+local requested=f.itemID
 locate(f,550)
 f.IsMouseOver=function()return true end
 f.scripts.OnEnter(f)
-assert(requested==f.itemID and private[1].text and not private[1].id)
+assert(asked[requested] and private[1].text and not private[1].id)
 -- A late response cannot restore a stale pair once its button is hidden.
 f.scripts.OnHide(f)
 ready=true
@@ -120,31 +122,27 @@ ready=true
 mockEvent("ITEM_DATA_LOAD_RESULT",requested,true)
 checkPair(16,requested)
 -- A recycled button cannot leave either member of a pair behind.
-S.page=2;S.Draw()
-assert(not private[1].shown and not private[2].shown)
-S.page=1;S.Draw()
+R.first=8;S.Draw()
+assert(f.itemID~=requested and not private[1].shown and not private[2].shown)
+R.first=1;S.Draw()
 assert(f.itemID==requested)
 f.scripts.OnEnter(f);checkPair(16,requested)
 f.scripts.OnLeave(f);assert(not private[1].shown and not private[2].shown)
-f.scripts.OnClick(f,"RightButton")
-assert(S.busy and S.tab==1 and S.sheet.gear[16]==requested and S.live.gear[16]==original)
-while advance() do end
-assert(S.results.dps>0 and S.results.elapsed>=0 and S.tab==1 and S.editSlot)
+-- One click tries the piece on the preview of the character, and never on the character itself.
+f.scripts.OnClick(f,"LeftButton")
+assert(S.busy and S.sheet.gear[16]==requested and S.live.gear[16]==original)
+mockDrain(60000)
+assert(S.results.dps>0 and S.results.elapsed>=0 and S.results.gain and E.page==5)
 local model=findModel()
 assert(model.unit=="player" and model.preview.MAINHANDSLOT=="item:"..requested)
 model.scripts.OnMouseWheel(model,1);assert(model.zoom>0)
 model.scripts.OnMouseDown(model,"RightButton");assert(model.zoom==0)
-clickAt(186,560,"RightButton");assert(S.sheet.gear[16]==original)
-clickAt(510,26);assert(S.sheet.gear[16]==requested)
-clickAt(869,26);assert(S.sheet.gear[16]==original and not S.editSlot)
-clickAt(186,560)
-S.mode=2;S.Draw()
-f=find(function(b)return b.spellID and not b.itemID end)
-f.scripts.OnEnter(f);assert(GameTooltip.spell==f.spellID);f.scripts.OnLeave(f)
-S.tab=4;S.Draw()
+press(T["work.undo"]);assert(S.sheet.gear[16]==original)
+W.change(function(b) M.equip(b,16,requested) end);press(T["home.restore"]);assert(S.sheet.gear[16]==original and not W.trying())
+-- A potion has the tooltip of the game too.
+W.enter("prep");W.rooms.prep.part="drink";S.Draw()
 f=find(function(b)return b.itemID and DeltaSimCatalog.consumes[b.itemID] and not DeltaSimCatalog.items[b.itemID] end)
 f.scripts.OnEnter(f);assert(GameTooltip.id==f.itemID);f.scripts.OnLeave(f)
+assert(not S.lastDrawError)
 CreateFrame=create;UIParent.GetWidth=oldWidth;UIParent.GetEffectiveScale=nil
-C_Item=nil;GameTooltip=nil;ShoppingTooltip1=nil;ShoppingTooltip2=nil;C_Container=nil
-S.restore();S.tab=1;S.mode=1
-print("Bag to character, dual slots, automatic comparison, narrow screens, asynchronous tooltips and undo OK")
+echo("Bag to character, dual slots, automatic comparison, narrow screens, asynchronous tooltips and undo OK")

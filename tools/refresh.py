@@ -129,12 +129,10 @@ def finish(local):
         raise ValueError('Keep the installed release immutable. Increment the version first.')
     phase('tools/package.py')
     phase('tests/archive_checks.py')
-    render=['--render'] if Path('C:/Windows/Fonts/segoeui.ttf').is_file() else []
-    phase('tests/combat_ui.py','--zip',archive,*render)
-    phase('tests/combat_effects.py','--zip',archive)
+    # Pictures to look at before publishing: the suites have already checked every page without drawing it.
+    if Path('C:/Windows/Fonts/segoeui.ttf').is_file():phase('tests/ui.py','--zip',archive,'--render')
     if local:
-        phase('tests/modules.py','--zip',archive,*render)
-        if render:phase('tests/guide_preview.py','--zip',archive)
+        phase('tests/modules.py','--zip',archive)
         stamp=ref/'verified-release.json'
         old=stamp.read_bytes() if stamp.is_file() else None
         write(stamp,json.dumps(dict(zip=archive,sha256=digest(archive),revision=pinned())).encode())

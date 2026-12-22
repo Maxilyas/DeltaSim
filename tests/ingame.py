@@ -281,7 +281,7 @@ mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockEvent("BAG_UPDATE_DELAYED");moc
 
 def points():
     vm=session(token="HUNTER")
-    vm.execute(AGREE+display.CLASS_LOGIN.replace('displayDefault="expert"','displayDefault="essential"').replace("useEP or nil","true")+"""
+    vm.execute(AGREE+display.CLASS_LOGIN.replace("useEP or nil","true")+"""
 local S=DeltaSim
 assert(S.ep and engineCalls==0)
 openBags();assert(agree()==4 and lit(),row(0))
