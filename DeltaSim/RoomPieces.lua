@@ -325,7 +325,9 @@ local function line(ui,row,x,y,w,full)
  local size=F.width(name,14)<=wide and 14 or 12
  F.text(ui,x+50,y+2,wide,22,F.fit(name,size,wide),color,size)
  F.text(ui,x+50,y+23,wide,18,F.fit(text,12,wide),F.dim,12)
- if on then F.text(ui,right-190,y,190,LINE-4,T("slot.tried"),"9FD8FF",13,"RIGHT")
+ if on then
+  local mine=R.aspect~="item" or S.live.gear[R.slot]==row.id
+  F.text(ui,right-190,y,190,LINE-4,T(R.aspect~="item" and "slot.now" or mine and "slot.worn" or "slot.tried"),mine and F.dim or "9FD8FF",13,"RIGHT")
  elseif S.facts.available() then if row.id and star then changes(ui,row,right-190,y,190) end
  elseif v then
   W.value(ui,v,right,y,LINE-4,full)
