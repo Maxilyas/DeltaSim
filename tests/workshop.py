@@ -330,6 +330,37 @@ settle();assert(not S.sheet.buffs.windfuryTotem and S.results.dps<before and not
 ''')
     print("Workshop: the worth of buffs, potions, debuffs, talents and options OK")
 
+def idle():
+    """A buff that the preparation room leaves out changes no fight, for the three classes."""
+    for token in ("ROGUE","HUNTER","PALADIN"):
+        vm=display.session(token,first=True);vm.globals().mode="DPS"
+        vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
+        vm.execute('''
+login()
+if S.sheet.needsTalents then S.replace(M.preset(1,true,S.sheet.race)) end
+enter()
+if B.blocked then R.pick(18);S.Draw();W.change(R.shown[1].apply);settle() end
+E.lab("prep");S.Draw()
+local shown,left={},0
+for _,row in ipairs(W.rooms.prep.rows) do shown[row.buff or ""]=true;assert(row.name and not row.name:find("%u%l+ %u%l+ %u"),row.name) end
+for _,q in ipairs(S.describe.buffs) do
+ local k=q[1]
+ assert(S.describe.buffIcons[k] or S.describe.buffItems[k] or k=="darkspear",k)
+ if not shown[k] then
+  left=left+1
+  local with=M.copy(S.sheet);M.toggleBuff(with,k);with.buffs[k]=true
+  local without=M.copy(with);without.buffs[k]=nil
+  assert(DeltaSimEngine.Run(M.build(with,DeltaSimDB),6,5).dps==DeltaSimEngine.Run(M.build(without,DeltaSimDB),6,5).dps,k)
+ end
+end
+assert(left>10)
+-- An older sheet that holds one still shows it, to take it off.
+W.change(function(b) b.buffs.thorns=true end);W.rooms.prep.id=nil;S.Draw()
+local seenIt;for _,row in ipairs(W.rooms.prep.rows) do if row.buff=="thorns" then seenIt=row end end
+assert(seenIt);W.rooms.prep.toggle(seenIt);assert(not S.sheet.buffs.thorns)
+''')
+    print("Preparation: what is left out changes nothing, every buff has a name and an icon OK")
+
 def outfits():
     """Saved outfits, models, three fights, the best one of the bags, locks and followed pieces."""
     vm=rogue()
@@ -436,7 +467,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,texts,rooms]
+ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,texts,rooms]
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
     for f in ALL:

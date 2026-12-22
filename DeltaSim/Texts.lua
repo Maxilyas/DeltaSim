@@ -34,8 +34,6 @@ local T={
  ["context.unknown"]="Contexte inconnu.",
  ["context.usage"]="/dsim contexte solo|donjon|raid|perso",
  ["context.score"]="Le score compare les statistiques. Aucun combat n’est simulé.",
- ["context.scoreLabel"]="Points d’équivalence   ·   %s",
- ["context.blocked"]="DPS simulé à partir du niveau 60",
  ["context.blockedTip"]="La référence de calcul ne couvre que le niveau 60. Avant, DeltaSim compare les statistiques des pièces sans inventer de DPS.",
 
  -- Combat page.
@@ -388,7 +386,7 @@ local T={
  ["set.page1"]="Alertes",["set.page2"]="Mon combat",["set.page3"]="Affichage",["set.page4"]="Calcul",
  ["set.title1"]="Quand veux-tu être prévenu ?",["set.about1"]="DeltaSim ne lance jamais les dés et n’équipe rien à ta place.",
  ["set.title2"]="Pour quel combat ?",["set.about2"]="Une pièce peut être meilleure en raid et moins bonne en solo.",
- ["set.title3"]="Quelle taille ?",["set.about3"]="Pour toutes les fenêtres de DeltaSim.",
+ ["set.title3"]="Que veux-tu voir à l’écran ?",["set.about3"]="Ces choix valent pour toutes les fenêtres de DeltaSim.",
  ["set.title4"]="Rapide ou précis ?",["set.about4"]="Les calculs se font hors combat, dans WoW.",
  ["set.loot"]="Au moment d’un jet de butin",["set.lootText"]="Une petite fenêtre dit si l’objet est mieux que le tien.",
  ["set.quest"]="Devant une récompense de quête",["set.questText"]="Le meilleur choix est mis en avant.",
@@ -399,7 +397,7 @@ local T={
  ["set.ready"]="Préparation",["set.readyText"]="Améliorations de raid, consommables, poisons et pierres.",
  ["set.score"]="Comparaison par points",["set.scoreText"]="Le mode EP ne simule pas de combat. Change de méthode dans Calcul.",
  ["set.low"]="À partir du niveau 60",["set.lowText"]="Avant, les pièces se comparent par leurs statistiques, sans combat simulé.",
- ["set.size"]="Taille des fenêtres",["set.sizeText"]="Elles rétrécissent aussi toutes seules sur un petit écran.",
+ ["set.size"]="Taille des fenêtres",["set.sizeText"]="Jamais plus grandes que ton écran.",
  ["set.method"]="Méthode",["set.methodText"]="DPS simule des combats. EP additionne des points.",
  ["set.fights"]="Combats simulés",["set.fightsText"]="Pour ta tenue et les calculs lancés à la main.",
  ["set.speed"]="Vitesse",["set.speedText"]="Rapide peut faire baisser un peu les images par seconde.",

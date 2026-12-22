@@ -621,7 +621,7 @@ local function settings(ui,v,X,Y)
   local y=Y+102+(k-1)*94
   F.well(ui,x,y,w,86)
   local n=row.options and #row.options or 0
-  local width=n>3 and 66 or n==1 and 150 or 92
+  local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)

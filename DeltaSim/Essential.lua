@@ -559,9 +559,11 @@ pages[2]=function(v)
 end
 pages[3]=function()
  local d=DeltaSimDB
- local options={}
- for _,n in ipairs({.8,.9,1,1.1}) do
-  options[#options+1]={label=string.format("%d %%",n*100+.5),on=math.abs((d.windowScale or 1)-n)<.01,run=function() d.windowScale=n end}
+ -- An older size lights the nearest choice.
+ local options,scales,near={},{.8,.9,1,1.15,1.3},nil
+ for j,n in ipairs(scales) do if not near or math.abs(S.ownScale()-n)<math.abs(S.ownScale()-scales[near]) then near=j end end
+ for j,n in ipairs(scales) do
+  options[j]={label=string.format("%d %%",n*100+.5),on=j==near,run=function() d.windowScale=n end}
  end
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
