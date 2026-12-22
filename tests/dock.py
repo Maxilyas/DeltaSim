@@ -495,12 +495,19 @@ for slot,id in pairs(DeltaSimPresets[3].gear) do worn[slot]=id end
 GetInventoryItemID=function(_,s) return worn[s] end
 GetInventoryItemLink=function(_,s) return worn[s] and mockItem(worn[s]) or nil end
 mockEvent("ADDON_LOADED","DeltaSim")
-do local d=DeltaSimDB;d.talentString=DeltaSimPresets[3].code;d.lootAuto=false;d.duration=15;d.durationVariation=0;d.iterations=10 end
+-- No comparison and no search of its own in the background: every wait of these tests is for the window.
+do local d=DeltaSimDB;d.talentString=DeltaSimPresets[3].code;d.lootAuto=false;d.goalsAuto=false;d.duration=15;d.durationVariation=0;d.iterations=10 end
 mockEvent("PLAYER_ENTERING_WORLD")
 function settle() for i=1,4000 do if not advance() and not S.busy then break end end;for i=1,8 do advance(.05) end end
 function dsim(arg) SlashCmdList.DELTASIM(arg or "");settle() end
 settle()
--- What the pages will hand over: every slot, and what its click must do.
+-- The size and the signs of the test, whatever the pages of the addon ask for. page() and given=nil leave them theirs.
+do
+ local layout,extent=S.layout,S.extent
+ function page(w,h) S.extent=function() if w and S.drawn=="essential" then return w,h end return extent() end end
+ S.layout=function(...) local out=layout(...);if given~=nil then S.dockSlots=given or nil end;return out end
+end
+-- Every slot, and what its click must do.
 clicks={}
 function signs(change)
  local t={}
@@ -508,7 +515,7 @@ function signs(change)
   t[slot]={id=worn[slot],fn=function(button) clicks[#clicks+1]={slot,button} end}
  end
  if change then change(t) end
- S.dockSlots=t;S.Draw()
+ given=t;S.Draw()
  return t
 end
 -- Our button over a slot is the child of that slot that the addon made.
@@ -605,18 +612,16 @@ tap(x,y,"LeftButton");assert(not S.frame:IsShown() and CharacterFrame:IsShown())
 
 GEOMETRY='''
 dsim();S.frame:Hide();if CharacterFrame:IsShown() then player() end
-local own=S.extent
 local tried,hung=0,0
-function sizes(w,h) S.extent=function() if w and S.drawn=="essential" then return w,h end return own() end end
 for _,whole in ipairs({1,.64,.71}) do
  mockScale=whole
  for _,wide in ipairs({true,false}) do
   for _,side in ipairs({true,false}) do
    for _,scale in ipairs({1,.8,1.1}) do
-    for _,page in ipairs({{},{985,830},{760,640}}) do
-     DeltaSimDB.windowScale=scale;sizes(page[1],page[2])
+    for _,size in ipairs({{},{1128,768},{985,830},{760,640}}) do
+     DeltaSimDB.windowScale=scale;page(size[1],size[2])
      tabs(side);stats(wide)
-     local what=string.format("%dx%d x%s %s %s scale %s page %s",screenW,screenH,whole,wide and "open" or "folded",side and "tabs" or "no tabs",scale,page[1] or "now")
+     local what=string.format("%dx%d x%s %s %s scale %s page %s",screenW,screenH,whole,wide and "open" or "folded",side and "tabs" or "no tabs",scale,size[1] or "now")
      local before=openings
      S.open();settle();tried=tried+1
      local w,h=S.extent()
@@ -641,7 +646,7 @@ for _,whole in ipairs({1,.64,.71}) do
   end
  end
 end
-S.extent=own;mockScale=1;DeltaSimDB.windowScale=nil;tabs(true);stats(true)
+mockScale=1;DeltaSimDB.windowScale=nil
 return tried,hung
 '''
 def geometry(w,h):
@@ -653,7 +658,7 @@ def moving():
     """The character window folds, moves, loses its tabs or changes scale under our window."""
     vm=client((1707,960))
     run(vm,'''
-dsim();assert(S.dock.active());placed("start")
+page(1128,768);dsim();assert(S.dock.active());placed("start")
 local s=S.frame:GetScale()
 stats(false);advance(.2);assert(S.dock.active() and S.frame:GetScale()>s);placed("folded")
 local l=mockRect(S.frame)
@@ -691,7 +696,7 @@ assert(l<edge and r>edge+20,"nothing to compare");tap(edge+10,t-3,"LeftButton");
 sets(false)
 ''')
     run(client((1707,960)),'''
-dsim();local x,y=middle(MultiBarRight);local l,r=mockRect(S.frame);assert(x<r and x>l)
+page(1128,768);dsim();local x,y=middle(MultiBarRight);local l,r=mockRect(S.frame);assert(x<r and x>l)
 local f=tap(x,y,"LeftButton");while f and f~=S.frame do f=f:GetParent() end;assert(f==S.frame,"behind the action bars")
 ''')
     # Another addon puts the character window back where the player left it, in the middle: no room after all.
@@ -700,7 +705,7 @@ local f=tap(x,y,"LeftButton");while f and f~=S.frame do f=f:GetParent() end;asse
 local show=CharacterFrame.scripts.OnShow
 CharacterFrame.scripts.OnShow=function(...) show(...);if keepsPlace then move(650,90) end end
 keepsPlace=true
-dsim();assert(openings==1 and not CharacterFrame:IsShown());free("moved at its opening")
+page(1128,768);dsim();assert(openings==1 and not CharacterFrame:IsShown());free("moved at its opening")
 -- Known from then on: it is not opened again for nothing, unless its usual place would do.
 keepsPlace=false;S.frame:Hide();dsim();assert(S.dock.active());placed("usual place")
 ''')
@@ -739,7 +744,7 @@ function CreateFrame(kind,id,parent,...)
  return create(kind,id,parent,...)
 end
 '''+code+'''
-S.dockSlots={};for _,slot in ipairs(DeltaSimProfiles.slots) do S.dockSlots[slot]={id=worn[slot],fn=function() end} end
+given={};for _,slot in ipairs(DeltaSimProfiles.slots) do given[slot]={id=worn[slot],fn=function() end} end
 dsim()
 free("%s")
 S.frame:Hide();dsim();assert(S.frame:IsVisible() and not S.dock.active());S.Draw();for i=1,20 do advance(.05) end
@@ -765,15 +770,16 @@ assert(key("W")=="game","a key is held back")
     # An error while waiting for more room is met once, not ten times a second.
     vm=client((1707,960))
     run(vm,'''
-dsim();move(650,90);advance(.2);assert(not S.dock.active() and S.frame:IsShown())
-local n,real=0,PaperDollFrame
+page(1128,768);dsim();move(650,90);advance(.2);assert(not S.dock.active() and S.frame:IsShown())
+local n=0
 inside=1;function PaperDollFrame:IsVisible() n=n+1;error("secret") end;inside=0
 for i=1,10 do advance(.2) end;assert(n==1 and S.frame:IsShown() and S.dockError,n)
 ''')
     # Our button on the character window fails: it is not there, and that is all.
     vm=client()
     run(vm,'''
-local art=DeltaSimNative.button_dark;DeltaSimNative.button_dark=nil
+local b=getmetatable(CreateFrame("Frame")).__index;local make=b.CreateTexture
+function b:CreateTexture(name,layer,...) if layer=="ARTWORK" and self.deltaSimButton and mockState[self].parent==CharacterFrame then error("art") end;return make(self,name,layer,...) end
 player();assert(not badge() or not badge():IsVisible());local n=#mockState[CharacterFrame].children
 player();player();assert(#mockState[CharacterFrame].children==n,"one more at each opening");dsim();assert(S.dock.active());placed("without the button")
 ''')
@@ -839,9 +845,9 @@ pets(true);assert(visibleSigns()==0);S.Draw();assert(visibleSigns()==0);pets(fal
 -- Opened while another page is on screen: back to the equipment.
 S.frame:Hide();player("ReputationFrame");assert(ReputationFrame:IsVisible());dsim();assert(S.dock.active() and PaperDollFrame:IsVisible() and visibleSigns()==17)
 -- No signs, no overlay.
-S.dockSlots=nil;S.Draw();assert(visibleSigns()==0)
+given=false;S.Draw();assert(visibleSigns()==0)
 -- And without room, the player stays on the page he was reading.
-S.frame:Hide();player("ReputationFrame");move(650,90);dsim();assert(not S.dock.active() and S.frame:IsShown() and ReputationFrame:IsVisible() and not PaperDollFrame:IsVisible())
+page(1128,768);S.frame:Hide();player("ReputationFrame");move(650,90);dsim();assert(not S.dock.active() and S.frame:IsShown() and ReputationFrame:IsVisible() and not PaperDollFrame:IsVisible())
 ''')
     print("Reputation, skills, pet: signs only over the slots OK")
 
@@ -890,6 +896,14 @@ hammer=nil;advance(.2);assert(visibleSigns()==17)
 -- Dragging a piece away: the first gesture opens the slot, the second is the game's.
 pull(a,b);assert(cursor==nil);pull(a,b);assert(cursor==worn[16] and visibleSigns()==0)
 take(nil);point(5,5);advance(.2);tap(a,b,"LeftButton");assert(#clicks==1 and clicks[1][1]==16 and cursor==nil)
+-- The signs of the addon's own pages, when they hand some over: each slot answers, and the window stays where it is.
+given=nil;S.dockSlots=nil;S.Draw()
+if S.dockSlots then
+ for _,slot in ipairs(DeltaSimProfiles.slots) do
+  local _,f=sign(slot);local x,y=middle(f);tap(x,y,"LeftButton");settle()
+  assert(cursor==nil and not S.lastDrawError and S.dock.active() and visibleSigns()==17,slot);placed("slot "..slot)
+ end
+end
 ''')
     print("17 slots: left to DeltaSim, right to the game, held keys, cursor, poison, hammer and drag OK")
 
@@ -1006,7 +1020,7 @@ quest(false);dsim();assert(S.dock.active()==(screenW>1100))
     vm=client((1920,1080))
     run(vm,'''
 -- The player opened both: it hangs on the right of the second one if there is room.
-S.extent=function() return 760,640 end
+page(760,640)
 quest(true);player();assert(CharacterFrame:IsShown() and QuestFrame:IsShown());dsim();assert(S.dock.active());placed("third in line")
 -- Free, then the player opens the character window: they join.
 S.frame:Hide();player();quest(false);quest(true);dsim();assert(not S.dock.active());quest(false);player();advance(.2)
@@ -1016,7 +1030,7 @@ assert(S.dock.active());placed("joined")
 
 def relog():
     vm=client()
-    run(vm,'DeltaSimDB.docked=false;dsim();assert(not CharacterFrame:IsShown());free("not wanted");S.dockSlots={[16]={fn=function() end}};S.Draw();assert(visibleSigns()==0)')
+    run(vm,'DeltaSimDB.docked=false;dsim();assert(not CharacterFrame:IsShown());free("not wanted");given={[16]={fn=function() end}};S.Draw();assert(visibleSigns()==0)')
     saved=vm.execute('mockEvent("PLAYER_LOGOUT");return serialize(DeltaSimDB)')
     vm=client(saved=saved)
     run(vm,'''
