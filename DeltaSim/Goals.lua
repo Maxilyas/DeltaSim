@@ -227,8 +227,10 @@ local function clear(v)
  if v.facts then return true end
  return v.delta>=.05 and (not v.margin or v.delta>v.margin)
 end
+-- A gap just inside its margin: a few more fights usually settle it.
+local function doubtful(v) return v.n<200 and v.delta<=v.margin and v.delta>.6*v.margin end
 -- A number that more fights will still move.
-local function open(v) return not v.facts and v.margin~=nil and (v.old or v.n<G.firm) end
+local function open(v) return not v.facts and v.margin~=nil and (v.old or v.n<G.firm or doubtful(v)) end
 G.clear,G.rough=clear,open
 local function weight(v) return v.facts and v.gap+(v.slot==16 and 100 or 0)-(v.later and 1000 or 0) or v.delta end
 local function best(row)
@@ -396,11 +398,8 @@ local function tried(work,row)
  local weak=work.weak[row.fam]
  return weak and not (row.refused and row.refused[weak]) and {weak} or row.item.slots
 end
--- More fights for a leader: its number first, then the doubt that is left when it matters.
-local function firmer(v)
- if open(v) then return G.firm end
- if v.margin and v.n<200 and v.delta>.6*v.margin and v.delta<=v.margin then return 200 end
-end
+-- More fights for a leader: its number first, then the doubt that is left.
+local function firmer(v) return open(v) and ((v.old or v.n<G.firm) and G.firm or 200) or nil end
 -- What to do next. The question of the player goes first.
 local function todo(work)
  local look=G.look
@@ -589,7 +588,7 @@ end
 local function launch()
  local base=L.baseline()
  G.facts=F.available() or nil
- local ref=M.build(base,DeltaSimDB)
+ local ref=not G.facts and M.build(base,DeltaSimDB) or nil
  G.blocked=not G.facts and (S.live.level~=60 and T("reason.level") or base.needsTalents and not next(base.talents) and T("reason.talents") or ref.error) or nil
  if not G.facts and not S.ep and not G.blocked and not S.seed and not (S.state and S.state.goals) then S.seed=math.floor(time()%100000)+1 end
  G.work={base=base,ref=ref,weak={},memory=(G.facts or S.ep or G.blocked) and {values={}} or memory(S.auto.inputs())}
@@ -607,7 +606,11 @@ local function tick()
  -- A series in progress goes to its end. Between two, everything else comes first.
  if S.busy or S.planner.running or not G.holding and not (G.running and G.yielded) and not S.auto.idle() then return end
  if G.yielded and S.auto.focused() then return end
- if not G.holding and not S.same(G.sign,signature()) then G.running=nil;launch() end
+ -- Reading every condition costs more than a frame should spend: twice a second is enough.
+ if not G.holding and (not G.sign or clock()-(G.checked or 0)>=500) then
+  G.checked=clock()
+  if not S.same(G.sign,signature()) then G.running=nil;launch() end
+ end
  if G.quiet then rest();redraw(true);return end
  local work=G.work
  G.running=G.running or coroutine.create(function() analyse(work) end)
@@ -623,7 +626,7 @@ end
 function G.wake()
  if G.awake or not wanted() then return end
  if G.quiet and S.same(G.sign,signature()) then return end
- G.awake=true;worker:SetScript("OnUpdate",tick)
+ G.awake,G.checked=true,nil;worker:SetScript("OnUpdate",tick)
 end
 -- What the player looks at: a place, a slot, or nothing in particular.
 function G.watch(place,slot)

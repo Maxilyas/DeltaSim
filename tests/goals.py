@@ -53,7 +53,6 @@ login();K.scan()
 local z=K.zones
 assert(z[1581].bosses==3 and z[1581].kills==10,serialize(z[1581]))
 assert(z[2159].kills==1 and z[2017].kills==3 and z[1583].kills==7 and not z[1477],serialize(z))
-assert(K.any(1) and K.any(2))
 local n=0;for _ in pairs(z) do n=n+1 end;assert(n==4,serialize(z))
 -- A fight won with the addon counts too, without counting twice what the client already knows.
 function GetInstanceInfo() return "Pic Rochenoire" end
@@ -223,13 +222,20 @@ local old
 search(function() if G.collected and not old and not G.sign.context.base.gear[8] then old=0;for _,row in ipairs(G.rows) do if row.value and row.value.old then old=old+1 end end end end)
 assert(old and old>200,tostring(old))
 for _,p in ipairs(G.shown) do assert(not p.best.value.old and p.best.value.n>=60,G.name(p)) end
--- Another kind of fight and back: nothing to compute again.
-S.context.apply("dungeon");S.simulate(false,true,true);while S.busy do advance() end;S.Draw();search()
-local calls=engineCalls;local ready=G.recommended
-S.context.apply("solo");S.Draw();search();assert(engineCalls>calls)
-calls=engineCalls;S.context.apply("dungeon");S.Draw();search();assert(engineCalls==calls and G.recommended==ready,engineCalls-calls)
 ''')
-    print("Memory: next session without a fight, one piece changed, back to an earlier kind of fight OK")
+    print("Memory: next session without a fight, one piece changed OK")
+
+def another_fight():
+    vm=rogue(length=45)
+    vm.execute('''
+login();SlashCmdList.DELTASIM("");while S.busy do advance() end
+S.context.apply("solo");S.Draw();search()
+local calls,best=engineCalls,G.recommended
+-- Another kind of fight and back: nothing to compute again. A few frames of it are enough.
+S.context.apply("dungeon");S.Draw();search(function() return G.collected and engineCalls>calls+200 end);assert(engineCalls>calls)
+calls=engineCalls;S.context.apply("solo");S.Draw();search();assert(engineCalls==calls and G.recommended==best,engineCalls-calls)
+''')
+    print("Memory: another kind of fight and back without a new one OK")
 
 def follow():
     vm=rogue()
@@ -289,7 +295,8 @@ for _,c in ipairs(S.layout()) do if c.k=="label" then assert(not c.text:find("%d
 ''')
         print(token,level,"goals: pieces within reach, dungeons by level, no fight and no DPS OK")
 
-PARTS=("kills","numbers","reach","sources","interruptions","memory","follow","waiting","leveling")
+PARTS=("kills","numbers","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling")
 if __name__=="__main__":
-    names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    for name in names:globals()[name]()
+    import parallel
+    parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
+    print("Goals by difficulty OK")

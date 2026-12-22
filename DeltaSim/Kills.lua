@@ -102,11 +102,6 @@ function K.scan(pause)
  K.read=true
 end
 function K.zone(zone) return K.zones[zone] end
--- Is there any raid boss, any dungeon boss?
-function K.any(kind)
- for zone,z in pairs(K.zones) do if D.kind[zone]==kind and z.bosses>0 then return true end end
- return false
-end
 -- Where the player stands. The name of the instance is compared in both languages.
 local function here()
  local name=call(GetInstanceInfo)
