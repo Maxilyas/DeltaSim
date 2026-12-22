@@ -133,7 +133,7 @@ function R.sync()
 end
 -- ---- the sentences of a class that nothing fights for start with "plain." (Texts.lua). When its engine only waits
 -- for level 60, the ones about fights are those of every class. When it leaves this role out, they say so.
-local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true}
+local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true}
 function S.language.voice(key)
  if S.engine then return end
  local words=S.texts

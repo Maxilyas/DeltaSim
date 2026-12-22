@@ -6,7 +6,7 @@
 | Jeu | World of Warcraft · Forever |
 | Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
-| Animation de présentation | [GIF](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
+| Animation de présentation | [GIF anglais](media/en/deltasim.gif), [GIF français](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
 | Archive | `DeltaSim-0.25.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
 | Version proposée | 0.25.0 · bêta en attendant les vérifications sur le client Forever |

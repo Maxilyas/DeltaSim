@@ -1,7 +1,8 @@
 """The icon, the avatar and the presentation animation of DeltaSim, in the material of its windows.
 
     python tools/branding.py              icon and avatar: DeltaSim/Art/icon.tga, docs/media/deltasim.png
-    python tools/branding.py --animation  docs/media/deltasim.gif, from the pictures of tests/pictures.py
+    python tools/branding.py --animation  docs/media/deltasim.gif and docs/media/en/deltasim.gif, from the pictures of
+                                          tests/pictures.py --publish, then with --english
 
 Only original material: the stone of tools/forge, the mark below, the open font of the previews."""
 import sys
@@ -53,6 +54,7 @@ def pictures():
     print('icon.tga, deltasim.png')
 
 # What the animation shows: a picture of docs/media, the part of it, a title and one line.
+CLASSES='Voleur, Chasseur, Paladin'
 SLIDES=[
     ('equipement.jpg','Est-ce mieux ?','La réponse d’abord, puis le gain et sa marge.'),
     ('objectifs.jpg','Où trouver mieux ?','Du plus facile au plus dur, selon ce que tu as vaincu.'),
@@ -60,12 +62,19 @@ SLIDES=[
     ('atelier-pieces.jpg','Et si je changeais ceci ?','Tout le jeu sur ton personnage d’essai, mesuré en direct.'),
     ('tenue-ideale.jpg','La tenue à viser','La meilleure de tout le jeu pour ton personnage.'),
 ]
-def animation():
+ENGLISH=[
+    ('en/equipement.jpg','Is it an upgrade?','The answer first, then the gain and its margin.'),
+    ('en/objectifs.jpg','Where to find better?','From easy to hard, based on what you have killed.'),
+    ('en/carte-23.png','From level 1 to 60','What to wear, what to learn, where to go.'),
+    ('en/atelier-pieces.jpg','What if I changed this?','The whole game on your trial character, measured live.'),
+    ('en/tenue-ideale.jpg','The gear to aim for','The best in the whole game for your character.'),
+]
+def animation(slides=SLIDES,classes=CLASSES,target='deltasim.gif'):
     W,H=1120,560
     frames,times=[],[]
     left=360
     shots=[]
-    for name,title,line in SLIDES:
+    for name,title,line in slides:
         path=MEDIA/name
         if not path.exists():print('missing',name);continue
         shot=Image.open(path).convert('RGB');k=min((W-left-24)/shot.width,(H-48)/shot.height)
@@ -80,7 +89,7 @@ def animation():
         y+=12
         for part in wrap(d,line,font(19),left-60):d.text((34,y),part,font=font(19),fill=DIM,anchor='lm');y+=27
         d.text((34,H-64),'/dsim',font=font(26),fill=GOLD,anchor='lm')
-        d.text((34,H-34),'Voleur, Chasseur, Paladin',font=font(17),fill=DIM,anchor='lm')
+        d.text((34,H-34),classes,font=font(17),fill=DIM,anchor='lm')
         box=(left+(W-left-24-shot.width)//2,(H-shot.height)//2)
         img.paste(shot,box);frame(img,8);return img
     all_=[slide(*s) for s in shots]
@@ -89,8 +98,8 @@ def animation():
         after=all_[(j+1)%len(all_)]
         for k in (.33,.66):frames.append(Image.blend(img,after,k));times.append(70)
     palette=[colours(f) for f in frames]
-    palette[0].save(MEDIA/'deltasim.gif',save_all=True,append_images=palette[1:],duration=times,loop=0,optimize=True)
-    print('deltasim.gif',len(frames),round((MEDIA/'deltasim.gif').stat().st_size/1e6,2),'Mo')
+    palette[0].save(MEDIA/target,save_all=True,append_images=palette[1:],duration=times,loop=0,optimize=True)
+    print(target,len(frames),round((MEDIA/target).stat().st_size/1e6,2),'Mo')
 def colours(img):
     """256 colours chosen with more weight for the few vivid pixels: green gains, gold titles, red buttons."""
     import numpy as np
@@ -110,4 +119,4 @@ def wrap(d,text,f,w):
     return [line.replace('\u00a0',' ') for line in lines]
 if __name__=='__main__':
     pictures()
-    if '--animation' in sys.argv:animation()
+    if '--animation' in sys.argv:animation();animation(ENGLISH,'Rogue, Hunter, Paladin','en/deltasim.gif')

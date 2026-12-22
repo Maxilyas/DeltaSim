@@ -169,6 +169,31 @@ def window(words):
     names=set(re.findall(r'\b(?:Show|Hide|Spell|Cursor|Static|Smart|Insecure|CHARACTER_)\w+',ui.read('DeltaSim/Dock.lua')))
     assert len(slots)==19 and not names-words,(len(slots),names-words)
     print('Character window: 19 slots, 6 side tabs, sizes, events and',len(names),'names as in the client')
+def social():
+    """What Inspect.lua, Share.lua and History.lua count on: the inspect window, the line of the chat, the character sheet."""
+    base=SOURCE/'Interface/AddOns'
+    def text(path):return re.sub(r'\s+',' ',(base/path).read_text(encoding='utf-8',errors='replace'))
+    def has(path,*parts):
+        body=text(path)
+        for part in parts:assert part in body,(path,part)
+    # The game writes the unit when it asks, shows the window with the answer, and forgets the player when it closes.
+    has('Blizzard_InspectUI/Camelot/Blizzard_InspectUI.lua','NotifyInspect(unit); InspectFrame.unit = unit;','UnitGUID(inspectUnit) == unit then','ShowUIPanel(InspectFrame);','the server drops the inspect data when flooded with inspect requests',
+        'self.unit = nil;','if not PlayerSpellsFrame or not PlayerSpellsFrame:IsInspecting() then ClearInspectPlayer();')
+    has('Blizzard_InspectUI/Camelot/Blizzard_InspectUI.xml','parentKey="ModeTabs"> <Size x="64" y="384"/> <Anchors> <Anchor point="TOPLEFT" relativePoint="TOPRIGHT" y="-30"/>','name="InspectFrameModeTab3" parentArray="Tabs"')
+    has('Blizzard_InspectUI/Mainline/InspectPaperDollFrame.lua','GetInventoryItemLink(InspectFrame.unit,')
+    has('Blizzard_PlayerSpells/Blizzard_PlayerSpellsFrame.lua','return (self.inspectUnit ~= nil) or (self.inspectString ~= nil);')
+    has('Blizzard_UnitPopupShared/UnitPopupSharedButtonMixins.lua','UnitCanAttack("player", contextData.unit)','CanInspect(contextData.unit)')
+    script=text('Blizzard_APIDocumentationGenerated/PlayerScriptDocumentation.lua')
+    notify=script[script.index('Name = "NotifyInspect"'):];notify=notify[:notify.index('Name = ',30+notify.index('Arguments'))]
+    assert 'Restrict' not in notify and 'Protected' not in notify,notify
+    has('Blizzard_APIDocumentationGenerated/PaperDollInfoDocumentation.lua','LiteralName = "INSPECT_READY", SynchronousEvent = true, Payload = { { Name = "inspecteeGUID"')
+    # A text opens the line, it is not sent. A line holds what Share.lua allows itself.
+    limit=re.search(r'LIMIT=(\d+)',ui.read('DeltaSim/Share.lua'))[1]
+    has('Blizzard_ChatFrameBase/Mainline/ChatFrameEditBox.xml','visibleBytes="%s"'%limit)
+    has('Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua','function ChatFrameUtil.OpenChat(text, chatFrame','function ChatFrameUtil.GetActiveWindow()','if ( ChatFrameUtil.GetActiveWindow() ) then ChatFrameUtil.InsertLink(itemLink); else ChatFrameUtil.OpenChat(itemLink); end')
+    first=re.search(r'FROM=(\d+)',ui.read('DeltaSim/History.lua'))[1]
+    has('Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua','MIN_PLAYER_LEVEL_FOR_ITEM_LEVEL_DISPLAY = %s;'%first,'local avgItemLevel, avgItemLevelEquipped, avgItemLevelPvP = GetAverageItemLevel();','displayItemLevel = floor(displayItemLevel);')
+    print('Inspection, line of the chat, level of the pieces: as in the client')
 if __name__=='__main__':
     if not SOURCE.is_dir():raise SystemExit('Clone the client interface source first, see the top of this file.')
     functions,events=used();documented,declared,words=known()
@@ -185,3 +210,4 @@ if __name__=='__main__':
     widgets()
     fields()
     window(words)
+    social()

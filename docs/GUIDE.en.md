@@ -16,9 +16,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 
 ## Without opening the window
 
-![The tooltip of an item](media/infobulles.png)
-
-*The pictures of this guide show the French version.*
+![The tooltip of an item](media/en/infobulles.png)
 
 | Where | What DeltaSim adds |
 | --- | --- |
@@ -33,7 +31,7 @@ Every alert can be turned off in **Settings**.
 
 ## Read an answer
 
-![An item compared with the equipped one](media/equipement.jpg)
+![An item compared with the equipped one](media/en/equipement.jpg)
 
 | Sign | Word | What it means |
 | --- | --- | --- |
@@ -50,11 +48,13 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 - **At least** means that one effect of the item is not counted: the real gain can only be larger.
 - The small **?** explains where the number comes from: how many fights, which ones, which margin, and how far DeltaSim is from WoWSims.
 
+**Share.** The small button beside the “?” writes the answer in your chat line, with the link of the item: “… instead of …: +31 DPS for me in a raid, give or take 4”. You send it with Enter, or clear it. DeltaSim never sends anything by itself. **Shift-click** on the number does the same. An outfit of the Workshop and a real fight can be shared too.
+
 **Same enchant on both.** The item on trial gets the enchant of the one you wear, or none if yours has none.
 
 ## Before level 60
 
-![A level 27 Rogue](media/niveau-27.jpg)
+![A level 27 Rogue](media/en/niveau-27.jpg)
 
 DeltaSim compares the stats of both items and gives no DPS: the reference behind the calculation only covers level 60.
 
@@ -62,11 +62,13 @@ DeltaSim compares the stats of both items and gives no DPS: the reference behind
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
 
+On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
+
 In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them.
 
 ## Your class and your role
 
-![The Role page of a level 27 Druid](media/role.jpg)
+![The Role page of a level 27 Druid](media/en/role.jpg)
 
 DeltaSim simulates the fights of the **Rogue**, the **Hunter** and the **Paladin** at level 60. For the **Warrior**, the **Mage**, the **Warlock**, the **Priest**, the **Shaman** and the **Druid**, it compares items by their stats, at every level. It says so and gives no DPS.
 
@@ -76,6 +78,7 @@ These six classes have a **Role** page instead of **Combat**. A Druid can be a c
 - **Green and red** show what counts for your role. Grey shows what does not.
 - **A trade-off** is sorted into **To kill**, **To survive** and **To heal**.
 - **A special effect** or a set bonus is not counted. When it could change the answer, the item is marked “Check it”.
+- **The Workshop** keeps the rooms **Items** and **Talents**, and **Outfits** when your role has points.
 
 **Points at level 60.** WoWSims publishes the weight of each stat for some roles: every role of the Warrior and the Priest, the Elemental and Enhancement Shaman, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
 
@@ -85,7 +88,7 @@ Type `/dsim`, or click the small DeltaSim button of the character window. DeltaS
 
 ### Gear
 
-![Everything that can go on the shoulders](media/emplacement.jpg)
+![Everything that can go on the shoulders](media/en/emplacement.jpg)
 
 The best of what you own, in your bags, your recent loot and your open bank. Click a slot of your character to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. The slot marked “replace” has the most to gain.
 
@@ -93,7 +96,7 @@ Several items are better? Their gains do not always add up. **What if I wear the
 
 ### Goals
 
-![Where to find better](media/objectifs.jpg)
+![Where to find better](media/en/objectifs.jpg)
 
 Places go from the easiest to the hardest, based on what you already defeated. The suggested place is the easiest one that gives most of the gain. It shows its two best items and the gain of all its items worn together. **Follow** keeps it under the minimap.
 
@@ -101,15 +104,19 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 ### Combat
 
-![The same character in three fights](media/combat.jpg)
+![The same character in three fights](media/en/combat.jpg)
 
 *Rogue, Hunter and Paladin. The other classes find their [role](#your-class-and-your-role) here.*
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
+![What each change of outfit brought](media/en/progression.jpg)
+
+**My progress** tells your way since level 60: one step for each outfit you wore, and what each of them brought you. Hover a step to read it, click it to see the items. Your old outfits fight again, with the same calculation, the same preparation and the fight chosen at the bottom: only your gear makes the line go up. DeltaSim notes an outfit once its total is calculated, one per hour at most.
+
 ### Workshop
 
-![The Workshop](media/atelier-pieces.jpg)
+![The Workshop](media/en/atelier-pieces.jpg)
 
 Put anything you want on your trial character. Every line shows what it brings before you even click.
 
@@ -119,9 +126,13 @@ Put anything you want on your trial character. Every line shows what it brings b
 | **Talents** | The three trees, with the value of each talent. The known builds, or a WoWSims code |
 | **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
 | **Target** | The length, the level, the armor, the number of targets, the place, and how you play |
-| **Outfits** | Compare whole outfits, find the best one, import and export |
+| **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, import and export |
 
 **Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
+
+![What the outfit of another player would do on you](media/en/tenue-d-un-autre.jpg)
+
+**The outfit of another player.** Target a player of your class, next to you, and click **Read outfit** in the **Outfits** room. You see what it would do on you, with your talents, then what each item would change. Click an item to try it alone. **Keep** saves the outfit, otherwise it is forgotten when you leave the game. The inspect window of the game has a small DeltaSim button too. The other player receives nothing.
 
 ### Settings
 
@@ -161,6 +172,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | --- | --- |
 | `/dsim` | Open or close the window |
 | `/dsim goals`, `fight`, `workshop`, `talents`, `buffs`, `target`, `outfit`, `settings` | Go straight to a page or a room |
+| `/dsim review`, `progress` | Your real fights, your way |
 | `/dsim bags`, `bank`, `loot` | Open the matching list |
 | `/dsim loot` followed by a link | Compare an item you do not own |
 | `/dsim verdict` followed by a link | Write the whole comparison in your chat, for you alone |

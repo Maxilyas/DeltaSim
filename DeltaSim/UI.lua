@@ -232,6 +232,7 @@ function RS.read(reset)
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
  RS.changed(reset and (RS.text(RS.ep and "ui.wornBack" or (live.level~=60 or not RS.engine) and "level.read" or "ui.readRaid")) or nil)
+ if RS.history then RS.history.level() end
  return true
 end
 function RS.toggleMode(use)
@@ -427,6 +428,7 @@ function RS.simulate(weights,quiet,automatic)
    if not automatic then say(RS.text("ui.weighed",n)) end
   else
    publish(res[1],b,own and res[2])
+   if RS.history then RS.history.note() end
    local r=RS.results
    r.elapsed=math.max(0,clock()-started)/1000
    if not automatic then say(RS.text("ui.result",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
@@ -466,6 +468,11 @@ local function init()
  d.durationVariation=math.max(0,math.min(d.duration-1,tonumber(d.durationVariation) or 5))
  if RS.encounter then RS.encounter.normalize(d) end
 end
+-- The character changed under an open window: its number comes by itself, as it does when the window opens.
+local function renew()
+ redraw()
+ if RS.frame and RS.frame:IsShown() then RS.total() end
+end
 local events=CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
@@ -489,10 +496,10 @@ events:SetScript("OnEvent",function(self,e,name)
    if not relevant then return end
   end
   if not C.enchantsChanged(RS.live) then return end
-  RS.read();redraw();return
+  RS.read();renew();return
  end
  if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" then
-  if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();redraw() end
+  if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();renew() end
   if RS.reminders then RS.reminders.update() end
   return
  end
@@ -507,10 +514,11 @@ events:SetScript("OnEvent",function(self,e,name)
   if type(name)=="number" and not (issecretvalue and issecretvalue(name)) then RS.knownLevel=name end
   if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
  elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or C.enchantsChanged(RS.live)) then RS.read();RS.stale=nil end
- if RS.stale and not combat() then RS.read();RS.stale=nil end
+ local read=RS.stale and not combat()
+ if read then RS.read();RS.stale=nil end
  -- The card of a level counts the points still to place.
  if e=="PLAYER_TALENT_UPDATE" and RS.reminders then RS.reminders.update() end
- redraw()
+ if read then renew() else redraw() end
 end)
 SLASH_DELTASIM1="/dsim"
 SLASH_DELTASIM2="/deltasim"
@@ -538,7 +546,7 @@ SlashCmdList.DELTASIM=function(msg)
   -- Each part goes on without the one that failed, and says nothing: its error can be read here.
   for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},
    {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
-   {"Dock",RS.dockError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
+   {"Dock",RS.dockError},{"Inspect",RS.inspect.lastError},{"History",RS.history.lastError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
    if part[2] then say("|cffff948b"..part[1].."|r   "..tostring(part[2]):gsub("|","||")) end
   end
   return

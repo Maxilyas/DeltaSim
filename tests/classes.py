@@ -22,6 +22,8 @@ HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
 function UnitName()return "Élara" end
+-- The number that the game writes on the character sheet, for the way of a character (History.lua).
+function GetAverageItemLevel() return mockLevel+2,mockLevel+1,mockLevel+1 end
 local run=DeltaSimEngine.Run
 DeltaSimEngine.Run=function(...) engineCalls=engineCalls+1;return run(...) end
 C_Item.GetItemInfo=function(link)
@@ -172,6 +174,9 @@ for _,e in ipairs(v.items) do
  honest(tooltip(e.link),"tooltip "..e.name)
  IsShiftKeyDown=function() return true end;honest(tooltip(e.link),"details "..e.name);IsShiftKeyDown=nil
  for j,row in ipairs(verdict.rows) do
+  -- The sentence for the chat says no more than the page.
+  local shared=S.share.piece(row,e)
+  if shared then honest(shared,"shared "..e.name);assert(#S.share.visible(shared)<=S.share.LIMIT) else assert(V.answer(row)=="none",e.name) end
   local numbers=expected(item,row.slot)
   if row.facts then
    assert(verdict.method=="facts" and not row.delta)
@@ -223,6 +228,14 @@ end
 E.navigate(3);screen("role")
 local all={};for _,c in ipairs(S.layout()) do if c.k=="label" then all[#all+1]=c.text end end;all=table.concat(all," ")
 assert(all:find("simule pas de combat",1,true) and all:find(role.name,1,true),all)
+-- The way of the character: the level of its pieces while it grows, and nothing at level 60, where the way is a DPS.
+local way=S.history.kind()
+assert(way==(level>=10 and level<60 and "level" or nil) and (S.essentialModel().more~=nil)==(way~=nil))
+if way then
+ S.history.level();assert(not S.history.lastError and S.state.levels[level],S.history.lastError)
+ if level>11 then S.state.levels[level-1]={i=level-1,o=S.state.levels[level].o} end
+ E.face("past");screen("way");E.face();S.state.levels[level-1]=nil
+end
 ''',name="walk %s %d %s"%(token,level,role))
         drawn(vm,"%s-%d-role-%s"%(token.lower(),level,role))
         vm.execute('E.navigate(2);mockDrain(100000);screen("places")')
@@ -259,7 +272,14 @@ if W.rooms.pieces.shown and W.rooms.pieces.shown[2] then
  S.Draw();for _,row in ipairs(W.rooms.pieces.shown) do if not row.fixed then W.change(row.apply);break end end
  screen("trial");assert(W.trying() and S.same(S.live.gear,gear));W.reset();assert(not W.trying())
 end
-if S.ep then W.enter("sets");W.rooms.sets.models=true;mockDrain(60000);screen("sets") end
+if S.ep then
+ W.enter("sets");W.rooms.sets.models=true;mockDrain(60000);screen("sets")
+ -- The outfit of another player, by points as the rest of the room.
+ local other={gear=DeltaSimProfiles.copy(S.live.gear),ench={},suffix={},miss={[1]=true},read=9,bare=1,name="Kaelis",guid="Player-2"}
+ other.gear[5]=pick(5,level,1);S.inspect.seen={other};W.rooms.sets.meet(other);mockDrain(60000);screen("outfit of another")
+ local row=W.rooms.sets.picked;assert(row.seen==other and row.value and not row.value.margin);honest(S.share.outfit(row) or "","shared outfit")
+ S.inspect.seen={};W.rooms.sets.key=nil
+end
 ''',name="rooms %s %d"%(token,level))
     vm.execute("E.navigate(1);S.Draw()");drawn(vm,"%s-%d-sacs"%(token.lower(),level))
     vm.execute("E.pickSlot(5);mockDrain(60000)");drawn(vm,"%s-%d-torse"%(token.lower(),level))

@@ -156,7 +156,7 @@ assert(state.goal.name=="Quêtes" and state.road.name=="Marque de mort" and stat
 
 def commands():
     """The French words and the English ones lead to the same place, in both languages."""
-    pairs=(("sacs","bags"),("banque","bank"),("butin","loot"),("objectifs","goals"),("combat","fight"),("bilan","review"),("atelier","workshop"),("enchants","enchant"),("favoris","favorites"),
+    pairs=(("sacs","bags"),("banque","bank"),("butin","loot"),("objectifs","goals"),("combat","fight"),("bilan","review"),("progression","progress"),("atelier","workshop"),("enchants","enchant"),("favoris","favorites"),
         ("preparation","buffs"),("boss","target"),("tenue","outfit"),("tenues","outfits"),("reglages","settings"),("poids","weights"),("modeles","builds"),
         ("contexte donjon","context dungeon"),("contexte perso","context custom"),("oublis off","forgotten off"),("oublis tout","forgotten all"),("oublis on","forgotten on"),("quetes off","quests off"),("quetes on","quests on"),("favori 17068","favorite 17068"))
     where='''
