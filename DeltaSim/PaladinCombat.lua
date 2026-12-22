@@ -17,18 +17,19 @@ local function critical(f,school)
  -- EV-0224: all child hits resolve against the prior Vengeance stacks.
  f.pendingCrit=(f.pendingCrit or 0)+1
 end
-local function holy(f,name,base,coef,mode,extra,src)
+local function holy(f,name,base,coef,mode,extra,u)
  local jotc=f.debuff>f.t and f.jotc or 0
- return f:hit(name,base+coef*jotc/multiplier(f,"Holy"),mode or "spell","Holy",extra,nil,nil,src)
+ return f:hit(name,base+coef*jotc/multiplier(f,"Holy"),mode or "spell","Holy",extra,nil,nil,u)
 end
 local function sealHit(f,seal,echo,chain)
  local w=f.p.mh
  if seal=="command" then
   -- Swings, echoes and extra attacks each have their luck: one more of a kind never shifts the others.
   local kind=echo and "command echo" or chain and "command extra" or "command"
-  if rnd(f,kind)>=w.speed*7/60 or not echo and f.t<f.commandCD then return end
+  local u,chance=rnd(f,kind),w.speed*7/60
+  if u>=chance or not echo and f.t<f.commandCD then return end
   if not echo then f.commandCD=f.t+1 end
-  local dmg=holy(f,"Seal of Command",.70*f.improved*(f:weapon(w,"Seal of Command")+.29*f.sp),.29,"special")
+  local dmg=holy(f,"Seal of Command",.70*f.improved*(f:weapon(w,"Seal of Command")+.29*f.sp),.29,"special",nil,u/chance)
   if dmg>0 then f:proc("mh",false,chain) end
  else
   local hand=w.two and 1.20 or .85-.17*max(0,2-w.speed)
@@ -45,10 +46,10 @@ end
 local function spellcast(f,cost)
  if cost>0 then crusader(f,1.5,"crusader spell") end
 end
-local function swing(f,name,bonus)
+local function swing(f,name,bonus,u)
  local extra=name~=nil
  local w=f.p.mh
- local dealt=f:hit(name or "Main Hand",f:weapon(w,name or "Main Hand",nil,bonus),extra and "special" or "white")
+ local dealt=f:hit(name or "Main Hand",f:weapon(w,name or "Main Hand",nil,bonus),extra and "special" or "white",nil,nil,nil,nil,u)
  if dealt>0 then
   if not extra and f.onCast then crusader(f,w.speed,"crusader swing") end
   f.debuff=f.t+40
@@ -111,10 +112,10 @@ local function ground(f)
  f:dot("consecration",8,1,function(s)
   for i=1,s:targets() do
    if i==1 then holy(s,"Consecration",39+.042*s.sp,.042,"pulse")
-   elseif i<=4 then s:hit("Consecration",39+.042*s.sp,"pulse","Holy",nil,nil,nil,"Consecration adds")
+   elseif i<=4 then s:hit("Consecration",39+.042*s.sp,"pulse","Holy",nil,nil,nil,rnd(s,"Consecration adds"))
    else
     local prev=s.ground;s.ground=0
-    s:hit("Consecration",12,"pulse","Holy",nil,nil,nil,"Consecration adds")
+    s:hit("Consecration",12,"pulse","Holy",nil,nil,nil,rnd(s,"Consecration adds"))
     s.ground=prev
    end
   end

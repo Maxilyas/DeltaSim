@@ -51,7 +51,7 @@ function I:deliveryHit()
  mark.left=mark.left-1
  if mark.left>0 then return end
  self.delivery=nil
- self:schedule(self.t+mark.def.travel,function(it) magic(it,mark.r,mark.def.damage,"delivery",false,true) end)
+ self:schedule(self.t+mark.def.travel,function(it) magic(it,mark.r,mark.def.damage,roll(it.rng,"delivery"),false,true) end)
 end
 function I:useRelic(def,r,src)
  local key=def.custom
@@ -83,7 +83,7 @@ function I:useRelic(def,r,src)
  if def.custom=="energy" then self:addEnergy(def.energy);return end
  if def.custom=="toxin" then self.totemUntil=self.t+def.dur;return end
  if def.custom=="damage" then
-  local landed=magic(self,r,def.damage+(def.width or 0)*(2*roll(self.rng,src.." damage")-1),src)
+  local landed=magic(self,r,def.damage+(def.width or 0)*(2*roll(self.rng,src.." damage")-1),roll(self.rng,src.." hit"))
   if landed and def.dot and def.period and def.dur then
    periodic(self,r,def.period,def.period,math.floor(def.dur/def.period),def.dot)
   end
@@ -119,37 +119,38 @@ function I:pulseCloud(limit)
  end
 end
 
-magic=function(it,r,base,src,always,noCrit)
- local outcome=it:rollSpell(src,always,not noCrit)
+magic=function(it,r,base,u,always,noCrit)
+ local outcome=it:rollSpell(u,always,not noCrit)
  r[outcome]=r[outcome]+1
  if outcome=="miss" then return false end
  r.dmg=r.dmg+base*it.c.magicTaken*(outcome=="crits" and 1.5 or 1)
  return true
 end
-function I:extraSpell(name,base,src)
+function I:extraSpell(name,base,u)
  local r=record(self,name);r.casts=r.casts+1
- magic(self,r,base,src or name)
+ magic(self,r,base,u)
 end
-function I:extraHits(hand,special,src)
+function I:extraHits(hand,special)
  local c,t=self.c,self.t
  if self.medallion and self.medallion>0 then self.medallion=self.medallion-2;self.flatPhysical=self.flatPhysical-2 end
- if self.badge and self.badge<6 and roll(self.rng,"badge "..src)<(hand=="mh" and c.mh or c.oh).speed/6 then
+ if self.badge and self.badge<6 and roll(self.rng,"badge "..hand)<(hand=="mh" and c.mh or c.oh).speed/6 then
   self.badge=self.badge+1;self.buffArmorPen=self.buffArmorPen+200;self.armorCacheKey=nil
  end
- if c.grave and roll(self.rng,"grave "..src)<.2 and (self.graveReady or 0)<=t then
+ if c.grave and roll(self.rng,"grave")<.2 and (self.graveReady or 0)<=t then
   self.graveReady=t+15
   local r=record(self,"Touch of the Grave")
   r.hits=r.hits+1;r.casts=r.casts+1;r.dmg=r.dmg+c.grave
  end
- if c.flame and hand=="mh" and not special then self:extraSpell("Flametongue Totem",13.63*c.mh.speed) end
+ if c.flame and hand=="mh" and not special then self:extraSpell("Flametongue Totem",13.63*c.mh.speed,roll(self.rng,"flametongue")) end
  local id=c.oil[hand]
  local bonus=c.sp+(self.bonusSP or 0)+(self.spUntil and self.spUntil>t and self.potionSP or 0)
- if id==3824 and roll(self.rng,"oil "..src)<.15 and (self.shadowReady or 0)<=t then
+ local u=(id==3824 or id==3829) and roll(self.rng,"oil "..hand)
+ if id==3824 and u<.15 and (self.shadowReady or 0)<=t then
   self.shadowReady=t+10
-  self:extraSpell("Shadow Oil",52.5+roll(self.rng,"Shadow Oil damage")*8+.56*bonus)
+  self:extraSpell("Shadow Oil",52.5+roll(self.rng,"oil damage")*8+.56*bonus,u/.15)
   if self.unstable then self:spellStacks("unstable",-1) end
- elseif id==3829 and roll(self.rng,"oil "..src)<.1 then
-  self:extraSpell("Frost Oil",33.8+roll(self.rng,"Frost Oil damage")*4+.269*bonus)
+ elseif id==3829 and u<.1 then
+  self:extraSpell("Frost Oil",33.8+roll(self.rng,"oil damage")*4+.269*bonus,u/.1)
   if self.unstable then self:spellStacks("unstable",-1) end
  end
 end
@@ -166,8 +167,8 @@ function I:drink(r)
  if c.potionID==250951 then
   periodic(self,r,1.5,1,12,33,.10,"potion tick")
  elseif c.potionID==250953 then
-  magic(self,r,280,"potion",true);periodic(self,r,2,2,4,35)
- elseif c.potion.damage then magic(self,r,c.potion.damage,"potion")
+  magic(self,r,280,roll(self.rng,"potion"),true);periodic(self,r,2,2,4,35)
+ elseif c.potion.damage then magic(self,r,c.potion.damage,roll(self.rng,"potion"))
  elseif c.potion.stats.sp then
   self.spUntil=self.t+(c.potion.duration or 30);self.potionSP=c.potion.stats.sp
  end
@@ -190,7 +191,7 @@ function I:extraCooldowns()
   self.bombReady=t+(bomb.cast or 0)+(bomb.cd or 60)
   local function impact(it) for j=1,E.Targets(c.encounter,it.t) do
    local src=j==1 and "bomb" or "bomb adds"
-   magic(it,r,bomb.damage*(1+(bomb.spread or 0)*(roll(it.rng,src.." damage")-.5)),src)
+   magic(it,r,bomb.damage*(1+(bomb.spread or 0)*(roll(it.rng,src.." damage")-.5)),roll(it.rng,src))
   end end
   if bomb.cast then self.gcdUntil=snap(t+bomb.cast);self:schedule(self.gcdUntil,impact);return true end
   impact(self)
@@ -203,10 +204,11 @@ DeltaSimItems.enchants[7942]={name="Grand Sorcerer",procs={}}
 DeltaSimItems.enchants[7210]={name="Dismantle",procs={}}
 
 function I:holyGloves()
- if roll(self.rng,"holy gloves")>=.15 or self.t<(self.gloveReady or 0) then return end
+ local u=roll(self.rng,"holy gloves")
+ if u>=.15 or self.t<(self.gloveReady or 0) then return end
  self.gloveReady=self.t+20
  local r=record(self,"Gloves of Holy Might");r.casts=r.casts+1
- local outcome=self:rollSpecial(self.c.mhTable,0,true,true,"gloves")
+ local outcome=self:rollSpecial(u/.15,self.c.mhTable,0,true,true)
  r[outcome]=r[outcome]+1
  if outcome~="miss" then
   r.dmg=r.dmg+112*(.9+.2*roll(self.rng,"gloves damage"))*(outcome=="crits" and 2 or 1)*(self.c.mob==8 and 3 or 1)*self.c.magicTaken
@@ -225,15 +227,17 @@ function I:poisonHit()
  end
  if c.cenarius and roll(self.rng,"cenarius")<.05 then self:buff("cenarius",{sp=132},10,1,"Wrath of Cenarius") end
  if c.emblem and roll(self.rng,"emblem")<.08 then self:buff("emblem",{sp=c.mob==3 and 70 or 35},10,1,"Draconic Infused Emblem") end
- if c.dismantle and roll(self.rng,"dismantle")<.3 and (self.dismantleReady or 0)<=t then
+ local u=c.dismantle and roll(self.rng,"dismantle")
+ if u and u<.3 and (self.dismantleReady or 0)<=t then
   self.dismantleReady=t+12
-  self:extraSpell("Dismantle",60+roll(self.rng,"Dismantle damage")*30)
+  self:extraSpell("Dismantle",60+roll(self.rng,"dismantle damage")*30,u/.3)
  end
  if c.spellProcs then
   for _,pr in ipairs(c.spellProcs) do
    -- The charged eye also reacts to damaging poison impacts, unlike melee-only effects.
-   if roll(self.rng,pr.id.." poison")<pr.spellChance and t>=(self.procReady[pr.index] or 0) then
-    self.procReady[pr.index]=t+pr.icd;self:fireProc(pr,"mh")
+   local v=roll(self.rng,pr.id.." poison")
+   if v<pr.spellChance and t>=(self.procReady[pr.index] or 0) then
+    self.procReady[pr.index]=t+pr.icd;self:fireProc(pr,"mh",v/pr.spellChance)
    end
   end
  end

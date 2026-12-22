@@ -91,31 +91,33 @@ function I:storeMark(dmg,bleed,proc)
  local cap=(156+245*cp+0.04*cp*self:ap())*(1+(c.sheetCrit+self.buffCrit)/100)*c.markMult*1.5
  if self.stored<cap then self.stored=min(cap,self.stored+dmg*.12*cp*c.markMult*(bleed and 2 or 1)) end
 end
-function I:raidProcs(hand,special,noWind,windOnly,src)
+function I:raidProcs(hand,special,noWind,windOnly)
  local c=self.c
- if (c.extra or self.relic) and not windOnly then self:extraHits(hand,special,src) end
- if c.chili and not windOnly and roll(self.rng,"chili "..src)<.05 and self.t>=self.chiliReady then
+ if (c.extra or self.relic) and not windOnly then self:extraHits(hand,special) end
+ local u=c.chili and not windOnly and roll(self.rng,"chili")
+ if u and u<.05 and self.t>=self.chiliReady then
   self.chiliReady=self.t+10
   local r=count(self,"Dragonbreath Chili")
   -- The breath is a cone: every other target rolls its own hit and crit, on a second stream.
   for j=1,E.Targets(c.encounter,self.t) do
-   local result=self:rollSpell(j==1 and "chili" or "chili adds",false,true)
+   local result=self:rollSpell(j==1 and u/.05 or roll(self.rng,"chili adds"),false,true)
    r[result]=r[result]+1
    if result~="miss" then r.dmg=r.dmg+65*c.magicTaken*(result=="crits" and 1.5 or 1) end
   end
  end
- if c.wind and not noWind and (hand=="mh" or special) and roll(self.rng,"wind "..src)<.20 and self.t>=self.windReady then
+ u=c.wind and not noWind and (hand=="mh" or special) and roll(self.rng,"wind")
+ if u and u<.20 and self.t>=self.windReady then
   self.windReady=snap(self.t+.1)
   local r=count(self,"Windfury Totem")
-  local result=self:rollSpecial(c.mhTable,c.mhCritBonus,nil,nil,"wind")
+  local result=self:rollSpecial(u/.20,c.mhTable,c.mhCritBonus)
   r[result]=r[result]+1
   if result=="hits" or result=="crits" then
    local dmg=(self:weaponDamage(c.mh,nil,"wind")+246/14*c.mh.speed+self.flatPhysical)*self:armor()*(result=="crits" and 2 or 1)
    r.dmg=r.dmg+dmg
    -- A main-hand special for Blade Flurry, but Death Mark's store leaves it out (death_mark.go).
    self:flurry(dmg)
-   self:afterMeleeLanded("mh",true,nil,"windfury",nil,"extra")
-  else self:skip("wind","mh","extra") end
+   self:afterMeleeLanded("mh",true,nil,"windfury")
+  end
  end
 end
 function I:seal()
@@ -136,19 +138,15 @@ function I:useStrike(id)
  if ambush or id==11290 then self.ghostUntil=-1 end
  local bonus=c.mhCritBonus+(bs and c.bsCrit or ambush and c.ambushCrit or 0)
  local crittable=not (muti or finish[id] or id==11290)
- local outcome=self:rollSpecial(c.mhTable,bonus+(self.coldBlood and (bs or ambush) and 100 or 0),crittable,ambush or id==11290 or id==1325758,names[id])
- if outcome=="miss" or outcome=="dodge" then
-  r[outcome]=r[outcome]+1;self:addEnergy(paid*.8)
-  if not muti and not finish[id] then self:skip(names[id],"mh","mhS") end
-  return
- end
+ local outcome=self:rollSpecial(roll(self.rng,names[id].." hit"),c.mhTable,bonus+(self.coldBlood and (bs or ambush) and 100 or 0),crittable,ambush or id==11290 or id==1325758)
+ if outcome=="miss" or outcome=="dodge" then r[outcome]=r[outcome]+1;self:addEnergy(paid*.8);return end
  if not muti then r[outcome]=r[outcome]+1 end
  if id==11290 then
   self.garroteUntil=snap(t+c.garroteDur);self.garroteNext=snap(t+c.garrotePeriod)
   self:addCP(1)
   if c.initiative>0 and roll(self.rng,"initiative")<c.initiative then self:addCP(1) end
   -- A landed main-hand special in the reference (garrote.go): poisons and weapon procs can follow.
-  self:afterMeleeLanded("mh",true,nil,nil,"weapon",names[id])
+  self:afterMeleeLanded("mh",true,nil,nil,"weapon")
  elseif finish[id] then
   local cp=self.cp
   self:applyFinisher(cp)
@@ -171,7 +169,7 @@ function I:useStrike(id)
   end
   -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
   -- Death Mark alone carries Suppress Weapon Procs in the spell data.
-  self:afterMeleeLanded("mh",true,nil,nil,id==1325758 and "mark" or "weapon",names[id])
+  self:afterMeleeLanded("mh",true,nil,nil,id==1325758 and "mark" or "weapon")
  elseif muti then
   self:addCP(2)
   local mult=c.opportunity*(self.dpUntil>t and 1.5 or 1)*self:eureka()
@@ -183,7 +181,7 @@ function I:useStrike(id)
    local base=88+self:weaponDamage(w,1.7,src)*(main and 1 or .5)
    local dmg=(base*mult*(main and 1 or c.ohMult)+self.flatPhysical)*self:armor()
    if crit then dmg=dmg*c.ssCritMult;r.crits=r.crits+1;self:seal() else r.hits=r.hits+1 end
-   r.dmg=r.dmg+dmg;self:storeMark(dmg,false);self:afterMeleeLanded(main and "mh" or "oh",true,nil,not main,nil,src)
+   r.dmg=r.dmg+dmg;self:storeMark(dmg,false);self:afterMeleeLanded(main and "mh" or "oh",true,nil,not main)
   end
   self.coldBlood=false
  else
@@ -201,7 +199,7 @@ function I:useStrike(id)
   local dmg=(base*(ambush and 1 or self:eureka())+self.flatPhysical)*self:armor()
   if outcome=="crits" then dmg=dmg*(ambush and 2 or c.ssCritMult); self:seal() end
   r.dmg=r.dmg+dmg;self:storeMark(dmg,false);self:addCP(1)
-  self:afterMeleeLanded("mh",true,nil,ambush,nil,names[id])
+  self:afterMeleeLanded("mh",true,nil,ambush)
  end
 end
 

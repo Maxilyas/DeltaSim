@@ -22,7 +22,7 @@ local function rapid(f)
 end
 local function landed(f,amount,hand,white)
  if amount<=0 then return end
- if f.T.exposePrey and rnd(f,"prey "..hand..(white and " white" or " special"))<.05*f.T.exposePrey then f.prey=f.t+10 end
+ if f.T.exposePrey and rnd(f,"prey "..hand)<.05*f.T.exposePrey then f.prey=f.t+10 end
  f:proc(hand,white,false)
 end
 local function shot(f,name,bonus,normalized)
@@ -38,7 +38,7 @@ local function shot(f,name,bonus,normalized)
  local damage=w.min+(w.max-w.min)*rnd(f,name.." damage")+w.speed*f.ammo+f.rap/14*(normalized and 2.8 or w.speed)+bonus
  local targets=name=="Multi-Shot" and min(3,f:targets()) or 1
  for i=1,targets do
- local hit=f:hit(name,damage*(name=="Multi-Shot" and (1+.05*(f.T.barrage or 0)) or 1),"shot",nil,0,f.critShot,nil,i>1 and name.." adds")
+ local hit=f:hit(name,damage*(name=="Multi-Shot" and (1+.05*(f.T.barrage or 0)) or 1),"shot",nil,0,f.critShot,nil,rnd(f,i>1 and name.." adds" or name))
  landed(f,hit,"bow",not normalized)
  end
  if targets>1 then local r=f:record(name);r.casts=r.casts-targets+1 end
@@ -67,7 +67,7 @@ local function sting(f,low,index)
  local m=1+({[0]=0,.06,.13,.20})[f.T.improvedStings or 0]
  f:dot("sting"..index,5,3,function(s)
   if index>s:targets() then return end
-  s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot,nil,index>1 and "sting adds tick" or "sting tick")
+  s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot,nil,rnd(s,index>1 and "sting adds tick" or "sting tick"))
  end,travel)
 end
 local function bestial(f)
@@ -171,7 +171,7 @@ local function petSkill(f)
     if poison and s.t>s.poisonEnd-.001 then return end
     local m=poison and s.poisonStacks or 1
     local crit=s.petCrit+s.crit-s.diff-(s.diff==3 and 1.8 or 0)-marked(s)-2*(s.T.ferocity or 0)
-    s:hit(a.name,a.base*s.petMagic*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",crit,2,nil,a.name.." tick")
+    s:hit(a.name,a.base*s.petMagic*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",crit,2,nil,rnd(s,a.name.." tick"))
    end)
   end
  else
@@ -199,9 +199,9 @@ local function hawk(f)
  end
  f:at(peck,f.t+.5,peck)
 end
-local function extra(f,name,bonus)
+local function extra(f,name,bonus,u)
  -- The totem's strike is a main-hand special: no glancing blow, no dual-wield penalty (buffs/drivers.go).
- local dmg=f:hit(name,f:weapon(f.p.mh,name,nil,bonus),name=="Windfury" and "special" or "white")
+ local dmg=f:hit(name,f:weapon(f.p.mh,name,nil,bonus),name=="Windfury" and "special" or "white",nil,nil,nil,nil,u)
  if dmg>0 then
   -- An extra attack opens the Expose Prey window like any other hit (reference logs).
   if f.T.exposePrey and rnd(f,"prey extra")<.05*f.T.exposePrey then f.prey=f.t+10 end
@@ -249,11 +249,11 @@ local function explosive(f)
  f:at("blast",f.t+delay,function(s)
   for i=1,s:targets() do
    local src=i>1 and "Explosive Trap adds" or "Explosive Trap"
-   s:hit("Explosive Trap",(236.2*(1+.2445*(rnd(s,src.." damage")-.5))+.10*s.rap)*m,"spell","Fire",0,nil,miss,src)
+   s:hit("Explosive Trap",(236.2*(1+.2445*(rnd(s,src.." damage")-.5))+.10*s.rap)*m,"spell","Fire",0,nil,miss,rnd(s,src))
    r.casts=r.casts-1
   end
   s:dot("blastArea",10,2,function(z)
-   for i=1,z:targets() do z:hit("Explosive Trap",33*m,"tick","Fire",nil,nil,nil,i>1 and "blast adds" or "blast") end
+   for i=1,z:targets() do z:hit("Explosive Trap",33*m,"tick","Fire",nil,nil,nil,rnd(z,i>1 and "blast adds" or "blast")) end
   end)
  end)
 end
@@ -269,7 +269,7 @@ local function immolate(f)
  -- Both traps use the same arming clock. Roll the debuff only when it springs.
  f:at("armImmolation",f.t+armingDelay(f),function(z)
   if rnd(z,"Immolation Trap")*100<max(0,17-z.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1;return end
-  z:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",nil,nil,nil,"Immolation Trap tick") end)
+  z:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",nil,nil,nil,rnd(s,"Immolation Trap tick")) end)
  end)
 end
 local function bite(f)
@@ -385,7 +385,7 @@ function volley(f)
   if DeltaSimEngine.ReturnAt(s.p.target,s.t) then s.channelEnd=0;return end
   if s.channelEnd==0 then return end
   for i=1,s:targets() do
-   s:hit("Volley",112+.03*s.rap,"shot","Arcane",0,s.critShot,nil,i>1 and "Volley adds")
+   s:hit("Volley",112+.03*s.rap,"shot","Arcane",0,s.critShot,nil,rnd(s,i>1 and "Volley adds" or "Volley"))
    r.casts=r.casts-1;r.ticks=r.ticks+1
   end
  end)
