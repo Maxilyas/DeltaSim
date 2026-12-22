@@ -142,6 +142,8 @@ Le Paladin paraît moins bon. C’est le tirage : trois autres graines donnent 0
 
 Le Chasseur contre plusieurs cibles garde un vrai écart de modèle, de 0,65 à 0,80 % quelle que soit la graine. Il existait avant et n’a pas été traité ici.
 
+Les tenues du guide et les ensembles du Voleur (`tests/planner_reference.py`, `tests/set_reference.py`) sont environ 0,3 % sous WoWSims. L’ancien moteur aussi : sur huit graines, −0,30 % avant et −0,36 % ± 0,05 après pour les tenues, −0,28 et −0,27 % pour les ensembles. Ces deux scripts jouent tous leurs cas avec une seule graine, si bien que leur écart enregistré (0,51 et 0,47 %, contre 0,32 et 0,30 % avant) dépend beaucoup d’elle.
+
 Deux profils joués avec une même graine partagent leur chance. Une seule graine pour tous les cas ferait monter ou descendre tous les écarts ensemble : chaque cas a donc la sienne, tirée de son nom (`luck` dans `tests/check.py`).
 
 ## Vérifier
