@@ -10,6 +10,11 @@ local T={
  ["display.notice"]="Nouvelle fenêtre principale. Les neuf onglets restent dans Réglages, Mode expert, ou avec /dsim expert. Ta fiche ne change pas.",
  ["display.backTip"]="Revenir à l’affichage Essentiel. Ta fiche, tes réglages et tes résultats ne changent pas.",
 
+ -- Character window.
+ ["dock.name"]="DeltaSim",
+ ["dock.try"]="Essai",
+ ["dock.tryTip"]="Essai sur ta fiche. Rien n’est équipé en jeu.",
+
  ["context.solo"]="Solo",
  ["context.dungeon"]="Donjon",
  ["context.raid"]="Raid",

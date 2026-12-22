@@ -57,6 +57,7 @@ Guide.lua
 NativeAtlas.lua
 Native.lua
 Widgets.lua
+Dock.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
