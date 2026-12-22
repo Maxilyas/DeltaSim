@@ -121,7 +121,7 @@ def skin(img,v,scale,cache={}):
     t=cache[name];H,W=t.shape[:2]
     x0,y0=round(v.x*scale),round(v.y*scale);w,h=max(1,round((v.x+v.w)*scale)-x0),max(1,round((v.y+v.h)*scale)-y0)
     l,r,top,b=[v.crop[i] for i in (1,2,3,4)]
-    assert v.wrap or (-1e-6<=l<=r<=1+1e-6 and -1e-6<=top<=b<=1+1e-6),(name,l,r,top,b)
+    assert v.wrap or (all(-1e-6<=c<=1+1e-6 for c in (l,r,top,b)) and top<=b),(name,l,r,top,b)
     # Average enough samples for a clean reduction.
     n=max(1,min(4,round(abs(r-l)*W/w)));m=max(1,min(4,round(abs(b-top)*H/h)))
     us=(l+(r-l)*(np.arange(w*n)+.5)/(w*n))*W-.5;vs=(top+(b-top)*(np.arange(h*m)+.5)/(h*m))*H-.5

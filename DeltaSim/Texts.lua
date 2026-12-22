@@ -436,6 +436,13 @@ local T={
  ["quest.closeTip"]="Ferme pour cette quête. /dsim quetes off pour ne plus afficher cette fenêtre.",
  ["quest.on"]="Comparaison des récompenses de quête activée. /dsim quetes off pour l’arrêter.",
  ["quest.off"]="Comparaison des récompenses de quête désactivée. /dsim quetes on pour la rétablir.",
+ -- The piece worn, said to its owner: "Mieux que ta hache".
+ ["yours.1"]="ton casque",["yours.2"]="ton collier",["yours.3"]="tes épaulières",["yours.5"]="ton plastron",["yours.6"]="ta ceinture",
+ ["yours.7"]="tes jambières",["yours.8"]="tes bottes",["yours.9"]="tes brassards",["yours.10"]="tes gants",["yours.11"]="ton anneau",
+ ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme à distance",
+ ["yours.Dagger"]="ta dague",["yours.Sword"]="ton épée",["yours.Mace"]="ta masse",["yours.Axe"]="ta hache",["yours.Fist"]="ton arme de pugilat",
+ ["yours.Polearm"]="ton arme d’hast",["yours.Staff"]="ton bâton",["yours.Shield"]="ton bouclier",["yours.OffHand"]="ta main gauche",
+ ["yours.weapon"]="ton arme",["yours.none"]="un emplacement vide",["yours.libram"]="ta relique",
  ["command.verdict"]="/dsim verdict <lien ou identifiant d’objet>",
  ["command.verdictUnknown"]="Objet absent du catalogue de ta classe ou lien invalide.",
 }
@@ -444,4 +451,12 @@ function S.text(key,...)
  local s=T[key] or key
  if select("#",...)>0 then return string.format(s,...) end
  return s
+end
+-- "ta hache", "ton casque". id is the piece worn in that slot, nil when the slot is empty.
+function S.yours(slot,id)
+ if not id then return T["yours.none"] end
+ local i=DeltaSimCatalog.items[id]
+ if slot==16 or slot==17 then return T["yours."..tostring(i and i.wt)] or T["yours.weapon"] end
+ if slot==18 and S.class and S.class.key=="PALADIN" then return T["yours.libram"] end
+ return T["yours."..slot]
 end

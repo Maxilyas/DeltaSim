@@ -50,6 +50,8 @@ Reminders.lua
 Builds.lua
 Journal.lua
 Guide.lua
+NativeAtlas.lua
+Native.lua
 ForgeAtlas.lua
 Forge.lua
 Widgets.lua
