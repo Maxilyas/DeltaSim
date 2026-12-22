@@ -13,22 +13,39 @@ CLASSES=("ROGUE","HUNTER","PALADIN")
 ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat")
 PRINTS=Path("tests/engine_prints.json")
 # The engine as it was first written with these streams, one method per step, before it was made fast.
-PLAIN=dict(ROGUE="6a5ad2f92d4d42305e27dabf81f7f49ae45f3870",HUNTER="96bbebc89d1b1e35a72d203cfc48167447fed24b",PALADIN="96bbebc89d1b1e35a72d203cfc48167447fed24b")
+PLAIN={name:"6a5ad2f92d4d42305e27dabf81f7f49ae45f3870" for name in ("Rotation","Engine","Abilities","Extras")}
+PLAIN.update({name:"96bbebc89d1b1e35a72d203cfc48167447fed24b" for name in ("ManaEngine","HunterCombat","PaladinCombat")})
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
 
 def source(name,commit=None):
     path=f"DeltaSim/{name}.lua"
     if not commit:return ui.read(path)
     r=subprocess.run(["git","show",f"{commit}:{path}"],capture_output=True)
-    return r.stdout.decode("utf-8-sig") if r.returncode==0 else None
-def load(token,commit=None):
-    """The addon of one class. The engine files can come from an older commit."""
+    if r.returncode:return None
+    text=r.stdout.decode("utf-8-sig").replace("\r\n","\n")
+    for old,new in LATER.get(name,()):
+        assert text.count(old)==1,(name,old);text=text.replace(old,new)
+    return text
+# What the rest of the addon asks of an engine since those commits: the biomes of a fight (Biomes.lua).
+LATER=dict(Engine=[("local it = I.items[id]","local it = DeltaSimProfiles.itemEffect(id, p.target)"),
+  ("local s, n = I.sets[setID], counts[setID]","local s, n = DeltaSimProfiles.setEffect(setID, p.target), counts[setID]")],
+ ManaEngine=[("effect(I.items[p.equipment[s]],s,p.equipment[s])","effect(DeltaSimProfiles.itemEffect(p.equipment[s],p.target),s,p.equipment[s])"),
+  (" if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end",""" local worn={}
+ for id in pairs(p.sets or {}) do if I.sets[id] and I.sets[id].shared then worn[#worn+1]=id end end
+ table.sort(worn)
+ for _,id in ipairs(worn) do
+  local bonuses=DeltaSimProfiles.setEffect(id,p.target).bonuses
+  for pieces=1,p.sets[id] do if bonuses[pieces] then effect(bonuses[pieces],16) end end
+ end
+ if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end""")])
+def load(token,plain=False):
+    """The addon of one class, with the engine of this folder or the plain one."""
     vm=LuaRuntime(unpack_returned_tuples=True)
     vm.execute(ui.read("tests/mock.lua"));vm.globals().token=token
     vm.execute('function UnitClass()return "Localized",token end')
     for f in ui.read("DeltaSim/DeltaSim.toc").splitlines():
         if f.endswith(".lua"):
-            text=source(f[:-4],commit if f[:-4] in ENGINE else None)
+            text=source(f[:-4],PLAIN.get(f[:-4]) if plain else None)
             if text is None:return None
             vm.execute(text,name=f)
     vm.execute("E,M,S=DeltaSimEngine,DeltaSimProfiles,DeltaSim")
@@ -266,11 +283,11 @@ def identity(vm,token,save):
     assert not wrong and prints.keys()==saved[token].keys(),(token,"fights changed",wrong[:10],len(wrong))
     print(token,len(prints),"unusual profiles give the recorded fights, digit for digit")
 def plain(vm,token):
-    old=load(token,PLAIN[token])
+    old=load(token,True)
     if not old:print(token,"the plain engine is not in this clone's history");return
-    for k in range(301,501):
+    for k in range(1,501):
         assert vm.globals().finger(k,2)==old.globals().finger(k,2),(token,k)
-    print(token,"200 more unusual profiles give the same fights as the plain engine")
+    print(token,"500 unusual profiles give the same fights as the plain engine")
     for index,label in CASES[token]:
         for d,count in ((15,1),(45,1),(180,1),(180,4)):
             a,b=[g.globals().cost(g.globals().profile(index,d>15,d,count),max(4,1200//d)) for g in (old,vm)]
