@@ -2,7 +2,7 @@
 
 À la montée de niveau, une petite carte dit ce que le niveau apporte, dans l’ordre où l’on s’en sert. Elle remplace la fenêtre « À porter maintenant » de la 0.21.0 et garde toutes ses règles. À la connexion, une ligne dans le chat compte les pièces oubliées. Rien n’est équipé, placé ni appris à la place du joueur.
 
-![Une pièce débloquée au niveau 23](media/rappel-23.png)
+![La carte du niveau 23](media/carte-23.png)
 
 | Ligne | Quand elle paraît | Un clic |
 | --- | --- | --- |
@@ -14,12 +14,15 @@
 - **Silence** quand rien n’est nouveau. Une ligne disparaît aussi quand le client ne répond pas.
 - **La croix d’une ligne** écarte une pièce ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
 - **« Ne plus me le dire »**, en bas de la carte, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
+- **Pendant les cinq étapes** de la première ouverture, la carte attend son tour.
 - **Une carte laissée ouverte** garde ses niveaux : la suivante les couvre aussi.
 - **Un point placé, une technique apprise** quittent la carte dès que le personnage est relu.
 - Quand seules des pièces sont nouvelles, la fenêtre garde son titre « À porter maintenant ».
 - Au niveau 60, la carte attend la simulation des sacs. Le nouveau lieu n’est nommé que si la page Objectifs a déjà ses réponses.
 
 ## Les pièces
+
+![Une pièce débloquée au niveau 23](media/rappel-23.png)
 
 ## Quand
 

@@ -7,11 +7,13 @@ Ce que DeltaSim ajoute à la [carte de niveau](RAPPELS.md) pendant la progressio
 Le chat dit ce qui reste à y gagner et les quêtes utiles du lieu, une fois par entrée et jamais en combat.
 
 ~~~text
-La Prison   ·   6 pièces pour toi ici : Jailor’s Boots, Prison Shank, Iron Knuckles et 3 autres
-Quêtes utiles ici : « Quell The Uprising », « The Fury Runs Deep ».
+La Prison   ·   6 pièces pour toi ici : Prison Shank, Belt of Vindication, Defias Renegade Ring et 3 autres
+Quête utile ici : « The Fury Runs Deep ».
 ~~~
 
-Avant le niveau 60, la recherche ne demande aucun combat : elle se fait à l’entrée, même si la page Objectifs n’a jamais été ouverte (`G.survey`). Au niveau 60, seules les réponses déjà connues servent. Les quêtes terminées ne comptent plus. Celles du journal sont citées à part.
+Sortie du client simulé pour un Voleur de niveau 24. En jeu, les noms sont ceux du client.
+
+Avant le niveau 60, la recherche ne demande aucun combat : elle se fait à l’entrée, même si la page Objectifs n’a jamais été ouverte (`G.survey`). Au niveau 60, seules les réponses déjà connues servent. Les quêtes terminées ne comptent plus. Celles du journal sont citées à part. Le message attend jusqu’à une seconde et demie les noms dans la langue du client. La Prison, dans Hurlevent, et le Gouffre de Ragefeu, dans Orgrimmar, ne sont proposés qu’à leur faction.
 
 ## Compétences d’armes
 
@@ -39,7 +41,7 @@ Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur v
 
 Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50, l’infobulle ajoute une ligne : « Au niveau 60 : +14 DPS, à 5 près ».
 
-- **L’hypothèse est nommée** avec Maj et dans la fenêtre : l’équipement porté aujourd’hui, les talents de la destination, aucune préparation, le combat réglé dans DeltaSim. Sans destination, ce sont les talents connus les plus proches des siens, et c’est écrit.
+- **L’hypothèse est nommée** avec Maj, sous le « ? » de la réponse et dans la fenêtre : l’équipement porté aujourd’hui, les talents de la destination, aucune préparation, le combat réglé dans DeltaSim. Sans destination, ce sont les talents connus les plus proches des siens, et c’est écrit.
 - **Les combats sont ceux du niveau 60.** `tests/leveling.py` compare chaque réponse, combat par combat, à celle d’un personnage de niveau 60 avec le même équipement et les mêmes talents : même écart, même marge, au dernier chiffre.
 - **Ce nombre ne se mélange jamais** à la réponse du jour, qui reste une comparaison de statistiques.
 - **« Garde cette pièce pour le niveau 60 »** : elle n’est pas mieux aujourd’hui, et son gain au niveau 60 dépasse sa marge. Les sacs lui donnent le signe ambre, la page Équipement un groupe à part, et une récompense de quête n’est plus conseillée à la vente.
