@@ -283,8 +283,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   local after=long(word,20)+16
   -- The "?" of a comparison without a fight stands at the end of this line.
   local free=WI-74-after-(r.view and 28 or 0)
-  local short=long(note or "",13)<=free
-  F.text(ui,X+58+after,Y+88,free,32,lay(note or "",short and 13 or 12,free,short and 1 or 2),dim,short and 13 or 12,nil,not short and 2 or nil)
+  local single=long(note or "",13)<=free
+  F.text(ui,X+58+after,Y+88,free,32,lay(note or "",single and 13 or 12,free,single and 1 or 2),dim,single and 13 or 12,nil,not single and 2 or nil)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)

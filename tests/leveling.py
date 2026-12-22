@@ -169,6 +169,8 @@ start();free=1;taught[60]={300};spells[300]={"Éviscération","Rang 9"}
 levelUp(60);settle()
 assert(shown() and S.live.level==60 and R.rows[1].id==17068 and R.rows[1].row.delta>R.rows[1].row.margin and kinds()=="talent learn",kinds())
 assert(has("Niveau 60") and has("1 point de talent") and has("1 technique"),texts())
+-- The pages of level 60 stay whole.
+open();for page=1,5 do E.navigate(page);S.Draw();assert(not S.lastDrawError,tostring(S.lastDrawError)) end;S.frame:Hide()
 ''')
     picture(vm,"60")
     # Without the automatic comparisons the other lines still come.
