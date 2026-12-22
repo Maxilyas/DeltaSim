@@ -88,16 +88,26 @@ def animation():
         frames.append(img);times.append(3400)
         after=all_[(j+1)%len(all_)]
         for k in (.33,.66):frames.append(Image.blend(img,after,k));times.append(70)
-    palette=[f.quantize(200,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE) for f in frames]
+    palette=[colours(f) for f in frames]
     palette[0].save(MEDIA/'deltasim.gif',save_all=True,append_images=palette[1:],duration=times,loop=0,optimize=True)
     print('deltasim.gif',len(frames),round((MEDIA/'deltasim.gif').stat().st_size/1e6,2),'Mo')
+def colours(img):
+    """256 colours chosen with more weight for the few vivid pixels: green gains, gold titles, red buttons."""
+    import numpy as np
+    a=np.asarray(img).reshape(-1,3);vivid=a[(a.max(1).astype(int)-a.min(1))>90]
+    # The colours that carry a meaning keep their exact shade (Native.lua).
+    signs=np.array([[int(c[i:i+2],16)*k//10 for i in (0,2,4)] for c in ('45E650','3FD14A','FF6A55','FFC04D','FFD21A','C98BFF','7FB2FF') for k in (10,8,6,4)],a.dtype)
+    pool=np.concatenate([a[::3]]+[vivid]*4+[np.repeat(signs,max(1,len(a)//160),0)]);side=int(len(pool)**.5)
+    table=Image.fromarray(pool[:side*side].reshape(side,side,3)).quantize(256,method=Image.Quantize.MEDIANCUT)
+    return img.quantize(palette=table,dither=Image.Dither.NONE)
 def wrap(d,text,f,w):
     lines=['']
+    text=text.replace(' ?','\u00a0?')
     for word in text.split(' '):
         trial=(lines[-1]+' '+word).strip()
         if lines[-1] and d.textlength(trial,font=f)>w:lines.append(word)
         else:lines[-1]=trial
-    return lines
+    return [line.replace('\u00a0',' ') for line in lines]
 if __name__=='__main__':
     pictures()
     if '--animation' in sys.argv:animation()
