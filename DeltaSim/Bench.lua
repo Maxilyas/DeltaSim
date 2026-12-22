@@ -22,6 +22,7 @@ local function conditions(base)
  return {base=b,seed=S.seed,duration=d.duration,variation=d.durationVariation,target=M.copy(d.target),rates=M.copy(d.rates or {}),
   profile=S.ep and S.ep.profile().key}
 end
+B.conditions=conditions
 local function memory(base)
  local now=conditions(base)
  for j,m in ipairs(memories) do

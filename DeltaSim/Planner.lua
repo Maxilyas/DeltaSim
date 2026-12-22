@@ -1,5 +1,6 @@
--- Which pieces exist today, in which order they are worth trying, and the search for the best outfit
--- of the bags (Outfit.lua), spread over frames. Nothing here writes an inventory slot.
+-- Which pieces exist today, in which order they are worth trying, and the one worker of the long searches, spread
+-- over frames: the best outfit (Outfit.lua, Ideal.lua), the best talents and habits (Search.lua). Every other
+-- background work looks at P.running and waits. Nothing here writes an inventory slot.
 local S,M,D,db=DeltaSim,DeltaSimProfiles,DeltaSimSources,DeltaSimCatalog
 local L,A,I=S.loot,S.auto,S.insights
 local release=D.release
@@ -36,7 +37,7 @@ function P.priority(v,sets,slot)
 end
 function P.stop(reason)
  if not P.running then return end
- P.preparing,P.yielded,P.running=nil,nil,nil
+ P.preparing,P.yielded,P.running,P.task=nil,nil,nil,nil
  worker:SetScript("OnUpdate",nil)
  P.message=reason
  A.collect()
@@ -45,9 +46,11 @@ end
 local function forget()
  local O=S.outfit
  if O then O.best,O.complete,O.reason,O.results=nil,nil,nil,{} end
- P.stop();P.context=nil
+ if not P.task then P.stop() end
+ P.context=nil
 end
 function P.invalidate()
+ if P.task and not (S.live and S.sheet and not S.stale and P.task.holds()) then P.stop() end
  if not P.context or S.live and S.sheet and not S.stale and S.same(P.context,A.inputs()) then return end
  forget()
 end
@@ -63,12 +66,13 @@ function P.inventory(list,bank)
   if P.context and not P.preparing then forget() end
  end
 end
-local function search(work)
+local function search(work,task)
  local cycles,began=0,clock()
  local function pause()
   cycles=cycles+1
   if (cycles%20==0 or P.total>0) and (not debugprofilestop or clock()-began>=2) then coroutine.yield();began=clock() end
  end
+ if task then task.search(work,pause);return end
  P.preparing=true
  L.scanBags(false,false,pause)
  if L.bankOpen then L.scanBags(false,true,pause) end
@@ -83,26 +87,33 @@ local function tick(_,dt)
  P.moved=true
  local ok,why=coroutine.resume(P.running)
  if not ok then
-  P.lastError=tostring(why);S.outfit.reason=S.text("best.failed");P.stop();refresh();return
+  P.lastError=tostring(why)
+  if P.task then P.task.fail(S.text("best.failed")) else S.outfit.reason=S.text("best.failed") end
+  P.stop();refresh();return
  end
  if coroutine.status(P.running)=="dead" then P.stop();refresh() end
 end
-function P.run()
+-- task: a search over something else than outfits. base is the sheet it starts from, search(work,pause) does the
+-- work, holds() says whether that sheet is still the one on screen, fail(text) receives what stopped it.
+function P.run(task)
  if combat() or (not S.live or S.stale) and not S.read() then return end
  if S.busy then S.stop() end
  P.stop();S.message=nil
- local base=L.baseline()
+ local base=task and task.base or L.baseline()
  local ref=M.build(base,DeltaSimDB)
  if S.live.level~=60 or base.needsTalents and not next(base.talents) or ref.error then
-  S.outfit.reason=ref.error or S.text("reason.talents");return
+  local why=ref.error or S.text("reason.talents")
+  if task then task.fail(why) else S.outfit.reason=why end
+  return
  end
  S.seed=S.seed or math.floor(time()%100000)+1
- P.context=A.inputs()
+ if task then P.task=task else P.context=A.inputs() end
  P.lastError,P.elapsed,P.done,P.total,P.skipped,P.candidates=nil,0,0,0,0,0
  A.preempt()
  if S.goals then S.goals.preempt() end
  if S.bench then S.bench.preempt() end
  local work={base=base,ref=ref}
- P.running=coroutine.create(function() search(work) end)
+ if task then P.total=1 end
+ P.running=coroutine.create(function() search(work,task) end)
  worker:SetScript("OnUpdate",tick)
 end

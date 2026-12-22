@@ -59,6 +59,7 @@ Goals.lua
 Outfit.lua
 Ideal.lua
 Bench.lua
+Search.lua
 Quests.lua
 Companion.lua
 Reminders.lua

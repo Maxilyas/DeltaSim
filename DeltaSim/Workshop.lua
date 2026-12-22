@@ -140,6 +140,19 @@ function W.value(ui,v,right,y,h,full,wide)
  F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,face,v.delta,v.margin or 0,full)
  F.text(ui,right-66,y,66,h,math.abs(v.delta)<.05 and "=" or whole(v.delta),v.n>0 and v.n<S.bench.firm and F.dim or F.tone[face],17,"RIGHT")
 end
+-- The answer of a search: a sign, what to do and what it brings, then how sure it is. without: nothing worth a change
+-- was found, the title says so on two lines. rough: the search goes on, the number has no colour yet.
+function W.head(ui,x,y,w,value,title,without,text,rough)
+ local face=S.bench.face(value)
+ F.mark(ui,without and "same" or rough and "none" or face,x+30,y+30,30)
+ F.text(ui,x+54,y+12,w-160,36,title,(without or rough) and F.ink or F.tone[face],without and 14 or 18,nil,without and 2 or nil)
+ if not without then F.text(ui,x+w-110,y+8,96,36,whole(value.delta),rough and F.dim or F.tone[face],26,"RIGHT") end
+ F.text(ui,x+14,y+50,w-28,20,text,F.dim,12)
+end
+-- "+12 DPS, à 2,1 près, sur 200 combats."
+function W.precise(v)
+ return T("items.precise",whole(v.delta).." "..S.unit,(string.format((v.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin or 0)):gsub("%.",",")),v.n or 0)
+end
 function W.picture(ui,q,x,y,size,color)
  if q.spell or q.enchant then
   F.stretch(ui,"skin4","rim",x,y,size,size,color or "7E9ED6")
@@ -171,7 +184,7 @@ function W.model(v)
   if W.useful(key) then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() W.enter(key) end} end
  end
  v.rooms=names
- v.sub=S.message or T("room."..W.room..(W.room=="talents" and S.live.level<60 and "Road" or "").."Tip")
+ v.sub=S.message or here().hint and here().hint() or T("room."..W.room..(W.room=="talents" and S.live.level<60 and "Road" or "").."Tip")
  v.undo=#S.past>0 and W.undo or nil
  v.trying=W.trying()
  if v.trying then v.reset,v.resetTip=W.reset,T("work.resetTip") end

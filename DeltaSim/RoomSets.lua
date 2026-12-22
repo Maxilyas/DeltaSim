@@ -259,10 +259,7 @@ local function best(ui,X0,Y,w,h)
  local value={delta=row.delta,margin=row.margin,n=row.n,note=row.note}
  local face=B.face(value)
  local none=#row.changes==0 or O.complete and face~="up"
- F.mark(ui,none and "same" or face,x+30,Y+30,30)
- F.text(ui,x+54,Y+12,broad-160,36,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none and F.ink or F.tone[face],none and 14 or 18,nil,none and 2 or nil)
- if not none then F.text(ui,x+broad-110,Y+8,96,36,W.number(row.delta),F.tone[face],26,"RIGHT") end
- F.text(ui,x+14,Y+50,broad-28,20,O.complete and T("items.precise",W.number(row.delta).." "..S.unit,(string.format((row.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,row.margin or 0)):gsub("%.",",")),row.n or 0) or T("best.soFar"),F.dim,12)
+ W.head(ui,x,Y,broad,value,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,O.complete and W.precise(row) or T("best.soFar"))
  local LINE=44
  local shown=math.floor((h-128)/LINE)
  R.line=math.max(1,math.min(R.line,math.max(1,#row.changes-shown+1)))

@@ -298,18 +298,19 @@ local function publish(result,profile,own)
  RS.results=r
 end
 -- One cooperative runner. `fresh`: fights that no other series has seen. The best of many pieces is flattered by the
--- few fights that chose it: its number comes from fresh ones.
+-- few fights that chose it: its number comes from fresh ones. `kept`: the caller holds the finished fights of each job
+-- and asks for more of them (Search.lua), the short memory of this file is left alone.
 local FRESH=2000003 -- beyond every seed the addon draws
 RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
-function RS.makeSeries(jobs,n,early,preview,extend,fresh)
+function RS.makeSeries(jobs,n,early,preview,extend,fresh,kept)
  fresh=fresh and true or nil
  RS.seed=RS.seed or math.floor((time() or 1)%100000)+1
  local seed=RS.seed+(fresh and FRESH or 0)
  local entries,work,total={},{},0
  for j,p in ipairs(jobs) do
-  local entry=series(p,n,fresh)
-  for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end
+  local entry=kept and {profile=p,n=n,acc=kept[j]} or series(p,n,fresh)
+  if not kept then for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end end
   entries[j]=entry
   if not entry.result and not entry.enqueued then
    -- Resume the longest retained prefix for the same profile and seed.
@@ -340,7 +341,8 @@ function RS.makeSeries(jobs,n,early,preview,extend,fresh)
     end
     local result=E.Run(p,count,seed,step,1,entry.acc)
     p.yieldFrame=nil
-    if count==n then E.Forget(entry.acc);remember(entry,result) else entry.preview=result end
+    if count<n then entry.preview=result
+    else E.Forget(entry.acc);if kept then entry.result=result else remember(entry,result) end end
    end
    local results={}
    for j,entry in ipairs(entries) do results[j]=entry.result or entry.preview end

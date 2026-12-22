@@ -90,14 +90,15 @@ local function fight(ui,X0,Y,w,h)
 end
 
 -- ---- how the character plays. A row is one option of the sheet, on or off, or a list of words.
--- on(sheet) reads it, put(sheet,value) writes it. plain marks a fact about the character, not a choice.
+-- on(sheet) reads it, put(sheet,value) writes it. plain marks a fact about the character, not a choice. shared
+-- helps the group too: once the player does it, the search of the best habits leaves it alone.
 local function flag(key,negative,spell,plain)
  return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),spell=spell,plain=plain,
   on=function(b) local v=b.options[key];if negative then return not v end return v and true or false end,
   put=function(b,v) if negative then b.options[key]=not v or nil else b.options[key]=v or nil end end}
 end
-local function words(key,values,read,write)
- return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),values=values,read=read or function(b) return b.options[key] end,write=write or function(b,v) b.options[key]=v end}
+local function words(key,values,read,write,plain)
+ return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),values=values,plain=plain,read=read or function(b) return b.options[key] end,write=write or function(b,v) b.options[key]=v end}
 end
 -- Where a Hunter stands decides the list of priorities of WoWSims.
 local function place(b) local s=b.options.style;return s=="sv_melee" and "melee" or s=="sv_weave" and "weave" or "ranged" end
@@ -105,13 +106,14 @@ local function stand(b,v)
  local t=b.talents
  b.options.style=v=="melee" and "sv_melee" or v=="weave" and "sv_weave" or t.bestialWrath and "bm" or t.loneWolf and "sv" or "mm"
 end
+R.place,R.stand=place,stand
 local function hunter(b)
  local many=DeltaSimDB.target.count or 1
  local list={words("stand",{{"ranged",T("play.ranged")},{"weave",T("play.weave")},{"melee",T("play.melee")}},place,stand)}
  list[2]={key="pet",name=T("play.pet"),tip=T("play.petTip"),pets=true}
  if b.options.pet~="PetNone" then
-  list[3]=words("uptime",{{1,"100 %"},{.9,"90 %"},{.75,"75 %"},{.5,"50 %"}},function(z) return z.options.uptime or 1 end)
-  list[4]=flag("cobra",false,25076)
+  list[3]=words("uptime",{{1,"100 %"},{.9,"90 %"},{.75,"75 %"},{.5,"50 %"}},function(z) return z.options.uptime or 1 end,nil,true)
+  list[4]=flag("cobra",false,25076,true)
  end
  local function add(...) list[#list+1]=flag(...) end
  add("noSting",true,13555);add("noAimed",true,20904);add("noArcane",true,14287)
@@ -120,7 +122,7 @@ local function hunter(b)
  add("noRapid",true,3045)
  if b.talents.intimidation and place(b)=="ranged" then add("intimidation",false,19577) else add("noTrap",true,14305) end
  add("noQuiver",true,nil,true)
- list[#list+1]=words("ammo",{{17.5,"17,5"},{13,"13"},{7.5,"7,5"},{0,"0"}},function(z) return z.options.ammo or 17.5 end)
+ list[#list+1]=words("ammo",{{17.5,"17,5"},{13,"13"},{7.5,"7,5"},{0,"0"}},function(z) return z.options.ammo or 17.5 end,nil,true)
  return list
 end
 local function paladin(b)
@@ -129,8 +131,8 @@ local function paladin(b)
  if b.talents.holyShock then list[#list+1]=flag("noShock",true,20930) end
  return list
 end
-local function switches()
- if S.mana then return (S.mana.hunter and hunter or paladin)(S.sheet) end
+local function switches(sheet)
+ if S.mana then return (S.mana.hunter and hunter or paladin)(sheet or S.sheet) end
  local list={}
  local function option(key,default,rival)
   local function read(b)
@@ -149,7 +151,7 @@ local function switches()
  option("prioSlice",no);option("backstab",function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
  option("useVanishGarrote",function() return true end)
  option("stealth",no);option("ambush",no,function(b) b.options.stealth=true end)
- option("ambushVanish",no);option("ambushGhost",no);option("expose",no)
+ option("ambushVanish",no);option("ambushGhost",no);option("expose",no);list[#list].shared=true
  list[#list+1]={key="evisCP",name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
  list[#list+1]={key="ruptureMode",name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}
  for _,key in ipairs({"backstabRank9","eviscerateRank9"}) do
@@ -158,6 +160,22 @@ local function switches()
  return list
 end
 R.switches=switches
+-- What differs between two sheets, in words: {name=,from=,to=,spell=}.
+function R.compare(a,b)
+ local list=switches(b)
+ local function add(o,x,y) list[#list+1]={name=o.name,from=x,to=y,spell=o.spell} end
+ local options=list;list={}
+ for _,o in ipairs(options) do
+  if o.pets then
+   local function family(z) local pet=S.class.families[z.options.pet];return pet and pet.name or T("play.noPet") end
+   if a.options.pet~=b.options.pet then add(o,family(a),family(b)) end
+  elseif o.values then
+   local function word(z) local now=o.read(z);for _,v in ipairs(o.values) do if v[1]==now then return v[2] end end return "?" end
+   if o.read(a)~=o.read(b) then add(o,word(a),word(b)) end
+  elseif o.on(a)~=o.on(b) then add(o,T(o.on(a) and "play.yes" or "play.no"),T(o.on(b) and "play.yes" or "play.no")) end
+ end
+ return list
+end
 -- What each choice is worth: a switch against its opposite, a word against the first of its list.
 local function rows(list)
  local out={}
