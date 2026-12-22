@@ -1,5 +1,5 @@
 """Run against the addon files with Lua 5.1. Use --jit for fast statistical comparisons."""
-import sys,json,time,math,os
+import sys,json,time,math,os,zlib
 from pathlib import Path
 if '--jit' in sys.argv:
     from lupa.luajit21 import LuaRuntime
@@ -7,6 +7,11 @@ else:
     from lupa.lua51 import LuaRuntime
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
+def luck(*case):
+    """The seed of a case. Profiles that share a seed share their luck (docs/MOTEUR.md): independent cases take
+    different ones, otherwise the luck of a single seed moves every error of a table in the same direction.
+    The variants of one profile keep the same seed: their differences are what the table compares."""
+    return 12345+zlib.crc32("/".join(map(str,case)).encode())%900000
 def runtime():
     l=LuaRuntime(unpack_returned_tuples=True)
     for f in ('Data','Items','Catalog','Presets','Character','Profiles','Rotation','Engine','Abilities','Extras'):
@@ -32,7 +37,7 @@ def run(which):
                 if abs(actual-expect)>1e-5:diff[key]=round(actual-expect,3)
             out=[i,j,r['Name'],diff]
             if n:
-                res=g.DeltaSimEngine.Run(p,n,12345)
+                res=g.DeltaSimEngine.Run(p,n,luck(r["Name"],j))
                 out+=['%.2f | %.2f | %+.2f%%'%(res.dps,r['Dps'],100*(res.dps/r['Dps']-1))]
                 rows.append(dict(name=r['Name'],raid=bool(j),stats=diff,n=n,dps=res.dps,sd=res.stdev,wow=r['Dps'],wowSD=r['SD'],wowN=r['N']))
                 if '--detail' in sys.argv:

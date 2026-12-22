@@ -187,11 +187,9 @@ function L.replacement(b,item,slot)
  if p.error then return nil,p.error,nil,"build" end
  return p,nil,z
 end
--- Keep simultaneous 95% coverage when choosing between two valid slots.
+-- Keep simultaneous coverage when choosing between two valid slots.
 function L.itemDiff(a,b,n,dual)
- local delta,margin=S.pairedDiff(a,b,n)
- if dual then margin=margin*2.242/1.96 end
- return delta,margin
+ return S.pairedDiff(a,b,n,dual and 2 or 1)
 end
 function L.plan(item)
  local b=L.baseline()

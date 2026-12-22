@@ -373,8 +373,10 @@ local function evaluate(work,q,n)
   if P.entries<600 then P.cache[q.key]=val;P.entries=P.entries+1 end
   return
  end
- local early=cached and cached.n or (n>24 and 24 or nil)
- local advance=S.makeSeries(profiles,n,early,nil,early~=nil)
+ -- 24 fights choose the pieces worth more, others give their number.
+ local fresh=n>24
+ local early=fresh and cached and cached.n>24 and cached.n or nil
+ local advance=S.makeSeries(profiles,n,early,nil,early~=nil,fresh)
  local res
  repeat
   local ok,values=advance(3)

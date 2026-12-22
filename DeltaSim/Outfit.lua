@@ -8,10 +8,10 @@ local function better(a,b)
  if a.delta==b.delta then return a.key<b.key end
  return a.delta>b.delta
 end
-local function trial(a,b,n)
+local function trial(a,b,n,fresh)
  while A.focused() do P.yielded=true;coroutine.yield() end
  P.yielded=nil
- local nextFrame=S.makeSeries({a,b},n)
+ local nextFrame=S.makeSeries({a,b},n,nil,nil,nil,fresh)
  repeat
   -- Tenue is a foreground request. Use the player's Combat setting like the sheet.
   local ok,res,progress=nextFrame(DeltaSimDB.budget or 5)
@@ -114,7 +114,8 @@ function O.search(work,pause)
   if keep and seen[k] then return seen[k] end
   local p=M.build(b,DeltaSimDB)
   if p.error then P.skipped=P.skipped+1;return end
-  local delta,margin,a,d=trial(ref,p,n)
+  -- The outfits kept are measured again on fights that did not serve to choose them.
+  local delta,margin,a,d=trial(ref,p,n,not keep)
   local row={base=b,key=k,delta=delta,margin=margin,old=a,dps=d,n=n,note=p.warnings[1] or ref.warnings[1],changes={}}
   for _,s in ipairs(M.slots) do if differs(base,b,s) then row.changes[#row.changes+1]=s end end
   if keep then

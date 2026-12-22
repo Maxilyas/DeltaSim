@@ -362,7 +362,9 @@ local function run(jobs,n)
  -- Between two series only: a tooltip can take the engine without breaking a fight.
  while S.auto.focused() do G.yielded=true;coroutine.yield() end
  G.yielded,G.holding=nil,true
- local advance=S.makeSeries(jobs,n)
+ -- The few fights that choose the best piece of a place flatter it: its number comes from others.
+ local fresh=n>=G.firm
+ local advance=S.makeSeries(jobs,n,fresh and G.firm or nil,nil,fresh,fresh)
  local res
  repeat
   local ok,values=advance(math.max(.5,G.deadline-clock()))
