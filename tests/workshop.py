@@ -378,6 +378,29 @@ P.run();for i=1,5 do advance() end;assert(P.running);W.enter("pieces");S.Draw();
 ''')
     print("Workshop: saved outfits, models, three fights, best of the bags, locks, followed pieces OK")
 
+def costs():
+    """The reagents of an enchant come from the client, its price from Auctionator. Neither is invented."""
+    vm=rogue()
+    vm.execute('''
+login();enter();R.pick(16,"enchant");S.Draw();settle()
+local crusader=assert(row("Crusader")).enchant
+local cost,why=I.cost(crusader);assert(not cost and why)
+Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) assert(caller=="DeltaSim");return id*100 end}}}
+cost,why=I.cost(crusader);assert(not cost and why=="Composants inconnus")
+-- A recipe as the profession window of the client reads it. An optional slot does not count.
+local asked=0
+C_TradeSkillUI={GetRecipeSchematic=function(id,recraft)
+ asked=asked+1;assert(id==crusader.apply and recraft==false)
+ return {recipeID=id,reagentSlotSchematics={{required=true,quantityRequired=4,reagents={{itemID=14344}}},{required=true,quantityRequired=2,reagents={{itemID=12360}}},{required=false,quantityRequired=1,reagents={{itemID=1}}}}}
+end}
+cost,why=I.cost(crusader)
+assert(math.abs(cost-(4*14344+2*12360)/100)<1e-9 and why:find("4 × ",1,true) and not why:find("#1 ",1,true),tostring(cost))
+I.cost(crusader);assert(asked==1,"The answer is kept for the session")
+C_TradeSkillUI.GetRecipeSchematic=function() error("not ready") end
+assert(not I.cost(assert(row("Agility")).enchant))
+''')
+    print("Workshop: reagents from the client, prices from Auctionator, nothing invented OK")
+
 def texts():
     """Outfits as text: out and back, the export of the site, and what is refused."""
     for token in ("ROGUE","HUNTER","PALADIN"):
@@ -413,7 +436,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,texts,rooms]
+ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,texts,rooms]
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
     for f in ALL:

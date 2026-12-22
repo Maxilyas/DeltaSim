@@ -120,9 +120,29 @@ function I.label(src)
  local prefix=zone or (src[1]~=9 and I.sources[src[1]])
  return prefix and prefix~=src[3] and prefix.."   ·   "..src[3] or src[3]
 end
+-- What a recipe asks for, as the client itself gives it (Blizzard_ProfessionsTemplates reads the same
+-- table). The addon stores none of it. Nil when the client does not answer for this spell.
+local recipes={}
+local function recipe(e)
+ local known=recipes[e.apply]
+ if known~=nil then return known or nil end
+ local ask=C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic
+ if type(ask)~="function" then return end
+ local ok,s=pcall(ask,e.apply,false)
+ local slots=ok and type(s)=="table" and type(s.reagentSlotSchematics)=="table" and s.reagentSlotSchematics
+ local mats={}
+ for _,slot in ipairs(slots or {}) do
+  local first=slot.required and type(slot.reagents)=="table" and slot.reagents[1]
+  local id,n=first and first.itemID,slot.quantityRequired
+  if type(id)=="number" and type(n)=="number" and n>0 and not (issecretvalue and (issecretvalue(id) or issecretvalue(n))) then mats[#mats+1]=id;mats[#mats+1]=n end
+ end
+ recipes[e.apply]=#mats>0 and mats or false
+ return recipes[e.apply] or nil
+end
 function I.cost(e)
  local a=Auctionator and Auctionator.API and Auctionator.API.v1
- local mats=D.costs[e.apply]
+ -- A kit or a scope is an item of the catalogue. An enchant is a recipe of the game.
+ local mats=D.costs[e.apply] or recipe(e)
  if not mats then return nil,"Composants inconnus" end
  if not a or not a.GetAuctionPriceByItemID then return nil,"Auctionator indisponible" end
  local total,lines=0,{}

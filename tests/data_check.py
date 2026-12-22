@@ -61,9 +61,11 @@ for e in c.enchants.values():
         st=data["unitStats"]["stats"]
         assert (e.stats[name] or 0)==(st[pos] if pos<len(st) else 0)
 assert not spells
-assert len(list(sources.costs.keys()))>120
-assert sources.costs[20034] and not sources.costs[20007]
+# Kits and scopes cost one of themselves. The reagents of an enchant are never stored: the client gives them.
+kits={e['applySpellIds'][0]:e['itemId'] for e in d['enchants'] if e.get('itemId') and ('Armor Kit' in e['name'] or 'Scope' in e['name'])}
+for spell,mats in sources.costs.items():assert list(mats.values())==[kits[spell],1],spell
+assert len(list(sources.costs.keys()))>15 and not sources.costs[20034]
 toc=Path('DeltaSim/DeltaSim.toc').read_text(encoding="utf-8-sig")
 version=re.search(r'## Version: ([\d.]+)',toc)[1]
 assert f'build="{version}"' in Path('DeltaSim/Auto.lua').read_text(encoding='utf8')
-print("WoWSims data verified",len(loaded),"items,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"recipes or finished products")
+print("WoWSims data verified",len(loaded),"items,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"kits and scopes")

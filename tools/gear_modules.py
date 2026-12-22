@@ -146,7 +146,7 @@ def build(key,c):
         lines.append(table(id=i['effectId'],name=i['name'],types=[i['type']]+i.get('extraTypes',[]),stats=permanent(i['unitStats']),
             apply=i['applySpellIds'][0],product=i.get('itemId') if not i['name'].startswith('Enchant ') else None,phase=i['phase'],
             flat=i.get('weaponDamage'),rule=i.get('enchantType'),proc=i.get('procKind'),icon=i.get('icon'),spell=i['spellId'])+',')
-    costs,phases=recipe_costs(valid,required=False)
+    costs,phases=recipe_costs(valid)
     lines+=['}','DeltaSimSources.costs='+lua(costs),'DeltaSimSources.phase='+lua(phases),'db.suffixes={']
     for i in db['randomSuffixes']:
         a=i['unitStats']
