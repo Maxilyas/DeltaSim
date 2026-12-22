@@ -454,7 +454,7 @@ local function init()
  d.durationVariation=math.max(0,math.min(d.duration-1,tonumber(d.durationVariation) or 5))
  if RS.encounter then RS.encounter.normalize(d) end
 end
--- The character changed under an open window: his number comes by itself, as it does when the window opens.
+-- The character changed under an open window: its number comes by itself, as it does when the window opens.
 local function renew()
  redraw()
  if RS.frame and RS.frame:IsShown() then RS.total() end

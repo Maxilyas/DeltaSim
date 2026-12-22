@@ -139,7 +139,7 @@ local function todo()
   if open(row,B.first) then return row,B.first end
  end
  for _,row in ipairs(B.seen) do if open(row,B.firm) then return row,B.firm end end
- -- wanted: the one line whose number the player came for has the margin of a settled one.
+ -- wanted: the lines whose numbers the player came for get the margin of a settled one.
  for _,row in ipairs(B.seen) do if row.wanted and open(row,B.last) then return row,B.last end end
  local best={}
  for _,row in ipairs(B.rows) do if row.value and not row.fixed and not row.error then best[#best+1]=row end end

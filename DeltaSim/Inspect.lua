@@ -8,7 +8,7 @@ local K={seen={}}
 S.inspect=K
 -- Seconds: between two requests, for the answer, then for the links of pieces that the client had never met.
 local SLOW,PATIENCE,LATE,STEP=2,5,3,.25
--- Outfits of a session. Reading the same player again replaces his.
+-- Outfits of a session. Reading the same player again replaces the first one.
 local KEPT=6
 local frame=CreateFrame("Frame")
 local last,badge,signing
@@ -30,7 +30,7 @@ local function inspected(open)
   if type(f)=="table" and f[q[2]] and (not open or f:IsShown()) then return f[q[2]] end
  end
 end
--- Who stands behind a unit, and the first reason why his outfit cannot be compared. In combat the client refuses some of
+-- Who stands behind a unit, and the first reason why this outfit cannot be compared. In combat the client refuses some of
 -- these questions to addons, and tells the player: none is asked.
 function K.look(unit)
  if combat() or type(unit)~="string" or not ask(UnitExists,unit) or not ask(UnitIsPlayer,unit) then return nil,"none" end
@@ -115,7 +115,7 @@ local function tick(self,dt)
  w.next=STEP
  if w.ready then attempt() elseif w.age>=PATIENCE then done("silent") end
 end
--- unit is a target, or the player that the window of the game shows: his pieces are there already then.
+-- unit is a target, or the player that the window of the game shows: the pieces are there already then.
 function K.read(unit)
  if combat() or K.wait then return false end
  local who,why=K.look(unit)
@@ -137,7 +137,7 @@ function K.note(o)
  if bare>0 then text=(text and text.." " or "")..T(S.many(bare) and "other.bares" or "other.bare",bare) end
  return text
 end
--- What the room says before any click: who is there, why his outfit can or cannot be read, and whether to offer it.
+-- What the room says before any click: who is there, why this outfit can or cannot be read, and whether to offer it.
 -- Nothing tells when somebody comes closer: the button stays, and the click looks again.
 local again={far=true,refused=true,slow=true,silent=true,empty=true,again=true}
 function K.view()

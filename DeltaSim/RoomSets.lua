@@ -281,7 +281,7 @@ function R.adopt(row)
  for slot in pairs(o.miss) do miss=miss or {};miss[slot]=true end
  keep({name=row.name,other=true,miss=miss,bare=o.bare>0 and o.bare or nil,gear=M.copy(o.gear),ench=M.copy(o.ench),suffix=M.copy(o.suffix),dpsVersion=S.mana and 1 or nil})
 end
--- Under the list, the outfit of somebody else: who is targeted, why he can or cannot be read, and the button that does.
+-- Under the list, the outfit of somebody else: who is targeted, why it can or cannot be read, and the button that does.
 local STRIP=54
 local function strip(ui,X0,Y,w)
  local who,why,open=S.inspect.view()
