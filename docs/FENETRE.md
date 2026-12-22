@@ -39,7 +39,7 @@ Le chef de guerre : 402 DPS en 94 s. C’est 55 % de ce que la simulation attend
 ~~~
 
 - **Où.** Un petit bouton « Partager » : à côté du « ? » d’une réponse, sur la ligne du titre d’une tenue et d’un vrai combat. **Maj + clic** sur le nombre fait la même chose, et son infobulle le dit. Rien sans réponse : ni pendant un calcul, ni pour une pièce d’un niveau trop haut.
-- **Les mots suivent le verdict.** Dans la marge : « trop proche pour trancher ». Un effet non compté est dit. L’arrondi ne fait jamais entrer un écart net dans sa marge. Avant le niveau 60 : les statistiques qui changent, jamais un DPS.
+- **Les mots suivent le verdict.** Dans la marge : « trop proche pour trancher ». Un effet non compté est dit. L’arrondi ne fait jamais entrer un écart net dans sa marge. Avant le niveau 60 : les statistiques qui changent, jamais un DPS. La phrase est dans la langue de la fenêtre.
 - **Les liens sont ceux du client**, tels quels : le serveur refuse les autres. Sans lien, le nom seul. Aucune couleur ni code ailleurs, une seule ligne, et 255 octets visibles au plus, la limite de la ligne du jeu.
 - **Comment.** Une ligne déjà ouverte reçoit la phrase là où le joueur écrit, sinon `ChatFrameUtil.OpenChat` l’ouvre. C’est le chemin que le jeu prend pour ses propres liens (`Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua`, lignes 448, 511 et 612). L’envoi ne part que de la touche Entrée (`Shared/ChatFrameEditBox.lua`, lignes 426 et 451).
 
