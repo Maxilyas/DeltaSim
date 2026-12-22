@@ -409,7 +409,7 @@ local T={
  ["set.auto"]="Dans les infobulles",["set.autoText"]="Compare tes sacs en arrière-plan et répond sous chaque objet survolé.",
  ["set.context"]="Je joue surtout en",["set.contextText"]="Règle la durée du combat et la cible.",
  ["set.fight"]="Adversaire",["set.fightText"]="Durée, niveau, armure, nombre de cibles et rotation.",
- ["set.ready"]="Préparation",["set.readyText"]="Améliorations de groupe, consommables, et ce qui va sur tes armes.",
+ ["set.ready"]="Préparation",["set.readyText"]="Améliorations de groupe, affaiblissements, consommables, et ce qui va sur tes armes.",
  ["set.score"]="Comparaison par points",["set.scoreText"]="Le mode EP ne simule pas de combat. Change de méthode dans Calcul.",
  ["set.low"]="À partir du niveau 60",["set.lowText"]="Avant, les pièces se comparent par leurs statistiques, sans combat simulé.",
  ["set.size"]="Taille des fenêtres",["set.sizeText"]="Jamais plus grandes que ton écran.",
