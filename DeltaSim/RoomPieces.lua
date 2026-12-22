@@ -338,6 +338,7 @@ local function line(ui,row,x,y,w,full)
 end
 function R.draw(ui,X,Y,w,h)
  local rows=list()
+ R.shown=rows
  card(ui,X,Y,h)
  local x,wide=X+LEFT+10,w-LEFT-10
  F.input(ui,x,Y,190,30,"pieces",R.query,function(text) R.query=text;R.first=1 end,function(text) R.query=text;R.first=1 end,T("slot.search"))
@@ -349,7 +350,7 @@ function R.draw(ui,X,Y,w,h)
  local top=Y+38
  F.well(ui,x,top,wide,h-38)
  R.first=math.max(1,math.min(R.first,math.max(1,#rows-SHOWN+1)))
- local seen,full={},V and 0 or 0
+ local seen,full={},0
  for j=0,SHOWN-1 do seen[#seen+1]=rows[R.first+j] end
  B.look(seen)
  for _,row in ipairs(rows) do local v=row.value;if v and v.n>=B.first or v and S.ep then full=math.max(full,math.abs(v.delta)) end end
