@@ -54,7 +54,8 @@ local function tip()
   self.link=link
   self:SetItemByID(tonumber(link:match("item:(%d+)")))
  end
- function t:SetSpellByID(id)self.spell=id;self.id=id end
+ function t:SetSpellByID(id)self.spell=id;self.id=id;self.info={getterName="GetSpellByID"} end
+ function t:GetPrimaryTooltipInfo()return self.info end
  function t:SetInventoryItem(u,k)assert(u=="player");self.slot=k end
  return t
 end
@@ -153,6 +154,15 @@ W.reset();mockDrain(60000)
 W.enter("prep");W.rooms.prep.part="drink";S.Draw()
 f=find(function(b)return b.itemID and DeltaSimCatalog.consumes[b.itemID] and not DeltaSimCatalog.items[b.itemID] end)
 f.scripts.OnEnter(f);assert(GameTooltip.id==f.itemID);f.scripts.OnLeave(f)
+-- The description of a talent arrives late: the client writes it again, and what DeltaSim says of it stays.
+W.enter("talents");S.Draw()
+f=find(function(b)return b.spellID and b.nativeTip and b.nativeTip~="" end)
+f.scripts.OnEnter(f)
+local said=GameTooltip.text
+assert(GameTooltip.spell==f.spellID and said)
+GameTooltip:ClearLines();GameTooltip.id=f.spellID;GameTooltip.info.rebuildPostCall(GameTooltip);assert(GameTooltip.text==said)
+f.scripts.OnLeave(f)
+GameTooltip:ClearLines();GameTooltip.info.rebuildPostCall(GameTooltip);assert(not GameTooltip.text,"lines on the tooltip of somebody else")
 assert(not S.lastDrawError)
 CreateFrame=create;UIParent.GetWidth=oldWidth;UIParent.GetEffectiveScale=nil
 echo("Bag to character, dual slots, automatic comparison, narrow screens, asynchronous tooltips and undo OK")
