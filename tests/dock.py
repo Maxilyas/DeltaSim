@@ -1021,6 +1021,11 @@ quest(true);assert(QuestFrame:IsShown());dsim()
 assert(QuestFrame:IsShown() and not CharacterFrame:IsShown());free("beside a quest");S.frame:Hide()
 quest(false);dsim();assert(S.dock.active()==(screenW>1100))
 ''')
+    run(client(),'''
+-- Refused at its very first opening. The quest closed, the character window opens: ours joins it.
+quest(true);dsim();assert(not S.dock.active() and S.frame:IsShown())
+quest(false);player();advance(.2);assert(S.dock.active());placed("joined after a refusal")
+''')
     vm=client((1920,1080))
     run(vm,'''
 -- The player opened both: it hangs on the right of the second one if there is room.
