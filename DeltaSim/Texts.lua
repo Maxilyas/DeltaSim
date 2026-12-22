@@ -452,6 +452,8 @@ local T={
  ["page.goals"]="Où trouver mieux",
  ["page.goalsHow"]="Du plus facile au plus difficile. Ton personnage montre ce que chaque lieu améliore.",
  ["page.goalsFacts"]="Du plus facile au plus difficile. Ton personnage montre ce que chaque lieu améliore.",
+ ["page.goalsAsk"]="La recherche automatique est coupée",["action.seek"]="Chercher",
+ ["set.goals"]="Chercher où trouver mieux",["set.goalsText"]="Compare les pièces du jeu dès que la fenêtre est ouverte, hors combat.",
  ["page.goalsBest"]="Rien de mieux à trouver pour l’instant",
  ["page.goalsBestText"]="Aucune pièce connue ne dépasse clairement ce que tu portes pour ce type de combat.",
  ["page.climb"]="Effort demandé, et meilleur gain de DPS",

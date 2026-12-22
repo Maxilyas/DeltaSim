@@ -2,7 +2,7 @@
 -- exactly like loot: same profiles, same paired fights at level 60, its statistics alone below.
 -- The work runs while the window is open, out of combat, after every other calculation.
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
-local L,I,P,W,F,K,T=S.loot,S.insights,S.planner,S.path,S.facts,S.progress,S.text
+local L,I,P,W,F,K,T=S.loot,S.insights,S.planner,S.path,S.facts,S.kills,S.text
 local G={places={},rows={},shown={},hidden=0,done=0,total=0,limit=9,firm=60}
 S.goals=G
 local worker=CreateFrame("Frame")
@@ -74,10 +74,10 @@ local function whither(src,i)
  if kind==6 then return W.shop(src[3]) and "shop" or "honor" end
  return (kind==7 or kind==8) and "honor" or nil
 end
--- Below level 60, honor and reputation wait: their ranks are not read and the pieces do not last.
+-- Below level 60, raids, honor and reputation wait: they are for later, and ranks are not read.
 local function placeOf(src,i)
  local key=whither(src,i)
- return (key~="honor" or not G.facts) and key or nil
+ return not (G.facts and (key=="honor" or D.kind[key]==2)) and key or nil
 end
 -- From 0 to 1, for the order of the places and for the charts.
 local function effort(p)
@@ -448,9 +448,17 @@ local function kin(a,b)
 end
 local function memory(context)
  local saved=S.state and S.state.goals
- if saved and type(saved.context)=="table" and type(saved.values)=="table" then
+ if saved and type(saved.context)=="table" and type(saved.values)=="table" and type(saved.bases)=="table" then
   S.state.goals=nil
-  memories[#memories+1]=saved
+  local values={}
+  for key,list in pairs(saved.values) do
+   values[key]={}
+   for slot,v in pairs(list) do
+    local base=saved.bases[v[1]]
+    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5]} end
+   end
+  end
+  memories[#memories+1]={context=saved.context,values=values}
   -- A character that did not simulate anything yet takes the seed of its memory.
   if not S.seed and saved.context.seed then S.seed=saved.context.seed;context.seed=S.seed end
  end
@@ -482,15 +490,16 @@ end
 function G.save()
  local m=memories[1]
  if not S.state or not m or S.ep or not S.live or S.live.level~=60 then return end
- local values,count={},0
+ -- The worn equipment gives the same damage in every series of one length: kept once.
+ local values,bases,count={},{},0
  for key,list in pairs(m.values) do
-  if count<400 then
+  if count<700 then
    local copy={}
-   for slot,v in pairs(list) do copy[slot]={slot=slot,n=v.n,delta=v.delta,margin=v.margin,base=v.base,dps=v.dps,note=v.note,old=v.old} end
+   for slot,v in pairs(list) do bases[v.n]=bases[v.n] or v.base;copy[slot]={v.n,v.delta,v.margin,v.note,v.old} end
    values[key]=copy;count=count+1
   end
  end
- S.state.goals={context=M.copy(m.context),values=values}
+ S.state.goals={context=M.copy(m.context),values=values,bases=bases}
 end
 
 -- ---- the search itself, spread over frames
@@ -556,8 +565,13 @@ local function analyse(work)
   if clock()>=G.deadline then coroutine.yield() end
  end
 end
+-- The search starts alone with the window. Switched off, it waits for a click. Below level 60
+-- it takes no time and never waits.
+local function allowed() return DeltaSimDB.goalsAuto~=false or G.asked or F.available() end
+function G.waiting() return not allowed() end
+function G.ask() G.asked=true;G.quiet=nil;G.wake() end
 local function wanted()
- return S.frame and S.frame:IsShown() and S.essential and S.essential.watching() and S.live and S.sheet and not S.stale and not combat()
+ return S.frame and S.frame:IsShown() and S.essential and S.essential.watching() and S.live and S.sheet and not S.stale and not combat() and allowed()
 end
 local function signature()
  local bags=0
@@ -595,7 +609,7 @@ local function tick()
   -- What is already measured stays readable. A new sheet or another place starts again.
   G.error=tostring(why);G.quiet=true;G.stop();redraw(true);return
  end
- if G.running and coroutine.status(G.running)=="dead" then G.quiet=true;G.stop();redraw(true) else redraw() end
+ if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked=true,nil;G.stop();redraw(true) else redraw() end
 end
 -- Called after each drawing of a page that shows goals. Costs little when the answers are current.
 function G.wake()

@@ -52,6 +52,8 @@ function mockEvent(e,...)
   if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault,DeltaSimDB.sanctuary="expert","told" end
  end
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
+ -- The search of the goals page would add thousands of fights to every other test.
+ if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockGoals and DeltaSimDB.goalsAuto==nil then DeltaSimDB.goalsAuto=false end
 end
 function advance()
  local running=false

@@ -452,7 +452,8 @@ local function map(ui,v,X,Y)
  if n==0 then
   F.stretch(ui,"skin3","plate",X+148,Y+94,MAPW-296,96)
   F.text(ui,X+168,Y+100,MAPW-336,52,v.empty or "",ink,16,"CENTER",2)
-  if not m.ready and not m.error then F.timer(ui,X+248,Y+164,MAPW-496,12,m.progress) end
+  if m.idle and v.action then F.button(ui,X+MAPW/2-75,Y+148,150,34,v.action.label,v.action.run,"red",v.action.tip,15)
+  elseif not m.ready and not m.error then F.timer(ui,X+248,Y+164,MAPW-496,12,m.progress) end
   return
  end
  local at={}

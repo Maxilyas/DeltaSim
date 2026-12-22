@@ -370,7 +370,7 @@ local function piece(row,value,p,env)
   verdict=verdictOf(row,value,env),value=value,row=row,place=p,from=origin(src),rough=G.rough(value) or nil,later=value.later and value.reach or nil}
  o.where=p.zone and G.name(p) or src[2] and src[2]>0 and I.zone(src[2]) or G.name(p)
  o.accepted=src[1]==5 and G.accepted(src[5]) or nil
- local killed=p.seen and src[1]<=2 and p.seen.names[S.progress.plain(src[3])]
+ local killed=p.seen and src[1]<=2 and p.seen.names[S.kills.plain(src[3])]
  o.killed=killed or nil
  return o
 end
@@ -440,7 +440,9 @@ local function chart(v,env)
  v.chart=c
  v.title=M.slotNames[slot]
  v.sub=T(c.facts and "page.slotFacts" or "page.slot")
- if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or "page.search") end
+ if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search") end
+ -- Switched off, the pieces of the bags still answer. The rest of the game waits for a click.
+ if not G.blocked and G.waiting() and #G.places==0 then v.second={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end
  v.back={label=T("action.back"),run=function() E.enter(1);S.tab=7 end}
 end
 
@@ -503,7 +505,9 @@ local function map(v,env)
  v.title=T("page.goals")
  v.sub=T(m.facts and "page.goalsFacts" or "page.goalsHow")
  if #m.places==0 then
-  v.empty=G.blocked or m.error and T("reason.engine") or T(G.ready and "page.goalsBest" or "page.search")
+  m.idle=G.waiting() and not G.blocked or nil
+  v.empty=G.blocked or m.error and T("reason.engine") or T(G.ready and "page.goalsBest" or m.idle and "page.goalsAsk" or "page.search")
+  if m.idle then v.action={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end
  end
 end
 
@@ -561,6 +565,7 @@ pages[4]=function()
  end
  if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
+ if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
 pages[5]=function()

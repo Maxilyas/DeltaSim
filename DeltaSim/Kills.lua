@@ -3,7 +3,7 @@
 -- window, which remembers fights from before the addon, and the end of each encounter since.
 local S,D,I=DeltaSim,DeltaSimSources,DeltaSim.insights
 local K={zones={},read=false}
-S.progress=K
+S.kills=K
 local function call(f,...)
  if type(f)~="function" then return end
  local r={pcall(f,...)}
@@ -11,9 +11,14 @@ local function call(f,...)
  for j=2,4 do if issecretvalue and issecretvalue(r[j]) then return end end
  return r[2],r[3],r[4]
 end
--- "The Deadmines" and "Deadmines", "Onyxia’s Lair" and "Onyxia's Lair" are the same place.
+-- "The Deadmines" and "Deadmines", "Onyxia’s Lair" and "Onyxia's Lair" are the same place. The
+-- client lowers no accented letter here, so the first letter of a name is lowered by hand.
+local accents={["É"]="é",["È"]="è",["Ê"]="ê",["À"]="à",["Â"]="â",["Î"]="î",["Ô"]="ô",["Û"]="û",["Ç"]="ç",["Œ"]="œ"}
 local function plain(text)
- return (tostring(text):lower():gsub("’","'"):gsub("^the ",""):gsub("[%p%s]+"," "):gsub("^ ",""):gsub(" $",""))
+ text=tostring(text):lower():gsub("’","'")
+ for up,low in pairs(accents) do text=text:gsub(up,low) end
+ for _,article in ipairs({"^the ","^les ","^le ","^la ","^l'"}) do text=text:gsub(article,"") end
+ return (text:gsub("[%p%s]+"," "):gsub("^ ",""):gsub(" $",""))
 end
 K.plain=plain
 local places,bosses
@@ -40,8 +45,19 @@ end
 function K.match(text)
  names()
  local inside=text:match("%(([^()]+)%)%s*$")
- local zone=inside and places[plain(inside)]
- if zone then return zone end
+ if inside then
+  inside=plain(inside)
+  if places[inside] then return places[inside] end
+  -- "Mortemines" for "Les Mortemines", "Temple englouti" for a longer name. Short words prove nothing.
+  local found
+  for name,zone in pairs(places) do
+   if #inside>=7 and #name>=7 and (name:find(inside,1,true) or inside:find(name,1,true)) then
+    if found and found~=zone then return end
+    found=zone
+   end
+  end
+  if found then return found end
+ end
  local line=" "..plain(text).." "
  for name,where in pairs(bosses) do
   if where and #name>5 and line:find(" "..name.." ",1,true) then return where end
