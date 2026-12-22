@@ -434,7 +434,7 @@ out=Path('DeltaSim-'+version+'.zip')
 lua=[f.strip() for f in data.splitlines() if f.strip().endswith('.lua')]
 assert set(lua)=={p.name for p in Path('DeltaSim').glob('*.lua')}
 with ZipFile(out,'w') as archive:
-    for path in [toc]+[toc.parent/name for name in lua]+sorted((toc.parent/'Art').glob('*.tga'))+[Path('LICENSE')]:
+    for path in [toc,toc.parent/'Bindings.xml']+[toc.parent/name for name in lua]+sorted((toc.parent/'Art').glob('*.tga'))+[Path('LICENSE')]:
         info=ZipInfo(path.as_posix() if path.suffix=='.tga' else 'DeltaSim/'+path.name,date_time=(2026,12,19,0,0,0))
         info.compress_type=ZIP_DEFLATED
         info.external_attr=0o100644<<16

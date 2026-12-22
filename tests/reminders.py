@@ -3,6 +3,8 @@ import sys
 import display,progression,quests,ui
 
 SETUP=progression.SETUP+'''
+-- The pieces alone. The other lines of the card, talents, techniques and places, are in tests/leveling.py.
+DeltaSim.companion.lines=function(from,to,fn) fn({}) end
 C_PlayerInfo={CanUseItem=function(id) if cannot[id] then return false end;return DeltaSimLevels[id]==nil or DeltaSimLevels[id]<=mockLevel end}
 cannot={}
 for _,name in ipairs({"EquipItemByName","UseContainerItem","PickupContainerItem"}) do _G[name]=function() error(name.." called by the addon") end end
@@ -260,7 +262,9 @@ function GetInventoryItemID(unit,s) return DeltaSimPresets[3].gear[s] end
 function GetInventoryItemLink(unit,s) local p=DeltaSimPresets[3];if p.gear[s] then return mockItem(p.gear[s],p.ench[s]) end end
 mockEvent("PLAYER_ENTERING_WORLD");settle()
 local S,R=DeltaSim,DeltaSim.reminders
-assert(not shown() and engineCalls==0)
+-- From level 50 on the pieces already fight as if at level 60. The answer of today stays without a number.
+assert(not shown())
+for _,item in ipairs(S.loot.bags) do assert(S.verdict.current(item).method=="facts" and not S.verdict.current(item).delta) end
 levelUp(60);settle()
 -- The simulations run first. Only net gains are announced.
 assert(engineCalls>0 and shown() and R.rows[1].id==17068 and R.rows[1].new,ids())

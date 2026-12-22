@@ -6,6 +6,9 @@
 ## Version: 0.23.1
 ## IconTexture: Interface\AddOns\DeltaSim\Art\mark.tga
 ## SavedVariables: DeltaSimDB
+## AddonCompartmentFunc: DeltaSim_OnAddonMenu
+## AddonCompartmentFuncOnEnter: DeltaSim_OnAddonMenuEnter
+## AddonCompartmentFuncOnLeave: DeltaSim_OnAddonMenuLeave
 ## X-License: MIT
 ## X-Website: https://github.com/Maxilyas/DeltaSim
 
@@ -57,6 +60,7 @@ Outfit.lua
 Ideal.lua
 Bench.lua
 Quests.lua
+Companion.lua
 Reminders.lua
 NativeAtlas.lua
 Native.lua

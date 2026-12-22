@@ -18,6 +18,8 @@ function Z.start()
 end
 function Z.stop()
  Z.step=nil;DeltaSimDB.tour=nil
+ -- The card of a level waited behind the steps.
+ if S.reminders then S.reminders.draw() end
 end
 -- A character that DeltaSim cannot answer yet would only see empty boxes.
 function Z.opening()

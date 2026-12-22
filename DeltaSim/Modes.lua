@@ -201,6 +201,25 @@ function X.command(arg)
  for _,text in ipairs(c and c.warnings or {}) do notice(text) end
 end
 
+-- The entry of the client's addon menu, beside the minimap, and the key of its bindings page
+-- (Blizzard_Minimap/Mainline/AddonCompartment.lua, Bindings.xml). Both open and close the window.
+function DeltaSim_OnAddonMenu(_,button)
+ if not S.supported() then return end
+ if InCombatLockdown() or UnitAffectingCombat("player") then notice(T("menu.combat"));return end
+ if button~="RightButton" then S.toggle();return end
+ if not (S.frame and S.frame:IsShown()) then S.toggle() end
+ S.essential.navigate(4);S.essential.enter(4);S.Draw()
+end
+function DeltaSim_OnAddonMenuEnter(_,owner)
+ if type(owner)~="table" or not GameTooltip then return end
+ GameTooltip:SetOwner(owner,"ANCHOR_LEFT")
+ GameTooltip:AddLine("DeltaSim")
+ for _,line in ipairs({T("menu.left"),T("menu.right")}) do GameTooltip:AddLine(line,1,1,1) end
+ GameTooltip:Show()
+end
+function DeltaSim_OnAddonMenuLeave() if GameTooltip then GameTooltip:Hide() end end
+BINDING_NAME_DELTASIM_TOGGLE=T("menu.key")
+
 -- How a difference is measured for this character right now. The third value is
 -- set when the method cannot answer yet, with the reason to show.
 function S.method()

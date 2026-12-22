@@ -88,7 +88,7 @@ function P.cells(ui,x,y,w,row,lines)
  if #row.facts==0 then F.text(ui,x,y,w,22,T("fact.none"),F.dim,14) end
 end
 
-local heads={best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}
+local heads={keep="up",best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}
 -- The numbers that count first, then the others.
 local function ordered(row)
  local list={}
@@ -115,6 +115,11 @@ local function tip(e)
    for _,text in ipairs(one.warnings) do lines[#lines+1]="    "..text end
    if not one.facts and not one.delta then for _,text in ipairs(one.reasons) do lines[#lines+1]="    "..text end end
   end
+ end
+ local a=e.verdict and e.verdict.ahead
+ if a then
+  lines[#lines+1]=(V.ahead(a,#e.verdict.rows>1))
+  for _,text in ipairs(V.supposed(a)) do lines[#lines+1]="    "..text end
  end
  if e.price and e.price>0 then lines[#lines+1]=T("quest.price",Q.money(e.price)) end
  return table.concat(lines,"\n")
@@ -178,12 +183,14 @@ local function card(ui,e,x,y,w,flag,hot,full)
   F.text(ui,x+6,y+151,w-12,28,word,tone,fit(word,w-12,19),"CENTER")
   local cells=ordered(row)
   local reading=#cells==0 and T("fact.equal") or not e.later and telling[row.open] and V.reading(row)
-  local room=math.min(reading and 3 or 4,#cells)
+  local ahead=e.ahead and V.ahead(e.ahead,nil,true)
+  local room=math.min((reading and 3 or 4)-(ahead and 1 or 0),#cells)
   for j=1,room do
    local more=j==room and #cells>room
    line(162+j*17,more and T("view.more",#cells-room+1) or cells[j].text,more and F.dim or ink(cells[j]))
   end
   if reading then line(179+room*17,reading) end
+  if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
  else
   local number=P.number(row.delta)
   local zero=number=="0"
@@ -200,6 +207,8 @@ end
 local function alone(e,state)
  if state.status=="waiting" or state.status=="later" or state.status=="unread" then return T("quest."..state.status),heads[state.status] end
  local row=e.row
+ if state.status=="keep" then return T("quest.keepOne"),"up" end
+ if row and row.cause=="untrained" then return row.reasons[1],"none" end
  if e.usable==false or not row or not (row.delta or row.facts) then return T("quest.unusable"),"none" end
  local face,word=V.answer(row)
  local id=P.worn(row)
@@ -223,7 +232,12 @@ local function lone(ui,e,x,y,w,flag)
  if why then F.mark(ui,"none",x+w-PAD-24,top+30,44)
  else
   P.result(ui,x+w-PAD-120,top,120,row,true)
-  if row.facts then P.cells(ui,x+PAD,top+74,inner,row,2)
+  if row.facts then
+   P.cells(ui,x+PAD,top+74,inner,row,e.ahead and 1 or 2)
+   if e.ahead then
+    local text,color=V.ahead(e.ahead,#e.verdict.rows>1)
+    F.text(ui,x+PAD,top+98,inner,22,text,color,fit(text,inner,14))
+   end
   else P.gauge(ui,x+PAD,top+76,inner,row,not row.delta and row.reasons[1] or V.label(row)) end
  end
  hover(ui,e,x,y,w,LONE,detail(e))
@@ -235,12 +249,12 @@ local function quest(ui,entries)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
  F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"))
  F.button(ui,X+wide-24,OUT+12,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
- local head=T("quest."..state.status,state.count or 0)
+ local head=T("quest."..state.status..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
  local note=state.sell and T("quest.sell",Q.money(entries[state.sell].price))
   or state.open>0 and state.status~="unread" and T(state.open>1 and "quest.opens" or "quest.open",state.open)
   or (state.status=="several" or state.status=="trade") and T("quest.yours")
   -- One superior piece can still be worth less than a stronger weapon that costs a stat.
-  or (state.status=="only" or state.status=="best") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
+  or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("small.level",entries[state.pick].required) or nil
  local tone=heads[state.status]
  if Q.single then
@@ -252,8 +266,8 @@ local function quest(ui,entries)
   elseif state.status=="several" then note=nil end
  end
  F.text(ui,OUT+20,OUT+38,w-2*OUT-40,20,"|cff"..F.tone[tone]:lower()..head.."|r"..(note and ", "..note or ""),F.dim,14,"CENTER")
- local flags={best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
- if Q.single then flags={best="quest.wear",only="quest.wear",lead="quest.wear",later="quest.wait"} end
+ local flags={keep="quest.keepFlag",best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
+ if Q.single then flags={keep="quest.keepFlag",best="quest.wear",only="quest.wear",lead="quest.wear",later="quest.wait"} end
  if n==1 then lone(ui,entries[1],X,OUT+TOP,wide,state.pick==1 and flags[state.status])
  else
   local cols,full=columns(n),1
@@ -280,14 +294,78 @@ function S.questLayout(entries) return S.compose(function(ui) quest(ui,entries) 
 
 -- ---- pieces to wear. At the left the piece, at the right what it changes.
 local LINE=62
-function R.size(n) return P.wide+2*OUT,TOP+math.min(n,R.limit)*LINE+46+2*OUT end
+-- With other lines than pieces, the window is the card of the level: a word on the left says what each
+-- line is for. Three pieces at most leave the room to the rest.
+local KIND,FIRST,ROW=104,3,56
+function R.size(n)
+ if #R.lines>0 then return P.wide+2*OUT,TOP+(math.min(n,FIRST)+#R.lines)*ROW+46+2*OUT end
+ return P.wide+2*OUT,TOP+math.min(n,R.limit)*LINE+46+2*OUT
+end
 local function changes(row)
  if row.delta then return P.number(row.delta).." "..row.unit,select(3,P.answer(row)),row.margin and T("small.within",P.margin(row.margin),row.unit) end
  local cells=ordered(row)
  if not cells[1] then return T("fact.none"),F.dim end
  return cells[1].text,ink(cells[1]),cells[2] and "|cff"..ink(cells[2]):lower()..cells[2].text.."|r"..(#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or "")
 end
+local names={talent="card.place",learn="card.study",place="card.go"}
+-- What stops the card, on the card itself.
+local function stop(ui,x,y) F.button(ui,x,y,138,26,T("card.off"),R.silence,nil,T("card.offTip"),13) end
+-- One line of the card: its word, its picture, then what it brings.
+local function entry(ui,X,y,w,word,hot)
+ if word then F.text(ui,X,y,KIND-8,ROW-6,T(word),F.gold,14) end
+ F.well(ui,X+KIND,y,w-KIND,ROW-6,hot)
+ return X+KIND
+end
+local function bring(ui,line,X,y,w)
+ local x=entry(ui,X,y,w,names[line.kind])
+ if line.kind=="place" then
+  local p=DeltaSimNative.land_dungeon
+  F.stretch(ui,"skin4","rim",x+8,y+6,38,38,F.effort[2])
+  ui.add("fill",x+10,y+8,34,34,{color="10161A"})
+  -- The gate of the picture alone.
+  ui.add("skin5",x+10,y+8,34,34,{asset="native",crop={p[1]+.34*(p[2]-p[1]),p[1]+.56*(p[2]-p[1]),p[3],p[4]}})
+ elseif line.spell then
+  F.stretch(ui,"skin4","rim",x+8,y+6,38,38,line.kind=="talent" and F.gold or "7E9ED6")
+  ui.icon(x+11,y+9,32,nil,line.spell)
+ else F.empty(ui,x+8,y+6,38) end
+ local room=w-KIND-60-(line.refuse and 38 or 10)
+ F.text(ui,x+60,y+2,room,26,F.fit(line.title,17,room),F.ink,17)
+ F.text(ui,x+60,y+27,room,18,F.fit(line.text,13,room),F.dim,13)
+ ui.hit(x,y,w-KIND-(line.refuse and 38 or 0),ROW-6,line.run,line.title.."\n"..line.tip)
+ if line.refuse then F.button(ui,X+w-32,y+14,22,22,"×",function() R.refuse(line) end,nil,T("card.refuseTip")) end
+end
+local function owned(ui,e,X,y,w,first)
+ local x=entry(ui,X,y,w,first and "card.wear" or nil,e.new)
+ F.slot(ui,x+8,y+6,38,picture(e),quality(ui,e))
+ F.mark(ui,(V.answer(e.row)),x+44,y+8,17)
+ local name,wide=F.lay(e.name or "…",14,190,2),nil
+ wide=F.width(name,14)>190
+ F.text(ui,x+60,y+(wide and 0 or 3),190,wide and 34 or 24,name,quality(ui,e) or F.ink,14,nil,wide and 2 or nil)
+ local place=M.slotNames[e.row.slot]
+ if e.place~="" then place=T("small.kept",place,e.place:gsub("^%u",string.lower)) end
+ F.text(ui,x+60,y+(wide and 33 or 27),190,17,F.fit(place,12,190),F.dim,12)
+ local gain,color,second=changes(e.row)
+ F.text(ui,x+246,y+3,120,24,gain,color,fit(gain,120,16),"RIGHT")
+ if second then F.text(ui,x+246,y+27,120,17,second,F.dim,fit(second,120,12),"RIGHT") end
+ hover(ui,e,x,y,w-KIND-38,ROW-6,function() R.open(e) end)
+ F.button(ui,X+w-32,y+14,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
+end
+local function level(ui,rows)
+ local w,h=R.size(#rows)
+ local X,wide=OUT+PAD,w-2*OUT-2*PAD
+ local from,to=R.from or S.live.level-1,R.to or S.live.level
+ F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T("card.title",to))
+ F.button(ui,X+wide-24,OUT+12,24,24,"×",R.close,"red",T("card.closeTip"))
+ F.text(ui,OUT+20,OUT+38,w-2*OUT-40,20,T(to-from>1 and "card.subs" or "card.sub",to-from),F.dim,14,"CENTER")
+ local y=OUT+TOP
+ for j=1,math.min(#rows,FIRST) do owned(ui,rows[j],X,y,wide,j==1);y=y+ROW end
+ for _,line in ipairs(R.lines) do bring(ui,line,X,y,wide);y=y+ROW end
+ local more=#rows-FIRST
+ F.text(ui,X,h-OUT-39,R.came and wide-150 or wide,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("card.foot"),F.dim,13,not R.came and "CENTER" or nil)
+ if R.came then stop(ui,X+wide-138,h-OUT-39) end
+end
 local function reminders(ui,rows)
+ if #R.lines>0 then level(ui,rows);return end
  local shown=math.min(#rows,R.limit)
  local w,h=R.size(#rows)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
@@ -317,6 +395,10 @@ local function reminders(ui,rows)
   hover(ui,e,X,y,wide-36,LINE-6,function() R.open(e) end)
   F.button(ui,X+wide-32,y+17,22,22,"×",function() R.ignore(e) end,nil,T("remind.ignoreTip"))
  end
- F.text(ui,X,h-OUT-36,wide,22,#rows>shown and T("remind.more",#rows-shown) or T("remind.foot"),F.dim,14,"CENTER")
+ local more=#rows-shown
+ if R.came then
+  F.text(ui,X,h-OUT-39,wide-150,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("remind.foot"),F.dim,14)
+  stop(ui,X+wide-138,h-OUT-39)
+ else F.text(ui,X,h-OUT-36,wide,22,more>0 and T("remind.more",more) or T("remind.foot"),F.dim,14,"CENTER") end
 end
 function S.reminderLayout(rows) return S.compose(function(ui) reminders(ui,rows) end) end

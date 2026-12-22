@@ -173,15 +173,33 @@ function N.search(work,pause)
  end
  local quick,firm=N.fights[1]*(O.deep and 2 or 1),N.fights[2]*(O.deep and 2 or 1)
  local current={base=base,profile=ref}
- local seen={}
+ -- What each piece brought the last time its place was tried, the one that was there at zero.
+ local last={}
+ local function worthOf(slot,q)
+  local v=last[slot] and last[slot][q.key]
+  if v then return v end
+  return q.delta and q.delta[slot] and q.delta[slot]-1000 or -2000
+ end
+ local function instead(slot,set)
+  local best,top
+  for _,q in ipairs(lists[slot]) do
+   local v=worthOf(slot,q)
+   if q.info.set~=set and (not top or v>top) then best,top=q,v end
+  end
+  return best
+ end
  -- The best of a few variants of the outfit, or nothing when none beats it.
- local function choose(variants)
+ local function choose(variants,slot)
   if #variants==0 then return end
   P.candidates=P.candidates+#variants
-  local jobs={current.profile}
+  local jobs,before={current.profile},current.base
   for _,q in ipairs(variants) do jobs[#jobs+1]=q.profile end
   local res=race(jobs,quick)
-  for j,q in ipairs(variants) do q.delta,q.margin=S.pairedDiff(res[1].samples,res[j+1].samples,quick);seen[q.name or ""]=q.delta end
+  for j,q in ipairs(variants) do q.delta,q.margin=S.pairedDiff(res[1].samples,res[j+1].samples,quick) end
+  if slot then
+   last[slot]={[key(before.gear[slot],before.suffix[slot])]=0}
+   for _,q in ipairs(variants) do last[slot][q.piece]=q.delta end
+  end
   table.sort(variants,function(a,b) if a.delta~=b.delta then return a.delta>b.delta end return (a.name or "")<(b.name or "") end)
   jobs={current.profile,ref}
   for j=1,math.min(3,#variants) do if variants[j].delta+variants[j].margin>0 then jobs[#jobs+1]=variants[j].profile end end
@@ -249,34 +267,50 @@ function N.search(work,pause)
    for _,q in ipairs(lists[slot]) do
     if key(current.base.gear[slot],current.base.suffix[slot])~=q.key and not (slot==17 and two) then
      local z=with(current.base,{[slot]=q})
-     if z then z.name=slot..":"..q.key;variants[#variants+1]=z end
+     if z then z.name,z.piece=slot..":"..q.key,q.key;variants[#variants+1]=z end
     end
    end
-   moved=choose(variants) or moved
+   moved=choose(variants,slot) or moved
    O.steps=O.steps+1
   end
-  -- Sets: the pieces that cost the least on their own, up to each number that gives a bonus.
+  -- Sets. A bonus can sit on several choices of places, and moving it takes four pieces at once: every
+  -- small group of the best pieces of a set is tried, and the places it leaves go to their best other piece.
   local variants={}
   for id,pieces in pairs(sets) do
    local by,list={},{}
    for _,q in pairs(pieces) do
     for _,slot in ipairs(open) do
      if M.fits(q.info,slot) then
-      local worth=current.base.gear[slot]==q.id and 999 or seen[slot..":"..q.key] or -99
+      local worth=worthOf(slot,q)
       if not by[slot] or worth>by[slot].worth then by[slot]={slot=slot,q=q,worth=worth} end
      end
     end
    end
    for _,one in pairs(by) do list[#list+1]=one end
    table.sort(list,function(a,b) if a.worth~=b.worth then return a.worth>b.worth end return a.slot<b.slot end)
-   local moves,has={},0
-   for j,one in ipairs(list) do
-    if one.worth==999 then has=has+1 else moves[one.slot]=one.q end
-    if j>1 and j>has then
-     local copy={};for slot,q in pairs(moves) do copy[slot]=q end
-     local z=next(copy) and with(current.base,copy)
-     if z then z.name="set"..id.."x"..j;variants[#variants+1]=z end
+   local function group(chosen)
+    local moves,name={},{}
+    for _,one in ipairs(chosen) do if current.base.gear[one.slot]~=one.q.id then moves[one.slot]=one.q end;name[#name+1]=one.slot end
+    for _,one in ipairs(list) do
+     local kept
+     for _,other in ipairs(chosen) do kept=kept or other==one end
+     -- A piece of the set outside the group gives its place back.
+     if not kept and current.base.gear[one.slot]==one.q.id then moves[one.slot]=instead(one.slot,id) end
     end
+    local z=next(moves) and with(current.base,moves)
+    if z then table.sort(name);z.name="set"..id..":"..table.concat(name,",");variants[#variants+1]=z end
+   end
+   local function groups(size,from,chosen)
+    if #chosen==size then group(chosen);return end
+    for j=from,math.min(#list,5) do chosen[#chosen+1]=list[j];groups(size,j+1,chosen);chosen[#chosen]=nil end
+   end
+   -- Only the numbers of pieces that give something the simulation counts.
+   local steps={}
+   for n in pairs(db.sets[id] or {}) do steps[n]=true end
+   for n in pairs(DeltaSimItems.sets[id] and DeltaSimItems.sets[id].bonuses or {}) do steps[n]=true end
+   for size=2,#list do
+    if steps[size] and size<=3 then groups(size,1,{})
+    elseif steps[size] then local chosen={};for j=1,size do chosen[j]=list[j] end;group(chosen) end
    end
   end
   table.sort(variants,function(a,b) return a.name<b.name end)
@@ -337,7 +371,8 @@ function N.keep(row,scope)
   if id and not mine[id] and not wishes[id] then wishes[id]=true;added[#added+1]=id end
  end
  S.state.ideal={gear=M.copy(row.base.gear),suffix=M.copy(row.base.suffix),scope=scope,added=added}
- S.auto.refresh()
+ -- The goals page has one more thing to measure.
+ G.quiet=nil;S.auto.refresh()
 end
 -- How many of its pieces the character has already, worn or in the bags.
 function N.progress()

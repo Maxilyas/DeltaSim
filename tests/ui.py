@@ -188,12 +188,14 @@ def skin(img,v,scale,cache={}):
     c=v.color or 'FFFFFF';s[...,:3]*=np.array([int(c[i:i+2],16)/255 for i in (0,2,4)]);s[...,3]*=v.alpha or 1
     piece=Image.fromarray(s.clip(0,255).round().astype('uint8'),'RGBA');img.paste(piece,(x0,y0),piece)
 def wrapped(p,text,font,width):
+    # Widgets.lua keeps the French signs with their word.
+    text=re.sub(' ([:;!?»%])','\u00a0\\1',text).replace('« ','«\u00a0')
     lines=['']
     for word in text.split(' '):
         trial=(lines[-1]+' '+word).strip()
         if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
         else:lines[-1]=trial
-    return lines
+    return [line.replace('\u00a0',' ') for line in lines]
 def layout():
     """The commands of the main window, all inside it."""
     s.Draw()

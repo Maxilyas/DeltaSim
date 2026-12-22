@@ -114,6 +114,8 @@ local function caption(item)
 end
 -- Clear gains first, then what is still open, then the rest.
 local function rank(v)
+ -- Not better today, clearly better at level 60: a list of its own, before the pieces to sell.
+ if v.ahead and v.ahead.keep then return 2.5 end
  if v.method=="facts" then
   if v.cause=="level_item" then return 3 end
   if v.open=="aside" then return 4 end
@@ -145,11 +147,12 @@ local function present(row,required,reach)
   return
  end
  for _,fact in ipairs(row.facts) do view.cells[#view.cells+1]=S.facts.cell(fact) end
- view.reading=V.reading(row)
+ view.reading=V.sides(row) or V.reading(row)
+ view.parted=S.path.parted(row)~=nil or nil
  if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
  elseif reach then view.label,view.tone=T("view.reach",reach),"later"
  else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
- if row.open=="armor" or row.plain then view.note=row.warnings[1] end
+ if row.open=="armor" or row.plain or row.open=="type" and #row.warnings>1 then view.note=row.warnings[1] elseif row.open=="untrained" then view.note=row.reasons[row.cause=="level_item" and 2 or 1] end
  if #view.cells==0 then view.note=T("fact.none") end
 end
 local function wornLevel(slot) return (db.items[S.live.gear[slot]] or {}).ilvl or 0 end
@@ -179,6 +182,7 @@ local function entry(item,index,env)
  end
  if verdict.method=="facts" then
   e.gap=(item.info.ilvl or 0)-wornLevel(verdict.slot)
+  e.ahead=verdict.ahead
   e.infoText=itemLevel(item,verdict.required)
  end
  e.focus=e.focus or e.rows[verdict.best or 1]
@@ -203,7 +207,7 @@ local function listed(group)
 end
 -- What the bags and the bank hold: clear gains, what is too close to call, what is not known yet.
 local function owned()
- local hold={all={},gains={},close={},better={},open={},wait=0,unknown=0,total=0}
+ local hold={all={},gains={},close={},better={},open={},keep=0,wait=0,unknown=0,total=0}
  local groups={}
  for _,group in ipairs({L.bags,L.bank}) do for _,item in ipairs(group) do groups[#groups+1]=item end end
  for _,e in ipairs(listed(groups)) do
@@ -211,6 +215,7 @@ local function owned()
   hold.all[#hold.all+1]=e;hold.total=hold.total+1
   if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=true
   elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=true
+  elseif place==2.5 then hold.keep=hold.keep+1
   elseif e.verdict.cause=="level_item" or status=="unusable" then hold.total=hold.total-1
   elseif status=="pending" or status=="stopped" then hold.wait=hold.wait+1
   elseif place==6 then hold.unknown=hold.unknown+1 end
@@ -224,6 +229,7 @@ local function sentence(v,hold)
  if gains>0 then return T(gains>1 and "home.gains" or "home.gain",gains),"up" end
  -- Switched off, the bags are not even listed before the player opens them.
  if not DeltaSimDB.lootAuto and close==0 and (hold.wait>0 or #L.bags==0) then return T("home.manual"),"none" end
+ if hold.keep>0 and close==0 then return T(hold.keep>1 and "home.keeps" or "home.keep",hold.keep),"up" end
  if (hold.wait>0 or not L.scanned) and DeltaSimDB.lootAuto then return T(hold.wait==0 and "home.open" or hold.wait>1 and "home.lefts" or "home.left",hold.wait),"none" end
  if close>0 then
   -- One sentence for one reason. Several reasons share a broader one.
@@ -306,6 +312,8 @@ local function repair(v,profile)
  v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=lab(talents and "talents" or "pieces")}
 end
 
+local function localized(item) return S.names.item(item.id) or item.name end
+
 -- ---- page 1, the list: my bags, the loot of the session, the bank
 local function equipment(v)
  local source=L.source==3 and 3 or L.source==2 and 2 or 1
@@ -342,6 +350,19 @@ local function equipment(v)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
  text=text:find("[.…]$") and text or text.."."
  local weak=G.weakest()
+ -- Nothing to compare: the most useful thing to look for takes the place of an empty panel.
+ if not pick and source~=2 then
+  local searching=G.awake and not G.ready and not G.facts and G.total>0
+  v.hint=T(searching and "advice.wait" or "advice.click");v.progress=searching and G.done/G.total or nil
+ end
+ if not pick and v.missing then v.hint,v.progress,v.action=v.missing,nil,nil
+ elseif not pick and weak and source~=2 then
+  local id,slot,key=S.live.gear[weak.slot],weak.slot,weak.row.key
+  v.advice={slot=weak.slot,old={id=id,name=id and S.names.of(id),quality=(db.items[id] or {}).q},id=weak.row.item.id,name=localized(weak.row.item),quality=weak.row.item.info.q,
+   amount=weak.delta and G.amount(weak) or nil,from=E.origin(G.from(weak.row.item.id,false,true) or {9}),place=G.name(weak.place),
+   open=function() E.pickSlot(slot,key) end}
+  v.action={label=T("action.advice"),tip=T("action.adviceTip"),run=v.advice.open}
+ end
  if weak then
   v.weak=weak.slot
   local where=G.name(weak.place)
@@ -351,7 +372,6 @@ local function equipment(v)
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds
-local function localized(item) return S.names.item(item.id) or item.name end
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
  local kind,label=src[1],src[3]
@@ -530,6 +550,7 @@ local function map(v,env)
     gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
   end
  end
+ m.blocked=G.blocked and true or nil
  v.map=m
  v.title=T("page.goals")
  v.sub=T(m.facts and "page.goalsFacts" or "page.goalsHow")
