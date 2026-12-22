@@ -530,6 +530,8 @@ function sign(slot)
 end
 function visibleSigns() local n=0;for _,slot in ipairs(DeltaSimProfiles.slots) do local b=sign(slot);if b and b:IsVisible() then n=n+1 end end;return n end
 function badge() for _,c in ipairs(mockState[CharacterFrame].children) do if c.deltaSimButton then return c end end end
+-- What the worn equipment is worth, under the line of the game that gives the level.
+function tag() for _,c in ipairs(PaperDollLevelInfo and mockState[PaperDollLevelInfo].children or {}) do if c.deltaSimButton then return c end end end
 function apart(a,b) local l,r,d,t=mockRect(a);local x,y,z,w=mockRect(b);return r<=x+1e-6 or y<=l+1e-6 or t<=z+1e-6 or w<=d+1e-6 end
 -- Inside the screen, and never over the character window, its tabs or our button.
 function placed(what)
@@ -944,7 +946,6 @@ def worth():
     run(vm,'''
 local S,given=DeltaSim
 S.worth=function() return given end
-local function tag() for _,c in ipairs(mockState[PaperDollLevelInfo].children) do if c.deltaSimButton then return c end end end
 player();assert(not tag(),"a frame before the first number");player()
 given={dps=923.6,margin=1.24,n=200,fight="Raid"}
 player();local b=assert(tag());assert(b:IsVisible() and b.word.text=="924 DPS   ·   Raid",b.word.text)
@@ -963,8 +964,7 @@ DeltaSimDB.sheetWorth=false;S.dock.tag();assert(not b:IsVisible());DeltaSimDB.sh
 ''')
     run(vm,'''
 local S=DeltaSim
-local b;for _,c in ipairs(mockState[PaperDollLevelInfo].children) do if c.deltaSimButton then b=c end end
-local x,y=middle(b);if not (S.frame and S.frame:IsShown()) then tap(x,y,"LeftButton");settle() end
+local x,y=middle(tag());if not (S.frame and S.frame:IsShown()) then tap(x,y,"LeftButton");settle() end
 assert(S.frame:IsShown() and S.dock.active())
 ''')
     # In combat nothing is created, and a missing line of the game changes nothing.
@@ -1164,6 +1164,7 @@ def picture(name="fiche",size=(1707,960),before=""):
 DeltaSimDB.tour=nil;DeltaSimDB.lootAuto=true;DeltaSimDB.duration=15
 mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(12590),mockItem(15063)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
 dsim();mockDrain(60000);S.Draw()
+if not S.worth or not S.worth() then S.worth=function() return {dps=S.results.dps,margin=1,n=200,fight=S.text("context.raid")} end end;S.dock.tag()
 C_Item=C_Item or {};C_Item.GetItemQualityColor=function(q) return unpack(({[3]={0,.44,.87},[4]={.64,.21,.93}})[q]) end
 signs(function(t)
  for _,v in pairs(t) do v.dim=true end
@@ -1214,6 +1215,7 @@ placed("picture")
                     tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,tuple(round(c*255) for c in z.tint.values())))
             img.paste(tex,at,tex)
     ours(g.badge())
+    l,t,r,b=rect(g.PaperDollLevelInfo);p.text(((l+r)/2,(t+b)/2),"Niveau 60 Voleur",font=face(13),anchor="mm",fill="#FFD21A");ours(g.tag())
     for slot in s.dockSlots:
         v=s.dockSlots[slot];sign=g.sign(slot);ours(sign[0] if isinstance(sign,tuple) else sign,v.tried and v.tried.id)
     img.save("apercus/"+name+".png")

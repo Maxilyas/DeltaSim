@@ -315,7 +315,7 @@ local function tag()
   local z=worth:CreateTexture(nil,"ARTWORK",nil,1)
   z:SetTexture(ART.."mark.tga");z:SetVertexColor(1,.82,.10);z:SetSize(12,12);z:SetPoint("LEFT",worth,"LEFT",7,0)
   worth.word=worth:CreateFontString(nil,"OVERLAY")
-  worth.word:SetFont(STANDARD_TEXT_FONT,12,"");worth.word:SetPoint("LEFT",worth,"LEFT",22,0)
+  worth.word:SetFont(STANDARD_TEXT_FONT,12,"");worth.word:SetPoint("LEFT",worth,"LEFT",20,0);worth.word:SetPoint("RIGHT",worth,"RIGHT",-6,0);worth.word:SetJustifyH("CENTER")
   worth.action=function() SlashCmdList.DELTASIM("") end
  end
  worth:SetShown(v and true or false)
