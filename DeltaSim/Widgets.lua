@@ -312,7 +312,7 @@ function S.Draw()
  if not ok then
   if not recovered then S.frame:Hide() end
   print("|cffff948bDeltaSim|r  "..tostring(err))
- elseif S.goals then S.goals.wake() end
+ else S.goals.wake();S.bench.wake() end
 end
 function S.open()
  if not S.frame then

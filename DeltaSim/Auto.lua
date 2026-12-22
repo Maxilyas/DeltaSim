@@ -433,7 +433,8 @@ function A.focused() return enabled() and focus~=nil end
 local function work(dt)
  local planner=S.planner
  local goals=S.goals
- if S.busy or planner.running and not (planner.yielded and focus) or goals and goals.holding then return end
+ local bench=S.bench
+ if S.busy or planner.running and not (planner.yielded and focus) or goals and goals.holding or bench and (bench.holding or bench.awake and not focus) then return end
  if not S.live or S.stale then
   if not S.read() then sleep() end
   return

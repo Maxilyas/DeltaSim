@@ -146,6 +146,32 @@ function F.switch(ui,x,y,on,fn,tip)
  piece(ui,"skin5",on and "switch_on" or "switch_off",x,y,1)
  return ui.hit(x,y,62,38,fn,tip)
 end
+-- A line to type in. fn receives the text when it is confirmed, live at every letter.
+function F.input(ui,x,y,w,h,key,value,fn,live,hint)
+ F.well(ui,x,y,w,h)
+ if hint and value=="" then F.text(ui,x+10,y,w-16,h,hint,"8C857A",13) end
+ return ui.add("input",x+10,y+1,w-18,h-2,{key=key,text=tostring(value),fn=fn,update=live})
+end
+-- One thing that can be on or off, with its icon. note stands on the right: what it brings.
+-- what: {id=item} or {spell=number}.
+function F.check(ui,x,y,w,h,label,on,fn,tip,what,note,color)
+ F.well(ui,x,y,w,h,on)
+ local left=x+10
+ if what then ui.icon(x+5,y+4,h-8,what.id and what or nil,what.spell,not on);left=x+h+4 end
+ local right=note and note~="" and F.width(note,12)+10 or 0
+ local size=F.width(label,13)<=x+w-left-right-8 and 13 or 12
+ F.text(ui,left,y,x+w-left-right-6,h,F.fit(label,size,x+w-left-right-8),on and F.ink or F.dim,size)
+ if right>0 then F.text(ui,x+w-right-4,y,right,h,note,color or F.dim,12,"RIGHT") end
+ return ui.hit(x,y,w,h,fn,tip or label,what and what.id,nil,what and what.spell)
+end
+-- The wheel moves the list, the bar shows where it is. first is the first line on screen.
+function F.scroll(ui,x,y,h,first,shown,total,move)
+ if total<=shown then return end
+ S.wheel=function(step) move(-step) end
+ ui.add("fill",x,y,4,h,{color="0B0A09"})
+ local size=math.max(18,math.floor(shown*h/total))
+ ui.add("fill",x,y+math.floor((first-1)*(h-size)/math.max(1,total-shown)),4,size,{color="A08A55"})
+end
 -- A dotted way between two points.
 function F.way(ui,x1,y1,x2,y2,color,size,step,alpha)
  local n=math.max(1,math.floor(math.sqrt((x2-x1)^2+(y2-y1)^2)/(step or 9)))

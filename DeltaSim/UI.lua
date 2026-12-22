@@ -102,14 +102,18 @@ function RS.stop(message,completed)
  RS.busy=nil; RS.progress=nil; RS.message=message;RS.comparing=nil
 end
 local same
+RS.past={}
 function RS.changed(message)
+ RS.version=(RS.version or 0)+1
  RS.buildRows=nil;RS.buildView=nil
  RS.stop(message)
  if RS.loot then RS.loot.invalidate() end
  if RS.sheet then
-  if RS.snapshot and not same(RS.snapshot,RS.sheet) then
-   RS.previous=RS.snapshot
+  if RS.snapshot and not RS.undoing and not same(RS.snapshot,RS.sheet) then
+   RS.past[#RS.past+1]=RS.snapshot
+   if #RS.past>20 then table.remove(RS.past,1) end
   end
+  RS.previous=RS.past[#RS.past]
   RS.snapshot=M.copy(RS.sheet)
  end
  RS.results=nil;RS.weights=nil;RS.listPage=1;RS.chart=1
@@ -230,8 +234,10 @@ same=function(a,b)
 end
 RS.same=same
 function RS.undo()
- if RS.previous then
-  local back=RS.previous;RS.replace(M.copy(back));RS.message="Dernière modification annulée."
+ local back=table.remove(RS.past)
+ if back then
+  RS.undoing=true;RS.replace(back);RS.undoing=nil
+  RS.message="Dernière modification annulée."
  end
 end
 function RS.restore()
@@ -259,8 +265,13 @@ function RS.newSeed()
  RS.seed=((RS.seed or time())+7919)%1000000+1
  RS.changed("Nouvelle série de combats prête.")
 end
-local function publish(result,profile)
+-- What the pieces and the talents on trial bring over what the character really has.
+local function gain(r,result,own)
+ if own then r.gain,r.gainMargin=pairedDiff(own.samples,result.samples) end
+end
+local function publish(result,profile,own)
  local r={dps=result.dps,stdev=result.stdev,iterations=result.iterations,abilities=result.abilities}
+ gain(r,result,own)
  local last=RS.last
  if last and last.result.iterations==result.iterations and not same(last.profile,profile)
    and last.profile.duration==profile.duration and last.profile.durationVariation==profile.durationVariation
@@ -329,6 +340,7 @@ end
 function RS.runSeries(jobs,n,early,preview,complete,owner)
  -- Discard the unfinished background iteration before reseeding for a foreground job.
  if RS.planner then RS.planner.stop() end
+ if RS.bench then RS.bench.preempt() end
  if RS.auto then RS.auto.preempt() end
  if RS.goals then RS.goals.preempt() end
  local advance=RS.makeSeries(jobs,n,early,preview,owner)
@@ -358,12 +370,15 @@ function RS.simulate(weights,quiet,automatic)
   for _,w in ipairs(WEIGHTS) do local p=M.copy(b);w.change(p);jobs[#jobs+1]=p end
  end
  for _,p in ipairs(jobs) do if p.error then RS.message=p.error;say(p.error);redraw();return end end
+ local own=not weights and RS.workshop and RS.workshop.own(b)
+ if own then jobs[2]=own end
  local n=DeltaSimDB.iterations
  if not weights then RS.results=nil end
  if not quiet then RS.tab=2;RS.listPage=1 end
  local started=clock()
  local function preview(res)
   RS.results=res[1];RS.results.preview=true
+  gain(RS.results,res[1],own and res[2])
   RS.chart=1;redraw()
  end
  local function complete(res)
@@ -377,7 +392,7 @@ function RS.simulate(weights,quiet,automatic)
    if not RS.results then publish(res[1],b) end
    say(string.format("Poids calculés sur %d combats par variante.",n))
   else
-   publish(res[1],b);RS.chart=1
+   publish(res[1],b,own and res[2]);RS.chart=1
    local r=RS.results
    r.elapsed=math.max(0,clock()-started)/1000
    if not automatic then say(string.format("%.1f DPS   ± %.1f à 95 %%   ·   %d combats",r.dps,1.96*r.stdev/math.sqrt(n),n)) end

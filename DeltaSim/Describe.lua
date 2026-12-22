@@ -1,0 +1,124 @@
+-- The statistics of an object and the bonuses of its set, in words. Shared by every window.
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local fmt,max=string.format,math.max
+local W={}
+S.describe=W
+local statLabels={holy="Sacré",rap="PA dist.",pierce="Pén. sorts",mp5="Mana / 5 s",spi="Esprit",str="Force",agi="Agi",ap="PA",cr="Crit.",hr="Toucher",er="Expertise",haste="Hâte",arp="Pén.",crit="% crit.",hit="% toucher",phys="Dégâts",sta="End.",sp="Sorts",speed="% hâte",hp="PV",int="Int.",sc="% crit. sorts",sh="% toucher sorts"}
+function W.item(i)
+ local l={}
+ if i.low then l[1]=fmt("%d–%d / %.1f s",i.low,i.high,i.speed) end
+ if i.flat then l[#l+1]="+"..i.flat.." arme" end
+ for _,k in ipairs({"agi","str","ap","rap","holy","pierce","mp5","spi","cr","hr","er","haste","arp","phys","crit","hit","speed","sp","sta","hp","int","sc","sh"}) do
+  if i.stats[k] then l[#l+1]=i.stats[k].." "..statLabels[k] end
+ end
+ if i.damage then l[#l+1]=fmt("%.0f dégâts",i.damage) end
+ if i.skills then for id,n in pairs(i.skills) do l[#l+1]="+"..n.." "..(({[1]="haches",[3]="masses",[5]="épées",[9]="dagues",[10]="pugilat"})[id] or "compétence") end end
+ if i.effects or i.proc then l[#l+1]="Effet spécial" end
+ return table.concat(l,"   ")
+end
+-- Native set highlights reflect the player's equipment. Show the simulated thresholds separately.
+local setText={
+ [143]={[2]="2 % de toucher"},
+ [161]={[3]="15 PA contre les humanoïdes",[5]="1 en dagues"},
+ [184]={[5]="Chance de récupérer 20 points d’énergie"},
+ [261]={[2]="30 PA contre les humanoïdes"},
+ [478]={[5]="Éviscération et Rupture coûtent 5 points d’énergie de moins"},
+ [497]={[5]="15 % de dégâts sur Éviscération"},
+ [498]={[3]="Débiter coûte 10 points d’énergie de moins"},
+ [1676]={[4]="Chance de récupérer 20 points d’énergie"},
+ [2099]={[2]="1 % de toucher",[4]="24 PA et 36 PA de plus contre les humanoïdes",[5]="Éviscération et Marque de mort coûtent 5 points d’énergie de moins"},
+ [2136]={[4]="1 en épées"},
+}
+if S.mana then setText={[1673]={[4]="Courroux du croisé · +65 aux sorts pendant 10 s"},[2101]={[3]="Pièges · recharge réduite de 3 s",[5]="Visée, Flèches multiples et Coup de pied · recharge réduite de 1 s"},[2106]={[5]="Jugement · recharge réduite de 0,5 s"}} end
+for sid in pairs(db.setNames) do
+ local tiers=setText[sid] or {}
+ setText[sid]=tiers
+ for n,stats in pairs(db.sets[sid] or {}) do
+  tiers[n]=tiers[n] or (stats.hit and stats.hit==stats.sh and stats.hit.." % de toucher" or W.item({stats=stats}))
+ end
+ local model=not S.mana and DeltaSimItems.sets[sid]
+ if model then
+  for n,bonus in pairs(model.bonuses) do
+   local proc=bonus.procs and bonus.procs[1]
+   if proc then tiers[n]=tiers[n] or proc.label end
+  end
+ end
+end
+function W.sets(counts,id)
+ if S.ep then return "" end
+ local sid=db.items[id] and db.items[id].set
+ if not sid then return "" end
+ local count=counts[sid] or 0
+ local lines={fmt("Simulation   ·   %s   ·   %d pièce%s",db.setNames[sid],count,count==1 and "" or "s")}
+ for n=1,9 do
+  local label=setText[sid][n]
+  if label then
+   local state=count>=n and "|cff00ff00Actif" or "|cff9cb2caInactif"
+   lines[#lines+1]=state.."   ·   "..n.." p.   "..label.."|r"
+  end
+ end
+ if #lines==1 then lines[2]=S.ep and "Bonus de set exclus du score EP." or "|cff9cb2caAucun bonus de set modélisé pour le DPS.|r" end
+ return "\n"..table.concat(lines,"\n")
+end
+function S.setChanges(before,after,oldID,newID)
+ local old=db.items[oldID] and db.items[oldID].set
+ local new=db.items[newID] and db.items[newID].set
+ if old==new then return end
+ local changes={}
+ local function change(sid,gain)
+  if not sid then return end
+  local a,b=before[sid] or 0,after[sid] or 0
+  local n=max(a,b)
+  local label=setText[sid][n]
+  if not label or a==b then return end
+  local name=db.setNames[sid]:gsub(" Armor$","")
+  if sid==1676 and n==4 or sid==184 and n==5 then label="Regain d’énergie"
+  elseif #label>26 then label="Bonus "..n.." pièces" end
+  local state=gain and "|cff00ff00Actif" or "|cffff3333Perdu"
+  changes[#changes+1]=fmt("%s   ·   %s %d → %d   ·   %s|r",state,name,a,b,label)
+ end
+ change(old,false);change(new,true)
+ if #changes>0 then return changes end
+end
+-- What a piece would change in the sets of a sheet.
+function W.preview(gear,sets,slot,id)
+ local old=gear[slot]
+ if not (db.items[id] and db.items[id].set or db.items[old] and db.items[old].set) then return "" end
+ local ok,why=M.canEquip(gear,slot,id)
+ if not ok then return "\n"..why end
+ local after=M.setCounts(gear,slot,id)
+ local changes=S.setChanges(sets,after,old,id)
+ local note=W.sets(after,id)
+ local lost=db.items[old] and db.items[old].set
+ if changes and lost and setText[lost][sets[lost]] then
+  note=note.."\n"..changes[1]
+ end
+ return note
+end
+-- The client knows the localized name once the item is in its cache. The catalog is in English.
+function W.name(id)
+ if not id then return end
+ if C_Item and C_Item.GetItemNameByID then
+  local ok,text=pcall(C_Item.GetItemNameByID,id)
+  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
+ end
+ local i=db.items[id] or db.consumes[id]
+ return i and i.name
+end
+-- What a random suffix gives on this piece: its points depend on the piece.
+function W.suffix(i,s)
+ if not i or not s then return "" end
+ local stats={}
+ for k,v in pairs(s.stats or {}) do stats[k]=math.floor(v*(i.points or 0)/10000+.5) end
+ for k,v in pairs(s.extra or {}) do stats[k]=(stats[k] or 0)+v end
+ return W.item({stats=stats})
+end
+local ranks={"I","II","III","IV","V","VI"}
+local vials={IP={6947,6949,6950,8926,8927,8928},DP={2892,2893,8984,8985,20844},TX={5654}}
+local kinds={IP="Poison instantané",DP="Poison mortel",TX="Toxine instantanée"}
+function W.poison(p) return p and {id=(vials[p.kind] or {})[p.rank],name=kinds[p.kind].." "..(ranks[p.rank] or p.rank)} end
+W.poisons={}
+for _,q in ipairs({{"IP",6},{"DP",5},{"DP",4},{"IP",5},{"IP",4},{"IP",3},{"IP",2},{"IP",1},{"DP",3},{"DP",2},{"DP",1},{"TX",1}}) do
+ local one=W.poison({kind=q[1],rank=q[2]})
+ W.poisons[#W.poisons+1]={kind=q[1],rank=q[2],id=one.id,name=one.name}
+end

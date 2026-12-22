@@ -9,7 +9,8 @@ local function comma(text) return (text:gsub("%.",",")) end
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.95 and "%+.1f" or "%+.0f") or (v<9.95 and "%.1f" or "%.0f"),v)) end
 
--- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat, 4 settings.
+-- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
+-- 4 settings, 5 the workshop (Workshop.lua).
 -- The equipment list is the loot tab of the expert window, seen differently: same source, same pick.
 -- S.tab belongs to the nine tabs. Here it stays on the first one.
 function E.enter(page,slot)
@@ -18,17 +19,21 @@ end
 function E.navigate(page)
  if page==E.page and not E.slot and not E.all then return end
  if E.page==3 and page~=3 and S.fight then S.fight.close() end
+ if E.page==5 and page~=5 then S.workshop.leave() end
  S.planner.stop();S.editSlot=nil;S.message=nil;S.resetList();S.listPage=1
  E.enter(page);E.first,E.all=1,nil
  S.tab=1
  if page==1 then L.scanBags()
  elseif page==3 and S.fight then S.fight.open()
- elseif page==4 then E.settings=E.settings or 1 end
+ elseif page==4 then E.settings=E.settings or 1
+ elseif page==5 then S.workshop.enter() end
 end
 -- A click on the character: everything that can take this place. A second click goes back.
 function E.pickSlot(slot,key)
+ if E.page==5 and not key then S.workshop.pickSlot(slot);return end
  if E.page==1 and E.slot==slot and not key then E.enter(1);return end
  if E.page==3 and S.fight then S.fight.close() end
+ if E.page==5 then S.workshop.leave() end
  S.message=nil;S.tab=1
  E.enter(1,slot);E.choice=key
 end
@@ -255,13 +260,15 @@ local function result(v,profile,blocked)
   if blocked then lines[2]=T("reason.levelNext") end
  elseif S.ep then
   v.value=profile.score
+  local own=S.workshop.own(profile)
+  if own then v.gain=profile.score-own.score end
   v.subtitle=T("essential.score",S.ep.profile().name)
   lines[1]=T("reason.score")
  else
   local r=S.results
   local running=S.busy and not S.comparing
   if r then
-   v.value=r.dps
+   v.value,v.gain,v.gainMargin=r.dps,r.gain,r.gainMargin
    v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
    lines[1]=v.subtitle
   else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
@@ -269,6 +276,10 @@ local function result(v,profile,blocked)
  for j=1,math.min(4,#(profile.warnings or {})) do
   if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
  end
+ -- The last total stays readable, dimmed, while the next one is computed.
+ if v.value then E.last={value=v.value,gain=v.gain,unit=v.unit}
+ elseif S.busy and not S.comparing and E.last and E.last.unit==v.unit and not blocked and not profile.error then v.value,v.gain,v.stale=E.last.value,E.last.gain,true end
+ if v.gain then lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and whole(math.max(.1,v.gainMargin)) or "0") end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
 end
 local function stop() S.stop(T("essential.cancelled")) end
@@ -604,6 +615,9 @@ local function marks(v)
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] and "same" or nil
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
+  elseif v.page==5 then
+   m.selected=S.workshop.slot()==slot or nil
+   tip=T("work.slotTip")
   elseif v.page==2 and v.map.selected then
    local o=lit[slot]
    m.lit,m.dim=o and true or nil,not o or nil
@@ -644,10 +658,11 @@ function E.model()
  elseif v.page==3 then
   v.fight=S.fight and S.fight.model() or {}
   v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
+ elseif v.page==5 then S.workshop.model(v)
  else settings(v) end
  E.count=v.items and #v.items or v.map and v.map.all and #v.map.all or 0
  E.rows=v.items and 7 or 8
- if modified(sheet,live) then v.reset=E.reset end
+ if v.page~=5 and modified(sheet,live) then v.reset=E.reset end
  -- Every number of the focused piece, in the nine tabs.
  if v.items and v.selected and not facts then
   local pick=v.selected.item

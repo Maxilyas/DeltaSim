@@ -86,9 +86,9 @@ local function sheet(ui,v,X,Y)
 end
 
 -- ---- what every page shares: title, tabs, the worth of the sheet and the kind of fight
-local pages={"gear","goals","fight","settings"}
+local pages={{1,"gear"},{2,"goals"},{3,"fight"},{5,"work"},{4,"settings"}}
 local function frame(ui,v,X,Y)
- for i,key in ipairs(pages) do F.tab(ui,X+18+(i-1)*126,Y+TALL,122,T("tab."..key),v.page==i,function() v.navigate(i) end) end
+ for i,p in ipairs(pages) do F.tab(ui,X+18+(i-1)*122,Y+TALL,118,T("tab."..p[2]),v.page==p[1],function() v.navigate(p[1]) end) end
  F.window(ui,X,Y,WIDE,TALL,v.title,fit(v.message or v.sub or "",13,WIDE-60))
  F.button(ui,X+WIDE-38,Y+11,26,26,"×",function() S.frame:Hide() end,"red",T("set.close"))
  if v.back then F.button(ui,X+14,Y+12,128,28,v.back.label,v.back.run,"dark",nil,13) end
@@ -96,7 +96,7 @@ local function frame(ui,v,X,Y)
 end
 local function bar(ui,v,X,Y)
  local y=Y+588
- if v.busy then
+ if v.busy and not v.value then
   F.text(ui,X+20,y,190,20,T("home.running"),gold,14).progress=true
   F.timer(ui,X+20,y+24,188,10,S.progress or 0,true)
   F.button(ui,X+218,y+6,84,30,T("home.stop"),v.stop,"dark",nil,13)
@@ -105,9 +105,21 @@ local function bar(ui,v,X,Y)
  elseif v.value then
   local number=v.unit=="EP" and comma(fmt("%.0f",v.value)) or digits(v.value)
   local w=#number*15+10
-  F.text(ui,X+20,y,w,38,number,ink,27)
-  F.text(ui,X+22+w,y+8,240,24,T(v.reset and "bar.tried" or "bar.worn",v.unit),dim,14)
-  ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
+  F.text(ui,X+20,y,w,38,number,v.stale and dim or ink,27)
+  if v.gain then
+   local face=v.gainMargin and math.abs(v.gain)<=v.gainMargin and "same" or v.gain>0 and "up" or "down"
+   local text=short(v.gain)
+   local wide=long(text,18)+8
+   F.text(ui,X+22+w,y+8,40,24,v.unit,dim,14)
+   F.text(ui,X+64+w,y+1,wide,36,text,v.stale and dim or tone[face],18)
+   F.text(ui,X+66+w+wide,y+8,120,24,T("bar.trial"),dim,13)
+   ui.hit(X+16,y,w+wide+160,38,nil,v.summaryTip or v.subtitle)
+  else
+   F.text(ui,X+22+w,y+8,240,24,T(v.reset and "bar.tried" or "bar.worn",v.unit),dim,14)
+   ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
+  end
+  if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
+  if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
   F.text(ui,X+20,y,v.contexts and 330 or 770,38,v.contexts and lay(v.subtitle or "",13,330,2) or fit(v.subtitle or "",13,770),dim,13,nil,v.contexts and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and 334 or 700,38,nil,v.summaryTip) end
@@ -116,7 +128,7 @@ local function bar(ui,v,X,Y)
   local n=#v.contexts
   local w=n>3 and 74 or 86
   local x=X+WIDE-18-n*(w+6)+6
-  F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT")
+  if not v.undo then F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT") end
   for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,14) end
  end
 end
@@ -622,6 +634,7 @@ function S.essentialView(ui,v)
  elseif v.page==1 then gear(ui,v,X,Y)
  elseif v.page==2 then goals(ui,v,X,Y)
  elseif v.page==3 and S.fight then S.fight.draw(ui,X+18,Y+68,CHART,508,v.fight)
- elseif v.page==4 then settings(ui,v,X,Y) end
+ elseif v.page==4 then settings(ui,v,X,Y)
+ elseif v.page==5 then S.workshop.draw(ui,X+18,Y+68,CHART,508,v) end
  bar(ui,v,X,Y)
 end

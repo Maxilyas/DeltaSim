@@ -39,6 +39,7 @@ Verdict.lua
 Facts.lua
 Path.lua
 Icons.lua
+Describe.lua
 Loot.lua
 Insights.lua
 Encounter.lua
@@ -47,6 +48,7 @@ Planner.lua
 Kills.lua
 Goals.lua
 Outfit.lua
+Bench.lua
 Quests.lua
 Reminders.lua
 Builds.lua
@@ -60,6 +62,8 @@ Widgets.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
+Workshop.lua
+RoomPieces.lua
 Essential.lua
 Expedition.lua
 QuestView.lua
