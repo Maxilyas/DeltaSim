@@ -56,3 +56,20 @@ function S.damageIcons(b)
   return {icon="Ability_Rogue_SliceDice"}
  end
 end
+local function client(space,ask,id)
+ if not id or not space or not space[ask] then return end
+ local ok,text=pcall(space[ask],id)
+ if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
+end
+-- Sources without a spell of their own, or that share the one of another source.
+local own={["Pet Attack"]=true,Hawk=true}
+-- What a player calls a damage source. The engine writes in English: the client answers first, then
+-- Texts.lua. The second value is set for the attacks that an item or a talent adds.
+function S.sourceName(name,visual)
+ if name=="Main Hand" or name=="Off Hand" then return M.slotNames[name=="Main Hand" and 16 or 17] end
+ local base,extra=name:gsub("^Extra Attack: ","")
+ local plain,rank=base:match("^(.-) %(R(%d+)%)$")
+ base=plain or base
+ local text=not own[base] and client(C_Spell,"GetSpellName",visual.spell) or S.texts["source."..base] or client(C_Item,"GetItemNameByID",visual.id) or base
+ return rank and S.text("source.rank",text,rank) or text,extra>0
+end

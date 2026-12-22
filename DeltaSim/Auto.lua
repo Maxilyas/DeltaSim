@@ -13,9 +13,13 @@ local asked={}
 local job,focus,dirty,scan,scanDelay,delay,context
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function enabled() return A.started and DeltaSimDB and DeltaSimDB.lootAuto end
+local awake=false
 local function wake()
- if not combat() then frame:SetScript("OnUpdate",update) end
+ if not combat() then awake=true;frame:SetScript("OnUpdate",update) end
 end
+local function sleep() awake=false;frame:SetScript("OnUpdate",nil) end
+-- Nothing left to compare in the background.
+function A.idle() return not awake end
 local function redraw()
  if S.tab==7 and S.frame and S.frame:IsShown() then S.Draw() end
 end
@@ -430,7 +434,7 @@ local function work(dt)
  local planner=S.planner
  if S.busy or planner.running and not (planner.yielded and focus) then return end
  if not S.live or S.stale then
-  if not S.read() then frame:SetScript("OnUpdate",nil) end
+  if not S.read() then sleep() end
   return
  end
  if delay then delay=delay-dt;if delay>0 then return end;delay=nil end
@@ -462,7 +466,7 @@ local function work(dt)
   end
   if not v then
    if not scan and not scanDelay then
-    frame:SetScript("OnUpdate",nil)
+    sleep()
     if S.reminders then S.reminders.idle() end
    end
    return
@@ -521,7 +525,7 @@ local function startScan()
  end)
 end
 local function tick(self,dt)
- if combat() then self:SetScript("OnUpdate",nil);return end
+ if combat() then sleep();return end
  if scanDelay then
   scanDelay=scanDelay-dt
   if scanDelay<=0 then scanDelay=nil;startScan() end
@@ -538,14 +542,14 @@ local function tick(self,dt)
   if not focus then return end
  end
  if not enabled() then
-  if not scan and not scanDelay then self:SetScript("OnUpdate",nil) end
+  if not scan and not scanDelay then sleep() end
  elseif not scanDelay or focus or job then work(dt) end
 end
 update=function(self,dt)
  local ok,err=pcall(tick,self,dt)
  if not ok then
   A.lastError=err;job=nil;scan=nil
-  self:SetScript("OnUpdate",nil)
+  sleep()
  end
 end
 function A.reset()
@@ -573,7 +577,7 @@ function A.set(on)
   if S.state then S.state.lootMemo=nil end
   watching={};cache={};extra={};queue={};groups={}
   job=nil;context=nil;scan=nil;scanDelay=nil;focus=nil;asked={};dirty=nil;delay=nil
-  A.done=0;A.total=0;frame:SetScript("OnUpdate",nil)
+  A.done=0;A.total=0;sleep()
  end
  redraw()
 end
@@ -593,7 +597,7 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
  if event=="PLAYER_LOGOUT" then saveMemo();return end
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
-  self:SetScript("OnUpdate",nil);job=nil;focus=nil;asked={};scan=nil;watching={}
+  sleep();job=nil;focus=nil;asked={};scan=nil;watching={}
  elseif event=="BANKFRAME_OPENED" then
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then

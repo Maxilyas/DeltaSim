@@ -196,30 +196,37 @@ local function keep(saved)
    manualArmor=saved.manualArmor,target=M.copy(saved.target)}
  end
 end
+-- What a named fight or the player's own one changes in a table of settings. X.apply and X.restore
+-- write it for good, Fight.lua on a copy: both simulate the same fight.
+function X.write(saved,key)
+ local own=saved.customContext
+ for _,def in ipairs(X.list) do
+  local p=def.key==key and preset(def)
+  if p then
+   local creature=DeltaSimCreatures and DeltaSimCreatures[p[3]]
+   if creature then saved.target.armor=creature.armor end
+   S.insights.scenario(saved,def.preset)
+   return p[3]
+  end
+ end
+ if key~="custom" or not own then return end
+ saved.duration,saved.durationVariation,saved.followTarget,saved.manualArmor=own.duration,own.durationVariation,own.followTarget,own.manualArmor
+ saved.target=M.copy(own.target)
+ S.encounter.normalize(saved)
+end
 function X.apply(name)
  local key=aliases[name]
  local refusal=blocked()
  if refusal then return false,refusal end
  if not key then return false,T("context.unknown") end
  keep(DeltaSimDB)
- for _,def in ipairs(X.list) do
-  if def.key==key then
-   local level=preset(def)[3]
-   local creature=DeltaSimCreatures and DeltaSimCreatures[level]
-   if creature then DeltaSimDB.target.armor=creature.armor end
-   S.insights.preset(def.preset)
-   S.message=T("context.applied",T("context."..key),level)
-   return true,S.message
-  end
- end
+ local level=X.write(DeltaSimDB,key)
+ S.changed(T("context.applied",T("context."..key),level))
+ return true,S.message
 end
 function X.restore()
- local saved=DeltaSimDB
- local own=saved.customContext
- if blocked() or not own then return false end
- saved.duration,saved.durationVariation,saved.followTarget,saved.manualArmor=own.duration,own.durationVariation,own.followTarget,own.manualArmor
- saved.target=M.copy(own.target)
- S.encounter.normalize(saved)
+ if blocked() or not DeltaSimDB.customContext then return false end
+ X.write(DeltaSimDB,"custom")
  S.changed(T("context.restored"))
  return true
 end

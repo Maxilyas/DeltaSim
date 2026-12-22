@@ -366,11 +366,12 @@ local function summary()
     local y=175+(j-1)*40
     local visual=source(e.name)
     icon(446,y+2,29,visual,visual.spell)
-    txt(484,y,192,32,e.name,ink,13);box(682,y+11,141,9,slate)
+    local name=S.sourceName(e.name,visual)
+    txt(484,y,192,32,name,ink,13);box(682,y+11,141,9,slate)
     art(j<=3 and "cool" or "violet",682,y+11,max(1,141*e.v.dps/list[1].v.dps),9)
     txt(830,y,73,32,fmt("%.1f",e.v.dps),teal,14,"RIGHT")
     txt(910,y,76,32,fmt("%.1f %%",100*e.v.dps/res.dps),muted,14,"RIGHT")
-    hit(445,y,541,35,nil,fmt("%s\n%.1f utilisations   ·   %.1f critiques\n%.1f ratés   ·   %.1f esquives   ·   %.1f ticks",e.name,e.v.casts,e.v.crits,e.v.miss,e.v.dodge,e.v.ticks),not visual.spell and visual.id or nil,nil,visual.spell)
+    hit(445,y,541,35,nil,fmt("%s\n%.1f utilisations   ·   %.1f critiques\n%.1f ratés   ·   %.1f esquives   ·   %.1f ticks",name,e.v.casts,e.v.crits,e.v.miss,e.v.dodge,e.v.ticks),not visual.spell and visual.id or nil,nil,visual.spell)
    end
   end
  else

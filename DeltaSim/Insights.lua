@@ -132,13 +132,17 @@ function I.cost(e)
  return total/10000,table.concat(lines,"\n")
 end
 I.presets={{"Raid",180,63,5},{"Donjon",45,62,0},{"Trash",15,60,0},{"Burst",30,63,0}}
-function I.preset(n)
- local d,p=DeltaSimDB,I.presets[n]
+-- Write a scenario into a table of settings. The Combat page does it on a copy.
+function I.scenario(d,n)
+ local p=I.presets[n]
  d.duration,d.durationVariation,d.target.level=p[2],p[4],p[3]
  d.followTarget=false
  d.target.mob,d.target.family=nil,nil
  d.target.boss=nil;d.target.count=nil;d.target.pauseLen=nil;S.encounter.normalize(d)
- S.changed("Scénario "..p[1].." appliqué. Armure et affaiblissements conservés.")
+end
+function I.preset(n)
+ I.scenario(DeltaSimDB,n)
+ S.changed("Scénario "..I.presets[n][1].." appliqué. Armure et affaiblissements conservés.")
 end
 local types={Beast=1,["Bête"]=1,Demon=2,["Démon"]=2,Dragonkin=3,Draconien=3,Elemental=4,["Élémentaire"]=4,Giant=5,["Géant"]=5,Humanoid=6,["Humanoïde"]=6,Mechanical=7,["Mécanique"]=7,Undead=8,["Mort-vivant"]=8}
 function I.target()

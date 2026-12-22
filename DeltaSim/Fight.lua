@@ -1,0 +1,460 @@
+-- The page "Combat": what the sheet is worth in each fight, where its damage comes from and what
+-- would raise it. F.model() only reads finished results. The fights that are not chosen are
+-- simulated by a worker of their own while the page is open, on a copy of the settings.
+local S,M=DeltaSim,DeltaSimProfiles
+local N,X,T=S.native,S.context,S.text
+local fmt,floor,max,min=string.format,math.floor,math.max,math.min
+local F={}
+S.fight=F
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function comma(text) return (text:gsub("%.",",")) end
+local function whole(n) return (tostring(floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
+local function one(n) return (comma(fmt("%.1f",n)):gsub(",0$","")) end
+-- A margin at 95 %, never written as zero.
+local function within(margin) return comma(fmt("± %.1f",max(.1,margin))) end
+-- Turns the green hills into neutral ground, for what is neither solo, dungeon nor raid.
+local GREY="E6A0FF"
+local function letters(text) return select(2,text:gsub("[^\128-\191]","")) end
+local function length(seconds)
+ local m,s=floor(seconds/60),seconds%60
+ return m==0 and T("fight.seconds",s) or s==0 and T("fight.minutes",m) or T("fight.both",m,s)
+end
+local function who(c)
+ if c.key=="solo" then return T("fight.monster") end
+ if c.key~="custom" then return T("fight.boss",c.level) end
+ local boss=c.targets==1 and c.boss and DeltaSimSources.bosses[c.boss]
+ return boss and boss[1] or c.targets>1 and T("fight.many",c.targets,c.level) or T("fight.one",c.level)
+end
+local function keys(current)
+ local list={"solo","dungeon","raid"}
+ if current=="custom" or DeltaSimDB.customContext then list[4]="custom" end
+ return list
+end
+-- The settings of a fight, on a copy. DeltaSimDB only changes when the player clicks.
+local function settings(key,current)
+ local d=DeltaSimDB
+ local z={duration=d.duration,durationVariation=d.durationVariation,followTarget=d.followTarget,target=M.copy(d.target),rates=d.rates,customContext=d.customContext}
+ if key~=current then X.write(z,key) end
+ return z
+end
+
+-- ---- finished numbers. Each belongs to one profile, one count of fights and one seed.
+local known,measured={},{}
+local taken,heard
+local function matches(q,p) return q.n==DeltaSimDB.iterations and q.seed==S.seed and S.same(q.profile,p) end
+local function find(list,p) for _,q in ipairs(list) do if matches(q,p) then return q end end end
+local function remember(p,r)
+ table.insert(known,1,{profile=p,n=r.iterations,seed=S.seed,dps=r.dps,stdev=r.stdev,abilities=r.abilities})
+ known[9]=nil
+end
+-- The number of the chosen fight stays on its tile once another one is chosen.
+local function harvest()
+ local last=S.last
+ if last and last~=taken then taken=last;remember(last.profile,last.result) end
+end
+-- S.changed forgets the weights. Kept here with their profile, they come back with it.
+local function weighed(p)
+ local w=S.weights
+ if w and w~=heard then
+  heard=w
+  table.insert(measured,1,{profile=p,n=w.n,seed=S.seed,rows=w});measured[7]=nil
+ end
+ return find(measured,p),#measured>0
+end
+
+-- ---- the worker. The engine has one random stream: this work gives way to every other, and a
+-- series cut in the middle of a fight is thrown away, never taken up again.
+local worker=CreateFrame("Frame")
+local opened,awake,fresh,job,tried,sheet,failed
+local function rest() awake=nil;worker:SetScript("OnUpdate",nil) end
+local function ready()
+ if S.ep or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
+ local p=S.profile()
+ return not p.error and p or nil
+end
+local function start()
+ if not ready() then return end
+ local n,current=DeltaSimDB.iterations,X.current().key
+ for _,key in ipairs(keys(current)) do
+  local p=key~=current and M.build(S.sheet,settings(key,current))
+  if p and not p.error and not find(known,p) and not (failed and matches(failed,p)) then
+   return {key=key,profile=p,n=n,part=0,advance=S.makeSeries({p},n)}
+  end
+ end
+end
+-- The chosen fight goes through the common calculation, once: a player who stops it is obeyed,
+-- whoever started it. S.changed makes a new snapshot of the sheet each time.
+local function attempt(p) sheet=S.snapshot;tried=p and {profile=p,n=DeltaSimDB.iterations,seed=S.seed} end
+local function tick()
+ if combat() then job=nil;rest();return end
+ if S.busy or S.planner.running or S.goals and S.goals.holding then
+  job=nil
+  if S.busy and not S.comparing and sheet~=S.snapshot then attempt(ready()) end
+  return
+ end
+ if fresh then
+  fresh=nil
+  local p=ready()
+  if not p then job=nil;rest();return end
+  harvest()
+  if (not S.results or S.results.iterations~=DeltaSimDB.iterations) and not (tried and matches(tried,p)) then
+   S.simulate(false,true,true);attempt(p);return
+  end
+ end
+ if not S.auto.idle() then
+  if job then job=nil;S.Draw() end
+  return
+ end
+ -- A series short enough to start and end between two frames leaves only this trace.
+ if job and job.turn~=S.turn then job=nil end
+ if not job then
+  job=start()
+  if not job then rest();return end
+  S.Draw()
+ end
+ local ok,res,part=job.advance(DeltaSimDB.budget or 5)
+ job.turn=S.turn
+ if ok and not res then job.part=part;S.updateProgress(part);return end
+ if ok then remember(job.profile,res[1])
+ else F.lastError,failed=tostring(res),{profile=job.profile,n=job.n,seed=S.seed} end
+ job=nil
+ S.Draw()
+end
+local function update()
+ local ok,why=pcall(tick)
+ if not ok then F.lastError=tostring(why);job=nil;rest() end
+end
+local function wake()
+ fresh=true
+ if not awake and not combat() then awake=true;worker:SetScript("OnUpdate",update) end
+end
+function F.open()
+ if not opened then opened=true;tried,sheet=nil,nil end
+ wake()
+end
+function F.close() opened,job=nil,nil;rest() end
+worker:RegisterEvent("PLAYER_REGEN_ENABLED")
+worker:SetScript("OnEvent",function() if opened then wake() end end)
+
+-- ---- the model
+local function stop() S.stop(T("essential.cancelled")) end
+local function advanced(tab)
+ return function()
+  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
+  S.essential.settings=nil;S.display.advanced(tab)
+ end
+end
+local function rules(m)
+ for _,tab in ipairs({5,4,3,6}) do m.rules[#m.rules+1]={label=T("fight.rule"..tab),tip=T("fight.rule"..tab).."\n"..T("fight.ruleTip"..tab),run=advanced(tab)} end
+end
+-- Eight lines at most, the last one for everything else. The whole numbers written beside the bars
+-- add up to the whole total, each less than one away from its own value.
+local function lines(list,total)
+ table.sort(list,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
+ local out,rest={},total
+ for j=1,#list>8 and 7 or #list do out[j]=list[j];rest=rest-list[j].value end
+ if #list>8 then
+  local tip={T("fight.others")}
+  for j=8,min(#list,19) do tip[#tip+1]=list[j].name.."   "..one(list[j].value) end
+  out[8]={name=T("fight.others"),value=rest,others=true,tip=table.concat(tip,"\n")}
+ end
+ local left,order=floor(total+.5),{}
+ for j,b in ipairs(out) do b.shown=floor(b.value);left=left-b.shown;order[j]=b;b.place=j end
+ table.sort(order,function(a,b)
+  local u,v=a.value-a.shown,b.value-b.shown
+  if u~=v then return u>v end
+  return a.place<b.place
+ end)
+ for j=1,left do if order[j] then order[j].shown=order[j].shown+1 end end
+ for _,b in ipairs(out) do b.text=b.shown==0 and "< 1" or whole(b.shown) end
+ return out
+end
+local swings={["Main Hand"]=true,["Off Hand"]=true,["Pet Attack"]=true,Hawk=true}
+local function sources(r)
+ local ask=S.damageIcons(S.sheet)
+ local list,sum={},0
+ for _,v in pairs(r.abilities) do sum=sum+v.dps end
+ for key,v in pairs(r.abilities) do
+  if v.dps>0 then
+   local visual=ask(key)
+   local name,extra=S.sourceName(key,visual)
+   local parts={}
+   for _,q in ipairs({{v.casts,swings[key] and "swing" or "cast"},{v.crits,"crit"},{v.miss,"miss"},{v.dodge,"dodge"},{v.ticks,"tick"}}) do
+    if q[1]>=.05 then parts[#parts+1]=T("fight."..q[2]..(q[1]<1.95 and "" or q[2]=="miss" and "es" or "s"),one(q[1])) end
+   end
+   local tip={}
+   if #parts>0 then tip[1]=T("fight.each",table.concat(parts,", ")) end
+   if extra then tip[#tip+1]=T("fight.extra") end
+   tip[#tip+1]=T(r.preview and "fight.rough" or "fight.average",r.n or r.iterations)
+   -- Fights of different lengths: the engine averages the total by fight and the sources by second.
+   list[#list+1]={name=name,key=key,value=v.dps*r.dps/sum,native=table.concat(tip,"\n"),item=not visual.spell and visual.id or nil,spell=visual.spell}
+  end
+ end
+ local out=lines(list,r.dps)
+ for _,b in ipairs(out) do
+  if not b.others then
+   b.native=T("fight.share",b.text,one(100*b.value/r.dps)).."\n"..b.native
+   b.tip=b.name.."\n"..b.native
+  end
+ end
+ return out
+end
+local function note(c)
+ local far=S.mana and S.mana.hunter and S.sheet.options.style~="sv_melee"
+ if c.key~="solo" then
+  local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or "fight.note")
+  return c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
+ end
+ local text=T(far and "fight.noteSoloFar" or "fight.noteSolo")
+ if not c.raidBuffs and not c.raidDebuffs then return text end
+ return text.." "..T(not c.raidDebuffs and "fight.noteBuffs" or not c.raidBuffs and "fight.noteDebuffs" or "fight.noteBoth")
+end
+local function describe(c,t,why)
+ local span=c.variation and c.variation>0
+ local tip={t.label,who(c)..", "..T(span and "fight.armorRange" or "fight.armor",whole(c.armor),length(c.duration),c.variation)}
+ if c.pause then tip[#tip+1]=T("fight.pause",c.pause) end
+ if c.follow then tip[#tip+1]=T("fight.follow") end
+ if why then tip[#tip+1]=why
+ elseif not t.value then tip[#tip+1]=T(t.busy and "fight.computing" or t.on and not S.busy and "fight.asked" or "fight.waiting")
+ elseif t.rough then tip[#tip+1]=T("fight.rough",t.n)
+ else tip[#tip+1]=T("fight.number",whole(t.value),within(t.margin),t.n) end
+ tip[#tip+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
+ tip[#tip+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
+ tip[#tip+1]=T(t.on and "fight.chosen" or "fight.choose")
+ return table.concat(tip,"\n")
+end
+local function tile(key,c,current,r,why)
+ local on=key==current
+ local running=S.busy and not S.comparing and not S.weighing
+ local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..(key=="custom" and "solo" or key),tint=key=="custom" and GREY or nil,
+  lines={who(c),length(c.duration)}}
+ if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
+ if on and running and (not r or r.preview) then t.busy,t.part=true,S.progress or 0
+ elseif not on and not r and job and job.key==key then t.busy,t.part=true,job.part
+ elseif on and not r and not why and not S.busy then t.locked=T("fight.todo") end
+ t.tip=describe(c,t,why)
+ t.run=function()
+  if on then return end
+  if key=="custom" then if not X.restore() then return end elseif not X.apply(key) then return end
+  if not S.profile().error then S.simulate(false,true,true) end
+ end
+ return t
+end
+local function tiles(m,current,r)
+ for j,key in ipairs(keys(current.key)) do
+  local c,found=current,r
+  if key~=current.key then
+   local d=settings(key,current.key)
+   c=X.describe(d,S.sheet,S.live.level);c.key=key
+   found=not m.blocked and find(known,M.build(S.sheet,d)) or nil
+  end
+  m.contexts[j]=tile(key,c,current.key,found,m.blocked and m.blocked.text[1])
+ end
+ m.sub=T("fight.during",who(current),length(current.duration))
+end
+local function gains(m,p)
+ local g={title=T("fight.gains"),rows={}}
+ m.weights=g
+ if S.busy and S.weighing then
+  g.busy,g.part,g.text,g.label,g.run=true,S.progress or 0,T("fight.weighing"),T("home.stop"),stop
+  return
+ end
+ local q,before=weighed(p)
+ if not q then
+  g.old=before
+  g.text,g.label,g.tip=T(before and "fight.again" or "fight.first"),T(before and "fight.redo" or "fight.run"),T("fight.gainsTip",DeltaSimDB.iterations)
+  g.run=function() if S.busy then S.stop() end;S.simulate(true,true,true) end
+  return
+ end
+ local all={}
+ for j,w in ipairs(q.rows) do
+  local by=w.unit=="%" and 1 or 10
+  local v,margin=w.value*by,w.margin*by
+  local row={name=S.texts["fight.gain."..w.name] or by.." "..w.name,value=v,margin=margin,place=j}
+  local number=comma(fmt("%+.1f",v))
+  if v==0 and margin==0 then row.state,row.rank,row.text="zero",3,T("fight.zero")
+  elseif math.abs(v)<=margin then row.state,row.rank,row.text="unsure",2,T("fight.unsure")
+  else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and T("fight.tiny") or number end
+  row.tip=row.name.."\n"..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
+   ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.n)
+  all[j]=row
+ end
+ table.sort(all,function(a,b)
+  if a.rank~=b.rank then return a.rank<b.rank end
+  if a.value~=b.value then return a.value>b.value end
+  return a.place<b.place
+ end)
+ for j=1,min(4,#all) do g.rows[j]=all[j] end
+end
+local function simulated(m,p)
+ local current=X.current()
+ harvest()
+ local r=S.results
+ if not r or r.preview then r=find(known,p) or r end
+ tiles(m,current,r)
+ m.from,m.note=T("fight.from"),note(current)
+ if r then m.total,m.rough,m.bars=r.dps,r.preview,sources(r)
+ elseif S.busy and not S.comparing then m.empty={text=S.weighing and T("fight.coming") or T("fight.running",DeltaSimDB.iterations),label=T("home.stop"),run=stop,busy=true}
+ else m.empty={text=T("fight.none"),label=T("fight.run"),run=function() if S.busy then S.stop() end;S.simulate(false,true,true) end} end
+ gains(m,p)
+ rules(m)
+end
+-- Below level 60 no fight is simulated: no number here, only what the addon does meanwhile.
+local function early(m)
+ m.sub=T("fight.levelSub")
+ for j,key in ipairs({"solo","dungeon","raid"}) do
+  local p=S.insights.presets[X.list[j].preset]
+  local c={key=key,level=p[3],duration=p[2],targets=1}
+  m.contexts[j]={key=key,label=T("context."..key),land="land_"..key,locked=T("fight.levelLock"),lines={who(c),length(c.duration)},tip=T("context."..key).."\n"..T("fight.levelWhy")}
+ end
+ m.blocked={code="level",title=T("fight.levelTitle"),text={T("fight.levelWhy"),T("fight.levelNow")},
+  part=S.live.level/60,at=T("fight.levelAt",S.live.level),actions={
+   {label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(2) end},
+   {label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(3) end}}}
+end
+-- The other method: a sum of statistics, for the classes that have weights.
+local function score(m,p)
+ local ep=S.ep
+ local active=ep.profile()
+ m.title,m.sub,m.unit=T("fight.scoreTitle"),T("fight.scoreSub"),T("fight.points")
+ m.blocked={code="score",title=m.title,text={T("fight.scoreNote")}}
+ m.from,m.note,m.total=T("fight.scoreFrom"),p.error or T("fight.scoreNote"),p.score
+ for j,q in ipairs(S.class.profiles) do
+  local on=q==active
+  m.contexts[j]={key=q.key,label=q.name,on=on,value=on and p.score or nil,land="land_solo",tint=GREY,
+   locked=q.description,lines=on and {q.description,T("fight.scoreOn")} or {"",T("fight.scoreOff")},
+   tip=q.name.."\n"..T("fight.scoreTip"),run=function() if not on then ep.select(q) end end}
+ end
+ local list,all={},{}
+ for key,weight in pairs(active.weights) do
+  local amount=p.stats[key] or 0
+  local name=ep.labels[key] or key
+  if amount*weight>0 then
+   list[#list+1]={name=name,key=key,value=amount*weight,tip=name.."\n"..T("fight.scoreShare",one(amount),comma(fmt("%.2f",weight)),one(amount*weight),one(100*amount*weight/max(1,p.score)))}
+  end
+  -- Weapons and percentages count one by one, the other statistics by ten.
+  local single=S.texts["fight.score."..key]
+  local gain=weight*(single and 1 or 10)
+  name=single or T("fight.scoreTen",name)
+  all[#all+1]={name=name,value=gain,state="up",text="+"..one(gain),tip=name.."\n"..T("fight.scoreGain",one(gain),active.name)}
+ end
+ m.bars=lines(list,p.score)
+ table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
+ m.weights={title=T("fight.scoreGains"),rows={}}
+ for j=1,min(4,#all) do m.weights.rows[j]=all[j] end
+ m.rules={{label=T("fight.scoreRule2"),tip=T("fight.scoreRuleTip2"),run=advanced(2)},
+  {label=T("fight.scoreRule0"),tip=T("fight.scoreRuleTip0"),run=function() S.toggleMode(false);if not S.ep and not S.profile().error then S.simulate(false,true,true) end end}}
+end
+function F.model()
+ local m={title=T("fight.title"),sub="",unit=T("fight.unit"),contexts={},bars={},weights={rows={}},rules={}}
+ if not S.live or not S.sheet then
+  m.blocked={code="read",title=T("fight.missing"),text={T("fight.unread")},actions={{label=T("fight.read"),run=function() S.read() end}}}
+  return m
+ end
+ local _,_,refusal=S.method()
+ if refusal then early(m);return m end
+ local p=S.profile()
+ if S.ep then score(m,p);return m end
+ if not p.error then simulated(m,p);return m end
+ local talents=S.sheet.needsTalents and not next(S.sheet.talents)
+ m.blocked={code="sheet",title=T("fight.missing"),text={p.error},actions={{label=T(talents and "action.talents" or "action.fix"),run=advanced(talents and 3 or 1)}}}
+ tiles(m,X.current())
+ rules(m)
+ return m
+end
+
+-- ---- the drawing, for a rectangle of 780 by 508
+local TILE,LEFT,RIGHT,TOP,ROW=122,420,336,138,31
+local gold="FFCB3C"
+local function drawTile(ui,t,x,y,w)
+ N.well(ui,x,y,w,TILE,t.on)
+ N.stretch(ui,"skin4",t.land,x+2,y+TILE-62,w-4,60,t.tint,t.on and .95 or .7)
+ N.text(ui,x+8,y+7,w-16,24,t.label,t.on and N.gold or N.ink,16,"CENTER")
+ -- Gold alone would not tell the chosen fight to everyone.
+ if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
+ if t.value then
+  N.text(ui,x+8,y+29,w-16,40,whole(t.value),t.rough and N.dim or N.ink,30,"CENTER")
+  if t.busy then N.timer(ui,x+w/2-50,y+65,100,5,t.part,true) end
+ elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
+ else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end
+ for j=1,2 do N.text(ui,x+6,y+52+j*20,w-12,20,S.shorten(t.lines[j],w<200 and 24 or 28),N.ink,w<200 and 12 or 14,"CENTER") end
+ ui.hit(x,y,w,TILE,t.run,t.tip)
+end
+local function drawBars(ui,x,y,m)
+ N.text(ui,x,y,300,26,m.from,N.gold,17)
+ if #m.bars>0 then N.text(ui,x+300,y+4,LEFT-300,22,m.rough and T("fight.estimate") or m.unit,N.dim,12,"RIGHT") end
+ local top=1
+ for _,b in ipairs(m.bars) do top=max(top,b.value) end
+ for j,b in ipairs(m.bars) do
+  local at=y+30+(j-1)*ROW
+  local n=letters(b.name)
+  N.text(ui,x,at,192,ROW,S.shorten(b.name,26),b.others and N.dim or N.ink,n>22 and 12 or n>19 and 13 or 14)
+  N.nine(ui,"skin4","bar",x+196,at+7,172,17,{4,4},1)
+  N.fill(ui,x+197,at+8,170*b.value/top,15,gold)
+  N.text(ui,x+LEFT-48,at,48,ROW,b.text,N.ink,15,"RIGHT")
+  ui.hit(x,at,LEFT,ROW,nil,b.tip,b.item,nil,b.spell).nativeTip=b.native
+ end
+ local e=m.empty
+ if e then
+  N.well(ui,x,y+30,LEFT,ROW*8-6)
+  N.text(ui,x+30,y+80,LEFT-60,44,e.text,N.ink,15,"CENTER",2)
+  N.button(ui,x+LEFT/2-80,y+146,160,38,e.label,e.run,e.busy and "dark" or "red")
+ end
+end
+local function drawGains(ui,x,y,g,unit)
+ N.text(ui,x,y,RIGHT-60,26,g.title,N.gold,17)
+ if #g.rows>0 then N.text(ui,x+RIGHT-72,y+4,60,22,unit,N.dim,12,"RIGHT") end
+ for j,row in ipairs(g.rows) do
+  local at=y+30+(j-1)*47
+  N.well(ui,x,at,RIGHT,42)
+  local margin=row.margin and (row.state=="up" or row.state=="down")
+  N.text(ui,x+12,at,190,42,row.name,N.ink,15)
+  N.text(ui,x+RIGHT-(margin and 137 or 162),at,margin and 80 or 150,42,row.text,N.tone[row.state] or N.dim,(margin or row.state=="up") and 19 or 14,"RIGHT")
+  if margin then N.text(ui,x+RIGHT-51,at,48,42,within(row.margin),N.dim,13) end
+  ui.hit(x,at,RIGHT,42,nil,row.tip)
+ end
+ if g.text then
+  N.well(ui,x,y+30,RIGHT,183)
+  N.text(ui,x+22,y+48,RIGHT-44,76,g.text,N.ink,14,"CENTER",4)
+  if g.busy then N.timer(ui,x+48,y+134,RIGHT-96,12,g.part,true) end
+  N.button(ui,x+RIGHT/2-80,y+158,160,38,g.label,g.run,g.busy and "dark" or "red",g.tip or g.label)
+ end
+end
+local function drawRules(ui,x,y,w,list,across)
+ N.text(ui,x,y,w,26,T("fight.rules"),N.gold,17)
+ local each=(w-8*(across-1))/across
+ for j,q in ipairs(list) do N.button(ui,x+(j-1)%across*(each+8),y+30+floor((j-1)/across)*46,each,38,q.label,q.run,"dark",q.tip) end
+end
+local function drawBlocked(ui,x,y,w,h,b)
+ N.well(ui,x,y,w,h)
+ y=y+floor((h-34-14-#b.text*30-14-(b.part and 66 or 0)-42)/2)
+ N.text(ui,x+30,y,w-60,34,b.title,N.gold,22,"CENTER")
+ for j,text in ipairs(b.text) do N.text(ui,x+40,y+48+(j-1)*30,w-80,28,text,N.ink,15,"CENTER") end
+ local at=y+48+#b.text*30+14
+ if b.part then
+  N.timer(ui,x+w/2-170,at+8,340,14,b.part)
+  N.text(ui,x+w/2-170,at+28,340,24,b.at,N.dim,14,"CENTER")
+  at=at+66
+ end
+ local each=210
+ local left=x+w/2-(#b.actions*(each+12)-12)/2
+ for j,q in ipairs(b.actions) do N.button(ui,left+(j-1)*(each+12),at,each,42,q.label,q.run,j==1 and "red" or "dark",q.tip) end
+end
+function F.draw(ui,x,y,w,h,m)
+ local n=#m.contexts
+ local each=(w-10*(n-1))/max(1,n)
+ for j,t in ipairs(m.contexts) do drawTile(ui,t,x+(j-1)*(each+10),y,each) end
+ local side=x+w-RIGHT
+ local b=m.blocked
+ if b and b.code~="score" then
+  local top,under=n>0 and TOP or 0,#m.rules>0 and 84 or 0
+  drawBlocked(ui,x,y+top,w,h-top-under-2,b)
+  if under>0 then drawRules(ui,x,y+h-under+14,w,m.rules,4) end
+ else
+  drawBars(ui,x,y+TOP,m)
+  drawGains(ui,side,y+TOP,m.weights,m.unit)
+  drawRules(ui,side,y+TOP+30+183+16,RIGHT,m.rules,2)
+  if m.note then N.text(ui,x,y+TOP+30+8*ROW+8,LEFT,min(4,math.ceil(letters(m.note)/50))*17+4,m.note,N.dim,14,nil,4) end
+ end
+ if opened then wake() end
+end

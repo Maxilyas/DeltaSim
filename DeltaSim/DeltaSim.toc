@@ -58,6 +58,7 @@ Widgets.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
+Fight.lua
 Essential.lua
 Sanctuary.lua
 QuestView.lua
