@@ -288,12 +288,14 @@ local function kept(ui,X,Y,w)
  local Q,b=S.search,S.sheet
  F.text(ui,X+14,Y+8,w-28,24,T("seek.keep"),F.gold,16)
  F.text(ui,X+14,Y+32,w-28,50,T("seek.keepText"),F.dim,12,nil,3)
- local seen,n={},0
+ local seen,n,all={},0,0
+ for _ in pairs(b.talents) do all=all+1 end
+ local pitch=all>32 and 47 or 51
  for _,tr in ipairs(trees) do
   for _,v in ipairs(tr.talents) do
    local x=b.talents[v.key]
    if x then
-    local px,py=X+14+n%8*38,Y+90+math.floor(n/8)*51
+    local px,py=X+14+n%8*38,Y+90+math.floor(n/8)*pitch
     local locked,row=Q.keep[v.key],R.by and R.by[v.key]
     local value=row and row.value
     n=n+1;seen[#seen+1]=row
@@ -310,7 +312,7 @@ local function kept(ui,X,Y,w)
   end
  end
  B.look(seen)
- return Y+90+math.ceil(n/8)*51
+ return Y+90+math.ceil(n/8)*pitch
 end
 local function column(ui,list,x,y,w,shown,gain)
  F.text(ui,x,y,w,20,T(gain and "seek.in" or "seek.out"),F.gold,13)
@@ -321,7 +323,9 @@ local function column(ui,list,x,y,w,shown,gain)
   local v,k=m.talent,m.to-m.from
   F.stretch(ui,"skin4","rim",x,top,25,25,m.idle and not gain and F.tone.same or gain and F.gold or "8A8172")
   ui.icon(x+2,top+2,21,nil,v.spell,not gain and m.to==0)
-  F.text(ui,x+31,top,w-66,25,F.fit(label(v),13,w-68),m.idle and (gain and F.dim or F.tone.same) or F.ink,13)
+  -- A long name takes two lines of smaller letters.
+  local long,tone=F.width(label(v),13)>w-68,m.idle and (gain and F.dim or F.tone.same) or F.ink
+  F.text(ui,x+31,top-(long and 1 or 0),w-66,long and 27 or 25,long and F.lay(label(v),11,w-68,2) or label(v),tone,long and 11 or 13,nil,long and 2 or nil)
   F.text(ui,x+w-34,top,30,25,(k>0 and "+" or "-")..math.abs(k),gain and F.gold or F.ink,15,"RIGHT")
   local tip=label(v).."\n"..T("seek.rank",m.to,v.max,m.from)..(m.idle and "\n"..T(gain and "seek.free" or "seek.lost") or "")
   ui.hit(x-2,top-1,w,ROW-1,nil,tip,nil,nil,v.spell).nativeTip=tip:gsub("^[^\n]*\n","",1)

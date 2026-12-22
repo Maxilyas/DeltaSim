@@ -579,11 +579,11 @@ function Q.follow(work,pause)
  local row=O.results[1]
  -- No outfit does clearly better than the worn one: that one is kept.
  if not row or row.delta<=row.margin then row={base=work.base,delta=0,margin=0,n=0,changes={}} end
- local function job() local j={look=amount(),tried=0,part=0,keep=M.copy(Q.keep),pause=pause};last.tries={};return j end
+ -- from and wide place the bar of each of the two on a single one.
+ local function job(from,wide) last.tries={};O.following={look=amount(),tried=0,part=0,keep=M.copy(Q.keep),pause=pause,from=from,wide=wide};return O.following end
  local base=M.copy(row.base)
  last={base=base,now=B.conditions(base),tries={}}
- local first=job()
- O.following=first
+ local first=job(0,.85)
  local found=talents(first,true)
  local a=found and found[1]
  local extra={points=0,habits=0}
@@ -592,7 +592,7 @@ function Q.follow(work,pause)
   Q.remember("talents",last.now,found,first)
   base.talents,base.options=M.copy(a.talents),M.copy(a.options);extra.points,extra.habits=a.points,#a.habits
  end
- local second=job();O.following=second
+ local second=job(.85,.15)
  local b=habits(second)
  b=b and b[1]
  if b then base.options=M.copy(b.options);extra.habits=extra.habits+#b.habits end
@@ -613,8 +613,16 @@ end
 
 -- ---- the controls, and the last answers: undoing a change or going back to another fight finds them again.
 local memory={}
+-- The conditions of a search, its talents and its habits apart: an answer still holds once it is on the sheet.
+local function apart(now)
+ local z=M.copy(now)
+ local t,o=z.base.talents,z.base.options
+ z.base.talents,z.base.options=nil,nil
+ return z,t,o
+end
 function Q.remember(kind,now,found,job)
- table.insert(memory,1,{kind=kind,now=now,answers=found,keep=job.keep,kept=job.kept,tried=job.tried})
+ local around,t,o=apart(now)
+ table.insert(memory,1,{kind=kind,around=around,talents=t,options=o,answers=found,keep=job.keep,kept=job.kept,tried=job.tried})
  while #memory>8 do table.remove(memory) end
 end
 function Q.running(kind) return P.task~=nil and P.task.kind==kind end
@@ -645,22 +653,13 @@ function Q.start(kind)
    end
   end})
 end
--- The answers for the sheet on screen: found from it, or already on it.
+-- The answers for the sheet on screen, found from it or already on it. The second value is the one in place.
 function Q.found(kind)
- local now=B.conditions(S.sheet)
- local own,options=now.base.talents,now.base.options
- now.base.talents,now.base.options=nil,nil
+ local around,t,o=apart(B.conditions(S.sheet))
  for _,m in ipairs(memory) do
-  if m.kind==kind and (kind~="talents" or S.same(m.keep,Q.keep)) then
-   local then_=m.now.base
-   local t,o=then_.talents,then_.options
-   then_.talents,then_.options=nil,nil
-   local alike=S.same(m.now,now)
-   then_.talents,then_.options=t,o
-   if alike then
-    if S.same(t,own) and S.same(o,options) then return m end
-    for j,a in ipairs(m.answers) do if S.same(a.talents,own) and S.same(a.options,options) then return m,j end end
-   end
+  if m.kind==kind and (kind~="talents" or S.same(m.keep,Q.keep)) and S.same(m.around,around) then
+   if S.same(m.talents,t) and S.same(m.options,o) then return m end
+   for j,a in ipairs(m.answers) do if S.same(a.talents,t) and S.same(a.options,o) then return m,j end end
   end
  end
 end

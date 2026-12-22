@@ -59,6 +59,8 @@ Mesuré hors jeu sur trois personnages de niveau 60, combat de 60 secondes, mêm
 
 Les modèles publiés contiennent eux-mêmes des pièces d’honneur et de réputation. Celui du Voleur les dépasse donc quand la recherche s’en prive.
 
+Les talents restent ceux de la fiche. La case « Puis mes talents et mes habitudes » cherche ensuite ceux qui vont le mieux à la tenue trouvée, et compte le tout dans un seul nombre : voir [l’Atelier](ATELIER.md#la-tenue-puis-les-talents-et-les-habitudes).
+
 **En faire mon but** ajoute ses pièces aux favoris et affiche sur la carte combien sont déjà obtenues, avec le gain restant. DeltaSim prévient quand l’une d’elles tombe.
 
 ## Suivre un lieu

@@ -243,7 +243,8 @@ local function best(ui,X0,Y,w,h)
   F.timer(ui,X0+14,y+26,left-28,10,G.total>0 and G.done/G.total or 0)
  elseif running and O.following then
   F.text(ui,X0+14,y,left-28,22,T("best.following"),F.gold,13)
-  F.timer(ui,X0+14,y+26,left-28,10,O.following.part)
+  local q=O.following
+  F.timer(ui,X0+14,y+26,left-28,10,q.from+q.wide*q.part)
  elseif running then
   local final=O.finalCount and O.finalCount>0
   local part=final and ((P.done-(P.candidates or 0))+(O.fraction or 0))/O.finalCount or O.exact and P.total>0 and P.done/P.total or (O.bound or 0)>0 and O.steps/O.bound or nil

@@ -60,7 +60,7 @@ Une réponse n’est montrée que si son gain dépasse sa marge, et si elle appo
 
 ### Les points à garder
 
-Un clic sur un talent le marque « gardé » : il reste dans toutes les réponses. Rien n’est gardé par défaut. Un talent qui ne change rien aux dégâts simulés peut servir ailleurs, et la simulation ne peut pas le savoir. Le garder d’office paraissait prudent, mais ces points sont aussi ceux qui ouvrent les rangées d’un arbre : chez le Voleur Combat, garder 5 points de remplissage enlève 45 des 80 DPS trouvés, et chez le Chasseur les 33 DPS trouvés disparaissent.
+Un clic sur un talent le marque « gardé » : il reste dans toutes les réponses. Rien n’est gardé par défaut. Un talent qui ne change rien aux dégâts simulés peut servir ailleurs, et la simulation ne peut pas le savoir. Le garder d’office paraissait prudent, mais ces points sont aussi ceux qui ouvrent les rangées d’un arbre. Dans les combats de donjon du tableau plus bas, garder 5 points de remplissage enlève 46 des 85 DPS trouvés au Voleur, et les 28 DPS trouvés au Chasseur disparaissent.
 
 La page le dit donc à la place du joueur :
 
@@ -87,13 +87,30 @@ Une recherche interrompue reprend où elle en était. Les réponses de huit rech
 
 ### Ce qu’elle trouve
 
-MESURES
+Mesuré hors jeu, tenues pré-raid des modèles de WoWSims, six recherches par ligne avec un hasard différent, DPS relu sur 1 500 à 4 000 autres combats. Solo et donjon sans aide de groupe, raid avec. La spécialisation connue est jouée de la façon qui lui va le mieux.
+
+| Personnage | Combat | Talents de départ | Meilleure spé connue | Trouvé | Points déplacés | Temps en jeu |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur, Combat | Solo, 15 s | 720 | 720 | 720 | 0 | 6 s |
+| | Donjon, 45 s | 562 | 639 | 647 à 649 | 32 à 34 | 19 s |
+| | Raid, 180 s | 1 015 | 1 159 | 1 155 à 1 159 | 32 à 34 | 29 s |
+| Chasseur, Précision | Solo, 15 s | 696 | 696 | 726 | 13 | 6 s |
+| | Donjon, 45 s | 577 | 595 | 604 à 607 | 24 | 10 s |
+| | Raid, 180 s | 636 | 693 | 715 | 15 | 24 s |
+| Paladin, Vindicte | Solo, 15 s | 406 | 406 | 427 à 428 | 8 ou 9 | 6 s |
+| | Donjon, 45 s | 462 | 462 | 462 | 0 | 4 s |
+| | Raid, 180 s | 632 | 632 | 654 à 657 | 2 | 12 s |
+
+- **Contre la meilleure spécialisation connue** : de 0 à +5 %, et 0,3 % en dessous au pire. Les modèles publiés sont déjà très bons pour leur propre tenue. L’écart grandit avec une autre tenue : +8 % pour le Voleur à deux dagues sur 15 secondes.
+- **Contre une recherche dix à trente fois plus longue**, qui essaie en plus tous les échanges d’un ou deux points : 0,9 % de moins au pire, 0,2 % en moyenne.
+- **Le temps** : 1 à 10 secondes de calcul, 2 000 à 10 000 combats. Le temps en jeu suppose 60 images par seconde et la vitesse normale. La première réponse utile arrive en une à sept secondes. Une image prend 5 à 6 millisecondes de calcul, comme les autres recherches.
+- **Le nombre affiché** : sur 72 réponses, 0,8 DPS sous la vérité en moyenne, une seule hors de sa marge. Lu sur les combats qui ont choisi l’arbre, il serait trop flatteur de 2,6 DPS chez le Chasseur et de 5,5 chez le Paladin.
 
 ## Régler ma façon de jouer
 
 Dans **Adversaire**, un bouton cherche la meilleure combinaison des habitudes pour cette fiche et ce combat. La réponse dit lesquelles changent et ce que l’ensemble rapporte. **Jouer comme ça** règle la fiche.
 
-La recherche essaie chaque habitude, puis les plus prometteuses deux par deux, et recommence tant que quelque chose s’améliore. Elle part de la façon de jouer du joueur, puis de celle que demandent ses talents. Une habitude qui n’apporte rien seule revient à ce que fait le joueur. Le nombre vient de combats nouveaux. Deux à quatre secondes en jeu.
+La recherche essaie chaque habitude, puis les plus prometteuses deux par deux, et recommence tant que quelque chose s’améliore. Elle part de la façon de jouer du joueur, puis de celle que demandent ses talents. Une habitude qui n’apporte rien seule revient à ce que fait le joueur. Le nombre vient de combats nouveaux. Une à quatre secondes en jeu.
 
 Trois choses ne sont jamais touchées :
 
@@ -139,7 +156,7 @@ Afficher une liste mesurée : `B.show(id, lignes)` une fois par état, `B.look(l
 
 - Les prix demandent Auctionator, et les composants viennent du client. Sans l’un des deux, aucun prix n’est affiché.
 - La valeur d’un talent est celle d’un point ajouté ou retiré à cette fiche. Deux valeurs ne s’additionnent pas.
-- **La recherche ne prouve pas qu’il n’existe rien de mieux.** Elle donne la même réponse à MARGE près d’une recherche à l’autre.
+- **Aucune recherche ne prouve qu’il n’existe rien de mieux.** Celle des talents donne la même réponse à 0,5 % près d’un hasard à l’autre.
 - Une spécialisation qui demande d’autres armes n’est proposée que si la tenue les porte : deux dagues pour Estropier.
 - Une tenue visée avec « En faire mon but » garde ses pièces, pas les talents trouvés avec elle.
 - Aucun essai en jeu pour l’instant.
