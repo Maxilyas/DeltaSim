@@ -276,10 +276,8 @@ function R.adopt(row)
 end
 -- Under the list, the outfit of somebody else: who is targeted, why he can or cannot be read, and the button that does.
 local STRIP=54
-local answers={far=true,refused=true,slow=true,silent=true,gone=true,empty=true,again=true}
 local function strip(ui,X0,Y,w)
- local who,why=S.inspect.view()
- local open=who and (not why or answers[why])
+ local who,why,open=S.inspect.view()
  local free=w-24-(open and 126 or 0)
  local title=who and (who.level and who.level>0 and T("other.who",who.name,who.class,who.level) or who.name) or T("other.title")
  F.well(ui,X0,Y,w,STRIP)

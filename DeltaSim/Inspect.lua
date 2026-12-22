@@ -132,14 +132,17 @@ function K.note(o)
  if o.bare>0 then text=(text and text.." " or "")..T(o.bare>1 and "other.bares" or "other.bare",o.bare) end
  return text
 end
--- What the room says before any click: who is there, and why his outfit can or cannot be read.
+-- What the room says before any click: who is there, why his outfit can or cannot be read, and whether to offer it.
+-- Nothing tells when somebody comes closer: the button stays, and the click looks again.
+local again={far=true,refused=true,slow=true,silent=true,empty=true,again=true}
 function K.view()
  local w,f=K.wait,K.failed
  if w then return w.who,"reading" end
- if f then return f.who,f.why end
  local who,why=K.look("target")
+ -- The last answer belongs to one player. Somebody who left has nothing to click on any more.
+ if f and who and who.guid==f.who.guid then why=f.why elseif f and f.why=="gone" then return f.who,"gone" end
  if who and not why then for _,o in ipairs(K.seen) do if o.guid==who.guid then why="again" end end end
- return who,why
+ return who,why,who and (not why or again[why]) or false
 end
 
 -- ---- our button beside the inspect window of the game, for a player of the same class. It is a child of that window,
@@ -163,8 +166,7 @@ function sign()
   badge.tip,badge.action=T("other.badge"),K.open
  end
  if not badge then return end
- if wanted then S.dock.foot(badge,f,230) end
- badge:SetShown(wanted and true or false)
+ if wanted then S.dock.foot(badge,f,230);badge:Show() else badge:Hide() end
 end
 for _,event in ipairs({"INSPECT_READY","PLAYER_TARGET_CHANGED","PLAYER_REGEN_DISABLED"}) do frame:RegisterEvent(event) end
 frame:SetScript("OnEvent",function(self,event,guid)
