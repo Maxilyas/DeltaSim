@@ -272,8 +272,11 @@ local function widget(v,popup)
   z:SetText((tostring(v.text):gsub(" ([:;!?»%%])","\194\160%1"):gsub("« ","«\194\160")))
   if v.progress then S.progressText=z end
  elseif v.k=="hit" then
-  if hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell) then closeTip() end
+  local again=hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell)
+  if again then closeTip() end
   z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip
+  -- The mouse did not move: the client sends no OnEnter for the new text under it.
+  if again and z.IsMouseOver and z:IsMouseOver() then pcall(tooltip,z) end
  elseif v.k=="icon" or v.k=="mini" then
   local tex
   if v.product and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.product) end

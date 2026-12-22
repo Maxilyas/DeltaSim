@@ -917,6 +917,29 @@ end
 ''')
     print("17 slots: left to DeltaSim, right to the game, held keys, cursor, poison, hammer and drag OK")
 
+def reading():
+    """A number that settles under a mouse that does not move: the client sends no OnEnter, the tooltip stays and follows."""
+    vm=client()
+    run(vm,'''
+DeltaSimDB.docked=false;DeltaSimDB.iterations=60
+dsim("atelier");S.workshop.rooms.pieces.pick(13,"item");S.Draw()
+local row
+for _,f in ipairs(mockFrames) do if f.deltaSimButton and f:IsVisible() and f.itemID and f.slot==13 and not f.inventory then row=row or f end end
+point(middle(row))
+local tip,before=DeltaSimPreviewTooltip,row.tip
+assert(hovered==row and tip:IsOwned(row) and tip.shown)
+for i=1,4000 do
+ advance()
+ assert(hovered==row and tip.shown,"the tooltip closed under the mouse")
+ if row.tip~=before then break end
+end
+assert(row.tip~=before and tip:body():find(row.nativeTip:match("[^\\n]+$"),1,true),"no number came")
+point(5,5);assert(not tip.shown)
+for i=1,400 do advance() end
+assert(not tip.shown,"a tooltip nobody asked for")
+''')
+    print("Reading: a tooltip follows the numbers under the mouse, and none comes back alone OK")
+
 def drawing():
     """What each sign shows, and its tooltip."""
     vm=client()
@@ -1143,5 +1166,5 @@ placed("picture")
 
 if __name__=="__main__":
     import parallel
-    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","drawing","fighting","drawings","beside","relog","picture")])
+    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","reading","drawing","fighting","drawings","beside","relog","picture")])
     print("Character window OK")
