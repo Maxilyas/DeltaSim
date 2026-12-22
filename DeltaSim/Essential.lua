@@ -410,6 +410,7 @@ local function piece(row,value,p,env)
   verdict=verdictOf(row,value,env),value=value,row=row,place=p,from=origin(src),rough=G.rough(value) or nil,later=value.later and value.reach or nil}
  o.where=p.zone and G.name(p) or src[2] and src[2]>0 and I.zone(src[2]) or G.name(p)
  o.accepted=src[1]==5 and G.accepted(src[5]) or nil
+ o.near=value.near and not o.accepted or nil
  local killed=p.seen and src[1]<=2 and p.seen.names[S.kills.plain(src[3])]
  o.killed=killed or nil
  return o
@@ -508,6 +509,11 @@ local function reasons(p)
   end
   if not second and p.key==G.recommended and p.tier<3 then second=T("why.enough") end
  elseif G.facts and p.key==G.recommended and p.kind~="quests" then second=T("why.most") end
+ if G.facts and p.kind=="quests" then
+  local near=0
+  for _,row in ipairs(p.pieces) do if row.value.near then near=near+1 end end
+  if near>0 then second=plural("why.here",near) end
+ end
  return first..(second and " "..second or "")
 end
 local function map(v,env)
