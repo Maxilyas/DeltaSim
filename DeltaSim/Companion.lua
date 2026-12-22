@@ -294,7 +294,8 @@ function H.sync()
  if now.error then H.now=nil;return end
  S.seed=S.seed or S.state.sixty and S.state.sixty.context and S.state.sixty.context.seed or math.floor(time()%100000)+1
  now.context,now.values=context(now),{}
- if H.now and S.same(H.now.context,now.context) then return end
+ -- The same fights under another name keep their answers.
+ if H.now and S.same(H.now.context,now.context) then now.values=H.now.values;H.now=now;return end
  local saved=S.state.sixty
  if type(saved)=="table" and type(saved.rows)=="table" and S.same(saved.context,now.context) then
   for key,r in pairs(saved.rows) do if r.rows and r.rows[r.best] then r.best=r.rows[r.best];now.values[key]=r end end

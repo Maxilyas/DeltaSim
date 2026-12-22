@@ -170,11 +170,11 @@ local NEXT=3
 -- points that lead elsewhere. order gives the number of a talent.
 local function way(ui,j,tr,x,y,w,h,have,goal,order)
  F.well(ui,x,y,w,h)
- F.text(ui,x+12,y+4,w-120,24,names[j],F.gold,15)
+ F.text(ui,x+12,y+4,w-90,24,names[j],F.gold,15)
  -- What is already placed on the way: a point that leads elsewhere does not count.
  local n,all=0,M.points(goal,j)
  for _,v in ipairs(tr.talents) do n=n+(all>0 and math.min(have[v.key] or 0,goal[v.key] or 0) or have[v.key] or 0) end
- F.text(ui,x+w-120,y+4,110,24,all>0 and T("road.count",n,all) or T(n>1 and "talent.points" or "talent.point",n),F.dim,13,"RIGHT")
+ F.text(ui,x+w-80,y+4,70,24,all>0 and T("road.count",n,all) or T(n>1 and "talent.points" or "talent.point",n),F.dim,13,"RIGHT")
  local at=branches(ui,tr,next(goal) and goal or have,x,y,47)
  for _,v in ipairs(tr.talents) do
   local p=at[v.key]
@@ -257,7 +257,7 @@ local function walk(ui,X,Y,w,h)
  local listed=R.view=="list" or R.view==nil and not road
  local y=Y+h-32
  F.button(ui,X,y,168,30,T(listed and "talent.trees" or road and "road.change" or "road.open"),function() R.view,R.first=listed and "trees" or "list",1 end,(listed or not road) and "red" or "dark",T("road.openTip"),13)
- if road then F.button(ui,X+174,y,96,30,T("road.forget"),function() H.choose(nil);R.view="trees" end,"dark",T("road.forgetTip"),13) end
+ if road then F.button(ui,X+174,y,96,30,T("road.forget"),function() H.choose(nil);R.view="trees";S.message=nil end,"dark",T("road.forgetTip"),13) end
  F.input(ui,X+290,y,w-316,30,"road",road and road.target.code or "",function(text)
   if text=="" then H.choose(nil);return end
   local talents=C.ParseTalentString(text)

@@ -144,6 +144,7 @@ local function group(e)
  if e.ahead and e.ahead.keep then return "up","items.keep" end
  local face=V.answer(r)
  if r.cause=="level_item" then return "none","items.later" end
+ if r.cause=="untrained" then return "none","items.untrained" end
  if face=="same" and (r.direction=="equal" or r.open=="aside") then return "same","items.same" end
  if face=="none" and r.status~="pending" and r.status~="stopped" then return "none","items.none" end
  return face,groups[face]
@@ -315,7 +316,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if not r.view then for _,text in ipairs(r.reasons or {}) do if #lines<4 then lines[#lines+1]={(text:gsub("(%d)%.(%d)","%1,%2")),ink} end end
   elseif r.enchant then lines[1]={r.enchant,dim} end
   if r.warnings and r.warnings[1] and not r.view then lines[math.min(4,#lines+1)]={plain(r.warnings[1]),tone.same} end
-  if #lines>0 then
+  -- The answer for the other place and the buttons keep theirs.
+  if #lines>0 and y+28+#lines*21<=Y+HE-(#(pick.rows or {})>1 and 120 or 60) then
    F.text(ui,X+18,y,WI-36,24,T("items.changes"),gold,14)
    for k,line in ipairs(lines) do
     local bare=plain(line[1])
