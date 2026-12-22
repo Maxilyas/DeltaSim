@@ -60,6 +60,58 @@ function M.live(settings,prev)
  end
  return b
 end
+-- The areas ("biomes") of a fight, by the AreaType numbers of WoWSims (sim/core/target.go). Any number of
+-- them, none when unset. Snow keeps the field that earlier versions saved.
+local rules=DeltaSimAreas or {items={},sets={}}
+function M.areas(target)
+ local here={}
+ for a,on in pairs(target and target.biomes or {}) do if on then here[a]=true end end
+ if target and target.snowy then here[3]=true end
+ return here
+end
+-- A factor counts once, however many of its areas the fight is in (sim/core/area.go).
+function M.inside(rule,here)
+ for _,a in ipairs(rule.areas) do if here[a] then return true end end
+ return false
+end
+-- Stats of areas add to the printed ones, one entry per area (sim/core/database.go areaStats).
+function M.areaStats(i,here,add)
+ for a,stats in pairs(i.areas or {}) do if here[a] then add(stats) end end
+end
+local function times(stats,k)
+ local out={}
+ for key,v in pairs(stats) do out[key]=v*k end
+ return out
+end
+function M.setStats(id,pieces,stats,here)
+ local rule=(rules.sets[id] or {})[pieces]
+ return rule and rule.amount and M.inside(rule,here) and times(stats,rule.amount) or stats
+end
+local function placed(effect,rule,here)
+ if not effect or not rule or not M.inside(rule,here) then return effect end
+ local z=M.copy(effect)
+ local use=z.onUse
+ if use and use.stats then
+  if rule.amount then use.stats=times(use.stats,rule.amount) end
+  if rule.dur then use.dur=use.dur*rule.dur end
+ end
+ for _,a in ipairs(z.procs or {}) do if rule.amount and a.stats then a.stats=times(a.stats,rule.amount) end end
+ -- WoWSims casts the second spell on the same proc. A roll of its own at the same rate has the same mean.
+ if rule.extra then z.procs[#z.procs+1]=rule.extra end
+ return z
+end
+-- The rows of Items.lua as these areas make them. Both engines read their effects here.
+function M.itemEffect(id,target)
+ local rule=rules.items[id]
+ return rule and placed(DeltaSimItems.items[id],rule,M.areas(target)) or DeltaSimItems.items[id]
+end
+function M.setEffect(id,target)
+ local set,list=DeltaSimItems.sets[id],rules.sets[id]
+ if not set or not list then return set end
+ local z={name=set.name,bonuses={}}
+ for n,bonus in pairs(set.bonuses) do z.bonuses[n]=placed(bonus,list[n],M.areas(target)) end
+ return z
+end
 function M.fits(i,slot)
  return i and i.kind==kind[slot] and not (slot==16 and i.hand==3 or slot==17 and i.hand==1)
 end
@@ -194,16 +246,23 @@ function M.toggleBuff(b,k)
  end
  b.buffs[k]=on or nil
 end
-function M.toggleFood(b,id)
+-- What cannot stay beside this consumable, and how many elixirs are already there.
+function M.rivals(b,id)
  local c=db.consumes[id];local n=0
- if b.consumes[id] then b.consumes[id]=nil;return true end
  local remove={}
  for k in pairs(b.consumes) do
   local v=db.consumes[k]
-  if (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
+  if k==id then
+  elseif (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
    remove[#remove+1]=k
   elseif v.kind==11 then n=n+1 end
  end
+ return remove,n
+end
+function M.toggleFood(b,id)
+ local c=db.consumes[id]
+ if b.consumes[id] then b.consumes[id]=nil;return true end
+ local remove,n=M.rivals(b,id)
  if c.kind==11 and n>=3 then return false,"Trois élixirs sont déjà sélectionnés." end
  for _,k in ipairs(remove) do b.consumes[k]=nil end
  b.consumes[id]=true;return true
@@ -214,6 +273,8 @@ function M.build(b,settings)
   talents=M.copy(b.talents),equipment=M.copy(b.gear),enchants={},poisons=M.copy(b.poisons),options=M.copy(b.options),warnings=M.copy(b.warnings or {}),
   buffs=M.copy(b.buffs),consumes=M.copy(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
  local function warn(s) p.warnings[#p.warnings+1]=s end
+ local here=M.areas(p.target)
+ p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.rates={}
  local function effect(key,label,id)
   if not key then warn(label.." · "..(effectInfo.missing[id] or "effet spécial non simulé."));return end
@@ -240,6 +301,7 @@ function M.build(b,settings)
   local id=b.gear[slot];local i=db.items[id]
   if i and M.fits(i,slot) then
    add(i.stats); if i.mobs then add(i.mobs[p.target.mob]) end
+   M.areaStats(i,here,add)
    if i.suffix then
     local suffix
     for _,sid in ipairs(i.suffix) do if sid==b.suffix[slot] then suffix=db.suffixes[sid];break end end
@@ -261,7 +323,7 @@ function M.build(b,settings)
   elseif id then warn(M.slotNames[slot].." : objet inconnu #"..id..".") end
  end
  for id,n in pairs(p.sets) do
-  for qty,st in pairs(db.sets[id] or {}) do if n>=qty then add(st) end end
+  for qty,st in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,st,here)) end end
  end
  if p.target.mob==6 then
   if (p.sets[161] or 0)>=3 then add({ap=15}) end
@@ -281,7 +343,7 @@ function M.build(b,settings)
  p.mh,p.oh=weapon(16),weapon(17)
  if not p.oh then p.poisons.oh=nil end
  
- if not M.validTalents(T) then p.error="Vérifie les points et les prérequis des talents." end
+ if not b.loose and not M.validTalents(T) then p.error="Vérifie les points et les prérequis des talents." end
  if not p.mh then p.error="Choisis une arme en main droite." end
  if T.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error="Mutilate exige deux dagues." end
  if p.options.backstab==nil then p.options.backstab=not T.Mutilate and not T.Hemorrhage and T.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end

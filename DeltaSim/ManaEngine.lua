@@ -34,7 +34,15 @@ function E.Prepare(p)
   end
  end
  for _,s in ipairs(DeltaSimProfiles.slots) do
-  effect(I.items[p.equipment[s]],s,p.equipment[s]);effect(I.enchants[p.ench[s]],s)
+  effect(DeltaSimProfiles.itemEffect(p.equipment[s],p.target),s,p.equipment[s]);effect(I.enchants[p.ench[s]],s)
+ end
+ -- The bonuses that every class shares, always in the same order.
+ local worn={}
+ for id in pairs(p.sets or {}) do if I.sets[id] and I.sets[id].shared then worn[#worn+1]=id end end
+ table.sort(worn)
+ for _,id in ipairs(worn) do
+  local bonuses=DeltaSimProfiles.setEffect(id,p.target).bonuses
+  for pieces=1,p.sets[id] do if bonuses[pieces] then effect(bonuses[pieces],16) end end
  end
  if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
  return c

@@ -108,6 +108,7 @@ go test -tags=with_db ./sim/rogue -run '^TestDeltaSimEffects$' -count=1
 Pop-Location
 python tools/generate.py
 python tools/sources.py
+python tools/areas.py
 Push-Location .ref/forever
 $env:RS_N = "1000"
 $env:RS_RAID = ""
@@ -153,11 +154,17 @@ Pour isoler un profil sans réécrire les mesures partagées, exécuter `python 
 
 Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.
 
+## Biomes
+
+`python tools/areas.py` écrit `DeltaSim/Areas.lua` depuis `.ref/forever` : biomes des zones, zone des boss nommés, zones des flacons, effets d’objets et bonus de set qui changent selon le lieu. Les statistiques liées à un biome (`areaStats`) sont dans les catalogues, champ `areas`, à côté de `mobs`. La plupart des effets viennent de la base. Quatre fichiers Go de WoWSims en nomment d’autres : le script les lit et s’arrête si l’un d’eux nomme un biome qu’il ne reconnaît pas.
+
+`python tests/biomes.py` compare 233 fiches à `tests/area_refs.json` : chaque objet dans et hors de son biome, plusieurs biomes à la fois, le set d’Eskhandar de nuit et les flacons dans cinq zones. Il contrôle ensuite les effets, les textes, les contextes, les boss et les sauvegardes des versions précédentes. `python tests/biomes.py 1000 --save` compare aussi les dégâts de 30 cas dans et hors du biome et écrit `tests/area_results.json`. `--only 0-7` joue une partie des cas. Les références viennent de `tools/area_bench.go`, lancé depuis `.ref/forever` avec `RS_TRIALS=1000`. `RS_TESTS` donne le dossier de tests quand `.ref/forever` est un lien.
+
 ## Affichage Essentiel, contextes et verdicts
 
 `python tests/display.py` ouvre une machine Lua par connexion et accepte `--zip <archive>`. Il couvre une première installation, la sauvegarde 0.18.2 de `tests/saved_0182.lua`, une reconnexion, deux personnages, un changement d’affichage pendant un calcul, la bascule aller-retour et le niveau 27 des trois classes. À fiche, graine et conditions identiques, les deux affichages doivent donner les mêmes nombres, les mêmes verdicts et le même nombre de combats. Le test parcourt aussi la vue de `Sanctuary.lua` avec le contrôleur réel.
 
-- `tests/verdict_examples.lua` liste 29 plans d’entrée et les champs attendus de `DeltaSim.verdict.item`. `tests/verdict_contract.lua` vérifie la pureté, la parité avec `Insights.summary`, les infobulles courtes et le dessin de chaque état.
+- `tests/verdict_examples.lua` liste 29 plans d’entrée et les champs attendus de `DeltaSim.verdict.item`. `tests/verdict_contract.lua` vérifie la pureté, la parité avec `Insights.summary`, le texte exact des infobulles courtes, leur jauge et le dessin de chaque état.
 - `python tests/display.py --make-save` régénère `tests/saved_0182.lua` avec les sources du commit `295f62b` lues dans Git. Le fichier contient la sauvegarde et ce que la 0.18.2 produit à la connexion suivante.
 - `tests/mock.lua` remet aux suites existantes un fichier de sauvegarde qui a choisi Expert. Un test fixe `mockSavedAsIs` pour fournir son propre fichier, ou aucun pour une première installation.
 - `python tests/progression.py` couvre aussi le Chasseur et le Paladin au niveau 27, en DPS et en EP : arme à distance, deux mains, bouclier, mailles et plaques. Voir [le rapport F6](../docs/F6.md).
@@ -166,6 +173,7 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 - `python tests/quests.py` couvre les récompenses de quête : décision pure, fenêtre dessinée, chargement, fermeture, combat et niveau 60. Le client simulé échoue si l’addon accepte, termine ou choisit quoi que ce soit. Voir [le rapport](../docs/QUETES.md).
 - `python tests/reminders.py` couvre les pièces à porter à la montée de niveau, à la connexion et au niveau 60, avec la banque fermée et les refus du client. Voir [le rapport](../docs/RAPPELS.md).
 - `python tests/forge.py` contrôle la matière des fenêtres du Sanctuaire : atlas, découpes, réponses et tailles. Voir [le rapport](../docs/SANCTUAIRE.md).
+- `python tests/ingame.py` couvre ce qui s’affiche hors des fenêtres : infobulles, signes sur les sacs et la banque, objectif suivi à l’écran. Les cadres du client y refusent toute écriture d’un addon. Avec les polices des aperçus, il dessine `apercus/ingame-*.png`.
 - `python tests/rolls.py` couvre la fenêtre de butin : combats prolongés, plusieurs jets, quête ouverte en même temps, arrêt.
 - `python tests/use_order.py` contrôle l’ordre de deux bijoux à recharge partagée. `python tools/use_order.py` refait les mesures, en quelques minutes.
 - `python tests/client_api.py` vérifie que chaque fonction et chaque événement du client utilisés par DeltaSim existent dans le [code d’interface de Forever](https://github.com/Gethe/wow-ui-source/tree/forever). La commande de téléchargement est en tête du fichier. À lancer après tout nouvel appel au client.
@@ -186,3 +194,5 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 ## Liste de contrôle sur le client
 
 À faire sur un client de test, hors combat sauf mention : `/dsim` s’ouvre sans erreur Lua pour chacune des trois classes ; les neuf onglets se dessinent ; **Tenue** termine avec les sacs réels et la banque ouverte, et aucun objet ne bouge ; `/dsim boss` puis 4 cibles et une pause donnent un résultat ; après un combat, **Bilan** affiche une ligne dont le DPS correspond au compteur Blizzard, avec le détail par sort ; en combat, la lecture est refusée avec son message ; noter le temps d’une simulation de 200 combats et le confort d’affichage pendant le calcul.
+
+Hors des fenêtres : sous un objet, la jauge est d’un seul tenant, son repère est centré et le nombre finit au bord droit ; ouvrir les sacs séparés puis réunis, déplacer une pièce, tourner une page de la banque, et vérifier que les signes suivent la bonne pièce ; vendre et utiliser un objet marqué sans message d’action bloquée ; entrer puis sortir de combat sacs ouverts ; suivre un objectif, le déplacer, recharger l’interface, le masquer d’un clic droit.

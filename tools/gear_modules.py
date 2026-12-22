@@ -2,6 +2,7 @@
 import json,re,subprocess
 from pathlib import Path
 from source_rows import db,where,lua,recipe_costs
+import areas
 root=Path(__file__).resolve().parents[1]
 repo=root/'.ref/forever'
 revision=(root/'DeltaSim/Catalog.lua').read_text(encoding="utf8").split()[4]
@@ -127,8 +128,9 @@ def build(key,c):
             low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),reduced=a.get('reducedCasterWeaponDamage'),
             skills={x['skill']:x['value'] for x in a.get("weaponSkills",[])} or None,
             mobs={m:permanent(v['unitStats']) for v in a.get('mobTypeStats',[]) for m in v['mobTypes']} or None,
+            areas=areas.stats(a),
             set=i.get('setId'),unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),
-            faction=i.get('factionRestriction'),effects=bool(i.get('itemEffects') or a.get('weaponSkills') or a.get('mobTypeStats')),
+            faction=i.get('factionRestriction'),effects=bool(i.get('itemEffects') or a.get('weaponSkills') or a.get('mobTypeStats') or a.get('areaStats')),
             special=any(v.get('buffId') not in (27206,1294786,1308917,1291097) for v in i.get('itemEffects',[])),
             petBonus=any(v.get('buffId')==27206 for v in i.get('itemEffects',[])),
             suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None)
@@ -146,7 +148,7 @@ def build(key,c):
         lines.append(table(id=i['effectId'],name=i['name'],types=[i['type']]+i.get('extraTypes',[]),stats=permanent(i['unitStats']),
             apply=i['applySpellIds'][0],product=i.get('itemId') if not i['name'].startswith('Enchant ') else None,phase=i['phase'],
             flat=i.get('weaponDamage'),rule=i.get('enchantType'),proc=i.get('procKind'),icon=i.get('icon'),spell=i['spellId'])+',')
-    costs,phases=recipe_costs(valid,required=False)
+    costs,phases=recipe_costs(valid)
     lines+=['}','DeltaSimSources.costs='+lua(costs),'DeltaSimSources.phase='+lua(phases),'db.suffixes={']
     for i in db['randomSuffixes']:
         a=i['unitStats']

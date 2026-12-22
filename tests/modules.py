@@ -36,6 +36,14 @@ def catalogue(g,token):
         stats=i['scalingOptions']['0'].get('stats',{})
         for pos,stat in [(0,'str'),(1,'agi'),(3,'int'),(5,'sp'),(9,'holy'),(14,'ap'),(15,'rap'),(17,'hr'),(18,'cr'),(19,'haste')]:
             assert (row.stats[stat] or 0)==stats.get(str(pos),0),(k,stat)
+        # Area bonuses, by position in the database: attack, spell and critical ones.
+        bonus={}
+        for e in i['scalingOptions']['0'].get('areaStats',[]):
+            for field,names in [('stats',{0:'str',5:'sp',14:'ap',15:'rap',18:'cr',31:'mp5'}),('pseudoStats',{14:'crit',15:'sc',25:'rcrit'})]:
+                for pos,v in enumerate(e['unitStats'].get(field,[])):
+                    if v and pos in names:bonus[e['areaType'],names[pos]]=v
+        assert {(a,n):v for a,st in (row.areas.items() if row.areas else []) for n,v in st.items() if n not in ('pierce','block','res')}==bonus,(k,bonus)
+        assert bool(row.areas)==bool(i['scalingOptions']['0'].get('areaStats')),k
     spells={e['applySpellIds'][0]:e for e in raw['enchants']}
     for e in g.DeltaSimCatalog.enchants.values():
         data=spells[e.apply]

@@ -49,6 +49,11 @@ function D.detect(t)
  if t.bestialWrath or t.summonHawk then return 3 end
  return 1
 end
+-- The rotation of the closest known build.
+function D.auto(b)
+ local x=class.builds[D.detect(b.talents)]
+ b.options={style=x.style,pet=x.pet}
+end
 function D.choose(b,i)
  local x=class.builds[i]
  b.talents=C.ParseTalentString(x.code)
@@ -118,6 +123,8 @@ function M.build(b,settings)
  settings=settings or {}
  p.level=60;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
+ local here=M.areas(p.target)
+ p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench);p.run=7
@@ -150,6 +157,7 @@ function M.build(b,settings)
    end
    if i.petBonus then p.petBonus=(p.petBonus or 1)*1.03 end
    if i.mobs then add(i.mobs[p.target.mob]) end
+   M.areaStats(i,here,add)
    for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
    local e=M.enchant(b,s)
    if e then
@@ -162,7 +170,7 @@ function M.build(b,settings)
   end
  end
  for id,n in pairs(p.sets) do
-  for qty,stats in pairs(db.sets[id] or {}) do if n>=qty then add(stats) end end
+  for qty,stats in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
   if n>=2 and not db.sets[id] then warn((db.setNames[id] or "Ensemble").." · bonus non simulé.") end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end
@@ -203,7 +211,7 @@ function M.build(b,settings)
  p.mh,p.oh,p.bow=weapon(16),weapon(17),weapon(18)
  local style=p.options.style
  if T.shieldsworn then warn("Spécialisation bouclier · les dégâts réactifs aux blocages ne sont pas simulés.") end
- if not M.validTalents(T) then p.error="Vérifie les rangs et prérequis des talents." end
+ if not b.loose and not M.validTalents(T) then p.error="Vérifie les rangs et prérequis des talents." end
  if hunter and style~="sv_melee" and not p.bow then p.error="Choisis une arme à distance." end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error="Choisis une arme en main droite." end
  local r=races[b.race] or races.Human

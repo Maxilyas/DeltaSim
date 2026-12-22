@@ -21,6 +21,16 @@ function I.explain(before,after,old,id)
  if S.mana then if S.mana.hunter then diff("rap","PA distance");diff("rangedCrit","crit. distance",true) else diff("sp","sorts");diff("holy","Sacré") end;diff("mana","mana") end
  diff("ap","PA");diff("agility","Agi");diff("strength","Force")
  diff("hit","toucher",true);diff("crit","crit.",true);diff("expertise","expertise",true)
+ -- A weapon says more by its blows than by its statistics.
+ for _,hand in ipairs({"mh","oh","bow"}) do
+  local a,b=before[hand],after[hand]
+  if a and b and a.speed and b.speed and (a.min~=b.min or a.max~=b.max or a.speed~=b.speed) then
+   local gap=(b.min+b.max)/2/b.speed-(a.min+a.max)/2/a.speed
+   local words={string.format("|cff%s%+.1f dégâts/s|r",gap>0 and "00ff00" or "ff6666",gap)}
+   if a.speed~=b.speed then words[2]=string.format("|cffffffffvitesse %.1f > %.1f|r",a.speed,b.speed) end
+   list[#list+1]=table.concat(words,"   "):gsub("(%d)%.(%d)","%1,%2")
+  end
+ end
  for i=1,#stats,3 do list[#list+1]=table.concat(stats,"   ",i,math.min(i+2,#stats)) end
  for _,hand in ipairs({"mh","oh","bow"}) do
   local first,last=DeltaSimEngine.SpecialMiss(before,hand),DeltaSimEngine.SpecialMiss(after,hand)
@@ -32,9 +42,8 @@ function I.explain(before,after,old,id)
  end
  local info=DeltaSimEffectInfo
  for _,k in ipairs({id,old~=id and old or nil}) do
-  if k and (M.partialItem(k) or info.tips[k]) then
-   list[#list+1]=(k==id and "Objet testé" or "Équipé").."   ·   "..(info.missing[k] or info.tips[k] or "Effet partiel")
-  end
+  -- An effect left out is told by the limits of the answer.
+  if k and not M.partialItem(k) and info.tips[k] then list[#list+1]=(k==id and "Objet testé" or "Équipé").."   ·   "..info.tips[k] end
  end
  return list
 end
@@ -50,10 +59,6 @@ function I.dpsVerdict(row,partial,preview,interrupted)
  if uncertain then return "Écart incertain","uncertain",true end
  if row.delta>0 then return "Gain probable","gain",false end
  return "Perte probable","loss",false
-end
-function I.planVerdict(v)
- if S.ep then return v.note and "Partiel" or "Équipement","ep",false end
- return I.dpsVerdict(v,v.note,v.n<60)
 end
 function I.summary(r,row)
  if not r or not row or not row.delta then return end
@@ -89,7 +94,6 @@ function I.toggle(id)
  w[id]=not w[id] or nil
  notice(db.items[id].name..(w[id] and " ajouté aux favoris." or " retiré des favoris."))
  if S.auto then S.auto.refresh() end
- if S.planner then S.planner.favoritesChanged() end
  S.Draw()
 end
 local lastLoot={}
@@ -112,13 +116,34 @@ end
 local unknown={{9,0,"Source inconnue",0}}
 function I.where(id) return D.items[id] or unknown end
 function I.label(src)
+ if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
  local zone=I.zone(src[2])
  local prefix=zone or (src[1]~=9 and I.sources[src[1]])
  return prefix and prefix~=src[3] and prefix.."   ·   "..src[3] or src[3]
 end
+-- What a recipe asks for, as the client itself gives it (Blizzard_ProfessionsTemplates reads the same
+-- table). The addon stores none of it. Nil when the client does not answer for this spell.
+local recipes={}
+local function recipe(e)
+ local known=recipes[e.apply]
+ if known~=nil then return known or nil end
+ local ask=C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic
+ if type(ask)~="function" then return end
+ local ok,s=pcall(ask,e.apply,false)
+ local slots=ok and type(s)=="table" and type(s.reagentSlotSchematics)=="table" and s.reagentSlotSchematics
+ local mats={}
+ for _,slot in ipairs(slots or {}) do
+  local first=slot.required and type(slot.reagents)=="table" and slot.reagents[1]
+  local id,n=first and first.itemID,slot.quantityRequired
+  if type(id)=="number" and type(n)=="number" and n>0 and not (issecretvalue and (issecretvalue(id) or issecretvalue(n))) then mats[#mats+1]=id;mats[#mats+1]=n end
+ end
+ recipes[e.apply]=#mats>0 and mats or false
+ return recipes[e.apply] or nil
+end
 function I.cost(e)
  local a=Auctionator and Auctionator.API and Auctionator.API.v1
- local mats=D.costs[e.apply]
+ -- A kit or a scope is an item of the catalogue. An enchant is a recipe of the game.
+ local mats=D.costs[e.apply] or recipe(e)
  if not mats then return nil,"Composants inconnus" end
  if not a or not a.GetAuctionPriceByItemID then return nil,"Auctionator indisponible" end
  local total,lines=0,{}
@@ -132,13 +157,20 @@ function I.cost(e)
  return total/10000,table.concat(lines,"\n")
 end
 I.presets={{"Raid",180,63,5},{"Donjon",45,62,0},{"Trash",15,60,0},{"Burst",30,63,0}}
-function I.preset(n)
- local d,p=DeltaSimDB,I.presets[n]
+-- Write a scenario into a table of settings. The Combat page does it on a copy.
+function I.scenario(d,n)
+ local p=I.presets[n]
  d.duration,d.durationVariation,d.target.level=p[2],p[4],p[3]
  d.followTarget=false
  d.target.mob,d.target.family=nil,nil
+ -- A scenario is no place in particular: no bonus of a biome or of a zone comes with it.
+ S.biomes.clear(d.target)
  d.target.boss=nil;d.target.count=nil;d.target.pauseLen=nil;S.encounter.normalize(d)
- S.changed("Scénario "..p[1].." appliqué. Armure et affaiblissements conservés.")
+end
+function I.preset(n)
+ local placed=S.biomes.label(DeltaSimDB.target)
+ I.scenario(DeltaSimDB,n)
+ S.changed("Scénario "..I.presets[n][1].." appliqué. Armure et affaiblissements conservés."..(placed and " "..S.text("biome.removed") or ""))
 end
 local types={Beast=1,["Bête"]=1,Demon=2,["Démon"]=2,Dragonkin=3,Draconien=3,Elemental=4,["Élémentaire"]=4,Giant=5,["Géant"]=5,Humanoid=6,["Humanoïde"]=6,Mechanical=7,["Mécanique"]=7,Undead=8,["Mort-vivant"]=8}
 function I.target()
@@ -154,9 +186,13 @@ function I.target()
  local mob=entry and entry[3] or types[read(UnitCreatureType,"target")]
  local armor=entry and entry[4] or d.manualArmor or d.target.armor
  local t=d.target
- if t.level==level and t.mob==mob and t.armor==armor and not t.family then return end
- t.level,t.mob,t.armor,t.family=level,mob,armor,nil;t.boss=entry and id or nil
- S.changed((entry and entry[1] or "Cible niveau "..level).."   ·   "..(entry and "Armure WoWSims" or "Armure manuelle"))
+ local boss=entry and id or nil
+ if t.level==level and t.mob==mob and t.armor==armor and not t.family and t.boss==boss then return end
+ -- A named boss brings the biomes of its zone, and takes them back. The player's own choice stays.
+ if t.boss~=boss and (boss or t.boss) then S.biomes.place(t,DeltaSimAreas.bosses[boss]) end
+ t.level,t.mob,t.armor,t.family=level,mob,armor,nil;t.boss=boss
+ local biomes=S.biomes.label(t)
+ S.changed((entry and entry[1] or "Cible niveau "..level).."   ·   "..(entry and "Armure WoWSims" or "Armure manuelle")..(biomes and "   ·   "..biomes or ""))
  S.Draw()
 end
 local aliases={["Blackrock Depths"]=1584,["Profondeurs de Rochenoire"]=1584,["Pic Rochenoire"]=1583,["Cœur du Magma"]=2717,["Repaire d’Onyxia"]=2159}
@@ -176,23 +212,10 @@ function I.zoneAlert()
    end
   end
  end
- local count,top,seen=0,nil,{}
- for _,v in pairs(S.planner.known) do
-  if v.delta>v.margin and S.planner.fitsPhase(db.items[v.id],phase) then
-   for _,src in ipairs(I.where(v.id)) do
-    local z=src[2]
-    if z~=0 and (z==aliases[name] or D.zones[z]==name or I.zone(z)==name) then
-     if not seen[v.id] then count=count+1;seen[v.id]=true end
-     if not top or v.delta>top.delta then top=v end
-     break
-    end
-   end
-  end
- end
  if n>0 then notice(name.."   ·   "..n.." favori"..(n>1 and "s" or "").."   ·   "..example..(n>1 and "…   /dsim favoris" or "")) end
- if top then
-  notice(string.format("%s   ·   %d gain(s) estimé(s)   ·   %s  %+.1f %s",name,count,db.items[top.id].name,top.delta,S.unit))
- end
+ -- What the search of the goals page already knows about this place.
+ local text=S.goals and S.goals.announce(function(z) return z==aliases[name] or D.zones[z]==name or I.zone(z)==name end)
+ if text then notice(name.."   ·   "..text) end
 end
 local events=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_TARGET_CHANGED","PLAYER_REGEN_ENABLED","ZONE_CHANGED_NEW_AREA","PLAYER_ENTERING_WORLD"}) do events:RegisterEvent(e) end
@@ -201,8 +224,8 @@ events:SetScript("OnEvent",function(_,event)
  if not S.state and event=="PLAYER_ENTERING_WORLD" then
   local chars=DeltaSimDB.characters
   local key=read(UnitGUID,"player")
-  if chars and chars[key] and (chars[key].wishes or chars[key].plannerMemo) then S.read() end
+  if chars and chars[key] and chars[key].wishes then S.read() end
  end
  if event~="ZONE_CHANGED_NEW_AREA" then I.target() end
- if event~="PLAYER_TARGET_CHANGED" then S.planner.restore();I.zoneAlert() end
+ if event~="PLAYER_TARGET_CHANGED" then I.zoneAlert() end
 end)

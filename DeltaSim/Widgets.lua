@@ -1,14 +1,11 @@
 -- Reuse regions and clickable areas across page changes.
 local S=DeltaSim
--- The nine tabs and the Sanctuary do not have the same size.
-local function extent()
- if S.drawn=="essential" then return S.view.size() end
- return 1032,694
-end
+local function extent() return S.view.size() end
 S.extent=extent
+-- The size the player chose for every window.
+function S.ownScale() return math.max(.6,math.min(1.3,DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1)) end
 local function scaled(w,h)
- local own=DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1
- return math.min(math.max(.6,math.min(1.3,own)),(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h)
+ return math.min(S.ownScale(),(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h)
 end
 local pools,counts={},{}
 -- Each extra window keeps its own reusable regions.
@@ -157,7 +154,7 @@ end
 local visible={1,3,5,6,7,8,9,10,15,16,17}
 local function dress(m,gear,asset)
  if m~=doll then
-  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(asset or "shadow")..".tga");return
+  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(asset or "native_hero")..".tga");return
  end
  local key=""
  for _,slot in ipairs(visible) do key=key.."/"..(gear[slot] or 0)..":"..(S.live.gear[slot] or 0) end
@@ -184,7 +181,7 @@ local function dress(m,gear,asset)
  if m.SetRotation then m:SetRotation(m.angle) end
  if m.SetPortraitZoom then m:SetPortraitZoom(m.zoom) end
 end
--- The material of the Sanctuary windows, from the shadow under the leather to the stones on top.
+-- The material of the windows, from the shadow under the stone to the signs on top.
 -- Icons sit between skin5 and skin6, texts above everything.
 local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",1},skin7={"ARTWORK",5}}
 local function create(k,f)
@@ -232,6 +229,8 @@ local function create(k,f)
  end)
  return b
 end
+-- The same clickable area, tooltip included, on another frame than our windows (Dock.lua).
+function S.area(parent) return create("hit",parent) end
 local function region(k,x,y,w,h,popup)
  local f,sizes,regions=S.frame,counts,pools
  if popup then f,sizes,regions=popup.frame,popup.counts,popup.pools end
@@ -241,13 +240,15 @@ local function region(k,x,y,w,h,popup)
  v:ClearAllPoints();v:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y);v:SetSize(w,h);v:Show()
  return v
 end
+-- Every bar that follows the running calculation between two drawings, with its full width.
+local live={}
 local function widget(v,popup)
  local z=region(v.k,v.x,v.y,v.w,v.h,popup)
+ live[z]=v.progressBar and (tonumber(v.progressBar) or 988) or nil
  if v.k=="fill" or v.k=="badge" or v.k=="edge" then
   z:SetColorTexture(rgb(v.color))
-  if v.progressBar then S.progressBar=z;S.progressWidth=tonumber(v.progressBar) end
  elseif skins[v.k] then
-  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "forge")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
+  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "native")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
   z:SetTexCoord(v.crop[1],v.crop[2],v.crop[3],v.crop[4])
   local r,g,b=rgb(v.color or "FFFFFF")
   z:SetVertexColor(r,g,b,v.alpha or 1)
@@ -282,6 +283,7 @@ local function widget(v,popup)
   z:SetTexCoord(.07,.93,.07,.93);z:SetDesaturated(v.dim or false)
  else
   z.commit=v.fn;z.update=v.update
+  if z.SetMaxLetters then z:SetMaxLetters((v.key=="import" or v.key:find("^export")) and 0 or 80) end
   if not z:HasFocus() or z.field~=v.key then
    if z:HasFocus() then z:ClearFocus() end
    z.field=v.key;z.initial=v.text;z:SetText(v.text);z:SetCursorPosition(0)
@@ -289,14 +291,16 @@ local function widget(v,popup)
  end
 end
 function S.updateProgress(p)
- if S.progressBar then S.progressBar:SetWidth(math.max(1,(S.progressWidth or 988)*p)) end
+ for bar,width in pairs(live) do bar:SetWidth(math.max(1,width*p)) end
  if S.progressText then S.progressText:SetText(string.format(S.comparing and "Comparaison    %d %%" or "Calcul en cours    %d %%",math.floor(p*100))) end
 end
 local function paint(recovering)
- S.progressText=nil;S.progressBar=nil;S.progressWidth=nil;counts={}
+ S.progressText=nil;live={};counts={}
  local commands=S.layout(recovering)
- local w,h=extent()
- S.frame:SetSize(w,h);S.frame:SetScale(scaled(w,h))
+ -- Hanging on the character window, or letting go of it, changes what the page shows.
+ if S.dock.follow() then commands=S.layout(recovering) end
+ local w,h=S.extent()
+ S.frame:SetSize(w,h);if not S.dock.active() then S.frame:SetScale(scaled(w,h)) end
  for _,v in ipairs(commands) do widget(v) end
  for k,p in pairs(pools) do for j=(counts[k] or 0)+1,#p do p[j]:Hide() end end
 end
@@ -309,22 +313,25 @@ function S.Draw()
  local recovered=ok or pcall(paint,true)
  S.drawing=nil
  S.lastDrawError=err
+ -- The signs belong to the page: none beside one that failed.
+ S.dock.paint(ok and S.dockSlots or nil)
  if not ok then
   if not recovered then S.frame:Hide() end
   print("|cffff948bDeltaSim|r  "..tostring(err))
- elseif S.goals then S.goals.wake() end
+ else S.goals.wake();S.bench.wake() end
 end
 function S.open()
  if not S.frame then
   local f=CreateFrame("Frame","DeltaSimWindow",UIParent)
   S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(extent());f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
   f:SetClampedToScreen(true);f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart",function(self) self:StartMoving() end)
+  f:SetScript("OnDragStart",function(self) if not S.dock.active() then self.moved=true;self:StartMoving() end end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
-  f:SetScript("OnHide",function() closeTip();S.planner.stop() end)
+  f:SetScript("OnHide",function() closeTip();S.planner.stop();S.dock.detach() end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
+ S.dock.attach()
  S.frame:Show();S.Draw()
 end
 
@@ -408,4 +415,26 @@ function S.paintQuest(entries)
   if S.questError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
  end
  S.questError=err
+end
+-- The followed goal is text, under the windows of the game. Tracker.lua says where and when.
+local goalSet={pools={},counts={}}
+local function renderTracker(goal)
+ local list,w,h=S.trackerLayout(goal)
+ local f=S.trackerFrame
+ if not f then
+  f=window(goalSet,"DeltaSimTracker",w,h);S.trackerFrame=f
+  f:SetFrameStrata("LOW")
+ end
+ f:SetSize(w,h)
+ show(goalSet,list,w,h)
+ S.tracker.ready(f,goalSet.pools.hit[1])
+end
+function S.paintTracker(goal)
+ if not goal then if S.trackerFrame then S.trackerFrame:Hide() end;return end
+ local ok,err=pcall(renderTracker,goal)
+ if not ok then
+  if S.trackerFrame then S.trackerFrame:Hide() end
+  if S.trackerError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
+ end
+ S.trackerError=err
 end

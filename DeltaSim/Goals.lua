@@ -79,6 +79,17 @@ local function placeOf(src,i)
  local key=whither(src,i)
  return not (G.facts and (key=="honor" or D.kind[key]==2)) and key or nil
 end
+-- The first way this character has to get a piece: its source and its place. free leaves raids out,
+-- ranks lets honor, reputations and tokens in.
+function G.from(id,free,ranks)
+ local i,side=db.items[id],W.faction()
+ for _,src in ipairs(i and D.items[id] or {}) do
+  local key=(src[4]==0 or not side or src[4]==side) and placeOf(src,i)
+  -- The head of a dragon is turned in to a quest giver, and still ends a raid.
+  local raid=D.kind[key]==2 or key=="honor" and src[1]==5 and not slow[G.zone(src[2])]
+  if key and not (src[1]==5 and G.finished(src[5])) and not (free and raid) and (ranks or raid or key~="honor") then return src,key end
+ end
+end
 -- From 0 to 1, for the order of the places and for the charts.
 local function effort(p)
  if p.kind=="raid" then return math.max(.88,math.min(1,.9+(p.level-66)/60)) end
@@ -357,6 +368,24 @@ function G.list(slot)
  return list
 end
 
+-- The place of the character with the most to gain from what is within reach. Below level 60 the
+-- numbers do not add up: the piece that lags the most behind the level, a weapon before the rest.
+function G.weakest()
+ if G.blocked or #G.places==0 or not (G.ready or G.facts) then return end
+ local best
+ for _,slot in ipairs(M.slots) do
+  local id=S.live.gear[slot]
+  for _,one in ipairs(G.list(slot)) do
+   if one.place.reach and (G.facts and not one.value.later or not G.facts and not open(one.value) and clear(one.value)) then
+    local worth=one.value.delta
+    if G.facts then worth=S.live.level+5-((db.items[id] or {}).ilvl or 0)+(slot==16 and 4 or 0) end
+    if not best or worth>best.worth then best={slot=slot,worth=worth,delta=one.value.delta,place=one.place,row=one.row} end
+   end
+  end
+ end
+ return best
+end
+
 -- ---- fights. A short pass finds the best piece of each place, a long one gives its number.
 local function run(jobs,n)
  -- Between two series only: a tooltip can take the engine without breaking a fight.
@@ -385,13 +414,89 @@ local function measure(work,row,n,slots)
   local res=run(jobs,n)
   for slot,j in pairs(index) do
    local delta,margin=L.itemDiff(res[1].samples,res[j].samples,n,#jobs==3)
-   row.values[slot]={slot=slot,n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[j].dps,note=work.ref.warnings[1] or jobs[j].warnings[1]}
+   local note,floor=L.limits(work.ref,jobs[j],row.item.id,work.base.gear[slot])
+   row.values[slot]={slot=slot,n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[j].dps,note=note,floor=floor,causes=L.causes(res[1],res[j])}
   end
  end
  best(row)
  if #jobs==3 and (row.fam==11 or row.fam==13) then work.weak[row.fam]=row.value.slot end
  row.failed=not row.value or nil
  work.memory.values[row.key]=row.values
+end
+-- Every piece of a place worn together. Two of them can ask for the same hand or break a set: their
+-- gains do not add up, so this outfit is simulated as a whole.
+local function bundleKey(p)
+ local ids={p.key}
+ for _,row in ipairs(p.pieces) do ids[#ids+1]=row.key end
+ return table.concat(ids,"/")
+end
+-- The finished answer for a place: {delta,margin,n,count,left}. left counts the pieces that found no room.
+function G.together(p)
+ local list=not G.facts and G.work and G.work.memory and G.work.memory.bundles
+ return list and list[bundleKey(p)] or nil
+end
+local function bundle(work,p)
+ local z,count,left=work.base,0,0
+ for _,row in ipairs(p.pieces) do
+  local done
+  for _,slot in ipairs({row.value.slot,unpack(row.item.slots)}) do
+   if not done and z.gear[slot]==work.base.gear[slot] then
+    local trial=L.trial(z,row.item,slot)
+    if trial then z,done=trial,true end
+   end
+  end
+  if done then count=count+1 else left=left+1 end
+ end
+ local value=false
+ local built=M.build(z,DeltaSimDB)
+ if count>1 and not built.error then
+  local res=run({work.ref,built},G.firm)
+  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,G.firm)
+  value={n=G.firm,delta=delta,margin=margin,base=res[1].dps,count=count,left=left}
+ end
+ work.memory.bundles=work.memory.bundles or {}
+ work.memory.bundles[bundleKey(p)]=value
+end
+-- The place on screen, else the advice, once its own pieces have their numbers.
+local function gather(work)
+ if G.facts or S.ep then return end
+ local p=G.look and G.look.place and G.place(G.look.place) or G.ready and G.recommended and G.place(G.recommended)
+ if not p or p.rough or #p.pieces<2 or (work.memory.bundles or {})[bundleKey(p)]~=nil then return end
+ for _,row in ipairs(p.pieces) do if open(row.value) then return end end
+ return p
+end
+-- The outfit the player aims for (Ideal.lua), worn as a whole against the present one.
+local function aimKey(t)
+ local ids={"ideal"}
+ for _,slot in ipairs(M.slots) do ids[#ids+1]=(t.gear[slot] or 0)..":"..(t.suffix[slot] or 0) end
+ return table.concat(ids,"/")
+end
+local function aim() return not G.facts and not S.ep and S.state and S.state.ideal or nil end
+function G.gap()
+ local t=aim()
+ local list=t and G.work and G.work.memory and G.work.memory.bundles
+ return list and list[aimKey(t)] or nil
+end
+local function reckon(work,t)
+ local z=M.copy(work.base)
+ -- The places first: a unique ring or a weapon can move from one side to the other.
+ for _,slot in ipairs(M.slots) do if z.gear[slot]~=t.gear[slot] then z.gear[slot],z.suffix[slot]=nil,nil end end
+ for _,slot in ipairs(M.slots) do
+  local id=t.gear[slot]
+  if id and z.gear[slot]~=id then
+   local _,code=L.swap(z,{id=id,suffix=t.suffix[slot]},slot,work.base.ench[slot])
+   if code=="enchant" then z.ench[slot]=nil end
+  end
+ end
+ local value=false
+ local built=M.build(z,DeltaSimDB)
+ if not built.error then
+  local res=run({work.ref,built},G.firm)
+  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,G.firm)
+  value={n=G.firm,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps}
+ end
+ work.memory.bundles=work.memory.bundles or {}
+ work.memory.bundles[aimKey(t)]=value
 end
 -- About nine minutes of fighting for each piece, whatever the length of a fight.
 local function quick() return math.max(8,math.min(24,math.floor(540/math.max(10,DeltaSimDB.duration)+.5))) end
@@ -465,7 +570,7 @@ local function memory(context)
    values[key]={}
    for slot,v in pairs(list) do
     local base=saved.bases[v[1]]
-    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5]} end
+    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5],floor=v[6]} end
    end
   end
   memories[#memories+1]={context=saved.context,values=values}
@@ -505,7 +610,7 @@ function G.save()
  for key,list in pairs(m.values) do
   if count<700 then
    local copy={}
-   for slot,v in pairs(list) do bases[v.n]=bases[v.n] or v.base;copy[slot]={v.n,v.delta,v.margin,v.note,v.old} end
+   for slot,v in pairs(list) do bases[v.n]=bases[v.n] or v.base;copy[slot]={v.n,v.delta,v.margin,v.note,v.old,v.floor} end
    values[key]=copy;count=count+1
   end
  end
@@ -570,8 +675,12 @@ local function analyse(work)
   G.done=done
   local row,n,slots
   if G.facts or S.ep then G.ready=true else row,n,slots=todo(work) end
-  if not row then return end
-  measure(work,row,n,slots)
+  local place=gather(work)
+  local target=aim()
+  if place then bundle(work,place)
+  elseif target and G.ready and (work.memory.bundles or {})[aimKey(target)]==nil then reckon(work,target)
+  elseif not row then return
+  else measure(work,row,n,slots) end
   if clock()>=G.deadline then coroutine.yield() end
  end
 end
@@ -588,6 +697,12 @@ local function signature()
  for id in pairs(G.owned()) do bags=bags+id*7919%104729 end
  return {context=S.auto.inputs(),bags=bags,phase=P.defaultPhase(),dual=F.dual(),quests=G.quests}
 end
+-- Every piece worth comparing has its number, for the sheet and the fight of right now.
+function G.settled()
+ return G.quiet and not G.blocked and not G.error and not G.facts and not S.ep and G.sign~=nil and S.same(G.sign,signature()) or false
+end
+-- One more question for a search that was over.
+function G.again() G.quiet=nil;G.wake() end
 local function launch()
  local base=L.baseline()
  G.facts=F.available() or nil
@@ -631,6 +746,16 @@ function G.wake()
  if G.awake or not wanted() then return end
  if G.quiet and S.same(G.sign,signature()) then return end
  G.awake,G.checked=true,nil;worker:SetScript("OnUpdate",tick)
+end
+-- One sentence about the place the player just entered, from finished answers only.
+function G.announce(here)
+ if G.blocked then return end
+ for _,p in ipairs(G.places) do
+  if p.zone and here(p.zone) and p.best and not p.rough and #p.pieces>0 then
+   local best=G.amount(p.best.value)
+   return T(#p.pieces>1 and "goal.heres" or "goal.here",#p.pieces,S.names.of(p.best.item.id)..(best and " ("..best..")" or ""))
+  end
+ end
 end
 -- What the player looks at: a place, a slot, or nothing in particular.
 function G.watch(place,slot)
@@ -676,7 +801,8 @@ function G.follow(key)
  if not p or state.goal and state.goal.key==key then state.goal=nil
  else state.goal={key=key,name=G.name(p),lines=lines(p)} end
  show()
- if S.tracker then S.tracker.set(true) end
+ -- The first followed place shows itself. Switched off since, the text on screen stays off.
+ if S.tracker and state.goal and DeltaSimDB.tracker==nil then S.tracker.set(true) elseif S.tracker then S.tracker.draw() end
 end
 function G.following(key) local goal=S.state and S.state.goal;return goal and (not key or goal.key==key) and goal or nil end
 -- New numbers replace the old ones. A piece found since stays on the list, checked off.
@@ -696,7 +822,7 @@ function G.tracked()
  for _,line in ipairs(goal.lines or {}) do
   local done=mine[line.id] or nil
   if not done then left=left+1 end
-  list[#list+1]={text=line.text,where=line.where,amount=line.amount,tone="up",done=done}
+  list[#list+1]={text=S.names.item(line.id) or line.text,where=line.where,amount=line.amount,tone=line.rough and "same" or "up",done=done}
  end
  return {place=goal.name,note=left==0 and T("goal.reached") or nil,lines=list}
 end

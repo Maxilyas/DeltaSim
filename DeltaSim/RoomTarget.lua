@@ -1,0 +1,380 @@
+-- Fourth room of the workshop: who is fought, for how long, and how the character plays. Every
+-- choice of the rotation shows what it brings in this very fight.
+local S,M=DeltaSim,DeltaSimProfiles
+local F,T,B,W,X=S.native,S.text,S.bench,S.workshop,S.encounter
+local R={first=1,needs="fights"}
+W.rooms.target=R
+local LEFT=384
+
+-- ---- the fight. Steps of a dial, never a value that the engine refuses.
+local function nearest(list,v,step)
+ local at=1
+ for j,q in ipairs(list) do if math.abs(q-v)<math.abs(list[at]-v) then at=j end end
+ return list[math.max(1,math.min(#list,at+step))]
+end
+local seconds={10,15,20,30,45,60,90,120,150,180,240,300,420,600,900,1200}
+local armors={0,1000,2000,2500,3000,3400,3731,4200,4700,5500,7000}
+local function set(fn) return function() W.fight(fn) end end
+local function creature(t)
+ for index,pair in pairs(M.families) do if pair[2]==t.family then return index end end
+ return (t.mob or 0)+1
+end
+local function another(step)
+ return function(d)
+  local t=d.target
+  local index=(creature(t)-1+step)%#M.mobNames+1
+  local pair=M.families[index]
+  d.followTarget=false;t.boss=nil
+  if pair then t.mob,t.family=pair[1],pair[2] else t.mob,t.family=index-1,nil end
+ end
+end
+local function dial(ui,x,y,w,label,value,less,more,tip)
+ F.text(ui,x,y,w-172,30,label,F.dim,13)
+ F.button(ui,x+w-170,y+1,28,28,"-",less,"dark",label,17)
+ local size=F.width(value,14)<=108 and 14 or 12
+ F.text(ui,x+w-140,y,110,30,F.fit(value,size,108),F.ink,size,"CENTER")
+ F.button(ui,x+w-28,y+1,28,28,"+",more,"dark",label,17)
+ if tip then ui.hit(x,y,w-172,30,nil,tip) end
+end
+local function fight(ui,X0,Y,w,h)
+ local d=DeltaSimDB
+ local t=d.target
+ F.well(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,152,24,T("target.fight"),F.gold,15)
+ local where=R.spot() or S.biomes.label(t)
+ F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1 end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
+ -- Six fights to start from. Each one can be changed below.
+ local list=X.presets
+ for j,a in ipairs(list) do
+  local x,y=X0+10+((j-1)%3)*122,Y+34+math.floor((j-1)/3)*42
+  F.button(ui,x,y,118,36,F.fit(a[2],12,109),set(function() X.choose(j) end),(t.boss or 0)==a[1] and "red" or "dark",a[2].."\n"..T("target.presetTip"),12)
+ end
+ local x,wide=X0+14,w-28
+ local y=Y+124
+ dial(ui,x,y,wide,T("target.length"),T("context.duration",d.duration),set(function(q) q.duration=nearest(seconds,q.duration,-1);q.durationVariation=math.min(q.durationVariation,q.duration-1) end),
+  set(function(q) q.duration=nearest(seconds,q.duration,1) end),T("target.lengthTip"))
+ dial(ui,x,y+34,wide,T("target.level"),tostring(t.level),set(function(q) q.target.level=math.max(60,q.target.level-1);q.target.boss=nil;q.followTarget=false end),
+  set(function(q) q.target.level=math.min(63,q.target.level+1);q.target.boss=nil;q.followTarget=false end),T("target.levelTip"))
+ dial(ui,x,y+68,wide,T("target.armor"),tostring(t.armor),set(function(q) q.target.armor=nearest(armors,q.target.armor,-1);q.manualArmor=q.target.armor;q.target.boss=nil end),
+  set(function(q) q.target.armor=nearest(armors,q.target.armor,1);q.manualArmor=q.target.armor;q.target.boss=nil end),T("target.armorTip"))
+ dial(ui,x,y+102,wide,T("target.kind"),M.mobNames[creature(t)],set(another(-1)),set(another(1)),T("target.kindTip"))
+ dial(ui,x,y+136,wide,T("target.count"),tostring(t.count or 1),set(function(q) q.target.count=math.max(1,(q.target.count or 1)-1) end),set(function(q) q.target.count=math.min(8,(q.target.count or 1)+1) end),T("target.countTip"))
+ if t.count then
+  dial(ui,x,y+170,wide,T("target.adds"),T("target.window",t.addStart or 0,t.addEnd or d.duration),
+   set(function(q) q.target.addStart=math.max(0,(q.target.addStart or 0)-5) end),set(function(q) q.target.addStart=math.min(q.duration-5,(q.target.addStart or 0)+5) end),T("target.addsTip"))
+ else F.text(ui,x,y+170,wide,30,T("target.alone"),"8C857A",12) end
+ dial(ui,x,y+204,wide,T("target.pause"),t.pauseLen and T("target.pauseAt",t.pauseLen,t.pauseAt or 0) or T("target.noPause"),
+  set(function(q) q.target.pauseLen=math.max(0,(q.target.pauseLen or 0)-5) end),
+  set(function(q) q.target.pauseLen=math.min(q.duration-1,(q.target.pauseLen or 0)+5);q.target.pauseAt=q.target.pauseAt or math.floor((q.duration-q.target.pauseLen)/2) end),T("target.pauseTip"))
+ -- Where it takes place, and what the character suffers.
+ local row=y+244
+ local options={{"follow",d.followTarget,function(q) q.followTarget=not q.followTarget;if q.followTarget then q.manualArmor=q.target.armor;S.insights.target() end end}}
+ if S.class.key=="ROGUE" then options[2]={"bleeding",t.bleeding,function(q) q.target.bleeding=not q.target.bleeding or nil end} end
+ for j,o in ipairs(options) do F.check(ui,x+(j-1)*(wide/2+3),row,wide/2-3,30,T("target."..o[1]),o[2],set(o[3]),T("target."..o[1].."Tip")) end
+ -- What is left to gain against this target: four numbers players look for.
+ if not S.ep then
+  local caps=X.caps(S.profile())
+  F.text(ui,x,row+38,wide,20,T("target.caps"),F.dim,12)
+  for j,c in ipairs(caps) do
+   local cx=x+((j-1)%2)*(wide/2+3)
+   local cy=row+58+math.floor((j-1)/2)*19
+   local box=wide/2-52
+   local size=F.width(c[1],12)<=box and 12 or 11
+   F.text(ui,cx,cy,box,19,F.fit(c[1],size,box),F.dim,size)
+   F.text(ui,cx+box,cy,46,19,(string.format("%.1f %%",c[2]):gsub("%.",",")),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
+  end
+  ui.hit(x,row+38,wide,58,nil,T("target.capsTip"))
+ end
+end
+
+-- ---- how the character plays. A row is one option of the sheet, on or off, or a list of words.
+-- on(sheet) reads it, put(sheet,value) writes it. plain marks a fact about the character, not a choice.
+local function flag(key,negative,spell,plain)
+ return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),spell=spell,plain=plain,
+  on=function(b) local v=b.options[key];if negative then return not v end return v and true or false end,
+  put=function(b,v) if negative then b.options[key]=not v or nil else b.options[key]=v or nil end end}
+end
+local function words(key,values,read,write)
+ return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),values=values,read=read or function(b) return b.options[key] end,write=write or function(b,v) b.options[key]=v end}
+end
+-- Where a Hunter stands decides the list of priorities of WoWSims.
+local function place(b) local s=b.options.style;return s=="sv_melee" and "melee" or s=="sv_weave" and "weave" or "ranged" end
+local function stand(b,v)
+ local t=b.talents
+ b.options.style=v=="melee" and "sv_melee" or v=="weave" and "sv_weave" or t.bestialWrath and "bm" or t.loneWolf and "sv" or "mm"
+end
+local function hunter(b)
+ local many=DeltaSimDB.target.count or 1
+ local list={words("stand",{{"ranged",T("play.ranged")},{"weave",T("play.weave")},{"melee",T("play.melee")}},place,stand)}
+ list[2]={key="pet",name=T("play.pet"),tip=T("play.petTip"),pets=true}
+ if b.options.pet~="PetNone" then
+  list[3]=words("uptime",{{1,"100 %"},{.9,"90 %"},{.75,"75 %"},{.5,"50 %"}},function(z) return z.options.uptime or 1 end)
+  list[4]=flag("cobra",false,25076)
+ end
+ local function add(...) list[#list+1]=flag(...) end
+ add("noSting",true,13555);add("noAimed",true,20904);add("noArcane",true,14287)
+ if many>1 then add("noMulti",true,2643) else add("multi",false,2643) end
+ if many>3 then add("noVolley",true,14295) end
+ add("noRapid",true,3045)
+ if b.talents.intimidation and place(b)=="ranged" then add("intimidation",false,19577) else add("noTrap",true,14305) end
+ add("noQuiver",true,nil,true)
+ list[#list+1]=words("ammo",{{17.5,"17,5"},{13,"13"},{7.5,"7,5"},{0,"0"}},function(z) return z.options.ammo or 17.5 end)
+ return list
+end
+local function paladin(b)
+ local list={words("seal",{{nil,T("play.auto")},{"command",T("play.command")},{"righteous",T("play.righteous")}}),
+  flag("noCrusader",true,20308),flag("noConsecration",true,20924),flag("noHammer",true,24239)}
+ if b.talents.holyShock then list[#list+1]=flag("noShock",true,20930) end
+ return list
+end
+local function switches()
+ if S.mana then return (S.mana.hunter and hunter or paladin)(S.sheet) end
+ local list={}
+ local function option(key,default,rival)
+  local function read(b)
+   local v=b.options[key]
+   if v==nil then return default(b) end
+   return v and true or false
+  end
+  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),on=read,put=function(b,v)
+   b.options[key]=v
+   if v and rival then rival(b) end
+   if not v and key=="stealth" then b.options.ambush=false end
+  end}
+ end
+ local no=function() return false end
+ option("useSnD",function(b) return (b.talents.ImprovedSliceAndDice or 0)>=3 end)
+ option("prioSlice",no);option("backstab",function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
+ option("useVanishGarrote",function() return true end)
+ option("stealth",no);option("ambush",no,function(b) b.options.stealth=true end)
+ option("ambushVanish",no);option("ambushGhost",no);option("expose",no)
+ list[#list+1]={key="evisCP",name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
+ list[#list+1]={key="ruptureMode",name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}
+ for _,key in ipairs({"backstabRank9","eviscerateRank9"}) do
+  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),plain=true,on=function(b) return b.options[key] and true or false end,put=function(b,v) b.options[key]=v or nil end}
+ end
+ return list
+end
+R.switches=switches
+-- What each choice is worth: a switch against its opposite, a word against the first of its list.
+local function rows(list)
+ local out={}
+ for _,o in ipairs(list) do
+  if o.pets then -- its own list
+  elseif o.values then
+   for j,v in ipairs(o.values) do
+    if j>1 then out[#out+1]={key="o"..o.key..tostring(v[1]),option=o,index=j,base=function(b) o.write(b,o.values[1][1]) end,apply=function(b) o.write(b,v[1]) end} end
+   end
+  else out[#out+1]={key="o"..o.key,option=o,base=function(b) o.put(b,false) end,apply=function(b) o.put(b,true) end} end
+ end
+ return out
+end
+-- Nineteen families, or none: each one simulated with this very sheet.
+local function petRows()
+ local list={}
+ for key,pet in pairs(S.class.families) do
+  local skills={}
+  for _,k in ipairs(pet.skills) do skills[#skills+1]=S.class.petSkills[k].name end
+  list[#list+1]={key="pet"..key,pet=key,name=pet.name,text=string.format("%+d %%",pet.bonus).."   ·   "..table.concat(skills,", ")}
+ end
+ list[#list+1]={key="petPetNone",pet="PetNone",name=T("play.noPet"),text=T("play.noPetText")}
+ table.sort(list,function(a,b) return a.name<b.name end)
+ for _,row in ipairs(list) do row.apply=function(b) b.options.pet=row.pet end end
+ return list
+end
+local function pets(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,w-150,24,T("play.pet"),F.gold,15)
+ F.button(ui,X0+w-126,Y+5,116,26,T("play.petsBack"),function() R.pets=nil;R.first=1 end,"dark",nil,12)
+ local id="target|pets"
+ if not B.current(id) then
+  R.families=R.families or petRows()
+  for _,row in ipairs(R.families) do row.fixed=S.sheet.options.pet==row.pet and {n=0,delta=0,margin=0,same=true} or nil;row.error=nil end
+  B.show(id,R.families)
+ end
+ local list={}
+ for _,row in ipairs(R.families) do if not row.error then list[#list+1]=row end end
+ table.sort(list,function(a,b)
+  local u,v=a.value,b.value
+  if (u~=nil)~=(v~=nil) then return u~=nil end
+  if u and u.delta~=v.delta then return u.delta>v.delta end
+  return a.name<b.name
+ end)
+ R.shown=list
+ W.window(ui,R,list,X0,Y+36,w,h-36,function(row,x,y,wide,full)
+  local q,v=ui,row.value
+  local on=v and v.same
+  if on then F.well(q,x,y,wide,W.LINE-3,true) end
+  F.stretch(q,"skin4","rim",x+5,y+3,37,37,"7E9ED6");q.icon(x+8,y+6,31,{icon=row.pet~="PetNone" and "Ability_Hunter_Pet_"..row.pet or nil},row.pet=="PetNone" and 415370 or nil)
+  F.text(q,x+50,y+2,wide-190,22,F.fit(row.name,14,wide-190),F.ink,14);F.text(q,x+50,y+23,wide-190,18,F.fit(row.text,12,wide-190),F.dim,12)
+  if on then F.text(q,x+wide-150,y,140,W.LINE-4,T("play.petNow"),"9FD8FF",13,"RIGHT") else W.value(q,v,x+wide-8,y,W.LINE-4,full,58) end
+  q.hit(x,y,wide,W.LINE-3,function() if not on then W.change(row.apply) end end,row.name.."\n"..row.text..(v and not on and "\n"..W.explain(v) or ""))
+ end)
+end
+-- ---- where the fight takes place. Some items are worth more in a forest, in the snow or in a city.
+local function same(target,zone)
+ local want=M.areas({biomes={}})
+ for _,id in ipairs(S.biomes.of(zone) or {}) do want[id]=true end
+ for id,b in ipairs(S.biomes.list) do if b.kind=="terrain" and (M.areas(target)[id] or false)~=(want[id] or false) then return false end end
+ return (target.zone or false)==(DeltaSimAreas.flasks[zone] and zone or false)
+end
+-- The instances of today: raids, then the dungeons whose loot is made for level 60.
+local function places()
+ if R.places and R.phase==S.planner.defaultPhase() then return R.places end
+ R.phase=S.planner.defaultPhase()
+ local all,list={},{}
+ for id,i in pairs(DeltaSimCatalog.items) do
+  if i.ilvl and S.planner.fitsPhase(i,R.phase) then
+   for _,src in ipairs(DeltaSimSources.items[id] or {}) do
+    local zone=S.goals.zone(src[2])
+    if src[1]<=2 and DeltaSimSources.kind[zone] and S.biomes.of(zone) then all[zone]=all[zone] or {};table.insert(all[zone],i.ilvl) end
+   end
+  end
+ end
+ for zone,levels in pairs(all) do
+  table.sort(levels)
+  list[#list+1]={zone=zone,raid=DeltaSimSources.kind[zone]==2,level=levels[math.ceil(#levels/2)]}
+ end
+ table.sort(list,function(a,b)
+  if a.raid~=b.raid then return a.raid end
+  if a.level~=b.level then return a.level>b.level end
+  return a.zone<b.zone
+ end)
+ while #list>8 do table.remove(list) end
+ R.places=list
+ return list
+end
+-- The name of the place whose biomes are exactly those of the fight, when one was chosen.
+function R.spot()
+ local t=DeltaSimDB.target
+ if not S.biomes.label(t) then return end
+ if R.zone and same(t,R.zone) then return S.insights.zone(R.zone) end
+ for _,q in ipairs(places()) do if same(t,q.zone) then return S.insights.zone(q.zone) end end
+end
+local function spots(ui,X0,Y,w,h)
+ local t,B2=DeltaSimDB.target,S.biomes
+ F.well(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,w-150,24,T("place.title"),F.gold,15)
+ F.button(ui,X0+w-126,Y+5,116,26,T("play.petsBack"),function() R.where=nil;R.first=1 end,"dark",nil,12)
+ local id="target|where"
+ if not B.current(id) then
+  R.spots={}
+  for _,q in ipairs(places()) do
+   R.spots["z"..q.zone]={key="z"..q.zone,base=function(_,fight) B2.clear(fight.target) end,apply=function(_,fight) B2.clear(fight.target);B2.place(fight.target,q.zone) end}
+  end
+  for index in ipairs(B2.list) do
+   R.spots["b"..index]={key="b"..index,base=function(_,fight) B2.set(fight.target,index,false) end,apply=function(_,fight) B2.set(fight.target,index,true) end}
+  end
+  local list={}
+  for _,row in pairs(R.spots) do list[#list+1]=row end
+  table.sort(list,function(a,b) return a.key>b.key end)
+  B.show(id,list)
+ end
+ local seen={}
+ local function note(row)
+  seen[#seen+1]=row
+  local v=row.value
+  if not v then return "…",F.dim end
+  if math.abs(v.delta)<.05 then return "=",F.dim end
+  return W.number(v.delta),v.n>0 and v.n<B.firm and F.dim or F.tone[B.face(v)]
+ end
+ local function worth(row) return row.value and "\n"..T("place.brings",W.explain(row.value)) or "" end
+ local half=(w-26)/2
+ local y=Y+36
+ F.button(ui,X0+10,y,half,28,T("place.here"),function()
+  local _,zone,name=B2.here()
+  if not zone then S.message=T("place.lost");return end
+  R.zone=zone;W.fight(function(d) d.target.boss=nil;B2.place(d.target,zone) end,T("place.moved",name))
+ end,"dark",T("place.hereTip"),12)
+ F.button(ui,X0+16+half,y,half,28,T("place.clear"),function() R.zone=nil;W.fight(function(d) B2.clear(d.target) end) end,"dark",T("place.clearTip"),12)
+ y=y+34
+ for j,q in ipairs(places()) do
+  local row=R.spots["z"..q.zone]
+  local on=B2.label(t) and same(t,q.zone) or false
+  local x,top=X0+10+((j-1)%2)*(half+6),y+math.floor((j-1)/2)*30
+  local text,color=note(row)
+  local name=S.insights.zone(q.zone) or "?"
+  local names={}
+  for _,index in ipairs(B2.of(q.zone)) do names[#names+1]=B2.list[index].name end
+  F.check(ui,x,top,half,27,name,on,function() R.zone=not on and q.zone or nil;W.fight(function(d) d.target.boss=nil;if on then B2.clear(d.target) else B2.place(d.target,q.zone) end end) end,
+   name.."\n"..table.concat(names,", ")..(DeltaSimAreas.flasks[q.zone] and "\n"..T("place.flasks") or "")..worth(row),nil,text,color)
+ end
+ y=y+math.ceil(#places()/2)*30+4
+ F.text(ui,X0+14,y,w-28,20,T("place.oneByOne"),F.dim,12)
+ y=y+20
+ -- The ground, then what changes with the hour and the season.
+ local here=M.areas(t)
+ for index,b in ipairs(B2.list) do
+  local row=R.spots["b"..index]
+  local text,color=note(row)
+  if text=="…" then text="" end
+  F.check(ui,X0+10+((index-1)%2)*(half+6),y+math.floor((index-1)/2)*27,half,24,b.name,here[index] or false,function()
+   R.zone=nil;W.fight(function(d) B2.set(d.target,index,not here[index]) end)
+  end,b.name..worth(row),nil,text=="=" and "" or text,color)
+ end
+ B.look(seen)
+end
+local function play(ui,X0,Y,w,h)
+ if R.where then spots(ui,X0,Y,w,h);return end
+ if R.pets and S.mana and S.mana.hunter then pets(ui,X0,Y,w,h);return end
+ F.well(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
+ F.button(ui,X0+w-126,Y+5,116,26,T("play.reset"),function() W.change(function(b)
+  if S.mana then S.mana.auto(b) else b.options={backstabRank9=b.options.backstabRank9,eviscerateRank9=b.options.eviscerateRank9} end
+ end,T("play.resetDone")) end,"dark",T("play.resetTip"),12)
+ local list=switches()
+ local sign={}
+ for j,o in ipairs(list) do sign[j]=o.key end
+ local id="target|"..table.concat(sign,",")
+ if not B.current(id) then R.rows=rows(list);B.show(id,R.rows) end
+ local by={}
+ for _,row in ipairs(R.rows) do by[row.key]=row end
+ local tall=34
+ local shown=math.floor((h-42)/tall)
+ R.first=math.max(1,math.min(R.first,math.max(1,#list-shown+1)))
+ local seen={}
+ for j=0,shown-1 do
+  local o=list[R.first+j]
+  if not o then break end
+  local y=Y+38+j*tall
+  local function note(row)
+   local v=row and row.value
+   if not row or row.error then return "",F.dim end
+   if not v then return "…",F.dim end
+   if math.abs(v.delta)<.05 then return "=",F.dim end
+   return W.number(v.delta),v.n>0 and v.n<B.firm and F.dim or F.tone[B.face(v)]
+  end
+  if o.pets then
+   local pet=S.class.families[S.sheet.options.pet]
+   F.button(ui,X0+10,y,w-26,tall-4,o.name.."   ·   "..(pet and pet.name or T("play.noPet")),function() R.pets=true;R.first=1 end,"dark",o.tip,13)
+  elseif o.values then
+   F.well(ui,X0+10,y,w-26,tall-4)
+   F.text(ui,X0+20,y,130,tall-4,F.fit(o.name,12,128),F.dim,12)
+   local now=o.read(S.sheet)
+   local wide=math.floor((w-170)/#o.values)
+   for k,v in ipairs(o.values) do
+    local row=by["o"..o.key..tostring(v[1])]
+    if row then seen[#seen+1]=row end
+    local text,color=note(k>1 and row or nil)
+    local x=X0+148+(k-1)*wide
+    F.button(ui,x,y+2,wide-4,tall-8,"",function() W.change(function(b) o.write(b,v[1]) end) end,now==v[1] and "red" or "dark",
+     o.name.."   ·   "..v[2]..(row and row.value and "\n"..T("play.against",o.values[1][2],W.explain(row.value)) or "").."\n"..o.tip)
+    local has=k>1 and text~=""
+    F.text(ui,x+2,has and y or y+2,wide-8,has and 17 or tall-8,F.fit(v[2],has and 11 or 12,wide-8),now==v[1] and "FFE28A" or "EFE8DA",has and 11 or 12,"CENTER")
+    if has then F.text(ui,x+2,y+14,wide-8,14,text,color,10,"CENTER") end
+   end
+  else
+   local row=by["o"..o.key]
+   seen[#seen+1]=row
+   local on=o.on(S.sheet)
+   local text,color=note(row)
+   F.check(ui,X0+10,y,w-26,tall-4,o.name,on,function() W.change(function(b) o.put(b,not on) end) end,
+    o.name.."\n"..o.tip..(row and row.value and "\n"..T("prep.brings",W.explain(row.value)) or ""),o.spell and {spell=o.spell} or nil,text,color)
+  end
+ end
+ B.look(seen)
+ F.scroll(ui,X0+w-9,Y+38,shown*tall-4,R.first,shown,#list,function(step) R.first=R.first+step end)
+end
+function R.draw(ui,X0,Y,w,h)
+ fight(ui,X0,Y,LEFT,h)
+ play(ui,X0+LEFT+8,Y,w-LEFT-8,h)
+end

@@ -7,6 +7,11 @@ C_PlayerInfo={CanUseItem=function(id) if cannot[id] then return false end;return
 cannot={}
 for _,name in ipairs({"EquipItemByName","UseContainerItem","PickupContainerItem"}) do _G[name]=function() error(name.." called by the addon") end end
 function shown() return DeltaSim.reminderFrame and DeltaSim.reminderFrame:IsShown() or false end
+function rounded(v)
+ local a=math.abs(v)
+ local n=a>=9.95 and math.floor(a+.5) or math.floor(a*10+.5)/10
+ return (v<0 and "-" or "+")..(string.format("%g",n):gsub("%.",","))
+end
 function texts()
  local S=DeltaSim
  assert(shown() and not S.reminderError,tostring(S.reminderError))
@@ -14,7 +19,7 @@ function texts()
  local width,height=S.reminders.size(#S.reminders.rows)
  for _,c in ipairs(S.reminderLayout(S.reminders.rows)) do
   assert(c.x>=0 and c.y>=0 and c.x+c.w<=width+.01 and c.y+c.h<=height+.01,c.k)
-  if c.k=="label" then t[#t+1]=c.text end
+  if c.k=="label" then t[#t+1]=(c.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end
   if c.k=="hit" then
    for _,o in ipairs(hits) do assert(c.x>=o.x+o.w or o.x>=c.x+c.w or c.y>=o.y+o.h or o.y>=c.y+c.h,"overlapping clicks") end
    hits[#hits+1]=c
@@ -80,8 +85,10 @@ levelUp(23)
 for i=1,40 do advance() end
 assert(not shown(),"the level animation keeps the screen for two seconds")
 settle()
-assert(shown() and has("Niveau 23   ·   1 pièce à porter") and has("À porter maintenant"),ids())
-assert(R.rows[1].id==720 and R.rows[1].new and has("Brawler Gloves") and texts():find("+8 Force",1,true) and has("Sac à dos"))
+assert(shown() and has("Niveau 23 : 1 nouvelle pièce, 1 oubliée") and has("À porter maintenant"),texts())
+assert(R.rows[1].id==720 and R.rows[1].new and has("Brawler Gloves") and has("+8 Force") and has("+2 Endurance, 2 autres") and has("Nouveau   Mains, sac à dos"),texts())
+-- The forgotten piece is listed without that word.
+assert(R.rows[2].id==1978 and not R.rows[2].new and has("Mains, sac à dos"),texts())
 -- The gloves already wearable are listed after, unless the new ones beat them everywhere.
 for _,e in ipairs(R.rows) do assert(e.id==720 or not e.new) end
 assert(not ids():find("776") and not ids():find("8250") and not ids():find("118"))
@@ -105,7 +112,9 @@ mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 levelUp(25,true);levelUp(26,true);for i=1,60 do advance() end
 assert(not shown() and R.due.from==24 and R.due.to==26)
 mockCombat=false;mockLevel=26;mockEvent("PLAYER_REGEN_ENABLED");settle()
-assert(shown() and R.rows[1].id==776 and has("Niveau 26   ·   1 pièce à porter"),ids())
+assert(shown() and R.rows[1].id==776 and texts():find("\\nNiveau 26 : 1 nouvelle pièce",1,true),texts())
+-- Its two sides are on the line: what it gains, what it costs.
+assert(has("+7,2 dégâts/s") and has("-3 Endurance, 2 autres"),texts())
 assert(R.rows[1].row.open=="mixed" and S.verdict.answer(R.rows[1].row)=="same","a stronger weapon that costs a stat, the day it becomes possible")
 -- A fight hides the list and brings it back.
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not shown())
@@ -129,7 +138,7 @@ SlashCmdList.DELTASIM("oublis");settle()
 -- A forgotten trade-off is not a reminder: only the gloves are.
 assert(shown() and ids()=="720" and has("1 pièce oubliée") and not R.rows[1].new,ids())
 R.open(R.rows[1]);mockDrain(60000)
-assert(S.essentialModel().page==2 and S.loot.source==1 and S.loot.pick.id==720)
+assert(S.essentialModel().page==1 and S.loot.source==1 and S.loot.pick.id==720)
 S.frame:Hide()
 SlashCmdList.DELTASIM("oublis off");assert(not shown() and DeltaSimDB.reminders==false)
 levelUp(28);settle();assert(not shown() and not R.due)
@@ -193,7 +202,7 @@ mockBags[6]={mockItem(720),mockItem(1978)};mockEvent("BANKFRAME_OPENED");settle(
 assert(#S.state.bankSeen==2)
 mockEvent("BANKFRAME_CLOSED");settle();assert(#S.loot.bank==0 and #S.state.bankSeen==2)
 levelUp(23);settle()
-assert(shown() and R.rows[1].id==720 and R.rows[1].where=="bank" and has("Banque 1"),texts())
+assert(shown() and R.rows[1].id==720 and R.rows[1].where=="bank" and has("Nouveau   Mains, banque 1"),texts())
 ''')
     picture(vm,"rappel-banque")
     saved=display.logout(vm)
@@ -216,6 +225,30 @@ for _,old in ipairs(S.state.bankSeen) do assert(type(old.link)=="string" and typ
 ''')
     print("Bank: remembered when closed, saved, taken out once, detail without the bank OK")
 
+def crowded():
+    # Nothing worn and seven pieces in the bags: five lines, then how many are left.
+    vm=session(27,"{[16]=1935}","{mockItem(720),mockItem(2041),mockItem(1121),mockItem(1156),mockItem(14151),mockItem(5939),mockItem(776)}")
+    vm.execute('''
+login();settle()
+local S,R=DeltaSim,DeltaSim.reminders
+SlashCmdList.DELTASIM("oublis");settle()
+assert(shown() and #R.rows>R.limit and has(#R.rows.." pièces oubliées") and has("+ "..(#R.rows-R.limit).." de plus. Clique pour comparer, rien n’est équipé pour toi."),texts())
+-- None of them is new: no word, no gold border.
+assert(not texts():find("Nouveau",1,true))
+for _,c in ipairs(S.reminderLayout(R.rows)) do assert(not (c.crop and c.k=="skin3" and c.crop[1]>=DeltaSimNative.well_hot[1] and c.crop[2]<=DeltaSimNative.well_hot[2]),"a forgotten piece is lit as new") end
+''')
+    picture(vm,"rappel-nombreux")
+    vm.execute('''
+-- The longest names of the catalogue, from the furthest bank bag.
+local R=DeltaSim.reminders
+for j,name in ipairs({"Premier Lieutenant Commander's Chevalier Gloves","Thunderfury, Blessed Blade of the Windseeker","Sorlandris, Branch of a Thousand Shapes","Brassards de légionnaire","Rhok'delar, Longbow of the Ancient Keepers"}) do
+ R.rows[j].name,R.rows[j].place,R.rows[j].new=name,"Banque 12",j%2==1 or nil
+end
+texts()
+''')
+    picture(vm,"rappel-longs")
+    print("Crowded list: five lines and the rest counted, longest names OK")
+
 def sixty():
     vm=display.session(level=59)
     vm.execute(SETUP)
@@ -231,8 +264,8 @@ assert(not shown() and engineCalls==0)
 levelUp(60);settle()
 -- The simulations run first. Only net gains are announced.
 assert(engineCalls>0 and shown() and R.rows[1].id==17068 and R.rows[1].new,ids())
-for _,e in ipairs(R.rows) do assert(e.row.delta-e.row.margin>0 and not e.row.partial and texts():find((S.verdict.amount(e.row)),1,true)) end
-assert(not ids():find("8250") and has("Niveau 60   ·   "..#R.rows..(#R.rows>1 and " pièces" or " pièce").." à porter"),texts())
+for _,e in ipairs(R.rows) do assert(e.row.delta-e.row.margin>0 and not e.row.partial and has(rounded(e.row.delta).." DPS") and has("à "..rounded(e.row.margin):sub(2).." DPS près"),texts()) end
+assert(not ids():find("8250") and has("Niveau 60 : "..#R.rows..(#R.rows>1 and " nouvelles pièces" or " nouvelle pièce")),texts())
 ''')
     picture(vm,"rappel-60")
     vm.execute('''
@@ -270,5 +303,5 @@ assert(DeltaSim.state.bankSeen==nil and DeltaSim.state.reminded==nil)
 
 if __name__=="__main__":
     import parallel
-    parallel.run("reminders",[(n,()) for n in ("ordering","level_up","quiet","careful","bank","sixty")])
+    parallel.run("reminders",[(n,()) for n in ("ordering","level_up","quiet","careful","bank","crowded","sixty")])
     print("Reminders OK")

@@ -7,6 +7,13 @@ local function clicked(x,y)
  end
  error("Missing roll control")
 end
+-- Press a control by the first words of its tooltip, at the point where the player clicks.
+local function press(tip)
+ for _,cmd in ipairs(S.rollLayout(assert(L.active))) do
+  if cmd.k=="hit" and cmd.fn and cmd.tip and cmd.tip:find(tip,1,true)==1 then clicked(cmd.x+cmd.w/2,cmd.y+cmd.h/2);return end
+ end
+ error("Missing roll control "..tip)
+end
 local function noAction() error("Unexpected game action") end
 RollOnLoot=noAction;EquipItemByName=noAction;PickupContainerItem=noAction
 DeltaSimDB.duration=45;DeltaSimDB.iterations=200;DeltaSimDB.lootPopup=true;DeltaSimDB.lootEnchant=false
@@ -105,15 +112,15 @@ mockRolls[1].link=mockItem(17068)
 mockStep();mockFinish()
 assert(L.active.id==1 and S.rollFrame:IsShown() and not S.frame:IsShown() and L.active.seconds==32)
 assert(L.active.item.result.n==60)
-clicked(208,357);mockFinish()
+press("Prolonge le calcul");mockFinish()
 assert(L.active.item.result.n==200)
 mockStart(2,mockItem(280212),40);mockStart(3,mockItem(12217),40);mockStep()
 assert(#L.rolls==2 and L.active.id==1)
 mockTime=mockTime+4;mockStep();assert(L.active.seconds==28)
-clicked(154,53);mockFinish();assert(L.active.id==2 and L.active.item.result.n==60)
-clicked(324,357);mockFinish()
+press("Objet suivant");mockFinish();assert(L.active.id==2 and L.active.item.result.n==60)
+press("Ouvre la comparaison");mockFinish()
 assert(S.frame:IsShown() and S.tab==7 and L.pick.id==280212)
-clicked(370,53)
+press("Ferme cette comparaison")
 assert(L.active.id==1 and not mockRolls[2].canceled)
 mockEnd(1);mockEnd(2);mockEnd(3);mockStep()
 assert(not L.active and not S.rollFrame:IsShown() and #L.rolls==0 and L.pick.origin=="Jet terminé")

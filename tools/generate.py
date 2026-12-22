@@ -1,6 +1,8 @@
 """Convert the pinned WoWSims database and rogue presets into standalone Lua 5.1."""
 from pathlib import Path
 import json,re,subprocess,sys
+import areas
+from eol import write
 root=Path(__file__).resolve().parents[1]
 src=root/'.ref/forever'
 dest=root/'DeltaSim'
@@ -13,7 +15,7 @@ def lua(x):
     if isinstance(x,list):return '{'+','.join(map(lua,x))+'}'
     return json.dumps(x,ensure_ascii=False)
 def output(file,lines):
-    (dest/file).write_text('-- Generated from wowsims/forever '+rev+' (MIT), tools/generate.py\n'+'\n'.join(lines)+'\n',encoding='utf8')
+    write(dest/file,'-- Generated from wowsims/forever '+rev+' (MIT), tools/generate.py\n'+'\n'.join(lines)+'\n')
 db=read(src/'assets/database/db.json')
 talents=dict(re.findall(r"export const TALENTS_(\w+) = .*?talentsString: '([^']+)'", (spec/'presets.ts').read_text(),re.S))
 builds=[]
@@ -25,7 +27,7 @@ for name,key,gear,flip in [
     for pre in (True,False):
         file=gear+'/'+gear+('_preraid' if pre else '_ar' if gear=='sinister' else '')
         builds.append(dict(Name=name+(' · Pré-raid' if pre else ' · BiS'),Talents=talents[key],File=file,Flip=flip,Slice=key!='SUB_NO_SLICE',Backstab=key=='COMBAT_BS'))
-(root/'tests/builds.json').write_text(json.dumps(builds,indent=2)+'\n')
+write(root/'tests/builds.json',json.dumps(builds,indent=2)+'\n')
 slots=[1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18]
 presets=[]
 for b in builds:
@@ -97,7 +99,7 @@ for i in items:
         wt=weapons.get(i.get('weaponType')),hand=i.get('handType'),ranged=i.get('rangedWeaponType'),speed=i.get('weaponSpeed'),
         low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),set=i.get('setId'),unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),
         faction=i.get('factionRestriction'),effects=any('Stealth' not in e.get('buffName','') for e in i.get('itemEffects',[])),skills={s['skill']:s['value'] for s in a.get('weaponSkills',[])} or None,
-        suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None,mobs=mobstats(a))
+        suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None,mobs=mobstats(a),areas=areas.stats(a))
     reduced=a.get('reducedCasterWeaponDamage')
     if reduced:row['reduced']=reduced
     catalog.append(f"[{i['id']}]="+lua(row)+',')

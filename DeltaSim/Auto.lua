@@ -21,7 +21,9 @@ local function sleep() awake=false;frame:SetScript("OnUpdate",nil) end
 -- Nothing left to compare in the background.
 function A.idle() return not awake end
 local function redraw()
- if S.frame and S.frame:IsShown() and (S.tab==7 or S.essential and S.essential.watching()) then S.Draw() end
+ if S.bags then S.bags.refresh() end
+ if S.tracker then S.tracker.draw() end
+ if S.frame and S.frame:IsShown() and S.essential and S.essential.watching() then S.Draw() end
 end
 function A.cached(key) return enabled() and cache[key] or nil end
 function A.collect()
@@ -88,75 +90,7 @@ local function needsPrecision(r)
  return false
 end
 local function paintText(v,r)
- -- The short display has its own wording. Both read the same result.
- -- Item facts below level 60 have no expert layout: both displays use the short one.
- if S.display.essential() or r and r.facts then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
- local title="|cff54f2dcDeltaSim|r   ·   "
- local out={title.."Calcul en cours…"}
- if r then
-  local state
-  if r.error then state="Indisponible"
-  elseif not r.best then state="Incompatible"
-  elseif S.ep then state=S.ep.profile().name..(#r.notes>0 and "   ·   Partiel" or "   ·   Équipement")
-  elseif #r.notes>0 and not r.slotNotes then state="Calcul partiel   ·   "..r.n.." combats"
-  elseif r.preview or r.n<60 then state="Estimation   ·   "..r.n.." combats"
-  elseif needsPrecision(r) then state=r.n.." combats   ·   Affinage…"
-  else state=r.n.." combats" end
-  out[1]=title..state
-  if not S.ep and DeltaSimDB.target.count then out[1]=out[1].."   ·   "..DeltaSimDB.target.count.." cibles" end
- end
- if I.has(v.id) then out[1]=out[1].."   |cffffd27aFavori|r" end
- local expand=IsShiftKeyDown and IsShiftKeyDown()
- local pair=r and r.rows[2] and r.rows[1].delta and r.rows[2].delta
- local shared=pair and r.rows[1].ench==r.rows[2].ench
- for j,slot in ipairs(v.slots) do
-  local row=r and r.rows[j]
-  local value="…"
-  if r and r.error then
-   value=j==1 and r.error or ""
-   out[j+1]="|cffb3a3ff"..value.."|r"
-  else
-   if row and row.error then value=(row.error:find("Enchantement",1,true) or row.error:find("Suffixe",1,true)) and row.error or "Incompatible"
-   elseif row and row.delta then
-    local amount,color=S.deltaDisplay(row.delta)
-    if S.ep then
-     value=row.note and row.delta==0 and "|cfff5cd80À vérifier|r" or "|cff"..color..amount:gsub("%.",",").." EP|r"
-     if row.note then value=value.."   |cfff5cd80"..row.note.."|r" end
-    else
-     local label,kind,uncertain=I.summary(r,row)
-     if kind=="equal" then
-      value="|cff"..color..label.."|r"
-     else
-      local margin=string.format("± %.1f",row.margin):gsub("%.",",")
-      local caution=uncertain and "   Écart incertain" or ""
-      if kind=="partial" and r.slotNotes then
-       caution="   Calcul partiel"..caution
-      end
-      value="|cff"..color..amount:gsub("%.",",").." DPS|r   |cff"..(caution~="" and "f1c575" or "bfcde0")..margin..caution.."|r"
-     end
-    end
-   end
-   out[#out+1]="|cffbfcde0"..DeltaSimProfiles.slotNames[slot].."|r    "..value
-   if row and row.delta and (row.ench or v.ench or pair and not shared) and (not shared or j==2) then
-    local name=row.enchantName and row.enchantName:gsub("^Enchant .- %- ","") or "Sans enchantement"
-    out[#out+1]="|cff9cb2caSimulation   ·   "..name.."|r"
-   end
-   if row and row.mobNotes and not row.error then
-    for _,note in ipairs(row.mobNotes) do out[#out+1]="|cff9cb2ca"..note.."|r" end
-   end
-   if row and row.setChanges and not row.error then
-    for _,change in ipairs(row.setChanges) do out[#out+1]=change end
-   end
-   if expand and row and row.delta then
-    for _,line in ipairs(I.detailLines(r,row)) do out[#out+1]=line end
-   end
-  end
- end
- if S.planner and r and r.best then
-  local duo=S.planner.hint(v,expand)
-  if duo then out[#out+1]="|cffffd27a"..duo.."|r" end
- end
- return out
+ return S.verdict.lines(v,S.verdict.of(v,r),DeltaSimDB.detailed or IsShiftKeyDown and IsShiftKeyDown())
 end
 local function lineAt(t,n)
  if t.GetLeftLine then return t:GetLeftLine(n) end
@@ -219,7 +153,8 @@ end
 -- An equippable item that the catalog does not know is not worth zero. Say that it is unread.
 local unread={}
 local function unknown(t,link)
- local text="|cff54f2dcDeltaSim|r   ·   |cffb3a3ff"..S.text("fact.unknown").."|r"
+ local text=S.text("fact.unknown").."|r"
+ text=S.verdict.sign.." |cff"..S.native.dim..text
  local last=unread[t]
  if last and last.link==link and lineAt(t,last.index)==last.line and last.line:GetText()==text then return end
  local index=t:NumLines()+1
@@ -354,6 +289,7 @@ local function rebuild()
  redraw()
 end
 function A.publish(item,r)
+ if S.bags then S.bags.refresh() end
  if not enabled() then return end
  if context and not context.seed then context.seed=S.seed end
  local k=item.key
@@ -433,7 +369,8 @@ function A.focused() return enabled() and focus~=nil end
 local function work(dt)
  local planner=S.planner
  local goals=S.goals
- if S.busy or planner.running and not (planner.yielded and focus) or goals and goals.holding then return end
+ local bench=S.bench
+ if S.busy or planner.running and not (planner.yielded and focus) or goals and goals.holding or bench and (bench.holding or bench.awake and not focus) then return end
  if not S.live or S.stale then
   if not S.read() then sleep() end
   return
@@ -564,6 +501,7 @@ function A.reset()
   end
   delay=.25;A.collect()
  end
+ if S.bags then S.bags.refresh() end
 end
 local function startSession()
  if not S.supported() then return end

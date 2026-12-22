@@ -204,7 +204,7 @@ local function resolveItems(p, c)
 	local usedOnUse = {}
 	for _, slot in ipairs(slots) do
 		local id = p.equipment[slot]
-		local it = I.items[id]
+		local it = DeltaSimProfiles.itemEffect(id, p.target)
 		if it then
 			for _, def in ipairs(it.procs or {}) do addProc(def, HAND_OF_SLOT[slot], it.name) end
 			if it.onUse and not usedOnUse[id] and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
@@ -226,7 +226,7 @@ local function resolveItems(p, c)
 	for setID in pairs(counts) do worn[#worn + 1] = setID end
 	table.sort(worn)
 	for _, setID in ipairs(worn) do
-		local s, n = I.sets[setID], counts[setID]
+		local s, n = DeltaSimProfiles.setEffect(setID, p.target), counts[setID]
 		if s then
 			for pieces = 1, 10 do
 				local b = s.bonuses[pieces]

@@ -9,27 +9,29 @@ local function comma(text) return (text:gsub("%.",",")) end
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.95 and "%+.1f" or "%+.0f") or (v<9.95 and "%.1f" or "%.0f"),v)) end
 
--- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat, 4 settings.
--- The equipment list is the loot tab of the expert window, seen differently: same source, same pick.
--- S.tab belongs to the nine tabs. Here it stays on the first one.
+-- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
+-- 4 settings, 5 the workshop (Workshop.lua).
 function E.enter(page,slot)
  E.page,E.slot,E.choice=page,slot,nil
 end
 function E.navigate(page)
  if page==E.page and not E.slot and not E.all then return end
  if E.page==3 and page~=3 and S.fight then S.fight.close() end
- S.planner.stop();S.editSlot=nil;S.message=nil;S.resetList();S.listPage=1
- E.enter(page);E.first,E.all=1,nil
- S.tab=1
+ if E.page==5 and page~=5 then S.workshop.leave() end
+ S.planner.stop();S.message=nil
+ E.enter(page);E.first,E.all,E.real=1,nil,nil
  if page==1 then L.scanBags()
  elseif page==3 and S.fight then S.fight.open()
- elseif page==4 then E.settings=E.settings or 1 end
+ elseif page==4 then E.settings=E.settings or 1
+ elseif page==5 then S.workshop.enter() end
 end
 -- A click on the character: everything that can take this place. A second click goes back.
 function E.pickSlot(slot,key)
+ if E.page==5 and not key then S.workshop.pickSlot(slot);return end
  if E.page==1 and E.slot==slot and not key then E.enter(1);return end
  if E.page==3 and S.fight then S.fight.close() end
- S.message=nil;S.tab=1
+ if E.page==5 then S.workshop.leave() end
+ S.message=nil
  E.enter(1,slot);E.choice=key
 end
 function E.pickPlace(key)
@@ -37,8 +39,8 @@ function E.pickPlace(key)
  E.place=key;E.all=nil
 end
 -- Is the main window on a page that shows goals, or on the list of the pieces of the player?
-function E.watching() return D.shown()=="essential" and (E.page==1 or E.page==2) end
-function E.listing() return D.shown()=="essential" and E.page==1 end
+function E.watching() return E.page==1 or E.page==2 or E.page==5 and S.ideal.waiting or false end
+function E.listing() return E.page==1 end
 function E.setSource(i)
  E.first=1
  L.setSource(i)
@@ -55,7 +57,7 @@ function E.open(item)
  S.planner.stop()
  E.enter(1)
  L.source=sourceOf(item);L.pick=item
- S.editSlot=nil;S.tab=1;S.message=nil;E.first=1
+ S.message=nil;E.first=1
 end
 
 -- ---- the sheet. Nothing here is equipped in game.
@@ -65,7 +67,7 @@ function E.preview(item,row)
  local err=L.swap(b,item,row.slot,row.enchantId)
  if err then S.message=err;return end
  S.replace(b)
- S.tab=1;S.editSlot=nil;S.message=T("essential.previewed",item.name)
+ S.message=T("essential.previewed",item.name)
 end
 -- Worn equipment only. Talents and preparation stay as the player set them.
 function E.reset()
@@ -255,19 +257,28 @@ local function result(v,profile,blocked)
   if blocked then lines[2]=T("reason.levelNext") end
  elseif S.ep then
   v.value=profile.score
+  local own=S.workshop.own(profile)
+  if own then v.gain=profile.score-own.score end
   v.subtitle=T("essential.score",S.ep.profile().name)
   lines[1]=T("reason.score")
  else
   local r=S.results
   local running=S.busy and not S.comparing
   if r then
-   v.value=r.dps
+   v.value,v.gain,v.gainMargin=r.dps,r.gain,r.gainMargin
    v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
    lines[1]=v.subtitle
   else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
  end
  for j=1,math.min(4,#(profile.warnings or {})) do
   if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
+ end
+ -- The last total stays readable, dimmed, while the next one is computed.
+ if v.value then E.last={value=v.value,gain=v.gain,unit=v.unit}
+ elseif S.busy and not S.comparing and E.last and E.last.unit==v.unit and not blocked and not profile.error then v.value,v.gain,v.stale=E.last.value,E.last.gain,true end
+ if v.gain then
+  lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and whole(math.max(.1,v.gainMargin)) or "0")
+  lines[#lines+1]=S.results and S.results.causes and V.because({delta=v.gain,margin=v.gainMargin,causes=S.results.causes}) or nil
  end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
 end
@@ -284,16 +295,16 @@ local function contexts(v)
  for _,key in ipairs({"solo","dungeon","raid"}) do choice(key,T("context."..key),function() return (X.apply(key)) end) end
  if c.key=="custom" or DeltaSimDB.customContext then choice("custom",T("context.own"),function() return X.restore() end) end
 end
-local function advanced(tab)
- return function()
-  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
-  D.advanced(tab)
- end
+-- One room of the workshop, from any page.
+function E.lab(room,slot)
+ E.navigate(5);S.workshop.enter(room)
+ if slot then S.workshop.pickSlot(slot) end
 end
+local function lab(room) return function() E.lab(room) end end
 -- The one thing to do when the sheet cannot be calculated.
 local function repair(v,profile)
  local talents=S.sheet.needsTalents and not next(S.sheet.talents)
- v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=advanced(talents and 3 or 1)}
+ v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=lab(talents and "talents" or "pieces")}
 end
 
 -- ---- page 1, the list: my bags, the loot of the session, the bank
@@ -331,17 +342,17 @@ local function equipment(v)
  local text,face=sentence(v,v.hold)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
  text=text:find("[.…]$") and text or text.."."
- v.sub=#text<56 and text.." "..T("page.gearHow") or text;v.face=face
+ local weak=G.weakest()
+ if weak then
+  v.weak=weak.slot
+  local where=G.name(weak.place)
+  weak=T("home.weak",S.yours(weak.slot,S.live.gear[weak.slot]))..(weak.delta and T("home.weakGain",G.amount(weak),where) or T("home.weakPlace",where))
+ end
+ v.sub=#text<56 and text.." "..(weak or T("page.gearHow")) or text;v.face=face
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds
-local function localized(item)
- if C_Item and C_Item.GetItemNameByID then
-  local ok,text=pcall(C_Item.GetItemNameByID,item.id)
-  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
- end
- return item.name
-end
+local function localized(item) return S.names.item(item.id) or item.name end
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
  local kind,label=src[1],src[3]
@@ -351,11 +362,12 @@ local function origin(src)
  end
  if kind==3 then return T("from.boss",label) end
  if kind==4 then return T("from.craft",label) end
- if kind==5 then return T("from.quest",label) end
+ if kind==5 then return T("from.quest",S.names.quest(src[5],label)) end
  if kind==6 then return T("from.vendor",label) end
  if kind==7 then return T("from.pvp") end
  return T("from.reputation",label)
 end
+E.origin=origin
 local function verdictOf(row,value,env)
  local out
  if value.facts then
@@ -492,6 +504,8 @@ local function map(v,env)
  local pick=m.selected
  if pick then
   pick.why=reasons(pick.p)
+  local all=G.together(pick.p)
+  pick.together=all and all.delta>all.margin and {amount=G.amount(all),margin=all.margin,count=all.count,left=all.left} or nil
   pick.pieces={}
   for j,row in ipairs(pick.p.pieces) do
    local o=piece(row,row.value,pick.p,env)
@@ -503,6 +517,19 @@ local function map(v,env)
    v.second={label=E.all and T("action.back2map") or T("action.all",pick.count),tip=T("action.allTip"),run=function() E.all=not E.all or nil;E.first=1 end}
   end
   if E.all then m.all=pick.pieces end
+ end
+ -- The outfit to aim for: one click away, then what is left of it.
+ if G.settled() or S.state.ideal and G.ready and not G.facts and not S.ep then
+  local t=S.ideal.progress()
+  local function open() E.lab("sets");S.workshop.rooms.sets.view="best";if not t then S.ideal.choose("free") end end
+  if not t then m.aim={label=T("goal.aim"),tip=T("goal.aimTip"),run=open}
+  else
+   local left=#t.left
+   local tip=left==0 and T("goal.aimedAll") or left==1 and T("goal.aimedOne") or T("goal.aimedTip",left)
+   if t.gap then tip=tip.."\n"..T("goal.aimedGap",(G.amount(t.gap)),(string.format("%.0f",math.max(1,t.gap.margin)))) end
+   m.aim={label=T("goal.aimed",t.have,t.all)..(t.gap and left>0 and t.gap.delta>t.gap.margin and "   "..G.amount(t.gap).." DPS" or ""),tip=tip.."\n"..T("goal.aimedOpen"),run=open,
+    gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
+  end
  end
  v.map=m
  v.title=T("page.goals")
@@ -535,23 +562,27 @@ pages[2]=function(v)
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end
+  list[#list+1]={kind="switch",key="upcoming",on=state.showUnreleased and true or false,run=function() state.showUnreleased=not state.showUnreleased or nil;S.planner.phase=S.planner.defaultPhase();G.quiet=nil end}
   list[#list+1]={kind="choice",key="raids",options={{label=T("set.guess"),on=state.raids==nil,run=raids(nil)},{label=T("set.yes"),on=state.raids==true,run=raids(true)},{label=T("set.no"),on=state.raids==false,run=raids(false)}}}
  end
  if not S.ep then
-  list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=advanced(5)}}}
-  list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=advanced(4)}}}
-  list[#list+1]={kind="choice",key="talents",options={{label=T("set.open"),run=advanced(3)}}}
+  list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=lab("target")}}}
+  list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=lab("prep")}}}
  end
  return list
 end
 pages[3]=function()
  local d=DeltaSimDB
- local options={}
- for _,n in ipairs({.8,.9,1,1.1}) do
-  options[#options+1]={label=string.format("%d %%",n*100+.5),on=math.abs((d.windowScale or 1)-n)<.01,run=function() d.windowScale=n end}
+ -- An older size lights the nearest choice.
+ local options,scales,near={},{.8,.9,1,1.15,1.3},nil
+ for j,n in ipairs(scales) do if not near or math.abs(S.ownScale()-n)<math.abs(S.ownScale()-scales[near]) then near=j end end
+ for j,n in ipairs(scales) do
+  options[j]={label=string.format("%d %%",n*100+.5),on=j==near,run=function() d.windowScale=n end}
  end
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
+ list[#list+1]={kind="choice",key="tour",options={{label=T("set.see"),run=S.tour.start}}}
+ list[#list+1]={kind="switch",key="detail",on=d.detailed and true or false,run=function() d.detailed=not d.detailed or nil;S.auto.refresh() end}
  if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
  return list
 end
@@ -568,18 +599,11 @@ pages[4]=function()
  end
  if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
- if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
- return list
-end
-pages[5]=function()
- local list={}
  if not S.ep then
-  list[1]={kind="choice",key="results",options={{label=T("set.damage"),run=advanced(2)},{label=T("set.review"),run=advanced(9)}}}
-  list[2]={kind="choice",key="sheet",options={{label=T("set.talents"),run=advanced(3)},{label=T("set.prepare"),run=advanced(4)}}}
-  list[3]={kind="choice",key="models",options={{label=T("set.models"),run=advanced(6)},{label=T("set.outfit"),run=function() advanced(8)();S.planner.open(6) end}}}
+  list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± 5 s",on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
+  list[#list+1]={kind="choice",key="seed",options={{label=T("set.newSeed"),run=function() S.newSeed();if not S.profile().error then S.simulate(false,true,true) end end}}}
  end
- list[#list+1]={kind="choice",key="catalog",options={{label=T("set.open"),run=function() advanced(8)();S.planner.open(1) end}}}
- list[#list+1]={kind="choice",key="expert",options={{label=T("set.switch"),run=function() D.set("expert") end}}}
+ if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
 local function settings(v)
@@ -603,7 +627,12 @@ local function marks(v)
   if v.page==1 then
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] and "same" or nil
+   m.weak=v.weak==slot and not m.mark or nil
+   if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
+  elseif v.page==5 then
+   m.selected=S.workshop.slot()==slot or nil
+   tip=T("work.slotTip")
   elseif v.page==2 and v.map.selected then
    local o=lit[slot]
    m.lit,m.dim=o and true or nil,not o or nil
@@ -629,7 +658,7 @@ function E.model()
  local _,unit,blocked=S.method()
  local profile=S.profile()
  local env=V.env()
- local v={page=E.page,navigate=E.navigate,expert=function() D.set("expert") end,
+ local v={page=E.page,navigate=E.navigate,
   name=live.name or "",class=S.class and S.class.name or "",level=live.level or 60,
   gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first,scroll=E.scroll}
  local facts=blocked and S.facts.available()
@@ -642,24 +671,39 @@ function E.model()
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
-  v.fight=S.fight and S.fight.model() or {}
-  v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
+  local both=not S.ep and v.level==60
+  if E.real and both then
+   v.real=true;v.title,v.sub=T("real.view.real"),T("real.view.realTip")
+   v.back={label=T("real.view.sim"),run=function() E.real=nil end}
+  else
+   v.fight=S.fight.model()
+   v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
+   if both then v.back={label=T("real.view.real"),run=function() E.real=true end} end
+  end
+ elseif v.page==5 then S.workshop.model(v)
  else settings(v) end
  E.count=v.items and #v.items or v.map and v.map.all and #v.map.all or 0
  E.rows=v.items and 7 or 8
- if modified(sheet,live) then v.reset=E.reset end
- -- Every number of the focused piece, in the nine tabs.
- if v.items and v.selected and not facts then
-  local pick=v.selected.item
-  v.numbers=function() advanced(7)();L.pick=pick end
+ if v.page~=5 and modified(sheet,live) then v.reset=E.reset end
+ -- The focused piece on the character of the workshop, among everything else that fits there.
+ if v.items and v.selected and v.selected.focus then
+  local pick,row=v.selected.item,v.selected.focus
+  v.numbers=function()
+   if row.facts or row.delta then E.preview(pick,row) end
+   E.lab("pieces",row.slot);S.workshop.run()
+  end
  end
  v.message=S.message
  marks(v)
  return v
 end
--- Read by Layout.lua before each normal draw. Nil keeps the expert window.
-function S.essentialModel()
- if not D.essential() or D.visiting() or not S.live or not S.sheet then return nil end
+-- Read by Layout.lua before each drawing. recovering: a page failed, the frame and its tabs are left.
+function S.essentialModel(recovering)
+ if not S.live or not S.sheet then return end
+ if recovering then
+  return {page=0,navigate=function(page) E.page=0;E.navigate(page) end,name=S.live.name or "",class=S.class.name,level=S.live.level or 60,
+   gear=S.sheet.gear,slots={},marks={},unit=S.unit,title=T("page.lost"),sub=T("page.lostText"),subtitle=""}
+ end
  -- What the player looks at is measured first.
  G.watch(E.page==2 and E.place or nil,E.page==1 and E.slot or nil)
  local v=E.model()

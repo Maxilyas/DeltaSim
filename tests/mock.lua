@@ -29,6 +29,8 @@ function methods:Show()self.shown=true end
 function methods:Hide()self.shown=false end
 function methods:SetText(text)self.text=text end
 function methods:GetText()return self.text end
+-- mockWidth gives the width of a text to the tests that draw one.
+function methods:GetStringWidth()return mockWidth and mockWidth(self.text) or nil end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
 function CreateFrame(kind,name)
@@ -54,6 +56,8 @@ function mockEvent(e,...)
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
  -- The search of the goals page would add thousands of fights to every other test.
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockGoals and DeltaSimDB.goalsAuto==nil then DeltaSimDB.goalsAuto=false end
+ -- The guided tour covers the page: only its own test starts it.
+ if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockTour then DeltaSimDB.tour=nil end
 end
 function advance()
  local running=false

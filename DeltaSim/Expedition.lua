@@ -8,6 +8,8 @@ local gold,ink,dim,tone,tier=F.gold,F.ink,F.dim,F.tone,F.effort
 local EDGE,SHEET,WIDE,TALL,GAP=16,400,816,640,12
 local W={}
 S.view=W
+-- Empty units above the bronze edge: the dock levels it with the top of the character window.
+W.blank=EDGE-4
 -- Nothing is drawn outside this size.
 function W.size()
  return 2*EDGE+WIDE+(S.dock and S.dock.active() and 0 or SHEET+GAP),2*EDGE+TALL+26
@@ -17,13 +19,7 @@ local function plain(text) return (text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""
 local long,fit,lay=F.width,F.fit,F.lay
 local function capital(text) return (text:gsub("^%l",string.upper)) end
 local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
--- The client knows the localized name once the item is cached. The catalog is in English.
-local function clientName(id)
- if not id or not C_Item or not C_Item.GetItemNameByID then return end
- local ok,text=pcall(C_Item.GetItemNameByID,id)
- if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
-end
-local function name(v) return v and (v.name or clientName(v.id) or (db.items[v.id] or {}).name) or T("roll.empty") end
+local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
 local function short(delta) return comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
@@ -40,6 +36,8 @@ local function rowTip(r)
   local text=V.amount(r)
   lines[2]=V.label(r)..(text and "    "..text or "")
   if r.margin and text then lines[#lines+1]=T("tip.margin",room(r.margin))..(r.samples and r.samples>0 and "   ·   "..T("tip.samples",r.samples) or "") end
+  lines[#lines+1]=V.because(r)
+  if r.least then lines[#lines+1]=T("tip.least") end
  end
  if r.enchant then lines[#lines+1]=r.enchant end
  for _,list in ipairs({r.sets or {},not r.view and r.reasons or (r.view and #r.view.cells==0 and r.reasons) or {},r.warnings or {}}) do
@@ -67,7 +65,7 @@ local function sheet(ui,v,X,Y)
  for i,s in ipairs(places) do
   local x=i>14 and X+116+(i-15)*62 or i<8 and X+18 or X+338
   local y=i>14 and Y+540 or Y+92+(i-1)%7*58
-  local data,mark=v.slots[s],v.marks[s]
+  local data,mark=v.slots[s] or {},v.marks[s] or {}
   icon(ui,data,x,y,44)
   local e=data.enchantInfo
   if e then
@@ -76,6 +74,7 @@ local function sheet(ui,v,X,Y)
    badge.product=e.product;badge.k="mini"
   end
   if data.changed and data.id then F.stretch(ui,"skin6","plate",x+1,y+30,42,13);F.text(ui,x+1,y+29,42,14,T("sheet.tried"),"9FD8FF",10,"CENTER") end
+  if mark.weak and not data.changed then F.stretch(ui,"skin6","plate",x-3,y+30,50,13);F.text(ui,x-3,y+29,50,14,T("sheet.weak"),tone.same,10,"CENTER") end
   if mark.dim then F.stretch(ui,"skin6","gloss",x,y,44,44,"0A0908",.66) end
   if mark.selected or mark.lit then F.stretch(ui,"skin6","select",x-8,y-8,60,60,nil,not mark.selected and v.many and .38 or nil) end
   if mark.mark then F.mark(ui,mark.mark,x+41,y+3,20) end
@@ -86,17 +85,17 @@ local function sheet(ui,v,X,Y)
 end
 
 -- ---- what every page shares: title, tabs, the worth of the sheet and the kind of fight
-local pages={"gear","goals","fight","settings"}
+local pages={{1,"gear"},{2,"goals"},{3,"fight"},{5,"work"},{4,"settings"}}
 local function frame(ui,v,X,Y)
- for i,key in ipairs(pages) do F.tab(ui,X+18+(i-1)*126,Y+TALL,122,T("tab."..key),v.page==i,function() v.navigate(i) end) end
+ for i,p in ipairs(pages) do F.tab(ui,X+18+(i-1)*122,Y+TALL,118,T("tab."..p[2]),v.page==p[1],function() v.navigate(p[1]) end) end
  F.window(ui,X,Y,WIDE,TALL,v.title,fit(v.message or v.sub or "",13,WIDE-60))
  F.button(ui,X+WIDE-38,Y+11,26,26,"×",function() S.frame:Hide() end,"red",T("set.close"))
- if v.back then F.button(ui,X+14,Y+12,128,28,v.back.label,v.back.run,"dark",nil,13) end
+ if v.back then F.button(ui,X+14,Y+12,142,28,v.back.label,v.back.run,"dark",nil,13) end
  F.text(ui,X+WIDE-190,Y+TALL+9,172,18,T("display.version",S.auto.build),dim,11,"RIGHT")
 end
 local function bar(ui,v,X,Y)
  local y=Y+588
- if v.busy then
+ if v.busy and not v.value then
   F.text(ui,X+20,y,190,20,T("home.running"),gold,14).progress=true
   F.timer(ui,X+20,y+24,188,10,S.progress or 0,true)
   F.button(ui,X+218,y+6,84,30,T("home.stop"),v.stop,"dark",nil,13)
@@ -105,9 +104,21 @@ local function bar(ui,v,X,Y)
  elseif v.value then
   local number=v.unit=="EP" and comma(fmt("%.0f",v.value)) or digits(v.value)
   local w=#number*15+10
-  F.text(ui,X+20,y,w,38,number,ink,27)
-  F.text(ui,X+22+w,y+8,240,24,T(v.reset and "bar.tried" or "bar.worn",v.unit),dim,14)
-  ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
+  F.text(ui,X+20,y,w,38,number,v.stale and dim or ink,27)
+  if v.gain then
+   local face=v.gainMargin and math.abs(v.gain)<=v.gainMargin and "same" or v.gain>0 and "up" or "down"
+   local text=short(v.gain)
+   local wide=long(text,18)+8
+   F.text(ui,X+22+w,y+8,40,24,v.unit,dim,14)
+   F.text(ui,X+64+w,y+1,wide,36,text,v.stale and dim or tone[face],18)
+   F.text(ui,X+66+w+wide,y+8,120,24,T("bar.trial"),dim,13)
+   ui.hit(X+16,y,w+wide+160,38,nil,v.summaryTip or v.subtitle)
+  else
+   F.text(ui,X+22+w,y+8,240,24,T(v.reset and "bar.tried" or "bar.worn",v.unit),dim,14)
+   ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
+  end
+  if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
+  if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
   F.text(ui,X+20,y,v.contexts and 330 or 770,38,v.contexts and lay(v.subtitle or "",13,330,2) or fit(v.subtitle or "",13,770),dim,13,nil,v.contexts and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and 334 or 700,38,nil,v.summaryTip) end
@@ -116,7 +127,7 @@ local function bar(ui,v,X,Y)
   local n=#v.contexts
   local w=n>3 and 74 or 86
   local x=X+WIDE-18-n*(w+6)+6
-  F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT")
+  if not v.undo then F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT") end
   for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,14) end
  end
 end
@@ -247,11 +258,16 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   local y=Y+134
   if r.view then
    cells(ui,r,X+20,y,WI-40,4)
+   F.help(ui,X+WI-38,Y+94,19,V.origin(r))
    if r.view.note and #r.view.cells>0 then F.text(ui,X+20,y+106,WI-40,34,r.view.note,tone.same,12,nil,2) end
    y=y+146
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   F.text(ui,X+18,y+50,WI-36,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.text(ui,X+18,y+50,WI-66,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.help(ui,X+WI-38,y+51,19,V.origin(r))
+   for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
+    if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
+   end
    y=y+84
   end
   -- The reasons, as the tooltips give them. Then what limits the answer.
@@ -428,8 +444,8 @@ local function detail(ui,v,X,Y)
   gauge(ui,r,X+354,Y+22,250)
   local text=o.rough and T("items.rough") or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
-  local limit=r.partial and r.warnings[1] and plain(r.warnings[1]) or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
-  if limit then F.text(ui,X+354,Y+88,250,20,long(limit,12)>250 and fit(plain(limit),12,250) or limit,r.partial and tone.same or ink,12) end
+  local limit=r.partial and r.warnings[1] and plain(r.warnings[1]) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
+  if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
   ui.hit(X+350,Y+8,262,112,nil,rowTip(r))
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
  if v.action then F.button(ui,X+CHART-148,Y+20,132,40,v.action.label,v.action.run,"red",v.action.tip,15) end
@@ -489,6 +505,10 @@ local function map(ui,v,X,Y)
   F.stretch(ui,"skin3","plate",X+MAPW-232,Y+10,222,30)
   F.text(ui,X+MAPW-226,Y+11,120,28,T("page.searching"),ink,12)
   F.timer(ui,X+MAPW-104,Y+20,86,9,m.progress)
+ elseif m.aim then
+  local a=m.aim
+  F.button(ui,X+MAPW-(a.gap and 262 or 172)-10,Y+10,a.gap and 262 or 172,32,a.label,a.run,"dark",a.tip,13)
+  if a.part then F.fill(ui,X+MAPW-(a.gap and 262 or 172)-8,Y+39,((a.gap and 262 or 172)-4)*a.part,2,tone.up) end
  end
 end
 local function climb(ui,v,X,Y)
@@ -543,7 +563,12 @@ local function chosen(ui,v,X,Y)
   return
  end
  local text,color=tag(p)
- F.text(ui,X+16,Y+8,250,18,text,color,12)
+ local all=p.together
+ F.text(ui,X+16,Y+8,all and 110 or 250,18,all and fit(text,12,108) or text,color,12)
+ if all then
+  F.text(ui,X+126,Y+8,160,18,T("goal.together",all.amount),tone.up,12)
+  ui.hit(X+124,Y+6,164,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
+ end
  F.text(ui,X+16,Y+25,262,26,fit(p.name,long(p.name,18)<=262 and 18 or 14,262),ink,long(p.name,18)<=262 and 18 or 14)
  F.text(ui,X+16,Y+52,262,54,lay(p.why or "",12,262,3),"E4DCCB",12,nil,3)
  for j=1,math.min(2,#p.pieces) do reward(ui,p.pieces[j],X+298,Y+(p.count>1 and 10 or 34)+(j-1)*48,350) end
@@ -602,7 +627,7 @@ local function settings(ui,v,X,Y)
   local y=Y+102+(k-1)*94
   F.well(ui,x,y,w,86)
   local n=row.options and #row.options or 0
-  local width=n>3 and 66 or n==1 and 150 or 92
+  local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)
@@ -621,7 +646,10 @@ function S.essentialView(ui,v)
  if v.page==1 and v.chart then chart(ui,v,X+18,Y+68);detail(ui,v,X+18,Y+442)
  elseif v.page==1 then gear(ui,v,X,Y)
  elseif v.page==2 then goals(ui,v,X,Y)
- elseif v.page==3 and S.fight then S.fight.draw(ui,X+18,Y+68,CHART,508,v.fight)
- elseif v.page==4 then settings(ui,v,X,Y) end
+ elseif v.page==3 and v.real then S.review.draw(ui,X+18,Y+68,CHART,508)
+ elseif v.page==3 then S.fight.draw(ui,X+18,Y+68,CHART,508,v.fight)
+ elseif v.page==4 then settings(ui,v,X,Y)
+ elseif v.page==5 then S.workshop.draw(ui,X+18,Y+68,CHART,508,v) end
  bar(ui,v,X,Y)
+ return X,Y
 end

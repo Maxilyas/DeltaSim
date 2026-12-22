@@ -25,12 +25,27 @@ def eligible(i):
     return 0<k<13
 expected={i['id'] for i in d['items'] if eligible(i)}
 assert expected==loaded,sorted(expected^loaded)[:20]
-rates=0
+# Area bonuses ("biomes"), read again from the database by position: one number per area and statistic.
+def places(i,number=lambda v:v):
+    out={}
+    for e in i['scalingOptions']['0'].get('areaStats',[]):
+        unit=e['unitStats']
+        for pos,name in [(0,'str'),(5,'sp'),(12,'pierce'),(14,'ap'),(15,'rap'),(18,'cr'),(23,'block'),(31,'mp5'),(32,'res')]:
+            v=(unit.get('stats',[])+[0]*40)[pos]
+            if v:out[e['areaType'],name]=v
+        for pos,name in [(14,'crit'),(15,'sc'),(25,'rcrit')]:
+            v=(unit.get('pseudoStats',[])+[0]*40)[pos]
+            if v:out[e['areaType'],name]=v
+    return out
+def listed(row):return {(a,k):v for a,st in (row.areas.items() if row.areas else []) for k,v in st.items()}
+rates=placed=0
 for i in d['items']:
     if i['id'] not in loaded:continue
     k=i['id']
     assert items[k].phase==i['phase']
     assert bool(sources['items'][k])==bool(i.get('sources')),k
+    assert listed(items[k])==places(i),(k,listed(items[k]),places(i))
+    placed+=bool(places(i))
     raw=i["scalingOptions"]["0"].get("stats",{})
     for pos,name in [(0,'str'),(1,'agi'),(14,'ap'),(17,'hr'),(18,'cr'),(19,'haste'),(20,'arp')]:
         assert (items[k].stats[name] or 0)==raw.get(str(pos),0),(k,name)
@@ -43,7 +58,7 @@ for i in d['items']:
             if r.spell==v['buffId'] and r.ppm:
                 assert r.ppm==ppm,(k,r.ppm,ppm)
                 rates+=1
-assert rates>100
+assert rates>100 and placed==23,(rates,placed)
 assert len(list(c.suffixes.keys()))==len(d['randomSuffixes'])
 spells={}
 for e in d['enchants']:
@@ -61,9 +76,26 @@ for e in c.enchants.values():
         st=data["unitStats"]["stats"]
         assert (e.stats[name] or 0)==(st[pos] if pos<len(st) else 0)
 assert not spells
-assert len(list(sources.costs.keys()))>120
-assert sources.costs[20034] and not sources.costs[20007]
+# Kits and scopes cost one of themselves. The reagents of an enchant are never stored: the client gives them.
+kits={e['applySpellIds'][0]:e['itemId'] for e in d['enchants'] if e.get('itemId') and ('Armor Kit' in e['name'] or 'Scope' in e['name'])}
+for spell,mats in sources.costs.items():assert list(mats.values())==[kits[spell],1],spell
+assert len(list(sources.costs.keys()))>15 and not sources.costs[20034]
 toc=Path('DeltaSim/DeltaSim.toc').read_text(encoding="utf-8-sig")
 version=re.search(r'## Version: ([\d.]+)',toc)[1]
 assert f'build="{version}"' in Path('DeltaSim/Auto.lua').read_text(encoding='utf8')
-print("WoWSims data verified",len(loaded),"items,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"recipes or finished products")
+l.execute(Path('DeltaSim/Areas.lua').read_text(encoding="utf-8"))
+areas=g.DeltaSimAreas
+zones={z['id']:z for z in d['zones']}
+assert {k:list(v.values()) for k,v in areas.zones.items()}=={k:sorted(z['areaTypes']) for k,z in zones.items() if z.get('areaTypes')}
+assert dict(areas.kind)=={k:z['instanceType'] for k,z in zones.items() if z.get('instanceType')}
+assert dict(areas.parent)=={k:z['parentZoneId'] for k,z in zones.items() if z.get('parentZoneId')}
+assert set(areas.bosses.keys())==set(sources.bosses.keys()) and areas.bosses[10184]==2159 and all(areas.zones[z] for z in areas.bosses.values())
+flasks=[(c['id'],z) for c in d['consumables'] for z in c.get('zoneStats',[])]
+assert len(flasks)==4 and all(set(z['zoneIds'])==set(areas.flasks.keys())==set(list(c.consumes[k].zone.values())[0].zoneIds.values()) for k,z in flasks)
+assert not any('areaTypes' in x or 'areaStats' in json.dumps(x) for x in d['consumables']+d['enchants']+d['randomSuffixes'])
+# Every item for which WoWSims lists an area has its bonus, on its row, by effect or by set.
+for i in d['items']:
+    found={e['areaType'] for e in i['scalingOptions']['0'].get('areaStats',[])}|set(areas['items'][i['id']].areas.values() if areas['items'][i['id']] else [])
+    for rule in (areas.sets[i.get('setId')] or {}).values():found|=set(rule.areas.values())
+    assert set(i.get('areaTypes',[]))<=found and (found==set(i.get('areaTypes',[])) or i['id']==278224),(i['id'],found)
+print("WoWSims data verified",len(loaded),"items,",placed,"with area stats,",len(list(areas['items'].keys())),"area effects,",len(c.enchants),"enchant spells,",rates,"trigger rates,",len(list(sources.costs.keys())),"kits and scopes")
