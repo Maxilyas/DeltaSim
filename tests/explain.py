@@ -102,7 +102,16 @@ for _,p in ipairs(G.places) do
 end
 S.Draw();assert(seen("Ton point faible") or S.essentialModel().sub,"named")
 ''')
-    print("Weakest: the slot with the widest clear gain within reach OK")
+    import progression
+    for level in (1,12,27):
+        gear,bags=progression.GEAR["ROGUE",level]
+        vm=display.session("ROGUE",first=True,level=level)
+        vm.execute(progression.SETUP+"worn=%s;mockBags[0]=%s;login()"%(gear,bags)+'''
+SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.Draw()
+local w=DeltaSim.goals.weakest()
+assert(not w or w.place.kind~="world" and w.place.kind~="craft" and not w.delta,w and w.place.kind)
+''')
+    print("Weakest: the slot with the widest clear gain within reach, before 60 toward a place that can be planned OK")
 
 PARTS=("rules","numbers","points","weakest")
 if __name__=="__main__":

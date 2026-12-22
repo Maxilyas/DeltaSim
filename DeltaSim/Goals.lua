@@ -372,14 +372,15 @@ function G.list(slot)
 end
 
 -- The place of the character with the most to gain from what is within reach. Below level 60 the
--- numbers do not add up: the piece that lags the most behind the level, a weapon before the rest.
+-- numbers do not add up: the piece that lags the most behind the level, a weapon before the rest, and
+-- only toward places that can be planned: nobody hunts a rare monster for a level 5 dagger.
 function G.weakest()
  if G.blocked or #G.places==0 or not (G.ready or G.facts) then return end
  local best
  for _,slot in ipairs(M.slots) do
   local id=S.live.gear[slot]
   for _,one in ipairs(G.list(slot)) do
-   if one.place.reach and (G.facts and not one.value.later or not G.facts and not open(one.value) and clear(one.value)) then
+   if one.place.reach and (G.facts and not one.value.later and planned[one.place.kind] or not G.facts and not open(one.value) and clear(one.value)) then
     local worth=one.value.delta
     if G.facts then worth=S.live.level+5-((db.items[id] or {}).ilvl or 0)+(slot==16 and 4 or 0) end
     if not best or worth>best.worth then best={slot=slot,worth=worth,delta=one.value.delta,place=one.place,row=one.row} end
