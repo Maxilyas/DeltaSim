@@ -649,7 +649,8 @@ local function chart(ui,v,X,Y)
   local text,color=gain(o)
   F.text(ui,cx-w/2,ty,w,22,text,color,o.rough and 15 or 17,"CENTER")
   F.text(ui,cx-w/2,ty+20,w,lines*14,lay(label,letter,w,lines),quality(ui,o),letter,"CENTER",lines)
-  hover(ui,o,cx-w/2,math.min(ty,y-24),w,math.abs(ty-y)+tall+24,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
+  local first,last=math.min(ty,y-24),math.max(ty+tall,y+24)
+  hover(ui,o,cx-w/2,first,w,last-first,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
   end
  end
 end
