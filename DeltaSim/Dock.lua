@@ -328,7 +328,30 @@ local function tag()
  worth.tip=T("dock.worth")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
  worth.nativeTip=worth.tip
 end
-function K.tag() local ok,err=pcall(tag);if not ok then S.dockError=err;if worth then worth:Hide() end end end
+-- Nothing is made before the player opens the character window.
+function K.tag()
+ if not CharacterFrame or not CharacterFrame:IsShown() then return end
+ local ok,err=pcall(tag)
+ if not ok then S.dockError=err;if worth then worth:Hide() end end
+end
+-- The last total of the worn equipment stays with the character: it is there at once after a login, as long as the
+-- equipment, the talents and the fight are the same.
+local worn={"gear","ench","suffix","talents"}
+function K.keep(r)
+ if S.ep or not S.state or not S.live or S.live.level~=60 then return end
+ local real,c=S.workshop.real(),S.context.current()
+ local w={dps=r.dps,margin=1.96*r.stdev/math.sqrt(r.iterations),n=r.iterations,fight=c and c.key,build=S.auto.build}
+ for _,key in ipairs(worn) do w[key]=M.copy(real[key]) end
+ S.state.worth=w
+ K.tag()
+end
+function S.worth()
+ local w,c=S.state and S.state.worth,S.live and S.engine and not S.ep and S.live.level==60 and not S.stale and S.context.current()
+ if not w or not c or w.fight~=c.key or w.build~=S.auto.build then return end
+ local real=S.workshop.real()
+ for _,key in ipairs(worn) do if not S.same(w[key],real[key]) then return end end
+ return {dps=w.dps,margin=w.margin,n=w.n,fight=T(c.key=="custom" and "context.own" or "context."..c.key)}
+end
 local function shown()
  K.tag()
  local ok,err=pcall(sign)

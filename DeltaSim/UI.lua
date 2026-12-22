@@ -233,6 +233,7 @@ function RS.read(reset)
  state.sheet.level=live.level
  RS.changed(reset and (RS.text(RS.ep and "ui.wornBack" or (live.level~=60 or not RS.engine) and "level.read" or "ui.readRaid")) or nil)
  if RS.history then RS.history.level() end
+ if RS.dock then RS.dock.tag() end
  return true
 end
 function RS.toggleMode(use)
@@ -430,6 +431,7 @@ function RS.simulate(weights,quiet,automatic)
    if not automatic then say(RS.text("ui.weighed",n)) end
   else
    publish(res[1],b,own and res[2])
+   if RS.dock then RS.dock.keep(own and res[2] or res[1]) end
    if RS.history then RS.history.note() end
    local r=RS.results
    r.elapsed=math.max(0,clock()-started)/1000

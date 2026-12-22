@@ -25,7 +25,7 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 
 ### Sous le niveau du personnage
 
-Au niveau 60, pour une classe qui combat, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
+Au niveau 60, pour une classe qui combat, `K.tag` écrit ce que vaut la tenue portée dans le combat choisi. Le petit cadre est un enfant de `PaperDollLevelInfo`, posé sous le texte du jeu : il part avec lui quand la fiche du familier prend sa place. Rien n’est écrit sur les cadres du jeu, rien n’est créé en combat, et sans nombre il n’existe pas. Le nombre est le dernier total de la tenue portée (`S.worth`), gardé avec l’équipement, les talents, le combat et la version qui l’ont donné : il se tait dès que l’un d’eux change. **Réglages**, **Alertes**, **Sur ta fiche de personnage** le coupe.
 
 ## Ce qui est à l’essai
 

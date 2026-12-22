@@ -967,6 +967,24 @@ local S=DeltaSim
 local x,y=middle(tag());if not (S.frame and S.frame:IsShown()) then tap(x,y,"LeftButton");settle() end
 assert(S.frame:IsShown() and S.dock.active())
 ''')
+    # The real number: the last total of the worn equipment, there at once after a login, silent for another one.
+    vm=client()
+    run(vm,'''
+local S=DeltaSim
+DeltaSimDB.iterations=60
+player();assert(not tag());player()
+dsim();settle();mockDrain(60000);assert(S.results.dps and not S.results.preview)
+local b=assert(tag());local dps=S.results.dps
+assert(b:IsVisible() and b.word.text:find(S.whole(dps).." DPS",1,true),b.word.text)
+-- A trial does not change it: it is about what is worn.
+S.workshop.change(function(z) local ok,err=DeltaSimProfiles.equip(z,17,nil);if not ok then return err end end);settle();mockDrain(60000)
+assert(S.results.gain and S.results.dps~=dps and S.worth().dps==dps and b.word.text:find(S.whole(dps).." DPS",1,true))
+S.workshop.reset();settle();mockDrain(60000)
+-- Another fight has its own number, another outfit has none yet.
+S.context.apply("solo");assert(not S.worth());S.dock.tag();assert(not b:IsVisible())
+S.simulate(false,true,true);mockDrain(60000);assert(S.worth().fight=="Solo" and b:IsVisible())
+S.live.gear[13]=nil;assert(not S.worth());S.frame:Hide()
+''')
     # In combat nothing is created, and a missing line of the game changes nothing.
     vm=client();run(vm,'DeltaSim.worth=function() return {dps=900} end;mockCombat=true;player();assert(#mockState[PaperDollLevelInfo].children==0);player();mockCombat=false;player();assert(#mockState[PaperDollLevelInfo].children==1)')
     vm=client();run(vm,'DeltaSim.worth=function() return {dps=900} end;PaperDollLevelInfo=nil;player();assert(badge() and not DeltaSim.dockError);dsim();assert(DeltaSim.dock.active())')

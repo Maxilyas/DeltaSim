@@ -7,9 +7,9 @@
 | Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF anglais](media/en/deltasim.gif), [GIF français](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
-| Archive | `DeltaSim-0.26.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.26.1.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.26.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.26.1 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -48,7 +48,7 @@ Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. 
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
 
-## Changelog · 0.27.0
+## Changelog · 0.26.1
 
 - Try an item and come back: while something is on trial, the bar at the bottom turns gold on every page, with one picture for each trial and “Back to my gear”.
 - All your slots in one row, with what each one can gain. Your own item is the zero line of every comparison.

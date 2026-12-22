@@ -17,7 +17,7 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.22 et 0.23 | Refonte graphique, première version | Réponse lisible avant les chiffres, jamais plus affirmative que le verdict |
 | 0.24 | Une seule fenêtre de cinq pages, [objectifs](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [compagnon de progression](docs/PROGRESSION.md), [moteur plus rapide](docs/MOTEUR.md) | Aucune fonction perdue, sauvegardes reprises, écart avec WoWSims inchangé ou réduit |
 | 0.25 | Version anglaise | Français identique, aucun mot français à l’écran en anglais |
-| 0.27 | [Premier retour en jeu](docs/FENETRE.md#ce-qui-est-à-lessai) : essayer et revenir, réponses immédiates | Tenue rendue identique, aucun nombre établi trop tôt |
+| 0.26.1 | [Premier retour en jeu](docs/FENETRE.md#ce-qui-est-à-lessai) : essayer et revenir | Tenue rendue identique, poison et pierre compris |
 | Plus tard | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
 | Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
@@ -359,7 +359,7 @@ Défauts plus anciens corrigés au passage : une infobulle fermée au milieu d�
 
 `DeltaSim-0.26.0.zip` contient 95 fichiers identiques aux sources, SHA-256 `34bb1cead04aed08fb080d7e15d1ce62a6a0a7023e5061e2e14ef91abf0fb302`. Les 34 contrôles passent sur l’archive. Hors jeu seulement.
 
-### 22 décembre 2026 • 0.27.0, premier retour en jeu sur la nouvelle fenêtre
+### 22 décembre 2026 • 0.26.1, premier retour en jeu sur la nouvelle fenêtre
 
 Le joueur a filmé deux minutes de la 0.26.0 : Voleur de niveau 60, client en anglais, fenêtre accrochée à celle du personnage. La fenêtre s’accroche, les textures et les polices s’affichent, les infobulles natives restent à leur place. Ses mots : il n’avait pas compris que le personnage se clique, ne savait ni comment essayer une pièce ni comment revenir à la sienne, et voyait trop de chargements.
 
