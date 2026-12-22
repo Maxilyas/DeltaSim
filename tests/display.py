@@ -1,17 +1,19 @@
-"""F4 · Display choice, combat context and Essentiel controller across mock client sessions.
+"""The window and its controller across mock client sessions: first install, saved files of older
+versions, two characters, pages, fights, settings, the front page and the verdict contract.
 
 Each session is a new Lua machine, as after a login. Add --zip <archive> to test a release.
---make-save rebuilds tests/saved_0182.lua by running the v0.18.2 sources from Git."""
+--make-save rebuilds tests/saved_0182.lua and tests/saved_0231.lua by running those sources from Git."""
 import subprocess,sys
 from pathlib import Path
 import modules,ui
 from lupa.lua51 import LuaRuntime
 
-V0182="295f62bb27b45a70e928f16b69a12a76a7fbddf8"
+OLD={"0182":("0.18.2","295f62bb27b45a70e928f16b69a12a76a7fbddf8"),"0231":("0.23.1","76773d8c7632142630259b00e6085a817e81a459")}
 HELPERS=ui.read("tests/display.lua")
 
 def session(token="ROGUE",saved=None,first=False,guid="Mock-1",level=60,source=None):
-    """A logged-out client. `source` reads the addon files of another revision."""
+    """A logged-out client. first: the saved file is the one given, or none at all. Without it the file
+    comes from 0.23 and had chosen the nine tabs (tests/mock.lua). source reads the addon of another revision."""
     if source:
         vm=LuaRuntime(unpack_returned_tuples=True)
         vm.execute(ui.read("tests/mock.lua"))
@@ -59,9 +61,8 @@ def first_install():
     vm=session(first=True)
     run(vm,ROGUE_LOGIN+'''
 local S=DeltaSim
-local D,V,L=S.display,S.verdict,S.loot
-assert(DeltaSimDB.displayDefault=="essential" and DeltaSimDB.lootAuto)
-assert(not S.frame and S.live and D.essential() and not D.chosen() and D.shown()=="essential")
+local V,L=S.verdict,S.loot
+assert(DeltaSimDB.lootAuto and not DeltaSimDB.detailed and not S.frame and S.live)
 assert(S.auto.done==S.auto.total and S.auto.total==5)
 -- The answer is on the tooltip before the window was ever opened.
 local tip=GameTooltip
@@ -85,8 +86,9 @@ for j,item in ipairs(L.bags) do
  assert(long:find(V.label(v),1,true) and long:find(V.amount(v),1,true) and long:find(DeltaSimProfiles.slotNames[v.slot],1,true),long)
  function IsShiftKeyDown()return false end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
- -- The lines added for the detail are emptied, as in the expert tooltip.
+ -- The lines added for the detail are emptied. The setting keeps them without holding Shift.
  assert(tip:body():gsub("\\n+$","")==body)
+ DeltaSimDB.detailed=true;S.auto.refresh();assert(tip:body()==long);DeltaSimDB.detailed=nil;S.auto.refresh()
  tip:Hide()
 end
 assert(not S.frame)
@@ -101,9 +103,7 @@ for _,slot in ipairs(DeltaSimProfiles.slots) do
  local data=v.slots[slot]
  assert(data.id==S.live.gear[slot] and (not data.id or data.inventory==slot) and not data.changed)
 end
-assert(seen("Ton équipement") and not seen("Préparation"))
-for _,line in ipairs(printed) do assert(not line:find("Nouvelle fenêtre",1,true),line) end
-assert(not D.chosen() and DeltaSimDB.characters["Mock-1"].display==nil)
+assert(seen("Ton équipement") and notices()==0,"a new player has nothing to be told")
 ''')
     cmds=checked_layout(vm,"first install")
     assert any(c.k=="model" for c in cmds)
@@ -111,11 +111,10 @@ assert(not D.chosen() and DeltaSimDB.characters["Mock-1"].display==nil)
     again=session(saved=saved)
     run(again,ROGUE_LOGIN+'''
 local S=DeltaSim
-assert(DeltaSimDB.displayDefault=="essential" and S.display.essential() and not S.display.chosen())
 SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.essentialModel() and seen("Ton équipement"))
+assert(S.essentialModel().page==1 and seen("Ton équipement") and notices()==0)
 ''')
-    print("First install: Essentiel by default, verdict on the tooltip before the window, model and reconnection OK")
+    print("First install: no notice, verdict on the tooltip before the window, model and reconnection OK")
     return saved
 
 def installs():
@@ -125,38 +124,35 @@ def logout(vm):
     return run(vm,'mockEvent("PLAYER_LOGOUT");return serialize(DeltaSimDB)')
 
 def two_characters(saved):
+    """Each character keeps its sheet, its outfits and its followed pieces. The settings belong to the account."""
     first=session(saved=saved)
     run(first,ROGUE_LOGIN+'''
-local S=DeltaSim
-SlashCmdList.DELTASIM("expert");mockDrain(60000)
-assert(S.display.current()=="expert" and S.display.chosen() and S.state.display=="expert")
-assert(DeltaSimDB.displayDefault=="essential" and not S.essentialModel() and seen("Préparation"))
+local S,M=DeltaSim,DeltaSimProfiles
+SlashCmdList.DELTASIM("");mockDrain(60000)
+S.workshop.change(function(b) M.equip(b,16,19019) end);mockFinish();S.workshop.rooms.sets.keep("À moi")
+S.insights.toggle(19019);DeltaSimDB.windowScale=.9
 ''')
     saved=logout(first)
     other=session(saved=saved,guid="Mock-2")
     run(other,ROGUE_LOGIN+'''
 local S=DeltaSim
-assert(S.display.essential() and not S.display.chosen())
 SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.essentialModel() and S.state~=DeltaSimDB.characters["Mock-1"])
-assert(DeltaSimDB.characters["Mock-1"].display=="expert" and DeltaSimDB.characters["Mock-2"].display==nil)
+assert(S.state==DeltaSimDB.characters["Mock-2"] and S.state~=DeltaSimDB.characters["Mock-1"])
+assert(S.sheet.gear[16]==S.live.gear[16] and not S.state.saved and not S.insights.has(19019) and DeltaSimDB.windowScale==.9)
+S.insights.toggle(8250)
 ''')
     saved=logout(other)
     back=session(saved=saved)
     run(back,ROGUE_LOGIN+'''
 local S=DeltaSim
 SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.display.current()=="expert" and not S.essentialModel() and seen("Préparation"))
-SlashCmdList.DELTASIM("affichage essentiel")
-assert(S.display.essential() and S.essentialModel() and DeltaSimDB.characters["Mock-2"].display==nil)
-SlashCmdList.DELTASIM("affichage")
-assert(printed[#printed]:find("Essentiel",1,true))
+assert(S.sheet.gear[16]==19019 and S.workshop.trying() and S.results.gain and #S.state.saved==1 and S.state.saved[1].name=="À moi")
+assert(S.insights.has(19019) and not S.insights.has(8250) and DeltaSimDB.characters["Mock-2"].wishes[8250])
 ''')
-    print("Two characters: one choice each, kept across logins, account default untouched OK")
+    print("Two characters: one sheet, one list of outfits and of followed pieces each, settings shared OK")
 
-# The same steps run on the v0.18.2 sources when the fixture is built and on the
-# current sources in the test. Everything they produce must be identical.
-OLD_SESSION='''
+# The same steps run on the old sources when a fixture is built and on the current ones in the test.
+LOGINS={"0182":'''
 mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821)}
 mockEvent("ADDON_LOADED","DeltaSim")
 local d=DeltaSimDB
@@ -182,103 +178,111 @@ if first then
  table.insert(S.state.saved,copy)
  S.simulate(false,true);mockDrain(60000)
 end
-local dps,samples=S.results.dps,S.results.iterations
-local tab,labels=S.tab,{}
-for _,c in ipairs(S.layout()) do if c.k=="label" and c.y>=60 and c.y<100 then labels[#labels+1]=c.text end end
+''',"0231":'''
+mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821)}
+mockEvent("ADDON_LOADED","DeltaSim")
+local d=DeltaSimDB
+if not d.characters then d.talentString=DeltaSimPresets[3].code;d.duration=45;d.durationVariation=0;d.iterations=60 end
+mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
+local S,M=DeltaSim,DeltaSimProfiles
+local tip=GameTooltip
+tip:hover(mockBags[0][1]);mockDrain(60000)
+local body=tip:body()
+tip:Hide()
+SlashCmdList.DELTASIM("");mockDrain(60000)
+local first=not S.state.wishes
+if first then
+ -- A player who had chosen the nine tabs, with a piece on trial, an outfit kept, fights measured and settings of its own.
+ SlashCmdList.DELTASIM("expert")
+ assert(M.equip(S.sheet,16,19019));M.toggleBuff(S.sheet,"battleShout");S.changed()
+ S.insights.toggle(8250);S.insights.toggle(17068)
+ local copy=M.copy(S.sheet);copy.name="Avec la lame";S.state.saved={copy}
+ S.review.dps,S.review.seconds="812,5","90";S.review.manual()
+ S.review.dps,S.review.seconds="640","45";S.review.manual()
+ S.context.apply("dungeon");S.state.showUnreleased=true
+ d.questPopup=false;d.reminders=false;d.windowScale=.9;d.lootPopup=true;d.budget=8
+ S.planner.open(1);S.planner.query="8250";S.planner.run();mockDrain(60000)
+ S.simulate(false,true);mockDrain(60000)
+end
+'''}
+REPORT='''
+local rows={}
+for _,item in ipairs(S.loot.bags) do
+ local r=S.auto.cached(item.key)
+ rows[item.key]={n=r.n,dps=r.dps}
+ for j,row in ipairs(r.rows) do rows[item.key][j]={row.slot,row.delta,row.margin} end
+end
 mockEvent("PLAYER_LOGOUT")
-return serialize({saved=DeltaSimDB,dps=dps,samples=samples,body=body,calls=engineCalls,tab=tab,tabs=labels})
+return serialize({saved=DeltaSimDB,dps=S.results.dps,samples=S.results.iterations,rows=rows,body=body})
 '''
 
 def make_save():
-    def old(path):
-        return subprocess.check_output(["git","show",V0182+":"+path]).decode("utf-8-sig")
-    first=session(source=old,first=True)
-    first.execute(OLD_SESSION)
-    saved=first.eval("serialize(DeltaSimDB)")
-    second=session(source=old,saved=saved,first=True)
-    two=second.execute(OLD_SESSION)
     sys.path.insert(0,"tools")
     import eol
-    text=("-- Saved variables written by the v0.18.2 sources ("+V0182[:7]+") in the mock client, and what\n"
-          "-- the same sources produce at the next login. Rebuild with python tests/display.py --make-save.\n"
-          "return {saved="+saved+",\nrelog="+two+"}\n")
-    eol.write("tests/saved_0182.lua",text,crlf=True)
-    print("tests/saved_0182.lua rebuilt from",V0182[:7])
+    for name,(version,commit) in OLD.items():
+        def old(path):
+            return subprocess.check_output(["git","show",commit+":"+path]).decode("utf-8-sig")
+        first=session(source=old,first=True)
+        first.execute(LOGINS[name]+REPORT)
+        saved=first.eval("serialize(DeltaSimDB)")
+        second=session(source=old,saved=saved,first=True)
+        two=second.execute(LOGINS[name]+REPORT)
+        text=("-- Saved variables written by the v"+version+" sources ("+commit[:7]+") in the mock client, and what\n"
+              "-- the same sources produce at the next login. Rebuild with python tests/display.py --make-save.\n"
+              "return {saved="+saved+",\nrelog="+two+"}\n")
+        eol.write("tests/saved_%s.lua"%name,text,crlf=True)
+        print("tests/saved_%s.lua rebuilt from"%name,commit[:7])
 
-def legacy_save():
-    fixture=ui.read("tests/saved_0182.lua")
+def old_save(name,change=""):
+    """The file of an older version: the same sheet, outfits, followed pieces, fights, settings and
+    numbers, one window, said once. Nothing of the old display stays in the file."""
     vm=session(first=True)
-    vm.globals().fixture=vm.execute(fixture)
-    vm.execute('DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);DeltaSimDB.displayDefault,DeltaSimDB.sanctuary="essential","told";DeltaSimDB.characters["Mock-1"].display="expert";DeltaSimDB.characters["Mock-1"].sanctuary=true')
-    report=vm.execute(OLD_SESSION)
-    vm.globals().report=vm.execute("return "+report)
+    vm.globals().fixture=vm.execute(ui.read("tests/saved_%s.lua"%name))
+    vm.execute("DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);"+change)
+    vm.globals().report=vm.execute("return "+vm.execute(LOGINS[name]+REPORT))
     run(vm,'''
 local S=DeltaSim
 local old,new=fixture.relog,report
--- A character that chose the nine tabs since 0.23 keeps them, with every number, tooltip line and saved value of 0.18.2.
-assert(DeltaSimDB.displayDefault=="essential" and S.display.current()=="expert" and S.display.chosen())
-assert(new.tab==old.tab and S.same(new.tabs,old.tabs) and #new.tabs==9,#new.tabs)
+assert(notices()==1 and S.essentialModel().page==1 and seen("Ton équipement"),notices())
 assert(new.dps==old.dps and new.samples==old.samples,new.dps.." vs "..old.dps)
-assert(new.body==old.body,new.body.."\\n"..old.body)
-local added={displayDefault="essential",sanctuary="told",goalsAuto=false}
-for k,v in pairs(added) do assert(new.saved[k]==v,k);new.saved[k]=nil end
--- A later version may refuse the comparisons memorized by 0.18.2 and compute them again.
+-- The comparisons of the bags are those of the old version, to the last bit.
+local n=0
+for key,rows in pairs(old.rows) do local d=difference(rows,new.rows[key],key);assert(not d,d);n=n+1 end
+assert(n==3)
 local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
-local build=S.auto.inputs().build
-assert(state.display=="expert" and state.sanctuary);state.display,state.sanctuary=nil,nil
-if build~=was.lootMemo.context.build then
- assert(new.calls>old.calls)
- new.calls=old.calls
- state.lootMemo.context.build=was.lootMemo.context.build
- if state.plannerMemo then state.plannerMemo.context.build=was.plannerMemo.context.build end
+for _,k in ipairs({"sheet","saved","wishes","reviews","imported","talentString","poisonMH","poisonOH","showUnreleased","ignored"}) do
+ local d=difference(state[k] or false,was[k] or false,k);assert(not d,d)
 end
-assert(new.calls==old.calls,new.calls.." vs "..old.calls)
-assert(S.same(new.saved,old.saved),difference(new.saved,old.saved))
-assert(state.wishes[8250] and #state.saved==1 and state.saved[1].name=="Raid sans cri" and not state.sheet.buffs.battleShout)
-assert(new.saved.target.armor==3400 and new.saved.target.count==2 and new.saved.duration==120 and new.saved.budget==8)
--- The new window is named once, in the chat, and never forced on such a character.
-local notices=0
-for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
-assert(notices==0,notices)
-S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000)
-for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
-assert(notices==0 and not S.essentialModel())
+local gone={displayDefault=true,sanctuary=true}
+for k,v in pairs(old.saved) do if k~="characters" and not gone[k] then local d=difference(v,new.saved[k],k);assert(not d,d) end end
+for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto",k) end
+assert(new.saved.window==24 and new.saved.displayDefault==nil and new.saved.sanctuary==nil)
+assert(state.display==nil and state.sanctuary==nil and state.plannerMemo==nil and S.state.wishes[8250])
+-- Said once: neither when the window opens again nor at the next login.
+S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000);assert(notices()==1)
+SlashCmdList.DELTASIM("expert");S.stop();assert(S.essential.page==5 and S.workshop.room=="pieces" and notices()==1)
 ''')
-    # Everyone else moves to the main window once, with the same sheet, settings and results.
-    vm=session(first=True)
-    vm.globals().fixture=vm.execute(fixture)
-    vm.execute("DeltaSimDB=DeltaSimProfiles.copy(fixture.saved)")
-    vm.globals().report=vm.execute("return "+vm.execute(OLD_SESSION))
-    run(vm,'''
-local S=DeltaSim
-local old,new=fixture.relog,report
-assert(DeltaSimDB.displayDefault=="essential" and DeltaSimDB.sanctuary=="told" and S.display.essential() and not S.display.chosen())
-assert(S.essentialModel() and new.dps==old.dps and new.samples==old.samples and new.tab==1)
-local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
-assert(S.same(state.sheet,was.sheet),difference(state.sheet,was.sheet));assert(S.same(state.saved,was.saved) and S.same(state.wishes,was.wishes))
-for k,v in pairs(old.saved) do if k~="characters" then assert(S.same(new.saved[k],v),k) end end
-local notices=0
-for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
-assert(notices==1,notices)
-SlashCmdList.DELTASIM("expert");assert(not S.essentialModel() and S.display.chosen() and #(function() local t={};for _,c in ipairs(S.layout()) do if c.k=="label" and c.y>=60 and c.y<100 then t[#t+1]=c end end;return t end)()==9)
--- A choice of the nine tabs is not undone at the next login.
-mockEvent("PLAYER_LOGOUT");S.display.init(DeltaSimDB);assert(S.display.current()=="expert")
+    if name=="0182":
+        run(vm,'''
+local d,state=DeltaSimDB,DeltaSim.state
+assert(#state.saved==1 and state.saved[1].name=="Raid sans cri" and not state.sheet.buffs.battleShout)
+assert(d.target.armor==3400 and d.target.count==2 and d.duration==120 and d.budget==8)''')
+    else:
+        run(vm,'''
+local d,S=DeltaSimDB,DeltaSim
+local state=S.state
+assert(state.sheet.gear[16]==19019 and S.live.gear[16]~=19019 and S.workshop.trying() and state.saved[1].gear[16]==19019 and state.saved[1].name=="Avec la lame")
+assert(#state.reviews==2 and state.reviews[1].dps==640 and state.reviews[2].dps==812.5 and S.insights.has(17068) and state.showUnreleased)
+assert(d.questPopup==false and d.reminders==false and d.windowScale==.9 and d.duration==45 and d.target.level==62 and d.budget==8 and d.customContext)
+-- They are all within reach of the new window.
+SlashCmdList.DELTASIM("bilan");assert(seen("813") or seen("812"));assert(seen("640"))
+SlashCmdList.DELTASIM("tenues");S.workshop.rooms.sets.view="list";S.Draw();assert(seen("Avec la lame"));S.stop()
 ''')
-    # Reported in game, 22 December 2026: "nothing changed". The nine tabs had been chosen before the main
-    # window existed. It opens once for such a character too, then its next choice is kept.
-    vm=session(first=True)
-    vm.globals().fixture=vm.execute(fixture)
-    vm.execute('DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);DeltaSimDB.sanctuary="told";DeltaSimDB.displayDefault="essential";DeltaSimDB.characters["Mock-1"].display="expert"')
-    run(vm,ROGUE_LOGIN+'''
-local S=DeltaSim
-SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.essentialModel() and seen("Ton équipement") and not S.display.chosen())
-local told=0;for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then told=told+1 end end;assert(told==1,told)
-press("Réglages");assert(seen("DeltaSim "..S.auto.build))
-SlashCmdList.DELTASIM("expert");assert(not S.essentialModel() and seen(S.auto.build))
-S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.display.current()=="expert" and not S.essentialModel())
-''')
-    print("Saved variables of 0.18.2: a chosen Expert kept, the others moved once, same DPS, tooltip, calls and saved file as 0.18.2 itself OK")
+    saved=logout(vm)
+    again=session(first=True,saved=saved)
+    again.execute(LOGINS[name])
+    run(again,'assert(notices()==0 and DeltaSim.essentialModel() and #DeltaSim.state.saved==1)')
+    print("Saved file of",OLD[name][0],change and "changed by 0.23" or "","· same sheet, outfits, pieces, fights, settings and numbers, told once OK")
 
 def round_trip():
     vm=session()

@@ -153,7 +153,7 @@ mockEvent("PLAYER_ENTERING_WORLD")
 SlashCmdList.DELTASIM("");for i=1,8 do advance() end
 E,G=DeltaSim.essential,DeltaSim.goals
 """)
-    g=vm.globals();s=g.DeltaSim
+    ui.bind(vm);s=ui.s
     painted=set()
     def picture(name):
         # One picture of each page to look at. The others only check that every text fits.

@@ -35,7 +35,6 @@ function difference(a,b,path)
  for k in pairs(b) do if a[k]==nil then return path.."."..tostring(k).." : nil vs "..tostring(b[k]) end end
  return nil
 end
--- Color of the first label on screen that contains the text.
 -- Click the control that carries this label, or whose tooltip starts with it, wherever the view puts it.
 function press(text)
  local list=DeltaSim.layout()
@@ -50,10 +49,17 @@ function press(text)
  end
  error("no control named "..text,2)
 end
+-- Color of the first label on screen that contains the text.
 function seen(text)
  DeltaSim.Draw()
  assert(not DeltaSim.lastDrawError,DeltaSim.lastDrawError)
  for _,cmd in ipairs(DeltaSim.layout()) do
   if cmd.k=="label" and cmd.text:find(text,1,true) then return cmd.color end
  end
+end
+-- How many times the player was told that the nine tabs are gone.
+function notices()
+ local n=0
+ for _,line in ipairs(printed) do if line:find(DeltaSim.texts["display.notice"],1,true) then n=n+1 end end
+ return n
 end

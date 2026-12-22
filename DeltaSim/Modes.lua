@@ -4,13 +4,14 @@ local T=S.text
 local D={}
 S.display=D
 local function notice(text) print("|cffffd100DeltaSim|r "..text) end
--- A saved file from before 0.24 can hold the nine tabs as its display. They are gone: said once.
+-- A saved file from before 0.24 can hold the nine tabs as its display, and the answers of their old
+-- analysis. They are gone: said once.
 function D.init(saved,fresh)
  if saved.window~=24 then
   D.news=not fresh or nil
   saved.window=24
   saved.displayDefault,saved.sanctuary=nil,nil
-  for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary=nil,nil end
+  for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary,state.plannerMemo=nil,nil,nil end
  end
 end
 function D.opening()
