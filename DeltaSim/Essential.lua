@@ -276,7 +276,10 @@ local function result(v,profile,blocked)
  -- The last total stays readable, dimmed, while the next one is computed.
  if v.value then E.last={value=v.value,gain=v.gain,unit=v.unit}
  elseif S.busy and not S.comparing and E.last and E.last.unit==v.unit and not blocked and not profile.error then v.value,v.gain,v.stale=E.last.value,E.last.gain,true end
- if v.gain then lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and whole(math.max(.1,v.gainMargin)) or "0") end
+ if v.gain then
+  lines[#lines+1]=T("work.gainTip",whole(v.gain,true).." "..v.unit,v.gainMargin and whole(math.max(.1,v.gainMargin)) or "0")
+  lines[#lines+1]=S.results and S.results.causes and V.because({delta=v.gain,margin=v.gainMargin,causes=S.results.causes}) or nil
+ end
  if #lines>0 then v.summaryTip=table.concat(lines,"\n") end
 end
 local function stop() S.stop(T("essential.cancelled")) end
@@ -339,7 +342,13 @@ local function equipment(v)
  local text,face=sentence(v,v.hold)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
  text=text:find("[.…]$") and text or text.."."
- v.sub=#text<56 and text.." "..T("page.gearHow") or text;v.face=face
+ local weak=G.weakest()
+ if weak then
+  v.weak=weak.slot
+  local where=G.name(weak.place)
+  weak=T("home.weak",S.yours(weak.slot,S.live.gear[weak.slot]))..(weak.delta and T("home.weakGain",G.amount(weak),where) or T("home.weakPlace",where))
+ end
+ v.sub=#text<56 and text.." "..(weak or T("page.gearHow")) or text;v.face=face
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds
@@ -605,6 +614,8 @@ local function marks(v)
   if v.page==1 then
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] and "same" or nil
+   m.weak=v.weak==slot and not m.mark or nil
+   if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
   elseif v.page==5 then
    m.selected=S.workshop.slot()==slot or nil

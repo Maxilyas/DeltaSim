@@ -75,7 +75,7 @@ function builders.item(b,slot)
   local key=id.."/"..(sid or 0)
   if R.filter=="mine" and not mine[key] then return end
   local v={id=id,info=i,suffix=sid}
-  rows[#rows+1]={key=slot.."i"..key,id=id,info=i,suffix=sid,mine=mine[key],order=facts and i.ilvl or P.priority(v,sets,slot),
+  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],order=facts and i.ilvl or P.priority(v,sets,slot),
    apply=function(sheet)
     local ok,err=M.equip(sheet,slot,id)
     if not ok then return err end

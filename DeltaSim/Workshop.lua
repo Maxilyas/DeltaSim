@@ -120,7 +120,8 @@ function W.explain(v)
  local text=whole(v.delta).." "..S.unit
  if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",(string.format("%.1f",v.margin):gsub("%.",","))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
- return text..(v.note and "\n"..v.note or "")
+ local why=S.verdict.because(v)
+ return text..(why and "\n"..why or "")..(v.note and "\n"..v.note or "")
 end
 -- The scale of a list: its biggest difference fills the gauge.
 function W.scale(rows)

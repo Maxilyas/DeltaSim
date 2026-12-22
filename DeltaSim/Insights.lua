@@ -21,6 +21,16 @@ function I.explain(before,after,old,id)
  if S.mana then if S.mana.hunter then diff("rap","PA distance");diff("rangedCrit","crit. distance",true) else diff("sp","sorts");diff("holy","Sacré") end;diff("mana","mana") end
  diff("ap","PA");diff("agility","Agi");diff("strength","Force")
  diff("hit","toucher",true);diff("crit","crit.",true);diff("expertise","expertise",true)
+ -- A weapon says more by its blows than by its statistics.
+ for _,hand in ipairs({"mh","oh","bow"}) do
+  local a,b=before[hand],after[hand]
+  if a and b and a.speed and b.speed and (a.min~=b.min or a.max~=b.max or a.speed~=b.speed) then
+   local gap=(b.min+b.max)/2/b.speed-(a.min+a.max)/2/a.speed
+   local words={string.format("|cff%s%+.1f dégâts/s|r",gap>0 and "00ff00" or "ff6666",gap)}
+   if a.speed~=b.speed then words[2]=string.format("|cffffffffvitesse %.1f > %.1f|r",a.speed,b.speed) end
+   list[#list+1]=table.concat(words,"   "):gsub("(%d)%.(%d)","%1,%2")
+  end
+ end
  for i=1,#stats,3 do list[#list+1]=table.concat(stats,"   ",i,math.min(i+2,#stats)) end
  for _,hand in ipairs({"mh","oh","bow"}) do
   local first,last=DeltaSimEngine.SpecialMiss(before,hand),DeltaSimEngine.SpecialMiss(after,hand)
@@ -32,9 +42,8 @@ function I.explain(before,after,old,id)
  end
  local info=DeltaSimEffectInfo
  for _,k in ipairs({id,old~=id and old or nil}) do
-  if k and (M.partialItem(k) or info.tips[k]) then
-   list[#list+1]=(k==id and "Objet testé" or "Équipé").."   ·   "..(info.missing[k] or info.tips[k] or "Effet partiel")
-  end
+  -- An effect left out is told by the limits of the answer.
+  if k and not M.partialItem(k) and info.tips[k] then list[#list+1]=(k==id and "Objet testé" or "Équipé").."   ·   "..info.tips[k] end
  end
  return list
 end

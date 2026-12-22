@@ -40,6 +40,8 @@ local function rowTip(r)
   local text=V.amount(r)
   lines[2]=V.label(r)..(text and "    "..text or "")
   if r.margin and text then lines[#lines+1]=T("tip.margin",room(r.margin))..(r.samples and r.samples>0 and "   ·   "..T("tip.samples",r.samples) or "") end
+  lines[#lines+1]=V.because(r)
+  if r.least then lines[#lines+1]=T("tip.least") end
  end
  if r.enchant then lines[#lines+1]=r.enchant end
  for _,list in ipairs({r.sets or {},not r.view and r.reasons or (r.view and #r.view.cells==0 and r.reasons) or {},r.warnings or {}}) do
@@ -76,6 +78,7 @@ local function sheet(ui,v,X,Y)
    badge.product=e.product;badge.k="mini"
   end
   if data.changed and data.id then F.stretch(ui,"skin6","plate",x+1,y+30,42,13);F.text(ui,x+1,y+29,42,14,T("sheet.tried"),"9FD8FF",10,"CENTER") end
+  if mark.weak and not data.changed then F.stretch(ui,"skin6","plate",x-3,y+30,50,13);F.text(ui,x-3,y+29,50,14,T("sheet.weak"),tone.same,10,"CENTER") end
   if mark.dim then F.stretch(ui,"skin6","gloss",x,y,44,44,"0A0908",.66) end
   if mark.selected or mark.lit then F.stretch(ui,"skin6","select",x-8,y-8,60,60,nil,not mark.selected and v.many and .38 or nil) end
   if mark.mark then F.mark(ui,mark.mark,x+41,y+3,20) end
@@ -264,6 +267,9 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
    F.text(ui,X+18,y+50,WI-36,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
+    if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
+   end
    y=y+84
   end
   -- The reasons, as the tooltips give them. Then what limits the answer.
@@ -440,8 +446,8 @@ local function detail(ui,v,X,Y)
   gauge(ui,r,X+354,Y+22,250)
   local text=o.rough and T("items.rough") or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
-  local limit=r.partial and r.warnings[1] and plain(r.warnings[1]) or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
-  if limit then F.text(ui,X+354,Y+88,250,20,long(limit,12)>250 and fit(plain(limit),12,250) or limit,r.partial and tone.same or ink,12) end
+  local limit=r.partial and r.warnings[1] and plain(r.warnings[1]) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
+  if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
   ui.hit(X+350,Y+8,262,112,nil,rowTip(r))
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
  if v.action then F.button(ui,X+CHART-148,Y+20,132,40,v.action.label,v.action.run,"red",v.action.tip,15) end

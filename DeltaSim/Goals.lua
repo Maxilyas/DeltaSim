@@ -357,6 +357,24 @@ function G.list(slot)
  return list
 end
 
+-- The place of the character with the most to gain from what is within reach. Below level 60 the
+-- numbers do not add up: the piece that lags the most behind the level, a weapon before the rest.
+function G.weakest()
+ if G.blocked or #G.places==0 or not (G.ready or G.facts) then return end
+ local best
+ for _,slot in ipairs(M.slots) do
+  local id=S.live.gear[slot]
+  for _,one in ipairs(G.list(slot)) do
+   if one.place.reach and (G.facts and not one.value.later or not G.facts and not open(one.value) and clear(one.value)) then
+    local worth=one.value.delta
+    if G.facts then worth=S.live.level+5-((db.items[id] or {}).ilvl or 0)+(slot==16 and 4 or 0) end
+    if not best or worth>best.worth then best={slot=slot,worth=worth,delta=one.value.delta,place=one.place,row=one.row} end
+   end
+  end
+ end
+ return best
+end
+
 -- ---- fights. A short pass finds the best piece of each place, a long one gives its number.
 local function run(jobs,n)
  -- Between two series only: a tooltip can take the engine without breaking a fight.
@@ -383,7 +401,8 @@ local function measure(work,row,n,slots)
   local res=run(jobs,n)
   for slot,j in pairs(index) do
    local delta,margin=L.itemDiff(res[1].samples,res[j].samples,n,#jobs==3)
-   row.values[slot]={slot=slot,n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[j].dps,note=work.ref.warnings[1] or jobs[j].warnings[1]}
+   local note,floor=L.limits(work.ref,jobs[j],row.item.id,work.base.gear[slot])
+   row.values[slot]={slot=slot,n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[j].dps,note=note,floor=floor,causes=L.causes(res[1],res[j])}
   end
  end
  best(row)
@@ -463,7 +482,7 @@ local function memory(context)
    values[key]={}
    for slot,v in pairs(list) do
     local base=saved.bases[v[1]]
-    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5]} end
+    if base then values[key][slot]={slot=slot,n=v[1],delta=v[2],margin=v[3],base=base,dps=base+v[2],note=v[4],old=v[5],floor=v[6]} end
    end
   end
   memories[#memories+1]={context=saved.context,values=values}
@@ -503,7 +522,7 @@ function G.save()
  for key,list in pairs(m.values) do
   if count<700 then
    local copy={}
-   for slot,v in pairs(list) do bases[v.n]=bases[v.n] or v.base;copy[slot]={v.n,v.delta,v.margin,v.note,v.old} end
+   for slot,v in pairs(list) do bases[v.n]=bases[v.n] or v.base;copy[slot]={v.n,v.delta,v.margin,v.note,v.old,v.floor} end
    values[key]=copy;count=count+1
   end
  end
