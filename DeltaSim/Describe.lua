@@ -95,16 +95,7 @@ function W.preview(gear,sets,slot,id)
  end
  return note
 end
--- The client knows the localized name once the item is in its cache. The catalog is in English.
-function W.name(id)
- if not id then return end
- if C_Item and C_Item.GetItemNameByID then
-  local ok,text=pcall(C_Item.GetItemNameByID,id)
-  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
- end
- local i=db.items[id] or db.consumes[id]
- return i and i.name
-end
+W.name=S.names.of
 -- What a random suffix gives on this piece: its points depend on the piece.
 function W.suffix(i,s)
  if not i or not s then return "" end

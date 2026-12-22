@@ -85,7 +85,7 @@ function builders.item(b,slot)
  for id,i in pairs(db.items) do
   if M.fits(i,slot) and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side)
      and (R.filter~="easy" or easy(id)) and (R.filter~="wish" or I.has(id))
-     and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) and matches(i.name,S.describe.name(id),id) then
+     and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
    if i.suffix then
     -- One suffix per piece, the best on paper. The others wait behind « Suffixe » once it is tried.
     local best,top

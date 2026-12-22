@@ -17,13 +17,7 @@ local function plain(text) return (text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""
 local long,fit,lay=F.width,F.fit,F.lay
 local function capital(text) return (text:gsub("^%l",string.upper)) end
 local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
--- The client knows the localized name once the item is cached. The catalog is in English.
-local function clientName(id)
- if not id or not C_Item or not C_Item.GetItemNameByID then return end
- local ok,text=pcall(C_Item.GetItemNameByID,id)
- if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
-end
-local function name(v) return v and (v.name or clientName(v.id) or (db.items[v.id] or {}).name) or T("roll.empty") end
+local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
 local function short(delta) return comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
@@ -644,4 +638,5 @@ function S.essentialView(ui,v)
  elseif v.page==4 then settings(ui,v,X,Y)
  elseif v.page==5 then S.workshop.draw(ui,X+18,Y+68,CHART,508,v) end
  bar(ui,v,X,Y)
+ return X,Y
 end

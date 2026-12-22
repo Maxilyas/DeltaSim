@@ -62,6 +62,12 @@ local function weighed(p)
  return find(measured,p),#measured>0
 end
 
+-- The weights of this very sheet in this very fight, for Exchange.lua. Nil until they are measured.
+function F.weights()
+ local q=S.live and S.sheet and not S.ep and weighed(S.profile())
+ return q and q.rows or nil
+end
+
 -- ---- the worker. The engine has one random stream: this work gives way to every other, and a
 -- series cut in the middle of a fight is thrown away, never taken up again.
 local worker=CreateFrame("Frame")

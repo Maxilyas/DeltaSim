@@ -352,13 +352,7 @@ local function equipment(v)
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds
-local function localized(item)
- if C_Item and C_Item.GetItemNameByID then
-  local ok,text=pcall(C_Item.GetItemNameByID,item.id)
-  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
- end
- return item.name
-end
+local function localized(item) return S.names.item(item.id) or item.name end
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
  local kind,label=src[1],src[3]
@@ -368,7 +362,7 @@ local function origin(src)
  end
  if kind==3 then return T("from.boss",label) end
  if kind==4 then return T("from.craft",label) end
- if kind==5 then return T("from.quest",label) end
+ if kind==5 then return T("from.quest",S.names.quest(src[5],label)) end
  if kind==6 then return T("from.vendor",label) end
  if kind==7 then return T("from.pvp") end
  return T("from.reputation",label)
@@ -569,6 +563,7 @@ pages[3]=function()
  end
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
+ list[#list+1]={kind="choice",key="tour",options={{label=T("set.see"),run=S.tour.start}}}
  list[#list+1]={kind="switch",key="detail",on=d.detailed and true or false,run=function() d.detailed=not d.detailed or nil;S.auto.refresh() end}
  if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
  return list

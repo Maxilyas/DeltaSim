@@ -116,6 +116,7 @@ end
 local unknown={{9,0,"Source inconnue",0}}
 function I.where(id) return D.items[id] or unknown end
 function I.label(src)
+ if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
  local zone=I.zone(src[2])
  local prefix=zone or (src[1]~=9 and I.sources[src[1]])
  return prefix and prefix~=src[3] and prefix.."   ·   "..src[3] or src[3]

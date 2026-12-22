@@ -283,7 +283,7 @@ local function widget(v,popup)
   z:SetTexCoord(.07,.93,.07,.93);z:SetDesaturated(v.dim or false)
  else
   z.commit=v.fn;z.update=v.update
-  if z.SetMaxLetters then z:SetMaxLetters((v.key=="import" or v.key=="export") and 0 or 80) end
+  if z.SetMaxLetters then z:SetMaxLetters((v.key=="import" or v.key:find("^export")) and 0 or 80) end
   if not z:HasFocus() or z.field~=v.key then
    if z:HasFocus() then z:ClearFocus() end
    z.field=v.key;z.initial=v.text;z:SetText(v.text);z:SetCursorPosition(0)

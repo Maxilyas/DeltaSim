@@ -103,6 +103,7 @@ function F.tab(ui,x,y,w,text,on,fn)
 end
 -- An item in a border of its quality.
 function F.slot(ui,x,y,size,item,color)
+ S.names.ask(item and item.id)
  local b=math.max(1,size/24)
  F.stretch(ui,"skin4","rim",x,y,size,size,color or "8A8172")
  ui.icon(x+b*2,y+b*2,size-b*4,item)

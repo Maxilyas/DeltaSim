@@ -8,6 +8,8 @@ local function notice(text) print("|cffffd100DeltaSim|r "..text) end
 function D.init(saved,fresh)
  if saved.window~=24 then
   D.news=not fresh or nil
+  -- Five steps on the first opening of a new installation.
+  saved.tour=fresh or nil
   saved.window=24
   saved.displayDefault,saved.sanctuary=nil,nil
   for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary=nil,nil end
@@ -15,6 +17,7 @@ function D.init(saved,fresh)
 end
 function D.opening()
  if D.news then D.news=nil;notice(T("display.notice")) end
+ S.tour.opening()
 end
 -- Slash commands lead to a page, and to a room of the workshop.
 local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}

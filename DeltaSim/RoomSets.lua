@@ -281,8 +281,12 @@ local function trade(ui,X0,Y,w,h)
   W.change(function(b) wear(b,{gear=got.gear,ench=got.ench,suffix=got.suffix,talents=got.talents});if got.talents and S.mana then S.mana.auto(b) end end,R.report)
  end,nil,T("trade.paste"))
  if R.report then F.text(ui,X0+4,Y+192,w-8,40,R.report,F.ink,14,nil,2) end
- F.text(ui,X0+4,Y+250,w-8,24,T("trade.how"),F.gold,16)
- for j=1,3 do F.text(ui,X0+4,Y+274+(j-1)*24,w-8,22,T("trade.how"..j),F.dim,13) end
+ F.text(ui,X0+4,Y+234,w-8,24,T("trade.pawn"),F.gold,16)
+ F.text(ui,X0+4,Y+258,w-8,20,T("trade.pawnText"),F.dim,13)
+ local line=not S.ep and X.pawn(S.fight.weights())
+ if line then F.input(ui,X0,Y+284,w,32,"exportPawn",line,function() end)
+ elseif not S.ep then F.button(ui,X0,Y+284,220,32,T("trade.weigh"),function() S.essential.navigate(3) end,"dark",T("trade.weighTip"),13) end
+ for j=1,3 do F.text(ui,X0+4,Y+338+(j-1)*22,w-8,20,T("trade.how"..j),F.dim,12) end
 end
 function R.enter() R.view="list" end
 function R.leave() P.stop() end

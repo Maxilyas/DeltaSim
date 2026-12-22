@@ -655,7 +655,7 @@ function G.announce(here)
  for _,p in ipairs(G.places) do
   if p.zone and here(p.zone) and p.best and not p.rough and #p.pieces>0 then
    local best=G.amount(p.best.value)
-   return T(#p.pieces>1 and "goal.heres" or "goal.here",#p.pieces,p.best.item.name..(best and " ("..best..")" or ""))
+   return T(#p.pieces>1 and "goal.heres" or "goal.here",#p.pieces,S.names.of(p.best.item.id)..(best and " ("..best..")" or ""))
   end
  end
 end
@@ -724,7 +724,7 @@ function G.tracked()
  for _,line in ipairs(goal.lines or {}) do
   local done=mine[line.id] or nil
   if not done then left=left+1 end
-  list[#list+1]={text=line.text,where=line.where,amount=line.amount,tone=line.rough and "same" or "up",done=done}
+  list[#list+1]={text=S.names.item(line.id) or line.text,where=line.where,amount=line.amount,tone=line.rough and "same" or "up",done=done}
  end
  return {place=goal.name,note=left==0 and T("goal.reached") or nil,lines=list}
 end
