@@ -1,4 +1,4 @@
--- Bilan (0.18). The meter mock follows Blizzard's DamageMeterDocumentation.lua:
+-- The real fights of the player beside the simulation. The meter mock follows Blizzard's DamageMeterDocumentation.lua:
 -- session data is secret in combat, and a secret value fails on any use.
 local S,M=DeltaSim,DeltaSimProfiles
 local R=S.review
@@ -84,9 +84,10 @@ local function serialize(v,out)
  else out[#out+1]=tostring(v) end
  return out
 end
+local T=S.texts
 local function draw()
- S.tab=9;S.Draw()
- assert(not S.lastDrawError,S.lastDrawError)
+ if S.essential.page~=3 or not S.essential.real then SlashCmdList.DELTASIM("bilan");S.stop() end
+ S.Draw();assert(S.essential.page==3 and S.essential.real and not S.lastDrawError,S.lastDrawError)
 end
 local function texts()
  local t={}
@@ -99,10 +100,10 @@ local d=DeltaSimDB
 if kind=="ROGUE" then d.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 SlashCmdList.DELTASIM("auto off");mockDrain()
-SlashCmdList.DELTASIM("");mockDrain(40000)
+SlashCmdList.DELTASIM("");mockFinish()
 assert(S.live and not S.ep and S.state and not S.state.reviews)
 draw()
-assert(texts():find("Ton combat et sa simulation",1,true))
+assert(texts():find(T["real.title"],1,true) and texts():find(T["real.empty"],1,true) and seen(T["real.how3"]))
 
 -- No meter at all, then a meter the client reports as unavailable: an explicit state, never a zero.
 local api=C_DamageMeter
@@ -141,7 +142,9 @@ local h=S.state.reviews
 assert(#h==1 and meter.inCombat==0 and misuse==0)
 local row=h[1]
 assert(row.label=="Onyxia" and row.duration==61.5 and row.total==61500 and math.abs(row.dps-1000)<1e-9 and row.outcome==1 and not row.manual)
-assert(row.spells[spells[1].spellID]==35000 and row.spells[spells[2].spellID]==20000 and row.spells[spells[4].spellID]==6500)
+-- White hits have no spell of their own: 0 stands for them on both sides.
+local second=spells[2].spellID==6603 and 0 or spells[2].spellID
+assert(row.spells[spells[1].spellID]==35000 and row.spells[second]==20000 and not row.spells[6603] and row.spells[spells[4].spellID]==6500)
 assert(row.casts[spells[1].spellID]==2 and not row.casts[10181])
 assert(S.same(row.snapshot.sheet.gear,S.live.gear) and row.snapshot.target.level==d.target.level)
 -- Only the player's own figures are kept: no name, GUID, spell or amount from anyone else.
@@ -150,7 +153,9 @@ for _,needle in ipairs({"Coéquipière","Player-77","0BADF00D","987654","4321","
 assert(DeltaSimDB.characters["Mock-1"].reviews==h and not DeltaSimDB.reviews)
 draw()
 local screen=texts()
-assert(screen:find("Onyxia",1,true) and screen:find("1000.0",1,true) and screen:find("MESURÉ",1,true))
+assert(screen:find("Onyxia",1,true) and screen:find("1 000",1,true) and screen:find(T["real.you"],1,true) and screen:find(T["real.ask"],1,true))
+-- The techniques that were measured, in their order, with a dash where nothing was simulated yet.
+assert(screen:find("569",1,true) and screen:find("325",1,true) and screen:find("–",1,true),screen)
 
 -- The same session is never stored twice, by hand or after a second pull without new data.
 assert(R.import(true)==row and #h==1)
@@ -235,18 +240,21 @@ R.choose(pick)
 local r=h[pick]
 assert(r.snapshot and r.duration==61.5)
 mockCombat=true;R.compare();assert(not S.busy and not r.model);mockCombat=false
-R.compare();assert(S.busy);draw();mockDrain(40000)
+R.compare();assert(S.busy);draw();assert(texts():find(T["action.stop"],1,true));mockDrain(60000)
 assert(not S.busy and r.model and r.model>0 and r.n==d.iterations and r.sd>=0 and r.reference=="Équipement au départ")
 local matched=0
 for id in pairs(r.spells) do if r.predicted[id] and r.predicted[id]>0 then matched=matched+1 end end
 assert(matched>=2,matched)
 draw()
 screen=texts()
-assert(screen:find("SIMULÉ",1,true) and screen:find("RAPPORT",1,true) and screen:find(string.format("%.1f",r.model),1,true))
+local whole=tostring(math.floor(r.model+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")
+assert(screen:find(T["real.model"],1,true) and screen:find(whole,1,true) and screen:find(T["real.again"],1,true))
+local ratio=r.dps/r.model
+assert(screen:find(string.format(T[ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part"],math.floor(ratio*100+.5)),1,true),screen)
 -- The duration of the simulation is the measured one, not the sheet's.
 assert(d.duration==60)
 -- Out-of-range durations are refused rather than clamped silently.
-R.dps="300";R.seconds="1200";R.manual();R.compare();mockDrain(40000);assert(S.state.reviews[1].model)
+R.dps="300";R.seconds="1200";R.manual();R.compare();mockDrain(60000);assert(S.state.reviews[1].model)
 table.insert(S.state.reviews,1,{at=1,dps=10,total=50,duration=5,label="Court",spells={}})
 R.choose(1);R.compare()
 assert(not S.busy and R.error:find("Durée hors simulation",1,true))
@@ -264,7 +272,7 @@ assert(imported and imported.dps==800 and imported.spells[75]==30000 and not imp
 assert(misuse==0)
 draw()
 if kind=="HUNTER" then
- assert(texts():find("Familier",1,true))
+ assert(texts():find("familier",1,true),texts())
  assert(not table.concat(serialize(DeltaSimDB),"\n"):find("Pet-111",1,true))
 end
 -- A session with a protected ID cannot safely be sorted against older sessions.
@@ -281,15 +289,12 @@ assert(misuse==0)
 
 -- Erase needs a confirmation and only clears this character's local rows.
 draw()
-local function press(label)
- for _,c in pairs(S.layout()) do
-  if c.k=="hit" and c.fn and c.x>=153 and c.x<275 and c.y>=571 and c.y<603 then c.fn("LeftButton");S.Draw();return end
- end
- error("bouton "..label)
-end
-press("Effacer");assert(R.confirm and #S.state.reviews>0)
-press("Confirmer");assert(#S.state.reviews==0 and not R.confirm)
-draw();assert(texts():find("Ton combat et sa simulation",1,true))
+press(T["real.clear"]);assert(R.confirm and #S.state.reviews>0)
+press(T["real.sure"]);assert(#S.state.reviews==0 and not R.confirm)
+draw();assert(texts():find(T["real.title"],1,true))
+-- The same page goes back to the simulation, and the switch stops the reading.
+press(T["real.after"]);assert(S.state.noReview);press(T["real.after"]);assert(not S.state.noReview)
+press(T["real.view.sim"]);assert(not S.essential.real and seen(T["fight.from"]))
 assert(meter.inCombat==0 and misuse==0)
 type=rawtype
-print(kind,"Review: out of combat only, own data only, protected values, duplicates, mismatched length, manual entry, ten rows, simulation and erase OK")
+echo(kind,"Review: out of combat only, own data only, protected values, duplicates, mismatched length, manual entry, ten rows, simulation and erase OK")

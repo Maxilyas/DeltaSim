@@ -44,15 +44,15 @@ def catalogue_audit():
     vm=client();vm.execute("initMock();DeltaSimDB.iterations=10")
     for name in ("effects","sets","eranikus","audit"):vm.execute(read("tests/%s.lua"%name),name="tests/%s.lua"%name)
 def memo_tests():
-    """The comparisons and the goals of a session are read again at the next login, for the same fight only."""
-    def login(data="{}", changed=False):
+    """The comparisons of a session are read again at the next login, for the same fight only. The
+    goals have their own memory, checked by goals.py."""
+    def login(data="{}",changed=False):
         vm=client()
         vm.globals().DeltaSimDB=vm.execute("return "+data)
         vm.globals().changeTarget=changed
         vm.globals().reloaded=data!="{}"
         vm.execute("""
-mockGoals=true
-mockBags[0]={mockItem(8250)}
+mockBags[0]={mockItem(8250),mockItem(17068)}
 if reloaded then function time() return 77543 end end
 mockEvent("ADDON_LOADED","DeltaSim")
 local d=DeltaSimDB
@@ -61,29 +61,26 @@ if changeTarget then d.target.armor=d.target.armor+300 end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local S=DeltaSim
 if reloaded then assert(S.insights.has(8250)) else S.insights.toggle(8250) end
-assert(S.auto.done==1)
-bagCalls=engineCalls
+assert(S.auto.done==2 and not S.auto.lastError)
 if reloaded then assert(S.state.showUnreleased and S.planner.defaultPhase()==0)
 else assert(not S.state.showUnreleased and S.planner.defaultPhase()==DeltaSimSources.release.current);S.state.showUnreleased=true end
-DeltaSimDB.iterations=10
-SlashCmdList.DELTASIM("objectifs");S.stop();mockDrain(60000)
-goalCalls=engineCalls-bagCalls
-assert(S.goals.ready and not S.goals.error,S.goals.error)
 mockEvent("PLAYER_LOGOUT")
 local w=S.state
-assert(w.wishes[8250] and w.lootMemo and next(w.lootMemo.rows) and w.goals)
+assert(w.wishes[8250] and w.lootMemo and w.lootMemo.rows["8250/0"] and w.lootMemo.rows["17068/0"])
+values=serialize(w.lootMemo.rows)
 """)
         return vm
     first=login()
     saved=first.eval("serialize(DeltaSimDB)")
-    calls=lambda vm:(vm.globals().bagCalls,vm.globals().goalCalls)
-    assert calls(first)[0]>0 and calls(first)[1]>1000,calls(first)
+    assert first.globals().engineCalls>0
     again=login(saved)
-    assert calls(again)==(0,0),calls(again)
+    assert again.globals().engineCalls==0,again.globals().engineCalls
+    again.globals().expected=again.execute("return "+first.globals()["values"])
+    again.execute("local d=difference(DeltaSim.state.lootMemo.rows,expected);assert(not d,d)")
     assert again.eval("DeltaSim.seed")==first.eval("DeltaSim.seed")
     changed=login(saved,True)
-    assert calls(changed)[0]>0 and calls(changed)[1]>1000,calls(changed)
-    print("Saved comparisons and goals: cold, same fight, other target",calls(first),calls(again),calls(changed),flush=True)
+    assert changed.globals().engineCalls>0
+    print("Saved comparisons: cold, same fight, other target",first.globals().engineCalls,again.globals().engineCalls,changed.globals().engineCalls,"fights OK",flush=True)
 
 class Inline(str):
     """A texture written inside a text. It reads as no letter: joining or measuring words skips it."""

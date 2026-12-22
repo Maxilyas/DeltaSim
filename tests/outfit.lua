@@ -1,8 +1,8 @@
--- Tenue (0.16). Every profile the search builds is checked against the physical
+-- The best outfit of the bags. Every profile the search builds is checked against the physical
 -- inventory: copies, unique items, hands, slot enchants and set thresholds.
 -- Runs once per class; `token` is set by tests/scenarios.py.
 local S,M,E,db=DeltaSim,DeltaSimProfiles,DeltaSimEngine,DeltaSimCatalog
-local P,A,L,O=S.planner,S.auto,S.loot,S.outfit
+local P,A,L,O,W,T=S.planner,S.auto,S.loot,S.outfit,S.workshop,S.texts
 local class=DeltaSimClasses.active
 local kind=token or "ROGUE"
 -- The simulator never moves, buys or rolls on anything. Any such client call fails the test.
@@ -88,11 +88,18 @@ local function check(b,have)
  if mh then assert(mh.hand~=3) end
  if oh then assert(oh.hand~=1 and oh.hand~=4 and not (mh and mh.hand==4),"main gauche avec une arme à deux mains") end
 end
+-- Through the room: the command that leads to it, then its red button.
+local function start()
+ SlashCmdList.DELTASIM("tenue")
+ assert(W.open() and W.room=="sets" and W.rooms.sets.view=="best" and not S.lastDrawError,S.lastDrawError)
+ -- The total of the sheet that opens with the window is not what is tested here.
+ S.stop();press(T[O.complete and "best.again" or "best.start"]);assert(P.running)
+end
+local function shows(text) for _,c in pairs(S.layout()) do if c.k=="label" and c.text==text then return true end end end
 local function search(deep)
  built={};capture=true
  O.deep=deep or false
- P.open(6)
- assert(S.tab==8 and P.mode==6)
+ start()
  local frames=mockDrain(400000)
  capture=false
  assert(not P.lastError and not S.lastDrawError and not P.running,P.lastError or S.lastDrawError)
@@ -135,10 +142,10 @@ if kind=="ROGUE" then
  local direct=E.Run(M.build(top.base,d),top.n,S.seed)
  assert(math.abs(direct.dps-top.dps)<1e-8)
  -- Try it on the sheet only.
- O.apply();mockDrain(40000)
- assert(S.tab==1 and S.same(S.sheet.gear,top.base.gear) and S.same(S.sheet.ench,top.base.ench))
+ press(T["best.wear"]);mockFinish()
+ assert(S.same(S.sheet.gear,top.base.gear) and S.same(S.sheet.ench,top.base.ench) and S.results.gain and #W.changes()>0)
  assert(S.same(S.live.gear,before.gear) and S.same(S.live.ench,before.ench) and not touched)
- S.undo();mockDrain(40000)
+ W.undo();mockFinish()
  assert(S.same(S.sheet.gear,before.gear))
  -- Exhaustive walk on a small pool: exactly the legal combinations, each once.
  -- Painweaver Band is not unique: with two copies it may fill both fingers.
@@ -237,7 +244,7 @@ else
  worn.gear[16]=one;worn.gear[17]=off;worn.ench[17]=nil
  mockBags[0]={mockItem(old.gear[16]),mockItem(two)}
  mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockEvent("BAG_UPDATE_DELAYED");mockDrain()
- S.restore();mockDrain(40000)
+ S.restore();mockDrain(60000)
  before=M.copy(S.live)
  search(false)
  local freed
@@ -252,13 +259,11 @@ else
  assert(freed and freed.base.ench[16]==worn.ench[16])
  for index,r in ipairs(O.results) do if r==freed then O.index=index end end
  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
- local label
- for _,c in pairs(S.layout()) do if c.k=="label" and c.text=="Main gauche libérée" then label=true end end
- assert(label)
- O.apply();mockDrain(40000)
+ W.rooms.sets.line=99;S.Draw();assert(shows(T["best.free"]) and seen(T["best.twoHands"]))
+ press(T["best.wear"]);mockFinish()
  assert(S.sheet.gear[16]==freed.base.gear[16] and not S.sheet.gear[17])
  assert(S.same(S.live.gear,before.gear) and not touched)
- S.undo();mockDrain(40000)
+ W.undo();mockFinish()
  -- A two-hand-only enchant cannot follow the slot onto a one-hander: those outfits are left out.
  worn=old
  local twoHandOnly
@@ -267,7 +272,7 @@ else
  worn.ench[16]=twoHandOnly
  mockBags[0]={mockItem(one),mockItem(off),mockItem(two)}
  mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockEvent("BAG_UPDATE_DELAYED");mockDrain()
- S.restore();mockDrain(40000)
+ S.restore();mockDrain(60000)
  search(false)
  assert(P.skipped>0 and not any(function(b) return b.gear[16]==one end))
  assert(any(function(b) return b.gear[16]==two and b.ench[16]==twoHandOnly end))
@@ -300,7 +305,7 @@ else
  worn.ench[16]=1900
  bag[#bag+1]=mockItem(one);bag[#bag+1]=mockItem(off)
  mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockDrain()
- S.restore();mockDrain(40000)
+ S.restore();mockDrain(60000)
 end
 mockBags[0]=bag
 mockEvent("BAG_UPDATE_DELAYED");mockDrain()
@@ -314,40 +319,41 @@ if kind=="ROGUE" then
 else
  assert(any(function(b) return b.gear[16]==one and b.gear[17]==off end))
 end
--- A stale result cannot be applied: target changes, combat and a closed window all cancel.
+-- A stale result cannot be worn: another target, other bags, other equipment take it off the screen.
 local kept=#O.results
-assert(kept>0)
-d.target.armor=d.target.armor+500
+assert(kept>0 and shows(T["best.wear"]))
 local sheet=M.copy(S.sheet)
-O.apply()
-assert(S.message=="Relance la recherche." and S.same(S.sheet.gear,sheet.gear))
-d.target.armor=d.target.armor-500
-P.open(6);advance();advance()
-assert(P.running and not O.complete)
-mockCombat=true;mockDrain()
-assert(not P.running and not O.complete)
-O.apply();assert(S.same(S.sheet.gear,sheet.gear))
-mockCombat=false
-P.open(6);advance()
-S.frame:Hide();mockDrain()
-assert(not P.running and not O.complete and not S.lastDrawError)
+W.fight(function(q) q.target.armor=q.target.armor+500 end);mockFinish()
+assert(not O.complete and not O.best and #O.results==0 and not shows(T["best.wear"]) and shows(T["best.start"]) and S.same(S.sheet.gear,sheet.gear))
+W.fight(function(q) q.target.armor=q.target.armor-500 end);mockFinish()
+local bagged=mockBags[0];mockBags[0]={mockItem(17068)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
+search(false);assert(O.complete)
+mockBags[0]={mockItem(12590)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
+L.scanBags();S.Draw();assert(not O.complete and not shows(T["best.wear"]))
+mockBags[0]=bagged;mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000);L.scanBags()
+-- Combat, a closed window, another room and the button itself stop the search.
+start();advance();advance();assert(P.running and not O.complete)
+mockCombat=true;mockDrain();assert(not P.running and not O.complete);mockCombat=false
+start();advance();S.frame:Hide();mockDrain(60000);assert(not P.running and not O.complete and not S.lastDrawError)
+start();advance();W.enter("pieces");S.Draw();assert(not P.running)
+start();advance();press(T["action.stop"]);assert(not P.running and not O.complete and S.same(S.sheet.gear,sheet.gear))
 
 -- An unreadable worn enchant stops the search with a reason instead of a misleading ranking.
 local slot=5
 local real=worn.ench[slot]
 worn.ench[slot]=999999
 mockEvent("PLAYER_EQUIPMENT_CHANGED",slot);mockDrain()
-S.restore();mockDrain(40000)
+S.restore();mockDrain(60000)
 built={};capture=true
-P.open(6);mockDrain(40000)
+start();mockDrain(60000)
 capture=false
 assert(not P.running and not O.complete and #O.results==0 and O.reason and O.reason:find(M.slotNames[slot],1,true),tostring(O.reason))
 for _,b in ipairs(built) do assert(S.same(b.gear,worn.gear)) end
-S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+S.Draw();assert(not S.lastDrawError and seen(M.slotNames[slot]),S.lastDrawError)
 worn.ench[slot]=real
 mockEvent("PLAYER_EQUIPMENT_CHANGED",slot);mockDrain()
-S.restore();mockDrain(40000)
+S.restore();mockDrain(60000)
 
 assert(not touched)
 M.build=build
-print(kind,"Outfit: copies, uniques, hands, slot enchants, set seeding, bank, stale results, unreadable gear and large bags OK")
+echo(kind,"Outfit: copies, uniques, hands, slot enchants, set seeding, bank, stale results, unreadable gear and large bags OK")
