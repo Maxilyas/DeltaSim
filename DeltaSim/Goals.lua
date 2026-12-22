@@ -410,6 +410,48 @@ local function measure(work,row,n,slots)
  row.failed=not row.value or nil
  work.memory.values[row.key]=row.values
 end
+-- Every piece of a place worn together. Two of them can ask for the same hand or break a set: their
+-- gains do not add up, so this outfit is simulated as a whole.
+local function bundleKey(p)
+ local ids={p.key}
+ for _,row in ipairs(p.pieces) do ids[#ids+1]=row.key end
+ return table.concat(ids,"/")
+end
+-- The finished answer for a place: {delta,margin,n,count,left}. left counts the pieces that found no room.
+function G.together(p)
+ local list=not G.facts and G.work and G.work.memory and G.work.memory.bundles
+ return list and list[bundleKey(p)] or nil
+end
+local function bundle(work,p)
+ local z,count,left=work.base,0,0
+ for _,row in ipairs(p.pieces) do
+  local done
+  for _,slot in ipairs({row.value.slot,unpack(row.item.slots)}) do
+   if not done and z.gear[slot]==work.base.gear[slot] then
+    local trial=L.trial(z,row.item,slot)
+    if trial then z,done=trial,true end
+   end
+  end
+  if done then count=count+1 else left=left+1 end
+ end
+ local value=false
+ local built=M.build(z,DeltaSimDB)
+ if count>1 and not built.error then
+  local res=run({work.ref,built},G.firm)
+  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,G.firm)
+  value={n=G.firm,delta=delta,margin=margin,base=res[1].dps,count=count,left=left}
+ end
+ work.memory.bundles=work.memory.bundles or {}
+ work.memory.bundles[bundleKey(p)]=value
+end
+-- The place on screen, else the advice, once its own pieces have their numbers.
+local function gather(work)
+ if G.facts or S.ep then return end
+ local p=G.look and G.look.place and G.place(G.look.place) or G.ready and G.recommended and G.place(G.recommended)
+ if not p or p.rough or #p.pieces<2 or (work.memory.bundles or {})[bundleKey(p)]~=nil then return end
+ for _,row in ipairs(p.pieces) do if open(row.value) then return end end
+ return p
+end
 -- About nine minutes of fighting for each piece, whatever the length of a fight.
 local function quick() return math.max(8,math.min(24,math.floor(540/math.max(10,DeltaSimDB.duration)+.5))) end
 -- Slots tried in the first pass. Once one ring shows which finger holds the weaker one, only that one.
@@ -587,8 +629,10 @@ local function analyse(work)
   G.done=done
   local row,n,slots
   if G.facts or S.ep then G.ready=true else row,n,slots=todo(work) end
-  if not row then return end
-  measure(work,row,n,slots)
+  local place=gather(work)
+  if place then bundle(work,place)
+  elseif not row then return
+  else measure(work,row,n,slots) end
   if clock()>=G.deadline then coroutine.yield() end
  end
 end

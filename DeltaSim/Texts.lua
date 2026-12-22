@@ -503,6 +503,8 @@ local T={
 ["tab.work"]="Atelier",
 ["page.work"]="Atelier",
 ["work.slotTip"]="Clique pour choisir ce que tu mets ici.",
+["goal.together"]="Tout porté : %s DPS",["goal.togetherTip"]="Ces %d pièces portées ensemble, à %s près. Leurs gains ne s’additionnent pas toujours.",
+["goal.left"]="%d pièce de plus ne trouve pas de place.",["goal.lefts"]="%d pièces de plus ne trouvent pas de place.",
 ["goal.here"]="%d pièce pour toi ici : %s",["goal.heres"]="%d pièces pour toi ici, la meilleure : %s",
 ["tip.because"]="Surtout : %s",["tip.least"]="Au moins : un effet de la pièce n’est pas compté",
 ["tip.percent"]="%s %% de tes dégâts",["tip.common"]="Des deux côtés : %s",

@@ -100,6 +100,44 @@ end
 ''')
     print("Numbers: sixty fights behind each place, equal to the comparison of the same piece in a bag, quests first OK")
 
+def together():
+    """All the pieces of a place worn at once: one series of its own, exactly the fights of that outfit."""
+    vm=rogue()
+    vm.execute('''
+login();open()
+local first=G.place(G.recommended)
+local all=assert(G.together(first))
+assert(all.count+all.left==#first.pieces and all.n==60 and all.margin>0)
+-- The same outfit built by hand gives the same number.
+local z=S.sheet
+local worn,sum={},0
+for _,row in ipairs(first.pieces) do
+ sum=sum+row.value.delta
+ for _,slot in ipairs({row.value.slot,unpack(row.item.slots)}) do
+  if not worn[row] and z.gear[slot]==S.sheet.gear[slot] then local t=L.trial(z,row.item,slot);if t then z,worn[row]=t,true end end
+ end
+end
+local n=0;for slot,id in pairs(z.gear) do if id~=S.sheet.gear[slot] then n=n+1 end end
+assert(n==all.count,n.." "..all.count)
+local a,b=M.build(S.sheet,DeltaSimDB),M.build(z,DeltaSimDB)
+local got;S.runSeries({a,b},60,nil,nil,function(res) got=res end);mockDrain(60000)
+local delta,margin=S.pairedDiff(got[1].samples,got[2].samples,60)
+assert(delta==all.delta and margin==all.margin,delta.." "..all.delta)
+-- Gains do not add up: the page shows the measure, never the sum.
+assert(math.abs(sum-all.delta)>.5)
+E.navigate(2);S.Draw()
+local v=S.essentialModel().map.selected
+assert(v.together and v.together.count==all.count and v.together.amount==G.amount(all))
+-- The place looked at comes first, and a place with one piece has no such number.
+local other;for _,p in ipairs(G.shown) do if p.key~=first.key and #p.pieces>2 then other=p;break end end
+assert(not G.together(other));E.pickPlace(other.key);S.Draw();search();assert(G.together(G.place(other.key)))
+for _,p in ipairs(G.places) do if #p.pieces==1 then E.pickPlace(p.key);S.Draw();search();assert(not G.together(G.place(p.key)));break end end
+-- Asking again costs nothing.
+local calls=engineCalls;G.sign=nil;G.quiet=nil;G.wake();search();assert(G.together(G.place(other.key)) and engineCalls==calls)
+''')
+    low=rogue();low.execute('''function UnitLevel() return 27 end login();open();for _,p in ipairs(G.places) do assert(not G.together(p)) end''')
+    print("Together: one series for the whole outfit of a place, the same as by hand, never a sum OK")
+
 def reach():
     vm=rogue()
     vm.execute('''
@@ -296,7 +334,7 @@ for _,c in ipairs(S.layout()) do if c.k=="label" then assert(not c.text:find("%d
 ''')
         print(token,level,"goals: pieces within reach, dungeons by level, no fight and no DPS OK")
 
-PARTS=("kills","numbers","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling")
+PARTS=("kills","numbers","together","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

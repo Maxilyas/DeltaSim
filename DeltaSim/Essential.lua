@@ -503,6 +503,8 @@ local function map(v,env)
  local pick=m.selected
  if pick then
   pick.why=reasons(pick.p)
+  local all=G.together(pick.p)
+  pick.together=all and all.delta>all.margin and {amount=G.amount(all),margin=all.margin,count=all.count,left=all.left} or nil
   pick.pieces={}
   for j,row in ipairs(pick.p.pieces) do
    local o=piece(row,row.value,pick.p,env)

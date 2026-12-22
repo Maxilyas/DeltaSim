@@ -555,7 +555,12 @@ local function chosen(ui,v,X,Y)
   return
  end
  local text,color=tag(p)
- F.text(ui,X+16,Y+8,250,18,text,color,12)
+ local all=p.together
+ F.text(ui,X+16,Y+8,all and 110 or 250,18,all and fit(text,12,108) or text,color,12)
+ if all then
+  F.text(ui,X+126,Y+8,160,18,T("goal.together",all.amount),tone.up,12)
+  ui.hit(X+124,Y+6,164,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
+ end
  F.text(ui,X+16,Y+25,262,26,fit(p.name,long(p.name,18)<=262 and 18 or 14,262),ink,long(p.name,18)<=262 and 18 or 14)
  F.text(ui,X+16,Y+52,262,54,lay(p.why or "",12,262,3),"E4DCCB",12,nil,3)
  for j=1,math.min(2,#p.pieces) do reward(ui,p.pieces[j],X+298,Y+(p.count>1 and 10 or 34)+(j-1)*48,350) end
