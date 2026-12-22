@@ -31,6 +31,8 @@ Avant le niveau 60, la recherche ne demande aucun combat : elle se fait à l’e
 
 ## La voie des talents
 
+![Les prochains points, dans l’ordre](media/voie-talents.jpg)
+
 Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur veut arriver : une spé connue, une tenue gardée, un code de WoWSims, ou une voie qu’il compose en cliquant sur les talents. Le choix est gardé pour ce personnage.
 
 - **Coche verte** : ce talent est au bon rang. **1, 2, 3** : les prochains talents. **Ambre** : des points qui mènent ailleurs.
