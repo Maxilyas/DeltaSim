@@ -81,9 +81,11 @@ frame.scripts.OnEnter(frame)
 local a,b=DeltaSimPreviewTooltip,DeltaSimWornTooltip
 assert(a.shown and b.shown and a.link==pick.link and b.slot==pick.focus.slot)
 frame.scripts.OnLeave(frame);assert(not a.shown and not b.shown)
-SlashCmdList.DELTASIM("expert");S.Draw();assert(seen("Préparation") and S.extent()==1032 and not S.lastDrawError)
+-- Every page and room takes the same place.
+local w,h=S.extent()
+for _,cmd in ipairs({"atelier","boss","combat","reglages","sacs"}) do SlashCmdList.DELTASIM(cmd);S.stop();local a,b=S.extent();assert(a==w and b==h and S.frame.scale<.8 and not S.lastDrawError,cmd) end
 ''')
-    print("Small screen: 820x560, native tooltips of both pieces, return to the nine tabs OK")
+    print("Small screen: 820x560, native tooltips of both pieces, same size on every page OK")
 
 if __name__=="__main__":
     import parallel
