@@ -89,7 +89,7 @@ La ligne du milieu est la comparaison juste : la même règle des deux côtés. 
 
 ## Le nombre d’un gagnant
 
-La meilleure pièce parmi quarante a souvent eu de la chance pendant les combats qui l’ont choisie. Relire ces combats la flatte. Son nombre vient donc de combats nouveaux (`S.makeSeries(…, fresh)`), pour les Objectifs, la tenue idéale et les finalistes des tenues.
+La meilleure pièce parmi quarante a souvent eu de la chance pendant les combats qui l’ont choisie. Relire ces combats la flatte. Son nombre vient donc de combats nouveaux (`S.makeSeries(…, fresh)`), pour les Objectifs, la tenue idéale, les finalistes des tenues, [les talents](ATELIER.md#mes-meilleurs-talents) et les habitudes.
 
 | | Avant : choix sur 12 combats | | Après : choix sur 6 combats | |
 | --- | ---: | ---: | ---: | ---: |
