@@ -309,7 +309,8 @@ goal={place="Temple d’Atal’Hakkar",note="Dans tes quêtes",lines={
  {text="Capuche de la Moisson",where="Jammal’an le prophète",amount="+4",tone="same"},
  {text="Anneau d’Atal’alarion",done=true}}}
 asked=0
-DeltaSim.goals={tracked=function() asked=asked+1;return goal end}
+DeltaSim.goals=DeltaSim.goals or {}
+function DeltaSim.goals.tracked() asked=asked+1;return goal end
 -- Places on a screen of 1365 by 768, as the client gives them, for the frames of DeltaSim.
 function UIParent:GetWidth() return 1365 end
 function UIParent:GetHeight() return 768 end
@@ -361,8 +362,10 @@ def tracker():
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
 local S=DeltaSim
 assert(not S.trackerFrame and not S.tracker.lastError);S.tracker.draw();S.tracker.set(false);S.tracker.set(true);assert(not S.trackerFrame)
-S.goals={};S.tracker.draw();S.goals={tracked=function() return nil end};S.tracker.draw();assert(not S.trackerFrame)
+local module=S.goals
+S.goals=nil;S.tracker.draw();S.goals={};S.tracker.draw();S.goals={tracked=function() return nil end};S.tracker.draw();assert(not S.trackerFrame)
 S.goals={tracked=function() error("broken") end};S.tracker.draw();assert(not S.trackerFrame and tostring(S.tracker.lastError):find("broken"))
+S.goals=module
 """+GOAL+"""
 S.tracker.draw();assert(up())
 local f=S.trackerFrame
@@ -434,11 +437,11 @@ def tracker_reads():
     vm=session()
     vm.execute(LOGIN+GOAL+"""
 local S,V=DeltaSim,DeltaSimDB
-S.goals={tracked=function()
+function S.goals.tracked()
  if not S.live then return end
  local mine={};for _,v in ipairs(S.loot.bags) do mine[v.id]=true end
  return {place="Cœur du Magma",lines={{text="Quick Strike Ring",amount="+14",tone="up",done=mine[18821]},{text="Eskhandar’s Pelt",amount="+5",tone="up",done=mine[18204]}}}
-end}
+end
 mockBags={[0]={mockItem(8250)},[1]={}}
 -- At login the text comes back by itself, once the character is read.
 mockEvent("PLAYER_ENTERING_WORLD");assert(not up() and not S.live)
@@ -457,7 +460,7 @@ mockBags[0][3]=mockItem(17068);mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000);
     vm.execute(LOGIN+GOAL+"""
 local S=DeltaSim
 DeltaSimDB.lootAuto=false
-S.goals={tracked=function() return S.live and goal end}
+function S.goals.tracked() return S.live and goal or nil end
 mockEvent("PLAYER_ENTERING_WORLD");S.read();assert(up())
 """)
     print("Tracker after a login and after a loot, from what DeltaSim reads; a broken goal stops nothing OK")
