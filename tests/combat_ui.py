@@ -38,8 +38,7 @@ assert(not S.lastDrawError,S.lastDrawError)
     for word in ("sacs","objectifs","combat","bilan","atelier","talents","modeles","preparation","boss","tenues","reglages"):
         vm.execute('SlashCmdList.DELTASIM("%s");DeltaSim.stop();for i=1,60 do advance() end'%word)
         for cmd in display.checked_layout(vm,word):
-            # The explanation of Agility names every class it serves.
-            text=((cmd.text or '')+' '+(cmd.tip or '')).replace('Pour un Voleur ou un Chasseur, plus forts aussi.','')
+            text=(cmd.text or '')+' '+(cmd.tip or '')
             for needle in ('poison','Voleur','Éviscération','Sinister Strike','Assassinat'):
                 assert needle not in text,(token,word,text)
         if ui.FONTS:workshop.picture(vm,"%s-%s"%(token.lower(),word))

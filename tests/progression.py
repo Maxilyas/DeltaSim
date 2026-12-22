@@ -387,8 +387,7 @@ function screen()
 end
 function shows(text) return screen():find("\\n"..text.."\\n",1,true)~=nil end
 function honest()
- -- One sentence announces the simulated fights of level 60. Nothing else may speak of any.
- local all=screen():gsub((DeltaSim.texts["bar.facts"]:gsub("%p","%%%0")),"")
+ local all=screen()
  for _,word in ipairs({"\\n—\\n","Calcul partiel","Gain probable","Niveau 60 requis.","±"," EP\\n","combats"}) do assert(not all:find(word,1,true),word.." in "..all) end
  assert(not all:find("%d DPS"),all)
 end
