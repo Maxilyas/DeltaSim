@@ -369,4 +369,4 @@ Le joueur a filmé deux minutes de la 0.26.0 : Voleur de niveau 60, client en an
 - **Le DPS de la tenue** sous le niveau, sur la fiche du personnage.
 - **Des images** pour les raids, les donjons, les cibles et les étapes de la carte : quarante-six icônes du jeu, vérifiées dans ses données.
 - **La visite** ne couvre plus ce qu’elle montre, et ne coupe plus de texte.
-
+- **La meilleure tenue** disait « déjà parmi les meilleures » à côté d’un gain de +82 DPS, quand une pièce avait un effet non compté. Elle dit maintenant quoi changer, avec le signe « à vérifier ».
