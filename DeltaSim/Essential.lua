@@ -400,7 +400,8 @@ local function origin(src)
  if kind==7 then return T("from.pvp") end
  -- A weak place kept from another level can hold a piece that this one does not look for.
  if kind==9 then return I.sources[9] end
- return T("from.reputation",I.who(src))
+ local who=I.who(src)
+ return who==I.sources[8] and who or T("from.reputation",who)
 end
 E.origin=origin
 local function verdictOf(row,value,env)

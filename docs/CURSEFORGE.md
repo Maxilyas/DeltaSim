@@ -7,9 +7,9 @@
 | Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
-| Archive | `DeltaSim-0.24.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.25.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.24.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.25.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -17,7 +17,7 @@ Is this item an upgrade? Compare gear and loot in WoW Forever, from your first d
 
 ## Description
 
-**Is this drop an upgrade?** DeltaSim answers on the item tooltip for your Rogue, Hunter or Paladin, without leaving the game. The interface is in French.
+**Is this drop an upgrade?** DeltaSim answers on the item tooltip for your Rogue, Hunter or Paladin, without leaving the game. The interface is in English or in French.
 
 - **Any item, right where you see it.** Better, worse or too close to call. At level 60, the DPS gain comes from full fights simulated inside the game, with its margin of error and the abilities behind it.
 - **From level 1.** Before level 60, the stats of both pieces are compared. No DPS is claimed, because the reference simulator only covers level 60. From level 50, a piece worth keeping for 60 says so.
@@ -45,6 +45,10 @@ Type **`/dsim`** out of combat, or use the addon menu beside the minimap. Everyt
 Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. Tout est calculé sur ton ordinateur. DeltaSim ne modifie jamais ton personnage.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
+
+## Changelog · 0.25.0
+
+- The whole interface in English. It follows the language of the game, and the settings can change it.
 
 ## Changelog · 0.24.0
 

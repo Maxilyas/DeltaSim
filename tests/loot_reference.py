@@ -3,7 +3,9 @@ import json,sys
 from pathlib import Path
 import ui
 
-g=ui.g
+# A level 60 Rogue with the window open, as in the suites.
+g=ui.bind(ui.client()).globals()
+ui.l.execute("initMock()")
 g.checkOffhand="--offhand" in sys.argv
 ui.l.execute("""
 local S,L=DeltaSim,DeltaSim.loot

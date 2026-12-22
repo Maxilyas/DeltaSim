@@ -37,7 +37,7 @@ Depuis la racine du projet, avec Python et les dépendances `lupa` et `Pillow`.
 ```sh
 python tools/suites.py                             # toutes les suites, sur les fichiers de travail
 python tools/suites.py dock rolls                  # seulement celles-ci
-python tools/suites.py --zip DeltaSim-0.24.0.zip   # sur une archive, comme tools/package.py
+python tools/suites.py --zip DeltaSim-0.25.0.zip   # sur une archive, comme tools/package.py
 ```
 
 - `tests/engine.py --class ROGUE` (ou `HUNTER`, `PALADIN`) contrôle le moteur : qualité et indépendance des suites de tirages, empreintes de `tests/engine_prints.json`, reprise d’une série, fausses annonces, vitesse et mémoire. `--plain` compare 500 profils tirés au sort à la version simple du moteur, au dernier chiffre. Il lui faut l’historique Git. `--margins` imprime les marges selon le nombre de combats. Les profils sont dans `tests/engine_cases.lua`. Voir [docs/MOTEUR.md](../docs/MOTEUR.md).

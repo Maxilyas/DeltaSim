@@ -1,4 +1,4 @@
-# DeltaSim 0.24.0 • Guide de jeu
+# DeltaSim 0.25.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
