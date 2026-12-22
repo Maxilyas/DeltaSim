@@ -87,8 +87,10 @@ end
 local function attempt(p) sheet=S.snapshot;tried=p and {profile=p,n=DeltaSimDB.iterations,seed=S.seed} end
 -- Another background search (Goals.lua, Bench.lua) stopped in the middle of a fight.
 local function held(other) return other and other.holding end
+-- Escape and combat hide the window without leaving the page. The next drawing wakes the worker.
+local function hidden() return S.frame and not S.frame:IsShown() end
 local function tick()
- if combat() then job=nil;rest();return end
+ if combat() or hidden() then job=nil;rest();return end
  if S.busy or S.planner.running or held(S.goals) or held(S.bench) then
   job=nil
   if S.busy and not S.comparing and sheet~=S.snapshot then attempt(ready()) end

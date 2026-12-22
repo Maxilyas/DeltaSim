@@ -212,12 +212,16 @@ local function stopped(n) local at=mine;frames(n or 200);assert(mine==at,"still 
 local function finish() mockDrain(400000);assert(done() and not F.lastError,F.lastError) end
 DeltaSimDB.budget=3
 F.open();inside()
--- The player fights: nothing runs, then the work starts again.
-mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");stopped()
+-- The player fights: nothing runs, even while the window is still on screen. Then the work starts again.
+mockCombat=true;stopped();assert(S.frame:IsShown());mockEvent("PLAYER_REGEN_DISABLED");stopped()
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");S.open();finish()
 -- The page is left, then shown again.
 again();inside();F.close();stopped()
 F.open();finish()
+-- The window is hidden without leaving the page. Nothing runs behind it, not even after a fight.
+again();inside();S.frame:Hide();stopped()
+S.changed();mockEvent("PLAYER_REGEN_ENABLED");stopped();assert(not S.busy and not S.results)
+S.open();finish()
 -- A series that starts and ends between two frames leaves nothing running, but it drew numbers.
 again();inside()
 local ok,short=S.makeSeries({S.profile()},2)(1e9)
