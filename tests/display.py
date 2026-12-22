@@ -246,11 +246,20 @@ def old_save(name,change=""):
 local S=DeltaSim
 local old,new=fixture.relog,report
 assert(notices()==1 and S.essentialModel().page==1 and seen("Ton équipement"),notices())
-assert(new.dps==old.dps and new.samples==old.samples,new.dps.." vs "..old.dps)
--- The comparisons of the bags are those of the old version, to the last bit.
+-- The same fights with another draw: since 0.24 the engine does not deal chance in the same order. What the old
+-- version found stays within the noise of both.
+local spread=S.results.stdev*math.sqrt(1/new.samples+1/old.samples)
+assert(new.samples==old.samples and math.abs(new.dps-old.dps)<3.5*spread,new.dps.." vs "..old.dps)
 local n=0
-for key,rows in pairs(old.rows) do local d=difference(rows,new.rows[key],key);assert(not d,d);n=n+1 end
-assert(n==3)
+for key,rows in pairs(old.rows) do
+ local found=assert(new.rows[key],key)
+ assert(#found==#rows,key)
+ for j,was in ipairs(rows) do
+  local slot,delta,margin=unpack(found[j])
+  assert(slot==was[1] and math.abs(delta-was[2])<=1.5*(margin+was[3]),key.." "..slot..": "..delta.." instead of "..was[2]);n=n+1
+ end
+end
+assert(n>=5,n)
 local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
 for _,k in ipairs({"sheet","saved","wishes","reviews","imported","talentString","poisonMH","poisonOH","showUnreleased","ignored"}) do
  local d=difference(state[k] or false,was[k] or false,k);assert(not d,d)
@@ -389,15 +398,23 @@ for _,item in ipairs(L.bags) do
   -- alone: the workshop tries the piece without it.
   assert(q and ((r.delta~=nil)==(not q.error) or r.cause=="enchant" and q.value),item.name.." "..slot)
   if r.delta and not q.value.same then
-   if not S.ep and r.samples~=q.value.n then L.calculate(item,q.value.n);mockFinish();r=row() end
-   assert(near(r.delta,q.value.delta) and near(r.value,q.value.dps) and r.samples==(not S.ep and q.value.n or nil),item.name)
-   -- Two places share one margin: the comparison of the bags is the wider of the two.
-   if not S.ep then assert(near(r.margin,q.value.margin*(#item.slots>1 and 2.242/1.96 or 1))) end
-   -- The list of pieces and the tooltip say that number too.
+   -- The list of pieces and the tooltip say the number of the bags.
    E.open(item);local pick=S.essentialModel().selected
    assert(pick.item==item);for _,one in ipairs(pick.rows) do if one.slot==slot then assert(one.delta==r.delta and one.margin==r.margin) end end
    DeltaSimDB.detailed=true;GameTooltip:hover(item.link);local body=GameTooltip:body();GameTooltip:Hide();DeltaSimDB.detailed=nil
    assert(r.status=="equal" or body:find(V.amount(r),1,true),V.amount(r).." not in "..body)
+   -- The workshop stops earlier when a few fights settle it. After as many fights, it is the same number.
+   local n=r.samples
+   if not S.ep and n~=q.value.n then L.calculate(item,q.value.n);mockFinish();r=row() end
+   assert(near(r.delta,q.value.delta) and near(r.value,q.value.dps) and r.samples==(not S.ep and q.value.n or nil),item.name)
+   -- The bags choose between two places and widen their margin, a list of one place does not.
+   if not S.ep then
+    local _,jobs=L.plan(item)
+    local job;for _,one in ipairs(item.result.rows) do if one.slot==slot then job=jobs[one.index] end end
+    local a,b=DeltaSimEngine.Run(jobs[1],r.samples,S.seed).samples,DeltaSimEngine.Run(job,r.samples,S.seed).samples
+    assert(near(q.value.margin,select(2,S.pairedDiff(a,b,r.samples))) and near(r.margin,select(2,S.pairedDiff(a,b,r.samples,#jobs-1))),item.name)
+    if n>r.samples then L.calculate(item,n);mockFinish() end
+   end
    checked=checked+1
   end
  end

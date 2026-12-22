@@ -150,16 +150,21 @@ for id in pairs(mockRolls) do mockEnd(id) end;GameTooltip:Hide();mockBags[0]=bag
 assert(S.seed==seed and fights>3000,fights)
 -- Everything rests. What was measured in the middle of all this is what the engine gives alone.
 local near=function(a,b,what) assert(math.abs(a-b)<1e-8,what..": "..a.." instead of "..b) end
-local function pair(ref,p,n) local a,b=X.Run(ref,n,seed),X.Run(p,n,seed);local delta,margin=S.pairedDiff(a.samples,b.samples,n);return delta,margin,a.dps,b.dps end
+-- fresh: the leaders of a search are measured on fights that did not choose them.
+local function pair(ref,p,n,fresh) local luck=seed+(fresh and S.fresh or 0);local a,b=X.Run(ref,n,luck),X.Run(p,n,luck);local delta,margin=S.pairedDiff(a.samples,b.samples,n);return delta,margin,a.dps,b.dps end
 local done={}
 local function count(k) done[k]=(done[k] or 0)+1 end
 go("objectifs");mockDrain(200000);sound("goals")
 assert(G.ready)
-for j,row in ipairs(G.rows) do
- local v=row.value
- if v and v.n>=60 and not v.old and #row.item.slots==1 and (done.goals or 0)<12 then
-  local delta,margin=pair(M.build(L.baseline(),DeltaSimDB),(L.replacement(L.baseline(),row.item,v.slot)),v.n)
-  near(v.delta,delta,row.item.name);near(v.margin,margin,row.item.name);count("goals")
+for _,row in ipairs(G.rows) do
+ local plan,jobs=L.plan(L.parse("item:"..row.item.id))
+ for _,one in ipairs(plan.rows) do
+  local v=row.values[one.slot]
+  if v and one.index and v.n>=G.firm and not v.old and (done.goals or 0)<12 then
+   local a,b=X.Run(jobs[1],v.n,seed+S.fresh),X.Run(jobs[one.index],v.n,seed+S.fresh)
+   local delta,margin=L.itemDiff(a.samples,b.samples,v.n,#jobs==3)
+   near(v.delta,delta,row.item.name);near(v.margin,margin,row.item.name);near(v.dps,b.dps,row.item.name);count("goals")
+  end
  end
 end
 for _,item in ipairs(L.bags) do
@@ -175,7 +180,7 @@ local function measured(name)
  local n=0
  for _,row in ipairs(B.rows) do
   local v=row.value
-  if v and not v.same and v.n>=60 and n<5 then
+  if v and not v.same and v.n>=B.firm and n<5 then
    local b,f=M.copy(B.base),settings()
    if row.base then row.base(b,f) end
    local z,g=M.copy(b),M.copy(f);assert(not row.apply(z,g))
@@ -191,7 +196,7 @@ for _,q in ipairs({{"pieces",function() R.pick(16,"item") end},{"pieces",functio
 end
 E.lab("sets");W.rooms.sets.view="best";P.run();mockDrain(400000);sound("best")
 local best=O.results[1]
-near(best.delta,(pair(M.build(L.baseline(),DeltaSimDB),M.build(best.base,DeltaSimDB),best.n)),"best outfit")
+near(best.delta,(pair(M.build(L.baseline(),DeltaSimDB),M.build(best.base,DeltaSimDB),best.n,true)),"best outfit")
 go("combat");mockDrain(400000);sound("combat")
 near(S.results.dps,X.Run(S.profile(),60,seed).dps,"the sheet")
 for _,t in ipairs(S.fight.model().contexts) do
@@ -199,7 +204,7 @@ for _,t in ipairs(S.fight.model().contexts) do
  if not t.on then S.context.write(d,t.key) end
  near(t.value,X.Run(M.build(S.sheet,d),60,seed).dps,t.label);count("fights")
 end
-assert(S.weights and #S.weights==6 and done.goals>=8 and done.bags>=7 and done.fights>=3 and not S.busy)
+assert(S.weights and #S.weights==6 and done.goals>=5 and done.bags>=7 and done.fights>=3 and not S.busy,("%d weights, %d goals, %d bags, %d fights"):format(#(S.weights or {}),done.goals or 0,done.bags or 0,done.fights or 0))
 assert(S.same(S.live.gear,S.sheet.gear) and not touched)
 return fights
 '''

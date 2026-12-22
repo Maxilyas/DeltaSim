@@ -42,9 +42,14 @@ local function check(item,slots)
   assert(r and r.n==v.n and r.best and #r.rows==#slots)
   local row;for _,z in ipairs(r.rows) do if z.slot==slot then row=z end end
   assert(row and row.index and row.ench==b.ench[slot])
-  -- Two places share one 95 %: the loot widens its margin, a list of one place does not.
-  close(v.base,r.dps);close(v.dps,row.dps);close(v.delta,row.delta);close(v.margin*(#slots>1 and 2.242/1.96 or 1),row.margin)
+  close(v.base,r.dps);close(v.dps,row.dps);close(v.delta,row.delta)
+  -- The same fights. The loot chooses between two places and widens its margin, a list of one place does not.
+  local _,jobs=L.plan(item)
+  local one,two=DeltaSimEngine.Run(jobs[1],r.n,S.seed).samples,DeltaSimEngine.Run(jobs[row.index],r.n,S.seed).samples
+  close(v.margin,select(2,S.pairedDiff(one,two,r.n,1)));close(row.margin,select(2,S.pairedDiff(one,two,r.n,#slots)))
  end
+ -- The longest series is the one that stays.
+ r=S.auto.cached(item.key);item.result=r
  return r
 end
 local trial=M.copy(S.sheet)

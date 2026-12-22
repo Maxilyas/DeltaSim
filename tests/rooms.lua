@@ -64,9 +64,9 @@ e,f=look(15,849)
 assert(e.value and (e.value.same or e.value.n>=B.firm));R.query="";R.pick(15,"enchant");S.Draw();settle()
 local checked=0
 for _,q in ipairs(R.rows) do
- if q.value and not q.value.same and q.value.n==60 and checked<3 then
-  local z=M.copy(S.sheet);z.ench[15]=q.enchant and q.enchant.id
-  local one,two=E.Run(M.build(S.sheet,DeltaSimDB),60,S.seed),E.Run(M.build(z,DeltaSimDB),60,S.seed)
+ if q.value and not q.value.same and q.value.n>=B.firm and checked<3 then
+  local z,n=M.copy(S.sheet),q.value.n;z.ench[15]=q.enchant and q.enchant.id
+  local one,two=E.Run(M.build(S.sheet,DeltaSimDB),n,S.seed),E.Run(M.build(z,DeltaSimDB),n,S.seed)
   local delta,margin=S.pairedDiff(one.samples,two.samples)
   assert(math.abs(delta-q.value.delta)<1e-9 and math.abs(margin-q.value.margin)<1e-9);checked=checked+1
  end
