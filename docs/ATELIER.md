@@ -14,6 +14,10 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 
 ## Cinq salles
 
+![Ce que chaque point de talent rapporte](media/atelier-talents.jpg)
+
+![Ce que le groupe et les sacs apportent](media/atelier-preparation.jpg)
+
 | Salle | Contenu |
 | --- | --- |
 | Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid, mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |

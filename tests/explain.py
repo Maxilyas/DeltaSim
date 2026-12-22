@@ -68,6 +68,10 @@ local function has(t) assert(text:find(t,1,true),t.."\\n"..text) end
 has("D’où vient ce chiffre ?");has(v.samples.." combats complets");has(S.context.label(S.context.current(),true))
 has((string.format("%+.0f",v.delta-v.margin)));has((string.format("%.2f",DeltaSimProof.ROGUE.gap):gsub("%.",",")).." %")
 local seen;for _,c in ipairs(S.layout()) do seen=seen or c.k=="hit" and c.tip==text end;assert(seen,"the question mark carries it")
+-- What the group and the bags bring is counted in words.
+S.sheet.buffs,S.sheet.consumes={battleShout=true},{};has=function(t) local text=V.origin(v);assert(text:find(t,1,true),t.."\\n"..text) end
+has("Ta préparation compte aussi : 1 amélioration de groupe, aucun consommable.")
+S.sheet.buffs={};has("Sans amélioration de groupe ni consommable.")
 ''')
     low=display.session(first=True,level=27)
     low.execute(display.ROGUE_LOGIN+'''

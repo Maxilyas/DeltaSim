@@ -329,7 +329,10 @@ Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a cho
 - **Moteur.** Une source de hasard par type de jet : les deux tenues comparées ont la même chance. À précision égale, il faut 7 à 17 fois moins de combats, et chacun se calcule environ deux fois plus vite. [Mesures](docs/MOTEUR.md).
 - **Lieux du combat.** Trente-quatre objets valent plus en forêt, dans la neige ou de nuit. Les règles de WoWSims sont reprises, et vérifiées sur 233 fiches.
 - **Chaque nombre s’explique.** Techniques qui portent l’écart, « au moins » quand un effet n’est pas compté, et un « ? » qui dit d’où vient le nombre.
+- **Tout ensemble.** Quand plusieurs pièces sont mieux, un bouton cherche la meilleure tenue parmi ce que le joueur possède : des gains mesurés un par un ne s’additionnent pas toujours.
+- **Relecture contre le code du jeu.** Treize défauts trouvés et corrigés avant livraison. Les plus graves : une ouverture qui aurait bloqué la barre de vie du joueur, une erreur à chaque quête rendue, un clic qui pouvait essayer une autre pièce que celle visée. `tests/client_api.py` refuse maintenant tout nom, événement ou méthode que le client n’a pas.
+- **Relecture par deux joueurs imaginés**, un débutant et un raideur. Un seul nom par chose, une unité près de chaque nombre, techniques et ensembles en français, et un signe pour chaque sorte de réserve.
 - **Données retirées.** Les quantités de composants relevées dans un autre addon ne sont plus dans DeltaSim. Le jeu les donne.
-- **Accès.** Menu d’addons de la mini-carte, raccourci clavier, visite de cinq étapes, noms d’objets et de quêtes dans la langue du jeu, table publique pour d’autres addons.
+- **Accès.** Menu d’addons de la mini-carte, raccourci clavier, visite de cinq étapes, noms d’objets, de quêtes, de boss et de factions dans la langue du jeu, table publique pour d’autres addons.
 
 Hors jeu seulement : aucune de ces nouveautés n’a encore été vue dans le client.

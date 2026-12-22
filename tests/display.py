@@ -459,7 +459,7 @@ end
 -- The character wears the answer: an arrow where something better is owned, a question where it is close.
 for _,slot in ipairs(M.slots) do
  local m=v.marks[slot]
- assert((m.mark=="up")==(v.hold.better[slot]~=nil) and m.fn and not m.lit and not m.dim and not m.selected,slot)
+ assert((m.mark=="up")==(v.hold.better[slot]~=nil) and (m.mark==nil or m.mark=="up" or m.mark=="same" or m.mark=="check") and m.fn and not m.lit and not m.dim and not m.selected,slot)
 end
 -- Gains first, both hands kept, and a try on the simulated sheet only.
 local last=1

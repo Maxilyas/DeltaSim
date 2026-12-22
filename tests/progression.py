@@ -399,6 +399,12 @@ honest()
 assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il calculera ton DPS."))
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
+-- An amber sign on a slot of the character says which kind: never the dots of an answer that is not there.
+local amber={same=true,check=true,mixed=true}
+for _,slot in ipairs(DeltaSimProfiles.slots) do
+ local m,open=v.marks[slot].mark,v.hold.open[slot]
+ assert(m==(v.hold.better[slot] and "up" or open) and (not open or amber[open]),slot.." "..tostring(m))
+end
 -- Every item shows the reading of its tooltip, or the level it asks for.
 for _,e in ipairs(v.items) do
  local r=e.focus

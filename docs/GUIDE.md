@@ -14,6 +14,8 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 
 ## Sans ouvrir la fenêtre
 
+![L’infobulle d’un objet](media/infobulles.png)
+
 | Où | Ce que DeltaSim ajoute |
 | --- | --- |
 | Au survol d’un objet | « Mieux que ta hache », le gain et sa marge. **Maj** montre l’enchantement utilisé, les bonus d’ensemble et les limites |
@@ -48,6 +50,8 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ## Avant le niveau 60
 
+![Un Voleur de niveau 27](media/niveau-27.jpg)
+
 DeltaSim compare les statistiques des deux pièces et ne donne pas de DPS : la référence de calcul ne couvre que le niveau 60.
 
 - Une pièce supérieure sur toutes les statistiques utiles est « mieux ». Sinon c’est un compromis, rangé en **Pour tuer** et **Pour tenir**.
@@ -62,6 +66,8 @@ Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnag
 
 ### Équipement
 
+![Tout ce qui peut aller sur les épaules](media/emplacement.jpg)
+
 Ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte. Clique sur un emplacement de ton personnage pour voir tout ce qui peut le remplacer : à droite le plus dur à obtenir, en haut le plus gros gain. L’emplacement marqué « à changer » est celui qui a le plus à gagner.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
@@ -75,6 +81,8 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 **Ma tenue idéale** cherche la meilleure tenue de ton personnage parmi tout ce qui existe. Garde-la comme but : la carte compte les pièces déjà obtenues.
 
 ### Combat
+
+![Le même personnage dans trois combats](media/combat.jpg)
 
 Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet.
 

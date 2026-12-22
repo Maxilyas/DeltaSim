@@ -237,10 +237,10 @@ end
 R.techniques=techniques
 local function recent(ui,F,T,X,Y,h)
  F.well(ui,X,Y,LEFT,h)
+ local function flip() S.state.noReview=not S.state.noReview or nil;serial=serial+1;pending=nil end
  F.text(ui,X+14,Y+8,LEFT-88,34,T("real.after"),F.ink,13,nil,2)
- F.switch(ui,X+LEFT-72,Y+6,not S.state.noReview,function()
-  S.state.noReview=not S.state.noReview or nil;serial=serial+1;pending=nil
- end,T("real.afterTip"))
+ F.switch(ui,X+LEFT-72,Y+6,not S.state.noReview,flip,T("real.afterTip"))
+ ui.hit(X+8,Y+6,LEFT-84,38,flip,T("real.afterTip"))
  local list=history()
  local chosen=current()
  if #list==0 then F.text(ui,X+18,Y+60,LEFT-36,80,T("real.empty"),F.dim,13,"CENTER",4) end

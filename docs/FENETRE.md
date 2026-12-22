@@ -24,7 +24,8 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 - **Chaque nombre s’explique.** « Surtout : … » nomme les techniques qui portent l’écart (`V.because`). « Au moins » signale un effet qui n’est pas compté et ne peut qu’ajouter (`L.limits`). Le petit « ? » dit d’où vient le nombre : combats, conditions, marge, écart avec WoWSims (`V.origin`, `Proof.lua`).
 - **Aucun DPS avant le niveau 60.** Les pages montrent alors des écarts de statistiques.
 - **Une page n’est jamais vide.** Sans pièce à comparer, elle nomme l’emplacement qui a le plus à gagner. Sans fiche complète, elle dit ce qui manque et mène à la correction.
-- **Les noms sont ceux du jeu.** `Names.lua` demande au client les objets et les quêtes affichés, une fois chacun, et redessine quand ils arrivent.
+- **Un signe par sorte de réserve.** `V.badge` choisit entre « = » (trop proche ou pareil), « ± » (compromis) et « ? » (un effet n’est pas compté). Le même dessin sert dans la fenêtre, sur les emplacements du jeu et dans les sacs.
+- **Les noms sont ceux du jeu.** `Names.lua` demande au client les objets, les quêtes, les créatures et les factions affichés, et redessine quand ils arrivent. Une créature inconnue du serveur garde son nom anglais après trois lectures.
 
 ## Dessiner une page
 
