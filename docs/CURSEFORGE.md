@@ -7,9 +7,9 @@
 | Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF anglais](media/en/deltasim.gif), [GIF français](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
-| Archive | `DeltaSim-0.25.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.26.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.25.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.26.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -47,6 +47,12 @@ Type **`/dsim`** out of combat, or use the addon menu beside the minimap. Everyt
 Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. Tout est calculé sur ton ordinateur. DeltaSim ne modifie jamais ton personnage.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les résultats sont des estimations vérifiées contre WoWSims. Les quelques effets qui ne sont pas comptés sont nommés sur les pièces concernées.
+
+## Changelog · 0.26.0
+
+- All nine classes, from level 1 to 60. Warrior, Mage, Warlock, Priest, Shaman and Druid get everything that needs no simulated fight: bags, loot, quest rewards, the card of each level, places to go, talent road. At level 60, WoWSims weights give points where they exist.
+- Your role decides which stats count: a Druid can be a cat, a bear, a moonkin or a healer. DeltaSim reads it from your talents, and you can change it.
+- Lighter: the addon loads about a third faster and needs less memory while loading.
 
 ## Changelog · 0.25.0
 
