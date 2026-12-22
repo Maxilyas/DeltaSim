@@ -140,6 +140,15 @@ model.scripts.OnMouseWheel(model,1);assert(model.zoom>0)
 model.scripts.OnMouseDown(model,"RightButton");assert(model.zoom==0)
 press(T["work.undo"]);assert(S.sheet.gear[16]==original)
 W.change(function(b) M.equip(b,16,requested) end);press(T["home.restore"]);assert(S.sheet.gear[16]==original and not W.trying())
+-- Three pieces of an outfit that the client did not know answer together: the character is dressed again once.
+ready=false;asked={}
+local drawn,draw=0,S.Draw
+W.change(function(b) M.equip(b,16,requested);b.gear[1],b.gear[5]=278488,280879 end);S.stop()
+assert(asked[requested] and asked[278488] and asked[280879] and model:IsShown())
+S.Draw=function() drawn=drawn+1;return draw() end
+ready=true;for id in pairs(asked) do mockEvent("ITEM_DATA_LOAD_RESULT",id,true) end
+S.bench.close();assert(drawn==0);advance();S.Draw=draw;assert(drawn==1,drawn)
+W.reset();mockDrain(60000)
 -- A potion has the tooltip of the game too.
 W.enter("prep");W.rooms.prep.part="drink";S.Draw()
 f=find(function(b)return b.itemID and DeltaSimCatalog.consumes[b.itemID] and not DeltaSimCatalog.items[b.itemID] end)

@@ -115,11 +115,13 @@ end
 local listener=CreateFrame("Frame")
 listener:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 listener:RegisterEvent("ITEM_DATA_LOAD_RESULT")
-listener:SetScript("OnEvent",function(_,_,id,ok)
+local function dressed(self) self:SetScript("OnUpdate",nil);S.Draw() end
+listener:SetScript("OnEvent",function(self,_,id,ok)
  if ok and waiting[id] and doll and doll:IsShown() then
   waiting[id]=nil
   doll.key=nil
-  if not S.drawing then S.Draw() end
+  -- The pieces of an outfit answer together: one drawing for all of them.
+  if not S.drawing then self:SetScript("OnUpdate",dressed) end
  end
  if ok and pending and pending.itemID==id and pending:IsShown() and pending:IsMouseOver() and
   (not C_Item or not C_Item.IsItemDataCachedByID or C_Item.IsItemDataCachedByID(id)) then tooltip(pending) end
