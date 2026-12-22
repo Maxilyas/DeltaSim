@@ -352,7 +352,7 @@ function K.attach()
  lost,opened=false,false
  asked=K.wanted()
  if not asked or broken or not S.frame or combat() then return false end
- -- The size answers for the place the window is about to take.
+ -- The size of the page answers for the place the window is about to take.
  active=true
  local ok,done=pcall(hang)
  if ok and done then S.frame.moved=nil;return true end
@@ -370,8 +370,8 @@ function K.place()
  K.detach()
  return false
 end
--- Called once the page is known. True when the window just took hold of the character window or let
--- go of it: the page has to be laid out again.
+-- Called at each drawing. True when the window just took hold of the character window or let go of
+-- it: the page has to be laid out again.
 function K.follow()
  local was=active
  if not K.wanted() then asked,lost=false,false;K.detach();watch(false)

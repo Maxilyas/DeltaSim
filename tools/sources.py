@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
 from check import runtime
 from source_rows import db,where,lua,zones
+from eol import write
 catalog=runtime().globals().DeltaSimCatalog
 items=set(catalog['items'].keys())
 out=['-- Source metadata from the WoWSims Forever revision used by Catalog.lua. See tools/sources.py.',
@@ -23,10 +24,9 @@ for enc in db['encounters']:
 out.append('bosses='+lua(bosses)+',')
 out.append('kind='+lua({k:z.get("instanceType",0) for k,z in zones.items() if z.get("instanceType") in [1,2]})+',')
 out.append('phases='+lua(sorted({i['phase'] for i in db['items'] if i['id'] in items}|{e.phase for e in catalog.enchants.values()}))+',')
-# Only numeric reagent quantities for applicable spell IDs. A formula is never a finished enchantment.
 from source_rows import recipe_costs
 valid={(e.id,e.apply) for e in catalog.enchants.values()}
-costs,phases=recipe_costs(valid,Path(sys.argv[1]) if len(sys.argv)>1 else None)
+costs,phases=recipe_costs(valid)
 out.extend(['costs='+lua(costs)+',','phase='+lua(phases),'}'])
-Path('DeltaSim/Sources.lua').write_text('\n'.join(out)+'\n',encoding='utf8')
-print(count,'items with sources,',len(costs),'enchant price recipes,',len(bosses),'named bosses')
+write('DeltaSim/Sources.lua','\n'.join(out)+'\n')
+print(count,'items with sources,',len(costs),'kits and scopes,',len(bosses),'named bosses')

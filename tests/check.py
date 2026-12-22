@@ -9,7 +9,7 @@ root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 def runtime():
     l=LuaRuntime(unpack_returned_tuples=True)
-    for f in ('Data','Items','Catalog','Presets','Character','Profiles','Rotation','Engine','Abilities','Extras'):
+    for f in ('Data','Items','Catalog','Areas','Presets','Character','Profiles','Rotation','Engine','Abilities','Extras'):
         path=root/'DeltaSim'/(f+'.lua')
         if path.exists():l.execute(path.read_text(encoding='utf8'),name=f)
     return l

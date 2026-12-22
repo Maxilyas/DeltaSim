@@ -95,16 +95,7 @@ function W.preview(gear,sets,slot,id)
  end
  return note
 end
--- The client knows the localized name once the item is in its cache. The catalog is in English.
-function W.name(id)
- if not id then return end
- if C_Item and C_Item.GetItemNameByID then
-  local ok,text=pcall(C_Item.GetItemNameByID,id)
-  if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
- end
- local i=db.items[id] or db.consumes[id]
- return i and i.name
-end
+W.name=S.names.of
 -- What a random suffix gives on this piece: its points depend on the piece.
 function W.suffix(i,s)
  if not i or not s then return "" end
@@ -144,6 +135,7 @@ local extraNames={flametongueTotem="Totem Langue de feu",battleShout2="Cri de gu
  natureResistanceTotem="Totem de résistance à la nature",greaterBlessingOfLight="Bénédiction de lumière",
  greaterBlessingOfWisdom="Bénédiction de sagesse",greaterBlessingOfSalvation="Bénédiction de salut",
  innervates="Innervation",manaSpringTotem="Totem Fontaine de mana",manaTideTotems="Totem de vague de mana",
+ atieshWarlock="Atiesh (démoniste)",atieshPriest="Atiesh (prêtre)",atieshDruid="Atiesh (druide)",headmastersCharge="Charge du directeur",
  powerInfusions="Infusion de puissance",prayerOfSpirit="Prière d’esprit",retributionAura="Aura de vindicte",
  shadowProtection="Protection contre l’ombre",stoneskinTotem="Totem de peau de pierre",thorns="Épines",trueshotAura="Aura de précision"}
 local listed,extras={},{}
@@ -158,7 +150,14 @@ for _,k in ipairs(extras) do
  local label=k:gsub("(%u)"," %1"):gsub("^%l",string.upper)
  W.buffs[#W.buffs+1]={k,extraNames[k] or label}
 end
-W.buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMight=25782,battleShout=6673,leaderOfThePack=17007,moonkinAura=24907,strengthOfEarthTotem=8075,graceOfAirTotem=8835,windfuryTotem=8512,powerWordFortitude=1243,furiousHowl=24604,arcaneIntellect=1459,flametongueTotem=8227,bloodPact=6307,devotionAura=465}
+W.buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMight=25782,battleShout=6673,leaderOfThePack=17007,moonkinAura=24907,strengthOfEarthTotem=8075,graceOfAirTotem=8835,windfuryTotem=8512,powerWordFortitude=1243,furiousHowl=24604,arcaneIntellect=1459,flametongueTotem=8227,bloodPact=6307,devotionAura=465,
+ battleShout2=6673,graceOfAirTotem2=8835,greaterBlessingOfMight2=25782,strengthOfEarthTotem2=8075,retributionAura=7294,greaterBlessingOfSalvation=25895,greaterBlessingOfLight=25890,
+ atieshMage=28142,atieshWarlock=28143,atieshPriest=28144,atieshDruid=28145,darkInspiration=1326168,admiralsHat=12022,aspectOfTheWild=20190,
+ campChair=1307229,campLodestone=1307254,campFishBowl=1307245,campSharpeningWheel=1307392,campEnchantedLute=1307234,campFirstAidKit=1307244,campIncenseCandle=1307251,campFactionBanner=1307239,campManaWell=1307259,
+ concentrationAura=19746,fireResistanceAura=19900,fireResistanceTotem=10538,frostResistanceAura=19898,frostResistanceTotem=10479,shadowResistanceAura=19896,natureResistanceTotem=10601,shadowProtection=10958,
+ greaterBlessingOfWisdom=25894,innervates=29166,manaSpringTotem=10497,manaTideTotems=1325256,powerInfusions=10060,prayerOfSpirit=27681,stoneskinTotem=10408,thorns=9910,trueshotAura=20906}
+-- A buff that comes from an item shows that item.
+W.buffItems={headmastersCharge=13937}
 -- What a consumable does in the simulation. Nil when nothing of it is simulated.
 local uses={[12217]="Souffle de feu",[250951]="Nuage toxique",[8956]="Feu toutes les 3 s",[12450]="3 % de hâte pendant 20 s",[7676]="+100 énergie"}
 function W.consume(id,i)

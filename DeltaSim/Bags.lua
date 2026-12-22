@@ -84,6 +84,7 @@ local function clear() for _,t in pairs(marks) do t:Hide() end end
 local function later(self) self:SetScript("OnUpdate",nil);draw(shown()) end
 -- At most one drawing for each frame, and none while no bag is open.
 function B.refresh()
+ S.announce()
  if not combat() and #shown()>0 then frame:SetScript("OnUpdate",later) end
 end
 function B.set(on)

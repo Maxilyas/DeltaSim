@@ -227,6 +227,9 @@ function F.row(base,before,item,slot)
   local heavy=DeltaSimHeavyArmor[item.id]
   if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
+  -- No fight below level 60: what a biome adds is said, never added to the numbers above.
+  local notes=S.biomes.compare({},row.old,item.id)
+  row.mobNotes=notes[1] and notes or nil
  end
  return row
 end

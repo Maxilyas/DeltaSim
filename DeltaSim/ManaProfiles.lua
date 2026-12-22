@@ -123,6 +123,8 @@ function M.build(b,settings)
  settings=settings or {}
  p.level=60;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
+ local here=M.areas(p.target)
+ p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench);p.run=7
@@ -155,6 +157,7 @@ function M.build(b,settings)
    end
    if i.petBonus then p.petBonus=(p.petBonus or 1)*1.03 end
    if i.mobs then add(i.mobs[p.target.mob]) end
+   M.areaStats(i,here,add)
    for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
    local e=M.enchant(b,s)
    if e then
@@ -167,7 +170,7 @@ function M.build(b,settings)
   end
  end
  for id,n in pairs(p.sets) do
-  for qty,stats in pairs(db.sets[id] or {}) do if n>=qty then add(stats) end end
+  for qty,stats in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
   if n>=2 and not db.sets[id] then warn((db.setNames[id] or "Ensemble").." · bonus non simulé.") end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end

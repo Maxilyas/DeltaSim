@@ -40,6 +40,39 @@ weapon.name=string.rep("Épée d’étoiles ",8);display=S.layout();assert(seen(
     display.checked_layout(vm,"words")
     print("Words: gain, too close, same, loss, incomplete, both hands, one slot, long name OK")
 
+def tour():
+    """Five steps on the first opening of a new installation, nothing else to click, never twice."""
+    import quests,ui
+    for level in (60,27):
+        for docked in (False,True):
+            vm=display.session(first=True,level=level)
+            vm.globals().mockTour=True
+            vm.execute(display.ROGUE_LOGIN+'''
+S,E,Z=DeltaSim,DeltaSim.essential,DeltaSim.tour
+SlashCmdList.DELTASIM("");mockDrain(60000);S.Draw()
+assert(Z.step==1 and E.page==1 and DeltaSimDB.tour)
+''')
+            if docked:vm.execute("local real=S.dock.active;function S.dock.active() return true end")
+            quests.bind(vm)
+            for step in range(1,6):
+                vm.execute('''
+S.Draw();assert(Z.step==%d)
+local n=0
+for _,c in pairs(S.layout()) do if c.k=="hit" then n=n+1;assert(c.tip=="Passer" or c.tip=="Retour" or c.tip=="Suivant" or c.tip=="C’est parti",c.tip) end;assert(c.k~="input") end
+assert(n==(%d==1 and 2 or 3))'''%(step,step))
+                ui.draw(None,"visite",strict=True,commands=display.checked_layout(vm,"tour"),dims=tuple(ui.s.extent()),scale=2,dry=True)
+                if step==3:vm.execute('press("Retour");assert(Z.step==2);press("Suivant")')
+                vm.execute('press("%s")'%("Suivant" if step<5 else "C’est parti"))
+            vm.execute("assert(not Z.step and not DeltaSimDB.tour and E.page==1);S.frame:Hide();SlashCmdList.DELTASIM('');assert(not Z.step)")
+            # From the settings, then left in the middle.
+            vm.execute('''E.navigate(4);E.settings=3;S.Draw();press("Revoir");assert(Z.step==1);press("Suivant");press("Passer");assert(not Z.step)''')
+    old=display.session(saved="{displayDefault='expert',lootAuto=true,sanctuary='told'}",first=True)
+    old.globals().mockTour=True
+    old.execute(display.ROGUE_LOGIN+'''SlashCmdList.DELTASIM("");assert(not DeltaSim.tour.step and not DeltaSimDB.tour and DeltaSimDB.window==24 and not DeltaSimDB.displayDefault)
+local n=0;for _,line in ipairs(printed) do if line:find("une seule fenêtre",1,true) then n=n+1 end end;assert(n==1)
+SlashCmdList.DELTASIM("");SlashCmdList.DELTASIM("");n=0;for _,line in ipairs(printed) do if line:find("une seule fenêtre",1,true) then n=n+1 end end;assert(n==1)''')
+    print("Tour: five steps, alone on the page, once, again from the settings; an older player gets one line OK")
+
 def small_screen():
     """The native tooltips of both pieces, at a reduced scale, beside a real pooled click region."""
     vm=display.session(first=True)

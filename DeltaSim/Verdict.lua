@@ -47,15 +47,20 @@ function V.row(r,row,env)
  else
   local I=S.insights
   v.margin,v.samples,v.base,v.value=row.margin,r.n,r.dps,row.dps
+  v.causes=row.causes
   local shared=not r.slotNotes and #r.notes>0
-  local _,kind=I.dpsVerdict(row,row.note or shared,r.preview or r.n and r.n<60,r.interrupted)
   local _,direction=I.dpsVerdict(row)
+  -- A floor on the side of the answer makes it surer, not weaker: at least that much.
+  v.least=row.floor and row.floor==direction or nil
+  local _,kind=I.dpsVerdict(row,(row.note or shared) and not v.least,r.preview or r.n and r.n<60,r.interrupted)
   v.status,v.direction=kind,direction
   if kind=="partial" then
    v.partial=true
    if r.slotNotes then add(v.warnings,row.note)
    else for _,text in ipairs(r.notes) do add(v.warnings,text) end end
   end
+  if v.least then add(v.warnings,row.note) end
+  for _,text in ipairs(r.common or {}) do v.common=v.common or {};add(v.common,text) end
   -- The series is over, even when 24 clear fights keep the label of an estimate.
   v.settled=not r.preview and not r.interrupted or nil
  end
@@ -79,7 +84,7 @@ local function factual(item,plan,required)
   if row.error then refuse(v,row.code or "equip",row.error)
   else
    v.facts,v.direction,v.open=row.list,row.direction,row.open
-   v.enchant,v.enchantId,v.sets=clean(row.enchantName),row.ench,row.setChanges
+   v.enchant,v.enchantId,v.sets,v.mobs=clean(row.enchantName),row.ench,row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
     add(v.reasons,T("reason.level_item",required,plan.level))
@@ -152,7 +157,7 @@ end
 -- The same contract for a value of the upgrade planner.
 function V.value(value,slot,env)
  local r={n=value.n,dps=value.base,score=value.base,notes={},slotNotes=true}
- local row={slot=slot,delta=value.delta,margin=value.margin,dps=value.dps,score=value.score,note=value.note,details=value.details}
+ local row={slot=slot,delta=value.delta,margin=value.margin,dps=value.dps,score=value.score,note=value.note,floor=value.floor,causes=value.causes,details=value.details}
  return V.row(r,row,env)
 end
 
@@ -212,6 +217,22 @@ function V.answer(v)
  if way=="loss" then return "down",T("answer.loss") end
  return "same",T(way=="equal" and "answer.equal" or "answer.close")
 end
+-- Which techniques carry the gap, in one line. Nothing when the gap itself is not sure, or when it is
+-- spread over many of them.
+local names
+local function source(name)
+ if not names or names.version~=S.version then names={version=S.version,ask=S.damageIcons(S.sheet)} end
+ return (S.sourceName(name,names.ask(name)))
+end
+function V.because(v)
+ if not v.causes or not v.margin or math.abs(v.delta)<=v.margin then return end
+ local way,out=v.delta>0 and 1 or -1,{}
+ for _,c in ipairs(v.causes) do
+  if #out<2 and c[2]*way>=.2*math.abs(v.delta) then
+   out[#out+1]=source(c[1]).." "..(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2]):gsub("%.",",")) end
+ end
+ if #out>0 then return T("tip.because",table.concat(out,", ")) end
+end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)
  return math.max(1,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
@@ -228,6 +249,30 @@ local WIDE,GAP=212,14
 local function ink(text,color) return "|cff"..color..text.."|r" end
 -- The mark of DeltaSim, at the start of the first line.
 V.sign="|TInterface\\AddOns\\DeltaSim\\Art\\mark.tga:13:13:0:0:64:64:0:64:0:64:169:143:85|t"
+-- Where a number comes from, for the "?" beside it: what was compared, in which fight, how sure it is,
+-- and how close this engine is to WoWSims for the class of the player.
+function V.origin(v)
+ local out={T("origin.title")}
+ local function add(key,...) out[#out+1]=T("origin."..key,...) end
+ if v.view or not v.delta then add("facts")
+ elseif S.ep then add("score");add("scoreWhy")
+ else
+  add("fights",v.samples or 0)
+  local c=S.context.current()
+  if c then add("context",S.context.label(c,true)) end
+  if v.margin and v.margin>0 then
+   local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
+   add("margin",(digits:format(v.delta-v.margin):gsub("%.",",")),(digits:format(v.delta+v.margin):gsub("%.",",")))
+  end
+  local proof=DeltaSimProof and DeltaSimProof[S.class and S.class.key]
+  if proof then
+   local several=c and c.targets>1
+   add("proof",(string.format("%.2f",several and proof.severalGap or proof.gap):gsub("%.",",")),several and proof.several or proof.cases)
+  end
+ end
+ for j,text in ipairs(v.warnings or {}) do if j<=3 then out[#out+1]=text end end
+ return table.concat(out,"\n")
+end
 -- "Mieux que ta hache", with the answer that colours the number beside it. It follows V.answer.
 -- required is the level of an item asked for later.
 function V.phrase(v,required)
@@ -339,6 +384,9 @@ local function detail(out,v,alone,told)
  local function quiet(text) out[#out+1]=ink(text,F.dim) end
  quiet(V.label(v)..(alone and "   ·   "..slots[v.slot] or ""))
  if v.margin and v.samples then quiet(T("tip.margin",comma(string.format("%.1f",v.margin))).."   ·   "..T("tip.samples",v.samples)) end
+ if v.percent and v.method=="simulation" and math.abs(v.percent)>=.05 then quiet(T("tip.percent",comma(string.format("%+.1f",v.percent)))) end
+ local why=V.because(v)
+ if why then out[#out+1]=ink(why,F.ink) end
  if v.delta and v.method=="simulation" then quiet(T("tip.enchant",v.enchant or T("tip.noEnchant"))) end
  if v.facts and v.enchant then quiet(T("fact.enchant",v.enchant)) end
  if v.cause=="level_item" then quiet(v.reasons[1]) end
@@ -346,6 +394,9 @@ local function detail(out,v,alone,told)
  if v.method=="score" and v.delta then quiet(T("reason.score")) end
  for _,text in ipairs(v.warnings) do
   if not told[text] then told[text]=true;out[#out+1]=ink(text,F.tone.same) end
+ end
+ for _,text in ipairs(v.common or {}) do
+  if not told[text] then told[text]=true;quiet(T("tip.common",text)) end
  end
  -- Below level 60 the reasons are the differences, already written.
  for _,line in ipairs(v.facts and {} or v.reasons) do out[#out+1]=line end
@@ -405,6 +456,7 @@ function V.lines(item,verdict,expand,plain)
   if gauged then
    if not plain then out[#out+1]=V.gauge(v,width) end
    out[#out+1]=ink(precision(v,verdict.context),F.dim)..favorite
+   if v.least then out[#out+1]=ink(T("tip.least"),F.dim) end
    if v.partial then out[#out+1]=ink(T("tip.partial"),F.tone.same) end
   end
   if v.facts then factLines(out,v) end

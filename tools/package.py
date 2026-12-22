@@ -15,6 +15,9 @@ g=runtime().globals()
 db,profiles=g.DeltaSimCatalog,g.DeltaSimProfiles
 rev=Path('DeltaSim/Catalog.lua').read_text(encoding='utf8').split()[4]
 assert re.fullmatch('[a-f0-9]{40}',rev)
+sys.path.insert(0,str(root/'tools'))
+import proof
+assert proof.fresh(),'Run tools/proof.py: the results changed'
 rows=json.loads(Path('tests/comparison.json').read_text(encoding='utf8'))
 assert len(rows)==28 and all(x['n']==x['wowN']==1000 and not x['stats'] for x in rows)
 def delta(x):return 100*(x['dps']/x['wow']-1)
@@ -443,7 +446,7 @@ from concurrent.futures import ThreadPoolExecutor
 def verify(job):
     name,*options=job
     return subprocess.run([sys.executable,'tests/'+name+'.py','--zip',str(out),*options]).returncode
-jobs=[('ui','--audit',*render)]+[(name,) for name in ('scenarios','display','progression','quests','reminders','use_order','rolls','ingame','forge','hunter_melee','hunter_pets','paladin_vindicte')]
+jobs=[('ui','--audit',*render)]+[(name,) for name in ('scenarios','display','progression','quests','reminders','use_order','rolls','ingame','forge','hunter_melee','hunter_pets','paladin_vindicte','biomes')]
 with ThreadPoolExecutor(2) as pool:
     failed=[job[0] for job,code in zip(jobs,pool.map(verify,jobs)) if code]
 if failed:sys.exit('Failed on the archive: '+', '.join(failed))

@@ -144,9 +144,10 @@ local function swap(b,v,slot,enchant)
  if enchant and not M.enchant(b,slot) then return "Enchantement incompatible","enchant" end
 end
 L.swap=swap
--- Explain conditional stats on either side using the target of this simulation.
-local function mobNotes(old,new,target)
- if old==new or not ((old and old.mobs) or new.mobs) then return end
+-- Explain conditional stats on either side using the target of this simulation. The ids and the set
+-- counts add what the biomes of the fight change.
+local function mobNotes(old,new,target,oldID,newID,before,after)
+ if old==new then return end
  local lines={}
  local function describe(i,label)
   if not i or not i.mobs then return end
@@ -161,6 +162,7 @@ local function mobNotes(old,new,target)
  end
  describe(old,"Équipé")
  describe(new,"Objet testé")
+ S.biomes.compare(lines,oldID,newID,target,before,after)
  if #lines>0 then return lines end
 end
 L.mobNotes=mobNotes
@@ -193,6 +195,35 @@ function L.itemDiff(a,b,n,dual)
  if dual then margin=margin*2.242/1.96 end
  return delta,margin
 end
+-- What the simulation leaves out. A limit that both sides share does not blur their difference: only
+-- the ones of a single side count. An effect left out can only help its owner. When it is on one side
+-- alone, the gap is a floor: "gain" when the new piece has more to give, "loss" when the worn one has.
+function L.limits(ref,p,new,old)
+ -- Two worn copies of a piece give the same sentence twice: each one has to find its own on the other side.
+ local left={}
+ for _,w in ipairs(ref.warnings) do left[w]=(left[w] or 0)+1 end
+ local more,less,common
+ for _,w in ipairs(p.warnings) do
+  if (left[w] or 0)>0 then left[w]=left[w]-1;common=common or {};common[#common+1]=w else more=more or w end
+ end
+ for _,w in ipairs(ref.warnings) do if left[w]>0 then less=less or w end end
+ local function silent(id)
+  local key=id and M.partialItem(id) and M.rateKey(id)
+  return id and M.partialItem(id) and not (key and DeltaSimDB.rates and (DeltaSimDB.rates[key] or 0)>0)
+ end
+ local floor=more and not less and silent(new) and "gain" or less and not more and silent(old) and "loss" or nil
+ return more or less,floor,common
+end
+-- The techniques behind a gap, the biggest first. Both sides fight with the same luck.
+function L.causes(a,b)
+ if not a.abilities or not b.abilities then return end
+ local list={}
+ for name,v in pairs(b.abilities) do list[#list+1]={name,v.dps-(a.abilities[name] and a.abilities[name].dps or 0)} end
+ for name,v in pairs(a.abilities) do if not b.abilities[name] then list[#list+1]={name,-v.dps} end end
+ table.sort(list,function(x,y) if math.abs(x[2])~=math.abs(y[2]) then return math.abs(x[2])>math.abs(y[2]) end return x[1]<y[1] end)
+ for j=#list,1,-1 do if j>5 or math.abs(list[j][2])<.05 then table.remove(list,j) end end
+ return list
+end
 function L.plan(item)
  local b=L.baseline()
  local ref=M.build(b,DeltaSimDB)
@@ -208,26 +239,21 @@ function L.plan(item)
  if r.error then return r end
  local jobs={ref}
  local seen={}
- local function warnings(p)
-  if S.ep then return end
-  for _,w in ipairs(p.warnings) do if not seen[w] then seen[w]=true;r.notes[#r.notes+1]=w end end
- end
- warnings(ref)
  for _,slot in ipairs(item.slots) do
   local p,err,z,code=L.replacement(b,item,slot)
   local row={slot=slot,old=b.gear[slot],error=err,code=code}
   r.rows[#r.rows+1]=row
   if p then
    row.details=S.insights.explain(ref,p,row.old,item.id)
-   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target)
+   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target,row.old,item.id,ref.sets,p.sets)
    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
    row.ench=z.ench[slot]
    row.enchantName=(M.enchant(z,slot) or {}).name
    row.index=#jobs+1;jobs[row.index]=p
    if not S.ep then
-    row.note=ref.warnings[1] or p.warnings[1]
+    row.note,row.floor,r.common=L.limits(ref,p,item.id,row.old)
+    if row.note and not seen[row.note] then seen[row.note]=true;r.notes[#r.notes+1]=row.note end
    end
-   warnings(p)
   end
  end
  -- A warning that only belongs to one usable alternative stays on that row.
@@ -248,6 +274,7 @@ function L.score(r,results,count,n)
     row.dps=average(replacement,count)
     row.delta,row.margin=L.itemDiff(results[1].samples,replacement.samples,count,#results==3)
     row.percent=100*row.delta/math.max(.01,r.dps)
+    row.causes=L.causes(results[1],replacement)
     if not r.best or row.delta>r.best.delta then r.best=row end
    end
   end

@@ -241,7 +241,12 @@ function E.Prepare(p)
   end
  end
  for _,s in ipairs(DeltaSimProfiles.slots) do
-  effect(I.items[p.equipment[s]],s,p.equipment[s]);effect(I.enchants[p.ench[s]],s)
+  effect(DeltaSimProfiles.itemEffect(p.equipment[s],p.target),s,p.equipment[s]);effect(I.enchants[p.ench[s]],s)
+ end
+ for id,n in pairs(p.sets or {}) do
+  if I.sets[id] and I.sets[id].shared then
+   for pieces,bonus in pairs(DeltaSimProfiles.setEffect(id,p.target).bonuses) do if n>=pieces then effect(bonus,16) end end
+  end
  end
  if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
  return c

@@ -55,6 +55,8 @@ function mockEvent(e,...)
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
  -- The search of the goals page would add thousands of fights to every other test.
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockGoals and DeltaSimDB.goalsAuto==nil then DeltaSimDB.goalsAuto=false end
+ -- The guided tour covers the page: only its own test starts it.
+ if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockTour then DeltaSimDB.tour=nil end
 end
 function advance()
  local running=false

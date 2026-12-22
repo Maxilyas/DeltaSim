@@ -330,6 +330,112 @@ settle();assert(not S.sheet.buffs.windfuryTotem and S.results.dps<before and not
 ''')
     print("Workshop: the worth of buffs, potions, debuffs, talents and options OK")
 
+def idle():
+    """A buff that the preparation room leaves out changes no fight, for the three classes."""
+    for token in ("ROGUE","HUNTER","PALADIN"):
+        vm=display.session(token,first=True);vm.globals().mode="DPS"
+        vm.execute(SETUP+(CLASSES if token!="ROGUE" else ""),name="workshop classes")
+        vm.execute('''
+login()
+if S.sheet.needsTalents then S.replace(M.preset(1,true,S.sheet.race)) end
+enter()
+if B.blocked then R.pick(18);S.Draw();W.change(R.shown[1].apply);settle() end
+E.lab("prep");S.Draw()
+local shown,left={},0
+for _,row in ipairs(W.rooms.prep.rows) do shown[row.buff or ""]=true;assert(row.name and not row.name:find("%u%l+ %u%l+ %u"),row.name) end
+for _,q in ipairs(S.describe.buffs) do
+ local k=q[1]
+ assert(S.describe.buffIcons[k] or S.describe.buffItems[k] or k=="darkspear",k)
+ if not shown[k] then
+  left=left+1
+  local with=M.copy(S.sheet);M.toggleBuff(with,k);with.buffs[k]=true
+  local without=M.copy(with);without.buffs[k]=nil
+  assert(DeltaSimEngine.Run(M.build(with,DeltaSimDB),6,5).dps==DeltaSimEngine.Run(M.build(without,DeltaSimDB),6,5).dps,k)
+ end
+end
+assert(left>10)
+-- An older sheet that holds one still shows it, to take it off.
+W.change(function(b) b.buffs.thorns=true end);W.rooms.prep.id=nil;S.Draw()
+local seenIt;for _,row in ipairs(W.rooms.prep.rows) do if row.buff=="thorns" then seenIt=row end end
+assert(seenIt);W.rooms.prep.toggle(seenIt);assert(not S.sheet.buffs.thorns)
+''')
+    print("Preparation: what is left out changes nothing, every buff has a name and an icon OK")
+
+def whole():
+    """The enchants of the whole character, by gain or by gold, and every followed piece, each on its own place."""
+    vm=rogue()
+    vm.execute('''
+Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) return (id%977+1)*300 end}}}
+C_TradeSkillUI={GetRecipeSchematic=function(id) return {reagentSlotSchematics={{required=true,quantityRequired=id%5+1,reagents={{itemID=10940+id%7}}}}} end}
+login();enter();R.pick(9,"enchant");R.whole=true;S.Draw();settle()
+local places,last={},math.huge
+for _,row in ipairs(R.shown) do
+ assert(row.slot and row.place==row.slot and M.enchantFits(row.enchant,DeltaSimCatalog.items[S.sheet.gear[row.slot]]))
+ if row.value then assert(row.value.delta<=last,"by gain");last=row.value.delta end
+ places[row.slot]=(places[row.slot] or 0)+1
+end
+local n=0;for _ in pairs(places) do n=n+1 end;assert(n>=8,n)
+-- A row is the same measure as on the page of its place, and a click puts it there.
+local pick;for _,row in ipairs(R.shown) do if row.value and row.value.n>=60 and row.slot~=9 then pick=row;break end end
+local value,slot,id=pick.value,pick.slot,pick.enchant.id
+local hit
+for _,c in ipairs(S.layout()) do
+ if c.k=="hit" and c.fn and type(c.tip)=="string" and c.tip:find(S.describe.enchant(pick.enchant),1,true)==1 and c.tip:find("\\n"..M.slotNames[slot],1,true) then hit=c end
+end
+assert(hit,"on screen");hit.fn()
+assert(S.sheet.ench[slot]==id and S.sheet.gear[slot]==S.live.gear[slot]);S.undo()
+R.pick(slot,"enchant");assert(not R.whole);S.Draw();settle()
+for _,row in ipairs(R.shown) do if row.enchant and row.enchant.id==id then assert(row.value.delta==value.delta and row.value.n>=value.n,row.value.delta.." "..value.delta) end end
+-- By gold: the best rate first, unknown prices at the end.
+R.whole,R.gold=true,true;S.Draw();settle()
+last=math.huge
+for _,row in ipairs(R.shown) do if row.rate then assert(row.rate<=last);last=row.rate else last=-math.huge end end
+R.whole,R.gold=nil,nil
+-- Followed pieces, whatever the place that is open.
+S.state.wishes={[17068]=true,[18821]=true,[12590]=true}
+R.pick(1,"item");R.filter="wish";S.Draw();settle()
+local seen={};for _,row in ipairs(R.shown) do seen[row.id]=(seen[row.id] or 0)+1;assert(M.fits(row.info,row.slot) and row.value) end
+assert(seen[17068]==2 and seen[18821]==2 and seen[12590]>=1)
+''')
+    print("Whole character: enchants by gain and by gold, followed pieces, each measured in its place OK")
+
+def places():
+    """Where the fight takes place: the biomes of the zone, their worth, one hour and one season, nothing left behind."""
+    vm=rogue()
+    vm.execute('''
+login();enter()
+local B2,Z=S.biomes,W.rooms.target
+W.change(function(b) b.gear[13]=nil;b.gear[14]=nil;assert(M.equip(b,13,19120)) end);settle()
+E.lab("target");Z.where=true;S.Draw();settle()
+local forest=B2.keys.forest
+local v=Z.spots["b"..forest].value
+assert(v.n>=60 and v.delta>v.margin,"Rune of the Guard Captain hits harder in a forest")
+assert(Z.spots["b"..B2.keys.snow].value.delta==0 and Z.spots.z2159.value.delta==0)
+-- A click is the same fight as the row that announced it.
+local before=S.results.dps
+local function click(name) for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and type(c.tip)=="string" and c.tip:find(name,1,true)==1 then c.fn();return end end error("no "..name) end
+click("Forêt et prairie");S.Draw();settle()
+assert(M.areas(DeltaSimDB.target)[forest] and S.context.current().key=="custom" and S.context.label(S.context.current(),true):find("Forêt et prairie",1,true))
+local a=M.build(S.sheet,DeltaSimDB);assert(a.target.biomes[forest] and a.stats.ap>0)
+-- A place brings all of its biomes, and its flasks. It is named as long as the fight has exactly those.
+click("Forêt et prairie");assert(not B2.label(DeltaSimDB.target) and not Z.spot())
+S.Draw();click("Hyjal Summit");assert(Z.spot()=="Hyjal Summit" and DeltaSimDB.target.zone==16597)
+S.Draw();assert(seen("Lieu : Hyjal Summit"));click("Nuit");assert(Z.spot()=="Hyjal Summit" and M.areas(DeltaSimDB.target)[B2.keys.night])
+S.Draw();click("Jour");assert(not M.areas(DeltaSimDB.target)[B2.keys.night] and M.areas(DeltaSimDB.target)[B2.keys.day])
+S.Draw();click("Zone hantée");assert(not Z.spot() and seen("Lieu : Forêt et prairie"))
+S.Draw();click("Les bonus liés");assert(not B2.label(DeltaSimDB.target) and not DeltaSimDB.target.zone)
+-- Where the character stands.
+function GetInstanceInfo() return "Stratholme","party" end
+S.Draw();click("Reprend le lieu");assert(Z.spot()=="Stratholme" and M.areas(DeltaSimDB.target)[B2.keys.haunted] and S.message:find("Stratholme",1,true),S.message)
+function GetInstanceInfo() return "Nowhere","none" end
+S.Draw();click("Reprend le lieu");assert(Z.spot()=="Stratholme" and S.message:find("à la main",1,true))
+-- Solo, dungeon and raid are no place in particular.
+S.context.apply("dungeon");assert(not B2.label(DeltaSimDB.target))
+S.undo()
+''')
+    ui.draw(None,"lieu",strict=True,commands=display.checked_layout(vm,"place"),dims=tuple(vm.eval("{DeltaSim.extent()}").values()),scale=2,dry=True)
+    print("Places: biomes of a zone, their worth, flasks, day or night, where the character stands OK")
+
 def outfits():
     """Saved outfits, models, three fights, the best one of the bags, locks and followed pieces."""
     vm=rogue()
@@ -378,6 +484,29 @@ P.run();for i=1,5 do advance() end;assert(P.running);W.enter("pieces");S.Draw();
 ''')
     print("Workshop: saved outfits, models, three fights, best of the bags, locks, followed pieces OK")
 
+def costs():
+    """The reagents of an enchant come from the client, its price from Auctionator. Neither is invented."""
+    vm=rogue()
+    vm.execute('''
+login();enter();R.pick(16,"enchant");S.Draw();settle()
+local crusader=assert(row("Crusader")).enchant
+local cost,why=I.cost(crusader);assert(not cost and why)
+Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) assert(caller=="DeltaSim");return id*100 end}}}
+cost,why=I.cost(crusader);assert(not cost and why=="Composants inconnus")
+-- A recipe as the profession window of the client reads it. An optional slot does not count.
+local asked=0
+C_TradeSkillUI={GetRecipeSchematic=function(id,recraft)
+ asked=asked+1;assert(id==crusader.apply and recraft==false)
+ return {recipeID=id,reagentSlotSchematics={{required=true,quantityRequired=4,reagents={{itemID=14344}}},{required=true,quantityRequired=2,reagents={{itemID=12360}}},{required=false,quantityRequired=1,reagents={{itemID=1}}}}}
+end}
+cost,why=I.cost(crusader)
+assert(math.abs(cost-(4*14344+2*12360)/100)<1e-9 and why:find("4 × ",1,true) and not why:find("#1 ",1,true),tostring(cost))
+I.cost(crusader);assert(asked==1,"The answer is kept for the session")
+C_TradeSkillUI.GetRecipeSchematic=function() error("not ready") end
+assert(not I.cost(assert(row("Agility")).enchant))
+''')
+    print("Workshop: reagents from the client, prices from Auctionator, nothing invented OK")
+
 def texts():
     """Outfits as text: out and back, the export of the site, and what is refused."""
     for token in ("ROGUE","HUNTER","PALADIN"):
@@ -413,7 +542,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,texts,rooms]
+ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
     for f in ALL:

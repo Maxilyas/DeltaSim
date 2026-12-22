@@ -85,9 +85,10 @@ function B.look(rows) B.seen=rows or {} end
 -- The answer as a sign, with the same rule as everywhere: a gap inside its margin is not a gain.
 function B.face(v)
  if not v then return "none" end
- if v.note or v.same then return "same" end
- if v.margin and math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05 then return "same" end
- return v.delta>0 and "up" or "down"
+ if v.same or v.margin and math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05 then return "same" end
+ local face=v.delta>0 and "up" or "down"
+ if v.note and v.floor~=(face=="up" and "gain" or "loss") then return "same" end
+ return face
 end
 
 -- ---- fights
@@ -105,19 +106,13 @@ local function run(jobs,n)
  B.holding=nil
  return res
 end
--- A limit that both sides share does not blur their difference. One that belongs to a single side does.
-local function limit(a,b)
- local seen={}
- for _,w in ipairs(a) do seen[w]=true end
- for _,w in ipairs(b) do if not seen[w] then return w end;seen[w]=nil end
- return (next(seen))
-end
 local function measure(row,n)
  local ref,p=profiles(row)
  if not ref then row.error=p;return end
  local res=run({ref,p},n)
  local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
- finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=limit(ref.warnings,p.warnings)})
+ local note,floor=S.loot.limits(ref,p,row.id,row.slot and B.base.gear[row.slot])
+ finish(row,{n=n,delta=delta,margin=margin,base=res[1].dps,dps=res[2].dps,note=note,floor=floor,causes=S.loot.causes(res[1],res[2])})
 end
 local function open(row,n) return not row.error and not row.fixed and (not row.value or row.value.n<n) end
 local function doubtful(v) return math.abs(v.delta)<=v.margin and v.margin>.5 end

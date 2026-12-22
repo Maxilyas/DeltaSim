@@ -53,7 +53,11 @@ function W.own(p)
  return q
 end
 function W.ready() return S.live and S.live.level==60 and not S.ep and not S.profile().error end
-function W.run() if W.ready() then S.simulate(false,true,true) end end
+-- What was just said stays readable until the new total is there.
+function W.run()
+ local said=S.message
+ if W.ready() then S.simulate(false,true,true);S.message=S.message or said end
+end
 -- One change of the sheet. The function returns an error text to refuse it.
 function W.change(fn,message)
  if combat() or not S.sheet then return false end
@@ -120,7 +124,8 @@ function W.explain(v)
  local text=whole(v.delta).." "..S.unit
  if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",(string.format("%.1f",v.margin):gsub("%.",","))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
- return text..(v.note and "\n"..v.note or "")
+ local why=S.verdict.because(v)
+ return text..(why and "\n"..why or "")..(v.note and "\n"..v.note or "")
 end
 -- The scale of a list: its biggest difference fills the gauge.
 function W.scale(rows)
