@@ -578,11 +578,11 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  local mp5,castingRegen,recuperation=p.mp5,f.castingRegen or 0,f.recuperation or 0
- local yieldFrame,after,pausing=c.yieldFrame,own.after,p.target.pauseAt~=nil
+ local after,pausing=own.after,p.target.pauseAt~=nil
  local function play()
   local last=f.duration+.000001
   local steps,lastTick,most=0,0,500+150*f.duration
-  local play,soon,first=own.look,last,nil
+  local play,soon,first,yieldFrame=own.look,last,nil,c.yieldFrame
   while true do
    if moved then
     soon,first,moved=last,nil,false

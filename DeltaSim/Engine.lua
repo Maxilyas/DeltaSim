@@ -511,17 +511,19 @@ end
 -------------------------------------------------------------------------------
 -- One record per technique, kept from one fight of a series to the next. Counts add up over the series, `dmg` is the
 -- damage of the running fight and `total` that of the finished ones. `past` holds a series to resume.
-local COUNTS = { "casts", "hits", "crits", "miss", "dodge", "glance", "ticks" }
 local function newLog(c, past)
 	local byName, list = {}, {}
 	c.log = list
 	function c.record(name)
 		local r = byName[name]
 		if r then return r end
-		r = { name = name, dmg = 0, total = 0 }
 		local old = past and past[name]
-		for _, k in ipairs(COUNTS) do r[k] = old and old[k] or 0 end
-		if old then r.total = old.dmg end
+		if old then
+			r = { name = name, dmg = 0, total = old.dmg, casts = old.casts, hits = old.hits, crits = old.crits, miss = old.miss,
+				dodge = old.dodge, glance = old.glance, ticks = old.ticks }
+		else
+			r = { name = name, dmg = 0, total = 0, casts = 0, hits = 0, crits = 0, miss = 0, dodge = 0, glance = 0, ticks = 0 }
+		end
 		byName[name] = r
 		-- Always added in the same order: a rounding must not depend on the order of appearance.
 		local i = #list
@@ -537,12 +539,19 @@ end
 
 -- Runs `n` iterations. Returns { dps, stdev, abilities = { name = per-fight averages } }.
 -- With `onStep`, yields to the caller every `chunk` iterations (in game, to spread work over frames).
+-- `accumulator` resumes a partial series: the identical profile and seed. The prepared fight of the last run waits
+-- here for it, as long as the accumulator lives, and only once that run was finished.
+local prepared = setmetatable({}, { __mode = "k" })
+function E.Forget(accumulator) prepared[accumulator] = nil end
 function E.Run(profile, n, seed, onStep, chunk, accumulator)
-	local c = E.Prepare(profile)
-	c.yieldFrame = profile.yieldFrame
-	-- A caller can resume a partial series with the identical profile and seed.
 	local acc=accumulator or {}
-	newLog(c, acc.agg)
+	local c = prepared[acc]
+	prepared[acc] = nil
+	if not c or c.profile ~= profile then
+		c = E.Prepare(profile)
+		newLog(c, acc.agg)
+	end
+	c.yieldFrame = profile.yieldFrame
 	local log = c.log
 	local total, sq, totalDur = acc.total or 0, acc.sq or 0, acc.duration or 0
 	local samples = acc.samples or {}
@@ -574,14 +583,13 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	-- Only what happened at least once. An abandoned series never touches the accumulator it resumed.
 	local agg = {}
 	for _, r in ipairs(log) do
-		local a, seen = { dmg = r.total }, r.total ~= 0
-		for _, k in ipairs(COUNTS) do
-			a[k] = r[k]
-			seen = seen or r[k] ~= 0
+		if r.total ~= 0 or r.casts ~= 0 or r.hits ~= 0 or r.crits ~= 0 or r.miss ~= 0 or r.dodge ~= 0 or r.glance ~= 0 or r.ticks ~= 0 then
+			agg[r.name] = { dmg = r.total, casts = r.casts, hits = r.hits, crits = r.crits, miss = r.miss, dodge = r.dodge,
+				glance = r.glance, ticks = r.ticks }
 		end
-		if seen then agg[r.name] = a end
 	end
 	acc.total,acc.sq,acc.duration,acc.samples,acc.agg,acc.n=total,sq,totalDur,samples,agg,n
+	if accumulator then prepared[acc] = c end
 	local mean = total / n
 	local res = { dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples,
 		abilities = {}, effects = c.effects }

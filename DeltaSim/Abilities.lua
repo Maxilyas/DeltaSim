@@ -1151,8 +1151,8 @@ function E.NewFight(c)
   slowAt,slowKind,slowWins,slowMoved=at,kind,wins,false
  end
  local mainHand,offHand=attack("Main Hand",true,"mh"),dual and attack("Off Hand",false,"oh")
- local yieldFrame=c.yieldFrame
  local function play()
+  local yieldFrame=c.yieldFrame
   local ev,evAt,steps=nil,huge,0
   while true do
    if slowMoved or t>=slowAt then slowClock() end
