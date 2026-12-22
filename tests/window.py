@@ -70,7 +70,8 @@ end
 go("modeles");assert(W.rooms.talents.models and seen(T["talent.modelsNote"]:sub(1,20)));go("enchants");assert(R.aspect=="enchant")
 go("duos");assert(W.rooms.sets.view=="best")
 n=#printed;go("affichage expert");assert(#printed==n+1 and said(n):find("/dsim",1,true),"an unknown word prints the help")
-go("favori 19019");assert(S.insights.has(19019));go("favori 19019");assert(not S.insights.has(19019));go("perf")
+go("favori 19019");assert(S.insights.has(19019));go("favori 19019");assert(not S.insights.has(19019));n=#printed;go("perf");assert(#printed==n+1,"an error nobody was told: "..said(n))
+S.auto.lastTipError="Auto.lua:1: a|b";n=#printed;go("perf");assert(#printed==n+2 and said(n):find("Tooltip|r   Auto.lua:1: a||b",1,true));S.auto.lastTipError=nil
 -- In combat nothing opens and nothing changes.
 S.stop();S.frame:Hide();local db=serialize(d);mockCombat=true
 for word in pairs(checks) do n=#printed;SlashCmdList.DELTASIM(word=="/dsim" and "" or word:gsub("!$",""));assert(not S.frame:IsShown() and #printed==n+1 and not S.busy,word) end

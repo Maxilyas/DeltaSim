@@ -230,6 +230,7 @@ local function cells(ui,r,x,y,w,rows)
      local cell,more=list[j],j==fits and #list>fits
      local text=more and T("view.more",#list-fits+1) or cell.text
      local wide=(w-96)/2
+     if cell.brief and not more and long(text,12)>wide-8 then text=cell.brief end
      local size=long(text,14)<=wide-8 and 14 or 12
      F.text(ui,x+96+(j-1)%2*wide,y+(line+math.floor((j-1)/2))*26,wide-8,24,fit(text,size,wide-8),more and dim or shade(cell),size)
     end
@@ -242,7 +243,7 @@ local function cells(ui,r,x,y,w,rows)
  for j=1,math.min(fits,#all) do
   local cell,more=all[j],j==fits and #all>fits
   local text=more and T("view.more",#all-fits+1) or cell.text
-  if cell.brief and long(text,12)>w/2-8 then text=cell.brief end
+  if cell.brief and not more and long(text,12)>w/2-8 then text=cell.brief end
   local size=long(text,14)<=w/2-8 and 14 or 12
   F.text(ui,x+(j-1)%2*(w/2),y+math.floor((j-1)/2)*26,w/2-8,24,fit(text,size,w/2-8),more and dim or shade(cell),size)
  end

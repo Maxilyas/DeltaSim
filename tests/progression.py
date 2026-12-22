@@ -397,7 +397,7 @@ local v=model()
 local up=0
 for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
-assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il simulera tes combats."))
+assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il calculera ton DPS."))
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
 -- Every item shows the reading of its tooltip, or the level it asks for.
@@ -418,7 +418,7 @@ for _,e in ipairs(v.items) do
   local row=now.selected.rows[j]
   if row~=now.selected.focus then assert(shows("Aussi possible   ·   "..DeltaSimProfiles.slotNames[row.slot]));row.choose();now=model();honest();row=now.selected.rows[j] end
   assert(row==now.selected.focus)
-  if #row.view.cells<=8 then for k,cell in ipairs(row.view.cells) do assert(shows(cell.text),cell.text.." not in the window") end end
+  if #row.view.cells<=8 then for k,cell in ipairs(row.view.cells) do assert(shows(cell.text) or cell.brief and shows(cell.brief),cell.text.." not in the window") end end
  end
 end
 -- Trying a piece changes the simulated sheet only. The worn gear comes back in one click.
@@ -620,7 +620,7 @@ assert(engineCalls==0)
             vm.execute(script,name=token+" facts")
             vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(1);mockDrain(60000)')
             cmds=display.checked_layout(vm,token+" level 27")
-            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and "sans inventer" not in c.text),token
+            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and "calculera ton DPS" not in c.text),token
             # Level 60 brings back the simulation or the score of the class.
             vm.execute('''
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)

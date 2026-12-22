@@ -288,7 +288,7 @@ local function gains(m,p)
   if v==0 and margin==0 then row.state,row.rank,row.text="zero",3,T("fight.zero")
   elseif math.abs(v)<=margin then row.state,row.rank,row.text="unsure",2,T("fight.unsure")
   else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and T("fight.tiny") or number end
-  local what=S.texts["fight.what."..w.name]
+  local what=S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
   row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
    ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.n)
   all[j]=row
