@@ -4,7 +4,9 @@ local tip=GameTooltip
 local function has(str) return tip:body():find(str,1,true) end
 assert(not S.frame and not S.live)
 mockEvent("ADDON_LOADED","DeltaSim")
-assert(DeltaSimDB.lootAuto)
+assert(DeltaSimDB.lootAuto and not DeltaSimDB.detailed)
+-- The numbers, the enchants and the reasons, without holding Shift.
+DeltaSimDB.detailed=true
 DeltaSimDB.talentString=DeltaSimPresets[3].code
 DeltaSimDB.duration=24
 local base=mockBags[0]
@@ -18,14 +20,15 @@ mockEvent("PLAYER_ENTERING_WORLD")
 mockStep()
 assert(not S.frame and not S.busy)
 tip:hover(helm)
-assert(has("Calcul en cours") and tip:NumLines()==4)
+-- The answer keeps its places while it is computed.
+assert(has("Calcul en cours") and tip:NumLines()==6)
 mockItemTooltip(tip,tip.data)
-assert(tip:NumLines()==4)
+assert(tip:NumLines()==6)
 local preview
 for i=1,3500 do
  advance()
  assert(not A.lastError,A.lastError);assert(not A.lastTipError,A.lastTipError)
- if has("Estimation") then preview=true end
+ if has("Estimation en cours") then preview=true end
  if has("60 combats") then break end
 end
 assert(has("60 combats") and has("Tête") and has("DPS") and preview,tip:body())
@@ -35,10 +38,18 @@ mockDrain()
 assert(A.done==5 and A.total==5 and #L.bags==7 and #L.bank==0)
 assert(L.bags[1].result==L.bags[4].result and L.bags[1].result==L.bags[5].result)
 assert(L.bags[6].result.best and L.bags[7].result.error)
-assert(not S.results and not S.previous and S.live.gear[16]==S.sheet.gear[16])
+assert(not S.results and #S.past==0 and S.live.gear[16]==S.sheet.gear[16])
 local calls=n
 tip:hover(weapon)
-assert(has("Main droite") and has("Main gauche") and has("±") and tip:NumLines()==6 and has("Crusader"),tip:body())
+assert(has("Main droite") and has("Main gauche") and has("± ") and has("60 combats") and has("Crusader") and has("Combat   ·   "),tip:body())
+-- Without the details: a line, the answer, its gauge, its precision and the other hand.
+do
+ local long=tip:body()
+ DeltaSimDB.detailed=nil;A.refresh()
+ local body=tip:body():gsub("\n+$","")
+ assert(select(2,body:gsub("\n",""))==4 and not has("±") and not has("combats") and not has("Crusader") and has("Main droite") and has("Main gauche"),body)
+ DeltaSimDB.detailed=true;A.refresh();assert(tip:body()==long)
+end
 local predicted=tip:body()
 tip:hover(nil,"GetBagItem",{0,1});assert(tip:body()==predicted)
 mockRolls[508]={link=weapon,ends=mockTime+25}
@@ -55,42 +66,38 @@ local liveResult=L.bags[1].result
 do
  local r=liveResult
  local rows,best,preview,notes=r.rows,r.best,r.preview,r.notes
- local tab,pick=S.tab,L.pick
+ local tone=S.native.tone
  local function label(view,part,color)
   for _,v in ipairs(view) do
    if v.k=="label" and v.text:find(part,1,true) and v.color==color then return true end
   end
   error("Missing label "..part.." in "..color)
  end
+ local function number(text,face) return "|cff"..tone[face]..text.." DPS|r" end
  r.rows=DeltaSimProfiles.copy(rows)
  local up,down=r.rows[1],r.rows[2]
  up.delta,up.margin,up.percent=3.5,5,0.35
  down.delta,down.margin,down.percent=-8,2,-0.8
  r.best,r.notes,r.preview=up,{},false
  tip:hover(weapon)
- assert(has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r") and has("± 5,0   Écart incertain") and not has("± 2,0   Écart incertain"),tip:body())
- S.tab,L.pick=7,L.bags[1]
- local view=S.layout()
- label(view,"+3.5 DPS","00ff00")
- label(view,"-8.0 ± 2.0 DPS","ff3333")
- label(view,"Écart incertain","B3A3FF")
- local roll=S.rollLayout({item=L.pick,seconds=25})
- -- The loot window colours the answer: a gain its margin can cancel is amber, never green.
- label(roll,"+3,5",S.forge.tone.same);label(roll,"Trop proche",S.forge.tone.same);label(roll,"Écart incertain",S.forge.dim)
- label(roll,"-8,0 ± 2,0 DPS",S.forge.tone.down)
+ -- A gain that its margin can cancel is amber, a loss outside its margin is red. Neither is green.
+ assert(has(number("+3,5","same")) and has(number("-8,0","down")) and has("Trop proche") and has("Moins bien") and has("± 5,0") and has("± 2,0") and not has(tone.up),tip:body())
+ local roll=S.rollLayout({item=L.bags[1],seconds=25})
+ label(roll,"+3,5",tone.same);label(roll,"Trop proche",tone.same);label(roll,"Écart incertain, à 5 DPS près",S.native.dim)
+ label(roll,"+3,5 ± 5 DPS",tone.same);label(roll,"-8 ± 2 DPS",tone.down)
  r.preview=true
  tip:hover(weapon)
- assert(has("Estimation") and has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r"))
+ assert(has("Estimation en cours") and has(number("+3,5","same")) and has(number("-8,0","down")),tip:body())
  r.preview=false
  r.notes={"Limite"}
  tip:hover(weapon)
- assert(has("Calcul partiel") and has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r"))
+ -- An answer with a limit is never a yes or a no, whatever the size of its number.
+ assert(has("À vérifier") and has("Limite") and has(number("+3,5","same")) and has(number("-8,0","same")) and not has("Mieux") and not has("Moins bien"),tip:body())
  r.notes={}
  up.delta,up.margin,down.delta=0,0,-0.01
  tip:hover(weapon)
- assert(has("|cff9cb2caDPS identique|r") and has("|cff9cb2ca0,0 DPS|r"),tip:body())
+ assert(has("Pareil que") and has("Aucun écart de DPS") and has(number("0,0","same")),tip:body())
  r.rows,r.best,r.preview,r.notes=rows,best,preview,notes
- S.tab,L.pick=tab,pick
  tip:hover(weapon)
  assert(tip:body()==predicted)
 end
@@ -106,10 +113,10 @@ end
 calls=n
 mockDrain()
 liveResult=L.bags[1].result
-assert(liveResult.n==1000 and has("1000 combats"),tip:body())
-assert(n-calls>=2*(1000-60) and n-calls<=3*(1000-60),n-calls)
+assert(liveResult.n==600 and has("600 combats"),tip:body())
+assert(n-calls>=2*(600-60) and n-calls<=3*(600-60),n-calls)
 for _,row in ipairs(liveResult.rows) do
- local ref=E.Run(prepared[row.index],1000,S.seed)
+ local ref=E.Run(prepared[row.index],600,S.seed)
  assert(math.abs(ref.dps-row.dps)<1e-8)
 end
 predicted=tip:body()
@@ -156,13 +163,17 @@ DeltaSimDB.target.armor=2600;S.changed()
 assert(has("Calcul en cours"))
 mockDrain()
 assert(L.bags[1].result~=old and has(L.bags[1].result.n.." combats"))
+-- The client also sends these events when nothing changed, at each loading screen: no fight starts again.
+old=L.bags[1].result;local fought=engineCalls
+for _,e in ipairs({"PLAYER_TALENT_UPDATE","PLAYER_EQUIPMENT_CHANGED","TRAIT_CONFIG_LIST_UPDATED","PLAYER_ENTERING_WORLD"}) do mockEvent(e,16);mockDrain() end
+assert(L.bags[1].result==old and engineCalls==fought and not S.stale,engineCalls-fought)
 local readID,readLink=GetInventoryItemID,GetInventoryItemLink
 GetInventoryItemID=function(u,k)if k==16 then return 17068 end;return readID(u,k) end
 GetInventoryItemLink=function(u,k)if k==16 then return weapon end;return readLink(u,k) end
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 assert(not L.bags[1].result)
 mockDrain()
-assert(S.live.gear[16]==17068 and has("DPS identique"),tip:body())
+assert(S.live.gear[16]==17068 and has("Main droite") and has("Pareil que ta hache") and has("Identique"),tip:body())
 GetInventoryItemID,GetInventoryItemLink=readID,readLink
 mockEvent("PLAYER_EQUIPMENT_CHANGED",16)
 -- Control priority. Hit the foreground button in the middle of background work.
@@ -173,20 +184,6 @@ tip:hover(ring)
 mockFinish()
 local direct=E.Run(S.profile(),DeltaSimDB.iterations,S.seed)
 assert(S.results and S.results.dps==direct.dps)
-do
- local r,tab=S.results,S.tab
- local delta,margin=r.delta,r.margin
- r.delta,r.margin=-5,10
- for i=1,2 do
-  S.tab=i
-  local found=false
-  for _,v in ipairs(S.layout()) do
-   if v.text=="-5.0 DPS" and v.color=="ff3333" then found=true end
-  end
-  assert(found,"Missing negative DPS on tab "..i)
- end
- S.tab,r.delta,r.margin=tab,delta,margin
-end
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
 local paused=n
 tip:hover(ring);assert(tip:body()=="")
@@ -206,21 +203,21 @@ for _,row in ipairs(result.rows) do
 end
 mockEnd(102);mockDrain()
 assert(A.total==A.done and not S.busy)
--- Toggling never disables manual comparison.
-SlashCmdList.DELTASIM("sacs")
-clickAt(504,592);assert(not DeltaSimDB.lootAuto)
+-- Switched off, nothing is computed alone and the player still compares by hand.
+SlashCmdList.DELTASIM("sacs");mockDrain()
+S.essential.navigate(4);press("Dans les infobulles");assert(not DeltaSimDB.lootAuto)
 tip:hover(weapon);assert(tip:body()=="")
 mockEvent("BANKFRAME_OPENED");SlashCmdList.DELTASIM("banque");mockDrain()
-assert(L.source==3 and #L.bank==3)
-mockEvent("BANKFRAME_CLOSED");SlashCmdList.DELTASIM("sacs")
+assert(L.source==3 and #L.bank==3 and seen(L.bank[2].name:sub(1,12)))
+mockEvent("BANKFRAME_CLOSED");SlashCmdList.DELTASIM("sacs");mockDrain()
 local stop=n
-mockEvent("BAG_UPDATE_DELAYED");mockStep()
-assert(n==stop)
-clickAt(135,230);mockFinish();assert(L.pick.result.best)
+mockBags[0][#mockBags[0]+1]=mockItem(19120);mockEvent("BAG_UPDATE_DELAYED");mockStep()
+local new=L.bags[#L.bags];assert(n==stop and new.id==19120 and not new.result)
+L.pick=new;S.Draw();press("Comparer");mockFinish();assert(L.pick==new and new.result.best and n>stop)
 SlashCmdList.DELTASIM("auto on");mockDrain()
 assert(DeltaSimDB.lootAuto)
 tip:hover(weapon);assert(has("DPS"))
 SlashCmdList.DELTASIM("auto off");assert(not has("DeltaSim"))
 assert(not S.lastDrawError and not A.lastError and not A.lastTipError and not advance())
 E.RunIteration=original
-print("Auto mode: cold login, native tooltip refresh, deduplication, bank, loot, changes, foreground priority, combat pause, opt-out OK")
+echo("Auto mode: cold login, native tooltip refresh, deduplication, bank, loot, changes, foreground priority, combat pause, opt-out OK")

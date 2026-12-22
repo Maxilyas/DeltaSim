@@ -1,11 +1,15 @@
 -- Build both sides from the same level-60 rules. Never add gear to sheet totals.
 local db, C = DeltaSimCatalog, DeltaSimCharacter
+local S, T = DeltaSim, DeltaSim.text
 local M = {}
 DeltaSimProfiles = M
 
 M.slots = {1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
-M.slotNames = {"Tête","Cou","Épaules","","Torse","Taille","Jambes","Pieds","Poignets","Mains","Anneau 1","Anneau 2","Bijou 1","Bijou 2","Dos","Main droite","Main gauche","Distance"}
-M.mobNames={"Cible générique","Bête","Démon","Draconien","Élémentaire","Géant","Humanoïde","Mécanique","Mort-vivant","Troll","Murloc","Porcin","Dinosaure","Élém. de terre"}
+M.slotNames,M.mobNames = {},{}
+S.language.follow(function()
+ for slot=1,18 do M.slotNames[slot]=slot==4 and "" or T("slot."..slot) end
+ for mob=0,13 do M.mobNames[mob+1]=T("mob."..mob) end
+end)
 M.families={[10]={6,9},[11]={6,14},[12]={1,7},[13]={1,17},[14]={4,4}}
 M.races = {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
 local offsets = {Human={0,0},Dwarf={2,-4},NightElf={-3,5},Gnome={-5,3},HighOrderSkyborne={-3,4},Orc={3,-3},Undead={-1,-2},Troll={1,2},WindshaperSkyborne={-4,3}}
@@ -34,19 +38,19 @@ end
 function M.preset(index,raid,race)
  local x=DeltaSimPresets[index]
  local ip,dp={kind="IP",rank=6},{kind="DP",rank=4}
- local b={name=x.name,race=race or "Human",gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},talents=C.ParseTalentString(x.code),
+ local b={name=S.modelName(x.name),race=race or "Human",gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},talents=C.ParseTalentString(x.code),
   options={backstab=x.backstab or false,useSnD=not x.noSlice},poisons={mh=x.flip and dp or ip,oh=x.flip and ip or dp}}
  M.raidMode(b,raid);b.autoRaid=raid;return b
 end
 function M.live(settings,prev)
  local p=C.Read(settings)
- local b={name=UnitName("player") or "Actuel",race=p.race=="Scourge" and "Undead" or p.race or "Human",gear=p.equipment,ench=p.allEnchants,suffix=p.suffix,pendingLinks=p.pendingLinks,
+ local b={name=UnitName("player") or T("sheet.current"),race=p.race=="Scourge" and "Undead" or p.race or "Human",gear=p.equipment,ench=p.allEnchants,suffix=p.suffix,pendingLinks=p.pendingLinks,
   talents=p.talents,poisons=p.poisons,level=p.level,options={useVanishGarrote=settings.useVanishGarrote},warnings={}}
- if not p.sources.talents then b.unreadable=true;b.warnings[1]="Talents illisibles. Utilise /dsim talents <code>." end
- if p.secrets>0 then b.warnings[#b.warnings+1]="Certaines valeurs sont masquées. Relis le personnage hors combat." end
- if p.talentPoints>0 and p.talentPoints<51 and p.level==60 then b.warnings[#b.warnings+1]=p.talentPoints.."/51 points de talents lus." end
- if not next(p.poisons) then b.warnings[#b.warnings+1]="Aucun poison lu. Vérifie les deux mains dans Préparation." end
- if p.level~=60 then b.warnings[#b.warnings+1]="Les calculs sont prévus pour le niveau 60." end
+ if not p.sources.talents then b.unreadable=true;b.warnings[1]=T("warn.talents") end
+ if p.secrets>0 then b.warnings[#b.warnings+1]=T("warn.hidden") end
+ if p.talentPoints>0 and p.talentPoints<51 and p.level==60 then b.warnings[#b.warnings+1]=T("warn.points",p.talentPoints) end
+ if not next(p.poisons) then b.warnings[#b.warnings+1]=T("warn.poison") end
+ if p.level~=60 then b.warnings[#b.warnings+1]=T("warn.level") end
  M.raidMode(b,false)
  if not prev then
   local mh,oh=C.TemporaryEnchants()
@@ -59,6 +63,58 @@ function M.live(settings,prev)
   for _,k in ipairs({"consumes","buffs","stones","options"}) do b[k]=prev[k] or {} end
  end
  return b
+end
+-- The areas ("biomes") of a fight, by the AreaType numbers of WoWSims (sim/core/target.go). Any number of
+-- them, none when unset. Snow keeps the field that earlier versions saved.
+local rules=DeltaSimAreas or {items={},sets={}}
+function M.areas(target)
+ local here={}
+ for a,on in pairs(target and target.biomes or {}) do if on then here[a]=true end end
+ if target and target.snowy then here[3]=true end
+ return here
+end
+-- A factor counts once, however many of its areas the fight is in (sim/core/area.go).
+function M.inside(rule,here)
+ for _,a in ipairs(rule.areas) do if here[a] then return true end end
+ return false
+end
+-- Stats of areas add to the printed ones, one entry per area (sim/core/database.go areaStats).
+function M.areaStats(i,here,add)
+ for a,stats in pairs(i.areas or {}) do if here[a] then add(stats) end end
+end
+local function times(stats,k)
+ local out={}
+ for key,v in pairs(stats) do out[key]=v*k end
+ return out
+end
+function M.setStats(id,pieces,stats,here)
+ local rule=(rules.sets[id] or {})[pieces]
+ return rule and rule.amount and M.inside(rule,here) and times(stats,rule.amount) or stats
+end
+local function placed(effect,rule,here)
+ if not effect or not rule or not M.inside(rule,here) then return effect end
+ local z=M.copy(effect)
+ local use=z.onUse
+ if use and use.stats then
+  if rule.amount then use.stats=times(use.stats,rule.amount) end
+  if rule.dur then use.dur=use.dur*rule.dur end
+ end
+ for _,a in ipairs(z.procs or {}) do if rule.amount and a.stats then a.stats=times(a.stats,rule.amount) end end
+ -- WoWSims casts the second spell on the same proc. A roll of its own at the same rate has the same mean.
+ if rule.extra then z.procs[#z.procs+1]=rule.extra end
+ return z
+end
+-- The rows of Items.lua as these areas make them. Both engines read their effects here.
+function M.itemEffect(id,target)
+ local rule=rules.items[id]
+ return rule and placed(DeltaSimItems.items[id],rule,M.areas(target)) or DeltaSimItems.items[id]
+end
+function M.setEffect(id,target)
+ local set,list=DeltaSimItems.sets[id],rules.sets[id]
+ if not set or not list then return set end
+ local z={name=set.name,bonuses={}}
+ for n,bonus in pairs(set.bonuses) do z.bonuses[n]=placed(bonus,list[n],M.areas(target)) end
+ return z
 end
 function M.fits(i,slot)
  return i and i.kind==kind[slot] and not (slot==16 and i.hand==3 or slot==17 and i.hand==1)
@@ -127,14 +183,14 @@ function M.prepareRaid(b,enabled,overrides)
 end
 function M.canEquip(gear,s,id)
  local i=db.items[id]
- if id and not M.fits(i,s) then return false,"Emplacement incompatible." end
+ if id and not M.fits(i,s) then return false,T("error.slot") end
  if i then
   local n=0
   for j,other in pairs(gear) do if j~=s then
-   if i.unique and other==id then return false,"Objet unique déjà équipé." end
+   if i.unique and other==id then return false,T("error.unique") end
    if i.limit and db.items[other] and i.limit==db.items[other].limit then n=n+1 end
   end end
-  if n>=(i.quantity or 1) then return false,"Limite de catégorie atteinte." end
+  if n>=(i.quantity or 1) then return false,T("error.limit") end
  end
  return true
 end
@@ -164,16 +220,16 @@ end
 local talents={}
 for _,tr in ipairs(DeltaSimData.talentTrees) do for _,v in ipairs(tr.talents) do talents[v.key]=v end end
 function M.validTalents(t)
- if not t or M.points(t)>51 then return nil,"Maximum de 51 points." end
+ if not t or M.points(t)>51 then return nil,T("error.points") end
  for _,tr in ipairs(DeltaSimData.talentTrees) do
   local spent,last,prior=0,-1,0
   for _,v in ipairs(tr.talents) do
    if v.row~=last then prior=spent; last=v.row end
    local r=t[v.key] or 0
-   if r>v.max or r<0 then return nil,"Rang invalide." end
-   if r>0 and prior<v.row*5 then return nil,v.name.." exige "..v.row*5 .." points dans les rangées précédentes." end
+   if r>v.max or r<0 then return nil,T("error.rank") end
+   if r>0 and prior<v.row*5 then return nil,T("error.row",v.name,v.row*5) end
    local req=talents[DeltaSimPrereqs[v.key]]
-   if r>0 and req and (t[req.key] or 0)<req.max then return nil,"Prérequis de "..v.name.." : "..req.name.." au maximum." end
+   if r>0 and req and (t[req.key] or 0)<req.max then return nil,T("error.need",v.name,req.name) end
    spent=spent+r
   end
  end
@@ -181,10 +237,10 @@ function M.validTalents(t)
 end
 function M.rank(b,t,d)
  local nextRank=(b.talents[t.key] or 0)+d
- if nextRank<0 or nextRank>t.max then return false,"Rang hors limites." end
- local T=M.copy(b.talents);T[t.key]=nextRank>0 and nextRank or nil
- local ok,msg=M.validTalents(T);if not ok then return false,msg end
- b.talents=T; b.options.useSnD=nil;b.options.backstab=nil
+ if nextRank<0 or nextRank>t.max then return false,T("error.bounds") end
+ local now=M.copy(b.talents);now[t.key]=nextRank>0 and nextRank or nil
+ local ok,msg=M.validTalents(now);if not ok then return false,msg end
+ b.talents=now; b.options.useSnD=nil;b.options.backstab=nil
  return true
 end
 function M.toggleBuff(b,k)
@@ -194,17 +250,24 @@ function M.toggleBuff(b,k)
  end
  b.buffs[k]=on or nil
 end
-function M.toggleFood(b,id)
+-- What cannot stay beside this consumable, and how many elixirs are already there.
+function M.rivals(b,id)
  local c=db.consumes[id];local n=0
- if b.consumes[id] then b.consumes[id]=nil;return true end
  local remove={}
  for k in pairs(b.consumes) do
   local v=db.consumes[k]
-  if (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
+  if k==id then
+  elseif (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
    remove[#remove+1]=k
   elseif v.kind==11 then n=n+1 end
  end
- if c.kind==11 and n>=3 then return false,"Trois élixirs sont déjà sélectionnés." end
+ return remove,n
+end
+function M.toggleFood(b,id)
+ local c=db.consumes[id]
+ if b.consumes[id] then b.consumes[id]=nil;return true end
+ local remove,n=M.rivals(b,id)
+ if c.kind==11 and n>=3 then return false,T("error.elixirs") end
  for _,k in ipairs(remove) do b.consumes[k]=nil end
  b.consumes[id]=true;return true
 end
@@ -214,23 +277,25 @@ function M.build(b,settings)
   talents=M.copy(b.talents),equipment=M.copy(b.gear),enchants={},poisons=M.copy(b.poisons),options=M.copy(b.options),warnings=M.copy(b.warnings or {}),
   buffs=M.copy(b.buffs),consumes=M.copy(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
  local function warn(s) p.warnings[#p.warnings+1]=s end
+ local here=M.areas(p.target)
+ p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.rates={}
  local function effect(key,label,id)
-  if not key then warn(label.." · "..(effectInfo.missing[id] or "effet spécial non simulé."));return end
+  if not key then warn(T("warn.about",label,S.note(effectInfo.missing[id]) or T("warn.effect")));return end
   local value=settings.rates and settings.rates[key]
   if effectInfo.observed[id] then
    if value and value>0 then
     p.rates[key]=value
-    warn(label.." · estimation sur "..value.." dégâts par invocation.")
-   else warn(label.." · dégâts de l’invocation à saisir dans Équipement.") end
+    warn(T("warn.summoned",label,value))
+   else warn(T("warn.summon",label)) end
   elseif value and value>0 then
    p.rates[key]=value
-   warn(label.." · hypothèse de "..value.." déclenchements/min.")
-  else warn(label.." · effet spécial en attente d’un taux dans Équipement.") end
+   warn(T("warn.rated",label,value))
+  else warn(T("warn.rate",label)) end
  end
- local s,T=p.stats,p.talents
+ local s,t=p.stats,p.talents
  local offset=offsets[b.race]
- if not offset then warn("Race inconnue. Base humaine utilisée.");offset={0,0} end
+ if not offset then warn(T("warn.race"));offset={0,0} end
  s.str,s.agi,s.ap=80+offset[1],130+offset[2],100
  local function add(st,scale)
   for k,v in pairs(st or {}) do s[k]=(s[k] or 0)+(scale and math.floor(v*scale/10000+0.5) or v) end
@@ -240,10 +305,11 @@ function M.build(b,settings)
   local id=b.gear[slot];local i=db.items[id]
   if i and M.fits(i,slot) then
    add(i.stats); if i.mobs then add(i.mobs[p.target.mob]) end
+   M.areaStats(i,here,add)
    if i.suffix then
     local suffix
     for _,sid in ipairs(i.suffix) do if sid==b.suffix[slot] then suffix=db.suffixes[sid];break end end
-    if suffix then add(suffix.stats,i.points);add(suffix.extra) else warn(i.name.." : suffixe à choisir.") end
+    if suffix then add(suffix.stats,i.points);add(suffix.extra) else warn(T("warn.suffix",i.name)) end
    end
    for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
    if id==276743 and p.target.bleeding then add({str=DeltaSimItems.items[id].bleedStrength}) end
@@ -253,15 +319,15 @@ function M.build(b,settings)
     add(e.stats);flat[slot]=e.flat
     if slot==16 or slot==17 then p.enchants[slot==16 and "mh" or "oh"]=e.id end
     if M.partialEnchant(e) then effect(M.rateKey(e.id,true),e.name) end
-   elseif b.ench[slot] then warn("Enchantement inconnu #"..b.ench[slot].." ("..M.slotNames[slot]..").") end
+   elseif b.ench[slot] then warn(T("warn.enchant",b.ench[slot],M.slotNames[slot])) end
    local stone=db.consumes[b.stones[slot]]
    if M.stoneFits(i,stone) then
     p.stones[slot]=b.stones[slot];add(stone.stats); flat[slot]=(flat[slot] or 0)+(stone.flat or 0)
-   elseif stone then warn(stone.name.." incompatible avec "..i.name..".") end
-  elseif id then warn(M.slotNames[slot].." : objet inconnu #"..id..".") end
+   elseif stone then warn(T("warn.stone",stone.name,i.name)) end
+  elseif id then warn(T("warn.item",M.slotNames[slot],id)) end
  end
  for id,n in pairs(p.sets) do
-  for qty,st in pairs(db.sets[id] or {}) do if n>=qty then add(st) end end
+  for qty,st in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,st,here)) end end
  end
  if p.target.mob==6 then
   if (p.sets[161] or 0)>=3 then add({ap=15}) end
@@ -281,11 +347,11 @@ function M.build(b,settings)
  p.mh,p.oh=weapon(16),weapon(17)
  if not p.oh then p.poisons.oh=nil end
  
- if not M.validTalents(T) then p.error="Vérifie les points et les prérequis des talents." end
- if not p.mh then p.error="Choisis une arme en main droite." end
- if T.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error="Mutilate exige deux dagues." end
- if p.options.backstab==nil then p.options.backstab=not T.Mutilate and not T.Hemorrhage and T.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
- if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error="Backstab et Ambush exigent une dague en main droite." end
+ if not b.loose and not M.validTalents(t) then p.error=T("error.tree") end
+ if not p.mh then p.error=T("error.mainHand") end
+ if t.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error=T("error.daggers") end
+ if p.options.backstab==nil then p.options.backstab=not t.Mutilate and not t.Hemorrhage and t.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
+ if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error=T("error.dagger") end
  for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
  for id in pairs(b.consumes) do
   local x=db.consumes[id]
@@ -293,7 +359,7 @@ function M.build(b,settings)
    if x.kind==1 then p.potion=x;p.potionID=id
    elseif x.kind==5 and x.damage then
     if (id~=13180 and id~=22151) or p.target.mob==8 then p.bomb=x
-    else warn(x.name.." exige une cible morte-vivante.") end
+    else warn(T("warn.undead",x.name)) end
    elseif id==12450 then p.juju=true
    elseif x.kind~=12 and x.kind~=5 then add(x.stats) end
    if x.mobs then add(x.mobs[p.target.mob]) end
@@ -309,13 +375,13 @@ function M.build(b,settings)
   p.maxHealth=1523+20+(math.floor((76+(s.sta or 0))*p.primaryMult+1e-8)-20)*15+(s.hp or 0)
  end
  local racial=b.race=="Human" and 1 or 0
- local crit=(s.cr or 0)/14+(T.Malice or 0)+racial
+ local crit=(s.cr or 0)/14+(t.Malice or 0)+racial
  p.agiCrit=p.agility*DeltaSimData.critPerAgi
  p.crit=crit+p.agiCrit+(s.crit or 0);p.spellCrit=crit+(s.sc or 0)
- local hit=(s.hr or 0)/10+(T.Precision or 0)+(b.race=="Dwarf" and 1 or 0)
+ local hit=(s.hr or 0)/10+(t.Precision or 0)+(b.race=="Dwarf" and 1 or 0)
  p.hit=hit+(s.hit or 0);p.spellHit=hit+(s.sh or 0)
  if p.equipment[10]==278264 then p.ohHit=p.hit+2 end
- p.expertise=(s.er or 0)/10+(T.WeaponExpertise or 0)+(s.exp or 0)
+ p.expertise=(s.er or 0)/10+(t.WeaponExpertise or 0)+(s.exp or 0)
  p.hasteMult=(1+(s.haste or 0)/1000+(s.speed or 0)/100)*(b.race:find("Skyborne") and 1.02 or 1)
  p.armorPen=s.arp or 0;p.flatPhysicalDamage=s.phys or 0
  if p.error then table.insert(p.warnings,1,p.error) end

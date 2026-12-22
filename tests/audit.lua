@@ -39,7 +39,7 @@ for id,v in pairs(db.items) do
  weapon[slot]=id;count=count+1
 end
 assert(missing==25,missing)
-print("items",count,"with handlers",procs,"warning",missing,"suffix pairs",suffix)
+echo("items",count,"with handlers",procs,"warning",missing,"suffix pairs",suffix)
 local fits,skipped,uncertain=0,0,0
 for _,e in ipairs(db.enchants) do
  local ok
@@ -56,10 +56,10 @@ for _,e in ipairs(db.enchants) do
   end
   if ok then break end
  end
- if ok then fits=fits+1 else skipped=skipped+1;print("incompatible",e.name,e.id) end
+ if ok then fits=fits+1 else skipped=skipped+1;echo("incompatible",e.name,e.id) end
 end
 assert(uncertain==1,uncertain)
-print("enchants",fits,skipped,"warning",uncertain)
+echo("enchants",fits,skipped,"warning",uncertain)
 local n=0
 for id,x in pairs(db.consumes) do
  local b=M.preset(3,false)
@@ -71,7 +71,7 @@ local buffs=0
 for k in pairs(db.buffs) do
  local b=M.preset(3,false);M.toggleBuff(b,k);run(b);buffs=buffs+1
 end
-print("consumes",n,"buffs",buffs)
+echo("consumes",n,"buffs",buffs)
 local b=M.preset(3,false,"Undead")
 b.gear[13],b.gear[14]=19949,21670
 b.poisons.mh={kind="TX",rank=1}
@@ -97,4 +97,4 @@ for _,tree in ipairs(DeltaSimData.talentTrees) do
   assert(E.Run(profile,1,123).dps>=0);total=total+1
  end
 end
-print("races",#M.races,"nodes",total,"extras OK")
+echo("races",#M.races,"nodes",total,"extras OK")

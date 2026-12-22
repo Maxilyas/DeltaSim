@@ -1,11 +1,10 @@
-"""End-to-end simulation in a mock WoW client, including EP migration and tooltip comparisons."""
-import sys
-import modules, ui
+"""Hunter and Paladin from the saved file of a character in points to a simulated fight, through every page and room.
+Add --zip <archive> to test a release."""
+import display,ui,workshop
 
 def test(token):
-    vm=modules.load(token)
-    g=vm.globals()
-    ui.l,ui.g,ui.s=vm,g,g.DeltaSim
+    vm=display.session(token,first=True)
+    ui.bind(vm)
     vm.execute("""
 local S,M=DeltaSim,DeltaSimProfiles
 local x=S.class.builds[1]
@@ -30,38 +29,47 @@ assert(M.live({}).fallback)
 S.restore();mockDrain()
 assert(S.sheet.gear[3]==x.gear[3])
 S.replace(M.preset(1,true,"Human"));S.seed=234
-S.simulate(false,true);mockDrain(40000)
+S.stop();S.simulate(false,true);mockDrain(40000)
 assert(S.results and S.results.dps>0,S.message)
 assert(S.results.abilities[token=="HUNTER" and "Auto Shot" or "Holy Strike"])
 assert(not S.lastDrawError,S.lastDrawError)
 """)
-    for mode in range(1,9):
-        cmds=ui.layout(mode)
-        for cmd in cmds:
+    # Nothing of the Rogue in the pages of another class.
+    for word in ("sacs","objectifs","combat","bilan","atelier","talents","modeles","preparation","boss","tenues","reglages"):
+        vm.execute('SlashCmdList.DELTASIM("%s");DeltaSim.stop();for i=1,60 do advance() end'%word)
+        for cmd in display.checked_layout(vm,word):
             text=(cmd.text or '')+' '+(cmd.tip or '')
-            for needle in ['poison','Voleur','Éviscération','Sinister Strike','Assassinat']:
-                assert needle not in text,(token,mode,text)
-        if '--render' in sys.argv and mode in (1,2,3,5,6):ui.draw(mode,token.lower()+'-dps-'+str(mode))
+            for needle in ('poison','Voleur','Éviscération','Sinister Strike','Assassinat'):
+                assert needle not in text,(token,word,text)
+        if ui.FONTS:workshop.picture(vm,"%s-%s"%(token.lower(),word))
     if token=="HUNTER":
-        ui.s.petSelect=True
-        cmds=ui.layout(5)
-        if "--render" in sys.argv: ui.draw(5,"hunter-pets")
-        assert sum(c.k=="hit" and c.x in (38,260) and c.h==30 for c in cmds)==20
-        ui.s.petSelect=None
+        # Nineteen families and none, each with its worth.
+        vm.execute("""
+local S,W=DeltaSim,DeltaSim.workshop
+S.essential.lab("target");S.Draw();press(S.texts["play.petTip"])
+local R=W.rooms.target
+assert(R.pets and #R.shown==20);for i=1,30 do advance() end;S.Draw();assert(R.shown[1].value)
+press(S.texts["play.petsBack"]);assert(not R.pets)
+""")
     vm.execute("""
-local S,M=DeltaSim,DeltaSimProfiles
+local S,M,T=DeltaSim,DeltaSimProfiles,DeltaSim.texts
+local W,E=S.workshop,S.essential
 local function finish()
- mockDrain(40000)
- assert(not S.busy and not S.planner.running and not S.planner.lastError and not S.lastDrawError,S.lastDrawError or S.planner.lastError or S.message)
+ mockDrain(60000)
+ assert(not S.busy and not S.bench.error and not S.lastDrawError,S.lastDrawError or S.bench.error or S.message)
 end
-S.tab=4;M.prepareRaid(S.sheet,false);S.changed();S.Draw();S.tab=1;S.Draw()
-S.simulate(false,true);finish()
+-- A character without any help still has a number.
+E.lab("prep");S.Draw();press(T["prep.none"]);mockFinish()
 assert(S.results and S.results.dps>0 and not next(S.sheet.buffs))
-S.tab=6;S.builds.compare();finish()
-assert(S.buildRows and #S.buildRows==(token=="HUNTER" and 5 or 2))
-S.builds.choose(3);assert(S.sheet.options.style==S.class.builds[3].style)
-S.tab=2;S.simulate(true);finish();assert(S.weights and #S.weights==6)
-S.tab=7;local a=S.loot.parse(mockItem(12082));S.loot.calculate(a,60);finish()
+-- The known builds of the class. A build takes its own rotation with it.
+W.enter("talents");W.rooms.talents.models=true;S.Draw()
+local K=W.rooms.talents
+local choice,styles=nil,{}
+for _,q in ipairs(K.rows) do for _,p in ipairs(DeltaSimPresets) do if q.code==p.code then styles[p.style or q.code]=true;if p.style==S.class.builds[3].style then choice=q end end end end
+local n=0;for _ in pairs(styles) do n=n+1 end;assert(n>=(token=="HUNTER" and 5 or 2),n)
+W.change(choice.apply);mockFinish();assert(S.sheet.options.style==S.class.builds[3].style)
+E.navigate(4);S.simulate(true,true,true);mockFinish();assert(S.weights and #S.weights==6)
+local a=S.loot.parse(mockItem(12082));S.loot.calculate(a,60);mockFinish()
 assert(a.result.best and a.result.n==60 and a.result.best.delta)
 S.toggleMode(true);finish();assert(S.unit=="EP" and not S.results)
 S.toggleMode(false);finish();assert(S.unit=="DPS" and not S.results)
@@ -70,10 +78,12 @@ GameTooltip:hover(mockItem(12082));finish()
 assert(GameTooltip:body():find("DPS"),GameTooltip:body())
 GameTooltip:Hide()
 S.auto.set(false);finish()
-S.tab=8;DeltaSimDB.duration=20;DeltaSimDB.iterations=10
-S.state.wishes={[12082]=true};S.planner.open(4);finish()
-assert(#S.planner.rows>0)
+-- The followed pieces, each with its worth.
+DeltaSimDB.duration=20;S.changed();S.state.wishes={[12082]=true};SlashCmdList.DELTASIM("favoris");finish()
+assert(W.rooms.pieces.rows[1].id==12082 and W.rooms.pieces.rows[1].value.margin)
 """)
-    print(token,'DPS, talent imports, gear migration, stats, planner, models, loot and automatic tooltip OK')
+    print(token,'DPS, talent imports, gear migration, every page, known builds, weights, points and back, automatic tooltip OK')
 if __name__=="__main__":
-    for key in ["HUNTER","PALADIN"]:test(key)
+    import parallel
+    parallel.run("combat_ui",[("test",(token,)) for token in ("HUNTER","PALADIN")])
+    print("Hunter and Paladin through the window OK")

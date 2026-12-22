@@ -1,6 +1,6 @@
--- Same item, sheet, seed, sample count and worn enchant, with or without a slot filter.
+-- Same item, seed, sample count and worn enchant: the bags, the bank, a roll and the workshop give one number.
 local S,M=DeltaSim,DeltaSimProfiles
-local L,P,I=S.loot,S.planner,S.insights
+local L,I,V,W,B=S.loot,S.insights,S.verdict,S.workshop,S.bench
 local b=M.preset(3,true)
 assert(M.equip(b,10,226828) and M.equip(b,9,nil))
 b.ench[10]=8206
@@ -19,8 +19,8 @@ local d=DeltaSimDB
 d.duration,d.durationVariation,d.talentString=45,0,DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 local function finish()
- mockDrain(40000)
- assert(not P.running and not P.lastError and not S.lastDrawError,P.lastError or S.lastDrawError)
+ mockDrain(60000)
+ assert(not B.error and not S.lastDrawError,B.error or S.lastDrawError)
 end
 local function has(view,label)
  for _,cmd in ipairs(view) do
@@ -28,22 +28,28 @@ local function has(view,label)
  end
 end
 local function close(a,b) assert(math.abs(a-b)<1e-8,tostring(a).." vs "..tostring(b)) end
-local function check(item,slot,expected)
- L.calculate(item,200);finish()
- local r=item.result
- assert(r and r.n==200 and r.best)
- P.open(1);P.query=tostring(item.id);P.phase=0;P.availability=0;P.slot=slot or 0
- P.run();finish()
- assert(#P.rows==expected,#P.rows)
- for _,q in ipairs(P.rows) do
-  local v=q.value
-  local row
-  for _,z in ipairs(r.rows) do if z.slot==q.slot then row=z end end
-  assert(row and row.index and q.applied==row.ench and row.ench==b.ench[q.slot])
-  assert(v.n==r.n)
-  close(v.base,r.dps);close(v.dps,row.dps);close(v.delta,row.delta);close(v.margin,row.margin)
-  assert(I.planVerdict(v)==I.summary(r,row))
+-- The same piece in the workshop, where the sheet wears the real equipment.
+local pieces=W.rooms.pieces
+local function check(item,slots)
+ local r
+ for _,slot in ipairs(slots) do
+  SlashCmdList.DELTASIM("atelier");pieces.pick(slot,"item");pieces.query=tostring(item.id);S.Draw();finish()
+  assert(#pieces.rows==1 and pieces.rows[1].id==item.id)
+  local v=pieces.rows[1].value
+  assert(v and v.n>=B.firm)
+  L.calculate(item,v.n);finish()
+  r=item.result
+  assert(r and r.n==v.n and r.best and #r.rows==#slots)
+  local row;for _,z in ipairs(r.rows) do if z.slot==slot then row=z end end
+  assert(row and row.index and row.ench==b.ench[slot])
+  close(v.base,r.dps);close(v.dps,row.dps);close(v.delta,row.delta)
+  -- The same fights. The loot chooses between two places and widens its margin, a list of one place does not.
+  local _,jobs=L.plan(item)
+  local one,two=DeltaSimEngine.Run(jobs[1],r.n,S.seed).samples,DeltaSimEngine.Run(jobs[row.index],r.n,S.seed).samples
+  close(v.margin,select(2,S.pairedDiff(one,two,r.n,1)));close(row.margin,select(2,S.pairedDiff(one,two,r.n,#slots)))
  end
+ -- The longest series is the one that stays.
+ r=S.auto.cached(item.key);item.result=r
  return r
 end
 local trial=M.copy(S.sheet)
@@ -56,13 +62,15 @@ local unknown=L.baseline()
 unknown.gear[16]=999999999
 local profile,reason=L.replacement(unknown,w,16)
 assert(not profile and reason=="Pièce portée inconnue")
-local r=check(w,nil,2)
+W.reset();finish()
+local r=check(w,{16,17})
 for _,row in ipairs(r.rows) do
- print(string.format("Deathbringer slot %d, %d fights, enchant %d, loot and planner %+.4f +/- %.4f DPS",
+ echo(string.format("Deathbringer slot %d, %d fights, enchant %d, bags and workshop %+.4f +/- %.4f DPS",
   row.slot,r.n,row.ench,row.delta,row.margin))
 end
 assert(L.bank[1].result==r)
 local tip=GameTooltip
+DeltaSimDB.detailed=true
 tip:hover(weapon)
 local body=tip:body()
 assert(body:find("Crusader") and body:find("Agility") and not body:find("Fiery Weapon"))
@@ -71,9 +79,6 @@ mockRolls[404]={link=weapon,ends=mockTime+25}
 tip:hover(nil,"GetLootRollItem",{404});assert(body==tip:body())
 mockRolls[404]=nil
 tip:Hide()
--- Do not satisfy the single-hand query from the preceding two-hand run.
-P.cache={};P.entries=0
-check(w,17,1)
 -- A warning specific to one hand must not taint the other verdict.
 local original=M.build
 M.build=function(sheet,settings)
@@ -89,12 +94,13 @@ for _,row in ipairs(mixed.rows) do
  row.delta,row.margin=3,1
  assert(I.summary(mixed,row)==(row.slot==16 and "Calcul partiel" or "Gain probable"))
 end
-check(L.bags[2],nil,2)
+check(L.bags[2],{11,12})
 local hat=L.bags[3]
-local partial=check(hat,nil,1)
+local partial=check(hat,{1})
+assert(B.face(pieces.rows[1].value)=="same" and pieces.rows[1].value.note)
 assert(I.summary(partial,partial.best)=="Calcul partiel")
 tip:hover(hat.link);assert(tip:body():find("Calcul partiel"));tip:Hide()
-assert(has(S.layout(),"Calcul partiel"))
+L.open(1);L.pick=hat;S.Draw();assert(has(S.layout(),"À vérifier"))
 -- A two-slot item whose second slot really is incompatible needs no adjustment.
 local trinket=L.parse(mockItem(11815))
 local one,jobs=L.plan(trinket)
@@ -104,28 +110,24 @@ local z=DeltaSimEngine.Run(jobs[2],20,S.seed)
 L.score(one,{a,z},20,20)
 local _,margin=S.pairedDiff(a.samples,z.samples)
 close(one.best.margin,margin)
-local q=P.rows[1]
 local roll={item=hat,seconds=25}
 local row=partial.best
 partial.notes={};partial.slotNotes=nil;row.note=nil
 for _,case in ipairs({
- {3,2,"Gain probable"},{-3,2,"Perte probable"},
- {2,2,"Écart incertain"},{-2,2,"Écart incertain"},{0,.5,"Écart incertain"},
- {0,0,"DPS identique"},{3,0,"Estimation",true},{0,0,"Calcul partiel",false,"Effet incomplet"}
+ {3,2,"Gain probable","C’est mieux"},{-3,2,"Perte probable","Moins bien"},
+ {2,2,"Écart incertain","Trop proche"},{-2,2,"Écart incertain","Trop proche"},{0,.5,"Écart incertain","Trop proche"},
+ {0,0,"DPS identique","Pareil"},{3,0,"Estimation","C’est mieux",true},{0,0,"Calcul partiel","À vérifier",false,"Effet incomplet"}
 }) do
- local delta,m,label,preview,note=unpack(case)
+ local delta,m,label,answer,preview,note=unpack(case)
  row.delta,row.margin,row.note=delta,m,note
  partial.preview,partial.n,partial.notes=preview,preview and 12 or 200,note and {note} or {}
- local v=q.value
- v.delta,v.margin,v.n,v.note=delta,m,partial.n,note
- assert(I.summary(partial,row)==label and I.planVerdict(v)==label,label)
+ local v=V.of(hat,partial)
+ assert(I.summary(partial,row)==label and select(2,V.answer(v.rows[v.best]))==answer,label)
  assert(has(S.rollLayout(roll),label),label)
- S.tab=7;L.pick=hat;assert(has(S.layout(),label),label)
- S.tab=8
- if label~="Gain probable" and label~="Perte probable" then assert(has(S.layout(),label),label) end
+ L.pick=hat;assert(has(S.layout(),answer),answer)
  tip:hover(hat.link)
- if label~="Gain probable" and label~="Perte probable" then assert(tip:body():find(label,1,true),tip:body()) end
+ assert(tip:body():find(V.label(v),1,true) and (tip:body():find("Mieux que",1,true)~=nil)==(label=="Gain probable"),tip:body())
  tip:Hide()
 end
-assert(S.live.ench[16]==1900 and S.live.ench[17]==2564 and S.sheet.ench[16]==nil)
-print("DPS verdicts, real partial item, boundaries, filters, worn enchants, bank and roll parity OK")
+assert(S.live.ench[16]==1900 and S.live.ench[17]==2564)
+echo("DPS verdicts, real partial item, boundaries, worn enchants, bank, roll and workshop parity OK")

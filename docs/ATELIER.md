@@ -1,0 +1,201 @@
+# L’Atelier
+
+L’Atelier répond à « et si je changeais ceci ? ». Il remplace les neuf onglets du mode Expert depuis la 0.24.0. Rien n’est équipé, acheté ni dépensé en jeu : tout se passe sur un personnage d’essai.
+
+![Une pièce, un emplacement, tout ce qui peut la remplacer](media/atelier-pieces.jpg)
+
+## Le personnage d’essai
+
+La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la préparation. Le vrai personnage (`W.real()`) est l’équipement porté avec les talents appris, sous la même préparation et le même combat.
+
+- Chaque changement relance le total. La barre du bas montre ce total et l’écart avec la vraie tenue, avec les mêmes combats pour les deux.
+- « Tes essais » liste ce qui diffère, avec une croix pour revenir sur un seul changement. **Annuler** défait le dernier, jusqu’à vingt.
+- « Remettre ma vraie tenue » reprend l’équipement et les talents du personnage.
+
+## Cinq salles
+
+![Ce que chaque point de talent rapporte](media/atelier-talents.jpg)
+
+![Ce que le groupe et les sacs apportent](media/atelier-preparation.jpg)
+
+| Salle | Contenu |
+| --- | --- |
+| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid, mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
+| Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. [Mes meilleurs talents](#mes-meilleurs-talents), spécialisations connues, races, code WoWSims |
+| Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
+| Adversaire | Six combats de départ, durée, niveau, armure, type, nombre de cibles, pause, lieu. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
+| Tenues | Comparer des tenues entières en solo, en donjon et en raid, avec ce que rapporte chaque pièce. Lire [celle d’un autre joueur](#la-tenue-dun-autre-joueur). Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale), puis [les talents et les habitudes qui lui vont](#la-tenue-puis-les-talents-et-les-habitudes). Importer et exporter |
+
+Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP, pas d’adversaire avant le niveau 60.
+
+## D’où viennent les nombres d’une liste
+
+`Bench.lua` mesure des variantes de la fiche pendant les images libres. Une ligne est une fonction `apply(fiche, combat)`, comparée à la même fiche sans elle. Une ligne peut avoir sa propre référence avec `base`.
+
+1. Les lignes visibles d’abord, sur une première série courte, en gris.
+2. Puis les mieux placées sur davantage de combats. Le nombre prend alors sa couleur.
+3. La ligne sous la souris passe en premier.
+4. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
+
+La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire : revenir en arrière est immédiat. `B.join` ajoute des lignes à la liste affichée : les pièces d’une tenue que le joueur vient de choisir. Une liste dont les nombres ne dépendent pas de toute la fiche le dit avec `ground` : [la progression](FENETRE.md#ma-progression) ne refait que la marche nouvelle.
+
+Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête.
+
+Les longues recherches (la meilleure tenue, les meilleurs talents, les meilleures habitudes) se partagent un seul ouvrier, `Planner.lua`. Tant que `P.running` est vrai, tous les autres attendent. `P.run(tâche)` lance une recherche, et l’arrête d’elle-même si la fiche ou le combat change.
+
+## Mes meilleurs talents
+
+![Les points à déplacer, et ce qu’ils rapportent](media/meilleurs-talents.jpg)
+
+Au niveau 60, dans **Talents**, un bouton cherche les meilleurs arbres pour la tenue, la préparation et le combat de la fiche. La réponse est une liste de points à retirer et à mettre, avec un nombre et sa marge. **Essayer ces talents** les met sur le personnage d’essai, **Annuler** revient en arrière. Rien n’est appris en jeu.
+
+Trois réponses au plus, de la plus légère à la plus forte :
+
+| Réponse | Ce qu’elle respecte |
+| --- | --- |
+| Quelques points | Dix points déplacés au plus, aucun talent utilitaire touché |
+| Garder l’utilitaire | Le meilleur arbre qui garde tous les points sans effet sur ces dégâts, et la position du Chasseur |
+| Le meilleur | Le plus de dégâts. Seuls les talents marqués « gardé » sont sûrs de rester |
+
+Une réponse n’est montrée que si son gain dépasse sa marge, et si elle apporte quelque chose de plus que la précédente. Sinon la page dit que les talents font déjà partie des meilleurs.
+
+### Les points à garder
+
+Un clic sur un talent le marque « gardé » : il reste dans toutes les réponses. Rien n’est gardé par défaut. Un talent qui ne change rien aux dégâts simulés peut servir ailleurs, et la simulation ne peut pas le savoir. Le garder d’office paraissait prudent, mais ces points sont aussi ceux qui ouvrent les rangées d’un arbre. Dans les combats de donjon du tableau plus bas, garder 5 points de remplissage enlève 46 des 85 DPS trouvés au Voleur, et les 28 DPS trouvés au Chasseur disparaissent.
+
+La page le dit donc à la place du joueur :
+
+- « = » sous un talent : il ne rapporte rien dans ce combat, la recherche peut l’enlever.
+- En ambre dans la réponse : les points sans effet que le joueur perd, avec leur nombre.
+- En gris : des points au choix, qui ouvrent seulement la suite de l’arbre. Ils suivent d’abord les talents du joueur, puis la spécialisation connue la plus proche.
+- « Garder l’utilitaire » montre ce que coûte le fait de ne rien perdre.
+
+Un talent peut être à « = » à cause du combat choisi. Le Pistage amélioré du Chasseur ne compte que contre un type de créature, et les économies de mana ne servent pas dans un combat court. Choisir l’adversaire avant de chercher.
+
+### Comment elle cherche
+
+`Search.lua` procède ainsi :
+
+1. **La valeur de chaque point.** Autour d’un arbre, chaque talent est combattu sans ses points, ou avec tous ses rangs. Un arbre troué n’est pas légal mais se combat : c’est la question posée. Un talent sans aucun effet donne les mêmes combats au dernier chiffre, il est écarté après le quart des combats.
+2. **Les arbres que ces valeurs permettent.** `Q.solve` trouve exactement le meilleur arbre légal : rangées, prérequis, points gardés, 51 points. Deux millisecondes. Il est appelé six fois, avec un attachement de plus en plus fort aux points en place : on obtient des propositions qui vont de quelques points à un autre arbre.
+3. **De vrais combats** entre ces propositions, avec le même hasard des deux côtés. La meilleure est rejouée sur trois fois plus de combats, acceptée si elle gagne, puis tout recommence autour d’elle.
+4. **Plusieurs départs.** Les talents du joueur, puis les trois meilleures spécialisations connues sur cette tenue. Partir d’un seul côté laisse la recherche sur une colline.
+5. **La façon de jouer.** Chaque arbre est essayé avec et sans Débiter, avec et sans Attaque sournoise, avec et sans familier. La réponse dit quelles habitudes changent, et le bouton les règle avec les points.
+6. **Le plus simple.** Parmi les arbres qui valent le meilleur à un millième près, celui qui déplace le moins de points.
+7. **Le nombre** vient de 200 combats nouveaux, 600 si un doute subsiste. Aucun n’a servi à choisir.
+
+Une recherche interrompue reprend où elle en était. Les réponses de huit recherches restent en mémoire : passer de Donjon à Raid puis revenir est immédiat.
+
+### Ce qu’elle trouve
+
+Mesuré hors jeu, tenues pré-raid des modèles de WoWSims, six recherches par ligne avec un hasard différent, DPS relu sur 1 500 à 4 000 autres combats. Solo et donjon sans aide de groupe, raid avec. La spécialisation connue est jouée de la façon qui lui va le mieux.
+
+| Personnage | Combat | Talents de départ | Meilleure spé connue | Trouvé | Points déplacés | Temps en jeu |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur, Combat | Solo, 15 s | 720 | 720 | 720 | 0 | 7 s |
+| | Donjon, 45 s | 562 | 639 | 647 à 649 | 32 à 34 | 18 s |
+| | Raid, 180 s | 1 015 | 1 159 | 1 155 à 1 159 | 32 à 34 | 28 s |
+| Chasseur, Précision | Solo, 15 s | 696 | 696 | 726 | 13 | 7 s |
+| | Donjon, 45 s | 577 | 595 | 604 à 607 | 24 | 9 s |
+| | Raid, 180 s | 636 | 693 | 715 | 15 | 20 s |
+| Paladin, Vindicte | Solo, 15 s | 406 | 406 | 427 à 428 | 8 ou 9 | 5 s |
+| | Donjon, 45 s | 462 | 462 | 462 | 0 | 3 s |
+| | Raid, 180 s | 632 | 632 | 654 à 657 | 2 | 11 s |
+
+- **Contre la meilleure spécialisation connue** : de 0 à +5 %, et 0,3 % en dessous au pire. Les modèles publiés sont déjà très bons pour leur propre tenue. L’écart grandit avec une autre tenue : +8 % pour le Voleur à deux dagues sur 15 secondes.
+- **Contre une recherche dix à trente fois plus longue**, qui essaie en plus tous les échanges d’un ou deux points : 0,9 % de moins au pire, 0,2 % en moyenne.
+- **Le temps** : 1 à 10 secondes de calcul, 2 000 à 10 000 combats. Le temps en jeu suppose 60 images par seconde et la vitesse normale. La première réponse utile arrive en une à sept secondes. Huit cibles pendant 3 minutes demandent 17 à 23 secondes, un combat de dix minutes environ 80. Une image prend 5 à 6 millisecondes de calcul, comme les autres recherches.
+- **Le nombre affiché** : sur 72 réponses, 0,8 DPS sous la vérité en moyenne, une seule hors de sa marge. Lu sur les combats qui ont choisi l’arbre, il serait trop flatteur de 2,6 DPS chez le Chasseur et de 5,5 chez le Paladin.
+
+## Régler ma façon de jouer
+
+Dans **Adversaire**, un bouton cherche la meilleure combinaison des habitudes pour cette fiche et ce combat. La réponse dit lesquelles changent et ce que l’ensemble rapporte. **Jouer comme ça** règle la fiche.
+
+La recherche essaie chaque habitude, puis les plus prometteuses deux par deux, et recommence tant que quelque chose s’améliore. Elle part de la façon de jouer du joueur, puis de celle que demandent ses talents. Une habitude qui n’apporte rien seule revient à ce que fait le joueur. Le nombre vient de combats nouveaux. Une à quatre secondes en jeu.
+
+Trois choses ne sont jamais touchées :
+
+- ce qui est un fait et non un choix : rangs appris, munitions, carquois, temps passé par le familier sur la cible, sa compétence ;
+- la famille du familier, qui a sa propre liste ;
+- Exposer l’armure quand le joueur l’entretient déjà, parce que tout son groupe en profite.
+
+`tests/search.py` compare le résultat à toutes les combinaisons possibles du Paladin et du Chasseur.
+
+## La tenue, puis les talents et les habitudes
+
+Dans **Tenues**, **La meilleure tenue**, la case « Puis mes talents et mes habitudes » enchaîne les trois recherches. Le nombre compte tout, une ligne dit la part des talents et des habitudes, et **Essayer cette tenue** met l’ensemble sur le personnage d’essai. Le détail des points est alors dans **Mes meilleurs talents**.
+
+Un seul tour suffit. Refaire la tenue avec les nouveaux talents a été mesuré hors raid, combat de 45 secondes :
+
+| | Tenue portée | Meilleure tenue | Puis talents et habitudes | Deuxième tour |
+| --- | ---: | ---: | ---: | ---: |
+| Voleur, Combat | 775 | 1 139 | 1 221 | 1 225 |
+| Chasseur, Précision | 688 | 930 | 969 | 969 |
+| Paladin, Vindicte | 449 | 683 | 711 | 711 |
+
+Le deuxième tour double le temps pour 0,3 % au plus. Il n’est donc pas proposé.
+
+## Le lieu du combat
+
+Trente-quatre objets valent plus en forêt, dans la neige, en ville ou de nuit. « Lieu » place le combat dans une instance, à l’endroit où se trouve le personnage, ou dans des biomes choisis un par un. Solo, Donjon et Raid n’ont aucun lieu : un bonus n’est jamais compté en silence. Les règles viennent de WoWSims (`tools/areas.py`, `tests/biomes.py`).
+
+## La tenue d’un autre joueur
+
+![Ce que la tenue d’un autre donnerait sur toi](media/tenue-d-un-autre.jpg)
+
+Sous la liste des tenues, une bande dit qui est en cible et ce que l’on peut en faire, avant tout clic. **Lire sa tenue** lit ce qu’il porte, enchantements et suffixes compris (`Inspect.lua`). Sa tenue entre dans la liste, portée par le personnage : mes talents, ma race, ma préparation.
+
+À droite, la même tenue en solo, en donjon et en raid, puis **Pièce par pièce** : ce que chaque changement rapporte seul sur la tenue portée. Un clic sur une ligne essaie ce changement, **Essayer** met toute la tenue, **Garder** l’enregistre. Les deux mains changent ensemble quand l’une ne peut pas suivre seule. Un anneau ou un bijou commun aux deux tenues n’est pas une différence, quel que soit son côté.
+
+| Situation | Ce que dit la bande |
+| --- | --- |
+| Personne, une créature, soi-même | Cibler un joueur de sa classe |
+| Une autre classe | Son nom, sa classe, et que seules les tenues de la même classe se comparent |
+| Adversaire, trop loin, refus du jeu, fenêtre du jeu ouverte sur quelqu’un d’autre | La raison, et quoi faire |
+| Deux demandes en moins de deux secondes | Attendre |
+| Pas de réponse en cinq secondes, joueur parti, aucune pièce donnée | Ce qui s’est passé. Rien n’est redemandé sans un clic |
+
+- **Une pièce inconnue** du catalogue, ou cachée par le client, laisse la mienne à sa place, et le panneau de droite dit combien. Un enchantement illisible ne compte pas, et c’est dit.
+- **Les noms ne sont pas enregistrés.** Les six dernières tenues lues restent en mémoire jusqu’à la déconnexion. Seul **Garder** en met une dans la sauvegarde, sous ce nom et telle qu’elle a été lue : un emplacement illisible reste le mien, et la phrase pour la discussion le dit aussi.
+- **Un bouton DeltaSim** apparaît à côté de la fenêtre d’inspection du jeu, pour un joueur de la même classe et au niveau 60. Il ouvre cette salle sur sa tenue.
+- **Une classe sans moteur** compare ces tenues par points, quand son rôle en a. Sinon la salle et le bouton n’apparaissent pas ([les neuf classes](CLASSES.md)).
+
+### Ce que le client permet
+
+Lu dans le code d’interface de Forever 1.60.1 (71542), sous `Interface/AddOns`. `tests/client_api.py` relit ces points.
+
+| Sujet | Source | Conséquence |
+| --- | --- | --- |
+| `NotifyInspect` n’est ni protégé ni restreint | `Blizzard_APIDocumentationGenerated/PlayerScriptDocumentation.lua`, ligne 1516 | Un addon peut demander, hors combat |
+| La réponse est `INSPECT_READY`, avec l’identifiant du joueur | `PaperDollInfoDocumentation.lua`, ligne 352 | Une réponse pour quelqu’un d’autre est ignorée |
+| Le serveur abandonne les demandes trop rapprochées | `Blizzard_InspectUI/Camelot/Blizzard_InspectUI.lua`, ligne 106 | Deux secondes entre deux demandes, jamais de seconde demande automatique |
+| Le jeu écrit l’unité au moment de demander, ouvre sa fenêtre à la réponse, oublie le joueur en la fermant | Même fichier, lignes 41 à 50, 88 à 95 et 144 à 152 | Fenêtre ouverte sur le même joueur : ses pièces sont lues sans rien demander. `ClearInspectPlayer` seulement si aucune fenêtre du jeu n’inspecte |
+| Le menu du jeu refuse un adversaire, une cible trop loin, et tout le monde quand on est mort | `Blizzard_UnitPopupShared/UnitPopupSharedButtonMixins.lua`, lignes 285 à 302 | `UnitCanAttack`, `UnitIsDeadOrGhost`, `CanInspect` et `CheckInteractDistance` donnent la raison |
+| Identité, classe et nom peuvent être cachés | `UnitDocumentation.lua`, lignes 911, 1241, 2489 et 3296 | `issecretvalue` sur chaque réponse. Sans identité, rien n’est lu |
+| Les pièces se lisent par lien | `Blizzard_InspectUI/Mainline/InspectPaperDollFrame.lua`, ligne 220 | Le lien porte l’enchantement et le suffixe. Il arrive parfois après la réponse : relu pendant trois secondes au plus |
+
+La fenêtre d’inspection n’est ni modifiée ni accrochée à une fonction. Le bouton est créé hors combat, comme celui de la fenêtre du personnage (`Dock.lua`, `K.face` et `K.foot`).
+
+## Échanger une tenue
+
+`Exchange.lua` lit et écrit le format des addons d’export de WoWSims : un texte JSON avec la classe, la race, le niveau, les talents et les pièces. La race d’un texte importé n’est pas appliquée. Une pièce inconnue est comptée et signalée. La ligne pour Pawn reprend les poids mesurés par la page Combat, pour cette tenue et ce combat.
+
+## Ajouter une salle
+
+```lua
+local R={needs="fights"}          -- "fights", "sixty", "simulation" ou rien
+DeltaSim.workshop.rooms.name=R    -- et son nom dans W.order
+function R.draw(ui,X,Y,w,h) … end -- enter() et leave() sont facultatifs
+```
+
+Afficher une liste mesurée : `B.show(id, lignes)` une fois par état, `B.look(lignes visibles)` à chaque dessin, `W.window` et `W.value` pour la présentation. Changer la fiche passe toujours par `W.change(fonction)`, le combat par `W.fight(fonction)` : l’annulation et le total suivent.
+
+## Limites
+
+- Les prix demandent Auctionator, et les composants viennent du client. Sans l’un des deux, aucun prix n’est affiché.
+- Les talents de l’autre joueur ne sont pas lus : sa tenue est essayée avec les miens.
+- La valeur d’un talent est celle d’un point ajouté ou retiré à cette fiche. Deux valeurs ne s’additionnent pas.
+- **Aucune recherche ne prouve qu’il n’existe rien de mieux.** Celle des talents donne la même réponse à 0,5 % près d’un hasard à l’autre.
+- Une spécialisation qui demande d’autres armes n’est proposée que si la tenue les porte : deux dagues pour Estropier.
+- Une tenue visée avec « En faire mon but » garde ses pièces, pas les talents trouvés avec elle.
+- Aucun essai en jeu pour l’instant.

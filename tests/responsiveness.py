@@ -1,4 +1,7 @@
-"""Measure real addon callbacks in the mock client. No waiting for a real display frame."""
+"""Measure real addon callbacks in the mock client. No waiting for a real display frame.
+
+The settings page is on screen for the total of the sheet, the best outfit of the bags for the other one.
+--baseline compares with another revision that has the workshop (0.24 or later)."""
 import argparse
 import math
 from statistics import median
@@ -37,7 +40,7 @@ mockEvent("ADDON_LOADED","DeltaSim")
 if token=="ROGUE" then DeltaSimDB.talentString=DeltaSimPresets[3].code end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 assert(S.read())
-S.open()
+S.essential.navigate(4);S.open()
 assert(S.live and not S.ep and not S.busy and not S.profile().error)
 S.seed=12345
 function step()
@@ -60,9 +63,9 @@ def measure(token, outfit, budget):
     step=g.step
     start=perf_counter()
     if outfit:
-        s.planner.open(6)
+        vm.execute('DeltaSim.essential.lab("sets");DeltaSim.workshop.rooms.sets.view="best";DeltaSim.Draw();DeltaSim.planner.run()')
     else:
-        s.simulate(False,False,True)
+        s.simulate(False,True,True)
     launch=(perf_counter()-start)*1000
     assert (s.planner.running if outfit else s.busy)
     frames=[]

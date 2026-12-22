@@ -6,25 +6,25 @@ import sys
 import display,progression,ui
 
 QUEST='''
-offer,quest={},{}
+offer,quest,given={},{},{}
 QuestFrame=CreateFrame("Frame","QuestFrame")
 QuestFrame:Hide()
 hidden=false
 C_QuestLog={ShouldShowQuestRewards=function(id) assert(id==777);return not hidden end}
 function GetQuestID()return 777 end
 function GetNumQuestChoices()return #offer end
-function GetQuestItemInfoLootType(kind,i)assert(kind=="choice");return offer[i].currency and 1 or 0 end
+function GetNumQuestRewards()return #given end
+local function pool(kind) assert(kind=="choice" or kind=="reward");return kind=="choice" and offer or given end
+function GetQuestItemInfoLootType(kind,i) return pool(kind)[i].currency and 1 or 0 end
 prices={[776]=1520,[720]=930,[1978]=610,[4768]=455,[118]=5,[99999]=77,[270043]=1210,[8250]=4100}
 equipment={[99999]="INVTYPE_FEET"}
 function GetQuestItemInfo(kind,i)
- assert(kind=="choice")
- local q=offer[i]
+ local q=pool(kind)[i]
  if q.slow then return "",134400,1,1,false,q.id end
  return q.name or (DeltaSimCatalog.items[q.id] or {}).name or "Récompense "..q.id,134400,q.count or 1,q.quality or 2,q.usable~=false,q.id
 end
 function GetQuestItemLink(kind,i)
- assert(kind=="choice")
- local q=offer[i]
+ local q=pool(kind)[i]
  return not q.slow and mockItem(q.id,0,q.suffix) or nil
 end
 C_Item=C_Item or {}
@@ -49,15 +49,31 @@ end
 function settle(n) for i=1,n or 30 do advance() end;mockDrain(200000) end
 function leave() QuestFrame:Hide();mockEvent("QUEST_FINISHED");settle(3) end
 function visibleQuest() return DeltaSim.questFrame and DeltaSim.questFrame:IsShown() or false end
+-- What a small window writes, one text a line and without its colours. Nothing leaves the window, no
+-- click hides another, and nothing claims an exact number.
+function read(commands,width,height)
+ local t,hits={},{}
+ for _,c in ipairs(commands) do
+  assert(c.x>=0 and c.y>=0 and c.x+c.w<=width+.01 and c.y+c.h<=height+.01,c.k.." "..tostring(c.text))
+  if c.k=="label" then t[#t+1]=(c.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end
+  if c.k=="hit" then
+   for _,o in ipairs(hits) do assert(c.x>=o.x+o.w or o.x>=c.x+c.w or c.y>=o.y+o.h or o.y>=c.y+c.h,"overlapping clicks: "..tostring(c.tip).." / "..tostring(o.tip)) end
+   hits[#hits+1]=c
+  end
+ end
+ local all="\\n"..table.concat(t,"\\n").."\\n"
+ assert(not all:find("± 0 ",1,true) and not all:find("à 0 ",1,true) and not all:find("± 0,0",1,true),"a margin of zero: "..all)
+ return all
+end
 function texts()
  assert(visibleQuest() and not DeltaSim.questError,tostring(DeltaSim.questError))
- local width,height=DeltaSim.quests.size(#DeltaSim.quests.entries)
- local t={}
- for _,c in ipairs(DeltaSim.questLayout(DeltaSim.quests.entries)) do
-  assert(c.x>=0 and c.y>=0 and c.x+c.w<=width+.01 and c.y+c.h<=height+.01,c.k.." "..tostring(c.text))
-  if c.k=="label" then t[#t+1]=c.text end
- end
- return "\\n"..table.concat(t,"\\n").."\\n"
+ return read(DeltaSim.questLayout(DeltaSim.quests.entries),DeltaSim.quests.size(#DeltaSim.quests.entries))
+end
+-- A window shows whole numbers from ten up. The tooltip keeps the decimals.
+function rounded(v)
+ local a=math.abs(v)
+ local n=a>=9.95 and math.floor(a+.5) or math.floor(a*10+.5)/10
+ return (v<0 and "-" or "+")..(string.format("%g",n):gsub("%.",","))
 end
 function has(text) return texts():find("\\n"..text.."\\n",1,true)~=nil end
 '''
@@ -107,6 +123,12 @@ local mixed=fact(9,nil,"mixed",{"agi",4},{"sta",-2})
 assert(check("one gain",{loss,up,mixed},"only",2).trades==1)
 check("dominated",{fact(5,"gain",nil,{"agi",2}),up},"best",2)
 check("same slot, no order",{fact(5,"gain",nil,{"agi",6}),up},"several")
+-- Two gains for one place, one stronger and the other tougher: each says what it is for.
+local strong,tough=fact(5,"gain",nil,{"agi",6},{"sta",1}),fact(5,"gain",nil,{"agi",4},{"sta",9})
+local r=check("stronger or tougher",{loss,strong,tough},"several");assert(r.sides[2]=="kill" and r.sides[3]=="hold")
+r=check("the other way round",{tough,strong},"several");assert(r.sides[1]=="hold" and r.sides[2]=="kill")
+assert(not check("both ways",{fact(5,"gain",nil,{"agi",6},{"hit",1}),fact(5,"gain",nil,{"agi",9})},"several").sides)
+assert(not check("two places",{fact(10,"gain",nil,{"agi",9}),tough},"several").sides)
 assert(check("two slots",{fact(10,"gain",nil,{"agi",9}),up,loss},"several").count==2)
 check("equal gains",{up,fact(5,"gain",nil,{"agi",4},{"sta",2})},"several")
 check("trade-offs",{mixed,loss},"trade")
@@ -161,10 +183,12 @@ assert(visibleQuest() and has("Quelle récompense choisir ?"))
 assert(#Q.entries==4 and engineCalls==0 and not S.frame)
 local s=Q.state()
 assert(s.status=="several" and s.count==2 and s.pick==nil,serialize(s))
-assert(has("2 pièces supérieures") and has("à toi de choisir") and has("Pas un équipement") and has("Compromis"))
+assert(has("2 pièces supérieures, à toi de choisir") and has("Pas un équipement") and has("Compromis") and has("C’est mieux"),texts())
+-- A trade-off shows what it gains and what it costs before anything else. No fight, so no DPS.
+assert(texts():find("\\nCompromis\\n+3,7 dégâts/s\\n-3 Force\\n",1,true) and not texts():find("DPS",1,true),texts())
 leave();assert(not visibleQuest() and #Q.entries==0)
 turnIn({{id=776},{id=720},{id=118}})
-s=Q.state();assert(s.status=="only" and s.pick==2 and has("Seule pièce supérieure") and has("Statistiques supérieures") and has("1 compromis à regarder"))
+s=Q.state();assert(s.status=="only" and s.pick==2 and has("Seule pièce supérieure, 1 compromis à regarder") and has("À prendre") and has("+8 Force"),texts())
 ''')
     picture(vm,"quete-27")
     vm.execute('''
@@ -177,7 +201,7 @@ for _,fact in ipairs(e.row.facts) do assert(body:find(S.facts.text(fact),1,true)
 local n=#S.loot.recent
 Q.detail(e);mockDrain(60000)
 local v=S.essentialModel()
-assert(v.page==2 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+1)
+assert(v.page==1 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+1)
 S.frame:Hide();assert(visibleQuest())
 leave()
 -- Nothing better: the best vendor price, stack included.
@@ -188,7 +212,7 @@ assert(s.sell==nil);leave()
 prices[1156]=250
 turnIn({{id=4768},{id=118,count=5},{id=1156}})
 s=Q.state()
-assert(s.sell==1 and has("Aucune amélioration") and has("Meilleur prix   ·   4 pa 55 pc"),texts())
+assert(s.sell==1 and has("Aucune amélioration, meilleur prix : 4 pa 55 pc") and has("À vendre") and has("Pareil"),texts())
 ''')
     picture(vm,"quete-prix")
     vm.execute('''
@@ -198,13 +222,13 @@ leave()
 turnIn({{id=4768},{id=99999}})
 local s=Q.state();assert(s.open==1 and s.status=="unread" and not s.sell and has("Absent du catalogue"));leave()
 turnIn({{id=720},{id=99999}})
-s=Q.state();assert(s.status=="only" and s.pick==1 and has("1 pièce non comparée"));leave()
+s=Q.state();assert(s.status=="only" and s.pick==1 and has("Seule pièce supérieure, 1 pièce non comparée"));leave()
 -- The client says what this character cannot wear, and what it already can.
 turnIn({{id=720,usable=false},{id=4768}})
 s=Q.state();assert(s.status=="none" and has("Inutilisable") and not s.pick);leave()
 -- A better piece for later: the level is named, not hidden.
 turnIn({{id=8250,usable=false},{id=4768}})
-s=Q.state();assert(s.status=="later" and s.pick==1 and has("Rien pour maintenant") and has("Niveau 47 requis"),texts())
+s=Q.state();assert(s.status=="later" and s.pick==1 and has("Rien pour maintenant, niveau 47 requis") and has("Plus tard") and has("Niveau 47 requis") and has("+4 Agilité"),texts())
 ''')
     picture(vm,"quete-plus-tard")
     vm.execute("leave();assert(engineCalls==0)")
@@ -232,7 +256,7 @@ local s=Q.state()
 assert((s.status=="best" or s.status=="lead") and Q.entries[s.pick].id==17068,serialize(s))
 for i,e in ipairs(Q.entries) do
  local r=e.item.result
- assert(r.best and r.n>=24 and e.delta==r.best.delta and e.margin==r.best.margin and has((S.verdict.amount(e.row))),e.name)
+ assert(r.best and r.n>=24 and e.delta==r.best.delta and e.margin==r.best.margin and has(rounded(e.delta)),e.name.." "..texts())
  -- Same numbers as a click in the bags for the same item.
  for _,bag in ipairs(S.loot.bags) do if bag.key==e.item.key then assert(S.verdict.current(bag).slot==e.slot) end end
 end
@@ -277,7 +301,7 @@ local S,Q=DeltaSim,DeltaSim.quests
 local s=Q.state()
 assert(s.status~="waiting" and visibleQuest(),serialize(s))
 local all=texts()
-if useEP then assert(all:find(" EP\\n",1,true) and not all:find("DPS",1,true) and not all:find("±",1,true),all) else assert(all:find(" DPS\\n",1,true),all) end
+if useEP then assert(all:find(" EP\\n",1,true) and not all:find("DPS",1,true) and not all:find("±",1,true) and not all:find("près",1,true),all) else assert(all:find(" DPS près\\n",1,true),all) end
 ''')
         picture(vm,"quete-60-"+token.lower())
     print("Level 60: simulated order, refinement, combat, cancellation, new equipment, score mode OK")
@@ -320,7 +344,9 @@ for i=1,200000 do
   if not first then first=Q.entries[2].item.result;assert(first.n==60) end
   -- The bags, the window and a click stay available: nothing holds the foreground.
   if Q.refining() then longer=true;assert(not S.busy and has("Calcul prolongé…")) end
-  steps[Q.entries[2].item.result.n]=true
+  -- Eye of the Beast is settled by the first sixty fights since both sides share their luck
+  -- (docs/MOTEUR.md): Blackhand's Breadth is the piece that asks for more.
+  for _,e in ipairs(Q.entries) do steps[e.item.result.n]=true end
  else assert(not first,"the finished answer left the screen") end
  if not busy then break end
 end
@@ -336,12 +362,20 @@ for _,e in ipairs(Q.entries) do
 end
 local tyranny,eye,breadth=Q.entries[1],Q.entries[2],Q.entries[3]
 assert(math.abs(eye.delta-tyranny.delta)<6 and eye.delta<0 and breadth.delta-breadth.margin>0,eye.delta.." "..tyranny.delta)
--- Both slots with their margins on the line of the window.
+-- Both slots with their margins on the tooltip of each card, and the exact number behind the rounded one.
 local n=0
 for _,c in ipairs(S.questLayout(Q.entries)) do
- if c.k=="hit" and c.nativeTip and c.nativeTip:find("Bijou 1   ·   ",1,true) then n=n+1;assert(select(2,c.nativeTip:gsub(" DPS ± %d","")) ==2,c.nativeTip) end
+ if c.k=="hit" and c.nativeTip and c.nativeTip:find("Bijou 1   ·   ",1,true) then
+  n=n+1;assert(select(2,c.nativeTip:gsub(" DPS ± %d","")) ==2 and c.nativeTip:find((S.verdict.amount(Q.entries[n].row)),1,true) and has(rounded(Q.entries[n].delta)),c.nativeTip)
+ end
 end
 assert(n==3)
+-- One scale for the three bars: the lit part of each one follows its number.
+local lit,bars={},{}
+for _,c in ipairs(S.questLayout(Q.entries)) do if c.k=="skin5" and c.h==9 and not c.alpha then lit[#lit+1]=c.w end end
+assert(#lit==3)
+for j,e in ipairs(Q.entries) do bars[j]=lit[j]/math.abs(e.delta) end
+assert(math.abs(bars[1]-bars[2])<1e-6 and math.abs(bars[2]-bars[3])<1e-6,table.concat(bars," "))
 ''')
     if seed==1:picture(vm,"quete-bijoux")
     print("Trinkets of a real turn-in, draw",seed,": extra fights in the background, right slot, margins OK")
@@ -366,23 +400,126 @@ S.newSeed();settle();opened()
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");calls=engineCalls;for i=1,60 do advance() end
 assert(engineCalls==calls and not visibleQuest())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
-assert(visibleQuest() and not Q.refining() and Q.entries[2].item.result.n>=200)
+assert(visibleQuest() and not Q.refining() and Q.entries[3].item.result.n>=200)
 leave()
 -- Without automatic comparisons the window still finishes its own answers.
 SlashCmdList.DELTASIM("auto off");S.newSeed();settle()
-turnIn({{id=13966},{id=13968}})
+turnIn({{id=13966},{id=13965}})
 assert(not Q.refining() and Q.entries[2].item.result.n>=200 and Q.entries[2].slot==13,Q.entries[2].item.result.n)
 leave()
 ''')
     print("Extra fights stop with the quest, a fight or new equipment, and work without automatic comparisons OK")
+
+def single():
+    """A player's report, 22 December 2026: nothing opened for a quest with one reward."""
+    vm=session()
+    vm.execute('''
+login()
+local Q=DeltaSim.quests
+local function one(choices,rewards,event) given=rewards or {};turnIn(choices or {},event) end
+-- One object to choose, or one given in any case.
+one({{id=720}});assert(visibleQuest() and has("Ta récompense") and has("Mieux que tes gants") and has("Mains, à la place de tes gants") and has("À porter") and has("Tu la reçois en rendant la quête."),texts());leave()
+one(nil,{{id=720}});assert(visibleQuest() and has("Mieux que tes gants") and Q.entries[1].given);leave()
+one(nil,{{id=720}},"QUEST_DETAIL");assert(visibleQuest());leave()
+one(nil,{{id=1978},{id=118},{id=776}});assert(visibleQuest() and #Q.entries==2 and has("Tes récompenses"),texts());leave()
+-- Not better: said plainly, with what a merchant gives.
+one(nil,{{id=776}});assert(has("Un compromis") and has("Tu la reçois en rendant la quête. Prix au marchand : 15 pa 20 pc."),texts());leave()
+one(nil,{{id=8250,usable=false}});assert(has("Rien pour maintenant, niveau 47 requis") and has("Plus tard"),texts());leave()
+one(nil,{{id=99999}});assert(visibleQuest() and has("Absent du catalogue"),texts());leave()
+-- Another type of weapon: what there is to check is named, alone or among others.
+one(nil,{{id=3935}});assert(has("Type d’arme différent") and has("Main droite, à la place de ta dague") and not has("À porter"),texts());leave()
+one({{id=3935},{id=720}});assert(has("À vérifier") and has("Type d’arme différent"),texts());leave()
+-- Money, a potion or a currency open nothing, and nothing keeps running.
+for _,q in ipairs({{},{{id=118}},{{id=118,currency=true}}}) do one(nil,q);assert(not visibleQuest());leave() end
+one({{id=118}});assert(not visibleQuest());leave()
+-- With a real choice, what is given besides stays out of the comparison.
+one({{id=720},{id=1978}},{{id=776}});assert(#Q.entries==2 and has("Quelle récompense choisir ?"));leave()
+-- The link can arrive after the window of the game.
+given={{id=720,slow=true}};offer={};QuestFrame:Show();mockEvent("QUEST_COMPLETE");for i=1,20 do advance() end
+assert(not visibleQuest());given[1].slow=nil;mockEvent("QUEST_ITEM_UPDATE");settle();assert(visibleQuest() and has("Mieux que tes gants"));leave()
+-- An empty slot is not a piece to compare with.
+worn[10]=nil;mockEvent("PLAYER_EQUIPMENT_CHANGED",10);settle()
+one({{id=720}});assert(has("C’est mieux, l’emplacement est vide") and has("Mains, emplacement libre"),texts());leave()
+worn[10]=4768;mockEvent("PLAYER_EQUIPMENT_CHANGED",10);settle();one({{id=720}})
+''')
+    picture(vm,"quete-seule")
+    vm=drakkisath()
+    vm.execute('''
+login();prices={}
+local Q=DeltaSim.quests
+given={{id=17068}};offer={};QuestFrame:Show();mockEvent("QUEST_COMPLETE");settle()
+local e=Q.entries[1]
+assert(visibleQuest() and has("Mieux que "..(e.slot==16 and "ta masse" or "ta hache")) and has(rounded(e.delta)) and not Q.refining(),texts());leave()
+given={{id=13966}};mockEvent("QUEST_COMPLETE");QuestFrame:Show();settle();assert(has("Moins bien que ton bijou") and has(rounded(Q.entries[1].delta)) and not has("À porter"),texts());leave()
+''')
+    print("Single reward: chosen or given, better, worse, later, unread, nothing for a potion or a currency OK")
+
+def names():
+    """Every item name of the three classes stays whole in the box of each small window. A layout only
+    knows the length of a name: one drawing for each length gives the letter and the lines, and all the
+    names of that length are measured against them."""
+    if not ui.FONTS:return
+    import functools
+    from PIL import Image,ImageDraw,ImageFont
+    pen=ImageDraw.Draw(Image.new("RGB",(4,4)))
+    font=functools.lru_cache(None)(lambda n:ImageFont.truetype(str(ui.FONTS/"segoeui.ttf"),n))
+    done=set()
+    for token in ("ROGUE","HUNTER","PALADIN"):
+        rules,all_names=session(token).execute('''
+login()
+local S,Q,R,db=DeltaSim,DeltaSim.quests,DeltaSim.reminders,DeltaSimCatalog
+Q.state=function() return {status="unread",open=1,trades=0} end
+local item
+for id in pairs(db.items) do
+ item=S.loot.parse(mockItem(id))
+ if item then S.loot.calculate(item,60);if item.result and item.result.facts then break end end
+end
+local verdict=S.verdict.of(item,item.result)
+item.origin="Sac à dos"
+local owned={item=item,row=verdict.rows[verdict.best or 1],verdict=verdict,id=item.id,place="Sac à dos",quality=2}
+R.rows={owned}
+local out,names,seen={},{},{}
+local function keep(box,commands,name)
+ for _,c in ipairs(commands) do
+  if c.k=="label" and c.text==name then out[#out+1]=table.concat({box,#name,c.size,c.w,c.h,c.lines or 1},"\\t");return end
+ end
+ error("no name on the window: "..name)
+end
+for _,i in pairs(db.items) do
+ local name=i.name
+ if name then
+  names[#names+1]=name
+  if not seen[#name] then
+   seen[#name]=true
+   local list={}
+   for n=1,4 do
+    list[n]={id=1,name=n==1 and name or "",kind="unread",quality=2}
+    Q.single=n==1 or nil;keep(n,S.questLayout(list),name)
+   end
+   owned.name,item.name=name,name
+   keep("reminder",S.reminderLayout(R.rows),name);keep("loot",S.rollLayout({item=item,seconds=40}),name)
+  end
+ end
+end
+return table.concat(out,"\\n"),table.concat(names,"\\n")
+''')
+        by_length={}
+        for name in set(all_names.split("\n"))-done:by_length.setdefault(len(name.encode()),[]).append(name);done.add(name)
+        for rule in rules.split("\n"):
+            box,length,size,w,h,most=rule.split("\t")
+            size,w,most=round(float(size)),float(w),int(most)
+            for name in by_length.get(int(length),()):
+                lines=ui.wrapped(pen,name,font(size),w) if most>1 else [name]
+                assert len(lines)<=most and len(lines)*size*1.18<=float(h)+2 and all(pen.textlength(q,font=font(size))*ui.GAME<=w+.5 for q in lines),(box,name,size,w,lines)
+    print(len(done),"item names of the three classes whole in the six boxes of the small windows OK")
 
 def lifecycle():
     vm=session()
     vm.execute('''
 login()
 local S,Q=DeltaSim,DeltaSim.quests
--- No window without a real choice.
-turnIn({});assert(not visibleQuest());turnIn({{id=720}});assert(not visibleQuest());leave()
+-- No window without a piece of equipment.
+turnIn({});assert(not visibleQuest());leave()
 turnIn({{id=118},{id=858}});assert(not visibleQuest(),"two potions");leave()
 -- A currency among the choices is not an item.
 turnIn({{id=720},{id=1,currency=true},{id=776}});assert(#Q.entries==2 and visibleQuest());leave()
@@ -428,7 +565,7 @@ GameTooltip.shown=true;GameTooltip.lines={};GameTooltip:AddLine("Native item");G
 local get=GameTooltip.GetItem;GameTooltip.GetItem=nil
 GameTooltip.data={id=720};GameTooltip.info={getterName="GetQuestItem",getterArgs={"choice",1}}
 mockItemTooltip(GameTooltip,GameTooltip.data);mockDrain(60000)
-assert(GameTooltip:body():find("Statistiques supérieures",1,true),GameTooltip:body())
+assert(GameTooltip:body():find("Mieux que tes gants",1,true),GameTooltip:body())
 GameTooltip.GetItem=get;GameTooltip:Hide()
 assert(engineCalls==0)
 ''')
@@ -438,5 +575,5 @@ assert(engineCalls==0)
 
 if __name__=="__main__":
     import parallel
-    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
+    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","single","names","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
     print("Quest reward choices OK")

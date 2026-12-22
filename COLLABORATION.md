@@ -8,7 +8,7 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 
 | Mission | Responsable | État |
 | --- | --- | --- |
-| Vues Essentiel | Codex, puis Claude | [PR 10](https://github.com/Maxilyas/DeltaSim/pull/10) · [Contrat](docs/ESSENTIEL.md) |
+| Vues Essentiel | Codex, puis Claude | [PR 10](https://github.com/Maxilyas/DeltaSim/pull/10) · remplacées en 0.24.0 |
 | F4 · Affichage, contextes, verdict | Claude | [PR 11](https://github.com/Maxilyas/DeltaSim/pull/11) · [Rapport](docs/F4.md) |
 | F5 · Voleur du niveau 1 au 59 | Claude | [PR 12](https://github.com/Maxilyas/DeltaSim/pull/12) · [Rapport](docs/F5.md) |
 | F6 · Chasseur et Paladin | Claude | [PR 13](https://github.com/Maxilyas/DeltaSim/pull/13) · [Rapport](docs/F6.md) |
@@ -16,7 +16,7 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 | Récompenses de quête, 0.20.0 | Claude | [PR 15](https://github.com/Maxilyas/DeltaSim/pull/15) · [Rapport](docs/QUETES.md) |
 | Pièces à porter, 0.21.0 | Claude | [PR 16](https://github.com/Maxilyas/DeltaSim/pull/16) · [Rapport](docs/RAPPELS.md) |
 | Premier retour en jeu, 0.21.1 et 0.21.2 | Claude | [PR 17](https://github.com/Maxilyas/DeltaSim/pull/17) · [Rapport](docs/QUETES.md) |
-| Le Sanctuaire, 0.22.0 | Claude | [Rapport](docs/SANCTUAIRE.md) |
+| Refonte graphique, 0.22.0 à 0.24.0 | Claude | [Fenêtre](docs/FENETRE.md), [Atelier](docs/ATELIER.md), [Objectifs](docs/OBJECTIFS.md), [Moteur](docs/MOTEUR.md) |
 
 Depuis le 21 décembre 2026, Claude a repris l’ensemble des responsabilités. [Le relais](docs/RELAIS.md) garde le point de départ et les critères.
 

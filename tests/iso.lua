@@ -15,7 +15,7 @@ local weapon=mockItem(17068,803)
 mockBags[0]={hand,raw,weapon}
 mockBags[6]={hand}
 mockEvent("ADDON_LOADED","DeltaSim")
-DeltaSimDB.lootEnchant=false
+DeltaSimDB.detailed=true
 DeltaSimDB.duration=45
 DeltaSimDB.durationVariation=0
 DeltaSimDB.talentString=DeltaSimPresets[3].code
@@ -62,24 +62,31 @@ mockEnd(700);mockDrain()
 -- Missing or incompatible enchants must not be silently treated as an empty enchant.
 preset.ench[10]=999999
 mockEvent("UNIT_INVENTORY_CHANGED","player");mockDrain()
-assert(not L.bags[1].result.best and has("Enchantement inconnu"),tip:body())
+assert(not L.bags[1].result.best and has("Enchantement porté inconnu"),tip:body())
 pending=true
 mockEvent("PLAYER_EQUIPMENT_CHANGED",10);mockDrain()
-assert(not L.bags[1].result.best and has("Enchantement en attente"),tip:body())
+assert(not L.bags[1].result.best and has("Enchantement porté en attente"),tip:body())
 pending=false;preset.ench[10]=8206
 mockEvent("ITEM_DATA_LOAD_RESULT",226828,true);mockDrain()
 assert(L.bags[1].result.best.ench==8206 and has("Greater Agility"))
 -- Try-on must carry the calculated enchant, even when the working sheet used a different one.
-SlashCmdList.DELTASIM("sacs")
-clickAt(120,226);mockFinish()
-clickAt(927,351);mockFinish()
+SlashCmdList.DELTASIM("sacs");mockDrain()
+L.select(L.bags[1]);S.Draw();press("Essayer sans l’équiper");mockFinish()
 assert(S.sheet.gear[10]==15063 and S.sheet.ench[10]==8206 and S.live.gear[10]==226828)
 local found=false
 for _,v in ipairs(S.layout()) do
  if v.item==15063 and v.slot==10 then
-  assert(v.nativeTip:find("Devilsaur Armor",1,true) and v.nativeTip:find("2 pièces",1,true) and v.nativeTip:find("Actif",1,true))
   found=true
  end
 end
 assert(found and not S.lastDrawError and not S.auto.lastError and not S.auto.lastTipError)
-print("Worn-slot enchant parity: gloves, re-enchant, empty slot, both hands and rings, bag, bank, loot, tooltip and try-on OK")
+-- In the workshop, the same gloves name the set they complete on this sheet.
+S.essential.lab("pieces",10);S.workshop.rooms.pieces.query="15063";S.Draw();mockDrain(60000);S.Draw()
+found=nil
+for _,v in ipairs(S.layout()) do
+ if v.k=="hit" and v.item==15063 and v.nativeTip and v.nativeTip:find("Devilsaur Armor",1,true) then
+  assert(v.nativeTip:find("2 pièces",1,true) and v.nativeTip:find("Actif",1,true),v.nativeTip);found=true
+ end
+end
+assert(found)
+echo("Worn-slot enchant parity: gloves, re-enchant, empty slot, both hands and rings, bag, bank, loot, tooltip and try-on OK")

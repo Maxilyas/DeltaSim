@@ -2,6 +2,7 @@
 import json,os,statistics,sys
 from pathlib import Path
 import modules
+from check import luck
 
 vm=modules.load("HUNTER")
 g=vm.globals()
@@ -16,7 +17,7 @@ for x in data:
     b=M.preset(3,True,"Human")
     b.options.pet=key
     p=M.build(b,vm.table_from({'duration':180,'durationVariation':0}))
-    r=g.DeltaSimEngine.Run(p,n,12345)
+    r=g.DeltaSimEngine.Run(p,n,luck(key))
     pet_names={'Pet Attack'}|{a.name for a in module.petSkills.values()}
     native=sum(v[1] for k,v in x['Actions'].items() if '/' in k and not k.startswith('Hawk '))
     lua=sum(v.dps for k,v in r.abilities.items() if k in pet_names)

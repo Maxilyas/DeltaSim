@@ -3,7 +3,9 @@ import json,sys
 from pathlib import Path
 import ui
 
-g=ui.g
+# A level 60 Rogue with the window open, as in the suites.
+g=ui.bind(ui.client()).globals()
+ui.l.execute("initMock()")
 g.checkOffhand="--offhand" in sys.argv
 ui.l.execute("""
 local S,L=DeltaSim,DeltaSim.loot
@@ -34,8 +36,8 @@ local cases=checkOffhand and {weapon[1],enchanted[3]} or {weapon[1],weapon[2],we
 for i,p in ipairs(cases) do
  local result=E.Run(p,checkOffhand and 8000 or 2000,12345)
  baseline=baseline or result
- local diff,margin=S.pairedDiff(baseline.samples,result.samples)
- rows[i]={lua=result.dps,sd=result.stdev,delta=diff,margin=margin*2.242/1.96}
+ local diff,margin=S.pairedDiff(baseline.samples,result.samples,nil,2)
+ rows[i]={lua=result.dps,sd=result.stdev,delta=diff,margin=margin}
 end
 """)
 if g.checkOffhand:

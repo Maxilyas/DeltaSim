@@ -1,7 +1,19 @@
 -- Minimal WoW UI and inventory surface, intentionally no C_Item or C_Spell.
 UIParent={GetWidth=function()return 1920 end,GetHeight=function()return 1080 end}
+-- The tests expect French. One that sets mockLocale before the addon loads gets another client.
+function GetLocale()return mockLocale or "frFR" end
 UISpecialFrames={};SlashCmdList={};STANDARD_TEXT_FONT="test"
 mockFrames={}
+-- The client reads "|x" as a code: "[on|raid]" loses its bar and its r. Only whole codes and "||" may be written.
+function mockWritten(text)
+ if type(text)~="string" or not text:find("|",1,true) then return end
+ local rest=text:gsub("||",""):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x(.-)|r","%1"):gsub("|H[^|]*|h(.-)|h","%1")
+ if rest:find("|",1,true) then error("The client reads a code in: "..text,3) end
+end
+do
+ local write=print
+ function print(...) for i=1,select("#",...) do mockWritten((select(i,...))) end;write(...) end
+end
 Enum={TooltipDataType={Item=0},BagIndex={CharacterBankTab_1=6,CharacterBankTab_2=7,AccountBankTab_1=15}}
 TooltipDataProcessor={AddTooltipPostCall=function(kind,fn)assert(kind==0);mockItemTooltip=fn end}
 local methods={}
@@ -27,8 +39,10 @@ function methods:CreateFontString()return CreateFrame("FontString")end
 function methods:IsShown()return self.shown end
 function methods:Show()self.shown=true end
 function methods:Hide()self.shown=false end
-function methods:SetText(text)self.text=text end
+function methods:SetText(text) if self.kind~="EditBox" then mockWritten(text) end;self.text=text end
 function methods:GetText()return self.text end
+-- mockWidth gives the width of a text to the tests that draw one.
+function methods:GetStringWidth()return mockWidth and mockWidth(self.text) or nil end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
 function CreateFrame(kind,name)
@@ -42,16 +56,19 @@ function CreateFrame(kind,name)
  if name then _G[name]=f end
  return f
 end
--- The client loads the saved variables just before ADDON_LOADED. The suites written
--- for the nine tabs start from a file that already chose them. A test that sets
--- mockSavedAsIs gives the addon the exact file it prepared, or none for a first
--- install (tests/display.py).
+-- The client loads the saved variables just before ADDON_LOADED. Without mockSavedAsIs the file
+-- comes from 0.23 and had chosen the nine tabs of that time: it must behave like any other. A test
+-- that sets it gives the addon the exact file it prepared, or none for a first install.
 function mockEvent(e,...)
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockSavedAsIs then
   DeltaSimDB=DeltaSimDB or {}
-  if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault="expert" end
+  if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault,DeltaSimDB.sanctuary="expert","told" end
  end
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
+ -- The search of the goals page would add thousands of fights to every other test.
+ if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockGoals and DeltaSimDB.goalsAuto==nil then DeltaSimDB.goalsAuto=false end
+ -- The guided tour covers the page: only its own test starts it.
+ if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockTour then DeltaSimDB.tour=nil end
 end
 function advance()
  local running=false
@@ -82,24 +99,17 @@ function clickAt(x,y,button)
  end
  error("No button at "..x..","..y)
 end
+-- The window open on a level 60 Rogue in a known outfit, its bags not read.
 function initMock()
- if DeltaSim.frame then DeltaSim.frame:Hide() end
- DeltaSim.editSlot=nil;DeltaSim.last=nil;DeltaSim.sheet=nil;DeltaSim.snapshot=nil;DeltaSim.previous=nil;DeltaSim.tab=1;DeltaSim.mode=1;DeltaSim.slot=16
- DeltaSimDB=DeltaSimDB or {};DeltaSimDB.lootAuto=false; DeltaSimDB.characters={}; DeltaSim.live=nil; DeltaSim.state=nil;DeltaSim.project=nil;DeltaSim.buffPage=1;DeltaSim.side=2;DeltaSim.seed=nil;DeltaSim.showDiff=nil;DeltaSim.page=1;DeltaSim.query=""
+ local S=DeltaSim
+ DeltaSimDB=DeltaSimDB or {};DeltaSimDB.lootAuto=false;DeltaSimDB.characters={}
  mockEvent("ADDON_LOADED","DeltaSim")
  local p=DeltaSimPresets[3]
  DeltaSimDB.talentString=p.code
  DeltaSimDB.poisonMH={kind="DP",rank=4}
  DeltaSimDB.poisonOH={kind="IP",rank=6}
  SlashCmdList.DELTASIM("")
- local S=DeltaSim
  assert(S.live.gear[16]==p.gear[16] and S.live.ench[1]==1508)
  assert(S.live.talents.AdrenalineRush==1)
- if S.profile then
-  assert(S.busy);S.stop();S.Draw()
- else
-  DeltaSimProfiles.raidMode(S.live,true)
-  S.replace(DeltaSimProfiles.preset(2,true))
- end
- S.Draw()
+ assert(S.busy);S.stop();S.Draw()
 end

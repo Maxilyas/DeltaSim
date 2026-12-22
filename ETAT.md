@@ -2,14 +2,16 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
-- La **0.22.0** ouvre la refonte graphique [le Sanctuaire](docs/SANCTUAIRE.md) par les trois petites fenêtres. L’accueil, les objets, la progression et les réglages suivent.
-- La **0.21.2** applique cette correction à la fenêtre de butin.
-- La **0.21.1** corrige le premier retour en jeu : [emplacement d’un bijou choisi par le hasard](docs/QUETES.md), et ordre de deux bijoux à activer.
-- La **0.21.0** rappelle à la montée de niveau les [pièces possédées à porter](docs/RAPPELS.md), sacs et banque mémorisée.
+- La **0.26.0** ouvre l’addon [aux neuf classes](docs/CLASSES.md) du niveau 1 au niveau 60, sans combat simulé pour les six nouvelles. Une seule table d’objets, plus légère à charger.
+- La **0.25.0** cherche [les meilleurs talents et la meilleure façon de jouer](docs/ATELIER.md#mes-meilleurs-talents), lit la tenue d’un autre joueur, partage une réponse, montre la progression, et parle anglais ou français.
+- La **0.24.0** remplace la fenêtre principale et les neuf onglets par [une seule fenêtre](docs/FENETRE.md) de cinq pages. Elle ajoute [les lieux par difficulté et la tenue idéale](docs/OBJECTIFS.md), [l’Atelier](docs/ATELIER.md), [le compagnon de progression](docs/PROGRESSION.md), les bonus de lieu et [un moteur plus rapide](docs/MOTEUR.md).
+- La **0.23.1** affiche la version installée. Un crash du jeu signalé le 22 décembre a lieu dans `Wow_loader.dll`, un fichier du client ([analyse](ROADMAP.md)).
+- La **0.23.0** compare aussi une [récompense de quête unique](docs/QUETES.md).
+- La **0.21.0** rappelle à la montée de niveau les [pièces possédées à porter](docs/RAPPELS.md), sacs et banque mémorisée. Les 0.21.1 et 0.21.2 prolongent les combats quand le hasard décidait de l’emplacement.
 - La **0.20.0** compare les [récompenses de quête](docs/QUETES.md) à côté du donneur de quête. Toutes les fonctions du client utilisées par l’addon ont été vérifiées dans le code d’interface de Forever 1.60.1.
-- La **0.19.0** ajoute l’affichage Essentiel et la progression du niveau 1 au niveau 59 pour les trois classes. Rapports [F4](docs/F4.md), [F5](docs/F5.md), [F6](docs/F6.md) et [vues](docs/ESSENTIEL.md). Les moteurs et les verdicts du niveau 60 ne changent pas.
+- La **0.19.0** ajoute la progression du niveau 1 au niveau 59 pour les trois classes. Rapports [F4](docs/F4.md), [F5](docs/F5.md) et [F6](docs/F6.md).
 - La **0.18.2** couvre les 60 entrées du [bilan C3](docs/C3.md). Elle corrige les comparaisons d’armes du guide et mesure le délai de simulation. Le problème de superposition a été reproduit en jeu en 0.18.1.
-- Installer uniquement `DeltaSim/DeltaSim.toc` et ses fichiers. La sauvegarde `DeltaSimDB` de la 0.18.2 est conservée. Le [guide](docs/GUIDE.md) décrit les deux affichages. La [fiche CurseForge](docs/CURSEFORGE.md) est prête pour une revue avant diffusion.
+- Installer uniquement `DeltaSim/DeltaSim.toc` et ses fichiers. La sauvegarde `DeltaSimDB` de la 0.18.2 est conservée. Le [guide](docs/GUIDE.md) décrit la fenêtre. La [fiche CurseForge](docs/CURSEFORGE.md) est prête pour une revue avant diffusion.
 - Les simulations utilisent WoWSims Forever `a7ab36f9`, révision inscrite en tête de `DeltaSim/Catalog.lua`.
 - [Travail partagé](COLLABORATION.md) · [Comparaisons de butin](docs/C1.md) · [Interface et performances](docs/C2.md) · [Guide de contribution](CONTRIBUTING.md)
 
@@ -22,15 +24,15 @@ Les fonctions des versions 0.14 à 0.18 sont codées. L’écart absolu moyen à
 <!-- mesures:debut -->
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 28 | 0,24 % | 0,71 % | 0,30 % | — | 0,18 % | 0,47 % | — |
-| Chasseur | 35 | 0,32 % | 1,09 % | 0,50 % | 1,29 DPS | 0,76 % | 2,05 % | 0,28 % |
-| Paladin | 13 | 0,38 % | 1,38 % | 0,50 % | 1,86 DPS | 0,25 % | 0,49 % | 0,34 % |
+| Voleur | 28 | 0,24 % | 0,78 % | 0,30 % | — | 0,17 % | 0,36 % | — |
+| Chasseur | 35 | 0,30 % | 0,93 % | 0,50 % | 1,32 DPS | 0,80 % | 2,14 % | 0,28 % |
+| Paladin | 13 | 0,47 % | 1,16 % | 0,50 % | 1,28 DPS | 0,30 % | 0,52 % | 0,36 % |
 
-Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,23 %.
+Familiers de la Maîtrise des bêtes, écart moyen sur le total : 0,21 %.
 
-Pires cas à une cible : unsealed_wrath pre 45 s avec buffs +1,38 % ; holy_shock pre 180 s sans buffs -1,10 % ; mm pre 45 s avec buffs -1,09 % ; sv_weave pre 45 s avec buffs +0,95 % ; mm bis 180 s avec buffs -0,76 %.
+Pires cas à une cible : unsealed_wrath pre 45 s avec buffs +1,16 % ; mm pre 45 s avec buffs -0,93 % ; holy_shock pre 180 s sans buffs -0,82 % ; sv_melee weapon 180 s avec buffs -0,75 % ; mm no_chest 180 s avec buffs -0,73 %.
 
-Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -30,3 contre -26,2 ; holy_shock no_trinket -9,9 contre -6,2 ; holy_shock weapon +21,4 contre +24,2 ; sv_melee weapon +6,9 contre +9,3.
+Pires changements de pièce (modèle contre référence, DPS) : mm no_chest -31,2 contre -26,2 ; sv_melee weapon +6,5 contre +9,3 ; unsealed_wrath no_chest -30,2 contre -28,1 ; holy_shock no_trinket -8,3 contre -6,2.
 
 Révision de référence : `a7ab36f97602f194a3e91378d6ad7e82f8ed7527`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500). Tests hors jeu sous Lua 5.1.
 <!-- mesures:fin -->
@@ -53,7 +55,17 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.21.0 | Pièces à porter à la montée de niveau et à la connexion | `tests/reminders.py` | Hors jeu |
 | 0.21.1 | Combats prolongés dans la fenêtre de quête, ordre des bijoux à recharge partagée | `tests/quests.py`, `tests/use_order.py` | Scène réelle rejouée hors jeu |
 | 0.21.2 | Combats prolongés dans la fenêtre de butin | `tests/rolls.py` | Hors jeu |
-| 0.22.0 | Le Sanctuaire : quête, butin, pièces à porter | `tests/forge.py` | Hors jeu |
+| 0.23.0 | Récompense de quête unique | `tests/quests.py` | Hors jeu |
+| 0.24.0 | Fenêtre unique, accrochée à celle du personnage | `tests/window.py`, `tests/display.py`, `tests/essential.py`, `tests/dock.py`, `tests/forge.py` | Hors jeu |
+| 0.24.0 | Objectifs par difficulté, tenue idéale | `tests/goals.py`, `tests/ideal.py` | Hors jeu |
+| 0.24.0 | Atelier, page Combat, explications | `tests/workshop.py`, `tests/fight.py`, `tests/explain.py` | Hors jeu |
+| 0.24.0 | Carte de niveau, voie des talents, lecture au niveau 60 dès le niveau 50 | `tests/leveling.py`, `tests/reminders.py` | Hors jeu |
+| 0.24.0 | Moteur : hasard aligné, combats plus rapides, marges de Student | `tests/engine.py`, `tests/check.py`, `tests/combat_check.py` | Hors jeu |
+| 0.24.0 | Bonus de lieu | `tests/biomes.py` | 233 fiches identiques à WoWSims |
+| 0.25.0 | Meilleurs talents, façon de jouer | `tests/search.py` | Hors jeu |
+| 0.25.0 | Tenue d’un autre joueur, partage, progression | `tests/social.py` | Hors jeu |
+| 0.25.0 | Interface en anglais | `tests/english.py` | Hors jeu |
+| 0.26.0 | Six classes de plus, rôles, points, table unique | `tests/classes.py` | Hors jeu |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
@@ -62,7 +74,7 @@ La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre z
 Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à mesurer. Les prochains contrôles concernent les écarts sur plusieurs cibles et les mesures en jeu.
 
 <!-- taches:debut -->
-1. **0.19.0 à 0.21.0 en jeu, sur un personnage sous le niveau 60.** Monter de niveau avec une pièce en attente dans les sacs. Rendre une quête à plusieurs récompenses et vérifier la place de la fenêtre, le titre et le prix. Contrôler l’infobulle d’un vert à suffixe et d’un objet blanc, la main gauche avant et après l’ambidextrie, la montée de niveau, les pistes de Progression et leurs noms français, le bouton Essentiel et l’essai d’une pièce sur le modèle. Noter les objets encore « absents du catalogue » avec leur identifiant.
+1. **0.24.0 à 0.26.0 en jeu.** Ouvrir la fenêtre accrochée à celle du personnage, puis fermer avec Échap. Cliquer sur un emplacement, à gauche et à droite. Prendre un niveau avec une pièce, un point de talent et une technique en attente. Rendre une quête à plusieurs récompenses. Contrôler les noms français, la place des petites fenêtres, la fluidité pendant un calcul, et le menu d’addons de la mini-carte. Noter les objets encore « absents du catalogue » avec leur identifiant. Lire la tenue d’un joueur de la même classe, proche puis lointain, et avec la fenêtre d’inspection ouverte. Partager une réponse en groupe, puis taper une commande protégée comme `/cible`. Changer la langue et recharger. Se connecter avec une des six nouvelles classes, vérifier que le rôle suit les talents et que les pièces proposées peuvent être portées.
 2. **DPS sous le niveau 60, décision ouverte.** La référence ne simule que le niveau 60. Un modèle par niveau demanderait des combats réels à plusieurs niveaux pour être validé. Voir [F5](docs/F5.md).
 3. **Mailles et plaques.** Une réponse positive de `C_PlayerInfo.CanUseItem` retire « Armure à vérifier ». Contrôler en jeu ce que signifie un refus avant de l’utiliser comme restriction.
 4. **Essai général sur le client Forever.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier les infobulles natives, la lisibilité et la fluidité de Tenue avec la banque ouverte. Dans Bilan, comparer les dégâts personnels et ceux du familier au compteur Blizzard. Vérifier les valeurs protégées et les identifiants de session après deux combats rapprochés.
@@ -75,7 +87,8 @@ Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à m
 11. **Régimes à faible mana.** Afficher dans l’addon qu’un combat finit sans mana et que le résultat est alors sensible, ou lisser le résultat sur de petites variations de mana.
 12. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
 13. **[C3 · Effets encore partiels](docs/C3.md).** Sur les 59 objets initiaux, 11 ont désormais un modèle intégré et 23 sont hors rotation. [25 objets et Grand Crusader](Effets-a-verifier.csv) nécessitent encore des mesures. Chercher en priorité la fréquence par main de Grand Crusader et des armes, puis les dégâts des neuf invocations et les six mécanismes inconnus.
-14. **Ensuite** viennent les pages principales du [Sanctuaire](docs/SANCTUAIRE.md), puis l’anglais et la diffusion. L’enregistrement local des combats de progression est repoussé. La diffusion sur CurseForge est repoussée ([conditions](docs/CURSEFORGE.md)). Plus tard, les traductions, puis le Guerrier et le Mage, la stabilisation et la diffusion (1.0).
+14. **Bonus de lieu en jeu.** Lire l’infobulle de l’objet 19120 à Hyjal et ailleurs, de jour et de nuit pour l’ensemble d’Eskhandar, et noter ce que comptent les sous-zones d’un raid.
+15. **Ensuite** vient la diffusion ([conditions](docs/CURSEFORGE.md)). Plus tard, l’enregistrement local des combats de progression, les autres classes, la stabilisation (1.0).
 <!-- taches:fin -->
 
 ## Reprendre le travail
@@ -102,7 +115,7 @@ Boucle de travail sur un écart :
 Règles du projet :
 
 - Aucun coefficient arbitraire pour faire passer un test. Une correction qui dégrade une moyenne parce qu’elle retire une compensation se garde, et se documente.
-- La fiche de simulation n’équipe rien, n’achète rien, ne lance aucun jet et n’écrit pas dans le chat. `tests/scenarios.py` le vérifie par balayage des sources.
+- La fiche de simulation n’équipe rien, n’achète rien, ne lance aucun jet et n’envoie rien dans la discussion. `tests/scenarios.py` le vérifie par balayage des sources.
 - Lua 5.1 fait foi, comme dans le jeu. `--jit` change un profil du Voleur sur 28.
 - Les fichiers texte sont en CRLF et `.gitattributes` désactive toute conversion. Depuis Linux, passer par `tools/eol.py` ou un éditeur qui conserve les fins de ligne ; `git diff --stat` qui annonce un fichier entier modifié signale l’erreur.
 - Ne pas lancer `git stash`, changer de branche ni modifier `DeltaSim/*.lua` pendant qu’une mesure tourne : elle chargerait les fichiers d’un autre état. Pour essayer une idée pendant ce temps, copier `DeltaSim`, `tests` et `tools` ailleurs et lancer les scripts depuis la copie.

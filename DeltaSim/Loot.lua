@@ -1,5 +1,6 @@
 -- Read-only inspection of bag and loot links. Never acts on a roll or an inventory slot.
 local S,M,C,db=DeltaSim,DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
+local T=S.text
 local L={bags={},bank={},recent={},rolls={},source=1}
 S.loot=L
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -11,7 +12,7 @@ local function safe(f,...)
  return nil
 end
 local function visible()
- return S.tab==7 and S.frame and S.frame:IsShown()
+ return S.essential and S.essential.listing() and S.frame and S.frame:IsShown()
 end
 function L.draw()
  if S.quests then S.quests.draw() end
@@ -23,6 +24,8 @@ local function stopItem(item)
 end
 function L.invalidate()
  if S.planner then S.planner.invalidate() end
+ -- The goals read their conditions again on the next frame.
+ if S.goals then S.goals.checked=nil end
  if S.auto and S.auto.keep() then return end
  if S.auto then S.auto.reset() end
  for _,list in ipairs({L.bags,L.bank,L.recent}) do for _,v in ipairs(list) do v.result=nil end end
@@ -50,15 +53,15 @@ local function containers(bank)
   if type(id)=="number" then list[#list+1]={id=id,name=name} end
  end
  if not bank then
-  for i=0,NUM_BAG_SLOTS or 4 do add(i,i==0 and "Sac à dos" or "Sac "..i) end
+  for i=0,NUM_BAG_SLOTS or 4 do add(i,i==0 and T("bag.0") or T("bag.one",i)) end
  elseif L.bankOpen then
   local ids=Enum and Enum.BagIndex or {}
   if ids.CharacterBankTab_1 then
-   for i=1,9 do add(ids["CharacterBankTab_"..i],"Banque "..i) end
-   for i=1,9 do add(ids["AccountBankTab_"..i],"Compte "..i) end
+   for i=1,9 do add(ids["CharacterBankTab_"..i],T("bag.bank",i)) end
+   for i=1,9 do add(ids["AccountBankTab_"..i],T("bag.account",i)) end
   else
-   add(BANK_CONTAINER or -1,"Banque")
-   for i=1,NUM_BANKBAGSLOTS or 7 do add((NUM_BAG_SLOTS or 4)+i,"Banque "..i) end
+   add(BANK_CONTAINER or -1,T("remind.bank"))
+   for i=1,NUM_BANKBAGSLOTS or 7 do add((NUM_BAG_SLOTS or 4)+i,T("bag.bank",i)) end
   end
  end
  return list
@@ -89,7 +92,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
    if v and prior and prior.link==link and prior.key==v.key then v=prior end
    if v then
     if v.info.suffix and not v.suffix then waiting[v.id]=true end
-    v.where=where;v.origin=container.name.."   ·   case "..slot
+    v.where=where;v.origin=container.name.."   ·   "..T("bag.slot",slot)
     if L.pick==v then found=true end
     list[#list+1]=v
    end
@@ -97,7 +100,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
  end
  if S.planner then S.planner.inventory(list,bank) end
  if bank and S.reminders then S.reminders.remember(list) end
- if bank then L.bank=list;L.bankWaiting=waiting else L.bags=list;L.waiting=waiting end
+ if bank then L.bank=list;L.bankWaiting=waiting else L.bags=list;L.waiting=waiting;L.scanned=true end
  if L.source==(bank and 3 or 1) and not found then stopItem(L.pick);L.pick=nil end
  if not yieldScan and S.auto then S.auto.collect() end
  if not afterLoad then
@@ -106,10 +109,10 @@ function L.scanBags(afterLoad,bank,yieldScan)
 end
 local function record(item,origin,roll)
  item.origin=origin;item.roll=roll
- if S.insights and origin~="Lien" then S.insights.alert(item) end
+ if S.insights and origin~=T("from.link") then S.insights.alert(item) end
  for j,old in ipairs(L.recent) do
   if old.key==item.key and old.ench==item.ench and not old.roll then
-   if not roll and origin=="Butin" then return old end
+   if not roll and origin==T("from.loot") then return old end
    if L.pick==old then stopItem(old);L.pick=item end
    table.remove(L.recent,j);break
   elseif old.link==item.link and old.roll and not roll then return old end
@@ -139,26 +142,28 @@ local function swap(b,v,slot,enchant)
  if not ok then return err,"equip" end
  b.suffix[slot]=v.suffix
  b.ench[slot]=enchant
- if enchant and not M.enchant(b,slot) then return "Enchantement incompatible","enchant" end
+ if enchant and not M.enchant(b,slot) then return T("error.enchant"),"enchant" end
 end
 L.swap=swap
--- Explain conditional stats on either side using the target of this simulation.
-local function mobNotes(old,new,target)
- if old==new or not ((old and old.mobs) or new.mobs) then return end
+-- Explain conditional stats on either side using the target of this simulation. The ids and the set
+-- counts add what the biomes of the fight change.
+local function mobNotes(old,new,target,oldID,newID,before,after)
+ if old==new then return end
  local lines={}
  local function describe(i,label)
   if not i or not i.mobs then return end
   for mob=1,8 do
    local st=i.mobs[mob]
    if st and (st.ap or st.sp) then
-    local bonus=st.ap and "+"..st.ap.." PA" or ""
-    if st.sp then bonus=bonus..(st.ap and ", " or "").."+"..st.sp.." dégâts des sorts" end
-    lines[#lines+1]=label.."   ·   "..M.mobNames[mob+1].."   ·   "..bonus..(target.mob==mob and " (actif)" or " (inactif)")
+    local bonus=st.ap and "+"..T("biome.stat.ap",st.ap) or ""
+    if st.sp then bonus=bonus..(st.ap and ", " or "").."+"..T("biome.stat.sp",st.sp) end
+    lines[#lines+1]=label.."   ·   "..M.mobNames[mob+1].."   ·   "..bonus.." "..T(target.mob==mob and "biome.on" or "biome.off")
    end
   end
  end
- describe(old,"Équipé")
- describe(new,"Objet testé")
+ describe(old,T("biome.worn"))
+ describe(new,T("biome.tested"))
+ S.biomes.compare(lines,oldID,newID,target,before,after)
  if #lines>0 then return lines end
 end
 L.mobNotes=mobNotes
@@ -169,10 +174,10 @@ function L.trial(b,item,slot)
  local old=b.gear[slot]
  local worn=db.items[old]
  local enchant=old and b.ench[slot]
- if old and not worn then return nil,"Pièce portée inconnue","worn_unknown" end
- if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible","worn_suffix" end
- if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente","enchant_pending" end
- if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu","enchant_unknown" end
+ if old and not worn then return nil,T("error.worn"),"worn_unknown" end
+ if worn and worn.suffix and not b.suffix[slot] then return nil,T("error.wornSuffix"),"worn_suffix" end
+ if b.pendingLinks and b.pendingLinks[slot] then return nil,T("error.enchantWait"),"enchant_pending" end
+ if enchant and not M.enchant(b,slot) then return nil,T("part.enchant"),"enchant_unknown" end
  local z=M.copy(b)
  local err,code=swap(z,item,slot,enchant)
  if err then return nil,err,code end
@@ -185,52 +190,79 @@ function L.replacement(b,item,slot)
  if p.error then return nil,p.error,nil,"build" end
  return p,nil,z
 end
--- Keep simultaneous 95% coverage when choosing between two valid slots.
+-- Keep simultaneous coverage when choosing between two valid slots.
 function L.itemDiff(a,b,n,dual)
- local delta,margin=S.pairedDiff(a,b,n)
- if dual then margin=margin*2.242/1.96 end
- return delta,margin
+ return S.pairedDiff(a,b,n,dual and 2 or 1)
 end
-function L.plan(item)
- local b=L.baseline()
- local ref=M.build(b,DeltaSimDB)
- local r={rows={},notes={}}
- if S.live.level~=60 then r.error,r.code="Niveau 60 requis.","level"
- elseif b.needsTalents and not next(b.talents) then r.error,r.code="Renseigne tes talents dans la fiche.","talents"
- elseif ref.error then r.error,r.code=ref.error,"sheet" end
- if item.info.suffix and not item.suffix then
-  r.error,r.code="Suffixe du butin illisible.","suffix"
+-- What the simulation leaves out. A limit that both sides share does not blur their difference: only
+-- the ones of a single side count. An effect left out can only help its owner. When it is on one side
+-- alone, the gap is a floor: "gain" when the new piece has more to give, "loss" when the worn one has.
+function L.limits(ref,p,new,old)
+ -- Two worn copies of a piece give the same sentence twice: each one has to find its own on the other side.
+ local left={}
+ for _,w in ipairs(ref.warnings) do left[w]=(left[w] or 0)+1 end
+ local more,less,common
+ for _,w in ipairs(p.warnings) do
+  if (left[w] or 0)>0 then left[w]=left[w]-1;common=common or {};common[#common+1]=w else more=more or w end
  end
- -- Below level 60 the simulation stays refused. The plan carries what the items alone say.
- if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
- if r.error then return r end
+ for _,w in ipairs(ref.warnings) do if left[w]>0 then less=less or w end end
+ local function silent(id)
+  local key=id and M.partialItem(id) and M.rateKey(id)
+  return id and M.partialItem(id) and not (key and DeltaSimDB.rates and (DeltaSimDB.rates[key] or 0)>0)
+ end
+ local floor=more and not less and silent(new) and "gain" or less and not more and silent(old) and "loss" or nil
+ return more or less,floor,common
+end
+-- The techniques behind a gap, the biggest first. Both sides fight with the same luck.
+function L.causes(a,b)
+ if not a.abilities or not b.abilities then return end
+ local list={}
+ for name,v in pairs(b.abilities) do list[#list+1]={name,v.dps-(a.abilities[name] and a.abilities[name].dps or 0)} end
+ for name,v in pairs(a.abilities) do if not b.abilities[name] then list[#list+1]={name,-v.dps} end end
+ table.sort(list,function(x,y) if math.abs(x[2])~=math.abs(y[2]) then return math.abs(x[2])>math.abs(y[2]) end return x[1]<y[1] end)
+ for j=#list,1,-1 do if j>5 or math.abs(list[j][2])<.05 then table.remove(list,j) end end
+ return list
+end
+-- One row for each place the piece can take on the sheet b, then the profiles that have to fight.
+function L.pairs(r,item,b,ref)
  local jobs={ref}
  local seen={}
- local function warnings(p)
-  if S.ep then return end
-  for _,w in ipairs(p.warnings) do if not seen[w] then seen[w]=true;r.notes[#r.notes+1]=w end end
- end
- warnings(ref)
  for _,slot in ipairs(item.slots) do
   local p,err,z,code=L.replacement(b,item,slot)
   local row={slot=slot,old=b.gear[slot],error=err,code=code}
   r.rows[#r.rows+1]=row
   if p then
    row.details=S.insights.explain(ref,p,row.old,item.id)
-   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target)
+   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target,row.old,item.id,ref.sets,p.sets)
    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
    row.ench=z.ench[slot]
-   row.enchantName=(M.enchant(z,slot) or {}).name
+   local e=M.enchant(z,slot)
+   row.enchantName=e and S.describe.enchant(e)
    row.index=#jobs+1;jobs[row.index]=p
    if not S.ep then
-    row.note=ref.warnings[1] or p.warnings[1]
+    row.note,row.floor,r.common=L.limits(ref,p,item.id,row.old)
+    if row.note and not seen[row.note] then seen[row.note]=true;r.notes[#r.notes+1]=row.note end
    end
-   warnings(p)
   end
  end
  -- A warning that only belongs to one usable alternative stays on that row.
  if #jobs==3 and #r.notes>0 and (not r.rows[1].note or not r.rows[2].note) then r.slotNotes=true end
- return r,jobs
+ return jobs
+end
+function L.plan(item)
+ local b=L.baseline()
+ local ref=M.build(b,DeltaSimDB)
+ local r={rows={},notes={}}
+ if S.live.level~=60 or S.facts and S.facts.available() then r.error,r.code=T("error.level"),"level"
+ elseif b.needsTalents and not next(b.talents) then r.error,r.code=T("reason.talents"),"talents"
+ elseif ref.error then r.error,r.code=ref.error,"sheet" end
+ if item.info.suffix and not item.suffix then
+  r.error,r.code=T("reason.suffix"),"suffix"
+ end
+ -- Without a fight or points to count, the plan carries what the items alone say.
+ if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
+ if r.error then return r end
+ return r,L.pairs(r,item,b,ref)
 end
 local function average(result,n)
  if n==result.iterations then return result.dps end
@@ -246,6 +278,7 @@ function L.score(r,results,count,n)
     row.dps=average(replacement,count)
     row.delta,row.margin=L.itemDiff(results[1].samples,replacement.samples,count,#results==3)
     row.percent=100*row.delta/math.max(.01,r.dps)
+    row.causes=L.causes(results[1],replacement)
     if not r.best or row.delta>r.best.delta then r.best=row end
    end
   end
@@ -289,19 +322,19 @@ function L.select(item)
  else L.draw() end
 end
 function L.setSource(source)
- L.source=source;L.pick=nil;S.resetList();S.message=nil
+ L.source=source;L.pick=nil;S.message=nil
  if source==1 then L.scanBags() elseif source==3 and S.auto then S.auto.scanBank() end
 end
 function L.open(source,link,entry)
+ if S.essential then S.essential.enter(1) end
  L.setSource(source)
- S.tab=7;S.editSlot=nil
  if link then
   local item=L.parse(link)
-  if item then entry=record(item,"Lien") else S.message="Objet absent du catalogue ou lien invalide." end
+  if item then entry=record(item,T("from.link")) else S.message=T("error.link") end
  end
  if not entry and not link and source==2 then entry=L.active and L.active.item or L.recent[1] end
  if entry then L.select(entry) end
- S.open()
+ S.open();S.total()
 end
 function L.tryOn(row)
  local v=L.pick
@@ -311,7 +344,7 @@ function L.tryOn(row)
  if err then S.message=err;return end
  local p=M.build(b,DeltaSimDB)
  if p.error then S.message=p.error;return end
- S.replace(b);S.tab=1;S.editSlot=nil
+ S.replace(b)
  S.simulate(false,true,true)
 end
 -- Watch rolls without hooking, reparenting or pressing any of the game's buttons.
@@ -327,7 +360,7 @@ local function finish(i)
  local r=table.remove(L.rolls,i)
  if r==L.active then L.active=nil end
  if r.item then
-  r.item.roll=nil;r.item.origin="Jet terminé"
+  r.item.roll=nil;r.item.origin=T("from.rolled")
   if not (visible() and L.pick==r.item) then stopItem(r.item) end
  end
 end
@@ -422,7 +455,7 @@ update=function(self,dt)
     if link and C.LinkParts(link) then
      local item=L.parse(link)
      if item then
-      r.item=record(item,"Jet en cours",r);r.fresh=true;changed=true
+      r.item=record(item,T("from.roll"),r);r.fresh=true;changed=true
      else finish(j) end
     end
    end
@@ -437,7 +470,7 @@ end
 local function scanLoot()
  for slot=1,safe(GetNumLootItems) or 0 do
   local item=L.parse(safe(GetLootSlotLink,slot))
-  if item then record(item,"Butin") end
+  if item then record(item,T("from.loot")) end
  end
  if visible() and L.source==2 then S.Draw() end
 end

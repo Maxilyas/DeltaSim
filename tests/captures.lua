@@ -30,7 +30,7 @@ assert(not L.parse(raw).suffix and not L.parse(mockItem(10108,849,12737)).suffix
 mockBags[0]={power,agi,red}
 mockEvent("ADDON_LOADED","DeltaSim")
 local d=DeltaSimDB
-d.duration,d.durationVariation=45,0
+d.duration,d.durationVariation,d.detailed=45,0,true
 d.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 assert(S.live.gear[15]==8259 and S.live.ench[15]==849 and not S.live.pendingLinks)
@@ -72,10 +72,10 @@ local function shoulder(mob)
  local prepared=DeltaSimEngine.Prepare(ref)
  assert(math.abs(prepared.mhTable.hit-ref.hit/100)<1e-8 and math.abs(prepared.ohTable.hit-ref.hit/100)<1e-8)
  tip:hover(red,"GetBagItem",{0,3})
- if not mob then assert(has("60 combats") and has("Affinage") and has("DPS"),tip:body()) end
+ -- Sixty fights can already settle it: whether the hover asks for more depends on the draw.
+ if not mob then assert(has("60 combats") and has("DPS"),tip:body()) end
  mockDrain()
- -- The hover stops at 200 fights unless the margin still spans zero there, which depends on the draw.
- assert((has("200 combats") or has("1000 combats")) and not has("Affinage"),tip:body())
+ assert((has(" 60 combats") or has("200 combats") or has("600 combats")) and not has("Affinage"),tip:body())
  assert(has("Draconien") and has(mob==3 and "+18 PA (actif)" or "+18 PA (inactif)"),tip:body())
  local result=L.bags[3].result
  assert(result.best and has(result.n.." combats") and result.best.delta<0)
@@ -86,13 +86,13 @@ local function shoulder(mob)
 end
 shoulder(nil)
 shoulder(3)
-L.pick=L.bags[1]
+L.open(1);L.pick=L.bags[1]
 L.tryOn(L.pick.result.best);mockFinish()
 assert(S.sheet.gear[15]==10108 and S.sheet.suffix[15]==12733 and S.sheet.ench[15]==849)
 assert(S.live.gear[15]==8259)
 local preview
 for _,region in ipairs(S.layout()) do
- if region.slot==15 and region.item==10108 then preview=region.previewLink end
+ if region.slot==15 and region.item==10108 and region.previewLink then preview=region.previewLink end
 end
 local _,previewEnchant,previewSuffix=C.LinkParts(preview)
 assert(previewEnchant==849 and previewSuffix==12733)
@@ -109,4 +109,4 @@ cloakLink=power
 mockEvent("ITEM_DATA_LOAD_RESULT",10108,true);mockDrain()
 assert(S.live.suffix[15]==12733 and not S.live.pendingLinks and L.bags[1].result.best.delta==0)
 assert(not S.lastDrawError and not S.auto.lastError and not S.auto.lastTipError)
-print("Forever 10108/8259 with Agility +3 and 12082/8250 with and without Dragonkin AP OK")
+echo("Forever 10108/8259 with Agility +3 and 12082/8250 with and without Dragonkin AP OK")

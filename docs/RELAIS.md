@@ -1,6 +1,6 @@
 # DeltaSim · Relais Claude et Codex
 
-> **Missions F4, F5 et F6 livrées dans la 0.19.0**, avec le lot visuel. Rapports : [F4](F4.md), [F5](F5.md), [F6](F6.md), [vues](ESSENTIEL.md). Ce document garde le point de départ et les critères. Le DPS sous le niveau 60 reste ouvert, voir [F5](F5.md#reste-à-faire-pour-f5).
+> **Missions F4, F5 et F6 livrées dans la 0.19.0**, avec le lot visuel. Rapports : [F4](F4.md), [F5](F5.md), [F6](F6.md). Ce document garde le point de départ et les critères. Le DPS sous le niveau 60 reste ouvert, voir [F5](F5.md#reste-à-faire-pour-f5).
 
 ## Démarrer ici
 

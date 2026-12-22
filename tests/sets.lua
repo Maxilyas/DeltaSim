@@ -41,16 +41,15 @@ for n,x in ipairs(parts) do
  assert((p.sets[143] or 0)==(n<=6 and 2 or 8-n))
 end
 for n=8,1,-1 do assert(M.equip(b,parts[n][1],nil));validate(n-1) end
--- Force a successful proc roll. Only a counted Windfury swing and the normal white swing qualify.
+-- Which hits the proc listens to. Only a counted Windfury swing and the normal white swing qualify.
 local c=E.Prepare(M.build(M.preset(3,true)))
 local energy
 for _,pr in ipairs(c.procs) do if pr.def.spell==27788 then energy=pr end end
-assert(energy);energy.mhChance=1;c.procs={energy}
-local triggered=0
-local it=setmetatable({t=0,c=c,procReady={},fireProc=function(_,pr)assert(pr==energy);triggered=triggered+1 end},E.Iter)
-it:rollProcs("mh",true);assert(triggered==0)
-it:rollProcs("mh",true,nil,false,true);assert(triggered==1)
-it:rollProcs("mh",false);assert(triggered==2)
+local function hears(kind)
+ for _,l in ipairs(c.hears[kind]) do if l.pr==energy then return true end end
+ return false
+end
+assert(energy and not hears("mhSpecial") and hears("mhCounted") and hears("mhWhite"))
 -- A replacement can lose one threshold and reach a different one simultaneously.
 local live=S.live
 S.live=M.preset(3,true);S.live.level=60
@@ -76,4 +75,4 @@ assert(E.Prepare(M.build(x)).costs[11275]==budget-5)
 local grim=M.preset(8,true)
 local cost=E.Prepare(M.build(grim)).costs[1325758]
 assert(M.equip(grim,10,nil) and E.Prepare(M.build(grim)).costs[1325758]==cost+5)
-print("Set counts and thresholds, simultaneous gain/loss, Windfury, ability costs and conditional stats OK")
+echo("Set counts and thresholds, simultaneous gain/loss, Windfury, ability costs and conditional stats OK")

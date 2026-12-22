@@ -1,25 +1,39 @@
 ## Interface: 16001, 16002
 ## Title: DeltaSim
-## Notes: Is this item an upgrade? Compare gear and loot in WoW Forever from level 1 to 60. Rogue, Hunter and Paladin. /dsim
-## Notes-frFR: Cette pièce améliore-t-elle ton personnage ? Compare ton équipement et ton butin sur WoW Forever du niveau 1 au niveau 60. Voleur, Chasseur et Paladin. /dsim
+## Notes: Is this item an upgrade? Compare gear and loot in WoW Forever from level 1 to 60, for the nine classes. /dsim
+## Notes-frFR: Cette pièce améliore-t-elle ton personnage ? Compare ton équipement et ton butin sur WoW Forever du niveau 1 au niveau 60, pour les neuf classes. /dsim
 ## Author: Maxilyas
-## Version: 0.22.0
-## IconTexture: Interface\AddOns\DeltaSim\Art\mark.tga
+## Version: 0.26.0
+## IconTexture: Interface\AddOns\DeltaSim\Art\icon.tga
 ## SavedVariables: DeltaSimDB
+## AddonCompartmentFunc: DeltaSim_OnAddonMenu
+## AddonCompartmentFuncOnEnter: DeltaSim_OnAddonMenuEnter
+## AddonCompartmentFuncOnLeave: DeltaSim_OnAddonMenuLeave
 ## X-License: MIT
 ## X-Website: https://github.com/Maxilyas/DeltaSim
 
 Classes.lua
+Language.lua
+Texts.lua
+TextsEN.lua
 Data.lua
 Items.lua
 Catalog.lua
-Levels.lua
-Leveling.lua
 Sources.lua
+Areas.lua
 Release.lua
+Proof.lua
 Presets.lua
 Hunter.lua
 Paladin.lua
+Warrior.lua
+Mage.lua
+Warlock.lua
+Priest.lua
+Shaman.lua
+Druid.lua
+Gear.lua
+Armory.lua
 Character.lua
 Profiles.lua
 Rotation.lua
@@ -33,31 +47,51 @@ ManaEngine.lua
 HunterCombat.lua
 PaladinCombat.lua
 UI.lua
-Texts.lua
+Roles.lua
 Modes.lua
 Verdict.lua
 Facts.lua
 Path.lua
 Icons.lua
+Names.lua
+Describe.lua
 Loot.lua
 Insights.lua
 Encounter.lua
+Biomes.lua
 Auto.lua
+Bags.lua
+Api.lua
 Planner.lua
+Kills.lua
+Goals.lua
 Outfit.lua
+Ideal.lua
+Bench.lua
+Search.lua
 Quests.lua
+Companion.lua
 Reminders.lua
-Builds.lua
-Journal.lua
-Guide.lua
-ForgeAtlas.lua
-Forge.lua
+NativeAtlas.lua
+Native.lua
 Widgets.lua
-EquipmentViews.lua
-ManaViews.lua
+Dock.lua
+Tracker.lua
 Review.lua
+Fight.lua
+Exchange.lua
+Share.lua
+Inspect.lua
+Workshop.lua
+RoomPieces.lua
+RoomTalents.lua
+RoomPrep.lua
+RoomTarget.lua
+RoomSets.lua
+History.lua
 Essential.lua
-EssentialView.lua
+Tour.lua
+Expedition.lua
 QuestView.lua
 Layout.lua
 RollView.lua

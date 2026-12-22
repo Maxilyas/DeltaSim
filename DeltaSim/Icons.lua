@@ -56,3 +56,42 @@ function S.damageIcons(b)
   return {icon="Ability_Rogue_SliceDice"}
  end
 end
+local function client(space,ask,id)
+ if not id or not space or not space[ask] then return end
+ local ok,text=pcall(space[ask],id)
+ if ok and type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" then return text end
+end
+-- Sources without a spell of their own, or that share the one of another source.
+local own={["Pet Attack"]=true,Hawk=true}
+-- What a player calls a damage source. The engine writes in English: the client answers first, then
+-- Texts.lua. The second value is set for the attacks that an item or a talent adds.
+function S.sourceName(name,visual)
+ if name=="Main Hand" or name=="Off Hand" then return M.slotNames[name=="Main Hand" and 16 or 17] end
+ local base,extra=name:gsub("^Extra Attack: ","")
+ local plain,rank=base:match("^(.-) %(R(%d+)%)$")
+ base=plain or base
+ local text=not own[base] and client(C_Spell,"GetSpellName",visual.spell) or S.texts["source."..base] or client(C_Item,"GetItemNameByID",visual.id) or base
+ return rank and S.text("source.rank",text,rank) or text,extra>0
+end
+-- Hunter and Paladin name their own techniques and the pet.
+if S.class and S.class.combat then
+ local icons={
+  ["Auto Shot"]=75,["Arcane Shot"]=14287,["Aimed Shot"]=20904,["Aimed Shot (R1)"]=19434,["Multi-Shot"]=2643,["Volley"]=14295,
+  ["Serpent Sting"]=13555,["Serpent Sting (R4)"]=13551,["Sniper Shot"]=1310786,["Raptor Strike"]=14266,
+  ["Mongoose Bite"]=14271,["Strider Kick"]=1317257,["Wing Clip"]=14268,["Immolation Trap"]=14305,
+  ["Lacerating Strikes"]=1310536,["Summon Hawk"]=1293527,Hawk=1293527,Bite=17261,Claw=3009,
+  ["Holy Strike"]=10333,["Seal of Command"]=20920,["Seal of Righteousness"]=20293,
+  ["Judgement of Command"]=20968,["Judgement of Righteousness"]=20286,["Holy Shock"]=20930,
+  ["Hammer of Wrath"]=24239,Consecration=20924,Exorcism=10314,Windfury=8512
+ }
+ for _,a in pairs(S.class.petSkills or {}) do icons[a.name]=a.id end
+ local other=S.damageIcons
+ function S.damageIcons(b)
+  local ask=other(b)
+  return function(name)
+   if name=="Pet Attack" then return {icon="Ability_Hunter_Pet_"..(b.options.pet or "Raptor")} end
+   if icons[name] then return {spell=icons[name]} end
+   return ask(name)
+  end
+ end
+end

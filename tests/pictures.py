@@ -1,0 +1,279 @@
+"""Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
+
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role]
+    python tests/pictures.py classes [MAGE ...] [27 ...]     three sheets for each class without fights and each level
+
+--english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
+--publish copies those of the guide to docs/media, or to docs/media/en.
+
+A level 60 Rogue with its real talents and the equipment of its quests, and the same class at level 27.
+The offline client has no French catalogue: pieces get simple French names made from their place, and the
+places, the bosses and the quests a name of the same kind. Numbers are those of the addon. Icons and the
+letters stand in for those of the game."""
+import sys
+import display,goals,ingame,leveling,progression,quests,reminders,rolls,ui
+
+FRENCH='''
+local nouns={[1]="Casque",[2]="Collier",[3]="Épaulières",[5]="Plastron",[6]="Ceinture",[7]="Jambières",[8]="Bottes",[9]="Brassards",[10]="Gants",[11]="Anneau",[13]="Talisman",[15]="Cape",[18]="Arc"}
+local arms={Dagger="Dague",Sword="Épée",Mace="Masse",Axe="Hache",Fist="Griffes",Shield="Bouclier",OffHand="Orbe",Polearm="Lance",Staff="Bâton"}
+local shots={[4]="Couteau de jet",[5]="Baguette",[6]="Idole",[7]="Libram",[8]="Totem"}
+local ends={"du loup","de l’aube","du veilleur","des cendres","du faucon","de la tempête","du rôdeur","des ombres","de granit","du crépuscule","de la meute","du brasier","de minuit","du corbeau","de l’embuscade","du dragon",
+ "de la vigie","du lynx","des brumes","de l’orage","du champion","de la lune","du serpent","des sables","de l’hiver","du gardien","de la ronce","du tonnerre","du givre","de l’ermite","de la chasse"}
+local names={}
+local function french(id)
+ if names[id] then return names[id] end
+ local i=DeltaSimCatalog.items[id]
+ if not i then return end
+ local noun
+ for _,slot in ipairs(DeltaSimProfiles.slots) do if DeltaSimProfiles.fits(i,slot) then noun=slot>=16 and slot<18 and (arms[i.wt] or "Arme") or slot==18 and shots[i.ranged] or nouns[slot];break end end
+ names[id]=(noun or "Objet").." "..ends[(id*7919+math.floor(id/31))%#ends+1]
+ return names[id]
+end
+local brews={[1]="Potion",[2]="Élixir",[3]="Ragoût",[6]="Pierre à aiguiser",[11]="Flacon"}
+local function name(id)
+ local c=DeltaSimCatalog.consumes[id]
+ return french(id) or c and (brews[c.kind] or "Philtre").." "..ends[(id*7+math.floor(id/31))%#ends+1] or nil
+end
+-- The enchants, the techniques and the known fights, as the French client would name them.
+local marks={["Crusader"]="Croisé",["Fiery Weapon"]="Arme flamboyante",["Unholy Weapon"]="Arme impie",["Lifestealing"]="Vol de vie",["Icy Chill"]="Frisson glacial",
+ ["Striking"]="Frappe",["Greater Striking"]="Frappe supérieure",["Superior Striking"]="Frappe excellente",["Agility"]="Agilité",["Greater Agility"]="Agilité supérieure",["Superior Agility"]="Agilité excellente",
+ ["Strength"]="Force",["Greater Strength"]="Force supérieure",["Superior Strength"]="Force excellente",["Greater Stats"]="Caractéristiques supérieures",["Minor Speed"]="Vitesse mineure",["Minor Haste"]="Hâte mineure"}
+local plain=DeltaSim.describe.enchant
+DeltaSim.describe.enchant=function(e) return e and marks[e.name] or plain(e) end
+local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Poison mortel",[8512]="Totem Furie-des-vents",[11337]="Poison instantané",[1329549]="Frappe d’ouverture",[11290]="Garrot",
+ [1329256]="Éclaboussure de sang",[14128]="Létalité",[16513]="Poisons abominables",[14177]="Sang froid",[14113]="Poisons améliorés"}
+for name,text in pairs({["Shadow Bolt"]="Trait de l’ombre",["Hack and Slash"]="Coup en plus",["Fatal Wounds"]="Blessure fatale"}) do DeltaSim.texts["source."..name]=text end
+C_Spell={GetSpellName=function(id) return spells[id] end}
+C_Item=C_Item or {}
+C_Item.GetItemNameByID=name
+C_Item.RequestLoadItemDataByID=C_Item.RequestLoadItemDataByID or function() end
+local zones={[1583]="Pic Rochenoire",[1584]="Profondeurs de Rochenoire",[2017]="Stratholme",[2057]="Scholomance",[1477]="Temple englouti",[2159]="Repaire d’Onyxia",[2677]="Repaire de l’Aile noire",[2717]="Cœur du Magma",
+ [3428]="Ahn’Qiraj",[3429]="Ruines d’Ahn’Qiraj",[3456]="Naxxramas",[2557]="Hache-tripes",[1977]="Zul’Gurub",[16871]="Refuge des Saisons",[1581]="Les Mortemines",[718]="Cavernes des Lamentations",
+ [719]="Profondeurs de Brassenoire",[717]="La Prison",[209]="Donjon d’Ombrecroc",[491]="Kraal de Tranchebauge",[722]="Souilles de Tranchebauge",[796]="Monastère écarlate",[721]="Gnomeregan",[1337]="Uldaman",[1176]="Zul’Farrak",[16544]="Cité de Dalaran",[16554]="Fort de Gueule-noire",[16667]="Terrasse du Façonneur",[2100]="Maraudon",[2437]="Gouffre de Ragefeu",[1417]="Temple englouti",[16597]="Sommet d’Hyjal",
+ [10]="Bois de la Pénombre",[11]="Les Paluns",[12]="Forêt d’Elwynn",[15]="Marécage d’Âprefange",[17]="Les Tarides",[28]="Maleterres de l’Ouest",[33]="Vallée de Strangleronce",[36]="Montagnes d’Alterac",[40]="Marche de l’Ouest",
+ [44]="Les Carmines",[45]="Hautes-terres Arathies",[46]="Steppes ardentes",[47]="Les Hinterlands",[51]="Gorge des Vents brûlants",[130]="Forêt des Pins argentés",[139]="Maleterres de l’Est",[148]="Sombrivage",[267]="Contreforts de Hautebrande",
+ [331]="Orneval",[361]="Gangrebois",[400]="Mille pointes",[405]="Désolace",[406]="Les Serres-Rocheuses",[490]="Cratère d’Un’Goro",[618]="Berceau-de-l’Hiver",[1519]="Hurlevent",[1537]="Forgefer"}
+C_Map={GetAreaInfo=function(id) return zones[id] end}
+local titles={"La menace du Pic","Dernier service","La clé perdue","L’alchimiste","Reliques volées","Au nom du roi","Le général","La crypte","Une dette","Le masque brisé"}
+local log=C_QuestLog or {}
+C_QuestLog=setmetatable({GetTitleForQuestID=function(id) return titles[id%#titles+1] end},{__index=log})
+-- The bosses of the catalogue are in English. A name of the same length, always the same for the same boss.
+local bosses={"le seigneur des cendres","l’ombre du dragon","le baron sans visage","la reine des brumes","le gardien de la crypte","le chef de guerre","la matriarche","le maître des clés"}
+for _,list in pairs(DeltaSimSources.items) do for _,src in ipairs(list) do
+ if src[1]<=3 and src[3]~="Trash" and src[3]~="Multiple NPCs" then local n=0;for c in src[3]:gmatch(".") do n=n+c:byte() end;src[3]=bosses[n%#bosses+1]
+ elseif src[1]==6 then src[3]="le quartier-maître" end
+end end
+function UnitName()return "Élara" end
+'''
+# For the English client nothing is missing: the catalogue has the names, and the language follows the client.
+ENGLISH='''
+function GetLocale() return "enUS" end
+function UnitName()return "Elara" end
+'''
+PREFIX="en-" if "--english" in sys.argv else ""
+def client():return ENGLISH if PREFIX else FRENCH
+def said(french,english):return english if PREFIX else french
+def show(vm,name):
+    name=PREFIX+name
+    ui.bind(vm)
+    vm.execute("DeltaSim.message=nil;DeltaSim.Draw();assert(not DeltaSim.lastDrawError,DeltaSim.lastDrawError)")
+    ui.draw(None,name,commands=display.checked_layout(vm,name),dims=tuple(ui.s.extent()),scale=2)
+    print("apercus/%s.png"%name)
+
+def sixty():
+    vm=goals.rogue(length=45)
+    vm.execute(client(),name="names")
+    vm.execute('''
+-- What a player carries: some better pieces, some worse, two too close to tell, then the rest of the bags.
+mockBags[0]={mockItem(12590),mockItem(15063),mockItem(17768),mockItem(12082),mockItem(8250),mockItem(13965),mockItem(18821),mockItem(9492)}
+S=DeltaSim
+login();S.context.write(DeltaSimDB,"dungeon");S.changed()
+DeltaSimDB.iterations=200;W,B,P=S.workshop,S.bench,S.planner
+SlashCmdList.DELTASIM("");search();mockDrain(400000)
+function calm() S.Draw();mockDrain(400000);S.Draw() end
+E.navigate(1);calm()''')
+    show(vm,"equipement")
+    vm.execute("E.pickSlot(3);search();calm()");show(vm,"emplacement")
+    vm.execute("E.navigate(2);search();calm()");show(vm,"objectifs")
+    vm.execute("E.all=true;calm()");show(vm,"objectifs-pieces")
+    vm.execute("E.navigate(3);calm()");show(vm,"combat")
+    vm.execute('''
+S.state.reviews={{at=1,dps=402,total=402*94,duration=94,label="Le chef de guerre",spells={[0]=402*94*.44,[11294]=402*94*.31,[11300]=402*94*.17,[11337]=402*94*.08}},
+ {at=1,dps=371,total=371*61,duration=61,label="La matriarche",spells={}},{at=1,dps=318,total=318*48,duration=48,label="Saisie manuelle",spells={},manual=true}}
+S.review.choose(1);E.real=true;S.review.compare();mockFinish()'''.replace("Le chef de guerre",said("Le chef de guerre","The warchief")).replace("La matriarche",said("La matriarche","The matriarch")).replace("Saisie manuelle",said("Saisie manuelle","Typed by hand")));show(vm,"vrais-combats")
+    for i,name in enumerate(("alertes","combat","affichage","calcul"),1):
+        vm.execute("E.navigate(4);E.settings=%d"%i);show(vm,"reglages-"+name)
+    # The workshop, with one weapon on trial.
+    vm.execute('''
+E.lab("pieces",16);calm();W.change(W.rooms.pieces.shown[1].apply);mockFinish();calm()''');show(vm,"atelier-pieces")
+    vm.execute('W.rooms.pieces.pick(16,"enchant");W.rooms.pieces.whole=true;calm()');show(vm,"atelier-enchantements")
+    vm.execute('W.enter("talents");calm()');show(vm,"atelier-talents")
+    vm.execute('W.rooms.talents.show("best");calm();S.search.start("talents");mockDrain(400000);calm()');show(vm,"atelier-meilleurs-talents")
+    vm.execute('W.rooms.talents.show("models");calm()');show(vm,"atelier-specialisations")
+    vm.execute('W.rooms.talents.models=nil;W.enter("prep");calm()');show(vm,"atelier-preparation")
+    vm.execute('W.rooms.prep.part="drink";calm()');show(vm,"atelier-consommables")
+    vm.execute('W.enter("target");calm()');show(vm,"atelier-adversaire")
+    vm.execute('W.rooms.target.tune=true;S.search.start("habits");mockDrain(400000);calm()');show(vm,"atelier-habitudes")
+    vm.execute('W.rooms.target.tune=nil;W.rooms.target.where=true;calm()');show(vm,"atelier-lieu")
+    vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("%s");calm()'%said("Ma tenue de donjon","My dungeon outfit"));show(vm,"atelier-tenues")
+    vm.execute('W.reset();mockFinish();W.rooms.sets.view="best";P.run();mockDrain(400000);S.Draw()');show(vm,"atelier-meilleure")
+    vm.execute('W.rooms.sets.view="trade"');show(vm,"atelier-echange")
+    # The best outfit of the whole game for this character, kept as a target, then the map that counts what is left.
+    vm.execute('''W.rooms.sets.view="best";S.ideal.choose("free");S.ideal.start()
+local n=0;while (S.ideal.waiting or P.running) and n<60000 do advance();n=n+1 end;assert(S.outfit.complete,tostring(P.lastError)..tostring(S.outfit.reason))
+S.Draw()''');show(vm,"tenue-ideale")
+    vm.execute('S.ideal.keep(S.outfit.results[1],"free");E.navigate(2);S.Draw();search();calm()');show(vm,"objectifs-tenue-visee")
+
+def others():
+    """The outfit of another player beside mine, then what each change of outfit brought since level 60."""
+    import social,workshop
+    vm=workshop.rogue(length=45)
+    vm.execute(client()+social.OTHER+social.CLOCK,name="others")
+    vm.execute('login();S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=200')
+    vm.execute(social.KAELIS+"room();read(kaelis)");show(vm,"tenue-d-un-autre")
+    vm.execute("target(someone({name='Brannoch',class='%s',token='SHAMAN'}))"%said("Chaman","Shaman"));show(vm,"tenue-autre-classe")
+    # Three weeks of play, one evening after the other.
+    vm.execute('''
+for _,evening in ipairs({{2,{[15]=15421}},{1,{[16]=12590}},{3,{[3]=12082,[10]=15063}},{1,{[13]=13965}},{4,{[11]=18821,[8]=226831}},{2,{[15]=272414}},{6,{[16]=17068}}}) do wear(24*evening[1],evening[2]) end
+past()''');show(vm,"progression")
+
+def low():
+    vm=display.session(first=True,level=27)
+    gear,bags=progression.GEAR["ROGUE",27]
+    vm.execute(progression.SETUP+client()+"worn=%s;mockBags[0]=%s;login();SlashCmdList.DELTASIM('');mockDrain(60000);E=DeltaSim.essential"%(gear,bags))
+    vm.execute("E.navigate(1)");show(vm,"niveau-27-equipement")
+    vm.execute("E.pickSlot(16);mockDrain(60000)");show(vm,"niveau-27-emplacement")
+    vm.execute("E.navigate(2);DeltaSim.Draw();mockDrain(60000)");show(vm,"niveau-27-objectifs")
+    vm.execute("E.navigate(3)");show(vm,"niveau-27-combat")
+    # The same character since level 14: the average of its sheet, as the client gives it.
+    vm.execute('''
+local S=DeltaSim;function GetAverageItemLevel() return 21,21,21 end
+local worn={[16]=2092,[5]=2379,[8]=1121}
+S.state.levels={}
+for _,q in ipairs({{14,6},{15,7,{[16]=14151}},{16,7},{17,8,{[10]=4768}},{18,10,{[5]=2041}},{19,10},{20,12,{[11]=1156,[17]=2092}},{21,12},{22,14,{[16]=1935}},{23,14},{24,15,{[17]=14151}},{25,17,{[10]=720}},{26,18,{[16]=776}},{27,21,{[16]=16886,[5]=270043}}}) do
+ for slot,id in pairs(q[3] or {}) do worn[slot]=id end
+ S.state.levels[q[1]]={i=q[2],o=S.exchange.pack({gear=worn,ench={},suffix={}})}
+end
+S.essential.face("past")''');show(vm,"niveau-27-progression");vm.execute("GetAverageItemLevel=nil")
+    vm.execute('local live=DeltaSim.live;live.fallback,live.unreadable=nil,nil;live.talents=DeltaSimCharacter.ParseTalentString("0053031-3201");DeltaSim.sheet.talents=live.talents;E.lab("talents");DeltaSim.companion.choose(DeltaSim.companion.builds()[1]);DeltaSim.workshop.rooms.talents.view="trees"');show(vm,"niveau-27-talents")
+
+def tour():
+    vm=display.session(first=True);vm.globals().mockTour=True
+    vm.execute(client()+display.ROGUE_LOGIN+'SlashCmdList.DELTASIM("");mockDrain(60000);for i=1,2 do press(DeltaSim.texts["tour.next"]) end')
+    show(vm,"visite")
+
+def small():
+    """The windows that open by themselves: a reward, a loot roll, pieces that became wearable."""
+    vm=quests.session()
+    vm.execute(client()+'login();for id in pairs({[720]=1,[776]=1,[1978]=1}) do DeltaSimCatalog.items[id].name=DeltaSim.names.of(id) end;turnIn({{id=720},{id=776},{id=1978}})');quests.picture(vm,PREFIX+"recompense-de-quete");print("apercus/"+PREFIX+"recompense-de-quete.png")
+    vm=rolls.session()
+    vm.execute(client()+'''login()
+mockStart(1,mockItem(17068),40);until_(function() return fights(1)>=60 end);frames(900)''')
+    rolls.picture(vm,PREFIX+"jet-de-butin");print("apercus/"+PREFIX+"jet-de-butin.png")
+    vm=reminders.session(22,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768,[11]=1156}","{mockItem(720),mockItem(1978),mockItem(252447),mockItem(8250)}")
+    vm.execute(client()+"login();levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
+    reminders.picture(vm,PREFIX+"a-porter");print("apercus/"+PREFIX+"a-porter.png")
+    vm=leveling.session(22,leveling.GEAR,"{mockItem(720),mockItem(1978)}")
+    vm.execute(client()+(leveling.TAUGHT.replace("Coup de pied","Kick").replace("Disparition","Vanish").replace("Exposer l’armure","Expose Armor").replace("Rang ","Rank ") if PREFIX else leveling.TAUGHT)+"start();free=1;levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
+    reminders.picture(vm,PREFIX+"carte-de-niveau");print("apercus/"+PREFIX+"carte-de-niveau.png")
+
+def world():
+    """What the addon adds to the game itself: tooltips, signs on the bags, the followed goal, beside the character window."""
+    import dock
+    vm=ingame.session();vm.globals().mockWidth=ui.game_width
+    vm.execute(client()+ingame.LOGIN+"""
+better=DeltaSimPresets[3].gear[3]
+local read,link=GetInventoryItemID,GetInventoryItemLink
+GetInventoryItemID=function(u,k) if k==3 then return 8250 end;return read(u,k) end
+GetInventoryItemLink=function(u,k) if k==3 then return mockItem(8250) end;return link(u,k) end
+mockBags[0]={mockItem(17068),mockItem(15063),mockItem(18821),mockItem(9492),mockItem(118),mockItem(better),mockItem(12590),mockItem(19019)}
+mockBags[1]={mockItem(13965),mockItem(18814),mockItem(118),mockItem(10108)}
+mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000);SlashCmdList.DELTASIM("contexte donjon");mockDrain(200000)
+openBags(true)
+""")
+    ingame.bag_picture(vm,PREFIX+"sacs",said("Sac à dos","Backpack"),4);print("apercus/"+PREFIX+"sacs.png")
+    better=vm.eval("better")
+    ingame.sheet(PREFIX+"infobulles",[[ingame.shot(vm,better),ingame.shot(vm,17068),ingame.shot(vm,13965)]]);print("apercus/"+PREFIX+"infobulles.png")
+    ingame.sheet(PREFIX+"infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/"+PREFIX+"infobulles-detail.png")
+    dock.picture(PREFIX+"fiche",before=client());print("apercus/"+PREFIX+"fiche.png")
+
+def role():
+    """What takes the place of the fight for a class that has none."""
+    import classes
+    vm=classes.session("DRUID",27)
+    vm.execute(client()+"begin();E.navigate(3)");show(vm,"role")
+
+def of_class(token,level):
+    """One sheet of four pages for a class that has no engine: the bags, a slot, the places, the role. Then two more."""
+    import classes
+    from PIL import Image
+    vm=classes.session(token,level)
+    vm.execute(FRENCH+"begin()")
+    def sheet(name,steps):
+        images=[]
+        for j,step in enumerate(steps):
+            vm.execute(step+";mockDrain(100000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)")
+            ui.bind(vm)
+            part="classe-%s-%d-%s-%d"%(token.lower(),level,name,j)
+            ui.draw(None,part,commands=display.checked_layout(vm,part),dims=tuple(ui.s.extent()),scale=1)
+            images.append(Image.open("apercus/%s.png"%part).convert("RGB"))
+        w,h=images[0].size
+        whole=Image.new("RGB",(2*w,h*((len(images)+1)//2)))
+        for j,img in enumerate(images):whole.paste(img,(w*(j%2),h*(j//2)))
+        whole.save("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
+        from pathlib import Path
+        for j in range(len(images)):Path("apercus/classe-%s-%d-%s-%d.png"%(token.lower(),level,name,j)).unlink()
+        print("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
+    sheet("pages",["E.navigate(1)","E.pickSlot(16)","E.enter(1);E.navigate(2)","E.navigate(3)"])
+    sheet("atelier",["for _,b in ipairs(H.builds()) do if b.role==R.now.key then H.choose(b);break end end;E.lab('talents')","E.lab('pieces',16)","E.navigate(4);E.settings=2","E.navigate(4);E.settings=4"])
+    # What opens by itself: two tooltips, a quest reward, a loot roll and the card of a level, in the order of the role.
+    vm.execute("S.frame:Hide();function carried(slot) for _,i in ipairs(S.loot.bags) do if i.slots[1]==slot then return i.id end end end")
+    tips=[ingame.shot(vm,n) for n in (vm.eval("carried(5)"),vm.eval("carried(16)")) if n]
+    vm.execute("local list={};for _,q in ipairs({{10,1},{8,4},{7,2}}) do local id=pick(q[1],level,q[2]);if id then list[#list+1]={id=id} end end;turnIn(list)")
+    name="classe-%s-%d-"%(token.lower(),level);parts=[]
+    def small(kind,draw,found):
+        if vm.eval(found):draw(vm,name+kind);parts.append(name+kind)
+    small("quete",quests.picture,"S.questFrame and S.questFrame:IsShown()")
+    vm.execute("leave();mockStart(1,mockItem(pick(5,level,1)),40);for i=1,400 do advance() end")
+    small("jet",rolls.picture,"S.rollFrame and S.rollFrame:IsShown()")
+    if level<60:
+        vm.execute("mockEnd(0);S.loot.active=nil;free=level>=10 and 1 or 0;reminding=true;levelUp(level+1);for i=1,200 do advance() end")
+        small("carte",reminders.picture,"S.reminderFrame and S.reminderFrame:IsShown() and true or false")
+    ingame.sheet(name+"fenetres",[tips]+[[Image.open("apercus/%s.png"%p).convert("RGB")] for p in parts])
+    from pathlib import Path
+    for p in parts:Path("apercus/%s.png"%p).unlink()
+    print("apercus/%sfenetres.png"%name)
+
+PARTS=("sixty","others","low","tour","small","world","role")
+def run(names=()):
+    if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
+    import parallel
+    jobs=[(n,()) for n in PARTS if not names or n in names]
+    # The six classes at five levels, only when asked: python tests/pictures.py classes [MAGE ...] [27 ...]
+    if "classes" in names:
+        import classes
+        chosen=[n for n in names if n in classes.CLASSES] or classes.CLASSES
+        jobs+=[("of_class",(token,level)) for token in chosen for level in [int(n) for n in names if n.isdigit()] or classes.LEVELS]
+    parallel.run("pictures",jobs)
+# The pictures of the guide: their name in docs/media and the width they are kept at.
+MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
+ "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
+ "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
+def publish(start):
+    """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en."""
+    from pathlib import Path
+    from PIL import Image
+    for name,(target,width) in MEDIA.items():
+        drawn=Path("apercus/%s.png"%(PREFIX+name))
+        if not drawn.exists() or drawn.stat().st_mtime<start:continue
+        img=Image.open(drawn).convert("RGB")
+        if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
+        folder=Path("docs/media/en" if PREFIX else "docs/media");folder.mkdir(exist_ok=True)
+        img.save(folder/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
+        print(folder.as_posix()+"/"+target)
+if __name__=="__main__":
+    from time import time
+    start=time()
+    run([a for a in sys.argv[1:] if a in PARTS or a=="classes" or a.isupper() or a.isdigit()])
+    if "--publish" in sys.argv:publish(start)

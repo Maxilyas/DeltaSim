@@ -45,9 +45,19 @@ Un compromis est toujours compté à côté d’une pièce supérieure : une arm
 
 - Aucun essai sur le client Forever.
 - Le journal de quêtes n’ouvre pas la fenêtre. L’infobulle y donne la comparaison de chaque objet.
-- Les objets donnés en plus du choix ne sont pas dans la fenêtre.
+- Devant un vrai choix, les objets donnés en plus ne sont pas dans la fenêtre.
 - La base ne distingue pas les objets au choix des objets donnés ensemble. Seul le client le sait.
 - Un addon qui remplace la fenêtre de quête peut changer l’endroit où la comparaison s’affiche.
+
+## 0.23.0 · Une seule récompense
+
+Retour en jeu du 22 décembre 2026 : la fenêtre ne s’est pas ouverte pour une quête qui donnait un seul objet. Elle exigeait au moins deux objets au choix.
+
+![Une seule pièce, comparée à celle portée](media/quete-seule.jpg)
+
+- La fenêtre s’ouvre aussi pour une pièce unique, au choix ou donnée d’office (`GetNumQuestRewards`, type `reward`).
+- Elle répond « Mieux que ta pièce », « Moins bien que ta pièce », « Trop proche pour trancher », « Un compromis » ou « À vérifier ». Elle ne recommande pas de choix, puisqu’il n’y en a pas.
+- Une potion, une monnaie ou de l’or n’ouvrent rien.
 
 ## 0.21.1 · Quand le hasard choisit l’emplacement
 

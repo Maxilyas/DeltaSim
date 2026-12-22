@@ -14,7 +14,9 @@ DeltaSim compare l’équipement pour WoW Forever directement en jeu. La priorit
 | 0.19 | Affichage Essentiel et progression du niveau 1 au niveau 60 | Même résultat dans les deux affichages, aucun DPS sans référence, sauvegarde 0.18.2 conservée |
 | 0.20 | Récompenses de quête au choix | Aucune action sur la quête, pièces non lues signalées, ordre seulement s’il est défendable |
 | 0.21 | Améliorations oubliées à la montée de niveau | Silence sans nouveauté, aucune action sur l’équipement, refus du client jamais affirmé |
-| 0.22 | Refonte graphique, [le Sanctuaire](docs/SANCTUAIRE.md) | Réponse lisible avant les chiffres, jamais plus affirmative que le verdict, toutes les options conservées |
+| 0.22 et 0.23 | Refonte graphique, première version | Réponse lisible avant les chiffres, jamais plus affirmative que le verdict |
+| 0.24 | Une seule fenêtre de cinq pages, [objectifs](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [compagnon de progression](docs/PROGRESSION.md), [moteur plus rapide](docs/MOTEUR.md) | Aucune fonction perdue, sauvegardes reprises, écart avec WoWSims inchangé ou réduit |
+| 0.25 | Version anglaise | Français identique, aucun mot français à l’écran en anglais |
 | Plus tard | Combats de progression enregistrés localement | Données personnelles uniquement, décision sur un modèle avant le niveau 60 |
 | Plus tard | Guerrier et Mage, puis stabilisation et diffusion (1.0) | Hors du périmètre actuel |
 
@@ -290,7 +292,68 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 ### 22 décembre 2026 • 0.22.0, le Sanctuaire
 
 - **Priorité donnée à la compréhension.** Le joueur demande une interface plus visuelle, dans l’ambiance de WoW, et choisit cette direction sur maquettes.
-- **Première étape.** Récompenses de quête, jet de butin et pièces à porter. [Règles, matière et limites](docs/SANCTUAIRE.md).
+- **Première étape.** Récompenses de quête, jet de butin et pièces à porter. Remplacé par [la fenêtre actuelle](docs/FENETRE.md).
 - **Les combats de leveling enregistrés sont repoussés** après la refonte et la version anglaise.
 
 `DeltaSim-0.22.0.zip` contient 115 fichiers identiques aux sources, SHA-256 `6a2837f49e7e6d67f3cbbcd234537905cf2b748477a987b081ac946f4466641a`. Aucune règle de simulation ne change.
+
+### 22 décembre 2026 • 0.23.0, la fenêtre principale
+
+- **Le Sanctuaire, deuxième étape.** Mon personnage, Mes objets, Progresser et Réglages. Remplacé par [la fenêtre actuelle](docs/FENETRE.md). L’ancienne vue Essentiel, ses deux textures et leur script sont retirés. Les neuf onglets ne changent pas.
+- **Ouverture par défaut.** Les anciennes sauvegardes passent une fois à cette fenêtre. Le choix explicite d’un personnage est respecté.
+- **Retour en jeu.** Aucune fenêtre pour une quête à récompense unique. [Cause et correction](docs/QUETES.md).
+- **Deux défauts trouvés par les tests.** Avant le niveau 60, une pièce unique déjà portée affichait « Calcul partiel » sur le bouton pour le second emplacement. L’accueil pouvait dire « Rien à comparer » avant la première lecture des sacs.
+
+`DeltaSim-0.23.0.zip` contient 115 fichiers identiques aux sources, SHA-256 `d75032724aebd762bcc8e4d65d530dee2d8e6476a747f1f06b38ec6c73ea9244`. Aucune règle de simulation ne change.
+
+### 22 décembre 2026 • 0.23.1, crash signalé en jeu
+
+- **Ce que dit le rapport du client.** Deux plantages, l’un à la connexion, l’autre après `/dsim`. Celui dont le rapport est connu est un `ACCESS_VIOLATION` dans `Wow_loader.dll+0x38A59F`, sur le fil « Async Pending », build 71542. Ce fichier appartient au jeu. Les addons s’exécutent sur le fil principal, et le rapport n’en nomme aucun.
+- **Contexte.** Des joueurs décrivent des plantages dans ce module, certains avec tous leurs addons désactivés, et un message du 21 décembre cite le build 71542 ([sujet](https://eu.forums.blizzard.com/en/wow/t/wow-forever-%E2%80%93-frequent-error-132-accessviolation-crashes-%E2%80%93-wowloaderdll-%E2%80%93-extensive-troubleshooting-completed/642117)). Aucune réponse de Blizzard n’y figure. Des modules d’Overwolf étaient aussi chargés dans le jeu.
+- **Ce que l’on ne sait pas.** Le lien avec DeltaSim n’est ni établi ni exclu. L’essai avec et sans l’addon reste à faire.
+- **Vérifié hors jeu.** Même mémoire (26 Mo au maximum) et mêmes durées d’image que la 0.21.0 sur une connexion avec 100 objets, arrêt des calculs à la fin, valeurs d’affichage finies.
+- **Trouvé en cherchant.** La comparaison des sacs s’arrêtait si le client répondait à une demande d’objet pendant la lecture. Corrigé.
+- **« Rien n’avait changé ».** Un personnage qui avait déjà choisi les neuf onglets ne voyait pas la nouvelle fenêtre. Chaque personnage la voit maintenant une fois. La version est affichée.
+
+`DeltaSim-0.23.1.zip` contient 115 fichiers identiques aux sources, SHA-256 `04f60b55abc7d3eedf9a9173333f8e0c7e19db305f171bba701ad5c87d16198b`. Aucune règle de simulation ne change.
+
+### 22 décembre 2026 • 0.24.0, une seule fenêtre
+
+Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a choisi sur maquettes un mélange de deux propositions, l’idée d’un voyage et la matière du jeu, puis a laissé carte blanche.
+
+- **Une fenêtre, cinq pages.** Équipement, Objectifs, Combat, Atelier, Réglages. [Règles et fichiers](docs/FENETRE.md). Elle s’accroche à celle du personnage. Les neuf onglets et la fenêtre du Sanctuaire sont retirés. Leurs fonctions sont dans les cinq pages, y compris les enchantements de tout le personnage par pièce d’or, les favoris, les profils et l’échange de tenues.
+- **Où trouver mieux.** Les lieux sont rangés par difficulté, selon les boss déjà tués et l’équipement porté. Un lieu montre le gain de ses pièces portées ensemble. [Règles](docs/OBJECTIFS.md).
+- **La tenue idéale.** La meilleure tenue de tout le jeu pour ce personnage, gardée comme but. Pour trois personnages mesurés, elle égale ou dépasse les modèles publiés par WoWSims.
+- **L’Atelier.** Chaque pièce, talent, potion, affaiblissement, habitude de jeu et lieu montre ce qu’il rapporte avant le clic. [Les cinq salles](docs/ATELIER.md).
+- **Compagnon de progression.** Une carte par niveau, la voie vers une spécialisation, la compétence d’arme, et dès le niveau 50 « Garde cette pièce pour le niveau 60 ». [Règles](docs/PROGRESSION.md).
+- **Moteur.** Une source de hasard par type de jet : les deux tenues comparées ont la même chance. À précision égale, il faut 7 à 17 fois moins de combats, et chacun se calcule environ deux fois plus vite. [Mesures](docs/MOTEUR.md).
+- **Lieux du combat.** Trente-quatre objets valent plus en forêt, dans la neige ou de nuit. Les règles de WoWSims sont reprises, et vérifiées sur 233 fiches.
+- **Chaque nombre s’explique.** Techniques qui portent l’écart, « au moins » quand un effet n’est pas compté, et un « ? » qui dit d’où vient le nombre.
+- **Tout ensemble.** Quand plusieurs pièces sont mieux, un bouton cherche la meilleure tenue parmi ce que le joueur possède : des gains mesurés un par un ne s’additionnent pas toujours.
+- **Relecture contre le code du jeu.** Treize défauts trouvés et corrigés avant livraison. Les plus graves : une ouverture qui aurait bloqué la barre de vie du joueur, une erreur à chaque quête rendue, un clic qui pouvait essayer une autre pièce que celle visée. `tests/client_api.py` refuse maintenant tout nom, événement ou méthode que le client n’a pas.
+- **Relecture par deux joueurs imaginés**, un débutant et un raideur. Un seul nom par chose, une unité près de chaque nombre, techniques et ensembles en français, et un signe pour chaque sorte de réserve.
+- **Données retirées.** Les quantités de composants relevées dans un autre addon ne sont plus dans DeltaSim. Le jeu les donne.
+- **Accès.** Menu d’addons de la mini-carte, raccourci clavier, visite de cinq étapes, noms d’objets, de quêtes, de boss et de factions dans la langue du jeu, table publique pour d’autres addons.
+
+`DeltaSim-0.24.0.zip` contient 82 fichiers identiques aux sources, SHA-256 `ddcd2b88159fb3e2606c85d0a61a30cdbee71c69a4388775dd9a4aab0c9f931a`. Hors jeu seulement : aucune de ces nouveautés n’a encore été vue dans le client.
+
+### 22 décembre 2026 • 0.25.0, les outils du joueur expérimenté, et l’anglais
+
+- **Mes meilleurs talents.** Pour la tenue, la préparation et le combat choisis, l’Atelier trouve quels points déplacer et ce que cela rapporte. Trois réponses au plus, de quelques points au meilleur arbre. Les talents sans effet sur les dégâts simulés sont nommés, et un clic les garde. Mesuré sur neuf personnages et combats : de 0 à 5 % de mieux que la meilleure spécialisation connue, 0,3 % en dessous au pire. [Méthode et mesures](docs/ATELIER.md#mes-meilleurs-talents).
+- **Régler ma façon de jouer.** La même recherche pour les habitudes de jeu. La meilleure tenue peut enchaîner les trois.
+- **La tenue d’un autre joueur.** Lue sur la cible de la même classe, à la demande, puis comparée pièce par pièce avec les talents du joueur. Aucun nom n’est enregistré sans qu’il garde la tenue.
+- **Partager.** Une phrase et ses liens dans la ligne de discussion. C’est toujours le joueur qui envoie.
+- **Ma progression.** Une marche par changement de tenue au niveau 60, refaite avec les règles du jour. Avant, le niveau d’objet moyen, comme repère.
+- **Anglais.** L’interface entière, choisie d’après le jeu ou dans les réglages. Le français n’a pas bougé : 1,47 million de textes comparés avant et après.
+
+Défauts plus anciens corrigés au passage : une infobulle fermée au milieu d’un combat pouvait reprendre sa série sur le hasard d’un autre calcul, le total restait vide après un changement d’équipement fenêtre ouverte, et la comparaison de butin avec WoWSims (`tests/loot_reference.py`) ne démarrait plus.
+
+`DeltaSim-0.25.0.zip` contient 88 fichiers identiques aux sources, SHA-256 `aec9337383c734e63942068b7b42e9998b9ba86661878bc8d67a5b0c5548b769`. Les 33 contrôles passent sur l’archive. Hors jeu seulement.
+
+### 22 décembre 2026 • 0.26.0, les neuf classes
+
+- **Six classes de plus**, du niveau 1 au niveau 60 : Guerrier, Mage, Démoniste, Prêtre, Chaman, Druide. Sacs, butin, quêtes, jets, infobulles, carte de niveau, lieux, voie des talents, compétences d’armes et Atelier. Aucun combat simulé, et DeltaSim le dit : le mot DPS n’apparaît jamais pour elles. [Ce que chaque classe reçoit](docs/CLASSES.md).
+- **Le rôle.** Les statistiques utiles dépendent de la façon de jouer. Le rôle vient du choix du joueur, sinon de la destination de ses talents, sinon de ses talents. Au niveau 60, les poids publiés par WoWSims donnent des points quand ils existent.
+- **Une seule table d’objets.** 11 484 pièces écrites une fois, au lieu de quatre fichiers. L’addon se charge en 89 ms au lieu de 130 pour le Voleur, avec 16 Mo au plus fort au lieu de 23 (client de test). Les tables du Voleur, du Chasseur et du Paladin sont identiques champ par champ, et leurs écrans aussi : 2,6 millions de lignes comparées.
+
+`DeltaSim-0.26.0.zip` contient 95 fichiers identiques aux sources, SHA-256 `34bb1cead04aed08fb080d7e15d1ce62a6a0a7023e5061e2e14ef91abf0fb302`. Les 34 contrôles passent sur l’archive. Hors jeu seulement.

@@ -1,11 +1,14 @@
-"""Convert the pinned WoWSims database and rogue presets into standalone Lua 5.1."""
+"""Convert the pinned WoWSims database and rogue presets into standalone Lua 5.1: consumables, buffs, set bonuses and
+effects of the engine. The equipment of the nine classes is written by tools/gear.py."""
 from pathlib import Path
-import json,re,subprocess,sys
+import json,re,sys
+from eol import write
+from gear import enchants,revision,wears
 root=Path(__file__).resolve().parents[1]
 src=root/'.ref/forever'
 dest=root/'DeltaSim'
 spec=src/'ui/specs/rogue/dps'
-rev=subprocess.check_output(['git','-C',str(src),'rev-parse','HEAD'],text=True).strip()
+rev=revision()
 def read(p): return json.loads(p.read_text(encoding="utf-8"))
 def lua(x):
     if isinstance(x,dict):
@@ -13,7 +16,7 @@ def lua(x):
     if isinstance(x,list):return '{'+','.join(map(lua,x))+'}'
     return json.dumps(x,ensure_ascii=False)
 def output(file,lines):
-    (dest/file).write_text('-- Generated from wowsims/forever '+rev+' (MIT), tools/generate.py\n'+'\n'.join(lines)+'\n',encoding='utf8')
+    write(dest/file,'-- Generated from wowsims/forever '+rev+' (MIT), tools/generate.py\n'+'\n'.join(lines)+'\n')
 db=read(src/'assets/database/db.json')
 talents=dict(re.findall(r"export const TALENTS_(\w+) = .*?talentsString: '([^']+)'", (spec/'presets.ts').read_text(),re.S))
 builds=[]
@@ -25,7 +28,7 @@ for name,key,gear,flip in [
     for pre in (True,False):
         file=gear+'/'+gear+('_preraid' if pre else '_ar' if gear=='sinister' else '')
         builds.append(dict(Name=name+(' · Pré-raid' if pre else ' · BiS'),Talents=talents[key],File=file,Flip=flip,Slice=key!='SUB_NO_SLICE',Backstab=key=='COMBAT_BS'))
-(root/'tests/builds.json').write_text(json.dumps(builds,indent=2)+'\n')
+write(root/'tests/builds.json',json.dumps(builds,indent=2)+'\n')
 slots=[1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18]
 presets=[]
 for b in builds:
@@ -39,14 +42,8 @@ output('Presets.lua',['DeltaSimPresets = {']+[lua(p)+',' for p in presets]+['}',
 
 def rogue(i):
     return not i.get('classAllowlist') or 4 in i['classAllowlist']
-def fits(i):
-    if not rogue(i) or not i.get('type') or i.get('reqLvl',0)>60 or i.get('armorType',0)>2:return False
-    if i['type']==13:return i.get('weaponType') in (1,2,3,4,5,9) and i.get('handType') in (1,2,3)
-    if i['type']==14:return i.get('rangedWeaponType') in (1,2,3,4)
-    return True
-items=[i for i in db['items'] if fits(i)]
-setNames={i['setId']:i['setName'] for i in items if i.get('setId')}
-sets=sorted(setNames)
+items=[i for i in db['items'] if wears(i,'ROGUE')]
+sets=sorted({i['setId'] for i in items if i.get('setId')})
 (src/'setids.json').write_text(json.dumps(sets))
 
 
@@ -79,8 +76,7 @@ for sid in sets:
             add=delta(v,prev)
             if add:bonuses.setdefault(sid,{})[n]=add
             prev=v
-catalog=['DeltaSimCatalog = {','items = {']
-weapons={1:'Axe',2:'Dagger',3:'Fist',4:'Mace',5:'OffHand',9:'Sword'}
+catalog=['DeltaSimCatalog = {','consumes = {']
 def unit(e):
     data=e['unitStats']
     return stats(data.get('stats',[]),data.get('pseudoStats',[]))
@@ -91,25 +87,6 @@ def mobstats(a):
             st=out.setdefault(n,{})
             for k,v in unit(e).items():st[k]=st.get(k,0)+v
     return out or None
-for i in items:
-    a=i['scalingOptions']['0']
-    row=dict(name=i['name'],kind=i['type'],ilvl=a.get('ilvl'),q=i['quality'],phase=i['phase'],icon=i.get('icon'),stats=stats(a.get('stats',{}),i.get('pseudoStats',[])),
-        wt=weapons.get(i.get('weaponType')),hand=i.get('handType'),ranged=i.get('rangedWeaponType'),speed=i.get('weaponSpeed'),
-        low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),set=i.get('setId'),unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),
-        faction=i.get('factionRestriction'),effects=any('Stealth' not in e.get('buffName','') for e in i.get('itemEffects',[])),skills={s['skill']:s['value'] for s in a.get('weaponSkills',[])} or None,
-        suffix=i.get('randomSuffixOptions'),points=a.get('randPropPoints') if i.get('randomSuffixOptions') else None,mobs=mobstats(a))
-    reduced=a.get('reducedCasterWeaponDamage')
-    if reduced:row['reduced']=reduced
-    catalog.append(f"[{i['id']}]="+lua(row)+',')
-catalog+=['},','enchants = {']
-enchants=[i for i in db['enchants'] if rogue(i) and 'Enchant 2H Weapon' not in i['name'] and i.get('enchantType',0) not in [1,2,4]]
-for i in enchants:
-    catalog.append(lua(dict(id=i['effectId'],name=i['name'],types=[i['type']]+i.get('extraTypes',[]),stats=unit(i),apply=i['applySpellIds'][0],product=i.get('itemId') if not i['name'].startswith('Enchant ') else None,phase=i['phase'],
-        flat=i.get('weaponDamage'),off=i.get('enchantType')==5,proc=i.get('procKind'),icon=i.get('icon'),spell=i['spellId']))+',')
-catalog+=['},','suffixes = {']
-for i in db['randomSuffixes']:
-    catalog.append(f"[{i['id']}]="+lua(dict(name=i['name'],stats=stats(i['unitStats']['stats']),extra=stats([],i['unitStats'].get('pseudoStats',[])),caster=i.get('reducedCasterDps')))+',')
-catalog+=['},','consumes = {']
 consumes=[i for i in db['consumables'] if rogue(i) and i.get('lvl',0)<=60]
 spellText=(src/'sim/core/spelldata/spells_auto_gen.go').read_text(encoding="utf-8")
 spells={int(k):v for k,v in re.findall(r'^\t\{ID: (\d+), Name: (.*?)(?=^\t\{ID: |\Z)',spellText,re.M|re.S)}
@@ -134,7 +111,7 @@ for i in consumes:
     properties=unit(tmp) if 'unitStats' in tmp else unit(i)
     if i['id']==18262:properties={'crit':2}
     catalog.append(f"[{i['id']}]="+lua(dict(name=i['name'],kind=i.get('type',0),icon=consumableIcons.get(i['id']),stats=properties,**consumeData(i),flat=tmp.get('weaponDamage'),group=i.get('groupKey'),effect=tmp.get('effectId'),mask=i.get('weaponSubclassMask'),mobs=mobstats(i),zone=[dict(zoneIds=z['zoneIds'],stats=unit(z)) for z in i.get('zoneStats',[])] or None))+',')
-catalog+=['},','buffs = '+lua(buffs)+',','sets = '+lua(bonuses)+',','setNames = '+lua({sid:setNames[sid] for sid in sets})+',','}']
+catalog+=['},','buffs = '+lua(buffs)+',','sets = '+lua(bonuses)+',','}']
 # Expand the prototype with single-target effects where both the rate and spell damage are available.
 # Skip unknown proc rates, ranged-only weapons and target debuffs.
 for item in items:
@@ -177,78 +154,13 @@ raw=(dest/'Items.lua').read_text(encoding="utf-8")+'\n'+'\n'.join(catalog)
 ids=set(map(int,re.findall(r'\bspell\s*=\s*(\d+)',raw)))
 ids.update(map(int,re.findall(r'\d+', (dest/'Data.lua').read_text(encoding='utf-8'))))
 ids.update([8512,8227,435467])
+ids.update(e['spell'] for who,e in enchants() if 'ROGUE' in who)
 catalog.append('DeltaSimSpellIcons = '+lua({x['id']:x.get('icon') for x in db['spellIcons'] if x['id'] in ids}))
 output('Catalog.lua',catalog)
-print(len(items),'items',len(enchants),'enchants',len(consumes),'consumes',len(buffs),'buffs',len(bonuses),'static sets')
+print(len(consumes),'consumes',len(buffs),'buffs',len(bonuses),'static sets')
 
 
-# Compile the APL to ordinary Lua expressions. No loadstring or interpretation of user code.
-apl=read(spec/'apls/default.apl.json')
-var={v['name']:'v'+str(i) for i,v in enumerate(apl['valueVariables'])}
-opts=['useSnD','backstab','stealth','ambush','expose','useVanishGarrote','ambushGhost','ambushVanish','prioSlice']
-talent={t['spellId']:talentKey(t) for tree in trees for t in tree['talents']}
-ready={13877:'bf',13750:'ar',20572:'bloodFury',1259799:'elune',1259812:'eureka',1329549:'shank',14177:'cb',14183:'premed',14278:'ghost'}
-aura={6774:'snd',13877:'bf',1325758:'mark',11198:'expose',11290:'garrote',11275:'rupture',16511:'hemo',1329326:'ghost',13750:'ar',1259799:'elune',1259812:'eureka'}
-def expr(x):
-    k,v=next(iter(x.items()))
-    if k=='const':
-        s=v['val']
-        return str(float(s[:-1])*60) if s.endswith('m') else s.removesuffix('s')
-    if k=='variableRef':return var[v['name']]
-    if k in ('and','or'):return '('+(' '+k+' ').join(map(expr,v['vals']))+')'
-    if k=='not':return '(not '+expr(v['val'])+')'
-    if k in ('cmp','math'):
-        op=dict(OpGe='>=',OpLe='<=',OpLt='<',OpGt='>',OpEq='==',OpAdd='+')[v['op']]
-        return '('+expr(v['lhs'])+' '+op+' '+expr(v['rhs'])+')'
-    if k=='talentIsKnown':
-        t=v['talentId']
-        return '(T.'+talent[t['spellId']]+' ~= nil)' if not t.get('rank') else '((T.'+talent[t['spellId']]+' or 0) >= '+str(t['rank'])+')'
-    if k in ('dotIsActive','dotRemainingTime','auraIsActive','auraRemainingTime'):
-        id=v.get('auraId',v.get('spellId'))['spellId']
-        if id==14177:return 's.coldBlood'
-        key='s.'+aura[id]+'Until'
-        return '(t < '+key+')' if k.endswith('Active') else 'max(0,'+key+'-t)'
-    if k.startswith('spell'):
-        id=v['spellId']['spellId']
-        if k=='spellIsKnown':return 'c.known['+str(id)+']'
-        if k=='spellCurrentCost':return 's:price('+str(id)+')'
-        if k=='spellFullCooldown':return {1259812:'120'}[id]
-        timestamp='s.'+ready[id]+'Ready'
-        if k=='spellIsReady':return '(c.known['+str(id)+'] and t >= '+timestamp+')'
-        if k=='spellTimeToReady':return 'max(0,'+timestamp+'-t)'
-    return dict(frontOfTarget='false',currentComboPoints='cp',currentEnergy='en',remainingTime='(s.duration-t)',currentTime='t')[k]
-def action(a):
-    condition=expr(a['condition']) if 'condition' in a else 'true'
-    if 'castSpell' in a:
-        spell=a['castSpell']['spellId']
-        id=spell.get('spellId',spell.get('itemId',-1))
-        # Optional player overrides keep the WoWSims rules when unset.
-        if id==11300:
-            clause='((cp >= 5) or ((cp >= 4) and v1) or ((cp >= 3) and (c.known[1241584] or v15)) or s.coldBlood)'
-            assert clause in condition
-            condition=condition.replace(clause,'((not c.evisCP and '+clause+') or (c.evisCP and (cp >= c.evisCP or s.coldBlood or (v15 and cp >= 3))))')
-            condition=condition.replace('(not (T.SerratedBlades ~= nil))','(c.ruptureMode==2 or not (T.SerratedBlades ~= nil))')
-        if id==11275:
-            condition='((not c.ruptureMode and '+condition+') or (c.ruptureMode==1 and cp>=4 and t>=s.ruptureUntil and not v15 and not v18))'
-        cmd='s:cast('+str(id)+')'
-    elif 'groupReference' in a:
-        g=next(g for g in apl['groups'] if g['name']==a['groupReference']['groupName'])
-        return 'if '+condition+' then '+action(g['actions'][0]['action'])+' end'
-    elif 'strictSequence' in a:
-        seq=a['strictSequence']['actions']
-        if 'waitUntil' in seq[0]:return 'if '+condition+' and not '+expr(seq[0]['waitUntil']['condition'])+' then return false end'
-        cmd='s:sequence('+','.join(str(q['castSpell']['spellId']['spellId']) for q in seq)+')'
-        # WoWSims drops the unavailable racial and its readiness test from APL step 13.
-        # The remaining step still activates Adrenaline Rush under Slice and Dice.
-        if cmd=='s:sequence(1259799,13750)':
-            return 'if (not c.known[1259799]) and t<s.sndUntil and s:cast(13750) then return true end\n if '+condition+' and '+cmd+' then return true end'
-    elif 'autocastOtherCooldowns' in a:cmd='s:autoCooldowns()'
-    else:raise ValueError(a)
-    return 'if '+condition+' and '+cmd+' then return true end'
-lines=['local max = math.max','function DeltaSimAPL(s)',' local c,t,en,cp = s.c,s.t,s.energy,s.cp',' local T = c.talents']
-for i,v in enumerate(apl['valueVariables']):
-    val='c.'+opts[i] if i<len(opts) else expr(v['value'])
-    lines.append(' local v%d = %s -- %s'%(i,val,v['name']))
-lines+=[' '+action(p['action']) for p in apl['priorityList']]
-output('Rotation.lua',lines+[' return false','end'])
+# The rotation is compiled by its own script.
+import rotation
+rotation.build()
 

@@ -3,6 +3,8 @@ local S,L=DeltaSim,DeltaSim.loot
 local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
+-- The version, also shown in the windows. An addon update forgets the memorized comparisons.
+A.build="0.26.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -11,15 +13,37 @@ local asked={}
 local job,focus,dirty,scan,scanDelay,delay,context
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function enabled() return A.started and DeltaSimDB and DeltaSimDB.lootAuto end
+-- calm: the pieces have their answer of today. What is left are fights for the level to come.
+local awake,calm=false,false
 local function wake()
- if not combat() then frame:SetScript("OnUpdate",update) end
+ if not combat() then if not awake then calm=false end;awake=true;frame:SetScript("OnUpdate",update) end
 end
+-- From level 50 on, the same pieces also fight as if the character were level 60 (Companion.lua).
+local needsPrecision
+-- Something to compute for that level: a first answer, or more fights for the piece under the mouse.
+local function ahead(item,close)
+ local H=S.companion
+ if not H then return false end
+ local r=H.value(item)
+ return H.missing(item) or close and r and needsPrecision(r) or false
+end
+local function sleep() awake=false;frame:SetScript("OnUpdate",nil) end
+-- Is the answer of level 60 on its way for this piece?
+function A.reads(item)
+ if not A.started or not DeltaSimDB.lootAuto then return false end
+ local r=S.companion.value(item)
+ return ahead(item) or r and A.further(r)~=nil or false
+end
+-- Nothing left to compare in the background.
+function A.idle() return not awake or calm end
 local function redraw()
- if S.tab==7 and S.frame and S.frame:IsShown() then S.Draw() end
+ if S.bags then S.bags.refresh() end
+ if S.tracker then S.tracker.draw() end
+ if S.frame and S.frame:IsShown() and S.essential and S.essential.watching() then S.Draw() end
 end
 function A.cached(key) return enabled() and cache[key] or nil end
 function A.collect()
- if enabled() then dirty=true;wake() end
+ if enabled() then dirty=true;calm=false;wake() end
 end
 -- The engine has one random stream. A foreground action always takes precedence.
 -- A cancelled iteration is discarded and starts again from its own seed.
@@ -65,92 +89,24 @@ local function slotUnclear(r)
  local margin=math.sqrt(a.margin^2+b.margin^2)
  return margin>3 and math.abs(a.delta-b.delta)<=margin
 end
-local function needsPrecision(r)
+function needsPrecision(r)
  if not r or r.preview or r.interrupted or r.final or not r.best then return false end
  if r.n==200 then
-  if slotUnclear(r) then return 1000 end
+  if slotUnclear(r) then return 600 end
   for _,row in ipairs(r.rows) do
-   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 1000 end
+   if row.margin and row.margin>.5 and math.abs(row.delta)<=row.margin then return 600 end
   end
   return false
  end
  if r.n~=60 then return false end
  if slotUnclear(r) then return 200 end
  for _,row in ipairs(r.rows) do
-  if row.margin and row.margin>1.5 and math.abs(row.delta)<2*row.margin then return 200 end
+  if row.margin and row.margin>1.5 and math.abs(row.delta)<1.5*row.margin then return 200 end
  end
  return false
 end
 local function paintText(v,r)
- -- The short display has its own wording. Both read the same result.
- -- Item facts below level 60 have no expert layout: both displays use the short one.
- if S.display.essential() or r and r.facts then return S.verdict.lines(v,S.verdict.of(v,r),IsShiftKeyDown and IsShiftKeyDown()) end
- local title="|cff54f2dcDeltaSim|r   ·   "
- local out={title.."Calcul en cours…"}
- if r then
-  local state
-  if r.error then state="Indisponible"
-  elseif not r.best then state="Incompatible"
-  elseif S.ep then state=S.ep.profile().name..(#r.notes>0 and "   ·   Partiel" or "   ·   Équipement")
-  elseif #r.notes>0 and not r.slotNotes then state="Calcul partiel   ·   "..r.n.." combats"
-  elseif r.preview or r.n<60 then state="Estimation   ·   "..r.n.." combats"
-  elseif needsPrecision(r) then state=r.n.." combats   ·   Affinage…"
-  else state=r.n.." combats" end
-  out[1]=title..state
-  if not S.ep and DeltaSimDB.target.count then out[1]=out[1].."   ·   "..DeltaSimDB.target.count.." cibles" end
- end
- if I.has(v.id) then out[1]=out[1].."   |cffffd27aFavori|r" end
- local expand=IsShiftKeyDown and IsShiftKeyDown()
- local pair=r and r.rows[2] and r.rows[1].delta and r.rows[2].delta
- local shared=pair and r.rows[1].ench==r.rows[2].ench
- for j,slot in ipairs(v.slots) do
-  local row=r and r.rows[j]
-  local value="…"
-  if r and r.error then
-   value=j==1 and r.error or ""
-   out[j+1]="|cffb3a3ff"..value.."|r"
-  else
-   if row and row.error then value=(row.error:find("Enchantement",1,true) or row.error:find("Suffixe",1,true)) and row.error or "Incompatible"
-   elseif row and row.delta then
-    local amount,color=S.deltaDisplay(row.delta)
-    if S.ep then
-     value=row.note and row.delta==0 and "|cfff5cd80À vérifier|r" or "|cff"..color..amount:gsub("%.",",").." EP|r"
-     if row.note then value=value.."   |cfff5cd80"..row.note.."|r" end
-    else
-     local label,kind,uncertain=I.summary(r,row)
-     if kind=="equal" then
-      value="|cff"..color..label.."|r"
-     else
-      local margin=string.format("± %.1f",row.margin):gsub("%.",",")
-      local caution=uncertain and "   Écart incertain" or ""
-      if kind=="partial" and r.slotNotes then
-       caution="   Calcul partiel"..caution
-      end
-      value="|cff"..color..amount:gsub("%.",",").." DPS|r   |cff"..(caution~="" and "f1c575" or "bfcde0")..margin..caution.."|r"
-     end
-    end
-   end
-   out[#out+1]="|cffbfcde0"..DeltaSimProfiles.slotNames[slot].."|r    "..value
-   if row and row.delta and (row.ench or v.ench or pair and not shared) and (not shared or j==2) then
-    local name=row.enchantName and row.enchantName:gsub("^Enchant .- %- ","") or "Sans enchantement"
-    out[#out+1]="|cff9cb2caSimulation   ·   "..name.."|r"
-   end
-   if row and row.mobNotes and not row.error then
-    for _,note in ipairs(row.mobNotes) do out[#out+1]="|cff9cb2ca"..note.."|r" end
-   end
-   if row and row.setChanges and not row.error then
-    for _,change in ipairs(row.setChanges) do out[#out+1]=change end
-   end
-   if expand and row and row.delta then
-    for _,line in ipairs(I.detailLines(r,row)) do out[#out+1]=line end
-   end
-  end
- end
- if S.planner and r and r.best then
-  local duo=S.planner.hint(v,expand)
-  if duo then out[#out+1]="|cffffd27a"..duo.."|r" end
- end
- return out
+ return S.verdict.lines(v,S.verdict.of(v,r),DeltaSimDB.detailed or IsShiftKeyDown and IsShiftKeyDown())
 end
 local function lineAt(t,n)
  if t.GetLeftLine then return t:GetLeftLine(n) end
@@ -206,14 +162,15 @@ function A.refresh()
  if not enabled() or combat() then return end
  for t,w in pairs(watching) do
   local k=w.item.key
-  local r=cache[k] or (job and job.item.key==k and job.result.best and job.result)
+  local r=cache[k] or (job and not job.ahead and job.item.key==k and job.result.best and job.result)
   if not pcall(replace,t,w,r,false) then watching[t]=nil end
  end
 end
 -- An equippable item that the catalog does not know is not worth zero. Say that it is unread.
 local unread={}
 local function unknown(t,link)
- local text="|cff54f2dcDeltaSim|r   ·   |cffb3a3ff"..S.text("fact.unknown").."|r"
+ local text=S.text("fact.unknown").."|r"
+ text=S.verdict.sign.." |cff"..S.native.dim..text
  local last=unread[t]
  if last and last.link==link and lineAt(t,last.index)==last.line and last.line:GetText()==text then return end
  local index=t:NumLines()+1
@@ -238,7 +195,7 @@ local function onItem(t,data)
  if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
-  if I.has(v.id) then t:AddLine("|cffffd27aFavori DeltaSim|r",1,1,1,false) end
+  if I.has(v.id) then t:AddLine("|cffffd27a"..S.text("wish.tip").."|r",1,1,1,false) end
   return
  end
  if v.info.suffix and not v.suffix then
@@ -254,7 +211,7 @@ local function onItem(t,data)
  end
  local prior=watching[t]
  if prior and prior.item.key==v.key and current(t,prior) then return end
- local r=cache[v.key] or (job and job.item.key==v.key and job.result.best and job.result)
+ local r=cache[v.key] or (job and not job.ahead and job.item.key==v.key and job.result.best and job.result)
  local w={owner=owner,data=t.GetPrimaryTooltipData and t:GetPrimaryTooltipData() or data,item=v,link=link,lines={},index={},texts=paintText(v,r)}
  for j,text in ipairs(w.texts) do
   w.index[j]=t:NumLines()+1
@@ -262,7 +219,7 @@ local function onItem(t,data)
   w.lines[j]=lineAt(t,w.index[j])
  end
  watching[t]=w
- if not cache[v.key] or needsPrecision(cache[v.key]) then
+ if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
   wake()
  end
@@ -281,9 +238,9 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build="0.22.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
-  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
+  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with
@@ -323,6 +280,7 @@ function A.keep()
 end
 local function rebuild()
  if not context then restoreMemo() end
+ if S.companion then S.companion.sync() end
  context=inputs()
  dirty=nil
  queue={};groups={};A.done=0
@@ -344,10 +302,12 @@ local function rebuild()
  for k in pairs(cache) do
   if not groups[k] and not extra[k] then cache[k]=nil end
  end
+ if S.companion then S.companion.prune(function(k) return groups[k] or extra[k] end) end
  if job and not groups[job.item.key] and not (focus and focus.item.key==job.item.key) then job=nil end
  redraw()
 end
 function A.publish(item,r)
+ if S.bags then S.bags.refresh() end
  if not enabled() then return end
  if context and not context.seed then context.seed=S.seed end
  local k=item.key
@@ -369,7 +329,22 @@ function A.publish(item,r)
  end
  notify(k,r)
 end
-local function start(v,refine)
+-- The answer for level 60 joins the one of today. It never replaces it. basis is the memory it was
+-- made for: another destination or another fight has a new one, and an old series has no place there.
+local function foresee(v,r,basis)
+ if basis==S.companion.memory() then S.companion.keep(v,r) end
+ notify(v.key,cache[v.key])
+ L.draw()
+end
+local function start(v,refine,later)
+ if later then
+  local r,jobs=S.companion.plan(v)
+  local basis=S.companion.memory()
+  if not jobs or #jobs==1 then foresee(v,r,basis);redraw();return end
+  if refine then job={item=v,result=r,n=refine,ahead=basis,advance=S.makeSeries(jobs,refine,S.companion.value(v).n,nil,true)}
+  else job={item=v,result=r,profiles=jobs,n=24,ahead=basis,advance=S.makeSeries(jobs,24,12)} end
+  return
+ end
  local r,jobs=L.plan(v)
  if S.ep and jobs then S.ep.scoreLoot(r,jobs);jobs=nil end
  if not jobs or #jobs==1 then A.publish(v,r);redraw();return end
@@ -426,9 +401,11 @@ end
 function A.focused() return enabled() and focus~=nil end
 local function work(dt)
  local planner=S.planner
- if S.busy or planner.running and not (planner.yielded and focus) then return end
+ local goals=S.goals
+ local bench=S.bench
+ if S.busy or planner.running and not (planner.yielded and focus) or goals and goals.holding or bench and (bench.holding or bench.awake and not focus) then return end
  if not S.live or S.stale then
-  if not S.read() then frame:SetScript("OnUpdate",nil) end
+  if not S.read() then sleep() end
   return
  end
  if delay then delay=delay-dt;if delay>0 then return end;delay=nil end
@@ -438,10 +415,11 @@ local function work(dt)
   local ok,valid=false,false
   if w then ok,valid=pcall(current,focus.t,w) end
   local saved=cache[focus.item.key]
-  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved)) then focus=nil
+  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved) and not ahead(focus.item,true)) then focus=nil
   else
-   if saved and focus.refine~=needsPrecision(saved) then
-    focus.refine=needsPrecision(saved);focus.delay=saved.n==200 and 1.5 or .65
+   local r=saved and S.companion and S.companion.value(focus.item) or saved
+   if r and focus.refine~=needsPrecision(r) then
+    focus.refine=needsPrecision(r);focus.delay=r.n==200 and 1.5 or .65
    end
    focus.delay=focus.delay-dt
    if focus.delay>0 then return end
@@ -449,24 +427,36 @@ local function work(dt)
   end
  end
  if planner.running and not focus then job=nil;return end
+ if job and job.ahead and job.ahead~=S.companion.memory() then job=nil end
+ -- Below level 60 an answer takes no fight: it never waits behind those of the level to come.
+ if job and job.ahead and not focus then
+  for _,candidate in ipairs(queue) do if not cache[candidate.key] then start(candidate);return end end
+ end
  local wanted,owner
  if not focus then wanted,owner=wantedNow() end
- if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) then job=nil end
+ if job and job.n>60 and (not focus or not focus.refine) and not (wanted and wanted.item.key==job.item.key and wanted.n==job.n) and not (job.asked and S.quests.active) then job=nil end
  if wanted and job and job.item.key~=wanted.item.key then job=nil end
  if not job then
   local v=focus and focus.item or wanted and wanted.item
+  local later=focus and cache[v.key] and ahead(v,true) or false
   if not v then
    for _,candidate in ipairs(queue) do if not cache[candidate.key] then v=candidate;break end end
   end
+  if not v and not scan and not scanDelay and not calm then
+   calm=true
+   if S.reminders then S.reminders.idle() end
+   -- The answer to that call can ask for another reading of the bags.
+   if dirty then return end
+  end
+  local more
+  if not v and S.companion then v,more=S.companion.next(queue);later=v~=nil end
   if not v then
-   if not scan and not scanDelay then
-    frame:SetScript("OnUpdate",nil)
-    if S.reminders then S.reminders.idle() end
-   end
+   if not scan and not scanDelay then sleep() end
    return
   end
   if wanted and not cache[v.key] then asked[owner]=nil;return end
-  start(v,focus and focus.refine or wanted and wanted.n)
+  start(v,focus and focus.refine or wanted and wanted.n or more,later)
+  if job and more then job.asked=true end
   if not job then return end
  end
  local ok,res=job.advance((focus or wanted) and math.min(5,DeltaSimDB.budget) or 2)
@@ -474,26 +464,27 @@ local function work(dt)
   A.lastError=res
   if job.n>60 then
    -- Keep the finished answer, and do not start the same failure again.
-   local saved=cache[job.item.key]
+   local saved=job.ahead and S.companion.value(job.item) or cache[job.item.key]
    if saved then saved.final=true end
    job=nil;focus=nil;asked={};return
   end
-  job.result={rows={},notes={},error="Calcul indisponible.",code="engine"}
+  job.result={rows={},notes={},error=S.text("reason.engine"),code="engine"}
  elseif not res then return
  else
   L.score(job.result,res,job.n,job.n)
   if job.n==24 then
    local r=job.result
-   if #r.rows==1 and #r.notes==0 and math.abs(r.best.delta)>math.max(45,4*r.best.margin) then
+   if #r.rows==1 and #r.notes==0 and math.abs(r.best.delta)>math.max(20,3*r.best.margin) then
     r.fast=true
    else
     job.n=60;job.advance=S.makeSeries(job.profiles,60,24,nil,true)
-    r.preview=true;notify(job.item.key,r)
+    r.preview=true;if not job.ahead then notify(job.item.key,r) end
     return
    end
   end
  end
- A.publish(job.item,job.result);job=nil
+ if job.ahead then foresee(job.item,job.result,job.ahead) else A.publish(job.item,job.result) end
+ job=nil
  redraw()
 end
 local function requestScan(afterLoad)
@@ -519,26 +510,31 @@ local function startScan()
  end)
 end
 local function tick(self,dt)
- if combat() then self:SetScript("OnUpdate",nil);return end
+ if combat() then sleep();return end
  if scanDelay then
   scanDelay=scanDelay-dt
   if scanDelay<=0 then scanDelay=nil;startScan() end
  end
  if scan then
-  local ok,err=coroutine.resume(scan)
+  local running=scan
+  local ok,err=coroutine.resume(running)
   if not ok then error(err) end
-  if coroutine.status(scan)=="dead" then scan=nil;dirty=true;redraw() end
+  -- The answer to a request can arrive inside the scan, and ask for another one after it.
+  if coroutine.status(running)=="dead" then
+   if scan==running then scan=nil end
+   dirty=true;redraw()
+  end
   if not focus then return end
  end
  if not enabled() then
-  if not scan and not scanDelay then self:SetScript("OnUpdate",nil) end
+  if not scan and not scanDelay then sleep() end
  elseif not scanDelay or focus or job then work(dt) end
 end
 update=function(self,dt)
  local ok,err=pcall(tick,self,dt)
  if not ok then
   A.lastError=err;job=nil;scan=nil
-  self:SetScript("OnUpdate",nil)
+  sleep()
  end
 end
 function A.reset()
@@ -552,9 +548,14 @@ function A.reset()
   end
   delay=.25;A.collect()
  end
+ if S.bags then S.bags.refresh() end
 end
 local function startSession()
- if not S.supported() then return end
+ if not S.supported() then
+  -- Nothing else would say that no comparison is coming.
+  if DeltaSimArmory.refused and not A.told then A.told=true;print("|cffffd100DeltaSim|r "..S.unable()) end
+  return
+ end
  A.started=true
  if enabled() then requestScan();A.collect() end
 end
@@ -566,7 +567,7 @@ function A.set(on)
   if S.state then S.state.lootMemo=nil end
   watching={};cache={};extra={};queue={};groups={}
   job=nil;context=nil;scan=nil;scanDelay=nil;focus=nil;asked={};dirty=nil;delay=nil
-  A.done=0;A.total=0;frame:SetScript("OnUpdate",nil)
+  A.done=0;A.total=0;sleep()
  end
  redraw()
 end
@@ -583,10 +584,10 @@ frame:SetScript("OnEvent",function(self,event,id,ok)
   if id=="LSHIFT" or id=="RSHIFT" then A.refresh() end
   return
  end
- if event=="PLAYER_LOGOUT" then saveMemo();return end
+ if event=="PLAYER_LOGOUT" then saveMemo();if S.companion then S.companion.save() end;return end
  if not A.started then return end
  if event=="PLAYER_REGEN_DISABLED" then
-  self:SetScript("OnUpdate",nil);job=nil;focus=nil;asked={};scan=nil;watching={}
+  sleep();job=nil;focus=nil;asked={};scan=nil;watching={}
  elseif event=="BANKFRAME_OPENED" then
   L.bankOpen=true;requestScan()
  elseif event=="BANKFRAME_CLOSED" then

@@ -61,17 +61,23 @@ assert(not planned.error and #planned.notes==0 and #jobs==3)
 for j=2,3 do
  assert(jobs[j].equipment[j+11]==10455 and E.Run(jobs[j],2,12345).abilities[name].dps>0)
 end
-local oldTarget,tab=DeltaSimDB.target,S.tab
-DeltaSimDB.target=M.copy(M.target);S.tab=5
-for i=1,9 do clickAt(897,214) end
+-- The creature of the workshop reaches the families that count for it, one after the other.
+local oldTarget,T=DeltaSimDB.target,S.texts
+DeltaSimDB.target=M.copy(M.target);S.essential.lab("target");S.Draw()
+local function another()
+ local most
+ for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and c.tip==T["target.kind"] and (not most or c.x>most.x) then most=c end end
+ clickAt(most.x+5,most.y+5);assert(not S.lastDrawError,S.lastDrawError);S.stop()
+end
+for i=1,9 do another() end
 assert(S.profile().target.family==9 and S.profile().target.mob==6)
 local _,vsTroll=S.loot.plan(item)
 assert(vsTroll[2].target.family==9)
 for _,pair in ipairs({{6,14},{1,7},{1,17},{4,4}}) do
- clickAt(897,214)
+ another()
  assert(S.profile().target.mob==pair[1] and S.profile().target.family==pair[2])
 end
-clickAt(897,214)
+another()
 assert(not S.profile().target.family and S.profile().target.mob==0)
-DeltaSimDB.target,S.tab=oldTarget,tab
-print("Eranikus: 14 presets, both slots, 9 hit rolls, Troll, clipped cloud, cooldowns and loot OK")
+DeltaSimDB.target=oldTarget
+echo("Eranikus: 14 presets, both slots, 9 hit rolls, Troll, clipped cloud, cooldowns and loot OK")

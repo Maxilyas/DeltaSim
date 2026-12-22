@@ -1,6 +1,12 @@
 -- Reuse regions and clickable areas across page changes.
 local S=DeltaSim
-local W,H=1032,694
+local function extent() return S.view.size() end
+S.extent=extent
+-- The size the player chose for every window.
+function S.ownScale() return math.max(.6,math.min(1.3,DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1)) end
+local function scaled(w,h)
+ return math.min(S.ownScale(),(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h)
+end
 local pools,counts={},{}
 -- Each extra window keeps its own reusable regions.
 local rollSet={pools={},counts={}}
@@ -91,8 +97,15 @@ local function tooltip(b)
  end
  if not native then t:SetText(b.tip,1,1,1,1,true)
  elseif t.AddLine and b.nativeTip~="" then
-  t:AddLine(" ")
-  for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(line,.72,.84,.93,true) end
+  local function ours()
+   t:AddLine(" ")
+   for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(line,.72,.84,.93,true) end
+  end
+  ours()
+  -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
+  -- function adds the others (TooltipDataHandler.lua, rebuildPostCall).
+  local info=t.GetPrimaryTooltipInfo and t:GetPrimaryTooltipInfo()
+  if info then info.rebuildPostCall=function() if hover==b then ours();t:Show() end end end
  end
  t:Show()
  if compare then
@@ -100,7 +113,7 @@ local function tooltip(b)
   worn:ClearLines()
   if pcall(worn.SetInventoryItem,worn,"player",b.slot) and worn:NumLines()>0 then
    worn:AddLine(" ")
-   worn:AddLine("Pièce portée   ·   "..DeltaSimProfiles.slotNames[b.slot],.40,.96,.90)
+   worn:AddLine(S.text("tip.worn",DeltaSimProfiles.slotNames[b.slot]),.40,.96,.90)
    worn:Show()
    placePair(b)
   else worn:Hide() end
@@ -109,11 +122,13 @@ end
 local listener=CreateFrame("Frame")
 listener:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 listener:RegisterEvent("ITEM_DATA_LOAD_RESULT")
-listener:SetScript("OnEvent",function(_,_,id,ok)
+local function dressed(self) self:SetScript("OnUpdate",nil);S.Draw() end
+listener:SetScript("OnEvent",function(self,_,id,ok)
  if ok and waiting[id] and doll and doll:IsShown() then
   waiting[id]=nil
   doll.key=nil
-  if not S.drawing then S.Draw() end
+  -- The pieces of an outfit answer together: one drawing for all of them.
+  if not S.drawing then self:SetScript("OnUpdate",dressed) end
  end
  if ok and pending and pending.itemID==id and pending:IsShown() and pending:IsMouseOver() and
   (not C_Item or not C_Item.IsItemDataCachedByID or C_Item.IsItemDataCachedByID(id)) then tooltip(pending) end
@@ -146,9 +161,9 @@ local function newModel(f)
  return m
 end
 local visible={1,3,5,6,7,8,9,10,15,16,17}
-local function dress(m,gear)
+local function dress(m,gear,asset)
  if m~=doll then
-  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\shadow.tga");return
+  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(asset or "native_hero")..".tga");return
  end
  local key=""
  for _,slot in ipairs(visible) do key=key.."/"..(gear[slot] or 0)..":"..(S.live.gear[slot] or 0) end
@@ -175,9 +190,9 @@ local function dress(m,gear)
  if m.SetRotation then m:SetRotation(m.angle) end
  if m.SetPortraitZoom then m:SetPortraitZoom(m.zoom) end
 end
--- The material of the Sanctuary windows, from the shadow under the leather to the stones on top.
+-- The material of the windows, from the shadow under the stone to the signs on top.
 -- Icons sit between skin5 and skin6, texts above everything.
-local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",4},skin7={"ARTWORK",6}}
+local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",1},skin7={"ARTWORK",5}}
 local function create(k,f)
  if skins[k] then return f:CreateTexture(nil,skins[k][1],nil,skins[k][2]) end
  if k=="model" then return newModel(f) end
@@ -200,7 +215,9 @@ local function create(k,f)
    if self.commit and self.initial~=self:GetText() and not S.drawing then self.commit(self:GetText()); S.Draw() end
   end)
   e:SetScript("OnTextChanged",function(self,user)
-   if self.update and user and not S.drawing then self.update(self:GetText());S.Draw() end
+   -- Applied at each letter: nothing is left to do when the focus goes. The client takes it at the press of a mouse
+   -- button, before the click: a list that went back to its top then would be clicked on another line.
+   if self.update and user and not S.drawing then self.initial=self:GetText();self.update(self.initial);S.Draw() end
   end)
   return e
  end
@@ -211,18 +228,23 @@ local function create(k,f)
  b:SetScript("OnEnter",tooltip)
  b:SetScript("OnLeave",leaveTip)
  b:SetScript("OnHide",leaveTip)
+ -- New numbers can put another line under the mouse before the button is released: the one that was pressed answers.
+ b:SetScript("OnMouseDown",function(self) self.pressed=self.action end)
  b:SetScript("OnClick",function(self,button)
   if self.itemID and IsModifiedClick and IsModifiedClick() and C_Item and C_Item.GetItemInfo and HandleModifiedItemClick then
    local _,link=C_Item.GetItemInfo(self.itemID)
    if (self.link or link) and HandleModifiedItemClick(self.link or link) then return end
   end
-  local fn=self.action
+  local fn=self.pressed or self.action
+  self.pressed=nil
   for _,e in ipairs(pools.input or {}) do if e:HasFocus() then e:ClearFocus() end end
   closeTip()
   if fn then fn(button);S.Draw() end
  end)
  return b
 end
+-- The same clickable area, tooltip included, on another frame than our windows (Dock.lua).
+function S.area(parent) return create("hit",parent) end
 local function region(k,x,y,w,h,popup)
  local f,sizes,regions=S.frame,counts,pools
  if popup then f,sizes,regions=popup.frame,popup.counts,popup.pools end
@@ -232,17 +254,19 @@ local function region(k,x,y,w,h,popup)
  v:ClearAllPoints();v:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y);v:SetSize(w,h);v:Show()
  return v
 end
+-- Every bar that follows the running calculation between two drawings, with its full width.
+local live={}
 local function widget(v,popup)
  local z=region(v.k,v.x,v.y,v.w,v.h,popup)
+ live[z]=v.progressBar and (tonumber(v.progressBar) or 988) or nil
  if v.k=="fill" or v.k=="badge" or v.k=="edge" then
   z:SetColorTexture(rgb(v.color))
-  if v.progressBar then S.progressBar=z end
  elseif skins[v.k] then
-  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "forge")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
+  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "native")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
   z:SetTexCoord(v.crop[1],v.crop[2],v.crop[3],v.crop[4])
   local r,g,b=rgb(v.color or "FFFFFF")
   z:SetVertexColor(r,g,b,v.alpha or 1)
- elseif v.k=="model" then dress(z,v.gear)
+ elseif v.k=="model" then dress(z,v.gear,v.asset)
  elseif v.k=="art" or v.k=="decal" then
   local asset="Interface\\AddOns\\DeltaSim\\Art\\"..v.asset..".tga"
   if v.file then
@@ -258,11 +282,15 @@ local function widget(v,popup)
   if z.SetShadowOffset then
    z:SetShadowColor(0,0,0,v.shadow and .9 or 0);z:SetShadowOffset(v.shadow and 1 or 0,v.shadow and -1 or 0)
   end
-  z:SetText(v.text)
+  -- French signs stay with their word when a line breaks.
+  z:SetText((tostring(v.text):gsub(" ([:;!?»%%])","\194\160%1"):gsub("« ","«\194\160")))
   if v.progress then S.progressText=z end
  elseif v.k=="hit" then
-  if hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell) then closeTip() end
+  local again=hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell)
+  if again then closeTip() end
   z.action=v.fn;z.tip=v.tip;z.itemID=v.item;z.link=v.link;z.previewLink=v.previewLink;z.spellID=v.spell;z.slot=v.slot;z.inventory=v.inventory;z.nativeTip=v.nativeTip
+  -- The mouse did not move: the client sends no OnEnter for the new text under it.
+  if again and z.IsMouseOver and z:IsMouseOver() then pcall(tooltip,z) end
  elseif v.k=="icon" or v.k=="mini" then
   local tex
   if v.product and C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(v.product) end
@@ -273,6 +301,7 @@ local function widget(v,popup)
   z:SetTexCoord(.07,.93,.07,.93);z:SetDesaturated(v.dim or false)
  else
   z.commit=v.fn;z.update=v.update
+  if z.SetMaxLetters then z:SetMaxLetters((v.key=="import" or v.key:find("^export")) and 0 or 80) end
   if not z:HasFocus() or z.field~=v.key then
    if z:HasFocus() then z:ClearFocus() end
    z.field=v.key;z.initial=v.text;z:SetText(v.text);z:SetCursorPosition(0)
@@ -280,12 +309,16 @@ local function widget(v,popup)
  end
 end
 function S.updateProgress(p)
- if S.progressBar then S.progressBar:SetWidth(math.max(1,988*p)) end
- if S.progressText then S.progressText:SetText(string.format(S.comparing and "Comparaison    %d %%" or "Calcul en cours    %d %%",math.floor(p*100))) end
+ for bar,width in pairs(live) do bar:SetWidth(math.max(1,width*p)) end
+ if S.progressText then S.progressText:SetText(S.text(S.comparing and "progress.compare" or "progress.run",math.floor(p*100))) end
 end
 local function paint(recovering)
- S.progressText=nil;S.progressBar=nil;counts={}
+ S.progressText=nil;live={};counts={}
  local commands=S.layout(recovering)
+ -- Hanging on the character window, or letting go of it, changes what the page shows.
+ if S.dock.follow() then commands=S.layout(recovering) end
+ local w,h=S.extent()
+ S.frame:SetSize(w,h);if not S.dock.active() then S.frame:SetScale(scaled(w,h)) end
  for _,v in ipairs(commands) do widget(v) end
  for k,p in pairs(pools) do for j=(counts[k] or 0)+1,#p do p[j]:Hide() end end
 end
@@ -297,24 +330,31 @@ function S.Draw()
  -- navigation alone and hide every unused region before accepting clicks.
  local recovered=ok or pcall(paint,true)
  S.drawing=nil
+ -- A failed page is drawn again with each new number: its error is told once.
+ local told=S.lastDrawError==err
  S.lastDrawError=err
+ -- The signs belong to the page: none beside one that failed.
+ S.dock.paint(ok and S.dockSlots or nil)
  if not ok then
   if not recovered then S.frame:Hide() end
-  print("|cffff948bDeltaSim|r  "..tostring(err))
- end
+  if not told then print("|cffff948bDeltaSim|r  "..tostring(err)) end
+ else S.goals.wake();S.bench.wake() end
 end
 function S.open()
  if not S.frame then
   local f=CreateFrame("Frame","DeltaSimWindow",UIParent)
-  S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(W,H);f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
+  S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(extent());f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
   f:SetClampedToScreen(true);f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart",function(self) self:StartMoving() end)
+  f:SetScript("OnDragStart",function(self) if not S.dock.active() then self.moved=true;self:StartMoving() end end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
-  f:SetScript("OnHide",function() closeTip();S.planner.stop() end)
+  -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
+  f:SetScript("OnHide",function(self) closeTip();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
- S.frame:SetScale(math.min(1,(UIParent:GetWidth()-14)/W,(UIParent:GetHeight()-14)/H))
+ -- Closed while the interface was hidden, it sent no OnHide.
+ if not S.frame:IsShown() then S.dock.detach() end
+ S.dock.attach()
  S.frame:Show();S.Draw()
 end
 
@@ -331,7 +371,7 @@ local function window(set,name,w,h)
 end
 local function show(set,commands,w,h)
  local f=set.frame
- f:SetScale(math.min(1,(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h))
+ f:SetScale(scaled(w,h))
  set.counts={}
  for _,v in ipairs(commands) do widget(v,set) end
  for k,p in pairs(set.pools) do for j=(set.counts[k] or 0)+1,#p do p[j]:Hide() end end
@@ -398,4 +438,26 @@ function S.paintQuest(entries)
   if S.questError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
  end
  S.questError=err
+end
+-- The followed goal is text, under the windows of the game. Tracker.lua says where and when.
+local goalSet={pools={},counts={}}
+local function renderTracker(goal)
+ local list,w,h=S.trackerLayout(goal)
+ local f=S.trackerFrame
+ if not f then
+  f=window(goalSet,"DeltaSimTracker",w,h);S.trackerFrame=f
+  f:SetFrameStrata("LOW")
+ end
+ f:SetSize(w,h)
+ show(goalSet,list,w,h)
+ S.tracker.ready(f,goalSet.pools.hit[1])
+end
+function S.paintTracker(goal)
+ if not goal then if S.trackerFrame then S.trackerFrame:Hide() end;return end
+ local ok,err=pcall(renderTracker,goal)
+ if not ok then
+  if S.trackerFrame then S.trackerFrame:Hide() end
+  if S.trackerError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
+ end
+ S.trackerError=err
 end

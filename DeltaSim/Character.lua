@@ -1,7 +1,8 @@
 -- Reads the player's character into a profile for DeltaSimEngine: stats, weapons, poisons, talents.
 -- Forever runs the modern (Mainline) API: talents live in C_Traits, tooltips in C_TooltipInfo.
 -- Everything is read out of combat, where no value is secret. Each read is guarded, so that an API
--- this client lacks leaves a note in profile.warnings instead of an error.
+-- this client lacks leaves a note in profile.warnings instead of an error. These notes are for whoever reads the
+-- profile: no window shows them, the player gets those of Profiles.lua.
 
 DeltaSimCharacter = DeltaSimCharacter or {}
 local C = DeltaSimCharacter
@@ -131,7 +132,7 @@ local function readWeapon(slot, warnings, level)
 		end
 	end
 	if not (w.min and w.speed) then
-		warnings[#warnings + 1] = "Dégâts de l'arme " .. (slot == 16 and "main droite" or "main gauche") .. " illisibles dans l'infobulle."
+		warnings[#warnings + 1] = "No damage or speed in the tooltip of the weapon in slot " .. slot .. "."
 	end
 	return w
 end
@@ -222,6 +223,14 @@ local function readTalentsTraits()
 	if bestCount>0 then return best, "C_Traits" end
 	return nil
 end
+-- Trees of professions and loadouts send the same event: only another set of talents is worth a new reading.
+function C.talentsChanged(live)
+	local now = readTalentsTraits() or {}
+	if live.fallback and not next(now) then return false end
+	for key, rank in pairs(now) do if live.talents[key] ~= rank then return true end end
+	for key in pairs(live.talents) do if not now[key] then return true end end
+	return false
+end
 
 -- Some Forever builds expose the legacy trees through SpecializationInfo.
 local function legacyTalents()
@@ -280,6 +289,13 @@ local function countPoints(talents)
 	local n = 0
 	for _, r in pairs(talents or {}) do n = n + r end
 	return n
+end
+
+-- The talents alone, for a class that no engine reads: the code typed by the player, else the trees of the client.
+-- Nil when neither says anything, which is also what a character without a point looks like.
+function C.Talents(settings)
+	local typed = settings and settings.talentString
+	return typed and typed ~= "" and C.ParseTalentString(typed) or readTalentsTraits() or (legacyTalents()) or nil
 end
 
 -- Equipped items by inventory slot, and the permanent enchant on each weapon (the link's second field).
@@ -380,7 +396,7 @@ local function itemEffects(p)
 			noteBuff(it.onUse)
 		elseif I.unsupportedItems[id] then
 			local link = text(call(GetInventoryItemLink,"player",slot))
-			p.unsupported[#p.unsupported + 1] = (link and link:match("%[(.-)%]")) or ("objet " .. id)
+			p.unsupported[#p.unsupported + 1] = (link and link:match("%[(.-)%]")) or ("item " .. id)
 		end
 	end
 	for hand, eid in pairs(p.enchants) do
@@ -388,7 +404,7 @@ local function itemEffects(p)
 		if e then
 			for _, def in ipairs(e.procs or {}) do if def.kind == "buff" then noteBuff(def) end end
 		elseif I.unsupportedEnchants[eid] then
-			p.unsupported[#p.unsupported + 1] = "enchantement " .. eid .. (hand == "mh" and " (main droite)" or " (main gauche)")
+			p.unsupported[#p.unsupported + 1] = "enchant " .. eid .. " (" .. hand .. ")"
 		end
 	end
 end
@@ -404,7 +420,7 @@ function C.Read(settings)
 	local _, race = UnitRace("player")
 	p.race = race -- "Orc", "Troll", "Human", ...
 	local _, class = UnitClass("player")
-	if class ~= "ROGUE" then warn[#warn + 1] = "Ce personnage n'est pas un Voleur." end
+	if class ~= "ROGUE" then warn[#warn + 1] = "Not a Rogue." end
 
 	-- Primary stats and the character sheet
 	-- The same formulas as Forever's character sheet (PaperDollFrameStats.lua).
@@ -431,7 +447,7 @@ function C.Read(settings)
 	-- Weapons
 	p.mh = readWeapon(16, warn, p.level)
 	p.oh = readWeapon(17, warn, p.level)
-	if not p.mh then warn[#warn + 1] = "Aucune arme en main droite." end
+	if not p.mh then warn[#warn + 1] = "No main hand weapon." end
 	if p.oh and p.oh.twoHand then p.oh = nil end
 
 	-- Haste always present (gear, Skyborne racial): the weapon's own speed against its current swing time,
@@ -441,7 +457,7 @@ function C.Read(settings)
 	if speedMH and speedMH > 0 and p.mh and p.mh.speed then
 		p.hasteMult = p.mh.speed / speedMH
 		if haste and math.abs(p.hasteMult - (1 + haste / 100)) > 0.01 then
-			p.hasteNote = string.format("hâte de la fiche x%.3f, des coups x%.3f", 1 + haste / 100, p.hasteMult)
+			p.hasteNote = string.format("sheet haste x%.3f, swing haste x%.3f", 1 + haste / 100, p.hasteMult)
 		end
 	elseif haste then
 		p.hasteMult = 1 + haste / 100
@@ -480,7 +496,7 @@ function C.Read(settings)
 		end
 	end
 	if #p.activeBuffs > 0 then
-		warn[#warn + 1] = "Effets temporaires actifs, retirés du calcul : " .. table.concat(p.activeBuffs, ", ") .. "."
+		warn[#warn + 1] = "Temporary effects taken out: " .. table.concat(p.activeBuffs, ", ") .. "."
 	end
 
 	-- Poisons
@@ -488,13 +504,13 @@ function C.Read(settings)
 	if settings.poisonMH then p.poisons.mh = settings.poisonMH.kind and settings.poisonMH or nil end
 	if settings.poisonOH then p.poisons.oh = settings.poisonOH.kind and settings.poisonOH or nil end
 	if not p.poisons.mh and not p.poisons.oh then
-		warn[#warn + 1] = "Aucun poison détecté sur les armes : le sim les ignore (voir /dsim poison)."
+		warn[#warn + 1] = "No poison on the weapons."
 	end
 
 	-- Talents: the manual string wins, then the trait system.
 	if settings.talentString and settings.talentString ~= "" then
 		p.talents = C.ParseTalentString(settings.talentString)
-		p.sources.talents = "chaîne manuelle"
+		p.sources.talents = "typed string"
 	end
 	if not p.talents then
 		local t, source = readTalentsTraits()
@@ -503,7 +519,7 @@ function C.Read(settings)
 	end
 	if not p.talents then
 		p.talents = {}
-		warn[#warn + 1] = "Talents illisibles : entre-les avec /dsim talents <chaîne WoWSims>."
+		warn[#warn + 1] = "Unreadable talents."
 	end
 	p.talentPoints = countPoints(p.talents)
 	-- Target and fight
@@ -514,15 +530,15 @@ function C.Read(settings)
 	p.options = { useVanishGarrote = settings.useVanishGarrote ~= false }
 
 	if #p.unsupported > 0 then
-		warn[#warn + 1] = "Effet non simulé : " .. table.concat(p.unsupported, ", ") .. "."
+		warn[#warn + 1] = "Not simulated: " .. table.concat(p.unsupported, ", ") .. "."
 	end
 
 	p.secrets = secretsSeen
 	if secretsSeen > 0 then
-		warn[#warn + 1] = "Le jeu masque certaines valeurs en ce moment (" .. secretsSeen .. ") : relis hors combat."
+		warn[#warn + 1] = "Values hidden by the client: " .. secretsSeen .. "."
 	end
 	if p.ohHit and math.abs(p.ohHit - p.hit) > 0.05 or math.abs(p.ohExpertise - p.expertise) > 0.05 then
-		warn[#warn + 1] = string.format("Main gauche : toucher %.1f %%, expertise %.1f %% (comptés à part).", p.ohHit, p.ohExpertise)
+		warn[#warn + 1] = string.format("Off hand: hit %.1f %%, expertise %.1f %%, counted apart.", p.ohHit, p.ohExpertise)
 	end
 	return p
 end

@@ -24,12 +24,7 @@ end
 for _,name in ipairs({"RollOnLoot","ConfirmLootRoll","EquipItemByName"}) do _G[name]=function() error(name.." called by the addon") end end
 function drawn()
  assert(S.rollFrame and S.rollFrame:IsShown() and not S.rollError,tostring(S.rollError))
- local t,hits={},{}
- for _,c in ipairs(S.rollLayout(L.active)) do
-  assert(c.x>=0 and c.y>=0 and c.x+c.w<=S.rollSize[1]+.01 and c.y+c.h<=S.rollSize[2]+.01,c.k)
-  if c.k=="label" then t[#t+1]=c.text end
- end
- return "\\n"..table.concat(t,"\\n").."\\n"
+ return read(S.rollLayout(L.active),S.rollSize[1],S.rollSize[2])
 end
 function has(text) return drawn():find("\\n"..text.."\\n",1,true)~=nil end
 function fights(j) local r=L.rolls[j] and L.rolls[j].item and L.rolls[j].item.result;return r and r.best and not r.preview and r.n or 0 end
@@ -53,7 +48,11 @@ def extended():
     vm=session()
     vm.execute('''
 login()
-mockStart(1,mockItem(13968),60);until_(function() return L.active and fights(1)==60 end)
+mockStart(1,mockItem(13968),60)
+-- Before the first fights: no number, no gain and no loss, and what is worn is already named.
+until_(function() return L.active and not L.active.item.result.n end)
+assert(has("Calcul en cours") and has("La réponse arrive toute seule.") and has("Bijou 1, à la place de ton bijou") and has("Hand of Justice") and not drawn():find("DPS",1,true),drawn())
+until_(function() return fights(1)==60 end)
 local first=L.active.item.result
 -- The first answer stays readable, nothing holds the foreground, and the button gives way.
 until_(function() return A.improving(L.active.item.key) end,60)
@@ -70,7 +69,13 @@ until_(function()
 end)
 assert(steps[60] and steps[200],serialize(steps))
 local r=L.active.item.result
-assert(r.best.slot==13 and r.n>=200 and has("Perte probable   ·   "..r.n.." combats") and not has("Calcul prolongé…"),drawn())
+assert(r.best.slot==13 and r.n>=200 and has(r.n.." combats simulés") and drawn():find("\\nPerte probable, à ",1,true) and not has("Calcul prolongé…"),drawn())
+-- The answer, its number, then one line for each slot: what is worn there and its own margin.
+assert(has("Moins bien") and has(rounded(r.best.delta)) and has("Bijou 1, à la place de ton bijou"),drawn())
+for j,name in ipairs({"Chained Essence of Eranikus","Hand of Justice"}) do
+ local row=r.rows[j]
+ assert(drawn():find("\\nBijou "..j.."\\n"..name.."\\n"..rounded(row.delta).." ± "..rounded(row.margin):sub(2).." DPS\\n",1,true),drawn())
+end
 -- The same numbers as the engine for that many fights.
 local _,profiles=L.plan(L.active.item)
 for _,row in ipairs(r.rows) do assert(DeltaSimEngine.Run(profiles[row.index],r.n,S.seed).dps==row.dps) end
@@ -83,7 +88,7 @@ def several():
     vm.execute('''
 login()
 -- A boss drops three pieces. Each one gets a first answer before any is extended.
-mockStart(1,mockItem(13968),60);mockStart(2,mockItem(13965),60);mockStart(3,mockItem(13966),60)
+mockStart(1,mockItem(13965),60);mockStart(2,mockItem(13968),60);mockStart(3,mockItem(13966),60)
 local extended
 until_(function()
  local all=#L.rolls==3 and fights(1)>=60 and fights(2)>=60 and fights(3)>=60
@@ -92,10 +97,22 @@ until_(function()
 end)
 assert(fights(1)>60 and fights(2)==60 and fights(3)==60,"the roll on screen goes first")
 -- The next one takes its place when the player looks at it.
-L.nextRoll(1);local shown=L.active.item
+local function press(tip)
+ for _,c in ipairs(S.rollLayout(L.active)) do if c.k=="hit" and c.fn and c.tip==tip then c.fn();return end end
+ error("no control "..tip)
+end
+assert(has("1 / 3"));press("Objet précédent");assert(has("3 / 3"));press("Objet suivant");assert(has("1 / 3"))
+press("Objet suivant");assert(has("2 / 3"));local shown=L.active.item
 until_(function() return A.improving(shown.key) or not A.further(shown.result) end,200)
 until_(function() for j=1,3 do if A.further(L.rolls[j].item.result) then return false end end return true end)
-for j=1,3 do assert(L.rolls[j].item.result.best.slot==13,j) end
+-- The slot kept is the right one, or within 2 DPS of it: 1 500 other fights tell.
+for j=1,3 do
+ local item=L.rolls[j].item
+ local plan,jobs=L.plan(item)
+ local worth,worn={},DeltaSimEngine.Run(jobs[1],1500,99).dps
+ for _,row in ipairs(plan.rows) do worth[row.slot]=DeltaSimEngine.Run(jobs[row.index],1500,99).dps-worn end
+ assert(worth[item.result.best.slot]>math.max(worth[13],worth[14])-2,item.name)
+end
 mockEnd(1);mockEnd(2);mockEnd(3);settle()
 ''')
     print("Three rolls: first answers first, then the one on screen, then the others OK")
@@ -158,6 +175,11 @@ login(false)
 mockStart(1,mockItem(13968),60);until_(function() return L.active and fights(1)==60 end);frames(400)
 -- Automatic comparisons are off: sixty fights, and the button asks for more.
 assert(fights(1)==60 and has("Affiner") and not has("Calcul prolongé…"))
+-- Cancelled, and nothing to resume it: the window does not claim that it still computes.
+local done=L.active.item.result
+L.active.item.result=nil;L.calculate(L.active.item,60);S.stop();S.paintRoll(L.active)
+assert(L.active.item.result.interrupted and has("Calcul arrêté") and has("Comparaison interrompue.") and not has("Calcul en cours") and not has("Affiner"),drawn())
+L.active.item.result=done
 for _,c in ipairs(S.rollLayout(L.active)) do if c.k=="hit" and c.fn and c.tip and c.tip:find("Prolonge le calcul",1,true) then c.fn();break end end
 until_(function() return fights(1)==200 end);frames(100);assert(fights(1)==200)
 mockEnd(1);settle()

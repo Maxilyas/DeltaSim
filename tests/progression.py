@@ -2,7 +2,7 @@
 restrictions, level changes and the step to 60.
 
 Each session is a new Lua machine. Add --zip <archive> to test a release. Required levels come from
-DeltaSim/Levels.lua, written from the pinned WoWSims database. The mock client answers only for the
+DeltaSim/Gear.lua, written from the pinned WoWSims database. The mock client answers only for the
 two quest rewards that the database gives no level, and answers 1 for everything else: a level
 known to the database must win."""
 import sys
@@ -12,7 +12,6 @@ SETUP='''
 -- Outlaw Sabre and Dreamer's Chestguard are quest rewards without a level in the database.
 client={[16886]=27,[270043]=27}
 need=setmetatable({},{__index=function(_,id) return DeltaSimLevels[id] or client[id] end})
-assert(need[14151]==13 and need[1935]==19 and need[776]==26 and need[720]==23 and need[17068]==60 and need[2041]==nil)
 C_Item={GetItemInfo=function(link)
  local id=tonumber(tostring(link):match("item:(%d+)")) or tonumber(link)
  if id==118 then return "Minor Healing Potion",link,1,5,1,"","",5,"" end
@@ -58,7 +57,8 @@ mockBags[0]={mockItem(14151),mockItem(4768),mockItem(2041),mockItem(118),mockIte
 login()
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,V=S.facts,S.verdict
-assert(S.live.level==1 and S.sheet.level==1 and F.available() and S.display.essential())
+assert(S.live.level==1 and S.sheet.level==1 and F.available())
+assert(need[14151]==13 and need[1935]==19 and need[776]==26 and need[720]==23 and need[17068]==60 and need[2041]==nil)
 assert(not next(S.live.talents) and M.points(S.sheet.talents)==0)
 -- Nothing of a level-60 raid is granted: no buff, consumable, stone or poison on the sheet.
 for _,k in ipairs({"buffs","consumes","stones","poisons"}) do assert(not next(S.sheet[k]),k) end
@@ -73,7 +73,7 @@ local seenKeys={}
 for _,f in ipairs(tunic.rows[1].facts) do seenKeys[f.key]=f end
 assert(seenKeys.agi.delta==11 and seenKeys.sta.delta==5 and seenKeys.armorValue.delta==DeltaSimArmor[2041] and seenKeys.armorValue.neutral)
 local body=tooltip(mockItem(2041))
-assert(body:find("Statistiques supérieures",1,true) and body:find("+11 Agilité",1,true) and body:find("Torse",1,true),body)
+assert(body:find("Mieux qu’un emplacement vide",1,true) and body:find("+11 Agilité",1,true) and not body:find("native.tga:10:",1,true),body)
 assert(not body:find("DPS",1,true) and not body:find("±",1,true) and not body:find("combats",1,true),body)
 -- The worn starting dagger is read, so the level-13 dagger gets real numbers and its restriction.
 local blade=verdictOf(14151)
@@ -102,39 +102,42 @@ LEVELS='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F,V,L=S.facts,S.verdict,S.loot
 local level=S.live.level
-assert(F.available() and S.auto.done==S.auto.total and #L.bags==#mockBags[0] and engineCalls==0)
+assert(F.available() and S.auto.done==S.auto.total and #L.bags==#mockBags[0] and (level>=50 or engineCalls==0))
 local usable,later=0,0
 for _,item in ipairs(L.bags) do
  local v=V.current(item)
  local body=tooltip(item.link)
  assert(v.method=="facts" and v.level==level and v.required==(need[item.id] or 0),item.name)
- assert(v.unit==nil and v.delta==nil and v.margin==nil and v.samples==nil and not body:find("DPS",1,true))
- -- The plan still refuses the simulation: the expert tabs say so, as before.
+ assert(v.unit==nil and v.delta==nil and v.margin==nil and v.samples==nil and (v.ahead or not body:find("DPS",1,true)))
+ -- The plan still refuses the simulation, with its reason.
  assert(item.result.error=="Niveau 60 requis." and item.result.code=="level" and item.result.best==nil)
  for _,row in ipairs(v.rows) do
+  -- The first line says it about the piece worn. Neither a number that sums it up nor a gauge.
+  if row.facts then assert(body:find((V.phrase(row,v.required)),1,true),body) end
+  assert(not body:find("native.tga:10:",1,true),body)
   if row.facts then
    local locked=(need[item.id] or 0)>level
    assert(row.status==(locked and "unusable" or "partial") and row.partial==not locked,item.name.." "..row.status)
    if locked then
     later=later+1
     assert(row.cause=="level_item" and row.reasons[1]:find("Niveau "..need[item.id].." requis",1,true))
-    assert(body:find("Utilisable plus tard",1,true) or #v.rows>1,body)
+    assert(body:find("Plus tard, au niveau "..need[item.id],1,true) and V.answer(row)=="none",body)
    else
     usable=usable+1
-    assert(row.warnings[1]:find("sans simuler",1,true) and body:find(V.label(row),1,true),body)
+    assert(row.warnings[1]:find("sans simuler",1,true),body)
+    assert((body:find("Mieux q",1,true)~=nil)==(function() for _,q in ipairs(v.rows) do if q.direction=="gain" then return true end end return false end)(),body)
    end
    -- Same reading in the bags, on the tooltip and after a click in the list.
-   for _,text in ipairs(row.reasons) do
-    -- Without any difference the label alone says it.
-    if #row.facts>0 then assert(body:find(text,1,true),text.." missing in "..body) end
-   end
+   -- Without any difference the first line alone says it.
+   for _,fact in ipairs(row.facts) do assert(body:find(F.text(fact),1,true),F.text(fact).." missing in "..body) end
   end
  end
  local before=serialize(v)
  L.select(item);mockDrain(60000)
  assert(not S.busy and serialize(V.current(item))==before,item.name)
 end
-assert(engineCalls==0)
+-- From level 50 on the pieces also fight as if at level 60, on a line of their own (tests/leveling.py).
+assert(level>=50 or engineCalls==0)
 return usable,later
 '''
 
@@ -182,7 +185,7 @@ S.live.ench[10]=known
 local adept=verdictOf(4768).rows[1]
 local int
 for _,fact in ipairs(adept.facts) do if fact.key=="int" then int=fact end end
-assert(int and int.neutral and adept.direction=="loss" and V.label(adept)=="Statistiques inférieures")
+assert(int and int.neutral and adept.direction=="loss" and V.label(adept)=="Statistiques utiles inférieures")
 -- Weapons: damage per second with the worn enchant, speed as information, type as a stop.
 local sabre=verdictOf(16886)
 assert(#sabre.rows==2 and sabre.rows[1].open=="type" and V.label(sabre.rows[1])=="Type d’arme différent")
@@ -236,7 +239,7 @@ local S=DeltaSim
 local V,L=S.verdict,S.loot
 assert(S.live.level==26)
 local sabre=verdictOf(16886)
-assert(sabre.status=="unusable" and sabre.required==27 and tooltip(mockItem(16886)):find("Niveau 27 requis   ·   tu es niveau 26",1,true))
+assert(sabre.status=="unusable" and sabre.required==27 and tooltip(mockItem(16886)):find("Plus tard, au niveau 27",1,true))
 assert(verdictOf(776).status=="partial")
 local done=S.auto.done
 -- The event carries the new level. The unit still answers 26 for a moment.
@@ -247,7 +250,7 @@ assert(S.auto.done==done and engineCalls==0)
 sabre=verdictOf(16886)
 assert(sabre.status=="partial" and sabre.level==27 and sabre.rows[1].facts)
 local body=tooltip(mockItem(16886))
-assert(not body:find("Niveau 27 requis",1,true) and body:find("Type d’arme différent",1,true),body)
+assert(not body:find("Plus tard",1,true) and body:find("Type d’arme différent, à vérifier",1,true),body)
 -- A level gained in combat is read when the fight ends.
 mockLevel=27
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
@@ -281,19 +284,16 @@ end
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
 local S=DeltaSim
 local V,L=S.verdict,S.loot
-assert(S.live.level==59 and S.facts.available() and engineCalls==0)
+assert(S.live.level==59 and S.facts.available())
 assert(verdictOf(8250).method=="facts" and not next(S.sheet.buffs) and S.profile().error=="Niveau 60 requis.")
 SlashCmdList.DELTASIM("");mockDrain(60000)
 local v=S.essentialModel()
-assert(v.value==nil and v.headline and v.context=="DPS simulé à partir du niveau 60" and v.action.run and not v.setContext)
-assert(seen(v.headline) and not seen("—"))
-S.essential.navigate(2);mockDrain(60000);S.Draw()
-v=S.essentialModel()
-assert(v.page==2 and #v.items==3 and not S.lastDrawError)
+assert(v.page==1 and v.value==nil and not v.contexts and v.action.run and #v.items==3)
+assert(seen(S.texts["bar.facts"]) and not seen("—") and not S.lastDrawError)
 for _,e in ipairs(v.items) do
  for _,row in ipairs(e.rows) do assert(row.method=="facts" and row.unit==nil and (row.status=="partial" or row.status=="unusable")) end
 end
-assert(not seen("Calcul partiel") and not seen("Gain probable") and engineCalls==0)
+assert(not seen("Calcul partiel") and not seen("Gain probable"))
 -- Level 60: the simulation takes over, with the fights it needs and without adding raid buffs behind the player.
 mockLevel=60
 mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)
@@ -306,31 +306,45 @@ local body=tooltip(mockItem(8250))
 assert(body:find("DPS",1,true) and not body:find("Statistiques",1,true),body)
 S.essential.navigate(1);S.simulate(false,true);mockDrain(200000)
 v=S.essentialModel()
-assert(v.value==S.results.dps and v.setContext and v.contextTip:find("sans amélioration de groupe",1,true),v.contextTip)
+assert(v.value==S.results.dps and #v.contexts>=3 and v.contexts[1].tip:find("sans amélioration de groupe",1,true))
 ''')
     display.checked_layout(vm,"59 to 60")
     print("59 to 60: facts until the level, then the simulation, no raid preparation added OK")
 
-def expert_and_other_classes():
+def old_file():
     vm=session(27)
     vm.execute('''
 worn={[16]=1935,[5]=2041}
 mockBags[0]={mockItem(776),mockItem(720)}
--- A file from 0.18.2 opens the nine tabs, which refuse everything below 60. This character gets
--- the short display, is told once, and can still choose the tabs for good.
+-- A file from 0.18.2 opened the nine tabs, which refused everything below 60. This character gets
+-- the window that answers, and is told once.
 DeltaSimDB={duration=95,characters={["Mock-9"]={wishes={[17068]=true}}}}
 login()
 local S=DeltaSim
-assert(DeltaSimDB.displayDefault=="expert" and DeltaSimDB.duration==95 and DeltaSimDB.characters["Mock-9"].display==nil)
-assert(S.state.display=="essential" and S.display.essential() and S.facts.available())
-local told=0
-for _,line in ipairs(printed) do if line:find("pour la progression",1,true) then told=told+1 end end
-assert(told==1,told)
+local T=S.texts
+assert(DeltaSimDB.duration==95 and DeltaSimDB.characters["Mock-9"].wishes[17068] and S.facts.available())
+SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.essentialModel().page==1 and notices()==1)
 local short=tooltip(mockItem(720))
+assert(short:find("Mieux qu’un emplacement vide",1,true),short)
+-- The details, to the letter: one slot, two slots, later, unread.
+DeltaSimDB.detailed=true
+local function details(id,...)
+ local body=tooltip(mockItem(id))
+ for _,text in ipairs({...}) do assert(body:find(text,1,true),text.." not in "..body) end
+ assert(not body:find("DPS",1,true) or body:find("niveau 60",1,true),body)
+ return body
+end
+assert(details(720,T["fact.gain"],"+8 Force","+7 Endurance","+62 armure",T["fact.limit"])~=short)
+details(8250,"Plus tard, au niveau 47","+4 Agilité","+51 armure","+15 Intelligence","Niveau 47 requis   ·   tu es niveau 27.")
+details(776,"Main droite",T["fact.mixed"],"+3,7 dégâts/s de l’arme   (17 à 33)","vitesse 1,3 au lieu de 1,9","+3 Agilité","-3 Force",
+ "Main gauche",T["fact.gain"],"+19,2 dégâts/s de l’arme   (17 à 33)","+7 Agilité",T["fact.limit"])
+details(99999,T["fact.unknown"])
+-- The workshop answers with the same differences, and never with a number that sums them up.
 SlashCmdList.DELTASIM("expert");mockDrain(60000)
-S.tab=7;S.loot.select(S.loot.bags[2]);mockDrain(60000)
-assert(seen("Niveau 60 requis.") and tooltip(mockItem(720))==short and engineCalls==0)
-S.read();assert(S.state.display=="expert" and not S.essentialModel())
+local W=S.workshop
+assert(W.open() and W.room=="pieces" and engineCalls==0)
+for _,room in ipairs({"prep","target","talents","sets"}) do W.enter(room);S.Draw();assert(not S.lastDrawError and engineCalls==0 and (W.room==room)==W.useful(room),room) end
+S.read();assert(S.essentialModel() and notices()==1)
 ''')
     vm=display.session()
     vm.execute(SETUP)
@@ -345,7 +359,7 @@ for _ in pairs(DeltaSimCatalog.items) do after=after+1 end
 assert(before==after,"the level-60 catalog changed")
 assert(tooltip(mockItem(2092))=="" and tooltip(mockItem(99999))=="")
 ''')
-    print("Old saved file on a leveling character, chosen Expert display and an untouched level-60 catalog OK")
+    print("Old saved file on a leveling character, details to the letter and an untouched level-60 catalog OK")
 
 GEAR={
     ("ROGUE",1):("{[16]=2092,[7]=48,[8]=47}","{mockItem(2041),mockItem(9776,0,-12720),mockItem(5939)}"),
@@ -357,14 +371,14 @@ GEAR={
 }
 
 def window(token,level):
-    """What the player reads in the three pages, not only the data behind them."""
+    """What the player reads in the pages, not only the data behind them."""
     vm=display.session(token,first=True,level=level)
     vm.execute(SETUP)
     vm.execute("canDual=mockLevel>=10;worn=%s;mockBags[0]=%s;login();SlashCmdList.DELTASIM('');mockDrain(60000)"%GEAR[token,level])
     g=vm.globals()
     ui.l,ui.g,ui.s=vm,g,g.DeltaSim
     vm.execute('''
-S,V,F,W,E=DeltaSim,DeltaSim.verdict,DeltaSim.facts,DeltaSim.path,DeltaSim.essential
+S,V,F,G,E=DeltaSim,DeltaSim.verdict,DeltaSim.facts,DeltaSim.goals,DeltaSim.essential
 function model() S.Draw();assert(not S.lastDrawError,S.lastDrawError);return assert(S.essentialModel()) end
 function screen()
  local t={}
@@ -375,37 +389,41 @@ function shows(text) return screen():find("\\n"..text.."\\n",1,true)~=nil end
 function honest()
  local all=screen()
  for _,word in ipairs({"\\n—\\n","Calcul partiel","Gain probable","Niveau 60 requis.","±"," EP\\n","combats"}) do assert(not all:find(word,1,true),word.." in "..all) end
+ assert(not all:find("%d DPS"),all)
 end
--- Character page: the count of the bags, recomputed from the verdicts.
+-- The list: what the bags hold, recomputed from the verdicts.
 local v=model()
-local up,later=0,0
-for _,item in ipairs(S.loot.bags) do
- local r=V.current(item)
- if r.cause=="level_item" then later=later+1 elseif r.direction=="gain" then up=up+1 end
-end
+local up=0
+for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
-assert(shows(v.headline) and v.value==nil and v.title:find("NIVEAU "..S.live.level,1,true))
-if up>0 then assert(v.headline:find("^"..up.." pièce") and v.selected.verdict.direction=="gain" and v.action.label=="Voir la comparaison",v.headline) end
-if later>0 then assert(v.subtitle:find(later.." pour plus tard",1,true),v.subtitle) end
-if v.selected then for _,cell in ipairs(v.selected.focus.view.cells) do assert(shows(cell.text),cell.text) end end
--- Equipment page: every item shows the reading of its tooltip, or the level it asks for.
-E.navigate(2);mockDrain(60000)
-v=model();honest()
+assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il calculera ton DPS."))
+if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
+-- An amber sign on a slot of the character says which kind: never the dots of an answer that is not there.
+local amber={same=true,check=true,mixed=true}
+for _,slot in ipairs(DeltaSimProfiles.slots) do
+ local m,open=v.marks[slot].mark,v.hold.open[slot]
+ assert(m==(v.hold.better[slot] and "up" or open) and (not open or amber[open]),slot.." "..tostring(m))
+end
+-- Every item shows the reading of its tooltip, or the level it asks for.
 for _,e in ipairs(v.items) do
  local r=e.focus
  local expected=r.cause=="level_item" and "Niveau "..e.verdict.required.." requis" or V.label(r)
  assert(r.view.label==expected,e.name.." "..r.view.label)
  e.open();mockDrain(60000)
  local now=model();honest()
- assert(shows(expected),e.name.." "..expected)
+ assert(shows(expected) or shows((select(2,V.answer(r)))),e.name.." "..expected)
  assert(now.selected.id==e.id)
  local body=tooltip(e.link)
  for _,row in ipairs(now.selected.rows) do
-  for j,cell in ipairs(row.view.cells) do
-   assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body)
-   if j<6 then assert(shows(cell.text),cell.text.." not in the window") end
-  end
+  for j,cell in ipairs(row.view.cells) do assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body) end
+ end
+ -- Each place in turn: the other hand, ring or trinket is one click away, and its answer is already on screen.
+ for j=1,#now.selected.rows do
+  local row=now.selected.rows[j]
+  if row~=now.selected.focus then assert(shows("Aussi possible   ·   "..DeltaSimProfiles.slotNames[row.slot]));row.choose();now=model();honest();row=now.selected.rows[j] end
+  assert(row==now.selected.focus)
+  if #row.view.cells<=8 then for k,cell in ipairs(row.view.cells) do assert(shows(cell.text) or cell.brief and shows(cell.brief),cell.text.." not in the window") end end
  end
 end
 -- Trying a piece changes the simulated sheet only. The worn gear comes back in one click.
@@ -415,26 +433,42 @@ v=model()
 if v.selected.focus.facts then
  local slot=v.selected.focus.slot
  local id,gear=v.selected.id,DeltaSimProfiles.copy(S.live.gear)
- assert(v.action.label=="Essayer sur la fiche");v.action.run()
+ assert(v.action.label=="Essayer sans l’équiper");v.action.run()
  v=model();honest()
  assert(v.page==1 and S.sheet.gear[slot]==id and S.same(S.live.gear,gear) and v.reset)
  v.reset();v=model();assert(S.same(S.sheet.gear,gear) and not v.reset)
 end
-E.navigate(3);mockDrain(60000)
-v=model();honest()
-assert(#v.items>0 and not W.running and not W.error,W.error)
-for _,e in ipairs(v.items) do
- e.open();local now=model();honest()
- assert(now.selected.id==e.id and shows(e.location.zone) and shows(e.focus.view.label))
+-- One slot after the other: what is owned, then what exists elsewhere, never a number that sums it up.
+local tried=0
+for _,slot in ipairs(DeltaSimProfiles.slots) do
+ E.enter(1);E.pickSlot(slot);mockDrain(60000);v=model();honest()
+ assert(v.chart and v.chart.facts and v.chart.slot==slot and #v.chart.options<=7)
+ for _,o in ipairs(v.chart.options) do
+  assert(o.verdict.view and o.verdict.slot==slot and not o.value.delta and (o.tier>0)==(o.place~=nil),o.name)
+  o.open();assert(model().chart.selected.key==o.key);tried=tried+1
+ end
+ if #v.chart.options==0 then assert(v.empty and v.empty~="") end
+end
+assert(tried>10,tried)
+-- The places, then the pieces of each one.
+E.navigate(2);mockDrain(60000);v=model();honest()
+assert(G.ready and not G.error and #v.map.places>1 and v.map.selected.recommended)
+for _,p in ipairs(v.map.places) do
+ E.pickPlace(p.key);local now=model();honest()
+ assert(now.map.selected.key==p.key and shows(p.amount) and #now.map.selected.pieces==p.count and now.map.selected.why~="",p.name)
+ local lit=0;for _,m in pairs(now.marks) do if m.lit then lit=lit+1 end end
+ assert(lit==p.count or p.count>lit and lit>0,p.name)
+ E.all=true;assert(model().map.all);honest();E.all=nil
 end
 assert(engineCalls==0)
 ''')
-    for page in (1,2,3):
-        vm.execute("E.navigate(%d);mockDrain(60000)"%page)
-        display.checked_layout(vm,"%s %d page %d"%(token,level,page))
+    pages=(("liste","E.navigate(1)"),("main","E.enter(1);E.pickSlot(16)"),("dos","E.enter(1);E.pickSlot(15)"),("lieux","E.navigate(2);E.place=nil"),("pieces","E.navigate(2);E.all=true"))
+    for name,step in pages:
+        vm.execute(step+";mockDrain(60000)")
+        display.checked_layout(vm,"%s %d %s"%(token,level,name))
         # With a font of the right metrics, no text may run out of its box.
-        if ui.FONTS:ui.draw(g.DeltaSim.tab,"progression-%s-%d-%d"%(token.lower(),level,page),strict=True)
-    print(token,"level %d window: counts, readings, cells, try and reset, suggestions, nothing blank or invented OK"%level)
+        if ui.FONTS:ui.draw(None,"progression-%s-%d-%s"%(token.lower(),level,name),strict=True,commands=list(ui.s.layout().values()),dims=tuple(ui.s.extent()),scale=2)
+    print(token,"level %d window: readings, cells, every slot, every place, try and reset, nothing blank or invented OK"%level)
 
 def rolls():
     """Group loot below level 60: the small window reads like the tooltip."""
@@ -474,60 +508,53 @@ def suggestions():
         vm.execute("canDual=mockLevel>=10;worn=%s;mockBags[0]={mockItem(720)};login()"%gear)
         n=vm.execute('''
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
-local W,F=S.path,S.facts
+local G,F=S.goals,S.facts
 local level,side=S.live.level,mockFaction=="Alliance" and 1 or 2
-assert(#W.rows==0 and W.context==nil)
-SlashCmdList.DELTASIM("");S.essential.navigate(3)
-assert(W.running)
-mockDrain(60000)
-assert(not W.running and W.fresh() and #W.rows>3,#W.rows)
+assert(#G.places==0 and not G.sign)
+SlashCmdList.DELTASIM("");S.essential.navigate(2);S.Draw()
+assert(G.awake);mockDrain(60000)
+assert(not G.awake and G.ready and #G.places>4)
 local base=S.loot.baseline()
 local before=F.total(base)
-local per,ids,was={},{},false
 local fights=({ROGUE={"agi","str","ap","cr","hr","er","haste","phys","crit","hit","speed"},HUNTER={"agi","ap","rap","cr","hr","haste","crit","hit","speed","rcrit","rhit","rspeed"},
  PALADIN={"str","ap","cr","hr","er","haste","crit","hit","speed"}})[S.class.key]
-for _,q in ipairs(W.rows) do
- local i=q.v.info
- local where=q.v.name.." slot "..q.slot
- assert(not ids[q.v.id],where.." twice");ids[q.v.id]=true
- local k=q.slot..(q.later and "l" or "n");per[k]=(per[k] or 0)+1
- assert(per[k]<=(q.later and 1 or 2),where)
- -- Within reach: neither the stated level nor item level minus five is above the window.
- local need=math.max(DeltaSimLevels[q.v.id] or 0,i.ilvl-5)
- assert(need==q.reach and need<=level+5 and (need>level)==q.later and not i.suffix,where.." "..need)
- assert(q.later or not was,"usable now comes first");was=was or q.later
- assert(({[1]=1,[3]=1,[4]=1,[5]=1,[6]=1})[q.src[1]] and (q.src[1]~=3 or q.src[2]~=0) and (q.src[4]==0 or q.src[4]==side),where)
- assert(not i.faction or i.faction==side,where)
- -- Recompute the numbers from the raw rows of the two items.
- local z=M.copy(base);assert(M.equip(z,q.slot,q.v.id))
- local after=F.total(z)
- local useful,worse=false,false
- for _,key in ipairs(fights) do if (after.stats[key] or 0)>(before.stats[key] or 0)+1e-9 then useful=true end end
- for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
- local a,b=before.weapons[q.slot],after.weapons[q.slot]
- local harder=b and b.dps>(a and a.dps or 0)
- if q.row.direction=="gain" then assert(not worse and (useful or harder),where) else assert(q.row.open=="mixed" and harder,where) end
- if q.slot==17 and i.low then assert(CanDualWield(),where) end
+local count=0
+for _,p in ipairs(G.places) do
+ for _,row in ipairs(p.pieces) do
+  local i,v,id=row.item.info,row.value,row.item.id
+  local where=row.item.name.." slot "..v.slot.." "..G.name(p)
+  count=count+1
+  -- Within reach: neither the stated level nor item level minus five is above the window.
+  local need=math.max(DeltaSimLevels[id] or 0,i.ilvl-5)
+  assert(need==v.reach and need<=level+5 and (need>level)==v.later and not i.suffix,where.." "..need)
+  local src=row.where[p.key]
+  assert(({[1]=1,[3]=1,[4]=1,[5]=1,[6]=1})[src[1]] and (src[1]~=3 or src[2]~=0) and (src[4]==0 or src[4]==side),where)
+  assert(not i.faction or i.faction==side,where)
+  -- Recompute the numbers from the raw rows of the two items.
+  local z=M.copy(base);assert(M.equip(z,v.slot,id))
+  local after=F.total(z)
+  local useful,worse=false,false
+  for _,key in ipairs(fights) do if (after.stats[key] or 0)>(before.stats[key] or 0)+1e-9 then useful=true end end
+  for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
+  local a,b=before.weapons[v.slot],after.weapons[v.slot]
+  local harder=b and b.dps>(a and a.dps or 0)
+  if v.facts.direction=="gain" then assert(not worse and (useful or harder),where) else assert(v.facts.open=="mixed" and harder,where) end
+  if v.slot==17 and i.low then assert(CanDualWield(),where) end
+ end
 end
--- Same list until the gear, the level or the phase changes.
-local rows=W.rows
-S.essential.navigate(1);S.essential.navigate(3);assert(W.rows==rows and not W.running)
-W.run();advance();mockCombat=true;advance();assert(not W.running and not W.context);mockCombat=false
-S.essential.navigate(1);S.essential.navigate(3);mockDrain(60000);assert(#W.rows==#rows)
--- Following a piece is a favorite: named on its tooltip and signalled in the loot.
-local v=S.essentialModel()
-local id=v.selected.id
-assert(v.action.label=="Suivre cette pièce");v.action.run()
-assert(S.insights.has(id) and S.essentialModel().action.label=="Ne plus suivre")
-S.essentialModel().action.run();assert(not S.insights.has(id))
-S.essential.navigate(1);assert(engineCalls==0)
+assert(count>8,count)
+-- Same list until the gear, the bags or the level change.
+local places=G.places
+S.essential.navigate(1);S.essential.navigate(2);S.Draw();mockDrain(60000);assert(G.places==places)
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not S.frame:IsShown());mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED")
+SlashCmdList.DELTASIM("");mockDrain(60000);assert(G.places==places and engineCalls==0)
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)
 for _,i in pairs(db.items) do assert(not i.leveling,i.name) end
 for _,name in ipairs({"bags","bank","recent"}) do for _,item in ipairs(S.loot[name]) do assert(not item.info.leveling) end end
 assert(not D.items[2379] or not DeltaSimLeveling)
-return #rows
+return count
 ''')
-        print(token,"level",level,faction+":",n,"suggestions within reach, sourced, recomputed, cached, stopped in combat, followed OK")
+        print(token,"level",level,faction+":",n,"suggestions within reach, sourced, recomputed, kept until something changes OK")
 
 CLASSES='''
 local S,M=DeltaSim,DeltaSimProfiles
@@ -546,7 +573,7 @@ def classes():
 -- Ranged weapons are compared in their own slot, at their own damage per second.
 local bow=row(20437)
 local old,new=DeltaSimCatalog.items[2505],DeltaSimCatalog.items[20437]
-assert(bow.slot==18 and bow.status=="partial" and bow.direction=="gain" and V.label(bow)=="Statistiques supérieures")
+assert(bow.slot==18 and bow.status=="partial" and bow.direction=="gain" and V.label(bow)=="Statistiques utiles supérieures")
 assert(math.abs(fact(bow,"dps").delta-((new.low+new.high)/2/new.speed-(old.low+old.high)/2/old.speed))<1e-9 and fact(bow,"weaponSpeed").neutral)
 assert(row(13136).slot==18 and not row(13136).open)
 -- Mail with no mail worn: the numbers, no reading, and a warning. No pet, ammunition or ability is involved.
@@ -593,12 +620,12 @@ assert(engineCalls==0)
             vm.execute(SETUP)
             vm.globals().useEP=ep
             vm.execute("worn=%s;mockBags[0]=%s"%(gear,bags))
-            if ep:vm.execute('DeltaSimDB={characters={["Mock-1"]={useEP=true}},displayDefault="essential"}')
+            if ep:vm.execute('DeltaSimDB={characters={["Mock-1"]={useEP=true}}}')
             vm.execute("login()")
             vm.execute(script,name=token+" facts")
-            vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(2);mockDrain(60000)')
+            vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(1);mockDrain(60000)')
             cmds=display.checked_layout(vm,token+" level 27")
-            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and c.y>90),token
+            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and "calculera ton DPS" not in c.text),token
             # Level 60 brings back the simulation or the score of the class.
             vm.execute('''
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)
@@ -610,6 +637,6 @@ for _,item in ipairs(S.loot.bags) do assert(not item.result or item.result.facts
 
 if __name__=="__main__":
     import parallel
-    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","expert_and_other_classes","classes","suggestions","rolls")]+
+    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","old_file","classes","suggestions","rolls")]+
         [("window",key) for key in GEAR])
     print("F5 and F6 below level 60 OK")

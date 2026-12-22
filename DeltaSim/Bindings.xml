@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="DELTASIM_TOGGLE" category="ADDONS">
+		DeltaSim_OnAddonMenu("DeltaSim","LeftButton");
+	</Binding>
+</Bindings>

@@ -1,119 +1,52 @@
--- Three independent choices. The display is presentation only, the context is the
--- fight being simulated and the method is how a difference is measured.
--- Changing the display never touches the sheet, a cache or a running series.
+-- The window and its commands, the fight being simulated, and how a difference is measured.
 local S,M=DeltaSim,DeltaSimProfiles
 local T=S.text
-local D={home={[1]=true,[7]=true,[8]=true}}
+local D={}
 S.display=D
-local home=D.home
 local function notice(text) print("|cffffd100DeltaSim|r "..text) end
-local function character(create)
- if S.state then return S.state end
- local saved=DeltaSimDB
- if not saved then return end
- local key=S.characterKey()
- if create then
-  saved.characters=saved.characters or {}
-  saved.characters[key]=saved.characters[key] or {}
- end
- return saved.characters and saved.characters[key]
-end
--- A saved file from an earlier version keeps the nine tabs. A first install starts
--- with the short display. Each character can then choose its own.
+-- A saved file from before 0.24 can hold the nine tabs as its display, and the answers of their old
+-- analysis. They are gone: said once.
 function D.init(saved,fresh)
- if saved.displayDefault~="essential" and saved.displayDefault~="expert" then
-  saved.displayDefault=fresh and "essential" or "expert"
+ if saved.window~=24 then
+  D.news=not fresh or nil
+  -- Five steps on the first opening of a new installation.
+  saved.tour=fresh or nil
+  saved.window=24
+  saved.displayDefault,saved.sanctuary=nil,nil
+  for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary,state.plannerMemo=nil,nil,nil end
  end
 end
-function D.current()
- local state=character()
- local mode=state and state.display
- if mode~="essential" and mode~="expert" then mode=DeltaSimDB and DeltaSimDB.displayDefault end
- return mode=="essential" and "essential" or "expert"
-end
--- Below level 60 the nine tabs refuse every calculation, whatever the saved file came from.
--- The first reading of such a character picks the short display and says so once.
-function D.leveling(level)
- local state=character()
- if not state or state.display or not level or level<=0 or level>=60 then return end
- local expert=D.current()=="expert"
- state.display="essential"
- if expert then notice(T("display.leveling")) end
-end
-function D.essential() return D.current()=="essential" end
--- False until this character picks a display, so a first screen can offer the choice.
-function D.chosen()
- local state=character()
- return state and (state.display=="essential" or state.display=="expert") or false
-end
--- An advanced tab opened from the short display. The preference stays as it is.
-function D.visiting()
- return D.essential() and (D.visit or not home[S.tab]) or false
-end
-function D.shown()
- return D.essential() and not D.visiting() and "essential" or "expert"
-end
--- The expert tab left behind comes back on return unless the player moved on.
-function D.set(mode)
- if mode~="essential" and mode~="expert" then return false end
- local state=character(true)
- if not state then return false end
- local before=D.current()
- state.display=mode
- if mode=="essential" then
-  if before~=mode then D.expertTab=S.tab end
-  if not home[S.tab] then S.tab=1 end
- elseif before~=mode then
-  local tab=D.expertTab
-  if tab and S.tab==1 and not home[tab] then S.tab=tab end
-  D.expertTab=nil
- end
- D.visit=nil
- if S.auto then S.auto.refresh() end
- if S.Draw then S.Draw() end
- return true
-end
-function D.toggle() return D.set(D.essential() and "expert" or "essential") end
-function D.advanced(tab)
- if not D.essential() then return end
- D.visit=true;D.expertTab=nil
- if tab then S.tab=tab end
-end
--- The button of the expert window: end a visit, or choose the short display again.
-function D.back()
- if D.essential() then D.leave() else D.set("essential") end
-end
--- End of a visit. Same effects as its first tab.
-function D.leave()
- D.visit=nil
- if S.planner then S.planner.stop() end
- S.editSlot=nil;S.tab=1;S.resetList();S.listPage=1;S.message=nil
-end
+function D.tell() if D.news then D.news=nil;notice(T("display.notice")) end end
 function D.opening()
- D.visit=nil
- if D.essential() and not home[S.tab] then S.tab=1 end
- local saved=DeltaSimDB
- if saved and saved.displayDefault=="expert" and not saved.displayNotice then
-  saved.displayNotice=true
-  notice(T("display.notice"))
- end
+ D.tell();S.tour.opening()
 end
--- Slash commands that lead to a short view end a visit. Those that open an expert
--- tab start one. A command that does not navigate leaves the screen as it is.
-local short={sacs=true,sac=true,butin=true,banque=true,up=true,ameliorations=true}
-local expert={boss=true,bilan=true,tenue=true,modeles=true,profils=true,poids=true,weights=true,
- favoris=true,duos=true,enchants=true,fresh=true}
+-- Slash commands lead to a page, and to a room of the workshop.
+local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,progression=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}
+local rooms={atelier="pieces",expert="pieces",pieces="pieces",["pièces"]="pieces",enchants="pieces",favoris="pieces",talents="talents",modeles="talents",profils="talents",
+ preparation="prep",["préparation"]="prep",boss="target",tenue="sets",tenues="sets",duos="sets",poids="fight",weights="fight"}
+-- The commands are French words. Their English names work in both languages too.
+D.words={bag="sacs",bags="sacs",loot="butin",bank="banque",quest="quetes",quests="quetes",forgotten="oublis",reminders="oublis",context="contexte",favorite="favori",favourite="favori",wish="favori",
+ gear="essentiel",equipment="essentiel",character="personnage",goal="objectifs",goals="objectifs",upgrades="ameliorations",fight="combat",fights="bilan",review="bilan",log="bilan",progress="progression",history="progression",settings="reglages",options="reglages",
+ workshop="atelier",pieces="pieces",items="pieces",enchant="enchants",favorites="favoris",favourites="favoris",wishlist="favoris",models="modeles",builds="modeles",buffs="preparation",prep="preparation",
+ target="boss",enemy="boss",outfit="tenue",best="tenue",outfits="tenues",sets="tenues",weights="poids"}
 function D.route(cmd)
- if not D.essential() then return end
- if short[cmd] then D.visit=nil elseif expert[cmd] then D.advanced() end
-end
-function D.command(cmd,arg)
- local mode=cmd=="essentiel" and "essential" or cmd=="expert" and "expert" or
-  (arg=="essentiel" and "essential" or arg=="expert" and "expert" or nil)
- if cmd=="affichage" and arg~="" and not mode then notice(T("display.usage"));return end
- if mode then D.set(mode) end
- notice(T("display.now",T("display."..D.current())))
- if mode and not (S.frame and S.frame:IsShown()) then S.toggle() end
+ local page,room=pages[cmd],rooms[cmd]
+ if not page and not room then return false end
+ local E=S.essential
+ if room=="fight" then E.navigate(3)
+ elseif room then
+  E.lab(room)
+  local pieces=S.workshop.rooms.pieces
+  if cmd=="enchants" then pieces.pick(pieces.slot,"enchant");pieces.query=""
+  elseif cmd=="favoris" then pieces.pick(pieces.slot,"item");pieces.filter,pieces.query="wish",""
+  elseif cmd=="modeles" or cmd=="profils" then S.workshop.rooms.talents.models=true
+  elseif (cmd=="tenue" or cmd=="duos") and not S.ep then S.workshop.rooms.sets.view="best" end
+ else
+  E.navigate(page);E.enter(page)
+  if cmd=="progression" and S.history.kind() then E.face("past") else E.real=cmd=="bilan" or nil end
+ end
+ S.open();S.total()
+ return true
 end
 
 -- Named fights reuse the scenario presets of the Combat tab, so both stay in step.
@@ -129,8 +62,10 @@ function X.describe(saved,sheet,level)
  local t=saved.target
  local follow=saved.followTarget
  local c={key="custom",duration=saved.duration,variation=saved.durationVariation,level=t.level,armor=t.armor,
-  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,follow=follow or nil,warnings={}}
- if not follow and not t.boss and not t.mob and not t.family and not t.count and not t.pauseLen then
+  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,follow=follow or nil,warnings={},
+  biomes=S.biomes.label(t)}
+ -- Solo, dungeon and raid are no place in particular. A fight with a biome is the player's own, and says it.
+ if not follow and not t.boss and not t.mob and not t.family and not t.count and not t.pauseLen and not c.biomes then
   for _,def in ipairs(X.list) do
    local p=preset(def)
    if p and saved.duration==p[2] and saved.durationVariation==p[4] and t.level==(level or 60)+p[3]-60 then c.key=def.key end
@@ -158,6 +93,7 @@ function X.label(c,full)
  if not c then return T("context.score") end
  local text=T("context.line",T("context."..c.key),c.level,length(c))
  if full then
+  if c.biomes then text=text.."   ·   "..T("biome.context",c.biomes) end
   if c.targets>1 then text=text.."   ·   "..T("context.targets",c.targets) end
   if c.follow then text=text.."   ·   "..T("context.follow") end
  end
@@ -168,11 +104,20 @@ function X.tip(c)
  if c.targets>1 then lines[#lines+1]=T("context.targets",c.targets) end
  if c.pause then lines[#lines+1]=T("context.pause",c.pause) end
  if c.follow then lines[#lines+1]=T("context.follow") end
+ lines[#lines+1]=c.biomes and T("biome.context",c.biomes) or T("biome.none")
  lines[#lines+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
  lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
  for _,text in ipairs(c.warnings) do lines[#lines+1]=text end
  lines[#lines+1]=T("context.cycle")
  return table.concat(lines,"\n")
+end
+-- What the group and the bags bring to the simulated fight: two counts, and the words for both.
+function X.helped()
+ local buffs,drinks=0,0
+ for _,on in pairs(S.sheet and S.sheet.buffs or {}) do if on then buffs=buffs+1 end end
+ for _,on in pairs(S.sheet and S.sheet.consumes or {}) do if on then drinks=drinks+1 end end
+ local T=S.text
+ return buffs,drinks,T(buffs>1 and "count.buffs" or buffs==1 and "count.buff" or "count.noBuff",buffs),T(drinks>1 and "count.drinks" or drinks==1 and "count.drink" or "count.noDrink",drinks)
 end
 -- Leveling fights are solo by default. At level 60 the player's own settings stand.
 function X.recommended(level)
@@ -193,30 +138,52 @@ local function keep(saved)
    manualArmor=saved.manualArmor,target=M.copy(saved.target)}
  end
 end
+-- What a named fight or the player's own one changes in a table of settings. X.apply and X.restore
+-- write it for good, Fight.lua on a copy: both simulate the same fight.
+function X.write(saved,key)
+ local own=saved.customContext
+ for _,def in ipairs(X.list) do
+  local p=def.key==key and preset(def)
+  if p then
+   local creature=DeltaSimCreatures and DeltaSimCreatures[p[3]]
+   if creature then saved.target.armor=creature.armor end
+   S.insights.scenario(saved,def.preset)
+   return p[3]
+  end
+ end
+ if key~="custom" or not own then return end
+ saved.duration,saved.durationVariation,saved.followTarget,saved.manualArmor=own.duration,own.durationVariation,own.followTarget,own.manualArmor
+ saved.target=M.copy(own.target)
+ S.encounter.normalize(saved)
+end
 function X.apply(name)
  local key=aliases[name]
  local refusal=blocked()
  if refusal then return false,refusal end
  if not key then return false,T("context.unknown") end
  keep(DeltaSimDB)
+ local placed=S.biomes.label(DeltaSimDB.target)
+ local level=X.write(DeltaSimDB,key)
+ S.changed(T("context.applied",T("context."..key),level)..(placed and " "..T("biome.removed") or ""))
+ return true,S.message
+end
+-- The same three fights for a comparison, without touching the settings.
+function X.fight(name,fight)
  for _,def in ipairs(X.list) do
-  if def.key==key then
-   local level=preset(def)[3]
-   local creature=DeltaSimCreatures and DeltaSimCreatures[level]
-   if creature then DeltaSimDB.target.armor=creature.armor end
-   S.insights.preset(def.preset)
-   S.message=T("context.applied",T("context."..key),level)
-   return true,S.message
+  local p=def.key==name and preset(def)
+  if p then
+   local t=fight.target
+   local creature=DeltaSimCreatures and DeltaSimCreatures[p[3]]
+   fight.duration,fight.durationVariation,t.level=p[2],p[4],p[3]
+   if creature then t.armor=creature.armor end
+   t.mob,t.family,t.boss,t.count,t.pauseLen,t.pauseAt,t.addStart,t.addEnd=nil,nil,nil,nil,nil,nil,nil,nil
+   S.biomes.clear(t)
   end
  end
 end
 function X.restore()
- local saved=DeltaSimDB
- local own=saved.customContext
- if blocked() or not own then return false end
- saved.duration,saved.durationVariation,saved.followTarget,saved.manualArmor=own.duration,own.durationVariation,own.followTarget,own.manualArmor
- saved.target=M.copy(own.target)
- S.encounter.normalize(saved)
+ if blocked() or not DeltaSimDB.customContext then return false end
+ X.write(DeltaSimDB,"custom")
  S.changed(T("context.restored"))
  return true
 end
@@ -232,7 +199,7 @@ function X.cycle()
  return (X.apply(order[index%#order+1]))
 end
 function X.command(arg)
- if arg=="perso" or arg=="personnalise" or arg=="personnalisé" then
+ if arg=="perso" or arg=="personnalise" or arg=="personnalisé" or arg=="custom" or arg=="mine" then
   if not X.restore() then notice(blocked() or T("context.noCustom")) end
  elseif arg~="" then
   local ok,message=X.apply(arg)
@@ -247,10 +214,31 @@ function X.command(arg)
  for _,text in ipairs(c and c.warnings or {}) do notice(text) end
 end
 
+-- The entry of the client's addon menu, beside the minimap, and the key of its bindings page
+-- (Blizzard_Minimap/Mainline/AddonCompartment.lua, Bindings.xml). Both open and close the window.
+function DeltaSim_OnAddonMenu(_,button)
+ if not S.supported() then notice(S.unable());return end
+ if InCombatLockdown() or UnitAffectingCombat("player") then notice(T("menu.combat"));return end
+ if button~="RightButton" then S.toggle();return end
+ if not (S.frame and S.frame:IsShown()) then S.toggle() end
+ S.essential.navigate(4);S.essential.enter(4);S.Draw()
+end
+function DeltaSim_OnAddonMenuEnter(_,owner)
+ if type(owner)~="table" or not GameTooltip then return end
+ GameTooltip:SetOwner(owner,"ANCHOR_LEFT")
+ GameTooltip:AddLine("DeltaSim")
+ for _,line in ipairs({T("menu.left"),T("menu.right")}) do GameTooltip:AddLine(line,1,1,1) end
+ GameTooltip:Show()
+end
+function DeltaSim_OnAddonMenuLeave() if GameTooltip then GameTooltip:Hide() end end
+S.language.follow(function() BINDING_NAME_DELTASIM_TOGGLE=T("menu.key") end)
+
 -- How a difference is measured for this character right now. The third value is
 -- set when the method cannot answer yet, with the reason to show.
 function S.method()
  local level=S.live and S.live.level
+ -- No fight for this class: points at level 60 when its role has some, else the statistics.
+ if not S.engine then return S.ep and "score" or "statistics",S.unit,not S.ep and {code="level",text=T("reason.level")} or nil end
  local method=S.ep and "score" or "simulation"
  local unit=S.ep and "EP" or "DPS"
  if level and level~=60 then return method,unit,{code="level",text=T("reason.level")} end

@@ -21,7 +21,7 @@ local function wanted() return DeltaSimDB and DeltaSimDB.questPopup~=false end
 local function numbers(e)
  local t={}
  for _,fact in ipairs(e.list or {}) do if fact.delta and not fact.neutral then t[fact.key]=fact.delta end end
- return t
+ return S.roles.total(t)
 end
 -- True when a brings at least as much as b on every counted number and more on one.
 local function dominates(a,b)
@@ -38,11 +38,23 @@ local function dominates(a,b)
  return more
 end
 Q.dominates=dominates
-local tradeoff={mixed=true,type=true,armor=true}
+-- What a brings over b, as the two questions of Path.lua: does it kill faster (or heal better), does it hold longer.
+local function against(a,b)
+ local x,y,list,mute={},{},{},{}
+ for _,fact in ipairs(a.list or {}) do if fact.delta then x[fact.key]=fact.delta;mute[fact.key]=fact.neutral end end
+ for _,fact in ipairs(b.list or {}) do if fact.delta then y[fact.key]=fact.delta;x[fact.key]=x[fact.key] or 0;mute[fact.key]=fact.neutral end end
+ S.roles.total(x);S.roles.total(y)
+ for key in pairs(y) do x[key]=x[key] or 0 end
+ for key,v in pairs(x) do if math.abs(v-(y[key] or 0))>1e-9 then list[#list+1]={key=key,delta=v-(y[key] or 0),neutral=S.roles.now and mute[key] or nil} end end
+ return S.path.sides(list)
+end
+local tradeoff={mixed=true,type=true,armor=true,effect=true}
 -- Pure. Each entry has kind="read" (with its comparison), "unread" or "other", and may carry
 -- usable=false and price. Returns the reading of the whole offer and the entry to point at.
 function Q.decide(entries)
- local gains,trades,later,open={},{},{},0
+ local gains,trades,later,keeps,open={},{},{},{},0
+ -- Reasons not to sell yet: a weapon still to learn, or an answer for level 60 that is on its way.
+ local hold=false
  local waiting,refused,compared=false,0,0
  local simulated=false
  for i,e in ipairs(entries) do
@@ -55,6 +67,8 @@ function Q.decide(entries)
    elseif e.blocked then open=open+1
    else
     if e.delta then simulated=true end
+    if e.keep then keeps[#keeps+1]=i end
+    if e.untrained or e.unsure then hold=true end
     if e.later then if e.direction=="gain" then later[#later+1]=i end
     elseif e.direction=="gain" and not e.partial then gains[#gains+1]=i
     elseif tradeoff[e.open] or e.partial or e.direction=="uncertain" then trades[#trades+1]=i end
@@ -62,6 +76,9 @@ function Q.decide(entries)
   end
  end
  local out={open=open,trades=#trades}
+ -- Nothing but answers that an unread effect leaves open: something to check, not to weigh.
+ out.check=#trades>0
+ for _,i in ipairs(trades) do out.check=out.check and entries[i].open=="effect" end
  if waiting then out.status="waiting";return out end
  if compared==0 then out.status="unread" end
  if #gains>0 and simulated then
@@ -84,14 +101,24 @@ function Q.decide(entries)
    if all then out.pick=i;out.status="best";return out end
   end
   out.count=#gains;out.status="several"
+  -- Two pieces for one place, one stronger, the other tougher: that is the choice to make.
+  local a,b=entries[gains[1]],entries[gains[2]]
+  if #gains==2 and a.slot==b.slot and not (a.plain or b.plain) then
+   local kill,hold=against(a,b)
+   local job=S.path.job()
+   if kill=="gain" and hold=="loss" then out.sides={[gains[1]]=job,[gains[2]]="hold"}
+   elseif kill=="loss" and hold=="gain" then out.sides={[gains[1]]="hold",[gains[2]]=job} end
+  end
   return out
  end
+ -- Nothing better today, but better at level 60: the reward to take, or to choose among.
+ if #keeps>0 then out.status,out.count,out.pick="keep",#keeps,#keeps==1 and keeps[1] or nil;return out end
  if #trades>0 then out.status=simulated and "flat" or "trade";return out end
  if #later>0 then out.pick=#later==1 and later[1] or nil;out.status="later";return out end
  if out.status=="unread" and open>0 then return out end
  -- Nothing helps the character. Then, and only when every piece was read, the vendor price can decide.
  out.status=open>0 and "unread" or "none"
- if open==0 then
+ if open==0 and not hold then
   local best,known=nil,true
   for i,e in ipairs(entries) do
    if not e.price then known=false
@@ -102,10 +129,10 @@ function Q.decide(entries)
  return out
 end
 
--- One choice of the open quest frame.
-local function choice(i)
- local name,icon,count,quality,usable,id=read(GetQuestItemInfo,"choice",i)
- local link=read(GetQuestItemLink,"choice",i)
+-- One reward of the open quest frame. kind is "choice", or "reward" for what is given in any case.
+local function choice(i,kind)
+ local name,icon,count,quality,usable,id=read(GetQuestItemInfo,kind,i)
+ local link=read(GetQuestItemLink,kind,i)
  if id and not link and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID,id) end
  if type(link)~="string" or link=="" then return {index=i,id=id,loading=true,name=name,texture=icon,count=count or 1} end
  local item=L.parse(link)
@@ -141,6 +168,8 @@ local function refresh(e)
  e.slot,e.direction,e.open,e.partial=row.slot,row.direction,row.open,false
  e.delta,e.margin,e.list,e.plain,e.later=row.delta,row.margin,row.facts,row.plain,row.cause=="level_item" or nil
  e.required=v.required
+ e.ahead,e.keep,e.untrained=v.ahead,v.ahead and v.ahead.keep or nil,row.cause=="untrained" or nil
+ e.unsure=S.auto.reads(item) or nil
  e.waiting=v.status=="pending" or v.status=="stopped" or row.delta and row.method=="simulation" and not row.settled or nil
  e.blocked=nil
  if v.method=="facts" then e.waiting=nil;if not row.facts and row.status=="missing" then e.blocked=true end
@@ -153,7 +182,8 @@ function Q.state()
  for _,e in ipairs(Q.entries) do refresh(e) end
  return Q.decide(Q.entries)
 end
-local function shown() return Q.active and not Q.closed and wanted() and #Q.entries>1 and not combat() end
+-- With nothing to choose, only a piece of equipment is worth a window.
+local function shown() return Q.active and not Q.closed and wanted() and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() end
 function Q.draw()
  if not S.paintQuest then return end
  if not shown() then S.paintQuest(nil);return end
@@ -183,17 +213,24 @@ end
 local function collect()
  local n=read(GetNumQuestChoices) or 0
  local list,loading,gear={},false,false
- for i=1,math.min(n,8) do
-  -- A choice can also be a currency on this client.
-  if read(GetQuestItemInfoLootType,"choice",i)~=1 then
-   local e=choice(i)
-   local old=Q.entries[#list+1]
-   if old and old.link and old.link==e.link then e=old end
-   list[#list+1]=e
-   if e.loading then loading=true end
-   if e.kind=="read" or e.kind=="unread" then gear=true end
+ local function gather(kind,count,single)
+  for i=1,math.min(count,8) do
+   -- A reward can also be a currency on this client.
+   if read(GetQuestItemInfoLootType,kind,i)~=1 then
+    local e=choice(i,kind)
+    e.given=kind=="reward" or nil
+    local old=Q.entries[#list+1]
+    if old and old.link and old.link==e.link then e=old end
+    if e.loading then loading=true end
+    if e.kind=="read" or e.kind=="unread" then gear=true end
+    -- A potion given at the end has nothing to say beside a pair of gloves.
+    if not single or e.kind~="other" and not e.loading then list[#list+1]=e end
+   end
   end
  end
+ Q.single=n<2
+ gather("choice",n,Q.single)
+ if Q.single then gather("reward",read(GetNumQuestRewards) or 0,true) end
  Q.entries=list;Q.loading=loading;Q.gear=gear
 end
 local elapsed,waited=0,0
@@ -215,7 +252,7 @@ local function tick(self,dt)
 end
 local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
 function Q.close()
- Q.active,Q.closed,Q.loading=nil,nil,nil
+ Q.active,Q.closed,Q.loading,Q.single=nil,nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
  S.auto.improve("quest",nil)
@@ -232,7 +269,9 @@ local function start(offer)
  end
  Q.active=true;waited=0
  collect()
- if #Q.entries>1 then wake() end
+ if #Q.entries>1 or Q.gear or Q.loading then wake() end
+ -- From level 50 on, the rewards also fight as if the character were level 60.
+ if S.companion.applies() then S.auto.collect() end
 end
 function Q.dismiss()
  Q.closed=true
@@ -272,11 +311,11 @@ end
 -- Money in words: icons would need the client's own formatter.
 function Q.money(value)
  local parts={}
- for _,unit in ipairs({{10000,"po"},{100,"pa"},{1,"pc"}}) do
+ for _,unit in ipairs({{10000,"gold"},{100,"silver"},{1,"copper"}}) do
   local n=math.floor(value/unit[1]);value=value-n*unit[1]
-  if n>0 then parts[#parts+1]=n.." "..unit[2] end
+  if n>0 then parts[#parts+1]=T("money."..unit[2],n) end
  end
- return #parts>0 and table.concat(parts," ") or "0 pc"
+ return #parts>0 and table.concat(parts," ") or T("money.copper",0)
 end
 for _,event in ipairs({"QUEST_DETAIL","QUEST_COMPLETE","QUEST_PROGRESS","QUEST_GREETING","QUEST_FINISHED","QUEST_ITEM_UPDATE",
  "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end

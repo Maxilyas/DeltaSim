@@ -7,7 +7,7 @@ refs=json.loads(Path("tests/reference_planner.json").read_text(encoding="utf-8")
 def run(j):
     vm=runtime()
     g=vm.globals()
-    for name in ('tests/mock.lua','DeltaSim/Sources.lua','DeltaSim/UI.lua','DeltaSim/Texts.lua','DeltaSim/Modes.lua','DeltaSim/Loot.lua','DeltaSim/Insights.lua','DeltaSim/Encounter.lua'):
+    for name in ('tests/mock.lua','DeltaSim/UI.lua','DeltaSim/Texts.lua','DeltaSim/Modes.lua','DeltaSim/Loot.lua','DeltaSim/Insights.lua','DeltaSim/Encounter.lua','DeltaSim/Biomes.lua'):
         vm.execute(Path(name).read_text(encoding='utf8'),name=name)
     g.mockEvent("ADDON_LOADED","DeltaSim")
     m=g.DeltaSimProfiles

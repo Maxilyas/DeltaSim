@@ -1,163 +1,122 @@
-"""Draw DeltaSim's original project icon and animated DPS example. Run on Windows with Pillow."""
-import json, math
-from functools import lru_cache
+"""The icon, the avatar and the presentation animation of DeltaSim, in the material of its windows.
+
+    python tools/branding.py              icon and avatar: DeltaSim/Art/icon.tga, docs/media/deltasim.png
+    python tools/branding.py --animation  docs/media/deltasim.gif and docs/media/en/deltasim.gif, from the pictures of
+                                          tests/pictures.py --publish, then with --english
+
+Only original material: the stone of tools/forge, the mark below, the open font of the previews."""
+import sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
-root=Path(__file__).resolve().parents[1]
-folder=root/'docs'/'media'
-folder.mkdir(exist_ok=True)
-data=json.loads((root/'tests/loot_comparison.json').read_text(encoding="utf-8"))
-S=2
-W,H=1120,334
-navy='#081122'
-cyan='#55f1dc'
-blue='#57bcff'
-white='#f3f7ff'
-muted='#a3bad7'
-green='#5ef5ac'
-def xy(points):
-    return [tuple(round(z*S) for z in pt) for pt in points]
-def poly(d,points,color):
-    d.polygon(xy(points),fill=color)
-def line(d,points,color,w=1):
-    d.line(xy(points),fill=color,width=round(S*w),joint='curve')
-def box(d,x,y,w,h,fill,outline=None,r=8):
-    d.rounded_rectangle(xy([(x,y),(x+w,y+h)]),r*S,fill=fill,outline=outline,width=S)
-def dot(d,x,y,r,color):
-    d.ellipse(xy([(x-r,y-r),(x+r,y+r)]),fill=color)
-@lru_cache(None)
-def font(size,kind):
-    return ImageFont.truetype('C:/Windows/Fonts/'+kind+'.ttf',size*S)
-def label(d,x,y,s,size,color=white,kind='seguisb',anchor='lm'):
-    d.text((round(x*S),round(y*S)),s,font=font(size,kind),fill=color,anchor=anchor)
-def mark(im,x,y,w):
-    # Same polygon as the native mark.tga in skin.py.
-    mask=Image.new('L',im.size)
-    m=ImageDraw.Draw(mask)
-    def path(a):return [(x+(i-1)*w/30,y+(j-2)*w/30) for i,j in a]
-    poly(m,path([(1,29),(16,2),(27,22),(21,22),(16,12),(9,24),(28,24),(31,29)]),255)
-    poly(m,path([(13,22),(16,16),(19,22)]),255)
-    im.paste('#0f686c',mask=mask.filter(ImageFilter.GaussianBlur(w*S*.09)))
-    gradient=Image.new('RGB',im.size)
-    g=ImageDraw.Draw(gradient)
-    for i in range(math.ceil(w*S)+1):
-        t=i/(w*S)
-        g.line([(0,int(y*S)+i),(im.width,int(y*S)+i)],fill=(int(100-36*t),int(253-62*t*t),int(204+51*t)))
-    im.paste(gradient,mask=mask)
-def field(w,h):
-    im=Image.new('RGB',(w*S,h*S),navy)
-    d=ImageDraw.Draw(im)
-    for i in range(52,0,-1):
-        t=(52-i)/52
-        dot(d,w*.26,h*.39,i*w/69,(8+int(5*t),17+int(29*t),34+int(36*t)))
-    return im
-def icon():
-    im=field(400,400)
-    d=ImageDraw.Draw(im)
-    for i in range(17):
-        line(d,[(i*32-140,400),(i*32+91,0)],'#102b42')
-    for radius in (168,175):
-        d.ellipse(xy([(200-radius,200-radius),(200+radius,200+radius)]),outline='#245069',width=2)
-    for a in range(0,360,120):
-        d.arc(xy([(25,25),(375,375)]),a+3,a+33,fill=cyan,width=5)
-    mark(im,70,69,260)
-    im.resize((400,400),Image.Resampling.LANCZOS).save(folder/'deltasim.png',optimize=True)
-def weapon(d,x,y,ring):
-    def p(ps,c):poly(d,[(x+i,y+j) for i,j in ps],c)
-    box(d,x,y,64,64,'#201939','#9966db',10)
-    if ring:
-        for i,col in [(20,'#714832'),(18,'#ffb96a'),(14,'#88502a'),(11,'#181631')]:
-            dot(d,x+32,y+38,i,col)
-        p([(32,5),(47,18),(32,34),(17,18)],'#f1cf86')
-        p([(32,8),(43,18),(32,30),(21,18)],'#8640c8')
-        p([(32,8),(32,19),(21,18)],'#eed6ff')
-        p([(32,8),(43,18),(32,19)],'#c892ff')
-    else:
-        p([(9,52),(46,13),(51,18),(14,56)],'#b98456')
-        p([(10,53),(48,13),(50,15),(12,55)],'#efbe7b')
-        p([(19,7),(27,13),(37,12),(51,26),(55,39),(59,42),(54,48),(43,52),(32,49),(39,42),(33,29),(21,23),(14,25)],'#a79cde')
-        p([(19,7),(31,17),(39,16),(48,27),(52,40),(43,47),(38,30),(24,21),(15,23)],'#544d88')
-        p([(19,7),(13,15),(10,32),(13,29),(21,23)],'#efeaff')
-        p([(59,42),(43,48),(32,49),(42,55),(55,51)],'#e4edff')
-        p([(31,18),(38,15),(46,23),(44,31),(36,30)],'#af76fb')
-        p([(34,19),(39,17),(43,23),(39,25)],'#ffe1ff')
-def num(v):
-    return f"{v:,.1f}".replace(',',' ').replace('.',',')
-def base():
-    im=field(W,H)
-    d=ImageDraw.Draw(im)
-    for i in range(11):
-        line(d,[(292+i*21,334),(485+i*21,0)],'#14314c')
-    for i in range(6):
-        for j in range(8):
-            dot(d,365+i*16-j*3,180+j*16,1,'#245069')
-    line(d,[(0,1),(1120,1)],'#1d465f',2)
-    line(d,[(0,1),(240,1)],cyan,2)
-    mark(im,42,99,81)
-    label(d,42,54,'WOW FOREVER     /     NIVEAU 60',17,cyan,'consolab')
-    label(d,140,130,'DeltaSim',65,white,'segoeuib')
-    label(d,44,214,'Ce butin augmente ton DPS ?',24,white)
-    box(d,44,256,89,36,'#133b4b','#277375',6)
-    label(d,88,274,'/dsim',20,cyan,'consolab','mm')
-    label(d,148,274,'Voleur  ·  Chasseur  ·  Paladin',17,muted)
-    box(d,500,24,594,286,'#101e33','#27435d',15)
-    label(d,528,54,'GAIN DE DPS',16,cyan,'consolab')
-    label(d,1064,54,'2 000 combats',16,muted,'seguisb','rm')
-    line(d,[(528,78),(1064,78)],'#284057')
-    return im
-def pane(im,k):
-    d=ImageDraw.Draw(im)
-    ring=k>0
-    weapon(d,528,100,ring)
-    label(d,609,116,'Band of Fallen Ambition' if ring else 'Deathbringer',21,'#d7adff')
-    label(d,609,149,('Anneau '+str(k)) if ring else 'Main droite  ·  Croisé',17,muted)
-    for i in range(3):
-        box(d,1018+17*i,176,11,3,cyan if i==k else '#314861',None,1)
-    return im
-def frames():
-    bg=base()
-    for k,index in enumerate((3,5,6)):
-        row=data[index]
-        template=pane(bg.copy(),k)
-        for j in range(32):
-            # The next interval slides into place before the card switches.
-            t=max(0,(j-22)/9)
-            following=data[(5,6,3)[k]]
-            q=t*t*(3-2*t)
-            im=template.copy()
-            d=ImageDraw.Draw(im)
-            gain=row['delta']
-            label(d,1064,113,'+'+num(gain),42,green,'segoeuib','rm')
-            label(d,1064,152,'± '+num(row['margin'])+' à 95 %',16,muted,'seguisb','rm')
-            x=530+530*(gain+(following['delta']-gain)*q)/40
-            line(d,[(530,214),(1060,214)],'#2a405a',9)
-            if x>530:
-                line(d,[(530,214),(x,214)],'#238a86',8)
-                line(d,[(530,212),(x,212)],cyan,3)
-            for i in range(5):
-                pos=530+i*132.5
-                line(d,[(pos,207),(pos,222)],'#56718c',1)
-                label(d,pos,239,str(i*10),14,muted,'consola','mm')
-            r=530*(row['margin']+(following['margin']-row['margin'])*q)/40
-            line(d,[(x-r,214),(x+r,214)],green,4)
-            for a in [x-r,x+r]:line(d,[(a,205),(a,223)],green,2)
-            dot(d,x,214,11,'#153e43')
-            dot(d,x,214,7,green)
-            dot(d,x,214,3,white)
-            label(d,528,279,'Équipé   '+num(data[0]['lua'])+' DPS',17,muted)
-            label(d,1064,279,'Simulé   '+num(row['lua'])+' DPS',17,white,'seguisb','rm')
-            # Small moving light along the left edge of the data panel.
-            y=41+(j/31)*249
-            line(d,[(500,y),(500,y+9)],cyan,2)
-            yield im.resize((W,H),Image.Resampling.LANCZOS)
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
+ROOT=Path(__file__).resolve().parents[1]
+MEDIA=ROOT/'docs'/'media'
+GOLD,BRONZE,DARK,CREAM,DIM=(255,210,26),(160,138,85),(10,9,8),(239,232,218),(196,188,174)
+OUTER=[(1,29),(16,2),(27,22),(21,22),(16,12),(9,24),(28,24),(31,29)]
+INNER=[(13,22),(16,16),(19,22)]
+
+def font(size):return ImageFont.truetype(str(ROOT/'.ref/fonts/Marcellus-Regular.ttf'),size)
+def stone(w,h,light=1.0):
+    tile=Image.open(ROOT/'DeltaSim/Art/native_stone.tga').convert('RGB')
+    out=Image.new('RGB',(w,h))
+    for y in range(0,h,tile.height):
+        for x in range(0,w,tile.width):out.paste(tile,(x,y))
+    return out.point(lambda v:min(255,int(v*light)))
+def fade(size,top,bottom):
+    out=Image.new('RGB',(1,size[1]))
+    for y in range(size[1]):
+        k=y/max(1,size[1]-1);out.putpixel((0,y),tuple(round(a+(b-a)*k) for a,b in zip(top,bottom)))
+    return out.resize(size)
+def mark(img,x,y,w):
+    """The triangle of DeltaSim, in struck gold with a soft light behind it."""
+    s=4;size=(img.width*s,img.height*s)
+    mask=Image.new('L',size);d=ImageDraw.Draw(mask)
+    def path(points):return [((x+(i-1)*w/30)*s,(y+(j-2)*w/30)*s) for i,j in points]
+    d.polygon(path(OUTER),fill=255);d.polygon(path(INNER),fill=255)
+    mask=mask.resize(img.size,Image.Resampling.LANCZOS)
+    glow=mask.filter(ImageFilter.GaussianBlur(w*.10)).point(lambda v:int(v*.45))
+    img.paste((214,150,24),mask=glow)
+    shade=ImageChops.offset(mask,0,max(1,round(w*.018)));img.paste((0,0,0),mask=shade.point(lambda v:int(v*.8)))
+    img.paste(fade(img.size,(255,233,140),(196,136,18)),mask=mask)
+def frame(img,t):
+    """Bronze between two dark lines, like the edge of the window."""
+    d=ImageDraw.Draw(img);w,h=img.size
+    for k in range(t):
+        if k<t*.25 or k>=t*.75:color=DARK
+        else:color=tuple(round(a+(b-a)*(k/t-.25)*2) for a,b in zip((176,156,112),(96,80,54)))
+        d.rectangle((k,k,w-1-k,h-1-k),outline=color)
+def icon(size):
+    big=stone(256,256,1.25);mark(big,46,48,164)
+    out=big.resize((size,size),Image.Resampling.LANCZOS);frame(out,max(3,size//20));return out
+
+def pictures():
+    icon(64).convert('RGBA').save(ROOT/'DeltaSim/Art/icon.tga')
+    avatar=stone(400,400,1.2);mark(avatar,76,78,248);frame(avatar,14);avatar.save(MEDIA/'deltasim.png')
+    print('icon.tga, deltasim.png')
+
+# What the animation shows: a picture of docs/media, the part of it, a title and one line.
+CLASSES='Voleur, Chasseur, Paladin'
+SLIDES=[
+    ('equipement.jpg','Est-ce mieux ?','La réponse d’abord, puis le gain et sa marge.'),
+    ('objectifs.jpg','Où trouver mieux ?','Du plus facile au plus dur, selon ce que tu as vaincu.'),
+    ('carte-23.png','Du niveau 1 au niveau 60','Quoi mettre, quoi placer, quoi apprendre, où aller.'),
+    ('atelier-pieces.jpg','Et si je changeais ceci ?','Tout le jeu sur ton personnage d’essai, mesuré en direct.'),
+    ('tenue-ideale.jpg','La tenue à viser','La meilleure de tout le jeu pour ton personnage.'),
+]
+ENGLISH=[
+    ('en/equipement.jpg','Is it an upgrade?','The answer first, then the gain and its margin.'),
+    ('en/objectifs.jpg','Where to find better?','From easy to hard, based on what you have killed.'),
+    ('en/carte-23.png','From level 1 to 60','What to wear, what to learn, where to go.'),
+    ('en/atelier-pieces.jpg','What if I changed this?','The whole game on your trial character, measured live.'),
+    ('en/tenue-ideale.jpg','The gear to aim for','The best in the whole game for your character.'),
+]
+def animation(slides=SLIDES,classes=CLASSES,target='deltasim.gif'):
+    W,H=1120,560
+    frames,times=[],[]
+    left=360
+    shots=[]
+    for name,title,line in slides:
+        path=MEDIA/name
+        if not path.exists():print('missing',name);continue
+        shot=Image.open(path).convert('RGB');k=min((W-left-24)/shot.width,(H-48)/shot.height)
+        shots.append((shot.resize((round(shot.width*k),round(shot.height*k)),Image.Resampling.LANCZOS),title,line))
+    def slide(shot,title,line):
+        img=stone(W,H,1.05);d=ImageDraw.Draw(img)
+        mark(img,34,40,58);d=ImageDraw.Draw(img)
+        d.text((106,69),'DeltaSim',font=font(42),fill=GOLD,anchor='lm')
+        d.text((34,132),'WoW Forever',font=font(20),fill=DIM,anchor='lm')
+        y=220
+        for part in wrap(d,title,font(30),left-60):d.text((34,y),part,font=font(30),fill=CREAM,anchor='lm');y+=38
+        y+=12
+        for part in wrap(d,line,font(19),left-60):d.text((34,y),part,font=font(19),fill=DIM,anchor='lm');y+=27
+        d.text((34,H-64),'/dsim',font=font(26),fill=GOLD,anchor='lm')
+        d.text((34,H-34),classes,font=font(17),fill=DIM,anchor='lm')
+        box=(left+(W-left-24-shot.width)//2,(H-shot.height)//2)
+        img.paste(shot,box);frame(img,8);return img
+    all_=[slide(*s) for s in shots]
+    for j,img in enumerate(all_):
+        frames.append(img);times.append(3400)
+        after=all_[(j+1)%len(all_)]
+        for k in (.33,.66):frames.append(Image.blend(img,after,k));times.append(70)
+    palette=[colours(f) for f in frames]
+    palette[0].save(MEDIA/target,save_all=True,append_images=palette[1:],duration=times,loop=0,optimize=True)
+    print(target,len(frames),round((MEDIA/target).stat().st_size/1e6,2),'Mo')
+def colours(img):
+    """256 colours chosen with more weight for the few vivid pixels: green gains, gold titles, red buttons."""
+    import numpy as np
+    a=np.asarray(img).reshape(-1,3);vivid=a[(a.max(1).astype(int)-a.min(1))>90]
+    # The colours that carry a meaning keep their exact shade (Native.lua).
+    signs=np.array([[int(c[i:i+2],16)*k//10 for i in (0,2,4)] for c in ('45E650','3FD14A','FF6A55','FFC04D','FFD21A','C98BFF','7FB2FF') for k in (10,8,6,4)],a.dtype)
+    pool=np.concatenate([a[::3]]+[vivid]*4+[np.repeat(signs,max(1,len(a)//160),0)]);side=int(len(pool)**.5)
+    table=Image.fromarray(pool[:side*side].reshape(side,side,3)).quantize(256,method=Image.Quantize.MEDIANCUT)
+    return img.quantize(palette=table,dither=Image.Dither.NONE)
+def wrap(d,text,f,w):
+    lines=['']
+    text=text.replace(' ?','\u00a0?')
+    for word in text.split(' '):
+        trial=(lines[-1]+' '+word).strip()
+        if lines[-1] and d.textlength(trial,font=f)>w:lines.append(word)
+        else:lines[-1]=trial
+    return [line.replace('\u00a0',' ') for line in lines]
 if __name__=='__main__':
-    icon()
-    stream=iter(frames())
-    first=next(stream)
-    colors=Image.new('RGB',(W,2*H))
-    colors.paste(first)
-    colors.paste(pane(base(),1).resize((W,H)),(0,H))
-    palette=colors.quantize(256,method=Image.Quantize.MEDIANCUT)
-    def convert(im):return im.quantize(palette=palette,dither=Image.Dither.NONE)
-    convert(first).save(folder/'deltasim.gif',save_all=True,append_images=[convert(f) for f in stream],
-        duration=100,loop=0,disposal=1,optimize=True)
+    pictures()
+    if '--animation' in sys.argv:animation();animation(ENGLISH,'Rogue, Hunter, Paladin','en/deltasim.gif')

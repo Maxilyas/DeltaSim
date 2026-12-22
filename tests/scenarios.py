@@ -1,6 +1,7 @@
-"""Tenue, Combat and Bilan (0.16 to 0.18) in a mock client, once per class. Add --zip <archive> to test a release."""
+"""What the addon never does, its pictures, then the best outfit, the fight and the real fights, once per class.
+Add --zip <archive> to test a release, or outfit, encounter, review to run one of them."""
 import re,sys
-import modules,ui
+import display,ui
 
 # The sheet never equips, buys, rolls, sends or reads the combat log.
 FORBIDDEN=("EquipItemByName","EquipCursorItem","PickupContainerItem","UseContainerItem","PickupInventoryItem","UseInventoryItem",
@@ -20,37 +21,30 @@ def static_scan():
     assert used<={"IsDamageMeterAvailable","GetAvailableCombatSessions","GetCombatSessionFromID","GetCombatSessionSourceFromID"},used
     print("No equip, purchase, roll, chat, addon message or combat log call in",len(files),"files")
 
-def run(token,test,after=None):
-    vm=modules.load(token)
-    g=vm.globals()
-    ui.l,ui.g,ui.s=vm,g,g.DeltaSim
+def textures():
+    """Every picture that the code or the manifest names is in the archive, and every picture of the archive is used."""
+    import io
+    from PIL import Image
+    manifest=ui.read("DeltaSim/DeltaSim.toc")
+    code=manifest+"".join(ui.read("DeltaSim/"+f) for f in manifest.splitlines() if f.endswith(".lua") and f not in ("Catalog.lua","Sources.lua","Gear.lua"))
+    named=set(re.findall(r'Art\\+(\w+)\.tga',code))|set(re.findall(r'asset="(\w+)"',code))|set(re.findall(r'ui\.art\((?:[^,"]*\band )?"(\w+)"(?: or "(\w+)")?',code) and [n for q in re.findall(r'ui\.art\((?:[^,"]*\band )?"(\w+)"(?: or "(\w+)")?',code) for n in q if n])
+    files={n.split("/")[-1][:-4] for n in (ui.archive.namelist() if ui.archive else [p.as_posix() for p in ui.Path("DeltaSim/Art").iterdir()]) if n.endswith(".tga")}
+    assert named==files,("missing",named-files,"unused",files-named)
+    for n in files:
+        f="DeltaSim/Art/%s.tga"%n
+        size=Image.open(io.BytesIO(ui.archive.read(f)) if ui.archive else f).size
+        assert all(v and not v&(v-1) for v in size),(n,size)
+    print(len(files),"pictures named by the code, all in the addon")
+
+def run(token,test):
+    vm=display.session(token)
+    ui.bind(vm)
     path=f"tests/{test}.lua"
     vm.execute(ui.read(path),name=path)
-    if after:after(vm)
-
-def outfit_view(vm):
-    vm.execute("mockBags[0]={mockItem(13098),mockItem(18821)};mockEvent('BAG_UPDATE_DELAYED');mockDrain();DeltaSim.planner.open(6);mockDrain(400000)")
-    assert vm.eval("DeltaSim.outfit.complete and DeltaSim.planner.mode==6")
-    ui.layout(8)
-    vm.execute("DeltaSim.outfit.deep=true");ui.layout(8)
-    vm.execute("DeltaSim.outfit.deep=false")
-
-def encounter_view(vm):
-    vm.execute("DeltaSim.tab=5;DeltaSim.arena=true;local t=DeltaSimDB.target;t.count=8;t.addStart=10;t.addEnd=60;t.pauseAt=70;t.pauseLen=20;DeltaSim.encounter.normalize(DeltaSimDB);DeltaSim.changed()")
-    ui.layout(5)
-    vm.execute("DeltaSim.encounter.select(3)");ui.layout(5)
-    vm.execute("DeltaSim.arena=nil");ui.layout(5)
-
-def review_view(vm):
-    ui.layout(9)
-    vm.execute("local R=DeltaSim.review;R.dps='1234,5';R.seconds='95';R.manual();R.error='Dernier combat illisible : données protégées ou absentes. Tu peux saisir ton DPS.'")
-    ui.layout(9)
-    vm.execute("DeltaSim.review.form=true");ui.layout(9)
 
 if __name__=="__main__":
-    static_scan()
-    for token in ("ROGUE","HUNTER","PALADIN"):
-        run(token,"outfit",outfit_view)
-        run(token,"encounter",encounter_view)
-        run(token,"review",review_view)
+    static_scan();textures()
+    import parallel
+    tests=[a for a in sys.argv[1:] if a in ("outfit","encounter","review")] or ("outfit","encounter","review")
+    parallel.run("scenarios",[("run",(token,test)) for token in ("ROGUE","HUNTER","PALADIN") for test in tests])
     print("Outfit, encounter and review scenarios OK for three classes")
