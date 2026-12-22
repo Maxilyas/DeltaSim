@@ -42,7 +42,7 @@ local function fight(ui,X0,Y,w,h)
  F.well(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,152,24,T("target.fight"),F.gold,15)
  local where=R.spot() or S.biomes.label(t)
- F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1 end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
+ F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1;R.quit() end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
  -- Six fights to start from. Each one can be changed below: the first lights only while it is still that target.
  local function chosen(a) if a[1]==0 then return not t.boss and t.level==63 and t.armor==3731 and not t.family and not t.mob end return t.boss==a[1] end
  local list=X.presets
@@ -90,14 +90,15 @@ local function fight(ui,X0,Y,w,h)
 end
 
 -- ---- how the character plays. A row is one option of the sheet, on or off, or a list of words.
--- on(sheet) reads it, put(sheet,value) writes it. plain marks a fact about the character, not a choice.
+-- on(sheet) reads it, put(sheet,value) writes it. plain marks a fact about the character, not a choice. shared
+-- helps the group too: once the player does it, the search of the best habits leaves it alone.
 local function flag(key,negative,spell,plain)
  return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),spell=spell,plain=plain,
   on=function(b) local v=b.options[key];if negative then return not v end return v and true or false end,
   put=function(b,v) if negative then b.options[key]=not v or nil else b.options[key]=v or nil end end}
 end
-local function words(key,values,read,write)
- return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),values=values,read=read or function(b) return b.options[key] end,write=write or function(b,v) b.options[key]=v end}
+local function words(key,values,read,write,plain)
+ return {key=key,name=T("play."..key),tip=T("play."..key.."Tip"),values=values,plain=plain,read=read or function(b) return b.options[key] end,write=write or function(b,v) b.options[key]=v end}
 end
 -- Where a Hunter stands decides the list of priorities of WoWSims.
 local function place(b) local s=b.options.style;return s=="sv_melee" and "melee" or s=="sv_weave" and "weave" or "ranged" end
@@ -105,13 +106,14 @@ local function stand(b,v)
  local t=b.talents
  b.options.style=v=="melee" and "sv_melee" or v=="weave" and "sv_weave" or t.bestialWrath and "bm" or t.loneWolf and "sv" or "mm"
 end
+R.place,R.stand=place,stand
 local function hunter(b)
  local many=DeltaSimDB.target.count or 1
  local list={words("stand",{{"ranged",T("play.ranged")},{"weave",T("play.weave")},{"melee",T("play.melee")}},place,stand)}
  list[2]={key="pet",name=T("play.pet"),tip=T("play.petTip"),pets=true}
  if b.options.pet~="PetNone" then
-  list[3]=words("uptime",{{1,S.percent(100)},{.9,S.percent(90)},{.75,S.percent(75)},{.5,S.percent(50)}},function(z) return z.options.uptime or 1 end)
-  list[4]=flag("cobra",false,25076)
+  list[3]=words("uptime",{{1,S.percent(100)},{.9,S.percent(90)},{.75,S.percent(75)},{.5,S.percent(50)}},function(z) return z.options.uptime or 1 end,nil,true)
+  list[4]=flag("cobra",false,25076,true)
  end
  local function add(...) list[#list+1]=flag(...) end
  add("noSting",true,13555);add("noAimed",true,20904);add("noArcane",true,14287)
@@ -120,7 +122,7 @@ local function hunter(b)
  add("noRapid",true,3045)
  if b.talents.intimidation and place(b)=="ranged" then add("intimidation",false,19577) else add("noTrap",true,14305) end
  add("noQuiver",true,nil,true)
- list[#list+1]=words("ammo",{{17.5,S.comma("17.5")},{13,"13"},{7.5,S.comma("7.5")},{0,"0"}},function(z) return z.options.ammo or 17.5 end)
+ list[#list+1]=words("ammo",{{17.5,S.comma("17.5")},{13,"13"},{7.5,S.comma("7.5")},{0,"0"}},function(z) return z.options.ammo or 17.5 end,nil,true)
  return list
 end
 local function paladin(b)
@@ -129,8 +131,8 @@ local function paladin(b)
  if b.talents.holyShock then list[#list+1]=flag("noShock",true,20930) end
  return list
 end
-local function switches()
- if S.mana then return (S.mana.hunter and hunter or paladin)(S.sheet) end
+local function switches(sheet)
+ if S.mana then return (S.mana.hunter and hunter or paladin)(sheet or S.sheet) end
  local list={}
  local function option(key,default,rival)
   local function read(b)
@@ -149,7 +151,7 @@ local function switches()
  option("prioSlice",no);option("backstab",function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
  option("useVanishGarrote",function() return true end)
  option("stealth",no);option("ambush",no,function(b) b.options.stealth=true end)
- option("ambushVanish",no);option("ambushGhost",no);option("expose",no)
+ option("ambushVanish",no);option("ambushGhost",no);option("expose",no);list[#list].shared=true
  list[#list+1]={key="evisCP",name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
  list[#list+1]={key="ruptureMode",name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}
  for _,key in ipairs({"backstabRank9","eviscerateRank9"}) do
@@ -158,6 +160,22 @@ local function switches()
  return list
 end
 R.switches=switches
+-- What differs between two sheets, in words. A switch explains itself, a word says what it replaces.
+function R.compare(a,b)
+ local list=switches(b)
+ local function add(o,x,y,switch) list[#list+1]={name=o.name,from=x,to=y,text=switch and o.tip or T("tune.instead",x)} end
+ local options=list;list={}
+ for _,o in ipairs(options) do
+  if o.pets then
+   local function family(z) local pet=S.class.families[z.options.pet];return pet and pet.name or T("play.noPet") end
+   if a.options.pet~=b.options.pet then add(o,family(a),family(b)) end
+  elseif o.values then
+   local function word(z) local now=o.read(z);for _,v in ipairs(o.values) do if v[1]==now then return v[2] end end return "?" end
+   if o.read(a)~=o.read(b) then add(o,word(a),word(b)) end
+  elseif o.on(a)~=o.on(b) then add(o,T(o.on(a) and "play.yes" or "play.no"),T(o.on(b) and "play.yes" or "play.no"),true) end
+ end
+ return list
+end
 -- What each choice is worth: a switch against its opposite, a word against the first of its list.
 local function rows(list)
  local out={}
@@ -315,9 +333,58 @@ local function spots(ui,X0,Y,w,h)
  end
  B.look(seen)
 end
+-- ---- the best way to play for this sheet (Search.lua): which habits change, and what they bring together
+function R.quit() R.tune=nil;S.search.stop() end
+function R.enter() R.tune=nil end
+function R.leave() S.search.stop() end
+local function tune(ui,X0,Y,w,h)
+ local Q=S.search
+ local running,job=Q.running("habits"),Q.habits
+ local found,on=Q.found("habits")
+ if running then found=nil end
+ F.well(ui,X0,Y,w,h)
+ F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
+ F.button(ui,X0+w-126,Y+5,116,26,T("play.petsBack"),R.quit,"dark",nil,12)
+ local a=found and found.answers[1]
+ local so=running and job.best
+ local list
+ if so then
+  list=R.compare(S.sheet,setmetatable({options=so.q.options},{__index=S.sheet}))
+  W.head(ui,X0,Y+34,w,so,T(S.many(#list) and "tune.many" or "tune.one",#list),nil,T("seek.soFar"),true)
+ elseif a then
+  list=a.habits
+  W.head(ui,X0,Y+34,w,a,T(S.many(#list) and "tune.many" or "tune.one",#list),nil,W.precise(a))
+  local why=S.verdict.because(a)
+  ui.hit(X0+10,Y+40,w-20,66,nil,T("tune.about")..(why and "\n"..why or ""))
+ else
+  F.mark(ui,found and "same" or "none",X0+w/2,Y+150,44)
+  F.text(ui,X0+34,Y+190,w-68,60,T(running and "tune.wait" or found and "tune.none" or Q.halted("habits") and "seek.halted" or "tune.how"),F.ink,15,"CENTER",3)
+ end
+ local top=Y+112
+ for _,c in ipairs(list or {}) do
+  local lines=F.width(c.text,12)<=w-46 and 1 or 2
+  local tall=26+lines*15
+  if top+tall>Y+h-56 then break end
+  F.well(ui,X0+10,top,w-20,tall)
+  F.text(ui,X0+22,top+2,w-130,21,F.fit(c.name,14,w-132),F.ink,14)
+  F.text(ui,X0+w-104,top+2,84,21,F.fit(c.to,14,84),F.gold,14,"RIGHT")
+  F.text(ui,X0+22,top+21,w-44,lines*15+2,lines>1 and F.lay(c.text,12,w-46,2) or c.text,F.dim,12,nil,lines>1 and 2 or nil)
+  top=top+tall+4
+ end
+ local y=Y+h-46
+ if running then
+  F.text(ui,X0+14,y-2,w-150,18,T("seek.trying",job.tried),F.gold,12);F.timer(ui,X0+14,y+20,w-156,10,job.part)
+  F.button(ui,X0+w-130,y,120,36,T("home.stop"),Q.stop,"dark",nil,14)
+ elseif a then
+  F.button(ui,X0+10,y,w-20,36,T(on and "seek.on" or "tune.put"),not on and function()
+   W.change(function(b) b.options=M.copy(a.options) end,T("tune.done"));R.tune=nil
+  end or nil,on and "dark" or "red",T(on and "seek.onTip" or "tune.putTip"),15)
+ else F.button(ui,X0+10,y,w-20,36,T(found and "seek.again" or Q.halted("habits") and "seek.resume" or "tune.start"),function() Q.start("habits") end,found and "dark" or "red",T("tune.startTip"),15) end
+end
 local function play(ui,X0,Y,w,h)
  if R.where then spots(ui,X0,Y,w,h);return end
  if R.pets and S.mana and S.mana.hunter then pets(ui,X0,Y,w,h);return end
+ if R.tune then tune(ui,X0,Y,w,h);return end
  F.well(ui,X0,Y,w,h)
  F.text(ui,X0+14,Y+6,w-150,24,T("target.play"),F.gold,15)
  F.button(ui,X0+w-126,Y+5,116,26,T("play.reset"),function() W.change(function(b)
@@ -331,7 +398,8 @@ local function play(ui,X0,Y,w,h)
  local by={}
  for _,row in ipairs(R.rows) do by[row.key]=row end
  local tall=34
- local shown=math.floor((h-42)/tall)
+ local shown=math.floor((h-88)/tall)
+ F.button(ui,X0+10,Y+h-46,w-20,36,T("tune.start"),function() R.tune=true;if not S.search.found("habits") then S.search.start("habits") end end,"red",T("tune.startTip"),15)
  R.first=math.max(1,math.min(R.first,math.max(1,#list-shown+1)))
  local seen={}
  for j=0,shown-1 do

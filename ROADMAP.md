@@ -336,3 +336,14 @@ Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a cho
 - **Accès.** Menu d’addons de la mini-carte, raccourci clavier, visite de cinq étapes, noms d’objets, de quêtes, de boss et de factions dans la langue du jeu, table publique pour d’autres addons.
 
 `DeltaSim-0.24.0.zip` contient 82 fichiers identiques aux sources, SHA-256 `ddcd2b88159fb3e2606c85d0a61a30cdbee71c69a4388775dd9a4aab0c9f931a`. Hors jeu seulement : aucune de ces nouveautés n’a encore été vue dans le client.
+
+### 22 décembre 2026 • 0.25.0, les outils du joueur expérimenté, et l’anglais
+
+- **Mes meilleurs talents.** Pour la tenue, la préparation et le combat choisis, l’Atelier trouve quels points déplacer et ce que cela rapporte. Trois réponses au plus, de quelques points au meilleur arbre. Les talents sans effet sur les dégâts simulés sont nommés, et un clic les garde. Mesuré sur neuf personnages et combats : de 0 à 5 % de mieux que la meilleure spécialisation connue, 0,3 % en dessous au pire. [Méthode et mesures](docs/ATELIER.md#mes-meilleurs-talents).
+- **Régler ma façon de jouer.** La même recherche pour les habitudes de jeu. La meilleure tenue peut enchaîner les trois.
+- **La tenue d’un autre joueur.** Lue sur la cible de la même classe, à la demande, puis comparée pièce par pièce avec les talents du joueur. Aucun nom n’est enregistré sans qu’il garde la tenue.
+- **Partager.** Une phrase et ses liens dans la ligne de discussion. C’est toujours le joueur qui envoie.
+- **Ma progression.** Une marche par changement de tenue au niveau 60, refaite avec les règles du jour. Avant, le niveau d’objet moyen, comme repère.
+- **Anglais.** L’interface entière, choisie d’après le jeu ou dans les réglages. Le français n’a pas bougé : 1,47 million de textes comparés avant et après.
+
+Défauts plus anciens corrigés au passage : une infobulle fermée au milieu d’un combat pouvait reprendre sa série sur le hasard d’un autre calcul, le total restait vide après un changement d’équipement fenêtre ouverte, et la comparaison de butin avec WoWSims (`tests/loot_reference.py`) ne démarrait plus.

@@ -27,29 +27,29 @@ Voleur, Chasseur et Paladin ont un moteur : DeltaSim simule leurs combats au niv
 - Un fichier de profil, chargé pour ce moteur seulement, après `EquipmentPoints.lua` et avant `UI.lua`. `ManaProfiles.lua` sert de modèle. Il remplit `class.combat` (`auto`, `detect`, `choose`, `migrate`, `potions`), remplace `M.live`, `M.build`, `M.preset`, `M.prepareRaid`, `M.stoneFits`, `M.rateKey`, `M.partialItem` et `M.partialEnchant`, et met `class.mode="simulation"`. `M.build` rend les points tant que `S.ep` est là, et une phrase dans `p.error` plutôt qu’une erreur.
 - `db.sets`, vide pour une classe sans moteur, reçoit les bonus d’ensemble de la classe. Un effet qui manque à `Items.lua` s’ajoute dans `tools/effect_rules.py`. Ce qui n’est pas simulé doit rendre `M.partialItem` vrai : la pièce est alors annoncée « à vérifier ».
 - Un moteur : `E.Prepare(profil)`, puis `E.NewFight(c)` qui rend la fonction jouant un combat et rendant sa durée. `E.Run` joue les séries pour tous. Chaque décision a sa suite de hasard, nommée d’après ce qu’elle décide ([MOTEUR.md](MOTEUR.md)). `ManaEngine.lua` lit la classe par `class.combat.fight`.
-- L’écran : les poids de `UI.lua`, les techniques de `Icons.lua`, les habitudes de `RoomTarget.lua`, les potions de `RoomPrep.lua`, le détail d’`Insights.lua`. Chercher `S.mana` : sans `hunter`, ces endroits supposent encore un Paladin.
+- L’écran : les poids de `UI.lua`, les techniques de `Icons.lua`, les habitudes de `RoomTarget.lua`, dont se sert la recherche de `Search.lua`, les potions de `RoomPrep.lua`, le détail d’`Insights.lua`. Chercher `S.mana` : sans `hunter`, ces endroits supposent encore un Paladin.
 
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les six classes. Sa partie `both` donne trois rôles au Paladin et vérifie une classe qui a les deux : c’est l’exemple à suivre.
+`tests/classes.py` contrôle les six classes sans moteur à cinq niveaux, et les trois autres avant le niveau 60. Sa partie `both` donne trois rôles au Paladin et vérifie une classe qui a les deux : c’est l’exemple à suivre.
 
 ## Mesures
 
-Chargement de tout l’addon dans le client de test, meilleur temps sur cinq, avant et après la table unique. Mémoire au sommet du chargement, puis gardée au niveau 27.
+Chargement de tout l’addon dans le client de test, meilleur temps sur vingt-cinq, avant et après la table unique, les deux versions à tour de rôle. Mémoire au sommet du chargement, puis gardée au niveau 27.
 
 | | Temps, ms | Sommet, Mo | Gardée, Mo |
 | --- | ---: | ---: | ---: |
-| Voleur | 124 → 86 | 21,7 → 15,9 | 13,1 → 11,6 |
-| Chasseur | 131 → 89 | 30,2 → 16,2 | 14,1 → 13,0 |
-| Paladin | 138 → 93 | 28,0 → 16,0 | 15,1 → 14,1 |
-| Guerrier | 123 → 93 | 21,7 → 16,2 | 12,6 → 14,2 |
-| Mage | 123 → 75 | 21,7 → 15,8 | 12,6 → 8,9 |
-| Démoniste | 121 → 77 | 21,7 → 15,8 | 12,6 → 8,9 |
-| Prêtre | 118 → 77 | 21,7 → 15,8 | 12,6 → 9,0 |
-| Chaman | 122 → 87 | 21,7 → 16,2 | 12,6 → 12,9 |
-| Druide | 125 → 81 | 21,7 → 16,1 | 12,6 → 11,0 |
+| Voleur | 130 → 89 | 22,6 → 16,0 | 13,8 → 11,9 |
+| Chasseur | 128 → 91 | 31,2 → 16,3 | 14,9 → 13,2 |
+| Paladin | 131 → 98 | 28,9 → 16,8 | 15,9 → 14,3 |
+| Guerrier | 127 → 93 | 22,6 → 18,2 | 13,3 → 14,4 |
+| Mage | 124 → 77 | 22,6 → 15,8 | 13,3 → 9,2 |
+| Démoniste | 126 → 78 | 22,6 → 15,8 | 13,3 → 9,2 |
+| Prêtre | 127 → 79 | 22,6 → 15,9 | 13,3 → 9,2 |
+| Chaman | 129 → 91 | 22,6 → 16,3 | 13,3 → 13,2 |
+| Druide | 124 → 83 | 22,6 → 16,1 | 13,3 → 11,3 |
 
-Les fichiers Lua passent de 4,97 à 3,53 Mo, textes anglais compris. Avant, chaque classe sans module gardait pour rien le catalogue du Voleur. L’arrivée des pièces d’avant le niveau 60 se fait au premier chargement du personnage, en 7 à 17 ms.
+Les fichiers Lua passent de 5,20 à 3,66 Mo. Avant, une classe sans module gardait pour rien le catalogue du Voleur. Les pièces d’avant le niveau 60 rejoignent le catalogue à la première lecture du personnage : 6 à 19 ms selon la classe, contre 3 à 4 auparavant.
 
 Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque classe. `Gear.lua` la garde donc en 61 textes, un par groupe de classes, et `Armory.lua` ne compile que ceux de la classe, avec `loadstring`, dont le client de Forever se sert aussi. S’il venait à le refuser, DeltaSim le dirait en une phrase et ne comparerait rien. Pour les trois premières classes, les tables obtenues sont identiques à celles d’avant, champ par champ.
 
