@@ -84,7 +84,7 @@ local function factual(item,plan,required)
   if row.error then refuse(v,row.code or "equip",row.error)
   else
    v.facts,v.direction,v.open=row.list,row.direction,row.open
-   v.enchant,v.enchantId,v.sets=clean(row.enchantName),row.ench,row.setChanges
+   v.enchant,v.enchantId,v.sets,v.mobs=clean(row.enchantName),row.ench,row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
     add(v.reasons,T("reason.level_item",required,plan.level))

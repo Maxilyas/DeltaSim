@@ -144,9 +144,10 @@ local function swap(b,v,slot,enchant)
  if enchant and not M.enchant(b,slot) then return "Enchantement incompatible","enchant" end
 end
 L.swap=swap
--- Explain conditional stats on either side using the target of this simulation.
-local function mobNotes(old,new,target)
- if old==new or not ((old and old.mobs) or new.mobs) then return end
+-- Explain conditional stats on either side using the target of this simulation. The ids and the set
+-- counts add what the biomes of the fight change.
+local function mobNotes(old,new,target,oldID,newID,before,after)
+ if old==new then return end
  local lines={}
  local function describe(i,label)
   if not i or not i.mobs then return end
@@ -161,6 +162,7 @@ local function mobNotes(old,new,target)
  end
  describe(old,"Équipé")
  describe(new,"Objet testé")
+ S.biomes.compare(lines,oldID,newID,target,before,after)
  if #lines>0 then return lines end
 end
 L.mobNotes=mobNotes
@@ -243,7 +245,7 @@ function L.plan(item)
   r.rows[#r.rows+1]=row
   if p then
    row.details=S.insights.explain(ref,p,row.old,item.id)
-   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target)
+   row.mobNotes=mobNotes(db.items[row.old],item.info,ref.target,row.old,item.id,ref.sets,p.sets)
    row.setChanges=S.setChanges(ref.sets,p.sets,row.old,item.id)
    row.ench=z.ench[slot]
    row.enchantName=(M.enchant(z,slot) or {}).name

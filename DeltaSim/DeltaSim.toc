@@ -16,6 +16,7 @@ Catalog.lua
 Levels.lua
 Leveling.lua
 Sources.lua
+Areas.lua
 Release.lua
 Proof.lua
 Presets.lua
@@ -45,6 +46,7 @@ Describe.lua
 Loot.lua
 Insights.lua
 Encounter.lua
+Biomes.lua
 Auto.lua
 Bags.lua
 Api.lua

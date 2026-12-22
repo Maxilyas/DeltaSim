@@ -163,11 +163,14 @@ function I.scenario(d,n)
  d.duration,d.durationVariation,d.target.level=p[2],p[4],p[3]
  d.followTarget=false
  d.target.mob,d.target.family=nil,nil
+ -- A scenario is no place in particular: no bonus of a biome or of a zone comes with it.
+ S.biomes.clear(d.target)
  d.target.boss=nil;d.target.count=nil;d.target.pauseLen=nil;S.encounter.normalize(d)
 end
 function I.preset(n)
+ local placed=S.biomes.label(DeltaSimDB.target)
  I.scenario(DeltaSimDB,n)
- S.changed("Scénario "..I.presets[n][1].." appliqué. Armure et affaiblissements conservés.")
+ S.changed("Scénario "..I.presets[n][1].." appliqué. Armure et affaiblissements conservés."..(placed and " "..S.text("biome.removed") or ""))
 end
 local types={Beast=1,["Bête"]=1,Demon=2,["Démon"]=2,Dragonkin=3,Draconien=3,Elemental=4,["Élémentaire"]=4,Giant=5,["Géant"]=5,Humanoid=6,["Humanoïde"]=6,Mechanical=7,["Mécanique"]=7,Undead=8,["Mort-vivant"]=8}
 function I.target()
@@ -183,9 +186,13 @@ function I.target()
  local mob=entry and entry[3] or types[read(UnitCreatureType,"target")]
  local armor=entry and entry[4] or d.manualArmor or d.target.armor
  local t=d.target
- if t.level==level and t.mob==mob and t.armor==armor and not t.family then return end
- t.level,t.mob,t.armor,t.family=level,mob,armor,nil;t.boss=entry and id or nil
- S.changed((entry and entry[1] or "Cible niveau "..level).."   ·   "..(entry and "Armure WoWSims" or "Armure manuelle"))
+ local boss=entry and id or nil
+ if t.level==level and t.mob==mob and t.armor==armor and not t.family and t.boss==boss then return end
+ -- A named boss brings the biomes of its zone, and takes them back. The player's own choice stays.
+ if t.boss~=boss and (boss or t.boss) then S.biomes.place(t,DeltaSimAreas.bosses[boss]) end
+ t.level,t.mob,t.armor,t.family=level,mob,armor,nil;t.boss=boss
+ local biomes=S.biomes.label(t)
+ S.changed((entry and entry[1] or "Cible niveau "..level).."   ·   "..(entry and "Armure WoWSims" or "Armure manuelle")..(biomes and "   ·   "..biomes or ""))
  S.Draw()
 end
 local aliases={["Blackrock Depths"]=1584,["Profondeurs de Rochenoire"]=1584,["Pic Rochenoire"]=1583,["Cœur du Magma"]=2717,["Repaire d’Onyxia"]=2159}

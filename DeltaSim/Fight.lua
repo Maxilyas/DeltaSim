@@ -226,6 +226,7 @@ local function describe(c,t,why)
  local tip={t.label,who(c)..", "..T(span and "fight.armorRange" or "fight.armor",whole(c.armor),length(c.duration),c.variation)}
  if c.pause then tip[#tip+1]=T("fight.pause",c.pause) end
  if c.follow then tip[#tip+1]=T("fight.follow") end
+ if c.biomes then tip[#tip+1]=T("biome.context",c.biomes) end
  if why then tip[#tip+1]=why
  elseif not t.value then tip[#tip+1]=T(t.busy and "fight.computing" or t.on and not S.busy and "fight.asked" or "fight.waiting")
  elseif t.rough then tip[#tip+1]=T("fight.rough",t.n)
