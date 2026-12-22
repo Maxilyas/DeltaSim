@@ -1,6 +1,6 @@
--- Names in the language of the game. The catalog is in English: the client is asked for the pieces and
--- the quests that are on screen, once each, and the window is drawn again when the answers come.
-local S,db=DeltaSim,DeltaSimCatalog
+-- Names in the language of the game. The catalog is in English: the client is asked for the pieces, the
+-- quests and the creatures that are on screen, and the window is drawn again when the answers come.
+local S,db,D=DeltaSim,DeltaSimCatalog,DeltaSimSources
 local N={}
 S.names=N
 local frame=CreateFrame("Frame")
@@ -60,6 +60,59 @@ local function again()
   if S.tracker then S.tracker.draw() end
  end)
 end
+-- Creatures and factions. The client knows the creatures it has met and asks the server for the others, once:
+-- three readings a second apart, then the name of the catalog stays. English clients have nothing to ask.
+local english=GetLocale and (GetLocale()=="enUS" or GetLocale()=="enGB")
+local called,wait,waiting={},CreateFrame("Frame"),false
+local function meet(id)
+ local ask=C_TooltipInfo and C_TooltipInfo.GetHyperlink
+ local ok,data=pcall(ask,"unit:Creature-0-0-0-0-"..id.."-0000000000")
+ local line=ok and type(data)=="table" and type(data.lines)=="table" and data.lines[1]
+ local text=type(line)=="table" and line.leftText
+ if type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" and text~=UNKNOWN and text~=UNKNOWNOBJECT then return text end
+end
+local function listen()
+ if waiting or InCombatLockdown() then return end
+ waiting=true
+ local left=1
+ wait:SetScript("OnUpdate",function(self,dt)
+  left=left-dt
+  if left>0 then return end
+  left=1
+  -- A fight stops the readings. The next drawing takes them up again.
+  local open=false
+  if InCombatLockdown() then self:SetScript("OnUpdate",nil);waiting=false;return end
+  for name,state in pairs(called) do
+   if type(state)=="number" then
+    local text=meet(D.npcs[name])
+    called[name]=text or state>1 and state-1 or false
+    if text then again() elseif called[name] then open=true end
+   end
+  end
+  if not open then self:SetScript("OnUpdate",nil);waiting=false end
+ end)
+end
+function N.creature(name)
+ local id=not english and D.npcs[name]
+ if not id then return name end
+ local state=called[name]
+ if state==nil and C_TooltipInfo and type(C_TooltipInfo.GetHyperlink)=="function" and not InCombatLockdown() then
+  state=meet(id) or 3
+  called[name]=state
+ end
+ if type(state)=="number" then listen() end
+ return type(state)=="string" and state or name
+end
+function N.faction(name)
+ local id=not english and D.factions[name]
+ local ask=id and C_Reputation and C_Reputation.GetFactionDataByID
+ if type(ask)~="function" then return name end
+ local ok,data=pcall(ask,id)
+ local text=ok and type(data)=="table" and data.name
+ return type(text)=="string" and not (issecretvalue and issecretvalue(text)) and text~="" and text or name
+end
+-- Who gives the piece of a source row.
+function N.giver(src) return src[1]==8 and N.faction(src[3]) or (src[1]<=3 or src[1]==6) and N.creature(src[3]) or src[3] end
 for _,event in ipairs({"ITEM_DATA_LOAD_RESULT","QUEST_DATA_LOAD_RESULT"}) do pcall(frame.RegisterEvent,frame,event) end
 frame:SetScript("OnEvent",function(_,event,id,ok)
  if issecretvalue and issecretvalue(id) then return end

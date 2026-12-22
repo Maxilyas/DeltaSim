@@ -209,6 +209,13 @@ function V.label(v)
  end
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end
+-- The sign of an answer, drawn by F.mark: the amber ones are told apart, "=" too close or equal, "±" a
+-- trade-off, "?" something is not counted or not confirmed.
+function V.badge(v)
+ local face,word=V.answer(v)
+ if face~="same" then return face end
+ return word==T("answer.check") and "check" or word==T("answer.mixed") and "mixed" or face
+end
 local comma=S.comma
 -- The answer before the numbers: which stone, and one or two words. Never more certain than the
 -- verdict itself: a gain that its margin can cancel is "too close", a partial one is "to check".
@@ -276,6 +283,8 @@ function V.origin(v,later)
   add("fights",v.samples or 0)
   local c=S.context.current()
   if c then add("context",S.context.label(c,true)) end
+  local buffs,drinks=S.context.helped()
+  add(buffs+drinks>0 and "with" or "without",buffs,drinks)
   if v.margin and v.margin>0 then
    local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
    add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))

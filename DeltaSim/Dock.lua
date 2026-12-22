@@ -1,6 +1,6 @@
 -- Hangs the window beside the game's character window and lays our signs over its equipment slots.
 -- DeltaSim never depends on it: a missing frame, an error, combat or too little room leaves the free
--- window. The game's frames are read, opened through the game's own functions and given children.
+-- window. The game's frames are read, opened through the panel manager of the game and given children.
 -- Nothing of theirs is replaced or written to, and nothing happens before the player opens the
 -- character window or DeltaSim.
 local S,M=DeltaSim,DeltaSimProfiles
@@ -87,11 +87,10 @@ local function crowded()
  return false
 end
 -- Opening it to find no room would only flash. It opens at 16 from the edge, or where it was last.
--- Before its first opening it has neither a place nor its real width. here: it is open already.
-local function hopeful(here)
+-- Before its first opening it has neither a place nor its real width.
+local function hopeful()
  local c=CharacterFrame
  local l,r=taken()
- if here then return l and room(l,r) and true or false end
  local own=c.rightPaneCollapsed and CHARACTER_FRAME_COLLAPSED_WIDTH or CHARACTER_FRAME_WIDTH or c:GetWidth()
  local wide=l and r-l or (own+(c.ModeTabs and c.ModeTabs:GetWidth() or 0))*c:GetEffectiveScale()/UIParent:GetEffectiveScale()
  local x=(UIParent:GetLeft() or 0)+16
@@ -305,15 +304,19 @@ end
 -- ---- taking hold, letting go
 local function hang()
  local c,p=CharacterFrame,PaperDollFrame
- if not c or not p or not ToggleCharacter or not HideUIPanel then return false end
+ if not c or not p or not ShowUIPanel or not HideUIPanel then return false end
  for _,slot in ipairs(M.slots) do if not host(slot) then return false end end
  if not told then told=true;c:HookScript("OnShow",shown);c:HookScript("OnHide",hidden) end
  lost=true
  if not p:IsVisible() then
-  -- On another page or closed: nothing changes on screen unless there is a chance to hang.
-  opened=not c:IsShown()
-  if opened and crowded() or not hopeful(not opened) then opened=false;return false end
-  ToggleCharacter("PaperDollFrame",true)
+  -- Another page is on screen, or was the last one: it stays the player's. Ours is free, and hangs once the
+  -- equipment is back. Closed: it only opens for a chance to hang.
+  -- Never ToggleCharacter: run by an addon it leaves its mark on CharacterFrame.activeSubframe. The game reads that
+  -- while it opens the window (CharacterFrame.lua, OnShow), then writes on the health bar of the player, and stops
+  -- with an error on a value that addons may not read, again at each change of health. ShowUIPanel goes through the
+  -- secure delegate of the game and writes nothing.
+  if c:IsShown() or not p:IsShown() or crowded() or not hopeful() then seen=nil;return false end
+  opened=true;ShowUIPanel(c)
   if not p:IsVisible() then return false end
  end
  shown()

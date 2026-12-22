@@ -33,8 +33,9 @@ Chaque alerte se coupe dans **Réglages**.
 | --- | --- | --- |
 | Flèche verte | C’est mieux | Le gain dépasse sa marge d’erreur |
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
-| Signe ambre | Trop proche | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
-| Signe ambre | À vérifier, Compromis | Un effet n’est pas compté, ou la pièce gagne d’un côté et perd de l’autre |
+| « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
+| « ? » ambre | À vérifier | Un effet de la pièce n’est pas compté |
+| « ± » ambre | Compromis | La pièce gagne d’un côté et perd de l’autre |
 | Trois points | Plus tard, Calcul en cours | Niveau trop bas, ou réponse pas encore prête |
 
 Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie pâle sa marge.
@@ -62,6 +63,8 @@ Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnag
 ### Équipement
 
 Ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte. Clique sur un emplacement de ton personnage pour voir tout ce qui peut le remplacer : à droite le plus dur à obtenir, en haut le plus gros gain. L’emplacement marqué « à changer » est celui qui a le plus à gagner.
+
+Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
 ### Objectifs
 
@@ -104,7 +107,7 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 | Solo | Un monstre de ton niveau, 15 secondes |
 | Donjon | Un boss de niveau 62, 45 secondes |
 | Raid | Un boss de niveau 63, 3 minutes |
-| Perso | Tes propres réglages, faits dans **Adversaire** |
+| Autre | Tes propres réglages, faits dans **Adversaire** |
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 
@@ -112,8 +115,7 @@ Ce qui n’est pas compté : ta survie, les soins, les déplacements, les change
 
 ## Sources, noms et prix
 
-- Un objet, une quête, un enchantement, un ensemble : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde.
-- Le client ne donne pas le nom d’un boss absent : les boss gardent leur nom anglais.
+- Un objet, une quête, un enchantement, un ensemble, un boss, une faction : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde, et reste s’il ne connaît pas la créature.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
 - Le prix d’un enchantement demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé.
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.
@@ -143,5 +145,5 @@ Pour le Chasseur et le Paladin, **Réglages**, puis **Calcul**, propose une comp
 - **« Il me manque une information »** : la page dit laquelle. Le plus souvent, les talents n’ont pas pu être lus. Choisis une spécialisation dans l’Atelier, ou colle un code WoWSims.
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
-- **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit ou qu’une quête, un marchand ou la banque est ouvert.
+- **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
 - **Un message d’erreur** : `/console scriptErrors 1`, puis envoie le texte avec la version écrite en bas de la fenêtre.

@@ -14,7 +14,9 @@ Refaite en 0.24.0. Une seule fenêtre remplace la fenêtre principale du [Sanctu
 | Atelier | Et si je changeais ceci ? | `Workshop.lua`, [les cinq salles](ATELIER.md) |
 | Réglages | Quand et comment être prévenu ? | `Essential.lua` |
 
-La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements du jeu répondent alors à la place du mannequin. Sans cadre du personnage, sans place à l’écran ou en cas d’erreur, elle s’ouvre seule, avec son mannequin, et se déplace.
+La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements du jeu répondent alors à la place du mannequin. Sans cadre du personnage, sans place à l’écran ou en cas d’erreur, elle s’ouvre seule, avec son mannequin, et se déplace. Quand le personnage montre une autre page, réputation ou monnaies, elle s’ouvre seule aussi, et s’accroche dès que l’équipement revient.
+
+`Dock.lua` ouvre la fenêtre du personnage par `ShowUIPanel`, jamais par `ToggleCharacter` : appelée par un addon, cette fonction laisse une marque que le jeu relit au moment de toucher la barre de vie, dont la valeur est cachée aux addons. Il s’arrêterait alors sur une erreur, à l’ouverture puis à chaque changement de vie.
 
 ## Règles d’écriture
 

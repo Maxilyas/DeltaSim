@@ -116,15 +116,15 @@ function I.zone(id)
 end
 local unknown={{9,0,"",0}}
 function I.where(id) return D.items[id] or unknown end
--- Who has it. The database writes the trades and one more word in French, the rest is a name.
-function I.who(src) return src[1]==9 and I.sources[9] or S.texts["craft."..src[3]] or src[3] end
+-- Who has it. The database writes the trades and one more word in French, the rest is a name of the client.
+function I.who(src) return src[1]==9 and I.sources[9] or S.texts["craft."..src[3]] or S.names.giver(src) end
 function I.label(src)
  if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
  if src[1]==7 then return S.text("from.pvp") end
  local zone=I.zone(src[2])
  local prefix=zone or (src[1]~=9 and I.sources[src[1]])
  local who=I.who(src)
- return prefix and prefix~=who and prefix.."   ·   "..who or who
+ return prefix and prefix~=who and prefix~=src[3] and prefix.."   ·   "..who or who
 end
 -- What a recipe asks for, as the client itself gives it (Blizzard_ProfessionsTemplates reads the same
 -- table). The addon stores none of it. Nil when the client does not answer for this spell.

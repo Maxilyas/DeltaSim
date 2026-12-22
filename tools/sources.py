@@ -3,7 +3,7 @@ import json,re,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tests"))
 from check import runtime
-from source_rows import db,where,lua,zones
+from source_rows import db,where,lua,zones,npcs as names,factions
 from eol import write
 catalog=runtime().globals().DeltaSimCatalog
 items=set(catalog['items'].keys())
@@ -22,6 +22,17 @@ for enc in db['encounters']:
         t=target['target']
         bosses[t['id']]=[t['name'],t['level'],t.get("mobType",0),t['stats'][27]]
 out.append('bosses='+lua(bosses)+',')
+# The numbers of the creatures and of the factions that a piece comes from: the client gives their names in its
+# own language. Two creatures of one name keep the lowest number, the one of the old game.
+npcs,reps={},{}
+for i in db['items']:
+    for s in i.get('sources',[]):
+        k,a=next(iter(s.items()))
+        name=names.get(a.get('npcId'),{}).get('name')
+        if k in ('drop','soldBy') and name:npcs[name]=min(a['npcId'],npcs.get(name,a['npcId']))
+        if k=='rep' and a.get('repFactionId') in factions:reps[factions[a['repFactionId']]]=a['repFactionId']
+out.append('npcs='+lua(dict(sorted(npcs.items())))+',')
+out.append('factions='+lua(dict(sorted(reps.items())))+',')
 out.append('kind='+lua({k:z.get("instanceType",0) for k,z in zones.items() if z.get("instanceType") in [1,2]})+',')
 out.append('phases='+lua(sorted({i['phase'] for i in db['items'] if i['id'] in items}|{e.phase for e in catalog.enchants.values()}))+',')
 from source_rows import recipe_costs

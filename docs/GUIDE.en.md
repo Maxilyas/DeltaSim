@@ -37,8 +37,9 @@ Every alert can be turned off in **Settings**.
 | --- | --- | --- |
 | Green arrow | Upgrade | The gain is larger than its margin of error |
 | Red arrow | Worse | The loss is larger than its margin of error |
-| Amber sign | Too close | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
-| Amber sign | Check it, Trade-off | An effect is not counted, or the item wins on one side and loses on the other |
+| Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
+| Amber “?” | Check it | One effect of the item is not counted |
+| Amber “±” | Trade-off | The item wins on one side and loses on the other |
 | Three dots | Later, Calculating | Your level is too low, or the answer is not ready yet |
 
 The middle of the bar is your item. The bright part shows the gap, the pale part its margin.
@@ -66,6 +67,8 @@ Type `/dsim`, or click the small DeltaSim button of the character window. DeltaS
 ### Gear
 
 The best of what you own, in your bags, your recent loot and your open bank. Click a slot of your character to see everything that can take its place: the further right, the harder to get, the higher, the bigger the gain. The slot marked “replace” has the most to gain.
+
+Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
 ### Goals
 
@@ -116,8 +119,7 @@ What is not counted: your survival, healing, movement, weapon swaps, and a few r
 
 ## Sources, names and prices
 
-- The names of items, quests, enchants and sets come from the game, in its language. An English name shows until the client answers.
-- The client gives no name for a boss that is not there: bosses keep their English name.
+- The names of items, quests, enchants, sets, bosses and factions come from the game, in its language. An English name shows until the client answers, and stays if it does not know the creature.
 - Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
 - The price of an enchant needs Auctionator and recent prices. Without a price, nothing is made up.
 - Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.
@@ -149,5 +151,5 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 - **“Some information is missing”**: the page says what. Most of the time your talents could not be read. Choose a build in the Workshop, or paste a WoWSims code.
 - **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
-- **The window does not attach**: it opens alone when the screen is too narrow, or when a quest, a vendor or the bank is open.
+- **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
 - **An error message**: `/console scriptErrors 1`, then send the text with the version written at the bottom of the window.

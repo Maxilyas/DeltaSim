@@ -12,11 +12,14 @@ local offense=({
 })[S.class and S.class.key] or {}
 function W.useful(r,slot)
  local fights,harder=false,false
+ local worn=db.items[r.old]
+ local blow=worn and worn.low and (worn.speed or 0)>0 and (worn.low+worn.high)/2/worn.speed or 0
  for _,fact in ipairs(r.list or {}) do
   if fact.delta and fact.delta>0 and not fact.neutral and offense[fact.key] then fights=true end
-  if fact.key=="dps" and fact.slot==slot and fact.delta>0 then harder=true end
+  if fact.key=="dps" and fact.slot==slot and fact.delta>=math.max(.5,.05*blow) then harder=true end
  end
- -- A weapon can hit harder and cost a stat. That trade-off is worth showing, named as such.
+ -- A weapon can hit harder and cost a stat. That trade-off is worth showing, named as such, when it is
+ -- more than a twentieth of what the worn one does.
  return r.direction=="gain" and fights or r.open=="mixed" and harder
 end
 -- Two questions about a trade-off: does it kill faster, does it hold longer. Signs only, no weights:

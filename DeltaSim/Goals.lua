@@ -716,7 +716,7 @@ local function signature()
  -- Below level 60 the zone counts: the quests of this very place come first.
  local zone
  if F.available() then local _;_,zone=S.biomes.here() end
- return {zone=zone,context=S.auto.inputs(),bags=bags,phase=P.defaultPhase(),dual=F.dual(),quests=G.quests}
+ return {zone=zone,context=S.auto.inputs(),bags=bags,phase=P.defaultPhase(),dual=F.dual(),turned=G.turned}
 end
 -- Every piece worth comparing has its number, for the sheet and the fight of right now.
 function G.settled()
@@ -898,7 +898,7 @@ function G.tracked()
  for _,line in ipairs(goal.lines or {}) do
   local done=mine[line.id] or nil
   if not done then left=left+1 end
-  list[#list+1]={text=S.names.item(line.id) or line.text,where=line.where and I.who({line.kind,0,line.where}),amount=line.amount,tone=line.rough and "same" or "up",done=done}
+  list[#list+1]={text=S.names.item(line.id) or line.text,where=line.where and I.who({line.kind or 0,0,line.where}),amount=line.amount,tone=line.rough and "same" or "up",done=done}
  end
  return {place=goal.name,note=left==0 and T("goal.reached") or nil,lines=list}
 end
@@ -907,5 +907,5 @@ for _,event in ipairs({"QUEST_TURNED_IN","PLAYER_LOGOUT","PLAYER_REGEN_ENABLED"}
 events:SetScript("OnEvent",function(_,event)
  if event=="PLAYER_LOGOUT" then G.save()
  elseif event=="PLAYER_REGEN_ENABLED" then if #asking>0 then G.wake() end
- else G.quests=(G.quests or 0)+1 end
+ else G.turned=(G.turned or 0)+1 end
 end)

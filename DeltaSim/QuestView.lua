@@ -58,7 +58,7 @@ function P.result(ui,x,y,w,row,alone,instead)
  if not alone then F.text(ui,x,y-1,w,22,word,tone,16,"RIGHT") end
  local at=y+(alone and 10 or 20)
  if number then F.text(ui,x,at,w,40,number,tone,alone and 34 or 30,"RIGHT")
- else F.mark(ui,face,x+w-(alone and 24 or 19),at+20,alone and 44 or 36) end
+ else F.mark(ui,V.badge(row),x+w-(alone and 24 or 19),at+20,alone and 44 or 36) end
 end
 -- A piece and what it replaces. A long name takes two smaller lines instead of losing its end.
 function P.piece(ui,x,y,w,item,name,color,place)
@@ -171,7 +171,7 @@ local function card(ui,e,x,y,w,flag,hot,full)
  F.text(ui,x+3,y+93,w-6,42,S.shorten(name,54),quality(ui,e) or F.ink,long and 12 or 15,"CENTER",long and 3 or 2)
  local row,why=e.row,silent(e)
  local slot=row and row.slot or e.item and e.item.slots[1]
- if slot then F.text(ui,x+6,y+133,w-12,17,M.slotNames[slot],F.dim,12,"CENTER") end
+ if slot then F.text(ui,x+6,y+133,w-12,17,M.slotNames[slot]..(e.side and T("quest.side."..e.side) or ""),e.side and F.gold or F.dim,12,"CENTER") end
  local face,word,tone=P.answer(row)
  local function line(at,text,color,size) F.text(ui,x+6,y+at,w-12,18,text,color or F.dim,fit(text,w-12,size or 13),"CENTER") end
  if why or not row.facts and not row.delta then
@@ -245,6 +245,7 @@ end
 local function quest(ui,entries)
  local state=Q.state()
  local n=#entries
+ for j,e in ipairs(entries) do e.side=state.sides and state.sides[j] or nil end
  local w,h=Q.size(n)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
  F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"))
@@ -337,7 +338,7 @@ end
 local function owned(ui,e,X,y,w,first)
  local x=entry(ui,X,y,w,first and "card.wear" or nil,e.new)
  F.slot(ui,x+8,y+6,38,picture(e),quality(ui,e))
- F.mark(ui,(V.answer(e.row)),x+44,y+8,17)
+ F.mark(ui,V.badge(e.row),x+44,y+8,17)
  local name,wide=F.lay(e.name or "…",14,190,2),nil
  wide=F.width(name,14)>190
  F.text(ui,x+60,y+(wide and 0 or 3),190,wide and 34 or 24,name,quality(ui,e) or F.ink,14,nil,wide and 2 or nil)
@@ -379,7 +380,7 @@ local function reminders(ui,rows)
   local e=rows[j]
   local y=OUT+TOP+(j-1)*LINE
   F.well(ui,X,y,wide,LINE-6,e.new)
-  F.mark(ui,(V.answer(e.row)),X+22,y+28,26)
+  F.mark(ui,V.badge(e.row),X+22,y+28,26)
   F.slot(ui,X+42,y+8,40,picture(e),quality(ui,e))
   local name=e.name or "…"
   local long=length(name)>24

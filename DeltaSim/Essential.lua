@@ -345,6 +345,16 @@ local function equipment(v)
  elseif pick.verdict.status=="pending" or pick.verdict.status=="stopped" then
   v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
  else v.action={label=V.label(row or pick.verdict),tip=pick.tip} end
+ -- Several pieces are better, one by one. Their gains do not add up: the search tries them together.
+ local places=0
+ for _ in pairs(v.hold.better) do places=places+1 end
+ if places>1 and source==1 and not S.ep and v.hold.gains[1].verdict.delta then
+  v.together={label=T("items.together"),tip=T("items.togetherTip"),run=function()
+   E.lab("sets");S.workshop.rooms.sets.view="best"
+   S.ideal.choose("mine")
+   if not S.planner.running then S.ideal.start() end
+  end}
+ end
  v.title=T("page.gear")
  local text,face=sentence(v,v.hold)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
@@ -378,7 +388,7 @@ end
 -- ---- everything that can take one place, from what is owned to what a raid holds
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
- local kind,label=src[1],src[3]
+ local kind,label=src[1],S.names.giver(src)
  if kind<=2 then
   if label=="Trash" or label=="Multiple NPCs" then return T("from.many") end
   return T("from.boss",label)
@@ -411,8 +421,7 @@ local function piece(row,value,p,env)
  o.where=p.zone and G.name(p) or src[2] and src[2]>0 and I.zone(src[2]) or G.name(p)
  o.accepted=src[1]==5 and G.accepted(src[5]) or nil
  o.near=value.near and not o.accepted or nil
- local killed=p.seen and src[1]<=2 and p.seen.names[S.kills.plain(src[3])]
- o.killed=killed or nil
+ o.killed=p.seen and src[1]<=2 and S.kills.count(p.seen,src[3]) or nil
  return o
 end
 local function chart(v,env)

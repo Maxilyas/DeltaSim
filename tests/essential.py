@@ -103,6 +103,31 @@ end
 ''')
     print("Advice: an empty page names the weakest slot and its way out, a blocked sheet says why OK")
 
+def together():
+    """Several pieces are better one by one: one click asks what they are worth together. Every line stays reachable."""
+    vm=display.session(first=True)
+    vm.execute(SETUP.replace("mockBags[0]={","mockBags[0]={mockItem(15063),mockItem(17768),mockItem(12082),mockItem(13965),",1)+'''
+local v=S.essentialModel()
+local places=0;for _ in pairs(v.hold.better) do places=places+1 end
+assert(places>1 and v.together,places)
+-- The list is shorter with the button: its last line still comes with the wheel.
+local all=#v.items
+S.Draw();E.scroll(100);S.Draw();assert(E.first+E.rows-1==all and seen(v.items[all].name:sub(1,9)),E.first.." "..E.rows.." "..all)
+E.scroll(-100);S.Draw();assert(E.first==1)
+press("Et si je les mets ensemble ?");S.Draw()
+assert(E.page==5 and S.workshop.room=="sets" and S.workshop.rooms.sets.view=="best" and S.ideal.scope=="mine" and S.planner.running)
+for i=1,60 do if S.planner.running then mockDrain(200000) end end
+S.Draw()
+local O=S.outfit
+assert(not S.planner.running and O.complete and #O.results>0,tostring(O.reason))
+local best=O.results[1]
+assert(best.delta>best.margin and #best.changes>1 and seen("pièces à changer"),#best.changes.." "..best.delta)
+-- The other lists have nothing to put together, nor a score.
+E.enter(1);E.setSource(3);assert(not S.essentialModel().together);E.setSource(1);assert(S.essentialModel().together)
+''')
+    display.checked_layout(vm,"together")
+    print("Together: from several better pieces to the best outfit of the bags in one click OK")
+
 def small_screen():
     """The native tooltips of both pieces, at a reduced scale, beside a real pooled click region."""
     vm=display.session(first=True)
@@ -152,5 +177,5 @@ for _,cmd in ipairs({"atelier","boss","combat","reglages","sacs"}) do SlashCmdLi
 
 if __name__=="__main__":
     import parallel
-    parallel.run("essential",[("words",()),("advice",()),("tour",()),("small_screen",())])
+    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("small_screen",())])
     print("Main window against its numbers OK")

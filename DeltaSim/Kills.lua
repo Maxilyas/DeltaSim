@@ -105,6 +105,16 @@ function K.scan(pause)
  K.read=true
 end
 function K.zone(zone) return K.zones[zone] end
+-- How many times one boss of a place was killed. A statistic is a sentence ("Edwin VanCleef kills", "Victoires
+-- contre Edwin VanCleef"), an encounter only a name, both in the language of the client. Nil when nothing says so.
+function K.count(seen,name)
+ local best
+ for _,text in ipairs({name,S.names.creature(name)}) do
+  local key=" "..plain(text).." "
+  if #key>5 then for line,count in pairs(seen.names) do if (" "..line.." "):find(key,1,true) and count>(best or 0) then best=count end end end
+ end
+ return best
+end
 -- Where the player stands. The name of the instance is compared in both languages.
 local function here()
  local name=call(GetInstanceInfo)

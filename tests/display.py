@@ -565,8 +565,8 @@ assert(X.current().key=="custom" and X.label(X.current()):find("Personnalisé",1
 local seen={}
 for step=1,4 do
  local v=assert(S.essentialModel())
- for _,c in ipairs(v.contexts) do assert(c.tip:find("armure",1,true) and c.on==(({Solo="solo",Donjon="dungeon",Raid="raid",Perso="custom"})[c.label]==X.current().key),c.label) end
- press(({"Solo","Donjon","Raid","Perso"})[step]);mockDrain(60000)
+ for _,c in ipairs(v.contexts) do assert(c.tip:find("armure",1,true) and c.on==(({Solo="solo",Donjon="dungeon",Raid="raid",Autre="custom"})[c.label]==X.current().key),c.label) end
+ press(({"Solo","Donjon","Raid","Autre"})[step]);mockDrain(60000)
  local now=X.current()
  seen[step]=now.key
  assert(S.same(S.sheet,sheet),"preparation or sheet changed by a context")
@@ -623,8 +623,8 @@ press("Dans les infobulles");assert(d.lootAuto==not on);press("Dans les infobull
 press("Mon combat")
 for _,q in ipairs({{"Oui",true},{"Non",false},{"Auto",nil}}) do press(q[1]);assert(S.state.raids==q[2]);for _,o in ipairs(row("Conseiller des raids").options) do assert(o.on==(o.label==q[1])) end end
 local own=M.copy(d.target);d.target.armor=4100;S.encounter.normalize(d);S.changed()
-assert(S.context.current().key=="custom" and seen("Perso"))
-for _,q in ipairs({{"Solo","solo"},{"Donjon","dungeon"},{"Raid","raid"},{"Perso","custom"}}) do
+assert(S.context.current().key=="custom" and seen("Autre"))
+for _,q in ipairs({{"Solo","solo"},{"Donjon","dungeon"},{"Raid","raid"},{"Autre","custom"}}) do
  press(q[1]);assert(S.context.current().key==q[2] and S.essentialModel().page==4);mockDrain(60000);assert(S.results and not S.busy)
 end
 assert(d.target.armor==4100);d.target=own;S.encounter.normalize(d);S.changed()
