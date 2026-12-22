@@ -108,6 +108,7 @@ go test -tags=with_db ./sim/rogue -run '^TestDeltaSimEffects$' -count=1
 Pop-Location
 python tools/generate.py
 python tools/sources.py
+python tools/areas.py
 Push-Location .ref/forever
 $env:RS_N = "1000"
 $env:RS_RAID = ""
@@ -152,6 +153,12 @@ Le générateur `tools/sources.py` lit la base de WoWSims Forever et les quantit
 Pour isoler un profil sans réécrire les mesures partagées, exécuter `python tests/multi_check.py --profile sv_melee --samples 1000 --details`. Le témoin à une cible est inclus. L’option `--details` détaille les techniques en multicible. Les options `--profile`, `--mana` et `--rogue` sont incompatibles avec `--save`. Les variables `RS_SAMPLES` et `RS_DETAILS` restent disponibles. Voir [la fiche F1](../COLLABORATION.md#f1) pour reproduire les traces Go.
 
 Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.
+
+## Biomes
+
+`python tools/areas.py` écrit `DeltaSim/Areas.lua` depuis `.ref/forever` : biomes des zones, zone des boss nommés, zones des flacons, effets d’objets et bonus de set qui changent selon le lieu. Les statistiques liées à un biome (`areaStats`) sont dans les catalogues, champ `areas`, à côté de `mobs`. La plupart des effets viennent de la base. Quatre fichiers Go de WoWSims en nomment d’autres : le script les lit et s’arrête si l’un d’eux nomme un biome qu’il ne reconnaît pas.
+
+`python tests/biomes.py` compare 233 fiches à `tests/area_refs.json` : chaque objet dans et hors de son biome, plusieurs biomes à la fois, le set d’Eskhandar de nuit et les flacons dans cinq zones. Il contrôle ensuite les effets, les textes, les contextes, les boss et les sauvegardes des versions précédentes. `python tests/biomes.py 1000 --save` compare aussi les dégâts de 30 cas dans et hors du biome et écrit `tests/area_results.json`. `--only 0-7` joue une partie des cas. Les références viennent de `tools/area_bench.go`, lancé depuis `.ref/forever` avec `RS_TRIALS=1000`. `RS_TESTS` donne le dossier de tests quand `.ref/forever` est un lien.
 
 ## Affichage Essentiel, contextes et verdicts
 
