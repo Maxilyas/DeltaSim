@@ -1014,7 +1014,7 @@ local T={
  -- The piece worn, said to its owner: "Mieux que ta hache".
  ["yours.1"]="ton casque",["yours.2"]="ton collier",["yours.3"]="tes épaulières",["yours.5"]="ton plastron",["yours.6"]="ta ceinture",
  ["yours.7"]="tes jambières",["yours.8"]="tes bottes",["yours.9"]="tes brassards",["yours.10"]="tes gants",["yours.11"]="ton anneau",
- ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme de tir",
+ ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme de tir",["yours.ranged1"]="ton arme de tir",["yours.ranged2"]="ton arme de tir",["yours.ranged3"]="ton arme de tir",["yours.ranged4"]="ton arme de tir",
  ["yours.Dagger"]="ta dague",["yours.Sword"]="ton épée",["yours.Mace"]="ta masse",["yours.Axe"]="ta hache",["yours.Fist"]="ton arme de pugilat",
  ["yours.Polearm"]="ton arme d’hast",["yours.Staff"]="ton bâton",["yours.Shield"]="ton bouclier",["yours.OffHand"]="ta main gauche",
  ["yours.weapon"]="ton arme",["yours.none"]="un emplacement vide",["yours.libram"]="ta relique",
@@ -1191,7 +1191,7 @@ function S.yours(slot,id)
  local i=DeltaSimCatalog.items[id]
  if slot==16 or slot==17 then return W["yours."..tostring(i and i.wt)] or W["yours.weapon"] end
  if slot==18 and S.class and S.class.key=="PALADIN" then return W["yours.libram"] end
- return W["yours."..slot]
+ return slot==18 and W["yours.ranged"..tostring(i and i.ranged)] or W["yours."..slot]
 end
 -- "Mutilate · Pré-raid" for a Rogue, "Précision" for the others: how the data files name a build.
 function S.modelName(name)

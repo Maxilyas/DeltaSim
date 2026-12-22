@@ -170,7 +170,7 @@ function RS.characterKey()
 end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
- if not RS.supported() then 
+ if not RS.supported() then
   local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
   say(RS.text("ui.noClass",table.concat(names,", ")));return false
  end

@@ -205,8 +205,7 @@ end
 local function gauge(ui,r,x,y,w)
  F.gauge(ui,x,y,w,14,(V.answer(r)),r.delta,r.margin,V.span(r))
  F.text(ui,x,y+20,w*.3,18,T("items.low"),dim,12)
- local worn=capital(S.yours(r.slot,r.old and r.old.id))
- F.text(ui,x+w*.28,y+20,w*.44,18,worn,dim,long(worn,12)<=w*.44 and 12 or 10,"CENTER")
+ F.text(ui,x+w*.28,y+20,w*.44,18,capital(S.yours(r.slot,r.old and r.old.id)),dim,12,"CENTER")
  F.text(ui,x+w*.7,y+20,w*.3,18,T("items.high"),dim,12,"RIGHT")
 end
 -- What counts first, then the remarks: speed, type of weapon, armor.

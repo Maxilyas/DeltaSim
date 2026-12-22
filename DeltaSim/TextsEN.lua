@@ -1035,9 +1035,9 @@ local T={
  ["set.dock"]="Attach to the character window",["set.dockText"]="DeltaSim opens beside it and answers when you click an item.",
  ["set.tracker"]="Goal on screen",["set.trackerText"]="The place you follow stays under the minimap.",
  -- The piece worn, said to its owner: "Better than your axe".
- ["yours.1"]="your helm",["yours.2"]="your necklace",["yours.3"]="your shoulder armor",["yours.5"]="your chest armor",["yours.6"]="your belt",
+ ["yours.1"]="your helm",["yours.2"]="your necklace",["yours.3"]="your pauldrons",["yours.5"]="your chest armor",["yours.6"]="your belt",
  ["yours.7"]="your leggings",["yours.8"]="your boots",["yours.9"]="your bracers",["yours.10"]="your gloves",["yours.11"]="your ring",
- ["yours.12"]="your ring",["yours.13"]="your trinket",["yours.14"]="your trinket",["yours.15"]="your cloak",["yours.18"]="your ranged weapon",
+ ["yours.12"]="your ring",["yours.13"]="your trinket",["yours.14"]="your trinket",["yours.15"]="your cloak",["yours.18"]="your ranged item",["yours.ranged1"]="your bow",["yours.ranged2"]="your crossbow",["yours.ranged3"]="your gun",["yours.ranged4"]="your thrown item",
  ["yours.Dagger"]="your dagger",["yours.Sword"]="your sword",["yours.Mace"]="your mace",["yours.Axe"]="your axe",["yours.Fist"]="your fist weapon",
  ["yours.Polearm"]="your polearm",["yours.Staff"]="your staff",["yours.Shield"]="your shield",["yours.OffHand"]="your off-hand",
  ["yours.weapon"]="your weapon",["yours.none"]="an empty slot",["yours.libram"]="your libram",
