@@ -131,7 +131,7 @@ local function search(from,pause)
   e.id,e.link,e.name,e.quality,e.usable=item.id,item.link,item.name,item.info.q,true
   -- The container is enough on the line, the exact place is on the tooltip.
   e.place=item.origin and item.origin:match("^(.-)   ·") or item.origin or ""
-  if e.where=="bank" and not e.place:find("^Banque") then e.place=T("remind.bank") end
+  if e.where=="bank" and not e.place:find("^"..T("remind.bank")) then e.place=T("remind.bank") end
   e.kind="read"
  end
  return found
@@ -259,7 +259,7 @@ function R.command(arg)
   say(T(wanted() and "remind.on" or "remind.off"));R.draw()
   return
  end
- if arg=="tout" and S.state then S.state.reminded,S.state.refused=nil,nil end
+ if (arg=="tout" or arg=="all") and S.state then S.state.reminded,S.state.refused=nil,nil end
  if not wanted() then say(T("remind.off"));return end
  if not F.available() then
   -- Level 60 answers come from the automatic comparisons. Without them, silence would read as "nothing".

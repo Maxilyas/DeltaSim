@@ -136,7 +136,7 @@ function F.direction(list)
 end
 local function number(v,sign)
  local text=string.format(sign and "%+.1f" or "%.1f",v):gsub("%.0$","")
- return (text:gsub("%.",","))
+ return S.comma(text)
 end
 F.number=number
 function F.text(fact)
@@ -144,7 +144,7 @@ function F.text(fact)
  if fact.key=="offHand" then return T("fact.offHand") end
  if fact.key=="skill" then return T("fact.skill",fact.name,fact.rank,fact.max) end
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
- local text=number(fact.delta,true).." "..T("fact."..fact.key)
+ local text=S.count(number(fact.delta,true),T("fact."..fact.key))
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
  return text
 end
@@ -153,10 +153,10 @@ function F.cell(fact)
  local key="cell."..fact.key
  local text
  if fact.key=="weaponSpeed" then text=T(key,number(fact.to),number(fact.from))
- elseif fact.key=="skill" then text=T(key,fact.name,fact.rank,fact.max)
+ elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
- else text=number(fact.delta,true).." "..(S.texts[key] and T(key) or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.delta and S.texts["brief."..fact.key] and number(fact.delta,true).." "..T("brief."..fact.key) or nil,side=S.path and S.path.side(fact),
+ else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
+ return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.delta and S.texts["brief."..fact.key] and S.count(number(fact.delta,true),T("brief."..fact.key)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that

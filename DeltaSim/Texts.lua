@@ -1,7 +1,153 @@
--- Translatable text for the display choice, combat contexts, verdicts and the
--- Essentiel controller. Each entry has a stable key and its French string.
+-- Every text of the addon, in French: a stable key, then the sentence. TextsEN.lua has the same keys in English,
+-- Language.lua chooses between them. The words of the data files (sources, notes of the effects) are read by key too.
 local S=DeltaSim
 local T={
+ ["quote"]="« %s »",
+ ["class.ROGUE"]="Voleur",["class.HUNTER"]="Chasseur",["class.PALADIN"]="Paladin",
+ -- Places of the character and families of creatures.
+ ["slot.1"]="Tête",["slot.2"]="Cou",["slot.3"]="Épaules",["slot.5"]="Torse",["slot.6"]="Taille",["slot.7"]="Jambes",["slot.8"]="Pieds",["slot.9"]="Poignets",["slot.10"]="Mains",
+ ["slot.11"]="Anneau 1",["slot.12"]="Anneau 2",["slot.13"]="Bijou 1",["slot.14"]="Bijou 2",["slot.15"]="Dos",["slot.16"]="Main droite",["slot.17"]="Main gauche",["slot.18"]="Distance",["slot.libram"]="Libram",
+ ["mob.0"]="Cible générique",["mob.1"]="Bête",["mob.2"]="Démon",["mob.3"]="Draconien",["mob.4"]="Élémentaire",["mob.5"]="Géant",["mob.6"]="Humanoïde",
+ ["mob.7"]="Mécanique",["mob.8"]="Mort-vivant",["mob.9"]="Troll",["mob.10"]="Murloc",["mob.11"]="Porcin",["mob.12"]="Dinosaure",["mob.13"]="Élém. de terre",
+ -- What the window and its commands say.
+ ["ui.readLater"]="Lecture disponible hors combat.",
+ ["ui.noClass"]="Classe non prise en charge. Modules disponibles   ·   %s",
+ ["ui.wornBack"]="Équipement porté rétabli.",["ui.readRaid"]="Personnage relu et préparation de raid rétablie.",
+ ["ui.modeEP"]="Mode équipement · EP",["ui.modeDPS"]="Simulation de combat · DPS",["ui.profile"]="Profil actif   ·   %s",
+ ["ui.undone"]="Dernière modification annulée.",["ui.newSeed"]="Nouvelle série de combats prête.",
+ ["ui.fighting"]="Calcul interrompu en combat.",["ui.engine"]="Erreur du moteur.",["ui.simulateLater"]="Lance la simulation hors combat.",
+ ["ui.weighed"]="Poids calculés sur %d combats par variante.",["ui.result"]="%.1f DPS   ± %.1f à 95 %%   ·   %d combats",
+ ["ui.stale"]="Équipement modifié. Relis le personnage avant de simuler.",["ui.later"]="DeltaSim est disponible hors combat.",
+ ["ui.autoOn"]="Comparaison automatique activée.",["ui.autoOff"]="Comparaison automatique désactivée.",
+ ["ui.talentCode"]="Code de talents invalide.",["ui.talentsRead"]="Talents actualisés.",["ui.poisonWrong"]="Poison invalide.",["ui.poisonRead"]="Poison actualisé.",
+ ["ui.debugTalents"]="Talents %s",["ui.debugSheet"]="Fiche de raid %.0f PA, %.2f %% crit.",
+ ["ui.scenario"]="Scénario %s appliqué. Armure et affaiblissements conservés.",["scenario.raid"]="Raid",["scenario.dungeon"]="Donjon",["scenario.trash"]="Trash",["scenario.burst"]="Burst",
+ ["ui.helpEP"]="Mode équipement en EP. /dsim sacs, objectifs, atelier, enchants, favoris, dps.",
+ ["ui.help"]="/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug",
+ ["sets.old"]="Sauvegarde",["sheet.current"]="Actuel",["sheet.who"]="%s, niveau %d",
+ ["progress.compare"]="Comparaison    %d %%",["progress.run"]="Calcul en cours    %d %%",
+ ["tip.worn"]="Pièce portée   ·   %s",
+ -- Why a sheet or a piece is refused.
+ ["error.level"]="Niveau 60 requis.",["error.talents"]="Choisis tes talents ou charge un modèle.",
+ ["error.slot"]="Emplacement incompatible.",["error.unique"]="Objet unique déjà équipé.",["error.limit"]="Limite de catégorie atteinte.",
+ ["error.twoHands"]="Remplace d’abord l’arme à deux mains.",["error.offHand"]="Main gauche incompatible avec l’arme à deux mains.",
+ ["error.mainHand"]="Choisis une arme en main droite.",["error.ranged"]="Choisis une arme à distance.",
+ ["error.daggers"]="Mutilate exige deux dagues.",["error.dagger"]="Attaque sournoise et Embuscade exigent une dague en main droite.",
+ ["error.tree"]="Vérifie les points et les prérequis des talents.",["error.ranks"]="Vérifie les rangs et prérequis des talents.",
+ ["error.points"]="Maximum de 51 points.",["error.rank"]="Rang invalide.",["error.bounds"]="Rang hors limites.",
+ ["error.row"]="%s exige %d points dans les rangées précédentes.",["error.need"]="Prérequis de %s : %s au maximum.",
+ ["error.elixirs"]="Trois élixirs sont déjà sélectionnés.",
+ ["error.enchant"]="Enchantement incompatible",["error.enchantWait"]="Enchantement en attente",["error.worn"]="Pièce portée inconnue",["error.wornSuffix"]="Suffixe porté illisible",
+ ["error.link"]="Objet absent du catalogue ou lien invalide.",
+ -- What a sheet leaves out of its numbers.
+ ["warn.talents"]="Talents illisibles. Utilise /dsim talents <code>.",["warn.hidden"]="Certaines valeurs sont masquées. Relis le personnage hors combat.",
+ ["warn.points"]="%d/51 points de talents lus.",["warn.poison"]="Aucun poison lu. Vérifie les deux mains dans Préparation.",["warn.level"]="Les calculs sont prévus pour le niveau 60.",
+ ["warn.model"]="Talents illisibles. Modèle %s utilisé.",["warn.race"]="Race inconnue. Base humaine utilisée.",
+ ["warn.about"]="%s · %s",["warn.effect"]="effet spécial non simulé.",
+ ["warn.summoned"]="%s · estimation sur %s dégâts par invocation.",["warn.summon"]="%s · dégâts de l’invocation à saisir dans l’Atelier.",
+ ["warn.rated"]="%s · hypothèse de %s déclenchements/min.",["warn.rate"]="%s · effet non compté : sa fréquence se règle dans l’Atelier.",
+ ["warn.assumed"]="hypothèse %s / min",["warn.assumedDamage"]="hypothèse %s dégâts",["warn.unmeasured"]="invocation à mesurer",["warn.unknown"]="taux inconnu",
+ ["warn.set"]="%s · bonus non simulé.",["warn.anySet"]="Ensemble",["warn.potion"]="%s · potion sans effet simulé.",
+ ["warn.shield"]="Spécialisation bouclier · les dégâts réactifs aux blocages ne sont pas simulés.",
+ ["warn.suffix"]="%s : suffixe à choisir.",["warn.enchant"]="Enchantement inconnu #%s (%s).",["warn.stone"]="%s incompatible avec %s.",["warn.item"]="%s : objet inconnu #%s.",
+ ["warn.undead"]="%s exige une cible morte-vivante.",
+ ["part.item"]="Objet inconnu ou incompatible",["part.suffix"]="Suffixe non évalué",["part.enchant"]="Enchantement inconnu",["part.effect"]="Effet spécial non chiffré",["part.set"]="Bonus d’ensemble non chiffré",
+ -- Statistics, from the shortest words to the longest.
+ ["short.flat"]="+%s arme",["short.damage"]="%.0f dégâts",["short.effect"]="Effet spécial",["short.skill"]="compétence",
+ ["short.skill1"]="haches",["short.skill3"]="masses",["short.skill5"]="épées",["short.skill9"]="dagues",["short.skill10"]="pugilat",
+ ["short.holy"]="dégâts du Sacré",["short.rap"]="PA à distance",["short.pierce"]="pén. des sorts",["short.mp5"]="mana / 5 s",["short.spi"]="Esprit",["short.str"]="Force",["short.agi"]="Agilité",["short.ap"]="PA",
+ ["short.cr"]="score de critique",["short.hr"]="score de toucher",["short.er"]="score d’expertise",["short.haste"]="score de hâte",["short.arp"]="pén. d’armure",["short.crit"]="% critique",["short.hit"]="% toucher",["short.phys"]="dégâts",
+ ["short.sta"]="Endurance",["short.sp"]="dégâts des sorts",["short.speed"]="% hâte",["short.hp"]="PV",["short.int"]="Intelligence",["short.sc"]="% critique des sorts",["short.sh"]="% toucher des sorts",
+ ["enchant.agi"]="Agilité",["enchant.rap"]="PA à distance",["enchant.holy"]="dégâts du Sacré",["enchant.str"]="Force",["enchant.ap"]="PA",["enchant.hit"]="% toucher",["enchant.crit"]="% critique",
+ ["enchant.hr"]="score de toucher",["enchant.cr"]="score de critique",["enchant.haste"]="score de hâte",["enchant.er"]="score d’expertise",["enchant.sp"]="dégâts des sorts",["enchant.sta"]="Endurance",["enchant.int"]="Intelligence",["enchant.hp"]="PV",
+ ["enchant.flat"]="+%s dégâts de l’arme",["enchant.amalgam"]="Amalgame arcanique",["enchant.proc"]="Effet aléatoire",["enchant.see"]="Voir l’enchantement",
+ ["enchant.1900"]="+100 Force · 15 s",["enchant.803"]="Dégâts de feu",["enchant.7940"]="+120 Force · 20 s · taux inconnu",["enchant.7942"]="Bonus temporaire aux sorts",["enchant.7210"]="Contre les mécaniques",
+ ["stat.str"]="Force",["stat.agi"]="Agilité",["stat.int"]="Intelligence",["stat.spi"]="Esprit",["stat.ap"]="PA",["stat.rap"]="PA à distance",
+ ["stat.sp"]="Dégâts des sorts",["stat.holy"]="Dégâts du Sacré",["stat.pierce"]="Pénétration des sorts",["stat.cr"]="Score de critique",["stat.hr"]="Score de toucher",
+ ["stat.er"]="Score d’expertise",["stat.haste"]="Score de hâte",["stat.arp"]="Pénétration d’armure",["stat.mp5"]="Mana / 5 s",
+ ["stat.mh"]="Dégâts/s main droite",["stat.oh"]="Dégâts/s main gauche",["stat.bow"]="Dégâts/s à distance",["stat.holyHit"]="Toucher sacré (%)",["stat.rhit"]="Toucher distance (%)",
+ -- What changes on the sheet.
+ ["diff.rap"]="PA à distance",["diff.rcrit"]="critique à distance",["diff.sp"]="dégâts des sorts",["diff.holy"]="dégâts du Sacré",["diff.mana"]="mana",["diff.ap"]="PA",["diff.power"]="puissance d’attaque",["diff.agi"]="Agilité",["diff.str"]="Force",
+ ["diff.hit"]="toucher",["diff.crit"]="critique",["diff.er"]="expertise",
+ ["diff.dps"]="%+.1f dégâts/s",
+ ["diff.best"]="Meilleur écart estimé   ·   %s",["diff.offHand"]="Main gauche retirée dans le calcul.",["diff.set"]="%s   ·   %d → %d pièces",
+ ["status.halted"]="Aperçu arrêté",["status.same"]="DPS identique",["status.points"]="Score d’équipement",
+ -- Bonuses of the sets.
+ ["bonus.worn"]="Simulation   ·   %s   ·   %d pièce",["bonus.worns"]="Simulation   ·   %s   ·   %d pièces",
+ ["bonus.line"]="%s   ·   %d p.   %s",["bonus.on"]="Actif",["bonus.off"]="Inactif",["bonus.lost"]="Perdu",["bonus.none"]="Aucun bonus d’ensemble simulé.",
+ ["bonus.hit"]="%s %% de toucher",["bonus.pieces"]="Bonus %d pièces",["bonus.energy"]="Regain d’énergie",
+ ["bonus.143.2"]="2 % de toucher",["bonus.161.3"]="15 PA contre les humanoïdes",["bonus.161.5"]="1 en dagues",["bonus.184.5"]="Chance de récupérer 20 points d’énergie",["bonus.261.2"]="30 PA contre les humanoïdes",
+ ["bonus.478.5"]="Éviscération et Rupture coûtent 5 points d’énergie de moins",["bonus.497.5"]="15 % de dégâts sur Éviscération",["bonus.498.3"]="Débiter coûte 10 points d’énergie de moins",
+ ["bonus.1676.4"]="Chance de récupérer 20 points d’énergie",["bonus.2099.2"]="1 % de toucher",["bonus.2099.4"]="24 PA et 36 PA de plus contre les humanoïdes",
+ ["bonus.2099.5"]="Éviscération et Marque de mort coûtent 5 points d’énergie de moins",["bonus.2136.4"]="1 en épées",
+ ["bonus.1673.4"]="Courroux du croisé · +65 aux sorts pendant 10 s",["bonus.2101.3"]="Pièges · recharge réduite de 3 s",
+ ["bonus.2101.5"]="Visée, Flèches multiples et Coup de pied · recharge réduite de 1 s",["bonus.2106.5"]="Jugement · recharge réduite de 0,5 s",
+ -- Poisons, group buffs, consumables, curses.
+ ["vial.IP"]="Poison instantané",["vial.DP"]="Poison mortel",["vial.TX"]="Toxine instantanée",
+ ["buff.markOfTheWild"]="Marque du fauve",["buff.greaterBlessingOfKings"]="Bénédiction des rois",["buff.greaterBlessingOfMight"]="Bénédiction de puissance",
+ ["buff.battleShout"]="Cri de guerre",["buff.leaderOfThePack"]="Chef de la meute",["buff.moonkinAura"]="Aura de sélénien",
+ ["buff.strengthOfEarthTotem"]="Totem de force de la terre",["buff.graceOfAirTotem"]="Totem de grâce aérienne",["buff.windfuryTotem"]="Totem Furie-des-vents",
+ ["buff.powerWordFortitude"]="Mot de pouvoir : Robustesse",["buff.furiousHowl"]="Hurlement furieux",["buff.atieshMage"]="Atiesh (mage)",
+ ["buff.campChair"]="Camp · Chaise",["buff.campLodestone"]="Camp · Magnétite",["buff.campFishBowl"]="Camp · Aquarium",
+ ["buff.campSharpeningWheel"]="Camp · Meule",["buff.campEnchantedLute"]="Camp · Luth enchanté",["buff.darkInspiration"]="Sombre inspiration",
+ ["buff.flametongueTotem"]="Totem Langue de feu",["buff.battleShout2"]="Cri de guerre amélioré",["buff.greaterBlessingOfMight2"]="Puissance améliorée",
+ ["buff.strengthOfEarthTotem2"]="Force de la terre améliorée",["buff.graceOfAirTotem2"]="Grâce aérienne améliorée",["buff.arcaneIntellect"]="Intelligence des arcanes",
+ ["buff.bloodPact"]="Pacte de sang",["buff.admiralsHat"]="Chapeau d’amiral",["buff.darkspear"]="Sombrelance",["buff.aspectOfTheWild"]="Aspect de la nature",
+ ["buff.campFactionBanner"]="Camp · Bannière de faction",["buff.campFirstAidKit"]="Camp · Premiers soins",["buff.campIncenseCandle"]="Camp · Encens",["buff.campManaWell"]="Camp · Puits de mana",
+ ["buff.concentrationAura"]="Aura de concentration",["buff.devotionAura"]="Aura de dévotion",["buff.fireResistanceAura"]="Aura de résistance au feu",
+ ["buff.frostResistanceAura"]="Aura de résistance au givre",["buff.shadowResistanceAura"]="Aura de résistance à l’ombre",
+ ["buff.fireResistanceTotem"]="Totem de résistance au feu",["buff.frostResistanceTotem"]="Totem de résistance au givre",["buff.natureResistanceTotem"]="Totem de résistance à la nature",
+ ["buff.greaterBlessingOfLight"]="Bénédiction de lumière",["buff.greaterBlessingOfWisdom"]="Bénédiction de sagesse",["buff.greaterBlessingOfSalvation"]="Bénédiction de salut",
+ ["buff.innervates"]="Innervation",["buff.manaSpringTotem"]="Totem Fontaine de mana",["buff.manaTideTotems"]="Totem de vague de mana",
+ ["buff.atieshWarlock"]="Atiesh (démoniste)",["buff.atieshPriest"]="Atiesh (prêtre)",["buff.atieshDruid"]="Atiesh (druide)",["buff.headmastersCharge"]="Charge du directeur",
+ ["buff.powerInfusions"]="Infusion de puissance",["buff.prayerOfSpirit"]="Prière d’esprit",["buff.retributionAura"]="Aura de vindicte",
+ ["buff.shadowProtection"]="Protection contre l’ombre",["buff.stoneskinTotem"]="Totem de peau de pierre",["buff.thorns"]="Épines",["buff.trueshotAura"]="Aura de précision",
+ ["buff.windfuryTotem.tip"]="Attaque supplémentaire",["buff.flametongueTotem.tip"]="Dégâts de feu sur les coups blancs de la main droite",
+ ["buff.greaterBlessingOfKings.tip"]="+10 % aux attributs",["buff.campFishBowl.tip"]="+8 % aux attributs",
+ ["use.12217"]="Souffle de feu",["use.250951"]="Nuage toxique",["use.8956"]="Feu toutes les 3 s",["use.12450"]="3 % de hâte pendant 20 s",["use.7676"]="+100 énergie",
+ ["use.zone"]="Bonus selon la zone",["use.target"]="Bonus selon la cible",
+ ["debuff.sunder"]="Fracasser armure",["debuff.exposeArmor"]="Exposer l’armure",["debuff.curseOfRecklessness"]="Malédiction de témérité",
+ ["debuff.faerieFire"]="Lucioles",["debuff.curseOfElements"]="Malédiction des éléments",["debuff.giftOfArthas"]="Don d’Arthas",
+ -- Talents, races, pets, profiles. The data files name a build in French.
+ ["tree.ROGUE.1"]="Assassinat",["tree.ROGUE.2"]="Combat",["tree.ROGUE.3"]="Finesse",["tree.HUNTER.1"]="Maîtrise des bêtes",["tree.HUNTER.2"]="Précision",["tree.HUNTER.3"]="Survie",
+ ["tree.PALADIN.1"]="Sacré",["tree.PALADIN.2"]="Protection",["tree.PALADIN.3"]="Vindicte",
+ ["race.Human"]="Humain",["race.Dwarf"]="Nain",["race.NightElf"]="Elfe de la nuit",["race.Gnome"]="Gnome",["race.Orc"]="Orc",["race.Undead"]="Mort-vivant",["race.Troll"]="Troll",
+ ["race.HighOrderSkyborne"]="Skyborne du Haut Ordre",["race.WindshaperSkyborne"]="Skyborne Forgevent",
+ ["pet.Bat"]="Chauve-souris",["pet.Bear"]="Ours",["pet.BirdOfPrey"]="Oiseau de proie",["pet.Boar"]="Sanglier",["pet.CarrionBird"]="Charognard",["pet.Cat"]="Félin",["pet.CoreHound"]="Chien du Magma",
+ ["pet.Crab"]="Crabe",["pet.Crocilisk"]="Crocilisque",["pet.Fox"]="Renard",["pet.Gorilla"]="Gorille",["pet.Hyena"]="Hyène",["pet.Raptor"]="Raptor",["pet.Scorpid"]="Scorpide",["pet.Spider"]="Araignée",
+ ["pet.Tallstrider"]="Haut-trotteur",["pet.Turtle"]="Tortue",["pet.WindSerpent"]="Serpent des vents",["pet.Wolf"]="Loup",
+ ["profile.HUNTER.Turret"]="Distance",["profile.HUNTER.Turret.how"]="Tirs à distance",["profile.HUNTER.Weave"]="Hybride",["profile.HUNTER.Weave.how"]="Tirs et mêlée",
+ ["profile.HUNTER.Melee"]="Mêlée",["profile.HUNTER.Melee.how"]="Corps à corps",
+ ["profile.PALADIN.UnsealedWrath"]="Vindicte",["profile.PALADIN.UnsealedWrath.how"]="Unsealed Wrath",["profile.PALADIN.HolyShock"]="Horion",["profile.PALADIN.HolyShock.how"]="Holy Shock",
+ ["model.Pré-raid"]="Pré-raid",["model.BiS"]="BiS",
+ ["build.Précision"]="Précision",["build.Maîtrise des bêtes"]="Maîtrise des bêtes",["build.Survie à distance"]="Survie à distance",["build.Survie en mêlée"]="Survie en mêlée",["build.Survie hybride"]="Survie hybride",
+ ["build.Vindicte"]="Vindicte",["build.Horion sacré"]="Horion sacré",
+ -- Where pieces come from. The database writes the trades in French.
+ ["kind.1"]="Donjon",["kind.2"]="Raid",["kind.3"]="Monde",["kind.4"]="Artisans",["kind.5"]="Quête",["kind.6"]="Marchand",["kind.7"]="JcJ",["kind.8"]="Réputation",["kind.9"]="Source inconnue",
+ ["craft.Alchimie"]="Alchimie",["craft.Couture"]="Couture",["craft.Enchantement"]="Enchantement",["craft.Forge"]="Forge",["craft.Ingénierie"]="Ingénierie",["craft.Travail du cuir"]="Travail du cuir",["craft.JcJ"]="JcJ",["craft.Réputation"]="Réputation",
+ ["bag.0"]="Sac à dos",["bag.one"]="Sac %d",["bag.bank"]="Banque %d",["bag.account"]="Compte %d",["bag.slot"]="case %d",
+ ["from.link"]="Lien",["from.loot"]="Butin",["from.roll"]="Jet en cours",["from.rolled"]="Jet terminé",
+ ["money.gold"]="%d po",["money.silver"]="%d pa",["money.copper"]="%d pc",
+ ["cost.materials"]="Composants inconnus",["cost.auctionator"]="Auctionator indisponible",["cost.price"]="Prix manquant pour l’objet #%d",["cost.line"]="%d × %s   ·   %.2f po",
+ ["wish.help"]="Utilise /dsim favori suivi d’un lien ou d’un identifiant d’objet.",
+ ["wish.word"]="favoris",
+ ["roll.base"]="%.1f %s portés, %.1f avec cet objet",["roll.equal"]="À enchantement égal",["roll.seconds"]="%s s",
+ -- The enemy, and what is left to gain against it.
+ ["encounter.raid"]="Cible de raid",["encounter.open"]="durée et nombre de cibles modifiables",["encounter.target"]="%d cible",["encounter.pause"]="pause %d s",
+ ["encounter.level"]="Cible niveau %d",["encounter.known"]="Armure WoWSims",["encounter.manual"]="Armure manuelle",
+ ["caps.shots"]="Ratés des tirs",["caps.techniques"]="Ratés des techniques",["caps.rangedCrit"]="Critique à distance",["caps.dodge"]="Esquive de la cible",
+ ["caps.room"]="Critique encore utile",["caps.holy"]="Ratés du Sacré",["caps.spells"]="Ratés des sorts",
+ -- The meter of the game.
+ ["review.fight"]="Combat",["review.session"]="Session Blizzard",["review.manual"]="Saisie manuelle",["review.both"]="%d min %d",
+ ["review.unreadable"]="Dernier combat illisible : données protégées ou absentes. Tu peux saisir ton DPS.",
+ ["review.noMeter"]="Compteur Blizzard indisponible.",["review.noSession"]="Aucune session accessible hors combat.",["review.nothingNew"]="Aucune nouvelle session terminée.",
+ ["review.otherLength"]="La durée du compteur diffère du combat. Importe-le manuellement.",["review.noDamage"]="Aucun dégât personnel lisible. Tu peux saisir ton DPS.",
+ ["review.fighting"]="Le compteur se lit hors combat uniquement.",["review.protected"]="Données protégées ou compteur incompatible.",
+ ["review.wrong"]="Saisis un DPS positif et une durée de 10 à 1 200 s.",["review.none"]="Importe un combat ou saisis un DPS.",["review.length"]="Durée hors simulation (10 à 1 200 s).",
+ ["review.stale"]="Relis ton équipement.",["review.sheet"]="Vérifie le niveau et les talents.",["review.fallback"]="Talents de secours",
+ ["review.then"]="Équipement au départ",["review.now"]="Équipement actuel",["review.swings"]="Attaques",["review.spell"]="Sort #%d",
+ ["review.unused"]="Aucune utilisation observée · %s. Vérifie sa disponibilité.",
+ ["review.spell.13750"]="Poussée d’adrénaline",["review.spell.13877"]="Déluge de lames",["review.spell.3045"]="Tir rapide",["review.spell.19574"]="Courroux bestial",["review.spell.20216"]="Faveur divine",
  ["display.version"]="DeltaSim %s",
  ["display.notice"]="Tout est maintenant dans une seule fenêtre. Le mode expert est devenu l’Atelier. Ta fiche et tes tenues gardées ne changent pas.",
 
@@ -423,6 +569,7 @@ local T={
  ["set.vary"]="Durée des combats",["set.varyText"]="Fixe pour comparer au plus juste, ou un peu variable comme en jeu.",["set.fixed"]="Fixe",
  ["set.seed"]="Refaire les combats autrement",["set.seedText"]="Un autre tirage du hasard : les réponses ne doivent pas changer.",["set.newSeed"]="Rejouer",
  ["set.upcoming"]="Contenu à venir",["set.upcomingText"]="Montre aussi les pièces des phases qui ne sont pas sorties.",
+ ["set.language"]="Langue",["set.languageText"]="Automatique suit le jeu. Le changement se voit après /reload.",["set.languageAuto"]="Automatique",["set.languageNext"]="Tape /reload pour voir DeltaSim dans la langue choisie.",
  ["answer.gain"]="C’est mieux",
  ["answer.loss"]="Moins bien",
  ["answer.close"]="Trop proche",
@@ -597,7 +744,7 @@ local T={
 ["slot.cost"]="Composants   ·   %s po",
 ["slot.same"]="Déjà sur ton personnage d’essai.",
 ["slot.favorite"]="Suivre cette pièce : DeltaSim te prévient quand elle tombe.",
-["wish.on"]="Tu suis maintenant : %s.",["wish.off"]="Tu ne suis plus : %s.",["wish.loot"]="Pièce suivie dans le butin",
+["wish.tip"]="Suivie dans DeltaSim",["wish.on"]="Tu suis maintenant : %s.",["wish.off"]="Tu ne suis plus : %s.",["wish.loot"]="Pièce suivie dans le butin",
 ["wish.here"]="%d pièce suivie ici : %s",["wish.heres"]="%d pièces suivies ici : %s…",
 ["filter.all"]="Tout",
 ["filter.allTip"]="Toutes les pièces du jeu, contenu sorti.",
@@ -726,7 +873,7 @@ local T={
 ["sets.pre"]="Avant raid",["sets.bis"]="Raid",
 ["sets.name"]="Nom de ta tenue",
 ["sets.keep"]="Garder cet essai",["sets.keepShort"]="Garder l’essai",["sets.keepTip"]="Enregistre la tenue essayée avec ses talents et sa préparation.",
-["sets.kept"]="« %s » est gardée.",["sets.default"]="Tenue du %s",
+["sets.kept"]="« %s » est gardée.",["sets.default"]="Tenue du %s",["sets.date"]="%d/%m",
 ["sets.try"]="Essayer",["sets.tryTip"]="Met cette tenue sur ton personnage d’essai. Ta préparation reste. Rien ne change en jeu.",["sets.tried"]="« %s » est sur ton personnage d’essai.",
 ["sets.drop"]="Supprimer",["sets.sure"]="Sûr ?",["sets.dropTip"]="Clique deux fois pour supprimer cette tenue.",
 ["sets.models"]="Modèles",["sets.modelsTip"]="Ajoute les tenues de référence de WoWSims pour ta classe.",
@@ -870,7 +1017,7 @@ local T={
  -- The piece worn, said to its owner: "Mieux que ta hache".
  ["yours.1"]="ton casque",["yours.2"]="ton collier",["yours.3"]="tes épaulières",["yours.5"]="ton plastron",["yours.6"]="ta ceinture",
  ["yours.7"]="tes jambières",["yours.8"]="tes bottes",["yours.9"]="tes brassards",["yours.10"]="tes gants",["yours.11"]="ton anneau",
- ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme de tir",
+ ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme de tir",["yours.ranged1"]="ton arme de tir",["yours.ranged2"]="ton arme de tir",["yours.ranged3"]="ton arme de tir",["yours.ranged4"]="ton arme de tir",
  ["yours.Dagger"]="ta dague",["yours.Sword"]="ton épée",["yours.Mace"]="ta masse",["yours.Axe"]="ta hache",["yours.Fist"]="ton arme de pugilat",
  ["yours.Polearm"]="ton arme d’hast",["yours.Staff"]="ton bâton",["yours.Shield"]="ton bouclier",["yours.OffHand"]="ta main gauche",
  ["yours.weapon"]="ton arme",["yours.none"]="un emplacement vide",["yours.libram"]="ta relique",
@@ -881,6 +1028,7 @@ local T={
  ["small.new"]="Nouveau",
  ["small.other"]="%d autre",
  ["small.others"]="%d autres",
+ ["small.speed"]="vitesse %s au lieu de %s",
  ["small.level"]="niveau %d requis",
  ["small.empty"]="C’est mieux, l’emplacement est vide",
  ["small.within"]="à %s %s près",
@@ -937,7 +1085,7 @@ local T={
  ["fact.kill"]="Mieux pour tuer, moins bien pour tenir",["fact.hold"]="Mieux pour tenir, moins bien pour tuer",
  ["side.kill"]="Pour tuer",["side.hold"]="Pour tenir",["side.mana"]="Pour la mana",["side.other"]="Le reste",
  -- As if the character were level 60.
- ["sixty.at"]="Au niveau 60",["sixty.gap"]="%s, à %s près",["sixty.close"]="trop proche pour trancher",["sixty.equal"]="pareil",["sixty.near"]="trop proche",
+ ["sixty.line"]="Au niveau 60 : %s",["sixty.place"]="Au niveau 60, %s : %s",["sixty.gap"]="%s, à %s près",["sixty.close"]="trop proche pour trancher",["sixty.equal"]="pareil",["sixty.near"]="trop proche",
  ["origin.sixty"]="La ligne « Au niveau 60 » vient de %d combats simulés, comme si tu avais déjà ce niveau. Elle ne change pas la réponse d’aujourd’hui.",
  ["sixty.short"]="Avec les talents « %s »",
  ["sixty.keep"]="Garde cette pièce pour le niveau 60",
@@ -1014,7 +1162,7 @@ local T={
  ["biome.stat.spi"]="%s Esprit",
  ["biome.stat.block"]="%s en score de blocage",
  ["biome.stat.res"]="%s à toutes les résistances",
- ["biome.or"]="ou",
+ ["biome.or"]="ou",["biome.and"]=" ; ",
  ["biome.else"]="ailleurs",
  ["biome.otherwise"]="sinon",
  ["biome.split"]="%s %s, %s %s",
@@ -1091,14 +1239,14 @@ local T={
  ["points.PRIEST.shadow"]="Ombre",["points.PRIEST.smite"]="Châtiment",["points.PRIEST.discOne"]="Une cible",["points.PRIEST.discRaid"]="Tout le raid",["points.PRIEST.holyOne"]="Une cible",["points.PRIEST.holyRaid"]="Tout le raid",
  ["points.PRIEST.discOne.text"]="Pour soigner surtout une personne.",["points.PRIEST.discRaid.text"]="Pour soigner beaucoup de monde.",["points.PRIEST.holyOne.text"]="Pour soigner surtout une personne.",["points.PRIEST.holyRaid.text"]="Pour soigner beaucoup de monde.",
  ["points.SHAMAN.elemental"]="Élémentaire",["points.SHAMAN.enhancement"]="Amélioration",["points.DRUID.balance"]="Équilibre",["points.DRUID.cat"]="Chat",["points.DRUID.bear"]="Ours",
- ["points.aside"]="Sans points : %s",["points.hands"]="Une arme à deux mains change ta façon de jouer : les points ne le disent pas",
+ ["points.aside"]="Sans points : %s",["points.hands"]="Une main ou deux mains : ta façon de jouer change aussi",
  ["points.on"]="Comparaison par points.",["points.off"]="Comparaison par statistiques.",["points.none"]="WoWSims ne donne pas de poids pour ce rôle : je compare les statistiques.",["points.later"]="Les points arrivent au niveau 60. D’ici là, je compare les statistiques.",
  ["limit.effect"]="Effet spécial",["limit.new"]="Un effet de cette pièce n’est pas compté",["limit.old"]="Un effet de ta pièce n’est pas compté",["limit.both"]="Des effets ne sont pas comptés, des deux côtés",["limit.setNew"]="Le bonus d’ensemble que tu gagnes n’est pas compté",["limit.setOld"]="Le bonus d’ensemble que tu perds n’est pas compté",
  ["set.role"]="Je joue en",["set.roleText"]="Auto suit tes talents.",["set.weights"]="Poids des points",["set.weightsText"]="Ils changent avec ta façon de jouer.",
  ["sets.bonus"]="Un bonus à %d pièces",["sets.count"]="%s   ·   %d pièce",["sets.counts"]="%s   ·   %d pièces",["sets.won"]="%s   ·   bonus à %d pièces gagné",["sets.lost"]="%s   ·   bonus à %d pièces perdu",
  ["fact.effect"]="Un effet n’est pas compté",["fact.heals"]="Mieux pour soigner, moins bien pour tenir",["fact.holds"]="Mieux pour tenir, moins bien pour soigner",
  ["side.heal"]="Pour soigner",["side.rest"]="Le reste",["quest.side.heal"]=", pour soigner",
- ["yours.wand"]="ta baguette",["yours.idol"]="ton idole",["yours.totem"]="ton totem",
+ ["yours.ranged5"]="ta baguette",["yours.ranged6"]="ton idole",["yours.ranged8"]="ton totem",
  ["reason.untrained.228"]="Tu n’as pas appris à te servir des baguettes.",
  ["fact.mh"]="dégâts/s en main droite",["fact.oh"]="dégâts/s en main gauche",
  ["fact.heal"]="soins",["fact.arcane"]="dégâts des Arcanes",["fact.frost"]="dégâts de Givre",["fact.shadow"]="dégâts d’Ombre",
@@ -1126,10 +1274,9 @@ local T={
  ["plain.essential.score"]="%s    ·    statistiques seules",
  ["plain.reason.level"]="DeltaSim ne simule pas de combat pour ta classe.",["plain.reason.levelNext"]="Il compare les statistiques des pièces.",
  ["plain.reason.uncertain"]="Moins d’un point d’écart : trop peu pour trancher.",["plain.status.uncertain"]="Écart trop petit",
- ["plain.reason.score"]="Statistiques seules. Effets spéciaux, bonus d’ensemble et plafonds exclus.",
  ["plain.context.score"]="DeltaSim ne simule pas de combat pour ta classe. Choisis ton rôle avec /dsim role.",["plain.context.blockedTip"]="DeltaSim ne simule pas de combat pour ta classe. Choisis ton rôle avec /dsim role.",
  ["plain.action.compareTip"]="Compare cet objet à la pièce portée.",
- ["plain.tip.score"]="Points, d’après les statistiques seules",["plain.tip.partial"]="Un effet n’est pas compté",
+ ["plain.tip.score"]="Points, d’après les statistiques seules",
  ["plain.status.score.gain"]="Plus de points",["plain.status.score.loss"]="Moins de points",
  ["plain.roll.tip"]="Écarts avec la pièce portée. Aucun jet automatique.",["plain.roll.aboutScore"]="Écart de points avec ton équipement porté. Aucun jet automatique.",["plain.roll.gaugeScore"]="La jauge compare des points. Ils n’ont pas de marge.",
  ["plain.origin.facts"]="Ce sont les statistiques écrites sur les deux pièces. En vert et en rouge, celles qui comptent pour ton rôle : les autres sont seulement montrées. DeltaSim ne simule pas de combat pour ta classe.",
@@ -1138,7 +1285,6 @@ local T={
  ["plain.fight.levelItems"]="Mes pièces",["plain.fight.levelPath"]="Où trouver mieux ?",
  ["plain.fight.scoreFrom"]="D’où viennent tes points",["plain.fight.scoreNote"]="Je ne simule pas de combat pour ta classe. J’additionne tes statistiques avec les poids de WoWSims. Les effets spéciaux, les bonus d’ensemble et les plafonds ne comptent pas.",
  ["plain.fight.scoreGain"]="+%s points avec les poids « %s ».",
- ["plain.home.pickText"]="Tes sacs, ton butin récent et ta banque.",
  ["plain.page.slot"]="Comparé à %s. Plus haut : plus de points. Plus à droite : plus dur à obtenir.",["plain.page.climb"]="Effort demandé, et meilleur gain de points",
  ["plain.page.goalsBestText"]="Aucune pièce connue ne dépasse clairement ce que tu portes.",
  ["plain.room.talentsTip"]="Choisis où tu veux arriver, et vois quel point placer ensuite.",["plain.room.setsTip"]="Compare des tenues entières et garde les tiennes.",["plain.sets.view.listTip"]="Des tenues entières contre celle que tu portes.",["plain.sets.wornHow"]="Toutes les tenues sont comparées à celle-ci, avec les mêmes poids.",
@@ -1149,20 +1295,19 @@ local T={
  ["plain.tour.answerText"]="Vert, tu gagnes. Rouge, tu perds. Gris, cette statistique ne compte pas pour ton rôle. Le petit « ? » dit d’où vient la réponse.",
  ["plain.tour.fight"]="Ton rôle",["plain.tour.fightText"]="Dis comment tu joues : DeltaSim regarde alors les bonnes statistiques. Sans choix de ta part, il suit tes talents.",
 }
-S.texts=T
--- A class without an engine hears other words wherever a sentence speaks of its fights: they start with "plain.".
-local plain=S.class and not S.class.engine
-function S.text(key,...)
- local s=plain and T["plain."..key] or T[key] or key
- if select("#",...)>0 then return string.format(s,...) end
- return s
-end
+S.language.add("fr","Français",T)
 -- "ta hache", "ton casque". id is the piece worn in that slot, nil when the slot is empty.
 function S.yours(slot,id)
- if not id then return T["yours.none"] end
+ local W=S.texts
+ if not id then return W["yours.none"] end
  local i=DeltaSimCatalog.items[id]
- if slot==16 or slot==17 then return T["yours."..tostring(i and i.wt)] or T["yours.weapon"] end
- if slot==18 and S.class and S.class.key=="PALADIN" then return T["yours.libram"] end
- if slot==18 and plain and i and i.ranged then return T[i.ranged==5 and "yours.wand" or i.ranged==6 and "yours.idol" or i.ranged==8 and "yours.totem" or "yours.18"] end
- return T["yours."..slot]
+ if slot==16 or slot==17 then return W["yours."..tostring(i and i.wt)] or W["yours.weapon"] end
+ if slot==18 and S.class and S.class.key=="PALADIN" then return W["yours.libram"] end
+ return slot==18 and W["yours.ranged"..tostring(i and i.ranged)] or W["yours."..slot]
+end
+-- "Mutilate · Pré-raid" for a Rogue, "Précision" for the others: how the data files name a build.
+function S.modelName(name)
+ local first,tier=name:match("^(.-) · (.+)$")
+ if first then return first.." · "..(S.texts["model."..tier] or tier) end
+ return S.texts["build."..name] or name
 end

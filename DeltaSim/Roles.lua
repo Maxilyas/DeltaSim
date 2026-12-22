@@ -11,13 +11,8 @@ local list=class and class.roles
 R.list=list
 if not list then return end
 local key=class.key
-class.name,class.unit=T("class."..key),T("points.unit")
-M.slotNames[18]=T("ranged."..key)
 DeltaSimPresets=class.builds
 local function capital(text) return (text:gsub("^%l",string.upper)) end
-local trees={}
-for j=1,3 do trees[j]=T("tree."..key.."."..j) end
-R.trees=trees
 
 -- ---- the numbers a role looks at. Three sides: what the role is there for, what keeps it alive, what refills it.
 local order={"dps","str","agi","ap","feral","heal","sp","arcane","fire","frost","holy","nature","shadow","int","cr","crit","sc","hr","hit","sh","er","exp",
@@ -29,7 +24,6 @@ for word in ("spi mp5 mana"):gmatch("%S+") do flows[word]=true end
 -- A wand shoots for its own damage: it is the weapon of these classes until they reach the last level.
 local wands={MAGE=true,WARLOCK=true,PRIEST=true}
 for _,role in ipairs(list) do
- role.name=T("role."..key.."."..role.key)
  -- side is what the role is for: "kill", "hold" or "heal". caster: neither its weapon nor its form strikes.
  role.caster=not role.main
  local count={sta=true,hp=true}
@@ -52,9 +46,15 @@ for _,role in ipairs(list) do
  role.ways=role.side=="hold" and {"hold","kill","mana","rest"} or role.side=="heal" and {"heal","kill","hold","mana","rest"} or {"kill","hold","mana","rest"}
  role.profiles={}
  for _,profile in ipairs(class.profiles) do
-  if profile.role==role.key then role.profiles[#role.profiles+1]=profile;profile.name=T("points."..key.."."..profile.key) end
+  if profile.role==role.key then role.profiles[#role.profiles+1]=profile end
  end
 end
+S.language.follow(function()
+ class.unit=T("points.unit")
+ M.slotNames[18]=T("ranged."..key)
+ for _,role in ipairs(list) do role.name=T("role."..key.."."..role.key) end
+ for _,profile in ipairs(class.profiles) do profile.name=T("points."..key.."."..profile.key) end
+end)
 function R.find(name) for _,role in ipairs(list) do if role.key==name then return role end end end
 -- Do the blows of this hand count? A bow only calls the enemy, and a caster's staff hits nothing.
 function R.blow(role,slot)
@@ -278,14 +278,14 @@ ep.labels=setmetatable({},{__index=function(_,word) return capital(S.texts["fact
 -- "+15 Force   ·   +33 pts"
 function R.line(q)
  local number=S.facts.number
- return number(q.diff,true).." "..T("fact."..q.key).."   ·   "..number(q.amount,true).." "..class.unit
+ return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..class.unit
 end
 -- What a comparison by points leaves aside: stamina for who kills, said rather than forgotten.
 function R.unweighed(before,after)
  local weights,out=R.weights().weights,{}
  for _,word in ipairs({"sta","hp","armorValue"}) do
   local d=(after.stats[word] or 0)-(before.stats[word] or 0)
-  if not weights[word] and math.abs(d)>.5 then out[#out+1]=string.format("%+.0f ",d)..T("fact."..word) end
+  if not weights[word] and math.abs(d)>.5 then out[#out+1]=S.count(string.format("%+.0f",d),T("fact."..word)) end
  end
  if #out>0 then return T("points.aside",table.concat(out,", ")) end
 end
@@ -308,5 +308,6 @@ function R.command(cmd,arg)
   say(T(S.ep and "points.on" or cmd=="stats" and "points.off" or #R.now.profiles==0 and "points.none" or "points.later"))
   return true
  end
+ if cmd=="debug" then say(T("role.now",R.now.name).."   "..C.TalentString(S.live.talents));return true end
  if fights[cmd] then say(T("role.noFight"));return true end
 end

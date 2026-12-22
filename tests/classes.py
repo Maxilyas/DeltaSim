@@ -149,7 +149,7 @@ def walk(token,level):
     name,roles,ranged=CLASSES[token]
     vm.execute('''
 begin()
-assert(S.class.name=="%s" and S.live.level==level and S.roles.now and not S.engine and not S.mana and DeltaSimProfiles.slotNames[18]=="%s")
+assert(S.text("class."..S.class.key)=="%s" and S.live.level==level and S.roles.now and not S.engine and not S.mana and DeltaSimProfiles.slotNames[18]=="%s")
 assert(#R.list==%d and #S.loot.bags>=(level<12 and 3 or 8),#S.loot.bags)
 '''%(name,ranged,len(roles)))
     for role in roles:
@@ -504,7 +504,7 @@ def talents():
         vm=session(token,27)
         vm.execute('''
 begin()
-local list=H.builds();assert(#list>=3 and #S.roles.trees==3)
+local list=H.builds();assert(#list>=3 and S.text("tree."..S.class.key..".3")~="tree."..S.class.key..".3")
 local seen={}
 for _,b in ipairs(list) do
  assert(not b.name:find("%.") and not seen[b.name] and DeltaSimProfiles.points(b.talents)==51,b.name.." "..DeltaSimProfiles.points(b.talents));seen[b.name]=true

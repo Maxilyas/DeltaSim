@@ -10,7 +10,7 @@ from time import time
 root=Path(__file__).resolve().parents[1]
 
 SUITES=['ui --audit','engine --class ROGUE','window','engine --class HUNTER','engine --class PALADIN','display','essential','dock','workshop','ideal','explain','goals','fight','leveling','progression','classes','quests','reminders',
- 'rolls','ingame','scenarios','combat_ui','combat_effects','use_order','hunter_melee','hunter_pets','paladin_vindicte','biomes','names','api','forge']
+ 'rolls','ingame','scenarios','combat_ui','combat_effects','use_order','hunter_melee','hunter_pets','paladin_vindicte','biomes','names','english','api','forge']
 # What is not in that list, and why.
 ASIDE={
  'check':'compares with the stored fights of WoWSims; tools/refresh.py runs it before the archive is made',

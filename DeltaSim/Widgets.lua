@@ -113,7 +113,7 @@ local function tooltip(b)
   worn:ClearLines()
   if pcall(worn.SetInventoryItem,worn,"player",b.slot) and worn:NumLines()>0 then
    worn:AddLine(" ")
-   worn:AddLine("Pièce portée   ·   "..DeltaSimProfiles.slotNames[b.slot],.40,.96,.90)
+   worn:AddLine(S.text("tip.worn",DeltaSimProfiles.slotNames[b.slot]),.40,.96,.90)
    worn:Show()
    placePair(b)
   else worn:Hide() end
@@ -310,7 +310,7 @@ local function widget(v,popup)
 end
 function S.updateProgress(p)
  for bar,width in pairs(live) do bar:SetWidth(math.max(1,width*p)) end
- if S.progressText then S.progressText:SetText(string.format(S.comparing and "Comparaison    %d %%" or "Calcul en cours    %d %%",math.floor(p*100))) end
+ if S.progressText then S.progressText:SetText(S.text(S.comparing and "progress.compare" or "progress.run",math.floor(p*100))) end
 end
 local function paint(recovering)
  S.progressText=nil;live={};counts={}

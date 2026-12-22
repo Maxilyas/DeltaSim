@@ -368,7 +368,7 @@ local function line(ui,row,x,y,w,full)
  local before={}
  if row.place then before[1]=M.slotNames[slot] end
  local price=row.enchant and I.cost(row.enchant)
- if price then before[#before+1]=T("slot.gold",(string.format(price<10 and "%.1f" or "%.0f",price):gsub("%.",","))) end
+ if price then before[#before+1]=T("slot.gold",S.comma(string.format(price<10 and "%.1f" or "%.0f",price))) end
  if text~="" then before[#before+1]=text end
  text=table.concat(before,"   ·   ")
  local color=row.info and not row.random and ui.qcolor[row.info.q] or F.ink
@@ -390,7 +390,7 @@ local function line(ui,row,x,y,w,full)
  if v and not on then tip=tip.."\n"..W.explain(v) end
  if row.enchant then
   local cost,lines=I.cost(row.enchant)
-  if cost then tip=tip.."\n"..T("slot.cost",(string.format("%.2f",cost):gsub("%.",","))).."\n"..lines end
+  if cost then tip=tip.."\n"..T("slot.cost",S.comma(string.format("%.2f",cost))).."\n"..lines end
  end
  if star then tip=tip..S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),slot,row.id) end
  tip=tip.."\n"..T(on and "slot.same" or "slot.try")

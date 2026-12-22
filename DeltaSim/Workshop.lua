@@ -117,14 +117,14 @@ function W.changes()
 end
 
 -- ---- one line of a list: a picture, a name, what it brings. Shared by the rooms.
-local function whole(v) return (string.format(math.abs(v)<9.95 and "%+.1f" or "%+.0f",v):gsub("%.",",")) end
+local function whole(v) return S.comma(string.format(math.abs(v)<9.95 and "%+.1f" or "%+.0f",v)) end
 W.number=whole
 W.LINE=46
 -- What a value says in a tooltip: the number, its margin, the fights behind it, and its limits.
 function W.explain(v)
  if not v or v.same then return "" end
  local text=whole(v.delta).." "..S.unit
- if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",(string.format("%.1f",v.margin):gsub("%.",","))) end
+ if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",S.comma(string.format("%.1f",v.margin))) end
  if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
  local why=S.verdict.because(v)
  return text..(why and "\n"..why or "")..(v.note and "\n"..v.note or "")

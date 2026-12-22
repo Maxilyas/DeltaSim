@@ -37,7 +37,7 @@ Depuis la racine du projet, avec Python et les dépendances `lupa` et `Pillow`.
 ```sh
 python tools/suites.py                             # toutes les suites, sur les fichiers de travail
 python tools/suites.py dock rolls                  # seulement celles-ci
-python tools/suites.py --zip DeltaSim-0.24.0.zip   # sur une archive, comme tools/package.py
+python tools/suites.py --zip DeltaSim-0.25.0.zip   # sur une archive, comme tools/package.py
 ```
 
 - `tests/engine.py --class ROGUE` (ou `HUNTER`, `PALADIN`) contrôle le moteur : qualité et indépendance des suites de tirages, empreintes de `tests/engine_prints.json`, reprise d’une série, fausses annonces, vitesse et mémoire. `--plain` compare 500 profils tirés au sort à la version simple du moteur, au dernier chiffre. Il lui faut l’historique Git. `--margins` imprime les marges selon le nombre de combats. Les profils sont dans `tests/engine_cases.lua`. Voir [docs/MOTEUR.md](../docs/MOTEUR.md).
@@ -68,6 +68,7 @@ Le même dessin sert de contrôle sans rien peindre (`dry`) : chaque texte tient
 - `tests/window.py` couvre la fenêtre entière. `commands` joue chaque mot de la ligne d’aide et ceux des anciennes versions. `stream` ouvre 420 fois une page, une salle, un sac ou une infobulle au hasard, avec des jets et des combats en jeu, et refait chaque nombre avec le moteur seul : deux calculs ne partagent jamais une série de tirages. `pages` dessine toutes les vues, en calcul puis terminées, pour les trois classes, en DPS et en points, du niveau 1 au niveau 60, libre ou accrochée, avec des noms plus longs que ceux du jeu.
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`, et joue les fichiers `.lua` décrits plus bas. L’option `--audit` parcourt aussi le catalogue et les règles d’objets, puis reprend une sauvegarde en cours de calcul.
 - `tests/display.py` couvre les connexions : première installation, sauvegardes des versions 0.18.2 et 0.23.1, deux personnages, un changement pendant un calcul, la navigation.
+- `python tests/english.py` couvre la version anglaise. `keys` compare les clés, les formats et les notes des données ; `choice` la langue du client, le choix enregistré et une sauvegarde qui passe d’une langue à l’autre ; `commands` les mots français et anglais des commandes. Puis `tests/walk.lua` ouvre toutes les vues des trois classes aux niveaux 1, 12, 27, 45, 57 et 60 : aucun mot français, aucun texte hors de sa boîte, aucune phrase coupée. `python tests/english.py walk HUNTER 60 DPS workshop --draw=talents,trade` refait une seule marche et dessine ces vues dans `apercus/`. Le client simulé est français (`mockLocale` dans `mock.lua` en choisit un autre) : les autres suites attendent du français.
 - `tests/essential.py` couvre la page Équipement, la visite guidée et le petit écran, `tests/goals.py` les objectifs, `tests/fight.py` la page Combat, `tests/workshop.py` et `tests/ideal.py` l’Atelier, `tests/dock.py` la fenêtre accrochée à celle du personnage, `tests/explain.py` les explications, `tests/names.py` les noms demandés au client et `tests/api.py` ce que les autres addons peuvent lire.
 
 ### Les scénarios de `tests/ui.py`
