@@ -142,6 +142,33 @@ function X.import(text)
  return out
 end
 
+-- ---- an outfit in short, "1=19984/1508,2=15411//12": place, piece, enchant, suffix. Two outfits are the same one
+-- when these lines are, and one of them fits in the saved file (History.lua).
+function X.pack(o)
+ local list={}
+ for _,slot in ipairs(M.slots) do
+  local id,ench,suffix=o.gear[slot],(o.ench or {})[slot],(o.suffix or {})[slot]
+  if id then list[#list+1]=slot.."="..id..((ench or suffix) and "/"..(ench or "") or "")..(suffix and "/"..suffix or "") end
+ end
+ return table.concat(list,",")
+end
+function X.unpack(text)
+ local o={gear={},ench={},suffix={}}
+ for slot,id,rest in tostring(text):gmatch("(%d+)=(%d+)([^,]*)") do
+  local ench,suffix=rest:match("^/(%d*)/?(%d*)$")
+  slot=tonumber(slot)
+  o.gear[slot],o.ench[slot],o.suffix[slot]=tonumber(id),tonumber(ench or ""),tonumber(suffix or "")
+ end
+ return o
+end
+-- The same with the talents and the way of playing: what a number was measured on.
+function X.sign(o)
+ local play={}
+ for k,v in pairs(o.options or {}) do play[#play+1]=k.."="..tostring(v) end
+ table.sort(play)
+ return X.pack(o).."|"..(o.talents and C.TalentString(o.talents) or "").."|"..table.concat(play,",")
+end
+
 -- ---- weights for Pawn, in the names it knows. Rates are per percent, as its tooltip lines read.
 local pawn={["Puissance d'attaque"]="Ap",["PA à distance"]="Rap",["Agilité"]="Agility",["Force"]="Strength",["Critique"]="CritRating",["Toucher"]="HitRating",
  ["Expertise"]="ExpertiseRating",["Hâte"]="HasteRating",["Puissance des sorts"]="SpellDamage"}

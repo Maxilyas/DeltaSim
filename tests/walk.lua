@@ -166,9 +166,34 @@ local function goals()
  local place=S.essentialModel().map.places[1]
  if place then S.goals.follow(place.key);main("goals followed");small("goals");S.goals.follow(place.key) end
 end
+-- The way of the character: the first point, then steps of every kind, each one chosen.
+local function way(level)
+ local E,H,X,M=S.essential,S.history,S.exchange,DeltaSimProfiles
+ function GetAverageItemLevel() return level+2,level+1,level+1 end
+ S.read();if not H.kind() then return end
+ E.navigate(3);main("fight and way");E.face("past");main("way of one");settle();main("way of one settled")
+ local function pack(changes) local o={gear=M.copy(S.live.gear),ench=M.copy(S.live.ench),suffix=M.copy(S.live.suffix)};for slot,id in pairs(changes) do o.gear[slot]=id or nil;o.ench[slot],o.suffix[slot]=nil,nil end;return X.pack(o) end
+ local all={[1]=false,[2]=false,[3]=false,[7]=false,[8]=false,[9]=false}
+ local steps={{},{[10]=false},{[16]=999999},{[10]=false},all,{[5]=999998}}
+ S.state.levels,S.state.history={},{}
+ for j,changes in ipairs(steps) do
+  S.state.levels[10+j]={i=9+j%4,o=pack(changes)}
+  if level==60 then S.state.history[j]={at=j*86400*40,o=pack(changes),t=j==4 and DeltaSimPresets[S.class.key=="ROGUE" and 1 or 2].code or nil} end
+ end
+ local calendar=date
+ function date(_,at) local n=math.floor((at or 0)/86400);return {year=1970,month=math.floor(n/30)%12+1,day=n%30+1} end
+ main("way waiting");settle();main("way")
+ local function each(name) local n=0;for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and c.h>250 then n=n+1;c.fn();main(name.." "..n) end end end
+ each("way step")
+ if level==60 then H.before=true;main("way before 60");each("way level");H.before=nil end
+ S.state.levels,S.state.history,H.key=nil,nil,nil
+ date=calendar
+ E.face()
+end
 local function combat(level)
  local E=S.essential
  E.navigate(3);main("fight waiting");settle();main("fight")
+ way(level)
  if level==60 and not S.ep then
   S.simulate(true,true,true);settle();main("fight weights")
   for _,c in ipairs(S.essentialModel().contexts or {}) do c.run();settle();main("fight "..c.label) end
@@ -179,6 +204,7 @@ local function combat(level)
   R.dps,R.seconds="432,5","95";R.manual();main("real manual")
   S.state.reviews[1].spells={[0]=9000,[11294]=12000,[13750]=100};R.compare();settle();main("real compared")
   S.state.reviews[1].model=300;main("real above")
+  local r=S.state.reviews[1];lines("real sentences",{S.share.fight(r),S.share.fight({dps=1402,duration=94,label="Onyxia",boss=true}),S.share.fight({dps=402,duration=94,label="?"})})
   S.state.reviews[1].warn=nil;S.state.reviews[1].source="x";main("real check")
   R.import(true);main("real import");R.confirm=true;main("real sure");R.confirm=nil
   S.state.reviews[1].duration=2000;R.compare();main("real too long")
@@ -272,6 +298,20 @@ local function workshop(level)
   R.keep();main("sets kept");R.models=true;main("sets models waiting");settle();main("sets models")
   for _,row in ipairs(R.shown) do R.key=row.key;main("sets "..row.key) end
   R.sure=R.key;main("sets sure");R.sure=nil;R.models=false
+  -- The outfit of another player, and every reason why it cannot be read.
+  local view,who=S.inspect.view,{unit="target",guid="Player-1-0002",name="Kaelis",class=S.text("class."..S.class.key),level=60}
+  for _,why in ipairs({"none","self","class","enemy","hidden","open","far","refused","slow","reading","silent","gone","empty","again","ready"}) do
+   S.inspect.view=function() return why~="none" and why~="hidden" and who or nil,why~="ready" and why or nil,why=="far" or why=="again" or why=="ready" end
+   main("strip "..why)
+  end
+  S.inspect.view=view
+  local twin=DeltaSimPresets[1]
+  local o={name="Kaelis",guid=who.guid,gear=DeltaSimProfiles.copy(twin.gear),ench=DeltaSimProfiles.copy(twin.ench),suffix={},miss={[1]=true},read=16,bare=1}
+  o.gear[1]=nil;S.inspect.seen={o};R.meet(o);main("other waiting");settle();main("other");R.line=6;main("other further");R.line=1
+  lines("outfit sentences",{S.share.outfit(R.picked) or "",S.share.outfit({name="x",outfit={},shown={gear={}},parts={},talents=true,value={n=200,delta=2,margin=5}}) or "",S.share.outfit({trial=true,name="x",outfit={},shown={gear={}},parts={},value={n=200,delta=20,margin=5,note="?"}}) or ""})
+  local n=#S.state.saved
+  R.adopt(R.picked);main("other kept");settle();lines("kept",{S.share.outfit(R.picked) or ""})
+  if #S.state.saved>n then table.remove(S.state.saved,1) end;R.key,R.stamp=nil,(R.stamp or 0)+1
   R.view="trade";main("trade")
   local text=S.exchange.export(S.sheet)
   for j,typed in ipairs({text,"nonsense",'{"class":"mage","gear":{"items":[{"id":1}]}}','{"gear":{"items":[{"id":1}]}}'}) do
@@ -450,6 +490,7 @@ local function answers()
      local env={method=S.ep and "score" or "simulation",unit=S.unit,context=S.context.current(),profile=S.ep and S.ep.profile().name or nil}
      local v=V.item(fake,r,env)
      v.favorite=q[1]==38 or nil
+     t[#t+1]=S.share.piece(v.rows[1],item) or ""
      for _,line in ipairs(V.lines(fake,v,true)) do t[#t+1]=line end
      for _,line in ipairs(V.lines(fake,v,false,true)) do t[#t+1]=line end
      t[#t+1]=V.origin(v.rows[1]);t[#t+1]=(S.insights.summary(r,row) or "");for _,line in ipairs(S.insights.detailLines(r,row)) do t[#t+1]=line end

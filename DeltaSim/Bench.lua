@@ -61,20 +61,30 @@ local function score(row)
  if not ref then row.error=p;return end
  finish(row,{n=0,delta=p.score-ref.score,base=ref.score,dps=p.score,note=S.ep.note and S.ep.note(ref,p)})
 end
--- id names the list. The rows of the same list on the same sheet keep their numbers.
-function B.show(id,rows)
+-- id names the list. The rows of the same list on the same sheet keep their numbers. ground: what these numbers
+-- depend on, when it is less than the whole sheet (History.lua).
+function B.show(id,rows,ground)
  B.close()
  if not S.seed and not S.ep then S.seed=math.floor(time()%100000)+1 end
  B.id,B.rows,B.version,B.seen,B.error=id,rows,S.version,{},nil
  B.base=M.copy(S.sheet)
  B.ref=M.build(B.base,DeltaSimDB)
- B.memory=memory(B.base)
+ B.memory=memory(ground or B.base)
  B.blocked=S.live.level~=60 and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
  for _,row in ipairs(rows) do row.value=not row.fixed and B.memory.values[row.key] or row.fixed or nil end
  if S.ep and not B.blocked then for _,row in ipairs(rows) do if not row.value then score(row) end end end
  B.count()
 end
 function B.current(id) return B.id==id and B.version==S.version end
+-- More questions for the list on screen: what stands behind the line that the player chose.
+function B.join(rows)
+ for _,row in ipairs(rows) do
+  row.value=B.memory.values[row.key]
+  if S.ep and not B.blocked and not row.value then score(row) end
+  B.rows[#B.rows+1]=row
+ end
+ B.count()
+end
 function B.count()
  local done,total=0,0
  for j,row in ipairs(B.rows) do
@@ -97,6 +107,8 @@ end
 -- ---- fights
 local function run(jobs,n)
  while S.auto and S.auto.focused() do B.yielded=true;coroutine.yield() end
+ -- A tooltip that closed leaves its series in the middle of a fight. It is lost: the next fight has other luck.
+ if B.yielded then S.auto.preempt() end
  B.yielded,B.holding=nil,true
  local advance=S.makeSeries(jobs,n)
  local res
@@ -128,6 +140,8 @@ local function todo()
   if open(row,B.first) then return row,B.first end
  end
  for _,row in ipairs(B.seen) do if open(row,B.firm) then return row,B.firm end end
+ -- wanted: the lines whose numbers the player came for get the margin of a settled one.
+ for _,row in ipairs(B.seen) do if row.wanted and open(row,B.last) then return row,B.last end end
  local best={}
  for _,row in ipairs(B.rows) do if row.value and not row.fixed and not row.error then best[#best+1]=row end end
  table.sort(best,function(a,b)

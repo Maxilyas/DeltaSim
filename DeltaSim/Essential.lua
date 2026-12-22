@@ -14,17 +14,25 @@ local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.
 function E.enter(page,slot)
  -- Whoever changes the page, the work of the one that is left stops with it.
  if E.page==3 and page~=3 and S.fight then S.fight.close() end
+ if E.past then E.past=nil;S.bench.close() end
  if E.page==5 and page~=5 then S.workshop.leave() end
  E.page,E.slot,E.choice=page,slot,nil
 end
 function E.navigate(page)
- if page==E.page and not E.slot and not E.all then return end
+ if page==E.page and not E.slot and not E.all and not E.real and not E.past then return end
  S.planner.stop();S.message=nil
  E.enter(page);E.first,E.all,E.real=1,nil,nil
  if page==1 then L.scanBags()
  elseif page==3 and S.fight then S.fight.open()
  elseif page==4 then E.settings=E.settings or 1
  elseif page==5 then S.workshop.enter() end
+end
+-- Page 3 has three faces: the simulated fights, "real" ones, and what the outfits of the "past" were worth. The last one
+-- measures on the bench: the worker of the first one stops meanwhile.
+function E.face(name)
+ E.real,E.past=name=="real" or nil,name=="past" or nil
+ S.history.before=nil
+ if E.past then S.fight.close() else S.bench.close();S.fight.open() end
 end
 -- A click on the character: everything that can take this place. A second click goes back.
 function E.pickSlot(slot,key)
@@ -723,13 +731,19 @@ function E.model()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)
  elseif v.page==3 then
   local both=not S.ep and v.level==60
-  if E.real and both then
+  -- The way of the character has its own page, at every level where it has one (History.lua).
+  local way=S.history.kind()
+  if E.past and way then
+   v.past=true;v.title,v.sub=T("history.title"),S.history.sub()
+   v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
+  elseif E.real and both then
    v.real=true;v.title,v.sub=T("real.view.real"),T("real.view.realTip")
-   v.back={label=T("real.view.sim"),run=function() E.real=nil end}
+   v.back={label=T("real.view.sim"),run=function() E.face() end}
   else
    v.fight=S.fight.model()
    v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
-   if both then v.back={label=T("real.view.real"),run=function() E.real=true end} end
+   if both then v.back={label=T("real.view.real"),run=function() E.face("real") end} end
+   if way then v.more={label=T("history.title"),tip=S.history.sub(),run=function() E.face("past") end} end
   end
  elseif v.page==5 then S.workshop.model(v)
  else settings(v) end

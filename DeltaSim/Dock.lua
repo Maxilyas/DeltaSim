@@ -269,26 +269,34 @@ function watch(on)
  if eye then eye.wait=0;eye:SetScript("OnUpdate",on and tick or nil) end
 end
 
--- ---- our button, in the column of the side tabs, under the last one
+-- ---- our button, in the column of the side tabs, under the last one. The inspect window of the game has the same
+-- column (Inspect.lua): the button looks the same there, and stands at the same place.
+function K.face(b)
+ b:SetSize(40,40);b:RegisterForClicks("LeftButtonUp")
+ piece(b,"button_dark",0,40,40)
+ local z=b:CreateTexture(nil,"ARTWORK",nil,1)
+ z:SetTexture(ART.."mark.tga");z:SetVertexColor(1,.82,.10);z:SetSize(24,24);z:SetPoint("CENTER",b,"CENTER",0,1)
+end
+-- low: how far down its window, when it shows no tab.
+function K.foot(b,window,low)
+ local column=window.ModeTabs
+ local last=column
+ for _,tab in ipairs(column and column.Tabs or {}) do if tab:IsShown() then last=tab end end
+ b:ClearAllPoints()
+ if column and column:IsShown() then b:SetPoint("TOPLEFT",last,"BOTTOMLEFT",9,-6)
+ else b:SetPoint("TOPLEFT",window,"TOPRIGHT",9,-low) end
+end
 local function sign()
  local c=CharacterFrame
  if not badge then
   if combat() or not S.supported() then return end
   local b=S.area(c)
   badge=b
-  b:SetSize(40,40);b:RegisterForClicks("LeftButtonUp")
-  piece(b,"button_dark",0,40,40)
-  local z=b:CreateTexture(nil,"ARTWORK",nil,1)
-  z:SetTexture(ART.."mark.tga");z:SetVertexColor(1,.82,.10);z:SetSize(24,24);z:SetPoint("CENTER",b,"CENTER",0,1)
+  K.face(b)
   b.tip=T("dock.name")
   b.action=function() SlashCmdList.DELTASIM("") end
  end
- local column=c.ModeTabs
- local last=column
- for _,tab in ipairs(column and column.Tabs or {}) do if tab:IsShown() then last=tab end end
- badge:ClearAllPoints()
- if column and column:IsShown() then badge:SetPoint("TOPLEFT",last,"BOTTOMLEFT",9,-6)
- else badge:SetPoint("TOPLEFT",c,"TOPRIGHT",9,-420) end
+ K.foot(badge,c,420)
 end
 local function shown()
  local ok,err=pcall(sign)

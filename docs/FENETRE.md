@@ -10,7 +10,7 @@ Refaite en 0.24.0. Une seule fenêtre remplace la fenêtre principale du [Sanctu
 | --- | --- | --- |
 | Équipement | Qu’est-ce que je possède de mieux ? Et pour un emplacement, qu’est-ce qui existe ? | `Essential.lua` |
 | Objectifs | Où trouver mieux, du plus facile au plus dur ? | `Goals.lua`, [règles](OBJECTIFS.md) |
-| Combat | D’où viennent mes dégâts ? Que vaut chaque statistique ? | `Fight.lua`, `Review.lua` |
+| Combat | D’où viennent mes dégâts ? Que vaut chaque statistique ? Ai-je progressé ? | `Fight.lua`, `Review.lua`, `History.lua` |
 | Atelier | Et si je changeais ceci ? | `Workshop.lua`, [les cinq salles](ATELIER.md) |
 | Réglages | Quand et comment être prévenu ? | `Essential.lua` |
 
@@ -27,6 +27,36 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 - **Un signe par sorte de réserve.** `V.badge` choisit entre « = » (trop proche ou pareil), « ± » (compromis) et « ? » (un effet n’est pas compté). Le même dessin sert dans la fenêtre, sur les emplacements du jeu et dans les sacs.
 - **Les noms sont ceux du jeu.** `Names.lua` demande au client les objets, les quêtes, les créatures et les factions affichés, et redessine quand ils arrivent. Une créature inconnue du serveur garde son nom anglais après trois lectures.
 
+## Partager une réponse
+
+`Share.lua` écrit une phrase courte dans la ligne de discussion du joueur, qui l’envoie ou non. **L’addon n’envoie jamais rien lui-même.**
+
+~~~text
+[Hache du tonnerre] au lieu de [Lame du loup] : +31 DPS pour moi en raid, à 4 près. (DeltaSim)
+La tenue de Kaelis : +84 DPS pour moi en donjon, à 6 près. Surtout [Hache du tonnerre] (+31) et [Cape du faucon] (+19). (DeltaSim)
+[Gants du givre] au lieu de [Gants des ombres], au niveau 27 : +8 Force, +2 Endurance, +41 armure, -5 Intelligence. (DeltaSim)
+Le chef de guerre : 402 DPS en 94 s. C’est 55 % de ce que la simulation attend de ma tenue. (DeltaSim)
+~~~
+
+- **Où.** Un petit bouton « Partager » : à côté du « ? » d’une réponse, sur la ligne du titre d’une tenue et d’un vrai combat. **Maj + clic** sur le nombre fait la même chose, et son infobulle le dit. Rien sans réponse : ni pendant un calcul, ni pour une pièce d’un niveau trop haut.
+- **Les mots suivent le verdict.** Dans la marge : « trop proche pour trancher ». Un effet non compté est dit. L’arrondi ne fait jamais entrer un écart net dans sa marge. Avant le niveau 60 : les statistiques qui changent, jamais un DPS. La phrase est dans la langue de la fenêtre.
+- **Les liens sont ceux du client**, tels quels : le serveur refuse les autres. Sans lien, le nom seul. Aucune couleur ni code ailleurs, une seule ligne, et 255 octets visibles au plus, la limite de la ligne du jeu.
+- **Comment.** Une ligne déjà ouverte reçoit la phrase là où le joueur écrit, sinon `ChatFrameUtil.OpenChat` l’ouvre. C’est le chemin que le jeu prend pour ses propres liens (`Blizzard_ChatFrameBase/Shared/ChatFrameUtil.lua`, lignes 448, 511 et 612). L’envoi ne part que de la touche Entrée (`Shared/ChatFrameEditBox.lua`, lignes 426 et 451).
+
+## Ma progression
+
+![Ce que chaque changement de tenue a apporté](media/progression.jpg)
+
+La troisième vue de la page Combat. Une marche par tenue portée : le total à gauche, le gain au-dessus, ce qui a changé au survol et en dessous après un clic.
+
+**La sauvegarde ne garde aucun DPS**, seulement ce qui était porté et quand (`state.history`). Un nombre d’hier ne se compare à celui d’aujourd’hui que si le calcul, la préparation et le combat sont les mêmes. Les anciennes tenues combattent donc à nouveau, à l’ouverture de la vue, avec les règles du jour, la préparation du jour et le combat choisi en bas. Une nouvelle version du calcul (`comparisonVersion`), un réglage ou une potion ne passent jamais pour un progrès. Solo, donjon et raid ont chacun leur courbe à partir de la même liste.
+
+- **Un point** quand le total d’une tenue nouvelle est terminé, un par heure au plus, vingt-quatre en tout. La première tenue reste, puis les plus récentes. Une tenue déjà notée ne l’est pas deux fois : changer d’avis entre deux tenues n’est pas un chemin. La tenue portée ferme toujours la courbe, notée ou non.
+- **Chaque marche** est mesurée contre la précédente, et le chemin entier contre la première tenue, sur les mêmes combats : les marches s’additionnent exactement. Une marche dans sa marge n’a pas d’étiquette et se dit « trop proche ».
+- **Une pièce sans données** ne compte pas : la dernière connue combat à sa place, et la suivante se mesure contre elle. Une tenue que les règles du jour refusent est laissée de côté.
+- **L’échelle** ne descend jamais sous 6 % du total : une différence de deux DPS n’a pas l’air d’un bond.
+- **Avant le niveau 60** il n’existe aucun DPS. La même vue montre, niveau après niveau, le niveau moyen des pièces que le jeu écrit sur la fiche de personnage (`Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua`, lignes 78 et 1378 à 1404), et les pièces arrivées à ce niveau (`state.levels`). C’est un repère, pas une réponse : ses écarts restent blancs, et la page l’écrit. Au niveau 60, un bouton permet d’y revenir.
+
 ## Dessiner une page
 
 `S.essentialModel()` prépare une table, sans rien calculer. `S.essentialView(ui,v)` la dessine. `S.compose` transforme les commandes en une liste, que `Widgets.lua` pose sur des cadres réutilisés. Une page qui échoue laisse le cadre et ses onglets : on peut toujours en sortir.
@@ -38,7 +68,8 @@ La fenêtre s’accroche à celle du personnage (`Dock.lua`). Les emplacements d
 | `items`, `selected`, `advice`, `hint` | Page 1 : la liste, la pièce montrée, ou ce qui la remplace quand il n’y en a pas |
 | `chart` | Page 1, un emplacement : l’effort en abscisse, le gain en ordonnée |
 | `map` | Page 2 : lieux, lieu choisi, tenue visée |
-| `fight`, `real` | Page 3 : simulation ou vrais combats |
+| `fight`, `real`, `past` | Page 3 : simulation, vrais combats ou progression. `E.face` passe de l’une à l’autre et arrête le travail de celle qui s’en va |
+| `back`, `more` | Les boutons de part et d’autre du titre |
 | `settings` | Page 4 : `switch`, `choice` ou `note`, une par ligne |
 | `marks[slot]` | Ce que montre chaque emplacement du personnage, et l’effet d’un clic |
 | `value`, `gain`, `contexts` | La barre du bas : total, écart avec la vraie tenue, combat choisi |
@@ -101,9 +132,14 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 - `tests/display.py`, `tests/progression.py` : navigation, réglages, anciennes sauvegardes, niveaux 1 à 60.
 - `tests/dock.py` : accrochage, refus, combat, touches, retour à la fenêtre libre.
 - `tests/explain.py`, `tests/names.py`, `tests/api.py` : explications, noms du client, table publique.
+- `tests/social.py` : la tenue d’un autre joueur, les phrases pour la discussion, la progression et ses sauvegardes.
 - `tests/english.py` : clés et formats des deux langues, choix de la langue, commandes, et une marche dans toutes les vues en anglais, sans mot français ni texte qui déborde.
 - `tests/forge.py` : textures lisibles par le client, plan sans chevauchement, découpes exactes.
 
 ## À confirmer en jeu
 
 L’ordre des couches avec les sacs ouverts, Échap et les touches quand la fenêtre est accrochée, le clic droit sur un emplacement marqué, les noms demandés au client, et le confort à 115 et 130 %.
+
+Pour la discussion : la phrase avec une ligne ouverte et fermée, l’envoi en groupe, en guilde et en instance, puis une commande comme `/cible` juste après, puisqu’un addon a ouvert la ligne.
+
+Pour l’inspection : la place du bouton sous les onglets de la fenêtre du jeu, un joueur de l’autre faction, une pièce que le client n’a jamais vue, et la lecture pendant qu’un autre addon inspecte aussi.

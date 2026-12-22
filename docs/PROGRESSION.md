@@ -50,6 +50,10 @@ Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50
 - **Silence** si la pièce ou la pièce portée au même endroit est absente du catalogue du niveau 60, si les armes portées ne permettent pas les talents choisis, si un effet n’est pas simulé, ou en mode EP. Une autre pièce portée inconnue au niveau 60 ne compte d’aucun côté, et l’infobulle le dit.
 - **Les calculs** passent après les réponses du jour, l’objet survolé d’abord, puis la récompense de quête affichée, puis les sacs. Ils s’arrêtent en combat. Un niveau de plus ou une reconnexion ne les refait pas.
 
+## Le niveau des pièces, niveau après niveau
+
+Page Combat, **Ma progression**. Il n’existe aucun DPS avant le niveau 60 : la vue montre le niveau moyen des pièces portées, celui que le jeu écrit sur la fiche de personnage à partir du niveau 10, et les pièces arrivées à chaque niveau. C’est un repère et la page le dit : une pièce d’un niveau plus bas peut mieux convenir. Le nombre vient du client (`GetAverageItemLevel`), il est relu à chaque changement. [La même vue au niveau 60](FENETRE.md#ma-progression) suit le DPS.
+
 ## Pour tuer, pour tenir
 
 Un compromis s’écrit sur deux lignes, avec les signes de chaque écart. Si tous les écarts de dégâts vont dans un sens et tous ceux d’Endurance, de points de vie et d’armure dans l’autre, il porte son nom : « Mieux pour tuer, moins bien pour tenir ». Sinon il reste « Compromis ». Aucun poids n’est ajouté.

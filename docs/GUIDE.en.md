@@ -48,6 +48,8 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 - **At least** means that one effect of the item is not counted: the real gain can only be larger.
 - The small **?** explains where the number comes from: how many fights, which ones, which margin, and how far DeltaSim is from WoWSims.
 
+**Share.** The small button beside the “?” writes the answer in your chat line, with the link of the item: “… instead of …: +31 DPS for me in a raid, give or take 4”. You send it with Enter, or clear it. DeltaSim never sends anything by itself. **Shift-click** on the number does the same. An outfit of the Workshop and a real fight can be shared too.
+
 **Same enchant on both.** The item on trial gets the enchant of the one you wear, or none if yours has none.
 
 ## Before level 60
@@ -59,6 +61,8 @@ DeltaSim compares the stats of both items and gives no DPS: the reference behind
 - An item with higher or equal numbers on every useful stat is better. Otherwise it is a trade-off, sorted into **To kill** and **To survive**.
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
+
+On the Combat page, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 
 In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them.
 
@@ -88,6 +92,10 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. **My real fights** compares what you do in the game with what your gear allows.
 
+![What each change of outfit brought](media/en/progression.jpg)
+
+**My progress** tells your way since level 60: one step for each outfit you wore, and what each of them brought you. Hover a step to read it, click it to see the items. Your old outfits fight again, with the same calculation, the same preparation and the fight chosen at the bottom: only your gear makes the line go up. DeltaSim notes an outfit once its total is calculated, one per hour at most.
+
 ### Workshop
 
 ![The Workshop](media/en/atelier-pieces.jpg)
@@ -100,13 +108,17 @@ Put anything you want on your trial character. Every line shows what it brings b
 | **Talents** | The three trees, with the value of each talent. **My best talents** says which points to move for your outfit and your fight. The known builds, or a WoWSims code |
 | **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
 | **Target** | The length, the level, the armor, the number of targets, the place, and how you play. **Tune the way I play** finds the habits that bring the most |
-| **Outfits** | Compare whole outfits, find the best one, then the talents that suit it, import and export |
+| **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, then the talents that suit it, import and export |
 
 **Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
 
 **Before you look for your best talents**, choose your fight: a talent marked “=” brings nothing in this one, but it may help you elsewhere. Click it to keep it. The answer names the points you lose. **Keep the utility**, when there is still a gain, loses none.
 
 ![The points to move, and what they bring](media/en/meilleurs-talents.jpg)
+
+![What the outfit of another player would do on you](media/en/tenue-d-un-autre.jpg)
+
+**The outfit of another player.** Target a player of your class, next to you, and click **Read outfit** in the **Outfits** room. You see what it would do on you, with your talents, then what each item would change. Click an item to try it alone. **Keep** saves the outfit, otherwise it is forgotten when you leave the game. The inspect window of the game has a small DeltaSim button too. The other player receives nothing.
 
 ### Settings
 
@@ -146,6 +158,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | --- | --- |
 | `/dsim` | Open or close the window |
 | `/dsim goals`, `fight`, `workshop`, `talents`, `buffs`, `target`, `outfit`, `settings` | Go straight to a page or a room |
+| `/dsim review`, `progress` | Your real fights, your way |
 | `/dsim bags`, `bank`, `loot` | Open the matching list |
 | `/dsim loot` followed by a link | Compare an item you do not own |
 | `/dsim verdict` followed by a link | Write the whole comparison in your chat, for you alone |
