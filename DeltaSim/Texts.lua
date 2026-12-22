@@ -32,7 +32,7 @@ local T={
  ["context.restored"]="Tes réglages de combat sont rétablis.",
  ["context.noCustom"]="Aucun réglage personnalisé à rétablir.",
  ["context.unknown"]="Contexte inconnu.",
- ["context.usage"]="/dsim contexte solo|donjon|raid|perso",
+ ["context.usage"]="/dsim contexte solo||donjon||raid||perso",
  ["context.score"]="Le score compare les statistiques. Aucun combat n’est simulé.",
  ["context.blockedTip"]="La référence de calcul ne couvre que le niveau 60. Avant, DeltaSim compare les statistiques des pièces sans inventer de DPS.",
 

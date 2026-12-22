@@ -519,7 +519,7 @@ SlashCmdList.DELTASIM=function(msg)
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return
  end
  if cmd=="auto" then
-  if arg~="" and arg~="on" and arg~="off" then say("/dsim auto [on|off]");return end
+  if arg~="" and arg~="on" and arg~="off" then say("/dsim auto [on||off]");return end
   RS.auto.set(arg=="on" or (arg=="" and not DeltaSimDB.lootAuto))
   say(DeltaSimDB.lootAuto and "Comparaison automatique activée." or "Comparaison automatique désactivée.")
   return
@@ -550,7 +550,7 @@ SlashCmdList.DELTASIM=function(msg)
  elseif cmd=="poison" then
   local h,code=arg:match("^(%a+)%s+(%w+)$")
   local k=h=="mh" and "poisonMH" or "poisonOH"
-  if h~="mh" and h~="oh" then say("/dsim poison mh|oh ip6|dp4|tx1|auto");return end
+  if h~="mh" and h~="oh" then say("/dsim poison mh||oh ip6||dp4||tx1||auto");return end
   local kind,n=code:match("^(%a+)(%d)$");n=tonumber(n)
   if code=="auto" then RS.state[k]=nil
   elseif n and n>=1 and (kind=="ip" and n<=6 or kind=="dp" and n<=5 or kind=="tx" and n==1) then RS.state[k]={kind=kind:upper(),rank=n}
@@ -569,5 +569,5 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
- else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo|donjon|raid|perso], verdict <lien>, butin [lien], banque, quetes [on|off], oublis [on|off|tout], auto [on|off], run, fresh, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
+ else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug");return end
 end
