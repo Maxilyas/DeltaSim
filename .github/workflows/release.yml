@@ -103,7 +103,7 @@ jobs:
           git init -q .ref/forever
           cd .ref/forever
           git remote add origin https://github.com/wowsims/forever.git
-          git sparse-checkout set --no-cone '/assets/database/*.json' /ui/specs/ /ui/sim/player/classes/capabilities_auto_gen.ts /sim/core/base_stats.go /sim/core/spelldata/spells_auto_gen.go
+          git sparse-checkout set --no-cone '/assets/database/*.json' /ui/specs/ /ui/sim/player/classes/capabilities_auto_gen.ts /ui/sim/talents/trees/ /sim/core/base_stats.go /sim/core/dbcenums/ /sim/core/spelldata/spells_auto_gen.go
           git fetch -q --depth 1 --filter=blob:none origin "$sha"
           git -c advice.detachedHead=false checkout -q FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$sha"
