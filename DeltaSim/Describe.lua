@@ -122,3 +122,51 @@ for _,q in ipairs({{"IP",6},{"DP",5},{"DP",4},{"IP",5},{"IP",4},{"IP",3},{"IP",2
  local one=W.poison({kind=q[1],rank=q[2]})
  W.poisons[#W.poisons+1]={kind=q[1],rank=q[2],id=one.id,name=one.name}
 end
+-- Raid and camp buffs: their names, what they do when no number says it, and a spell for the icon.
+W.buffs={
+ {"markOfTheWild","Marque du fauve"},{"greaterBlessingOfKings","Bénédiction des rois"},{"greaterBlessingOfMight","Bénédiction de puissance"},
+ {"battleShout","Cri de guerre"},{"leaderOfThePack","Chef de la meute"},{"moonkinAura","Aura de sélénien"},
+ {"strengthOfEarthTotem","Totem de force de la terre"},{"graceOfAirTotem","Totem de grâce aérienne"},{"windfuryTotem","Totem Furie-des-vents"},
+ {"powerWordFortitude","Mot de pouvoir : Robustesse"},{"furiousHowl","Hurlement furieux"},{"atieshMage","Atiesh (mage)"},
+ {"campChair","Camp · Chaise"},{"campLodestone","Camp · Magnétite"},{"campFishBowl","Camp · Aquarium"},
+ {"campSharpeningWheel","Camp · Meule"},{"campEnchantedLute","Camp · Luth enchanté"},{"darkInspiration","Sombre inspiration"}
+}
+W.buffTips={windfuryTotem="Attaque supplémentaire",flametongueTotem="Dégâts de feu sur les coups blancs de la main droite",
+ greaterBlessingOfKings="+10 % aux attributs",campFishBowl="+8 % aux attributs"}
+local extraNames={flametongueTotem="Totem Langue de feu",battleShout2="Cri de guerre amélioré",
+ greaterBlessingOfMight2="Puissance améliorée",strengthOfEarthTotem2="Force de la terre améliorée",graceOfAirTotem2="Grâce aérienne améliorée",
+ arcaneIntellect="Intelligence des arcanes",bloodPact="Pacte de sang",admiralsHat="Chapeau d’amiral",
+ darkspear="Sombrelance",aspectOfTheWild="Aspect de la nature",campFactionBanner="Camp · Bannière de faction",
+ campFirstAidKit="Camp · Premiers soins",campIncenseCandle="Camp · Encens",campManaWell="Camp · Puits de mana",
+ concentrationAura="Aura de concentration",devotionAura="Aura de dévotion",fireResistanceAura="Aura de résistance au feu",
+ frostResistanceAura="Aura de résistance au givre",shadowResistanceAura="Aura de résistance à l’ombre",
+ fireResistanceTotem="Totem de résistance au feu",frostResistanceTotem="Totem de résistance au givre",
+ natureResistanceTotem="Totem de résistance à la nature",greaterBlessingOfLight="Bénédiction de lumière",
+ greaterBlessingOfWisdom="Bénédiction de sagesse",greaterBlessingOfSalvation="Bénédiction de salut",
+ innervates="Innervation",manaSpringTotem="Totem Fontaine de mana",manaTideTotems="Totem de vague de mana",
+ powerInfusions="Infusion de puissance",prayerOfSpirit="Prière d’esprit",retributionAura="Aura de vindicte",
+ shadowProtection="Protection contre l’ombre",stoneskinTotem="Totem de peau de pierre",thorns="Épines",trueshotAura="Aura de précision"}
+local listed,extras={},{}
+for _,v in ipairs(W.buffs) do listed[v[1]]=true end
+for k in pairs(db.buffs) do if not listed[k] then extras[#extras+1]=k end end
+table.sort(extras,function(x,y)
+ local function weight(k) return (W.buffTips[k] or k:find("2$")) and 1 or next(db.buffs[k]) and 2 or 3 end
+ if weight(x)~=weight(y) then return weight(x)<weight(y) end
+ return x<y
+end)
+for _,k in ipairs(extras) do
+ local label=k:gsub("(%u)"," %1"):gsub("^%l",string.upper)
+ W.buffs[#W.buffs+1]={k,extraNames[k] or label}
+end
+W.buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMight=25782,battleShout=6673,leaderOfThePack=17007,moonkinAura=24907,strengthOfEarthTotem=8075,graceOfAirTotem=8835,windfuryTotem=8512,powerWordFortitude=1243,furiousHowl=24604,arcaneIntellect=1459,flametongueTotem=8227,bloodPact=6307,devotionAura=465}
+-- What a consumable does in the simulation. Nil when nothing of it is simulated.
+local uses={[12217]="Souffle de feu",[250951]="Nuage toxique",[8956]="Feu toutes les 3 s",[12450]="3 % de hâte pendant 20 s",[7676]="+100 énergie"}
+function W.consume(id,i)
+ local mana=S.mana and S.mana.potions[id]
+ if mana then return mana[1].."–"..mana[2].." mana" end
+ if uses[id] and not (S.mana and id==7676) then return uses[id] end
+ if i.zone then return "Bonus selon la zone" end
+ local text=W.item(i)
+ if i.mobs and text=="" then return "Bonus selon la cible" end
+ return text~="" and text or nil
+end

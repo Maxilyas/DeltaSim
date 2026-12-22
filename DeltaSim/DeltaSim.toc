@@ -62,8 +62,13 @@ Widgets.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
+Exchange.lua
 Workshop.lua
 RoomPieces.lua
+RoomTalents.lua
+RoomPrep.lua
+RoomTarget.lua
+RoomSets.lua
 Essential.lua
 Expedition.lua
 QuestView.lua

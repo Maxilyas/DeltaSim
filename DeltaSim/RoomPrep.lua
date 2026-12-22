@@ -1,0 +1,176 @@
+-- Third room of the workshop: what the group, the bags and the raid bring, each with its worth.
+-- Everything is measured against its absence, so that two potions can be read side by side.
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local F,T,B,W,D=S.native,S.text,S.bench,S.workshop,S.describe
+local R={part="group",kind="all",query="",first=1}
+W.rooms.prep=R
+local parts={"group","drink","enemy"}
+local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,7}}
+local debuffs={{"sunder","Fracasser armure",7386},{"exposeArmor","Exposer l’armure",8647},{"curseOfRecklessness","Malédiction de témérité",704},
+ {"faerieFire","Lucioles",770},{"curseOfElements","Malédiction des éléments",1490},{"giftOfArthas","Don d’Arthas",11374}}
+local function weapon(slot) local i=db.items[S.sheet.gear[slot]];return i and i.low and i.kind==13 end
+
+-- ---- the choices
+local function groupRows()
+ local rows={}
+ for _,q in ipairs(D.buffs) do
+  local k=q[1]
+  local text=D.buffTips[k] or D.item({stats=db.buffs[k] or {}})
+  rows[#rows+1]={key="b"..k,buff=k,name=q[2],text=text,idle=text=="",
+   base=function(b)
+    if b.buffs[k] then M.toggleBuff(b,k) else M.toggleBuff(b,k);b.buffs[k]=nil end
+   end,
+   apply=function(b) b.buffs[k]=true end,
+   run=function(b) M.toggleBuff(b,k) end}
+ end
+ return rows
+end
+local function drinkRows()
+ local rows={}
+ local wanted=R.query:lower()
+ local allowed
+ for _,k in ipairs(kinds) do if k[1]==R.kind and k[2] then allowed={};for j=2,#k do allowed[k[j]]=true end end end
+ for id,i in pairs(db.consumes) do
+  local kind=i.kind or 0
+  local text=D.consume(id,i)
+  local name=D.name(id) or i.name
+  if kind~=6 and kind~=13 and not (S.mana and kind==12) and (not allowed or allowed[kind]) and (text or wanted~="")
+     and (wanted=="" or name:lower():find(wanted,1,true) or i.name:lower():find(wanted,1,true) or tostring(id):find(wanted,1,true)) then
+   rows[#rows+1]={key="c"..id,id=id,icon=i.icon,name=name,text=text or T("prep.nothing"),
+    order=(M.food[id] and 1000 or 0)+(i.stats.ap or 0)+2*(i.stats.agi or 0)+(i.stats.str or 0)+(i.stats.sp or 0)+(i.damage or 0)/10+(S.mana and S.mana.potions[id] and 200 or 0),
+    base=function(b)
+     for _,other in ipairs((M.rivals(b,id))) do b.consumes[other]=nil end
+     b.consumes[id]=nil
+    end,
+    apply=function(b) b.consumes[id]=true end,
+    run=function(b)
+     local ok,err=M.toggleFood(b,id)
+     if not ok then return err end
+    end}
+  end
+ end
+ table.sort(rows,function(x,y) if x.order~=y.order then return x.order>y.order end return x.id<y.id end)
+ return rows
+end
+local function enemyRows()
+ local rows={}
+ for _,q in ipairs(debuffs) do
+  local k=q[1]
+  rows[#rows+1]={key="d"..k,debuff=k,name=q[2],spell=q[3],text="",
+   base=function(_,fight) fight.target[k]=nil end,
+   apply=function(_,fight) fight.target[k]=true end}
+ end
+ return rows
+end
+local function active(row)
+ if row.buff then return S.sheet.buffs[row.buff] and true or false end
+ if row.debuff then return DeltaSimDB.target[row.debuff] and true or false end
+ return S.sheet.consumes[row.id] and true or false
+end
+local function list()
+ local id="prep|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
+ if R.id~=id then R.id,R.rows=id,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end
+ if not B.current(id) then B.show(id,R.rows) end
+ local rows=R.rows
+ if R.part=="drink" then
+  rows={}
+  for _,row in ipairs(R.rows) do if not row.error then rows[#rows+1]=row end end
+  table.sort(rows,function(x,y)
+   local u,v=x.value,y.value
+   if (u~=nil)~=(v~=nil) then return u~=nil end
+   if u and u.delta~=v.delta then return u.delta>v.delta end
+   if x.order~=y.order then return x.order>y.order end
+   return x.id<y.id
+  end)
+ end
+ return rows
+end
+local function toggle(row)
+ if row.debuff then W.fight(function(d) d.target[row.debuff]=not d.target[row.debuff] or nil end)
+ else W.change(row.run) end
+end
+R.toggle=toggle
+function R.enter() S.resetList() end
+
+-- ---- drawing
+local function tiles(ui,rows,x,y,w,h)
+ local columns,tall=3,36
+ local lines=math.floor((h-4)/tall)
+ local total=math.ceil(#rows/columns)
+ R.first=math.max(1,math.min(R.first,math.max(1,total-lines+1)))
+ local wide=math.floor((w-8-(columns-1)*6)/columns)
+ local seen={}
+ for j=1,lines*columns do
+  local row=rows[(R.first-1)*columns+j]
+  if row then
+   seen[#seen+1]=row
+   local on,v=active(row),row.value
+   local face=B.face(v)
+   local note=v and (math.abs(v.delta)<.05 and "=" or W.number(v.delta)) or row.error and "" or "…"
+   local color=v and (v.n>0 and v.n<B.firm and F.dim or math.abs(v.delta)<.05 and F.dim or F.tone[face]) or F.dim
+   local tip=row.name..(row.text~="" and "\n"..row.text or "")
+   if v then tip=tip.."\n"..T("prep.brings",W.explain(v)) end
+   tip=tip.."\n"..T(on and "prep.takeOff" or "prep.putOn")
+   local spell=row.spell or D.buffIcons[row.buff]
+   F.check(ui,x+(j-1)%columns*(wide+6),y+math.floor((j-1)/columns)*tall,wide,tall-4,row.name,on,function() toggle(row) end,tip,spell and {spell=spell} or nil,note,color).nativeTip=tip:gsub("^[^\n]*\n","",1)
+  end
+ end
+ B.look(seen)
+ F.scroll(ui,x+w-5,y,lines*tall-4,R.first,lines,total,function(step) R.first=R.first+step end)
+end
+local function line(ui,row,x,y,w,full)
+ local on=active(row)
+ if on then F.well(ui,x,y,w,W.LINE-3,true) end
+ W.picture(ui,row,x+5,y+3,37)
+ local wide=w-300
+ local size=F.width(row.name,14)<=wide and 14 or 12
+ F.text(ui,x+50,y+2,wide,22,F.fit(row.name,size,wide),F.ink,size)
+ F.text(ui,x+50,y+23,wide,18,F.fit(row.text,12,wide),F.dim,12)
+ if on then F.mark(ui,"up",x+w-222,y+21,18) end
+ W.value(ui,row.value,x+w-8,y,W.LINE-4,full)
+ local tip=row.name.."\n"..row.text..(row.value and "\n"..T("prep.brings",W.explain(row.value)) or "").."\n"..T(on and "prep.takeOff" or "prep.putOn")
+ ui.hit(x,y,w,W.LINE-3,function() toggle(row) end,tip,row.id).nativeTip=tip:gsub("^[^\n]*\n","",1)
+end
+local function count(t) local n=0;for _,on in pairs(t) do if on then n=n+1 end end return n end
+local function hand(ui,slot,x,y,w)
+ local b=S.sheet
+ local poison=D.poison(b.poisons[slot==16 and "mh" or "oh"])
+ local stone=b.stones[slot]
+ F.well(ui,x,y,w,46)
+ F.text(ui,x+10,y+3,w-90,20,M.slotNames[slot],F.gold,13)
+ local words={}
+ if poison then words[1]=poison.name end
+ if stone then words[#words+1]=D.name(stone) end
+ F.text(ui,x+10,y+23,w-90,18,F.fit(#words>0 and table.concat(words,", ") or T("prep.bare"),12,w-92),#words>0 and F.ink or F.dim,12)
+ local at=x+w-40
+ for _,id in ipairs({stone or false,poison and poison.id or false}) do if id then ui.icon(at,y+8,30,{id=id});at=at-34 end end
+ ui.hit(x,y,w,46,function() W.enter("pieces");W.rooms.pieces.pick(slot,S.class.key=="ROGUE" and "poison" or "stone") end,T("prep.hand",M.slotNames[slot]))
+end
+function R.draw(ui,X,Y,w,h)
+ for j,key in ipairs(parts) do
+  F.button(ui,X+(j-1)*166,Y,160,30,T("prep."..key),function() R.part,R.first,R.query=key,1,"" end,R.part==key and "red" or "dark",T("prep."..key.."Tip"),13)
+ end
+ F.button(ui,X+w-250,Y,122,30,T("prep.raid"),function() W.change(function(b) M.prepareRaid(b,true,S.state) end,T("prep.raidDone")) end,"dark",T("prep.raidTip"),13)
+ F.button(ui,X+w-122,Y,122,30,T("prep.none"),function() W.change(function(b) M.prepareRaid(b,false) end,T("prep.noneDone")) end,"dark",T("prep.noneTip"),13)
+ local rows=list()
+ R.shown=rows
+ local top=Y+38
+ local arms=not S.ep and (weapon(16) or weapon(17)) and 54 or 0
+ local tall=h-38-arms
+ if R.part=="drink" then
+  F.input(ui,X,top,196,30,"prep",R.query,function(text) R.query,R.first=text,1 end,function(text) R.query,R.first=text,1 end,T("slot.search"))
+  for j,k in ipairs(kinds) do
+   F.button(ui,X+204+(j-1)*116,top,110,30,T("prep.kind."..k[1]),function() R.kind,R.first=k[1],1 end,R.kind==k[1] and "red" or "dark",nil,13)
+  end
+  W.window(ui,R,rows,X,top+38,w,tall-38,function(...) line(ui,...) end)
+ else
+  tiles(ui,rows,X,top,w,tall)
+  if R.part=="enemy" then F.text(ui,X+6,top+86,w-12,40,T("prep.enemyNote"),F.dim,13,nil,2) end
+ end
+ if arms>0 then
+  local wide=weapon(16) and weapon(17) and (w-8)/2 or w
+  if weapon(16) then hand(ui,16,X,Y+h-46,wide) end
+  if weapon(17) then hand(ui,17,weapon(16) and X+wide+8 or X,Y+h-46,wide) end
+ end
+end
+function R.summary() return count(S.sheet.buffs),count(S.sheet.consumes) end

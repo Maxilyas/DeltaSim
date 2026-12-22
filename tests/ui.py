@@ -192,6 +192,10 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
             entry=g.DeltaSimCatalog['items'][v.item] if v.item else None
             side=max(1,round(w*scale));picture=glyph(max(16,round(w)),entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim)
             img.paste(picture if side==picture.width else picture.resize((side,side),Image.Resampling.LANCZOS),(round(x*scale),round(y*scale)))
+        if v.k=='input' and scale>1:
+            f=title(14*scale);text=v.text
+            while text and p.textlength(text,font=f)>w*scale:text=text[:-1]
+            p.text((x*scale,(y+h/2)*scale),text,font=f,anchor='lm',fill='#F2F4F7');continue
         if v.k not in ('label','input'):continue
         color='#'+(v.color or 'F2F4F7')
         f=font(v.size or 14,(v.size or 14)>15 or color=='#F1C575')

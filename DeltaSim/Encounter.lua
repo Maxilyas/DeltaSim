@@ -18,15 +18,17 @@ function X.normalize(d)
  if t.pauseLen==0 then t.pauseAt=nil;t.pauseLen=nil
  else t.pauseAt=clamp(t.pauseAt,0,d.duration-t.pauseLen) end
 end
-function X.select(index)
+X.presets=list
+function X.choose(index)
  local d=DeltaSimDB;local t=d.target
  local a=list[index];local boss=D.bosses[a[1]]
  t.boss=boss and a[1] or nil
  t.level=boss and boss[2] or 63;t.mob=boss and boss[3] or nil;t.armor=boss and boss[4] or 3731
  t.family=nil;t.addStart=nil;t.addEnd=nil;t.pauseAt=nil;t.pauseLen=nil;t.count=a[4]
  d.followTarget=false;d.duration=a[3];d.durationVariation=0
- X.normalize(d);S.changed(a[2].."   ·   durée et nombre de cibles modifiables")
+ X.normalize(d)
 end
+function X.select(index) X.choose(index);S.changed(list[index][2].."   ·   durée et nombre de cibles modifiables") end
 function X.label(t)
  local boss=D.bosses[t.boss]
  local n=t.count or 1

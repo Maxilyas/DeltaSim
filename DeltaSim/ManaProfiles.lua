@@ -203,7 +203,7 @@ function M.build(b,settings)
  p.mh,p.oh,p.bow=weapon(16),weapon(17),weapon(18)
  local style=p.options.style
  if T.shieldsworn then warn("Spécialisation bouclier · les dégâts réactifs aux blocages ne sont pas simulés.") end
- if not M.validTalents(T) then p.error="Vérifie les rangs et prérequis des talents." end
+ if not b.loose and not M.validTalents(T) then p.error="Vérifie les rangs et prérequis des talents." end
  if hunter and style~="sv_melee" and not p.bow then p.error="Choisis une arme à distance." end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error="Choisis une arme en main droite." end
  local r=races[b.race] or races.Human

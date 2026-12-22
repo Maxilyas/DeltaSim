@@ -216,6 +216,19 @@ function X.apply(name)
   end
  end
 end
+-- The same three fights for a comparison, without touching the settings.
+function X.fight(name,fight)
+ for _,def in ipairs(X.list) do
+  local p=def.key==name and preset(def)
+  if p then
+   local t=fight.target
+   local creature=DeltaSimCreatures and DeltaSimCreatures[p[3]]
+   fight.duration,fight.durationVariation,t.level=p[2],p[4],p[3]
+   if creature then t.armor=creature.armor end
+   t.mob,t.family,t.boss,t.count,t.pauseLen,t.pauseAt,t.addStart,t.addEnd=nil,nil,nil,nil,nil,nil,nil,nil
+  end
+ end
+end
 function X.restore()
  local saved=DeltaSimDB
  local own=saved.customContext

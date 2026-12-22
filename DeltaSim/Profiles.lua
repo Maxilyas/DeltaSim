@@ -194,16 +194,23 @@ function M.toggleBuff(b,k)
  end
  b.buffs[k]=on or nil
 end
-function M.toggleFood(b,id)
+-- What cannot stay beside this consumable, and how many elixirs are already there.
+function M.rivals(b,id)
  local c=db.consumes[id];local n=0
- if b.consumes[id] then b.consumes[id]=nil;return true end
  local remove={}
  for k in pairs(b.consumes) do
   local v=db.consumes[k]
-  if (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
+  if k==id then
+  elseif (c.group and c.group==v.group) or (c.category==103 and v.category==103) or (v.kind==c.kind and (c.kind==1 or c.kind==2 or c.kind==5 or c.kind==12 or c.kind==3 and k~=12217 and id~=12217)) then
    remove[#remove+1]=k
   elseif v.kind==11 then n=n+1 end
  end
+ return remove,n
+end
+function M.toggleFood(b,id)
+ local c=db.consumes[id]
+ if b.consumes[id] then b.consumes[id]=nil;return true end
+ local remove,n=M.rivals(b,id)
  if c.kind==11 and n>=3 then return false,"Trois élixirs sont déjà sélectionnés." end
  for _,k in ipairs(remove) do b.consumes[k]=nil end
  b.consumes[id]=true;return true
@@ -281,7 +288,7 @@ function M.build(b,settings)
  p.mh,p.oh=weapon(16),weapon(17)
  if not p.oh then p.poisons.oh=nil end
  
- if not M.validTalents(T) then p.error="Vérifie les points et les prérequis des talents." end
+ if not b.loose and not M.validTalents(T) then p.error="Vérifie les points et les prérequis des talents." end
  if not p.mh then p.error="Choisis une arme en main droite." end
  if T.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error="Mutilate exige deux dagues." end
  if p.options.backstab==nil then p.options.backstab=not T.Mutilate and not T.Hemorrhage and T.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end

@@ -454,42 +454,7 @@ local function talents()
  btn(857,585,153,30,"Spés WoWSims",function() go(6) end)
 end
 
-local buffNames={
- {"markOfTheWild","Marque du fauve"},{"greaterBlessingOfKings","Bénédiction des rois"},{"greaterBlessingOfMight","Bénédiction de puissance"},
- {"battleShout","Cri de guerre"},{"leaderOfThePack","Chef de la meute"},{"moonkinAura","Aura de sélénien"},
- {"strengthOfEarthTotem","Totem de force de la terre"},{"graceOfAirTotem","Totem de grâce aérienne"},{"windfuryTotem","Totem Furie-des-vents"},
- {"powerWordFortitude","Mot de pouvoir : Robustesse"},{"furiousHowl","Hurlement furieux"},{"atieshMage","Atiesh (mage)"},
- {"campChair","Camp · Chaise"},{"campLodestone","Camp · Magnétite"},{"campFishBowl","Camp · Aquarium"},
- {"campSharpeningWheel","Camp · Meule"},{"campEnchantedLute","Camp · Luth enchanté"},{"darkInspiration","Sombre inspiration"}
-}
-local buffTips={windfuryTotem="Attaque supplémentaire",flametongueTotem="Dégâts de feu sur les coups blancs de la main droite",
- greaterBlessingOfKings="+10 % aux attributs",campFishBowl="+8 % aux attributs"}
-local extraNames={flametongueTotem="Totem Langue de feu",battleShout2="Cri de guerre amélioré",
- greaterBlessingOfMight2="Puissance améliorée",strengthOfEarthTotem2="Force de la terre améliorée",graceOfAirTotem2="Grâce aérienne améliorée",
- arcaneIntellect="Intelligence des arcanes",bloodPact="Pacte de sang",admiralsHat="Chapeau d’amiral",
- darkspear="Sombrelance",aspectOfTheWild="Aspect de la nature",campFactionBanner="Camp · Bannière de faction",
- campFirstAidKit="Camp · Premiers soins",campIncenseCandle="Camp · Encens",campManaWell="Camp · Puits de mana",
- concentrationAura="Aura de concentration",devotionAura="Aura de dévotion",fireResistanceAura="Aura de résistance au feu",
- frostResistanceAura="Aura de résistance au givre",shadowResistanceAura="Aura de résistance à l’ombre",
- fireResistanceTotem="Totem de résistance au feu",frostResistanceTotem="Totem de résistance au givre",
- natureResistanceTotem="Totem de résistance à la nature",greaterBlessingOfLight="Bénédiction de lumière",
- greaterBlessingOfWisdom="Bénédiction de sagesse",greaterBlessingOfSalvation="Bénédiction de salut",
- innervates="Innervation",manaSpringTotem="Totem Fontaine de mana",manaTideTotems="Totem de vague de mana",
- powerInfusions="Infusion de puissance",prayerOfSpirit="Prière d’esprit",retributionAura="Aura de vindicte",
- shadowProtection="Protection contre l’ombre",stoneskinTotem="Totem de peau de pierre",thorns="Épines",trueshotAura="Aura de précision"}
-local listed,extras={},{}
-for _,v in ipairs(buffNames) do listed[v[1]]=true end
-for k in pairs(db.buffs) do if not listed[k] then extras[#extras+1]=k end end
-table.sort(extras,function(x,y)
- local function weight(k) return (buffTips[k] or k:find("2$")) and 1 or next(db.buffs[k]) and 2 or 3 end
- if weight(x)~=weight(y) then return weight(x)<weight(y) end
- return x<y
-end)
-for _,k in ipairs(extras) do
- local label=k:gsub("(%u)"," %1"):gsub("^%l",string.upper)
- buffNames[#buffNames+1]={k,extraNames[k] or label}
-end
-local buffIcons={markOfTheWild=1126,greaterBlessingOfKings=25898,greaterBlessingOfMight=25782,battleShout=6673,leaderOfThePack=17007,moonkinAura=24907,strengthOfEarthTotem=8075,graceOfAirTotem=8835,windfuryTotem=8512,powerWordFortitude=1243,furiousHowl=24604,arcaneIntellect=1459,flametongueTotem=8227,bloodPact=6307,devotionAura=465}
+local buffNames,buffTips,buffIcons=S.describe.buffs,S.describe.buffTips,S.describe.buffIcons
 local function buffs()
  local z=b
  btn(22,111,203,30,"Appliquer le raid",function() M.prepareRaid(b,true,S.state);S.changed("Préparation du raid activée.") end,true,S.mana and "Active les buffs de raid sans consommables." or "Applique les poisons, pierres, améliorations et consommables de référence WoWSims.")

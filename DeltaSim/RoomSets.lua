@@ -1,0 +1,301 @@
+-- Fifth room of the workshop: whole outfits against the worn one, the best one the bags can make,
+-- and outfits that come from elsewhere or go there. Always under the same preparation and fight.
+local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
+local F,T,B,W,D,O,P,L,X=S.native,S.text,S.bench,S.workshop,S.describe,S.outfit,S.planner,S.loot,S.exchange
+local R={view="list",models=false,first=1,line=1}
+W.rooms.sets=R
+local parts={"gear","ench","suffix","talents","options"}
+local views={"list","best","trade"}
+local function saved() S.state.saved=S.state.saved or {};return S.state.saved end
+
+-- Wear an outfit and keep the preparation: a stone or a poison leaves only with its weapon.
+local function wear(b,o)
+ for _,key in ipairs(parts) do if o[key] then b[key]=M.copy(o[key]) end end
+ b.needsTalents,b.fallback=nil,nil
+ for _,slot in ipairs({16,17}) do
+  local i=db.items[b.gear[slot]]
+  if not M.stoneFits(i,db.consumes[b.stones[slot]]) then b.stones[slot]=nil end
+  local hand=slot==16 and "mh" or "oh"
+  if not i or not i.low then b.poisons[hand]=nil elseif b.autoRaid and M.prepareHand and not S.mana then M.prepareHand(b,slot) end
+ end
+end
+R.wear=wear
+local function split(t) return M.points(t,1).." / "..M.points(t,2).." / "..M.points(t,3) end
+-- The places where two outfits differ, in the order of the character.
+local function changes(a,b)
+ local list={}
+ for _,slot in ipairs(M.slots) do
+  local piece=a.gear[slot]~=b.gear[slot] or a.suffix[slot]~=b.suffix[slot]
+  if piece or a.ench[slot]~=b.ench[slot] then list[#list+1]={slot=slot,piece=piece} end
+ end
+ return list
+end
+R.changes=changes
+
+-- ---- the list
+local function rows()
+ local real=W.real()
+ local list={}
+ local function add(key,name,o,more)
+  local row={key="set"..key,name=name,outfit=o,base=function(b) wear(b,real) end,apply=function(b) wear(b,o) end}
+  for k,v in pairs(more or {}) do row[k]=v end
+  row.diff=changes(real,o);row.talents=not S.same(o.talents or {},real.talents)
+  list[#list+1]=row
+ end
+ add("worn",T("sets.worn"),real,{fixed={n=0,delta=0,margin=0,same=true},worn=true})
+ if W.trying() then add("trial",T("sets.trial"),M.copy(S.sheet),{trial=true}) end
+ for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o,{saved=j}) end end
+ if R.models then
+  for j=1,#DeltaSimPresets do
+   local o=M.preset(j,false,S.sheet.race)
+   add("model"..j,o.name:gsub("  "," ")..(DeltaSimPresets[j].tier=="pre" and "  ·  "..T("sets.pre") or DeltaSimPresets[j].tier=="bis" and "  ·  "..T("sets.bis") or ""),o,{model=j})
+  end
+ end
+ return list
+end
+local fights={"solo","dungeon","raid"}
+-- The chosen outfit in the three named fights: a choice that only holds in one of them shows here.
+local function elsewhere(row)
+ local list={}
+ for _,key in ipairs(fights) do
+  list[#list+1]={key=row.key.."@"..key,where=key,
+   base=function(b,fight) row.base(b);S.context.fight(key,fight) end,apply=function(b) row.apply(b) end}
+ end
+ return list
+end
+local function list()
+ local id="sets|"..tostring(R.models).."|"..#saved().."|"..(R.stamp or 0)
+ if not B.current(id) then
+  R.rows=rows()
+  local all={}
+  for _,row in ipairs(R.rows) do all[#all+1]=row;if not row.worn then row.places=elsewhere(row);for _,q in ipairs(row.places) do all[#all+1]=q end end end
+  -- Only what is on screen is measured in the other fights.
+  table.sort(all,function(a,b) if (a.where~=nil)~=(b.where~=nil) then return not a.where end return a.key<b.key end)
+  B.show(id,all)
+ end
+ local shown={}
+ for _,row in ipairs(R.rows) do shown[#shown+1]=row end
+ table.sort(shown,function(a,b)
+  local u,v=a.value,b.value
+  if (u~=nil)~=(v~=nil) then return u~=nil end
+  if u and u.delta~=v.delta then return u.delta>v.delta end
+  return a.key<b.key
+ end)
+ R.picked=nil
+ for _,row in ipairs(shown) do if row.key==R.key then R.picked=row end end
+ if not R.picked then
+  for _,row in ipairs(shown) do if row.trial or not R.picked and not row.worn then R.picked=row end end
+  R.picked=R.picked or shown[1]
+ end
+ return shown
+end
+local function summary(row)
+ if row.worn then return T("sets.wornText") end
+ if row.error then return row.error end
+ local n=#row.diff
+ return (n==0 and T("sets.same") or T(n>1 and "sets.diffs" or "sets.diff",n)).."   ·   "..split(row.outfit.talents or {})
+end
+local function line(ui,row,x,y,w,full)
+ local on=R.picked==row
+ if on then F.well(ui,x,y,w,W.LINE-3,true) end
+ F.text(ui,x+12,y+2,w-160,22,F.fit(row.name,14,w-160),row.worn and F.gold or row.trial and "9FD8FF" or F.ink,14)
+ F.text(ui,x+12,y+23,w-160,18,F.fit(summary(row),12,w-160),F.dim,12)
+ if row.worn then F.text(ui,x+w-110,y,100,W.LINE-4,T("sets.reference"),F.dim,12,"RIGHT")
+ elseif not row.error then W.value(ui,row.value,x+w-8,y,W.LINE-4,full,60) end
+ ui.hit(x,y,w,W.LINE-3,function() R.key,R.line,R.sure=row.key,1,nil end,row.name.."\n"..summary(row)..(row.value and not row.worn and "\n"..W.explain(row.value) or ""))
+end
+-- What the chosen outfit changes, place by place.
+local function detail(ui,row,X0,Y,w,h)
+ F.well(ui,X0,Y,w,h)
+ if not row then return end
+ F.text(ui,X0+14,Y+6,w-28,24,F.fit(row.name,16,w-28),F.gold,16)
+ local y=Y+34
+ if row.worn then F.text(ui,X0+14,y,w-28,60,T("sets.wornHow"),F.dim,13,nil,3);return end
+ -- Does it hold elsewhere?
+ if row.places and not S.ep then
+  local wide=(w-28)/3
+  for j,q in ipairs(row.places) do
+   local v=q.value
+   local x=X0+14+(j-1)*wide
+   F.text(ui,x,y,wide-6,18,T("context."..q.where),F.dim,12,"CENTER")
+   F.text(ui,x,y+17,wide-6,24,v and W.number(v.delta) or "…",v and (v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,17,"CENTER")
+   ui.hit(x,y,wide-6,42,nil,T("context."..q.where).."\n"..W.explain(v))
+  end
+  y=y+50
+ end
+ local LINE=40
+ local bottom=Y+h-46
+ local all={}
+ for _,c in ipairs(row.diff) do all[#all+1]=c end
+ if row.talents then all[#all+1]={talents=true} end
+ local shown=math.floor((bottom-y)/LINE)
+ R.line=math.max(1,math.min(R.line,math.max(1,#all-shown+1)))
+ for j=0,shown-1 do
+  local c=all[R.line+j]
+  if not c then break end
+  local top=y+j*LINE
+  if c.talents then
+   F.text(ui,X0+14,top,w-28,18,T("room.talents"),F.dim,12)
+   F.text(ui,X0+14,top+17,w-28,20,split(row.outfit.talents),F.ink,13)
+  else
+   local id=row.outfit.gear[c.slot]
+   local i=db.items[id]
+   if id then F.slot(ui,X0+14,top+2,32,{id=id,icon=i and i.icon},i and ui.qcolor[i.q]) else F.empty(ui,X0+14,top+2,32) end
+   local e=M.enchant(row.outfit,c.slot)
+   F.text(ui,X0+54,top,w-68,20,F.fit(id and D.name(id) or T("aspect.none"),13,w-70),i and ui.qcolor[i.q] or F.dim,13)
+   F.text(ui,X0+54,top+19,w-68,17,F.fit(M.slotNames[c.slot]..(c.piece and "" or "   ·   "..(e and S.journal.enchantName(e) or T("work.noEnchant"))),11,w-70),F.dim,11)
+   ui.hit(X0+10,top,w-24,LINE-2,nil,M.slotNames[c.slot]..(e and "\n"..S.journal.enchantName(e) or ""),id,c.slot)
+  end
+ end
+ F.scroll(ui,X0+w-7,y,shown*LINE-4,R.line,shown,#all,function(step) R.line=R.line+step end)
+ if #all==0 then F.text(ui,X0+14,y+10,w-28,40,T("sets.same"),F.dim,13,nil,2) end
+ local at=Y+h-38
+ if row.trial then
+  F.button(ui,X0+10,at,w-20,30,T("sets.keep"),function() R.keep() end,"red",T("sets.keepTip"),14)
+ else
+  F.button(ui,X0+10,at,row.saved and w-128 or w-20,30,T("sets.try"),function() W.change(function(b) wear(b,row.outfit) end,T("sets.tried",row.name)) end,"red",T("sets.tryTip"),14)
+  if row.saved then
+   F.button(ui,X0+w-112,at,102,30,T(R.sure==row.key and "sets.sure" or "sets.drop"),function()
+    if R.sure==row.key then table.remove(saved(),row.saved);R.sure,R.key=nil,nil;R.stamp=(R.stamp or 0)+1 else R.sure=row.key end
+   end,"dark",T("sets.dropTip"),12)
+  end
+ end
+end
+function R.keep(name)
+ local b=M.copy(S.sheet)
+ b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date("%d/%m") or #saved()+1)
+ table.insert(saved(),1,b)
+ R.name,R.key=nil,"setsaved1/"..b.name
+ R.stamp=(R.stamp or 0)+1
+ S.message=T("sets.kept",b.name)
+end
+local function compare(ui,X0,Y,w,h)
+ local shown=list()
+ R.shown=shown
+ -- The outfit on trial has one number on the whole page: the one of the bar below.
+ local r=S.results
+ for _,row in ipairs(shown) do
+  if row.trial and r and r.gain and not r.preview then row.value={delta=r.gain,margin=r.gainMargin,n=r.iterations} end
+ end
+ local left=w-336
+ F.input(ui,X0,Y,left-268,30,"setname",R.name or "",function(text) R.name=text end,function(text) R.name=text end,T("sets.name"))
+ F.button(ui,X0+left-262,Y,128,30,T("sets.keepShort"),function() R.keep() end,"dark",T("sets.keepTip"),13)
+ F.button(ui,X0+left-128,Y,128,30,T("sets.models"),function() R.models=not R.models;R.first=1 end,R.models and "red" or "dark",T("sets.modelsTip"),13)
+ W.window(ui,R,shown,X0,Y+38,left,h-38,function(...) line(ui,...) end)
+ local seen=B.seen
+ for _,q in ipairs(R.picked and R.picked.places or {}) do seen[#seen+1]=q end
+ detail(ui,R.picked,X0+left+8,Y,328,h)
+end
+
+-- ---- the best outfit of the bags
+local function locks(ui,x,y,w)
+ O.locked=O.locked or {}
+ for j,slot in ipairs(M.slots) do
+  local id=S.live.gear[slot]
+  local px=x+(j-1)%9*34
+  local py=y+math.floor((j-1)/9)*36
+  local i=db.items[id]
+  if id then F.slot(ui,px,py,31,{id=id,icon=i and i.icon},i and ui.qcolor[i.q]) else F.empty(ui,px,py,31) end
+  if O.locked[slot] then F.stretch(ui,"skin6","gloss",px,py,31,31,"0A0908",.55);F.mark(ui,"none",px+16,py+16,20) end
+  ui.hit(px,py,33,34,function() O.locked[slot]=not O.locked[slot] or nil end,M.slotNames[slot].."\n"..T(O.locked[slot] and "best.locked" or "best.lock"),id)
+ end
+end
+local function best(ui,X0,Y,w,h)
+ local left=330
+ F.well(ui,X0,Y,left,h)
+ F.text(ui,X0+14,Y+8,left-28,24,T("best.title"),F.gold,16)
+ F.text(ui,X0+14,Y+34,left-28,36,T(L.bankOpen and "best.withBank" or "best.noBank",#L.bags,#L.bank),F.dim,12,nil,2)
+ F.text(ui,X0+14,Y+80,left-28,20,T("best.keepThese"),F.ink,13)
+ locks(ui,X0+12,Y+104,left-24)
+ F.check(ui,X0+14,Y+186,left-28,32,T("best.wishes"),O.wishes,function() O.wishes=not O.wishes or nil end,T("best.wishesTip"))
+ F.check(ui,X0+14,Y+224,left-28,32,T("best.deep"),O.deep,function() O.deep=not O.deep or nil end,T("best.deepTip"))
+ local running=P.running and P.mode==6
+ if running then
+  local final=O.finalCount and O.finalCount>0
+  local part=final and ((P.done-(P.candidates or 0))+(O.fraction or 0))/O.finalCount or O.exact and P.total>0 and P.done/P.total or nil
+  F.text(ui,X0+14,Y+272,left-28,22,final and T("best.checking") or T("best.trying",P.candidates or 0),F.gold,13)
+  if part then F.timer(ui,X0+14,Y+298,left-28,10,part) end
+ elseif O.reason then F.text(ui,X0+14,Y+272,left-28,40,O.reason,F.tone.same,13,nil,2) end
+ F.button(ui,X0+14,Y+h-50,left-28,38,T(running and "action.stop" or O.complete and "best.again" or "best.start"),function()
+  if running then P.stop() else P.mode=6;P.run();S.message=nil end
+ end,running and "dark" or "red",T("best.startTip"),15)
+ -- The answer is a list of moves, not a table of outfits.
+ local x,wide=X0+left+8,w-left-8
+ F.well(ui,x,Y,wide,h)
+ local row=O.complete and O.results[O.index] or O.best
+ if not row then
+  F.mark(ui,"none",x+wide/2,Y+150,44)
+  F.text(ui,x+40,Y+190,wide-80,60,T(running and "best.wait" or "best.how"),F.ink,15,"CENTER",3);return
+ end
+ local value={delta=row.delta,margin=row.margin,n=row.n,note=row.note}
+ local face=B.face(value)
+ local none=#row.changes==0 or O.complete and face~="up"
+ F.mark(ui,none and "same" or face,x+30,Y+30,30)
+ F.text(ui,x+54,Y+12,wide-160,36,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none and F.ink or F.tone[face],none and 14 or 18,nil,none and 2 or nil)
+ if not none then F.text(ui,x+wide-110,Y+8,96,36,W.number(row.delta),F.tone[face],26,"RIGHT") end
+ F.text(ui,x+14,Y+50,wide-28,20,O.complete and W.explain(value):gsub("\n.*","") or T("best.soFar"),F.dim,12)
+ local LINE=44
+ local shown=math.floor((h-128)/LINE)
+ R.line=math.max(1,math.min(R.line,math.max(1,#row.changes-shown+1)))
+ for j=0,shown-1 do
+  local slot=row.changes[R.line+j]
+  if not slot then break end
+  local y=Y+76+j*LINE
+  local id,sid=row.base.gear[slot],row.base.suffix[slot]
+  local o=O.pool and O.pool[(id or 0).."/"..(sid or 0)]
+  local i=db.items[id]
+  if id then F.slot(ui,x+14,y,36,{id=id,icon=i and i.icon},i and ui.qcolor[i.q]) else F.empty(ui,x+14,y,36) end
+  F.text(ui,x+58,y,wide-76,20,F.fit(id and D.name(id) or T("best.free"),14,wide-78),i and ui.qcolor[i.q] or F.dim,14)
+  F.text(ui,x+58,y+20,wide-76,18,F.fit(M.slotNames[slot].."   ·   "..(o and o.origin or T("best.twoHands")),12,wide-78),F.dim,12)
+  ui.hit(x+10,y-2,wide-28,LINE-2,nil,M.slotNames[slot]..(o and "\n"..o.origin or ""),id,slot)
+ end
+ F.scroll(ui,x+wide-7,Y+76,shown*LINE-6,R.line,shown,#row.changes,function(step) R.line=R.line+step end)
+ if O.complete then
+  local n=#O.results
+  if n>1 then
+   F.button(ui,x+14,Y+h-44,30,32,"<",function() O.index=math.max(1,O.index-1);R.line=1 end,"dark",T("best.others"),15)
+   F.text(ui,x+46,Y+h-44,70,32,T("best.rank",O.index,n),F.dim,13,"CENTER")
+   F.button(ui,x+118,Y+h-44,30,32,">",function() O.index=math.min(n,O.index+1);R.line=1 end,"dark",T("best.others"),15)
+  end
+  if #row.changes>0 then F.button(ui,x+wide-226,Y+h-46,212,36,T("best.wear"),function() W.change(function(b) wear(b,row.base) end,T("best.worn")) end,"red",T("sets.tryTip"),14) end
+ end
+end
+
+-- ---- text in, text out
+local function trade(ui,X0,Y,w,h)
+ F.text(ui,X0+4,Y,w-8,24,T("trade.out"),F.gold,16)
+ F.text(ui,X0+4,Y+24,w-8,20,T("trade.outText"),F.dim,13)
+ local text=X.export(S.sheet)
+ F.input(ui,X0,Y+50,w,32,"export",text,function() end)
+ F.text(ui,X0+4,Y+104,w-8,24,T("trade.in"),F.gold,16)
+ F.text(ui,X0+4,Y+128,w-8,20,T("trade.inText"),F.dim,13)
+ F.input(ui,X0,Y+154,w,32,"import","",function(typed)
+  if not typed:find("%S") then return end
+  local got,why=X.import(typed)
+  if not got then R.report=why;return end
+  local parts={T(got.read>1 and "trade.pieces" or "trade.piece",got.read)}
+  if got.unknown>0 then parts[#parts+1]=T(got.unknown>1 and "trade.unknowns" or "trade.unknown",got.unknown) end
+  if got.enchants>0 then parts[#parts+1]=T(got.enchants>1 and "trade.enchants" or "trade.enchant",got.enchants) end
+  parts[#parts+1]=T(got.talents and "trade.talents" or "trade.noTalents")
+  R.report=table.concat(parts,", ").."."
+  W.change(function(b) wear(b,{gear=got.gear,ench=got.ench,suffix=got.suffix,talents=got.talents});if got.talents and S.mana then S.mana.auto(b) end end,R.report)
+ end,nil,T("trade.paste"))
+ if R.report then F.text(ui,X0+4,Y+192,w-8,40,R.report,F.ink,14,nil,2) end
+ F.text(ui,X0+4,Y+250,w-8,24,T("trade.how"),F.gold,16)
+ for j=1,3 do F.text(ui,X0+4,Y+274+(j-1)*24,w-8,22,T("trade.how"..j),F.dim,13) end
+end
+function R.enter() R.view="list" end
+function R.leave() if P.running and P.mode==6 then P.stop() end end
+function R.draw(ui,X0,Y,w,h)
+ local shown=S.ep and 2 or 3
+ local wide=170
+ local n=0
+ for _,key in ipairs(views) do
+  if key~="best" or not S.ep then
+   F.button(ui,X0+n*(wide+6),Y,wide,30,T("sets.view."..key),function() if R.view~=key then R.leave();R.view,R.first,R.line,R.report=key,1,1,nil end end,R.view==key and "red" or "dark",T("sets.view."..key.."Tip"),13);n=n+1
+  end
+ end
+ if R.view~="list" and B.id and B.id:find("^sets|") then B.close() end
+ local draw=R.view=="best" and best or R.view=="trade" and trade or compare
+ draw(ui,X0,Y+38,w,h-38)
+end

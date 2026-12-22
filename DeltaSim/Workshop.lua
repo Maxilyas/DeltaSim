@@ -101,6 +101,53 @@ function W.changes()
  return list
 end
 
+-- ---- one line of a list: a picture, a name, what it brings. Shared by the rooms.
+local function whole(v) return (string.format(math.abs(v)<9.95 and "%+.1f" or "%+.0f",v):gsub("%.",",")) end
+W.number=whole
+W.LINE=46
+-- What a value says in a tooltip: the number, its margin, the fights behind it, and its limits.
+function W.explain(v)
+ if not v or v.same then return "" end
+ local text=whole(v.delta).." "..S.unit
+ if v.margin and v.margin>0 then text=text.."   ·   "..T("tip.margin",(string.format("%.1f",v.margin):gsub("%.",","))) end
+ if v.n>0 then text=text.."   ·   "..T("tip.samples",v.n) end
+ return text..(v.note and "\n"..v.note or "")
+end
+-- The scale of a list: its biggest difference fills the gauge.
+function W.scale(rows)
+ local full=0
+ for _,row in ipairs(rows) do local v=row.value;if v and (v.n>=S.bench.first or S.ep) then full=math.max(full,math.abs(v.delta)) end end
+ return math.max(1,full*1.05)
+end
+-- right is where the numbers end. Dimmed, a number still waits for more fights.
+function W.value(ui,v,right,y,h,full,wide)
+ if not v then F.text(ui,right-66,y,66,h,"…",F.dim,17,"RIGHT");return end
+ local face=S.bench.face(v)
+ F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,face,v.delta,v.margin or 0,full)
+ F.text(ui,right-66,y,66,h,whole(v.delta),v.n>0 and v.n<S.bench.firm and F.dim or F.tone[face],17,"RIGHT")
+end
+function W.picture(ui,q,x,y,size,color)
+ if q.spell or q.enchant then
+  F.stretch(ui,"skin4","rim",x,y,size,size,color or "7E9ED6")
+  local e=q.enchant
+  ui.icon(x+3,y+3,size-6,e and {icon=e.icon} or nil,q.spell or e.apply).product=e and e.product
+ elseif q.id then F.slot(ui,x,y,size,{id=q.id,icon=q.icon},color)
+ else F.empty(ui,x,y,size) end
+end
+-- The window over a long list: the lines on screen are measured first.
+function W.window(ui,room,rows,x,y,w,h,line)
+ local shown=math.floor((h-8)/W.LINE)
+ room.first=math.max(1,math.min(room.first or 1,math.max(1,#rows-shown+1)))
+ F.well(ui,x,y,w,h)
+ local seen={}
+ for j=0,shown-1 do seen[#seen+1]=rows[room.first+j] end
+ S.bench.look(seen)
+ local full=W.scale(rows)
+ for j,row in ipairs(seen) do line(row,x+5,y+4+(j-1)*W.LINE,w-18,full) end
+ F.scroll(ui,x+w-8,y+4,h-8,room.first,shown,#rows,function(step) room.first=room.first+step end)
+ if #rows==0 then F.text(ui,x+40,y+60,w-80,60,T("slot.none"),F.dim,15,"CENTER",2) end
+end
+
 -- ---- the page
 function W.model(v)
  v.title=T("page.work")

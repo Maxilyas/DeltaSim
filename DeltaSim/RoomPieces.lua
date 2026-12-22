@@ -4,7 +4,7 @@ local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local F,T,B,I,P,L,W=S.native,S.text,S.bench,S.insights,S.planner,S.loot,S.workshop
 local R={slot=16,aspect="item",filter="all",query="",first=1,rows={}}
 W.rooms.pieces=R
-local LEFT,LINE,SHOWN=236,46,9
+local LEFT,LINE=236,W.LINE
 local hands={[16]="mh",[17]="oh"}
 local aspects={"item","enchant","suffix","poison","stone"}
 local filters={"all","easy","mine","wish"}
@@ -201,14 +201,8 @@ function R.leave() end
 
 -- ---- drawing
 local function picture(ui,q,x,y,size,color)
- if q.enchant then
-  F.stretch(ui,"skin4","rim",x,y,size,size,"7E9ED6")
-  ui.icon(x+3,y+3,size-6,{icon=q.enchant.icon},q.enchant.apply).product=q.enchant.product
- elseif q.id then F.slot(ui,x,y,size,{id=q.id,icon=q.icon or q.info and q.info.icon or q.stone and q.stone.icon},color)
- else F.empty(ui,x,y,size) end
+ W.picture(ui,{id=q.id,icon=q.icon or q.info and q.info.icon or q.stone and q.stone.icon,enchant=q.enchant},x,y,size,color)
 end
-local function whole(v) return (string.format(math.abs(v)<9.95 and "%+.1f" or "%+.0f",v):gsub("%.",",")) end
-R.number=whole
 local function card(ui,X,Y,h)
  local b,slot=S.sheet,R.slot
  local live=S.live
@@ -315,16 +309,10 @@ local function line(ui,row,x,y,w,full)
  if on then F.text(ui,right-190,y,190,LINE-4,T("slot.tried"),"9FD8FF",13,"RIGHT")
  elseif S.facts.available() then if row.id and star then changes(ui,row,right-190,y,190) end
  elseif v then
-  local face=B.face(v)
-  F.gauge(ui,right-190,y+16,118,10,face,v.delta,v.margin or 0,full)
-  F.text(ui,right-66,y,66,LINE-4,whole(v.delta),v.n>0 and v.n<B.firm and F.dim or F.tone[face],17,"RIGHT")
- else F.text(ui,right-66,y,66,LINE-4,"…",F.dim,17,"RIGHT") end
+  W.value(ui,v,right,y,LINE-4,full)
+ else W.value(ui,nil,right,y,LINE-4) end
  local tip=name.."\n"..text
- if v and not on then
-  tip=tip.."\n"..whole(v.delta).." "..S.unit..(v.margin and v.margin>0 and "   ·   "..T("tip.margin",(string.format("%.1f",v.margin):gsub("%.",","))) or "")
-  if v.n>0 then tip=tip.."   ·   "..T("tip.samples",v.n) end
-  if v.note then tip=tip.."\n"..v.note end
- end
+ if v and not on then tip=tip.."\n"..W.explain(v) end
  if star then tip=tip..S.describe.preview(S.sheet.gear,M.setCounts(S.sheet.gear),R.slot,row.id) end
  tip=tip.."\n"..T(on and "slot.same" or "slot.try")
  local area=ui.hit(x,y,w-(star and 30 or 0),LINE-3,function() if not on then W.change(row.apply) end end,tip,not row.enchant and row.id or nil,star and R.slot or nil,row.enchant and row.enchant.apply or nil)
@@ -348,15 +336,6 @@ function R.draw(ui,X,Y,w,h)
   end
  else F.text(ui,x+206,Y,wide-210,30,T("aspect."..R.aspect).."   ·   "..M.slotNames[R.slot],F.gold,14) end
  local top=Y+38
- F.well(ui,x,top,wide,h-38)
- R.first=math.max(1,math.min(R.first,math.max(1,#rows-SHOWN+1)))
- local seen,full={},0
- for j=0,SHOWN-1 do seen[#seen+1]=rows[R.first+j] end
- B.look(seen)
- for _,row in ipairs(rows) do local v=row.value;if v and v.n>=B.first or v and S.ep then full=math.max(full,math.abs(v.delta)) end end
- full=math.max(1,full*1.05)
- for j,row in ipairs(seen) do line(ui,row,x+5,top+4+(j-1)*LINE,wide-18,full) end
- F.scroll(ui,x+wide-8,top+4,h-46,R.first,SHOWN,#rows,function(step) R.first=R.first+step end)
- if #rows==0 then F.text(ui,x+40,top+60,wide-80,60,T("slot.none"),F.dim,15,"CENTER",2) end
+ W.window(ui,R,rows,x,top,wide,h-38,function(...) line(ui,...) end)
  if B.blocked and not S.facts.available() then S.message=S.message or B.blocked end
 end

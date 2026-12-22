@@ -8,7 +8,7 @@ S.planner=P
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
-local function refresh() if S.tab==8 then S.Draw() end end
+local function refresh() if S.tab==8 or P.mode==6 and S.workshop.open() then S.Draw() end end
 local function possible(v) return v and (not v.info.suffix or v.suffix) end
 local function key(id,suffix) return id.."/"..(suffix or 0) end
 local function bagPool()
@@ -532,7 +532,10 @@ local function process(work,precise)
  end
 end
 -- A change of display alone does not stop an analysis: the tab left behind comes back with it.
-local function left() return S.tab~=8 and S.display.expertTab~=8 end
+local function left()
+ if P.mode==6 and S.workshop.open() then return false end
+ return S.tab~=8 and S.display.expertTab~=8
+end
 local function tick(self,dt)
  if combat() or left() or not S.frame or not S.frame:IsShown() then P.stop();return end
  local ok,why=coroutine.resume(P.running)

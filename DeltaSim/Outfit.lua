@@ -50,6 +50,8 @@ function O.search(work,pause)
  end
  for _,v in ipairs(L.bags) do add(v.id,v.suffix,v.origin) end
  if L.bankOpen then for _,v in ipairs(L.bank) do add(v.id,v.suffix,v.origin) end end
+ -- The followed pieces, as if the player already had them.
+ if O.wishes then for id in pairs(S.state.wishes or {}) do if db.items[id] and not pool[key(id)] then add(id,nil,S.text("best.followed")) end end end
  -- Rings and trinkets with the same slot enchant are interchangeable: {A,B} and {B,A} are one outfit.
  local mirror={}
  for _,pair in ipairs({{11,12},{13,14}}) do
@@ -58,14 +60,15 @@ function O.search(work,pause)
  local combinations,sizes=1,{}
  for _,s in ipairs(M.slots) do
   local list={}
-  for k,o in pairs(pool) do if M.fits(o.info,s) then list[#list+1]=o end end
+  local held=O.locked and O.locked[s]
+  for k,o in pairs(pool) do if M.fits(o.info,s) and (not held or k==key(base.gear[s],base.suffix[s])) then list[#list+1]=o end end
   local start=key(base.gear[s],base.suffix[s])
   table.sort(list,function(a,b)
    if a.key==b.key then return false end
    if a.key==start or b.key==start then return a.key==start end
    return a.key<b.key
   end)
-  if not base.gear[s] then table.insert(list,1,{key="0/0"}) end
+  if not base.gear[s] then if held then list={} end;table.insert(list,1,{key="0/0"}) end
   sizes[s]=#list
   if #list>1 then slots[#slots+1]={s=s,list=list} end
   pause()

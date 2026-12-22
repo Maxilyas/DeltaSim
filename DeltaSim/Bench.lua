@@ -31,16 +31,25 @@ local function memory(base)
  return m
 end
 
--- ---- the questions of a room. A row has a key and an apply(sheet), which returns an error or nothing.
--- row.base replaces the sheet for this row alone: what a buff brings is measured without it.
+-- ---- the questions of a room. A row has a key and an apply(sheet,fight), which returns an error or
+-- nothing. row.base(sheet,fight) prepares the other side for this row alone: what a potion brings is
+-- measured against no potion, whatever the sheet drinks now.
 local function finish(row,value) row.value=value;B.memory.values[row.key]=value end
+local function fight()
+ local d=DeltaSimDB
+ return {duration=d.duration,durationVariation=d.durationVariation,target=M.copy(d.target),rates=M.copy(d.rates)}
+end
 local function profiles(row)
- local b=M.copy(row.base and row.base(M.copy(B.base)) or B.base)
- local ref=row.base and M.build(b,DeltaSimDB) or B.ref
- local z=M.copy(b)
- local err=row.apply(z)
+ local b,f=M.copy(B.base),fight()
+ local ref=B.ref
+ if row.base then
+  row.base(b,f);ref=M.build(b,f)
+  if ref.error then return nil,ref.error end
+ end
+ local z,g=M.copy(b),M.copy(f)
+ local err=row.apply(z,g)
  if err then return nil,err end
- local p=M.build(z,DeltaSimDB)
+ local p=M.build(z,g)
  if p.error then return nil,p.error end
  return ref,p
 end
