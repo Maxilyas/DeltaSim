@@ -118,7 +118,9 @@ function H.put(text)
  if not text then return false end
  local U=type(ChatFrameUtil)=="table" and ChatFrameUtil or {}
  local ok,line=pcall(U.GetActiveWindow or ChatEdit_GetActiveWindow or function() end)
- if ok and type(line)=="table" and line.Insert then ok=pcall(line.Insert,line,text)
+ if ok and type(line)=="table" and line.Insert then
+  ok=pcall(line.Insert,line,text)
+  if line.SetFocus then pcall(line.SetFocus,line) end
  else
   local open=U.OpenChat or ChatFrame_OpenChat
   ok=type(open)=="function" and pcall(open,text)

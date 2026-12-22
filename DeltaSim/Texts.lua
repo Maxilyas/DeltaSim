@@ -971,7 +971,7 @@ local T={
  ["history.subLevel"]="Le niveau moyen de tes pièces, niveau après niveau.",["history.howLevel"]="C’est le nombre que le jeu écrit sur ta fiche de personnage. Il ne dit pas si une pièce te convient : compare-les dans Équipement. À partir du niveau 60, cette page suit ton DPS.",
  ["history.level"]="Niveau %d",["history.levelFoot"]="Niveau",["history.average"]="%d de moyenne",["history.averageUnit"]="Niveau moyen des pièces",["history.averageNow"]="C’est le niveau moyen de tes pièces.",["history.averageThen"]="Il était de %d au niveau %d. Un repère, pas une note.",
  ["history.oneLevel"]="Le niveau moyen de tes pièces est de %d.",["history.noLevel"]="Rien n’est encore noté.",["history.oneLevelText"]="Une marche s’ajoutera ici à chaque niveau, avec les pièces que tu auras trouvées.",["history.startLevel"]="Le premier niveau noté.",
- ["history.one"]="Ta première tenue est notée.",["history.oneText"]="Change une pièce, un enchantement ou tes talents : une marche apparaîtra ici, avec ce qu’elle t’a apporté. Une par heure au plus.",
+ ["history.one"]="Ta première tenue est notée.",["history.soon"]="Ta tenue sera notée dès que son total sera calculé.",["history.oneText"]="Change une pièce, un enchantement ou tes talents : une marche apparaîtra ici, avec ce qu’elle t’a apporté. Une par heure au plus.",
  ["history.since"]="DPS depuis le %s",["history.sinceClose"]="Pas d’écart net depuis le %s",["history.near"]="À %s près, %s.",["history.whole"]="La tenue que tu portes, contre la première notée.",
  ["history.wait"]="Tes tenues combattent…",["history.measuring"]="Tes anciennes tenues combattent à nouveau…",
  ["history.start"]="La première tenue notée. Tout est compté à partir d’elle.",

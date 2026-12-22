@@ -43,6 +43,8 @@ function K.look(unit)
  if ask(UnitCanAttack,"player",unit) then return who,"enemy" end
  local open=inspected(true)
  if open and ask(UnitGUID,open)~=guid then return who,"open" end
+ -- The menu of the game closes this door to a dead player too (UnitPopupSharedButtonMixins.lua).
+ if ask(UnitIsDeadOrGhost,"player") then return who,"refused" end
  if not open and not ask(CanInspect,unit) then return who,ask(CheckInteractDistance,unit,1)==false and "far" or "refused" end
  return who
 end

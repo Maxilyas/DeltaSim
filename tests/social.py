@@ -618,7 +618,7 @@ def steps():
 login();DeltaSimDB.iterations=60
 local first=M.copy(gearT)
 assert(not S.state.history,"nothing is noted before a total is settled")
-SlashCmdList.DELTASIM("");settle();W,B,H=S.workshop,S.bench,S.history
+SlashCmdList.DELTASIM("progression");assert(seen("Ta tenue sera notée dès que son total sera calculé.") and not S.state.history);settle();W,B,H=S.workshop,S.bench,S.history
 assert(#kept()==1 and kept()[1].at==clock and not H.lastError)
 past();assert(seen("Ta première tenue est notée.") and #columns()==0)
 -- The total of a new outfit comes alone while the window is open. Less than an hour later it is drawn, not kept.
@@ -802,6 +802,7 @@ reach(60,40);S.frame:Hide();SlashCmdList.DELTASIM("");settle();E.navigate(3);E.f
 assert(#kept()==1 and seen("Ta première tenue est notée.") and not S.state.levels[60])
 clock=clock+86400;worn[16]=12590;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);settle();S.Draw();settle();S.Draw()
 assert(#kept()==2 and #columns()==2 and seen("DPS depuis le"));press("Avant le niveau 60");assert(#columns()==49 and seen("Le niveau moyen de tes pièces, niveau après niveau."));press("Depuis le niveau 60");assert(#columns()==2)
+press("Avant le niveau 60");E.face();E.face("past");S.Draw();assert(#columns()==2,"the page opens on the DPS")
 ''')
     for token in ("HUNTER","PALADIN"):
         for mode in ("DPS","EP"):

@@ -46,6 +46,8 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 - **Au moins** signale un effet de la pièce qui n’est pas compté : le vrai gain ne peut qu’être plus grand.
 - Le petit **?** explique d’où vient le nombre : combien de combats, lesquels, quelle marge, et l’écart mesuré avec WoWSims.
 
+**Partager.** Le petit bouton à côté du « ? » écrit la réponse dans ta ligne de discussion, avec le lien de la pièce : « … au lieu de … : +31 DPS pour moi en raid, à 4 près ». Tu l’envoies avec Entrée, ou tu l’effaces. DeltaSim n’envoie jamais rien lui-même. **Maj + clic** sur le nombre fait pareil. Une tenue de l’Atelier et un vrai combat se partagent aussi.
+
 **À enchantement égal.** La pièce essayée reçoit l’enchantement de celle que tu portes, ou aucun si la tienne n’en a pas.
 
 ## Avant le niveau 60
@@ -57,6 +59,8 @@ DeltaSim compare les statistiques des deux pièces et ne donne pas de DPS : la r
 - Une pièce supérieure sur toutes les statistiques utiles est « mieux ». Sinon c’est un compromis, rangé en **Pour tuer** et **Pour tenir**.
 - Une arme d’un autre type est signalée, avec ta compétence dans ce type. Une arme que tu n’as pas appris à manier est nommée comme telle.
 - **Dès le niveau 50**, certaines pièces portent aussi une réponse pour plus tard : « Garde cette pièce pour le niveau 60 ». Ce calcul suppose le niveau 60, ton équipement actuel et les talents de ta destination.
+
+Page Combat, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
 Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle.
 
@@ -86,6 +90,10 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 
 Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet.
 
+![Ce que chaque changement de tenue a apporté](media/progression.jpg)
+
+**Ma progression** raconte ton chemin depuis le niveau 60 : une marche par tenue portée, et ce que chacune t’a apporté. Survole une marche pour la lire, clique pour voir les pièces. Tes anciennes tenues combattent à nouveau, avec le même calcul, la même préparation et le combat choisi en bas : seul ton équipement fait monter la courbe. DeltaSim note une tenue quand son total est calculé, une par heure au plus.
+
 ### Atelier
 
 ![L’Atelier](media/atelier-pieces.jpg)
@@ -98,9 +106,13 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 | **Talents** | Les trois arbres, avec la valeur de chaque talent. Les spécialisations connues, ou un code WoWSims |
 | **Préparation** | Les améliorations de ton groupe, tes potions, les affaiblissements de l’ennemi |
 | **Adversaire** | La durée, le niveau, l’armure, le nombre de cibles, le lieu, et tes habitudes de jeu |
-| **Tenues** | Comparer des tenues entières, chercher la meilleure, importer et exporter |
+| **Tenues** | Comparer des tenues entières et ce que rapporte chaque pièce, lire celle d’un autre joueur, chercher la meilleure, importer et exporter |
 
 **Annuler** revient en arrière, jusqu’à vingt fois. La croix d’un essai n’annule que lui.
+
+![Ce que la tenue d’un autre donnerait sur toi](media/tenue-d-un-autre.jpg)
+
+**La tenue d’un autre joueur.** Cible un joueur de ta classe, à côté de toi, et clique sur **Lire sa tenue** dans la salle **Tenues**. Tu vois ce qu’elle donnerait sur toi, avec tes talents, puis ce que chaque pièce changerait. Clique sur une pièce pour l’essayer seule. **Garder** enregistre la tenue, sinon elle est oubliée quand tu quittes le jeu. La fenêtre d’inspection du jeu porte aussi un petit bouton DeltaSim. L’autre joueur ne reçoit rien.
 
 ### Réglages
 
@@ -138,6 +150,7 @@ Pour le Chasseur et le Paladin, **Réglages**, puis **Calcul**, propose une comp
 | --- | --- |
 | `/dsim` | Ouvrir ou fermer la fenêtre |
 | `/dsim objectifs`, `combat`, `atelier`, `talents`, `preparation`, `boss`, `tenue`, `reglages` | Aller directement à une page ou à une salle |
+| `/dsim bilan`, `progression` | Tes vrais combats, ton chemin |
 | `/dsim sacs`, `banque`, `butin` | Ouvrir la liste correspondante |
 | `/dsim butin` suivi d’un lien | Comparer un objet que tu n’as pas |
 | `/dsim verdict` suivi d’un lien | Écrire la comparaison complète dans ton chat, pour toi seul |

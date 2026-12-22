@@ -990,7 +990,7 @@ local T={
  ["history.subLevel"]="The average level of your items, level after level.",["history.howLevel"]="This is the number the game writes on your character sheet. It does not say whether an item suits you: compare them in Gear. From level 60 on, this page follows your DPS.",
  ["history.level"]="Level %d",["history.levelFoot"]="Level",["history.average"]="%d on average",["history.averageUnit"]="Average item level",["history.averageNow"]="This is the average level of your items.",["history.averageThen"]="It was %d at level %d. A landmark, not a grade.",
  ["history.oneLevel"]="The average level of your items is %d.",["history.noLevel"]="Nothing is noted yet.",["history.oneLevelText"]="One step will be added here at each level, with the items you will have found.",["history.startLevel"]="The first level noted.",
- ["history.one"]="Your first outfit is noted.",["history.oneText"]="Change an item, an enchant or your talents: a step will appear here, with what it brought you. One per hour at most.",
+ ["history.one"]="Your first outfit is noted.",["history.soon"]="Your outfit will be noted once its total is calculated.",["history.oneText"]="Change an item, an enchant or your talents: a step will appear here, with what it brought you. One per hour at most.",
  ["history.since"]="DPS since %s",["history.sinceClose"]="No clear gap since %s",["history.near"]="Give or take %s, %s.",["history.whole"]="The outfit you wear, against the first one noted.",
  ["history.wait"]="Your outfits are fighting…",["history.measuring"]="Your old outfits are fighting again…",
  ["history.start"]="The first outfit noted. Everything is counted from it.",

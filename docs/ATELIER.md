@@ -24,7 +24,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 | Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. Spécialisations connues, races, code WoWSims |
 | Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
 | Adversaire | Six combats de départ, durée, niveau, armure, type, nombre de cibles, pause, lieu. Chaque choix de la rotation montre ce qu’il change |
-| Tenues | Comparer des tenues entières en solo, en donjon et en raid. Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale). Importer et exporter |
+| Tenues | Comparer des tenues entières en solo, en donjon et en raid, avec ce que rapporte chaque pièce. Lire [celle d’un autre joueur](#la-tenue-dun-autre-joueur). Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale). Importer et exporter |
 
 Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP, pas d’adversaire avant le niveau 60.
 
@@ -35,14 +35,51 @@ Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP,
 1. Les lignes visibles d’abord, sur une première série courte, en gris.
 2. Puis les mieux placées sur davantage de combats. Le nombre prend alors sa couleur.
 3. La ligne sous la souris passe en premier.
+4. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
 
-La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire : revenir en arrière est immédiat.
+La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire : revenir en arrière est immédiat. `B.join` ajoute des lignes à la liste affichée : les pièces d’une tenue que le joueur vient de choisir. Une liste dont les nombres ne dépendent pas de toute la fiche le dit avec `ground` : [la progression](FENETRE.md#ma-progression) ne refait que la marche nouvelle.
 
-Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. En combat, tout s’arrête.
+Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. Si elle se ferme au milieu d’un combat, sa série est perdue. En combat, tout s’arrête.
 
 ## Le lieu du combat
 
 Trente-quatre objets valent plus en forêt, dans la neige, en ville ou de nuit. « Lieu » place le combat dans une instance, à l’endroit où se trouve le personnage, ou dans des biomes choisis un par un. Solo, Donjon et Raid n’ont aucun lieu : un bonus n’est jamais compté en silence. Les règles viennent de WoWSims (`tools/areas.py`, `tests/biomes.py`).
+
+## La tenue d’un autre joueur
+
+![Ce que la tenue d’un autre donnerait sur toi](media/tenue-d-un-autre.jpg)
+
+Sous la liste des tenues, une bande dit qui est en cible et ce que l’on peut en faire, avant tout clic. **Lire sa tenue** lit ce qu’il porte, enchantements et suffixes compris (`Inspect.lua`). Sa tenue entre dans la liste, portée par le personnage : mes talents, ma race, ma préparation.
+
+À droite, la même tenue en solo, en donjon et en raid, puis **Pièce par pièce** : ce que chaque changement rapporte seul sur la tenue portée. Un clic sur une ligne essaie ce changement, **Essayer** met toute la tenue, **Garder** l’enregistre. Les deux mains changent ensemble quand l’une ne peut pas suivre seule. Un anneau ou un bijou commun aux deux tenues n’est pas une différence, quel que soit son côté.
+
+| Situation | Ce que dit la bande |
+| --- | --- |
+| Personne, une créature, soi-même | Cibler un joueur de sa classe |
+| Une autre classe | Son nom, sa classe, et que seules les tenues de la même classe se comparent |
+| Adversaire, trop loin, refus du jeu, fenêtre du jeu ouverte sur quelqu’un d’autre | La raison, et quoi faire |
+| Deux demandes en moins de deux secondes | Attendre |
+| Pas de réponse en cinq secondes, joueur parti, aucune pièce donnée | Ce qui s’est passé. Rien n’est redemandé sans un clic |
+
+- **Une pièce inconnue** du catalogue, ou cachée par le client, laisse la mienne à sa place et la bande de droite les compte. Un enchantement illisible ne compte pas, et c’est dit.
+- **Les noms ne sont pas enregistrés.** Les six dernières tenues lues restent en mémoire jusqu’à la déconnexion. Seul **Garder** en met une dans la sauvegarde, sous ce nom.
+- **Un bouton DeltaSim** apparaît à côté de la fenêtre d’inspection du jeu, pour un joueur de la même classe et au niveau 60. Il ouvre cette salle sur sa tenue.
+
+### Ce que le client permet
+
+Lu dans le code d’interface de Forever 1.60.1 (71542), sous `Interface/AddOns`. `tests/client_api.py` relit ces points.
+
+| Sujet | Source | Conséquence |
+| --- | --- | --- |
+| `NotifyInspect` n’est ni protégé ni restreint | `Blizzard_APIDocumentationGenerated/PlayerScriptDocumentation.lua`, ligne 1516 | Un addon peut demander, hors combat |
+| La réponse est `INSPECT_READY`, avec l’identifiant du joueur | `PaperDollInfoDocumentation.lua`, ligne 352 | Une réponse pour quelqu’un d’autre est ignorée |
+| Le serveur abandonne les demandes trop rapprochées | `Blizzard_InspectUI/Camelot/Blizzard_InspectUI.lua`, ligne 106 | Deux secondes entre deux demandes, jamais de seconde demande automatique |
+| Le jeu écrit l’unité au moment de demander, ouvre sa fenêtre à la réponse, oublie le joueur en la fermant | Même fichier, lignes 41 à 50, 88 à 95 et 144 à 152 | Fenêtre ouverte sur le même joueur : ses pièces sont lues sans rien demander. `ClearInspectPlayer` seulement si aucune fenêtre du jeu n’inspecte |
+| Le menu du jeu refuse un adversaire, une cible trop loin, et tout le monde quand on est mort | `Blizzard_UnitPopupShared/UnitPopupSharedButtonMixins.lua`, lignes 285 à 302 | `UnitCanAttack`, `UnitIsDeadOrGhost`, `CanInspect` et `CheckInteractDistance` donnent la raison |
+| Identité, classe et nom peuvent être cachés | `UnitDocumentation.lua`, lignes 911, 1241, 2489 et 3296 | `issecretvalue` sur chaque réponse. Sans identité, rien n’est lu |
+| Les pièces se lisent par lien | `Blizzard_InspectUI/Mainline/InspectPaperDollFrame.lua`, ligne 220 | Le lien porte l’enchantement et le suffixe. Il arrive parfois après la réponse : relu pendant trois secondes au plus |
+
+La fenêtre d’inspection n’est ni modifiée ni accrochée à une fonction. Le bouton est créé hors combat, comme celui de la fenêtre du personnage (`Dock.lua`, `K.face` et `K.foot`).
 
 ## Échanger une tenue
 
@@ -61,5 +98,6 @@ Afficher une liste mesurée : `B.show(id, lignes)` une fois par état, `B.look(l
 ## Limites
 
 - Les prix demandent Auctionator, et les composants viennent du client. Sans l’un des deux, aucun prix n’est affiché.
+- Les talents de l’autre joueur ne sont pas lus : sa tenue est essayée avec les miens.
 - La valeur d’un talent est celle d’un point ajouté ou retiré à cette fiche. Deux valeurs ne s’additionnent pas.
 - Aucun essai en jeu pour l’instant.

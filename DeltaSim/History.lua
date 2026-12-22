@@ -355,7 +355,7 @@ function H.draw(ui,X,Y,w,h)
  if H.kind()=="level" or H.before and #levels()>1 then levelling(ui,X,Y,w,h);return end
  local list=outfits()
  local n=#list
- if n<2 then alone(ui,X,Y,w,h,T("history.one"),T("history.oneText"));return end
+ if n<2 then alone(ui,X,Y,w,h,T(list[1].now and "history.soon" or "history.one"),T("history.oneText"));return end
  local picked=pick(list)
  local rows=measure(list,picked)
  if B.blocked then alone(ui,X,Y,w,h,T("history.stopped"),B.blocked);return end

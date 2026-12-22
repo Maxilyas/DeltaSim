@@ -31,6 +31,7 @@ end
 -- measures on the bench: the worker of the first one stops meanwhile.
 function E.face(name)
  E.real,E.past=name=="real" or nil,name=="past" or nil
+ S.history.before=nil
  if E.past then S.fight.close() else S.bench.close();S.fight.open() end
 end
 -- A click on the character: everything that can take this place. A second click goes back.
