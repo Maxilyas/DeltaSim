@@ -128,8 +128,8 @@ end
 function K.note(o)
  local n=0
  for _ in pairs(o.miss) do n=n+1 end
- local text=n>0 and T(n>1 and "other.misses" or "other.miss",n) or nil
- if o.bare>0 then text=(text and text.." " or "")..T(o.bare>1 and "other.bares" or "other.bare",o.bare) end
+ local text=n>0 and T(S.many(n) and "other.misses" or "other.miss",n) or nil
+ if o.bare>0 then text=(text and text.." " or "")..T(S.many(o.bare) and "other.bares" or "other.bare",o.bare) end
  return text
 end
 -- What the room says before any click: who is there, why his outfit can or cannot be read, and whether to offer it.

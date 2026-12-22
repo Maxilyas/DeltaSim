@@ -35,7 +35,7 @@ C_Item.RequestLoadItemDataByID=function(id) loads[#loads+1]=id end
 local people=1
 function someone(o)
  people=people+1
- o.guid,o.level,o.class,o.token=o.guid or "Player-1-000"..people,o.level or 60,o.class or DeltaSim.class.name,o.token or DeltaSim.class.key
+ o.guid,o.level,o.class,o.token=o.guid or "Player-1-000"..people,o.level or 60,o.class or DeltaSim.text("class."..DeltaSim.class.key),o.token or DeltaSim.class.key
  o.gear,o.ench,o.suffix=o.gear or {},o.ench or {},o.suffix or {}
  return o
 end
@@ -511,6 +511,30 @@ fight({dps=318,duration=48,label="|cffff0000"..string.rep("Très long ",40).."|r
 ''')
     print("Sentences: another player, kept, tried, other talents, a doubt, three fights, real fights OK")
 
+def english():
+    """The same answers in English: words, numbers, percent, links, length."""
+    import english as other
+    vm=other.client("ROGUE","enUS")
+    vm.globals().length=15
+    vm.execute(workshop.SETUP+CHAT+OTHER+"mockBags[0]={mockItem(12590),mockItem(15063),mockItem(17768),mockItem(9492)};login()"+KAELIS,name="english")
+    vm.execute('''
+local H=S.share
+-- The walk of tests/english.py has a slow clock of its own.
+function debugprofilestop() return os.clock()*1000 end
+assert(S.language.key=="en");S.context.write(DeltaSimDB,"raid");S.changed();SlashCmdList.DELTASIM("");mockDrain(400000);E.navigate(1);S.Draw();mockDrain(400000)
+local n=0;for _,e in ipairs(S.essentialModel().items) do local text=H.piece(e.focus,e);if text then n=n+1;legal(text) end end;assert(n>=3,n)
+local pick={id=17068,link=mockItem(17068)}
+local function say(t) local r={slot=16,old={id=S.live.gear[16]},unit="DPS",samples=200,settled=true,status="settled"};for k,v in pairs(t) do r[k]=v end;return legal(H.piece(r,pick)) end
+assert(say({delta=31.4,margin=4.2,direction="gain"})=="[Deathbringer] instead of [Force of the Hippogryph]: +31 DPS for me in a raid, give or take 4. (DeltaSim)")
+assert(say({delta=2.54,margin=4.2,direction="uncertain"}):find(": too close to call in a raid (+2.5 DPS, give or take 4.2). (DeltaSim)",1,true))
+DeltaSimDB.duration,DeltaSimDB.durationVariation=33,0;S.changed();assert(say({delta=31.4,margin=4.2,direction="gain"}):find("+31 DPS for me over 33 sec against a level 63 target, give or take 4.",1,true));S.context.apply("raid")
+assert(legal(H.fight({dps=1402.4,duration=94.2,label="Onyxia",boss=true,model=1733}))=="Onyxia: 1,402 DPS in 94 sec. That is 81% of what the simulation expects from my outfit. (DeltaSim)")
+S.frame:Hide();room();target(kaelis);assert(seen("Kaelis, Rogue, level 60"));press("Read outfit");mockEvent("INSPECT_READY",kaelis.guid);frames(3);settle();S.Draw()
+assert(legal(H.outfit(Z.picked)):find("^Outfit of Kaelis: %+%d+ DPS for me in a raid, give or take %d+[.%d]*%. Mostly %[Deathbringer%] %(%+%d+%)"),H.outfit(Z.picked))
+Z.keep("Raid");settle();S.Draw();for _,q in ipairs(Z.rows) do if q.saved then q.value={n=200,delta=20,margin=5};assert(legal(H.outfit(q)):find("^The outfit “Raid”: %+20 DPS")) end end
+''')
+    print("Sentences in English: words, decimal point, percent, legal links OK")
+
 def chat():
     """The controls: one button beside the answer, the key on its number. The line of the player opens, nothing is sent."""
     vm=workshop.rogue()
@@ -714,6 +738,10 @@ assert(tips[4].tip:find("non compté",1,true) and B.rows[3].value.delta==0,tips[
 one.gear[16],two.gear[16]=17068,12590;check(B.rows[4],one,two);assert(tips[5].tip:find("Felstriker, ",1,true) and tips[5].tip:find("DPS",1,true),tips[5].tip)
 clickAt(tips[3].x+5,tips[3].y+9);assert(seen("pièce inconnue") and seen("Deathbringer"))
 clickAt(tips[5].x+5,tips[5].y+9);assert(not seen("pièce inconnue") and seen("Felstriker"))
+-- An outfit that the rules of today refuse, without a weapon or with talents for two daggers: the steps go around it.
+S.state.history=nil;gearT=M.copy(now);clock=clock+7200;wear(2,{});wear(2,{[16]=17068})
+local list=kept();table.insert(list,2,{at=clock-100,o=S.exchange.pack({gear={[5]=now[5]},ench={},suffix={}}),t=list[1].t});S.state.history=list;S.Draw();settle();S.Draw()
+assert(#kept()==3 and #columns()==2 and columns()[2].tip:find("Deathbringer, +",1,true),#columns());one.gear[16],two.gear[16]=now[16],17068;check(B.rows[1],one,two)
 -- The first pieces of all had no data: the way starts with the ones that came after them.
 S.state.history=nil;gearT=M.copy(now);clock=clock+7200;wear(2,{[5]=900004,[16]=900005,[11]=900006});wear(2,now);past();assert(#columns()==2 and B.rows[1].value.delta==0 and columns()[2].tip:find("non compté",1,true))
 ''')
@@ -810,7 +838,7 @@ people={none=false,ready=kaelis,other=someone({name="Wwwwwwwwwwww",class="Cheval
     vm.execute("press('Essayer');settle()");look("outfit tried")
     print("Pages: every state of the outfits, the way and the strip fits OK")
 
-ALL=[same_class,refusals,combat,missing,window,hands,sentences,outfits,chat,steps,saved,levels,pages]
+ALL=[same_class,refusals,combat,missing,window,hands,sentences,outfits,english,chat,steps,saved,levels,pages]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

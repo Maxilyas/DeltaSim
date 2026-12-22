@@ -284,7 +284,7 @@ local function strip(ui,X0,Y,w)
  F.well(ui,X0,Y,w,STRIP)
  local size=F.width(title,14)<=free and 14 or 12
  F.text(ui,X0+12,Y+3,free,20,F.fit(title,size,free),F.gold,size)
- F.text(ui,X0+12,Y+22,free,30,F.lay(T("other."..(why or "ready"),S.class.name),12,free,2),F.dim,12,nil,2)
+ F.text(ui,X0+12,Y+22,free,30,F.lay(T("other."..(why or "ready"),T("class."..S.class.key)),12,free,2),F.dim,12,nil,2)
  if open then F.button(ui,X0+w-128,Y+11,118,32,T(why=="again" and "other.reread" or "other.read"),function() S.inspect.read(who.unit) end,why and "dark" or "red",T("other.readTip"),14) end
 end
 local function compare(ui,X0,Y,w,h)

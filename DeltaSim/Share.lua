@@ -32,12 +32,13 @@ local function short(text)
 end
 -- What the reader sees of a text: the colours and the numbers of a link take no room in the line.
 function H.visible(text) return (text:gsub("|c[^|]+|H[^|]+|h",""):gsub("|h|r","")) end
+-- The sentence is in the language of the window: its reader is most often of the same country.
 -- A gap and its margin. Whole numbers from ten on, as in the window, unless rounding let the margin catch up with the gap.
 local function numbers(delta,margin)
  local gap=math.abs(delta)
  local function round(v) return tonumber(string.format("%.0f",v)) end
  local fine=gap<9.95 or margin and (round(gap)>round(margin))~=(gap>margin)
- local function write(v,sign) return (string.format((sign and "%+" or "%")..(fine and ".1f" or ".0f"),v):gsub("%.0$",""):gsub("%.",",")) end
+ local function write(v,sign) return S.comma((string.format((sign and "%+" or "%")..(fine and ".1f" or ".0f"),v):gsub("%.0$",""))) end
  return write(delta,true).." "..S.unit,margin and margin>0 and write(math.max(.1,margin)) or nil
 end
 -- "en raid". The fight of the player's own is told by its length and its enemies.
@@ -45,7 +46,8 @@ local function fight(key)
  local c=S.context.current()
  key=key or c and c.key
  if key~="custom" then return key and T("tip.in."..key) or "" end
- return c.targets>1 and T("share.many",c.duration,c.targets,c.level) or T("share.one",c.duration,c.level)
+ local length=T("fight.seconds",c.duration)
+ return c.targets>1 and T("share.many",length,c.targets,c.level) or T("share.one",length,c.level)
 end
 -- The same reading as the window: v has the gap, its margin, and what its answer leaves out. close is the sentence for
 -- a gap inside its margin.
@@ -85,7 +87,7 @@ H.ready=firm
 function H.outfit(row,place)
  local v=place and place.value or row.value
  if not firm(v) then return end
- local name=row.trial and T("share.trial") or (row.seen or row.outfit.other) and short(row.name) or T("share.outfit",short(row.name))
+ local name=row.trial and T("share.trial") or (row.seen or row.outfit.other) and short(row.name) or T("share.outfit",S.quote(short(row.name)))
  -- Read without them, the gap would be the one of the pieces.
  if row.talents then name=T("share.talents",name) end
  local face=B.face(v)
@@ -105,10 +107,9 @@ function H.outfit(row,place)
 end
 -- A real fight of the player, read by the counter of the game or typed in.
 function H.fight(r)
- local dps=string.format("%.0f",r.dps)
- local seconds=string.format("%.0f",r.duration)
- local text=r.manual and T("share.typed",dps,seconds) or r.boss and T("share.boss",short(r.label),dps,seconds) or T("share.fight",dps,seconds)
- if r.model and r.model>0 then text=text.." "..T("share.model",math.floor(100*r.dps/r.model+.5)) end
+ local dps,length=S.whole(r.dps),T("fight.seconds",math.floor(r.duration+.5))
+ local text=r.manual and T("share.typed",dps,length) or r.boss and T("share.boss",short(r.label),dps,length) or T("share.fight",dps,length)
+ if r.model and r.model>0 then text=text.." "..T("share.model",S.percent(math.floor(100*r.dps/r.model+.5))) end
  return sign(text)
 end
 

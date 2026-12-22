@@ -89,6 +89,25 @@ local function complete(list)
   if list[first] then for j,p in ipairs(list) do if not known(p) then take(p,list[j<first and first or j-1]) end end end
  end
 end
+-- Worn under the preparation of today. Other talents bring back the way of playing that goes with them.
+local function dress(b,o)
+ local real=W.real()
+ Z.wear(b,{gear=o.gear,ench=o.ench,suffix=o.suffix,talents=o.talents or real.talents,options=real.options})
+ if not o.talents or S.same(o.talents,real.talents) then return end
+ if S.mana then S.mana.auto(b)
+ else for _,key in ipairs({"useSnD","backstab","ambush","ambushVanish","ambushGhost"}) do b.options[key]=nil end end
+end
+-- The rules of today can refuse an old outfit: talents that ask for two daggers, a weapon of another class. It has no
+-- number, and the steps go around it.
+local tested={}
+local function fights(p)
+ if tested.version~=S.version then tested={version=S.version} end
+ if tested[p.key]==nil then
+  local b=M.copy(S.sheet)
+  dress(b,p.fight);tested[p.key]=not M.build(b,DeltaSimDB).error
+ end
+ return tested[p.key]
+end
 -- The one that is worn ends the list, kept already or not.
 local function outfits()
  local list={}
@@ -101,6 +120,7 @@ local function outfits()
  local key=X.pack(real).."|"..(code(real.talents) or "")
  if #list==0 or list[#list].key~=key then list[#list+1]={outfit=real,key=key.."|now",now=true} end
  complete(list)
+ for j=#list-1,1,-1 do if not fights(list[j]) then table.remove(list,j) end end
  return list
 end
 local function levels()
@@ -110,14 +130,6 @@ local function levels()
   if sound(q) and type(q.i)=="number" then list[#list+1]={level=n,value=q.i,outfit=X.unpack(q.o),key=n} end
  end
  return list
-end
--- Worn under the preparation of today. Other talents bring back the way of playing that goes with them.
-local function dress(b,o)
- local real=W.real()
- Z.wear(b,{gear=o.gear,ench=o.ench,suffix=o.suffix,talents=o.talents or real.talents,options=real.options})
- if not o.talents or S.same(o.talents,real.talents) then return end
- if S.mana then S.mana.auto(b)
- else for _,key in ipairs({"useSnD","backstab","ambush","ambushVanish","ambushGhost"}) do b.options[key]=nil end end
 end
 -- All that the old outfits take from today. The pieces of today are no part of it: after a new one, only its own step
 -- has to be measured.
@@ -178,8 +190,7 @@ local function called(c)
  if not c.piece then return c.enchant and D.enchant(c.enchant) or T("work.noEnchant") end
  return c.id and name(c.id) or T("history.without",name(c.old))
 end
-local function digits(n) return (tostring(n):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ",""):gsub("%.",",")) end
-local function near(v) return (string.format(v.margin<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin)):gsub("%.",",")) end
+local function near(v) return S.comma(string.format(v.margin<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin))) end
 -- "+31 DPS, à 4 près". A gap inside its margin is told as one that cannot be told.
 local function result(row,list)
  local v=row.value
@@ -190,13 +201,13 @@ local function result(row,list)
  if not counted then return T("history.unknown"),"none" end
  if v.delta==0 and v.margin==0 then return T("history.equal"),"same" end
  local face=B.face(v)
- return T(face=="same" and "history.close" or "history.gap",W.number(v.delta).." "..S.unit,near(v)),face
+ return T(face=="same" and "history.close" or "items.near",W.number(v.delta).." "..S.unit,near(v)),face
 end
 -- "21 déc. : Hache du tonnerre, +31 DPS, à 4 près"
 local function told(p,list,text)
  local names={}
  for j,c in ipairs(list) do if j<=2 then names[j]=called(c) end end
- if #list>2 then names[2]=names[2].." "..T(#list>3 and "history.others" or "history.other",#list-2) end
+ if #list>2 then names[2]=names[2].." "..T(S.many(#list-2) and "history.others" or "history.other",#list-2) end
  names[#names+1]=text
  return T("history.tip",when(p),table.concat(names,", "))
 end
@@ -220,7 +231,7 @@ local function stairs(ui,X,Y,w,h,points,picked,unit,foot)
  for k=from,to do
   local y=at(k*step)
   F.stretch(ui,"skin4","gloss",X+LEFT,y,w-LEFT-12,1,"6B6152",.45)
-  F.text(ui,X+4,y-9,LEFT-12,18,digits(k*step),F.dim,11,"RIGHT")
+  F.text(ui,X+4,y-9,LEFT-12,18,S.whole(k*step),F.dim,11,"RIGHT")
  end
  F.text(ui,X+8,Y+3,160,18,unit,F.dim,11)
  if foot then F.text(ui,X+4,base+10,LEFT-12,20,foot,F.dim,11,"RIGHT") end
