@@ -292,8 +292,10 @@ local function answer(ui,v,pick,X,Y,WI,HE)
  else
   local face,word=V.answer(r)
   local number=amount(r)
+  local told=S.share.can(r)
+  local function tell() return S.share.piece(r,pick) end
   icon(ui,pick,X+16,Y+16,56)
-  local box=number and WI-206 or WI-100
+  local box=number and WI-206 or told and WI-184 or WI-100
   local size=long(name(pick),17)<=box and 17 or 14
   F.text(ui,X+84,Y+14,box,30,fit(name(pick),size,box),quality(ui,pick),size)
   local wide=number and WI-200 or WI-100
@@ -302,7 +304,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if number then
    F.text(ui,X+WI-118,Y+10,102,38,number,tone[face],28,"RIGHT")
    F.text(ui,X+WI-118,Y+46,102,20,r.unit,dim,13,"RIGHT")
-  end
+   ui.hit(X+WI-116,Y+10,104,58,told and S.share.shift(tell) or nil,rowTip(r)..(told and "\n"..T("share.shift") or ""))
+  elseif told then S.share.button(ui,X+WI-90,Y+18,tell) end
   F.mark(ui,V.badge(r),X+32,Y+104,32)
   F.text(ui,X+58,Y+86,WI-74,34,word,tone[face],20)
   local note
@@ -342,7 +345,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   F.text(ui,X+18,y+50,WI-66,22,r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore"),dim,13)
+   F.text(ui,X+18,y+50,WI-(told and 146 or 66),22,r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore"),dim,13)
+   if told then S.share.button(ui,X+WI-122,y+50,tell) end
    F.help(ui,X+WI-38,y+51,19,V.origin(r))
    for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
     if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
@@ -528,7 +532,8 @@ local function detail(ui,v,X,Y)
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
   local limit=r.partial and r.warnings[1] and V.limit(plain(r.warnings[1]),o.id,r.old and r.old.id) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
   if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
-  ui.hit(X+350,Y+8,262,112,nil,rowTip(r))
+  local told=not o.rough and S.share.can(r)
+  ui.hit(X+350,Y+8,262,112,told and S.share.shift(function() return S.share.piece(r,o) end) or nil,rowTip(r)..(told and "\n"..T("share.shift") or ""))
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
  if v.action then F.button(ui,X+CHART-148,Y+20,132,40,v.action.label,v.action.run,"red",v.action.tip,15) end
  if v.second then F.button(ui,X+CHART-148,Y+70,132,40,v.second.label,v.second.run,"dark",v.second.tip,14) end

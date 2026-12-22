@@ -74,6 +74,15 @@ function B.show(id,rows)
  B.count()
 end
 function B.current(id) return B.id==id and B.version==S.version end
+-- More questions for the list on screen: what stands behind the line that the player chose.
+function B.join(rows)
+ for _,row in ipairs(rows) do
+  row.value=B.memory.values[row.key]
+  if S.ep and not B.blocked and not row.value then score(row) end
+  B.rows[#B.rows+1]=row
+ end
+ B.count()
+end
 function B.count()
  local done,total=0,0
  for j,row in ipairs(B.rows) do
@@ -127,6 +136,8 @@ local function todo()
   if open(row,B.first) then return row,B.first end
  end
  for _,row in ipairs(B.seen) do if open(row,B.firm) then return row,B.firm end end
+ -- wanted: the one line whose number the player came for has the margin of a settled one.
+ for _,row in ipairs(B.seen) do if row.wanted and open(row,B.last) then return row,B.last end end
  local best={}
  for _,row in ipairs(B.rows) do if row.value and not row.fixed and not row.error then best[#best+1]=row end end
  table.sort(best,function(a,b)

@@ -70,6 +70,8 @@ Tracker.lua
 Review.lua
 Fight.lua
 Exchange.lua
+Share.lua
+Inspect.lua
 Workshop.lua
 RoomPieces.lua
 RoomTalents.lua

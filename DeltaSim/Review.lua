@@ -117,6 +117,7 @@ local function readMeter(manual)
    r.snapshot=ctx and ctx.snapshot or nil
    r.casts=ctx and ctx.casts or nil
    r.outcome=ctx and ctx.outcome or nil
+   r.boss=ctx and ctx.boss and true or nil
    r.source=signature
    latest=max(latest or 0,id)
    store(r)
@@ -277,7 +278,8 @@ local function report(ui,F,T,r,X,Y,w,h)
  -- The sentence first, then the two numbers behind it.
  local text=ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  F.text(ui,X+20,Y+10,w-40,28,text,ratio and F.gold or F.ink,16)
- F.text(ui,X+20,Y+38,w-40,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-40),F.dim,12)
+ F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
+ S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(r.dps,r.model or 0,1)
  local wide=w-250
  for j,v in ipairs({{T("real.you"),r.dps,"FFD94F"},{T("real.model"),r.model,"8FC7FF"}}) do
