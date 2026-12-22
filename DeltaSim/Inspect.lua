@@ -100,6 +100,10 @@ local function gather()
  if (late>0 or o.read==0) and w.age<LATE then return end
  done(o.read==0 and "empty" or nil,o)
 end
+local function attempt()
+ local ok,err=pcall(gather)
+ if not ok then K.lastError=err;if K.wait then done("silent") end end
+end
 local sign
 local function tick(self,dt)
  if signing then signing=nil;local ok,err=pcall(sign);if not ok then K.lastError=err;if badge then badge:Hide() end end end
@@ -109,10 +113,7 @@ local function tick(self,dt)
  w.age,w.next=w.age+dt,w.next-dt
  if w.next>0 then return end
  w.next=STEP
- if w.ready then
-  local ok,err=pcall(gather)
-  if not ok then K.lastError=err;done("silent") end
- elseif w.age>=PATIENCE then done("silent") end
+ if w.ready then attempt() elseif w.age>=PATIENCE then done("silent") end
 end
 -- unit is a target, or the player that the window of the game shows: his pieces are there already then.
 function K.read(unit)
@@ -122,9 +123,10 @@ function K.read(unit)
  local mine=not inspected(true)
  if mine and last and math.abs(now()-last)<SLOW then K.failed={why="slow",who=who};return false end
  K.failed=nil
- K.wait={who=who,mine=mine,ready=not mine or nil,age=0,next=mine and STEP or 0}
+ K.wait={who=who,mine=mine,ready=not mine or nil,age=0,next=STEP}
  frame:SetScript("OnUpdate",tick)
- if mine then last=now();ask(NotifyInspect,unit) end
+ -- What a window of the game shows is there now, and may not be once it closes.
+ if mine then last=now();ask(NotifyInspect,unit) else attempt() end
  return true
 end
 -- What the outfit of somebody could not tell. Nil when everything was read.

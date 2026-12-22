@@ -374,7 +374,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   end
   -- What it would replace, when nothing else needs the room.
   local old=r.old
-  if old and old.id and y<=Y+HE-170 then
+  if old and old.id and y<=Y+HE-(#(pick.rows or {})>1 and 182 or 170) then
    F.text(ui,X+18,y,WI-36,22,T("items.wear"),gold,14)
    icon(ui,old,X+18,y+26,34)
    F.text(ui,X+62,y+26,WI-80,34,fit(name(old),14,WI-80),quality(ui,old),14)

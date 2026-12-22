@@ -257,7 +257,9 @@ def window():
 inspect(someone({name="Brannoch",class="Chaman",token="SHAMAN"}));assert(not badge(),"another class has no button")
 mockCombat=true;inspect(kaelis);assert(not badge(),"nothing is created in combat");mockCombat=nil
 inspect(kaelis);local b=assert(badge());assert(b.shown and not S.frame and #requests==0)
-b.scripts.OnClick(b,"LeftButton");frames(3);mockDrain(400000);W,B,Z,K,H=S.workshop,S.bench,S.workshop.rooms.sets,S.inspect,S.share
+-- Whatever closes the window of the game at this moment, his pieces are read before.
+local open=S.open;S.open=function() uninspect();open() end
+b.scripts.OnClick(b,"LeftButton");S.open=open;inspection.unit,inspection.shown="target",true;assert(#S.inspect.seen==1);frames(3);mockDrain(400000);W,B,Z,K,H=S.workshop,S.bench,S.workshop.rooms.sets,S.inspect,S.share
 assert(S.frame:IsShown() and E.page==5 and W.room=="sets" and Z.view=="list")
 S.Draw();assert(#K.seen==1 and Z.picked.name=="La tenue de Kaelis" and #requests==0 and cleared==0,"the window of the game had his pieces already")
 -- Read again from the room while that window shows him: still no question, and the client keeps following him.
