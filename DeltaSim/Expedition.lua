@@ -631,7 +631,8 @@ local function chart(ui,v,X,Y)
   local on=c.selected==o
   if o.value.margin then
    local a1,b1=height(value+o.value.margin),height(math.max(0,value-o.value.margin))
-   F.stretch(ui,"skin3","gloss",cx-6,a1,12,math.max(2,b1-a1),o.rough and "8C857A" or "3FD14A",.34)
+   -- The bar never promises more than the answer: green for a settled gain only.
+   F.stretch(ui,"skin3","gloss",cx-6,a1,12,math.max(2,b1-a1),o.rough and "8C857A" or value>o.value.margin and "3FD14A" or "D9962E",.34)
   end
   if on then F.stretch(ui,"skin5","select",cx-31,y-31,62,62) end
   icon(ui,o,cx-22,y-22,44)

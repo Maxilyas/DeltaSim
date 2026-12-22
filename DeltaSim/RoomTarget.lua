@@ -39,15 +39,19 @@ end
 -- A target or a place with its picture: recognised before it is read. note stands at the right, in its color.
 local function tile(ui,x,y,w,h,icon,name,on,fn,tip,note,color)
  F.well(ui,x,y,w,h,on)
- local m=math.min(36,h-6)
- F.medal(ui,x+4,y+(h-m)/2,m,icon,on and "FFD21A" or "B49A66")
+ local m,around=math.min(36,h-6),12
  local right=note and note~="" and F.width(note,12)+10 or 0
- local wide=w-m-12-right
+ -- A long word takes a little of the picture and of the space around it.
+ local long=0
+ for word in name:gmatch("%S+") do long=math.max(long,F.width(word,11)) end
+ if long>w-m-around-right then around=7;m=math.max(math.min(m,30),math.min(m,math.floor(w-around-right-long))) end
+ F.medal(ui,x+around/3,y+(h-m)/2,m,icon,on and "FFD21A" or "B49A66")
+ local wide=w-m-around-right
  -- The longest word decides: it is never cut when a smaller letter saves it.
  local size=F.width(name,13)<=wide and 13 or 12
  for word in name:gmatch("%S+") do if F.width(word,size)>wide then size=11 end end
  local lines=F.width(name,size)>wide and h>=36 and 2 or 1
- F.text(ui,x+m+8,y,wide,h,lines>1 and F.lay(name,size,wide,2) or F.fit(name,size,wide),on and F.gold or F.ink,size,nil,lines>1 and 2 or nil)
+ F.text(ui,x+m+around*2/3,y,wide,h,lines>1 and F.lay(name,size,wide,2) or F.fit(name,size,wide),on and F.gold or F.ink,size,nil,lines>1 and 2 or nil)
  if right>0 then F.text(ui,x+w-right-4,y,right,h,note,color or F.dim,12,"RIGHT") end
  return ui.hit(x,y,w,h,fn,tip or name)
 end
@@ -157,28 +161,29 @@ end
 local function switches(sheet)
  if S.mana then return (S.mana.hunter and hunter or paladin)(sheet or S.sheet) end
  local list={}
- local function option(key,default,rival)
+ local function option(key,spell,default,rival)
   local function read(b)
    local v=b.options[key]
    if v==nil then return default(b) end
    return v and true or false
   end
-  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),on=read,put=function(b,v)
+  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),spell=spell,on=read,put=function(b,v)
    b.options[key]=v
    if v and rival then rival(b) end
    if not v and key=="stealth" then b.options.ambush=false end
   end}
  end
  local no=function() return false end
- option("useSnD",function(b) return (b.talents.ImprovedSliceAndDice or 0)>=3 end)
- option("prioSlice",no);option("backstab",function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
- option("useVanishGarrote",function() return true end)
- option("stealth",no);option("ambush",no,function(b) b.options.stealth=true end)
- option("ambushVanish",no);option("ambushGhost",no);option("expose",no);list[#list].shared=true
- list[#list+1]={key="evisCP",name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
- list[#list+1]={key="ruptureMode",name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}
- for _,key in ipairs({"backstabRank9","eviscerateRank9"}) do
-  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),plain=true,on=function(b) return b.options[key] and true or false end,put=function(b,v) b.options[key]=v or nil end}
+ option("useSnD",6774,function(b) return (b.talents.ImprovedSliceAndDice or 0)>=3 end)
+ option("prioSlice",6774,no);option("backstab",11281,function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
+ option("useVanishGarrote",1857,function() return true end)
+ option("stealth",1787,no);option("ambush",11269,no,function(b) b.options.stealth=true end)
+ option("ambushVanish",1857,no);option("ambushGhost",14278,no);option("expose",11198,no);list[#list].shared=true
+ list[#list+1]={key="evisCP",spell=11300,name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
+ list[#list+1]={key="ruptureMode",spell=11275,name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}
+ for _,q in ipairs({{"backstabRank9",25300},{"eviscerateRank9",31016}}) do
+  local key=q[1]
+  list[#list+1]={key=key,name=T("play."..key),tip=T("play."..key.."Tip"),plain=true,spell=q[2],on=function(b) return b.options[key] and true or false end,put=function(b,v) b.options[key]=v or nil end}
  end
  return list
 end
@@ -420,15 +425,25 @@ local function play(ui,X0,Y,w,h)
  if not B.current(id) then R.rows=rows(list);B.show(id,R.rows) end
  local by={}
  for _,row in ipairs(R.rows) do by[row.key]=row end
- local tall=34
- local shown=math.floor((h-88)/tall)
+ -- A choice between words needs two lines in its buttons: the word, then what it is worth.
+ local space=h-88
+ local function high(o) return o.values and 46 or 34 end
+ local function count(from,step)
+  local n,used=0,0
+  while list[from+n*step] and used+high(list[from+n*step])<=space do used=used+high(list[from+n*step]);n=n+1 end
+  return n
+ end
  F.button(ui,X0+10,Y+h-46,w-20,36,T("tune.start"),function() R.tune=true;if not S.search.found("habits") then S.search.start("habits") end end,"red",T("tune.startTip"),15)
- R.first=math.max(1,math.min(R.first,math.max(1,#list-shown+1)))
+ -- The names of the choices take what they need, their buttons share the rest.
+ local from=0
+ for _,o in ipairs(list) do if o.values then from=math.max(from,math.min(128,F.width(o.name,12)+4)+(o.spell and 26 or 0)) end end
+ R.first=math.max(1,math.min(R.first,#list-count(#list,-1)+1))
+ local shown=count(R.first,1)
  local seen={}
+ local y=Y+38
  for j=0,shown-1 do
   local o=list[R.first+j]
-  if not o then break end
-  local y=Y+38+j*tall
+  local tall=high(o)
   local function note(row)
    local v=row and row.value
    if not row or row.error then return "",F.dim end
@@ -441,19 +456,21 @@ local function play(ui,X0,Y,w,h)
    F.button(ui,X0+10,y,w-26,tall-4,o.name.."   ·   "..(pet and T("pet."..S.sheet.options.pet) or T("play.noPet")),function() R.pets=true;R.first=1 end,"dark",o.tip,13)
   elseif o.values then
    F.well(ui,X0+10,y,w-26,tall-4)
-   F.text(ui,X0+20,y,130,tall-4,F.fit(o.name,12,128),F.dim,12)
+   local left=o.spell and 26 or 0
+   if o.spell then ui.icon(X0+15,y+9,24,nil,o.spell) end
+   F.text(ui,X0+20+left,y,from+2-left,tall-4,F.fit(o.name,12,from-left),F.dim,12)
    local now=o.read(S.sheet)
-   local wide=math.floor((w-170)/#o.values)
+   local wide=math.floor((w-42-from)/#o.values)
    for k,v in ipairs(o.values) do
     local row=by["o"..o.key..tostring(v[1])]
     if row then seen[#seen+1]=row end
     local text,color=note(k>1 and row or nil)
-    local x=X0+148+(k-1)*wide
-    F.button(ui,x,y+2,wide-4,tall-8,"",function() W.change(function(b) o.write(b,v[1]) end) end,now==v[1] and "red" or "dark",
+    local x=X0+24+from+(k-1)*wide
+    F.button(ui,x,y+3,wide-4,tall-10,"",function() W.change(function(b) o.write(b,v[1]) end) end,now==v[1] and "red" or "dark",
      o.name.."   ·   "..v[2]..(row and row.value and "\n"..T("play.against",o.values[1][2],W.explain(row.value)) or "").."\n"..o.tip)
     local has=k>1 and text~=""
-    F.text(ui,x+2,has and y or y+2,wide-8,has and 17 or tall-8,F.fit(v[2],has and 11 or 12,wide-8),now==v[1] and "FFE28A" or "EFE8DA",has and 11 or 12,"CENTER")
-    if has then F.text(ui,x+2,y+14,wide-8,14,text,color,10,"CENTER") end
+    F.text(ui,x+2,y+(has and 5 or 3),wide-8,has and 16 or tall-10,F.fit(v[2],12,wide-8),now==v[1] and "FFE28A" or "EFE8DA",12,"CENTER")
+    if has then F.text(ui,x+2,y+20,wide-8,16,text,color,12,"CENTER") end
    end
   else
    local row=by["o"..o.key]
@@ -463,9 +480,10 @@ local function play(ui,X0,Y,w,h)
    F.check(ui,X0+10,y,w-26,tall-4,o.name,on,function() W.change(function(b) o.put(b,not on) end) end,
     o.name.."\n"..o.tip..(row and row.value and "\n"..T("prep.brings",W.explain(row.value)) or ""),o.spell and {spell=o.spell} or nil,text,color)
   end
+  y=y+tall
  end
  B.look(seen)
- F.scroll(ui,X0+w-9,Y+38,shown*tall-4,R.first,shown,#list,function(step) R.first=R.first+step end)
+ F.scroll(ui,X0+w-9,Y+38,y-Y-42,R.first,shown,#list,function(step) R.first=R.first+step end)
 end
 function R.draw(ui,X0,Y,w,h)
  fight(ui,X0,Y,LEFT,h)

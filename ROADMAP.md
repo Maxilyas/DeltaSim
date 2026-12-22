@@ -370,3 +370,5 @@ Le joueur a filmé deux minutes de la 0.26.0 : Voleur de niveau 60, client en an
 - **Des images** pour les raids, les donjons, les cibles et les étapes de la carte : quarante-six icônes du jeu, vérifiées dans ses données.
 - **La visite** ne couvre plus ce qu’elle montre, et ne coupe plus de texte.
 - **La meilleure tenue** disait « déjà parmi les meilleures » à côté d’un gain de +82 DPS, quand une pièce avait un effet non compté. Elle dit maintenant quoi changer, avec le signe « à vérifier ».
+- **Adversaire** : les habitudes du Voleur ont leurs icônes, comme celles des autres classes. Les choix entre plusieurs mots ont la place d’écrire leur nombre dessous, et les noms longs ne sont plus coupés.
+- **Page d’un emplacement** : la barre d’une pièce trop proche pour trancher est ambre. Le vert reste aux gains sûrs.
