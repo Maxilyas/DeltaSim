@@ -56,8 +56,6 @@ Journal.lua
 Guide.lua
 NativeAtlas.lua
 Native.lua
-ForgeAtlas.lua
-Forge.lua
 Widgets.lua
 EquipmentViews.lua
 ManaViews.lua

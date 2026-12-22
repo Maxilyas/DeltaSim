@@ -184,7 +184,7 @@ local function dress(m,gear,asset)
  if m.SetRotation then m:SetRotation(m.angle) end
  if m.SetPortraitZoom then m:SetPortraitZoom(m.zoom) end
 end
--- The material of the Sanctuary windows, from the shadow under the leather to the stones on top.
+-- The material of the windows, from the shadow under the stone to the signs on top.
 -- Icons sit between skin5 and skin6, texts above everything.
 local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",1},skin7={"ARTWORK",5}}
 local function create(k,f)
@@ -247,7 +247,7 @@ local function widget(v,popup)
   z:SetColorTexture(rgb(v.color))
   if v.progressBar then S.progressBar=z;S.progressWidth=tonumber(v.progressBar) end
  elseif skins[v.k] then
-  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "forge")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
+  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "native")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
   z:SetTexCoord(v.crop[1],v.crop[2],v.crop[3],v.crop[4])
   local r,g,b=rgb(v.color or "FFFFFF")
   z:SetVertexColor(r,g,b,v.alpha or 1)

@@ -116,7 +116,7 @@ def skin(img,v,scale,cache={}):
     from PIL import Image
     from io import BytesIO
     import numpy as np
-    name=v.asset or 'forge';f='DeltaSim/Art/'+name+'.tga'
+    name=v.asset or 'native';f='DeltaSim/Art/'+name+'.tga'
     if name not in cache:cache[name]=np.asarray(Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA')).astype(np.float32)
     t=cache[name];H,W=t.shape[:2]
     x0,y0=round(v.x*scale),round(v.y*scale);w,h=max(1,round((v.x+v.w)*scale)-x0),max(1,round((v.y+v.h)*scale)-y0)

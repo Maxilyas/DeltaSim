@@ -1,4 +1,4 @@
-"""The material of the Sanctuary windows: atlas, nine-part cuts, answers, sizes. Add --zip <archive>."""
+"""The material of the windows: atlas, nine-part cuts, answers, sizes. Add --zip <archive>."""
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -8,23 +8,24 @@ def atlas():
     from PIL import Image
     vm=modules.load("ROGUE")
     names=[n for n in ui.read("DeltaSim/DeltaSim.toc").splitlines() if n.endswith(".lua")]
-    assert names.index("ForgeAtlas.lua")<names.index("Forge.lua")<names.index("Sanctuary.lua")<names.index("Layout.lua")<names.index("RollView.lua")
-    for name in ("forge","forge_leather","forge_parchment","forge_page","forge_edgeh","forge_edgev","forge_hall","forge_hero"):
+    assert names.index("NativeAtlas.lua")<names.index("Native.lua")<names.index("Expedition.lua")<names.index("Layout.lua")<names.index("RollView.lua")
+    assert names.index("QuestView.lua")<names.index("RollView.lua")
+    for name in ("native","native_stone","native_relief","native_hero"):
         f="DeltaSim/Art/"+name+".tga"
         raw=ui.archive.read(f) if ui.archive else Path(f).read_bytes()
         # The client reads uncompressed 32-bit files whose sides are powers of two.
         assert raw[2]==2 and raw[16]==32,(name,raw[2],raw[16])
         for side in Image.open(BytesIO(raw)).size:assert side&(side-1)==0 and side<=1024,(name,side)
-    pieces={k:list(v.values()) for k,v in vm.globals().DeltaSimForge.items()}
+    pieces={k:list(v.values()) for k,v in vm.globals().DeltaSimNative.items()}
     for n,(l,r,t,b,w,h) in pieces.items():
         assert 0<=l<r<=1 and 0<=t<b<=1 and abs((r-l)*1024/2-w)<.01,n
     boxes=list(pieces.items())
     for i,(n,a) in enumerate(boxes):
         for m,b in boxes[i+1:]:assert a[1]<=b[0] or b[1]<=a[0] or a[3]<=b[2] or b[3]<=a[2],(n,m)
     vm.execute('''
-local F,A=DeltaSim.forge,DeltaSimForge
+local F,A=DeltaSim.native,DeltaSimNative
 -- A cut in nine covers its rectangle exactly, whatever the size, and never overlaps.
-for _,name in ipairs({"panel","button_red","glow","gilt","ink","bar"}) do
+for _,name in ipairs({"button_red","button_dark","well","well_hot","tab","bar"}) do
  for _,size in ipairs({{300,90},{41,33},{20,18},{500,300}}) do
   local area,out=0,{}
   local ui={add=function(k,x,y,w,h,t) out[#out+1]={x,y,w,h};area=area+w*h;assert(w>0 and h>0 and x>=-1e-6 and y>=-1e-6 and x+w<=size[1]+1e-6 and y+h<=size[2]+1e-6);return t end}
