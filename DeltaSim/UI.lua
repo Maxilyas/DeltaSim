@@ -453,6 +453,8 @@ events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:RegisterEvent("UNIT_INVENTORY_CHANGED")
 events:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 events:RegisterEvent("PLAYER_TALENT_UPDATE")
+-- A point placed in the trees of this client is confirmed by these two (Blizzard_ClassTalentsFrame.lua).
+for _,e in ipairs({"TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED"}) do pcall(events.RegisterEvent,events,e) end
 events:RegisterEvent("PLAYER_LEVEL_UP")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -469,6 +471,10 @@ events:SetScript("OnEvent",function(self,e,name)
   end
   if not C.enchantsChanged(RS.live) then return end
   RS.read();redraw();return
+ end
+ if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" then
+  if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();redraw() end
+  return
  end
  if e=="PLAYER_REGEN_DISABLED" then
   if RS.busy then RS.stop("Calcul interrompu en combat.") end
