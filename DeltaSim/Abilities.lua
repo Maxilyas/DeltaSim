@@ -1,12 +1,19 @@
--- Rogue abilities and APL execution, level 60, single target from behind.
+-- One fight of a Rogue, level 60, from behind. The rotation is Rotation.lua, unusual effects are in Extras.lua.
+-- E.NewFight prepares a profile once and returns the function that plays a fight. Everything a fight reads often
+-- is a local of that function: plain Lua reaches a local or an upvalue about five times faster than a field.
+-- What a profile decides (weapons, talents, listeners) is settled there, what a fight changes starts in `begin`.
+-- File names in the comments are those of the reference, github.com/wowsims/forever.
 local E,D=DeltaSimEngine,DeltaSimData
-local I,record,roll,snap=E.Iter,E.record,E.roll,E.snap
-local min,max=math.min,math.max
+local min,max,floor,ceil,huge=math.min,math.max,math.floor,math.ceil,math.huge
+local MOD,MUL=E.MOD,E.MUL
+local snap=E.snap
 local finish={[11198]=true,[11275]=true,[1325758]=true,[11300]=true,[6774]=true}
 local discounted={[11281]=true,[11294]=true,[16511]=true,[14278]=true,[1241584]=true,[11300]=true,[1325758]=true}
-local function count(it,name)
- local r=record(it,name);r.casts=r.casts+1;return r
-end
+-- WoWSims checks non-reactive major cooldowns (including Thistle Tea) at a GCD-ready look.
+local off={[20572]=true,[14177]=true,[1259799]=true,[1259812]=true,[14183]=true,[-1]=true}
+local unseen={[6774]=true,[13877]=true,[13750]=true,[14185]=true,[1857]=true} -- keep Stealth
+E.offGCD=off
+E.finishers=finish
 function E.setupAbilities(c,p,val)
  local T,o=p.talents or {},p.options or {}
  local function v(k,i) return val(k,i or 1,T[k]) end
@@ -52,302 +59,1245 @@ function E.setupAbilities(c,p,val)
   end
  end
 end
-function I:startAbilities()
- self.hemoUntil,self.ghostUntil,self.markUntil,self.ruptureUntil,self.exposeUntil=-1,-1,-1,-1,-1
- self.bootUntil,self.eluneUntil,self.eurekaUntil=-1,-1,-1
- self.markReady,self.ghostReady,self.prepReady,self.premedReady,self.sealReady=0,0,0,0,0
- self.windReady,self.chiliReady,self.teaReady,self.potReady,self.eurekaReady,self.eluneReady=0,0,0,0,0,0
- self.stealth=self.c.stealth
- if self.c.premed then self.premedReady=118;self:addCP(2);count(self,"Premeditation") end
-end
-function I:price(id)
- local n=self.c.costs[id] or 0
- if self.bootUntil>self.t and finish[id] then n=n-10 end
- if self.poisedUp then n=n-self.c.poisedReduction end
- if self.eurekaUntil>self.t and discounted[id] then n=math.floor(n*.9) end
- return max(0,n)
-end
-function I:pay(id)
- local n=self:price(id)
- self.energy=self.energy-n;self.poisedUp=false
- if finish[id] then self.bootUntil=-1 end
- return n
-end
-function I:eureka() return self.eurekaUntil>self.t and 1.1 or 1 end
-function I:bleedBonus() return self.hemoUntil>self.t and 1.4 or 1 end
--- Blade Flurry copies one landed melee hit, white or special, onto the next target
--- (talents_combat.go). Identical armor there, no recursion into poisons, combo points
--- or other triggers. Item damage procs and periodic damage are not melee hits.
-function I:flurry(dmg)
- if self.bfUntil>self.t and E.Targets(self.c.encounter,self.t)>1 then
-  local r=record(self,"Blade Flurry")
-  r.hits=r.hits+1;r.dmg=r.dmg+dmg
+
+-- Item damage over time rolls a crit on every tick: the spell data flags these effects Periodic Can Crit,
+-- all but the three listed here (16413 Fireball, 1306816 and 1309967 Rock to the Face).
+E.noTickCrit={[16413]=true,[1306816]=true,[1309967]=true}
+
+function E.NewFight(c)
+ local record=c.record
+ local known,costs=c.known,c.costs
+ local R -- the streams of the running fight (Engine.lua)
+ local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
+
+ ------------------------------------------------------------------------------
+ -- What the profile decides
+ ------------------------------------------------------------------------------
+ local mhT,ohT,dual=c.mhTable,c.ohTable,c.dw
+ local mhLow,mhSpan,mhSpeed,mhNorm=c.mh.min,c.mh.max-c.mh.min,c.mh.speed,c.mhNorm
+ local ohSpeed,ohMult=dual and c.oh.speed,c.ohMult
+ local baseAP,maxEnergy=c.ap,c.maxEnergy
+ local poisonMH,poisonOH=c.mhPoison,c.ohPoison
+ local venomChance,wind,chili,magicTaken=c.venomChance,c.wind,c.chili,c.magicTaken
+ local hackMH,hackOH,hackChance=c.mhExtraAttacks,c.ohExtraAttacks,c.hsExtraChance
+ local uses=c.onUse
+ -- Targets: the main one, and the others inside their window. A pause stops the character's own attacks.
+ local enc=c.encounter
+ local crowd=enc.count and enc.count>=2 and min(8,floor(enc.count)) or 1
+ local crowdFrom,crowdTo=enc.addStart or 0,enc.addEnd or huge
+ local pauseAt=enc.pauseAt or huge
+ local pauseEnd=enc.pauseAt and enc.pauseAt+(enc.pauseLen or 0) or huge
+
+ ------------------------------------------------------------------------------
+ -- What a fight changes
+ ------------------------------------------------------------------------------
+ local t,duration,energy,regen,cp,poised,coldBlood,stealth,savedMH,savedOH,cost
+ local mhNext,ohNext,tickNext,dpNext,garroteNext -- clocks
+ local gcdUntil,sndUntil,bfUntil,arUntil,venomUntil,bloodFuryUntil,berserkUntil,totemUntil,jujuUntil
+ local dpUntil,dpStacks,garroteUntil,hemoUntil,ghostUntil,markUntil,ruptureUntil,exposeUntil,bootUntil,eluneUntil,eurekaUntil
+ local shankReady,bfReady,arReady,cbReady,vanishReady,ruthReady,bloodFuryReady,berserkReady,hackReady,markReady,ghostReady
+ local prepReady,premedReady,sealReady,windReady,chiliReady,teaReady,potReady,eurekaReady,eluneReady
+ local markCP,stored,itemsAt,cloudAt
+ local buffAP,buffCrit,buffAgiCrit,buffSpellCrit,buffHit,buffExpertise,buffArmorPen,buffHaste,buffSpellHit,bonusSP,flat
+ local minorDebuff,majorDebuff,armorDebuff,tortureEnd,tortureStacks
+ -- When the rotation looks again: a time, a cooldown, or an amount of energy.
+ local recheck,cooldownAt,needEnergy
+ -- `watch`: an on-use effect counts hits. `extraHits`: something in Extras.lua hears every hit.
+ local watch,extraHits
+ -- Cached values. `stats` changes with every buff: each attack keeps its table for one value of it.
+ local stats,armor,armorUntil=0
+ local spellStats,spellMiss,spellCrit,spellTop
+ -- Slow clocks: the earliest of everything but swings, item effects and energy. Found again when one moves.
+ local slowAt,slowKind,slowWins,slowMoved
+ -- Timed events of item effects (buff ends, damage over time, ramps) in a short list: { t, fn }.
+ local events,spare,eventsMoved={},{},false
+ local landed,X -- defined below
+
+ local function targets(at)
+  if crowd==1 or at<crowdFrom or at>=crowdTo then return 1 end
+  return crowd
  end
-end
-function I:storeMark(dmg,bleed,proc)
- if not bleed and not proc then self:flurry(dmg) end
- if self.markUntil<=self.t then return end
- local cp,c=self.markCP,self.c
- local cap=(156+245*cp+0.04*cp*self:ap())*(1+(c.sheetCrit+self.buffCrit)/100)*c.markMult*1.5
- if self.stored<cap then self.stored=min(cap,self.stored+dmg*.12*cp*c.markMult*(bleed and 2 or 1)) end
-end
-function I:raidProcs(hand,special,noWind,windOnly)
- local c=self.c
- if (c.extra or self.relic) and not windOnly then self:extraHits(hand,special) end
- local u=c.chili and not windOnly and roll(self.rng,"chili")
- if u and u<.05 and self.t>=self.chiliReady then
-  self.chiliReady=self.t+10
-  local r=count(self,"Dragonbreath Chili")
-  -- The breath is a cone: every other target rolls its own hit and crit, on a second stream.
-  for j=1,E.Targets(c.encounter,self.t) do
-   local result=self:rollSpell(j==1 and u/.05 or roll(self.rng,"chili adds"),false,true)
-   r[result]=r[result]+1
-   if result~="miss" then r.dmg=r.dmg+65*c.magicTaken*(result=="crits" and 1.5 or 1) end
+ -- A handler keeps its event by moving its time. An event at `huge` leaves the list and is used again.
+ local function schedule(at,fn,data)
+  local ev=spare[#spare]
+  if ev then spare[#spare]=nil else ev={} end
+  ev.t,ev.fn,ev.data=snap(at),fn,data
+  events[#events+1]=ev;eventsMoved=true
+  return ev
+ end
+ local function gain(n)
+  energy=energy+n
+  if energy>maxEnergy then energy=maxEnergy end
+ end
+ local function points(n)
+  cp=cp+n
+  if cp>5 then cp=5 end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Speed, power and tables
+ ------------------------------------------------------------------------------
+ local haste
+ do
+  local base,snd,bf=c.baseHaste,c.sndHaste,c.bfHaste
+  haste=function()
+   local h=base*buffHaste
+   if berserkUntil>t then h=h*1.1 end
+   if sndUntil>t then h=h*snd end
+   if bfUntil>t then h=h*bf end
+   return h
   end
  end
- u=c.wind and not noWind and (hand=="mh" or special) and roll(self.rng,"wind")
- if u and u<.20 and self.t>=self.windReady then
-  self.windReady=snap(self.t+.1)
-  local r=count(self,"Windfury Totem")
-  local result=self:rollSpecial(u/.20,c.mhTable,c.mhCritBonus)
+ -- A haste change scales what is left of each swing by old / new speed (attack.go UpdateSwingTimers).
+ local function rescale(old,new)
+  if new==old then return end
+  local f=old/new
+  if mhNext>t then mhNext=snap(t+(mhNext-t)*f) end
+  if dual and ohNext>t then ohNext=snap(t+(ohNext-t)*f) end
+ end
+ local function power()
+  local ap=baseAP+buffAP
+  if bloodFuryUntil>t then return ap*1.1 end
+  return ap
+ end
+ -- Damage of a weapon for one of its two attack power factors.
+ local function weapon(low,span,speed,name)
+  local s=R[name]*MUL%MOD;R[name]=s
+  local damage=low+s/MOD*span+power()/14*speed
+  if jujuUntil>t then return damage/1.03 end
+  return damage
+ end
+ -- Crit chance against the boss of a melee hit with `bonus` extra crit points, on the hand's table (spell_result.go).
+ -- Crit from Agility is never suppressed; all other crit counts as aura crit, suppressed up to 1.8 points.
+ local sheetCrit,agiCrit,auraSupp=c.sheetCrit,c.agiCrit,c.auraCritSupp
+ local function meleeCrit(tbl,bonus)
+  local pct=sheetCrit+buffCrit+bonus
+  local aura=max(0,min(auraSupp,(pct-agiCrit-buffAgiCrit)/100))
+  return pct/100-(tbl.critSupp+aura)
+ end
+ -- Yellow special: miss > dodge, then a separate crit chance of what lands (spell_outcome.go). One draw serves
+ -- both: once landed, it is uniform above the misses and dodges, and its top share is the crit chance.
+ -- Spells the game files flag "no active defense" cannot be dodged. `sure` is Cold Blood.
+ local function special(tbl,bonus,canCrit,noDefense)
+  local seen,miss,land,top
+  return function(u,sure)
+   if seen~=stats then
+    seen=stats
+    miss=max(0,tbl.miss-tbl.hit-buffHit/100)
+    land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-buffExpertise/100)
+    top=canCrit==false and 2 or 1-(1-land)*meleeCrit(tbl,bonus)
+   end
+   if u<miss then return "miss" elseif u<land then return "dodge" end
+   if u>=top or sure and canCrit~=false and u>=1-(1-land)*meleeCrit(tbl,bonus+100) then return "crits" end
+   return "hits"
+  end
+ end
+ -- A harmful spell: a miss chance, then a separate crit chance of what lands. One draw, as above.
+ local function spellTable()
+  spellStats=stats
+  spellMiss=max(0,c.spellMissBase-c.spellHit-(buffHit+buffSpellHit)/100)
+  spellCrit=c.spellCrit+buffSpellCrit/100
+  spellTop=1-(1-spellMiss)*spellCrit
+ end
+ local function spell(r,base,u,always,noCrit)
+  if spellStats~=stats then spellTable() end
+  if not always and u<spellMiss then r.miss=r.miss+1;return false end
+  if not noCrit and u>=(always and 1-spellCrit or spellTop) then
+   r.crits=r.crits+1;r.dmg=r.dmg+base*magicTaken*1.5
+  else r.hits=r.hits+1;r.dmg=r.dmg+base*magicTaken end
+  return true
+ end
+ -- Damage multiplier of the target's armor until `armorUntil` (spell_resistances.go). In each category only the
+ -- strongest debuff counts (debuffs_auto_gen.go); item debuffs of no category add.
+ local function setArmor()
+  local major,till=c.majorArmor,huge
+  if exposeUntil>t then major=max(2250,major);till=exposeUntil end
+  if c.sunder then
+   -- One application every 1.5 s from the pull.
+   local stacks=t<6 and min(5,floor(t/1.5)+1) or 5
+   major=max(major,450*stacks)
+   if stacks<5 then till=min(till,stacks*1.5) end
+  end
+  local reduction=c.armorReduction+max(c.minorArmor,minorDebuff)+max(major,majorDebuff)+armorDebuff
+  local a=max(0,c.targetArmor-reduction)
+  a=a*(1-c.armorIgnore)
+  a=max(0,a-c.armorPen-buffArmorPen)
+  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+E.mech.armorConstant)),till
+ end
+
+ ------------------------------------------------------------------------------
+ -- Stat buffs of item effects
+ ------------------------------------------------------------------------------
+ -- Adds (k = 1) or removes (k = -1) a buff's stats. Strength and Agility each give one attack power;
+ -- Agility gives crit too, which the boss never suppresses.
+ local function apply(st,k)
+  local old,primary=haste(),c.primaryMult
+  if st.sp then bonusSP=bonusSP+k*st.sp end
+  if st.oilPower then bonusSP=bonusSP+k*st.oilPower end
+  if st.spellHit then buffSpellHit=buffSpellHit+k*st.spellHit end
+  if st.phys then flat=flat+st.phys*k end
+  local agi=st.agi or 0
+  buffAP=buffAP+k*((st.ap or 0)+((st.str or 0)+agi)*primary)
+  local crit=agi*primary*c.critPerAgi
+  buffCrit=buffCrit+k*((st.crit or 0)+crit)
+  buffAgiCrit=buffAgiCrit+k*crit
+  buffSpellCrit=buffSpellCrit+k*(st.crit or 0)
+  buffHit=buffHit+k*(st.hit or 0)
+  buffExpertise=buffExpertise+k*(st.expertise or 0)
+  buffArmorPen=buffArmorPen+k*(st.armorPen or 0)
+  stats=stats+1;armorUntil=-1
+  if st.haste then
+   buffHaste=buffHaste*(1+st.haste/100)^k
+   rescale(old,haste())
+  end
+ end
+ -- Puts up (or refreshes) a timed stat buff; stacking buffs add a stack up to their maximum.
+ local buffs={}
+ local function fade(ev)
+  local b=ev.data
+  apply(b.stats,-b.stacks)
+  b.stacks=0;b.ev=nil;ev.t=huge
+ end
+ local function buff(key,st,dur,most)
+  local b=buffs[key]
+  if not b then b={stacks=0};buffs[key]=b end
+  if b.stacks==0 or most and most>1 and b.stacks<most then
+   apply(st,1);b.stacks=b.stacks+1
+  end
+  if b.ev then b.ev.t=snap(t+dur);eventsMoved=true
+  else b.stats=st;b.ev=schedule(t+dur,fade,b) end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Damage shared by every attack
+ ------------------------------------------------------------------------------
+ local flurryLog=record("Blade Flurry")
+ -- Blade Flurry copies one landed melee hit, white or special, onto the next target (talents_combat.go).
+ -- Identical armor there, no recursion into poisons, combo points or other triggers.
+ -- Item damage procs and periodic damage are not melee hits.
+ local function flurry(dmg)
+  if bfUntil>t and targets(t)>1 then flurryLog.hits=flurryLog.hits+1;flurryLog.dmg=flurryLog.dmg+dmg end
+ end
+ local function mark(dmg,bleed)
+  local n=markCP
+  local cap=(156+245*n+0.04*n*power())*(1+(sheetCrit+buffCrit)/100)*c.markMult*1.5
+  if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+ end
+ local hits
+ -- One kind of white attack: a hand's swing, or the extra main-hand attack an effect grants. It returns the
+ -- function that plays one, given its roll. Miss > dodge > glance > hit > crit (from behind: no parry, no block).
+ -- Off-hand damage is halved, then Dual Wield Specialization applies (attack.go).
+ local function attack(label,main,src,from)
+  local r=record(label)
+  local tbl=main and mhT or ohT
+  local w=main and c.mh or c.oh
+  local low,span,speed=w.min,w.max-w.min,w.speed
+  local bonus=main and c.mhCritBonus or c.ohCritBonus
+  local glanceLow,glanceSpan=tbl.glanceMin,tbl.glanceMax-tbl.glanceMin
+  local damageRoll,glanceRoll=src.." damage",src.." glance"
+  local list=main and c.hears.mhWhite or c.hears.ohWhite
+  local missed=main and c.hears.mhMiss or c.hears.ohMiss
+  local seen,miss,dodge,glance,top
+  return function(u)
+   r.casts=r.casts+1
+   if seen~=stats then
+    seen=stats
+    miss=max(0,tbl.miss+E.mech.dualWieldMissPenalty*(dual and 1 or 0)-tbl.hit-buffHit/100)
+    dodge=miss+max(0,tbl.dodge-tbl.expertise-buffExpertise/100)
+    glance=dodge+tbl.glance
+    -- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
+    top=1-meleeCrit(tbl,bonus)
+   end
+   if u<miss then
+    r.miss=r.miss+1
+    if missed[1] then hits(main,missed,from) end
+    return
+   elseif u<dodge then r.dodge=r.dodge+1;return end
+   local s=R[damageRoll]*MUL%MOD;R[damageRoll]=s
+   local ap=baseAP+buffAP
+   if bloodFuryUntil>t then ap=ap*1.1 end
+   local dmg=low+s/MOD*span+ap/14*speed
+   if jujuUntil>t then dmg=dmg/1.03 end
+   if not main then dmg=dmg*.5*ohMult end
+   -- A flat damage-taken bonus (Gift of Arthas) lands after the attacker's modifiers, before armor.
+   if t>=armorUntil then setArmor() end
+   dmg=(dmg+flat)*armor
+   if u<glance then
+    r.glance=r.glance+1
+    s=R[glanceRoll]*MUL%MOD;R[glanceRoll]=s
+    dmg=dmg*(glanceLow+s/MOD*glanceSpan)
+   elseif u>=top then r.crits=r.crits+1;dmg=dmg*2
+   else r.hits=r.hits+1 end
+   if bfUntil>t then flurry(dmg) end
+   if markUntil>t then mark(dmg) end
+   r.dmg=r.dmg+dmg
+   landed(main,false,list,from)
+  end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Procs of a landed melee hit
+ ------------------------------------------------------------------------------
+ local ipChance,dpChance=c.ipChance,c.dpChance
+ local instantPoison,deadlyPoison,deadlyTick
+ do
+ local instantLog,deadlyLog=record("Instant Poison"),record("Deadly Poison")
+ -- Poisons proc off landed melee hits of the hand carrying them (poisons.go, procs.go). What is left of the
+ -- triggering roll decides the outcome (Engine.lua).
+ instantPoison=function(u,main)
+  local r=instantLog
+  r.casts=r.casts+1
+  if spellStats~=stats then spellTable() end
+  if u<spellMiss then r.miss=r.miss+1;return end
+  local name=main and "poison damage mh" or "poison damage oh"
+  local s=R[name]*MUL%MOD;R[name]=s
+  local dmg=(c.ipBase+D.measured.instantPoisonAp*power())*(1+c.ipVar*(s/MOD-0.5))*c.ipMult*c.natureTaken
+  if venomUntil>t then dmg=dmg*c.venomIP end
+  if u>=spellTop then r.crits=r.crits+1;dmg=dmg*1.5 else r.hits=r.hits+1 end
+  r.dmg=r.dmg+dmg
+  if c.poisonEvents then X.poison() end
+ end
+ -- Each landed application refreshes the duration and adds a stack; the 3 s tick grid stays (poisons.go).
+ deadlyPoison=function(u)
+  local r=deadlyLog
+  r.casts=r.casts+1
+  if spellStats~=stats then spellTable() end
+  if u<spellMiss then r.miss=r.miss+1;return end
+  r.hits=r.hits+1
+  if dpUntil>t then dpStacks=min(c.dpMaxStack,dpStacks+1)
+  else dpStacks=1;dpNext=snap(t+c.dpPeriod);slowMoved=true end
+  dpUntil=snap(t+c.dpDur)
+  if c.poisonEvents then X.poison() end
+ end
+ deadlyTick=function()
+  local dmg=dpStacks*(c.dpTick+D.measured.deadlyPoisonApPerTickStack*power())*c.dpMult*c.natureTaken*(venomUntil>t and c.venomDP or 1)
+  if spellStats~=stats then spellTable() end
+  if c.dpTickCrit and roll("deadly tick")<spellCrit then dmg=dmg*1.5 end
+  deadlyLog.ticks=deadlyLog.ticks+1;deadlyLog.dmg=deadlyLog.dmg+dmg
+ end
+ end
+ -- Every item effect that listens to this hit (Engine.lua sorts them by kind of hit). `from` is the proc whose
+ -- swing this is, which never hears its own swing (ExtraAttackProc). `own`: only the weapon's own effects.
+ hits=function(main,list,from,own)
+  for i=1,#list do
+   local l=list[i]
+   local pr=l.pr
+   if pr~=from and (pr.hand or not own) then
+    -- Read the roll before the internal cooldown: hit k has the same luck in both profiles.
+    local name=l.stream
+    local s=R[name]*MUL%MOD;R[name]=s
+    local u,chance=s/MOD,l.chance
+    if u<chance and t>=pr.ready then
+     if pr.icd>0 then pr.ready=snap(t+pr.icd) end
+     pr.fire(u/chance,main)
+    end
+   end
+  end
+ end
+ local hears=c.hears
+ local ohYellow=hears.ohSpecial
+ do
+ local hack=hackChance>0 and attack("Extra Attack: Hack and Slash",true,"hack")
+ local chiliLog,windLog=chili and record("Dragonbreath Chili"),wind and record("Windfury Totem")
+ local windRoll=special(mhT,c.mhCritBonus)
+ local function windfury(u)
+  local r=windLog
+  windReady=snap(t+.1);r.casts=r.casts+1
+  local result=windRoll(u)
   r[result]=r[result]+1
   if result=="hits" or result=="crits" then
-   local dmg=(self:weaponDamage(c.mh,nil,"wind")+246/14*c.mh.speed+self.flatPhysical)*self:armor()*(result=="crits" and 2 or 1)
+   local base=weapon(mhLow,mhSpan,mhSpeed,"wind damage")
+   if t>=armorUntil then setArmor() end
+   local dmg=(base+246/14*mhSpeed+flat)*armor
+   if result=="crits" then dmg=dmg*2 end
    r.dmg=r.dmg+dmg
    -- A main-hand special for Blade Flurry, but Death Mark's store leaves it out (death_mark.go).
-   self:flurry(dmg)
-   self:afterMeleeLanded("mh",true,nil,"windfury")
+   if bfUntil>t then flurry(dmg) end
+   -- Item effects that hear white hits count this strike too.
+   landed(true,true,hears.mhCounted,nil,true)
   end
  end
-end
-function I:seal()
- if self.c.sealFate>0 and roll(self.rng,"seal fate")<self.c.sealFate and self.t>=self.sealReady then
-  self:addCP(1);self.sealReady=self.t+.5
- end
-end
-local names={[11269]="Ambush",[11281]="Backstab",[16511]="Hemorrhage",[14278]="Ghostly Strike",[1241584]="Mutilate",[11290]="Garrote",
- [11275]="Rupture",[1325758]="Death Mark",[11198]="Expose Armor"}
-function I:useStrike(id)
- local c,t=self.c,self.t
- local r=count(self,names[id])
- local paid=self:pay(id)
- self.gcdUntil=snap(t+1)
- local ghost,ambush,bs,muti=id==14278,id==11269,id==11281,id==1241584
- if ghost then self.ghostReady=t+20 end
- if id==1325758 then self.markReady=t+10 end
- if ambush or id==11290 then self.ghostUntil=-1 end
- local bonus=c.mhCritBonus+(bs and c.bsCrit or ambush and c.ambushCrit or 0)
- local crittable=not (muti or finish[id] or id==11290)
- local outcome=self:rollSpecial(roll(self.rng,names[id].." hit"),c.mhTable,bonus+(self.coldBlood and (bs or ambush) and 100 or 0),crittable,ambush or id==11290 or id==1325758)
- if outcome=="miss" or outcome=="dodge" then r[outcome]=r[outcome]+1;self:addEnergy(paid*.8);return end
- if not muti then r[outcome]=r[outcome]+1 end
- if id==11290 then
-  self.garroteUntil=snap(t+c.garroteDur);self.garroteNext=snap(t+c.garrotePeriod)
-  self:addCP(1)
-  if c.initiative>0 and roll(self.rng,"initiative")<c.initiative then self:addCP(1) end
-  -- A landed main-hand special in the reference (garrote.go): poisons and weapon procs can follow.
-  self:afterMeleeLanded("mh",true,nil,nil,"weapon")
- elseif finish[id] then
-  local cp=self.cp
-  self:applyFinisher(cp)
-  if id==11275 then
-   self.ruptureUntil=snap(t+6+2*cp+c.rupExtra)
-   local expires=self.ruptureUntil
-   self:schedule(t+2,function(it,ev)
-    local e=D.ranks.Rupture.e[1]
-    local dmg=(e[6]+e.ppr[6]*cp+it:ap()*.01*min(3,cp)*1.175)*c.rupMult*it:bleedBonus()
-    if roll(it.rng,"rupture tick")<it:meleeCrit(c.mhTable,0) then dmg=dmg*2 end
-    r.dmg=r.dmg+dmg;r.ticks=r.ticks+1;it:storeMark(dmg,true)
-    if snap(it.t+2)<=expires then ev.t=snap(it.t+2) end
-   end)
-  elseif id==1325758 then
-   self.markUntil=snap(t+6);self.markCP=cp;self.stored=0
-   self:schedule(t+6,function(it) r.dmg=r.dmg+it.stored;r.ticks=r.ticks+1 end)
-  else
-   self.exposeUntil=snap(t+30)
-   if cp==5 then self:addCP(c.talents.ImprovedExposeArmor or 0) end
+ local function breath(u)
+  chiliReady=t+10
+  local r=chiliLog
+  r.casts=r.casts+1
+  if spellStats~=stats then spellTable() end
+  -- The breath is a cone: every other target rolls its own hit and crit, on a second stream.
+  for j=1,targets(t) do
+   if j>1 then u=roll("chili adds") end
+   if u<spellMiss then r.miss=r.miss+1
+   elseif u>=spellTop then r.crits=r.crits+1;r.dmg=r.dmg+65*magicTaken*1.5
+   else r.hits=r.hits+1;r.dmg=r.dmg+65*magicTaken end
   end
-  -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
-  -- Death Mark alone carries Suppress Weapon Procs in the spell data.
-  self:afterMeleeLanded("mh",true,nil,nil,id==1325758 and "mark" or "weapon")
- elseif muti then
-  self:addCP(2)
-  local mult=c.opportunity*(self.dpUntil>t and 1.5 or 1)*self:eureka()
-  for k=1,2 do
-   local main=k==1
-   local w=main and c.mh or c.oh
-   local src=main and "mutilate mh" or "mutilate oh"
-   local crit=roll(self.rng,src.." hit")<self:meleeCrit(main and c.mhTable or c.ohTable,(main and c.mhCritBonus or c.ohCritBonus)+c.mutiCrit+(self.coldBlood and 100 or 0))
-   local base=88+self:weaponDamage(w,1.7,src)*(main and 1 or .5)
-   local dmg=(base*mult*(main and 1 or c.ohMult)+self.flatPhysical)*self:armor()
-   if crit then dmg=dmg*c.ssCritMult;r.crits=r.crits+1;self:seal() else r.hits=r.hits+1 end
-   r.dmg=r.dmg+dmg;self:storeMark(dmg,false);self:afterMeleeLanded(main and "mh" or "oh",true,nil,not main)
-  end
-  self.coldBlood=false
- else
-  local dagger=c.mh.type=="Dagger"
-  local base=self:weaponDamage(c.mh,c.mhNorm,names[id])
-  if bs then
-   base=(base+D.ranks.Backstab.e[1][c.bsRank])*1.5*c.opportunity
-   if c.bsCP>0 and roll(self.rng,"puncturing")<c.bsCP then self:addCP(1) end
-  elseif ambush then
-   base=(base+D.ranks.Ambush.e[1][6])*2.5*c.opportunity
-   if c.initiative>0 and roll(self.rng,"initiative")<c.initiative then self:addCP(1) end
-  elseif ghost then base=base*(dagger and 1.8 or 1.25);self.ghostUntil=snap(t+7)
-  else base=base*(dagger and 2.1 or 1.45);self.hemoUntil=snap(t+15) end
-  if bs or ambush then self.coldBlood=false end
-  local dmg=(base*(ambush and 1 or self:eureka())+self.flatPhysical)*self:armor()
-  if outcome=="crits" then dmg=dmg*(ambush and 2 or c.ssCritMult); self:seal() end
-  r.dmg=r.dmg+dmg;self:storeMark(dmg,false);self:addCP(1)
-  self:afterMeleeLanded("mh",true,nil,ambush)
  end
-end
+ -- The poison on that hand, Hack and Slash's extra swing, the items, then the raid.
+ -- quiet, for a hit that deals no damage of its own, counted over twelve reference fights:
+ --   "weapon"  Garrote, Rupture and Expose Armor as they are applied: the poison and the weapon's own
+ --             chance-on-hit effects and enchant roll, the other items do not (Flame Lash 0 in 133).
+ --   "mark"    Death Mark, which carries Suppress Weapon Procs: nothing rolls but Windfury Totem (0 in 151).
+ landed=function(main,yellow,list,from,noWind,quiet)
+  if watch and not quiet then X.landed(yellow) end
+  if quiet~="mark" then
+   local kind=poisonOH
+   if main then kind=poisonMH end
+   if kind then
+    local name=main and "poison mh" or "poison oh"
+    local s=R[name]*MUL%MOD;R[name]=s
+    local u=s/MOD
+    local venom=venomUntil>t and venomChance or 0
+    if totemUntil>t then venom=venom+.30 end
+    if kind=="DP" then
+     local chance=dpChance+venom
+     if u<chance then deadlyPoison(u/chance) end
+    elseif kind=="IP" then
+     local chance=ipChance+venom
+     if u<chance then instantPoison(u/chance,main) end
+    elseif u<.10 then
+     local r=record("Instant Toxin")
+     r.casts=r.casts+1
+     spell(r,19+12*roll(main and "poison damage mh" or "poison damage oh"),u/.10)
+    end
+   end
+   if main and hackMH or not main and hackOH then
+    local u=roll(main and "hack mh" or "hack oh")
+    if u<hackChance and t>=hackReady then
+     hackReady=snap(t+c.hsICD)
+     hack(u/hackChance)
+    end
+   end
+   if list[1] then hits(main,list,from,quiet=="weapon") end
+   if c.holyGloves and not quiet then X.gloves() end
+   if extraHits then X.hits(main,yellow) end
+   if chili then
+    local s=R.chili*MUL%MOD;R.chili=s
+    if s/MOD<.05 and t>=chiliReady then breath(s/MOD/.05) end
+   end
+  end
+  if wind and not noWind and (main or yellow) then
+   local s=R.wind*MUL%MOD;R.wind=s
+   if s/MOD<.20 and t>=windReady then windfury(s/MOD/.20) end
+  end
+ end
+ end
 
-local ready={[13877]="bfReady",[13750]="arReady",[20572]="bloodFuryReady",[14177]="cbReady",[1259799]="eluneReady",[1259812]="eurekaReady",
- [1329549]="shankReady",[14183]="premedReady",[14278]="ghostReady",[14185]="prepReady",[1325758]="markReady",[1857]="vanishReady",[7676]="teaReady",[-1]="potReady"}
--- WoWSims checks non-reactive major cooldowns (including Thistle Tea) at a GCD-ready look.
-local off={[20572]=true,[14177]=true,[1259799]=true,[1259812]=true,[14183]=true,[1857]=true,[-1]=true}
-function I:can(id)
- if not self.c.known[id] then return false end
- if self.t<self.gcdUntil and not off[id] then return false end
- if ready[id] and self[ready[id]]>self.t then return false end
- if finish[id] and self.cp<1 then return false end
- if (id==11269 or id==11290) and not self.stealth and self.ghostUntil<=self.t then return false end
+ ------------------------------------------------------------------------------
+ -- Item effects: pr.fire(u, main) plays one trigger
+ ------------------------------------------------------------------------------
+ local debuffs,dots={},{}
+ do
+ local function countDebuffs()
+  local total,minor,major=0,0,0
+  for _,d in pairs(debuffs) do
+   if d.stacks>0 then
+    local amount=d.def.amount*d.stacks
+    if d.def.category=="minor" then minor=max(minor,amount)
+    elseif d.def.category=="major" then major=max(major,amount)
+    else total=total+amount end
+   end
+  end
+  armorDebuff,minorDebuff,majorDebuff=total,minor,major
+  armorUntil=-1
+ end
+ local function debuffEnds(ev)
+  local d=ev.data
+  if t+1e-9<d.untilT then ev.t=d.untilT;return end
+  d.stacks=0;d.ev=nil
+  countDebuffs();ev.t=huge
+ end
+ -- Item damage: a magic spell rolls spell hit and spell crit, a physical one the melee table and armor.
+ local function damageEffect(pr,def,r)
+  local direct=def.min and def.max and def.max>0
+  local low,span=def.min or 0,(def.max or 0)-(def.min or 0)
+  local family=def.family and def.family==c.family and def.multiplier
+  local physical=def.school=="Physical"
+  local damageRoll,tickRoll=pr.id.." damage",pr.id.." tick"
+  local outcome=not def.magic and special(mhT,0,def.canCrit)
+  local always,canCrit,torture=def.alwaysHits,def.canCrit,def.torture
+  local dot=def.dot
+  local d=dot and (dots[pr.key] or {untilT=0})
+  if d then dots[pr.key]=d end
+  local base=dot and dot.tick*(def.magic and magicTaken or 1)
+  local steady=E.noTickCrit[def.spell]
+  local function tick(ev)
+   local dmg=base
+   if not steady then
+    if def.magic then
+     if spellStats~=stats then spellTable() end
+     if roll(tickRoll)<spellCrit then dmg=dmg*1.5 end
+    elseif roll(tickRoll)<meleeCrit(mhT,0) then dmg=dmg*2 end
+   end
+   r.ticks=r.ticks+1
+   r.dmg=r.dmg+dmg -- bleeds ignore armor
+   if physical and markUntil>t then mark(dmg) end
+   ev.t=snap(t+dot.period)
+   if ev.t>d.untilT+1e-9 then ev.t=huge;d.ev=nil end
+  end
+  return function(u)
+   if direct then
+    local s=R[damageRoll]*MUL%MOD;R[damageRoll]=s
+    local dmg=low+s/MOD*span
+    if family then dmg=dmg*family end
+    if torture then dmg=dmg+(tortureEnd>t and tortureStacks or 0) end
+    local result="hits"
+    if outcome then
+     result=outcome(u)
+     if result=="crits" then dmg=dmg*2 end
+     if physical then
+      if t>=armorUntil then setArmor() end
+      dmg=(dmg+flat)*armor
+     end
+    else
+     if spellStats~=stats then spellTable() end
+     if not always and u<spellMiss then result="miss"
+     elseif canCrit and u>=(always and 1-spellCrit or spellTop) then result="crits";dmg=dmg*1.5 end
+     dmg=dmg*magicTaken
+    end
+    r[result]=r[result]+1
+    if torture and result=="hits" then
+     tortureStacks=min(def.stacks,1+(tortureEnd>t and tortureStacks or 0))
+     tortureEnd=t+def.dur
+    end
+    if result~="miss" and result~="dodge" then
+     r.dmg=r.dmg+dmg
+     if physical and markUntil>t then mark(dmg) end
+    end
+   end
+   -- Damage over time: reapplying refreshes the duration and keeps the tick grid.
+   if d then
+    d.untilT=snap(t+dot.dur)
+    if not d.ev then d.ev=schedule(t+dot.period,tick) end
+   end
+  end
+ end
+ -- Rumination: the strike with the hand's weapon, on the special table (items_weapons.go).
+ local function strikeEffect(pr,r)
+  local mhRoll,ohRoll=special(mhT,c.mhCritBonus),dual and special(ohT,c.ohCritBonus)
+  local damageRoll=pr.id.." damage"
+  return function(u,main)
+   r.casts=r.casts+1
+   local result=(main and mhRoll or ohRoll)(u)
+   r[result]=r[result]+1
+   if result=="miss" or result=="dodge" then return end
+   local w=main and c.mh or c.oh
+   local dmg=weapon(w.min,w.max-w.min,w.speed,damageRoll)
+   if not main then dmg=dmg*.5*ohMult end
+   if t>=armorUntil then setArmor() end
+   dmg=(dmg+flat)*armor
+   if result=="crits" then dmg=dmg*2 end
+   if bfUntil>t then flurry(dmg) end
+   if markUntil>t then mark(dmg) end
+   r.dmg=r.dmg+dmg
+   landed(main,true,main and hears.mhSpecial or ohYellow,pr)
+  end
+ end
+ local function effect(pr)
+  local def,kind=pr.def,pr.def.kind
+  local r=record(pr.label)
+  if kind=="whelp" then return function() r.casts=r.casts+1;X.summon(13049,15,r) end
+  elseif kind=="extra" then
+   local swing=attack("Extra Attack: "..pr.label,true,pr.id,pr)
+   local count,again=def.count or 1,pr.id.." hit"
+   return function(u)
+    swing(u)
+    for _=2,count do swing(roll(again)) end
+   end
+  elseif kind=="damage" then return damageEffect(pr,def,r)
+  elseif kind=="buff" then
+   local key,st,dur,most=pr.key,def.versusDemon and c.mob==2 and {ap=120} or def.stats,def.dur,def.stacks
+   return function() buff(key,st,dur,most);r.casts=r.casts+1 end
+  elseif kind=="energy" then return function() gain(def.amount);r.casts=r.casts+1 end
+  elseif kind=="armor" then
+   local d=debuffs[pr.key] or {stacks=0}
+   debuffs[pr.key]=d;d.def=def
+   return function()
+    d.stacks=min(def.stacks or 1,d.stacks+1)
+    d.untilT=snap(t+def.dur)
+    countDebuffs()
+    if d.ev then d.ev.t=d.untilT;eventsMoved=true else d.ev=schedule(d.untilT,debuffEnds,d) end
+    r.casts=r.casts+1
+   end
+  elseif kind=="strike" then return strikeEffect(pr,r) end
+  return function() end
+ end
+ for _,pr in ipairs(c.procs) do
+  local fire,enemy=effect(pr),pr.def.enemyChance
+  pr.fire=enemy and function(u,main) if u<enemy then fire(u/enemy,main) end end or fire
+ end
+ end
+
+ ------------------------------------------------------------------------------
+ -- Abilities
+ ------------------------------------------------------------------------------
+ local poisedReduction=c.poisedReduction
+ local function price(id)
+  local n=costs[id] or 0
+  if bootUntil>t and finish[id] then n=n-10 end
+  if poised then n=n-poisedReduction end
+  if eurekaUntil>t and discounted[id] then n=floor(n*.9) end
+  return n>0 and n or 0
+ end
+ -- A regen change grants the part of the tick elapsed so far and restarts the 100 ms grid (energy.go).
+ local function regenChanged()
+  local elapsed=.1-(tickNext-t)
+  if elapsed>1e-9 and elapsed<.1 then gain(regen*elapsed/.1) end
+  tickNext=snap(t+.1)
+ end
+ local function bleeding() return hemoUntil>t and 1.4 or 1 end
+ local able,cast={},{}
+ do
+ -- One spell the character knows: ready() is when its cooldown ends, play(paid) what it does once paid for.
+ local function spellbook(id,ready,play,allowed)
+  if not known[id] then return end
+  local base,free,ends,cheaper,quiet=costs[id] or 0,off[id],finish[id],discounted[id],off[id] or unseen[id]
+  local function can()
+   if not free and t<gcdUntil or ready and ready()>t or ends and cp<1 or allowed and not allowed() then return false end
+   local n=base
+   if ends and bootUntil>t then n=n-10 end
+   if poised then n=n-poisedReduction end
+   if cheaper and eurekaUntil>t then n=floor(n*.9) end
+   if n<0 then n=0 end
+   cost=n
+   if energy>=n then return true end
+   if n<needEnergy then needEnergy=n end
+   return false
+  end
+  able[id]=can
+  cast[id]=function()
+   if not can() then return false end
+   if stealth and not quiet then
+    stealth=false
+    if savedMH then
+     mhNext,ohNext=max(t,savedMH),max(t,savedOH)
+     savedMH,savedOH=nil,nil
+    end
+   end
+   play(cost)
+   return true
+  end
+ end
+ -- Pays with energy, using Poised if it is up. A finisher also spends Boot Knife's discount.
+ local function pay(n) energy=energy-n;poised=false end
+ local function lock(seconds) gcdUntil=snap(t+seconds);slowMoved=true end
+ local function seal()
+  if c.sealFate>0 and roll("seal fate")<c.sealFate and t>=sealReady then points(1);sealReady=t+.5 end
+ end
+ -- Relentless Strikes and Ruthlessness, after a finisher lands (rogue.go ApplyFinisher).
+ local function finisher(n)
+  cp=0
+  if c.relentless>0 and roll("relentless")<c.relentless*n then gain(D.measured.relentlessStrikesEnergy) end
+  if c.ruthlessness>0 and roll("ruthlessness")<c.ruthlessness and t>=ruthReady then
+   ruthReady=snap(t+c.ruthICD);points(1)
+  end
+ end
+ local function deal(r,dmg)
+  if bfUntil>t then flurry(dmg) end
+  if markUntil>t then mark(dmg) end
+  r.dmg=r.dmg+dmg
+ end
+ -- The record of a main-hand technique and the function that rolls one cast.
+ local function technique(name,src,bonus,canCrit,noDefense,cold)
+  local r=record(name)
+  local outcome=special(mhT,bonus,canCrit,noDefense)
+  local hitRoll=src.." hit"
+  return r,function()
+   r.casts=r.casts+1
+   local s=R[hitRoll]*MUL%MOD;R[hitRoll]=s
+   local result=outcome(s/MOD,cold and coldBlood)
+   r[result]=r[result]+1
+   return result
+  end
+ end
+ do
+  local r,try=technique("Sinister Strike","sinister",c.mhCritBonus+c.ssCritBonus,nil,nil,true)
+  local points0,ssMult,critMult,refund=D.ranks.SinisterStrike.e[1][c.ssRank],c.ssMult,c.ssCritMult,c.ssRefund
+  spellbook(11294,nil,function(paid)
+   energy=energy-paid;poised=false
+   gcdUntil=snap(t+1);slowMoved=true
+   local result=try()
+   if result=="miss" or result=="dodge" then gain(paid*refund);return end
+   coldBlood=false
+   local dmg=(points0+weapon(mhLow,mhSpan,mhNorm,"sinister damage"))*ssMult
+   if eurekaUntil>t then dmg=dmg*1.1 end
+   if t>=armorUntil then setArmor() end
+   dmg=(dmg+flat)*armor
+   if result=="crits" then dmg=dmg*critMult;seal() end
+   if bfUntil>t then flurry(dmg) end
+   if markUntil>t then mark(dmg) end
+   r.dmg=r.dmg+dmg
+   points(1)
+   landed(true,true,hears.mhSpecial)
+  end)
+ end
+ do
+  local r,try=technique("Eviscerate","eviscerate",c.mhCritBonus+c.evisCritBonus,nil,nil,true)
+  local e=D.ranks.Eviscerate.e[1]
+  local b,spread,per,scale=e[c.evisRank],e.var,e.ppr[c.evisRank],D.measured.eviscerateApPerCP
+  spellbook(11300,nil,function(paid)
+   local n=cp
+   pay(paid);bootUntil=-1
+   lock(1)
+   local result=try()
+   if result=="miss" or result=="dodge" then gain(paid*c.evisRefund);return end
+   coldBlood=false
+   -- The roll spreads the base points alone; per-point damage and attack power add on top (eviscerate.go).
+   local base=b+b*spread*(roll("eviscerate damage")-0.5)+per*n+scale*n*power()
+   local dmg=base*c.evisMult
+   if eurekaUntil>t then dmg=dmg*1.1 end
+   if t>=armorUntil then setArmor() end
+   dmg=(dmg+flat)*armor
+   if result=="crits" then dmg=dmg*2 end
+   deal(r,dmg)
+   finisher(n)
+   landed(true,true,hears.mhSpecial)
+  end)
+ end
+ -- Shank: half the off hand's damage, gives energy. It cannot miss or be dodged (OutcomeMeleeSpecialCritOnly).
+ if known[1329549] then
+  local r,w=record("Shank"),c.oh
+  local bonus,mult=c.ohCritBonus+c.shankCritBonus,0.5*c.shankWeapon*ohMult*c.shankMult
+  spellbook(1329549,function() return shankReady end,function(paid)
+   pay(paid);lock(1)
+   shankReady=snap(t+c.shankCD)
+   if c.hasVenom then venomUntil=snap(t+c.venomDur) end
+   r.casts=r.casts+1
+   local crit=roll("shank hit")<meleeCrit(ohT,bonus)
+   local base=weapon(w.min,w.max-w.min,w.speed,"shank damage")
+   if t>=armorUntil then setArmor() end
+   local dmg=(mult*base+flat)*armor
+   if crit then dmg=dmg*2;r.crits=r.crits+1 else r.hits=r.hits+1 end
+   deal(r,dmg)
+   gain(c.shankEnergy)
+   if c.boot>0 and roll("boot knife")<c.boot then points(2);bootUntil=t+10 end
+   -- A weapon that counts hits hears Shank from the main hand (Items.lua, torture).
+   ohYellow=hears.shank
+   landed(false,true,ohYellow)
+   ohYellow=hears.ohSpecial
+  end)
+ end
+ do
+  local r=record("Slice and Dice")
+  spellbook(6774,nil,function(paid)
+   local n=cp
+   pay(paid);bootUntil=-1
+   lock(1)
+   r.casts=r.casts+1
+   local old=haste()
+   sndUntil=snap(t+(c.sndBase+3*n)*c.sndDurationMult)
+   finisher(n)
+   rescale(old,haste())
+  end)
+ end
+ local function simple(id,name,ready,play)
+  if not known[id] then return end
+  local r=record(name)
+  spellbook(id,ready,function(paid) play(paid);r.casts=r.casts+1 end)
+ end
+ simple(13877,"Blade Flurry",function() return bfReady end,function(paid)
+  pay(paid);lock(1)
+  bfReady=snap(t+c.bfCD)
+  local old=haste()
+  bfUntil=snap(t+c.bfDur)
+  rescale(old,haste())
+ end)
+ simple(13750,"Adrenaline Rush",function() return arReady end,function()
+  lock(1)
+  arReady=snap(t+c.arCD)
+  regenChanged()
+  regen=regen+c.arRegen
+  arUntil=snap(t+c.arDur)
+ end)
+ -- Orc: +10% attack power for 15 s every 2 minutes, off the GCD (racials.go).
+ simple(20572,"Blood Fury",function() return bloodFuryReady end,function() bloodFuryReady,bloodFuryUntil=snap(t+120),snap(t+15) end)
+ simple(14177,"Cold Blood",function() return cbReady end,function() cbReady=snap(t+c.cbCD);coldBlood=true end)
+ local elune={crit=10}
+ simple(1259799,"Elune's Light",function() return eluneReady end,function() eluneReady,eluneUntil=t+180,t+15;buff("elune",elune,15,1) end)
+ simple(1259812,"Eureka!",function() return eurekaReady end,function() eurekaReady,eurekaUntil=t+120,t+8 end)
+ simple(14183,"Premeditation",function() return premedReady end,function() points(2);premedReady=t+120 end)
+ simple(14185,"Preparation",function() return prepReady end,function()
+  lock(1);prepReady=t+600
+  cbReady,vanishReady,premedReady,ghostReady,shankReady,bfReady,arReady=0,0,0,0,0,0,0
+ end)
+ simple(7676,"Thistle Tea",function() return teaReady end,function() teaReady=t+300;gain(100) end)
  -- Vanish is a major cooldown: the reference presses it at a look with the global cooldown ready, where
  -- a Garrote the Ghostly Strike window allows goes first. Pressed during the global cooldown, it was
  -- spent for nothing and the spare Vanish was missing when a Ghostly Strike was dodged.
- if id==1857 and (self.stealth or self.t<self.gcdUntil) then return false end
- local price=self:price(id)
- if self.energy>=price then return true end
- if price<self.needEnergy then self.needEnergy=price end
- return false
-end
-function I:sequence(a,b)
- if self:can(a) and self:can(b) then self:cast(a);return self:cast(b) end
-end
-function I:autoCooldowns()
- local t=self.t
- if self.c.extraCD and self:extraCooldowns() then return true end
- if self.c.berserking and self.berserkReady<=t then self:castBerserking() end
- for i=1,#self.c.onUse do if self:onUseReadyAt(i)<=t then self:useItem(i) end end
- if not self.c.bloodFury and self:cast(13877) then return true end
-end
-function I:cast(id)
- if not self:can(id) then return false end
- local c,t=self.c,self.t
- if self.stealth and not off[id] and id~=6774 and id~=13877 and id~=13750 and id~=14185 then
-  self.stealth=false
-  if self.savedMH then
-   self.mhNext=max(t,self.savedMH);self.ohNext=max(t,self.savedOH)
-   self.savedMH,self.savedOH=nil,nil
+ if known[1857] then
+  local r=record("Vanish")
+  spellbook(1857,function() return vanishReady end,function()
+   savedMH,savedOH=mhNext,ohNext;mhNext,ohNext=huge,huge
+   stealth=true;vanishReady=t+c.vanishCD;r.casts=r.casts+1
+  end,function() return not stealth end)
+ end
+ if c.potion then
+  local r,st=record(c.potion.name),c.potion.stats
+  local bonus={ap=st.ap,agi=st.agi,str=st.str,crit=st.crit,haste=st.speed}
+  spellbook(-1,function() return potReady end,function()
+   potReady=t+(c.potion.cd or 120)
+   buff("potion",bonus,c.potion.duration or 30,1)
+   r.casts=r.casts+1
+   X.drink(r)
+  end)
+ end
+ local function hidden() return stealth or ghostUntil>t end
+ local function opens() if c.initiative>0 and roll("initiative")<c.initiative then points(1) end end
+ -- Garrote lands as a main-hand special (garrote.go): poisons and weapon procs can follow.
+ if known[11290] then
+  local r,try=technique("Garrote","Garrote",c.mhCritBonus,false,true)
+  spellbook(11290,nil,function(paid)
+   pay(paid);lock(1);ghostUntil=-1
+   local result=try()
+   if result=="miss" then gain(paid*.8);return end
+   garroteUntil=snap(t+c.garroteDur);garroteNext=snap(t+c.garrotePeriod);slowMoved=true
+   points(1);opens()
+   landed(true,true,hears.mhSpecial,nil,nil,"weapon")
+  end,hidden)
+ end
+ -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
+ -- Death Mark alone carries Suppress Weapon Procs in the spell data.
+ local function debuffFinisher(id,name,noDefense,ready,play)
+  if not known[id] then return end
+  local r,try=technique(name,name,c.mhCritBonus,false,noDefense)
+  spellbook(id,ready,function(paid)
+   pay(paid);bootUntil=-1
+   lock(1)
+   if ready then markReady=t+10 end
+   local result=try()
+   if result=="miss" or result=="dodge" then gain(paid*.8);return end
+   local n=cp
+   finisher(n)
+   play(n,r)
+   landed(true,true,hears.mhSpecial,nil,nil,id==1325758 and "mark" or "weapon")
+  end)
+ end
+ debuffFinisher(11275,"Rupture",false,nil,function(n,r)
+  local e=D.ranks.Rupture.e[1]
+  ruptureUntil=snap(t+6+2*n+c.rupExtra)
+  local expires=ruptureUntil
+  schedule(t+2,function(ev)
+   local dmg=(e[6]+e.ppr[6]*n+power()*.01*min(3,n)*1.175)*c.rupMult*bleeding()
+   if roll("rupture tick")<meleeCrit(mhT,0) then dmg=dmg*2 end
+   r.dmg=r.dmg+dmg;r.ticks=r.ticks+1
+   if markUntil>t then mark(dmg,true) end
+   if snap(t+2)<=expires then ev.t=snap(t+2) end
+  end)
+ end)
+ debuffFinisher(1325758,"Death Mark",true,function() return markReady end,function(n,r)
+  markUntil=snap(t+6);markCP=n;stored=0
+  schedule(t+6,function() r.dmg=r.dmg+stored;r.ticks=r.ticks+1 end)
+ end)
+ debuffFinisher(11198,"Expose Armor",false,nil,function(n)
+  exposeUntil=snap(t+30);armorUntil=-1
+  if n==5 then points(c.talents.ImprovedExposeArmor or 0) end
+ end)
+ if known[1241584] then
+  local r,try=technique("Mutilate","Mutilate",c.mhCritBonus,false)
+  local mh,oh=c.mh,c.oh or c.mh
+  spellbook(1241584,nil,function(paid)
+   pay(paid);lock(1)
+   local result=try()
+   if result=="miss" or result=="dodge" then gain(paid*.8);return end
+   r.hits=r.hits-1 -- each hand counts its own hit
+   points(2)
+   local mult=c.opportunity*(dpUntil>t and 1.5 or 1)*(eurekaUntil>t and 1.1 or 1)
+   for k=1,2 do
+    local main=k==1
+    local w=main and mh or oh
+    local crit=roll(main and "mutilate mh hit" or "mutilate oh hit")<meleeCrit(main and mhT or ohT,(main and c.mhCritBonus or c.ohCritBonus)+c.mutiCrit+(coldBlood and 100 or 0))
+    local base=88+weapon(w.min,w.max-w.min,1.7,main and "mutilate mh damage" or "mutilate oh damage")*(main and 1 or .5)
+    if t>=armorUntil then setArmor() end
+    local dmg=(base*mult*(main and 1 or ohMult)+flat)*armor
+    if crit then dmg=dmg*c.ssCritMult;r.crits=r.crits+1;seal() else r.hits=r.hits+1 end
+    deal(r,dmg)
+    landed(main,true,main and hears.mhSpecial or hears.ohSpecial,nil,not main)
+   end
+   coldBlood=false
+  end)
+ end
+ -- The other strikes of the main hand. base(damage) turns the weapon's damage into the technique's.
+ local function yellow(id,name,bonus,ready,base,allowed,noDefense,cold)
+  if not known[id] then return end
+  local r,try=technique(name,name,bonus,nil,noDefense,cold)
+  local ambush,damageRoll=id==11269,name.." damage"
+  spellbook(id,ready,function(paid)
+   pay(paid);lock(1)
+   if ready then ghostReady=t+20 end
+   if ambush then ghostUntil=-1 end
+   local result=try()
+   if result=="miss" or result=="dodge" then gain(paid*.8);return end
+   local dmg=base(weapon(mhLow,mhSpan,mhNorm,damageRoll))
+   if cold then coldBlood=false end
+   if not ambush and eurekaUntil>t then dmg=dmg*1.1 end
+   if t>=armorUntil then setArmor() end
+   dmg=(dmg+flat)*armor
+   if result=="crits" then dmg=dmg*(ambush and 2 or c.ssCritMult);seal() end
+   deal(r,dmg)
+   points(1)
+   landed(true,true,hears.mhSpecial,nil,ambush)
+  end,allowed)
+ end
+ local dagger=c.mh.type=="Dagger"
+ yellow(16511,"Hemorrhage",c.mhCritBonus,nil,function(d) hemoUntil=snap(t+15);return d*(dagger and 2.1 or 1.45) end)
+ yellow(14278,"Ghostly Strike",c.mhCritBonus,function() return ghostReady end,function(d) ghostUntil=snap(t+7);return d*(dagger and 1.8 or 1.25) end)
+ yellow(11281,"Backstab",c.mhCritBonus+c.bsCrit,nil,function(d)
+  d=(d+D.ranks.Backstab.e[1][c.bsRank])*1.5*c.opportunity
+  if c.bsCP>0 and roll("puncturing")<c.bsCP then points(1) end
+  return d
+ end,nil,nil,true)
+ yellow(11269,"Ambush",c.mhCritBonus+c.ambushCrit,nil,function(d)
+  opens()
+  return (d+D.ranks.Ambush.e[1][6])*2.5*c.opportunity
+ end,hidden,true,true)
+ end
+ local function garroteTick()
+  local dmg=(c.garroteTick+D.measured.garroteApPerTick*power())*c.opportunity*bleeding() -- bleeds ignore armor
+  if c.garroteTickCrit and roll("garrote tick")<meleeCrit(mhT,0) then dmg=dmg*2 end
+  local r=record("Garrote")
+  r.ticks=r.ticks+1
+  if markUntil>t then mark(dmg,true) end
+  r.dmg=r.dmg+dmg
+ end
+
+ ------------------------------------------------------------------------------
+ -- Cooldowns outside the rotation: worn items, racials, consumables
+ ------------------------------------------------------------------------------
+ local shared={} -- the cooldown a category of items shares
+ -- When item u can be used. One that gives energy waits until none would be lost.
+ local function readyAt(u,ignoreEnergy)
+  local def=u.def
+  if def.energy and not ignoreEnergy and maxEnergy-energy<def.energy then return huge end
+  local at=u.ready
+  if def.category and def.category~=0 then at=max(at,shared[def.category] or 0) end
+  return at
+ end
+ local useItems
+ do
+ -- An on-use item: its buff, its own cooldown and the cooldown its category shares (shared_utils.go OnUseCast).
+ local function useItem(u)
+  local def=u.def
+  u.ready=snap(t+def.cd)
+  if def.category and def.category~=0 then shared[def.category]=snap(t+(def.categoryCd or 0)) end
+  local r=u.log
+  r.casts=r.casts+1
+  if def.custom then X.use(def,r,"use"..u.id);return end
+  if def.every then
+   -- Jom Gabbar: a stack now, then one more every `every` seconds up to its maximum, for its duration.
+   buff(u.key,def.stats,def.dur,def.maxStacks)
+   local stacked=1
+   schedule(t+def.every,function(ev)
+    stacked=stacked+1
+    local b=buffs[u.key]
+    if stacked<=def.maxStacks and b.stacks>0 then
+     apply(def.stats,1)
+     b.stacks=b.stacks+1
+     ev.t=snap(t+def.every)
+     if ev.t>b.ev.t then ev.t=huge end
+    else ev.t=huge end
+   end)
+  else buff(u.key,def.elemental and c.mob==4 and {agi=66} or def.stats,def.dur,1) end
+ end
+ for i,u in ipairs(uses) do u.log=record(u.label);u.key="use"..i end
+ useItems=function()
+  for i=1,#uses do
+   local u=uses[i]
+   if readyAt(u)<=t then useItem(u) end
   end
+  itemsAt=huge
+  for i=1,#uses do itemsAt=min(itemsAt,readyAt(uses[i],true)) end
  end
- if id==11294 then self:castSS()
- elseif id==1329549 then self:castShank()
- elseif id==11300 then self:castEviscerate()
- elseif id==6774 then self:castSnD()
- elseif id==13877 then self:castBF()
- elseif id==13750 then self:castAR()
- elseif id==20572 then self:castBloodFury()
- elseif id==14177 then self:castColdBlood()
- elseif id==1259799 then self.eluneReady=t+180;self.eluneUntil=t+15;self:buff("elune",{crit=10},15,1);count(self,"Elune's Light")
- elseif id==1259812 then self.eurekaReady=t+120;self.eurekaUntil=t+8;count(self,"Eureka!")
- elseif id==1857 then self.savedMH,self.savedOH=self.mhNext,self.ohNext;self.mhNext,self.ohNext=math.huge,math.huge;self.stealth=true;self.vanishReady=t+c.vanishCD;count(self,"Vanish")
- elseif id==14183 then self:addCP(2);self.premedReady=t+120;count(self,"Premeditation")
- elseif id==14185 then
-  self.gcdUntil=snap(t+1);self.prepReady=t+600
-  self.cbReady,self.vanishReady,self.premedReady,self.ghostReady,self.shankReady,self.bfReady,self.arReady=0,0,0,0,0,0,0
-  count(self,"Preparation")
- elseif id==7676 then self.teaReady=t+300;self:addEnergy(100);count(self,"Thistle Tea")
- elseif id==-1 then
-  self.potReady=t+(c.potion.cd or 120);local st=c.potion.stats
-  self:buff("potion",{ap=st.ap,agi=st.agi,str=st.str,crit=st.crit,haste=st.speed},c.potion.duration or 30,1)
-  self:drink(count(self,c.potion.name))
- else self:useStrike(id) end
- return true
-end
--- After an unsuccessful pass the rotation can only change at a time boundary,
--- at a cooldown, or when the next affordable cast/energy condition is reached.
--- Keep APL conditions on their original event grid, including fractional energy.
-local huge=math.huge
-function I:planWake()
- local t,c,en=self.t,self.c,self.energy
- local at=self.cooldownAt
- local target=self.needEnergy
- if self.gcdUntil>t and at>self.gcdUntil then at=self.gcdUntil end
- if t<1 then at=min(at,1) end
- if t<self.duration-6 then at=min(at,self.duration-6) end
- if c.tea and self.teaReady>t then at=min(at,self.teaReady) end
- if c.tea and t<self.duration-20 then at=min(at,self.duration-20) end
- if c.prioSlice and self.sndUntil-2>t then at=min(at,self.sndUntil-2) end
- if self.sndUntil>t then at=min(at,self.sndUntil) end
- if self.bfUntil>t then at=min(at,self.bfUntil) end
- if self.bootUntil>t then at=min(at,self.bootUntil) end
- if self.ruptureUntil>t then
-  at=min(at,self.ruptureUntil)
-  if self.ruptureUntil-5>t then at=min(at,self.ruptureUntil-5) end
  end
- if self.markUntil>t then at=min(at,self.markUntil) end
- if self.ghostUntil>t then at=min(at,self.ghostUntil) end
- if self.hemoUntil>t then at=min(at,self.hemoUntil) end
- if c.expose and self.exposeUntil-16>t then at=min(at,self.exposeUntil-16) end
- if self.garroteUntil>t then
-  at=min(at,self.garroteUntil)
-  if c.ghost or c.tea then
-   if self.garroteUntil-5>t then at=min(at,self.garroteUntil-5) end
-   if self.garroteUntil-4>t then at=min(at,self.garroteUntil-4) end
+ local berserkLog=c.berserking and record("Berserking")
+ local function cooldowns()
+  if c.extraCD and X.cooldowns() then return true end
+  -- Troll: +10% attack speed for 15 s every 3 minutes, off the GCD.
+  if berserkLog and berserkReady<=t then
+   local old=haste()
+   berserkReady,berserkUntil=snap(t+180),snap(t+15);slowMoved=true
+   rescale(old,haste())
+   berserkLog.casts=berserkLog.casts+1
   end
+  if t>=itemsAt then useItems() end
+  local flurryCast=cast[13877]
+  if flurryCast and not c.bloodFury and flurryCast() then return true end
  end
- if c.useVanishGarrote and self.vanishReady<=t and not self.stealth then
-  local n=self:price(c.ambushVanish and 11269 or 11290)
-  if n>en and target>n then target=n end
+
+ ------------------------------------------------------------------------------
+ -- The rotation
+ ------------------------------------------------------------------------------
+ local look
+ do
+ local function sequence(a,b)
+  if able[a]() and able[b]() then cast[a]();return cast[b]() end
  end
- if en<75 and target>75 then target=75 end
- if c.hasCB and self.cbReady<=t and self.cp>=4 then
-  local n=self:price(11300)
-  if n>en and target>n then target=n end
+ local free,locked=DeltaSimAPL(c,cast,sequence,price,cooldowns)
+ -- The earliest cooldown still to come back that the rotation could use.
+ local hasShank,hasVanish=c.shankRank>0,c.useVanishGarrote
+ local function nextCooldown()
+  local w=huge
+  if hasShank and shankReady>t then w=shankReady end
+  if c.hasBF and bfReady>t and bfReady<w then w=bfReady end
+  if c.hasAR and arReady>t and arReady<w then w=arReady end
+  if c.hasCB and cbReady>t and cbReady<w then w=cbReady end
+  if hasVanish and vanishReady>t and vanishReady<w then w=vanishReady end
+  if c.bloodFury and bloodFuryReady>t and bloodFuryReady<w then w=bloodFuryReady end
+  if berserkLog and berserkReady>t and berserkReady<w then w=berserkReady end
+  for i=1,#uses do
+   local at=readyAt(uses[i])
+   if at>t and at<w then w=at end
+  end
+  if c.ghost and ghostReady>t and ghostReady<w then w=ghostReady end
+  if c.mark and markReady>t and markReady<w then w=markReady end
+  if c.premed and premedReady>t and premedReady<w then w=premedReady end
+  if c.potion and potReady>t and potReady<w then w=potReady end
+  return w
  end
- if self.eluneUntil>t then at=min(at,self.eluneUntil) end
- if c.race=="NightElf" and self.eluneReady>t then at=min(at,self.eluneReady) end
- if c.extraCD then
-  if self.oilReady and self.oilReady>t then at=min(at,self.oilReady) end
-  if self.jujuReady and self.jujuReady>t then at=min(at,self.jujuReady) end
-  if self.bombReady and self.bombReady>t then at=min(at,self.bombReady) end
+ -- After an unsuccessful pass the rotation can only change at a time boundary,
+ -- at a cooldown, or when the next affordable cast/energy condition is reached.
+ -- Keep APL conditions on their original event grid, including fractional energy.
+ local tea,race,garroteWindow=c.tea,c.race,c.ghost or c.tea
+ local restless=c.ambushGhost or c.ambushVanish
+ local function plan()
+  local at,target=cooldownAt,needEnergy
+  if gcdUntil>t and at>gcdUntil then at=gcdUntil end
+  if t<1 and at>1 then at=1 end
+  if t<duration-6 and at>duration-6 then at=duration-6 end
+  if tea then
+   if teaReady>t and at>teaReady then at=teaReady end
+   if t<duration-20 and at>duration-20 then at=duration-20 end
+  end
+  if c.prioSlice and sndUntil-2>t and at>sndUntil-2 then at=sndUntil-2 end
+  if sndUntil>t and at>sndUntil then at=sndUntil end
+  if bfUntil>t and at>bfUntil then at=bfUntil end
+  if bootUntil>t and at>bootUntil then at=bootUntil end
+  if ruptureUntil>t then
+   if at>ruptureUntil then at=ruptureUntil end
+   if ruptureUntil-5>t and at>ruptureUntil-5 then at=ruptureUntil-5 end
+  end
+  if markUntil>t and at>markUntil then at=markUntil end
+  if ghostUntil>t and at>ghostUntil then at=ghostUntil end
+  if hemoUntil>t and at>hemoUntil then at=hemoUntil end
+  if c.expose and exposeUntil-16>t and at>exposeUntil-16 then at=exposeUntil-16 end
+  if garroteUntil>t then
+   if at>garroteUntil then at=garroteUntil end
+   if garroteWindow then
+    if garroteUntil-5>t and at>garroteUntil-5 then at=garroteUntil-5 end
+    if garroteUntil-4>t and at>garroteUntil-4 then at=garroteUntil-4 end
+   end
+  end
+  if hasVanish and vanishReady<=t and not stealth then
+   local n=price(c.ambushVanish and 11269 or 11290)
+   if n>energy and target>n then target=n end
+  end
+  if energy<75 and target>75 then target=75 end
+  if c.hasCB and cbReady<=t and cp>=4 then
+   local n=price(11300)
+   if n>energy and target>n then target=n end
+  end
+  if eluneUntil>t and at>eluneUntil then at=eluneUntil end
+  if race=="NightElf" and eluneReady>t and at>eluneReady then at=eluneReady end
+  if c.extraCD then at=X.wake(at) end
+  -- Pooling and combined opener conditions include strict inequalities.
+  if race=="Gnome" then
+   if eurekaReady>t and at>eurekaReady then at=eurekaReady end
+   if eurekaUntil>t and at>eurekaUntil then at=eurekaUntil end
+   if arReady-120>t and at>arReady-120 then at=arReady-120 end
+   if arUntil>t and at>arUntil then at=arUntil end
+   if energy<90 and target>90 then target=90 end
+  end
+  if restless or c.prioSlice and sndUntil-t<=2 then at=t end
+  needEnergy,recheck=target,at
  end
- -- Pooling and combined opener conditions include strict inequalities.
- if c.race=="Gnome" then
-  if self.eurekaReady>t then at=min(at,self.eurekaReady) end
-  if self.eurekaUntil>t then at=min(at,self.eurekaUntil) end
-  if self.arReady-120>t then at=min(at,self.arReady-120) end
-  if self.arUntil>t then at=min(at,self.arUntil) end
-  if en<90 and target>90 then target=90 end
- end
- if c.ambushGhost or c.ambushVanish or (c.prioSlice and self.sndUntil-t<=2) then at=t end
- self.needEnergy,self.recheck=target,at
-end
-function I:act()
+ local dormant=not c.bloodFury and not c.berserking and race~="Gnome" and race~="NightElf" and #uses==0
  -- The APL issues an off-GCD ability and can immediately follow it with another.
- local c,t=self.c,self.t
- if c.itemsOnReady then
-  for i=1,#c.onUse do if self:onUseReadyAt(i)<=t then self:useItem(i) end end
- end
- -- A normal energy tick cannot affect this decision while all eligible abilities are locked.
- if t>0 and (self.gcdUntil>t or self.energy<10) and t<self.vanishReady
-  and (not c.premed or self.premedReady>t) and (not c.tea or self.teaReady>t)
-  and (not c.potion or self.potReady>t) and (not c.hasCB or self.cbReady>t)
-  and not c.bloodFury and not c.berserking and c.race~="Gnome" and c.race~="NightElf" and #c.onUse==0 then
-   self.cooldownAt=self:nextCooldown()
-   self.recheck=min(self.cooldownAt,self.gcdUntil>t and self.gcdUntil or huge,c.tea and self.teaReady or huge)
-   self.needEnergy=self.gcdUntil>t and huge or 10
-   return
- end
- for i=1,24 do
-  self.needEnergy=huge
-  if not DeltaSimAPL(self) then
-   self.cooldownAt=self:nextCooldown()
-   self:planWake()
+ look=function()
+  if c.itemsOnReady and t>=itemsAt then useItems() end
+  -- A normal energy tick cannot affect this decision while all eligible abilities are locked.
+  if dormant and t>0 and (gcdUntil>t or energy<10) and t<vanishReady and not (c.premed and premedReady<=t)
+   and not (tea and teaReady<=t) and not (c.potion and potReady<=t) and not (c.hasCB and cbReady<=t) then
+   cooldownAt=nextCooldown();slowMoved=true
+   recheck=min(cooldownAt,gcdUntil>t and gcdUntil or huge,tea and teaReady or huge)
+   needEnergy=gcdUntil>t and huge or 10
    return
   end
+  for _=1,24 do
+   needEnergy=huge
+   if not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,sndUntil,bfUntil,markUntil,exposeUntil,garroteUntil,
+     ruptureUntil,hemoUntil,ghostUntil,arUntil,eluneUntil,eurekaUntil,bfReady,arReady,bloodFuryReady,eluneReady,eurekaReady,shankReady,
+     cbReady,premedReady,ghostReady) then
+    cooldownAt=nextCooldown();slowMoved=true
+    plan()
+    return
+   end
+  end
+  error("Boucle de rotation interrompue")
  end
- error("Boucle de rotation interrompue")
+ end
+
+ ------------------------------------------------------------------------------
+ -- The clock
+ ------------------------------------------------------------------------------
+ -- Kinds of events: 1 main hand, 2 off hand, 3 energy, 4 Deadly Poison, 5 Garrote, 6 global cooldown,
+ -- 7 and 8 the end of a haste effect, 9 the end of Adrenaline Rush, 10 a cooldown, 11 an item effect.
+ -- At one instant the last of 5, 7, 8 and 9 goes first, otherwise the first of the list.
+ local function slowClock()
+  local at,kind,wins=dpNext,4,false
+  if garroteNext<=at then at,kind,wins=garroteNext,5,true end
+  if gcdUntil>t and gcdUntil<at then at,kind,wins=gcdUntil,6,false end
+  if sndUntil>t and sndUntil<=at then at,kind,wins=sndUntil,7,true end
+  if bfUntil>t and bfUntil<=at then at,kind,wins=bfUntil,8,true end
+  if berserkUntil>t and berserkUntil<=at then at,kind,wins=berserkUntil,8,true end
+  -- A cooldown coming back wakes the rotation, as WoWSims' APL does within its 10 ms reaction time.
+  if arUntil>t and arUntil<=at then at,kind,wins=arUntil,9,true end
+  if cooldownAt>t and cooldownAt<at then at,kind,wins=cooldownAt,10,false end
+  slowAt,slowKind,slowWins,slowMoved=at,kind,wins,false
+ end
+ local mainHand,offHand=attack("Main Hand",true,"mh"),dual and attack("Off Hand",false,"oh")
+ local yieldFrame=c.yieldFrame
+ local function play()
+  local ev,evAt,steps=nil,huge,0
+  while true do
+   if slowMoved or t>=slowAt then slowClock() end
+   local at,kind=mhNext,1
+   if ohNext<at then at,kind=ohNext,2 end
+   if slowAt<at or slowWins and slowAt==at then at,kind=slowAt,slowKind end
+   if eventsMoved then
+    ev,evAt,eventsMoved=nil,huge,false
+    local i=1
+    while i<=#events do
+     local one=events[i]
+     if one.t==huge then
+      events[i]=events[#events];events[#events]=nil
+      spare[#spare+1]=one
+     else
+      if one.t<evAt then ev,evAt=one,one.t end
+      i=i+1
+     end
+    end
+   end
+   if evAt<at or evAt==at and kind~=9 and kind~=7 and kind~=8 then at,kind=evAt,11 end
+   -- Merge idle 100 ms ticks, without crossing a swing, a cost threshold or an
+   -- aura boundary. A tick tied with an event keeps its original priority.
+   local first=tickNext
+   if first<at then
+    local limit=at
+    if recheck<limit then limit=recheck end
+    if first<limit and energy+regen<needEnergy then
+     local skip=ceil((limit-first)*10-1e-7)
+     if needEnergy<huge then skip=min(skip,ceil((needEnergy-energy)/regen)-1) end
+     energy=min(maxEnergy,energy+skip*regen)
+     first=floor((first+skip*.1)*1e6+.5)/1e6
+     tickNext=first
+    end
+   end
+   if first<at or first==at and (kind==4 or kind==6 or kind==10) then at,kind=first,3 end
+   -- Count passive pulses up to this boundary without waking the APL before a tied swing.
+   if cloudAt<=at then X.pulse(min(at,duration)) end
+   if at>duration then return end
+   steps=steps+1
+   if yieldFrame and steps%16==0 then yieldFrame() end
+   if kind==7 or kind==8 then
+    -- A haste aura ends: rescale the swings with it still counted.
+    local old=haste()
+    t=at
+    rescale(old,haste())
+   else t=at end
+   local back=t>=pauseAt and t<pauseEnd and pauseEnd
+   if kind==1 then
+    if back then mhNext=back
+    else
+     local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
+     mainHand(s/MOD)
+     mhNext=floor((t+mhSpeed/haste())*1e6+.5)/1e6
+    end
+   elseif kind==2 then
+    if back then ohNext=back
+    else
+     local s=R["oh hit"]*MUL%MOD;R["oh hit"]=s
+     offHand(s/MOD)
+     ohNext=floor((t+ohSpeed/haste())*1e6+.5)/1e6
+    end
+   elseif kind==3 then
+    gain(regen)
+    tickNext=snap(t+.1)
+   elseif kind==11 then
+    eventsMoved=true
+    ev.fn(ev)
+    if ev.t==evAt then ev.t=huge end -- a handler that did not move its event is done with it
+   elseif kind==4 then
+    -- A tick past the end of the poison never comes.
+    if dpUntil>=t-1e-9 then deadlyTick();dpNext=snap(t+c.dpPeriod) else dpNext=huge end
+    slowMoved=true
+   elseif kind==5 then
+    garroteTick()
+    garroteNext=snap(t+c.garrotePeriod);slowMoved=true
+    if garroteNext>garroteUntil+1e-9 then garroteNext=huge end
+   elseif kind==9 then
+    if tickNext==t then gain(regen) end
+    regenChanged()
+    regen=regen-c.arRegen
+   end
+   if not back and (t>=recheck or t>=cooldownAt or energy>=needEnergy) and garroteNext>t and (not ev or ev.t>t) then look() end
+  end
+ end
+
+ ------------------------------------------------------------------------------
+ -- A new fight. Two functions: Lua gives a function sixty outer variables at most.
+ ------------------------------------------------------------------------------
+ local function clearCombat()
+  flat=c.flatPhysical
+  buffAP,buffCrit,buffAgiCrit,buffSpellCrit,buffHit,buffExpertise,buffArmorPen,buffSpellHit,bonusSP=0,0,0,0,0,0,0,0,0
+  buffHaste=1
+  minorDebuff,majorDebuff,armorDebuff,tortureEnd,tortureStacks=0,0,0,0,0
+  stats=stats+1;armorUntil,totemUntil,jujuUntil=-1,-1,-1
+  watch,extraHits,cloudAt=false,c.extra,huge
+  for i=#events,1,-1 do spare[#spare+1]=events[i];events[i]=nil end
+  eventsMoved=true
+  for _,b in pairs(buffs) do b.stacks=0;b.ev=nil end
+  for _,d in pairs(dots) do d.ev=nil end
+  for _,d in pairs(debuffs) do d.stacks=0;d.ev=nil end
+  for _,pr in ipairs(c.procs) do pr.ready=0 end
+  for k in pairs(shared) do shared[k]=nil end
+  for i=1,#uses do uses[i].ready=0 end
+  itemsAt=#uses>0 and 0 or huge
+  dpUntil,dpStacks,garroteUntil,hemoUntil,ghostUntil,markUntil,ruptureUntil,exposeUntil=-1,0,-1,-1,-1,-1,-1,-1
+  bootUntil,eluneUntil,eurekaUntil,sndUntil,arUntil,venomUntil,bloodFuryUntil,berserkUntil=-1,-1,-1,-1,-1,-1,-1,-1
+ end
+ local function clearClocks()
+  t,energy,regen,cp,poised,coldBlood,savedMH,savedOH=0,maxEnergy,1,0,c.poised,false,nil,nil
+  gcdUntil,shankReady,arReady,cbReady,vanishReady,ruthReady,bloodFuryReady,berserkReady,hackReady=0,0,0,0,0,0,0,0,0
+  markReady,ghostReady,prepReady,premedReady,sealReady,windReady,chiliReady,teaReady,potReady,eurekaReady,eluneReady=0,0,0,0,0,0,0,0,0,0,0
+  -- Prepull: Blade Flurry three seconds before the pull, the energy refilled and Poised back up by then.
+  bfUntil,bfReady=-1,0
+  if c.hasBF then bfUntil,bfReady=c.bfDur-3,c.bfCD-3 end
+  mhNext,ohNext=0,dual and ohSpeed/2 or huge -- attack.go: the off hand starts half a base swing late
+  dpNext,garroteNext,slowMoved,cooldownAt=huge,huge,true,0
+  recheck,needEnergy=0,0
+  stealth=c.stealth
+ end
+ X=E.Extras(c,{
+  roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=gain,record=record,
+  now=function() return t end,left=function() return duration-t end,
+  missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
+  special=function(...) return special(mhT,...) end,
+  flat=function(n) flat=flat+n end,
+  pierce=function(n) buffArmorPen=buffArmorPen+n;armorUntil=-1 end,
+  power=function(n) bonusSP=bonusSP+(n or 0);return bonusSP end,
+  totem=function(at) totemUntil=at end,juju=function(at) jujuUntil=at end,
+  gcd=function(at) if at then gcdUntil=at;slowMoved=true end return gcdUntil end,
+  cloud=function(at) cloudAt=at end,
+  watch=function(on) watch=on end,listen=function() extraHits=true end,
+ })
+ return function()
+  R=c.rng
+  duration=c.duration+(c.durationVariation>0 and (roll("duration")*2-1)*c.durationVariation or 0)
+  clearCombat();clearClocks();X.clear()
+  tickNext=snap(roll("first energy")*.1)
+  if c.premed then
+   premedReady=118;points(2)
+   local r=record("Premeditation");r.casts=r.casts+1
+  end
+  if c.blackthorne then schedule(duration*.75,function() apply({crit=6},1) end) end
+  if pauseAt>0 or pauseEnd<=0 then look() end
+  play()
+  return duration
+ end
 end

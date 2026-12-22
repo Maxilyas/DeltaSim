@@ -82,3 +82,102 @@ function C.replacements(index)
  end
  return out
 end
+-- Unusual sheets and fights, number k: any race, talents, options, special items, consumables, targets, pauses.
+local effects={}
+for id in pairs(DeltaSimItems.items) do if db.items[id] then effects[#effects+1]=id end end
+table.sort(effects)
+local all={}
+for id in pairs(db.items) do all[#all+1]=id end
+table.sort(all)
+local consumes={}
+for id in pairs(db.consumes) do consumes[#consumes+1]=id end
+table.sort(consumes)
+local buffs={}
+for name in pairs(db.buffs) do buffs[#buffs+1]=name end
+table.sort(buffs)
+local races={"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
+local families={}
+for name in pairs(class.families or {}) do families[#families+1]=name end
+table.sort(families)
+function C.random(k)
+ local state=k*7919+13
+ local function u() state=state*48271%2147483647;return state/2147483647 end
+ for _=1,5 do u() end
+ local function pick(t) return t[math.floor(u()*#t)+1] end
+ local function range(a,b) return a+math.floor(u()*(b-a+1)) end
+ local function maybe(p) return u()<p or nil end
+ local b=M.preset(range(1,#presets),u()<.6,pick(races))
+ local o=b.options
+ for _=1,range(0,6) do
+  local id=pick(u()<.75 and effects or all)
+  for _,slot in ipairs(M.slots) do
+   if M.fits(db.items[id],slot) and M.canEquip(b.gear,slot,id) and (slot~=16 or u()<.5) then
+    M.equip(b,slot,id)
+    if db.items[id].suffix then b.suffix[slot]=pick(db.items[id].suffix) end
+    break
+   end
+  end
+ end
+ for _,slot in ipairs({16,17}) do
+  if db.items[b.gear[slot]] and u()<.4 then
+   local list={}
+   for _,e in ipairs(db.enchants) do if M.enchantFits(e,db.items[b.gear[slot]]) and (e.proc or DeltaSimItems.enchants[e.id]) then list[#list+1]=e.id end end
+   if #list>0 then b.ench[slot]=pick(list) end
+  end
+  if u()<.15 then b.stones[slot]=pick({3824,3829,18262}) end
+ end
+ for _=1,range(0,4) do local id=pick(consumes);if db.consumes[id].kind~=6 then b.consumes[id]=true end end
+ for _=1,range(0,3) do local name=pick(buffs);b.buffs[name]=not b.buffs[name] or nil end
+ if u()<.1 then b.buffs.flametongueTotem=true;b.buffs.windfuryTotem=nil end
+ if rogue then
+  if u()<.25 then b.poisons={mh=pick({{kind="IP",rank=6},{kind="DP",rank=4},{kind="TX",rank=1}}),oh=pick({{kind="IP",rank=5},{kind="DP",rank=4},{kind="TX",rank=1}})} end
+  local dagger=db.items[b.gear[16]] and db.items[b.gear[16]].wt=="Dagger"
+  if maybe(.12) then o.expose=true end
+  if maybe(.12) then o.prioSlice=true end
+  if maybe(.2) then o.useSnD=u()<.5 end
+  if maybe(.2) then o.useVanishGarrote=u()<.5 end
+  if maybe(.12) then o.evisCP=range(3,5) end
+  if maybe(.12) then o.ruptureMode=range(1,2) end
+  if maybe(.1) then o.backstabRank9=true end
+  if maybe(.1) then o.eviscerateRank9=true end
+  if maybe(.15) then o.stealth=true;o.ambush=dagger end
+  if dagger then
+   if maybe(.12) then o.ambushVanish=true end
+   if maybe(.12) then o.ambushGhost=true end
+   if maybe(.2) then o.backstab=true end
+  end
+ elseif class.key=="HUNTER" then
+  if maybe(.4) then o.pet=pick(families) end
+  if maybe(.05) then o.pet="PetNone" end
+  if maybe(.15) then o.cobra=true end
+  if maybe(.15) then o.intimidation=true end
+  if maybe(.15) then o.uptime=u() end
+  if maybe(.1) then o.multi=true end
+  if maybe(.1) then o.noQuiver=true end
+  for _,name in ipairs({"noAimed","noArcane","noMulti","noRapid","noSting","noTrap","noVolley"}) do if maybe(.07) then o[name]=true end end
+ else
+  if maybe(.15) then o.seal="righteous" end
+  for _,name in ipairs({"noConsecration","noCrusader","noHammer","noShock"}) do if maybe(.1) then o[name]=true end end
+ end
+ local d={duration=range(8,120),durationVariation=pick({0,0,3,5}),rates={}}
+ local t=M.copy(M.target)
+ d.target=t
+ t.level=pick({63,63,63,62,61,60});t.mob=u()<.6 and range(1,8) or nil;t.family=u()<.3 and range(1,14) or nil
+ t.armor=pick({3731,3731,4500,2000,0});t.snowy=maybe(.2);t.bleeding=maybe(.2)
+ if maybe(.2) then t.sunder=nil;t.exposeArmor=maybe(.5) end
+ if maybe(.2) then t.curseOfElements=nil end
+ if maybe(.2) then t.giftOfArthas=nil end
+ if maybe(.2) then t.curseOfRecklessness=nil;t.faerieFire=maybe(.5) end
+ if u()<.4 then
+  t.count=range(2,8)
+  if maybe(.5) then t.addStart=range(0,d.duration-2);t.addEnd=maybe(.5) and range(t.addStart+1,d.duration) end
+ end
+ if u()<.25 then t.pauseLen=range(1,math.floor(d.duration/2));t.pauseAt=range(0,d.duration-t.pauseLen) end
+ for _,id in pairs(b.gear) do
+  local key=M.rateKey(id)
+  if key and u()<.8 then d.rates[key]=type(key)=="string" and range(200,2000) or range(1,6) end
+ end
+ if u()<.5 then d.rates.e7940=range(1,3) end
+ local p=M.build(b,d)
+ return not p.error and p or nil
+end
