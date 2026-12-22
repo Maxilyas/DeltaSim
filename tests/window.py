@@ -132,6 +132,8 @@ doors[#doors+1]=function() E.lab("prep");W.rooms.prep.part=({"group","drink","en
 doors[#doors+1]=function() E.lab("talents");W.rooms.talents.models=dice(2)==1 or nil end
 doors[#doors+1]=function() E.lab("target");W.rooms.target.where=dice(2)==1 or nil end
 doors[#doors+1]=function() E.lab("sets");W.rooms.sets.view="best";if not P.running then P.run() end end
+doors[#doors+1]=function() E.lab("talents");W.rooms.talents.show("best");S.search.start("talents") end
+doors[#doors+1]=function() E.lab("target");W.rooms.target.tune=true;S.search.start("habits") end
 local acts={
  function() GameTooltip:hover(mockItem(hovered[dice(#hovered)])) end,function() GameTooltip:Hide() end,
  function() if S.busy then S.stop() end;S.simulate(false,true,true) end,function() if S.busy then S.stop() end end,
@@ -194,6 +196,14 @@ end
 for _,q in ipairs({{"pieces",function() R.pick(16,"item") end},{"pieces",function() R.pick(15,"enchant") end},{"talents",function() W.rooms.talents.models=nil end},{"talents",function() W.rooms.talents.models=true end},
  {"prep",function() W.rooms.prep.part="group" end},{"prep",function() W.rooms.prep.part="drink" end},{"target",function() W.rooms.target.where=nil end}}) do
  E.lab(q[1]);q[2]();measured(q[1])
+end
+-- The talents and the habits, alone after all that: the numbers of the engine for the sheet against each answer.
+for _,q in ipairs({{"talents","talents",function() W.rooms.talents.show("best") end},{"target","habits",function() W.rooms.target.where,W.rooms.target.tune=nil,true end}}) do
+ E.lab(q[1]);q[3]();S.Draw();mockDrain(200000);S.search.start(q[2]);mockDrain(400000);sound(q[2])
+ for _,a in ipairs(S.search.found(q[2]).answers) do
+  local z=M.copy(S.sheet);z.talents,z.options=a.talents,a.options
+  near(a.delta,(pair(S.profile(),M.build(z,DeltaSimDB),a.n,true)),q[2].." "..a.name)
+ end
 end
 E.lab("sets");W.rooms.sets.view="best";P.run();mockDrain(400000);sound("best")
 local best=O.results[1]
@@ -265,6 +275,11 @@ end)
 room("talents","arbres",function() R.talents.models,R.talents.races=nil,nil end)
 room("talents","spés",function() S.state.saved={M.copy(S.sheet)};S.state.saved[1].name="Ma tenue de raid pour les profondeurs";R.talents.models=true end)
 room("talents","races",function() R.talents.models=nil;R.talents.races=true end)
+if sixty and not EP then
+ room("talents","meilleurs talents",function() R.talents.races=nil;R.talents.show("best") end)
+ room("talents","meilleurs talents, réponse",function() R.talents.show("best");S.search.start("talents");for i=1,30000 do if not P.running then break end;advance() end end)
+ room("talents","tout gardé",function() for key in pairs(S.sheet.talents) do S.search.keep[key]=true end end)
+end
 if not sixty then
  room("talents","destinations",function() R.talents.races=nil;R.talents.view="list" end)
  for j,b in ipairs(S.companion.builds()) do room("talents","voie "..j,function() S.companion.choose(b);R.talents.view="trees" end) end
@@ -276,12 +291,17 @@ room("target","adversaire",function() W.change(function(b) M.prepareRaid(b,true,
 room("target","adversaires",function() W.fight(function(d) d.target.count=8;d.target.addStart=5;d.target.pauseLen=5;d.duration=1200 end);S.stop() end)
 room("target","lieu",function() W.fight(function(d) d.target.count=1;d.target.pauseLen=0;d.duration=15 end);S.stop();R.target.where=true end)
 if S.class.key=="HUNTER" then room("target","familiers",function() R.target.where=nil;R.target.pets=true end) end
+if not EP then
+ room("target","habitudes",function() S.search.keep={};R.target.where,R.target.pets=nil,nil;W.change(function(b) if S.mana then b.options.noHammer,b.options.noAimed,b.options.noRapid=true,true,true else b.options.useSnD,b.options.evisCP=false,3 end end);S.stop();R.target.tune=true;S.search.start("habits") end)
+ room("target","habitudes, réponse",function() R.target.tune=true;S.search.start("habits");for i=1,30000 do if not P.running then break end;advance() end end)
+end
 room("sets","tenues",function() R.target.where,R.target.pets=nil,nil;R.sets.view="list" end)
 room("sets","modèles",function() R.sets.models=true end)
 room("sets","échange",function() R.sets.view="trade";R.sets.report="3 pièces, 2 inconnues, 1 enchantement laissé de côté, talents lus." end)
 if not EP then
- room("sets","meilleure",function() R.sets.view="best" end)
+ room("sets","meilleure",function() R.target.tune=nil;R.sets.view="best" end)
  room("sets","meilleure, réponse",function() R.sets.view="best";P.run();for i=1,4000 do if not P.running then break end;advance() end end)
+ room("sets","meilleure, talents et habitudes",function() R.sets.view="best";O.whole=true;P.forget();P.run();for i=1,30000 do if not P.running then break end;advance() end;O.whole=nil end)
  room("sets","meilleure du jeu",function() S.ideal.choose("all") end)
 end
 add("retour",function() E.navigate(1) end)

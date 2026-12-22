@@ -360,13 +360,16 @@ local function tune(ui,X0,Y,w,h)
   F.mark(ui,found and "same" or "none",X0+w/2,Y+150,44)
   F.text(ui,X0+34,Y+190,w-68,60,T(running and "tune.wait" or found and "tune.none" or Q.halted("habits") and "seek.halted" or "tune.how"),F.ink,15,"CENTER",3)
  end
- for j,c in ipairs(list or {}) do
-  local y=Y+112+(j-1)*44
-  if y+42>Y+h-58 then break end
-  F.well(ui,X0+10,y,w-20,40)
-  F.text(ui,X0+22,y+1,w-120,21,F.fit(c.name,14,w-122),F.ink,14)
-  F.text(ui,X0+22,y+20,w-120,18,F.fit(c.text,12,w-122),F.dim,12)
-  F.text(ui,X0+w-96,y,76,40,F.fit(c.to,15,76),F.gold,15,"RIGHT")
+ local top=Y+112
+ for _,c in ipairs(list or {}) do
+  local lines=F.width(c.text,12)<=w-46 and 1 or 2
+  local tall=26+lines*15
+  if top+tall>Y+h-56 then break end
+  F.well(ui,X0+10,top,w-20,tall)
+  F.text(ui,X0+22,top+2,w-130,21,F.fit(c.name,14,w-132),F.ink,14)
+  F.text(ui,X0+w-104,top+2,84,21,F.fit(c.to,14,84),F.gold,14,"RIGHT")
+  F.text(ui,X0+22,top+21,w-44,lines*15+2,lines>1 and F.lay(c.text,12,w-46,2) or c.text,F.dim,12,nil,lines>1 and 2 or nil)
+  top=top+tall+4
  end
  local y=Y+h-46
  if running then

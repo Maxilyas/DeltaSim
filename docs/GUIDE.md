@@ -95,12 +95,14 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 | Salle | Pour |
 | --- | --- |
 | **Pièces** | N’importe quel objet du jeu, son enchantement, son suffixe, ses poisons et ses pierres. **Tout le personnage** classe tes enchantements par gain ou par or |
-| **Talents** | Les trois arbres, avec la valeur de chaque talent. Les spécialisations connues, ou un code WoWSims |
+| **Talents** | Les trois arbres, avec la valeur de chaque talent. **Mes meilleurs talents** dit quels points déplacer pour ta tenue et ton combat. Les spécialisations connues, ou un code WoWSims |
 | **Préparation** | Les améliorations de ton groupe, tes potions, les affaiblissements de l’ennemi |
-| **Adversaire** | La durée, le niveau, l’armure, le nombre de cibles, le lieu, et tes habitudes de jeu |
-| **Tenues** | Comparer des tenues entières, chercher la meilleure, importer et exporter |
+| **Adversaire** | La durée, le niveau, l’armure, le nombre de cibles, le lieu, et tes habitudes de jeu. **Régler ma façon de jouer** trouve celles qui rapportent le plus |
+| **Tenues** | Comparer des tenues entières, chercher la meilleure, puis les talents qui lui vont, importer et exporter |
 
 **Annuler** revient en arrière, jusqu’à vingt fois. La croix d’un essai n’annule que lui.
+
+**Avant de chercher tes meilleurs talents**, choisis ton combat : un talent marqué « = » ne rapporte rien dans celui-ci, mais il peut servir ailleurs. Clique dessus pour le garder. La réponse nomme les points que tu perds, et une autre réponse n’en perd aucun.
 
 ### Réglages
 

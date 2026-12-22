@@ -21,10 +21,10 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 | Salle | Contenu |
 | --- | --- |
 | Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid, mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
-| Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. Spécialisations connues, races, code WoWSims |
+| Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. [Mes meilleurs talents](#mes-meilleurs-talents), spécialisations connues, races, code WoWSims |
 | Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
-| Adversaire | Six combats de départ, durée, niveau, armure, type, nombre de cibles, pause, lieu. Chaque choix de la rotation montre ce qu’il change |
-| Tenues | Comparer des tenues entières en solo, en donjon et en raid. Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale). Importer et exporter |
+| Adversaire | Six combats de départ, durée, niveau, armure, type, nombre de cibles, pause, lieu. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
+| Tenues | Comparer des tenues entières en solo, en donjon et en raid. Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale), puis [les talents et les habitudes qui lui vont](#la-tenue-puis-les-talents-et-les-habitudes). Importer et exporter |
 
 Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP, pas d’adversaire avant le niveau 60.
 
@@ -39,6 +39,83 @@ Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP,
 La même ligne, le total de la barre et la comparaison d’un sac donnent le même nombre, parce qu’ils rejouent les mêmes combats. `tests/workshop.py` le vérifie. Huit listes restent en mémoire : revenir en arrière est immédiat.
 
 Le moteur n’a qu’une source de hasard. Une série n’est donc jamais entamée pendant une autre. Un calcul demandé par le joueur passe devant l’Atelier, qui passe devant les sacs. Une infobulle passe entre deux séries. En combat, tout s’arrête.
+
+Les longues recherches (la meilleure tenue, les meilleurs talents, les meilleures habitudes) se partagent un seul ouvrier, `Planner.lua`. Tant que `P.running` est vrai, tous les autres attendent. `P.run(tâche)` lance une recherche, et l’arrête d’elle-même si la fiche ou le combat change.
+
+## Mes meilleurs talents
+
+![Les points à déplacer, et ce qu’ils rapportent](media/meilleurs-talents.jpg)
+
+Au niveau 60, dans **Talents**, un bouton cherche les meilleurs arbres pour la tenue, la préparation et le combat de la fiche. La réponse est une liste de points à retirer et à mettre, avec un nombre et sa marge. **Essayer ces talents** les met sur le personnage d’essai, **Annuler** revient en arrière. Rien n’est appris en jeu.
+
+Trois réponses au plus, de la plus légère à la plus forte :
+
+| Réponse | Ce qu’elle respecte |
+| --- | --- |
+| Quelques points | Dix points déplacés au plus, aucun talent utilitaire touché |
+| Garder l’utilitaire | Le meilleur arbre qui garde tous les points sans effet sur ces dégâts, et la position du Chasseur |
+| Le meilleur | Le plus de dégâts. Seuls les talents marqués « gardé » sont sûrs de rester |
+
+Une réponse n’est montrée que si son gain dépasse sa marge, et si elle apporte quelque chose de plus que la précédente. Sinon la page dit que les talents font déjà partie des meilleurs.
+
+### Les points à garder
+
+Un clic sur un talent le marque « gardé » : il reste dans toutes les réponses. Rien n’est gardé par défaut. Un talent qui ne change rien aux dégâts simulés peut servir ailleurs, et la simulation ne peut pas le savoir. Le garder d’office paraissait prudent, mais ces points sont aussi ceux qui ouvrent les rangées d’un arbre : chez le Voleur Combat, garder 5 points de remplissage enlève 45 des 80 DPS trouvés, et chez le Chasseur les 33 DPS trouvés disparaissent.
+
+La page le dit donc à la place du joueur :
+
+- « = » sous un talent : il ne rapporte rien dans ce combat, la recherche peut l’enlever.
+- En ambre dans la réponse : les points sans effet que le joueur perd, avec leur nombre.
+- En gris : des points au choix, qui ouvrent seulement la suite de l’arbre. Ils suivent d’abord les talents du joueur, puis la spécialisation connue la plus proche.
+- « Garder l’utilitaire » montre ce que coûte le fait de ne rien perdre.
+
+Un talent peut être à « = » à cause du combat choisi. Le Pistage amélioré du Chasseur ne compte que contre un type de créature, et les économies de mana ne servent pas dans un combat court. Choisir l’adversaire avant de chercher.
+
+### Comment elle cherche
+
+`Search.lua` procède ainsi :
+
+1. **La valeur de chaque point.** Autour d’un arbre, chaque talent est combattu sans ses points, ou avec tous ses rangs. Un arbre troué n’est pas légal mais se combat : c’est la question posée. Un talent sans aucun effet donne les mêmes combats au dernier chiffre, il est écarté après le quart des combats.
+2. **Les arbres que ces valeurs permettent.** `Q.solve` trouve exactement le meilleur arbre légal : rangées, prérequis, points gardés, 51 points. Deux millisecondes. Il est appelé six fois, avec un attachement de plus en plus fort aux points en place : on obtient des propositions qui vont de quelques points à un autre arbre.
+3. **De vrais combats** entre ces propositions, avec le même hasard des deux côtés. La meilleure est rejouée sur trois fois plus de combats, acceptée si elle gagne, puis tout recommence autour d’elle.
+4. **Plusieurs départs.** Les talents du joueur, puis les trois meilleures spécialisations connues sur cette tenue. Partir d’un seul côté laisse la recherche sur une colline.
+5. **La façon de jouer.** Chaque arbre est essayé avec et sans Débiter, avec et sans Attaque sournoise, avec et sans familier. La réponse dit quelles habitudes changent, et le bouton les règle avec les points.
+6. **Le plus simple.** Parmi les arbres qui valent le meilleur à un millième près, celui qui déplace le moins de points.
+7. **Le nombre** vient de 200 combats nouveaux, 600 si un doute subsiste. Aucun n’a servi à choisir.
+
+Une recherche interrompue reprend où elle en était. Les réponses de huit recherches restent en mémoire : passer de Donjon à Raid puis revenir est immédiat.
+
+### Ce qu’elle trouve
+
+MESURES
+
+## Régler ma façon de jouer
+
+Dans **Adversaire**, un bouton cherche la meilleure combinaison des habitudes pour cette fiche et ce combat. La réponse dit lesquelles changent et ce que l’ensemble rapporte. **Jouer comme ça** règle la fiche.
+
+La recherche essaie chaque habitude, puis les plus prometteuses deux par deux, et recommence tant que quelque chose s’améliore. Elle part de la façon de jouer du joueur, puis de celle que demandent ses talents. Une habitude qui n’apporte rien seule revient à ce que fait le joueur. Le nombre vient de combats nouveaux. Deux à quatre secondes en jeu.
+
+Trois choses ne sont jamais touchées :
+
+- ce qui est un fait et non un choix : rangs appris, munitions, carquois, temps passé par le familier sur la cible, sa compétence ;
+- la famille du familier, qui a sa propre liste ;
+- Exposer l’armure quand le joueur l’entretient déjà, parce que tout son groupe en profite.
+
+`tests/search.py` compare le résultat à toutes les combinaisons possibles du Paladin et du Chasseur.
+
+## La tenue, puis les talents et les habitudes
+
+Dans **Tenues**, **La meilleure tenue**, la case « Puis mes talents et mes habitudes » enchaîne les trois recherches. Le nombre compte tout, une ligne dit la part des talents et des habitudes, et **Essayer cette tenue** met l’ensemble sur le personnage d’essai. Le détail des points est alors dans **Mes meilleurs talents**.
+
+Un seul tour suffit. Refaire la tenue avec les nouveaux talents a été mesuré hors raid, combat de 45 secondes :
+
+| | Tenue portée | Meilleure tenue | Puis talents et habitudes | Deuxième tour |
+| --- | ---: | ---: | ---: | ---: |
+| Voleur, Combat | 775 | 1 139 | 1 221 | 1 225 |
+| Chasseur, Précision | 688 | 930 | 969 | 969 |
+| Paladin, Vindicte | 449 | 683 | 711 | 711 |
+
+Le deuxième tour double le temps pour 0,3 % au plus. Il n’est donc pas proposé.
 
 ## Le lieu du combat
 
@@ -62,4 +139,7 @@ Afficher une liste mesurée : `B.show(id, lignes)` une fois par état, `B.look(l
 
 - Les prix demandent Auctionator, et les composants viennent du client. Sans l’un des deux, aucun prix n’est affiché.
 - La valeur d’un talent est celle d’un point ajouté ou retiré à cette fiche. Deux valeurs ne s’additionnent pas.
+- **La recherche ne prouve pas qu’il n’existe rien de mieux.** Elle donne la même réponse à MARGE près d’une recherche à l’autre.
+- Une spécialisation qui demande d’autres armes n’est proposée que si la tenue les porte : deux dagues pour Estropier.
+- Une tenue visée avec « En faire mon but » garde ses pièces, pas les talents trouvés avec elle.
 - Aucun essai en jeu pour l’instant.
