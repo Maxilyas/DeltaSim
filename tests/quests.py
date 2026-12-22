@@ -446,13 +446,18 @@ given={{id=13966}};mockEvent("QUEST_COMPLETE");QuestFrame:Show();settle();assert
 ''')
     print("Single reward: chosen or given, better, worse, later, unread, nothing for a potion or a currency OK")
 
-def names(token):
-    """Every item name of a class, in the box of each small window: whole, in the letter the layout chose."""
+def names():
+    """Every item name of the three classes stays whole in the box of each small window. A layout only
+    knows the length of a name: one drawing for each length gives the letter and the lines, and all the
+    names of that length are measured against them."""
     if not ui.FONTS:return
     import functools
     from PIL import Image,ImageDraw,ImageFont
-    vm=session(token)
-    boxes=vm.execute('''
+    pen=ImageDraw.Draw(Image.new("RGB",(4,4)))
+    font=functools.lru_cache(None)(lambda n:ImageFont.truetype(str(ui.FONTS/"segoeui.ttf"),n))
+    done=set()
+    for token in ("ROGUE","HUNTER","PALADIN"):
+        rules,all_names=session(token).execute('''
 login()
 local S,Q,R,db=DeltaSim,DeltaSim.quests,DeltaSim.reminders,DeltaSimCatalog
 Q.state=function() return {status="unread",open=1,trades=0} end
@@ -463,38 +468,42 @@ for id in pairs(db.items) do
 end
 local verdict=S.verdict.of(item,item.result)
 item.origin="Sac à dos"
-local worn={item=item,row=verdict.rows[verdict.best or 1],verdict=verdict,id=item.id,place="Sac à dos",quality=2}
-R.rows={worn}
-local out,seen={},{}
-local function keep(commands,name)
+local owned={item=item,row=verdict.rows[verdict.best or 1],verdict=verdict,id=item.id,place="Sac à dos",quality=2}
+R.rows={owned}
+local out,names,seen={},{},{}
+local function keep(box,commands,name)
  for _,c in ipairs(commands) do
-  if c.k=="label" and c.text==name then out[#out+1]=table.concat({name,c.size,c.w,c.h,c.lines or 1},"\\t");return end
+  if c.k=="label" and c.text==name then out[#out+1]=table.concat({box,#name,c.size,c.w,c.h,c.lines or 1},"\\t");return end
  end
  error("no name on the window: "..name)
 end
 for _,i in pairs(db.items) do
  local name=i.name
- if name and #name>14 and not seen[name] then
-  seen[name]=true
-  local list={}
-  for n=1,4 do
-   list[n]={id=1,name=n==1 and name or "x",kind="unread",quality=2}
-   Q.single=n==1 or nil;keep(S.questLayout(list),name)
+ if name then
+  names[#names+1]=name
+  if not seen[#name] then
+   seen[#name]=true
+   local list={}
+   for n=1,4 do
+    list[n]={id=1,name=n==1 and name or "",kind="unread",quality=2}
+    Q.single=n==1 or nil;keep(n,S.questLayout(list),name)
+   end
+   owned.name,item.name=name,name
+   keep("reminder",S.reminderLayout(R.rows),name);keep("loot",S.rollLayout({item=item,seconds=40}),name)
   end
-  worn.name,item.name=name,name
-  keep(S.reminderLayout(R.rows),name);keep(S.rollLayout({item=item,seconds=40}),name)
  end
 end
-return table.concat(out,"\\n")
-''').split("\n")
-    pen=ImageDraw.Draw(Image.new("RGB",(4,4)))
-    font=functools.lru_cache(None)(lambda n:ImageFont.truetype(str(ui.FONTS/"segoeui.ttf"),n))
-    for box in boxes:
-        name,size,w,h,most=box.split("\t")
-        size,w=round(float(size)),float(w)
-        lines=ui.wrapped(pen,name,font(size),w) if most!="1" else [name]
-        assert len(lines)<=int(most) and len(lines)*size*1.18<=float(h)+2 and all(pen.textlength(q,font=font(size))*ui.GAME<=w+.5 for q in lines),(name,size,w,lines)
-    print(token,":",len(boxes)//6,"item names whole in the six boxes of the small windows OK")
+return table.concat(out,"\\n"),table.concat(names,"\\n")
+''')
+        by_length={}
+        for name in set(all_names.split("\n"))-done:by_length.setdefault(len(name.encode()),[]).append(name);done.add(name)
+        for rule in rules.split("\n"):
+            box,length,size,w,h,most=rule.split("\t")
+            size,w,most=round(float(size)),float(w),int(most)
+            for name in by_length.get(int(length),()):
+                lines=ui.wrapped(pen,name,font(size),w) if most>1 else [name]
+                assert len(lines)<=most and len(lines)*size*1.18<=float(h)+2 and all(pen.textlength(q,font=font(size))*ui.GAME<=w+.5 for q in lines),(box,name,size,w,lines)
+    print(len(done),"item names of the three classes whole in the six boxes of the small windows OK")
 
 def lifecycle():
     vm=session()
@@ -558,5 +567,5 @@ assert(engineCalls==0)
 
 if __name__=="__main__":
     import parallel
-    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","single","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)]+[("names",(token,)) for token in ("ROGUE","HUNTER","PALADIN")])
+    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","single","names","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
     print("Quest reward choices OK")
