@@ -19,10 +19,11 @@ def screen(name):
 
 
 screen("personnage")
-g.clickAt(850, 656)
+ui.source("tests/display.lua")
+g.press("Mes objets")
 assert v.page == 2
 screen("equipement")
-g.clickAt(671, 45)
+g.press("Progresser")
 assert v.page == 3
 screen("progression")
 

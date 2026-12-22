@@ -105,6 +105,69 @@ piece('gilt',56,56,f'<g filter="url(#metal)">{ring(0,0,48,48,7,-2,4.5)} fill="ur
 W=166
 piece('ribbon',W+12,56,f'<g filter="url(#b2)" opacity=".7" transform="translate(0,4)"><path d="M0,8 H{W} L{W-10},23 L{W},38 H0 L10,23Z"/></g><path d="M0,12 H26 V40 H0 L10,26Z M{W},12 H{W-26} V40 H{W} L{W-10},26Z" fill="#6A0E0A"/><path d="M14,40 L26,40 L26,46Z M{W-14},40 L{W-26},40 L{W-26},46Z" fill="#2E0403"/><path d="M14,4 H{W-14} V40 H14Z" fill="url(#cloth)"/><path d="M14,7.500H{W-14}M14,36.500H{W-14}" stroke="#FFD67A" stroke-width="1.600"/>',fade('cloth',(0,'#E0402C'),(.5,'#B01D15'),(1,'#7C0F0B')),6,4)
 
+# ---- pieces of the main window
+def medal(r=50):
+    notch=''.join(f'<path d="M0,{-r+3} l3.200,5 h-6.400z" transform="rotate({k*22.5})" fill="#FFE3A0"/>' for k in range(16))
+    d=lambda k,o=0:f'M0,{-.62*r*k+o} L{.6*r*k},{.42*r*k+o} H{-.6*r*k} Z'
+    return f'''<circle cy="5" r="{r+1}" fill="#000" opacity=".8" filter="url(#b2)"/><g filter="url(#worked)"><circle r="{r}" fill="url(#gold)"/></g><g filter="url(#fine)">{notch}</g><circle r="{r*.78}" fill="#0A0503"/><g filter="url(#fine)"><circle r="{r*.76}" fill="none" stroke="url(#goldd)" stroke-width="3"/></g>
+<radialGradient id="orb"><stop offset="0" stop-color="#1B7E86"/><stop offset=".6" stop-color="#0A3440"/><stop offset="1" stop-color="#04131B"/></radialGradient><circle r="{r*.71}" fill="url(#orb)"/><path d="{d(.9)}" fill="none" stroke="#5CF5E4" stroke-width="7" stroke-linejoin="round" opacity=".7" filter="url(#b2)"/><g filter="url(#fine)"><path fill-rule="evenodd" d="{d(.92)}{d(.5,1.5)}" fill="#A9FFF3"/></g><ellipse cy="{-r*.4}" rx="{r*.5}" ry="{r*.22}" fill="#fff" opacity=".13"/>'''
+piece('medal',116,116,medal(),ox=58,oy=56)
+piece('arrow',70,40,'<path d="M4,15H40V5L66,20L40,35V25H4Z" fill="#FFC23A" opacity=".55" filter="url(#b2)"/><g filter="url(#worked)"><path d="M6,14H40V5L66,20L40,35V26H6L12,20Z" fill="url(#gold)"/></g>')
+piece('chevron',24,28,'<g filter="url(#fine)"><path d="M6,3L19,14L6,25L10,14Z" fill="url(#goldd)"/></g>')
+piece('jewel',36,28,'<g filter="url(#fine)"><path d="M3,14L18,4L33,14L18,24Z" fill="url(#goldd)"/></g><path d="M10,14L18,8.500L26,14L18,19.500Z" fill="#39E3D0"/>')
+piece('line',64,8,'<g filter="url(#fine)"><rect y="2.500" width="64" height="3" fill="#C08A3A"/></g>')
+piece('cog',28,28,'<g filter="url(#fine)"><g fill="none" stroke="#FFD873" stroke-width="3" stroke-linecap="round"><circle cx="14" cy="14" r="4.400"/><path d="M14 3v4M14 21v4M3 14h4M21 14h4M6.200 6.200l2.900 2.900M18.900 18.900l2.900 2.900M21.800 6.200l-2.900 2.900M9.100 18.900l-2.900 2.900"/></g></g>')
+for on in (True,False):
+    x=43 if on else 19
+    piece('switch_on' if on else 'switch_off',62,38,f'<g filter="url(#fine)">{ring(4,5,54,28,14,0,3.2)} fill="url(#goldd)"/></g><path d="{rr(7,8,48,22,11)}" fill="{"#0D5A54" if on else "#140B06"}"/>'+cabochon(x-(1 if on else 0),19,9.5,'teal' if on else 'amber')+('' if on else '<circle cx="19" cy="19" r="10" fill="#120A05" opacity=".62"/>'))
+
+# ---- the hall behind the character: stone arch, portal of runes, two braziers
+def hall(w=430,h=572):
+    cx,sp,r=w/2,250,132;b='';rnd=random.Random(3);y=0;k=0
+    while y<h-70:
+        x=-20-(k%2)*26
+        while x<w:
+            bw=rnd.randint(44,62);v=rnd.randint(-9,9);b+=f'<rect x="{x+1}" y="{y+1}" width="{bw-2}" height="28" rx="3" fill="rgb({70+v},{66+v},{74+v})"/>';x+=bw
+        y+=30;k+=1
+    v=''
+    for k in range(13):
+        a0=math.pi+k*math.pi/13;a1=math.pi+(k+1)*math.pi/13;q=.012;c=rnd.randint(-8,10)
+        at=lambda a,d:f'{cx+d*math.cos(a):.1f},{sp+d*math.sin(a):.1f}'
+        far=r+40 if k!=6 else r+52
+        v+=f'<path d="M{at(a0+q,r)} A{r},{r} 0 0 1 {at(a1-q,r)} L{at(a1-q,far)} A{far},{far} 0 0 0 {at(a0+q,far)} Z" fill="rgb({104+c},{96+c},{98+c})"/>'
+    for sx in (cx-r-34,cx+r-2):
+        for j in range(7):v+=f'<rect x="{sx}" y="{sp+4+j*36}" width="36" height="34" rx="3" fill="rgb({96+rnd.randint(-8,8)},90,94)"/>'
+        v+=f'<rect x="{sx-6}" y="{sp-6}" width="48" height="13" rx="3" fill="#8D8386"/><rect x="{sx-6}" y="{sp+246}" width="48" height="16" rx="3" fill="#8D8386"/>'
+    hole=f'M{cx-r},{h} V{sp} A{r},{r} 0 0 1 {cx+r},{sp} V{h} Z'
+    marks=['M0,-6V6M0,-6L5,-1','M-3,-6V6M-3,0L4,-6M-3,0L4,6','M0,-6V6M-4,-2L4,2','M-4,6L0,-6L4,6','M-3,-6V6M-3,-6L4,-2L-3,2','M0,-6V6M-4,-6L0,-1L4,-6']
+    runes=''.join(f'<path d="{rnd.choice(marks)}" transform="translate({cx},{sp+4}) rotate({k*15}) translate(0,-112)"/>' for k in range(24))
+    rays=''.join(f'<path d="M{cx},{sp} L{cx+400*math.cos(a):.0f},{sp+400*math.sin(a):.0f} L{cx+400*math.cos(a+.07):.0f},{sp+400*math.sin(a+.07):.0f}Z"/>' for a in [rnd.random()*6.28 for _ in range(16)])
+    fy=h-74;fl=''.join(f'<path d="M{cx+k*26},{fy} L{cx+k*78},{h+6}" stroke="#0A0D12" stroke-width="2.2"/>' for k in range(-9,10))+''.join(f'<path d="M0,{yy}H{w}" stroke="#0A0D12" stroke-width="2.2"/>' for yy in (fy+9,fy+22,fy+41,fy+66))
+    fire=lambda x,y:f'''<ellipse cx="{x}" cy="{y-28}" rx="70" ry="80" fill="#FF7A1E" opacity=".34" filter="url(#b30)"/><g filter="url(#metal)"><path d="M{x-19},{y} H{x+19} L{x+12},{y+15} H{x-12} Z M{x-4},{y+15} H{x+4} L{x+6},{y+58} H{x-6} Z M{x-17},{y+57} H{x+17} V{y+64} H{x-17} Z" fill="url(#gold)"/></g>
+<path d="M{x-15},{y+1} C{x-20},{y-18} {x-6},{y-24} {x-9},{y-44} C{x+2},{y-36} {x+2},{y-27} {x+4},{y-22} C{x+7},{y-28} {x+7},{y-34} {x+5},{y-38} C{x+18},{y-26} {x+19},{y-10} {x+15},{y+1} Z" fill="#FF6A13" filter="url(#b1)"/><path d="M{x-9},{y+1} C{x-12},{y-12} {x-2},{y-16} {x-3},{y-29} C{x+8},{y-18} {x+11},{y-8} {x+9},{y+1} Z" fill="#FFC447" filter="url(#b1)"/><path d="M{x-4},{y+1} C{x-6},{y-7} {x},{y-9} {x},{y-16} C{x+5},{y-9} {x+6},{y-5} {x+4},{y+1} Z" fill="#FFF6CF"/>'''
+    sparks=''.join(f'<circle cx="{rnd.randint(70,w-70)}" cy="{rnd.randint(120,h-60)}" r="{rnd.random()*1.5+.5:.1f}" fill="{rnd.choice(["#FFB45A","#FF8A3A","#9FF8EE"])}" opacity="{rnd.random()*.6+.3:.2f}"/>' for _ in range(46))
+    piece('hall',w,h,f'''<rect width="{w}" height="{h}" fill="#090B12"/><clipPath id="hole"><path d="{hole}"/></clipPath><g clip-path="url(#hole)"><rect width="{w}" height="{h}" fill="url(#portal)"/><rect width="{w}" height="{h}" fill="#6FF7EA" filter="url(#swirl)" opacity=".55"/><g fill="#CFFFF8" opacity=".12" filter="url(#b2)">{rays}</g>
+<g fill="none" stroke="#7CFBEC" stroke-width="1.500"><circle cx="{cx}" cy="{sp+4}" r="98"/><circle cx="{cx}" cy="{sp+4}" r="124"/><g stroke-width="2.200" stroke-linecap="round">{runes}</g></g><g fill="none" stroke="#4FF0DF" stroke-width="3" opacity=".8" filter="url(#b2)"><circle cx="{cx}" cy="{sp+4}" r="98"/><circle cx="{cx}" cy="{sp+4}" r="124"/><g stroke-width="4">{runes}</g></g></g>
+<mask id="wall"><rect width="{w}" height="{h}" fill="#fff"/><path d="{hole}" fill="#000"/></mask><g mask="url(#wall)"><rect width="{w}" height="{h}" fill="#17151B"/><g filter="url(#rock)">{b}</g><g filter="url(#rock)">{v}</g><path d="{hole}" fill="none" stroke="#59F2E2" stroke-width="20" opacity=".55" filter="url(#b6)"/><rect width="{w}" height="{h}" fill="url(#dusk)"/></g>
+<rect y="{fy}" width="{w}" height="{h-fy}" fill="#3B3A43" filter="url(#rock)"/>{fl}<rect y="{fy}" width="{w}" height="{h-fy}" fill="url(#floor)"/><ellipse cx="{cx}" cy="{fy+28}" rx="150" ry="26" fill="#3FE8D6" opacity=".5" filter="url(#b12)"/>
+<g fill="none" stroke="#8DFFF2" stroke-width="1.600"><ellipse cx="{cx}" cy="{fy+30}" rx="128" ry="21"/><ellipse cx="{cx}" cy="{fy+30}" rx="110" ry="17"/></g><ellipse cx="{cx}" cy="{fy+30}" rx="128" ry="21" fill="none" stroke="#45F0DD" stroke-width="4" opacity=".7" filter="url(#b2)"/>
+{fire(92,h-128)}{fire(w-92,h-128)}<rect y="{fy-70}" width="{w}" height="{h-fy+70}" fill="#9ED9D6" opacity=".3" filter="url(#mist)"/>{sparks}<rect width="{w}" height="{h}" fill="url(#vault)"/>''',f'''<radialGradient id="portal" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{sp+4}" r="300"><stop offset="0" stop-color="#E9FFFB"/><stop offset=".1" stop-color="#8AF6EA"/><stop offset=".3" stop-color="#1E97A3"/><stop offset=".6" stop-color="#0C3E55"/><stop offset="1" stop-color="#07121F"/></radialGradient>
+<filter id="b30" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="30"/></filter>
+<filter id="swirl" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008 .022" numOctaves="4" seed="17"/><feColorMatrix type="matrix" values="0 0 0 0 .5  0 0 0 0 .98  0 0 0 0 .93  2.4 0 0 0 -1.05"/></filter>
+<filter id="mist" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="4" seed="31"/><feColorMatrix type="matrix" values="0 0 0 0 .62  0 0 0 0 .85  0 0 0 0 .84  2.2 0 0 0 -1.1"/></filter>
+<filter id="rock" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="5" seed="9" result="n"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="a"/><feComposite in="a" in2="n" operator="arithmetic" k1="1" k2=".45" result="h"/><feDiffuseLighting in="h" surfaceScale="9" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="250" elevation="48"/></feDiffuseLighting><feBlend in="SourceGraphic" in2="d" mode="multiply" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in"/></filter>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060A" stop-opacity=".78"/><stop offset=".5" stop-color="#05060A" stop-opacity=".38"/><stop offset="1" stop-color="#05060A" stop-opacity=".25"/></linearGradient><linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070B" stop-opacity=".2"/><stop offset="1" stop-color="#05070B" stop-opacity=".82"/></linearGradient>
+<radialGradient id="vault" cx=".5" cy=".5" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".78"/></radialGradient>''')
+hall()
+def hero():
+    """The stand-in shown when the client offers no model: the silhouette of the first versions, lit by the hall."""
+    import base64
+    from io import BytesIO
+    f=BytesIO();Image.open(ROOT/'DeltaSim/Art/shadow.tga').convert('RGBA').save(f,'PNG');data=base64.b64encode(f.getvalue()).decode()
+    glow=lambda n,c,a,e,k:f'<feSpecularLighting in="h" surfaceScale="7" specularConstant="{k}" specularExponent="12" lighting-color="{c}" result="{n}"><feDistantLight azimuth="{a}" elevation="{e}"/></feSpecularLighting>'
+    piece('hero',256,256,f'<image href="data:image/png;base64,{data}" width="256" height="256" filter="url(#lit)"/>',f'<filter id="lit" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values=".42 0 0 0 0  0 .42 0 0 0  0 0 .46 0 .01  0 0 0 1 0" result="c"/><feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="h"/>{glow("l1","#FF9A45",168,14,1.5)}{glow("l2","#FFB066",12,14,1.3)}{glow("l3","#74FFF0",270,18,1.5)}<feComposite in="c" in2="l1" operator="arithmetic" k2="1" k3=".8" result="a1"/><feComposite in="a1" in2="l2" operator="arithmetic" k2="1" k3=".7" result="a2"/><feComposite in="a2" in2="l3" operator="arithmetic" k2="1" k3=".9" result="a3"/><feComposite in="a3" in2="SourceAlpha" operator="in" result="fin"/><feGaussianBlur in="SourceAlpha" stdDeviation="5" result="g"/><feFlood flood-color="#5DF6E6" flood-opacity=".5"/><feComposite in2="g" operator="in" result="gg"/><feMerge><feMergeNode in="gg"/><feMergeNode in="fin"/></feMerge></filter>')
+hero()
+
 # ---- grounds, each in its own file
 TILE=256
 def leather():
@@ -132,7 +195,7 @@ def bleed(im):
         fill,weight=s/9,w/9
     near=fill/np.maximum(weight,1e-6)
     return Image.fromarray(np.dstack([np.where(al>.02,rgb,near),a[...,3:]]).clip(0,255).round().astype('uint8'),'RGBA')
-ALONE=('frame','leather','parchment','page')
+ALONE=('frame','leather','parchment','page','hall','hero')
 def main():
     with tempfile.TemporaryDirectory() as folder:
         folder=Path(folder);(folder/'pieces.json').write_text(json.dumps(pieces))
@@ -140,6 +203,7 @@ def main():
         im={p['name']:Image.open(folder/(p['name']+'.png')).convert('RGBA') for p in pieces}
     art=ROOT/'DeltaSim/Art'
     im['leather'].save(art/'forge_leather.tga');bleed(im['parchment']).save(art/'forge_parchment.tga');im['page'].save(art/'forge_page.tga')
+    im['hall'].resize((512,1024),Image.LANCZOS).save(art/'forge_hall.tga');bleed(im['hero']).save(art/'forge_hero.tga')
     # The edges of the frame, 32 units taken in the middle of a side.
     f=im['frame'];mid=(16+112)*2
     top,bottom=f.crop((mid,0,mid+64,96)),f.crop((mid,576-96,mid+64,576));left,right=f.crop((0,mid,96,mid+64)),f.crop((576-96,mid,576,mid+64))

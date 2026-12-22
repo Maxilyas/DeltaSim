@@ -6,25 +6,25 @@ import sys
 import display,progression,ui
 
 QUEST='''
-offer,quest={},{}
+offer,quest,given={},{},{}
 QuestFrame=CreateFrame("Frame","QuestFrame")
 QuestFrame:Hide()
 hidden=false
 C_QuestLog={ShouldShowQuestRewards=function(id) assert(id==777);return not hidden end}
 function GetQuestID()return 777 end
 function GetNumQuestChoices()return #offer end
-function GetQuestItemInfoLootType(kind,i)assert(kind=="choice");return offer[i].currency and 1 or 0 end
+function GetNumQuestRewards()return #given end
+local function pool(kind) assert(kind=="choice" or kind=="reward");return kind=="choice" and offer or given end
+function GetQuestItemInfoLootType(kind,i) return pool(kind)[i].currency and 1 or 0 end
 prices={[776]=1520,[720]=930,[1978]=610,[4768]=455,[118]=5,[99999]=77,[270043]=1210,[8250]=4100}
 equipment={[99999]="INVTYPE_FEET"}
 function GetQuestItemInfo(kind,i)
- assert(kind=="choice")
- local q=offer[i]
+ local q=pool(kind)[i]
  if q.slow then return "",134400,1,1,false,q.id end
  return q.name or (DeltaSimCatalog.items[q.id] or {}).name or "Récompense "..q.id,134400,q.count or 1,q.quality or 2,q.usable~=false,q.id
 end
 function GetQuestItemLink(kind,i)
- assert(kind=="choice")
- local q=offer[i]
+ local q=pool(kind)[i]
  return not q.slow and mockItem(q.id,0,q.suffix) or nil
 end
 C_Item=C_Item or {}
@@ -376,13 +376,49 @@ leave()
 ''')
     print("Extra fights stop with the quest, a fight or new equipment, and work without automatic comparisons OK")
 
+def single():
+    """A player's report, 22 December 2026: nothing opened for a quest with one reward."""
+    vm=session()
+    vm.execute('''
+login()
+local Q=DeltaSim.quests
+local function one(choices,rewards,event) given=rewards or {};turnIn(choices or {},event) end
+-- One object to choose, or one given in any case.
+one({{id=720}});assert(visibleQuest() and has("Ta récompense") and has("Mieux que ta pièce") and has("À porter") and has("Tu la reçois en rendant la quête."),texts());leave()
+one(nil,{{id=720}});assert(visibleQuest() and has("Mieux que ta pièce") and Q.entries[1].given);leave()
+one(nil,{{id=720}},"QUEST_DETAIL");assert(visibleQuest());leave()
+one(nil,{{id=1978},{id=118},{id=776}});assert(visibleQuest() and #Q.entries==2 and has("Tes récompenses"),texts());leave()
+-- Not better: said plainly, with what a merchant gives.
+one(nil,{{id=776}});assert(has("Un compromis") and has("Prix au marchand   ·   15 pa 20 pc"),texts());leave()
+one(nil,{{id=8250,usable=false}});assert(has("Rien pour maintenant") and has("Plus tard"),texts());leave()
+one(nil,{{id=99999}});assert(visibleQuest() and has("Absent du catalogue"),texts());leave()
+-- Money, a potion or a currency open nothing, and nothing keeps running.
+for _,q in ipairs({{},{{id=118}},{{id=118,currency=true}}}) do one(nil,q);assert(not visibleQuest());leave() end
+one({{id=118}});assert(not visibleQuest());leave()
+-- With a real choice, what is given besides stays out of the comparison.
+one({{id=720},{id=1978}},{{id=776}});assert(#Q.entries==2 and has("Quelle récompense choisir ?"));leave()
+-- The link can arrive after the window of the game.
+given={{id=720,slow=true}};offer={};QuestFrame:Show();mockEvent("QUEST_COMPLETE");for i=1,20 do advance() end
+assert(not visibleQuest());given[1].slow=nil;mockEvent("QUEST_ITEM_UPDATE");settle();assert(visibleQuest() and has("Mieux que ta pièce"))
+''')
+    picture(vm,"quete-seule")
+    vm=drakkisath()
+    vm.execute('''
+login();prices={}
+local Q=DeltaSim.quests
+given={{id=17068}};offer={};QuestFrame:Show();mockEvent("QUEST_COMPLETE");settle()
+assert(visibleQuest() and has("Mieux que ta pièce") and has((DeltaSim.verdict.amount(Q.entries[1].row))) and not Q.refining(),texts());leave()
+given={{id=13966}};mockEvent("QUEST_COMPLETE");QuestFrame:Show();settle();assert(has("Moins bien que ta pièce") and not has("À porter"),texts());leave()
+''')
+    print("Single reward: chosen or given, better, worse, later, unread, nothing for a potion or a currency OK")
+
 def lifecycle():
     vm=session()
     vm.execute('''
 login()
 local S,Q=DeltaSim,DeltaSim.quests
--- No window without a real choice.
-turnIn({});assert(not visibleQuest());turnIn({{id=720}});assert(not visibleQuest());leave()
+-- No window without a piece of equipment.
+turnIn({});assert(not visibleQuest());leave()
 turnIn({{id=118},{id=858}});assert(not visibleQuest(),"two potions");leave()
 -- A currency among the choices is not an item.
 turnIn({{id=720},{id=1,currency=true},{id=776}});assert(#Q.entries==2 and visibleQuest());leave()
@@ -438,5 +474,5 @@ assert(engineCalls==0)
 
 if __name__=="__main__":
     import parallel
-    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
+    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","single","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
     print("Quest reward choices OK")

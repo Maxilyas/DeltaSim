@@ -36,6 +36,20 @@ function difference(a,b,path)
  return nil
 end
 -- Color of the first label on screen that contains the text.
+-- Click the control that carries this label, or whose tooltip starts with it, wherever the view puts it.
+function press(text)
+ local list=DeltaSim.layout()
+ for _,l in ipairs(list) do
+  if l.k=="label" and l.text==text then
+   local x,y=l.x+l.w/2,l.y+l.h/2
+   for _,c in ipairs(list) do if c.k=="hit" and c.fn and x>=c.x and x<c.x+c.w and y>=c.y and y<c.y+c.h then clickAt(x,y);return end end
+  end
+ end
+ for _,c in ipairs(list) do
+  if c.k=="hit" and c.fn and (c.tip or ""):sub(1,#text)==text then clickAt(c.x+c.w/2,c.y+c.h/2);return end
+ end
+ error("no control named "..text,2)
+end
 function seen(text)
  DeltaSim.Draw()
  assert(not DeltaSim.lastDrawError,DeltaSim.lastDrawError)

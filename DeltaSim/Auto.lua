@@ -281,7 +281,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build="0.22.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build="0.23.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
 end

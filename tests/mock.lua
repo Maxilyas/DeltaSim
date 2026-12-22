@@ -49,7 +49,7 @@ end
 function mockEvent(e,...)
  if e=="ADDON_LOADED" and ...=="DeltaSim" and not mockSavedAsIs then
   DeltaSimDB=DeltaSimDB or {}
-  if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault="expert" end
+  if DeltaSimDB.displayDefault==nil then DeltaSimDB.displayDefault,DeltaSimDB.sanctuary="expert","told" end
  end
  for _,f in ipairs(mockFrames) do if f.events[e] then f.scripts.OnEvent(f,e,...) end end
 end

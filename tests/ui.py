@@ -96,8 +96,9 @@ def layout(tab):
     s.tab=tab;s.Draw()
     assert not s.drawing and not s.lastDrawError,s.lastDrawError
     cmd=list(s.layout().values())
+    wide,high=s.extent()
     for v in cmd:
-        assert v.x>=0 and v.y>=0 and v.x+v.w<=1032 and v.y+v.h<=694,(v.k,v.text,v.x,v.y)
+        assert v.x>=-.01 and v.y>=-.01 and v.x+v.w<=wide+.01 and v.y+v.h<=high+.01,(v.k,v.text,v.x,v.y)
     return cmd
 
 def spans(text,base):
@@ -147,7 +148,7 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
     @functools.lru_cache(None)
     def font(n,b=False):
         return ImageFont.truetype(str(FONTS/('seguisb.ttf' if b else 'segoeui.ttf')),n)
-    dims=dims or (tuple(s.rollSize.values()) if roll else (1032,694))
+    dims=dims or (tuple(s.rollSize.values()) if roll else tuple(s.extent()))
     img=Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622' if roll or commands else 0);p=ImageDraw.Draw(img)
     def title(n):
         # Closer to the letters of the game than the interface font of the preview.
@@ -176,14 +177,14 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
                     if v.shadow:p.text((left+scale,at[1]+scale),t,font=f,anchor='lm',fill='#000000')
                     p.text((left,at[1]),t,font=f,anchor='lm',fill=c);left+=p.textlength(t,font=f)
             continue
-        if v.k in ("fill","edge","badge"):p.rectangle((x,y,x+w-1,y+h-1),'#'+v.color)
+        if v.k in ("fill","edge","badge"):p.rectangle((round(x*scale),round(y*scale),round((x+w)*scale)-1,round((y+h)*scale)-1),'#'+v.color)
         if v.k in ('art','model','decal'):
             from PIL import ImageChops
             from io import BytesIO
             f='DeltaSim/Art/'+(v.asset or 'shadow')+'.tga'
-            tex=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA').resize((max(1,round(w)),round(h)),Image.Resampling.LANCZOS)
+            tex=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA').resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.LANCZOS)
             if v.color:tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,"#"+v.color))
-            img.paste(tex,(round(x),round(y)),tex)
+            img.paste(tex,(round(x*scale),round(y*scale)),tex)
         if v.k in ('icon','mini'):
             from glyphs import glyph
             entry=g.DeltaSimCatalog['items'][v.item] if v.item else None

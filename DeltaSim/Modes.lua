@@ -18,11 +18,16 @@ local function character(create)
  end
  return saved.characters and saved.characters[key]
 end
--- A saved file from an earlier version keeps the nine tabs. A first install starts
--- with the short display. Each character can then choose its own.
+-- Everyone starts with the Sanctuary. A saved file from before 0.23 kept the nine tabs by
+-- default: it moves once, and says so. A character that chose a display keeps its choice.
 function D.init(saved,fresh)
  if saved.displayDefault~="essential" and saved.displayDefault~="expert" then
-  saved.displayDefault=fresh and "essential" or "expert"
+  saved.displayDefault="essential"
+  saved.sanctuary=saved.sanctuary or not fresh and "tell" or "told"
+ end
+ if not saved.sanctuary then
+  saved.sanctuary=saved.displayDefault=="expert" and "tell" or "told"
+  saved.displayDefault="essential"
  end
 end
 function D.current()
@@ -30,15 +35,6 @@ function D.current()
  local mode=state and state.display
  if mode~="essential" and mode~="expert" then mode=DeltaSimDB and DeltaSimDB.displayDefault end
  return mode=="essential" and "essential" or "expert"
-end
--- Below level 60 the nine tabs refuse every calculation, whatever the saved file came from.
--- The first reading of such a character picks the short display and says so once.
-function D.leveling(level)
- local state=character()
- if not state or state.display or not level or level<=0 or level>=60 then return end
- local expert=D.current()=="expert"
- state.display="essential"
- if expert then notice(T("display.leveling")) end
 end
 function D.essential() return D.current()=="essential" end
 -- False until this character picks a display, so a first screen can offer the choice.
@@ -91,11 +87,12 @@ function D.leave()
 end
 function D.opening()
  D.visit=nil
+ if S.essential then S.essential.settings=nil end
  if D.essential() and not home[S.tab] then S.tab=1 end
  local saved=DeltaSimDB
- if saved and saved.displayDefault=="expert" and not saved.displayNotice then
-  saved.displayNotice=true
-  notice(T("display.notice"))
+ if saved and saved.sanctuary=="tell" then
+  saved.sanctuary="told"
+  notice(T(D.essential() and "display.notice" or "display.kept"))
  end
 end
 -- Slash commands that lead to a short view end a visit. Those that open an expert
@@ -105,7 +102,7 @@ local expert={boss=true,bilan=true,tenue=true,modeles=true,profils=true,poids=tr
  favoris=true,duos=true,enchants=true,fresh=true}
 function D.route(cmd)
  if not D.essential() then return end
- if short[cmd] then D.visit=nil elseif expert[cmd] then D.advanced() end
+ if short[cmd] then D.visit=nil;S.essential.settings=nil elseif expert[cmd] then D.advanced() end
 end
 function D.command(cmd,arg)
  local mode=cmd=="essentiel" and "essential" or cmd=="expert" and "expert" or

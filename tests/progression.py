@@ -316,15 +316,16 @@ def expert_and_other_classes():
     vm.execute('''
 worn={[16]=1935,[5]=2041}
 mockBags[0]={mockItem(776),mockItem(720)}
--- A file from 0.18.2 opens the nine tabs, which refuse everything below 60. This character gets
--- the short display, is told once, and can still choose the tabs for good.
+-- A file from 0.18.2 opened the nine tabs, which refuse everything below 60. This character gets
+-- the main window, is told once, and can still choose the tabs for good.
 DeltaSimDB={duration=95,characters={["Mock-9"]={wishes={[17068]=true}}}}
 login()
 local S=DeltaSim
-assert(DeltaSimDB.displayDefault=="expert" and DeltaSimDB.duration==95 and DeltaSimDB.characters["Mock-9"].display==nil)
-assert(S.state.display=="essential" and S.display.essential() and S.facts.available())
+assert(DeltaSimDB.displayDefault=="essential" and DeltaSimDB.duration==95 and DeltaSimDB.characters["Mock-9"].display==nil)
+assert(S.state.display==nil and S.display.essential() and S.facts.available())
+SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.essentialModel().page==1)
 local told=0
-for _,line in ipairs(printed) do if line:find("pour la progression",1,true) then told=told+1 end end
+for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then told=told+1 end end
 assert(told==1,told)
 local short=tooltip(mockItem(720))
 SlashCmdList.DELTASIM("expert");mockDrain(60000)
@@ -387,7 +388,15 @@ honest()
 assert(shows(v.headline) and v.value==nil and v.title:find("NIVEAU "..S.live.level,1,true))
 if up>0 then assert(v.headline:find("^"..up.." pièce") and v.selected.verdict.direction=="gain" and v.action.label=="Voir la comparaison",v.headline) end
 if later>0 then assert(v.subtitle:find(later.." pour plus tard",1,true),v.subtitle) end
-if v.selected then for _,cell in ipairs(v.selected.focus.view.cells) do assert(shows(cell.text),cell.text) end end
+-- A card names two differences and counts the others. Its tooltip gives them all.
+if v.selected then
+ local cells=v.selected.focus.view.cells
+ for j,cell in ipairs(cells) do if j<3 or #cells==3 then assert(shows(cell.text),cell.text) end end
+ for _,c in ipairs(S.layout()) do
+  if c.k=="hit" and c.item==v.selected.id and c.slot==v.selected.focus.slot and c.w>500 then for _,cell in ipairs(cells) do assert(c.tip:find(cell.tip,1,true),cell.tip) end;cells=nil end
+ end
+ assert(not cells,"no card")
+end
 -- Equipment page: every item shows the reading of its tooltip, or the level it asks for.
 E.navigate(2);mockDrain(60000)
 v=model();honest()
@@ -404,8 +413,14 @@ for _,e in ipairs(v.items) do
  for _,row in ipairs(now.selected.rows) do
   for j,cell in ipairs(row.view.cells) do
    assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body)
-   if j<6 then assert(shows(cell.text),cell.text.." not in the window") end
   end
+ end
+ -- Each place in turn: the other hand, ring or trinket is one click away, and its answer is already on screen.
+ for j=1,#now.selected.rows do
+  local row=now.selected.rows[j]
+  if row~=now.selected.focus then assert(shows("Aussi possible   ·   "..DeltaSimProfiles.slotNames[row.slot]));row.choose();now=model();honest();row=now.selected.rows[j] end
+  assert(row==now.selected.focus)
+  for k,cell in ipairs(row.view.cells) do if k<6 then assert(shows(cell.text),cell.text.." not in the window") end end
  end
 end
 -- Trying a piece changes the simulated sheet only. The worn gear comes back in one click.

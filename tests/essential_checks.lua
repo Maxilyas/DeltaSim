@@ -6,28 +6,30 @@ local function seen(text)
  end
 end
 v.navigate(2);S.Draw()
-assert(seen("Gain probable")=="69ECA6" and seen("Écart incertain")=="FFD183")
-clickAt(640,515);assert(v.selected.focus.slot==17)
-clickAt(872,656);assert(v.tried==17)
-clickAt(652,333);assert(v.selected.focus.slot==16)
-clickAt(144,490);assert(seen("Perte probable")=="FF8689")
-clickAt(103,117);assert(seen("Aucun objet à afficher") and not v.selected)
-clickAt(217,118);assert(v.selected)
+local tone=S.forge.tone
+assert(seen("C’est mieux")==tone.up and seen("Trop proche ou compromis")==tone.same)
+press("Aussi possible   ·   Main gauche");assert(v.selected.focus.slot==17)
+press("Essayer sur la fiche");assert(v.tried==17)
+press("Aussi possible   ·   Main droite");assert(v.selected.focus.slot==16)
+press("Imperial Red Mantle");assert(seen("Moins bien")==tone.down and seen("Perte probable"))
+press("Mes sacs");assert(seen("Choisis une pièce à gauche") and not v.selected)
+press("Butin");assert(v.selected)
 local pick=v.selected
 local r=pick.focus
 local delta,margin=r.delta,r.margin
 r.delta=margin
-assert(not seen("Gain probable"))
+-- The stone follows the numbers, even beside a status that would say more than they do.
+assert(not seen("C’est mieux") and seen("Trop proche"))
 r.delta=0;r.margin=0
-assert(seen("Identique"))
+assert(not seen("C’est mieux") and seen("Pareil"))
 r.delta=delta;r.margin=margin;r.partial=true
-assert(seen("Calcul partiel") and not seen("Gain probable"))
+assert(seen("À vérifier") and not seen("C’est mieux"))
 r.partial=nil;r.samples=nil
-assert(seen("Données manquantes") and not seen("Gain probable"))
+assert(seen("Pas de réponse") and not seen("C’est mieux"))
 r.unit="EP"
-assert(seen("Gain en EP"))
+assert(seen("C’est mieux"))
 r.unit="DPS";r.samples=60
-clickAt(253,45)
+press("Mon personnage")
 local orig=pick.name
 pick.name=string.rep("Épée d’étoiles ",8)
 assert(seen("…"))
@@ -71,7 +73,7 @@ local a,b=DeltaSimPreviewTooltip,DeltaSimWornTooltip
 assert(a.shown and b.shown and a.link==pick.link and b.slot==16 and b.anchor==a)
 assert((a:GetWidth()+b:GetWidth()+24)*a.scale<=frame.x*S.frame.scale+.001)
 frame.scripts.OnLeave(frame);assert(not a.shown and not b.shown)
-clickAt(66,659);assert(v.restored)
-clickAt(881,35);assert(not S.essentialModel and seen("Préparation"))
+press("Mon personnage");press("Remettre ma vraie tenue");assert(v.restored)
+S.essentialModel=nil;S.open();assert(seen("Préparation") and S.extent()==1032)
 assert(S.results==result and S.live==live and not S.lastDrawError and not S.busy)
 print("Essential: navigation, verdicts, both hands, preview link, 820x560 and return to Expert OK")

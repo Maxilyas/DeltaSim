@@ -38,8 +38,9 @@ def checked_layout(vm,name):
     assert not s.lastDrawError,(name,s.lastDrawError)
     hits=[]
     cmds=list(s.layout().values())
+    wide,high=s.extent()
     for c in cmds:
-        assert c.x>=0 and c.y>=0 and c.x+c.w<=1032 and c.y+c.h<=694,(name,c.k,c.text,c.x,c.y,c.w,c.h)
+        assert c.x>=0 and c.y>=0 and c.x+c.w<=wide+.01 and c.y+c.h<=high+.01,(name,c.k,c.text,c.x,c.y,c.w,c.h)
         if c.k=="hit":
             for o in hits:
                 assert (c.x>=o.x+o.w or o.x>=c.x+c.w or c.y>=o.y+o.h or o.y>=c.y+c.h),(name,c.tip,o.tip)
@@ -96,8 +97,8 @@ for _,slot in ipairs(DeltaSimProfiles.slots) do
  local data=v.slots[slot]
  assert(data.id==S.live.gear[slot] and (not data.id or data.inventory==slot) and not data.changed)
 end
-assert(seen("E S S E N T I E L") and not seen("Préparation"))
-for _,line in ipairs(printed) do assert(not line:find("Nouvel affichage",1,true),line) end
+assert(seen("Mon personnage") and not seen("Préparation"))
+for _,line in ipairs(printed) do assert(not line:find("Nouvelle fenêtre",1,true),line) end
 assert(not D.chosen() and DeltaSimDB.characters["Mock-1"].display==nil)
 ''')
     cmds=checked_layout(vm,"first install")
@@ -108,7 +109,7 @@ assert(not D.chosen() and DeltaSimDB.characters["Mock-1"].display==nil)
 local S=DeltaSim
 assert(DeltaSimDB.displayDefault=="essential" and S.display.essential() and not S.display.chosen())
 SlashCmdList.DELTASIM("");mockDrain(60000)
-assert(S.essentialModel() and seen("E S S E N T I E L"))
+assert(S.essentialModel() and seen("Mon personnage"))
 ''')
     print("First install: Essentiel by default, verdict on the tooltip before the window, model and reconnection OK")
     return saved
@@ -204,22 +205,23 @@ def legacy_save():
     fixture=ui.read("tests/saved_0182.lua")
     vm=session(first=True)
     vm.globals().fixture=vm.execute(fixture)
-    vm.execute("DeltaSimDB=DeltaSimProfiles.copy(fixture.saved)")
+    vm.execute('DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);DeltaSimDB.characters["Mock-1"].display="expert"')
     report=vm.execute(OLD_SESSION)
     vm.globals().report=vm.execute("return "+report)
     run(vm,'''
 local S=DeltaSim
 local old,new=fixture.relog,report
--- A player of 0.18.2 keeps the nine tabs and every number, tooltip line and saved value.
-assert(DeltaSimDB.displayDefault=="expert" and S.display.current()=="expert" and not S.display.chosen())
+-- A character that chose the nine tabs keeps them, with every number, tooltip line and saved value of 0.18.2.
+assert(DeltaSimDB.displayDefault=="essential" and S.display.current()=="expert" and S.display.chosen())
 assert(new.tab==old.tab and S.same(new.tabs,old.tabs) and #new.tabs==9,#new.tabs)
 assert(new.dps==old.dps and new.samples==old.samples,new.dps.." vs "..old.dps)
 assert(new.body==old.body,new.body.."\\n"..old.body)
-local added={displayDefault="expert",displayNotice=true}
+local added={displayDefault="essential",sanctuary="told"}
 for k,v in pairs(added) do assert(new.saved[k]==v,k);new.saved[k]=nil end
 -- A later version may refuse the comparisons memorized by 0.18.2 and compute them again.
 local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
 local build=S.auto.inputs().build
+assert(state.display=="expert");state.display=nil
 if build~=was.lootMemo.context.build then
  assert(new.calls>old.calls)
  new.calls=old.calls
@@ -230,15 +232,35 @@ assert(new.calls==old.calls,new.calls.." vs "..old.calls)
 assert(S.same(new.saved,old.saved),difference(new.saved,old.saved))
 assert(state.wishes[8250] and #state.saved==1 and state.saved[1].name=="Raid sans cri" and not state.sheet.buffs.battleShout)
 assert(new.saved.target.armor==3400 and new.saved.target.count==2 and new.saved.duration==120 and new.saved.budget==8)
--- The new display is offered once, in the chat, and never forced.
+-- The new window is named once, in the chat, and never forced on such a character.
 local notices=0
-for _,line in ipairs(printed) do if line:find("Nouvel affichage Essentiel",1,true) then notices=notices+1 end end
+for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
 assert(notices==1,notices)
 S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000)
-for _,line in ipairs(printed) do if line:find("Nouvel affichage Essentiel",1,true) then notices=notices+1 end end
+for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
 assert(notices==2 and not S.essentialModel())
 ''')
-    print("Saved variables of 0.18.2: Expert kept, same DPS, tooltip, calls and saved file as 0.18.2 itself OK")
+    # Everyone else moves to the main window once, with the same sheet, settings and results.
+    vm=session(first=True)
+    vm.globals().fixture=vm.execute(fixture)
+    vm.execute("DeltaSimDB=DeltaSimProfiles.copy(fixture.saved)")
+    vm.globals().report=vm.execute("return "+vm.execute(OLD_SESSION))
+    run(vm,'''
+local S=DeltaSim
+local old,new=fixture.relog,report
+assert(DeltaSimDB.displayDefault=="essential" and DeltaSimDB.sanctuary=="told" and S.display.essential() and not S.display.chosen())
+assert(S.essentialModel() and new.dps==old.dps and new.samples==old.samples and new.tab==1)
+local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
+assert(S.same(state.sheet,was.sheet),difference(state.sheet,was.sheet));assert(S.same(state.saved,was.saved) and S.same(state.wishes,was.wishes))
+for k,v in pairs(old.saved) do if k~="characters" then assert(S.same(new.saved[k],v),k) end end
+local notices=0
+for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
+assert(notices==1,notices)
+SlashCmdList.DELTASIM("expert");assert(not S.essentialModel() and S.display.chosen() and #(function() local t={};for _,c in ipairs(S.layout()) do if c.k=="label" and c.y>=60 and c.y<100 then t[#t+1]=c end end;return t end)()==9)
+-- A choice of the nine tabs is not undone at the next login.
+mockEvent("PLAYER_LOGOUT");S.display.init(DeltaSimDB);assert(S.display.current()=="expert")
+''')
+    print("Saved variables of 0.18.2: a chosen Expert kept, the others moved once, same DPS, tooltip, calls and saved file as 0.18.2 itself OK")
 
 def round_trip():
     vm=session()
@@ -246,7 +268,7 @@ def round_trip():
 local S,M=DeltaSim,DeltaSimProfiles
 local D,L,P=S.display,S.loot,S.planner
 DeltaSimDB.iterations=60
-SlashCmdList.DELTASIM("");mockDrain(60000)
+SlashCmdList.DELTASIM("expert");mockDrain(60000)
 S.insights.toggle(8250)
 assert(M.equip(S.sheet,16,19019));S.changed()
 M.toggleBuff(S.sheet,"battleShout");S.changed()
@@ -400,13 +422,13 @@ local function model() S.Draw();assert(not S.lastDrawError,S.lastDrawError);retu
 local v=model()
 -- Personnage: the result, the clearest gain of the bags and one action.
 assert(v.page==1 and v.value==S.results.dps and v.selected and v.selected.focus.direction=="gain")
-assert(v.action.label=="Voir la comparaison" and seen("Dernière comparaison"))
+assert(v.action.label=="Voir la comparaison" and v.better[v.selected.focus.slot] and v.gains[1].id==v.selected.id)
 local best=v.selected
 for _,item in ipairs(L.bags) do
  local other=S.verdict.current(item)
  if other.direction=="gain" and not other.partial then assert(other.delta<=best.verdict.delta) end
 end
-clickAt(850,656)
+press(v.selected.name)
 v=model()
 assert(v.page==2 and S.tab==7 and v.source==1 and v.selected.id==best.id and #v.items==5)
 -- Équipement: gains first, both hands kept, and a try on the simulated sheet only.
@@ -431,7 +453,7 @@ v.selected.rows[v.selected.verdict.best].choose();v=model()
 local slot=v.selected.focus.slot
 assert(v.action.label=="Essayer sur la fiche")
 local talents,buffs,wornGear=M.copy(S.sheet.talents),M.copy(S.sheet.buffs),M.copy(S.live.gear)
-clickAt(850,656);mockDrain(60000)
+press("Essayer sur la fiche");mockDrain(60000)
 v=model()
 assert(v.page==1 and S.sheet.gear[slot]==17068 and S.live.gear[slot]~=17068 and S.same(S.live.gear,wornGear))
 assert(v.slots[slot].changed and v.slots[slot].slot==slot and not v.slots[slot].inventory and v.gear[slot]==17068)
@@ -439,22 +461,22 @@ assert(v.reset and v.value==S.results.dps and S.results.delta)
 -- Back to the worn equipment. Talents and preparation are not reset.
 M.toggleBuff(S.sheet,"battleShout");S.changed();S.simulate(false,true);mockDrain(60000)
 buffs=M.copy(S.sheet.buffs)
-clickAt(66,659);mockDrain(60000)
+press("Remettre ma vraie tenue");mockDrain(60000)
 v=model()
 assert(S.sheet.gear[slot]==S.live.gear[slot] and not v.reset and v.slots[slot].inventory==slot)
 assert(S.same(S.sheet.talents,talents) and S.same(S.sheet.buffs,buffs) and not S.sheet.buffs.battleShout and v.value==S.results.dps)
 -- Sources: recent loot, then a closed and an open bank.
-clickAt(411,45);v=model();assert(v.page==2)
-clickAt(250,115);v=model()
+press("Mes objets");v=model();assert(v.page==2)
+press("Butin");v=model()
 assert(v.source==2 and L.source==2)
-clickAt(400,115);v=model()
+press("Banque");v=model()
 assert(v.source==3 and #v.items==0 and v.empty:find("banque",1,true))
 mockBags[6]={mockItem(19120)}
 mockEvent("BANKFRAME_OPENED");mockDrain(60000);v=model()
 assert(#v.items==1 and v.items[1].id==19120 and v.items[1].focus.delta)
 mockEvent("BANKFRAME_CLOSED");mockDrain(60000)
 -- Progression reuses the upgrade analysis of the expert tab.
-clickAt(600,45);mockDrain(200000)
+press("Progresser");mockDrain(200000)
 v=model()
 assert(v.page==3 and S.tab==8 and P.mode==1 and not P.running and #v.items>0 and v.selected==v.items[1])
 local count=0
@@ -496,8 +518,8 @@ assert(S.tab==3 and D.visiting() and D.essential() and seen("Préparation"))
 S.sheet.talents=kept;S.sheet.needsTalents=nil;S.changed()
 SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
 assert(S.essentialModel() and S.tab==1)
--- The header button leaves for the nine tabs.
-clickAt(881,35)
+-- The settings lead to the nine tabs.
+press("Réglages");press("Mode expert");press("Passer en expert")
 assert(D.current()=="expert" and S.state.display=="expert" and seen("Préparation"))
 -- Both expert headers carry the way back, from a visit as from a choice.
 clickAt(600,30)
@@ -505,7 +527,7 @@ assert(D.essential() and S.tab==1 and S.essentialModel())
 SlashCmdList.DELTASIM("boss");assert(D.visiting() and S.tab==5)
 clickAt(600,30)
 assert(D.essential() and not D.visiting() and S.tab==1 and S.essentialModel())
-clickAt(881,35)
+press("Réglages");press("Mode expert");press("Passer en expert")
 assert(D.current()=="expert")
 '''
 
@@ -566,6 +588,119 @@ S.insights.preset(4);assert(X.current().key=="custom")
 d.followTarget=true;assert(X.current().key=="custom" and X.current().follow)
 '''
 
+SETTINGS='''
+local S,M=DeltaSim,DeltaSimProfiles
+local D,E=S.display,S.essential
+local d=DeltaSimDB
+SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
+local function row(title)
+ local v=assert(S.essentialModel());assert(v.page==4 and v.settings)
+ for _,r in ipairs(v.settings.rows) do if r.title==title then return r end end
+ error("no row "..title)
+end
+-- A switch shows what the option is worth, and changes that option only.
+local function flip(title,get)
+ local all=M.copy(d);local was=get()
+ assert(row(title).on==was,title);press(title);assert(get()==not was and row(title).on==not was,title)
+ press(title);assert(get()==was and S.same(all,d),title..": "..tostring(difference(all,d)))
+end
+for _,k in ipairs({"lootPopup","questPopup","reminders"}) do assert(d[k]~=false);d[k]=true end
+local tab=S.tab
+press("Réglages");assert(S.essentialModel().page==4 and S.tab==tab and seen("Quand veux-tu être prévenu ?"))
+flip("Au moment d’un jet de butin",function() return d.lootPopup~=false end)
+flip("Devant une récompense de quête",function() return d.questPopup~=false end)
+flip("À la montée de niveau",function() return d.reminders~=false end)
+local on=d.lootAuto
+press("Dans les infobulles");assert(d.lootAuto==not on);press("Dans les infobulles");assert(d.lootAuto==on);mockDrain(60000)
+-- The fights are those of /dsim contexte. The player's own encounter comes back.
+press("Mon combat");local own=M.copy(d.target);d.target.armor=4100;S.encounter.normalize(d);S.changed()
+assert(S.context.current().key=="custom" and seen("Perso"))
+for _,q in ipairs({{"Solo","solo"},{"Donjon","dungeon"},{"Raid","raid"},{"Perso","custom"}}) do
+ press(q[1]);assert(S.context.current().key==q[2] and S.essentialModel().page==4);mockDrain(60000);assert(S.results and not S.busy)
+end
+assert(d.target.armor==4100);d.target=own;S.encounter.normalize(d);S.changed()
+-- Size of the windows, for this one and the small ones.
+press("Affichage")
+for _,q in ipairs({{"80 %",.8},{"110 %",1.1},{"100 %",1}}) do press(q[1]);assert(d.windowScale==q[2]) end
+press("Calcul")
+press("1000");assert(d.iterations==1000);press("500");assert(d.iterations==500);press("200");assert(d.iterations==200)
+press("Douce");assert(d.budget==3);press("Rapide");assert(d.budget==8);press("Normale");assert(d.budget==5)
+-- Every advanced tab opens from here for a visit, then the main window comes back.
+local reached={}
+local function visit(menu,title,label)
+ press("Réglages");press(menu)
+ for _,q in ipairs(row(title).options) do if q.label==label then q.run() end end
+ S.Draw();mockDrain(200000);assert(not S.lastDrawError and D.visiting() and not S.essentialModel() and seen("Préparation"),label)
+ reached[S.tab]=true;D.back();S.Draw();assert(S.essentialModel().page==1 and not D.visiting())
+end
+visit("Mon combat","Boss, cibles et durée","Ouvrir");visit("Mon combat","Préparation","Ouvrir");visit("Mon combat","Talents","Ouvrir")
+visit("Mode expert","Résultats","Dégâts");visit("Mode expert","Résultats","Bilan");visit("Mode expert","Personnage","Talents")
+visit("Mode expert","Personnage","Préparation");visit("Mode expert","Modèles","Modèles");visit("Mode expert","Modèles","Tenue")
+for _,t in ipairs({2,3,4,5,6,8,9}) do assert(reached[t],"tab "..t) end
+press("Mes objets");mockDrain(60000);local id=S.essentialModel().selected.id
+press("Tous les chiffres");assert(S.tab==7 and D.visiting() and S.loot.pick.id==id);D.back();S.Draw()
+-- Leaving the settings never leaves them open behind another page.
+press("Réglages");press("Mes objets");assert(S.essentialModel().page==2)
+press("Réglages");SlashCmdList.DELTASIM("sacs");assert(S.essentialModel().page==2)
+press("Réglages");S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.essentialModel().page==2)
+press("Réglages");press("Mode expert");press("Passer en expert");assert(D.current()=="expert" and seen("Préparation"))
+D.back();assert(S.essentialModel().page==2)
+'''
+
+def settings():
+    vm=session()
+    run(vm,ROGUE_LOGIN+SETTINGS)
+    for i in range(1,6):
+        run(vm,'DeltaSim.essential.navigate(4);DeltaSim.essential.settings.index=%d'%i)
+        checked_layout(vm,"settings %d"%i)
+    vm=session("HUNTER")
+    vm.globals().useEP=False
+    run(vm,CLASS_LOGIN+'''
+local S=DeltaSim
+SlashCmdList.DELTASIM("essentiel");mockDrain(60000)
+press("Réglages");press("Calcul");assert(seen("Méthode") and not S.ep)
+press("EP");assert(S.ep and S.essentialModel().page==4 and not seen("Combats simulés"))
+press("Mon combat");assert(seen("Comparaison par points") and not seen("Solo"))
+press("Calcul");press("DPS");mockDrain(60000);assert(not S.ep and seen("Combats simulés"))
+''')
+    checked_layout(vm,"hunter settings")
+    print("Settings: every switch, fight, size, precision and method, nine tabs reachable, nothing left open OK")
+
+def front_page():
+    """From the login on: "the best" is only written once every piece of the bags is settled."""
+    vm=session(first=True)
+    run(vm,ROGUE_LOGIN.replace("mockDrain(60000)","")+'''
+local S=DeltaSim
+SlashCmdList.DELTASIM("")
+local states,last={},nil
+for i=1,20000 do
+ advance()
+ if i<30 or i%25==0 then
+  S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+  local v=S.essentialModel()
+  local open=0
+  for _,item in ipairs(S.loot.bags) do local s=S.verdict.current(item).status;if s=="pending" or s=="stopped" then open=open+1 end end
+  local title
+  for _,c in ipairs(S.layout()) do if c.k=="label" and c.color==S.forge.gold and c.x>500 and c.y>130 and c.y<150 then title=c.text end end
+  assert(title,"no title")
+  if not S.loot.scanned then assert(title=="Je compare tes sacs",title) end
+  if open>0 then assert(title~="Tu portes déjà le meilleur" and title~="Rien à comparer",title.." with "..open.." open") end
+  if title~=last then states[#states+1]=title.." ("..open..")";last=title end
+  if not S.busy and open==0 then break end
+ end
+end
+assert(#states>=2 and states[1]=="Je compare tes sacs (0)" and last=="1 pièce que tu possèdes est mieux",table.concat(states," > "))
+''')
+    # Nothing better, nothing comparable, comparisons switched off, talents missing.
+    for bags,before,title in (("mockItem(8250)","","Tu portes déjà le meilleur"),("","","Rien à comparer"),
+            ("mockItem(8250),mockItem(17068)","DeltaSimDB.lootAuto=false;","Comparaison automatique coupée"),
+            ("mockItem(8250)","NEEDS=true","Il me manque une information")):
+        vm=session(first=True)
+        run(vm,'mockBags[0]={%s};mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.talentString=DeltaSimPresets[3].code;%s mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000);SlashCmdList.DELTASIM("");mockDrain(60000)'%(bags,before))
+        run(vm,'if NEEDS then DeltaSim.sheet.talents={};DeltaSim.sheet.needsTalents=true;DeltaSim.changed() end;DeltaSim.Draw();assert(not DeltaSim.lastDrawError,DeltaSim.lastDrawError);assert(seen("%s"),"%s")'%(title,title))
+        checked_layout(vm,title)
+    print("Front page: no conclusion before the last comparison, and a way forward when there is nothing to show OK")
+
 def contexts():
     vm=session()
     run(vm,ROGUE_LOGIN+CONTEXTS)
@@ -614,5 +749,5 @@ if __name__=="__main__":
         raise SystemExit
     import parallel
     parallel.run("display",[("same_result",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True))]+
-        [(name,()) for name in ("installs","legacy_save","round_trip","change_during_calculation","navigation","contexts","examples")])
+        [(name,()) for name in ("installs","legacy_save","round_trip","change_during_calculation","navigation","front_page","settings","contexts","examples")])
     print("F4 display, context, controller and verdict contract OK")

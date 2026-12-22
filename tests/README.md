@@ -49,18 +49,18 @@ python tests/capture_reference.py
 python tests/planner_reference.py
 python tools/package.py
 python tests/archive_checks.py
-python tests/ui.py --zip DeltaSim-0.22.0.zip --render
-python tests/guide_preview.py --zip DeltaSim-0.22.0.zip
-python tests/modules.py --zip DeltaSim-0.22.0.zip --render
-python tests/combat_ui.py --zip DeltaSim-0.22.0.zip --render
+python tests/ui.py --zip DeltaSim-0.23.0.zip --render
+python tests/guide_preview.py --zip DeltaSim-0.23.0.zip
+python tests/modules.py --zip DeltaSim-0.23.0.zip --render
+python tests/combat_ui.py --zip DeltaSim-0.23.0.zip --render
 python tests/combat_check.py --save
 python tests/pets.py --save
-python tests/combat_effects.py --zip DeltaSim-0.22.0.zip
-python tests/hunter_melee.py --zip DeltaSim-0.22.0.zip
-python tests/hunter_pets.py --zip DeltaSim-0.22.0.zip
-python tests/paladin_vindicte.py --zip DeltaSim-0.22.0.zip
+python tests/combat_effects.py --zip DeltaSim-0.23.0.zip
+python tests/hunter_melee.py --zip DeltaSim-0.23.0.zip
+python tests/hunter_pets.py --zip DeltaSim-0.23.0.zip
+python tests/paladin_vindicte.py --zip DeltaSim-0.23.0.zip
 python tests/multi_check.py --save
-python tests/scenarios.py --zip DeltaSim-0.22.0.zip
+python tests/scenarios.py --zip DeltaSim-0.23.0.zip
 ```
 
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
@@ -155,7 +155,7 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 
 ## Affichage Essentiel, contextes et verdicts
 
-`python tests/display.py` ouvre une machine Lua par connexion et accepte `--zip <archive>`. Il couvre une première installation, la sauvegarde 0.18.2 de `tests/saved_0182.lua`, une reconnexion, deux personnages, un changement d’affichage pendant un calcul, la bascule aller-retour et le niveau 27 des trois classes. À fiche, graine et conditions identiques, les deux affichages doivent donner les mêmes nombres, les mêmes verdicts et le même nombre de combats. Le test parcourt aussi la vue de `EssentialView.lua` avec le contrôleur réel.
+`python tests/display.py` ouvre une machine Lua par connexion et accepte `--zip <archive>`. Il couvre une première installation, la sauvegarde 0.18.2 de `tests/saved_0182.lua`, une reconnexion, deux personnages, un changement d’affichage pendant un calcul, la bascule aller-retour et le niveau 27 des trois classes. À fiche, graine et conditions identiques, les deux affichages doivent donner les mêmes nombres, les mêmes verdicts et le même nombre de combats. Le test parcourt aussi la vue de `Sanctuary.lua` avec le contrôleur réel.
 
 - `tests/verdict_examples.lua` liste 29 plans d’entrée et les champs attendus de `DeltaSim.verdict.item`. `tests/verdict_contract.lua` vérifie la pureté, la parité avec `Insights.summary`, les infobulles courtes et le dessin de chaque état.
 - `python tests/display.py --make-save` régénère `tests/saved_0182.lua` avec les sources du commit `295f62b` lues dans Git. Le fichier contient la sauvegarde et ce que la 0.18.2 produit à la connexion suivante.

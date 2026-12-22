@@ -294,3 +294,10 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Les combats de leveling enregistrés sont repoussés** après la refonte et la version anglaise.
 
 `DeltaSim-0.22.0.zip` contient 115 fichiers identiques aux sources, SHA-256 `6a2837f49e7e6d67f3cbbcd234537905cf2b748477a987b081ac946f4466641a`. Aucune règle de simulation ne change.
+
+### 22 décembre 2026 • 0.23.0, la fenêtre principale
+
+- **Le Sanctuaire, deuxième étape.** Mon personnage, Mes objets, Progresser et Réglages. [Choix et limites](docs/SANCTUAIRE.md). L’ancienne vue Essentiel, ses deux textures et leur script sont retirés. Les neuf onglets ne changent pas.
+- **Ouverture par défaut.** Les anciennes sauvegardes passent une fois à cette fenêtre. Le choix explicite d’un personnage est respecté.
+- **Retour en jeu.** Aucune fenêtre pour une quête à récompense unique. [Cause et correction](docs/QUETES.md).
+- **Deux défauts trouvés par les tests.** Avant le niveau 60, une pièce unique déjà portée affichait « Calcul partiel » sur le bouton pour le second emplacement. L’accueil pouvait dire « Rien à comparer » avant la première lecture des sacs.

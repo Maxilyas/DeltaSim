@@ -987,11 +987,11 @@ kit={add=add,box=box,txt=txt,hit=hit,btn=btn,title=title,icon=icon,art=art,input
 local function guide() S.guideView(kit) end
 local views={equipment,summary,talents,buffs,combat,profiles,loot,guide,function() S.review.view(kit) end}
 function S.layout(recovering)
- out={};d=DeltaSimDB;b=S.sheet;S.wheel=nil
+ out={};d=DeltaSimDB;b=S.sheet;S.wheel=nil;S.drawn="expert"
  -- F4 owns navigation. The Expert path and error recovery work without a provider.
  if not recovering and S.essentialModel then
   local view=S.essentialModel()
-  if view then S.essentialView(kit,view);return out end
+  if view then S.drawn="essential";S.essentialView(kit,view);return out end
  end
  B=S.profile()
  box(0,0,1032,694,line);box(1,1,1030,692,bg)

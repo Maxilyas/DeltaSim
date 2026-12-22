@@ -7,9 +7,9 @@ import ui
 
 STYLE = """
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(1032px,96vw);background:#040a14;color:#bad0e9;font:15px/1.5 "Segoe UI",sans-serif}
+body{margin:0 auto;width:min(1128px,96vw);background:#1a120c;color:#d3bc95;font:15px/1.5 "Segoe UI",sans-serif}
 header,footer{margin:1em 0;display:flex;align-items:center;gap:1em;flex-wrap:wrap}
-b,a{color:#61efdc}header b{letter-spacing:.1em}footer a{margin-left:auto}
+b,a{color:#ffd873}header b{letter-spacing:.1em}footer a{margin-left:auto}
 main{position:relative;container-type:inline-size}
 section{position:relative;display:none}
 section:target,section:last-child{display:block;animation:open .15s ease-out}
@@ -17,7 +17,7 @@ section:target~section:last-child{display:none}
 @keyframes open{from{opacity:.7;transform:translateY(3px)}}
 img{display:block;width:100%}
 section a,section span{position:absolute;text-decoration:none}
-section a:hover,section a:focus-visible,span:hover{outline:2px solid #61efdc;background:#60ffdc0d}
+section a:hover,section a:focus-visible,span:hover{outline:2px solid #ffd873;background:#60ffdc0d}
 section span{cursor:help}
 aside{display:none;pointer-events:none;position:absolute;z-index:3;gap:.45em;font-size:1.45cqw}
 aside div{border:1px solid #6987a5;background:#050914fc;color:white;white-space:pre-line;
@@ -26,6 +26,9 @@ a:is(:hover,:focus-visible)+aside,span:is(:hover,:focus-visible)+aside{display:f
 aside small{color:#7ee5dc;display:block;margin-bottom:.3em}
 @media(prefers-reduced-motion:reduce){section{animation:none!important}}
 """
+
+
+WIDE, HIGH = 1128, 768
 
 
 def build():
@@ -50,23 +53,19 @@ def build():
             if c.k != "hit":
                 continue
             x, y = c.x, c.y
-            dest = None
-            if y == 4:
-                dest = ("personnage","objet1-1","progression")[(x-230)//181]
-            elif x == 724 and v.page in (1,3):
-                dest = "objet1-1"
-            elif y == 94 and x==175:
-                dest = "objet1-1"
-            elif y == 94 and x in (22,328):
-                dest = "sacs" if x==22 else "banque"
-            elif c.item in choices and (x==22 or v.page==1):
+            tip = (c.tip or "").splitlines()[0] if c.tip else ""
+            dest = {"Mon personnage":"personnage","Mes objets":"objet1-1","Progresser":"progression",
+                    "Butin":"objet1-1","Mes sacs":"sacs","Banque":"banque"}.get(tip)
+            if not dest and c.item in choices and (x<WIDE/2 and v.page!=1 or c.w>500):
                 i = choices[c.item]
                 dest = f"objet{i}-{default[i]}"
-            elif v.page==2 and x==502 and y in (293,459):
-                dest = f"objet{choices[v.selected.id]}-{1 if y==293 else 2}"
+            # The other hand, under the piece shown
+            if not dest and v.page==2 and c.w>500 and c.fn and c.slot:
+                rows = v.selected.rows
+                dest = f"objet{choices[v.selected.id]}-{next(j for j,r in rows.items() if r.slot==c.slot)}"
             if not dest and not c.item:
                 continue
-            pos = f'left:{x/10.32}%;top:{y/6.94}%;width:{c.w/10.32}%;height:{c.h/6.94}%'
+            pos = f'left:{x/WIDE*100}%;top:{y/HIGH*100}%;width:{c.w/WIDE*100}%;height:{c.h/HIGH*100}%'
             label = escape((c.tip or key).splitlines()[0])
             if dest:
                 links.add(dest)
@@ -75,8 +74,8 @@ def build():
                 parts.append(f'<span style="{pos}"></span>')
             if c.item:
                 extra=escape(re.sub(r"\|cff[0-9a-fA-F]{6}|\|r","",c.nativeTip or ""))
-                side = f'left:{(x+c.w+6)/10.32}%' if x<500 else f'right:{(1038-x)/10.32}%'
-                vertical = f'top:{y/6.94}%' if y<337 else f'bottom:{(694-y-c.h)/6.94}%'
+                side = f'left:{(x+c.w+6)/WIDE*100}%' if x<500 else f'right:{(WIDE+6-x)/WIDE*100}%'
+                vertical = f'top:{y/HIGH*100}%' if y<HIGH/2 else f'bottom:{(HIGH-y-c.h)/HIGH*100}%'
                 parts.append(f'<aside style="{side};{vertical}">')
                 if c.slot and g.DeltaSim.live.gear[c.slot]:
                     worn = g.DeltaSimCatalog["items"][g.DeltaSim.live.gear[c.slot]]

@@ -2,14 +2,14 @@
 import sys
 from io import BytesIO
 from pathlib import Path
-import modules,quests,rolls,ui
+import display,modules,quests,rolls,ui
 
 def atlas():
     from PIL import Image
     vm=modules.load("ROGUE")
     names=[n for n in ui.read("DeltaSim/DeltaSim.toc").splitlines() if n.endswith(".lua")]
-    assert names.index("ForgeAtlas.lua")<names.index("Forge.lua")<names.index("Layout.lua")<names.index("RollView.lua")
-    for name in ("forge","forge_leather","forge_parchment","forge_page","forge_edgeh","forge_edgev"):
+    assert names.index("ForgeAtlas.lua")<names.index("Forge.lua")<names.index("Sanctuary.lua")<names.index("Layout.lua")<names.index("RollView.lua")
+    for name in ("forge","forge_leather","forge_parchment","forge_page","forge_edgeh","forge_edgev","forge_hall","forge_hero"):
         f="DeltaSim/Art/"+name+".tga"
         raw=ui.archive.read(f) if ui.archive else Path(f).read_bytes()
         # The client reads uncompressed 32-bit files whose sides are powers of two.
@@ -45,6 +45,7 @@ is({status="gain",delta=9,direction="gain"},"up","C’est mieux")
 is({status="loss",delta=-9,direction="loss"},"down","Moins bien")
 -- Never more certain than the verdict: inside the margin, or with an effect left out.
 is({status="uncertain",delta=9,margin=12,direction="uncertain"},"same","Trop proche")
+is({status="gain",delta=9,margin=12,samples=60,unit="DPS",direction="gain"},"same","Trop proche");is({status="gain",delta=9,unit="DPS",direction="gain"},"none","Pas de réponse")
 is({status="partial",partial=true,delta=90,margin=1,direction="gain"},"same","À vérifier")
 is({status="equal",delta=0,direction="equal"},"same","Pareil")
 is({status="unusable"},"none","Pas de réponse");is({status="missing"},"none","Pas de réponse")
@@ -106,7 +107,50 @@ def loot():
         vm.execute("mockEnd(%d);frames(20)"%(k+1))
     print("Loot window: while computing and after, one and two slots, longest names OK")
 
+def main_window(level,part):
+    """The four pages with the longest names of the catalogue, in a list long enough to scroll."""
+    vm=display.session(first=True,level=level)
+    if part=="path" and level<60:
+        import progression
+        vm.execute(progression.SETUP+"worn=%s"%progression.GEAR["ROGUE",level][0])
+    vm.execute(LONG+"""
+mockBags[0]={}
+local seen={}
+for _,id in ipairs(long) do
+ local i=DeltaSimCatalog.items[id]
+ if #mockBags[0]<9 and (seen[i.kind] or 0)<2 then seen[i.kind]=(seen[i.kind] or 0)+1;table.insert(mockBags[0],mockItem(id)) end
+end
+mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.talentString=DeltaSimPresets[3].code;mockEvent("PLAYER_ENTERING_WORLD")
+SlashCmdList.DELTASIM("");for i=1,8 do advance() end
+""")
+    g=vm.globals();s=g.DeltaSim
+    def picture(name):
+        display.checked_layout(vm,name)
+        if ui.FONTS:ui.draw(None,name,strict=True,commands=list(s.layout().values()),dims=tuple(s.extent()),scale=2)
+    if part=="own":
+        picture("sanctuaire-%d-calcul"%level)
+        vm.execute("mockDrain(60000)")
+        picture("sanctuaire-%d-1"%level)
+        vm.execute("DeltaSim.essential.navigate(2);mockDrain(60000)")
+        n=vm.eval("#DeltaSim.essentialModel().items")
+        assert n>=7,n
+        for i in range(1,n+1):
+            vm.execute("DeltaSim.essentialModel().items[%d].open();for i=1,40 do advance() end;if DeltaSim.wheel then DeltaSim.wheel(%d) end"%(i,-1 if i%2 else 1))
+            picture("sanctuaire-%d-2"%level)
+        print("Level",level,": character and items, every comparison state, longest names, scrolling OK")
+        return
+    # At level 60 the search keeps refining. Its first suggestions are enough to read the page.
+    vm.execute("DeltaSim.essential.navigate(3);for i=1,%d do advance() end"%(2500 if level==60 else 20000))
+    assert vm.eval("#DeltaSim.essentialModel().items")>3
+    for i in range(1,min(8,vm.eval("#DeltaSim.essentialModel().items"))+1):
+        vm.execute("DeltaSim.essentialModel().items[%d].open()"%i)
+        picture("sanctuaire-%d-3"%level)
+    for i in range(1,6):
+        vm.execute("DeltaSim.essential.navigate(4);DeltaSim.essential.settings.index=%d"%i)
+        picture("sanctuaire-%d-4-%d"%(level,i))
+    print("Level",level,": suggestions with their source, five settings pages OK")
+
 if __name__=="__main__":
     import parallel
-    parallel.run("forge",[("atlas",()),("answers",()),("choices",(27,)),("choices",(60,)),("loot",())])
+    parallel.run("forge",[("atlas",()),("answers",()),("choices",(27,)),("choices",(60,)),("main_window",(27,"own")),("main_window",(27,"path")),("main_window",(60,"own")),("main_window",(60,"path")),("loot",())])
     print("Sanctuary windows OK")

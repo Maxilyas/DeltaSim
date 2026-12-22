@@ -1,4 +1,4 @@
-# DeltaSim 0.22.0 • WoW Forever
+# DeltaSim 0.23.0 • WoW Forever
 
 [Accueil](../README.md) · [Rapport des simulations](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md)
 
@@ -9,15 +9,27 @@ DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnag
 | 1 à 59 | Écarts avec la pièce portée : arme, statistiques, armure, niveau requis | Aucun DPS. La référence de calcul ne couvre que le niveau 60 |
 | 60 | Gain ou perte de DPS simulé, avec sa marge | Un écart plus petit que la marge est dit incertain |
 
-## Affichage Essentiel
+## La fenêtre principale
 
-![Les écarts d’une pièce au niveau 27](media/progression-equipement.png)
+![Mon personnage](media/essentiel-personnage.jpg)
 
-| Page | Avant le niveau 60 | Au niveau 60 |
-| --- | --- | --- |
-| **Personnage** | Nombre de pièces supérieures dans tes sacs et la première à regarder | DPS de la fiche, contexte de combat, dernière comparaison |
-| **Équipement** | Chaque objet des sacs, du butin et de la banque ouverte, avec ses écarts | Le gain ou la perte de DPS, une ligne par emplacement |
-| **Progression** | Où trouver mieux : donjons, quêtes, artisans et marchands à ta portée | Les améliorations classées par DPS et leur origine |
+| Page | Ce qu’elle te dit |
+| --- | --- |
+| **Mon personnage** | Ce que tu possèdes de mieux que ta tenue. Une pierre verte marque l’emplacement concerné. En bas, ton DPS au niveau 60 et le combat simulé : solo, donjon ou raid |
+| **Mes objets** | Sacs, butin et banque ouverte, rangés de « Mieux » à « Moins bien ». À droite, la réponse, ce que tu portes, ce que tu porterais et pourquoi |
+| **Progresser** | Où trouver mieux : donjons, quêtes, artisans et marchands |
+| **Réglages**, la roue dentée | Alertes, combat, taille des fenêtres, vitesse du calcul, et tous les onglets détaillés |
+
+| Pierre | Réponse |
+| --- | --- |
+| Verte | C’est mieux |
+| Rouge | Moins bien |
+| Ambre | Trop proche pour trancher, compromis, effet non chiffré, ou pareil |
+| Grise | Pas encore de réponse, ou niveau trop bas |
+
+Sur la jauge, le milieu correspond à ta pièce actuelle. La partie vive va jusqu’au résultat, la partie pâle montre la marge d’erreur.
+
+![Comparer une pièce](media/essentiel-equipement.jpg)
 
 | Lecture avant le niveau 60 | Signification |
 | --- | --- |
@@ -28,16 +40,16 @@ DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnag
 | Type d’arme différent | DeltaSim ne tranche pas entre une dague et une épée |
 | Armure à vérifier | Mailles ou plaques que le jeu ne confirme pas encore pour ton personnage |
 
-- **Essayer sur la fiche** pose la pièce sur ton modèle. Rien n’est équipé en jeu. **Réinitialiser la fiche** remet l’équipement porté.
+- **Essayer sur la fiche** pose la pièce sur ton modèle. Rien n’est équipé en jeu. **Remettre ma vraie tenue** reprend l’équipement porté.
 - **Suivre cette pièce** l’ajoute à tes favoris. DeltaSim la signale dans le butin et à l’entrée de son instance.
 - **Maj** au survol d’un objet affiche l’enchantement utilisé, les bonus d’ensemble, la marge et les limites.
-- **Mode expert** ouvre les neuf onglets décrits plus bas. Le bouton **Essentiel** en haut de cette fenêtre fait le chemin inverse. Le choix est mémorisé par personnage. Il ne modifie ni ta fiche ni tes résultats.
+- **Tous les chiffres** ouvre la comparaison détaillée. **Réglages**, puis **Mode expert** mène aux neuf onglets décrits plus bas, pour une visite ou pour de bon. Le bouton **Essentiel** fait le chemin inverse. Ta fiche et tes résultats ne changent pas.
 
 ## Récompenses de quête
 
 ![Le choix d’une récompense au niveau 27](media/quete-27.png)
 
-Quand une quête propose plusieurs objets, une fenêtre les compare à côté du personnage. Le choix se fait toujours dans la fenêtre de quête du jeu.
+Quand une quête propose plusieurs objets, une fenêtre les compare à côté du personnage. Le choix se fait toujours dans la fenêtre de quête du jeu. Si la quête donne une seule pièce, la fenêtre dit si elle est mieux que la tienne.
 
 | Titre | Signification |
 | --- | --- |
@@ -63,11 +75,13 @@ Clique sur une ligne pour voir le détail. La croix ferme la fenêtre pour cette
 - À la connexion, une ligne dans le chat te dit si tu as oublié une pièce meilleure.
 - **/dsim oublis** ouvre la liste. **/dsim oublis off** arrête les rappels. **/dsim oublis tout** fait revenir les pièces écartées.
 
-Une première installation et tout personnage sous le niveau 60 ouvrent l’affichage Essentiel. Un personnage de niveau 60 venant d’une version précédente garde les neuf onglets.
+## Commandes
+
+Tout le monde ouvre la fenêtre principale. Un personnage qui avait choisi les neuf onglets les garde.
 
 | Commande | Effet |
 | --- | --- |
-| `/dsim essentiel`, `/dsim expert` | Choisir l’affichage |
+| `/dsim essentiel`, `/dsim expert` | Choisir la fenêtre principale ou les neuf onglets |
 | `/dsim contexte solo`, `donjon`, `raid` ou `perso` | Changer le combat simulé au niveau 60, puis retrouver tes réglages |
 | `/dsim oublis`, `on`, `off` ou `tout` | Voir les pièces à porter, régler le rappel, reprendre les pièces écartées |
 | `/dsim quetes`, `on` ou `off` | Rouvrir, activer ou arrêter la comparaison des récompenses |
@@ -107,7 +121,7 @@ Les fonctions de combat, de préparation et de talents décrites ci-dessous conc
 
 Pour une première installation, ferme WoW et déplace l’ancien dossier `RogueSim` hors de `Interface\AddOns`. La nouvelle sauvegarde `DeltaSimDB` démarre vide. Les réglages de l’ancien addon ne sont pas importés.
 
-1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.22.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
+1. Décompresse **DeltaSim.zip** (identique à **DeltaSim-0.23.0.zip**) dans **Interface\AddOns** de WoW Forever si la mise à jour n’est pas encore installée. Vérifie le chemin `Interface\AddOns\DeltaSim\DeltaSim.toc` et la présence du dossier `Art`.
 2. Redémarre complètement WoW pour charger les nouveaux fichiers. Connecte ton personnage puis tape **/dsim** hors combat. Le calcul démarre automatiquement si la fiche est complète.
 3. Clique sur l’un des 17 emplacements autour du personnage. Sélectionne une pièce, un enchantement, un suffixe ou une pierre. Recherche par nom ou par identifiant, même pour les objets absents de tes sacs. Quand le client ne connaît pas encore le nom français, utilise le nom anglais ou l’identifiant.
 4. **Clic droit dans la liste** applique le choix et lance immédiatement le calcul. Un clic gauche applique le choix et te laisse poursuivre les modifications. **Terminer** referme la liste. **Calculer le DPS** actualise le résultat.

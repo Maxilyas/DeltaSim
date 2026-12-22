@@ -43,28 +43,61 @@ end
 -- ---- the window itself. SIDE is what the ornaments need outside the leather.
 local SIDE,TOP,SCALE=14,20,.72
 F.side,F.top=SIDE,TOP
-function F.window(ui,w,h,title,stone,plate,ground)
- local x0,y0,x1,y1=SIDE,TOP,w-SIDE,h-SIDE
- local s=SCALE
- nine(ui,"skin1","glow",x0-12,y0-8,x1-x0+24,y1-y0+22,{32,32},.8,"000000",.8)
- F.leather(ui,"skin2",x0+5,y0+5,x1-x0-10,y1-y0-10,ground or "8A7F78")
+-- skip leaves one corner bare for the medallion of the main window.
+local function frame(ui,x0,y0,x1,y1,s,stone,skip)
  local across,down=(x1-x0)/s/32,(y1-y0)/s/32
  ui.add("skin4",x0,y0-16*s,x1-x0,48*s,{asset="forge_edgeh",wrap=true,crop={0,across,8/256,104/256}})
  ui.add("skin4",x0,y1-32*s,x1-x0,48*s,{asset="forge_edgeh",wrap=true,crop={0,across,136/256,232/256}})
  ui.add("skin4",x0-16*s,y0,48*s,y1-y0,{asset="forge_edgev",wrap=true,crop={8/256,104/256,0,down}})
  ui.add("skin4",x1-32*s,y0,48*s,y1-y0,{asset="forge_edgev",wrap=true,crop={136/256,232/256,0,down}})
  for _,c in ipairs({{"tl",x0,y0,16,16,1,1},{"tr",x1,y0,80,16,-1,1},{"bl",x0,y1,16,80,1,-1},{"br",x1,y1,80,80,-1,-1}}) do
-  piece(ui,"skin5","corner_"..c[1],c[2]-c[4]*s,c[3]-c[5]*s,s)
-  piece(ui,"skin7","stud_"..(stone or "teal"),c[2]+(c[6]*7-12)*s,c[3]+(c[7]*7-12)*s,s)
+  if c[1]~=skip then
+   piece(ui,"skin5","corner_"..c[1],c[2]-c[4]*s,c[3]-c[5]*s,s)
+   piece(ui,"skin7","stud_"..(stone or "teal"),c[2]+(c[6]*7-12)*s,c[3]+(c[7]*7-12)*s,s)
+  end
  end
+end
+function F.window(ui,w,h,title,stone,plate,ground)
+ local x0,y0,x1,y1=SIDE,TOP,w-SIDE,h-SIDE
+ nine(ui,"skin1","glow",x0-12,y0-8,x1-x0+24,y1-y0+22,{32,32},.8,"000000",.8)
+ F.leather(ui,"skin2",x0+5,y0+5,x1-x0-10,y1-y0-10,ground or "8A7F78")
+ frame(ui,x0,y0,x1,y1,SCALE,stone)
  plate=plate or 190
  nine(ui,"skin6","plate",(w-plate)/2,y0-18,plate,43,{34,27},.8)
  F.text(ui,(w-plate)/2+26,y0-15,plate-52,34,title,F.gold,15,"CENTER")
 end
-function F.button(ui,x,y,w,h,text,fn,kind,tip)
+-- The main window: the same frame at full size, with the medallion of DeltaSim.
+F.main={w=1128,h=768,x=24,y=26,right=1104,bottom=750}
+function F.great(ui,title)
+ local m=F.main
+ nine(ui,"skin1","glow",m.x-18,m.y-12,m.right-m.x+36,m.bottom-m.y+26,{32,32},1,"000000",.85)
+ F.leather(ui,"skin2",m.x+8,m.y+8,m.right-m.x-16,m.bottom-m.y-16,"8A7F78")
+ frame(ui,m.x,m.y,m.right,m.bottom,1,"teal","tl")
+ piece(ui,"skin7","medal",m.x+34-58,m.y+34-56,1)
+ nine(ui,"skin6","plate",(m.w-260)/2,m.y-22,260,54,{34,27},1)
+ F.text(ui,(m.w-200)/2,m.y-18,200,42,title,F.gold,20,"CENTER")
+end
+function F.rule(ui,x,y,w)
+ local p=A.line
+ for _,q in ipairs({{x,w/2-22},{x+w/2+22,w/2-22}}) do ui.add("skin5",q[1],y-4,q[2],8,{crop={p[1]+.002,p[2]-.002,p[3],p[4]},alpha=.8}) end
+ piece(ui,"skin5","jewel",x+w/2-18,y-14,1)
+end
+function F.switch(ui,x,y,on,fn,tip)
+ piece(ui,"skin5",on and "switch_on" or "switch_off",x,y,1)
+ return ui.hit(x,y,62,38,fn,tip)
+end
+-- A picture with a gold border and no leather.
+function F.picture(ui,x,y,w,h,asset,crop)
+ ui.add("skin3",x,y,w,h,{asset=asset,crop=crop or {0,1,0,1}})
+ nine(ui,"skin4","panel_hot",x-4,y-4,w+8,h+8,{28,28},1)
+end
+function F.button(ui,x,y,w,h,text,fn,kind,tip,size)
  local s=h/44
  nine(ui,"skin5","button_"..(kind or "dark"),x-5*s,y-5*s,w+10*s,h+12*s,{13,14,13,18},s)
- F.text(ui,x+3,y,w-6,h,text,kind=="gold" and "2B1503" or kind=="red" and "FFE7A6" or F.ink,text=="×" and h*.7 or math.min(14,h*.48),"CENTER")
+ local letter=text=="×" and h*.7 or size or math.min(14,h*.48)
+ -- Dark letters on gold throw no shadow.
+ if kind=="gold" then F.write(ui,x+3,y,w-6,h,text,"2B1503",letter,"CENTER")
+ elseif text~="" then F.text(ui,x+3,y,w-6,h,text,kind=="red" and "FFE7A6" or F.ink,letter,"CENTER") end
  return ui.hit(x,y,w,h,fn,tip)
 end
 function F.panel(ui,x,y,w,h,color,hot)
@@ -107,9 +140,14 @@ function F.gauge(ui,x,y,w,h,kind,delta,margin,full)
  piece(ui,"skin6","tick",middle-7*h/12,y-11*h/12,h/12)
  piece(ui,"skin7","marker_"..(kind=="none" and "same" or kind),at(delta)-20*h/14,y+h/2-20*h/14,h/14)
 end
-function F.timer(ui,x,y,w,h,part)
+-- live: the bar follows the running simulation between two drawings, so it carries no spark.
+function F.timer(ui,x,y,w,h,part,live)
  well(ui,x,y,w,h)
  part=math.max(0,math.min(1,part))
+ if live then
+  local p=A.gloss
+  ui.add("skin5",x,y,math.max(1,w*part),h,{crop={p[1]+.002,p[2]-.002,p[3]+.001,p[4]-.001},color="FFC94D",progressBar=w});return
+ end
  fill(ui,x,y,w*part,h,"FFC94D")
  if part>0 and part<1 then piece(ui,"skin6","spark",x+w*part-8*h/20,y-4*h/20-h*.2,h/20) end
 end

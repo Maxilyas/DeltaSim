@@ -102,10 +102,10 @@ function Q.decide(entries)
  return out
 end
 
--- One choice of the open quest frame.
-local function choice(i)
- local name,icon,count,quality,usable,id=read(GetQuestItemInfo,"choice",i)
- local link=read(GetQuestItemLink,"choice",i)
+-- One reward of the open quest frame. kind is "choice", or "reward" for what is given in any case.
+local function choice(i,kind)
+ local name,icon,count,quality,usable,id=read(GetQuestItemInfo,kind,i)
+ local link=read(GetQuestItemLink,kind,i)
  if id and not link and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID,id) end
  if type(link)~="string" or link=="" then return {index=i,id=id,loading=true,name=name,texture=icon,count=count or 1} end
  local item=L.parse(link)
@@ -153,7 +153,8 @@ function Q.state()
  for _,e in ipairs(Q.entries) do refresh(e) end
  return Q.decide(Q.entries)
 end
-local function shown() return Q.active and not Q.closed and wanted() and #Q.entries>1 and not combat() end
+-- With nothing to choose, only a piece of equipment is worth a window.
+local function shown() return Q.active and not Q.closed and wanted() and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() end
 function Q.draw()
  if not S.paintQuest then return end
  if not shown() then S.paintQuest(nil);return end
@@ -183,17 +184,24 @@ end
 local function collect()
  local n=read(GetNumQuestChoices) or 0
  local list,loading,gear={},false,false
- for i=1,math.min(n,8) do
-  -- A choice can also be a currency on this client.
-  if read(GetQuestItemInfoLootType,"choice",i)~=1 then
-   local e=choice(i)
-   local old=Q.entries[#list+1]
-   if old and old.link and old.link==e.link then e=old end
-   list[#list+1]=e
-   if e.loading then loading=true end
-   if e.kind=="read" or e.kind=="unread" then gear=true end
+ local function gather(kind,count,single)
+  for i=1,math.min(count,8) do
+   -- A reward can also be a currency on this client.
+   if read(GetQuestItemInfoLootType,kind,i)~=1 then
+    local e=choice(i,kind)
+    e.given=kind=="reward" or nil
+    local old=Q.entries[#list+1]
+    if old and old.link and old.link==e.link then e=old end
+    if e.loading then loading=true end
+    if e.kind=="read" or e.kind=="unread" then gear=true end
+    -- A potion given at the end has nothing to say beside a pair of gloves.
+    if not single or e.kind~="other" and not e.loading then list[#list+1]=e end
+   end
   end
  end
+ Q.single=n<2
+ gather("choice",n,Q.single)
+ if Q.single then gather("reward",read(GetNumQuestRewards) or 0,true) end
  Q.entries=list;Q.loading=loading;Q.gear=gear
 end
 local elapsed,waited=0,0
@@ -215,7 +223,7 @@ local function tick(self,dt)
 end
 local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
 function Q.close()
- Q.active,Q.closed,Q.loading=nil,nil,nil
+ Q.active,Q.closed,Q.loading,Q.single=nil,nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
  S.auto.improve("quest",nil)
@@ -232,7 +240,7 @@ local function start(offer)
  end
  Q.active=true;waited=0
  collect()
- if #Q.entries>1 then wake() end
+ if #Q.entries>1 or Q.gear or Q.loading then wake() end
 end
 function Q.dismiss()
  Q.closed=true

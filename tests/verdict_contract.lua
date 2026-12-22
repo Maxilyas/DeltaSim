@@ -117,7 +117,7 @@ assert(printed[#printed]:find("absent du catalogue",1,true))
 SlashCmdList.DELTASIM("verdict")
 assert(printed[#printed]:find("/dsim verdict",1,true))
 
--- Every example through the Essentiel view of EssentialView.lua, as page 2 would show it.
+-- Every example through the Essentiel view of Sanctuary.lua, as page 2 would show it.
 local words={gain="Gain probable",loss="Perte probable",equal="Identique",uncertain="Écart incertain",partial="Calcul partiel",
  stopped="Calcul arrêté",preview="Estimation",pending="Calcul en cours",unavailable="Indisponible",unusable="Incompatible",missing="Données manquantes"}
 local controller=S.essentialModel
@@ -139,7 +139,7 @@ for _,x in ipairs(examples) do
   if x.env.method=="score" and focus.status=="loss" then label="Perte en EP" end
   local found=false
   for _,cmd in ipairs(S.layout()) do
-   assert(cmd.x>=0 and cmd.y>=0 and cmd.x+cmd.w<=1032 and cmd.y+cmd.h<=694,x.name)
+   assert(cmd.x>=0 and cmd.y>=0 and cmd.x+cmd.w<=S.extent()+.01 and cmd.y+cmd.h<=select(2,S.extent())+.01,x.name)
    if cmd.k=="label" and cmd.text:find(label,1,true) then found=true end
    -- The view never shows a margin for a score, nor a confident gain for an open result.
    if cmd.k=="label" and x.env.method=="score" then assert(not cmd.text:find("±",1,true),cmd.text) end

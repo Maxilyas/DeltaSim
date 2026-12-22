@@ -7,9 +7,9 @@
 | Langue de l’interface | Français |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · exemples de simulation, chiffres du [banc d’essai](../tests/loot_comparison.json) |
-| Archive | `DeltaSim-0.22.0.zip` · dossier unique `DeltaSim` |
+| Archive | `DeltaSim-0.23.0.zip` · dossier unique `DeltaSim` |
 | Licence | [MIT, mentions du projet et de WoWSims](../LICENSE) |
-| Version proposée | 0.22.0 · bêta en attendant les vérifications sur le client Forever |
+| Version proposée | 0.23.0 · bêta en attendant les vérifications sur le client Forever |
 
 ## Summary
 
@@ -43,6 +43,13 @@ Type **`/dsim`** out of combat to start. Try **`/dsim tenue`** for gear sets and
 Ouvre **`/dsim`** hors combat. Essaie **`/dsim tenue`** pour les combinaisons de pièces et **`/dsim up`** pour les améliorations. Tout est calculé localement. DeltaSim ne modifie pas ton personnage et ne choisit jamais un jet de butin à ta place.
 
 **Ancienne installation de RogueSim** — Déplace l’ancien dossier hors de `Interface/AddOns` avant d’installer DeltaSim. Les réglages repartent de zéro. Les résultats restent des estimations. Les effets qui demandent encore des mesures sont signalés dans l’interface.
+
+## Changelog · 0.23.0
+
+- New main window: your character in front of the portal, the pieces you own that beat yours, and a Settings page in plain words.
+- Everyone now opens this window. The nine detailed tabs are one page away, and a character that chose them keeps them.
+- Quests with a single reward are now compared with the piece you wear.
+- Window size can be set from 80 to 110 %.
 
 ## Changelog · 0.22.0
 

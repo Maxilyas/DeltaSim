@@ -21,7 +21,7 @@ local function ordered(row)
  return list
 end
 local function tip(e)
- local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T("quest.click")}
+ local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T(Q.single and "quest.clickOne" or "quest.click")}
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=V.amount(one)
@@ -90,11 +90,23 @@ local function card(ui,e,x,y,ribbon,hot)
  local area=ui.hit(x,y,CARD,TALL,e.item and function() Q.detail(e) end or nil,text,e.id,e.row and e.row.slot)
  area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$"))
 end
+-- A reward that comes in any case: is it better than the piece worn?
+local function alone(e,state)
+ if state.status=="waiting" or state.status=="later" or state.status=="unread" then return T("quest."..state.status),heads[state.status] end
+ local row=e.row
+ if e.usable==false or not row or not (row.delta or row.facts) then return T("quest.unusable"),"none" end
+ local face=V.answer(row)
+ if face=="up" then return T("quest.better"),"up" end
+ if face=="down" then return T("quest.worse"),"down" end
+ if row.direction=="equal" or row.open=="aside" then return T("quest.alike"),"same" end
+ local key=row.facts and (row.open=="mixed" and "quest.compare" or "quest.check") or row.partial and "quest.check" or "quest.close"
+ return T(key),"same"
+end
 local function quest(ui,entries)
  local state=Q.state()
  local n=#entries
  local w,h=Q.size(n)
- F.window(ui,w,h,T("quest.title"),"teal",290)
+ F.window(ui,w,h,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"),"teal",290)
  F.parchment(ui,F.side+15,F.top+17,w-2*F.side-30,h-F.side-F.top-33)
  F.button(ui,w-F.side-62,F.top+30,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
  local head=T("quest."..state.status,state.count or 0)
@@ -105,20 +117,30 @@ local function quest(ui,entries)
   or (state.status=="only" or state.status=="best") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("view.required",entries[state.pick].required) or nil
  local tone=heads[state.status]
- F.write(ui,90,F.top+(note and 26 or 34),w-180,24,head,state.sell and paper.ink or tone=="none" and paper.soft or paper[tone],17,"CENTER")
+ if Q.single then
+  -- Nothing to choose, so nothing to recommend against the others.
+  if n==1 then
+   local e=entries[1]
+   head,tone=alone(e,state)
+   note=tone~="up" and e.price and e.price>0 and T("quest.price",Q.money(e.price)) or state.status=="later" and T("view.required",e.required) or nil
+  elseif state.status=="best" or state.status=="only" or state.status=="lead" then head,note=T("quest.only"),nil
+  elseif state.status=="several" then note=nil end
+ end
+ F.write(ui,90,F.top+(note and 26 or 34),w-180,24,head,state.sell and not Q.single and paper.ink or tone=="none" and paper.soft or paper[tone],17,"CENTER")
  if note then F.write(ui,90,F.top+48,w-180,20,note,state.sell and paper.same or paper.soft,13,"CENTER") end
  local cols=columns(n)
  local flags={best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
+ if Q.single then flags={best="quest.wear",only="quest.wear",lead="quest.wear",later="quest.wait"} end
  for j,e in ipairs(entries) do
   local line=math.floor((j-1)/cols)
   local count=math.min(cols,n-line*cols)
   local x=(w-count*CARD-(count-1)*GAP)/2+((j-1)%cols)*(CARD+GAP)
   local picked=state.pick==j
-  card(ui,e,x,F.top+84+line*(TALL+GAP+14),state.sell==j and T("quest.sale") or picked and flags[state.status] and T(flags[state.status]) or nil,picked and state.status~="later" or state.sell==j)
+  card(ui,e,x,F.top+84+line*(TALL+GAP+14),state.sell==j and not Q.single and T("quest.sale") or picked and flags[state.status] and T(flags[state.status]) or nil,picked and state.status~="later" or state.sell==j and not Q.single)
  end
  local y=h-F.side-50
- local more=state.status=="lead" and not S.ep and Q.refinable() and not Q.refining()
- F.write(ui,more and 52 or 60,y,more and w-236 or w-120,28,T(Q.refining() and "quest.refining" or "quest.foot"),paper.soft,13,more and "LEFT" or "CENTER")
+ local more=not Q.single and state.status=="lead" and not S.ep and Q.refinable() and not Q.refining()
+ F.write(ui,more and 52 or 60,y,more and w-236 or w-120,28,T(Q.refining() and "quest.refining" or Q.single and (n>1 and "quest.footGiven" or "quest.footOne") or "quest.foot"),paper.soft,13,more and "LEFT" or "CENTER")
  if more then F.button(ui,w-172,y,120,28,T("quest.refine"),Q.refine,"red",T("quest.refineTip")) end
 end
 function S.questLayout(entries) return S.compose(function(ui) quest(ui,entries) end) end

@@ -16,7 +16,7 @@ La base de comparaison est [v0.18.0](https://github.com/Maxilyas/DeltaSim/tree/v
 | Récompenses de quête, 0.20.0 | Claude | [PR 15](https://github.com/Maxilyas/DeltaSim/pull/15) · [Rapport](docs/QUETES.md) |
 | Pièces à porter, 0.21.0 | Claude | [PR 16](https://github.com/Maxilyas/DeltaSim/pull/16) · [Rapport](docs/RAPPELS.md) |
 | Premier retour en jeu, 0.21.1 et 0.21.2 | Claude | [PR 17](https://github.com/Maxilyas/DeltaSim/pull/17) · [Rapport](docs/QUETES.md) |
-| Le Sanctuaire, 0.22.0 | Claude | [Rapport](docs/SANCTUAIRE.md) |
+| Le Sanctuaire, 0.22.0 et 0.23.0 | Claude | [Rapport](docs/SANCTUAIRE.md) |
 
 Depuis le 21 décembre 2026, Claude a repris l’ensemble des responsabilités. [Le relais](docs/RELAIS.md) garde le point de départ et les critères.
 

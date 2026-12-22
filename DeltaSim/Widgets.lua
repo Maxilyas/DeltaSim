@@ -1,6 +1,15 @@
 -- Reuse regions and clickable areas across page changes.
 local S=DeltaSim
-local W,H=1032,694
+-- The nine tabs and the Sanctuary do not have the same size.
+local function extent()
+ if S.drawn=="essential" then return S.forge.main.w,S.forge.main.h end
+ return 1032,694
+end
+S.extent=extent
+local function scaled(w,h)
+ local own=DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1
+ return math.min(math.max(.6,math.min(1.3,own)),(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h)
+end
 local pools,counts={},{}
 -- Each extra window keeps its own reusable regions.
 local rollSet={pools={},counts={}}
@@ -146,9 +155,9 @@ local function newModel(f)
  return m
 end
 local visible={1,3,5,6,7,8,9,10,15,16,17}
-local function dress(m,gear)
+local function dress(m,gear,asset)
  if m~=doll then
-  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\shadow.tga");return
+  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(asset or "shadow")..".tga");return
  end
  local key=""
  for _,slot in ipairs(visible) do key=key.."/"..(gear[slot] or 0)..":"..(S.live.gear[slot] or 0) end
@@ -177,7 +186,7 @@ local function dress(m,gear)
 end
 -- The material of the Sanctuary windows, from the shadow under the leather to the stones on top.
 -- Icons sit between skin5 and skin6, texts above everything.
-local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",4},skin7={"ARTWORK",6}}
+local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",1},skin7={"ARTWORK",5}}
 local function create(k,f)
  if skins[k] then return f:CreateTexture(nil,skins[k][1],nil,skins[k][2]) end
  if k=="model" then return newModel(f) end
@@ -236,13 +245,13 @@ local function widget(v,popup)
  local z=region(v.k,v.x,v.y,v.w,v.h,popup)
  if v.k=="fill" or v.k=="badge" or v.k=="edge" then
   z:SetColorTexture(rgb(v.color))
-  if v.progressBar then S.progressBar=z end
+  if v.progressBar then S.progressBar=z;S.progressWidth=tonumber(v.progressBar) end
  elseif skins[v.k] then
   z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "forge")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
   z:SetTexCoord(v.crop[1],v.crop[2],v.crop[3],v.crop[4])
   local r,g,b=rgb(v.color or "FFFFFF")
   z:SetVertexColor(r,g,b,v.alpha or 1)
- elseif v.k=="model" then dress(z,v.gear)
+ elseif v.k=="model" then dress(z,v.gear,v.asset)
  elseif v.k=="art" or v.k=="decal" then
   local asset="Interface\\AddOns\\DeltaSim\\Art\\"..v.asset..".tga"
   if v.file then
@@ -280,12 +289,14 @@ local function widget(v,popup)
  end
 end
 function S.updateProgress(p)
- if S.progressBar then S.progressBar:SetWidth(math.max(1,988*p)) end
+ if S.progressBar then S.progressBar:SetWidth(math.max(1,(S.progressWidth or 988)*p)) end
  if S.progressText then S.progressText:SetText(string.format(S.comparing and "Comparaison    %d %%" or "Calcul en cours    %d %%",math.floor(p*100))) end
 end
 local function paint(recovering)
- S.progressText=nil;S.progressBar=nil;counts={}
+ S.progressText=nil;S.progressBar=nil;S.progressWidth=nil;counts={}
  local commands=S.layout(recovering)
+ local w,h=extent()
+ S.frame:SetSize(w,h);S.frame:SetScale(scaled(w,h))
  for _,v in ipairs(commands) do widget(v) end
  for k,p in pairs(pools) do for j=(counts[k] or 0)+1,#p do p[j]:Hide() end end
 end
@@ -306,7 +317,7 @@ end
 function S.open()
  if not S.frame then
   local f=CreateFrame("Frame","DeltaSimWindow",UIParent)
-  S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(W,H);f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
+  S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(extent());f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
   f:SetClampedToScreen(true);f:RegisterForDrag("LeftButton")
   f:SetScript("OnDragStart",function(self) self:StartMoving() end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
@@ -314,7 +325,6 @@ function S.open()
   f:SetScript("OnHide",function() closeTip();S.planner.stop() end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
- S.frame:SetScale(math.min(1,(UIParent:GetWidth()-14)/W,(UIParent:GetHeight()-14)/H))
  S.frame:Show();S.Draw()
 end
 
@@ -331,7 +341,7 @@ local function window(set,name,w,h)
 end
 local function show(set,commands,w,h)
  local f=set.frame
- f:SetScale(math.min(1,(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h))
+ f:SetScale(scaled(w,h))
  set.counts={}
  for _,v in ipairs(commands) do widget(v,set) end
  for k,p in pairs(set.pools) do for j=(set.counts[k] or 0)+1,#p do p[j]:Hide() end end

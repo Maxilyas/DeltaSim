@@ -196,7 +196,6 @@ function RS.read(reset)
  end
  state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents)}
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
- RS.display.leveling(live.level)
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
  RS.changed(reset and (RS.ep and "Équipement porté rétabli." or live.level~=60 and RS.text("level.read") or "Personnage relu et préparation de raid rétablie.") or nil)

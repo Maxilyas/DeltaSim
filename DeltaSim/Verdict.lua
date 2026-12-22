@@ -204,9 +204,13 @@ function V.answer(v)
  end
  if not v.delta then return "none",T("answer.unknown") end
  if v.partial then return "same",T("answer.check") end
- if v.direction=="gain" then return "up",T("answer.gain") end
- if v.direction=="loss" then return "down",T("answer.loss") end
- return "same",T(v.direction=="equal" and "answer.equal" or "answer.close")
+ -- A simulated gap without its margin, or inside it, never becomes a yes or a no.
+ if v.unit=="DPS" and not (v.margin and v.samples and v.samples>1) then return "none",T("answer.unknown") end
+ if v.margin and v.delta~=0 and math.abs(v.delta)<=v.margin then return "same",T("answer.close") end
+ local way=v.direction or v.delta>0 and "gain" or v.delta<0 and "loss" or "equal"
+ if way=="gain" then return "up",T("answer.gain") end
+ if way=="loss" then return "down",T("answer.loss") end
+ return "same",T(way=="equal" and "answer.equal" or "answer.close")
 end
 -- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
 function V.span(v)

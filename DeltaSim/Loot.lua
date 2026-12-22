@@ -97,7 +97,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
  end
  if S.planner then S.planner.inventory(list,bank) end
  if bank and S.reminders then S.reminders.remember(list) end
- if bank then L.bank=list;L.bankWaiting=waiting else L.bags=list;L.waiting=waiting end
+ if bank then L.bank=list;L.bankWaiting=waiting else L.bags=list;L.waiting=waiting;L.scanned=true end
  if L.source==(bank and 3 or 1) and not found then stopItem(L.pick);L.pick=nil end
  if not yieldScan and S.auto then S.auto.collect() end
  if not afterLoad then

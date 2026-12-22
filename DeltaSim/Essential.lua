@@ -1,4 +1,4 @@
--- Controller of the Essentiel display. It fills the table that EssentialView.lua draws
+-- Controller of the Essentiel display. It fills the table that Sanctuary.lua draws
 -- (docs/ESSENTIEL.md) from results that already exist. Building the table never
 -- starts a calculation. Only a click or a command does.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
@@ -7,12 +7,18 @@ local T=S.text
 local E={first={1,1,1},count={0,0,0},hands={}}
 S.essential=E
 local tabs={1,7,8}
-local function page() return S.tab==7 and 2 or S.tab==8 and 3 or 1 end
+-- The settings are a fourth page without a tab of their own. Any move to another tab closes them.
+local function page()
+ if E.settings and E.settings.tab~=S.tab then E.settings=nil end
+ return E.settings and 4 or S.tab==7 and 2 or S.tab==8 and 3 or 1
+end
 local function comma(text) return (text:gsub("%.",",")) end
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 
 -- Same steps as a tab change in the expert window.
 function E.navigate(i)
+ if i==4 then S.message=nil;E.settings={tab=S.tab,index=E.settings and E.settings.index or 1};return end
+ E.settings=nil
  local tab=tabs[i] or 1
  E.first[i]=1
  if tab==8 then
@@ -41,6 +47,7 @@ local function sourceOf(item)
 end
 -- Show a known comparison on the equipment page without computing anything.
 function E.open(item)
+ E.settings=nil
  S.planner.stop()
  L.source=sourceOf(item);L.pick=item
  S.editSlot=nil;S.tab=7;S.message=nil;E.first[2]=1
@@ -120,7 +127,7 @@ local function order(a,b)
  if a.gap and b.gap and a.gap~=b.gap then return a.gap>b.gap end
  return a.index<b.index
 end
--- Words and colors of a comparison without a fight, for EssentialView.lua.
+-- Words and colors of a comparison without a fight, for Sanctuary.lua.
 local function present(row,required,reach)
  if row.method~="facts" then return end
  local view={cells={}}
@@ -182,6 +189,25 @@ local function listed(group)
  end
  table.sort(list,order)
  return list
+end
+-- What the bags and the bank hold for the front page: clear gains, then what is too close to call.
+local function owned()
+ local gains,close,better={},{},{}
+ -- wait: not compared yet. unknown: compared, and nobody can say.
+ local rest={wait=0,unknown=0,total=0}
+ local groups={}
+ for _,group in ipairs({L.bags,L.bank}) do for _,item in ipairs(group) do groups[#groups+1]=item end end
+ for _,e in ipairs(listed(groups)) do
+  local place,status=rank(e.verdict),e.verdict.status
+  rest.total=rest.total+1
+  if place==1 then gains[#gains+1]=e;better[e.focus.slot]=true
+  elseif place==2 then close[#close+1]=e
+  elseif e.verdict.cause=="level_item" or status=="unusable" then rest.total=rest.total-1
+  elseif status=="pending" or status=="stopped" then rest.wait=rest.wait+1
+  elseif place==6 then rest.unknown=rest.unknown+1 end
+  e.open=function() E.open(e.item) end
+ end
+ return gains,close,better,rest
 end
 -- The comparison to show first: the clearest gain, else the player's last pick.
 local function highlight()
@@ -270,7 +296,23 @@ local function context(v,blocked)
  end
 end
 local function stop() S.stop(T("essential.cancelled")) end
+local function contexts(v)
+ local c=X.current()
+ if not c then return end
+ v.contexts={}
+ local function choice(key,label,run)
+  v.contexts[#v.contexts+1]={label=label,on=c.key==key,tip=X.tip(c),run=function()
+   if c.key~=key and run() and not S.profile().error then S.simulate(false,true,true) end
+  end}
+ end
+ for _,key in ipairs({"solo","dungeon","raid"}) do choice(key,T("context."..key),function() return (X.apply(key)) end) end
+ if c.key=="custom" or DeltaSimDB.customContext then choice("custom",T("context.own"),function() return X.restore() end) end
+end
 local function home(v,profile,blocked)
+ v.gains,v.close,v.better,v.rest=owned()
+ v.missing=not blocked and profile.error or nil
+ if not blocked and not v.missing then contexts(v) end
+ v.busy=S.busy and not S.comparing or nil
  local pick,gain=highlight()
  v.selected=pick
  if pick then pick.open=function() E.open(pick.item) end end
@@ -323,7 +365,77 @@ local function equipment(v)
   end
  elseif pick.verdict.status=="pending" or pick.verdict.status=="stopped" then
   v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
- else v.action={label=V.label(pick.verdict),tip=pick.tip} end
+ else v.action={label=V.label(row or pick.verdict),tip=pick.tip} end
+end
+-- ---- settings, in plain words. Each one changes an option that already exists.
+local function advanced(tab)
+ return function()
+  S.planner.stop();S.editSlot=nil;S.resetList();S.listPage=1;S.message=nil
+  E.settings=nil;D.advanced(tab)
+ end
+end
+local pages={}
+pages[1]=function()
+ local d=DeltaSimDB
+ return {
+  {kind="switch",key="loot",on=d.lootPopup~=false,run=L.togglePopup},
+  {kind="switch",key="quest",on=d.questPopup~=false,run=function() d.questPopup=d.questPopup==false;S.quests.draw() end},
+  {kind="switch",key="level",on=d.reminders~=false,run=function() d.reminders=d.reminders==false;S.reminders.draw() end},
+  {kind="switch",key="auto",on=d.lootAuto and true or false,run=function() S.auto.set(not d.lootAuto) end},
+ }
+end
+pages[2]=function(v)
+ local list={}
+ if S.ep then list[1]={kind="note",key="score"}
+ elseif v.contexts then list[1]={kind="choice",key="context",options=v.contexts}
+ else list[1]={kind="note",key="low"} end
+ if not S.ep then
+  list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=advanced(5)}}}
+  list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=advanced(4)}}}
+  list[#list+1]={kind="choice",key="talents",options={{label=T("set.open"),run=advanced(3)}}}
+ end
+ return list
+end
+pages[3]=function()
+ local options={}
+ for _,n in ipairs({.8,.9,1,1.1}) do
+  options[#options+1]={label=string.format("%d %%",n*100+.5),on=math.abs((DeltaSimDB.windowScale or 1)-n)<.01,run=function() DeltaSimDB.windowScale=n end}
+ end
+ return {{kind="choice",key="size",options=options}}
+end
+pages[4]=function()
+ local d,list=DeltaSimDB,{}
+ local function choice(key,field,values)
+  local options={}
+  for _,q in ipairs(values) do options[#options+1]={label=q[2],on=d[field]==q[1],run=function() d[field]=q[1] end} end
+  list[#list+1]={kind="choice",key=key,options=options}
+ end
+ if S.mana or S.ep then
+  list[1]={kind="choice",key="method",options={{label="DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
+   {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
+ end
+ if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
+ choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
+ return list
+end
+pages[5]=function()
+ local list={}
+ if not S.ep then
+  list[1]={kind="choice",key="results",options={{label=T("set.damage"),run=advanced(2)},{label=T("set.review"),run=advanced(9)}}}
+  list[2]={kind="choice",key="sheet",options={{label=T("set.talents"),run=advanced(3)},{label=T("set.prepare"),run=advanced(4)}}}
+  list[3]={kind="choice",key="models",options={{label=T("set.models"),run=advanced(6)},{label=T("set.outfit"),run=function() advanced(8)();S.planner.open(6) end}}}
+ end
+ list[#list+1]={kind="choice",key="expert",options={{label=T("set.switch"),run=function() E.settings=nil;D.set("expert") end}}}
+ return list
+end
+local function settings(v)
+ if not S.ep and S.live.level==60 then contexts(v) end
+ local index=E.settings.index
+ local set={index=index,title=T("set.title"..index),about=T("set.about"..index),names={},rows=pages[index](v),
+  pick=function(i) E.settings.index=i end}
+ for i=1,#pages do set.names[i]=T("set.page"..i) end
+ for _,row in ipairs(set.rows) do row.title,row.text=T("set."..row.key),T("set."..row.key.."Text") end
+ v.settings=set
 end
 local function localized(item)
  if C_Item and C_Item.GetItemNameByID then
@@ -399,6 +511,7 @@ local function progression(v,blocked)
   v.empty=blocked and T("essential.levelRule",S.live.level) or P.running and T("essential.searching")
    or P.mode==1 and P.message or T("essential.noSuggestion")
  end
+ v.search=P.running and P.total>0 and P.done/P.total or nil
  local pick=v.selected
  if blocked then v.action={label=T("action.level"),tip=blocked.text}
  elseif P.running then v.action={label=T("action.stopSearch"),run=function() P.stop() end}
@@ -416,11 +529,16 @@ function E.model()
   gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first[p],scroll=E.scroll}
  result(v,profile,blocked)
  context(v,blocked)
- if p==1 then home(v,profile,blocked) elseif p==2 then equipment(v) else progression(v,blocked) end
+ if p==1 then home(v,profile,blocked) elseif p==2 then equipment(v) elseif p==3 then progression(v,blocked) else settings(v) end
  E.count[p]=v.items and #v.items or 0
  if modified(sheet,live) then v.reset=E.reset end
  local facts=blocked and S.facts.available()
- v.hint=S.message or T(p==1 and "essential.hint" or p==2 and (facts and "essential.hintFacts" or "essential.hintItems") or facts and "essential.hintPath" or "essential.hintProgress")
+ -- Every number of the focused piece, in the nine tabs.
+ if p==2 and v.selected and not facts then
+  local pick=v.selected.item
+  v.numbers=function() advanced(7)();L.pick=pick end
+ end
+ v.hint=S.message or T(p==4 and "essential.hintSettings" or p==1 and "essential.hint" or p==2 and (facts and "essential.hintFacts" or "essential.hintItems") or facts and "essential.hintPath" or "essential.hintProgress")
  return v
 end
 -- Read by Layout.lua before each normal draw. Nil keeps the expert window.
