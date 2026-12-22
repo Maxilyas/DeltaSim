@@ -272,16 +272,53 @@ end
 ''')
     print("Habits: as good as every combination, facts, pet and shared duty untouched, button and undo OK")
 
+def whole():
+    """The outfit of the bags, then its talents and its habits: one number for all of it, one button, and the talents one by one."""
+    vm=session()
+    vm.execute('''
+start(3,3,20)
+local p,q=DeltaSimPresets[3],DeltaSimPresets[4]
+mockBags[0]={mockItem(q.gear[16]),mockItem(q.gear[17]),mockItem(q.gear[5]),mockItem(q.gear[1]),mockItem(q.gear[10])};mockEvent("BAG_UPDATE_DELAYED")
+settle();mockDrain(60000)
+local N,O=S.ideal,S.outfit
+function find() local n=0;while P.running and n<60000 do advance();n=n+1 end;assert(not P.lastError and not O.reason and O.complete,tostring(P.lastError)..tostring(O.reason));S.Draw();return O.results[1] end
+E.lab("sets");W.rooms.sets.view="best";S.stop();S.Draw()
+local worn=S.live.gear
+N.start();local alone=find();assert(alone.delta>alone.margin and not alone.extra and S.same(alone.base.talents,S.sheet.talents))
+-- The same search with its box ticked. The first answer leaves, the outfit comes back with more.
+press("Puis mes talents et mes habitudes");assert(O.whole and not O.complete);N.start()
+local halfway;while P.running do advance();if O.following and not halfway then halfway=O.results[1].delta;S.Draw();assert(seen("Et maintenant, tes talents")) end end
+local r=find();assert(halfway==alone.delta and S.same(r.base.gear,alone.base.gear) and r.extra and r.extra.points>0 and r.extra.delta>r.extra.margin,"talents for this outfit")
+assert(r.delta>alone.delta and M.validTalents(r.base.talents) and seen("Dont "..W.number(r.extra.delta)))
+-- The number is the one of the engine: what is worn against all of it, on fights that chose nothing.
+local x,y=fights(L.baseline(),r.n,S.seed+S.fresh),fights(r.base,r.n,S.seed+S.fresh)
+assert(math.abs(S.pairedDiff(x.samples,y.samples,r.n)-r.delta)<1e-9)
+press("Essayer cette tenue");settle()
+assert(S.same(S.sheet.gear,r.base.gear) and S.same(S.sheet.talents,r.base.talents) and S.same(S.live.gear,worn) and S.results.gain>S.results.gainMargin)
+talents();local m,on=Q.found("talents");assert(m and on==#m.answers and m.answers[on].points==r.extra.points and seen("En place"))
+-- With these talents, the search finds the same outfit again, or one that is hardly better.
+O.whole=nil;E.lab("sets");W.rooms.sets.view="best";S.stop();N.start();local again=find()
+local before,after=fights(r.base,2000,424242).dps,fights(again.base,2000,424242).dps
+assert(after<=1.01*before,after.." "..before)
+W.undo();settle()
+-- Stopped by a fight while the talents are searched: the outfit already found is still the answer.
+O.whole=true;P.forget();N.start();while P.running and not O.following do advance() end;for i=1,20 do advance() end
+mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");advance();assert(not P.running and O.complete and not O.results[1].extra and O.results[1].delta==alone.delta);mockCombat=nil
+''')
+    print("Outfit, then talents and habits: one number, one button, the points in their room, nothing more on a second round OK")
+
 def honest(token,build):
     """The number of an answer, over several searches: right on average, and right within its margin."""
     vm=session(token);g=vm.globals();g.build=build
     vm.execute('''
 start(1,build,15);talents()
-local sum,flat,wrong,count=0,0,0,0
+local sum,flat,wrong,count,known=0,0,0,0,{}
 for seed=1,8 do
  S.seed=seed*977;S.newSeed();local m=seek("talents")
  for _,a in ipairs(m.answers) do
-  local real,around=truth(a,4000)
+  local key=DeltaSimCharacter.TalentString(a.talents)..serialize(a.options)
+  known[key]=known[key] or {truth(a,4000)}
+  local real,around=known[key][1],known[key][2]
   count=count+1;sum=sum+a.delta-real
   if math.abs(a.delta-real)>a.margin+around then wrong=wrong+1 end
   -- The same answer read on the first fights of the search, the ones that chose it.
@@ -318,7 +355,7 @@ def drawing(token):
     vm.execute('W.change(function(b) b.gear[16],b.gear[17],b.gear[18]=nil,nil,nil end);talents();Q.start("talents");S.Draw()');look("no weapon")
     print("Drawing:",token,"every state of both searches fits OK")
 
-JOBS=[("solver",())]+[("better",c) for c in CASES]+[("kept",()),("button",()),("interruptions",()),("tuning",()),("honest",("HUNTER",5)),("honest",("PALADIN",3)),
+JOBS=[("solver",())]+[("better",c) for c in CASES]+[("kept",()),("button",()),("interruptions",()),("tuning",()),("whole",()),("honest",("HUNTER",5)),("honest",("PALADIN",3)),
  ("drawing",("ROGUE",)),("drawing",("HUNTER",)),("drawing",("PALADIN",))]
 if __name__=="__main__":
     import parallel

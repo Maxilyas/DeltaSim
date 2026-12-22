@@ -272,7 +272,7 @@ local function best(ui,X0,Y,w,h)
   local parts={}
   if extra.points>0 then parts[1]=T(S.many(extra.points) and "best.extraPoints" or "best.extraPoint",extra.points) end
   if extra.habits>0 then parts[#parts+1]=T(S.many(extra.habits) and "best.extraHabits" or "best.extraHabit",extra.habits) end
-  local text=T("best.extra",table.concat(parts,T("tip.and")),W.number(extra.delta))
+  local text=T("best.extra",W.number(extra.delta),table.concat(parts,T("tip.and")))
   F.text(ui,x+14,Y+72,broad-28,20,F.fit(text,13,broad-30),"9FD8FF",13)
   ui.hit(x+10,Y+72,broad-20,20,nil,text.."\n"..T("best.extraTip"))
   top=Y+98
