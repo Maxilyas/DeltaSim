@@ -572,6 +572,8 @@ local T={
 ["slot.none"]="Rien ne correspond.",
 
 ["slot.try"]="Clique pour essayer.",
+["slot.gold"]="%s po",["slot.whole"]="Tout le personnage",["slot.wholeTip"]="Les enchantements les plus utiles de chaque emplacement, du plus gros gain au plus petit.",["slot.oneTip"]="Tous les enchantements de cet emplacement.",
+["slot.byGold"]="Par or",["slot.byGoldTip"]="Le plus de DPS pour ton or d’abord, avec les prix d’Auctionator.",
 ["slot.cost"]="Composants   ·   %s po",
 ["slot.same"]="Déjà sur ton personnage d’essai.",
 ["slot.favorite"]="Suivre cette pièce : le jeu te prévient quand elle tombe.",

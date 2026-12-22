@@ -361,6 +361,44 @@ assert(seenIt);W.rooms.prep.toggle(seenIt);assert(not S.sheet.buffs.thorns)
 ''')
     print("Preparation: what is left out changes nothing, every buff has a name and an icon OK")
 
+def whole():
+    """The enchants of the whole character, by gain or by gold, and every followed piece, each on its own place."""
+    vm=rogue()
+    vm.execute('''
+Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) return (id%977+1)*300 end}}}
+C_TradeSkillUI={GetRecipeSchematic=function(id) return {reagentSlotSchematics={{required=true,quantityRequired=id%5+1,reagents={{itemID=10940+id%7}}}}} end}
+login();enter();R.pick(9,"enchant");R.whole=true;S.Draw();settle()
+local places,last={},math.huge
+for _,row in ipairs(R.shown) do
+ assert(row.slot and row.place==row.slot and M.enchantFits(row.enchant,DeltaSimCatalog.items[S.sheet.gear[row.slot]]))
+ if row.value then assert(row.value.delta<=last,"by gain");last=row.value.delta end
+ places[row.slot]=(places[row.slot] or 0)+1
+end
+local n=0;for _ in pairs(places) do n=n+1 end;assert(n>=8,n)
+-- A row is the same measure as on the page of its place, and a click puts it there.
+local pick;for _,row in ipairs(R.shown) do if row.value and row.value.n>=60 and row.slot~=9 then pick=row;break end end
+local value,slot,id=pick.value,pick.slot,pick.enchant.id
+local hit
+for _,c in ipairs(S.layout()) do
+ if c.k=="hit" and c.fn and type(c.tip)=="string" and c.tip:find(S.describe.enchant(pick.enchant),1,true)==1 and c.tip:find("\\n"..M.slotNames[slot],1,true) then hit=c end
+end
+assert(hit,"on screen");hit.fn()
+assert(S.sheet.ench[slot]==id and S.sheet.gear[slot]==S.live.gear[slot]);S.undo()
+R.pick(slot,"enchant");assert(not R.whole);S.Draw();settle()
+for _,row in ipairs(R.shown) do if row.enchant and row.enchant.id==id then assert(row.value.delta==value.delta and row.value.n>=value.n,row.value.delta.." "..value.delta) end end
+-- By gold: the best rate first, unknown prices at the end.
+R.whole,R.gold=true,true;S.Draw();settle()
+last=math.huge
+for _,row in ipairs(R.shown) do if row.rate then assert(row.rate<=last);last=row.rate else last=-math.huge end end
+R.whole,R.gold=nil,nil
+-- Followed pieces, whatever the place that is open.
+S.state.wishes={[17068]=true,[18821]=true,[12590]=true}
+R.pick(1,"item");R.filter="wish";S.Draw();settle()
+local seen={};for _,row in ipairs(R.shown) do seen[row.id]=(seen[row.id] or 0)+1;assert(M.fits(row.info,row.slot) and row.value) end
+assert(seen[17068]==2 and seen[18821]==2 and seen[12590]>=1)
+''')
+    print("Whole character: enchants by gain and by gold, followed pieces, each measured in its place OK")
+
 def outfits():
     """Saved outfits, models, three fights, the best one of the bags, locks and followed pieces."""
     vm=rogue()
@@ -467,7 +505,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,texts,rooms]
+ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,texts,rooms]
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
     for f in ALL:
