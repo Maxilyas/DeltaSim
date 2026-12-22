@@ -220,6 +220,11 @@ mockBags[0]={mockItem(17068)};mockEvent("BAG_UPDATE_DELAYED")
 SlashCmdList.DELTASIM("");local frames=0
 local function after(n) search(function() n=n-1;return n<=0 end) end
 search(function() return G.running and G.collected end);after(40);assert(G.running)
+-- Another addon sets the clock of the client back to zero: the page goes on, and its conditions are read again.
+local timer,ahead=debugprofilestop,1e9
+debugprofilestop=function() return timer()+ahead end
+search(function() return G.drawn>1e8 and G.checked>1e8 end,3000);ahead=0
+search(function() return G.drawn<1e8 and G.checked<1e8 end,3000);assert(G.running and G.drawn<1e8 and G.checked<1e8);debugprofilestop=timer
 -- Combat hides the window. The search waits for the next opening.
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");for i=1,5 do advance() end
 assert(not S.frame:IsShown() and not G.running and not G.awake)

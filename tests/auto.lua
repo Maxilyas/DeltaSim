@@ -163,6 +163,10 @@ DeltaSimDB.target.armor=2600;S.changed()
 assert(has("Calcul en cours"))
 mockDrain()
 assert(L.bags[1].result~=old and has(L.bags[1].result.n.." combats"))
+-- The client also sends these events when nothing changed, at each loading screen: no fight starts again.
+old=L.bags[1].result;local fought=engineCalls
+for _,e in ipairs({"PLAYER_TALENT_UPDATE","PLAYER_EQUIPMENT_CHANGED","TRAIT_CONFIG_LIST_UPDATED","PLAYER_ENTERING_WORLD"}) do mockEvent(e,16);mockDrain() end
+assert(L.bags[1].result==old and engineCalls==fought and not S.stale,engineCalls-fought)
 local readID,readLink=GetInventoryItemID,GetInventoryItemLink
 GetInventoryItemID=function(u,k)if k==16 then return 17068 end;return readID(u,k) end
 GetInventoryItemLink=function(u,k)if k==16 then return weapon end;return readLink(u,k) end
