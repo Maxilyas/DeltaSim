@@ -78,6 +78,7 @@ RoomTalents.lua
 RoomPrep.lua
 RoomTarget.lua
 RoomSets.lua
+History.lua
 Essential.lua
 Tour.lua
 Expedition.lua

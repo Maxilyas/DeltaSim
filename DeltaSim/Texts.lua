@@ -816,6 +816,22 @@ local T={
  -- What each piece of an outfit brings.
  ["sets.parts"]="Pièce par pièce",["sets.part"]="Ce changement seul, sur ce que tu portes. Les gains ne s’additionnent pas toujours.",["sets.partTry"]="Clique pour l’essayer.",
  ["sets.triedPart"]="Ce changement est sur ton personnage d’essai.",["sets.hands"]="Les deux mains",
+ -- The way since level 60.
+ ["history.title"]="Ma progression",["history.sub"]="Ce que chaque changement de tenue t’a apporté.",["history.before"]="Avant le niveau 60",["history.after"]="Depuis le niveau 60",
+ ["history.how"]="Tes anciennes tenues combattent à nouveau aujourd’hui : même calcul, même préparation, même combat. Une mise à jour ou un réglage ne passe jamais pour un progrès.",
+ ["history.stopped"]="Rien à simuler pour l’instant.",
+ ["history.subLevel"]="Le niveau moyen de tes pièces, niveau après niveau.",["history.howLevel"]="C’est le nombre que le jeu écrit sur ta fiche de personnage. Il ne dit pas si une pièce te convient : compare-les dans Équipement. À partir du niveau 60, cette page suit ton DPS.",
+ ["history.level"]="Niveau %d",["history.levelFoot"]="Niveau",["history.average"]="%d de moyenne",["history.averageUnit"]="Niveau moyen des pièces",["history.averageNow"]="C’est le niveau moyen de tes pièces.",["history.averageThen"]="Il était de %d au niveau %d. Un repère, pas une note.",
+ ["history.oneLevel"]="Le niveau moyen de tes pièces est de %d.",["history.noLevel"]="Rien n’est encore noté.",["history.oneLevelText"]="Une marche s’ajoutera ici à chaque niveau, avec les pièces que tu auras trouvées.",["history.startLevel"]="Le premier niveau noté.",
+ ["history.one"]="Ta première tenue est notée.",["history.oneText"]="Change une pièce, un enchantement ou tes talents : une marche apparaîtra ici, avec ce qu’elle t’a apporté. Une par heure au plus.",
+ ["history.since"]="DPS depuis le %s",["history.sinceClose"]="Pas d’écart net depuis le %s",["history.near"]="À %s près, %s.",["history.whole"]="La tenue que tu portes, contre la première notée.",
+ ["history.wait"]="Tes tenues combattent…",["history.measuring"]="Tes anciennes tenues combattent à nouveau…",
+ ["history.start"]="La première tenue notée. Tout est compté à partir d’elle.",
+ ["history.now"]="Maintenant",["history.day"]="%d %s",["history.first"]="1er %s",
+ ["month.1"]="janv.",["month.2"]="févr.",["month.3"]="mars",["month.4"]="avr.",["month.5"]="mai",["month.6"]="juin",["month.7"]="juil.",["month.8"]="août",["month.9"]="sept.",["month.10"]="oct.",["month.11"]="nov.",["month.12"]="déc.",
+ ["history.tip"]="%s : %s",["history.gap"]="%s, à %s près",["history.close"]="trop proche pour trancher (%s, à %s près)",["history.equal"]="aucun écart",
+ ["history.other"]="et %d autre",["history.others"]="et %d autres",["history.without"]="sans %s",["history.talents"]="Talents %s",["history.instead"]="À la place de %s",
+ ["history.unknown"]="non compté",["history.notKnown"]="pièce inconnue",["history.notKnownTip"]="DeltaSim ne connaît pas une de ces deux pièces : ce changement ne compte pas dans la courbe.",
  -- A sentence for the chat, in the words of the player.
  ["share.button"]="Partager",["share.tip"]="Écrit cette réponse dans ta ligne de discussion. Rien n’est envoyé : Entrée l’envoie, Échap l’efface.",["share.shift"]="Maj + clic : écrire ce nombre dans ta ligne de discussion.",
  ["share.done"]="Ta phrase est dans la ligne de discussion. Entrée l’envoie, Échap l’efface.",["share.none"]="La ligne de discussion du jeu ne répond pas.",["share.sign"]="(DeltaSim)",

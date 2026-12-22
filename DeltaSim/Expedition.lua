@@ -91,6 +91,7 @@ local function frame(ui,v,X,Y)
  F.window(ui,X,Y,WIDE,TALL,v.title,fit(v.message or v.sub or "",13,WIDE-60))
  F.button(ui,X+WIDE-38,Y+11,26,26,"×",function() S.frame:Hide() end,"red",T("set.close"))
  if v.back then F.button(ui,X+14,Y+12,142,28,v.back.label,v.back.run,"dark",nil,13) end
+ if v.more then F.button(ui,X+WIDE-188,Y+12,142,28,v.more.label,v.more.run,"dark",v.more.tip,13) end
  F.text(ui,X+WIDE-190,Y+TALL+9,172,18,T("display.version",S.auto.build),dim,11,"RIGHT")
 end
 local function bar(ui,v,X,Y)
@@ -738,6 +739,7 @@ function S.essentialView(ui,v)
  elseif v.page==1 then gear(ui,v,X,Y)
  elseif v.page==2 then goals(ui,v,X,Y)
  elseif v.page==3 and v.real then S.review.draw(ui,X+18,Y+68,CHART,508)
+ elseif v.page==3 and v.past then S.history.draw(ui,X+18,Y+68,CHART,508)
  elseif v.page==3 then S.fight.draw(ui,X+18,Y+68,CHART,508,v.fight)
  elseif v.page==4 then settings(ui,v,X,Y)
  elseif v.page==5 then S.workshop.draw(ui,X+18,Y+68,CHART,508,v) end

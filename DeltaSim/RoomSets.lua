@@ -52,6 +52,7 @@ local function facing(o,real)
  end
  return z
 end
+R.facing=facing
 -- pick is what the player chose, key what is measured, against what: two outfits kept under one name are two questions.
 local function rows()
  local real=W.real()
@@ -186,7 +187,7 @@ local function change(ui,row,q,x,y,w)
   local where=q.pair and T("sets.hands") or M.slotNames[q.slot]
   F.text(ui,x+40,y,wide,20,F.fit(name,13,wide),i and ui.qcolor[i.q] or F.dim,13)
   F.text(ui,x+40,y+19,wide,17,F.fit(where..(q.piece and "" or "   ·   "..(e and D.enchant(e) or T("work.noEnchant"))),11,wide),F.dim,11)
-  tip=where..(q.pair and o.gear[17] and "\n"..D.name(o.gear[17]) or "")..(e and "\n"..D.enchant(e) or "")
+  tip=where..(q.pair and o.gear[17] and "\n"..(D.name(o.gear[17]) or "?") or "")..(e and "\n"..D.enchant(e) or "")
  end
  tip=tip.."\n"..(q.error or T("sets.part").."\n"..W.explain(v))..(try and "\n"..T("sets.partTry") or "")
  ui.hit(x-4,y,w+8,38,try,tip,id,q.slot)
