@@ -58,4 +58,9 @@ assert(S.lastDrawError and printed[#printed]:find("expected test interruption",1
 assert(find(T["tab.gear"]) and find(T["tab.fight"]) and find(T["tab.settings"]) and not find(T["prep.raidTip"]) and not find(T["room.setsTip"]))
 click(T["tab.gear"]);sound();assert(E.page==1)
 click(T["tab.work"]);sound();assert(E.page==5 and find(T["room.setsTip"]))
+-- A page that fails at each drawing, while its numbers come in, says it once.
+local view,lines=S.essentialView,#printed
+S.essentialView=function(ui,v) if v.page~=0 then error("expected test failure") end;return view(ui,v) end
+for i=1,5 do S.Draw() end
+assert(#printed==lines+1 and find(T["tab.gear"]),#printed-lines);S.essentialView=view;S.Draw();sound()
 echo("Empty preparation, both ways out, 16 weapon coatings on every view, redraw after a broken page OK")

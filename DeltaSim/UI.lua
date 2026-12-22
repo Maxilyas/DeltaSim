@@ -453,6 +453,8 @@ events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:RegisterEvent("UNIT_INVENTORY_CHANGED")
 events:RegisterEvent("ITEM_DATA_LOAD_RESULT")
 events:RegisterEvent("PLAYER_TALENT_UPDATE")
+-- A point placed in the trees of this client is confirmed by these two (Blizzard_ClassTalentsFrame.lua).
+for _,e in ipairs({"TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED"}) do pcall(events.RegisterEvent,events,e) end
 events:RegisterEvent("PLAYER_LEVEL_UP")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -469,6 +471,10 @@ events:SetScript("OnEvent",function(self,e,name)
   end
   if not C.enchantsChanged(RS.live) then return end
   RS.read();redraw();return
+ end
+ if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" then
+  if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();redraw() end
+  return
  end
  if e=="PLAYER_REGEN_DISABLED" then
   if RS.busy then RS.stop("Calcul interrompu en combat.") end
@@ -513,7 +519,7 @@ SlashCmdList.DELTASIM=function(msg)
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return
  end
  if cmd=="auto" then
-  if arg~="" and arg~="on" and arg~="off" then say("/dsim auto [on|off]");return end
+  if arg~="" and arg~="on" and arg~="off" then say("/dsim auto [on||off]");return end
   RS.auto.set(arg=="on" or (arg=="" and not DeltaSimDB.lootAuto))
   say(DeltaSimDB.lootAuto and "Comparaison automatique activée." or "Comparaison automatique désactivée.")
   return
@@ -544,7 +550,7 @@ SlashCmdList.DELTASIM=function(msg)
  elseif cmd=="poison" then
   local h,code=arg:match("^(%a+)%s+(%w+)$")
   local k=h=="mh" and "poisonMH" or "poisonOH"
-  if h~="mh" and h~="oh" then say("/dsim poison mh|oh ip6|dp4|tx1|auto");return end
+  if h~="mh" and h~="oh" then say("/dsim poison mh||oh ip6||dp4||tx1||auto");return end
   local kind,n=code:match("^(%a+)(%d)$");n=tonumber(n)
   if code=="auto" then RS.state[k]=nil
   elseif n and n>=1 and (kind=="ip" and n<=6 or kind=="dp" and n<=5 or kind=="tx" and n==1) then RS.state[k]={kind=kind:upper(),rank=n}
@@ -563,5 +569,5 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
- else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo|donjon|raid|perso], verdict <lien>, butin [lien], banque, quetes [on|off], oublis [on|off|tout], auto [on|off], run, fresh, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
+ else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug");return end
 end
