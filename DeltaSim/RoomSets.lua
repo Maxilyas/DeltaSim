@@ -74,13 +74,15 @@ local function rows()
  for _,o in ipairs(S.inspect.seen) do add("seen"..o.guid,belongs(o.name),borrowed(o,real),{seen=o,read=o}) end
  for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o.miss and borrowed(o,real) or o,{saved=j,read=o.other and o or nil}) end end
  if R.models then
-  for j=1,#DeltaSimPresets do
-   local o,p=M.preset(j,false,S.sheet.race),DeltaSimPresets[j]
+  for j,p in ipairs(DeltaSimPresets) do
+   -- A class that has roles only sees the outfits of its own, and some of its builds come without one.
+   local mine=not S.roles.now or p.gear and p.role==S.roles.now.key
+   local o=mine and M.preset(j,false,S.sheet.race)
    -- "Combat SS · BiS" in the words of the rooms.
    local build,when=p.name:match("^(.-) · (.+)$")
    build=build or p.name:gsub("  "," ")
    when=(p.tier=="pre" or when=="Pré-raid") and "sets.pre" or (p.tier=="bis" or when=="BiS") and "sets.bis" or nil
-   add("model"..j,(S.texts["build."..build] or build)..(when and "  ·  "..T(when) or ""),o,{model=j})
+   if o then add("model"..j,(S.texts["build."..build] or build)..(when and "  ·  "..T(when) or ""),o,{model=j}) end
   end
  end
  return list

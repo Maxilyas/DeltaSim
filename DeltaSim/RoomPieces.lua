@@ -74,7 +74,7 @@ function builders.wish(b)
   local i=db.items[id]
   for _,slot in ipairs(i and M.slots or {}) do
    if M.fits(i,slot) and matches(i.name,S.describe.name(id),id,M.slotNames[slot]) then
-    rows[#rows+1]={key=slot.."i"..id.."/0",id=id,slot=slot,info=i,mine=mine[id.."/0"],place=slot,order=facts and i.ilvl or P.priority({id=id,info=i},sets,slot),
+    rows[#rows+1]={key=slot.."i"..id.."/0",id=id,slot=slot,info=i,mine=mine[id.."/0"],place=slot,order=facts and S.engine and i.ilvl or P.priority({id=id,info=i},sets,slot),
      apply=function(sheet) local ok,err=M.equip(sheet,slot,id);if not ok then return err end end}
    end
   end
@@ -90,7 +90,7 @@ function builders.item(b,slot)
   local key=id.."/"..(sid or 0)
   if R.filter=="mine" and not mine[key] then return end
   local v={id=id,info=i,suffix=sid}
-  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],order=facts and i.ilvl or P.priority(v,sets,slot),
+  rows[#rows+1]={key=slot.."i"..key,id=id,slot=slot,info=i,suffix=sid,mine=mine[key],order=facts and S.engine and i.ilvl or P.priority(v,sets,slot),
    apply=function(sheet)
     local ok,err=M.equip(sheet,slot,id)
     if not ok then return err end
@@ -100,7 +100,7 @@ function builders.item(b,slot)
  for id,i in pairs(db.items) do
   if M.fits(i,slot) and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side)
      and (R.filter~="easy" or easy(id)) and (R.filter~="wish" or I.has(id))
-     and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
+     and (S.facts.low() and (not facts or (S.path.reach(id) or 99)<=level+S.path.ahead) or not S.facts.low() and not i.leveling) and (R.query=="" or matches(i.name,S.describe.name(id),id)) then
    if i.suffix then
     -- One suffix per piece, the best on paper. The others wait behind « Suffixe » once it is tried.
     local best,top
@@ -148,7 +148,9 @@ function builders.enchant(b,slot)
  for _,e in ipairs(db.enchants) do
   if not seen[e.id] and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),e.id) then
    seen[e.id]=true
-   rows[#rows+1]={key=slot.."e"..e.id,enchant=e,order=(e.proc or e.flat or next(e.stats or {})) and 1 or 0,apply=function(sheet) sheet.ench[slot]=e.id end}
+   -- For a role, what counts for it comes first.
+   local worth=S.engine and ((e.proc or e.flat or next(e.stats or {})) and 1 or 0) or P.priority({id=0,info={stats=e.stats or {}}},{},slot)
+   rows[#rows+1]={key=slot.."e"..e.id,enchant=e,order=worth,apply=function(sheet) sheet.ench[slot]=e.id end}
   end
  end
  rows[#rows+1]={key=slot.."e0",none=true,order=-1,apply=function(sheet) sheet.ench[slot]=nil end}
@@ -352,7 +354,7 @@ local function changes(ui,row,x,y,w)
  local n=0
  for _,fact in ipairs(r and r.list or {}) do
   local cell=S.facts.cell(fact)
-  if cell.tone~="neutral" and n<2 then F.text(ui,x,y+3+n*20,w,20,cell.text,cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT");n=n+1 end
+  if cell.tone~="neutral" and n<2 then F.text(ui,x,y+3+n*20,w,20,F.word(cell,12,w),cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT");n=n+1 end
  end
  if n==0 then F.text(ui,x,y,w,LINE-4,F.fit(r and r.error or T("fact.none"),12,w),F.dim,12,"RIGHT") end
 end

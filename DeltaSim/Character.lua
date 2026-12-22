@@ -291,6 +291,13 @@ local function countPoints(talents)
 	return n
 end
 
+-- The talents alone, for a class that no engine reads: the code typed by the player, else the trees of the client.
+-- Nil when neither says anything, which is also what a character without a point looks like.
+function C.Talents(settings)
+	local typed = settings and settings.talentString
+	return typed and typed ~= "" and C.ParseTalentString(typed) or readTalentsTraits() or (legacyTalents()) or nil
+end
+
 -- Equipped items by inventory slot, and the permanent enchant on each weapon (the link's second field).
 local GEAR_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
 

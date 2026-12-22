@@ -22,6 +22,7 @@ function G.wanted()
 end
 -- fn fills the words that a file keeps in a table of its own. Called now, and again if the language changes.
 function G.follow(fn) users[#users+1]=fn;fn() end
+function G.again() for _,fn in ipairs(users) do fn() end end
 function G.speak()
  local key=G.wanted()
  if key==G.key then return end
@@ -30,10 +31,15 @@ function G.speak()
  for k in pairs(T) do T[k]=nil end
  for k,v in pairs(G.list.fr) do T[k]=v end
  if key~="fr" then for k,v in pairs(G.list[key]) do T[k]=v end end
- for _,fn in ipairs(users) do fn() end
+ G.again()
+end
+-- A character that nothing fights for hears other words wherever a sentence speaks of fights (Roles.lua).
+function G.voice(key)
+ local class=DeltaSimClasses and DeltaSimClasses.active
+ if class and not class.engine then return S.texts["plain."..key] end
 end
 function S.text(key,...)
- local s=S.texts[key] or key
+ local s=G.voice(key) or S.texts[key] or key
  if select("#",...)>0 then return string.format(s,...) end
  return s
 end

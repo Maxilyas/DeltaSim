@@ -154,7 +154,7 @@ end
 -- which shows, hides and moves it. Nothing of the window is written to, nor hooked.
 function K.open()
  local unit=inspected(true)
- if combat() or not unit or (not S.live or S.stale) and not S.read() or S.live.level~=60 then return end
+ if combat() or not unit or (not S.live or S.stale) and not S.read() or S.live.level~=60 or not S.workshop.useful("sets") then return end
  S.display.opening()
  S.essential.lab("sets");S.workshop.rooms.sets.view="list"
  K.read(unit)
@@ -164,7 +164,8 @@ function sign()
  local f=InspectFrame
  if type(f)~="table" or not f:IsShown() then return end
  local who,why=K.look(f.unit)
- local wanted=who and not why and not combat() and (S.live and S.live.level or ask(UnitLevel,"player"))==60
+ -- Whole outfits are compared by fights or by points: without either of them there is nothing to offer here.
+ local wanted=who and not why and not combat() and (S.live and S.live.level or ask(UnitLevel,"player"))==60 and (S.engine or S.ep)~=nil
  if wanted and not badge then
   badge=S.area(f)
   S.dock.face(badge)

@@ -1,41 +1,22 @@
 -- Differences that can be read from the items alone, with no fight simulated.
--- Used below level 60, where the engine has no validated rule yet. Nothing here
--- applies a level-60 formula: a difference of 4 Agility stays 4 Agility.
+-- Used below level 60, where the engine has no validated rule yet, and at any level for a class without
+-- an engine (Roles.lua). Nothing here applies a level-60 formula: a difference of 4 Agility stays 4 Agility.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local T=S.text
 local F={}
 S.facts=F
--- Equipment below the class catalogs (Leveling.lua) joins them under level 60 only, so the
--- level-60 lists, searches and simulations never see it. One bit per class, as in tools/levels.py.
-local bit=({ROGUE=1,HUNTER=2,PALADIN=4})[S.class and S.class.key]
--- The Rogue catalog does not keep these numbers. Both sides of a comparison must agree.
-local dropped=S.class and S.class.key=="ROGUE" and {"spi","mp5","rap","holy"} or {}
-local installed
+-- Starting gear, white pieces and random greens (Armory.lua) join the catalogue under level 60 only, so the
+-- level-60 lists, searches and simulations never see them. Statistics can read them at any level.
 function F.sync(level)
- if not bit then return end
- local sources=DeltaSimSources.items
- if level and level>0 and level<60 and not installed and DeltaSimLeveling then
-  installed={}
-  for id,i in pairs(DeltaSimLeveling) do
-   if math.floor(i.for_/bit)%2==1 and not db.items[id] then
-    for _,k in ipairs(dropped) do i.stats[k]=nil end
-    i.leveling=true
-    db.items[id]=i;installed[#installed+1]=id
-    if i.src and not sources[id] then sources[id]=i.src end
-   end
+ if not S.class then return end
+ if level and level>0 and (level<60 or not S.class.engine) then DeltaSimArmory.extend()
+ elseif level and level>=60 and DeltaSimArmory.shrink() then
+  -- Listed bags and loot can hold one of these items. They leave with their catalog row.
+  local L=S.loot
+  for _,name in ipairs({"bags","bank","recent"}) do
+   for j=#L[name],1,-1 do if L[name][j].info.leveling then table.remove(L[name],j) end end
   end
- elseif level and level>=60 then
-  if installed then
-   for _,id in ipairs(installed) do db.items[id]=nil;sources[id]=nil end
-   installed=nil
-   -- Listed bags and loot can hold one of these items. They leave with their catalog row.
-   local L=S.loot
-   for _,name in ipairs({"bags","bank","recent"}) do
-    for j=#L[name],1,-1 do if L[name][j].info.leveling then table.remove(L[name],j) end end
-   end
-   if L.pick and L.pick.info.leveling then L.pick=nil end
-  end
-  DeltaSimLeveling=nil
+  if L.pick and L.pick.info.leveling then L.pick=nil end
  end
 end
 -- Display order. Weapon speed and type are shown but carry no better or worse.
@@ -51,11 +32,13 @@ local aside={
 }
 local caster=aside[S.class and S.class.key] or {}
 caster.armorValue=true
--- Any supported class below level 60. At 60 the simulation or the score answers.
+-- Any supported class below level 60. At 60 the simulation or the score answers, when the class has one.
 function F.available()
  local level=S.live and S.live.level
- return level~=nil and level~=60 and S.class~=nil
+ return level~=nil and S.class~=nil and (level~=60 or not S.engine and not S.ep)
 end
+-- Is the last level still to come? Raids, honor and the pieces out of reach wait for it.
+function F.low() return S.live~=nil and S.live.level~=nil and S.live.level<60 end
 -- Mail or plate is proven usable once a piece at least as heavy is worn.
 local function proven(base,kind)
  for _,slot in ipairs(M.slots) do
@@ -97,26 +80,39 @@ function F.total(sheet)
  end
  return t
 end
--- Ordered list of what changes between two totals. Pure.
+-- Ordered list of what changes between two totals. Pure, but for the role of a class that has several.
 function F.diff(before,after)
- local list={}
+ local list,blows={},{}
+ local role=S.roles and S.roles.now
  for _,slot in ipairs({16,17,18}) do
   local a,b=before.weapons[slot],after.weapons[slot]
   if a or b then
    local old,new=a and a.dps or 0,b and b.dps or 0
+   local counts=not role or S.roles.blow(role,slot)
    if math.abs(new-old)>1e-9 then
-    list[#list+1]={key="dps",slot=slot,delta=new-old,from=a and a.dps,to=b and b.dps,low=b and b.low,high=b and b.high}
+    blows[#blows+1]={key="dps",slot=slot,delta=new-old,from=a and a.dps,to=b and b.dps,low=b and b.low,high=b and b.high,neutral=not counts or nil}
    end
-   if a and b and a.speed~=b.speed then list[#list+1]={key="weaponSpeed",slot=slot,neutral=true,from=a.speed,to=b.speed} end
-   if a and b and a.type~=b.type then list[#list+1]={key="weaponType",slot=slot,neutral=true,blocks=true,from=a.type,to=b.type} end
+   -- The staff of a caster and the claws of a Druid: neither its speed nor its type says anything.
+   if counts and not (role and (role.caster or role.forms)) then
+    if a and b and a.speed~=b.speed then blows[#blows+1]={key="weaponSpeed",slot=slot,neutral=true,from=a.speed,to=b.speed} end
+    if a and b and a.type~=b.type then blows[#blows+1]={key="weaponType",slot=slot,neutral=true,blocks=true,from=a.type,to=b.type} end
+   end
   end
  end
- for j=2,#order do
-  local key=order[j]
-  local delta=(after.stats[key] or 0)-(before.stats[key] or 0)
-  if math.abs(delta)>1e-9 then list[#list+1]={key=key,delta=delta,neutral=caster[key]} end
+ for _,key in ipairs(role and role.order or order) do
+  if key=="dps" then for _,fact in ipairs(blows) do list[#list+1]=fact end
+  else
+   local delta=(after.stats[key] or 0)-(before.stats[key] or 0)
+   if math.abs(delta)>1e-9 then
+    -- Nearly every piece that heals also hurts, and says it twice: the other half is not for this role.
+    local other=role and (key=="heal" and "sp" or key=="sp" and "heal")
+    if not (other and not role.count[key] and (role.count[other] or key=="heal") and after.stats[other]~=before.stats[other]) then
+     list[#list+1]={key=key,delta=delta,neutral=role and not role.count[key] or not role and caster[key] or nil}
+    end
+   end
+  end
  end
- return list
+ return role and S.roles.join(list) or list
 end
 -- gain or loss only when every counted number agrees. Opposite signs are a trade-off and a
 -- change of weapon type gives no reading: the second value says which.
@@ -150,6 +146,11 @@ function F.text(fact)
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
  local text=S.count(number(fact.delta,true),T("fact."..fact.key))
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
+ if fact.parts then
+  local t={}
+  for j,q in ipairs(fact.parts) do t[j]=S.count(number(q[2],true),T((S.texts["cell."..q[1]] and "cell." or "brief.")..q[1])) end
+  text=text.."   ("..table.concat(t,", ")..")"
+ end
  return text
 end
 -- Short text and tone for a cell of the window. The tooltip keeps the full words.
@@ -159,8 +160,8 @@ function F.cell(fact)
  if fact.key=="weaponSpeed" then text=T(key,number(fact.to),number(fact.from))
  elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
- else text=S.count(number(fact.delta,true),S.texts[key] or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
+ else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
+ return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.delta and S.texts["brief."..fact.key] and S.count(number(fact.delta,true),T("brief."..fact.key)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
@@ -199,8 +200,8 @@ end
 -- hands there, so that line proves nothing about them.
 local BARE=162
 local schools={Sword={43,55},Axe={44,172},Mace={54,160},Dagger={173},Polearm={229},Staff={136},Fist={BARE}}
-local shots={45,226,46,176}
-local every={43,55,44,172,54,160,173,229,136,45,226,46,176,BARE}
+local shots={45,226,46,176,228}
+local every={43,55,44,172,54,160,173,229,136,45,226,46,176,228,BARE}
 local function school(i)
  if not i or not i.low then return end
  if i.ranged then return shots[i.ranged] end
@@ -292,14 +293,17 @@ function F.row(base,before,item,slot)
   local e=M.enchant(trial,slot)
   row.ench,row.enchantName=trial.ench[slot],e and S.describe.enchant(e)
   row.list=F.diff(before,F.total(trial))
+  local role=S.roles and S.roles.now
+  if role then S.roles.weigh(row.list,row.old,item.id) end
   -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
   if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end
-  if weapons[slot] then row.techniques=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
+  if weapons[slot] and (not role or S.roles.blow(role,slot) and not role.caster and not role.forms) then row.techniques=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
   row.direction,row.open=F.direction(row.list)
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]
   if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
   if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then row.untrained,row.direction,row.open=T("reason.untrained."..school(item.info)),nil,"untrained" end
+  if role then S.roles.settle(row,base.gear,trial.gear) end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
   -- No fight below level 60: what a biome adds is said, never added to the numbers above.
   local notes=S.biomes.compare({},row.old,item.id)

@@ -16,7 +16,7 @@ def runtime():
     l=LuaRuntime(unpack_returned_tuples=True)
     # The words of the profiles, in French as in the other tests.
     l.execute('function GetLocale() return "frFR" end')
-    for f in ('Language','Texts','TextsEN','Data','Items','Catalog','Areas','Presets','Character','Profiles','Rotation','Engine','Abilities','Extras'):
+    for f in ('Language','Texts','TextsEN','Data','Items','Catalog','Sources','Areas','Presets','Gear','Armory','Character','Profiles','Rotation','Engine','Abilities','Extras'):
         path=root/'DeltaSim'/(f+'.lua')
         if path.exists():l.execute(path.read_text(encoding='utf8'),name=f)
     return l

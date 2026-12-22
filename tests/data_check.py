@@ -4,7 +4,6 @@ import json,re,os
 from check import runtime
 l=runtime()
 g=l.globals()
-l.execute(Path('DeltaSim/Sources.lua').read_text(encoding="utf-8"))
 d=json.loads(Path(".ref/forever/assets/database/db.json").read_text(encoding='utf-8'))
 c=g.DeltaSimCatalog
 sources=g.DeltaSimSources

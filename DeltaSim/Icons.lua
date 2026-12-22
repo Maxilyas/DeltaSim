@@ -74,7 +74,7 @@ function S.sourceName(name,visual)
  return rank and S.text("source.rank",text,rank) or text,extra>0
 end
 -- Hunter and Paladin name their own techniques and the pet.
-if S.mana then
+if S.class and S.class.combat then
  local icons={
   ["Auto Shot"]=75,["Arcane Shot"]=14287,["Aimed Shot"]=20904,["Aimed Shot (R1)"]=19434,["Multi-Shot"]=2643,["Volley"]=14295,
   ["Serpent Sting"]=13555,["Serpent Sting (R4)"]=13551,["Sniper Shot"]=1310786,["Raptor Strike"]=14266,

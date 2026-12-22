@@ -14,7 +14,10 @@ local function length(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")
 local NAME=.64
 local function fit(text,w,size,broad)
  local plain=text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")
- return math.max(10,math.min(size,math.floor(w/(length(plain)*(broad or .57)))))
+ local best=math.max(10,math.min(size,math.floor(w/(length(plain)*(broad or .57)))))
+ -- Wide letters take more than the average: "+14 Shadow damage".
+ while not broad and best>11 and F.width(plain,best)>w do best=best-1 end
+ return best
 end
 P.fit=fit
 -- Whole numbers from ten up: the margin of a simulation is wider than their decimals. The
@@ -160,7 +163,7 @@ local function band(ui,x,y,w,flag)
  F.text(ui,x+4,y,w-8,27,T(flag),red and "FFE28A" or "EFE8DA",15,"CENTER")
 end
 -- Readings that say more than the word above them.
-local telling={guard=true,aside=true,type=true,armor=true}
+local telling={guard=true,aside=true,type=true,armor=true,effect=true}
 -- full: what half a gauge stands for, the same on every card so that the bars can be compared.
 local function card(ui,e,x,y,w,flag,hot,full)
  F.well(ui,x,y,w,TALL,hot)
@@ -250,12 +253,12 @@ local function quest(ui,entries)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
  F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"))
  F.button(ui,X+wide-24,OUT+12,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
- local head=T("quest."..state.status..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
+ local head=T("quest."..(state.status=="trade" and state.check and "check" or state.status)..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
  local note=state.sell and T("quest.sell",Q.money(entries[state.sell].price))
   or state.open>0 and state.status~="unread" and T(state.open>1 and "quest.opens" or "quest.open",state.open)
   or (state.status=="several" or state.status=="trade") and T("quest.yours")
   -- One superior piece can still be worth less than a stronger weapon that costs a stat.
-  or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
+  or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.check and (state.trades>1 and "quest.checks" or "quest.checkOne") or state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("small.level",entries[state.pick].required) or nil
  local tone=heads[state.status]
  if Q.single then
@@ -309,9 +312,10 @@ local function changes(row,room)
  local second=cells[2]
  if not second then return cells[1].text,ink(cells[1]) end
  local rest=#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or ""
- -- A long pair of speeds keeps only the new one where the room is small.
+ -- A long pair of speeds keeps only the new one where the room is small, a statistic its short word where the smallest
+ -- letters do not fit either.
  local text=second.small or second.text
- if room and second.brief and F.width(text..rest,12)>room then text=second.brief end
+ if room and second.brief and F.width(text..rest,second.small and 12 or 10)>room then text=second.brief end
  return cells[1].text,ink(cells[1]),"|cff"..ink(second):lower()..text.."|r"..rest
 end
 local names={talent="card.place",learn="card.study",place="card.go"}

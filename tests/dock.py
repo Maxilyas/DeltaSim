@@ -608,7 +608,7 @@ tap(x,y,"LeftButton");settle();assert(S.frame:IsVisible() and S.dock.active() an
 x,y=middle(b)
 tap(x,y,"LeftButton");assert(not S.frame:IsShown() and CharacterFrame:IsShown())
 ''')
-    vm=client(token="MAGE")
+    vm=client(token="MONK")
     run(vm,'player();assert(not badge() and CharacterFrame:IsShown());dsim();assert(not S.frame)')
     print("Login: no frame, no event, no hook. Button at the first opening, clear of the game's controls OK")
 

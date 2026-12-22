@@ -17,7 +17,7 @@ OPTIONAL={'BankFrame','GetItemInfo','GetItemInfoInstant','GetContainerNumSlots',
 def used():
     functions,events={},{}
     for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
-        if not f.endswith('.lua') or f in ('Catalog.lua','Hunter.lua','Paladin.lua','Sources.lua','Leveling.lua','Levels.lua'):continue
+        if not f.endswith('.lua') or f in ('Catalog.lua','Sources.lua','Gear.lua'):continue
         text=re.sub(r'--[^\n]*','',ui.read('DeltaSim/'+f))
         events.update((e,f) for e in re.findall(r'"([A-Z][A-Z]+(?:_[A-Z0-9]+)+)"',text) if not e.endswith(('SLOT','TOPLEFT')))
         code=re.sub(r'"(?:\\.|[^"\\\n])*"','""',text)

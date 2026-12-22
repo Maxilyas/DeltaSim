@@ -4,9 +4,9 @@
   <strong>0.25.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
 </p>
 
-**DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage, où trouver mieux, et ce que donnerait n’importe quelle tenue. Voleur, Chasseur et Paladin, du niveau 1 au niveau 60.
+**DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage, où trouver mieux, et ce que donnerait n’importe quelle tenue. Les neuf classes, du niveau 1 au niveau 60.
 
-- **Au survol d’un objet**, dans tes sacs, sur un butin ou une récompense de quête : mieux, moins bien ou trop proche. Au niveau 60, le gain de DPS et sa marge, calculés par de vrais combats simulés dans le jeu.
+- **Au survol d’un objet**, dans tes sacs, sur un butin ou une récompense de quête : mieux, moins bien ou trop proche. Au niveau 60, le gain de DPS et sa marge pour le Voleur, le Chasseur et le Paladin, calculés par de vrais combats simulés dans le jeu. Les six autres classes comparent les statistiques, [selon le rôle que tu joues](docs/GUIDE.md#ta-classe-et-ton-rôle).
 - **À chaque niveau**, une petite carte : quoi mettre, quel talent placer, quoi apprendre, quel donjon est à ta portée.
 - **Sur la carte des objectifs**, les lieux du plus facile au plus dur, selon ce que tu as déjà vaincu. Et la meilleure tenue de tout le jeu pour ton personnage.
 - **Dans l’Atelier**, tout ce que tu veux essayer : pièces, enchantements, talents, potions, adversaire, lieu. Chaque choix montre ce qu’il rapporte avant le clic.
@@ -40,4 +40,4 @@ DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta 
 
 Tes réglages sont conservés d’une version à l’autre.
 
-<sub>Modèles adaptés de <a href="https://github.com/wowsims/forever">WoWSims Forever</a> · <a href="docs/MOTEUR.md">Moteur</a> · <a href="docs/C3.md">Effets encore partiels</a> · <a href="ROADMAP.md">Journal</a></sub>
+<sub>Modèles adaptés de <a href="https://github.com/wowsims/forever">WoWSims Forever</a> · <a href="docs/MOTEUR.md">Moteur</a> · <a href="docs/CLASSES.md">Classes</a> · <a href="docs/C3.md">Effets encore partiels</a> · <a href="ROADMAP.md">Journal</a></sub>

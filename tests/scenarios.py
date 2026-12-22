@@ -26,7 +26,7 @@ def textures():
     import io
     from PIL import Image
     manifest=ui.read("DeltaSim/DeltaSim.toc")
-    code=manifest+"".join(ui.read("DeltaSim/"+f) for f in manifest.splitlines() if f.endswith(".lua") and f not in ("Catalog.lua","Hunter.lua","Paladin.lua","Sources.lua","Leveling.lua","Levels.lua"))
+    code=manifest+"".join(ui.read("DeltaSim/"+f) for f in manifest.splitlines() if f.endswith(".lua") and f not in ("Catalog.lua","Sources.lua","Gear.lua"))
     named=set(re.findall(r'Art\\+(\w+)\.tga',code))|set(re.findall(r'asset="(\w+)"',code))|set(re.findall(r'ui\.art\((?:[^,"]*\band )?"(\w+)"(?: or "(\w+)")?',code) and [n for q in re.findall(r'ui\.art\((?:[^,"]*\band )?"(\w+)"(?: or "(\w+)")?',code) for n in q if n])
     files={n.split("/")[-1][:-4] for n in (ui.archive.namelist() if ui.archive else [p.as_posix() for p in ui.Path("DeltaSim/Art").iterdir()]) if n.endswith(".tga")}
     assert named==files,("missing",named-files,"unused",files-named)

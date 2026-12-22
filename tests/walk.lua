@@ -31,7 +31,8 @@ local function outfit(level)
  local pool={}
  local both={}
  for id,i in pairs(db.items) do both[id]=i end
- if level<60 then for id,i in pairs(DeltaSimLeveling or {}) do if math.floor(i.for_/({ROGUE=1,HUNTER=2,PALADIN=4})[DeltaSim.class.key])%2==1 then both[id]=both[id] or i end end end
+ -- The pieces of the levels before 60 join the catalogue at the login (Armory.lua): asked a little earlier here.
+ if level<60 then DeltaSimArmory.extend();for id,i in pairs(db.items) do both[id]=i end end
  for id,i in pairs(both) do if i.ilvl and not i.faction then pool[#pool+1]=id end end
  table.sort(pool)
  for _,slot in ipairs(M.slots) do
@@ -194,6 +195,8 @@ local function combat(level)
  local E=S.essential
  E.navigate(3);main("fight waiting");settle();main("fight")
  way(level)
+ -- A class without an engine has a page for its roles instead.
+ if not S.engine then for j=1,#S.roles.list do S.essentialModel().contexts[j].run();settle();main("role "..j);E.navigate(1);settle();main("gear as role "..j);E.navigate(3) end;S.roles.choose(nil);return end
  if level==60 and not S.ep then
   S.simulate(true,true,true);settle();main("fight weights")
   for _,c in ipairs(S.essentialModel().contexts or {}) do c.run();settle();main("fight "..c.label) end
@@ -242,14 +245,14 @@ local function workshop(level)
  P.filter="wish";main("pieces wish one");settle();main("pieces wish settled");P.filter="all"
  W.change(function(z) local ok,err=DeltaSimProfiles.equip(z,16,nil);if not ok then return err end end);settle();main("slot emptied")
  W.undo();settle();main("undone")
- if level==60 and not S.ep then
+ if S.engine and level==60 and not S.ep then
   P.pick(9,"enchant");P.whole=true;main("whole");settle();main("whole settled");P.gold=true;main("whole by gold");P.whole,P.gold=nil,nil
  end
  W.reset();settle();main("reset")
  if W.useful("talents") then
   local T=Z.talents
   W.enter("talents");main("talents waiting");settle();main("talents")
-  if level<60 then
+  if T.walking() then
    T.view="list";main("destinations")
    local list=S.companion.builds();S.companion.choose(list[2]);T.view="trees";main("road")
    S.companion.choose(list[#list]);main("road 2")
@@ -369,7 +372,7 @@ local function rolls(level)
 end
 local commands={"","sacs","banque","butin","butin item:17068:0:0:0:0:0:0","butin x","objectifs","ameliorations","combat","bilan","atelier","talents","preparation","boss","tenue","favoris","enchants","reglages",
  "contexte solo","contexte donjon","contexte raid","contexte perso","contexte x","contexte","verdict item:17068:0:0:0:0:0:0","verdict 17068","verdict","verdict 1","oublis","oublis off","oublis on","oublis tout","quetes on","quetes off","quetes",
- "auto on","auto off","auto on","auto x","favori 17068","favori 17068","favori","fresh","run","talents x","poison mh x","poison xx","poison mh ip6","poison oh auto","debug","dps","ep","ep","dps","reset","xyz","poids"}
+ "auto on","auto off","auto on","auto x","role","role auto","role x","points","stats","points","favori 17068","favori 17068","favori","fresh","run","talents x","poison mh x","poison xx","poison mh ip6","poison oh auto","debug","dps","ep","ep","dps","reset","xyz","poids"}
 local function chat()
  for _,c in ipairs(commands) do SlashCmdList.DELTASIM(c);settle();said("/dsim "..c);main("after /dsim "..c);small("after /dsim "..c) end
 end
@@ -465,7 +468,8 @@ local function content()
  for _,b in ipairs(S.companion.builds()) do add(t,b.name) end
  for _,race in ipairs(M.races) do add(t,S.workshop.rooms.talents.people(race)) end
  -- One line of statistics of every kind.
- for _,k in ipairs({"dps","agi","str","ap","rap","cr","crit","rcrit","hr","hit","rhit","er","haste","speed","rspeed","arp","phys","sta","hp","armorValue","int","spi","mp5","sp","holy","sc","fire","nature","pierce","unskilled"}) do
+ for _,k in ipairs({"dps","agi","str","ap","rap","cr","crit","rcrit","hr","hit","rhit","er","haste","speed","rspeed","arp","phys","sta","hp","armorValue","int","spi","mp5","sp","holy","sc","fire","nature","pierce","unskilled",
+  "heal","arcane","frost","shadow","feral","feralSkill","sh","cast","exp","holyHit","def","dodge","dodgep","parry","parryp","block","blockp","blockv","hp5","mana","resArcane","resFire","resFrost","resNature","resShadow"}) do
   for _,v in ipairs({4,-1.5}) do local f={key=k,delta=v,low=k=="dps" and 10.5 or nil,high=20};add(t,S.facts.text(f));add(t,S.facts.cell(f).text) end
  end
  for _,f in ipairs({{key="weaponSpeed",from=2.5,to=1.8,neutral=true},{key="offHand",neutral=true},{key="skill",name="X",rank=1,max=150,neutral=true}}) do add(t,S.facts.text(f));add(t,S.facts.cell(f).text) end
@@ -526,6 +530,7 @@ function walk(token,level,mode,parts)
   -- Small series: the walk looks at words, the other tests at numbers.
   S.bench.first,S.bench.firm,S.bench.last,S.bench.limit=2,3,4,8
   S.goals.firm,S.goals.tries=12,{weapon=1,other=1,offhand=1,ring=1,armor=1}
+  if not S.engine then d.talentString=level==60 and DeltaSimPresets[1].code or nil end
   if token=="ROGUE" then d.talentString=level==60 and DeltaSimPresets[3].code or level>=27 and "0053-32" or nil end
   mockEvent("PLAYER_ENTERING_WORLD");settle();said("login")
   if level==60 and S.sheet.needsTalents and token~="ROGUE" then S.replace(DeltaSimProfiles.preset(1,true,S.sheet.race)) end
@@ -547,7 +552,7 @@ function walk(token,level,mode,parts)
   end
   if on.quests then rewards(mockLevel) end
   if on.rolls then rolls(mockLevel) end
-  if on.answers then answers() end
+  if on.answers and (S.engine or S.ep) then answers() end
   if on.content then content() end
   if on.chat then chat();world() end
  end)

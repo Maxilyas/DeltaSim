@@ -183,6 +183,9 @@ LOW="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,cha
 WALKS=[(t,l,"DPS",LOW) for t in ("ROGUE","HUNTER","PALADIN") for l in (1,12,27,45,57)]
 WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat","content")]
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
+# The classes without an engine, each at the beginning of its road and at its end, two of them in between.
+PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
+WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60)]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("WARRIOR","PRIEST","DRUID")]
 
 if __name__=="__main__":
     args=[a for a in sys.argv[1:] if not a.startswith("--") and not a.endswith(".zip")]

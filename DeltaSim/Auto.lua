@@ -238,7 +238,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil}
 end
@@ -551,7 +551,11 @@ function A.reset()
  if S.bags then S.bags.refresh() end
 end
 local function startSession()
- if not S.supported() then return end
+ if not S.supported() then
+  -- Nothing else would say that no comparison is coming.
+  if DeltaSimArmory.refused and not A.told then A.told=true;print("|cffffd100DeltaSim|r "..S.unable()) end
+  return
+ end
  A.started=true
  if enabled() then requestScan();A.collect() end
 end
