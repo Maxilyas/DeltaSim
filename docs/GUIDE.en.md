@@ -104,7 +104,9 @@ Put anything you want on your trial character. Every line shows what it brings b
 
 **Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
 
-**Before you look for your best talents**, choose your fight: a talent marked “=” brings nothing in this one, but it may help you elsewhere. Click it to keep it. The answer names the points you lose, and another answer loses none.
+**Before you look for your best talents**, choose your fight: a talent marked “=” brings nothing in this one, but it may help you elsewhere. Click it to keep it. The answer names the points you lose. **Keep the utility**, when there is still a gain, loses none.
+
+![The points to move, and what they bring](media/en/meilleurs-talents.jpg)
 
 ### Settings
 

@@ -102,7 +102,9 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 
 **Annuler** revient en arrière, jusqu’à vingt fois. La croix d’un essai n’annule que lui.
 
-**Avant de chercher tes meilleurs talents**, choisis ton combat : un talent marqué « = » ne rapporte rien dans celui-ci, mais il peut servir ailleurs. Clique dessus pour le garder. La réponse nomme les points que tu perds, et une autre réponse n’en perd aucun.
+**Avant de chercher tes meilleurs talents**, choisis ton combat : un talent marqué « = » ne rapporte rien dans celui-ci, mais il peut servir ailleurs. Clique dessus pour le garder. La réponse nomme les points que tu perds. **Garder l’utilitaire**, quand il reste un gain, n’en perd aucun.
+
+![Les points à déplacer, et ce qu’ils rapportent](media/meilleurs-talents.jpg)
 
 ### Réglages
 
