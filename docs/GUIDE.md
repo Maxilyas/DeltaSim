@@ -104,7 +104,7 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 | Solo | Un monstre de ton niveau, 15 secondes |
 | Donjon | Un boss de niveau 62, 45 secondes |
 | Raid | Un boss de niveau 63, 3 minutes |
-| Perso | Tes propres réglages, faits dans **Adversaire** |
+| Autre | Tes propres réglages, faits dans **Adversaire** |
 
 **Peut-on s’y fier ?** Les règles de combat sont vérifiées contre WoWSims, le simulateur de référence de la communauté : quelques dixièmes de pour cent d’écart en moyenne selon la classe, détaillés dans [VALIDATION.md](../VALIDATION.md). La simulation suppose un joueur qui enchaîne bien ses techniques, toujours au contact, sans déplacement ni mort. Le DPS affiché est donc un maximum raisonnable. L’**écart** entre deux pièces, lui, est ce que DeltaSim mesure le mieux : les deux tenues jouent le même combat.
 

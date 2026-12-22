@@ -236,7 +236,8 @@ end
 R.techniques=techniques
 local function recent(ui,F,T,X,Y,h)
  F.well(ui,X,Y,LEFT,h)
- F.check(ui,X+10,Y+10,LEFT-20,30,T("real.after"),not S.state.noReview,function()
+ F.text(ui,X+14,Y+8,LEFT-88,34,T("real.after"),F.ink,13,nil,2)
+ F.switch(ui,X+LEFT-72,Y+6,not S.state.noReview,function()
   S.state.noReview=not S.state.noReview or nil;serial=serial+1;pending=nil
  end,T("real.afterTip"))
  local list=history()

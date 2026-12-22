@@ -106,6 +106,13 @@ function X.tip(c)
  lines[#lines+1]=T("context.cycle")
  return table.concat(lines,"\n")
 end
+-- What the group and the bags bring to the simulated fight: two counts.
+function X.helped()
+ local buffs,drinks=0,0
+ for _,on in pairs(S.sheet and S.sheet.buffs or {}) do if on then buffs=buffs+1 end end
+ for _,on in pairs(S.sheet and S.sheet.consumes or {}) do if on then drinks=drinks+1 end end
+ return buffs,drinks
+end
 -- Leveling fights are solo by default. At level 60 the player's own settings stand.
 function X.recommended(level)
  if (level or 60)<60 then return "solo" end

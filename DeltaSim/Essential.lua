@@ -345,6 +345,16 @@ local function equipment(v)
  elseif pick.verdict.status=="pending" or pick.verdict.status=="stopped" then
   v.action={label=T("action.compare"),tip=T("action.compareTip"),run=function() L.select(pick.item) end}
  else v.action={label=V.label(row or pick.verdict),tip=pick.tip} end
+ -- Several pieces are better, one by one. Their gains do not add up: the search tries them together.
+ local places=0
+ for _ in pairs(v.hold.better) do places=places+1 end
+ if places>1 and source==1 and not S.ep and v.hold.gains[1].verdict.delta then
+  v.together={label=T("items.together"),tip=T("items.togetherTip"),run=function()
+   E.lab("sets");S.workshop.rooms.sets.view="best"
+   S.ideal.choose("mine")
+   if not S.planner.running then S.ideal.start() end
+  end}
+ end
  v.title=T("page.gear")
  local text,face=sentence(v,v.hold)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.

@@ -163,22 +163,31 @@ end
 local LIST,LINE=318,52
 local function list(ui,v,x,top,limit)
  local entries=v.items or {}
- local start=math.max(1,math.min(v.first or 1,math.max(1,#entries-6)))
+ -- The first line that still shows the last one. The headings take room too.
+ local room,last,seen=limit-top-10,math.max(1,#entries),nil
+ for j=#entries,1,-1 do
+  local _,key=group(entries[j])
+  room=room-LINE-(key~=seen and 27 or 0);seen=key
+  if room<0 then break end
+  last=j
+ end
+ local start,lines=math.max(1,math.min(v.first or 1,last)),#entries-last+1
+ S.essential.rows=lines
  F.well(ui,x,top,LIST,limit-top)
  if #entries==0 then
   F.text(ui,x+20,top+30,LIST-40,70,v.empty or T("items.empty"),dim,14,"CENTER",3)
   return
  end
- local y,last=top+6,nil
+ local y,shown=top+6,nil
  for j=0,8 do
   local e=entries[start+j]
   if not e then break end
   local face,key=group(e)
-  if key~=last then
+  if key~=shown then
    if y+26+LINE>limit-4 then break end
    F.mark(ui,face,x+19,y+13,18)
    F.text(ui,x+34,y,LIST-44,26,T(key),tone[face],14)
-   y=y+27;last=key
+   y=y+27;shown=key
   end
   if y+LINE>limit-2 then break end
   local on=v.selected==e
@@ -194,11 +203,11 @@ local function list(ui,v,x,top,limit)
   hover(ui,e,x+5,y,LIST-10,LINE-4,e.open,r and rowTip(r) or e.tip).slot=r and r.slot or e.slot
   y=y+LINE
  end
- if #entries>7 and v.scroll then
+ if last>1 and v.scroll then
   S.wheel=function(step) v.scroll(-step) end
   local h=limit-top
   ui.add("fill",x+LIST+3,top,4,h,{color="0B0A09"})
-  ui.add("fill",x+LIST+3,top+math.floor((start-1)*h/#entries),4,math.max(16,math.floor(7*h/#entries)),{color="A08A55"})
+  ui.add("fill",x+LIST+3,top+math.floor((start-1)*h/#entries),4,math.max(16,math.floor(lines*h/#entries)),{color="A08A55"})
  end
 end
 -- The gauge and what its middle stands for.
@@ -287,7 +296,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    F.text(ui,X+WI-118,Y+10,102,38,number,tone[face],28,"RIGHT")
    F.text(ui,X+WI-118,Y+46,102,20,r.unit,dim,13,"RIGHT")
   end
-  F.mark(ui,face,X+32,Y+104,32)
+  F.mark(ui,V.badge(r),X+32,Y+104,32)
   F.text(ui,X+58,Y+86,WI-74,34,word,tone[face],20)
   local note
   if r.view then
@@ -362,7 +371,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
     local kind,answered=V.answer(other)
     local top=Y+HE-116
     F.well(ui,X+14,top,WI-28,46)
-    F.mark(ui,kind,X+34,top+23,22)
+    F.mark(ui,V.badge(other),X+34,top+23,22)
     F.text(ui,X+54,top+2,WI-190,22,T("items.also").."   ·   "..M.slotNames[other.slot],ink,13)
     F.text(ui,X+54,top+23,WI-190,18,fit(other.old and other.old.id and T("roll.instead",name(other.old)) or T("items.nothing"),12,WI-190),dim,12)
     F.text(ui,X+WI-134,top,108,46,amount(other) or answered,tone[kind],amount(other) and 17 or 13,"RIGHT")
@@ -380,7 +389,9 @@ local function gear(ui,v,X,Y)
   local label=T("items.source"..i)
   F.button(ui,X+18+(i-1)*107,Y+68,104,30,label,function() v.setSource(i) end,v.source==i and "red" or "dark",T("items.sourceTip"..i),13)
  end
- list(ui,v,X+18,Y+106,Y+576)
+ local t=v.together
+ list(ui,v,X+18,Y+106,Y+(t and 536 or 576))
+ if t then F.button(ui,X+18,Y+543,LIST,33,t.label,t.run,"dark",t.tip,14) end
  answer(ui,v,v.selected,X+352,Y+68,WIDE-370,508)
 end
 

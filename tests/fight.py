@@ -173,13 +173,13 @@ local F,X,d=S.fight,S.context,DeltaSimDB
 d.duration,d.durationVariation=95,7;d.target.count=3;d.target.pauseLen=10;d.target.pauseAt=20;d.target.armor=4100
 S.encounter.normalize(d);S.changed();S.Draw();mockDrain(400000)
 local m=model()
-assert(#m.contexts==4 and m.contexts[4].label=="Perso" and m.contexts[4].on and m.contexts[4].value==S.results.dps)
+assert(#m.contexts==4 and m.contexts[4].label=="Autre" and m.contexts[4].on and m.contexts[4].value==S.results.dps)
 assert(m.sub=="3 cibles de niveau 63, pendant 1 min 35 s" and m.note:find("3 cibles",1,true) and m.note:find("pause de 10 s",1,true),m.note)
 local own=m.contexts[4].value
 press("Donjon");mockDrain(400000)
 m=model();assert(m.contexts[2].on and m.contexts[4].value==own and not m.contexts[4].on and d.target.armor==DeltaSimCreatures[62].armor)
 assert(m.contexts[4].lines[1]=="3 cibles de niveau 63" and m.contexts[4].tip:find("4 100 d’armure",1,true))
-press("Perso");mockDrain(400000)
+press("Autre");mockDrain(400000)
 assert(X.current().key=="custom" and d.target.armor==4100 and d.target.count==3 and S.results.dps==own)
 ''')
     picture(vm)
