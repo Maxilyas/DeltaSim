@@ -8,10 +8,11 @@ La page Objectifs répond à trois questions : où aller, dans quel ordre, et po
 
 `Goals.lua` parcourt le catalogue de la classe et garde ce que ce personnage peut réellement obtenir.
 
-- Une source connue, de sa faction, dans une phase sortie.
+- Une source connue, de sa faction, dans une phase sortie. Le camp d’une pièce se lit dans ses vendeurs et ses quêtes, puis dans le grade écrit dans son nom (`side`, dans `tools/gear.py`).
 - Pas une quête déjà terminée. Une quête acceptée est signalée.
 - Un objet lié à son artisan seulement si le personnage a ce métier.
 - Pas de suffixe aléatoire : personne ne sait lequel tombera.
+- Une limite par famille de pièces d’artisan. La base en compte deux, le client une seule avant un déblocage : son nombre passe devant (`M.limit`).
 
 Honneur, réputations et récompenses qui terminent un raid forment un lieu à part, jamais conseillé en premier.
 
@@ -35,7 +36,7 @@ Le lieu conseillé est le plus facile qui donne au moins trois quarts du meilleu
 4. La première de chaque lieu reçoit son nombre : 24 combats si l’écart dépasse largement sa marge, sinon 60, puis 200. Ces combats sont nouveaux : une pièce choisie parce qu’elle a eu de la chance ne garde pas cette chance dans son nombre.
 5. Le lieu conseillé d’abord, avec toutes ses pièces, puis le reste de la carte. Les lieux absents de la carte viennent en dernier, sans faire attendre la page. Ouvrir un lieu ou un emplacement le fait passer devant.
 
-**Fenêtre fermée.** La même recherche travaille hors combat, après l’équipement porté et les sacs, à 2 ms par image. La fenêtre s’ouvre alors sur une carte finie. Le réglage « Chercher de meilleures pièces » l’arrête.
+**Fenêtre fermée.** La même recherche travaille hors combat, après l’équipement porté et les sacs, à 2 ms par image. La fenêtre s’ouvre alors sur une carte finie. Le réglage « Chercher où trouver mieux » l’arrête.
 
 **Ce qui est gardé.** Trois combats différents en mémoire, le dernier d’une session à l’autre avec la valeur des statistiques. Une pièce changée fait refaire les estimations. Les nombres des autres emplacements disent seulement par où commencer.
 
@@ -57,7 +58,7 @@ Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les aff
 4. Un dernier choix entre les pièces retenues des deux côtés, sur davantage de combats.
 5. Le résultat est mesuré sur 200 combats qui n’ont pas servi à le choisir.
 
-Mesuré hors jeu sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
+Mesuré hors jeu avec la 0.24.0, sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
 
 | Personnage | Tenue portée | Modèle pré-raid de WoWSims | Trouvée hors raid | Avec honneur, réputations et jetons |
 | --- | ---: | ---: | ---: | ---: |
@@ -82,5 +83,5 @@ Le lieu suivi reste affiché sous la mini-carte (`Tracker.lua`) avec les pièces
 ## Limites
 
 - La probabilité de butin et le temps de trajet ne sont pas comptés.
-- 3 076 des 4 132 objets du Voleur ont une source dans la base de référence. Les autres n’apparaissent pas sur la carte.
+- 3 077 des 4 132 objets du Voleur ont une source dans la base de référence. Les autres n’apparaissent pas sur la carte.
 - Le prix d’un artisan n’est pas connu. Ses pièces restent sur la carte sans être le conseil principal.

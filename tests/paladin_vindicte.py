@@ -1,4 +1,4 @@
-"""F3 · Retribution Paladin, Unsealed Wrath in its phase 1 set, checked against rules read in WoWSims Forever.
+"""Retribution Paladin, Unsealed Wrath in its phase 1 set, checked against rules read in WoWSims Forever.
 
     python tests/paladin_vindicte.py
 

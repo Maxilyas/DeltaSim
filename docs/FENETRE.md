@@ -1,6 +1,6 @@
 # La fenêtre de DeltaSim
 
-Refaite en 0.24.0. Une seule fenêtre remplace la fenêtre principale du [Sanctuaire](../ROADMAP.md) et les neuf onglets du mode Expert. Le joueur a choisi ce mélange sur maquettes le 21 décembre 2026 : l’idée d’un voyage, dans la matière du jeu.
+Une seule fenêtre et cinq pages, dans la matière du jeu. Ce document dit ce que montre chaque page, comment une réponse est construite et écrite, et comment dessiner la suite.
 
 ![Ce que tes sacs contiennent de mieux](media/equipement.jpg)
 
@@ -31,7 +31,7 @@ Au niveau 60, pour une classe qui combat, `K.tag` écrit ce que vaut la tenue po
 
 ![La barre dorée](media/essai.jpg)
 
-Premier retour sur la 0.26.0 : le joueur ne savait plus comment revenir à son équipement. Dès que la fiche diffère du personnage (`W.trying`), la barre du bas change donc de couleur sur les cinq pages (`E.trial`, `trial` dans `Expedition.lua`).
+Le retour à son équipement doit se voir sans le chercher. Dès que la fiche diffère du personnage (`W.trying`), la barre du bas change de couleur sur les cinq pages (`trial`, dans `Essential.lua` et `Expedition.lua`).
 
 - Le total et l’écart, puis une image par changement : un clic ne retire que lui.
 - « Reprendre ma tenue » retire tout (`W.reset`). Pour des talents seuls : « Reprendre mes talents ».
@@ -48,6 +48,35 @@ Premier retour sur la 0.26.0 : le joueur ne savait plus comment revenir à son �
 - **Une page n’est jamais vide.** Sans pièce à comparer, elle nomme l’emplacement qui a le plus à gagner. Sans fiche complète, elle dit ce qui manque et mène à la correction.
 - **Un signe par sorte de réserve.** `V.badge` choisit entre « = » (trop proche ou pareil), « ± » (compromis) et « ? » (un effet n’est pas compté). Le même dessin sert dans la fenêtre, sur les emplacements du jeu et dans les sacs.
 - **Les noms sont ceux du jeu.** `Names.lua` demande au client les objets, les quêtes, les créatures et les factions affichés, et redessine quand ils arrivent. Une créature inconnue du serveur garde son nom anglais après trois lectures.
+
+## Le verdict
+
+Une réponse est une table. La fenêtre, les infobulles, les petites fenêtres et la phrase pour la discussion la lisent toutes. `V.item` et `V.row` (`Verdict.lua`) la construisent à partir d’un plan de comparaison (`L.plan`), sans rien calculer : une ligne par emplacement possible, des nombres bruts, et un champ inconnu absent, jamais à zéro.
+
+| `status` | Quand | Un nombre |
+| --- | --- | --- |
+| `gain`, `loss` | L’écart dépasse sa marge. En points, son signe suffit | oui |
+| `equal` | Écart et marge nuls | oui |
+| `uncertain` | L’écart est dans sa marge, borne comprise | oui |
+| `partial` | Un effet n’est pas compté. `warnings` dit lequel | oui |
+| `preview`, `stopped` | Moins de 60 combats, ou série interrompue | oui |
+| `pending` | Rien encore | non |
+| `unusable` | Emplacement, objet unique, limite de catégorie, talents, arme jamais apprise | non |
+| `missing` | Talents, suffixe, pièce portée ou enchantement illisibles, erreur du moteur | non |
+| `unavailable` | Rien ne répond à ce niveau | non |
+
+`direction` dit ce que valent les nombres seuls : elle colore un nombre sous un statut prudent. `settled` marque une série finie, `least` un écart qui est un minimum, `cause` la raison d’un refus. Un score n’a ni marge ni combats. Les 29 exemples de `tests/verdict_examples.lua` couvrent chaque statut, et `tests/verdict_contract.lua` les mots de chaque infobulle.
+
+**Avant le niveau 60**, ou sans moteur, le plan porte les écarts de statistiques des deux pièces (`Facts.lua`) et la ligne n’a ni unité, ni marge.
+
+- La pièce portée est la référence, avec son enchantement, son suffixe et ses bonus d’ensemble. Un enchantement inconnu est retiré des deux côtés, et la ligne le dit.
+- « Mieux » et « Moins bien » demandent que tous les écarts qui comptent aillent dans le même sens. Sinon `open` dit pourquoi : `mixed` (compromis), `type` (autre type d’arme), `aside` (rien qui compte), `guard` (seule l’armure diffère), `effect` (un effet non lu pourrait tout changer), `armor`.
+- `armor` : le niveau où une classe apprend les mailles ou les plaques n’est pas dans les données. La réponse reste « Armure à vérifier » tant qu’une pièce aussi lourde n’est pas portée, sauf si le client confirme ([sa réponse](RAPPELS.md#la-réponse-du-client)).
+- Le niveau requis vient de la base, puis du client pour les 2 272 pièces sur 11 484 qui n’en ont pas. S’il se tait, aucune restriction n’est affirmée.
+- Un bonus contre un type de créature et un effet spécial ne sont pas chiffrés. Les munitions, les sacs, les chemises et les tabards ne sont jamais comparés.
+- L’équipement de départ, les objets blancs et les verts à suffixe rejoignent le catalogue sous le niveau 60 seulement (`F.sync`). Quatre de leurs suffixes, 12688 à 12691, n’ont pas de statistiques connues.
+
+**Le combat choisi** (`S.context`, `Modes.lua`). Solo, Donjon et Raid règlent la durée, le niveau et l’armure de la cible, et rien d’autre : jamais la préparation. Les réglages du joueur sont mis de côté (`DeltaSimDB.customContext`) et reviennent avec « Autre ».
 
 ## Partager une réponse
 
@@ -85,7 +114,7 @@ La troisième vue de la page Combat. Une marche par tenue portée : le total à 
 
 | Champ du modèle | Contenu |
 | --- | --- |
-| `page`, `navigate(i)` | 1 à 5, dans l’ordre du tableau ci-dessus |
+| `page`, `navigate(i)` | 1 Équipement, 2 Objectifs, 3 Combat ou Rôle, 4 Réglages, 5 Atelier |
 | `title`, `sub`, `message` | Titre, phrase du sous-titre, message passager |
 | `items`, `selected`, `advice`, `hint` | Page 1 : la liste, la pièce montrée, ou ce qui la remplace quand il n’y en a pas |
 | `chart` | Page 1, un emplacement : l’effort en abscisse, le gain en ordonnée |
@@ -97,7 +126,7 @@ La troisième vue de la page Combat. Une marche par tenue portée : le total à 
 | `value`, `gain`, `contexts` | La barre du bas : total, écart avec la vraie tenue, combat choisi |
 | `trial` | La barre dorée : `items`, un par changement avec son retour, `label` et `run` pour tout reprendre |
 
-`Native.lua` donne les briques : `window`, `well`, `button`, `tab`, `slot`, `check`, `gauge`, `mark`, `input`, `scroll`, `help`. `medal` met une icône dans un anneau de bronze. Un cadre est coupé en neuf pour changer de taille sans déformer ses coins. Les couches vont de `skin1`, la pierre, à `skin7`, au-dessus des icônes.
+`Native.lua` donne les briques : `window`, `well`, `button`, `tab`, `slot`, `check`, `gauge`, `mark`, `input`, `scroll`, `help`. `medal` met une icône dans un anneau de bronze. Un cadre est coupé en neuf pour changer de taille sans déformer ses coins. Les couches vont de `skin1`, la pierre, à `skin7`, au-dessus des icônes. Leur ordre est écrit une fois, dans `S.layers` (`Widgets.lua`), et les aperçus lisent cette table.
 
 **Largeur des textes.** Les lettres du jeu sont jusqu’à 16 % plus larges que celles des aperçus, d’après une capture du joueur. `F.width` compte cette marge, `F.fit` coupe avec « … », `F.lay` coupe sur plusieurs lignes. Les aperçus stricts refusent un texte qui déborde. Un signe comme « : » reste avec le mot qui le précède.
 
@@ -163,7 +192,7 @@ DeltaSim s’inscrit auprès de Baganator quand cet addon propose `RegisterUpgra
 
 ## À confirmer en jeu
 
-L’ordre des couches avec les sacs ouverts, Échap et les touches quand la fenêtre est accrochée, le clic droit sur un emplacement marqué, les noms demandés au client, et le confort à 115 et 130 %.
+L’ordre des couches avec les sacs ouverts, Échap et les touches quand la fenêtre est accrochée, le clic droit sur un emplacement marqué, les noms demandés au client, le DPS sous le niveau, et le confort à 115 et 130 %. L’entrée du menu d’addons de la mini-carte, la place des petites fenêtres, l’infobulle à côté de celle d’un autre addon, et la langue changée puis `/reload`.
 
 Pour la discussion : la phrase avec une ligne ouverte et fermée, l’envoi en groupe, en guilde et en instance, puis une commande comme `/cible` juste après, puisqu’un addon a ouvert la ligne.
 

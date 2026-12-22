@@ -1,4 +1,4 @@
--- Controller of the main window. It fills the table that Expedition.lua draws (docs/ESSENTIEL.md)
+-- Controller of the main window. It fills the table that Expedition.lua draws (docs/FENETRE.md)
 -- from results that already exist. Building the table never starts a calculation.
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local L,I,D,V,X,G=S.loot,S.insights,S.display,S.verdict,S.context,S.goals

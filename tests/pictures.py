@@ -285,12 +285,14 @@ MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",126
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
 def publish(start):
-    """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en."""
+    """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
+    page shows stays in apercus."""
     from pathlib import Path
     from PIL import Image
+    shown="".join(p.read_text(encoding="utf8") for p in [Path("README.md"),*Path("docs").glob("*.md")])
     for name,(target,width) in MEDIA.items():
         drawn=Path("apercus/%s.png"%(PREFIX+name))
-        if not drawn.exists() or drawn.stat().st_mtime<start:continue
+        if not drawn.exists() or drawn.stat().st_mtime<start or "media/"+("en/" if PREFIX else "")+target not in shown:continue
         img=Image.open(drawn).convert("RGB")
         if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
         folder=Path("docs/media/en" if PREFIX else "docs/media");folder.mkdir(exist_ok=True)

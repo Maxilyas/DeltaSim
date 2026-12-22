@@ -99,7 +99,7 @@ def build(items,spells,field,lua):
     for i,ppm,damage,spread,both,icd in [(260205,2.95,75,6,True,0),(269741,1.6,105,21,True,0),(278304,2.8,154,31,False,.1),(17780,1.8,112,0,False,.1),(5028,2,56,0,False,0)]:
         rule=dict(hears='both' if both else 'spell',kind='damage',ppm=ppm,icd=icd,magic=True,canCrit=True,min=damage-spread,max=damage+spread,spell=byid[i]['itemEffects'][0]['buffId'])
         add(i,dict(procs=[rule]),f'{damage} dégâts · {ppm:g} déclenchements/min')
-    # C3. Use the actual damage row, including when the tooltip points to another item.
+    # Use the actual damage row, including when the tooltip points to another item.
     def points(spell,kind='E_SCHOOL_DAMAGE'):
         return field(next(line for line in spells[spell].splitlines() if kind+',' in line),'BasePoints')
     def hit(i,sid,hears,tip,**opts):

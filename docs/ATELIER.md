@@ -1,6 +1,6 @@
 # L’Atelier
 
-L’Atelier répond à « et si je changeais ceci ? ». Il remplace les neuf onglets du mode Expert depuis la 0.24.0. Rien n’est équipé, acheté ni dépensé en jeu : tout se passe sur un personnage d’essai.
+L’Atelier répond à « et si je changeais ceci ? ». Rien n’est équipé, acheté ni dépensé en jeu : tout se passe sur un personnage d’essai.
 
 ![Une pièce, un emplacement, tout ce qui peut la remplacer](media/atelier-pieces.jpg)
 
@@ -22,7 +22,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 
 | Salle | Contenu |
 | --- | --- |
-| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid, mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
+| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid (mon niveau, avant 60), mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
 | Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. [Mes meilleurs talents](#mes-meilleurs-talents), spécialisations connues, races, code WoWSims |
 | Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
 | Adversaire | Six combats de départ et les lieux du moment, en images (`Emblems.lua`). Durée, niveau, armure, type ; derrière un bouton, nombre de cibles, renforts et pause. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
@@ -35,7 +35,7 @@ Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP,
 `Bench.lua` mesure des variantes de la fiche pendant les images libres. Une ligne est une fonction `apply(fiche, combat)`, comparée à la même fiche sans elle. Une ligne peut avoir sa propre référence avec `base`.
 
 1. Les lignes visibles d’abord, sur une première série courte, en gris.
-2. Au-delà de huit lignes, toute la liste reçoit une [estimation](MOTEUR.md#lestimation), avec « ≈ » : ce que disent les statistiques, puis les effets qui pourraient atteindre la tête de la liste. Elle la classe, sans jamais prendre une couleur. Les 507 armes d’un Voleur ont ainsi toutes un nombre, et une vingtaine seulement combattent.
+2. Au-delà de huit lignes, toute la liste reçoit une [estimation](MOTEUR.md#lestimation), avec « ≈ » : ce que disent les statistiques, puis les effets qui pourraient atteindre la tête de la liste. Elle la classe, sans jamais prendre une couleur. Les quelque 460 armes d’un Voleur ont ainsi toutes un nombre, et une vingtaine seulement combattent.
 3. Les lignes visibles et les mieux placées passent à davantage de combats. Le nombre prend alors sa couleur.
 4. Les autres effets sont mesurés en dernier, une fois l’écran servi.
 5. Une ligne choisie par le joueur (`wanted`) va jusqu’à 200 combats, comme un nombre définitif.
@@ -140,7 +140,7 @@ Le deuxième tour double le temps pour 0,3 % au plus. Il n’est donc pas propos
 
 ## Le lieu du combat
 
-Trente-quatre objets valent plus en forêt, dans la neige, en ville ou de nuit. « Lieu » place le combat dans une instance, à l’endroit où se trouve le personnage, ou dans des biomes choisis un par un. Solo, Donjon et Raid n’ont aucun lieu : un bonus n’est jamais compté en silence. Les règles viennent de WoWSims (`tools/areas.py`, `tests/biomes.py`).
+Cinquante-sept pièces changent de valeur en forêt, dans la neige, en ville ou de nuit : trente-quatre par leurs statistiques, vingt-trois par leur effet. « Lieu » place le combat dans une instance, à l’endroit où se trouve le personnage, ou dans des biomes choisis un par un. Solo, Donjon et Raid n’ont aucun lieu : un bonus n’est jamais compté en silence. Les règles viennent de WoWSims (`tools/areas.py`, `tests/biomes.py`).
 
 ## La tenue d’un autre joueur
 
@@ -201,4 +201,5 @@ Afficher une liste mesurée : `B.show(id, lignes)` une fois par état, `B.look(l
 - **Aucune recherche ne prouve qu’il n’existe rien de mieux.** Celle des talents donne la même réponse à 0,5 % près d’un hasard à l’autre.
 - Une spécialisation qui demande d’autres armes n’est proposée que si la tenue les porte : deux dagues pour Estropier.
 - Une tenue visée avec « En faire mon but » garde ses pièces, pas les talents trouvés avec elle.
-- Aucun essai en jeu pour l’instant.
+- **Un effet dont personne ne connaît la fréquence** vaut zéro. La salle Pièces permet de donner la sienne ([lesquels](VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés)).
+- Vues en jeu avec un Voleur, le 22 décembre 2026 : les salles Pièces, Talents et Préparation. Le reste n’est pas confirmé, surtout la lecture d’un autre joueur.

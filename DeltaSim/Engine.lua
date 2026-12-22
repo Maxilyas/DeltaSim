@@ -1,7 +1,7 @@
 -- DeltaSim engine: an event-driven combat simulation of a dual-wield Rogue against one raid boss.
--- Pure Lua 5.1 with no WoW API calls, so it runs in game and offline (tests/run.lua).
+-- Pure Lua 5.1 with no WoW API calls, so it runs in game and offline (tests/check.py).
 -- Mechanics follow WoWSims Forever (github.com/wowsims/forever, MIT): file references below point into
--- that repository. Spell numbers come from Data.lua, item effects from Items.lua; tools/wowsims writes both.
+-- that repository. Spell numbers come from Data.lua, item effects from Items.lua.
 
 DeltaSimEngine = DeltaSimEngine or {}
 local E = DeltaSimEngine

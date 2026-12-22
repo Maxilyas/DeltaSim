@@ -1,4 +1,4 @@
-"""F5 and F6 · Below level 60: item facts on the tooltip and in the window, leveling gear, suggestions,
+"""Below level 60: item facts on the tooltip and in the window, leveling gear, suggestions,
 restrictions, level changes and the step to 60.
 
 Each session is a new Lua machine. Add --zip <archive> to test a release. Required levels come from
@@ -745,4 +745,4 @@ if __name__=="__main__":
     import parallel
     parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","old_file","classes","suggestions","paladin","rolls")]+
         [("window",key) for key in GEAR])
-    print("F5 and F6 below level 60 OK")
+    print("Below level 60 OK")

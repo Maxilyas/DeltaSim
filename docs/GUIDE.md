@@ -6,7 +6,7 @@ DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnag
 
 ## Installer
 
-1. Ferme WoW. Si tu utilisais RogueSim, déplace son dossier hors de `Interface/AddOns`.
+1. Ferme WoW.
 2. Décompresse le ZIP dans `Interface/AddOns`. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Lance WoW, connecte ton personnage et tape **`/dsim`** hors combat.
 
@@ -206,4 +206,4 @@ Pour le Chasseur, le Paladin Vindicte et le Guerrier, **Réglages**, puis **Calc
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
-- **Un message d’erreur** : `/console scriptErrors 1`, puis envoie le texte avec la version écrite en bas de la fenêtre.
+- **Un message d’erreur, ou un conseil qui te paraît faux** : écris-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec la version écrite en bas de la fenêtre. `/console scriptErrors 1` affiche le texte des erreurs.

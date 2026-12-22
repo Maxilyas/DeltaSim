@@ -6,7 +6,7 @@ DeltaSim answers one question: **does this item improve my character?** It follo
 
 ## Install
 
-1. Close WoW. If you used RogueSim, move its folder out of `Interface/AddOns`.
+1. Close WoW.
 2. Unzip the archive into `Interface/AddOns`. Check that you have `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Start WoW, log in and type **`/dsim`** out of combat.
 
@@ -210,4 +210,4 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 - **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
 - **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
-- **An error message**: `/console scriptErrors 1`, then send the text with the version written at the bottom of the window.
+- **An error message, or advice that looks wrong to you**: write it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with the version written at the bottom of the window. `/console scriptErrors 1` shows the text of the errors.

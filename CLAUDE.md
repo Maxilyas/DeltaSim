@@ -1,12 +1,23 @@
-# DeltaSim · Relais pour Claude
+# DeltaSim · À lire en premier
 
-**La 0.24.0 remplace toutes les anciennes fenêtres par une seule, à cinq pages** : [fenêtre](docs/FENETRE.md), [objectifs et tenue idéale](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [progression](docs/PROGRESSION.md), [moteur](docs/MOTEUR.md). Claude a repris l’ensemble du projet, rendu et livraison compris. Reprendre à partir des tâches ouvertes de [ETAT.md](ETAT.md).
+Un addon pour WoW Forever, en Lua 5.1 : cette pièce améliore-t-elle mon personnage ? Claude s’occupe de tout, du code à la livraison.
 
-Avant de coder :
+**Où regarder**
 
-- Le moteur n’a qu’une source de hasard. Une série n’est jamais entamée pendant une autre : lire « D’où viennent les nombres d’une liste » dans [ATELIER.md](docs/ATELIER.md).
+- [ETAT.md](ETAT.md) : ce qui reste à faire, et ce que personne n’a encore vu en jeu. [ROADMAP.md](ROADMAP.md) : ce qui vient, et l’historique.
+- [CONTRIBUTING.md](CONTRIBUTING.md) : les règles, les pièges, la livraison. [tests/README.md](tests/README.md) : quelle suite lancer.
+- Une page par sujet : [fenêtre et verdict](docs/FENETRE.md), [objectifs et tenue idéale](docs/OBJECTIFS.md), [Atelier](docs/ATELIER.md), [progression](docs/PROGRESSION.md), [carte de niveau](docs/RAPPELS.md), [quêtes et butin](docs/QUETES.md), [classes et rôles](docs/CLASSES.md), [moteur](docs/MOTEUR.md), puis [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md) et [Mage](docs/MAGE.md).
+- La fiche et l’envoi : [CURSEFORGE.md](docs/CURSEFORGE.md), [PUBLIER.md](docs/PUBLIER.md).
+
+**Avant de coder**
+
+- Le moteur n’a qu’une source de hasard. Une série n’est jamais entamée pendant une autre : lire « D’où viennent les nombres d’une liste » dans [ATELIER.md](docs/ATELIER.md#doù-viennent-les-nombres-dune-liste).
 - Jamais plus affirmatif que le verdict, aucun DPS avant le niveau 60, rien n’est équipé ni dépensé en jeu.
 - Regarder les écrans, pas seulement les données : `tools/preview_fonts.sh`, puis `python tests/pictures.py` les dessine dans `apercus/`.
 - Hors de Windows, installer d’abord la référence avec `tools/setup_reference.sh`. Les fins de ligne passent par `tools/eol.py`.
+- Regarder les branches et les PR ouvertes : un travail est peut-être déjà en cours.
 
-Lire [le tableau et les fiches](COLLABORATION.md) pour le partage du travail. Vérifier les branches et PR existantes pour reprendre les travaux en cours.
+**Avant de finir**
+
+- Un document ne dit que ce qui est vrai aujourd’hui. Le corriger avec le code, puis `python tests/docs.py`.
+- Le dépôt est public : aucun nom de joueur, aucune adresse, aucun chemin d’une machine.

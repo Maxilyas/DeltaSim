@@ -107,10 +107,10 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 
 ## À mesurer en jeu
 
-- L’identifiant des sorts d’Exécution et du Tourbillon de la main gauche dans le compteur de dégâts du client. Le Bilan les range sous ces deux techniques.
+- L’identifiant des sorts d’Exécution et du Tourbillon de la main gauche dans le compteur de dégâts du client. « Mes vrais combats » les range sous ces deux techniques.
 - Les noms français des techniques nouvelles, Frappe perforante et Reckless Swings. Le nom du client passe avant celui de l’addon.
 - Ce que la référence marque elle-même comme non vérifié : les frappes d’Attaques circulaires en main gauche et le critique de celles qui viennent d’Exécution.
-- Un combat réel de trois minutes dans le Bilan, pour chaque spécialisation.
+- Un combat réel de trois minutes dans « Mes vrais combats », pour chaque spécialisation.
 
 ## Vitesse
 
@@ -141,5 +141,5 @@ Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/set
 ## Ce qui reste
 
 - Les mesures en jeu ci-dessus.
-- Le moteur du Voleur et celui du Chasseur et du Paladin gardent d’anciennes règles sur des effets rares, laissées telles quelles pour ne pas bouger leurs résultats : l’amélioration dès l’instant du coup, la blessure d’une arme sans les talents d’arme, le saignement qui ne rate jamais et garde son rythme, la blessure critique qui ne double pas Don d’Arthas, les blessures sans leurs dégâts doublés sous 25 % de vie, les huiles calculées avec trop peu de niveaux, et pour le Voleur le raté des sorts qui dépend de l’arme. Dans la table commune, Barman Shanker fait deux fois plus de dégâts de dos, Demonfork et Farraki Kris ne font pas de critique, Scented Runewood Brooch ne vise que les Furbolgs.
+- Donner ces règles au Voleur, au Chasseur et au Paladin, qui en gardent d’anciennes sur des effets rares ([la liste](VOLEUR-CHASSEUR-PALADIN.md#limites)).
 - La rage des dégâts subis, si le Guerrier Protection reçoit un jour son combat.

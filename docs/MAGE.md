@@ -109,9 +109,5 @@ Et, propre à DeltaSim : la distance de départ (20 mètres), le temps de réact
 
 ## Ce qui reste à faire
 
-- [x] Références, statistiques, moteur, écarts, changements d’équipement, plusieurs cibles.
-- [x] Pages au niveau 60, en français et en anglais, habitudes, recherches, ordre des bijoux.
-- [x] `tests/mage.py`, le Mage dans les comparaisons, dans `engine`, `classes` et `suites.py`.
-- [x] Preuve que Voleur, Chasseur et Paladin rendent les mêmes nombres.
-- [ ] `tools/casters.py` n’a jamais tourné : `Casters.lua` est écrit à la main dans la même forme, et `tests/mage.py` compare ses nombres aux lignes de WoWSims. Avant de changer de révision, le finir ou corriger `Casters.lua` là où le test le dit.
-- [ ] Voir la fenêtre dans le vrai client : noms des techniques, rangs des livres, icônes.
+- `tools/casters.py` n’a jamais tourné : `Casters.lua` est écrit à la main dans la même forme, et `tests/mage.py` compare ses nombres aux lignes de WoWSims. Avant de changer de révision, le finir ou corriger `Casters.lua` là où le test le dit.
+- Voir la fenêtre dans le vrai client : noms des techniques, rangs des livres, icônes.

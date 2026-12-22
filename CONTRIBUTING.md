@@ -1,61 +1,81 @@
-# Développer et livrer DeltaSim
+# Contribuer à DeltaSim
 
-Le [dépôt DeltaSim](https://github.com/Maxilyas/DeltaSim) contient les sources de l’addon, les données générées, les références de simulation, les tests et la documentation. Une seule copie de travail par machine suffit. Le dossier `Interface/AddOns/DeltaSim` reçoit le résultat testé.
+Un avis de joueur vaut autant qu’une ligne de code. Tout passe par les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
-Pour travailler à plusieurs, consulter [les tâches de Claude et Codex](COLLABORATION.md) et le modèle de passation en fin de page.
+## Signaler un défaut
 
-## Reprendre un chantier
+Écris ce que tu as fait, ce que tu attendais et ce que tu as vu, avec :
 
-1. Lire [l’état des lieux](ETAT.md) et les dernières entrées du [journal](ROADMAP.md). Vérifier sur GitHub si une branche traite déjà le sujet.
-2. Examiner `git status -sb`. En présence de changements locaux, les mettre à l’abri sur leur branche avant de changer de contexte.
-3. Partir de la dernière version de `main`.
+- la version, en bas de la fenêtre, ta classe, ton niveau et la langue du jeu ;
+- le message d’erreur : tape `/console scriptErrors 1`, puis recommence ;
+- pour un calcul trop long, la ligne que donne `/dsim perf` ;
+- une capture, sans le nom d’un autre joueur.
 
-```sh
-git switch main
-git pull --ff-only origin main
-git switch -c codex/sujet
-```
+**Un conseil te paraît mauvais pour ta classe ?** Dis quelle pièce, à quel niveau, et pourquoi. C’est ce qui aide le plus. Les choix d’un joueur de la classe peuvent devenir un contrôle (`tests/experts.py`).
 
-Si le projet est absent de la machine, commencer une seule fois par `git clone https://github.com/Maxilyas/DeltaSim.git`, puis `cd DeltaSim`. Pour travailler à plusieurs, réserver une branche à chaque tâche et ouvrir une demande de fusion. Signaler le problème reproduit, le test ajouté et l’effet mesuré sur les profils concernés. Reprendre les derniers changements de `main` avant la validation finale.
+## Ce que contient le dépôt
 
-## Préparer le ZIP depuis le dépôt
+| Dossier | Contenu |
+| --- | --- |
+| `DeltaSim/` | L’addon, tel que le jeu le charge |
+| `docs/` | Le guide, et une page par sujet pour qui veut modifier l’addon |
+| `tests/` | Les contrôles, le client simulé et les combats enregistrés de WoWSims ([lequel fait quoi](tests/README.md)) |
+| `tools/` | Ce qui écrit les données de l’addon, l’archive et les rapports |
 
-Depuis la racine, avec Python 3 récent (testé sous Windows avec Python 3.14), installer les dépendances dans un environnement virtuel. Puis lancer la validation.
+[ETAT.md](ETAT.md) dit ce qui reste à faire, [ROADMAP.md](ROADMAP.md) ce qui vient.
 
-```sh
-python -m pip install lupa Pillow
-python tools/refresh.py release
-```
+## Préparer sa machine
 
-Cette commande fonctionne à partir des références déjà versionnées. Elle rejoue les simulations Lua, recalcule les comparaisons d’objets et les rapports, contrôle le contenu du ZIP et teste l’interface avec un client simulé. Les rendus graphiques utilisent les polices Segoe UI si elles sont disponibles.
-
-- **DeltaSim.zip** est la copie à installer. Sa mise à jour intervient après les contrôles.
-- **DeltaSim-x.y.z.zip** contient les mêmes octets. L’installateur utilise ce nom versionné pour identifier chaque version. Conserver la version précédente pour le retour arrière.
-- Les ZIP, les dépendances locales, les aperçus et les fichiers du compte restent hors de Git. Le bouton GitHub *Download ZIP* fournit les sources du projet.
-- Pour chaque modification du code livré après une installation, incrémenter la version dans le manifeste, la clé de cache dans `Auto.lua` et le guide. Une archive déjà installée sert de référence pour détecter les modifications locales.
-
-Relire `git diff` et documenter les mesures et les limites dans `ETAT.md` et `ROADMAP.md`. Les fichiers de résultats font partie de la livraison. Après fusion, vérifier le commit de `main` utilisé pour la version et le noter avec l’empreinte SHA-256 du ZIP.
-
-## Installation et mise à jour des références
-
-Pour un premier essai, extraire le dossier `DeltaSim` du ZIP dans `Interface/AddOns` et relancer le client. Si `RogueSim` existe encore, le déplacer hors de `AddOns` avant de lancer le jeu. La sauvegarde `DeltaSimDB` démarre vide. Le [guide de test](tests/README.md) contient la liste des vérifications en jeu.
-
-Sur la machine de livraison configurée avec `.ref/forever` à la révision du catalogue, le client et l’ancienne archive, utiliser les contrôles supplémentaires ci-dessous. La variable `DELTASIM_ADDONS` permet d’indiquer le dossier `Interface/AddOns`.
+Il faut Python 3 récent et Git. Lua 5.1 vient avec `lupa`.
 
 ```sh
-python tools/refresh.py release --local
-python tools/install.py
-python tools/install.py --apply --defer-in-game
+git clone https://github.com/Maxilyas/DeltaSim.git
+cd DeltaSim
+python -m pip install lupa Pillow numpy
+python tools/suites.py dock rolls     # deux contrôles, pour voir que tout marche
 ```
 
-La première commande ajoute le contrôle des catalogues et le test de retour arrière dans un répertoire temporaire. La deuxième simule la mise à jour. La troisième applique les fichiers si WoW est fermé. Pour attendre la fermeture de cette session sous Windows, utiliser `python tools/install.py --apply --wait-for-exit`. Cette commande s’arrête après une installation ou si une autre livraison a remplacé celle qui était en attente. Le dossier de sauvegardes du personnage reste intact.
+- **La base de WoWSims** sert à une suite et aux générateurs. Elle se pose dans `.ref/forever`, à la révision de `DeltaSim/Catalog.lua` ([commandes](tests/README.md#la-référence)).
+- **Les polices des aperçus** : `bash tools/preview_fonts.sh`. Sans elles, les textes ne sont pas mesurés dans leurs boîtes.
 
-Pour intégrer une nouvelle révision de WoWSims, suivre [la procédure de mise à jour](tests/README.md). C’est ce chantier qui nécessite les sources WoWSims, Go et les générateurs. Vérifier les changements de données et de mécaniques avant de renouveler les valeurs de référence.
+## Modifier l’addon
 
-## Identité et distribution
+1. Pars de `main`, une branche par sujet. Regarde d’abord les demandes et les branches ouvertes.
+2. Reproduis le problème, puis écris le contrôle qui échoue.
+3. Corrige. Une règle de combat cite en commentaire le fichier de WoWSims qui la justifie.
+4. Rejoue les suites concernées, `python tests/docs.py` si tu as touché à un document, puis tout : `python tools/suites.py`.
+5. Regarde les écrans, pas seulement les données : `python tests/pictures.py` les dessine dans `apercus/`.
+6. Ouvre une demande de fusion. Dis ce que tu as mesuré, avant et après, et ce que tu n’as pas pu vérifier.
 
-La [fiche CurseForge](docs/CURSEFORGE.md) contient les textes, les images et les changelogs. Après une fusion sur `main`, [un travail GitHub](.github/workflows/release.yml) refait l’archive avec `tools/archive.py`, la contrôle et la publie ([PUBLIER.md](docs/PUBLIER.md)). Le dossier distribué contient le manifeste, les modules Lua, les textures et la licence. Le [guide](docs/GUIDE.md) et les rapports restent dans le dépôt.
+### Les règles
 
-Le programme d’installation local accepte un dossier absent ou une installation reconnue octet par octet. Il prépare le nouveau dossier hors de `AddOns`, conserve le précédent sous `Interface/DeltaSim-backup-…` et le rétablit si l’activation échoue. Il refuse les modifications locales et les doubles installations. Les anciennes archives versionnées servent de référence pour ce contrôle.
+- **Jamais plus affirmatif que le verdict.** Un écart dans sa marge n’est ni un oui ni un non. Aucun DPS avant le niveau 60.
+- **Rien n’est fait à la place du joueur** : ni équiper, ni acheter, ni vendre, ni lancer un jet, ni envoyer un message. `tests/scenarios.py` refuse ces fonctions.
+- **Aucun coefficient ajusté** pour faire passer un test. Une correction qui dégrade une moyenne parce qu’elle retire une compensation se garde, et s’écrit.
+- **Le moteur n’a qu’une source de hasard.** Une série n’est jamais entamée pendant une autre ([pourquoi](docs/ATELIER.md#doù-viennent-les-nombres-dune-liste)).
+- **Tout texte a sa clé** dans `Texts.lua` et dans `TextsEN.lua` ([comment](docs/FENETRE.md#deux-langues)).
+- **Un fichier généré** ne se modifie pas à la main : sa première ligne nomme l’outil qui l’écrit. `Data.lua` et `Items.lua` font exception, leur outil n’est plus là.
+- **Les fins de ligne** sont en CRLF presque partout, et Git ne les convertit pas. Passe par `tools/eol.py`, ou un éditeur qui les garde. Un `git diff --stat` qui annonce un fichier entier signale l’erreur.
+- **Lua 5.1 fait foi**, comme dans le jeu.
+- **Un nouvel appel au client** se vérifie avec `tests/client_api.py`.
 
-`python tools/branding.py` redessine le logo. `python tools/showcase.py animation gallery` redessine l’animation et les images de la fiche CurseForge, avec les fenêtres et les nombres de l’addon. Les polices viennent de `tools/preview_fonts.sh`.
+### Pièges connus
+
+- **Une moyenne qui recule n’est pas toujours une régression.** Deux erreurs se compensaient peut-être. Regarde les techniques une à une avant de juger un total.
+- **À court de mana**, une rotation bascule pour quelques points. Mesure cette sensibilité avant de conclure ([exemple](docs/VOLEUR-CHASSEUR-PALADIN.md#règles-à-ne-pas-reperdre)).
+- **Un fichier `*_results.json` plus ancien que le moteur** fausse le rapport : refais-le avec `--save`.
+- **Un sort qui ne fait pas de dégâts lui-même**, comme un piège, n’a pas de nombre de lancers dans les références. Compte-les avec `TRACE_SEEDS`.
+- **Ne change ni de branche ni de fichier pendant qu’une mesure tourne** : elle chargerait un autre état. Essaie ton idée dans une copie du dossier.
+
+## Livrer une version
+
+1. Le numéro change ensemble dans `DeltaSim/DeltaSim.toc`, `A.build` (`DeltaSim/Auto.lua`), le [README](README.md), les deux guides et [ETAT.md](ETAT.md). L’addon oublie alors les comparaisons gardées en mémoire.
+2. Une entrée dans [l’historique](ROADMAP.md#historique), en français, et un changelog dans [CURSEFORGE.md](docs/CURSEFORGE.md), en anglais.
+3. `python tools/refresh.py release` rejoue les combats enregistrés, refait [VALIDATION.md](VALIDATION.md), [EFFETS.csv](EFFETS.csv) et le tableau d’[ETAT.md](ETAT.md), construit l’archive et joue toutes les suites dessus. Il lui faut `.ref/forever`. S’il demande `tools/proof.py`, c’est que l’écart montré par le « ? » a changé : lance-le, puis recommence. `python tools/package.py --report` ne refait que les rapports.
+4. Après la fusion sur `main`, [GitHub](.github/workflows/release.yml) refait l’archive, la contrôle et la publie ([marche à suivre](docs/PUBLIER.md)).
+
+Une version publiée ne change plus. Une correction prend un nouveau numéro.
+
+**Essayer l’archive dans son propre jeu.** `python tools/refresh.py release --local`, puis `python tools/install.py` montre ce qui changerait, et `python tools/install.py --apply` l’installe, jeu fermé (`--wait-for-exit` attend sa fermeture, sous Windows). `DELTASIM_ADDONS` donne le chemin du dossier `Interface/AddOns`. L’ancienne version est gardée à côté, et revient si l’installation échoue. L’installateur la compare d’abord à son archive, qu’il faut garder à la racine du dépôt : il refuse un dossier modifié à la main. Il ne touche jamais aux sauvegardes.
+
+**Les images.** `python tools/branding.py` redessine le logo, `python tools/showcase.py animation gallery` l’animation et les images de la fiche.

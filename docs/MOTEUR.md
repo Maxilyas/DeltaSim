@@ -1,6 +1,6 @@
 # Le moteur de combat
 
-Ce document décrit ce qui a changé dans le moteur, comment chaque point a été vérifié, et ce qui reste incertain. Les mesures se refont avec `tests/engine.py`.
+Comment un combat est joué et mesuré, pourquoi, et ce qui reste incertain. Ici, « avant » veut dire avant la 0.24.0, dont ce moteur date. Les mesures se refont avec `tests/engine.py`.
 
 En bref : deux tenues comparées partagent maintenant leur chance, un combat coûte moins de temps et presque aucune mémoire, et la marge affichée tient même si le nombre est relu plusieurs fois.
 
@@ -121,7 +121,17 @@ Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparava
 | Chasseur hybride, 45 s / 180 s | 2,24 / 3,40 | 1,34 / 0,68 | 0,87 / 0,25 |
 | Paladin, 45 s / 180 s | 1,54 / 2,68 | 0,90 / 1,79 | 0,61 / 1,16 |
 
+**Deux emplacements possibles.** Un bijou qui change les tirages, comme Hand of Justice, donne une marge de 12 à 15 DPS sur 60 combats : la meilleure des deux réponses peut désigner le mauvais emplacement. DeltaSim compare donc aussi les deux emplacements entre eux. Tant que leur écart reste dans leurs deux marges réunies, la série se prolonge, comme ci-dessus.
+
 L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces huit cas, la première ligne d’une liste est flattée de 1,5 DPS en moyenne et de 4,3 au plus, contre 3,8 et 6,6 avant. La pièce choisie perd 0,5 DPS sur la meilleure, contre 1,3.
+
+## Deux bijoux à activer
+
+Deux bijoux d’une même famille ne s’activent pas ensemble : le premier bloque l’autre pendant 10 à 30 secondes. WoWSims active d’abord celui de l’emplacement 1. Un joueur active d’abord le plus utile, et l’emplacement n’a alors aucune importance. DeltaSim s’écarte ici volontairement de sa référence.
+
+`tools/use_order.py` mesure ce que perd chaque bijou quand son premier usage attend 20 secondes, avec les mêmes combats des deux côtés, sur les profils pré-raid de la classe. Le plus pénalisé passe en premier. Certains gagnent au contraire à attendre, surtout chez le Paladin : ils passent en dernier. Une valeur n’est retenue que si elle dépasse deux fois sa marge et si aucun profil ne la contredit. Les valeurs sont dans `DeltaSim/UseOrder.lua`, de 0,3 à 5,2 DPS, et les mesures dans [`tests/use_order.json`](../tests/use_order.json).
+
+Un seul bijou à activer, ou deux recharges séparées : rien ne change. C’est le cas des profils comparés à WoWSims, sauf ceux du Mage : sa comparaison suit donc l’ordre des emplacements. `python tests/use_order.py` contrôle l’ordre.
 
 ## L’estimation
 
@@ -175,7 +185,7 @@ Pour le même Voleur, de la page ouverte à froid jusqu’à la fin :
 
 - **Il revient tout de suite.** Les quatre derniers nombres sont gardés d’une session à l’autre, chacun avec son profil et son combat. Un autre profil n’en reçoit aucun. Une nouvelle version les oublie.
 - **Il arrive par étapes** : 12, 24, 60, puis 200 combats. Les 60 premiers passent avant les sacs et les Objectifs.
-- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher de meilleures pièces » le coupe.
+- **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher où trouver mieux » le coupe.
 - **Le total de la fenêtre repart de ces combats** et rend les siens. Les huit derniers totaux finis ont leur propre mémoire : les recherches ne les chassent plus, et changer de page ne relance rien.
 
 - **Puis ce que le personnage peut faire sans nouvelle pièce** (`Tips.lua`), en tout dernier : les quatre paires de poisons face à celle qui est vraiment sur les lames, et les deux armes échangées. Un premier regard en 24 combats, puis 60 et 200 pour la meilleure de chaque question, tant qu’elle peut être un gain. Les deux côtés partagent leur hasard. Rien n’est dit avant que le gain dépasse sa marge. Les réponses sont gardées avec le total. Les poisons d’une fiche restent ceux d’un raid préparé : seul ce conseil lit ceux du jeu, et il se tait quand il n’y en a aucun.
@@ -197,7 +207,7 @@ Un total que personne n’a demandé par un clic laisse passer les autres dès s
 | Chasseur, plusieurs cibles | 25 | 0,76 % | 0,80 % |
 | Paladin, plusieurs cibles | 10 | 0,25 % | 0,30 % |
 
-Le Guerrier est venu ensuite, avec le même moteur de tirages : [ses règles et ses écarts](GUERRIER.md).
+Les règles de ces trois classes et leurs plus grands écarts ont [leur page](VOLEUR-CHASSEUR-PALADIN.md). Le Guerrier est venu ensuite, avec le même moteur de tirages : [ses règles et ses écarts](GUERRIER.md).
 
 Le Paladin paraît moins bon. C’est le tirage : trois autres graines donnent 0,40, 0,36 et 0,32 %, et le bruit seul produit environ 0,37 % sur ces 13 cas. La valeur enregistrée reste celle de la graine prévue, sans la choisir. Elle reste sous l’objectif de travail de 0,50 %, de peu.
 

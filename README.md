@@ -29,7 +29,7 @@ DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta 
 
 ### Premier essai
 
-1. Ferme WoW. Si tu utilisais RogueSim, déplace son dossier hors de `Interface/AddOns`.
+1. Ferme WoW.
 2. Prends **DeltaSim-0.27.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Connecte ton personnage et tape **`/dsim`** hors combat. Cinq étapes te font visiter.
 
@@ -42,4 +42,4 @@ DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta 
 
 Tes réglages sont conservés d’une version à l’autre.
 
-<sub>Modèles adaptés de <a href="https://github.com/wowsims/forever">WoWSims Forever</a> · <a href="docs/MOTEUR.md">Moteur</a> · <a href="docs/CLASSES.md">Classes</a> · <a href="docs/C3.md">Effets encore partiels</a> · <a href="ROADMAP.md">Journal</a></sub>
+<sub>Modèles adaptés de <a href="https://github.com/wowsims/forever">WoWSims Forever</a> · <a href="docs/MOTEUR.md">Moteur</a> · <a href="docs/CLASSES.md">Classes</a> · <a href="docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés">Effets non comptés</a> · <a href="ETAT.md">État du projet</a> · <a href="ROADMAP.md">Feuille de route</a></sub>
