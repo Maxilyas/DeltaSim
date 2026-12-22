@@ -388,7 +388,7 @@ local function drawBars(ui,x,y,m)
  for j,b in ipairs(m.bars) do
   local at=y+30+(j-1)*ROW
   local n=letters(b.name)
-  N.text(ui,x,at,192,ROW,S.shorten(b.name,26),b.others and N.dim or N.ink,n>22 and 12 or n>19 and 13 or 14)
+  N.text(ui,x,at,192,ROW,S.shorten(b.name,27),b.others and N.dim or N.ink,n>22 and 12 or n>19 and 13 or 14)
   N.nine(ui,"skin4","bar",x+196,at+7,172,17,{4,4},1)
   N.fill(ui,x+197,at+8,170*b.value/top,15,gold)
   N.text(ui,x+LEFT-48,at,48,ROW,b.text,N.ink,15,"RIGHT")
