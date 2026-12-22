@@ -369,14 +369,18 @@ STATES='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F=S.fight
 -- Nothing calculated: the page starts the chosen fight itself, once. A player who stops it is obeyed.
+-- A small budget: the first estimate must not come before the button is pressed.
+local budget=DeltaSimDB.budget;DeltaSimDB.budget=.2
+local function started() frames(3);assert(S.busy);S.Draw() end
 S.newSeed();F.open();S.Draw()
-assert(not S.busy);frames(2);assert(S.busy)
+assert(not S.busy);started()
 local m=model();assert(m.contexts[3].busy and m.empty.busy and m.empty.label=="Arrêter" and not m.contexts[3].value)
 press("Arrêter");frames(30);assert(not S.busy and not S.results)
 m=model();assert(m.empty.label=="Calculer" and m.empty.run and m.contexts[3].locked=="à calculer" and #m.bars==0)
 -- Also when the calculation came from a click on another fight, or from the button.
-press("Donjon");frames(3);assert(S.busy);press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
-press("Calculer");frames(3);assert(S.busy);press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
+press("Donjon");started();press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
+press("Calculer");started();press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
+DeltaSimDB.budget=budget
 press("Raid");S.stop();S.Draw();frames(2)
 if S.busy then S.stop();S.Draw();frames(30) end;assert(not S.busy and not S.results)
 F.close();m.empty.run();assert(S.busy)

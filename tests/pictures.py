@@ -30,8 +30,11 @@ local function name(id)
  return french(id) or c and (brews[c.kind] or "Philtre").." "..ends[(id*7+math.floor(id/31))%#ends+1] or nil
 end
 -- The enchants, the techniques and the known fights, as the French client would name them.
-local marks={"Croisé","Arme flamboyante","Agilité supérieure","Force majeure","Célérité","Frappe puissante","Esquive","Vitalité","Endurance majeure","Puissance d’assaut","Adresse","Bouclier de givre","Protection","Robustesse"}
-DeltaSim.describe.enchant=function(e) return e and marks[(e.id*13)%#marks+1] or "Aucun" end
+local marks={["Crusader"]="Croisé",["Fiery Weapon"]="Arme flamboyante",["Unholy Weapon"]="Arme impie",["Lifestealing"]="Vol de vie",["Icy Chill"]="Frisson glacial",
+ ["Striking"]="Frappe",["Greater Striking"]="Frappe supérieure",["Superior Striking"]="Frappe excellente",["Agility"]="Agilité",["Greater Agility"]="Agilité supérieure",["Superior Agility"]="Agilité excellente",
+ ["Strength"]="Force",["Greater Strength"]="Force supérieure",["Superior Strength"]="Force excellente",["Greater Stats"]="Caractéristiques supérieures",["Minor Speed"]="Vitesse mineure",["Minor Haste"]="Hâte mineure"}
+local plain=DeltaSim.describe.enchant
+DeltaSim.describe.enchant=function(e) return e and marks[e.name] or plain(e) end
 local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Poison mortel",[8512]="Totem Furie-des-vents",[11337]="Poison instantané",[1329549]="Frappe d’ouverture",[11290]="Garrot",
  [1329256]="Éclaboussure de sang",[14128]="Létalité",[16513]="Poisons abominables",[14177]="Sang froid",[14113]="Poisons améliorés"}
 for name,text in pairs({["Shadow Bolt"]="Trait de l’ombre",["Hack and Slash"]="Coup en plus",["Fatal Wounds"]="Blessure fatale"}) do DeltaSim.texts["source."..name]=text end
