@@ -61,6 +61,7 @@ Dock.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
+Fight.lua
 Exchange.lua
 Workshop.lua
 RoomPieces.lua

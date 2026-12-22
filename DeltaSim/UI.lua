@@ -99,7 +99,7 @@ function RS.stop(message,completed)
  end
  runner:SetScript("OnUpdate",nil)
  if RS.results and RS.results.preview then RS.results=nil end
- RS.busy=nil; RS.progress=nil; RS.message=message;RS.comparing=nil
+ RS.busy=nil; RS.progress=nil; RS.message=message;RS.comparing=nil;RS.weighing=nil
 end
 local same
 RS.past={}
@@ -333,6 +333,8 @@ function RS.makeSeries(jobs,n,early,preview,extend)
   return runTo(n)
  end)
  return function(budget)
+  -- Counts the turns at the random stream. A background series that lost its own starts again (Fight.lua).
+  RS.turn=(RS.turn or 0)+1
   checks=0;deadline=clock()+budget
   local ok,res=coroutine.resume(co)
   return ok,res,progress
@@ -384,14 +386,14 @@ function RS.simulate(weights,quiet,automatic)
  end
  local function complete(res)
   if weights then
-   RS.weights={}
+   RS.weights={n=n}
    for i,w in ipairs(WEIGHTS) do
     local mean,margin=pairedDiff(res[1].samples,res[i+1].samples)
     RS.weights[i]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
    end
-   RS.chart=2
+   if not quiet then RS.chart=2 end
    if not RS.results then publish(res[1],b) end
-   say(string.format("Poids calculés sur %d combats par variante.",n))
+   if not automatic then say(string.format("Poids calculés sur %d combats par variante.",n)) end
   else
    publish(res[1],b,own and res[2]);RS.chart=1
    local r=RS.results
@@ -399,6 +401,7 @@ function RS.simulate(weights,quiet,automatic)
    if not automatic then say(string.format("%.1f DPS   ± %.1f à 95 %%   ·   %d combats",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
   end
  end
+ RS.weighing=weights or nil
  RS.runSeries(jobs,n,not weights and n>=60 and 20 or nil,preview,complete)
 end
 function RS.toggle()

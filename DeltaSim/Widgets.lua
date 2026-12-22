@@ -244,11 +244,13 @@ local function region(k,x,y,w,h,popup)
  v:ClearAllPoints();v:SetPoint("TOPLEFT",f,"TOPLEFT",x,-y);v:SetSize(w,h);v:Show()
  return v
 end
+-- Every bar that follows the running calculation between two drawings, with its full width.
+local live={}
 local function widget(v,popup)
  local z=region(v.k,v.x,v.y,v.w,v.h,popup)
+ live[z]=v.progressBar and (tonumber(v.progressBar) or 988) or nil
  if v.k=="fill" or v.k=="badge" or v.k=="edge" then
   z:SetColorTexture(rgb(v.color))
-  if v.progressBar then S.progressBar=z;S.progressWidth=tonumber(v.progressBar) end
  elseif skins[v.k] then
   z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "native")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
   z:SetTexCoord(v.crop[1],v.crop[2],v.crop[3],v.crop[4])
@@ -293,11 +295,11 @@ local function widget(v,popup)
  end
 end
 function S.updateProgress(p)
- if S.progressBar then S.progressBar:SetWidth(math.max(1,(S.progressWidth or 988)*p)) end
+ for bar,width in pairs(live) do bar:SetWidth(math.max(1,width*p)) end
  if S.progressText then S.progressText:SetText(string.format(S.comparing and "Comparaison    %d %%" or "Calcul en cours    %d %%",math.floor(p*100))) end
 end
 local function paint(recovering)
- S.progressText=nil;S.progressBar=nil;S.progressWidth=nil;counts={}
+ S.progressText=nil;live={};counts={}
  local commands=S.layout(recovering)
  -- The page is known now. Hanging on the character window, or letting go of it, changes what it shows.
  if S.dock.follow() then commands=S.layout(recovering) end

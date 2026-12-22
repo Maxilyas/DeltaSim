@@ -1,0 +1,542 @@
+"""The page "Combat": model, private worker and drawing, for the three classes. Add --zip <archive>.
+
+The page is composed inside the main window of the mock client, at the size the contract gives it.
+Every simulated fight goes through a guard that fails when two calculations share the random stream,
+or when the worker of the page runs while it must not."""
+import re,sys
+import display,progression,ui
+
+HOST='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F,N=S.fight,S.native
+DeltaSimDB.iterations=60
+-- The main window of the mock client shows the page alone, where the contract puts it.
+function page(ui)
+ local m=F.model()
+ N.window(ui,16,16,816,640,m.title,m.sub)
+ F.draw(ui,34,84,780,508,m)
+end
+if S.essentialModel then S.essentialView=function(ui) page(ui) end end
+function model() S.Draw();assert(not S.lastDrawError and not F.lastError,S.lastDrawError or F.lastError);return F.model() end
+function tile(key) for _,t in ipairs(F.model().contexts) do if t.key==key then return t end end end
+function frames(n) for i=1,n do advance() end end
+-- Fights of the page are recognized by the profile they run: none of the others uses it.
+mine,private,running=0,{},nil
+local prepare,run=DeltaSimEngine.Prepare,DeltaSimEngine.RunIteration
+local series=S.makeSeries
+function S.makeSeries(jobs,n,...)
+ local own=debug.getinfo(2,"S").source:find("Fight.lua",1,true)
+ for _,p in ipairs(jobs) do p.fromPage=own and true or nil end
+ local advanceSeries=series(jobs,n,...)
+ for _,p in ipairs(jobs) do p.fromPage=nil end
+ return advanceSeries
+end
+function DeltaSimEngine.Prepare(p,...) local c=prepare(p,...);private[c]=p.fromPage;return c end
+function DeltaSimEngine.RunIteration(c)
+ local me={mine=private[c]}
+ if private[c] then
+  mine=mine+1
+  assert(opened and not mockCombat,"the page is closed or the player fights")
+  assert(not S.busy and not S.planner.running and S.auto.idle(),"another calculation is working")
+ end
+ running=me
+ local r=run(c)
+ -- Another fight started before this one ended: both drew from the same stream.
+ assert(running==me,"two calculations share the random stream")
+ me.done=true
+ return r
+end
+local open,close=F.open,F.close
+function F.open() opened=true;open() end
+function F.close() opened=nil;close() end
+'''
+def session(token="ROGUE",ep=False,fight="raid",bags=False):
+    """A level 60 character in one of the named fights. Its bags are empty unless the test needs them."""
+    vm=display.session(token)
+    vm.globals().useEP=ep
+    login=display.ROGUE_LOGIN if token=="ROGUE" else display.CLASS_LOGIN
+    vm.execute(login if bags else re.sub(r"mockBags\[0\]=\{.*\}","mockBags[0]={}",login))
+    vm.execute(HOST,name="host")
+    vm.execute('SlashCmdList.DELTASIM("essentiel");DeltaSimDB.customContext=nil')
+    if not ep:
+        # A named fight without the player's own settings kept aside.
+        vm.execute('DeltaSim.context.write(DeltaSimDB,"%s");DeltaSim.changed();DeltaSim.simulate(false,true,true)'%fight)
+    vm.execute("mockDrain(400000)")
+    return vm
+
+def bind(vm):
+    g=vm.globals();ui.l,ui.g,ui.s=vm,g,g.DeltaSim
+
+def picture(vm,name=None):
+    """Everything stays inside the rectangle of the page, no two click regions overlap, no text is cut."""
+    bind(vm)
+    cmds=list(vm.execute("return DeltaSim.compose(page)").values())
+    hits=[]
+    for c in list(vm.execute("return DeltaSim.compose(function(ui) DeltaSim.fight.draw(ui,34,84,780,508,DeltaSim.fight.model()) end)").values()):
+        assert c.x>=34-.01 and c.y>=84-.01 and c.x+c.w<=814.01 and c.y+c.h<=592.01,(name,c.k,c.text,c.x,c.y,c.w,c.h)
+        if c.k=="hit":
+            assert c.tip,(name,c.x,c.y)
+            for o in hits:assert c.x>=o.x+o.w-.01 or o.x>=c.x+c.w-.01 or c.y>=o.y+o.h-.01 or o.y>=c.y+c.h-.01,(name,c.tip,o.tip)
+            hits.append(c)
+    if ui.FONTS:ui.draw(None,"combat-"+(name or "controle"),strict=True,commands=cmds,dims=(848,672),scale=2 if name else 1)
+    return cmds
+
+def text_of(vm):
+    """Every text of the page, tooltips included."""
+    return vm.execute('''
+local out={}
+for _,c in ipairs(DeltaSim.compose(page)) do out[#out+1]=c.text;out[#out+1]=c.tip;out[#out+1]=c.nativeTip end
+return table.concat(out,"\\n")''')
+
+NUMBERS='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F,X=S.fight,S.context
+-- Reading the page starts nothing and writes nothing.
+local db,calls=serialize(DeltaSimDB),engineCalls
+for i=1,5 do F.model();S.compose(page) end
+assert(mockDrain(50)==1 and engineCalls==calls and serialize(DeltaSimDB)==db)
+local m=model()
+assert(m.title=="Ton combat" and m.sub=="Un boss de niveau 63, pendant 3 min" and not m.blocked and #m.rules==4)
+assert(#m.contexts==3 and m.contexts[3].on and not m.contexts[1].on)
+m.contexts[3].run();assert(not S.busy and S.results and serialize(DeltaSimDB)==db,"the chosen fight is not started again")
+for j,q in ipairs({{"Solo","Un monstre de ton niveau","15 s"},{"Donjon","Un boss de niveau 62","45 s"},{"Raid","Un boss de niveau 63","3 min"}}) do
+ local t=m.contexts[j];assert(t.label==q[1] and t.lines[1]==q[2] and t.lines[2]==q[3],t.label)
+end
+-- The chosen fight reads the common result. The others wait for the page to be open.
+assert(m.contexts[3].value==S.results.dps and m.total==S.results.dps and not m.contexts[1].value and not m.contexts[2].value)
+assert(m.contexts[1].tip:find("arrive tout seul",1,true) and mine==0)
+-- Sources: sorted, eight lines at most, the sum is the total and so is the sum of the whole numbers.
+local function sources(m)
+ local sum,shown,last=0,0,math.huge
+ assert(#m.bars>0 and #m.bars<=8,#m.bars)
+ for j,b in ipairs(m.bars) do
+  sum=sum+b.value;shown=shown+b.shown
+  assert(math.abs(b.value-b.shown)<1+1e-9 and b.text==(b.shown==0 and "< 1" or tostring(b.shown):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")),b.name)
+  assert(b.others and j==8 or not b.others and b.value<=last,b.name);last=b.value
+  assert(b.tip:find("^"..b.name:gsub("%p","%%%0")))
+ end
+ assert(math.abs(sum-m.total)<1e-6 and shown==math.floor(m.total+.5),sum.." "..shown.." "..m.total)
+ -- "Autres" would hide a wrong share: each source keeps its part of the damage, whatever the length of the fights.
+ local all=0;for _,v in pairs(S.results.abilities) do all=all+v.dps end
+ for _,b in ipairs(m.bars) do if not b.others then assert(math.abs(b.value/m.total-S.results.abilities[b.key].dps/all)<1e-12,b.name) end end
+end
+sources(m)
+local count=0;for _,v in pairs(S.results.abilities) do if v.dps>0 then count=count+1 end end
+assert(count<=8 and #m.bars==count or m.bars[8].name=="Autres")
+assert(m.bars[1].tip:find("utilisation",1,true) or m.bars[1].tip:find("coup",1,true))
+-- The page opens: its worker fills the other fights and goes to sleep.
+F.open();mockDrain(400000)
+assert(mine==120 and mockDrain(50)==1 and serialize(DeltaSimDB)==db and S.results.dps==m.total)
+m=model()
+local found={}
+for _,t in ipairs(m.contexts) do
+ assert(t.value and t.margin>0 and t.n==60 and not t.busy and t.tip:find("60 combats simulés",1,true) and t.tip:find("± ",1,true),t.label)
+ found[t.key]={t.value,t.margin}
+end
+assert(m.contexts[3].tip:find("Tous les conseils",1,true) and m.contexts[1].tip:find("Clique pour choisir",1,true))
+-- A click gives the same number, to the last bit, even once every memory of it is gone.
+for _,key in ipairs({"solo","dungeon","raid"}) do
+ local seed=S.seed
+ F.close();S.newSeed();S.seed=seed
+ if X.current().key==key then S.simulate(false,true,true) else press(tile(key).label) end
+ mockDrain(400000)
+ assert(X.current().key==key and S.results.iterations==60 and S.seed==seed)
+ assert(S.results.dps==found[key][1],key..": "..S.results.dps.." vs "..found[key][1])
+ assert(1.96*S.results.stdev/math.sqrt(60)==found[key][2])
+ m=model();sources(m);assert(tile(key).on and m.total==found[key][1] and tile(key).value==found[key][1])
+end
+-- Talents, equipment or preparation: the numbers of the old sheet leave at once, and come back with it.
+F.open();mockDrain(400000)
+local before=mine
+M.toggleBuff(S.sheet,"greaterBlessingOfKings");S.changed()
+m=F.model();for _,t in ipairs(m.contexts) do assert(not t.value,t.label) end
+S.Draw();mockDrain(400000)
+m=model();for _,t in ipairs(m.contexts) do assert(t.value and t.value~=found[t.key][1],t.label) end
+assert(mine==before+120)
+M.toggleBuff(S.sheet,"greaterBlessingOfKings");S.changed()
+for _,t in ipairs(F.model().contexts) do assert(t.value==found[t.key][1],t.label) end
+S.Draw();mockDrain(400000);assert(mine==before+120)
+-- More fights asked: every number is measured again, the chosen one too.
+DeltaSimDB.iterations=80;S.Draw();mockDrain(400000)
+for _,t in ipairs(model().contexts) do assert(t.n==80 and t.value~=found[t.key][1],t.label) end
+DeltaSimDB.iterations=60
+'''
+def numbers(token):
+    vm=session(token)
+    vm.execute(NUMBERS)
+    picture(vm)
+    # The player's own fight takes a fourth tile, with its number too.
+    vm.execute('''
+local S,M=DeltaSim,DeltaSimProfiles
+local F,X,d=S.fight,S.context,DeltaSimDB
+d.duration,d.durationVariation=95,7;d.target.count=3;d.target.pauseLen=10;d.target.pauseAt=20;d.target.armor=4100
+S.encounter.normalize(d);S.changed();S.Draw();mockDrain(400000)
+local m=model()
+assert(#m.contexts==4 and m.contexts[4].label=="Perso" and m.contexts[4].on and m.contexts[4].value==S.results.dps)
+assert(m.sub=="3 cibles de niveau 63, pendant 1 min 35 s" and m.note:find("3 cibles",1,true) and m.note:find("pause de 10 s",1,true),m.note)
+local own=m.contexts[4].value
+press("Donjon");mockDrain(400000)
+m=model();assert(m.contexts[2].on and m.contexts[4].value==own and not m.contexts[4].on and d.target.armor==DeltaSimCreatures[62].armor)
+assert(m.contexts[4].lines[1]=="3 cibles de niveau 63" and m.contexts[4].tip:find("4 100 d’armure",1,true))
+press("Perso");mockDrain(400000)
+assert(X.current().key=="custom" and d.target.armor==4100 and d.target.count==3 and S.results.dps==own)
+''')
+    picture(vm)
+    print(token,": reading starts nothing, same numbers to the last bit after a click, sums, own fight, changes OK")
+
+# A second machine that never opened the page, in each fight, with the same seed.
+def twin(token):
+    values={}
+    vm=session(token)
+    vm.execute("DeltaSim.fight.open();mockDrain(400000)")
+    for key in ("solo","dungeon","raid"):values[key]=vm.eval("tile('%s').value"%key)
+    seed=vm.eval("DeltaSim.seed")
+    for key in ("solo","dungeon"):
+        other=session(token,fight=key)
+        assert other.eval("mine")==0 and other.eval("DeltaSim.seed")==seed
+        assert other.eval("DeltaSim.results.dps")==values[key],(token,key,other.eval("DeltaSim.results.dps"),values[key])
+    print(token,": numbers of the page equal to another client that switched to each fight OK")
+
+GIVING_WAY='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F,A,P,L=S.fight,S.auto,S.planner,S.loot
+local function done() for _,t in ipairs(F.model().contexts) do if not t.value then return false end end return true end
+-- Every number has to be measured again, and the worker of the page is cut in the middle of a fight.
+local function again() S.newSeed();S.Draw() end
+local function inside()
+ local before=mine
+ for i=1,60000 do advance();if mine>before and running.mine and not running.done then break end end
+ assert(mine>before and running.mine and not running.done and not done(),"the worker never started")
+end
+local function stopped(n) local at=mine;frames(n or 200);assert(mine==at,"still running") end
+local function finish() mockDrain(400000);assert(done() and not F.lastError,F.lastError) end
+DeltaSimDB.budget=3
+F.open();inside()
+-- The player fights: nothing runs, even while the window is still on screen. Then the work starts again.
+mockCombat=true;stopped();assert(S.frame:IsShown());mockEvent("PLAYER_REGEN_DISABLED");stopped()
+mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");S.open();finish()
+-- The page is left, then shown again.
+again();inside();F.close();stopped()
+F.open();finish()
+-- The window is hidden without leaving the page. Nothing runs behind it, not even after a fight.
+again();inside();S.frame:Hide();stopped()
+S.changed();mockEvent("PLAYER_REGEN_ENABLED");stopped();assert(not S.busy and not S.results)
+S.open();finish()
+-- A series that starts and ends between two frames leaves nothing running, but it drew numbers.
+again();inside()
+local ok,short=S.makeSeries({S.profile()},2)(1e9)
+assert(ok and short and not S.busy);finish()
+-- Another worker says that its series is cut in the middle of a fight: the page waits.
+for _,name in ipairs({"goals","bench"}) do
+ local other=S[name] or {}
+ local missing=not S[name]
+ again();inside();S[name]=other;other.holding=true;stopped();other.holding=nil
+ if missing then S[name]=nil end
+ finish()
+end
+-- A calculation asked by the player goes first and gives what it gives alone.
+S.newSeed();S.seed=4242;S.changed();S.Draw();inside()
+S.simulate(false,true,true);assert(S.busy)
+local at=mine
+while S.busy do assert(mine==at);advance() end
+finish()
+local first=S.results.dps
+S.newSeed();S.seed=4242;F.close();S.changed();S.simulate(false,true,true);mockDrain(400000);assert(S.results.dps==first)
+-- The bags give the same answers beside the page, which waits for them.
+local function compared()
+ local t={}
+ for j,item in ipairs(L.bags) do for k,row in ipairs(item.result.rows) do t[#t+1]={item.result.n,row.delta,row.margin} end end
+ return serialize(t)
+end
+L.scanBags();mockDrain(400000)
+local bags=compared()
+F.open();again();inside()
+S.newSeed();S.seed=4242;S.changed();S.Draw()
+local waited=0
+while not A.idle() do advance();waited=waited+1;assert(waited<400000) end
+assert(waited>5);finish();assert(compared()==bags)
+-- A hovered item, a comparison and the upgrade analysis.
+again();inside();GameTooltip:hover(mockItem(19120));frames(3);GameTooltip:Hide();finish()
+again();inside();L.bags[1].result=nil;L.calculate(L.bags[1],60);finish();assert(L.bags[1].result.n>=60)
+again();inside();P.open(1);assert(P.running);frames(40);P.stop();S.essential.navigate(1);S.Draw();finish()
+-- Any mix of all these, in an order that no list would give.
+local random=12345
+local function dice(n) random=(random*1103515245+12345)%2147483648;return math.floor(random/65536)%n+1 end
+local acts={
+ again,function() F.close() end,function() F.open() end,
+ function() M.toggleBuff(S.sheet,"battleShout");S.changed();S.Draw() end,
+ function() local t=F.model().contexts[dice(3)];if t.run then t.run() end;S.Draw() end,
+ function() GameTooltip:hover(L.bags[dice(#L.bags)].link) end,function() GameTooltip:Hide() end,
+ function() if S.busy then S.stop() end;S.simulate(dice(2)==1,true,true) end,
+ function() if S.busy then S.stop() end end,
+ function() mockEvent("BAG_UPDATE_DELAYED") end,
+ function() S.makeSeries({S.profile()},1)(1e9) end,
+ function() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");frames(dice(4));mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");S.open() end,
+}
+for i=1,260 do
+ local act=dice(#acts)
+ -- A foreign series never cuts another one: only the page may be in the middle of a fight.
+ if act~=11 or not S.busy and not P.running and A.idle() then acts[act]() end
+ frames(dice(6));assert(not S.lastDrawError and not F.lastError,F.lastError)
+end
+F.open();S.Draw();mockDrain(400000);S.Draw();finish()
+return mine
+'''
+def giving_way():
+    vm=session(fight="solo",bags=True)
+    n=vm.execute(GIVING_WAY)
+    print("Combat, closing, another calculation, bags, tooltip, analysis and 260 random steps: never two at once,",n,"fights of the page OK")
+
+GAINS='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F=S.fight
+F.open();mockDrain(400000)
+local m=model()
+assert(#m.weights.rows==0 and m.weights.label=="Calculer" and not m.weights.old and m.weights.tip:find("60 combats",1,true))
+-- Asked from the page: the expert tab, its chart and the chat stay as they are.
+local tab,chart,said,value=S.tab,S.chart,#printed,S.results.dps
+S.listPage=3
+press("Calculer");assert(S.busy and S.weighing)
+frames(3);m=model()
+assert(m.weights.busy and m.weights.label=="Arrêter" and m.contexts[3].value==value and not m.contexts[3].busy)
+press("Arrêter");assert(not S.busy and not S.weighing and not S.weights and model().weights.label=="Calculer")
+press("Calculer");mockDrain(400000)
+assert(S.tab==tab and S.chart==chart and S.listPage==3 and #printed==said and S.results.dps==value and #S.weights==6)
+m=model()
+local rows=m.weights.rows
+assert(#rows==4 and not m.weights.label)
+-- Best first, and nothing is claimed while the margin holds zero.
+local rank={up=1,unsure=2,zero=3,down=4}
+local last=0
+for j,row in ipairs(rows) do
+ assert(rank[row.state]>=last,row.name);last=rank[row.state]
+ if j>1 and rows[j-1].state==row.state then assert(rows[j-1].value>=row.value) end
+ local signed=row.text:find("^[+-]") and true or false
+ assert((row.state=="up")==(row.value>row.margin) and (row.state=="unsure" or row.state=="zero" or signed or row.text=="< 0,1"),row.name.." "..row.text)
+ if row.state=="unsure" or row.state=="zero" then assert(not signed and not row.text:find("%d")) end
+ assert(row.tip:find("60 combats simulés",1,true) and row.name:find("^10? "),row.name)
+end
+-- Each line is the weight of the expert tab for the amount it names.
+for _,row in ipairs(rows) do
+ local same=false
+ for _,w in ipairs(S.weights) do if math.abs(row.value-w.value*(w.unit=="%" and 1 or 10))<1e-9 then same=true end end
+ assert(same,row.name)
+end
+-- A margin is never written as zero. A flat or a noisy statistic says so, a loss keeps its sign.
+local real=S.weights
+S.weights={n=60,{name="Critique",unit="%",value=.4,margin=.001},{name="Toucher",unit="%",value=0,margin=0},{name="Expertise",unit="%",value=1.2,margin=2.8},
+ {name="Hâte",unit="%",value=-1.5,margin=.4},{name="Agilité",unit="Agi",value=.46,margin=.02},{name="Puissance d'attaque",unit="PA",value=.31,margin=.31}}
+m=model();rows=m.weights.rows
+assert(rows[1].name=="10 Agilité" and rows[1].text=="+4,6" and rows[2].text=="+0,4" and rows[3].name=="10 Puissance d’attaque" and rows[3].text=="pas mesurable" and rows[4].text=="pas mesurable")
+assert(seen("± 0,1") and not seen("± 0,0") and rows[4].tip:find("on ne peut pas dire",1,true))
+S.weights={n=60,{name="Critique",unit="%",value=.01,margin=.001},{name="Toucher",unit="%",value=0,margin=0},{name="Hâte",unit="%",value=-1.5,margin=.4}}
+m=model();rows=m.weights.rows
+assert(#rows==3 and rows[1].text=="< 0,1" and rows[2].text=="aucun effet" and rows[3].text=="-1,5" and rows[3].state=="down")
+'''
+STALE='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F=S.fight
+F.open();mockDrain(400000);press("Calculer");mockDrain(400000)
+local kept=serialize(model().weights.rows)
+-- Another fight or another sheet: the measure belongs to the old one, and says so.
+press("Donjon");mockDrain(400000)
+local m=model()
+assert(#m.weights.rows==0 and m.weights.old and m.weights.label=="Recalculer" and m.weights.text:find("a changé",1,true))
+press("Raid");mockDrain(400000);assert(serialize(model().weights.rows)==kept)
+M.toggleBuff(S.sheet,"battleShout");S.changed();assert(F.model().weights.old)
+M.toggleBuff(S.sheet,"battleShout");S.changed();assert(serialize(F.model().weights.rows)==kept)
+S.Draw();mockDrain(400000)
+DeltaSimDB.iterations=80;assert(F.model().weights.old);DeltaSimDB.iterations=60
+-- Without any result yet, one click gives the weights and the number of the fight.
+S.newSeed();F.close();S.Draw();assert(not S.results and seen("à calculer"))
+F.model().weights.run();frames(2);m=model()
+assert(S.weighing and m.empty.busy and m.empty.text:find("mesure en cours",1,true) and seen("en attente") and not seen("à calculer"))
+mockDrain(400000);m=model();assert(S.results and m.total==S.results.dps and #m.weights.rows==4)
+-- The expert way keeps its habits.
+local said=#printed
+S.display.set("expert");S.simulate(true);mockDrain(400000)
+assert(S.tab==2 and S.chart==2 and #printed>said and printed[#printed]:find("Poids calculés",1,true))
+'''
+def gains():
+    vm=session("ROGUE")
+    vm.execute(GAINS)
+    picture(vm)
+    session("ROGUE").execute(STALE)
+    print("Weights: best first, no claim inside the margin, stopped, forgotten and found again, nothing moved elsewhere OK")
+
+STATES='''
+local S,M=DeltaSim,DeltaSimProfiles
+local F=S.fight
+-- Nothing calculated: the page starts the chosen fight itself, once. A player who stops it is obeyed.
+S.newSeed();F.open();S.Draw()
+assert(not S.busy);frames(2);assert(S.busy)
+local m=model();assert(m.contexts[3].busy and m.empty.busy and m.empty.label=="Arrêter" and not m.contexts[3].value)
+press("Arrêter");frames(30);assert(not S.busy and not S.results)
+m=model();assert(m.empty.label=="Calculer" and m.empty.run and m.contexts[3].locked=="à calculer" and #m.bars==0)
+-- Also when the calculation came from a click on another fight, or from the button.
+press("Donjon");frames(3);assert(S.busy);press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
+press("Calculer");frames(3);assert(S.busy);press("Arrêter");S.Draw();frames(30);assert(not S.busy and not S.results)
+press("Raid");S.stop();S.Draw();frames(2)
+if S.busy then S.stop();S.Draw();frames(30) end;assert(not S.busy and not S.results)
+F.close();m.empty.run();assert(S.busy)
+-- An estimate is said to be one, with the fights behind it.
+while S.busy and not S.results do advance() end
+m=model()
+assert(S.results.preview and m.rough and m.contexts[3].rough and m.contexts[3].busy and m.contexts[3].tip:find("Estimation sur 20 combats",1,true))
+assert(seen("estimation") and m.bars[1].tip:find("20 combats",1,true))
+mockDrain(400000);m=model();assert(not m.rough and not seen("estimation") and m.contexts[3].n==60)
+-- The bars of a calculation move between two drawings.
+local set=getmetatable(S.frame).__index
+local old,widths=set.SetWidth,{}
+set.SetWidth=function(self,w) widths[#widths+1]=w end
+S.newSeed();S.simulate(false,true,true);S.Draw();S.updateProgress(.5)
+assert(#widths==1 and widths[1]==(140-2)*.5,#widths);S.stop();S.Draw();widths={};S.updateProgress(.5);assert(#widths==0)
+set.SetWidth=old
+-- Notes: true for the fight and the preparation.
+local function note(key) S.context.write(DeltaSimDB,key);S.changed();return F.model().note end
+assert(note("raid")=="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter.")
+assert(note("solo")=="En solo, prends le chiffre comme un ordre d’idée : le calcul te place dans le dos d’un seul monstre immobile. Tes améliorations de groupe et les affaiblissements de raid comptent aussi.")
+S.sheet.buffs={};assert(note("solo"):find("immobile. Les affaiblissements de raid comptent aussi.",1,true))
+for _,k in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do DeltaSimDB.target[k]=nil end
+assert(note("solo"):find("monstre immobile.$"))
+-- The four rules lead to their expert tabs, and the way back leads here.
+for _,q in ipairs({{"Cible",5},{"Améliorations",4},{"Talents",3},{"Fiches sauvées",6}}) do
+ S.display.leave();S.Draw();press(q[1]);assert(S.tab==q[2] and S.display.visiting() and seen("Préparation"),q[1])
+end
+'''
+def states():
+    vm=session("ROGUE")
+    vm.execute(STATES)
+    # Every note and the longest boss name, at both widths of the tiles.
+    vm=session("HUNTER")
+    for change in ('X.write(d,"raid")','X.write(d,"solo")','S.sheet.buffs={};d.target.sunder=true','S.sheet.buffs={battleShout=true};for _,k in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do d.target[k]=nil end',
+            'X.write(d,"raid");d.duration=233;d.target.boss=longest','d.target.pauseLen=12;d.target.pauseAt=5','d.target.count=4','S.sheet.options.style="sv_melee"'):
+        vm.execute("""
+local S=DeltaSim
+local X,d=S.context,DeltaSimDB
+longest=nil
+for id,b in pairs(DeltaSimSources.bosses) do local old=longest and DeltaSimSources.bosses[longest][1] or "";if #b[1]>#old or #b[1]==#old and b[1]<old then longest=id end end
+%s;S.encounter.normalize(d);S.changed();assert(#S.fight.model().note>40)"""%change)
+        picture(vm)
+    # Names of the client first, the same in the expert tab, and the longest ones stay in place.
+    vm=session("HUNTER")
+    vm.execute('''
+C_Spell={GetSpellName=function(id) return ({[75]="Tir du client",[20904]="Visée du client",[19434]="Visée du client"})[id] end}
+local S=DeltaSim
+S.chart=1;S.results=S.results
+local names={}
+for _,b in ipairs(model().bars) do names[b.name]=b end
+assert(names["Tir du client"] and names["Visée du client (rang 1)"] and names["Attaques du familier"],"names")
+assert(names["Tir du client"].spell==75 and names["Tir du client"].native:find("Par combat",1,true) and not names["Tir du client"].native:find("Tir du client",1,true))
+S.display.advanced(2);S.Draw()
+local expert=0
+for _,c in ipairs(S.layout()) do if c.k=="label" and names[c.text] and c.x==484 then expert=expert+1 end end
+local own=0;for _,b in pairs(names) do if not b.others then own=own+1 end end
+assert(expert==own,expert.." names out of "..own)
+S.display.leave()
+C_Spell={GetSpellName=function(id) return "Attaque extraordinairement longue "..id end}
+''')
+    picture(vm)
+    vm.execute("C_Spell=nil")
+    text=text_of(vm)
+    for word in ("Auto Shot","Pet Attack","Aimed Shot","Serpent Sting","Arcane Shot"):assert word not in text,word
+    print("Missing, running, estimated and stopped results, live bars, notes, rules, names of the client OK")
+
+def low_level(token):
+    vm=display.session(token,first=True,level=27)
+    vm.execute(progression.SETUP)
+    vm.execute("worn=%s;mockBags[0]={mockItem(720)}"%progression.GEAR[token,27][0])
+    vm.execute(HOST.replace("DeltaSimDB.iterations=60",""),name="host")
+    vm.execute('login();SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.fight.open();S=DeltaSim;S.Draw();mockDrain(60000)')
+    vm.execute('''
+local m=model()
+assert(m.blocked and m.blocked.code=="level" and #m.blocked.text==2 and #m.rules==0 and #m.bars==0 and engineCalls==0)
+for _,t in ipairs(m.contexts) do assert(not t.value and not t.run and t.locked) end
+-- Page 1 holds the equipment, page 2 the goals.
+local asked,navigate={},S.essential.navigate
+S.essential.navigate=function(i) asked[#asked+1]=i end
+press("Comparer mes pièces");press("Où trouver mieux ?");S.essential.navigate=navigate
+assert(#asked==2 and asked[1]==1 and asked[2]==2)
+''')
+    picture(vm)
+    text=text_of(vm)
+    assert "DPS" not in text and "combats simulés," not in text and "Niveau 27 sur 60" in text,text
+    print(token,": level 27 explained in two sentences, two ways forward, no number, no fight OK")
+
+def points(token):
+    vm=session(token,ep=True)
+    vm.execute('''
+local S=DeltaSim
+local F=S.fight
+F.open();S.Draw();mockDrain(400000)
+local m=model()
+assert(m.blocked.code=="score" and m.total==S.profile().score and m.contexts[1].on and m.contexts[1].value==m.total and engineCalls==0)
+local sum,shown=0,0
+for _,b in ipairs(m.bars) do sum=sum+b.value;shown=shown+b.shown end
+assert(#m.bars<=8 and math.abs(sum-m.total)<1e-6 and shown==math.floor(m.total+.5))
+assert(#m.weights.rows==4 and m.weights.rows[1].text:find("^%+") and not m.weights.rows[1].margin and #m.rules==2)
+local best=0;for k,w in pairs(S.ep.profile().weights) do best=math.max(best,w*(S.texts["fight.score."..k] and 1 or 10)) end
+assert(m.weights.rows[1].value==best)
+local name=m.contexts[2].label
+press(name);assert(S.ep.profile().name==name and model().contexts[2].on and model().contexts[2].value==S.profile().score)
+press("Voir tous les poids");assert(S.tab==2 and S.display.visiting());S.display.leave();S.Draw()
+''')
+    picture(vm)
+    text=text_of(vm)
+    assert "DPS" not in text and "±" not in text and "combats simulés" not in text,text
+    vm.execute('press("Simuler un combat");assert(not DeltaSim.ep and DeltaSim.busy);mockDrain(400000);assert(model().total==DeltaSim.results.dps and not model().blocked)')
+    print(token,": points add up to the score, weights of the profile, no DPS written, way back to the fights OK")
+
+def incomplete():
+    vm=session("ROGUE")
+    vm.execute('''
+local S=DeltaSim
+local F=S.fight
+local calls=engineCalls
+local talents=S.sheet.talents
+S.sheet.talents={};S.sheet.needsTalents=true;S.changed();F.open();S.Draw();frames(20)
+local m=model()
+assert(m.blocked.code=="sheet" and m.blocked.text[1]==S.profile().error and m.blocked.actions[1].label=="Choisir mes talents" and #m.rules==4)
+for _,t in ipairs(m.contexts) do assert(not t.value and not t.busy and t.tip:find(m.blocked.text[1],1,true)) end
+press("Donjon");assert(S.context.current().key=="dungeon" and not S.busy)
+''')
+    picture(vm)
+    vm.execute('''
+local S,M=DeltaSim,DeltaSimProfiles
+press("Choisir mes talents");assert(S.tab==3 and S.display.visiting());S.display.leave()
+S.sheet.talents=M.copy(S.live.talents);S.sheet.needsTalents=nil
+local gear=S.sheet.gear[16];S.sheet.gear[16]=nil;S.changed();S.Draw()
+assert(model().blocked.text[1]:find("main droite",1,true));press("Corriger ma fiche");assert(S.tab==1 and S.display.visiting());S.display.leave()
+S.sheet.gear[16]=gear;S.changed();S.Draw();mockDrain(400000)
+for _,t in ipairs(model().contexts) do assert(t.value,t.label) end
+''')
+    # A client that has not read its character yet.
+    vm=display.session()
+    vm.execute(HOST.replace("DeltaSimDB.iterations=60",""),name="host")
+    vm.execute('mockEvent("ADDON_LOADED","DeltaSim");DeltaSim.fight.open();for i=1,3 do advance() end;assert(DeltaSim.fight.model().blocked.code=="read" and engineCalls==0)')
+    picture(vm)
+    print("Incomplete sheet: what is missing, where to fix it, no fight, numbers once it is fixed OK")
+
+def pictures():
+    """The states a player meets, drawn at scale 2 in apercus/combat-*.png."""
+    vm=session("ROGUE",fight="dungeon")
+    vm.execute("DeltaSimDB.iterations=200;DeltaSim.fight.open();mockDrain(900000);DeltaSim.fight.model().weights.run();mockDrain(900000)")
+    picture(vm,"voleur-donjon")
+    vm=session("ROGUE")
+    vm.execute("DeltaSim.fight.open();mockDrain(900000)");picture(vm,"voleur-raid")
+    vm.execute("DeltaSim.fight.close();DeltaSim.newSeed();DeltaSim.fight.model().contexts[1].run();while not DeltaSim.results do advance() end");picture(vm,"voleur-solo")
+    vm=session("HUNTER")
+    vm.execute("DeltaSim.fight.open();mockDrain(900000);DeltaSim.fight.model().weights.run();mockDrain(900000)");picture(vm,"chasseur")
+    vm=session("PALADIN")
+    vm.execute("DeltaSim.fight.open();mockDrain(900000)");picture(vm,"paladin")
+    for token in ("HUNTER","PALADIN"):picture(session(token,ep=True),"points-"+token.lower())
+    print("Pictures drawn in apercus/combat-*.png")
+
+if __name__=="__main__":
+    import parallel
+    classes=("ROGUE","HUNTER","PALADIN")
+    jobs=[(name,(token,)) for name in ("numbers","twin","low_level") for token in classes]
+    jobs+=[("points",(token,)) for token in classes[1:]]+[(name,()) for name in ("giving_way","gains","states","incomplete")]
+    if "--pictures" in sys.argv:jobs+=[("pictures",())]
+    parallel.run("fight",jobs)
+    print("Combat page OK")
