@@ -70,12 +70,15 @@ def choices(level):
     vm.execute("login();prices={}"+LONG)
     quests.bind(vm)
     g=vm.globals();s=g.DeltaSim
-    for n in range(2,9):
-        vm.execute("leave();local list={};for j=1,%d do list[j]={id=long[j*3]} end;offer=list;QuestFrame:Show();mockEvent('QUEST_COMPLETE');for i=1,12 do advance() end"%n)
+    for n in range(1,9):
+        # The longest names, while the first answers arrive and once they are there.
+        vm.execute("leave();local list={};for j=1,%d do list[j]={id=long[j*3-2]} end;offer=list;QuestFrame:Show();mockEvent('QUEST_COMPLETE');for i=1,12 do advance() end"%n)
         size=s.quests.size(n)
         assert size[0]<=700 and size[1]<=690,(n,size)
-        vm.execute("texts()")
-        if ui.FONTS:ui.draw(None,"forge-%d-%d"%(level,n),strict=True,commands=list(s.questLayout(s.quests.entries).values()),dims=size,scale=2)
+        for done in (False,True):
+            if done:vm.execute("settle()")
+            vm.execute("texts()")
+            if ui.FONTS:ui.draw(None,"forge-%d-%d"%(level,n),strict=True,commands=list(s.questLayout(s.quests.entries).values()),dims=size,scale=2)
     # Every state of the heading, with the notes that go with it.
     vm.execute('''
 local Q=DeltaSim.quests
@@ -88,11 +91,14 @@ for _,status in ipairs({"best","only","lead","several","trade","flat","later","n
   local n=0
   for _,c in ipairs(DeltaSim.questLayout(Q.entries)) do if c.k=="hit" then n=n+1 end end
   assert(n>=4)
+  headings[#headings+1]=DeltaSim.questLayout(Q.entries)
  end
 end
 Q.state=state
-''')
-    print("Level",level,": two to eight rewards with the longest names, every heading OK")
+'''.replace("local state=Q.state","local state=Q.state;headings={}"))
+    if ui.FONTS:
+        for commands in g.headings.values():ui.draw(None,"forge-titre",strict=True,commands=list(commands.values()),dims=s.quests.size(3),scale=2)
+    print("Level",level,": one to eight rewards with the longest names, every heading OK")
 
 def loot():
     vm=rolls.session()
@@ -105,7 +111,24 @@ def loot():
         vm.execute("frames(20);drawn()")
         if ui.FONTS:rolls.picture(vm,"forge-jet-%d"%k)
         vm.execute("mockEnd(%d);frames(20)"%(k+1))
-    print("Loot window: while computing and after, one and two slots, longest names OK")
+    # What the engine leaves out, an answer it refuses, a gain of more than a thousand.
+    vm.execute('''
+mockStart(90,mockItem(17068),40);until_(function() return L.active and fights(1)==60 end)
+local real=L.active.item.result
+local function plan(delta,margin,note)
+ local r={rows={},notes={},n=60,dps=1061.7,slotNotes=true}
+ for j,row in ipairs(real.rows) do r.rows[j]={slot=row.slot,old=row.old,index=row.index,delta=j==1 and delta or -3.4,margin=margin,dps=1061.7+delta,note=note} end
+ r.best=r.rows[1]
+ return r
+end
+cases={{plan(1234.6,112.4),"C’est mieux","+1235"},{plan(5.2,.02),"C’est mieux","+5,2","Gain probable, à 0,1 DPS près"},{plan(-0.02,3),"Trop proche"},{plan(9.4,1,"Effet spécial non chiffré"),"À vérifier","+9,4"},{plan(12.3,14.2),"Trop proche","+12"},
+ {{rows={},notes={},error="Statistiques seules",code="score"},"Pas de réponse","Statistiques seules. Effets spéciaux, bonus de set et plafonds exclus."}}
+function case(k) L.active.item.result=cases[k][1];local all=drawn();for j=2,4 do assert(not cases[k][j] or has(cases[k][j]),all) end;assert(not all:find("\\n[-+]?0\\n"),all) end
+''')
+    for k in range(1,7):
+        vm.execute("case(%d)"%k)
+        if ui.FONTS:rolls.picture(vm,"forge-jet-cas-%d"%k)
+    print("Loot window: while computing and after, one and two slots, longest names, partial, refused and very large answers OK")
 
 def main_window(level,part):
     """The four pages with the longest names of the catalogue, in a list long enough to scroll."""
