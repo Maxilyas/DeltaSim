@@ -148,7 +148,7 @@ odd={biomes="x"};B.normalize(odd);assert(odd.biomes==nil)
 local notes={
  [19120]="42 PA en forêt et en prairie, 14 ailleurs",
  [278433]="50 PA en zone hantée, 38 ailleurs",
- [278930]="28 au score de critique dans l’eau, 14 ailleurs",
+ [278930]="28 en score de critique dans l’eau, 14 ailleurs",
  [12930]="30 dégâts des sorts dans les marais, 15 ailleurs",
  [278203]="14 dégâts des sorts de nuit, 7 sinon",
  [271903]="+10 mana / 5 s en forêt et en prairie",
@@ -157,7 +157,7 @@ local notes={
  [249469]="À l’utilisation : effet doublé dans la neige",
  [270226]="À l’utilisation : effet et durée doublés en forêt et en prairie",
  [11302]="Déclenchement deux fois plus fréquent en terres désolées ou en zone hantée",
- [274760]="Livraison en moitié moins de coups dans la neige",
+ [274760]="Livraison après deux fois moins de coups dans la neige",
  [278224]="84 dégâts de Feu en plus par déclenchement dans la neige",
  [278211]="Effet actif seulement en forêt et en prairie",
  [277844]="Effet non simulé, renforcé dans le désert"}
