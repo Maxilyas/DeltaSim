@@ -192,12 +192,15 @@ local function hawk(f)
  local power=.8*(f.rap+14*(f.p.stats.bow or 0))
  local base=(.125*72.5435+power/112)*2.5/(1.15*1.02)*(1+.03*(f.T.unleashedFury or 0))*(1+.01*(f.T.focusedFire or 0))
  local stop=f.t+18
+ -- A hawk stays 18 s and comes at most every 6 s: five clocks are enough for all of them.
+ f.flown=(f.flown or 0)%5+1
+ local key="hawk"..f.flown
  local function peck(s)
   s:hit("Hawk",base*(.78+.44*rnd(s,"Hawk damage")),"pet",nil,-marked(s))
   local t=s.t+2.5/(s.melee and s.p.rangedSpeed or haste(s))
-  if t<stop then s:at(peck,t,peck) end
+  if t<stop then s:at(key,t,peck) end
  end
- f:at(peck,f.t+.5,peck)
+ f:at(key,f.t+.5,peck)
 end
 local function extra(f,name,bonus,u)
  -- The totem's strike is a main-hand special: no glancing blow, no dual-wield penalty (buffs/drivers.go).

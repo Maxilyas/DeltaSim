@@ -161,7 +161,7 @@ function F:deliveryHit()
  if mark.left>0 then return end
  self.delivery=nil
  local distance=self.dist or (D.hunter and not self.melee and 25 or 5)
- self:at(mark,self.t+max(mark.def.travel,distance/10),function(s)
+ self:at("delivery",self.t+max(mark.def.travel,distance/10),function(s)
   s.castingProc=true
   s:hit(mark.name,mark.def.damage,"spell","Fire",-200)
   s.castingProc=nil
