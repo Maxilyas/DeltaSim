@@ -10,15 +10,15 @@ local frame=CreateFrame("Frame")
 local marks=setmetatable({},{__mode="k"})
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function wanted() return DeltaSimDB and DeltaSimDB.bagMarks~=false end
--- "up", "same" or nil. The best slot answers, and only once its fights are over.
+-- "up", one of the amber signs, "none" for later, or nil. The best slot answers, once its fights are over.
 function B.face(item,env)
  local v=V.current(item,env)
  local row=v.rows[v.best or 1]
  -- Worth nothing today, but not to be sold: it is clearly better at level 60.
- if v.ahead and v.ahead.keep then return "same" end
+ if v.ahead and v.ahead.keep then return "none" end
  if not row or row.delta and not row.settled then return end
  local face=V.answer(row)
- if face=="up" or face=="same" and row.direction~="equal" and row.open~="aside" then return face end
+ if face=="up" or face=="same" and row.direction~="equal" and row.open~="aside" then return V.badge(row) end
 end
 -- The bags and the bank panel of the game that are on screen.
 local function shown()

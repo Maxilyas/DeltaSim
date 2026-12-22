@@ -121,13 +121,7 @@ function F.help(ui,x,y,size,tip)
  return ui.hit(x-3,y-3,size+6,size+6,nil,tip)
 end
 -- The answer as a sign. size is its width.
-function F.mark(ui,kind,cx,cy,size)
- local letter=kind=="check" and "?" or kind=="mixed" and "±"
- if not letter then piece(ui,"skin7","mark_"..kind,cx-size/2,cy-size/2,size/32);return end
- F.stretch(ui,"skin7","disc",cx-size/2,cy-size/2,size,size,"1A1610")
- F.stretch(ui,"skin7","ring",cx-size/2,cy-size/2,size,size,F.tone.same)
- F.text(ui,cx-size/2,cy-size/2,size,size,letter,F.tone.same,size*.62,"CENTER")
-end
+function F.mark(ui,kind,cx,cy,size) piece(ui,"skin7","mark_"..kind,cx-size/2,cy-size/2,size/32) end
 local function fill(ui,x,y,w,h,color,alpha)
  if w>.5 then return F.stretch(ui,"skin5","gloss",x,y,w,h,color,alpha) end
 end

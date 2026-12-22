@@ -214,7 +214,7 @@ local function owned()
   local place,status=rank(e.verdict),e.verdict.status
   hold.all[#hold.all+1]=e;hold.total=hold.total+1
   if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=true
-  elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=true
+  elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=hold.open[e.verdict.slot] or V.badge(e.verdict)
   elseif place==2.5 then hold.keep=hold.keep+1
   elseif e.verdict.cause=="level_item" or status=="unusable" then hold.total=hold.total-1
   elseif status=="pending" or status=="stopped" then hold.wait=hold.wait+1
@@ -676,7 +676,7 @@ local function marks(v)
   local tip=T("page.slotTip")
   if v.page==1 then
    m.selected=E.slot==slot or nil
-   m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] and "same" or nil
+   m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] or nil
    m.weak=v.weak==slot and not m.mark or nil
    if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
