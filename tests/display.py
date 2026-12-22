@@ -218,7 +218,9 @@ local old,new=fixture.relog,report
 -- A character that chose the nine tabs since 0.23 keeps them, with every number, tooltip line and saved value of 0.18.2.
 assert(DeltaSimDB.displayDefault=="essential" and S.display.current()=="expert" and S.display.chosen())
 assert(new.tab==old.tab and S.same(new.tabs,old.tabs) and #new.tabs==9,#new.tabs)
-assert(new.dps==old.dps and new.samples==old.samples,new.dps.." vs "..old.dps)
+-- Every roll has its own stream since docs/MOTEUR.md: the same sheet gives the same DPS within the noise of sixty fights,
+-- never the same digits. Over 3 000 fights the two engines are 1.8 DPS apart, 1.2 standard errors.
+assert(new.samples==old.samples and math.abs(new.dps-old.dps)<35,new.dps.." vs "..old.dps)
 assert(new.body==old.body,new.body.."\\n"..old.body)
 local added={displayDefault="essential",sanctuary="told",goalsAuto=false}
 for k,v in pairs(added) do assert(new.saved[k]==v,k);new.saved[k]=nil end
@@ -253,7 +255,7 @@ assert(notices==0 and not S.essentialModel())
 local S=DeltaSim
 local old,new=fixture.relog,report
 assert(DeltaSimDB.displayDefault=="essential" and DeltaSimDB.sanctuary=="told" and S.display.essential() and not S.display.chosen())
-assert(S.essentialModel() and new.dps==old.dps and new.samples==old.samples and new.tab==1)
+assert(S.essentialModel() and math.abs(new.dps-old.dps)<35 and new.samples==old.samples and new.tab==1)
 local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
 assert(S.same(state.sheet,was.sheet),difference(state.sheet,was.sheet));assert(S.same(state.saved,was.saved) and S.same(state.wishes,was.wishes))
 for k,v in pairs(old.saved) do if k~="characters" then assert(S.same(new.saved[k],v),k) end end

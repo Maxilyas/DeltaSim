@@ -81,7 +81,8 @@ def target():
 S.state.wishes={[19019]=true}
 local r=find("free");press("En faire mon but")
 local t=assert(S.state.ideal);local n=0
-for _,slot in ipairs(r.changes) do local id=r.base.gear[slot];if id and not G.owned()[id] then n=n+1;assert(S.insights.has(id)) end end
+-- The piece followed before can be part of the outfit: it is not added a second time.
+for _,slot in ipairs(r.changes) do local id=r.base.gear[slot];if id and id~=19019 and not G.owned()[id] then n=n+1;assert(S.insights.has(id)) end end
 assert(#t.added==n and S.insights.has(19019))
 E.navigate(2);S.Draw();search();S.Draw()
 local p=N.progress();assert(p.all==17 and p.have==17-#p.left and p.gap and math.abs(p.gap.delta-r.delta)<=p.gap.margin+r.margin,p.have)

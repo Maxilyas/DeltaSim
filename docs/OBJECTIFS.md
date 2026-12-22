@@ -27,7 +27,7 @@ Le lieu conseillé est le plus facile qui donne au moins trois quarts du meilleu
 
 ## Les nombres
 
-1. Une série courte, d’environ neuf minutes de combat, trouve la meilleure pièce de chaque lieu.
+1. Une série courte, de six à douze combats selon leur durée, trouve la meilleure pièce de chaque lieu ([pourquoi si peu suffit](MOTEUR.md)).
 2. Les premières passent à 60 combats, puis à 200 si un doute subsiste. Ces combats sont nouveaux : une pièce choisie parce qu’elle a eu de la chance ne garde pas cette chance dans son nombre.
 3. Un lieu montre « … » tant que son nombre peut encore bouger.
 
