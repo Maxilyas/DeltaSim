@@ -191,7 +191,7 @@ def wrapped(p,text,font,width):
     lines=['']
     for word in text.split(' '):
         trial=(lines[-1]+' '+word).strip()
-        if lines[-1] and p.textlength(trial,font=font)*GAME>width:lines.append(word)
+        if lines[-1] and p.textlength(trial,font=font)*GAME>width+.5:lines.append(word)
         else:lines[-1]=trial
     return lines
 def layout():

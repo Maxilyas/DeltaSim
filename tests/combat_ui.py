@@ -46,10 +46,9 @@ assert(not S.lastDrawError,S.lastDrawError)
         # Nineteen families and none, each with its worth.
         vm.execute("""
 local S,W=DeltaSim,DeltaSim.workshop
-S.essential.lab("target");press(S.sheet.options.pet and string.sub(S.texts["play.pet"],1) or "");S.Draw()
+S.essential.lab("target");S.Draw();press(S.texts["play.petTip"])
 local R=W.rooms.target
-if not R.pets then R.pets=true;S.Draw() end
-assert(#R.shown==20);for i=1,30 do advance() end;S.Draw();assert(R.shown[1].value)
+assert(R.pets and #R.shown==20);for i=1,30 do advance() end;S.Draw();assert(R.shown[1].value)
 press(S.texts["play.petsBack"]);assert(not R.pets)
 """)
     vm.execute("""
