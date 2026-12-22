@@ -124,7 +124,7 @@ end
 local n=0;for slot,id in pairs(z.gear) do if id~=S.sheet.gear[slot] then n=n+1 end end
 assert(n==all.count,n.." "..all.count)
 local a,b=M.build(S.sheet,DeltaSimDB),M.build(z,DeltaSimDB)
-local got;S.runSeries({a,b},60,nil,nil,function(res) got=res end);mockDrain(60000)
+local got={DeltaSimEngine.Run(a,60,S.seed+S.fresh),DeltaSimEngine.Run(b,60,S.seed+S.fresh)}
 local delta,margin=S.pairedDiff(got[1].samples,got[2].samples,60)
 assert(delta==all.delta and margin==all.margin,delta.." "..all.delta)
 -- Gains do not add up: the page shows the measure, never the sum.
