@@ -12,70 +12,73 @@ Depuis la racine du projet, en conservant la copie de publication précédente e
 
 1. `python tools/refresh.py build <SHA complet examiné>` met à jour la copie Git locale propre, génère les définitions de protocole et extrait les effets puis toutes les références Go.
 2. `python tools/refresh.py validate` compare le modèle Lua à ces références et enregistre les empreintes des fichiers vérifiés.
-3. `python tools/refresh.py package` vérifie les empreintes, les objets, les fréquences, les enchantements et les prix, puis exécute les tests et les rendus depuis le ZIP.
+3. `python tools/refresh.py package` vérifie les empreintes, les objets, les fréquences, les enchantements et les prix, puis exécute les tests depuis le ZIP.
 4. `python tests/install_check.py` teste le refus d’une installation modifiée et le retour arrière dans un répertoire temporaire.
 5. `python tools/install.py` vérifie le ZIP installé et le nouveau paquet. `python tools/install.py --apply --defer-in-game` installe les fichiers si WoW est fermé et contrôle le résultat octet par octet. Le programme rétablit les fichiers précédents en cas d’erreur. Les sauvegardes du personnage ne sont jamais modifiées.
 
-Les rapports de travail sont dans `.ref/reference-check.json`, `.ref/model-check.json` et `.ref/verified-release.json`. Le script de vérification ne télécharge aucun module à exécuter en jeu. La révision complète doit être examinée avant de la compiler. Les tests de données exigent des identifiants d’application uniques et distinguent les composants des recettes qui donnent un même bonus. `tests/journal.lua` couvre les filtres visuels, le retour d’une instance, les infobulles distinctes et les modèles de talents.
+Les rapports de travail sont dans `.ref/reference-check.json`, `.ref/model-check.json` et `.ref/verified-release.json`. Le script de vérification ne télécharge aucun module à exécuter en jeu. La révision complète doit être examinée avant de la compiler. Les tests de données exigent des identifiants d’application uniques et distinguent les composants des recettes qui donnent un même bonus. `tests/rooms.lua` couvre les infobulles distinctes de la recette et de son produit, les objets non chargés, les icônes, et les enchantements et modèles de talents de l’Atelier contre le moteur.
 
 Le script `tools/releases.py` lit la constante `CURRENT_PHASE` et l’énumération `ContentPhase` à la révision du catalogue pendant la construction et le conditionnement. Une phase inconnue reste exclue même si son identifiant est inférieur au seuil. Le test `tests/released.lua` vérifie le sélecteur, les butins, les enchantements, les favoris et le retour au réglage par défaut. Le test de sauvegarde vérifie la persistance du choix après reconnexion.
 
 ## Modules de classe
 
-Le manifeste charge `Classes.lua` puis les données de base du Voleur. Les modules générés s’enregistrent avec le deuxième résultat de `UnitClass("player")`. Seul le module actif remplace les tables d’objets, de sources, de suffixes et d’enchantements. Une reconnexion charge une nouvelle machine Lua. Le mode équipement utilise `EquipmentPoints.lua` pour les règles et `EquipmentViews.lua` pour le tableau de bord. Le modèle du personnage, les cadres d’infobulle, les sacs et le journal utilisent les mêmes composants pour toutes les classes.
+Le manifeste charge `Classes.lua` puis les données de base du Voleur. Les modules générés s’enregistrent avec le deuxième résultat de `UnitClass("player")`. Seul le module actif remplace les tables d’objets, de sources, de suffixes et d’enchantements. Une reconnexion charge une nouvelle machine Lua. Les points d’équipement utilisent `EquipmentPoints.lua`. La fenêtre, les infobulles, les sacs et l’Atelier utilisent les mêmes composants pour toutes les classes.
 
-Le Chasseur et le Paladin chargent leurs arbres avant le lecteur de talents. `ManaProfiles.lua` calcule les caractéristiques, `ManaEngine.lua` gère les événements et les deux fichiers `HunterCombat.lua` et `PaladinCombat.lua` implémentent les priorités. Le moteur historique fournit les séries reproductibles et les intervalles de confiance. Les réglages sont dans `ManaViews.lua`. Pour une autre classe, enregistrer explicitement le moteur et ajouter ses propres données, références et tests.
+Le Chasseur et le Paladin chargent leurs arbres avant le lecteur de talents. `ManaProfiles.lua` calcule les caractéristiques, `ManaEngine.lua` gère les événements et les deux fichiers `HunterCombat.lua` et `PaladinCombat.lua` implémentent les priorités. Le moteur historique fournit les séries reproductibles et les intervalles de confiance. Pour une autre classe, enregistrer explicitement le moteur et ajouter ses propres données, références et tests.
 
-La publication exécute `tools/class_bench.go` sur la copie locale de WoWSims avec les rotations SIML d’origine. Les 48 cas figurent dans `tests/combat_refs.json`. Le générateur des modèles ne reprend que les talents, équipements et familiers. `tests/combat_check.py --save` calcule indépendamment 1 000 combats Lua par cas et produit `tests/combat_results.json`. Il vérifie les statistiques et les différences lors des remplacements. `tests/combat_ui.py` teste les deux sessions de jeu simulées sur le paquet produit.
+La publication exécute `tools/class_bench.go` sur la copie locale de WoWSims avec les rotations SIML d’origine. Les 48 cas figurent dans `tests/combat_refs.json`. Le générateur des modèles ne reprend que les talents, équipements et familiers. `tests/combat_check.py --save` calcule indépendamment 1 000 combats Lua par cas et produit `tests/combat_results.json`. Il vérifie les statistiques et les différences lors des remplacements. `tests/combat_ui.py` mène les deux classes d’une sauvegarde en points jusqu’à un combat simulé, par toutes les pages et salles.
 
-Les poids des nouveaux modules viennent de la même révision que le catalogue. Le script `tools/gear_modules.py` est appelé pendant la construction et le conditionnement. Les coefficients non reconnus font échouer la génération. Le contrôle `tests/modules.py` utilise le ZIP prévu pour l’installation. Le répertoire `apercus` reçoit les rendus hors jeu quand `--render` est présent.
+Les poids des nouveaux modules viennent de la même révision que le catalogue. Le script `tools/gear_modules.py` est appelé pendant la construction et le conditionnement. Les coefficients non reconnus font échouer la génération. Le contrôle `tests/modules.py` utilise le ZIP prévu pour l’installation.
 
 ## Rejouer les tests locaux
 
-Depuis la racine du projet, en PowerShell avec Python et les dépendances `lupa` et `Pillow`. Les rendus emploient les polices Segoe UI de Windows. La copie de travail contient les dépendances Python de test dans `.ref/lib`.
+Depuis la racine du projet, avec Python et les dépendances `lupa` et `Pillow`.
 
-```powershell
-$env:PYTHONPATH = ".ref/lib"
-$env:PYTHONIOENCODING = "utf-8"
-python tools/skin.py
-python tests/ui.py --audit --render
-python tests/performance.py --full --strict
-python tests/performance.py --variants --strict
-python tests/check.py 1000 --parallel --strict --save
-python tests/sheet_speed.py
-python tests/loot_reference.py
-python tests/set_reference.py
-python tests/capture_reference.py
-python tests/planner_reference.py
-python tools/package.py
-python tests/archive_checks.py
-python tests/ui.py --zip DeltaSim-0.23.1.zip --render
-python tests/guide_preview.py --zip DeltaSim-0.23.1.zip
-python tests/modules.py --zip DeltaSim-0.23.1.zip --render
-python tests/combat_ui.py --zip DeltaSim-0.23.1.zip --render
-python tests/combat_check.py --save
-python tests/pets.py --save
-python tests/combat_effects.py --zip DeltaSim-0.23.1.zip
-python tests/hunter_melee.py --zip DeltaSim-0.23.1.zip
-python tests/hunter_pets.py --zip DeltaSim-0.23.1.zip
-python tests/paladin_vindicte.py --zip DeltaSim-0.23.1.zip
-python tests/multi_check.py --save
-python tests/scenarios.py --zip DeltaSim-0.23.1.zip
+```sh
+python tools/suites.py                             # toutes les suites, sur les fichiers de travail
+python tools/suites.py dock rolls                  # seulement celles-ci
+python tools/suites.py --zip DeltaSim-0.23.1.zip   # sur une archive, comme tools/package.py
 ```
 
-- `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.
-- `tests/planner.lua` exerce le guide, les duos, les prix, les infobulles, les scénarios, les alertes et la priorité des tâches. Le test de reprise de `tests/ui.py` recharge les sauvegardes dans de nouvelles machines virtuelles avec une horloge différente. Les douze comparaisons avec le moteur Go figurent dans `tests/planner_reference.py`.
-- `tests/icons.lua` contrôle les données des enchantements et des pierres ou huiles ainsi que les sources de dégâts des 14 modèles. Les textures réelles sont fournies par le client en jeu.
+Chaque suite se lance aussi seule, `python tests/<suite>.py`, et accepte `--zip <archive>`. Le plus souvent, les noms de fonctions en argument n’en rejouent qu’une partie : `python tests/window.py stream`, `python tests/ui.py loot series`.
+
+`tools/suites.py` contient la liste. `tools/package.py` la joue en entier sur l’archive qu’il vient de construire. Un fichier Python de `tests/` absent de cette liste doit y figurer avec sa raison, sinon la commande échoue :
+
+- `check.py`, `combat_check.py`, `multi_check.py`, `varied_check.py`, `pets.py` et les cinq `*_reference.py` comparent aux combats enregistrés de WoWSims. `tools/refresh.py release` les rejoue avant de construire l’archive.
+- `data_check.py` et `modules.py` lisent la base de WoWSims dans `.ref/forever`. `tools/refresh.py release --local` les lance.
+- `client_api.py` lit le code d’interface du client dans `.ref/wow-ui-source`. À lancer après tout nouvel appel au client.
+- `archive_checks.py` contrôle l’archive et `install_check.py` l’installation. `tools/refresh.py` les lance ensuite.
+- `responsiveness.py` mesure des durées, qui dépendent de la machine. `detail.py` et `timeline.py` impriment des combats. `pictures.py` dessine.
+
+Deux mesures des versions 0.4.0 et 0.5.0 (`speed.json`, `variants.json`, `sheet-speed.json`) restent citées dans `VALIDATION.md`. Leurs scripts comparaient des archives de RogueSim absentes du dépôt et ont été retirés.
+
+### Les aperçus
+
+`tools/preview_fonts.sh` installe les polices. `python tests/ui.py --render` dessine ensuite dans `apercus/`, au double de la taille, chaque page, chaque salle de l’Atelier et chaque petite fenêtre, avec un Voleur de niveau 60 puis de niveau 27. Le client simulé n’a pas de catalogue français : `tests/pictures.py` donne aux objets, aux lieux et aux boss des noms français simples. Les nombres sont ceux de l’addon. `python tests/pictures.py sixty` n’en refait qu’une partie (`sixty`, `low`, `tour`, `small`, `world`).
+
+Le même dessin sert de contrôle sans rien peindre (`dry`) : chaque texte tient dans sa boîte et n’en recouvre pas un autre, avec les largeurs de la police du jeu. Sans les polices, seules les bornes et les zones de clic sont vérifiées.
+
+### La fenêtre
+
+- `tests/window.py` couvre la fenêtre entière. `commands` joue chaque mot de la ligne d’aide et ceux des anciennes versions. `stream` ouvre 420 fois une page, une salle, un sac ou une infobulle au hasard, avec des jets et des combats en jeu, et refait chaque nombre avec le moteur seul : deux calculs ne partagent jamais une série de tirages. `pages` dessine toutes les vues, en calcul puis terminées, pour les trois classes, en DPS et en points, du niveau 1 au niveau 60, libre ou accrochée, avec des noms plus longs que ceux du jeu.
+- `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`, et joue les fichiers `.lua` décrits plus bas. L’option `--audit` parcourt aussi le catalogue et les règles d’objets, puis reprend une sauvegarde en cours de calcul.
+- `tests/display.py` couvre les connexions : première installation, sauvegardes des versions 0.18.2 et 0.23.1, deux personnages, un changement pendant un calcul, la navigation.
+- `tests/essential.py` couvre la page Équipement, la visite guidée et le petit écran, `tests/goals.py` les objectifs, `tests/fight.py` la page Combat, `tests/workshop.py` et `tests/ideal.py` l’Atelier, `tests/dock.py` la fenêtre accrochée à celle du personnage, `tests/explain.py` les explications, `tests/names.py` les noms demandés au client et `tests/api.py` ce que les autres addons peuvent lire.
+
+### Les scénarios de `tests/ui.py`
+
+- `insights.lua` exerce les pièces suivies, les prix, la ligne d’AtlasLoot, les recettes, les alertes de zone et de butin et la cible suivie. Le test de reprise recharge les sauvegardes dans de nouvelles machines virtuelles avec une horloge différente. Les douze comparaisons avec le moteur Go figurent dans `tests/planner_reference.py`.
+- `integration.lua` mène un personnage par toutes les pages. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`.
+- `icons.lua` contrôle les données des enchantements et des pierres ou huiles ainsi que les sources de dégâts des 14 modèles. Les textures réelles sont fournies par le client en jeu.
 - `tests/auto.lua` et `tests/auto_mock.lua` s’exécutent dans une machine Lua distincte dès la connexion, sans ouverture de la fenêtre. Ils vérifient le calcul des sacs et de la banque, les objets en double, le cache des résultats, les changements de fiche et le survol. Le test appelle la fonction enregistrée auprès de `TooltipDataProcessor` et lit les lignes ajoutées à l’infobulle simulée. Il vérifie aussi le vert des gains, le rouge des pertes et le gris des écarts nuls, ainsi que l’indicateur d’incertitude.
 - `tests/loot_mock.lua` et `tests/loot.lua` simulent les sacs, les liens d’objets, les jets multiples, la mise à jour des sacs et les interruptions. Le test vérifie les remplacements possibles, les enchantements, les suffixes et l’absence de modifications du personnage. La comparaison à 200 combats doit réutiliser les 60 premiers et rejoindre une simulation directe.
 - `tests/loot_reference.py` utilise la préparation de la comparaison pour produire sept configurations à partir de la fiche Combat pré-raid. Chaque moteur exécute 2 000 combats par configuration. Le script lit `reference_loot.json` et crée `loot_comparison.json` pour le rapport.
 - `tests/check.py` lit `reference.json` et `reference_raid.json`, puis compare les profils et les résultats du modèle Lua. `--strict` attend 28 cas, aucun écart de statistique au-delà de la tolérance et un écart de DPS strictement inférieur à 2 % dans chaque cas. `--parallel` utilise des machines virtuelles Lua séparées. `python tests/check.py 1000 3 --detail` isole le troisième profil.
-- `tests/performance.py` compare `RogueSim-0.4.0.zip` à `RogueSim-0.3.0.zip` à la racine du projet. Les options `--full` et `--variants` se lancent séparément. Elles écrivent `speed.json` et `variants.json`. Les compteurs de mises à jour sont obtenus hors jeu. L’option `--strict` vérifie les échantillons un à un à 0,0000001 de DPS près.
-- `tests/sheet_speed.py` compare le nombre de combats et les durées de la fiche de la version 0.5.0 à ceux de la version 0.4.0. Les contrôles de migration et de réinitialisation sont dans `migration.lua`.
+- `migration.lua` contrôle la migration et la réinitialisation d’une sauvegarde.
 - `tooltip.lua` reproduit le survol après un essai depuis les sacs avec la comparaison automatique du client. Il contrôle l’emplacement, le placement des deux infobulles, le chargement asynchrone, la réutilisation des boutons, le test rapide et le retour arrière. `effects.lua` exerce les 56 nouvelles règles d’objets et les trois enchantements. `tools/skin.py` crée les textures TGA du dossier Art.
 - `python tests/c3_reference.py` vérifie les 14 cas de C3 avec 1 000 combats par moteur. L’option `--without` ajoute un témoin Lua qui conserve la pièce et son enchantement en retirant seulement son effet. Régénérer les données avec `TestDeltaSimReference`, `RS_RAID=_c3` et `RS_N=1000`. Voir le [rapport C3](../docs/C3.md) pour les conditions, les limites et le contrôle en jeu.
 - `eranikus.lua` vérifie les pulsations du bijou, ses délais, les deux emplacements, les 14 modèles et la sélection de la cible Troll. `tools/package.py` compare le DPS du nuage et celui du personnage aux deux références de `reference_eranikus.json` sur 1 000 combats de 180 secondes.
-- `tools/package.py` construit le rapport et la liste des avertissements avec le catalogue chargé. Il écrit le ZIP puis exécute les tests d’intégration et de catalogue en lisant les fichiers Lua directement dans l’archive, après contrôle CRC.
+- `tools/package.py` construit le rapport et la liste des avertissements avec le catalogue chargé. Il écrit le ZIP puis exécute toutes les suites en lisant les fichiers Lua directement dans l’archive, après contrôle CRC.
 
 Les tests de sets parcourent les seuils de Devilsaur et de Darkmantle, les effets conditionnels et les coûts des techniques. Le scénario de comparaison à enchantement égal est dans `tests/iso.lua`. Le test `tests/set_reference.py` compare six équipements à `tests/reference_sets.json`, produit par le moteur Go avec `RS_RAID=_sets`. Les deux armes non enchantées dans `tests/loot_reference.py` sont des témoins historiques créés manuellement. La comparaison de butin impose désormais l’enchantement porté.
 
@@ -142,17 +145,15 @@ Le générateur `tools/sources.py` lit la base de WoWSims Forever et les quantit
 
 ## Tenue, Combat et Bilan
 
-`tests/scenarios.py` charge le manifeste dans une machine Lua par classe et par scénario, comme `tests/modules.py`, puis exécute `outfit.lua`, `encounter.lua` et `review.lua` et contrôle les trois vues dans le cadre de 1032 × 694. Il commence par un balayage statique des fichiers du manifeste.
+`tests/scenarios.py` charge le manifeste dans une machine Lua par classe et par scénario, comme `tests/modules.py`, puis exécute `outfit.lua`, `encounter.lua` et `review.lua`. Il commence par un balayage statique des fichiers du manifeste et des textures : aucune n’est nommée sans exister, aucune n’est livrée sans servir.
 
 - `outfit.lua` remplace `M.build` pour capturer chaque fiche construite pendant la recherche et la confronter à l’inventaire simulé : exemplaires, objets uniques, limites de catégorie, mains, enchantement du slot porté. Le parcours exhaustif est recompté par une énumération indépendante. Le test couvre aussi la banque ouverte puis fermée, un résultat périmé, l’entrée en combat, un enchantement porté illisible et un inventaire de plus de soixante pièces.
-- `encounter.lua` compare des séries de 60 combats à graine fixe. Une cible, des renforts hors du combat ou une pause vide doivent redonner le résultat monocible à l’identique. Les limites par technique, les fenêtres de renforts, la pause, les bornes de saisie, les cartes de scénario et les seuils sont ensuite vérifiés par classe.
+- `encounter.lua` compare des séries de 60 combats à graine fixe. Une cible, des renforts hors du combat ou une pause vide doivent redonner le résultat monocible à l’identique. Les limites par technique, les fenêtres de renforts, la pause, les bornes de saisie, les combats connus et les seuils sont ensuite vérifiés par classe.
 - `review.lua` imite `C_DamageMeter` d’après `DamageMeterDocumentation.lua` du client. Une valeur protégée y répond « number » à `type` et échoue à toute comparaison, opération ou indexation. Le test compte les appels faits en combat (aucun), cherche dans la sauvegarde sérialisée toute trace d’un autre joueur et rejoue doublons, réinitialisation du compteur, durée incohérente, saisie manuelle et effacement.
 
 `tests/multi_check.py` compare 63 cas de 1 à 8 cibles à `tests/multi_refs.json` et `tests/reference_multi.json`, sur 1 000 combats avec `--save`, et écrit `tests/multi_results.json` pour le rapport. `RS_DETAILS=<profil>` affiche les techniques des deux moteurs côte à côte.
 
 Pour isoler un profil sans réécrire les mesures partagées, exécuter `python tests/multi_check.py --profile sv_melee --samples 1000 --details`. Le témoin à une cible est inclus. L’option `--details` détaille les techniques en multicible. Les options `--profile`, `--mana` et `--rogue` sont incompatibles avec `--save`. Les variables `RS_SAMPLES` et `RS_DETAILS` restent disponibles. Voir [la fiche F1](../COLLABORATION.md#f1) pour reproduire les traces Go.
-
-Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : le rendu des aperçus demande les polices Segoe UI de Windows.
 
 ## Biomes
 
@@ -160,25 +161,24 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 
 `python tests/biomes.py` compare 233 fiches à `tests/area_refs.json` : chaque objet dans et hors de son biome, plusieurs biomes à la fois, le set d’Eskhandar de nuit et les flacons dans cinq zones. Il contrôle ensuite les effets, les textes, les contextes, les boss et les sauvegardes des versions précédentes. `python tests/biomes.py 1000 --save` compare aussi les dégâts de 30 cas dans et hors du biome et écrit `tests/area_results.json`. `--only 0-7` joue une partie des cas. Les références viennent de `tools/area_bench.go`, lancé depuis `.ref/forever` avec `RS_TRIALS=1000`. `RS_TESTS` donne le dossier de tests quand `.ref/forever` est un lien.
 
-## Affichage Essentiel, contextes et verdicts
+## Affichage, contextes et verdicts
 
-`python tests/display.py` ouvre une machine Lua par connexion et accepte `--zip <archive>`. Il couvre une première installation, la sauvegarde 0.18.2 de `tests/saved_0182.lua`, une reconnexion, deux personnages, un changement d’affichage pendant un calcul, la bascule aller-retour et le niveau 27 des trois classes. À fiche, graine et conditions identiques, les deux affichages doivent donner les mêmes nombres, les mêmes verdicts et le même nombre de combats. Le test parcourt aussi la vue de `Sanctuary.lua` avec le contrôleur réel.
+`python tests/display.py` ouvre une machine Lua par connexion. À fiche, graine et conditions identiques, l’infobulle, les sacs, le butin et la page Équipement doivent donner les mêmes nombres, les mêmes verdicts et le même nombre de combats.
 
 - `tests/verdict_examples.lua` liste 29 plans d’entrée et les champs attendus de `DeltaSim.verdict.item`. `tests/verdict_contract.lua` vérifie la pureté, la parité avec `Insights.summary`, le texte exact des infobulles courtes, leur jauge et le dessin de chaque état.
-- `python tests/display.py --make-save` régénère `tests/saved_0182.lua` avec les sources du commit `295f62b` lues dans Git. Le fichier contient la sauvegarde et ce que la 0.18.2 produit à la connexion suivante.
-- `tests/mock.lua` remet aux suites existantes un fichier de sauvegarde qui a choisi Expert. Un test fixe `mockSavedAsIs` pour fournir son propre fichier, ou aucun pour une première installation.
+- `python tests/display.py --make-save` régénère `tests/saved_0182.lua` et `tests/saved_0231.lua` avec les sources de ces versions lues dans Git. Chaque fichier contient la sauvegarde et ce que cette version produit à la connexion suivante.
+- `tests/mock.lua` donne par défaut aux suites une sauvegarde de la 0.23 qui avait choisi les neuf onglets : elle doit se comporter comme une autre. Un test fixe `mockSavedAsIs` pour fournir son propre fichier, ou aucun pour une première installation, et `mockTour` pour garder la visite guidée.
 - `python tests/progression.py` couvre aussi le Chasseur et le Paladin au niveau 27, en DPS et en EP : arme à distance, deux mains, bouclier, mailles et plaques. Voir [le rapport F6](../docs/F6.md).
 - `python tests/progression.py` couvre le Voleur aux niveaux 1, 10, 20, 27, 40 et 59, une montée de niveau à chaud et en combat, le passage à 60, un objet requis plus tard et un objet absent du catalogue. Aucun combat ne doit être simulé avant le niveau 60. Le client simulé donne le niveau requis des objets. Voir [le rapport F5](../docs/F5.md).
 - `python tools/levels.py` écrit `DeltaSim/Levels.lua` depuis `.ref/forever` : niveau requis des objets des trois catalogues, objets en mailles ou en plaques, points de vie et armure des créatures par niveau. Aucune étape Go.
 - `python tests/quests.py` couvre les récompenses de quête : décision pure, fenêtre dessinée, chargement, fermeture, combat et niveau 60. Le client simulé échoue si l’addon accepte, termine ou choisit quoi que ce soit. Voir [le rapport](../docs/QUETES.md).
 - `python tests/reminders.py` couvre les pièces à porter à la montée de niveau, à la connexion et au niveau 60, avec la banque fermée et les refus du client. Voir [le rapport](../docs/RAPPELS.md).
 - `python tests/leveling.py` couvre l’accompagnement de 1 à 60 : carte de niveau, entrée dans un donjon, compétences d’armes, voie des talents, lecture au niveau 60 dès le niveau 50 et compromis à deux côtés. Chaque réponse du niveau 60 est comparée à celle d’un personnage de niveau 60, combat par combat. Avec `--draw`, il dessine `apercus/niveau-*.png`. Voir [le rapport](../docs/PROGRESSION.md).
-- `python tests/forge.py` contrôle la matière des fenêtres du Sanctuaire : atlas, découpes, réponses et tailles. Voir [le rapport](../docs/SANCTUAIRE.md).
+- `python tests/forge.py` contrôle la matière des fenêtres : atlas, découpes, réponses et tailles. Voir [la fenêtre](../docs/FENETRE.md).
 - `python tests/ingame.py` couvre ce qui s’affiche hors des fenêtres : infobulles, signes sur les sacs et la banque, objectif suivi à l’écran. Les cadres du client y refusent toute écriture d’un addon. Avec les polices des aperçus, il dessine `apercus/ingame-*.png`.
 - `python tests/rolls.py` couvre la fenêtre de butin : combats prolongés, plusieurs jets, quête ouverte en même temps, arrêt.
 - `python tests/use_order.py` contrôle l’ordre de deux bijoux à recharge partagée. `python tools/use_order.py` refait les mesures, en quelques minutes.
 - `python tests/client_api.py` vérifie que chaque fonction et chaque événement du client utilisés par DeltaSim existent dans le [code d’interface de Forever](https://github.com/Gethe/wow-ui-source/tree/forever). La commande de téléchargement est en tête du fichier. À lancer après tout nouvel appel au client.
-- `python tests/essential.py --demo` reste le test de rendu des trois vues avec des données de démonstration. Voir [le contrat des vues](../docs/ESSENTIEL.md) et [le rapport F4](../docs/F4.md).
 
 ## Outils de diagnostic
 
@@ -194,6 +194,6 @@ Sous Linux, `tools/package.py` contrôle les mises en page sans les dessiner : l
 
 ## Liste de contrôle sur le client
 
-À faire sur un client de test, hors combat sauf mention : `/dsim` s’ouvre sans erreur Lua pour chacune des trois classes ; les neuf onglets se dessinent ; **Tenue** termine avec les sacs réels et la banque ouverte, et aucun objet ne bouge ; `/dsim boss` puis 4 cibles et une pause donnent un résultat ; après un combat, **Bilan** affiche une ligne dont le DPS correspond au compteur Blizzard, avec le détail par sort ; en combat, la lecture est refusée avec son message ; noter le temps d’une simulation de 200 combats et le confort d’affichage pendant le calcul.
+À faire sur un client de test, hors combat sauf mention : `/dsim` s’ouvre sans erreur Lua pour chacune des trois classes ; les cinq pages et les cinq salles de l’Atelier se dessinent ; **La meilleure tenue** termine avec les sacs réels et la banque ouverte, et aucun objet ne bouge ; `/dsim boss` puis 4 cibles et une pause donnent un résultat ; après un combat, **Mes vrais combats** affiche une ligne dont le DPS correspond au compteur Blizzard, avec le détail par sort ; en combat, la lecture est refusée avec son message ; noter le temps d’une simulation de 200 combats et le confort d’affichage pendant le calcul.
 
 Hors des fenêtres : sous un objet, la jauge est d’un seul tenant, son repère est centré et le nombre finit au bord droit ; ouvrir les sacs séparés puis réunis, déplacer une pièce, tourner une page de la banque, et vérifier que les signes suivent la bonne pièce ; vendre et utiliser un objet marqué sans message d’action bloquée ; entrer puis sortir de combat sacs ouverts ; suivre un objectif, le déplacer, recharger l’interface, le masquer d’un clic droit.

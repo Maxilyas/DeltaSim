@@ -259,6 +259,11 @@ end)
 room("talents","arbres",function() R.talents.models,R.talents.races=nil,nil end)
 room("talents","spés",function() S.state.saved={M.copy(S.sheet)};S.state.saved[1].name="Ma tenue de raid pour les profondeurs";R.talents.models=true end)
 room("talents","races",function() R.talents.models=nil;R.talents.races=true end)
+if not sixty then
+ room("talents","destinations",function() R.talents.races=nil;R.talents.view="list" end)
+ for j,b in ipairs(S.companion.builds()) do room("talents","voie "..j,function() S.companion.choose(b);R.talents.view="trees" end) end
+ room("talents","voie oubliée",function() S.companion.choose(nil);R.talents.view="trees" end)
+end
 for _,part in ipairs({"group","drink","enemy"}) do room("prep","préparation "..part,function() R.prep.part=part end) end
 room("prep","sans rien",function() W.change(function(b) M.prepareRaid(b,false) end);S.stop() end)
 room("target","adversaire",function() W.change(function(b) M.prepareRaid(b,true,S.state) end);S.stop();R.target.where,R.target.pets=nil,nil end)

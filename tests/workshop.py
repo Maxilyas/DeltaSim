@@ -544,6 +544,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 
 ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
-    names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
-    for f in ALL:
-        if not names or f.__name__ in names:f()
+    import parallel
+    names=[f.__name__ for f in ALL]
+    parallel.run("workshop",[(name,()) for name in [a for a in sys.argv[1:] if a in names] or names])
+    print("Workshop OK")

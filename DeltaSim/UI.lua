@@ -398,9 +398,13 @@ function RS.simulate(weights,quiet,automatic)
  RS.weighing=weights or nil
  RS.runSeries(jobs,n,not weights and n>=60 and 20 or nil,preview,complete)
 end
--- The worth of the sheet, for whoever opens the window: known already, on its way, or asked now.
+-- The worth of the sheet, for whoever opens the window: known already, on its way, or asked now. What
+-- the player was just told stays.
 function RS.total()
- if RS.live and not RS.results and not RS.busy and not RS.profile().error then RS.simulate(false,true,true) end
+ if not RS.live or RS.results or RS.busy or RS.profile().error then return end
+ local said=RS.message
+ RS.simulate(false,true,true)
+ RS.message=RS.message or said
 end
 function RS.toggle()
  if RS.frame and RS.frame:IsShown() then RS.frame:Hide();return end

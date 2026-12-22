@@ -27,20 +27,25 @@ end
 local brews={[1]="Potion",[2]="Élixir",[3]="Ragoût",[6]="Pierre à aiguiser",[11]="Flacon"}
 local function name(id)
  local c=DeltaSimCatalog.consumes[id]
- return french(id) or c and (brews[c.kind] or "Philtre").." "..ends[(id*31)%#ends+1] or nil
+ return french(id) or c and (brews[c.kind] or "Philtre").." "..ends[(id*7+math.floor(id/31))%#ends+1] or nil
 end
 -- The enchants, the techniques and the known fights, as the French client would name them.
 local marks={"Croisé","Arme flamboyante","Agilité supérieure","Force majeure","Célérité","Frappe puissante","Esquive","Vitalité","Endurance majeure","Puissance d’assaut","Adresse","Bouclier de givre","Protection","Robustesse"}
 DeltaSim.describe.enchant=function(e) return e and marks[(e.id*13)%#marks+1] or "Aucun" end
-local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Poison mortel",[8512]="Totem Furie-des-vents",[11337]="Poison instantané",[1329549]="Frappe d’ouverture",[11290]="Garrot"}
+local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Poison mortel",[8512]="Totem Furie-des-vents",[11337]="Poison instantané",[1329549]="Frappe d’ouverture",[11290]="Garrot",
+ [1329256]="Éclaboussure de sang",[14128]="Létalité",[16513]="Poisons abominables",[14177]="Sang froid",[14113]="Poisons améliorés"}
+for name,text in pairs({["Shadow Bolt"]="Trait de l’ombre",["Hack and Slash"]="Coup en plus",["Fatal Wounds"]="Blessure fatale"}) do DeltaSim.texts["source."..name]=text end
 C_Spell={GetSpellName=function(id) return spells[id] end}
-for j,text in pairs({[4]="Diablotin gangrené",[5]="Gangregarde enragé",[6]="Chasseur corrompu"}) do DeltaSim.encounter.presets[j][2]=text end
+for j,text in pairs({[4]="Diablotin",[5]="Gangregarde",[6]="Chasseur"}) do DeltaSim.encounter.presets[j][2]=text end
 C_Item=C_Item or {}
 C_Item.GetItemNameByID=name
 C_Item.RequestLoadItemDataByID=C_Item.RequestLoadItemDataByID or function() end
 local zones={[1583]="Pic Rochenoire",[1584]="Profondeurs de Rochenoire",[2017]="Stratholme",[2057]="Scholomance",[1477]="Temple englouti",[2159]="Repaire d’Onyxia",[2677]="Repaire de l’Aile noire",[2717]="Cœur du Magma",
- [3428]="Ahn’Qiraj",[3429]="Ruines d’Ahn’Qiraj",[3456]="Naxxramas",[2557]="Hache-tripes",[1977]="Zul’Gurub",[16597]="Sommet d’Hyjal",[16871]="Refuge des Saisons",[1581]="Les Mortemines",[718]="Cavernes des Lamentations",
- [719]="Profondeurs de Brassenoire",[717]="La Prison",[209]="Donjon d’Ombrecroc",[491]="Kraal de Tranchebauge",[722]="Souilles de Tranchebauge",[796]="Monastère écarlate",[721]="Gnomeregan",[1337]="Uldaman",[1176]="Zul’Farrak",[16544]="Cité de Dalaran",[16554]="Fort de Gueule-noire",[16667]="Terrasse du Façonneur",[2100]="Maraudon",[2437]="Gouffre de Ragefeu"}
+ [3428]="Ahn’Qiraj",[3429]="Ruines d’Ahn’Qiraj",[3456]="Naxxramas",[2557]="Hache-tripes",[1977]="Zul’Gurub",[16871]="Refuge des Saisons",[1581]="Les Mortemines",[718]="Cavernes des Lamentations",
+ [719]="Profondeurs de Brassenoire",[717]="La Prison",[209]="Donjon d’Ombrecroc",[491]="Kraal de Tranchebauge",[722]="Souilles de Tranchebauge",[796]="Monastère écarlate",[721]="Gnomeregan",[1337]="Uldaman",[1176]="Zul’Farrak",[16544]="Cité de Dalaran",[16554]="Fort de Gueule-noire",[16667]="Terrasse du Façonneur",[2100]="Maraudon",[2437]="Gouffre de Ragefeu",[1417]="Temple englouti",[16597]="Sommet d’Hyjal",
+ [10]="Bois de la Pénombre",[11]="Les Paluns",[12]="Forêt d’Elwynn",[15]="Marécage d’Âprefange",[17]="Les Tarides",[28]="Maleterres de l’Ouest",[33]="Vallée de Strangleronce",[36]="Montagnes d’Alterac",[40]="Marche de l’Ouest",
+ [44]="Les Carmines",[45]="Hautes-terres Arathies",[46]="Steppes ardentes",[47]="Les Hinterlands",[51]="Gorge des Vents brûlants",[130]="Forêt des Pins argentés",[139]="Maleterres de l’Est",[148]="Sombrivage",[267]="Contreforts de Hautebrande",
+ [331]="Orneval",[361]="Gangrebois",[400]="Mille pointes",[405]="Désolace",[406]="Les Serres-Rocheuses",[490]="Cratère d’Un’Goro",[618]="Berceau-de-l’Hiver",[1519]="Hurlevent",[1537]="Forgefer"}
 C_Map={GetAreaInfo=function(id) return zones[id] end}
 local titles={"La menace du Pic","Dernier service","La clé perdue","L’alchimiste","Reliques volées","Au nom du roi","Le général","La crypte","Une dette","Le masque brisé"}
 local log=C_QuestLog or {}
@@ -105,6 +110,7 @@ def low():
     vm.execute("E.pickSlot(16);mockDrain(60000)");show(vm,"niveau-27-emplacement")
     vm.execute("E.navigate(2);DeltaSim.Draw();mockDrain(60000)");show(vm,"niveau-27-objectifs")
     vm.execute("E.navigate(3)");show(vm,"niveau-27-combat")
+    vm.execute('local live=DeltaSim.live;live.fallback,live.unreadable=nil,nil;live.talents=DeltaSimCharacter.ParseTalentString("0053031-3201");DeltaSim.sheet.talents=live.talents;E.lab("talents");DeltaSim.companion.choose(DeltaSim.companion.builds()[1]);DeltaSim.workshop.rooms.talents.view="trees"');show(vm,"niveau-27-talents")
 
 def tour():
     vm=display.session(first=True);vm.globals().mockTour=True
