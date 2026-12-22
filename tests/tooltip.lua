@@ -121,11 +121,12 @@ f.scripts.OnEnter(f)
 ready=true
 mockEvent("ITEM_DATA_LOAD_RESULT",requested,true)
 checkPair(16,requested)
--- A recycled button cannot leave either member of a pair behind.
+-- A recycled button cannot leave either member of a pair behind. The mouse still over it reads the new piece.
 R.first=8;S.Draw()
-assert(f.itemID~=requested and not private[1].shown and not private[2].shown)
+assert(f.itemID~=requested);checkPair(16,f.itemID)
+f.IsMouseOver=function()return false end
 R.first=1;S.Draw()
-assert(f.itemID==requested)
+assert(f.itemID==requested and not private[1].shown and not private[2].shown)
 f.scripts.OnEnter(f);checkPair(16,requested)
 f.scripts.OnLeave(f);assert(not private[1].shown and not private[2].shown)
 -- One click tries the piece on the preview of the character, and never on the character itself.
