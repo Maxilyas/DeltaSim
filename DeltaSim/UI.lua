@@ -474,6 +474,7 @@ events:SetScript("OnEvent",function(self,e,name)
  end
  if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" then
   if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();redraw() end
+  if RS.reminders then RS.reminders.update() end
   return
  end
  if e=="PLAYER_REGEN_DISABLED" then
@@ -488,6 +489,8 @@ events:SetScript("OnEvent",function(self,e,name)
   if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
  elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or C.enchantsChanged(RS.live)) then RS.read();RS.stale=nil end
  if RS.stale and not combat() then RS.read();RS.stale=nil end
+ -- The card of a level counts the points still to place.
+ if e=="PLAYER_TALENT_UPDATE" and RS.reminders then RS.reminders.update() end
  redraw()
 end)
 SLASH_DELTASIM1="/dsim"
