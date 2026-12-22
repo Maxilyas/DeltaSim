@@ -54,6 +54,10 @@ local z=K.zones
 assert(z[1581].bosses==3 and z[1581].kills==10,serialize(z[1581]))
 assert(z[2159].kills==1 and z[2017].kills==3 and z[1583].kills==7 and not z[1477],serialize(z))
 local n=0;for _ in pairs(z) do n=n+1 end;assert(n==4,serialize(z))
+-- One boss, inside the sentence of the statistic, in the language of the client too.
+assert(K.count(z[1581],"Edwin VanCleef")==4 and K.count(z[1581],"Mr. Smite")==2 and not K.count(z[1581],"Gilnid") and K.count(z[2017],"Baron Rivendare")==3)
+local creature=S.names.creature;S.names.creature=function(name) return name=="Lord Cobrahn" and "Edwin VanCleef" or name end
+assert(K.count(z[1581],"Lord Cobrahn")==4);S.names.creature=creature
 -- A fight won with the addon counts too, without counting twice what the client already knows.
 function GetInstanceInfo() return "Pic Rochenoire" end
 mockEvent("ENCOUNTER_END",1,"General Drakkisath",1,5,1);mockEvent("ENCOUNTER_END",2,"Warchief Rend Blackhand",1,5,0)
@@ -372,7 +376,20 @@ assert(n>0)
 ''')
     print("Nearby: quests of the journal and of the zone first, before level 60 OK")
 
-PARTS=("kills","numbers","together","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling","nearby")
+def turned_in():
+    """A quest turned in moves its reward to the bags and closes a source: the search starts again, once."""
+    vm=rogue()
+    vm.execute('''
+login();open();search();for i=1,5 do advance() end
+assert(G.quiet and G.settled())
+mockEvent("QUEST_TURNED_IN",7046,100,0);mockEvent("QUEST_TURNED_IN",7047,100,0)
+assert(type(G.quests)=="function" and G.turned==2 and not G.settled())
+E.navigate(2);S.Draw();search();for i=1,5 do advance() end;assert(G.quiet and G.settled())
+assert(type(G.quests(G.place("quests") or G.places[1]))=="table")
+''')
+    print("A quest turned in: counted, the search starts again OK")
+
+PARTS=("kills","numbers","together","reach","sources","interruptions","memory","another_fight","follow","waiting","leveling","nearby","turned_in")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

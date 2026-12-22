@@ -388,7 +388,7 @@ end
 -- ---- everything that can take one place, from what is owned to what a raid holds
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
- local kind,label=src[1],src[3]
+ local kind,label=src[1],S.names.giver(src)
  if kind<=2 then
   if label=="Trash" or label=="Multiple NPCs" then return T("from.many") end
   return T("from.boss",label)
@@ -419,8 +419,7 @@ local function piece(row,value,p,env)
  o.where=p.zone and G.name(p) or src[2] and src[2]>0 and I.zone(src[2]) or G.name(p)
  o.accepted=src[1]==5 and G.accepted(src[5]) or nil
  o.near=value.near and not o.accepted or nil
- local killed=p.seen and src[1]<=2 and p.seen.names[S.kills.plain(src[3])]
- o.killed=killed or nil
+ o.killed=p.seen and src[1]<=2 and S.kills.count(p.seen,src[3]) or nil
  return o
 end
 local function chart(v,env)

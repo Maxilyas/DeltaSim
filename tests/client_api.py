@@ -110,6 +110,25 @@ S.goals.places=S.goals.places;S.state.goal={key="quests",name="x",lines={{id=170
     wrong=sorted(k for k in used if k.split('.')[1] not in kinds[k.split('.')[0]])
     print('Widgets:',len(used),'methods on',len({k.split('.')[0] for k in used}),'kinds')
     if wrong:raise SystemExit('No such method in this client: '+', '.join(wrong))
+def fields():
+    """A field of a module is a function or a value, never both: the second would break the calls of the first."""
+    functions,values={},{}
+    for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
+        if not f.endswith('.lua'):continue
+        code=ui.read('DeltaSim/'+f).replace('\r\n','\n')
+        if len(code)>400000:continue
+        code=re.sub(r'--[^\n]*','',code);alias={}
+        for name,local in re.findall(r'^S\.(\w+)=(\w+)$',code,re.M):alias[local]='S.'+name
+        for left,right in re.findall(r'^local ([\w,]+)=(.+)$',code,re.M):
+            for a,b in zip(left.split(','),right.split(',')):
+                if re.fullmatch(r'S\.\w+',b.strip()):alias[a]=b.strip()
+                elif b.strip() in ('DeltaSim','DeltaSimProfiles'):alias[a]={'DeltaSim':'S','DeltaSimProfiles':'M'}[b.strip()]
+        def full(x):head,_,rest=x.partition('.');return alias.get(head,f+':'+head)+'.'+rest
+        for x in re.findall(r'function (\w+(?:\.\w+)+)\s*\(',code):functions[full(x)]=f
+        for x in re.findall(r'(?<![\w.])(\w+(?:\.\w+)+)\s*=(?!=)',code):values[full(x)]=f
+    both=sorted(set(functions)&set(values))
+    assert not both,'A function and a value under one name: '+', '.join(both)
+    print(len(functions),'functions of the modules, none hidden by a value')
 def known():
     documented,events,body=set(),set(),[]
     base=SOURCE/'Interface/AddOns'
@@ -164,4 +183,5 @@ if __name__=='__main__':
     unexpected+=[n+' ('+f+')' for n,f in events.items() if n not in declared and not n.startswith('ANCHOR_')]
     if unexpected:raise SystemExit('Unknown to this client: '+', '.join(unexpected))
     widgets()
+    fields()
     window(words)

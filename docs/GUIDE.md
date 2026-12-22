@@ -33,8 +33,9 @@ Chaque alerte se coupe dans **Réglages**.
 | --- | --- | --- |
 | Flèche verte | C’est mieux | Le gain dépasse sa marge d’erreur |
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
-| Signe ambre | Trop proche | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
-| Signe ambre | À vérifier, Compromis | Un effet n’est pas compté, ou la pièce gagne d’un côté et perd de l’autre |
+| « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
+| « ? » ambre | À vérifier | Un effet de la pièce n’est pas compté |
+| « ± » ambre | Compromis | La pièce gagne d’un côté et perd de l’autre |
 | Trois points | Plus tard, Calcul en cours | Niveau trop bas, ou réponse pas encore prête |
 
 Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie pâle sa marge.
@@ -62,6 +63,8 @@ Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnag
 ### Équipement
 
 Ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte. Clique sur un emplacement de ton personnage pour voir tout ce qui peut le remplacer : à droite le plus dur à obtenir, en haut le plus gros gain. L’emplacement marqué « à changer » est celui qui a le plus à gagner.
+
+Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
 ### Objectifs
 
@@ -112,8 +115,7 @@ Ce qui n’est pas compté : ta survie, les soins, les déplacements, les change
 
 ## Sources, noms et prix
 
-- Un objet, une quête, un enchantement, un ensemble : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde.
-- Le client ne donne pas le nom d’un boss absent : les boss gardent leur nom anglais.
+- Un objet, une quête, un enchantement, un ensemble, un boss, une faction : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde, et reste s’il ne connaît pas la créature.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
 - Le prix d’un enchantement demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé.
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.
