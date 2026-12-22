@@ -347,3 +347,5 @@ Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a cho
 - **Anglais.** L’interface entière, choisie d’après le jeu ou dans les réglages. Le français n’a pas bougé : 1,47 million de textes comparés avant et après.
 
 Défauts plus anciens corrigés au passage : une infobulle fermée au milieu d’un combat pouvait reprendre sa série sur le hasard d’un autre calcul, le total restait vide après un changement d’équipement fenêtre ouverte, et la comparaison de butin avec WoWSims (`tests/loot_reference.py`) ne démarrait plus.
+
+`DeltaSim-0.25.0.zip` contient 88 fichiers identiques aux sources, SHA-256 `aec9337383c734e63942068b7b42e9998b9ba86661878bc8d67a5b0c5548b769`. Les 33 contrôles passent sur l’archive. Hors jeu seulement.
