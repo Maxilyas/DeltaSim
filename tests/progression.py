@@ -438,16 +438,18 @@ if v.selected.focus.facts then
  assert(v.page==1 and S.sheet.gear[slot]==id and S.same(S.live.gear,gear) and v.reset)
  v.reset();v=model();assert(S.same(S.sheet.gear,gear) and not v.reset)
 end
--- One slot after the other: what is owned, then what exists elsewhere, never a number that sums it up.
+-- One slot after the other: the worn piece, what else is owned, then what exists elsewhere, never a number that sums it up.
 local tried=0
 for _,slot in ipairs(DeltaSimProfiles.slots) do
  E.enter(1);E.pickSlot(slot);mockDrain(60000);v=model();honest()
- assert(v.chart and v.chart.facts and v.chart.slot==slot and #v.chart.options<=7)
+ local own=v.chart and v.chart.own
+ assert(v.chart and v.chart.facts and v.chart.slot==slot and #v.chart.options<=(own and 8 or 7))
+ assert((own~=nil)==(S.live.gear[slot]~=nil) and (not own or v.chart.options[1]==own and own.id==S.live.gear[slot] and own.where=="Tu la portes en jeu"))
  for _,o in ipairs(v.chart.options) do
-  assert(o.verdict.view and o.verdict.slot==slot and not o.value.delta and (o.tier>0)==(o.place~=nil),o.name)
-  o.open();assert(model().chart.selected.key==o.key);tried=tried+1
+  assert(o==own or o.verdict.view and o.verdict.slot==slot and not o.value.delta and (o.tier>0)==(o.place~=nil),o.name)
+  o.open();assert(model().chart.selected.key==o.key);honest();tried=tried+1
  end
- if #v.chart.options==0 then assert(v.empty and v.empty~="") end
+ if #v.chart.options==(own and 1 or 0) then assert(v.empty and v.empty~="") end
 end
 assert(tried>10,tried)
 -- The places, then the pieces of each one.
