@@ -650,8 +650,8 @@ local function everything(ui,v,X,Y)
   F.text(ui,X+60,y+2,240,22,fit(name(o),14,240),quality(ui,o),14)
   F.text(ui,X+60,y+23,240,18,M.slotNames[o.slot]..(o.later and "   ·   "..T("view.reach",o.later) or ""),dim,12)
   F.text(ui,X+308,y+2,214,22,fit(o.from or "",13,214),ink,13)
-  local note=o.killed and T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed) or o.accepted and T("from.accepted") or not v.map.selected.p.zone and o.where~=v.map.selected.name and o.where or ""
-  F.text(ui,X+308,y+23,214,18,fit(note,12,214),(o.killed or o.accepted) and tier[1] or dim,12)
+  local note=o.killed and T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed) or o.accepted and T("from.accepted") or o.near and T("from.near",o.where) or not v.map.selected.p.zone and o.where~=v.map.selected.name and o.where or ""
+  F.text(ui,X+308,y+23,214,18,fit(note,12,214),(o.killed or o.accepted or o.near) and tier[1] or dim,12)
   if r.view then
    for k=1,math.min(2,#r.view.cells) do F.text(ui,X+524,y+2+(k-1)*21,240,20,r.view.cells[k].text,shade(r.view.cells[k]),13,"RIGHT") end
   elseif r.delta then
