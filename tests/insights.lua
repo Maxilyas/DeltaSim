@@ -34,27 +34,20 @@ AtlasLootTooltip=mockExternalTip()
 AtlasLootTooltip:AddLine("Native item");AtlasLootTooltip:AddLine("Other addon")
 AtlasLootTooltip.data={id=15063};mockItemTooltip(AtlasLootTooltip,AtlasLootTooltip.data)
 assert(AtlasLootTooltip:body():find(T["tip.favorite"],1,true));AtlasLootTooltip:Hide()
--- An enchant costs what its materials cost, never the vendor price of the recipe. One missing price: no price.
-local calls={}
-Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id)
- assert(caller=="DeltaSim" and id~=16252);calls[id]=true
- return id==14344 and 10000 or id==12811 and 30000 or 5000
-end}}}
-local price=I.cost(M.enchant(b,16));assert(price==10 and calls[14344] and calls[12811])
-local quote=Auctionator.API.v1.GetAuctionPriceByItemID
-Auctionator.API.v1.GetAuctionPriceByItemID=function(_,id) if id==14344 then return 10000 end end
-assert(not I.cost(M.enchant(b,16)))
-Auctionator.API.v1.GetAuctionPriceByItemID=quote
--- Two recipes that give the same bonus keep their own materials and their own phase.
+-- Two recipes that give the same bonus keep their own materials, their own icon and their own phase. One
+-- missing price: no price at all.
 local same={}
 for _,e in ipairs(DeltaSimCatalog.enchants) do
  assert(e.apply and e.apply>0 and e.phase and e.icon)
  if e.id==2564 then same[e.apply]=e end
 end
 assert(same[25080].phase==D.release.unknown and same[23800].phase==1)
-calls={};local gloves=I.cost(same[25080]);local first=calls
-calls={};local weapon=I.cost(same[23800]);assert(gloves and weapon and not S.same(first,calls),"wrong recipe")
-Auctionator=nil
+C_TradeSkillUI={GetRecipeSchematic=function(id) return {reagentSlotSchematics={{required=true,quantityRequired=2,reagents={{itemID=id==25080 and 14344 or 12811}}}}} end}
+Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) assert(caller=="DeltaSim");return id==14344 and 10000 or nil end}}}
+assert(I.cost(same[25080])==2 and not I.cost(same[23800]))
+Auctionator.API.v1.GetAuctionPriceByItemID=function(_,id) return id==14344 and 10000 or 30000 end
+assert(I.cost(same[25080])==2 and I.cost(same[23800])==6)
+Auctionator,C_TradeSkillUI=nil,nil
 -- The place of a followed piece is announced once, and the piece itself when it drops.
 I.toggle(17068);I.toggle(11815)
 local count=#printed

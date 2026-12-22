@@ -46,14 +46,14 @@ local trinkets,threads=list(13,"item"),list(3,"enchant")
 local later;for _,e in ipairs(db.enchants) do if e.apply==29483 then later=e end end
 local function thread() for _,q in ipairs(R.rows) do if q.enchant==later then return true end end return false end
 assert(later.id==2717 and (list(3,"enchant","2717")>1 and thread())==released(later))
--- A followed piece that is not out stays followed, and stays out of the list.
+-- A piece the player follows himself is in the list of followed pieces, for its two places, out or not.
 S.state.wishes={[23041]=true};R.pick(13,"item");R.filter="wish";S.Draw()
-assert((#R.rows==0)==hidden and I.has(23041));R.filter="all"
+assert(#R.rows==2 and R.rows[1].id==23041 and R.rows[2].id==23041 and I.has(23041));R.filter="all"
 -- The setting shows everything, on every page at once, and is kept for this character alone.
 SlashCmdList.DELTASIM("reglages");press("Mon combat");press("Contenu à venir")
 assert(S.state.showUnreleased and P.defaultPhase()==0)
 assert(list(13,"item","23041")==1 and list(13,"item")>trinkets and list(3,"enchant","2717")>1 and thread() and list(3,"enchant")>=threads)
-R.pick(13,"item");R.filter="wish";S.Draw();assert(#R.rows==1 and R.rows[1].id==23041);R.filter="all";finish()
+finish()
 DeltaSimDB.goalsAuto=true;SlashCmdList.DELTASIM("objectifs")
 local G=S.goals
 local function collected() G.quiet=nil;G.stop();G.sign,G.collected=nil,nil;G.wake();for i=1,4000 do if G.collected then break end;advance() end;assert(G.collected and not G.error,G.error);G.stop();return #G.rows,G.place(3456) end

@@ -103,13 +103,14 @@ S.restore();E.lab("pieces",16);S.Draw();mockDrain(60000);S.Draw()
 local f=find(function(b)return b.inventory==16 end)
 f.scripts.OnEnter(f);assert(private[1].slot==16 and private[1].shown and not private[2].shown and not ShoppingTooltip1.shown)
 f.scripts.OnLeave(f)
-local ready,requested=false
-C_Item={IsItemDataCachedByID=function()return ready end,RequestLoadItemDataByID=function(id)requested=id end}
+local ready,asked=false,{}
+C_Item={IsItemDataCachedByID=function()return ready end,RequestLoadItemDataByID=function(id)asked[id]=true end}
 f=find(function(b)return b.slot==16 and b.itemID~=original and b.x>660 end)
+local requested=f.itemID
 locate(f,550)
 f.IsMouseOver=function()return true end
 f.scripts.OnEnter(f)
-assert(requested==f.itemID and private[1].text and not private[1].id)
+assert(asked[requested] and private[1].text and not private[1].id)
 -- A late response cannot restore a stale pair once its button is hidden.
 f.scripts.OnHide(f)
 ready=true

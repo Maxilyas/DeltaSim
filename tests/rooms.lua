@@ -43,6 +43,7 @@ end
 local textures={}
 C_Spell={GetSpellTexture=function(id)textures[id]=true;return id end}
 Auctionator={API={v1={GetAuctionPriceByItemID=function()return 10000 end}}}
+C_TradeSkillUI={GetRecipeSchematic=function(id) return {reagentSlotSchematics={{required=true,quantityRequired=4,reagents={{itemID=14344}}}}} end}
 S.essential.lab("pieces")
 -- One enchant of a place. Its icon and its tooltip are those of the recipe, not of the buff it can trigger.
 local function look(slot,id,query)
@@ -90,7 +91,7 @@ assert(DeltaSimPreviewTooltip:all():find(T["slot.try"],1,true))
 f.scripts.OnLeave(f);assert(not DeltaSimPreviewTooltip.shown and not DeltaSimWornTooltip.shown)
 C_Item={IsItemDataCachedByID=function() return false end,RequestLoadItemDataByID=function() end}
 f.scripts.OnEnter(f);assert(DeltaSimPreviewTooltip:all():find(db.items[278224].name,1,true));f.scripts.OnLeave(f)
-C_Item=nil;C_Spell=nil;Auctionator=nil;R.query=""
+C_Item=nil;C_Spell=nil;Auctionator=nil;C_TradeSkillUI=nil;R.query=""
 GameTooltip=old;CreateFrame=create;UIParent.GetEffectiveScale=nil
 
 -- Every icon of the list of enchants, stones and oils comes from the client.

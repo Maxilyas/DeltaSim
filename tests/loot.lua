@@ -88,10 +88,10 @@ mockBags[0][2]=""
 local read=C_Container.GetContainerItemLink
 C_Container.GetContainerItemLink=function(b,s) if s~=2 or b~=0 then return read(b,s) end end
 C_Container.GetContainerItemID=function()return 12590 end
-local requested
-C_Item={RequestLoadItemDataByID=function(id) requested=id end}
+local requested={}
+C_Item={RequestLoadItemDataByID=function(id) requested[id]=true end}
 mockEvent("BAG_UPDATE_DELAYED")
-assert(requested==12590)
+assert(requested[12590])
 C_Container.GetContainerItemLink=read
 local link="|cffa335ee|H"..mockItem(12590,2564).."|h[Hurlevent]|h|r"
 mockBags[0][2]=link
