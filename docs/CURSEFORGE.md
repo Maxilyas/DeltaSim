@@ -4,7 +4,7 @@
 | --- | --- |
 | Nom du projet | DeltaSim |
 | Jeu | World of Warcraft · Forever |
-| Langue de l’interface | Français |
+| Langues de l’interface | Français, anglais |
 | Avatar | [PNG 400 × 400](media/deltasim.png) |
 | Animation de présentation | [GIF](media/deltasim.gif) · écrans de l’addon avec un personnage de démonstration |
 | Archive | `DeltaSim-0.24.0.zip` · dossier unique `DeltaSim` |
