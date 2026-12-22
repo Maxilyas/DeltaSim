@@ -36,56 +36,79 @@ local function dial(ui,x,y,w,label,value,less,more,tip)
  F.button(ui,x+w-28,y+1,28,28,"+",more,"dark",label,17)
  if tip then ui.hit(x,y,w-172,30,nil,tip) end
 end
+-- A target or a place with its picture: recognised before it is read. note stands at the right, in its color.
+local function tile(ui,x,y,w,h,icon,name,on,fn,tip,note,color)
+ F.well(ui,x,y,w,h,on)
+ local m=math.min(36,h-6)
+ F.medal(ui,x+4,y+(h-m)/2,m,icon,on and "FFD21A" or "B49A66")
+ local right=note and note~="" and F.width(note,12)+10 or 0
+ local wide=w-m-12-right
+ -- The longest word decides: it is never cut when a smaller letter saves it.
+ local size=F.width(name,13)<=wide and 13 or 12
+ for word in name:gmatch("%S+") do if F.width(word,size)>wide then size=11 end end
+ local lines=F.width(name,size)>wide and h>=36 and 2 or 1
+ F.text(ui,x+m+8,y,wide,h,lines>1 and F.lay(name,size,wide,2) or F.fit(name,size,wide),on and F.gold or F.ink,size,nil,lines>1 and 2 or nil)
+ if right>0 then F.text(ui,x+w-right-4,y,right,h,note,color or F.dim,12,"RIGHT") end
+ return ui.hit(x,y,w,h,fn,tip or name)
+end
 local function fight(ui,X0,Y,w,h)
  local d=DeltaSimDB
  local t=d.target
  F.well(ui,X0,Y,w,h)
- F.text(ui,X0+14,Y+6,152,24,T("target.fight"),F.gold,15)
- local where=R.spot() or S.biomes.label(t)
- F.button(ui,X0+w-208,Y+5,198,26,F.fit(where and T("place.at",where) or T("place.none"),12,188),function() R.where,R.pets,R.first=not R.where or nil,nil,1;R.quit() end,R.where and "red" or "dark",T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),12)
+ F.text(ui,X0+14,Y+5,w-28,24,T("target.fight"),F.gold,15)
  -- Six fights to start from. Each one can be changed below: the first lights only while it is still that target.
  local function chosen(a) if a[1]==0 then return not t.boss and t.level==63 and t.armor==3731 and not t.family and not t.mob end return t.boss==a[1] end
- local list=X.presets
- for j,a in ipairs(list) do
-  local x,y=X0+10+((j-1)%3)*122,Y+34+math.floor((j-1)/3)*42
-  local size=F.width(a[2],12)<=109 and 12 or 10
-  F.button(ui,x,y,118,36,F.fit(a[2],size,109),set(function() X.choose(j) end),chosen(a) and "red" or "dark",a[2].."\n"..T("target.presetTip"),size)
+ for j,a in ipairs(X.presets) do
+  tile(ui,X0+10+((j-1)%3)*122,Y+32+math.floor((j-1)/3)*50,118,46,S.emblem.target(a[1]),a[2],chosen(a),set(function() X.choose(j) end),a[2].."\n"..T("target.presetTip"))
  end
+ -- Where it takes place: some pieces are worth more in a forest, in the snow or in a city.
+ local zone=R.at()
+ local where=zone and S.insights.zone(zone) or S.biomes.label(t)
+ tile(ui,X0+10,Y+134,w-20,40,S.emblem.of(zone) or "inv_misc_spyglass_01",where and T("place.at",where) or T("place.none"),R.where,
+  function() R.where,R.pets,R.first=not R.where or nil,nil,1;R.quit() end,T("place.tip")..(where and "\n"..(S.biomes.label(t) or "") or ""),T(R.where and "play.petsBack" or "place.change"))
  local x,wide=X0+14,w-28
- local y=Y+124
- dial(ui,x,y,wide,T("target.length"),T("context.duration",d.duration),set(function(q) q.duration=nearest(seconds,q.duration,-1);q.durationVariation=math.min(q.durationVariation,q.duration-1) end),
-  set(function(q) q.duration=nearest(seconds,q.duration,1) end),T("target.lengthTip"))
- dial(ui,x,y+34,wide,T("target.level"),tostring(t.level),set(function(q) q.target.level=math.max(60,q.target.level-1);q.target.boss=nil;q.followTarget=false end),
-  set(function(q) q.target.level=math.min(63,q.target.level+1);q.target.boss=nil;q.followTarget=false end),T("target.levelTip"))
- dial(ui,x,y+68,wide,T("target.armor"),tostring(t.armor),set(function(q) q.target.armor=nearest(armors,q.target.armor,-1);q.manualArmor=q.target.armor;q.target.boss=nil end),
-  set(function(q) q.target.armor=nearest(armors,q.target.armor,1);q.manualArmor=q.target.armor;q.target.boss=nil end),T("target.armorTip"))
- dial(ui,x,y+102,wide,T("target.kind"),M.mobNames[creature(t)],set(another(-1)),set(another(1)),T("target.kindTip"))
- dial(ui,x,y+136,wide,T("target.count"),tostring(t.count or 1),set(function(q) q.target.count=math.max(1,(q.target.count or 1)-1) end),set(function(q) q.target.count=math.min(8,(q.target.count or 1)+1) end),T("target.countTip"))
- if t.count then
-  dial(ui,x,y+170,wide,T("target.adds"),T("target.window",t.addStart or 0,t.addEnd or d.duration),
-   set(function(q) q.target.addStart=math.max(0,(q.target.addStart or 0)-5) end),set(function(q) q.target.addStart=math.min(q.duration-5,(q.target.addStart or 0)+5) end),T("target.addsTip"))
- else F.text(ui,x,y+170,wide,30,T("target.alone"),"8C857A",12) end
- dial(ui,x,y+204,wide,T("target.pause"),t.pauseLen and T("target.pauseAt",t.pauseLen,t.pauseAt or 0) or T("target.noPause"),
-  set(function(q) q.target.pauseLen=math.max(0,(q.target.pauseLen or 0)-5) end),
-  set(function(q) q.target.pauseLen=math.min(q.duration-1,(q.target.pauseLen or 0)+5);q.target.pauseAt=q.target.pauseAt or math.floor((q.duration-q.target.pauseLen)/2) end),T("target.pauseTip"))
- -- Where it takes place, and what the character suffers.
- local row=y+244
+ local y=Y+182
+ if R.more then
+  dial(ui,x,y,wide,T("target.count"),tostring(t.count or 1),set(function(q) q.target.count=math.max(1,(q.target.count or 1)-1) end),set(function(q) q.target.count=math.min(8,(q.target.count or 1)+1) end),T("target.countTip"))
+  if t.count then
+   dial(ui,x,y+34,wide,T("target.adds"),T("target.window",t.addStart or 0,t.addEnd or d.duration),
+    set(function(q) q.target.addStart=math.max(0,(q.target.addStart or 0)-5) end),set(function(q) q.target.addStart=math.min(q.duration-5,(q.target.addStart or 0)+5) end),T("target.addsTip"))
+  else F.text(ui,x,y+34,wide,30,T("target.alone"),"8C857A",12) end
+  dial(ui,x,y+68,wide,T("target.pause"),t.pauseLen and T("target.pauseAt",t.pauseLen,t.pauseAt or 0) or T("target.noPause"),
+   set(function(q) q.target.pauseLen=math.max(0,(q.target.pauseLen or 0)-5) end),
+   set(function(q) q.target.pauseLen=math.min(q.duration-1,(q.target.pauseLen or 0)+5);q.target.pauseAt=q.target.pauseAt or math.floor((q.duration-q.target.pauseLen)/2) end),T("target.pauseTip"))
+ else
+  dial(ui,x,y,wide,T("target.length"),T("context.duration",d.duration),set(function(q) q.duration=nearest(seconds,q.duration,-1);q.durationVariation=math.min(q.durationVariation,q.duration-1) end),
+   set(function(q) q.duration=nearest(seconds,q.duration,1) end),T("target.lengthTip"))
+  dial(ui,x,y+34,wide,T("target.level"),tostring(t.level),set(function(q) q.target.level=math.max(60,q.target.level-1);q.target.boss=nil;q.followTarget=false end),
+   set(function(q) q.target.level=math.min(63,q.target.level+1);q.target.boss=nil;q.followTarget=false end),T("target.levelTip"))
+  dial(ui,x,y+68,wide,T("target.armor"),tostring(t.armor),set(function(q) q.target.armor=nearest(armors,q.target.armor,-1);q.manualArmor=q.target.armor;q.target.boss=nil end),
+   set(function(q) q.target.armor=nearest(armors,q.target.armor,1);q.manualArmor=q.target.armor;q.target.boss=nil end),T("target.armorTip"))
+  dial(ui,x,y+102,wide,T("target.kind"),M.mobNames[creature(t)],set(another(-1)),set(another(1)),T("target.kindTip"))
+ end
+ -- The rare settings wait behind one button, which tells them when they are used.
+ local told={}
+ if t.count then told[1]=T("context.targets",t.count) end
+ if t.pauseLen then told[#told+1]=T("encounter.pause",t.pauseLen) end
+ F.button(ui,X0+10,y+138,w-20,28,R.more and T("target.less") or #told>0 and table.concat(told,"   ·   ") or T("target.more"),function() R.more=not R.more or nil end,not R.more and #told>0 and "red" or "dark",T(R.more and "target.lessTip" or "target.moreTip"),13)
+ -- What the character suffers, and the creature it looks at.
+ local row=y+172
  local options={{"follow",d.followTarget,function(q) q.followTarget=not q.followTarget;if q.followTarget then q.manualArmor=q.target.armor;S.insights.target() end end}}
  if S.class.key=="ROGUE" then options[2]={"bleeding",t.bleeding,function(q) q.target.bleeding=not q.target.bleeding or nil end} end
- for j,o in ipairs(options) do F.check(ui,x+(j-1)*(wide/2+3),row,wide/2-3,30,T("target."..o[1]),o[2],set(o[3]),T("target."..o[1].."Tip",S.names.of(276743))) end
+ for j,o in ipairs(options) do F.check(ui,x-4+(j-1)*(w-20)/2+(j-1)*2,row,(w-20)/2-2,28,T("target."..o[1]),o[2],set(o[3]),T("target."..o[1].."Tip",S.names.of(276743))) end
  -- What is left to gain against this target: four numbers players look for.
  if not S.ep then
   local caps=X.caps(S.profile())
-  F.text(ui,x,row+38,wide,20,T("target.caps"),F.dim,12)
+  F.text(ui,x,row+34,wide,20,T("target.caps"),F.dim,12)
   for j,c in ipairs(caps) do
    local cx=x+((j-1)%2)*(wide/2+3)
-   local cy=row+58+math.floor((j-1)/2)*19
+   local cy=row+53+math.floor((j-1)/2)*19
    local box=wide/2-52
    local size=F.width(c[1],12)<=box and 12 or 11
    F.text(ui,cx,cy,box,19,F.fit(c[1],size,box),F.dim,size)
    F.text(ui,cx+box,cy,46,19,S.percent(string.format("%.1f",c[2])),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
   end
-  ui.hit(x,row+38,wide,58,nil,T("target.capsTip"))
+  ui.hit(x,row+34,wide,58,nil,T("target.capsTip"))
  end
 end
 
@@ -263,12 +286,12 @@ local function places()
  R.places=list
  return list
 end
--- The name of the place whose biomes are exactly those of the fight, when one was chosen.
-function R.spot()
+-- The place whose biomes are exactly those of the fight, when one was chosen.
+function R.at()
  local t=DeltaSimDB.target
  if not S.biomes.label(t) then return end
- if R.zone and same(t,R.zone) then return S.insights.zone(R.zone) end
- for _,q in ipairs(places()) do if same(t,q.zone) then return S.insights.zone(q.zone) end end
+ if R.zone and same(t,R.zone) then return R.zone end
+ for _,q in ipairs(places()) do if same(t,q.zone) then return q.zone end end
 end
 local function spots(ui,X0,Y,w,h)
  local t,B2=DeltaSimDB.target,S.biomes
@@ -310,24 +333,24 @@ local function spots(ui,X0,Y,w,h)
  for j,q in ipairs(places()) do
   local row=R.spots["z"..q.zone]
   local on=B2.label(t) and same(t,q.zone) or false
-  local x,top=X0+10+((j-1)%2)*(half+6),y+math.floor((j-1)/2)*30
+  local x,top=X0+10+((j-1)%2)*(half+6),y+math.floor((j-1)/2)*39
   local text,color=note(row)
   local name=S.insights.zone(q.zone) or "?"
   local names={}
   for _,index in ipairs(B2.of(q.zone)) do names[#names+1]=B2.list[index].name end
-  F.check(ui,x,top,half,27,name,on,function() R.zone=not on and q.zone or nil;W.fight(function(d) d.target.boss=nil;if on then B2.clear(d.target) else B2.place(d.target,q.zone) end end) end,
-   name.."\n"..table.concat(names,", ")..(DeltaSimAreas.flasks[q.zone] and "\n"..T("place.flasks") or "")..worth(row),nil,text,color)
+  tile(ui,x,top,half,36,S.emblem.of(q.zone) or "inv_misc_spyglass_01",name,on,function() R.zone=not on and q.zone or nil;W.fight(function(d) d.target.boss=nil;if on then B2.clear(d.target) else B2.place(d.target,q.zone) end end) end,
+   name.."\n"..table.concat(names,", ")..(DeltaSimAreas.flasks[q.zone] and "\n"..T("place.flasks") or "")..worth(row),text,color)
  end
- y=y+math.ceil(#places()/2)*30+4
- F.text(ui,X0+14,y,w-28,20,T("place.oneByOne"),F.dim,12)
- y=y+20
+ y=y+math.ceil(#places()/2)*39+1
+ F.text(ui,X0+14,y,w-28,18,T("place.oneByOne"),F.dim,12)
+ y=y+19
  -- The ground, then what changes with the hour and the season.
  local here=M.areas(t)
  for index,b in ipairs(B2.list) do
   local row=R.spots["b"..index]
   local text,color=note(row)
   if text=="…" then text="" end
-  F.check(ui,X0+10+((index-1)%2)*(half+6),y+math.floor((index-1)/2)*27,half,24,b.name,here[index] or false,function()
+  F.check(ui,X0+10+((index-1)%2)*(half+6),y+math.floor((index-1)/2)*23,half,21,b.name,here[index] or false,function()
    R.zone=nil;W.fight(function(d) B2.set(d.target,index,not here[index]) end)
   end,b.name..worth(row),nil,text=="=" and "" or text,color)
  end

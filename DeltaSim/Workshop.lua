@@ -84,6 +84,29 @@ function W.reset()
  if combat() or not W.trying() then return end
  S.replace(W.real());S.message=T("work.back");W.run()
 end
+-- One place back to what the character wears, with its enchantment. A weapon held in both hands takes the other hand
+-- along, and a single ring that changed finger takes the other finger.
+local twin={[11]=12,[12]=11,[13]=14,[14]=13}
+function W.mine(z,slot)
+ local live,other=S.live,twin[slot]
+ local function two(b) return (DeltaSimCatalog.items[b.gear[16]] or {}).hand==4 end
+ local list={slot}
+ if (slot==16 or slot==17) and (two(live) or two(z)) then list={16,17}
+ elseif other and live.gear[slot] and z.gear[other]==live.gear[slot] then
+  list={slot,other};z.gear[slot],z.gear[other]=nil,nil
+ end
+ for _,s in ipairs(list) do
+  local ok,err=M.equip(z,s,live.gear[s])
+  if not ok then return err end
+  z.ench[s],z.suffix[s]=live.ench[s],live.suffix[s]
+ end
+end
+function W.back(slot) return W.change(function(z) return W.mine(z,slot) end,T("work.mine",M.slotNames[slot])) end
+-- Is something of this place on trial?
+function W.tried(slot)
+ local b,live=S.sheet,S.live
+ return b.gear[slot]~=live.gear[slot] or b.ench[slot]~=live.ench[slot] or b.suffix[slot]~=live.suffix[slot]
+end
 
 -- What differs from the real character, one line per change, each with the way back.
 function W.changes()
@@ -95,11 +118,7 @@ function W.changes()
   local id,old=b.gear[slot],real.gear[slot]
   local whole=id~=old or b.suffix[slot]~=real.suffix[slot]
   if whole then
-   add({key="slot"..slot,slot=slot,aspect="item",id=id,name=id and S.describe.name(id) or T("work.taken"),run=function(z)
-    local ok,err=M.equip(z,slot,old)
-    if not ok then return err end
-    z.ench[slot],z.suffix[slot]=real.ench[slot],real.suffix[slot]
-   end})
+   add({key="slot"..slot,slot=slot,aspect="item",id=id,old=old,name=id and S.describe.name(id) or T("work.taken",M.slotNames[slot]),run=function(z) return W.mine(z,slot) end})
   end
   if b.ench[slot]~=real.ench[slot] and (not whole or b.ench[slot]) then
    local e=M.enchant(b,slot)
@@ -139,7 +158,7 @@ end
 function W.value(ui,v,right,y,h,full,wide)
  if not v then F.text(ui,right-66,y,66,h,"…",F.dim,17,"RIGHT");return end
  local face=S.bench.face(v)
- F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,face,v.delta,v.margin or 0,full)
+ if wide~=0 then F.gauge(ui,right-72-(wide or 118),y+h/2-5,wide or 118,10,face,v.delta,v.margin or 0,full) end
  F.text(ui,right-66,y,66,h,math.abs(v.delta)<.05 and "=" or whole(v.delta),v.n>0 and v.n<S.bench.firm and F.dim or F.tone[face],17,"RIGHT")
 end
 -- The answer of a search: a sign, what to do and what it brings, then how sure it is. without: nothing worth a change
@@ -189,7 +208,6 @@ function W.model(v)
  v.sub=S.message or here().hint and here().hint() or T("room."..W.room..(W.room=="talents" and W.rooms.talents.walking() and "Road" or "").."Tip")
  v.undo=#S.past>0 and W.undo or nil
  v.trying=W.trying()
- if v.trying then v.reset,v.resetTip=W.reset,T("work.resetTip") end
 end
 local HEAD=38
 function W.draw(ui,X,Y,w,h,v)

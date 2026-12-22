@@ -6,10 +6,10 @@ local Z={}
 S.tour=Z
 -- What each step shows: a page, and the rectangle it speaks about inside the panel (0,0 is its corner).
 local steps={
- {key="sheet",page=1,sheet=true},
- {key="list",page=1,x=14,y=62,w=326,h=518},
- {key="answer",page=1,x=348,y=62,w=456,h=518},
- {key="goals",page=2,x=14,y=60,w=788,h=520},
+ {key="sheet",page=1,x=14,y=60,w=788,h=62},
+ {key="answer",page=1,x=348,y=124,w=458,h=456},
+ {key="try",page=1,x=348,y=516,w=458,h=64},
+ {key="goals",page=2,x=14,y=60,w=788,h=294},
  {key="fight",page=1,x=300,y=582,w=506,h=48},
 }
 Z.count=#steps
@@ -41,24 +41,26 @@ local function dim(color)
 end
 local over={label=true,icon=true,mini=true,art=true,decal=true,badge=true,skin6=true,skin7=true}
 -- out holds the commands of the page. X, Y are the corner of the panel, docked: the character of the
--- game stands beside it and the first step points at it.
+-- game stands beside it.
 function Z.draw(ui,out,X,Y,docked)
  local s=steps[Z.step]
  if not s then return end
  local wide,high=S.extent()
- local x,y,w,h
- if s.sheet and docked then x,y,w,h=X+2,Y+62,8,518
- elseif s.sheet then x,y,w,h=18,18,396,636
- elseif s.key=="fight" and low() then x,y,w,h=X+14,Y+s.y,788,s.h
- else x,y,w,h=X+s.x,Y+s.y,s.w,s.h end
- -- The words stand where the rectangle leaves the most room.
- local BW,BH=380,178
- local bx,by
- if s.sheet then bx,by=X+100,Y+190
- elseif s.y>400 then bx,by=x+w-BW,y-BH-14
- elseif s.w>600 then bx,by=x+w/2-BW/2,y+h/2-BH/2+40
- elseif s.x>200 then bx,by=math.max(8,x-BW-14),y+150
- else bx,by=x+w+14,y+150 end
+ local x,y,w,h=X+s.x,Y+s.y,s.w,s.h
+ if s.key=="fight" and low() then x,w=X+14,788 end
+ local text=T("tour."..s.key..(s.key=="sheet" and docked and "Docked" or low() and S.texts["tour."..s.key.."Low"] and "Low" or "Text"))
+ -- The words never cover what they speak about: beside it, else under it, else above it.
+ local BW=math.min(400,x-X-22)
+ local beside=BW>=300
+ if not beside then BW=400 end
+ local lines=F.rows(text,14,BW-40,7)
+ local BH=98+lines*18
+ local bx,by=x-BW-14,math.min(y+40,Y+580-BH)
+ if not beside then
+  bx=math.max(X+8,math.min(x+w-BW,x+w/2-BW/2))
+  by=y+h+14
+  if by+BH>high-10 then by=y-BH-14 end
+ end
  -- Nothing of the page shows through the words.
  for j=#out,1,-1 do
   local c=out[j]
@@ -76,13 +78,15 @@ function Z.draw(ui,out,X,Y,docked)
  for _,q in ipairs({{bx,by,BW,2},{bx,by+BH-2,BW,2},{bx,by,2,BH},{bx+BW-2,by,2,BH}}) do F.stretch(ui,"skin7","gloss",q[1],q[2],q[3],q[4],"A08A55") end
  F.text(ui,bx+20,by+12,BW-100,28,T("tour."..s.key),F.gold,18)
  F.text(ui,bx+BW-80,by+12,60,28,T("tour.step",Z.step,#steps),F.dim,13,"RIGHT")
- F.text(ui,bx+20,by+42,BW-40,80,T("tour."..s.key..(s.sheet and docked and "Docked" or low() and S.texts["tour."..s.key.."Low"] and "Low" or "Text")),F.ink,14,nil,4)
+ F.text(ui,bx+20,by+42,BW-40,lines*18,text,F.ink,14,nil,lines)
  local function button(a,b,label,fn,kind)
   F.stretch(ui,"skin7",kind=="red" and "button_red" or "button_dark",a,by+BH-46,b,32)
   F.text(ui,a+4,by+BH-46,b-8,32,label,kind=="red" and "FFE28A" or "EFE8DA",14,"CENTER")
   ui.hit(a,by+BH-46,b,32,fn,label)
  end
- button(bx+20,110,T("tour.leave"),Z.stop)
- if Z.step>1 then button(bx+BW-250,100,T("tour.back"),function() go(-1) end) end
- button(bx+BW-140,120,T(Z.step==#steps and "tour.finish" or "tour.next"),function() go(1) end,"red")
+ local slim=BW<370
+ local onward=slim and 104 or 120
+ button(bx+(slim and 16 or 20),slim and 84 or 110,T("tour.leave"),Z.stop)
+ if Z.step>1 then button(bx+BW-(slim and 206 or 250),slim and 80 or 100,T("tour.back"),function() go(-1) end) end
+ button(bx+BW-onward-(slim and 16 or 20),onward,T(Z.step==#steps and "tour.finish" or "tour.next"),function() go(1) end,"red")
 end

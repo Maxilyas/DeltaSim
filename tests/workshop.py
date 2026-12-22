@@ -79,7 +79,7 @@ local both=S.results.gain
 assert(#W.changes()==2 and S.sheet.ench[16]==crusader.enchant.id)
 local v=S.essentialModel()
 assert(v.gain==both and v.undo and v.reset and v.trying)
-assert(seen("Tes essais") and seen("avec tes essais"))
+assert(seen("Tes essais") and seen("À l’essai") and #v.trial.items==2)
 -- One change goes back alone.
 local line;for _,c in ipairs(W.changes()) do if c.aspect=="enchant" then line=c end end
 W.change(line.run);settle();assert(#W.changes()==1 and not S.sheet.ench[16])
@@ -174,7 +174,26 @@ I.toggle(17068);S.Draw();assert(#R.rows==2 and R.rows[1].id==17068 and R.rows[2]
 R.filter="all";R.query="deathbringer";S.Draw();assert(#R.rows==1 and R.rows[1].id==17068);R.query="";settle()
 -- Emptying a place is a trial like another.
 W.change(function(z) local ok,err=M.equip(z,17,nil);if not ok then return err end end);settle()
-assert(not S.sheet.gear[17] and S.results.gain<0 and seen("Emplacement vidé"));W.undo();settle()
+assert(not S.sheet.gear[17] and S.results.gain<0 and seen("Main gauche : vide"));W.undo();settle()
+local T=S.texts
+-- The poison and the stone of a hand survive its emptying, by each of the three ways back, and so do their fights.
+for _,own in ipairs({true,false}) do
+ S.sheet.autoRaid=own or nil
+ local before,dps=M.copy(S.sheet),S.results.dps
+ local function empty() W.change(function(z) local ok,err=M.equip(z,17,nil);if not ok then return err end end);assert(not S.sheet.poisons.oh and not S.sheet.stones[17] and S.sheet.kept) end
+ -- What everything is compared with keeps its poison while the hand is empty.
+ empty();local base=L.baseline();assert(S.same(base.poisons,before.poisons) and S.same(base.stones,before.stones) and base.gear[17])
+ W.back(17);assert(S.same(before,S.sheet))
+ empty();W.reset();assert(S.same(before,S.sheet))
+ empty();local v=S.essentialModel();assert(#v.trial.items==1 and v.trial.items[1].slot==17);v.trial.items[1].run();assert(S.same(before,S.sheet));settle();assert(S.results.dps==dps)
+end
+-- The piece of the player stands above the list, whatever the filter: one click brings it back.
+R.pick(16);R.filter="mine";S.Draw();assert(seen(T["slot.own"]) and seen(T["slot.worn"]))
+press(T["slot.remove"]);assert(not S.sheet.gear[16] and W.tried(16));S.Draw();assert(S.essentialModel().missing and seen(T["home.restore"]) and not seen(T["action.fix"]))
+press(T["action.mine"]);assert(S.sheet.gear[16]==S.live.gear[16] and not W.trying());R.filter="all";settle()
+local before=M.copy(S.sheet)
+-- The two rings changed fingers: a single ring comes back even when the other finger holds it.
+W.change(function(z) z.gear[11],z.gear[12]=z.gear[12],z.gear[11] end);W.back(11);assert(S.same(before.gear,S.sheet.gear));settle()
 ''')
     print("Workshop: enchants, stones, poisons, filters, search, empty place OK")
 
@@ -219,6 +238,19 @@ if both then
  assert(S.sheet.gear[16]==both and not S.sheet.gear[17])
 end
 W.reset();settle();assert(not W.trying())
+-- One click brings back both hands: one of them alone would hold a weapon that the other does not allow.
+if both then
+ local one,off;for id,i in pairs(DeltaSimCatalog.items) do if M.fits(i,16) and i.hand~=4 and P.fitsPhase(i) and (not one or id<one) then one=id elseif M.fits(i,17) and i.hand~=4 and not M.fits(i,16) and P.fitsPhase(i) and (not off or id<off) then off=id end end
+ local was=M.copy(S.live.gear)
+ for _,way in ipairs({{both},{one,off}}) do
+  S.live.gear[16],S.live.gear[17]=way[1],way[2];S.live.ench[16],S.live.ench[17]=nil,nil;S.live.suffix[16],S.live.suffix[17]=nil,nil;W.reset();settle()
+  assert(not W.trying() and S.sheet.gear[16]==way[1] and S.sheet.gear[17]==way[2])
+  local rival=way[2] and {both} or {one,off}
+  W.change(function(z) local ok,err=M.equip(z,16,rival[1]);if ok and rival[2] then ok,err=M.equip(z,17,rival[2]) end;if not ok then return err end end)
+  assert(S.sheet.gear[16]==rival[1] and S.sheet.gear[17]==rival[2]);W.back(16);assert(not W.trying(),token)
+ end
+ S.live.gear=was;W.reset();settle()
+end
 ''')
             display.checked_layout(vm,token+mode)
     print("Workshop: Hunter and Paladin, DPS and EP, two-handed weapons OK")
@@ -419,17 +451,17 @@ click("Forêt et prairie");S.Draw();settle()
 assert(M.areas(DeltaSimDB.target)[forest] and S.context.current().key=="custom" and S.context.label(S.context.current(),true):find("Forêt et prairie",1,true))
 local a=M.build(S.sheet,DeltaSimDB);assert(a.target.biomes[forest] and a.stats.ap>0)
 -- A place brings all of its biomes, and its flasks. It is named as long as the fight has exactly those.
-click("Forêt et prairie");assert(not B2.label(DeltaSimDB.target) and not Z.spot())
-S.Draw();click("Hyjal Summit");assert(Z.spot()=="Hyjal Summit" and DeltaSimDB.target.zone==16597)
-S.Draw();assert(seen("Lieu : Hyjal Summit"));click("Nuit");assert(Z.spot()=="Hyjal Summit" and M.areas(DeltaSimDB.target)[B2.keys.night])
+click("Forêt et prairie");assert(not B2.label(DeltaSimDB.target) and not Z.at())
+S.Draw();click("Hyjal Summit");assert(Z.at()==16597 and DeltaSimDB.target.zone==16597)
+S.Draw();assert(seen("Lieu : Hyjal Summit"));click("Nuit");assert(Z.at()==16597 and M.areas(DeltaSimDB.target)[B2.keys.night])
 S.Draw();click("Jour");assert(not M.areas(DeltaSimDB.target)[B2.keys.night] and M.areas(DeltaSimDB.target)[B2.keys.day])
-S.Draw();click("Zone hantée");assert(not Z.spot() and seen("Lieu : Forêt et prairie"))
+S.Draw();click("Zone hantée");assert(not Z.at() and seen("Lieu : Forêt et prairie"))
 S.Draw();click("Les bonus liés");assert(not B2.label(DeltaSimDB.target) and not DeltaSimDB.target.zone)
 -- Where the character stands.
 function GetInstanceInfo() return "Stratholme","party" end
-S.Draw();click("Reprend le lieu");assert(Z.spot()=="Stratholme" and M.areas(DeltaSimDB.target)[B2.keys.haunted] and S.message:find("Stratholme",1,true),S.message)
+S.Draw();click("Reprend le lieu");assert(Z.at()==2017 and M.areas(DeltaSimDB.target)[B2.keys.haunted] and S.message:find("Stratholme",1,true),S.message)
 function GetInstanceInfo() return "Nowhere","none" end
-S.Draw();click("Reprend le lieu");assert(Z.spot()=="Stratholme" and S.message:find("à la main",1,true))
+S.Draw();click("Reprend le lieu");assert(Z.at()==2017 and S.message:find("à la main",1,true))
 -- Solo, dungeon and raid are no place in particular.
 S.context.apply("dungeon");assert(not B2.label(DeltaSimDB.target))
 S.undo()

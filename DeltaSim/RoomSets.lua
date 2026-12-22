@@ -13,10 +13,7 @@ local function wear(b,o)
  for _,key in ipairs(parts) do if o[key] then b[key]=M.copy(o[key]) end end
  b.needsTalents,b.fallback=nil,nil
  for _,slot in ipairs({16,17}) do
-  local i=db.items[b.gear[slot]]
-  if not M.stoneFits(i,db.consumes[b.stones[slot]]) then b.stones[slot]=nil end
-  local hand=slot==16 and "mh" or "oh"
-  if not i or not i.low then b.poisons[hand]=nil elseif b.autoRaid and M.prepareHand and not S.mana then M.prepareHand(b,slot) end
+  if not M.hold(b,slot) and b.autoRaid and not S.mana then M.prepareHand(b,slot) end
  end
 end
 R.wear=wear

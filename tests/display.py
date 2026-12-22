@@ -487,11 +487,11 @@ press("Essayer sans l’équiper");mockDrain(60000)
 v=model()
 assert(v.page==1 and S.sheet.gear[slot]==17068 and S.live.gear[slot]~=17068 and S.same(S.live.gear,wornGear))
 assert(v.slots[slot].changed and v.slots[slot].slot==slot and not v.slots[slot].inventory and v.gear[slot]==17068 and v.marks[slot].tried.id==17068)
-assert(v.reset and v.value==S.results.dps and v.gain==S.results.gain and v.gain>0 and seen(T["sheet.tried"]) and seen(T["bar.trial"]))
+assert(v.reset and v.value==S.results.dps and v.gain==S.results.gain and v.gain>0 and seen(T["sheet.tried"]) and seen(T["bar.trying"]) and #v.trial.items==1 and v.action.label==T["action.mine"])
 -- Back to the worn equipment. Talents and preparation are not reset.
 M.toggleBuff(S.sheet,"battleShout");S.changed();S.simulate(false,true);mockDrain(60000)
 buffs=M.copy(S.sheet.buffs)
-press("Remettre ma vraie tenue");mockDrain(60000)
+press("Reprendre ma tenue");mockDrain(60000)
 v=model()
 assert(S.sheet.gear[slot]==S.live.gear[slot] and not v.reset and v.slots[slot].inventory==slot and not v.gain and seen(string.format(T["bar.worn"],"DPS")))
 assert(S.same(S.sheet.talents,talents) and S.same(S.sheet.buffs,buffs) and not S.sheet.buffs.battleShout and v.value==S.results.dps)
@@ -499,7 +499,8 @@ assert(S.same(S.sheet.talents,talents) and S.same(S.sheet.buffs,buffs) and not S
 E.pickSlot(16);v=model()
 assert(v.page==1 and v.chart and v.chart.slot==16 and v.title=="Main droite" and v.marks[16].selected and not v.items)
 assert(#v.chart.options>0 and v.chart.selected and v.chart.selected.tier==0 and v.back)
-for _,o in ipairs(v.chart.options) do assert(o.verdict.slot==16 and o.value.delta>0,o.name) end
+assert(v.chart.options[1].own and v.chart.options[1].id==S.live.gear[16] and not v.chart.selected.own)
+for _,o in ipairs(v.chart.options) do assert(o.own or o.verdict.slot==16 and o.value.delta>0,o.name) end
 press("Mes affaires");v=model();assert(v.items and not v.chart)
 E.pickSlot(16);E.pickSlot(16);assert(model().items);E.pickSlot(16);E.pickSlot(15);assert(model().chart.slot==15)
 E.navigate(1)
@@ -516,7 +517,7 @@ mockEvent("BANKFRAME_CLOSED");mockDrain(60000)
 press("Mes sacs");for _,e in ipairs(model().items) do if e.id==17068 then e.open() end end;v=model();slot=v.selected.focus.slot
 press(T["items.numbers"]);v=model()
 assert(v.page==5 and W.room=="pieces" and W.slot()==slot and S.sheet.gear[slot]==17068 and v.trying and v.reset and v.undo and v.marks[slot].selected)
-mockFinish();assert(S.results.gain and seen(T["bar.trial"]));S.bench.close()
+mockFinish();assert(S.results.gain and seen(T["bar.trying"]));S.bench.close()
 -- A click on the character chooses the place to work on, whatever the room.
 press(T["room.talents"]);clickAt(40,120);assert(W.room=="pieces" and W.slot()==1)
 press(T["home.restore"]);mockFinish();assert(not W.trying() and S.sheet.gear[slot]==S.live.gear[slot])

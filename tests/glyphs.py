@@ -91,3 +91,30 @@ def glyph(n,kind,wt,seed,dim):
         circle(16,16,9,bright)
     return im.resize((n,n),Image.Resampling.LANCZOS)
 
+# The places and the targets of Emblems.lua: a ground of their colour and a simple drawing, never the art of the game.
+DRAGON=[4,21,8,15,6,8,12,11,13,4,18,9,24,10,30,16,28,20,22,18,25,23,18,21,15,27,11,24,5,28]
+EMBLEMS={"inv_misc_head_dragon_01":("#8E2A1C",DRAGON),"inv_misc_head_dragon_black":("#3A2B4E",DRAGON),"ability_mount_jungletiger":("#A5661C","\u2618"),"inv_misc_ahnqirajtrinket_04":("#8C7320","\u2600"),
+ "inv_misc_ahnqirajtrinket_01":("#6E5A2A","\u2600"),"inv_trinket_naxxramas04":("#4A5F34","\u2620"),"inv_staff_2h_raidhyjalc60_d_01":("#2F6B3A","\u2766"),"inv_sword_1h_raidbarrowc60_d_01":("#3B4E86","\u263e"),
+ "ability_mount_whitedirewolf":("#5B6572","\u263d"),"inv_misc_head_quillboar_01":("#7A4A32","\u25b2"),"ability_rogue_blackjack":("#5A5146","\u2611"),"spell_nature_sleep":("#2E7059","\u273f"),"inv_misc_shell_01":("#2C5C78","\u2652"),
+ "inv_misc_gear_01":("#7A5A28","\u2699"),"inv_misc_bone_humanskull_01":("#59554E","\u2620"),"spell_holy_innerfire":("#9A3B24","\u271a"),"racial_troll_berserk":("#8A6A2C","\u2600"),"inv_misc_stonetablet_04":("#6B6358","\u25a4"),
+ "inv_misc_idol_03":("#3E7A3A","\u2638"),"inv_misc_bandana_03":("#93302B","\u2694"),"inv_misc_bone_orcskull_01":("#6B3A2C","\u2620"),"inv_misc_bone_dwarfskull_01":("#7C3F22","\u2692"),"spell_fire_incinerate":("#A1481C","\u2739"),
+ "inv_misc_book_09":("#4B3B6B","\u270e"),"inv_misc_gem_amethyst_01":("#6A3A86","\u2666"),"spell_fire_volcano":("#A03A18","\u25b2"),"ability_warrior_savageblow":("#6E4630","\u2694"),"spell_holy_magicalsentry":("#3C4FA0","\u2726"),
+ "inv_elemental_primal_water":("#2A5E94","\u2652"),"ability_hunter_pet_bear":("#6B4A30","\u2618"),"inv_crown_01":("#6B6A72","\u265b"),"inv_misc_key_15":("#6E5A2A","\u26bf"),"inv_misc_stonetablet_11":("#40706B","\u25a6"),
+ "inv_misc_shovel_01":("#6A5636","\u2692"),"inv_banner_01":("#8A2F26","\u2691"),"inv_hammer_05":("#5C6470","\u2692"),"inv_misc_note_05":("#8A7440","\u270d"),"inv_misc_coin_08":("#8F7420","\u2742"),"inv_hammer_20":("#6A5C48","\u2692"),
+ "inv_misc_monsterclaw_04":("#5F3A3A","\u2605"),"inv_jewelry_trinketpvp_01":("#3C5A9A","\u2655"),"spell_shadow_deathscream":("#5A2A2A","\u2620"),"spell_shadow_metamorphosis":("#5A2A7A","\u2638"),"spell_shadow_summonimp":("#7A5A1C","\u2668"),
+ "spell_shadow_demonictactics":("#6A2A3A","\u2694"),"spell_shadow_summonfelhunter":("#3A6A3A","\u2618"),"inv_misc_spyglass_01":("#4A4A4A","\u25ce")}
+@lru_cache(None)
+def emblem(n,name,dim):
+    from PIL import ImageFont
+    ground,sign=EMBLEMS[name]
+    im=Image.new('RGB',(128,128));d=ImageDraw.Draw(im)
+    rgb=tuple(int(ground[i:i+2],16) for i in (1,3,5))
+    if dim:rgb=(sum(rgb)//4,)*3
+    for i in range(128):d.line((0,i,128,i),tuple(int(a*(1.15-.65*i/128)) for a in rgb))
+    ink='#8E8A84' if dim else '#F4E7C8'
+    if isinstance(sign,list):d.polygon([(x*4,y*4) for x,y in zip(sign[::2],sign[1::2])],ink);d.ellipse((66,52,74,60),fill='#1A1210')
+    else:
+        try:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',92)
+        except OSError:font=ImageFont.load_default()
+        d.text((64,66),sign,font=font,fill=ink,anchor='mm')
+    return im.resize((n,n),Image.Resampling.LANCZOS)

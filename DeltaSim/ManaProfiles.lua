@@ -37,7 +37,7 @@ db.sets[2106]={[2]={speed=1,rspeed=1},[4]={ap=24,rap=24}}
 db.sets[1673]={[3]={mp5=8},[6]={sp=23}}
 function M.raidMode(b,enable)
  b.buffs=M.copy(enable and M.raid or {})
- b.consumes={};b.stones={};b.poisons={};b.autoRaid=enable
+ b.consumes={};b.stones={};b.poisons={};b.kept=nil;b.autoRaid=enable
 end
 M.prepareRaid=M.raidMode
 function D.detect(t)

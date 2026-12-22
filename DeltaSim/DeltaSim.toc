@@ -57,6 +57,7 @@ Names.lua
 Describe.lua
 Loot.lua
 Insights.lua
+Emblems.lua
 Encounter.lua
 Biomes.lua
 Auto.lua

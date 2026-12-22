@@ -273,7 +273,7 @@ local function card(ui,X,Y,h)
  local live=S.live
  F.well(ui,X,Y,LEFT,h)
  F.text(ui,X+14,Y+8,LEFT-28,26,M.slotNames[slot],F.gold,17)
- local worn=b.gear[slot]==live.gear[slot] and b.ench[slot]==live.ench[slot] and b.suffix[slot]==live.suffix[slot]
+ local worn=not W.tried(slot)
  F.text(ui,X+14,Y+32,LEFT-28,18,T(not b.gear[slot] and "slot.empty" or worn and "slot.worn" or "slot.tried"),worn and F.dim or "9FD8FF",12)
  local y=Y+58
  for _,aspect in ipairs(aspects) do
@@ -324,20 +324,37 @@ local function card(ui,X,Y,h)
   end
   if shown<#list then F.text(ui,X+14,y+26+shown*25,LEFT-28,22,T("work.trialsMore",#list-shown),F.dim,12) end
  end
+ -- Rarely wanted, and easy to hit by mistake: small, in the corner.
  if b.gear[slot] then
-  F.button(ui,X+10,at,worn and LEFT-20 or 66,28,T(worn and "slot.remove" or "slot.clear"),function()
-   W.change(function(z) local ok,err=M.equip(z,slot,nil);if not ok then return err end end)
-  end,"dark",nil,12)
+  F.button(ui,X+LEFT-106,at+2,96,26,T("slot.remove"),function()
+   W.change(function(z) local ok,err=M.equip(z,slot,nil);if not ok then return err end end,T("slot.removed",M.slotNames[slot]))
+  end,"dark",T("slot.removeTip"),12)
  end
- if not worn then
-  F.button(ui,b.gear[slot] and X+82 or X+10,at,b.gear[slot] and LEFT-92 or LEFT-20,28,T("slot.mine"),function()
-   W.change(function(z)
-    local ok,err=M.equip(z,slot,live.gear[slot])
-    if not ok then return err end
-    z.ench[slot],z.suffix[slot]=live.ench[slot],live.suffix[slot]
-   end)
-  end,"dark",T("slot.mineTip"),12)
- end
+end
+-- The piece of the player stays above the list, whatever the filter and the words: one click brings it back.
+local OWN=50
+local function own(ui,x,y,w)
+ local slot,live=R.slot,S.live
+ local id=live.gear[slot]
+ local i=db.items[id]
+ if not i then return 0 end
+ local tried=W.tried(slot)
+ F.well(ui,x,y,w,OWN-6,tried)
+ local color=ui.qcolor[i.q] or F.ink
+ W.picture(ui,{id=id,icon=i.icon},x+5,y+4,36,color)
+ local button=tried and 156 or 0
+ local value
+ if tried then
+  for _,row in ipairs(R.rows) do if row.id==id and row.suffix==live.suffix[slot] and row.value and not row.value.same then value=row.value end end
+  F.button(ui,x+w-button-4,y+5,button,OWN-16,T("action.mine"),function() W.back(slot) end,"red",T("action.mineTip"),14)
+ else F.text(ui,x+w-130,y,118,OWN-6,T("slot.worn"),F.dim,13,"RIGHT") end
+ local wide=w-60-(tried and button+(value and 74 or 8) or 130)
+ local name=live.suffix[slot] and S.names.suffixed(id,live.suffix[slot]) or S.describe.name(id)
+ F.text(ui,x+50,y+2,wide,22,F.fit(name,14,wide),color,14)
+ F.text(ui,x+50,y+23,wide,17,F.fit(T("slot.own"),12,wide),tried and F.gold or F.dim,12)
+ if value then W.value(ui,value,x+w-button-14,y,OWN-6,1,0) end
+ ui.hit(x,y,w-button-8,OWN-6,tried and function() W.back(slot) end or nil,name.."\n"..T(tried and "action.mineTip" or "slot.ownTip"),id).inventory=slot
+ return OWN
 end
 local function title(row)
  if row.none then return T("aspect.none"),"" end
@@ -421,6 +438,7 @@ function R.draw(ui,X,Y,w,h)
   if R.whole and Auctionator then F.button(ui,x+wide-72,Y,72,30,T("slot.byGold"),function() R.gold,R.first=not R.gold or nil,1 end,R.gold and "red" or "dark",T("slot.byGoldTip"),13) end
  else F.text(ui,x+206,Y,wide-210,30,T("aspect."..R.aspect).."   ·   "..M.slotNames[R.slot],F.gold,14) end
  local top=Y+38
- W.window(ui,R,rows,x,top,wide,h-38,function(...) line(ui,...) end)
+ if R.aspect=="item" and R.filter~="wish" then top=top+own(ui,x,top,wide) end
+ W.window(ui,R,rows,x,top,wide,Y+h-top,function(...) line(ui,...) end)
  if B.blocked and not S.facts.available() then S.message=S.message or B.blocked end
 end

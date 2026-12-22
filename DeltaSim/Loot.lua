@@ -132,6 +132,8 @@ function L.baseline()
  -- Always compare to what is worn, even when the simulator has unsaved equipment edits.
  local b=M.copy(S.sheet)
  for _,key in ipairs({"gear","ench","suffix"}) do b[key]=M.copy(S.live[key]) end
+ -- A weapon on trial may have put a poison or a stone aside: the worn one has them.
+ M.hold(b,16);M.hold(b,17)
  b.pendingLinks=M.copy(S.live.pendingLinks)
  b.race=S.live.race
  return b

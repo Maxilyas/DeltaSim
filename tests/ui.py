@@ -210,7 +210,7 @@ def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=F
     dry only checks that, without painting anything."""
     from PIL import Image,ImageChops,ImageDraw,ImageFont
     from io import BytesIO
-    from glyphs import glyph
+    from glyphs import glyph,emblem,EMBLEMS
     import functools
     measure=functools.lru_cache(None)(lambda n:ImageFont.truetype(str(FONTS/'segoeui.ttf'),n))
     dims=dims or (tuple(s.rollSize.values()) if roll else tuple(s.extent()))
@@ -254,7 +254,7 @@ def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=F
             img.paste(tex,(round(x*scale),round(y*scale)),tex)
         elif v.k in ('icon','mini'):
             entry=g.DeltaSimCatalog['items'][v.item] if v.item else None
-            side=max(1,round(w*scale));picture=glyph(max(16,round(w)),entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim)
+            side=max(1,round(w*scale));picture=emblem(side,v.icon,v.dim) if v.icon in EMBLEMS and not v.item and not v.spell else glyph(max(16,round(w)),entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim)
             img.paste(picture if side==picture.width else picture.resize((side,side),Image.Resampling.LANCZOS),(round(x*scale),round(y*scale)))
         elif v.k=='input':
             face=letters(14*scale);text=v.text

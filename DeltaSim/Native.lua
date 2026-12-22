@@ -125,6 +125,14 @@ function F.empty(ui,x,y,size)
  F.stretch(ui,"skin4","rim",x,y,size,size,"5F574A")
  F.text(ui,x,y,size,size,"+",F.dim,size*.42,"CENTER")
 end
+-- A round picture in a ring of bronze. The icon is square: the ring hides its corners. far leaves it without color.
+function F.medal(ui,x,y,size,icon,color,far)
+ local side=size*42/64
+ local picture=ui.icon(x+(size-side)/2,y+(size-side)/2,side,{icon=icon})
+ picture.dim=far or nil
+ F.stretch(ui,"skin6","medal",x,y,size,size,color)
+ return picture
+end
 -- A small question mark that explains the line beside it.
 function F.help(ui,x,y,size,tip)
  F.stretch(ui,"skin5","disc",x,y,size,size,"6F675A")
