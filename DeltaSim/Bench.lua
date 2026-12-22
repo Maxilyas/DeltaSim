@@ -151,9 +151,9 @@ local function wanted()
  return B.id and not B.blocked and not S.ep and S.frame and S.frame:IsShown() and S.live and not S.stale and not combat() and B.version==S.version
 end
 local function rest() B.awake=nil;worker:SetScript("OnUpdate",nil) end
-local function redraw(now)
- if now or clock()-(B.drawn or 0)>=250 then B.drawn=clock();S.Draw() end
-end
+-- Another addon can set this clock back (debugprofilestart): the time gone by has no sign.
+local function due() return math.abs(clock()-(B.drawn or 0))>=250 end
+local function redraw() B.drawn=clock();S.Draw() end
 -- The player asked for something else: the series in progress is lost, what is finished stays.
 function B.preempt() B.running,B.holding,B.yielded=nil,nil,nil end
 function B.close() B.preempt();rest();B.id=nil end
@@ -161,11 +161,14 @@ local function tick()
  if not wanted() then B.preempt();rest();return end
  if S.busy or S.planner and S.planner.running then return end
  if B.yielded and S.auto.focused() then return end
+ -- A drawing has a frame of its own: on top of a slice of fights it would be felt.
+ if B.running and B.moved and due() then B.moved=nil;redraw();return end
+ B.moved=true
  B.running=B.running or coroutine.create(work)
  B.deadline=clock()+(DeltaSimDB.budget or 5)
  local ok,why=coroutine.resume(B.running)
- if not ok then B.error=tostring(why);B.preempt();rest();redraw(true);return end
- if coroutine.status(B.running)=="dead" then B.preempt();rest();redraw(true) else redraw() end
+ if not ok then B.error=tostring(why);B.preempt();rest();redraw();return end
+ if coroutine.status(B.running)=="dead" then B.preempt();rest();redraw() end
 end
 -- Called after each drawing: costs one look at the list when everything is known.
 function B.wake()

@@ -622,11 +622,11 @@ function G.save()
 end
 
 -- ---- the search itself, spread over frames
-local function redraw(now)
- if now or clock()-(G.drawn or 0)>=400 then
-  G.drawn=clock();settle()
-  if S.essential and S.essential.watching() then S.Draw() end
- end
+-- Another addon can set this clock back (debugprofilestart): the time gone by has no sign.
+local function since(t) return math.abs(clock()-(t or 0)) end
+local function redraw()
+ G.drawn=clock();settle()
+ if S.essential and S.essential.watching() then S.Draw() end
 end
 local function prepare(work)
  local n=0
@@ -743,20 +743,23 @@ local function tick()
  if G.yielded and S.auto.focused() then return end
  -- Reading every condition costs more than a frame should spend: twice a second is enough, and at
  -- once when the sheet or the fight just changed, even in the middle of a series.
- if not G.checked or not G.holding and clock()-G.checked>=500 then
+ if not G.checked or not G.holding and since(G.checked)>=500 then
   G.checked=clock()
   if not S.same(G.sign,signature()) then G.preempt();launch() end
  end
- if G.quiet then rest();redraw(true);reply();return end
+ if G.quiet then rest();redraw();reply();return end
+ -- A drawing has a frame of its own: on top of a slice of fights it would be felt.
+ if G.running and G.moved and since(G.drawn)>=400 then G.moved=nil;redraw();return end
+ G.moved=true
  local work=G.work
  G.running=G.running or coroutine.create(function() analyse(work) end)
  G.deadline=clock()+(DeltaSimDB.budget or 5)
  local ok,why=coroutine.resume(G.running)
  if not ok then
   -- What is already measured stays readable. A new sheet or another place starts again.
-  G.error=tostring(why);G.quiet=true;G.stop();redraw(true);reply();return
+  G.error=tostring(why);G.quiet=true;G.stop();redraw();reply();return
  end
- if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked=true,nil;G.stop();redraw(true);reply() else redraw() end
+ if G.running and coroutine.status(G.running)=="dead" then G.quiet,G.asked=true,nil;G.stop();redraw();reply() end
 end
 -- Called after each drawing of a page that shows goals. Costs little when the answers are current.
 function G.wake()
