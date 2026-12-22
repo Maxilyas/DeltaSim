@@ -228,12 +228,15 @@ local function create(k,f)
  b:SetScript("OnEnter",tooltip)
  b:SetScript("OnLeave",leaveTip)
  b:SetScript("OnHide",leaveTip)
+ -- New numbers can put another line under the mouse before the button is released: the one that was pressed answers.
+ b:SetScript("OnMouseDown",function(self) self.pressed=self.action end)
  b:SetScript("OnClick",function(self,button)
   if self.itemID and IsModifiedClick and IsModifiedClick() and C_Item and C_Item.GetItemInfo and HandleModifiedItemClick then
    local _,link=C_Item.GetItemInfo(self.itemID)
    if (self.link or link) and HandleModifiedItemClick(self.link or link) then return end
   end
-  local fn=self.action
+  local fn=self.pressed or self.action
+  self.pressed=nil
   for _,e in ipairs(pools.input or {}) do if e:HasFocus() then e:ClearFocus() end end
   closeTip()
   if fn then fn(button);S.Draw() end

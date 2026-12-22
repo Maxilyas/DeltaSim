@@ -123,6 +123,11 @@ do
  assert(R.first==6 and f.itemID==target.id and R.query=="a","the click would choose another piece")
  -- Escape leaves the words that were already applied. What waits for a confirmation is still taken at the end.
  box.focus=true;box.scripts.OnEscapePressed(box);assert(R.query=="a" and box:GetText()=="a")
+ -- A list sorted again between the press and the release: the piece that was pressed is the one that is tried.
+ local worn,other=S.sheet.gear[16],R.shown[8]
+ f=button(function(f) return f.itemID==target.id and f.slot==16 and f.x>650 end,"row "..target.id)
+ f.scripts.OnMouseDown(f,"LeftButton");R.first=5;S.Draw();assert(f.itemID~=target.id)
+ f.scripts.OnClick(f,"LeftButton");assert(S.sheet.gear[16]==target.id and target.id~=worn);W.undo();S.stop()
  R.query="";S.Draw();settle()
 end
 
