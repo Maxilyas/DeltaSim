@@ -1350,14 +1350,19 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local agg = acc.agg or {}
 	local baseSeed = seed or 1
 	for i = (acc.n or 0)+1, n do
-		-- Iteration i starts from the same random stream in every run with this seed, so that two
-		-- profiles compared at one seed differ by their stats more than by luck.
+		-- Fight i starts from the same streams in every run with this seed: resumable, independent of the
+		-- fights before it, and two profiles compared at one seed share the luck of all they have in common.
 		c.rng = E.Streams(baseSeed * 7919 + i, c.rng)
 		local m = E.RunIteration(c)
 		local d = m.duration
 		m.duration = nil
 		local sum = 0
-		for name, r in pairs(m) do
+		-- Always added in the same order: a rounding must not depend on the order of appearance.
+		local names = {}
+		for name in pairs(m) do names[#names + 1] = name end
+		table.sort(names)
+		for _, name in ipairs(names) do
+			local r = m[name]
 			if c.vsMob then r.dmg=r.dmg*1.05 end
 			sum = sum + r.dmg
 			local a = agg[name]
