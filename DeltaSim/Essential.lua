@@ -214,7 +214,7 @@ local function owned()
   local place,status=rank(e.verdict),e.verdict.status
   hold.all[#hold.all+1]=e;hold.total=hold.total+1
   if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=true
-  elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=hold.open[e.verdict.slot] or V.badge(e.verdict)
+  elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=hold.open[e.verdict.slot] or V.badge(e.verdict.rows[e.verdict.best or 1])
   elseif place==2.5 then hold.keep=hold.keep+1
   elseif e.verdict.cause=="level_item" or status=="unusable" then hold.total=hold.total-1
   elseif status=="pending" or status=="stopped" then hold.wait=hold.wait+1
