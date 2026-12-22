@@ -47,6 +47,13 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.27.1
+
+- Fixed: at level 60, “On the map” could lose the Goals page until the next /reload.
+- Fixed: going from points back to DPS, or reaching level 60 with the window open, lost the same page for a while.
+- Fixed: the Skyborne race was not recognized. A Rogue read “Unknown race”, and the other classes were given the stats of a human.
+- The total of your last session is back as soon as you log in, even when the game rounds the numbers it saves.
+
 ## Changelog · 0.27.0
 
 - Answers come first, precision after. The goals start from estimates shown in grey as “≈ +12”, and only the pieces that matter fight. About a fifth of the fights for the same advice.

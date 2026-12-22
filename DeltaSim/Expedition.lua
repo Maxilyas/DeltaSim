@@ -181,7 +181,7 @@ local function trial(ui,v,X,y,right)
   if brief then F.stretch(ui,"skin7","undo",at+6,y+8,22,22,"EFE8DA") end
  end
  -- As many pictures as there is room for, then how many are left.
- local free=at-x-8
+ local free=math.max(1,at-x-8)
  local most=math.max(1,math.floor((free+3)/29))
  local shown=n>most and most-1 or n
  F.text(ui,x,y-3,free,15,fit(T("bar.trying"),11,free),gold,11)
@@ -797,6 +797,7 @@ end
 -- ---- page 2, the map. Its places are ordered by difficulty: a journey, not real positions.
 local PINS={{.075,.76},{.19,.36},{.335,.72},{.43,.22},{.545,.72},{.62,.30},{.725,.72},{.815,.28},{.92,.66}}
 local function spot(j,n)
+ j=math.min(j,#PINS)
  if n>=9 then return PINS[j][1],PINS[j][2] end
  local x=n==1 and .5 or .08+(j-1)*.84/(n-1)
  -- On the right, the pins stay below the button of the ideal outfit.

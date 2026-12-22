@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.27.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats du Voleur, du Chasseur, du Mage, du Paladin Vindicte et du Guerrier Armes ou Fureur. Les autres rôles se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.27.1** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats du Voleur, du Chasseur, du Mage, du Paladin Vindicte et du Guerrier Armes ou Fureur. Les autres rôles se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 

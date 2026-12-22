@@ -120,6 +120,55 @@ assert(S.essentialModel().page==1 and seen("Ton équipement") and notices()==0)
     print("First install: no notice, verdict on the tooltip before the window, model and reconnection OK")
     return saved
 
+def skyborne():
+    """The client has one word for the two Skyborne peoples. The faction tells which one, for every class, and a sheet that
+    was kept under that word by an older version is read again."""
+    for token in ("ROGUE","HUNTER","WARRIOR","MAGE","DRUID"):
+        for faction,people in (("Alliance","HighOrderSkyborne"),("Horde","WindshaperSkyborne")):
+            vm=session(token,first=True);g=vm.globals();g.token,g.faction,g.people=token,faction,people
+            run(vm,'''
+function UnitRace() return "Skyborne","Skyborne" end
+function UnitFactionGroup() return faction,faction end
+if token~="ROGUE" then function GetTalentInfo() return nil end;C_Traits=nil;C_SpecializationInfo=nil end
+mockEvent("ADDON_LOADED","DeltaSim")
+local builds=token=="ROGUE" and DeltaSimPresets or DeltaSimClasses.active.builds
+if builds[1] then if token=="ROGUE" then DeltaSimDB.talentString=builds[1].code else DeltaSimDB.characters={["Mock-1"]={talentString=builds[1].code}} end end
+assert(DeltaSim.read())
+local S=DeltaSim
+assert(S.live.race==people and S.sheet.race==people,tostring(S.live.race).." "..tostring(S.sheet.race))
+S.state.sheet.race="Skyborne";S.state.saved={{race="Skyborne",gear={}}}
+S.stale=true;assert(S.read());assert(S.sheet.race==people and S.state.saved[1].race==people,S.sheet.race)
+local p=S.profile()
+for _,w in ipairs(p.warnings or {}) do assert(w~=S.texts["warn.race"],w) end
+''')
+    print("Skyborne: the people of each faction, for every class, and the sheets kept before OK")
+
+def kept_total():
+    """The total of the last session comes back at the sign-in, before any fight, even though the client writes some numbers of
+    the saved file with fewer digits than they have."""
+    vm=session(first=True)
+    run(vm,ROGUE_LOGIN+'''
+SlashCmdList.DELTASIM("");mockDrain(400000)
+assert(DeltaSim.worth() and DeltaSim.worth().n>=60)
+-- A number that needs seventeen digits: the parts of a statistic seldom fall right.
+DeltaSim.state.worth.list[1].profile.agility=DeltaSim.state.worth.list[1].profile.agility
+''')
+    worth=vm.eval("DeltaSim.worth().dps")
+    exact=logout(vm)
+    short=run(vm,'''
+local write=string.format
+local function digits(f,v,...) if f=="%.17g" then return write("%.14g",v) end return write(f,v,...) end
+string.format=digits;local s=serialize(DeltaSimDB);string.format=write;return s''')
+    assert(short!=exact)
+    for name,saved in (("exact",exact),("rounded",short)):
+        again=session(saved=saved)
+        run(again,'''mockBags[0]={};mockEvent("ADDON_LOADED","DeltaSim");assert(DeltaSim.read())''')
+        back=again.eval("DeltaSim.worth() and DeltaSim.worth().dps")
+        assert back and abs(back-worth)<1e-6 and again.globals().engineCalls==0,(name,back,worth)
+        # The numbers in memory are the exact ones again: nothing takes them for another character.
+        run(again,'''mockEvent("PLAYER_ENTERING_WORLD");for i=1,40 do advance() end;assert(DeltaSim.worth().n>=60)''')
+    print("Kept total: back at the sign-in without a fight, from exact and from rounded numbers OK")
+
 def installs():
     two_characters(first_install())
 
@@ -893,5 +942,5 @@ if __name__=="__main__":
     import parallel
     parallel.run("display",[("one_number",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True),("WARRIOR",False),("WARRIOR",True))]+
         [("old_save",("0182",)),("old_save",("0182",CHOSEN)),("old_save",("0231",)),("old_paladins",())]+
-        [(name,()) for name in ("installs","round_trip","change_during_calculation","navigation","front_page","immediate_client","settings","contexts","examples")])
+        [(name,()) for name in ("installs","round_trip","change_during_calculation","navigation","front_page","immediate_client","settings","contexts","examples","skyborne","kept_total")])
     print("The window across sessions OK")

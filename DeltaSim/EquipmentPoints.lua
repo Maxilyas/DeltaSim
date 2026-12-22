@@ -32,7 +32,7 @@ function EP.select(profile)
 end
 function M.live(state)
  local b={gear={},ench={},suffix={},talents={},buffs={},consumes={},stones={},options={},poisons={},
-  level=UnitLevel("player"),name=UnitName("player"),race=select(2,UnitRace("player")),warnings={}}
+  level=UnitLevel("player"),name=UnitName("player"),race=M.people((select(2,UnitRace("player")))),warnings={}}
  for _,slot in ipairs(M.slots) do
   local id=GetInventoryItemID("player",slot)
   if not (issecretvalue and issecretvalue(id)) and id then

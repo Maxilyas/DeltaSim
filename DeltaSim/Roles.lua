@@ -122,14 +122,6 @@ R.least=1
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
 -- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
 function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
--- What the places offered was compared for another role or in another way: a page that is open must not mix the two.
-local function forget()
- local G=S.goals
- if not G then return end
- G.preempt()
- G.places,G.rows,G.shown,G.recommended,G.ready,G.facts,G.quiet,G.sign={},{},{},nil,nil,nil,nil,nil
- G.settle()
-end
 function R.sync()
  local role,why=R.read()
  local state=S.state or {}
@@ -141,7 +133,8 @@ function R.sync()
  S.unit=engine and (ep and "EP" or "DPS") or ep and R.unit or ""
  -- Other sentences: the words that some files keep are written again.
  if voice then S.language.again() end
- if moved then forget() end
+ -- What the places offered was compared for another role or in another way: a page that is open must not mix the two.
+ if moved and S.goals then S.goals.forget() end
  return moved
 end
 -- ---- the sentences of a class that nothing fights for start with "plain." (Texts.lua). When its engine only waits

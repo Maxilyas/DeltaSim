@@ -44,6 +44,16 @@ local function restore()
   end
  end
 end
+-- The same profile, but for the last digits of its numbers: the client writes about sixteen of them in the saved file, and
+-- some need seventeen. An exact comparison would forget the total of the last session.
+local function alike(a,b)
+ if a==b then return true end
+ if type(a)=="number" and type(b)=="number" then return math.abs(a-b)<=1e-12*math.max(1,math.abs(a)) end
+ if type(a)~="table" or type(b)~="table" then return false end
+ for k,v in pairs(a) do if not alike(v,b[k]) then return false end end
+ for k in pairs(b) do if a[k]==nil then return false end end
+ return true
+end
 -- What is known of this profile: the fights in memory, else the number of the last session.
 local function recall()
  local p=current()
@@ -51,7 +61,12 @@ local function recall()
  restore()
  if matches(p) and read==S.state then return p end
  for j,q in ipairs(memory) do
-  if S.same(q.profile,p) then kept=table.remove(memory,j);table.insert(memory,1,kept);return p end
+  if alike(q.profile,p) then
+   kept=table.remove(memory,j);table.insert(memory,1,kept)
+   -- The exact numbers from now on: they are compared all the time.
+   if not S.same(kept.profile,p) then kept.profile,kept.play=M.copy(p),M.copy(p) end
+   return p
+  end
  end
  kept={profile=M.copy(p),play=M.copy(p),acc={}}
  table.insert(memory,1,kept);memory[7]=nil

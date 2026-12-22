@@ -937,7 +937,7 @@ function E.NewFight(c)
  -- Whirlwind: up to four targets, both weapons. The closest one takes more with Improved Whirlwind.
  do
   local r,try=technique("Whirlwind","Whirlwind",mhT,c.mhCritBonus)
-  local ohTry,adds,ohAdds
+  local _,ohTry,adds,ohAdds
   if dual then _,ohTry=technique("Whirlwind","Whirlwind oh",ohT,c.ohCritBonus) end
   if crowd>1 then
    _,adds=technique("Whirlwind","Whirlwind adds",mhT,c.mhCritBonus)

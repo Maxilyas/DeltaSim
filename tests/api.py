@@ -66,4 +66,41 @@ _G[names[2]]("DeltaSim",CreateFrame("Button"));assert(owned);_G[names[3]]("Delta
 ''')
     print("Entries: addon menu, right click, key, nothing in combat OK")
 
-if __name__=="__main__":answers();entries()
+def names():
+    """The common space of the game belongs to everybody: the addon only writes its own names there. The compiled code says it,
+    even for a line that no check plays."""
+    import struct,ui
+    from lupa.lua51 import LuaRuntime
+    dump=LuaRuntime(encoding=None).eval(b'function(source,name) return string.dump(assert(loadstring(source,name))) end')
+    written={}
+    def read(file):
+        b=dump(ui.read('DeltaSim/'+file).encode(),file.encode());at=12
+        def take(form):
+            nonlocal at
+            v=struct.unpack_from('<'+form,b,at);at+=struct.calcsize('<'+form)
+            return v[0] if len(v)==1 else v
+        def text():
+            nonlocal at
+            n=take('Q');at+=n
+            return b[at-n:at-1] if n else None
+        def function():
+            text();take('ii4B')
+            code=struct.unpack('<%dI'%(n:=take('i')),bytes(take('%ds'%(4*n))))
+            values=[]
+            for _ in range(take('i')):
+                kind=take('B');values.append(text() if kind==4 else take('d') if kind==3 else take('B') if kind==1 else None)
+            for _ in range(take('i')):function()
+            if n:=take('i'):take('%ds'%(4*n))
+            for _ in range(take('i')):text();take('ii')
+            for _ in range(take('i')):text()
+            # 7 is SETGLOBAL, the name is the constant that it points to.
+            for word in code:
+                if word&63==7:written.setdefault(values[word>>14].decode(),file)
+        function();assert at==len(b),file
+    files=[f for f in ui.read('DeltaSim/DeltaSim.toc').splitlines() if f.endswith('.lua')]
+    for file in files:read(file)
+    foreign={k:f for k,f in written.items() if not k.startswith(('DeltaSim','SLASH_DELTASIM','BINDING_NAME_DELTASIM'))}
+    assert len(written)>20 and not foreign,foreign
+    print('Names: %d in the common space, all of DeltaSim, in the %d files OK'%(len(written),len(files)))
+
+if __name__=="__main__":answers();entries();names()

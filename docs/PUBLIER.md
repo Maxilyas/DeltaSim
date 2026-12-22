@@ -8,7 +8,7 @@ Les pages de CurseForge qui demandent une connexion n’ont pas été vues. Leur
 
 Il l’est depuis le 22 décembre 2026. Tout le monde peut lire le code et son historique.
 
-- Les images dans le texte de la fiche s’affichent seules, **une fois la 0.27.0 fusionnée**. Avant, elles n’existent pas encore sur `main`.
+- Les images dans le texte de la fiche s’affichent seules : elles viennent de `main`.
 - Le temps de calcul de GitHub est gratuit.
 - Tu peux demander à valider chaque envoi d’un clic : voir [les réglages facultatifs](#5-les-réglages-facultatifs).
 - La clé de CurseForge reste secrète : GitHub ne la montre à personne, et ne la donne pas aux copies du dépôt.
@@ -17,7 +17,7 @@ Il l’est depuis le 22 décembre 2026. Tout le monde peut lire le code et son h
 
 1. Ouvre la [création de projet](https://authors.curseforge.com/#/projects/create/choose-game) et choisis **World of Warcraft**.
 2. Recopie [les champs](CURSEFORGE.md#les-champs). Le logo est `docs/media/deltasim.png`. Licence : **MIT License**.
-3. Description : garde l’éditeur **WYSIWYG**, ouvre sa vue du code HTML et colle tout [page.html](curseforge/page.html). Sur GitHub, le bouton **Copy raw file** copie le fichier entier. Les images arrivent avec la fusion de la 0.27.0.
+3. Description : garde l’éditeur **WYSIWYG**, ouvre sa vue du code HTML et colle tout [page.html](curseforge/page.html). Sur GitHub, le bouton **Copy raw file** copie le fichier entier.
 4. Onglet **Images** : les huit images, dans l’ordre, [titres et légendes](CURSEFORGE.md#les-images) compris.
 
 Un modérateur regarde la fiche dès qu’elle a un fichier. GitHub l’envoie à l’étape 4. S’il se fait refuser tant que la fiche n’est pas approuvée, envoie-le une fois à la main : onglet **Files**, **Upload file**, avec le ZIP de la page **Releases** de GitHub.
