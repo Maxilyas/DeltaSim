@@ -34,7 +34,7 @@ function H.builds()
  end
  for _,p in ipairs(DeltaSimPresets) do
   local name=p.name:match("^(.-) ·") or p.name
-  add(S.texts["build."..name] or name,p.code,p.role and {} or S.mana and {style=p.style,pet=p.pet} or {backstab=p.backstab or nil,useSnD=not p.noSlice},p.role)
+  add(S.texts["build."..name] or name,p.code,S.class.combat and {style=p.style,pet=p.pet} or p.role and {} or {backstab=p.backstab or nil,useSnD=not p.noSlice},p.role)
  end
  for _,saved in ipairs(S.state and S.state.saved or {}) do
   if saved.talents and next(saved.talents) then add(saved.name or "?",C.TalentString(saved.talents),M.copy(saved.options)) end
@@ -250,7 +250,7 @@ end
 local FIRST=50
 function H.applies()
  local level=S.live and S.live.level
- return level~=nil and level>=FIRST and level<60 and S.engine~=nil and not S.ep and DeltaSimDB~=nil
+ return level~=nil and level>=FIRST and level<60 and S.class~=nil and S.class.engine~=nil and (not S.roles.now or S.roles.fights()) and not S.ep and DeltaSimDB~=nil
 end
 -- Without a destination, the known build that keeps most of the points already placed, among those the
 -- weapons in hand allow. Its name is always told.
@@ -267,7 +267,8 @@ local function draft()
  local function with(build)
   local z=M.copy(b)
   z.talents=M.copy(build.talents);z.options=M.copy(build.options or {})
-  if S.mana and not z.options.style then S.mana.auto(z) end
+  local combat=S.class.combat
+  if combat and not z.options.style then combat.auto(z) end
   return z,M.build(z,DeltaSimDB)
  end
  local target=H.target()

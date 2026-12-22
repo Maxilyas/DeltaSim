@@ -354,7 +354,7 @@ local function changes(ui,row,x,y,w)
  local n=0
  for _,fact in ipairs(r and r.list or {}) do
   local cell=S.facts.cell(fact)
-  if cell.tone~="neutral" and n<2 then F.text(ui,x,y+3+n*20,w,20,cell.text,cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT");n=n+1 end
+  if cell.tone~="neutral" and n<2 then F.text(ui,x,y+3+n*20,w,20,F.word(cell,12,w),cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT");n=n+1 end
  end
  if n==0 then F.text(ui,x,y,w,LINE-4,F.fit(r and r.error or T("fact.none"),12,w),F.dim,12,"RIGHT") end
 end

@@ -294,8 +294,8 @@ local function result(v,profile,blocked)
 end
 local function stop() S.stop(T("essential.cancelled")) end
 local function contexts(v)
- -- A class without an engine has a role to choose, not a fight.
- if S.roles.now then v.contexts,v.roles=S.roles.options(),true;return end
+ -- Without a fight to choose, there is a role to choose.
+ if not S.engine then v.contexts,v.roles=S.roles.options(),true;return end
  local c=X.current()
  if not c then return end
  v.contexts={}
@@ -607,10 +607,10 @@ pages[1]=function()
 end
 pages[2]=function(v)
  local list={}
- if S.roles.now then S.roles.settings(list)
- elseif S.ep then list[1]={kind="note",key="score"}
- elseif v.contexts then list[1]={kind="choice",key="context",options=v.contexts}
- else list[1]={kind="note",key="low"} end
+ if S.roles.now then S.roles.settings(list) end
+ if S.ep and S.engine then list[#list+1]={kind="note",key="score"}
+ elseif S.engine and v.contexts then list[#list+1]={kind="choice",key="context",options=v.contexts}
+ elseif S.engine then list[#list+1]={kind="note",key="low"} end
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end
@@ -652,8 +652,8 @@ pages[4]=function()
   for _,q in ipairs(values) do options[#options+1]={label=q[2],on=d[field]==q[1],run=function() d[field]=q[1] end} end
   list[#list+1]={kind="choice",key=key,options=options}
  end
- if S.roles.now then S.roles.methods(list)
- elseif S.mana or S.ep then
+ if not S.engine then S.roles.methods(list)
+ elseif (S.mana or S.ep) and not (S.roles.now and #S.roles.now.profiles==0) then
   list[1]={kind="choice",key="method",options={{label="DPS",on=not S.ep,run=function() if S.ep then S.toggleMode(false) end end},
    {label="EP",on=S.ep and true or false,run=function() if not S.ep then S.toggleMode(true) end end}}}
  end
@@ -698,7 +698,7 @@ local function marks(v)
    m.lit,m.dim=o and true or nil,not o or nil
    if o then
     -- A role can ask for a trade-off: its sign says so.
-   m.mark=o.later and "none" or S.roles.now and V.badge(o.verdict) or "up";m.fn=o.open
+   m.mark=o.later and "none" or not S.engine and V.badge(o.verdict) or "up";m.fn=o.open
     tip=o.name.."   "..(o.value.delta and G.amount(o.value).." "..v.unit or "").."\n"..o.from.."\n"..tip
    end
   end
@@ -727,7 +727,7 @@ function E.model()
  v.busy=S.busy and not S.comparing or nil
  v.stop=S.busy and stop or nil
  result(v,profile,blocked)
- if S.roles.now or not blocked and not v.missing then contexts(v) end
+ if not S.engine or not blocked and not v.missing then contexts(v) end
  if v.missing then repair(v,profile) end
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)

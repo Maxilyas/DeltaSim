@@ -88,7 +88,7 @@ function B.look(rows) B.seen=rows or {} end
 -- The answer as a sign, with the same rule as everywhere: a gap inside its margin is not a gain.
 function B.face(v)
  if not v then return "none" end
- if v.same or v.margin and math.abs(v.delta)<=v.margin or math.abs(v.delta)<(S.roles.now and S.roles.least or .05) then return "same" end
+ if v.same or v.margin and math.abs(v.delta)<=v.margin or math.abs(v.delta)<(S.engine and .05 or S.roles.least) then return "same" end
  local face=v.delta>0 and "up" or "down"
  if v.note and v.floor~=(face=="up" and "gain" or "loss") then return "same" end
  return face

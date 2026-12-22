@@ -9,7 +9,7 @@ S.facts=F
 -- level-60 lists, searches and simulations never see them. Statistics can read them at any level.
 function F.sync(level)
  if not S.class then return end
- if level and level>0 and (level<60 or not S.engine) then DeltaSimArmory.extend()
+ if level and level>0 and (level<60 or not S.class.engine) then DeltaSimArmory.extend()
  elseif level and level>=60 and DeltaSimArmory.shrink() then
   -- Listed bags and loot can hold one of these items. They leave with their catalog row.
   local L=S.loot
@@ -112,7 +112,7 @@ function F.diff(before,after)
    end
   end
  end
- return list
+ return role and S.roles.join(list) or list
 end
 -- gain or loss only when every counted number agrees. Opposite signs are a trade-off and a
 -- change of weapon type gives no reading: the second value says which.
@@ -146,6 +146,11 @@ function F.text(fact)
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
  local text=S.count(number(fact.delta,true),T("fact."..fact.key))
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
+ if fact.parts then
+  local t={}
+  for j,q in ipairs(fact.parts) do t[j]=S.count(number(q[2],true),T((S.texts["cell."..q[1]] and "cell." or "brief.")..q[1])) end
+  text=text.."   ("..table.concat(t,", ")..")"
+ end
  return text
 end
 -- Short text and tone for a cell of the window. The tooltip keeps the full words.

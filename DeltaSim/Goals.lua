@@ -238,10 +238,13 @@ end
 
 -- ---- answers. A value is {slot,n,delta,margin,base,dps,note} or, from the statistics alone,
 -- {slot,facts,gap,reach,later}. old marks a number measured with other equipment: it only ranks.
+-- check: better, but for an effect that nobody reads (Roles.lua). It has its place on the page of a slot, to be looked
+-- at, and never on the map.
+local function check(v) return v.check or not S.engine and not v.facts and v.note~=nil and v.floor~="gain" and v.delta>=S.roles.least or false end
 local function clear(v)
+ if check(v) then return false end
  if v.facts then return true end
- -- Points that an unread effect could turn say nothing sure (Roles.lua).
- if S.roles.now and (v.note and v.floor~="gain" or v.delta<S.roles.least) then return false end
+ if not S.engine and v.delta<S.roles.least then return false end
  return v.delta>=.05 and (not v.margin or v.delta>v.margin)
 end
 -- A gap just inside its margin: a few more fights usually settle it.
@@ -250,7 +253,7 @@ local function doubtful(v) return v.n<200 and v.delta<=v.margin and v.delta>.6*v
 local function open(v) return not v.facts and v.margin~=nil and (v.old or v.n<G.firm or doubtful(v)) end
 G.clear,G.rough=clear,open
 -- near is a small push, below level 60, for the quest of the journal and for the zone the player is in.
-local function weight(v) return v.facts and v.gap+(v.near or 0)+(v.slot==16 and 100 or 0)-(v.later and 1000 or 0) or v.delta end
+local function weight(v) return (v.facts and v.gap+(v.near or 0)+(v.slot==16 and 100 or 0)-(v.later and 1000 or 0) or v.delta)-(check(v) and 1e6 or 0) end
 local function best(row)
  row.value=nil
  for _,slot in ipairs(row.item.slots) do
@@ -366,7 +369,7 @@ function G.list(slot)
   local top
   for _,row in ipairs(p.rows) do
    local v=row.values[slot]
-   if v and not seen[row.key] and (clear(v) or open(v) and v.delta>0) and (not top or weight(v)>weight(top.value)) then
+   if v and not seen[row.key] and (clear(v) or check(v) or open(v) and v.delta>0) and (not top or weight(v)>weight(top.value)) then
     top={row=row,value=v,place=p,src=row.where[p.key]}
    end
   end
@@ -384,7 +387,7 @@ function G.weakest()
  for _,slot in ipairs(M.slots) do
   local id=S.live.gear[slot]
   for _,one in ipairs(G.list(slot)) do
-   if one.place.reach and (G.facts and not one.value.later and planned[one.place.kind] or not G.facts and not open(one.value) and clear(one.value)) then
+   if one.place.reach and clear(one.value) and (G.facts and not one.value.later and planned[one.place.kind] or not G.facts and not open(one.value)) then
     local worth=one.value.delta
     if G.facts then worth=S.live.level+5-((db.items[id] or {}).ilvl or 0)+(slot==16 and 4 or 0) end
     if not best or worth>best.worth then best={slot=slot,worth=worth,delta=one.value.delta,place=one.place,row=one.row} end
@@ -659,7 +662,8 @@ local function prepare(work)
     local gap=i.ilvl-((db.items[work.base.gear[slot]] or {}).ilvl or 0)
     if (slot~=17 or two or not i.low) and gap>0 then
      local r=F.row(work.base,before,row.item,slot)
-     if not r.error and W.useful(r,slot) then row.values[slot]={slot=slot,facts=r,gap=gap,reach=G.low and reach or nil,later=G.low and reach>S.live.level,near=near} end
+     local doubt=not r.error and S.roles.now and S.roles.check(r) or nil
+     if not r.error and (doubt or W.useful(r,slot)) then row.values[slot]={slot=slot,facts=r,gap=gap,check=doubt,reach=G.low and reach or nil,later=G.low and reach>S.live.level,near=near} end
     end
     pause(true)
    end

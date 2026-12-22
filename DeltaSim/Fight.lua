@@ -332,7 +332,7 @@ local function score(m,p)
  m.title,m.sub,m.unit=T("fight.scoreTitle"),T("fight.scoreSub"),T("fight.points")
  m.blocked={code="score",title=m.title,text={T("fight.scoreNote")}}
  m.from,m.note,m.total=T("fight.scoreFrom"),p.error or T("fight.scoreNote"),p.score
- for j,q in ipairs(S.class.profiles) do
+ for j,q in ipairs(S.roles.now and S.roles.now.profiles or S.class.profiles) do
   local on=q==active
   m.contexts[j]={key=q.key,label=q.name,on=on,value=on and p.score or nil,land="land_solo",tint=GREY,
    locked=q.description,lines=on and {q.description,T("fight.scoreOn")} or {"",T("fight.scoreOff")},
@@ -410,7 +410,7 @@ local function played(m,p)
   end
  end
  known.how=T("role.how")
- known.text={T("role.colors"),T("role.noFight"),T(S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()
@@ -419,7 +419,7 @@ function F.model()
   m.blocked={code="read",title=T("fight.missing"),text={T("fight.unread")},actions={{label=T("fight.read"),run=function() S.read() end}}}
   return m
  end
- if S.roles.now then played(m,S.profile());return m end
+ if not S.engine then played(m,S.profile());return m end
  local _,_,refusal=S.method()
  if refusal then early(m);return m end
  local p=S.profile()

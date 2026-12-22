@@ -21,7 +21,7 @@ local function wanted() return DeltaSimDB and DeltaSimDB.questPopup~=false end
 local function numbers(e)
  local t={}
  for _,fact in ipairs(e.list or {}) do if fact.delta and not fact.neutral then t[fact.key]=fact.delta end end
- return t
+ return S.roles.total(t)
 end
 -- True when a brings at least as much as b on every counted number and more on one.
 local function dominates(a,b)
@@ -38,15 +38,17 @@ local function dominates(a,b)
  return more
 end
 Q.dominates=dominates
--- What a brings over b, as the two questions of Path.lua: does it kill faster, does it hold longer.
+-- What a brings over b, as the two questions of Path.lua: does it kill faster (or heal better), does it hold longer.
 local function against(a,b)
- local x,y,list={},{},{}
- for _,fact in ipairs(a.list or {}) do if fact.delta then x[fact.key]=fact.delta end end
- for _,fact in ipairs(b.list or {}) do if fact.delta then y[fact.key]=fact.delta;x[fact.key]=x[fact.key] or 0 end end
- for key,v in pairs(x) do if math.abs(v-(y[key] or 0))>1e-9 then list[#list+1]={key=key,delta=v-(y[key] or 0)} end end
+ local x,y,list,mute={},{},{},{}
+ for _,fact in ipairs(a.list or {}) do if fact.delta then x[fact.key]=fact.delta;mute[fact.key]=fact.neutral end end
+ for _,fact in ipairs(b.list or {}) do if fact.delta then y[fact.key]=fact.delta;x[fact.key]=x[fact.key] or 0;mute[fact.key]=fact.neutral end end
+ S.roles.total(x);S.roles.total(y)
+ for key in pairs(y) do x[key]=x[key] or 0 end
+ for key,v in pairs(x) do if math.abs(v-(y[key] or 0))>1e-9 then list[#list+1]={key=key,delta=v-(y[key] or 0),neutral=S.roles.now and mute[key] or nil} end end
  return S.path.sides(list)
 end
-local tradeoff={mixed=true,type=true,armor=true}
+local tradeoff={mixed=true,type=true,armor=true,effect=true}
 -- Pure. Each entry has kind="read" (with its comparison), "unread" or "other", and may carry
 -- usable=false and price. Returns the reading of the whole offer and the entry to point at.
 function Q.decide(entries)
@@ -74,6 +76,9 @@ function Q.decide(entries)
   end
  end
  local out={open=open,trades=#trades}
+ -- Nothing but answers that an unread effect leaves open: something to check, not to weigh.
+ out.check=#trades>0
+ for _,i in ipairs(trades) do out.check=out.check and entries[i].open=="effect" end
  if waiting then out.status="waiting";return out end
  if compared==0 then out.status="unread" end
  if #gains>0 and simulated then
@@ -100,8 +105,9 @@ function Q.decide(entries)
   local a,b=entries[gains[1]],entries[gains[2]]
   if #gains==2 and a.slot==b.slot and not (a.plain or b.plain) then
    local kill,hold=against(a,b)
-   if kill=="gain" and hold=="loss" then out.sides={[gains[1]]="kill",[gains[2]]="hold"}
-   elseif kill=="loss" and hold=="gain" then out.sides={[gains[1]]="hold",[gains[2]]="kill"} end
+   local job=S.path.job()
+   if kill=="gain" and hold=="loss" then out.sides={[gains[1]]=job,[gains[2]]="hold"}
+   elseif kill=="loss" and hold=="gain" then out.sides={[gains[1]]="hold",[gains[2]]=job} end
   end
   return out
  end

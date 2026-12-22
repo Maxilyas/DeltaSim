@@ -2,7 +2,7 @@
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
-DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne un Voleur, un Chasseur ou un Paladin du niveau 1 au niveau 60. Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
+DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne les neuf classes du niveau 1 au niveau 60. Le Voleur, le Chasseur et le Paladin ont en plus un combat simulé au niveau 60 : [ta classe et ton rôle](#ta-classe-et-ton-rôle). Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
 
 ## Installer
 
@@ -60,6 +60,21 @@ DeltaSim compare les statistiques des deux pièces et ne donne pas de DPS : la r
 
 Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle.
 
+## Ta classe et ton rôle
+
+![La page Rôle d’un Druide de niveau 27](media/role.jpg)
+
+DeltaSim simule les combats du **Voleur**, du **Chasseur** et du **Paladin** au niveau 60. Pour le **Guerrier**, le **Mage**, le **Démoniste**, le **Prêtre**, le **Chaman** et le **Druide**, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
+
+Ces six classes ont une page **Rôle** à la place de **Combat**. Un Druide peut être un chat, un ours, un lanceur de sorts ou un soigneur, et chacun regarde d’autres statistiques.
+
+- **Ton rôle** suit la destination de tes talents, sinon les talents que tu as appris. Clique sur un autre rôle pour choisir toi-même. Dans les réglages, **Auto** revient à tes talents.
+- **En vert et en rouge**, ce qui compte pour ton rôle. En gris, ce qui ne compte pas.
+- **Un compromis** est rangé en **Pour tuer**, **Pour tenir** et **Pour soigner**.
+- **Un effet spécial** ou un bonus d’ensemble n’est pas compté. Quand il peut changer la réponse, la pièce est « à vérifier ».
+
+**Des points au niveau 60.** WoWSims publie le poids de chaque statistique pour certains rôles : tous ceux du Guerrier et du Prêtre, le Chaman Élémentaire et Amélioration, le Druide Équilibre, Chat et Ours. DeltaSim s’en sert pour résumer une pièce en un nombre. Sous un point d’écart, il ne tranche pas. **Réglages**, puis **Calcul**, permet de revenir aux statistiques. Les autres rôles n’ont pas de poids publié : ils gardent les statistiques.
+
 ## La fenêtre
 
 Tape `/dsim`, ou clique sur le petit bouton DeltaSim de la fenêtre du personnage. DeltaSim s’accroche à côté, et les emplacements du jeu deviennent cliquables.
@@ -83,6 +98,8 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 ### Combat
 
 ![Le même personnage dans trois combats](media/combat.jpg)
+
+*Voleur, Chasseur et Paladin. Les autres classes trouvent ici leur [rôle](#ta-classe-et-ton-rôle).*
 
 Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet.
 
@@ -145,6 +162,8 @@ Pour le Chasseur et le Paladin, **Réglages**, puis **Calcul**, propose une comp
 | `/dsim oublis`, `on`, `off`, `tout` | Revoir la carte de niveau et les pièces oubliées, la régler, reprendre ce que tu avais écarté |
 | `/dsim quetes`, `on`, `off` | Rouvrir la comparaison des récompenses, la régler |
 | `/dsim favori` suivi d’un lien | Suivre une pièce, ou ne plus la suivre |
+| `/dsim role`, `role` suivi d’un nom, `role auto` | Voir ton rôle, le choisir, suivre tes talents (les six classes comparées par statistiques) |
+| `/dsim points`, `stats` | Comparer par points ou par statistiques au niveau 60 (les mêmes classes) |
 | `/dsim auto` | Activer ou couper les comparaisons automatiques |
 | `/dsim perf` | Mémoire et temps de calcul utilisés |
 

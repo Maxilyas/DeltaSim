@@ -41,7 +41,7 @@ function V.row(r,row,env)
   -- A stat score has no fight sample, so it carries no margin.
   v.base,v.value=r.score,row.score
   v.direction=row.delta>0 and "gain" or row.delta<0 and "loss" or "equal"
-  if S.roles.now and row.delta~=0 and math.abs(row.delta)<S.roles.least then v.direction="uncertain" end
+  if not S.engine and row.delta~=0 and math.abs(row.delta)<S.roles.least then v.direction="uncertain" end
   -- What the points leave out can only help its owner: on the side of the answer, it makes it surer.
   v.least=row.floor and row.floor==v.direction or nil
   if row.note then v.partial=not v.least;add(v.warnings,row.note) end

@@ -1,5 +1,5 @@
--- How the character plays, for the classes that DeltaSim compares without a fight. A Druid can be a cat, a bear, a
--- moonkin or a healer, and each of them looks at other numbers. The player says which one, else the talents do.
+-- How the character plays, for the classes that have several ways to. A Druid can be a cat, a bear, a moonkin or a
+-- healer, and each of them looks at other numbers. The player says which one, else the talents do.
 -- The roles and what counts for them come from the reference (tools/gear_modules.py). docs/CLASSES.md
 local S,M,db=DeltaSim,DeltaSimProfiles,DeltaSimCatalog
 local C,T=DeltaSimCharacter,S.text
@@ -7,8 +7,15 @@ local R={}
 S.roles=R
 local class=S.class
 local list=class and class.roles
--- Nil for a class with an engine: every other module then keeps its own rule. now is the role of the moment.
+-- now is the role of the moment, nil for a class that has none: every other module then keeps its own rule. What
+-- fights for it is S.engine: nothing below level 60, nor for a role that the engine of the class does not play.
 R.list=list
+-- Two numbers that feed the same blows of this role count as one (R.join): a table of numbers, to weigh two pieces.
+function R.total(numbers)
+ local pair=R.now and R.now.pair
+ if pair and numbers[pair[1]] then numbers[pair[2]],numbers[pair[1]]=(numbers[pair[2]] or 0)+numbers[pair[1]],nil end
+ return numbers
+end
 if not list then return end
 local key=class.key
 DeltaSimPresets=class.builds
@@ -43,6 +50,11 @@ for _,role in ipairs(list) do
   return (role.sides[word]==first and not (first=="hold" and word=="agi") or word=="dps" and first=="kill" and role.main) and 1 or 2
  end
  for pass=1,3 do for _,word in ipairs(order) do if rank(word)==pass then role.order[#role.order+1]=word end end end
+ -- Two numbers for the same blows: the power of every spell and the power of the only school of this role, the attack
+ -- power and the one that a Druid only has in a form.
+ local school
+ for word in ("arcane fire frost holy nature shadow"):gmatch("%S+") do if count[word] then school=school==nil and word or false end end
+ role.pair=school and count.sp and {"sp",school} or role.forms and count.ap and count.feral and {"ap","feral"} or nil
  role.ways=role.side=="hold" and {"hold","kill","mana","rest"} or role.side=="heal" and {"heal","kill","hold","mana","rest"} or {"kill","hold","mana","rest"}
  role.profiles={}
  for _,profile in ipairs(class.profiles) do
@@ -50,10 +62,13 @@ for _,role in ipairs(list) do
  end
 end
 S.language.follow(function()
- class.unit=T("points.unit")
+ R.unit=T("points.unit")
  M.slotNames[18]=T("ranged."..key)
  for _,role in ipairs(list) do role.name=T("role."..key.."."..role.key) end
- for _,profile in ipairs(class.profiles) do profile.name=T("points."..key.."."..profile.key) end
+ for _,profile in ipairs(class.profiles) do
+  local word="points."..key.."."..profile.key
+  profile.name,profile.description=T(word),S.texts[word..".text"] or ""
+ end
 end)
 function R.find(name) for _,role in ipairs(list) do if role.key==name then return role end end end
 -- Do the blows of this hand count? A bow only calls the enemy, and a caster's staff hits nothing.
@@ -101,17 +116,37 @@ end
 R.least=1
 -- Points only exist at level 60, for the roles whose weights are published.
 function R.scored(role) return S.live~=nil and S.live.level==60 and #(role or R.now).profiles>0 end
+-- Does the engine of the class play this role? class.fights names the ones it knows, all of them without it.
+function R.fights(role) return class.engine~=nil and (not class.fights or class.fights[(role or R.now).key]==true) end
 function R.sync()
  local role,why=R.read()
- local ep=R.scored(role) and not (S.state and S.state.plain) and class.ep or nil
- local moved=R.now~=role or S.ep~=ep
- R.now,R.why,S.ep,S.unit=role,why,ep,ep and class.unit or ""
+ local state=S.state or {}
+ local engine=S.live and S.live.level==60 and R.fights(role) and class.engine or nil
+ -- Points are a choice beside a fight, and the first answer without one.
+ local ep=R.scored(role) and (engine and state.useEP or not engine and not state.plain) and class.ep or nil
+ local moved,voice=R.now~=role or S.ep~=ep or S.engine~=engine,S.engine~=engine or R.now==nil or R.fights(R.now)~=R.fights(role)
+ R.now,R.why,S.ep,S.engine,S.mana=role,why,ep,engine,engine and class.combat or nil
+ S.unit=engine and (ep and "EP" or "DPS") or ep and R.unit or ""
+ -- Other sentences: the words that some files keep are written again.
+ if voice then S.language.again() end
  return moved
 end
-R.now,R.why=R.find(class.first),"first"
+-- ---- the sentences of a class that nothing fights for start with "plain." (Texts.lua). When its engine only waits
+-- for level 60, the ones about fights are those of every class. When it leaves this role out, they say so.
+local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true}
+function S.language.voice(key)
+ if S.engine then return end
+ local words=S.texts
+ if class.engine and R.fights() then return words["later."..key] or not usual[key] and words["plain."..key] or nil end
+ local text=words["plain."..key]
+ if not class.engine then return text end
+ return text and text:gsub(words["role.ofClass"],words["role.ofRole"]) or key=="role.noFight" and words[key]:gsub(words["role.ofClass"],words["role.ofRole"]) or nil
+end
 local function renew(text)
  if S.planner then S.planner.stop() end
- S.past={};S.changed(text)
+ -- What fights is not the same any more: the sheet on trial is made again.
+ if S.sheet and S.sheet.engine~=S.engine then S.read(true) end
+ S.last=nil;S.past={};S.changed(text)
  if S.auto then S.auto.reset() end
  if S.reminders then S.reminders.update() end
  S.Draw()
@@ -130,6 +165,7 @@ end
 -- Points or statistics alone.
 function R.method(plain)
  if InCombatLockdown() or not S.state then return end
+ if S.engine then S.toggleMode(not plain);return end
  S.state.plain=plain or nil
  if R.sync() then renew() end
 end
@@ -190,6 +226,21 @@ function R.names(role,side)
  return out
 end
 
+-- What is lost on one side of such a pair and won on the other is one number: "-14 aux sorts, +21 Ombre" is seven more.
+function R.join(list)
+ local pair=R.now.pair
+ if not pair then return list end
+ local at={}
+ for j,fact in ipairs(list) do if fact.delta and not fact.neutral and not fact.slot then at[fact.key]=j end end
+ local a,b=at[pair[1]],at[pair[2]]
+ if not (a and b) or list[a].delta*list[b].delta>0 then return list end
+ local one,two=list[a].delta,list[b].delta
+ list[a]={key=pair[2],delta=one+two,parts={{pair[1],one},{pair[2],two}}}
+ table.remove(list,b)
+ if math.abs(one+two)<1e-9 then table.remove(list,a) end
+ return list
+end
+
 -- ---- what the numbers leave out. Nothing fights for these classes: an effect or the bonus of a set stays unread.
 -- It can only help its owner, so it never weakens an answer that already goes its way.
 local function silent(id)
@@ -229,7 +280,8 @@ function R.settle(row,old,new)
  row.beyond=T(more and less and "limit.both" or more or less)
  if row.open=="mixed" or row.open=="type" or row.open=="armor" or row.open=="untrained" then return end
  if row.direction=="gain" and not less or row.direction=="loss" and not more then row.least=true;return end
- row.direction,row.open=nil,"effect"
+ -- seems: what the numbers alone would say, for the page of a slot.
+ row.seems,row.direction,row.open=row.direction,nil,"effect"
 end
 -- A tank counts armor, but a few points between two pieces are not a trade-off: a twentieth of the piece.
 function R.weigh(facts,old,new)
@@ -241,7 +293,7 @@ end
 
 -- ---- is a piece worth going for? It raises what the role is there for. When it costs something else, it must bring at
 -- least as much as it takes: the page then names it as a trade-off.
-function R.useful(r,slot)
+local function raises(r)
  local role=R.now
  local first=role.ways[1]
  local up,down,fights=0,0,false
@@ -254,6 +306,10 @@ function R.useful(r,slot)
    elseif fact.key~="dps" then down=down-fact.delta end
   end
  end
+ return fights,up,down
+end
+function R.useful(r,slot)
+ local fights,up,down=raises(r)
  if r.direction=="gain" then return fights end
  if r.open~="mixed" then return false end
  local worn=db.items[r.old]
@@ -266,6 +322,8 @@ function R.useful(r,slot)
  end
  return up>0 and up>=down
 end
+-- It would be, if an effect that nobody reads did not stand in the way: something to check, never an advice.
+function R.check(r) return r.open=="effect" and r.seems=="gain" and raises(r) or false end
 -- An order for the lists only, never a number on screen: the weights of the role, else what a caster looks at.
 local rough={kill={sp=1,int=.6,hr=1,sh=8,cr=.6,sc=8,haste=.8,cast=8,pierce=1,spi=.3,mp5=.8,mana=.03,sta=.2,arcane=.8,fire=.8,frost=.8,nature=.6,shadow=.8,holy=.8},
  heal={heal=1,int=.6,cr=.5,sc=6,haste=.4,cast=4,spi=.5,mp5=1,mana=.03,sta=.2}}
@@ -278,7 +336,7 @@ ep.labels=setmetatable({},{__index=function(_,word) return capital(S.texts["fact
 -- "+15 Force   ·   +33 pts"
 function R.line(q)
  local number=S.facts.number
- return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..class.unit
+ return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..R.unit
 end
 -- What a comparison by points leaves aside: stamina for who kills, said rather than forgotten.
 function R.unweighed(before,after)
@@ -290,7 +348,7 @@ function R.unweighed(before,after)
  if #out>0 then return T("points.aside",table.concat(out,", ")) end
 end
 -- What a percentage says, its rating says better: left out of the lists of what is worth the most.
-R.percent={crit=true,sc=true,hit=true,sh=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true}
+R.percent={crit=true,sc=true,hit=true,sh=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true}
 R.sync()
 
 -- ---- /dsim role, points, stats. What asks for a fight says that there is none.
@@ -300,14 +358,17 @@ function R.command(cmd,arg)
  if cmd=="role" or cmd=="rôle" then
   for _,role in ipairs(list) do if arg==role.key or arg==role.name:lower() then R.choose(role.key);say(T("role.now",role.name));return true end end
   if arg=="auto" then R.choose(nil);say(T("role.now",R.now.name));return true end
-  S.essential.navigate(3);S.essential.enter(3);S.open()
+  -- The page of the fight takes the place of the page of the role: the choice is then in the settings.
+  if S.engine then S.essential.settings=2;S.essential.navigate(4) else S.essential.navigate(3);S.essential.enter(3) end
+  S.open()
   return true
  end
  if cmd=="points" or cmd=="ep" or cmd=="stats" then
   R.method(cmd=="stats")
-  say(T(S.ep and "points.on" or cmd=="stats" and "points.off" or #R.now.profiles==0 and "points.none" or "points.later"))
+  say(T(S.ep and "points.on" or S.engine and "ui.modeDPS" or cmd=="stats" and "points.off" or #R.now.profiles==0 and "points.none" or "points.later"))
   return true
  end
+ if S.engine then return end
  if cmd=="debug" then say(T("role.now",R.now.name).."   "..C.TalentString(S.live.talents));return true end
  if fights[cmd] then say(T("role.noFight"));return true end
 end

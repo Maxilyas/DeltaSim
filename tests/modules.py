@@ -3,13 +3,15 @@ import ui,json,re
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
-def load(token):
+def load(token,after=None):
+    """after: more code for a file, {"Paladin.lua": "..."}, run as soon as this file is loaded."""
     vm=LuaRuntime(unpack_returned_tuples=True)
     vm.execute(ui.read('tests/mock.lua'))
     vm.globals().token=token
     vm.execute('function UnitClass()return "Localized",token end')
     for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
         if f.endswith(".lua"):vm.execute(ui.read("DeltaSim/"+f),name=f)
+        if after and f in after:vm.execute(after[f],name="after "+f)
     for f in ["tests/loot_mock.lua","tests/auto_mock.lua"]:
         vm.execute(ui.read(f),name=f)
     return vm

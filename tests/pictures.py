@@ -159,6 +159,12 @@ openBags(true)
     ingame.sheet("infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/infobulles-detail.png")
     dock.picture("fiche",before=FRENCH);print("apercus/fiche.png")
 
+def role():
+    """What takes the place of the fight for a class that has none."""
+    import classes
+    vm=classes.session("DRUID",27)
+    vm.execute(FRENCH+"begin();E.navigate(3)");show(vm,"role")
+
 def of_class(token,level):
     """One sheet of four pages for a class that has no engine: the bags, a slot, the places, the role. Then two more."""
     import classes
@@ -182,32 +188,53 @@ def of_class(token,level):
         print("apercus/classe-%s-%d-%s.png"%(token.lower(),level,name))
     sheet("pages",["E.navigate(1)","E.pickSlot(16)","E.enter(1);E.navigate(2)","E.navigate(3)"])
     sheet("atelier",["for _,b in ipairs(H.builds()) do if b.role==R.now.key then H.choose(b);break end end;E.lab('talents')","E.lab('pieces',16)","E.navigate(4);E.settings=2","E.navigate(4);E.settings=4"])
+    # What opens by itself: two tooltips, a quest reward, a loot roll and the card of a level, in the order of the role.
+    vm.execute("S.frame:Hide();function carried(slot) for _,i in ipairs(S.loot.bags) do if i.slots[1]==slot then return i.id end end end")
+    tips=[ingame.shot(vm,n) for n in (vm.eval("carried(5)"),vm.eval("carried(16)")) if n]
+    vm.execute("local list={};for _,q in ipairs({{10,1},{8,4},{7,2}}) do local id=pick(q[1],level,q[2]);if id then list[#list+1]={id=id} end end;turnIn(list)")
+    name="classe-%s-%d-"%(token.lower(),level);parts=[]
+    def small(kind,draw,found):
+        if vm.eval(found):draw(vm,name+kind);parts.append(name+kind)
+    small("quete",quests.picture,"S.questFrame and S.questFrame:IsShown()")
+    vm.execute("leave();mockStart(1,mockItem(pick(5,level,1)),40);for i=1,400 do advance() end")
+    small("jet",rolls.picture,"S.rollFrame and S.rollFrame:IsShown()")
+    if level<60:
+        vm.execute("mockEnd(0);S.loot.active=nil;free=level>=10 and 1 or 0;reminding=true;levelUp(level+1);for i=1,200 do advance() end")
+        small("carte",reminders.picture,"S.reminderFrame and S.reminderFrame:IsShown() and true or false")
+    ingame.sheet(name+"fenetres",[tips]+[[Image.open("apercus/%s.png"%p).convert("RGB")] for p in parts])
+    from pathlib import Path
+    for p in parts:Path("apercus/%s.png"%p).unlink()
+    print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","low","tour","small","world")
+PARTS=("sixty","low","tour","small","world","role")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
     jobs=[(n,()) for n in PARTS if not names or n in names]
-    # The six classes at five levels, only when asked: python tests/pictures.py classes [MAGE ...]
+    # The six classes at five levels, only when asked: python tests/pictures.py classes [MAGE ...] [27 ...]
     if "classes" in names:
         import classes
         chosen=[n for n in names if n in classes.CLASSES] or classes.CLASSES
-        jobs+=[("of_class",(token,level)) for token in chosen for level in classes.LEVELS]
+        jobs+=[("of_class",(token,level)) for token in chosen for level in [int(n) for n in names if n.isdigit()] or classes.LEVELS]
     parallel.run("pictures",jobs)
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
-def publish():
-    """Copies the pictures of the guide to docs/media."""
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
+def publish(start):
+    """Copies the pictures of the guide that were just drawn to docs/media."""
     from pathlib import Path
     from PIL import Image
     for name,(target,width) in MEDIA.items():
+        drawn=Path("apercus/%s.png"%name)
+        if not drawn.exists() or drawn.stat().st_mtime<start:continue
         img=Image.open("apercus/%s.png"%name).convert("RGB")
         if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
         img.save(Path("docs/media")/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
         print("docs/media/"+target)
 if __name__=="__main__":
-    run([a for a in sys.argv[1:] if a in PARTS or a=="classes" or a.isupper()])
-    if "--publish" in sys.argv:publish()
+    from time import time
+    start=time()
+    run([a for a in sys.argv[1:] if a in PARTS or a=="classes" or a.isupper() or a.isdigit()])
+    if "--publish" in sys.argv:publish(start)

@@ -82,7 +82,7 @@ function P.cells(ui,x,y,w,row,lines)
  for j=1,math.min(room,#row.facts) do
   local cell=S.facts.cell(row.facts[j])
   local more=j==room and #row.facts>room
-  local text=more and T("view.more",#row.facts-room+1) or cell.text
+  local text=more and T("view.more",#row.facts-room+1) or F.word(cell,14,wide-8)
   F.text(ui,x+(j-1)%3*wide,y+math.floor((j-1)/3)*24,wide-8,22,text,more and F.dim or ink(cell),fit(text,wide-8,14))
  end
  if #row.facts==0 then F.text(ui,x,y,w,22,T("fact.none"),F.dim,14) end
@@ -160,7 +160,7 @@ local function band(ui,x,y,w,flag)
  F.text(ui,x+4,y,w-8,27,T(flag),red and "FFE28A" or "EFE8DA",15,"CENTER")
 end
 -- Readings that say more than the word above them.
-local telling={guard=true,aside=true,type=true,armor=true}
+local telling={guard=true,aside=true,type=true,armor=true,effect=true}
 -- full: what half a gauge stands for, the same on every card so that the bars can be compared.
 local function card(ui,e,x,y,w,flag,hot,full)
  F.well(ui,x,y,w,TALL,hot)
@@ -187,7 +187,7 @@ local function card(ui,e,x,y,w,flag,hot,full)
   local room=math.min((reading and 3 or 4)-(ahead and 1 or 0),#cells)
   for j=1,room do
    local more=j==room and #cells>room
-   line(162+j*17,more and T("view.more",#cells-room+1) or cells[j].text,more and F.dim or ink(cells[j]))
+   line(162+j*17,more and T("view.more",#cells-room+1) or F.word(cells[j],13,w-12),more and F.dim or ink(cells[j]))
   end
   if reading then line(179+room*17,reading) end
   if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
@@ -250,12 +250,12 @@ local function quest(ui,entries)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
  F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"))
  F.button(ui,X+wide-24,OUT+12,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
- local head=T("quest."..state.status..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
+ local head=T("quest."..(state.status=="trade" and state.check and "check" or state.status)..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
  local note=state.sell and T("quest.sell",Q.money(entries[state.sell].price))
   or state.open>0 and state.status~="unread" and T(state.open>1 and "quest.opens" or "quest.open",state.open)
   or (state.status=="several" or state.status=="trade") and T("quest.yours")
   -- One superior piece can still be worth less than a stronger weapon that costs a stat.
-  or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
+  or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.check and (state.trades>1 and "quest.checks" or "quest.checkOne") or state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("small.level",entries[state.pick].required) or nil
  local tone=heads[state.status]
  if Q.single then

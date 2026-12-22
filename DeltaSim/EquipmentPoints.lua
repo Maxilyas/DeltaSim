@@ -138,7 +138,7 @@ function M.build(b)
  if class.roles then
   -- Printed armor is a number like the others for a tank.
   for _,slot in ipairs(M.slots) do t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[b.gear[slot]] or 0) end
-  if not S.ep then p.error=T("reason.level") end
+  if not S.ep and not class.engine then p.error=T("reason.level") end
  end
  if profile then p.score=points(t,profile) end
  return p

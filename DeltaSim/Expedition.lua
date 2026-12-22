@@ -101,7 +101,7 @@ local function choices(ui,v,X,Y)
  for k,c in ipairs(v.contexts) do wide[k]=v.roles and math.ceil(long(c.label,14))+18 or n>3 and 74 or 86;total=total+wide[k]+6 end
  local x=X+WIDE-18-total+6
  if not v.undo then F.text(ui,x-150,Y+2,140,34,T("home.play"),dim,13,"RIGHT") end
- for k,c in ipairs(v.contexts) do F.button(ui,x,Y+2,wide[k],34,c.label,c.run,c.on and "red" or "dark",c.tip,14);x=x+wide[k]+6 end
+ for k,c in ipairs(v.contexts) do F.button(ui,x,Y+2,wide[k],34,c.label,c.run,c.on and "red" or "dark",c.tip,long(c.label,14)<=wide[k]-8 and 14 or 13);x=x+wide[k]+6 end
 end
 local function bar(ui,v,X,Y)
  local y=Y+588
@@ -163,7 +163,7 @@ local function brief(r)
  local number=amount(r)
  if number then return number end
  local cell=leading(r)
- return cell and cell.text or ""
+ return cell and F.word(cell,11,92) or ""
 end
 local LIST,LINE=318,52
 local function list(ui,v,x,top,limit)
@@ -257,9 +257,8 @@ local function cells(ui,r,x,y,w,rows)
     local fits=free*2
     for j=1,math.min(fits,#list) do
      local cell,more=list[j],j==fits and #list>fits
-     local text=more and T("view.more",#list-fits+1) or cell.text
      local wide=(w-head)/2
-     if cell.brief and not more and long(text,12)>wide-8 then text=cell.brief end
+     local text=more and T("view.more",#list-fits+1) or F.word(cell,12,wide-8)
      local size=long(text,14)<=wide-8 and 14 or 12
      F.text(ui,x+head+(j-1)%2*wide,y+(line+math.floor((j-1)/2))*26,wide-8,24,fit(text,size,wide-8),more and dim or shade(cell),size)
     end
@@ -271,8 +270,7 @@ local function cells(ui,r,x,y,w,rows)
  local fits=rows*2
  for j=1,math.min(fits,#all) do
   local cell,more=all[j],j==fits and #all>fits
-  local text=more and T("view.more",#all-fits+1) or cell.text
-  if cell.brief and not more and long(text,12)>w/2-8 then text=cell.brief end
+  local text=more and T("view.more",#all-fits+1) or F.word(cell,12,w/2-8)
   local size=long(text,14)<=w/2-8 and 14 or 12
   F.text(ui,x+(j-1)%2*(w/2),y+math.floor((j-1)/2)*26,w/2-8,24,fit(text,size,w/2-8),more and dim or shade(cell),size)
  end
@@ -446,8 +444,7 @@ local function column(ui,v,o,cx,Y,w)
  local line=0
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do
   if line<7 and cell.tone~="neutral" then
-   local text=cell.brief and long(cell.text,size)>w-4 and cell.brief or cell.text
-   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(text,size,w-4),shade(cell),size,"CENTER");line=line+1
+   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(F.word(cell,size,w-4),size,w-4),shade(cell),size,"CENTER");line=line+1
   end
  end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
@@ -642,7 +639,7 @@ local function reward(ui,o,x,y,w)
  F.text(ui,x+48,y,text,22,fit(name(o),14,text),quality(ui,o),14)
  F.text(ui,x+48,y+22,text,18,fit(o.from,12,text),dim,12)
  if value~="" then F.text(ui,x+w-60,y,60,42,value,o.rough and dim or tone.up,19,"RIGHT")
- elseif cell then F.text(ui,x+w-112,y,112,42,fit(cell.text,13,112),shade(cell),13,"RIGHT") end
+ elseif cell then F.text(ui,x+w-112,y,112,42,fit(F.word(cell,13,112),13,112),shade(cell),13,"RIGHT") end
  hover(ui,o,x-4,y-1,w+6,44,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
 end
 local function tag(p)

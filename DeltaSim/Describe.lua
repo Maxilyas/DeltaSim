@@ -34,7 +34,8 @@ function W.item(i)
 end
 -- Native set highlights reflect the player's equipment. Show the simulated thresholds separately.
 -- What a set gives is only known to an engine. The others say at how many pieces it gives something.
-local special=not S.engine and {} or S.mana and {[1673]={4},[2101]={3,5},[2106]={5}} or {[143]={2},[161]={3,5},[184]={5},[261]={2},[478]={5},[497]={5},[498]={3},[1676]={4},[2099]={2,4,5},[2136]={4}}
+local class=S.class
+local special=class and class.roles and {} or S.mana and {[1673]={4},[2101]={3,5},[2106]={5}} or {[143]={2},[161]={3,5},[184]={5},[261]={2},[478]={5},[497]={5},[498]={3},[1676]={4},[2099]={2,4,5},[2136]={4}}
 local setText
 S.language.follow(function()
  setText={}
@@ -48,8 +49,8 @@ S.language.follow(function()
   for n,stats in pairs(db.sets[sid] or {}) do
    tiers[n]=tiers[n] or (stats.hit and stats.hit==stats.sh and T("bonus.hit",stats.hit) or W.item({stats=stats}))
   end
-  for _,n in ipairs(not S.engine and db.setSteps[sid] or {}) do tiers[n]=T("sets.bonus",n) end
-  local model=not S.mana and S.engine and DeltaSimItems.sets[sid]
+  for _,n in ipairs(class and class.roles and db.setSteps[sid] or {}) do tiers[n]=tiers[n] or T("sets.bonus",n) end
+  local model=S.engine=="rogue" and DeltaSimItems.sets[sid]
   if model then
    for n,bonus in pairs(model.bonuses) do
     local proc=bonus.procs and bonus.procs[1]

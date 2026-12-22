@@ -1,7 +1,8 @@
 -- Class modules register against the player's class token, never the translated name.
 -- Only the active module loads its data. A character change reloads the addon.
 -- engine names what fights for the class: "rogue" (Engine.lua) or "mana" (ManaEngine.lua). A class without one compares
--- by statistics and by the published weights of its roles (Roles.lua). docs/CLASSES.md says what each step needs.
+-- by statistics and by the published weights of its roles (Roles.lua). A class can have both: fights then names the
+-- roles that its engine plays, {arms=true}, and nil means all of them. docs/CLASSES.md says what each step needs.
 local registry={modules={},names={},keys={}}
 DeltaSimClasses=registry
 local _,token=UnitClass("player")
