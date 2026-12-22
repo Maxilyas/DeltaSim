@@ -38,7 +38,7 @@ Dans la fenêtre de butin, les pierres du cadre prennent la couleur de la répon
 - **Toujours une suite.** Sans pièce à montrer, un bouton mène à Mes objets, à Progresser ou à ce qui manque.
 - **Peu à l’écran, tout à portée.** Les réglages courants tiennent en cinq pages. Chaque option détaillée reste dans les neuf onglets, ouverts depuis Réglages ou par « Tous les chiffres ».
 - **Taille.** 1 128 × 768 points, réduite sur un petit écran. Le joueur choisit aussi 80, 90, 100 ou 110 % pour toutes les fenêtres.
-- **Anciennes sauvegardes.** Elles passent une fois à cette fenêtre, avec une ligne dans le chat. Un personnage qui avait choisi les neuf onglets les garde.
+- **Anciennes sauvegardes.** Chaque personnage voit cette fenêtre une fois, avec une ligne dans le chat, même s’il avait choisi les neuf onglets avant qu’elle n’existe (0.23.1). Son choix suivant est gardé.
 
 ## La matière
 

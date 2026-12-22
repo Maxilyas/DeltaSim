@@ -3,6 +3,8 @@ local S,L=DeltaSim,DeltaSim.loot
 local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
+-- The version, also shown in the windows. An addon update forgets the memorized comparisons.
+A.build="0.23.1"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -281,7 +283,7 @@ end
 -- A change to a hypothetical item alone cannot change the worn reference.
 local function inputs()
  local d=DeltaSimDB
- return {build="0.23.0",comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
+ return {build=A.build,comparisonVersion=2,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates)}
 end
@@ -525,9 +527,14 @@ local function tick(self,dt)
   if scanDelay<=0 then scanDelay=nil;startScan() end
  end
  if scan then
-  local ok,err=coroutine.resume(scan)
+  local running=scan
+  local ok,err=coroutine.resume(running)
   if not ok then error(err) end
-  if coroutine.status(scan)=="dead" then scan=nil;dirty=true;redraw() end
+  -- The answer to a request can arrive inside the scan, and ask for another one after it.
+  if coroutine.status(running)=="dead" then
+   if scan==running then scan=nil end
+   dirty=true;redraw()
+  end
   if not focus then return end
  end
  if not enabled() then

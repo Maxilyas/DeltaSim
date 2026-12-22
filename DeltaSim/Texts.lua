@@ -4,10 +4,10 @@ local S=DeltaSim
 local T={
  ["display.essential"]="Essentiel",
  ["display.expert"]="Expert",
+ ["display.version"]="DeltaSim %s",
  ["display.now"]="Affichage %s.",
  ["display.usage"]="/dsim affichage essentiel|expert",
  ["display.notice"]="Nouvelle fenêtre principale. Les neuf onglets restent dans Réglages, Mode expert, ou avec /dsim expert. Ta fiche ne change pas.",
- ["display.kept"]="Nouvelle fenêtre principale : /dsim essentiel pour l’ouvrir. Tu gardes les neuf onglets.",
  ["display.backTip"]="Revenir à l’affichage Essentiel. Ta fiche, tes réglages et tes résultats ne changent pas.",
 
  ["context.solo"]="Solo",

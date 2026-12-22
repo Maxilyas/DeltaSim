@@ -1,4 +1,4 @@
-# DeltaSim 0.23.0 • WoW Forever
+# DeltaSim 0.23.1 • WoW Forever
 
 [Accueil](../README.md) · [Rapport des simulations](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md)
 
@@ -77,7 +77,7 @@ Clique sur une ligne pour voir le détail. La croix ferme la fenêtre pour cette
 
 ## Commandes
 
-Tout le monde ouvre la fenêtre principale. Un personnage qui avait choisi les neuf onglets les garde.
+Chaque personnage ouvre la fenêtre principale la première fois. `/dsim expert` ramène les neuf onglets et ce choix est gardé. La version installée est écrite en bas des Réglages.
 
 | Commande | Effet |
 | --- | --- |

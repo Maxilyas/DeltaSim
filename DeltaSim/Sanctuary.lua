@@ -65,6 +65,7 @@ local function slot(ui,v,x,y,size,better)
 end
 local function header(ui,v)
  F.great(ui,"DeltaSim")
+ ui.hit(OX+4,OY+4,60,60,nil,T("display.version",S.auto.build))
  for i,key in ipairs({"character","items","path"}) do
   local x=OX+116+(i-1)*184
   F.button(ui,x,OY+44,174,42,T("nav."..key),function() v.navigate(i) end,v.page==i and "red" or "dark",T("nav."..key),16)
@@ -457,6 +458,7 @@ local function settings(ui,v)
 end
 local function footer(ui,v)
  local hint=v.hint or ""
+ if v.page==4 and not S.message then hint=hint.."   ·   "..T("display.version",S.auto.build) end
  F.text(ui,OX+130,F.main.bottom-42,F.main.right-OX-260,24,S.shorten(hint,96),dim,13,"CENTER")
  ui.hit(OX+130,F.main.bottom-42,F.main.right-OX-260,24,nil,hint)
 end

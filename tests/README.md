@@ -49,18 +49,18 @@ python tests/capture_reference.py
 python tests/planner_reference.py
 python tools/package.py
 python tests/archive_checks.py
-python tests/ui.py --zip DeltaSim-0.23.0.zip --render
-python tests/guide_preview.py --zip DeltaSim-0.23.0.zip
-python tests/modules.py --zip DeltaSim-0.23.0.zip --render
-python tests/combat_ui.py --zip DeltaSim-0.23.0.zip --render
+python tests/ui.py --zip DeltaSim-0.23.1.zip --render
+python tests/guide_preview.py --zip DeltaSim-0.23.1.zip
+python tests/modules.py --zip DeltaSim-0.23.1.zip --render
+python tests/combat_ui.py --zip DeltaSim-0.23.1.zip --render
 python tests/combat_check.py --save
 python tests/pets.py --save
-python tests/combat_effects.py --zip DeltaSim-0.23.0.zip
-python tests/hunter_melee.py --zip DeltaSim-0.23.0.zip
-python tests/hunter_pets.py --zip DeltaSim-0.23.0.zip
-python tests/paladin_vindicte.py --zip DeltaSim-0.23.0.zip
+python tests/combat_effects.py --zip DeltaSim-0.23.1.zip
+python tests/hunter_melee.py --zip DeltaSim-0.23.1.zip
+python tests/hunter_pets.py --zip DeltaSim-0.23.1.zip
+python tests/paladin_vindicte.py --zip DeltaSim-0.23.1.zip
 python tests/multi_check.py --save
-python tests/scenarios.py --zip DeltaSim-0.23.0.zip
+python tests/scenarios.py --zip DeltaSim-0.23.1.zip
 ```
 
 - `tests/ui.py` exécute le Lua 5.1 du manifeste dans l’ordre réel, avec les appels client simulés dans `mock.lua`. Le retour de Préparation avec des cases vides est testé dans `empty_preparation.lua`. Le scénario de navigation est dans `integration.lua`. L’option `--audit` ajoute `audit.lua` et parcourt le catalogue. Le rendu utilise les commandes du même `Layout.lua` que le client.

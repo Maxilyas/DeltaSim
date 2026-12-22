@@ -205,13 +205,13 @@ def legacy_save():
     fixture=ui.read("tests/saved_0182.lua")
     vm=session(first=True)
     vm.globals().fixture=vm.execute(fixture)
-    vm.execute('DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);DeltaSimDB.characters["Mock-1"].display="expert"')
+    vm.execute('DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);DeltaSimDB.displayDefault,DeltaSimDB.sanctuary="essential","told";DeltaSimDB.characters["Mock-1"].display="expert";DeltaSimDB.characters["Mock-1"].sanctuary=true')
     report=vm.execute(OLD_SESSION)
     vm.globals().report=vm.execute("return "+report)
     run(vm,'''
 local S=DeltaSim
 local old,new=fixture.relog,report
--- A character that chose the nine tabs keeps them, with every number, tooltip line and saved value of 0.18.2.
+-- A character that chose the nine tabs since 0.23 keeps them, with every number, tooltip line and saved value of 0.18.2.
 assert(DeltaSimDB.displayDefault=="essential" and S.display.current()=="expert" and S.display.chosen())
 assert(new.tab==old.tab and S.same(new.tabs,old.tabs) and #new.tabs==9,#new.tabs)
 assert(new.dps==old.dps and new.samples==old.samples,new.dps.." vs "..old.dps)
@@ -221,7 +221,7 @@ for k,v in pairs(added) do assert(new.saved[k]==v,k);new.saved[k]=nil end
 -- A later version may refuse the comparisons memorized by 0.18.2 and compute them again.
 local state,was=new.saved.characters["Mock-1"],old.saved.characters["Mock-1"]
 local build=S.auto.inputs().build
-assert(state.display=="expert");state.display=nil
+assert(state.display=="expert" and state.sanctuary);state.display,state.sanctuary=nil,nil
 if build~=was.lootMemo.context.build then
  assert(new.calls>old.calls)
  new.calls=old.calls
@@ -235,10 +235,10 @@ assert(new.saved.target.armor==3400 and new.saved.target.count==2 and new.saved.
 -- The new window is named once, in the chat, and never forced on such a character.
 local notices=0
 for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
-assert(notices==1,notices)
+assert(notices==0,notices)
 S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000)
 for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then notices=notices+1 end end
-assert(notices==2 and not S.essentialModel())
+assert(notices==0 and not S.essentialModel())
 ''')
     # Everyone else moves to the main window once, with the same sheet, settings and results.
     vm=session(first=True)
@@ -259,6 +259,20 @@ assert(notices==1,notices)
 SlashCmdList.DELTASIM("expert");assert(not S.essentialModel() and S.display.chosen() and #(function() local t={};for _,c in ipairs(S.layout()) do if c.k=="label" and c.y>=60 and c.y<100 then t[#t+1]=c end end;return t end)()==9)
 -- A choice of the nine tabs is not undone at the next login.
 mockEvent("PLAYER_LOGOUT");S.display.init(DeltaSimDB);assert(S.display.current()=="expert")
+''')
+    # Reported in game, 22 December 2026: "nothing changed". The nine tabs had been chosen before the main
+    # window existed. It opens once for such a character too, then its next choice is kept.
+    vm=session(first=True)
+    vm.globals().fixture=vm.execute(fixture)
+    vm.execute('DeltaSimDB=DeltaSimProfiles.copy(fixture.saved);DeltaSimDB.sanctuary="told";DeltaSimDB.displayDefault="essential";DeltaSimDB.characters["Mock-1"].display="expert"')
+    run(vm,ROGUE_LOGIN+'''
+local S=DeltaSim
+SlashCmdList.DELTASIM("");mockDrain(60000)
+assert(S.essentialModel() and seen("Mon personnage") and not S.display.chosen())
+local told=0;for _,line in ipairs(printed) do if line:find("Nouvelle fenêtre principale",1,true) then told=told+1 end end;assert(told==1,told)
+press("Réglages");assert(seen("DeltaSim "..S.auto.build))
+SlashCmdList.DELTASIM("expert");assert(not S.essentialModel() and seen(S.auto.build))
+S.frame:Hide();SlashCmdList.DELTASIM("");mockDrain(60000);assert(S.display.current()=="expert" and not S.essentialModel())
 ''')
     print("Saved variables of 0.18.2: a chosen Expert kept, the others moved once, same DPS, tooltip, calls and saved file as 0.18.2 itself OK")
 
@@ -666,6 +680,21 @@ press("Calcul");press("DPS");mockDrain(60000);assert(not S.ep and seen("Combats 
     checked_layout(vm,"hunter settings")
     print("Settings: every switch, fight, size, precision and method, nine tabs reachable, nothing left open OK")
 
+def immediate_client():
+    """The answer to an item request arrives inside the scan of the bags. The comparisons must go on."""
+    vm=session(first=True)
+    run(vm,'''
+local asked=0
+C_Item=C_Item or {}
+C_Item.RequestLoadItemDataByID=function(id) asked=asked+1;assert(asked<200,"request loop");mockEvent("ITEM_DATA_LOAD_RESULT",id,true) end
+mockBags[0]={mockItem(17068),mockItem(8250),mockItem(15603),mockItem(12590)}
+mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.talentString=DeltaSimPresets[3].code
+mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
+local A=DeltaSim.auto
+assert(asked>0 and not A.lastError,A.lastError);assert(A.total==4 and A.done==A.total,A.done.."/"..A.total)
+''')
+    print("Item data answered inside the scan: no loop, no lost comparison OK")
+
 def front_page():
     """From the login on: "the best" is only written once every piece of the bags is settled."""
     vm=session(first=True)
@@ -749,5 +778,5 @@ if __name__=="__main__":
         raise SystemExit
     import parallel
     parallel.run("display",[("same_result",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True))]+
-        [(name,()) for name in ("installs","legacy_save","round_trip","change_during_calculation","navigation","front_page","settings","contexts","examples")])
+        [(name,()) for name in ("installs","legacy_save","round_trip","change_during_calculation","navigation","front_page","immediate_client","settings","contexts","examples")])
     print("F4 display, context, controller and verdict contract OK")

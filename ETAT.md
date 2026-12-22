@@ -2,6 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.23.1** montre la nouvelle fenêtre une fois à chaque personnage et affiche la version. Un crash du jeu signalé le 22 décembre a lieu dans `Wow_loader.dll`, un fichier du client ([analyse](ROADMAP.md)).
 - La **0.23.0** refait la [fenêtre principale](docs/SANCTUAIRE.md) : personnage, objets, progression, réglages. Tout le monde l’ouvre par défaut. Une [récompense de quête unique](docs/QUETES.md) est comparée à la pièce portée.
 - La **0.22.0** ouvre la refonte graphique [le Sanctuaire](docs/SANCTUAIRE.md) par les trois petites fenêtres.
 - La **0.21.2** applique cette correction à la fenêtre de butin.

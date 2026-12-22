@@ -19,7 +19,7 @@ local function character(create)
  return saved.characters and saved.characters[key]
 end
 -- Everyone starts with the Sanctuary. A saved file from before 0.23 kept the nine tabs by
--- default: it moves once, and says so. A character that chose a display keeps its choice.
+-- default: it moves once, and says so. A display chosen since then is kept.
 function D.init(saved,fresh)
  if saved.displayDefault~="essential" and saved.displayDefault~="expert" then
   saved.displayDefault="essential"
@@ -55,7 +55,7 @@ function D.set(mode)
  local state=character(true)
  if not state then return false end
  local before=D.current()
- state.display=mode
+ state.display=mode;state.sanctuary=true
  if mode=="essential" then
   if before~=mode then D.expertTab=S.tab end
   if not home[S.tab] then S.tab=1 end
@@ -88,11 +88,17 @@ end
 function D.opening()
  D.visit=nil
  if S.essential then S.essential.settings=nil end
+ -- Nobody chose the nine tabs over a window that did not exist yet. Each character sees it once.
+ local state,moved=character(),false
+ if state and not state.sanctuary then
+  moved=state.display=="expert"
+  state.sanctuary=true;state.display=nil
+ end
  if D.essential() and not home[S.tab] then S.tab=1 end
  local saved=DeltaSimDB
- if saved and saved.sanctuary=="tell" then
+ if saved and (saved.sanctuary=="tell" or moved) then
   saved.sanctuary="told"
-  notice(T(D.essential() and "display.notice" or "display.kept"))
+  notice(T("display.notice"))
  end
 end
 -- Slash commands that lead to a short view end a visit. Those that open an expert

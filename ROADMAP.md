@@ -303,3 +303,12 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Deux défauts trouvés par les tests.** Avant le niveau 60, une pièce unique déjà portée affichait « Calcul partiel » sur le bouton pour le second emplacement. L’accueil pouvait dire « Rien à comparer » avant la première lecture des sacs.
 
 `DeltaSim-0.23.0.zip` contient 115 fichiers identiques aux sources, SHA-256 `d75032724aebd762bcc8e4d65d530dee2d8e6476a747f1f06b38ec6c73ea9244`. Aucune règle de simulation ne change.
+
+### 22 décembre 2026 • 0.23.1, crash signalé en jeu
+
+- **Ce que dit le rapport du client.** Deux plantages, l’un à la connexion, l’autre après `/dsim`. Celui dont le rapport est connu est un `ACCESS_VIOLATION` dans `Wow_loader.dll+0x38A59F`, sur le fil « Async Pending », build 71542. Ce fichier appartient au jeu. Les addons s’exécutent sur le fil principal, et le rapport n’en nomme aucun.
+- **Contexte.** Des joueurs décrivent des plantages dans ce module avec tous leurs addons désactivés, jusqu’au build 71542. Blizzard n’a pas confirmé de correction. Des modules d’Overwolf étaient aussi chargés dans le jeu.
+- **Ce que l’on ne sait pas.** Le lien avec DeltaSim n’est ni établi ni exclu. L’essai avec et sans l’addon reste à faire.
+- **Vérifié hors jeu.** Même mémoire (26 Mo au maximum) et mêmes durées d’image que la 0.21.0 sur une connexion avec 100 objets, arrêt des calculs à la fin, valeurs d’affichage finies.
+- **Trouvé en cherchant.** La comparaison des sacs s’arrêtait si le client répondait à une demande d’objet pendant la lecture. Corrigé.
+- **« Rien n’avait changé ».** Un personnage qui avait déjà choisi les neuf onglets ne voyait pas la nouvelle fenêtre. Chaque personnage la voit maintenant une fois. La version est affichée.
