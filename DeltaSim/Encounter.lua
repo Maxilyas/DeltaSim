@@ -40,7 +40,7 @@ end
 function X.label(t)
  local boss=D.bosses[t.boss]
  local n=t.count or 1
- return (boss and boss[1] or T("tab.fight")).."   ·   "..T(n>1 and "context.targets" or "encounter.target",n)..(t.pauseLen and "   ·   "..T("encounter.pause",t.pauseLen) or "")
+ return (boss and boss[1] or T("review.fight")).."   ·   "..T(n>1 and "context.targets" or "encounter.target",n)..(t.pauseLen and "   ·   "..T("encounter.pause",t.pauseLen) or "")
 end
 -- Current white attack table. These are ceilings before temporary effects.
 function X.caps(p)

@@ -390,7 +390,7 @@ local function origin(src)
  if kind==7 then return T("from.pvp") end
  -- A weak place kept from another level can hold a piece that this one does not look for.
  if kind==9 then return I.sources[9] end
- return T("from.reputation",label)
+ return T("from.reputation",I.who(src))
 end
 E.origin=origin
 local function verdictOf(row,value,env)
@@ -638,7 +638,7 @@ pages[4]=function()
  if not S.ep then choice("fights","iterations",{{200,"200"},{500,"500"},{1000,"1000"}}) end
  choice("speed","budget",{{3,T("set.gentle")},{5,T("set.normal")},{8,T("set.fast")}})
  if not S.ep then
-  list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± 5 s",on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
+  list[#list+1]={kind="choice",key="vary",options={{label=T("set.fixed"),on=d.durationVariation==0,run=function() d.durationVariation=0;S.changed() end},{label="± "..T("fight.seconds",5),on=d.durationVariation==5,run=function() d.durationVariation=math.min(d.duration-1,5);S.changed() end}}}
   list[#list+1]={kind="choice",key="seed",options={{label=T("set.newSeed"),run=function() S.newSeed();if not S.profile().error then S.simulate(false,true,true) end end}}}
  end
  if S.live.level==60 then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end

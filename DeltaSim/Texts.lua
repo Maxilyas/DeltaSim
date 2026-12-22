@@ -125,7 +125,7 @@ local T={
  ["build.Vindicte"]="Vindicte",["build.Horion sacré"]="Horion sacré",
  -- Where pieces come from. The database writes the trades in French.
  ["kind.1"]="Donjon",["kind.2"]="Raid",["kind.3"]="Monde",["kind.4"]="Artisanat",["kind.5"]="Quête",["kind.6"]="Marchand",["kind.7"]="JcJ",["kind.8"]="Réputation",["kind.9"]="Source inconnue",
- ["craft.Alchimie"]="Alchimie",["craft.Couture"]="Couture",["craft.Enchantement"]="Enchantement",["craft.Forge"]="Forge",["craft.Ingénierie"]="Ingénierie",["craft.Travail du cuir"]="Travail du cuir",["craft.JcJ"]="JcJ",
+ ["craft.Alchimie"]="Alchimie",["craft.Couture"]="Couture",["craft.Enchantement"]="Enchantement",["craft.Forge"]="Forge",["craft.Ingénierie"]="Ingénierie",["craft.Travail du cuir"]="Travail du cuir",["craft.JcJ"]="JcJ",["craft.Réputation"]="Réputation",
  ["bag.0"]="Sac à dos",["bag.one"]="Sac %d",["bag.bank"]="Banque %d",["bag.account"]="Compte %d",["bag.slot"]="case %d",
  ["from.link"]="Lien",["from.loot"]="Butin",["from.roll"]="Jet en cours",["from.rolled"]="Jet terminé",
  ["money.gold"]="%d po",["money.silver"]="%d pa",["money.copper"]="%d pc",

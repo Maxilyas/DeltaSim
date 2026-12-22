@@ -367,7 +367,7 @@ local function content()
  for _,p in ipairs(W.poisons) do add(t,p.name) end
  for _,q in ipairs(W.buffs) do add(t,q[2]);add(t,W.buffTips[q[1]]) end
  lines("enchants, consumables and buffs",t);t={}
- for _,kind in ipairs({"tips","out","missing","enchTips","enchOut"}) do for _,id in ipairs(sorted(DeltaSimEffectInfo[kind] or {})) do local text=DeltaSimEffectInfo[kind][id];if type(text)=="string" then add(t,S.effectNote and S.effectNote(text) or text) end end end
+ for _,kind in ipairs({"tips","out","missing","enchTips","enchOut"}) do for _,id in ipairs(sorted(DeltaSimEffectInfo[kind] or {})) do local text=DeltaSimEffectInfo[kind][id];if type(text)=="string" then add(t,S.note and S.note(text) or text) end end end
  lines("effects",t);t={}
  -- What a sheet says of itself with each piece that is not wholly simulated, with and without a rate of the player.
  local base=M.copy(S.sheet)

@@ -35,7 +35,7 @@ def french(text):
     """What is French in a text, if anything."""
     plain=re.sub(r"\|c[0-9a-fA-F]{8}|\|r|\|T.*?\|t|\|H.*?\|h|\|h","",text)
     # A name cut by the width of its box, and a dish.
-    plain=re.sub(r"\S*…|Flank au Poivre","",plain)
+    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's","",plain)
     if plain.strip() in ("Français",):return None
     m=LETTERS.search(plain) or next((w for w in FRENCH.finditer(plain) if w[0] not in ENGLISH),None)
     return m and m[0]
@@ -58,6 +58,11 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
     vm=client(token,level=level)
     ui.bind(vm)
     steps,found,wide=0,{},{}
+    said=[v for v in dict(vm.eval("DeltaSim.language.list.en")).values() if "%" not in v]
+    def cut(text):
+        """A sentence of the addon whose end is lost. A name can lose its own."""
+        head=re.sub(r"\|c[0-9a-fA-F]{8}|\|r","",text)
+        return head.endswith("…") and len(head)>9 and any(v.startswith(head[:-1]) and v!=head for v in said)
     walker=vm.globals().walk(token,level,mode,vm.table_from(parts.split(",")))
     while True:
         step=walker()
@@ -66,6 +71,7 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
         for text in texts(step):
             word=french(text)
             if word:found.setdefault(text,(name,word))
+            if cut(text):wide.setdefault("cut: "+text,name)
         if kind=="window" and ui.FONTS:
             commands,dims=list(data.values()),(step[3],step[4])
             try:ui.draw(None,name,strict=True,commands=commands,dims=dims,scale=2,dry=True)
