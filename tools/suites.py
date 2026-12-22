@@ -9,7 +9,7 @@ from pathlib import Path
 from time import time
 root=Path(__file__).resolve().parents[1]
 
-SUITES=['ui --audit','window','engine','display','essential','dock','workshop','ideal','explain','goals','fight','leveling','progression','quests','reminders',
+SUITES=['ui --audit','engine --class ROGUE','window','engine --class HUNTER','engine --class PALADIN','display','essential','dock','workshop','ideal','explain','goals','fight','leveling','progression','quests','reminders',
  'rolls','ingame','scenarios','combat_ui','combat_effects','use_order','hunter_melee','hunter_pets','paladin_vindicte','biomes','names','api','forge']
 # What is not in that list, and why.
 ASIDE={
@@ -36,12 +36,12 @@ def run(archive=None,names=()):
         name,*options=suite.split();start=time()
         done=subprocess.run([sys.executable,'tests/'+name+'.py',*(['--zip',str(archive)] if archive else []),*options],
             cwd=root,env={**os.environ,'PYTHONIOENCODING':'utf8'},stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf8')
-        print('== %s: %s, %d s\n%s'%(name,'FAILED' if done.returncode else 'OK',time()-start,done.stdout),flush=True)
+        print('== %s: %s, %d s\n%s'%(suite,'FAILED' if done.returncode else 'OK',time()-start,done.stdout),flush=True)
         return done.returncode
     chosen=[s for s in SUITES if not names or s.split()[0] in names]
     # The largest already use every core.
     with ThreadPoolExecutor(2) as pool:codes=list(pool.map(one,chosen))
-    return [s.split()[0] for s,code in zip(chosen,codes) if code]
+    return [s for s,code in zip(chosen,codes) if code]
 
 if __name__=='__main__':
     args=sys.argv[1:];archive=None
