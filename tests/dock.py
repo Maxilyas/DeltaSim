@@ -611,7 +611,9 @@ tap(x,y,"LeftButton");assert(not S.frame:IsShown() and CharacterFrame:IsShown())
     print("Login: no frame, no event, no hook. Button at the first opening, clear of the game's controls OK")
 
 GEOMETRY='''
-dsim();S.frame:Hide();if CharacterFrame:IsShown() then player() end
+-- Before its first opening the character window has neither its place nor its real width.
+dsim();assert(S.dock.active() or openings==0,"the character window opened for nothing the first time")
+S.frame:Hide();if CharacterFrame:IsShown() then player() end
 local tried,hung=0,0
 for _,whole in ipairs({1,.64,.71}) do
  mockScale=whole
