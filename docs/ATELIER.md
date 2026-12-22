@@ -10,7 +10,7 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 
 - Chaque changement relance le total. La barre du bas montre ce total et l’écart avec la vraie tenue, avec les mêmes combats pour les deux.
 - « Tes essais » liste ce qui diffère, avec une croix pour revenir sur un seul changement. **Annuler** défait le dernier, jusqu’à vingt.
-- « Ma vraie tenue » reprend l’équipement et les talents du personnage.
+- « Remettre ma vraie tenue » reprend l’équipement et les talents du personnage.
 
 ## Cinq salles
 
