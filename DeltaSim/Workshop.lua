@@ -53,7 +53,11 @@ function W.own(p)
  return q
 end
 function W.ready() return S.live and S.live.level==60 and not S.ep and not S.profile().error end
-function W.run() if W.ready() then S.simulate(false,true,true) end end
+-- What was just said stays readable until the new total is there.
+function W.run()
+ local said=S.message
+ if W.ready() then S.simulate(false,true,true);S.message=S.message or said end
+end
 -- One change of the sheet. The function returns an error text to refuse it.
 function W.change(fn,message)
  if combat() or not S.sheet then return false end

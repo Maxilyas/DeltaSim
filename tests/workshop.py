@@ -399,6 +399,43 @@ assert(seen[17068]==2 and seen[18821]==2 and seen[12590]>=1)
 ''')
     print("Whole character: enchants by gain and by gold, followed pieces, each measured in its place OK")
 
+def places():
+    """Where the fight takes place: the biomes of the zone, their worth, one hour and one season, nothing left behind."""
+    vm=rogue()
+    vm.execute('''
+login();enter()
+local B2,Z=S.biomes,W.rooms.target
+W.change(function(b) b.gear[13]=nil;b.gear[14]=nil;assert(M.equip(b,13,19120)) end);settle()
+E.lab("target");Z.where=true;S.Draw();settle()
+local forest=B2.keys.forest
+local v=Z.spots["b"..forest].value
+assert(v.n>=60 and v.delta>v.margin,"Rune of the Guard Captain hits harder in a forest")
+assert(Z.spots["b"..B2.keys.snow].value.delta==0 and Z.spots.z2159.value.delta==0)
+-- A click is the same fight as the row that announced it.
+local before=S.results.dps
+local function click(name) for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and type(c.tip)=="string" and c.tip:find(name,1,true)==1 then c.fn();return end end error("no "..name) end
+click("Forêt et prairie");S.Draw();settle()
+assert(M.areas(DeltaSimDB.target)[forest] and S.context.current().key=="custom" and S.context.label(S.context.current(),true):find("Forêt et prairie",1,true))
+local a=M.build(S.sheet,DeltaSimDB);assert(a.target.biomes[forest] and a.stats.ap>0)
+-- A place brings all of its biomes, and its flasks. It is named as long as the fight has exactly those.
+click("Forêt et prairie");assert(not B2.label(DeltaSimDB.target) and not Z.spot())
+S.Draw();click("Hyjal Summit");assert(Z.spot()=="Hyjal Summit" and DeltaSimDB.target.zone==16597)
+S.Draw();assert(seen("Lieu : Hyjal Summit"));click("Nuit");assert(Z.spot()=="Hyjal Summit" and M.areas(DeltaSimDB.target)[B2.keys.night])
+S.Draw();click("Jour");assert(not M.areas(DeltaSimDB.target)[B2.keys.night] and M.areas(DeltaSimDB.target)[B2.keys.day])
+S.Draw();click("Zone hantée");assert(not Z.spot() and seen("Lieu : Forêt et prairie"))
+S.Draw();click("Les bonus liés");assert(not B2.label(DeltaSimDB.target) and not DeltaSimDB.target.zone)
+-- Where the character stands.
+function GetInstanceInfo() return "Stratholme","party" end
+S.Draw();click("Reprend le lieu");assert(Z.spot()=="Stratholme" and M.areas(DeltaSimDB.target)[B2.keys.haunted] and S.message:find("Stratholme",1,true),S.message)
+function GetInstanceInfo() return "Nowhere","none" end
+S.Draw();click("Reprend le lieu");assert(Z.spot()=="Stratholme" and S.message:find("à la main",1,true))
+-- Solo, dungeon and raid are no place in particular.
+S.context.apply("dungeon");assert(not B2.label(DeltaSimDB.target))
+S.undo()
+''')
+    ui.draw(None,"lieu",strict=True,commands=display.checked_layout(vm,"place"),dims=tuple(vm.eval("{DeltaSim.extent()}").values()),scale=2,dry=True)
+    print("Places: biomes of a zone, their worth, flasks, day or night, where the character stands OK")
+
 def outfits():
     """Saved outfits, models, three fights, the best one of the bags, locks and followed pieces."""
     vm=rogue()
@@ -505,7 +542,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,texts,rooms]
+ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
     for f in ALL:

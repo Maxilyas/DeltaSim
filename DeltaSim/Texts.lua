@@ -866,6 +866,10 @@ local T={
  ["command.verdict"]="/dsim verdict <lien ou identifiant d’objet>",
  ["command.verdictUnknown"]="Objet absent du catalogue de ta classe ou lien invalide.",
  -- Biomes.
+ ["place.none"]="Lieu : aucun",["place.at"]="Lieu : %s",["place.tip"]="Certaines pièces valent plus en forêt, dans la neige ou en ville. Clique pour choisir un lieu.",
+ ["place.title"]="Où se passe le combat ?",["place.here"]="Là où je suis",["place.hereTip"]="Reprend le lieu où se trouve ton personnage.",["place.lost"]="Ce lieu n’est pas dans les données : choisis-le à la main.",
+ ["place.moved"]="Combat placé : %s.",["place.clear"]="Aucun lieu",["place.clearTip"]="Les bonus liés à un lieu ne sont plus comptés.",
+ ["place.oneByOne"]="Ou les biomes, un par un :",["place.brings"]="Pour cette tenue : %s",["place.flasks"]="Les flacons de Hyjal y donnent plus.",
  ["biome.forest"]="Forêt et prairie",["biome.in.forest"]="en forêt et en prairie",
  ["biome.mountain"]="Montagne",["biome.in.mountain"]="en montagne",
  ["biome.snow"]="Neige",["biome.in.snow"]="dans la neige",
