@@ -185,7 +185,7 @@ S.live.ench[10]=known
 local adept=verdictOf(4768).rows[1]
 local int
 for _,fact in ipairs(adept.facts) do if fact.key=="int" then int=fact end end
-assert(int and int.neutral and adept.direction=="loss" and V.label(adept)=="Statistiques inférieures")
+assert(int and int.neutral and adept.direction=="loss" and V.label(adept)=="Statistiques utiles inférieures")
 -- Weapons: damage per second with the worn enchant, speed as information, type as a stop.
 local sabre=verdictOf(16886)
 assert(#sabre.rows==2 and sabre.rows[1].open=="type" and V.label(sabre.rows[1])=="Type d’arme différent")
@@ -387,7 +387,8 @@ function screen()
 end
 function shows(text) return screen():find("\\n"..text.."\\n",1,true)~=nil end
 function honest()
- local all=screen()
+ -- One sentence announces the simulated fights of level 60. Nothing else may speak of any.
+ local all=screen():gsub((DeltaSim.texts["bar.facts"]:gsub("%p","%%%0")),"")
  for _,word in ipairs({"\\n—\\n","Calcul partiel","Gain probable","Niveau 60 requis.","±"," EP\\n","combats"}) do assert(not all:find(word,1,true),word.." in "..all) end
  assert(not all:find("%d DPS"),all)
 end
