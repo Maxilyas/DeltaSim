@@ -542,6 +542,12 @@ function D.fight(c,f,own,k)
  -- from 13.19 yards, walks to 4.99 once Auto Shot has gone off, swings, and walks back out. The rotation
  -- looks every reaction time (150-350 ms) and a spell can be queued up to 400 ms before it comes ready.
  ------------------------------------------------------------------------------
+ local restMana,restUntil
+ local function option(t,ready,price)
+  if ready>t then
+   if ready<restUntil then restUntil=ready end
+  elseif price<restMana then restMana=price end
+ end
  local look
  if weave then
   local loose
@@ -615,10 +621,9 @@ function D.fight(c,f,own,k)
   end
   -- The line of default.apl the rotation would press now and when it can go off: now, or within the queue
   -- window. 'only' asks about one line, for the spell queued earlier.
-  local function choose(t,only)
-   local g,soon=max(gcd,t),t+.4
+  local function choose(t,d,only)
+   local g,soon=gcd>t and gcd or t,t+.4
    if g>soon then return end
-   local d=where(t)
    local near,far,still=d<=EDGE,d>=REACH,t>=moveEnd
    local n=crowd==1 and 1 or targets()
    local mana=f.mana
@@ -672,13 +677,27 @@ function D.fight(c,f,own,k)
   local function fire(t)
    local line=queue;queue=nil
    if line and t>=casting then
-    local same,when=choose(t,line)
+    local same,when=choose(t,where(t),line)
     if same and when<=t then press(t,same) end
    end
    -- The rotation goes on from a queued spell at once.
    look(t)
   end
+  -- On the move between melee and shot range, nothing but Hunter's Mark, Rapid Fire and Raptor Strike can be
+  -- pressed: the looks find nothing until the hunter crosses one of these lines.
+  local function restMoving(t)
+   local line=dist>moveFrom and REACH or EDGE
+   restMana=huge
+   restUntil=moveStart+(line-moveFrom)/(dist-moveFrom)*(moveEnd-moveStart)-1e-6
+   local cut=gcd>t and gcd or huge
+   if cut<restUntil then restUntil=cut end
+   option(t,markReady,60)
+   if not noRapid then option(t,max(5,rapidAt),100) end
+   if not raptorQueued then option(t,raptor,100*meleeCost) end
+   k.rest(restMana,restUntil,cut,"look")
+  end
   look=function(t)
+   k.wake()
    -- A cast or a channel holds the rotation until it ends.
    if t<casting then nextLook(casting+.000000001);return end
    local wait=reaction("look")
@@ -690,7 +709,7 @@ function D.fight(c,f,own,k)
    end
    -- Raptor Strike is armed from anywhere, so the first swing on arrival takes it.
    if not raptorQueued and raptor<=t and f.mana>=100*meleeCost then raptorQueued=true end
-   local line,when=choose(t)
+   local line,when=choose(t,d)
    if line then
     if when<=t then press(t,line) else queue=line;at("queue",when+.000000001,fire) end
     if t<casting then nextLook(casting+.000000001);return end
@@ -721,6 +740,7 @@ function D.fight(c,f,own,k)
    if held then blocked=after
    elseif gcd>t and gcd<after then after=gcd end
    nextLook(after)
+   if moving and not held and not line and d<REACH and d>EDGE then restMoving(t) end
   end
   own.pull=function()
    dist,moveFrom,moveStart,moveEnd=PULL,PULL,0,0
@@ -783,12 +803,6 @@ function D.fight(c,f,own,k)
  -- After a look that found nothing: when the next one can find something, with how much mana. A cooldown that
  -- the hunter waits for ends the rest a quarter of a second early, where the last wait gets shorter.
  local crowdFrom,crowdTo=p.target.addStart or 0,p.target.addEnd or huge
- local restMana,restUntil
- local function option(t,ready,price)
-  if ready>t then
-   if ready<restUntil then restUntil=ready end
-  elseif price<restMana then restMana=price end
- end
  local function restFrom(t)
   restMana,restUntil=huge,huge
   local early=.25+1e-9

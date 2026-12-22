@@ -228,21 +228,23 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  -- After a look that found nothing: when the next one can find something, with how much mana. Reactions are drawn
  -- for every look and matter for 350 ms after a Judgement, a swing or a seal that went down: no rest until then.
+ local mana,cut -- the least mana that pays for something ready, the first cooldown to end
+ local function option(t,ready,price)
+  if ready>t then
+   if ready<cut then cut=ready end
+  elseif price<mana then mana=price end
+ end
  local function restFrom(t,swap)
-  local mana,till,cut=huge,huge,huge
-  local function option(ready,price)
-   if ready>t then
-    if ready<till then till=ready end
-    if ready<cut then cut=ready end
-   elseif price<mana then mana=price end
-  end
   if swift and swiftReady<=t then return end
-  option(judgeReady,judgeCost)
-  option(strikeReady,strikeCost)
-  if not noGround then option(groundReady,groundCost) elseif groundReady>t then cut=min(cut,groundReady);till=min(till,cut) end
-  if exorcismReady<huge then option(exorcismReady,exorcismCost) end
+  mana,cut=huge,huge
+  option(t,judgeReady,judgeCost)
+  option(t,strikeReady,strikeCost)
+  option(t,groundReady,noGround and huge or groundCost)
+  option(t,exorcismReady,exorcismCost)
+  if useShock then option(t,shockReady,T.divineFavor and favor<=t and 60 or shockCost) end
+  local till=cut
   if useShock then
-   option(shockReady,T.divineFavor and 60 or shockCost)
+   if T.divineFavor and favor>t and favor<till then till=favor end
    if sealUntil-10>t then till=min(till,sealUntil-10-1e-9) else mana=min(mana,sealCost[primary]) end
   else
    if t-judgedAt<.36 or t-echoAt<.36 then return end
