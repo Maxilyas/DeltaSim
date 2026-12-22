@@ -302,6 +302,7 @@ local function rebuild()
  for k in pairs(cache) do
   if not groups[k] and not extra[k] then cache[k]=nil end
  end
+ if S.companion then S.companion.prune(function(k) return groups[k] or extra[k] end) end
  if job and not groups[job.item.key] and not (focus and focus.item.key==job.item.key) then job=nil end
  redraw()
 end

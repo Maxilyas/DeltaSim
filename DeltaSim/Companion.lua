@@ -8,8 +8,7 @@ S.companion=H
 local trees,MAX=DeltaSimData.talentTrees,51
 local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 -- One answer of the client, nil when it has none, fails or hides it.
-local function ask(space,name,...)
- local f=type(space)=="table" and space[name]
+local function ask(f,...)
  if type(f)~="function" then return nil end
  local r={pcall(f,...)}
  if not r[1] then return nil end
@@ -17,7 +16,7 @@ local function ask(space,name,...)
  return r[2],r[3],r[4]
 end
 local function spell(id,name)
- local text=ask(C_Spell,"GetSpellName",id)
+ local text=ask(C_Spell and C_Spell.GetSpellName,id)
  return type(text)=="string" and text~="" and text or name
 end
 H.spell=spell
@@ -74,7 +73,7 @@ end
 -- Points left to place. The client gives two numbers, for the class and for the specialization: this
 -- game has one kind of point, so the larger one is the count (ClassTalentsDocumentation.lua).
 function H.unspent()
- local any,first,second=ask(C_ClassTalents,"HasUnspentTalentPoints")
+ local any,first,second=ask(C_ClassTalents and C_ClassTalents.HasUnspentTalentPoints)
  if any==false then return 0 end
  if any~=true then return nil end
  local n=math.max(type(first)=="number" and first or 0,type(second)=="number" and second or 0)
@@ -177,13 +176,13 @@ end
 local function techniques(from,to)
  local list,by={},{}
  for level=from+1,to do
-  local ids=ask(C_SpellBook,"GetCurrentLevelSpells",level)
+  local ids=ask(C_SpellBook and C_SpellBook.GetCurrentLevelSpells,level)
   for _,id in ipairs(type(ids)=="table" and ids or {}) do
-   if type(id)=="number" and plain(id) and ask(C_SpellBook,"IsSpellKnown",id)==false then
+   if type(id)=="number" and plain(id) and ask(C_SpellBook and C_SpellBook.IsSpellKnown,id)==false then
     local name=spell(id)
     if name then
      -- Two levels can bring two ranks of the same technique: the last one is enough.
-     local rank=ask(C_Spell,"GetSpellSubtext",id)
+     local rank=ask(C_Spell and C_Spell.GetSpellSubtext,id)
      local at=by[name] or #list+1
      by[name]=at;list[at]={id=id,name=name,rank=type(rank)=="string" and rank~="" and rank or nil}
     end
@@ -345,6 +344,10 @@ end
 function H.keep(item,r)
  local old=H.now and H.now.values[item.key]
  if H.now and not (old and (old.n or 0)>(r.n or 0)) then H.now.values[item.key]=r end
+end
+-- Forgets the pieces only seen in passing. known(key) says which ones still matter.
+function H.prune(known)
+ for key in pairs(H.now and H.now.values or {}) do if not known(key) then H.now.values[key]=nil end end
 end
 -- The finished answer of a piece, to give it more fights while the player reads it.
 function H.value(item)

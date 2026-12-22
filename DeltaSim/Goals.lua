@@ -56,9 +56,12 @@ local function measureZones(phase,pause)
  medians={}
  for z,list in pairs(all) do table.sort(list);medians[z]=list[math.ceil(#list/2)] end
 end
+-- The Stockade is inside Stormwind, Ragefire Chasm inside Orgrimmar: nowhere to go for the other side.
+local inside={[717]=1,[2437]=2}
 -- The place a source belongs to. Nil when there is nowhere to go, or not for this character.
 local function whither(src,i)
  local kind,zone=src[1],G.zone(src[2])
+ if inside[zone] and W.faction() and W.faction()~=inside[zone] then return nil end
  if kind<=2 or kind==5 and D.kind[zone] then
   -- Dungeons of the first levels have nothing left to teach at level 60.
   return medians[zone] and (G.facts or medians[zone]>=50) and zone or nil

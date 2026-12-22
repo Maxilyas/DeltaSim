@@ -110,10 +110,13 @@ SlashCmdList.DELTASIM("oublis tout");settle();assert(not S.state.refused);R.clos
 free,taught[25]=2,{1784};spells[1784]={"Camouflage",""}
 levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre"),texts())
 click("point");mockDrain(60000);assert(S.frame:IsShown() and E.page==5 and S.workshop.room=="talents");S.frame:Hide()
+-- The place opens the goals page on itself.
+S.state.refused=nil;local at=G.place(721);assert(at and at.at==27,"Gnomeregan");levelUp(26);settle();levelUp(27);settle()
+assert(shown() and has(G.name(at)));click(G.name(at));mockDrain(60000);assert(E.page==2 and E.place==721 and S.essentialModel().map.selected.key==721);S.frame:Hide();levelUp(28);settle()
 -- The button on the card stops it. Settings and the command bring it back.
 click("Plus de carte");assert(not shown() and DeltaSimDB.reminders==false and said("Pour la retrouver")==1)
-levelUp(26);settle();assert(not shown() and not R.due)
-SlashCmdList.DELTASIM("oublis on");levelUp(27);settle();assert(shown())
+levelUp(29);settle();assert(not shown() and not R.due)
+SlashCmdList.DELTASIM("oublis on");levelUp(30);settle();assert(shown())
 ''')
     picture(vm,"27-sans-piece")
     print("Card: four kinds of lines, done and refused lines leave, silence, goals and talents in one click, switched off OK")
@@ -209,11 +212,13 @@ local p=G.place(717)
 assert(not S.frame and p and #p.pieces>0 and engineCalls==0 and said("La Prison   ·   "..#p.pieces.." pièces pour toi ici : ")==1,table.concat(printed,"/"))
 assert(printed[1]:find(p.pieces[1].item.name,1,true) or printed[1]:find("autres",1,true),printed[1])
 mockEvent("ZONE_CHANGED_NEW_AREA");settle();assert(#printed<=2,"told once")
+-- A dungeon inside the capital of the other side is never a place to go.
+assert(G.place(717) and not G.place(2437))
 -- The quests of the place that reward a useful piece, open ones first, then those of the journal.
 printed={};where="Profondeurs de Brassenoire"
-UnitFactionGroup=function() return "Horde" end;S.auto.reset();mockDrain(60000)
+UnitFactionGroup=function() return "Horde" end;G.sign=nil;S.auto.reset();mockDrain(60000)
 mockEvent("ZONE_CHANGED_NEW_AREA");settle()
-p=G.place(719)
+p=G.place(719);assert(not G.place(717))
 local list=G.quests(p)
 assert(#list>0 and said("ici : « ")==1,table.concat(printed,"/"))
 for _,q in ipairs(list) do assert(said("« "..q.name.." »")==1,q.name) end
