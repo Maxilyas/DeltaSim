@@ -73,16 +73,34 @@ if RS.mana then
  if hunt then WEIGHTS[5]={label="PA à distance",unit="PA",delta=100,change=function(p) p.rap=p.rap+100 end}
  else WEIGHTS[5]={label="Puissance des sorts",unit="PS",delta=100,change=function(p) p.sp=p.sp+100 end} end
 end
--- Mean and 95% margin of the per-fight difference between two runs at the same seed.
-local function pairedDiff(a, b, count)
-	local n, sum, sq = count or #a, 0, 0
+-- The margin of a comparison: two honest reasons to doubt it (tests/engine.py, docs/MOTEUR.md).
+-- 1. It is read again as its fights come in (12, 24, 60, 200, 600, 1 000). Read at 95 % each time, two equal pieces
+--    would be told apart one time in five. Each reading is taken at 99 %, Student's law, so that the whole series of
+--    readings stays within 5 %. `ways`: the best of two slots is kept, each of them is read at 99.5 %.
+-- 2. Paired fights often differ by nearly nothing, then one of them turns out quite differently. A few fights may not
+--    have met that one yet: the margin always leaves room for it, one and a half times the spread of a fight.
+local normal={2.575829,2.807034}
+local function errors(n,ways)
+	local z,v=normal[ways or 1],math.max(3,n-1)
+	return z+(z^3+z)/(4*v)+(5*z^5+16*z^3+3*z)/(96*v^2)+(3*z^7+19*z^5+17*z^3-15*z)/(384*v^3)
+end
+-- Mean and margin of the per-fight difference between two runs at the same seed. The only margin of a comparison.
+local function pairedDiff(a, b, count, ways)
+	local n, sum, sq, total, square = count or #a, 0, 0, 0, 0
 	for i = 1, n do
-		local d = b[i] - a[i]
+		local x = a[i]
+		local d = b[i] - x
 		sum = sum + d
 		sq = sq + d * d
+		total = total + x
+		square = square + x * x
 	end
 	local mean = sum / n
-	return mean, 1.96 * math.sqrt(math.max(0, sq / n - mean * mean) / math.max(1,n-1))
+	-- Every fight the same to the last digit: nothing tells these two profiles apart.
+	if sq == 0 then return 0, 0 end
+	local error2 = math.max(0, sq / n - mean * mean) / math.max(1, n - 1)
+	local spread2 = math.max(0, square / n - (total / n)^2)
+	return mean, math.sqrt(errors(n, ways)^2 * error2 + 2.25 * spread2 / n^2)
 end
 
 
@@ -239,14 +257,14 @@ end
 function RS.restore()
  if RS.read(true) then RS.last=nil end
 end
-local function series(p,n)
+local function series(p,n,fresh)
  for i,entry in ipairs(cache) do
-  if entry.n==n and same(p,entry.profile) then
+  if entry.n==n and entry.fresh==fresh and same(p,entry.profile) then
    table.remove(cache,i);table.insert(cache,1,entry)
    return entry
   end
  end
- return {profile=M.copy(p),n=n,acc={}}
+ return {profile=M.copy(p),n=n,acc={},fresh=fresh}
 end
 local function remember(entry,result)
  entry.result=result
@@ -279,21 +297,25 @@ local function publish(result,profile,own)
  RS.last={profile=profile,result=result}
  RS.results=r
 end
--- One cooperative runner. The engine's random stream must never be interleaved.
+-- One cooperative runner. `fresh`: fights that no other series has seen. The best of many pieces is flattered by the
+-- few fights that chose it: its number comes from fresh ones.
+local FRESH=2000003 -- beyond every seed the addon draws
+RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
-function RS.makeSeries(jobs,n,early,preview,extend)
+function RS.makeSeries(jobs,n,early,preview,extend,fresh)
+ fresh=fresh and true or nil
  RS.seed=RS.seed or math.floor((time() or 1)%100000)+1
- local seed=RS.seed
+ local seed=RS.seed+(fresh and FRESH or 0)
  local entries,work,total={},{},0
  for j,p in ipairs(jobs) do
-  local entry=series(p,n)
+  local entry=series(p,n,fresh)
   for _,other in ipairs(work) do if same(other.profile,p) then entry=other;break end end
   entries[j]=entry
   if not entry.result and not entry.enqueued then
    -- Resume the longest retained prefix for the same profile and seed.
    if extend and early and n>early then
     for _,fast in ipairs(cache) do
-     if fast.n<=early and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc) end
+     if fast.n<=early and fast.fresh==fresh and fast.acc and fast.n>(entry.acc.n or 0) and same(p,fast.profile) then entry.acc=M.copy(fast.acc) end
     end
    end
    entry.enqueued=true;work[#work+1]=entry;total=total+n-(entry.acc.n or 0)
@@ -311,16 +333,14 @@ function RS.makeSeries(jobs,n,early,preview,extend)
   local function runTo(count)
    for _,entry in ipairs(work) do
     local p=entry.profile
-    -- ManaEngine calls yieldFrame every 16 events, the Rogue engine on each step.
-    -- Check the deadline roughly every 48 events on all three classes.
-    local interval=RS.mana and 3 or 48
+    -- The engine calls yieldFrame every 16 events: check the deadline every 48.
     local ticks=0
     p.yieldFrame=function()
-     ticks=ticks+1;if ticks%interval==0 then checkpoint() end
+     ticks=ticks+1;if ticks%3==0 then checkpoint() end
     end
     local result=E.Run(p,count,seed,step,1,entry.acc)
     p.yieldFrame=nil
-    if count==n then remember(entry,result) else entry.preview=result end
+    if count==n then E.Forget(entry.acc);remember(entry,result) else entry.preview=result end
    end
    local results={}
    for j,entry in ipairs(entries) do results[j]=entry.result or entry.preview end

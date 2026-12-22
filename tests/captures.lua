@@ -72,10 +72,10 @@ local function shoulder(mob)
  local prepared=DeltaSimEngine.Prepare(ref)
  assert(math.abs(prepared.mhTable.hit-ref.hit/100)<1e-8 and math.abs(prepared.ohTable.hit-ref.hit/100)<1e-8)
  tip:hover(red,"GetBagItem",{0,3})
+ -- Sixty fights can already settle it: whether the hover asks for more depends on the draw.
  if not mob then assert(has("60 combats") and has("DPS"),tip:body()) end
  mockDrain()
- -- The hover stops at 200 fights unless the margin still spans zero there, which depends on the draw.
- assert(has("200 combats") or has("1000 combats"),tip:body())
+ assert((has(" 60 combats") or has("200 combats") or has("600 combats")) and not has("Affinage"),tip:body())
  assert(has("Draconien") and has(mob==3 and "+18 PA (actif)" or "+18 PA (inactif)"),tip:body())
  local result=L.bags[3].result
  assert(result.best and has(result.n.." combats") and result.best.delta<0)

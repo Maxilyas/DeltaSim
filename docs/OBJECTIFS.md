@@ -41,13 +41,21 @@ Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les aff
 
 `Ideal.lua` procède ainsi :
 
-1. Pour chaque emplacement, les meilleures pièces mesurées une par une, puis les mieux placées sur le papier, les ensembles complets et les modèles publiés par WoWSims.
-2. Un départ avec la meilleure pièce de chaque emplacement.
-3. Un tour de tous les emplacements : chaque candidat est essayé à côté du reste de la tenue, les trois meilleurs une seconde fois. Les deux armes sont aussi essayées ensemble, et les ensembles palier par palier.
-4. On recommence dans l’autre sens tant que quelque chose s’améliore.
-5. Le résultat est mesuré sur des combats qui n’ont pas servi à le choisir.
+1. Pour chaque emplacement, les meilleures pièces mesurées une par une, puis les mieux placées sur le papier, les ensembles complets et les pièces des modèles publiés par WoWSims.
+2. Un tour de tous les emplacements. Chaque candidat est essayé à côté du reste de la tenue, les trois meilleurs une seconde fois. Les deux armes sont aussi essayées ensemble, et les pièces d’ensemble échangées par groupes. On recommence dans l’autre sens tant que quelque chose s’améliore.
+3. Deux départs éloignés : la meilleure pièce de chaque emplacement, puis le meilleur modèle publié. Partir d’un seul côté laissait parfois la recherche sur une tenue moyenne (674 au lieu de 703 DPS pour le Paladin).
+4. Un dernier choix entre les pièces retenues des deux côtés, sur davantage de combats.
+5. Le résultat est mesuré sur 200 combats qui n’ont pas servi à le choisir.
 
-RESULTATS_IDEAL
+Mesuré hors jeu sur trois personnages de niveau 60, combat de 60 secondes, mêmes enchantements pour toutes les tenues. Les tirages différents donnent la même réponse à 1 % près. La recherche demande 15 à 27 secondes de calcul, soit une à deux minutes en jeu à la vitesse normale.
+
+| Personnage | Tenue portée | Modèle pré-raid de WoWSims | Trouvée hors raid | Avec honneur, réputations et jetons |
+| --- | ---: | ---: | ---: | ---: |
+| Voleur, Combat | 721 | 1 064 | 1 044 à 1 055 | 1 125 |
+| Chasseur, Précision | 598 | 776 | 824 à 825 | 840 |
+| Paladin, Vindicte | 522 | 669 | 702 à 704 | 726 |
+
+Les modèles publiés contiennent eux-mêmes des pièces d’honneur et de réputation. Celui du Voleur les dépasse donc quand la recherche s’en prive.
 
 **En faire mon but** ajoute ses pièces aux favoris et affiche sur la carte combien sont déjà obtenues, avec le gain restant. DeltaSim prévient quand l’une d’elles tombe.
 

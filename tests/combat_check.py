@@ -5,6 +5,7 @@ RS_ONLY=sv_weave keeps one build while a rotation is being worked on (never with
 import json,os,statistics,sys
 from pathlib import Path
 import modules
+from check import luck
 
 def compare(n=200,verbose=False):
     data=json.loads(Path("tests/combat_refs.json").read_text(encoding="utf-8"))
@@ -32,7 +33,7 @@ def compare(n=200,verbose=False):
             for z,fields in [('Stats',dict(strength=0,agility=1,intellect=3,spirit=13,ap=14,rap=15,sp=5,mana=30,mp5=31)),('Pseudo',dict(hit=12,spellHit=13,crit=14,spellCrit=15,rangedCrit=25,expertise=27))]:
                 for k,pos in fields.items():
                     assert abs(p[k]-x[z][pos])<.001,(x['Name'],k,p[k],x[z][pos])
-            r=E.Run(p,n,12345)
+            r=E.Run(p,n,luck(x["Name"],x["Duration"],x["Buffed"]))
             error=100*(r.dps/x['DPS']-1)
             label=f"{x['Name']} {x['GearName']} {x['Duration']}s {'raid' if x['Buffed'] else 'solo'}"
             print(f"{label:30s} {r.dps:6.1f} vs {x['DPS']:6.1f} {error:+5.1f}%")

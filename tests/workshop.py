@@ -38,7 +38,7 @@ local measured=0
 for _,q in ipairs(R.rows) do if q.value and not q.value.same then measured=measured+1 end end
 assert(measured>=B.limit-1 and B.done==B.total,measured)
 for _,q in ipairs(R.rows) do
- if q.value and not q.value.same and q.value.n>=60 and checked<6 then
+ if q.value and not q.value.same and q.value.n>=B.firm and checked<6 then
   local b=M.copy(S.sheet)
   assert(M.equip(b,16,q.id));b.suffix[16]=q.suffix
   local one=X.Run(M.build(S.sheet,DeltaSimDB),q.value.n,S.seed)
@@ -122,11 +122,11 @@ SlashCmdList.DELTASIM("");mockDrain(60000)
 W,B,P,R=S.workshop,S.bench,S.planner,S.workshop.rooms.pieces
 E.navigate(5);S.Draw()
 local function after(n) for i=1,n do if not (S.busy or B.awake) then break end;advance() end end
-after(25);assert(B.awake)
+after(8);assert(B.awake)
 -- Combat closes the window. The measures wait for its return.
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");for i=1,5 do advance() end
 assert(not S.frame:IsShown() and not B.holding and not B.awake)
-mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");SlashCmdList.DELTASIM("");after(20);assert(B.awake)
+mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");SlashCmdList.DELTASIM("");after(4);assert(B.awake)
 -- A tooltip that needs fights takes the engine between two series, then gives it back.
 GameTooltip:hover(mockItem(18821));after(80);GameTooltip:Hide();after(20)
 -- A total asked in the middle, another room of the window, the window closed.
@@ -377,7 +377,7 @@ for _,row in ipairs(R.shown) do
 end
 local n=0;for _ in pairs(places) do n=n+1 end;assert(n>=8,n)
 -- A row is the same measure as on the page of its place, and a click puts it there.
-local pick;for _,row in ipairs(R.shown) do if row.value and row.value.n>=60 and row.slot~=9 then pick=row;break end end
+local pick;for _,row in ipairs(R.shown) do if row.value and row.value.n>=B.firm and row.slot~=9 then pick=row;break end end
 local value,slot,id=pick.value,pick.slot,pick.enchant.id
 local hit
 for _,c in ipairs(S.layout()) do
@@ -410,7 +410,7 @@ W.change(function(b) b.gear[13]=nil;b.gear[14]=nil;assert(M.equip(b,13,19120)) e
 E.lab("target");Z.where=true;S.Draw();settle()
 local forest=B2.keys.forest
 local v=Z.spots["b"..forest].value
-assert(v.n>=60 and v.delta>v.margin,"Rune of the Guard Captain hits harder in a forest")
+assert(v.n>=B.firm and v.delta>v.margin,"Rune of the Guard Captain hits harder in a forest")
 assert(Z.spots["b"..B2.keys.snow].value.delta==0 and Z.spots.z2159.value.delta==0)
 -- A click is the same fight as the row that announced it.
 local before=S.results.dps

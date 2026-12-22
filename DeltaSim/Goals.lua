@@ -394,7 +394,9 @@ local function run(jobs,n)
  -- Between two series only: a tooltip can take the engine without breaking a fight.
  while S.auto.focused() do G.yielded=true;coroutine.yield() end
  G.yielded,G.holding=nil,true
- local advance=S.makeSeries(jobs,n)
+ -- The few fights that choose the best piece of a place flatter it: its number comes from others.
+ local fresh=n>=G.firm
+ local advance=S.makeSeries(jobs,n,fresh and G.firm or nil,nil,fresh,fresh)
  local res
  repeat
   local ok,values=advance(math.max(.5,G.deadline-clock()))
@@ -499,8 +501,9 @@ local function reckon(work,t)
  work.memory.bundles=work.memory.bundles or {}
  work.memory.bundles[aimKey(t)]=value
 end
--- About nine minutes of fighting for each piece, whatever the length of a fight.
-local function quick() return math.max(8,math.min(24,math.floor(540/math.max(10,DeltaSimDB.duration)+.5))) end
+-- Both sides share their luck (docs/MOTEUR.md): six fights choose a piece as well as twenty-four did before.
+-- Short fights differ more from one to the next, they get up to twelve.
+local function quick() return math.max(6,math.min(12,math.floor(270/math.max(10,DeltaSimDB.duration)+.5))) end
 -- Slots tried in the first pass. Once one ring shows which finger holds the weaker one, only that one.
 local function tried(work,row)
  local weak=work.weak[row.fam]

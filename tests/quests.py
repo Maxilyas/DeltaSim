@@ -338,7 +338,9 @@ for i=1,200000 do
   if not first then first=Q.entries[2].item.result;assert(first.n==60) end
   -- The bags, the window and a click stay available: nothing holds the foreground.
   if Q.refining() then longer=true;assert(not S.busy and has("Calcul prolongé…")) end
-  steps[Q.entries[2].item.result.n]=true
+  -- Eye of the Beast is settled by the first sixty fights since both sides share their luck
+  -- (docs/MOTEUR.md): Blackhand's Breadth is the piece that asks for more.
+  for _,e in ipairs(Q.entries) do steps[e.item.result.n]=true end
  else assert(not first,"the finished answer left the screen") end
  if not busy then break end
 end
@@ -392,11 +394,11 @@ S.newSeed();settle();opened()
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");calls=engineCalls;for i=1,60 do advance() end
 assert(engineCalls==calls and not visibleQuest())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
-assert(visibleQuest() and not Q.refining() and Q.entries[2].item.result.n>=200)
+assert(visibleQuest() and not Q.refining() and Q.entries[3].item.result.n>=200)
 leave()
 -- Without automatic comparisons the window still finishes its own answers.
 SlashCmdList.DELTASIM("auto off");S.newSeed();settle()
-turnIn({{id=13966},{id=13968}})
+turnIn({{id=13966},{id=13965}})
 assert(not Q.refining() and Q.entries[2].item.result.n>=200 and Q.entries[2].slot==13,Q.entries[2].item.result.n)
 leave()
 ''')

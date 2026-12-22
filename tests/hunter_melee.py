@@ -22,18 +22,11 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=DeltaSimClasses.active.combat.fight
-local spend,hit=F.spend,F.hit
 LOG={}
-F.spend=function(self,a)
- local ok=spend(self,a)
- if ok and a>0 then LOG[#LOG+1]=string.format("spend %.3f %.0f",self.t,a) end
- return ok
-end
-F.hit=function(self,name,...)
- if name=="Auto Shot" then LOG[#LOG+1]=string.format("shot %.3f 0",self.t) end
- return hit(self,name,...)
-end
+DeltaSimEngine.trace={
+ spend=function(t,mana) LOG[#LOG+1]=string.format("spend %.3f %.0f",t,mana) end,
+ attack=function(t,name) if name=="Auto Shot" then LOG[#LOG+1]=string.format("shot %.3f 0",t) end end,
+}
 """
 VOLLEY,TRAP,STING,ARCANE=490,520,230,189
 
@@ -61,18 +54,14 @@ def impact_boundaries():
     vm=modules.load("HUNTER")
     vm.execute("""
 local M,E=DeltaSimProfiles,DeltaSimEngine
-local F=DeltaSimClasses.active.combat.fight
-local hit,at=F.hit,F.at
 local last,placed,armed,tick
-F.hit=function(self,name,...)
- if name=="Auto Shot" then last=self.t end
- if name=="Immolation Trap" and not tick then tick=self.t end
- return hit(self,name,...)
-end
-F.at=function(self,name,t,...)
- if name=="armImmolation" then placed,armed=self.t,t end
- return at(self,name,t,...)
-end
+E.trace={
+ attack=function(t,name)
+  if name=="Auto Shot" then last=t end
+  if name=="Immolation Trap" and not tick then tick=t end
+ end,
+ at=function(t,key,when) if key=="armImmolation" then placed,armed=t,when end end,
+}
 local profiles={}
 for i,b in ipairs(DeltaSimClasses.active.builds) do
  if b.tier=="pre" then profiles[b.style]=i end

@@ -184,73 +184,7 @@ output('Catalog.lua',catalog)
 print(len(items),'items',len(enchants),'enchants',len(consumes),'consumes',len(buffs),'buffs',len(bonuses),'static sets')
 
 
-# Compile the APL to ordinary Lua expressions. No loadstring or interpretation of user code.
-apl=read(spec/'apls/default.apl.json')
-var={v['name']:'v'+str(i) for i,v in enumerate(apl['valueVariables'])}
-opts=['useSnD','backstab','stealth','ambush','expose','useVanishGarrote','ambushGhost','ambushVanish','prioSlice']
-talent={t['spellId']:talentKey(t) for tree in trees for t in tree['talents']}
-ready={13877:'bf',13750:'ar',20572:'bloodFury',1259799:'elune',1259812:'eureka',1329549:'shank',14177:'cb',14183:'premed',14278:'ghost'}
-aura={6774:'snd',13877:'bf',1325758:'mark',11198:'expose',11290:'garrote',11275:'rupture',16511:'hemo',1329326:'ghost',13750:'ar',1259799:'elune',1259812:'eureka'}
-def expr(x):
-    k,v=next(iter(x.items()))
-    if k=='const':
-        s=v['val']
-        return str(float(s[:-1])*60) if s.endswith('m') else s.removesuffix('s')
-    if k=='variableRef':return var[v['name']]
-    if k in ('and','or'):return '('+(' '+k+' ').join(map(expr,v['vals']))+')'
-    if k=='not':return '(not '+expr(v['val'])+')'
-    if k in ('cmp','math'):
-        op=dict(OpGe='>=',OpLe='<=',OpLt='<',OpGt='>',OpEq='==',OpAdd='+')[v['op']]
-        return '('+expr(v['lhs'])+' '+op+' '+expr(v['rhs'])+')'
-    if k=='talentIsKnown':
-        t=v['talentId']
-        return '(T.'+talent[t['spellId']]+' ~= nil)' if not t.get('rank') else '((T.'+talent[t['spellId']]+' or 0) >= '+str(t['rank'])+')'
-    if k in ('dotIsActive','dotRemainingTime','auraIsActive','auraRemainingTime'):
-        id=v.get('auraId',v.get('spellId'))['spellId']
-        if id==14177:return 's.coldBlood'
-        key='s.'+aura[id]+'Until'
-        return '(t < '+key+')' if k.endswith('Active') else 'max(0,'+key+'-t)'
-    if k.startswith('spell'):
-        id=v['spellId']['spellId']
-        if k=='spellIsKnown':return 'c.known['+str(id)+']'
-        if k=='spellCurrentCost':return 's:price('+str(id)+')'
-        if k=='spellFullCooldown':return {1259812:'120'}[id]
-        timestamp='s.'+ready[id]+'Ready'
-        if k=='spellIsReady':return '(c.known['+str(id)+'] and t >= '+timestamp+')'
-        if k=='spellTimeToReady':return 'max(0,'+timestamp+'-t)'
-    return dict(frontOfTarget='false',currentComboPoints='cp',currentEnergy='en',remainingTime='(s.duration-t)',currentTime='t')[k]
-def action(a):
-    condition=expr(a['condition']) if 'condition' in a else 'true'
-    if 'castSpell' in a:
-        spell=a['castSpell']['spellId']
-        id=spell.get('spellId',spell.get('itemId',-1))
-        # Optional player overrides keep the WoWSims rules when unset.
-        if id==11300:
-            clause='((cp >= 5) or ((cp >= 4) and v1) or ((cp >= 3) and (c.known[1241584] or v15)) or s.coldBlood)'
-            assert clause in condition
-            condition=condition.replace(clause,'((not c.evisCP and '+clause+') or (c.evisCP and (cp >= c.evisCP or s.coldBlood or (v15 and cp >= 3))))')
-            condition=condition.replace('(not (T.SerratedBlades ~= nil))','(c.ruptureMode==2 or not (T.SerratedBlades ~= nil))')
-        if id==11275:
-            condition='((not c.ruptureMode and '+condition+') or (c.ruptureMode==1 and cp>=4 and t>=s.ruptureUntil and not v15 and not v18))'
-        cmd='s:cast('+str(id)+')'
-    elif 'groupReference' in a:
-        g=next(g for g in apl['groups'] if g['name']==a['groupReference']['groupName'])
-        return 'if '+condition+' then '+action(g['actions'][0]['action'])+' end'
-    elif 'strictSequence' in a:
-        seq=a['strictSequence']['actions']
-        if 'waitUntil' in seq[0]:return 'if '+condition+' and not '+expr(seq[0]['waitUntil']['condition'])+' then return false end'
-        cmd='s:sequence('+','.join(str(q['castSpell']['spellId']['spellId']) for q in seq)+')'
-        # WoWSims drops the unavailable racial and its readiness test from APL step 13.
-        # The remaining step still activates Adrenaline Rush under Slice and Dice.
-        if cmd=='s:sequence(1259799,13750)':
-            return 'if (not c.known[1259799]) and t<s.sndUntil and s:cast(13750) then return true end\n if '+condition+' and '+cmd+' then return true end'
-    elif 'autocastOtherCooldowns' in a:cmd='s:autoCooldowns()'
-    else:raise ValueError(a)
-    return 'if '+condition+' and '+cmd+' then return true end'
-lines=['local max = math.max','function DeltaSimAPL(s)',' local c,t,en,cp = s.c,s.t,s.energy,s.cp',' local T = c.talents']
-for i,v in enumerate(apl['valueVariables']):
-    val='c.'+opts[i] if i<len(opts) else expr(v['value'])
-    lines.append(' local v%d = %s -- %s'%(i,val,v['name']))
-lines+=[' '+action(p['action']) for p in apl['priorityList']]
-output('Rotation.lua',lines+[' return false','end'])
+# The rotation is compiled by its own script.
+import rotation
+rotation.build()
 

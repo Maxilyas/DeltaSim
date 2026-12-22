@@ -67,7 +67,7 @@ GetStatisticsCategoryList=nil;K.scan();assert(K.zones[1583].kills==1)
     print("Kills: statistics in two languages, victories seen, unreadable values, missing functions OK")
 
 def numbers():
-    """Every number on the map comes from sixty fights at least and equals the comparison of the same piece in a bag."""
+    """Every number on the map comes from sixty fights at least, others than those that chose the piece."""
     vm=rogue()
     vm.execute('''
 login();open()
@@ -85,20 +85,24 @@ assert(place(1477).reach and not place(2017).reach and place(2017).level>place(1
 local mine=G.owned()
 for _,row in ipairs(G.rows) do assert(not mine[row.item.id] and not row.item.info.suffix and row.item.info.phase==1) end
 for _,row in ipairs(first.pieces) do assert(row.value.n>=60 and row.value.delta>row.value.margin,row.item.name) end
--- The pieces of the recommended place, compared again like loot.
+-- The pieces of the recommended place, compared again like loot, on the fights that did not choose them.
 for j=1,3 do
  local row=first.pieces[j]
- local item=L.parse("item:"..row.item.id)
- L.calculate(item,60);mockDrain(60000)
+ local plan,jobs=L.plan(L.parse("item:"..row.item.id))
+ local worn=DeltaSimEngine.Run(jobs[1],60,S.seed+S.fresh)
  local same=0
- for _,one in ipairs(item.result.rows) do
+ for _,one in ipairs(plan.rows) do
   local v=row.values[one.slot]
-  if v and v.n==60 then assert(v.delta==one.delta and v.margin==one.margin and v.dps==one.dps,row.item.name);same=same+1 end
+  if v and v.n==60 then
+   local other=DeltaSimEngine.Run(jobs[one.index],60,S.seed+S.fresh)
+   local delta,margin=L.itemDiff(worn.samples,other.samples,60,#jobs==3)
+   assert(v.delta==delta and v.margin==margin and v.dps==other.dps,row.item.name);same=same+1
+  end
  end
  assert(same>0,row.item.name)
 end
 ''')
-    print("Numbers: sixty fights behind each place, equal to the comparison of the same piece in a bag, quests first OK")
+    print("Numbers: sixty fights behind each place, equal to the comparison of the same piece on fresh fights, quests first OK")
 
 def together():
     """All the pieces of a place worn at once: one series of its own, exactly the fights of that outfit."""
@@ -120,7 +124,7 @@ end
 local n=0;for slot,id in pairs(z.gear) do if id~=S.sheet.gear[slot] then n=n+1 end end
 assert(n==all.count,n.." "..all.count)
 local a,b=M.build(S.sheet,DeltaSimDB),M.build(z,DeltaSimDB)
-local got;S.runSeries({a,b},60,nil,nil,function(res) got=res end);mockDrain(60000)
+local got={DeltaSimEngine.Run(a,60,S.seed+S.fresh),DeltaSimEngine.Run(b,60,S.seed+S.fresh)}
 local delta,margin=S.pairedDiff(got[1].samples,got[2].samples,60)
 assert(delta==all.delta and margin==all.margin,delta.." "..all.delta)
 -- Gains do not add up: the page shows the measure, never the sum.

@@ -88,7 +88,7 @@ def several():
     vm.execute('''
 login()
 -- A boss drops three pieces. Each one gets a first answer before any is extended.
-mockStart(1,mockItem(13968),60);mockStart(2,mockItem(13965),60);mockStart(3,mockItem(13966),60)
+mockStart(1,mockItem(13965),60);mockStart(2,mockItem(13968),60);mockStart(3,mockItem(13966),60)
 local extended
 until_(function()
  local all=#L.rolls==3 and fights(1)>=60 and fights(2)>=60 and fights(3)>=60
@@ -105,7 +105,14 @@ assert(has("1 / 3"));press("Objet précédent");assert(has("3 / 3"));press("Obje
 press("Objet suivant");assert(has("2 / 3"));local shown=L.active.item
 until_(function() return A.improving(shown.key) or not A.further(shown.result) end,200)
 until_(function() for j=1,3 do if A.further(L.rolls[j].item.result) then return false end end return true end)
-for j=1,3 do assert(L.rolls[j].item.result.best.slot==13,j) end
+-- The slot kept is the right one, or within 2 DPS of it: 1 500 other fights tell.
+for j=1,3 do
+ local item=L.rolls[j].item
+ local plan,jobs=L.plan(item)
+ local worth,worn={},DeltaSimEngine.Run(jobs[1],1500,99).dps
+ for _,row in ipairs(plan.rows) do worth[row.slot]=DeltaSimEngine.Run(jobs[row.index],1500,99).dps-worn end
+ assert(worth[item.result.best.slot]>math.max(worth[13],worth[14])-2,item.name)
+end
 mockEnd(1);mockEnd(2);mockEnd(3);settle()
 ''')
     print("Three rolls: first answers first, then the one on screen, then the others OK")

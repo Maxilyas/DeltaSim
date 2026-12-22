@@ -3,6 +3,7 @@ A fixed length lets mana-starved rotations hinge on a few points of mana in eith
 import json,os,statistics,sys
 from pathlib import Path
 import modules
+from check import luck
 
 def compare(n):
     data=json.loads(Path("tests/varied_refs.json").read_text(encoding="utf-8"))
@@ -20,7 +21,7 @@ def compare(n):
                     b.gear[slot]=v.get("id");b.ench[slot]=v.get("enchant")
             p=M.build(b,vm.table_from(dict(duration=x["Duration"],durationVariation=5)))
             assert not p.error,p.error
-            r=E.Run(p,n,12345)
+            r=E.Run(p,n,luck(x["Name"],x["Duration"],x["Buffed"]))
             row=dict(token=token,name=x["Name"],gear=tier,buffed=x["Buffed"],duration=x["Duration"],lua=r.dps,go=x["DPS"],
                      error=100*(r.dps/x["DPS"]-1),n=n,wowN=x["N"],revision=x["Revision"])
             if variant:

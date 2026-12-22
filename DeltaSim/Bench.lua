@@ -3,8 +3,10 @@
 local S,M=DeltaSim,DeltaSimProfiles
 local B={done=0,total=0,rows={}}
 S.bench=B
--- A first idea, a number that can be read, a doubt settled.
-B.first,B.firm,B.last=12,60,200
+-- A first idea, a number that can be read, a doubt settled. Measured on 960 replacements (docs/MOTEUR.md): the
+-- margin is ± 7 to 12 DPS after 24 fights and ± 2 to 4 after 200. It was ± 14 to 20 after 60 fights before both sides
+-- shared their luck.
+B.first,B.firm,B.last=6,24,200
 -- Rows measured without being asked for. The others wait until they come on screen.
 B.limit=48
 local worker=CreateFrame("Frame")
