@@ -61,7 +61,8 @@ local function measure()
  local _,_,t=box(CharacterFrame)
  return table.concat({l or 0,r or 0,t or 0,UIParent:GetWidth(),UIParent:GetHeight(),UIParent:GetEffectiveScale(),PaperDollFrame:IsVisible() and 1 or 0}," ")
 end
--- Tops level when the screen is high enough, else as high as it takes.
+-- Tops level when the screen is high enough, else as high as it takes. A page that keeps an empty
+-- margin around its stone says how much in S.view.blank: the stone is what has to be level.
 local function fit()
  local l,r=taken()
  local s,left
@@ -70,7 +71,8 @@ local function fit()
  local a,b,top=box(CharacterFrame)
  local _,h=S.extent()
  local _,_,y0,y1=screen()
- local x,y=left and l-FAR-a or r+NEAR-b,math.max(y0+h*s,math.min(y1,top))-top
+ local blank=S.view and S.view.blank or 0
+ local x,y=left and l-FAR-a or r+NEAR-b,math.max(y0+h*s,math.min(y1,top+blank*s))-top
  local f=S.frame
  held=true
  f:SetScale(s);f:ClearAllPoints()

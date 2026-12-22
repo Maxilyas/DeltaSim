@@ -635,6 +635,7 @@ for _,whole in ipairs({1,.64,.71}) do
       placed(what);hung=hung+1
       -- Level with the character window when the screen is high enough.
       local _,_,_,top=mockRect(S.frame);local _,_,_,theirs=mockRect(CharacterFrame)
+      theirs=theirs+(S.view and S.view.blank or 0)*most
       assert(math.abs(top-theirs)<1e-6 or theirs-h*most<8,what..": tops")
      else
       assert(not S.dock.active() and not CharacterFrame:IsShown() and openings==before,what..": the character window opened for nothing")
@@ -659,6 +660,12 @@ def moving():
     vm=client((1707,960))
     run(vm,'''
 page(1128,768);dsim();assert(S.dock.active());placed("start")
+-- What the page leaves empty over its stone goes higher than the character window: the stone is level with it.
+local view=S.view or {}
+local was=view.blank
+S.view=view;view.blank=12;S.Draw();placed("margin")
+do local _,_,_,t=mockRect(S.frame);local _,_,_,u=mockRect(CharacterFrame);assert(math.abs(t-12*S.frame:GetScale()-u)<1e-6,"the stone is not level") end
+view.blank=was;S.Draw()
 local s=S.frame:GetScale()
 stats(false);advance(.2);assert(S.dock.active() and S.frame:GetScale()>s);placed("folded")
 local l=mockRect(S.frame)
