@@ -318,12 +318,14 @@ function S.Draw()
  -- navigation alone and hide every unused region before accepting clicks.
  local recovered=ok or pcall(paint,true)
  S.drawing=nil
+ -- A failed page is drawn again with each new number: its error is told once.
+ local told=S.lastDrawError==err
  S.lastDrawError=err
  -- The signs belong to the page: none beside one that failed.
  S.dock.paint(ok and S.dockSlots or nil)
  if not ok then
   if not recovered then S.frame:Hide() end
-  print("|cffff948bDeltaSim|r  "..tostring(err))
+  if not told then print("|cffff948bDeltaSim|r  "..tostring(err)) end
  else S.goals.wake();S.bench.wake() end
 end
 function S.open()
