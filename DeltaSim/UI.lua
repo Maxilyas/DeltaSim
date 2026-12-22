@@ -291,6 +291,7 @@ end
 -- One cooperative runner. `fresh`: fights that no other series has seen. The best of many pieces is flattered by the
 -- few fights that chose it: its number comes from fresh ones.
 local FRESH=2000003 -- beyond every seed the addon draws
+RS.fresh=FRESH
 RS.pairedDiff=pairedDiff
 function RS.makeSeries(jobs,n,early,preview,extend,fresh)
  fresh=fresh and true or nil

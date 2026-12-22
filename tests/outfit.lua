@@ -131,8 +131,8 @@ if kind=="ROGUE" then
  assert(sword and sword.ench[16]==1900)
  local top=O.results[1]
  assert(top.delta>top.margin and top.dps>top.old)
- -- A direct simulation of the proposed sheet agrees with the paired result.
- local direct=E.Run(M.build(top.base,d),top.n,S.seed)
+ -- A direct simulation of the proposed sheet agrees with the paired result, on fights that did not choose it.
+ local direct=E.Run(M.build(top.base,d),top.n,S.seed+S.fresh)
  assert(math.abs(direct.dps-top.dps)<1e-8)
  -- Try it on the sheet only.
  O.apply();mockDrain(40000)
