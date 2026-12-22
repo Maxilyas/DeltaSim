@@ -14,11 +14,11 @@ W.blank=EDGE-4
 function W.size()
  return 2*EDGE+WIDE+(S.dock and S.dock.active() and 0 or SHEET+GAP),2*EDGE+TALL+26
 end
-local function comma(text) return (text:gsub("%.",",")) end
+local comma=S.comma
 local function plain(text) return (text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end
 local long,fit,lay=F.width,F.fit,F.lay
 local function capital(text) return (text:gsub("^%l",string.upper)) end
-local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
+local digits=S.whole
 local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
@@ -58,7 +58,7 @@ end
 -- ---- the character, drawn by the addon when its panel stands alone
 local places={1,2,3,15,5,9,10,6,7,8,11,12,13,14,16,17,18}
 local function sheet(ui,v,X,Y)
- F.window(ui,X,Y,SHEET,TALL,S.shorten(v.name,24),fmt("%s, niveau %d",v.class,v.level))
+ F.window(ui,X,Y,SHEET,TALL,S.shorten(v.name,24),T("sheet.who",v.class,v.level))
  ui.add("fill",X+74,Y+84,252,444,{color="57503F"});ui.add("fill",X+75,Y+85,250,442,{color="10161A"})
  F.stretch(ui,"skin3","halo",X+75,Y+110,250,380,"3B5560",.75)
  ui.add("model",X+80,Y+96,240,410,{gear=v.gear,asset="native_hero"})
@@ -128,7 +128,7 @@ local function bar(ui,v,X,Y)
   local w=n>3 and 74 or 86
   local x=X+WIDE-18-n*(w+6)+6
   if not v.undo then F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT") end
-  for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,14) end
+  for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,long(c.label,14)<=w-8 and 14 or 13) end
  end
 end
 
@@ -351,7 +351,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   end
   -- The reasons, as the tooltips give them. Then what limits the answer.
   local lines={}
-  if not r.view then for _,text in ipairs(r.reasons or {}) do if #lines<4 then lines[#lines+1]={(text:gsub("(%d)%.(%d)","%1,%2")),ink} end end
+  if not r.view then for _,text in ipairs(r.reasons or {}) do if #lines<4 then lines[#lines+1]={S.numbers(text),ink} end end
   elseif r.enchant then lines[1]={r.enchant,dim} end
   if r.warnings and r.warnings[1] and not r.view then lines[math.min(4,#lines+1)]={V.limit(plain(r.warnings[1]),pick.id,r.old and r.old.id),tone.same} end
   -- The answer for the other place and the buttons keep theirs.
@@ -526,7 +526,7 @@ local function detail(ui,v,X,Y)
   gauge(ui,r,X+354,Y+22,250)
   local text=o.rough and T("items.rough") or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
-  local limit=r.partial and r.warnings[1] and V.limit(plain(r.warnings[1]),o.id,r.old and r.old.id) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
+  local limit=r.partial and r.warnings[1] and V.limit(plain(r.warnings[1]),o.id,r.old and r.old.id) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and S.numbers(r.reasons[1])
   if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
   ui.hit(X+350,Y+8,262,112,nil,rowTip(r))
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
@@ -714,6 +714,7 @@ local function settings(ui,v,X,Y)
   y=y-up
   local n=row.options and #row.options or 0
   local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
+  for _,q in ipairs(row.options or {}) do width=math.max(width,math.ceil(long(q.label,13))+8) end
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)

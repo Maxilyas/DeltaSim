@@ -1,5 +1,6 @@
 -- Read-only inspection of bag and loot links. Never acts on a roll or an inventory slot.
 local S,M,C,db=DeltaSim,DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
+local T=S.text
 local L={bags={},bank={},recent={},rolls={},source=1}
 S.loot=L
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
@@ -52,15 +53,15 @@ local function containers(bank)
   if type(id)=="number" then list[#list+1]={id=id,name=name} end
  end
  if not bank then
-  for i=0,NUM_BAG_SLOTS or 4 do add(i,i==0 and "Sac à dos" or "Sac "..i) end
+  for i=0,NUM_BAG_SLOTS or 4 do add(i,i==0 and T("bag.0") or T("bag.one",i)) end
  elseif L.bankOpen then
   local ids=Enum and Enum.BagIndex or {}
   if ids.CharacterBankTab_1 then
-   for i=1,9 do add(ids["CharacterBankTab_"..i],"Banque "..i) end
-   for i=1,9 do add(ids["AccountBankTab_"..i],"Compte "..i) end
+   for i=1,9 do add(ids["CharacterBankTab_"..i],T("bag.bank",i)) end
+   for i=1,9 do add(ids["AccountBankTab_"..i],T("bag.account",i)) end
   else
-   add(BANK_CONTAINER or -1,"Banque")
-   for i=1,NUM_BANKBAGSLOTS or 7 do add((NUM_BAG_SLOTS or 4)+i,"Banque "..i) end
+   add(BANK_CONTAINER or -1,T("remind.bank"))
+   for i=1,NUM_BANKBAGSLOTS or 7 do add((NUM_BAG_SLOTS or 4)+i,T("bag.bank",i)) end
   end
  end
  return list
@@ -91,7 +92,7 @@ function L.scanBags(afterLoad,bank,yieldScan)
    if v and prior and prior.link==link and prior.key==v.key then v=prior end
    if v then
     if v.info.suffix and not v.suffix then waiting[v.id]=true end
-    v.where=where;v.origin=container.name.."   ·   case "..slot
+    v.where=where;v.origin=container.name.."   ·   "..T("bag.slot",slot)
     if L.pick==v then found=true end
     list[#list+1]=v
    end
@@ -108,10 +109,10 @@ function L.scanBags(afterLoad,bank,yieldScan)
 end
 local function record(item,origin,roll)
  item.origin=origin;item.roll=roll
- if S.insights and origin~="Lien" then S.insights.alert(item) end
+ if S.insights and origin~=T("from.link") then S.insights.alert(item) end
  for j,old in ipairs(L.recent) do
   if old.key==item.key and old.ench==item.ench and not old.roll then
-   if not roll and origin=="Butin" then return old end
+   if not roll and origin==T("from.loot") then return old end
    if L.pick==old then stopItem(old);L.pick=item end
    table.remove(L.recent,j);break
   elseif old.link==item.link and old.roll and not roll then return old end
@@ -141,7 +142,7 @@ local function swap(b,v,slot,enchant)
  if not ok then return err,"equip" end
  b.suffix[slot]=v.suffix
  b.ench[slot]=enchant
- if enchant and not M.enchant(b,slot) then return "Enchantement incompatible","enchant" end
+ if enchant and not M.enchant(b,slot) then return T("error.enchant"),"enchant" end
 end
 L.swap=swap
 -- Explain conditional stats on either side using the target of this simulation. The ids and the set
@@ -154,14 +155,14 @@ local function mobNotes(old,new,target,oldID,newID,before,after)
   for mob=1,8 do
    local st=i.mobs[mob]
    if st and (st.ap or st.sp) then
-    local bonus=st.ap and "+"..st.ap.." PA" or ""
-    if st.sp then bonus=bonus..(st.ap and ", " or "").."+"..st.sp.." dégâts des sorts" end
-    lines[#lines+1]=label.."   ·   "..M.mobNames[mob+1].."   ·   "..bonus..(target.mob==mob and " (actif)" or " (inactif)")
+    local bonus=st.ap and "+"..T("biome.stat.ap",st.ap) or ""
+    if st.sp then bonus=bonus..(st.ap and ", " or "").."+"..T("biome.stat.sp",st.sp) end
+    lines[#lines+1]=label.."   ·   "..M.mobNames[mob+1].."   ·   "..bonus.." "..T(target.mob==mob and "biome.on" or "biome.off")
    end
   end
  end
- describe(old,"Équipé")
- describe(new,"Objet testé")
+ describe(old,T("biome.worn"))
+ describe(new,T("biome.tested"))
  S.biomes.compare(lines,oldID,newID,target,before,after)
  if #lines>0 then return lines end
 end
@@ -173,10 +174,10 @@ function L.trial(b,item,slot)
  local old=b.gear[slot]
  local worn=db.items[old]
  local enchant=old and b.ench[slot]
- if old and not worn then return nil,"Pièce portée inconnue","worn_unknown" end
- if worn and worn.suffix and not b.suffix[slot] then return nil,"Suffixe porté illisible","worn_suffix" end
- if b.pendingLinks and b.pendingLinks[slot] then return nil,"Enchantement en attente","enchant_pending" end
- if enchant and not M.enchant(b,slot) then return nil,"Enchantement inconnu","enchant_unknown" end
+ if old and not worn then return nil,T("error.worn"),"worn_unknown" end
+ if worn and worn.suffix and not b.suffix[slot] then return nil,T("error.wornSuffix"),"worn_suffix" end
+ if b.pendingLinks and b.pendingLinks[slot] then return nil,T("error.enchantWait"),"enchant_pending" end
+ if enchant and not M.enchant(b,slot) then return nil,T("part.enchant"),"enchant_unknown" end
  local z=M.copy(b)
  local err,code=swap(z,item,slot,enchant)
  if err then return nil,err,code end
@@ -252,11 +253,11 @@ function L.plan(item)
  local b=L.baseline()
  local ref=M.build(b,DeltaSimDB)
  local r={rows={},notes={}}
- if S.live.level~=60 then r.error,r.code="Niveau 60 requis.","level"
- elseif b.needsTalents and not next(b.talents) then r.error,r.code="Renseigne tes talents dans la fiche.","talents"
+ if S.live.level~=60 then r.error,r.code=T("error.level"),"level"
+ elseif b.needsTalents and not next(b.talents) then r.error,r.code=T("reason.talents"),"talents"
  elseif ref.error then r.error,r.code=ref.error,"sheet" end
  if item.info.suffix and not item.suffix then
-  r.error,r.code="Suffixe du butin illisible.","suffix"
+  r.error,r.code=T("reason.suffix"),"suffix"
  end
  -- Below level 60 the simulation stays refused. The plan carries what the items alone say.
  if r.code=="level" and S.facts.available() then r.facts=S.facts.plan(b,item) end
@@ -329,7 +330,7 @@ function L.open(source,link,entry)
  L.setSource(source)
  if link then
   local item=L.parse(link)
-  if item then entry=record(item,"Lien") else S.message="Objet absent du catalogue ou lien invalide." end
+  if item then entry=record(item,T("from.link")) else S.message=T("error.link") end
  end
  if not entry and not link and source==2 then entry=L.active and L.active.item or L.recent[1] end
  if entry then L.select(entry) end
@@ -359,7 +360,7 @@ local function finish(i)
  local r=table.remove(L.rolls,i)
  if r==L.active then L.active=nil end
  if r.item then
-  r.item.roll=nil;r.item.origin="Jet terminé"
+  r.item.roll=nil;r.item.origin=T("from.rolled")
   if not (visible() and L.pick==r.item) then stopItem(r.item) end
  end
 end
@@ -454,7 +455,7 @@ update=function(self,dt)
     if link and C.LinkParts(link) then
      local item=L.parse(link)
      if item then
-      r.item=record(item,"Jet en cours",r);r.fresh=true;changed=true
+      r.item=record(item,T("from.roll"),r);r.fresh=true;changed=true
      else finish(j) end
     end
    end
@@ -469,7 +470,7 @@ end
 local function scanLoot()
  for slot=1,safe(GetNumLootItems) or 0 do
   local item=L.parse(safe(GetLootSlotLink,slot))
-  if item then record(item,"Butin") end
+  if item then record(item,T("from.loot")) end
  end
  if visible() and L.source==2 then S.Draw() end
 end

@@ -305,11 +305,11 @@ end
 -- Money in words: icons would need the client's own formatter.
 function Q.money(value)
  local parts={}
- for _,unit in ipairs({{10000,"po"},{100,"pa"},{1,"pc"}}) do
+ for _,unit in ipairs({{10000,"gold"},{100,"silver"},{1,"copper"}}) do
   local n=math.floor(value/unit[1]);value=value-n*unit[1]
-  if n>0 then parts[#parts+1]=n.." "..unit[2] end
+  if n>0 then parts[#parts+1]=T("money."..unit[2],n) end
  end
- return #parts>0 and table.concat(parts," ") or "0 pc"
+ return #parts>0 and table.concat(parts," ") or T("money.copper",0)
 end
 for _,event in ipairs({"QUEST_DETAIL","QUEST_COMPLETE","QUEST_PROGRESS","QUEST_GREETING","QUEST_FINISHED","QUEST_ITEM_UPDATE",
  "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end

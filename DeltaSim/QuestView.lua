@@ -6,7 +6,7 @@ local Q,R,V,F,T=S.quests,S.reminders,S.verdict,S.native,S.text
 local P={out=16,pad=18,wide=548}
 S.small=P
 local OUT,PAD=P.out,P.pad
-local function comma(text) return (text:gsub("%.",",")) end
+local comma=S.comma
 local function length(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
 -- The largest letter that keeps one line inside its box. A layout cannot measure a text: broad is
 -- the average width of a letter in the widest case, .57 in the lines of this file. Item names have
@@ -302,11 +302,17 @@ function R.size(n)
  if #R.lines>0 then return P.wide+2*OUT,TOP+(math.min(n,FIRST)+#R.lines)*ROW+46+2*OUT end
  return P.wide+2*OUT,TOP+math.min(n,R.limit)*LINE+46+2*OUT
 end
-local function changes(row)
+local function changes(row,room)
  if row.delta then return P.number(row.delta).." "..row.unit,select(3,P.answer(row)),row.margin and T("small.within",P.margin(row.margin),row.unit) end
  local cells=ordered(row)
  if not cells[1] then return T("fact.none"),F.dim end
- return cells[1].text,ink(cells[1]),cells[2] and "|cff"..ink(cells[2]):lower()..cells[2].text.."|r"..(#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or "")
+ local second=cells[2]
+ if not second then return cells[1].text,ink(cells[1]) end
+ local rest=#cells>2 and ", "..T(#cells>3 and "small.others" or "small.other",#cells-2) or ""
+ -- A long pair of speeds keeps only the new one where the room is small.
+ local text=second.small or second.text
+ if room and second.brief and F.width(text..rest,12)>room then text=second.brief end
+ return cells[1].text,ink(cells[1]),"|cff"..ink(second):lower()..text.."|r"..rest
 end
 local names={talent="card.place",learn="card.study",place="card.go"}
 -- What stops the card, on the card itself.
@@ -345,7 +351,7 @@ local function owned(ui,e,X,y,w,first)
  local place=M.slotNames[e.row.slot]
  if e.place~="" then place=T("small.kept",place,e.place:gsub("^%u",string.lower)) end
  F.text(ui,x+60,y+(wide and 33 or 27),190,17,F.fit(place,12,190),F.dim,12)
- local gain,color,second=changes(e.row)
+ local gain,color,second=changes(e.row,120)
  F.text(ui,x+246,y+3,120,24,gain,color,fit(gain,120,16),"RIGHT")
  if second then F.text(ui,x+246,y+27,120,17,second,F.dim,fit(second,120,12),"RIGHT") end
  hover(ui,e,x,y,w-KIND-38,ROW-6,function() R.open(e) end)

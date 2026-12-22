@@ -83,7 +83,7 @@ local function fight(ui,X0,Y,w,h)
    local box=wide/2-52
    local size=F.width(c[1],12)<=box and 12 or 11
    F.text(ui,cx,cy,box,19,F.fit(c[1],size,box),F.dim,size)
-   F.text(ui,cx+box,cy,46,19,(string.format("%.1f %%",c[2]):gsub("%.",",")),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
+   F.text(ui,cx+box,cy,46,19,S.percent(string.format("%.1f",c[2])),c[2]<.05 and F.tone.up or F.ink,12,"RIGHT")
   end
   ui.hit(x,row+38,wide,58,nil,T("target.capsTip"))
  end
@@ -112,7 +112,7 @@ local function hunter(b)
  local list={words("stand",{{"ranged",T("play.ranged")},{"weave",T("play.weave")},{"melee",T("play.melee")}},place,stand)}
  list[2]={key="pet",name=T("play.pet"),tip=T("play.petTip"),pets=true}
  if b.options.pet~="PetNone" then
-  list[3]=words("uptime",{{1,"100 %"},{.9,"90 %"},{.75,"75 %"},{.5,"50 %"}},function(z) return z.options.uptime or 1 end,nil,true)
+  list[3]=words("uptime",{{1,S.percent(100)},{.9,S.percent(90)},{.75,S.percent(75)},{.5,S.percent(50)}},function(z) return z.options.uptime or 1 end,nil,true)
   list[4]=flag("cobra",false,25076,true)
  end
  local function add(...) list[#list+1]=flag(...) end
@@ -122,7 +122,7 @@ local function hunter(b)
  add("noRapid",true,3045)
  if b.talents.intimidation and place(b)=="ranged" then add("intimidation",false,19577) else add("noTrap",true,14305) end
  add("noQuiver",true,nil,true)
- list[#list+1]=words("ammo",{{17.5,"17,5"},{13,"13"},{7.5,"7,5"},{0,"0"}},function(z) return z.options.ammo or 17.5 end,nil,true)
+ list[#list+1]=words("ammo",{{17.5,S.comma("17.5")},{13,"13"},{7.5,S.comma("7.5")},{0,"0"}},function(z) return z.options.ammo or 17.5 end,nil,true)
  return list
 end
 local function paladin(b)
@@ -195,7 +195,7 @@ local function petRows()
  for key,pet in pairs(S.class.families) do
   local skills={}
   for _,k in ipairs(pet.skills) do skills[#skills+1]=S.class.petSkills[k].name end
-  list[#list+1]={key="pet"..key,pet=key,name=pet.name,text=string.format("%+d %%",pet.bonus).."   ·   "..table.concat(skills,", ")}
+  list[#list+1]={key="pet"..key,pet=key,name=T("pet."..key),text=S.percent(string.format("%+d",pet.bonus)).."   ·   "..table.concat(skills,", ")}
  end
  list[#list+1]={key="petPetNone",pet="PetNone",name=T("play.noPet"),text=T("play.noPetText")}
  table.sort(list,function(a,b) return a.name<b.name end)
@@ -350,10 +350,10 @@ local function tune(ui,X0,Y,w,h)
  local list
  if so then
   list=R.compare(S.sheet,setmetatable({options=so.q.options},{__index=S.sheet}))
-  W.head(ui,X0,Y+34,w,so,T(#list>1 and "tune.many" or "tune.one",#list),nil,T("seek.soFar"),true)
+  W.head(ui,X0,Y+34,w,so,T(S.many(#list) and "tune.many" or "tune.one",#list),nil,T("seek.soFar"),true)
  elseif a then
   list=a.habits
-  W.head(ui,X0,Y+34,w,a,T(#list>1 and "tune.many" or "tune.one",#list),nil,W.precise(a))
+  W.head(ui,X0,Y+34,w,a,T(S.many(#list) and "tune.many" or "tune.one",#list),nil,W.precise(a))
   local why=S.verdict.because(a)
   ui.hit(X0+10,Y+40,w-20,66,nil,T("tune.about")..(why and "\n"..why or ""))
  else
@@ -412,7 +412,7 @@ local function play(ui,X0,Y,w,h)
   end
   if o.pets then
    local pet=S.class.families[S.sheet.options.pet]
-   F.button(ui,X0+10,y,w-26,tall-4,o.name.."   ·   "..(pet and pet.name or T("play.noPet")),function() R.pets=true;R.first=1 end,"dark",o.tip,13)
+   F.button(ui,X0+10,y,w-26,tall-4,o.name.."   ·   "..(pet and T("pet."..S.sheet.options.pet) or T("play.noPet")),function() R.pets=true;R.first=1 end,"dark",o.tip,13)
   elseif o.values then
    F.well(ui,X0+10,y,w-26,tall-4)
    F.text(ui,X0+20,y,130,tall-4,F.fit(o.name,12,128),F.dim,12)

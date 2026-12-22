@@ -157,5 +157,5 @@ function X.pawn(weights,name)
   if out[key] then out[#out+1]=key.."="..string.format("%.3f",out[key]) end
  end
  if #out==0 then return end
- return '( Pawn: v1: "DeltaSim '..(name or S.class.name)..'": Class='..S.class.key:sub(1,1)..S.class.key:sub(2):lower()..", "..table.concat(out,", ").." )"
+ return '( Pawn: v1: "DeltaSim '..(name or S.text("class."..S.class.key))..'": Class='..S.class.key:sub(1,1)..S.class.key:sub(2):lower()..", "..table.concat(out,", ").." )"
 end

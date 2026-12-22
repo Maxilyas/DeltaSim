@@ -169,7 +169,7 @@ local function detail(ui,row,X0,Y,w,h)
 end
 function R.keep(name)
  local b=M.copy(S.sheet)
- b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date("%d/%m") or #saved()+1)
+ b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date(T("sets.date")) or #saved()+1)
  table.insert(saved(),1,b)
  R.name,R.key=nil,"setsaved1/"..b.name
  R.stamp=(R.stamp or 0)+1
@@ -270,8 +270,8 @@ local function best(ui,X0,Y,w,h)
  local LINE,top=44,Y+76
  if extra then
   local parts={}
-  if extra.points>0 then parts[1]=T(extra.points>1 and "best.extraPoints" or "best.extraPoint",extra.points) end
-  if extra.habits>0 then parts[#parts+1]=T(extra.habits>1 and "best.extraHabits" or "best.extraHabit",extra.habits) end
+  if extra.points>0 then parts[1]=T(S.many(extra.points) and "best.extraPoints" or "best.extraPoint",extra.points) end
+  if extra.habits>0 then parts[#parts+1]=T(S.many(extra.habits) and "best.extraHabits" or "best.extraHabit",extra.habits) end
   local text=T("best.extra",table.concat(parts,T("tip.and")),W.number(extra.delta))
   F.text(ui,x+14,Y+72,broad-28,20,F.fit(text,13,broad-30),"9FD8FF",13)
   ui.hit(x+10,Y+72,broad-20,20,nil,text.."\n"..T("best.extraTip"))

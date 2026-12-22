@@ -2,6 +2,7 @@
 local class=DeltaSimClasses.active
 if not class or not class.ep then return end
 local M,C,db,I=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog,DeltaSimItems
+local S,T=DeltaSim,DeltaSim.text
 local hunter=class.key=="HUNTER"
 local D={hunter=hunter}
 class.combat=D;class.mode="simulation";class.unit="DPS"
@@ -19,8 +20,6 @@ function M.stoneFits(i,stone)
  local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
  return k and (not stone.mask or math.floor(stone.mask/2^k)%2==1)
 end
-local names=hunter and {"Maîtrise des bêtes","Précision","Survie"} or {"Sacré","Protection","Vindicte"}
-D.trees=names
 M.raid.arcaneIntellect=true
 db.buffs.prayerOfSpirit={spi=40}
 -- The shared catalog row holds the four attributes the Rogue uses; the mark raises Spirit as well.
@@ -62,7 +61,7 @@ function D.choose(b,i)
 end
 function M.preset(index,raid,race)
  local x=class.builds[index]
- local b={gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},name=x.name,level=60,race=race or "Human"}
+ local b={gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},name=S.modelName(x.name),level=60,race=race or "Human"}
  D.choose(b,index);M.raidMode(b,raid);return b
 end
 function M.live(state)
@@ -128,9 +127,9 @@ function M.build(b,settings)
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
  p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench);p.run=7
- local t,T=p.stats,p.talents
+ local t,has=p.stats,p.talents
  local function warn(msg) p.warnings[#p.warnings+1]=msg end
- if b.fallback then warn("Talents illisibles. Modèle "..class.builds[1].name.." utilisé.") end
+ if b.fallback then warn(T("warn.model",S.modelName(class.builds[1].name))) end
  local function add(stats)
   for k,v in pairs(stats or {}) do t[k]=(t[k] or 0)+v end
  end
@@ -147,10 +146,10 @@ function M.build(b,settings)
       local value=p.rates[k]
       local title=k=="e7940" and "Grand Crusader" or i.name
       local summon=type(k)=="string" and k~="e7940"
-      notes[#notes+1]=title.." · "..(value and ("hypothèse "..value..(summon and " dégâts" or " / min")) or (summon and "invocation à mesurer" or "taux inconnu"))
+      notes[#notes+1]=T("warn.about",title,value and T(summon and "warn.assumedDamage" or "warn.assumed",value) or T(summon and "warn.unmeasured" or "warn.unknown"))
      end
     end
-    if p.partial[s]=="Effet spécial non chiffré" then
+    if p.partial[s]==T("part.effect") then
      for j,msg in ipairs(p.warnings) do if msg==M.slotNames[s].."   ·   "..p.partial[s] then table.remove(p.warnings,j);break end end
     end
     p.partial[s]=table.concat(notes," · ");warn(p.partial[s])
@@ -171,13 +170,13 @@ function M.build(b,settings)
  end
  for id,n in pairs(p.sets) do
   for qty,stats in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
-  if n>=2 and not db.sets[id] then warn((db.setNames[id] or "Ensemble").." · bonus non simulé.") end
+  if n>=2 and not db.sets[id] then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end
  if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36}) end
  if (p.sets[261] or 0)>=2 and p.target.mob==6 then add({ap=30}) end
  for k,on in pairs(b.buffs) do if on then
-  local a=db.buffs[k];if k~="trueshotAura" or not T.trueshotAura then add(a) end
+  local a=db.buffs[k];if k~="trueshotAura" or not has.trueshotAura then add(a) end
   if a and a.crit then add({rcrit=a.crit}) end
  end end
  for id in pairs(b.consumes) do
@@ -185,7 +184,7 @@ function M.build(b,settings)
   if a then
    if a.kind==1 then
     p.potion=a;p.potionID=id
-    if not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(a.name.." · potion sans effet simulé.") end
+    if not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(T("warn.potion",a.name)) end
    elseif id==12450 then p.juju=true
    elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then p.bomb=a
    elseif a.kind~=6 and a.kind~=12 then
@@ -210,31 +209,31 @@ function M.build(b,settings)
  end
  p.mh,p.oh,p.bow=weapon(16),weapon(17),weapon(18)
  local style=p.options.style
- if T.shieldsworn then warn("Spécialisation bouclier · les dégâts réactifs aux blocages ne sont pas simulés.") end
- if not b.loose and not M.validTalents(T) then p.error="Vérifie les rangs et prérequis des talents." end
- if hunter and style~="sv_melee" and not p.bow then p.error="Choisis une arme à distance." end
- if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error="Choisis une arme en main droite." end
+ if has.shieldsworn then warn(T("warn.shield")) end
+ if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
+ if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
+ if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
  local r=races[b.race] or races.Human
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
  local function stat(base,index,key,bonus)
   return math.floor((base+r[index]+(t[key] or 0))*mult*(1+bonus)+1e-8)
  end
- p.strength=stat(hunter and 55 or 105,1,"str",.02*(T.divineStrength or 0))
- p.agility=stat(hunter and 125 or 65,2,"agi",.03*(T.lightningReflexes or 0))
- p.intellect=stat(hunter and 65 or 70,3,"int",.02*(T.divineIntellect or 0))
+ p.strength=stat(hunter and 55 or 105,1,"str",.02*(has.divineStrength or 0))
+ p.agility=stat(hunter and 125 or 65,2,"agi",.03*(has.lightningReflexes or 0))
+ p.intellect=stat(hunter and 65 or 70,3,"int",.02*(has.divineIntellect or 0))
  -- The Human Spirit: 10 % (core/racials.go).
  p.spirit=stat(hunter and 70 or 75,4,"spi",b.race=="Human" and .10 or 0)
  p.mana=(hunter and 1720 or 1512)+20+(p.intellect-20)*15
  p.mp5=t.mp5 or 0
- local aim=.20*(T.carefulAim or 0)*p.intellect
+ local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and (100+p.strength+p.agility+aim) or (160+2*p.strength))
- p.rap=(t.rap or 0)+(hunter and (110+2*p.agility+aim+(T.trueshotAura and 90 or 0)) or 0)
- p.sp=(t.sp or 0)+.12*(T.championOfTheLight or 0)*p.intellect
+ p.rap=(t.rap or 0)+(hunter and (110+2*p.agility+aim+(has.trueshotAura and 90 or 0)) or 0)
+ p.sp=(t.sp or 0)+.12*(has.championOfTheLight or 0)*p.intellect
  p.holy=t.holy or 0
- local hit=(t.hr or 0)/10+(T.surefooted or T.precision or 0)+(b.race=="Dwarf" and 1 or 0)
+ local hit=(t.hr or 0)/10+(has.surefooted or has.precision or 0)+(b.race=="Dwarf" and 1 or 0)
  p.hit=hit+(t.hit or 0);p.spellHit=hit+(t.sh or 0);p.rangedHit=hit+(t.rhit or t.hit or 0)
- local cr=(t.cr or 0)/14+(T.lethalAttacks or 0)+2*(T.conviction or 0)+(b.race=="Human" and 1 or 0)
+ local cr=(t.cr or 0)/14+(has.lethalAttacks or 0)+2*(has.conviction or 0)+(b.race=="Human" and 1 or 0)
  p.agiCrit=p.agility*(hunter and .0189 or .0506)
  p.crit=cr+p.agiCrit+(hunter and 0 or .7)+(t.crit or 0)
  p.rangedCrit=p.crit-(t.crit or 0)+(t.rcrit or 0)
