@@ -33,7 +33,7 @@ function S.makeSeries(jobs,n,...)
 end
 function DeltaSimEngine.Prepare(p,...) local c=prepare(p,...);private[c]=p.fromPage;return c end
 function DeltaSimEngine.RunIteration(c)
- local me={}
+ local me={mine=private[c]}
  if private[c] then
   mine=mine+1
   assert(opened and not mockCombat,"the page is closed or the player fights")
@@ -43,6 +43,7 @@ function DeltaSimEngine.RunIteration(c)
  local r=run(c)
  -- Another fight started before this one ended: both drew from the same stream.
  assert(running==me,"two calculations share the random stream")
+ me.done=true
  return r
 end
 local open,close=F.open,F.close
@@ -115,6 +116,9 @@ local function sources(m)
   assert(b.tip:find("^"..b.name:gsub("%p","%%%0")))
  end
  assert(math.abs(sum-m.total)<1e-6 and shown==math.floor(m.total+.5),sum.." "..shown.." "..m.total)
+ -- "Autres" would hide a wrong share: each source keeps its part of the damage, whatever the length of the fights.
+ local all=0;for _,v in pairs(S.results.abilities) do all=all+v.dps end
+ for _,b in ipairs(m.bars) do if not b.others then assert(math.abs(b.value/m.total-S.results.abilities[b.key].dps/all)<1e-12,b.name) end end
 end
 sources(m)
 local count=0;for _,v in pairs(S.results.abilities) do if v.dps>0 then count=count+1 end end
@@ -197,12 +201,12 @@ GIVING_WAY='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F,A,P,L=S.fight,S.auto,S.planner,S.loot
 local function done() for _,t in ipairs(F.model().contexts) do if not t.value then return false end end return true end
--- Every number has to be measured again, and the worker of the page is inside a series.
+-- Every number has to be measured again, and the worker of the page is cut in the middle of a fight.
 local function again() S.newSeed();S.Draw() end
 local function inside()
  local before=mine
- for i=1,60000 do advance();if mine>before then break end end
- assert(mine>before,"the worker never started");frames(1);assert(not done())
+ for i=1,60000 do advance();if mine>before and running.mine and not running.done then break end end
+ assert(mine>before and running.mine and not running.done and not done(),"the worker never started")
 end
 local function stopped(n) local at=mine;frames(n or 200);assert(mine==at,"still running") end
 local function finish() mockDrain(400000);assert(done() and not F.lastError,F.lastError) end
