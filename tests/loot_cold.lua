@@ -14,4 +14,4 @@ mockEnd(61);mockStep()
 assert(not S.rollFrame:IsShown() and not advance())
 S.loot.recent={}
 GetActiveLootRollIDs=nil;C_Container=nil
-print("Loot popup without the main window, restoration after reload and single-slot item OK")
+echo("Loot popup without the main window, restoration after reload and single-slot item OK")

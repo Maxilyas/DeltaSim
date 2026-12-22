@@ -1,44 +1,43 @@
-[![DeltaSim · Ce butin augmente ton DPS ? Trois comparaisons simulées sur 2 000 combats.](docs/media/deltasim.gif)](docs/GUIDE.md)
+[![DeltaSim, l’addon qui dit si une pièce améliore ton personnage](docs/media/deltasim.gif)](docs/GUIDE.md)
 
 <p align="center">
-  <strong>0.23.1</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
+  <strong>0.24.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
 </p>
 
-**DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage. Survole un objet dans tes sacs, à la banque ou sur un butin.
+**DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage, où trouver mieux, et ce que donnerait n’importe quelle tenue. Voleur, Chasseur et Paladin, du niveau 1 au niveau 60.
 
-- **Du niveau 1 au niveau 59**, les écarts avec la pièce portée : arme, statistiques, armure, niveau requis. Et où trouver mieux.
-- **À la montée de niveau**, les pièces de tes sacs que tu peux enfin porter et qui dépassent les tiennes.
-- **Devant un donneur de quête**, les récompenses comparées côte à côte, ou une seule comparée à ta pièce.
-- **Au niveau 60**, le gain ou la perte de DPS simulé, avec sa marge d’erreur.
+- **Au survol d’un objet**, dans tes sacs, sur un butin ou une récompense de quête : mieux, moins bien ou trop proche. Au niveau 60, le gain de DPS et sa marge, calculés par de vrais combats simulés dans le jeu.
+- **À chaque niveau**, une petite carte : quoi mettre, quel talent placer, quoi apprendre, quel donjon est à ta portée.
+- **Sur la carte des objectifs**, les lieux du plus facile au plus dur, selon ce que tu as déjà vaincu. Et la meilleure tenue de tout le jeu pour ton personnage.
+- **Dans l’Atelier**, tout ce que tu veux essayer : pièces, enchantements, talents, potions, adversaire, lieu. Chaque choix montre ce qu’il rapporte avant le clic.
 
-Les deux pièces sont comparées avec l’enchantement porté, ou sans enchantement si la pièce équipée n’en a pas.
+DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta place.
 
 <details>
-<summary>Voir la progression, la fiche et la comparaison de butin</summary>
+<summary>Voir la fenêtre</summary>
 
-![Ce que tes sacs contiennent de mieux](docs/media/essentiel-personnage.jpg)
-![Un Voleur de niveau 27](docs/media/progression-personnage.jpg)
-![Où trouver mieux au niveau 27](docs/media/progression-pistes.jpg)
-![Comparer la main droite et la main gauche dans Sacs et butin](docs/media/sacs.png)
-![Fiche de simulation du personnage](docs/media/resume.png)
+![Ce que tes sacs contiennent de mieux](docs/media/equipement.jpg)
+![Où trouver mieux, du plus facile au plus dur](docs/media/objectifs.jpg)
+![L’Atelier : tout le jeu sur ton personnage d’essai](docs/media/atelier-pieces.jpg)
+![La carte d’un niveau](docs/media/carte-23.png)
 
-*Aperçus hors jeu avec une fiche et des icônes de démonstration.*
+*Aperçus hors jeu, avec un personnage et des icônes de démonstration.*
 
 </details>
 
 ### Premier essai
 
 1. Ferme WoW. Si tu utilisais RogueSim, déplace son dossier hors de `Interface/AddOns`.
-2. Décompresse **DeltaSim-0.23.1.zip** dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
-3. Connecte ton **Voleur**, **Chasseur** ou **Paladin**. Tape **`/dsim`** hors combat.
+2. Décompresse **DeltaSim-0.24.0.zip** dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+3. Connecte ton personnage et tape **`/dsim`** hors combat. Cinq étapes te font visiter.
 
 | Tu veux… | Commande |
 | --- | --- |
-| Comparer un objet, même absent de tes sacs | `/dsim butin` suivi du lien |
-| Chercher une tenue dans tes sacs et ta banque ouverte | `/dsim tenue` |
-| Savoir où trouver mieux | `/dsim up` |
-| Ouvrir les neuf onglets détaillés, puis revenir | `/dsim expert`, `/dsim essentiel` |
+| Savoir où trouver mieux | `/dsim objectifs` |
+| Essayer une pièce, un talent, une potion | `/dsim atelier` |
+| Chercher la meilleure tenue | `/dsim tenue` |
+| Comparer un objet que tu n’as pas | `/dsim butin` suivi du lien |
 
-Les essais laissent ton personnage intact. Tes réglages sont conservés d’une version à l’autre. Si la marge d’erreur recouvre zéro, affine le calcul avant de départager les pièces.
+Tes réglages sont conservés d’une version à l’autre.
 
-<sub>Modèles adaptés de <a href="https://github.com/wowsims/forever">WoWSims Forever</a> · <a href="docs/C3.md">Effets encore partiels</a> · <a href="ROADMAP.md">Journal</a></sub>
+<sub>Modèles adaptés de <a href="https://github.com/wowsims/forever">WoWSims Forever</a> · <a href="docs/MOTEUR.md">Moteur</a> · <a href="docs/C3.md">Effets encore partiels</a> · <a href="ROADMAP.md">Journal</a></sub>

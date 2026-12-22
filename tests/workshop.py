@@ -169,7 +169,8 @@ R.filter="easy";S.Draw();local few=#R.rows;assert(few>10 and few<all)
 for _,q in ipairs(R.rows) do local ok;for _,src in ipairs(I.where(q.id)) do if src[1]~=2 and src[1]<7 then ok=true end end;assert(ok,q.key) end
 R.filter="mine";S.Draw();for _,q in ipairs(R.rows) do assert(q.mine) end;assert(#R.rows>=1)
 R.filter="wish";S.Draw();assert(#R.rows==0 and seen("Rien ne correspond"))
-I.toggle(17068);S.Draw();assert(#R.rows==1 and R.rows[1].id==17068)
+-- A followed weapon in each hand it can go in.
+I.toggle(17068);S.Draw();assert(#R.rows==2 and R.rows[1].id==17068 and R.rows[2].id==17068 and R.rows[1].slot+R.rows[2].slot==33)
 R.filter="all";R.query="deathbringer";S.Draw();assert(#R.rows==1 and R.rows[1].id==17068);R.query="";settle()
 -- Emptying a place is a trial like another.
 W.change(function(z) local ok,err=M.equip(z,17,nil);if not ok then return err end end);settle()
@@ -544,6 +545,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 
 ALL=[numbers,trials,undo_is_instant,interruptions,aspects,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
-    names=[a for a in sys.argv[1:] if a in {f.__name__ for f in ALL}]
-    for f in ALL:
-        if not names or f.__name__ in names:f()
+    import parallel
+    names=[f.__name__ for f in ALL]
+    parallel.run("workshop",[(name,()) for name in [a for a in sys.argv[1:] if a in names] or names])
+    print("Workshop OK")

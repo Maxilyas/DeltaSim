@@ -75,4 +75,4 @@ assert(E.Prepare(M.build(x)).costs[11275]==budget-5)
 local grim=M.preset(8,true)
 local cost=E.Prepare(M.build(grim)).costs[1325758]
 assert(M.equip(grim,10,nil) and E.Prepare(M.build(grim)).costs[1325758]==cost+5)
-print("Set counts and thresholds, simultaneous gain/loss, Windfury, ability costs and conditional stats OK")
+echo("Set counts and thresholds, simultaneous gain/loss, Windfury, ability costs and conditional stats OK")

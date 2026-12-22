@@ -153,7 +153,7 @@ mockEvent("PLAYER_ENTERING_WORLD")
 SlashCmdList.DELTASIM("");for i=1,8 do advance() end
 E,G=DeltaSim.essential,DeltaSim.goals
 """)
-    g=vm.globals();s=g.DeltaSim
+    ui.bind(vm);s=ui.s
     painted=set()
     def picture(name):
         # One picture of each page to look at. The others only check that every text fits.
@@ -168,13 +168,13 @@ E,G=DeltaSim.essential,DeltaSim.goals
         for i in range(1,n+1):
             vm.execute("DeltaSim.essentialModel().items[%d].open();for i=1,40 do advance() end;if DeltaSim.wheel then DeltaSim.wheel(%d) end"%(i,-1 if i%2 else 1))
             picture("fenetre-%d-liste"%level)
-        for i in range(1,6):
+        for i in range(1,5):
             vm.execute("E.navigate(4);E.settings=%d"%i)
             picture("fenetre-%d-reglages-%d"%(level,i))
-        print("Level",level,": every piece of a long list, five settings pages, longest names, scrolling OK")
+        print("Level",level,": every piece of a long list, four settings pages, longest names, scrolling OK")
         return
     # The search goes on behind the pages: its first frames, then whatever it knows after a while.
-    vm.execute("mockDrain(3000);E.navigate(2);DeltaSim.Draw()")
+    vm.execute("for i=1,3000 do if not advance() then break end end;E.navigate(2);DeltaSim.Draw()")
     picture("fenetre-%d-recherche"%level)
     vm.execute("for i=1,%d do if not advance() then break end end"%(1500 if level==60 else 20000))
     assert vm.eval("#G.shown")>3

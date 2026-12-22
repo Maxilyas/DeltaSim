@@ -12,12 +12,13 @@ local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.
 -- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
 -- 4 settings, 5 the workshop (Workshop.lua).
 function E.enter(page,slot)
+ -- Whoever changes the page, the work of the one that is left stops with it.
+ if E.page==3 and page~=3 and S.fight then S.fight.close() end
+ if E.page==5 and page~=5 then S.workshop.leave() end
  E.page,E.slot,E.choice=page,slot,nil
 end
 function E.navigate(page)
  if page==E.page and not E.slot and not E.all then return end
- if E.page==3 and page~=3 and S.fight then S.fight.close() end
- if E.page==5 and page~=5 then S.workshop.leave() end
  S.planner.stop();S.message=nil
  E.enter(page);E.first,E.all,E.real=1,nil,nil
  if page==1 then L.scanBags()
@@ -29,8 +30,6 @@ end
 function E.pickSlot(slot,key)
  if E.page==5 and not key then S.workshop.pickSlot(slot);return end
  if E.page==1 and E.slot==slot and not key then E.enter(1);return end
- if E.page==3 and S.fight then S.fight.close() end
- if E.page==5 then S.workshop.leave() end
  S.message=nil
  E.enter(1,slot);E.choice=key
 end
@@ -366,8 +365,12 @@ local function equipment(v)
  end
  if weak then
   v.weak=weak.slot
-  local where=G.name(weak.place)
-  weak=T("home.weak",S.yours(weak.slot,S.live.gear[weak.slot]))..(weak.delta and T("home.weakGain",G.amount(weak),where) or T("home.weakPlace",where))
+  local where,id=G.name(weak.place),S.live.gear[weak.slot]
+  -- The place is told when there is room for its whole name.
+  local gain=weak.delta and G.amount(weak)
+  local short=id and T("home.weak",S.yours(weak.slot,id))..(gain and T("home.weakAmount",gain) or "") or T("home.weakEmpty",M.slotNames[weak.slot])
+  local full=short..T(gain and "home.weakFrom" or "home.weakWhere",where)
+  weak=(S.native.width(text.." "..full..".",13)<=700 and full or short).."."
  end
  v.sub=#text<56 and text.." "..(weak or T("page.gearHow")) or text;v.face=face
 end

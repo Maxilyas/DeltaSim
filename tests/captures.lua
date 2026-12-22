@@ -30,7 +30,7 @@ assert(not L.parse(raw).suffix and not L.parse(mockItem(10108,849,12737)).suffix
 mockBags[0]={power,agi,red}
 mockEvent("ADDON_LOADED","DeltaSim")
 local d=DeltaSimDB
-d.duration,d.durationVariation=45,0
+d.duration,d.durationVariation,d.detailed=45,0,true
 d.talentString=DeltaSimPresets[3].code
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 assert(S.live.gear[15]==8259 and S.live.ench[15]==849 and not S.live.pendingLinks)
@@ -86,13 +86,13 @@ local function shoulder(mob)
 end
 shoulder(nil)
 shoulder(3)
-L.pick=L.bags[1]
+L.open(1);L.pick=L.bags[1]
 L.tryOn(L.pick.result.best);mockFinish()
 assert(S.sheet.gear[15]==10108 and S.sheet.suffix[15]==12733 and S.sheet.ench[15]==849)
 assert(S.live.gear[15]==8259)
 local preview
 for _,region in ipairs(S.layout()) do
- if region.slot==15 and region.item==10108 then preview=region.previewLink end
+ if region.slot==15 and region.item==10108 and region.previewLink then preview=region.previewLink end
 end
 local _,previewEnchant,previewSuffix=C.LinkParts(preview)
 assert(previewEnchant==849 and previewSuffix==12733)
@@ -109,4 +109,4 @@ cloakLink=power
 mockEvent("ITEM_DATA_LOAD_RESULT",10108,true);mockDrain()
 assert(S.live.suffix[15]==12733 and not S.live.pendingLinks and L.bags[1].result.best.delta==0)
 assert(not S.lastDrawError and not S.auto.lastError and not S.auto.lastTipError)
-print("Forever 10108/8259 with Agility +3 and 12082/8250 with and without Dragonkin AP OK")
+echo("Forever 10108/8259 with Agility +3 and 12082/8250 with and without Dragonkin AP OK")

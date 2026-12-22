@@ -174,7 +174,7 @@ function K.click(button)
   return
  end
  if (not S.live or S.stale) and not S.read() then return end
- S.display.opening();S.essential.navigate(2);S.open()
+ S.display.opening();S.essential.navigate(2);S.open();S.total()
 end
 local frame=CreateFrame("Frame")
 for _,event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","BAG_UPDATE_DELAYED","PLAYER_EQUIPMENT_CHANGED"}) do

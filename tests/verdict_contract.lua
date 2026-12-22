@@ -1,4 +1,4 @@
--- The verdict contract on the examples, on live comparisons and through the Essentiel view.
+-- The verdict contract on the examples, on live comparisons and through the main window.
 -- Run by tests/display.py after a Rogue login, with `examples` loaded from verdict_examples.lua.
 local S,M=DeltaSim,DeltaSimProfiles
 local V,I,L=S.verdict,S.insights,S.loot
@@ -113,7 +113,7 @@ for _,x in ipairs(examples) do
    end
   end
   if row.partial then assert(row.status=="partial" and #row.warnings>0,x.name) end
-  -- Same rule as the expert tab, row by row.
+  -- Same rule as Insights, row by row.
   local source=x.plan and x.plan.rows and x.plan.rows[j]
   if source and source.delta and x.env.method=="simulation" then
    local _,kind=I.summary(x.plan,source)
@@ -196,7 +196,7 @@ assert(now==globals,"the contract wrote a global")
 
 -- Live comparisons: the numbers are those of the plan and the status that of Insights.
 DeltaSimDB.iterations=60
-SlashCmdList.DELTASIM("expert");mockDrain(60000)
+SlashCmdList.DELTASIM("");mockDrain(60000)
 local env=V.env()
 assert(env.method=="simulation" and env.unit=="DPS" and env.context and not env.unavailable)
 local compared=0

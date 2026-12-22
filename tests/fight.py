@@ -16,7 +16,8 @@ function page(ui)
  N.window(ui,16,16,816,640,m.title,m.sub)
  F.draw(ui,34,84,780,508,m)
 end
-if S.essentialModel then S.essentialView=function(ui) page(ui) end end
+local whole=S.essentialView
+S.essentialView=function(ui,v) if S.essential.page==5 then return whole(ui,v) end page(ui) end
 function model() S.Draw();assert(not S.lastDrawError and not F.lastError,S.lastDrawError or F.lastError);return F.model() end
 function tile(key) for _,t in ipairs(F.model().contexts) do if t.key==key then return t end end end
 function frames(n) for i=1,n do advance() end end
@@ -255,10 +256,12 @@ S.newSeed();S.seed=4242;S.changed();S.Draw()
 local waited=0
 while not A.idle() do advance();waited=waited+1;assert(waited<400000) end
 assert(waited>5);finish();assert(compared()==bags)
--- A hovered item, a comparison and the upgrade analysis.
+-- A hovered item, a comparison, the best outfit of the bags and the lists of the workshop.
 again();inside();GameTooltip:hover(mockItem(19120));frames(3);GameTooltip:Hide();finish()
 again();inside();L.bags[1].result=nil;L.calculate(L.bags[1],60);finish();assert(L.bags[1].result.n>=60)
-again();inside();P.open(1);assert(P.running);frames(40);P.stop();S.essential.navigate(1);S.Draw();finish()
+local E,W=S.essential,S.workshop
+again();inside();E.lab("sets");W.rooms.sets.view="best";P.run();assert(P.running);S.Draw();frames(40);assert(P.running);E.navigate(3);assert(not P.running);S.Draw();finish()
+again();inside();E.lab("pieces");S.Draw();stopped(40);assert(S.bench.awake);E.navigate(3);S.Draw();finish()
 -- Any mix of all these, in an order that no list would give.
 local random=12345
 local function dice(n) random=(random*1103515245+12345)%2147483648;return math.floor(random/65536)%n+1 end
@@ -272,6 +275,7 @@ local acts={
  function() mockEvent("BAG_UPDATE_DELAYED") end,
  function() S.makeSeries({S.profile()},1)(1e9) end,
  function() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");frames(dice(4));mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");S.open() end,
+ function() if dice(2)==1 then E.lab(W.order[dice(#W.order)]) else E.navigate(3) end;S.Draw() end,
 }
 for i=1,260 do
  local act=dice(#acts)
@@ -279,7 +283,7 @@ for i=1,260 do
  if act~=11 or not S.busy and not P.running and A.idle() then acts[act]() end
  frames(dice(6));assert(not S.lastDrawError and not F.lastError,F.lastError)
 end
-F.open();S.Draw();mockDrain(400000);S.Draw();finish()
+E.navigate(3);F.open();S.Draw();mockDrain(400000);S.Draw();finish()
 return mine
 '''
 def giving_way():
@@ -290,18 +294,17 @@ def giving_way():
 GAINS='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F=S.fight
-F.open();mockDrain(400000)
-local m=model()
-assert(#m.weights.rows==0 and m.weights.label=="Calculer" and not m.weights.old and m.weights.tip:find("60 combats",1,true))
--- Asked from the page: the expert tab, its chart and the chat stay as they are.
-local tab,chart,said,value=S.tab,S.chart,#printed,S.results.dps
-S.listPage=3
-press("Calculer");assert(S.busy and S.weighing)
-frames(3);m=model()
-assert(m.weights.busy and m.weights.label=="Arrêter" and m.contexts[3].value==value and not m.contexts[3].busy)
-press("Arrêter");assert(not S.busy and not S.weighing and not S.weights and model().weights.label=="Calculer")
-press("Calculer");mockDrain(400000)
-assert(S.tab==tab and S.chart==chart and S.listPage==3 and #printed==said and S.results.dps==value and #S.weights==6)
+-- Once every fight of the page has its number, the weights come by themselves. A player who stops them is obeyed.
+F.open();S.Draw()
+local waited=0;while not S.weighing do advance();waited=waited+1;assert(waited<400000) end
+for _,t in ipairs(F.model().contexts) do assert(t.value,t.label) end
+local said,value,page=#printed,S.results.dps,S.essential.page
+frames(3);local m=model()
+assert(S.busy and m.weights.busy and m.weights.label=="Arrêter" and m.contexts[3].value==value and not m.contexts[3].busy)
+press("Arrêter");assert(not S.busy and not S.weighing and not S.weights);S.Draw();mockDrain(400000);assert(not S.weights)
+m=model();assert(#m.weights.rows==0 and m.weights.label=="Calculer" and not m.weights.old and m.weights.tip:find("60 combats",1,true))
+press("Calculer");assert(S.busy and S.weighing);mockDrain(400000)
+assert(S.essential.page==page and #printed==said and S.results.dps==value and #S.weights==6)
 m=model()
 local rows=m.weights.rows
 assert(#rows==4 and not m.weights.label)
@@ -316,7 +319,7 @@ for j,row in ipairs(rows) do
  if row.state=="unsure" or row.state=="zero" then assert(not signed and not row.text:find("%d")) end
  assert(row.tip:find("60 combats simulés",1,true) and row.name:find("^10? "),row.name)
 end
--- Each line is the weight of the expert tab for the amount it names.
+-- Each line is the measured weight for the amount it names.
 for _,row in ipairs(rows) do
  local same=false
  for _,w in ipairs(S.weights) do if math.abs(row.value-w.value*(w.unit=="%" and 1 or 10))<1e-9 then same=true end end
@@ -336,13 +339,15 @@ assert(#rows==3 and rows[1].text=="< 0,1" and rows[2].text=="aucun effet" and ro
 STALE='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F=S.fight
-F.open();mockDrain(400000);press("Calculer");mockDrain(400000)
+F.open();S.Draw();mockDrain(400000);assert(S.weights)
 local kept=serialize(model().weights.rows)
 -- Another fight or another sheet: the measure belongs to the old one, and says so.
-press("Donjon");mockDrain(400000)
-local m=model()
+press("Donjon")
+local m=F.model()
+if S.busy then S.stop();m=F.model() end
 assert(#m.weights.rows==0 and m.weights.old and m.weights.label=="Recalculer" and m.weights.text:find("a changé",1,true))
-press("Raid");mockDrain(400000);assert(serialize(model().weights.rows)==kept)
+S.simulate(false,true,true);mockDrain(400000);local other=serialize(model().weights.rows);assert(#model().weights.rows==4 and other~=kept)
+local calls=engineCalls;press("Raid");mockDrain(400000);assert(serialize(model().weights.rows)==kept and engineCalls-calls<=60,"measured again: "..engineCalls-calls)
 M.toggleBuff(S.sheet,"battleShout");S.changed();assert(F.model().weights.old)
 M.toggleBuff(S.sheet,"battleShout");S.changed();assert(serialize(F.model().weights.rows)==kept)
 S.Draw();mockDrain(400000)
@@ -352,10 +357,6 @@ S.newSeed();F.close();S.Draw();assert(not S.results and seen("à calculer"))
 F.model().weights.run();frames(2);m=model()
 assert(S.weighing and m.empty.busy and m.empty.text:find("mesure en cours",1,true) and seen("en attente") and not seen("à calculer"))
 mockDrain(400000);m=model();assert(S.results and m.total==S.results.dps and #m.weights.rows==4)
--- The expert way keeps its habits.
-local said=#printed
-S.display.set("expert");S.simulate(true);mockDrain(400000)
-assert(S.tab==2 and S.chart==2 and #printed>said and printed[#printed]:find("Poids calculés",1,true))
 '''
 def gains():
     vm=session("ROGUE")
@@ -399,9 +400,9 @@ assert(note("solo")=="En solo, prends le chiffre comme un ordre d’idée : le c
 S.sheet.buffs={};assert(note("solo"):find("immobile. Les affaiblissements de raid comptent aussi.",1,true))
 for _,k in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do DeltaSimDB.target[k]=nil end
 assert(note("solo"):find("monstre immobile.$"))
--- The four rules lead to their expert tabs, and the way back leads here.
-for _,q in ipairs({{"Cible",5},{"Améliorations",4},{"Talents",3},{"Fiches sauvées",6}}) do
- S.display.leave();S.Draw();press(q[1]);assert(S.tab==q[2] and S.display.visiting() and seen("Préparation"),q[1])
+-- The four rules lead to their rooms of the workshop.
+for _,room in ipairs({"target","prep","talents","sets"}) do
+ S.essential.navigate(3);S.Draw();press(S.texts["room."..room]);assert(S.essential.page==5 and S.workshop.room==room and not S.lastDrawError,room)
 end
 '''
 def states():
@@ -418,22 +419,15 @@ longest=nil
 for id,b in pairs(DeltaSimSources.bosses) do local old=longest and DeltaSimSources.bosses[longest][1] or "";if #b[1]>#old or #b[1]==#old and b[1]<old then longest=id end end
 %s;S.encounter.normalize(d);S.changed();assert(#S.fight.model().note>40)"""%change)
         picture(vm)
-    # Names of the client first, the same in the expert tab, and the longest ones stay in place.
+    # Names of the client first, and the longest ones stay in place.
     vm=session("HUNTER")
     vm.execute('''
 C_Spell={GetSpellName=function(id) return ({[75]="Tir du client",[20904]="Visée du client",[19434]="Visée du client"})[id] end}
 local S=DeltaSim
-S.chart=1;S.results=S.results
 local names={}
 for _,b in ipairs(model().bars) do names[b.name]=b end
 assert(names["Tir du client"] and names["Visée du client (rang 1)"] and names["Attaques du familier"],"names")
 assert(names["Tir du client"].spell==75 and names["Tir du client"].native:find("Par combat",1,true) and not names["Tir du client"].native:find("Tir du client",1,true))
-S.display.advanced(2);S.Draw()
-local expert=0
-for _,c in ipairs(S.layout()) do if c.k=="label" and names[c.text] and c.x==484 then expert=expert+1 end end
-local own=0;for _,b in pairs(names) do if not b.others then own=own+1 end end
-assert(expert==own,expert.." names out of "..own)
-S.display.leave()
 C_Spell={GetSpellName=function(id) return "Attaque extraordinairement longue "..id end}
 ''')
     picture(vm)
@@ -479,7 +473,7 @@ local best=0;for k,w in pairs(S.ep.profile().weights) do best=math.max(best,w*(S
 assert(m.weights.rows[1].value==best)
 local name=m.contexts[2].label
 press(name);assert(S.ep.profile().name==name and model().contexts[2].on and model().contexts[2].value==S.profile().score)
-press("Voir tous les poids");assert(S.tab==2 and S.display.visiting());S.display.leave();S.Draw()
+press(S.texts["room.pieces"]);assert(S.essential.page==5 and S.workshop.room=="pieces");S.essential.navigate(3);S.Draw()
 ''')
     picture(vm)
     text=text_of(vm)
@@ -503,10 +497,10 @@ press("Donjon");assert(S.context.current().key=="dungeon" and not S.busy)
     picture(vm)
     vm.execute('''
 local S,M=DeltaSim,DeltaSimProfiles
-press("Choisir mes talents");assert(S.tab==3 and S.display.visiting());S.display.leave()
+press("Choisir mes talents");assert(S.essential.page==5 and S.workshop.room=="talents");S.essential.navigate(3)
 S.sheet.talents=M.copy(S.live.talents);S.sheet.needsTalents=nil
 local gear=S.sheet.gear[16];S.sheet.gear[16]=nil;S.changed();S.Draw()
-assert(model().blocked.text[1]:find("main droite",1,true));press("Corriger ma fiche");assert(S.tab==1 and S.display.visiting());S.display.leave()
+assert(model().blocked.text[1]:find("main droite",1,true));press("Corriger ma fiche");assert(S.essential.page==5 and S.workshop.room=="pieces");S.essential.navigate(3)
 S.sheet.gear[16]=gear;S.changed();S.Draw();mockDrain(400000)
 for _,t in ipairs(model().contexts) do assert(t.value,t.label) end
 ''')

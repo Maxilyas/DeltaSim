@@ -174,8 +174,10 @@ local function compare(ui,X0,Y,w,h)
  R.shown=shown
  -- The outfit on trial has one number on the whole page: the one of the bar below.
  local r=S.results
+ -- So has the same outfit kept under a name.
+ local function tried(o) for _,part in ipairs({"gear","ench","suffix","talents"}) do if not S.same(o[part] or {},S.sheet[part] or {}) then return false end end return true end
  for _,row in ipairs(shown) do
-  if row.trial and r and r.gain and not r.preview then row.value={delta=r.gain,margin=r.gainMargin,n=r.iterations} end
+  if r and r.gain and not r.preview and not row.worn and (row.trial or tried(row.outfit)) then row.value={delta=r.gain,margin=r.gainMargin,n=r.iterations} end
  end
  local left=w-336
  F.input(ui,X0,Y,left-268,30,"setname",R.name or "",function(text) R.name=text end,function(text) R.name=text end,T("sets.name"))

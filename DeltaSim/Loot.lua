@@ -332,7 +332,7 @@ function L.open(source,link,entry)
  end
  if not entry and not link and source==2 then entry=L.active and L.active.item or L.recent[1] end
  if entry then L.select(entry) end
- S.open()
+ S.open();S.total()
 end
 function L.tryOn(row)
  local v=L.pick

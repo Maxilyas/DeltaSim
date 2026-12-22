@@ -8,7 +8,7 @@ local earlier=M.preset(4,true)
 local key=UnitGUID("player")
 local state={talentString=DeltaSimPresets[3].code,project=M.copy(old),saved={earlier},current={buffs={},stones={},consumes={}},shared=false}
 DeltaSimDB.characters[key]=state
-S.snapshot=nil;S.previous=nil
+S.snapshot=nil;S.past={}
 assert(S.read())
 local active=state.sheet
 assert(S.sheet==active and not state.project and #state.saved==2)
@@ -43,5 +43,5 @@ assert(S.live.gear[16]~=19019 and S.sheet.gear[16]==1728)
 assert(M.equip(S.sheet,17,nil));assert(not S.sheet.poisons.oh and not S.sheet.stones[17])
 assert(M.equip(S.sheet,17,S.live.gear[17]));assert(S.sheet.poisons.oh and S.sheet.stones[17])
 S.restore();assert(S.sheet.gear[16]==S.live.gear[16])
-print("Single sheet, migration from 0.4, raid defaults, real equipment changes, undo and reset OK")
+echo("Single sheet, migration from 0.4, raid defaults, real equipment changes, undo and reset OK")
 

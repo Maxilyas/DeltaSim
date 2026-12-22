@@ -22,7 +22,7 @@ local function digits(n) return (tostring(math.floor(n+.5)):reverse():gsub("(%d%
 local function name(v) return v and (v.name or S.names.of(v.id)) or T("roll.empty") end
 local function quality(ui,v) return ui.qcolor[v.quality or (db.items[v.id] or {}).q] or dim end
 -- "+38" from ten up, "+4,5" below: a tenth of a DPS never decides anything beyond that.
-local function short(delta) return comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
+local function short(delta) return math.abs(delta)<.05 and "=" or comma(fmt(math.abs(delta)<9.95 and "%+.1f" or "%+.0f",delta)) end
 local function room(margin) return comma(fmt(margin<9.95 and "%.1f" or "%.0f",math.max(.1,margin))) end
 local function amount(r) if r.delta and r.unit then return short(r.delta) end end
 local function shade(cell) return cell.tone=="gain" and tone.up or cell.tone=="loss" and tone.down or ink end
@@ -74,7 +74,7 @@ local function sheet(ui,v,X,Y)
    badge.product=e.product;badge.k="mini"
   end
   if data.changed and data.id then F.stretch(ui,"skin6","plate",x+1,y+30,42,13);F.text(ui,x+1,y+29,42,14,T("sheet.tried"),"9FD8FF",10,"CENTER") end
-  if mark.weak and not data.changed then F.stretch(ui,"skin6","plate",x-3,y+30,50,13);F.text(ui,x-3,y+29,50,14,T("sheet.weak"),tone.same,10,"CENTER") end
+  if mark.weak and not data.changed then F.stretch(ui,"skin6","plate",x-3,y+30,50,13);F.text(ui,x-3,y+29,50,14,T(data.id and "sheet.weak" or "sheet.weakEmpty"),tone.same,10,"CENTER") end
   if mark.dim then F.stretch(ui,"skin6","gloss",x,y,44,44,"0A0908",.66) end
   if mark.selected or mark.lit then F.stretch(ui,"skin6","select",x-8,y-8,60,60,nil,not mark.selected and v.many and .38 or nil) end
   if mark.mark then F.mark(ui,mark.mark,x+41,y+3,20) end
@@ -323,7 +323,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
-   F.text(ui,X+18,y+50,WI-66,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)
+   F.text(ui,X+18,y+50,WI-66,22,r.margin and (math.abs(r.delta)<.05 and r.margin<.05 and T("items.nogap",r.samples or 0) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0)) or T("roll.gaugeScore"),dim,13)
    F.help(ui,X+WI-38,y+51,19,V.origin(r))
    for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
     if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
@@ -684,9 +684,13 @@ local function settings(ui,v,X,Y)
  end
  local x,w=X+206,WIDE-224
  F.text(ui,x,Y+66,w,30,set.title,gold,18)
+ -- Six rows still end above the bar.
+ local pitch=math.min(94,math.floor(474/math.max(1,#set.rows)))
+ local up=pitch<94 and 5 or 0
  for k,row in ipairs(set.rows) do
-  local y=Y+102+(k-1)*94
-  F.well(ui,x,y,w,86)
+  local y=Y+102+(k-1)*pitch
+  F.well(ui,x,y,w,pitch-8+up/2)
+  y=y-up
   local n=row.options and #row.options or 0
   local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
   local taken=row.kind=="switch" and 96 or n*(width+6)+20

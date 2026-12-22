@@ -1,70 +1,61 @@
--- Exercise the button frames currently shown, not another call to layout().
-local S=DeltaSim
-local function find(kind,x,y)
- for _,f in ipairs(mockFrames) do
-  if f.shown and f.kind==kind and f.x==x and f.y==y then return f end
- end
+-- A character without any help: nothing comes back by itself, every page draws, and a page that breaks
+-- leaves its tabs. The clicks go through the button frames on screen, not through another layout.
+local S,M=DeltaSim,DeltaSimProfiles
+local W,E,T=S.workshop,S.essential,S.texts
+local R=W.rooms.pieces
+local function find(tip)
+ for _,f in ipairs(mockFrames) do if f.shown and f.kind=="Button" and f.action and f.tip and f.tip:sub(1,#tip)==tip then return f end end
 end
-local function click(x,y,expectFailure)
- local f=assert(find("Button",x,y),"Missing button at "..x..","..y)
+local function click(tip,broken)
+ local f=assert(find(tip),"no button on screen: "..tip)
  f.scripts.OnClick(f,"LeftButton")
  assert(not S.drawing and S.frame:IsShown())
- if not expectFailure then assert(not S.lastDrawError,S.lastDrawError) end
+ if not broken then assert(not S.lastDrawError,S.lastDrawError) end
 end
-local function checkSheet()
- assert(S.tab==1 and not S.editSlot and not S.drawing and not S.lastDrawError,S.lastDrawError)
- assert(not find("Button",234,111) and not find("EditBox",642,195))
- assert(find("Button",869,441))
+-- Everything drawn is usable: sizes and colours are real numbers, inside the window.
+local function sound()
+ local w,h=S.extent()
  for _,cmd in ipairs(S.layout()) do
-  assert(type(cmd.w)=="number" and type(cmd.h)=="number")
-  assert(cmd.w>0 and cmd.h>0 and cmd.w+cmd.x<=1032 and cmd.h+cmd.y<=694)
-  if cmd.k=="fill" or cmd.k=="edge" or cmd.k=="badge" then
-   assert(type(cmd.color)=="string" and #cmd.color==6 and tonumber(cmd.color,16))
-  end
+  assert(cmd.w>0 and cmd.h>0 and cmd.x>=0 and cmd.y>=0 and cmd.x+cmd.w<=w+.01 and cmd.y+cmd.h<=h+.01,cmd.k)
+  if cmd.k=="fill" or cmd.k=="edge" or cmd.k=="badge" then assert(#cmd.color==6 and tonumber(cmd.color,16)) end
  end
 end
-local function empty()
- for _,k in ipairs({"buffs","consumes","poisons","stones"}) do assert(not next(S.sheet[k]),k) end
-end
--- Remove everything during an ongoing calculation. Both ways back must
--- keep the raid settings empty and retire all controls from Preparation.
-S.newSeed();S.simulate(false,true)
-for j=1,2 do
- click(351,60);assert(S.tab==4 and find("EditBox",642,195))
- click(234,111);empty();assert(not S.busy)
- if j==1 then click(22,60) else click(559,646) end
- checkSheet();empty()
- click(750,646)
- while advance() do end
+local function empty() for _,k in ipairs({"buffs","consumes","poisons","stones"}) do assert(not next(S.sheet[k]),k) end end
+DeltaSimDB.iterations=60;DeltaSimDB.duration=15;DeltaSimDB.durationVariation=0;S.changed()
+-- Taken off in the middle of a calculation, by both ways out of the room.
+for j,way in ipairs({T["tab.gear"],T["room.piecesTip"]}) do
+ E.lab("prep");S.Draw();S.newSeed();S.simulate(false,true);advance();assert(S.busy)
+ click(T["prep.noneTip"]);empty()
+ click(way);sound();empty()
+ assert(not find(T["prep.noneTip"]) and not find(T["prep.raidTip"]),"a control of the last room stayed on screen")
+ mockDrain(60000);empty()
  assert(S.results and S.results.dps>0 and not S.lastDrawError)
- click(869,441);click(22,111);click(22,60)
- checkSheet();assert(S.sheet.poisons.mh and S.sheet.stones[17])
+ local bare=S.results.dps
+ E.lab("prep");S.Draw();click(T["prep.raidTip"]);mockDrain(60000)
+ assert(S.sheet.poisons.mh and S.sheet.stones[17] and next(S.sheet.buffs) and S.results.dps>bare)
 end
-local M=DeltaSimProfiles
+-- Every combination of poisons and stones on the two weapons.
 local base=M.copy(S.sheet)
 for mask=0,15 do
  local z=M.copy(base)
  for bit,pair in ipairs({{"poisons","mh"},{"poisons","oh"},{"stones",16},{"stones",17}}) do
   if math.floor(mask/2^(bit-1))%2==0 then z[pair[1]][pair[2]]=nil end
  end
- S.replace(z);S.Draw();checkSheet()
- click(351,60);click(22,60);checkSheet()
+ S.replace(z)
+ for _,view in ipairs({{"prep"},{"pieces",16,"poison"},{"pieces",17,"stone"}}) do
+  W.enter(view[1]);if view[2] then R.pick(view[2],view[3]) end
+  S.Draw();sound()
+ end
+ E.navigate(1);S.Draw();sound();E.lab("prep")
 end
--- Interrupt a render halfway through. A fresh header must still permit clicks.
-click(351,60)
-local texture=assert(find("Texture",22,153))
-local method=texture.SetColorTexture
-texture.SetColorTexture=function(self,...)
- self.SetColorTexture=method
- error("expected test interruption")
-end
-local output=print
-local logged
-print=function(t) logged=t end
-click(22,60,true)
-print=output
-assert(S.lastDrawError and logged and logged:find("expected test interruption",1,true))
-assert(not find("Button",234,111) and not find("EditBox",642,195))
-click(351,60);click(22,60);checkSheet()
-print("Empty preparation, both return buttons, 16 weapon coating combinations and redraw recovery OK")
-
+-- A page interrupted halfway: the tabs are drawn again, nothing of the page stays, and a click repairs it.
+E.navigate(1);S.Draw()
+local texture;for _,f in ipairs(mockFrames) do if f.kind=="Texture" and f.shown and f.SetTexCoord then texture=f;break end end
+local method=texture.SetTexCoord
+texture.SetTexCoord=function(self,...) self.SetTexCoord=method;error("expected test interruption") end
+click(T["tab.work"],true)
+assert(S.lastDrawError and printed[#printed]:find("expected test interruption",1,true))
+assert(find(T["tab.gear"]) and find(T["tab.fight"]) and find(T["tab.settings"]) and not find(T["prep.raidTip"]) and not find(T["room.setsTip"]))
+click(T["tab.gear"]);sound();assert(E.page==1)
+click(T["tab.work"]);sound();assert(E.page==5 and find(T["room.setsTip"]))
+echo("Empty preparation, both ways out, 16 weapon coatings on every view, redraw after a broken page OK")

@@ -256,7 +256,7 @@ Le modèle Maîtrise des bêtes pré-raid combat 180 secondes avec les buffs de 
 | --- | ---: | ---: | ---: | ---: |
 {pet_rows}
 
-Le client Lua simulé contrôle aussi la reprise des sauvegardes EP, les changements de mode, l’import des talents, les neuf onglets, les comparaisons de profils, les sacs, les infobulles et les favoris. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
+Le client Lua simulé contrôle aussi la reprise des sauvegardes en points, l’import des talents, les cinq pages et les cinq salles de l’Atelier, les tenues gardées, les sacs, les infobulles et les pièces suivies. Les tests EP vérifient séparément les poids fixes et les règles d’équipement.
 
 ## Comparaisons de DPS du Voleur
 
@@ -439,16 +439,9 @@ with ZipFile(out,'w') as archive:
         info.compress_type=ZIP_DEFLATED
         info.external_attr=0o100644<<16
         archive.writestr(info,path.read_bytes())
-# The offline renderer draws with Segoe UI; without it the layouts are still checked, not drawn.
-render=['--render'] if Path('C:/Windows/Fonts/segoeui.ttf').exists() else []
-# Separate processes on the same archive. Two at a time: the largest already use every core.
-from concurrent.futures import ThreadPoolExecutor
-def verify(job):
-    name,*options=job
-    return subprocess.run([sys.executable,'tests/'+name+'.py','--zip',str(out),*options]).returncode
-jobs=[('ui','--audit',*render)]+[(name,) for name in ('scenarios','display','progression','quests','reminders','use_order','rolls','ingame','forge','hunter_melee','hunter_pets','paladin_vindicte','biomes')]
-with ThreadPoolExecutor(2) as pool:
-    failed=[job[0] for job,code in zip(jobs,pool.map(verify,jobs)) if code]
+# The same files as in the game: every suite reads the archive, not the working tree.
+import suites
+failed=suites.run(out)
 if failed:sys.exit('Failed on the archive: '+', '.join(failed))
 subprocess.run([sys.executable,'tools/status.py'],check=True,stdout=subprocess.DEVNULL)
 print(out,out.stat().st_size,hashlib.sha256(out.read_bytes()).hexdigest())
