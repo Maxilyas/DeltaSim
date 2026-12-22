@@ -23,6 +23,8 @@ local function stopItem(item)
 end
 function L.invalidate()
  if S.planner then S.planner.invalidate() end
+ -- The goals read their conditions again on the next frame.
+ if S.goals then S.goals.checked=nil end
  if S.auto and S.auto.keep() then return end
  if S.auto then S.auto.reset() end
  for _,list in ipairs({L.bags,L.bank,L.recent}) do for _,v in ipairs(list) do v.result=nil end end

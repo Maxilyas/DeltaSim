@@ -232,7 +232,8 @@ login();SlashCmdList.DELTASIM("");while S.busy do advance() end
 S.context.apply("solo");S.Draw();search()
 local calls,best=engineCalls,G.recommended
 -- Another kind of fight and back: nothing to compute again. A few frames of it are enough.
-S.context.apply("dungeon");S.Draw();search(function() return G.collected and engineCalls>calls+200 end);assert(engineCalls>calls)
+local sign=G.sign
+S.context.apply("dungeon");S.Draw();search(function() return G.sign~=sign and G.collected and engineCalls>calls+200 end);assert(engineCalls>calls)
 calls=engineCalls;S.context.apply("solo");S.Draw();search();assert(engineCalls==calls and G.recommended==best,engineCalls-calls)
 ''')
     print("Memory: another kind of fight and back without a new one OK")

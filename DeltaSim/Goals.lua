@@ -435,7 +435,8 @@ local function todo(work)
    if n then return p.best,n,p.best.item.slots end
   end
   if near then
-   if not G.ready then G.ready=true;choose() end
+   -- A leader that lost its lead can change the advice: read it again each time.
+   G.ready=true;choose()
    local p=G.recommended and G.place(G.recommended)
    for _,row in ipairs(p and p.pieces or {}) do
     local n=firmer(row.value)
@@ -597,19 +598,20 @@ local function launch()
  if G.blocked then G.places,G.rows,G.shown,G.recommended,G.quiet={},{},{},nil,true end
 end
 local function rest() G.awake=nil;worker:SetScript("OnUpdate",nil) end
-function G.stop() G.running,G.holding,G.yielded=nil,nil,nil;rest() end
 -- A calculation asked by the player takes the engine: the series in progress is thrown away and
 -- the search goes on afterwards from what is finished.
 function G.preempt() G.running,G.holding,G.yielded=nil,nil,nil end
+function G.stop() G.preempt();rest() end
 local function tick()
  if not wanted() then G.stop();return end
  -- A series in progress goes to its end. Between two, everything else comes first.
  if S.busy or S.planner.running or not G.holding and not (G.running and G.yielded) and not S.auto.idle() then return end
  if G.yielded and S.auto.focused() then return end
- -- Reading every condition costs more than a frame should spend: twice a second is enough.
- if not G.holding and (not G.sign or clock()-(G.checked or 0)>=500) then
+ -- Reading every condition costs more than a frame should spend: twice a second is enough, and at
+ -- once when the sheet or the fight just changed, even in the middle of a series.
+ if not G.checked or not G.holding and clock()-G.checked>=500 then
   G.checked=clock()
-  if not S.same(G.sign,signature()) then G.running=nil;launch() end
+  if not S.same(G.sign,signature()) then G.preempt();launch() end
  end
  if G.quiet then rest();redraw(true);return end
  local work=G.work
