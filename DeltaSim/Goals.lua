@@ -246,7 +246,8 @@ local function doubtful(v) return v.n<200 and v.delta<=v.margin and v.delta>.6*v
 -- A number that more fights will still move.
 local function open(v) return not v.facts and v.margin~=nil and (v.old or v.n<G.firm or doubtful(v)) end
 G.clear,G.rough=clear,open
-local function weight(v) return v.facts and v.gap+(v.slot==16 and 100 or 0)-(v.later and 1000 or 0) or v.delta end
+-- near is a small push, below level 60, for the quest of the journal and for the zone the player is in.
+local function weight(v) return v.facts and v.gap+(v.near or 0)+(v.slot==16 and 100 or 0)-(v.later and 1000 or 0) or v.delta end
 local function best(row)
  row.value=nil
  for _,slot in ipairs(row.item.slots) do
@@ -646,13 +647,16 @@ local function prepare(work)
   -- The off hand needs proof of Dual Wield: the client says so, or a weapon is already there.
   local off=db.items[work.base.gear[17]]
   local two=F.dual() or off and off.low and true or false
+  local here=G.sign and G.sign.zone
   for _,row in ipairs(rows) do
    local i,reach=row.item.info,W.reach(row.item.id)
+   local src=row.where.quests
+   local near=src and (G.accepted(src[5]) and 6 or here and src[2]==here and 3) or nil
    for _,slot in ipairs(row.item.slots) do
     local gap=i.ilvl-((db.items[work.base.gear[slot]] or {}).ilvl or 0)
     if (slot~=17 or two or not i.low) and gap>0 then
      local r=F.row(work.base,before,row.item,slot)
-     if not r.error and W.useful(r,slot) then row.values[slot]={slot=slot,facts=r,gap=gap,reach=reach,later=reach>S.live.level} end
+     if not r.error and W.useful(r,slot) then row.values[slot]={slot=slot,facts=r,gap=gap,reach=reach,later=reach>S.live.level,near=near} end
     end
     pause(true)
    end
@@ -709,7 +713,10 @@ end
 local function signature()
  local bags=0
  for id in pairs(G.owned()) do bags=bags+id*7919%104729 end
- return {context=S.auto.inputs(),bags=bags,phase=P.defaultPhase(),dual=F.dual(),quests=G.quests}
+ -- Below level 60 the zone counts: the quests of this very place come first.
+ local zone
+ if F.available() then local _;_,zone=S.biomes.here() end
+ return {zone=zone,context=S.auto.inputs(),bags=bags,phase=P.defaultPhase(),dual=F.dual(),quests=G.quests}
 end
 -- Every piece worth comparing has its number, for the sheet and the fight of right now.
 function G.settled()

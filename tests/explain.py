@@ -113,7 +113,18 @@ assert(not w or w.place.kind~="world" and w.place.kind~="craft" and not w.delta,
 ''')
     print("Weakest: the slot with the widest clear gain within reach, before 60 toward a place that can be planned OK")
 
-PARTS=("rules","numbers","points","weakest")
+def keys():
+    """One text per key, no key read without its text."""
+    import re,ui
+    source=ui.read('DeltaSim/Texts.lua');keys=re.findall(r'\["([\w.]+)"\]=',source)
+    twice=sorted({k for k in keys if keys.count(k)>1});assert not twice,twice
+    asked=set()
+    for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
+        if f.endswith('.lua') and f!='Texts.lua':asked|=set(re.findall(r'(?:\bT|\.text)\("([\w.]+)"[,)]',ui.read('DeltaSim/'+f)))
+    assert not asked-set(keys),sorted(asked-set(keys))
+    print("Texts:",len(keys),"keys, each once, none missing OK")
+
+PARTS=("keys","rules","numbers","points","weakest")
 if __name__=="__main__":
     import parallel
     parallel.run("explain",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
