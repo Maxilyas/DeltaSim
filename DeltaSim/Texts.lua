@@ -23,7 +23,7 @@ local T={
  ["ui.debugTalents"]="Talents %s",["ui.debugSheet"]="Fiche de raid %.0f PA, %.2f %% crit.",
  ["ui.scenario"]="Scénario %s appliqué. Armure et affaiblissements conservés.",["scenario.raid"]="Raid",["scenario.dungeon"]="Donjon",["scenario.trash"]="Trash",["scenario.burst"]="Burst",
  ["ui.helpEP"]="Mode équipement en EP. /dsim sacs, objectifs, atelier, enchants, favoris, dps.",
- ["ui.help"]="/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug",
+ ["ui.help"]="/dsim, sacs, objectifs, combat, bilan, progression, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug",
  ["sets.old"]="Sauvegarde",["sheet.current"]="Actuel",["sheet.who"]="%s, niveau %d",
  ["progress.compare"]="Comparaison    %d %%",["progress.run"]="Calcul en cours    %d %%",
  ["tip.worn"]="Pièce portée   ·   %s",
@@ -978,6 +978,7 @@ local T={
  ["history.now"]="Maintenant",["history.day"]="%d %s",["history.first"]="1er %s",
  ["month.1"]="janv.",["month.2"]="févr.",["month.3"]="mars",["month.4"]="avr.",["month.5"]="mai",["month.6"]="juin",["month.7"]="juil.",["month.8"]="août",["month.9"]="sept.",["month.10"]="oct.",["month.11"]="nov.",["month.12"]="déc.",
  ["history.tip"]="%s : %s",["history.close"]="trop proche pour trancher (%s, à %s près)",["history.equal"]="aucun écart",
+ ["history.partial"]="%s, à %s près, un effet non compté",["history.least"]="au moins %s, à %s près",
  ["history.other"]="et %d autre",["history.others"]="et %d autres",["history.without"]="sans %s",["history.talents"]="Talents %s",["history.instead"]="À la place de %s",
  ["history.unknown"]="non compté",["history.notKnown"]="pièce inconnue",["history.notKnownTip"]="DeltaSim n’a pas de données sur une pièce de cet emplacement : ce changement ne compte pas dans la courbe.",
  -- A sentence for the chat, in the words of the player.

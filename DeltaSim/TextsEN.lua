@@ -64,7 +64,7 @@ local T={
  ["ui.debugTalents"]="Talents %s",["ui.debugSheet"]="Raid sheet %.0f AP, %.2f%% crit.",
  ["ui.scenario"]="%s fight set. Armor and debuffs kept.",["scenario.raid"]="Raid",["scenario.dungeon"]="Dungeon",["scenario.trash"]="Trash",["scenario.burst"]="Burst",
  ["ui.helpEP"]="Gear is compared in EP. /dsim bags, goals, workshop, enchants, favorites, dps.",
- ["ui.help"]="/dsim, bags, bank, loot [link], goals, fight, review, workshop, talents, preparation, target, outfit, favorites, settings, context [solo||dungeon||raid||custom], verdict <link>, favorite <link>, quests [on||off], forgotten [on||off||all], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug",
+ ["ui.help"]="/dsim, bags, bank, loot [link], goals, fight, review, progress, workshop, talents, preparation, target, outfit, favorites, settings, context [solo||dungeon||raid||custom], verdict <link>, favorite <link>, quests [on||off], forgotten [on||off||all], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug",
  ["sets.old"]="Saved outfit",["sheet.current"]="Current",["sheet.who"]="%s, level %d",
  ["progress.compare"]="Comparing    %d%%",["progress.run"]="Calculating    %d%%",
  ["tip.worn"]="Equipped   ·   %s",
@@ -997,6 +997,7 @@ local T={
  ["history.now"]="Now",["history.day"]="%d %s",["history.first"]="1 %s",
  ["month.1"]="Jan",["month.2"]="Feb",["month.3"]="Mar",["month.4"]="Apr",["month.5"]="May",["month.6"]="Jun",["month.7"]="Jul",["month.8"]="Aug",["month.9"]="Sep",["month.10"]="Oct",["month.11"]="Nov",["month.12"]="Dec",
  ["history.tip"]="%s: %s",["history.close"]="too close to call (%s, give or take %s)",["history.equal"]="no gap",
+ ["history.partial"]="%s, give or take %s, one effect not counted",["history.least"]="at least %s, give or take %s",
  ["history.other"]="and %d more",["history.others"]="and %d more",["history.without"]="without %s",["history.talents"]="Talents %s",["history.instead"]="Instead of %s",
  ["history.unknown"]="not counted",["history.notKnown"]="unknown item",["history.notKnownTip"]="DeltaSim has no data on an item of this slot: this change does not count in the line.",
  -- A sentence for the chat, in the words of the player.

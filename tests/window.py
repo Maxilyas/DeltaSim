@@ -27,6 +27,7 @@ local checks={
  objectifs=function() go("objectifs");at(2) end,
  combat=function() E.navigate(3);E.face("past");go("combat");at(3);assert(not E.real and not E.past) end,
  bilan=function() go("bilan");at(3);assert(E.real and seen(T["real.title"]));go("combat");assert(not E.real) end,
+ progression=function() go("progression");at(3);assert(E.past and seen(T["history.title"]));go("bilan");assert(E.real and not E.past);go("progression");go("combat");assert(not E.past) end,
  atelier=function() go("atelier");at(5,"pieces") end,
  talents=function()
   go("talents");at(5,"talents")
@@ -79,7 +80,7 @@ mockCombat=false;assert(serialize(d)==db and not touched)
 '''
 # The same words for a character that has no simulation: the nearest page, never an error.
 POOR=GO+'''
-for _,word in ipairs({"","sacs","objectifs","combat","bilan","atelier","talents","preparation","boss","tenue","favoris","reglages","butin","banque","run","fresh","debug","reset","expert","up","modeles","poids","duos","enchants","contexte raid","verdict 17068"}) do
+for _,word in ipairs({"","sacs","objectifs","combat","bilan","progression","atelier","talents","preparation","boss","tenue","favoris","reglages","butin","banque","run","fresh","debug","reset","expert","up","modeles","poids","duos","enchants","contexte raid","verdict 17068"}) do
  go(word);S.stop();S.Draw();assert(not S.lastDrawError,word)
  if word~="" and S.frame and S.frame:IsShown() then for i=1,10 do advance() end end
 end

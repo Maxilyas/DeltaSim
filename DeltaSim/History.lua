@@ -79,10 +79,11 @@ listener:SetScript("OnEvent",H.level)
 -- go together: a pair is one that was really worn.
 local groups,member={{1},{2},{3},{15},{5},{9},{10},{6},{7},{8},{11,12},{13,14},{16,17},{18}},{}
 for _,group in ipairs(groups) do for _,slot in ipairs(group) do member[slot]=group end end
+local function lost(id,slot) return id and not M.fits(db.items[id],slot) or nil end
 local function complete(list)
  for _,p in ipairs(list) do p.fight=M.copy(p.outfit) end
  for _,group in ipairs(groups) do
-  local function known(p) for _,slot in ipairs(group) do if p.fight.gear[slot] and not db.items[p.fight.gear[slot]] then return false end end return true end
+  local function known(p) for _,slot in ipairs(group) do if lost(p.fight.gear[slot],slot) then return false end end return true end
   local function take(p,from) for _,slot in ipairs(group) do for _,part in ipairs({"gear","ench","suffix"}) do p.fight[part][slot]=from.fight[part][slot] end end end
   local first=1
   while list[first] and not known(list[first]) do first=first+1 end
@@ -149,8 +150,7 @@ end
 -- The same for a step that is measured: what fought, then what could not.
 local function measured(a,b)
  local list,told=changes(a.fight,b.fight),{}
- local function lost(id) return id and not db.items[id] or nil end
- for _,c in ipairs(list) do if c.slot then c.unknown,told[member[c.slot]]=lost(c.id) or c.piece and lost(c.old),true end end
+ for _,c in ipairs(list) do if c.slot then c.unknown,told[member[c.slot]]=lost(c.id,c.slot) or c.piece and lost(c.old,c.slot),true end end
  for _,c in ipairs(changes(a.outfit,b.outfit)) do if c.slot and not told[member[c.slot]] then c.unknown=true;list[#list+1]=c end end
  return list
 end
@@ -191,7 +191,9 @@ local function called(c)
  return c.id and name(c.id) or T("history.without",name(c.old))
 end
 local function near(v) return S.comma(string.format(v.margin<9.95 and "%.1f" or "%.0f",math.max(.1,v.margin))) end
--- "+31 DPS, à 4 près". A gap inside its margin is told as one that cannot be told.
+local function inside(v) return math.abs(v.delta)<=v.margin or math.abs(v.delta)<.05 end
+-- "+31 DPS, à 4 près". A gap inside its margin is told as one that cannot be told, and an effect that the calculation
+-- leaves out is told too, unless it can only make the answer surer.
 local function result(row,list)
  local v=row.value
  if row.error then return row.error,"none" end
@@ -200,8 +202,9 @@ local function result(row,list)
  for _,c in ipairs(list) do counted=counted or not c.unknown end
  if not counted then return T("history.unknown"),"none" end
  if v.delta==0 and v.margin==0 then return T("history.equal"),"same" end
- local face=B.face(v)
- return T(face=="same" and "history.close" or "items.near",W.number(v.delta).." "..S.unit,near(v)),face
+ local face,gap=B.face(v),W.number(v.delta).." "..S.unit
+ if inside(v) then return T("history.close",gap,near(v)),face end
+ return T(not v.note and "items.near" or face=="same" and "history.partial" or "history.least",gap,near(v)),face
 end
 -- "21 déc. : Hache du tonnerre, +31 DPS, à 4 près"
 local function told(p,list,text)
@@ -362,8 +365,10 @@ function H.draw(ui,X,Y,w,h)
  local v=whole.value
  if v then
   local c,face=S.context.current(),B.face(v)
-  head(ui,X,Y,w,face=="same" and "=" or W.number(v.delta),v.n<B.firm and F.dim or F.tone[face],T(face=="same" and "history.sinceClose" or "history.since",when(list[1])),
-   T("history.near",near(v),T("tip.in."..(c and c.key or "custom"))),T("history.how"))
+  local close=inside(v)
+  local under=T("history.near",near(v),T("tip.in."..(c and c.key or "custom")))
+  if v.note and not close then under=under.." "..T(face=="same" and "tip.partial" or "tip.least") end
+  head(ui,X,Y,w,close and "=" or W.number(v.delta),v.n<B.firm and F.dim or F.tone[face],T(close and "history.sinceClose" or "history.since",when(list[1])),under,T("history.how"))
   ui.hit(X+12,Y+4,w-224,HEAD-8,nil,T("history.whole").."\n"..W.explain(v))
  else F.well(ui,X,Y,w,HEAD);F.text(ui,X+16,Y+8,w-32,44,whole.error or T("history.wait"),F.dim,14) end
  local top=S.results and (S.results.gain and S.results.dps-S.results.gain or S.results.dps) or v and v.dps
@@ -376,7 +381,7 @@ function H.draw(ui,X,Y,w,h)
    local p,q=list[j],j>1 and rows[j-1].value
    local text,face=unpack(texts[j] or {})
    local why=q and S.verdict.because(q)
-   points[j]={value=value,label=when(p),tip=text and told(p,steps[j],text)..(why and "\n"..why or "") or when(p).."\n"..T("history.start"),
+   points[j]={value=value,label=when(p),tip=text and told(p,steps[j],text)..(why and "\n"..why or "")..(q and q.note and "\n"..q.note or "") or when(p).."\n"..T("history.start"),
     face=face,note=q and (face=="up" or face=="down") and W.number(q.delta) or nil,weight=q and math.abs(q.delta) or 0,run=choose(p)}
    if q then value=value-q.delta end
   end

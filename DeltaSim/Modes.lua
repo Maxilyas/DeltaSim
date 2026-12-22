@@ -21,12 +21,12 @@ function D.opening()
  D.tell();S.tour.opening()
 end
 -- Slash commands lead to a page, and to a room of the workshop.
-local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}
+local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,progression=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}
 local rooms={atelier="pieces",expert="pieces",pieces="pieces",["pièces"]="pieces",enchants="pieces",favoris="pieces",talents="talents",modeles="talents",profils="talents",
  preparation="prep",["préparation"]="prep",boss="target",tenue="sets",tenues="sets",duos="sets",poids="fight",weights="fight"}
 -- The commands are French words. Their English names work in both languages too.
 D.words={bag="sacs",bags="sacs",loot="butin",bank="banque",quest="quetes",quests="quetes",forgotten="oublis",reminders="oublis",context="contexte",favorite="favori",favourite="favori",wish="favori",
- gear="essentiel",equipment="essentiel",character="personnage",goal="objectifs",goals="objectifs",upgrades="ameliorations",fight="combat",fights="bilan",review="bilan",log="bilan",settings="reglages",options="reglages",
+ gear="essentiel",equipment="essentiel",character="personnage",goal="objectifs",goals="objectifs",upgrades="ameliorations",fight="combat",fights="bilan",review="bilan",log="bilan",progress="progression",history="progression",settings="reglages",options="reglages",
  workshop="atelier",pieces="pieces",items="pieces",enchant="enchants",favorites="favoris",favourites="favoris",wishlist="favoris",models="modeles",builds="modeles",buffs="preparation",prep="preparation",
  target="boss",enemy="boss",outfit="tenue",best="tenue",outfits="tenues",sets="tenues",weights="poids"}
 function D.route(cmd)
@@ -43,7 +43,7 @@ function D.route(cmd)
   elseif (cmd=="tenue" or cmd=="duos") and not S.ep then S.workshop.rooms.sets.view="best" end
  else
   E.navigate(page);E.enter(page)
-  E.real=cmd=="bilan" or nil
+  if cmd=="progression" and S.history.kind() then E.face("past") else E.real=cmd=="bilan" or nil end
  end
  S.open();S.total()
  return true

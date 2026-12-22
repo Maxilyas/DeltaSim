@@ -108,6 +108,19 @@ local n=0;while (S.ideal.waiting or P.running) and n<60000 do advance();n=n+1 en
 S.Draw()''');show(vm,"tenue-ideale")
     vm.execute('S.ideal.keep(S.outfit.results[1],"free");E.navigate(2);S.Draw();search();calm()');show(vm,"objectifs-tenue-visee")
 
+def others():
+    """The outfit of another player beside mine, then what each change of outfit brought since level 60."""
+    import social,workshop
+    vm=workshop.rogue(length=45)
+    vm.execute(FRENCH+social.CHAT.replace("local names=","local unused=").replace('(names[id] or "Objet "..id)','(C_Item.GetItemNameByID(id) or "Objet "..id)').replace("if names[id] then return names[id],mockItem(id) end","local n=C_Item.GetItemNameByID(id);if n then return n,mockItem(id) end")+social.OTHER+social.CLOCK,name="others")
+    vm.execute('login();S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=200')
+    vm.execute(social.KAELIS+"room();read(kaelis)");show(vm,"tenue-d-un-autre")
+    vm.execute("target(someone({name='Brannoch',class='Chaman',token='SHAMAN'}))");show(vm,"tenue-autre-classe")
+    # Three weeks of play, one evening after the other.
+    vm.execute('''
+for _,evening in ipairs({{2,{[15]=15421}},{1,{[16]=12590}},{3,{[3]=12082,[10]=15063}},{1,{[13]=13965}},{4,{[11]=18821,[8]=226831}},{2,{[15]=272414}},{6,{[16]=17068}}}) do wear(24*evening[1],evening[2]) end
+past()''');show(vm,"progression")
+
 def low():
     vm=display.session(first=True,level=27)
     gear,bags=progression.GEAR["ROGUE",27]
@@ -116,6 +129,16 @@ def low():
     vm.execute("E.pickSlot(16);mockDrain(60000)");show(vm,"niveau-27-emplacement")
     vm.execute("E.navigate(2);DeltaSim.Draw();mockDrain(60000)");show(vm,"niveau-27-objectifs")
     vm.execute("E.navigate(3)");show(vm,"niveau-27-combat")
+    # The same character since level 14: the average of its sheet, as the client gives it.
+    vm.execute('''
+local S=DeltaSim;function GetAverageItemLevel() return 21,21,21 end
+local worn={[16]=2092,[5]=2379,[8]=1121}
+S.state.levels={}
+for _,q in ipairs({{14,6},{15,7,{[16]=14151}},{16,7},{17,8,{[10]=4768}},{18,10,{[5]=2041}},{19,10},{20,12,{[11]=1156,[17]=2092}},{21,12},{22,14,{[16]=1935}},{23,14},{24,15,{[17]=14151}},{25,17,{[10]=720}},{26,18,{[16]=776}},{27,21,{[16]=16886,[5]=270043}}}) do
+ for slot,id in pairs(q[3] or {}) do worn[slot]=id end
+ S.state.levels[q[1]]={i=q[2],o=S.exchange.pack({gear=worn,ench={},suffix={}})}
+end
+S.essential.face("past")''');show(vm,"niveau-27-progression");vm.execute("GetAverageItemLevel=nil")
     vm.execute('local live=DeltaSim.live;live.fallback,live.unreadable=nil,nil;live.talents=DeltaSimCharacter.ParseTalentString("0053031-3201");DeltaSim.sheet.talents=live.talents;E.lab("talents");DeltaSim.companion.choose(DeltaSim.companion.builds()[1]);DeltaSim.workshop.rooms.talents.view="trees"');show(vm,"niveau-27-talents")
 
 def tour():
@@ -158,14 +181,14 @@ openBags(true)
     ingame.sheet("infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/infobulles-detail.png")
     dock.picture("fiche",before=FRENCH);print("apercus/fiche.png")
 
-PARTS=("sixty","low","tour","small","world")
+PARTS=("sixty","others","low","tour","small","world")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
     parallel.run("pictures",[(n,()) for n in PARTS if not names or n in names])
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
- "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),
+ "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
 def publish():

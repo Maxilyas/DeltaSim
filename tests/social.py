@@ -185,7 +185,9 @@ room();target(kaelis)
 local function fight() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED") end
 local function peace() mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED") end
 fight();assert(not S.frame:IsShown() and not K.read("target") and #requests==0)
-mockEvent("PLAYER_TARGET_CHANGED");mockEvent("INSPECT_READY",kaelis.guid);assert(#K.seen==0 and mockDrain(50)==1);peace()
+-- Not even the distance: the client says out loud that an addon was refused.
+local near=CheckInteractDistance;function CheckInteractDistance() error("asked in combat") end;kaelis.far=true
+mockEvent("PLAYER_TARGET_CHANGED");mockEvent("INSPECT_READY",kaelis.guid);assert(#K.seen==0 and mockDrain(50)==1 and not K.look("target") and not K.lastError);CheckInteractDistance=near;kaelis.far=nil;peace()
 SlashCmdList.DELTASIM("");mockDrain(60000);E.lab("sets");S.Draw();settle()
 press("Lire sa tenue");assert(K.wait and #requests==1);frames(5);fight();assert(not K.wait)
 mockEvent("INSPECT_READY",kaelis.guid);frames(50);assert(#K.seen==0 and #requests==1);peace();mockDrain(60000);frames(50)
@@ -416,6 +418,8 @@ for _,t in ipairs({{status="pending"},{status="stopped",delta=5,margin=1},{delta
  local r=row(t);if t.settled==false then r.settled=nil end
  assert(not H.can(r) and H.piece(r,pick)==nil,serialize(t))
 end
+-- The colour of a link can be a name since the last clients.
+local named="|cnIQ4:|Hitem:17068::::::::60:::::|h[Deathbringer]|h|r";assert(H.link(17068,named)==named and H.visible("x "..named.." y")=="x [Deathbringer] y")
 -- A client that has not the piece yet, or that hides its link: the name alone, without a code.
 local get=C_Item.GetItemInfo
 C_Item.GetItemInfo=function() end;assert(H.link(17068)=="Deathbringer");C_Item.GetItemInfo=function() error("not now") end;assert(H.link(17068)=="Deathbringer")
@@ -644,6 +648,12 @@ assert(tips[1].tip:find("^4 déc%.\\nLa première tenue notée") and tips[4].tip
 assert(tips[5].tip:find("^2[67] déc%. : "),tips[5].tip)
 -- A click shows what changed at this step, a piece taken off included.
 local c=tips[4];clickAt(c.x+c.w/2,c.y+9);assert(seen("sans "..S.describe.name(first[1])) and seen(S.describe.name(12082)) and seen(S.describe.name(15063)))
+-- An effect that the calculation leaves out is told as such. It is no doubt of the measure, and can make it surer.
+local v,whole=B.rows[1].value,B.rows[5].value
+v.note,whole.note="Effet perdu","Effet perdu";S.Draw();assert(columns()[2].tip:find("DPS, à [%d,]+ près, un effet non compté\\n") and columns()[2].tip:find("Effet perdu",1,true),columns()[2].tip)
+assert(seen("DPS depuis le") and seen("Un effet n’est pas compté") and seen(W.number(whole.delta))==S.native.tone.same)
+v.floor,whole.floor="gain","gain";S.Draw();assert(columns()[2].tip:find(", au moins +",1,true) and seen("Au moins : un effet de la pièce") and seen(W.number(whole.delta))==S.native.tone.up)
+v.note,v.floor,whole.note,whole.floor=nil,nil,nil,nil;S.Draw()
 -- Another fight: the same outfits, other numbers, the total of the bar on top. Nothing is written by looking.
 local before,file=B.rows[5].value.delta,serialize(kept())
 press("Raid");settle();S.Draw();assert(S.context.current().key=="raid" and seen("près, en raid"));check(B.rows[1],all[1],all[2]);assert(B.rows[5].value.delta~=before)

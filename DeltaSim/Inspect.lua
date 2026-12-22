@@ -30,9 +30,10 @@ local function inspected(open)
   if type(f)=="table" and f[q[2]] and (not open or f:IsShown()) then return f[q[2]] end
  end
 end
--- Who stands behind a unit, and the first reason why his outfit cannot be compared.
+-- Who stands behind a unit, and the first reason why his outfit cannot be compared. In combat the client refuses some of
+-- these questions to addons, and tells the player: none is asked.
 function K.look(unit)
- if type(unit)~="string" or not ask(UnitExists,unit) or not ask(UnitIsPlayer,unit) then return nil,"none" end
+ if combat() or type(unit)~="string" or not ask(UnitExists,unit) or not ask(UnitIsPlayer,unit) then return nil,"none" end
  local guid=ask(UnitGUID,unit)
  local label,token=ask(UnitClass,unit)
  if not guid or not token then return nil,"hidden" end
