@@ -6,9 +6,10 @@ local function extent()
  return 1032,694
 end
 S.extent=extent
+-- The size the player chose for every window.
+function S.ownScale() return math.max(.6,math.min(1.3,DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1)) end
 local function scaled(w,h)
- local own=DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1
- return math.min(math.max(.6,math.min(1.3,own)),(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h)
+ return math.min(S.ownScale(),(UIParent:GetWidth()-14)/w,(UIParent:GetHeight()-14)/h)
 end
 local pools,counts={},{}
 -- Each extra window keeps its own reusable regions.
@@ -232,6 +233,8 @@ local function create(k,f)
  end)
  return b
 end
+-- The same clickable area, tooltip included, on another frame than our windows (Dock.lua).
+function S.area(parent) return create("hit",parent) end
 local function region(k,x,y,w,h,popup)
  local f,sizes,regions=S.frame,counts,pools
  if popup then f,sizes,regions=popup.frame,popup.counts,popup.pools end
@@ -295,8 +298,10 @@ end
 local function paint(recovering)
  S.progressText=nil;S.progressBar=nil;S.progressWidth=nil;counts={}
  local commands=S.layout(recovering)
- local w,h=extent()
- S.frame:SetSize(w,h);S.frame:SetScale(scaled(w,h))
+ -- The page is known now. Hanging on the character window, or letting go of it, changes what it shows.
+ if S.dock.follow() then commands=S.layout(recovering) end
+ local w,h=S.extent()
+ S.frame:SetSize(w,h);if not S.dock.active() then S.frame:SetScale(scaled(w,h)) end
  for _,v in ipairs(commands) do widget(v) end
  for k,p in pairs(pools) do for j=(counts[k] or 0)+1,#p do p[j]:Hide() end end
 end
@@ -313,18 +318,20 @@ function S.Draw()
   if not recovered then S.frame:Hide() end
   print("|cffff948bDeltaSim|r  "..tostring(err))
  end
+ S.dock.paint(S.dockSlots)
 end
 function S.open()
  if not S.frame then
   local f=CreateFrame("Frame","DeltaSimWindow",UIParent)
   S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(extent());f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
   f:SetClampedToScreen(true);f:RegisterForDrag("LeftButton")
-  f:SetScript("OnDragStart",function(self) self:StartMoving() end)
+  f:SetScript("OnDragStart",function(self) if not S.dock.active() then self.moved=true;self:StartMoving() end end)
   f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
-  f:SetScript("OnHide",function() closeTip();S.planner.stop() end)
+  f:SetScript("OnHide",function() closeTip();S.planner.stop();S.dock.detach() end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
+ S.dock.attach()
  S.frame:Show();S.Draw()
 end
 

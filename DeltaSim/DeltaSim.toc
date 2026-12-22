@@ -55,6 +55,7 @@ Native.lua
 ForgeAtlas.lua
 Forge.lua
 Widgets.lua
+Dock.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua
