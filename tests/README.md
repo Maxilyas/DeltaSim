@@ -183,7 +183,7 @@ Pour isoler un profil sans réécrire les mesures partagées, exécuter `python 
 - `python tests/ingame.py` couvre ce qui s’affiche hors des fenêtres : infobulles, signes sur les sacs et la banque, objectif suivi à l’écran. Les cadres du client y refusent toute écriture d’un addon. Avec les polices des aperçus, il dessine `apercus/ingame-*.png`.
 - `python tests/rolls.py` couvre la fenêtre de butin : combats prolongés, plusieurs jets, quête ouverte en même temps, arrêt.
 - `python tests/use_order.py` contrôle l’ordre de deux bijoux à recharge partagée. `python tools/use_order.py` refait les mesures, en quelques minutes.
-- `python tests/client_api.py` vérifie que chaque fonction et chaque événement du client utilisés par DeltaSim existent dans le [code d’interface de Forever](https://github.com/Gethe/wow-ui-source/tree/forever). La commande de téléchargement est en tête du fichier. À lancer après tout nouvel appel au client.
+- `python tests/client_api.py` vérifie que chaque fonction, chaque nom global et chaque événement du client utilisés par DeltaSim existent dans le [code d’interface de Forever](https://github.com/Gethe/wow-ui-source/tree/forever), et que chaque méthode appelée sur un cadre, un bouton, une texture ou un texte appartient bien à cette sorte d’objet. La commande de téléchargement est en tête du fichier. À lancer après tout nouvel appel au client.
 
 ## Outils de diagnostic
 
