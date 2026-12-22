@@ -89,6 +89,8 @@ local function race(jobs,n,fresh)
  while S.auto.focused() do P.yielded=true;coroutine.yield() end
  P.yielded=nil
  local nextFrame=S.makeSeries(jobs,n,nil,nil,nil,fresh)
+ -- Sixty outfits take a frame to be copied and compared: their fights start on the next one.
+ if #jobs>20 then coroutine.yield() end
  repeat
   local ok,res,progress=nextFrame(DeltaSimDB.budget or 5)
   O.fraction=progress

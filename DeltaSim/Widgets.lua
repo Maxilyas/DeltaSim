@@ -97,8 +97,15 @@ local function tooltip(b)
  end
  if not native then t:SetText(b.tip,1,1,1,1,true)
  elseif t.AddLine and b.nativeTip~="" then
-  t:AddLine(" ")
-  for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(line,.72,.84,.93,true) end
+  local function ours()
+   t:AddLine(" ")
+   for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(line,.72,.84,.93,true) end
+  end
+  ours()
+  -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
+  -- function adds the others (TooltipDataHandler.lua, rebuildPostCall).
+  local info=t.GetPrimaryTooltipInfo and t:GetPrimaryTooltipInfo()
+  if info then info.rebuildPostCall=function() if hover==b then ours();t:Show() end end end
  end
  t:Show()
  if compare then

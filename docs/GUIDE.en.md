@@ -116,7 +116,8 @@ What is not counted: your survival, healing, movement, weapon swaps, and a few r
 
 ## Sources, names and prices
 
-- Item and quest names come from the game, in its language. An English name shows until the client answers.
+- The names of items, quests, enchants and sets come from the game, in its language. An English name shows until the client answers.
+- The client gives no name for a boss that is not there: bosses keep their English name.
 - Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
 - The price of an enchant needs Auctionator and recent prices. Without a price, nothing is made up.
 - Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.

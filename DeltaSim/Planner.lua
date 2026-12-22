@@ -77,17 +77,15 @@ local function search(work)
 end
 local function tick(_,dt)
  if combat() or not S.workshop.open() then P.stop();return end
- local ok,why=coroutine.resume(P.running)
  P.elapsed=P.elapsed+dt
+ -- A drawing has a frame of its own: on top of a slice of fights it would be felt.
+ if P.moved and P.elapsed>=.35 then P.elapsed,P.moved=0,nil;refresh();return end
+ P.moved=true
+ local ok,why=coroutine.resume(P.running)
  if not ok then
   P.lastError=tostring(why);S.outfit.reason=S.text("best.failed");P.stop();refresh();return
  end
- local done=coroutine.status(P.running)=="dead"
- if done or P.elapsed>=.35 then
-  P.elapsed=0
-  if done then P.stop() end
-  refresh()
- end
+ if coroutine.status(P.running)=="dead" then P.stop();refresh() end
 end
 function P.run()
  if combat() or (not S.live or S.stale) and not S.read() then return end

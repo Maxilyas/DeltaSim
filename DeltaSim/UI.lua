@@ -485,7 +485,9 @@ events:SetScript("OnEvent",function(self,e,name)
   if RS.busy then RS.stop(RS.text("ui.fighting")) end
   if RS.frame and RS.frame:IsShown() then RS.frame:Hide() end
  elseif (e=="PLAYER_EQUIPMENT_CHANGED" or e=="PLAYER_TALENT_UPDATE") and RS.live then
-  RS.stale=true;RS.changed(RS.text("ui.stale"))
+  RS.stale=true
+  -- Out of combat the reading below finds out what changed: an event that changes nothing keeps every answer.
+  if combat() then RS.changed(RS.text("ui.stale")) end
  elseif e=="PLAYER_LEVEL_UP" then
   if type(name)=="number" and not (issecretvalue and issecretvalue(name)) then RS.knownLevel=name end
   if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
