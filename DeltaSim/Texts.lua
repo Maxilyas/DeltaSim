@@ -510,7 +510,7 @@ local T={
  -- The piece worn, said to its owner: "Mieux que ta hache".
  ["yours.1"]="ton casque",["yours.2"]="ton collier",["yours.3"]="tes épaulières",["yours.5"]="ton plastron",["yours.6"]="ta ceinture",
  ["yours.7"]="tes jambières",["yours.8"]="tes bottes",["yours.9"]="tes brassards",["yours.10"]="tes gants",["yours.11"]="ton anneau",
- ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme à distance",
+ ["yours.12"]="ton anneau",["yours.13"]="ton bijou",["yours.14"]="ton bijou",["yours.15"]="ta cape",["yours.18"]="ton arme de tir",
  ["yours.Dagger"]="ta dague",["yours.Sword"]="ton épée",["yours.Mace"]="ta masse",["yours.Axe"]="ta hache",["yours.Fist"]="ton arme de pugilat",
  ["yours.Polearm"]="ton arme d’hast",["yours.Staff"]="ton bâton",["yours.Shield"]="ton bouclier",["yours.OffHand"]="ta main gauche",
  ["yours.weapon"]="ton arme",["yours.none"]="un emplacement vide",["yours.libram"]="ta relique",
