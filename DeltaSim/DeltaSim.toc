@@ -13,6 +13,9 @@
 ## X-Website: https://github.com/Maxilyas/DeltaSim
 
 Classes.lua
+Language.lua
+Texts.lua
+TextsEN.lua
 Data.lua
 Items.lua
 Catalog.lua
@@ -38,7 +41,6 @@ ManaEngine.lua
 HunterCombat.lua
 PaladinCombat.lua
 UI.lua
-Texts.lua
 Modes.lua
 Verdict.lua
 Facts.lua

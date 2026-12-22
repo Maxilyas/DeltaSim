@@ -1,4 +1,4 @@
--- Biomes of the simulated fight: the areas of WoWSims (AreaType in proto/common.proto), their French
+-- Biomes of the simulated fight: the areas of WoWSims (AreaType in proto/common.proto), their
 -- names, the zones that have them and what an item gives there. Nothing is drawn here, and nothing
 -- is chosen for the player: a fight has no biome until the player or a named boss gives it one.
 local S,M,db,I=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSim.insights
@@ -7,9 +7,10 @@ local B={list={},keys={}}
 S.biomes=B
 for id,key in ipairs({"forest","mountain","snow","desert","swamp","wasteland","haunted","cavern","volcanic","city",
  "day","night","water","spring","summer","autumn","winter"}) do
- B.list[id]={id=id,key=key,name=T("biome."..key),kind=id<=10 and "terrain" or id<=12 and "time" or id==13 and "water" or "season"}
+ B.list[id]={id=id,key=key,kind=id<=10 and "terrain" or id<=12 and "time" or id==13 and "water" or "season"}
  B.keys[key]=id
 end
+S.language.follow(function() for _,b in ipairs(B.list) do b.name=T("biome."..b.key) end end)
 local snow=B.keys.snow
 local function secret(v) return issecretvalue and issecretvalue(v) end
 local function read(f)
@@ -86,7 +87,7 @@ function B.label(target)
  return names[1] and table.concat(names,", ") or nil
 end
 
-local function amount(v) return (string.format("%.4g",v):gsub("%.",",")) end
+local function amount(v) return S.comma(string.format("%.4g",v)) end
 local function where(areas)
  local names,other={},"biome.else"
  for _,id in ipairs(areas) do
@@ -110,11 +111,11 @@ local function stats(bonus,base,areas)
   local twin=k=="rap" and bonus.ap or (k=="sc" or k=="rcrit") and bonus.crit
   if v and v~=twin then
    local from=base[k]
-   out[#out+1]=from and T("biome.split",T("biome.stat."..k,amount(from+v)),place,amount(from)..(k:find("^r?crit$") and " %" or ""),other)
+   out[#out+1]=from and T("biome.split",T("biome.stat."..k,amount(from+v)),place,k:find("^r?crit$") and S.percent(string.format("%.4g",from)) or amount(from),other)
     or T("biome.plus",T("biome.stat."..k,amount(v)),place)
   end
  end
- return table.concat(out," ; ")
+ return table.concat(out,T("biome.and"))
 end
 local function factor(rule,base)
  local place=where(rule.areas)
@@ -128,7 +129,7 @@ local function own(id,i)
  if i and i.areas then
   local out={}
   for area=1,#B.list do if i.areas[area] then out[#out+1]=stats(i.areas[area],i.stats or {},{area}) end end
-  return table.concat(out," ; "),i.areas
+  return table.concat(out,T("biome.and")),i.areas
  end
  local rule=id and data.items[id]
  if not rule then return end

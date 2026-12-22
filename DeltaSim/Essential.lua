@@ -5,7 +5,7 @@ local L,I,D,V,X,G=S.loot,S.insights,S.display,S.verdict,S.context,S.goals
 local T=S.text
 local E={page=1,first=1,count=0,rows=7,hands={}}
 S.essential=E
-local function comma(text) return (text:gsub("%.",",")) end
+local comma=S.comma
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.95 and "%+.1f" or "%+.0f") or (v<9.95 and "%.1f" or "%.0f"),v)) end
 
@@ -384,10 +384,12 @@ local function origin(src)
   return T("from.boss",label)
  end
  if kind==3 then return T("from.boss",label) end
- if kind==4 then return T("from.craft",label) end
+ if kind==4 then return T("from.craft",I.who(src)) end
  if kind==5 then return T("from.quest",S.names.quest(src[5],label)) end
  if kind==6 then return T("from.vendor",label) end
  if kind==7 then return T("from.pvp") end
+ -- A weak place kept from another level can hold a piece that this one does not look for.
+ if kind==9 then return I.sources[9] end
  return T("from.reputation",label)
 end
 E.origin=origin
@@ -485,7 +487,7 @@ local function chart(v,env)
 end
 
 -- ---- page 2, the places
-local function plural(key,n,...) return T(n>1 and key.."s" or key,n,...) end
+local function plural(key,n,...) return T(S.many(n) and key.."s" or key,n,...) end
 -- Two short sentences: what this place asks, then what stands beyond it.
 local function reasons(p)
  local first,second
@@ -601,7 +603,7 @@ pages[3]=function()
  local options,scales,near={},{.8,.9,1,1.15,1.3},nil
  for j,n in ipairs(scales) do if not near or math.abs(S.ownScale()-n)<math.abs(S.ownScale()-scales[near]) then near=j end end
  for j,n in ipairs(scales) do
-  options[j]={label=string.format("%d %%",n*100+.5),on=j==near,run=function() d.windowScale=n end}
+  options[j]={label=S.percent(math.floor(n*100+.5)),on=j==near,run=function() d.windowScale=n end}
  end
  local list={{kind="choice",key="size",options=options}}
  if S.dock then list[2]={kind="switch",key="dock",on=S.dock.wanted(),run=function() d.docked=d.docked==false;if S.dock.wanted() then S.dock.attach() else S.dock.detach() end end} end
@@ -683,7 +685,7 @@ function E.model()
  local profile=S.profile()
  local env=V.env()
  local v={page=E.page,navigate=E.navigate,
-  name=live.name or "",class=S.class and S.class.name or "",level=live.level or 60,
+  name=live.name or "",class=S.class and T("class."..S.class.key) or "",level=live.level or 60,
   gear=sheet.gear,slots=slots(sheet,live),unit=unit,first=E.first,scroll=E.scroll}
  local facts=blocked and S.facts.available()
  v.missing=not blocked and profile.error or nil
@@ -725,7 +727,7 @@ end
 function S.essentialModel(recovering)
  if not S.live or not S.sheet then return end
  if recovering then
-  return {page=0,navigate=function(page) E.page=0;E.navigate(page) end,name=S.live.name or "",class=S.class.name,level=S.live.level or 60,
+  return {page=0,navigate=function(page) E.page=0;E.navigate(page) end,name=S.live.name or "",class=T("class."..S.class.key),level=S.live.level or 60,
    gear=S.sheet.gear,slots={},marks={},unit=S.unit,title=T("page.lost"),sub=T("page.lostText"),subtitle=""}
  end
  -- What the player looks at is measured first.

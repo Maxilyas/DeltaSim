@@ -6,8 +6,7 @@ local R={part="group",kind="all",query="",first=1,needs="fights"}
 W.rooms.prep=R
 local parts={"group","drink","enemy"}
 local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,7}}
-local debuffs={{"sunder","Fracasser armure",7386},{"exposeArmor","Exposer l’armure",8647},{"curseOfRecklessness","Malédiction de témérité",704},
- {"faerieFire","Lucioles",770},{"curseOfElements","Malédiction des éléments",1490},{"giftOfArthas","Don d’Arthas",11374}}
+local debuffs={{"sunder",7386},{"exposeArmor",8647},{"curseOfRecklessness",704},{"faerieFire",770},{"curseOfElements",1490},{"giftOfArthas",11374}}
 local function weapon(slot) local i=db.items[S.sheet.gear[slot]];return i and i.low and i.kind==13 end
 
 -- ---- the choices
@@ -57,7 +56,7 @@ local function enemyRows()
  local rows={}
  for _,q in ipairs(debuffs) do
   local k=q[1]
-  rows[#rows+1]={key="d"..k,debuff=k,name=q[2],spell=q[3],text="",
+  rows[#rows+1]={key="d"..k,debuff=k,name=T("debuff."..k),spell=q[2],text="",
    base=function(_,fight) fight.target[k]=nil end,
    apply=function(_,fight) fight.target[k]=true end}
  end

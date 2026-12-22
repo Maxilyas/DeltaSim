@@ -1,5 +1,7 @@
 -- Minimal WoW UI and inventory surface, intentionally no C_Item or C_Spell.
 UIParent={GetWidth=function()return 1920 end,GetHeight=function()return 1080 end}
+-- The tests expect French. One that sets mockLocale before the addon loads gets another client.
+function GetLocale()return mockLocale or "frFR" end
 UISpecialFrames={};SlashCmdList={};STANDARD_TEXT_FONT="test"
 mockFrames={}
 Enum={TooltipDataType={Item=0},BagIndex={CharacterBankTab_1=6,CharacterBankTab_2=7,AccountBankTab_1=15}}

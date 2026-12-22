@@ -5,7 +5,7 @@ local L,V,F,P,T=S.loot,S.verdict,S.native,S.small,S.text
 local OUT,X,WIDE=P.out,P.out+P.pad,P.wide-2*P.pad
 local W,H=P.wide+2*OUT,356
 S.rollSize={W,H}
-local function comma(text) return (text:gsub("%.",",")) end
+local comma=S.comma
 local function itemName(id)
  local i=db.items[id]
  if not i then return id and ("#"..id) or T("roll.empty") end
@@ -16,8 +16,8 @@ local function slotTip(row)
  local tip=M.slotNames[row.slot].."   ·   "..itemName(P.worn(row))
  local amount=P.exact(row)
  tip=tip.."\n"..V.label(row)..(amount and "   ·   "..amount or "")
- if row.base and row.value and row.delta then tip=tip..comma(string.format("\n%.1f %s portés, %.1f avec cet objet",row.base,row.unit or S.unit,row.value)) end
- if row.enchant then tip=tip.."\nÀ enchantement égal   ·   "..row.enchant end
+ if row.base and row.value and row.delta then tip=tip.."\n"..comma(T("roll.base",row.base,row.unit or S.unit,row.value)) end
+ if row.enchant then tip=tip.."\n"..T("roll.equal").."   ·   "..row.enchant end
  for _,list in ipairs({row.warnings,row.reasons,row.mobs or {},row.sets or {}}) do
   for _,line in ipairs(list) do tip=tip.."\n"..line end
  end
@@ -61,13 +61,13 @@ local function view(ui,roll)
   F.button(ui,X+82,OUT+12,26,24,">",function() L.nextRoll(1) end,nil,T("small.next"),16)
  end
  local seconds=roll.seconds
- F.text(ui,X+WIDE-104,OUT+12,70,24,(seconds or "…").." s",seconds and seconds<=10 and F.tone.down or F.gold,16,"RIGHT")
+ F.text(ui,X+WIDE-104,OUT+12,70,24,T("roll.seconds",seconds or "…"),seconds and seconds<=10 and F.tone.down or F.gold,16,"RIGHT")
  F.button(ui,X+WIDE-24,OUT+12,24,24,"×",L.dismiss,"red",T("roll.closeTip"))
  F.timer(ui,X,OUT+48,WIDE,12,(seconds or 60)/math.max(roll.whole or 60,seconds or 1))
  -- What is rolled for, and the answer
  local y=OUT+76
  P.piece(ui,X,y,WIDE-140,{id=item.id,icon=item.info.icon},item.name or "…",ui.qcolor[item.info.q],P.place(row))
- local link=ui.hit(X,y,WIDE-142,62,nil,item.origin.."   ·   À enchantement égal",item.id,item.slots[1])
+ local link=ui.hit(X,y,WIDE-142,62,nil,item.origin.."   ·   "..T("roll.equal"),item.id,item.slots[1])
  link.link=item.link;link.nativeTip=link.tip
  -- Nothing resumes a cancelled comparison while the automatic ones are off.
  P.result(ui,X+WIDE-140,y,140,row,false,row.status=="stopped" and not DeltaSimDB.lootAuto and V.label(row))

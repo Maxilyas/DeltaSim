@@ -6,7 +6,7 @@ local Q,R,V,F,T=S.quests,S.reminders,S.verdict,S.native,S.text
 local P={out=16,pad=18,wide=548}
 S.small=P
 local OUT,PAD=P.out,P.pad
-local function comma(text) return (text:gsub("%.",",")) end
+local comma=S.comma
 local function length(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
 -- The largest letter that keeps one line inside its box. A layout cannot measure a text: broad is
 -- the average width of a letter in the widest case, .57 in the lines of this file. Item names have

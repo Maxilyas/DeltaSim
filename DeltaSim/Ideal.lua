@@ -366,7 +366,7 @@ function N.search(work,pause)
  climb(2)
  -- The number of the outfit comes from fights that did not serve to choose it.
  O.steps,O.finalCount=O.bound,1
- P.done=P.candidates;P.total=P.done+1;P.message="Vérification"
+ P.done=P.candidates;P.total=P.done+1
  local n=O.deep and 1000 or 200
  if current.profile~=ref then
   local res=race({ref,current.profile},n,true)

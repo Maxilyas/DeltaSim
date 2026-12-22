@@ -24,6 +24,11 @@ end
 local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}
 local rooms={atelier="pieces",expert="pieces",pieces="pieces",["pièces"]="pieces",enchants="pieces",favoris="pieces",talents="talents",modeles="talents",profils="talents",
  preparation="prep",["préparation"]="prep",boss="target",tenue="sets",tenues="sets",duos="sets",poids="fight",weights="fight"}
+-- The commands are French words. Their English names work in both languages too.
+D.words={bag="sacs",bags="sacs",loot="butin",bank="banque",quest="quetes",quests="quetes",forgotten="oublis",reminders="oublis",context="contexte",favorite="favori",favourite="favori",wish="favori",
+ gear="essentiel",equipment="essentiel",character="personnage",goal="objectifs",goals="objectifs",upgrades="ameliorations",fight="combat",fights="bilan",review="bilan",log="bilan",settings="reglages",options="reglages",
+ workshop="atelier",pieces="pieces",items="pieces",enchant="enchants",favorites="favoris",favourites="favoris",wishlist="favoris",models="modeles",builds="modeles",buffs="preparation",prep="preparation",
+ target="boss",enemy="boss",outfit="tenue",best="tenue",outfits="tenues",sets="tenues",weights="poids"}
 function D.route(cmd)
  local page,room=pages[cmd],rooms[cmd]
  if not page and not room then return false end
@@ -186,7 +191,7 @@ function X.cycle()
  return (X.apply(order[index%#order+1]))
 end
 function X.command(arg)
- if arg=="perso" or arg=="personnalise" or arg=="personnalisé" then
+ if arg=="perso" or arg=="personnalise" or arg=="personnalisé" or arg=="custom" or arg=="mine" then
   if not X.restore() then notice(blocked() or T("context.noCustom")) end
  elseif arg~="" then
   local ok,message=X.apply(arg)
@@ -218,7 +223,7 @@ function DeltaSim_OnAddonMenuEnter(_,owner)
  GameTooltip:Show()
 end
 function DeltaSim_OnAddonMenuLeave() if GameTooltip then GameTooltip:Hide() end end
-BINDING_NAME_DELTASIM_TOGGLE=T("menu.key")
+S.language.follow(function() BINDING_NAME_DELTASIM_TOGGLE=T("menu.key") end)
 
 -- How a difference is measured for this character right now. The third value is
 -- set when the method cannot answer yet, with the reason to show.

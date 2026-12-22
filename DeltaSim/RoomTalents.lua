@@ -5,7 +5,7 @@ local F,T,B,W=S.native,S.text,S.bench,S.workshop
 local R={first=1,needs="simulation"}
 W.rooms.talents=R
 local trees=DeltaSimData.talentTrees
-local names=S.mana and S.mana.trees or {"Assassinat","Combat","Finesse"}
+local function title(j) return T("tree."..S.class.key.."."..j) end
 local MAX=51
 local function auto(b)
  b.needsTalents,b.fallback=nil,nil
@@ -50,16 +50,14 @@ local function models()
  return list
 end
 -- What the same character would do as another people. The class decides which ones exist.
-local peoples={Human="Humain",Dwarf="Nain",NightElf="Elfe de la nuit",Gnome="Gnome",Orc="Orc",Undead="Mort-vivant",Troll="Troll",
- HighOrderSkyborne="Skyborne du Haut Ordre",WindshaperSkyborne="Skyborne Forgevent"}
+function R.people(race) return S.texts["race."..race] or race end
 local function races()
  local list={}
  for _,race in ipairs(M.races) do
-  list[#list+1]={key="r"..race,race=race,name=peoples[race] or race,text=race==S.live.race and T("talent.myRace") or "",code="",apply=function(b) b.race=race end}
+  list[#list+1]={key="r"..race,race=race,name=R.people(race),text=race==S.live.race and T("talent.myRace") or "",code="",apply=function(b) b.race=race end}
  end
  return list
 end
-R.people=function(race) return peoples[race] or race end
 local function current() return C.TalentString(S.sheet.talents) end
 local function rows()
  if R.races then
@@ -110,8 +108,8 @@ end
 local function tree(ui,j,tr,x,y,w,h)
  local b=S.sheet
  F.well(ui,x,y,w,h)
- F.text(ui,x+12,y+4,w-90,24,names[j],F.gold,15)
- F.text(ui,x+w-80,y+4,70,24,T(M.points(b.talents,j)>1 and "talent.points" or "talent.point",M.points(b.talents,j)),F.dim,13,"RIGHT")
+ F.text(ui,x+12,y+4,w-90,24,title(j),F.gold,15)
+ F.text(ui,x+w-80,y+4,70,24,T(S.many(M.points(b.talents,j)) and "talent.points" or "talent.point",M.points(b.talents,j)),F.dim,13,"RIGHT")
  local at=branches(ui,tr,b.talents,x,y,52)
  for _,v in ipairs(tr.talents) do
   local p=at[v.key]
@@ -170,11 +168,11 @@ local NEXT=3
 -- points that lead elsewhere. order gives the number of a talent.
 local function way(ui,j,tr,x,y,w,h,have,goal,order)
  F.well(ui,x,y,w,h)
- F.text(ui,x+12,y+4,w-90,24,names[j],F.gold,15)
+ F.text(ui,x+12,y+4,w-90,24,title(j),F.gold,15)
  -- What is already placed on the way: a point that leads elsewhere does not count.
  local n,all=0,M.points(goal,j)
  for _,v in ipairs(tr.talents) do n=n+(all>0 and math.min(have[v.key] or 0,goal[v.key] or 0) or have[v.key] or 0) end
- F.text(ui,x+w-80,y+4,70,24,all>0 and T("road.count",n,all) or T(n>1 and "talent.points" or "talent.point",n),F.dim,13,"RIGHT")
+ F.text(ui,x+w-80,y+4,70,24,all>0 and T("road.count",n,all) or T(S.many(n) and "talent.points" or "talent.point",n),F.dim,13,"RIGHT")
  local at=branches(ui,tr,next(goal) and goal or have,x,y,47)
  for _,v in ipairs(tr.talents) do
   local p=at[v.key]
@@ -247,7 +245,7 @@ local function destinations(ui,X,Y,w,h,road)
   local main,most=1,0
   for j=1,#trees do if M.points(b.talents,j)>most then main,most=j,M.points(b.talents,j) end end
   local weapon=b.talents.Mutilate and T("road.daggers") or b.options and b.options.backstab and T("road.dagger")
-  F.text(ui,x+14,y+23,wide-300,18,H.split(b.talents).."   ·   "..T("road.main",names[main])..(weapon and "   ·   "..weapon or ""),F.dim,12)
+  F.text(ui,x+14,y+23,wide-300,18,H.split(b.talents).."   ·   "..T("road.main",title(main))..(weapon and "   ·   "..weapon or ""),F.dim,12)
   F.text(ui,x+wide-290,y,276,W.LINE-4,b.on and T("road.chosen") or text,b.on and F.gold or b.common==spent and F.tone.up or F.dim,13,"RIGHT")
   ui.hit(x,y,wide,W.LINE-3,function() H.choose(b);R.view="trees";S.message=T("road.taken",b.name) end,b.name.."\n"..T("road.pick").."\n"..b.code)
  end)

@@ -7,9 +7,8 @@ local fmt,floor,max,min=string.format,math.floor,math.max,math.min
 local F={}
 S.fight=F
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
-local function comma(text) return (text:gsub("%.",",")) end
-local function whole(n) return (tostring(floor(n+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
-local function one(n) return (comma(fmt("%.1f",n)):gsub(",0$","")) end
+local comma,whole=S.comma,S.whole
+local function one(n) return comma((fmt("%.1f",n):gsub("%.0$",""))) end
 -- A margin at 95 %, never written as zero.
 local function within(margin) return comma(fmt("± %.1f",max(.1,margin))) end
 -- Turns the green hills into neutral ground, for what is neither solo, dungeon nor raid.
@@ -192,7 +191,7 @@ local function sources(r)
    local name,extra=S.sourceName(key,visual)
    local parts={}
    for _,q in ipairs({{v.casts,swings[key] and "swing" or "cast"},{v.crits,"crit"},{v.miss,"miss"},{v.dodge,"dodge"},{v.ticks,"tick"}}) do
-    if q[1]>=.05 then parts[#parts+1]=T("fight."..q[2]..(q[1]<1.95 and "" or q[2]=="miss" and "es" or "s"),one(q[1])) end
+    if q[1]>=.05 then parts[#parts+1]=T("fight."..q[2]..(not S.many(q[1],1.95) and "" or q[2]=="miss" and "es" or "s"),one(q[1])) end
    end
    local tip={}
    if #parts>0 then tip[1]=T("fight.each",table.concat(parts,", ")) end

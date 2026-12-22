@@ -209,7 +209,7 @@ function V.label(v)
  end
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end
-local function comma(text) return (text:gsub("%.",",")) end
+local comma=S.comma
 -- The answer before the numbers: which stone, and one or two words. Never more certain than the
 -- verdict itself: a gain that its margin can cancel is "too close", a partial one is "to check".
 function V.answer(v)
@@ -244,7 +244,7 @@ function V.because(v)
  local way,out=v.delta>0 and 1 or -1,{}
  for _,c in ipairs(v.causes) do
   if #out<2 and c[2]*way>=.2*math.abs(v.delta) then
-   out[#out+1]=source(c[1]).." "..(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2]):gsub("%.",",")) end
+   out[#out+1]=source(c[1]).." "..comma(string.format(math.abs(c[2])<9.95 and "%+.1f" or "%+.0f",c[2])) end
  end
  if #out>0 then return T("tip.because",table.concat(out,", ")) end
 end
@@ -278,12 +278,12 @@ function V.origin(v,later)
   if c then add("context",S.context.label(c,true)) end
   if v.margin and v.margin>0 then
    local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
-   add("margin",(digits:format(v.delta-v.margin):gsub("%.",",")),(digits:format(v.delta+v.margin):gsub("%.",",")))
+   add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
   end
   local proof=DeltaSimProof and DeltaSimProof[S.class and S.class.key]
   if proof then
    local several=c and c.targets>1
-   add("proof",(string.format("%.2f",several and proof.severalGap or proof.gap):gsub("%.",",")),several and proof.several or proof.cases)
+   add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
   end
  end
  for j,text in ipairs(v.warnings or {}) do if j<=3 then out[#out+1]=text end end
@@ -306,8 +306,7 @@ function V.phrase(v,required)
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
  local key=face=="up" and "better" or face=="down" and "worse" or v.open=="mixed" and "mixed" or v.direction=="equal" and "same" or "close"
- local text=T("tip."..key,S.yours(v.slot,v.old and v.old.id)):gsub("que un ","qu’un "):gsub("de un ","d’un ")
- return text,face
+ return S.elide(T("tip."..key,S.yours(v.slot,v.old and v.old.id))),face
 end
 -- Whole numbers from ten on, unless rounding would let the margin catch up with the gap.
 local function digits(v)
@@ -316,7 +315,7 @@ local function digits(v)
  local a,b=tonumber(string.format("%.0f",gap)),tonumber(string.format("%.0f",margin))
  return (a>b)==(gap>margin) and 0 or 1
 end
-local function short(v) return (V.amount(v,digits(v)):gsub(",0 "," ")) end
+local function short(v) return (V.amount(v,digits(v)):gsub("[.,]0 "," ")) end
 -- A margin is never written as zero. Without a gap there is nothing to be precise about.
 local function precision(v,context)
  if not v.margin then return T("tip.score") end
@@ -395,7 +394,7 @@ function V.ahead(a,two,brief)
   local margin=string.format(digits(v)==0 and v.margin>=1 and "%.0f" or "%.1f",math.max(.1,v.margin)):gsub("%.0$","")
   text=T("sixty.gap",short(v),comma(margin))
  else text=T(v.direction=="equal" and "sixty.equal" or "sixty.close") end
- return T("sixty.at")..(two and ", "..slots[v.slot]:gsub("^%u",string.lower) or "").." : "..text,S.native.tone[a.face]
+ return two and T("sixty.place",S.inside(slots[v.slot]),text) or T("sixty.line",text),S.native.tone[a.face]
 end
 -- What this answer supposes.
 function V.supposed(a)

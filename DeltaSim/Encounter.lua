@@ -1,8 +1,9 @@
 -- Boss identities and defenses come from WoWSims. Timings are editable assumptions.
 local S,M,D=DeltaSim,DeltaSimProfiles,DeltaSimSources
+local T=S.text
 local X={};S.encounter=X
 local max,min=math.max,math.min
-local list={{0,"Cible de raid",180,1,13262},{10184,"Onyxia",180,1,18423},{259913,"Umbrinoth",210,1,12640},
+local list={{0,"",180,1,13262},{10184,"Onyxia",180,1,18423},{259913,"Umbrinoth",210,1,12640},
  {265793,"Fel Imp",30,3,11815},{266100,"Enraged Felguard",45,2,17068},{266079,"Felhunter",45,3,18646}}
 function X.normalize(d)
  local t=d.target
@@ -19,13 +20,14 @@ function X.normalize(d)
  else t.pauseAt=clamp(t.pauseAt,0,d.duration-t.pauseLen) end
 end
 X.presets=list
+S.language.follow(function() list[1][2]=T("encounter.raid") end)
 function X.choose(index)
  local d=DeltaSimDB;local t=d.target
  local a=list[index];local boss=D.bosses[a[1]]
  t.boss=boss and a[1] or nil
  t.level=boss and boss[2] or 63;t.mob=boss and boss[3] or nil;t.armor=boss and boss[4] or 3731
  t.family=nil;t.addStart=nil;t.addEnd=nil;t.pauseAt=nil;t.pauseLen=nil;t.count=a[4]
- -- A preset encounter of WoWSims is in the zone of its first target. "Cible de raid" is nowhere.
+ -- A preset encounter of WoWSims is in the zone of its first target. The first one is nowhere.
  S.biomes.place(t,DeltaSimAreas.bosses[a[1]])
  d.followTarget=false;d.duration=a[3];d.durationVariation=0
  X.normalize(d)
@@ -33,12 +35,12 @@ end
 function X.select(index)
  X.choose(index)
  local biomes=S.biomes.label(DeltaSimDB.target)
- S.changed(list[index][2].."   ·   durée et nombre de cibles modifiables"..(biomes and "   ·   "..biomes or ""))
+ S.changed(list[index][2].."   ·   "..T("encounter.open")..(biomes and "   ·   "..biomes or ""))
 end
 function X.label(t)
  local boss=D.bosses[t.boss]
  local n=t.count or 1
- return (boss and boss[1] or "Combat").."   ·   "..n..(n>1 and " cibles" or " cible")..(t.pauseLen and "   ·   pause "..t.pauseLen.." s" or "")
+ return (boss and boss[1] or T("tab.fight")).."   ·   "..T(n>1 and "context.targets" or "encounter.target",n)..(t.pauseLen and "   ·   "..T("encounter.pause",t.pauseLen) or "")
 end
 -- Current white attack table. These are ceilings before temporary effects.
 function X.caps(p)
@@ -56,8 +58,8 @@ function X.caps(p)
  local critCap=100-white-dodge-(10+10*diff)+suppression
  local spell=(diff==3 and 17 or 4+diff)-(p.spellHit or 0)
  if S.class.key=="PALADIN" then spell=spell-4*(p.talents.divinePrecision or 0)-(p.stats.holyHit or 0) end
- return {{ranged and "Ratés des tirs" or "Ratés des techniques",max(0,miss-hit)},
- {ranged and "Critique distance" or "Esquive de la cible",ranged and p.rangedCrit or dodge},
- {ranged and "Marge critique tirs" or "Marge critique blanc",ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0))},
- {S.class.key=="PALADIN" and "Ratés du Sacré" or "Ratés des sorts",max(0,spell)}}
+ return {{T(ranged and "caps.shots" or "caps.techniques"),max(0,miss-hit)},
+ {T(ranged and "caps.rangedCrit" or "caps.dodge"),ranged and p.rangedCrit or dodge},
+ {T(ranged and "caps.shotRoom" or "caps.whiteRoom"),ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0))},
+ {T(S.class.key=="PALADIN" and "caps.holy" or "caps.spells"),max(0,spell)}}
 end
