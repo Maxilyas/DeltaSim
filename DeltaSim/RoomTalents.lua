@@ -1,5 +1,5 @@
--- Second room of the workshop: the three trees, what each invested talent is worth, and the known
--- builds side by side. The worth of a talent is the damage lost without all its points.
+-- Second room of the workshop: the three trees, what each invested talent is worth, the search of the best ones, and
+-- the known builds side by side. The worth of a talent is the damage lost without all its points.
 local S,M,C=DeltaSim,DeltaSimProfiles,DeltaSimCharacter
 local F,T,B,W=S.native,S.text,S.bench,S.workshop
 local R={first=1,needs="simulation"}
@@ -83,7 +83,16 @@ local function rows()
  if not B.current(id) then B.show(id,R.rows) end
  return R.rows
 end
-function R.enter() R.models,R.races,R.view=nil,nil,nil end
+-- Four views at level 60: the trees, the best talents (Search.lua), the known builds, the races.
+local tabs={{"trees","talent.trees","talent.treesTip"},{"best","seek.tab","seek.tabTip"},{"models","talent.models","talent.modelsTip"},{"races","talent.race"}}
+local function current_view() return R.models and "models" or R.races and "races" or R.best and "best" or "trees" end
+function R.show(key)
+ if key~="best" then S.search.stop() end
+ R.models,R.races,R.best,R.first=key=="models" or nil,key=="races" or nil,key=="best" or nil,1
+end
+function R.enter() R.models,R.races,R.best,R.view=nil,nil,nil,nil end
+function R.leave() S.search.stop() end
+function R.hint() if R.best and not walking() then return T("seek.hint") end end
 
 -- ---- drawing
 local CELL,ICON=60,36
@@ -110,7 +119,7 @@ local function tree(ui,j,tr,x,y,w,h)
  F.well(ui,x,y,w,h)
  F.text(ui,x+12,y+4,w-90,24,title(j),F.gold,15)
  F.text(ui,x+w-80,y+4,70,24,T(S.many(M.points(b.talents,j)) and "talent.points" or "talent.point",M.points(b.talents,j)),F.dim,13,"RIGHT")
- local at=branches(ui,tr,b.talents,x,y,52)
+ local at=branches(ui,tr,b.talents,x,y,51)
  for _,v in ipairs(tr.talents) do
   local p=at[v.key]
   local n=b.talents[v.key] or 0
@@ -272,21 +281,155 @@ local function walk(ui,X,Y,w,h)
  for j,tr in ipairs(trees) do way(ui,j,tr,X+(j-1)*(wide+6),Y,wide,364,road and road.have or H.learned() or {},road and road.target.talents or {},order) end
  band(ui,X,Y+368,w,road)
 end
+
+-- ---- the best talents: what the player keeps, then the answer as a list of moves
+local LEFT,ROW=330,28
+local function kept(ui,X,Y,w)
+ local Q,b=S.search,S.sheet
+ F.text(ui,X+14,Y+8,w-28,24,T("seek.keep"),F.gold,16)
+ F.text(ui,X+14,Y+32,w-28,50,T("seek.keepText"),F.dim,12,nil,3)
+ local seen,n,all={},0,0
+ for _ in pairs(b.talents) do all=all+1 end
+ local pitch=all>32 and 47 or 51
+ for _,tr in ipairs(trees) do
+  for _,v in ipairs(tr.talents) do
+   local x=b.talents[v.key]
+   if x then
+    local px,py=X+14+n%8*38,Y+90+math.floor(n/8)*pitch
+    local locked,row=Q.keep[v.key],R.by and R.by[v.key]
+    local value=row and row.value
+    n=n+1;seen[#seen+1]=row
+    F.stretch(ui,"skin4","rim",px,py,34,34,locked and "9FD8FF" or x==v.max and F.gold or F.tone.up)
+    ui.icon(px+3,py+3,28,nil,v.spell)
+    if locked then F.stretch(ui,"skin6","plate",px-1,py+22,36,13);F.text(ui,px-2,py+21,38,14,T("seek.kept"),"9FD8FF",10,"CENTER") end
+    if not B.blocked then
+     local idle=value and math.abs(value.delta)<.05
+     F.text(ui,px-3,py+34,40,14,idle and "=" or value and W.number(value.delta) or "…",idle and F.tone.same or value and value.n>=B.firm and F.tone[B.face(value)] or F.dim,idle and 13 or 11,"CENTER")
+    end
+    local tip=label(v).."   "..x.."/"..v.max..(value and "\n"..T(value.delta==0 and "seek.idle" or "talent.worth",W.explain(value)) or "").."\n"..T(locked and "seek.unlock" or "seek.lock")
+    ui.hit(px-2,py-1,38,50,function() Q.lock(v.key) end,tip,nil,nil,v.spell).nativeTip=tip:gsub("^[^\n]*\n","",1)
+   end
+  end
+ end
+ B.look(seen)
+ return Y+90+math.ceil(n/8)*pitch
+end
+local function column(ui,list,x,y,w,shown,gain)
+ F.text(ui,x,y,w,20,T(gain and "seek.in" or "seek.out"),F.gold,13)
+ for j=0,shown-1 do
+  local m=list[R.first+j]
+  if not m then break end
+  local top=y+22+j*ROW
+  local v,k=m.talent,m.to-m.from
+  F.stretch(ui,"skin4","rim",x,top,25,25,m.idle and not gain and F.tone.same or gain and F.gold or "8A8172")
+  ui.icon(x+2,top+2,21,nil,v.spell,not gain and m.to==0)
+  -- A long name takes two lines of smaller letters.
+  local long,tone=F.width(label(v),13)>w-68,m.idle and (gain and F.dim or F.tone.same) or F.ink
+  F.text(ui,x+31,top-(long and 1 or 0),w-66,long and 27 or 25,long and F.lay(label(v),11,w-68,2) or label(v),tone,long and 11 or 13,nil,long and 2 or nil)
+  F.text(ui,x+w-34,top,30,25,(k>0 and "+" or "-")..math.abs(k),gain and F.gold or F.ink,15,"RIGHT")
+  local tip=label(v).."\n"..T("seek.rank",m.to,v.max,m.from)..(m.idle and "\n"..T(gain and "seek.free" or "seek.lost") or "")
+  ui.hit(x-2,top-1,w,ROW-1,nil,tip,nil,nil,v.spell).nativeTip=tip:gsub("^[^\n]*\n","",1)
+ end
+end
+local function answer(ui,a,x,y,w,bottom)
+ local out,into={},{}
+ for _,m in ipairs(a.moves) do table.insert(m.to<m.from and out or into,m) end
+ local shown=math.floor((bottom-y-22)/ROW)
+ local most=math.max(#out,#into)
+ R.first=math.max(1,math.min(R.first or 1,math.max(1,most-shown+1)))
+ local half=(w-34)/2
+ column(ui,out,x+14,y,half,shown,false);column(ui,into,x+20+half,y,half,shown,true)
+ F.scroll(ui,x+w-7,y+22,shown*ROW-3,R.first,shown,most,function(step) R.first=R.first+step end)
+end
+local function best(ui,X,Y,w,h)
+ local Q=S.search
+ rows()
+ local running,job=Q.running("talents"),Q.talents
+ local found,on=Q.found("talents")
+ if running then found=nil end
+ F.well(ui,X,Y,LEFT,h)
+ local free=kept(ui,X,Y,LEFT)+4
+ local halted=not running and not found and Q.halted("talents")
+ if running then
+  F.text(ui,X+14,Y+h-96,LEFT-28,22,T("seek.trying",job.tried),F.gold,13)
+  F.timer(ui,X+14,Y+h-70,LEFT-28,10,job.part)
+ elseif B.blocked or job.reason and job.version==S.version then F.text(ui,X+14,Y+h-96,LEFT-28,40,B.blocked or job.reason,F.tone.same,13,nil,2) end
+ F.button(ui,X+14,Y+h-50,LEFT-28,38,T(running and "action.stop" or found and "seek.again" or halted and "seek.resume" or "seek.start"),function()
+  if running then Q.stop() else R.pick,R.first=nil,1;Q.start("talents") end
+ end,(running or found) and "dark" or "red",T("seek.startTip"),15)
+ local x,broad=X+LEFT+8,w-LEFT-8
+ F.well(ui,x,Y,broad,h)
+ local so=running and job.best
+ if not so and not (found and #found.answers>0) then
+  F.mark(ui,found and "same" or "none",x+broad/2,Y+150,44)
+  F.text(ui,x+40,Y+190,broad-80,60,T(running and "seek.wait" or found and "seek.none" or halted and "seek.halted" or "seek.how"),F.ink,15,"CENTER",3)
+  if found then F.text(ui,x+40,Y+252,broad-80,36,T("seek.noneText",found.tried),F.dim,13,"CENTER",2) end
+  return
+ end
+ if so then
+  local n=Q.moved(S.sheet.talents,so.q.talents)
+  W.head(ui,x,Y,broad,so,T(S.many(n) and "seek.points" or "seek.point",n),nil,T("seek.soFar"),true)
+  answer(ui,{moves=Q.moves(S.sheet.talents,so.q.talents)},x,Y+78,broad,Y+h-10);return
+ end
+ local top=Y
+ local list=found.answers
+ local pick=math.min(on or R.pick or #list,#list)
+ if on and R.pick and list[R.pick] then pick=R.pick end
+ local a=list[pick]
+ if #list>1 then
+  local wide=(broad-28-(#list-1)*6)/#list
+  for j,q in ipairs(list) do
+   local bx=x+14+(j-1)*(wide+6)
+   F.button(ui,bx,Y+10,wide,40,"",function() R.pick,R.first=j,1 end,j==pick and "red" or "dark",T("seek.name."..q.name).."\n"..T("seek.name."..q.name.."Tip"))
+   F.text(ui,bx+3,Y+11,wide-6,20,T("seek.name."..q.name),j==pick and "FFE28A" or "EFE8DA",12,"CENTER")
+   F.text(ui,bx+3,Y+29,wide-6,18,W.number(q.delta).." "..S.unit,j==pick and "FFFFFF" or F.tone.up,12,"CENTER")
+  end
+  top=Y+48
+ end
+ W.head(ui,x,top,broad,a,T(S.many(a.points) and "seek.points" or "seek.point",a.points),nil,W.precise(a))
+ local t=a.talents
+ F.text(ui,x+broad-124,top+50,110,20,H.split(t),F.ink,12,"RIGHT")
+ local why,close,most=S.verdict.because(a),nil,0
+ for _,b in ipairs(H.builds()) do local n=MAX-Q.moved(b.talents,t);if n>most then close,most=b,n end end
+ ui.hit(x+10,top+6,broad-20,66,nil,T("seek.about")..(why and "\n"..why or "")..(close and "\n"..T("seek.close",close.name,most,MAX) or "").."\n"..C.TalentString(t))
+ answer(ui,a,x,top+78,broad,Y+h-54)
+ -- What the two colours of the list mean, where there is room for it.
+ local lost,spare=0,false
+ for _,m in ipairs(a.moves) do if m.idle and m.to<m.from then lost=lost+m.from-m.to elseif m.idle then spare=true end end
+ if lost>0 and free+34<=Y+h-54 then F.text(ui,X+14,free,LEFT-28,32,T(S.many(lost) and "seek.losts" or "seek.lostOne",lost),F.tone.same,12,nil,2);free=free+36 end
+ if spare and free+34<=Y+h-54 then F.text(ui,X+14,free,LEFT-28,32,T("seek.spare"),F.dim,12,nil,2) end
+ -- These talents are measured with the way to play that suits them best.
+ local words={}
+ for _,c in ipairs(a.habits) do words[#words+1]=T("tune.pair",c.name,c.to) end
+ if #words>0 then
+  local text=table.concat(words,", ")
+  F.text(ui,x+14,Y+h-46,broad-206,18,T("seek.play"),F.gold,12);F.text(ui,x+14,Y+h-28,broad-206,18,F.fit(text,12,broad-208),F.ink,12)
+  ui.hit(x+10,Y+h-46,broad-200,36,nil,T("seek.play").."\n"..table.concat(words,"\n").."\n"..T("seek.playTip"))
+ end
+ local there=on==pick
+ F.button(ui,x+broad-184,Y+h-46,170,36,T(there and "seek.on" or "seek.put"),not there and function()
+  W.change(function(b) b.talents=M.copy(a.talents);b.options=M.copy(a.options);b.needsTalents,b.fallback=nil,nil end,T("seek.done"))
+ end or nil,there and "dark" or "red",T(there and "seek.onTip" or "seek.putTip"),14)
+end
 function R.draw(ui,X,Y,w,h)
  if walking() then walk(ui,X,Y,w,h);return end
+ local now=current_view()
+ for j,q in ipairs(tabs) do
+  F.button(ui,X+(j-1)*176,Y,170,30,T(q[2]),function() R.show(q[1]) end,now==q[1] and "red" or "dark",q[3] and T(q[3]) or T("talent.raceTip",R.people(S.sheet.race)),13)
+ end
+ Y,h=Y+38,h-38
+ if now=="best" then best(ui,X,Y,w,h);return end
  local list=rows()
  local y=Y+h-32
  local listed=R.models or R.races
- F.button(ui,X,y,112,30,T(R.models and "talent.trees" or "talent.models"),function() R.models,R.races,R.first=not R.models or nil,nil,1 end,R.models and "red" or "dark",T("talent.modelsTip"),13)
- F.button(ui,X+118,y,72,30,T("talent.race"),function() R.races,R.models,R.first=not R.races or nil,nil,1 end,R.races and "red" or "dark",T("talent.raceTip",R.people(S.sheet.race)),13)
- F.button(ui,X+196,y,102,30,T("talent.back"),function() W.change(function(b) b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options);auto(b);b.needsTalents=S.live.unreadable end) end,"dark",T("talent.backTip"),13)
- F.button(ui,X+304,y,64,30,T("talent.clear"),function() W.change(function(b) b.talents={};auto(b) end) end,"dark",nil,13)
+ F.button(ui,X,y,112,30,T("talent.back"),function() W.change(function(b) b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options);auto(b);b.needsTalents=S.live.unreadable end) end,"dark",T("talent.backTip"),13)
+ F.button(ui,X+118,y,72,30,T("talent.clear"),function() W.change(function(b) b.talents={};auto(b) end) end,"dark",nil,13)
  local spent=M.points(S.sheet.talents)
  -- One point a level from the tenth on: a leveling character prepares its last tree.
  local owned=math.max(0,S.live.level-9)
- F.text(ui,X+374,y,96,30,T("talent.spent",spent,MAX),spent==MAX and F.ink or F.tone.same,13,"CENTER")
- ui.hit(X+374,y,96,30,nil,T(owned<MAX and "talent.owned" or "talent.how",S.live.level,owned))
- code(ui,X+474,y,w-500)
+ F.text(ui,X+196,y,96,30,T("talent.spent",spent,MAX),spent==MAX and F.ink or F.tone.same,13,"CENTER")
+ ui.hit(X+196,y,96,30,nil,T(owned<MAX and "talent.owned" or "talent.how",S.live.level,owned))
+ code(ui,X+298,y,w-324)
  if listed then
   local sorted={}
   for _,row in ipairs(list) do if not row.error then sorted[#sorted+1]=row end end

@@ -106,11 +106,13 @@ S.review.choose(1);E.real=true;S.review.compare();mockFinish()'''.replace("Le ch
 E.lab("pieces",16);calm();W.change(W.rooms.pieces.shown[1].apply);mockFinish();calm()''');show(vm,"atelier-pieces")
     vm.execute('W.rooms.pieces.pick(16,"enchant");W.rooms.pieces.whole=true;calm()');show(vm,"atelier-enchantements")
     vm.execute('W.enter("talents");calm()');show(vm,"atelier-talents")
-    vm.execute('W.rooms.talents.models=true;calm()');show(vm,"atelier-specialisations")
+    vm.execute('W.rooms.talents.show("best");calm();S.search.start("talents");mockDrain(400000);calm()');show(vm,"atelier-meilleurs-talents")
+    vm.execute('W.rooms.talents.show("models");calm()');show(vm,"atelier-specialisations")
     vm.execute('W.rooms.talents.models=nil;W.enter("prep");calm()');show(vm,"atelier-preparation")
     vm.execute('W.rooms.prep.part="drink";calm()');show(vm,"atelier-consommables")
     vm.execute('W.enter("target");calm()');show(vm,"atelier-adversaire")
-    vm.execute('W.rooms.target.where=true;calm()');show(vm,"atelier-lieu")
+    vm.execute('W.rooms.target.tune=true;S.search.start("habits");mockDrain(400000);calm()');show(vm,"atelier-habitudes")
+    vm.execute('W.rooms.target.tune=nil;W.rooms.target.where=true;calm()');show(vm,"atelier-lieu")
     vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("%s");calm()'%said("Ma tenue de donjon","My dungeon outfit"));show(vm,"atelier-tenues")
     vm.execute('W.reset();mockFinish();W.rooms.sets.view="best";P.run();mockDrain(400000);S.Draw()');show(vm,"atelier-meilleure")
     vm.execute('W.rooms.sets.view="trade"');show(vm,"atelier-echange")
@@ -200,7 +202,7 @@ def run(names=()):
     parallel.run("pictures",[(n,()) for n in PARTS if not names or n in names])
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
- "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
+ "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
 def publish():

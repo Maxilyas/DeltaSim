@@ -105,12 +105,16 @@ Put anything you want on your trial character. Every line shows what it brings b
 | Room | For |
 | --- | --- |
 | **Items** | Any item of the game, its enchant, its suffix, its poisons and its stones. **Whole character** sorts your enchants by gain or by gold |
-| **Talents** | The three trees, with the value of each talent. The known builds, or a WoWSims code |
+| **Talents** | The three trees, with the value of each talent. **My best talents** says which points to move for your outfit and your fight. The known builds, or a WoWSims code |
 | **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
-| **Target** | The length, the level, the armor, the number of targets, the place, and how you play |
-| **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, import and export |
+| **Target** | The length, the level, the armor, the number of targets, the place, and how you play. **Tune the way I play** finds the habits that bring the most |
+| **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, then the talents that suit it, import and export |
 
 **Undo** goes back up to twenty steps. The cross of a trial only takes back that one.
+
+**Before you look for your best talents**, choose your fight: a talent marked “=” brings nothing in this one, but it may help you elsewhere. Click it to keep it. The answer names the points you lose. **Keep the utility**, when there is still a gain, loses none.
+
+![The points to move, and what they bring](media/en/meilleurs-talents.jpg)
 
 ![What the outfit of another player would do on you](media/en/tenue-d-un-autre.jpg)
 

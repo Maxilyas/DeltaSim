@@ -218,6 +218,14 @@ local function settings()
 end
 local function workshop(level)
  local E,W=S.essential,S.workshop
+ -- One of the long searches (Search.lua), its first frames, its first answer, then its end.
+ local function seek(name,kind)
+  local Q,P=S.search,S.planner
+  Q.start(kind);for j=1,3 do advance() end;main(name.." starting")
+  local n=0;while P.running and not Q[kind].best and n<60000 do advance();n=n+1 end
+  main(name.." so far");while P.running do advance() end
+  assert(not P.lastError,P.lastError);main(name.." done")
+ end
  E.navigate(5);main("workshop")
  local P,Z=W.rooms.pieces,W.rooms
  for _,q in ipairs({{16,"item"},{16,"enchant"},{16,"poison"},{16,"stone"},{17,"stone"},{10,"enchant"},{8,"item"},{13,"item"},{18,"item"}}) do
@@ -253,6 +261,10 @@ local function workshop(level)
    T.models=true;main("models waiting");settle();main("models");T.models=nil;T.races=true;settle();main("races");T.races=nil
    W.change(function(b) b.talents={} end);main("talents empty");settle()
    main("talents empty settled");W.undo();settle()
+   T.show("best");settle();main("best talents");seek("best talents","talents")
+   for j=1,#S.search.found("talents").answers do T.pick=j;main("best talents "..j);T.first=99;main("best talents "..j.." further");T.first=1 end
+   S.search.start("talents");for j=1,9 do advance() end;S.search.stop();S.search.lock(next(S.sheet.talents));S.search.lock(next(S.sheet.talents));main("best talents stopped")
+   for key in pairs(S.sheet.talents) do S.search.keep[key]=true end;seek("best talents kept","talents");S.search.keep={};T.show("trees")
   end
  end
  if W.useful("prep") then
@@ -275,6 +287,9 @@ local function workshop(level)
   for key in pairs({forest=1}) do for id,b in ipairs(S.biomes.list) do W.fight(function(d) S.biomes.clear(d.target);S.biomes.set(d.target,id,true) end);main("place "..b.key) end end
   W.fight(function(d) S.biomes.clear(d.target) end);R.where=nil
   if S.mana and S.mana.hunter then R.pets=true;main("pets waiting");settle();main("pets");R.pets=nil end
+  R.tune=true;main("habits");seek("habits","habits")
+  W.change(function(b) if S.class.key=="PALADIN" then b.options.seal,b.options.noHammer="righteous",true elseif S.class.key=="HUNTER" then b.options.noAimed,b.options.style=true,"sv_melee" else b.options.useSnD,b.options.evisCP=false,3 end end)
+  settle();seek("habits to change","habits");R.tune=nil;W.undo()
   S.context.apply("raid");settle()
  end
  if W.useful("sets") then
