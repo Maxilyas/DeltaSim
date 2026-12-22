@@ -128,7 +128,7 @@ local function bar(ui,v,X,Y)
   local w=n>3 and 74 or 86
   local x=X+WIDE-18-n*(w+6)+6
   if not v.undo then F.text(ui,x-150,y+2,140,34,T("home.play"),dim,13,"RIGHT") end
-  for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,14) end
+  for k,c in ipairs(v.contexts) do F.button(ui,x+(k-1)*(w+6),y+2,w,34,c.label,c.run,c.on and "red" or "dark",c.tip,long(c.label,14)<=w-8 and 14 or 13) end
  end
 end
 
@@ -205,7 +205,8 @@ end
 local function gauge(ui,r,x,y,w)
  F.gauge(ui,x,y,w,14,(V.answer(r)),r.delta,r.margin,V.span(r))
  F.text(ui,x,y+20,w*.3,18,T("items.low"),dim,12)
- F.text(ui,x+w*.28,y+20,w*.44,18,capital(S.yours(r.slot,r.old and r.old.id)),dim,12,"CENTER")
+ local worn=capital(S.yours(r.slot,r.old and r.old.id))
+ F.text(ui,x+w*.28,y+20,w*.44,18,worn,dim,long(worn,12)<=w*.44 and 12 or 10,"CENTER")
  F.text(ui,x+w*.7,y+20,w*.3,18,T("items.high"),dim,12,"RIGHT")
 end
 -- What counts first, then the remarks: speed, type of weapon, armor.
@@ -693,6 +694,7 @@ local function settings(ui,v,X,Y)
   y=y-up
   local n=row.options and #row.options or 0
   local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
+  if n>3 then for _,q in ipairs(row.options) do width=math.max(width,math.ceil(long(q.label,13))+8) end end
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)

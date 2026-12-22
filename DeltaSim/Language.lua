@@ -9,7 +9,9 @@ S.language=G
 -- One table for the whole session, filled again when the language changes: files may keep it.
 S.texts={}
 local users={}
-function G.add(key,name,texts) G.list[key]=texts;G.order[#G.order+1]={key=key,name=name} end
+local notes={}
+-- known translates the notes that the data files hold in French.
+function G.add(key,name,texts,known) G.list[key]=texts;notes[key]=known;G.order[#G.order+1]={key=key,name=name} end
 function G.client()
  local ok,name=pcall(GetLocale)
  return ok and name=="frFR" and "fr" or "en"
@@ -59,18 +61,17 @@ function S.many(n,from)
 end
 -- A name in the middle of a sentence: "main droite", "Main Hand".
 function S.inside(name) return french() and (name:gsub("^%u",string.lower)) or name end
+-- The type of a weapon, for a narrow cell. The name comes from the client.
+function S.brief(name) return french() and name or (name:gsub("^Two%-[Hh]anded ","2H ")) end
 -- "que un" is written "qu’un".
 function S.elide(text) return french() and (text:gsub("que un ","qu’un "):gsub("de un ","d’un ")) or text end
 -- The notes of the data files are in French (tools/effect_rules.py). English has them by their French text, then by
 -- the form of the ones that hold numbers.
 function S.note(text)
  if not text or french() then return text end
- local notes=G.list[G.key].notes
- if notes[text] then return notes[text] end
- for _,q in ipairs(notes) do
-  local out,n=text:gsub(q[1],q[2])
-  if n>0 then text=out end
- end
+ local known=notes[G.key]
+ if known[text] then return known[text] end
+ for _,q in ipairs(known) do text=text:gsub(q[1],q[2]) end
  return text
 end
 

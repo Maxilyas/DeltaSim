@@ -157,7 +157,7 @@ function F.cell(fact)
  local key="cell."..fact.key
  local text
  if fact.key=="weaponSpeed" then text=T(key,number(fact.from),number(fact.to))
- elseif fact.key=="skill" then text=T(key,fact.name,fact.rank,fact.max)
+ elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] or T("fact."..fact.key)) end
  return {text=text,tip=F.text(fact),side=S.path and S.path.side(fact),

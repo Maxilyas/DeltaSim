@@ -42,7 +42,7 @@ local notes={
  {" puissance des sorts"," spell power"},{" dégâts contre les démons"," damage against demons"},{" dégâts de feu"," Fire damage"},
  {" dégâts toutes les (%d+) s pendant (%d+) s"," damage every %1 sec for %2 sec"},{" déclenchements/min"," procs/min"},{" dégâts"," damage"},
 }
-local T={notes=notes,
+local T={
  ["quote"]="“%s”",
  ["class.ROGUE"]="Rogue",["class.HUNTER"]="Hunter",["class.PALADIN"]="Paladin",
  -- Places of the character and families of creatures.
@@ -434,7 +434,7 @@ local T={notes=notes,
  ["view.more"]="+ %d more",
  ["roll.tip"]="Gaps with your equipped item. DPS is simulated from level 60 on. DeltaSim never rolls for you.",
  ["view.itemLevel"]="item level %d",
- ["cell.dps"]="damage/s",
+ ["cell.dps"]="dmg/s",
  ["cell.ap"]="AP",
  ["cell.rap"]="ranged AP",
  ["cell.cr"]="crit",
@@ -1111,7 +1111,7 @@ local T={notes=notes,
  ["sixty.how"]="Simulated as if you were level 60, %s",["sixty.talents"]="Talents: %s",["sixty.gear"]="Your gear of today, without preparation",
  ["sixty.out"]="%d equipped item, unknown at level 60, does not count",["sixty.outs"]="%d equipped items, unknown at level 60, do not count",
  ["sixty.choose"]="No build chosen: these are the known talents\nclosest to yours. You can choose one in the workshop.",
- ["quest.keep"]="Nothing better today, one item will be at level 60",["quest.keeps"]="Nothing better today, %d items will be at level 60",
+ ["quest.keep"]="One item to keep for level 60",["quest.keeps"]="%d items to keep for level 60",
  ["quest.keepOne"]="Not better today, better at level 60",["quest.keepFlag"]="For level 60",
  ["home.keep"]="1 item to keep for level 60",["home.keeps"]="%d items to keep for level 60",
  ["items.untrained"]="Not learned yet",
@@ -1207,6 +1207,6 @@ local T={notes=notes,
  ["biome.removed"]="Biomes removed.",
 }
 local G=DeltaSim.language
-G.add("en","English",T)
+G.add("en","English",T,notes)
 -- The texts of the client, before the files that keep words of their own.
 G.speak()
