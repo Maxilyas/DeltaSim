@@ -419,3 +419,25 @@ function S.paintQuest(entries)
  end
  S.questError=err
 end
+-- The followed goal is text, under the windows of the game. Tracker.lua says where and when.
+local goalSet={pools={},counts={}}
+local function renderTracker(goal)
+ local list,w,h=S.trackerLayout(goal)
+ local f=S.trackerFrame
+ if not f then
+  f=window(goalSet,"DeltaSimTracker",w,h);S.trackerFrame=f
+  f:SetFrameStrata("LOW")
+ end
+ f:SetSize(w,h)
+ show(goalSet,list,w,h)
+ S.tracker.ready(f,goalSet.pools.hit[1])
+end
+function S.paintTracker(goal)
+ if not goal then if S.trackerFrame then S.trackerFrame:Hide() end;return end
+ local ok,err=pcall(renderTracker,goal)
+ if not ok then
+  if S.trackerFrame then S.trackerFrame:Hide() end
+  if S.trackerError~=err then print("|cffff948bDeltaSim|r "..tostring(err)) end
+ end
+ S.trackerError=err
+end

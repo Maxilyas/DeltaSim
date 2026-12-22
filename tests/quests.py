@@ -557,7 +557,7 @@ GameTooltip.shown=true;GameTooltip.lines={};GameTooltip:AddLine("Native item");G
 local get=GameTooltip.GetItem;GameTooltip.GetItem=nil
 GameTooltip.data={id=720};GameTooltip.info={getterName="GetQuestItem",getterArgs={"choice",1}}
 mockItemTooltip(GameTooltip,GameTooltip.data);mockDrain(60000)
-assert(GameTooltip:body():find("Statistiques supérieures",1,true),GameTooltip:body())
+assert(GameTooltip:body():find("Mieux que tes gants",1,true),GameTooltip:body())
 GameTooltip.GetItem=get;GameTooltip:Hide()
 assert(engineCalls==0)
 ''')

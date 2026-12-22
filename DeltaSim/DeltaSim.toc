@@ -44,6 +44,7 @@ Loot.lua
 Insights.lua
 Encounter.lua
 Auto.lua
+Bags.lua
 Planner.lua
 Kills.lua
 Goals.lua
@@ -58,6 +59,7 @@ NativeAtlas.lua
 Native.lua
 Widgets.lua
 Dock.lua
+Tracker.lua
 EquipmentViews.lua
 ManaViews.lua
 Review.lua

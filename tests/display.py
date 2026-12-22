@@ -70,15 +70,19 @@ for j,item in ipairs(L.bags) do
  local v=V.current(item)
  local body=tip:body()
  assert(v.delta and v.samples and v.samples>=24,item.name)
- assert(tip:NumLines()==2+(#item.slots==1 and 1 or 3),body)
- local first=body:match("^[^\\n]+")
- assert(first:find(V.label(v),1,true) and first:find(V.amount(v),1,true) and first:find(DeltaSimProfiles.slotNames[v.slot],1,true),body)
- assert(not body:find("combats",1,true) and not body:find("±",1,true),body)
+ -- A thin line, the answer, the gauge, the precision, what is left out, then the other slot.
+ local best=v.rows[v.best]
+ assert(tip:NumLines()==2+4+(best.partial and 1 or 0)+(#item.slots==1 and 0 or 1),body)
+ local first=body:match("^[^\\n]+\\n([^\\n]+)")
+ assert(first:find((V.phrase(best)),1,true) and first:find(best.delta<0 and "-%d+[%d,]* DPS|r$" or "+%d+[%d,]* DPS|r$"),body)
+ assert(#item.slots==1 or first:find(DeltaSimProfiles.slotNames[v.slot],1,true),body)
+ assert(body:find("À [%d,]+ DPS près, avec tes réglages") and not body:find("combats",1,true) and not body:find("±",1,true),body)
  -- Shift adds the precision, the enchant used, the reasons and the context.
  function IsShiftKeyDown()return true end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1)
  local long=tip:body()
  assert(long:find(v.samples.." combats",1,true) and long:find("± ",1,true) and long:find("Contexte",1,true),long)
+ assert(long:find(V.label(v),1,true) and long:find(V.amount(v),1,true) and long:find(DeltaSimProfiles.slotNames[v.slot],1,true),long)
  function IsShiftKeyDown()return false end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
  -- The lines added for the detail are emptied, as in the expert tooltip.
@@ -308,7 +312,7 @@ assert(expert:find(" combats",1,true) and expert:find("± ",1,true) and expert:f
 -- To Essentiel: nothing is recomputed, the sheet is the same table and the tooltip changes its wording only.
 assert(D.set("essential") and D.essential() and S.tab==1 and S.essentialModel())
 local short=GameTooltip:body():gsub("\\n+$","")
-assert(not short:find("\\n") and short:find("Épaules",1,true) and not short:find("combats",1,true),short)
+assert(select(2,short:gsub("\\n",""))==3 and short:find("Moins bien que tes épaulières",1,true) and not short:find("combats",1,true),short)
 assert(S.essentialModel().value==results.dps)
 mockDrain(60000)
 assert(engineCalls==calls and not S.busy and not P.running)
@@ -748,7 +752,7 @@ SlashCmdList.DELTASIM("contexte raid")
 assert(S.same(d,DeltaSimDB.target))
 GameTooltip:hover(mockBags[0][1]);mockDrain(60000)
 local body=GameTooltip:body()
-assert(body:find(" EP",1,true) and not body:find("DPS",1,true) and not body:find("±",1,true) and not body:find("combats",1,true),body)
+assert(body:find(" EP",1,true) and body:find("sans combat simulé",1,true) and not body:find("DPS",1,true) and not body:find("±",1,true) and not body:find("combats",1,true),body)
 function IsShiftKeyDown()return true end
 mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1)
 body=GameTooltip:body()
