@@ -217,18 +217,8 @@ local function bar(ui,v,X,Y)
   local number=v.unit=="EP" and comma(fmt("%.0f",v.value)) or digits(v.value)
   local w=math.ceil(long(number,27))+8
   F.text(ui,X+20,y,w,38,number,v.stale and dim or ink,27)
-  if v.gain then
-   local face=v.gainMargin and math.abs(v.gain)<=v.gainMargin and "same" or v.gain>0 and "up" or "down"
-   local text=short(v.gain)
-   local wide=long(text,18)+8
-   F.text(ui,X+22+w,y+8,40,24,v.unit,dim,14)
-   F.text(ui,X+64+w,y+1,wide,36,text,v.stale and dim or tone[face],18)
-   F.text(ui,X+66+w+wide,y+8,120,24,T("bar.trial"),dim,13)
-   ui.hit(X+16,y,w+wide+160,38,nil,v.summaryTip or v.subtitle)
-  else
-   F.text(ui,X+22+w,y+8,240,24,T("bar.worn",v.unit),dim,14)
-   ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
-  end
+  F.text(ui,X+22+w,y+8,240,24,T("bar.worn",v.unit),dim,14)
+  ui.hit(X+16,y,w+190,38,nil,v.summaryTip or v.subtitle)
   if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
   if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
