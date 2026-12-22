@@ -1,7 +1,7 @@
 -- DeltaSim window, slash commands and the runner that spreads the simulation over frames.
 
 local E, C = DeltaSimEngine, DeltaSimCharacter
-local RS = {}
+local RS = DeltaSim or {}
 DeltaSim = RS
 -- The independent reference harness can also load the original combat module alone.
 RS.class=DeltaSimClasses and DeltaSimClasses.active
@@ -113,7 +113,7 @@ function RS.stop(message,completed)
  if RS.comparing and RS.comparing.result and not completed then
   local r=RS.comparing.result
   r.interrupted=true
-  if not r.n then r.error,r.code="Comparaison interrompue.","stopped" end
+  if not r.n then r.error,r.code=RS.text("reason.stopped"),"stopped" end
  end
  runner:SetScript("OnUpdate",nil)
  if RS.results and RS.results.preview then RS.results=nil end
@@ -169,8 +169,11 @@ function RS.characterKey()
  return UnitGUID("player") or (UnitName("player").."-"..GetRealmName())
 end
 function RS.read(reset)
- if combat() then RS.message="Lecture disponible hors combat.";return false end
- if not RS.supported() then say("Classe non prise en charge. Modules disponibles   ·   "..table.concat(DeltaSimClasses.names,", "));return false end
+ if combat() then RS.message=RS.text("ui.readLater");return false end
+ if not RS.supported() then
+  local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
+  say(RS.text("ui.noClass",table.concat(names,", ")));return false
+ end
  local saved=DeltaSimDB
  local key=RS.characterKey()
  saved.characters=saved.characters or {}
@@ -203,7 +206,7 @@ function RS.read(reset)
  -- Migrate the last 0.4 edit once, keeping the user's named saves intact.
  if not state.sheet and state.project then
   state.saved=state.saved or {}
-  local old=state.project;old.name="0.4  ·  "..(old.name or "Sauvegarde")
+  local old=state.project;old.name="0.4  ·  "..(old.name or RS.text("sets.old"))
   table.insert(state.saved,1,old)
   state.project=nil
  end
@@ -216,7 +219,7 @@ function RS.read(reset)
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
- RS.changed(reset and (RS.ep and "Équipement porté rétabli." or live.level~=60 and RS.text("level.read") or "Personnage relu et préparation de raid rétablie.") or nil)
+ RS.changed(reset and (RS.text(RS.ep and "ui.wornBack" or live.level~=60 and "level.read" or "ui.readRaid")) or nil)
  if RS.history then RS.history.level() end
  return true
 end
@@ -225,7 +228,7 @@ function RS.toggleMode(use)
  if RS.planner then RS.planner.stop() end
  RS.state.useEP=use or nil;RS.ep=use and RS.class.ep or nil;RS.unit=use and "EP" or "DPS"
  RS.last=nil;RS.past={}
- RS.changed(use and "Mode équipement · EP" or "Simulation de combat · DPS")
+ RS.changed(RS.text(use and "ui.modeEP" or "ui.modeDPS"))
  if RS.auto then RS.auto.reset() end
  redraw()
 end
@@ -234,8 +237,8 @@ function RS.replace(b)
 end
 function RS.profile()
  local p=M.build(RS.sheet,DeltaSimDB)
- if RS.sheet.needsTalents and not next(RS.sheet.talents) then p.error="Choisis tes talents ou charge un modèle." end
- if RS.sheet.level and RS.sheet.level~=60 then p.error="Niveau 60 requis." end
+ if RS.sheet.needsTalents and not next(RS.sheet.talents) then p.error=RS.text("error.talents") end
+ if RS.sheet.level and RS.sheet.level~=60 then p.error=RS.text("error.level") end
  return p
 end
 -- Completed fights can be reused after undo or changing tabs.
@@ -252,7 +255,7 @@ function RS.undo()
  local back=table.remove(RS.past)
  if back then
   RS.undoing=true;RS.replace(back);RS.undoing=nil
-  RS.message="Dernière modification annulée."
+  RS.message=RS.text("ui.undone")
  end
 end
 function RS.restore()
@@ -276,7 +279,7 @@ end
 function RS.newSeed()
  cache={};RS.last=nil
  RS.seed=((RS.seed or time())+7919)%1000000+1
- RS.changed("Nouvelle série de combats prête.")
+ RS.changed(RS.text("ui.newSeed"))
 end
 -- What the pieces and the talents on trial bring over what the character really has.
 local function gain(r,result,own)
@@ -368,9 +371,9 @@ function RS.runSeries(jobs,n,early,preview,complete,owner)
  RS.busy=true;RS.comparing=owner;RS.progress=0;RS.message=nil
  redraw()
  runner:SetScript("OnUpdate",function()
-  if combat() then RS.stop("Calcul interrompu en combat.");redraw();return end
+  if combat() then RS.stop(RS.text("ui.fighting"));redraw();return end
   local ok,res,progress=advance(DeltaSimDB.budget or 5)
-  if not ok then RS.stop("Erreur du moteur.");if owner then owner.result.error,owner.result.code=RS.message,"engine";RS.loot.draw() end;say(res);redraw();return end
+  if not ok then RS.stop(RS.text("ui.engine"));if owner then owner.result.error,owner.result.code=RS.message,"engine";RS.loot.draw() end;say(res);redraw();return end
   if not res then RS.progress=progress;if RS.updateProgress then RS.updateProgress(progress) end;return end
   RS.stop(nil,true)
   complete(res,n)
@@ -381,8 +384,8 @@ function RS.simulate(weights,quiet,automatic)
  if RS.ep then
   redraw();return
  end
- if RS.busy then RS.stop("Calcul annulé.");redraw();return end
- if combat() then say("Lance la simulation hors combat.");return end
+ if RS.busy then RS.stop(RS.text("essential.cancelled"));redraw();return end
+ if combat() then say(RS.text("ui.simulateLater"));return end
  if (not RS.live or RS.stale) and not RS.read() then return end
  local b=RS.profile()
  local jobs={b}
@@ -408,13 +411,13 @@ function RS.simulate(weights,quiet,automatic)
     RS.weights[i]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
    end
    if not RS.results then publish(res[1],b) end
-   if not automatic then say(string.format("Poids calculés sur %d combats par variante.",n)) end
+   if not automatic then say(RS.text("ui.weighed",n)) end
   else
    publish(res[1],b,own and res[2])
    if RS.history then RS.history.note() end
    local r=RS.results
    r.elapsed=math.max(0,clock()-started)/1000
-   if not automatic then say(string.format("%.1f DPS   ± %.1f à 95 %%   ·   %d combats",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
+   if not automatic then say(RS.text("ui.result",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
   end
  end
  RS.weighing=weights or nil
@@ -442,6 +445,8 @@ local function init()
  DeltaSimDB=DeltaSimDB or {}
  copyDefaults(DeltaSimDB,DEFAULTS)
  local d=DeltaSimDB
+ RS.language.speak()
+ if not fresh then RS.language.renew(d) elseif RS.language.key~="fr" then d.spoken=RS.language.key end
  RS.display.init(d,fresh)
  d.budget=d.budget==3 and 3 or d.budget==8 and 8 or 5
  d.iterations=math.max(10,math.min(10000,math.floor(tonumber(d.iterations) or 200)))
@@ -485,12 +490,12 @@ events:SetScript("OnEvent",function(self,e,name)
   return
  end
  if e=="PLAYER_REGEN_DISABLED" then
-  if RS.busy then RS.stop("Calcul interrompu en combat.") end
+  if RS.busy then RS.stop(RS.text("ui.fighting")) end
   if RS.frame and RS.frame:IsShown() then RS.frame:Hide() end
  elseif (e=="PLAYER_EQUIPMENT_CHANGED" or e=="PLAYER_TALENT_UPDATE") and RS.live then
   RS.stale=true
   -- Out of combat the reading below finds out what changed: an event that changes nothing keeps every answer.
-  if combat() then RS.changed("Équipement modifié. Relis le personnage avant de simuler.") end
+  if combat() then RS.changed(RS.text("ui.stale")) end
  elseif e=="PLAYER_LEVEL_UP" then
   if type(name)=="number" and not (issecretvalue and issecretvalue(name)) then RS.knownLevel=name end
   if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
@@ -504,9 +509,10 @@ end)
 SLASH_DELTASIM1="/dsim"
 SLASH_DELTASIM2="/deltasim"
 SlashCmdList.DELTASIM=function(msg)
- if combat() then say("DeltaSim est disponible hors combat.");return end
+ if combat() then say(RS.text("ui.later"));return end
  if not DeltaSimDB then init() end
  local cmd,arg=(msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+ cmd=RS.display.words[cmd] or cmd
  if cmd=="" then RS.toggle();return end
  if (not RS.live or RS.stale) and not RS.read() then return end
  RS.display.tell()
@@ -522,7 +528,7 @@ SlashCmdList.DELTASIM=function(msg)
    local read,value=pcall(C_AddOnProfiler.GetAddOnMetric,"DeltaSim",Enum.AddOnProfilerMetric.RecentAverageTime)
    time=read and type(value)=="number" and value or nil
   end
-  say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and (string.format("%.2f",time):gsub("%.",",")) or "?",RS.auto.total-RS.auto.done))
+  say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and RS.comma(string.format("%.2f",time)) or "?",RS.auto.total-RS.auto.done))
   -- Each part goes on without the one that failed, and says nothing: its error can be read here.
   for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},
    {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
@@ -540,7 +546,7 @@ SlashCmdList.DELTASIM=function(msg)
  if cmd=="auto" then
   if arg~="" and arg~="on" and arg~="off" then say("/dsim auto [on||off]");return end
   RS.auto.set(arg=="on" or (arg=="" and not DeltaSimDB.lootAuto))
-  say(DeltaSimDB.lootAuto and "Comparaison automatique activée." or "Comparaison automatique désactivée.")
+  say(RS.text(DeltaSimDB.lootAuto and "ui.autoOn" or "ui.autoOff"))
   return
  end
  if cmd=="banque" then RS.loot.open(3);return end
@@ -551,7 +557,7 @@ SlashCmdList.DELTASIM=function(msg)
  if (cmd~="talents" or arg=="") and RS.display.route(cmd) then return end
  if RS.ep then
   if cmd=="run" then RS.open();RS.Draw()
-  else say("Mode équipement en EP. /dsim sacs, objectifs, atelier, enchants, favoris, dps.") end
+  else say(RS.text("ui.helpEP")) end
   return
  end
  if cmd=="fresh" then RS.newSeed();RS.simulate(false);return
@@ -559,11 +565,11 @@ SlashCmdList.DELTASIM=function(msg)
  elseif cmd=="talents" then
   if arg=="auto" then RS.state.talentString=nil
   elseif M.validTalents(C.ParseTalentString(arg)) then RS.state.talentString=arg
-  else say("Code de talents invalide.");return end
+  else say(RS.text("ui.talentCode"));return end
   if RS.read() then
    local z=RS.sheet
    z.talents=M.copy(RS.live.talents);z.needsTalents=RS.live.unreadable;z.options=RS.mana and M.copy(RS.live.options) or {};z.fallback=RS.live.fallback
-   RS.changed("Talents actualisés.")
+   RS.changed(RS.text("ui.talentsRead"))
   end
   redraw();return
  elseif cmd=="poison" then
@@ -573,20 +579,20 @@ SlashCmdList.DELTASIM=function(msg)
   local kind,n=code:match("^(%a+)(%d)$");n=tonumber(n)
   if code=="auto" then RS.state[k]=nil
   elseif n and n>=1 and (kind=="ip" and n<=6 or kind=="dp" and n<=5 or kind=="tx" and n==1) then RS.state[k]={kind=kind:upper(),rank=n}
-  else say("Poison invalide.");return end
+  else say(RS.text("ui.poisonWrong"));return end
   if RS.read() then
    RS.sheet.poisons[h]=M.copy(RS.state[k] or RS.live.poisons[h])
    if not RS.sheet.poisons[h] and RS.sheet.autoRaid then M.prepareHand(RS.sheet,h=="mh" and 16 or 17) end
-   RS.changed("Poison actualisé.")
+   RS.changed(RS.text("ui.poisonRead"))
   end
   redraw();return
  elseif cmd=="debug" then
   local p=RS.profile()
-  say("Talents "..C.TalentString(p.talents))
-  say(string.format("Fiche de raid %.0f PA, %.2f %% crit.",p.ap,p.crit))
+  say(RS.text("ui.debugTalents",C.TalentString(p.talents)))
+  say(RS.text("ui.debugSheet",p.ap,p.crit))
   for _,w in ipairs(p.warnings) do say(w) end
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
- else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo||donjon||raid||perso], verdict <lien>, butin [lien], banque, quetes [on||off], oublis [on||off||tout], auto [on||off], run, fresh, talents <code>||auto, poison mh||oh ip6||dp4||tx1||auto, reset, debug");return end
+ else say(RS.text("ui.help"));return end
 end

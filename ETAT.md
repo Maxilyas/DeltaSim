@@ -2,6 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
+- La **0.25.0** parle anglais ou français, selon le jeu ou le choix du joueur.
 - La **0.24.0** remplace la fenêtre principale et les neuf onglets par [une seule fenêtre](docs/FENETRE.md) de cinq pages. Elle ajoute [les lieux par difficulté et la tenue idéale](docs/OBJECTIFS.md), [l’Atelier](docs/ATELIER.md), [le compagnon de progression](docs/PROGRESSION.md), les bonus de lieu et [un moteur plus rapide](docs/MOTEUR.md).
 - La **0.23.1** affiche la version installée. Un crash du jeu signalé le 22 décembre a lieu dans `Wow_loader.dll`, un fichier du client ([analyse](ROADMAP.md)).
 - La **0.23.0** compare aussi une [récompense de quête unique](docs/QUETES.md).
@@ -82,7 +83,7 @@ Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à m
 12. **Options de l’addon sans référence.** Le Chasseur hybride avec Appel du faucon ou Tir de précision, l’hybride à deux armes et l’hybride sans arme à distance suivent des règles raisonnables mais aucun cas de référence ne les couvre. Renforts temporaires et pause non plus.
 13. **[C3 · Effets encore partiels](docs/C3.md).** Sur les 59 objets initiaux, 11 ont désormais un modèle intégré et 23 sont hors rotation. [25 objets et Grand Crusader](Effets-a-verifier.csv) nécessitent encore des mesures. Chercher en priorité la fréquence par main de Grand Crusader et des armes, puis les dégâts des neuf invocations et les six mécanismes inconnus.
 14. **Bonus de lieu en jeu.** Lire l’infobulle de l’objet 19120 à Hyjal et ailleurs, de jour et de nuit pour l’ensemble d’Eskhandar, et noter ce que comptent les sous-zones d’un raid.
-15. **Ensuite** viennent la version anglaise, puis la diffusion ([conditions](docs/CURSEFORGE.md)). Plus tard, l’enregistrement local des combats de progression, le Guerrier et le Mage, la stabilisation (1.0).
+15. **Ensuite** vient la diffusion ([conditions](docs/CURSEFORGE.md)). Plus tard, l’enregistrement local des combats de progression, les autres classes, la stabilisation (1.0).
 <!-- taches:fin -->
 
 ## Reprendre le travail

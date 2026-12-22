@@ -1,5 +1,5 @@
 -- Only the player's completed damage session is read. No CLEU, group history or network calls.
-local S,M=DeltaSim,DeltaSimProfiles
+local S,M,T=DeltaSim,DeltaSimProfiles,DeltaSim.text
 local R={page=1}
 S.review=R
 local min,max,fmt=math.min,math.max,string.format
@@ -43,10 +43,9 @@ local function copyBase()
  return {sheet=b,target=M.copy(DeltaSimDB.target)}
 end
 local pending,serial,prior,latest=nil,0,{},nil
-local unreadable="Dernier combat illisible : données protégées ou absentes. Tu peux saisir ton DPS."
 local function makeRow(total,duration,label,manual)
  if not total or not duration or duration<1 or duration>86400 or total<=0 then return end
- return {at=time(),dps=total/duration,total=total,duration=duration,label=label or "Combat",manual=manual,spells={}}
+ return {at=time(),dps=total/duration,total=total,duration=duration,label=label or T("review.fight"),manual=manual,spells={}}
 end
 local function collect(source,details,seconds)
  if not source or not safe(source.isLocalPlayer) then return end
@@ -76,9 +75,9 @@ local function fetch(id,seconds)
 end
 local function readMeter(manual)
  local api=C_DamageMeter
- if not api or query(api.IsDamageMeterAvailable)==false then return nil,"Compteur Blizzard indisponible." end
+ if not api or query(api.IsDamageMeterAvailable)==false then return nil,T("review.noMeter") end
  local sessions=query(api.GetAvailableCombatSessions)
- if not sessions then return nil,"Aucune session accessible hors combat." end
+ if not sessions then return nil,T("review.noSession") end
  local candidates,hidden={}
  for _,s in ipairs(sessions) do
   local id=safe(s) and number(s.sessionID)
@@ -86,8 +85,8 @@ local function readMeter(manual)
    candidates[#candidates+1]={id=id,seconds=number(s.durationSeconds)}
   else
    -- Unknown ordering. Never pair an older session with the latest pull automatically.
-   if not manual then return nil,unreadable end
-   hidden=unreadable
+   if not manual then return nil,T("review.unreadable") end
+   hidden=T("review.unreadable")
   end
  end
  table.sort(candidates,function(a,b)return a.id>b.id end)
@@ -99,8 +98,8 @@ local function readMeter(manual)
   local r=fetch(id,entry.seconds)
   if not r then
    -- An older session never stands in for a fight whose figures are protected or missing.
-   if not manual then return nil,unreadable end
-   hidden=unreadable
+   if not manual then return nil,T("review.unreadable") end
+   hidden=T("review.unreadable")
   else
    local signature=id.."/"..r.duration.."/"..r.total
    local known=prior[signature]
@@ -108,12 +107,12 @@ local function readMeter(manual)
     if manual then R.row=known;R.page=1;R.error=nil end
     return known,hidden
    end
-   if not manual and latest and id<=latest then return nil,"Aucune nouvelle session terminée." end
+   if not manual and latest and id<=latest then return nil,T("review.nothingNew") end
    if not manual and pending and math.abs(pending.elapsed-r.duration)>max(6,r.duration*.2) then
-    return nil,"La durée du compteur diffère du combat. Importe-le manuellement."
+    return nil,T("review.otherLength")
    end
    local ctx=not manual and pending
-   r.label=ctx and ctx.boss or "Session Blizzard"
+   r.label=ctx and ctx.boss or T("review.session")
    r.snapshot=ctx and ctx.snapshot or nil
    r.casts=ctx and ctx.casts or nil
    r.outcome=ctx and ctx.outcome or nil
@@ -124,13 +123,13 @@ local function readMeter(manual)
    return r,hidden
   end
  end
- return nil,hidden or "Aucun dégât personnel lisible. Tu peux saisir ton DPS."
+ return nil,hidden or T("review.noDamage")
 end
 function R.import(manual)
  if not S.state or S.ep then return end
- if blocked() then R.error="Le compteur se lit hors combat uniquement.";return end
+ if blocked() then R.error=T("review.fighting");return end
  local ok,r,msg=pcall(readMeter,manual)
- if not ok then R.error="Données protégées ou compteur incompatible.";return end
+ if not ok then R.error=T("review.protected");return end
  if msg then R.error=msg end
  return r
 end
@@ -138,44 +137,43 @@ function R.manual()
  local dps=tonumber((R.dps or ""):gsub(",","."):match("^[%d%.]+$") or "")
  local seconds=tonumber(R.seconds)
  if not dps or not seconds or dps<=0 or dps>1000000 or seconds<10 or seconds>1200 then
-  R.error="Saisis un DPS positif et une durée de 10 à 1 200 s.";return
+  R.error=T("review.wrong");return
  end
- store(makeRow(dps*seconds,seconds,"Saisie manuelle",true))
+ store(makeRow(dps*seconds,seconds,T("review.manual"),true))
  R.form=nil
 end
 -- White hits have no spell of their own: 0 stands for them on both sides.
 local aliases={["Main Hand"]=0,["Off Hand"]=0,["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
  ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715}
-local cooldowns={ROGUE={{13750,"Poussée d’adrénaline","AdrenalineRush"},{13877,"Déluge de lames","BladeFlurry"}},
- HUNTER={{3045,"Tir rapide"},{19574,"Courroux bestial","bestialWrath"}},PALADIN={{20216,"Faveur divine","divineFavor"}}}
+local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}}}
 local function advice(r,p)
  if not r.casts or not next(r.casts) then return end
  for _,v in ipairs(cooldowns[S.class.key] or {}) do
-  if not r.casts[v[1]] and (not v[3] or p.talents[v[3]]) and r.duration>=30 then
-   return "Aucune utilisation observée · "..v[2]..". Vérifie sa disponibilité."
+  if not r.casts[v[1]] and (not v[2] or p.talents[v[2]]) and r.duration>=30 then
+   return T("review.unused",T("review.spell."..v[1]))
   end
  end
 end
 function R.compare()
  if S.busy or blocked() then return end
  local r=current()
- if not r then R.error="Importe un combat ou saisis un DPS.";return end
- if r.duration<10 or r.duration>1200 then R.error="Durée hors simulation (10 à 1 200 s).";return end
+ if not r then R.error=T("review.none");return end
+ if r.duration<10 or r.duration>1200 then R.error=T("review.length");return end
  local snap=r.snapshot or copyBase()
- if not snap then R.error="Relis ton équipement.";return end
+ if not snap then R.error=T("review.stale");return end
  local d={duration=r.duration,durationVariation=0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
  S.encounter.normalize(d)
  local p=M.build(snap.sheet,d)
- if p.error or S.live.level~=60 or snap.sheet.needsTalents then R.error=p.error or "Vérifie le niveau et les talents.";return end
+ if p.error or S.live.level~=60 or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
  R.error=nil
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
  S.runSeries({p},n,nil,nil,function(results)
   local z=results[1]
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
-  r.reference=r.snapshot and "Équipement au départ" or "Équipement actuel"
+  r.reference=T(r.snapshot and "review.then" or "review.now")
   r.scenario=S.encounter.label(p.target)
-  r.warn=p.warnings[1] or snap.sheet.fallback and "Talents de secours" or nil
+  r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
   for name,v in pairs(z.abilities) do
    local icon=icons(name)
    local id=aliases[name] or icon.spell
@@ -219,12 +217,15 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
 end)
 local function spellName(id)
  local name=C_Spell and query(C_Spell.GetSpellName,id)
- return name or query(GetSpellInfo,id) or (id==0 and "Attaques" or "Sort #"..id)
+ return name or query(GetSpellInfo,id) or (id==0 and T("review.swings") or T("review.spell",id))
 end
 -- ---- the real fights, beside the simulated ones. Drawn on the combat page.
 local LEFT=236
-local function whole(v) return (tostring(math.floor(v+.5)):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")) end
-local function length(v) local s=math.floor(v+.5);return s<120 and s.." s" or math.floor(s/60).." min"..(s%60>0 and " "..s%60 or "") end
+local whole=S.whole
+local function length(v)
+ local s=math.floor(v+.5)
+ return s<120 and T("fight.seconds",s) or s%60==0 and T("fight.minutes",s/60) or T("review.both",math.floor(s/60),s%60)
+end
 -- One line per technique of either side: what was measured, what the simulation expects.
 local function techniques(r)
  local by,rows={},{}

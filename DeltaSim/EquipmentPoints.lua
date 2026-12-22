@@ -2,15 +2,18 @@
 local class=DeltaSimClasses.active
 if not class or class.mode~="equipment" then return end
 local M,C,db=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
+local S,T=DeltaSim,DeltaSim.text
 local EP={}
 class.ep=EP
-M.slotNames[18]=class.slot
-local keys={str="Force",agi="Agilité",int="Intelligence",spi="Esprit",ap="PA",rap="PA à distance",
- sp="Dégâts des sorts",holy="Dégâts du Sacré",pierce="Pénétration des sorts",cr="Score de critique",
- hr="Score de toucher",er="Score d’expertise",haste="Score de hâte",arp="Pénétration d’armure",
- mp5="Mana / 5 s",mh="Dégâts/s main droite",oh="Dégâts/s main gauche",bow="Dégâts/s à distance",
- holyHit="Toucher sacré (%)",rhit="Toucher distance (%)"}
+local keys={}
 EP.labels=keys
+S.language.follow(function()
+ if class.key=="PALADIN" then M.slotNames[18]=T("slot.libram") end
+ for _,k in ipairs({"str","agi","int","spi","ap","rap","sp","holy","pierce","cr","hr","er","haste","arp","mp5","mh","oh","bow","holyHit","rhit"}) do keys[k]=T("stat."..k) end
+ for _,profile in ipairs(class.profiles) do
+  profile.name,profile.description=T("profile."..class.key.."."..profile.key),T("profile."..class.key.."."..profile.key..".how")
+ end
+end)
 function EP.profile()
  local state=DeltaSim and DeltaSim.state
  for _,profile in ipairs(class.profiles) do
@@ -19,10 +22,9 @@ function EP.profile()
  return class.profiles[1]
 end
 function EP.select(profile)
- local S=DeltaSim
  if S.state.gearProfile==profile.key then return end
  S.epPage=1;S.state.gearProfile=profile.key
- S.changed("Profil actif   ·   "..profile.name)
+ S.changed(T("ui.profile",profile.name))
  if S.loot.pick then S.loot.pick.result=nil end
 end
 function M.live()
@@ -48,7 +50,7 @@ function M.fits(i,s)
  return true
 end
 function M.canEquip(gear,s,id)
- if s==17 and id and (db.items[gear[16]] or {}).hand==4 then return false,"Remplace d’abord l’arme à deux mains." end
+ if s==17 and id and (db.items[gear[16]] or {}).hand==4 then return false,T("error.twoHands") end
  return canEquip(gear,s,id)
 end
 function M.enchantFits(e,i)
@@ -109,20 +111,20 @@ function M.build(b)
   if id then
    local i=db.items[id]
    if not i or not M.fits(i,slot) then
-    p.partial[slot]="Objet inconnu ou incompatible"
+    p.partial[slot]=T("part.item")
    else
     local suffix=i.suffix and db.suffixes[b.suffix[slot]]
     local e=M.enchant(b,slot)
     accumulate(t,i,suffix,e,slot)
-    if i.suffix and not suffix then p.partial[slot]="Suffixe non évalué"
-    elseif b.ench[slot] and not e then p.partial[slot]="Enchantement inconnu"
-    elseif M.partialItem(id) or M.partialEnchant(e) then p.partial[slot]="Effet spécial non chiffré" end
+    if i.suffix and not suffix then p.partial[slot]=T("part.suffix")
+    elseif b.ench[slot] and not e then p.partial[slot]=T("part.enchant")
+    elseif M.partialItem(id) or M.partialEnchant(e) then p.partial[slot]=T("part.effect") end
    end
    if p.partial[slot] then p.warnings[#p.warnings+1]=M.slotNames[slot].."   ·   "..p.partial[slot] end
   end
  end
- if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error="Main gauche incompatible avec l’arme à deux mains." end
- if b.level and b.level~=60 then p.error="Niveau 60 requis." end
+ if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error=T("error.offHand") end
+ if b.level and b.level~=60 then p.error=T("error.level") end
  p.score=points(t,profile)
  return p
 end
@@ -133,8 +135,8 @@ function EP.note(before,after)
    if note then return note end
   end
  end
- for id,n in pairs(before.sets) do if n~=(after.sets[id] or 0) and n>=2 then return "Bonus d’ensemble non chiffré" end end
- for id,n in pairs(after.sets) do if n~=(before.sets[id] or 0) and n>=2 then return "Bonus d’ensemble non chiffré" end end
+ for id,n in pairs(before.sets) do if n~=(after.sets[id] or 0) and n>=2 then return T("part.set") end end
+ for id,n in pairs(after.sets) do if n~=(before.sets[id] or 0) and n>=2 then return T("part.set") end end
 end
 function EP.explain(before,after)
  local changes,lines={},{}
@@ -145,13 +147,13 @@ function EP.explain(before,after)
   end
  end
  table.sort(changes,function(a,b)return math.abs(a.amount)>math.abs(b.amount) end)
- if before.equipment[17] and not after.equipment[17] then lines[1]="Main gauche retirée dans le calcul." end
+ if before.equipment[17] and not after.equipment[17] then lines[1]=T("diff.offHand") end
  local sets={}
  for id,n in pairs(before.sets) do sets[id]=true end
  for id,n in pairs(after.sets) do sets[id]=true end
  for id in pairs(sets) do
   local a,b=before.sets[id] or 0,after.sets[id] or 0
-  if a~=b then lines[#lines+1]=DeltaSim.names.set(id).."   ·   "..a.." → "..b.." pièces" end
+  if a~=b then lines[#lines+1]=T("diff.set",S.names.set(id),a,b) end
  end
  for i=1,math.min(5,#changes) do
   local q=changes[i]

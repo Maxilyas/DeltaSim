@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.24.0"
+A.build="0.25.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -195,7 +195,7 @@ local function onItem(t,data)
  if not v and enabled() and S.live and S.facts.available() and S.facts.equippable(link) then unknown(t,link) end
  if not v or (data and data.id and data.id~=v.id) then return end
  if not enabled() then
-  if I.has(v.id) then t:AddLine("|cffffd27aFavori DeltaSim|r",1,1,1,false) end
+  if I.has(v.id) then t:AddLine("|cffffd27a"..S.text("wish.tip").."|r",1,1,1,false) end
   return
  end
  if v.info.suffix and not v.suffix then
@@ -468,7 +468,7 @@ local function work(dt)
    if saved then saved.final=true end
    job=nil;focus=nil;asked={};return
   end
-  job.result={rows={},notes={},error="Calcul indisponible.",code="engine"}
+  job.result={rows={},notes={},error=S.text("reason.engine"),code="engine"}
  elseif not res then return
  else
   L.score(job.result,res,job.n,job.n)

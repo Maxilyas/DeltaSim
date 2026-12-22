@@ -46,9 +46,9 @@ function O.search(work,pause)
  for _,s in ipairs(M.slots) do
   local id=base.gear[s];local i=db.items[id]
   if id and (not i or (i.suffix and not base.suffix[s]) or base.pendingLinks and base.pendingLinks[s] or base.ench[s] and not M.enchant(base,s)) then
-   O.reason="Données incomplètes · "..M.slotNames[s];return
+   O.reason=S.text("best.incomplete",M.slotNames[s]);return
   end
-  if id then add(id,base.suffix[s],"Équipé") end
+  if id then add(id,base.suffix[s],S.text("biome.worn")) end
  end
  for _,v in ipairs(L.bags) do add(v.id,v.suffix,v.origin) end
  if L.bankOpen then for _,v in ipairs(L.bank) do add(v.id,v.suffix,v.origin) end end
@@ -89,7 +89,7 @@ function O.search(work,pause)
  end
  O.exact=combinations<=(O.deep and 800 or 160)
  O.pool=pool
- P.candidates=0;P.message=O.exact and "Toutes les combinaisons" or "Recherche progressive par emplacement"
+ P.candidates=0
  local seen,leaders={},{}
  local baseline={key="",base=base,delta=0,margin=0}
  local function same(b,s,ref,t) return b.gear[s]==ref.gear[t] and b.suffix[s]==ref.suffix[t] end
@@ -210,7 +210,7 @@ function O.search(work,pause)
  end
  local final=min(#leaders,O.deep and 10 or 5)
  O.finalCount=final
- P.total=P.done+final;P.message="Vérification des meilleures tenues"
+ P.total=P.done+final
  for j=1,final do
   O.fraction=0
   local r=score(leaders[j].base,O.deep and 1000 or 200,false)

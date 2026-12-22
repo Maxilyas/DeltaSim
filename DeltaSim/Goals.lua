@@ -826,7 +826,7 @@ function G.announce(here)
     text=T(#p.pieces>1 and "goal.all" or "goal.here",#p.pieces,table.concat(names,", "))..(more>0 and " "..T(more>1 and "goal.mores" or "goal.more",more) or "")
    end
    local open,taken={},{}
-   for _,q in ipairs(G.quests(p)) do local list=q.taken and taken or open;list[#list+1]="« "..q.name.." »" end
+   for _,q in ipairs(G.quests(p)) do local list=q.taken and taken or open;list[#list+1]=S.quote(q.name) end
    local quests={}
    if #open>0 then quests[1]=T(#open>1 and "goal.questsOpen" or "goal.questOpen",table.concat(open,", ")) end
    if #taken>0 then quests[#quests+1]=T(#taken>1 and "goal.questsTaken" or "goal.questTaken",table.concat(taken,", ")) end
@@ -858,8 +858,7 @@ end
 -- ---- the followed place, shown on screen by Tracker.lua
 local function amount(v)
  if v.facts then return nil end
- local text=S.deltaDisplay(v.delta,math.abs(v.delta)<9.95 and 1 or 0)
- return (text:gsub("%.",","))
+ return S.comma((S.deltaDisplay(v.delta,math.abs(v.delta)<9.95 and 1 or 0)))
 end
 G.amount=amount
 local function lines(p)
@@ -899,7 +898,7 @@ function G.tracked()
  for _,line in ipairs(goal.lines or {}) do
   local done=mine[line.id] or nil
   if not done then left=left+1 end
-  list[#list+1]={text=S.names.item(line.id) or line.text,where=line.where and S.names.giver({line.kind or 0,0,line.where}),amount=line.amount,tone=line.rough and "same" or "up",done=done}
+  list[#list+1]={text=S.names.item(line.id) or line.text,where=line.where and I.who({line.kind or 0,0,line.where}),amount=line.amount,tone=line.rough and "same" or "up",done=done}
  end
  return {place=goal.name,note=left==0 and T("goal.reached") or nil,lines=list}
 end

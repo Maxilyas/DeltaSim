@@ -260,7 +260,7 @@ local function keep(o)
 end
 function R.keep(name)
  local b=M.copy(S.sheet)
- b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date("%d/%m") or #saved()+1)
+ b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date(T("sets.date")) or #saved()+1)
  keep(b)
 end
 -- An outfit that was just read (Inspect.lua): the list opens on it.
@@ -381,7 +381,7 @@ local function best(ui,X0,Y,w,h)
  F.mark(ui,none and "same" or face,x+30,Y+30,30)
  F.text(ui,x+54,Y+12,broad-160,36,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none and F.ink or F.tone[face],none and 14 or 18,nil,none and 2 or nil)
  if not none then F.text(ui,x+broad-110,Y+8,96,36,W.number(row.delta),F.tone[face],26,"RIGHT") end
- F.text(ui,x+14,Y+50,broad-28,20,O.complete and T("items.precise",W.number(row.delta).." "..S.unit,(string.format((row.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,row.margin or 0)):gsub("%.",",")),row.n or 0) or T("best.soFar"),F.dim,12)
+ F.text(ui,x+14,Y+50,broad-28,20,O.complete and T("items.precise",W.number(row.delta).." "..S.unit,S.comma(string.format((row.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,row.margin or 0))),row.n or 0) or T("best.soFar"),F.dim,12)
  local LINE=44
  local shown=math.floor((h-128)/LINE)
  R.line=math.max(1,math.min(R.line,math.max(1,#row.changes-shown+1)))

@@ -210,7 +210,7 @@ local function resolveItems(p, c)
 			if it.onUse and not usedOnUse[id] and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
 				usedOnUse[id] = true
 				c.onUse[#c.onUse + 1] = { id = id, def = it.onUse, label = it.name }
-				c.effects[#c.effects + 1] = it.name .. ": " .. (it.onUse.label or "") .. " (à activer)"
+				c.effects[#c.effects + 1] = it.name .. ": " .. (it.onUse.label or "") .. " (on use)"
 			end
 		end
 	end
