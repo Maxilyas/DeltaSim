@@ -65,6 +65,10 @@ long={}
 for id,i in pairs(DeltaSimCatalog.items) do if i.name and i.kind and i.kind<13 then long[#long+1]=id end end
 table.sort(long,function(a,b) local x,y=#DeltaSimCatalog.items[a].name,#DeltaSimCatalog.items[b].name;if x~=y then return x>y end;return a<b end)
 '''
+def drawn(name,commands,dims,seen=True):
+    """seen=False: only the texts, for a picture nobody will look at. Painting the stone takes most of the time."""
+    if ui.FONTS:ui.draw(None,name,strict=True,commands=[c for c in commands.values() if seen or c.k=="label"],dims=dims,scale=2)
+
 def choices(level):
     vm=quests.drakkisath() if level==60 else quests.session()
     vm.execute("login();prices={}"+LONG)
@@ -78,7 +82,7 @@ def choices(level):
         for done in (False,True):
             if done:vm.execute("settle()")
             vm.execute("texts()")
-            if ui.FONTS:ui.draw(None,"forge-%d-%d"%(level,n),strict=True,commands=list(s.questLayout(s.quests.entries).values()),dims=size,scale=2)
+            drawn("forge-%d-%d"%(level,n),s.questLayout(s.quests.entries),size,seen=done)
     # Every state of the heading, with the notes that go with it.
     vm.execute('''
 local Q=DeltaSim.quests
@@ -96,8 +100,7 @@ for _,status in ipairs({"best","only","lead","several","trade","flat","later","n
 end
 Q.state=state
 '''.replace("local state=Q.state","local state=Q.state;headings={}"))
-    if ui.FONTS:
-        for commands in g.headings.values():ui.draw(None,"forge-titre",strict=True,commands=list(commands.values()),dims=s.quests.size(3),scale=2)
+    for j in range(1,len(g.headings)+1):drawn("forge-titre",g.headings[j],s.quests.size(3),seen=j==len(g.headings))
     print("Level",level,": one to eight rewards with the longest names, every heading OK")
 
 def loot():
@@ -106,7 +109,7 @@ def loot():
     quests.bind(vm)
     for k,item in enumerate(("long[1]","long[2]","17068","18821","13965","8250")):
         vm.execute("mockStart(%d,mockItem(%s),40);until_(function() return L.active end,200);drawn()"%(k+1,item))
-        if ui.FONTS:rolls.picture(vm,"forge-jet-%d"%k)
+        drawn("forge-jet-%d"%k,ui.s.rollLayout(ui.s.loot.active),tuple(ui.s.rollSize.values()),seen=False)
         vm.execute("until_(function() return not S.busy end)")
         vm.execute("frames(20);drawn()")
         if ui.FONTS:rolls.picture(vm,"forge-jet-%d"%k)
