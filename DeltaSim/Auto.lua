@@ -18,6 +18,7 @@ local function wake()
 end
 local function redraw()
  if S.bags then S.bags.refresh() end
+ if S.tracker then S.tracker.draw() end
  if S.tab==7 and S.frame and S.frame:IsShown() then S.Draw() end
 end
 function A.cached(key) return enabled() and cache[key] or nil end

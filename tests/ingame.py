@@ -339,14 +339,17 @@ function CreateFrame(kind,name,...)
   function f:SetFrameStrata(n) self.strata=n end
   -- Where the player lets it go, from the upper left of the screen.
   function f:leave(a,b) x=a/s;y=-b/s end
+  f.strings={}
+  function f:CreateFontString() local t=create("FontString");self.strings[#self.strings+1]=t;return t end
  end
  return f
 end
 function up() local f=DeltaSim.trackerFrame;assert(not DeltaSim.trackerError,DeltaSim.trackerError);return f~=nil and f:IsShown() end
 function area() return DeltaSim.tracker.area end
+-- What is written on the screen now, not what the goal says.
 function words()
  local t={}
- for _,c in ipairs((DeltaSim.trackerLayout(goal))) do if c.k=="label" then t[#t+1]=(c.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end end
+ for _,z in ipairs(DeltaSim.trackerFrame.strings) do if z.shown then t[#t+1]=(z.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end end
  return table.concat(t,"\\n")
 end
 """
@@ -404,9 +407,8 @@ area().scripts.OnClick(area(),"LeftButton");assert(page==2 and S.frame:IsShown()
 area().scripts.OnClick(area(),"RightButton");assert(not up() and printed[#printed]:find("quand tu en suis un autre",1,true))
 S.tracker.draw();mockEvent("BAG_UPDATE_DELAYED");assert(not up())
 goal.lines[2].done=true;S.tracker.draw();assert(not up(),"a piece obtained is not a new goal")
-table.remove(goal.lines,2);S.tracker.draw();assert(not up())
-goal.lines[#goal.lines+1]={text="Autre pièce",amount="+3",tone="same"};S.tracker.draw();assert(up(),"another piece is a new goal")
-area().scripts.OnClick(area(),"RightButton");assert(not up());goal.place="Uldaman";S.tracker.draw();assert(up())
+goal.lines[#goal.lines+1]={text="Autre pièce",amount="+3",tone="same"};S.tracker.draw();assert(not up(),"new numbers are not a new goal")
+goal.place="Uldaman";S.tracker.draw();assert(up())
 area().scripts.OnClick(area(),"RightButton");assert(not up());S.tracker.set(true);assert(up())
 -- The switch.
 S.tracker.set(false);assert(not up() and DeltaSimDB.tracker==false);S.tracker.draw();assert(not up());S.tracker.set(true);assert(up())
@@ -426,6 +428,39 @@ goal.place="Zul’Farrak";S.tracker.draw();assert(up())
 local f=S.trackerFrame;assert(f.corner[1]=="TOPLEFT" and f.corner[3]==40 and f.corner[4]==-500)
 """)
     print("Tracker: content, colours, place, drag, saved place, click, put aside, switch, no goals module OK")
+
+def tracker_reads():
+    """The goal answers from what DeltaSim has read, a moment after the events of the game."""
+    vm=session()
+    vm.execute(LOGIN+GOAL+"""
+local S,V=DeltaSim,DeltaSimDB
+S.goals={tracked=function()
+ if not S.live then return end
+ local mine={};for _,v in ipairs(S.loot.bags) do mine[v.id]=true end
+ return {place="Cœur du Magma",lines={{text="Quick Strike Ring",amount="+14",tone="up",done=mine[18821]},{text="Eskhandar’s Pelt",amount="+5",tone="up",done=mine[18204]}}}
+end}
+mockBags={[0]={mockItem(8250)},[1]={}}
+-- At login the text comes back by itself, once the character is read.
+mockEvent("PLAYER_ENTERING_WORLD");assert(not up() and not S.live)
+mockDrain(60000);assert(S.live and up() and words():find("Quick Strike Ring  +14",1,true) and not words():find("obtenu",1,true),words())
+-- Looted with the window closed: checked off as soon as the bags are read, not at the event after.
+assert(not S.frame or not S.frame:IsShown())
+mockBags[0][2]=mockItem(18821);mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
+assert(words():find("Quick Strike Ring  obtenu",1,true) and words():find("Eskhandar’s Pelt  +5",1,true),words())
+-- A goal that breaks stops neither the reading of the character nor the comparisons.
+S.goals.tracked=function() return {place={},lines={{text="x"}}} end
+assert(S.read()==true and S.tracker.lastError);S.auto.lastError=nil
+mockBags[0][3]=mockItem(17068);mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000);assert(not S.auto.lastError and S.auto.cached("17068/0"))
+""")
+    # Automatic comparisons off: the bags stay unread, the character is enough.
+    vm=session()
+    vm.execute(LOGIN+GOAL+"""
+local S=DeltaSim
+DeltaSimDB.lootAuto=false
+S.goals={tracked=function() return S.live and goal end}
+mockEvent("PLAYER_ENTERING_WORLD");S.read();assert(up())
+""")
+    print("Tracker after a login and after a loot, from what DeltaSim reads; a broken goal stops nothing OK")
 
 def tracker_fight():
     vm=session()
@@ -610,5 +645,5 @@ mockBags[0]={mockItem(1935),mockItem(720),mockItem(252447),mockItem(8250),mockIt
 
 if __name__=="__main__":
     import parallel
-    parallel.run("ingame",[(n,()) for n in ("level_sixty","bank","leveling","points","other_addons","tooltips","tracker","tracker_fight")])
+    parallel.run("ingame",[(n,()) for n in ("level_sixty","bank","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
     print("In the game: tooltips, bags and tracker OK")

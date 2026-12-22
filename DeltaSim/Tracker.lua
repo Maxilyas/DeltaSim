@@ -96,16 +96,13 @@ local function goal()
  if not ok then K.lastError=g;return end
  if type(g)=="table" and type(g.lines)=="table" then return g end
 end
--- A right click puts this goal aside, for this character. Another place or another piece is a new goal;
--- a piece obtained is not.
+-- A right click puts this goal aside, for this character, until another one is followed. The place names
+-- the goal: its pieces change with the numbers.
 local function store() return S.state or K end
 local function aside(g)
- local old=store().trackerAside
- if type(old)~="table" then return false end
- local same=old.place==g.place
- for _,v in ipairs(g.lines) do if not old[v.text or ""] then same=false end end
- if not same then store().trackerAside=nil end
- return same
+ local s=store()
+ if s.trackerAside~=(g.place or "") then s.trackerAside=nil end
+ return s.trackerAside~=nil
 end
 local function edges(f)
  local s=f:GetEffectiveScale()
@@ -138,9 +135,7 @@ local function signature(g)
  end
  return table.concat(t,"\1")
 end
--- Cheap when nothing changed: the bags and the equipment call it often. A fight ends with one.
-function K.draw()
- if combat() then return end
+local function draw()
  local g=goal()
  if g and aside(g) then g=nil end
  local now=g and signature(g)
@@ -151,6 +146,19 @@ function K.draw()
  end
  K.yield()
 end
+-- Cheap when nothing changed: each reading of the bags calls it. A fight ends with one.
+function K.draw()
+ if combat() then return end
+ local ok,err=pcall(draw)
+ if not ok then K.lastError=err end
+end
+-- The goal speaks of the character, who is read a moment after the login and after each change.
+local read=S.read
+function S.read(reset)
+ local ok=read(reset)
+ if ok then K.draw() end
+ return ok
+end
 function K.set(on)
  DeltaSimDB.tracker=on and true or false
  store().trackerAside=nil
@@ -159,11 +167,8 @@ end
 function K.click(button)
  if combat() then return end
  if button=="RightButton" then
-  local g=K.goal
-  if not g then return end
-  local names={place=g.place}
-  for _,v in ipairs(g.lines) do names[v.text or ""]=true end
-  store().trackerAside=names
+  if not K.goal then return end
+  store().trackerAside=K.goal.place or ""
   K.draw()
   print("|cffffd100DeltaSim|r "..T("tracker.aside"))
   return
