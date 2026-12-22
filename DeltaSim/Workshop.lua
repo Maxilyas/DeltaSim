@@ -165,7 +165,8 @@ end
 -- was found, the title says so on two lines. rough: the search goes on, the number has no colour yet.
 function W.head(ui,x,y,w,value,title,without,text,rough)
  local face=S.bench.face(value)
- F.mark(ui,without and "same" or rough and "none" or face,x+30,y+30,30)
+ local check=face=="same" and value.note and math.abs(value.delta)>(value.margin or 0)
+ F.mark(ui,without and "same" or rough and "none" or check and "check" or face,x+30,y+30,30)
  F.text(ui,x+54,y+12,w-160,36,title,(without or rough) and F.ink or F.tone[face],without and 14 or 18,nil,without and 2 or nil)
  if not without then F.text(ui,x+w-110,y+8,96,36,whole(value.delta),rough and F.dim or F.tone[face],26,"RIGHT") end
  F.text(ui,x+14,y+50,w-28,20,text,F.dim,12)

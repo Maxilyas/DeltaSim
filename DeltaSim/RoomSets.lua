@@ -389,8 +389,12 @@ local function best(ui,X0,Y,w,h)
  local value={delta=row.delta,margin=row.margin,n=row.n,note=row.note}
  local face=B.face(value)
  local extra=row.extra
- local none=not extra and (#row.changes==0 or O.complete and face~="up")
- W.head(ui,x,Y,broad,value,none and T("best.already") or #row.changes==0 and T("best.sameGear") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,O.complete and W.precise(row) or T("best.soFar"))
+ -- A clear gap with an effect that is not counted has to be looked at: neither a gain nor "already the best".
+ local open=row.note and row.delta>(row.margin or 0)
+ local none=not extra and (#row.changes==0 or O.complete and face~="up" and not open)
+ W.head(ui,x,Y,broad,value,none and T("best.already") or #row.changes==0 and T("best.sameGear") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none,
+  O.complete and W.precise(row)..(open and face~="up" and "  "..T("tip.partial") or "") or T("best.soFar"))
+ if open and face~="up" and O.complete then ui.hit(x+10,Y+48,broad-20,22,nil,row.note) end
  -- The talents and the habits found for this outfit, and their part of the number.
  local LINE,top=44,Y+76
  if extra then

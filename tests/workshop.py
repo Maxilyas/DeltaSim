@@ -514,6 +514,14 @@ local used;for _,q in ipairs(O.results) do for _,id in pairs(q.base.gear) do if 
 assert(O.pool["19019/0"] and used);O.wishes=nil;I.toggle(19019)
 -- Leaving the room stops the search.
 P.run();for i=1,5 do advance() end;assert(P.running);W.enter("pieces");S.Draw();assert(not P.running)
+-- A clear gap beside an effect that is not counted: to look at, never "already among the best".
+W.enter("sets");W.rooms.sets.view="best"
+local O,kept=S.outfit,{S.outfit.complete,S.outfit.results,S.outfit.index}
+O.complete,O.index,O.results=true,1,{{delta=82,margin=5,n=200,note="Un effet n’est pas compté.",changes={16},base=M.copy(S.sheet)}}
+local T=S.texts;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+assert(not seen(T["best.already"]) and seen(string.format(T["best.move"],1)) and seen("+82 DPS") and seen(T["tip.partial"]))
+O.results[1].delta=3;assert(seen(T["best.already"]))
+O.complete,O.results,O.index=kept[1],kept[2],kept[3];S.Draw()
 ''')
     print("Workshop: saved outfits, models, three fights, best of the bags, locks, followed pieces OK")
 
