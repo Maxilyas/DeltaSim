@@ -510,6 +510,7 @@ local T={
 ["tip.percent"]="%s %% de tes dégâts",["tip.common"]="Des deux côtés : %s",
 ["home.weak"]="Ton point faible : %s",["home.weakGain"]=", %s à gagner (%s).",["home.weakPlace"]=", à renouveler (%s).",
 ["home.weakTip"]="Ton point faible : c’est ici que tu as le plus à gagner sans attendre.",["sheet.weak"]="à changer",
+["menu.left"]="Clic : ouvrir ou fermer la fenêtre",["menu.right"]="Clic droit : les réglages",["menu.key"]="Ouvrir ou fermer DeltaSim",["menu.combat"]="La fenêtre s’ouvre hors combat.",
 ["perf.line"]="%s Mo de mémoire   ·   %s ms par image ces derniers instants   ·   %d pièces en attente. Rien ne tourne en combat.",
 ["origin.title"]="D’où vient ce chiffre ?",
 ["origin.fights"]="%d combats complets simulés avec ta tenue, puis les mêmes avec cette pièce. Tout le reste est identique.",
