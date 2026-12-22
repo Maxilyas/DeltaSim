@@ -174,7 +174,7 @@ function W.model(v)
  v.sub=S.message or T("room."..W.room..(W.room=="talents" and S.live.level<60 and "Road" or "").."Tip")
  v.undo=#S.past>0 and W.undo or nil
  v.trying=W.trying()
- if v.trying then v.reset=W.reset end
+ if v.trying then v.reset,v.resetTip=W.reset,T("work.resetTip") end
 end
 local HEAD=38
 function W.draw(ui,X,Y,w,h,v)

@@ -25,6 +25,8 @@ end
 function Z.opening()
  if DeltaSimDB and DeltaSimDB.tour and not Z.step and S.live and S.sheet then Z.start() end
 end
+-- Below level 60 the bar holds one sentence instead of the three fights: the frame takes it whole.
+local function low() return S.facts.available() end
 local function go(way)
  local n=Z.step+way
  if n<1 then return elseif n>#steps then Z.stop();S.essential.navigate(1);return end
@@ -46,6 +48,7 @@ function Z.draw(ui,out,X,Y,docked)
  local x,y,w,h
  if s.sheet and docked then x,y,w,h=X+2,Y+62,8,518
  elseif s.sheet then x,y,w,h=18,18,396,636
+ elseif s.key=="fight" and low() then x,y,w,h=X+14,Y+s.y,788,s.h
  else x,y,w,h=X+s.x,Y+s.y,s.w,s.h end
  -- The words stand where the rectangle leaves the most room.
  local BW,BH=380,178
@@ -72,7 +75,7 @@ function Z.draw(ui,out,X,Y,docked)
  for _,q in ipairs({{bx,by,BW,2},{bx,by+BH-2,BW,2},{bx,by,2,BH},{bx+BW-2,by,2,BH}}) do F.stretch(ui,"skin7","gloss",q[1],q[2],q[3],q[4],"A08A55") end
  F.text(ui,bx+20,by+12,BW-100,28,T("tour."..s.key),F.gold,18)
  F.text(ui,bx+BW-80,by+12,60,28,T("tour.step",Z.step,#steps),F.dim,13,"RIGHT")
- F.text(ui,bx+20,by+42,BW-40,80,T("tour."..s.key..(s.sheet and docked and "Docked" or S.facts.available() and S.texts["tour."..s.key.."Low"] and "Low" or "Text")),F.ink,14,nil,4)
+ F.text(ui,bx+20,by+42,BW-40,80,T("tour."..s.key..(s.sheet and docked and "Docked" or low() and S.texts["tour."..s.key.."Low"] and "Low" or "Text")),F.ink,14,nil,4)
  local function button(a,b,label,fn,kind)
   F.stretch(ui,"skin7",kind=="red" and "button_red" or "button_dark",a,by+BH-46,b,32)
   F.text(ui,a+4,by+BH-46,b-8,32,label,kind=="red" and "FFE28A" or "EFE8DA",14,"CENTER")

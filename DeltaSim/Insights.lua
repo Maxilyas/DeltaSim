@@ -21,7 +21,7 @@ function I.explain(before,after,old,id)
   stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..T("diff."..label).."|r"
  end
  if S.mana then if S.mana.hunter then diff("rap","rap");diff("rangedCrit","rcrit",true) else diff("sp","sp");diff("holy","holy") end;diff("mana","mana") end
- diff("ap","ap");diff("agility","agi");diff("strength","str")
+ diff("ap",S.mana and S.mana.hunter and "ap" or "power");diff("agility","agi");diff("strength","str")
  diff("hit","hit",true);diff("crit","crit",true);diff("expertise","er",true)
  -- A weapon says more by its blows than by its statistics.
  for _,hand in ipairs({"mh","oh","bow"}) do
@@ -29,7 +29,7 @@ function I.explain(before,after,old,id)
   if a and b and a.speed and b.speed and (a.min~=b.min or a.max~=b.max or a.speed~=b.speed) then
    local gap=(b.min+b.max)/2/b.speed-(a.min+a.max)/2/a.speed
    local words={"|cff"..(gap>0 and "00ff00" or "ff6666")..T("diff.dps",gap).."|r"}
-   if a.speed~=b.speed then words[2]="|cffffffff"..T("diff.speed",a.speed,b.speed).."|r" end
+   if a.speed~=b.speed then words[2]="|cffffffff"..T("cell.weaponSpeed",string.format("%.1f",b.speed),string.format("%.1f",a.speed)).."|r" end
    list[#list+1]=S.numbers(table.concat(words,"   "))
   end
  end
@@ -37,7 +37,8 @@ function I.explain(before,after,old,id)
  for _,hand in ipairs({"mh","oh","bow"}) do
   local first,last=DeltaSimEngine.SpecialMiss(before,hand),DeltaSimEngine.SpecialMiss(after,hand)
   if first and last and math.abs(first-last)>.005 and (hand=="mh" or last~=DeltaSimEngine.SpecialMiss(after,"mh") or first~=DeltaSimEngine.SpecialMiss(before,"mh")) then
-   list[#list+1]=T(first<.005 and "diff.lost" or last<.005 and "diff.reached" or "diff.misses").."   ·   "..S.comma(T("diff.techniques",T("diff."..hand),first,last))
+   local side=T("miss."..hand)
+   list[#list+1]=last<.005 and T("miss.none",side) or T(first<.005 and "miss.lost" or "miss.now",side,S.comma(string.format("%.1f",last)),S.comma(string.format("%.1f",first)))
   end
  end
  local info=DeltaSimEffectInfo
@@ -92,7 +93,7 @@ function I.toggle(id)
  if not S.state or not db.items[id] then notice(T("wish.help"));return end
  local w=S.state.wishes or {};S.state.wishes=w
  w[id]=not w[id] or nil
- notice(T(w[id] and "wish.added" or "wish.removed",db.items[id].name))
+ notice(T(w[id] and "wish.on" or "wish.off",S.names.of(id)))
  if S.auto then S.auto.refresh() end
  S.Draw()
 end
@@ -102,7 +103,7 @@ function I.alert(v)
  local now=time()
  if lastLoot[v.id] and now-lastLoot[v.id]<20 then return end
  lastLoot[v.id]=now
- notice("|cffffd27a"..T("wish.drop").."|r   ·   "..v.link)
+ notice("|cffffd27a"..T("wish.loot").."|r   ·   "..v.link)
 end
 local zoneNames={}
 function I.zone(id)
@@ -119,6 +120,7 @@ function I.where(id) return D.items[id] or unknown end
 function I.who(src) return src[1]==9 and I.sources[9] or S.texts["craft."..src[3]] or src[3] end
 function I.label(src)
  if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
+ if src[1]==7 then return S.text("from.pvp") end
  local zone=I.zone(src[2])
  local prefix=zone or (src[1]~=9 and I.sources[src[1]])
  local who=I.who(src)
@@ -216,11 +218,11 @@ function I.zoneAlert()
   for _,where in ipairs(I.where(id)) do
    local zone=where[2]
    if zone~=0 and S.planner.fitsPhase(db.items[id],phase) and here(zone) then
-    n=n+1;example=example or db.items[id].name;break
+    n=n+1;example=example or S.names.of(id);break
    end
   end
  end
- if n>0 then notice(T(n>1 and "wish.heres" or "wish.here",name,n,example)) end
+ if n>0 then notice(name.."   ·   "..T(n>1 and "wish.heres" or "wish.here",n,example)..(n>1 and "   /dsim "..T("wish.word") or "")) end
  if not instance or not S.goals then return end
  -- What is left to win here. Below level 60 it takes a few frames, at level 60 only what the goals page
  -- already measured is told.

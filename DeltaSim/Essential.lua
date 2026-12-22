@@ -368,8 +368,8 @@ local function equipment(v)
   local where,id=G.name(weak.place),S.live.gear[weak.slot]
   -- The place is told when there is room for its whole name.
   local gain=weak.delta and G.amount(weak)
-  local short=id and T("home.weak",S.yours(weak.slot,id))..(gain and T("home.weakAmount",gain) or "") or T("home.weakEmpty",M.slotNames[weak.slot])
-  local full=short..T(gain and "home.weakFrom" or "home.weakWhere",where)
+  local short=id and T("home.weak",S.yours(weak.slot,id))..(gain and T("home.weakAmount",gain.." "..v.unit) or "") or T("home.weakEmpty",M.slotNames[weak.slot])
+  local full=short..T((gain or not id) and "home.weakFrom" or "home.weakWhere",where)
   weak=(S.native.width(text.." "..full..".",13)<=700 and full or short).."."
  end
  v.sub=#text<56 and text.." "..(weak or T("page.gearHow")) or text;v.face=face
@@ -480,7 +480,7 @@ local function chart(v,env)
  end
  v.chart=c
  v.title=M.slotNames[slot]
- v.sub=T(c.facts and "page.slotFacts" or "page.slot")
+ v.sub=T(c.facts and "page.slotFacts" or "page.slot",S.yours(slot,c.worn))
  if #c.options==0 then v.empty=G.blocked or T((G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search") end
  -- Switched off, the pieces of the bags still answer. The rest of the game waits for a click.
  if not G.blocked and G.waiting() and #G.places==0 then v.second={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end
@@ -524,6 +524,8 @@ local function map(v,env)
    recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
    -- A leader of a dozen fights is flattered by chance: no number before it is settled.
    amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and not p.rough and G.amount(p.best.value) or "…",p=p}
+  -- Under the mouse, a pin says why it is for now or for later.
+  place.tip=place.name.."\n"..reasons(p)
   place.open=function() E.place=p.key;E.first=1 end
   m.places[j]=place
   if p.key==key then m.selected=place end
@@ -565,7 +567,7 @@ local function map(v,env)
  m.blocked=G.blocked and true or nil
  v.map=m
  v.title=T("page.goals")
- v.sub=T(m.facts and "page.goalsFacts" or "page.goalsHow")
+ v.sub=m.all and T("page.goalsPieces",pick.name) or T(m.facts and "page.goalsFacts" or "page.goalsHow")
  if #m.places==0 then
   m.idle=G.waiting() and not G.blocked or nil
   v.empty=G.blocked or m.error and T("reason.engine") or T(G.ready and "page.goalsBest" or m.idle and "page.goalsAsk" or "page.search")
@@ -597,7 +599,8 @@ pages[2]=function(v)
   list[#list+1]={kind="switch",key="upcoming",on=state.showUnreleased and true or false,run=function() state.showUnreleased=not state.showUnreleased or nil;S.planner.phase=S.planner.defaultPhase();G.quiet=nil end}
   list[#list+1]={kind="choice",key="raids",options={{label=T("set.guess"),on=state.raids==nil,run=raids(nil)},{label=T("set.yes"),on=state.raids==true,run=raids(true)},{label=T("set.no"),on=state.raids==false,run=raids(false)}}}
  end
- if not S.ep then
+ -- These two rooms answer at level 60 only, like the fights they describe.
+ if S.workshop.useful("target") then
   list[#list+1]={kind="choice",key="fight",options={{label=T("set.open"),run=lab("target")}}}
   list[#list+1]={kind="choice",key="ready",options={{label=T("set.open"),run=lab("prep")}}}
  end
@@ -722,7 +725,7 @@ function E.model()
  else settings(v) end
  E.count=v.items and #v.items or v.map and v.map.all and #v.map.all or 0
  E.rows=v.items and 7 or 8
- if v.page~=5 and modified(sheet,live) then v.reset=E.reset end
+ if v.page~=5 and modified(sheet,live) then v.reset,v.resetTip=E.reset,T("home.restoreTip") end
  -- The focused piece on the character of the workshop, among everything else that fits there.
  if v.items and v.selected and v.selected.focus then
   local pick,row=v.selected.item,v.selected.focus

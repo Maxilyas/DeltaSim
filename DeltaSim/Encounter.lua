@@ -3,8 +3,7 @@ local S,M,D=DeltaSim,DeltaSimProfiles,DeltaSimSources
 local T=S.text
 local X={};S.encounter=X
 local max,min=math.max,math.min
-local list={{0,"",180,1,13262},{10184,"Onyxia",180,1,18423},{259913,"Umbrinoth",210,1,12640},
- {265793,"Fel Imp",30,3,11815},{266100,"Enraged Felguard",45,2,17068},{266079,"Felhunter",45,3,18646}}
+local list={{0,"",180,1,13262},{10184,"",180,1,18423},{259913,"",210,1,12640},{265793,"",30,3,11815},{266100,"",45,2,17068},{266079,"",45,3,18646}}
 function X.normalize(d)
  local t=d.target
  S.biomes.normalize(t)
@@ -20,7 +19,11 @@ function X.normalize(d)
  else t.pauseAt=clamp(t.pauseAt,0,d.duration-t.pauseLen) end
 end
 X.presets=list
-S.language.follow(function() list[1][2]=T("encounter.raid") end)
+-- The client gives no name for a creature that is not there: the demons of WoWSims have theirs in Texts.lua.
+S.language.follow(function()
+ for id,b in pairs(D.bosses) do b[1]=S.texts["boss."..id] or b[1] end
+ for _,q in ipairs(list) do q[2]=q[1]==0 and T("encounter.raid") or D.bosses[q[1]][1] end
+end)
 function X.choose(index)
  local d=DeltaSimDB;local t=d.target
  local a=list[index];local boss=D.bosses[a[1]]
@@ -60,6 +63,6 @@ function X.caps(p)
  if S.class.key=="PALADIN" then spell=spell-4*(p.talents.divinePrecision or 0)-(p.stats.holyHit or 0) end
  return {{T(ranged and "caps.shots" or "caps.techniques"),max(0,miss-hit)},
  {T(ranged and "caps.rangedCrit" or "caps.dodge"),ranged and p.rangedCrit or dodge},
- {T(ranged and "caps.shotRoom" or "caps.whiteRoom"),ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0))},
+ {T("caps.room"),ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0))},
  {T(S.class.key=="PALADIN" and "caps.holy" or "caps.spells"),max(0,spell)}}
 end

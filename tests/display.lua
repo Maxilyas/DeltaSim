@@ -3,7 +3,7 @@ printed={}
 echo=print
 function print(...)
  local parts={}
- for i=1,select("#",...) do parts[i]=tostring((select(i,...))) end
+ for i=1,select("#",...) do parts[i]=tostring((select(i,...)));mockWritten(parts[i]) end
  printed[#printed+1]=table.concat(parts," ")
 end
 -- Every simulated fight of the three classes goes through this function.

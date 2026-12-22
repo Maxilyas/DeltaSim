@@ -45,7 +45,7 @@ function W.sets(counts,id)
  local sid=db.items[id] and db.items[id].set
  if not sid then return "" end
  local worn=counts[sid] or 0
- local lines={T(worn==1 and "bonus.worn" or "bonus.worns",db.setNames[sid],worn)}
+ local lines={T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn)}
  for n=1,9 do
   local label=setText[sid][n]
   if label then
@@ -66,7 +66,7 @@ function S.setChanges(before,after,oldID,newID)
   local n=max(a,b)
   local label=setText[sid][n]
   if not label or a==b then return end
-  local name=db.setNames[sid]:gsub(" Armor$","")
+  local name=S.names.set(sid):gsub(" Armor$","")
   if sid==1676 and n==4 or sid==184 and n==5 then label=T("bonus.energy")
   elseif #label>26 then label=T("bonus.pieces",n) end
   local state=(gain and "|cff00ff00" or "|cffff3333")..T(gain and "bonus.on" or "bonus.lost")
@@ -147,9 +147,12 @@ end
 local function value(n) return S.comma((fmt("%.2f",n):gsub("0+$",""):gsub("%.$",""))) end
 function W.enchant(e)
  if not e then return T("aspect.none") end
- local name=e.name:gsub("^Enchant .- %- ","")
- if name:find("Amalgamation") then return T("enchant.amalgam") end
- return name
+ if e.name:find("Amalgamation") then return T("enchant.amalgam") end
+ -- The client names an armor kit by its item and the work of an enchanter by its spell:
+ -- "Enchant Weapon - Crusader" in English, "Ench. d’arme (Croisé)" in French.
+ if e.product then S.names.ask(e.product);return S.names.item(e.product) or (e.name:gsub("^Enchant .- %- ","")) end
+ local name=(S.names.spell(e.apply) or e.name):gsub("^Enchant .- %- ","")
+ return name:match("%((.+)%)%s*$") or name
 end
 function W.bonus(e)
  if not e then return T("work.noEnchant") end

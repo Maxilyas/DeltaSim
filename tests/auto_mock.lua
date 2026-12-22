@@ -12,6 +12,7 @@ function mockExternalTip()
  function t:Show()self.shown=true end
  function t:Hide()self.shown=false end
  function t:AddLine(text)
+  mockWritten(text)
   self.lines[#self.lines+1]={text=text,GetText=function(z)return z.text end,SetText=function(z,x)z.text=x end}
  end
  function t:hover(link,getter,opts)

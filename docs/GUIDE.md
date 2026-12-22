@@ -112,7 +112,8 @@ Ce qui n’est pas compté : ta survie, les soins, les déplacements, les change
 
 ## Sources, noms et prix
 
-- Un objet, une quête : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde.
+- Un objet, une quête, un enchantement, un ensemble : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde.
+- Le client ne donne pas le nom d’un boss absent : les boss gardent leur nom anglais.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
 - Le prix d’un enchantement demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé.
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.

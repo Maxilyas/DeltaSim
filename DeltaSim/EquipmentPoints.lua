@@ -153,7 +153,7 @@ function EP.explain(before,after)
  for id,n in pairs(after.sets) do sets[id]=true end
  for id in pairs(sets) do
   local a,b=before.sets[id] or 0,after.sets[id] or 0
-  if a~=b then lines[#lines+1]=T("diff.set",db.setNames[id],a,b) end
+  if a~=b then lines[#lines+1]=T("diff.set",S.names.set(id),a,b) end
  end
  for i=1,math.min(5,#changes) do
   local q=changes[i]

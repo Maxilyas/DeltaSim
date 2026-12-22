@@ -552,7 +552,7 @@ mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1);assert(tip:body():find("Identique
 function IsShiftKeyDown()return false end
 mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0);for i=7,tip:NumLines() do assert(tip.lines[i].text=="") end
 -- A followed piece says so after the precision.
-DeltaSim.insights.toggle(15063);assert(words(6)=="Aucun écart de DPS, avec tes réglages   Favori",tip:body());DeltaSim.insights.toggle(15063)
+DeltaSim.insights.toggle(15063);assert(words(6)=="Aucun écart de DPS, avec tes réglages   Suivie",tip:body());DeltaSim.insights.toggle(15063)
 """)
     # Every number ends where the gauge ends, whatever the length of the words.
     for item in (17068,8250,18821,9492,12590,13965):

@@ -82,7 +82,7 @@ for j,item in ipairs(L.bags) do
  function IsShiftKeyDown()return true end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",1)
  local long=tip:body()
- assert(long:find(v.samples.." combats",1,true) and long:find("± ",1,true) and long:find("Contexte",1,true),long)
+ assert(long:find(v.samples.." combats",1,true) and long:find("± ",1,true) and long:find("Combat   ·",1,true),long)
  assert(long:find(V.label(v),1,true) and long:find(V.amount(v),1,true) and long:find(DeltaSimProfiles.slotNames[v.slot],1,true),long)
  function IsShiftKeyDown()return false end
  mockEvent("MODIFIER_STATE_CHANGED","LSHIFT",0)
@@ -481,9 +481,9 @@ other.choose();v=model()
 assert(v.selected.focus.slot==other.slot and v.selected.focus.selected and not v.selected.rows[other.slot==16 and 2 or 1].selected)
 v.selected.rows[v.selected.verdict.best].choose();v=model()
 local slot=v.selected.focus.slot
-assert(v.action.label=="Essayer sur la fiche")
+assert(v.action.label=="Essayer sans l’équiper")
 local talents,buffs,wornGear=M.copy(S.sheet.talents),M.copy(S.sheet.buffs),M.copy(S.live.gear)
-press("Essayer sur la fiche");mockDrain(60000)
+press("Essayer sans l’équiper");mockDrain(60000)
 v=model()
 assert(v.page==1 and S.sheet.gear[slot]==17068 and S.live.gear[slot]~=17068 and S.same(S.live.gear,wornGear))
 assert(v.slots[slot].changed and v.slots[slot].slot==slot and not v.slots[slot].inventory and v.gear[slot]==17068 and v.marks[slot].tried.id==17068)
@@ -500,7 +500,7 @@ E.pickSlot(16);v=model()
 assert(v.page==1 and v.chart and v.chart.slot==16 and v.title=="Main droite" and v.marks[16].selected and not v.items)
 assert(#v.chart.options>0 and v.chart.selected and v.chart.selected.tier==0 and v.back)
 for _,o in ipairs(v.chart.options) do assert(o.verdict.slot==16 and o.value.delta>0,o.name) end
-press("Mes objets");v=model();assert(v.items and not v.chart)
+press("Mes affaires");v=model();assert(v.items and not v.chart)
 E.pickSlot(16);E.pickSlot(16);assert(model().items);E.pickSlot(16);E.pickSlot(15);assert(model().chart.slot==15)
 E.navigate(1)
 -- Sources: recent loot, then a closed and an open bank.
@@ -612,7 +612,7 @@ local function flip(title,get)
  press(title);assert(get()==was and S.same(all,d),title..": "..tostring(difference(all,d)))
 end
 for _,k in ipairs({"lootPopup","questPopup","reminders"}) do assert(d[k]~=false);d[k]=true end
-press("Réglages");assert(S.essentialModel().page==4 and seen("Quand veux-tu être prévenu ?"))
+press("Réglages");assert(S.essentialModel().page==4 and seen("Quand DeltaSim doit-il te prévenir ?"))
 flip("Au moment d’un jet de butin",function() return d.lootPopup~=false end)
 flip("Devant une récompense de quête",function() return d.questPopup~=false end)
 flip("À la montée de niveau",function() return d.reminders~=false end)
@@ -643,7 +643,7 @@ press("Fixe");assert(d.durationVariation==0);press("± 5 s");assert(d.durationVa
 local seed=S.seed;press("Rejouer");assert(S.seed~=seed and S.busy);mockDrain(60000);assert(S.results)
 -- What comes later is shown on demand, and the fight and the preparation open in their rooms.
 press("Mon combat");press("Contenu à venir");assert(S.state.showUnreleased and S.planner.defaultPhase()==0);press("Contenu à venir");assert(not S.state.showUnreleased)
-for _,q in ipairs({{"Boss, cibles et durée","target"},{"Préparation","prep"}}) do
+for _,q in ipairs({{"Adversaire","target"},{"Préparation","prep"}}) do
  press("Réglages");press("Mon combat");row(q[1]).options[1].run();S.Draw();assert(S.essential.page==5 and W.room==q[2] and not S.lastDrawError,q[1])
 end
 -- Leaving the settings never leaves them open behind another page.

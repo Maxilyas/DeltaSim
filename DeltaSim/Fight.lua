@@ -287,7 +287,8 @@ local function gains(m,p)
   if v==0 and margin==0 then row.state,row.rank,row.text="zero",3,T("fight.zero")
   elseif math.abs(v)<=margin then row.state,row.rank,row.text="unsure",2,T("fight.unsure")
   else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and T("fight.tiny") or number end
-  row.tip=row.name.."\n"..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
+  local what=S.texts["fight.what."..w.name]
+  row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
    ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.n)
   all[j]=row
  end
@@ -378,7 +379,7 @@ end
 -- ---- the drawing, for a rectangle of 780 by 508
 local TILE,LEFT,RIGHT,TOP,ROW=122,420,336,138,31
 local gold="FFCB3C"
-local function drawTile(ui,t,x,y,w)
+local function drawTile(ui,t,x,y,w,unit)
  N.well(ui,x,y,w,TILE,t.on)
  N.stretch(ui,"skin4",t.land,x+2,y+TILE-62,w-4,60,t.tint,t.on and .95 or .7)
  N.text(ui,x+8,y+7,w-16,24,t.label,t.on and N.gold or N.ink,16,"CENTER")
@@ -386,6 +387,8 @@ local function drawTile(ui,t,x,y,w)
  if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
  if t.value then
   N.text(ui,x+8,y+29,w-16,40,whole(t.value),t.rough and N.dim or N.ink,30,"CENTER")
+  local side=N.width(whole(t.value),30)/2+4
+  N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(unit,12,w/2-side-4),N.dim,12)
   if t.busy then N.timer(ui,x+w/2-50,y+65,100,5,t.part,true) end
  elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
  else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end
@@ -455,7 +458,7 @@ end
 function F.draw(ui,x,y,w,h,m)
  local n=#m.contexts
  local each=(w-10*(n-1))/max(1,n)
- for j,t in ipairs(m.contexts) do drawTile(ui,t,x+(j-1)*(each+10),y,each) end
+ for j,t in ipairs(m.contexts) do drawTile(ui,t,x+(j-1)*(each+10),y,each,m.unit) end
  local side=x+w-RIGHT
  local b=m.blocked
  if b and b.code~="score" then

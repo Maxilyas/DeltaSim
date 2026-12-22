@@ -5,8 +5,9 @@
 
 A name counts as known when the generated API documentation declares it or when the client's own
 interface uses it. Optional names are those the addon calls through a guard, for other clients."""
-import re,sys
+import re,struct,sys
 from pathlib import Path
+from lupa.lua51 import LuaRuntime
 import ui
 
 SOURCE=Path(sys.argv[1] if len(sys.argv)>1 and not sys.argv[1].startswith('--') else '.ref/wow-ui-source')
@@ -27,6 +28,86 @@ def used():
         for n in re.findall(r'(?<![\w.:])((?:Get|Unit|Is|Can|In|Set|Handle|Create)[A-Z]\w+)\b',code):
             if n not in defined:functions[n]=f
     return functions,events
+# Names of other addons, and strings of the client that its source does not hold.
+OTHERS={'AtlasLootTooltip','Auctionator','Baganator','DAMAGE_TEMPLATE'}
+def names():
+    """Every global read by the files of the addon, from their bytecode: nothing depends on how a line is written."""
+    dump=LuaRuntime(encoding=None).eval(b'function(source,name) return string.dump(assert(loadstring(source,name))) end')
+    read,written={},set()
+    for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
+        if not f.endswith('.lua'):continue
+        b=dump(ui.read('DeltaSim/'+f).encode(),f.encode());at=12
+        def take(form):
+            nonlocal at
+            v=struct.unpack_from('<'+form,b,at);at+=struct.calcsize('<'+form)
+            return v[0] if len(v)==1 else v
+        def text():
+            nonlocal at
+            n=take('Q');at+=n
+            return b[at-n:at-1] if n else None
+        def function():
+            text();take('ii4B')
+            code=take('%dI'%n) if (n:=take('i'))>1 else (take('I'),)
+            values=[]
+            for _ in range(take('i')):
+                kind=take('B');values.append(text() if kind==4 else take('d') if kind==3 else take('B') if kind==1 else None)
+            for _ in range(take('i')):function()
+            take('%di'%take('i'))
+            for _ in range(take('i')):text();take('ii')
+            for _ in range(take('i')):text()
+            for word in code:
+                if word&63==5:read.setdefault(values[word>>14].decode(),f)
+                if word&63==7:written.add(values[word>>14].decode())
+        function()
+    plain=set(LuaRuntime().eval('function() local t={};for k in pairs(_G) do t[#t+1]=k end return t end')().values())
+    return {n:f for n,f in read.items() if n not in written and n not in OTHERS and (n not in plain or n in ('os','io','require','package','debug','python'))}
+def widgets():
+    """Every method called on a frame, a button, a texture, a text, a line to type in or the model, on every page, against the
+    documentation of that kind: the mock gives all of them to everybody."""
+    base=SOURCE/'Interface/AddOns/Blizzard_APIDocumentationGenerated'
+    def api(files):return {n for f in files.split() for n in re.findall(r'\n\t\t\tName = "(\w+)",\n\t\t\tType = "Function"',(base/(f+'Documentation.lua')).read_text(encoding='utf-8',errors='replace'))}
+    region=api('SimpleScriptRegionAPI SimpleScriptRegionResizingAPI SimpleFrameScriptObjectAPI')
+    frame=region|api('SimpleFrameAPI')
+    kinds={'Frame':frame,'Button':frame|api('SimpleButtonAPI'),'EditBox':frame|api('SimpleEditBoxAPI'),
+        'Texture':region|api('SimpleRegionAPI SimpleTextureBaseAPI SimpleTextureAPI'),'FontString':region|api('SimpleRegionAPI SimpleFontStringAPI'),
+        'DressUpModel':frame|api('FrameAPICharacterModelBase FrameAPIDressUpModel')}
+    used=set()
+    import modules
+    log="""
+called={};print=function() end
+local make=CreateFrame
+function CreateFrame(kind,...)
+ local f=make(kind,...)
+ if kind~="GameTooltip" then
+  local mt=getmetatable(f);local methods=mt.__index
+  mt.__index=function(_,k) if type(k)=="string" and k:find("^%u") then called[kind.."."..k]=true end;return methods[k] end
+ end
+ return f
+end
+"""
+    read=ui.read
+    # The recorder starts with the mock, before the first frame of the addon.
+    ui.read=lambda f:read(f)+log.replace('\n',' ') if f=='tests/mock.lua' else read(f)
+    try:
+        for token in ('ROGUE','HUNTER'):
+            vm=modules.load(token);vm.execute("""
+mockBags={[0]={mockItem(17068)}};DeltaSimDB={duration=20,iterations=20}
+if token~="ROGUE" then DeltaSimDB.characters={["Mock-1"]={talentString=DeltaSimClasses.active.builds[1].code}} end
+mockEvent("ADDON_LOADED","DeltaSim");if token=="ROGUE" then DeltaSimDB.talentString=DeltaSimPresets[3].code end;mockEvent("PLAYER_ENTERING_WORLD")
+local S=DeltaSim
+local function look() S.Draw();for i=1,30 do advance() end;assert(not S.lastDrawError,S.lastDrawError) end
+SlashCmdList.DELTASIM("");look()
+for page=1,4 do S.essential.navigate(page);look() end
+for _,room in ipairs(S.workshop.order) do S.essential.lab(room);look() end
+S.workshop.rooms.sets.view="trade";look()
+mockStart(1,mockItem(17068),30);for i=1,60 do advance() end;assert(S.rollFrame and not S.rollError)
+S.goals.places=S.goals.places;S.state.goal={key="quests",name="x",lines={{id=17068,text="y"}}};S.tracker.set(true);assert(S.trackerFrame and not S.trackerError)
+""")
+            used|=set(vm.eval('function() local t={};for k in pairs(called) do t[#t+1]=k end return t end')().values())
+    finally:ui.read=read
+    wrong=sorted(k for k in used if k.split('.')[1] not in kinds[k.split('.')[0]])
+    print('Widgets:',len(used),'methods on',len({k.split('.')[0] for k in used}),'kinds')
+    if wrong:raise SystemExit('No such method in this client: '+', '.join(wrong))
 def known():
     documented,events,body=set(),set(),[]
     base=SOURCE/'Interface/AddOns'
@@ -73,5 +154,9 @@ if __name__=='__main__':
     for n,f in missing:print('  function' if n not in OPTIONAL else '  optional',n,f)
     for n,f in absent:print('  event   ',n,f)
     unexpected=[n for n,_ in missing if n not in OPTIONAL]
+    unexpected+=[n+' ('+f+')' for n,f in names().items() if n not in documented and n not in words]
+    # The client refuses to listen to an event that it does not have, and the file stops there.
+    unexpected+=[n+' ('+f+')' for n,f in events.items() if n not in declared and not n.startswith('ANCHOR_')]
     if unexpected:raise SystemExit('Unknown to this client: '+', '.join(unexpected))
+    widgets()
     window(words)

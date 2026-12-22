@@ -75,7 +75,7 @@ assert(L.pick.result.rows[1].ench==1900)
 assert(L.pick.result.rows[2].ench==1900)
 -- The main hand, whichever of the two is announced, goes on the sheet with the enchant of the worn axe.
 if S.essentialModel().selected.focus.slot~=16 then main("Aussi possible   ·   "..M.slotNames[16]) end
-main("Essayer sur la fiche");mockFinish()
+main("Essayer sans l’équiper");mockFinish()
 assert(S.sheet.gear[16]==17068 and S.sheet.ench[16]==1900 and S.live.gear[16]==worn)
 S.undo();assert(S.same(S.sheet,sheet))
 SlashCmdList.DELTASIM("sacs")

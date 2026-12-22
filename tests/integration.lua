@@ -86,6 +86,14 @@ C_Traits={GetConfigIDByTreeID=function(id)return id end,GetConfigInfo=function(i
  GetNodeInfo=function(_,id)return {activeRank=rank[id],activeEntry={entryID=id}} end,
  GetEntryInfo=function(_,id)return {definitionID=id} end}
 S.read();assert(DeltaSimCharacter.TalentString(S.live.talents)==real.code)
+-- A point learned in the window of the game. The tree of a profession sends the same event and changes nothing.
+S.message="intact";mockEvent("TRAIT_CONFIG_UPDATED",99);assert(S.message=="intact")
+local spent=M.points(S.live.talents)
+for _,v in ipairs(DeltaSimData.talentTrees[1].talents) do if rank[v.def]>0 then rank[v.def]=rank[v.def]-1;break end end
+mockCombat=true;mockEvent("TRAIT_CONFIG_UPDATED",1187);assert(M.points(S.live.talents)==spent);mockCombat=false
+mockEvent("TRAIT_CONFIG_UPDATED",1187);assert(M.points(S.live.talents)==spent-1 and M.points(S.sheet.talents)==spent-1)
+for _,v in ipairs(DeltaSimData.talentTrees[1].talents) do rank[v.def]=t[v.key] or 0 end
+mockEvent("TRAIT_CONFIG_LIST_UPDATED");assert(DeltaSimCharacter.TalentString(S.sheet.talents)==real.code)
 -- The preparation, all of it or nothing, and one click for each poison.
 A.lab("prep");S.open();S.simulate(false);S.stop()
 press(T["prep.none"]);S.read()

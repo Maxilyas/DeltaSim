@@ -144,10 +144,10 @@ local function number(v,sign)
 end
 F.number=number
 function F.text(fact)
- if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.from),number(fact.to)) end
+ if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
  if fact.key=="offHand" then return T("fact.offHand") end
  if fact.key=="skill" then return T("fact.skill",fact.name,fact.rank,fact.max) end
- if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.from)),T("weapon."..tostring(fact.to))) end
+ if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
  local text=S.count(number(fact.delta,true),T("fact."..fact.key))
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
  return text
@@ -156,11 +156,11 @@ end
 function F.cell(fact)
  local key="cell."..fact.key
  local text
- if fact.key=="weaponSpeed" then text=T(key,number(fact.from),number(fact.to))
+ if fact.key=="weaponSpeed" then text=T(key,number(fact.to),number(fact.from))
  elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),side=S.path and S.path.side(fact),
+ return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or nil,side=S.path and S.path.side(fact),
   tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
@@ -290,7 +290,7 @@ function F.row(base,before,item,slot)
  local row={slot=slot,old=base.gear[slot],error=err,code=code,plain=plain}
  if trial then
   local e=M.enchant(trial,slot)
-  row.ench,row.enchantName=trial.ench[slot],e and e.name
+  row.ench,row.enchantName=trial.ench[slot],e and S.describe.enchant(e)
   row.list=F.diff(before,F.total(trial))
   -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
   if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end

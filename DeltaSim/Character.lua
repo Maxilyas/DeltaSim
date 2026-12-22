@@ -223,6 +223,14 @@ local function readTalentsTraits()
 	if bestCount>0 then return best, "C_Traits" end
 	return nil
 end
+-- Trees of professions and loadouts send the same event: only another set of talents is worth a new reading.
+function C.talentsChanged(live)
+	local now = readTalentsTraits() or {}
+	if live.fallback and not next(now) then return false end
+	for key, rank in pairs(now) do if live.talents[key] ~= rank then return true end end
+	for key in pairs(live.talents) do if not now[key] then return true end end
+	return false
+end
 
 -- Some Forever builds expose the legacy trees through SpecializationInfo.
 local function legacyTalents()
