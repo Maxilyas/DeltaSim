@@ -314,11 +314,11 @@ function S.Draw()
  local recovered=ok or pcall(paint,true)
  S.drawing=nil
  S.lastDrawError=err
+ S.dock.paint(S.dockSlots)
  if not ok then
   if not recovered then S.frame:Hide() end
   print("|cffff948bDeltaSim|r  "..tostring(err))
  end
- S.dock.paint(S.dockSlots)
 end
 function S.open()
  if not S.frame then
