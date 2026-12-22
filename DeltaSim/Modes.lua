@@ -50,8 +50,10 @@ function X.describe(saved,sheet,level)
  local t=saved.target
  local follow=saved.followTarget
  local c={key="custom",duration=saved.duration,variation=saved.durationVariation,level=t.level,armor=t.armor,
-  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,follow=follow or nil,warnings={}}
- if not follow and not t.boss and not t.mob and not t.family and not t.count and not t.pauseLen then
+  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,follow=follow or nil,warnings={},
+  biomes=S.biomes.label(t)}
+ -- Solo, dungeon and raid are no place in particular. A fight with a biome is the player's own, and says it.
+ if not follow and not t.boss and not t.mob and not t.family and not t.count and not t.pauseLen and not c.biomes then
   for _,def in ipairs(X.list) do
    local p=preset(def)
    if p and saved.duration==p[2] and saved.durationVariation==p[4] and t.level==(level or 60)+p[3]-60 then c.key=def.key end
@@ -79,6 +81,7 @@ function X.label(c,full)
  if not c then return T("context.score") end
  local text=T("context.line",T("context."..c.key),c.level,length(c))
  if full then
+  if c.biomes then text=text.."   ·   "..T("biome.context",c.biomes) end
   if c.targets>1 then text=text.."   ·   "..T("context.targets",c.targets) end
   if c.follow then text=text.."   ·   "..T("context.follow") end
  end
@@ -89,6 +92,7 @@ function X.tip(c)
  if c.targets>1 then lines[#lines+1]=T("context.targets",c.targets) end
  if c.pause then lines[#lines+1]=T("context.pause",c.pause) end
  if c.follow then lines[#lines+1]=T("context.follow") end
+ lines[#lines+1]=c.biomes and T("biome.context",c.biomes) or T("biome.none")
  lines[#lines+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
  lines[#lines+1]=T(c.raidDebuffs and "context.withDebuffs" or "context.noDebuffs")
  for _,text in ipairs(c.warnings) do lines[#lines+1]=text end
@@ -138,8 +142,9 @@ function X.apply(name)
  if refusal then return false,refusal end
  if not key then return false,T("context.unknown") end
  keep(DeltaSimDB)
+ local placed=S.biomes.label(DeltaSimDB.target)
  local level=X.write(DeltaSimDB,key)
- S.changed(T("context.applied",T("context."..key),level))
+ S.changed(T("context.applied",T("context."..key),level)..(placed and " "..T("biome.removed") or ""))
  return true,S.message
 end
 -- The same three fights for a comparison, without touching the settings.
@@ -152,6 +157,7 @@ function X.fight(name,fight)
    fight.duration,fight.durationVariation,t.level=p[2],p[4],p[3]
    if creature then t.armor=creature.armor end
    t.mob,t.family,t.boss,t.count,t.pauseLen,t.pauseAt,t.addStart,t.addEnd=nil,nil,nil,nil,nil,nil,nil,nil
+   S.biomes.clear(t)
   end
  end
 end

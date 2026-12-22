@@ -1,7 +1,7 @@
 // Reference numbers of the area bonuses ("biomes"), for tests/areas.py. Run from the WoWSims checkout
 // with -tags=with_db: RS_TRIALS=2000 go run -tags=with_db ../../tools/area_bench.go
-// The sheet of ComputeStats leaves area stats out (sim/core/character.go registerAreaStatsAura), so the
-// statistics are read on the character after the reset, where the fight starts.
+// The sheet of ComputeStats leaves area stats out (sim/core/character.go registerAreaStatsAura). Each row
+// is the sheet outside the areas, plus what they change on the character once the fight has started.
 package main
 
 import (
@@ -87,6 +87,14 @@ func manaBuild(class, name, dir, apl string, id proto.Class) build {
 	return build{class, name, p, &proto.RaidBuffs{MarkOfTheWild: true, StrengthOfEarthTotem: 1, WindfuryTotem: true, BattleShout: 1, LeaderOfThePack: true, GraceOfAirTotem: 1, PowerWordFortitude: true, ArcaneIntellect: true}}
 }
 
+// The character once the fight has started.
+func started(raid *proto.Raid, enc *proto.Encounter) ([]float64, []float64) {
+	sim := core.NewSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1}}, simsignals.CreateSignals())
+	sim.Reset()
+	c := sim.Raid.Parties[0].Players[0].GetCharacter()
+	return c.GetStats().ToProtoArray(), c.GetPseudoStatsProto()
+}
+
 func run(b build, gear map[int]int32, areas []int32, zone, flask int32, n int) row {
 	p := googleProto.Clone(b.player).(*proto.Player)
 	for slot, id := range gear {
@@ -105,14 +113,22 @@ func run(b build, gear map[int]int32, areas []int32, zone, flask int32, n int) r
 	enc.Targets[0].Stats[27] = 3731
 	enc.Targets[0].MobType = proto.MobType_MobTypeUnknown
 	enc.ZoneId = zone
-	for _, a := range areas {
-		enc.AreaTypes = append(enc.AreaTypes, proto.AreaType(a))
-	}
 	r := row{Class: b.class, Name: b.name, Gear: gear, Areas: areas, Zone: zone, Flask: flask}
-	sim := core.NewSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1}}, simsignals.CreateSignals())
-	sim.Reset()
-	c := sim.Raid.Parties[0].Players[0].GetCharacter()
-	r.Stats, r.Pseudo = c.GetStats().ToProtoArray(), c.GetPseudoStatsProto()
+	sheet := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0].FinalStats
+	r.Stats, r.Pseudo = sheet.Stats, sheet.PseudoStats
+	if len(areas) > 0 {
+		outStats, outPseudo := started(raid, enc)
+		for _, a := range areas {
+			enc.AreaTypes = append(enc.AreaTypes, proto.AreaType(a))
+		}
+		inStats, inPseudo := started(raid, enc)
+		for i := range r.Stats {
+			r.Stats[i] += inStats[i] - outStats[i]
+		}
+		for i := range r.Pseudo {
+			r.Pseudo[i] += inPseudo[i] - outPseudo[i]
+		}
+	}
 	if n > 0 {
 		out := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
 		if out.Error != nil {
