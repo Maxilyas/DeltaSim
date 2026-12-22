@@ -73,10 +73,12 @@ if RS.mana then
  if hunt then WEIGHTS[5]={label="PA à distance",unit="PA",delta=100,change=function(p) p.rap=p.rap+100 end}
  else WEIGHTS[5]={label="Puissance des sorts",unit="PS",delta=100,change=function(p) p.sp=p.sp+100 end} end
 end
--- How many standard errors make a margin after n fights. A comparison is read again as its fights come in (12, 24,
--- 60, 200, 600, 1 000): read at 95 % each time, two equal pieces are told apart one time in five. Each reading is
--- taken at 99 %, Student's law, so that the whole series of readings stays within 5 % (tests/engine.py, docs/MOTEUR.md).
--- `ways`: the best of two slots is kept, each of them is read at 99.5 %.
+-- The margin of a comparison: two honest reasons to doubt it (tests/engine.py, docs/MOTEUR.md).
+-- 1. It is read again as its fights come in (12, 24, 60, 200, 600, 1 000). Read at 95 % each time, two equal pieces
+--    would be told apart one time in five. Each reading is taken at 99 %, Student's law, so that the whole series of
+--    readings stays within 5 %. `ways`: the best of two slots is kept, each of them is read at 99.5 %.
+-- 2. Paired fights often differ by nearly nothing, then one of them turns out quite differently. A few fights may not
+--    have met that one yet: the margin always leaves room for it, one and a half times the spread of a fight.
 local normal={2.575829,2.807034}
 local function errors(n,ways)
 	local z,v=normal[ways or 1],math.max(3,n-1)
@@ -84,14 +86,21 @@ local function errors(n,ways)
 end
 -- Mean and margin of the per-fight difference between two runs at the same seed. The only margin of a comparison.
 local function pairedDiff(a, b, count, ways)
-	local n, sum, sq = count or #a, 0, 0
+	local n, sum, sq, total, square = count or #a, 0, 0, 0, 0
 	for i = 1, n do
-		local d = b[i] - a[i]
+		local x = a[i]
+		local d = b[i] - x
 		sum = sum + d
 		sq = sq + d * d
+		total = total + x
+		square = square + x * x
 	end
 	local mean = sum / n
-	return mean, errors(n, ways) * math.sqrt(math.max(0, sq / n - mean * mean) / math.max(1,n-1))
+	-- Every fight the same to the last digit: nothing tells these two profiles apart.
+	if sq == 0 then return 0, 0 end
+	local error2 = math.max(0, sq / n - mean * mean) / math.max(1, n - 1)
+	local spread2 = math.max(0, square / n - (total / n)^2)
+	return mean, math.sqrt(errors(n, ways)^2 * error2 + 2.25 * spread2 / n^2)
 end
 
 
