@@ -696,7 +696,7 @@ local function settings(ui,v,X,Y)
   y=y-up
   local n=row.options and #row.options or 0
   local width=n>4 and 58 or n>3 and 66 or n==1 and 150 or 92
-  if n>3 then for _,q in ipairs(row.options) do width=math.max(width,math.ceil(long(q.label,13))+8) end end
+  for _,q in ipairs(row.options or {}) do width=math.max(width,math.ceil(long(q.label,13))+8) end
   local taken=row.kind=="switch" and 96 or n*(width+6)+20
   F.text(ui,x+18,y+10,w-taken-30,26,row.title,ink,15)
   F.text(ui,x+18,y+38,w-taken-30,38,row.text,dim,12,nil,2)
