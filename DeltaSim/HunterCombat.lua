@@ -2,7 +2,11 @@
 local class=DeltaSimClasses.active
 if not class or class.key~="HUNTER" then return end
 local D=class.combat
-local min,max,rnd,huge=math.min,math.max,DeltaSimEngine.random,math.huge
+local min,max,huge,floor=math.min,math.max,math.huge,math.floor
+-- A uniform draw of the stream that decides one kind of thing (Engine.lua).
+local function rnd(f,src) return DeltaSimEngine.roll(f.rng,src) end
+-- The reaction time of a look, 150 to 350 ms.
+local function reaction(f,src) return .15+.2*rnd(f,src) end
 local petPace
 local function multiplier(f,school,mode)
  local m=f.damage
@@ -18,7 +22,7 @@ local function rapid(f)
 end
 local function landed(f,amount,hand,white)
  if amount<=0 then return end
- if f.T.exposePrey and rnd()<.05*f.T.exposePrey then f.prey=f.t+10 end
+ if f.T.exposePrey and rnd(f,"prey "..hand..(white and " white" or " special"))<.05*f.T.exposePrey then f.prey=f.t+10 end
  f:proc(hand,white,false)
 end
 local function shot(f,name,bonus,normalized)
@@ -31,11 +35,10 @@ local function shot(f,name,bonus,normalized)
   return
  end
  local w=f.p.bow
- local damage=w.min+(w.max-w.min)*rnd()+w.speed*f.ammo+f.rap/14*(normalized and 2.8 or w.speed)+bonus
+ local damage=w.min+(w.max-w.min)*rnd(f,name.." damage")+w.speed*f.ammo+f.rap/14*(normalized and 2.8 or w.speed)+bonus
  local targets=name=="Multi-Shot" and min(3,f:targets()) or 1
  for i=1,targets do
- local hit=f:hit(name,damage*(name=="Multi-Shot" and (1+.05*(f.T.barrage or 0)) or 1),"shot",nil,0,f.critShot)
- 
+ local hit=f:hit(name,damage*(name=="Multi-Shot" and (1+.05*(f.T.barrage or 0)) or 1),"shot",nil,0,f.critShot,nil,i>1 and name.." adds")
  landed(f,hit,"bow",not normalized)
  end
  if targets>1 then local r=f:record(name);r.casts=r.casts-targets+1 end
@@ -45,7 +48,7 @@ local function shoot(f)
  -- this shot procs (Quick Shots, an item) only speeds the shots after it (core/attack.go).
  local delay=f.p.bow.speed/haste(f)
  shot(f,"Auto Shot",0,false);f.lastShot=f.t
- if not f.melee and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
+ if not f.melee and rnd(f,"quick shots")<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
  if not f.melee then
   f:at("shoot",f.t+delay,shoot)
  end
@@ -54,7 +57,7 @@ local function sting(f,low,index)
  index=index or 1
  local name=low and "Serpent Sting (R4)" or "Serpent Sting"
  local r=f:record(name);r.casts=r.casts+1
- if rnd()*100<max(0,5+f.diff-f.p.rangedHit) then r.miss=r.miss+1;return end
+ if rnd(f,index>1 and "sting adds" or name)*100<max(0,5+f.diff-f.p.rangedHit) then r.miss=r.miss+1;return end
  -- 40 yards/s: 25 yards at the pull, about 12 from the shooting spot afterwards. Rapid Recuperation
  -- starts when the sting lands and lasts 15 s, like the sting, which cannot be renewed before it ends.
  local travel=f.t<1 and .625 or .3
@@ -64,7 +67,7 @@ local function sting(f,low,index)
  local m=1+({[0]=0,.06,.13,.20})[f.T.improvedStings or 0]
  f:dot("sting"..index,5,3,function(s)
   if index>s:targets() then return end
-  s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot)
+  s:hit(name,((low and 26 or 100)+.05*s.rap)*m,"tick","Nature",s.p.rangedCrit-s.p.spellCrit-s.diff,s.critShot,nil,index>1 and "sting adds tick" or "sting tick")
  end,travel)
 end
 local function bestial(f)
@@ -105,12 +108,12 @@ petSwing=function(f)
  local boost=f.wrath>f.t and 1.5 or 1
  -- The swing's own 20% spread, then two seconds of attack power (hunter/pets.go, petSwing). Charge's
  -- attack power is spent by the first swing.
- local base=(f.petSwing*(.80+.4*rnd())+f.petPower+(f.active.howl and 83/7 or 0)+f.charge)*f.family*boost*.83
+ local base=(f.petSwing*(.80+.4*rnd(f,"Pet Attack damage"))+f.petPower+(f.active.howl and 83/7 or 0)+f.charge)*f.family*boost*.83
  f.charge=0
  local force=f.O.intimidation and f.T.intimidation and (f.intimidate or 0)<=f.t and f:spend(137)
  if force then f.intimidate=f.t+60 end
  local _,crit=f:hit("Pet Attack",base/f.catSpeed,"pet",nil,(force and 100 or 0)-marked(f))
- if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8 end
+ if crit and rnd(f,"frenzy swing")<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8 end
  -- Timed after the hit: a Frenzy this attack starts already speeds the next one.
  f.petRate=petRate(f);f.petNext=f.t+2/f.petRate
  f:at("pet",f.petNext,petSwing)
@@ -121,13 +124,13 @@ end
 local ROLL={Bite={81,99},Claw={43,59},LavaBreath={122.868,136.868},LightningBreath={86,98},DemoralizingScreech={24,42}}
 -- A skill with no direct damage still rolls to land: a melee special for Scorpid Poison, a ranged one
 -- for Web (hunter/pets.go, hitOutcome).
-local function applied(f,r,ranged)
+local function applied(f,r,ranged,src)
  local gap=5*f.diff
  local miss=max(0,5+gap*(gap>10 and .2 or .1)-f.p.rangedHit-f.hitBuff)
  local dodge=ranged and 0 or max(0,5+.1*gap-f.p.expertise-f.exp)
- local roll=rnd()*100
- if roll<miss then r.miss=r.miss+1;return false end
- if roll<miss+dodge then r.dodge=r.dodge+1;return false end
+ local u=rnd(f,src)*100
+ if u<miss then r.miss=r.miss+1;return false end
+ if u<miss+dodge then r.dodge=r.dodge+1;return false end
  return true
 end
 -- Forever pets make one autocast decision every 800 ms. A successful cast skips a step.
@@ -135,14 +138,15 @@ local function petSkill(f)
  if f.t>=f.petEnd then return end
  local rate=10*(1+.10*(f.T.bestialDiscipline or 0))*(not f.melee and f.quick>f.t and 1.30 or 1)*(f.rapid>f.t and 1.4 or 1)
  f.focus=min(100,f.focus+(f.t-f.focusTime)*rate);f.focusTime=f.t
- local selected,n=nil,0
+ local able,n={},0
  for _,key in ipairs(f.pet.skills) do
   local a=class.petSkills[key]
   if a.cost<=f.focus and f.t>=(f.petCD[key] or 0) and (key~="DustCloud" or (f.dust or 0)<=f.t) then
-   n=n+1
-   if n==1 or rnd()<1/n then selected=key end
+   n=n+1;able[n]=key
   end
  end
+ -- One draw for every decision, among the skills that are ready.
+ local selected=able[floor(rnd(f,"pet choice")*n)+1]
  if not selected then f:at("focus",f.t+.8,petSkill);return end
  local a=class.petSkills[selected]
  f.focus=f.focus-a.cost;f.petCD[selected]=f.t+a.cd
@@ -155,7 +159,7 @@ local function petSkill(f)
  elseif a.period>0 then
   local poison=selected=="ScorpidPoison"
   local r=f:record(a.name);r.casts=r.casts+1
-  if applied(f,r,not poison) then
+  if applied(f,r,not poison,a.name) then
    if poison then
     f.poisonStacks=min(5,1+((f.poisonEnd or 0)>f.t and f.poisonStacks or 0))
     f.poisonEnd=f.t+a.dur
@@ -167,16 +171,16 @@ local function petSkill(f)
     if poison and s.t>s.poisonEnd-.001 then return end
     local m=poison and s.poisonStacks or 1
     local crit=s.petCrit+s.crit-s.diff-(s.diff==3 and 1.8 or 0)-marked(s)-2*(s.T.ferocity or 0)
-    s:hit(a.name,a.base*s.petMagic*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",crit,2)
+    s:hit(a.name,a.base*s.petMagic*m*(s.wrath>s.t and 1.5 or 1),"petTick","Nature",crit,2,nil,a.name.." tick")
    end)
   end
  else
   local magic=a.school~=1
   local school=magic and (a.school==4 and "Fire" or "Nature") or nil
-  local roll=ROLL[selected]
-  local base=(roll and roll[1]+(roll[2]-roll[1])*rnd() or a.base*(.88+.24*rnd()))*(magic and f.petMagic or f.family)*(f.wrath>f.t and 1.5 or 1)
+  local range,u=ROLL[selected],rnd(f,a.name.." damage")
+  local base=(range and range[1]+(range[2]-range[1])*u or a.base*(.88+.24*u))*(magic and f.petMagic or f.family)*(f.wrath>f.t and 1.5 or 1)
   local _,crit=f:hit(a.name,base,magic and "petSpell" or "petSkill",school,not magic and -marked(f) or nil)
-  if crit and rnd()<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8;petPace(f) end
+  if crit and rnd(f,"frenzy skill")<.20*(f.T.frenzy or 0) then f.frenzy=f.t+8;petPace(f) end
  end
  f:at("focus",f.t+1.6,petSkill)
 end
@@ -189,7 +193,7 @@ local function hawk(f)
  local base=(.125*72.5435+power/112)*2.5/(1.15*1.02)*(1+.03*(f.T.unleashedFury or 0))*(1+.01*(f.T.focusedFire or 0))
  local stop=f.t+18
  local function peck(s)
-  s:hit("Hawk",base*(.78+.44*rnd()),"pet",nil,-marked(s))
+  s:hit("Hawk",base*(.78+.44*rnd(s,"Hawk damage")),"pet",nil,-marked(s))
   local t=s.t+2.5/(s.melee and s.p.rangedSpeed or haste(s))
   if t<stop then s:at(peck,t,peck) end
  end
@@ -197,10 +201,10 @@ local function hawk(f)
 end
 local function extra(f,name,bonus)
  -- The totem's strike is a main-hand special: no glancing blow, no dual-wield penalty (buffs/drivers.go).
- local dmg=f:hit(name,f:weapon(f.p.mh,nil,bonus),name=="Windfury" and "special" or "white")
+ local dmg=f:hit(name,f:weapon(f.p.mh,name,nil,bonus),name=="Windfury" and "special" or "white")
  if dmg>0 then
   -- An extra attack opens the Expose Prey window like any other hit (reference logs).
-  if f.T.exposePrey and rnd()<.05*f.T.exposePrey then f.prey=f.t+10 end
+  if f.T.exposePrey and rnd(f,"prey extra")<.05*f.T.exposePrey then f.prey=f.t+10 end
   f:proc("mh",true,true)
  end
 end
@@ -213,11 +217,12 @@ local function melee(f,off)
  local dmg
  if strike then
   f.raptor=f.t+6
-  dmg=f:hit("Raptor Strike",f:weapon(w)+70,"special",nil,f.savage,1+(1+f.edge)^2)
+  dmg=f:hit("Raptor Strike",f:weapon(w,"Raptor Strike")+70,"special",nil,f.savage,1+(1+f.edge)^2)
  else
   -- Predator's Edge raises the critical damage of melee abilities (spell modifier 15), not of auto attacks.
-  dmg=f:hit(off and "Off Hand" or "Main Hand",f:weapon(w)*(off and .5*(1+.10*(f.T.predatorsEdge or 0)) or 1),off and "oh" or "white")
-  if f.melee and dmg>0 and rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12;petPace(f) end
+  local name=off and "Off Hand" or "Main Hand"
+  dmg=f:hit(name,f:weapon(w,name)*(off and .5*(1+.10*(f.T.predatorsEdge or 0)) or 1),off and "oh" or "white")
+  if f.melee and dmg>0 and rnd(f,off and "quick strikes off" or "quick strikes")<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12;petPace(f) end
  end
  landed(f,dmg,off and "oh" or "mh",not strike)
 end
@@ -232,22 +237,23 @@ local function swingOH(f)
 end
 local volley
 -- Rank 3 (14317 / 14315 / 1334709). The trap arms after 0.8 s and is checked every 0.4 s (traps.go).
-local function armingDelay()
- return .8+.4*rnd()+(rnd()<.24 and .4 or 0)
+local function armingDelay(f)
+ return .8+.4*rnd(f,"trap arming")+(rnd(f,"trap arming")<.24 and .4 or 0)
 end
 local function explosive(f)
  local T=f.T
  local r=f:record("Explosive Trap");r.casts=r.casts+1
  local m=1+.15*(T.cleverTraps or 0)
  local miss=-8.5*(T.survivalTactics or 0)
- local delay=armingDelay()
+ local delay=armingDelay(f)
  f:at("blast",f.t+delay,function(s)
   for i=1,s:targets() do
-   s:hit("Explosive Trap",(236.2*(1+.2445*(rnd()-.5))+.10*s.rap)*m,"spell","Fire",0,nil,miss)
+   local src=i>1 and "Explosive Trap adds" or "Explosive Trap"
+   s:hit("Explosive Trap",(236.2*(1+.2445*(rnd(s,src.." damage")-.5))+.10*s.rap)*m,"spell","Fire",0,nil,miss,src)
    r.casts=r.casts-1
   end
   s:dot("blastArea",10,2,function(z)
-   for i=1,z:targets() do z:hit("Explosive Trap",33*m,"tick","Fire") end
+   for i=1,z:targets() do z:hit("Explosive Trap",33*m,"tick","Fire",nil,nil,nil,i>1 and "blast adds" or "blast") end
   end)
  end)
 end
@@ -261,22 +267,22 @@ local function immolate(f)
  local T=f.T
  local r=f:record("Immolation Trap");r.casts=r.casts+1
  -- Both traps use the same arming clock. Roll the debuff only when it springs.
- f:at("armImmolation",f.t+armingDelay(),function(z)
-  if rnd()*100<max(0,17-z.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1;return end
-  z:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire") end)
+ f:at("armImmolation",f.t+armingDelay(f),function(z)
+  if rnd(z,"Immolation Trap")*100<max(0,17-z.p.spellHit-8.5*(T.survivalTactics or 0)) then r.miss=r.miss+1;return end
+  z:dot("trap",5,3,function(s) s:hit("Immolation Trap",(138+.02*s.rap)*(1+.15*(T.cleverTraps or 0)),"tick","Fire",nil,nil,nil,"Immolation Trap tick") end)
  end)
 end
 local function bite(f)
  local w=f.p.mh
  f.biteReady=f.t+5
- local dmg=f:hit("Mongoose Bite",f:weapon(w,normal(w))+57,"special",nil,f.savage,2+f.edge)
+ local dmg=f:hit("Mongoose Bite",f:weapon(w,"Mongoose Bite",normal(w))+57,"special",nil,f.savage,2+f.edge)
  landed(f,dmg,"mh",false)
  -- The bite closes the window after its hit, so that hit cannot reopen it (mongoose_bite.go).
  f.prey=0
  if dmg>0 and f.T.laceratingStrikes then
   -- The bleed's ticks can crit like the bite itself (reference log: 36 and 83 from one bite).
   f:dot("lacerate",7,3,function(s)
-   local crit=rnd()*100<s.p.crit+s.crit-s.diff-(s.diff==3 and 1.8 or 0)
+   local crit=rnd(s,"Lacerating Strikes")*100<s.p.crit+s.crit-s.diff-(s.diff==3 and 1.8 or 0)
    s:hit("Lacerating Strikes",dmg*.4/7*(crit and 2+s.edge or 1),"bleed")
   end)
  end
@@ -285,7 +291,7 @@ local function kick(f)
  local w=f.p.mh
  -- The kick's run speed lasts 3 s (aura 1317257).
  f.kick=f.t+8-f.setCD;f.kickUp=f.t+3
- landed(f,f:hit("Strider Kick",f:weapon(w,normal(w)),"special",nil,0,2+f.edge),"mh",false)
+ landed(f,f:hit("Strider Kick",f:weapon(w,"Strider Kick",normal(w)),"special",nil,0,2+f.edge),"mh",false)
 end
 local function arcane(f)
  f.hawks=0;f.arcane=f.t+6-.3*(f.T.improvedArcaneShot or 0)
@@ -306,11 +312,11 @@ end
 local function sortie(f)
  local t=f.t
  local out=t+trip(f,t,8.19)
- local release=out+.15+.2*rnd()+.5/haste(f)
+ local release=out+reaction(f,"sortie")+.5/haste(f)
  local stingAt=max(out,f.gcdAt)
  -- Back after the shot and the sting: the rotation waits one look for each.
- local back=max(release,stingAt)+.15+.2*rnd()
- back=max(back,stingAt+.3+.4*rnd())
+ local back=max(release,stingAt)+reaction(f,"sortie")
+ back=max(back,stingAt+.3+.4*rnd(f,"sortie"))
  back=back+trip(f,back,8.19)
  f:at("shoot",release,function(s) shot(s,"Auto Shot",0,false) end)
  f:at("sortie",stingAt,function(s) if s:spend(230*s.cost) then sting(s,false) end end)
@@ -351,7 +357,7 @@ local function closeSkill(f)
   f.gcdAt=t+1.5
   if f.melee and f.p.bow and not f.O.noSting and f.mana>.3*f.p.mana then
    if f.stung<=t then sortie(f)
-   elseif f.stung<f.kickUp then f:at("leave",f.stung+(.15+.2*rnd())*rnd(),leave) end
+   elseif f.stung<f.kickUp then f:at("leave",f.stung+reaction(f,"leave")*rnd(f,"leave"),leave) end
   end
  elseif T.striderKick and f.kick>t and f.kick<=soon and f.mana>=100*f.meleeCost then return f.kick-t
  elseif T.summonHawk and f.arcane<=t and f.p.bow and f:spend(189*f.cost) then
@@ -379,7 +385,7 @@ function volley(f)
   if DeltaSimEngine.ReturnAt(s.p.target,s.t) then s.channelEnd=0;return end
   if s.channelEnd==0 then return end
   for i=1,s:targets() do
-   s:hit("Volley",112+.03*s.rap,"shot","Arcane",0,s.critShot)
+   s:hit("Volley",112+.03*s.rap,"shot","Arcane",0,s.critShot,nil,i>1 and "Volley adds")
    r.casts=r.casts-1;r.ticks=r.ticks+1
   end
  end)
@@ -413,11 +419,11 @@ function loose(f)
  f.natural=f.t+f.p.bow.speed/haste(f)
  shot(f,"Auto Shot",0,false);f.lastShot=f.t
  -- Weaves Made: one window in ten is not taken.
- f.takeWindow=rnd()>=.10
- if rnd()<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
+ f.takeWindow=rnd(f,"weave window")>=.10
+ if rnd(f,"quick shots")<.02*(f.T.deadlyAspects or 0) then f.quick=f.t+12 end
  aim(f)
  local e=f.events.action
- if f.t>=f.blocked and e.time>f.t+.35 then e.time=f.t+.15+.2*rnd() end
+ if f.t>=f.blocked and e.time>f.t+.35 then e.time=f.t+reaction(f,"after shot") end
 end
 -- Rapid Fire speeds melee swings too. A swing takes the speed of the moment it starts.
 local function quickness(f) return f.p.hasteMult*f.speed*(f.t<f.rapid and 1.4 or 1) end
@@ -448,7 +454,7 @@ local function arrive(f)
 end
 local function halt(f)
  if f.dist>=REACH then
-  if f.natural-.5/haste(f)<=f.t then f.reactUntil=f.t+.15+.2*rnd() end
+  if f.natural-.5/haste(f)<=f.t then f.reactUntil=f.t+reaction(f,"halt") end
   aim(f)
  end
 end
@@ -534,7 +540,7 @@ function look(f)
  local t,T,O=f.t,f.T,f.O
  -- A cast or a channel holds the rotation until it ends.
  if t<f.casting then f:at("action",f.casting+.000000001,look);return end
- local wait=.15+.2*rnd()
+ local wait=reaction(f,"look")
  local d=where(f)
  -- A major cooldown goes out with the global cooldown ready.
  if not O.noRapid and d>EDGE and t>=5 and t>=f.rapidAt and t>=f.gcd and f:spend(100) then
@@ -590,7 +596,7 @@ local function approach(f,from)
  local reach=0
  f:at("shoot",release,shoot)
  for look=1,200 do
-  local r=.15+.2*rnd()
+  local r=reaction(f,"approach")
   if not moving then
    if not release and windAt<=t and d>=REACH then release=t+again end
    if release and release<=t then
@@ -741,7 +747,7 @@ function D.start(f)
   f.charge=opener==3.9 and 490/7 or 0
   local first=0
   if not f.melee then
-   while first<arrive do first=first+.15+.2*rnd() end
+   while first<arrive do first=first+reaction(f,"pet start") end
    if opener then first=first+(first+.8>=1.5 and .8 or 1.6) end
   end
   f.petNext,f.petRate=0,1

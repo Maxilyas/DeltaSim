@@ -7,7 +7,7 @@ local E,I=DeltaSimEngine,DeltaSimItems
 local F={};F.__index=F
 function F:targets() return E.Targets(self.p.target,self.t) end
 D.fight=F
-local rnd,min,max,floor=E.random,math.min,math.max,math.floor
+local roll,min,max,floor=E.roll,math.min,math.max,math.floor
 function F:at(key,when,fn)
  local e=self.events[key]
  if not e then e={};self.events[key]=e;self.list[#self.list+1]=e end
@@ -28,8 +28,9 @@ end
 function F:manaGain(amount)
  self.mana=min(self.p.mana,self.mana+amount)
 end
-function F:weapon(w,speed,extra)
- return (w.min+rnd()*(w.max-w.min)+(self.ap+(extra or 0))*(speed or w.speed)/14)/(self.active.juju and 1.03 or 1)
+-- src names the stream of the attack: every technique, hand and extra attack has its own (Engine.lua).
+function F:weapon(w,src,speed,extra)
+ return (w.min+roll(self.rng,src.." damage")*(w.max-w.min)+(self.ap+(extra or 0))*(speed or w.speed)/14)/(self.active.juju and 1.03 or 1)
 end
 function F:armor()
  local p,t=self.p,self.t
@@ -46,7 +47,8 @@ function F:armor()
  return max(.25,5500/(5500+armor))
 end
 -- 'tick' already landed on application. 'pulse' checks spell hit every tick.
-function F:hit(name,amount,mode,school,extra,critMult,missMod)
+-- src: the stream of the roll, the name of the technique unless several sources share that name.
+function F:hit(name,amount,mode,school,extra,critMult,missMod,src)
  local p=self.p
  local r=self:record(name)
  local periodic=mode=="tick" or mode=="pulse" or mode=="bleed" or mode=="petTick"
@@ -75,9 +77,11 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
   crit=(pet and self.petCrit or shot and p.rangedCrit or p.crit)+self.crit-diff-(diff==3 and 1.8 or 0)
  end
  if mode=="spell" and self.unstable and not self.castingProc then self:spellStacks("unstable",-1) end
- local roll=rnd()*100
- if roll<miss then r.miss=r.miss+1;return 0,false end
- if roll<miss+dodge then r.dodge=r.dodge+1;return 0,false end
+ src=src or name
+ -- One draw decides everything: misses and dodges take the bottom, critical strikes the top.
+ local u=roll(self.rng,src)*100
+ if u<miss then r.miss=r.miss+1;return 0,false end
+ if u<miss+dodge then r.dodge=r.dodge+1;return 0,false end
  -- WoWSims calcDamageInternal: the target flat bonus follows the attacker's
  -- modifiers and precedes armor, glancing blows and critical strikes.
  local physical=not school or school=="Physical"
@@ -89,12 +93,13 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
  if physical and not periodic and p.target.giftOfArthas then amount=amount+8 end
  local glance=white and (10+10*diff) or 0
  local critical=false
- if roll<miss+dodge+glance then
+ if u<miss+dodge+glance then
   r.glance=r.glance+1
   local lo=max(.01,min(.91,1.3-.05*gap))
-  amount=amount*(lo+rnd()*(min(.99,1.2-.03*gap)-lo))
+  amount=amount*(lo+roll(self.rng,src.." glance")*(min(.99,1.2-.03*gap)-lo))
  else
-  critical=(white and roll-miss-dodge-glance or rnd()*100)<crit+(extra or 0)
+  -- A white crit is a share of all swings, any other crit a share of what lands.
+  critical=u>=100-(white and 1 or 1-(miss+dodge)/100)*(crit+(extra or 0))
   if critical then
    amount=amount*(critMult or (magic and 1.5 or 2));r.crits=r.crits+1
   else r.hits=r.hits+1 end
@@ -112,7 +117,7 @@ function F:hit(name,amount,mode,school,extra,critMult,missMod)
  if mode=="spell" and self.c.spellProcs and not self.castingProc then
   self.castingProc=true;self:proc("spell",false,true);self.castingProc=nil
  end
- if critical and p.talents.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot") and rnd()<.5*p.talents.resourcefulness then self.resource=self.t+30 end
+ if critical and p.talents.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot") and roll(self.rng,"resourcefulness")<.5*p.talents.resourcefulness then self.resource=self.t+30 end
  if critical and self.onCrit and not pet and not periodic then self:onCrit(school,mode) end
  return amount,critical
 end
@@ -168,6 +173,8 @@ end
 function F:proc(hand,white,chain,weaponOnly)
  local w=self.p[hand] or {speed=1.5}
  local key=hand..(white and "White" or "Special")
+ local src=" "..key..(weaponOnly and "Seal" or chain and hand~="spell" and "Extra" or "")
+ local rng=self.rng
  for _,q in ipairs(self.c.procs) do
   local a=q.def
   local h=a.hears
@@ -175,15 +182,16 @@ function F:proc(hand,white,chain,weaponOnly)
   if h=="rangedAuto" then hears=hand=="bow" and white end
   if a.meleeOnly and hand=="bow" then hears=false end
   if a.onlyFamily and a.onlyFamily~=self.p.target.family or a.mob and a.mob~=self.p.target.mob then hears=false end
-  if hears and self.t>=(self.ready[q] or 0) and rnd()<(a.chance or q.ppm*w.speed/60) then
+  -- Read the roll before the internal cooldown: hit k has the same luck in both profiles.
+  if hears and roll(rng,q.id..src)<(a.chance or q.ppm*w.speed/60) and self.t>=(self.ready[q] or 0) then
    self.ready[q]=self.t+(a.icd or 0)
-   if a.kind=="damage" and (not a.enemyChance or rnd()<a.enemyChance) then
-    local base=(a.min or 0)+rnd()*((a.max or a.min or 0)-(a.min or 0))
+   if a.kind=="damage" and (not a.enemyChance or roll(rng,q.id.." enemy")<a.enemyChance) then
+    local base=(a.min or 0)+roll(rng,q.id.." damage")*((a.max or a.min or 0)-(a.min or 0))
     if a.family and a.family==self.p.target.family then base=base*a.multiplier end
     local layers=a.torture and (self.tortureEnd or 0)>self.t and self.tortureStacks or 0
     local was=self.castingProc
     self.castingProc=true
-    local hit=self:hit(q.name,base+layers,a.alwaysHits and "always" or a.magic and "spell" or "special",a.school or (a.magic and "Fire"),a.canCrit and 0 or -200)
+    local hit=self:hit(q.name,base+layers,a.alwaysHits and "always" or a.magic and "spell" or "special",a.school or (a.magic and "Fire"),a.canCrit and 0 or -200,nil,nil,q.id)
     self.castingProc=was
     if a.torture and hit>0 then self.tortureStacks=min(a.stacks,1+layers);self.tortureEnd=self.t+a.dur end
     if a.dot and (hit>0 or a.min==0) and a.dot.period and a.dot.tick and a.dot.dur then
@@ -192,9 +200,9 @@ function F:proc(hand,white,chain,weaponOnly)
      local still=E.noTickCrit[a.spell]
      self:dot(q,floor(d.dur/d.period),d.period,function(f)
       if a.school=="Physical" then
-       local crit=not still and rnd()*100<f.p.crit+f.crit-f.diff-(f.diff==3 and 1.8 or 0)
+       local crit=not still and roll(f.rng,q.id.." tick")*100<f.p.crit+f.crit-f.diff-(f.diff==3 and 1.8 or 0)
        f:hit(q.name,d.tick*(crit and 2 or 1),"bleed",a.school)
-      else f:hit(q.name,d.tick,"tick",a.school,still and -200 or 0) end
+      else f:hit(q.name,d.tick,"tick",a.school,still and -200 or 0,nil,nil,q.id.." tick") end
      end)
     end
    elseif a.kind=="armor" then
@@ -210,19 +218,20 @@ function F:proc(hand,white,chain,weaponOnly)
  end
  if hand=="mh" or hand=="oh" then
   local oil=self.p.stones[hand=="mh" and 16 or 17]
-  if oil==3824 and (self.shadowReady or 0)<=self.t and rnd()<.15 then
-   self.shadowReady=self.t+10;self:hit("Shadow Oil",52.5+rnd()*8+.56*self.p.sp,"spell","Shadow")
-  elseif oil==3829 and rnd()<.10 then self:hit("Frost Oil",33.8+rnd()*4+.269*self.p.sp,"spell","Frost") end
+  if oil==3824 and roll(rng,"oil"..src)<.15 and (self.shadowReady or 0)<=self.t then
+   self.shadowReady=self.t+10;self:hit("Shadow Oil",52.5+roll(rng,"Shadow Oil damage")*8+.56*self.p.sp,"spell","Shadow")
+  elseif oil==3829 and roll(rng,"oil"..src)<.10 then self:hit("Frost Oil",33.8+roll(rng,"Frost Oil damage")*4+.269*self.p.sp,"spell","Frost") end
   if self.p.buffs.flametongueTotem and hand=="mh" and white then self:hit("Flametongue Totem",13.63*w.speed,"spell","Fire") end
-  if self.p.consumes[12217] and not weaponOnly and rnd()<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
+  if self.p.consumes[12217] and not weaponOnly and roll(rng,"chili"..src)<.05 then self:hit("Dragonbreath Chili",60+self.p.sp,"spell","Fire") end
  end
- if hand=="mh" and not chain and not weaponOnly and self.extra and self.p.buffs.windfuryTotem and (self.wfReady or 0)<=self.t and rnd()<.20 then
+ if hand=="mh" and not chain and not weaponOnly and self.extra and self.p.buffs.windfuryTotem and roll(rng,"wind"..src)<.20 and (self.wfReady or 0)<=self.t then
   self.wfReady=self.t+.1
   self:extra("Windfury",246)
  end
 end
 function E.Prepare(p)
  local c={profile=p,procs={},uses={},effects={}}
+ local copies={}
  local function effect(data,slot,id)
   if not data then return end
   local use=data.onUse
@@ -235,7 +244,12 @@ function E.Prepare(p)
    if (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or a.kind=="extra" or a.kind=="armor") then
     if a.hears=="spell" then c.spellProcs=true end
     local name=a.label or data.name or ("#"..a.spell)
-    c.procs[#c.procs+1]={def=a,ppm=ppm,hand=slot==18 and "bow" or slot==17 and "oh" or "mh",name=name}
+    local hand=slot==18 and "bow" or slot==17 and "oh" or "mh"
+    -- The streams follow the effect and the hand that holds it, wherever the piece stands in this list.
+    local id=tostring(a.spell or name)..(a.hears=="weapon" and hand or "")
+    copies[id]=(copies[id] or 0)+1
+    if copies[id]>1 then id=id.."#"..copies[id] end
+    c.procs[#c.procs+1]={def=a,ppm=ppm,hand=hand,name=name,id=id}
     c.effects[#c.effects+1]=name
    end
   end
@@ -256,7 +270,7 @@ local function activate(f,entry,start)
    local r=self:record(name);r.casts=r.casts+1
    local divisor=self.p.target.snowy and 2 or 1
    local low,high=floor(a.low/divisor),floor(a.high/divisor)
-   self.delivery={name=name,def=a,left=low+floor(rnd()*(high-low+1)),expires=self.t+a.dur}
+   self.delivery={name=name,def=a,left=low+floor(roll(self.rng,name.." count")*(high-low+1)),expires=self.t+a.dur}
   elseif a.step then
    local r=self:record(name);r.casts=r.casts+1
    local key=a.custom
@@ -268,10 +282,10 @@ local function activate(f,entry,start)
    local key=name
    local base=a.damage*(a.family and a.family==self.p.target.family and a.multiplier or 1)
    self:record(key).casts=self:record(key).casts+1
-   self:dot(a,a.ticks,a.period,function(s) for i=1,s:targets() do s:hit(key,base,"pulse","Nature",-200) end end)
+   self:dot(a,a.ticks,a.period,function(s) for i=1,s:targets() do s:hit(key,base,"pulse","Nature",-200,nil,nil,i>1 and key.." adds" or key) end end)
   elseif a.custom=="damage" then
-   local hit=self:hit(name,a.damage+(a.width or 0)*(2*rnd()-1),"spell","Fire")
-   if hit>0 and a.dot and a.period and a.dur then self:dot(a,floor(a.dur/a.period),a.period,function(s) s:hit(name,a.dot,"tick","Fire",-200) end) end
+   local hit=self:hit(name,a.damage+(a.width or 0)*(2*roll(self.rng,name.." damage")-1),"spell","Fire")
+   if hit>0 and a.dot and a.period and a.dur then self:dot(a,floor(a.dur/a.period),a.period,function(s) s:hit(name,a.dot,"tick","Fire",-200,nil,nil,name.." tick") end) end
   end
   if a.cd and a.cd>0 then self:at(use,self.t+a.cd,use) end
  end
@@ -279,8 +293,9 @@ local function activate(f,entry,start)
 end
 function E.RunIteration(c)
  local p=c.profile
- local n=p.duration+(p.durationVariation>0 and (rnd()*2-1)*p.durationVariation or 0)
- local f=setmetatable({c=c,p=p,T=p.talents,O=p.options,t=0,duration=n,log={duration=n},events={},list={},active={},ready={},armorEffects={},phys=p.stats.phys or 0,sh=0,
+ local rng=c.rng
+ local n=p.duration+(p.durationVariation>0 and (roll(rng,"duration")*2-1)*p.durationVariation or 0)
+ local f=setmetatable({c=c,rng=rng,p=p,T=p.talents,O=p.options,t=0,duration=n,log={duration=n},events={},list={},active={},ready={},armorEffects={},phys=p.stats.phys or 0,sh=0,
   mana=p.mana,lastSpent=-10,ap=p.ap,rap=p.rap,sp=p.sp,arp=0,hitBuff=0,exp=0,crit=0,speed=1,
   diff=max(0,min(3,(p.target.level or 63)-60)),vsMob=p.race=="Troll" and p.target.mob==1},F)
  local start=D.hunter and 5 or 0
@@ -291,7 +306,7 @@ function E.RunIteration(c)
    local mana=D.potions[p.potionID]
    if mana then
     if self.mana>p.mana-mana[1] then self:at("potion",self.t+2,drink);return end
-    self:manaGain((mana[1]+rnd()*(mana[2]-mana[1]))*(1+(c.manaPotion or 0)))
+    self:manaGain((mana[1]+roll(rng,"mana potion")*(mana[2]-mana[1]))*(1+(c.manaPotion or 0)))
    elseif p.potionID==250951 then
     self:dot(a,12,1,function(s) s:hit(a.name,33,"tick","Nature",-200) end)
    elseif a.damage then self:hit(a.name,a.damage,"spell","Fire")
@@ -303,7 +318,11 @@ function E.RunIteration(c)
  if p.bomb and p.bomb.damage then
   local function bomb(self)
    local a=p.bomb
-   for i=1,self:targets() do self:hit(a.name,a.damage*(1+(a.spread or 0)*(rnd()-.5)),"spell","Fire") end
+   for i=1,self:targets() do
+    -- The other targets share a second stream: reinforcements never shift the rolls of the main one.
+    local src=i>1 and a.name.." adds" or a.name
+    self:hit(a.name,a.damage*(1+(a.spread or 0)*(roll(rng,src.." damage")-.5)),"spell","Fire",nil,nil,nil,src)
+   end
    self:at("bomb",self.t+max(1,a.cd or 60)+(a.cast or 0),bomb)
   end
   f:at("bomb",p.bomb.cast or 0,bomb)
@@ -312,7 +331,7 @@ function E.RunIteration(c)
   local function juju(self) self:aura("juju",{speed=3},20);self:at(juju,self.t+60,juju) end
   f:at(juju,0,juju)
  end
- if p.consumes[8956] then f:dot("oil",floor(n/3),3,function(s) for i=1,s:targets() do s:hit("Oil of Immolation",50,"tick","Fire",-200) end end) end
+ if p.consumes[8956] then f:dot("oil",floor(n/3),3,function(s) for i=1,s:targets() do s:hit("Oil of Immolation",50,"tick","Fire",-200,nil,nil,i>1 and "Oil of Immolation adds") end end) end
  D.start(f)
  local steps,lastTick=0,0
  local pause=p.target.pauseAt

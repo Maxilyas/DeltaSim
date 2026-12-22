@@ -8,33 +8,53 @@ local E = DeltaSimEngine
 
 local min, max, huge, floor, ceil = math.min, math.max, math.huge, math.floor, math.ceil
 
--- A seeded generator of our own (L'Ecuyer's combined LCG), since WoW does not let addons seed math.random.
--- Every product stays below 2^53, so plain Lua numbers compute it exactly.
-local s1, s2 = 12345, 67890
-local function random()
-	s1 = (40014 * s1) % 2147483563
-	s2 = (40692 * s2) % 2147483399
-	local z = s1 - s2
-	if z < 1 then z = z + 2147483562 end
-	return z / 2147483563
+-- Chance, one stream per purpose. A stream is named after what it decides ("mh hit", "20007mh mh"), never
+-- after the order in which things happen: two profiles at one seed keep sharing the luck of everything
+-- they have in common after their first different roll. WoW does not let addons seed math.random.
+-- Each stream is a Lehmer generator, modulus 2^35 - 31, multiplier 185852 (L'Ecuyer 1999), period 2^35 - 32.
+-- Products stay below 2^53: plain Lua numbers are exact. State s, uniform draw s / MOD in (0, 1).
+local MOD, MUL, PRIME = 34359738337, 185852, 67108859
+local identities = {}
+local function identity(name)
+	local a, b = 7, 11
+	for i = 1, #name do
+		local c = name:byte(i)
+		a = (a * 131 + c) % PRIME
+		b = (b * 8191 + c) % PRIME
+	end
+	local id = { a, b }
+	identities[name] = id
+	return id
 end
-function E.Seed(seed)
-	seed = floor(math.abs(seed or 1)) % 2147483000
-	s1 = seed + 1
-	s2 = (seed * 7919) % 2147483398 + 1
-	for _ = 1, 10 do random() end
+-- A stream starts the first time it is read in a fight, from the fight's two numbers and its own name.
+-- Cubes are permutations modulo PRIME (< 2^26): neighbouring fights and streams have unrelated starts.
+local starts = { __index = function(R, name)
+	local id = identities[name] or identity(name)
+	local x = (R[1] + id[1]) % PRIME
+	x = x * x % PRIME * x % PRIME
+	local y = (R[2] + x + id[2]) % PRIME
+	return (x * PRIME + y * y % PRIME * y % PRIME) % (MOD - 1) + 1
+end }
+-- All the streams of one fight. The table R of the previous fight can be given back to be used again.
+function E.Streams(seed, R)
+	if R then for name in pairs(R) do R[name] = nil end else R = setmetatable({}, starts) end
+	seed = floor(math.abs(seed or 1))
+	local y = seed % PRIME
+	local x = (seed - y) / PRIME % PRIME
+	for i = 1, 3 do
+		x = (x + y * y % PRIME * y + i) % PRIME
+		y = (y + x * x % PRIME * x + i) % PRIME
+	end
+	R[1], R[2] = x, y
+	return R
 end
-E.random = random
-
--- A separate stream keeps paired comparisons aligned when only the cloud rolls hit.
--- Seed it once at activation from the current iteration, without advancing combat RNG.
-function E.itemRolls(spell)
- local state = (s1 + spell) % 2147483646 + 1
- return function()
-  state = state * 48271 % 2147483647
-  return state / 2147483647
- end
+local function roll(R, name)
+	local s = R[name] * MUL % MOD
+	R[name] = s
+	return s / MOD
 end
+E.roll = roll
+E.V={burn=true,src=1}
 
 -------------------------------------------------------------------------------
 -- Combat constants
@@ -125,6 +145,7 @@ local function resolveItems(p, c)
 	c.procs, c.onUse, c.mods, c.effects = {}, {}, {}, {}
 	local I = DeltaSimItems
 	if not I then return end
+	local copies = {}
 
 	local function addProc(def, hand, source)
 		if def.onlyFamily and (not p.target or def.onlyFamily~=p.target.family) then return end
@@ -165,6 +186,11 @@ local function resolveItems(p, c)
 		pr.whiteMiss = def.outcome == "whiteMiss"
 		-- Holy Strength has one aura per hand; every other buff is shared.
 		pr.key = def.perHand and (tostring(def.spell) .. (hand or "")) or tostring(def.spell or source)
+		-- The streams follow the effect and the hand that holds it, wherever it stands in this list. A second
+		-- copy of one effect has streams of its own.
+		local id = tostring(def.spell or source) .. (pr.hand or "")
+		copies[id] = (copies[id] or 0) + 1
+		pr.id = copies[id] > 1 and id .. "#" .. copies[id] or id
 		pr.index = #c.procs + 1
 		c.procs[pr.index] = pr
 		c.effects[#c.effects + 1] = source .. ": " .. pr.label
@@ -188,17 +214,22 @@ local function resolveItems(p, c)
 		end
 	end
 	if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.onUse) end
-	for hand, eid in pairs(p.enchants or {}) do
+	for _, hand in ipairs({ "mh", "oh" }) do
+		local eid = p.enchants and p.enchants[hand]
 		local e = I.enchants[eid]
 		if e and (eid~=912 or (p.target and p.target.mob==2)) then
 			for _, def in ipairs(e.procs) do addProc(def, hand, e.name) end
 		end
 	end
-	for setID, n in pairs(counts) do
-		local s = I.sets[setID]
+	local worn = {}
+	for setID in pairs(counts) do worn[#worn + 1] = setID end
+	table.sort(worn)
+	for _, setID in ipairs(worn) do
+		local s, n = I.sets[setID], counts[setID]
 		if s then
-			for pieces, b in pairs(s.bonuses) do
-				if n >= pieces then
+			for pieces = 1, 10 do
+				local b = s.bonuses[pieces]
+				if b and n >= pieces then
 					for _, def in ipairs(b.procs or {}) do addProc(def, nil, s.name .. " (" .. pieces .. ")") end
 					for _, m in ipairs(b.mods or {}) do
 						c.mods[#c.mods + 1] = m
@@ -529,31 +560,40 @@ function Iter:spellMiss()
 end
 
 -- White swing: one roll, miss > dodge > glance > crit > hit (from behind: no parry, no block).
-function Iter:rollWhite(tbl, critBonus)
+function Iter:rollWhite(tbl, critBonus, src)
 	local c = self.c
-	local roll = random()
+	local u = roll(self.rng, src .. " hit")
 	local chance = max(0, tbl.miss + E.mech.dualWieldMissPenalty * (c.dw and 1 or 0) - tbl.hit - self.buffHit / 100)
-	if roll < chance then return "miss" end
+	if u < chance then return "miss" end
 	chance = chance + max(0, tbl.dodge - tbl.expertise - self.buffExpertise / 100)
-	if roll < chance then return "dodge" end
+	if u < chance then return "dodge" end
 	chance = chance + tbl.glance
-	if roll < chance then return "glance" end
-	chance = chance + self:meleeCrit(tbl, critBonus)
-	if roll < chance then return "crits" end
+	if u < chance then return "glance" end
+	-- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
+	if u >= 1 - self:meleeCrit(tbl, critBonus) then return "crits" end
 	return "hits"
 end
 
--- Yellow special: miss > dodge on the first roll, then a separate crit roll (spell_outcome.go).
+-- Yellow special: miss > dodge, then a separate crit chance of what lands (spell_outcome.go). One draw serves
+-- both: once landed, it is uniform above the misses and dodges, and its top share is the crit chance.
 -- Spells the game files flag "no active defense" cannot be dodged.
-function Iter:rollSpecial(tbl, critBonus, canCrit, noDefense)
-	local roll = random()
+function Iter:rollSpecial(tbl, critBonus, canCrit, noDefense, src)
+	local u = roll(self.rng, src .. " hit")
 	local chance = max(0, tbl.miss - tbl.hit - self.buffHit / 100)
-	if roll < chance then return "miss" end
+	if u < chance then return "miss" end
 	if not noDefense then
 		chance = chance + max(0, tbl.dodge - tbl.expertise - self.buffExpertise / 100)
-		if roll < chance then return "dodge" end
+		if u < chance then return "dodge" end
 	end
-	if canCrit ~= false and random() < self:meleeCrit(tbl, critBonus) then return "crits" end
+	if canCrit ~= false and u >= 1 - (1 - chance) * self:meleeCrit(tbl, critBonus) then return "crits" end
+	return "hits"
+end
+
+-- A harmful spell: a miss chance, then a separate crit chance of what lands. One draw, as above.
+function Iter:rollSpell(src, always, canCrit)
+	local u, miss = roll(self.rng, src .. " hit"), always and 0 or self:spellMiss()
+	if u < miss then return "miss" end
+	if canCrit and u >= 1 - (1 - miss) * self:spellCrit() then return "crits" end
 	return "hits"
 end
 
@@ -580,8 +620,8 @@ function Iter:ap()
 	return ap
 end
 
-function Iter:weaponDamage(w, speed)
-	local damage=w.min + random() * (w.max - w.min) + self:ap() / 14 * (speed or w.speed)
+function Iter:weaponDamage(w, speed, src)
+	local damage=w.min + roll(self.rng, src .. " damage") * (w.max - w.min) + self:ap() / 14 * (speed or w.speed)
 	if self.jujuUntil and self.jujuUntil > self.t then return damage/1.03 end
 	return damage
 end
@@ -655,17 +695,16 @@ function Iter:procDamage(pr)
 	local c, def = self.c, pr.def
 	local r = record(self, pr.label)
 	if def.min and def.max and (def.max > 0) then
-		local dmg = def.min + random() * (def.max - def.min)
+		local dmg = def.min + roll(self.rng, pr.id .. " damage") * (def.max - def.min)
 		if def.family and def.family==c.family then dmg=dmg*def.multiplier end
 		if def.torture then dmg=dmg+((self.tortureEnd or 0)>self.t and self.tortureStacks or 0) end
 		local outcome = "hits"
 		if def.magic then
-			if not def.alwaysHits and random() < self:spellMiss() then outcome = "miss"
-			elseif def.canCrit and random() < self:spellCrit() then outcome = "crits" end
+			outcome = self:rollSpell(pr.id, def.alwaysHits, def.canCrit)
 			if outcome == "crits" then dmg = dmg * E.mech.magicCritMult end
 			dmg = dmg * c.magicTaken
 		else
-			outcome = self:rollSpecial(c.mhTable, 0, def.canCrit)
+			outcome = self:rollSpecial(c.mhTable, 0, def.canCrit, nil, pr.id)
 			if outcome == "crits" then dmg = dmg * E.mech.meleeCritMult end
 			if def.school == "Physical" then dmg = (dmg + self.flatPhysical) * self:armor() end
 		end
@@ -691,8 +730,8 @@ function Iter:procDamage(pr)
 				local rr = record(it, pr.label)
 				if not E.noTickCrit[def.spell] then
 					if def.magic then
-						if random() < it:spellCrit() then tick = tick * E.mech.magicCritMult end
-					elseif random() < it:meleeCrit(c.mhTable, 0) then tick = tick * E.mech.meleeCritMult end
+						if roll(it.rng, pr.id .. " tick") < it:spellCrit() then tick = tick * E.mech.magicCritMult end
+					elseif roll(it.rng, pr.id .. " tick") < it:meleeCrit(c.mhTable, 0) then tick = tick * E.mech.meleeCritMult end
 				end
 				rr.ticks = rr.ticks + 1
 				rr.dmg = rr.dmg + tick -- bleeds ignore armor
@@ -711,27 +750,27 @@ function Iter:procStrike(pr, hand)
 	local tbl = hand == "mh" and c.mhTable or c.ohTable
 	local r = record(self, pr.label)
 	r.casts = r.casts + 1
-	local outcome = self:rollSpecial(tbl, hand == "mh" and c.mhCritBonus or c.ohCritBonus)
+	local outcome = self:rollSpecial(tbl, hand == "mh" and c.mhCritBonus or c.ohCritBonus, nil, nil, pr.id)
 	r[outcome] = r[outcome] + 1
-	if outcome == "miss" or outcome == "dodge" then return end
-	local dmg = self:weaponDamage(w)
+	if outcome == "miss" or outcome == "dodge" then self:skip(pr.id, hand, "extra");return end
+	local dmg = self:weaponDamage(w, nil, pr.id)
 	if hand == "oh" then dmg = dmg * 0.5 * c.ohMult end
 	dmg = (dmg + self.flatPhysical) * self:armor()
 	if outcome == "crits" then dmg = dmg * E.mech.meleeCritMult end
 	self:storeMark(dmg, false)
 	r.dmg = r.dmg + dmg
-	self:afterMeleeLanded(hand, true, pr.index)
+	self:afterMeleeLanded(hand, true, pr.index, nil, nil, "extra")
 end
 
 function Iter:fireProc(pr, hand)
 	local def = self.c.procs[pr.index].def
 	local kind = def.kind
-	if def.enemyChance and random()>=def.enemyChance then return end
+	if def.enemyChance and roll(self.rng,pr.id.." enemy")>=def.enemyChance then return end
 	if kind=="whelp" then
 		local r=record(self,pr.label);r.casts=r.casts+1
 		self:summon(13049,15,r)
 	elseif kind == "extra" then
-		for _ = 1, def.count or 1 do self:swing("mh", pr.label, pr.index) end
+		for _ = 1, def.count or 1 do self:swing("mh", pr.label, pr.index, pr.id) end
 	elseif kind == "damage" then
 		self:procDamage(pr)
 	elseif kind == "buff" then
@@ -784,7 +823,7 @@ end
 
 -- Rolls every item proc listening to this hit. `fromProc` is the proc whose swing this is, which never
 -- hears its own swing (ExtraAttackProc).
-function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing, weaponOnly)
+function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing, weaponOnly, src)
 	local procs = self.c.procs
 	local t = self.t
 	for i = 1, #procs do
@@ -796,9 +835,10 @@ function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing, weapon
 			if hand == "mh" then hears = special and pr.mhSpecial or ((not special or countedSwing) and pr.mhWhite)
 			else hears = special and pr.ohSpecial or (not special and pr.ohWhite) end
 			if pr.def.torture and self.shankHit then hears=pr.hand=="mh" end
-			if hears and t >= (self.procReady[i] or 0) then
+			if hears then
 				local chance = hand == "mh" and pr.mhChance or pr.ohChance
-				if random() < chance then
+				-- Read the roll before the internal cooldown: hit k has the same luck in both profiles.
+				if roll(self.rng, pr.id .. " " .. src) < chance and t >= (self.procReady[i] or 0) then
 					if pr.icd > 0 then self.procReady[i] = snap(t + pr.icd) end
 					self:fireProc(pr, hand)
 				end
@@ -808,30 +848,33 @@ function Iter:rollProcs(hand, special, fromProc, whiteMiss, countedSwing, weapon
 end
 
 -- Poisons proc off landed melee hits of the hand carrying them (poisons.go, procs.go).
-function Iter:poisonProc(hand)
+function Iter:poisonProc(hand, src)
 	local c = self.c
 	local kind = c.ohPoison
 	if hand=="mh" then kind=c.mhPoison end
 	if not kind then return end
 	local venom = self.venomUntil > self.t and c.venomChance or 0
 	if self.totemUntil and self.totemUntil>self.t then venom=venom+.30 end
+	local u = roll(self.rng, "poison " .. src)
 	if kind == "IP" then
-		if random() < c.ipChance + venom then self:instantPoison() end
+		if u < c.ipChance + venom then self:instantPoison("poison " .. hand) end
 	elseif kind == "TX" then
-		if random()<.10 then self:extraSpell("Instant Toxin",19+12*random()) end
+		if u<.10 then self:extraSpell("Instant Toxin",19+12*roll(self.rng,"poison "..hand.." damage"),"poison "..hand) end
 	elseif kind == "DP" then
-		if random() < c.dpChance + venom then self:deadlyPoison() end
+		if u < c.dpChance + venom then self:deadlyPoison("poison " .. hand) end
 	end
 end
 
-function Iter:instantPoison()
+function Iter:instantPoison(src)
 	local c = self.c
 	local r = record(self, "Instant Poison")
 	r.casts=r.casts+1
-	if random() < self:spellMiss() then r.miss = r.miss + 1; return end
-	local base = (c.ipBase + D.measured.instantPoisonAp * self:ap()) * (1 + c.ipVar * (random() - 0.5))
+	local outcome = self:rollSpell(src, false, true)
+	local u = roll(self.rng, src .. " damage")
+	if outcome == "miss" then r.miss = r.miss + 1; return end
+	local base = (c.ipBase + D.measured.instantPoisonAp * self:ap()) * (1 + c.ipVar * (u - 0.5))
 	local dmg = base * c.ipMult * c.natureTaken * (self.venomUntil > self.t and c.venomIP or 1)
-	if random() < self:spellCrit() then
+	if outcome == "crits" then
 		dmg = dmg * E.mech.magicCritMult
 		r.crits = r.crits + 1
 	else
@@ -842,11 +885,11 @@ function Iter:instantPoison()
 end
 
 -- Each landed application refreshes the duration and adds a stack; the 3 s tick grid stays (poisons.go).
-function Iter:deadlyPoison()
+function Iter:deadlyPoison(src)
 	local c = self.c
 	local r = record(self, "Deadly Poison")
 	r.casts=r.casts+1
-	if random() < self:spellMiss() then r.miss = r.miss + 1; return end
+	if self:rollSpell(src, false, false) == "miss" then r.miss = r.miss + 1; return end
 	r.hits = r.hits + 1
 	if self.dpUntil > self.t then
 		self.dpStacks = min(c.dpMaxStack, self.dpStacks + 1)
@@ -862,7 +905,7 @@ function Iter:dpTick()
 	local c = self.c
 	local venom = self.venomUntil > self.t
 	local dmg = self.dpStacks * (c.dpTick + D.measured.deadlyPoisonApPerTickStack * self:ap()) * c.dpMult * c.natureTaken * (venom and c.venomDP or 1)
-	if c.dpTickCrit and random() < self:spellCrit() then dmg = dmg * E.mech.magicCritMult end
+	if c.dpTickCrit and roll(self.rng, "deadly tick") < self:spellCrit() then dmg = dmg * E.mech.magicCritMult end
 	local r = record(self, "Deadly Poison")
 	r.ticks = r.ticks + 1
 	r.dmg = r.dmg + dmg
@@ -871,7 +914,7 @@ end
 function Iter:garroteTick()
 	local c = self.c
 	local dmg = (c.garroteTick + D.measured.garroteApPerTick * self:ap()) * c.opportunity * self:bleedBonus() -- bleeds ignore armor
-	if c.garroteTickCrit and random() < self:meleeCrit(c.mhTable, 0) then dmg = dmg * E.mech.meleeCritMult end
+	if c.garroteTickCrit and roll(self.rng, "garrote tick") < self:meleeCrit(c.mhTable, 0) then dmg = dmg * E.mech.meleeCritMult end
 	local r = record(self, "Garrote")
 	r.ticks = r.ticks + 1
 	self:storeMark(dmg, true)
@@ -880,31 +923,43 @@ end
 
 -- One auto attack. Off-hand damage is halved, then Dual Wield Specialization applies (attack.go).
 -- `label` names an extra attack, and `fromProc` the item proc that granted it.
-function Iter:swing(hand, label, fromProc)
+function Iter:swing(hand, label, fromProc, extra)
 	local c = self.c
+	local src = extra or hand
 	local w = hand == "mh" and c.mh or c.oh
 	local tbl = hand == "mh" and c.mhTable or c.ohTable
 	local r = record(self, label and ("Extra Attack: " .. label) or (hand == "mh" and "Main Hand" or "Off Hand"))
 	r.casts = r.casts + 1
-	local outcome = self:rollWhite(tbl, hand == "mh" and c.mhCritBonus or c.ohCritBonus)
+	local outcome = self:rollWhite(tbl, hand == "mh" and c.mhCritBonus or c.ohCritBonus, src)
 	r[outcome] = r[outcome] + 1
-	if outcome == "miss" then
-		if self.c.hasWhiteMissProcs then self:rollProcs(hand, false, fromProc, true) end
+	if outcome == "miss" or outcome == "dodge" then
+		self:skip(src, hand, extra and "extra" or hand)
+		if outcome == "miss" and self.c.hasWhiteMissProcs then self:rollProcs(hand, false, fromProc, true, nil, nil, extra and "extra" or hand) end
 		return
 	end
-	if outcome == "dodge" then return end
-	local dmg = self:weaponDamage(w)
+	local dmg = self:weaponDamage(w, nil, src)
 	if hand == "oh" then dmg = dmg * 0.5 * c.ohMult end
 	-- A flat damage-taken bonus (Gift of Arthas) lands after the attacker's modifiers, before armor.
 	dmg = (dmg + self.flatPhysical) * self:armor()
 	if outcome == "glance" then
-		dmg = dmg * (tbl.glanceMin + random() * (tbl.glanceMax - tbl.glanceMin))
+		dmg = dmg * (tbl.glanceMin + roll(self.rng, src .. " glance") * (tbl.glanceMax - tbl.glanceMin))
 	elseif outcome == "crits" then
 		dmg = dmg * E.mech.meleeCritMult
 	end
 	self:storeMark(dmg, false)
 	r.dmg = r.dmg + dmg
-	self:afterMeleeLanded(hand, false, fromProc)
+	self:afterMeleeLanded(hand, false, fromProc, nil, nil, extra and "extra" or hand)
+end
+-- A swing that does not land passes the rolls it would have used: swing k keeps the same luck
+-- in both profiles whatever happened to the swings before it.
+function Iter:skip(src, hand, group)
+	local v = E.V.burn
+	if not v then return end
+	roll(self.rng, src .. " damage")
+	if v == 1 then return end
+	if (hand == "mh" and self.c.mhPoison) or (hand == "oh" and self.c.ohPoison) then roll(self.rng, "poison " .. group) end
+	if v == 2 then return end
+	if (hand == "mh" and self.c.mhExtraAttacks) or (hand == "oh" and self.c.ohExtraAttacks) then roll(self.rng, "hack " .. group) end
 end
 
 -- Procs of a landed melee hit: the poison on that hand, Hack and Slash's extra swing, then the items.
@@ -912,21 +967,22 @@ end
 --   "weapon"  Garrote, Rupture and Expose Armor as they are applied: the poison and the weapon's own
 --             chance-on-hit effects and enchant roll, the other items do not (Flame Lash 0 in 133).
 --   "mark"    Death Mark, which carries Suppress Weapon Procs: nothing rolls but Windfury Totem (0 in 151).
-function Iter:afterMeleeLanded(hand, special, fromProc, noWind, quiet)
+function Iter:afterMeleeLanded(hand, special, fromProc, noWind, quiet, src)
+	if E.V.src==0 then src=hand elseif E.V.src==1 then src=(src=="mh" or src=="oh" or src=="extra") and src or hand.."S" end
 	local c = self.c
 	if self.delivery and not quiet then self:deliveryHit() end
 	if self.ascend and special and not quiet then self:spellStacks("ascend",1) end
-	if quiet == "mark" then self:raidProcs(hand, special, noWind, true) return end
-	self:poisonProc(hand)
+	if quiet == "mark" then self:raidProcs(hand, special, noWind, true, src) return end
+	self:poisonProc(hand, src)
 	if (hand == "mh" and c.mhExtraAttacks) or (hand == "oh" and c.ohExtraAttacks) then
-		if self.t >= self.hsReady and random() < c.hsExtraChance then
+		if roll(self.rng, "hack " .. src) < c.hsExtraChance and self.t >= self.hsReady then
 			self.hsReady = snap(self.t + c.hsICD)
-			self:swing("mh", "Hack and Slash")
+			self:swing("mh", "Hack and Slash", nil, "hack")
 		end
 	end
-	if #c.procs > 0 then self:rollProcs(hand, special, fromProc, false, noWind=="windfury", quiet=="weapon") end
+	if #c.procs > 0 then self:rollProcs(hand, special, fromProc, false, noWind=="windfury", quiet=="weapon", src) end
 	if c.holyGloves and not quiet then self:holyGloves() end
-	self:raidProcs(hand,special,noWind)
+	self:raidProcs(hand,special,noWind,nil,src)
 end
 
 -------------------------------------------------------------------------------
@@ -955,14 +1011,15 @@ function Iter:castSS()
 	self.gcdUntil = snap(self.t + E.mech.gcd)
 	local r = record(self, "Sinister Strike")
 	r.casts = r.casts + 1
-	local outcome = self:rollSpecial(c.mhTable, c.mhCritBonus + c.ssCritBonus + (self.coldBlood and 100 or 0))
+	local outcome = self:rollSpecial(c.mhTable, c.mhCritBonus + c.ssCritBonus + (self.coldBlood and 100 or 0), nil, nil, "sinister")
 	r[outcome] = r[outcome] + 1
 	if outcome == "miss" or outcome == "dodge" then
+		self:skip("sinister", "mh", "mhS")
 		self:addEnergy(paid * c.ssRefund)
 		return
 	end
 	self.coldBlood = false
-	local base = D.ranks.SinisterStrike.e[1][c.ssRank] + self:weaponDamage(c.mh, c.mhNorm)
+	local base = D.ranks.SinisterStrike.e[1][c.ssRank] + self:weaponDamage(c.mh, c.mhNorm, "sinister")
 	local dmg = (base * c.ssMult * self:eureka() + self.flatPhysical) * self:armor()
 	if outcome == "crits" then
 		dmg = dmg * c.ssCritMult
@@ -971,7 +1028,7 @@ function Iter:castSS()
 	self:storeMark(dmg, false)
 	r.dmg = r.dmg + dmg
 	self:addCP(1)
-	self:afterMeleeLanded("mh", true)
+	self:afterMeleeLanded("mh", true, nil, nil, nil, "sinister")
 end
 
 function Iter:castShank()
@@ -983,15 +1040,15 @@ function Iter:castShank()
 	local r = record(self, "Shank")
 	r.casts = r.casts + 1
 	-- Crit roll only: Shank cannot miss or be dodged (OutcomeMeleeSpecialCritOnly).
-	local crit = random() < self:meleeCrit(c.ohTable, c.ohCritBonus + c.shankCritBonus)
-	local dmg = (0.5 * c.shankWeapon * c.ohMult * c.shankMult * self:weaponDamage(c.oh) + self.flatPhysical) * self:armor()
+	local crit = roll(self.rng, "shank hit") < self:meleeCrit(c.ohTable, c.ohCritBonus + c.shankCritBonus)
+	local dmg = (0.5 * c.shankWeapon * c.ohMult * c.shankMult * self:weaponDamage(c.oh, nil, "shank") + self.flatPhysical) * self:armor()
 	if crit then dmg = dmg * E.mech.meleeCritMult; r.crits = r.crits + 1 else r.hits = r.hits + 1 end
 	self:storeMark(dmg, false)
 	r.dmg = r.dmg + dmg
 	self:addEnergy(c.shankEnergy)
-	if c.boot > 0 and random() < c.boot then self:addCP(2);self.bootUntil=self.t+10 end
+	if c.boot > 0 and roll(self.rng, "boot knife") < c.boot then self:addCP(2);self.bootUntil=self.t+10 end
 	self.shankHit=true
-	self:afterMeleeLanded("oh", true)
+	self:afterMeleeLanded("oh", true, nil, nil, nil, "shank")
 	self.shankHit=nil
 end
 
@@ -999,8 +1056,8 @@ end
 function Iter:applyFinisher(cp)
 	local c = self.c
 	self.cp = 0
-	if c.relentless > 0 and random() < c.relentless * cp then self:addEnergy(D.measured.relentlessStrikesEnergy) end
-	if c.ruthlessness > 0 and self.t >= self.ruthReady and random() < c.ruthlessness then
+	if c.relentless > 0 and roll(self.rng, "relentless") < c.relentless * cp then self:addEnergy(D.measured.relentlessStrikesEnergy) end
+	if c.ruthlessness > 0 and roll(self.rng, "ruthlessness") < c.ruthlessness and self.t >= self.ruthReady then
 		self.ruthReady = snap(self.t + c.ruthICD)
 		self:addCP(1)
 	end
@@ -1013,9 +1070,10 @@ function Iter:castEviscerate()
 	self.gcdUntil = snap(self.t + E.mech.gcd)
 	local r = record(self, "Eviscerate")
 	r.casts = r.casts + 1
-	local outcome = self:rollSpecial(c.mhTable, c.mhCritBonus + c.evisCritBonus + (self.coldBlood and 100 or 0))
+	local outcome = self:rollSpecial(c.mhTable, c.mhCritBonus + c.evisCritBonus + (self.coldBlood and 100 or 0), nil, nil, "eviscerate")
 	r[outcome] = r[outcome] + 1
 	if outcome == "miss" or outcome == "dodge" then
+		self:skip("eviscerate", "mh", "mhS")
 		self:addEnergy(paid * c.evisRefund)
 		return
 	end
@@ -1023,13 +1081,13 @@ function Iter:castEviscerate()
 	local e = D.ranks.Eviscerate.e[1]
 	local b = e[c.evisRank]
 	-- The roll spreads the base points alone; per-point damage and attack power add on top (eviscerate.go).
-	local base = b + b * e.var * (random() - 0.5) + e.ppr[c.evisRank] * cp + D.measured.eviscerateApPerCP * cp * self:ap()
+	local base = b + b * e.var * (roll(self.rng, "eviscerate damage") - 0.5) + e.ppr[c.evisRank] * cp + D.measured.eviscerateApPerCP * cp * self:ap()
 	local dmg = (base * c.evisMult * self:eureka() + self.flatPhysical) * self:armor()
 	if outcome == "crits" then dmg = dmg * E.mech.meleeCritMult end
 	self:storeMark(dmg, false)
 	r.dmg = r.dmg + dmg
 	self:applyFinisher(cp)
-	self:afterMeleeLanded("mh", true)
+	self:afterMeleeLanded("mh", true, nil, nil, nil, "eviscerate")
 end
 
 function Iter:castSnD()
@@ -1098,7 +1156,7 @@ function Iter:useItem(i)
 	end
 	local r = record(self, u.label)
 	r.casts = r.casts + 1
-	if def.custom then self:useRelic(def,r);return end
+	if def.custom then self:useRelic(def,r,"use" .. u.id);return end
 	local key = "use" .. i
 	if def.every then
 		-- Jom Gabbar: a stack now, then one more every `every` seconds up to its maximum, for its duration.
@@ -1161,7 +1219,8 @@ function E.RunIteration(c)
 	it.flatPhysical=c.flatPhysical
 	it.m = {}
 	it.t = 0
-	it.duration = c.duration + (c.durationVariation > 0 and (random() * 2 - 1) * c.durationVariation or 0)
+	it.rng = c.rng
+	it.duration = c.duration + (c.durationVariation > 0 and (roll(it.rng, "duration") * 2 - 1) * c.durationVariation or 0)
 	it.energy = c.maxEnergy
 	it.regen = 1
 	it.cp = 0
@@ -1192,7 +1251,7 @@ function E.RunIteration(c)
 	it.mhNext = 0
 	it.ohNext = c.dw and c.oh.speed / 2 or huge -- attack.go: the off hand starts half a base swing late
 	local tick = E.mech.energyTick
-	it.tickNext = snap(random() * tick)
+	it.tickNext = snap(roll(it.rng, "first energy") * tick)
 	it:startAbilities()
 	if c.blackthorne then it:schedule(it.duration*.75,function(actor) actor:applyStats({crit=6},1) end) end
 
@@ -1299,7 +1358,7 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	for i = (acc.n or 0)+1, n do
 		-- Iteration i starts from the same random stream in every run with this seed, so that two
 		-- profiles compared at one seed differ by their stats more than by luck.
-		E.Seed(baseSeed * 7919 + i)
+		c.rng = E.Streams(baseSeed * 7919 + i, c.rng)
 		local m = E.RunIteration(c)
 		local d = m.duration
 		m.duration = nil
