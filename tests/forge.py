@@ -1,0 +1,112 @@
+"""The material of the Sanctuary windows: atlas, nine-part cuts, answers, sizes. Add --zip <archive>."""
+import sys
+from io import BytesIO
+from pathlib import Path
+import modules,quests,rolls,ui
+
+def atlas():
+    from PIL import Image
+    vm=modules.load("ROGUE")
+    names=[n for n in ui.read("DeltaSim/DeltaSim.toc").splitlines() if n.endswith(".lua")]
+    assert names.index("ForgeAtlas.lua")<names.index("Forge.lua")<names.index("Layout.lua")<names.index("RollView.lua")
+    for name in ("forge","forge_leather","forge_parchment","forge_page","forge_edgeh","forge_edgev"):
+        f="DeltaSim/Art/"+name+".tga"
+        raw=ui.archive.read(f) if ui.archive else Path(f).read_bytes()
+        # The client reads uncompressed 32-bit files whose sides are powers of two.
+        assert raw[2]==2 and raw[16]==32,(name,raw[2],raw[16])
+        for side in Image.open(BytesIO(raw)).size:assert side&(side-1)==0 and side<=1024,(name,side)
+    pieces={k:list(v.values()) for k,v in vm.globals().DeltaSimForge.items()}
+    for n,(l,r,t,b,w,h) in pieces.items():
+        assert 0<=l<r<=1 and 0<=t<b<=1 and abs((r-l)*1024/2-w)<.01,n
+    boxes=list(pieces.items())
+    for i,(n,a) in enumerate(boxes):
+        for m,b in boxes[i+1:]:assert a[1]<=b[0] or b[1]<=a[0] or a[3]<=b[2] or b[3]<=a[2],(n,m)
+    vm.execute('''
+local F,A=DeltaSim.forge,DeltaSimForge
+-- A cut in nine covers its rectangle exactly, whatever the size, and never overlaps.
+for _,name in ipairs({"panel","button_red","glow","gilt","ink","bar"}) do
+ for _,size in ipairs({{300,90},{41,33},{20,18},{500,300}}) do
+  local area,out=0,{}
+  local ui={add=function(k,x,y,w,h,t) out[#out+1]={x,y,w,h};area=area+w*h;assert(w>0 and h>0 and x>=-1e-6 and y>=-1e-6 and x+w<=size[1]+1e-6 and y+h<=size[2]+1e-6);return t end}
+  F.nine(ui,"skin4",name,0,0,size[1],size[2],{13,13},1)
+  assert(math.abs(area-size[1]*size[2])<1e-4 and #out<=9,name.." "..area)
+ end
+end
+''')
+    print(len(pieces),"pieces: files for the client, places in the atlas, nine-part cuts OK")
+
+def answers():
+    vm=modules.load("ROGUE")
+    vm.execute('''
+local V=DeltaSim.verdict
+local function is(v,face,word) local a,b=V.answer(v);assert(a==face and b==word,tostring(a).." "..tostring(b)) end
+is(nil,"none","Calcul en cours");is({status="pending"},"none","Calcul en cours")
+is({status="gain",delta=9,direction="gain"},"up","C’est mieux")
+is({status="loss",delta=-9,direction="loss"},"down","Moins bien")
+-- Never more certain than the verdict: inside the margin, or with an effect left out.
+is({status="uncertain",delta=9,margin=12,direction="uncertain"},"same","Trop proche")
+is({status="partial",partial=true,delta=90,margin=1,direction="gain"},"same","À vérifier")
+is({status="equal",delta=0,direction="equal"},"same","Pareil")
+is({status="unusable"},"none","Pas de réponse");is({status="missing"},"none","Pas de réponse")
+is({facts={},direction="gain"},"up","C’est mieux");is({facts={},open="mixed"},"same","Compromis")
+is({facts={},open="armor"},"same","À vérifier");is({facts={},direction="gain",cause="level_item"},"none","Plus tard")
+-- The gauge always holds the result and its margin.
+for _,v in ipairs({{base=1000,delta=3,margin=2},{base=1000,delta=-80,margin=30},{base=0,delta=0},{delta=4}}) do
+ assert(V.span(v)>=math.abs(v.delta)+(v.margin or 0) and V.span(v)>0)
+end
+assert(V.span({base=1000,delta=3,margin=2})==50)
+''')
+    print("Answers: one stone and one word, never more certain than the verdict OK")
+
+LONG='''
+-- The longest names of the catalogue.
+long={}
+for id,i in pairs(DeltaSimCatalog.items) do if i.name and i.kind and i.kind<13 then long[#long+1]=id end end
+table.sort(long,function(a,b) local x,y=#DeltaSimCatalog.items[a].name,#DeltaSimCatalog.items[b].name;if x~=y then return x>y end;return a<b end)
+'''
+def choices(level):
+    vm=quests.drakkisath() if level==60 else quests.session()
+    vm.execute("login();prices={}"+LONG)
+    quests.bind(vm)
+    g=vm.globals();s=g.DeltaSim
+    for n in range(2,9):
+        vm.execute("leave();local list={};for j=1,%d do list[j]={id=long[j*3]} end;offer=list;QuestFrame:Show();mockEvent('QUEST_COMPLETE');for i=1,12 do advance() end"%n)
+        size=s.quests.size(n)
+        assert size[0]<=700 and size[1]<=690,(n,size)
+        vm.execute("texts()")
+        if ui.FONTS:ui.draw(None,"forge-%d-%d"%(level,n),strict=True,commands=list(s.questLayout(s.quests.entries).values()),dims=size,scale=2)
+    # Every state of the heading, with the notes that go with it.
+    vm.execute('''
+local Q=DeltaSim.quests
+leave();turnIn({{id=long[1]},{id=long[2]},{id=long[3]}})
+local state=Q.state
+for _,status in ipairs({"best","only","lead","several","trade","flat","later","none","unread","waiting"}) do
+ for _,sell in ipairs({false,1}) do
+  Q.state=function() return {status=status,open=2,trades=2,count=3,pick=status~="none" and not sell and 2 or nil,sell=sell or nil} end
+  Q.entries[1].price=1234567;Q.entries[2].required=47
+  local n=0
+  for _,c in ipairs(DeltaSim.questLayout(Q.entries)) do if c.k=="hit" then n=n+1 end end
+  assert(n>=4)
+ end
+end
+Q.state=state
+''')
+    print("Level",level,": two to eight rewards with the longest names, every heading OK")
+
+def loot():
+    vm=rolls.session()
+    vm.execute(LONG+"login(false)")
+    quests.bind(vm)
+    for k,item in enumerate(("long[1]","long[2]","17068","18821","13965","8250")):
+        vm.execute("mockStart(%d,mockItem(%s),40);until_(function() return L.active end,200);drawn()"%(k+1,item))
+        if ui.FONTS:rolls.picture(vm,"forge-jet-%d"%k)
+        vm.execute("until_(function() return not S.busy end)")
+        vm.execute("frames(20);drawn()")
+        if ui.FONTS:rolls.picture(vm,"forge-jet-%d"%k)
+        vm.execute("mockEnd(%d);frames(20)"%(k+1))
+    print("Loot window: while computing and after, one and two slots, longest names OK")
+
+if __name__=="__main__":
+    import parallel
+    parallel.run("forge",[("atlas",()),("answers",()),("choices",(27,)),("choices",(60,)),("loot",())])
+    print("Sanctuary windows OK")

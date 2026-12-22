@@ -51,9 +51,10 @@ function leave() QuestFrame:Hide();mockEvent("QUEST_FINISHED");settle(3) end
 function visibleQuest() return DeltaSim.questFrame and DeltaSim.questFrame:IsShown() or false end
 function texts()
  assert(visibleQuest() and not DeltaSim.questError,tostring(DeltaSim.questError))
+ local width,height=DeltaSim.quests.size(#DeltaSim.quests.entries)
  local t={}
  for _,c in ipairs(DeltaSim.questLayout(DeltaSim.quests.entries)) do
-  assert(c.x>=0 and c.y>=0 and c.x+c.w<=428 and c.y+c.h<=DeltaSim.quests.height(#DeltaSim.quests.entries),c.k)
+  assert(c.x>=0 and c.y>=0 and c.x+c.w<=width+.01 and c.y+c.h<=height+.01,c.k.." "..tostring(c.text))
   if c.k=="label" then t[#t+1]=c.text end
  end
  return "\\n"..table.concat(t,"\\n").."\\n"
@@ -77,7 +78,7 @@ def picture(vm,name):
     """Draw with the metrics of the real font: no text may leave its box."""
     if not ui.FONTS:return
     bind(vm)
-    ui.draw(None,name,strict=True,commands=list(ui.s.questLayout(ui.s.quests.entries).values()),dims=(428,ui.s.quests.height(len(ui.s.quests.entries))))
+    ui.draw(None,name,strict=True,commands=list(ui.s.questLayout(ui.s.quests.entries).values()),dims=ui.s.quests.size(len(ui.s.quests.entries)),scale=2)
 
 def decision():
     vm=display.session()
@@ -156,7 +157,7 @@ local S=DeltaSim
 local Q=S.quests
 -- One superior pair of gloves, a trade-off, a potion: the piece to take is named before any click.
 turnIn({{id=776},{id=720},{id=118},{id=1978}})
-assert(visibleQuest() and has("DeltaSim   /   Récompenses au choix"))
+assert(visibleQuest() and has("Quelle récompense choisir ?"))
 assert(#Q.entries==4 and engineCalls==0 and not S.frame)
 local s=Q.state()
 assert(s.status=="several" and s.count==2 and s.pick==nil,serialize(s))

@@ -175,7 +175,11 @@ local function dress(m,gear)
  if m.SetRotation then m:SetRotation(m.angle) end
  if m.SetPortraitZoom then m:SetPortraitZoom(m.zoom) end
 end
+-- The material of the Sanctuary windows, from the shadow under the leather to the stones on top.
+-- Icons sit between skin5 and skin6, texts above everything.
+local skins={skin1={"BACKGROUND",-7},skin2={"BACKGROUND",-4},skin3={"BACKGROUND",2},skin4={"BORDER",1},skin5={"BORDER",5},skin6={"ARTWORK",4},skin7={"ARTWORK",6}}
 local function create(k,f)
+ if skins[k] then return f:CreateTexture(nil,skins[k][1],nil,skins[k][2]) end
  if k=="model" then return newModel(f) end
  if k=="edge" then return f:CreateTexture(nil,"BORDER",nil,3) end
  if k=="decal" then return f:CreateTexture(nil,"ARTWORK",nil,3) end
@@ -233,6 +237,11 @@ local function widget(v,popup)
  if v.k=="fill" or v.k=="badge" or v.k=="edge" then
   z:SetColorTexture(rgb(v.color))
   if v.progressBar then S.progressBar=z end
+ elseif skins[v.k] then
+  z:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(v.asset or "forge")..".tga",v.wrap and "REPEAT" or "CLAMP",v.wrap and "REPEAT" or "CLAMP")
+  z:SetTexCoord(v.crop[1],v.crop[2],v.crop[3],v.crop[4])
+  local r,g,b=rgb(v.color or "FFFFFF")
+  z:SetVertexColor(r,g,b,v.alpha or 1)
  elseif v.k=="model" then dress(z,v.gear)
  elseif v.k=="art" or v.k=="decal" then
   local asset="Interface\\AddOns\\DeltaSim\\Art\\"..v.asset..".tga"
@@ -244,7 +253,11 @@ local function widget(v,popup)
   z:SetVertexColor(rgb(v.color or "FFFFFF"))
  elseif v.k=="label" then
   z:SetFont(STANDARD_TEXT_FONT,v.size,"");z:SetTextColor(rgb(v.color))
-  z:SetJustifyH(v.align or "LEFT");z:SetJustifyV("MIDDLE");z:SetWordWrap(false)
+  z:SetJustifyH(v.align or "LEFT");z:SetJustifyV("MIDDLE");z:SetWordWrap(v.lines and true or false)
+  if z.SetMaxLines then z:SetMaxLines(v.lines or 0) end
+  if z.SetShadowOffset then
+   z:SetShadowColor(0,0,0,v.shadow and .9 or 0);z:SetShadowOffset(v.shadow and 1 or 0,v.shadow and -1 or 0)
+  end
   z:SetText(v.text)
   if v.progress then S.progressText=z end
  elseif v.k=="hit" then
@@ -326,10 +339,10 @@ local function show(set,commands,w,h)
 end
 local function renderRoll(roll)
  if not S.rollFrame then
-  S.rollFrame=window(rollSet,"DeltaSimLootWindow",428,268)
+  S.rollFrame=window(rollSet,"DeltaSimLootWindow",S.rollSize[1],S.rollSize[2])
   S.rollFrame:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-60,-165)
  end
- show(rollSet,S.rollLayout(roll),428,268)
+ show(rollSet,S.rollLayout(roll),S.rollSize[1],S.rollSize[2])
 end
 function S.paintRoll(roll)
  if not roll then if S.rollFrame then S.rollFrame:Hide() end;return end
@@ -342,7 +355,7 @@ function S.paintRoll(roll)
 end
 -- Beside the quest window of the game until the player moves it.
 local function renderQuest(entries)
- local w,h=S.quests.width,S.quests.height(#entries)
+ local w,h=S.quests.size(#entries)
  local f=S.questFrame or window(questSet,"DeltaSimQuestWindow",w,h)
  S.questFrame=f
  f:SetSize(w,h)
@@ -356,16 +369,16 @@ local function renderQuest(entries)
  end
  show(questSet,S.questLayout(entries),w,h)
 end
--- Under the place of the group loot window, so that both can be open.
+-- At the place of the group loot window, or beside it when both are open.
 local function renderReminder(rows)
- local w,h=S.reminders.width,S.reminders.height(#rows)
- local f=S.reminderFrame
- if not f then
-  f=window(remindSet,"DeltaSimReminderWindow",w,h)
-  S.reminderFrame=f
-  f:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",-60,-445)
- end
+ local w,h=S.reminders.size(#rows)
+ local f=S.reminderFrame or window(remindSet,"DeltaSimReminderWindow",w,h)
+ S.reminderFrame=f
  f:SetSize(w,h)
+ if not f.moved then
+  local taken=S.rollFrame and S.rollFrame:IsShown()
+  f:ClearAllPoints();f:SetPoint("TOPRIGHT",UIParent,"TOPRIGHT",taken and -70-S.rollSize[1] or -60,-165)
+ end
  show(remindSet,S.reminderLayout(rows),w,h)
 end
 function S.paintReminder(rows)

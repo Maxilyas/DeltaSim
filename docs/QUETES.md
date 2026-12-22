@@ -64,7 +64,21 @@ Premier retour en jeu, le 21 décembre 2026 : un Voleur porte Chained Essence of
 - L’infobulle d’une ligne donne la marge de chaque emplacement.
 - **Départager** pousse à 1 000 combats et disparaît quand il n’apporterait plus rien.
 
-Les fenêtres de butin et le rappel de niveau gardent 60 combats, avec leur marge.
+Le rappel de niveau garde 60 combats, avec sa marge.
+
+### 0.21.2 · Fenêtre de butin
+
+La même règle s’applique aux jets de groupe, avec la comparaison automatique.
+
+![Le résultat reste lisible pendant que le calcul se prolonge](media/jet-prolonge.png)
+
+- Chaque objet mis aux dés reçoit d’abord ses 60 combats. L’objet affiché est ensuite prolongé en premier, puis les autres.
+- Un jet passe avant une quête ouverte en même temps, car son temps est limité.
+- Le calcul s’arrête à la fin du jet, à la fermeture de la fenêtre et en combat.
+- Sans comparaison automatique, rien ne change : 60 combats et le bouton **Affiner**.
+- Un nom d’objet long ne déborde plus sur les chiffres.
+
+`python tests/rolls.py` contrôle ces cas.
 
 ## 0.21.1 · Deux bijoux à activer
 

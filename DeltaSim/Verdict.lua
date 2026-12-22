@@ -191,6 +191,27 @@ function V.label(v)
  return T((v.method=="score" and scored[v.status] and "status.score." or "status.")..v.status)
 end
 local function comma(text) return (text:gsub("%.",",")) end
+-- The answer before the numbers: which stone, and one or two words. Never more certain than the
+-- verdict itself: a gain that its margin can cancel is "too close", a partial one is "to check".
+function V.answer(v)
+ if not v or v.status=="pending" or v.status=="stopped" then return "none",T("answer.wait") end
+ if v.cause=="level_item" then return "none",T("answer.later") end
+ if v.facts then
+  if v.direction=="gain" then return "up",T("answer.gain") end
+  if v.direction=="loss" then return "down",T("answer.loss") end
+  if v.direction=="equal" or v.open=="aside" then return "same",T("answer.equal") end
+  return "same",T(v.open=="mixed" and "answer.mixed" or "answer.check")
+ end
+ if not v.delta then return "none",T("answer.unknown") end
+ if v.partial then return "same",T("answer.check") end
+ if v.direction=="gain" then return "up",T("answer.gain") end
+ if v.direction=="loss" then return "down",T("answer.loss") end
+ return "same",T(v.direction=="equal" and "answer.equal" or "answer.close")
+end
+-- What half of the gauge stands for: five percent of the worn damage, more when the gap is wider.
+function V.span(v)
+ return math.max(1,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
+end
 function V.amount(v)
  if not v.delta then return end
  local amount,color=S.deltaDisplay(v.delta)

@@ -107,18 +107,75 @@ def spans(text,base):
         elif part.startswith("|cff"):color="#"+part[4:]
         elif part:yield part,color
 
-def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None):
+# The client writes up to 16 % wider than the preview font, measured on a player's screenshot.
+GAME=1.16
+SKINS=('skin1','skin2','skin3','skin4','skin5','skin6','skin7')
+def skin(img,v,scale,cache={}):
+    """One piece of a texture, cut, repeated and tinted like the client does."""
+    from PIL import Image
+    from io import BytesIO
+    import numpy as np
+    name=v.asset or 'forge';f='DeltaSim/Art/'+name+'.tga'
+    if name not in cache:cache[name]=np.asarray(Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA')).astype(np.float32)
+    t=cache[name];H,W=t.shape[:2]
+    x0,y0=round(v.x*scale),round(v.y*scale);w,h=max(1,round((v.x+v.w)*scale)-x0),max(1,round((v.y+v.h)*scale)-y0)
+    l,r,top,b=[v.crop[i] for i in (1,2,3,4)]
+    assert v.wrap or (-1e-6<=l<=r<=1+1e-6 and -1e-6<=top<=b<=1+1e-6),(name,l,r,top,b)
+    # Average enough samples for a clean reduction.
+    n=max(1,min(4,round(abs(r-l)*W/w)));m=max(1,min(4,round(abs(b-top)*H/h)))
+    us=(l+(r-l)*(np.arange(w*n)+.5)/(w*n))*W-.5;vs=(top+(b-top)*(np.arange(h*m)+.5)/(h*m))*H-.5
+    def grid(c,size):
+        i=np.floor(c).astype(int);f=c-i
+        return ((i%size,(i+1)%size) if v.wrap else (i.clip(0,size-1),(i+1).clip(0,size-1)))+(f,)
+    a0,a1,fu=grid(us,W);b0,b1,fv=grid(vs,H)
+    fu=fu[None,:,None];fv=fv[:,None,None]
+    p=t.copy() if False else t
+    s=(p[b0][:,a0]*(1-fu)+p[b0][:,a1]*fu)*(1-fv)+(p[b1][:,a0]*(1-fu)+p[b1][:,a1]*fu)*fv
+    s=s.reshape(h,m,w,n,4).mean((1,3))
+    c=v.color or 'FFFFFF';s[...,:3]*=np.array([int(c[i:i+2],16)/255 for i in (0,2,4)]);s[...,3]*=v.alpha or 1
+    piece=Image.fromarray(s.clip(0,255).round().astype('uint8'),'RGBA');img.paste(piece,(x0,y0),piece)
+def wrapped(p,text,font,width):
+    lines=['']
+    for word in text.split(' '):
+        trial=(lines[-1]+' '+word).strip()
+        if lines[-1] and p.textlength(trial,font=font)*GAME>width:lines.append(word)
+        else:lines[-1]=trial
+    return lines
+def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1):
     from PIL import Image,ImageDraw,ImageFont
     import functools
     @functools.lru_cache(None)
     def font(n,b=False):
         return ImageFont.truetype(str(FONTS/('seguisb.ttf' if b else 'segoeui.ttf')),n)
-    dims=dims or ((428,268) if roll else (1032,694))
-    img=Image.new("RGB",dims);p=ImageDraw.Draw(img)
+    dims=dims or (tuple(s.rollSize.values()) if roll else (1032,694))
+    img=Image.new("RGB",(dims[0]*scale,dims[1]*scale),'#2B2622' if roll or commands else 0);p=ImageDraw.Draw(img)
+    def title(n):
+        # Closer to the letters of the game than the interface font of the preview.
+        own=FONTS/'Marcellus-Regular.ttf'
+        return ImageFont.truetype(str(own),round(n)) if own.exists() else font(round(n))
     if commands is None:commands=list(s.rollLayout(s.loot.active).values()) if roll else layout(tab)
-    for v in sorted(commands,key=lambda v:['fill','art','edge','model','icon','decal','badge','mini','label','input','hit'].index(v.k)):
+    order=['skin1','skin2','skin3','fill','art','skin4','edge','skin5','model','icon','decal','badge','mini','skin6','skin7','label','input','hit']
+    for v in sorted(commands,key=lambda v:order.index(v.k)):
         x,y,w,h=v.x,v.y,v.w,v.h
-        assert x>=0 and y>=0 and x+w<=dims[0] and y+h<=dims[1],(x,y,w,h,v.text)
+        assert x>=-.01 and y>=-.01 and x+w<=dims[0]+.01 and y+h<=dims[1]+.01,(v.k,x,y,w,h,v.text)
+        if v.k in SKINS:skin(img,v,scale);continue
+        if v.k=='label' and (v.shadow or v.lines or scale>1):
+            parts=list(spans(v.text,'#'+(v.color or 'F2F4F7')));plain=''.join(q for q,_ in parts);size=v.size or 14
+            measure=font(round(size))
+            lines=wrapped(p,plain,measure,w) if v.lines else [plain]
+            assert len(lines)<=(v.lines or 1),(filename,plain,lines)
+            for q in lines:assert p.textlength(q,font=measure)*GAME<=w+.5,(filename,q,round(p.textlength(q,font=measure)*GAME),w)
+            assert len(lines)*size*1.18<=h+2,(filename,plain,len(lines),size,h)
+            f=title(size*scale*1.06);a={'CENTER':'m','RIGHT':'r'}.get(v.align,'l');tall=size*scale*1.18
+            top=(y+h/2)*scale-tall*(len(lines)-1)/2
+            for j,q in enumerate(lines):
+                at=((x+{'m':w/2,'r':w,'l':0}[a])*scale,top+j*tall)
+                runs=parts if len(lines)==1 else [(q,parts[0][1])]
+                left=at[0]-{'m':.5,'r':1,'l':0}[a]*sum(p.textlength(t,font=f) for t,_ in runs)
+                for t,c in runs:
+                    if v.shadow:p.text((left+scale,at[1]+scale),t,font=f,anchor='lm',fill='#000000')
+                    p.text((left,at[1]),t,font=f,anchor='lm',fill=c);left+=p.textlength(t,font=f)
+            continue
         if v.k in ("fill","edge","badge"):p.rectangle((x,y,x+w-1,y+h-1),'#'+v.color)
         if v.k in ('art','model','decal'):
             from PIL import ImageChops
@@ -130,7 +187,8 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None):
         if v.k in ('icon','mini'):
             from glyphs import glyph
             entry=g.DeltaSimCatalog['items'][v.item] if v.item else None
-            img.paste(glyph(w,entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim), (x,y))
+            side=max(1,round(w*scale));picture=glyph(max(16,round(w)),entry.kind if entry else 0,entry.wt if entry else '',v.item or v.product or v.spell or sum(map(ord,v.icon or '')),v.dim)
+            img.paste(picture if side==picture.width else picture.resize((side,side),Image.Resampling.LANCZOS),(round(x*scale),round(y*scale)))
         if v.k not in ('label','input'):continue
         color='#'+(v.color or 'F2F4F7')
         f=font(v.size or 14,(v.size or 14)>15 or color=='#F1C575')

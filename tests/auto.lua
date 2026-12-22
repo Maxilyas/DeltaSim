@@ -75,8 +75,9 @@ do
  label(view,"-8.0 ± 2.0 DPS","ff3333")
  label(view,"Écart incertain","B3A3FF")
  local roll=S.rollLayout({item=L.pick,seconds=25})
- label(roll,"+3.5 DPS","00ff00")
- label(roll,"-8.0 ± 2.0 DPS","ff3333")
+ -- The loot window colours the answer: a gain its margin can cancel is amber, never green.
+ label(roll,"+3,5",S.forge.tone.same);label(roll,"Trop proche",S.forge.tone.same);label(roll,"Écart incertain",S.forge.dim)
+ label(roll,"-8,0 ± 2,0 DPS",S.forge.tone.down)
  r.preview=true
  tip:hover(weapon)
  assert(has("Estimation") and has("|cff00ff00+3,5 DPS|r") and has("|cffff3333-8,0 DPS|r"))
