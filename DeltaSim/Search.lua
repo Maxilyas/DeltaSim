@@ -308,9 +308,10 @@ end
 -- the best one that keeps nothing.
 Q.few=10
 Q.keep={}
--- Fights of a first look: as many seconds of simulated combat whatever the fight, never fewer than five fights.
+-- Fights of a first look: as many seconds of simulated combat whatever the fight, never fewer than five fights, three
+-- when each one lasts more than five minutes.
 Q.seconds=540
-local function amount() return max(5,min(24,math.ceil(Q.seconds/DeltaSimDB.duration))) end
+local function amount() local d=DeltaSimDB.duration;return max(d>300 and 3 or 5,min(24,math.ceil(Q.seconds/d))) end
 -- What stays: the talents the player locked, and those that change nothing in this fight. The simulation cannot say what
 -- they are for, so it does not throw them away. sure: the locked ones alone.
 local function floors(job,n)
@@ -478,15 +479,17 @@ local function talents(job,only)
   local held={explore(job,near,kept,n,false),explore(job,top,kept,n,false)};step()
   list[3]={name="kept",q=simplest(job,climb(job,(best(held,6*n)),kept,3*n),kept,n)};step()
  end
- -- An answer is a gain beyond its margin, never less. The best one comes last, and each one before it has a reason to
- -- be there: fewer points to move, or points kept.
+ -- An answer is a gain beyond its margin, never less. From the one that asks the least to the one that asks the most:
+ -- each has to do clearly better than the one before it, on the same fights.
  local by,out={},{}
  for _,a in ipairs(answers(job,list)) do if a.delta>a.margin then by[a.name]=a end end
- local top=by.best
- if top and by.few and (by.few.points>=top.points or by.few.delta>=top.delta) then top,by.best=by.few,by.few;by.few=nil end
- if by.kept and by.few and by.few.delta>=by.kept.delta then by.kept=nil end
- if by.kept and top and S.same(by.kept.talents,top.talents) then by.kept=nil end
- for _,key in ipairs({"few","kept","best"}) do if by[key] then by[key].name=key;by[key].samples=nil;out[#out+1]=by[key] end end
+ for _,key in ipairs({"few","kept","best"}) do
+  local a,before=by[key],out[#out]
+  if a and before then local d,m=S.pairedDiff(before.samples,a.samples,a.n);if d<=m then a=nil end end
+  if a then out[#out+1]=a end
+ end
+ if #out>1 and out[1].name=="few" and out[1].points>=out[#out].points then table.remove(out,1) end
+ for j,a in ipairs(out) do a.samples=nil;if j==#out then a.name="best" end end
  return out
 end
 
@@ -628,7 +631,7 @@ function Q.start(kind)
  local base=M.copy(S.sheet)
  local now=B.conditions(base)
  if not last or not S.same(last.now,now) then last={base=base,now=now,tries={}} end
- local job={kind=kind,look=amount(),tried=0,part=0,keep=M.copy(Q.keep)}
+ local job={kind=kind,look=amount(),tried=0,part=0,keep=M.copy(Q.keep),version=S.version}
  Q[kind]=job
  P.run({kind=kind,base=base,holds=function() return S.same(now,B.conditions(S.sheet)) end,fail=function(text) job.reason=text end,
   search=function(_,pause)

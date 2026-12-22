@@ -5,11 +5,14 @@ import display,ui,workshop
 
 SETUP=workshop.SETUP+'''
 X=DeltaSimEngine
-function start(gear,build,seconds)
+-- bare: no help from a group, in a dungeon.
+function start(gear,build,seconds,bare)
  login()
- local b=M.preset(gear,true,S.sheet.race);b.level=60
+ local b=M.preset(gear,not bare,S.sheet.race);b.level=60
  local q=M.preset(build or gear,true,S.sheet.race);b.talents,b.options=q.talents,S.mana and q.options or {}
- S.replace(b);DeltaSimDB.duration=seconds or 15;DeltaSimDB.durationVariation=0;S.changed()
+ S.replace(b);DeltaSimDB.duration=seconds or 15;DeltaSimDB.durationVariation=0
+ if bare then DeltaSimDB.target={level=62,armor=3500} end
+ S.changed()
  enter();Q=S.search;H=S.companion
 end
 function talents() E.lab("talents");W.rooms.talents.show("best");S.stop();S.Draw() end
@@ -132,7 +135,7 @@ def kept():
     """What the player keeps stays in every answer. What changes no damage is named, and one answer keeps it all."""
     vm=session()
     vm.execute('''
-start(3,3,30);talents()
+start(3,3,45,true);talents()
 local own=M.copy(S.sheet.talents)
 local m=seek("talents")
 local by={};for _,a in ipairs(m.answers) do by[a.name]=a end
@@ -143,7 +146,7 @@ assert(m.kept.ImprovedSprint and m.kept.Endurance and not m.kept.AdrenalineRush)
 local lost=0;for _,q in ipairs(by.best.moves) do if q.to<q.from and m.kept[q.talent.key] then assert(q.idle,q.talent.key);lost=lost+q.from-q.to end end
 assert(lost>0);S.Draw();assert(seen("En ambre : "..lost.." points que tu perds"))
 for _,name in ipairs({"few","kept"}) do local a=by[name];if a then for key,r in pairs(m.kept) do assert((a.talents[key] or 0)>=r,name.." "..key) end end end
-assert(by.few or by.kept,"an answer that loses nothing")
+assert(by.few and by.kept and #m.answers==3 and by.few.points<by.kept.points and by.kept.delta<by.best.delta,"two answers that lose nothing")
 -- Two talents locked with a click: the old answers leave, the new ones hold them. Unlocked, the old ones are back.
 local function click(key) local v;for _,tr in ipairs(DeltaSimData.talentTrees) do for _,q in ipairs(tr.talents) do if q.key==key then v=q end end end
  for _,c in ipairs(S.layout()) do if c.k=="hit" and c.spell==v.spell and c.x<800 then clickAt(c.x+5,c.y+5);return end end error("no "..key) end

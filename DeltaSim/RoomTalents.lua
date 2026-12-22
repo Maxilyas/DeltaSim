@@ -84,7 +84,7 @@ local function rows()
  return R.rows
 end
 -- Four views at level 60: the trees, the best talents (Search.lua), the known builds, the races.
-local tabs={"trees","best","models","races"}
+local tabs={{"trees","talent.trees","talent.treesTip"},{"best","seek.tab","seek.tabTip"},{"models","talent.models","talent.modelsTip"},{"races","talent.race"}}
 local function current_view() return R.models and "models" or R.races and "races" or R.best and "best" or "trees" end
 function R.show(key)
  if key~="best" then S.search.stop() end
@@ -349,7 +349,7 @@ local function best(ui,X,Y,w,h)
  if running then
   F.text(ui,X+14,Y+h-96,LEFT-28,22,T("seek.trying",job.tried),F.gold,13)
   F.timer(ui,X+14,Y+h-70,LEFT-28,10,job.part)
- elseif B.blocked or job.reason then F.text(ui,X+14,Y+h-96,LEFT-28,40,B.blocked or job.reason,F.tone.same,13,nil,2) end
+ elseif B.blocked or job.reason and job.version==S.version then F.text(ui,X+14,Y+h-96,LEFT-28,40,B.blocked or job.reason,F.tone.same,13,nil,2) end
  F.button(ui,X+14,Y+h-50,LEFT-28,38,T(running and "action.stop" or found and "seek.again" or halted and "seek.resume" or "seek.start"),function()
   if running then Q.stop() else R.pick,R.first=nil,1;Q.start("talents") end
  end,(running or found) and "dark" or "red",T("seek.startTip"),15)
@@ -410,7 +410,9 @@ end
 function R.draw(ui,X,Y,w,h)
  if walking() then walk(ui,X,Y,w,h);return end
  local now=current_view()
- for j,key in ipairs(tabs) do F.button(ui,X+(j-1)*176,Y,170,30,T("talent.view."..key),function() R.show(key) end,now==key and "red" or "dark",key=="races" and T("talent.raceTip",R.people(S.sheet.race)) or T("talent.view."..key.."Tip"),13) end
+ for j,q in ipairs(tabs) do
+  F.button(ui,X+(j-1)*176,Y,170,30,T(q[2]),function() R.show(q[1]) end,now==q[1] and "red" or "dark",q[3] and T(q[3]) or T("talent.raceTip",R.people(S.sheet.race)),13)
+ end
  Y,h=Y+38,h-38
  if now=="best" then best(ui,X,Y,w,h);return end
  local list=rows()
