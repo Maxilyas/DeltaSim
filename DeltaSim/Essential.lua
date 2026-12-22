@@ -83,16 +83,19 @@ local function mine(slot) return {label=T("action.mine"),tip=T("action.mineTip")
 -- of them. Nil when the sheet is the character of the game. Expedition.lua shows it at the foot of every page.
 local function trial()
  local W=S.workshop
- -- Talents that nobody could read yet are not a trial: they have to be chosen first.
- if not W.trying() or S.sheet.needsTalents and not next(S.sheet.talents) then return end
+ if not W.trying() then return end
  local t={items={},run=W.reset,tip=T("work.resetTip")}
  local gear
  for _,c in ipairs(W.changes()) do
-  gear=gear or c.slot~=nil
-  local info=c.id and db.items[c.id]
-  t.items[#t.items+1]={slot=c.slot,id=c.id,icon=info and info.icon,quality=info and info.q,enchant=c.enchant,talents=c.aspect=="talents" or nil,
-   name=c.name,run=function() W.change(c.run,c.slot and T("work.mine",M.slotNames[c.slot]) or T("work.mineTalents")) end}
+  -- Talents that nobody could read yet are not a trial: they have to be chosen first.
+  if c.slot or not S.sheet.needsTalents then
+   gear=gear or c.slot~=nil
+   local info=c.id and db.items[c.id]
+   t.items[#t.items+1]={slot=c.slot,id=c.id,icon=info and info.icon,quality=info and info.q,enchant=c.enchant,talents=c.aspect=="talents" or nil,
+    name=c.name,run=function() W.change(c.run,c.slot and T("work.mine",M.slotNames[c.slot]) or T("work.mineTalents")) end}
+  end
  end
+ if #t.items==0 then return end
  t.label=T(gear and "home.restore" or "home.restoreTalents")
  return t
 end
@@ -734,7 +737,11 @@ local function marks(v)
    m.selected=E.slot==slot or nil
    m.mark=v.hold.better[slot] and "up" or v.hold.open[slot] or nil
    m.weak=v.weak==slot and not m.mark or nil
-   m.best=not S.facts.available() and most(v,slot) or nil
+   -- Below level 60 no gain is a number: the item level tells which piece lags behind.
+   if S.facts.available() then
+    local info=db.items[data.id]
+    m.best=info and info.ilvl and {text=tostring(info.ilvl),weak=v.weak==slot or nil,tip=T("view.itemLevel",info.ilvl)} or nil
+   else m.best=most(v,slot) end
    if m.weak then tip=T("home.weakTip").."\n"..tip end
    if m.mark then tip=T(m.mark=="up" and "page.slotOwn" or "page.slotLook").."\n"..tip end
   elseif v.page==5 then

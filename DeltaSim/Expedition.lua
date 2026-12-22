@@ -106,8 +106,8 @@ local function strip(ui,v,X,Y)
   if mark.selected then F.stretch(ui,"skin6","select",x-7,Y-7,50,50) end
   if mark.mark then F.mark(ui,mark.mark,x+34,Y+2,17) end
   local best=mark.best
-  if best then F.text(ui,x-4,Y+37,44,17,best.text,best.sure and tone.up or dim,13,"CENTER") end
-  hover(ui,data,x-4,Y-3,44,58,mark.fn,told(data,mark,s)..(best and best.sure and "\n"..T("page.slotMost",best.text.." "..v.unit) or ""))
+  if best then F.text(ui,x-4,Y+37,44,17,best.text,best.sure and tone.up or best.weak and tone.same or dim,13,"CENTER") end
+  hover(ui,data,x-4,Y-3,44,58,mark.fn,told(data,mark,s)..(best and (best.tip or best.sure and T("page.slotMost",best.text.." "..v.unit)) and "\n"..(best.tip or T("page.slotMost",best.text.." "..v.unit)) or ""))
  end
 end
 
@@ -570,7 +570,8 @@ local function column(ui,v,o,cx,Y,w)
  icon(ui,o,cx-22,Y+38,44)
  local size=w<100 and 11 or 12
  F.text(ui,cx-w/2+2,Y+86,w-4,30,lay(name(o),size,w-4,2),quality(ui,o),size,"CENTER",2)
- F.text(ui,cx-w/2+2,Y+118,w-4,30,lay(o.where or "",11,w-4,2),dim,11,"CENTER",2)
+ -- A number stays with its word: "emplacement 1".
+ F.text(ui,cx-w/2+2,Y+118,w-4,30,lay(((o.where or ""):gsub(" (%d+)$","\194\160%1")),11,w-4,2),dim,11,"CENTER",2)
  if o.own then hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from).inventory=o.slot;return end
  local line=0
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do
