@@ -163,7 +163,7 @@ local function detail(ui,row,X0,Y,w,h)
 end
 function R.keep(name)
  local b=M.copy(S.sheet)
- b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date("%d/%m") or #saved()+1)
+ b.name=name or R.name and R.name:find("%S") and R.name or T("sets.default",date and date(T("sets.date")) or #saved()+1)
  table.insert(saved(),1,b)
  R.name,R.key=nil,"setsaved1/"..b.name
  R.stamp=(R.stamp or 0)+1

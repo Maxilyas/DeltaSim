@@ -616,6 +616,12 @@ pages[3]=function()
  list[#list+1]={kind="choice",key="tour",options={{label=T("set.see"),run=S.tour.start}}}
  list[#list+1]={kind="switch",key="detail",on=d.detailed and true or false,run=function() d.detailed=not d.detailed or nil;S.auto.refresh() end}
  if S.tracker then list[#list+1]={kind="switch",key="tracker",on=d.tracker~=false,run=function() S.tracker.set(d.tracker==false) end} end
+ -- The texts of this session are already written: the choice waits for the next one, and says so in its own words.
+ local G=S.language
+ local function speak(key) return function() d.language=key;S.message=G.wanted()~=G.key and G.list[G.wanted()]["set.languageNext"] or nil end end
+ local tongues={{label=T("set.languageAuto"),on=d.language==nil,run=speak()}}
+ for _,q in ipairs(G.order) do tongues[#tongues+1]={label=q.name,on=d.language==q.key,run=speak(q.key)} end
+ list[#list+1]={kind="choice",key="language",options=tongues}
  return list
 end
 pages[4]=function()
