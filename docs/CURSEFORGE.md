@@ -52,7 +52,7 @@ Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. 
 - Goals: places sorted by difficulty from the bosses you already killed, the gain of all their pieces worn together, and your ideal outfit in the whole game.
 - Workshop: every piece, enchant, talent, consumable, debuff, habit and place shows what it brings before you click.
 - One card per level: what to wear, talent to place, spells to learn, new dungeon. A way to any known build, point by point. From level 50, pieces worth keeping for level 60.
-- Engine: fights are 2.5 to 3.3 times faster, and both sides of a comparison now share the same luck. Answers need far fewer fights.
+- Engine: both sides of a comparison now share the same luck, so the same certainty needs 7 to 17 times fewer fights, and each fight runs about twice as fast.
 - Items that are stronger in a forest, in the snow, in a city or at night are now counted when you choose the place of the fight.
 - Every number explains itself: the abilities behind it, "at least" when an effect is not counted, and a small "?" that tells where it comes from.
 - Reagents of enchants are read from the game.

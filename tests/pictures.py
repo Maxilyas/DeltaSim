@@ -7,7 +7,7 @@ The offline client has no French catalogue: pieces get simple French names made 
 places, the bosses and the quests a name of the same kind. Numbers are those of the addon. Icons and the
 letters stand in for those of the game."""
 import sys
-import display,goals,ingame,progression,quests,reminders,rolls,ui
+import display,goals,ingame,leveling,progression,quests,reminders,rolls,ui
 
 FRENCH='''
 local nouns={[1]="Casque",[2]="Collier",[3]="Épaulières",[5]="Plastron",[6]="Ceinture",[7]="Jambières",[8]="Bottes",[9]="Brassards",[10]="Gants",[11]="Anneau",[13]="Talisman",[15]="Cape",[18]="Arc"}
@@ -104,6 +104,11 @@ E.lab("pieces",16);calm();W.change(W.rooms.pieces.shown[1].apply);mockFinish();c
     vm.execute('W.rooms.target.where=nil;W.enter("sets");W.rooms.sets.keep("Ma tenue de donjon");calm()');show(vm,"atelier-tenues")
     vm.execute('W.reset();mockFinish();W.rooms.sets.view="best";P.run();mockDrain(400000);S.Draw()');show(vm,"atelier-meilleure")
     vm.execute('W.rooms.sets.view="trade"');show(vm,"atelier-echange")
+    # The best outfit of the whole game for this character, kept as a target, then the map that counts what is left.
+    vm.execute('''W.rooms.sets.view="best";S.ideal.choose("free");S.ideal.start()
+local n=0;while (S.ideal.waiting or P.running) and n<60000 do advance();n=n+1 end;assert(S.outfit.complete,tostring(P.lastError)..tostring(S.outfit.reason))
+S.Draw()''');show(vm,"tenue-ideale")
+    vm.execute('S.ideal.keep(S.outfit.results[1],"free");E.navigate(2);S.Draw();search();calm()');show(vm,"objectifs-tenue-visee")
 
 def low():
     vm=display.session(first=True,level=27)
@@ -131,6 +136,9 @@ mockStart(1,mockItem(17068),40);until_(function() return fights(1)>=60 end);fram
     vm=reminders.session(22,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768,[11]=1156}","{mockItem(720),mockItem(1978),mockItem(252447),mockItem(8250)}")
     vm.execute(FRENCH+"login();levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
     reminders.picture(vm,"a-porter");print("apercus/a-porter.png")
+    vm=leveling.session(22,leveling.GEAR,"{mockItem(720),mockItem(1978)}")
+    vm.execute(FRENCH+leveling.TAUGHT+"start();free=1;levelUp(23);for i=1,40 do advance() end;settle();assert(shown())")
+    reminders.picture(vm,"carte-de-niveau");print("apercus/carte-de-niveau.png")
 
 def world():
     """What the addon adds to the game itself: tooltips, signs on the bags, the followed goal, beside the character window."""
@@ -157,4 +165,20 @@ def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
     parallel.run("pictures",[(n,()) for n in PARTS if not names or n in names])
-if __name__=="__main__":run([a for a in sys.argv[1:] if a in PARTS])
+# The pictures of the guide: their name in docs/media and the width they are kept at.
+MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
+ "atelier-talents":("atelier-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),
+ "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None)}
+def publish():
+    """Copies the pictures of the guide to docs/media."""
+    from pathlib import Path
+    from PIL import Image
+    for name,(target,width) in MEDIA.items():
+        img=Image.open("apercus/%s.png"%name).convert("RGB")
+        if width:img=img.resize((width,round(img.height*width/img.width)),Image.Resampling.LANCZOS)
+        img.save(Path("docs/media")/target,**({"quality":88,"optimize":True} if target.endswith(".jpg") else {"optimize":True}))
+        print("docs/media/"+target)
+if __name__=="__main__":
+    run([a for a in sys.argv[1:] if a in PARTS])
+    if "--publish" in sys.argv:publish()
