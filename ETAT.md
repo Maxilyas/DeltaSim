@@ -2,7 +2,7 @@
 
 Ce fichier dit où en est le projet, ce qui est fait et ce qui reste à faire. Il est mis à jour à chaque livraison, en même temps que le journal de [ROADMAP.md](ROADMAP.md). Le tableau de mesures est réécrit par `python tools/status.py` à partir des fichiers de résultats.
 
-- La **0.25.0** parle anglais ou français, selon le jeu ou le choix du joueur.
+- La **0.25.0** cherche [les meilleurs talents et la meilleure façon de jouer](docs/ATELIER.md#mes-meilleurs-talents), lit la tenue d’un autre joueur, partage une réponse, montre la progression, et parle anglais ou français.
 - La **0.24.0** remplace la fenêtre principale et les neuf onglets par [une seule fenêtre](docs/FENETRE.md) de cinq pages. Elle ajoute [les lieux par difficulté et la tenue idéale](docs/OBJECTIFS.md), [l’Atelier](docs/ATELIER.md), [le compagnon de progression](docs/PROGRESSION.md), les bonus de lieu et [un moteur plus rapide](docs/MOTEUR.md).
 - La **0.23.1** affiche la version installée. Un crash du jeu signalé le 22 décembre a lieu dans `Wow_loader.dll`, un fichier du client ([analyse](ROADMAP.md)).
 - La **0.23.0** compare aussi une [récompense de quête unique](docs/QUETES.md).
@@ -61,6 +61,9 @@ Le détail, les 63 cas à plusieurs cibles et les cas défavorables sont dans [V
 | 0.24.0 | Carte de niveau, voie des talents, lecture au niveau 60 dès le niveau 50 | `tests/leveling.py`, `tests/reminders.py` | Hors jeu |
 | 0.24.0 | Moteur : hasard aligné, combats plus rapides, marges de Student | `tests/engine.py`, `tests/check.py`, `tests/combat_check.py` | Hors jeu |
 | 0.24.0 | Bonus de lieu | `tests/biomes.py` | 233 fiches identiques à WoWSims |
+| 0.25.0 | Meilleurs talents, façon de jouer | `tests/search.py` | Hors jeu |
+| 0.25.0 | Tenue d’un autre joueur, partage, progression | `tests/social.py` | Hors jeu |
+| 0.25.0 | Interface en anglais | `tests/english.py` | Hors jeu |
 
 La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre zéro. Les noms longs dans Améliorer et Tenue passent sur deux lignes et conservent leurs infobulles. Le budget de calcul choisi dans Combat s’applique à Tenue. Les changements de Salve, des familiers, des Jugements et du Don d’Arthas ont été testés ensemble. Le [journal](ROADMAP.md) détaille les comparaisons avant et après intégration.
 
@@ -69,7 +72,7 @@ La 0.18.1 harmonise les verdicts de butin lorsque la marge d’erreur recouvre z
 Le [rapport C3](docs/C3.md) distingue les effets vérifiés des hypothèses à mesurer. Les prochains contrôles concernent les écarts sur plusieurs cibles et les mesures en jeu.
 
 <!-- taches:debut -->
-1. **0.24.0 en jeu.** Ouvrir la fenêtre accrochée à celle du personnage, puis fermer avec Échap. Cliquer sur un emplacement, à gauche et à droite. Prendre un niveau avec une pièce, un point de talent et une technique en attente. Rendre une quête à plusieurs récompenses. Contrôler les noms français, la place des petites fenêtres, la fluidité pendant un calcul, et le menu d’addons de la mini-carte. Noter les objets encore « absents du catalogue » avec leur identifiant.
+1. **0.24.0 et 0.25.0 en jeu.** Ouvrir la fenêtre accrochée à celle du personnage, puis fermer avec Échap. Cliquer sur un emplacement, à gauche et à droite. Prendre un niveau avec une pièce, un point de talent et une technique en attente. Rendre une quête à plusieurs récompenses. Contrôler les noms français, la place des petites fenêtres, la fluidité pendant un calcul, et le menu d’addons de la mini-carte. Noter les objets encore « absents du catalogue » avec leur identifiant. Lire la tenue d’un joueur de la même classe, proche puis lointain, et avec la fenêtre d’inspection ouverte. Partager une réponse en groupe, puis taper une commande protégée comme `/cible`. Changer la langue et recharger.
 2. **DPS sous le niveau 60, décision ouverte.** La référence ne simule que le niveau 60. Un modèle par niveau demanderait des combats réels à plusieurs niveaux pour être validé. Voir [F5](docs/F5.md).
 3. **Mailles et plaques.** Une réponse positive de `C_PlayerInfo.CanUseItem` retire « Armure à vérifier ». Contrôler en jeu ce que signifie un refus avant de l’utiliser comme restriction.
 4. **Essai général sur le client Forever.** Suivre [la liste de contrôle](tests/README.md#liste-de-contrôle-sur-le-client). Vérifier les infobulles natives, la lisibilité et la fluidité de Tenue avec la banque ouverte. Dans Bilan, comparer les dégâts personnels et ceux du familier au compteur Blizzard. Vérifier les valeurs protégées et les identifiants de session après deux combats rapprochés.
@@ -110,7 +113,7 @@ Boucle de travail sur un écart :
 Règles du projet :
 
 - Aucun coefficient arbitraire pour faire passer un test. Une correction qui dégrade une moyenne parce qu’elle retire une compensation se garde, et se documente.
-- La fiche de simulation n’équipe rien, n’achète rien, ne lance aucun jet et n’écrit pas dans le chat. `tests/scenarios.py` le vérifie par balayage des sources.
+- La fiche de simulation n’équipe rien, n’achète rien, ne lance aucun jet et n’envoie rien dans la discussion. `tests/scenarios.py` le vérifie par balayage des sources.
 - Lua 5.1 fait foi, comme dans le jeu. `--jit` change un profil du Voleur sur 28.
 - Les fichiers texte sont en CRLF et `.gitattributes` désactive toute conversion. Depuis Linux, passer par `tools/eol.py` ou un éditeur qui conserve les fins de ligne ; `git diff --stat` qui annonce un fichier entier modifié signale l’erreur.
 - Ne pas lancer `git stash`, changer de branche ni modifier `DeltaSim/*.lua` pendant qu’une mesure tourne : elle chargerait les fichiers d’un autre état. Pour essayer une idée pendant ce temps, copier `DeltaSim`, `tests` et `tools` ailleurs et lancer les scripts depuis la copie.

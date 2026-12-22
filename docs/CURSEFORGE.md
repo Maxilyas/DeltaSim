@@ -48,6 +48,11 @@ Tape **`/dsim`** hors combat, ou passe par le menu d’addons de la mini-carte. 
 
 ## Changelog · 0.25.0
 
+- My best talents: which points to move for your gear, your buffs and your fight, and what they bring. Utility points are named, and one click keeps them.
+- Tune the way I play: the same search for the habits of your rotation. The best outfit can chain all three.
+- The outfit of another player of your class, read on request and compared item by item.
+- Share: one sentence with its links in your chat line. You decide to send it.
+- My progress: one step for each change of gear at level 60.
 - The whole interface in English. It follows the language of the game, and the settings can change it.
 
 ## Changelog · 0.24.0
