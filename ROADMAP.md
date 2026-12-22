@@ -301,3 +301,5 @@ Les simulations du niveau 60 sont inchangées : les huit fichiers de résultats 
 - **Ouverture par défaut.** Les anciennes sauvegardes passent une fois à cette fenêtre. Le choix explicite d’un personnage est respecté.
 - **Retour en jeu.** Aucune fenêtre pour une quête à récompense unique. [Cause et correction](docs/QUETES.md).
 - **Deux défauts trouvés par les tests.** Avant le niveau 60, une pièce unique déjà portée affichait « Calcul partiel » sur le bouton pour le second emplacement. L’accueil pouvait dire « Rien à comparer » avant la première lecture des sacs.
+
+`DeltaSim-0.23.0.zip` contient 115 fichiers identiques aux sources, SHA-256 `d75032724aebd762bcc8e4d65d530dee2d8e6476a747f1f06b38ec6c73ea9244`. Aucune règle de simulation ne change.

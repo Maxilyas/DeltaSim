@@ -1,4 +1,4 @@
-# DeltaSim 0.22.0 • Comparaisons avec WoWSims Forever
+# DeltaSim 0.23.0 • Comparaisons avec WoWSims Forever
 
 ## Lecture rapide
 
