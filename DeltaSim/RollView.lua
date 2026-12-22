@@ -84,7 +84,13 @@ local function view(ui,roll)
   local top=y+80+12*(3-lines)
   F.well(ui,X,y+74,WIDE,116)
   if label==select(2,V.answer(row)) then label=T("answer.mixedNote") end
-  F.text(ui,X+14,top,WIDE-28,22,label,F.dim,14)
+  local ahead=verdict.ahead
+  if ahead then
+   local text,color=V.ahead(ahead,#verdict.rows>1)
+   F.text(ui,X+WIDE-264,top,250,22,text,color,P.fit(text,250,14),"RIGHT")
+   tip=tip.."\n"..text.."\n"..table.concat(V.supposed(ahead),"\n")
+  end
+  F.text(ui,X+14,top,ahead and WIDE-288 or WIDE-28,22,label,F.dim,ahead and P.fit(label,WIDE-288,14) or 14)
   if lines>0 then P.cells(ui,X+14,top+30,WIDE-28,row,3) end
   ui.hit(X+WIDE-140,y,140,62,nil,tip);ui.hit(X,y+74,WIDE,116,nil,tip)
  else

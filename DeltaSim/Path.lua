@@ -34,6 +34,19 @@ function W.sides(list)
  end
  return out.kill,out.hold
 end
+-- The facts of a trade-off that has both sides, what helps to kill first. Nil otherwise.
+function W.parted(row)
+ if row.open~="mixed" or not row.facts then return end
+ local kill,hold=W.sides(row.facts)
+ if not (kill and hold) then return end
+ local groups={}
+ for _,name in ipairs({"kill","hold","mana"}) do
+  local list={}
+  for _,fact in ipairs(row.facts) do if W.side(fact)==name then list[#list+1]=fact end end
+  if #list>0 then groups[#groups+1]={name=name,facts=list} end
+ end
+ return groups
+end
 function W.faction()
  local f=UnitFactionGroup and UnitFactionGroup("player")
  return f=="Alliance" and 1 or f=="Horde" and 2 or nil

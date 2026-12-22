@@ -95,6 +95,7 @@ local function factual(item,plan,required)
    else
     v.status,v.partial="partial",true
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
+    if row.techniques then add(v.warnings,row.techniques) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
     add(v.warnings,T("fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
@@ -377,30 +378,19 @@ end
 local function letters(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
 local function factLines(out,v)
  local F=S.native
- local line,used="",0
  -- A trade-off is written on two lines, what helps to kill then what helps to hold.
- local kill,hold=nil,nil
- if v.open=="mixed" then kill,hold=S.path.sides(v.facts) end
- local list,side=v.facts,nil
- if kill and hold then
-  list={}
-  for _,name in ipairs({"kill","hold","mana"}) do
-   for _,fact in ipairs(v.facts) do if S.path.side(fact)==name then list[#list+1]=fact end end
+ for _,group in ipairs(S.path.parted(v) or {{facts=v.facts}}) do
+  local line,used="",0
+  if group.name then line=ink(T("side."..group.name),F.ink);used=letters(T("side."..group.name)) end
+  for _,fact in ipairs(group.facts) do
+   local text=S.facts.text(fact)
+   local n=letters(text)
+   if used>0 and used+3+n>46 then out[#out+1]=line;line,used="",0 end
+   line=line..(used>0 and "   " or "")..ink(text,(fact.neutral or not fact.delta) and F.dim or fact.delta>0 and F.tone.up or F.tone.down)
+   used=used+n+(used>0 and 3 or 0)
   end
+  if used>0 then out[#out+1]=line end
  end
- for _,fact in ipairs(list) do
-  local now=kill and hold and S.path.side(fact)
-  if now and now~=side then
-   if used>0 then out[#out+1]=line end
-   side=now;line=ink(T("side."..now),F.ink);used=letters(T("side."..now))
-  end
-  local text=S.facts.text(fact)
-  local n=letters(text)
-  if used>0 and used+3+n>46 then out[#out+1]=line;line,used="",0 end
-  line=line..(used>0 and "   " or "")..ink(text,(fact.neutral or not fact.delta) and F.dim or fact.delta>0 and F.tone.up or F.tone.down)
-  used=used+n+(used>0 and 3 or 0)
- end
- if used>0 then out[#out+1]=line end
 end
 -- Everything else about one slot. alone: the slot is not named above. told: the limits already written.
 local function detail(out,v,alone,told)

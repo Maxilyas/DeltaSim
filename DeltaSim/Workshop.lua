@@ -14,7 +14,7 @@ function W.useful(key)
  local room=W.rooms[key]
  if not room then return false end
  local sixty=S.live and S.live.level==60
- if room.needs=="fights" then return sixty and not S.ep elseif room.needs=="sixty" then return sixty elseif room.needs=="simulation" then return not S.ep end
+ if room.needs=="fights" then return sixty and not S.ep elseif room.needs=="sixty" then return sixty elseif room.needs=="simulation" then return not S.ep or not sixty end
  return true
 end
 function W.enter(room)
@@ -167,7 +167,7 @@ function W.model(v)
   if W.useful(key) then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() W.enter(key) end} end
  end
  v.rooms=names
- v.sub=S.message or T("room."..W.room.."Tip")
+ v.sub=S.message or T("room."..W.room..(W.room=="talents" and S.live.level<60 and "Road" or "").."Tip")
  v.undo=#S.past>0 and W.undo or nil
  v.trying=W.trying()
  if v.trying then v.reset=W.reset end

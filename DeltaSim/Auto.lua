@@ -19,8 +19,17 @@ local function wake()
  if not combat() then if not awake then calm=false end;awake=true;frame:SetScript("OnUpdate",update) end
 end
 -- From level 50 on, the same pieces also fight as if the character were level 60 (Companion.lua).
-local function ahead(item) return S.companion and S.companion.missing(item) or false end
+local needsPrecision
+-- Something to compute for that level: a first answer, or more fights for the piece under the mouse.
+local function ahead(item,close)
+ local H=S.companion
+ if not H then return false end
+ local r=H.value(item)
+ return H.missing(item) or close and r and needsPrecision(r) or false
+end
 local function sleep() awake=false;frame:SetScript("OnUpdate",nil) end
+-- Is the answer of level 60 on its way for this piece?
+function A.reads(item) return A.started and DeltaSimDB.lootAuto and ahead(item) or false end
 -- Nothing left to compare in the background.
 function A.idle() return not awake or calm end
 local function redraw()
@@ -76,7 +85,7 @@ local function slotUnclear(r)
  local margin=math.sqrt(a.margin^2+b.margin^2)
  return margin>3 and math.abs(a.delta-b.delta)<=margin
 end
-local function needsPrecision(r)
+function needsPrecision(r)
  if not r or r.preview or r.interrupted or r.final or not r.best then return false end
  if r.n==200 then
   if slotUnclear(r) then return 1000 end
@@ -206,7 +215,7 @@ local function onItem(t,data)
   w.lines[j]=lineAt(t,w.index[j])
  end
  watching[t]=w
- if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v) then
+ if not cache[v.key] or needsPrecision(cache[v.key]) or ahead(v,true) then
   if not focus or focus.item.key~=v.key or focus.t~=t then focus={item=v,t=t,delay=.08} end
   wake()
  end
@@ -319,13 +328,14 @@ end
 local function foresee(v,r)
  S.companion.keep(v,r)
  notify(v.key,cache[v.key])
- if S.quests and S.quests.active then S.quests.draw() end
+ L.draw()
 end
 local function start(v,refine,later)
  if later then
   local r,jobs=S.companion.plan(v)
   if not jobs or #jobs==1 then foresee(v,r);redraw();return end
-  job={item=v,result=r,profiles=jobs,n=24,ahead=true,advance=S.makeSeries(jobs,24,12)}
+  if refine then job={item=v,result=r,n=refine,ahead=true,advance=S.makeSeries(jobs,refine,S.companion.value(v).n,nil,true)}
+  else job={item=v,result=r,profiles=jobs,n=24,ahead=true,advance=S.makeSeries(jobs,24,12)} end
   return
  end
  local r,jobs=L.plan(v)
@@ -398,10 +408,11 @@ local function work(dt)
   local ok,valid=false,false
   if w then ok,valid=pcall(current,focus.t,w) end
   local saved=cache[focus.item.key]
-  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved) and not ahead(focus.item)) then focus=nil
+  if not w or not ok or not valid or w.item.key~=focus.item.key or (saved and not needsPrecision(saved) and not ahead(focus.item,true)) then focus=nil
   else
-   if saved and focus.refine~=needsPrecision(saved) then
-    focus.refine=needsPrecision(saved);focus.delay=saved.n==200 and 1.5 or .65
+   local r=saved and S.companion and S.companion.value(focus.item) or saved
+   if r and focus.refine~=needsPrecision(r) then
+    focus.refine=needsPrecision(r);focus.delay=r.n==200 and 1.5 or .65
    end
    focus.delay=focus.delay-dt
    if focus.delay>0 then return end
@@ -419,7 +430,7 @@ local function work(dt)
  if wanted and job and job.item.key~=wanted.item.key then job=nil end
  if not job then
   local v=focus and focus.item or wanted and wanted.item
-  local later=focus and cache[v.key] and ahead(v) or false
+  local later=focus and cache[v.key] and ahead(v,true) or false
   if not v then
    for _,candidate in ipairs(queue) do if not cache[candidate.key] then v=candidate;break end end
   end
@@ -443,7 +454,7 @@ local function work(dt)
   A.lastError=res
   if job.n>60 then
    -- Keep the finished answer, and do not start the same failure again.
-   local saved=cache[job.item.key]
+   local saved=job.ahead and S.companion.value(job.item) or cache[job.item.key]
    if saved then saved.final=true end
    job=nil;focus=nil;asked={};return
   end

@@ -115,6 +115,8 @@ local function caption(item)
 end
 -- Clear gains first, then what is still open, then the rest.
 local function rank(v)
+ -- Not better today, clearly better at level 60: a list of its own, before the pieces to sell.
+ if v.ahead and v.ahead.keep then return 2.5 end
  if v.method=="facts" then
   if v.cause=="level_item" then return 3 end
   if v.open=="aside" then return 4 end
@@ -146,11 +148,12 @@ local function present(row,required,reach)
   return
  end
  for _,fact in ipairs(row.facts) do view.cells[#view.cells+1]=S.facts.cell(fact) end
- view.reading=V.reading(row)
+ view.reading=V.sides(row) or V.reading(row)
+ view.parted=S.path.parted(row)~=nil or nil
  if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
  elseif reach then view.label,view.tone=T("view.reach",reach),"later"
  else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
- if row.open=="armor" or row.plain then view.note=row.warnings[1] end
+ if row.open=="armor" or row.plain or row.open=="type" and #row.warnings>1 then view.note=row.warnings[1] elseif row.open=="untrained" then view.note=row.reasons[row.cause=="level_item" and 2 or 1] end
  if #view.cells==0 then view.note=T("fact.none") end
 end
 local function wornLevel(slot) return (db.items[S.live.gear[slot]] or {}).ilvl or 0 end
@@ -180,6 +183,7 @@ local function entry(item,index,env)
  end
  if verdict.method=="facts" then
   e.gap=(item.info.ilvl or 0)-wornLevel(verdict.slot)
+  e.ahead=verdict.ahead
   e.infoText=itemLevel(item,verdict.required)
  end
  e.focus=e.focus or e.rows[verdict.best or 1]
@@ -204,7 +208,7 @@ local function listed(group)
 end
 -- What the bags and the bank hold: clear gains, what is too close to call, what is not known yet.
 local function owned()
- local hold={all={},gains={},close={},better={},open={},wait=0,unknown=0,total=0}
+ local hold={all={},gains={},close={},better={},open={},keep=0,wait=0,unknown=0,total=0}
  local groups={}
  for _,group in ipairs({L.bags,L.bank}) do for _,item in ipairs(group) do groups[#groups+1]=item end end
  for _,e in ipairs(listed(groups)) do
@@ -212,6 +216,7 @@ local function owned()
   hold.all[#hold.all+1]=e;hold.total=hold.total+1
   if place==1 then hold.gains[#hold.gains+1]=e;hold.better[e.verdict.slot]=true
   elseif place==2 then hold.close[#hold.close+1]=e;hold.open[e.verdict.slot]=true
+  elseif place==2.5 then hold.keep=hold.keep+1
   elseif e.verdict.cause=="level_item" or status=="unusable" then hold.total=hold.total-1
   elseif status=="pending" or status=="stopped" then hold.wait=hold.wait+1
   elseif place==6 then hold.unknown=hold.unknown+1 end
@@ -225,6 +230,7 @@ local function sentence(v,hold)
  if gains>0 then return T(gains>1 and "home.gains" or "home.gain",gains),"up" end
  -- Switched off, the bags are not even listed before the player opens them.
  if not DeltaSimDB.lootAuto and close==0 and (hold.wait>0 or #L.bags==0) then return T("home.manual"),"none" end
+ if hold.keep>0 and close==0 then return T(hold.keep>1 and "home.keeps" or "home.keep",hold.keep),"up" end
  if (hold.wait>0 or not L.scanned) and DeltaSimDB.lootAuto then return T(hold.wait==0 and "home.open" or hold.wait>1 and "home.lefts" or "home.left",hold.wait),"none" end
  if close>0 then
   -- One sentence for one reason. Several reasons share a broader one.

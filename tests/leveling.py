@@ -75,6 +75,64 @@ assert(shown(),"no card");echo(texts())
 ''')
     picture(vm,"23")
 
+WINDOW='''
+SlashCmdList.DELTASIM("");mockDrain(60000)
+S=DeltaSim;H=S.companion;E=S.essential;M=DeltaSimProfiles;R=S.reminders;V=S.verdict;G=S.goals;L=S.loot
+function room() E.lab("talents");S.Draw();assert(not S.lastDrawError,tostring(S.lastDrawError)) end
+function label(text) for _,c in ipairs(S.layout()) do if c.k=="label" and c.text:find(text,1,true) then return c end end end
+'''
+def window(vm,name):
+    """The main window, every text inside its box."""
+    if not ui.FONTS:return
+    quests.bind(vm)
+    ui.draw(None,"niveau-"+name,strict=True,commands=display.checked_layout(vm,name),dims=tuple(ui.s.extent()),scale=2,dry='--draw' not in sys.argv)
+
+def road():
+    vm=session(27,GEAR,"{mockItem(720)}")
+    vm.execute('''
+DeltaSimDB={talentString="0053-32"}
+free=3
+login()
+'''+WINDOW+'''
+room()
+''')
+    window(vm,"destinations")
+    vm.execute('''H.choose(H.builds()[2]);room()''')
+    window(vm,"voie")
+    vm.execute('''H.choose(H.builds()[6]);room();echo(serialize(H.steps(H.target().talents,H.learned())~=nil))''')
+    window(vm,"voie-ailleurs")
+
+def weapons():
+    vm=session(27,"{[16]=1935,[5]=2041,[10]=4768}","{mockItem(3935),mockItem(776),mockItem(1455)}")
+    vm.execute('''
+skills={[173]={"Dagues",135},[43]={"Épées",1},[162]={"Mains nues",40}}
+login()
+'''+WINDOW+'''
+for id,i in pairs(DeltaSimCatalog.items) do if i.wt=="Mace" and i.hand==1 and i.ilvl==30 then mace=id end end
+for _,id in ipairs({3935,776,mace}) do echo(tooltip(mockItem(id)));echo("--") end
+E.navigate(1);S.Draw()
+''')
+    window(vm,"arme")
+
+SIXTY='''
+-- The pre-raid equipment of a known build, with one piece replaced by a weaker one.
+local p=DeltaSimPresets[3]
+gearT,enchT=DeltaSimProfiles.copy(p.gear),DeltaSimProfiles.copy(p.ench)
+worn,enchant=gearT,enchT
+'''
+def sixty():
+    vm=session(55,"{}","{}")
+    vm.execute(SIXTY+'''
+DeltaSimDB={talentString="0053-32",duration=30,durationVariation=0}
+mockBags[0]={mockItem(17068),mockItem(18821),mockItem(8250),mockItem(9492),mockItem(720)}
+login()
+'''+WINDOW+'''
+assert(H.now,"no reading at 60");echo(H.now.name,engineCalls)
+for _,item in ipairs(L.bags) do local v=V.current(item);echo(item.name,v.direction,v.open,v.cause,v.ahead and serialize({V.ahead(v.ahead)}),v.ahead and v.ahead.keep);echo(tooltip(item.link)) end
+E.navigate(1);S.Draw()
+''')
+    window(vm,"soixante")
+
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if not a.startswith('-') and a in globals()] or ["card"]

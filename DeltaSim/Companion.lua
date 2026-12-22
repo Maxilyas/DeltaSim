@@ -135,14 +135,14 @@ function H.road()
  cache={key=key,road=road}
  return road
 end
--- "Précision 3/5, Estoc 1/2": the next n points, one name for each talent.
+-- "Précision ×3, Estoc": the next n points, one name for each talent.
 function H.upcoming(road,n)
- local names,by={},{}
+ local names,by,count={},{},{}
  for j=1,math.min(n,#road.steps) do
-  local step=road.steps[j]
-  local at=by[step.talent.key]
-  if not at then at=#names+1;by[step.talent.key]=at end
-  names[at]=spell(step.talent.spell,step.talent.name).." "..step.rank.."/"..step.talent.max
+  local v=road.steps[j].talent
+  local at=by[v.key] or #names+1
+  by[v.key]=at;count[at]=(count[at] or 0)+1
+  names[at]=spell(v.spell,v.name)..(count[at]>1 and " ×"..count[at] or "")
  end
  return names
 end
@@ -331,7 +331,15 @@ function H.plan(item)
  for _,slot in ipairs(item.slots) do if S.live.gear[slot]==H.now.base.gear[slot] then slots[#slots+1]=slot end end
  return r,L.pairs(r,setmetatable({slots=slots},{__index=item}),H.now.base,H.now.ref)
 end
-function H.keep(item,r) if H.now then H.now.values[item.key]=r end end
+function H.keep(item,r)
+ local old=H.now and H.now.values[item.key]
+ if H.now and not (old and (old.n or 0)>(r.n or 0)) then H.now.values[item.key]=r end
+end
+-- The finished answer of a piece, to give it more fights while the player reads it.
+function H.value(item)
+ local r=H.now and H.now.values[item.key]
+ return r and r.best and r or nil
+end
 -- What a finished answer allows to say, nil otherwise. today is the reading of the statistics.
 function H.reading(item,today)
  local r=H.now and H.now.values[item.key]

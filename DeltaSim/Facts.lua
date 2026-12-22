@@ -160,7 +160,8 @@ function F.cell(fact)
  elseif fact.key=="skill" then text=T(key,fact.name,fact.rank,fact.max)
  elseif not fact.delta then text=F.text(fact)
  else text=number(fact.delta,true).." "..(S.texts[key] or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
+ return {text=text,tip=F.text(fact),side=S.path and S.path.side(fact),
+  tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
 -- the database gives no level. Nil when neither knows yet.
@@ -252,12 +253,14 @@ local function schooling(list,old,new,slot)
  local own=line(id)
  if not own or school(old)==id then return end
  local worn=line(school(old))
- list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max}
  local cost=((worn and worn.skill or 5*S.live.level)-own.skill)*COST
+ -- A full skill for an empty hand is no news.
+ if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
  if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil} end
  -- Both types are learned and their skills are compared: the type itself hides nothing more, except
  -- for a Rogue between a dagger and another weapon, whose techniques change with it.
- if old and not worn or S.class.key=="ROGUE" and slot==16 and old and (old.wt=="Dagger")~=(new.wt=="Dagger") then return end
+ if old and not worn then return end
+ if S.class.key=="ROGUE" and slot==16 and old and (old.wt=="Dagger")~=(new.wt=="Dagger") then return T("fact.dagger") end
  for _,fact in ipairs(list) do if fact.key=="weaponType" and fact.slot==slot then fact.blocks=nil end end
 end
 -- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
@@ -291,7 +294,7 @@ function F.row(base,before,item,slot)
   row.list=F.diff(before,F.total(trial))
   -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
   if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end
-  if weapons[slot] then schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
+  if weapons[slot] then row.techniques=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
   row.direction,row.open=F.direction(row.list)
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]

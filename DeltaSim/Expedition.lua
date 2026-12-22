@@ -141,6 +141,7 @@ local groups={up="items.better",same="items.open",none="items.wait",down="items.
 local function group(e)
  local r=e.focus
  if not r then return "none","items.none" end
+ if e.ahead and e.ahead.keep then return "up","items.keep" end
  local face=V.answer(r)
  if r.cause=="level_item" then return "none","items.later" end
  if face=="same" and (r.direction=="equal" or r.open=="aside") then return "same","items.same" end
@@ -188,9 +189,10 @@ local function list(ui,v,x,top,limit)
   if on then F.well(ui,x+5,y,LIST-10,LINE-4,true) end
   icon(ui,e,x+12,y+5,38)
   local value=r and brief(r) or ""
+  if key=="items.keep" then value=short(e.ahead.row.delta).." "..e.ahead.row.unit end
   local wide=long(value,16)>62
   F.text(ui,x+58,y+3,wide and 158 or 186,22,fit(name(e),13,wide and 158 or 186),quality(ui,e),13)
-  F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[r.slot] or e.caption or "",12,158),dim,12)
+  F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[key=="items.keep" and e.ahead.row.slot or r.slot] or e.caption or "",12,158),dim,12)
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   hover(ui,e,x+5,y,LIST-10,LINE-4,e.open,r and rowTip(r) or e.tip).slot=r and r.slot or e.slot
   y=y+LINE
@@ -217,6 +219,28 @@ local function counted(list)
 end
 local function cells(ui,r,x,y,w,rows)
  local all=counted(r.view.cells)
+ -- A trade-off with two sides: what helps to kill, what helps to hold, each behind its word.
+ if r.view.parted then
+  local line=0
+  for _,name in ipairs({"kill","hold","mana"}) do
+   local list={}
+   for _,cell in ipairs(all) do if cell.side==name then list[#list+1]=cell end end
+   local free=rows-line-(name=="kill" and 1 or 0)
+   if #list>0 and free>0 then
+    F.text(ui,x,y+line*26,96,24,T("side."..name),gold,13)
+    local fits=free*2
+    for j=1,math.min(fits,#list) do
+     local cell,more=list[j],j==fits and #list>fits
+     local text=more and T("view.more",#list-fits+1) or cell.text
+     local wide=(w-96)/2
+     local size=long(text,14)<=wide-8 and 14 or 12
+     F.text(ui,x+96+(j-1)%2*wide,y+(line+math.floor((j-1)/2))*26,wide-8,24,fit(text,size,wide-8),more and dim or shade(cell),size)
+    end
+    line=line+math.min(free,math.ceil(#list/2))
+   end
+  end
+  return
+ end
  local fits=rows*2
  for j=1,math.min(fits,#all) do
   local cell,more=all[j],j==fits and #all>fits
@@ -249,7 +273,9 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   F.mark(ui,face,X+32,Y+104,32)
   F.text(ui,X+58,Y+86,WI-74,34,word,tone[face],20)
   local note
-  if r.view then note=r.view.label~=word and r.view.label or r.view.reading
+  if r.view then
+   note=r.view.label~=word and r.view.label or r.view.reading
+   if note==word then note=r.open=="mixed" and T("answer.mixedNote") or nil end
   else
    note=V.label(r)
    if r.percent and r.unit=="DPS" and (face=="up" or face=="down") then
@@ -264,6 +290,18 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    cells(ui,r,X+20,y,WI-40,4)
    if r.view.note and #r.view.cells>0 then F.text(ui,X+20,y+106,WI-40,34,r.view.note,tone.same,12,nil,2) end
    y=y+146
+   if pick.ahead then
+    local a=pick.ahead
+    local text,color=V.ahead(a,#(pick.rows or {})>1)
+    F.well(ui,X+14,y,WI-28,a.keep and 78 or 54,a.keep)
+    F.mark(ui,a.face,X+36,y+(a.keep and 39 or 27),26)
+    local top=y+4
+    if a.keep then F.text(ui,X+58,top,WI-80,24,fit(T("sixty.keep"),15,WI-80),gold,15);top=top+24 end
+    F.text(ui,X+58,top,WI-80,24,fit(text,a.keep and 13 or 15,WI-80),color,a.keep and 13 or 15)
+    F.text(ui,X+58,top+22,WI-80,20,fit(T("sixty.short",a.name),12,WI-80),dim,12)
+    ui.hit(X+14,y,WI-28,a.keep and 78 or 54,nil,text.."\n"..table.concat(V.supposed(a),"\n"))
+    y=y+(a.keep and 90 or 66)
+   end
   elseif r.delta then
    gauge(ui,r,X+18,y+6,WI-36)
    F.text(ui,X+18,y+50,WI-36,22,r.margin and T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples or 0) or T("roll.gaugeScore"),dim,13)

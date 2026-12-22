@@ -88,7 +88,7 @@ function P.cells(ui,x,y,w,row,lines)
  if #row.facts==0 then F.text(ui,x,y,w,22,T("fact.none"),F.dim,14) end
 end
 
-local heads={best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}
+local heads={keep="up",best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}
 -- The numbers that count first, then the others.
 local function ordered(row)
  local list={}
@@ -115,6 +115,11 @@ local function tip(e)
    for _,text in ipairs(one.warnings) do lines[#lines+1]="    "..text end
    if not one.facts and not one.delta then for _,text in ipairs(one.reasons) do lines[#lines+1]="    "..text end end
   end
+ end
+ local a=e.verdict and e.verdict.ahead
+ if a then
+  lines[#lines+1]=(V.ahead(a,#e.verdict.rows>1))
+  for _,text in ipairs(V.supposed(a)) do lines[#lines+1]="    "..text end
  end
  if e.price and e.price>0 then lines[#lines+1]=T("quest.price",Q.money(e.price)) end
  return table.concat(lines,"\n")
@@ -178,12 +183,14 @@ local function card(ui,e,x,y,w,flag,hot,full)
   F.text(ui,x+6,y+151,w-12,28,word,tone,fit(word,w-12,19),"CENTER")
   local cells=ordered(row)
   local reading=#cells==0 and T("fact.equal") or not e.later and telling[row.open] and V.reading(row)
-  local room=math.min(reading and 3 or 4,#cells)
+  local ahead=e.ahead and V.ahead(e.ahead)
+  local room=math.min((reading and 3 or 4)-(ahead and 1 or 0),#cells)
   for j=1,room do
    local more=j==room and #cells>room
    line(162+j*17,more and T("view.more",#cells-room+1) or cells[j].text,more and F.dim or ink(cells[j]))
   end
   if reading then line(179+room*17,reading) end
+  if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
  else
   local number=P.number(row.delta)
   local zero=number=="0"
@@ -200,6 +207,8 @@ end
 local function alone(e,state)
  if state.status=="waiting" or state.status=="later" or state.status=="unread" then return T("quest."..state.status),heads[state.status] end
  local row=e.row
+ if state.status=="keep" then return T("quest.keepOne"),"up" end
+ if row and row.cause=="untrained" then return row.reasons[1],"none" end
  if e.usable==false or not row or not (row.delta or row.facts) then return T("quest.unusable"),"none" end
  local face,word=V.answer(row)
  local id=P.worn(row)
@@ -223,7 +232,12 @@ local function lone(ui,e,x,y,w,flag)
  if why then F.mark(ui,"none",x+w-PAD-24,top+30,44)
  else
   P.result(ui,x+w-PAD-120,top,120,row,true)
-  if row.facts then P.cells(ui,x+PAD,top+74,inner,row,2)
+  if row.facts then
+   P.cells(ui,x+PAD,top+74,inner,row,e.ahead and 1 or 2)
+   if e.ahead then
+    local text,color=V.ahead(e.ahead,#e.verdict.rows>1)
+    F.text(ui,x+PAD,top+98,inner,22,text,color,fit(text,inner,14))
+   end
   else P.gauge(ui,x+PAD,top+76,inner,row,not row.delta and row.reasons[1] or V.label(row)) end
  end
  hover(ui,e,x,y,w,LONE,detail(e))
@@ -235,12 +249,12 @@ local function quest(ui,entries)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
  F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"))
  F.button(ui,X+wide-24,OUT+12,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
- local head=T("quest."..state.status,state.count or 0)
+ local head=T("quest."..state.status..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
  local note=state.sell and T("quest.sell",Q.money(entries[state.sell].price))
   or state.open>0 and state.status~="unread" and T(state.open>1 and "quest.opens" or "quest.open",state.open)
   or (state.status=="several" or state.status=="trade") and T("quest.yours")
   -- One superior piece can still be worth less than a stronger weapon that costs a stat.
-  or (state.status=="only" or state.status=="best") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
+  or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("small.level",entries[state.pick].required) or nil
  local tone=heads[state.status]
  if Q.single then
@@ -252,8 +266,8 @@ local function quest(ui,entries)
   elseif state.status=="several" then note=nil end
  end
  F.text(ui,OUT+20,OUT+38,w-2*OUT-40,20,"|cff"..F.tone[tone]:lower()..head.."|r"..(note and ", "..note or ""),F.dim,14,"CENTER")
- local flags={best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
- if Q.single then flags={best="quest.wear",only="quest.wear",lead="quest.wear",later="quest.wait"} end
+ local flags={keep="quest.keepFlag",best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
+ if Q.single then flags={keep="quest.keepFlag",best="quest.wear",only="quest.wear",lead="quest.wear",later="quest.wait"} end
  if n==1 then lone(ui,entries[1],X,OUT+TOP,wide,state.pick==1 and flags[state.status])
  else
   local cols,full=columns(n),1

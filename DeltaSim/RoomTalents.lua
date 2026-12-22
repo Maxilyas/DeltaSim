@@ -12,13 +12,10 @@ local function auto(b)
  b.options.backstab,b.options.useSnD=nil,nil
  if S.mana then S.mana.auto(b) end
 end
-local function label(v)
- if C_Spell and C_Spell.GetSpellName then
-  local ok,name=pcall(C_Spell.GetSpellName,v.spell)
-  if ok and type(name)=="string" and not (issecretvalue and issecretvalue(name)) and name~="" then return name end
- end
- return v.name
-end
+local H=S.companion
+local function label(v) return H.spell(v.spell,v.name) end
+-- Below level 60 no fight measures a talent: the room shows the way to a build instead.
+local function walking() return S.live and S.live.level<60 end
 
 -- ---- what is measured
 local function pointRows()
@@ -43,26 +40,13 @@ local function pointRows()
 end
 local function models()
  local list={}
- local function model(name,text,code,options)
-  local talents=C.ParseTalentString(code)
-  if talents and M.validTalents(talents) then
-   list[#list+1]={key="m"..code..(options and options.style or ""),name=name,text=text,code=code,talents=talents,
-    apply=function(b) b.talents=M.copy(talents);auto(b);if options then b.options=M.copy(options) end end}
-  end
+ local function model(name,code,talents,options)
+  list[#list+1]={key="m"..code..(options and options.style or ""),name=name,text=H.split(talents),code=code,talents=talents,
+   apply=function(b) b.talents=M.copy(talents);auto(b);if options then b.options=M.copy(options) end end}
  end
- local function split(talents) return M.points(talents,1).." / "..M.points(talents,2).." / "..M.points(talents,3) end
- if S.live and next(S.live.talents or {}) and not S.live.unreadable then model(T("talent.mine"),split(S.live.talents),C.TalentString(S.live.talents)) end
- local seen={}
- for _,p in ipairs(DeltaSimPresets) do
-  local id=p.code..(p.style or "")
-  if not seen[id] then
-   seen[id]=true
-   model(p.name:match("^(.-) ·") or p.name,split(C.ParseTalentString(p.code)),p.code,S.mana and {style=p.style,pet=p.pet} or {backstab=p.backstab or nil,useSnD=not p.noSlice})
-  end
- end
- for _,saved in ipairs(S.state.saved or {}) do
-  if saved.talents and next(saved.talents) then model(saved.name or "?",split(saved.talents),C.TalentString(saved.talents),saved.options) end
- end
+ local live=S.live
+ if live and next(live.talents or {}) and not live.unreadable and M.validTalents(live.talents) then model(T("talent.mine"),C.TalentString(live.talents),live.talents) end
+ for _,b in ipairs(H.builds()) do model(b.name,b.code,b.talents,b.options) end
  return list
 end
 -- What the same character would do as another people. The class decides which ones exist.
@@ -101,21 +85,18 @@ local function rows()
  if not B.current(id) then B.show(id,R.rows) end
  return R.rows
 end
-function R.enter() R.models,R.races=nil,nil end
+function R.enter() R.models,R.races,R.view=nil,nil,nil end
 
 -- ---- drawing
 local CELL,ICON=60,36
-local function tree(ui,j,tr,x,y,w,h)
- local b=S.sheet
- F.well(ui,x,y,w,h)
- F.text(ui,x+12,y+4,w-90,24,names[j],F.gold,15)
- F.text(ui,x+w-80,y+4,70,24,T(M.points(b.talents,j)>1 and "talent.points" or "talent.point",M.points(b.talents,j)),F.dim,13,"RIGHT")
+-- Where each talent stands in its tree, and what leads from one to the other.
+local function branches(ui,tr,talents,x,y,step)
  local at={}
- for _,v in ipairs(tr.talents) do at[v.key]={x+14+v.col*CELL,y+32+v.row*52} end
+ for _,v in ipairs(tr.talents) do at[v.key]={x+14+v.col*CELL,y+32+v.row*step} end
  for _,v in ipairs(tr.talents) do
   local from,to=at[DeltaSimPrereqs[v.key]],at[v.key]
   if from then
-   local color=(b.talents[v.key] or 0)>0 and "A08A55" or "4A4338"
+   local color=(talents[v.key] or 0)>0 and "A08A55" or "4A4338"
    -- Under the number of the first talent, then down to the second one.
    local top=from[2]+ICON+15
    if from[1]~=to[1] then
@@ -124,6 +105,14 @@ local function tree(ui,j,tr,x,y,w,h)
    else ui.add("fill",from[1]+ICON/2-1,top,2,math.max(1,to[2]-top),{color=color}) end
   end
  end
+ return at
+end
+local function tree(ui,j,tr,x,y,w,h)
+ local b=S.sheet
+ F.well(ui,x,y,w,h)
+ F.text(ui,x+12,y+4,w-90,24,names[j],F.gold,15)
+ F.text(ui,x+w-80,y+4,70,24,T(M.points(b.talents,j)>1 and "talent.points" or "talent.point",M.points(b.talents,j)),F.dim,13,"RIGHT")
+ local at=branches(ui,tr,b.talents,x,y,52)
  for _,v in ipairs(tr.talents) do
   local p=at[v.key]
   local n=b.talents[v.key] or 0
@@ -173,7 +162,122 @@ local function line(ui,row,x,y,w,full)
  elseif not B.blocked then W.value(ui,v,x+w-8,y,W.LINE-4,full) end
  ui.hit(x,y,w,W.LINE-3,function() if not on then W.change(row.apply,T(row.race and "talent.raceTaken" or "talent.taken",row.name)) end end,row.name..(row.text~="" and "\n"..row.text or "")..(row.code~="" and "\n"..row.code or "")..(v and not on and "\n"..W.explain(v) or ""))
 end
+
+-- ---- below level 60: where to arrive, and the next points on the way there
+local CHECK="|TInterface\\AddOns\\DeltaSim\\Art\\tick.tga:13:13:0:0:64:64:0:64:0:64:16:36:18|t"
+local NEXT=3
+-- Three signs in a tree: a check for what is right, a numbered light for what comes next, amber for the
+-- points that lead elsewhere. order gives the number of a talent.
+local function way(ui,j,tr,x,y,w,h,have,goal,order)
+ F.well(ui,x,y,w,h)
+ F.text(ui,x+12,y+4,w-120,24,names[j],F.gold,15)
+ -- What is already placed on the way: a point that leads elsewhere does not count.
+ local n,all=0,M.points(goal,j)
+ for _,v in ipairs(tr.talents) do n=n+(all>0 and math.min(have[v.key] or 0,goal[v.key] or 0) or have[v.key] or 0) end
+ F.text(ui,x+w-120,y+4,110,24,all>0 and T("road.count",n,all) or T(n>1 and "talent.points" or "talent.point",n),F.dim,13,"RIGHT")
+ local at=branches(ui,tr,next(goal) and goal or have,x,y,47)
+ for _,v in ipairs(tr.talents) do
+  local p=at[v.key]
+  local own,aim,turn=have[v.key] or 0,goal[v.key] or 0,order[v.key]
+  local lost=own>aim and next(goal)~=nil
+  local right=own>0 and own==aim
+  if turn then F.stretch(ui,"skin4","select",p[1]-9,p[2]-9,ICON+18,ICON+18,nil,turn==1 and 1 or .45) end
+  F.stretch(ui,"skin5","rim",p[1],p[2],ICON,ICON,lost and F.tone.same or right and F.tone.up or turn and F.gold or (aim>0 or own>0) and "C4BCAE" or "3F3A31")
+  ui.icon(p[1]+3,p[2]+3,ICON-6,nil,v.spell,own==0 and aim==0)
+  if own>0 or aim>0 then
+   F.stretch(ui,"skin6","plate",p[1]+13,p[2]+24,24,13)
+   F.text(ui,p[1]+13,p[2]+23,24,14,own.."/"..(lost and v.max or aim>0 and aim or v.max),lost and F.tone.same or right and F.tone.up or F.ink,10,"CENTER")
+  end
+  if turn or right then
+   F.stretch(ui,"skin6","disc",p[1]-8,p[2]-8,18,18,right and "4FD35C" or "FFD21A")
+   F.text(ui,p[1]-8,p[2]-8,18,18,right and CHECK or turn,"1C1916",12,"CENTER").shadow=false
+  elseif lost then F.text(ui,p[1]-10,p[2]+ICON-1,ICON+20,13,T("road.away"),F.tone.same,10,"CENTER") end
+  local name,need=label(v),DeltaSimPrereqs[v.key]
+  local tip=name.."   "..own.."/"..v.max
+  if turn==1 then tip=tip.."\n"..T("road.isNext") end
+  if aim>0 then tip=tip.."\n"..T(aim>1 and "road.aims" or "road.aim",aim) elseif lost then tip=tip.."\n"..T("road.isAway") end
+  if need and own==0 then tip=tip.."\n"..T("talent.need",need) end
+  tip=tip.."\n"..T("road.edit")
+  local area=ui.hit(p[1]-4,p[2]-2,ICON+8,ICON+4,function(button) S.message=H.edit(v,button=="RightButton" and -1 or 1) end,tip,nil,nil,v.spell)
+  area.nativeTip=tip:gsub("^[^\n]*\n","",1)
+ end
+end
+-- One sentence for the way, and what is still open.
+local function band(ui,X,y,w,road)
+ F.well(ui,X,y,w,66,road~=nil)
+ local free=H.unspent()
+ local right=free and free>0 and T(free>1 and "road.frees" or "road.free",free) or nil
+ local room=w-28-(right and 150 or 0)
+ if right then F.text(ui,X+w-160,y,146,66,right,F.gold,15,"RIGHT") end
+ if not road then
+  F.text(ui,X+14,y+9,room,24,T(H.lost() and "road.lost" or "road.none"),F.ink,15)
+  F.text(ui,X+14,y+34,room,18,T("road.noneText"),F.dim,13)
+  return
+ end
+ F.text(ui,X+14,y+3,room,24,F.fit(T("road.to",road.target.name)..(road.extra>0 and "   |cff"..F.tone.same:lower()..T(road.extra>1 and "road.extras" or "road.extra",road.extra).."|r" or ""),15,room),F.ink,15)
+ local text
+ if not road.have then text=T("road.unread")
+ elseif road.done then text=T("road.done")
+ else text=T("road.next",table.concat(H.upcoming(road,8),", ")) end
+ F.text(ui,X+14,y+26,room,18,F.fit(text,13,room),"E4DCCB",13)
+ if road.have and not road.done then F.text(ui,X+14,y+44,room,18,T("road.order"),F.dim,12) end
+end
+local function destinations(ui,X,Y,w,h,road)
+ local list,have=H.builds(),H.learned()
+ local target=H.target()
+ for _,b in ipairs(list) do
+  b.key=b.code..(b.options and b.options.style or "")
+  local common=0
+  for key,n in pairs(have or {}) do common=common+math.min(n,b.talents[key] or 0) end
+  b.common=have and common or nil
+  b.on=target and target.code==b.code and target.name==b.name or nil
+ end
+ if target then
+  local known=false
+  for _,b in ipairs(list) do known=known or b.on end
+  if not known then table.insert(list,1,{name=target.name,code=target.code,talents=target.talents,options=target.options,on=true,key="mine"}) end
+ end
+ F.text(ui,X+4,Y,w-8,26,T("road.question"),F.gold,16)
+ F.text(ui,X+4,Y+24,w-8,20,T("road.questionText"),F.dim,13)
+ local spent=have and M.points(have) or 0
+ W.window(ui,R,list,X,Y+50,w,h-90,function(b,x,y,wide)
+  if b.on then F.well(ui,x,y,wide,W.LINE-3,true) end
+  local text=b.common and spent>0 and T(b.common==spent and (spent>1 and "road.all" or "road.allOne") or "road.common",b.common,spent) or ""
+  F.text(ui,x+14,y+2,wide-300,22,F.fit(b.name,15,wide-300),F.ink,15)
+  local main,most=1,0
+  for j=1,#trees do if M.points(b.talents,j)>most then main,most=j,M.points(b.talents,j) end end
+  local weapon=b.talents.Mutilate and T("road.daggers") or b.options and b.options.backstab and T("road.dagger")
+  F.text(ui,x+14,y+23,wide-300,18,H.split(b.talents).."   ·   "..T("road.main",names[main])..(weapon and "   ·   "..weapon or ""),F.dim,12)
+  F.text(ui,x+wide-290,y,276,W.LINE-4,b.on and T("road.chosen") or text,b.on and F.gold or b.common==spent and F.tone.up or F.dim,13,"RIGHT")
+  ui.hit(x,y,wide,W.LINE-3,function() H.choose(b);R.view="trees";S.message=T("road.taken",b.name) end,b.name.."\n"..T("road.pick").."\n"..b.code)
+ end)
+end
+local function walk(ui,X,Y,w,h)
+ local road=H.road()
+ local listed=R.view=="list" or R.view==nil and not road
+ local y=Y+h-32
+ F.button(ui,X,y,168,30,T(listed and "talent.trees" or road and "road.change" or "road.open"),function() R.view,R.first=listed and "trees" or "list",1 end,(listed or not road) and "red" or "dark",T("road.openTip"),13)
+ if road then F.button(ui,X+174,y,96,30,T("road.forget"),function() H.choose(nil);R.view="trees" end,"dark",T("road.forgetTip"),13) end
+ F.input(ui,X+290,y,w-316,30,"road",road and road.target.code or "",function(text)
+  if text=="" then H.choose(nil);return end
+  local talents=C.ParseTalentString(text)
+  local ok,err=M.validTalents(talents)
+  if not ok or not next(talents) then S.message=err or T("talent.wrong");return end
+  H.choose({name=T("road.own"),code=C.TalentString(talents)});R.view="trees";S.message=T("road.read")
+ end,nil,T("road.code"))
+ ui.hit(X+w-24,y,22,30,nil,T("road.codeTip"))
+ F.text(ui,X+w-24,y,22,30,"?",F.gold,15,"CENTER")
+ if listed then destinations(ui,X,Y,w,h,road);return end
+ local order,n={},0
+ for _,step in ipairs(road and road.steps or {}) do
+  if n<NEXT and not order[step.talent.key] then n=n+1;order[step.talent.key]=n end
+ end
+ local wide=(w-12)/3
+ for j,tr in ipairs(trees) do way(ui,j,tr,X+(j-1)*(wide+6),Y,wide,364,road and road.have or H.learned() or {},road and road.target.talents or {},order) end
+ band(ui,X,Y+368,w,road)
+end
 function R.draw(ui,X,Y,w,h)
+ if walking() then walk(ui,X,Y,w,h);return end
  local list=rows()
  local y=Y+h-32
  local listed=R.models or R.races
