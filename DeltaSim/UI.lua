@@ -515,6 +515,12 @@ SlashCmdList.DELTASIM=function(msg)
    time=read and type(value)=="number" and value or nil
   end
   say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and (string.format("%.2f",time):gsub("%.",",")) or "?",RS.auto.total-RS.auto.done))
+  -- Each part goes on without the one that failed, and says nothing: its error can be read here.
+  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},
+   {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
+   {"Dock",RS.dockError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
+   if part[2] then say("|cffff948b"..part[1].."|r   "..tostring(part[2]):gsub("|","||")) end
+  end
   return
  end
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
