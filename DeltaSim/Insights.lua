@@ -1,6 +1,6 @@
 -- Common presentation and optional client integrations. Nothing here equips, buys or rolls.
 local S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
-local I={sources={"Donjon","Raid","Monde","Artisanat","Quête","Marchand","JcJ","Réputation","Source inconnue"}}
+local I={sources={"Donjon","Raid","Monde","Artisans","Quête","Marchand","JcJ","Réputation","Source inconnue"}}
 S.insights=I
 local function read(f,...)
  if type(f)~="function" then return end
@@ -18,16 +18,16 @@ function I.explain(before,after,old,id)
   local value=(percent and string.format("%+.2f",v):gsub("0$",""):gsub("%.0$",""):gsub("%.",",").." %" or string.format("%+.0f",v))
   stats[#stats+1]=(v>0 and "|cff00ff00" or "|cffff6666")..value.." "..label.."|r"
  end
- if S.mana then if S.mana.hunter then diff("rap","PA distance");diff("rangedCrit","crit. distance",true) else diff("sp","sorts");diff("holy","Sacré") end;diff("mana","mana") end
- diff("ap","PA");diff("agility","Agi");diff("strength","Force")
- diff("hit","toucher",true);diff("crit","crit.",true);diff("expertise","expertise",true)
+ if S.mana then if S.mana.hunter then diff("rap","PA à distance");diff("rangedCrit","critique à distance",true) else diff("sp","dégâts des sorts");diff("holy","dégâts du Sacré") end;diff("mana","mana") end
+ diff("ap","PA");diff("agility","Agilité");diff("strength","Force")
+ diff("hit","toucher",true);diff("crit","critique",true);diff("expertise","expertise",true)
  -- A weapon says more by its blows than by its statistics.
  for _,hand in ipairs({"mh","oh","bow"}) do
   local a,b=before[hand],after[hand]
   if a and b and a.speed and b.speed and (a.min~=b.min or a.max~=b.max or a.speed~=b.speed) then
    local gap=(b.min+b.max)/2/b.speed-(a.min+a.max)/2/a.speed
    local words={string.format("|cff%s%+.1f dégâts/s|r",gap>0 and "00ff00" or "ff6666",gap)}
-   if a.speed~=b.speed then words[2]=string.format("|cffffffffvitesse %.1f > %.1f|r",a.speed,b.speed) end
+   if a.speed~=b.speed then words[2]="|cffffffff"..S.text("cell.weaponSpeed",string.format("%.1f",b.speed),string.format("%.1f",a.speed)).."|r" end
    list[#list+1]=table.concat(words,"   "):gsub("(%d)%.(%d)","%1,%2")
   end
  end
@@ -35,9 +35,8 @@ function I.explain(before,after,old,id)
  for _,hand in ipairs({"mh","oh","bow"}) do
   local first,last=DeltaSimEngine.SpecialMiss(before,hand),DeltaSimEngine.SpecialMiss(after,hand)
   if first and last and math.abs(first-last)>.005 and (hand=="mh" or last~=DeltaSimEngine.SpecialMiss(after,"mh") or first~=DeltaSimEngine.SpecialMiss(before,"mh")) then
-   local side=hand=="bow" and "distance" or hand=="mh" and "MD" or "MG"
-   local prefix=first<.005 and "Seuil perdu" or last<.005 and "Seuil atteint" or "Ratés"
-   list[#list+1]=string.format("%s   ·   Techniques %s   %.1f → %.1f %%",prefix,side,first,last):gsub("%.",",")
+   local side=S.text(hand=="bow" and "miss.bow" or hand=="mh" and "miss.mh" or "miss.oh")
+   list[#list+1]=last<.005 and S.text("miss.none",side) or S.text(first<.005 and "miss.lost" or "miss.now",side,(string.format("%.1f",last):gsub("%.",",")),(string.format("%.1f",first):gsub("%.",",")))
   end
  end
  local info=DeltaSimEffectInfo
@@ -92,7 +91,7 @@ function I.toggle(id)
  if not S.state or not db.items[id] then notice("Utilise /dsim favori suivi d’un lien ou d’un identifiant d’objet.");return end
  local w=S.state.wishes or {};S.state.wishes=w
  w[id]=not w[id] or nil
- notice(db.items[id].name..(w[id] and " ajouté aux favoris." or " retiré des favoris."))
+ notice(S.text(w[id] and "wish.on" or "wish.off",S.names.of(id)))
  if S.auto then S.auto.refresh() end
  S.Draw()
 end
@@ -102,7 +101,7 @@ function I.alert(v)
  local now=time()
  if lastLoot[v.id] and now-lastLoot[v.id]<20 then return end
  lastLoot[v.id]=now
- notice("|cffffd27aFavori dans le butin|r   ·   "..v.link)
+ notice("|cffffd27a"..S.text("wish.loot").."|r   ·   "..v.link)
 end
 local zoneNames={}
 function I.zone(id)
@@ -117,6 +116,7 @@ local unknown={{9,0,"Source inconnue",0}}
 function I.where(id) return D.items[id] or unknown end
 function I.label(src)
  if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
+ if src[1]==7 then return S.text("from.pvp") end
  local zone=I.zone(src[2])
  local prefix=zone or (src[1]~=9 and I.sources[src[1]])
  return prefix and prefix~=src[3] and prefix.."   ·   "..src[3] or src[3]
@@ -213,11 +213,11 @@ function I.zoneAlert()
   for _,where in ipairs(I.where(id)) do
    local zone=where[2]
    if zone~=0 and S.planner.fitsPhase(db.items[id],phase) and here(zone) then
-    n=n+1;example=example or db.items[id].name;break
+    n=n+1;example=example or S.names.of(id);break
    end
   end
  end
- if n>0 then notice(name.."   ·   "..n.." favori"..(n>1 and "s" or "").."   ·   "..example..(n>1 and "…   /dsim favoris" or "")) end
+ if n>0 then notice(name.."   ·   "..S.text(n>1 and "wish.heres" or "wish.here",n,example)..(n>1 and "   /dsim favoris" or "")) end
  if not instance or not S.goals then return end
  -- What is left to win here. Below level 60 it takes a few frames, at level 60 only what the goals page
  -- already measured is told.

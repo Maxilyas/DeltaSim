@@ -78,10 +78,10 @@ local function sheet(ui,v,X,Y)
   if mark.dim then F.stretch(ui,"skin6","gloss",x,y,44,44,"0A0908",.66) end
   if mark.selected or mark.lit then F.stretch(ui,"skin6","select",x-8,y-8,60,60,nil,not mark.selected and v.many and .38 or nil) end
   if mark.mark then F.mark(ui,mark.mark,x+41,y+3,20) end
-  local tip=(data.enchantInfo and data.enchantInfo.name.."\n" or "")..(mark.tip or "")
+  local tip=(data.enchantInfo and S.describe.enchant(data.enchantInfo).."\n" or "")..(mark.tip or "")
   hover(ui,data,x-3,y-3,50,50,mark.fn,data.id and tip or M.slotNames[s].."\n"..tip)
  end
- if v.reset then F.button(ui,X+84,Y+601,232,28,T("home.restore"),v.reset,"dark",T("home.restoreTip"),13) end
+ if v.reset then F.button(ui,X+84,Y+601,232,28,T("home.restore"),v.reset,"dark",v.resetTip,13) end
 end
 
 -- ---- what every page shares: title, tabs, the worth of the sheet and the kind of fight
@@ -291,7 +291,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if r.view then
    note=r.view.label~=word and r.view.label or r.view.reading
    if note==word then note=r.open=="mixed" and T("answer.mixedNote") or nil end
-  else
+  elseif r.partial then note=T("tip.partial")
+  elseif r.status~="equal" then
    note=V.label(r)
    if r.percent and r.unit=="DPS" and (face=="up" or face=="down") then
     local p=math.abs(r.percent)
@@ -334,7 +335,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   local lines={}
   if not r.view then for _,text in ipairs(r.reasons or {}) do if #lines<4 then lines[#lines+1]={(text:gsub("(%d)%.(%d)","%1,%2")),ink} end end
   elseif r.enchant then lines[1]={r.enchant,dim} end
-  if r.warnings and r.warnings[1] and not r.view then lines[math.min(4,#lines+1)]={plain(r.warnings[1]),tone.same} end
+  if r.warnings and r.warnings[1] and not r.view then lines[math.min(4,#lines+1)]={V.limit(plain(r.warnings[1]),pick.id,r.old and r.old.id),tone.same} end
   -- The answer for the other place and the buttons keep theirs.
   if #lines>0 and y+28+#lines*21<=Y+HE-(#(pick.rows or {})>1 and 120 or 60) then
    F.text(ui,X+18,y,WI-36,24,T("items.changes"),gold,14)
@@ -505,7 +506,7 @@ local function detail(ui,v,X,Y)
   gauge(ui,r,X+354,Y+22,250)
   local text=o.rough and T("items.rough") or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
   F.text(ui,X+354,Y+64,250,22,text,o.rough and dim or tone[face],14)
-  local limit=r.partial and r.warnings[1] and plain(r.warnings[1]) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
+  local limit=r.partial and r.warnings[1] and V.limit(plain(r.warnings[1]),o.id,r.old and r.old.id) or not o.rough and V.because(r) or r.least and T("tip.least") or r.reasons[1] and (r.reasons[1]:gsub("(%d)%.(%d)","%1,%2"))
   if limit then F.text(ui,X+354,Y+87,250,36,long(limit,12)>250 and lay(plain(limit),12,250,2) or limit,r.partial and tone.same or ink,12,nil,2) end
   ui.hit(X+350,Y+8,262,112,nil,rowTip(r))
  else F.text(ui,X+354,Y+30,250,40,r.reasons[1] or V.label(r),dim,13,nil,2) end
@@ -620,15 +621,15 @@ local function chosen(ui,v,X,Y)
  local p=v.map.selected
  F.well(ui,X,Y,CHART,112,p~=nil)
  if not p then
-  F.text(ui,X+30,Y+20,CHART-60,70,T(v.map.blocked and "page.goalsBlocked" or v.map.ready and "page.goalsBestText" or "home.wait"),dim,14,"CENTER",3)
+  F.text(ui,X+30,Y+20,CHART-60,70,T(v.map.blocked and "page.goalsBlocked" or v.map.idle and "page.goalsAskText" or v.map.ready and "page.goalsBestText" or "home.wait"),dim,14,"CENTER",3)
   return
  end
  local text,color=tag(p)
  local all=p.together
  F.text(ui,X+16,Y+8,all and 110 or 250,18,all and fit(text,12,108) or text,color,12)
  if all then
-  F.text(ui,X+126,Y+8,160,18,T("goal.together",all.amount),tone.up,12)
-  ui.hit(X+124,Y+6,164,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
+  F.text(ui,X+126,Y+8,168,18,T("goal.together",all.amount),tone.up,12)
+  ui.hit(X+124,Y+6,170,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
  end
  F.text(ui,X+16,Y+25,262,26,fit(p.name,long(p.name,18)<=262 and 18 or 14,262),ink,long(p.name,18)<=262 and 18 or 14)
  F.text(ui,X+16,Y+52,262,54,lay(p.why or "",12,262,3),"E4DCCB",12,nil,3)

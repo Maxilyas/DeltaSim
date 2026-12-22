@@ -36,7 +36,6 @@ local spells={[11294]="Attaque pernicieuse",[11300]="Éviscération",[11354]="Po
  [1329256]="Éclaboussure de sang",[14128]="Létalité",[16513]="Poisons abominables",[14177]="Sang froid",[14113]="Poisons améliorés"}
 for name,text in pairs({["Shadow Bolt"]="Trait de l’ombre",["Hack and Slash"]="Coup en plus",["Fatal Wounds"]="Blessure fatale"}) do DeltaSim.texts["source."..name]=text end
 C_Spell={GetSpellName=function(id) return spells[id] end}
-for j,text in pairs({[4]="Diablotin",[5]="Gangregarde",[6]="Chasseur"}) do DeltaSim.encounter.presets[j][2]=text end
 C_Item=C_Item or {}
 C_Item.GetItemNameByID=name
 C_Item.RequestLoadItemDataByID=C_Item.RequestLoadItemDataByID or function() end
@@ -56,7 +55,6 @@ for _,list in pairs(DeltaSimSources.items) do for _,src in ipairs(list) do
  if src[1]<=3 and src[3]~="Trash" and src[3]~="Multiple NPCs" then local n=0;for c in src[3]:gmatch(".") do n=n+c:byte() end;src[3]=bosses[n%#bosses+1]
  elseif src[1]==6 then src[3]="le quartier-maître" end
 end end
-DeltaSim.texts["from.boss"]="Butin : %s"
 function UnitName()return "Élara" end
 '''
 def show(vm,name):

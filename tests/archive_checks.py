@@ -61,7 +61,7 @@ SlashCmdList.DELTASIM("favori 10108")
 SlashCmdList.DELTASIM("favoris");mockDrain(60000)
 assert(#R.rows==1 and R.rows[1].id==10108)
 local t=GameTooltip
-t:hover(mockItem(10108));assert(t:body():find("Favori") and not t:body():find("DPS"));t:Hide()
+t:hover(mockItem(10108));assert(t:body():find("Suivie") and not t:body():find("DPS"));t:Hide()
 -- The best outfit of the bags, then the same search cancelled by closing the window.
 SlashCmdList.DELTASIM("tenue");S.outfit.deep=true;P.run();mockDrain(200000)
 assert(not P.lastError and S.outfit.complete and #S.outfit.results>0)

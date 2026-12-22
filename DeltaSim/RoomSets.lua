@@ -47,8 +47,12 @@ local function rows()
  for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o,{saved=j}) end end
  if R.models then
   for j=1,#DeltaSimPresets do
-   local o=M.preset(j,false,S.sheet.race)
-   add("model"..j,o.name:gsub("  "," ")..(DeltaSimPresets[j].tier=="pre" and "  ·  "..T("sets.pre") or DeltaSimPresets[j].tier=="bis" and "  ·  "..T("sets.bis") or ""),o,{model=j})
+   local o,p=M.preset(j,false,S.sheet.race),DeltaSimPresets[j]
+   -- "Combat SS · BiS" in the words of the rooms.
+   local build,when=p.name:match("^(.-) · (.+)$")
+   build=build or p.name:gsub("  "," ")
+   when=(p.tier=="pre" or when=="Pré-raid") and "sets.pre" or (p.tier=="bis" or when=="BiS") and "sets.bis" or nil
+   add("model"..j,(S.texts["build."..build] or build)..(when and "  ·  "..T(when) or ""),o,{model=j})
   end
  end
  return list
@@ -176,8 +180,13 @@ local function compare(ui,X0,Y,w,h)
  local r=S.results
  -- So has the same outfit kept under a name.
  local function tried(o) for _,part in ipairs({"gear","ench","suffix","talents"}) do if not S.same(o[part] or {},S.sheet[part] or {}) then return false end end return true end
+ local now=(S.context.current() or {}).key
  for _,row in ipairs(shown) do
   if r and r.gain and not r.preview and not row.worn and (row.trial or tried(row.outfit)) then row.value={delta=r.gain,margin=r.gainMargin,n=r.iterations} end
+  -- And the fight of the bar is one of the three on the right: the same question, so the same number.
+  for _,q in ipairs(row.places or {}) do
+   if now==q.where and row.value and (not q.value or q.value.n<row.value.n) then q.value=row.value end
+  end
  end
  local left=w-336
  F.input(ui,X0,Y,left-268,30,"setname",R.name or "",function(text) R.name=text end,function(text) R.name=text end,T("sets.name"))
@@ -251,7 +260,7 @@ local function best(ui,X0,Y,w,h)
  F.mark(ui,none and "same" or face,x+30,Y+30,30)
  F.text(ui,x+54,Y+12,broad-160,36,none and T("best.already") or T(#row.changes>1 and "best.moves" or "best.move",#row.changes),none and F.ink or F.tone[face],none and 14 or 18,nil,none and 2 or nil)
  if not none then F.text(ui,x+broad-110,Y+8,96,36,W.number(row.delta),F.tone[face],26,"RIGHT") end
- F.text(ui,x+14,Y+50,broad-28,20,O.complete and W.explain(value):gsub("\n.*","") or T("best.soFar"),F.dim,12)
+ F.text(ui,x+14,Y+50,broad-28,20,O.complete and T("items.precise",W.number(row.delta).." "..S.unit,(string.format((row.margin or 0)<9.95 and "%.1f" or "%.0f",math.max(.1,row.margin or 0)):gsub("%.",",")),row.n or 0) or T("best.soFar"),F.dim,12)
  local LINE=44
  local shown=math.floor((h-128)/LINE)
  R.line=math.max(1,math.min(R.line,math.max(1,#row.changes-shown+1)))

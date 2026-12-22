@@ -28,8 +28,8 @@ local said={
  ["uncertain at the boundary"]="Trop proche de tes épaulières   +2 DPS / À 2 DPS près",
  ["uncertain around zero"]="Trop proche de tes épaulières   0 DPS / À 0,5 DPS près",
  ["two hands"]="Main droite   Mieux que ton épée   +40 DPS / À 14 DPS près / Main gauche   Trop proche de ton épée   -1,5 DPS",
- ["one hand partial"]="Main droite   À vérifier   +9 DPS / À 3 DPS près / Un effet n’est pas chiffré / Main gauche   Mieux que ton épée   +6 DPS",
- ["partial effect"]="À vérifier   -20 DPS / À 4 DPS près / Un effet n’est pas chiffré",
+ ["one hand partial"]="Main droite   À vérifier   +9 DPS / À 3 DPS près / Un effet n’est pas compté / Main gauche   Mieux que ton épée   +6 DPS",
+ ["partial effect"]="À vérifier   -20 DPS / À 4 DPS près / Un effet n’est pas compté",
  ["preview"]="Estimation en cours   +4,2 DPS / À 9,8 DPS près",
  ["fast estimate"]="Moins bien que tes épaulières   -130 DPS / Estimation à 11 DPS près",
  ["stopped"]="Calcul arrêté   +4,2 DPS / À 9,8 DPS près",
@@ -49,7 +49,7 @@ local said={
  ["score gain"]="Mieux que tes épaulières   +12,5 EP / Statistiques seules, sans combat simulé",
  ["score loss"]="Moins bien que tes épaulières   -4,1 EP / Statistiques seules, sans combat simulé",
  ["score equal"]="Pareil que tes épaulières / Statistiques seules, sans combat simulé",
- ["score partial"]="À vérifier   +6 EP / Statistiques seules, sans combat simulé / Un effet n’est pas chiffré",
+ ["score partial"]="À vérifier   +6 EP / Statistiques seules, sans combat simulé / Un effet n’est pas compté",
  ["score without a base"]="Mieux qu’un emplacement vide   +5 EP / Statistiques seules, sans combat simulé",
 }
 local function words(line) return (line:gsub("|T.-|t ?",""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end
@@ -225,7 +225,7 @@ local sheet,count=M.copy(S.sheet),#printed
 SlashCmdList.DELTASIM("verdict "..mockItem(19019));mockDrain(60000)
 local report=table.concat(printed,"\n",count+1)
 local thunder=V.current(L.parse(mockItem(19019)))
-assert(thunder.delta and thunder.samples==60 and report:find(V.label(thunder),1,true) and report:find("60 combats",1,true) and report:find("Contexte",1,true),report)
+assert(thunder.delta and thunder.samples==60 and report:find(V.label(thunder),1,true) and report:find("60 combats",1,true) and report:find("Combat   ·",1,true),report)
 assert(S.same(S.sheet,sheet) and S.live.gear[16]~=19019)
 count=#printed
 SlashCmdList.DELTASIM("verdict 9999999")

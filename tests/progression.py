@@ -336,7 +336,7 @@ local function details(id,...)
 end
 assert(details(720,T["fact.gain"],"+8 Force","+7 Endurance","+62 armure",T["fact.limit"])~=short)
 details(8250,"Plus tard, au niveau 47","+4 Agilité","+51 armure","+15 Intelligence","Niveau 47 requis   ·   tu es niveau 27.")
-details(776,"Main droite",T["fact.mixed"],"+3,7 dégâts/s de l’arme   (17 à 33)","vitesse 1,9 > 1,3","+3 Agilité","-3 Force",
+details(776,"Main droite",T["fact.mixed"],"+3,7 dégâts/s de l’arme   (17 à 33)","vitesse 1,3 au lieu de 1,9","+3 Agilité","-3 Force",
  "Main gauche",T["fact.gain"],"+19,2 dégâts/s de l’arme   (17 à 33)","+7 Agilité",T["fact.limit"])
 details(99999,T["fact.unknown"])
 -- The workshop answers with the same differences, and never with a number that sums them up.
@@ -396,7 +396,7 @@ local v=model()
 local up=0
 for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_item" and r.direction=="gain" then up=up+1 end end
 honest()
-assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces, sans inventer de DPS."))
+assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il simulera tes combats."))
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
 -- Every item shows the reading of its tooltip, or the level it asks for.
@@ -427,7 +427,7 @@ v=model()
 if v.selected.focus.facts then
  local slot=v.selected.focus.slot
  local id,gear=v.selected.id,DeltaSimProfiles.copy(S.live.gear)
- assert(v.action.label=="Essayer sur la fiche");v.action.run()
+ assert(v.action.label=="Essayer sans l’équiper");v.action.run()
  v=model();honest()
  assert(v.page==1 and S.sheet.gear[slot]==id and S.same(S.live.gear,gear) and v.reset)
  v.reset();v=model();assert(S.same(S.sheet.gear,gear) and not v.reset)
@@ -567,7 +567,7 @@ def classes():
 -- Ranged weapons are compared in their own slot, at their own damage per second.
 local bow=row(20437)
 local old,new=DeltaSimCatalog.items[2505],DeltaSimCatalog.items[20437]
-assert(bow.slot==18 and bow.status=="partial" and bow.direction=="gain" and V.label(bow)=="Statistiques supérieures")
+assert(bow.slot==18 and bow.status=="partial" and bow.direction=="gain" and V.label(bow)=="Statistiques utiles supérieures")
 assert(math.abs(fact(bow,"dps").delta-((new.low+new.high)/2/new.speed-(old.low+old.high)/2/old.speed))<1e-9 and fact(bow,"weaponSpeed").neutral)
 assert(row(13136).slot==18 and not row(13136).open)
 -- Mail with no mail worn: the numbers, no reading, and a warning. No pet, ammunition or ability is involved.
