@@ -559,18 +559,20 @@ end
 local function column(ui,v,o,cx,Y,w)
  local on=v.chart.selected==o
  if on then F.well(ui,cx-w/2,Y+12,w,HIGH-56,true) end
- F.text(ui,cx-w/2,Y+16,w,18,o.later and T("view.level",o.later) or "",dim,12,"CENTER")
- icon(ui,o,cx-22,Y+38,44)
+ F.text(ui,cx-w/2,Y+14,w,18,o.later and T("view.level",o.later) or "",dim,12,"CENTER")
+ icon(ui,o,cx-22,Y+34,44)
  local size=w<100 and 11 or 12
- F.text(ui,cx-w/2+2,Y+86,w-4,30,lay(name(o),size,w-4,2),quality(ui,o),size,"CENTER",2)
+ F.text(ui,cx-w/2+2,Y+80,w-4,30,lay(name(o),size,w-4,2),quality(ui,o),size,"CENTER",2)
  -- A number stays with its word: "emplacement 1".
- F.text(ui,cx-w/2+2,Y+118,w-4,30,lay(((o.where or ""):gsub(" (%d+)$","\194\160%1")),11,w-4,2),dim,11,"CENTER",2)
+ F.text(ui,cx-w/2+2,Y+110,w-4,30,lay(((o.where or ""):gsub(" (%d+)$","\194\160%1")),11,w-4,2),dim,11,"CENTER",2)
  if o.own then hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from).inventory=o.slot;return end
- local line=0
- for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do
-  if line<7 and cell.tone~="neutral" then
-   F.text(ui,cx-w/2+2,Y+154+line*20,w-4,20,fit(F.word(cell,size,w-4),size,w-4),shade(cell),size,"CENTER");line=line+1
-  end
+ local list={}
+ for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do if cell.tone~="neutral" then list[#list+1]=cell end end
+ -- As many as the column holds. The last line counts the others.
+ local most=math.floor((HIGH-40-142)/19)
+ for j=1,math.min(most,#list) do
+  local more=j==most and #list>most
+  F.text(ui,cx-w/2+2,Y+142+(j-1)*19,w-4,19,fit(more and T("view.more",#list-most+1) or F.word(list[j],size,w-4),size,w-4),more and dim or shade(list[j]),size,"CENTER")
  end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
 end
