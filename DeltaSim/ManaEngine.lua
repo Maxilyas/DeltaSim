@@ -73,7 +73,8 @@ function E.NewFight(c)
  local pauseEnd=p.target.pauseAt and p.target.pauseAt+(p.target.pauseLen or 0) or huge
  local held={cast=true,shoot=true,main=true,swing=true,off=true,execute=true}
  -- play(t) runs at that time, not before now. A key has one appointment: a new one replaces it.
- local function at(key,when,play)
+ local at
+ at=function(key,when,play)
   local i=slots[key]
   if not i then
    i=count+1;count=i
@@ -82,6 +83,13 @@ function E.NewFight(c)
   end
   times[i]=when<t and t or when
   plays[i]=play;moved=true
+ end
+ -- The tests follow a fight through E.trace: attack(t, name, mode, amount, f, own), landed(t, name, mode, dealt, critical, f),
+ -- spend(t, mana) and at(t, key, when, play). It is read here once: without it a fight costs nothing more.
+ local trace=E.trace
+ if trace and trace.at then
+  local plain=at
+  at=function(key,when,play) trace.at(t,key,when,play);plain(key,when,play) end
  end
  -- The next look of the rotation. At one instant it takes its turn like any other appointment.
  local function look(when)
@@ -127,12 +135,20 @@ function E.NewFight(c)
   local mana=f.mana+amount
   f.mana=mana<fullMana and mana or fullMana
  end
- local function spend(amount)
+ local spend
+ spend=function(amount)
   local mana=f.mana
   if mana<amount then return false end
   f.mana=mana-amount
   if amount>0 then lastSpent=t;if own.onCast then own.onCast(amount) end end
   return true
+ end
+ if trace and trace.spend then
+  local plain=spend
+  spend=function(amount)
+   if amount>0 and f.mana>=amount then trace.spend(t,amount) end
+   return plain(amount)
+  end
  end
  local function buff(st,n)
   local str=(st.str or 0)*p.primaryMult*(1+.02*(T.divineStrength or 0))
@@ -225,7 +241,8 @@ function E.NewFight(c)
  -- Modes: white, oh, pet (glancing blows); special, undodgeable, shot, petSkill; spell, pulse, petSpell (spell
  -- hit); tick, petTick (already landed); critOnly, always; bleed adds its amount untouched.
  -- One draw decides everything: misses and dodges take the bottom of the roll, critical strikes the top.
- local function attack(name,mode,school,critMult,missMod)
+ local attack
+ attack=function(name,mode,school,critMult,missMod)
   local r=record(name)
   if mode=="bleed" then return function(amount) r.ticks=r.ticks+1;r.dmg=r.dmg+amount;return amount,false end end
   local pet=mode=="pet" or mode=="petSkill" or mode=="petSpell" or mode=="petTick"
@@ -320,6 +337,18 @@ function E.NewFight(c)
     if onCrit then onCrit(school,mode) end
    end
    return amount,critical
+  end
+ end
+ if trace and (trace.attack or trace.landed) then
+  local plain=attack
+  attack=function(name,mode,school,critMult,missMod)
+   local hit=plain(name,mode,school,critMult,missMod)
+   return function(amount,extra,u)
+    if trace.attack then trace.attack(t,name,mode,amount,f,own) end
+    local dealt,critical=hit(amount,extra,u)
+    if trace.landed then trace.landed(t,name,mode,dealt,critical,f) end
+    return dealt,critical
+   end
   end
  end
 

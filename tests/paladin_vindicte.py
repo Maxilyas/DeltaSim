@@ -23,22 +23,16 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=DeltaSimClasses.active.combat.fight
-local spend,hit=F.spend,F.hit
 LOG={}
-F.spend=function(self,a)
- local ok=spend(self,a)
- if ok and a>0 then LOG[#LOG+1]=string.format("spend|%.6f|%.3f|0|0",self.t,a) end
- return ok
-end
-F.hit=function(self,name,amount,mode,...)
- if name=="Judgement of Command" or name=="Judgement of Righteousness" or name=="Holy Strike" then
-  -- Without Judgement of the Crusader's share, which holy() adds at the full coefficient.
-  local flat=.429*(self.debuff>self.t and self.jotc or 0)/self:multiplier("Holy")
-  LOG[#LOG+1]=string.format("%s|%.6f|%.6f|%.4f|%.4f",name,self.t,amount-flat,self.sp,self.ap/(self.active.juju and 1.03 or 1))
- end
- return hit(self,name,amount,mode,...)
-end
+DeltaSimEngine.trace={
+ spend=function(t,mana) LOG[#LOG+1]=string.format("spend|%.6f|%.3f|0|0",t,mana) end,
+ attack=function(t,name,mode,amount,f,own)
+  if name~="Judgement of Command" and name~="Judgement of Righteousness" and name~="Holy Strike" then return end
+  -- Without Judgement of the Crusader's share, which holy() adds at the full coefficient. Every landed swing
+  -- renews its 40 s.
+  LOG[#LOG+1]=string.format("%s|%.6f|%.6f|%.4f|%.4f",name,t,amount-.429*JOTC/own.scale("Holy")(t),f.sp,f.ap)
+ end,
+}
 """
 JUDGEMENT=81.9  # 91 mana with Benediction 5/5.
 
@@ -54,6 +48,7 @@ def fights(vm,g,p,count):
     out=[]
     for seed in range(1,count+1):
         vm.execute("LOG={}")
+        g.JOTC=161+(33 if p.equipment[18]==23203 else 0)
         g.DeltaSimEngine.Run(p,1,seed)
         out.append([(x[0],float(x[1]),float(x[2]),float(x[3]),float(x[4])) for x in (line.split("|") for line in g.LOG.values())])
     return out

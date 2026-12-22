@@ -8,18 +8,15 @@ import json,sys
 import modules
 
 HOOK='''
-local F=DeltaSimClasses.active.combat.fight
-local hit,at=F.hit,F.at
 TIMELINE={}
-F.hit=function(self,name,...)
- local a,b=hit(self,name,...)
- TIMELINE[#TIMELINE+1]=string.format("%7.2f  %-22s %6.0f%s",self.t,name,a or 0,b and " crit" or "")
- return a,b
-end
-F.at=function(self,key,when,fn)
- if key=="stop" then TIMELINE[#TIMELINE+1]=string.format("%7.2f  walk %.2f -> %.2f until %.2f",self.t,self.moveFrom,self.dist,when) end
- return at(self,key,when,fn)
-end
+DeltaSimEngine.trace={
+ landed=function(t,name,mode,dealt,critical)
+  TIMELINE[#TIMELINE+1]=string.format("%7.2f  %-22s %6.0f%s",t,name,dealt or 0,critical and " crit" or "")
+ end,
+ at=function(t,key,when)
+  if key=="stop" then TIMELINE[#TIMELINE+1]=string.format("%7.2f  walk until %.2f",t,when) end
+ end,
+}
 '''
 def main(name,gear,duration,buffed,seed=1,until=60):
     data=json.loads(open("tests/combat_refs.json",encoding="utf-8").read())

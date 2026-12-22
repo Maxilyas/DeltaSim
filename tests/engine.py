@@ -5,7 +5,7 @@ python tests/engine.py --class ROGUE   one class
 python tests/engine.py --plain         replays the readable engine of the repository history next to this one
 python tests/engine.py --margins       the table of margins of docs/MOTEUR.md (several minutes)
 python tests/engine.py --save          new prints of the reference fights, after a deliberate change of a mechanic"""
-import hashlib,json,math,random,statistics as st,subprocess,sys,time
+import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 import ui
@@ -226,12 +226,13 @@ def chance(vm):
             assert abs(z)<5.6,(names[a//n],names[b//n],lag,"are correlated",z)
     print(f"streams: uniform, {3*len(pairs)} pairs of streams, rolls, neighbouring fights uncorrelated (largest {worst:.1f} standard errors)")
 # Purposes that two places of the code share on purpose. Everything else belongs to one function.
-SHARED={"look","sanctified","Holy Strike damage","poison damage mh","poison damage oh","first energy","duration","oil damage"}
+SHARED={"look","sanctified","Holy Strike damage","poison damage mh","poison damage oh","first energy","duration","oil damage","initiative"}
+CREATURE=re.compile(r"\d+ (hit|skill|burst)$") # one stream per loop of a summoned creature (Extras.lua)
 def coverage(vm,token):
     for name in ENGINE:
         assert "random" not in "\n".join(l.split("--")[0] for l in source(name).split("\n")),name
     seen=dict(l.split("|") for l in vm.globals().sites(1,150).split("\n"))
-    mixed={k:v for k,v in seen.items() if "," in v and k not in SHARED}
+    mixed={k:v for k,v in seen.items() if "," in v and k not in SHARED and not CREATURE.match(k)}
     assert not mixed,mixed
     print(f"{token} {len(seen)} streams read, each by one place of the code")
     # The same effect reads the same stream whatever else is worn, in another slot or another position of the lists.

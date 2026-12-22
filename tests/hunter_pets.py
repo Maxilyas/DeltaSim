@@ -28,22 +28,40 @@ from pathlib import Path
 import modules
 
 HOOK=r"""
-local F=DeltaSimClasses.active.combat.fight
-local hit=F.hit
 LOG={}
-F.hit=function(self,name,amount,mode,...)
- local dmg,crit=hit(self,name,amount,mode,...)
- if mode=="pet" or mode=="petSkill" or mode=="petSpell" or mode=="petTick" then
-  local scale=mode=="pet" and self.family*.83 or (mode=="petSkill" and self.family or self.petMagic or self.family)
-  LOG[#LOG+1]=string.format("%s|%.4f|%.4f|%.3f|%d|%.4f|%.4f",name,self.t,amount/scale/(self.wrath>self.t and 1.5 or 1),dmg,crit and 1 or 0,self.poisonStacks or 0,(self.poisonEnd or 0)-self.t)
+local class=DeltaSimClasses.active
+-- What the pet's functions remember: the fight keeps its state in their outer variables.
+local function peek(play,name)
+ for i=1,99 do
+  local key,value=debug.getupvalue(play,i)
+  if not key then return end
+  if key==name then return value end
  end
- return dmg,crit
 end
+local swing,poison
+DeltaSimEngine.trace={
+ at=function(t,key,when,play)
+  if key=="pet" then swing=play end
+  if key=="Scorpid Poison" then poison=peek(play,"d") end
+ end,
+ landed=function(t,name,mode,dealt,critical)
+  if mode~="pet" and mode~="petSkill" and mode~="petSpell" and mode~="petTick" or name=="Hawk" then return end
+  -- Points before the multipliers of the family and of Bestial Wrath.
+  local family=peek(swing,"family")
+  local magic=family/(1+class.families[PET].bonus/100)
+  local scale=mode=="pet" and family*.83 or mode=="petSkill" and family or magic
+  local pulse=poison and poison.play
+  LOG[#LOG+1]=string.format("%s|%.4f|%.4f|%.3f|%d|%.4f|%.4f",name,t,AMOUNT/scale/(peek(swing,"wrath")>t and 1.5 or 1),dealt,critical and 1 or 0,
+   pulse and peek(pulse,"poisonStacks") or 0,(pulse and peek(pulse,"poisonEnd") or 0)-t)
+ end,
+ attack=function(t,name,mode,amount) AMOUNT=amount end,
+}
 """
 
 def fights(vm,g,pet,count):
     """One list of (name, time, points before multipliers, damage, crit, poison stacks, poison left) a fight."""
     M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    g.PET=pet
     b=M.preset(3,True,"Human");b.options.pet=pet
     p=M.build(b,vm.table_from(dict(duration=180,durationVariation=0)))
     assert not p.error,p.error
@@ -124,6 +142,7 @@ def main():
     assert abs(gap)<.035,("the pet's crit share under Blackhand's Breadth and after it",gap)
     # The 19 families against the reference, at the working tolerance of the task.
     M,E=g.DeltaSimProfiles,g.DeltaSimEngine
+    vm.execute("DeltaSimEngine.trace=nil")
     names={"Pet Attack"}|{a.name for a in module.petSkills.values()}
     rows={}
     for x in json.loads(Path("tests/pet_refs.json").read_text(encoding="utf-8")):

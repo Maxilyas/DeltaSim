@@ -7,22 +7,35 @@ local M,I,db,E=DeltaSimProfiles,DeltaSimItems,DeltaSimCatalog,DeltaSimEngine
 local hunter=token=="HUNTER"
 -- Gift of Arthas is a target bonus on direct physical hits. It follows
 -- attacker multipliers but still inherits armor and the outcome of the roll.
-local F=DeltaSimClasses.active.combat.fight
+-- One attack of ManaEngine.lua by itself, on a target whose armor leaves three quarters, with a class multiplier
+-- of 1.25 and `flat` damage a hit. extra=200 is a critical strike, -200 never one.
+local class=DeltaSimClasses.active.combat
+local own_fight=class.fight
 local function strike(mode,school,extra,gift,flat,seed)
- local f=setmetatable({log={},diff=3,crit=0,hitBuff=0,exp=0,petCrit=0,sh=0,phys=flat,
-  p={mh={},talents={},target={giftOfArthas=gift},stats={},hit=100,rangedHit=100,
-     spellHit=100,spellCrit=0,crit=0,expertise=100},
-  armor=function() return .75 end,multiplier=function() return 1.25 end},F)
- E.Seed(seed or 11)
- local damage=f:hit("Test",100,mode,school,extra)
- return damage,f.log.Test
+ local p=M.build(M.preset(1,false,"Human"),{duration=1,durationVariation=0})
+ p.target={level=63,armor=5500/3,giftOfArthas=gift}
+ p.stats={phys=flat};p.hit,p.rangedHit,p.spellHit,p.expertise=100,100,100,100
+ p.crit,p.spellCrit,p.armorPen,p.oh,p.bomb,p.potion=0,0,0,nil,nil,nil
+ local log={}
+ local c={profile=p,procs={},uses={},effects={},rng=E.Streams(seed or 11),
+  record=function(name) local r=log[name] or {name=name,dmg=0,casts=0,hits=0,crits=0,miss=0,dodge=0,glance=0,ticks=0};log[name]=r;return r end}
+ local hit
+ class.fight=function(_,f,own,k)
+  f.petCrit=0;own.scale=function() return 1.25 end
+  hit=k.attack("Test",mode,school)
+  return function() end
+ end
+ E.NewFight(c)()
+ class.fight=own_fight
+ return hit(100,extra),log.Test
 end
-assert(strike("special",nil,200,true,4)==(104*1.25+8)*2*.75)
-assert(strike("special","Physical",-200,false,4)==104*1.25*.75)
-assert(strike("petSkill",nil,200,true,4)==108*2*.75)
-assert(strike("petSkill",nil,200,false,4)==100*2*.75)
-assert(strike("tick","Physical",-200,true,4)==100*1.25*.75)
-assert(strike("petSpell","Fire",-200,true,4)==100)
+local function near(a,b) assert(math.abs(a-b)<1e-9,a.." "..b) end
+near(strike("special",nil,200,true,4),(104*1.25+8)*2*.75)
+near(strike("special","Physical",-200,false,4),104*1.25*.75)
+near(strike("petSkill",nil,200,true,4),108*2*.75)
+near(strike("petSkill",nil,200,false,4),100*2*.75)
+near(strike("tick","Physical",-200,true,4),100*1.25*.75)
+near(strike("petSpell","Fire",-200,true,4),100)
 local glanced=false
 for seed=1,100 do
  local d,r=strike("pet",nil,0,true,4,seed*7919)
