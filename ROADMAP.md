@@ -335,4 +335,4 @@ Le joueur a trouvé le mode Expert trop chargé et différent du reste. Il a cho
 - **Données retirées.** Les quantités de composants relevées dans un autre addon ne sont plus dans DeltaSim. Le jeu les donne.
 - **Accès.** Menu d’addons de la mini-carte, raccourci clavier, visite de cinq étapes, noms d’objets, de quêtes, de boss et de factions dans la langue du jeu, table publique pour d’autres addons.
 
-Hors jeu seulement : aucune de ces nouveautés n’a encore été vue dans le client.
+`DeltaSim-0.24.0.zip` contient 82 fichiers identiques aux sources, SHA-256 `ddcd2b88159fb3e2606c85d0a61a30cdbee71c69a4388775dd9a4aab0c9f931a`. Hors jeu seulement : aucune de ces nouveautés n’a encore été vue dans le client.
