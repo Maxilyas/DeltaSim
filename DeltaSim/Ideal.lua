@@ -337,7 +337,8 @@ function N.keep(row,scope)
   if id and not mine[id] and not wishes[id] then wishes[id]=true;added[#added+1]=id end
  end
  S.state.ideal={gear=M.copy(row.base.gear),suffix=M.copy(row.base.suffix),scope=scope,added=added}
- S.auto.refresh()
+ -- The goals page has one more thing to measure.
+ G.quiet=nil;S.auto.refresh()
 end
 -- How many of its pieces the character has already, worn or in the bags.
 function N.progress()

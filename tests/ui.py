@@ -208,12 +208,14 @@ def skin(img,v,scale,cache={}):
     c=v.color or 'FFFFFF';s[...,:3]*=np.array([int(c[i:i+2],16)/255 for i in (0,2,4)]);s[...,3]*=v.alpha or 1
     piece=Image.fromarray(s.clip(0,255).round().astype('uint8'),'RGBA');img.paste(piece,(x0,y0),piece)
 def wrapped(p,text,font,width):
+    # Widgets.lua keeps the French signs with their word.
+    text=re.sub(' ([:;!?»%])','\u00a0\\1',text).replace('« ','«\u00a0')
     lines=['']
     for word in text.split(' '):
         trial=(lines[-1]+' '+word).strip()
         if lines[-1] and p.textlength(trial,font=font)*GAME>width:lines.append(word)
         else:lines[-1]=trial
-    return lines
+    return [line.replace('\u00a0',' ') for line in lines]
 def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale=1,dry=False,ground=None):
     """dry only checks that every text fits its box, without painting anything."""
     from PIL import Image,ImageDraw,ImageFont

@@ -313,6 +313,8 @@ local function repair(v,profile)
  v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=lab(talents and "talents" or "pieces")}
 end
 
+local function localized(item) return S.names.item(item.id) or item.name end
+
 -- ---- page 1, the list: my bags, the loot of the session, the bank
 local function equipment(v)
  local source=L.source==3 and 3 or L.source==2 and 2 or 1
@@ -349,6 +351,19 @@ local function equipment(v)
  -- A sentence of its own ends with a point, and leaves room for the way to more only when it is short.
  text=text:find("[.…]$") and text or text.."."
  local weak=G.weakest()
+ -- Nothing to compare: the most useful thing to look for takes the place of an empty panel.
+ if not pick and source~=2 then
+  local searching=G.awake and not G.ready and not G.facts and G.total>0
+  v.hint=T(searching and "advice.wait" or "advice.click");v.progress=searching and G.done/G.total or nil
+ end
+ if not pick and v.missing then v.hint,v.progress,v.action=v.missing,nil,nil
+ elseif not pick and weak and source~=2 then
+  local id,slot,key=S.live.gear[weak.slot],weak.slot,weak.row.key
+  v.advice={slot=weak.slot,old={id=id,name=id and S.names.of(id),quality=(db.items[id] or {}).q},id=weak.row.item.id,name=localized(weak.row.item),quality=weak.row.item.info.q,
+   amount=weak.delta and G.amount(weak) or nil,from=E.origin(G.from(weak.row.item.id,false,true) or {9}),place=G.name(weak.place),
+   open=function() E.pickSlot(slot,key) end}
+  v.action={label=T("action.advice"),tip=T("action.adviceTip"),run=v.advice.open}
+ end
  if weak then
   v.weak=weak.slot
   local where=G.name(weak.place)
@@ -358,7 +373,6 @@ local function equipment(v)
 end
 
 -- ---- everything that can take one place, from what is owned to what a raid holds
-local function localized(item) return S.names.item(item.id) or item.name end
 -- "Butin de l’Ombre d’Éranikus", "Quête « … »", "Vendu par …"
 local function origin(src)
  local kind,label=src[1],src[3]
@@ -537,6 +551,7 @@ local function map(v,env)
     gap=t.gap and left>0 and t.gap.delta>t.gap.margin or nil,part=t.all>0 and t.have/t.all or 0}
   end
  end
+ m.blocked=G.blocked and true or nil
  v.map=m
  v.title=T("page.goals")
  v.sub=T(m.facts and "page.goalsFacts" or "page.goalsHow")

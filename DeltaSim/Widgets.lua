@@ -268,7 +268,8 @@ local function widget(v,popup)
   if z.SetShadowOffset then
    z:SetShadowColor(0,0,0,v.shadow and .9 or 0);z:SetShadowOffset(v.shadow and 1 or 0,v.shadow and -1 or 0)
   end
-  z:SetText(v.text)
+  -- French signs stay with their word when a line breaks.
+  z:SetText((tostring(v.text):gsub(" ([:;!?»%%])","\194\160%1"):gsub("« ","«\194\160")))
   if v.progress then S.progressText=z end
  elseif v.k=="hit" then
   if hover==z and (z.tip~=v.tip or z.itemID~=v.item or z.slot~=v.slot or z.link~=v.link or z.previewLink~=v.previewLink or z.inventory~=v.inventory or z.spellID~=v.spell) then closeTip() end
