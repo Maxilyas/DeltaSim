@@ -1,7 +1,7 @@
 -- DeltaSim window, slash commands and the runner that spreads the simulation over frames.
 
 local E, C = DeltaSimEngine, DeltaSimCharacter
-local RS = { tab=1, slot=16, mode=1, page=1, query="", listPage=1, chart=1 }
+local RS = {}
 DeltaSim = RS
 -- The independent reference harness can also load the original combat module alone.
 RS.class=DeltaSimClasses and DeltaSimClasses.active
@@ -105,7 +105,6 @@ local same
 RS.past={}
 function RS.changed(message)
  RS.version=(RS.version or 0)+1
- RS.buildRows=nil;RS.buildView=nil
  RS.stop(message)
  if RS.loot then RS.loot.invalidate() end
  if RS.sheet then
@@ -116,10 +115,7 @@ function RS.changed(message)
   RS.previous=RS.past[#RS.past]
   RS.snapshot=M.copy(RS.sheet)
  end
- RS.results=nil;RS.weights=nil;RS.listPage=1;RS.chart=1
-end
-function RS.resetList()
- RS.query="";RS.page=1;RS.filter=nil
+ RS.results=nil;RS.weights=nil
 end
 local function characterSheet(live,state)
  local z=M.copy(live)
@@ -209,13 +205,13 @@ function RS.toggleMode(use)
  if not RS.mana or combat() or not RS.state then return end
  if RS.planner then RS.planner.stop() end
  RS.state.useEP=use or nil;RS.ep=use and RS.class.ep or nil;RS.unit=use and "EP" or "DPS"
- RS.editSlot=nil;RS.last=nil;RS.previous=nil;RS.tab=1;RS.resetList()
+ RS.last=nil;RS.past={}
  RS.changed(use and "Mode équipement · EP" or "Simulation de combat · DPS")
  if RS.auto then RS.auto.reset() end
  redraw()
 end
 function RS.replace(b)
- RS.state.sheet=b;RS.sheet=b;RS.resetList();RS.changed()
+ RS.state.sheet=b;RS.sheet=b;RS.changed()
 end
 function RS.profile()
  local p=M.build(RS.sheet,DeltaSimDB)
@@ -241,9 +237,7 @@ function RS.undo()
  end
 end
 function RS.restore()
- if RS.read(true) then
-  RS.resetList();RS.tab=1;RS.editSlot=nil;RS.mode=1;RS.last=nil
- end
+ if RS.read(true) then RS.last=nil end
 end
 local function series(p,n)
  for i,entry in ipairs(cache) do
@@ -361,7 +355,6 @@ function RS.runSeries(jobs,n,early,preview,complete,owner)
 end
 function RS.simulate(weights,quiet,automatic)
  if RS.ep then
-  if not automatic then RS.editSlot=nil;RS.tab=weights and 2 or 1 end
   redraw();return
  end
  if RS.busy then RS.stop("Calcul annulé.");redraw();return end
@@ -377,12 +370,11 @@ function RS.simulate(weights,quiet,automatic)
  if own then jobs[2]=own end
  local n=DeltaSimDB.iterations
  if not weights then RS.results=nil end
- if not quiet then RS.tab=2;RS.listPage=1 end
  local started=clock()
  local function preview(res)
   RS.results=res[1];RS.results.preview=true
   gain(RS.results,res[1],own and res[2])
-  RS.chart=1;redraw()
+  redraw()
  end
  local function complete(res)
   if weights then
@@ -391,11 +383,10 @@ function RS.simulate(weights,quiet,automatic)
     local mean,margin=pairedDiff(res[1].samples,res[i+1].samples)
     RS.weights[i]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
    end
-   if not quiet then RS.chart=2 end
    if not RS.results then publish(res[1],b) end
    if not automatic then say(string.format("Poids calculés sur %d combats par variante.",n)) end
   else
-   publish(res[1],b,own and res[2]);RS.chart=1
+   publish(res[1],b,own and res[2])
    local r=RS.results
    r.elapsed=math.max(0,clock()-started)/1000
    if not automatic then say(string.format("%.1f DPS   ± %.1f à 95 %%   ·   %d combats",r.dps,1.96*r.stdev/math.sqrt(n),n)) end
@@ -409,8 +400,8 @@ function RS.toggle()
  if (not RS.live or RS.stale) and not RS.read() then return end
  RS.display.opening()
  RS.open()
- if RS.tab==7 or RS.essential.listing() then RS.loot.scanBags();redraw() end
- if (RS.display.shown()=="essential" or RS.tab~=7) and RS.tab~=8 and RS.tab~=9 and not RS.results and not RS.busy and not RS.profile().error then
+ if RS.essential.listing() then RS.loot.scanBags();redraw() end
+ if not RS.results and not RS.busy and not RS.profile().error then
   RS.simulate(false,true,true)
  end
 end
@@ -470,25 +461,14 @@ SlashCmdList.DELTASIM=function(msg)
  local cmd,arg=(msg or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
  if cmd=="" then RS.toggle();return end
  if (not RS.live or RS.stale) and not RS.read() then return end
- if cmd=="essentiel" or cmd=="expert" or cmd=="affichage" then RS.display.command(cmd,arg);return end
  if cmd=="contexte" then RS.context.command(arg);redraw();return end
  if cmd=="oubli" or cmd=="oublis" then RS.reminders.command(arg);return end
  if cmd=="quete" or cmd=="quetes" then RS.quests.command(arg);return end
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end
- RS.display.route(cmd)
  if RS.mana and (cmd=="dps" or cmd=="ep") then RS.toggleMode(cmd=="ep");RS.open();RS.Draw();return end
  if RS.mana and cmd:find("^poison") then return end
- if RS.ep and (cmd=="modeles" or cmd=="profils" or cmd=="poids" or cmd=="weights") then RS.tab=2;RS.open();RS.Draw();return end
- if cmd=="bilan" and not RS.ep then RS.planner.stop();RS.tab=9;RS.open();return end
- if cmd=="boss" and not RS.ep then RS.tab=5;RS.arena=true;RS.open();return end
- if cmd=="tenue" and not RS.ep then RS.planner.open(6);return end
- if cmd=="modeles" then RS.tab=6;RS.open();RS.builds.compare();RS.Draw();return end
  if cmd=="favori" then
   RS.insights.toggle(tonumber(arg) or tonumber(arg:match("item:(%d+)")));return
- end
- if RS.display.essential() and (cmd=="up" or cmd=="ameliorations" or cmd:find("^objectif") or cmd=="combat" or cmd=="reglages" or cmd=="réglages") then RS.open();RS.Draw();return end
- if cmd=="up" or cmd=="ameliorations" or cmd=="favoris" or cmd=="duos" or cmd=="enchants" then
-  RS.planner.open(({favoris=4,duos=2,enchants=3})[cmd] or 1);return
  end
  if cmd=="auto" then
   if arg~="" and arg~="on" and arg~="off" then say("/dsim auto [on|off]");return end
@@ -501,14 +481,14 @@ SlashCmdList.DELTASIM=function(msg)
   RS.loot.open(cmd=="butin" and 2 or 1,(msg or ""):match("^%s*%S+%s+(.+)$"))
   return
  end
+ if cmd~="talents" and RS.display.route(cmd) then return end
  if RS.ep then
-  if cmd=="run" then RS.tab=1;RS.editSlot=nil;RS.open();RS.Draw()
-  else say("Mode équipement en EP. /dsim profils, /dsim sacs, /dsim up, /dsim enchants, /dsim favoris.") end
+  if cmd=="run" then RS.open();RS.Draw()
+  else say("Mode équipement en EP. /dsim sacs, objectifs, atelier, enchants, favoris, dps.") end
   return
  end
  if cmd=="fresh" then RS.newSeed();RS.simulate(false);return
  elseif cmd=="run" then RS.simulate(false,true);return
- elseif cmd=="poids" or cmd=="weights" then RS.open();RS.simulate(true);return
  elseif cmd=="talents" then
   if arg=="" then say(C.TalentString(RS.live.talents));return end
   if arg=="auto" then RS.state.talentString=nil
@@ -542,5 +522,5 @@ SlashCmdList.DELTASIM=function(msg)
   return
  elseif cmd=="reset" or cmd=="read" then
   RS.restore();redraw();return
- else say("/dsim, essentiel, expert, contexte [solo|donjon|raid|perso], verdict <lien>, quetes [on|off], oublis [on|off|tout], run, fresh, sacs, banque, butin [lien], auto [on|off], poids, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
+ else say("/dsim, sacs, objectifs, combat, bilan, atelier, talents, preparation, boss, tenue, favoris, reglages, contexte [solo|donjon|raid|perso], verdict <lien>, butin [lien], banque, quetes [on|off], oublis [on|off|tout], auto [on|off], run, fresh, talents <code>|auto, poison mh|oh ip6|dp4|tx1|auto, reset, debug");return end
 end

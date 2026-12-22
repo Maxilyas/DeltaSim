@@ -67,7 +67,7 @@ local function sheet(ui,v,X,Y)
  for i,s in ipairs(places) do
   local x=i>14 and X+116+(i-15)*62 or i<8 and X+18 or X+338
   local y=i>14 and Y+540 or Y+92+(i-1)%7*58
-  local data,mark=v.slots[s],v.marks[s]
+  local data,mark=v.slots[s] or {},v.marks[s] or {}
   icon(ui,data,x,y,44)
   local e=data.enchantInfo
   if e then

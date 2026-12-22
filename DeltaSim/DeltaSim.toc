@@ -52,16 +52,11 @@ Outfit.lua
 Bench.lua
 Quests.lua
 Reminders.lua
-Builds.lua
-Journal.lua
-Guide.lua
 NativeAtlas.lua
 Native.lua
 Widgets.lua
 Dock.lua
 Tracker.lua
-EquipmentViews.lua
-ManaViews.lua
 Review.lua
 Fight.lua
 Exchange.lua

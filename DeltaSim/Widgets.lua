@@ -1,10 +1,6 @@
 -- Reuse regions and clickable areas across page changes.
 local S=DeltaSim
--- The nine tabs and the Sanctuary do not have the same size.
-local function extent()
- if S.drawn=="essential" then return S.view.size() end
- return 1032,694
-end
+local function extent() return S.view.size() end
 S.extent=extent
 -- The size the player chose for every window.
 function S.ownScale() return math.max(.6,math.min(1.3,DeltaSimDB and tonumber(DeltaSimDB.windowScale) or 1)) end
@@ -158,7 +154,7 @@ end
 local visible={1,3,5,6,7,8,9,10,15,16,17}
 local function dress(m,gear,asset)
  if m~=doll then
-  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(asset or "shadow")..".tga");return
+  m:SetTexture("Interface\\AddOns\\DeltaSim\\Art\\"..(asset or "native_hero")..".tga");return
  end
  local key=""
  for _,slot in ipairs(visible) do key=key.."/"..(gear[slot] or 0)..":"..(S.live.gear[slot] or 0) end

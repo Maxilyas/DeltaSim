@@ -11,8 +11,6 @@ local function whole(v,sign) return comma(string.format(sign and (math.abs(v)<9.
 
 -- ---- navigation. 1 equipment (a list, or everything that fits one slot), 2 goals, 3 combat,
 -- 4 settings, 5 the workshop (Workshop.lua).
--- The equipment list is the loot tab of the expert window, seen differently: same source, same pick.
--- S.tab belongs to the nine tabs. Here it stays on the first one.
 function E.enter(page,slot)
  E.page,E.slot,E.choice=page,slot,nil
 end
@@ -20,9 +18,8 @@ function E.navigate(page)
  if page==E.page and not E.slot and not E.all then return end
  if E.page==3 and page~=3 and S.fight then S.fight.close() end
  if E.page==5 and page~=5 then S.workshop.leave() end
- S.planner.stop();S.editSlot=nil;S.message=nil;S.resetList();S.listPage=1
+ S.planner.stop();S.message=nil
  E.enter(page);E.first,E.all,E.real=1,nil,nil
- S.tab=1
  if page==1 then L.scanBags()
  elseif page==3 and S.fight then S.fight.open()
  elseif page==4 then E.settings=E.settings or 1
@@ -34,7 +31,7 @@ function E.pickSlot(slot,key)
  if E.page==1 and E.slot==slot and not key then E.enter(1);return end
  if E.page==3 and S.fight then S.fight.close() end
  if E.page==5 then S.workshop.leave() end
- S.message=nil;S.tab=1
+ S.message=nil
  E.enter(1,slot);E.choice=key
 end
 function E.pickPlace(key)
@@ -42,8 +39,8 @@ function E.pickPlace(key)
  E.place=key;E.all=nil
 end
 -- Is the main window on a page that shows goals, or on the list of the pieces of the player?
-function E.watching() return D.shown()=="essential" and (E.page==1 or E.page==2) end
-function E.listing() return D.shown()=="essential" and E.page==1 end
+function E.watching() return E.page==1 or E.page==2 end
+function E.listing() return E.page==1 end
 function E.setSource(i)
  E.first=1
  L.setSource(i)
@@ -60,7 +57,7 @@ function E.open(item)
  S.planner.stop()
  E.enter(1)
  L.source=sourceOf(item);L.pick=item
- S.editSlot=nil;S.tab=1;S.message=nil;E.first=1
+ S.message=nil;E.first=1
 end
 
 -- ---- the sheet. Nothing here is equipped in game.
@@ -70,7 +67,7 @@ function E.preview(item,row)
  local err=L.swap(b,item,row.slot,row.enchantId)
  if err then S.message=err;return end
  S.replace(b)
- S.tab=1;S.editSlot=nil;S.message=T("essential.previewed",item.name)
+ S.message=T("essential.previewed",item.name)
 end
 -- Worn equipment only. Talents and preparation stay as the player set them.
 function E.reset()
@@ -676,9 +673,13 @@ function E.model()
  marks(v)
  return v
 end
--- Read by Layout.lua before each normal draw. Nil keeps the expert window.
-function S.essentialModel()
- if not D.essential() or D.visiting() or not S.live or not S.sheet then return nil end
+-- Read by Layout.lua before each drawing. recovering: a page failed, the frame and its tabs are left.
+function S.essentialModel(recovering)
+ if not S.live or not S.sheet then return end
+ if recovering then
+  return {page=0,navigate=function(page) E.page=0;E.navigate(page) end,name=S.live.name or "",class=S.class.name,level=S.live.level or 60,
+   gear=S.sheet.gear,slots={},marks={},unit=S.unit,title=T("page.lost"),sub=T("page.lostText"),subtitle=""}
+ end
  -- What the player looks at is measured first.
  G.watch(E.page==2 and E.place or nil,E.page==1 and E.slot or nil)
  local v=E.model()

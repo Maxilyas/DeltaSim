@@ -49,6 +49,11 @@ function D.detect(t)
  if t.bestialWrath or t.summonHawk then return 3 end
  return 1
 end
+-- The rotation of the closest known build.
+function D.auto(b)
+ local x=class.builds[D.detect(b.talents)]
+ b.options={style=x.style,pet=x.pet}
+end
 function D.choose(b,i)
  local x=class.builds[i]
  b.talents=C.ParseTalentString(x.code)

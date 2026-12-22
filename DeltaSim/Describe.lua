@@ -170,3 +170,24 @@ function W.consume(id,i)
  if i.mobs and text=="" then return "Bonus selon la cible" end
  return text~="" and text or nil
 end
+-- An enchant: its short name, then what it gives.
+local function value(n) return (fmt("%.2f",n):gsub("0+$",""):gsub("%.$",""):gsub("%.",",")) end
+function W.enchant(e)
+ if not e then return "Aucun" end
+ local name=e.name:gsub("^Enchant .- %- ","")
+ if name:find("Amalgamation") then return "Amalgame arcanique" end
+ return name
+end
+local special={[1900]="+100 Force pendant 15 s",[803]="Dégâts de feu",[7940]="+120 Force · 20 s · taux inconnu",[7942]="Bonus temporaire aux sorts",[7210]="Contre les mécaniques"}
+function W.bonus(e)
+ if not e then return "Sans enchantement" end
+ local s=e.stats or {}
+ local l={}
+ if e.flat then l[#l+1]="+"..e.flat.." dégâts de l’arme" end
+ for _,pair in ipairs({{"agi","Agi"},{"rap","PA à distance"},{"holy","Sacré"},{"str","Force"},{"ap","PA"},{"hit","% toucher"},{"crit","% critique"},{"hr","score de toucher"},{"cr","score de critique"},{"haste","hâte"},{"er","expertise"},{"sp","sorts"},{"sta","Endurance"},{"int","Intelligence"},{"hp","PV"}}) do
+  local n=s[pair[1]]
+  if n and n~=0 then l[#l+1]=(n>0 and "+" or "")..value(n).." "..pair[2] end
+ end
+ if #l>0 then return table.concat(l,"   ") end
+ return special[e.id] or DeltaSimEffectInfo.enchTips[e.id] or (e.proc and "Effet au déclenchement" or "Voir l’enchantement")
+end

@@ -630,6 +630,16 @@ function G.wake()
  if G.quiet and S.same(G.sign,signature()) then return end
  G.awake,G.checked=true,nil;worker:SetScript("OnUpdate",tick)
 end
+-- One sentence about the place the player just entered, from finished answers only.
+function G.announce(here)
+ if G.blocked then return end
+ for _,p in ipairs(G.places) do
+  if p.zone and here(p.zone) and p.best and not p.rough and #p.pieces>0 then
+   local best=G.amount(p.best.value)
+   return T(#p.pieces>1 and "goal.heres" or "goal.here",#p.pieces,p.best.item.name..(best and " ("..best..")" or ""))
+  end
+ end
+end
 -- What the player looks at: a place, a slot, or nothing in particular.
 function G.watch(place,slot)
  local look=(place or slot) and {place=place,slot=slot} or nil

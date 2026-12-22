@@ -73,3 +73,25 @@ function S.sourceName(name,visual)
  local text=not own[base] and client(C_Spell,"GetSpellName",visual.spell) or S.texts["source."..base] or client(C_Item,"GetItemNameByID",visual.id) or base
  return rank and S.text("source.rank",text,rank) or text,extra>0
 end
+-- Hunter and Paladin name their own techniques and the pet.
+if S.mana then
+ local icons={
+  ["Auto Shot"]=75,["Arcane Shot"]=14287,["Aimed Shot"]=20904,["Aimed Shot (R1)"]=19434,["Multi-Shot"]=2643,["Volley"]=14295,
+  ["Serpent Sting"]=13555,["Serpent Sting (R4)"]=13551,["Sniper Shot"]=1310786,["Raptor Strike"]=14266,
+  ["Mongoose Bite"]=14271,["Strider Kick"]=1317257,["Wing Clip"]=14268,["Immolation Trap"]=14305,
+  ["Lacerating Strikes"]=1310536,["Summon Hawk"]=1293527,Hawk=1293527,Bite=17261,Claw=3009,
+  ["Holy Strike"]=10333,["Seal of Command"]=20920,["Seal of Righteousness"]=20293,
+  ["Judgement of Command"]=20968,["Judgement of Righteousness"]=20286,["Holy Shock"]=20930,
+  ["Hammer of Wrath"]=24239,Consecration=20924,Exorcism=10314,Windfury=8512
+ }
+ for _,a in pairs(S.class.petSkills or {}) do icons[a.name]=a.id end
+ local other=S.damageIcons
+ function S.damageIcons(b)
+  local ask=other(b)
+  return function(name)
+   if name=="Pet Attack" then return {icon="Ability_Hunter_Pet_"..(b.options.pet or "Raptor")} end
+   if icons[name] then return {spell=icons[name]} end
+   return ask(name)
+  end
+ end
+end

@@ -352,40 +352,7 @@ local function detail(out,v,alone,told)
  for _,line in ipairs(v.mobs or {}) do quiet(line) end
  for _,line in ipairs(v.sets or {}) do out[#out+1]=line end
 end
--- The Expert tooltip below level 60: every slot, its differences three to a line.
-local shade={gain="00ff00",loss="ff3333",equal="9cb2ca"}
-function V.expert(verdict,expand)
- local rows,refused,careful=verdict.rows,"b3a3ff","f1c575"
- local title=ink("DeltaSim","54f2dc").."   ·   "
- local favorite=verdict.favorite and "   "..ink(T("tip.favorite"),"ffd27a") or ""
- local out={}
- local function name(v) return ink(V.label(v),(not v.facts or v.cause=="level_item") and refused or shade[v.direction] or careful) end
- local function list(v)
-  local parts={}
-  for _,fact in ipairs(v.facts) do
-   parts[#parts+1]=ink(S.facts.text(fact),(fact.neutral or not fact.delta) and shade.equal or fact.delta>0 and shade.gain or shade.loss)
-  end
-  for i=1,#parts,3 do out[#out+1]=table.concat(parts,"   ",i,math.min(i+2,#parts)) end
-  if v.cause=="level_item" then out[#out+1]=ink(v.reasons[1],refused) end
-  if not expand then return end
-  if v.enchant then out[#out+1]=ink(T("fact.enchant",v.enchant),shade.equal) end
-  for _,line in ipairs(v.sets or {}) do out[#out+1]=line end
-  for _,text in ipairs(v.warnings) do out[#out+1]=ink(text,careful) end
- end
- if #rows<2 then
-  local v=rows[1]
-  out[1]=title..name(v).."   ·   "..slots[v.slot]..favorite
-  if v.facts then list(v) else for _,text in ipairs(v.reasons) do out[#out+1]=ink(text,refused) end end
-  return out
- end
- out[1]=title..T("fact.title")..favorite
- for _,v in ipairs(rows) do
-  out[#out+1]=ink(slots[v.slot],"bfcde0").."    "..(v.facts and name(v) or ink(v.reasons[1] or V.label(v),refused))
-  if v.facts then list(v) end
- end
- return out
-end
--- The short tooltip. A thin line parts these from the text of the item. Then the best slot: its answer, its gauge and its
+-- The tooltip. A thin line parts these from the text of the item. Then the best slot: its answer, its gauge and its
 -- precision. Then one line for the other slot.
 -- expand adds the reasons, the limits and the context. plain is the chat: words only.
 function V.lines(item,verdict,expand,plain)
@@ -448,10 +415,6 @@ function V.lines(item,verdict,expand,plain)
    out[#out+1]=ink(T("tip.context",S.context.label(verdict.context,true)),F.dim)
    for _,text in ipairs(verdict.context.warnings) do out[#out+1]=ink(text,F.tone.same) end
   elseif verdict.profile then out[#out+1]=ink(T("tip.profile",verdict.profile),F.dim) end
- end
- if S.planner and verdict.delta and item.info then
-  local duo=S.planner.hint(item,expand)
-  if duo then out[#out+1]=ink(duo,F.gold) end
  end
  return out
 end

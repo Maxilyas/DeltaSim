@@ -254,7 +254,7 @@ def draw(tab,filename=None,roll=False,strict=False,commands=None,dims=None,scale
         if v.k in ('art','model','decal'):
             from PIL import ImageChops
             from io import BytesIO
-            f='DeltaSim/Art/'+(v.asset or 'shadow')+'.tga'
+            f='DeltaSim/Art/'+(v.asset or 'native_hero')+'.tga'
             tex=Image.open(BytesIO(archive.read(f)) if archive else f).convert('RGBA').resize((max(1,round(w*scale)),max(1,round(h*scale))),Image.Resampling.LANCZOS)
             if v.color:tex=ImageChops.multiply(tex,Image.new("RGBA",tex.size,"#"+v.color))
             img.paste(tex,(round(x*scale),round(y*scale)),tex)

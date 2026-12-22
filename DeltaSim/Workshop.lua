@@ -6,7 +6,7 @@ local W={room="pieces",rooms={},order={"pieces","talents","prep","target","sets"
 S.workshop=W
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 -- Is this page on screen?
-function W.open() return S.essential and S.essential.page==5 and S.display.shown()=="essential" and S.frame and S.frame:IsShown() or false end
+function W.open() return S.essential and S.essential.page==5 and S.frame and S.frame:IsShown() or false end
 local function here() return W.rooms[W.room] end
 -- A buff or a target means nothing to a sum of points, nor below level 60 where nothing is
 -- simulated. room.needs says so: "fights", "sixty", "simulation".
@@ -97,7 +97,7 @@ function W.changes()
   end
   if b.ench[slot]~=real.ench[slot] and (not whole or b.ench[slot]) then
    local e=M.enchant(b,slot)
-   add({key="ench"..slot,slot=slot,aspect="enchant",enchant=e,name=e and S.journal.enchantName(e) or T("work.noEnchant"),run=function(z)
+   add({key="ench"..slot,slot=slot,aspect="enchant",enchant=e,name=e and S.describe.enchant(e) or T("work.noEnchant"),run=function(z)
     local worn=z.ench[slot]
     z.ench[slot]=real.ench[slot]
     if z.ench[slot] and not M.enchant(z,slot) then z.ench[slot]=worn;return T("work.enchantStays") end

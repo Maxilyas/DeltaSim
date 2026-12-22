@@ -51,10 +51,6 @@ function I.dpsVerdict(row,partial,preview,interrupted)
  if row.delta>0 then return "Gain probable","gain",false end
  return "Perte probable","loss",false
 end
-function I.planVerdict(v)
- if S.ep then return v.note and "Partiel" or "Équipement","ep",false end
- return I.dpsVerdict(v,v.note,v.n<60)
-end
 function I.summary(r,row)
  if not r or not row or not row.delta then return end
  if S.ep then return row.note or "Score d’équipement","ep",false end
@@ -89,7 +85,6 @@ function I.toggle(id)
  w[id]=not w[id] or nil
  notice(db.items[id].name..(w[id] and " ajouté aux favoris." or " retiré des favoris."))
  if S.auto then S.auto.refresh() end
- if S.planner then S.planner.favoritesChanged() end
  S.Draw()
 end
 local lastLoot={}
@@ -180,23 +175,10 @@ function I.zoneAlert()
    end
   end
  end
- local count,top,seen=0,nil,{}
- for _,v in pairs(S.planner.known) do
-  if v.delta>v.margin and S.planner.fitsPhase(db.items[v.id],phase) then
-   for _,src in ipairs(I.where(v.id)) do
-    local z=src[2]
-    if z~=0 and (z==aliases[name] or D.zones[z]==name or I.zone(z)==name) then
-     if not seen[v.id] then count=count+1;seen[v.id]=true end
-     if not top or v.delta>top.delta then top=v end
-     break
-    end
-   end
-  end
- end
  if n>0 then notice(name.."   ·   "..n.." favori"..(n>1 and "s" or "").."   ·   "..example..(n>1 and "…   /dsim favoris" or "")) end
- if top then
-  notice(string.format("%s   ·   %d gain(s) estimé(s)   ·   %s  %+.1f %s",name,count,db.items[top.id].name,top.delta,S.unit))
- end
+ -- What the search of the goals page already knows about this place.
+ local text=S.goals and S.goals.announce(function(z) return z==aliases[name] or D.zones[z]==name or I.zone(z)==name end)
+ if text then notice(name.."   ·   "..text) end
 end
 local events=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_TARGET_CHANGED","PLAYER_REGEN_ENABLED","ZONE_CHANGED_NEW_AREA","PLAYER_ENTERING_WORLD"}) do events:RegisterEvent(e) end
@@ -205,8 +187,8 @@ events:SetScript("OnEvent",function(_,event)
  if not S.state and event=="PLAYER_ENTERING_WORLD" then
   local chars=DeltaSimDB.characters
   local key=read(UnitGUID,"player")
-  if chars and chars[key] and (chars[key].wishes or chars[key].plannerMemo) then S.read() end
+  if chars and chars[key] and chars[key].wishes then S.read() end
  end
  if event~="ZONE_CHANGED_NEW_AREA" then I.target() end
- if event~="PLAYER_TARGET_CHANGED" then S.planner.restore();I.zoneAlert() end
+ if event~="PLAYER_TARGET_CHANGED" then I.zoneAlert() end
 end)

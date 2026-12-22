@@ -90,7 +90,6 @@ local function toggle(row)
  else W.change(row.run) end
 end
 R.toggle=toggle
-function R.enter() S.resetList() end
 
 -- ---- drawing
 local function tiles(ui,rows,x,y,w,h)

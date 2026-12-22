@@ -55,6 +55,7 @@ local function collect(source,details,seconds)
  for _,s in ipairs(safe(details and details.combatSpells) or {}) do
   if safe(s) then
    local id,total=number(s.spellID),number(s.totalAmount)
+   if id==6603 then id=0 end
    if id and total and total>0 then row.spells[id]=(row.spells[id] or 0)+total end
   end
  end
@@ -141,7 +142,8 @@ function R.manual()
  store(makeRow(dps*seconds,seconds,"Saisie manuelle",true))
  R.form=nil
 end
-local aliases={["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
+-- White hits have no spell of their own: 0 stands for them on both sides.
+local aliases={["Main Hand"]=0,["Off Hand"]=0,["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
  ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715}
 local cooldowns={ROGUE={{13750,"Poussée d’adrénaline","AdrenalineRush"},{13877,"Déluge de lames","BladeFlurry"}},
  HUNTER={{3045,"Tir rapide"},{19574,"Courroux bestial","bestialWrath"}},PALADIN={{20216,"Faveur divine","divineFavor"}}}

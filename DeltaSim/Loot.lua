@@ -11,7 +11,7 @@ local function safe(f,...)
  return nil
 end
 local function visible()
- return (S.tab==7 or S.essential and S.essential.listing()) and S.frame and S.frame:IsShown()
+ return S.essential and S.essential.listing() and S.frame and S.frame:IsShown()
 end
 function L.draw()
  if S.quests then S.quests.draw() end
@@ -291,13 +291,12 @@ function L.select(item)
  else L.draw() end
 end
 function L.setSource(source)
- L.source=source;L.pick=nil;S.resetList();S.message=nil
+ L.source=source;L.pick=nil;S.message=nil
  if source==1 then L.scanBags() elseif source==3 and S.auto then S.auto.scanBank() end
 end
 function L.open(source,link,entry)
  if S.essential then S.essential.enter(1) end
  L.setSource(source)
- S.tab=7;S.editSlot=nil
  if link then
   local item=L.parse(link)
   if item then entry=record(item,"Lien") else S.message="Objet absent du catalogue ou lien invalide." end
@@ -314,7 +313,7 @@ function L.tryOn(row)
  if err then S.message=err;return end
  local p=M.build(b,DeltaSimDB)
  if p.error then S.message=p.error;return end
- S.replace(b);S.tab=1;S.editSlot=nil
+ S.replace(b)
  S.simulate(false,true,true)
 end
 -- Watch rolls without hooking, reparenting or pressing any of the game's buttons.

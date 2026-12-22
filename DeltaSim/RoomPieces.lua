@@ -35,7 +35,7 @@ local function held(b,slot,aspect)
  end
  if aspect=="enchant" then
   local e=M.enchant(b,slot)
-  return e and {enchant=e,name=S.journal.enchantName(e),text=S.journal.bonus(e)}
+  return e and {enchant=e,name=S.describe.enchant(e),text=S.describe.bonus(e)}
  end
  if aspect=="poison" then
   local p=b.poisons[hands[slot]]
@@ -107,7 +107,7 @@ function builders.enchant(b,slot)
  local rows,seen={},{}
  local i=db.items[b.gear[slot]]
  for _,e in ipairs(db.enchants) do
-  if not seen[e.id] and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.journal.enchantName(e),e.id) then
+  if not seen[e.id] and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),e.id) then
    seen[e.id]=true
    rows[#rows+1]={key=slot.."e"..e.id,enchant=e,order=(e.proc or e.flat or next(e.stats or {})) and 1 or 0,apply=function(sheet) sheet.ench[slot]=e.id end}
   end
@@ -215,8 +215,6 @@ function R.pick(slot,aspect)
  if R.slot~=slot then R.first,R.query=1,"" end
  R.slot,R.aspect=slot,aspect or R.slot==slot and R.aspect or "item"
 end
-function R.enter() S.resetList() end
-function R.leave() end
 
 -- ---- drawing
 local function picture(ui,q,x,y,size,color)
@@ -295,7 +293,7 @@ local function card(ui,X,Y,h)
 end
 local function title(row)
  if row.none then return T("aspect.none"),"" end
- if row.enchant then return S.journal.enchantName(row.enchant),S.journal.bonus(row.enchant) end
+ if row.enchant then return S.describe.enchant(row.enchant),S.describe.bonus(row.enchant) end
  if row.random then return row.random.name,S.describe.suffix(row.info,row.random) end
  if row.poison then return row.poison.name,"" end
  if row.stone then return S.describe.name(row.id) or row.stone.name,S.describe.item(row.stone) end

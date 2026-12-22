@@ -1,125 +1,40 @@
--- Three independent choices. The display is presentation only, the context is the
--- fight being simulated and the method is how a difference is measured.
--- Changing the display never touches the sheet, a cache or a running series.
+-- The window and its commands, the fight being simulated, and how a difference is measured.
 local S,M=DeltaSim,DeltaSimProfiles
 local T=S.text
-local D={home={[1]=true,[7]=true}}
+local D={}
 S.display=D
-local home=D.home
 local function notice(text) print("|cffffd100DeltaSim|r "..text) end
-local function character(create)
- if S.state then return S.state end
- local saved=DeltaSimDB
- if not saved then return end
- local key=S.characterKey()
- if create then
-  saved.characters=saved.characters or {}
-  saved.characters[key]=saved.characters[key] or {}
- end
- return saved.characters and saved.characters[key]
-end
--- Everyone starts with the Sanctuary. A saved file from before 0.23 kept the nine tabs by
--- default: it moves once, and says so. A display chosen since then is kept.
+-- A saved file from before 0.24 can hold the nine tabs as its display. They are gone: said once.
 function D.init(saved,fresh)
- if saved.displayDefault~="essential" and saved.displayDefault~="expert" then
-  saved.displayDefault="essential"
-  saved.sanctuary=saved.sanctuary or not fresh and "tell" or "told"
+ if saved.window~=24 then
+  D.news=not fresh or nil
+  saved.window=24
+  saved.displayDefault,saved.sanctuary=nil,nil
+  for _,state in pairs(saved.characters or {}) do state.display,state.sanctuary=nil,nil end
  end
- if not saved.sanctuary then
-  saved.sanctuary=saved.displayDefault=="expert" and "tell" or "told"
-  saved.displayDefault="essential"
- end
-end
-function D.current()
- local state=character()
- local mode=state and state.display
- if mode~="essential" and mode~="expert" then mode=DeltaSimDB and DeltaSimDB.displayDefault end
- return mode=="essential" and "essential" or "expert"
-end
-function D.essential() return D.current()=="essential" end
--- False until this character picks a display, so a first screen can offer the choice.
-function D.chosen()
- local state=character()
- return state and (state.display=="essential" or state.display=="expert") or false
-end
--- An advanced tab opened from the short display. The preference stays as it is.
-function D.visiting()
- return D.essential() and (D.visit or not home[S.tab]) or false
-end
-function D.shown()
- return D.essential() and not D.visiting() and "essential" or "expert"
-end
--- The expert tab left behind comes back on return unless the player moved on.
-function D.set(mode)
- if mode~="essential" and mode~="expert" then return false end
- local state=character(true)
- if not state then return false end
- local before=D.current()
- state.display=mode;state.sanctuary=true
- if mode=="essential" then
-  if before~=mode then D.expertTab=S.tab end
-  if not home[S.tab] then S.tab=1 end
- elseif before~=mode then
-  local tab=D.expertTab
-  if tab and S.tab==1 and not home[tab] then S.tab=tab end
-  D.expertTab=nil
- end
- D.visit=nil
- if S.auto then S.auto.refresh() end
- if S.Draw then S.Draw() end
- return true
-end
-function D.toggle() return D.set(D.essential() and "expert" or "essential") end
-function D.advanced(tab)
- if not D.essential() then return end
- D.visit=true;D.expertTab=nil
- if tab then S.tab=tab end
-end
--- The button of the expert window: end a visit, or choose the short display again.
-function D.back()
- if D.essential() then D.leave() else D.set("essential") end
-end
--- End of a visit. Same effects as its first tab.
-function D.leave()
- D.visit=nil
- if S.planner then S.planner.stop() end
- S.editSlot=nil;S.tab=1;S.resetList();S.listPage=1;S.message=nil
 end
 function D.opening()
- D.visit=nil
- -- Nobody chose the nine tabs over a window that did not exist yet. Each character sees it once.
- local state,moved=character(),false
- if state and not state.sanctuary then
-  moved=state.display=="expert"
-  state.sanctuary=true;state.display=nil
- end
- if D.essential() and not home[S.tab] then S.tab=1 end
- local saved=DeltaSimDB
- if saved and (saved.sanctuary=="tell" or moved) then
-  saved.sanctuary="told"
-  notice(T("display.notice"))
- end
+ if D.news then D.news=nil;notice(T("display.notice")) end
 end
--- Slash commands that lead to a short view end a visit. Those that open an expert
--- tab start one. A command that does not navigate leaves the screen as it is.
-local short={sacs=1,sac=1,butin=1,banque=1,up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,reglages=4,["réglages"]=4}
-local expert={boss=true,bilan=true,tenue=true,modeles=true,profils=true,poids=true,weights=true,
- favoris=true,duos=true,enchants=true,fresh=true}
+-- Slash commands lead to a page, and to a room of the workshop.
+local pages={up=2,ameliorations=2,objectifs=2,objectif=2,combat=3,bilan=3,reglages=4,["réglages"]=4,essentiel=1,personnage=1}
+local rooms={atelier="pieces",expert="pieces",pieces="pieces",["pièces"]="pieces",enchants="pieces",favoris="pieces",talents="talents",modeles="talents",profils="talents",
+ preparation="prep",["préparation"]="prep",boss="target",tenue="sets",tenues="sets",duos="sets",poids="fight",weights="fight"}
 function D.route(cmd)
- if not D.essential() then return end
- if short[cmd] then
-  D.visit=nil
-  if not home[S.tab] then S.tab=1 end
-  S.essential.navigate(short[cmd])
- elseif expert[cmd] then D.advanced() end
-end
-function D.command(cmd,arg)
- local mode=cmd=="essentiel" and "essential" or cmd=="expert" and "expert" or
-  (arg=="essentiel" and "essential" or arg=="expert" and "expert" or nil)
- if cmd=="affichage" and arg~="" and not mode then notice(T("display.usage"));return end
- if mode then D.set(mode) end
- notice(T("display.now",T("display."..D.current())))
- if mode and not (S.frame and S.frame:IsShown()) then S.toggle() end
+ local page,room=pages[cmd],rooms[cmd]
+ if not page and not room then return false end
+ local E=S.essential
+ if room=="fight" then E.navigate(3)
+ elseif room then
+  E.lab(room)
+  local pieces=S.workshop.rooms.pieces
+  if cmd=="enchants" then pieces.pick(pieces.slot,"enchant") elseif cmd=="favoris" then pieces.filter="wish" elseif cmd=="tenue" and not S.ep then S.workshop.rooms.sets.view="best" end
+ else
+  E.navigate(page);E.enter(page)
+  E.real=cmd=="bilan" or nil
+ end
+ S.open()
+ return true
 end
 
 -- Named fights reuse the scenario presets of the Combat tab, so both stay in step.

@@ -20,7 +20,6 @@ local home,over={},{}
 local show
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 -- The page of the next drawing. S.drawn still names the last one.
-local function short() return S.display.shown()=="essential" end
 local function host(slot) return _G["Character"..parts[slot].."Slot"] end
 
 -- ---- places, all in the units of UIParent whatever the scale of a frame. Nothing if it was never placed.
@@ -251,7 +250,7 @@ local function look()
   if measure()~=seen and not K.place() then S.Draw();return end
   if aside and not over[aside]:IsMouseOver() then aside=nil end
   show()
- elseif lost and not S.frame.moved and K.wanted() and short() and PaperDollFrame:IsVisible() then
+ elseif lost and not S.frame.moved and K.wanted() and PaperDollFrame:IsVisible() then
   local now=measure()
   if now~=seen then
    seen=now
@@ -352,7 +351,7 @@ end
 function K.attach()
  if active then return K.place() end
  lost,opened=false,false
- asked=K.wanted() and short()
+ asked=K.wanted()
  if not asked or broken or not S.frame or combat() then return false end
  -- The size and the page answer for the place the window is about to take.
  local drawn=S.drawn

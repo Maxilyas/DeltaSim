@@ -143,8 +143,8 @@ local function detail(ui,row,X0,Y,w,h)
    if id then F.slot(ui,X0+14,top+2,32,{id=id,icon=i and i.icon},i and ui.qcolor[i.q]) else F.empty(ui,X0+14,top+2,32) end
    local e=M.enchant(row.outfit,c.slot)
    F.text(ui,X0+54,top,w-68,20,F.fit(id and D.name(id) or T("aspect.none"),13,w-70),i and ui.qcolor[i.q] or F.dim,13)
-   F.text(ui,X0+54,top+19,w-68,17,F.fit(M.slotNames[c.slot]..(c.piece and "" or "   ·   "..(e and S.journal.enchantName(e) or T("work.noEnchant"))),11,w-70),F.dim,11)
-   ui.hit(X0+10,top,w-24,LINE-2,nil,M.slotNames[c.slot]..(e and "\n"..S.journal.enchantName(e) or ""),id,c.slot)
+   F.text(ui,X0+54,top+19,w-68,17,F.fit(M.slotNames[c.slot]..(c.piece and "" or "   ·   "..(e and D.enchant(e) or T("work.noEnchant"))),11,w-70),F.dim,11)
+   ui.hit(X0+10,top,w-24,LINE-2,nil,M.slotNames[c.slot]..(e and "\n"..D.enchant(e) or ""),id,c.slot)
   end
  end
  F.scroll(ui,X0+w-7,y,shown*LINE-4,R.line,shown,#all,function(step) R.line=R.line+step end)
@@ -209,7 +209,7 @@ local function best(ui,X0,Y,w,h)
  locks(ui,X0+12,Y+104,left-24)
  F.check(ui,X0+14,Y+186,left-28,32,T("best.wishes"),O.wishes,function() O.wishes=not O.wishes or nil end,T("best.wishesTip"))
  F.check(ui,X0+14,Y+224,left-28,32,T("best.deep"),O.deep,function() O.deep=not O.deep or nil end,T("best.deepTip"))
- local running=P.running and P.mode==6
+ local running=P.running
  if running then
   local final=O.finalCount and O.finalCount>0
   local part=final and ((P.done-(P.candidates or 0))+(O.fraction or 0))/O.finalCount or O.exact and P.total>0 and P.done/P.total or nil
@@ -217,7 +217,7 @@ local function best(ui,X0,Y,w,h)
   if part then F.timer(ui,X0+14,Y+298,left-28,10,part) end
  elseif O.reason then F.text(ui,X0+14,Y+272,left-28,40,O.reason,F.tone.same,13,nil,2) end
  F.button(ui,X0+14,Y+h-50,left-28,38,T(running and "action.stop" or O.complete and "best.again" or "best.start"),function()
-  if running then P.stop() else P.mode=6;P.run();S.message=nil end
+  if running then P.stop() else P.run() end
  end,running and "dark" or "red",T("best.startTip"),15)
  -- The answer is a list of moves, not a table of outfits.
  local x,wide=X0+left+8,w-left-8
@@ -285,7 +285,7 @@ local function trade(ui,X0,Y,w,h)
  for j=1,3 do F.text(ui,X0+4,Y+274+(j-1)*24,w-8,22,T("trade.how"..j),F.dim,13) end
 end
 function R.enter() R.view="list" end
-function R.leave() if P.running and P.mode==6 then P.stop() end end
+function R.leave() P.stop() end
 function R.draw(ui,X0,Y,w,h)
  local wide=170
  local n=0
