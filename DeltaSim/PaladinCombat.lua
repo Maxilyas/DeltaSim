@@ -30,6 +30,8 @@ function D.fight(c,f,own,k)
  local sealCost={command=210*cost,righteous=200*cost}
  local groundCost,exorcismCost,hammerCost=565*conduit*cost,345*conduit*cost,425*conduit
  local strikeCost,judgeCost,shockCost=20*cost,91*cost,325*cost
+ local noGround,noHammer,swift=O.noConsecration,O.noHammer,T.swiftJudgement
+ local fullMana=p.mana
  f.castingRegen=.15*(T.reverence or 0)
 
  ------------------------------------------------------------------------------
@@ -224,7 +226,7 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  local function act(t)
   if t>=judgeReady then judgement(t) end
-  if T.swiftJudgement and swiftReady<=t and judgement(t,true) then swiftReady=t+60 end
+  if swift and swiftReady<=t and judgement(t,true) then swiftReady=t+60 end
   local swingDue=k.due("main")
   local need=sealUntil<=swingDue
   if useShock then
@@ -262,7 +264,7 @@ function D.fight(c,f,own,k)
    need=false
   end
   local mana=f.mana
-  local finish=t>=f.duration*.80 and t>=hammerReady and not O.noHammer
+  local finish=t>=f.duration*.80 and t>=hammerReady and not noHammer
   local wait=1.5
   -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
   -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
@@ -270,7 +272,7 @@ function D.fight(c,f,own,k)
   if t<gcd then
    wait=gcd-t
   elseif judgeReady>t and judgeReady<=window and sealUntil>judgeReady and mana>=judgeCost then idle=true
-  elseif useShock and not O.noConsecration and groundReady<=window and mana>=groundCost then
+  elseif useShock and not noGround and groundReady<=window and mana>=groundCost then
    if t>=groundReady then spend(groundCost);ground(t) else idle=true end
   -- Hammer of Wrath starts a global cooldown of 1 s (spell 24239).
   elseif finish and not useShock and spend(hammerCost) then hammer(t);wait=1
@@ -284,9 +286,9 @@ function D.fight(c,f,own,k)
    -- Cast.
   elseif useShock and shockReady<=window and shockReady>t and f.mana>=shockCost then idle=true
   elseif finish and spend(hammerCost) then hammer(t);wait=1
-  elseif not useShock and not O.noConsecration and groundReady<=window and mana>=.10*p.mana and mana>=groundCost then
+  elseif not useShock and not noGround and groundReady<=window and mana>=.10*fullMana and mana>=groundCost then
    if t>=groundReady then spend(groundCost);ground(t) else idle=true end
-  elseif exorcismReady<=t and f.mana>=.10*p.mana and spend(exorcismCost) then
+  elseif exorcismReady<=t and f.mana>=.10*fullMana and spend(exorcismCost) then
    exorcismHit(t,475+54*roll("Exorcism damage")+.429*f.sp) -- 475 to 529 at level 60
    exorcismReady=t+exorcismCD
   -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.

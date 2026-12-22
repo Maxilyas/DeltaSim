@@ -46,8 +46,10 @@ function E.NewFight(c)
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.
- local f={duration=0,mana=0,lastSpent=-10,ap=0,rap=0,sp=0,crit=0,speed=1,marked=0}
+ local f={duration=0,mana=0,ap=0,rap=0,sp=0,crit=0,speed=1,marked=0}
  local t=0
+ -- Regeneration: the last mana spent, the end of a channel, Resourcefulness, Rapid Recuperation's window.
+ local lastSpent,channelEnd,resourceUntil,recuperateFrom,recuperateUntil=-10,0,0,0,0
  local hitBuff,exp,phys,spellHit,arp=0,0,0,0,0
  -- `stats` changes with every buff: each attack keeps its table for one value of it.
  local stats,armor,armorUntil=0,1,-1
@@ -115,7 +117,7 @@ function E.NewFight(c)
   local mana=f.mana
   if mana<amount then return false end
   f.mana=mana-amount
-  if amount>0 then f.lastSpent=t;if own.onCast then own.onCast(amount) end end
+  if amount>0 then lastSpent=t;if own.onCast then own.onCast(amount) end end
   return true
  end
  local function buff(st,n)
@@ -300,7 +302,7 @@ function E.NewFight(c)
     end
    end
    if critical then
-    if resourceful and roll("resourcefulness")<resourceful then f.resource=t+30 end
+    if resourceful and roll("resourcefulness")<resourceful then resourceUntil=t+30 end
     if onCrit then onCrit(school,mode) end
    end
    return amount,critical
@@ -521,7 +523,12 @@ function E.NewFight(c)
  end
  local start=D.fight(c,f,own,{roll=roll,record=record,attack=attack,weapon=weapon,listener=listener,at=at,move=move,due=due,
   dot=dot,targets=targets,gain=gain,spend=spend,aura=aura,active=active,weaken=weaken,
-  now=function() return t end,bonuses=function() return hitBuff,exp end,
+  crowd=crowd,now=function() return t end,
+  channel=function(till) if till then channelEnd=till end return channelEnd end,
+  recuperate=function(from,till)
+   if recuperateUntil<=t then recuperateFrom=from end
+   recuperateUntil=till
+  end,bonuses=function() return hitBuff,exp end,
   -- Plays an appointment that falls at this very instant before it is replaced.
   finish=function(key)
    local i=slots[key]
@@ -555,11 +562,11 @@ function E.NewFight(c)
  -- The clock
  ------------------------------------------------------------------------------
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
- local yieldFrame=c.yieldFrame
+ local mp5,castingRegen,recuperation=p.mp5,f.castingRegen or 0,f.recuperation or 0
+ local yieldFrame,after,pausing=c.yieldFrame,own.after,p.target.pauseAt~=nil
  local function play()
   local last=f.duration+.000001
-  local steps,lastTick,limit=0,0,500+150*f.duration
-  local mp5=p.mp5
+  local steps,lastTick,most=0,0,500+150*f.duration
   while true do
    local when,i=last,nil
    for j=1,count do
@@ -570,37 +577,41 @@ function E.NewFight(c)
    -- Credit only full 100 ms ticks, splitting the five-second rule at its boundary.
    local tick=floor(when*10+1e-7)*.1
    if tick~=lastTick then
-    local from,elapsed=f.lastSpent+5,tick-lastTick
-    if lastTick>from then from=lastTick end
-    if f.channelEnd>from then from=f.channelEnd end
-    local regen=tick>from and tick-from or 0
-    local share=0
-    if regen<elapsed then
-     share=f.castingRegen+(f.resource>t and .5 or 0)
-     if f.recuperate>t and t>=f.recuperateFrom then share=share+f.recuperation end
+    local from,elapsed=lastSpent+5,tick-lastTick
+    if channelEnd>from then from=channelEnd end
+    local full=elapsed -- the seconds that count for Spirit
+    if from>lastTick then
+     full=tick>from and tick-from or 0
+     -- What casting lets through: talents, then the two windows.
+     local share=castingRegen
+     if resourceUntil>t then share=share+.5 end
+     if recuperateUntil>t and t>=recuperateFrom then share=share+recuperation end
      if share>1 then share=1 end
+     full=full+(elapsed-full)*share
     end
-    local mana=f.mana+(elapsed*mp5/5+(regen+(elapsed-regen)*share)*spirit)
+    local mana=f.mana+(elapsed*mp5/5+full*spirit)
     f.mana=mana<fullMana and mana or fullMana
     lastTick=tick
    end
    t=when;times[i]=huge
-   if direct[i] and t>=pauseAt and t<pauseEnd then times[i]=pauseEnd
+   if pausing and direct[i] and t>=pauseAt and t<pauseEnd then times[i]=pauseEnd
    else
     plays[i](when)
-    if f.pending then own.after() end
+    if after and f.pending then after() end
    end
    steps=steps+1
-   if steps%16==0 and yieldFrame then yieldFrame() end
-   if steps>limit then error("Boucle de combat interrompue") end
+   if steps%16==0 then
+    if yieldFrame then yieldFrame() end
+    if steps>most then error("Boucle de combat interrompue") end
+   end
   end
  end
  return function()
   R=c.rng
   local n=p.duration+(p.durationVariation>0 and (roll("duration")*2-1)*p.durationVariation or 0)
   t=0
-  f.duration,f.mana,f.lastSpent,f.ap,f.rap,f.sp,f.crit,f.speed,f.marked=n,p.mana,-10,p.ap,p.rap,p.sp,0,1,0
-  f.castingRegen,f.channelEnd,f.resource,f.recuperate,f.recuperateFrom,f.pending=f.castingRegen or 0,0,0,0,0,nil
+  f.duration,f.mana,f.ap,f.rap,f.sp,f.crit,f.speed,f.marked,f.pending=n,p.mana,p.ap,p.rap,p.sp,0,1,0,nil
+  lastSpent,channelEnd,resourceUntil,recuperateFrom,recuperateUntil=-10,0,0,0,0
   hitBuff,exp,phys,spellHit,arp=0,0,p.stats.phys or 0,0,0
   stats=stats+1;armorUntil=-1
   delivery,ascend,unstable,casting,juju=nil,nil,nil,nil,nil
