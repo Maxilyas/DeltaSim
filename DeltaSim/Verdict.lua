@@ -283,8 +283,8 @@ function V.origin(v,later)
   add("fights",v.samples or 0)
   local c=S.context.current()
   if c then add("context",S.context.label(c,true)) end
-  local buffs,drinks=S.context.helped()
-  add(buffs+drinks>0 and "with" or "without",buffs,drinks)
+  local buffs,drinks,group,bags=S.context.helped()
+  add(buffs+drinks>0 and "with" or "without",group,bags)
   if v.margin and v.margin>0 then
    local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
    add("margin",(digits:format(v.delta-v.margin):gsub("%.",",")),(digits:format(v.delta+v.margin):gsub("%.",",")))

@@ -400,8 +400,9 @@ set.SetWidth=old
 -- Notes: true for the fight and the preparation.
 local function note(key) S.context.write(DeltaSimDB,key);S.changed();return F.model().note end
 assert(note("raid")=="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter.")
-assert(note("solo")=="En solo, prends le chiffre comme un ordre d’idée : le calcul te place dans le dos d’un seul monstre immobile. Tes améliorations de groupe et les affaiblissements de raid comptent aussi.")
-S.sheet.buffs={};assert(note("solo"):find("immobile. Les affaiblissements de raid comptent aussi.",1,true))
+assert(note("solo")=="En solo, prends le chiffre comme un ordre d’idée : le calcul te place dans le dos d’un seul monstre immobile. Il compte aussi 9 améliorations de groupe et les affaiblissements de raid.",note("solo"))
+S.sheet.buffs={battleShout=true};assert(note("solo"):find("Il compte aussi 1 amélioration de groupe et les",1,true),note("solo"))
+S.sheet.buffs={};assert(note("solo"):find("immobile. Il compte aussi les affaiblissements de raid.",1,true))
 for _,k in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do DeltaSimDB.target[k]=nil end
 assert(note("solo"):find("monstre immobile.$"))
 -- The four rules lead to their rooms of the workshop.

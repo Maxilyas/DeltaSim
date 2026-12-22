@@ -57,8 +57,9 @@ local function words(line) return (line:gsub("|T.-|t ?",""):gsub("|cff%x%x%x%x%x
 local function pieces(text)
  local out,side={left={0,0},right={0,0}},"left"
  for w,crop,r,g,b in text:gmatch("|T[^:]+:%d+:(%d+):0:0:1024:1024:(%d+):%d+:%d+:%d+:(%d+):(%d+):(%d+)|t") do
-  if tonumber(crop)<100 then assert(side=="left","one mark");side="right"
-  elseif tonumber(crop)>=DeltaSimNative.gloss[1]*1024-1 then
+  local function on(name) local p=DeltaSimNative[name];return tonumber(crop)>=p[1]*1024-1 and tonumber(crop)<=p[2]*1024 end
+  if on("tick") then assert(side=="left","one mark");side="right"
+  elseif on("gloss") then
    local tint={tonumber(r),tonumber(g),tonumber(b)}
    local bright=math.max(unpack(tint))>=140
    out[side][bright and 1 or 2]=out[side][bright and 1 or 2]+w

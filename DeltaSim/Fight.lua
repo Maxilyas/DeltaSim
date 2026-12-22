@@ -219,7 +219,7 @@ local function note(c)
  end
  local text=T(far and "fight.noteSoloFar" or "fight.noteSolo")
  if not c.raidBuffs and not c.raidDebuffs then return text end
- return text.." "..T(not c.raidDebuffs and "fight.noteBuffs" or not c.raidBuffs and "fight.noteDebuffs" or "fight.noteBoth",(S.context.helped()))
+ return text.." "..T(not c.raidDebuffs and "fight.noteBuffs" or not c.raidBuffs and "fight.noteDebuffs" or "fight.noteBoth",(select(3,S.context.helped())))
 end
 local function describe(c,t,why)
  local span=c.variation and c.variation>0
