@@ -188,6 +188,17 @@ end
 -- behind. Barman Shanker's wound is half as deep, Toofbreaker hits twice as hard, Amalgamation Splitter three times, and four pieces
 -- of the Defias Leather open no wound at all (items_weapons.go, items_sets.go of sim/common/forever).
 local FACING = { [1300787] = 0.5, [1320269] = 2, [1308463] = 3, [1292029] = 0 }
+-- The effect as it is played on this target: itself, a copy with its share of the damage, or nothing. For every engine.
+function DeltaSimEngine.faced(def, target)
+	local share = target and target.front and FACING[def.spell]
+	if share == 0 then return end
+	if share then
+		def = DeltaSimProfiles.copy(def)
+		def.min, def.max = def.min and def.min * share, def.max and def.max * share
+		if def.dot then def.dot.tick = def.dot.tick * share end
+	end
+	return def
+end
 local function resolveItems(p, c)
 	c.procs, c.onUse, c.mods, c.effects = {}, {}, {}, {}
 	local I = DeltaSimItems
@@ -201,13 +212,8 @@ local function resolveItems(p, c)
 		if def.harmfulCast or def.hears=="spell" or def.hears=="rangedAuto" or def.kind=="mana" and not c.mana then return end
 		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target
 		if def.mob and (not p.target or p.target.mob~=def.mob) then return end
-		local share = p.target and p.target.front and FACING[def.spell]
-		if share == 0 then return end
-		if share then
-			def = DeltaSimProfiles.copy(def)
-			def.min, def.max = def.min and def.min * share, def.max and def.max * share
-			if def.dot then def.dot.tick = def.dot.tick * share end
-		end
+		def = DeltaSimEngine.faced(def, p.target)
+		if not def then return end
 		local ppm=def.ppm
 		if def.rateKey then
 			ppm=p.rates and p.rates[def.rateKey]

@@ -79,7 +79,7 @@ function read(commands,width,height)
  local t,hits={},{}
  for _,c in ipairs(commands) do
   assert(c.x>=0 and c.y>=0 and c.x+c.w<=width+.01 and c.y+c.h<=height+.01,c.k.." "..tostring(c.text))
-  if c.k=="label" then t[#t+1]=(c.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")) end
+  if c.k=="label" then t[#t+1]=(c.text:gsub("|cff%x%x%x%x%x%x",""):gsub("|r",""):gsub("\\194\\160"," ")) end
   if c.k=="hit" then
    for _,o in ipairs(hits) do assert(c.x>=o.x+o.w or o.x>=c.x+c.w or c.y>=o.y+o.h or o.y>=c.y+c.h,"overlapping clicks: "..tostring(c.tip).." / "..tostring(o.tip)) end
    hits[#hits+1]=c
@@ -368,7 +368,7 @@ def trinkets(seed):
 login();prices={}
 local S,Q=DeltaSim,DeltaSim.quests
 S.seed=seed*7919
-offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();rewardButtons();mockEvent("QUEST_COMPLETE")
 local first,longer,steps=nil,false,{}
 for i=1,200000 do
  local busy=advance()
@@ -385,7 +385,7 @@ for i=1,200000 do
 end
 assert(first and longer and steps[60] and steps[200],serialize(steps))
 local s=Q.state()
-assert(s.status=="best" and s.pick==3 and has("Meilleur choix") and has("Le choix se fait dans la fenêtre de quête."),texts())
+assert(s.status=="best" and s.pick==3 and has("Meilleur choix") and has("Clique sur une récompense pour la choisir."),texts())
 for _,e in ipairs(Q.entries) do
  local r=e.item.result
  local a,b=r.rows[1],r.rows[2]
@@ -423,7 +423,7 @@ local S,Q=DeltaSim,DeltaSim.quests
 S.newSeed();settle()
 local function opened()
  for draw=1,8 do
-  offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+  offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();rewardButtons();mockEvent("QUEST_COMPLETE")
   for i=1,60000 do
    local busy=advance()
    if Q.state().status~="waiting" then if Q.refining() then return end;if not busy then break end end

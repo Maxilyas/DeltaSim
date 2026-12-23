@@ -24,10 +24,11 @@ function E.Prepare(p)
    c.uses[#c.uses+1]={id=id,def=use,name=data.name or use.label or ("#"..use.spell)};c.effects[#c.effects+1]=use.label or data.name
    if use.custom=="guardian" then c.calls=true end
   end
-  for _,a in ipairs(data.procs or {}) do
-   local ppm=a.ppm or (a.rateKey and p.rates[a.rateKey]) or 0
-   local slow=a.stats and (a.stats.haste or 0)<0 -- on the target
-   if not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or played[a.kind]) then
+  for _,own in ipairs(data.procs or {}) do
+   local a=E.faced(own,p.target)
+   local ppm=a and (a.ppm or (a.rateKey and p.rates[a.rateKey])) or 0
+   local slow=a and a.stats and (a.stats.haste or 0)<0 -- on the target
+   if a and not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or played[a.kind]) then
     if a.hears=="spell" then c.spellProcs=true elseif a.kind=="whelp" then c.calls=true end
     local name=a.label or data.name or ("#"..a.spell)
     local hand=slot==18 and "bow" or slot==17 and "oh" or "mh"

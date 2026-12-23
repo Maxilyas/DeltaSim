@@ -5,6 +5,14 @@ for token in ("HUNTER","PALADIN"):
     vm.execute("""
 local M,I,db,E=DeltaSimProfiles,DeltaSimItems,DeltaSimCatalog,DeltaSimEngine
 local hunter=token=="HUNTER"
+-- Toofbreaker hits twice as hard a creature that faces him, whatever the class that holds it (items_weapons.go).
+if not hunter then
+ local function toof(front)
+  local p=M.build(M.preset(1,false,"Human"),{duration=20,durationVariation=0});p.target.front=front;p.equipment[16],p.equipment[17]=286430,nil
+  for _,q in ipairs(E.Prepare(p).procs) do if q.name=="Toofbreak" then return q.def.min,q.def.max end end
+ end
+ local a,b=toof();local c,d=toof(true);assert(a==42 and b==42 and c==84 and d==84 and toof()==42,tostring(c))
+end
 -- Gift of Arthas is a target bonus on direct physical hits. It follows
 -- attacker multipliers but still inherits armor and the outcome of the roll.
 -- One attack of ManaEngine.lua by itself, on a target whose armor leaves three quarters, with a class multiplier

@@ -1100,7 +1100,7 @@ local s=Q.state();assert(s.status=="none" and not s.sell and Q.entries[1].direct
 turnIn({{id=1935},{id=118}});s=Q.state();assert(s.sell and has("À vendre"),texts());leave()
 -- What is better for him needs no second word.
 worn[16],worn[17]=5201,nil;reread();S.frame:Hide()
-turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.entries[1].also and has("Le choix se fait dans la fenêtre de quête."),texts());leave()
+turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.entries[1].also and has("Clique sur une récompense pour la choisir."),texts());leave()
 -- The same on a roll, and nothing once he is a healer: that is what he plays.
 worn[16],worn[17]=6691,273027;reread();S.frame:Hide()
 local function roll(n,id) mockStart(n,mockItem(id),40);for i=1,400 do advance() end;local t=read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2]);mockEnd(n);S.loot.active=nil;return t end
@@ -1141,7 +1141,7 @@ R.choose("tank");assert(R.other(tank)~="hold")
         vm.execute('''
 start();dress(27);reread();turnIn({{id=4768},{id=2064},{id=720}})
 local n=0;for _,e in ipairs(S.quests.entries) do if e.asked then n=n+1;assert(S.roles.other(e.item)==nil) end;assert(not e.also) end
-assert(n>0 and not S.questError and has("Le choix se fait dans la fenêtre de quête."),n.." "..tostring(S.questError)..texts());leave()
+assert(n>0 and not S.questError and has("Clique sur une récompense pour la choisir."),n.." "..tostring(S.questError)..texts());leave()
 mockStart(1,mockItem(4768),40);for i=1,400 do advance() end
 assert(S.loot.active and not S.rollError and #read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2])>20)
 ''',name="other "+token)
