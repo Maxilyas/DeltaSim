@@ -175,6 +175,7 @@ local function effects(old,new)
  return T(x.effects and not x.stated and "effect.old" or "effect.mine",number(b))
 end
 function F.text(fact)
+ if fact.key=="fights" then return T("fact.fights",number(fact.delta,true),number(math.max(.1,fact.margin))) end
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
  if fact.key=="offHand" or fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" or fact.key=="bothHands" then return T("fact."..fact.key) end
  if fact.key=="mate" then return T("fact.mate",S.names.item(fact.id) or db.items[fact.id].name) end
@@ -191,6 +192,11 @@ function F.text(fact)
 end
 -- Short text and tone for a cell of the window. The tooltip keeps the full words.
 function F.cell(fact)
+ -- What the fights of this level say (Beta.lua): never a colour of its own, the answer has one.
+ if fact.key=="fights" then
+  local text=T("cell.fights",number(fact.delta,true))
+  return {text=text,brief=text,tip=F.text(fact),tone=math.abs(fact.delta)<=fact.margin and "neutral" or fact.delta>0 and "gain" or "loss"}
+ end
  local hand=fact.hand or ""
  local key="cell."..fact.key..hand
  local text
@@ -400,6 +406,7 @@ function F.row(base,before,item,slot,mate)
   end
   -- What rises weighed against what falls (Path.lua): a trade-off whose balance holds whatever the weights is no trade-off any
   -- more, and a gain that the speed of the weapon or an hour of practice can turn is one.
+  row.list.fights=S.beta.tell(base,trial,slot)
   row.tilt=S.path.tilt(row,item.id,base)
   if not row.swap and not row.hands then
    if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true

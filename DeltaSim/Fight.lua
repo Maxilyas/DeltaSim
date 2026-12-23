@@ -19,12 +19,13 @@ local function length(seconds)
  return m==0 and T("fight.seconds",s) or s==0 and T("fight.minutes",m) or T("fight.both",m,s)
 end
 local function who(c)
- if c.key=="solo" then return T("fight.monster") end
+ if c.key=="solo" or c.key=="beta" then return T("fight.monster") end
  if c.key~="custom" then return T("fight.boss",c.level) end
  local boss=c.targets==1 and c.boss and DeltaSimSources.bosses[c.boss]
  return boss and boss[1] or c.targets>1 and T("fight.many",c.targets,c.level) or T("fight.one",c.level)
 end
 local function keys(current)
+ if current=="beta" then return {"beta"} end
  local list={"solo","dungeon","raid"}
  if current=="custom" or DeltaSimDB.customContext then list[4]="custom" end
  return list
@@ -91,7 +92,7 @@ local lacking
 local function rest() awake,lacking=nil,nil;worker:SetScript("OnUpdate",nil) end
 function F.hungry() return opened and awake and lacking or false end
 local function ready()
- if S.ep or not S.engine or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
+ if S.ep or not S.engine or not S.live or not S.sheet or S.stale or not S.beta.plays() then return end
  local p=S.profile()
  return not p.error and p or nil
 end
@@ -322,7 +323,7 @@ end
 local function tile(key,c,current,r,why)
  local on=key==current
  local running=S.busy and not S.comparing and not S.weighing
- local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..(key=="custom" and "solo" or key),tint=key=="custom" and GREY or nil,
+ local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..((key=="custom" or key=="beta") and "solo" or key),tint=key=="custom" and GREY or nil,
   lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and key~="raid" and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
  if on and running and not r then t.busy,t.part=true,S.progress or 0

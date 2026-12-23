@@ -54,7 +54,7 @@ function W.own(p)
  if q.error or S.same(p,q) then return end
  return q
 end
-function W.ready() return S.live and S.live.level==60 and not S.ep and not S.profile().error end
+function W.ready() return S.live and S.beta.plays() and not S.ep and not S.profile().error end
 -- What was just said stays readable until the new total is there.
 function W.run()
  local said=S.message

@@ -18,7 +18,7 @@ local function allowed() return DeltaSimDB and DeltaSimDB.goalsAuto~=false end
 
 -- The profile of the worn equipment, with the talents of the character. Read again when something changed.
 local function current()
- if not S.engine or S.ep or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
+ if not S.engine or S.ep or not S.live or not S.sheet or S.stale or not S.beta.plays() then return end
  if version==S.version and present~=nil then return present or nil end
  local b=L.baseline()
  if not S.live.unreadable and next(S.live.talents) then b.talents=M.copy(S.live.talents) end
@@ -88,7 +88,7 @@ local function now()
  local value=recall() and kept.value
  if not value then return end
  local key=S.context.current().key
- return {dps=value.dps,margin=1.96*value.stdev/math.sqrt(value.n),n=value.n,rough=value.n<W.firm or nil,fight=S.text("context."..(key=="custom" and "own" or key))}
+ return {dps=value.dps,margin=1.96*value.stdev/math.sqrt(value.n),n=value.n,rough=value.n<W.firm or nil,fight=S.text("context."..(key=="custom" and "own" or key)),beta=key=="beta" or nil}
 end
 setmetatable(W,{__call=now})
 -- What is held for the worn equipment, for the changes that need no new piece (Tips.lua).
@@ -135,6 +135,7 @@ local function tick(_,dt)
   if target==0 then return end
   local job,upto
   if not target then
+   if S.live.level~=60 then rest();return end
    -- Then what the character could do with what it has, when nothing else is waiting.
    job,upto=S.tips.next(kept)
    if not job then rest();return end

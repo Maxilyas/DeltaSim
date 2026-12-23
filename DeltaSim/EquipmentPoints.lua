@@ -205,7 +205,7 @@ function M.build(b,_,fought)
  end
  if not fought then for id,n in pairs(p.sets) do for count,stats in pairs(db.setGives[id] or {}) do if n>=count then add(t,stats) end end end end
  if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error=T("error.offHand") end
- if b.level and b.level~=60 then p.error=T("error.level") end
+ if b.level and b.level~=60 and not b.at then p.error=T("error.level") end
  if class.roles then
   -- Printed armor is a number like the others for a tank.
   for _,slot in ipairs(M.slots) do t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[b.gear[slot]] or 0) end

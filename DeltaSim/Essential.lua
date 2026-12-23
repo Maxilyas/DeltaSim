@@ -177,6 +177,7 @@ local function present(row,required,reach)
   return
  end
  local lead=V.lead(row,true)
+ if lead and lead.key=="fights" then view.main=S.facts.cell(lead) end
  for _,fact in ipairs(row.facts) do
   local cell=S.facts.cell(fact)
   if fact==lead then view.main=cell end
@@ -350,7 +351,7 @@ local function contexts(v)
  -- Without a fight to choose, there is a role to choose.
  if not S.engine or S.ep and S.roles.now then v.contexts,v.roles=S.roles.options(),true;return end
  local c=X.current()
- if not c then return end
+ if not c or c.key=="beta" then return end
  -- With both, the role stands before the fights: a click leads to the others, in the settings.
  local role=S.roles.now
  if role then v.role={label=role.name,tip=role.name.."\n"..T("role.side."..role.side).."\n"..T("role.change"),run=function() E.settings=2;E.navigate(4) end} end
@@ -639,7 +640,7 @@ local function chart(v,env)
     L.pick=pick.item;pick.item.result=pick.item.result or pick.entry.plan;L.tryOn(pick.verdict.plan)
    else
     E.preview(pick.item,pick.verdict)
-    if not S.ep and S.live.level==60 and not S.profile().error then S.simulate(false,true,true) end
+    if not S.ep and S.beta.plays() and not S.profile().error then S.simulate(false,true,true) end
    end
   end} end
   if pick.place then v.second={label=T("action.map"),tip=T("action.mapTip"),run=function() E.pickPlace(pick.place.key) end}
@@ -794,7 +795,9 @@ pages[2]=function(v)
  if S.roles.now then S.roles.settings(list) end
  if S.ep and S.engine then list[#list+1]={kind="note",key="score"}
  elseif S.engine and v.contexts then list[#list+1]={kind="choice",key="context",options=v.contexts}
+ elseif S.beta.possible() then
  elseif S.engine then list[#list+1]={kind="note",key="low"} end
+ if S.beta.possible() then list[#list+1]={kind="switch",key="beta",on=S.beta.on(),run=function() S.beta.set(not S.beta.on()) end} end
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end

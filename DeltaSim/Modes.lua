@@ -86,6 +86,7 @@ function X.describe(saved,sheet,level)
 end
 function X.current()
  if S.ep or not DeltaSimDB or not DeltaSimDB.target then return nil end
+ if S.beta.on() then return S.beta.context() end
  return X.describe(DeltaSimDB,S.sheet,S.live and S.live.level)
 end
 local function length(c)
@@ -132,7 +133,7 @@ end
 local function blocked()
  if S.ep then return T("context.score") end
  local _,_,refusal=S.method()
- return refusal and T("context.blockedTip")
+ return (refusal or S.beta.on()) and T("context.blockedTip")
 end
 -- The player's own encounter is kept aside before a named fight replaces it.
 local function keep(saved)
@@ -258,6 +259,6 @@ function S.method()
  if not S.engine then return S.ep and "score" or "statistics",S.unit,not S.ep and {code="level",text=T("reason.level")} or nil end
  local method=S.ep and "score" or "simulation"
  local unit=S.ep and "EP" or "DPS"
- if level and level~=60 then return method,unit,{code="level",text=T("reason.level")} end
+ if level and level~=60 and not S.beta.on() then return method,unit,{code="level",text=T("reason.level")} end
  return method,unit
 end
