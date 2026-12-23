@@ -29,8 +29,6 @@ def join(kind,parts):
     flat=[]
     for p in parts:
         if p:flat+=p.parts if p.kind==kind else [p]
-    # What the list says about the front of the target never holds: the Rogue stands behind.
-    if kind=='or' and any(p.kind=='not' and p.parts[0].text=='false' for p in flat):return None
     if len(flat)==1:return flat[0]
     return Node(None,all(p.static for p in flat),kind,flat)
 
@@ -89,7 +87,7 @@ class Compiler:
             if k=='spellFullCooldown':return Node({1259812:'120'}[id],True,'number')
             # Ready means within the 0.4 s when a technique can be queued (apl_values_spell.go).
             if k=='spellIsReady':return join('and',[Node(f'known[{id}]',True),Node(f'({READY[id]}Ready-t <= .4)')])
-        return Node(dict(frontOfTarget='false',currentComboPoints='cp',currentEnergy='en',remainingTime='left',currentTime='t')[k],k=='frontOfTarget')
+        return Node(dict(frontOfTarget='c.front',currentComboPoints='cp',currentEnergy='en',remainingTime='left',currentTime='t')[k],k=='frontOfTarget')
     def static(self,n):
         """A static expression written out in full, for a local of the prepared rotation."""
         if n.kind=='var':return self.static(self.vars[n.text][1])

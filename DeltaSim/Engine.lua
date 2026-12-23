@@ -1,4 +1,4 @@
--- DeltaSim engine: an event-driven combat simulation of a dual-wield Rogue against one raid boss.
+-- DeltaSim engine: an event-driven combat simulation of a dual-wield Rogue, at any level, against one raid boss or one creature.
 -- Pure Lua 5.1 with no WoW API calls, so it runs in game and offline (tests/check.py).
 -- Mechanics follow WoWSims Forever (github.com/wowsims/forever, MIT): file references below point into
 -- that repository. Spell numbers come from Data.lua, item effects from Items.lua.
@@ -104,8 +104,8 @@ function E.reached(reach, enemies)
 	if reach.back then return reach.most end
 	return reach.most and reach.most < enemies and reach.most or enemies
 end
--- Oils, by consumable (consumables_imbues_auto_gen.go): an enchant of the weapon for a while. Their damage grows with
--- each level above the one that first allows them, 17 and 12 at level 60. Spell power adds nothing since 22 December 2026.
+-- Oils, by consumable (consumables_imbues_auto_gen.go): an enchant of the weapon for a while. Their damage grows up to
+-- levels 17 and 12, before anybody can use them (24 and 30). Spell power adds nothing since 22 December 2026.
 local OILS = {
 	[3824] = { spell = 350026, label = "Shadow Oil", hears = "weapon", kind = "damage", school = "Shadow", magic = true, canCrit = true,
 		chance = .15, icd = 10, min = 63.3, max = 71.3 },
@@ -122,12 +122,15 @@ local function val(name, e, r)
 	return l.e[e][r] or 0
 end
 
--- The highest rank of a ladder taught at or below `level`.
-local function highest(name, level)
+-- The last rank of a ladder that a character of this level has learned, 0 when there is none: that technique is not played.
+-- `unlearned` holds the ranks that he has not bought yet, by spell. The last ranks of Eviscerate and Backstab come from a book
+-- (book_ranks.go): nobody is supposed to have read it.
+local BOOK = { Eviscerate = 9, Backstab = 9 }
+local function learned(name, level, unlearned)
 	local l = D.ranks[name]
 	local best = 0
-	for i = 1, #l.ids do
-		if (l.lvl[i] or 0) <= level then best = i end
+	for i = 1, (BOOK[name] or #l.ids + 1) - 1 do
+		if (l.lvl[i] or 0) <= level and not (unlearned and unlearned[l.ids[i]]) then best = i end
 	end
 	return best
 end
@@ -150,6 +153,10 @@ local function attackTableHand(levelDiff, skillBonus)
 	h.glanceMin = clamp(1.3 - 0.05 * skillDiff, 0.01, 0.91)
 	h.glanceMax = clamp(1.2 - 0.03 * skillDiff, 0.2, 0.99)
 	if baseSkillDiff > 0 then h.critSupp = baseSkillDiff * 0.002 else h.critSupp = baseSkillDiff * 0.0004 end
+	-- From the front only: the target parries, and what it blocks lands whole but is no critical strike. A creature has no
+	-- block value (unit.go, BlockDamageReduction).
+	h.parry = 0.05 + baseSkillDiff * (baseSkillDiff > 10 and 0.006 or 0.001)
+	h.block = min(0.05, 0.05 + skillDiff * 0.001)
 	return h
 end
 
@@ -172,7 +179,7 @@ function E.SpecialMiss(p,hand)
  local w=p[hand]
  if not w then return end
  local hit=hand=="bow" and p.rangedHit or hand=="oh" and p.ohHit or p.hit
- return max(0,100*attackTableHand((p.target.level or 63)-60,w.skill or 0).miss-(hit or 0))
+ return max(0,100*attackTableHand((p.target.level or 63)-(p.level or 60),w.skill or 0).miss-(hit or 0))
 end
 
 -- Resolves the profile's equipment into c.procs (listeners on landed melee hits), c.onUse (stat cooldowns)
@@ -359,12 +366,12 @@ end
 -- Prepare: turn a character profile into the constants one iteration needs.
 -------------------------------------------------------------------------------
 -- profile = {
---   level, agility, ap, crit (melee crit % as the character sheet shows it), hit (total melee hit %),
+--   level, unlearned = { [spell id] = true }, agility, ap, crit (melee crit % as the character sheet shows it), hit (total melee hit %),
 --   spellHit, spellCrit, expertise, ohHit, ohExpertise, agiCrit, hasteMult, race,
---   mh = { min, max, speed, type, skill }, oh = { ... }   -- skill: weapon skill above 5 x level
+--   mh = { min, max, speed, type, skill }, oh = { ... }   -- skill: weapon skill above 5 x level, negative when points are missing
 --   talents = { LadderName = rank }, poisons = { mh = { kind = "IP"|"DP", rank }, oh = { ... } },
 --   equipment = { [inventory slot] = item id }, enchants = { mh = enchant id, oh = enchant id },
---   target = { level, armor, sunder, curseOfRecklessness, curseOfElements, giftOfArthas },
+--   target = { level, armor, front, sunder, curseOfRecklessness, curseOfElements, giftOfArthas },   -- front: he faces it
 --   duration, durationVariation, options = { useSnD, useVanishGarrote, eviscerateRank9 }
 -- }
 function E.Prepare(profile)
@@ -375,12 +382,14 @@ function E.Prepare(profile)
 	local m = E.mech
 	local c = { profile = p, encounter=p.target or {} }
 	local level = p.level or 60
+	local function rank(name) return learned(name, level, p.unlearned) end
+	c.level, c.rank = level, rank
 
-	c.ssRank = highest("SinisterStrike", level)
-	c.evisRank = (p.options and p.options.eviscerateRank9) and 9 or min(8, highest("Eviscerate", level))
-	c.shankRank = highest("Shank", level)
-	c.sndRank = highest("SliceAndDice", level)
-	c.garroteRank = highest("Garrote", level)
+	c.ssRank = rank("SinisterStrike")
+	c.evisRank = (p.options and p.options.eviscerateRank9) and 9 or rank("Eviscerate")
+	c.shankRank = rank("Shank")
+	c.sndRank = rank("SliceAndDice")
+	c.garroteRank = rank("Garrote")
 
 	-- Energy
 	c.maxEnergy = 100 + val("Vigor", 1, t("Vigor"))
@@ -388,9 +397,9 @@ function E.Prepare(profile)
 	c.poisedReduction = D.measured.poisedReduction - val("Composure", 1, t("Composure")) -- Composure states -5/-10
 
 	-- Costs and refunds
-	c.ssCost = D.ranks.SinisterStrike.cost[c.ssRank] + val("EfficientStrikes", 1, t("EfficientStrikes"))
+	c.ssCost = (D.ranks.SinisterStrike.cost[c.ssRank] or 0) + val("EfficientStrikes", 1, t("EfficientStrikes"))
 	c.ssRefund = D.ranks.SinisterStrike.refund[c.ssRank] and m.missRefund or 0
-	c.evisCost = D.ranks.Eviscerate.cost[c.evisRank] + (t("FlawlessExecution") > 0 and val("FlawlessExecution", 1, 1) or 0)
+	c.evisCost = (D.ranks.Eviscerate.cost[c.evisRank] or 0) + (t("FlawlessExecution") > 0 and val("FlawlessExecution", 1, 1) or 0)
 	c.evisRefund = D.ranks.Eviscerate.refund[c.evisRank] and m.missRefund or 0
 	c.sndCost = D.ranks.SliceAndDice.cost[c.sndRank]
 	c.shankCost = c.shankRank > 0 and D.ranks.Shank.cost[c.shankRank] or 999
@@ -424,7 +433,9 @@ function E.Prepare(profile)
 	-- Attack table, one per hand (target.go). levelDiff is capped at 3.
 	local tgt = p.target or {}
 	c.targetLevel = tgt.level or 63
-	local levelDiff = clamp(c.targetLevel - level, 0, 3)
+	-- Below level 60 a creature of a lower level is easier to hit, one tenth of a percent for each point of its skill
+	-- (combatLevelDiff). At level 60 the addon counts every enemy as one of his level at least.
+	local levelDiff = level < 60 and min(3, c.targetLevel - level) or clamp(c.targetLevel - level, 0, 3)
 	c.mhTable = attackTableHand(levelDiff, p.mh.skill or 0)
 	c.ohTable = c.dw and attackTableHand(levelDiff, p.oh.skill or 0) or c.mhTable
 	-- Hit and expertise per hand: the sheet can show the off hand apart.
@@ -446,7 +457,7 @@ function E.Prepare(profile)
 	end
 	c.mhCritBonus = weaponCrit(p.mh)
 	c.ohCritBonus = c.dw and weaponCrit(p.oh) or 0
-	c.spellMissBase = m.spellMissByLevelDiff[levelDiff]
+	c.spellMissBase = m.spellMissByLevelDiff[levelDiff] or max(0, 0.04 + 0.01 * levelDiff)
 	c.spellHit = (p.spellHit or 0) / 100
 	c.spellCrit = (p.spellCrit or 0) / 100
 
@@ -461,6 +472,7 @@ function E.Prepare(profile)
 	-- Target armor after debuffs (spell_resistances.go). Only the strongest debuff of each kind counts:
 	-- Sunder Armor or Expose Armor (-2250), Curse of Recklessness or Faerie Fire (-505).
 	c.targetArmor = tgt.armor or 3731
+	c.armorConstant = 400 + 85 * level -- the level of the attacker
 	c.armorReduction = tgt.armorReduction or 0
 	c.majorArmor = tgt.exposeArmor and 2250 or 0
 	c.minorArmor = (tgt.curseOfRecklessness or tgt.faerieFire) and 505 or 0
@@ -482,14 +494,15 @@ function E.Prepare(profile)
 	c.ruthICD = (D.ranks.Ruthlessness.icd or 0) / 1000
 	c.relentless = val("RelentlessStrikes", 1, t("RelentlessStrikes")) / 100
 	c.sndDurationMult = 1 + val("ImprovedSliceAndDice", 1, t("ImprovedSliceAndDice")) / 100
-	c.sndHaste = 1 + D.ranks.SliceAndDice.e[2][c.sndRank] / 100
-	c.sndBase = D.ranks.SliceAndDice.dur[c.sndRank] / 1000
+	c.sndHaste = 1 + (D.ranks.SliceAndDice.e[2][c.sndRank] or 0) / 100
+	c.sndBase = (D.ranks.SliceAndDice.dur[c.sndRank] or 0) / 1000
 	c.sealFate = val("SealFate", 1, t("SealFate")) / 100
 
 	-- Shank: half the off hand's damage, cannot miss, gives energy.
 	c.shankEnergy = c.shankRank > 0 and (D.ranks.Shank.e[2][c.shankRank] + val("FlashOfSteel", 1, t("FlashOfSteel"))) or 0
 	c.shankCD = c.shankRank > 0 and (D.ranks.Shank.cd[c.shankRank] + val("FlashOfSteel", 2, t("FlashOfSteel"))) / 1000 or 999
 	c.shankWeapon = c.shankRank > 0 and D.ranks.Shank.e[1][c.shankRank] / 100 or 0
+	c.shankKnown = c.shankRank > 0
 	if not c.dw then c.shankRank = 0 end
 
 	-- Cooldowns
@@ -516,24 +529,31 @@ function E.Prepare(profile)
 	-- be worth as much as the last one. Here each hand throws its own Instant Poison. Deadly Poison is one debuff for
 	-- both hands: two ranks do not stack, and the weaker one changes nothing beside the stronger.
 	local ip, dp = 0, 0
-	for hand, ps in pairs(p.poisons or {}) do
-		if ps and (hand == "mh" or c.dw) then
-			if ps.kind == "IP" then ip = max(ip, ps.rank) end
-			if ps.kind == "DP" then dp = max(dp, ps.rank) end
-		end
+	-- The rank on a hand. Below level 60, never one that he could not spread yet: the same sheet is read at several levels.
+	local function vial(hand)
+		local ps = p.poisons and p.poisons[hand]
+		if not ps or hand ~= "mh" and not c.dw then return end
+		local ladder = level < 60 and (ps.kind == "IP" and "InstantPoison" or ps.kind == "DP" and "DeadlyPoison")
+		local most = ladder and learned(ladder, level) or ps.rank
+		if most > 0 then return ps.kind, min(ps.rank, most) end
+	end
+	for _, hand in ipairs({ "mh", "oh" }) do
+		local kind, n = vial(hand)
+		if kind == "IP" then ip = max(ip, n) elseif kind == "DP" then dp = max(dp, n) end
 	end
 	for hand, key in pairs({ mh = "mhPoison", oh = "ohPoison" }) do
-		local ps = p.poisons and p.poisons[hand]
-		if ps and (hand == "mh" or c.dw) and not (ps.kind == "DP" and ps.rank < dp) then
-			c[key] = ps.kind
-			if ps.kind == "IP" then c[key .. "Base"] = D.ranks.InstantPoison.e[1][ps.rank] end
+		local kind, n = vial(hand)
+		if kind and not (kind == "DP" and n < dp) then
+			c[key] = kind
+			if kind == "IP" then c[key .. "Base"] = D.ranks.InstantPoison.e[1][n] end
 		end
 	end
 	c.ipRank, c.dpRank = ip, dp
 	-- Proc chance: (base + flat points) x (1 + percent) (spell_mod.go).
 	c.poisonFlat = val("ImprovedPoisons", 1, t("ImprovedPoisons")) / 100
 	if ip > 0 then
-		c.ipVar = D.ranks.InstantPoison.e[1].var
+		-- How far apart two hits of one rank are: the last rank's at level 60, each its own below (RogueRanks.lua).
+		c.ipVar = level < 60 and D.ranks.InstantPoison.spread[ip] or D.ranks.InstantPoison.e[1].var
 		c.ipChance = D.measured.instantPoisonChance + c.poisonFlat
 	end
 	if dp > 0 then
