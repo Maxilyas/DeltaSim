@@ -11,7 +11,8 @@ characters below level 60 and that a simulation could redo. Neither is loaded by
     options: --outfits N (4), --skip N (other outfits), --fights N (1000), --boss (a dungeon boss for a minute, from behind), --list, --plain (no piece with an
     effect: the fights only add what the addon says of it)
 
-reference.py asks WoWSims itself for the same fights below level 60."""
+The engine of the addon plays at any level since 23 December 2026: reference.py compares it with WoWSims there, and fight.lua only
+serves the questions above."""
 import argparse,json,math,re,sys,time
 from pathlib import Path
 here=Path(__file__).resolve().parent
@@ -104,9 +105,10 @@ def machine():
     from lupa.luajit21 import LuaRuntime
     vm=LuaRuntime(unpack_returned_tuples=True)
     vm.execute('function GetLocale() return "enUS" end')
-    for f in ('Language','Texts','TextsEN','Data','Items','Catalog','Sources','Areas','Presets','Gear','Armory','Character','Profiles','Rotation','Engine','Abilities','Extras'):
+    for f in ('Language','Texts','TextsEN','Data','Items','Catalog','Sources','Areas','Presets','Gear','RogueRanks','Armory','Character','Profiles','Rotation','Engine','Abilities','Extras'):
         vm.execute((root/'DeltaSim'/(f+'.lua')).read_text(encoding='utf8'),name=f)
     vm.execute('DeltaSimClasses=DeltaSimClasses or {active={key="ROGUE"},keys={"ROGUE"}}')
+    vm.execute((root/'DeltaSim/Growth.lua').read_text(encoding='utf8'),name='Growth')
     vm.execute((here/'fight.lua').read_text(encoding='utf8'),name='fight.lua')
     vm.execute(LUA,name='study')
     return vm
@@ -141,14 +143,9 @@ function both(level,diff,duration,talents,snd,back,arms,n)
  local armor,hit=ARMOR[level+diff],(T.Precision or 0)+1
  local x=F.run({level=level,targetLevel=level+diff,armor=armor,duration=duration,ap=ap,crit=base+agiCrit,agiCrit=agiCrit,spellCrit=base,hit=hit,spellHit=hit,expertise=1,haste=1.02,
   mh=mh,oh=oh,poison={mh=ip,oh=ip},talents=T,snd=snd,builder=back and "bs" or "ss"},n,1)
- -- The engine of level 60 needs two loans: the armor constant of the level, and the known rank of Backstab for its last one.
- local points=D.ranks.Backstab.e[1]
- local last,constant=points[8],E.mech.armorConstant
- points[8],E.mech.armorConstant=points[F.known("Backstab",level)],F.armorConstant(level)
  local y=E.Run({level=level,agility=agi,ap=ap,crit=base+agiCrit,agiCrit=agiCrit,spellCrit=base,hit=hit,spellHit=hit,expertise=1,hasteMult=1.02,race="Human",mh=mh,oh=oh,talents=T,
   poisons=ip>0 and {mh={kind="IP",rank=ip},oh=oh and {kind="IP",rank=ip} or nil} or {},equipment={},enchants={},target={level=level+diff,armor=armor},duration=duration,durationVariation=0,
   options={useSnD=snd,useVanishGarrote=false,backstab=back}},n,2)
- points[8],E.mech.armorConstant=last,constant
  return x.dps,x.sd,y.dps,y.stdev
 end
 -- The profile of an outfit at a level, from the one that the addon builds for level 60: only the bare character changes.

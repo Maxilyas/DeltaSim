@@ -42,6 +42,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `bar` | Avant le niveau 60, la barre : l’échange montré par un joueur le 23 décembre, ce qui doit être net, ce qui doit rester incertain, et un échantillon contre les combats du niveau 60 (`tools/tilt.py`) |
 | **Les calculs** | |
 | `engine --class ROGUE`, puis les huit autres et `SHAMAN.enhancement` | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
+| `low_rogue` | Le Voleur à tout niveau : 112 combats de WoWSims aux niveaux 1 à 59, le niveau 60 intact au dernier chiffre, aucune erreur avec n’importe quels talents et n’importe quelles armes |
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
@@ -68,6 +69,7 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 | `priest.py gaps` | Talents et choix de jeu du Prêtre, un par un. La suite `priest` le joue aussi |
 | `rogue_check.py --strict` | Chaque pièce, enchantement, huile et ensemble du Voleur, un par un, pour trois façons de jouer. `--only=hemo --id=17075,s184,e803,o3824` en choisit |
 | `class_check.py --strict` | Chaque pièce à effet du Chasseur et du Paladin, une par une. `--only=mm` choisit une façon de jouer, `--all` montre chaque ligne |
+| `../tools/below60/reference.py` | Le Voleur avant le niveau 60 : les 112 combats de `low_rogue_refs.json`, aussi longs que ceux de la référence. `30 40 --detail` montre ces niveaux technique par technique, `--make <dossier vide>` refait la copie de WoWSims et ses combats |
 | `any_check.py PALADIN 24` | Des personnages tirés au hasard : tenue, enchantements, groupe, consommables, race, niveau, adversaire. La référence les joue sur le moment. `--one=9` met un personnage source par source, `--only=race,level` ne tire que cela |
 | `cat_check.py --strict` | Le Druide Chat : ses statistiques au dernier chiffre, puis ses cas habituels, ses habitudes, ses talents et chaque pièce à effet. `--only=cat --case="page raid 180" --detail` montre un cas technique par technique, `--save 3000` écrit ses résultats |
 | `biomes.py 1000` | Trente combats dans et hors d’un lieu |
@@ -112,6 +114,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | Outil | Ce qu’il écrit |
 | --- | --- |
 | `tools/generate.py`, `tools/rotation.py` | `Catalog.lua`, `Presets.lua`, `Rotation.lua` |
+| `tools/rogue_ranks.py` | `RogueRanks.lua` : ce que les premiers rangs du Voleur ont de plus que `Data.lua`, qu’il vérifie en passant. `--check` ne fait que le dire |
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
