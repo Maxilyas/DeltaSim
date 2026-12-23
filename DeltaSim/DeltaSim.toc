@@ -17,6 +17,7 @@ Language.lua
 Texts.lua
 TextsEN.lua
 Data.lua
+RogueRanks.lua
 Items.lua
 Catalog.lua
 Sources.lua
