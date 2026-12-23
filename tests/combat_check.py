@@ -73,6 +73,6 @@ def compare(n=200,verbose=False):
 if __name__=="__main__":
     n=int(os.getenv("RS_SAMPLES",1000 if "--save" in sys.argv else 200))
     if "--casters" not in sys.argv:compare(n,os.getenv("RS_DETAILS"))
-    # One target, then the worth of each change of gear.
+    # One target, then the worth of each change of gear, of talents and of habits.
     if "--mana" not in sys.argv:
-        for kind in ("","gear"):casters.compare(kind,n,os.getenv("RS_ONLY"),"--save" in sys.argv)
+        for kind in ("","gear","ways"):casters.compare(kind,n,os.getenv("RS_ONLY"),"--save" in sys.argv)

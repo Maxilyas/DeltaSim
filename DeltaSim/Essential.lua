@@ -430,6 +430,12 @@ local function equipment(v)
   v.advice={slot=weak.slot,old={id=id,name=id and S.names.of(id),quality=(db.items[id] or {}).q},id=weak.row.item.id,name=localized(weak.row.item),quality=weak.row.item.info.q,
    amount=weak.delta and G.amount(weak) or nil,from=E.origin(weak.row.where[weak.place.key] or G.from(weak.row.item.id,false,true) or {9}),place=G.name(weak.place),
    open=function() E.pickSlot(slot,key) end}
+  -- Below level 60: what it changes, in the words of the page of its slot.
+  local value=weak.row.values[slot]
+  if value and value.facts then
+   v.advice.verdict=V.of(weak.row.item,{facts={level=S.live.level,rows={value.facts}}}).rows[1]
+   present(v.advice.verdict,S.facts.required(weak.row.item))
+  end
   E.paired(v.advice,weak.mate)
   v.action={label=T("action.advice"),tip=T("action.adviceTip"),run=v.advice.open}
  end
@@ -527,23 +533,34 @@ local function chart(v,env)
  local function worth(o) return o.value.delta or o.value.gap or 0 end
  table.sort(future,function(a,b) if worth(a)~=worth(b) then return worth(a)>worth(b) end return a.key<b.key end)
  local kept=math.min(2,#future)
+ -- Of the weapons whose type has to be learned first, the best one, beside those that he can hold today.
+ local lesson,ready=nil,{}
+ for _,o in ipairs(c.options) do
+  if not o.verdict.errand then ready[#ready+1]=o
+  elseif not lesson or o.key==E.choice or lesson.key~=E.choice and (worth(o)>worth(lesson) or worth(o)==worth(lesson) and o.key<lesson.key) then lesson=o end
+ end
+ local seen=#c.options
+ c.options=ready
+ local room=7-kept-(lesson and 1 or 0)
  for j=3,#future do if future[j].key==E.choice then future[2]=future[j] end end
  c.hidden=#future-kept
- if #c.options>7-kept then
+ if #c.options>room then
   local top,rest={},{}
   table.sort(c.options,function(a,b) if worth(a)~=worth(b) then return worth(a)>worth(b) end return a.key<b.key end)
   local seats={[0]=2,2,3,2}
   for tier=0,3 do
    for _,o in ipairs(c.options) do
     if o.tier==tier then
-     if o.key==E.choice or seats[tier]>0 and #top<7-kept then seats[tier]=seats[tier]-1;top[#top+1]=o else rest[#rest+1]=o end
+     if o.key==E.choice or seats[tier]>0 and #top<room then seats[tier]=seats[tier]-1;top[#top+1]=o else rest[#rest+1]=o end
     end
    end
   end
   table.sort(rest,function(a,b) if worth(a)~=worth(b) then return worth(a)>worth(b) end return a.key<b.key end)
-  for _,o in ipairs(rest) do if #top<7-kept then top[#top+1]=o end end
-  c.hidden=c.hidden+#c.options-#top;c.options=top
+  for _,o in ipairs(rest) do if #top<room then top[#top+1]=o end end
+  c.options=top
  end
+ c.options[#c.options+1]=lesson
+ c.hidden=c.hidden+seen-#c.options
  table.sort(c.options,function(a,b)
   local x,y=a.place and a.place.effort or 0,b.place and b.place.effort or 0
   if x~=y then return x<y end
@@ -555,7 +572,7 @@ local function chart(v,env)
  -- nor a weapon that changes the techniques of a Rogue.
  local function pays(o)
   local r=o.verdict
-  return not o.later and not o.luck and not r.swap and (not (o.entry and r.facts) or r.direction=="gain" or S.path.useful({list=r.facts,direction=r.direction,open=r.open,once=r.learn},slot))
+  return not o.later and not o.luck and not r.swap and not r.errand and (not (o.entry and r.facts) or r.direction=="gain" or S.path.useful({list=r.facts,direction=r.direction,open=r.open,once=r.learn},slot))
  end
  local best
  for _,o in ipairs(c.options) do

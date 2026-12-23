@@ -103,8 +103,8 @@ local function factual(item,plan,required)
    -- word for the column of the chart, this weapon has something that its numbers do not say: first of all, for a Rogue, that
    -- it is a dagger or that it is not.
    local worth=not row.swap and S.facts.effect(item.id)
-   v.told=row.told or row.beyond
-   v.trait=row.swap and T("cell.swap."..row.swap) or worth and T("cell.effectOf",S.facts.number(worth)) or item.info.low and S.roles.silent and S.roles.silent(item.id) and T("cell.effect") or nil
+   v.told,v.craft=row.told or row.beyond,row.craft
+   v.trait=row.swap and T("cell.swap."..row.swap) or worth and T("cell.effectOf",S.facts.number(worth)) or item.info.low and S.roles.silent and S.roles.silent(item.id) and T("cell.effect") or row.craft and T("cell.craft") or nil
    v.traitBrief=worth and T("brief.effectOf",S.facts.number(worth)) or nil
    v.enchant,v.enchantId,v.lost,v.sets,v.mobs=clean(row.enchantName),row.ench,clean(row.enchantLost),row.setChanges,row.mobNotes
    if locked then
@@ -113,7 +113,7 @@ local function factual(item,plan,required)
     add(v.reasons,row.untrained)
    elseif row.untrained then
     v.status,v.cause="unusable","untrained"
-    v.learn=row.once
+    v.learn,v.errand=row.once,row.errand
     if row.once and row.beyond then add(v.warnings,row.beyond) end
     add(v.reasons,row.untrained)
    else
@@ -121,6 +121,7 @@ local function factual(item,plan,required)
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
     if row.techniques then add(v.warnings,row.techniques) end
     if row.beyond then v.least=row.least end
+    if v.craft then add(v.warnings,v.craft) end
     if v.told then add(v.warnings,v.told) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
     add(v.warnings,T("fact.limit"))

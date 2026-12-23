@@ -9,8 +9,8 @@ import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 import ui
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR")
-ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","WarriorRotation","WarriorCombat")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK")
+ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat")
 PRINTS=Path("tests/engine_prints.json")
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
 
@@ -254,9 +254,9 @@ def coverage(vm,token):
     print(f"{token} {len(seen)} streams read, each by one place of the code")
     # The same effect reads the same stream whatever else is worn, in another slot or another position of the lists.
     vm.execute("""
-    local C=engineCases
+    local C,X=engineCases,DeltaSimCasters
     local worn,other=C.sheet(true,1),C.sheet(true,1)
-    local id=token=="ROGUE" and 11815 or token=="MAGE" and 22268 or 21180
+    local id=token=="ROGUE" and 11815 or X and 22268 or 21180
     M.equip(worn,13,id);M.equip(worn,14,nil)
     M.equip(other,13,nil);M.equip(other,14,id)
     other.gear[11],other.gear[12]=other.gear[12],other.gear[11]
@@ -294,7 +294,9 @@ def since(vm,token,commit):
         print("  ",k," ".join(worn) or "nothing whose data changed")
     print(token,len(moved),"unusual fights of 300 changed since",commit+",",alone,"without an effect whose data changed;",len(changed),"effects changed")
 CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precision"),(3,"Beasts"),(7,"Melee"),(9,"Weave")],PALADIN=[(1,"Retribution"),(3,"Holy Shock")],WARRIOR=[(3,"Fury"),(5,"Fury, two hands"),(1,"Arms")],
- MAGE=[(1,"Arcane"),(3,"Arcane and Fire"),(5,"Fire"),(7,"Frostfire"),(9,"Frost")])
+ MAGE=[(1,"Arcane"),(3,"Arcane and Fire"),(5,"Fire"),(7,"Frostfire"),(9,"Frost")],PRIEST=[(1,"Shadow")],
+ SHAMAN=[(1,"Elemental"),(3,"Shamanistic Focus")],DRUID=[(1,"Balance")],
+ WARLOCK=[(1,"Wrack"),(3,"Shadow and Ruin"),(5,"Demonology, Fire"),(7,"Demonology, Shadow"),(9,"Destruction")])
 def speed(vm,token):
     unit=vm.globals().yardstick()
     for index,label in CASES[token]:

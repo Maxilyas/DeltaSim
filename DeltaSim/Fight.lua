@@ -41,7 +41,7 @@ local taken,heard
 local function matches(q,p) return q.n==DeltaSimDB.iterations and q.seed==S.seed and S.same(q.profile,p) end
 local function find(list,p) for _,q in ipairs(list) do if matches(q,p) then return q end end end
 local function remember(p,r)
- table.insert(known,1,{profile=p,n=r.iterations,seed=S.seed,dps=r.dps,stdev=r.stdev,abilities=r.abilities})
+ table.insert(known,1,{profile=p,n=r.iterations,seed=S.seed,dps=r.dps,stdev=r.stdev,abilities=r.abilities,dry=r.dry})
  known[9]=nil
 end
 local function hold(p,make)
@@ -57,7 +57,7 @@ end
 local function rough(p)
  local q=hold(p)
  local r=q and q.result
- return r and {dps=r.dps,stdev=r.stdev,n=r.iterations,iterations=r.iterations,abilities=r.abilities,preview=true} or nil
+ return r and {dps=r.dps,stdev=r.stdev,n=r.iterations,iterations=r.iterations,abilities=r.abilities,dry=r.dry,preview=true} or nil
 end
 -- The number of the chosen fight stays on its tile once another one is chosen.
 local function harvest()
@@ -260,7 +260,7 @@ local function lines(list,total)
  for _,b in ipairs(out) do b.text=b.shown==0 and "< 1" or whole(b.shown) end
  return out
 end
-local swings={["Main Hand"]=true,["Off Hand"]=true,["Pet Attack"]=true,Hawk=true}
+local swings={["Main Hand"]=true,["Off Hand"]=true,["Pet Attack"]=true,["Demon Attack"]=true,Hawk=true}
 local function sources(r)
  local ask=S.damageIcons(S.sheet)
  local list,sum={},0
@@ -294,7 +294,9 @@ local function note(c)
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  if c.key~="solo" then
   local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or "fight.note")
-  return c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
+  text=c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
+  -- What a class pays beside its mana, that no fight counts.
+  return S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
  end
  local text=T(far and "fight.noteSoloFar" or "fight.noteSolo")
  if not c.raidBuffs and not c.raidDebuffs then return text end
@@ -397,6 +399,8 @@ local function simulated(m,p)
  if not r or r.preview then r=find(known,p) or r end
  tiles(m,current,r)
  m.from,m.note=T("fight.from"),note(current)
+ -- When the mana is nearly gone: from there on, the fight lives on what comes back.
+ if r and r.dry then m.note=m.note.." "..T("fight.dry",length(floor(r.dry+.5))) end
  if r then m.total,m.rough,m.bars=r.dps,r.preview,sources(r)
  elseif S.busy and not S.comparing then m.empty={text=S.weighing and T("fight.coming") or T("fight.running",DeltaSimDB.iterations),label=T("home.stop"),run=stop,busy=true}
  else m.empty={text=T("fight.none"),label=T("fight.run"),run=function() if S.busy then S.stop() end;S.simulate(false,true,true) end} end

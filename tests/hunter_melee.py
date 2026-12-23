@@ -16,6 +16,8 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
 4. The sortie for Serpent Sting is read at every look while Strider Kick's run speed lasts, so a sting that
    runs out during those 3 s is renewed (trace at two targets: kick at 14.99 s, sting at 16.76 s). Three
    stings a fight at two targets, two at one.
+5. Every extra attack rolls Quick Strikes, the strike of Windfury Totem too (hunter/aspects.go, EV-0136): without it the
+   usual fight is 0.6 % short.
 """
 import json,statistics,sys
 from pathlib import Path
@@ -129,7 +131,7 @@ def main():
             volley=r.abilities["Volley"].dps
             wanted=x["Actions"]["1279715"][1]
             assert abs(volley/wanted-1)<.12,("Volley DPS against the reference",targets,volley,wanted)
-    assert all(abs(e)<2 for e in errors.values()),errors
+    assert all(abs(e)<2 for e in errors.values()) and abs(errors[1])<.6,errors
     print("second Volley in %.0f %% of fights at eight targets, %.2f s between the first Auto Shots of the walk in"%(100*share,statistics.median(gaps)))
     print("Serpent Stings a fight: %.2f at two targets, %.2f at one"%(stings,single))
     print("gap to WoWSims at 400 fights: "+", ".join("x%d %+.2f %%"%(k,v) for k,v in errors.items()))

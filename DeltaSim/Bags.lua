@@ -94,7 +94,8 @@ function B.set(on)
  if not on then clear() end
  B.refresh()
 end
--- Opening a bag or turning a page of the bank hands the same buttons out to other slots.
+-- Opening a bag or turning a page of the bank hands the same buttons out to other slots. From the client 1.60.2 on, the bank
+-- lays them on a grid that no longer asks its panel: the last thing it does for a page is to draw the ends of the bags.
 if type(hooksecurefunc)=="function" then
  if type(ContainerFrame_GenerateFrame)=="function" then
   pcall(hooksecurefunc,"ContainerFrame_GenerateFrame",function(f) draw({f}) end)
@@ -102,6 +103,10 @@ if type(hooksecurefunc)=="function" then
  local panel=type(BankFrame)=="table" and BankFrame.BankPanel
  if panel and type(panel.GenerateItemSlotsForSelectedTab)=="function" then
   pcall(hooksecurefunc,panel,"GenerateItemSlotsForSelectedTab",function(f) draw({f}) end)
+ end
+ local grid=panel and panel.PaginatedContainerGrid
+ if type(grid)=="table" and type(grid.LayoutBagEndDividers)=="function" then
+  pcall(hooksecurefunc,grid,"LayoutBagEndDividers",function() draw({panel}) end)
  end
 end
 -- In a fight nothing is read, and a bag can be opened again: no sign is better than one on the wrong slot.

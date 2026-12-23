@@ -59,6 +59,8 @@ local function add(terms,s,times)
  s.use,s.count=max(s.use,abs(times)),s.count+1
 end
 local function shift(k,d) return function(p) p[k]=p[k]+d end end
+-- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer (CasterEngine.lua).
+local function serves(points) return points/(points+499)>=.01 and points or 0 end
 -- Pieces that a class reads by their number (PaladinCombat.lua, WarriorCombat.lua), then the effects of its engine.
 local LIBRAM=23203
 local function effectOf(p,slot)
@@ -67,7 +69,7 @@ local function effectOf(p,slot)
  if S.engine=="caster" then
   local X,class=DeltaSimCasters,S.class.key
   local use,other=X.uses[id],I.items[id] and I.items[id].onUse
-  return (X.procs[id] or X.low[id] or use and (not use.only or use.only==class) or not use and other and other.observed and p.rates["summon"..other.observed]) and id or nil
+  return (X.procs[id] or X.low[id] or X.read[id] or use and (not use.only or use.only==class) or not use and other and other.observed and p.rates["summon"..other.observed]) and id or nil
  end
  local less=S.engine=="rage" and (slot==2 or slot==10) and S.class.hamstring and S.class.hamstring[id]
  return (M.itemEffect(id,p.target)~=nil or S.engine=="mana" and slot==18 and id==LIBRAM or less) and id or nil
@@ -79,6 +81,8 @@ local function bonuses(p,id,n)
  if S.engine=="caster" then
   local steps={}
   for k in pairs(DeltaSimCasters.bonuses[id] or {}) do if n>=k then steps[#steps+1]=k end end
+  local mine=DeltaSimCasters.class and DeltaSimCasters.class.steps
+  for k in pairs(mine and mine[id] or {}) do if n>=k then steps[#steps+1]=k end end
   table.sort(steps);return table.concat(steps,",")
  end
  local set=I.sets[id] and M.setEffect(id,p.target)
@@ -87,7 +91,9 @@ local function bonuses(p,id,n)
  return list
 end
 -- Sets whose bonuses are written in the class files, by number of pieces.
-local written={[2101]={3,5},[2106]={5},[1673]={4},[188]={5},[2098]={5},[526]={2}}
+local written={[2101]={3,5},[2106]={5},[1673]={4},[188]={5},[2098]={5},[526]={2},[501]={3},[502]={3},[527]={2,4},[2111]={5},
+ -- those of the Warlock (WarlockCombat.lua)
+ [345]={4},[346]={4},[391]={3},[392]={3},[541]={4},[547]={4},[481]={3,5},[499]={3,5},[500]={3},[529]={4},[2100]={5}}
 local function crossed(id,a,b)
  for _,k in ipairs(written[id] or {}) do if (a>=k)~=(b>=k) then return true end end
  return false
@@ -124,6 +130,7 @@ function Q.read(m,p)
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
    add(terms,step(m,k.."+",function(q) q[k],q.power[k]=q[k]+60,(q.power[k] or 0)+60 end),(v-old)/60)
+  elseif k=="pierce" and S.engine=="caster" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
    local by=v>old and sided[k] or -sided[k]
@@ -133,8 +140,13 @@ function Q.read(m,p)
    local d=(v-old)*by
    local sign=by>0 and "+" or "-"
    local near=step(m,k..sign.."1",shift(k,by))
+   near.rare=S.engine=="caster"
    if d<=1 then add(terms,near,d)
-   else add(terms,near,1.5-d/2);add(terms,step(m,k..sign,shift(k,3*by)),(d-1)/2) end
+   else
+    local far=step(m,k..sign,shift(k,3*by))
+    far.rare=near.rare
+    add(terms,near,1.5-d/2);add(terms,far,(d-1)/2)
+   end
   elseif rates[k] and old then add(terms,step(m,k.."+",function(q) q[k]=q[k]*1.04 end),(v/old-1)/.04)
   elseif type(v)=="table" then if not same(old,v) and not (held and k=="options") then dark(k) end
   elseif type(old)=="table" then dark(k)
@@ -221,8 +233,9 @@ end
 -- ---- the measure
 -- The same length of fighting for every step, whatever the length of a fight.
 function Q.first() return max(6,min(24,math.floor(1080/max(10,DeltaSimDB.duration)+.5))) end
--- An effect more leaves the rest of the fight as it was: a third is enough to see it.
-local function least(s,first) return s.light and math.ceil(first/3) or first end
+-- An effect more leaves the rest of the fight as it was: a third is enough to see it. One spell in a hundred that lands
+-- or not shows up a dozen times in the usual number of fights: it takes three times as many (rare).
+local function least(s,first) return s.light and math.ceil(first/3) or s.rare and 3*first or first end
 -- What the present profile does, from the fights of the steps.
 function Q.dps(m)
  if m.dps then return m.dps end
@@ -260,13 +273,13 @@ function Q.next(m,first,cost,enough,only)
   if s.use>0 and (only and only[s] or not only and not s.idle) then
    local worth
    if s.n<least(s,first) then worth=(s.light and 1e9 or 2e9)+s.count
-   elseif s.n<cost and not s.light then worth=sqrt(s.var)*min(s.use,1.5) end
+   elseif s.n<(s.rare and 3*cost or cost) and not s.light then worth=sqrt(s.var)*min(s.use,1.5) end
    if worth and (not best or worth>best or worth==best and s.name<pick.name) then pick,best=s,worth end
   end
  end
  if not pick or best<1e9 and best<(enough or 1) then return end
  local n=least(pick,first)
- return pick,pick.n<n and n or min(cost,pick.n*2)
+ return pick,pick.n<n and n or min(pick.rare and 3*cost or cost,pick.n*2)
 end
 -- The sum: {guess,delta,margin}. The margin has what the steps leave open, and what a sum leaves out: nearly nothing
 -- for statistics, a share of the damage for a weapon that changes the rhythm of the fight: the few blows of a

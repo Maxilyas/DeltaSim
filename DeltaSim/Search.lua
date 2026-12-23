@@ -458,9 +458,10 @@ local function talents(job,only)
  -- Then the whole trees, from there and from the known builds, the best one first: a search that goes up from one side
  -- only can stop on a hill.
  local ends,starts={explore(job,near,sure,n,true)},{};step()
- -- Two specialisations of a caster have no spell in common, so no luck in common either: they ask for more fights.
+ -- Two specialisations of a caster have no spell in common, so no luck in common either: they ask for more fights. A
+ -- Hunter who shoots and one who strikes are as far apart.
  local first,last_look=n,6*n
- if S.mana and S.mana.caster then first,last_look=8*n,24*n end
+ if S.mana and (S.mana.caster or S.mana.hunter) then first,last_look=8*n,24*n end
  for _,b in ipairs(job.known) do
   if not S.same(b.talents,base.talents) then
    local z,v=played(job,try(b.talents,own.options),first,true)
@@ -526,32 +527,37 @@ local function habits(job)
   return try(z.talents,z.options)
  end
  local function order(a,b) if a.v~=b.v then return a.v>b.v end return a.q.key<b.q.key end
- local function judge(q,list)
-  local tries={}
-  for j,one in ipairs(list) do tries[j]=one.q end
-  fight(job,tries,n)
-  for j=#list,1,-1 do if list[j].q.error then table.remove(list,j) else list[j].v=gain(q,list[j].q,n) end end
+ local function judge(q,list,look)
+  local tries={q}
+  for j,one in ipairs(list) do tries[j+1]=one.q end
+  fight(job,tries,look)
+  for j=#list,1,-1 do if list[j].q.error then table.remove(list,j) else list[j].v,list[j].m=gain(q,list[j].q,look) end end
   table.sort(list,order)
  end
  local function tune(q)
-  for _=1,6 do
+  local look=n
+  for _=1,8 do
    local list={}
    for _,one in ipairs(choices) do if not has(q,one) then list[#list+1]={q=put(q,one),one=one} end end
-   judge(q,list)
+   judge(q,list,look)
    local pairs2={}
-   for j=1,min(7,#list) do for k=j+1,min(7,#list) do
-    if list[j].one.option~=list[k].one.option then pairs2[#pairs2+1]={q=put(list[j].q,list[k].one)} end
-   end end
-   judge(q,pairs2)
+   if look==n then
+    for j=1,min(7,#list) do for k=j+1,min(7,#list) do
+     if list[j].one.option~=list[k].one.option then pairs2[#pairs2+1]={q=put(list[j].q,list[k].one)} end
+    end end
+    judge(q,pairs2,look)
+   end
    for _,one in ipairs(pairs2) do list[#list+1]=one end
    table.sort(list,order)
-   local best,top,tries
-   tries={q};for j=1,min(3,#list) do if list[j].v>0 then tries[#tries+1]=list[j].q end end
-   if #tries==1 then break end
-   fight(job,tries,4*n)
-   for j=2,#tries do local d,m=gain(q,tries[j],4*n);if d>.3*m and (not top or d>top) then best,top=tries[j],d end end
-   if not best then break end
-   q=best;publish(job,q)
+   local tries,best,top={q}
+   for _,one in ipairs(list) do if #tries<=(look==n and 3 or 6) and one.v+(look==n and 0 or one.m)>0 then tries[#tries+1]=one.q end end
+   fight(job,tries,4*look)
+   for j=2,#tries do local d,m=gain(q,tries[j],4*look);if d>.3*m and (not top or d>top) then best,top=tries[j],d end end
+   if best then q=best;publish(job,q)
+   -- A habit worth less than a hundredth hides in the luck of a first look. Each one alone, with four times the fights,
+   -- then sixteen times for those that may still be worth something.
+   elseif look==n then look=4*n
+   else break end
   end
   return q
  end

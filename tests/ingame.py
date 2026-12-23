@@ -1,7 +1,8 @@
 """What the player sees outside the windows of DeltaSim: signs on the bags, the followed goal, tooltips.
 
 The bag and bank frames repeat what Bags.lua reads in the interface source of the client 1.60.1:
-Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua, Mainline/BankFrameTemplates.lua and Camelot/BankFrame.xml.
+Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua, Mainline/BankFrameTemplates.lua and Camelot/BankFrame.xml. The bank of
+the client 1.60.2 (Camelot/BankPanel.lua, Blizzard_PaginatedContainerGrid/Grid.lua) is played too.
 Add --zip <archive> to test a release. Pictures go to apercus/ingame-*.png."""
 import sys
 from lupa.lua51 import LuaRuntime
@@ -102,7 +103,7 @@ local PAGE=4
 local Panel={currentPage=1}
 function Panel:GetSelectedTabID() return 6 end
 function Panel:EnumerateValidItems() return self.itemButtonPool:EnumerateActive() end
-Panel.GenerateItemSlotsForSelectedTab=client(function(self)
+local lay=client(function(self)
  self.itemButtonPool:ReleaseAll()
  local n=0
  for tab=6,7 do for slot=1,C_Container.GetContainerNumSlots(tab) do
@@ -112,9 +113,20 @@ Panel.GenerateItemSlotsForSelectedTab=client(function(self)
   end
  end end
 end)
+-- 1.60.2: the panel has no such function any more. Its grid hands the buttons out by itself, then draws the ends of the bags.
+local Grid={}
+function Grid:LayoutBagEndDividers() end
+if not nextBank then Panel.GenerateItemSlotsForSelectedTab=lay end
 BankFrame=frame(nil)
-client(function() local p=frame(BankFrame,Panel);BankFrame.BankPanel=p;p.itemButtonPool=pool(p,BankSlot);p.shown=true end)()
-bankPage=client(function(n) BankFrame:Show();BankFrame.BankPanel.currentPage=n;BankFrame.BankPanel:GenerateItemSlotsForSelectedTab() end)
+client(function()
+ local p=frame(BankFrame,Panel);BankFrame.BankPanel=p;p.itemButtonPool=pool(p,BankSlot);p.shown=true
+ if nextBank then p.PaginatedContainerGrid=frame(p,Grid) end
+end)()
+bankPage=client(function(n)
+ local p=BankFrame.BankPanel
+ BankFrame:Show();p.currentPage=n
+ if nextBank then lay(p);p.PaginatedContainerGrid:LayoutBagEndDividers() else p:GenerateItemSlotsForSelectedTab() end
+end)
 closeBank=client(function() BankFrame:Hide() end)
 -- The sign on each slot on screen: its name in the atlas, or "-".
 function signs()
@@ -246,8 +258,8 @@ S.changed("x");for i=1,3 do advance() end;assert(not lit(),row(0))
 """)
     print("Bag signs at level 60: they follow the answers, moves, new gear, combined bags, fights and the switch, no fight simulated for them OK")
 
-def bank():
-    vm=session()
+def bank(coming=False):
+    vm=session(client=("nextBank=true;" if coming else "")+CLIENT)
     vm.execute(LOGIN+AGREE+"""
 mockBags[6]={mockItem(17068),mockItem(8250),mockItem(19120)};mockBags[7]={mockItem(9492),mockItem(12590),mockItem(17068)}
 mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
@@ -261,7 +273,7 @@ bankPage(1);assert(agree()==11 and signs()["6/1"]=="up" and engineCalls==calls)
 S.bags.set(false);assert(not lit());S.bags.set(true);advance();assert(agree()==11)
 closeBank();mockEvent("BANKFRAME_CLOSED");mockDrain(60000);assert(agree()==7 and not S.bags.lastError)
 """)
-    print("Bank signs: every page, together with the bags, gone when it closes OK")
+    print("Bank signs%s: every page, together with the bags, gone when it closes OK"%(", client 1.60.2" if coming else ""))
 
 def leveling():
     vm=session(27)
@@ -648,5 +660,5 @@ mockBags[0]={mockItem(1935),mockItem(720),mockItem(252447),mockItem(8250),mockIt
 
 if __name__=="__main__":
     import parallel
-    parallel.run("ingame",[(n,()) for n in ("level_sixty","bank","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
+    parallel.run("ingame",[("bank",(True,))]+[(n,()) for n in ("level_sixty","bank","leveling","points","other_addons","tooltips","tracker","tracker_reads","tracker_fight")])
     print("In the game: tooltips, bags and tracker OK")

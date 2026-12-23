@@ -5,12 +5,14 @@
   "worn": "5=2311,9=7281,10=277070,6=277025,7=9599,8=2967,16=284287",
   "slot": 16,
   "must": [
+   6205,
    6214
   ],
   "never": [
    5200
   ],
-  "why": "Heavy Copper Maul, from the forge: more damage a second than any staff of this level. The Impaling Harpoon is a polearm, and nobody teaches them before level 20."
+  "top": 4,
+  "why": "Burrowing Shovel, of the Master Digger of Westfall, then two quests, then Heavy Copper Maul from the forge: more damage a second than any staff of this level. The Impaling Harpoon is a polearm, and nobody teaches them before level 20."
  },
  {
   "role": "arms",
@@ -239,12 +241,14 @@
   "slot": 16,
   "must": [
    6830,
+   275001,
    10758
   ],
   "never": [
    870
   ],
-  "why": "Bonebiter, the best reward of the Scarlet Monastery, and X'caliboar of Razorfen Downs: twenty Strength each, and slow."
+  "top": 4,
+  "why": "Bonebiter, the best reward of the Scarlet Monastery, Bloodied Gutslicer of Krol'dok Stronghold, and X'caliboar of Razorfen Downs: more damage a second than the others or twenty Strength, and slow."
  },
  {
   "role": "arms",
@@ -306,13 +310,15 @@
   "worn": "1=277042,2=274385,3=250539,15=279848,5=10583,9=16794,10=18238,6=6788,7=270074,8=19509,11=7686,12=18585,16=282702,18=274160",
   "slot": 16,
   "must": [
+   275001,
    10758
   ],
   "never": [
    6830,
    870
   ],
-  "why": "Bonebiter is a quest of the Alliance: the Horde takes X'caliboar."
+  "top": 4,
+  "why": "Bonebiter is a quest of the Alliance: the Horde takes Bloodied Gutslicer or X'caliboar."
  },
  {
   "role": "arms",

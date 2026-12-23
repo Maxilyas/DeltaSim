@@ -14,7 +14,8 @@ login=function(auto)
  GetInventoryItemID=function(_,s) return worn[s] end
  GetInventoryItemLink=function(_,s) return worn[s] and mockItem(worn[s],enchant[s]) or nil end
  mockEvent("ADDON_LOADED","DeltaSim")
- DeltaSimDB.talentString=p.code;DeltaSimDB.duration=90
+ -- In this length of fight, the two trinkets he wears are worth about the same: sixty fights cannot tell them apart.
+ DeltaSimDB.talentString=p.code;DeltaSimDB.duration=115
  if auto==false then DeltaSimDB.lootAuto=false end
  mockEvent("PLAYER_ENTERING_WORLD");settle()
  S,L,A=DeltaSim,DeltaSim.loot,DeltaSim.auto

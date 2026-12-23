@@ -101,7 +101,8 @@ end
 --    would be told apart one time in five. Each reading is taken at 99 %, Student's law, so that the whole series of
 --    readings stays within 5 %. `ways`: the best of two slots is kept, each of them is read at 99.5 %.
 -- 2. Paired fights often differ by nearly nothing, then one of them turns out quite differently. A few fights may not
---    have met that one yet: the margin always leaves room for it, one and a half times the spread of a fight.
+--    have met that one yet: the margin always leaves room for it, one and a half times the spread of a fight. The
+--    classes that cast ask for more room (reserve, CasterProfiles.lua).
 local normal={2.575829,2.807034}
 local function errors(n,ways)
 	local z,v=normal[ways or 1],math.max(3,n-1)
@@ -123,7 +124,9 @@ local function pairedDiff(a, b, count, ways)
 	if sq == 0 then return 0, 0 end
 	local error2 = math.max(0, sq / n - mean * mean) / math.max(1, n - 1)
 	local spread2 = math.max(0, square / n - (total / n)^2)
-	return mean, math.sqrt(errors(n, ways)^2 * error2 + 2.25 * spread2 / n^2)
+	local own = RS.class and RS.class.combat
+	local reserve = own and own.reserve or 1.5
+	return mean, math.sqrt(errors(n, ways)^2 * error2 + reserve * reserve * spread2 / n^2)
 end
 
 
@@ -353,7 +356,7 @@ local function gain(r,result,own)
  end
 end
 local function publish(result,profile,own)
- local r={dps=result.dps,stdev=result.stdev,iterations=result.iterations,abilities=result.abilities}
+ local r={dps=result.dps,stdev=result.stdev,iterations=result.iterations,abilities=result.abilities,dry=result.dry}
  gain(r,result,own)
  local last=RS.last
  if last and last.result.iterations==result.iterations and not same(last.profile,profile)

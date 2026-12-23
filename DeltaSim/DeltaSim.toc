@@ -3,7 +3,7 @@
 ## Notes: Is this item an upgrade? Compare gear and loot in WoW Forever from level 1 to 60, for the nine classes. /dsim
 ## Notes-frFR: Cette pièce améliore-t-elle ton personnage ? Compare ton équipement et ton butin sur WoW Forever du niveau 1 au niveau 60, pour les neuf classes. /dsim
 ## Author: Maxilyas
-## Version: 0.28.0
+## Version: 0.29.0
 ## IconTexture: Interface\AddOns\DeltaSim\Art\icon.tga
 ## SavedVariables: DeltaSimDB
 ## AddonCompartmentFunc: DeltaSim_OnAddonMenu
@@ -53,6 +53,10 @@ Casters.lua
 CasterProfiles.lua
 CasterEngine.lua
 MageCombat.lua
+PriestCombat.lua
+ShamanCombat.lua
+DruidCombat.lua
+WarlockCombat.lua
 UI.lua
 Roles.lua
 Modes.lua

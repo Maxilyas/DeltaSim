@@ -1,6 +1,6 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role] [mage]
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role] [mage] [priest] [shaman] [druid] [warlock]
     python tests/pictures.py classes [MAGE ...] [27 ...]     three sheets for each class without fights and each level
 
 --english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
@@ -215,17 +215,22 @@ def role():
     vm=classes.session("DRUID",27)
     vm.execute(client()+"begin();E.navigate(3)");show(vm,"role")
 
-def mage():
-    """A level 60 Mage in its three roles: the pages that a class which fights with spells does not share with the others."""
+def caster(token,roles):
+    """A level 60 class that fights with spells, in each role that fights: the pages that it does not share with the others."""
     import classes
-    for role in ("frost","fire","arcane"):
-        vm=classes.session("MAGE",60)
+    for role in roles:
+        vm=classes.session(token,60)
         vm.execute(client()+'''
 start();S.state.talentString=learn("%s",60);dress(60);reread();open()
 S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=200;W=S.workshop
 function calm() S.Draw();mockDrain(400000);S.Draw() end'''%role)
         for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("preparation",'E.lab("prep")'),("habitudes",'E.lab("target")')):
-            vm.execute(code+";calm()");show(vm,"mage-%s-%s"%(role,name))
+            vm.execute(code+";calm()");show(vm,"%s-%s-%s"%(token.lower(),role,name))
+def mage():caster("MAGE",("frost","fire","arcane"))
+def priest():caster("PRIEST",("shadow",))
+def shaman():caster("SHAMAN",("elemental",))
+def druid():caster("DRUID",("balance",))
+def warlock():caster("WARLOCK",("affliction","demonology","destruction"))
 
 def of_class(token,level):
     """One sheet of four pages for a class that has no engine: the bags, a slot, the places, the role. Then two more."""
@@ -268,7 +273,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","role","mage")
+PARTS=("sixty","others","low","tour","small","world","role","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel

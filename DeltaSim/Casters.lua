@@ -1,5 +1,5 @@
 -- What the classes that fight with spells read besides the shared tables: CasterProfiles.lua and CasterEngine.lua.
--- Numbers of WoWSims Forever a7ab36f97602f194a3e91378d6ad7e82f8ed7527 (MIT), written by hand in the layout of
+-- Numbers of WoWSims Forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT), written by hand in the layout of
 -- tools/casters.py. tests/mage.py compares spells, talents, auras and effects with the spell rows of that revision, and
 -- buffs, sets and drinks through the statistics of 254 sheets.
 local class=DeltaSimClasses and DeltaSimClasses.active
@@ -66,7 +66,6 @@ S.bonuses={
 [122]={[3]={id=1299737,on="hit",chance=.139,icd=.01,now=true,kind="bolt",spell=1299735,bolts={{school="shadow",min=28,max=28}}}},
 [181]={[5]={id=450527,on="cast",chance=.05,kind="mana",spell=450554,mana={200,200}}},
 [182]={[5]={id=450576,on="cast",chance=.05,kind="mana",spell=450554,mana={200,200}}},
-[183]={[5]={id=450585,on="cast",chance=.05,kind="mana",spell=450554,mana={200,200}}},
 [503]={[5]={id=26128,on="miss",chance=1,kind="buff",spell=26129,stats={sh=5},stacks=4,dur=20}},
 [526]={[6]={id=28771,on="hit",chance=.2,kind="buff",spell=28772,stats={taken=200},spent="hit",dur=30}},
 [1671]={[4]={id=450527,on="cast",chance=.05,kind="mana",spell=450554,mana={200,200}}},
@@ -80,6 +79,7 @@ S.consumes={
 [7807]={stats={sta=2,spi=2}},
 [7808]={stats={sta=2,spi=2}},
 [8424]={stats={spi=25}},
+[9264]={stats={shadow=40}},
 [10306]={stats={spi=15}},
 [11584]={stats={sta=2,spi=2}},
 [13447]={stats={int=18,spi=18}},
@@ -111,6 +111,7 @@ S.consumes={
 [250348]={stats={spi=25,sc=2}},
 [274947]={name="Scroll of Imbue Lesser Flame",kind=13,icon="inv_10_inscription2_repcontracts_scroll_02_uprez_color2",only={"MAGE"},mask=1024,group="Imbue",effect=8700,stats={fire=4}},
 [277485]={name="Scroll of Imbue Frost",kind=13,icon="inv_10_inscription2_repcontracts_scroll_02_uprez",only={"MAGE"},mask=1024,group="Imbue",effect=8709,stats={frost=8}},
+[277493]={name="Scroll of Cat Familiar",kind=4,icon="inv_10_inscription2_repcontracts_scroll_02_uprez_color1",only={"MAGE"},group="Familiar",apart=true,stats={int=12}},
 [277494]={name="Scroll of Imbue Accuracy",kind=13,icon="inv_10_inscription2_repcontracts_scroll_02_uprez_color4",only={"MAGE"},mask=1024,group="Imbue",effect=8711,stats={hr=5}},
 [277497]={name="Scroll of Imbue Flame",kind=13,icon="inv_10_inscription2_repcontracts_scroll_02_uprez_color2",only={"MAGE"},mask=1024,group="Imbue",effect=8713,stats={fire=12}},
 [277500]={name="Scroll of Imbue Greater Flame",kind=13,icon="inv_10_inscription2_repcontracts_scroll_02_uprez_color2",only={"MAGE"},mask=1024,group="Imbue",effect=8716,stats={fire=20}},
@@ -134,6 +135,7 @@ S.wisdom=59
 -- hurts. A rate per minute (ppm) counts the time of the cast, a second and a half at least. now: at once, without the
 -- hundredth of a second that the game takes to answer. either: one bolt or the other, not both. versus: harder
 -- against these creatures. ticks: damage over time sets it off too. share: how often it strikes the enemy, not oneself.
+-- any: what a spell throws by itself, an overload, sets it off too (Can Proc From Procs). levels: a low rank sets it off less.
 S.procs={
 [5028]={{id=1326019,on="hit",ppm=2,kind="bolt",spell=1312330,bolts={{school="holy",min=56,max=56}}}},
 [9419]={{id=1293980,on="hit",ppm=2,icd=.1,kind="bolt",spell=18083,bolts={{school="fire",min=64.17,max=89.83}}}},
@@ -141,9 +143,9 @@ S.procs={
 [17780]={{id=21978,on="hit",ppm=1.8,icd=.1,plain=true,kind="bolt",spell=27860,bolts={{school="shadow",min=112,max=112,speed=30}},mana={104,104}}},
 [18321]={{id=1302190,on="hit",ppm=2.05,kind="mana",spell=1302191,mana={48,48}}},
 [19288]={{id=23688,on="cast",chance=.03,kind="buff",spell=23684,stats={spi=150},dur=15}},
-[21190]={{id=25906,on="cast",chance=.05,kind="buff",spell=25907,stats={sp=132},dur=10}},
+[21190]={{id=25906,on="hit",chance=.05,any=true,kind="buff",spell=25907,stats={sp=132},dur=10}},
 [22268]={{id=1318931,on="hit",chance=.08,kind="buff",spell=1318930,stats={sp=35},against={mob=3,sp=35},dur=10}},
-[22458]={{id=1300435,on="hit",ppm=1.6,icd=.01,now=true,kind="bolt",spell=1300437,bolts={{school="shadow",min=91,max=91,speed=20},{school="arcane",min=91,max=91,speed=20}}}},
+[22458]={{id=1300435,on="hit",ppm=1.6,icd=.01,now=true,kind="bolt",either=true,spell=1300437,bolts={{school="shadow",min=91,max=91,speed=20},{school="arcane",min=91,max=91,speed=20}}}},
 [260205]={{id=1318159,on="damage",ppm=2.95,now=true,kind="bolt",spell=1265634,bolts={{school="arcane",min=69,max=81}},versus={times=2,families={1,2}}}},
 [278229]={{id=1307315,on="hit",ppm=2,icd=1,now=true,kind="bolt",spell=1307288,bolts={{school="shadow",min=81.83,max=114.17,speed=35}},versus={times=3,mobs={8}}}},
 [280032]={{id=1311505,on="damage",ticks=true,chance=.15,icd=3,now=true,share=.75,kind="bolt",spell=1315996,bolts={{school="nature",min=60,max=60}},versus={times=3,families={17}}}},
@@ -152,24 +154,28 @@ S.procs={
 -- Pieces with an effect that changes no spell of a fight: the blow of a weapon or of a wand that nobody uses, attack
 -- power, Mana Shield, Counterspell, lost control, armor, running, breath, mana on a kill, the spells of the enemy.
 S.idle={}
-for _,id in ipairs({937,1155,2042,2280,5243,7710,9452,9483,10844,12344,12532,15873,16391,16440,16540,17064,18396,18483,18850,18859,19601,19949,21180,21670,22870,22954,23041,
- 23290,23570,209618,209623,249470,251534,272455,272505,272703,272749,274425,274647,276631,276632,276743,280071,282632,287025}) do S.idle[id]=true end
+for _,id in ipairs({937,1155,2042,2280,5243,7710,9452,9483,12344,12532,15873,16391,16440,16540,17064,18396,18483,18850,18859,19601,19949,21180,21670,22870,22954,23041,
+ 23290,23570,209618,209623,249470,251534,272455,272505,272703,272749,274425,276631,276632,276743,280071,282632,287025}) do S.idle[id]=true end
+-- Pieces that the file of a class reads by their number: they change a fight and hold no rule above.
+S.read={}
 -- What helps once the target is low: a share of its health, then the statistics.
 S.low={
 [278501]={under=.25,stats={sc=6}},
 }
+-- Used by hand. reach and from: no farther and no nearer than so many yards, or it stays in the bag. cast: the time it
+-- takes, when nothing else is cast.
 S.uses={
-[744]={spell=12278,cd=300,bolt={school="fire",min=75,max=75},every=1,count=5,versus={times=2,families={8}}},
+[744]={spell=12278,cd=300,reach=10,bolt={school="fire",min=75,max=75},every=1,count=5,versus={times=2,families={8}}},
 [4696]={spell=1135,dur=30,cd=600,stats={mp5=415}},
 [7515]={spell=9253,cd=1800,mana={400,1200}},
 [9397]={spell=1294025,cd=600,mana={300,340}},
 [11819]={spell=15604,cd=900,category=2554,categoryCd=10,mana={63,63},every=1,count=10,areas={[2]={times=2}}},
-[11905]={spell=15712,cd=180,category=1141,categoryCd=10,bolt={school="physical",min=113,max=187,speed=20}},
+[11905]={spell=15712,cast=.5,from=8,cd=180,category=1141,categoryCd=10,bolt={school="physical",min=113,max=187,speed=20}},
 [13143]={spell=17252,cd=1800,mana={22,22},every=5,count=360},
-[13171]={spell=17283,cd=90,category=1141,categoryCd=10,bolt={school="fire",min=210,max=210},versus={times=2,families={8}}},
+[13171]={spell=17283,reach=15,cd=90,category=1141,categoryCd=10,bolt={school="fire",min=210,max=210},versus={times=2,families={8}}},
 [13965]={spell=1318944,dur=20,cd=300,category=1141,categoryCd=20,stats={sc=5},versus={times=2,families={10,11}}},
 [13968]={spell=1287840,dur=20,cd=300,category=1141,categoryCd=20,stats={sh=7}},
-[14134]={spell=18374,cd=120,bolt={school="fire",min=25,max=25},every=5,count=3},
+[14134]={spell=18374,cd=120,reach=8,bolt={school="fire",min=25,max=25,plain=true},every=5,count=3},
 [14152]={spell=18385,cd=300,mana={375,625}},
 [18371]={spell=1302205,cd=420,category=2554,categoryCd=10,mana={125,125},every=1,count=10,stats={int=-60},dur=120},
 [18820]={spell=23271,dur=15,cd=90,category=1141,categoryCd=15,stats={sp=175}},
@@ -192,8 +198,8 @@ S.uses={
 S.enchants={
 [7941]={id=1231152,on="hit",chance=.07,icd=.1,kind="buff",spell=1231138,stats={sp=140},dur=20,mana={350,450}},
 [7942]={id=1231163,on="hit",chance=.07,icd=.1,kind="buff",spell=1231162,stats={sp=70},dur=20,mana={350,450}},
-[8216]={id=1248758,on="hit",chance=.35,icd=45,once=true,kind="buff",spell=1299796,spirit=100,dur=10},
-[8217]={id=1248806,on="damage",chance=.08,once=true,noCrit=true,kind="sure",spell=1248806,dur=15},
+[8216]={id=1248758,on="hit",chance=.35,icd=45,once=true,any=true,levels=true,kind="buff",spell=1299796,spirit=100,dur=10},
+[8217]={id=1248806,on="damage",chance=.08,once=true,any=true,levels=true,noCrit=true,kind="sure",spell=1248806,dur=15},
 }
 if class.key=="MAGE" then
 local C={}
@@ -201,11 +207,11 @@ S.class=C
 -- talents={field={talent=effect}}: the effect of that talent, at its rank, changes this field of the spell. direct and
 -- ticks multiply the damage, bonus adds to what a critical strike adds, cast and cd are thousandths of a second.
 C.spells={
-arcaneBlast={id=1239700,name="Arcane Blast",school="arcane",base=236,gain=0,spread=.1510204,coef=.429,share=15,cast=1.5,gcd=1.5,
+arcaneBlast={id=1239700,name="Arcane Blast",school="arcane",base=269,gain=0,spread=.1510204,coef=.429,share=15,cast=1.5,gcd=1.5,
  talents={direct={arcaneInstability=1},crit={arcaneImpact=1,incineration=1},bonus={arcaneMind=2}}},
 arcaneMissiles={id=10212,name="Arcane Missiles",school="arcane",cost=595,gcd=1.5,dur=5,every=1},
 arcaneMissilesBook={id=25345,name="Arcane Missiles",school="arcane",cost=655,gcd=1.5,dur=5,every=1},
-arcaneWrath={id=1326082,name="Arcane Wrath",school="arcane",base=451,gain=0,spread=.201005,coef=1,cost=395,cast=3.5,gcd=1.5,cd=6,category=2601,speed=24,binary=true,
+arcaneWrath={id=1326082,name="Arcane Wrath",school="arcane",base=537,gain=0,spread=.201005,coef=1,cost=395,cast=3.5,gcd=1.5,cd=6,category=2601,speed=24,binary=true,
  talents={direct={arcaneInstability=1},crit={arcaneImpact=1},bonus={arcaneMind=2},cast={accelerant=1}}},
 blink={id=1953,name="Blink",school="arcane",share=35,gcd=1.5,cd=15,category=44,dur=1},
 blizzard={id=10187,name="Blizzard",school="frost",cost=1400,gcd=1.5,category=2518,dur=8,every=1,talents={cost={frostChanneling=1}}},
@@ -214,11 +220,11 @@ blizzardTick={id=1279949,name="Blizzard",school="frost",base=146,gain=0,coef=.04
 coneOfCold={id=10161,name="Cone of Cold",school="frost",base=340,gain=3,spread=.08571429,coef=.129,cost=555,gcd=1.5,cd=10,category=50,binary=true,
  talents={direct={arcaneInstability=1,improvedConeOfCold=1},bonus={iceShards=1},cost={frostChanneling=1}}},
 evocation={id=12051,name="Evocation",school="arcane",gcd=1.5,cd=480,dur=8,every=1},
-fireBlast={id=10199,name="Fire Blast",school="fire",base=438,gain=15,spread=.1659575,coef=.429,cost=340,gcd=1.5,cd=8,category=19,
+fireBlast={id=10199,name="Fire Blast",school="fire",base=477,gain=16.5,spread=.1659575,coef=.429,cost=340,gcd=1.5,cd=8,category=19,
  talents={direct={arcaneInstability=1},crit={incineration=1,criticalMass=1},cd={improvedFireBlast=1}}},
-fireball={id=10151,name="Fireball",school="fire",base=451,gain=0,spread=.2413793,coef=1,dot={tick=14,period=2,count=4},cost=395,cast=3.5,gcd=1.5,speed=24,
+fireball={id=10151,name="Fireball",school="fire",base=510,gain=0,spread=.2413793,coef=1,dot={tick=14,period=2,count=4},cost=395,cast=3.5,gcd=1.5,speed=24,
  talents={direct={arcaneInstability=1},ticks={arcaneInstability=2},crit={criticalMass=1},cast={accelerant=1}}},
-fireballBook={id=25306,name="Fireball",school="fire",base=483,gain=0,spread=.2418879,coef=1,dot={tick=15,period=2,count=4},cost=410,cast=3.5,gcd=1.5,speed=24,
+fireballBook={id=25306,name="Fireball",school="fire",base=546,gain=0,spread=.2418879,coef=1,dot={tick=15,period=2,count=4},cost=410,cast=3.5,gcd=1.5,speed=24,
  talents={direct={arcaneInstability=1},ticks={arcaneInstability=2},crit={criticalMass=1},cast={accelerant=1}}},
 frostbolt={id=10181,name="Frostbolt",school="frost",base=386,gain=11.6,spread=.07623319,coef=.814,cost=260,cast=3,gcd=1.5,speed=28,binary=true,
  talents={direct={arcaneInstability=1},bonus={iceShards=1},cast={improvedFrostbolt=1},cost={frostChanneling=1}}},
@@ -229,13 +235,13 @@ frostfireBolt={id=1237313,name="Frostfire Bolt",school="fire",also="frost",base=
 iceBarrier={id=13033,name="Ice Barrier",school="frost",cost=480,gcd=1.5,cd=30,category=471,dur=60,talents={cost={frostChanneling=1}}},
 iceLance={id=1240047,name="Ice Lance",school="frost",base=145,gain=3.6,spread=.1666667,coef=.115,cost=160,gcd=1.5,cd=8,category=19,speed=38,binary=true,
  talents={direct={arcaneInstability=1},crit={incineration=1},bonus={iceShards=1},cost={frostChanneling=1}}},
-missile={id=10274,name="Arcane Missiles",school="arcane",base=171,gain=3.6,coef=.286,speed=20,
+missile={id=10274,name="Arcane Missiles",school="arcane",base=193,gain=4,coef=.286,speed=20,
  talents={direct={arcaneInstability=1},crit={arcaneImpact=1},bonus={arcaneMind=2}}},
-missileBook={id=25346,name="Arcane Missiles",school="arcane",base=209,gain=0,coef=.286,speed=20,
+missileBook={id=25346,name="Arcane Missiles",school="arcane",base=236,gain=0,coef=.286,speed=20,
  talents={direct={arcaneInstability=1},crit={arcaneImpact=1},bonus={arcaneMind=2}}},
-pyroblast={id=18809,name="Pyroblast",school="fire",base=583,gain=0,spread=.2166874,coef=1,dot={tick=53,coef=.15,period=3,count=4},cost=440,cast=6,gcd=1.5,speed=24,
+pyroblast={id=18809,name="Pyroblast",school="fire",base=647,gain=0,spread=.2166874,coef=1,dot={tick=53,coef=.15,period=3,count=4},cost=440,cast=6,gcd=1.5,speed=24,
  talents={direct={arcaneInstability=1},ticks={arcaneInstability=2},crit={criticalMass=1}}},
-scorch={id=10207,name="Scorch",school="fire",base=178,gain=3.4,spread=.1653543,coef=.429,cost=150,cast=1.5,gcd=1.5,
+scorch={id=10207,name="Scorch",school="fire",base=199,gain=3.8,spread=.1653543,coef=.429,cost=150,cast=1.5,gcd=1.5,
  talents={direct={arcaneInstability=1},crit={incineration=1,criticalMass=1}}},
 }
 -- Effects of each talent, rank by rank.

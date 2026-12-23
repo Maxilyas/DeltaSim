@@ -216,5 +216,46 @@ else
   end
  end
 end
-print(token,seen,"effect items,",count,"consumables, resource and seed tests passed")
+-- Attack speed that comes or goes stretches what is left of a swing already begun: between two swings of a hand, the haste
+-- added up is the speed of its weapon, wherever a trinket starts and stops.
+do
+ local index;for i,x in ipairs(DeltaSimClasses.active.builds) do if x.style==(hunter and "sv_melee" or "unsealed_wrath") and x.tier=="pre" then index=i end end
+ local use=I.items[270226].onUse
+ local stats,lasts=use.stats,use.dur
+ use.stats,use.dur={speed=25},13.7 -- no other effect lasts as long
+ local b=M.preset(index,true,"Human");b.gear[13],b.gear[14]=270226,nil
+ b.options.noRapid=true
+ local p=M.build(b,{duration=60,durationVariation=0})
+ p.talents.deadlyAspects=nil
+ local hands={["Main Hand"]={p.mh.speed},["Raptor Strike"]={p.mh.speed},["Off Hand"]={p.oh and p.oh.speed}}
+ hands["Raptor Strike"]=hands["Main Hand"]
+ local from,till,back
+ local checked,crossed=0,0
+ E.trace={at=function(t,key,when)
+   if math.abs(when-t-13.7)<1e-9 and not from then from,till=t,when end
+   if key=="engage" then back[#back+1]=when end -- the melee Hunter walks out for a sting: his swings wait
+  end,
+  attack=function(t,name) local h=hands[name];if h then h[#h+1]=t end end}
+ for seed=1,20 do
+  from,back=nil,{}
+  for _,h in pairs(hands) do for i=2,#h do h[i]=nil end end
+  E.Run(p,1,seed)
+  assert(from,"the trinket was not used")
+  for name,h in pairs({["Main Hand"]=hands["Main Hand"],["Off Hand"]=hands["Off Hand"]}) do
+   for i=3,#h do
+    local a,z=h[i-1],h[i]
+    local fast=math.max(0,math.min(z,till)-math.max(a,from))
+    local turned=(z-a+.25*fast)*p.hasteMult
+    local away;for _,when in ipairs(back) do away=away or a<when and when<=z end
+    if not away then
+     assert(math.abs(turned-h[1])<1e-6,name.." "..turned.." "..h[1]);checked=checked+1
+     if fast>0 and fast<z-a then crossed=crossed+1 end
+    end
+   end
+  end
+ end
+ E.trace=nil;use.stats,use.dur=stats,lasts
+ assert(checked>200 and crossed>=20,checked.." "..crossed)
+end
+print(token,seen,"effect items,",count,"consumables, resource, swing and seed tests passed")
 """)

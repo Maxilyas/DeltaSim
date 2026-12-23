@@ -63,7 +63,7 @@ local function client(space,ask,id)
 end
 -- Sources without a spell of their own, or that share the one of another source. The two hands can throw two ranks of a
 -- poison, and the client would name one of them.
-local own={["Pet Attack"]=true,Hawk=true,["Deadly Poison"]=true,["Instant Poison"]=true}
+local own={["Pet Attack"]=true,["Demon Attack"]=true,Hawk=true,["Deadly Poison"]=true,["Instant Poison"]=true,["Lightning Bolt overload"]=true,["Chain Lightning overload"]=true}
 -- What a player calls a damage source. The engine writes in English: the client answers first, then
 -- Texts.lua. The second value is set for the attacks that an item or a talent adds.
 function S.sourceName(name,visual)

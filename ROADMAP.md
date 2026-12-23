@@ -4,10 +4,10 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.28 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.29 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Sortir sur CurseForge.** La fiche existe et GitHub y envoie chaque version, en bêta : CurseForge doit encore les approuver. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Un DPS avant le niveau 60 ?** [L’étude](docs/AVANT-60.md) dit que ce serait possible, le Voleur d’abord, à 10 % près. Il faut encore [le décider](ETAT.md#décision-ouverte--un-dps-avant-le-niveau-60), puis enregistrer en jeu des combats de progression.
-4. **Des combats simulés pour le Démoniste, le Prêtre, le Chaman et le Druide**, l’un après l’autre, comparés à WoWSims comme les cinq premières classes. Pas de moteur sans cette mesure.
+3. **Un carnet de combats.** Garder ses vrais combats à tous les niveaux, si on le demande, et pouvoir les partager. Avec eux, un DPS « bêta » avant le niveau 60, classe par classe ([ce qui est décidé](ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)).
+4. **Des combats simulés pour le Chaman Amélioration et le Druide Chat**, comparés à WoWSims comme ceux des neuf classes. Pas de moteur sans cette mesure.
 5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
@@ -15,6 +15,18 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.29.0 · 23 décembre 2026 · Les neuf classes se battent
+
+- Au niveau 60, des combats simulés pour le [Démoniste](docs/DEMONISTE.md), le [Prêtre](docs/PRETRE.md) Ombre, le [Chaman](docs/CHAMAN.md) Élémentaire et le [Druide](docs/DRUIDE.md) Équilibre, à moins de 0,2 % de WoWSims en moyenne. Le Druide Chat, le Chaman Amélioration, le Prêtre Châtiment, les tanks et les soigneurs gardent leurs statistiques.
+- Les correctifs du jeu des 22 et 23 décembre comptent pour toutes les classes. Le Mage change le plus : ses sorts frappent de 9 à 19 % plus fort.
+- La page Combat prévient quand ton mana est presque vide avant la fin, et dit vers quel moment.
+- Chasseur, au niveau 60 : l’effet d’une vingtaine d’arcs, d’arbalètes et de fusils compte enfin, de 2 à 10 DPS. Contre plusieurs cibles, l’écart avec WoWSims passe de 0,8 à 0,3 %, et celui qui se bat au corps à corps est juste.
+- Chasseur et Paladin : 355 pièces à effet jouées une par une contre WoWSims ([le détail](docs/VOLEUR-CHASSEUR-PALADIN.md#les-pièces-du-chasseur-et-du-paladin)). Plusieurs bijoux et armes étaient mal comptés.
+- Mage, Prêtre, Chaman, Druide et Démoniste : une réponse rapide demande plus de preuves avant de dire « mieux » ou « moins bien ». Pour quelques pièces, elle se trompait jusqu’à 12 fois sur cent.
+- La tenue idéale compte aussi ce qui tombe partout dans le monde et s’achète à l’hôtel des ventes.
+- Avant le niveau 60, une arme d’un type que tu peux apprendre est proposée quand elle vaut le détour. Quand un talent favorise un type d’arme, la page le dit.
+- Corrigé : les signes sur les objets de la banque avec la version 1.60.2 du jeu.
 
 ### 0.28.0 · 23 décembre 2026 · Des conseils propres à chaque classe
 
@@ -106,10 +118,12 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 
 Écart moyen avec WoWSims, à une cible :
 
-| | 0.13 | 0.18.0 | 0.18.2 | Depuis la 0.24 |
-| --- | ---: | ---: | ---: | ---: |
-| Voleur | 0,55 % | 0,24 % | 0,24 % | 0,24 % |
-| Chasseur | 1,12 % | 0,41 % | 0,32 % | 0,30 % |
-| Paladin | 2,37 % | 0,48 % | 0,38 % | 0,47 % |
+| | 0.13 | 0.18.0 | 0.18.2 | 0.24 | 0.28 | 0.29 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Voleur | 0,55 % | 0,24 % | 0,24 % | 0,24 % | 0,17 % | 0,18 % |
+| Chasseur | 1,12 % | 0,41 % | 0,32 % | 0,30 % | 0,34 % | 0,23 % |
+| Paladin | 2,37 % | 0,48 % | 0,38 % | 0,47 % | 0,47 % | 0,38 % |
+| Guerrier | | | | | 0,20 % | 0,17 % |
+| Mage | | | | | 0,20 % | 0,18 % |
 
-La hausse du Paladin vient du tirage, pas des règles ([explication](docs/MOTEUR.md#écart-avec-wowsims)).
+Sous 0,2 %, ce qui reste est surtout du hasard ([pourquoi](docs/MOTEUR.md#écart-avec-wowsims)). Contre plusieurs cibles, le Chasseur est passé de 0,82 % à 0,28 % avec la 0.29.

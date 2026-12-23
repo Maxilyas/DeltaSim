@@ -260,10 +260,11 @@
   "slot": 16,
   "must": [
    6830,
+   275001,
    10758
   ],
-  "top": 5,
-  "why": "Bonebiter, the reward of the Scarlet Monastery, and X'caliboar: thirty-eight damage a second and twenty Strength, that is attack power for who strikes."
+  "top": 6,
+  "why": "Bonebiter, the reward of the Scarlet Monastery, Bloodied Gutslicer of Krol'dok Stronghold, and X'caliboar: thirty-eight damage a second and twenty Strength or fourteen Agility, that is attack power for who strikes."
  },
  {
   "role": "sv_weave",
@@ -282,10 +283,11 @@
   "slot": 17,
   "must": [
    6831,
+   279857,
    10761
   ],
-  "top": 3,
-  "why": "Black Menace and Coldrage Dagger: a second and a half each, and a magic bolt. Quick blows in the left hand open Mongoose Bite more often. Played at level 60, they come before the swords of this level."
+  "top": 4,
+  "why": "Black Menace and Coldrage Dagger: a second and a half each, and a magic bolt. Kroog's Backscratcher, almost as quick, brings fourteen attack power. Quick blows in the left hand open Mongoose Bite more often. Played at level 60, they come before the swords of this level."
  },
  {
   "role": "sv_weave",

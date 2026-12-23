@@ -15,7 +15,7 @@ played=0
 function run(jobs,n,kept) for j,p in ipairs(jobs) do played=played+n-(kept[j].n or 0);X.Run(p,n,S.seed,nil,nil,kept[j]) end end
 function measure(cost) while true do local s,n=Q.next(model,Q.first(),cost or 2*Q.first());if not s then return end;Q.measure(model,s,n,run) end end
 '''
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK")
 def session(token):
     vm=display.session(token,first=True)
     vm.execute(display.ROGUE_LOGIN if token=="ROGUE" else display.CLASS_LOGIN.replace("useEP=useEP or nil",""),name="login")

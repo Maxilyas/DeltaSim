@@ -37,12 +37,16 @@ def places(i,number=lambda v:v):
             if v:out[e['areaType'],name]=v
     return out
 def listed(row):return {(a,k):v for a,st in (row.areas.items() if row.areas else []) for k,v in st.items()}
+# "World Drop" is no place: those pieces change hands, and the addon says the auction house by itself.
+def known(i):return [s for s in i.get('sources',[]) if s!={'drop':{'otherName':'World Drop'}}]
+traded=set(sources.traded.split()) if isinstance(sources.traded,str) else {str(k) for k in sources.traded.keys()}
 rates=placed=0
 for i in d['items']:
     if i['id'] not in loaded:continue
     k=i['id']
     assert items[k].phase==i['phase']
-    assert bool(sources['items'][k])==bool(i.get('sources')),k
+    assert bool(sources['items'][k])==bool(known(i)),k
+    if i.get('sources') and not known(i):assert str(k) in traded or i.get('bindType')!=2,k
     assert listed(items[k])==places(i),(k,listed(items[k]),places(i))
     placed+=bool(places(i))
     raw=i["scalingOptions"]["0"].get("stats",{})
@@ -130,6 +134,8 @@ for token,races in allowed.items():
         for j,(field,name,key) in enumerate((("strength","Strength","str"),("agility","Agility","agi"),("intellect","Intellect","int"),("spirit","Spirit","spi"))):
             if p[field] is None:continue
             value=bare[token.capitalize()][name]+offsets[race].get(name,0)+sum((g.DeltaSimCatalog['items'][i].stats[key] or 0) for i in b.gear.values())
+            # A caster uses Headmaster's Charge just before the fight: its sheet holds the twenty points (CasterProfiles.lua).
+            if name=="Intellect" and b.gear[16]==13937:value+=20
             if name=="Spirit" and race=="Human":value=int(value*1.1+1e-8)
             assert p[field]==value,(token,race,name,p[field],value);people+=1
 print("Peoples: nine classes as in the character creation, %d base statistics as in the reference OK"%people)
@@ -152,3 +158,29 @@ asks=dict((int(a),int(b)) for a,b in re.findall(r"\[(\d+)\]=(\d+)",re.search(r"^
 levels={c['id']:c['lvl'] for c in d['consumables'] if c.get('type')==6}
 assert asks=={k:levels[k] for k in asks} and not [c['name'] for c in d['consumables'] if c.get('type')==6 and c['lvl']<50 and c['id'] not in asks],[c['name'] for c in d['consumables'] if c.get('type')==6 and c['id'] not in asks]
 print("Stones and oils: %d, each at the level of the database OK"%len(asks))
+# An effect whose spell states no defense type always lands and crits at the class's base chance alone (shared_utils.go,
+# procDamageSpell; items_trinkets.go for the cloud): `plain` marks them, among the effects of pieces and the explosives.
+heads={int(k):v for k,v in re.findall(r"^\t\{ID: (\d+), (.*(?:\n\t\t.*)*)",Path(".ref/forever/sim/core/spelldata/spells_auto_gen.go").read_text(encoding="utf-8"),re.M)}
+def bare(spell):
+    """No defense type, and a blow alone or a damage over time alone: the reference keeps the usual table for a spell with both."""
+    row=heads[spell]
+    return "DefenseType:" not in row.split("Effects:")[0] and ("E_SCHOOL_DAMAGE," in row)!=("A_PERIODIC_DAMAGE," in row)
+bold,rolled=[],0
+for id,i in g.DeltaSimItems["items"].items():
+    for p in (i.procs or {}).values() if i.procs else []:
+        if p.kind=="damage" and p.spell:
+            rolled+=1
+            if p.plain:bold.append(id)
+            assert bool(p.plain)==bare(p.spell),(id,i.name,p.spell)
+    u=i.onUse
+    if u and u.pulses:
+        rolled+=1;fired=int(re.search(r"TriggerID: (\d+)",heads[u.spell])[1])
+        if u.plain:bold.append(id)
+        assert bool(u.plain)==bare(fired),(id,i.name,fired)
+for i in d["consumables"]:
+    row=c.consumes[i["id"]]
+    if row and row.damage and i.get("itemEffects"):
+        rolled+=1;spell=i["itemEffects"][0]["buffId"]
+        if row.plain:bold.append(i["id"])
+        assert bool(row.plain)==bare(spell),(i["id"],row.name,spell)
+print("Effects without a defense type: %d of %d (%s) OK"%(len(bold),rolled,", ".join(map(str,sorted(bold)))))

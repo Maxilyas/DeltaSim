@@ -96,14 +96,14 @@ jobs:
       - name: Lua 5.1 et les bibliothèques des contrôles
         run: |
           python -m pip install --only-binary ":all:" lupa==2.9 pillow==13.0.0 numpy==2.5.3
-      # Two suites read its database, ready and mage. The commit is the one that DeltaSim/Catalog.lua names.
+      # Six suites read its files: ready, and those of the five classes that cast. The commit is the one that DeltaSim/Catalog.lua names.
       - name: Les données de WoWSims, à la révision du catalogue
         run: |
           sha="$(awk 'NR==1{print $5}' DeltaSim/Catalog.lua)"
           git init -q .ref/forever
           cd .ref/forever
           git remote add origin https://github.com/wowsims/forever.git
-          git sparse-checkout set --no-cone '/assets/database/*.json' /ui/specs/ /ui/sim/player/classes/capabilities_auto_gen.ts /ui/sim/talents/trees/ /sim/core/base_stats.go /sim/core/dbcenums/ /sim/core/spelldata/spells_auto_gen.go
+          git sparse-checkout set --no-cone '/assets/database/*.json' /ui/specs/ /ui/sim/player/classes/capabilities_auto_gen.ts /ui/sim/talents/trees/ /sim/core/base_stats.go /sim/core/base_stats_auto_gen.go /sim/core/dbcenums/ /sim/core/spelldata/spells_auto_gen.go /sim/warlock/pets.go
           git fetch -q --depth 1 --filter=blob:none origin "$sha"
           git -c advice.detachedHead=false checkout -q FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$sha"

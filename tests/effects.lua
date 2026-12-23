@@ -25,7 +25,9 @@ for id,tip in pairs(info.tips) do
  if id==10725 then assert(a["Gnomish Battle Chicken"].dps>0 and a["Battle Squawk"].casts>0) end
  n=n+1
 end
-assert(n==81 and manual==10,n)
+assert(n==78 and manual==10,n)
+-- He never shoots: what a bow does when it shoots is out of his fight, and is said so.
+for _,id in ipairs({2099,2824,3078,13040,284050}) do assert(info.out[id]=="Attaques à distance uniquement" and not M.partialItem(id),id) end
 local guardians=0
 for id,seconds in pairs(info.observed) do
  local b=M.preset(3,true)

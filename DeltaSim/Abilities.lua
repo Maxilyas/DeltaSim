@@ -354,9 +354,9 @@ function E.NewFight(c)
  instantPoison=function(u,main)
   local r=instantLog
   r.casts=r.casts+1
-  if c.cenarius then X.poison() end
   if spellStats~=stats then spellTable() end
   if u<spellMiss then r.miss=r.miss+1;return end
+  if c.cenarius then X.poison() end
   local name=main and "poison damage mh" or "poison damage oh"
   local s=R[name]*MUL%MOD;R[name]=s
   local dmg=((main and c.mhPoisonBase or c.ohPoisonBase)+D.measured.instantPoisonAp*power())*(1+c.ipVar*(s/MOD-0.5))*c.ipMult*c.natureTaken
@@ -368,9 +368,9 @@ function E.NewFight(c)
  deadlyPoison=function(u)
   local r=deadlyLog
   r.casts=r.casts+1
-  if c.cenarius then X.poison() end
   if spellStats~=stats then spellTable() end
   if u<spellMiss then r.miss=r.miss+1;return end
+  if c.cenarius then X.poison() end
   r.hits=r.hits+1
   if dpUntil>t then dpStacks=min(c.dpMaxStack,dpStacks+1)
   else dpStacks=1;dpNext=snap(t+c.dpPeriod);slowMoved=true end
@@ -432,8 +432,8 @@ function E.NewFight(c)
   local r=chiliLog
   r.casts=r.casts+1
   if spellStats~=stats then spellTable() end
-  -- The breath is a cone: every other target rolls its own hit and crit, on a second stream. Spell power adds to it.
-  local dmg=(65+c.sp+bonusSP+X.fire)*magicTaken
+  -- The breath is a cone: every other target rolls its own hit and crit, on a second stream.
+  local dmg=65*magicTaken
   for j=1,targets(t) do
    if j>1 then u=roll("chili adds") end
    if u<spellMiss then r.miss=r.miss+1
@@ -544,7 +544,8 @@ function E.NewFight(c)
   local physical=def.school=="Physical"
   local damageRoll,tickRoll=pr.id.." damage",pr.id.." tick"
   local always,canCrit,torture,power=def.alwaysHits,def.canCrit,def.torture,def.power
-  local fatal,steady,share=wounds.fatal[def.spell],wounds.steady[def.spell],wounds.meets[def.spell]
+  -- plain: no defense type in the game's files. It lands without a roll and crits at the class's base chance alone, zero here.
+  local fatal,steady,share=wounds.fatal[def.spell],wounds.steady[def.spell] or def.plain,wounds.meets[def.spell]
   local thrown=wounds.thrown[def.spell]
   local strike=pr.hand and physical and not thrown
   local bonus=strike and c.mhCritBonus or -c.stoneCrit

@@ -82,7 +82,7 @@ Un talent peut être à « = » à cause du combat choisi. Le Pistage amélioré
 1. **La valeur de chaque point.** Autour d’un arbre, chaque talent est combattu sans ses points, ou avec tous ses rangs. Un arbre troué n’est pas légal mais se combat : c’est la question posée. Un talent sans aucun effet donne les mêmes combats au dernier chiffre, il est écarté après le quart des combats.
 2. **Les arbres que ces valeurs permettent.** `Q.solve` trouve exactement le meilleur arbre légal : rangées, prérequis, points gardés, 51 points. Deux millisecondes. Il est appelé six fois, avec un attachement de plus en plus fort aux points en place : on obtient des propositions qui vont de quelques points à un autre arbre.
 3. **De vrais combats** entre ces propositions, avec le même hasard des deux côtés. La meilleure est rejouée sur trois fois plus de combats, acceptée si elle gagne, puis tout recommence autour d’elle.
-4. **Plusieurs départs.** Les talents du joueur, puis les trois meilleures spécialisations connues sur cette tenue. Partir d’un seul côté laisse la recherche sur une colline.
+4. **Plusieurs départs.** Les talents du joueur, puis les trois meilleures spécialisations connues sur cette tenue. Partir d’un seul côté laisse la recherche sur une colline. Deux façons de jouer sans hasard en commun, tirer ou frapper, deux écoles de magie, se départagent sur quatre fois plus de combats.
 5. **La façon de jouer.** Chaque arbre est essayé avec et sans Débiter, avec et sans Attaque sournoise, avec et sans familier. La réponse dit quelles habitudes changent, et le bouton les règle avec les points.
 6. **Le plus simple.** Parmi les arbres qui valent le meilleur à un millième près, celui qui déplace le moins de points.
 7. **Le nombre** vient de 200 combats nouveaux, 600 si un doute subsiste. Aucun n’a servi à choisir.
@@ -95,26 +95,26 @@ Mesuré hors jeu, tenues pré-raid des modèles de WoWSims, six recherches par l
 
 | Personnage | Combat | Talents de départ | Meilleure spé connue | Trouvé | Points déplacés | Temps en jeu |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Voleur, Combat | Solo, 15 s | 720 | 720 | 720 | 0 | 7 s |
-| | Donjon, 45 s | 562 | 639 | 647 à 649 | 32 à 34 | 18 s |
-| | Raid, 180 s | 1 015 | 1 159 | 1 155 à 1 159 | 32 à 34 | 28 s |
-| Chasseur, Précision | Solo, 15 s | 696 | 696 | 726 | 13 | 7 s |
-| | Donjon, 45 s | 577 | 595 | 604 à 607 | 24 | 9 s |
-| | Raid, 180 s | 636 | 693 | 715 | 15 | 20 s |
-| Paladin, Vindicte | Solo, 15 s | 406 | 406 | 427 à 428 | 8 ou 9 | 5 s |
-| | Donjon, 45 s | 462 | 462 | 462 | 0 | 3 s |
-| | Raid, 180 s | 632 | 632 | 654 à 657 | 2 | 11 s |
+| Voleur, Combat | Solo, 15 s | 719 | 719 | 719 | 0 | 7 s |
+| | Donjon, 45 s | 563 | 636 | 636 à 649 | 32 à 34 | 18 s |
+| | Raid, 180 s | 1 017 | 1 161 | 1 160 à 1 161 | 32 à 34 | 28 s |
+| Chasseur, Précision | Solo, 15 s | 700 | 700 | 730 | 13 | 7 s |
+| | Donjon, 45 s | 578 | 596 | 605 à 606 | 24 | 9 s |
+| | Raid, 180 s | 641 | 692 | 715 à 716 | 22 | 20 s |
+| Paladin, Vindicte | Solo, 15 s | 407 | 407 | 427 à 428 | 8 ou 9 | 5 s |
+| | Donjon, 45 s | 463 | 463 | 463 | 0 | 3 s |
+| | Raid, 180 s | 631 | 631 | 653 à 656 | 2 | 11 s |
 
-- **Contre la meilleure spécialisation connue** : de 0 à +5 %, et 0,3 % en dessous au pire. Les modèles publiés sont déjà très bons pour leur propre tenue. L’écart grandit avec une autre tenue : +8 % pour le Voleur à deux dagues sur 15 secondes.
+- **Contre la meilleure spécialisation connue** : de 0 à +5 %, et 0,1 % en dessous au pire. Les modèles publiés sont déjà très bons pour leur propre tenue. L’écart grandit avec une autre tenue : +8 % pour le Voleur à deux dagues sur 15 secondes.
 - **Contre une recherche dix à trente fois plus longue**, qui essaie en plus tous les échanges d’un ou deux points : 0,9 % de moins au pire, 0,2 % en moyenne.
-- **Le temps** : 1 à 10 secondes de calcul, 2 000 à 10 000 combats. Le temps en jeu suppose 60 images par seconde et la vitesse normale. La première réponse utile arrive en une à sept secondes. Huit cibles pendant 3 minutes demandent 17 à 23 secondes, un combat de dix minutes environ 80. Une image prend 5 à 6 millisecondes de calcul, comme les autres recherches.
+- **Le temps** : 1 à 10 secondes de calcul, 2 000 à 10 000 combats. Le temps en jeu suppose 60 images par seconde et la vitesse normale ; une machine plus lente demande la moitié de plus. La première réponse utile arrive en une à sept secondes. Huit cibles pendant 3 minutes demandent 17 à 23 secondes, un combat de dix minutes environ 80. Une image prend 5 à 6 millisecondes de calcul, comme les autres recherches.
 - **Le nombre affiché** : sur 72 réponses, 0,8 DPS sous la vérité en moyenne, une seule hors de sa marge. Lu sur les combats qui ont choisi l’arbre, il serait trop flatteur de 2,6 DPS chez le Chasseur et de 5,5 chez le Paladin.
 
 ## Régler ma façon de jouer
 
 Dans **Adversaire**, un bouton cherche la meilleure combinaison des habitudes pour cette fiche et ce combat. La réponse dit lesquelles changent et ce que l’ensemble rapporte. **Jouer comme ça** règle la fiche.
 
-La recherche essaie chaque habitude, puis les plus prometteuses deux par deux, et recommence tant que quelque chose s’améliore. Elle part de la façon de jouer du joueur, puis de celle que demandent ses talents. Une habitude qui n’apporte rien seule revient à ce que fait le joueur. Le nombre vient de combats nouveaux. Une à quatre secondes en jeu.
+La recherche essaie chaque habitude, puis les plus prometteuses deux par deux, et recommence tant que quelque chose s’améliore. Elle part de la façon de jouer du joueur, puis de celle que demandent ses talents. Quand plus rien ne s’améliore, chaque habitude repasse seule sur quatre fois plus de combats, puis seize fois plus pour celles qui gardent une chance : un gain de moins d’un centième se cache dans le hasard d’un premier coup d’œil. Une habitude qui n’apporte rien seule revient à ce que fait le joueur. Le nombre vient de combats nouveaux. Une à six secondes en jeu.
 
 Trois choses ne sont jamais touchées :
 
@@ -122,7 +122,7 @@ Trois choses ne sont jamais touchées :
 - la famille du familier, qui a sa propre liste ;
 - Exposer l’armure quand le joueur l’entretient déjà, parce que tout son groupe en profite.
 
-`tests/search.py` compare le résultat à toutes les combinaisons possibles du Paladin et du Chasseur.
+`tests/search.py` compare le résultat à toutes les combinaisons possibles du Paladin, du Chasseur et du Guerrier.
 
 ## La tenue, puis les talents et les habitudes
 

@@ -116,7 +116,7 @@ local basis={
  ["MAGE.frost"]={sp=1,frost=.9,int=.4,spi=.4,mp5=1,bow=6,rates={hr=.3},{20,bow=2.5},{30,bow=1.5},{40,bow=1}},
  ["MAGE.fire"]={sp=1,fire=.9,int=.4,spi=.4,mp5=1,bow=6,rates={cr=1.2},{20,bow=2.5},{30,bow=1.5},{40,bow=1}},
  ["MAGE.arcane"]={sp=1,arcane=.9,int=.3,spi=.4,mp5=1,bow=6,{20,int=.5,bow=2.5},{30,int=.6,spi=.6,mp5=1.2,bow=1.5},{40,bow=1}},
- -- docs/CLASSES.md, « Le Démoniste avant le niveau 60 »: where each number comes from. His effects tick while the demon
+ -- docs/DEMONISTE.md, « Avant le niveau 60 »: where each number comes from. His effects tick while the demon
  -- strikes and the wand shoots; then drained life takes the place of the wand, at level 30 for Affliction. Life Tap turns his life
  -- into mana, one for one: a point of Stamina is fifteen of it, like a point of Intellect. Suppression, that
  -- the way to level in Affliction takes first, leaves little to miss before the dungeons of level 60. Immolate is of Fire:
@@ -191,7 +191,7 @@ function W.weights()
  local one=(kind=="strike" and 14.6 or 8.3)*(level/60)^(kind=="strike" and 1.25 or 2.2)
  for word,points in pairs(rated) do w[word]=w[word] or one/points*(kind=="hold" and .3 or 1)*(mark.rates[word] or 1) end
  quiet,effect,slow,types=mark.quiet,mark.effect,mark.slow,nil
- for talent,by in pairs(mark.types) do if (learned[talent] or 0)>0 then types={rank=learned[talent],by=by} end end
+ for talent,by in pairs(mark.types) do if (learned[talent] or 0)>0 then types={rank=learned[talent],by=by,talent=talent} end end
  local main=0
  for _,v in pairs({w.str or 0,w.agi or 0,w.sp or 0,w.heal or 0,w.sta or 0}) do main=math.max(main,v) end
  for word,share in pairs({sta=.27,hp=.027,int=.1,spi=.1,mp5=.6,hp5=.4,mana=.005}) do w[word]=w[word] or share*main end
@@ -244,6 +244,28 @@ function W.extra(id,slot,rest)
  local skill,other=types and not i.ranged and types.by[i.wt],S.live and db.items[S.live.gear[slot==17 and 16 or 17]]
  local talent=skill and not (skill.once and other and other.wt==i.wt) and types.rank*skill[hand]*(w.crit or 0) or 0
  return (more*(w[hand] or 0)+talent)/one
+end
+-- The reason that no statistic gives: a talent of this character rewards the type of this weapon, and not the type of the
+-- one it replaces. The word of the sentence, the talent, and how much it gives in percent: the second list of numbers of the
+-- talent is the armor that a mace ignores, the third the blows that an axe or a sword adds, the first the critical strikes.
+local gives={Mace=2,Sword=3,Axe=3,Fist=1,Dagger=1}
+function W.craft(new,old,slot)
+ W.weights()
+ local i,worn=db.items[new],db.items[old]
+ local skill=types and i and not i.ranged and types.by[i.wt]
+ if not skill or worn and worn.wt==i.wt then return end
+ local other=S.live and db.items[S.live.gear[slot==17 and 16 or 17]]
+ if skill.once and other and other.wt==i.wt then return end
+ local talent=DeltaSimData.ranks[types.talent]
+ return i.wt,talent.ids[types.rank],talent.e[gives[i.wt]][types.rank]
+end
+-- Is a weapon of a type that he never learned worth a trip to a weapon master, for who strikes with it? Its skill starts from
+-- one, and rises within the hour: it has to bring more than a seventh of all that the worn weapon gives. Before level 10
+-- everything changes too fast.
+function W.errand(r,slot,suffix)
+ if (S.live and S.live.level or 60)<10 then return false end
+ local up,down=W.balance(r.list)
+ return up-down+W.extra(r.id,slot,true)-W.extra(r.old,slot,true)>=math.max(1,W.measure(r.old,suffix,slot)/7)
 end
 -- The same measure for a whole piece, in one place of the character: which ones are worth comparing first. Only what the
 -- role counts: ten points of Intellect do not make a ring for a Warrior. A one-handed weapon strikes with the main hand

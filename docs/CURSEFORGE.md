@@ -47,6 +47,18 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.29.0
+
+- At level 60, simulated fights for the Warlock, the Shadow Priest, the Elemental Shaman and the Balance Druid, less than 0.2% away from WoWSims on average. Feral Cat, Enhancement, Smite, tanks and healers keep comparing stats.
+- The game hotfixes of December 22 and 23 count for every class. The Mage changes the most: its spells hit 9 to 19% harder.
+- The Combat page warns you when your mana is almost empty before the end, and tells around what moment.
+- Hunter, at level 60: the effect of about twenty bows, crossbows and guns finally counts, 2 to 10 DPS. Against several targets, the gap to WoWSims goes from 0.8 to 0.3%, and the melee Hunter is right.
+- Hunter and Paladin: 355 items with an effect played one by one against WoWSims. Several trinkets and weapons were miscounted.
+- Mage, Priest, Shaman, Druid and Warlock: a quick answer asks for more proof before it says “better” or “worse”. On a few items it was wrong up to 12 times in a hundred.
+- My ideal outfit also counts what drops anywhere in the world and is sold at the auction house.
+- Below level 60, a weapon of a type that you can learn is suggested when it is worth the trip. When a talent favours a weapon type, the page says so.
+- Fixed: the signs on the items of your bank with version 1.60.2 of the game.
+
 ## Changelog · 0.28.0
 
 - For each class, the items suggested below level 60 were reviewed, then corrected. Every role now weighs stats its own way, level after level.

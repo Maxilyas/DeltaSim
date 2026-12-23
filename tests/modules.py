@@ -34,7 +34,8 @@ def catalogue(g,token):
     assert set(items.keys())==set(expected),set(items.keys())^set(expected)
     for k,i in expected.items():
         row=items[k]
-        assert row.phase==i['phase'] and bool(g.DeltaSimSources['items'][k])==bool(i.get('sources'))
+        known=[s for s in i.get('sources',[]) if s!={'drop':{'otherName':'World Drop'}}] # no place: the auction house has it
+        assert row.phase==i['phase'] and bool(g.DeltaSimSources['items'][k])==bool(known)
         stats=i['scalingOptions']['0'].get('stats',{})
         for pos,stat in [(0,'str'),(1,'agi'),(3,'int'),(5,'sp'),(9,'holy'),(14,'ap'),(15,'rap'),(17,'hr'),(18,'cr'),(19,'haste')]:
             assert (row.stats[stat] or 0)==stats.get(str(pos),0),(k,stat)
@@ -141,7 +142,8 @@ def plain(token):
         for stat,value in rows.items():
             k=PUBLISHED.get(stat)
             if k:assert abs((seen[name].weights[k] or 0)-(max(0,round(float(value),4)) if k in counts else 0))<1e-6,(token,name,stat,value,seen[name].weights[k])
-    files=' '.join(p.read_text(encoding='utf8') for p in (Path('.ref/forever/ui/specs')/token.lower()).rglob('*') if p.suffix in ('.ts','.siml','.json'))
+    # tools/kept holds what the reference had and gave up (tools/gear_modules.py).
+    files=' '.join(p.read_text(encoding='utf8') for p in (*(Path('.ref/forever/ui/specs')/token.lower()).rglob('*'),*Path('tools/kept').glob('*')) if p.suffix in ('.ts','.siml','.json'))
     for b in module.builds.values():
         assert '"%s"'%b.code in files or "'%s'"%b.code in files,(token,b.name,b.code)
         for ids in (b.gear or {}).values() if b.gear else ():assert ids in {i['id'] for i in first},(b.name,ids)

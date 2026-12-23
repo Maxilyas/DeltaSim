@@ -2,6 +2,8 @@
 
 Une étude, pas une fonction : avant le niveau 60, DeltaSim compare toujours les statistiques et ne donne aucun DPS. Un petit combat de Voleur, hors de l’addon (`tools/below60/`), dit si ce serait possible, avec quelle marge, et ce que le joueur y gagnerait.
 
+**Décidé le 23 décembre 2026** : les statistiques restent, de vrais combats seront d’abord enregistrés, et un DPS « bêta » suivra là où ils le confirment ([ETAT.md](../ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)).
+
 ## La réponse
 
 1. **Oui, c’est possible** : un combat au niveau 30 suit les règles du niveau 60 avec d’autres nombres, et presque toutes ces règles sont connues.
@@ -131,10 +133,10 @@ Les cinq moteurs ont des nombres écrits pour le niveau 60. Celui du Voleur en a
 ## Le plan
 
 1. **Les armes du Voleur, sans DPS** : fait. L’addon compte la vitesse de la main droite et le type d’arme que ses talents récompensent. C’est l’essentiel de ce que le joueur gagnerait à choisir ses pièces en DPS.
-2. **Deux enregistrements** de la demi-heure décrite plus haut, et un outil qui les compte.
+2. **Un carnet de combats** : si le joueur le demande, l’addon note chacun de ses combats dans ses propres fichiers, à tous les niveaux et pour toutes les classes. Il peut les copier et les partager. Un outil hors du jeu les compte.
 3. **Le moteur du Voleur à tout niveau.** Au niveau 60, il doit rendre les mêmes nombres au dernier chiffre. En dessous, il doit retrouver `reference.json`.
-4. **La page** : « ≈ 85 DPS, à 10 % près, contre une créature de ton niveau », en gris. Une pièce s’écrit en part du DPS, sans couleur de verdict tant que l’écart ne dépasse pas la marge.
-5. **« Mes vrais combats » avant le niveau 60**, pour que chacun voie si le total est juste chez lui.
+4. **La page**, en « bêta » : en mode expert, éteinte au départ, « ≈ 85 DPS, à 10 % près, contre une créature de ton niveau », en gris, à côté du DPS réel du joueur. Une pièce s’écrit en part du DPS, jamais « mieux » ni « moins bien ».
+5. **Classe par classe**, quand les combats enregistrés retrouvent le calcul à 10 % près.
 6. **Les autres classes**, dans l’ordre du tableau, chacune avec sa copie de WoWSims et ses propres mesures.
 
 ### Les risques

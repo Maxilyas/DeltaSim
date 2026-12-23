@@ -150,7 +150,7 @@ def main():
     chosen=[a for a in sys.argv[1:] if not a.startswith('-')];keep='--save' in sys.argv or not chosen
     # One class at a time: the measures of the others stay.
     proof=json.loads(eol.read(ROOT/'tests/use_order.json')) if chosen else {}
-    for token in chosen or ['ROGUE','HUNTER','PALADIN','MAGE','WARRIOR']:
+    for token in chosen or ['ROGUE','HUNTER','PALADIN','MAGE','WARRIOR','PRIEST','SHAMAN','DRUID','WARLOCK']:
         proof[token]=table(token)
         print(token,list(proof[token][0]['builds']),flush=True)
         for r in proof[token]:print('  %7d %-38s %+6.2f ± %.2f  -> %-5s'%(r['id'],r['name'],r['cost'],r['margin'],r['kept']),' '.join('%+.1f'%v[0] for v in r['builds'].values()),flush=True)

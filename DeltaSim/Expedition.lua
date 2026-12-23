@@ -476,10 +476,18 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   F.text(ui,X+82,Y+178,WI-120,20,T(a.old.id and "advice.now" or "items.nothing"),dim,12)
   if a.old.id then hover(ui,a.old,X+24,Y+150,WI-48,52,nil,M.slotNames[a.slot]).inventory=a.slot end
   icon(ui,a,X+28,Y+230,44)
-  local wide=WI-120-(a.amount and 74 or 0)
+  local lines={}
+  for _,cell in ipairs(a.verdict and a.verdict.view and a.verdict.view.cells or {}) do if cell.tone=="gain" or cell.tone=="loss" then lines[#lines+1]=cell end end
+  local wide=WI-120-(a.amount and 74 or lines[1] and 126 or 0)
   F.text(ui,X+82,Y+230,wide,24,fit(name(a),14,wide),quality(ui,a),14)
-  F.text(ui,X+82,Y+254,wide,20,fit(a.from,12,wide),dim,12)
+  F.text(ui,X+82,Y+254,wide,34,F.lay(a.from,12,wide,2),dim,12,nil,2)
   if a.amount then F.text(ui,X+WI-104,Y+230,76,44,a.amount,tone.up,22,"RIGHT") end
+  -- Three lines beside the picture: the first ones, then how many are left.
+  local top=Y+230+(#lines<3 and 22-11*#lines or -6)
+  for j=1,math.min(3,#lines) do
+   local rest=j==3 and #lines>3
+   F.text(ui,X+WI-154,top+(j-1)*20,126,20,rest and T("view.more",#lines-2) or fit(F.word(lines[j],14,126),14,126),rest and dim or shade(lines[j]),rest and 12 or 14,"RIGHT")
+  end
   F.mark(ui,"up",X+50,Y+215,22)
   hover(ui,a,X+24,Y+226,WI-48,52,a.open,a.from).slot=a.slot
  elseif not r then
@@ -679,7 +687,8 @@ local function column(ui,v,o,cx,Y,w)
  F.text(ui,cx-w/2+2,Y+110,w-4,30,lay(((o.where or ""):gsub(" (%d+)$","\194\160%1")),11,w-4,2),dim,11,"CENTER",2)
  if o.own then hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from).inventory=o.slot;return end
  local list={}
- for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do if cell.tone~="neutral" then list[#list+1]=cell end end
+ -- "To learn", above the picture, already says that its skill starts from nothing.
+ for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do if cell.tone~="neutral" and not (cell.start and o.verdict.errand) then list[#list+1]=cell end end
  if #list==0 and o.verdict.tells then F.text(ui,cx-w/2+4,Y+142,w-8,80,lay(o.verdict.tells,size,w-8,5),dim,size,"CENTER",5) end
  -- As many as the column holds. The last line counts the others. A pair names what goes in the other hand first.
  local top=o.mate and 161 or 142
@@ -795,17 +804,20 @@ local function detail(ui,v,X,Y)
  F.text(ui,X+88,Y+10,250,26,fit(name(o),long(name(o),16)<=250 and 16 or 14,250),quality(ui,o),long(name(o),16)<=250 and 16 or 14)
  F.text(ui,X+88,Y+36,250,20,fit(o.where or "",13,250),ink,13)
  F.text(ui,X+88,Y+56,250,36,lay((o.origin or o.from or "")..(o.choice and ", "..o.choice or ""),12,250,2),dim,12,nil,2)
- if o.killed then F.text(ui,X+88,Y+94,250,20,T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed),tier[1],12)
+ if r.errand then F.text(ui,X+88,Y+94,250,20,T("view.learnNote"),tone.same,12)
+ elseif o.killed then F.text(ui,X+88,Y+94,250,20,T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed),tier[1],12)
  elseif o.accepted then F.text(ui,X+88,Y+94,250,20,T("from.accepted"),tier[1],12)
  elseif V.charm(r) then F.text(ui,X+88,Y+94,250,20,fit(V.charm(r),12,250),r.lost and tone.same or dim,12) end
  hover(ui,o,X+10,Y+8,330,112,nil,(o.from or "").."\n"..rowTip(r)).slot=o.slot
  if r.view then
-  cells(ui,r,X+354,Y+12,264,(o.later or r.learn or o.hand or r.told) and 3 or 4)
+  cells(ui,r,X+354,Y+12,264,(o.later or r.learn or o.hand or r.told or r.craft) and 3 or 4)
   if o.later then F.text(ui,X+354,Y+92,264,22,T("view.reachNote",o.later),dim,12)
   elseif o.hand then F.text(ui,X+354,Y+90,264,34,lay(o.hand,12,264,2),tone.same,12,nil,2)
+  elseif r.errand then F.text(ui,X+354,Y+90,264,34,lay(T("view.errandNote"),12,264,2),tone.same,12,nil,2)
   elseif r.learn then F.text(ui,X+354,Y+92,264,22,T("view.learnNote"),tone.same,12)
-  -- An effect is not in the numbers above: said where they are read.
-  elseif r.told then F.text(ui,X+354,Y+90,264,34,lay(r.told,12,264,2),dim,12,nil,2) end
+  -- What a talent makes of the type of the weapon, and an effect, are not in the numbers above: said where they are read. The
+  -- effect has its number in the column too, the talent has not: it goes first.
+  elseif r.craft or r.told then F.text(ui,X+354,Y+90,264,34,lay(r.craft or r.told,12,264,2),dim,12,nil,2) end
  elseif r.delta then
   gauge(ui,r,X+354,Y+22,250,o.rough)
   local text=o.rough and T("items.rough",short(r.delta).." "..r.unit) or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit

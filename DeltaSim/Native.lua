@@ -65,7 +65,10 @@ function F.fit(text,size,w)
  return (out:gsub("[%s,:]+$","")).."…"
 end
 -- A statistic in its own words, or in its short ones when they do not fit.
-function F.word(cell,size,w) return cell.brief and F.width(cell.text,size)>w and cell.brief or cell.text end
+function F.word(cell,size,w)
+ if not cell.brief or F.width(cell.text,size)<=w then return cell.text end
+ return cell.short and F.width(cell.brief,size)>w and cell.short or cell.brief
+end
 -- The same on several lines: words fill them one after the other, the last line is cut.
 function F.lay(text,size,w,lines)
  local out,line,n={},"",1

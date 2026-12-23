@@ -225,18 +225,24 @@ function E.NewFight(c)
  -- The times written most often are snapped in place (Engine.lua, snap): a call costs more than the sum.
  local function later(kind) lateTail=lateTail+1;lateAt[lateTail],lateKind[lateTail]=floor((t+LATER)*1e6+.5)/1e6,kind end
  local function follow(kind,u) thenCount=thenCount+1;thenKind[thenCount],thenRoll[thenCount]=kind,u end
+ -- The reaction of a player, drawn once for each instant. The look that an event set reads the reaction that set it and
+ -- draws none: what the event brought is seen then (gcd.go, drawReactionTime, since 21 December 2026).
+ local function react()
+  if reactedAt==t then return end
+  reactedAt=t
+  if t==rare.eventLook then reaction=rare.eventReaction;return end
+  local s=R.reaction*MUL%MOD;R.reaction=s
+  reaction=.15+.2*s/MOD
+ end
  -- What happens wakes the rotation (gcd.go, ReactToEvent): it looks now if it was about to, otherwise after the
- -- player's reaction, drawn once for each instant.
+ -- player's reaction.
  local function stir(after)
   if not looking and lookAt<=t then look() end
   if after then
-   if reactedAt~=t then
-    reactedAt=t
-    local s=R.reaction*MUL%MOD;R.reaction=s
-    reaction=.15+.2*s/MOD
-   end
+   react()
    local at=floor((t+reaction)*1e6+.5)/1e6
    if at<lookAt then lookAt=at end
+   if at==lookAt then rare.eventLook,rare.eventReaction=at,reaction end
   elseif t<lookAt then lookAt=t end
  end
  local stirred -- the last instant that brought rage: the rotation was woken with it
@@ -284,14 +290,15 @@ function E.NewFight(c)
  end
  -- Yellow special: miss > dodge, then a separate crit chance of what lands (spell_outcome.go). One draw serves
  -- both: once landed, it is uniform above the misses and dodges, and its top share is the crit chance.
- local function special(tbl,bonus,canCrit,noDefense,surer)
+ -- aside: a blow on another target than the first, where the mark of Blackhand's Breadth is not.
+ local function special(tbl,bonus,canCrit,noDefense,surer,aside)
   local seen,miss,land,top
   return function(u)
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-(rare.hit+(surer or 0))/100)
     land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
-    top=canCrit==false and 2 or 1-(1-land)*meleeCrit(tbl,bonus)
+    top=canCrit==false and 2 or 1-(1-land)*meleeCrit(tbl,bonus-(aside and t<rare.markUntil and rare.mark or 0))
    end
    if u<miss then return "miss" elseif u<land then return "dodge" end
    return u>=top and "crits" or "hits"
@@ -470,7 +477,7 @@ function E.NewFight(c)
    -- A cone: every other target rolls its own hit and crit, on a second stream.
    for j=1,targets(t) do
     if j>1 then u=roll("chili adds") end
-    spell(r,65+c.sp+rare.sp+X.fire,u)
+    spell(r,65,u)
    end
   end
  -- kind: 1 a swing, 2 Heroic Strike or Cleave (4 on a second target, 7 when the first one was missed), 3 another
@@ -674,7 +681,8 @@ function E.NewFight(c)
   local dot=def.dot
   local d=dot and (dots[pr.key] or {untilT=0})
   if d then dots[pr.key]=d end
-  local steady,share=E.wounds.steady[def.spell],E.wounds.meets[def.spell]
+  -- plain: no defense type in the game's files. It lands without a roll and crits at the class's base chance alone, zero here.
+  local steady,share=E.wounds.steady[def.spell] or def.plain,E.wounds.meets[def.spell]
   local function tick(ev)
    local dmg=dot.tick*(def.magic and magicTaken or physical and might or 1)
    if not steady then
@@ -839,9 +847,9 @@ function E.NewFight(c)
   end
  end
  -- The record of a technique and the function that rolls one of its hits. A dodge opens Overpower.
- local function technique(name,src,tbl,bonus,canCrit,noDefense,surer)
+ local function technique(name,src,tbl,bonus,canCrit,noDefense,surer,aside)
   local r=record(name)
-  local outcome=special(tbl,bonus,canCrit,noDefense,surer)
+  local outcome=special(tbl,bonus,canCrit,noDefense,surer,aside)
   local hitRoll=src.." hit"
   return r,function()
    local s=R[hitRoll]*MUL%MOD;R[hitRoll]=s
@@ -935,8 +943,8 @@ function E.NewFight(c)
   local _,ohTry,adds,ohAdds
   if dual then _,ohTry=technique("Whirlwind","Whirlwind oh",ohT,c.ohCritBonus) end
   if crowd>1 then
-   _,adds=technique("Whirlwind","Whirlwind adds",mhT,c.mhCritBonus)
-   if dual then _,ohAdds=technique("Whirlwind","Whirlwind oh adds",ohT,c.ohCritBonus) end
+   _,adds=technique("Whirlwind","Whirlwind adds",mhT,c.mhCritBonus,nil,nil,nil,true)
+   if dual then _,ohAdds=technique("Whirlwind","Whirlwind oh adds",ohT,c.ohCritBonus,nil,nil,nil,true) end
   end
   local function round(main,base,first,others,factor,list)
    local hitOne=false
@@ -970,7 +978,7 @@ function E.NewFight(c)
    local base=weapon(mhLow,mhSpan,mhNorm,"sweep damage")
    if armorUntil<0 then setArmor() end
    local dmg=((base+phys)*might+thorn)*armor
-   local crit=roll("sweep crit")<meleeCrit(mhT,c.mhCritBonus)
+   local crit=roll("sweep crit")<meleeCrit(mhT,c.mhCritBonus-(t<rare.markUntil and rare.mark or 0))
    if crit then dmg=dmg*2;sweepLog.crits=sweepLog.crits+1 else sweepLog.hits=sweepLog.hits+1 end
    sweepLog.dmg=sweepLog.dmg+dmg
    landed(true,6,crit,hears.mhSpecial,nil,2)
@@ -1002,7 +1010,7 @@ function E.NewFight(c)
  end
  if crowd>1 then
   local r,try=technique("Cleave","Cleave",mhT,c.mhCritBonus)
-  local _,other=technique("Cleave","Cleave adds",mhT,c.mhCritBonus)
+  local _,other=technique("Cleave","Cleave adds",mhT,c.mhCritBonus,nil,nil,nil,true)
   cleave=function()
    rage=rage-cost[20569]
    r.casts=r.casts+1
@@ -1064,7 +1072,7 @@ function E.NewFight(c)
   zerkAt=snap(t+30)
   if c.berserkRage>0 then gain(c.berserkRage) end
  end)
- simple(1329555,"Reckless Swings",function() return swingsAt end,1,nil,function()
+ simple(1329555,"Reckless Swings",function() return swingsAt end,1.5,nil,function()
   swingsAt,chargesUntil,charges,slowMoved,rare.begun=snap(t+15),snap(t+8),4,true,true
  end)
  simple(2687,"Bloodrage",function() return bloodAt end,nil,nil,function()
@@ -1159,6 +1167,7 @@ function E.NewFight(c)
   local r=u.log
   r.casts=r.casts+1
   if def.custom=="rage" then gain(def.rage);return end
+  if u.id==13965 then rare.mark,rare.markUntil=def.stats.crit,snap(t+def.dur) end
   if def.custom then X.use(def,r,"use"..u.id);return end
   if def.every then
    -- Jom Gabbar: a stack now, then one more every `every` seconds up to its maximum, for its duration.
@@ -1213,13 +1222,6 @@ function E.NewFight(c)
   return list(t,t+QUEUE+1e-9,gcd,rage,duration-t,t>=lowAt,crowd==1 and 1 or targets(t),form,battle,berserk,berserkFrom,reaction,btAt,wwAt,btAt,opAt,
    picking and huge or slamAt,spearAt,picking and huge or stanceAt,wishAt,reckAt,sweepAt,bloodAt,zerkAt,swingsAt,cdsAt,potAt,shoutUntil,opFrom,opUntil,
    rendUntil,seen,rare.sunderUntil,not picking and not pressing and not nextSwing and t>=pressReady,mhNext,mhLast,ohNext,picking)
- end
- local function react()
-  if reactedAt~=t then
-   reactedAt=t
-   local s=R.reaction*MUL%MOD;R.reaction=s
-   reaction=.15+.2*s/MOD
-  end
  end
  -- One look (apl.go, DoNextAction): the first line of the list that can be pressed, again and again until none can.
  look=function(only)
@@ -1476,6 +1478,7 @@ function E.NewFight(c)
  local function clearCombat()
   phys=c.flatPhysical
   buffAP,buffCrit,buffAgiCrit,rare.spellCrit,rare.hit,rare.expertise,rare.pen,rare.spellHit,rare.sp=0,0,0,0,0,0,0,0,0
+  rare.mark,rare.markUntil=0,0
   buffHaste=1
   rare.minor,rare.major,rare.item,rare.tortureEnd,rare.tortureStacks=0,0,0,0,0
   stats=stats+1;armorUntil=-1
@@ -1494,7 +1497,7 @@ function E.NewFight(c)
   angerNext=c.angry and 5 or huge
  end
  -- The pull. Before it: Berserker Rage at -4.5 s, for Arms the Battle Stance at -4, Bloodrage and Battle Shout at
- -- -3, Reckless Swings (-1.5, Arms -1), then Intercept or Charge at -0.9 (the prepull of the three lists).
+ -- -3, Reckless Swings at -1.5, then Intercept or Charge at -0.9 (the prepull of the three lists).
  local arms=c.style=="arms"
  local function clearRage()
   rage=min(maxRage,50+c.berserkRage)
@@ -1508,8 +1511,7 @@ function E.NewFight(c)
   zerkAt,bloodAt,bloodNext,bloodLeft=25.5,c.bloodCD-3,0,8
   swingsAt,charges,chargesUntil=0,0,0
   if known[1329555] then
-   local at=arms and -1 or -1.5
-   swingsAt,charges,chargesUntil=at+15,4,at+8
+   swingsAt,charges,chargesUntil=13.5,4,6.5
   end
   shoutUntil=c.raidShout and 0 or 177
   if not c.raidShout then buffAP=buffAP+c.shout end
@@ -1523,6 +1525,7 @@ function E.NewFight(c)
   pressing,nextSwing,pressAt,pressReady=nil,nil,0,0
   queued,queueAt,queuedOn,holding,looking=nil,0,-1,nil,false
   reactedAt,reaction,lookAt=-1,.25,0
+  rare.eventLook=nil
   mhNext,mhLast,ohNext=ARRIVAL,-9,dual and ohSpeed/2 or huge
   clearUses()
   slowMoved,rare.begun=true,true

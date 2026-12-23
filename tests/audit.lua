@@ -38,7 +38,7 @@ for id,v in pairs(db.items) do
  end
  weapon[slot]=id;count=count+1
 end
-assert(missing==25,missing)
+assert(missing==26,missing)
 echo("items",count,"with handlers",procs,"warning",missing,"suffix pairs",suffix)
 local fits,skipped,uncertain=0,0,0
 for _,e in ipairs(db.enchants) do

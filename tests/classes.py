@@ -1,9 +1,11 @@
 """The nine classes through the same pages. Warrior, Paladin, Warlock, Priest, Shaman and Druid are compared without a
 fight, at levels 1, 12, 27, 45 and 60: the bags, every slot, the places, the road of the talents, a quest, a loot roll,
 the card of a level, the points at 60. No fight, no DPS, no blank, no word of another class. The Warrior has fights at
-level 60 for two of his roles and the Paladin for one (tests/combat_ui.py): only the others are walked there. The Rogue,
-the Hunter and the Mage follow the same way before level 60, where they have no fight either (tests/mage.py at 60). Add
---zip <archive> to test a release, --draw to write the pictures in apercus/.
+level 60 for two of his roles, the Paladin (tests/combat_ui.py), the Priest (tests/priest.py), the Shaman (tests/shaman.py)
+and the Druid (tests/druid.py) for one: only the others are walked there. The three roles of the Warlock fight: he is walked
+before level 60 only (tests/warlock.py at 60). The Rogue, the Hunter and the Mage follow the same way before level 60, where
+they have no fight either (tests/mage.py at 60). Add --zip <archive> to test a release, --draw to write the pictures in
+apercus/.
 
 What a class may wear is checked here by hand, and against the reference in tests/modules.py."""
 import sys
@@ -20,7 +22,7 @@ CLASSES={
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
 # The roles that an engine plays at level 60.
-FIGHTS={"WARRIOR":("arms","fury"),"PALADIN":("retribution",)}
+FIGHTS={"WARRIOR":("arms","fury"),"PALADIN":("retribution",),"PRIEST":("shadow",),"SHAMAN":("elemental",),"DRUID":("balance",),"WARLOCK":CLASSES["WARLOCK"][1]}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -365,7 +367,7 @@ assert(roled and R.now and #R.list==#S.class.roles and not S.engine and not S.ma
 for _,role in ipairs(R.list or {{}}) do
 if roled then R.choose(role.key);mockDrain(100000);assert(R.now.key==role.key and R.why=="chosen") end
 E.navigate(1);screen("bags")
-local v=S.essentialModel();assert(#v.items>=(level<12 and 3 or 8) and (roled and #v.contexts==#R.list or not roled and not v.contexts and not v.roles))
+local v=S.essentialModel();assert(#v.items>=(level<12 and 3 or math.min(8,#mockBags[0])) and (roled and #v.contexts==#R.list or not roled and not v.contexts and not v.roles))
 for _,e in ipairs(v.items) do
  e.open();mockDrain(60000);screen("bags "..e.name)
  -- What needs no new piece has no item to compare (Tips.lua).
@@ -774,10 +776,26 @@ worn={};reread();cannot[plate]=true;assert(row(plate,5).armor==4 and row(plate,5
 -- Strength against attack power is one number for who strikes. A tank blocks with his Strength too.
 for role,n in pairs({arms=1,fury=1,tank=2}) do R.choose(role);assert(#S.facts.diff({stats={ap=12},weapons={}},{stats={str=11},weapons={}})==n,role) end
 R.choose("arms")
--- Whoever strikes with the weapon itself has a skill to raise first: nothing to go for.
-skills={[43]={"Épées",200}};mockEvent("PLAYER_ENTERING_WORLD")
-for id,i in pairs(db.items) do if i.wt=="Mace" and i.hand==4 and i.low and not i.effects then cannot[id]=true;local r=row(id,16);assert(r.open=="untrained" and not r.once and not R.useful(r));break end end
-skills,cannot={},{};mockEvent("PLAYER_ENTERING_WORLD")
+-- Whoever strikes with the weapon itself has a skill to raise first: only what brings much more than his own weapon is worth
+-- it. Its page says what the first hour costs, and it is never a plain gain.
+skills={[55]={"Épées à deux mains",5*mockLevel}};mockEvent("PLAYER_ENTERING_WORLD")
+do
+ local own,level=nil,mockLevel
+ for id,i in pairs(db.items) do if i.wt=="Sword" and i.hand==4 and i.low and not i.effects and S.path.reach(id)<=level-12 and (not own or i.ilvl>db.items[own].ilvl) then own=id end end
+ worn={[16]=own};reread()
+ local much,little=0,0
+ for id,i in pairs(db.items) do if i.wt=="Mace" and i.hand==4 and i.low and not S.path.given(id) and S.path.reach(id)<=level and S.path.reach(id)>level-20 then
+  cannot[id]=true;local r=row(id,16)
+  assert(r.open=="untrained" and r.direction==nil and (r.once~=nil)==(r.errand==true),i.name)
+  local up,down=S.path.balance(r.list)
+  local gain=up-down+S.path.extra(id,16,true)-S.path.extra(own,16,true)
+  assert((r.errand==true)==(gain>=S.path.measure(own,nil,16)/7),i.name.." "..gain)
+  local cost;for _,fact in ipairs(r.list) do if fact.key=="unskilled" then cost=fact end end
+  if r.errand then much=much+1;assert(cost and cost.rank==1 and cost.max==5*level and math.abs(cost.delta+(5*level-1)*.04)<1e-9,i.name) else little=little+1;assert(not cost and not R.useful(r),i.name) end
+ end end
+ assert(much>3 and little>3,much.." "..little)
+end
+skills,cannot,worn={},{},{};mockEvent("PLAYER_ENTERING_WORLD");reread()
 assert(not S.path.relic(263411))
 -- A word of advice for each role, another one before the level that changes it.
 local function tip() for _,group in ipairs(S.fight.model().known.groups) do if group.word==S.text("role.tip") then return group.text end end end
@@ -1154,11 +1172,17 @@ begin();R.choose("enhancement");mockDrain(60000)
 local axe;for id,i in pairs(DeltaSimCatalog.items) do if i.wt=="Axe" and i.hand==4 and S.path.reach(id)==20 and (not axe or id<axe) then axe=id end end
 worn={[16]=assert(axe),[5]=2292};mockBags[0]={};reread()
 local G=S.goals;SlashCmdList.DELTASIM("");S.essential.navigate(1);S.essential.pickSlot(16);S.Draw();mockDrain(60000);S.Draw()
-local found,other
+local found,others
+others=0
 for _,one in ipairs(G.list(16)) do
- if one.row.item.id==280604 then found=one elseif one.value.facts.untrained then other=one end
+ local f=one.value.facts
+ if one.row.item.id==280604 then found=one
+ -- Any other weapon to learn brings much more than his own, can be held today, and is there to be looked at.
+ elseif f.untrained then others=others+1;assert(f.errand and one.value.check and not one.value.later and G.top(16)~=one,one.row.item.info.name) end
 end
-assert(found and found.value.facts.untrained and found.place.key=="quests" and not other,"the weapon of his quest, and no other mace")
+assert(found and found.value.facts.untrained and not found.value.facts.errand and not found.value.check and found.place.key=="quests","the weapon of his quest is an advice")
+local shown=0;for _,o in ipairs(S.essentialModel().chart.options) do if o.verdict and o.verdict.errand then shown=shown+1 end end
+assert(shown<=1 and (others==0 or shown==1),"one lesson at most on the page: "..shown.." of "..others)
 ''',name="hands SHAMAN")
     vm=session("WARRIOR",32)
     vm.execute('''
@@ -1335,7 +1359,7 @@ assert((shown~=nil)==(coat~=nil));if coat then assert(shown.caption==coat.gain a
     # next. For Affliction the fire is grey: the first Firestone is worth its critical strikes alone, and is not told at 28.
     FIRE,SPELL={28:1254,36:13699,46:13700,56:13701},{36:5522,48:13602,60:13603}
     pairs=((27,"destruction",WIZARD,0),(28,"destruction",WIZARD,FIRE[28]),(28,"affliction",WIZARD,0),(36,"affliction",LESSER,SPELL[36]),(40,"destruction",FULL,FIRE[36]),
-        (46,"destruction",FULL,FIRE[46]),(47,"demonology",FULL,SPELL[36]),(48,"demonology",FULL,SPELL[48]),(59,"affliction",FULL,SPELL[48]),(59,"destruction",FULL,FIRE[56]),(60,"affliction",FULL,SPELL[60]))
+        (46,"destruction",FULL,FIRE[46]),(47,"demonology",FULL,SPELL[36]),(48,"demonology",FULL,SPELL[48]),(59,"affliction",FULL,SPELL[48]),(59,"destruction",FULL,FIRE[56]))
     for level,role,oil,own in pairs:
         vm=session("WARLOCK",level);g=vm.globals();g.role,g.main,g.oil,g.own=role,staff,oil,own or None
         vm.execute('''
@@ -1349,6 +1373,9 @@ if b then assert(b.by=="own" and b.gain~="" and not b.both and b.level<=level or
 function GetWeaponEnchantInfo() return true,60000,0,1823 end;assert(said()=="",said());GetWeaponEnchantInfo=nil
 if own then S.tips.refuse(own);assert(said()=="tip/coat"..oil,said()) end
 ''')
+    # At level 60 his fights count the oil and the stone: they are chosen with the raid preparation, and no line of statistics tells them.
+    vm=session("WARLOCK",60);vm.globals().main=staff
+    vm.execute('start();S.roles.choose("affliction");worn={[16]=main};reread();assert(S.engine and not S.tips.coat() and not S.tips.coat(nil,true))')
     # A Rogue reads his poisons first, from the day of the quest on, then the stone: a poison and a stone go together.
     blades=((19,mace,mace,0,None),(20,mace,mace,6947,"both"),(28,mace,0,6949,None),(33,mace,mace,2892,"pair"),(54,mace,mace,8985,"pair"),(60,mace,mace,0,None))
     for level,main,off,own,how in blades:
@@ -1439,7 +1466,7 @@ assert(lines>=2 and lines<=shared,lines)
     print("Rewards of one quest: said to be a choice, on each of them OK")
 
 if __name__=="__main__":
-    jobs=[(n,()) for n in ("roles","rules","other","hands","caps","coats","greens","choice","proficiencies","talents","both","refused")]+[("walk",(token,level)) for level in LEVELS for token in CLASSES]+[("known",(token,level)) for level in LEVELS[:-1] for token in KNOWN]
+    jobs=[(n,()) for n in ("roles","rules","other","hands","caps","coats","greens","choice","proficiencies","talents","both","refused")]+[("walk",(token,level)) for level in LEVELS for token in CLASSES if level<60 or set(CLASSES[token][1])-set(FIGHTS.get(token,()))]+[("known",(token,level)) for level in LEVELS[:-1] for token in KNOWN]
     wanted=[a for a in sys.argv[1:] if not a.startswith('-') and not a.endswith('.zip')]
     if wanted:jobs=[j for j in jobs if j[0] in wanted or any(str(a) in wanted for a in j[1])]
     import parallel

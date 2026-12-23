@@ -4,8 +4,8 @@ enchants and the suffixes are in Gear.lua (tools/gear.py), what a class may wear
 The Hunter has an engine and one way to be played (engine="mana", ManaProfiles.lua). For the others the module says how
 the class can be played (roles), which statistics count for each way (epStats of the reference) and the weights that the
 reference publishes for it, if any. Some of them have an engine too: the Paladin the Hunter's, for one role of his three,
-the Warrior his own (engine="rage"), for two, the Mage (engine="caster", CasterProfiles.lua). docs/CLASSES.md says what
-each step asks for."""
+the Warrior his own (engine="rage"), for two, the Mage (engine="caster", CasterProfiles.lua), the Shaman the Mage's, for one.
+docs/CLASSES.md says what each step asks for."""
 import json,re
 from pathlib import Path
 from gear import ABLE,numbers,pinned
@@ -25,6 +25,10 @@ classes={
 names=dict(Strength='str',Agility='agi',Intellect='int',SpellDamage='sp',HolyDamage='holy',SpellPiercing='pierce',
     Spirit='spi',AttackPower='ap',RangedAttackPower='rap',HitRating='hr',CritRating='cr',HasteRating='haste',
     ArmorPenetration='arp',ExpertiseRating='er',MP5='mp5',MainHandDps='mh',OffHandDps='oh',RangedDps='bow',
+    # One weapon, three numbers: its damage a second, its whole blow, and its speed, in seconds for a hand, in shots a second
+    # for a bow (EquipmentPoints.lua, accumulate).
+    MainHandAverageHit='mhHit',OffHandAverageHit='ohHit',RangedAverageHit='bowHit',
+    MainHandWeaponSpeed='mhSpeed',OffHandWeaponSpeed='ohSpeed',RangedAttacksPerSecond='bowSpeed',
     SchoolHitPercentHoly='holyHit',RangedHitPercent='rhit')
 def table(**fields):
     return '{'+','.join(k+'='+lua(v) for k,v in fields.items() if v is not None and v is not False)+ '}'
@@ -127,6 +131,10 @@ def build(key,c):
     print(key)
 # ---- the classes without an engine
 SPECS=repo/'ui/specs'
+def read(path):
+    """A file of the reference. The Warlock's SM/Ruin left it on 21 December 2026: tools/kept has what it was."""
+    p=SPECS/path
+    return (p if p.exists() else root/'tools/kept'/p.name).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
 # melee ones, the spell ones, or both.
 COUNT=dict(Strength=['str'],Agility=['agi'],Stamina=['sta'],Intellect=['int'],Spirit=['spi'],HealingPower=['heal'],SpellDamage=['sp'],
@@ -221,21 +229,23 @@ def number(entry):
     while isinstance(entry,dict):entry=entry.get('itemId',entry.get('effectId',entry.get('id',next(iter(entry.values())))))
     return entry
 def outfit(path):
-    """{slot: item} and {slot: enchant} of a gear file, in either format of the reference."""
-    text=(SPECS/path).read_text(encoding='utf8')
+    """{slot: item}, {slot: enchant} and {slot: random suffix} of a gear file, in either format of the reference."""
+    text=read(path)
     if path.endswith('.json'):
         data=json.loads(re.sub(r',(\s*[\]}])',r'\1',text))
         rows=(data.get('player',{}).get('equipment') or data)['items']
-        return {s:i['id'] for s,i in zip(SLOTS,rows) if i.get('id')},{s:i['enchant'] for s,i in zip(SLOTS,rows) if i.get('enchant')}
-    gear,ench={},{}
+        return tuple({s:i[k] for s,i in zip(SLOTS,rows) if i.get(k)} for k in ('id','enchant','randomSuffix'))
+    gear,ench,suffix={},{},{}
     for slot,item,rest in re.findall(r'^\s*('+'|'.join(SPOTS)+r')\s+(\w+)(.*)$',text,re.M):
         gear[SPOTS[slot]]=number(NAMES['items'][item])
         plus=re.search(r'\+\s*(\w+)',rest)
         if plus:ench[SPOTS[slot]]=number(NAMES['enchants'][plus[1]])
+        rolled=re.match(r'\s+(of_\w+)',rest)
+        if rolled:suffix[SPOTS[slot]]=number(NAMES['suffixes'][rolled[1]])
     assert len(gear)>12,path
-    return gear,ench
+    return gear,ench,suffix
 def code(path,marker=None):
-    text=(SPECS/path).read_text(encoding='utf8')
+    text=read(path)
     if path.endswith('.siml'):return re.search(r'^talents "([\d-]+)"',text,re.M)[1]
     if path.endswith('.json'):return json.loads(text)['player']['talentsString']
     return re.search(r'export const '+marker+r'\b.*?talentsString: \'([\d-]+)\'',text,re.S)[1]
@@ -283,7 +293,7 @@ PLAIN={
    # before them: Healing Light waited for level 20 instead of 15, Illumination ended at 31 instead of 24.
    ('holyRoad','holy','spiritualFocus=5 healingLight=3 reverence=2 illumination=5 divineFavor=1 infusionOfLight=2 oathOfLight=1 divinePrecision=1 holyShock=1 boundlessLight=2 divinePrecision=2 '
    'divineStrength=1 holyPower=5 lightsVigil=1 divineIntellect=5 divineStrength=5 precision=3 sacredDuty=2 toughness=5 anticipation=1')]),
- 'Priest':dict(color='F0F0F0',first='shadow',roles=[
+ 'Priest':dict(color='F0F0F0',first='shadow',engine='caster',fights=('shadow',),roles=[
   # The cap of a Priest is that of a school. Shadow Focus helps his Shadow spells; Holy Precision already leaves nothing to
   # miss to a Holy one, and the weights of Smite are those of who has it.
   dict(key='shadow',spec='priest/dps',tree=3,aim='shadowFocus',schools=['shadow'],weights=[('shadow','priest/dps/presets.ts','ShadowEpWeights')],
@@ -297,10 +307,11 @@ PLAIN={
   # wand, and Spirit Tap. Mind Flay at level 22, Shadowform at 42, then the mana of Discipline.
   roads=[('shadowRoad','shadow','wandSpecialization=2 spiritTap=5 improvedShadowWordPain=2 improvedMindBlast=3 mindFlay=1 improvedMindFlay=2 improvedMindBlast=5 '
    'vampiricEmbrace=1 shadowWeaving=3 shadowFocus=5 shadowReach=1 darkness=5 shadowform=1 twinDisciplines=3 mentalStrength=5 meditation=3 twinDisciplines=5 innerFocus=1 mentalAgility=3 shadowReach=2')]),
- 'Shaman':dict(color='5B86FF',first='enhancement',roles=[
+ # Both sets of talents of his page wear the same outfits.
+ 'Shaman':dict(color='5B86FF',first='enhancement',engine='caster',fights=('elemental',),roles=[
   dict(key='elemental',spec='shaman/elemental',tree=1,weights=[('elemental','shaman/elemental/presets.ts','DefaultEpWeights')],
    builds=[('elemental',('shaman/elemental/defaults.siml',),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml')),
-    ('focus',('shaman/elemental/presets.ts','ShamanisticFocusTalents'),{})]),
+    ('focus',('shaman/elemental/presets.ts','ShamanisticFocusTalents'),dict(pre='shaman/elemental/gear_sets/pre_raid.gear.siml',bis='shaman/elemental/defaults.siml'))]),
   dict(key='enhancement',spec='shaman/enhancement',tree=2,two=True,mind=True,weights=[('enhancement','shaman/enhancement/presets.ts','PreRaidEpWeights')],
    builds=[('enhancement',('shaman/enhancement/defaults.siml',),dict(pre='shaman/enhancement/gear_sets/pre_raid.gear.siml',bis='shaman/enhancement/defaults.siml'))]),
   dict(key='restoration',spec='shaman/restoration',tree=3,also=['SpellDamage'],weights=[],builds=[('riptide',('shaman/restoration/presets.ts','RestorationTalents'),{})])],
@@ -331,25 +342,26 @@ PLAIN={
    'criticalMass=3 blastWave=1 impact=3 firePower=3 improvedScorch=2 combustion=1 arcaneConcentration=5 precision=3 improvedScorch=3 incineration=4'),
    ('arcaneRoad','arcane','wandSpecialization=2 improvedChanneling=3 missileBarrage=2 arcaneConcentration=3 arcaneBlast=1 arcaneConcentration=5 arcaneImpact=2 arcaneWrath=1 arcaneMeditation=3 '
    'arcaneImpact=3 presenceOfMind=1 arcaneMind=5 arcaneInstability=3 improvedChanneling=4 arcanePower=1 improvedChanneling=5 accelerant=5 incineration=5 precision=3 arcaneSubtlety=2 burningSoul=3 arcaneResilience=1')]),
- 'Warlock':dict(color='A898DA',first='affliction',roles=[
+ 'Warlock':dict(color='A898DA',first='affliction',engine='caster',roles=[
   dict(key='affliction',spec='warlock/dps',tree=1,also=['HP5'],schools=['shadow'],weights=[],
-   builds=[('wrack',('warlock/dps/builds/aff_wrack.build.json',),dict(bis='warlock/dps/gear_sets/aff_wrack.gear.json')),('ruin',('warlock/dps/builds/sm_ruin.build.json',),dict(bis='warlock/dps/gear_sets/sm_ruin.gear.json'))]),
+   builds=[('wrack',('warlock/dps/builds/aff_wrack.build.json',),dict(pre='warlock/dps/gear_sets/aff_wrack_preraid.gear.json',bis='warlock/dps/gear_sets/aff_wrack.gear.json')),('ruin',('warlock/dps/builds/sm_ruin.build.json',),dict(pre='warlock/dps/gear_sets/aff_wrack_preraid.gear.json',bis='warlock/dps/gear_sets/sm_ruin.gear.json'))]),
   dict(key='demonology',spec='warlock/dps',tree=2,also=['HP5'],schools=['shadow','fire'],weights=[],
-   builds=[('demoFire',('warlock/dps/builds/demo_fire_brand.build.json',),dict(bis='warlock/dps/gear_sets/demo_fire_brand.gear.json')),('demoShadow',('warlock/dps/builds/demo_shadow_brand.build.json',),dict(bis='warlock/dps/gear_sets/demo_shadow_brand.gear.json'))]),
+   builds=[('demoFire',('warlock/dps/builds/demo_fire_brand.build.json',),dict(pre='warlock/dps/gear_sets/demo_fire_brand_preraid.gear.json',bis='warlock/dps/gear_sets/demo_fire_brand.gear.json')),('demoShadow',('warlock/dps/builds/demo_shadow_brand.build.json',),dict(pre='warlock/dps/gear_sets/demo_shadow_brand_preraid.gear.json',bis='warlock/dps/gear_sets/demo_shadow_brand.gear.json'))]),
   dict(key='destruction',spec='warlock/dps',tree=3,also=['HP5'],schools=['fire','shadow'],weights=[],
-   builds=[('destruction',('warlock/dps/builds/destro.build.json',),dict(bis='warlock/dps/gear_sets/destro.gear.json'))])],
+   builds=[('destruction',('warlock/dps/builds/destro.build.json',),dict(pre='warlock/dps/gear_sets/destro_preraid.gear.json',bis='warlock/dps/gear_sets/destro.gear.json'))])],
   # From the top of their trees, the raid builds of the reference make Corruption instant at level 21, or never, light
   # Conflagrate at 33, and leave out what a Warlock alone lives on. Here each talent comes the day it opens, at the steps of the guides
   # written for this version. Affliction: Corruption instant at 14, Improved Drains before Drain Life takes the place of the wand at
   # 30, Siphon Life at 30, Wrack at 40. Demonology: Demonic Brand at 27, Soul Link at 30, Demonic Pact at 40. Destruction: the talents
-  # of the raid build, with Shadowburn at 20, Conflagrate at 25 and Incinerate at 40 (docs/CLASSES.md).
+  # of the raid build, with Shadowburn at 20, Conflagrate at 25 and Incinerate at 40 (docs/DEMONISTE.md).
   roads=[('afflictionRoad','affliction','improvedCorruption=5 suppression=5 improvedLifeTap=2 improvedDrains=3 nightfall=2 felConcentration=3 siphonLife=1 soulSiphon=3 improvedBaneOfAgony=1 '
    'shadowMastery=5 wrack=1 improvedBaneOfAgony=2 malevolence=5 pandemic=3 demonicEmbrace=5 felVitality=3 demonicAegis=2 demonicSacrifice=1'),
    ('demonologyRoad','demonology','unholyPower=5 demonicEnergies=2 felVitality=3 demonicSacrifice=1 masterSummoner=2 improvedSayaad=2 demonicBrand=3 felDomination=1 improvedSayaad=3 soulLink=1 '
    'demonicKnowledge=3 demonicEmbrace=1 masterDemonologist=5 demonicPact=1 improvedCorruption=5 improvedLifeTap=2 improvedDrains=3 suppression=5 pandemic=3 malevolence=2'),
    ('destructionRoad','destruction','bane=5 aftermath=5 shadowburn=1 ruin=4 conflagrate=1 agonizingFlames=3 ruin=5 fireAndBrimstone=3 baneOfHavoc=1 cataclysm=1 shadowAndFlame=5 incinerate=1 '
    'cataclysm=3 suppression=5 improvedCorruption=5 improvedLifeTap=2 improvedBaneOfAgony=2 pandemic=3 amplifyCurse=1')]),
- 'Druid':dict(color='FF9B4A',first='cat',roles=[
+ # The Balance Druid fights with spells (DruidCombat.lua). The two animals and the healer keep statistics and points.
+ 'Druid':dict(color='FF9B4A',first='cat',engine='caster',fights=('balance',),roles=[
   dict(key='balance',spec='druid/balance',tree=1,weights=[('balance','druid/balance/presets.ts','DefaultEpWeights')],
    builds=[('balance',('druid/balance/defaults.siml',),dict(pre='druid/balance/gear_sets/pre_raid.gear.siml',bis='druid/balance/defaults.siml'))]),
   dict(key='cat',spec='druid/feralcat',tree=2,weights=[('cat','druid/feral_ep.ts','CatEp')],forms=True,
@@ -452,7 +464,7 @@ def plain(key,c):
             style=c.get('styles',{}).get(name);pet=c.get('pet') if style else None
             for tier in ('pre','bis'):
                 if tier in outfits:
-                    gear,ench=outfit(outfits[tier]);models.append(dict(name=token+'.'+name,role=r['key'],code=talents_,style=style,tier=tier,pet=pet,gear=gear,ench=ench))
+                    gear,ench,suffix=outfit(outfits[tier]);models.append(dict(name=token+'.'+name,role=r['key'],code=talents_,style=style,tier=tier,pet=pet,gear=gear,ench=ench,suffix=suffix or None))
             if not outfits:models.append(dict(name=token+'.'+name,role=r['key'],code=talents_,style=style))
     clean=lambda rows:[{k:v for k,v in x.items() if v is not None and v is not False} for x in rows]
     write(key,['-- Generated by tools/gear_modules.py from WoWSims Forever '+revision+' (MIT)',

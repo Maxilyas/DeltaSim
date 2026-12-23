@@ -52,6 +52,9 @@ local function gives(sid,n)
  return #out>0 and table.concat(out,", ") or nil
 end
 local setText,steps
+-- A class that casts names what its sets change in a spell (setTexts). Its table only holds what a caster gains: a role that
+-- it leaves aside reads the steps, as before its engine.
+local casts=class and class.combat and class.combat.caster and class.combat
 S.language.follow(function()
  setText,steps={},{}
  for sid,list in pairs(special) do
@@ -69,6 +72,7 @@ S.language.follow(function()
    local what=gives(sid,n)
    steps[sid][n]=what and T("sets.gives",n,what) or T("sets.bonus",n)
   end
+  for n,key in pairs(casts and casts.setTexts and casts.setTexts[sid] or {}) do tiers[n]=T(key) end
   local model=S.engine=="rogue" and DeltaSimItems.sets[sid]
   if model then
    for n,bonus in pairs(model.bonuses) do
@@ -85,7 +89,7 @@ function W.sets(counts,id)
  local worn=counts[sid] or 0
  local lines={S.engine and T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn) or T(worn>1 and "sets.counts" or "sets.count",S.names.set(sid),worn)}
  for n=1,9 do
-  local label=setText[sid][n] or not S.engine and steps[sid][n]
+  local label=(S.engine or not (casts and class.fights)) and setText[sid][n] or not S.engine and steps[sid][n]
   if label then
    lines[#lines+1]=(worn>=n and "|cff00ff00" or "|cff9cb2ca")..(S.engine and T("bonus.line",T(worn>=n and "bonus.on" or "bonus.off"),n,label) or label).."|r"
   end

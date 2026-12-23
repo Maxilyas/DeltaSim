@@ -271,20 +271,22 @@
   "slot": 17,
   "must": [
    10823,
+   286430,
    9424
   ],
-  "top": 3,
-  "why": "Vanquisher's Sword, for a quest of Razorfen Downs: thirty damage a second and twenty-two attack power. Ginn-su Sword is quicker."
+  "top": 4,
+  "why": "Vanquisher's Sword, for a quest of Razorfen Downs: thirty damage a second and twenty-two attack power. Toofbreaker, of Krol'dok Stronghold, and Ginn-su Sword are quicker."
  },
  {
   "level": 40,
   "worn": "1=278567,2=274385,3=4252,15=9699,5=273038,9=274931,10=18238,6=4257,7=4830,8=10582,11=6321,12=276899,16=8225,17=9453,18=287069",
   "slot": 16,
   "must": [
+   275025,
    10823
   ],
-  "top": 4,
-  "why": "The same sword in the right hand of who fights without a dagger, beside three slower maces of the same damage: Sinister Strike takes their whole blow."
+  "top": 5,
+  "why": "The same sword in the right hand of who fights without a dagger, beside four maces of the same damage: Sinister Strike takes their whole blow, and three of them are slower."
  },
  {
   "level": 45,
@@ -302,10 +304,11 @@
   "worn": "1=284712,2=272184,3=277043,15=271716,5=273038,9=4259,10=3754,6=3562,7=274962,8=274490,11=2933,12=2039,13=275009,16=7945,17=277246,18=273033",
   "slot": 15,
   "must": [
-   219343
+   219343,
+   5257
   ],
-  "top": 3,
-  "why": "Filcher's Cowl: eleven Agility for a quest that only Rogues receive."
+  "top": 4,
+  "why": "Filcher's Cowl: eleven Agility for a quest that only Rogues receive. Dark Hooded Cape, of a rare creature of the Arathi Highlands, is worth as much."
  },
  {
   "level": 45,
@@ -326,11 +329,12 @@
   "talents": "-3200330212012321551",
   "slot": 17,
   "must": [
+   286430,
    279852,
    281665
   ],
-  "top": 2,
-  "why": "The same talent, for the left hand of who holds an axe in the right one: one mace is enough, in either hand."
+  "top": 4,
+  "why": "The same talent, for the left hand of who holds an axe in the right one: one mace is enough, in either hand. The four first ones are maces."
  },
  {
   "level": 47,
