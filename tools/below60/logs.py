@@ -1,0 +1,205 @@
+"""Real fights below level 60 beside those of the beta: the public reports of Warcraft Logs (docs/AVANT-60.md).
+
+    python tools/below60/logs.py find 100 --since 2026-12-05     opens so many reports that the sheets of the reference name: who levels there?
+    python tools/below60/logs.py read ROGUE                      their blows, their casts and their buffs
+    python tools/below60/logs.py rules ROGUE                     armor, misses, dodges, parries, glancing and critical blows, by gap of levels
+    python tools/below60/logs.py dps ROGUE                       alone on one creature: the real DPS beside the estimate of the same character
+
+The key: WCL_ID and WCL_SECRET in the environment, a client of https://www.warcraftlogs.com/api/clients/. It is written nowhere. An hour
+gives 1,000 points: a small report costs one of them, ten thousand blows too.
+What is read stays in .ref/logs, out of the repository, and each page is asked once. No name is ever asked for.
+logs.json says which talent each number is: the rules of the trees (five points a row, what must be full first) and what each player
+casts leave one answer for nearly all of them."""
+import argparse,base64,bisect,collections,datetime,hashlib,json,os,random,re,statistics as st,sys,time,urllib.error,urllib.request
+from pathlib import Path
+here=Path(__file__).resolve().parent
+root=here.parents[1]
+store=root/'.ref/logs'
+sys.path[:0]=[str(root/'tools'),str(root/'tests')]
+SPEC={'MAGE':1482,'DRUID':1484,'HUNTER':1485,'PALADIN':1486,'PRIEST':1487,'ROGUE':1488,'SHAMAN':1489,'WARLOCK':1490,'WARRIOR':1491}
+NAMES=json.loads((here/'logs.json').read_text(encoding='utf8'))
+HIT={0:'miss',1:'hit',2:'crit',4:'block',6:'glance',7:'dodge',8:'parry'}
+
+# ---- the questions
+token,spent=None,0
+def post(url,body,head):
+    for wait in (2,20,60):
+        try:return json.load(urllib.request.urlopen(urllib.request.Request(url,body,head),timeout=60))
+        except urllib.error.HTTPError as e:
+            if e.code not in(429,502,503):raise SystemExit('HTTP %d: %s'%(e.code,url))
+            time.sleep(wait)
+    raise SystemExit('no answer from '+url)
+def ask(query,**variables):
+    global token,spent
+    if not token:
+        key=os.environ.get('WCL_ID','')+':'+os.environ.get('WCL_SECRET','')
+        head={'Authorization':'Basic '+base64.b64encode(key.encode()).decode()} if key!=':' else {}
+        token=post('https://www.warcraftlogs.com/oauth/token',b'grant_type=client_credentials',head)['access_token']
+    r=post('https://forever.warcraftlogs.com/api/v2/client',json.dumps({'query':query,'variables':variables}).encode(),{'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+    data=r.get('data') or {}
+    spent=(data.get('rateLimitData') or {}).get('pointsSpentThisHour') or spent
+    if not data:raise SystemExit(json.dumps(r.get('errors'))[:300])
+    return data
+def load(name):return json.loads((store/name).read_text()) if (store/name).exists() else {}
+def save(name,what):store.mkdir(parents=True,exist_ok=True);(store/name).write_text(json.dumps(what))
+def events(code,fights,kind,source):
+    name=hashlib.sha1(json.dumps([code,fights,kind,source]).encode()).hexdigest()[:20]+'.json'
+    if (store/name).exists():return load(name)
+    out,start=[],None
+    while True:
+        d=ask('query($c:String!,$f:[Int],$s:Float){reportData{report(code:$c){events(fightIDs:$f,startTime:$s,dataType:%s,sourceID:%d,includeResources:true,limit:10000){data nextPageTimestamp}}} rateLimitData{pointsSpentThisHour}}'%(kind,source),c=code,f=fights,s=start)
+        e=d['reportData']['report']['events'];out+=e['data'];start=e['nextPageTimestamp']
+        if not start:break
+    save(name,out);return out
+
+# ---- who levels
+def find(a):
+    """The reports that the sheets of the reference name, by the first date that the sheet gives."""
+    codes={}
+    for f in (root/'.ref/forever/docs/evidence').glob('EV-*.md'):
+        t=f.read_text(encoding='utf8');days=re.findall(r'20\d\d-\d\d-\d\d',t)
+        for c in re.findall(r'\b[A-Za-z0-9]{16}\b',t):
+            if re.search(r'\d',c) and re.search('[A-Z]',c) and re.search('[a-z]',c):codes[c]=min(codes.get(c,'9'),min(days or ['9']))
+    seen=load('reports.json');pool=sorted(c for c,d in codes.items() if c not in seen and d>=(a.since or ''))
+    random.Random(a.seed).shuffle(pool)
+    for k in range(0,min(a.n,len(pool)),20):
+        part=pool[k:k+20]
+        d=ask('{'+''.join('r%d:reportData{report(code:"%s"){startTime fights(translate:false){id averageItemLevel gameZone{id}}}}'%(j,c) for j,c in enumerate(part))+' rateLimitData{pointsSpentThisHour}}')
+        for j,c in enumerate(part):
+            x=(d.get('r%d'%j) or {}).get('report');low=[]
+            if x:
+                zones={f['id']:(f['gameZone'] or {}).get('id') for f in x['fights']}
+                some=[f['id'] for f in x['fights'] if f['averageItemLevel'] and f['averageItemLevel']<48][:60]
+                if some:
+                    for e in ask('query($f:[Int]){reportData{report(code:"%s"){events(fightIDs:$f,dataType:CombatantInfo,limit:2000){data}}} rateLimitData{pointsSpentThisHour}}'%c,f=some)['reportData']['report']['events']['data']:
+                        n=9+sum(t['rank'] for t in e.get('talentTree') or [])
+                        if n<60:low.append({'fight':e['fight'],'who':e['sourceID'],'spec':e['specID'],'level':n,'talents':[[t['id'],t['rank']] for t in e['talentTree']],'gear':[[g['id'],g.get('permanentEnchant')] for g in e['gear']],'agility':e['agility'],'zone':zones.get(e['fight'])})
+                seen[c]={'at':x['startTime'],'zones':zones,'low':low}
+            else:seen[c]=None
+        save('reports.json',seen)
+        if spent>a.limit:break
+    count=collections.Counter()
+    for x in seen.values():
+        for q in {(e['who'],e['spec'],e['level']//10*10) for e in (x or {}).get('low',[])}:count[q[1:]]+=1
+    for kind,spec in SPEC.items():print(kind,'  '.join('%d-%d: %d'%(l,l+9,count[spec,l]) for l in range(10,60,10)))
+    print(len(seen),'reports opened,',round(spent),'points spent this hour')
+def people(kind,since=None):
+    """One character, one outfit, and the fights of the same place until he changes it."""
+    out=[];first=datetime.datetime.fromisoformat(since+'T00:00+00:00').timestamp()*1000 if since else 0
+    for code,x in load('reports.json').items():
+        if not x or x['at']<first:continue
+        zones={int(k):v for k,v in x['zones'].items()}
+        for who in sorted({e['who'] for e in x['low'] if e['spec']==SPEC[kind]}):
+            mine=sorted((e for e in x['low'] if e['who']==who),key=lambda e:e['fight'])
+            for k,e in enumerate(mine):
+                # A Paladin who strikes has Seal of Command, or no level for it yet.
+                if kind=='PALADIN' and e['level']>21 and not any(i==130425 for i,_ in e['talents']):continue
+                after=mine[k+1]['fight'] if k+1<len(mine) else 10**9
+                out.append(dict(e,code=code,fights=[f for f in sorted(zones) if e['fight']<=f<after and zones[f]==e['zone']][:40]))
+    return sorted(out,key=lambda e:e['level'])
+def read(a):
+    n=0
+    for p in people(a.kind,a.since):
+        for what in ('DamageDone','Casts','Buffs'):n+=len(events(p['code'],p['fights'],what,p['who']))
+        if spent>a.limit:break
+    print(n,'events kept,',round(spent),'points spent this hour')
+
+# ---- the rules
+def creatures():
+    """The armor of a creature gives its level: the table of the game that Growth.lua holds."""
+    rows=re.search(r'local creatures=\{(.*?)\}',(root/'DeltaSim/Growth.lua').read_text(encoding='utf8'),re.S).group(1)
+    return [int(n) for n in rows.replace('\r','').replace('\n','').split(',')]
+def blows(p):return sorted((e for e in events(p['code'],p['fights'],'DamageDone',p['who']) if e['type']=='damage'),key=lambda e:e['timestamp'])
+def foes(list_,armor):
+    seen=collections.defaultdict(set)
+    for e in list_:
+        if e.get('resourceActor')==2 and e.get('armor') in armor:seen[e['targetID']].add(armor[e['armor']])
+    return {k:max(v) for k,v in seen.items()}
+def held(e):
+    """What armor/(armor+k) needs for k to take away what this white blow lost, in levels: 400+85*level."""
+    if e['abilityGameID']!=1 or e.get('hitType')!=1 or not e.get('armor') or not e.get('mitigated') or e.get('unmitigatedAmount',0)<60 or e.get('overkill') or e.get('absorbed') or e.get('blocked'):return
+    m=1-e['amount']/e['unmitigatedAmount'];return (e['armor']*(1/m-1)-400)/85 if .02<m<.9 else None
+def rules(a):
+    armor={v:i+1 for i,v in enumerate(creatures())};table=collections.defaultdict(collections.Counter)
+    print('level     blows   armor says')
+    for p in people(a.kind,a.since):
+        list_=blows(p);marks=[(n,held(e)) for n,e in enumerate(list_)];marks=[m for m in marks if m[1] is not None]
+        if len(marks)<40:continue
+        own=st.median(v for _,v in marks);print('%5d %9d %9.1f%s'%(p['level'],len(marks),own,'' if abs(own-p['level'])<2.5 else '   (a talent or a debuff goes through it)'))
+        if not -.7<own-p['level']<2.6:continue
+        foe=foes(list_,armor);at=[n for n,_ in marks]
+        for n,e in enumerate(list_):
+            if e['abilityGameID']!=1 or e.get('tick') or e['targetID'] not in foe:continue
+            # A level won on the way shows in what armor takes away.
+            k=bisect.bisect_right(at,n);now=max(p['level'],round(st.median(v for _,v in marks[max(0,k-20):k+21])))
+            table[max(-6,min(4,foe[e['targetID']]-now))][HIT.get(e['hitType'],'other')]+=1
+    print('\ncreature   blows  '+'  '.join('%6s'%w for w in HIT.values()))
+    for gap in sorted(table):
+        n=sum(table[gap].values())
+        if n>=100:print('%+8d %7d  '%(gap,n)+'  '.join('%6.1f'%(100*table[gap][w]/n) for w in HIT.values()))
+
+# ---- the DPS
+FIGHT='''
+S.beta.set(true)
+for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
+local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind}})
+if p.error then return p.error end
+if power then p.ap=power end
+-- A Rogue in a group stands behind; what comes back in minutes is not played for each creature.
+if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
+if spells and p.sp then p.sp=spells+.12*(p.talents.championOfTheLight or 0)*(p.intellect or 0) end
+return DeltaSimEngine.Run(p,1500,5).dps'''
+# What others give, or a people: the estimate leaves it out.
+OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
+def alone(list_):
+    """Stretches of twelve seconds and more on one creature, without a pause of more than three and a half."""
+    out,cur=[],[]
+    def close():
+        if len(cur)>=8 and cur[-1]['timestamp']-cur[0]['timestamp']>=12000:out.append(list(cur))
+    for e in list_:
+        same=cur and (e['targetID'],e.get('targetInstance'),e['fight'])==(cur[0]['targetID'],cur[0].get('targetInstance'),cur[0]['fight']) and e['timestamp']-cur[-1]['timestamp']<=3500
+        if not same:close();cur=[]
+        cur.append(e)
+    close();return out
+def dps(a):
+    import advice
+    names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
+    shares=[]
+    print('level  foe  seconds  real  estimate  real/estimate')
+    for n,p in enumerate(people(a.kind,a.since)):
+        if n%a.parts!=a.part or p['level']<10:continue
+        list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];runs=alone(list_)
+        # The first blow opens the stretch: half a pause between two blows stands on each side.
+        total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
+        if total<60:continue
+        total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000
+        worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
+        role='retribution' if a.kind=='PALADIN' else None
+        if not trees:
+            vm=advice.session(a.kind,role,p['level'],'Alliance',worn)
+            trees=[[q.split(':') for q in t.split()] for t in vm.execute('local out={};for j,t in ipairs(DeltaSimData.talentTrees) do local q={};for i,v in ipairs(t.talents) do q[i]=v.key..":"..v.max end;out[j]=table.concat(q," ") end;return table.concat(out,"|")').split('|')]
+        got={names[str(i)]:r for i,r in p['talents'] if str(i) in names}
+        code='-'.join(''.join(str(min(int(m),got.get(k,0))) for k,m in t).rstrip('0') for t in trees)
+        vm=advice.session(a.kind,role,p['level'],'Alliance',worn,talents=code)
+        low,high,speed,two,kind=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.speed or 2,i.hand==4,i.wt or "" end)()')
+        casts=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('resourceActor')==1]
+        # The attack power of a log is that of the sheet, and what the weapon in his right hand is worth.
+        more=int(14*(low+high)/2/(3.3 if two else 1.7 if kind=='Dagger' else 2.4))
+        g=vm.globals();landed=sum(e['hitType'] in(1,2,4,6) and not e.get('tick') for e in list_)
+        venom=[e['abilityGameID'] for e in list_ if e['abilityGameID'] in(8680,8685,8689,11335,11336,11337)]
+        rank=[8680,8685,8689,11335,11336,11337].index(max(venom))+1 if venom else 0;share=len(venom)/max(1,landed)
+        g.poisoned=vm.table_from({h:rank for h in (('mh','oh') if share>.13 else ('oh',) if share>.04 else ())})
+        near=foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near]
+        g.seconds,g.foe,g.behind=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level']),a.kind=='ROGUE'
+        g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
+        mine=vm.execute(FIGHT)
+        if isinstance(mine,str):print('%5d  %s'%(p['level'],mine));continue
+        real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/total;shares.append(real/mine)
+        print('%5d %4d %8.0f %5.0f %9.0f %11.2f'%(p['level'],g.foe,total,real,mine,real/mine))
+    if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
+if __name__=='__main__':
+    ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
+    f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1)
+    for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted(NAMES))
+    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1)
+    a=ap.parse_args();{'find':find,'read':read,'rules':rules,'dps':dps}[a.what](a)
