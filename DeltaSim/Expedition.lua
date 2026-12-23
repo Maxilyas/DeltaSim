@@ -245,7 +245,8 @@ local function bar(ui,v,X,Y)
  else
   -- The DPS of his level is one click away: its button stands between the sentence and the roles.
   local free=v.contexts and (v.offer and 292 or 330) or v.offer and 580 or 770
-  F.text(ui,X+20,y,free,38,v.contexts and lay(v.subtitle or "",13,free,2) or fit(v.subtitle or "",13,free),dim,13,nil,v.contexts and 2 or nil)
+  local two=v.contexts or v.offer
+  F.text(ui,X+20,y,free,38,two and lay(v.subtitle or "",13,free,2) or fit(v.subtitle or "",13,free),dim,13,nil,two and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and free+4 or math.min(700,free),38,nil,v.summaryTip) end
   if v.offer then
    local w=math.ceil(long(v.offer.label,13))+22

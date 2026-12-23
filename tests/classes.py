@@ -90,7 +90,9 @@ for _,key in ipairs({"role.noFight","plain.fact.limit","plain.essential.levelTip
 -- A class whose engine waits for level 60, or leaves a role out, says so.
 if DeltaSim.class.engine then
  for key,text in pairs(DeltaSim.texts) do if key:find("^later%.") then allowed[#allowed+1]=text end end
- for _,key in ipairs({"role.fightsLater","fact.limit","essential.levelTip","reason.level","reason.levelNext","context.score","context.blockedTip","origin.facts","history.howLevel","road.how","road.later","help.1Low"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
+ for _,key in ipairs({"role.fightsLater","fact.limit","essential.levelTip","reason.level","reason.levelNext","context.score","context.blockedTip","origin.facts","history.howLevel","road.how","road.later","help.1Low",
+  -- The beta that a class offers at the level of the character (tests/beta.py).
+  "beta.try","beta.tryTip","beta.offer","set.beta","set.betaText"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
  for _,key in ipairs({"role.noFight","plain.fact.limit","plain.essential.levelTip","plain.reason.level","plain.origin.facts","plain.context.score","plain.fight.scoreNote"}) do
   allowed[#allowed+1]=(DeltaSim.texts[key]:gsub(DeltaSim.texts["role.ofClass"],DeltaSim.texts["role.ofRole"]))
  end
