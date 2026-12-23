@@ -487,6 +487,7 @@ local T={
  ["beta.note"]="Bêta. Tu es seul, de face, contre une créature immobile de ton niveau. Dans un vrai combat, tu bouges et tu changes de cible : tu feras un peu moins.",
  ["beta.foe"]="créature de niveau %d",
  ["beta.ratio"]="Ton vrai DPS vaut %d %% de l’estimation (bêta).",["beta.model"]="Estimation",
+ ["beta.limit"]="Bêta : ce DPS vient de combats simulés à ton niveau, seul contre une créature.",
  ["fact.fights"]="≈ %s DPS à ton niveau, à %s près (bêta)",["cell.fights"]="≈ %s DPS",["beta.within"]="à %s DPS près   ·   bêta",
  ["origin.beta"]="Bêta : des combats simulés à ton niveau, seul et de face contre une créature du même niveau, une vingtaine de secondes. Personne n’a encore tout mesuré avant le niveau 60 : la marge en tient compte, et ton total peut être faux de quelques pour cent.",
  ["fact.gain"]="Statistiques utiles supérieures",

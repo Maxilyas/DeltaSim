@@ -126,7 +126,7 @@ local function factual(item,plan,required)
     if v.craft then add(v.warnings,v.craft) end
     if v.told then add(v.warnings,v.told) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
-    add(v.warnings,T("fact.limit"))
+    add(v.warnings,T(row.list.fights and "beta.limit" or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end
    for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
