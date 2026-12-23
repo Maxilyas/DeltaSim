@@ -37,7 +37,13 @@ function E.setupAbilities(c,p,val)
    if not (key=="GhostlyStrike" and c.front and (c.talents.DirtyDeeds or 0)<2 or key=="Mutilate" and not daggers) then T[key]=n end
   end
   c.talents=T
+  -- A habit chosen for level 60 that this level cannot follow would hold the whole list: what he has not learned is not one, nor is
+  -- Slice and Dice before everything for who does not play it.
   if c.rank("Backstab")==0 then c.backstab=nil end
+  if c.rank("ExposeArmor")==0 then c.expose=nil end
+  if c.rank("Ambush")==0 then c.ambush,c.ambushVanish,c.ambushGhost=nil,nil,nil end
+  if c.sndRank==0 then c.useSnD=false end
+  if not c.useSnD then c.prioSlice=nil end
  end
  c.hemo=T.Hemorrhage;c.ghost=T.GhostlyStrike;c.mark=T.DeathMark;c.premed=T.Premeditation
  -- What comes back in two minutes or more, talents, powers of a people and worn pieces: who fights one creature after the other
@@ -247,10 +253,10 @@ function E.NewFight(c)
     if front and not noDefense then land=land+max(0,tbl.parry-tbl.expertise-buffExpertise/100) end
     room=1-land
     if front and blocks and not noDefense then room=room-tbl.block end
-    top=canCrit==false and 2 or 1-room*meleeCrit(tbl,bonus)
+    top=canCrit==false and 2 or 1-room*min(1,meleeCrit(tbl,bonus))
    end
    if u<miss then return "miss" elseif u<land then return "dodge" end
-   if u>=top or sure and canCrit~=false and u>=1-room*meleeCrit(tbl,bonus+100) then return "crits" end
+   if u>=top or sure and canCrit~=false and u>=1-room*min(1,meleeCrit(tbl,bonus+100)) then return "crits" end
    return "hits"
   end
  end
@@ -345,10 +351,14 @@ function E.NewFight(c)
  local function flurry(dmg)
   if bfUntil>t and targets(t)>1 then flurryLog.hits=flurryLog.hits+1;flurryLog.dmg=flurryLog.dmg+dmg end
  end
- local function mark(dmg,bleed)
-  local n,most=markCP,c.markCap
-  local cap=(most[1]+most[2]*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
-  if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+ local mark
+ do
+  local most,each=c.markCap[1],c.markCap[2]
+  mark=function(dmg,bleed)
+   local n=markCP
+   local cap=(most+each*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
+   if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+  end
  end
  local hits
  local ticks=c.hears.ticks -- who hears the ticks of any damage over time
@@ -1123,7 +1133,7 @@ function E.NewFight(c)
    for k=1,2 do
     local main=k==1
     local w=main and mh or oh
-    local crit=roll(main and "mutilate mh hit" or "mutilate oh hit")<meleeCrit(main and mhT or ohT,(main and c.mhCritBonus or c.ohCritBonus)+c.mutiCrit+(coldBlood and 100 or 0))*(front and 1-(main and mhT or ohT).block or 1)
+    local crit=roll(main and "mutilate mh hit" or "mutilate oh hit")<min(1,meleeCrit(main and mhT or ohT,(main and c.mhCritBonus or c.ohCritBonus)+c.mutiCrit+(coldBlood and 100 or 0)))*(front and 1-(main and mhT or ohT).block or 1)
     local base=points0+weapon(w.min,w.max-w.min,1.7,main and "mutilate mh damage" or "mutilate oh damage")*(main and 1 or .5)
     if t>=armorUntil then setArmor() end
     local dmg=((base+flat)*mult*(main and 1 or ohMult)+gift)*armor
@@ -1263,6 +1273,13 @@ function E.NewFight(c)
   return true
  end
  local free,locked=DeltaSimAPL(c,cast,sequence,price,cooldowns)
+ -- Nothing to wait for: the powers go at once, Adrenaline Rush when there is room for its energy.
+ if c.openly then
+  local function open(list)
+   return function(t,en,cp,left,cold,snd,bf,_,...) return list(t,en,cp,left,cold,en<=50 and huge or snd,bf,huge,...) end
+  end
+  free,locked=open(free),open(locked)
+ end
  -- The earliest cooldown still to come back that the rotation could use.
  local hasShank,hasVanish=c.shankRank>0,c.useVanishGarrote
  local function nextCooldown()
@@ -1361,10 +1378,7 @@ function E.NewFight(c)
     if able[held]() then cast[held]() end
     if not kept then held=nil end
    end
-   local slice,marked=sndUntil,markUntil
-   -- Nothing to wait for: the powers go at once, Adrenaline Rush when there is room for its energy.
-   if c.openly then marked,slice=huge,energy<=50 and huge or slice end
-   if kept or not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,slice,bfUntil,marked,exposeUntil,garroteUntil,
+   if kept or not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,sndUntil,bfUntil,markUntil,exposeUntil,garroteUntil,
      ruptureUntil,hemoUntil,ghostUntil,arUntil,eluneUntil,eurekaUntil,bfReady,arReady,bloodFuryReady,eluneReady,eurekaReady,shankReady,
      cbReady,premedReady,ghostReady) or kept then
     cooldownAt=nextCooldown();slowMoved=true

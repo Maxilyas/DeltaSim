@@ -113,7 +113,7 @@ function L.habits(b,d)
  for key in pairs(p.talents) do if not c.talents[key] then for _,id in ipairs(DeltaSimData.ranks[key].ids) do hidden[id]=true end end end
  return {ids=ids,hidden=hidden,useSnD=c.useSnD or false,backstab=c.backstab or false,stealth=c.stealth or false,ambush=c.ambush or false,expose=c.expose or false,
   useVanishGarrote=c.useVanishGarrote or false,ambushVanish=c.ambushVanish or false,ambushGhost=c.ambushGhost or false,prioSlice=c.prioSlice or false,
-  evisCP=c.evisCP,ruptureMode=c.ruptureMode,openly=c.openly or false,long=c.long,front=c.front or false},p
+  evisCP=c.evisCP,ruptureMode=c.ruptureMode,openly=c.openly or false,long=c.long,front=c.front or false}
 end
 -- A stored fight of the reference: {at=,race=,gear=,...,code=,fight={level=,armor=,front=,count=,duration=,variation=}}. Its sheet, then its settings.
 function L.sheet(x)

@@ -67,6 +67,7 @@ def build(sha):
     phase('tools/areas.py')
     phase('tools/releases.py')
     phase('tools/auras.py')
+    phase('tools/rogue_ranks.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
