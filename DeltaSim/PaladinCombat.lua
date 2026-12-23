@@ -62,7 +62,10 @@ function D.fight(c,f,own,k)
  local cost,conduit=light*(1-.02*(T.benediction or 0)),1-.2*(T.holyConduit or 0)
  local improved=1+.03*(T.improvedSeals or 0)
  local crusader=not O.noCrusader and known.judgement and known.crusader or nil
+ -- What a people adds against a kind of creature leaves out what the judgement adds to a blow. Level 60 never made the difference.
+ local race=p.level<60 and mob==1 and (p.race=="Dwarf" or p.race=="Troll") and 1.05 or 1
  local crusaderPower=not crusader and 0 or crusader.low+(libram=="fervor" and 33 or 0)+(D.read[p.equipment[10] or 0]=="crusader" and 20 or 0)
+ local crusaderTaken=crusaderPower/race
  local primary=T.sealOfCommand and known.command and O.seal~="righteous" and "command" or known.righteous and "righteous" or nil
  local twist=T.unsealedWrath and primary=="command" and known.righteous and not O.seal
  local useShock=T.holyShock and known.shock and not O.noShock
@@ -142,7 +145,7 @@ function D.fight(c,f,own,k)
  local function holy(name,coef,mode)
   local hit=attack(name,mode or "spell","Holy")
   return function(t,base,extra,u)
-   return hit(base+coef*(debuffUntil>t and crusaderPower or 0)/holyMult(t),extra,u)
+   return hit(base+coef*(debuffUntil>t and crusaderTaken or 0)/holyMult(t),extra,u)
   end
  end
 
@@ -193,6 +196,7 @@ function D.fight(c,f,own,k)
   sealHit(t,struck,false,false)
  end
  local swingRate=1
+ local weave -- what a swing changes for a hammer that takes time to throw, below
  -- What is left of the running swing stretches or shortens with the attack speed (core/attack.go, rescaleSwing).
  own.paced=function(t)
   local rate=p.hasteMult*f.speed
@@ -220,6 +224,7 @@ function D.fight(c,f,own,k)
   swingRate=p.hasteMult*f.speed
   at("main",t+w.speed/swingRate,swing)
   k.wake() -- the seal to keep up and the Echoes depend on the swing
+  if weave then weave(t) end
  end
 
  ------------------------------------------------------------------------------
@@ -292,7 +297,17 @@ function D.fight(c,f,own,k)
  -- A ranged hit: Conviction's crit misses it, as it does Judgement of Righteousness (talents_retribution.go, EV-0249).
  local hammerHit,hammerCast=holy("Hammer of Wrath",.429,"undodgeable"),max(0,1-.2*(T.championOfTheLight or 0))
  local hammerLow,hammerWidth=rank("hammer").low,rank("hammer").width
- local function hammerLands(t) hammerHit(t,hammerLow+hammerWidth*roll("Hammer of Wrath damage")+.429*f.sp,sure>t and 100 or conviction) end
+ -- Without the whole of Champion of the Light it takes time to throw, and the swing starts again after it (core/cast.go): the lists only
+ -- throw it in the two tenths of a second that follow a swing. At level 60 every build of the addon throws it at once.
+ local heavy=p.level<60 and hammerCast>0
+ if heavy then hammerCast=hammerCast/p.castHaste end
+ -- It flies five yards at 35 a second: below level 60 one thrown as the fight ends hurts nobody.
+ local flight=p.level<60 and 5/35 or 0
+ local function hammerLands(t)
+  if heavy then k.move("main",t+w.speed/swingRate) end
+  if t+flight>f.duration then return end
+  hammerHit(t,hammerLow+hammerWidth*roll("Hammer of Wrath damage")+.429*f.sp,sure>t and 100 or conviction)
+ end
  local function hammer(t)
   hammerReady=t+hammerCast+6
   at("execute",t+hammerCast,hammerLands)
@@ -324,6 +339,16 @@ function D.fight(c,f,own,k)
  local quick=max(1,1.5/p.castHaste)
  -- What a look queued: it goes as its cooldown ends, without another look at the list (core/spell_queueing.go).
  local queued,queuedAt=nil,0
+ if heavy and not noHammer then
+  -- He goes on looking at his list through a global cooldown, every 150 to 350 ms, and what he picks in its last four tenths of a second
+  -- goes off as it ends, a judgement first (core/apl.go, core/spell_queueing.go).
+  weave=function(t)
+   local seen=t+(.15+.2*roll("weave"))*roll("weave")
+   if seen>=late and seen<t+.2 and gcd>seen and gcd-seen<=.4 and hammerReady<=gcd and (judgeReady<=seen or judgeReady-seen>.4) and not (useShock and (not noGround and groundReady<=gcd or strikeReady<=gcd or shockReady<=gcd)) then
+    queued,queuedAt="hammer",gcd
+   end
+  end
+ end
  local function option(t,ready,price)
   if ready>t then
    if ready<cut then cut=ready end
@@ -399,7 +424,7 @@ function D.fight(c,f,own,k)
    need=false
   end
   local mana=f.mana
-  local finish=t>=late and t>=hammerReady and not noHammer
+  local finish=t>=late and t>=hammerReady and not noHammer and (not heavy or swingDue-w.speed/swingRate>t-.2)
   local wait=quick
   -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
   -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
@@ -410,6 +435,7 @@ function D.fight(c,f,own,k)
    wait=gcd-t
   elseif fires=="ground" and spend(groundCost) then ground(t)
   elseif fires=="strike" and spend(strikeCost) then strike(t);wait=1.5
+  elseif fires=="hammer" and spend(hammerCost) then hammer(t);wait=1
   elseif judgeReady>t and judgeReady<=window and sealUntil>judgeReady and mana>=judgeCost then idle=true
   elseif useShock and not noGround and groundReady<=window and mana>=groundCost then
    if t>=groundReady then spend(groundCost);ground(t) else idle=true end

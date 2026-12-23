@@ -362,7 +362,7 @@ function E.NewFight(c)
   local vsMob=enc.mob==1 and (race=="Dwarf" or race=="Troll") or enc.mob==4 and race:find("Skyborne")
   local glancing=white and max(0,10+2*behind) or 0
   local low=max(.01,min(.91,1.3-.05*gap))
-  local span=min(.99,1.2-.03*gap)-low
+  local span=max(.2,min(.99,1.2-.03*gap))-low
   local glanceRoll=name.." glance"
   local spell=mode=="spell"
   -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
