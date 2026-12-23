@@ -20,7 +20,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | --- | --- |
 | Au survol d’un objet | « Mieux que ta hache », le gain et sa marge. **Maj** montre l’enchantement utilisé, les bonus d’ensemble et les limites |
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, un signe ambre sur ce qui mérite un regard |
-| Devant une récompense de quête | Les objets au choix, comparés côte à côte, ou le seul objet comparé au tien |
+| Devant une récompense de quête | Les objets au choix, comparés côte à côte, ou le seul objet comparé au tien. Un clic sur une carte la choisit dans la fenêtre du jeu, et tu termines la quête toi-même |
 | Pendant un jet de butin | L’objet, ta pièce, la réponse et le temps restant. Le jet se fait avec les boutons du jeu |
 | À la montée de niveau | Une petite carte : quoi mettre, quoi placer, quoi apprendre, l’huile, la pierre ou le poison de ton arme, la quête de ta classe et le nouveau donjon à ta portée |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |

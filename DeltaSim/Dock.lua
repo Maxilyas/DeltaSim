@@ -382,7 +382,6 @@ local function release()
   f:ClearAllPoints()
   if home[1] then f:SetPoint(home[1],home[2],home[3],home[4],home[5]) else f:SetPoint("CENTER") end
   f:SetFrameStrata("DIALOG")
-  if f.SetToplevel then f:SetToplevel(false) end
  end
  hear(false);listen(false);watch(lost)
 end

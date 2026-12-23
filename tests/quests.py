@@ -42,9 +42,33 @@ C_Item.RequestLoadItemDataByID=function(id) requested[id]=true end
 for _,name in ipairs({"GetQuestReward","CompleteQuest","AcceptQuest","DeclineQuest","CloseQuest"}) do
  _G[name]=function() error(name.." called by the addon") end
 end
+-- The reward window of the game, as QuestInfo.lua and QuestFrame.lua write it. A click on one of its buttons marks it, and
+-- only the big button hands the quest in. An offered quest has the same buttons, that nothing chooses.
+COMPLETE_QUEST="Terminer la quête"
+QuestInfoFrame={itemChoice=0,rewardsFrame={RewardButtons={}}}
+QuestFrameRewardPanel={IsVisible=function() return rewarding and QuestFrame:IsShown() or false end}
+function QuestInfoItem_OnClick(self) if self.type=="choice" then QuestInfoFrame.itemChoice=self:GetID() end end
+function hooksecurefunc(name,fn) assert(type(name)=="string");local old=_G[name];_G[name]=function(...) old(...);fn(...) end end
+function rewardButtons(event)
+ rewarding=event~="QUEST_DETAIL"
+ QuestInfoFrame.chooseItems,QuestInfoFrame.itemChoice=rewarding and #offer>1 or nil,0
+ local list=QuestInfoFrame.rewardsFrame.RewardButtons
+ for i in pairs(list) do list[i]=nil end
+ for kind,pack in pairs({choice=offer,reward=given}) do for i=1,#pack do
+  list[#list+1]={type=kind,GetID=function() return i end,IsVisible=function() return QuestFrame:IsShown() and not replaced end}
+ end end
+end
 function turnIn(list,event)
- offer=list;QuestFrame:Show()
+ offer=list;QuestFrame:Show();rewardButtons(event)
  mockEvent(event or "QUEST_COMPLETE");settle()
+end
+-- The page of the addon closes, as the client tells it.
+function shut() local f=DeltaSim.frame;f:Hide();f.scripts.OnHide(f) end
+-- The card of a reward, and the button of its page.
+function area(e,tip)
+ for _,c in ipairs(DeltaSim.questLayout(DeltaSim.quests.entries)) do
+  if c.k=="hit" and (tip and c.tip==DeltaSim.texts[tip] or not tip and c.link==e.link) then return c end
+ end
 end
 function settle(n) for i=1,n or 30 do advance() end;mockDrain(200000) end
 function leave() QuestFrame:Hide();mockEvent("QUEST_FINISHED");settle(3) end
@@ -210,8 +234,8 @@ for _,fact in ipairs(e.row.facts) do assert(body:find(S.facts.text(fact),1,true)
 local n=#S.loot.recent
 Q.detail(e);mockDrain(60000)
 local v=S.essentialModel()
-assert(v.page==1 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+1)
-S.frame:Hide();assert(visibleQuest())
+assert(v.page==1 and v.source==2 and v.selected.id==720 and v.selected.origin=="Récompense de quête" and #S.loot.recent==n+3)
+assert(not visibleQuest());shut();assert(visibleQuest())
 leave()
 -- Nothing better: the best vendor price, stack included.
 turnIn({{id=4768},{id=118,count=200},{id=1156,usable=true}})
@@ -475,6 +499,66 @@ given={{id=13966}};mockEvent("QUEST_COMPLETE");QuestFrame:Show();settle();assert
 ''')
     print("Single reward: chosen or given, better, worse, later, unread, nothing for a potion or a currency OK")
 
+def choosing():
+    """A player's report, 23 December 2026: a click on a reward is meant for the reward, not for the window of the addon."""
+    vm=session()
+    vm.execute('''
+login()
+local S,Q=DeltaSim,DeltaSim.quests
+local function marked() return QuestInfoFrame.itemChoice end
+local function chosen() local n=0;for _ in texts():gmatch("\\nChoisie\\n") do n=n+1 end;return n end
+turnIn({{id=776},{id=1,currency=true},{id=720},{id=118}})
+assert(has("Clique sur une récompense pour la choisir.") and has("À prendre") and chosen()==0 and marked()==0,texts())
+-- One click marks the same reward in the window of the game: its third one, a currency stands between. Nothing else moves.
+local e=Q.entries[2];assert(e.index==3 and Q.selectable(e))
+assert(area(e).tip:find("Clique pour choisir cette récompense. Tu la prends ensuite avec « Terminer la quête ».",1,true),area(e).tip)
+area(e).fn("LeftButton")
+assert(marked()==3 and Q.chosen(e) and not S.frame and visibleQuest() and chosen()==1 and has("Choisie. Il reste à cliquer « Terminer la quête »."),texts())
+assert(area(e).tip:find("C’est ton choix.",1,true) and has("À prendre"),"the advice stays on its card")
+-- Any reward can be taken, a potion too. The advice is one of them, and gives its place to the choice.
+area(Q.entries[3]).fn("LeftButton");assert(marked()==4 and chosen()==1)
+area(Q.entries[1]).fn("LeftButton");assert(marked()==1 and chosen()==1 and not has("À prendre"),texts())
+-- The other way: a click in the window of the game shows on the cards, without waiting for anything.
+local drawn;local paint=S.paintQuest;S.paintQuest=function(list) drawn=list;paint(list) end
+QuestInfoItem_OnClick(QuestInfoFrame.rewardsFrame.RewardButtons[3]);S.paintQuest=paint
+assert(drawn==Q.entries and Q.chosen(e) and chosen()==1)
+-- The page has its own button. The rewards stand in its list, this window steps aside and comes back with the choice.
+area(e,"quest.detailTip")
+local more={};for _,c in ipairs(S.questLayout(Q.entries)) do if c.tip==S.texts["quest.detailTip"] then more[#more+1]=c end end
+assert(#more==2,"a button for each piece of equipment, none for the potion: "..#more)
+more[1].fn("LeftButton");mockDrain(60000)
+local v=S.essentialModel();assert(S.frame:IsShown() and not visibleQuest() and v.source==2 and v.selected.id==776 and marked()==3)
+local list={};for _,i in ipairs(S.loot.recent) do list[i.id]=i.origin end;assert(list[776]=="Récompense de quête" and list[720]=="Récompense de quête" and not list[118])
+settle();assert(not visibleQuest(),"it stays aside while the page is read")
+shut();assert(visibleQuest() and Q.chosen(e) and chosen()==1)
+-- Aside, the command brings it back. A quest that ends while the page is open leaves nothing behind.
+Q.detail(e);assert(not visibleQuest());SlashCmdList.DELTASIM("quetes");settle(3);assert(visibleQuest())
+Q.detail(e);leave();shut();settle(3);assert(not visibleQuest() and not Q.aside)
+-- An offered quest, a reward that comes alone or another addon in place of that window: nothing to mark, and it is said.
+turnIn({{id=776},{id=720}},"QUEST_DETAIL");e=Q.entries[1]
+assert(not Q.selectable(e) and not area(e).fn and area(e).tip:find("Tu choisiras en rendant la quête.",1,true) and area(e,"quest.detailTip"));Q.choose(e);assert(marked()==0);leave()
+turnIn({{id=720}});e=Q.entries[1];assert(not Q.selectable(e) and not area(e).fn and area(e,"quest.detailTip"));Q.choose(e);assert(marked()==0)
+area(e,"quest.detailTip").fn("LeftButton");mockDrain(60000);assert(S.frame:IsShown() and not visibleQuest());shut();assert(visibleQuest());leave()
+replaced=true;turnIn({{id=776},{id=720}});e=Q.entries[1]
+assert(not Q.selectable(e) and has("Le choix se fait dans la fenêtre de quête.") and area(e).tip:find("Le choix se fait dans la fenêtre de quête.",1,true));Q.choose(e);assert(marked()==0);leave();replaced=nil
+for _,broken in ipairs({"QuestInfoFrame","QuestFrameRewardPanel","QuestInfoItem_OnClick"}) do
+ local old=_G[broken];turnIn({{id=776},{id=720}});_G[broken]=nil;Q.draw();assert(visibleQuest() and not Q.selectable(Q.entries[1]) and has("Le choix se fait dans la fenêtre de quête."),broken);_G[broken]=old;leave()
+end
+-- The client would not finish with a choice that came from here: said once, never tried again, and only then.
+turnIn({{id=776},{id=720}});e=Q.entries[1]
+mockEvent("ADDON_ACTION_FORBIDDEN","DeltaSim","something else");assert(Q.selectable(e),"nothing was marked here")
+Q.choose(e);mockEvent("ADDON_ACTION_FORBIDDEN","Another","x");assert(Q.selectable(e))
+local said={};local out=print;print=function(...) said[#said+1]=table.concat({...}," ") end
+mockEvent("ADDON_ACTION_FORBIDDEN","DeltaSim","x");mockEvent("ADDON_ACTION_BLOCKED","DeltaSim","x");print=out
+assert(#said==1 and said[1]:find("Clique la récompense dans la fenêtre de quête",1,true) and DeltaSimDB.questClick==false and not Q.selectable(e) and has("Le choix se fait dans la fenêtre de quête."))
+leave();turnIn({{id=776},{id=720}});assert(not Q.selectable(Q.entries[1]));DeltaSimDB.questClick=nil;Q.draw();assert(Q.selectable(Q.entries[1]))
+-- In combat the window is gone, and nothing is marked.
+e=Q.entries[1];mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");Q.choose(e);assert(marked()==0 and not visibleQuest());mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(visibleQuest())
+area(e).fn("LeftButton")
+''')
+    picture(vm,"quete-choisie")
+    print("Choosing: a click marks the reward in the window of the game, both ways; its page has a button and the window steps aside; offered, alone, replaced, refused OK")
+
 def names():
     """Every item name of the three classes stays whole in the box of each small window. A layout only
     knows the length of a name: one drawing for each length gives the letter and the lines, and all the
@@ -600,5 +684,5 @@ assert(engineCalls==0)
 
 if __name__=="__main__":
     import parallel
-    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","single","names","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
+    parallel.run("quests",[(n,()) for n in ("decision","leveling","level_sixty","single","choosing","names","trinkets_stop","lifecycle")]+[("trinkets",(k,)) for k in (1,2,3)])
     print("Quest reward choices OK")

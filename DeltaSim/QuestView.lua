@@ -112,8 +112,10 @@ local function ordered(row)
  end
  return list
 end
+-- What a click does comes first: it marks this reward in the window of the game, or there is nothing to choose there yet.
 local function tip(e)
- local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T(Q.single and "quest.clickOne" or Q.offered and "quest.clickOffer" or "quest.click")}
+ local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place)
+  or not Q.single and T(Q.chosen(e) and "quest.isChosen" or Q.selectable(e) and "quest.click" or Q.offered and "quest.clickOffer" or "quest.elsewhere",Q.finish()) or nil}
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=P.exact(one)
@@ -135,15 +137,18 @@ end
 local function hover(ui,e,x,y,w,h,fn)
  local text=tip(e)
  local area=ui.hit(x,y,w,h,fn,text,e.id,e.row and e.row.slot)
- area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$"))
+ area.link=e.link;area.nativeTip=select(2,text:match("^([^\n]*)\n(.*)$")) or ""
 end
-local function detail(e) return e.item and function() Q.detail(e) end or nil end
+-- The page of a piece opens from its own button: a click on a reward is meant for the reward.
+local function detail(ui,e,x,y,w,h)
+ if e.item then F.button(ui,x,y,w,h,T("roll.detail"),function() Q.detail(e) end,"dark",T("quest.detailTip"),13) end
+end
 local function quality(ui,e) return ui.qcolor[e.quality or e.item and e.item.info.q] end
 local function picture(e) return {id=e.id,icon=e.item and e.item.info.icon} end
 
 -- ---- quest rewards. One card for each choice, four side by side at most, one wide card for a
 -- reward that comes alone.
-local TALL,GAP,TOP,LONE,FOOT=254,9,66,170,54
+local TALL,GAP,TOP,LONE,FOOT=286,9,66,170,54
 local function columns(n) return n<=4 and n or math.ceil(n/2) end
 local function each(cols) return cols==2 and 212 or cols==4 and 150 or 164 end
 function Q.size(n)
@@ -160,18 +165,23 @@ local function silent(e)
  if e.kind=="unread" then return T("quest.missing") end
  if not e.row then return T("status.pending") end
 end
--- The advice over a card. Red when there is something to do today.
-local function band(ui,x,y,w,flag)
- local red=flag~="quest.wait"
- F.nine(ui,"skin5",red and "button_red" or "button_dark",x-1,y-1,w+2,29,{6,7},1)
- F.text(ui,x+4,y,w-8,27,T(flag),red and "FFE28A" or "EFE8DA",15,"CENTER")
+-- The words of the button that hands the quest in, as the client writes them.
+function Q.finish() return type(COMPLETE_QUEST)=="string" and COMPLETE_QUEST or T("quest.finish") end
+-- The advice over a card. A button of the game where a click takes it at its word, red, then green once the reward is chosen.
+-- A plain ribbon where it only informs.
+local function band(ui,x,y,w,flag,live,chosen)
+ if chosen then F.nine(ui,"skin5","button_dark",x-1,y-1,w+2,29,{6,7},1,"8CFF98")
+ elseif live and flag~="quest.wait" then F.nine(ui,"skin5","button_red",x-1,y-1,w+2,29,{6,7},1)
+ else F.fill(ui,x+1,y+1,w-2,26,flag=="quest.wait" and "5E574C" or "8A6A20",.9) end
+ F.text(ui,x+4,y,w-8,27,T(chosen and "quest.chosen" or flag),chosen and "E4FFE6" or flag=="quest.wait" and "EFE8DA" or "FFE28A",15,"CENTER")
 end
 -- Readings that say more than the word above them.
 local telling={guard=true,aside=true,type=true,armor=true,effect=true}
 -- full: what half a gauge stands for, the same on every card so that the bars can be compared.
 local function card(ui,e,x,y,w,flag,hot,full)
+ local live,chosen=Q.selectable(e),Q.chosen(e)
  F.well(ui,x,y,w,TALL,hot)
- if flag then band(ui,x,y,w,flag) end
+ if flag or chosen then band(ui,x,y,w,flag,live,chosen) end
  F.slot(ui,x+(w-58)/2,y+34,58,picture(e),quality(ui,e))
  local name=e.name or "…"
  local long=length(name)*6.6>w-6
@@ -210,7 +220,8 @@ local function card(ui,e,x,y,w,flag,hot,full)
    if row.margin then line(226,T("small.within",P.margin(row.margin),row.unit),F.dim,12) end
   end
  end
- hover(ui,e,x,y,w,TALL,detail(e))
+ hover(ui,e,x,y,w,TALL-34,live and function() Q.choose(e) end or nil)
+ detail(ui,e,x+14,y+TALL-31,w-28,24)
 end
 -- A reward that comes in any case: is it better than the piece worn?
 local function alone(e,state)
@@ -250,7 +261,7 @@ local function lone(ui,e,x,y,w,flag)
    end
   else P.gauge(ui,x+PAD,top+76,inner,row,not row.delta and row.reasons[1] or V.label(row)) end
  end
- hover(ui,e,x,y,w,LONE,detail(e))
+ hover(ui,e,x,y,w,LONE)
 end
 local function quest(ui,entries)
  local state=Q.state()
@@ -268,6 +279,8 @@ local function quest(ui,entries)
   or (state.status=="only" or state.status=="best" or state.status=="keep") and not S.ep and state.trades>0 and T(state.check and (state.trades>1 and "quest.checks" or "quest.checkOne") or state.trades>1 and "quest.besides" or "quest.beside",state.trades)
   or state.status=="later" and state.pick and T("small.level",entries[state.pick].required) or nil
  local tone=heads[state.status]
+ local chosen,live
+ for _,e in ipairs(entries) do live=live or Q.selectable(e);if Q.chosen(e) then chosen=e end end
  if Q.single then
   -- Nothing to choose, so nothing to recommend against the others.
   if n==1 then
@@ -293,20 +306,27 @@ local function quest(ui,entries)
    local count=math.min(cols,n-line*cols)
    local x=(w-count*broad-(count-1)*GAP)/2+((j-1)%cols)*(broad+GAP)
    local sold,picked=state.sell==j and not Q.single,state.pick==j
-   card(ui,e,x,OUT+TOP+line*(TALL+GAP),broad,sold and "quest.sale" or picked and flags[state.status] or nil,sold or picked and state.status~="later",full)
+   -- Once a reward is chosen, it alone stands in gold: the advice keeps its word.
+   local hot=chosen==e or not chosen and (sold or picked and state.status~="later")
+   card(ui,e,x,OUT+TOP+line*(TALL+GAP),broad,sold and "quest.sale" or picked and flags[state.status] or nil,hot,full)
   end
  end
  local y=h-OUT-41
  local refining=Q.refining()
  local more=not Q.single and state.status=="lead" and not S.ep and Q.refinable() and not refining
- local foot=T(refining and "quest.refining" or Q.single and (n>1 and "quest.footGiven" or "quest.footOne") or Q.offered and "quest.footOffer" or "quest.foot")
+ local foot=T(refining and "quest.refining" or Q.single and (n>1 and "quest.footGiven" or "quest.footOne") or Q.offered and "quest.footOffer" or live and "quest.foot" or "quest.elsewhere")
  local price=n==1 and tone~="up" and entries[1].price
- if price and price>0 then foot=foot.." "..T("quest.price",Q.money(price)).."." end
+ if price and price>0 then foot=foot.." "..T("quest.price",(Q.money(price):gsub(" ","\194\160"))).."." end
  local also
  for _,e in ipairs(entries) do if e.also and (not also or e.more>also.more) then also=e end end
  if also and not refining then foot=T("quest.also",T("side."..also.also),also.name or "") end
- F.text(ui,X,y,wide-(more and 128 or 0),30,foot,refining and F.gold or F.dim,14,more and "LEFT" or "CENTER")
+ if chosen then foot=T("quest.footChosen",Q.finish()) end
+ -- One piece alone keeps its button beside this line, like the loot window.
+ local open=n==1 and entries[1].item
+ local room=wide-((more or open) and 128 or 0)
+ F.text(ui,X,y,room,30,foot,(refining or chosen) and F.gold or F.dim,open and (F.width(foot,14)>room and 13 or 14) or fit(foot,room,14),(more or open) and "LEFT" or "CENTER",open and 2 or nil)
  if more then F.button(ui,X+wide-118,y,118,30,T("quest.refine"),Q.refine,"red",T("quest.refineTip")) end
+ if open then detail(ui,entries[1],X+wide-118,y,118,30) end
 end
 function S.questLayout(entries) return S.compose(function(ui) quest(ui,entries) end) end
 

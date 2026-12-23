@@ -106,7 +106,8 @@ end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
 local build=M.build
 function M.build(b,settings)
- if not b.at or b.at>=60 then return build(b,settings) end
+ -- Without a character in front of it, a sheet says by itself what it lacks and how it plays (tests/low_paladin.py).
+ if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
  b.lack,b.unlearned=lacking(b),unlearned()
  local p=build(b,settings)

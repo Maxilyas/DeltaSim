@@ -176,6 +176,18 @@ def window(words):
     names=set(re.findall(r'\b(?:Show|Hide|Spell|Cursor|Static|Smart|Insecure|CHARACTER_)\w+',ui.read('DeltaSim/Dock.lua')))
     assert len(slots)==19 and not names-words,(len(slots),names-words)
     print('Character window: 19 slots, 6 side tabs, sizes, events and',len(names),'names as in the client')
+def rewards():
+    """The click on a reward of a quest (Quests.lua): the buttons of the game, what one of its clicks writes, and what its big button reads."""
+    base=SOURCE/'Interface/AddOns/Blizzard_UIPanels_Game'
+    def has(path,*parts):
+        body=re.sub(r'\s+',' ',(base/path).read_text(encoding='utf-8',errors='replace'))
+        for part in parts:assert part in body,(path,part)
+    has('Blizzard_UIPanels_Game.toc','[Family]\\QuestInfo.lua [AllowLoadGameType mainline]')
+    has('Mainline/QuestInfo.lua','function QuestInfoItem_OnClick(self) if ( self.type == "choice" ) then','QuestInfoFrame.itemChoice = self:GetID();','if ( QuestInfoFrame.chooseItems ) then QuestInfoItem_OnClick(self);',
+        'QUEST_TEMPLATE_REWARD = { questLog = nil, chooseItems = true','QUEST_TEMPLATE_DETAIL = { questLog = nil, chooseItems = nil','QuestInfoFrame.rewardsFrame = QuestInfoRewardsFrame;','local rewardButtons = rewardsFrame.RewardButtons;','questItem.type = "choice";','-- deselect item QuestInfoFrame.itemChoice = 0;')
+    has('Mainline/QuestFrame.lua','QuestInfo_Display(QUEST_TEMPLATE_REWARD, QuestRewardScrollChildFrame','if ( QuestInfoFrame.itemChoice == 0 and GetNumQuestChoices() > 0 ) then QuestChooseRewardError();')
+    has('Mainline/QuestFrame.xml','name="QuestFrameCompleteQuestButton" inherits="UIPanelButtonTemplate" text="COMPLETE_QUEST"')
+    print('Rewards of a quest: the click of the game, its choice and its button as in the client')
 def social():
     """What Inspect.lua, Share.lua and History.lua count on: the inspect window, the line of the chat, the character sheet."""
     base=SOURCE/'Interface/AddOns'
@@ -217,5 +229,6 @@ if __name__=='__main__':
     widgets()
     fields()
     window(words)
+    rewards()
     social()
     online()

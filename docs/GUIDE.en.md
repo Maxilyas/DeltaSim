@@ -22,7 +22,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 | --- | --- |
 | When you hover an item | “Better than your axe”, the gain and its margin. **Shift** shows the enchant that was used, the set bonuses and the limits |
 | On your bags and your bank | A green arrow on what is better, an amber sign on what deserves a look |
-| On a quest reward | The items you can choose, side by side, or the single item against yours |
+| On a quest reward | The items you can choose, side by side, or the single item against yours. A click on a card chooses it in the quest window, and you complete the quest yourself |
 | During a loot roll | The item, yours, the answer and the time left. You roll with the buttons of the game |
 | When you gain a level | A small card: what to equip, which points to spend, what to learn, the oil, the stone or the poison for your weapon, the quest of your class and the new dungeon within reach |
 | When you enter a dungeon | One line in the chat: what it can still improve |

@@ -1,5 +1,5 @@
--- Compare the choices of a quest next to the quest giver. Read-only: the reward buttons
--- belong to the game, nothing here selects, accepts or completes anything.
+-- Compare the choices of a quest next to the quest giver. A click of the player on a card marks the same reward in the
+-- window of the game, as a click there does. Nothing here accepts a quest or hands it in: that button stays the game's.
 local S,M=DeltaSim,DeltaSimProfiles
 local L,V=S.loot,S.verdict
 local T=S.text
@@ -201,7 +201,24 @@ function Q.state()
  return Q.decide(Q.entries)
 end
 -- With nothing to choose, only a piece of equipment is worth a window.
-local function shown() return Q.active and not Q.closed and wanted() and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() end
+local function shown()
+ return Q.active and not Q.closed and wanted() and (#Q.entries>1 or Q.single and Q.gear and #Q.entries>0) and not combat() and not (Q.aside and S.frame and S.frame:IsShown())
+end
+-- The button of the game behind one of these rewards, while its window waits for a choice (QuestInfo.lua, QuestFrame.lua).
+-- None for a quest that is only offered, nor when another addon stands in place of that window.
+local function find(e)
+ local f=QuestInfoFrame
+ if type(QuestInfoItem_OnClick)~="function" or not f or not f.chooseItems or f.questLog or not QuestFrameRewardPanel:IsVisible() then return end
+ for _,b in ipairs(f.rewardsFrame.RewardButtons) do if b.type=="choice" and b:GetID()==e.index and b:IsVisible() then return b end end
+end
+local function button(e)
+ if not Q.active or Q.offered or Q.single or not DeltaSimDB or DeltaSimDB.questClick==false then return end
+ local ok,b=pcall(find,e)
+ return ok and b or nil
+end
+function Q.selectable(e) return button(e)~=nil end
+-- What the game holds as chosen, whichever window was clicked.
+function Q.chosen(e) return button(e)~=nil and QuestInfoFrame.itemChoice==e.index end
 function Q.draw()
  if not S.paintQuest then return end
  if not shown() then S.paintQuest(nil);return end
@@ -270,16 +287,23 @@ local function tick(self,dt)
 end
 local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
 function Q.close()
- Q.active,Q.closed,Q.loading,Q.single,Q.offered=nil,nil,nil,nil,nil
+ Q.active,Q.closed,Q.loading,Q.single,Q.offered,Q.aside,Q.marked=nil,nil,nil,nil,nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
  S.auto.improve("quest",nil)
  frame:SetScript("OnUpdate",nil)
  Q.draw()
 end
+-- A click in the window of the game shows on the card as well.
+local heard
+local function hear()
+ if heard or type(hooksecurefunc)~="function" or type(QuestInfoItem_OnClick)~="function" then return end
+ heard=pcall(hooksecurefunc,"QuestInfoItem_OnClick",function() if Q.active then Q.draw() end end)
+end
 local function start(offer)
  Q.close()
  if not S.supported() or not DeltaSimDB then return end
+ hear()
  -- The game hides some rewards until the end. Do not reveal them in the offer.
  if offer and C_QuestLog and C_QuestLog.ShouldShowQuestRewards then
   local id=read(GetQuestID)
@@ -316,14 +340,35 @@ function Q.refining()
  end
  return false
 end
+-- The click of the player on a card.
+function Q.choose(e)
+ local b=not combat() and button(e)
+ if not b then return end
+ Q.marked=true
+ pcall(QuestInfoItem_OnClick,b)
+ Q.draw()
+end
+-- The page of one reward, the others in the list beside it. Two windows of this size do not fit side by side: this one
+-- steps aside, and comes back when the page closes.
 function Q.detail(e)
  if not e.item or combat() then return end
+ for j=#Q.entries,1,-1 do
+  local other=Q.entries[j]
+  if other~=e and other.kind=="read" and other.usable~=false then L.record(other.item,T("quest.origin")) end
+ end
  L.record(e.item,T("quest.origin"))
  L.open(2,nil,e.item)
+ Q.aside=S.frame and S.frame:IsShown() or nil
+ Q.draw()
+end
+function Q.back()
+ if not Q.aside then return end
+ Q.aside=nil
+ if Q.active then wake();Q.draw() end
 end
 function Q.command(arg)
  if arg=="on" or arg=="off" then DeltaSimDB.questPopup=arg=="on" end
- if arg=="" and Q.active and wanted() then Q.closed=nil;wake() end
+ if arg=="" and Q.active and wanted() then Q.closed,Q.aside=nil,nil;wake() end
  print("|cffffd100DeltaSim|r "..T(wanted() and "quest.on" or "quest.off"))
  Q.draw()
 end
@@ -337,9 +382,16 @@ function Q.money(value)
  return #parts>0 and table.concat(parts," ") or T("money.copper",0)
 end
 for _,event in ipairs({"QUEST_DETAIL","QUEST_COMPLETE","QUEST_PROGRESS","QUEST_GREETING","QUEST_FINISHED","QUEST_ITEM_UPDATE",
- "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED"}) do frame:RegisterEvent(event) end
-frame:SetScript("OnEvent",function(_,event)
- if event=="QUEST_DETAIL" or event=="QUEST_COMPLETE" then start(event=="QUEST_DETAIL")
+ "ITEM_DATA_LOAD_RESULT","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ADDON_ACTION_FORBIDDEN","ADDON_ACTION_BLOCKED"}) do frame:RegisterEvent(event) end
+frame:SetScript("OnEvent",function(_,event,who)
+ if event=="ADDON_ACTION_FORBIDDEN" or event=="ADDON_ACTION_BLOCKED" then
+  -- The client would not hand the quest in after a choice made here: the player clicks the reward in its window, which
+  -- settles it, and DeltaSim leaves that window alone from then on.
+  if who~="DeltaSim" or not Q.marked or DeltaSimDB.questClick==false then return end
+  DeltaSimDB.questClick=false
+  print("|cffffd100DeltaSim|r "..T("quest.refused"))
+  Q.draw()
+ elseif event=="QUEST_DETAIL" or event=="QUEST_COMPLETE" then start(event=="QUEST_DETAIL")
  elseif event=="QUEST_FINISHED" or event=="QUEST_PROGRESS" or event=="QUEST_GREETING" then Q.close()
  elseif not Q.active then return
  elseif event=="PLAYER_REGEN_DISABLED" then frame:SetScript("OnUpdate",nil);Q.draw()

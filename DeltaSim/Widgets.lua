@@ -424,6 +424,12 @@ function S.Draw()
   if not told then print("|cffff948bDeltaSim|r  "..tostring(err)) end
  else S.goals.wake();S.bench.wake();S.paintTour() end
 end
+-- Two windows at one level of the screen mix their pictures and their texts. The last one opened or clicked stands whole in
+-- front of the others.
+local function front(f)
+ if not f.SetToplevel or not f.Raise then return end
+ f:SetToplevel(true);f:Raise()
+end
 function S.open()
  S.native.measure()
  if not S.frame then
@@ -435,13 +441,13 @@ function S.open()
   f:SetScript("OnReceiveDrag",dropped);f:SetScript("OnMouseUp",dropped)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
   -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
-  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.planner.stop();if not self:IsShown() then S.dock.detach();S.reminders.back() end end)
+  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.planner.stop();if not self:IsShown() then S.dock.detach();S.reminders.back();S.quests.back() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
  -- Closed while the interface was hidden, it sent no OnHide.
  if not S.frame:IsShown() then S.dock.detach() end
  S.dock.attach()
- S.frame:Show();S.Draw()
+ S.frame:Show();front(S.frame);S.Draw()
 end
 
 -- Separate movable windows keep the game's own loot and quest windows accessible.
@@ -453,6 +459,8 @@ local function window(set,name,w,h)
  f:RegisterForDrag("LeftButton")
  f:SetScript("OnDragStart",function(self) self.moved=true;self:StartMoving() end)
  f:SetScript("OnDragStop",function(self) self:StopMovingOrSizing() end)
+ -- The client creates it shown: its first drawing opens it, like the others.
+ f:Hide()
  return f
 end
 local function show(set,commands,w,h)
@@ -461,7 +469,10 @@ local function show(set,commands,w,h)
  set.counts={}
  for _,v in ipairs(commands) do widget(v,set) end
  for k,p in pairs(set.pools) do for j=(set.counts[k] or 0)+1,#p do p[j]:Hide() end end
+ local new=not f:IsShown()
  f:Show()
+ -- The followed goal is a text on the ground, not a window.
+ if new and not set.flat then front(f) end
 end
 -- The words of the guided tour, over the character that the page hangs on, or over the one it draws.
 local tourSet={pools={},counts={}}
@@ -548,7 +559,7 @@ function S.paintQuest(entries)
  S.questError=err
 end
 -- The followed goal is text, under the windows of the game. Tracker.lua says where and when.
-local goalSet={pools={},counts={}}
+local goalSet={pools={},counts={},flat=true}
 local function renderTracker(goal)
  local list,w,h=S.trackerLayout(goal)
  local f=S.trackerFrame
