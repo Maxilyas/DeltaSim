@@ -40,6 +40,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `classes` | Les rôles sans combat, à cinq niveaux : aucun DPS, aucun mot d’une autre classe |
 | `experts` | Les conseils attendus pour chaque classe (`tests/experts/`) |
 | `bar` | Avant le niveau 60, la barre : l’échange montré par un joueur le 23 décembre, ce qui doit être net, ce qui doit rester incertain, et un échantillon contre les combats du niveau 60 (`tools/tilt.py`) |
+| `beta` | Le DPS bêta avant le niveau 60 : éteint, les mêmes mots qu’avant ; allumé, chaque estimation contre ses propres combats, un vrai combat à côté du sien, et rien n’en reste au niveau 60 |
 | **Les calculs** | |
 | `engine --class ROGUE`, puis les huit autres et `SHAMAN.enhancement` | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
