@@ -42,7 +42,16 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- ---- what fights
 -- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
 -- technique: a client that answers no to everything says nothing.
-local ladders=DeltaSimData and DeltaSimData.ranks or {}
+local ladders={}
+for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
+for word,rows in pairs(DeltaSimPaladinRanks or {}) do
+ if type(rows)=="table" and rows[1] then
+  -- Every Paladin is born with the first rank of this one, under another number.
+  local ladder=word=="righteous" and {ids={DeltaSimPaladinRanks.born},lvl={1}} or {ids={},lvl={}}
+  for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
+  ladders[#ladders+1]=ladder
+ end
+end
 local missing,seen
 local function unlearned()
  if missing and seen==S.version then return missing end
@@ -82,14 +91,27 @@ function B.settings()
  fight.rates=DeltaSimDB.rates
  return fight
 end
+-- What few players do in front of one creature, read in the real fights of thirty-one Paladins from level 13 to level 55
+-- (docs/AVANT-60.md): the Judgement of the Crusader first, three per cent more in twenty seconds, and a Consecration, a tenth of the
+-- damage for a quarter of the mana. Each one with the spells that show it.
+local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"}})[S.class and S.class.key] or {}
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Review.lua).
+function B.played(p,casts,fights)
+ for key,word in pairs(habits) do
+  local n=0
+  for _,row in ipairs(DeltaSimPaladinRanks[word]) do n=n+(casts and casts[row[1]] or 0) end
+  p.options[key]=n<.5*(fights or 1)
+ end
+end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
 local build=M.build
 function M.build(b,settings)
- if b.at and b.at<60 then
-  if settings==DeltaSimDB then settings=B.settings() end
-  b.lack,b.unlearned=lacking(b),unlearned()
- end
- return build(b,settings)
+ if not b.at or b.at>=60 then return build(b,settings) end
+ if settings==DeltaSimDB then settings=B.settings() end
+ b.lack,b.unlearned=lacking(b),unlearned()
+ local p=build(b,settings)
+ for key in pairs(habits) do if p.options and p.options[key]==nil then p.options[key]=true end end
+ return p
 end
 -- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
 -- a creature of his level. An elite of a dungeon wears the armor of its level.
