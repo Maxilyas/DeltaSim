@@ -65,7 +65,18 @@ end
 function E.NewFight(c)
  local p=c.profile
  local T,record=p.talents,c.record
- local diff=max(0,min(3,(p.target.level or 63)-60))
+ -- Levels of the target above his. At level 60 the addon offers none below: they count as his own there.
+ local level=p.level or 60
+ local diff=max(level<60 and -10 or 0,min(3,(p.target.level or 63)-level))
+ -- What armor is weighed against, 5,500 at level 60 (core/spell_resistances.go).
+ local constant=400+85*level
+ local perAgility,perIntellect=p.perAgility or D.hunter and .0189 or .0506,p.perIntellect or D.hunter and .0165 or .0167
+ -- What the levels, and the points of weapon skill that a hand lacks, take from its critical strikes: a fifth of a point each, a
+ -- twenty-fifth back for each below. A target three levels above takes 1.8 more from what neither the class nor Agility gives
+ -- (core/target.go): at level 60 everybody has as much, lower down only what he has.
+ local function dulled(behind) return behind>0 and behind/5 or behind/25 end
+ local heavy=diff>=3 and 1.8 or 0
+ local function heavier(crit,less) return level<60 and heavy>0 and max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) or heavy end
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.
@@ -205,7 +216,7 @@ function E.NewFight(c)
    minds(int,n*(st.spi or 0)*p.primaryMult*(p.race=="Human" and 1.1 or 1))
    if T.carefulAim then local aim=f.furor*.2*T.carefulAim*int;f.ap=f.ap+aim;f.rap=f.rap+aim end
    f.sp=f.sp+f.furor*.12*(T.championOfTheLight or 0)*int
-   keen=keen+int*(D.hunter and .0165 or .0167)
+   keen=keen+int*perIntellect
   end
   if st.fury then
    -- Not what a target gives to those who shoot at it: Hunter's Mark (f.mark).
@@ -218,7 +229,7 @@ function E.NewFight(c)
   f.ap=f.ap+f.furor*n*((st.ap or 0)+(D.hunter and str+agi or 2*str))
   f.rap=f.rap+f.furor*n*((st.rap or st.ap or 0)+2*agi)
   f.sp=f.sp+f.furor*n*(st.sp or 0)
-  f.crit=f.crit+n*((st.crit or 0)+(st.cr or 0)/14+agi*(D.hunter and .0189 or .0506))
+  f.crit=f.crit+n*((st.crit or 0)+(st.cr or 0)/14+agi*perAgility)
   arp=arp+n*(st.arp or 0)
   exp=exp+n*(st.exp or 0)
   hitBuff=hitBuff+n*(st.hit or 0)
@@ -272,7 +283,7 @@ function E.NewFight(c)
   bare=max(0,(enc.armor or 3731)-major-minor-(enc.armorReduction or 0))
   local a=max(0,bare-p.armorPen-arp)
   -- What the character ignores of an armor, his pet does not (core/spell_resistances.go).
-  armor,armorUntil,bite=max(.25,5500/(5500+a)),till,max(.25,5500/(5500+bare))
+  armor,armorUntil,bite=max(.25,constant/(constant+a)),till,max(.25,constant/(constant+bare))
  end
  -- An armor debuff on the target. Reapplied, it adds up to `most` while it lasts.
  local function weaken(id,amount,category,duration,most)
@@ -329,12 +340,14 @@ function E.NewFight(c)
   local magic=mode=="petSpell" or mode=="spell" or mode=="pulse" or mode=="tick"
   local w=shot and p.bow or mode=="oh" and p.oh or p.mh
   local gap=diff*5-(not pet and w and w.skill or 0)
+  local behind=max(gap,diff*5) -- a point of skill above the most of his level does nothing more here
+  local loss=dulled(behind)
   local physical=not school or school=="Physical"
   local direct=not pet and not periodic
   local swings=mode=="white" or name=="Raptor Strike" -- it takes the place of the next swing
   local base=(shot or pet) and p.rangedHit or mode=="oh" and p.hit+(p.grip or 0) or p.hit
   local meleeMiss=5+gap*(gap>10 and .2 or .1)+(white and p.oh and not pet and 19 or 0)
-  local spellMiss=diff>=3 and 17 or 4+diff
+  local spellMiss=diff>=3 and 17 or max(0,4+diff)
   local sure=own.sure and own.sure[name] or 0 -- a talent that names its spells
   local holy=(school=="Holy" and p.stats.holyHit or 0)+sure
   local mult=critMult or ((magic or mode=="plainTick" or mode=="mixed") and 1.5 or 2)
@@ -347,7 +360,7 @@ function E.NewFight(c)
   -- A Dwarf or a Troll hurts Beasts by a twentieth more, a Skyborne Elementals (core/racials.go).
   local race=not pet and p.race or ""
   local vsMob=enc.mob==1 and (race=="Dwarf" or race=="Troll") or enc.mob==4 and race:find("Skyborne")
-  local glancing=white and 10+10*diff or 0
+  local glancing=white and max(0,10+2*behind) or 0
   local low=max(.01,min(.91,1.3-.05*gap))
   local span=min(.99,1.2-.03*gap)-low
   local glanceRoll=name.." glance"
@@ -355,10 +368,16 @@ function E.NewFight(c)
   -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
   local resourceful=T.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot" and name~="Volley") and .5*T.resourcefulness
   local onCrit=direct and own.onCrit
+  local lost=own.lost and own.lost[name] -- critical strikes of a talent that this spell never gets
+  -- Face to face the target also parries, fourteen times in a hundred when it is three levels above, and blocks one blow in twenty:
+  -- its shield takes so much from what the armor left (core/spell_outcome.go). Neither happens to a judgement or a spell.
+  local faced=enc.front
+  local shield=faced and (white or mode=="special" or mode=="petSkill" or shot or own.blocked and own.blocked[name]) and max(0,min(5,5+.1*gap))
+  local stops=enc.block or floor(54*(enc.level or 63)/63+.5)
   -- The table of the attack, in points: where misses, dodges and glancing blows end, the crit chance and the
   -- share of the rolls it applies to. A white crit is a share of all swings, any other crit of what lands.
   local function points()
-   local miss,dodge,crit=0,0,0
+   local miss,dodge,crit=0,0,0 -- dodge: what is parried too
    if mode=="petSpell" or mode=="petTick" then
     if mode=="petSpell" then miss=max(0,spellMiss-p.rangedHit*17/8) end
     crit=2*(T.ferocity or 0)
@@ -368,19 +387,30 @@ function E.NewFight(c)
    elseif plain then crit=p.baseSpellCrit
    elseif mode=="mixed" then
     miss=max(0,spellMiss-p.rangedHit-hitBuff)
-    crit=(p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
-   elseif mode=="dartTick" then crit=(p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
-   elseif mode=="critOnly" then crit=p.crit+f.crit-diff-(diff==3 and 1.8 or 0)
+    crit=(p.rangedCrit or p.crit)+f.crit-loss-heavy
+   elseif mode=="dartTick" then crit=(p.rangedCrit or p.crit)+f.crit-loss-heavy
+   elseif mode=="critOnly" then crit=p.crit+f.crit;crit=crit-loss-heavier(crit)
    elseif mode~="always" then
     miss=max(0,meleeMiss+(missMod or 0)-base-hitBuff-sure)
-    if not shot and mode~="undodgeable" then dodge=max(0,5+.1*gap-p.expertise-exp) end
-    crit=(pet and f.petCrit or shot and p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
+    if not shot and mode~="undodgeable" then
+     dodge=max(0,5+.1*gap-p.expertise-exp)
+     if faced then dodge=dodge+max(0,5+behind*(behind>10 and .6 or .1)-p.expertise-exp) end
+    end
+    crit=(pet and f.petCrit or shot and p.rangedCrit or p.crit)+f.crit;crit=crit-loss-(pet and heavy or heavier(crit,lost))
    end
    if lone>0 and not pet and not plain and mode~="always" then crit=crit+lone end
    local land=miss+dodge
    return miss,land,land+glancing,crit,white and 1 or 1-land/100
   end
   local seen,miss,land,glance,crit,share
+  -- The roll that decided the blow says whether the shield stopped it: right after the glancing blows for a white one, which is then
+  -- not critical, in the same part of the critical strikes and of the others for any other one.
+  local function blocked(amount,extra,u,critical)
+   local c=max(0,min(100,crit+(extra or 0)))
+   local from=critical and 100-share*c or white and glance or land
+   if critical and white or u<from or u>=from+shield*(white and 1 or critical and c/100 or 1-c/100) then return amount end
+   return max(.001,amount-stops) -- it lands all the same
+  end
   return function(amount,extra,u)
    if periodic then r.ticks=r.ticks+1 else r.casts=r.casts+1 end
    if seen~=stats then
@@ -419,6 +449,7 @@ function E.NewFight(c)
     if t>=armorUntil then setArmor() end
     amount=amount*(pet and bite or armor)
    else amount=amount*taken*frail end -- Spell 1311680 uses mask 126, including Holy.
+   if shield then amount=blocked(amount,extra,u,critical) end
    r.dmg=r.dmg+amount
    if direct and not casting then
     if delivery then delivered() end
@@ -474,10 +505,11 @@ function E.NewFight(c)
   local tick
   if bleeds and a.school=="Physical" then
    local bleed=attack(q.name,"bleed",a.school)
+   local loss=dulled(5*diff+max(0,-(p.mh and p.mh.skill or 0)))
    -- What strengthens the physical damage of the character strengthens it too.
    local scale=own.scale and own.scale("Physical","bleed") or 1
    tick=function()
-    local crit=not steady and roll(tickRoll)*100<p.crit+f.crit-diff-(diff==3 and 1.8 or 0)
+    local crit=not steady and roll(tickRoll)*100<p.crit+f.crit-loss-heavy
     local dmg=d.tick*(crit and 2 or 1)*(type(scale)=="function" and scale(t) or scale)
     -- Bleeds ignore armor, all but a few.
     if share then

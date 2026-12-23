@@ -36,6 +36,7 @@ Gear.lua
 Armory.lua
 Character.lua
 Growth.lua
+PaladinRanks.lua
 Profiles.lua
 Rotation.lua
 Engine.lua
