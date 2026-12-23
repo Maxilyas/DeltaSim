@@ -297,7 +297,8 @@ local function sources(r)
  return out
 end
 local function note(c)
- if c.key=="beta" then return T("beta.note") end
+ -- What real players of his class did beside the same estimate (docs/AVANT-60.md).
+ if c.key=="beta" then local seen="beta.real."..S.class.key;return T("beta.note")..(S.texts[seen] and " "..T(seen) or "") end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
  local aside=S.sheet and S.sheet.options and S.sheet.options.place

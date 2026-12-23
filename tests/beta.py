@@ -173,6 +173,24 @@ return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
     assert not vm.eval('S.beta.possible() or S.beta.on()') and vm.eval('S.engine')is None and vm.eval('S.fight.ways().dps')is None
     print("A Mage waits for his turn OK")
 
+def learned():
+    """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
+    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760)):
+        vm=session(token,level)
+        print(vm.execute("""
+local rank,older=%d,%d
+local function dps(ask)
+ C_SpellBook={IsSpellKnown=ask};S.version=S.version+1;S.read(true)
+ local p=M.build(S.sheet,DeltaSimDB);assert(not p.error,p.error)
+ return DeltaSimEngine.Run(p,1500,3).dps,p.unlearned or {}
+end
+local all=dps(function() return true end)
+local less,missing=dps(function(id) return id~=rank end)
+assert(missing[rank] and not missing[older] and less<all,less.." "..all)
+local silent,none=dps(function() return false end)
+assert(not next(none) and silent==all)
+return string.format("%%s level %%d: %%.0f DPS, %%.0f without the last rank of one technique, and a client that knows none is not believed OK",S.class.key,level,all,less)"""%(rank,before)))
+
 def real():
     """A real fight beside the estimate of the same fight: the same creature, the same length, the pieces that he wore."""
     vm=session('PALADIN',38)
@@ -190,7 +208,7 @@ local same=DeltaSimEngine.Run(p,DeltaSimDB.iterations,S.seed)
 assert(same.dps==r.model,same.dps.." "..r.model)
 return string.format("A real fight of 18 s against a level 40 creature: 100 DPS counted, %.0f estimated, the engine alone says the same OK",r.model)'''))
 
-PARTS=("switch","honest","bar","sixty","roles","real")
+PARTS=("switch","honest","bar","sixty","roles","learned","real")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
