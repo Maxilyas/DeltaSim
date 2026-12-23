@@ -229,6 +229,9 @@ function M.partialEnchant(e)
  if points() then return enchantWarning(e) end
  return enchantWarning(e) and not known(I.enchants[e.id]) and not info.enchOut[e.id]
 end
+-- b.at: the level where the fights are played, 60 when it says nothing. Below it the bare character is the one of Growth.lua, and
+-- every rank is one that this level can learn. b.lack: the points of weapon skill that a hand lacks. b.unlearned: the ranks that the
+-- client says he has not learned, by spell.
 function M.build(b,settings)
  local p=aggregate(b,settings,not points())
  if points() then return p end
@@ -236,7 +239,9 @@ function M.build(b,settings)
  local vigor=p.stats.hp or 0
  if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] and word~="phys" then p.stats[word]=nil end end end
  settings=settings or {}
- p.level=60;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
+ local level=not D.sheet and b.at or 60 -- the other engines that build their sheet from here only know level 60
+ local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
+ p.level=level;p.unlearned=b.unlearned;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
@@ -327,7 +332,7 @@ function M.build(b,settings)
   local k=skills[i.wt]
   if i.hand==4 and k and k<=5 then k=k+1 end
   if s==18 then k=10+i.ranged end
-  return {type=i.wt or "Ranged",speed=i.speed,min=lo+(flat[s] or 0),max=hi+(flat[s] or 0),skill=skill[k] or 0,two=i.hand==4}
+  return {type=i.wt or "Ranged",speed=i.speed,min=lo+(flat[s] or 0),max=hi+(flat[s] or 0),skill=(skill[k] or 0)-(b.lack and b.lack[s] or 0),two=i.hand==4}
  end
  p.mh,p.oh,p.bow=weapon(16),weapon(17),weapon(18)
  if D.sheet then return D.sheet(p,b,skill,skills) end
@@ -336,24 +341,28 @@ function M.build(b,settings)
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
- local r=races[b.race] or races.Human
+ -- His shots and his pets only have the numbers of level 60.
+ if hunter and bare then p.error=T("error.level") end
+ local r=bare and {0,0,0,0} or races[b.race] or races.Human -- a bare character already has what his people adds
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
  local function stat(base,index,key,bonus)
   return math.floor((base+r[index]+(t[key] or 0))*mult*(1+bonus)+1e-8)
  end
- p.strength=stat(hunter and 55 or 105,1,"str",.02*(has.divineStrength or 0))
- p.agility=stat(hunter and 125 or 65,2,"agi",.03*(has.lightningReflexes or 0))
- p.intellect=stat(hunter and 65 or 70,3,"int",.02*(has.divineIntellect or 0))
+ p.strength=stat(bare and bare.str or hunter and 55 or 105,1,"str",.02*(has.divineStrength or 0))
+ p.agility=stat(bare and bare.agi or hunter and 125 or 65,2,"agi",.03*(has.lightningReflexes or 0))
+ p.intellect=stat(bare and bare.int or hunter and 65 or 70,3,"int",.02*(has.divineIntellect or 0))
  -- The Human Spirit: 10 % (core/racials.go).
- p.spirit=stat(hunter and 70 or 75,4,"spi",b.race=="Human" and .10 or 0)
- p.mana=(hunter and 1720 or 1512)+20+(p.intellect-20)*15+(t.mana or 0)
+ p.spirit=stat(bare and bare.spi or hunter and 70 or 75,4,"spi",b.race=="Human" and .10 or 0)
+ -- What the level gives alone: some spells cost a share of it.
+ p.baseMana=bare and bare.mana or hunter and 1720 or 1512
+ p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
  -- His health, for what an Undead takes from it (ManaEngine.lua).
- if b.race=="Undead" then p.maxHealth=1381+20+(math.floor((101+(t.sta or 0))*mult+1e-8)-20)*15+vigor end
+ if b.race=="Undead" then p.maxHealth=(bare and bare.hp or 1381)+20+(math.floor(((bare and bare.sta or 101)+(t.sta or 0))*mult+1e-8)-20)*15+vigor end
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
- p.ap=(t.ap or 0)+(hunter and (100+p.strength+p.agility+aim) or (160+2*p.strength))
- p.rap=(t.rap or 0)+(hunter and (110+2*p.agility+aim+(has.trueshotAura and 90 or 0)) or 0)
+ p.ap=(t.ap or 0)+(hunter and ((bare and bare.ap or 100)+p.strength+p.agility+aim) or ((bare and bare.ap or 160)+2*p.strength))
+ p.rap=(t.rap or 0)+(hunter and ((bare and bare.rap or 110)+2*p.agility+aim+(has.trueshotAura and 90 or 0)) or 0)
  p.sp=(t.sp or 0)+.12*(has.championOfTheLight or 0)*p.intellect
  p.holy=t.holy or 0
  local hit=(t.hr or 0)/10+(has.surefooted or has.precision or 0)+(b.race=="Dwarf" and 1 or 0)
@@ -361,11 +370,15 @@ function M.build(b,settings)
  p.grip=D.grip[b.gear[10]]
  p.hit=hit+(t.hit or 0);p.spellHit=hit+(t.sh or 0);p.rangedHit=p.hit+(t.rhit or 0)
  local cr=(t.cr or 0)/14+(has.lethalAttacks or 0)+2*(has.conviction or 0)+(b.race=="Human" and 1 or 0)
- p.agiCrit=p.agility*(hunter and .0189 or .0506)
- p.crit=cr+p.agiCrit+(hunter and 0 or .7)+(t.crit or 0)
+ -- Critical strikes of a point of Agility and of Intellect, for the engine too (ManaEngine.lua).
+ p.perAgility=bare and DeltaSimGrowth.agility(level) or hunter and .0189 or .0506
+ p.perIntellect=bare and DeltaSimGrowth.intellect(level) or hunter and .0165 or .0167
+ p.agiCrit=p.agility*p.perAgility
+ p.baseCrit=hunter and 0 or .7
+ p.crit=cr+p.agiCrit+p.baseCrit+(t.crit or 0)
  p.rangedCrit=p.crit-(t.crit or 0)+(t.rcrit or 0)
  p.baseSpellCrit=hunter and 3.6 or 3.5
- p.spellCrit=cr+(t.sc or 0)+p.baseSpellCrit+p.intellect*(hunter and .0165 or .0167)
+ p.spellCrit=cr+(t.sc or 0)+p.baseSpellCrit+p.intellect*p.perIntellect
  p.expertise=(t.er or 0)/10+(t.exp or 0);p.armorPen=t.arp or 0
  -- Each piece quickens by one per cent, the counterweight of a two-handed weapon by three at once.
  p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*(b.ench[16]==34 and 1.03/1.01^3 or 1)
