@@ -1,0 +1,314 @@
+[
+ {
+  "level": 15,
+  "worn": "7=263015,16=263937,18=2507",
+  "slot": 18,
+  "must": [
+   279894
+  ],
+  "top": 1,
+  "why": "Calibrated Blunderbuss, a quest of the Hall of Thanes: two more damage a second than any shop sells, the first real gun of the Alliance."
+ },
+ {
+  "level": 15,
+  "worn": "7=263015,16=263937,18=2507",
+  "slot": 7,
+  "must": [
+   1934
+  ],
+  "never": [
+   271209
+  ],
+  "why": "Seven Agility from the Deadmines. Bonerust Leggings have nine, but they are mail, and a Hunter learns mail at level 40."
+ },
+ {
+  "level": 15,
+  "faction": "Horde",
+  "worn": "16=257346,18=286748",
+  "slot": 18,
+  "must": [
+   272999
+  ],
+  "top": 1,
+  "why": "Barbaric Crossbow of Ragefire Chasm: two more damage a second than the bow of any quest."
+ },
+ {
+  "level": 20,
+  "worn": "6=279897,16=1484,18=3023",
+  "slot": 18,
+  "must": [
+   6469
+  ],
+  "top": 1,
+  "why": "Venomstrike, from Lord Serpentis: the bow that every guide names at this level."
+ },
+ {
+  "level": 20,
+  "worn": "6=279897,16=1484,18=3023",
+  "slot": 16,
+  "must": [
+   250603
+  ],
+  "never": [
+   2205,
+   872
+  ],
+  "why": "Bronze Dory carries eight Agility. Duskbringer and Rockslicer only strike, and he shoots."
+ },
+ {
+  "level": 25,
+  "faction": "Horde",
+  "worn": "8=271214,16=286977,18=3024",
+  "slot": 18,
+  "must": [
+   3078
+  ],
+  "why": "Naga Heartpiercer of the Blackfathom Deeps: near four more damage a second than a quest bow, and its wound is worth one and a half more. The Fallenroot Longbow of the same place is as good."
+ },
+ {
+  "level": 25,
+  "faction": "Horde",
+  "worn": "8=271214,16=286977,18=3024",
+  "slot": 8,
+  "must": [
+   10411
+  ],
+  "top": 4,
+  "why": "Footpads of the Fang: six Agility and six Stamina from the same dungeon as Venomstrike."
+ },
+ {
+  "level": 30,
+  "worn": "5=14371,16=286540,18=3493",
+  "slot": 18,
+  "must": [
+   9456,
+   273029
+  ],
+  "top": 2,
+  "why": "Glass Shooter of Gnomeregan and Golemsight Long Gun of the Wetlands: two guns with attack power or Agility."
+ },
+ {
+  "level": 30,
+  "worn": "5=14371,16=286540,18=3493",
+  "slot": 5,
+  "must": [
+   7374
+  ],
+  "why": "Dusky Leather Armor, fourteen Agility from a leatherworker."
+ },
+ {
+  "level": 35,
+  "worn": "10=4121,16=3855,18=3078",
+  "slot": 18,
+  "must": [
+   274604
+  ],
+  "top": 2,
+  "why": "Frosty Blunderbuss of the Drowned City, ten attack power: played at level 60, it comes before the six others of its level."
+ },
+ {
+  "level": 35,
+  "worn": "10=4121,16=3855,18=3078",
+  "slot": 10,
+  "must": [
+   270072,
+   7756
+  ],
+  "later": [
+   7724,
+   8347
+  ],
+  "why": "Agility or attack power on leather today. Gauntlets of Divinity and Dragonscale Gauntlets are mail: they are announced for level 40."
+ },
+ {
+  "level": 40,
+  "worn": "10=7359,16=10573,18=15691",
+  "slot": 18,
+  "must": [
+   274604
+  ],
+  "top": 4,
+  "later": [
+   9412,
+   274646
+  ],
+  "why": "Four bows within one hundredth of the damage: Frosty Blunderbuss is still one of them. Galgann's Fireblaster and Arch of the Covenant come two levels later."
+ },
+ {
+  "level": 40,
+  "worn": "10=7359,16=10573,18=15691",
+  "slot": 10,
+  "must": [
+   8347
+  ],
+  "why": "Dragonscale Gauntlets: fourteen of critical rating are one critical strike in a hundred, for him and for his pet."
+ },
+ {
+  "level": 45,
+  "worn": "16=274431,18=17686",
+  "slot": 18,
+  "must": [
+   9412,
+   274646,
+   10624
+  ],
+  "top": 3,
+  "why": "Three bows of the same strength: Stinging Bow is quick, and its fourteen attack power make up for it."
+ },
+ {
+  "level": 45,
+  "worn": "16=274431,18=17686",
+  "slot": 16,
+  "later": [
+   20083
+  ],
+  "why": "Hunting Spear, the reward of the class quest of the Sunken Temple, given at level 50."
+ },
+ {
+  "level": 50,
+  "worn": "16=7959,18=11307",
+  "slot": 16,
+  "must": [
+   20083
+  ],
+  "why": "Hunting Spear: critical strikes, Stamina and mana, by a quest that every Hunter does at this level."
+ },
+ {
+  "level": 55,
+  "faction": "Horde",
+  "worn": "16=7713,18=19114",
+  "slot": 18,
+  "must": [
+   12651
+  ],
+  "top": 1,
+  "why": "Blackcrow, the crossbow that every Hunter wants before the raids: one more hit in a hundred, for him and for his pet, against the twenty-two attack power of Riphook."
+ },
+ {
+  "level": 59,
+  "faction": "Horde",
+  "worn": "10=10760,16=7758,18=18482",
+  "slot": 10,
+  "must": [
+   13255,
+   18349
+  ],
+  "why": "Trueaim Gauntlets give three more shots in a hundred that hit, Gauntlets of Accuracy Agility and one."
+ },
+ {
+  "level": 59,
+  "faction": "Horde",
+  "worn": "10=10760,16=7758,18=18482",
+  "slot": 18,
+  "must": [
+   280020,
+   18388,
+   12651
+  ],
+  "top": 4,
+  "why": "Deep Jungle Rifle, Stoneshatter, Blackcrow: played at level 60, the strongest bows of this level."
+ },
+ {
+  "level": 59,
+  "worn": "16=250605,18=275439",
+  "slot": 16,
+  "must": [
+   279910
+  ],
+  "top": 1,
+  "why": "Beastslayer's Trident, the reward of the Shaper's Terrace: twenty-six Agility and hit."
+ },
+ {
+  "level": 50,
+  "worn": "6=3985,16=7959",
+  "talents": "502-0053550301501051",
+  "slot": 6,
+  "must": [
+   11662,
+   17778
+  ],
+  "top": 2,
+  "why": "Careful Aim is learned: the Intellect of the worn belt is attack power. A belt that gives it back passes before thirty attack power alone."
+ },
+ {
+  "level": 40,
+  "worn": "16=10573",
+  "talents": "5320001505101251",
+  "slot": 16,
+  "must": [
+   271800
+  ],
+  "top": 5,
+  "why": "Summon Hawk is learned: the hawks strike with what the weapon in his hand is worth. Scavenged Magram Armament hits hardest of all that a quest gives."
+ },
+ {
+  "role": "sv_weave",
+  "level": 20,
+  "worn": "16=1484,18=3023",
+  "slot": 16,
+  "must": [
+   2205,
+   872
+  ],
+  "top": 6,
+  "why": "Duskbringer and Rockslicer: twenty damage a second in slow blows, for Raptor Strike."
+ },
+ {
+  "role": "sv_weave",
+  "level": 40,
+  "worn": "16=10573,18=15691",
+  "slot": 16,
+  "must": [
+   6830,
+   10758
+  ],
+  "top": 5,
+  "why": "Bonebiter, the reward of the Scarlet Monastery, and X'caliboar: thirty-eight damage a second and twenty Strength, that is attack power for who strikes."
+ },
+ {
+  "role": "sv_weave",
+  "level": 40,
+  "worn": "16=10573,18=15691",
+  "slot": 18,
+  "must": [
+   274604
+  ],
+  "why": "He still shoots between two blows."
+ },
+ {
+  "role": "sv_melee",
+  "level": 40,
+  "worn": "16=273809,17=284717",
+  "slot": 17,
+  "must": [
+   6831,
+   10761
+  ],
+  "top": 3,
+  "why": "Black Menace and Coldrage Dagger: a second and a half each, and a magic bolt. Quick blows in the left hand open Mongoose Bite more often. Played at level 60, they come before the swords of this level."
+ },
+ {
+  "role": "sv_weave",
+  "level": 45,
+  "worn": "16=274431",
+  "slot": 16,
+  "must": [
+   7959,
+   9418
+  ],
+  "top": 5,
+  "why": "Blight from the forge and Stoneslayer of Uldaman: more than forty damage a second, close to four seconds. A single blow between two shots has to be heavy."
+ },
+ {
+  "role": "sv_melee",
+  "level": 50,
+  "worn": "16=9511,17=285043",
+  "slot": 17,
+  "must": [
+   279474,
+   11635
+  ],
+  "top": 3,
+  "why": "Dustwallow Dirk of a quest and Hookfang Shanker of the Blackrock Depths: two quick blades, and an acid that bites on. The first blades of this level are worth the same, played at level 60."
+ }
+]

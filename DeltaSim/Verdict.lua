@@ -96,7 +96,16 @@ local function factual(item,plan,required)
   local v={slot=row.slot,method="facts",partial=false,reasons={},warnings={},old={id=row.old}}
   if row.error then refuse(v,row.code or "equip",row.error)
   else
-   v.facts,v.direction,v.open=row.list,row.direction,row.open
+   v.facts,v.direction,v.open,v.mate,v.hands,v.swap=row.list,row.direction,row.open,row.mate,row.hands,row.swap
+   -- The effect of a piece that has nothing else, in one sentence (Path.lua).
+   v.tells=S.texts["relic."..item.id]
+   -- What an effect is worth, when somebody measured it, instead of the bare word that there is one (Facts.lua). trait: one
+   -- word for the column of the chart, this weapon has something that its numbers do not say: first of all, for a Rogue, that
+   -- it is a dagger or that it is not.
+   local worth=not row.swap and S.facts.effect(item.id)
+   v.told=row.told or row.beyond
+   v.trait=row.swap and T("cell.swap."..row.swap) or worth and T("cell.effectOf",S.facts.number(worth)) or item.info.low and S.roles.silent and S.roles.silent(item.id) and T("cell.effect") or nil
+   v.traitBrief=worth and T("brief.effectOf",S.facts.number(worth)) or nil
    v.enchant,v.enchantId,v.lost,v.sets,v.mobs=clean(row.enchantName),row.ench,clean(row.enchantLost),row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
@@ -104,18 +113,21 @@ local function factual(item,plan,required)
     add(v.reasons,row.untrained)
    elseif row.untrained then
     v.status,v.cause="unusable","untrained"
+    v.learn=row.once
+    if row.once and row.beyond then add(v.warnings,row.beyond) end
     add(v.reasons,row.untrained)
    else
     v.status,v.partial="partial",true
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
     if row.techniques then add(v.warnings,row.techniques) end
-    if row.beyond then v.least=row.least;add(v.warnings,row.beyond) end
+    if row.beyond then v.least=row.least end
+    if v.told then add(v.warnings,v.told) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
     add(v.warnings,T("fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end
    for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
-   if #row.list==0 then add(v.reasons,T("fact.none")) end
+   if #row.list==0 then add(v.reasons,v.tells or T("fact.none")) end
    if not first or place(v)<place(first) then first=v end
   end
   out.rows[j]=v
@@ -208,6 +220,8 @@ end
 -- "Mieux pour tuer, moins bien pour tenir", when the two sides of a trade-off say it. A healer heals instead.
 function V.sides(v)
  if v.open~="mixed" then return end
+ if v.hands then return T(v.hands=="object" and "fact.handsObject" or "fact.hands") end
+ if v.swap then return T("fact.swap."..v.swap) end
  local job,hold=S.path.sides(v.facts)
  local heals=S.path.job()=="heal"
  if job=="gain" and hold=="loss" then return T(heals and "fact.heals" or "fact.kill") end
@@ -216,7 +230,7 @@ end
 -- Which way a trade-off leans for this class at this level. Only its label says so: the measure sorts pieces and is no
 -- verdict (S.path.balance), so the answer stays a trade-off.
 function V.lean(v)
- if v.open~="mixed" or not (v.facts or v.list) then return end
+ if v.open~="mixed" or v.hands or not (v.facts or v.list) then return end
  local up,down=S.path.balance(v.facts or v.list)
  return up>=1.25*down and "for" or down>=1.25*up and "against" or nil
 end
@@ -559,6 +573,8 @@ function V.lines(item,verdict,expand,plain)
   if expand and (v.delta or v.facts) then detail(out,v,#rows<2,told) end
  end
  local later=verdict.ahead
+ local other=not later and S.roles.also(item,verdict)
+ if other then out[#out+1]=ink(T("roll.also",T("side."..other)),F.gold) end
  if later then
   local text,color=V.ahead(later,#rows>1)
   out[#out+1]=ink(text,color)

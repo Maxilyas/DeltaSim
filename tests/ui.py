@@ -243,13 +243,14 @@ def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=F
             if plain.strip():
                 # The letters themselves, a little smaller than their line.
                 left,tall=x+(w-wide)*side,len(lines)*size*1.18-size*.4
-                box=(left,y+(h-tall)/2,left+wide,y+(h+tall)/2)
+                above=size*.2 if v.top else (h-tall)/2
+                box=(left,y+above,left+wide,y+above+tall)
                 for text,o in written:
                     assert box[0]>=o[2]-1 or o[0]>=box[2]-1 or box[1]>=o[3]-1 or o[1]>=box[3]-1,(filename,'one text over another',plain,text,box,o)
                 written.append((plain,box))
             if dry:continue
             face=letters(size*scale*1.06);tall=size*scale*1.18
-            top=(y+h/2)*scale-tall*(len(lines)-1)/2
+            top=y*scale+tall/2 if v.top else (y+h/2)*scale-tall*(len(lines)-1)/2
             for j,q in enumerate(lines):
                 runs=parts if len(lines)==1 else [(q,parts[0][1])]
                 write_runs(img,p,(x+w*side)*scale-side*run_width(p,runs,face,scale),top+j*tall,runs,face,scale,v.shadow)

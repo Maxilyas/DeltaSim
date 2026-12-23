@@ -8,9 +8,10 @@ function used(id)
  if DeltaSimCasters then return DeltaSimCasters.uses[id] end
  return DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
 end
+-- What is thrown from eight yards at least only serves a Hunter: the others never use it (tools/use_order.py).
 function shared()
  local list={}
- for id in pairs(DeltaSimCasters and DeltaSimCasters.uses or DeltaSimItems.items) do local u=used(id);if DeltaSimCatalog.items[id] and u and u.category==1141 then list[#list+1]=id end end
+ for id in pairs(DeltaSimCasters and DeltaSimCasters.uses or DeltaSimItems.items) do local u=used(id);if DeltaSimCatalog.items[id] and u and u.category==1141 and (not u.minRange or token=="HUNTER") then list[#list+1]=id end end
  return list
 end
 '''

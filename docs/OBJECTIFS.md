@@ -20,9 +20,11 @@ Pour chaque lieu et chaque emplacement, un classement sur le papier retient quel
 
 ## L’ordre des lieux
 
-L’effort va de 0 à 1 : marchands, quêtes, hôtel des ventes, donjons selon le niveau de leur butin, monstres rares, artisans, puis raids.
+L’effort va de 0 à 1 : marchands, quêtes, hôtel des ventes, quêtes à plusieurs, donjons selon le niveau de leur butin, monstres rares, artisans, puis raids.
 
-L’hôtel des ventes n’existe qu’avec Auctionator (`I.price`, `Insights.lua`) : une pièce qui se lie quand elle est équipée, un prix vu depuis sept jours au plus, et pas plus d’or que le personnage n’en a. Il n’est jamais le conseil « Commence ici » : une pièce vue hier peut être vendue aujourd’hui.
+**Une quête n’est pas toujours une course en solo.** La base de référence ne dit pas lesquelles demandent un groupe, le client du jeu si (`N.task`, `Names.lua`) : son type, la taille du groupe et son niveau, dès que ses données sont chargées. Une quête de groupe ou de donjon passe alors dans « Quêtes à plusieurs », une quête de raid attend avec l’honneur. Seules les quêtes affichées sont demandées au serveur, une fois chacune. Les réponses déplacent les pièces, et la suite de la liste est demandée à son tour. Le client garde ces données d’une session à l’autre. « Faisable en solo » n’est écrit que si le client l’a confirmé pour toutes les pièces de la page.
+
+Au niveau 60, l’hôtel des ventes n’existe qu’avec Auctionator (`I.price`, `Insights.lua`) : une pièce qui se lie quand elle est équipée, un prix vu depuis sept jours au plus, et pas plus d’or que le personnage n’en a. Il n’est jamais le conseil « Commence ici » : une pièce vue hier peut être vendue aujourd’hui. Avant le niveau 60, il montre aussi [les pièces vertes](PROGRESSION.md#quelles-pièces-proposer) dont le suffixe sert le rôle, sans prix.
 
 Un lieu est **à ta portée** si le personnage y a déjà tué un boss, ou s’il dépasse de peu ce qu’il a fait ou ce qu’il porte. Les victoires viennent des statistiques du jeu et des combats gagnés avec l’addon (`Kills.lua`). Le joueur peut aussi dire si les raids font partie de ses projets.
 
@@ -78,7 +80,7 @@ Le lieu suivi reste affiché sous la mini-carte (`Tracker.lua`) avec les pièces
 
 ## Vérifications
 
-`python tests/goals.py` : victoires lues en deux langues, des combats nouveaux derrière chaque lieu, portée, quêtes terminées, interruptions, travail fenêtre fermée, mémoire, lieu suivi, tenue entière d’un lieu, trois classes de 12 à 45. `python tests/ideal.py` : tenue idéale.
+`python tests/goals.py` : victoires lues en deux langues, des combats nouveaux derrière chaque lieu, portée, quêtes terminées, quêtes à plusieurs, interruptions, travail fenêtre fermée, mémoire, lieu suivi, tenue entière d’un lieu, trois classes de 12 à 45. `python tests/ideal.py` : tenue idéale.
 
 ## Limites
 

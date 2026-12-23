@@ -39,9 +39,12 @@ local function leaveTip(b)
 end
 -- Use the native item renderer, but leave Blizzard's two comparison frames and
 -- their anchors entirely to its comparison manager (including Shift comparison).
-local function itemTooltip(name)
+-- fresh: rewritten when a detail of the item arrives late, as the client does for its own tooltips. The script that does it
+-- is not in the template (GameTooltip.xml).
+local function itemTooltip(name,fresh)
  local tip=CreateFrame("GameTooltip",name,UIParent,"GameTooltipTemplate")
  tip.supportsItemComparison=false
+ if fresh and type(GameTooltip_OnUpdate)=="function" then tip:SetScript("OnUpdate",GameTooltip_OnUpdate) end
  return tip
 end
 local function attach(t,relative,left)
@@ -98,7 +101,7 @@ local function tooltip(b)
  local t=GameTooltip
  -- Blizzard can otherwise append both equipped weapons even to the worn weapon itself.
  if compare or b.inventory or b.itemID and DeltaSimCatalog.items[b.itemID] then
-  preview=preview or itemTooltip("DeltaSimPreviewTooltip")
+  preview=preview or itemTooltip("DeltaSimPreviewTooltip",true)
   t=preview
   t:SetScale(1)
  end
@@ -134,7 +137,7 @@ local function tooltip(b)
   -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
   -- function adds the others (TooltipDataHandler.lua, rebuildPostCall).
   local info=t.GetPrimaryTooltipInfo and t:GetPrimaryTooltipInfo()
-  if info then info.rebuildPostCall=function() if hover==b then ours();t:Show() end end end
+  if info then info.rebuildPostCall=function() if hover==b then ours();t:Show();if not compare and t==preview then aside(b,t) end end end end
  end
  t:Show()
  if native and not compare and t==preview then aside(b,t) end
@@ -323,7 +326,7 @@ local function widget(v,popup)
   z:SetVertexColor(rgb(v.color or "FFFFFF"))
  elseif v.k=="label" then
   z:SetFont(STANDARD_TEXT_FONT,v.size,"");z:SetTextColor(rgb(v.color))
-  z:SetJustifyH(v.align or "LEFT");z:SetJustifyV("MIDDLE");z:SetWordWrap(v.lines and true or false)
+  z:SetJustifyH(v.align or "LEFT");z:SetJustifyV(v.top and "TOP" or "MIDDLE");z:SetWordWrap(v.lines and true or false)
   if z.SetMaxLines then z:SetMaxLines(v.lines or 0) end
   if z.SetShadowOffset then
    z:SetShadowColor(0,0,0,v.shadow and .9 or 0);z:SetShadowOffset(v.shadow and 1 or 0,v.shadow and -1 or 0)

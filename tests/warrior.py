@@ -310,9 +310,9 @@ local function warned(id,n) for _,w in ipairs(wearing(id,n).warnings) do if w:fi
 -- a bonus that depends on a craft.
 for id in pairs(class.setEffects) do assert(db.sets[id],"set "..id) end
 for id in pairs(class.sets) do assert(db.sets[id]) end
-for _,q in ipairs({{161,4},{163,4},{261,4}}) do assert(warned(q[1],q[2]) and not warned(q[1],q[2]-1),q[1]) end
+for _,q in ipairs({{163,4},{261,4}}) do assert(warned(q[1],q[2]) and not warned(q[1],q[2]-1),q[1]) end
 for _,q in ipairs({{421,3},{442,2}}) do assert(not db.sets[q[1]] and warned(q[1],q[2]) and not warned(q[1],1),q[1]) end
-for _,q in ipairs({{189,5},{2102,5},{1,5},{123,5},{2136,5},{474,5},{496,5},{523,8}}) do assert(not warned(q[1],q[2]),q[1]) end
+for _,q in ipairs({{161,4},{189,5},{2102,5},{1,5},{123,5},{2136,5},{474,5},{496,5},{523,8}}) do assert(not warned(q[1],q[2]),q[1]) end
 -- Attack power against one kind of creature, from the piece that brings it.
 for _,q in ipairs({{2102,4,6,36},{161,3,6,15},{163,3,8,30},{261,2,6,30}}) do
  local id,n,mob,ap=unpack(q)

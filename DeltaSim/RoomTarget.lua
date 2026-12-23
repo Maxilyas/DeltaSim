@@ -149,7 +149,12 @@ local function hunter(b)
  add("noRapid",true,3045)
  if b.talents.intimidation and place(b)=="ranged" then add("intimidation",false,19577) else add("noTrap",true,14305) end
  add("noQuiver",true,nil,true)
- list[#list+1]=words("ammo",{{17.5,S.comma("17.5")},{13,"13"},{7.5,S.comma("7.5")},{0,"0"}},function(z) return z.options.ammo or 17.5 end,nil,true)
+ -- The first one is what the others are measured against: thorium, then Doomshot, Swiftstrike Shot and Swiftfeather Arrow, and
+ -- what a shop sells (sim/hunter/ammo_auto_gen.go).
+ local kinds,own={{17.5,S.comma("17.5")},{20,"20"},{24.5,S.comma("24.5")},{13,"13"}},b.options.ammo
+ -- What only an earlier version offered stays on the page of who chose it.
+ if type(own)=="number" and own<13 then kinds[5]={own,S.comma(tostring(own))} end
+ list[#list+1]=words("ammo",kinds,function(z) return z.options.ammo or 17.5 end,nil,true)
  return list
 end
 local function paladin(b)
@@ -228,7 +233,7 @@ function R.compare(a,b)
    local function family(z) local pet=S.class.families[z.options.pet];return pet and pet.name or T("play.noPet") end
    if a.options.pet~=b.options.pet then add(o,family(a),family(b)) end
   elseif o.values then
-   local function word(z) local now=o.read(z);for _,v in ipairs(o.values) do if v[1]==now then return v[2] end end return "?" end
+   local function word(z) local now=o.read(z);for _,v in ipairs(o.values) do if v[1]==now then return v[2] end end return type(now)=="number" and S.comma(tostring(now)) or "?" end
    if o.read(a)~=o.read(b) then add(o,word(a),word(b)) end
   elseif o.on(a)~=o.on(b) then add(o,T(o.on(a) and "play.yes" or "play.no"),T(o.on(b) and "play.yes" or "play.no"),true) end
  end

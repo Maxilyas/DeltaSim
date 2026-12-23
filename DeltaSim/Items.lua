@@ -379,7 +379,7 @@ DeltaSimItems = {
     [19343] = { name = "Scrolls of Blinding Light", onUse = { spell = 23733, label = "Scrolls of Blinding Light", stats = { haste = 25 }, dur = 20, cd = 300, category = 1141, categoryCd = 20 } },
     [21180] = { name = "Earthstrike", onUse = { spell = 25891, label = "Earthstrike", stats = { ap = 280 }, dur = 20, cd = 120, category = 1141, categoryCd = 20 } },
     [22321] = { name = "Heart of Wyrmthalak", procs = {
-      { spell = 27655, label = "Flame Lash", hears = { mhWhite = true, ohWhite = true, mhSpecial = true, ohSpecial = true }, ppm = 1.95, icd = 0, kind = "damage", school = "Fire", magic = true, canCrit = true, alwaysHits = false, min = 112, max = 168 },
+      { spell = 27655, label = "Flame Lash", hears = { mhWhite = true, ohWhite = true, mhSpecial = true, ohSpecial = true, bowWhite = true, bowSpecial = true }, ppm = 1.95, icd = 0, kind = "damage", school = "Fire", magic = true, canCrit = true, alwaysHits = false, min = 112, max = 168 },
     } },
     [22954] = { name = "Kiss of the Spider", onUse = { spell = 28866, label = "Kiss of the Spider", stats = { haste = 20 }, dur = 15, cd = 120, category = 1141, categoryCd = 15 } },
     [23041] = { name = "Slayer's Crest", onUse = { spell = 28777, label = "Slayer's Crest", stats = { ap = 260 }, dur = 20, cd = 120, category = 1141, categoryCd = 20 } },

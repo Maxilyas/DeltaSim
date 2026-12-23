@@ -4,18 +4,33 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.27 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.28 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Sortir sur CurseForge.** La fiche existe et GitHub y envoie chaque version, en bêta : CurseForge doit encore les approuver. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Corriger [douze effets du Voleur](docs/VOLEUR-CHASSEUR-PALADIN.md#douze-effets-du-voleur-mal-comptés)** mal comptés, dans la prochaine version.
-4. **Un DPS avant le niveau 60 ?** Rien ne permet encore de le vérifier. [Ce qu’il faudrait](ETAT.md#décision-ouverte--un-dps-avant-le-niveau-60), à commencer par des combats de progression enregistrés sur la machine du joueur, à sa demande.
-5. **Des combats simulés pour le Démoniste, le Prêtre, le Chaman et le Druide**, l’un après l’autre, comparés à WoWSims comme les cinq premières classes. Pas de moteur sans cette mesure.
-6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+3. **Un DPS avant le niveau 60 ?** [L’étude](docs/AVANT-60.md) dit que ce serait possible, le Voleur d’abord, à 10 % près. Il faut encore [le décider](ETAT.md#décision-ouverte--un-dps-avant-le-niveau-60), puis enregistrer en jeu des combats de progression.
+4. **Des combats simulés pour le Démoniste, le Prêtre, le Chaman et le Druide**, l’un après l’autre, comparés à WoWSims comme les cinq premières classes. Pas de moteur sans cette mesure.
+5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.28.0 · 23 décembre 2026 · Des conseils propres à chaque classe
+
+- Pour chaque classe, les pièces proposées avant le niveau 60 ont été relues, puis corrigées : chaque rôle a ses propres rapports entre statistiques, niveau après niveau ([d’où viennent les nombres](docs/CLASSES.md)).
+- « À savoir », sur les pages Rôle et Combat : ce qu’aucune statistique n’écrit. Arme lente ou rapide, baguette, carquois, munitions, poisons, ce qui change à un niveau.
+- Avant le niveau 60, l’hôtel des ventes est sur la carte : quel suffixe chercher, emplacement par emplacement. « … du Tigre » ou « … de Courroux de l’ombre » bat souvent ce que donnent les quêtes et les donjons.
+- Avant le niveau 60, la page Équipement nomme l’huile, la pierre ou le poison qui manque sur ton arme, avec son prix si Auctionator le connaît.
+- La carte de niveau annonce aussi ce que l’entraîneur t’apprend ce jour-là, l’huile ou la pierre qui s’ouvre, et la quête de ta classe quand sa récompense te sert.
+- L’effet d’une arme est chiffré quand la référence en connaît la fréquence : « effet ≈ 7,7/s ». Il peut faire proposer l’arme.
+- Avec un bâton, une arme à une main se lit avec l’objet de l’autre main. Un tank voit des armes à une main et leur bouclier.
+- Les quêtes de groupe, de donjon et de raid ont leur place à part. Deux récompenses d’une même quête portent « une au choix ».
+- Les bonus d’ensemble faits de statistiques comptent, à tous les niveaux.
+- Au niveau 60, les points s’arrêtent au plafond de toucher et d’expertise, et la page dit où tu en es : « 7 / 8 % ».
+- Voleur, au niveau 60 : 760 changements de pièce, d’enchantement et d’ensemble joués un par un contre WoWSims. Plusieurs effets rares étaient mal comptés ou ignorés ; ils sont corrigés, et l’écart moyen passe de 0,24 à 0,17 % ([le détail](docs/VOLEUR-CHASSEUR-PALADIN.md#les-pièces-du-voleur-une-par-une)).
+- Chasseur, au niveau 60 : ses faucons frappent selon son arme de mêlée, ses tirs ne réveillent plus les pièces qui attendent la mêlée, et l’Atelier propose les munitions de raid.
+- Corrigé : un affaiblissement du boss que tu avais éteint revenait à la reconnexion.
 
 ### 0.27.1 · 22 décembre 2026 · Une page qui ne se perd plus
 

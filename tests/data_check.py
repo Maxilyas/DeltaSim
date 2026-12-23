@@ -133,13 +133,17 @@ for token,races in allowed.items():
             if name=="Spirit" and race=="Human":value=int(value*1.1+1e-8)
             assert p[field]==value,(token,race,name,p[field],value);people+=1
 print("Peoples: nine classes as in the character creation, %d base statistics as in the reference OK"%people)
-# Whose side a piece is on. The Horde's honor weapons are no goal for an Alliance player.
+# Whose side a piece is on. The Horde's honor weapons are no goal for an Alliance player, and what a creature of the Alliance
+# carries is for the Horde alone (PREY, in tools/gear.py).
+import sys
+sys.path.append('tools')
+from gear import PREY
 gear=Path("DeltaSim/Gear.lua").read_text(encoding="utf-8")
 sides={int(n):int(f) for n,f in re.findall(r"\ni\[(\d+)\]=\{.*?,faction=([12])[,}]",gear)}
 assert (sides[12584],sides[272452],sides[23467])==(1,2,2) and not any(k in sides for k in (15411,11815,13965,13361,12535))
 both=0
 for i in d['items']:
-    ways={a.get('faction') or 0 for s in i.get('sources',[]) for k,a in s.items() if k!='pvp'}
+    ways={a.get('faction') or PREY.get(a.get('npcId')) or 0 for s in i.get('sources',[]) for k,a in s.items() if k!='pvp'}
     if i['id'] in sides and not i.get('factionRestriction'):assert not ways or ways=={sides[i['id']]},(i['id'],i['name'],ways)
     if ways=={1,2} or 0 in ways:both+=1
 print("Sides: %d pieces for one side only, none that the other side can get, %d open to both OK"%(len(sides),both))

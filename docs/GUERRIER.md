@@ -69,7 +69,7 @@ S’y ajoutent Souhait mortel, Témérité, Rage berserker, Rage sanguinaire, Cr
 
 **Les talents.** Tous ceux qui changent les dégâts ou la rage. Chacun a été retiré ou ajouté seul, dans les trois spécialisations.
 
-**Les pièces.** Les effets des armes, des bijoux et des ensembles, chacun joué seul contre la référence (`tests/warrior_wear_refs.json`). La table commune avait été écrite pour le Voleur : `tools/warrior_effects.py` corrige pour le Guerrier une douzaine de pièces qu’elle décrivait autrement, dont Arcanite Champion et Doombringer.
+**Les pièces.** Les effets des armes, des bijoux et des ensembles, chacun joué seul contre la référence (`tests/warrior_wear_refs.json`). Ils viennent de la table commune, relue depuis pour le Voleur, le Chasseur et le Paladin aussi : `tools/warrior_effects.py` n’y change plus que trois pièces.
 
 **La rotation.** Les trois listes de priorités de la référence, compilées par `tools/warrior_rotation.py`. La liste suit les talents et l’arme : passer à une arme à deux mains se juge avec la liste qui lui va. Chaque interrupteur de ces listes est une habitude de la salle Adversaire, montrée seulement quand elle change quelque chose dans ce combat :
 
@@ -97,13 +97,59 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 
 - **Aucun coup reçu.** Ni rage des dégâts subis, ni Enrager, Folie sanguinaire et Gore Drinker, qui ne servent que quand on est frappé. Un Guerrier qui tient sa cible a plus de rage qu’ici.
 - **La référence joue ses listes, pas un joueur.** Elle réagit en 150 à 350 ms. Une autre façon de jouer peut faire mieux ou moins bien.
-- **Annoncés comme non comptés** : 38 pièces, dont Nightfall, Ravager, Blackblade of Shahram et Blade of Hanna ; le bonus de quatre pièces de Defias Leather, Chain of the Scarlet Crusade et Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
+- **Annoncés comme non comptés** : 38 pièces, dont Nightfall, Ravager, Blackblade of Shahram et Blade of Hanna ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
 - **Les créatures invoquées** par un bijou restent des estimations communes à toutes les classes. L’infobulle le dit.
 - **Un seul explosif à la fois**, sans la charge de sapeur.
 - **Effets des armes sous le niveau 40 environ.** La référence les connaît sans les jouer. DeltaSim les compte, jusqu’à 3 % de plus.
 - **Bijoux à recharge partagée.** La référence suit l’ordre des emplacements, DeltaSim celui qui rapporte le plus (`UseOrder.lua`) : jusqu’à 1 % de plus.
-- **Everlook Pathcarver** est compté 1,4 DPS trop haut : l’armure devrait réduire son coup.
 - **Renforts et pauses** n’ont pas de référence, comme pour les autres classes.
+
+## Avant le niveau 60
+
+Aucun combat n’est joué avant le niveau 60, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+
+**Comment ils ont été mesurés.** Un Guerrier seul tue des monstres de son niveau, l’un après l’autre : rage par vitesse d’arme, techniques et talents connus à ce niveau, coups reçus, repas quand la vie manque, marche entre deux monstres. On lui ajoute un peu d’une statistique, et on cherche combien de puissance d’attaque raccourcirait autant le tour complet. Ce petit modèle a servi une fois, il n’est pas dans le dépôt. Les combats de niveau 60 de DeltaSim, à qui la même question a été posée, donnent 2 pour la Force, 1,3 à 1,5 pour l’Agilité, 25 à 29 pour 1 % de critique, 14 pour un dégât par seconde d’Armes.
+
+En puissance d’attaque, Armes et Fureur à deux armes ensemble :
+
+| Un point de | 10 | 20 | 30 | 40 | 50 | 59 | Retenu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Force | 2,1 à 2,2 | 2,0 | 2,0 | 2,0 | 2,0 | 2,0 | 2 |
+| Agilité | 0,5 | 0,9 à 1,0 | 1,1 à 1,4 | 1,1 à 1,3 | 1,4 à 1,6 | 1,5 à 1,7 | 1,2 |
+| Endurance | 0 | 1,1 | 1,0 à 1,3 | 0 à 0,8 | 0,7 à 1,1 | 0,6 à 1,0 | 1 |
+| Esprit | 0 | 2,7 à 2,9 | 2,7 à 3,8 | 0 à 2,0 | 1,5 à 2,9 | 1,6 à 2,6 | 0,5 |
+| Armure | 0 | 0,05 à 0,06 | 0,06 à 0,07 | 0 à 0,04 | 0,04 à 0,06 | 0,04 à 0,06 | 0,05 |
+| 1 % de critique | 3 | 6 | 9 à 11 | 15 à 16 | 19 à 21 | 22 à 25 | 3 à 26 |
+| 1 dégât/s, deux mains, Armes | 12,6 | 12,4 | 12,9 | 13,5 | 13,6 | 13,6 | 14 |
+| 1 dégât/s, deux mains, Fureur | 13,4 | 13,0 | 14,1 | 10,3 | 9,9 | 9,8 | 10 |
+| 1 dégât/s, main droite, Fureur | 9,2 | 9,5 | 9,8 | 6,5 | 6,3 | 6,3 | 10 |
+| 1 dégât/s, main gauche, Fureur | 4,3 | 3,9 | 4,4 | 4,1 | 4,0 | 3,9 | 4 |
+
+- **L’Endurance, l’Esprit et l’armure valent zéro** quand le Guerrier n’a pas besoin de manger : au niveau 10, et pour Armes au niveau 40, qui vient d’apprendre Frappe mortelle. Partout ailleurs ils raccourcissent la pause entre deux combats. L’Esprit et l’armure sont écrits en gris : ils départagent des pièces proches, sans passer devant ce que la page compte. L’Esprit est retenu plus bas que mesuré pour cela. L’armure devient une vraie différence à partir d’un vingtième de celle qui est portée : des plaques contre des mailles.
+- **L’arme pèse moins pour Fureur** : ses coups partagent la rage entre deux mains, et Sanguinaire, au niveau 40, ne frappe qu’avec la puissance d’attaque. Un seul nombre sert à l’arme à deux mains et à la main droite de deux armes, au milieu de ce qui a été mesuré.
+- **La vitesse d’une arme à deux mains** compte pour Armes seulement, dont les techniques frappent avec l’arme. À dégâts par seconde égaux, au niveau 60 : 12 % de moins à 2,0, 10 à 2,5, 6 à 2,9, 2,4 à 3,2, rien au-dessus de 3,4. Rien pour Fureur. Cela règle l’ordre à partir du niveau 20, quand Heurtoir s’apprend ; la page montre la vitesse en gris.
+- **L’effet d’une arme.** Pour 188 armes, toutes classes ensemble, la référence donne les dégâts de l’effet. `tools/gear.py` en fait des dégâts par seconde (`proc`, `Gear.lua`), avec sa fréquence, ou une fois par minute quand elle manque : 8 % de ceux de l’arme pour l’effet du milieu, 4 % pour X’caliboar, 13 % pour Pendulum of Doom, 18 % pour Ravager. L’ordre d’une liste en compte la moitié : les techniques, les talents et la Force multiplient les coups de l’arme, pas son effet. Un dégât par seconde d’effet a valu 0,8 dégât par seconde d’arme au niveau 20, 0,6 à 30, 0,5 à 40, 0,4 à 59. L’étourdissement, la hâte ou la Force d’un effet ne comptent pas. La page dit ce que vaut un effet connu, sans jamais l’ajouter aux chiffres. Une arme qui frappe un cinquième plus fort est mieux, quel que soit l’effet de l’ancienne.
+
+**Protection**, en Endurance. Un point d’Endurance vaut 15 points de vie : 1,0 % de la vie d’un tank habillé pour son niveau à 30, 0,56 % à 45, 0,36 % à 59. Cent points d’armure retirent 1,9, 1,2 et 0,9 % des coups : à coups encaissés égaux, un point d’armure vaut 0,02. Il ménage aussi le mana du soigneur, ce que l’Endurance ne fait pas, d’où 0,05. Le même calcul, pour 1 % de coups esquivés ou parés, donne 0,2 à 0,45 par point d’esquive et 0,15 à 0,35 par point de parade.
+
+| Un point de | Poids publiés au niveau 60, quatre tenues | Retenu |
+| --- | ---: | ---: |
+| Force | 0,54 à 0,56 | 0,5 |
+| Armure | 0,06 à 0,09 | 0,05 |
+| Valeur de blocage | 0,64 à 0,96 | 0,5 |
+| Défense | 0,28 à 0,53 | 0,5 |
+| Esquive | 0,08 à 0,24 | 0,3 |
+| Parade | 0,10 à 0,23 | 0,25 |
+| Blocage | 0 | 0,15 |
+| 1 dégât/s | 1,15 à 1,23 | 1,7 |
+
+La valeur de blocage vaut moins qu’au niveau 60 : Heurt de bouclier, qui la compte deux fois dans ses dégâts, ne s’apprend qu’au niveau 40. L’arme vaut plus : entre deux donjons, le tank tue seul avec elle.
+
+**Ce que chaque main tient.** Armes prend une arme à deux mains, et rien dans la main gauche. Fureur prend deux armes dès qu’il sait les manier, ou une à deux mains. Protection prend un bouclier. S’il porte une arme à deux mains, la page lui propose quand même des armes à une main et des boucliers, et dit pourquoi.
+
+**Quand.** Les armes de la quête du Tourbillon s’annoncent au niveau 30, où elle est donnée, les deux boucliers des quêtes d’armure au niveau 20, Fury Visor et Razorsteel Shoulders au niveau 50. Une plaque ne s’annonce jamais avant le niveau 40, une arme d’hast jamais avant 20.
+
+`tests/experts/WARRIOR.json` garde 46 choix attendus pour des personnages précis ([ce que c’est](PROGRESSION.md#quelles-pièces-proposer)).
 
 ## À mesurer en jeu
 

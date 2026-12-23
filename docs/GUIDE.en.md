@@ -1,4 +1,4 @@
-# DeltaSim 0.27.1 • Player guide
+# DeltaSim 0.28.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -24,7 +24,7 @@ After an update, restart the game completely: `/reload` does not load the new im
 | On your bags and your bank | A green arrow on what is better, an amber sign on what deserves a look |
 | On a quest reward | The items you can choose, side by side, or the single item against yours |
 | During a loot roll | The item, yours, the answer and the time left. You roll with the buttons of the game |
-| When you gain a level | A small card: what to equip, which points to spend, what to learn, and the new dungeon within reach |
+| When you gain a level | A small card: what to equip, which points to spend, what to learn, the oil, the stone or the poison for your weapon, the quest of your class and the new dungeon within reach |
 | When you enter a dungeon | One line in the chat: what it can still improve |
 
 Every alert can be turned off in **Settings**.
@@ -76,8 +76,10 @@ Without simulated fights, a **Role** page takes the place of **Combat**. A Druid
 
 - **Your role** follows the build you aim for, or else the talents you learned. Click another role to choose for yourself, on this page or in the bar at the bottom. At level 60, if your role has its fights, a click on its name in the bar opens the choice. In the settings, **Auto** goes back to your talents.
 - **Green and red** show what counts for your role. Grey shows what does not.
+- **“Good to know”** says what no stat tells: a slow or a fast weapon, what changes at a level. Below level 60, a Rogue and a Hunter read the same on the Combat page. A Hunter also sees there when he has no quiver, or when the shops sell better ammunition.
+- **At level 60, with points**, the page tells how far you are from the cap: “7 / 8%” next to hit. Past it, one more point is worth less, or nothing.
 - **A trade-off** is sorted into **To kill**, **To survive** and **To heal**.
-- **A special effect** or a set bonus is not counted. When it could change the answer, the item is marked “Check it”.
+- **A set bonus** made of stats is counted with them. **A special effect** is not: when it could change the answer, the item is marked “Check it”.
 - **The Workshop** keeps the rooms **Items** and **Talents**, and **Outfits** when your role has points.
 
 **Points at level 60.** WoWSims publishes the weight of each stat for some roles: the Protection Warrior, every role of the Priest, the Elemental and Enhancement Shaman, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
@@ -105,7 +107,7 @@ The row at the top shows each item you wear and, below it, what you can gain the
 
 Below, the best of what you own, in your bags, your recent loot and your open bank.
 
-**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, items without an enchant, a talent point left behind. A gain is only told once it is larger than its margin.
+**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, items without an enchant, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
@@ -176,7 +178,8 @@ What is not counted: your survival, healing, movement, weapon swaps, and a few r
 
 - The names of items, quests, enchants, sets, bosses and factions come from the game, in its language. An English name shows until the client answers, and stays if it does not know the creature.
 - Places come from the WoWSims Forever database. An item without a known source is not suggested on the map.
-- The price of an enchant or of an item needs Auctionator and recent prices. Without a price, nothing is made up. With it, the auction house becomes a place of the map, within your gold.
+- The price of an enchant or of an item needs Auctionator and recent prices. Without a price, nothing is made up. With it, the items that other players sell join the map, within your gold.
+- Below level 60, the auction house is always on the map: which suffix to look for on a green item, slot by slot, like “… of the Tiger”. Nobody knows what is for sale there today: it is never “Start here”.
 - Only released content is suggested. **Settings**, then **My fight**, lets you see what comes next.
 
 ## EP mode

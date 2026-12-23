@@ -292,6 +292,9 @@ local function quest(ui,entries)
  local foot=T(refining and "quest.refining" or Q.single and (n>1 and "quest.footGiven" or "quest.footOne") or "quest.foot")
  local price=n==1 and tone~="up" and entries[1].price
  if price and price>0 then foot=foot.." "..T("quest.price",Q.money(price)).."." end
+ local also
+ for _,e in ipairs(entries) do if e.also and (not also or e.more>also.more) then also=e end end
+ if also and not refining then foot=T("quest.also",T("side."..also.also),also.name or "") end
  F.text(ui,X,y,wide-(more and 128 or 0),30,foot,refining and F.gold or F.dim,14,more and "LEFT" or "CENTER")
  if more then F.button(ui,X+wide-118,y,118,30,T("quest.refine"),Q.refine,"red",T("quest.refineTip")) end
 end
@@ -319,7 +322,7 @@ local function changes(row,room)
  if room and second.brief and F.width(text..rest,second.small and 12 or 10)>room then text=second.brief end
  return cells[1].text,ink(cells[1]),"|cff"..ink(second):lower()..text.."|r"..rest
 end
-local names={talent="card.place",learn="card.study",place="card.go"}
+local names={talent="card.place",learn="card.study",train="card.study",coat="card.put",quest="card.quest",place="card.go"}
 -- What stops the card, on the card itself.
 local function stop(ui,x,y) F.button(ui,x,y,138,26,T("card.off"),R.silence,nil,T("card.offTip"),13) end
 -- One line of the card: its word, its picture, then what it brings.
@@ -328,23 +331,29 @@ local function entry(ui,X,y,w,word,hot)
  F.well(ui,X+KIND,y,w-KIND,ROW-6,hot)
  return X+KIND
 end
-local function bring(ui,line,X,y,w)
- local x=entry(ui,X,y,w,names[line.kind])
+local function bring(ui,line,X,y,w,above)
+ local word=names[line.kind]
+ local x=entry(ui,X,y,w,word~=(above and names[above.kind]) and word or nil)
  if line.kind=="place" then
   local p=DeltaSimNative.land_dungeon
   F.stretch(ui,"skin4","rim",x+8,y+6,38,38,F.effort[2])
   ui.add("fill",x+10,y+8,34,34,{color="10161A"})
   -- The gate of the picture alone.
   ui.add("skin5",x+10,y+8,34,34,{asset="native",crop={p[1]+.34*(p[2]-p[1]),p[1]+.56*(p[2]-p[1]),p[3],p[4]}})
+ elseif line.item then F.slot(ui,x+8,y+6,38,{id=line.item.id,icon=line.item.info.icon},ui.qcolor[line.item.info.q])
  elseif line.spell then
   F.stretch(ui,"skin4","rim",x+8,y+6,38,38,line.kind=="talent" and F.gold or "7E9ED6")
   ui.icon(x+11,y+9,32,nil,line.spell)
+ elseif line.icon then
+  F.stretch(ui,"skin4","rim",x+8,y+6,38,38,"7E9ED6")
+  ui.icon(x+11,y+9,32,{icon=line.icon}).product=line.product
  else F.empty(ui,x+8,y+6,38) end
  local room=w-KIND-60-(line.refuse and 38 or 10)
  F.text(ui,x+60,y+2,room,26,F.fit(line.title,17,room),F.ink,17)
- F.text(ui,x+60,y+27,room,18,F.fit(line.text,13,room),F.dim,13)
+ -- The two gains of a stone are too long for one line: its short words then.
+ F.text(ui,x+60,y+27,room,18,F.fit(line.brief and F.width(line.text,13)>room and line.brief or line.text,13,room),F.dim,13)
  ui.hit(x,y,w-KIND-(line.refuse and 38 or 0),ROW-6,line.run,line.title.."\n"..line.tip)
- if line.refuse then F.button(ui,X+w-32,y+14,22,22,"×",function() R.refuse(line) end,nil,T("card.refuseTip")) end
+ if line.refuse then F.button(ui,X+w-32,y+14,22,22,"×",function() R.refuse(line) end,nil,T(line.kind=="place" and "card.refuseTip" or "card.refuseLine")) end
 end
 local function owned(ui,e,X,y,w,first)
  local x=entry(ui,X,y,w,first and "card.wear" or nil,e.new)
@@ -371,7 +380,7 @@ local function level(ui,rows)
  F.text(ui,OUT+20,OUT+38,w-2*OUT-40,20,T(to-from>1 and "card.subs" or "card.sub",to-from),F.dim,14,"CENTER")
  local y=OUT+TOP
  for j=1,math.min(#rows,FIRST) do owned(ui,rows[j],X,y,wide,j==1);y=y+ROW end
- for _,line in ipairs(R.lines) do bring(ui,line,X,y,wide);y=y+ROW end
+ for j,line in ipairs(R.lines) do bring(ui,line,X,y,wide,R.lines[j-1]);y=y+ROW end
  local more=#rows-FIRST
  F.text(ui,X,h-OUT-39,R.came and wide-150 or wide,26,more>0 and T(more>1 and "card.mores" or "card.more",more) or T("card.foot"),F.dim,13,not R.came and "CENTER" or nil)
  if R.came then stop(ui,X+wide-138,h-OUT-39) end

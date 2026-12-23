@@ -2,7 +2,7 @@
 
 python tests/engine.py                 every check, about a minute per class on a quiet machine
 python tests/engine.py --class ROGUE   one class
-python tests/engine.py --plain         replays the readable engine of the repository history next to this one
+python tests/engine.py --since <commit>   the unusual fights that changed since then, and the changed effects that each wears
 python tests/engine.py --margins       the table of margins of docs/MOTEUR.md (several minutes)
 python tests/engine.py --save          new prints of the reference fights, after a deliberate change of a mechanic"""
 import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
@@ -12,42 +12,20 @@ import ui
 CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR")
 ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","WarriorRotation","WarriorCombat")
 PRINTS=Path("tests/engine_prints.json")
-# The engine as it was first written with these streams, one method per step, before it was made fast.
-PLAIN={name:"6a5ad2f92d4d42305e27dabf81f7f49ae45f3870" for name in ("Rotation","Engine","Abilities","Extras")}
-PLAIN.update({name:"96bbebc89d1b1e35a72d203cfc48167447fed24b" for name in ("ManaEngine","HunterCombat","PaladinCombat")})
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
 
 def source(name,commit=None):
-    path=f"DeltaSim/{name}.lua"
+    path=f"DeltaSim/{name}"
     if not commit:return ui.read(path)
-    r=subprocess.run(["git","show",f"{commit}:{path}"],capture_output=True)
-    if r.returncode:return None
-    text=r.stdout.decode("utf-8-sig").replace("\r\n","\n")
-    for old,new in LATER.get(name,()):
-        assert text.count(old)==1,(name,old);text=text.replace(old,new)
-    return text
-# What the rest of the addon asks of an engine since those commits: the biomes of a fight (Biomes.lua).
-LATER=dict(Engine=[("local it = I.items[id]","local it = DeltaSimProfiles.itemEffect(id, p.target)"),
-  ("local s, n = I.sets[setID], counts[setID]","local s, n = DeltaSimProfiles.setEffect(setID, p.target), counts[setID]")],
- ManaEngine=[("effect(I.items[p.equipment[s]],s,p.equipment[s])","effect(DeltaSimProfiles.itemEffect(p.equipment[s],p.target),s,p.equipment[s])"),
-  (" if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end",""" local worn={}
- for id in pairs(p.sets or {}) do if I.sets[id] and I.sets[id].shared then worn[#worn+1]=id end end
- table.sort(worn)
- for _,id in ipairs(worn) do
-  local bonuses=DeltaSimProfiles.setEffect(id,p.target).bonuses
-  for pieces=1,p.sets[id] do if bonuses[pieces] then effect(bonuses[pieces],16) end end
- end
- if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end""")])
-def load(token,plain=False):
-    """The addon of one class, with the engine of this folder or the plain one."""
+    r=subprocess.run(["git","show",f"{commit}:{path}"],capture_output=True,check=True)
+    return r.stdout.decode("utf-8-sig").replace("\r\n","\n")
+def load(token,commit=None):
+    """The addon of one class, from this folder or from a commit."""
     vm=LuaRuntime(unpack_returned_tuples=True)
     vm.execute(ui.read("tests/mock.lua"));vm.globals().token=token
     vm.execute('function UnitClass()return "Localized",token end')
-    for f in ui.read("DeltaSim/DeltaSim.toc").splitlines():
-        if f.endswith(".lua"):
-            text=source(f[:-4],PLAIN.get(f[:-4]) if plain else None)
-            if text is None:return None
-            vm.execute(text,name=f)
+    for f in source("DeltaSim.toc",commit).splitlines():
+        if f.endswith(".lua"):vm.execute(source(f,commit),name=f)
     vm.execute("E,M,S=DeltaSimEngine,DeltaSimProfiles,DeltaSim")
     vm.execute(ui.read("tests/engine_cases.lua"),name="tests/engine_cases.lua")
     vm.execute(LUA,name="tests/engine.py")
@@ -74,6 +52,28 @@ function print17(r)
  return table.concat(out,"\n")
 end
 function finger(k,n) local p=C.random(k);return p and print17(E.Run(p,n,k)) end
+-- What an unusual character wears and drinks, then the effects of the data as text, to compare two versions.
+function wears(k)
+ local p,out=C.random(k),{}
+ if not p then return "" end
+ for kind,list in pairs({items=p.equipment,enchants=p.enchants,consumes=p.stones}) do for _,id in pairs(list) do out[#out+1]=kind..":"..tostring(id) end end
+ for id in pairs(p.consumes or {}) do out[#out+1]="consumes:"..id end
+ for id,n in pairs(p.sets or {}) do out[#out+1]="sets:"..id..":"..n end
+ return table.concat(out," ")
+end
+local function show(x)
+ if type(x)~="table" then return tostring(x) end
+ local out={}
+ for k,v in pairs(x) do out[#out+1]=tostring(k).."="..show(v) end
+ table.sort(out);return "{"..table.concat(out,",").."}"
+end
+function effects()
+ local out={}
+ for kind,list in pairs({items=DeltaSimItems.items,enchants=DeltaSimItems.enchants,sets=DeltaSimItems.sets,consumes=DeltaSimCatalog.consumes}) do
+  for id,x in pairs(list) do out[#out+1]=kind..":"..id.."|"..show(x) end
+ end
+ return out
+end
 -- One series, however it is played.
 function repeatable(k)
  local p=C.random(k)
@@ -247,7 +247,7 @@ SHARED={"look","sanctified","Holy Strike damage","poison damage mh","poison dama
 CREATURE=re.compile(r"\d+ (hit|skill|burst)$") # one stream per loop of a summoned creature (Extras.lua)
 def coverage(vm,token):
     for name in ENGINE:
-        assert "random" not in "\n".join(l.split("--")[0] for l in source(name).split("\n")),name
+        assert "random" not in "\n".join(l.split("--")[0] for l in source(name+".lua").split("\n")),name
     seen=dict(l.split("|") for l in vm.globals().sites(1,150).split("\n"))
     mixed={k:v for k,v in seen.items() if "," in v and k not in SHARED and not CREATURE.match(k)}
     assert not mixed,mixed
@@ -282,22 +282,17 @@ def identity(vm,token,save):
     wrong=[k for k in prints if saved[token].get(k)!=prints[k]]
     assert not wrong and prints.keys()==saved[token].keys(),(token,"fights changed",wrong[:10],len(wrong))
     print(token,len(prints),"unusual profiles give the recorded fights, digit for digit")
-def plain(vm,token):
-    if token=="MAGE":print(token,"never had a plain engine");return
-    old=load(token,True)
-    if not old:print(token,"the plain engine is not in this clone's history");return
-    # Since the ranks of the two hands are told apart (Engine.lua, poisons), two different ones no longer give the plain fight.
-    mixed=vm.eval('''function(k) local ok,p=pcall(engineCases.random,k)
-     local a,b=ok and p and p.poisons and p.poisons.mh,ok and p and p.poisons and p.poisons.oh
-     return a and b and a.kind==b.kind and a.rank~=b.rank or false end''')
-    for k in range(1,501):
-        if mixed(k):continue
-        assert vm.globals().finger(k,2)==old.globals().finger(k,2),(token,k)
-    print(token,"500 unusual profiles give the same fights as the plain engine")
-    for index,label in CASES[token]:
-        for d,count in ((15,1),(45,1),(180,1),(180,4)):
-            a,b=[g.globals().cost(g.globals().profile(index,d>15,d,count),max(4,1200//d)) for g in (old,vm)]
-            print(f"  {label:18s} {d:3d} s x{count}  {a[0]:5.2f} -> {b[0]:5.2f} ms  {a[0]/b[0]:.1f}x   {a[1]:5.1f} -> {b[1]:4.1f} KB")
+def since(vm,token,commit):
+    """After a deliberate change of rule: which of the unusual fights moved, and what each wears whose data changed. A fight
+    that moved without any such effect is a change of the engine itself."""
+    old=load(token,commit);g,h=vm.globals(),old.globals()
+    now,then=[dict(line.split("|",1) for line in x.effects().values()) for x in (g,h)]
+    changed={k for k in now.keys()|then.keys() if now.get(k)!=then.get(k)}
+    moved=[k for k in range(1,301) if g.finger(k,2)!=h.finger(k,2)];alone=0
+    for k in moved:
+        worn=[w for w in sorted(g.wears(k).split()) if ":".join(w.split(":")[:2]) in changed];alone+=not worn
+        print("  ",k," ".join(worn) or "nothing whose data changed")
+    print(token,len(moved),"unusual fights of 300 changed since",commit+",",alone,"without an effect whose data changed;",len(changed),"effects changed")
 CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precision"),(3,"Beasts"),(7,"Melee"),(9,"Weave")],PALADIN=[(1,"Retribution"),(3,"Holy Shock")],WARRIOR=[(3,"Fury"),(5,"Fury, two hands"),(1,"Arms")],
  MAGE=[(1,"Arcane"),(3,"Arcane and Fire"),(5,"Fire"),(7,"Frostfire"),(9,"Frost")])
 def speed(vm,token):
@@ -369,12 +364,12 @@ if __name__=="__main__":
         vm=load(token)
         if save:identity(vm,token,True);continue
         if "--margins" in sys.argv:margins(vm,token);continue
+        if "--since" in sys.argv:since(vm,token,sys.argv[sys.argv.index("--since")+1]);continue
         if token==only[0]:chance(vm)
         coverage(vm,token)
         done=sum(bool(vm.globals().repeatable(k)) for k in range(1,41))
         print(token,done,"profiles: resumed, cut over frames, interleaved, abandoned, alone: the same fights")
         identity(vm,token,False)
-        if "--plain" in sys.argv:plain(vm,token);continue
         speed(vm,token)
         honesty(vm,token)
         print(token,f"OK in {time.time()-start:.0f} s",flush=True)

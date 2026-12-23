@@ -79,23 +79,26 @@ taught[23]={1766,1856,8647}
 spells={[1766]={"Coup de pied","Rang 2"},[1856]={"Disparition","Rang 1"},[8647]={"Exposer l’armure","Rang 1"}}
 '''
 def card():
-    """Four kinds of lines, in the order of their use. Each one leaves when it is done or refused."""
+    """Five kinds of lines, in the order of their use. Each one leaves when it is done or refused."""
     vm=session(22,GEAR,"{mockItem(720),mockItem(1978)}")
     vm.execute(TAUGHT+'''
 start();free=1
 levelUp(23);for i=1,40 do advance() end;assert(not shown(),"two seconds for the level animation");settle()
-assert(shown() and kinds()=="talent learn place" and #R.rows==2,kinds())
+assert(shown() and kinds()=="talent learn quest place" and #R.rows==2,kinds())
 assert(has("Niveau 23") and has("Ce que ce niveau t’apporte") and has("À mettre") and has("Brawler Gloves") and has("À placer") and has("1 point de talent"),texts())
 assert(has("À apprendre") and has("3 techniques") and has("Coup de pied, Disparition, Exposer l’armure") and area("Exposer l’armure   Rang 1"),texts())
 -- The dungeon comes from the goals of this character, whose window was never opened.
-local p=G.place(R.lines[3].key)
+-- The ring of the Rogues comes at this level: its letter was there at 20, its errand asks for 23.
+assert(R.lines[3].text=="Quête de ta classe : Pyrewood Signet Ring",R.lines[3].text)
+local p=G.place(R.lines[4].key)
 assert(not S.frame and p.kind=="dungeon" and p.at==23 and has("Nouveau lieu") and has(G.name(p)) and has(#p.pieces.." pièces pour toi, dont "..p.gain.." dès maintenant"),texts())
 assert(has("Rien n’est fait à ta place.") and has("Ne plus me le dire") and engineCalls==0)
 ''')
     picture(vm,"23")
     vm.execute('''
 -- A learned technique and a placed point leave the card as soon as the client tells one of them.
-free=0;mockEvent("TRAIT_CONFIG_UPDATED",1187);assert(kinds()=="learn place",kinds())
+free=0;mockEvent("TRAIT_CONFIG_UPDATED",1187);assert(kinds()=="learn quest place",kinds())
+click("Ne plus me le proposer");assert(kinds()=="learn place",kinds())
 known[1766],known[1856]=true,true
 mockEvent("PLAYER_TALENT_UPDATE");settle()
 assert(shown() and kinds()=="learn place" and has("1 technique") and has("Exposer l’armure"),texts())
@@ -113,15 +116,146 @@ free,taught[25]=2,{1784};spells[1784]={"Camouflage",""}
 levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre"),texts())
 click("point");mockDrain(60000);assert(S.frame:IsShown() and E.page==5 and S.workshop.room=="talents");S.frame:Hide()
 -- The place opens the goals page on itself.
-S.state.refused=nil;local at=G.place(721);assert(at and at.at==27,"Gnomeregan");levelUp(26);settle();levelUp(27);settle()
-assert(shown() and has(G.name(at)));click(G.name(at));mockDrain(60000);assert(E.page==2 and E.place==721 and S.essentialModel().map.selected.key==721);S.frame:Hide();levelUp(28);settle()
+S.state.refused=nil;levelUp(26);settle();levelUp(27);settle()
+local at;for _,one in ipairs(R.lines) do if one.kind=="place" then at=G.place(one.key) end end
+assert(shown() and at and at.at==27 and has(G.name(at)),texts());click(G.name(at));mockDrain(60000);assert(E.page==2 and E.place==at.key and S.essentialModel().map.selected.key==at.key);S.frame:Hide();levelUp(28);settle()
 -- The button on the card stops it. Settings and the command bring it back.
 click("Plus de carte");assert(not shown() and DeltaSimDB.reminders==false and said("Pour la retrouver")==1)
 levelUp(29);settle();assert(not shown() and not R.due)
 SlashCmdList.DELTASIM("oublis on");levelUp(30);settle();assert(shown())
 ''')
     picture(vm,"27-sans-piece")
-    print("Card: four kinds of lines, done and refused lines leave, silence, goals and talents in one click, switched off OK")
+    print("Card: five kinds of lines, done and refused lines leave, silence, goals and talents in one click, switched off OK")
+
+def steps():
+    """What a class waits for: two weapons, mail or plate at the trainer, and the quest of the class whose reward is worth it.
+    Said once, the day it opens, never when the character already has it."""
+    vm=session(29,"{[16]=2205,[5]=2041}","{}",token="WARRIOR")
+    vm.execute('''
+function GetTalentInfo() return nil end;C_Traits=nil
+C_SkillInfo=nil
+start();assert(S.class.key=="WARRIOR")
+levelUp(30);settle(400);assert(shown() and kinds():find("quest",1,true),kinds())
+local line;for _,one in ipairs(R.lines) do if one.kind=="quest" then line=one end end
+assert(line.title=="Whirlwind Weapon" and line.text:find("Quête de ta classe : Whirlwind",1,true) and has("Quête") and has("Whirlwind Weapon"),texts())
+''')
+    picture(vm,"30-quete")
+    vm.execute('''
+local key
+click("Whirlwind Weapon");mockDrain(60000);assert(S.frame:IsShown() and E.page==2 and E.place=="quests" and not S.lastDrawError);S.frame:Hide()
+-- Refused, it stays away; taken or done, it is not news.
+for j,one in ipairs(R.lines) do if one.kind=="quest" then R.refuse(one) end end
+assert(not kinds():find("quest",1,true) and S.state.refused["quest/1792"]);R.close()
+levelUp(31);settle(400);R.close();S.state.refused=nil
+local on=true;C_QuestLog=C_QuestLog or {};C_QuestLog.IsOnQuest=function(id) return on and id==1792 end
+H.lines(29,30,function(list) for _,one in ipairs(list) do assert(one.kind~="quest") end end);settle(400)
+on=false;local found;H.lines(29,30,function(list) for _,one in ipairs(list) do found=found or one.kind=="quest" end end);settle(400);assert(found)
+-- Its reward already worn: nothing left to gain there.
+worn[16]=6975;mockEvent("PLAYER_EQUIPMENT_CHANGED",16);settle(400)
+H.lines(29,30,function(list) for _,one in ipairs(list) do assert(one.kind~="quest",one.title) end end);settle(400)
+''')
+    for token,level,title in (("WARRIOR",20,"Tenir deux armes"),("HUNTER",20,"Tenir deux armes"),("ROGUE",10,"Tenir deux armes"),("HUNTER",40,"Porter la maille"),("SHAMAN",40,"Porter la maille"),
+        ("WARRIOR",40,"Porter les plaques"),("PALADIN",40,"Porter les plaques"),("WARLOCK",10,"Marcheur du Vide"),("WARLOCK",20,"Succube"),("WARLOCK",30,"Chasseur corrompu")):
+        vm=session(level-1,"{[5]=2041}","{}",token=token)
+        vm.globals().level,vm.globals().title=level,title
+        vm.execute('''
+function GetTalentInfo() return nil end;C_Traits=nil
+C_SkillInfo=nil;dual=false;CanDualWield=function() return dual end
+start();levelUp(level);settle(400)
+assert(shown() and has(title) and has(S.class.key=="WARLOCK" and "Une quête de ta classe donne ce démon" or "Chez l’entraîneur de ta classe") and has("À apprendre"),texts());R.close()
+levelUp(level+1);settle(400);if shown() then assert(not has(title));R.close() end
+local function said_() local yes;H.lines(level-1,level,function(list) for _,one in ipairs(list) do yes=yes or one.kind=="train" end end);settle(400);return yes or false end
+assert(said_())
+-- The client names it itself, or the character already does it: no second line.
+local id=title:find("deux",1,true) and 674 or title:find("maille",1,true) and 8737 or title:find("Vide",1,true) and 697 or title=="Succube" and 712 or title:find("corrompu",1,true) and 691 or 750
+taught[level]={id};spells[id]={"Une leçon",""};assert(not said_());taught[level]=nil
+known[id]=true;assert(not said_());known[id]=nil
+if id==674 then dual=true;assert(not said_()) end
+''',name="steps "+token)
+    for token,level in (("MAGE",40),("DRUID",40),("PRIEST",20),("WARLOCK",25)):
+        vm=session(level-1,"{}","{}",token=token);vm.globals().level=level
+        vm.execute('''function GetTalentInfo() return nil end;C_Traits=nil;start();levelUp(level);settle(400);assert(not kinds():find("train",1,true),kinds())''')
+    print("Steps of a class: two weapons, mail, plate, demons, the class quest worth its reward, once, silent when it is done OK")
+
+def coats():
+    """The oil or the stone that opens at a level: said once on the card, then on the page of the equipment while the weapon is
+    bare, and nowhere once it is refused."""
+    vm=session(29,"{[16]=6689,[5]=2292}","{mockItem(720)}",token="MAGE")
+    vm.execute('''
+function GetTalentInfo() return nil end;C_Traits=nil
+C_SkillInfo=nil
+start();assert(S.class.key=="MAGE")
+local coat=S.tips.coat();assert(coat.id==20744 and coat.level==5 and coat.gain=="+8 dégâts des sorts" and coat.by=="enchanter" and not coat.both)
+levelUp(30);settle(400);assert(shown() and kinds():find("coat",1,true),kinds())
+assert(has("Sur ton arme") and has("Lesser Wizard Oil") and has("+16 dégâts des sorts, à partir de ce niveau"),texts())
+''')
+    picture(vm,"30-huile")
+    vm.execute('''
+click("Lesser Wizard Oil");mockDrain(60000);S.Draw();assert(S.frame:IsShown() and E.page==1 and E.tip=="tip/coat" and not S.lastDrawError,S.lastDrawError)
+local v=S.essentialModel();assert(v.selected.key=="tip/coat" and v.selected.caption=="+16 dégâts des sorts" and v.action.label=="Ne plus la proposer" and v.action.quiet)
+assert(v.selected.note:find("Ton arme n’a ni huile ni pierre.",1,true) and v.selected.note:find("Un enchanteur la fabrique",1,true) and not v.selected.note:find("Dernier prix",1,true))
+''')
+    window(vm,"30-huile-page")
+    vm.execute('''
+-- Its price, for who has Auctionator.
+Auctionator={API={v1={GetAuctionPriceByItemID=function(_,id) return id==20746 and 4300 or nil end,GetAuctionAgeByItemID=function() return 1 end}}}
+assert(S.tips.rows()[1].note:find("Dernier prix vu : 0,4 po.",1,true),S.tips.rows()[1].note);Auctionator=nil
+-- Something on the weapon already, the smaller oil even: the page is silent, the card of the level is not.
+function GetWeaponEnchantInfo() return true,60000,0,2623 end
+assert(#S.tips.rows()==0 and S.tips.coat()==nil and S.tips.coat(30).id==20746);GetWeaponEnchantInfo=nil
+-- No news at the next level. Refused from the page or from the card, it is gone from both, and the next one comes in its time.
+R.close();levelUp(31);settle(400);if shown() then assert(not kinds():find("coat",1,true),kinds());R.close() end
+E.tip="tip/coat";S.essentialModel().action.run();S.Draw();assert(S.state.refused["coat/20746"] and #S.tips.rows()==0 and not S.lastDrawError)
+local function said_(from,to) local yes;H.lines(from,to,function(list) for _,one in ipairs(list) do yes=yes or one.kind=="coat" end end);settle(400);return yes or false end
+assert(not said_(29,30) and said_(39,40));S.state.refused=nil;assert(said_(29,30) and not said_(30,31))
+H.lines(29,30,function(list) for _,one in ipairs(list) do if one.kind=="coat" then one.refuse() end end end);settle(400);assert(S.state.refused["coat/20746"])
+''')
+    # A Warlock makes his own, beside the oil: the day it opens on the card, both on the page.
+    vm=session(35,"{[16]=6689,[5]=2292}","{mockItem(720)}",token="WARLOCK")
+    vm.execute('''
+function GetTalentInfo() return nil end;C_Traits=nil
+C_SkillInfo=nil
+start();S.roles.choose("affliction");levelUp(36);settle(400)
+assert(shown() and has("Sur ton arme") and has("Spellstone") and has("+14 dégâts d’Ombre, +1 % hâte sorts") and not has("…") and not has("Lesser Wizard Oil"),texts())
+''')
+    picture(vm,"36-pierre")
+    vm.execute('''
+click("Spellstone");mockDrain(60000);S.Draw();assert(E.page==1 and E.tip=="tip/own" and not S.lastDrawError,S.lastDrawError)
+local v=S.essentialModel();assert(v.selected.key=="tip/own" and v.selected.note:find("Tu la crées toi-même, avec un fragment d’âme. Elle s’ajoute à une huile.",1,true),v.selected.note)
+local list=S.tips.rows();assert(#list==2 and list[1].key=="tip/coat" and list[2].key=="tip/own")
+''')
+    window(vm,"36-pierre-page")
+    print("Oils and stones: on the card the day they open, on the page of a bare weapon, with their price, never after a refusal, and the stone of a Warlock beside the oil OK")
+    # A Rogue: the poisons of his level, from the day of the quest on.
+    vm=session(19,"{[16]=1935,[17]=2632,[5]=2041}","{}",before='C_Traits=nil;function GetTalentInfo() return nil end;C_SkillInfo=nil')
+    vm.execute('''
+start();assert(S.tips.coat().id==2871 and S.tips.coat(nil,true)==nil)
+local function lines(from,to) local out={};H.lines(from,to,function(list) for _,one in ipairs(list) do if one.kind=="coat" or one.kind=="train" then out[#out+1]=one.kind.." "..one.title.." "..one.text end end end);settle(400);return table.concat(out,"; ") end
+-- At level 20 the quest speaks alone. Then each rank, the day it opens.
+assert(lines(19,20)=="train Empoisonner tes armes Une quête de l’entraîneur de ta classe",lines(19,20))
+for _,one in ipairs({{24,25,"Solid Sharpening Stone +6 dégâts par coup, à partir de ce niveau"},{27,28,"Poison instantané II 28 dégâts, un coup sur cinq"},{29,30,"Poison mortel I 8 dégâts toutes les 3 s"},{35,36,"Poison instantané III 40 dégâts, un coup sur cinq"},{45,46,"Poison mortel III 19 dégâts toutes les 3 s"},{53,54,"Poison mortel IV 24 dégâts toutes les 3 s"}}) do
+ mockLevel=one[2];S.read(true);assert(lines(one[1],one[2])=="coat "..one[3],lines(one[1],one[2]))
+end
+assert(lines(30,31)=="" and lines(20,21)=="",lines(30,31))
+-- The two blades are bare: the instant one alone until level 30, then the deadly one in the main hand. The stone comes after:
+-- a poison leaves its place free.
+mockLevel=27;S.read(true);local row,stone=unpack(S.tips.rows());assert(stone.key=="tip/coat" and stone.enchant.product==7964,stone.key)
+assert(row.key=="tip/own" and row.name=="Poison instantané I" and row.caption=="18 dégâts, un coup sur cinq" and not row.after and row.note:find("Tes deux armes n’ont pas de poison.",1,true) and row.note:find("Le Poison mortel vient au niveau 30.",1,true),row.note)
+mockLevel=33;S.read(true);row=S.tips.rows()[1]
+assert(row.name=="Empoisonne tes deux armes" and row.after[1].name=="Poison mortel I" and row.after[2].name=="Poison instantané II" and #S.tips.rows()==2)
+open();E.navigate(1);E.tip="tip/own";S.Draw();local v=S.essentialModel();assert(v.selected.key=="tip/own" and v.action.label=="Ne plus le proposer" and not S.lastDrawError,S.lastDrawError)
+-- One blade has its poison: the other one is told. Both have it, or carry something else: silence.
+local on={}
+function GetWeaponEnchantInfo() return on[1]~=nil,60000,0,on[1],on[2]~=nil,60000,0,on[2] end
+on[2]=323;S.read(true);row=S.tips.rows()[1];assert(row.name=="Poison mortel I" and row.note:find("Ton arme de main droite",1,true),row.name)
+on[1],on[2]=7,nil;S.read(true);row=S.tips.rows()[1];assert(row.name=="Poison instantané II" and row.note:find("Ton arme de main gauche",1,true),row.name)
+on[1],on[2]=324,nil;S.read(true);row=S.tips.rows()[1];assert(row.name=="Poison mortel I",row.name)
+on[1],on[2]=324,13;S.read(true);assert(#S.tips.rows()==0);on={}
+-- Refused, it is silent until the next rank.
+S.read(true);S.tips.rows()[1].go();assert(#S.tips.rows()==1 and S.tips.rows()[1].key=="tip/coat");mockLevel=38;S.read(true);assert(S.tips.rows()[1].after[1].name=="Poison mortel II");GetWeaponEnchantInfo=nil
+assert(engineCalls==0)
+''')
+    print("Poisons of a Rogue: the quest at 20, each rank the day it opens, the pair of a bare weapon, the hand that waits OK")
 
 def moments():
     """Levels 1 to 60, a fight, several levels at once, a card still open, a client that does not answer."""
@@ -196,7 +330,7 @@ def names():
     """The longest names in every box."""
     vm=session(22,GEAR,"{mockItem(720),mockItem(1978)}",before="taught={[23]={1,2,3,4,5,6}};for i=1,6 do spells[i]={'Attaque sournoise de la mangouste '..i,'Rang '..i} end")
     vm.execute('''
-start();free=3;H.choose(H.builds()[3])
+start();free=3;H.choose(H.builds()[4])
 C_Spell.GetSpellName=function(id) return "Spécialisation Armes de pugilat améliorée" end
 levelUp(23);settle()
 for j,name in ipairs({"Premier Lieutenant Commander's Chevalier Gloves","Thunderfury, Blessed Blade of the Windseeker","Rhok'delar, Longbow of the Ancient Keepers"}) do
@@ -281,8 +415,8 @@ local fact={};for _,f in ipairs(v.facts) do fact[f.key]=f end
 assert(fact.skill.rank==1 and math.abs(fact.unskilled.delta+149*.04)<1e-9)
 local body=tooltip(mockItem(sword))
 assert(body:find("Compétence Épées 1/150",1,true) and body:find("-6 % de toucher et de critique au début",1,true),body)
--- A Rogue leaves the dagger: the techniques change with it, no reading.
-assert(v.open=="type" and V.label(v)=="Type d’arme différent" and v.warnings[1]:find("dague en main droite",1,true))
+-- A Rogue leaves the dagger: what he loses is said beside what he wins, and nothing is chosen for him.
+assert(v.open=="mixed" and v.swap=="blade" and V.label(v)=="Sans Attaque sournoise ni Embuscade" and v.warnings[1]:find("dague en main droite",1,true),V.label(v))
 -- A mace was never learned: said, and advised nowhere.
 v=verdictOf(mace);local row=v.rows[1]
 assert(v.status=="unusable" and v.cause=="untrained" and row.facts and V.answer(row)=="none",v.status)
@@ -378,6 +512,61 @@ for _,b in ipairs(builds) do
  assert(steps[1].tree==main and #steps==M.points(b.talents))
 end
 ''')
+    # A way made for who levels: its own order, legal at every step, first on the list and gone at level 60.
+    vm=session(27,token="PRIEST")
+    vm.execute('''
+start()
+local own=S.class.roads[1]
+local b=H.builds()[1];assert(b.code==own.code and b.role=="shadow" and b.name=="Ombre, pour monter de niveau" and #H.builds()==4)
+local function follow(have)
+ local now,at=M.copy(have),{}
+ local steps,extra=H.steps(b.talents,have,own.order)
+ for j,s in ipairs(steps) do
+  now[s.talent.key]=(now[s.talent.key] or 0)+1;at[s.talent.key..s.rank]=j
+  assert(now[s.talent.key]==s.rank and M.validTalents(now),s.talent.name)
+ end
+ return steps,at,extra
+end
+local steps,at,extra=follow({})
+-- Level 10 is the first point: the wand at 11, Spirit Tap at 16, Mind Flay at 22, Shadowform at 42.
+assert(#steps==51 and extra==0 and at.wandSpecialization2==2 and at.spiritTap5==7 and at.mindFlay1==13 and at.shadowform1==33)
+-- Points placed elsewhere before do not stop it.
+steps,at,extra=follow({shadowFocus=5,silentResolve=nil,blackout=2});assert(extra==2 and #steps==51-7)
+free=18;H.choose(b);assert(H.road().steps[1].talent.key=="wandSpecialization" and S.roles.now.key=="shadow")
+S.live.level=60;assert(#H.builds()==3)
+''')
+    # The one of the Rogue: each talent that changes his fights on the day it opens, and no dagger to hold.
+    vm=session(27,token="ROGUE")
+    vm.execute('''
+start()
+local own=S.class.roads[1]
+local b=H.builds()[1];assert(b.code==own.code and b.name=="Combat, pour monter de niveau" and #S.class.roads==1)
+local now,at={},{}
+local steps,extra=H.steps(b.talents,{},own.order)
+for j,s in ipairs(steps) do
+ now[s.talent.key]=(now[s.talent.key] or 0)+1;at[s.talent.key..s.rank]=j+9
+ assert(now[s.talent.key]==s.rank and M.validTalents(now),s.talent.name)
+end
+assert(#steps==51 and extra==0 and at.EfficientStrikes1==10 and at.Riposte1==20 and at.Aggression1==25 and at.DualWieldSpecialization1==30 and at.FlashOfSteel1==35 and at.AdrenalineRush1==40)
+H.choose(b);assert(not S.path.dagger());H.choose(H.builds()[4]);assert(S.path.dagger())
+local n=#H.builds();S.live.level=60;assert(#H.builds()==n-1)
+''')
+    # The one of the Hunter has no role: the hawks at level 25, Bestial Wrath at 40, and nothing to strike with.
+    vm=session(27,token="HUNTER")
+    vm.execute('''
+start()
+local own=S.class.roads[1]
+local b=H.builds()[1];assert(b.code==own.code and not b.role and b.name=="Maîtrise des bêtes, pour monter de niveau")
+local now,at={},{}
+local steps,extra=H.steps(b.talents,{},own.order)
+for j,s in ipairs(steps) do
+ now[s.talent.key]=(now[s.talent.key] or 0)+1;at[s.talent.key..s.rank]=j+9
+ assert(now[s.talent.key]==s.rank and M.validTalents(now),s.talent.name)
+end
+assert(#steps==51 and extra==0 and at.summonHawk1==25 and at.bestialWrath1==40)
+H.choose(b);assert(not S.path.strikes())
+local n=#H.builds();S.live.level=60;assert(#H.builds()==n-1)
+''')
     vm=session(27,GEAR,"{}",before='DeltaSimDB={talentString="0053-32"};free=3')
     vm.execute('''
 start();open();room()
@@ -395,7 +584,7 @@ local road=H.road();assert(road.right==13 and road.extra==0 and #road.steps==38,
 levelUp(28);settle();assert(has("3 points de talent") and texts():find("\\nLes prochains : ",1,true) and area("Vers ta destination « Combat, attaque pernicieuse »"),texts());R.close()
 local step=H.road().steps[1]
 -- Points that lead elsewhere are counted and shown, and the way still ends with fifty-one points.
-H.choose(H.builds()[6]);room();road=H.road();assert(road.extra==3 and #road.steps==51-13 and seen("3 points mènent ailleurs") and seen("ailleurs"))
+H.choose(H.builds()[7]);room();road=H.road();assert(road.extra==3 and #road.steps==51-13 and seen("3 points mènent ailleurs") and seen("ailleurs"))
 ''')
     window(vm,"voie-ailleurs")
     vm.execute('''
@@ -420,14 +609,14 @@ press("Oublier");assert(not S.state.road and not H.target());room()
 ''')
     window(vm,"sans-destination")
     saved=None
-    vm.execute('H.choose(H.builds()[1])')
+    vm.execute('H.choose(H.builds()[2])')
     saved=display.logout(vm)
     again=session(30,GEAR,saved=saved)
     again.execute('start();assert(H.target().name=="Estropier" and H.target().code==DeltaSimPresets[1].code)')
     # Below level 10 a Hunter has no talent, whatever model stands in for unreadable ones.
     vm=session(9,token="HUNTER")
     vm.execute('''
-start();assert(S.live.fallback and next(H.learned())==nil);H.choose(H.builds()[2]);assert(#H.road().steps==51);open();room();assert(seen("Vers Maîtrise des bêtes"))
+start();assert(S.live.fallback and next(H.learned())==nil);H.choose(H.builds()[3]);assert(#H.road().steps==51);open();room();assert(seen("Vers Maîtrise des bêtes"))
 free=1;levelUp(10);settle();assert(has("1 point de talent") and texts():find("\\nLe prochain : ",1,true),texts())
 ''')
     window(vm,"voie-chasseur")
@@ -454,7 +643,7 @@ end
 def sixty():
     """The answer for level 60 is the one of a level-60 character: same equipment, same talents, same fights."""
     count=0
-    for token,index,build,every in (("ROGUE",3,2,4),("ROGUE",1,1,5),("HUNTER",1,1,5),("PALADIN",1,1,5)):
+    for token,index,build,every in (("ROGUE",3,3,4),("ROGUE",1,2,5),("HUNTER",1,1,5),("PALADIN",1,1,5)):
         before="index=%d;every,offset=%d,1"%(index,every)
         low=session(56,token=token,before=before)
         low.execute(SIXTY+'''
@@ -462,7 +651,7 @@ DeltaSimDB={duration=15,durationVariation=0,talentString="0053-32"}
 mockBags[0]=pieces();DeltaSim.seed=4242
 start();H.choose(H.builds()[%d]);settle()
 assert(H.now and H.now.chosen and #L.bags>=3,#L.bags)
-out={code=H.target().code,options=H.target().options,rows={}}
+out={code=H.target().code,options=H.now.base.options,rows={}}
 for _,item in ipairs(L.bags) do
  local v=V.current(item)
  -- The answer of today never takes a number from the fights.
@@ -515,11 +704,11 @@ function IsShiftKeyDown() return true end
 body=tooltip(item.link);IsShiftKeyDown=nil
 assert(body:find("Simulé comme si tu avais le niveau 60",1,true) and body:find("Talents : "..v.ahead.name,1,true) and body:find("Ton équipement d’aujourd’hui, sans préparation",1,true) and body:find("Destination non choisie",1,true),body)
 -- A destination that the weapons in hand do not allow gives no answer. Another one starts again.
-H.choose(H.builds()[1]);settle();assert(not H.now and not V.current(item).ahead)
-H.choose(H.builds()[5]);settle();assert(H.now.name=="Combat, venin" and V.current(item).ahead.chosen)
+H.choose(H.builds()[2]);settle();assert(not H.now and not V.current(item).ahead)
+H.choose(H.builds()[6]);settle();assert(H.now.name=="Combat, venin" and V.current(item).ahead.chosen)
 -- A destination changed in the middle of a series: its fights are not those of the new one.
 local want=V.current(item).ahead.row.delta
-S.newSeed();local seed=S.seed;settle();want=V.current(item).ahead.row.delta;H.choose(H.builds()[2]);for i=1,12 do advance() end;H.choose(H.builds()[5]);settle()
+S.newSeed();local seed=S.seed;settle();want=V.current(item).ahead.row.delta;H.choose(H.builds()[3]);for i=1,12 do advance() end;H.choose(H.builds()[6]);settle()
 assert(S.seed==seed and V.current(item).ahead.row.delta==want)
 -- Kept over a level, and over a login.
 local calls=engineCalls;levelUp(57);settle();assert(V.current(L.bags[1]).ahead and engineCalls==calls,"a level more computes nothing")
@@ -604,7 +793,7 @@ assert(not D({e("loss",{unsure=true}),e("loss",{price=200})}).sell and not D({e(
 DeltaSimDB={duration=15,durationVariation=0,talentString="0053-32"}
 -- Shoulders worse than the worn ones today, and clearly better at sixty with a set of the character.
 for _,k in ipairs({17068,8250}) do prices[k]=900 end
-start();H.choose(H.builds()[2]);settle()
+start();H.choose(H.builds()[3]);settle()
 turnIn({{id=17068},{id=8250}});settle()
 local x,y=Q and Q.entries or S.quests.entries,nil
 assert(x[1].ahead and x[1].keep and not x[1].unsure and x[2].ahead,"both read for level 60")
@@ -679,12 +868,12 @@ def pictures():
 DeltaSimDB={duration=60,durationVariation=0,talentString="0053-32"}
 worn[1],enchant[1]=nil,nil;worn[7]=nil;enchant[7]=nil
 mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(720)}
-start();H.choose(H.builds()[2]);settle()''')
+start();H.choose(H.builds()[3]);settle()''')
     sheet("niveau-infobulles-56",[[shot(vm,17068),shot(vm,8250)],[shot(vm,17068,True)]])
 
 if __name__=="__main__":
     import parallel
-    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","moments","tour","names","entrance","weapons","road","sixty","safety","rewards","sides"]
+    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","steps","coats","moments","tour","names","entrance","weapons","road","sixty","safety","rewards","sides"]
     if len(jobs)==1:globals()[jobs[0]]()
     else:parallel.run("leveling",[(n,()) for n in jobs])
     print("Leveling OK")

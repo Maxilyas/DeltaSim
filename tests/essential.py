@@ -140,7 +140,7 @@ end
 def together():
     """Several pieces are better one by one: one click asks what they are worth together. Every line stays reachable."""
     vm=display.session(first=True)
-    vm.execute(SETUP.replace("mockBags[0]={","mockBags[0]={mockItem(15063),mockItem(17768),mockItem(12082),mockItem(13965),",1)+'''
+    vm.execute(SETUP.replace("mockBags[0]={","mockBags[0]={mockItem(15063),mockItem(17768),mockItem(12082),mockItem(19377),",1)+'''
 local v=S.essentialModel()
 local places=0;for _ in pairs(v.hold.better) do places=places+1 end
 assert(places>1 and v.together,places)

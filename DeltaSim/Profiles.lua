@@ -176,7 +176,8 @@ function M.enchant(b,s)
  local id=b.ench[s]
  if id then for _,e in ipairs(M.enchants(id)) do if M.enchantFits(e,db.items[b.gear[s]]) then return e end end end
 end
-local subclasses={Axe=0,Mace=4,Sword=7,Fist=13,Dagger=15}
+-- The types of the game, with one hand when both exist. Staves and polearms take stones and oils too: no Rogue holds one.
+local subclasses={Axe=0,Mace=4,Polearm=6,Sword=7,Staff=10,Fist=13,Dagger=15}
 function M.stoneFits(i,stone)
  local n=i and subclasses[i.wt]
  return n and stone and stone.kind==6 and (not stone.mask or math.floor(stone.mask/2^n)%2==1)
@@ -439,8 +440,9 @@ function M.build(b,settings)
   if x then
    if x.kind==1 then p.potion=x;p.potionID=id
    elseif x.kind==5 and x.damage then
-    if (id~=13180 and id~=22151) or p.target.mob==8 then p.bomb=x
-    else warn(T("warn.undead",x.name)) end
+    if (id==13180 or id==22151) and p.target.mob~=8 then warn(T("warn.undead",x.name))
+    elseif x.stun and p.target.level>=63 then warn(T("warn.stun",x.name))
+    else p.bomb=x end
    elseif id==12450 then p.juju=true
    elseif x.kind~=12 and x.kind~=5 and not M.brew(id,x) then add(x.stats) end
    if x.mobs then add(x.mobs[p.target.mob]) end

@@ -48,7 +48,7 @@ Temps médian d’un combat, en millisecondes, sur les profils de chaque classe 
 | Chasseur | 0,35 → 0,18 (×1,9) | 1,05 → 0,49 (×2,1) | 3,63 → 1,42 (×2,6) | 3,67 → 1,57 (×2,3) | ×1,7 | 13 à 77 Ko → 0 |
 | Paladin | 0,18 → 0,09 (×2,0) | 0,65 → 0,27 (×2,4) | 2,48 → 1,00 (×2,5) | 2,97 → 1,08 (×2,8) | ×1,8 | 11 à 190 Ko → 0 |
 
-La réécriture ne change aucun résultat : 500 profils tirés au sort par classe donnent les mêmes échantillons et les mêmes dégâts par technique, au dernier chiffre, que la version simple du moteur (`tests/engine.py --plain`).
+La réécriture n’a changé aucun résultat : 500 profils tirés au sort par classe donnaient les mêmes échantillons et les mêmes dégâts par technique, au dernier chiffre, que la version simple du moteur. Des règles ont été corrigées depuis.
 
 En contrepartie, préparer une série coûte plus cher : de 0,1 à 0,4 ms par profil selon la classe, et 70 à 130 Ko rendus à la fin. Une série très courte gagne donc moins.
 
@@ -150,10 +150,12 @@ Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 s
 | | Écart moyen de l’estimation | Ce que valent ces pièces | Dans les marges |
 | --- | ---: | ---: | ---: |
 | Voleur | 0,22 % du DPS | 3,1 % | 40 sur 40 |
-| Chasseur | 0,11 % du DPS | 2,2 % | 40 sur 40 |
-| Paladin | 0,11 % du DPS | 2,1 % | 40 sur 40 |
+| Chasseur | 0,12 % du DPS | 2,5 % | 40 sur 40 |
+| Paladin | 0,63 % du DPS | 3,5 % | 39 sur 40 |
 | Mage | 0,05 % du DPS | 2,5 % | 40 sur 40 |
-| Guerrier | 0,41 % du DPS | 4,5 % | 39 sur 40 |
+| Guerrier | 0,18 % du DPS | 3,1 % | 40 sur 40 |
+
+Chez le Paladin, presque tout l’écart vient de trois armes à une main contre son arme à deux mains : l’estimation dit 248 à 326 DPS de moins, les combats 195 à 226. Elle se trompe sur la taille d’une perte, pas sur la réponse.
 
 ### Ce que la recherche y perd
 
@@ -199,12 +201,12 @@ Un total que personne n’a demandé par un clic laisse passer les autres dès s
 | | Cas | Avant | Après |
 | --- | ---: | ---: | ---: |
 | Voleur | 28 | 0,24 % | 0,24 % |
-| Chasseur | 35 | 0,32 % | 0,30 % |
+| Chasseur | 35 | 0,32 % | 0,33 % |
 | Paladin | 13 | 0,38 % | 0,47 % |
-| Chasseur, préparations variées | 35 | 0,28 % | 0,28 % |
+| Chasseur, préparations variées | 35 | 0,28 % | 0,31 % |
 | Paladin, préparations variées | 13 | 0,34 % | 0,36 % |
 | Voleur, plusieurs cibles | 14 | 0,18 % | 0,17 % |
-| Chasseur, plusieurs cibles | 25 | 0,76 % | 0,80 % |
+| Chasseur, plusieurs cibles | 25 | 0,76 % | 0,82 % |
 | Paladin, plusieurs cibles | 10 | 0,25 % | 0,30 % |
 
 Les règles de ces trois classes et leurs plus grands écarts ont [leur page](VOLEUR-CHASSEUR-PALADIN.md). Le Guerrier est venu ensuite, avec le même moteur de tirages : [ses règles et ses écarts](GUERRIER.md).
@@ -224,11 +226,11 @@ Deux profils joués avec une même graine partagent leur chance. Une seule grain
 ~~~sh
 python tests/engine.py --class ROGUE     # puis HUNTER, PALADIN, MAGE
 python tests/engine.py --class ROGUE --margins
-python tests/engine.py --class ROGUE --plain
+python tests/engine.py --class ROGUE --since HEAD~1   # les combats changés, et l’effet que porte chacun
 python tests/estimate.py                 # les estimations, pour les cinq classes
 ~~~
 
-Sont contrôlés : la qualité des suites et leur indépendance deux à deux, les suites partagées par accident, l’identité au bit près, la reprise d’une série, les fausses annonces, la vitesse et la mémoire. `--save` refait les empreintes de `tests/engine_prints.json` : à n’utiliser que pour un changement voulu du modèle, une fois `--plain` passé.
+Sont contrôlés : la qualité des suites et leur indépendance deux à deux, les suites partagées par accident, l’identité au bit près, la reprise d’une série, les fausses annonces, la vitesse et la mémoire. `--save` refait les empreintes de `tests/engine_prints.json` : à n’utiliser que pour un changement voulu du modèle, une fois lu ce que `--since` a trouvé.
 
 ## Limites
 

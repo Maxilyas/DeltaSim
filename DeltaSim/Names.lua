@@ -48,16 +48,56 @@ function N.quest(ids,label)
  if not text then request("quest",C_QuestLog,"RequestLoadQuestByID",id) end
  return text or label
 end
--- One drawing for all the answers of an instant.
+-- The same question without a name to write. True when it was asked now.
+function N.expect(ids)
+ local id=type(ids)=="table" and ids[1] or ids
+ if type(id)~="number" or asked.quest[id] or read(C_QuestLog,"GetTitleForQuestID",id) then return false end
+ request("quest",C_QuestLog,"RequestLoadQuestByID",id)
+ return asked.quest[id]~=nil
+end
+-- What a quest asks for: "group", "dungeon" or "raid", false when the player can do it alone, nil while nobody can tell. The
+-- client only gives the size of a group for a quest of the journal (QuestInfo.lua): for the others no tag says nothing. This
+-- asks for nothing: N.quest and N.expect do. The numbers are those of Enum.QuestTag.
+local tags={[1]="group",[62]="raid",[81]="dungeon",[85]="dungeon",[88]="raid",[89]="raid"}
+local function number(fn,id)
+ if type(C_QuestLog[fn])~="function" then return end
+ local ok,n=pcall(C_QuestLog[fn],id)
+ return ok and type(n)=="number" and not (issecretvalue and issecretvalue(n)) and n or nil
+end
+function N.task(ids)
+ local id=type(ids)=="table" and ids[1] or ids
+ if not read(C_QuestLog,"GetTitleForQuestID",id) or type(C_QuestLog.GetQuestTagInfo)~="function" then return end
+ local ok,info=pcall(C_QuestLog.GetQuestTagInfo,id)
+ if not ok or info~=nil and type(info)~="table" then return end
+ local tag=info and info.tagID
+ if issecretvalue and issecretvalue(tag) then return end
+ if tags[tag] or (number("GetSuggestedGroupSize",id) or 0)>1 then return tags[tag] or "group" end
+ local on=type(C_QuestLog.IsOnQuest)=="function" and {pcall(C_QuestLog.IsOnQuest,id)} or {}
+ if on[1] and not (issecretvalue and issecretvalue(on[2])) and on[2]==true then return false end
+end
+-- The level that a quest is made for.
+function N.questLevel(ids)
+ local id=type(ids)=="table" and ids[1] or ids
+ local level=read(C_QuestLog,"GetTitleForQuestID",id) and number("GetQuestDifficultyLevel",id)
+ return level and level>0 and level or nil
+end
+-- How many answers changed the place of a quest: the goals start again (Goals.lua).
+N.tasks=0
+-- One drawing for all the answers of an instant. A quest that changes its place starts the search again: once, when no other
+-- one has answered for a second.
+local moved
 local function again()
  if due then return end
  due=.2
  frame:SetScript("OnUpdate",function(self,dt)
-  due=due-dt
-  if due>0 then return end
-  due=nil;self:SetScript("OnUpdate",nil)
-  if S.Draw then S.Draw() end
-  if S.tracker then S.tracker.draw() end
+  if due then due=due-dt end
+  if moved then moved=moved-dt;if moved<=0 then moved=nil;N.tasks=N.tasks+1;due=0 end end
+  if due and due<=0 then
+   due=nil
+   if S.Draw then S.Draw() end
+   if S.tracker then S.tracker.draw() end
+  end
+  if not due and not moved then self:SetScript("OnUpdate",nil) end
  end)
 end
 -- Creatures and factions. The client knows the creatures it has met and asks the server for the others, once:
@@ -117,5 +157,9 @@ for _,event in ipairs({"ITEM_DATA_LOAD_RESULT","QUEST_DATA_LOAD_RESULT"}) do pca
 frame:SetScript("OnEvent",function(_,event,id,ok)
  if issecretvalue and issecretvalue(id) then return end
  local list=event=="QUEST_DATA_LOAD_RESULT" and asked.quest or asked.item
- if ok and list[id]==true then list[id]="known";again() end
+ if ok and list[id]==true then
+  list[id]="known"
+  if list==asked.quest and (moved or N.task(id)) then moved=1 end
+  again()
+ end
 end)

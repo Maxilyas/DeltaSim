@@ -24,7 +24,7 @@ function search(stop,limit)
 end
 function open() SlashCmdList.DELTASIM("");search() end
 function place(name) for _,p in ipairs(G.places) do if G.name(p)==name or p.key==name then return p end end end
-function values() local t={};for _,row in ipairs(G.rows) do t[row.key]={};for s,v in pairs(row.values) do t[row.key][s]={v.n,v.delta,v.margin,v.dps} end end return t end
+function values() local t={};for _,row in ipairs(G.rows) do t[row.key]={};for s,v in pairs(row.values) do t[row.key][s]={v.n,v.delta,v.margin,v.dps,v.fresh and "new fights" or v.guess and "estimate" or v.old and "old" or "few fights"} end end return t end
 '''
 def rogue(goals=True,length=15,saved=None):
     vm=display.session(first=True,saved=saved)
@@ -201,13 +201,67 @@ line=202;assert(made(gadget));line=164;assert(not made(gadget))
 for _,row in ipairs(G.rows) do
  local src=row.where.quests
  if src then assert(src[1]==5 and src[2]~=2597 and row.item.info.ilvl<=63 and DeltaSimSources.kind[src[2]]==nil,row.item.name) end
- if row.where.shop then assert(S.path.shop(row.where.shop[3])) end
+ if row.where.shop then assert(S.path.shop(row.item.id)) end
 end
 -- The other faction, content that is not out and random suffixes never appear.
 UnitFactionGroup=function() return "Alliance" end;again()
 for _,row in ipairs(G.rows) do for _,src in pairs(row.where) do assert(src[4]==0 or src[4]==1) end;assert(row.item.info.faction~=2) end
 ''')
     print("Sources: finished and accepted quests, crafts bound to their maker, battlegrounds, factions OK")
+
+def quests():
+    """What the client says of a quest, once it has its data: alone, in a group, a dungeon or a raid, and its level. Nothing is
+    asked for but what is on screen, and nothing is claimed before the answer."""
+    vm=progression.session(27)
+    vm.execute('''
+worn={[16]=1935,[5]=2041,[10]=4768};mockBags[0]={};login()
+local titles,tags,sizes,levels,loads,journal={},{},{},{},{},{}
+C_QuestLog={IsQuestFlaggedCompleted=function() return false end,IsOnQuest=function(id) return journal[id] or false end,
+ GetTitleForQuestID=function(id) return titles[id] end,RequestLoadQuestByID=function(id) loads[id]=(loads[id] or 0)+1 end,
+ GetQuestTagInfo=function(id) return tags[id] and {tagID=tags[id],tagName="x"} or nil end,GetSuggestedGroupSize=function(id) return sizes[id] or 0 end,GetQuestDifficultyLevel=function(id) return levels[id] or 0 end}
+local S,G,E,N=DeltaSim,DeltaSim.goals,DeltaSim.essential,DeltaSim.names
+SlashCmdList.DELTASIM("");E.navigate(2);E.pickPlace("quests");S.Draw();mockDrain(60000);S.Draw()
+local function number(row,key) local n=row.where[key][5];return type(n)=="table" and n[1] or n end
+local function all() local t={};for _,c in ipairs(S.layout()) do if c.k=="label" then t[#t+1]=c.text end end;return table.concat(t," | ") end
+-- Before any answer: no word about being alone.
+local p=G.place("quests");assert(p and #p.pieces>2 and not G.place("party") and N.task(number(p.pieces[1],"quests"))==nil)
+assert(all():find("La récompense est certaine.",1,true) and not all():find("Faisable en solo",1,true),all())
+local asked=0;for _,n in pairs(loads) do asked=asked+n;assert(n==1) end;assert(asked>3 and asked<=52,asked)
+-- Three answers: a raid, a dungeon, a group by its size. The first one waits like a raid, the others have their own place.
+local raid,dungeon,group=p.pieces[1],p.pieces[2],p.pieces[3]
+local a,b,c=number(raid,"quests"),number(dungeon,"quests"),number(group,"quests")
+tags[a],tags[b],sizes[c],levels[b]=62,81,3,42
+local function answer(id) titles[id]="Quête "..id;mockEvent("QUEST_DATA_LOAD_RESULT",id,true) end
+for _,id in ipairs({a,b,c}) do assert(loads[id]==1,id);answer(id) end
+assert(N.task(a)=="raid" and N.task(b)=="dungeon" and N.task(c)=="group" and N.questLevel(b)==42 and N.questLevel(c)==nil)
+-- Three quests move, the search starts again once, when nothing has answered for a second.
+assert(N.tasks==0);for i=1,30 do advance() end;assert(N.tasks==0);for i=1,60 do advance() end;assert(N.tasks==1,N.tasks)
+mockDrain(60000);S.Draw();mockDrain(60000);S.Draw()
+local function has(key,row) for _,r in ipairs((G.place(key) or {rows={}}).rows) do if r.item.id==row.item.id then return true end end return false end
+assert(not has("quests",raid) and not has("party",raid) or number(raid,"quests")~=a)
+assert(has("party",dungeon) and not has("quests",dungeon) and has("party",group))
+local party=G.place("party");assert(party.tier==2 and party.effort>G.place("quests").effort)
+E.pickPlace("party");E.all=true;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+-- The whole sentence is in the tooltip: a line of the list can be too short for it.
+local said={};for _,o in ipairs(S.essentialModel().map.selected.pieces) do said[o.id]=o.from end
+assert(said[dungeon.item.id]=="Quête de donjon « Quête "..b.." », niveau 42" and said[group.item.id]=="Quête de groupe « Quête "..c.." »" and all():find("mais il faut être plusieurs",1,true),said[dungeon.item.id])
+-- Without a tag nobody knows how many it takes, until the quest is in the journal: there the client gives the size of a group.
+local solo=number(G.place("quests").pieces[1],"quests");if not titles[solo] then answer(solo) end;assert(N.task(solo)==nil)
+journal[solo]=true;assert(N.task(solo)==false);journal[solo]=nil
+-- Every piece of the page answered as a quest for one: only then is it said.
+for round=1,30 do
+ E.pickPlace("quests");S.Draw();local open=false
+ for _,row in ipairs(G.place("quests").pieces) do local id=number(row,"quests");if not titles[id] or not journal[id] then journal[id]=true;answer(id);open=true end end
+ for i=1,40 do advance() end;mockDrain(60000)
+ if not open then break end
+end
+S.Draw();assert(all():find("Faisable en solo",1,true),all())
+-- Secret values, a refusal and a client without these functions claim nothing.
+issecretvalue=function(v) return v==62 end;assert(N.task(a)==nil);issecretvalue=nil
+C_QuestLog.GetQuestTagInfo=function() error("no") end;assert(N.task(b)==nil);C_QuestLog.GetQuestTagInfo=nil;assert(N.task(b)==nil);C_QuestLog=nil;assert(N.task(b)==nil and N.questLevel(b)==nil)
+assert(engineCalls==0)
+''')
+    print("Quests: alone, in a group, a dungeon or a raid, as the client says it, asked once for what is on screen OK")
 
 # An ordinary outfit of level 60, dungeon pieces: more than nine places have something for it. In the best gear few do.
 ORDINARY='''
@@ -276,8 +330,8 @@ for round=1,2 do
  end
 end
 ''')
-    for token,watched in (("ROGUE",True),("HUNTER",True),("HUNTER",False)):
-        vm=display.session(token,first=True,level=59);g=vm.globals();g.token=token;g.mockGoals=True;g.watched=watched
+    for token,watched,points in (("ROGUE",True,False),("HUNTER",True,False),("HUNTER",False,False),("HUNTER",True,True)):
+        vm=display.session(token,first=True,level=59);g=vm.globals();g.token=token;g.mockGoals=True;g.watched=watched;g.points=points
         vm.execute(ORDINARY+'''
 if token~="ROGUE" then function GetTalentInfo() return nil end;C_Traits=nil;C_SpecializationInfo=nil end
 mockEvent("ADDON_LOADED","DeltaSim")
@@ -287,6 +341,8 @@ DeltaSimDB.tour=nil;mockEvent("PLAYER_ENTERING_WORLD");for i=1,300 do advance() 
 local S,E,G=DeltaSim,DeltaSim.essential,DeltaSim.goals
 SlashCmdList.DELTASIM("");E.navigate(2);for i=1,200 do advance() end
 assert(G.facts and #G.places>0 and not S.lastDrawError)
+-- Asked for points before they exist: they are what level 60 brings, and the statistics of today go away all the same.
+if points then SlashCmdList.DELTASIM("ep");for i=1,200 do advance() end;assert(S.ep and G.facts and not S.lastDrawError) end
 if not watched then S.frame:Hide();S.frame.scripts.OnHide(S.frame) end
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60)
 for i=1,watched and 900 or 0 do
@@ -340,7 +396,8 @@ local now,checked=values(),0
 for key,slots in pairs(expected.values) do
  for slot,v in pairs(slots) do
   local w=now[key] and now[key][slot]
-  if w and w[1]==v[1] then assert(w[2]==v[2] and w[3]==v[3] and w[4]==v[4],key);checked=checked+1 end
+  -- Failed a few times on a machine under load, never when asked to: the message says what to look at.
+  if w and w[1]==v[1] then assert(w[2]==v[2] and w[3]==v[3] and w[4]==v[4],key.." slot "..slot..": "..table.concat({tostring(v[1]),v[2],v[3],v[5]}," ").." without interruption, "..table.concat({tostring(w[1]),w[2],w[3],w[5]}," ").." with");checked=checked+1 end
  end
 end
 assert(checked>250 and G.recommended==expected.best,checked)
@@ -476,9 +533,10 @@ for _,p in ipairs(G.places) do
   local v=row.value
   local reach=W.reach(row.item.id)
   assert(v.facts and not v.delta and reach<=level+W.ahead and v.later==(reach>level) and v.gap>0 and W.useful(v.facts,v.slot),row.item.name)
-  assert(row.item.info.phase==1 and not row.item.info.suffix and DeltaSimProfiles.fits(row.item.info,v.slot))
+  -- A random suffix is only promised where players sell it under its name.
+  assert(row.item.info.phase==1 and (row.item.info.suffix~=nil)==(row.item.suffix~=nil) and (not row.item.suffix or p.key=="auction") and DeltaSimProfiles.fits(row.item.info,v.slot))
  end
- if p.reach and p.kind~="world" and p.kind~="craft" then best=math.max(best,p.gain) end
+ if p.reach and p.kind~="world" and p.kind~="craft" and p.kind~="auction" then best=math.max(best,p.gain) end
 end
 local pick=assert(G.place(G.recommended));assert(pick.reach and pick.gain>=.5*best and pick.kind~="world" and pick.kind~="craft",G.name(pick).." "..pick.gain.." "..best)
 -- Dungeons follow each other by the level of their loot.
@@ -605,7 +663,7 @@ assert(not DeltaSim.lastDrawError)
 
 def auction():
     """With Auctionator and gold, the pieces that another player sells are a place of the map: known price, recent, within
-    the means of the character. Without a price, nothing."""
+    the means of the character. Without a price, nothing but the greens of the levels before 60, whose suffix is what to look for."""
     HOUSE='''
 asked,gold,age=0,100,1
 Auctionator={API={v1={GetAuctionPriceByItemID=function(who,id) assert(who=="DeltaSim");asked=asked+1;return id%5~=0 and (id%997+1)*1000 or nil end,GetAuctionAgeByItemID=function() return age end}}}
@@ -613,12 +671,17 @@ function GetMoney() return gold*10000 end
 function house()
  local G,I=DeltaSim.goals,DeltaSim.insights
  local p=assert(G.place("auction"),"no auction house");assert(p.tier==1 and p.reach and asked>0 and #p.rows>0)
- for _,row in ipairs(p.rows) do
+ priced=0
+ for _,row in ipairs(p.rows) do if greens(row) then assert(DeltaSim.live.level<60) else
+  priced=priced+1
   local src=row.where.auction;assert(src[1]==10 and src[6]<=gold and I.traded(row.item.id) and row.item.id%5~=0 and math.abs(src[6]-I.price(row.item.id))<1e-9)
   assert(DeltaSim.essential.origin(src):find("Hôtel des ventes, vers ",1,true))
- end
+ end end
+ assert(priced>0)
  return p
 end
+function greens(row) return row.item.suffix~=nil and row.item.info.suffix~=nil and row.where.auction[6]==nil end
+function bare() local p=DeltaSim.goals.place("auction");for _,row in ipairs(p and p.rows or {}) do if not greens(row) then return false end end return true end
 '''
     vm=display.session("ROGUE",first=True,level=27)
     vm.execute(HOUSE+'''
@@ -626,13 +689,13 @@ local api=Auctionator;Auctionator=nil
 mockEvent("ADDON_LOADED","DeltaSim");DeltaSimDB.duration,DeltaSimDB.durationVariation,DeltaSimDB.lootAuto=15,0,false;mockEvent("PLAYER_ENTERING_WORLD");mockDrain(60000)
 local S,G,I=DeltaSim,DeltaSim.goals,DeltaSim.insights
 SlashCmdList.DELTASIM("");S.essential.navigate(2);S.Draw();mockDrain(400000)
-assert(G.ready and not G.place("auction"),"nobody gave a price")
+assert(G.ready and bare() and #G.place("auction").rows>3,"nobody gave a price")
 Auctionator=api
 local n=0
 local function search() n=n+1;mockBags[0]={mockItem(n%2==1 and 1121 or 2041)};mockEvent("BAG_UPDATE_DELAYED");S.loot.scanBags();S.Draw();mockDrain(400000);assert(G.ready and not G.error,G.error) end
 search();local p=house()
 -- An old price is no price, and an empty purse buys nothing.
-age=30;assert(not I.price(p.rows[1].item.id));age=nil;gold=0;search();assert(not G.place("auction"))
+age=30;assert(not I.price(p.rows[1].item.id));age=nil;gold=0;search();assert(bare())
 assert(not S.lastDrawError)
 ''')
     vm=rogue()
@@ -681,7 +744,7 @@ assert(type(G.quests(G.place("quests") or G.places[1]))=="table")
 ''')
     print("A quest turned in: counted, the search starts again OK")
 
-PARTS=("kills","numbers","together","reach","sources","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
+PARTS=("kills","numbers","together","reach","sources","quests","on_the_map","one_kind","interruptions","before_the_window","memory","another_fight","follow","waiting","leveling","trials","auction","nearby","turned_in")
 if __name__=="__main__":
     import parallel
     parallel.run("goals",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

@@ -403,18 +403,73 @@ local function simulated(m,p)
  gains(m,p)
  rules(m)
 end
--- Below level 60 no fight is simulated: no number here, only what the addon does meanwhile.
+-- What no statistic says of a class or of a role, when it was written: "role.DRUID.cat.tip", and ".tip20" for who is not
+-- level 20 yet.
+local function advised(groups,key)
+ local tip=key..".tip"
+ for _,level in ipairs({40,20,10}) do if S.live.level<level and S.texts[key..".tip"..level] then tip=key..".tip"..level end end
+ if S.texts[tip] then groups[#groups+1]={word=T("role.tip"),text=T(tip)} end
+end
+-- Where to go from the page of a role, or from that of a class that waits for level 60.
+local function ways()
+ return {items={label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end},
+  places={label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end},
+  road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")}}
+end
+-- What a Hunter shoots with beside his bow brings more than most pieces: no quiver in his bags, or ammunition that the shops
+-- beat at his level. The rule itself when the client does not say, nothing when both are fine.
+local function shots()
+ local mine=S.class.ammo and DeltaSimCharacter.Shots()
+ if not mine then return end
+ local lines,sold={},0
+ if mine.quiver==false then lines[1]=T("fight.noQuiver") end
+ for _,step in ipairs(S.class.shop) do if S.live.level>=step[1] then sold=step[2] end end
+ local now=S.class.ammo[mine.ammo]
+ if now and now<sold then lines[#lines+1]=T("fight.ammo",S.facts.number(now),S.facts.number(sold)) end
+ if #lines==0 and (mine.quiver==nil or not now) then lines[1]=T("fight.quiver") end
+ return lines[1] and table.concat(lines," ")
+end
+-- Below level 60 no fight is simulated, and no number stands here: how far the fights are, what counts for this class
+-- meanwhile and what is good to know of it. Classes that have roles read the same on the page of theirs (played).
 local function early(m)
  m.sub=T("fight.levelSub")
- for j,key in ipairs({"solo","dungeon","raid"}) do
-  local p=S.insights.presets[X.list[j].preset]
-  local c={key=key,level=p[3],duration=p[2],targets=1}
-  m.contexts[j]={key=key,label=T("context."..key),land="land_"..key,locked=T("fight.levelLock"),lines={who(c),length(c.duration)},tip=T("context."..key).."\n"..T("fight.levelWhy")}
+ m.band={title=T("fight.levelTitle"),part=S.live.level/60,at=T("fight.levelAt",S.live.level),text=T("fight.levelThen")}
+ local go=ways()
+ local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T("fight.levelWhy"),T("fight.levelNow")},actions={go.items,go.places,go.road}}
+ for _,side in ipairs(S.path.ways()) do
+  local names=S.path.names(side)
+  if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
  end
- m.blocked={code="level",title=T("fight.levelTitle"),text={T("fight.levelWhy"),T("fight.levelNow")},
-  part=S.live.level/60,at=T("fight.levelAt",S.live.level),actions={
-   {label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end},
-   {label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end}}}
+ local shoots=shots()
+ if shoots then known.groups[#known.groups+1]={word=T("fight.shots"),text=shoots} end
+ -- Neither a Hunter nor a Rogue has roles: what is good to know follows the way he fights.
+ local way=S.path.strikes() or S.path.dagger() and "dagger"
+ advised(known.groups,"role."..S.class.key..(way and "."..way or ""))
+ m.known=known
+end
+-- What each statistic of the outfit brings, then what a little more of it would. Weapons and percentages count one by one,
+-- the other statistics by ten. A role gives a percentage the worth of its rating (Roles.lua): the rating alone is told. Past
+-- its cap a rating is worth less, or nothing.
+local function worths(p,name)
+ local ep,list,all=S.ep,{},{}
+ for _,q in ipairs(ep.parts(p)) do
+  local label=ep.labels[q.key] or q.key
+  local cap=q.cap and "\n"..(q.now<q.cap and T("points.capAhead",one(q.now),one(q.cap)) or q.weight>0 and T("points.capLess",one(q.now),one(q.cap),comma(fmt("%.2f",q.weight)),comma(fmt("%.2f",q.full)))
+   or T("points.capFull",one(q.now),one(q.cap))) or ""
+  if q.value>0 then
+   list[#list+1]={name=label,key=q.key,value=q.value,mark=q.cap and T("points.mark",one(q.now),one(q.cap)),tip=label.."\n"..T("fight.scoreShare",one(q.amount),comma(fmt("%.2f",q.value/q.amount)),one(q.value),one(100*q.value/max(1,p.score)))..cap}
+  end
+  if not ep.percent[q.key] then
+   local single=S.texts["fight.score."..q.key]
+   local gain=q.ten or q.weight*(single and 1 or 10)
+   label=single or T("fight.scoreTen",label)
+   if gain>0 then all[#all+1]={name=label,value=gain,state="up",text="+"..one(gain),tip=label.."\n"..T("fight.scoreGain",one(gain),name)..cap} end
+  end
+ end
+ table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
+ local best={}
+ for j=1,min(4,#all) do best[j]=all[j] end
+ return list,best
 end
 -- The other method: a sum of statistics, for the classes that have weights.
 local function score(m,p)
@@ -429,26 +484,9 @@ local function score(m,p)
    locked=q.description,lines=on and {q.description,T("fight.scoreOn")} or {"",T("fight.scoreOff")},
    tip=q.name.."\n"..T("fight.scoreTip"),run=function() if not on then ep.select(q) end end}
  end
- local list,all={},{}
- for key,weight in pairs(active.weights) do
-  local amount=p.stats[key] or 0
-  local name=ep.labels[key] or key
-  if amount*weight>0 then
-   list[#list+1]={name=name,key=key,value=amount*weight,tip=name.."\n"..T("fight.scoreShare",one(amount),comma(fmt("%.2f",weight)),one(amount*weight),one(100*amount*weight/max(1,p.score)))}
-  end
-  -- Weapons and percentages count one by one, the other statistics by ten. A role gives a percentage the worth of its
-  -- rating (Roles.lua): the rating alone is told.
-  if not (S.roles.now and S.roles.percent[key]) then
-   local single=S.texts["fight.score."..key]
-   local gain=weight*(single and 1 or 10)
-   name=single or T("fight.scoreTen",name)
-   all[#all+1]={name=name,value=gain,state="up",text="+"..one(gain),tip=name.."\n"..T("fight.scoreGain",one(gain),active.name)}
-  end
- end
+ local list,best=worths(p,active.name)
  m.bars=lines(list,p.score)
- table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
- m.weights={title=T("fight.scoreGains"),rows={}}
- for j=1,min(4,#all) do m.weights.rows[j]=all[j] end
+ m.weights={title=T("fight.scoreGains"),rows=best}
  m.rules={{label=T("room.pieces"),tip=T("room.piecesTip"),run=lab("pieces")},
   {label=T("fight.scoreRule0"),tip=T("fight.scoreRuleTip0"),run=function() S.toggleMode(false);if not S.ep and not S.profile().error then S.simulate(false,true,true) end end}}
 end
@@ -464,34 +502,17 @@ local function played(m,p)
   local text="role."..S.class.key.."."..role.key
   m.contexts[j]={key=role.key,label=role.name,on=on,land=grounds[role.side],locked=T("role.side."..role.side),lines={T(text..".1"),T(text..".2")},tip=R.about(role),run=function() R.choose(role.key) end}
  end
- local items={label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end}
- local places={label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end}
- local road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")}
+ local go=ways()
+ local items,places,road=go.items,go.places,go.road
  if S.ep and not p.error then
   local active=S.ep.profile()
   for _,t in ipairs(m.contexts) do if t.on then t.value=p.score end end
   m.unit=T("points.unit")
   m.blocked={code="score"}
   m.from,m.note,m.total=T("fight.scoreFrom"),T("fight.scoreNote"),p.score
-  local list,all={},{}
-  for word,weight in pairs(active.weights) do
-   local amount=p.stats[word] or 0
-   local name=S.ep.labels[word]
-   if amount*weight>0 then
-    list[#list+1]={name=name,key=word,value=amount*weight,tip=name.."\n"..T("fight.scoreShare",one(amount),comma(fmt("%.2f",weight)),one(amount*weight),one(100*amount*weight/max(1,p.score)))}
-   end
-   if not R.percent[word] then
-    -- A weapon counts one by one, the other statistics by ten.
-    local single=S.texts["fight.score."..word]
-    local gain=weight*(single and 1 or 10)
-    local label=single or T("fight.scoreTen",name)
-    all[#all+1]={name=label,value=gain,state="up",text="+"..one(gain),tip=label.."\n"..T("fight.scoreGain",one(gain),active.name)}
-   end
-  end
+  local list,best=worths(p,active.name)
   m.bars=lines(list,p.score)
-  table.sort(all,function(a,b) if a.value~=b.value then return a.value>b.value end return a.name<b.name end)
-  m.weights={title=T("fight.scoreGains"),rows={}}
-  for j=1,min(4,#all) do m.weights.rows[j]=all[j] end
+  m.weights={title=T("fight.scoreGains"),rows=best}
   for _,q in ipairs(R.variants() or {}) do m.rules[#m.rules+1]=q end
   if #m.rules>0 then m.rulesTitle=T("set.weights") else m.rules={road,places} end
   return
@@ -503,6 +524,7 @@ local function played(m,p)
    if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
   end
  end
+ advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
  known.text={T("role.colors"),T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
@@ -556,6 +578,10 @@ local function drawBars(ui,x,y,m)
   local size=14
   while size>11 and N.width(b.name,size)>190-left do size=size-1 end
   N.text(ui,x+left,at,193-left,ROW,N.fit(b.name,size,190-left),b.others and N.dim or N.ink,size)
+  -- How far a rating is from its cap: what every player asks. The tooltip says what comes after.
+  local room=190-left-N.width(b.name,size)
+  local small=b.mark and (N.width(b.mark,12)<=room and 12 or N.width(b.mark,11)<=room and 11)
+  if small then N.text(ui,x+90,at+1,100,ROW,b.mark,N.dim,small,"RIGHT") end
   N.nine(ui,"skin4","bar",x+196,at+7,172,17,{4,4},1)
   N.fill(ui,x+197,at+8,170*b.value/top,15,gold)
   N.text(ui,x+LEFT-48,at,48,ROW,b.text,N.ink,15,"RIGHT")
@@ -599,8 +625,8 @@ local function drawKnown(ui,x,y,w,h,k)
  local at=y+46
  for _,g in ipairs(k.groups) do
   local rows=N.rows(g.text,14,LEFT-136,6)
-  N.text(ui,x+16,at,100,22,g.word,N.gold,13)
-  N.text(ui,x+116,at,LEFT-132,rows*18+4,N.lay(g.text,14,LEFT-136,6),N.ink,14,nil,rows)
+  N.text(ui,x+16,at,100,18,g.word,N.gold,13)
+  N.text(ui,x+116,at,LEFT-132,rows*18+4,N.lay(g.text,14,LEFT-136,6),N.ink,14,nil,rows,true)
   at=at+rows*18+16
  end
  local side=x+w-RIGHT-6
@@ -610,7 +636,7 @@ local function drawKnown(ui,x,y,w,h,k)
  at=y+46
  for j,text in ipairs(k.text) do
   local rows=N.rows(text,14,wide-34,4)
-  N.text(ui,side+16,at,wide-32,rows*18+4,N.lay(text,14,wide-34,rows),j==2 and N.ink or "E4DCCB",14,nil,rows)
+  N.text(ui,side+16,at,wide-32,rows*18+4,N.lay(text,14,wide-34,rows),j==2 and N.ink or "E4DCCB",14,nil,rows,true)
   at=at+rows*18+16
  end
  local each=(wide-32-8)/2
@@ -618,6 +644,14 @@ local function drawKnown(ui,x,y,w,h,k)
   local whole=j==#k.actions and #k.actions%2==1
   N.button(ui,side+16+(j-1)%2*(each+8),y+h-100+floor((j-1)/2)*46,whole and wide-32 or each,38,q.label,q.run,j==1 and "red" or "dark",q.tip,14)
  end
+end
+-- How far level 60 is, in the place of the fights to choose.
+local function drawBand(ui,x,y,w,b)
+ N.well(ui,x,y,w,TILE)
+ N.text(ui,x+20,y+10,w-40,28,b.title,N.gold,18,"CENTER")
+ N.timer(ui,x+w/2-170,y+46,340,14,b.part)
+ N.text(ui,x+w/2-170,y+63,340,22,b.at,N.dim,14,"CENTER")
+ N.text(ui,x+20,y+87,w-40,24,b.text,N.ink,14,"CENTER")
 end
 local function drawBlocked(ui,x,y,w,h,b)
  N.well(ui,x,y,w,h)
@@ -638,6 +672,7 @@ function F.draw(ui,x,y,w,h,m)
  local n=#m.contexts
  local each=(w-10*(n-1))/max(1,n)
  for j,t in ipairs(m.contexts) do drawTile(ui,t,x+(j-1)*(each+10),y,each,m.unit) end
+ if m.band then drawBand(ui,x,y,w,m.band) end
  local side=x+w-RIGHT
  if m.known then drawKnown(ui,x,y+TOP,w,h-TOP-2,m.known);return end
  local b=m.blocked

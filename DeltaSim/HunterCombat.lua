@@ -83,7 +83,7 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  local mhWhite
  -- The totem's strike is a main-hand special: no glancing blow, no dual-wield penalty (buffs/drivers.go).
- own.extra=function(name,bonus)
+ own.extra=function(name,bonus,from)
   local hit=attack(name,name=="Windfury" and "special" or "white")
   local damageRoll=name.." damage"
   return function(u)
@@ -91,7 +91,7 @@ function D.fight(c,f,own,k)
     local t=k.now()
     -- An extra attack opens the Expose Prey window like any other hit (reference logs).
     if expose and roll("prey extra")<expose then prey=t+10;k.wake() end
-    mhWhite(t,true)
+    mhWhite(t,from or "wind")
    end
   end
  end
@@ -322,29 +322,37 @@ function D.fight(c,f,own,k)
   if spend(100) then rapidUntil=t+15;petPace(t) end
   at("rapid",t+rapidCD,rapidFire)
  end
- -- A hawk stays 18 s and comes at most every 6 s: five clocks are enough for all of them.
+ -- A hawk comes one second after the cast at any distance, strikes at once and stays 18 seconds. There are two: a third one
+ -- takes the place of the one that would leave first (hunter/summon_hawk.go, EV-0127).
  local hawk
  if hasHawk then
-  local summonHit,peckHit=attack("Summon Hawk","shot",nil,critShot),attack("Hawk","pet")
-  local mult=1+.03*(T.unleashedFury or 0)
-  local bases,stops,pecks={},{},{}
-  for i=1,5 do
+  -- The dive cannot miss (OutcomeRangedCritOnly). Unleashed Fury and Ferocity add points to its first effect, 3 and 2 a rank,
+  -- nothing to its critical chance. Mortal Shots does not name it: its critical strikes do double.
+  local dive,summonHit,peckHit=record("Summon Hawk"),attack("Summon Hawk","shot",nil,nil,-100),attack("Hawk","pet")
+  local points=81+3*(T.unleashedFury or 0)+2*(T.ferocity or 0)
+  local scale=2.5/(1.15*1.02)*(1+.03*(T.unleashedFury or 0))*(1+.01*(T.focusedFire or 0))
+  -- What the weapon of the right hand adds to the attack power that a hawk reads: 14 for a point of its damage per second,
+  -- 7 with bare hands (EV-0073).
+  local blade=mh and 14*(mh.min+mh.max)/2/mh.speed or 7
+  -- It strikes at the pace of what speeds up shots alone: the quiver, an enchant, Quick Shots, which a melee Hunter does not
+  -- have, and Rapid Fire. Neither haste rating nor attack speed reaches it (core/pet.go, EV-0302).
+  local pace=2.5/((O.noQuiver and 1 or 1.15)*1.01^(p.stats.rspeed or 0))
+  local stops,pecks={0,0},{}
+  for i=1,2 do
    local key="hawk"..i
    pecks[i]=function(t)
-    peckHit(bases[i]*(.78+.44*roll("Hawk damage")),-f.marked)
-    local nextPeck=t+2.5/(melee and p.rangedSpeed or haste(t))
+    -- Its own roll, then four fifths of its owner's ranged attack power as it stands now. Hunter's Mark, 90 points, is left
+    -- out: the target carries it, for shots only (core/spell_result.go, RangedAttackPower).
+    peckHit((.125*72.5435*(.78+.44*roll("Hawk damage"))+.8*(f.rap-90+blade)/112)*scale,-f.marked)
+    local nextPeck=t+pace/((not melee and t<quickUntil and 1.30 or 1)*(t<rapidUntil and 1.4 or 1))
     if nextPeck<stops[i] then at(key,nextPeck,pecks[i]) end
    end
   end
+  local function land(t) flown=flown%2+1;stops[flown]=t+18;pecks[flown](t) end
   hawk=function(t)
-   local amount=summonHit((81+.04*f.rap)*mult,2*(T.ferocity or 0))
-   if amount==0 then return end
-   landed(t,amount,"prey bow",bowSpecial)
-   local power=.8*(f.rap+14*(p.stats.bow or 0))
-   flown=flown%5+1
-   bases[flown]=(.125*72.5435+power/112)*2.5/(1.15*1.02)*mult*(1+.01*(T.focusedFire or 0))
-   stops[flown]=t+18
-   at("hawk"..flown,t+.5,pecks[flown])
+   if t+1>f.duration then dive.casts=dive.casts+1;return end
+   landed(t,(summonHit(points+.04*f.rap)),"prey bow",bowSpecial)
+   at("dive",t+1,land)
   end
  end
 

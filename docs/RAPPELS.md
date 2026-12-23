@@ -9,10 +9,13 @@
 | **À mettre** | Une pièce des sacs ou de la banque vient d’être débloquée. Trois au plus, puis leur nombre | Sa comparaison |
 | **À placer** | Le client compte des points de talent libres. Le prochain talent est nommé si une destination est choisie ([voie](PROGRESSION.md#la-voie-des-talents)) | Les arbres de l’atelier |
 | **À apprendre** | Le client donne des techniques pour ces niveaux et le personnage ne les connaît pas. Leurs noms sont sur la ligne, leurs rangs dans l’infobulle | Rien |
+| **À apprendre**, chez l’entraîneur | Tenir deux armes (Voleur au niveau 10, Guerrier et Chasseur au 20), porter la maille ou les plaques (niveau 40), et les trois démons d’un Démoniste, que donnent les quêtes de sa classe aux niveaux 10, 20 et 30. Pour un Voleur, la quête de ses poisons (niveau 20). Jamais si le personnage le fait déjà, ou si le client l’a nommé ligne au-dessus | Rien |
+| **Sur ton arme** | Une huile ou une pierre plus forte s’ouvre à ces niveaux, pour l’arme en main et ce que le rôle compte. La pierre qu’un Démoniste crée lui-même a sa ligne, à côté de l’huile. Les poisons d’un Voleur aussi, chaque rang le jour où il s’ouvre. Rien pour un Chasseur qui tire. Un Chasseur qui frappe avec la Survie lit la pierre | La page Équipement, sur elle |
+| **Quête** | Une quête réservée à la classe s’ouvre à ce niveau et une de ses récompenses vaut mieux que la pièce portée. Ni prise, ni faite | La page Objectifs, sur les quêtes |
 | **Nouveau lieu** | Un donjon entre à portée : jamais visité, avec au moins une pièce utile. Un seul, celui qui en donne le plus | La page Objectifs, sur ce lieu |
 
 - **Silence** quand rien n’est nouveau. Une ligne disparaît aussi quand le client ne répond pas.
-- **La croix d’une ligne** écarte une pièce ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
+- **La croix d’une ligne** écarte une pièce, une huile, un poison, une quête ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
 - **« Ne plus me le dire »**, en bas de la carte, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
 - **Pendant les cinq étapes** de la première ouverture, la carte attend son tour.
 - **Une carte laissée ouverte** garde ses niveaux : la suivante les couvre aussi.
@@ -42,7 +45,7 @@ Quand seules des pièces sont nouvelles, elle s’appelle « À porter maintenan
 
 ## Vérifications
 
-`python tests/leveling.py` : les quatre lignes, leur ordre, plusieurs niveaux pendant un combat, carte ouverte, lignes faites ou refusées, client muet ou qui cache ses valeurs, noms les plus longs, niveau 60.
+`python tests/leveling.py` : les six lignes, leur ordre, plusieurs niveaux pendant un combat, carte ouverte, lignes faites ou refusées, client muet ou qui cache ses valeurs, noms les plus longs, niveau 60.
 
 `python tests/reminders.py` : ordre pur, ligne de connexion, délai, pièce débloquée puis portée, niveau silencieux, deux niveaux pendant un combat, pièce écartée, rechargement, banque fermée, ambidextrie, armure seule, refus du client, niveau 60 et comparaison automatique coupée. Le client simulé échoue si l’addon tente d’équiper ou de déplacer un objet.
 

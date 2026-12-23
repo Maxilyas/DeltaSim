@@ -1,4 +1,4 @@
-# DeltaSim 0.27.1 • Guide de jeu
+# DeltaSim 0.28.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -22,7 +22,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, un signe ambre sur ce qui mérite un regard |
 | Devant une récompense de quête | Les objets au choix, comparés côte à côte, ou le seul objet comparé au tien |
 | Pendant un jet de butin | L’objet, ta pièce, la réponse et le temps restant. Le jet se fait avec les boutons du jeu |
-| À la montée de niveau | Une petite carte : quoi mettre, quoi placer, quoi apprendre, et le nouveau donjon à ta portée |
+| À la montée de niveau | Une petite carte : quoi mettre, quoi placer, quoi apprendre, l’huile, la pierre ou le poison de ton arme, la quête de ta classe et le nouveau donjon à ta portée |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
 
 Chaque alerte se coupe dans **Réglages**.
@@ -74,8 +74,10 @@ Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide 
 
 - **Ton rôle** suit la destination de tes talents, sinon les talents que tu as appris. Clique sur un autre rôle pour choisir toi-même, sur cette page ou dans la barre du bas. Au niveau 60, si ton rôle a ses combats, un clic sur son nom dans la barre ouvre le choix. Dans les réglages, **Auto** revient à tes talents.
 - **En vert et en rouge**, ce qui compte pour ton rôle. En gris, ce qui ne compte pas.
+- **« À savoir »** dit ce qu’aucune statistique n’écrit : l’arme lente ou rapide, ce qui change à un niveau. Avant le niveau 60, un Voleur et un Chasseur lisent la même chose sur la page Combat. Un Chasseur y voit aussi s’il lui manque un carquois, ou de meilleures munitions chez les marchands.
+- **Au niveau 60, avec des points**, la page dit où tu en es du plafond : « 7 / 8 % » à côté du toucher. Au-delà, un point de plus vaut moins, ou rien.
 - **Un compromis** est rangé en **Pour tuer**, **Pour tenir** et **Pour soigner**.
-- **Un effet spécial** ou un bonus d’ensemble n’est pas compté. Quand il peut changer la réponse, la pièce est « à vérifier ».
+- **Un bonus d’ensemble** fait de statistiques est compté avec elles. **Un effet spécial** ne l’est pas : quand il peut changer la réponse, la pièce est « à vérifier ».
 - **L’Atelier** garde les salles **Pièces** et **Talents**, et **Tenues** quand ton rôle a des points.
 
 **Des points au niveau 60.** WoWSims publie le poids de chaque statistique pour certains rôles : le Guerrier Protection, tous ceux du Prêtre, le Chaman Élémentaire et Amélioration, le Druide Équilibre, Chat et Ours. DeltaSim s’en sert pour résumer une pièce en un nombre. Sous un point d’écart, il ne tranche pas. **Réglages**, puis **Calcul**, permet de revenir aux statistiques. Les autres rôles n’ont pas de poids publié : ils gardent les statistiques.
@@ -103,7 +105,7 @@ La rangée du haut montre chaque pièce que tu portes et, dessous, ce que tu peu
 
 En dessous, ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte.
 
-**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, des pièces sans enchantement, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge.
+**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, des pièces sans enchantement, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
@@ -174,7 +176,8 @@ Ce qui n’est pas compté : ta survie, les soins, les déplacements, les change
 
 - Un objet, une quête, un enchantement, un ensemble, un boss, une faction : leur nom vient du jeu, dans ta langue. Un nom anglais apparaît le temps que le client réponde, et reste s’il ne connaît pas la créature.
 - Les lieux viennent de la base de WoWSims Forever. Un objet sans source connue n’est pas proposé sur la carte.
-- Le prix d’un enchantement ou d’une pièce demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé. Avec lui, l’hôtel des ventes devient un lieu de la carte, dans ton budget.
+- Le prix d’un enchantement ou d’une pièce demande Auctionator et des cotations récentes. Sans prix, rien n’est inventé. Avec lui, les pièces que d’autres joueurs vendent entrent dans la carte, dans ton budget.
+- Avant le niveau 60, l’hôtel des ventes est toujours sur la carte : quel suffixe chercher sur une pièce verte, emplacement par emplacement, comme « … du Tigre ». Personne ne sait ce qui y est en vente aujourd’hui : ce n’est jamais « Commence ici ».
 - Seul le contenu sorti est proposé. **Réglages**, puis **Mon combat**, permet de voir la suite.
 
 ## Mode EP

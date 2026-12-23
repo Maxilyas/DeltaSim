@@ -13,50 +13,194 @@ Les écarts avec WoWSims sont dans [VALIDATION.md](../VALIDATION.md), cas par ca
 
 ## Règles à ne pas reperdre
 
-Chacune a été trouvée dans le code ou les combats de la référence, après un écart. Le code les commente, avec le fichier qui les justifie. `tests/hunter_melee.py`, `tests/hunter_pets.py` et `tests/paladin_vindicte.py` en rejouent une partie.
+Chacune a été trouvée dans le code ou les combats de la référence, après un écart. Le code les commente, avec le fichier qui les justifie. `tests/rogue.py`, `tests/hunter_melee.py`, `tests/hunter_pets.py` et `tests/paladin_vindicte.py` en rejouent une partie.
 
 **Pour les trois.**
 
 - **Don d’Arthas** ajoute 8 dégâts à un coup physique direct, après ce qui multiplie l’attaquant, avant le critique et l’armure. Rien sur un sort ni sur un saignement.
-- **Un saignement ou une brûlure de pièce** peut être critique à chaque battement, sauf trois effets (`E.noTickCrit`).
+- **Un saignement, un poison ou une brûlure de pièce** peut rater, et une nouvelle application remet ses battements à zéro. Chacun peut être critique, sauf ceux de cinq effets. Cinq saignements rencontrent l’armure, entière ou au dixième (`E.wounds`, dans `Engine.lua`).
+- **La blessure qu’ouvre une arme** compte comme une technique de la main droite : elle peut rater et être esquivée. Après un coup blanc de cette main, elle relance une fois tout ce que porte l’arme, enchantement et huile compris. Six armes en ouvrent de plus profondes sous 25 % de vie.
+- **Une amélioration** commence 10 ms après le coup qui la donne. La frappe de Furie-des-vents du même instant n’en profite pas. Felstriker fait exception : tout de suite, et 3,01 s.
+- **Un sort d’objet** rate selon les niveaux seuls, 17 % contre un boss avant le toucher. La compétence d’arme n’y change rien.
+- **Les dégâts plats du personnage** prennent ses multiplicateurs, ceux que la cible subit en plus non. Aucun effet de pièce ne les reçoit.
+- **Une bombe qui étourdit** ne fait rien à un boss, dégâts compris. La fenêtre le dit.
+- **Un objet lancé à 8 mètres au moins**, comme Linken’s Boomerang, ne sert à rien au corps à corps.
 
 **Voleur.**
 
 - **Garrot, Rupture et Exposer l’armure**, en se posant, déclenchent le poison et les effets de l’arme, jamais ceux des autres pièces. **Marque de mort** ne déclenche que le Totem Furie-des-vents.
 - **Déluge de lames** recopie aussi la frappe de ce totem.
-- **Ses poisons** ne déclenchent ni Farraki Kris ni Galgann’s Firehammer, qui attendent un sort lancé.
+- **Ses poisons sont des effets de l’arme.** Aucune pièce qui attend un sort ne les entend, ni Farraki Kris, ni Galgann’s Firehammer, ni Prism of Duality. Seul Wrath of Cenarius lance son dé à chaque poison, posé ou non. Leurs battements, eux, réveillent Bolt’s Charged Eyeball.
+- **Qui entend quoi.** Garrot et Rupture qui se posent réveillent aussi Blazefury Medallion, Darkmoon Card: Maelstrom et Badge of the Swarmguard. Le reste attend des dégâts.
+- **Les premiers coups** partent dans les 10 ms du temps de réaction. Une épée de 2,5 secondes frappe 72 fois en trois minutes, pas 73.
+- **Une technique qui revient dans moins de 0,4 seconde est gardée** pour cet instant : rien de moins urgent ne passe devant.
+- **Un bijou** attend la fin de la recharge globale. Seul un explosif part pendant.
 - **Disparition** se lance quand la recharge globale est prête, après le Garrot que permet Frappe fantomatique. Plus tôt, elle est perdue.
 
 **Chasseur.**
 
 - **Le tir suivant est chronométré avant que le tir en cours touche.** Une hâte qu’il déclenche ne sert qu’aux tirs d’après. Un projectile encore en vol à la fin du combat ne compte pas.
 - **Tir rapide** accélère aussi la mêlée, de 40 %.
+- **Un tir ne réveille pas une pièce qui attend la mêlée**, comme Darkmoon Card: Maelstrom ou Blazefury Medallion. La référence le dit pour chaque pièce, avec le masque de son déclencheur : Heart of Wyrmthalak, Cursed Murloc Eye et Right Tusk of Umbrinoth entendent aussi l’arc (`bowWhite`, `bowSpecial`). **Ce qui brûle autour du porteur**, Everlook Pathcarver, Thunderbrew’s Boot Flask et Cloak of Fire, n’atteint personne de loin (`near`).
 - **Un piège** s’arme 0,8 à 1,6 seconde après avoir été posé. Ses battements peuvent être critiques.
 - **Le style hybride** marche vraiment : tir à 13,19 mètres, coup à 4,99, et le Tir automatique repart une vitesse d’arme après le coup.
 - **En mêlée contre cinq cibles ou plus**, Salve passe avant l’approche.
 - **Le familier** part de la place du Chasseur, et chaque famille a son départ : le Sanglier charge, le Chien du Magma n’a pas de course.
+- **Un faucon** arrive une seconde après le lancer, frappe aussitôt et reste 18 secondes. Deux au plus : le troisième prend la place de celui qui partirait le premier (EV-0127). Il lit quatre cinquièmes de la puissance d’attaque à distance de la fiche, plus 14 points par dégât par seconde de la **main droite** (EV-0073). La Marque du chasseur n’y est pas : c’est la cible qui la porte, pour les tirs seulement.
+- **Son rythme** suit ce qui n’accélère que les tirs : le carquois, Quick Shots et Tir rapide. Ni le score de hâte ni la vitesse d’attaque ne l’atteignent (EV-0302).
+- **Son plongeon** ne rate jamais. Un rang d’Unleashed Fury y ajoute 3 points, un rang de Ferocity 2, sans rien changer à ses chances de critique. Mortal Shots ne le touche pas : ses critiques font le double.
 
 **Paladin.**
 
 - **Un sort vaut ses points du niveau 60.** Trois infobulles donnent ceux du niveau 65.
 - **Le Jugement d’autorité** peut rater, jamais être esquivé. **Marteau de courroux** a une recharge globale d’une seconde.
-- **Le Sceau de piété** laisse rouler les effets de l’arme, pas ceux des bijoux, des talents ni du totem.
-- **La frappe du totem et une attaque de plus** ne donnent ni ne prennent d’Écho (Courroux descellé).
+- **Le Sceau de piété** laisse rouler les effets de l’arme, pas ceux des bijoux, des talents ni du totem. Warblade of Caer Darrow et Thorncursed Grips, qui réagissent à tout, l’entendent aussi.
+- **La frappe du totem et une attaque de plus** ne donnent ni ne prennent d’Écho (Courroux descellé). Une attaque de plus est un coup blanc, et tout coup peut l’accorder sauf elle-même.
+- **Ce qu’un coup déclenche vient 10 ms après lui** : les améliorations, puis les frappes du sceau, qui en profitent, puis la charge de Vengeance, dont elles ne profitent pas encore.
+- **Un saignement de pièce** prend les multiplicateurs du Paladin, Vengeance comprise.
+- **Ses bijoux** attendent qu’il ait marché jusqu’à la cible, 3,6 secondes environ.
 - **Consécration**, relancée dès qu’elle est prête, garde le dernier battement de la précédente.
 - **Les sceaux et les Échos se lisent avec un temps de réaction**, 150 à 350 ms, comme le ferait un joueur.
 
 **À court de mana, une rotation bascule** pour quelques points. Le Paladin à Horion sacré fait 588 DPS avec 10 points de mana en moins au départ, 559 avec 10 en plus (1 000 combats). Avant de conclure sur un écart, décaler `p.mana` de quelques points.
+
+## Le Voleur avant le niveau 60
+
+Aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+
+**Comment ils ont été mesurés.** Trois fois, de trois façons qui ne se connaissent pas.
+
+- Un petit modèle : un Voleur tue des monstres de son niveau, l’un après l’autre, avec les rangs de ce niveau, les talents de sa voie, un poison, la marche et le repas entre deux monstres. On ajoute un peu d’une statistique, et on cherche combien de puissance d’attaque raccourcirait autant le tour. Il a servi une fois, il n’est pas dans le dépôt.
+- Les combats du niveau 60 de DeltaSim, mesurés contre WoWSims : des tenues des niveaux 45 à 59, vingt secondes contre un monstre de son niveau, sans aucune aide.
+- Le petit combat d’[une autre étude](AVANT-60.md), aux niveaux 20 à 50.
+
+En points de puissance d’attaque, avec une épée ou avec une dague :
+
+| Un point de | 10 | 20 | 30 | 40 | 50 | 59 | Combats, 60 | Autre étude, 20 à 50 | Retenu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Agilité | 1,4 | 1,4 à 1,6 | 1,5 à 1,6 | 1,6 à 2,2 | 2,1 à 2,3 | 2,3 à 2,4 | 1,5 à 1,7 | | 1,6, puis 1,7 |
+| 1 % de critique | 2 | 5 | 7 | 10 à 11 | 13 à 14 | 18 | 16 à 25 | 4 à 12 | 2 à 17 |
+| 1 % de toucher | 2 | 3 à 4 | 5 | 8 | 10 | 6 | 8 à 14 | 3 à 8 | 1 à 12 |
+| 1 % d’expertise, de face | 3 | 7 | 10 | 15 | 22 | 28 | | 6 à 17 | 2 à 19 |
+| 1 % d’expertise, dans le dos | 2 | 4 | 5 | 8 | 12 | 15 | 6 à 15 | | 2 à 19 |
+| 1 dégât/s à droite | 10 | 8 à 9 | 8 à 9 | 8 | 8 à 9 | 8 à 9 | 7 à 9 | 9 à 10 | 10 |
+| 1 dégât/s à gauche | 2 à 3 | 2 à 3 | 3 | 3 à 4 | 3 à 4 | 3 à 4 | 2 à 5 | 3 à 4 | 2,4 ou 3,6 |
+
+**Une seule ligne suffit**, avec des dagues ou des épées. Les combats du niveau 60, par technique :
+
+| Coup principal | Agilité | 1 % de critique | 1 dégât/s à droite | 1 dégât/s à gauche |
+| --- | ---: | ---: | ---: | ---: |
+| Attaque pernicieuse | 1,6 | 18 | 9,3 | 3,5 |
+| Attaque sournoise | 1,5 | 16 | 7,5 | 4,6 |
+| Estropier | 1,7 | 25 | 6,8 | 3,4 |
+| Hémorragie | 1,6 | 18 | 9,2 | 1,8 |
+| Marque de mort | 1,6 | 16 | 9,2 | 1,7 |
+
+- **Seule la main gauche change**, et un talent le dit : Spécialisation Ambidextrie double ses coups. Elle passe de 2,4 à 3,6 quand ses deux points sont appris.
+- **À droite, une arme lente.** Attaque pernicieuse prend tout le coup de l’arme : à dégâts par seconde égaux, 2,8 secondes valent mieux que 1,8. À gauche, c’est l’inverse à partir du niveau 20 : une arme rapide pose son poison plus souvent.
+- **L’effet d’une arme** compte presque en entier à droite, et pour plus d’une fois et demie à gauche, comparé aux dégâts de la même main : l’armure n’arrête pas la plupart des effets. Ces nombres viennent de 2 163 essais d’armes dans ces combats.
+- **Le type d’arme compte avec un talent**, Hack and Slash. DeltaSim lit ses points appris (`types`, `Path.lua`). Ce que les cinq points apportent, en part des dégâts :
+
+| Arme | À droite | À gauche |
+| --- | ---: | ---: |
+| Masse, une seule fois pour les deux mains | 4,9 % | 4,9 % |
+| Arme de pugilat, dague | 3,6 % | 0,6 % |
+| Épée, hache | 1,6 % | 1,0 % |
+
+- **L’Endurance et l’armure** ne raccourcissent presque rien. Elles gardent un petit poids, pour la survie. L’armure s’écrit en gris.
+- **Un arc ou une arme de jet** ne compte que par ses statistiques : ses dégâts sont en gris, sa compétence ne coûte rien.
+
+**La dague est une question de techniques, pas de nombres.** Attaque sournoise et Embuscade demandent une dague en main droite. DeltaSim regarde les talents, ceux de la destination d’abord : Estropier, Puncturing Wounds ou Embuscade améliorée font un Voleur à dagues (`W.dagger`).
+
+- **Vers l’arme de sa voie**, le changement est montré avec ses nombres et ce qu’il coûte : « Sans Attaque sournoise ni Embuscade », ou « Pour Attaque sournoise et Embuscade ». Il n’est jamais un gain simple, jamais la pièce choisie pour lui.
+- **Dans l’autre sens**, la réponse reste « Type d’arme différent » et l’arme n’est pas proposée.
+- Sans aucun de ces talents, l’arme lente est la voie : seul, face à l’ennemi, Attaque sournoise ne se place pas.
+
+**La voie des talents**, « Combat, pour monter de niveau », prend chaque talent le jour où il s’ouvre : Riposte au niveau 20, Agression au 25, les deux armes au 30, Flash of Steel au 35, Poussée d’adrénaline au 40, puis Assassinat. Un point de Spécialisation Ambidextrie apporte de 4 à 7 % de dégâts, un point d’Agression de 4 à 6 %, un point de Flawless Execution de 3 à 4 %, dans le modèle. Les autres en apportent moins. Elle est écrite dans `tools/generate.py` (`ROADS`).
+
+**Les poisons de son niveau.** L’Instantané vient au niveau 20, avec une quête de l’entraîneur, le Mortel au 30. L’Atelier ne montre que les rangs de ce niveau. Un poison et une pierre vont ensemble. Quand une arme est nue, la page Équipement dit lequel poser, puis quelle pierre (`Tips.lua`). Dès le niveau 30, c’est le Mortel à droite et l’Instantané à gauche. Au niveau 60, en DPS de plus, en moyenne sur quatre tenues :
+
+| Droite et gauche | 15 s | 25 s |
+| --- | ---: | ---: |
+| Mortel, Instantané | 39 | 47 |
+| Mortel, Mortel | 36 | 45 |
+| Instantané, Mortel | 36 | 42 |
+| Instantané, Instantané | 34 | 32 |
+
+Avec un rang plus ancien du Mortel, la première paire et la dernière se valent sur 15 secondes, et la première garde neuf points d’avance sur 25.
+
+**Ses quêtes de classe** : une dague au niveau 10, une bague au 23, une épée vers le 30, une cape au 45, puis Ebon Mask, Whisperwalk Boots ou Duskbat Drape au 50. L’épée est montrée même à qui n’a pas appris les épées. La bague demande de finir seul une course de niveau 23 au donjon d’Ombrecroc : sa lettre arrive au niveau 20.
+
+**Ce qui est supposé** : que la voie des dagues se lit dans les talents, et que les combats du niveau 60 jugent bien les niveaux 45 à 59. Plus bas, seul le modèle parle. L’Esprit rend un peu de vie entre deux combats et n’est pas lu pour un Voleur.
+
+**Jugé par les combats**, sur quatre tenues à chacun des niveaux 45, 50, 55 et 59, une pièce à la fois et sans les bijoux : la première pièce proposée donne en moyenne 93 % de ce que donne la meilleure, et 97 % si l’on met à part Dragon’s Call, dont le dragonnet n’est pas compté avant le niveau 60. Parmi les trois premières, 95 et 100 %. C’est une approximation : les formules sont celles du niveau 60.
+
+`tests/experts/ROGUE.json` garde 38 choix attendus.
+
+## Le Chasseur avant le niveau 60
+
+Aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+
+**Comment ils ont été mesurés.** Deux fois, de deux façons qui ne se connaissent pas.
+
+- Un petit modèle : un Chasseur et son familier tuent des monstres de leur niveau, l’un après l’autre, avec les rangs de sorts connus à ce niveau, les talents d’une voie courante, les munitions et le carquois d’un marchand, la marche et la boisson entre deux monstres. On ajoute un peu d’une statistique, et on cherche combien de puissance d’attaque raccourcirait autant le tour. Il a servi une fois, il n’est pas dans le dépôt.
+- Les combats du niveau 60 de DeltaSim, mesurés contre WoWSims : des tenues du niveau 59, vingt secondes contre un monstre de son niveau, sans aucune aide.
+
+Qui tire, Maîtrise des bêtes et Précision ensemble, en points de puissance d’attaque à distance :
+
+| Un point de | 10 | 20 | 30 | 40 | 50 | 59 | Combats, 60 | Retenu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Agilité | 2,2 | 2,1 à 2,3 | 2,4 | 2,5 à 2,6 | 2,5 à 2,7 | 2,6 à 2,7 | 2,6 à 2,8 | 2,4 |
+| Intelligence, avec Careful Aim | | 1,0 | 1,1 | 1,3 | 1,2 à 1,4 | 1,3 à 1,6 | 1,0 | 1,2 |
+| 1 % de critique | 4 | 7 à 8 | 12 à 13 | 19 à 22 | 25 à 31 | 31 à 40 | 31 à 40 | 4 à 33 |
+| 1 % de toucher | 4 | 8 à 10 | 13 | 19 à 20 | 25 à 28 | 31 à 35 | 28 à 38 | 4 à 33 |
+| 1 dégât/s de l’arc | 8 | 11 | 8 à 9 | 8 à 11 | 8 à 11 | 8 à 9 | 10 | 9 |
+| 1 dégât/s de l’arme de mêlée | 0,4 | 0,4 | 0,4 à 1,9 | 0,4 à 1,9 | 0,3 à 1,9 | 0,3 à 1,9 | | 0,4 ou 1,9 |
+
+- **Le critique et le toucher valent plus de deux fois le compte habituel** : le familier les reprend en entier, avec un dixième de la puissance d’attaque (`sim/hunter/pets.go`).
+- **L’arc compte moins qu’une arme de mêlée pour un Guerrier**, 9 au lieu de 14 : la puissance d’attaque nourrit aussi le Tir des arcanes, la Morsure de serpent et le familier, qui ne lisent pas l’arc.
+- **La vitesse d’un arc ne change pas l’ordre.** À dégâts par seconde égaux, de 1,8 à 3,4 secondes, elle déplace ses dégâts de −14 à +20 %, dans un sens ou dans l’autre selon le niveau et les talents. Un arc lent donne une plus grosse Visée, un arc rapide déclenche plus souvent la hâte de Quick Shots. Et une incantation ne fait perdre aucun tir automatique : il se prépare pendant ce temps (`sim/core/attack.go`). L’effet d’un arc compte pour ce qu’il inflige, de 2 à 11 % de ses dégâts, sur les dix-neuf dont la référence donne les dégâts et la fréquence (`tools/gear.py`).
+- **Deux talents changent les poids dès qu’ils sont appris.** Cinq points de Careful Aim font de chaque point d’Intelligence un point de puissance d’attaque. Les faucons de Summon Hawk frappent avec ce que l’arme de mêlée ajoute à cette puissance (`sim/hunter/summon_hawk.go`).
+- **La Force et l’expertise s’écrivent en gris** pour qui tire. « +14 puissance d’attaque » s’écrit une fois : le nombre vaut pour les coups et pour les tirs.
+- **Une arme de mêlée porte des statistiques.** Son effet ne compte pas pour qui tire : il attend un coup. Avec une arme à deux mains, chaque arme à une main se lit avec la meilleure seconde arme que l’on puisse prévoir, à partir du niveau 20. Une seconde arme qu’il n’a pas encore compte pour les trois quarts.
+- **Son carquois et ses munitions** apportent plus que la plupart des pièces, et aucune liste de pièces ne les montre. La page Combat les dit, sous « Tes tirs » : aucun carquois dans les sacs, ou de meilleures munitions chez les marchands. Le client donne l’objet de la case des munitions et la classe de chaque sac (`C.Shots`, `Character.lua`). La référence donne ce que chaque flèche et chaque balle ajoute. Le niveau de celles des marchands vient de deux guides de WoW Forever. Quand le client ne répond pas pour un sac, la page rappelle la règle et n’annonce aucun manque.
+- **Les mailles attendent le niveau 40**, comme chez l’entraîneur. Avant, elles sont annoncées dans « Plus tard ».
+
+**Qui frappe avec la Survie** a sa propre ligne, une pour chaque façon de jouer. DeltaSim la choisit d’après la destination des talents, « Survie en mêlée » ou « Survie hybride », sinon d’après les talents appris : Predator’s Edge, Strider Kick ou Lacerating Strikes. En points de puissance d’attaque des deux sortes :
+
+| Un point de | Mêlée, combats | Retenu | Hybride, combats | Retenu |
+| --- | ---: | ---: | ---: | ---: |
+| Force, puissance d’attaque de mêlée | 0,60 à 0,64 | 0,65 | 0,31 à 0,39 | 0,4 |
+| Puissance d’attaque à distance | 0,36 à 0,40 | 0,35 | 0,61 à 0,69 | 0,6 |
+| Agilité | 1,8 à 2,0 | 1,9 | 2,3 à 2,4 | 2,2 |
+| 1 % de critique, au niveau 60 | 23 à 28 | 23 | 20 à 22 | 22 |
+| 1 % de toucher, au niveau 60 | 34 à 37 | 29 | 18 à 20 | 22 |
+| 1 dégât/s de la main droite | 7 à 9 | 8 | 4,5 à 5,7 | 6 |
+| 1 dégât/s de la main gauche | 2,5 | 2,5 | 0 | 0,1 |
+| 1 dégât/s de l’arc | 2 | 2 | 5 à 6 | 5 |
+
+- **Un bonus à distance seulement**, comme les 3 % de toucher de Trueaim Gauntlets, vaut la moitié d’un bonus complet pour les deux.
+- **La vitesse compte pour eux.** L’hybride entre pour un seul coup entre deux tirs : c’est le poids de ce coup qui compte, pas sa fréquence, et aucune paire d’armes ne lui est proposée. À dégâts égaux, une arme à deux mains de 2,8 secondes y perd deux cinquièmes de ses dégâts sur une de 3,8. En mêlée, moins d’un dixième. Un arc de 3 secondes laisse le temps d’aller et de revenir.
+- **Une arme rapide en main gauche.** Elle frappe aussi avec la puissance d’attaque, et ses coups ouvrent plus souvent Mongoose Bite. Dans les combats, à dégâts égaux, une arme de 1,5 seconde y vaut 54 points de plus qu’une de 2,4. Black Menace et Coldrage Dagger passent devant les épées de leur niveau. En mêlée, deux armes et une arme à deux mains se valent à peu près : de −3 à −62 points pour l’arme à deux mains, dans le modèle, avec un quart de dégâts par seconde de plus.
+
+**Ce qui est supposé** : le critique par point d’Agilité avant le niveau 60, une droite entre les deux bouts que donne Classic, 3,5 points pour 1 % au niveau 1 et 53 au niveau 60, et la part des coups de mêlée d’un Chasseur qui tire, un vingtième. Les combats ne connaissent que le niveau 60 : plus bas, seul le modèle parle.
+
+**Jugé par les combats**, sur quatre tenues à chacun des niveaux 45, 50, 55 et 59, une pièce à la fois et sans les bijoux : la première pièce proposée donne en moyenne 91 % de ce que donne la meilleure en Maîtrise des bêtes, 92 % en Précision, 92 % en mêlée, 90 % en hybride. Parmi les trois premières, 95 à 100 %. C’est une approximation : les formules sont celles du niveau 60.
+
+`tests/experts/HUNTER.json` garde 28 choix attendus.
 
 ## Où l’écart reste le plus grand
 
 1 000 combats par cas, les séries enregistrées dans `tests/`.
 
 - **Chasseur hybride contre plusieurs cibles** : +1,5 % sur trois, +2,1 % sur cinq et sur huit. La cause n’est pas trouvée.
+- **Chasseur en mêlée contre une cible** : −0,13 à −0,87 %. Un peu de Morsure de la mangouste, des premiers tirs et des coups blancs, aucune technique à elle seule.
 - **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 55 % des combats, et dans 11 des 24 lus dans la référence. C’est trop peu pour conclure. La hâte pendant cette canalisation n’a pas été vérifiée.
-- **Familiers** : 0,21 % sur le total des dix-neuf familles. Les faucons en meilleure tenue et les attaques de zone des familles n’ont pas été regardés à part.
-- **Une pièce changée** : le sens est toujours le bon, l’ampleur moins. Chasseur Précision sans torse, −31 DPS contre −26 ; nouvelle arme en mêlée, +6,5 contre +9,3 ; Paladin à Horion sans bijou, −8,3 contre −6,2.
-- **Paladin sans aide de raid**, sur 180 secondes : −0,8 % avec Horion sacré, −0,7 % avec Courroux descellé. Ce dernier, préparé, sur 45 secondes : +1,2 %, un cas sensible au hasard.
-- **Voleur à Marque de mort et Débiter, sans raid** : −0,6 et −0,8 %. Il dépense un peu moins d’énergie que la référence.
+- **Familiers** : 0,18 % sur le total des dix-neuf familles. Les attaques de zone des familles n’ont pas été regardées à part.
+- **Faucons** : un coup est juste à 0,5 % près sur les quatorze cas enregistrés, leur nombre à 4 %. Sur 45 secondes, trois combats sur dix n’ont que cinq plongeons, la référence six : −0,55 % sur ce cas.
+- **Une pièce changée** : le sens est toujours le bon, l’ampleur moins. Chasseur Précision sans torse, −31 DPS contre −26 ; nouvelle arme en mêlée, +6,7 contre +9,3 ; Paladin à Horion sans bijou, −8,3 contre −6,2.
+- **Paladin sans aide de raid**, sur 180 secondes : −0,6 % avec Horion sacré comme avec Courroux descellé. Ce dernier, préparé, sur 45 secondes : +1,2 %, un cas sensible au hasard.
+- **Voleur à Marque de mort et Débiter, sans raid** : −0,7 et −0,5 %. Ses marques sont aussi nombreuses, mais chacune rend 0,8 % de moins : un peu moins de dégâts tombent dans ses six secondes.
 - **Un petit gain** : Deathbringer en main gauche avec Croisé donne +1,1 ± 0,6 DPS sur 8 000 combats, et −0,3 ± 2,4 dans la référence sur 2 000. Elle ne tranche pas. `python tests/loot_reference.py --offhand` refait la mesure.
 
 ## Les effets qui ne sont pas comptés
@@ -77,31 +221,111 @@ Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 391 effets, un par li
 
 `python tests/c3_reference.py --without` compare quatorze effets à la référence, un par un : leurs dégâts à 4 % ou 0,25 DPS près, le total à 2 %. Fingerbreaker Stamp suppose que le porteur saigne pendant tout le combat.
 
-## Douze effets du Voleur mal comptés
+## Les pièces du Voleur, une par une
 
-110 pièces ont été jouées une par une contre WoWSims, chacune à la place de celle du profil, en raid pendant 180 secondes. Douze ne sont pas justes, et **la fenêtre n’en prévient pas** : EFFETS.csv les dit « Modélisé ». À corriger dans la prochaine version. Le gain est en DPS.
+Chaque pièce qui a un effet, chaque enchantement et chaque huile d’arme, chaque ensemble jusqu’à chacun de ses paliers : 760 changements, joués un par un dans WoWSims, à la place de ce que porte le profil. Trois façons de jouer, en raid pendant 180 secondes : Hémorragie et Marque de mort avec les talents et les épées d’un joueur, deux armes avec Débiter, et Estropier. `tests/rogue_wear_refs.json` garde les nombres, `python tests/rogue_check.py` les compare.
 
-| Pièce | WoWSims | DeltaSim | La règle qui manque |
-| --- | ---: | ---: | --- |
-| Gnomish Battle Chicken | +17,8 | +3,4 | La furie du poulet : 100 dégâts de plus par coup |
-| Scented Runewood Brooch | −12,2 | −0,2 | Elle ne marche que contre les Furbolgs |
-| Barman Shanker, main droite | −9,8 | −18,4 | Son saignement est plus fort de dos |
-| Ragged John’s Neverending Cup | −12,2 | −19,8 | DeltaSim la boit et y perd Force et Agilité, WoWSims la laisse |
-| Prism of Duality | −7,0 | −0,9 | Cause à trouver |
-| Bolt’s Charged Eyeball | +16,1 | +11,1 | Il réagit aussi aux dégâts sur la durée |
-| Highborne Research Tablet | +0,1 | +3,5 | Cause à trouver |
-| Gut Ripper, main droite | −34,1 | −35,5 | Sa blessure est plus profonde sous 25 % de vie |
-| Darkmoon Card: Maelstrom | +3,7 | +2,4 | Elle réagit aussi aux techniques sans coup d’arme |
-| Demonfork, main droite | −2,0 | −2,6 | Ses battements ne sont jamais critiques |
-| Torturing Poker, main droite | −80,0 | −80,4 | Il réagit aussi aux coups sans dégâts |
-| Everlook Pathcarver | −7,6 | −7,4 | L’armure réduit son coup |
+Celles dont la règle surprend, avec Hémorragie, en DPS : le gain contre la pièce du profil, puis ce que l’effet fait lui-même. Jusqu’à la version 0.27.0, la plupart étaient fausses sans que la fenêtre prévienne.
 
-`python tools/rogue_wear.py` rejoue ces pièces dans la référence, puis `python tests/rogue_check.py` dans DeltaSim.
+| Pièce | WoWSims | DeltaSim | Son effet, WoWSims | DeltaSim | La règle |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Gnomish Battle Chicken | +18,8 | +19,0 | 14,8 | 14,8 | Sa furie : dix secondes deux fois plus vite, avec 100 dégâts de plus par coup |
+| Scented Runewood Brooch | −11,2 | −12,2 | 0 | 0 | Elle ne pique que les Furbolgs |
+| Ragged John’s Neverending Cup | −11,2 | −12,2 | · | · | WoWSims ne la boit pas, elle coûte Force et Agilité |
+| Barman Shanker, main droite | −8,9 | −9,3 | 12,7 | 12,6 | Son saignement est double quand on frappe de dos |
+| Bolt’s Charged Eyeball | +17,1 | +16,5 | 28,9 | 28,7 | Il réagit aussi aux dégâts sur la durée |
+| Prism of Duality | −6,0 | −7,1 | 0 | 0 | Un poison n’est pas un sort lancé |
+| Highborne Research Tablet | +1,0 | +0,4 | 12,5 | 12,6 | De même |
+| Darkmoon Card: Maelstrom | +4,7 | +3,8 | 16,1 | 16,1 | Elle réagit aussi à Garrot, Rupture et Marque de mort qui se posent |
+| Gut Ripper, main droite | −33,1 | −33,2 | 7,1 | 7,2 | Sa blessure est plus profonde sous 25 % de vie |
+| Vis’kag the Bloodletter, main droite | +40,9 | +40,4 | 11,7 | 11,5 | De même |
+| Demonfork, main droite | −1,0 | −1,3 | 5,5 | 5,4 | Ses battements ne sont jamais critiques |
+| Torturing Poker, main droite | −79,0 | −80,1 | 12,2 | 12,2 | Un sort d’objet rate selon les niveaux seuls |
+| Everlook Pathcarver | −6,6 | −9,5 | 2,7 | 2,7 | L’armure réduit son coup |
+| Sword of Zeal, main droite | +15,9 | +14,3 | · | · | Ses 10 dégâts prennent les multiplicateurs du personnage |
+| Felstriker, main droite | +10,3 | +10,7 | · | · | Son effet commence avec le coup |
+| Shadow Oil, main droite | −8,0 | −12,2 | 4,7 | 4,7 | L’huile gagne des dégâts à chaque niveau |
+| Book of the Dead, main gauche | −361,0 | −361,8 | 15,9 | 15,9 | Le squelette rate et érafle selon son niveau, pas celui du personnage |
+
+Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièces), Spider’s Kiss (2), Teachings of the Furbolgs (2), Wildheart Raiment (5) et Bonescythe Armor (4 et 8).
+
+**L’écart.** 300 combats par changement dans DeltaSim, 800 à 3 000 dans WoWSims. Le combat entier est à 0,27 % en moyenne, 0,94 % au pire, et aucun gain de plus de 5 DPS n’a le mauvais signe. L’effet de chaque pièce que WoWSims joue est à 0,08 DPS en moyenne, 0,75 au pire (Ironfoe en main droite, deux armes).
+
+**Ce que WoWSims ne joue pas, et que DeltaSim compte.** L’effet de douze armes trop faibles pour le niveau 60, dont Sliverblade, Darkwater Talwar et Iron Knuckles : leur fréquence et leurs dégâts viennent des données du jeu, au plus 5 DPS. Rien ne les confirme.
+
+**Ce que personne n’a mesuré en jeu**, WoWSims compris : la fréquence de Wildheart Raiment, les 5 % par point de combo de Bonescythe Armor, et les seules attaques qu’il rend critiques.
+
+## Les pièces du Chasseur et du Paladin
+
+La même mesure, une pièce à la fois, en raid pendant 180 secondes, sans celles qu’annonce « À vérifier ». L’effet d’une pièce est ce qu’elle fait elle-même.
+
+| | Pièces | Combat entier, écart moyen | Au pire | Leur effet, écart moyen |
+| --- | ---: | ---: | ---: | ---: |
+| Paladin, Courroux descellé | 170 | 0,31 % | 1,06 % | 0,29 DPS |
+| Paladin, Horion sacré | 45 | 0,27 % | 1,34 % | 0,08 DPS |
+| Chasseur en mêlée | 101 | 0,28 % | 2,19 % | 0,30 DPS |
+| Chasseur Précision | 38 | 0,22 % | 0,91 % | 0,09 DPS |
+
+**Ce qui reste faux**, et que la fenêtre n’annonce pas :
+
+- **Iceblade Hacker** dans la main droite du Chasseur : 36 DPS au lieu de 48. Des coups qui le réveillent manquent.
+- **Thorncursed Grips** : 1,1 à 2,8 DPS trop bas chez les deux. Ils réagissent aussi aux impulsions de Consécration, et chez le Chasseur à autre chose qu’un coup de mêlée.
+- **Torturing Poker** du Chasseur, 8,0 DPS au lieu de 9,6, et **Everlook Pathcarver** du Paladin, 3,3 au lieu de 2,8 : la cause n’est pas cherchée.
+
+Comme pour le Voleur, DeltaSim compte aussi l’effet d’armes de bas niveau que WoWSims ne joue pas, jusqu’à 6 DPS pour Excavator’s Brand.
+
+## Le Paladin avant le niveau 60
+
+Aucun combat, aucun DPS avant le niveau 60 : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement les pièces proposées et leur ordre. Chacun de ses trois rôles a sa ligne dans `basis` (`Path.lua`).
+
+**Vindicte.** Un petit modèle, qui a servi une fois et n’est pas dans le dépôt, fait tuer à un Paladin seul des monstres de son niveau, l’un après l’autre : rangs des sorts, points de vie, armure et dégâts des monstres de la référence, sceau, jugement, Frappe sacrée, bénédiction de puissance ou de sagesse, soins et repas, marche. On ajoute un peu d’une statistique et on cherche combien de puissance d’attaque raccourcirait autant le tour complet.
+
+| Un point de | 10 | 20 | 30 | 40 | 50 | 59 | Retenu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Force | 2,0 | 2,0 | 2,0 | 2,0 | 2,2 | 2,2 | 2 |
+| Dégâts des sorts | 2,6 | 2,0 | 1,7 | 2,0 | 2,1 | 2,0 | 2,2, puis 1,7 au niveau 20 et 2 au 40 |
+| Dégâts du Sacré | 2,0 | 1,4 | 1,4 | 1,8 | 2,0 | 1,9 | 1,9, puis 1,4 et 1,8 |
+| Agilité | 0,8 | 0,9 | 1,0 | 1,2 | 1,2 | 1,3 | 0,9, puis 1,2 au niveau 40 |
+| Intelligence | 0,5 | 0,3 | 0,2 | 1,1 | 1,2 | 1,2 | 0,3, puis 1 au niveau 38 |
+| Endurance | 0,9 | 0,8 | 0,7 | 0,6 | 0,6 | 0,6 | 0,7 |
+| Armure | 0,05 | 0,06 | 0,05 | 0,05 | 0,04 | 0,03 | 0,05, en gris |
+| 1 % de critique | 3 | 5 | 8 | 12 | 17 | 20 | 2 à 20 |
+| 1 % de toucher | 4 | 8 | 11 | 18 | 25 | 29 | 3 à 29 |
+| 1 dégât/s de l’arme | 14 | 14 | 14 | 14 | 14 | 14 | 14 |
+
+- **Les dégâts des sorts valent presque la Force.** Sceaux, jugements et Frappe sacrée sont du Sacré, qu’aucune armure n’arrête. Les poids que publie WoWSims pour le niveau 60 disent la même chose : 2,4 pour la Force, 1,95 pour les sorts, 1,48 pour l’Intelligence. DeltaSim comptait 1,2 pour les sorts.
+- **L’Intelligence** ne vaut que son mana jusqu’à Champion de la Lumière, pris aux niveaux 35 à 39 : cinq points en font 60 % de dégâts des sorts.
+- **La formule commune des pourcentages** était trop basse pour lui, sauf pour la hâte : 1,4 fois pour le critique, 2 pour le toucher, 2,8 pour l’expertise, qui évite deux parades et esquives à la fois.
+- **Le toucher à distance** ne sert qu’au Marteau de courroux et aux jugements de piété et de fureur : 1 % en vaut **2**, 0,3 Endurance pour qui tient. WoWSims publie 2,5 au niveau 60, contre 38,8 pour 1 % de toucher. Compté comme le toucher, il mettait Trueaim Gauntlets, des gants d’archer, en tête de ses conseils au niveau 55.
+- **La vitesse d’une arme à deux mains** compte à partir du niveau 20. Le Sceau d’autorité frappe sept fois par minute pour 70 % d’un coup, si long que soit le coup. À dégâts par seconde égaux, une seconde de plus vaut 14 à 19 % des dégâts de l’arme : Corpsemaker (3,8) passe devant Morbid Dawn (2,9). Le Sceau de piété, lui, suit la vitesse.
+- **L’effet d’une arme compte entier**, quand les autres classes en comptent la moitié : les coups que donnent ses sceaux et sa Frappe sacrée tirent l’effet de nouveau (`sim/paladin/seal_of_righteousness.go`). Un dégât par seconde d’effet a valu 1,1 à 1,7 dégât par seconde de l’arme entre les niveaux 20 et 39.
+- **Une arme à une main et un bouclier** allongent son tour de 15 % à niveau égal. Une arme à deux mains tenue, DeltaSim ne lui en propose plus d’autre sorte à partir du niveau 20.
+
+**Sacré.** Une Lumière sacrée du niveau 30 rend 452 points de vie pour 275 de mana. Un point de soin l’améliore de 0,15 %, un Éclair lumineux de 0,5 %. Un point d’Intelligence fait quinze points de mana, presque 1 % de ce qu’il dépense avant de boire. En comptant la mana pour trois dixièmes et la force des soins pour sept, comme pour le [Druide](CLASSES.md#le-druide-avant-le-niveau-60), l’Intelligence vaut 0,75 soin au niveau 20, 0,85 à 30, 1 à 40, 1,5 à 59 : **1**. La tenue de soigneur de la référence, au niveau 60, penche dans le même sens. L’Esprit rend la moitié de cela, moins au-dessus de 50 points.
+
+**Protection**, en Endurance. Deux monstres d’élite de son niveau, un tiers pour la durée d’une vie sans soin, un tiers pour les soins qu’il demande, un tiers pour sa menace :
+
+| Un point de | 20 | 30 | 40 | 50 | 59 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Défense | 0,28 | 0,61 | 1,07 | 1,54 | 2,17 |
+| Score d’esquive | 0,13 | 0,29 | 0,49 | 0,71 | 0,99 |
+| Score de parade | 0,10 | 0,23 | 0,39 | 0,57 | 0,79 |
+| Score de blocage | 0,15 | 0,29 | 0,59 | 0,89 | 1,36 |
+| Armure | 0,04 | 0,06 | 0,07 | 0,07 | 0,09 |
+| Force | 0,21 | 0,27 | 0,34 | 0,35 | 0,42 |
+| Dégâts des sorts | 0,29 | 0,24 | 0,25 | 0,25 | 0,29 |
+
+Un point d’Endurance vaut 1,8 % de sa vie au niveau 20 et 0,4 % à 59, un point de défense évite toujours les mêmes coups : aucun nombre unique ne va. Sa ligne change donc aux niveaux 30, 40 et 50. Au niveau 60, un raid le soigne et attend sa menace : les dégâts des sorts et le toucher pèsent plus. Les pièces des trois tenues que la référence donne à ses tanks valent alors 82 % de la meilleure de leur emplacement, contre 67 % avec les nombres du niveau 50 et 77 % avec la ligne commune d’avant.
+
+**Ses librams** n’ont qu’un effet. `W.relic` en garde l’ordre pour chaque rôle, avec une phrase. Avant le niveau 52, seuls les enchanteurs en portent, faits pour eux-mêmes.
+
+**Ses voies pour monter de niveau.** Celle de Vindicte finit sur les talents de la spé de raid : rien à défaire au niveau 60. Dans l’ordre de haut en bas, le Sceau d’autorité attendait le niveau 24. Il vient au 20, après cinq points de Bénédiction, trois de Jugement sanctifié et deux de Jugement amélioré, qui rendent ou épargnent la mana : le modèle compte 8 à 10 % de temps en moins d’un monstre à l’autre entre les niveaux 20 et 23, presque rien ensuite. Les trois guides lus prennent aussi ce sceau aux niveaux 20 à 22. Celle de qui soigne en donjon, « Sacré, pour monter de niveau », suit la même règle : Lumière guérisseuse au niveau 15 au lieu de 20, Illumination finie au 24 au lieu de 31, les cinq points de Force après.
+
+`tests/experts/PALADIN.json` garde 40 choix attendus, des niveaux 10 à 59. `tests/progression.py` rejoue un Paladin de niveau 39 (`paladin`).
 
 ## Limites
 
 - **Sans référence** : le Chasseur hybride avec le faucon, avec le Tir de précision, avec deux armes ou sans arme à distance ; les renforts et la pause de l’adversaire. Les règles sont raisonnables, rien ne les confirme.
 - **La distance de tir** du Chasseur est estimée. Elle pèse sur les combats courts.
-- **D’anciennes règles sur des effets rares** restent telles quelles, pour ne pas bouger les résultats des trois classes. L’amélioration que donne une arme compte dès l’instant du coup. La blessure qu’elle ouvre ignore les talents d’arme, ne double pas Don d’Arthas quand elle est critique et n’est pas plus profonde sous 25 % de vie. Un saignement ne rate jamais et garde son rythme quand il est renouvelé. Les huiles reçoivent trop peu de niveaux. Les battements de Demonfork et de Farraki Kris peuvent être critiques. Chez le Voleur, la compétence d’arme change le raté des sorts d’objets. Le [Guerrier](GUERRIER.md#les-règles-qui-ont-compté) a les bonnes règles.
 - **Un combat qui finit sans mana** est plus sensible qu’un autre, et DeltaSim ne le dit pas au joueur.
 - **La prochaine révision de WoWSims** active l’effet de High Elf’s Recurve pour le Chasseur et sépare les coups sans dégâts pour Swine Fists et Cursed Murloc Eye ([changements](https://github.com/wowsims/forever/compare/a7ab36f97602f194a3e91378d6ad7e82f8ed7527...078a20c8a18bcd53e78900c87c0247fb923b713e)). À rejouer en changeant de référence.

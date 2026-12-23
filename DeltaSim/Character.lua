@@ -409,6 +409,28 @@ local function itemEffects(p)
 	end
 end
 
+-- What a Hunter shoots with beside his bow: the ammunition of slot 0, and whether one of his bags is a quiver or an
+-- ammunition pouch, told as the bag bar of the client tells it, by the class of its item (MainMenuBarBagButtons.lua).
+-- A field is nil when the client does not say: no quiver is only told once every bag has answered.
+local QUIVER = 11 -- Enum.ItemClass.Quiver
+function C.Shots()
+	local out = { ammo = num(call(GetInventoryItemID, "player", 0)) }
+	local api = C_Container or {}
+	for bag = 1, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
+		local slot = num(call(api.ContainerIDToInventoryID, bag))
+		if not slot then return out end
+		local id = num(call(GetInventoryItemID, "player", slot))
+		if id then
+			local _, _, _, _, _, class = call((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant, id)
+			if not num(class) then return out end
+			if class == QUIVER then out.quiver = true; return out end
+		-- Room for objects, and no name for the bag that holds them: it has not answered.
+		elseif (num(call(api.GetContainerNumSlots, bag)) or 0) > 0 then return out end
+	end
+	out.quiver = false
+	return out
+end
+
 -- Reads everything. `settings` is the saved configuration (target, overrides).
 function C.Read(settings)
 	settings = settings or {}

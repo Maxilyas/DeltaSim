@@ -420,8 +420,10 @@ local function best(ui,X0,Y,w,h)
   local i=db.items[id]
   if id then F.slot(ui,x+14,y,36,{id=id,icon=i and i.icon},i and ui.qcolor[i.q]) else F.empty(ui,x+14,y,36) end
   F.text(ui,x+58,y,broad-76,20,F.fit(id and D.name(id) or T("best.free"),14,broad-78),i and ui.qcolor[i.q] or F.dim,14)
-  F.text(ui,x+58,y+20,broad-76,18,F.fit(M.slotNames[slot].."   ·   "..(o and o.origin or T("best.twoHands")),12,broad-78),F.dim,12)
-  ui.hit(x+10,y-2,broad-28,LINE-2,nil,M.slotNames[slot]..(o and "\n"..o.origin or ""),id,slot)
+  -- The numbers of this outfit are without an enchant that the new piece cannot hold: the line says so before its origin.
+  local gone=id and row.from and not row.base.ench[slot] and M.enchant(row.from,slot)
+  F.text(ui,x+58,y+20,broad-76,18,F.fit(M.slotNames[slot].."   ·   "..(gone and T("best.lost").."   ·   " or "")..(o and o.origin or T("best.twoHands")),12,broad-78),F.dim,12)
+  ui.hit(x+10,y-2,broad-28,LINE-2,nil,M.slotNames[slot]..(o and "\n"..o.origin or "")..(gone and "\n"..T("tip.enchantLost",S.describe.enchant(gone)) or ""),id,slot)
  end
  F.scroll(ui,x+broad-7,top,shown*LINE-6,R.line,shown,#row.changes,function(step) R.line=R.line+step end)
  if O.complete then

@@ -24,7 +24,15 @@ H.spell=spell
 -- ---- the builds to walk to: the known ones, then the outfits the player kept
 function H.split(t) return M.points(t,1).." / "..M.points(t,2).." / "..M.points(t,3) end
 local function title(p) local name=p.name:match("^(.-) ·") or p.name;return S.texts["build."..name] or name end
--- fights: only those that the engine of the class can play (a Warrior's tank has none).
+-- How a build fights. The Warrior's list of priorities follows his talents and his weapon: a build leaves his habits alone.
+local function manner(p)
+ local D=S.class.combat
+ if D and D.warrior then return end
+ return D and {style=p.style,pet=p.pet} or p.role and {} or {backstab=p.backstab or nil,useSnD=not p.noSlice}
+end
+-- fights: only those that the engine of the class can play (a Warrior's tank has none). Below level 60 the ways made for
+-- who levels come first (tools/gear_modules.py): the others are the talents of a raid. One that ends with the same talents as
+-- a raid takes its place, and fights like it at level 60.
 function H.builds(fights)
  local list,seen={},{}
  local function add(name,code,options,role)
@@ -34,12 +42,15 @@ function H.builds(fights)
   seen[id]=true
   list[#list+1]={name=name,code=code,talents=talents,options=options,role=role}
  end
+ if not fights and S.live and (S.live.level or 60)<60 then
+  for _,p in ipairs(S.class.roads or {}) do
+   local twin
+   for _,q in ipairs(DeltaSimPresets) do if q.code==p.code then twin=twin or q end end
+   add(title(p),p.code,twin and manner(twin) or {},p.role)
+  end
+ end
  for _,p in ipairs(DeltaSimPresets) do
-  -- The Warrior's list of priorities follows his talents and his weapon: a build leaves his habits alone.
-  local D=S.class.combat
-  local options=nil
-  if not (D and D.warrior) then options=D and {style=p.style,pet=p.pet} or p.role and {} or {backstab=p.backstab or nil,useSnD=not p.noSlice} end
-  if not (fights and S.roles.now and p.role) or S.roles.fights({key=p.role}) then add(title(p),p.code,options,p.role) end
+  if not (fights and S.roles.now and p.role) or S.roles.fights({key=p.role}) then add(title(p),p.code,manner(p),p.role) end
  end
  for _,saved in ipairs(S.state and S.state.saved or {}) do
   if saved.talents and next(saved.talents) then add(saved.name or "?",C.TalentString(saved.talents),M.copy(saved.options)) end
@@ -101,8 +112,12 @@ function H.learned()
  if free and free>0 and free>=(live.level or 60)-9 or (live.level or 60)<10 then return {} end
 end
 -- From the points learned to the destination, one after the other: the main tree first, each tree from
--- its top, every step a legal tree. Pure. extra counts the points that are not part of it.
-function H.steps(target,have)
+-- From the points learned to the destination, one after the other: the main tree first, each tree from
+-- its top, every step a legal tree. What the player climbs down for, the talent at the foot, comes the day it opens, at
+-- level 40 for who never strayed, and what it needs just before: Mortal Strike and Bloodthirst waited behind the talents
+-- above them. Pure. extra counts the points that are not part of it. first is the order of a way made for who levels,
+-- "spiritTap=5 mindFlay=1": the rule places what it leaves.
+function H.steps(target,have,first)
  local now,steps,extra=M.copy(have),{},0
  for key,n in pairs(have) do extra=extra+math.max(0,n-(target[key] or 0)) end
  local order={}
@@ -113,18 +128,31 @@ function H.steps(target,have)
   return a<b
  end)
  local room=MAX-M.points(have)
+ -- One more point of this talent, when the trees allow it.
+ local function place(v,j)
+  local old=now[v.key]
+  if #steps>=room or (old or 0)>=(target[v.key] or 0) then return false end
+  now[v.key]=(old or 0)+1
+  if M.validTalents(now) then steps[#steps+1]={talent=v,tree=j,rank=now[v.key]};return true end
+  now[v.key]=old
+  return false
+ end
+ for key,n in (first or ""):gmatch("(%a+)=(%d+)") do
+  for j,tree in ipairs(trees) do for _,v in ipairs(tree.talents) do
+   if v.key==key then while (now[key] or 0)<tonumber(n) and place(v,j) do end end
+  end end
+ end
  for _,j in ipairs(order) do
-  local moved=true
-  while moved and #steps<room do
+  local foot,down,list,moved=0,{},{},true
+  for _,v in ipairs(trees[j].talents) do foot=math.max(foot,v.row) end
+  for _,v in ipairs(trees[j].talents) do
+   local key=v.row==foot and (target[v.key] or 0)>0 and v.key
+   while key do down[key]=true;key=DeltaSimPrereqs[key] end
+  end
+  for pass=1,2 do for _,v in ipairs(trees[j].talents) do if (down[v.key] or false)==(pass==1) then list[#list+1]=v end end end
+  while moved do
    moved=false
-   for _,v in ipairs(trees[j].talents) do
-    local old=now[v.key]
-    if (old or 0)<(target[v.key] or 0) then
-     now[v.key]=(old or 0)+1
-     if M.validTalents(now) then steps[#steps+1]={talent=v,tree=j,rank=now[v.key]};moved=true;break end
-     now[v.key]=old
-    end
-   end
+   for _,v in ipairs(list) do if place(v,j) then moved=true;break end end
   end
  end
  return steps,extra
@@ -138,7 +166,9 @@ function H.road()
  if cache.key==key then return cache.road end
  local road={target=target,have=have,steps={},extra=0,spent=0}
  if have then
-  road.steps,road.extra=H.steps(target.talents,have)
+  local order
+  for _,p in ipairs(S.class.roads or {}) do if p.code==target.code then order=p.order end end
+  road.steps,road.extra=H.steps(target.talents,have,order)
   road.spent=M.points(have)
  end
  road.right=road.spent-road.extra
@@ -187,9 +217,11 @@ end
 -- What the game already taught, or the character learned meanwhile, is not on the list.
 local function techniques(from,to)
  local list,by={},{}
+ H.told={}
  for level=from+1,to do
   local ids=ask(C_SpellBook and C_SpellBook.GetCurrentLevelSpells,level)
   for _,id in ipairs(type(ids)=="table" and ids or {}) do
+   if type(id)=="number" and plain(id) then H.told[id]=true end
    if type(id)=="number" and plain(id) and ask(C_SpellBook and C_SpellBook.IsSpellKnown,id)==false then
     local name=spell(id)
     if name then
@@ -205,6 +237,54 @@ local function techniques(from,to)
  local names,lines={},{T("card.learnTip")}
  for j,one in ipairs(list) do names[j]=one.name;lines[#lines+1]=one.name..(one.rank and "   "..one.rank or "") end
  return {kind="learn",count=#list,title=T(#list>1 and "card.learns" or "card.learn",#list),text=table.concat(names,", "),spell=list[1].id,tip=table.concat(lines,"\n")}
+end
+-- What the trainer of a class teaches one day and that changes every piece to look for: two weapons at once, then mail or
+-- plate at level 40 (DeltaSimHeavyArmor: 111 pieces of plate ask for that level, a single one for less). Left out when the
+-- client has it in the list above, or when the character already does it. A quest gives the demons of a Warlock, one every ten
+-- levels: each one changes the way he fights. Another one gives the poisons of a Rogue, at level 20.
+local lessons={WARRIOR={dual=20,plate=40},HUNTER={dual=20,mail=40},ROGUE={dual=10,poison=20},SHAMAN={mail=40},PALADIN={plate=40},WARLOCK={voidwalker=10,succubus=20,felhunter=30}}
+local taught={dual=674,mail=8737,plate=750,voidwalker=697,succubus=712,felhunter=691,poison=2842}
+local won={voidwalker="demon",succubus="demon",felhunter="demon",poison="lesson"}
+local function lesson(from,to)
+ for word,level in pairs(lessons[S.class.key] or {}) do
+  local id=taught[word]
+  if level>from and level<=to and not (H.told or {})[id] and not (word=="dual" and F.dual()) and ask(C_SpellBook and C_SpellBook.IsSpellKnown,id)~=true then
+   local way="card."..(won[word] or "trainer")
+   return {kind="train",title=T("card."..word),text=T(way),spell=id,tip=T(way.."Tip",level)}
+  end
+ end
+end
+-- A better oil or stone opens at these levels, for the weapon in hand and this role, and beside it what a Warlock or a Rogue
+-- makes himself (Tips.lua).
+local function coat(from,to,own)
+ local c=S.tips and S.tips.coat(to,own)
+ if not c or c.level<=from or S.tips.refused(c.id) then return end
+ return {kind="coat",title=c.name,text=c.poison and c.gain or T("card.coat",c.gain),brief=c.short,icon=c.icon,product=c.id,tip=T("card.coatTip").."\n"..T("coat."..c.by),
+  run=function() S.display.opening();S.essential.tip=own and "tip/own" or "tip/coat";S.essential.navigate(1);S.open() end,refuse=function() S.tips.refuse(c.id) end}
+end
+-- The quest of the class that opens at these levels, when one of its rewards is better than what is worn today.
+local function errand(from,to)
+ if not G or G.blocked or G.error or not G.facts then return end
+ local refused=S.state and S.state.refused or {}
+ local best
+ for _,key in ipairs({"quests","party"}) do
+  local p=G.place(key)
+  for _,row in ipairs(p and p.pieces or {}) do
+   local src=row.where[key]
+   local at=src and S.path.classQuest(src) and S.path.reach(row.item.id)
+   if at and at>from and at<=to and not row.value.later and not row.value.check and not G.accepted(src[5]) then
+    local id=type(src[5])=="table" and src[5][1] or src[5]
+    if not refused["quest/"..id] and (not best or best.id==id) then
+     best=best or {id=id,key=key,name=S.names.quest(src[5],src[3]),item=row.item,names={}}
+     best.names[#best.names+1]=S.names.of(row.item.id)
+    end
+   end
+  end
+ end
+ if not best then return end
+ return {kind="quest",title=best.name,text=T("card.questText",table.concat(best.names,", ")),item=best.item,tip=T("card.questTip"),
+  run=function() S.display.opening();S.essential.pickPlace(best.key);S.open() end,
+  refuse=function() if S.state then S.state.refused=S.state.refused or {};S.state.refused["quest/"..best.id]=true end end}
 end
 -- One dungeon at most: within reach since these levels, never visited, with something to win that the
 -- player did not refuse. Goals.lua knows the places, the pieces and the kills.
@@ -236,12 +316,12 @@ local function place(from,to)
   if S.state then S.state.refused=S.state.refused or {};S.state.refused[best.key]=true end
  end}
 end
--- fn receives them in the order of their use. The place takes a few frames below level 60.
+-- fn receives them in the order of their use. The quest and the place take a few frames below level 60.
 function H.lines(from,to,fn)
  local list={}
  local function add(line) if line then list[#list+1]=line end end
- add(points());add(techniques(from,to))
- local function last() add(place(from,to));fn(list) end
+ add(points());add(techniques(from,to));add(lesson(from,to));add(coat(from,to));add(coat(from,to,true))
+ local function last() add(errand(from,to));add(place(from,to));fn(list) end
  if not G or not G.survey(last) then last() end
 end
 -- The same card a moment later: a point placed or a technique learned leaves it.

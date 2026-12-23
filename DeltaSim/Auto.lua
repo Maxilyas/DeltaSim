@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.27.1"
+A.build="0.28.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -248,7 +248,8 @@ local function inputs()
  local d=DeltaSimDB
  return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
-  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil}
+  target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil,
+  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with
@@ -458,6 +459,8 @@ local function work(dt)
  local goals=S.goals
  local bench=S.bench
  if S.engaged() or planner.running and not (planner.yielded and focus) or goals and (goals.holding or goals.urgent() and not focus) or S.worth.holding or S.worth.urgent and not focus or bench and (bench.holding or bench.awake and not focus) then return end
+ -- The goals just drew the page: what the bags bring has the next frame.
+ if goals and goals.fresh then goals.fresh=nil;return end
  if not S.live or S.stale then
   if not S.read() then sleep() end
   return

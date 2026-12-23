@@ -7,7 +7,8 @@
 // The list: [{"Build":"combat","Wear":{"14":17075},"Enchant":{"14":803},"Stone":{"14":3824},"Mob":2,"Family":0}, ...],
 // by slot of the reference. Nothing changed is the outfit itself.
 //
-// RS_ONE="hemo 14:19019 -15:803 +14:3824" plays one change (-15 is the enchant of slot 15, +14 the stone of slot 14). With
+// RS_ONE="hemo 14:19019 -15:803 +14:3824" plays one change (-15 is the enchant of slot 15, +14 the stone of slot 14; x:8956
+// drinks something more, p:250951 another potion, b:18641 throws an explosive). With
 // RS_TRACE=1 it prints a fight line by line instead, RS_SEED chooses it and the words of the command line filter it.
 package main
 
@@ -46,9 +47,9 @@ var builds = map[string]build{
 }
 
 type change struct {
-	Build                string
-	Wear, Enchant, Stone map[string]int32 `json:",omitempty"`
-	Mob, Family          int32            `json:",omitempty"`
+	Build                       string
+	Wear, Enchant, Stone, Drink map[string]int32 `json:",omitempty"`
+	Mob, Family                 int32            `json:",omitempty"`
 }
 type answer struct {
 	change
@@ -234,9 +235,22 @@ func request(c change, trials int, seed int64, debug bool) (*proto.RaidSimReques
 	for s, id := range c.Stone {
 		*map[int]*int32{int(proto.ItemSlot_ItemSlotMainHand): &drinks.MhImbueId, int(proto.ItemSlot_ItemSlotOffHand): &drinks.OhImbueId}[slot(s)] = id
 	}
+	for kind, id := range c.Drink {
+		switch kind {
+		case "x":
+			drinks.ExtraIds = append(drinks.ExtraIds, id)
+		case "p":
+			drinks.OffensivePotId = id
+		case "b":
+			drinks.ExplosiveId = id
+		}
+	}
 	p := &proto.Player{Name: c.Build, Race: proto.Race_RaceHuman, Class: proto.Class_ClassRogue, Equipment: gear, Rotation: rotation, TalentsString: b.talents, Consumables: drinks,
 		Buffs: &proto.IndividualBuffs{GreaterBlessingOfKings: true, GreaterBlessingOfMight: 1}, ReactionTimeMs: 10, DistanceFromTarget: 5,
 		Spec: &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}}}
+	if c.Drink["b"] != 0 {
+		p.Profession1 = proto.Profession_Engineering
+	}
 	raid := core.SinglePlayerRaidProto(p, &proto.PartyBuffs{}, &proto.RaidBuffs{MarkOfTheWild: true, StrengthOfEarthTotem: 1, WindfuryTotem: true, BattleShout: 1, LeaderOfThePack: true, GraceOfAirTotem: 1, PowerWordFortitude: true},
 		&proto.Debuffs{CurseOfRecklessness: true, GiftOfArthas: true, SunderArmor: true, CurseOfElements: true})
 	enc := core.MakeSingleTargetEncounter(0)
@@ -262,7 +276,7 @@ func main() {
 	}
 	var list []change
 	if one := strings.Fields(os.Getenv("RS_ONE")); len(one) > 0 {
-		c := change{Build: one[0], Wear: map[string]int32{}, Enchant: map[string]int32{}, Stone: map[string]int32{}}
+		c := change{Build: one[0], Wear: map[string]int32{}, Enchant: map[string]int32{}, Stone: map[string]int32{}, Drink: map[string]int32{}}
 		for _, w := range one[1:] {
 			s, v, _ := strings.Cut(w, ":")
 			id, err := strconv.Atoi(v)
@@ -274,6 +288,8 @@ func main() {
 				c.Enchant[s[1:]] = int32(id)
 			case '+':
 				c.Stone[s[1:]] = int32(id)
+			case 'x', 'p', 'b':
+				c.Drink[s] = int32(id)
 			default:
 				c.Wear[s] = int32(id)
 			}

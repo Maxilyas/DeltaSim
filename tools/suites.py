@@ -11,7 +11,7 @@ from time import time
 root=Path(__file__).resolve().parents[1]
 
 SUITES=['ui --audit','engine --class ROGUE','window','engine --class HUNTER','engine --class PALADIN','engine --class MAGE','mage','engine --class WARRIOR','display','essential','dock','workshop','social','search','ideal','explain','goals','fight','leveling','progression','classes','quests','reminders',
- 'rolls','ingame','scenarios','combat_ui','combat_effects','ready','estimate','experts','use_order','hunter_melee','hunter_pets','paladin_vindicte','warrior','biomes','names','english','api','forge','publish','docs']
+ 'rolls','ingame','scenarios','combat_ui','combat_effects','ready','estimate','experts','use_order','hunter_melee','hunter_pets','paladin_vindicte','warrior','rogue','biomes','names','english','clicks','api','forge','publish','docs']
 # What is not in that list, and why.
 ASIDE={
  'check':'compares with the stored fights of WoWSims; tools/refresh.py runs it before the archive is made',
@@ -35,7 +35,7 @@ COST={'window':267,'social':97,'mage':90,'workshop':68,'engine --class WARRIOR':
  'ui --audit':40,'engine --class PALADIN':36,'dock':25,'essential':18,'publish':3,'docs':1,
  'english':350,'search':240,'ideal':150,'forge':100,'classes':90,'engine --class ROGUE':60,'progression':60,'fight':50,'goals':45,'quests':40,'rolls':35,
  'scenarios':25,'leveling':15,'combat_ui':12,'ready':10,'use_order':9,'hunter_pets':8,'ingame':8,'explain':6,'reminders':6,
- 'biomes':5,'names':5,'combat_effects':5,'hunter_melee':5,'warrior':5,'paladin_vindicte':4,'api':4}
+ 'clicks':60,'biomes':5,'names':5,'combat_effects':5,'hunter_melee':5,'warrior':5,'rogue':5,'paladin_vindicte':4,'api':4}
 def share(i,n):
     """The i-th of n parts of the list, as even as these numbers allow. Each suite is in one part, once."""
     load=[0]*n;mine=[]

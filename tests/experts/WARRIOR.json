@@ -1,0 +1,546 @@
+[
+ {
+  "role": "arms",
+  "level": 12,
+  "worn": "5=2311,9=7281,10=277070,6=277025,7=9599,8=2967,16=284287",
+  "slot": 16,
+  "must": [
+   6214
+  ],
+  "never": [
+   5200
+  ],
+  "why": "Heavy Copper Maul, from the forge: more damage a second than any staff of this level. The Impaling Harpoon is a polearm, and nobody teaches them before level 20."
+ },
+ {
+  "role": "arms",
+  "level": 12,
+  "worn": "5=2311,9=7281,10=277070,6=277025,7=9599,8=2967,16=284287",
+  "slot": 17,
+  "never": [
+   5191,
+   6215
+  ],
+  "why": "A two-hander fills both hands, and nobody holds two weapons at level 12."
+ },
+ {
+  "role": "arms",
+  "level": 20,
+  "worn": "2=273088,3=4694,15=14745,5=271098,9=270015,10=15402,6=15404,7=2978,8=3302,11=5622,12=284715,16=5615,18=279894",
+  "slot": 16,
+  "must": [
+   2205,
+   7230
+  ],
+  "why": "Duskbringer of Shadowfang Keep and Smite's Mighty Hammer of the Deadmines: slow, about twenty damage a second."
+ },
+ {
+  "role": "arms",
+  "level": 20,
+  "worn": "2=273088,3=4694,15=14745,5=271098,9=270015,10=15402,6=15404,7=2978,8=3302,11=5622,12=284715,16=5615,18=279894",
+  "slot": 7,
+  "must": [
+   6087
+  ],
+  "why": "Chausses of Westfall, the reward of the Defias Brotherhood: every Warrior of the Alliance wears them."
+ },
+ {
+  "role": "arms",
+  "level": 20,
+  "worn": "2=273088,3=4694,15=14745,5=271098,9=270015,10=15402,6=15404,7=2978,8=3302,11=5622,12=284715,16=5615,18=279894",
+  "slot": 5,
+  "must": [
+   6627
+  ],
+  "never": [
+   1981
+  ],
+  "why": "Mutant Scale Breastplate, from Mutanus: ten Strength on mail."
+ },
+ {
+  "role": "arms",
+  "level": 20,
+  "worn": "2=273088,3=4694,15=14745,5=271098,9=270015,10=15402,6=15404,7=2978,8=3302,11=5622,12=284715,16=5615,18=279894",
+  "slot": 17,
+  "never": [
+   5191,
+   6472,
+   6970
+  ],
+  "why": "Arms strikes with one two-handed weapon: neither a second weapon nor a shield."
+ },
+ {
+  "role": "arms",
+  "level": 16,
+  "faction": "Horde",
+  "worn": "15=3582,5=263333,9=270003,10=1945,6=4681,7=263016,8=285269,16=3488,18=286753",
+  "slot": 8,
+  "never": [
+   270229
+  ],
+  "why": "The Hall of Thanes is inside Ironforge: no place for the Horde."
+ },
+ {
+  "role": "arms",
+  "level": 16,
+  "faction": "Horde",
+  "worn": "15=3582,5=263333,9=270003,10=1945,6=4681,7=263016,8=285269,16=3488,18=286753",
+  "slot": 5,
+  "never": [
+   271098
+  ],
+  "why": "The same place, for the chest."
+ },
+ {
+  "role": "arms",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "2=273088,3=4694,15=6632,5=5781,9=270010,10=5299,6=10412,7=2694,8=3302,11=3235,12=284715,16=15444,18=5346",
+  "slot": 16,
+  "must": [
+   2205
+  ],
+  "never": [
+   279895
+  ],
+  "why": "Duskbringer for this side too. The Ironforge Greathammer is a reward of the other one."
+ },
+ {
+  "role": "arms",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "2=273088,3=4694,15=6632,5=5781,9=270010,10=5299,6=10412,7=2694,8=3302,11=3235,12=284715,16=15444,18=5346",
+  "slot": 16,
+  "must": [
+   251533
+  ],
+  "top": 5,
+  "why": "The Forsaken Greataxe, the reward of the Horde in the Ruins of Lordaeron, stands among the first five."
+ },
+ {
+  "role": "arms",
+  "level": 27,
+  "worn": "1=284401,2=279870,3=282717,15=279865,5=1489,9=3228,10=285351,6=3562,7=273289,8=6459,11=2039,12=1076,13=273298,16=284700,18=285347",
+  "slot": 16,
+  "later": [
+   6976
+  ],
+  "why": "The weapon of the Whirlwind quest is three levels away: what quests give today must not hide it."
+ },
+ {
+  "role": "arms",
+  "level": 38,
+  "worn": "1=277042,2=273049,3=273028,15=2805,5=10583,9=270076,10=3754,6=4456,7=4741,8=250534,11=6757,12=276899,16=3854,18=15691",
+  "slot": 3,
+  "later": [
+   8144
+  ],
+  "why": "Chromite Pauldrons are plate: two levels to wait."
+ },
+ {
+  "role": "arms",
+  "level": 47,
+  "worn": "1=10008,2=274385,3=9531,15=4114,5=274651,9=282556,10=270075,6=19125,7=8206,8=9398,11=277208,12=9533,13=275009,14=744,16=274485,18=9400",
+  "slot": 1,
+  "later": [
+   20521
+  ],
+  "why": "Fury Visor: the class quest of the Sunken Temple is given at level 50."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=2205,18=282710",
+  "slot": 16,
+  "must": [
+   6976,
+   6687,
+   7689
+  ],
+  "never": [
+   870,
+   1602,
+   7687
+  ],
+  "why": "The weapon of the Whirlwind quest is given at level 30 and holds until 40. Corpsemaker and Morbid Dawn before it. The Fiery War Axe drops from anything in the world: nobody goes and gets it. And no one-handed weapon for who holds a two-hander."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=2205,18=282710",
+  "slot": 1,
+  "must": [
+   6686
+  ],
+  "why": "Tusken Helm, from Ramtusk in Razorfen Kraul: thirteen Strength."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=2205,18=282710",
+  "slot": 5,
+  "must": [
+   1488
+  ],
+  "why": "Avenger's Armor, Razorfen Kraul: fifteen Strength on mail."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=2205,18=282710",
+  "slot": 2,
+  "must": [
+   7731
+  ],
+  "why": "Ghostshard Talisman, from a ghost of the Scarlet graveyard: attack power and Stamina."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=2205,18=282710",
+  "slot": 17,
+  "never": [
+   7687,
+   6692,
+   6694
+  ],
+  "why": "No second weapon and no shield for who fights with a two-hander."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "1=252514,2=285331,3=250486,15=16658,5=270043,9=18948,10=888,6=5355,7=6671,8=3484,11=281927,12=6321,13=274152,16=251533,18=282710",
+  "slot": 16,
+  "must": [
+   6976,
+   6687
+  ],
+  "never": [
+   870
+  ],
+  "why": "The Whirlwind quest is the same for both sides."
+ },
+ {
+  "role": "arms",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "1=252514,2=285331,3=250486,15=16658,5=270043,9=18948,10=888,6=5355,7=6671,8=3484,11=281927,12=6321,13=274152,16=251533,18=282710",
+  "slot": 7,
+  "never": [
+   6087
+  ],
+  "why": "The Chausses of Westfall are given by the Alliance alone."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "worn": "1=274291,2=274385,3=3841,15=2805,5=10583,9=6040,10=18238,6=7387,7=4741,8=10332,11=276899,12=7686,16=282702,18=275052",
+  "slot": 16,
+  "must": [
+   6830,
+   10758
+  ],
+  "never": [
+   870
+  ],
+  "why": "Bonebiter, the best reward of the Scarlet Monastery, and X'caliboar of Razorfen Downs: twenty Strength each, and slow."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "worn": "1=274291,2=274385,3=3841,15=2805,5=10583,9=6040,10=18238,6=7387,7=4741,8=10332,11=276899,12=7686,16=282702,18=275052",
+  "slot": 1,
+  "must": [
+   7719
+  ],
+  "why": "Raging Berserker's Helm, from Herod."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "worn": "1=274291,2=274385,3=3841,15=2805,5=10583,9=6040,10=18238,6=7387,7=4741,8=10332,11=276899,12=7686,16=282702,18=275052",
+  "slot": 7,
+  "must": [
+   10330
+  ],
+  "why": "Scarlet Leggings: twenty-one Strength, the best legs for ten levels."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "worn": "1=274291,2=274385,3=3841,15=2805,5=10583,9=6040,10=18238,6=7387,7=4741,8=10332,11=276899,12=7686,16=282702,18=275052",
+  "slot": 3,
+  "must": [
+   8144
+  ],
+  "why": "Chromite Pauldrons, from Grimlok: Strength, Stamina, and plate on the very day it is learned."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "worn": "1=274291,2=274385,3=3841,15=2805,5=10583,9=6040,10=18238,6=7387,7=4741,8=10332,11=276899,12=7686,16=282702,18=275052",
+  "slot": 10,
+  "must": [
+   7938
+  ],
+  "why": "Truesilver Gauntlets, forged: sixteen Strength."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "worn": "1=274291,2=274385,3=3841,15=2805,5=10583,9=6040,10=18238,6=7387,7=4741,8=10332,11=276899,12=7686,16=282702,18=275052",
+  "slot": 5,
+  "must": [
+   10775
+  ],
+  "never": [
+   1981
+  ],
+  "why": "Carapace of Tuten'kash: plate, Strength and Stamina. The Icemail Jerkin drops from anything in the world."
+ },
+ {
+  "role": "arms",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "1=277042,2=274385,3=250539,15=279848,5=10583,9=16794,10=18238,6=6788,7=270074,8=19509,11=7686,12=18585,16=282702,18=274160",
+  "slot": 16,
+  "must": [
+   10758
+  ],
+  "never": [
+   6830,
+   870
+  ],
+  "why": "Bonebiter is a quest of the Alliance: the Horde takes X'caliboar."
+ },
+ {
+  "role": "arms",
+  "level": 50,
+  "worn": "1=8348,2=9641,3=274660,15=284866,5=275005,9=17746,10=282097,6=272187,7=270097,8=270101,11=9533,12=276734,13=270275,14=275009,16=6830,18=290333",
+  "slot": 16,
+  "must": [
+   11608,
+   17766
+  ],
+  "why": "Dark Iron Pulverizer of Blackrock Depths, Princess Theradras' Scepter of Maraudon: slow, and forty-seven damage a second."
+ },
+ {
+  "role": "arms",
+  "level": 50,
+  "worn": "1=8348,2=9641,3=274660,15=284866,5=275005,9=17746,10=282097,6=272187,7=270097,8=270101,11=9533,12=276734,13=270275,14=275009,16=6830,18=290333",
+  "slot": 1,
+  "must": [
+   20521
+  ],
+  "why": "Fury Visor, the class quest of the Sunken Temple."
+ },
+ {
+  "role": "arms",
+  "level": 50,
+  "worn": "1=8348,2=9641,3=274660,15=284866,5=275005,9=17746,10=282097,6=272187,7=270097,8=270101,11=9533,12=276734,13=270275,14=275009,16=6830,18=290333",
+  "slot": 3,
+  "must": [
+   20517
+  ],
+  "why": "Razorsteel Shoulders, the same quest."
+ },
+ {
+  "role": "arms",
+  "level": 57,
+  "faction": "Horde",
+  "worn": "1=18313,2=275838,3=284105,15=276737,5=18312,9=270121,10=12632,6=275434,7=270115,8=13284,11=18400,12=276396,13=276337,14=19120,16=10799,18=287026",
+  "slot": 16,
+  "must": [
+   13163
+  ],
+  "never": [
+   647
+  ],
+  "why": "Relentless Scythe, from the last boss of the lower Blackrock Spire. Destiny drops from anything in the world."
+ },
+ {
+  "role": "fury",
+  "level": 18,
+  "worn": "2=270227,15=1190,5=6730,9=14723,10=2988,6=11936,7=7282,8=6092,16=1566,18=2904",
+  "slot": 17,
+  "never": [
+   5191,
+   6472
+  ],
+  "why": "Two weapons at once are learned at level 20."
+ },
+ {
+  "role": "fury",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=6194,17=3492,18=282710",
+  "slot": 17,
+  "must": [
+   7687,
+   6692
+  ],
+  "never": [
+   7689,
+   6687
+  ],
+  "why": "Ironspine's Fist and the Pronged Reaver, the good one-handers of this level, go to the second hand too."
+ },
+ {
+  "role": "fury",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=250486,15=6314,5=7914,9=270032,10=888,6=6719,7=9509,8=3484,11=281927,12=281320,13=274152,16=6194,17=3492,18=282710",
+  "slot": 16,
+  "must": [
+   6976
+  ],
+  "never": [
+   870
+  ],
+  "why": "Even with two weapons in hand, the Whirlwind weapon is worth the change at level 30."
+ },
+ {
+  "role": "fury",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "1=7934,2=279859,3=250541,15=8195,5=6773,9=282556,10=6727,6=274997,7=8193,8=7933,11=277208,12=275045,13=275009,16=270092,17=9465,18=274604",
+  "slot": 17,
+  "must": [
+   6802
+  ],
+  "why": "Sword of Omen, the reward of the Horde for the Scarlet Monastery: Strength, and thirty damage a second."
+ },
+ {
+  "role": "tank",
+  "level": 14,
+  "worn": "15=257943,5=277016,9=277017,10=2968,6=277007,7=4242,8=2967,16=248007,17=17187,18=286753",
+  "slot": 17,
+  "never": [
+   6970
+  ],
+  "why": "The Shieldsmith gives Furen's Favor at level 20, not at fifteen."
+ },
+ {
+  "role": "tank",
+  "level": 14,
+  "faction": "Horde",
+  "worn": "15=2310,5=2965,9=277017,10=263306,6=3437,7=2818,8=4946,16=286730,17=5940,18=5346",
+  "slot": 17,
+  "never": [
+   7120
+  ],
+  "why": "The same for Ruga's Bulwark, on the other side."
+ },
+ {
+  "role": "tank",
+  "level": 20,
+  "worn": "2=273088,3=4694,15=1190,5=2864,9=14743,10=5195,6=832,7=7282,8=3302,11=5622,12=284715,16=271216,17=1557,18=3567",
+  "slot": 17,
+  "must": [
+   271213,
+   13245
+  ],
+  "why": "Mirror of Rath'mael and Kresh's Back: the best shields under level 21."
+ },
+ {
+  "role": "tank",
+  "level": 20,
+  "worn": "2=273088,3=4694,15=1190,5=2864,9=14743,10=5195,6=832,7=7282,8=3302,11=5622,12=284715,16=271216,17=1557,18=3567",
+  "slot": 16,
+  "must": [
+   1292
+  ],
+  "never": [
+   2205,
+   7230
+  ],
+  "why": "A tank holds a shield: Butcher's Cleaver, never a two-hander."
+ },
+ {
+  "role": "tank",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=2264,15=4504,5=2870,9=4438,10=888,6=3562,7=270031,8=6752,11=274078,12=273806,13=274152,16=1727,17=6400,18=5817",
+  "slot": 17,
+  "must": [
+   273055,
+   6694
+  ],
+  "why": "Bonepile Gaze and the Heart of Agamaggan: a hundred armor more than what quests give."
+ },
+ {
+  "role": "tank",
+  "level": 30,
+  "worn": "1=252514,2=282653,3=2264,15=4504,5=2870,9=4438,10=888,6=3562,7=270031,8=6752,11=274078,12=273806,13=274152,16=1727,17=6400,18=5817",
+  "slot": 16,
+  "must": [
+   7687,
+   286996
+  ],
+  "never": [
+   6687,
+   7689,
+   6976,
+   9449
+  ],
+  "why": "One-handed weapons with Stamina or Strength. The two-handers of this level stay in the bags."
+ },
+ {
+  "role": "tank",
+  "level": 30,
+  "worn": "16=6687,5=1488,7=6087,1=6686,8=271211,6=273023,10=6906,9=4438,3=6388",
+  "slot": 16,
+  "must": [
+   7687,
+   286996
+  ],
+  "never": [
+   7689,
+   6976
+  ],
+  "why": "With a two-hander in his hands, a tank needs a one-handed weapon first."
+ },
+ {
+  "role": "tank",
+  "level": 30,
+  "worn": "16=6687,5=1488,7=6087,1=6686,8=271211,6=273023,10=6906,9=4438,3=6388",
+  "slot": 17,
+  "must": [
+   273055,
+   6694
+  ],
+  "why": "And a shield."
+ },
+ {
+  "role": "tank",
+  "level": 40,
+  "worn": "1=274291,2=274068,3=4123,15=12253,5=279881,9=6793,10=270075,6=284707,7=4741,8=9450,11=6757,12=285190,16=250607,17=6694,18=287072",
+  "slot": 17,
+  "must": [
+   7726
+  ],
+  "why": "Aegis of the Scarlet Commander, from Mograine: the shield of every tank until 45."
+ },
+ {
+  "role": "tank",
+  "level": 40,
+  "worn": "1=274291,2=274068,3=4123,15=12253,5=279881,9=6793,10=270075,6=284707,7=4741,8=9450,11=6757,12=285190,16=250607,17=6694,18=287072",
+  "slot": 5,
+  "must": [
+   10775
+  ],
+  "why": "Plate at last: Carapace of Tuten'kash."
+ },
+ {
+  "role": "tank",
+  "level": 40,
+  "worn": "1=274291,2=274068,3=4123,15=12253,5=279881,9=6793,10=270075,6=284707,7=4741,8=9450,11=6757,12=285190,16=250607,17=6694,18=287072",
+  "slot": 16,
+  "must": [
+   6829
+  ],
+  "never": [
+   10758,
+   6830
+  ],
+  "why": "Sword of Serenity, the other reward of the Scarlet Monastery. Not its axe."
+ }
+]

@@ -85,6 +85,11 @@ def build(sha):
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/warrior_bench.go',cwd=src)
     for old in (ref/'wear').glob('*.json'):old.unlink()
     env['WARRIOR_BENCH']=str(bench);phase('tools/warrior_wear.py')
+    # The same for the Rogue, who has only this bench: his usual cases are those of go('Reference') below.
+    bench=ref/'bin/rogue_bench.exe'
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/rogue_bench.go',cwd=src)
+    for old in (ref/'rogue').glob('*.json'):old.unlink()
+    env['ROGUE_BENCH']=str(bench);phase('tools/rogue_wear.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/area_bench.go',cwd=src,RS_TRIALS='1000')
     for key,n in [('',1000),('_raid',1000),('_eranikus',1000),('_c3',1000),('_sets',1000),('_multi',1000),('_planner',1000),('_loot',2000),('_captures',5000)]:
         print('WoWSims',key,n,flush=True)
@@ -118,13 +123,14 @@ def package():
     phase('tests/multi_check.py','--save')
     phase('tests/varied_check.py','--save')
     phase('tests/warrior_check.py','--strict')
+    phase('tests/rogue_check.py','--strict')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
     finish(local=True)
 
 def release(local=False):
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied','mage','mage_varied','mage_multi','mage_gear','warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')]):
+    for name in ('combat','pet','multi','varied','mage','mage_varied','mage_multi','mage_gear','warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear'):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         if not rows or any(row['Revision']!=pinned() for row in rows):
             raise ValueError('Different WoWSims revision in '+name+'_refs.json')
@@ -134,7 +140,7 @@ def release(local=False):
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
     jobs.append(('tests/biomes.py','1000','--save'))
-    jobs.append(('tests/warrior_check.py','--strict'))
+    jobs.extend(('tests/'+name+'_check.py','--strict') for name in ('warrior','rogue'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

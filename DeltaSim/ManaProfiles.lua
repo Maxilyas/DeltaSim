@@ -146,7 +146,7 @@ function M.partialEnchant(e)
  return enchantWarning(e) and not known(I.enchants[e.id]) and not DeltaSimEffectInfo.enchOut[e.id]
 end
 function M.build(b,settings)
- local p=aggregate(b)
+ local p=aggregate(b,settings,not points())
  if points() then return p end
  -- What only the other roles of a Paladin look at stays out of his fights.
  if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] then p.stats[word]=nil end end end
@@ -223,7 +223,8 @@ function M.build(b,settings)
     p.potion=a;p.potionID=id
     if not D.potions[id] and not a.damage and id~=250951 and not next(a.stats) then warn(T("warn.potion",a.name)) end
    elseif id==12450 then p.juju=true
-   elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then p.bomb=a
+   elseif a.kind==5 and a.damage and ((id~=13180 and id~=22151) or p.target.mob==8) then
+    if a.stun and p.target.level>=63 then warn(T("warn.stun",a.name)) else p.bomb=a end
    elseif a.kind~=6 and a.kind~=12 and not M.brew(id,a) then give(a.stats) end
    if a.mobs then add(a.mobs[p.target.mob]) end
    for _,z in ipairs(a.zone or {}) do for _,zone in ipairs(z.zoneIds) do if zone==p.target.zone then add(z.stats) end end end

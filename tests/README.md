@@ -24,6 +24,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `window` | Toutes les vues, toutes les commandes, et une seule source de hasard quoi que fasse le joueur : chaque nombre est refait par le moteur seul |
 | `display` | Les connexions : première installation, sauvegardes des versions 0.18.2, 0.23.1 et 0.26.1, deux personnages, réglages, contrat du verdict |
 | `essential`, `goals`, `fight`, `workshop` | Les pages Équipement, Objectifs, Combat et Atelier contre leurs nombres |
+| `clicks` | Un joueur qui clique n’importe où, dans un jeu qui oublie, répond tard ou pas du tout : les neuf classes, aucune page perdue, aucune erreur |
 | `dock`, `ingame` | L’accrochage à la fenêtre du personnage, puis les infobulles, les signes sur les sacs et l’objectif suivi |
 | `ui --audit` | Les scénarios Lua de `tests/`, puis chaque objet, enchantement, consommable et talent passé au moteur |
 | `english`, `names` | Aucun mot français en anglais, aucun texte hors de sa boîte. Les noms demandés au client |
@@ -34,12 +35,12 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `leveling`, `reminders` | La carte de niveau, l’entrée d’un donjon, les compétences d’armes, la voie des talents, les pièces à porter |
 | `quests`, `rolls` | Les récompenses de quête et les jets de butin |
 | `classes` | Les rôles sans combat, à cinq niveaux : aucun DPS, aucun mot d’une autre classe |
-| `experts` | Les conseils jugés par un joueur de la classe (`tests/experts/`) |
+| `experts` | Les conseils attendus pour chaque classe (`tests/experts/`) |
 | **Les calculs** | |
 | `engine --class ROGUE`, puis les quatre autres | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
-| `mage`, `warrior`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement |
+| `mage`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
 | `docs` | Les documents : liens, images, fichiers et commandes nommés, version |
@@ -59,6 +60,7 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 | `varied_check.py` | Les mêmes cas, durée tirée à ± 5 s |
 | `pets.py` | Les dix-neuf familles de familiers |
 | `warrior_check.py --strict` | Habitudes, races, talents et chaque pièce du Guerrier |
+| `rogue_check.py --strict` | Chaque pièce, enchantement, huile et ensemble du Voleur, un par un, pour trois façons de jouer. `--only=hemo --id=17075,s184,e803,o3824` en choisit |
 | `biomes.py 1000` | Trente combats dans et hors d’un lieu |
 | `planner_reference.py`, `loot_reference.py`, `set_reference.py`, `capture_reference.py`, `c3_reference.py` | Une pièce, un effet ou un ensemble à la fois, pour le Voleur |
 
@@ -82,7 +84,7 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 3. **Corriger** dans `DeltaSim/*.lua`, avec en commentaire le fichier qui justifie la règle.
 4. **Vérifier** les suites, puis les comparaisons avec `--save`. Un changement voulu du modèle refait les empreintes : `python tests/engine.py --class ROGUE --save`.
 
-`python tests/engine.py --plain` compare le moteur à sa version simple, combat par combat, et `python tests/display.py --make-save` refait les vieilles sauvegardes. Les deux lisent d’anciennes révisions dans Git, dont certaines ne sont pas dans l’historique publié.
+`python tests/engine.py --class PALADIN --since <commit>` dit quels combats une règle corrigée a changés depuis cette révision, et quel effet corrigé chacun porte. `python tests/display.py --make-save` refait les vieilles sauvegardes : il lit d’anciennes révisions dans Git, dont certaines ne sont pas dans l’historique publié.
 
 ## La référence
 
@@ -103,6 +105,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py` | Les lieux et les noms, les bonus de lieu, la phase en cours |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
+| `tools/warrior_wear.py`, `tools/rogue_wear.py` | Les pièces du Guerrier et du Voleur jouées une par une dans la référence |
 
 `Data.lua` et `Items.lua` viennent d’un premier outil qui n’est pas dans le dépôt : ils se corrigent à la main. Les effets écrits depuis sont dans `tools/effect_rules.py`. Un poids ou une phase que ces outils ne reconnaissent pas arrête la génération.
 

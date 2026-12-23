@@ -13,17 +13,6 @@ local COST={[23894]=30,[21553]=30,[1680]=25,[11567]=15,[20569]=20,[20662]=15,[11
  [11597]=15,[11551]=10,[12328]=10,[12723]=30}
 -- What a Gnome's Eureka! makes cheaper and stronger (its class mask, spells_auto_gen.go).
 local BRIGHT={[23894]=true,[21553]=true,[1680]=true,[11567]=true,[20569]=true,[20662]=true,[11585]=true,[11605]=true,[7373]=true}
--- Weapons whose wound is deeper once the target is under a quarter of its health (items_weapons.go, fatalWound).
-local FATAL={[10373]=1.5,[18206]=1.5,[18107]=2,[16549]=1.5,[1300185]=1.75,[1305394]=1.75}
--- The only wounds that count as a shot, which nobody dodges, not as a strike: Jom-jom's Gabbar and Thornspike.
-local RANGED={[1295736]=true,[1293183]=true}
--- The bleeds of pieces that the target's armor lessens, whole or for a tenth (attributes.go). The others ignore it.
-local MEETS={[17407]=1,[1306816]=1,[1309967]=1,[16406]=.1,[1299739]=.1}
--- The two oils that strike: base points of their spell and what each level adds to it up to its last one, counted from
--- zero (effect.go, levelGain). `power`: the share of the spell power. Extras.lua counts fewer levels for the Rogue.
-local OILS={[3824]={spell=350026,label="Shadow Oil",school="Shadow",chance=.15,icd=10,min=48+.9*17,max=56+.9*17,power=.56},
- [3829]={spell=350025,label="Frost Oil",school="Frost",chance=.10,min=31+.7*12,max=35+.7*12,power=.269}}
-for _,o in pairs(OILS) do o.kind,o.magic,o.canCrit="damage",true,true end
 -- What the reference does by itself (the switches of its lists): Overpower, Rend and Hamstring, stances changed as
 -- needed, Recklessness kept for harder fights. Sunder Armor (options.sunder) is put up until five are there; "keep"
 -- renews it, "none" leaves it to others.
@@ -138,23 +127,10 @@ function E.Prepare(p)
  c.angry=t"angerManagement">0
  E.resolveItems(p,c)
  -- The bleed of a weapon has the weapon's name: Rend is one of his techniques.
- -- What an aura of the weapon does is no weapon effect: it only hears the blows that deal damage.
- for _,pr in ipairs(c.procs) do
-  if pr.label=="Rend" then pr.label=pr.source end
-  if pr.def.aura then pr.hand=nil end
- end
- -- An oil is one effect for both hands: one internal cooldown.
- for id,def in pairs(OILS) do
-  local mh,oh=p.stones and p.stones[16]==id,c.dw and p.stones and p.stones[17]==id
-  if mh or oh then
-   c.procs[#c.procs+1]={def=def,source=def.label,label=def.label,hand="oil",mhWhite=mh,mhSpecial=mh,ohWhite=oh,ohSpecial=oh,
-    mhChance=def.chance,ohChance=def.chance,icd=def.icd or 0,key=tostring(def.spell),id=tostring(def.spell),index=#c.procs+1}
-  end
- end
+ for _,pr in ipairs(c.procs) do if pr.label=="Rend" then pr.label=pr.source end end
  E.listeners(c)
  for _,m in ipairs(c.mods) do D.setBonus(c,m) end
  E.prepareExtras(c,p)
- c.oil,c.extra={},c.grave or c.flame
  c.duration,c.durationVariation=p.duration or 180,p.durationVariation or 0
  return c
 end
@@ -321,6 +297,15 @@ function E.NewFight(c)
    return u>=top and "crits" or "hits"
   end
  end
+ -- Damage multiplier of the target's armor (spell_resistances.go). In each category only the strongest debuff
+ -- counts (debuffs_auto_gen.go); item debuffs of no category add.
+ local function setArmor()
+  local major=max(c.majorArmor,450*sunders)
+  local a=max(0,c.targetArmor-c.armorReduction-max(c.minorArmor,rare.minor)-max(major,rare.major)-rare.item)
+  rare.bare=a -- before his own penetration
+  a=max(0,a*(1-c.armorIgnore)-c.armorPen-rare.pen)
+  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+E.mech.armorConstant)),huge
+ end
  -- A harmful spell: a miss chance, then a separate crit chance of what lands. One draw, as above.
  local function spellTable()
   spellStats=stats
@@ -328,12 +313,17 @@ function E.NewFight(c)
   spellCrit=c.spellCrit+rare.spellCrit/100
   spellTop=1-(1-spellMiss)*spellCrit
  end
- local function spell(r,base,u,always,noCrit)
+ -- physical: a spell of the melee school, which rolls the same way and meets the armor instead.
+ local function spell(r,base,u,always,noCrit,physical)
   if spellStats~=stats then spellTable() end
   if not always and u<spellMiss then r.miss=r.miss+1;return false end
+  if physical then
+   if armorUntil<0 then setArmor() end
+   base=base*armor*might
+  else base=base*magicTaken end
   if not noCrit and u>=(always and 1-spellCrit or spellTop) then
-   r.crits=r.crits+1;r.dmg=r.dmg+base*magicTaken*1.5
-  else r.hits=r.hits+1;r.dmg=r.dmg+base*magicTaken end
+   r.crits=r.crits+1;r.dmg=r.dmg+base*1.5
+  else r.hits=r.hits+1;r.dmg=r.dmg+base end
   return true
  end
  -- Costs and damage of the moment, once Death Wish or Eureka! begins or ends.
@@ -342,14 +332,6 @@ function E.NewFight(c)
   local bright=brightUntil>t
   force=might*(bright and 1.1 or 1)
   if c.race=="Gnome" then for id,n in pairs(c.price) do cost[id]=n*(bright and BRIGHT[id] and .9 or 1) end end
- end
- -- Damage multiplier of the target's armor (spell_resistances.go). In each category only the strongest debuff
- -- counts (debuffs_auto_gen.go); item debuffs of no category add.
- local function setArmor()
-  local major=max(c.majorArmor,450*sunders)
-  local a=max(0,c.targetArmor-c.armorReduction-max(c.minorArmor,rare.minor)-max(major,rare.major)-rare.item)
-  a=max(0,a*(1-c.armorIgnore)-c.armorPen-rare.pen)
-  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+E.mech.armorConstant)),huge
  end
  local function sundered(n,stays)
   rare.sundersBefore,sunders,rare.sunderAt=sunders,min(5,n),t
@@ -407,7 +389,8 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  local woundLog,rendLog=record("Deep Wounds"),record("Rend")
  local wounds={} -- the bleeds of the other targets
- local wound
+ local wound,hits
+ local ticks=c.hears.ticks -- who hears the ticks of Rend and of a weapon's wound. Deep Wounds has no proc mask
  do
  local function woundTick(ev)
   local w=ev.data
@@ -456,13 +439,13 @@ function E.NewFight(c)
   opUntil=snap(t+5)
  end
  -- Every item effect that listens to this hit (Engine.lua sorts them by kind of hit). `from` is the proc whose
- -- swing this is, which never hears its own swing (extra_attack.go). `own`: only the weapon's own effects when true,
- -- everything but them when false. `white`: a swing of the main hand, from which a wound can open another one.
- local function hits(main,list,from,own,white)
+ -- swing this is, which never hears its own swing (extra_attack.go). `white`: a swing of the main hand, from which a
+ -- wound can open another one. `foe`: everything but what the weapon carries.
+ hits=function(main,list,from,white,foe)
   for i=1,#list do
    local l=list[i]
    local pr=l.pr
-   if pr~=from and (own==nil or own==(pr.hand~=nil)) then
+   if pr~=from and not (foe and pr.hand) then
     -- Read the roll before the internal cooldown: hit k has the same luck in both profiles.
     local name=l.stream
     local s=R[name]*MUL%MOD;R[name]=s
@@ -487,12 +470,13 @@ function E.NewFight(c)
    -- A cone: every other target rolls its own hit and crit, on a second stream.
    for j=1,targets(t) do
     if j>1 then u=roll("chili adds") end
-    spell(r,65,u)
+    spell(r,65+c.sp+rare.sp+X.fire,u)
    end
   end
  -- kind: 1 a swing, 2 Heroic Strike or Cleave (4 on a second target, 7 when the first one was missed), 3 another
  -- technique, 5 Windfury, 6 the strike of Sweeping Strikes, which never starts Flurry, 8 Whirlwind.
- -- quiet: "weapon" for a technique without damage of its own, "all" for the attack that Execute makes first.
+ -- quiet, for a technique without damage of its own, whose list says who hears it (Engine.lua, listeners): "dot" when it
+ -- leaves a bleed, "bare" otherwise, "all" for the attack that Execute makes first.
  landed=function(main,kind,crit,list,from,foe,quiet)
   if watch and not quiet then X.landed(kind~=1) end
   if crit then
@@ -520,9 +504,9 @@ function E.NewFight(c)
     if kind==8 then rare.grantAt=t end
    end
   end
-  if list[1] and quiet~="all" then hits(main,list,from,quiet=="weapon" or nil,main and kind==1) end
+  if list[1] and quiet~="all" then hits(main,list,from,main and kind==1) end
   if holyGloves and not quiet then X.gloves() end
-  if extraHits and not quiet then X.hits(main,kind~=1) end
+  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,quiet) end
   if chili and not quiet then
    local s=R.chili*MUL%MOD;R.chili=s
    if s/MOD<.05 and t>=rare.chiliReady then breath(s/MOD/.05) end
@@ -545,7 +529,7 @@ function E.NewFight(c)
   if sweeps>0 and sweepUntil>t and targets(t)>1 then
    sweeps=sweeps-1
    sweepLog.hits=sweepLog.hits+1;sweepLog.dmg=sweepLog.dmg+dmg*might/c.twoHand
-   if hears.mhSpecial[1] then hits(true,hears.mhSpecial,nil,false) end
+   if hears.mhSpecial[1] then hits(true,hears.mhSpecial,nil,false,true) end
   end
  end
  -- One kind of white attack: a hand's swing, or the extra main-hand attack an effect grants. It returns the function
@@ -677,20 +661,20 @@ function E.NewFight(c)
   local direct=def.min and def.max and def.max>0
   local low,span=def.min or 0,(def.max or 0)-(def.min or 0)
   local family=def.family and def.family==c.family and def.multiplier
-  local fatal=FATAL[def.spell]
+  local fatal=E.wounds.fatal[def.spell]
   local physical=def.school=="Physical"
   local damageRoll,tickRoll=pr.id.." damage",pr.id.." tick"
   local always,canCrit,torture,power=def.alwaysHits,def.canCrit,def.torture,def.power
-  local shot=RANGED[def.spell]
+  local shot=E.wounds.thrown[def.spell]
   local strike=pr.hand and physical and not shot
-  local bonus=strike and c.mhCritBonus or -c.cruelty
+  local bonus=strike and c.mhCritBonus or -c.cruelty-c.stoneCrit
   local outcome=not def.magic and special(mhT,bonus,canCrit,always or shot,always and 100)
   local wears=def.wears and wearing(pr.key,def.wears)
   local other=magicTaken*c.twoHand
   local dot=def.dot
   local d=dot and (dots[pr.key] or {untilT=0})
   if d then dots[pr.key]=d end
-  local steady,share=E.noTickCrit[def.spell],MEETS[def.spell]
+  local steady,share=E.wounds.steady[def.spell],E.wounds.meets[def.spell]
   local function tick(ev)
    local dmg=dot.tick*(def.magic and magicTaken or physical and might or 1)
    if not steady then
@@ -705,6 +689,7 @@ function E.NewFight(c)
    end
    r.ticks=r.ticks+1
    r.dmg=r.dmg+dmg
+   if strike and ticks[1] then hits(true,ticks) end
    ev.t=snap(t+dot.period)
    if ev.t>d.untilT+1e-9 then ev.t=huge;d.ev=nil end
   end
@@ -720,7 +705,7 @@ function E.NewFight(c)
      result=outcome(u)
      if physical then
       if armorUntil<0 then setArmor() end
-      dmg=((dmg+phys)*(fatal and t>=duration*.75 and might*fatal or might)+thorn)*armor
+      dmg=(dmg*(fatal and t>=duration*.75 and might*fatal or might)+thorn)*armor
      else dmg=dmg*other end
      if result=="crits" then dmg=dmg*2 end
     else
@@ -751,7 +736,7 @@ function E.NewFight(c)
     d.untilT=snap(t+dot.dur)
     if d.ev then d.ev.t=snap(t+dot.period);eventsMoved=true else d.ev=schedule(t+dot.period,tick) end
    end
-   if strike and white then hits(true,hears.mhSpecial,nil,true) end
+   if strike and white then hits(true,hears.mhOwn) end
   end
  end
  -- Rumination: the strike with the hand's weapon, on the special table (items_weapons.go).
@@ -791,11 +776,17 @@ function E.NewFight(c)
    local key,st,dur,most=pr.key,def.versusDemon and c.mob==2 and {ap=120} or def.stats,def.dur,def.stacks
    -- 10 ms after the hit: the Windfury strike of the same instant is without it.
    local function begins() buff(key,st,dur,most);r.casts=r.casts+1 end
-   return function() later(begins) end
+   return def.now and begins or function() later(begins) end
   elseif kind=="rage" then return function() gain(def.amount);r.casts=r.casts+1 end
   elseif kind=="armor" then
    local wears=wearing(pr.key,def)
-   return function() wears();r.casts=r.casts+1 end
+   local strike=pr.hand and E.wounds.strikes[def.spell] and special(mhT,c.mhCritBonus,false)
+   return function(u,_,white)
+    local result=strike and strike(u)
+    if result=="miss" or result=="dodge" then r[result]=r[result]+1;return end
+    wears();r.casts=r.casts+1
+    if strike and white then hits(true,hears.mhOwn) end
+   end
   elseif kind=="taken" then
    -- Each stack adds to the physical damage that the target takes, until they fall together.
    local d={stacks=0};wounded[#wounded+1]=d
@@ -803,7 +794,11 @@ function E.NewFight(c)
     if t+1e-9<d.untilT then ev.t=d.untilT;return end
     thorn=thorn-d.stacks*def.amount;d.stacks=0;d.ev=nil;ev.t=huge
    end
-   return function()
+   local strike=pr.hand and E.wounds.strikes[def.spell] and special(mhT,c.mhCritBonus,false)
+   return function(u,_,white)
+    local result=strike and strike(u)
+    if result=="miss" or result=="dodge" then r[result]=r[result]+1;return end
+    if strike and white then hits(true,hears.mhOwn) end
     if d.stacks<def.stacks then d.stacks=d.stacks+1;thorn=thorn+def.amount end
     d.untilT=snap(t+def.dur)
     if not d.ev then d.ev=schedule(d.untilT,heals) end
@@ -1041,7 +1036,7 @@ function E.NewFight(c)
    if result~="hits" then gain(cost[11574]*.8);return end
    rendLog.hits=rendLog.hits-1 -- its ticks are what counts
    rendUntil,rendNext,slowMoved=snap(t+21),snap(t+3),true
-   landed(true,3,false,hears.mhSpecial,nil,nil,"weapon")
+   landed(true,3,false,hears.bled,nil,nil,"dot")
   end)
   local r,hit=technique("Sunder Armor","Sunder Armor",mhT,c.mhCritBonus,false,nil,c.surer)
   spellbook(11597,nil,1.5,nil,function()
@@ -1049,7 +1044,7 @@ function E.NewFight(c)
    local result=hit()
    if result~="hits" then gain(cost[11597]*.8);return end
    if not c.exposed then sundered(sunders+1,c.sunder) end
-   landed(true,3,false,hears.mhSpecial,nil,nil,"weapon")
+   landed(true,3,false,hears.bared,nil,nil,"bare")
   end)
  end
  -- What the Warrior does to himself.
@@ -1147,6 +1142,8 @@ function E.NewFight(c)
   local def=u.def
   local at=u.ready
   if def.category and def.category~=0 then at=max(at,shared[def.category] or 0) end
+  -- The Gnomish Battle Chicken fights the end of the fight (his lists, Can use CD multiple times).
+  if u.id==10725 then return worthIt(at,def.cd,def.dur) end
   -- Blackhand's Breadth waits for the end when the fight does not leave room for a second use.
   if u.id==13965 then
    if reckless then return beside(at,320,35) end
@@ -1350,6 +1347,7 @@ function E.NewFight(c)
    local dmg=(21+.02*power())*c.rendMult*might
    if roll("rend tick")<meleeCrit(mhT,c.mhCritBonus) then dmg=dmg*impale end
    rendLog.ticks=rendLog.ticks+1;rendLog.dmg=rendLog.dmg+dmg
+   if ticks[1] then hits(true,ticks) end
    rendNext=t+3<=rendUntil+1e-9 and snap(t+3) or huge
   elseif kind==6 then
    bloodLeft=bloodLeft-1
@@ -1533,9 +1531,12 @@ function E.NewFight(c)
   roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=function() end,record=record,
   now=function() return t end,left=function() return duration-t end,
   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
-  special=function(...) return special(mhT,...) end,
+  critical=function(u) if spellStats~=stats then spellTable() end return u<spellCrit end,
+  special=function(...) return special(c.itemTable,...) end,
   flat=function(n) phys=phys+n end,
   pierce=function(n) rare.pen=rare.pen+n;armorUntil=-1 end,
+  bare=function() if armorUntil<0 then setArmor() end return rare.bare end,
+  move=function(ev,at) ev.t=snap(at);eventsMoved=true end,
   power=function(n) rare.sp=rare.sp+(n or 0);return rare.sp end,
   totem=function() end,juju=function(at) jujuUntil=at end,
   -- Throwing an explosive takes a moment and loses the attack kept for the next swing.

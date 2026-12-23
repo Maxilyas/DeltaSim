@@ -25,7 +25,7 @@ for id,tip in pairs(info.tips) do
  if id==10725 then assert(a["Gnomish Battle Chicken"].dps>0 and a["Battle Squawk"].casts>0) end
  n=n+1
 end
-assert(n==79 and manual==10,n)
+assert(n==81 and manual==10,n)
 local guardians=0
 for id,seconds in pairs(info.observed) do
  local b=M.preset(3,true)
@@ -72,9 +72,9 @@ assert(byHand.mh.key~=byHand.oh.key and not byHand.mh.ohWhite and not byHand.oh.
 assert(byHand.mh.mhChance~=byHand.oh.ohChance)
 assert(not run(b,7)["Grand Crusader"])
 b.ench[17]=nil
+-- A poison is no spell that he casts: these two enchants never answer him (tests/rogue_wear_refs.json).
 b.ench[16]=7942
-assert(run(b,7)["Grand Sorcerer"].casts>0)
+assert(not run(b,7)["Grand Sorcerer"])
 b.ench[16]=7210
-assert(not run(b,2).Dismantle)
-assert(run(b,7).Dismantle.dps>0)
+assert(not run(b,2).Dismantle and not run(b,7).Dismantle)
 echo(n,"additional items, manual rates, guardians, offhand accuracy and 3 enchantments OK")

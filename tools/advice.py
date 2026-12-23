@@ -5,7 +5,9 @@ class and wants to judge the advice.
     python tools/advice.py WARRIOR arms 30
     python tools/advice.py PALADIN - 39 --worn 16=13042,1=3836      an outfit of your own ("-": the usual role)
     python tools/advice.py HUNTER - 25 --faction Horde --slot 18,16 --all    these places, and the whole workshop list
-    options: --luck N (another plausible outfit), --most N (lines for each place), --lang en"""
+    python tools/advice.py HUNTER sv_melee 45     a class without roles: the build that its talents go to
+    options: --talents CODE (those already learned, a code of WoWSims), --luck N (another plausible outfit), --most N (lines
+    for each place), --lang en"""
 import argparse,os,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -22,14 +24,25 @@ mockBags[0]={}
 -- Every weapon and every armor of the class is learned: the advice is judged on the pieces.
 C_PlayerInfo={CanUseItem=function() return true end}
 C_SkillInfo={GetSkillLineInfoByID=function(id) local n=5*UnitLevel("player");return {name="line "..id,rank=n,maxRank=n,modifier=0} end}
+-- Two weapons at once: the trainers teach it to a Rogue at level 10, to a Warrior and a Hunter at level 20.
+function CanDualWield() local _,token=UnitClass("player");return UnitLevel("player")>=(({ROGUE=10,WARRIOR=20,HUNTER=20})[token] or 99) end
 DeltaSimDB={duration=60,durationVariation=0,iterations=200,lootAuto=false,language=lang}
+if learned~="" then
+ local C=DeltaSimCharacter
+ local read=C.Read
+ function C.Read(settings) local p=read(settings);p.talents=C.ParseTalentString(learned);p.sources.talents="code";return p end
+end
 mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
 G,W,F,I=S.goals,S.path,S.facts,S.insights
 SlashCmdList.DELTASIM("");mockDrain(60000)
 if wantRole then
- assert(S.roles.list and S.roles.find(wantRole),"roles of this class: "..(function() local t={};for _,r in ipairs(S.roles.list or {}) do t[#t+1]=r.key end;return table.concat(t," ") end)())
- S.roles.choose(wantRole)
+ local names,way={},nil
+ -- A Hunter has no roles: the destination of his talents says how he plays.
+ for _,r in ipairs(S.roles.list or {}) do names[#names+1]=r.key end
+ for _,b in ipairs(S.roles.list and {} or S.companion.builds()) do local style=b.options and b.options.style;names[#names+1]=style;if style==wantRole then way=b end end
+ assert(way or S.roles.list and S.roles.find(wantRole),"ways to play this class: "..table.concat(names," "))
+ if way then S.companion.choose(way) else S.roles.choose(wantRole) end
 end
 level=S.live.level
 -- A plausible outfit: for each place, a middling piece of the last ten levels that quests, dungeons or craftsmen give.
@@ -45,7 +58,7 @@ else
    end
   end
   table.sort(list,function(x,y) if x.v~=y.v then return x.v>y.v end return x.id<y.id end)
-  local pick=list[math.max(1,math.min(#list,math.ceil(#list*(.2+.3*((n*7+luck*5)%10)/10))))]
+  local pick=list[math.max(1,math.min(#list,math.ceil(#list*(.2+.3*((n*7+5+(luck-1)*3)%10)/10))))]
   if pick then worn39[slot]=pick.id;taken[pick.id]=true end
  end
 end
@@ -55,7 +68,8 @@ assert(not S.lastDrawError,S.lastDrawError)
 -- What the page of a slot offers, the best first: what can be worn today, then what waits for a level.
 function offered(slot)
  local list={}
- for _,one in ipairs(G.list(slot)) do list[#list+1]=one end
+ -- The greens of the auction house stand apart: a suffix, not a piece that somebody can name.
+ for _,one in ipairs(G.list(slot)) do if not one.row.item.suffix or withGreens then list[#list+1]=one end end
  table.sort(list,function(x,y) local p,q=x.value,y.value;if (p.later or false)~=(q.later or false) then return not p.later end return p.gap>q.gap end)
  return list
 end
@@ -72,7 +86,7 @@ local function stats(id)
  if i.effects then t[#t+1]="(effet)" end
  return table.concat(t,", ")
 end
-say("%s %s, niveau %d, %s",S.class.key,S.roles.now and S.roles.now.key or "",level,wantFaction)
+say("%s %s, niveau %d, %s",S.class.key,S.roles.now and S.roles.now.key or wantRole or "",level,wantFaction)
 do
  local w=W.weights();local t={}
  for k,v in pairs(w) do if v>0 then t[#t+1]={k,v} end end
@@ -91,6 +105,7 @@ for _,slot in ipairs(M.slots) do
    if j>most then say("   … %d autres",#list-most);break end
    local facts={}
    for _,fact in ipairs(one.value.facts.list) do if fact.delta then facts[#facts+1]=(fact.neutral and "(" or "")..plain(F.text(fact))..(fact.neutral and ")" or "") end end
+   if one.value.facts.mate then facts[#facts+1]="avec "..db.items[one.value.facts.mate.id].name.." en main gauche" end
    say("   %s%5.1f  %-34s [%d] niv. %s  %s : %s",one.value.later and "PLUS TARD " or "",one.value.gap,one.row.item.info.name,one.row.item.id,tostring(one.value.reach),G.name(one.place),table.concat(facts,", "))
   end
   if wholeList then
@@ -105,12 +120,12 @@ for _,slot in ipairs(M.slots) do
 end
 return table.concat(out,"\n")
 '''
-def session(token,role=None,level=30,faction='Alliance',worn='',luck=1,lang='fr'):
+def session(token,role=None,level=30,faction='Alliance',worn='',luck=1,lang='fr',talents=''):
     """A character of this class with this outfit ("16=13042,1=3836"), or a plausible one, and its goals already found."""
     import display
     vm=display.session(token,first=True,level=level)
     g=vm.globals()
-    g.wantRole,g.wantFaction,g.wornText,g.luck,g.lang=role,faction,worn,luck,lang
+    g.wantRole,g.wantFaction,g.wornText,g.luck,g.lang,g.learned=role,faction,worn,luck,lang,talents
     vm.execute(SETUP,name='advice')
     return vm
 def main():
@@ -119,9 +134,9 @@ def main():
     ap.add_argument('token');ap.add_argument('role');ap.add_argument('level',type=int)
     ap.add_argument('--faction',default='Alliance');ap.add_argument('--worn',default='');ap.add_argument('--slot',default='')
     ap.add_argument('--luck',type=int,default=1);ap.add_argument('--most',type=int,default=8);ap.add_argument('--all',action='store_true')
-    ap.add_argument('--lang',default='fr')
+    ap.add_argument('--lang',default='fr');ap.add_argument('--talents',default='')
     a=ap.parse_args()
-    vm=session(a.token.upper(),None if a.role=='-' else a.role,a.level,a.faction,a.worn,a.luck,a.lang)
+    vm=session(a.token.upper(),None if a.role=='-' else a.role,a.level,a.faction,a.worn,a.luck,a.lang,a.talents)
     g=vm.globals();g.most,g.wholeList,g.slotText=a.most,a.all,a.slot
     print(vm.execute(REPORT,name='report'))
 if __name__=='__main__':main()

@@ -66,22 +66,22 @@ function DeltaSimAPL(c,cast,sequence,price,cooldowns)
   local v15 = (left <= 6) -- Fight About to End
   local v16 = (k33 and (not (t < exposeUntil) or (exposeUntil-t <= 16))) -- Expose - Low Duration
   local v18 = (k33 and v16) -- Expose - Prevent Other Finishers
-  local v19 = (not c1259812 or (t < eurekaUntil) or not (c1259812 and (t >= eurekaReady)) or (c1259812 and (t >= eurekaReady) and (arReady-t <= 120))) -- Gnome Eureka - Active or Not Ready
-  local v20 = (c1259812 and (t >= eurekaReady) and (not c13750 or (t < arUntil) or (arReady-t > 120) or (left < arReady-t))) -- Gnome Eureka - Should Cast
+  local v19 = (not c1259812 or (t < eurekaUntil) or not (c1259812 and (eurekaReady-t <= .4)) or (c1259812 and (eurekaReady-t <= .4) and (arReady-t <= 120))) -- Gnome Eureka - Active or Not Ready
+  local v20 = (c1259812 and (eurekaReady-t <= .4) and (not c13750 or (t < arUntil) or (arReady-t > 120) or (left < arReady-t))) -- Gnome Eureka - Should Cast
   if k1 and ((cp == 5) and v16) and c11198() then return true end
   if c11269 and ((k2 and (t == 0)) or (k3 and (not k4 or (garroteUntil-t > 7)))) and v9 and c11269() then return true end
   if k5 and v9 and not (t < garroteUntil) and c11290() then return true end
-  if c1857 and ((k6 and not (t < garroteUntil) and (en >= price(11290)) and v9 and (t >= 1)) or (k3 and (ghostReady <= t or garroteUntil-t >= ghostReady-t) and (en >= price(11269)) and (cp <= 3) and (t >= 1)) or (k4 and not (t < garroteUntil) and not (c14278 and (t >= ghostReady)) and not (t < ghostUntil))) and c1857() then return true end
-  if c14185 and (not k4 or not (c14278 and (t >= ghostReady))) and (not k7 or not (c14183 and (t >= premedReady))) and (not k8 or not (c14177 and (t >= cbReady))) and (not k9 or not (k10 and (t >= bfReady))) and (en <= 75) and not (c1329549 and (t >= shankReady)) and (not k11 or (t < ruptureUntil)) and c14185() then return true end
+  if c1857 and ((k6 and not (t < garroteUntil) and (en >= price(11290)) and v9 and (t >= 1)) or (k3 and (ghostReady <= t or garroteUntil-t >= ghostReady-t) and (en >= price(11269)) and (cp <= 3) and (t >= 1)) or (k4 and not (t < garroteUntil) and not (c14278 and (ghostReady-t <= .4)) and not (t < ghostUntil))) and c1857() then return true end
+  if c14185 and (not k4 or not (c14278 and (ghostReady-t <= .4))) and (not k7 or not (c14183 and (premedReady-t <= .4))) and (not k8 or not (c14177 and (cbReady-t <= .4))) and (not k9 or not (k10 and (bfReady-t <= .4))) and (en <= 75) and not (c1329549 and (shankReady-t <= .4)) and (not k11 or (t < ruptureUntil)) and c14185() then return true end
   if c20572 and (not k10 or (t < bfUntil)) and c20572() then return true end
-  if k12 and (t >= bfReady) and sequence(20572,13877) then return true end
+  if k12 and (bfReady-t <= .4) and sequence(20572,13877) then return true end
   if ((t < sndUntil) or (t < markUntil)) and cooldowns() then return true end
   if v20 and not (en >= 90) then return false end
   if c1329549 and ((k13 and (cp <= 3) and (en <= 80)) or (not k13 and (en <= 80))) and c1329549() then return true end
   if k14 and (en <= 50) and (t < sndUntil) and c13750() then return true end
-  if k15 and (t >= arReady) and (t >= bloodFuryReady) and (t >= eluneReady) and (t < sndUntil) and sequence(20572,13750) then return true end
+  if k15 and (arReady-t <= .4) and (bloodFuryReady-t <= .4) and (eluneReady-t <= .4) and (t < sndUntil) and sequence(20572,13750) then return true end
   if k16 and (t < sndUntil) and c13750() then return true end
-  if k17 and (t >= arReady) and (t >= eluneReady) and (t < sndUntil) and sequence(1259799,13750) then return true end
+  if k17 and (arReady-t <= .4) and (eluneReady-t <= .4) and (t < sndUntil) and sequence(1259799,13750) then return true end
   if c1259799 and (arReady-t >= 114.0) and c1259799() then return true end
   if c1259812 and v20 and c1259812() then return true end
   if cPotion and (not k10 or (t < bfUntil)) and cPotion() then return true end
@@ -105,9 +105,9 @@ function DeltaSimAPL(c,cast,sequence,price,cooldowns)
   local v10 = (k32 and (sndUntil-t <= 2)) -- SnD Fall Imminent
   local v16 = (k33 and (not (t < exposeUntil) or (exposeUntil-t <= 16))) -- Expose - Low Duration
   local v18 = (k33 and v16) -- Expose - Prevent Other Finishers
-  local v20 = (c1259812 and (t >= eurekaReady) and (not c13750 or (t < arUntil) or (arReady-t > 120) or (left < arReady-t))) -- Gnome Eureka - Should Cast
+  local v20 = (c1259812 and (eurekaReady-t <= .4) and (not c13750 or (t < arUntil) or (arReady-t > 120) or (left < arReady-t))) -- Gnome Eureka - Should Cast
   if c20572 and (not k10 or (t < bfUntil)) and c20572() then return true end
-  if ((t < sndUntil) or (t < markUntil)) and cooldowns() then return true end
+  if ((t < sndUntil) or (t < markUntil)) and cooldowns(true) then return true end
   if v20 and not (en >= 90) then return false end
   if c1259799 and (arReady-t >= 114.0) and c1259799() then return true end
   if c1259812 and v20 and c1259812() then return true end

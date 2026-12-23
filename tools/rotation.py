@@ -87,7 +87,8 @@ class Compiler:
             if k=='spellIsKnown':return Node(f'known[{id}]',True)
             if k=='spellCurrentCost':return Node(f'price({id})')
             if k=='spellFullCooldown':return Node({1259812:'120'}[id],True,'number')
-            if k=='spellIsReady':return join('and',[Node(f'known[{id}]',True),Node(f'(t >= {READY[id]}Ready)')])
+            # Ready means within the 0.4 s when a technique can be queued (apl_values_spell.go).
+            if k=='spellIsReady':return join('and',[Node(f'known[{id}]',True),Node(f'({READY[id]}Ready-t <= .4)')])
         return Node(dict(frontOfTarget='false',currentComboPoints='cp',currentEnergy='en',remainingTime='left',currentTime='t')[k],k=='frontOfTarget')
     def static(self,n):
         """A static expression written out in full, for a local of the prepared rotation."""
@@ -175,6 +176,9 @@ class Compiler:
         for ids,when,cmd in lines:
             fixed,parts=[],when.parts if when and when.kind=='and' else [when] if when else []
             if locked and ids and not (ids==[0] or len(ids)==1 and ids[0] in FREE):continue
+            # A trinket waits for the end of the global cooldown, only an explosive goes while it runs (major_cooldown.go,
+            # getFirstReadyMCD): the engine is told.
+            if locked and ids==[0]:cmd='cooldowns(true)'
             single=cmd=='%s()'
             if single:
                 name=self.caster(ids[0])

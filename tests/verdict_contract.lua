@@ -163,7 +163,7 @@ for _,x in ipairs(examples) do
      for _,list in ipairs({row.reasons,row.warnings}) do for _,text in ipairs(list) do assert(long:find(text,1,true),x.name.." "..text) end end
     end
    end
-   if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("Effets spéciaux, bonus d’ensemble et plafonds exclus",1,true),long) end
+   if x.env.method=="score" then assert(not long:find("±",1,true) and not long:find("combats",1,true) and long:find("ensembles compris. Effets spéciaux exclus.",1,true),long) end
   end
   for _,text in ipairs(v.reasons) do assert(long:find(text,1,true),x.name) end
   if plain then assert(not long:find("|T",1,true) and long:find("DeltaSim",1,true),long) end

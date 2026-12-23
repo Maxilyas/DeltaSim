@@ -4,9 +4,9 @@ Enchantement;8220;Enchant Chest - Absorption;Hors rotation;Absorption
 Enchantement;63;Enchant Chest - Lesser Absorption;Hors rotation;Absorption
 Enchantement;44;Enchant Chest - Minor Absorption;Hors rotation;Absorption
 Enchantement;7223;Enchant Chest - Retricutioner;Hors rotation;Riposte uniquement en cas de coup reçu
-Enchantement;7210;Enchant Weapon - Dismantle;Modélisé;Dégâts de Nature contre les mécaniques · déclenchement partiel
+Enchantement;7210;Enchant Weapon - Dismantle;Modélisé;Dégâts de Nature contre les mécaniques, par sort lancé, pas par poison
 Enchantement;7940;Enchant Weapon - Grand Crusader;Fréquence à renseigner;+120 Force pendant 20 s · fréquence à renseigner
-Enchantement;7942;Enchant Weapon - Grand Sorcerer;Modélisé;7 % sur poison · +70 puissance des sorts pendant 20 s
+Enchantement;7942;Enchant Weapon - Grand Sorcerer;Modélisé;7 % par sort, pas par poison · +70 puissance des sorts pendant 20 s
 Enchantement;8216;Enchant Weapon - Insight;Hors rotation;Bonus d’esprit
 Enchantement;8721;Enchant Weapon - Recovery;Hors rotation;Soin après esquive ou parade
 Enchantement;8217;Enchant Weapon - Revelation;Hors rotation;Aucune variante pour le Voleur
@@ -44,7 +44,7 @@ Objet;22856;Blood Guard's Leather Walkers;Hors rotation;Durée de Sprint
 Objet;22257;Bloodclot Band;Hors rotation;Protection ou soin
 Objet;9511;Bloodletter Scalpel;Fréquence à renseigner;77 dégâts
 Objet;275439;Blunderflame Bone Bow;Hors rotation;Attaques à distance uniquement
-Objet;280032;Bolt's Charged Eyeball;Modélisé;15 % par impact · 3 s · 75 % sur la cible · ×3 sur dinosaure
+Objet;280032;Bolt's Charged Eyeball;Modélisé;15 % par dégât, périodiques compris · 3 s · 75 % sur la cible · ×3 sur dinosaure
 Objet;13353;Book of the Dead;Modélisé;Gardien temporaire · 60 s (estimation)
 Objet;2825;Bow of Searing Arrows;Hors rotation;Attaques à distance uniquement
 Objet;12930;Briarwood Reed;Hors rotation;Déplacement ou exploration
@@ -58,7 +58,7 @@ Objet;11808;Circle of Flame;Hors rotation;Blessures ou mana du porteur, hors rot
 Objet;275647;Cleansed Ritual Kris;Hors rotation;Contrôle ou menace
 Objet;18308;Clever Hat;Hors rotation;Contrôle ou menace
 Objet;284040;Cliff Jumpers;Hors rotation;Déplacement ou exploration
-Objet;14134;Cloak of Fire;Modélisé;3 × 25 dégâts de feu
+Objet;14134;Cloak of Fire;Modélisé;3 × 25 dégâts de feu · tout près de toi, donc jamais de loin
 Objet;3475;Cloak of Flames;Hors rotation;Protection ou soin
 Objet;273084;Cloak of Hermitic Bliss;Hors rotation;Mobilité ou contrôle de la cible
 Objet;5079;Cold Basilisk Eye;Hors rotation;Contrôle ou menace
@@ -103,7 +103,7 @@ Objet;275630;Depleted Eye of Influence;Hors rotation;Réduit les dégâts de la 
 Objet;9465;Digmaster 5000;Hors rotation;Protection ou soin
 Objet;3456;Dog Whistle;Dégâts à mesurer;Invocation · dégâts totaux mesurés sur 180 s
 Objet;249473;Dormant Heart of the Mountain;Hors rotation;Soins, protection ou riposte sans coup reçu
-Objet;22268;Draconic Infused Emblem;Modélisé;8 % sur poison · +35 puissance des sorts, doublée contre les draconiens
+Objet;22268;Draconic Infused Emblem;Modélisé;8 % par sort hostile, pas par poison · +35 puissance des sorts, doublée contre les draconiens
 Objet;10847;Dragon's Call;Modélisé;Dragonnet · 15 s, recharge 45 s (estimation)
 Objet;19982;Duskbat Drape;Hors rotation;Déplacement ou exploration
 Objet;2099;Dwarven Hand Cannon;Hors rotation;Attaques à distance uniquement
@@ -293,7 +293,7 @@ Objet;285277;Satchel of Iron Bombs;Hors rotation;Tir à distance hors rotation d
 Objet;284231;Sayaad Charm;Hors rotation;Mobilité ou contrôle de la cible
 Objet;280074;Scalding Flamehoof;Hors rotation;Protection ou soin
 Objet;21625;Scarab Brooch;Hors rotation;Soins, protection ou riposte sans coup reçu
-Objet;269741;Scented Runewood Brooch;Modélisé;105 dégâts · 1.6 déclenchements/min
+Objet;269741;Scented Runewood Brooch;Modélisé;105 dégâts · 1.6 déclenchements/min · contre les Furbolgs
 Objet;1265;Scorpion Sting;Modélisé;13 dégâts toutes les 5 s pendant 25 s · 0.95 déclenchements/min
 Objet;12344;Seal of Ascension;Non simulé;Protection chromatique · déclenchement de quête non évalué
 Objet;273003;Searing Dagger;Fréquence à renseigner;7 dégâts
@@ -360,7 +360,7 @@ Objet;274641;Theka's Last Breath;Hors rotation;Contrôle ou menace
 Objet;5192;Thief's Blade;Hors rotation;Effet utilitaire hors rotation
 Objet;274159;Thorncursed Grips;Modélisé;2 Nature par frappe sur la cible · retour sur soi exclu
 Objet;6681;Thornspike;Modélisé;45 dégâts · 2.05 déclenchements/min
-Objet;744;Thunderbrew's Boot Flask;Modélisé;5 × 75 dégâts de feu
+Objet;744;Thunderbrew's Boot Flask;Modélisé;5 × 75 dégâts de feu · tout près de toi, donc jamais de loin
 Objet;1404;Tidal Charm;Hors rotation;Contrôle ou menace
 Objet;10837;Tooth of Eranikus;Hors rotation;Protection ou soin
 Objet;7682;Torturing Poker;Modélisé;Feu par frappe · +1 par cumul, 10 cumuls pendant 10 s
@@ -383,7 +383,7 @@ Objet;7720;Whitemane's Chapeau;Hors rotation;Durée du repas, métier ou résurr
 Objet;286556;Winds of Tanaris;Hors rotation;Mobilité ou contrôle de la cible
 Objet;284266;Wintersaber Hide Lined Gloves;Hors rotation;Déplacement ou exploration
 Objet;273643;Worgenbane Talisman;Hors rotation;Contrôle ou menace
-Objet;21190;Wrath of Cenarius;Modélisé;5 % sur poison · +132 puissance des sorts
+Objet;21190;Wrath of Cenarius;Modélisé;5 % par poison lancé · +132 puissance des sorts pendant 10 s
 Objet;18755;Xorothian Firestick;Hors rotation;Attaques à distance uniquement
 Objet;282631;Xorothian Footwraps;Hors rotation;Déplacement ou exploration
 Objet;19948;Zandalarian Hero Badge;Hors rotation;Soins, protection ou riposte sans coup reçu

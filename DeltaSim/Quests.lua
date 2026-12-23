@@ -23,7 +23,8 @@ local function numbers(e)
  for _,fact in ipairs(e.list or {}) do if fact.delta and not fact.neutral then t[fact.key]=fact.delta end end
  return S.roles.total(t)
 end
--- True when a brings at least as much as b on every counted number and more on one.
+-- True when a brings at least as much as b on every counted number and more on one. The blows of a weapon are written in
+-- whole points: under a third of a point a second, two weapons are the same one. The three of the Whirlwind quest are.
 local function dominates(a,b)
  if a.slot~=b.slot or a.plain or b.plain then return false end
  local x,y=numbers(a),numbers(b)
@@ -32,6 +33,7 @@ local function dominates(a,b)
  for k in pairs(y) do keys[k]=true end
  for k in pairs(keys) do
   local d=(x[k] or 0)-(y[k] or 0)
+  if k=="dps" and math.abs(d)<.35 then d=0 end
   if d<-1e-9 then return false end
   if d>1e-9 then more=true end
  end
@@ -68,7 +70,7 @@ function Q.decide(entries)
    else
     if e.delta then simulated=true end
     if e.keep then keeps[#keeps+1]=i end
-    if e.untrained or e.unsure then hold=true end
+    if e.untrained or e.unsure or e.also then hold=true end
     if e.later then if e.direction=="gain" then later[#later+1]=i end
     elseif e.direction=="gain" and not e.partial then gains[#gains+1]=i
     elseif tradeoff[e.open] or e.partial or e.direction=="uncertain" then trades[#trades+1]=i end
@@ -172,6 +174,12 @@ local function refresh(e)
  e.unsure=S.auto.reads(item) or nil
  e.waiting=v.status=="pending" or v.status=="stopped" or row.delta and row.method=="simulation" and not row.settled or nil
  e.blocked=nil
+ -- What is no gain for this role can be one for another: a reason to look twice, and not to sell. Once for each answer.
+ local plan=v.method=="facts" and row.facts and not e.later and not e.untrained and e.usable~=false and row.direction~="gain" and item.result or nil
+ if e.asked~=plan then
+  e.asked,e.also,e.more=plan,nil,nil
+  if plan then e.also,e.more=S.roles.other(item) end
+ end
  if v.method=="facts" then e.waiting=nil;if not row.facts and row.status=="missing" then e.blocked=true end
  else
   e.partial=row.partial

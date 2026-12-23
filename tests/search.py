@@ -282,6 +282,9 @@ def whole():
     vm=session()
     vm.execute('''
 start(3,3,20)
+-- Two points taken from his swords for a talent that only parries: 16 DPS to find again, whatever the outfit.
+local spent=M.copy(S.sheet);spent.talents=DeltaSimCharacter.ParseTalentString("00530320201-3200332202012321351");assert(M.validTalents(spent.talents))
+S.replace(spent);S.changed()
 local p,q=DeltaSimPresets[3],DeltaSimPresets[4]
 mockBags[0]={mockItem(q.gear[16]),mockItem(q.gear[17]),mockItem(q.gear[5]),mockItem(q.gear[1]),mockItem(q.gear[10])};mockEvent("BAG_UPDATE_DELAYED")
 settle();mockDrain(60000)

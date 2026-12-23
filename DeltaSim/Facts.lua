@@ -24,6 +24,7 @@ end
 -- Display order. Weapon speed and type are shown but carry no better or worse.
 local order={"dps","agi","str","ap","rap","cr","crit","rcrit","hr","hit","rhit","er","haste","speed","rspeed","arp","phys",
  "sta","hp","armorValue","int","spi","mp5","sp","holy","sc","fire","nature","pierce"}
+F.order=order
 local weapons={[16]=true,[17]=true,[18]=true}
 -- Listed but outside better or worse: no rule ties these numbers to the class's damage yet.
 -- Armor is shown the same way: a few points between two pieces are not a trade-off.
@@ -34,6 +35,19 @@ local aside={
 }
 local caster=aside[S.class and S.class.key] or {}
 caster.armorValue=true
+-- A Hunter who shoots strikes nobody: neither Strength, nor the blows that an enemy dodges, nor a percentage of the blows
+-- alone change his shots. Those of his shots have their own words.
+local shooter=S.class and S.class.key=="HUNTER" and {str=true,er=true,exp=true,hit=true,crit=true,speed=true} or {}
+-- A Rogue shoots or throws once, to call his enemy: what his bow deals is written in grey, whatever he knows of bows.
+local idle=S.class and S.class.key=="ROGUE" and {[18]=true} or {}
+-- Does a class without roles write this number in grey?
+function F.grey(word) return caster[word] or shooter[word] and not S.path.strikes() or false end
+-- Does it count as better or worse for the character of the moment?
+function F.counts(word)
+ local role=S.roles and S.roles.now
+ if role then return role.count[word] or false end
+ return not F.grey(word)
+end
 -- Any supported class below level 60. At 60 the simulation or the score answers, when the class has one.
 function F.available()
  local level=S.live and S.live.level
@@ -73,12 +87,12 @@ function F.total(sheet)
      low=i.reduced.weaponDamageMin or low;high=i.reduced.weaponDamageMax or high
     end
     local flat=e and e.flat or 0
-    t.weapons[slot]={type=i.wt,speed=i.speed,low=low+flat,high=high+flat,dps=((low+high)*.5+flat)/i.speed}
+    t.weapons[slot]={type=i.wt,speed=i.speed,low=low+flat,high=high+flat,dps=(low+high)*.5/i.speed+flat/S.roles.pace(i)}
    end
   end
  end
  for id,n in pairs(M.setCounts(sheet.gear)) do
-  for count,stats in pairs(db.sets[id] or {}) do if n>=count then add(t.stats,stats) end end
+  for count,stats in pairs(db.setGives[id] or {}) do if n>=count then add(t.stats,stats) end end
  end
  return t
 end
@@ -90,7 +104,7 @@ function F.diff(before,after)
   local a,b=before.weapons[slot],after.weapons[slot]
   if a or b then
    local old,new=a and a.dps or 0,b and b.dps or 0
-   local counts=not role or S.roles.blow(role,slot)
+   local counts=not role and not idle[slot] or role and S.roles.blow(role,slot) or false
    if math.abs(new-old)>1e-9 then
     blows[#blows+1]={key="dps",slot=slot,delta=new-old,from=a and a.dps,to=b and b.dps,low=b and b.low,high=b and b.high,neutral=not counts or nil}
    end
@@ -101,6 +115,10 @@ function F.diff(before,after)
    end
   end
  end
+ -- Two weapons against a two-handed one: each number says its hand.
+ local right,left
+ for _,fact in ipairs(blows) do if fact.key=="dps" then if fact.slot==16 then right=fact elseif fact.slot==17 then left=fact end end end
+ if right and left then right.hand,left.hand=16,17 end
  for _,key in ipairs(role and role.order or order) do
   if key=="dps" then for _,fact in ipairs(blows) do list[#list+1]=fact end
   else
@@ -108,8 +126,11 @@ function F.diff(before,after)
    if math.abs(delta)>1e-9 then
     -- Nearly every piece that heals also hurts, and says it twice: the other half is not for this role.
     local other=role and (key=="heal" and "sp" or key=="sp" and "heal")
-    if not (other and not role.count[key] and (role.count[other] or key=="heal") and after.stats[other]~=before.stats[other]) then
-     list[#list+1]={key=key,delta=delta,neutral=role and not role.count[key] or not role and caster[key] or nil}
+    -- The attack power of a piece serves the blows and the shots of a Hunter: said once, both counted (W.balance).
+    local shots=(after.stats.rap or 0)-(before.stats.rap or 0)
+    local both=not role and math.abs(shots-((after.stats.ap or 0)-(before.stats.ap or 0)))<1e-9
+    if not (other and not role.count[key] and (role.count[other] or key=="heal") and after.stats[other]~=before.stats[other]) and not (key=="rap" and both) then
+     list[#list+1]={key=key,delta=delta,neutral=not F.counts(key) or nil,both=key=="ap" and both and "rap" or nil}
     end
    end
   end
@@ -141,30 +162,48 @@ local function number(v,sign)
  return S.comma(text)
 end
 F.number=number
+-- What the effect of a weapon adds, in damage a second, when the reference gives both its damage and its rate: told beside
+-- the numbers, never added to them. Neither the talents nor the Strength of the player are in it.
+function F.effect(id) local i=id and db.items[id];return i and i.proc and not i.unrated and i.proc or nil end
+local function effects(old,new)
+ local a,b=F.effect(new),F.effect(old)
+ if not a and not b then return end
+ local x,y=db.items[new],db.items[old]
+ if a and b then return T("effect.both",number(a),number(b)) end
+ if a then return T(y and y.effects and not y.stated and "effect.new" or "effect.only",number(a)) end
+ return T(x.effects and not x.stated and "effect.old" or "effect.mine",number(b))
+end
 function F.text(fact)
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
- if fact.key=="offHand" then return T("fact.offHand") end
+ if fact.key=="offHand" or fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" or fact.key=="bothHands" then return T("fact."..fact.key) end
+ if fact.key=="mate" then return T("fact.mate",S.names.item(fact.id) or db.items[fact.id].name) end
  if fact.key=="skill" then return T("fact.skill",fact.name,fact.rank,fact.max) end
  if fact.key=="weaponType" then return T("fact.weaponType",T("weapon."..tostring(fact.to)),T("weapon."..tostring(fact.from))) end
- local text=S.count(number(fact.delta,true),T("fact."..fact.key))
+ local text=S.count(number(fact.delta,true),T("fact."..fact.key..(fact.hand or "")))
  if fact.key=="dps" and fact.low then text=text.."   ("..T("fact.range",number(fact.low),number(fact.high))..")" end
  if fact.parts then
   local t={}
-  for j,q in ipairs(fact.parts) do t[j]=S.count(number(q[2],true),T((S.texts["cell."..q[1]] and "cell." or "brief.")..q[1])) end
+  for j,q in ipairs(fact.parts) do t[j]=S.count(number(q[2],true),T((S.texts["cell."..q[1]] and "cell." or S.texts["brief."..q[1]] and "brief." or "fact.")..q[1])) end
   text=text.."   ("..table.concat(t,", ")..")"
  end
  return text
 end
 -- Short text and tone for a cell of the window. The tooltip keeps the full words.
 function F.cell(fact)
- local key="cell."..fact.key
+ local hand=fact.hand or ""
+ local key="cell."..fact.key..hand
  local text
  if fact.key=="weaponSpeed" then text=T(key,number(fact.to),number(fact.from))
  elseif fact.key=="skill" then text=T(key,S.brief(fact.name),fact.rank,fact.max)
+ elseif fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" then text=T(key)
+ -- The name of the other piece is long: it is in the tooltip, and beside the picture on the page of a slot.
+ elseif fact.key=="mate" or fact.key=="bothHands" then text=T("brief."..fact.key)
  elseif not fact.delta then text=F.text(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
- return {text=text,tip=F.text(fact),brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.key=="unskilled" and fact.rank and T("brief.unskilled",fact.rank,fact.max) or fact.delta and S.texts["brief."..fact.key] and S.count(number(fact.delta,true),T("brief."..fact.key)) or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
-  tone=(fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
+ local brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.key=="weaponType" and T("weapon."..tostring(fact.to)) or fact.key=="offHand" and T("brief.offHand")
+   or fact.key=="unskilled" and fact.rank and T("brief.unskilled",fact.rank,fact.max) or fact.delta and S.texts["brief."..fact.key..hand] and S.count(number(fact.delta,true),T("brief."..fact.key..hand)) or nil
+ return {text=text,tip=F.text(fact),brief=brief,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
+  tone=fact.key=="freeHand" and "gain" or (fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
 -- the database gives no level. Nil when neither knows yet.
@@ -267,11 +306,14 @@ local function schooling(list,old,new,slot)
  -- A full skill for an empty hand is no news.
  if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
  if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil,rank=own.rank,max=own.max} end
- -- Both types are learned and their skills are compared: the type itself hides nothing more, except
- -- for a Rogue between a dagger and another weapon, whose techniques change with it.
+ -- Both types are learned and their skills are compared: the type itself hides nothing more, except for a Rogue between a
+ -- dagger and another weapon, whose techniques change with it. Toward the one that his talents live on (Path.lua), it is a
+ -- trade-off: the second value says which. The other way, no number answers.
  if old and not worn then return end
- if S.class.key=="ROGUE" and slot==16 and old and (old.wt=="Dagger")~=(new.wt=="Dagger") then return T("fact.dagger") end
+ local swap=S.class.key=="ROGUE" and slot==16 and old and (old.wt=="Dagger")~=(new.wt=="Dagger")
+ if swap and S.path.dagger()~=(new.wt=="Dagger") then return T("fact.dagger") end
  for _,fact in ipairs(list) do if fact.key=="weaponType" and fact.slot==slot then fact.blocks=nil end end
+ if swap then return T("fact.dagger"),new.wt=="Dagger" and "dagger" or "blade" end
 end
 -- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
 -- armor or weapon type. A "no" can also mean a level or an item still loading: never use it alone.
@@ -282,8 +324,9 @@ function F.wearable(item)
  if ok and type(can)=="boolean" and not (issecretvalue and issecretvalue(can)) then return can end
  return nil
 end
--- One slot, from the totals of the worn equipment and at the worn enchant.
-function F.row(base,before,item,slot)
+-- One slot, from the totals of the worn equipment and at the worn enchant. mate is the object {id,suffix} that comes in
+-- the left hand with it, for who holds a staff today (Goals.lua): the list says its name.
+function F.row(base,before,item,slot,mate)
  local trial,err,code,lost=S.loot.trial(base,item,slot)
  local plain
  -- An enchant that is not in the data would hide everything else. Leave it out of both sides and say so. At level 60
@@ -297,22 +340,62 @@ function F.row(base,before,item,slot)
  if trial and slot==17 and item.info.wt~="Shield" and item.info.wt~="OffHand" and F.dual()==false then
   trial,err,code=nil,T("reason.dual"),"dual"
  end
- local row={slot=slot,old=base.gear[slot],error=err,code=code,plain=plain}
+ if trial and mate then
+  local ok,why=M.equip(trial,17,mate.id)
+  if ok then trial.suffix[17]=mate.suffix else trial,err,code=nil,why,"equip" end
+ end
+ local row={slot=slot,old=base.gear[slot],bare=base.gear[slot]==nil or nil,error=err,code=code,plain=plain,mate=mate}
  if trial then
   local e=M.enchant(trial,slot)
   row.ench,row.enchantName,row.enchantLost=trial.ench[slot],e and S.describe.enchant(e),lost and S.describe.enchant(lost)
   row.list=F.diff(before,F.total(trial))
+  -- What changes in the other hand says so, even when nothing changes in this one.
+  for _,fact in ipairs(row.list) do if fact.key=="dps" and fact.slot~=slot and fact.slot~=18 then fact.hand=fact.slot end end
   local role=S.roles and S.roles.now
-  if role then S.roles.weigh(row.list,row.old,item.id) end
+  if role then S.roles.weigh(row.list,row.old,item.id,before) end
   -- A two-handed weapon empties the off hand. Its numbers are in the list: name the cause.
-  if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true} end
-  if weapons[slot] and (not role or S.roles.blow(role,slot) and not role.caster and not role.forms) then row.techniques=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
+  if slot~=17 and base.gear[17] and not trial.gear[17] then row.list[#row.list+1]={key="offHand",neutral=true}
+  -- Nothing is lost today, but nothing can be put there any more: who holds one weapon alone is told.
+  elseif slot==16 and item.info.hand==4 and (db.items[base.gear[16]] or {hand=4}).hand~=4 and not base.gear[17] then row.list[#row.list+1]={key="bothHands",neutral=true} end
+  if mate then row.list[#row.list+1]={key="mate",id=mate.id,neutral=true} end
+  if weapons[slot] and (not role and not idle[slot] or role and S.roles.blow(role,slot) and not role.caster and not role.forms) then row.techniques,row.swap=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
   row.direction,row.open=F.direction(row.list)
+  -- Better numbers, and two techniques less or more: never a plain gain.
+  if row.swap and row.direction=="gain" then row.direction,row.open=nil,"mixed" end
+  -- A tank who holds a two-hander has no hand for his shield. The one-handed weapon that frees it says so before what it
+  -- costs: a trade-off whose best part is not in its numbers.
+  if role and slot==16 and S.roles.shield(role) and item.info.hand~=4 and (db.items[base.gear[16]] or {}).hand==4 then
+   table.insert(row.list,1,{key="freeHand"})
+   if row.direction=="loss" or row.open=="mixed" then row.direction,row.open,row.hands=nil,"mixed",true end
+  -- The same for a caster who holds a staff and owns nothing for the other hand. A weapon worth half of the staff leaves the
+  -- answer open: an object can give the rest.
+  elseif role and role.caster and slot==16 and not mate and row.direction=="loss" and item.info.hand~=4 and (db.items[base.gear[16]] or {}).hand==4
+    and S.path.measure(item.id,item.suffix,16)>=.5*S.path.measure(base.gear[16],base.suffix[16],16) then
+   table.insert(row.list,1,{key="spareHand",neutral=true})
+   row.direction,row.open,row.hands=nil,"mixed","object"
+  end
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]
   if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
-  if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then row.untrained,row.direction,row.open=T("reason.untrained."..school(item.info)),nil,"untrained" end
   if role then S.roles.settle(row,base.gear,trial.gear) end
+  if weapons[slot] then
+   row.told=effects(row.old,item.id)
+   -- Told beside the numbers, and weighed with them (Path.lua): two weapons of the same damage are not worth the same when
+   -- one of them adds seven points a second.
+   local more=(F.effect(item.id) or 0)-(F.effect(row.old) or 0)
+   if more~=0 then row.list.effect={slot=slot,delta=more} end
+  end
+  if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then
+   -- Neither the claws of a Druid nor spells use the skill of a weapon: to them it is an errand to a weapon master, from
+   -- level 20 for a polearm. The weapon that a class quest gives is worth the errand to everybody. once keeps what the
+   -- numbers say, for the pieces worth going for (Roles.lua).
+   if (role and (role.caster or role.forms) or S.path.given(item.id)) and (item.info.wt~="Polearm" or S.live.level>=20) then
+    -- Its numbers, once the type is learned: the skill is all that kept them from answering.
+    local rest={};for _,fact in ipairs(row.list) do if fact.key~="weaponType" then rest[#rest+1]=fact end end
+    row.once=row.open=="type" and {F.direction(rest)} or {row.direction,row.open}
+   end
+   row.untrained,row.direction,row.open=T("reason.untrained."..school(item.info)),nil,"untrained"
+  end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
   -- No fight below level 60: what a biome adds is said, never added to the numbers above.
   local notes=S.biomes.compare({},row.old,item.id)
@@ -320,10 +403,35 @@ function F.row(base,before,item,slot)
  end
  return row
 end
+-- Who strikes with neither hand and holds a staff: a one-handed weapon is only half of what takes its place. The best object
+-- that the character already owns for the other hand, or nil.
+function F.company(base,item)
+ local role=S.roles and S.roles.now
+ if not role or not role.caster or (db.items[base.gear[16]] or {}).hand~=4 or item and (item.info.hand==4 or not item.info.low) then return end
+ local best
+ for _,list in ipairs({S.loot.bags,S.loot.bank}) do for _,one in ipairs(list or {}) do
+  local i=db.items[one.id]
+  if i and not i.low and M.fits(i,17) and (F.required(one) or 0)<=S.live.level then
+   local v=S.path.measure(one.id,one.suffix,17)
+   if v>0 and (not best or v>best.v or v==best.v and one.id<best.id) then best={id=one.id,suffix=one.suffix,v=v} end
+  end
+ end end
+ return best
+end
 function F.plan(base,item)
  local plan={level=S.live.level,rows={}}
  local before=F.total(base)
- for _,slot in ipairs(item.slots) do plan.rows[#plan.rows+1]=F.row(base,before,item,slot) end
+ for _,slot in ipairs(item.slots) do
+  local row=F.row(base,before,item,slot)
+  -- Read together when that says more than the weapon alone, unless it is better on its own already.
+  local mate=slot==16 and row.list and row.direction~="gain" and F.company(base,item)
+  if mate then
+   local pair=F.row(base,before,item,slot,mate)
+   local function weight(r) local up,down=S.path.balance(r.list);return up-down end
+   if pair.list and weight(pair)>weight(row) then row=pair end
+  end
+  plan.rows[#plan.rows+1]=row
+ end
  return plan
 end
 -- Ready before the first bag scan, which runs ahead of the first reading of the character.

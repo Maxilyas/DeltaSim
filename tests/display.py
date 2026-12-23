@@ -120,6 +120,26 @@ assert(S.essentialModel().page==1 and seen("Ton équipement") and notices()==0)
     print("First install: no notice, verdict on the tooltip before the window, model and reconnection OK")
     return saved
 
+def switched_off():
+    """What weakens a boss is on until the player turns it off. It stays off after a reconnection."""
+    vm=session(first=True)
+    run(vm,ROGUE_LOGIN+'''
+local S=DeltaSim;local names={"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}
+for _,name in ipairs(names) do assert(DeltaSimDB.target[name]==true,name) end
+SlashCmdList.DELTASIM("");S.essential.lab("target");S.Draw()
+local room=S.workshop.rooms.prep;local n=0
+S.essential.lab("prep");S.Draw()
+for _,name in ipairs(names) do room.toggle({debuff=name});n=n+1 end
+for _,name in ipairs(names) do assert(not DeltaSimDB.target[name],name) end
+assert(n==4);S.profile()
+''')
+    again=session(saved=logout(vm))
+    run(again,ROGUE_LOGIN+'''
+for _,name in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do assert(not DeltaSimDB.target[name],name.." is back") end
+assert(DeltaSim.profile().error==nil)
+''')
+    print("Switched off: the four debuffs of a boss stay off after a reconnection OK")
+
 def skyborne():
     """The client has one word for the two Skyborne peoples. The faction tells which one, for every class, and a sheet that
     was kept under that word by an older version is read again."""
@@ -942,5 +962,5 @@ if __name__=="__main__":
     import parallel
     parallel.run("display",[("one_number",(t,ep)) for t,ep in (("ROGUE",False),("HUNTER",False),("HUNTER",True),("PALADIN",False),("PALADIN",True),("WARRIOR",False),("WARRIOR",True))]+
         [("old_save",("0182",)),("old_save",("0182",CHOSEN)),("old_save",("0231",)),("old_paladins",())]+
-        [(name,()) for name in ("installs","round_trip","change_during_calculation","navigation","front_page","immediate_client","settings","contexts","examples","skyborne","kept_total")])
+        [(name,()) for name in ("installs","round_trip","change_during_calculation","navigation","front_page","immediate_client","settings","contexts","examples","switched_off","skyborne","kept_total")])
     print("The window across sessions OK")

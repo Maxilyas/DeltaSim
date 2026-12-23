@@ -110,8 +110,14 @@ GameTooltip:Hide()
 gear[3]=8250;mockEvent("PLAYER_EQUIPMENT_CHANGED",3,true);finish()
 local proc=L.parse(mockItem(10455));L.calculate(proc,60);finish()
 assert(proc.result.best and proc.result.best.note)
+-- The two pieces of this set give two per cent of hit: a statistic, counted with the others. An effect keeps its word.
 local set=L.parse(mockItem(15062));L.calculate(set,60);finish()
-assert(set.result.best and set.result.best.note)
+assert(set.result.best and not set.result.best.note)
+local apart=M.copy(S.sheet);apart.gear[7],apart.gear[10]=15062,nil;local alone=M.build(apart)
+local whole=M.copy(apart);whole.gear[10]=15063;local pair=M.build(whole)
+assert((pair.stats.hit or 0)-(alone.stats.hit or 0)==2,tostring(pair.stats.hit).." "..tostring(alone.stats.hit))
+assert(not EP.note(alone,pair),EP.note(alone,pair))
+DeltaSimCatalog.setOpen[143][2]=true;assert(EP.note(alone,pair)==S.texts[hunter and "part.set" or "limit.setNew"]);DeltaSimCatalog.setOpen[143][2]=nil
 local previous=S.state
 EP.select(new);finish()
 function UnitGUID()return "Mock-2" end

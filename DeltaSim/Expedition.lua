@@ -62,6 +62,9 @@ local function hover(ui,v,x,y,w,h,fn,tip)
 end
 local function icon(ui,v,x,y,size)
  if v.id then F.slot(ui,x,y,size,v,quality(ui,v)) else F.empty(ui,x,y,size) end
+ -- Its numbers count an object of the left hand: both pictures are there.
+ local small=v.mate and math.floor(size*.55)
+ if small then F.slot(ui,x+size-small+5,y+size-small+3,small,v.mate,quality(ui,v.mate)) end
 end
 
 -- ---- the character, drawn by the addon when its panel stands alone
@@ -331,10 +334,11 @@ local function list(ui,v,x,top,limit)
   local value=r and brief(r) or ""
   if key=="items.keep" then value=short(e.ahead.row.delta).." "..e.ahead.row.unit end
   local wide=long(value,16)>62
-  local box=wide and 158 or 186
+  -- Without a number on its right, a tip has the whole row.
+  local box=e.free and value=="" and LIST-70 or wide and 158 or 186
   local size=long(name(e),13)<=box and 13 or 12
   F.text(ui,x+58,y+3,box,22,fit(name(e),size,box),e.free and ink or quality(ui,e),size)
-  if e.free then F.text(ui,x+58,y+24,box,18,fit(e.caption,12,box),dim,12)
+  if e.free then F.text(ui,x+58,y+24,box,18,fit(e.brief and long(e.caption,12)>box and e.brief or e.caption,12,box),dim,12)
   else F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[key=="items.keep" and e.ahead.row.slot or r.slot] or e.caption or "",12,158),dim,12) end
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   if e.free then ui.hit(x+5,y,LIST-10,LINE-4,e.open,e.name.."\n"..e.caption..(e.note and "\n"..e.note or ""))
@@ -393,7 +397,7 @@ local function cells(ui,r,x,y,w,rows)
    F.text(ui,x,y+line*26,head,24,S.path.word(g.name),gold,13)
    for j=1,shown+(count and 1 or 0) do
     local cell=j<=shown and g.list[j] or nil
-    local text=cell and F.word(cell,12,wide-8) or T("view.more",#g.list-shown+left)
+    local text=cell and F.word(cell,12,wide-8) or T(#g.list-shown+left>1 and "view.more" or "view.moreOne",#g.list-shown+left)
     local size=long(text,14)<=wide-8 and 14 or 12
     F.text(ui,x+head+(j-1)%2*wide,y+(line+math.floor((j-1)/2))*26,wide-8,24,fit(text,size,wide-8),cell and shade(cell) or dim,size)
    end
@@ -438,6 +442,8 @@ local function gift(ui,pick,X,Y,WI)
   local why=V.because(r)
   if why then F.text(ui,X+18,Y+206,WI-36,22,fit(why,13,WI-36),ink,13) end
   y=Y+240
+ end
+ if pick.after then
   local half=(WI-44)/2
   for k,side in ipairs({pick.now,pick.after}) do
    local x=X+14+(k-1)*(half+16)
@@ -451,7 +457,9 @@ local function gift(ui,pick,X,Y,WI)
   end
   y=y+112
  end
- if pick.note then F.text(ui,X+18,y,WI-36,r and 34 or 90,lay(pick.note,r and 12 or 14,WI-36,r and 2 or 4),r and dim or ink,r and 12 or 14,nil,r and 2 or 4) end
+ -- Without a number above, the note has the room to say how it works.
+ local small,rows=r and 12 or 14,r and 2 or 6
+ if pick.note then F.text(ui,X+18,y,WI-36,r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
 end
 local function answer(ui,v,pick,X,Y,WI,HE)
  F.well(ui,X,Y,WI,HE)
@@ -518,6 +526,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   end
   if note==word then note=nil end
+  -- "Compromis", then "Plutôt défavorable": the word is not said twice.
+  if note and note:sub(1,#word)==word then note=(note:sub(#word+1):gsub("^[,%s]+",""):gsub("^%l",string.upper)) end
   local after=long(word,20)+16
   -- The "?" of a comparison without a fight stands at the end of this line.
   local free=WI-74-after-(r.view and 28 or 0)
@@ -593,6 +603,12 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    ui.hit(X+14,y,WI-28,28+count*21,nil,rowTip(r))
    y=y+36+count*21
   end
+  -- What this role leaves can serve another one of the same player: said before he sells it.
+  if pick.also and y<=Y+HE-(#(pick.rows or {})>1 and 176 or 116) then
+   F.text(ui,X+18,y,WI-36,24,T("items.before"),gold,14)
+   F.text(ui,X+18,y+25,WI-36,20,fit(T("roll.also",T("side."..pick.also)),13,WI-36),ink,13)
+   y=y+57
+  end
   -- What it would replace, when nothing else needs the room.
   local old=r.old
   if old and old.id and y<=Y+HE-(#(pick.rows or {})>1 and 182 or 170) then
@@ -618,7 +634,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   end
  end
  local a,wide=v.action,v.numbers and 200 or 260
- if a then F.button(ui,X+14,Y+HE-54,wide,40,fit(a.label,15,wide-8),a.run,a.run and "red" or "dark",a.tip or a.label,15) end
+ if a then F.button(ui,X+14,Y+HE-54,wide,40,fit(a.label,15,wide-8),a.run,a.run and not a.quiet and "red" or "dark",a.tip or a.label,15) end
  if v.numbers then F.button(ui,X+WI-200,Y+HE-54,186,40,T("items.numbers"),v.numbers,"dark",T("items.numbersTip"),14) end
 end
 local function gear(ui,v,X,Y)
@@ -655,7 +671,7 @@ end
 local function column(ui,v,o,cx,Y,w)
  local on=v.chart.selected==o
  if on then F.well(ui,cx-w/2,Y+12,w,HIGH-56,true) end
- F.text(ui,cx-w/2,Y+14,w,18,o.own and T("chart.own") or o.later and T("view.level",o.later) or "",o.own and gold or "D9A441",12,"CENTER")
+ F.text(ui,cx-w/2,Y+14,w,18,o.own and T("chart.own") or o.later and T("view.level",o.later) or o.verdict.learn and T("view.learn") or "",o.own and gold or "D9A441",12,"CENTER")
  icon(ui,o,cx-22,Y+34,44)
  local size=w<100 and 11 or 12
  F.text(ui,cx-w/2+2,Y+80,w-4,30,lay(name(o),size,w-4,2),quality(ui,o),size,"CENTER",2)
@@ -664,12 +680,18 @@ local function column(ui,v,o,cx,Y,w)
  if o.own then hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from).inventory=o.slot;return end
  local list={}
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do if cell.tone~="neutral" then list[#list+1]=cell end end
- -- As many as the column holds. The last line counts the others.
- local most=math.floor((HIGH-40-142)/19)
+ if #list==0 and o.verdict.tells then F.text(ui,cx-w/2+4,Y+142,w-8,80,lay(o.verdict.tells,size,w-8,5),dim,size,"CENTER",5) end
+ -- As many as the column holds. The last line counts the others. A pair names what goes in the other hand first.
+ local top=o.mate and 161 or 142
+ if o.mate then F.text(ui,cx-w/2+2,Y+142,w-4,19,fit("+ "..o.mate.name,11,w-4),"D9A441",11,"CENTER") end
+ local most=math.floor((HIGH-40-top)/19)
  for j=1,math.min(most,#list) do
   local more=j==most and #list>most
-  F.text(ui,cx-w/2+2,Y+142+(j-1)*19,w-4,19,fit(more and T("view.more",#list-most+1) or F.word(list[j],size,w-4),size,w-4),more and dim or shade(list[j]),size,"CENTER")
+  F.text(ui,cx-w/2+2,Y+top+(j-1)*19,w-4,19,fit(more and T("view.more",#list-most+1) or F.word(list[j],size,w-4),size,w-4),more and dim or shade(list[j]),size,"CENTER")
  end
+ local trait=o.verdict.trait
+ if trait and o.verdict.traitBrief and F.width(trait,size)>w-4 then trait=o.verdict.traitBrief end
+ if trait and #list<most then F.text(ui,cx-w/2+2,Y+top+#list*19,w-4,19,fit(trait,size,w-4),dim,size,"CENTER") end
  hover(ui,o,cx-w/2,Y+12,w,HIGH-56,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
 end
 local function chart(ui,v,X,Y)
@@ -687,7 +709,7 @@ local function chart(ui,v,X,Y)
  end
  if #c.options==(c.own and 1 or 0) then
   F.mark(ui,"none",X+CHART/2+20,Y+88,40)
-  F.text(ui,X+left+170,Y+120,CHART-left-300,60,v.empty or "",ink,16,"CENTER",3)
+  F.text(ui,X+left+206,Y+120,CHART-left-372,60,v.empty or "",ink,16,"CENTER",3)
   if not c.own then return end
  end
  local top=0
@@ -772,14 +794,18 @@ local function detail(ui,v,X,Y)
  local face=V.answer(r)
  F.text(ui,X+88,Y+10,250,26,fit(name(o),long(name(o),16)<=250 and 16 or 14,250),quality(ui,o),long(name(o),16)<=250 and 16 or 14)
  F.text(ui,X+88,Y+36,250,20,fit(o.where or "",13,250),ink,13)
- F.text(ui,X+88,Y+56,250,36,lay(o.from or "",12,250,2),dim,12,nil,2)
+ F.text(ui,X+88,Y+56,250,36,lay((o.origin or o.from or "")..(o.choice and ", "..o.choice or ""),12,250,2),dim,12,nil,2)
  if o.killed then F.text(ui,X+88,Y+94,250,20,T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed),tier[1],12)
  elseif o.accepted then F.text(ui,X+88,Y+94,250,20,T("from.accepted"),tier[1],12)
  elseif V.charm(r) then F.text(ui,X+88,Y+94,250,20,fit(V.charm(r),12,250),r.lost and tone.same or dim,12) end
  hover(ui,o,X+10,Y+8,330,112,nil,(o.from or "").."\n"..rowTip(r)).slot=o.slot
  if r.view then
-  cells(ui,r,X+354,Y+12,264,o.later and 3 or 4)
-  if o.later then F.text(ui,X+354,Y+92,264,22,T("view.reachNote",o.later),dim,12) end
+  cells(ui,r,X+354,Y+12,264,(o.later or r.learn or o.hand or r.told) and 3 or 4)
+  if o.later then F.text(ui,X+354,Y+92,264,22,T("view.reachNote",o.later),dim,12)
+  elseif o.hand then F.text(ui,X+354,Y+90,264,34,lay(o.hand,12,264,2),tone.same,12,nil,2)
+  elseif r.learn then F.text(ui,X+354,Y+92,264,22,T("view.learnNote"),tone.same,12)
+  -- An effect is not in the numbers above: said where they are read.
+  elseif r.told then F.text(ui,X+354,Y+90,264,34,lay(r.told,12,264,2),dim,12,nil,2) end
  elseif r.delta then
   gauge(ui,r,X+354,Y+22,250,o.rough)
   local text=o.rough and T("items.rough",short(r.delta).." "..r.unit) or r.margin and T("items.near",short(r.delta).." "..r.unit,room(r.margin)) or short(r.delta).." "..r.unit
@@ -936,6 +962,7 @@ local function everything(ui,v,X,Y)
   F.text(ui,X+60,y+23,240,18,M.slotNames[o.slot]..(o.later and "   ·   "..T("view.reach",o.later) or ""),dim,12)
   F.text(ui,X+308,y+2,214,22,fit(o.from or "",13,214),ink,13)
   local note=o.killed and T(o.killed>1 and "from.killed" or "from.killedOnce",o.killed) or o.accepted and T("from.accepted") or o.near and T("from.near",o.where) or not v.map.selected.p.zone and o.where~=v.map.selected.name and o.where or ""
+  if o.choice then note=note~="" and note.."   ·   "..o.choice or T("from.choices") end
   F.text(ui,X+308,y+23,214,18,fit(note,12,214),(o.killed or o.accepted or o.near) and tier[1] or dim,12)
   if r.view then
    for k=1,math.min(2,#r.view.cells) do F.text(ui,X+524,y+2+(k-1)*21,240,20,r.view.cells[k].text,shade(r.view.cells[k]),13,"RIGHT") end
@@ -944,7 +971,7 @@ local function everything(ui,v,X,Y)
    local text,color=gain(o)
    F.text(ui,X+686,y,80,44,text,color,o.rough and 15 or 17,"RIGHT")
   end
-  hover(ui,o,X+6,y,CHART-12,45,o.open,o.from.."\n"..rowTip(r)).slot=o.slot
+  hover(ui,o,X+6,y,CHART-12,45,o.open,o.from..(o.choice and "\n"..T("from.choices") or "").."\n"..rowTip(r)).slot=o.slot
   if j>0 then ui.add("fill",X+10,y-1,CHART-20,1,{color="3A342A"}) end
  end
  if #list>8 and v.scroll then

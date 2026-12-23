@@ -90,6 +90,9 @@ end
 -- Unusual sheets and fights, number k: any race, talents, options, special items, consumables, targets, pauses.
 local effects={}
 for id in pairs(DeltaSimItems.items) do if db.items[id] and not X then effects[#effects+1]=id end end
+-- Ragged John's cup lost its effect since the prints were stored: it keeps its place, so that the characters stay the same.
+-- The Warrior never had it in his list.
+if not X and class.key~="WARRIOR" and db.items[15873] and not DeltaSimItems.items[15873] then effects[#effects+1]=15873 end
 for _,list in ipairs(X and {X.procs,X.uses,X.low} or {}) do for id in pairs(list) do if db.items[id] then effects[#effects+1]=id end end end
 table.sort(effects)
 local all={}

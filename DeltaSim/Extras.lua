@@ -20,18 +20,22 @@ function E.prepareExtras(c,p)
  local ench=p.enchants or {}
  c.blackthorne=gear[8]==278501
  c.holyGloves=gear[10]==867
- c.emblem=gear[13]==22268 or gear[14]==22268
  c.cenarius=gear[11]==21190 or gear[12]==21190
- c.grandSorcerer=ench.mh==7942 or ench.oh==7942
- c.dismantle=mob==7 and (ench.mh==7210 or ench.oh==7210)
- c.poisonEvents=gear[13]==274760 or gear[14]==274760 or gear[13]==22678 or gear[14]==22678 or c.spellProcs or c.emblem or c.cenarius or c.grandSorcerer or c.dismantle or c.holyGloves
  c.vsMob=mob==1 and (p.race=="Dwarf" or p.race=="Troll") or mob==4 and p.race and p.race:find("Skyborne")
  c.grave=p.race=="Undead" and p.maxHealth and .04*p.maxHealth
  c.flame=p.buffs and p.buffs.flametongueTotem
- c.oil={mh=p.stones and p.stones[16],oh=p.stones and p.stones[17]}
- local function isOil(id) return id==3824 or id==3829 end
- c.extra=isOil(c.oil.mh) or isOil(c.oil.oh) or c.grave or c.flame
+ c.extra=c.grave or c.flame
  c.sp=p.stats and p.stats.sp or 0
+ -- Gift of Arthas: the target takes 8 more from any physical blow.
+ c.gift=c.encounter.giftOfArthas and 8 or 0
+ -- The critical chance of sharpening stones and the hit chance of Precision are bound to the blows of the weapon: the
+ -- other effects of items that roll on the melee table do without them.
+ c.itemTable=setmetatable({hit=(c.mhTable.hit or 0)-(p.talents and p.talents.Precision or 0)/100},{__index=c.mhTable})
+ c.stoneCrit=0
+ for _,hand in ipairs({16,17}) do
+  local stone=DeltaSimCatalog.consumes[p.stones and p.stones[hand]]
+  c.stoneCrit=c.stoneCrit+(stone and stone.stats.crit or 0)
+ end
  c.bomb,c.juju,c.potionID=p.bomb,p.juju,p.potionID
  c.immolation=p.consumes and p.consumes[8956]
  c.extraCD=c.immolation or c.juju or c.bomb
@@ -50,16 +54,25 @@ function E.Extras(c,f)
  local magicTaken=c.magicTaken
  -- On-use effects: hits that build or use up stacks, packages, clouds.
  local delivery,unstable,ascend,cloud,medallion,badge
- local graveReady,shadowReady,gloveReady,sorcererReady,dismantleReady,oilReady,jujuReady,bombReady,elixirUntil,elixir
+ local graveReady,gloveReady,oilReady,jujuReady,bombReady
  -- One spell of an effect, cast or triggered: roll u decides it.
  local function spell(name,base,u)
   local r=record(name);r.casts=r.casts+1
   f.spell(r,base,u)
  end
- local function periodic(r,delay,period,n,base,spread,src)
+ -- crit: the stream that makes a tick critical, for the spells that allow it.
+ local function periodic(r,delay,period,n,base,spread,src,crit)
   f.schedule(now()+delay,function(ev)
    r.ticks=r.ticks+1
-   r.dmg=r.dmg+base*magicTaken*(spread and 1+spread*(roll(src)-.5) or 1)
+   r.dmg=r.dmg+base*magicTaken*(spread and 1+spread*(roll(src)-.5) or 1)*(crit and f.critical(roll(crit)) and 1.5 or 1)
+   n=n-1
+   if n>0 then ev.t=E.snap(now()+period) end
+  end)
+ end
+ -- A spell cast again at each pulse: every one rolls its own hit and critical.
+ local function pulses(r,period,n,base,src)
+  f.schedule(now()+period,function(ev)
+   f.spell(r,base,roll(src))
    n=n-1
    if n>0 then ev.t=E.snap(now()+period) end
   end)
@@ -106,12 +119,15 @@ function E.Extras(c,f)
    local damage=def.damage*(def.family==c.family and def.multiplier or 1)
    cloud={at=E.snap(t+def.period),period=def.period,left=def.ticks,damage=damage*c.natureTaken,record=r}
    f.cloud(cloud.at)
-  elseif key=="periodic" then periodic(r,def.period,def.period,def.ticks,def.damage)
+  elseif key=="periodic" then
+   if def.pulses then pulses(r,def.period,def.ticks,def.damage,src.." pulse")
+   elseif f.missed(roll(src.." hit")) then r.miss=r.miss+1
+   else periodic(r,def.period,def.period,def.ticks,def.damage,nil,nil,src.." tick") end
   elseif key=="energy" then f.gain(def.energy)
   elseif key=="toxin" then f.totem(t+def.dur)
   elseif key=="damage" then
-   local landed=f.spell(r,def.damage+(def.width or 0)*(2*roll(src.." damage")-1),roll(src.." hit"))
-   if landed and def.dot and def.period and def.dur then periodic(r,def.period,def.period,floor(def.dur/def.period),def.dot) end
+   local landed=f.spell(r,def.damage+(def.width or 0)*(2*roll(src.." damage")-1),roll(src.." hit"),false,false,def.physical)
+   if landed and def.dot and def.period and def.dur then periodic(r,def.period,def.period,floor(def.dur/def.period),def.dot,nil,nil,src.." tick") end
   elseif key=="medallion" then
    f.listen()
    medallion=40;f.flat(40)
@@ -138,51 +154,42 @@ function E.Extras(c,f)
   end
   f.cloud(cloud.at)
  end
- function X.hits(main,yellow)
+ -- quiet: a technique that only leaves damage over time as it lands (Abilities.lua, landed). The badge alone hears it.
+ function X.hits(main,yellow,quiet)
   local t=now()
-  if medallion and medallion>0 then medallion=medallion-2;f.flat(-2) end
+  if medallion and medallion>0 and not quiet then medallion=medallion-2;f.flat(-2) end
   if badge and badge<6 and roll(main and "badge mh" or "badge oh")<(main and c.mh or c.oh).speed/6 then
    badge=badge+1;f.pierce(200)
   end
+  if quiet then return end
   if c.grave and roll("grave")<.2 and graveReady<=t then
    graveReady=t+15
    local r=record("Touch of the Grave")
    r.hits=r.hits+1;r.casts=r.casts+1;r.dmg=r.dmg+c.grave
   end
   if c.flame and main and not yellow then spell("Flametongue Totem",13.63*c.mh.speed,roll("flametongue")) end
-  local id=c.oil[main and "mh" or "oh"]
-  if id~=3824 and id~=3829 then return end
-  local bonus=c.sp+f.power()+(elixirUntil>t and elixir or 0)
-  local u=roll(main and "oil mh" or "oil oh")
-  if id==3824 and u<.15 and shadowReady<=t then
-   shadowReady=t+10
-   spell("Shadow Oil",52.5+roll("oil damage")*8+.56*bonus,u/.15)
-   if unstable then stack(unstable,-1) end
-  elseif id==3829 and u<.1 then
-   spell("Frost Oil",33.8+roll("oil damage")*4+.269*bonus,u/.1)
-   if unstable then stack(unstable,-1) end
-  end
  end
  function X.drink(r)
   local potion=c.potion
   if c.potionID==250951 then periodic(r,1.5,1,12,33,.10,"potion tick")
-  elseif c.potionID==250953 then f.spell(r,280,roll("potion"),true);periodic(r,2,2,4,35)
+  elseif c.potionID==250953 then f.spell(r,280,roll("potion"),true,true);periodic(r,2,2,4,35)
   elseif potion.damage then f.spell(r,potion.damage,roll("potion"))
-  elseif potion.stats.sp then elixirUntil=now()+(potion.duration or 30);elixir=potion.stats.sp end
+  elseif potion.stats.sp then f.buff("elixir",{sp=potion.stats.sp},potion.duration or 30,1) end
  end
  local bomb,quick,haste5=c.bomb,{haste=3},{haste=5}
  -- Consumables with a cooldown of their own. True when a cast takes the global cooldown.
- function X.cooldowns()
+ -- busy: the global cooldown runs, only a bomb can go.
+ function X.cooldowns(busy)
   local t=now()
-  if c.juju and jujuReady<=t then
+  if c.juju and jujuReady<=t and not busy then
    jujuReady=t+60;f.juju(t+20)
    f.buff("juju",quick,20,1)
    local r=record("Juju Flurry");r.casts=r.casts+1
   end
-  if c.immolation and oilReady<=t then
+  if c.immolation and oilReady<=t and not busy then
    oilReady=t+15
    local r=record("Oil of Immolation");r.casts=r.casts+1
-   periodic(r,3,3,5,50)
+   pulses(r,3,5,50,"immolation")
   end
   if bomb and bombReady<=t and (not bomb.cast or f.gcd()<=t) then
    local r=record(bomb.name);r.casts=r.casts+1
@@ -205,7 +212,7 @@ function E.Extras(c,f)
   if bombReady>t and bombReady<at then at=bombReady end
   return at
  end
- local gloves=f.special(0,true,true)
+ local gloves=f.special(-c.stoneCrit,true,true)
  function X.gloves()
   local u=roll("holy gloves")
   if u>=.15 or now()<gloveReady then return end
@@ -217,63 +224,71 @@ function E.Extras(c,f)
    r.dmg=r.dmg+112*(.9+.2*roll("gloves damage"))*(outcome=="crits" and 2 or 1)*(c.mob==8 and 3 or 1)*magicTaken
   end
  end
- local sorcerer,cenarius,emblem={sp=70},{sp=132},{sp=c.mob==3 and 70 or 35}
  local function named(key,st,dur,label)
   f.buff(key,st,dur,1)
   local r=record(label);r.casts=r.casts+1
  end
- -- Instant poison and the initial application of Deadly Poison are harmful spell hits.
- -- Do not feed periodic damage or a proc's own triggered damage back into this listener.
+ -- A poison is a proc of the weapon (spell data, no "Not a Proc"): no trinket, enchant or set hears it, except Wrath of
+ -- Cenarius, which can proc from procs and rolls on each cast, landed or not (aura_helpers.go, canProcFrom).
+ local cenarius={sp=132}
  function X.poison()
-  local t=now()
-  if delivery then delivered() end
-  if ascend then stack(ascend,1) end
-  if c.holyGloves then X.gloves() end
-  if c.grandSorcerer and roll("sorcerer")<.07 and sorcererReady<=t then
-   sorcererReady=t+.1
-   named("sorcerer",sorcerer,20,"Grand Sorcerer")
-  end
-  if c.cenarius and roll("cenarius")<.05 then named("cenarius",cenarius,10,"Wrath of Cenarius") end
-  if c.emblem and roll("emblem")<.08 then named("emblem",emblem,10,"Draconic Infused Emblem") end
-  local u=c.dismantle and roll("dismantle")
-  if u and u<.3 and dismantleReady<=t then
-   dismantleReady=t+12
-   spell("Dismantle",60+roll("dismantle damage")*30,u/.3)
-  end
-  if c.spellProcs then
-   for _,pr in ipairs(c.spellProcs) do
-    -- The charged eye also reacts to damaging poison impacts, unlike melee-only effects.
-    local v=roll(pr.id.." poison")
-    if v<pr.spellChance and t>=pr.ready then
-     pr.ready=t+pr.icd;pr.fire(v/pr.spellChance,true)
-    end
-   end
-  end
+  if roll("cenarius")<.05 then named("cenarius",cenarius,10,"Wrath of Cenarius") end
  end
- -- Approximate guardians at five yards. Timers and creature damage use the
- -- measurements in sim/common/forever/item_guardians.go and its per-item files.
+ -- Creatures that an item calls (sim/common/forever/item_guardians.go and its per-item files, measured in logs). Each
+ -- fights on the table of its own level, without any hit, critical or expertise, at five yards from its target.
  -- Each loop of a creature reads one stream: every pass uses the same number of rolls.
  function X.summon(id,duration,r)
-  local start,stop=now(),now()+duration
+  local start,stop,level=now(),now()+duration,id==13049 and 57 or 60
   local function hit() return roll(id.." hit") end
   local function skill() return roll(id.." skill") end
   local function burst() return roll(id.." burst") end
   local function loop(first,step)
-   f.schedule(start+first,function(ev)
+   return f.schedule(start+first,function(ev)
     if now()>stop then return end
     local wait=step()
-    if wait and now()+wait<=stop then ev.t=E.snap(now()+wait) end
+    if wait then ev.t=E.snap(now()+wait) end
    end)
   end
-  local function landed(amount,u,magic)
-   if u<(magic and c.spellMissBase or .05+.015*(c.targetLevel-60)) then r.miss=r.miss+1;return end
-   r.hits=r.hits+1
-   if magic then r.dmg=r.dmg+amount*magicTaken
-   else
-    local armor=max(0,c.targetArmor-c.armorReduction-c.minorArmor-(c.sunder and 2250 or c.majorArmor))
-    r.dmg=r.dmg+amount*5500/(5500+armor)
-   end
+  local diff=max(0,min(3,c.targetLevel-level))
+  local tbl,miss=E.attackTable(diff,0),E.mech.spellMissByLevelDiff[diff]
+  local glance,low,high=tbl.glance,tbl.glanceMin,tbl.glanceMax
+  if id==13049 then
+   -- The whelp's blows all glance off a boss.
+   glance=max(0,min(1,(5*c.targetLevel-250)*.02));low=c.targetLevel>60 and .01 or .02
+   high=c.targetLevel>61 and .18 or c.targetLevel>60 and .29 or .45
+  end
+  local function swing(amount)
+   local u=hit()
+   if u<tbl.miss then r.miss=r.miss+1;return end
+   u=u-tbl.miss
+   if u<tbl.dodge then r.dodge=r.dodge+1;return end
+   local armor=f.bare()
+   amount=amount+c.gift
+   if u<tbl.dodge+glance then amount=amount*(low+(high-low)*hit());r.glance=r.glance+1 else r.hits=r.hits+1 end
+   r.dmg=r.dmg+amount*(1-armor/(armor+400+85*level))
+  end
+  local function lands(amount)
+   if skill()<miss then r.miss=r.miss+1;return end
+   r.hits=r.hits+1;r.dmg=r.dmg+amount*magicTaken
    return true
+  end
+  -- Its swings, `quick` times faster than their two seconds. A change of speed shortens what is left of the running one,
+  -- a spell that it has to cast starts it again at the end.
+  local beat,quick,busy=nil,1,0
+  local function swings(amount)
+   beat=loop(0,function() swing(amount());return 2/quick end)
+  end
+  local function pace(k)
+   quick=quick*k
+   if now()<=stop then f.move(beat,now()+(beat.t-now())/k) end
+  end
+  local function casts(first,length,wait,effect)
+   loop(first,function()
+    if now()<busy then return busy-now() end
+    busy=now()+length;f.move(beat,busy+2/quick)
+    f.schedule(busy,function() if now()<=stop then effect() end end)
+    return length+wait()
+   end)
   end
   if id==6251 then
    loop(1+skill()*.8,function()
@@ -282,34 +297,39 @@ function E.Extras(c,f)
     return 1.6+.04*skill()
    end)
   elseif id==13166 then
-   loop(skill()*15,function() named("squawk",haste5,240,"Battle Squawk") end)
-   loop(.1,function() landed(1,hit());return 2 end)
-  elseif id==17490 then
-   loop(.1,function() landed(2*72.543495*(.86+.28*hit()),hit());return 2 end)
+   -- One damage a swing, but every 15 to 30 seconds the Battle Chicken gets furious: ten seconds at twice the speed with a
+   -- hundred more. Its squawk quickens both of them by 5 %.
+   local fury=0
+   swings(function() return 1+fury end)
+   loop(skill()*15,function() named("squawk",haste5,240,"Battle Squawk");pace(1.05) end)
+   loop(skill()*30,function()
+    fury=100;pace(2)
+    f.schedule(now()+10,function() fury=0;pace(.5) end)
+    return 15+15*skill()
+   end)
+  elseif id==17490 then swings(function() return 2*72.543495*(.86+.28*hit()) end)
   elseif id==13049 then
-   loop(3+1.8*skill(),function() landed(4.38523*68.327675*(1+.293*(skill()-.5)),skill(),true);return 3.2+skill()*3.3 end)
-   loop(.1,function() landed(2*.73*68.327675*(.86+.28*hit())*(.01+.17*hit()),hit());return 4 end)
+   swings(function() return 2*.73*68.327675*(.86+.28*hit()) end)
+   casts(1.8*skill(),3,function() return .2+3.3*skill() end,function() lands(4.38523*68.327675*(1+.293*(skill()-.5))) end)
   elseif id==19804 then
-   local stacks,busy=0,0
-   loop(.1,function() if now()<busy then return busy-now() end;landed(115,hit());return 2 end)
-   loop(6+18*skill(),function()
-    busy=now()+2.2
-    f.schedule(busy,function()
-     if now()<=stop and landed((60+stacks*60)*(.95+skill()*.1),skill(),true) then stacks=min(5,stacks+1) end
-    end)
-    return 9.2+13*skill()
+   -- Each Flame Buffet that lands leaves 80 more damage for the fire spells that a bonus strengthens: its own, and the
+   -- breath of a Dragonbreath Chili.
+   local ends
+   swings(function() return 115 end)
+   casts(6+18*skill(),2.2,function() return 7+13*skill() end,function()
+    if lands(80*(.95+skill()*.1)+X.fire) then
+     X.fire=min(400,X.fire+80)
+     if ends then f.move(ends,now()+45)
+     else ends=f.schedule(now()+45,function() X.fire=0;ends=nil end) end
+    end
    end)
-   loop(2+63*burst(),function()
-    if now()<busy then return busy-now() end
-    busy=now()+1.7
-    f.schedule(busy,function() if now()<=stop then landed(300+60*stacks,burst(),true) end end)
-    return 41.7+20*burst()
-   end)
+   casts(2+63*burst(),1.7,function() return 40+20*burst() end,function() lands(305+X.fire) end)
   end
  end
  function X.clear()
   delivery,unstable,ascend,cloud,medallion,badge=nil,nil,nil,nil,nil,nil
-  graveReady,shadowReady,gloveReady,sorcererReady,dismantleReady,oilReady,jujuReady,bombReady,elixirUntil=0,0,0,0,0,0,0,0,0
+  graveReady,gloveReady,oilReady,jujuReady,bombReady=0,0,0,0,0
+  X.fire=0
  end
  return X
 end
