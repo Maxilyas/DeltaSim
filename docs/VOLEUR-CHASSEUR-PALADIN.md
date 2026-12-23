@@ -107,7 +107,9 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 
 ## Le Voleur avant le niveau 60
 
-Aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+Sans [la bêta](AVANT-60.md), aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`). La bêta remplace ceux qui servent à tuer.
+
+**Avec la bêta**, le moteur joue au niveau du joueur, de face, avec les rangs qu’il a appris (`RogueRanks.lua`, écrit par `tools/rogue_ranks.py`). La créature pare et bloque : ni Attaque sournoise, ni Embuscade, ni Disparition. Un coup d’arme bloqué touche en entier, mais n’est jamais critique. Ce qui revient en deux minutes ou plus n’est pas joué. Débiter ne l’est qu’au rang 2, avec trois points de son talent : ailleurs, il fait perdre 5 à 17 %. Riposte ne l’est pas : de vrais Voleurs en tirent 0,8 % de leurs dégâts. Barman Shanker blesse deux fois moins de face, Toofbreaker frappe deux fois plus, et quatre pièces Defias n’y font rien.
 
 **Comment ils ont été mesurés.** Trois fois, de trois façons qui ne se connaissent pas.
 
@@ -353,7 +355,9 @@ Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jus
 
 ## Le Paladin avant le niveau 60
 
-Aucun combat, aucun DPS avant le niveau 60 : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement les pièces proposées et leur ordre. Chacun de ses trois rôles a sa ligne dans `basis` (`Path.lua`).
+Sans [la bêta](AVANT-60.md), aucun combat, aucun DPS avant le niveau 60 : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement les pièces proposées et leur ordre. La bêta de Vindicte remplace ceux qui servent à tuer. Chacun de ses trois rôles a sa ligne dans `basis` (`Path.lua`).
+
+**Avec la bêta**, chaque sort de Vindicte prend le dernier rang appris (`PaladinRanks.lua`, écrit par `tools/paladin_ranks.py`). Horion sacré s’apprend au niveau 30. Tant que Champion de la Lumière n’est pas complet, le Marteau de courroux prend du temps et relance le coup blanc : il ne part que dans les deux dixièmes de seconde qui suivent un coup. Ce que donne un ensemble en statistiques compte, ses autres effets non, et l’addon le dit. Le bouclier de la créature est supposé suivre son niveau, 54 au niveau 63 dans la référence : cela pèse 1 % du DPS.
 
 **Vindicte.** Un petit modèle, qui a servi une fois et n’est pas dans le dépôt, fait tuer à un Paladin seul des monstres de son niveau, l’un après l’autre : rangs des sorts, points de vie, armure et dégâts des monstres de la référence, sceau, jugement, Frappe sacrée, bénédiction de puissance ou de sagesse, soins et repas, marche. On ajoute un peu d’une statistique et on cherche combien de puissance d’attaque raccourcirait autant le tour complet.
 

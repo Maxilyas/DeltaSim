@@ -18,7 +18,7 @@ Un addon pour WoW Forever, en Lua 5.1 : cette pièce améliore-t-elle mon person
 **Avant de coder**
 
 - Le moteur n’a qu’une source de hasard. Une série n’est jamais entamée pendant une autre : lire « D’où viennent les nombres d’une liste » dans [ATELIER.md](docs/ATELIER.md#doù-viennent-les-nombres-dune-liste).
-- Jamais plus affirmatif que le verdict, aucun DPS calculé avant le niveau 60, rien n’est équipé ni dépensé en jeu.
+- Jamais plus affirmatif que le verdict, aucun DPS avant le niveau 60 hors de [la bêta](docs/AVANT-60.md), rien n’est équipé ni dépensé en jeu.
 - Regarder les écrans, pas seulement les données : `tools/preview_fonts.sh`, puis `python tests/pictures.py` les dessine dans `apercus/`.
 - Hors de Windows, installer d’abord la référence avec `tools/setup_reference.sh`. Les fins de ligne passent par `tools/eol.py`.
 - Regarder les branches et les PR ouvertes : un travail est peut-être déjà en cours.

@@ -1,6 +1,6 @@
 # Le carnet de combats
 
-`Review.lua` lit le compteur de dégâts du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures serviront à donner un DPS avant le niveau 60 ([ce qui est décidé](../ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)).
+`Review.lua` lit le compteur de dégâts du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60, et à l’étendre aux autres classes.
 
 ## Ce que voit le joueur
 
@@ -10,7 +10,7 @@ La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour to
 - au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté, avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
-Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ».
+Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ». Quand [la bêta](AVANT-60.md) est allumée, l’estimation du même combat se place à côté : même créature, même durée, mêmes pièces, et les techniques que le joueur y a vraiment lancées.
 
 **Le carnet est éteint au départ.** Allumé, il garde les 400 derniers combats du personnage, d’au moins quatre secondes, dans les fichiers du joueur (`WTF/Account/…/SavedVariables/DeltaSim.lua`). **Copier mes mesures** ouvre une case où le texte se copie, et donne l’adresse d’une [demande GitHub](https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml). L’addon n’envoie rien : le jeu ne donne aucun accès à Internet.
 

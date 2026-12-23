@@ -1,4 +1,4 @@
-# DeltaSim 0.31.0 • Player guide
+# DeltaSim 0.32.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -56,7 +56,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-DeltaSim compares the stats of both items and gives no DPS: the reference behind the calculation only covers level 60.
+DeltaSim compares the stats of both items. The Retribution Paladin and the Rogue can also read [a DPS at their own level](#a-dps-at-your-level-in-beta).
 
 - **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. On its right stands the difference that weighs the most, never a DPS.
 
@@ -65,6 +65,17 @@ DeltaSim compares the stats of both items and gives no DPS: the reference behind
 - An uncertain answer sorts its differences into **To kill** and **To survive**: that one is yours to make.
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such. If it is really worth the trip, the page of the slot shows it, marked “To learn”, from a weapon master.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
+
+### A DPS at your level, in beta
+
+The **Retribution Paladin** and the **Rogue** have a DPS from level 10 on. Click **My DPS (beta)** at the bottom of the Gear page. Every item then says how much DPS it adds or takes away, on the same bar, and your total stands at the bottom of the window.
+
+![Worse, better, uncertain, in DPS](media/en/beta-infobulles.png)
+
+- **The fight**: you, alone and face to face with a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned.
+- **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
+- **It is an estimate.** In real fights, half of the Paladins do 0.9 to 1.2 times that number, and half of the Rogues 0.8 to 0.9 times ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French). Compare it with yours: Combat page, **My real fights**.
+- **To turn it off**: Settings, **My fight**.
 
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 
@@ -135,7 +146,7 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ![Your real DPS, ability by ability](media/en/vrais-combats.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help work out a DPS below level 60. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help give the other classes a DPS below level 60. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 

@@ -49,7 +49,7 @@ python tools/suites.py dock rolls     # deux contrôles, pour voir que tout marc
 
 ### Les règles
 
-- **Jamais plus affirmatif que le verdict.** Un écart dans sa marge n’est ni un oui ni un non. Aucun DPS calculé avant le niveau 60 : seulement celui que le jeu a mesuré.
+- **Jamais plus affirmatif que le verdict.** Un écart dans sa marge n’est ni un oui ni un non. Avant le niveau 60, un DPS calculé n’existe que dans [la bêta](docs/AVANT-60.md), éteinte au départ, et il dit qu’il en vient.
 - **Rien n’est fait à la place du joueur** : ni équiper, ni acheter, ni vendre, ni lancer un jet, ni envoyer un message. `tests/scenarios.py` refuse ces fonctions.
 - **Aucun coefficient ajusté** pour faire passer un test. Une correction qui dégrade une moyenne parce qu’elle retire une compensation se garde, et s’écrit.
 - **Le moteur n’a qu’une source de hasard.** Une série n’est jamais entamée pendant une autre ([pourquoi](docs/ATELIER.md#doù-viennent-les-nombres-dune-liste)).

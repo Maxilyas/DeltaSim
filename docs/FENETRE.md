@@ -46,7 +46,7 @@ Le retour à son équipement doit se voir sans le chercher. Dès que la fiche di
 
 - **La réponse avant les chiffres.** `V.answer` donne un signe, un mot et une couleur, jamais plus affirmatifs que le verdict : un écart plus petit que sa marge est « Trop proche ». Le texte seul suffit, la couleur n’est jamais la seule information.
 - **Chaque nombre s’explique.** « Surtout : … » nomme les techniques qui portent l’écart (`V.because`). « Au moins » signale un effet qui n’est pas compté et ne peut qu’ajouter (`L.limits`). Le petit « ? » dit d’où vient le nombre : combats, conditions, marge, écart avec WoWSims (`V.origin`, `Proof.lua`).
-- **Aucun DPS avant le niveau 60, ni sans moteur.** Les pages montrent alors des écarts de statistiques. Une phrase qui parle de combats a sa version `plain.` dans `Texts.lua`, que `S.text` choisit pour une classe sans moteur.
+- **Aucun DPS sans moteur, ni avant le niveau 60 hors de [la bêta](AVANT-60.md).** Les pages montrent alors des écarts de statistiques. Une phrase qui parle de combats a sa version `plain.` dans `Texts.lua`, que `S.text` choisit pour une classe sans moteur.
 - **Une page n’est jamais vide.** Sans pièce à comparer, elle nomme l’emplacement qui a le plus à gagner. Sans fiche complète, elle dit ce qui manque et mène à la correction.
 - **Un signe par sorte de réserve.** `V.badge` choisit entre « = » (trop proche ou pareil), « ± » (compromis) et « ? » (un effet n’est pas compté). Le même dessin sert dans la fenêtre, sur les emplacements du jeu et dans les sacs.
 - **Les noms sont ceux du jeu.** `Names.lua` demande au client les objets, les quêtes, les créatures et les factions affichés, et redessine quand ils arrivent. Une créature inconnue du serveur garde son nom anglais après trois lectures.
