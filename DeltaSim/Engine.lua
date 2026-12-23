@@ -385,8 +385,9 @@ function E.Prepare(profile)
 	local function rank(name) return learned(name, level, p.unlearned) end
 	c.level, c.rank = level, rank
 
-	c.ssRank = rank("SinisterStrike")
-	c.evisRank = (p.options and p.options.eviscerateRank9) and 9 or rank("Eviscerate")
+	-- A Rogue is born with the first ranks of these two: nobody lacks them, whatever `unlearned` says.
+	c.ssRank = max(1, rank("SinisterStrike"))
+	c.evisRank = (p.options and p.options.eviscerateRank9) and 9 or max(1, rank("Eviscerate"))
 	c.shankRank = rank("Shank")
 	c.sndRank = rank("SliceAndDice")
 	c.garroteRank = rank("Garrote")
@@ -578,7 +579,9 @@ function E.Prepare(profile)
 	-- Rotation options
 	local o = p.options or {}
 	c.useSnD = o.useSnD
-	if c.useSnD == nil then c.useSnD = t("ImprovedSliceAndDice") >= 3 end -- the WoWSims UI's default
+	-- The WoWSims UI's default. The first rank (20 % faster, the second at level 42 gives 30 %) is worth less than what its points do
+	-- in Eviscerate, even with the talent: 2 to 4 % less damage in 20 s in this engine, over twelve drawn characters a level.
+	if c.useSnD == nil then c.useSnD = c.sndRank > 1 and t("ImprovedSliceAndDice") >= 3 end
 	c.useVanishGarrote = o.useVanishGarrote ~= false and c.garroteRank > 0
 	c.duration = p.duration or 180
 	c.durationVariation = p.durationVariation or 0
