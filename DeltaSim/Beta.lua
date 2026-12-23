@@ -166,7 +166,7 @@ local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
 function B.tell(sheet,trial,slot,near)
- if not B.on() then return end
+ if B.quiet==GetTime() or not B.on() then return end
  local m=around(sheet)
  if not m then return end
  local key=near and sign(trial)
