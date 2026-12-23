@@ -129,6 +129,9 @@ local function sign(b)
  return table.concat(out,",")
 end
 local function blur(margin,dps) return math.sqrt(margin^2+(DOUBT*dps)^2) end
+-- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
+-- it is told on the page (Facts.lua), to half of itself.
+local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
 -- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
 -- weights of the class where no sum of steps can say.
 function B.tell(sheet,trial,slot,near)
@@ -163,14 +166,15 @@ function B.tell(sheet,trial,slot,near)
   if more then wake() end
  end
  if not out or dps<=0 then return end
+ local more=silent(trial.gear[slot])-silent(sheet.gear[slot])
+ out.delta,out.margin=out.delta+more,out.margin+.5*math.abs(more)
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(dps,sheet)
  return out
 end
 -- Do the fights of this level play what these two weapons do, or is there nothing to play?
 function B.plain(old,new)
  if not B.on() then return false end
- for _,id in pairs({old or false,new or false}) do if id and S.facts.effect(id) and not DeltaSimItems.items[id] then return false end end
- return true
+ return silent(old)==0 and silent(new)==0
 end
 -- What the worn equipment does in this fight, from the fights that measured the rest: {dps,n}.
 function B.total() local m=B.on() and around(L.baseline());return m and (m.own.n or 0)>0 and Q.dps(m) or nil,m and m.own.n or 0 end
