@@ -406,7 +406,7 @@ function F.row(base,before,item,slot,mate)
   end
   -- What rises weighed against what falls (Path.lua): a trade-off whose balance holds whatever the weights is no trade-off any
   -- more, and a gain that the speed of the weapon or an hour of practice can turn is one.
-  row.list.fights=S.beta.tell(base,trial,slot)
+  row.list.fights=S.beta.tell(base,trial,slot,F.near)
   row.tilt=S.path.tilt(row,item.id,base)
   if not row.swap and not row.hands then
    if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true
@@ -459,6 +459,7 @@ end
 function F.plan(base,item)
  local plan={level=S.live.level,rows={}}
  local before=F.total(base)
+ F.near=item.key
  for _,slot in ipairs(item.slots) do
   local row=F.row(base,before,item,slot)
   -- Read together when that says more than the weapon alone, unless it is better on its own already.
@@ -470,6 +471,7 @@ function F.plan(base,item)
   end
   plan.rows[#plan.rows+1]=row
  end
+ F.near=nil
  return plan
 end
 -- Ready before the first bag scan, which runs ahead of the first reading of the character.

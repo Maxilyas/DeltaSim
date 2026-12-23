@@ -115,29 +115,39 @@ local function sign(b)
  return table.concat(out,",")
 end
 local function blur(margin,dps) return math.sqrt(margin^2+(DOUBT*dps)^2) end
-function B.tell(sheet,trial,slot)
+-- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
+-- weights of the class where no sum of steps can say.
+function B.tell(sheet,trial,slot,near)
  if not B.on() then return end
  local m=around(sheet)
  if not m then return end
- local key=sign(trial)
- local one=known[key]
+ local key=near and sign(trial)
+ local one=key and known[key]
  if not one or one.model~=m then
   local p=M.build(trial,DeltaSimDB)
-  one={model=m,profile=not p.error and p or nil,key=key}
-  if one.profile then one.terms,one.blind=Q.read(m,p) end
-  known[key]=one;order[#order+1]=key
-  if #order>400 then known[table.remove(order,1)]=nil end
+  if p.error then return end
+  one={model=m,profile=p,item=near}
+  one.terms,one.blind=Q.read(m,p)
+  if key then
+   known[key]=one;order[#order+1]=key
+   if #order>200 then known[table.remove(order,1)]=nil end
+  end
  end
- if not one.profile then return end
- local dps=Q.dps(m)
- local out=one.n and {delta=one.delta,margin=blur(one.margin,dps),n=one.n} or not one.blind and Q.value(m,one.terms)
- if out and not one.n then out={delta=out.delta,margin=blur(out.margin,dps),n=0} end
+ local dps,out=Q.dps(m),nil
+ if one.n then out={delta=one.delta,margin=blur(one.margin,dps),n=one.n}
+ elseif not one.blind then
+  local sum=Q.value(m,one.terms)
+  if sum then out={delta=sum.delta,margin=blur(sum.margin,dps),n=0} else wake() end
+ end
  -- Its own fights, for what no sum can say and for what is too close to call.
- local close=out and math.abs(out.delta)<1.5*out.margin
- local more=not out and one.blind and TRIES[1] or close and TRIES[1]
- if one.n then more=nil;for _,n in ipairs(TRIES) do if close and n>one.n and out.margin>.004*dps then more=n;break end end end
- if more and one.want~=more then one.want=more;waiting[#waiting+1]=one end
- if more or not out then wake() end
+ if near then
+  local more
+  if one.n then
+   if math.abs(out.delta)<1.5*out.margin and one.margin>.004*dps then for _,n in ipairs(TRIES) do if n>one.n then more=n;break end end end
+  elseif one.blind or out and (math.abs(out.delta)<1.5*out.margin or out.margin>.015*dps) then more=TRIES[1] end
+  if more and one.want~=more then one.want=more;waiting[#waiting+1]=one end
+  if more then wake() end
+ end
  if not out or dps<=0 then return end
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(dps,sheet)
  return out
@@ -191,6 +201,8 @@ local function play(job)
  end
 end
 local told=0
+-- Changes with the worth of the statistics: every answer made before is read again (Auto.lua, Goals.lua).
+B.stamp=0
 local function tick()
  if combat() or not B.on() or not S.supported() then rest();return end
  if not S.live or S.stale then rest();return end
@@ -199,18 +211,19 @@ local function tick()
  if running and running.turn~=S.turn then running=nil end
  if not running then
   local job=next()
-  if not job then
-   rest()
-   if told>0 then told=0;S.loot.invalidate() end
-   return
-  end
+  if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate() end
+  if not job then rest();return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end
  running.job.budget=S.frame and S.frame:IsShown() and DeltaSimDB.budget or 2
  local ok,why=coroutine.resume(running.co,running.job)
  if not ok then B.lastError=tostring(why);rest();return end
  running.turn=S.turn
- if coroutine.status(running.co)=="dead" then running,B.holding=nil,nil;told=told+1 end
+ if coroutine.status(running.co)=="dead" then
+  local job=running.job
+  running,B.holding=nil,nil
+  if job.step then told=told+1 else S.auto.renew(job.one.item) end
+ end
 end
 wake=function()
  if combat() or not B.on() then return end
@@ -221,7 +234,10 @@ function B.set(on)
  DeltaSimDB.beta=on and true or false
  known,order,waiting,base,model={},{},{},nil,nil
  rest()
- if S.live then S.read() end
+ if S.live and not S.read() then return end
+ -- What the open window shows is another number now.
+ if S.frame and S.frame:IsShown() then S.total() end
+ if S.worth then S.worth.wake() end
 end
 for _,event in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED"}) do worker:RegisterEvent(event) end
 worker:SetScript("OnEvent",function(_,event) if event=="PLAYER_REGEN_DISABLED" then rest() elseif DeltaSimDB then wake() end end)

@@ -237,6 +237,11 @@ end
 local function again() asked,failed=nil,nil;if S.weighing then S.stop() end;wake();S.Draw() end
 local function lab(room) return function() S.essential.lab(room) end end
 local function rules(m)
+ -- At his own level, one fight only and nothing to prepare: his pieces, and the talents to come.
+ if S.beta.on() then
+  local go=F.ways()
+  m.rules={go.items,go.road};return
+ end
  for _,room in ipairs({"target","prep","talents","sets"}) do m.rules[#m.rules+1]={label=T("room."..room),tip=T("room."..room).."\n"..T("room."..room.."Tip"),run=lab(room)} end
 end
 -- Eight lines at most, the last one for everything else. The whole numbers written beside the bars
@@ -292,6 +297,7 @@ local function sources(r)
  return out
 end
 local function note(c)
+ if c.key=="beta" then return T("beta.note") end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
  local aside=S.sheet and S.sheet.options and S.sheet.options.place
@@ -424,6 +430,7 @@ local function ways()
   places={label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end},
   road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")}}
 end
+F.ways=ways
 -- What a Hunter shoots with beside his bow brings more than most pieces: no quiver in his bags, or ammunition that the shops
 -- beat at his level. The rule itself when the client does not say, nothing when both are fine.
 local function shots()

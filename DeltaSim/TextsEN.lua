@@ -564,6 +564,7 @@ local T={
  ["fact.armorValue"]="armor",
  ["fact.title"]="Stat differences",
  ["context.beta"]="At your level",["tip.in.beta"]="at your level",["dock.worthBeta"]="Your DPS as DeltaSim estimates it, alone against a creature of your level. Beta: it can be a few percent off.",
+ ["beta.note"]="Beta. You are alone, face to face with a creature of your level that stands still. In a real fight you move and change targets: you will do a little less.",
  ["fact.fights"]="≈ %s DPS at your level, give or take %s (beta)",["cell.fights"]="≈ %s DPS",["beta.within"]="within %s DPS   ·   beta",
  ["origin.beta"]="Beta: fights simulated at your level, alone and face to face with a creature of that level, for about twenty seconds. Nobody has measured everything below level 60 yet: the margin allows for it, and your total can be a few percent off.",
  ["fact.gain"]="Higher useful stats",
