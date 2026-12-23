@@ -1,6 +1,7 @@
 """Real fights below level 60 beside those of the beta: the public reports of Warcraft Logs (docs/AVANT-60.md).
 
     python tools/below60/logs.py find 100 --since 2026-12-05     opens so many reports that the sheets of the reference name: who levels there?
+    python tools/below60/logs.py find 100 --since 2026-12-05 --zone 90    the same for one dungeon, by its number in the game
     python tools/below60/logs.py read ROGUE                      their blows, their casts and their buffs
     python tools/below60/logs.py rules ROGUE                     armor, misses, dodges, parries, glancing and critical blows, by gap of levels
     python tools/below60/logs.py dps ROGUE                       alone on one creature: the real DPS beside the estimate of the same character
@@ -60,6 +61,11 @@ def find(a):
         t=f.read_text(encoding='utf8');days=re.findall(r'20\d\d-\d\d-\d\d',t)
         for c in re.findall(r'\b[A-Za-z0-9]{16}\b',t):
             if re.search(r'\d',c) and re.search('[A-Z]',c) and re.search('[a-z]',c):codes[c]=min(codes.get(c,'9'),min(days or ['9']))
+    # Or those of a dungeon where people still level, the last ones first: the site answers few of these questions in an hour.
+    if a.zone:
+        codes={}
+        first=datetime.datetime.fromisoformat((a.since or '2026-11-01')+'T00:00+00:00').timestamp()*1000
+        for x in ask('query($s:Float){reportData{reports(gameZoneID:%d,startTime:$s,limit:100){data{code startTime}}} rateLimitData{pointsSpentThisHour}}'%a.zone,s=first)['reportData']['reports']['data']:codes[x['code']]=(a.since or '')
     seen=load('reports.json');pool=sorted(c for c,d in codes.items() if c not in seen and d>=(a.since or ''))
     random.Random(a.seed).shuffle(pool)
     for k in range(0,min(a.n,len(pool)),20):
@@ -199,7 +205,7 @@ def dps(a):
     if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
-    f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1)
+    f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1);f.add_argument('--zone',type=int)
     for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted(NAMES))
     for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1)
     a=ap.parse_args();{'find':find,'read':read,'rules':rules,'dps':dps}[a.what](a)
