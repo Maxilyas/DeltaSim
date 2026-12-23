@@ -9,6 +9,9 @@ import advice
 
 WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933"}
 ROLE={'PALADIN':'retribution','ROGUE':None}
+# The points of the way that the addon advises, in its order: the offline client gives no talents.
+LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
+ 'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'}}
 LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
 function lines(id,shift)
@@ -31,7 +34,7 @@ end
 function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.idle() then return end end error("the beta never rests") end
 '''
 def session(token,level,beta=True,worn=None):
-    vm=advice.session(token,ROLE[token],level,'Alliance',worn or WORN.get((token,level),''))
+    vm=advice.session(token,ROLE[token],level,'Alliance',worn or WORN.get((token,level),''),talents=LEARNED.get(token,{}).get(level,''))
     vm.execute(LUA,name='tests/beta.py')
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
     return vm
