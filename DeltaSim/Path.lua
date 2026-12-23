@@ -134,6 +134,8 @@ local rated={cr=14,hr=10,haste=10,er=10}
 local percent={hit="hr",rhit="hr",sh="hr",crit="cr",rcrit="cr",sc="cr",speed="haste",rspeed="haste",cast="haste",exp="er",dodgep="dodge",parryp="parry",blockp="block"}
 local hands={[16]="mh",[17]="oh",[18]="bow"}
 local known,scale,first
+-- The same weights before what a level or a talent makes of them: what a point of Intellect is worth as mana alone.
+local mere={}
 -- What this class does not count and still looks at while it levels, written in grey beside a piece: it only tips the order
 -- of a list.
 local quiet={}
@@ -182,6 +184,7 @@ function W.weights()
  local w,mark={},{rates={},quiet={},effect=.5,slow={.4,3.4},talents={},types={}}
  local function lay(row) for word,v in pairs(row) do if mark[word]~=nil then mark[word]=v elseif type(word)=="string" then w[word]=v end end end
  lay(row)
+ mere={int=w.int,spi=w.spi,mp5=w.mp5,mana=w.mana}
  for _,step in ipairs(row) do if level>=step[1] then lay(step) end end
  for talent,adds in pairs(mark.talents) do for word,v in pairs(adds) do w[word]=(w[word] or 0)+v*(learned[talent] or 0) end end
  -- A wand is a weapon until the last level, like in Roles.lua.
@@ -309,8 +312,8 @@ local function half(base)
  end
  return heft.sum/7
 end
--- One point of the first statistic in damage a second, for who does so much: the half of the gauge stands for both.
-function W.rate(dps,base) return math.max(1e-6,.05*dps/half(base)) end
+-- One point of the first statistic in damage a second, when one of attack power brings so much (Beta.lua).
+function W.rate(power) local w,one=W.weights();return math.max(1e-6,power*one/math.max(.05,w.ap or w.rap or one)) end
 -- row is one of Facts.lua, id the new piece. gap: the balance. low and high: how far it goes when every weight is as wrong as it can
 -- be, on the same side. full: the half of the gauge. sure: "gain" or "loss" when the whole of it is on one side. told: the same
 -- before the effects that nobody reads.
@@ -321,7 +324,8 @@ function W.tilt(row,id,base)
  local signs={}
  local fights=row.list.fights
  local function put(word,delta,side,none)
-  local v=delta*(w[word] or none or .1*one)/one
+  -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
+  local v=delta*(fights and side=="mana" and mere[word] or w[word] or none or .1*one)/one
   gap=gap+v;stats=stats+v;open=open+(v*doubt(word,side))^2
   return v
  end
@@ -347,8 +351,10 @@ function W.tilt(row,id,base)
   end
  end
  if fights then
+  -- Three thousandths of the damage more or less are no error: nobody would feel them, and no answer is called wrong for them
+  -- (tools/tilt.py).
   local v=fights.delta/fights.rate
-  gap=gap+v;rest=rest+fights.margin/fights.rate;fights.weight=v
+  gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps)/fights.rate;fights.weight=v
   signs[v>0 and "up" or v<0 and "down" or "none"]=true
  end
  local new,old=db.items[id],db.items[row.old]

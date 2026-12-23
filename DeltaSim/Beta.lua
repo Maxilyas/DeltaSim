@@ -17,8 +17,9 @@ local LONG,AROUND=20,5
 -- Fights of a step, at first and at most, then those of an exchange. They are short: a thousand of them cost what sixty do in a raid.
 local FIRST,MOST=100,400
 local TRIES={200,600,1500}
--- What the rules that nobody measured at these levels can still move, beside chance: a share of the damage.
-local DOUBT=.005
+-- What the rules that nobody measured at these levels can still move, beside chance (docs/AVANT-60.md): a share of what a piece
+-- changes, and a share of all the damage for another weapon, whose speed decides how often everything happens.
+local DOUBT,ARMED=.15,.005
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
@@ -115,7 +116,15 @@ local base,model,version
 local function around(sheet)
  if version==S.version and base==sheet then return model or nil end
  local p=M.build(sheet,DeltaSimDB)
- if p.error or sheet.needsTalents or S.live.unreadable then model=false else model=Q.model(p) end
+ if p.error or sheet.needsTalents or S.live.unreadable then model=false
+ else
+  model=Q.model(p)
+  -- What one point of attack power is worth to this character: the measure that stands between the two halves of a balance.
+  local more=M.copy(p)
+  more.ap=more.ap+100
+  if more.rap then more.rap=more.rap+100 end
+  model.probe=Q.read(model,more)
+ end
  base,version=sheet,S.version
  return model or nil
 end
@@ -128,7 +137,7 @@ local function sign(b)
  for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
  return table.concat(out,",")
 end
-local function blur(margin,dps) return math.sqrt(margin^2+(DOUBT*dps)^2) end
+local function blur(margin,size,armed) return math.sqrt(margin^2+(DOUBT*size)^2+armed^2) end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
@@ -145,30 +154,40 @@ function B.tell(sheet,trial,slot,near)
   if p.error then return end
   one={model=m,profile=p,item=near}
   one.terms,one.blind=Q.read(m,p)
+  -- Another weapon, and not only an object in the other hand.
+  for _,hand in ipairs({"mh","oh"}) do if not S.same(p[hand],m.ref[hand]) then one.armed=true end end
   if key then
    known[key]=one;order[#order+1]=key
    if #order>200 then known[table.remove(order,1)]=nil end
   end
  end
  local dps,out=Q.dps(m),nil
- if one.n then out={delta=one.delta,margin=blur(one.margin,dps),n=one.n}
- elseif not one.blind then
-  local sum=Q.value(m,one.terms)
-  if sum then out={delta=sum.delta,margin=blur(sum.margin,dps),n=0} else wake() end
+ local armed=one.armed and ARMED*dps or 0
+ local unit,sum=Q.value(m,m.probe),not one.blind and Q.value(m,one.terms) or nil
+ if not unit or not sum and not one.blind then wake()
+ elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,sum.size,armed),n=0} or nil
+ else
+  -- The sum of its statistics and its own fights: each counts for what it knows.
+  local delta,margin,size=one.delta,one.margin,math.abs(one.delta)
+  if sum and sum.margin>0 and margin>0 then
+   local a,b=1/margin^2,1/sum.margin^2
+   delta,margin,size=(a*delta+b*sum.delta)/(a+b),1/math.sqrt(a+b),math.max(size,sum.size)
+  end
+  out={delta=delta,margin=blur(margin,size,armed),n=one.n}
  end
  -- Its own fights, for what no sum can say and for what is too close to call.
  if near then
   local more
   if one.n then
    if math.abs(out.delta)<1.5*out.margin and one.margin>.004*dps then for _,n in ipairs(TRIES) do if n>one.n then more=n;break end end end
-  elseif one.blind or out and (math.abs(out.delta)<1.5*out.margin or out.margin>.015*dps) then more=TRIES[1] end
+  elseif one.blind or out and one.armed and (math.abs(out.delta)<1.5*out.margin or out.margin>.015*dps) then more=TRIES[1] end
   if more and one.want~=more then one.want=more;waiting[#waiting+1]=one end
   if more then wake() end
  end
  if not out or dps<=0 then return end
  local more=silent(trial.gear[slot])-silent(sheet.gear[slot])
  out.delta,out.margin=out.delta+more,out.margin+.5*math.abs(more)
- out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(dps,sheet)
+ out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
  return out
 end
 -- Do the fights of this level play what these two weapons do, or is there nothing to play?
