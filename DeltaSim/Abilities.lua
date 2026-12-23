@@ -351,10 +351,14 @@ function E.NewFight(c)
  local function flurry(dmg)
   if bfUntil>t and targets(t)>1 then flurryLog.hits=flurryLog.hits+1;flurryLog.dmg=flurryLog.dmg+dmg end
  end
- local function mark(dmg,bleed)
-  local n,most=markCP,c.markCap
-  local cap=(most[1]+most[2]*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
-  if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+ local mark
+ do
+  local most,each=c.markCap[1],c.markCap[2]
+  mark=function(dmg,bleed)
+   local n=markCP
+   local cap=(most+each*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
+   if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+  end
  end
  local hits
  local ticks=c.hears.ticks -- who hears the ticks of any damage over time
@@ -1269,6 +1273,13 @@ function E.NewFight(c)
   return true
  end
  local free,locked=DeltaSimAPL(c,cast,sequence,price,cooldowns)
+ -- Nothing to wait for: the powers go at once, Adrenaline Rush when there is room for its energy.
+ if c.openly then
+  local function open(list)
+   return function(t,en,cp,left,cold,snd,bf,_,...) return list(t,en,cp,left,cold,en<=50 and huge or snd,bf,huge,...) end
+  end
+  free,locked=open(free),open(locked)
+ end
  -- The earliest cooldown still to come back that the rotation could use.
  local hasShank,hasVanish=c.shankRank>0,c.useVanishGarrote
  local function nextCooldown()
@@ -1367,10 +1378,7 @@ function E.NewFight(c)
     if able[held]() then cast[held]() end
     if not kept then held=nil end
    end
-   local slice,marked=sndUntil,markUntil
-   -- Nothing to wait for: the powers go at once, Adrenaline Rush when there is room for its energy.
-   if c.openly then marked,slice=huge,energy<=50 and huge or slice end
-   if kept or not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,slice,bfUntil,marked,exposeUntil,garroteUntil,
+   if kept or not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,sndUntil,bfUntil,markUntil,exposeUntil,garroteUntil,
      ruptureUntil,hemoUntil,ghostUntil,arUntil,eluneUntil,eurekaUntil,bfReady,arReady,bloodFuryReady,eluneReady,eurekaReady,shankReady,
      cbReady,premedReady,ghostReady) or kept then
     cooldownAt=nextCooldown();slowMoved=true
