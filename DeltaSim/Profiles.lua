@@ -461,8 +461,11 @@ function M.build(b,settings)
  
  if not b.loose and not M.validTalents(t) then p.error=T("error.tree") end
  if not p.mh then p.error=T("error.mainHand") end
- if t.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error=T("error.daggers") end
- if p.options.backstab==nil then p.options.backstab=not t.Mutilate and not t.Hemorrhage and t.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
+ -- Below level 60 a Rogue fights with what he has found: without two daggers, he does without Mutilate (Abilities.lua).
+ if t.Mutilate and not bare and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error=T("error.daggers") end
+ -- Backstab takes the back of the target. There, below level 60, a dagger serves it better than Sinister Strike until he has
+ -- Aggression or a better technique: 2 to 12 % more damage on average in this engine, from level 5 to level 50.
+ if p.options.backstab==nil then p.options.backstab=not p.target.front and not t.Mutilate and not t.Hemorrhage and (t.PuncturingWounds or bare and not t.Aggression) and p.mh and p.mh.type=="Dagger" or false end
  if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error=T("error.dagger") end
  for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
  add(M.brews(b))

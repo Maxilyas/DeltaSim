@@ -17,7 +17,7 @@ local unseen={[6774]=true,[13877]=true,[13750]=true,[14185]=true,[1857]=true} --
 E.offGCD=off
 E.finishers=finish
 function E.setupAbilities(c,p,val)
- local T,o=p.talents or {},p.options or {}
+ local T,o,low=p.talents or {},p.options or {},(p.level or 60)<60
  local function v(k,i) return val(k,i or 1,T[k]) end
  c.talents=T;c.primaryMult=p.primaryMult or 1
  c.evisCP=o.evisCP;c.ruptureMode=o.ruptureMode
@@ -28,11 +28,23 @@ function E.setupAbilities(c,p,val)
  c.front=p.target and p.target.front
  if c.front or c.rank("Vanish")==0 then c.useVanishGarrote=false end
  if c.front then c.backstab,c.ambushVanish,c.ambushGhost=nil,nil,nil end
+ if low then
+  local daggers=c.mh.type=="Dagger" and c.dw and c.oh.type=="Dagger"
+  T={}
+  for key,n in pairs(c.talents) do
+   -- Ghostly Strike opens the way to a Garrote: from the front it takes both points of Dirty Deeds, and the list leaves it out
+   -- without them. It is then as if he did not have it: Hemorrhage would wait for that Garrote. Mutilate takes two daggers.
+   if not (key=="GhostlyStrike" and c.front and (c.talents.DirtyDeeds or 0)<2 or key=="Mutilate" and not daggers) then T[key]=n end
+  end
+  c.talents=T
+  if c.rank("Backstab")==0 then c.backstab=nil end
+ end
  c.hemo=T.Hemorrhage;c.ghost=T.GhostlyStrike;c.mark=T.DeathMark;c.premed=T.Premeditation
  -- What comes back in two minutes or more, talents, powers of a people and worn pieces: who fights one creature after the other
  -- seldom has it. options.cooldowns says whether it is played. Below level 60, in front of the target, it is not unless he says so.
- local long,low=o.cooldowns,(p.level or 60)<60
+ local long=o.cooldowns
  if long==nil then long=not (low and c.front) end
+ c.long=long
  if not long then
   c.hasBF,c.hasAR,c.hasCB,c.premed,c.bloodFury,c.berserking=false,false,false,nil,false,false
   for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end
@@ -47,6 +59,12 @@ function E.setupAbilities(c,p,val)
  c.garroteCost=c.garroteCost+v("DirtyDeeds")
  c.vanishCD=c.vanishCD+v("Elusiveness")/1000
  c.markMult=1+v("CoupDeGrace",2)/100
+ -- The list keeps Eviscerate for a bleeding target when he has Serrated Blades, and gives Rupture to who has Blood Splatter or
+ -- Hemorrhage. On the way to level 60 many have the first without the others, or no Rupture yet: five points would wait for ever.
+ -- And a bleeding of 16 s beside Death Mark takes more points than a short fight gives: 2 to 6 % less damage in 20 s in this engine
+ -- from level 45 on, as much either way around 35 s, more beyond.
+ if low and (c.rank("Rupture")==0 or c.ruptureMode==nil and not T.FlawlessExecution and (T.DeathMark and c.duration<35
+  or T.SerratedBlades and not (T.BloodSplatter or T.Hemorrhage))) then c.ruptureMode=2 end
  -- The ceiling of Death Mark reads the critical chance of the character. What a sharpening stone adds goes to the blows alone
  -- (character_sheet.go, ScopedPercents).
  c.markCrit=p.crit or 0
