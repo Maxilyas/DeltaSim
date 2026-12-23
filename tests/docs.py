@@ -72,7 +72,7 @@ def the_links():
 
 # ---- files named in the text
 # What a page may name although it is not here, by the start of its path or by its name, and where it lives.
-ELSEWHERE={'.ref/':'the workspace of the references','apercus/':'the pictures that a check draws',
+ELSEWHERE={'DeltaSim.lua':'the file of the saved variables, on the computer of a player','.ref/':'the workspace of the references','apercus/':'the pictures that a check draws',
  'sim/':'WoWSims Forever','ui/':'WoWSims Forever','assets/':'WoWSims Forever','proto/':'WoWSims Forever',
  'Blizzard_':'the interface source of the client','Camelot/':'the same','Shared/':'the same','Mainline/':'the same','Interface/':'the folder of the game'}
 OTHERS={'Wow_loader.dll':'the client','db.json':'WoWSims Forever','leftover_db.json':'WoWSims Forever','capabilities_auto_gen.ts':'WoWSims Forever'}

@@ -472,8 +472,8 @@ function R.unweighed(before,after)
 end
 R.sync()
 
--- ---- /dsim role, points, stats. What asks for a fight says that there is none.
-local fights={dps=true,run=true,fresh=true,poison=true,bilan=true,boss=true,preparation=true,["préparation"]=true}
+-- ---- /dsim role, points, stats. What asks for a simulated fight says that there is none: the real ones have their page.
+local fights={dps=true,run=true,fresh=true,poison=true,boss=true,preparation=true,["préparation"]=true}
 function R.command(cmd,arg)
  local function say(text) print("|cffffd100DeltaSim|r "..text) end
  if cmd=="role" or cmd=="rôle" then

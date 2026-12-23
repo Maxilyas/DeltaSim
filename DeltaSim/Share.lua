@@ -106,9 +106,10 @@ function H.outfit(row,place)
  end
  return sign(text)
 end
--- A real fight of the player, read by the counter of the game or typed in.
+-- A real fight of the player, read by the counter of the game or typed in, or all those of a level.
 function H.fight(r)
- local dps,length=S.whole(r.dps),T("fight.seconds",math.floor(r.duration+.5))
+ if r.fights then return sign(T("share.level",S.review.digits(r.dps),r.level,r.fights)) end
+ local dps,length=S.review.digits(r.dps),T("fight.seconds",math.floor(r.duration+.5))
  local text=r.manual and T("share.typed",dps,length) or r.boss and T("share.boss",short(r.label),dps,length) or T("share.fight",dps,length)
  if r.model and r.model>0 then text=text.." "..T("share.model",S.percent(math.floor(100*r.dps/r.model+.5))) end
  return sign(text)

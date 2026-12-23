@@ -133,7 +133,7 @@ Les cinq moteurs ont des nombres écrits pour le niveau 60. Celui du Voleur en a
 ## Le plan
 
 1. **Les armes du Voleur, sans DPS** : fait. L’addon compte la vitesse de la main droite et le type d’arme que ses talents récompensent. C’est l’essentiel de ce que le joueur gagnerait à choisir ses pièces en DPS.
-2. **Un carnet de combats** : si le joueur le demande, l’addon note chacun de ses combats dans ses propres fichiers, à tous les niveaux et pour toutes les classes. Il peut les copier et les partager. Un outil hors du jeu les compte.
+2. **Un carnet de combats** : fait, depuis la 0.30 ([sa page](CARNET.md)). Si le joueur le demande, l’addon note chacun de ses combats dans ses propres fichiers, à tous les niveaux et pour toutes les classes. `tools/measures.py` les compte hors du jeu.
 3. **Le moteur du Voleur à tout niveau.** Au niveau 60, il doit rendre les mêmes nombres au dernier chiffre. En dessous, il doit retrouver `reference.json`.
 4. **La page**, en « bêta » : en mode expert, éteinte au départ, « ≈ 85 DPS, à 10 % près, contre une créature de ton niveau », en gris, à côté du DPS réel du joueur. Une pièce s’écrit en part du DPS, jamais « mieux » ni « moins bien ».
 5. **Classe par classe**, quand les combats enregistrés retrouvent le calcul à 10 % près.

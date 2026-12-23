@@ -95,6 +95,8 @@ if DeltaSim.class.engine then
   allowed[#allowed+1]=(DeltaSim.texts[key]:gsub(DeltaSim.texts["role.ofClass"],DeltaSim.texts["role.ofRole"]))
  end
 end
+-- The real fights are open to every role: their door, on the page of the role. Last, because longer sentences name it too.
+for _,key in ipairs({"real.view.low","real.view.real"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
 local function strip(text)
  text=text:gsub("|T.-|t",""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","")
  for _,sentence in ipairs(allowed) do

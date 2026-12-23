@@ -1,4 +1,4 @@
-# DeltaSim 0.29.0 • Guide de jeu
+# DeltaSim 0.30.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -125,6 +125,14 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 
 Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. Quand ton mana est presque vide avant la fin, la page dit vers quel moment : quelques points de mana comptent alors autant que des dégâts. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet.
 
+**À tous les niveaux et pour tous les rôles**, le même bouton montre ton vrai DPS, lu dans le compteur du jeu : chaque technique, combien de fois elle a servi, et combien elle a fait par coup.
+
+![Ton vrai DPS, technique par technique](media/vrais-combats.jpg)
+
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider à calculer un DPS avant le niveau 60 ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
+
+![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
+
 ![Ce que chaque changement de tenue a apporté](media/progression.jpg)
 
 **Ma progression** raconte ton chemin depuis le niveau 60 : une marche par tenue portée, et ce que chacune t’a apporté. Survole une marche pour la lire, clique pour voir les pièces. Tes anciennes tenues combattent à nouveau, avec le même calcul, la même préparation et le combat choisi en bas : seul ton équipement fait monter la courbe. DeltaSim note une tenue quand son total est calculé, une par heure au plus.
@@ -190,7 +198,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire, *
 | --- | --- |
 | `/dsim` | Ouvrir ou fermer la fenêtre |
 | `/dsim objectifs`, `combat`, `atelier`, `talents`, `preparation`, `boss`, `tenue`, `reglages` | Aller directement à une page ou à une salle |
-| `/dsim bilan`, `progression` | Tes vrais combats, ton chemin |
+| `/dsim bilan`, `progression` | Tes vrais combats et leur carnet, ton chemin |
 | `/dsim sacs`, `banque`, `butin` | Ouvrir la liste correspondante |
 | `/dsim butin` suivi d’un lien | Comparer un objet que tu n’as pas |
 | `/dsim verdict` suivi d’un lien | Écrire la comparaison complète dans ton chat, pour toi seul |

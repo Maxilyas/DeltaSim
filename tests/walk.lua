@@ -191,10 +191,35 @@ local function way(level)
  date=calendar
  E.face()
 end
+-- The real fights at any level, and the logbook: nothing yet, one fight, a whole level with two weapons and a pet, the text to
+-- copy, and the DPS of each level.
+local function dealt(level)
+ local E,R,L,H=S.essential,S.review,S.logbook,S.history
+ E.navigate(3);E.face("real");main("real of "..level)
+ S.state.reviews={{at=1,label="Vieux sanglier",dps=36.4,total=728,duration=20,source="1/20/728",spells={[0]=400,[1752]=212.5,[99999999]=20},swings={[0]=8,[1]=11,[2]=0},casts={[1752]=3},pet={[0]=70,[17253]=25.5},petCasts={[17253]=2}}}
+ R.choose(1);main("real one fight")
+ L.set(true);main("log on")
+ local rows,levels={},{}
+ for j=1,14 do rows[j]=(j%2+1)..";"..level..";elite;1190;1;1;"..(12+j)..";"..(300+20*j)..";0="..(150+j)..",1752=90/2,p0=40,p17253=30/2;6/8/0" end
+ for _,at in ipairs({math.max(1,level-2),math.max(1,level-1),level}) do levels[at]={12,240,at*300,5000,at*at*8000,at*6200,at,at*2} end
+ S.state.log={on=true,last=2,rows=rows,levels=levels,sheets={level..";;16=2140;;;ap=90",level..";;16=10823;;;ap=99"}}
+ L.known=nil;R.whole=true;main("log level")
+ lines("real sentences of "..level,{S.share.fight(L.level(level)),S.share.fight(S.state.reviews[1])})
+ E.navigate(1);settle();main("gear with a measured DPS");E.navigate(3);E.face("real")
+ R.copy=true;main("log copy");R.confirm="book";main("log clear");R.copy,R.confirm=nil,nil
+ if H.kind() then
+  E.face("past");H.real=true;main("way of the DPS")
+  for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn and c.h>250 then c.fn();main("way of the DPS, a level") end end
+  if level==60 then H.before=true;main("way of the DPS before 60");H.before=nil end
+  H.real,H.key=nil,nil
+ end
+ S.state.log,S.state.reviews,R.row,R.whole=nil,nil,nil,nil
+ E.face()
+end
 local function combat(level)
  local E=S.essential
  E.navigate(3);main("fight waiting");settle();main("fight")
- way(level)
+ way(level);dealt(level)
  -- A class without an engine has a page for its roles instead.
  if not S.engine then for j=1,#S.roles.list do S.essentialModel().contexts[j].run();settle();main("role "..j);E.navigate(1);settle();main("gear as role "..j);E.navigate(3) end;S.roles.choose(nil);return end
  if level==60 and not S.ep then
@@ -209,7 +234,7 @@ local function combat(level)
   S.state.reviews[1].model=300;main("real above")
   local r=S.state.reviews[1];lines("real sentences",{S.share.fight(r),S.share.fight({dps=1402,duration=94,label="Onyxia",boss=true}),S.share.fight({dps=402,duration=94,label="?"})})
   S.state.reviews[1].warn=nil;S.state.reviews[1].source="x";main("real check")
-  R.import(true);main("real import");R.confirm=true;main("real sure");R.confirm=nil
+  R.import(true);main("real import");R.confirm="list";main("real sure");R.confirm=nil
   S.state.reviews[1].duration=2000;R.compare();main("real too long")
   E.real=nil
  end

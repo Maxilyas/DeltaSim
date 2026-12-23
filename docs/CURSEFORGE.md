@@ -19,7 +19,7 @@ Tout ce que la fiche demande, prêt à copier. La marche à suivre, clic par cli
 | Issues | `https://github.com/Maxilyas/DeltaSim/issues` |
 | Allow comments | Oui. La fiche y renvoie les joueurs |
 | Experimental | Non, sinon l’addon n’apparaît pas dans l’application |
-| Game version | WoW Forever, 1.60.1 |
+| Game version | WoW Forever, 1.60.1 et 1.60.2 |
 | Release type | Beta, jusqu’à décision contraire |
 
 Le résumé fait 135 caractères. Un autre projet Forever publié donne 150 comme limite ; CurseForge ne l’écrit nulle part.
@@ -46,6 +46,14 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 ## D’où viennent ces règles
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
+
+## Changelog · 0.30.0
+
+- My real fights opens at every level and for every role: your DPS as the game counted it, ability by ability, how often and how much per use.
+- The fight log, off at first, keeps your fights in your own files. It shows the average of your level with its margin, and what each of your weapons gave.
+- My progress then shows your real DPS, level after level.
+- Copy my measures gives a text without any name, to share if you want to help work out a DPS below level 60.
+- The blows of a pet have lines of their own: they were mixed with those of its master.
 
 ## Changelog · 0.29.0
 

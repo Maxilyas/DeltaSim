@@ -1,0 +1,25 @@
+name: Mes mesures · My measures
+description: Les combats que ton addon a gardés, pour calculer un DPS avant le niveau 60. The fights your addon kept, to work out a DPS below level 60.
+title: "Mesures : "
+labels: ["mesures"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dans le jeu : `/dsim bilan`, **Copier mes mesures**, un clic dans la case, puis Ctrl+C. Le texte ne contient aucun nom.
+        In the game: `/dsim fights`, **Copy my measures**, a click in the box, then Ctrl+C. The text holds no name.
+  - type: textarea
+    id: mesures
+    attributes:
+      label: Le texte copié · The text you copied
+      placeholder: "DeltaSim-carnet-1;0.30.0;…"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: remarques
+    attributes:
+      label: À savoir · Anything to know
+      description: Un camarade, un familier, une potion, une façon de jouer. A group mate, a pet, a potion, a way to play.
+    validations:
+      required: false

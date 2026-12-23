@@ -2,8 +2,9 @@
 -- never a number: a DPS only compares with another of the same calculation, the same preparation and the same fight. So
 -- the old outfits fight again today (Bench.lua), all by the rules of today, in the fight chosen under the page. An
 -- update of DeltaSim or a setting never passes for progress.
--- Before level 60 there is no DPS: one step for each level, with the average level of the pieces that the game itself
--- writes on the character sheet. It is a landmark and no answer, and the page says so.
+-- Before level 60 no DPS is computed: one step for each level, with the average level of the pieces that the game itself
+-- writes on the character sheet. It is a landmark and no answer, and the page says so. Who keeps his fights (Logbook.lua)
+-- has a second line there: the DPS that the game really counted at each level.
 local S,M,C,db=DeltaSim,DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog
 local F,T,B,W,D,X,Z=S.native,S.text,S.bench,S.workshop,S.describe,S.exchange,S.workshop.rooms.sets
 local H={}
@@ -17,11 +18,14 @@ local FROM=10
 function H.kind()
  local level=S.live and S.live.level
  if level==60 then return S.engine and not S.ep and "dps" or nil end
- return level and level>=FROM and level<60 and type(GetAverageItemLevel)=="function" and "level" or nil
+ return level and level<60 and (level>=FROM and type(GetAverageItemLevel)=="function" or #S.logbook.levels()>1) and "level" or nil
 end
 
+-- Two lines can tell the levels: the pieces, and the DPS of the real fights. The one on the page.
+local levels
+local function second() local n=#S.logbook.levels();return n>1 and (H.real or #levels()<2) end
 -- The line under the title of the page.
-function H.sub() return T((H.kind()=="level" or H.before) and "history.subLevel" or "history.sub") end
+function H.sub() return T((H.kind()=="level" or H.before) and (second() and "history.subDps" or "history.subLevel") or "history.sub") end
 
 -- ---- what is kept
 -- The saved lists, without what a damaged file could hold. Reading them writes nothing.
@@ -124,7 +128,7 @@ local function outfits()
  for j=#list-1,1,-1 do if not fights(list[j]) then table.remove(list,j) end end
  return list
 end
-local function levels()
+function levels()
  local list,saved={},S.state and S.state.levels
  for n=FROM,59 do
   local q=type(saved)=="table" and saved[n]
@@ -299,7 +303,11 @@ end
 local function chosen(ui,X,Y,w,h,p,list,text,color)
  F.well(ui,X,Y,w,h)
  F.text(ui,X+16,Y+8,150,26,when(p),F.gold,16)
- if not list then F.text(ui,X+16,Y+42,w-32,40,T(p.level and "history.startLevel" or "history.start"),F.ink,14,nil,2);return end
+ if not list then
+  F.text(ui,X+16,Y+42,w-32,40,T(p.dps and "history.dpsStart" or p.level and "history.startLevel" or "history.start"),F.ink,14,nil,2)
+  if p.dps then F.text(ui,X+170,Y+8,w-186,26,text,color,16,"RIGHT") end
+  return
+ end
  F.text(ui,X+170,Y+8,w-186,26,text,color,16,"RIGHT")
  if #list==0 then F.text(ui,X+16,Y+42,w-32,40,T("sets.same"),F.dim,14,nil,2);return end
  local shown,total=2,math.ceil(#list/2)
@@ -313,14 +321,17 @@ end
 local HEAD,CHART,GAP=60,306,8
 -- The answer above the line: a number, two short lines, how it was counted. A character that grew with DeltaSim can
 -- look at both parts of its way.
-local function head(ui,X,Y,w,number,color,first,second,how)
+-- other: the second line of the same levels.
+local function low() return #levels()>1 or #S.logbook.levels()>1 end
+local function head(ui,X,Y,w,number,color,first,second,how,other)
  F.well(ui,X,Y,w,HEAD)
  F.help(ui,X+w-36,Y+20,20,how)
- if H.kind()=="dps" and #levels()>1 then
-  F.button(ui,X+w-206,Y+16,156,28,T(H.before and "history.after" or "history.before"),function() H.before,H.key,H.line=not H.before or nil,nil,1 end,"dark",nil,13)
- end
+ local right=X+w-50
+ local function button(label,run) right=right-156;F.button(ui,right,Y+16,156,28,label,run,"dark",nil,13);right=right-8 end
+ if H.kind()=="dps" and low() then button(T(H.before and "history.after" or "history.before"),function() H.before,H.key,H.line=not H.before or nil,nil,1 end) end
+ if other then button(other.label,other.run) end
  local size=F.width(number,28)+4
- local room=w-size-240
+ local room=right-X-size-30
  F.text(ui,X+16,Y+8,size,44,number,color,28)
  F.text(ui,X+26+size,Y+9,room,22,first,F.ink,15)
  F.text(ui,X+26+size,Y+32,room,20,second,F.dim,12)
@@ -334,9 +345,34 @@ end
 local function pick(list) for j,p in ipairs(list) do if p.key==H.key then return j end end return #list end
 local function choose(p) return function() H.key,H.line=p.key,1 end end
 
+-- The DPS of the real fights, level after level, and the pieces that changed meanwhile when they were noted.
+local function dealt(ui,X,Y,w,h,list,worn,other)
+ local at={}
+ for _,q in ipairs(worn) do at[q.level]=q.outfit end
+ local n,digits=#list,S.review.digits
+ for _,p in ipairs(list) do p.key=p.level end
+ local picked=pick(list)
+ local steps,points={},{}
+ for j,p in ipairs(list) do
+  local before=list[j-1]
+  steps[j]=before and at[before.level] and at[p.level] and changes(at[before.level],at[p.level]) or nil
+  p.text=T("history.dpsLine",p.margin and T("log.near",digits(p.dps),digits(math.max(.1,p.margin))) or digits(p.dps).." DPS",p.fights,digits(p.least),digits(p.most))
+  -- A step is only written when it is beyond both margins: two or three fights say nothing.
+  local up=before and p.margin and before.margin and p.dps-before.dps
+  local clear=up and math.abs(up)>math.sqrt(p.margin^2+before.margin^2)
+  points[j]={value=p.dps,label=tostring(p.level),tip=T("history.level",p.level)..T("history.colon")..p.text,note=clear and (up>0 and "+" or "-")..digits(math.abs(up)) or nil,face=clear and (up>0 and "up" or "down") or nil,
+   weight=clear and math.abs(up) or 0,run=choose(p)}
+ end
+ head(ui,X,Y,w,digits(list[n].dps),F.ink,T("history.dpsNow",list[n].level),T("history.dpsThen",digits(list[1].dps),list[1].level),T("history.howDps"),other)
+ stairs(ui,X,Y+HEAD+GAP,w,CHART,points,picked,T("history.dpsUnit"),T("history.levelFoot"))
+ local y=HEAD+CHART+2*GAP
+ chosen(ui,X,Y+y,w,h-y,list[picked],steps[picked],list[picked].text,F.ink)
+end
 local function levelling(ui,X,Y,w,h)
- local list=levels()
+ local list,real=levels(),S.logbook.levels()
  local n=#list
+ local other=n>1 and #real>1 and {label=T(H.real and "history.itemView" or "history.dpsView"),run=function() H.real,H.key,H.line=not H.real or nil,nil,1 end} or nil
+ if second() then dealt(ui,X,Y,w,h,real,list,other);return end
  if n<2 then alone(ui,X,Y,w,h,T(n==1 and "history.oneLevel" or "history.noLevel",n==1 and list[1].value),T("history.oneLevelText"));return end
  local picked=pick(list)
  local steps,points={},{}
@@ -346,13 +382,13 @@ local function levelling(ui,X,Y,w,h)
   p.text=T("history.average",p.value)..(up and ", "..(up>0 and "+" or "")..up or "")
   points[j]={value=p.value,label=tostring(p.level),tip=told(p,steps[j] or {},p.text),note=up and up>0 and "+"..up or nil,weight=up or 0,run=choose(p)}
  end
- head(ui,X,Y,w,tostring(list[n].value),F.ink,T("history.averageNow"),T("history.averageThen",list[1].value,list[1].level),T("history.howLevel"))
+ head(ui,X,Y,w,tostring(list[n].value),F.ink,T("history.averageNow"),T("history.averageThen",list[1].value,list[1].level),T("history.howLevel"),other)
  stairs(ui,X,Y+HEAD+GAP,w,CHART,points,picked,T("history.averageUnit"),T("history.levelFoot"))
  local y=HEAD+CHART+2*GAP
  chosen(ui,X,Y+y,w,h-y,list[picked],steps[picked],list[picked].text,F.ink)
 end
 function H.draw(ui,X,Y,w,h)
- if H.kind()=="level" or H.before and #levels()>1 then levelling(ui,X,Y,w,h);return end
+ if H.kind()=="level" or H.before and low() then levelling(ui,X,Y,w,h);return end
  local list=outfits()
  local n=#list
  if n<2 then alone(ui,X,Y,w,h,T(list[1].now and "history.soon" or "history.one"),T("history.oneText"));return end
