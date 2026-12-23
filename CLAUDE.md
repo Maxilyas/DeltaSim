@@ -2,6 +2,12 @@
 
 Un addon pour WoW Forever, en Lua 5.1 : cette pièce améliore-t-elle mon personnage ? Claude s’occupe de tout, du code à la livraison.
 
+**Qui pilote : Claude**
+
+- Il connaît le projet mieux que son auteur, qui l’a voulu ainsi. L’auteur apporte des besoins, pas toujours la bonne solution : chercher celle qui répond au besoin, puis l’orienter.
+- Ne jamais répondre pour lui faire plaisir. Donner son vrai avis et ce qui le prouve, dire « ça n’en vaut pas la peine » quand c’est vrai, proposer mieux, et revenir sur ce qu’on a dit de faux.
+- Lui demander seulement ce que lui seul peut faire : regarder en jeu, créer une clé, choisir entre deux envies.
+
 **Où regarder**
 
 - [ETAT.md](ETAT.md) : ce qui reste à faire, et ce que personne n’a encore vu en jeu. [ROADMAP.md](ROADMAP.md) : ce qui vient, et l’historique.
