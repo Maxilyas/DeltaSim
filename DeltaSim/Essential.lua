@@ -177,7 +177,8 @@ local function present(row,required,reach)
   return
  end
  local lead=V.lead(row,true)
- if lead and lead.key=="fights" then view.main=S.facts.cell(lead) end
+ -- What the fights of his level say comes first, before the statistics that make it.
+ if lead and lead.key=="fights" then view.main=S.facts.cell(lead);view.cells[1]=view.main end
  for _,fact in ipairs(row.facts) do
   local cell=S.facts.cell(fact)
   if fact==lead then view.main=cell end

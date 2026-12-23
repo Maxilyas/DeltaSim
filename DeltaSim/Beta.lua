@@ -152,6 +152,12 @@ function B.tell(sheet,trial,slot,near)
  out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(dps,sheet)
  return out
 end
+-- Do the fights of this level play what these two weapons do, or is there nothing to play?
+function B.plain(old,new)
+ if not B.on() then return false end
+ for _,id in pairs({old or false,new or false}) do if id and S.facts.effect(id) and not DeltaSimItems.items[id] then return false end end
+ return true
+end
 -- What the worn equipment does in this fight, from the fights that measured the rest: {dps,n}.
 function B.total() local m=B.on() and around(L.baseline());return m and (m.own.n or 0)>0 and Q.dps(m) or nil,m and m.own.n or 0 end
 
