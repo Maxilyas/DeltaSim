@@ -565,6 +565,8 @@ local T={
  ["fact.title"]="Stat differences",
  ["context.beta"]="At your level",["tip.in.beta"]="at your level",["dock.worthBeta"]="Your DPS as DeltaSim estimates it, alone against a creature of your level. Beta: it can be a few percent off.",
  ["beta.note"]="Beta. You are alone, face to face with a creature of your level that stands still. In a real fight you move and change targets: you will do a little less.",
+ ["beta.try"]="Show my DPS (beta)",["beta.tryTip"]="Your estimated DPS at your level, and what each piece changes in it.\nTo go back to statistics alone: Settings, “My fight”.",
+ ["beta.offer"]="For your class I can also estimate your DPS at your level. It is a beta: turn it on and off whenever you like.",
  ["beta.foe"]="level %d creature",
  ["beta.ratio"]="Your real DPS is %d%% of the estimate (beta).",["beta.model"]="Estimate",
  ["beta.limit"]="Beta: this DPS comes from fights simulated at your level, alone against a creature.",

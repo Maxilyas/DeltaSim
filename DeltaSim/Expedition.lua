@@ -243,8 +243,14 @@ local function bar(ui,v,X,Y)
   if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
   if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
-  F.text(ui,X+20,y,v.contexts and 330 or 770,38,v.contexts and lay(v.subtitle or "",13,330,2) or fit(v.subtitle or "",13,770),dim,13,nil,v.contexts and 2 or nil)
-  if v.summaryTip then ui.hit(X+16,y,v.contexts and 334 or 700,38,nil,v.summaryTip) end
+  -- The DPS of his level is one click away: its button stands between the sentence and the roles.
+  local free=v.contexts and (v.offer and 292 or 330) or v.offer and 580 or 770
+  F.text(ui,X+20,y,free,38,v.contexts and lay(v.subtitle or "",13,free,2) or fit(v.subtitle or "",13,free),dim,13,nil,v.contexts and 2 or nil)
+  if v.summaryTip then ui.hit(X+16,y,v.contexts and free+4 or math.min(700,free),38,nil,v.summaryTip) end
+  if v.offer then
+   local w=math.ceil(long(v.offer.label,13))+22
+   F.button(ui,v.contexts and X+26+free or X+WIDE-18-w,y+2,w,34,v.offer.label,v.offer.run,"dark",v.offer.tip,13)
+  end
  end
  if v.contexts then choices(ui,v,X,y) end
 end

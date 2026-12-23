@@ -352,9 +352,11 @@ local function contexts(v)
  -- Without a fight to choose, there is a role to choose.
  if not S.engine or S.ep and S.roles.now then v.contexts,v.roles=S.roles.options(),true;return end
  local c=X.current()
- if not c or c.key=="beta" then return end
- -- With both, the role stands before the fights: a click leads to the others, in the settings.
+ if not c then return end
  local role=S.roles.now
+ -- At his own level there is one fight only (Beta.lua): the roles keep their place there.
+ if c.key=="beta" then if role then v.contexts,v.roles=S.roles.options(),true end;return end
+ -- With both, the role stands before the fights: a click leads to the others, in the settings.
  if role then v.role={label=role.name,tip=role.name.."\n"..T("role.side."..role.side).."\n"..T("role.change"),run=function() E.settings=2;E.navigate(4) end} end
  v.contexts={}
  local function choice(key,label,run)
@@ -795,7 +797,7 @@ pages[2]=function(v)
  local list={}
  if S.roles.now then S.roles.settings(list) end
  if S.ep and S.engine then list[#list+1]={kind="note",key="score"}
- elseif S.engine and v.contexts then list[#list+1]={kind="choice",key="context",options=v.contexts}
+ elseif S.engine and v.contexts and not v.roles then list[#list+1]={kind="choice",key="context",options=v.contexts}
  elseif S.beta.possible() then
  elseif S.engine then list[#list+1]={kind="note",key="low"} end
  if S.beta.possible() then list[#list+1]={kind="switch",key="beta",on=S.beta.on(),run=function() S.beta.set(not S.beta.on()) end} end
@@ -945,6 +947,7 @@ function E.model()
  v.stop=S.busy and stop or nil
  result(v,profile,blocked)
  if not S.engine or not blocked and not v.missing then contexts(v) end
+ v.offer=S.fight.ways().dps
  if v.missing then repair(v,profile) end
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)

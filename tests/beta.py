@@ -149,6 +149,19 @@ def roles():
     """A Paladin who heals or tanks has no fights: nothing of the beta is his. Neither is it of a class that waits for its turn."""
     vm=session('PALADIN',38,False)
     print(vm.execute('''
+-- Off, one button of the page offers it, and the page of the role says that it exists. A click, and the number is there.
+local E,T=S.essential,S.text
+local function view() E.navigate(1);S.Draw();pcall(mockDrain,20000);return E.model() end
+local v=view()
+assert(v.offer and v.offer.label==T("beta.try") and v.roles and #v.contexts==3 and v.unit~="DPS")
+local known=S.fight.model().known
+assert(known and #known.actions==4 and known.text[2]==T("beta.offer"))
+v.offer.run();settle()
+v=view()
+assert(B.on() and not v.offer and v.value and v.unit=="DPS" and v.roles and #v.contexts==3,"the beta keeps the choice of the role")
+assert(not S.fight.model().known)
+return "Offered in one click, and the roles stay at the bottom of the page OK"'''))
+    print(vm.execute('''
 DeltaSimDB.beta=true
 S.roles.choose("holy");pcall(mockDrain,20000)
 assert(not B.possible() and not B.on() and S.engine==nil and S.sheet.at==nil and S.worth()==nil)
@@ -157,7 +170,7 @@ assert(B.on() and S.engine=="mana" and S.sheet.at==level)
 return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
     vm=advice.session('MAGE','frost',30,'Alliance','')
     vm.execute('DeltaSimDB.beta=true;S.read()')
-    assert not vm.eval('S.beta.possible() or S.beta.on()') and vm.eval('S.engine')is None
+    assert not vm.eval('S.beta.possible() or S.beta.on()') and vm.eval('S.engine')is None and vm.eval('S.fight.ways().dps')is None
     print("A Mage waits for his turn OK")
 
 def real():

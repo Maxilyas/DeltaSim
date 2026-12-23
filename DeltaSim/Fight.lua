@@ -428,7 +428,9 @@ end
 local function ways()
  return {items={label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end},
   places={label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end},
-  road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")}}
+  road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")},
+  -- His class fights at his level, and he has not asked for it yet (Beta.lua).
+  dps=S.beta.possible() and not S.beta.on() and {label=T("beta.try"),tip=T("beta.tryTip"),run=function() S.beta.set(true) end} or nil}
 end
 F.ways=ways
 -- What a Hunter shoots with beside his bow brings more than most pieces: no quiver in his bags, or ammunition that the shops
@@ -450,7 +452,7 @@ local function early(m)
  m.sub=T("fight.levelSub")
  m.band={title=T("fight.levelTitle"),part=S.live.level/60,at=T("fight.levelAt",S.live.level),text=T("fight.levelThen")}
  local go=ways()
- local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T("fight.levelWhy"),T("fight.levelNow")},actions={go.items,go.places,go.road}}
+ local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T(go.dps and "beta.offer" or "fight.levelWhy"),T("fight.levelNow")},actions={go.items,go.places,go.road,go.dps}}
  for _,side in ipairs(S.path.ways()) do
   local names=S.path.names(side)
   if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
@@ -532,7 +534,7 @@ local function played(m,p)
   if #m.rules>0 then m.rulesTitle=T("set.weights") else m.rules={road,places} end
   return
  end
- local known={title=T("role.counts",now.name),groups={},text={},actions={items,places,road}}
+ local known={title=T("role.counts",now.name),groups={},text={},actions={items,places,road,go.dps}}
  for _,side in ipairs(now.ways) do
   if side~="rest" then
    local names=R.names(now,side)
@@ -541,7 +543,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),T(go.dps and "beta.offer" or "role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()
