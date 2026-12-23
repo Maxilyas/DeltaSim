@@ -128,7 +128,32 @@ def keys():
     assert not asked-set(keys),sorted(asked-set(keys))
     print("Texts:",len(keys),"keys, each once, none missing OK")
 
-PARTS=("keys","rules","numbers","points","weakest")
+def tips():
+    """What is good to know of a role fits its box (Fight.lua, drawKnown): six lines at most, in both languages. More is cut
+    without a word."""
+    import ui
+    from lupa.lua51 import LuaRuntime
+    vm=LuaRuntime(unpack_returned_tuples=True)
+    vm.execute(ui.read('tests/mock.lua'))
+    for f in ('Classes.lua','Language.lua','Texts.lua','TextsEN.lua','NativeAtlas.lua'):vm.execute(ui.read('DeltaSim/'+f),name=f)
+    vm.execute('for _,name in ipairs({"Native.lua"}) do end')
+    vm.execute(ui.read('DeltaSim/Native.lua'),name='Native.lua')
+    wide=int(__import__('re').search(r'LEFT,RIGHT,TOP,ROW=122,(\d+),',ui.read('DeltaSim/Fight.lua'))[1])-136
+    vm.globals().wide=wide
+    vm.execute('''
+long,seen={},0
+for name,texts in pairs(DeltaSim.language.list) do for key,text in pairs(texts) do
+ if key:find("^role%..+%.tip%d*$") then
+  seen=seen+1;local n=DeltaSim.native.rows(text,14,wide)
+  if n>6 then long[#long+1]=name.." "..key..": "..n.." lines" end
+ end
+end end
+table.sort(long);long=table.concat(long,", ")
+''')
+    assert vm.globals().seen>=40 and not vm.globals().long,(vm.globals().seen,vm.globals().long)
+    print("Good to know:",vm.globals().seen,"texts, six lines at most in both languages OK")
+
+PARTS=("keys","tips","rules","numbers","points","weakest")
 if __name__=="__main__":
     import parallel
     parallel.run("explain",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

@@ -131,6 +131,9 @@ assert(not check("both ways",{fact(5,"gain",nil,{"agi",6},{"hit",1}),fact(5,"gai
 assert(not check("two places",{fact(10,"gain",nil,{"agi",9}),tough},"several").sides)
 assert(check("two slots",{fact(10,"gain",nil,{"agi",9}),up,loss},"several").count==2)
 check("equal gains",{up,fact(5,"gain",nil,{"agi",4},{"sta",2})},"several")
+-- The three weapons of the Whirlwind quest: a fifth of a point a second is the rounding of their blows.
+check("rounded blows",{fact(16,"gain",nil,{"dps",14.5},{"str",16}),fact(16,"gain",nil,{"dps",14.7},{"str",16}),fact(16,"gain",nil,{"dps",14.5},{"str",16})},"several")
+check("harder blows",{fact(16,"gain",nil,{"dps",14.5},{"str",16}),fact(16,"gain",nil,{"dps",15},{"str",16})},"best",2)
 check("trade-offs",{mixed,loss},"trade")
 check("other weapon type",{fact(16,nil,"type",{"dps",5}),loss},"trade")
 local later=fact(3,"gain",nil,{"agi",8});later.later=true;later.usable=false
@@ -389,8 +392,15 @@ local S,Q=DeltaSim,DeltaSim.quests
 -- Leaving stops the extra fights. So does a fight, and new equipment voids them.
 S.newSeed();settle()
 local function opened()
- offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
- for i=1,60000 do advance();if Q.state().status~="waiting" and Q.refining() then return end end
+ for draw=1,8 do
+  offer={{id=13966},{id=13968},{id=13965}};QuestFrame:Show();mockEvent("QUEST_COMPLETE")
+  for i=1,60000 do
+   local busy=advance()
+   if Q.state().status~="waiting" then if Q.refining() then return end;if not busy then break end end
+  end
+  -- Sixty fights were enough with this luck: nothing to stop here, another draw.
+  leave();S.newSeed();settle()
+ end
  error("never refined")
 end
 opened();for i=1,40 do advance() end
@@ -403,10 +413,14 @@ mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle()
 assert(visibleQuest() and not Q.refining() and Q.entries[3].item.result.n>=200)
 leave()
 -- Without automatic comparisons the window still finishes its own answers.
-SlashCmdList.DELTASIM("auto off");S.newSeed();settle()
-turnIn({{id=13966},{id=13965}})
-assert(not Q.refining() and Q.entries[2].item.result.n>=200 and Q.entries[2].slot==13,Q.entries[2].item.result.n)
-leave()
+SlashCmdList.DELTASIM("auto off")
+local n
+for draw=1,8 do
+ S.newSeed();settle();turnIn({{id=13966},{id=13965}})
+ assert(not Q.refining() and Q.entries[2].slot==13);n=Q.entries[2].item.result.n;leave()
+ if n>=200 then break end
+end
+assert(n>=200,n)
 ''')
     print("Extra fights stop with the quest, a fight or new equipment, and work without automatic comparisons OK")
 

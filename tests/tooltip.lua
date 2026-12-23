@@ -40,8 +40,9 @@ local function tip()
  function t:NumLines()return (self.id or self.slot) and 1 or 0 end
  function t:SetText(s)self.text=s end
  function t:AddLine(s)self.text=s end
+ function t:SetScript(name,fn)self.script=self.script or {};self.script[name]=fn end
  function t:SetItemByID(id)
-  self.id=id
+  self.id=id;self.info={getterName="GetItemByID"}
   -- With automatic comparison, the client can anchor two worn items side by side.
   -- Re-anchoring only the first at the primary tip puts it on top of the second.
   if self.supportsItemComparison then
@@ -61,6 +62,8 @@ local function tip()
 end
 GameTooltip,ShoppingTooltip1,ShoppingTooltip2=tip(),tip(),tip()
 GameTooltip.supportsItemComparison=true
+-- The client rewrites its own tooltips with this script, that the template does not carry.
+function GameTooltip_OnUpdate() end
 function CreateFrame(kind,name,parent,template)
  if kind=="GameTooltip" and template=="GameTooltipTemplate" then
   local t=tip();private[#private+1]=t;_G[name]=t;return t
@@ -154,6 +157,18 @@ W.reset();mockDrain(60000)
 W.enter("prep");W.rooms.prep.part="drink";S.Draw()
 f=find(function(b)return b.itemID and DeltaSimCatalog.consumes[b.itemID] and not DeltaSimCatalog.items[b.itemID] end)
 f.scripts.OnEnter(f);assert(GameTooltip.id==f.itemID);f.scripts.OnLeave(f)
+-- The effect of an item arrives late too: only the tooltip of the piece itself is written again, with what DeltaSim adds.
+assert(private[1].script.OnUpdate==GameTooltip_OnUpdate and not private[2].script)
+W.enter("pieces");R.pick(16,"item");mockFinish();S.Draw()
+f=find(function(b)return b.itemID and b.nativeTip and b.nativeTip~="" and not b.inventory and DeltaSimCatalog.items[b.itemID] end)
+if f then
+ f.scripts.OnEnter(f)
+ local piece=private[1];local words=piece.text
+ assert(piece.id==f.itemID and words and piece.info.rebuildPostCall)
+ piece:ClearLines();piece.id=f.itemID;piece.info.rebuildPostCall(piece);assert(piece.text==words and piece.shown)
+ f.scripts.OnLeave(f)
+end
+assert(f,"no piece with a tooltip of ours")
 -- The description of a talent arrives late: the client writes it again, and what DeltaSim says of it stays.
 W.enter("talents");S.Draw()
 f=find(function(b)return b.spellID and b.nativeTip and b.nativeTip~="" end)

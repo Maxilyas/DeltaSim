@@ -36,8 +36,9 @@ local function nine(ui,k,name,x,y,w,h,m,scale,color,alpha,hollow)
  end
 end
 F.nine=nine
-function F.text(ui,x,y,w,h,text,color,size,align,lines)
- return ui.add("label",x,y,w,h,{text=tostring(text),color=color or F.ink,size=size or 14,align=align,shadow=true,lines=lines})
+-- top: the first line stands at the top of the box, beside a heading, however many lines the letters of the game make.
+function F.text(ui,x,y,w,h,text,color,size,align,lines,top)
+ return ui.add("label",x,y,w,h,{text=tostring(text),color=color or F.ink,size=size or 14,align=align,shadow=true,lines=lines,top=top})
 end
 -- Widths of the letters from space to tilde, in hundredths of their size, for a font like the one
 -- of the client. The letters of the game are up to 16 % wider: measured on a player's screenshot.

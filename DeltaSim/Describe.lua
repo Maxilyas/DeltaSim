@@ -35,9 +35,22 @@ end
 -- Native set highlights reflect the player's equipment. Show the simulated thresholds separately.
 -- What a set gives is only known to an engine. The others say at how many pieces it gives something.
 local class=S.class
-local special=class and class.combat and class.combat.warrior and {[1]={4},[65]={2},[123]={3},[141]={3},[142]={2},[161]={3},[163]={3},[189]={5},[261]={2},[474]={5},[496]={3},[523]={6},[1778]={4},[2071]={2},[2102]={4,5},[2130]={3},[2136]={5}}
- or class and class.engine=="mana" and {[1673]={4},[2101]={3,5},[2106]={5}} or class and class.roles and {} or {[143]={2},[161]={3,5},[184]={5},[261]={2},[478]={5},[497]={5},[498]={3},[1676]={4},[2099]={2,4,5},[2136]={4}}
--- setText: what an engine counts. steps: the numbers of pieces that give something, for the roles without one.
+local special=class and class.combat and class.combat.warrior and {[1]={4},[65]={2},[123]={3},[141]={3},[142]={2},[161]={3,4},[163]={3},[189]={5},[261]={2},[474]={5},[496]={3},[523]={6},[1778]={4},[2071]={2},[2102]={4,5},[2130]={3},[2136]={5}}
+ or class and class.engine=="mana" and {[1673]={4},[2101]={3,5},[2106]={5}} or class and class.roles and {} or {[65]={2},[141]={3},[142]={2,3},[143]={2},[161]={3,4,5},[184]={5},[185]={5},[261]={2},[478]={5},[497]={5},[498]={3},[524]={4,8},[1676]={4},[2071]={2},[2099]={2,4,5},[2130]={3},[2136]={4,5}}
+-- setText: what an engine counts. steps: the numbers of pieces that give something, for the roles without one, with the
+-- statistics given there and a word for the effect beside them.
+local function gives(sid,n)
+ local stats,out=db.setGives[sid] and db.setGives[sid][n] or {},{}
+ local both=stats.hit and stats.hit==stats.sh
+ if both then out[1]=T("bonus.hit",stats.hit) end
+ local list,at={},{}
+ for j,word in ipairs(S.facts.order) do at[word]=j end
+ for word in pairs(stats) do if not (both and (word=="hit" or word=="sh")) then list[#list+1]=word end end
+ table.sort(list,function(a,b) if (at[a] or 99)~=(at[b] or 99) then return (at[a] or 99)<(at[b] or 99) end return a<b end)
+ for _,word in ipairs(list) do out[#out+1]=S.facts.text({key=word,delta=stats[word]}) end
+ if db.setOpen[sid] and db.setOpen[sid][n] then out[#out+1]=T("short.effect") end
+ return #out>0 and table.concat(out,", ") or nil
+end
 local setText,steps
 S.language.follow(function()
  setText,steps={},{}
@@ -51,7 +64,11 @@ S.language.follow(function()
   for n,stats in pairs(db.sets[sid] or {}) do
    tiers[n]=tiers[n] or (stats.hit and stats.hit==stats.sh and T("bonus.hit",stats.hit) or W.item({stats=stats}))
   end
-  steps[sid]={};for _,n in ipairs(class and class.roles and db.setSteps[sid] or {}) do steps[sid][n]=T("sets.bonus",n) end
+  steps[sid]={}
+  for _,n in ipairs(class and class.roles and db.setSteps[sid] or {}) do
+   local what=gives(sid,n)
+   steps[sid][n]=what and T("sets.gives",n,what) or T("sets.bonus",n)
+  end
   local model=S.engine=="rogue" and DeltaSimItems.sets[sid]
   if model then
    for n,bonus in pairs(model.bonuses) do
@@ -86,7 +103,10 @@ function S.setChanges(before,after,oldID,newID)
   for _,sid in ipairs({old or false,new or false}) do
    local a,b=before[sid] or 0,after[sid] or 0
    for _,n in ipairs(sid and db.setSteps[sid] or {}) do
-    if (a>=n)~=(b>=n) then changes[#changes+1]=(b>=n and "|cff00ff00" or "|cffff3333")..S.text(b>=n and "sets.won" or "sets.lost",S.names.set(sid),n).."|r" end
+    if (a>=n)~=(b>=n) then
+     local what=gives(sid,n)
+     changes[#changes+1]=(b>=n and "|cff00ff00" or "|cffff3333")..S.text(b>=n and "sets.won" or "sets.lost",S.names.set(sid),n)..(what and "   ·   "..what or "").."|r"
+    end
    end
   end
   return changes[1] and changes or nil

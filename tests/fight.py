@@ -477,18 +477,84 @@ def low_level(token):
         return
     vm.execute('''
 local m=model()
-assert(m.blocked and m.blocked.code=="level" and #m.blocked.text==2 and #m.rules==0 and #m.bars==0 and engineCalls==0)
-for _,t in ipairs(m.contexts) do assert(not t.value and not t.run and t.locked) end
+-- No fight to choose and no number: how far they are, what counts meanwhile, and three ways forward.
+assert(not m.blocked and #m.contexts==0 and #m.rules==0 and #m.bars==0 and engineCalls==0)
+assert(m.band.part==27/60 and #m.known.text==3 and #m.known.actions==3 and #m.known.groups>=2)
+local kill,hold=m.known.groups[1],m.known.groups[2]
+assert(kill.word=="Pour tuer" and kill.text:find("Agilité",1,true) and kill.text:find("toucher",1,true) and hold.word=="Pour tenir" and hold.text:find("Endurance",1,true),kill.text.." / "..hold.text)
+-- What the comparisons write in grey is not said to count.
+for _,g in ipairs(m.known.groups) do for _,word in ipairs(token=="ROGUE" and {"Intelligence","mana","Esprit"} or {"dégâts des sorts"}) do assert(not g.text:find(word,1,true),word) end end
 -- Page 1 holds the equipment, page 2 the goals.
 local asked,navigate={},S.essential.navigate
 S.essential.navigate=function(i) asked[#asked+1]=i end
-press("Comparer mes pièces");press("Où trouver mieux ?");S.essential.navigate=navigate
+press("Mes pièces");press("Où trouver mieux ?");S.essential.navigate=navigate
 assert(#asked==2 and asked[1]==1 and asked[2]==2)
 ''')
     picture(vm)
     text=text_of(vm)
     assert "DPS" not in text and "combats simulés," not in text and "Niveau 27 sur 60" in text,text
-    print(token,": level 27 explained in two sentences, two ways forward, no number, no fight OK")
+    print(token,": level 27 told what counts, how far the fights are, three ways forward, no number, no fight OK")
+
+def ways():
+    """A Hunter has no roles: below level 60 his page says what counts for his way of fighting, his weapon first, what is good
+    to know of it, and what the client says of his quiver and of his ammunition. No more than it says."""
+    vm=display.session("HUNTER",first=True,level=45)
+    vm.execute(progression.SETUP)
+    vm.execute("worn={[16]=274431,[18]=17686,[10]=7359,[6]=3985};mockBags[0]={}")
+    vm.execute(HOST.replace("DeltaSimDB.iterations=60",""),name="host")
+    vm.execute('''
+login();SlashCmdList.DELTASIM("");mockDrain(60000);S=DeltaSim;S.fight.open();S.Draw()
+-- What the client holds in the slot of the ammunition and in the four slots of the bags: an item, and its class.
+ammo,bags,class=nil,{},{}
+local worn=GetInventoryItemID
+function GetInventoryItemID(unit,slot) if slot==0 then return ammo elseif slot>30 then return bags[slot-30] end return worn(unit,slot) end
+C_Item=C_Item or {};local instant=C_Item.GetItemInfoInstant
+C_Item.GetItemInfoInstant=function(id) if class[id] then return id,"","","",1,class[id],0 end if id~=777 and instant then return instant(id) end end
+function said(word) for _,g in ipairs(model().known.groups) do if g.word==word then return g.text end end end
+local T=S.texts
+local function follow(style) for _,b in ipairs(S.companion.builds()) do if b.options and b.options.style==style then S.companion.choose(b);return end end error(style) end
+-- Who shoots: his bow first, his blade without a word until the hawks strike with it, one attack power, nothing that he leaves.
+local kill=said("Pour tuer")
+assert(kill:find("^Dégâts de ton arc") and kill:find("Agilité",1,true) and kill:find("puissance d’attaque",1,true),kill)
+for _,word in ipairs({"arme","Force","expertise","distance"}) do assert(not kill:find(word,1,true),word.." / "..kill) end
+assert(said("À savoir")==T["role.HUNTER.tip"])
+local read=DeltaSimCharacter.Read
+function DeltaSimCharacter.Read(...) local p=read(...);p.talents,p.sources.talents=DeltaSimCharacter.ParseTalentString("53200015011"),"code";return p end
+S.read(true);kill=said("Pour tuer");assert(kill:find("^Dégâts de ton arc") and kill:find("dégâts de l’arme",1,true),kill)
+DeltaSimCharacter.Read=read;S.read(true)
+-- Who strikes: his blade first, then his bow, with Strength and expertise.
+for _,style in ipairs({"sv_melee","sv_weave"}) do
+ follow(style);kill=said("Pour tuer")
+ assert(kill:find("^Dégâts de l’arme, dégâts de ton arc") and kill:find("Force",1,true) and kill:find("expertise",1,true) and not kill:find("distance",1,true),kill)
+ assert(said("À savoir")==T["role.HUNTER."..style..".tip"])
+end
+S.live.level=19;follow("sv_melee");assert(said("À savoir")==T["role.HUNTER.sv_melee.tip20"]);S.live.level=45
+S.companion.choose(nil)
+-- A client that says nothing, or half of it: the rule, and no absence.
+C_Container=nil;assert(said("Tes tirs")==T["fight.quiver"])
+C_Container={ContainerIDToInventoryID=function(bag) return 30+bag end}
+bags={777};assert(said("Tes tirs")==T["fight.quiver"],"a bag that the client does not know yet")
+bags={};C_Container.GetContainerNumSlots=function(bag) return bag==2 and 12 or 0 end
+assert(said("Tes tirs")==T["fight.quiver"],"a bag with room that the client does not name");C_Container.GetContainerNumSlots=nil
+-- No quiver once every bag has answered, then an ammunition pouch in the last one.
+bags,class={4496},{[4496]=1,[2102]=11};assert(said("Tes tirs")==T["fight.noQuiver"])
+bags[4]=2102;assert(said("Tes tirs")==T["fight.quiver"],"the ammunition is still unknown")
+-- What each arrow adds, against what the shops sell at this level.
+local function low(a,b) return string.format(T["fight.ammo"],a,b) end
+ammo=2515;assert(said("Tes tirs")==low("3,5","13"),said("Tes tirs"))
+S.live.level=39;assert(said("Tes tirs")==low("3,5","7,5"));ammo=3030;assert(not said("Tes tirs"));ammo=9399;assert(not said("Tes tirs"))
+S.live.level=45;ammo=11285;assert(not said("Tes tirs"));ammo=123456;assert(said("Tes tirs")==T["fight.quiver"])
+bags[4]=nil;ammo=2512;assert(said("Tes tirs")==T["fight.noQuiver"].." "..low("1,5","13"))
+-- A fifth slot, when the client has one, is read before anything is said to be missing.
+NUM_TOTAL_EQUIPPED_BAG_SLOTS,bags[5]=5,2102;assert(said("Tes tirs")==low("1,5","13"));NUM_TOTAL_EQUIPPED_BAG_SLOTS,bags[5]=nil,nil
+''')
+    # The longest of each way stays in its box, in both languages.
+    for style in ("","sv_melee","sv_weave"):
+        for lang in ("en","fr"):
+            vm.execute('DeltaSimDB.language="%s";S.language.speak();S.companion.choose(nil);for _,b in ipairs(S.companion.builds()) do if b.options and b.options.style=="%s" then S.companion.choose(b) end end;S.Draw()'%(lang,style))
+            assert ("No quiver" in text_of(vm))==(lang=="en")
+            picture(vm)
+    print("Hunter below level 60: what counts for three ways, his quiver and his ammunition as far as the client tells, in its box OK")
 
 def points(token):
     vm=session(token,ep=True)
@@ -503,8 +569,20 @@ for _,b in ipairs(m.bars) do sum=sum+b.value;shown=shown+b.shown end
 assert(#m.bars<=8 and math.abs(sum-m.total)<1e-6 and shown==math.floor(m.total+.5))
 assert(#m.weights.rows==4 and m.weights.rows[1].text:find("^%+") and not m.weights.rows[1].margin and #m.rules==2)
 -- A rating and its percentage are the same statistic: the page gives the first one.
-local best=0;for k,w in pairs(S.ep.profile().weights) do if not (S.roles.now and S.roles.percent[k]) then best=math.max(best,w*(S.texts["fight.score."..k] and 1 or 10)) end end
-assert(m.weights.rows[1].value==best)
+-- Past its cap a rating brings less, or nothing: ten more points are read from where the character stands.
+local p,caps,best=S.profile(),S.ep.profile().caps or {},0
+for k,w in pairs(S.ep.profile().weights) do if not S.ep.percent[k] then
+ local gain=w*(S.texts["fight.score."..k] and 1 or 10)
+ if caps[k] then
+  -- A percentage of its own, that a set can give, counts for the rating it is worth.
+  local now=p.granted[k]+(p.stats[k] or 0)/10
+  for word,rating in pairs({hit="hr",sh="hr",exp="er"}) do if rating==k then now=now+(p.stats[word] or 0)*(S.ep.profile().weights[word] or 0)/w/10 end end
+  local function lost(x) local t,rate=0,w;for _,step in ipairs(caps[k].steps) do t=t+(rate-step[2])*10*math.max(0,x-step[1]);rate=step[2] end;return t end
+  gain=gain-lost(now+1)+lost(now)
+ end
+ best=math.max(best,gain)
+end end
+assert(math.abs(m.weights.rows[1].value-best)<1e-6,m.weights.rows[1].value.." "..best)
 local name=m.contexts[2].label
 press(name);assert(S.ep.profile().name==name and model().contexts[2].on and model().contexts[2].value==S.profile().score)
 press(S.texts["room.pieces"]);assert(S.essential.page==5 and S.workshop.room=="pieces");S.essential.navigate(3);S.Draw()
@@ -564,7 +642,7 @@ if __name__=="__main__":
     import parallel
     classes=("ROGUE","HUNTER","PALADIN")
     jobs=[(name,(token,)) for name in ("numbers","twin","low_level") for token in classes]
-    jobs+=[("points",(token,)) for token in classes[1:]]+[(name,()) for name in ("giving_way","gains","states","incomplete")]
+    jobs+=[("points",(token,)) for token in classes[1:]]+[(name,()) for name in ("ways","giving_way","gains","states","incomplete")]
     if "--pictures" in sys.argv:jobs+=[("pictures",())]
     parallel.run("fight",jobs)
     print("Combat page OK")

@@ -1,6 +1,6 @@
 # Le Mage, première classe qui se bat avec des sorts
 
-Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/mage) à la révision épinglée. Avant le niveau 60, il garde les statistiques des autres classes ([CLASSES.md](CLASSES.md)).
+Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques, comme les autres classes, avec [ses propres poids](#avant-le-niveau-60).
 
 En bref : l’écart moyen avec WoWSims est de 0,20 % sur 72 cas à une cible, un combat coûte moins cher que celui du Voleur, et presque tout ce qui a été écrit sert aux quatre autres lanceurs de sorts.
 
@@ -97,6 +97,35 @@ WoWSims dit lui-même ne pas être sûr de ces points (`sim/mage`, `sim/core/spe
 - la chance d’Idées claires au début d’un Blizzard, plus faible en jeu que le calcul.
 
 Et, propre à DeltaSim : la distance de départ (20 mètres), le temps de réaction (150 à 350 ms) et le rythme d’un vrai joueur se jugent avec « Mes vrais combats ».
+
+## Avant le niveau 60
+
+Aucun combat n’est joué avant le niveau 60, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+
+**Comment ils ont été mesurés.** Un Mage seul tue des monstres de son niveau, l’un après l’autre : quelques sorts, la baguette pour finir, la marche, puis la boisson quand la mana manque. Les sorts, les talents, les monstres, la boisson et la régénération sont ceux de la référence. La mana de base, le critique par point d’Intelligence et la marche avant le niveau 60 sont supposés. Un second calcul le met dans un donjon : 45 secondes de combat sur 65, dix secondes pour boire. On lui ajoute un peu d’une statistique, et on cherche combien de dégâts des sorts auraient fait autant. Ce petit modèle a servi une fois, il n’est pas dans le dépôt.
+
+En dégâts des sorts, seul et en donjon ensemble :
+
+| Un point de | 10 | 20 | 30 | 40 | 50 | 59 | Retenu |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Intelligence, Givre et Feu | 0,1 à 0,2 | 0,1 à 0,2 | 0,1 à 0,4 | 0,1 à 0,4 | 0,1 à 0,6 | 0,1 à 0,6 | 0,4 |
+| Esprit, Givre et Feu | 0,2 à 0,4 | 0,2 à 0,4 | 0 à 0,5 | 0 à 0,6 | 0 à 0,8 | 0 à 1,2 | 0,4 |
+| Intelligence, Arcanes | 0,1 à 0,5 | 0,3 à 0,6 | 0,5 à 0,7 | 0,6 à 0,9 | 0,6 à 1,1 | 0,7 à 1,1 | 0,3, puis 0,5 et 0,6 |
+| Esprit, Arcanes | 0,4 à 0,6 | 0,3 | 0,6 à 0,8 | 0,9 à 1,0 | 1,0 à 1,1 | 0,8 à 1,2 | 0,4, puis 0,6 |
+| Dégâts de son école | 0,8 à 1 | 0,8 à 1 | 0,8 à 1 | 0,8 à 1 | 0,8 à 1 | 0,9 à 1 | 0,9 |
+| 1 dégât/s de la baguette | 4 à 8 | 1 à 5 | 0 à 3 | 0 à 2 | 0 à 1,5 | 0 à 1 | 6, puis 2,5, 1,5 et 1 |
+
+- **La baguette** fait près de la moitié du travail avant le niveau 20 : deux ou trois sorts, puis elle. Ensuite trois ou quatre sorts tuent, et elle ne sert qu’à finir.
+- **L’Esprit travaille pendant la marche et la boisson**, et seize fois plus vite pendant Évocation : seul, il vaut deux à six fois l’Intelligence. En donjon, les deux se valent. Un Mage de Givre qui tue des groupes entiers au Blizzard vit de la taille de sa réserve : l’Intelligence y vaut 1,4 à 2,7. Les deux sont donc retenus à égalité, en bas de ce que donne le calcul.
+- **Aux Arcanes**, chaque charge de Déflagration des Arcanes change 12 % de l’Intelligence en dégâts des sorts, et Méditation des arcanes garde la moitié de la régénération pendant le combat.
+- **Le toucher.** Un sort rate 4 % du temps contre un monstre de son niveau, 6 % deux niveaux au-dessus. Trois points de Précision en rendent 6 : pour le Givre, qui les prend tôt, le toucher ne compte que pour trois dixièmes de la règle commune. **Le critique** compte 1,2 fois pour le Feu, à cause d’Enflammer.
+- **Une pièce qui ne donne que de la mana** peut être un but : il passe un cinquième de son temps à boire.
+- **Trois voies de talents** pour monter de niveau. Elles commencent par sept points aux Arcanes : la baguette, puis Barrage de projectiles au niveau 16. Un Éclair de givre ou une Boule de feu sur cinq paie alors des projectiles, qui sont tirés deux fois plus vite. Dans ce calcul, le tour d’un Mage de Givre est de 3 à 13 % plus court des niveaux 17 à 45 que sans eux, et il reçoit Javelot de glace au niveau 27 au lieu de 22, la Barrière de glace au 47 au lieu de 42. Ces talents ne disent donc rien de son rôle.
+- **La suite de quêtes de sa classe** donne une baguette de son école. Elle commence au niveau 30, mais demande un livre de la bibliothèque du Monastère écarlate : la baguette est annoncée au 35. Son bâton ou son orbe, « Celestial Power », demande la Sentinelle d’obsidienne d’Uldaman : 39.
+- **La couture** a une série de pièces pour chaque école, du niveau 12 au niveau 50. La plupart se lient au tailleur qui les coud : elles ne sont proposées qu’à lui.
+- **Vérifié contre une liste faite ailleurs** : l’outil de timesaver.gg nomme une pièce par emplacement, de 10 à 55, avec ses propres poids. Sans aucune pièce portée, la sienne est la première de DeltaSim 45 fois sur cent, parmi les trois premières 67 fois sur cent. Ces poids ressemblent à 0,3 pour l’Intelligence et 0,1 pour l’Esprit : la mana que rend l’Esprit n’y compte pas.
+
+`tests/experts/MAGE.json` garde 40 choix attendus, des niveaux 8 à 53.
 
 ## Donner un moteur à un autre lanceur de sorts
 

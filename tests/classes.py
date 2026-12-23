@@ -141,10 +141,21 @@ function expected(item,slot)
   if sfx then v=v+math.floor((sfx.stats[key] or 0)*i.points/10000+.5)+(sfx.extra[key] or 0) end
   return v
  end
+ -- What the two outfits get from their sets, counted here piece by piece.
+ local gained={}
+ for way,id in pairs({[1]=item.id,[-1]=S.live.gear[slot] or 0}) do
+  local set=(DeltaSimCatalog.items[id] or {}).set
+  local other=(DeltaSimCatalog.items[way==1 and S.live.gear[slot] or item.id] or {}).set
+  if set and set~=other then
+   local n=way==1 and 1 or 0
+   for s,worn in pairs(S.live.gear) do if s~=slot and (DeltaSimCatalog.items[worn] or {}).set==set or s==slot and way==-1 then n=n+1 end end
+   for key,v in pairs((DeltaSimCatalog.setGives[set] or {})[n] or {}) do gained[key]=(gained[key] or 0)+way*v end
+  end
+ end
  local out={}
  for _,key in ipairs(R.now.order) do
   if key~="dps" and key~="armorValue" then
-   local d=sum(new,suffix,key)-sum(old,nil,key)
+   local d=sum(new,suffix,key)-sum(old,nil,key)+(gained[key] or 0)
    if math.abs(d)>1e-9 then out[key]=d end
   end
  end
@@ -201,11 +212,14 @@ for _,e in ipairs(v.items) do
    -- What counts is what the role counts, its numbers are those of the two pieces, and nothing is left out.
    local seen={}
    for _,fact in ipairs(row.facts) do
-    -- Two numbers in one: their sum, and both are told.
+    -- Two numbers in one, three with a form: their sum, a point of Strength being two of attack power, and all are told.
     if fact.parts then
-     local sum=0
-     for _,q in ipairs(fact.parts) do sum=sum+q[2];seen[q[1]]=true;if row.slot~=16 then assert(math.abs(q[2]-(numbers[q[1]] or 0))<1e-6,e.name.." "..q[1]) end end
-     assert(math.abs(sum-fact.delta)<1e-6 and #fact.parts==2 and fact.parts[1][2]*fact.parts[2][2]<0 and not fact.neutral,e.name)
+     local sum,most,least=0,0,0
+     for _,q in ipairs(fact.parts) do
+      sum=sum+q[2]*(q[1]=="str" and 2 or 1);most,least=math.max(most,q[2]),math.min(least,q[2]);seen[q[1]]=true
+      if row.slot~=16 then assert(math.abs(q[2]-(numbers[q[1]] or 0))<1e-6,e.name.." "..q[1]) end
+     end
+     assert(math.abs(sum-fact.delta)<1e-6 and #fact.parts<=3 and most>0 and least<0 and not fact.neutral,e.name)
     elseif fact.delta and fact.key~="dps" and fact.key~="unskilled" and fact.key~="armorValue" then
      seen[fact.key]=true
      -- A two-handed weapon also empties the other hand.
@@ -217,6 +231,7 @@ for _,e in ipairs(v.items) do
     -- Two numbers that cancel each other leave nothing to say.
     local pair=role.pair
     if pair and math.abs((numbers[pair[1]] or 0)+(numbers[pair[2]] or 0))<1e-6 then seen[pair[1]],seen[pair[2]]=true,true end
+    if role.force and math.abs(2*(numbers.str or 0)+(numbers.ap or 0)+(numbers.feral or 0))<1e-6 then seen.str,seen.ap,seen.feral=true,true,true end
     for key in pairs(numbers) do
      local twin=key=="heal" and "sp" or key=="sp" and "heal"
      assert(seen[key] or not role.count[key] and twin and (role.count[twin] or key=="heal") and seen[twin],e.name.." forgets "..key)
@@ -237,6 +252,13 @@ for _,e in ipairs(v.items) do
     -- Printed armor, and the armor that a ring gives.
     local function armor(id) return (DeltaSimArmor[id] or 0)+((DeltaSimCatalog.items[id] or {stats={}}).stats.armorValue or 0) end
     sum=sum+(weights.armorValue or 0)*(armor(item.id)-armor(S.live.gear[row.slot]))
+    -- What the caps take back of a rating, before and after: each step lowers what comes past it.
+    for word,cap in pairs(R.weights().caps or {}) do
+     local p=DeltaSimProfiles.build(S.loot.baseline(),DeltaSimDB)
+     local now=p.granted[word]+(p.stats[word] or 0)/10
+     local function taken(x) local t,w=0,weights[word];for _,step in ipairs(cap.steps) do t=t+(w-step[2])*10*math.max(0,x-step[1]);w=step[2] end;return t end
+     sum=sum-taken(now+(numbers[word] or 0)/10)+taken(now)
+    end
     assert(math.abs(sum-row.delta)<1e-6,e.name.." "..sum.." "..row.delta)
    end
    local face=V.answer(row)
@@ -268,8 +290,12 @@ for _,p in ipairs(v.map.places) do
  E.pickPlace(p.key);local now=S.essentialModel().map.selected
  assert(now.key==p.key and now.why~="" and #now.pieces>0)
  for _,o in ipairs(now.pieces) do
-  -- An advice raises what the role is there for, whatever it costs elsewhere.
-  if o.value.facts then assert(R.useful(o.value.facts,o.slot),o.name) else assert(o.value.delta>=1,o.name) end
+  -- An advice raises what the role is there for, whatever it costs elsewhere, or fills an empty place.
+  -- A tank who holds a two-hander is shown what frees a hand for his shield, and its cost.
+  local f=o.value.facts
+  if f and f.hands then assert(R.shield(R.now) and o.slot==16 and f.list[1].key=="freeHand" and f.open=="mixed" and not f.direction,o.name)
+  elseif f then assert(S.path.useful(f,o.slot),o.name) else assert(o.value.delta>=1,o.name) end
+  if R.shield(R.now) then assert(o.item.info.hand~=4,o.name.." leaves no hand for a shield") end
  end
 end
 ''',name="places %s %d %s"%(token,level,role))
@@ -445,6 +471,17 @@ R.choose("restoration");assert(not S.ep and S.facts.available() and S.unit=="")
 R.choose("bear");R.method(true);assert(not S.ep and S.state.plain);printed={};SlashCmdList.DELTASIM("points");assert(S.ep and heard("Comparaison par points.") and not S.state.plain)
 SlashCmdList.DELTASIM("stats");assert(not S.ep);R.method(false)
 ''',name="roles again")
+    # A Priest: the points of the wand do not make a healer, nor do those that only raise Holy damage.
+    vm=session("PRIEST",27)
+    vm.execute('''
+start();R=S.roles
+for code,want in pairs({["02"]="shadow first",["02--005"]="shadow first",["025"]="disc talents",["025005"]="disc talents",["-0350500303"]="holy talents",
+ ["5"]="smite talents",["5201"]="smite talents",["-00555000002"]="smite talents",["02--0055"]="shadow talents",["3--5055"]="shadow talents"}) do
+ S.state.talentString=code;S.read()
+ assert(M.validTalents(S.live.talents) and next(S.live.talents) and R.now.key.." "..R.why==want,code..": "..R.now.key.." "..R.why)
+end
+for _,b in ipairs(S.class.builds) do assert(R.guess(DeltaSimCharacter.ParseTalentString(b.code)).key==b.role,b.name) end
+''',name="priest")
     # The levels: statistics, then points, in the same session.
     up=session("SHAMAN",59)
     up.execute('''
@@ -501,6 +538,28 @@ r=row(staves[#staves],16);assert(r.direction==nil and r.open=="aside" and fact(r
 -- The client says that wands are not learned.
 skills={[136]={"Bâtons",100}};mockEvent("PLAYER_ENTERING_WORLD");r=row(wands[#wands],18)
 assert(r.open=="untrained" and r.untrained=="Tu n’as pas appris à te servir des baguettes.")
+skills={};mockEvent("PLAYER_ENTERING_WORLD")
+-- The ways to level start with the wand and the free missiles of the Arcane tree: these talents do not say what he casts.
+local function day(role,talent)
+ for _,p in ipairs(S.class.roads) do if p.role==role then for j,step in ipairs(S.companion.steps(DeltaSimCharacter.ParseTalentString(p.code),{},p.order)) do if step.talent.key==talent then return j+9 end end end end
+end
+assert(#S.class.roads==3 and day("frost","missileBarrage")==15 and day("frost","iceLance")==27 and day("fire","ignite")==24 and day("arcane","arcaneBlast")==20 and day("arcane","arcanePower")==40)
+local shared={wandSpecialization=2,improvedChanneling=3,missileBarrage=2}
+local function with(talent) local t=DeltaSimProfiles.copy(shared);t[talent]=1;return R.guess(t).key end
+assert(R.guess(shared)==nil and with("improvedFrostbolt")=="frost" and with("accelerant")=="fire" and with("arcaneBlast")=="arcane")
+-- A step of a class quest in a dungeon counts for its own level: the library of the Scarlet Monastery, then Uldaman.
+local W=S.path
+assert(W.reach(263430)==10 and W.reach(7514)==35 and W.reach(9517)==39 and W.reach(20035)==50)
+-- His school is worth nearly as much as spell damage, and Intellect more to who turns it into spell damage.
+for _,role in ipairs(R.list) do R.choose(role.key);assert(W.weights()[role.key]==.9,role.key) end
+R.choose("arcane");local mind=W.weights().int;R.choose("frost");assert(mind>W.weights().int)
+-- Mana kills too: a ring that only gives Spirit is worth going for, when it clearly brings more than it takes.
+for id,q in pairs({[931]={sta=3},[932]={spi=12},[933]={spi=2}}) do DeltaSimCatalog.items[id]={name="Ring "..id,kind=11,stats=q,ilvl=40,q=2,phase=1} end
+worn={[11]=931};reread();assert(W.useful(row(932,11),11) and not W.useful(row(933,11),11))
+-- What is good to know of a role fits in the six rows of its box, for every class and in both languages.
+for _,lang in ipairs({"fr","en"}) do for key,text in pairs(S.language.list[lang]) do
+ if key:find("^role%.%u+%.%a+%.tip%d*$") then assert(S.native.rows(text,14,284,99)<=6,lang.." "..key) end
+end end
 ''',name="rules mage")
     vm=session("PRIEST",45)
     vm.execute('''
@@ -565,15 +624,125 @@ for j=2,#plain do if DeltaSimArmor[plain[j]]>DeltaSimArmor[plain[1]] and DeltaSi
 R.choose("cat");r=row(plain[#plain],5);assert(fact(r,"armorValue").neutral and r.open=="guard")
 -- The attack power of a form and the other one strike with the same paw.
 local list=S.facts.diff({stats={ap=12},weapons={}},{stats={feral=30},weapons={}});assert(#list==1 and list[1].key=="feral" and list[1].delta==18 and #list[1].parts==2)
+-- One point of Strength is two of attack power: a loss of one and a gain of the other are one number, both are told.
+list=S.facts.diff({stats={ap=12},weapons={}},{stats={str=11},weapons={}});assert(#list==1 and list[1].key=="ap" and list[1].delta==10)
+assert(S.facts.text(list[1])=="+10 puissance d’attaque   (+11 Force, -12 PA)",S.facts.text(list[1]))
+list=S.facts.diff({stats={str=11},weapons={}},{stats={ap=12,feral=20},weapons={}});assert(#list==1 and list[1].delta==10 and #list[1].parts==3,serialize(list))
+list=S.facts.diff({stats={str=6},weapons={}},{stats={ap=12},weapons={}});assert(#list==0)
+list=S.facts.diff({stats={str=6},weapons={}},{stats={str=8,ap=12},weapons={}});assert(#list==2 and list[1].key=="str")
 R.choose("balance");list=S.facts.diff({stats={ap=12},weapons={}},{stats={feral=30},weapons={}});assert(#list==2 and list[1].neutral and list[2].neutral)
 R.choose("cat")
 -- Claws have no type: a staff and a mace are compared by their blows alone.
 local arms={}
 for id,i in pairs(DeltaSimCatalog.items) do if i.hand==4 and not next(i.stats) and not i.effects and i.low then arms[i.wt]=arms[i.wt] or id end end
 worn={[16]=arms.Staff};reread();r=row(arms.Mace,16);assert(not fact(r,"weaponType") and not fact(r,"weaponSpeed") and r.direction and fact(r,"dps"))
+-- Claws and spells do not use the skill of a weapon: the one that a weapon master teaches is worth going for, a polearm
+-- from level 20 on. It stays an errand on its card, and it is no advice when the worn weapon has an effect nobody reads.
+skills={[136]={"Bâtons",200}};mockEvent("PLAYER_ENTERING_WORLD")
+local better={};for id,i in pairs(DeltaSimCatalog.items) do if i.hand==4 and i.low and not next(i.stats) and not i.effects and (DeltaSimLevels[id] or 99)<=45 then local d=(i.low+i.high)/2/i.speed;if not better[i.wt] or d>better[i.wt][2] then better[i.wt]={id,d} end end end
+for _,q in pairs(better) do cannot[q[1]]=true end
+r=row(better.Mace[1],16);assert(r.open=="untrained" and r.once[1]=="gain" and R.useful(r) and not R.check(r))
+local card=V.of(item(better.Mace[1]),{facts={level=45,rows={r}}}).rows[1]
+assert(card.cause=="untrained" and card.learn and V.answer(card)=="none" and card.direction==nil)
+assert(row(better.Polearm[1],16).once);S.live.level=19;assert(not row(better.Polearm[1],16).once and row(better.Mace[1],16).once);S.live.level=45
+R.choose("balance");assert(row(better.Mace[1],16).once and not R.useful(row(better.Mace[1],16)));R.choose("cat")
+-- A blow a little stronger than the one of the worn staff.
+local function blow(i) return (i.low+i.high)/2/i.speed end
+local near;for id,i in pairs(DeltaSimCatalog.items) do if i.hand==4 and i.wt=="Mace" and i.low and not next(i.stats) and not i.effects then local much=blow(i)/blow(DeltaSimCatalog.items[arms.Staff]);if much>1.01 and much<1.15 and id<(near or 1e9) then near=id end end end
+cannot[near]=true;DeltaSimCatalog.items[arms.Staff].effects=true;r=row(near,16);assert(r.open=="untrained" and not R.useful(r) and R.check(r) and r.beyond);DeltaSimCatalog.items[arms.Staff].effects=nil
+skills,cannot={},{};mockEvent("PLAYER_ENTERING_WORLD");assert(row(better.Mace[1],16).direction=="gain")
+-- What no statistic says of a role stands under what counts, with the words of the level.
+local function tip(role,level) R.choose(role);S.live.level=level;local groups=S.fight.model().known.groups;S.live.level=45;local last=groups[#groups];return last.word==S.text("role.tip") and last.text or nil end
+assert(tip("bear",45):find("4,6 fois.",1,true) and tip("bear",39):find("2,8 fois, et 4,6 fois à partir du niveau 40",1,true) and tip("bear",9):find("s’apprend au niveau 10",1,true))
+assert(tip("cat",20):find("Ni sa vitesse",1,true) and tip("cat",19):find("le Félin au niveau 20",1,true) and tip("cat",9)==tip("cat",19) and tip("balance",45) and tip("restoration",45))
+R.choose("cat")
+-- An enchant or a stone adds its damage to every blow of a paw, whatever the speed of the weapon. A caster has no use for it.
+worn={[16]=arms.Staff};reread();open()
+local function stone(role,level)
+ R.choose(role);S.live.level=level;S.essential.lab("pieces");S.workshop.rooms.pieces.pick(16,"stone");S.Draw();S.live.level=45
+ for _,q in ipairs(S.workshop.rooms.pieces.shown) do if q.id==12643 then return q.change.list[1] end end
+end
+assert(stone("cat",45).delta==8 and stone("bear",45).delta==8/2.5 and not stone("cat",45).neutral and stone("balance",45)==nil) -- a stone is nothing to a spell
+R.choose("cat");S.live.level=19;assert(R.pace({hand=4,speed=3})==2.5);S.live.level=45;assert(R.pace({hand=4,speed=3})==1 and R.pace({ranged=6})==nil)
+S.workshop.rooms.pieces.pick(16,"item")
+-- Leggings that burn a little more, a cloak that walks slower: better on every number, and still to be looked at.
+worn={};reread();r=row(9509,7);assert(r.open=="effect" and r.beyond==S.text("limit.new") and R.check(r) and not S.path.useful(r,7))
+worn={[7]=9509};reread();r=row(7282,7);assert(r.open=="effect" and r.seems=="loss" and r.beyond==S.text("limit.old"),serialize(r))
 -- An idol only has an effect, that nobody counts.
 for id,i in pairs(DeltaSimCatalog.items) do if i.ranged==6 then assert(row(id,18).open=="effect" and R.silent(id),i.name);break end end
+-- The ones that help a role are shown in their order, each with a sentence, from the level of the quest on. To be looked
+-- at: never an advice.
+local W,G=S.path,S.goals
+for _,id in ipairs({263411,22397,22398,249396,249441}) do assert(S.texts["relic."..id] and DeltaSimCatalog.items[id].effects and DeltaSimCatalog.items[id].ranged==6,id) end
+assert(W.reach(263411)==16 and W.relic(22397)==2 and W.relic(22397,263411)==1 and not W.relic(263411,22397) and not W.relic(263411,263435) and W.relic(263411,249396)==1 and not W.relic(22398))
+worn={};reread();S.essential.navigate(2);S.Draw();mockDrain(100000)
+local shown=G.list(18);assert(#shown==1 and shown[1].row.item.id==263411 and not G.clear(shown[1].value) and not G.top(18),#shown)
+S.essential.navigate(1);S.essential.pickSlot(18);local told=S.essentialModel().chart.selected.verdict
+assert(told.view.note==S.texts["relic.263411"] and V.answer(told)=="same" and told.direction==nil)
+-- Who casts with a staff reads the numbers of a weapon and of an object together, and where the object is.
+R.choose("balance");worn={[16]=5201};reread();S.essential.navigate(2);S.Draw();mockDrain(100000)
+local function sp(id) return DeltaSimCatalog.items[id].stats.sp or 0 end
+local both,free
+for _,one in ipairs(G.list(16)) do
+ local v,hand=one.value,one.row.item.info.hand
+ local mate=v.facts.mate
+ -- A weapon that is better alone keeps its own numbers. The hand that it frees only moves it up the list.
+ if v.spare then local up,down=W.balance(v.facts.list);free=one;assert(not mate and v.gap>up-down and hand~=4 and v.spare.place) end
+ if mate then
+  local other=DeltaSimCatalog.items[mate.id]
+  both=both or one;assert(hand~=4 and M.fits(other,17) and not other.low and mate.place)
+  local sum=sp(one.row.item.id)+sp(mate.id)-sp(5201)
+  for _,f in ipairs(v.facts.list) do if f.key=="sp" then assert(f.delta==sum,one.row.item.name);sum=0 end end
+  assert(sum==0)
+ end
+end
+assert(both and free)
+S.essential.navigate(1);S.essential.pickSlot(16,free.row.key);S.Draw()
+local o=S.essentialModel().chart.selected;assert(o.id==free.row.item.id and not o.mate and o.hand:find("^Et une main libre pour ") and not S.lastDrawError,o.hand)
+-- An object of the bags counts too, and has no place to go to.
+mockBags[0]={mockItem(7685)};mockEvent("BAG_UPDATE_DELAYED");S.essential.navigate(2);S.Draw();mockDrain(100000)
+local own;for _,one in ipairs(G.list(16)) do if one.value.facts.mate then own=one end end
+assert(own and own.value.facts.mate.id==7685 and not own.value.facts.mate.place);S.essential.navigate(1);S.essential.pickSlot(16,own.row.key);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+assert(S.essentialModel().chart.selected.hand:find(": dans tes affaires",1,true),S.essentialModel().chart.selected.hand)
+mockBags[0]={};mockEvent("BAG_UPDATE_DELAYED");S.essential.navigate(2);S.Draw();mockDrain(100000)
+-- On trial, both are in hand. With an object in the other hand already, a weapon is only itself.
+S.essential.navigate(1);S.essential.pickSlot(16,both.row.key);local v=S.essentialModel();assert(v.chart.selected.mate and v.chart.selected.hand:find("en main gauche",1,true))
+v.action.run();assert(S.sheet.gear[16]==both.row.item.id and S.sheet.gear[17]==both.value.facts.mate.id and S.live.gear[16]==5201)
+worn={[16]=both.row.item.id,[17]=both.value.facts.mate.id};reread();S.essential.navigate(2);S.Draw();mockDrain(100000)
+local function single() for _,one in ipairs(G.list(16)) do assert(not one.value.facts.mate and not one.value.spare,one.row.item.name) end end
+single();R.choose("cat");worn={[16]=5201};reread();S.Draw();mockDrain(100000);single()
 ''',name="rules druid")
+    vm=session("SHAMAN",45)
+    vm.execute('''
+start();R,W=S.roles,S.path
+function item(id) local i=S.loot.parse(mockItem(id));assert(i,id);return i end
+function row(id,slot) local b=S.loot.baseline();return S.facts.row(b,S.facts.total(b),item(id),slot) end
+function fact(r,key) for _,f in ipairs(r.list) do if f.key==key then return f end end end
+-- The four rewards of the class quest are given at level 30, on both sides: their item level says 35.
+for _,id in ipairs({280604,280605,280607,280696}) do assert(W.reach(id)==30 and DeltaSimCatalog.items[id].ilvl==40,id) end
+-- Intellect strikes for who turns it into attack power, and serves the spells of the two others.
+for role,side in pairs({enhancement="kill",elemental="kill",restoration="heal"}) do assert(R.find(role).sides.int==side,role) end
+assert(R.find("enhancement").two and not R.blow(R.find("enhancement"),17) and R.find("restoration").count.sp)
+-- Without its shield a two-hander leaves him less armor: a loss for who strikes, a grey number for who casts.
+local shield,heavy=6694,7717
+for role,neutral in pairs({enhancement=false,elemental=true,restoration=true}) do
+ R.choose(role);worn={[16]=280605,[17]=shield};reread();local r=row(heavy,16)
+ assert((fact(r,"armorValue").neutral or false)==neutral and select(3,W.balance({{key="armorValue",delta=100,neutral=true}}))>0,role)
+end
+-- A totem only has an effect: each has its sentence, the ones that help a role have their order, never an advice.
+for _,id in ipairs({263412,249398,249443,22395,22345,23199,23200,228176,272431,272432,272433,279249,278963,278440}) do assert(S.texts["relic."..id] and DeltaSimCatalog.items[id].effects and DeltaSimCatalog.items[id].ranged==8,id) end
+R.choose("enhancement");assert(W.reach(263412)==10 and W.relic(263412)==1 and W.relic(22395,263412)==2 and not W.relic(263412,22395) and not W.relic(22345) and not W.relic(263411))
+R.choose("elemental");assert(W.relic(263412,249398)==1 and not W.relic(22395) and W.relic(23199,272433)==1)
+R.choose("restoration");assert(W.relic(22345,263412)==1 and W.relic(249398,22345)==1)
+worn={};reread();open();S.essential.navigate(2);S.Draw();mockDrain(100000)
+local shown=S.goals.list(18);assert(#shown==1 and shown[1].row.item.id==263412 and not S.goals.clear(shown[1].value) and not S.goals.top(18),#shown)
+-- The ways to level: Stormstrike, Water Shield and Riptide the day they open.
+local function day(role,talent)
+ for _,p in ipairs(S.class.roads) do if p.role==role then for j,step in ipairs(S.companion.steps(DeltaSimCharacter.ParseTalentString(p.code),{},p.order)) do if step.talent.key==talent then return j+9 end end end end
+end
+assert(day("enhancement","mentalDexterity")==15 and day("enhancement","stormstrike")==25 and day("enhancement","rageOfTheFarseer")==40)
+assert(day("elemental","callOfThunder")==30 and day("restoration","waterShield")==20 and day("restoration","riptide")==40)
+''',name="rules shaman")
     vm=session("WARRIOR",45)
     vm.execute('''
 start();R=S.roles
@@ -592,18 +761,87 @@ r=row(better,11);assert(r.direction==nil and r.open=="effect" and r.beyond=="Un 
 -- A resistance to fire in one zone, told by the places, is not such an effect. A skill is one.
 db.items[ring].stated=true;assert(row(better,11).direction=="gain");db.items[ring].skills={[1]=5};assert(row(better,11).open=="effect")
 db.items[ring].effects,db.items[ring].stated,db.items[ring].skills=nil,nil,nil
+-- Stamina alone is worth going for when nothing is worn there, and only then.
+db.items[905]={name="Hearty ring",kind=11,stats={sta=6},ilvl=40,q=2,phase=1}
+r=row(905,12);assert(r.bare and r.direction=="gain" and S.path.useful(r,12));worn[12]=worse;reread();r=row(905,12);assert(not r.bare and not S.path.useful(r,12));worn[12]=nil;reread()
 -- The bonus of a set is one too, at the number of pieces the reference gives.
-db.items[ring].set,db.setSteps[1]=1,{2};db.items[904]={name="Other",kind=12,stats={},ilvl=40,q=2,phase=1,set=1}
+db.items[ring].set=1;db.items[904]={name="Other",kind=12,stats={},ilvl=40,q=2,phase=1,set=1}
 worn[13]=904;reread();r=row(better,11);assert(r.open=="effect" and r.setChanges and r.setChanges[1]:find("bonus à 2 pièces perdu",1,true),serialize(r))
 db.items[ring].set=nil
 -- Plate asks to be worn once, or the word of the client.
 local plate;for id,i in pairs(db.items) do if DeltaSimHeavyArmor[id]==4 and i.kind==5 and (DeltaSimLevels[id] or 99)<=45 then plate=id;break end end
 worn={};reread();cannot[plate]=true;assert(row(plate,5).armor==4 and row(plate,5).open=="armor");cannot[plate]=nil;assert(row(plate,5).armor==nil)
+-- Strength against attack power is one number for who strikes. A tank blocks with his Strength too.
+for role,n in pairs({arms=1,fury=1,tank=2}) do R.choose(role);assert(#S.facts.diff({stats={ap=12},weapons={}},{stats={str=11},weapons={}})==n,role) end
+R.choose("arms")
+-- Whoever strikes with the weapon itself has a skill to raise first: nothing to go for.
+skills={[43]={"Épées",200}};mockEvent("PLAYER_ENTERING_WORLD")
+for id,i in pairs(db.items) do if i.wt=="Mace" and i.hand==4 and i.low and not i.effects then cannot[id]=true;local r=row(id,16);assert(r.open=="untrained" and not r.once and not R.useful(r));break end end
+skills,cannot={},{};mockEvent("PLAYER_ENTERING_WORLD")
+assert(not S.path.relic(263411))
+-- A word of advice for each role, another one before the level that changes it.
+local function tip() for _,group in ipairs(S.fight.model().known.groups) do if group.word==S.text("role.tip") then return group.text end end end
+assert(tip():find("Heurtoir",1,true));R.choose("tank");assert(tip():find("bouclier",1,true) and not tip():find("Heurtoir",1,true));R.choose("arms")
+-- A set gives statistics: they count with those of its pieces, and the line says what they are. It gives an effect: that stays
+-- open. The Gladiator has twenty attack power at three pieces, a chance to strike faster at four.
+do
+ local own=worn;worn={[1]=11729,[5]=11726};reread()
+ local boots=row(11731,8);local ap,here=0,(db.items[11731].stats.str or 0)*2+(db.items[11731].stats.ap or 0)
+ local before,after=S.facts.total(S.live).stats,S.facts.total({gear={[1]=11729,[5]=11726,[8]=11731},ench={},suffix={}}).stats
+ assert(((after.ap or 0)-(before.ap or 0))+2*((after.str or 0)-(before.str or 0))==here+20,"twenty attack power")
+ assert(boots.open~="effect" and boots.setChanges[1]:find("bonus à 3 pièces gagné",1,true) and boots.setChanges[1]:find("+20",1,true),boots.setChanges[1])
+ worn[8]=11731;reread()
+ local hands=row(11730,10);assert(R.beyond(S.live.gear,{[1]=11729,[5]=11726,[8]=11731,[10]=11730})=="limit.setNew" and hands.setChanges[1]:find("Effet spécial",1,true),hands.setChanges[1])
+ -- One that goes takes its statistics away.
+ local bare=S.facts.total({gear={[5]=11726,[8]=11731},ench={},suffix={}}).stats;local full=S.facts.total(S.live).stats
+ assert((full.ap or 0)-(bare.ap or 0)==20+(db.items[11729].stats.ap or 0))
+ worn=own;reread()
+end
+-- A worn weapon with an effect that nobody reads: what strikes a fifth harder is better all the same, not a tenth.
+local W=S.path
+local function arm(id,q) q.kind,q.hand,q.wt,q.ilvl,q.q,q.phase,q.stats,q.speed=13,q.hand or 4,q.wt or "Axe",45,3,1,q.stats or {},q.speed or 3.4;q.name="Arm "..id;db.items[id]=q;return id end
+arm(911,{low=90,high=110,effects=true});arm(912,{low=98,high=120});arm(913,{low=110,high=132});arm(914,{low=60,high=80,hand=2,speed=2.4,stats={sta=3}});arm(915,{low=0,high=0,hand=3,wt="Shield"})
+db.items[915].low,db.items[915].high,db.items[915].speed=nil,nil,nil;DeltaSimArmor[915]=1200
+R.choose("arms");worn={[16]=911};reread();assert(row(912,16).open=="effect" and row(913,16).direction=="gain" and not row(913,16).open)
+-- Armor is grey for who strikes, and counts from a twentieth of all that is worn.
+db.items[921]={name="Chest 1",kind=5,stats={str=5},ilvl=40,q=2,phase=1};db.items[922]={name="Chest 2",kind=5,stats={str=5},ilvl=40,q=2,phase=1};db.items[923]={name="Chest 3",kind=5,stats={str=5},ilvl=40,q=2,phase=1}
+DeltaSimArmor[921],DeltaSimArmor[922],DeltaSimArmor[923]=200,205,400;worn={[5]=921,[16]=912};reread()
+local function armor(id) for _,f in ipairs(row(id,5).list) do if f.key=="armorValue" then return f end end end
+assert(armor(922).neutral and not armor(923).neutral and row(923,5).direction=="gain")
+-- The order of a list: a slow two-hander for Arms, not for Fury. Neither shows it.
+arm(916,{low=52,high=64,speed=2});assert(W.extra(916,16)<0 and W.extra(912,16)==0);R.choose("fury");assert(W.extra(916,16)==0)
+-- The damage of an effect, where the reference gives it, for half of what a blow is worth.
+-- What the reference knows of an effect is told beside the numbers, never in them. It has to be passed by a quarter for the
+-- answer to stand, on both sides.
+local role,held=R.now.key,worn
+db.items[911].proc=2;R.choose("arms");worn={[16]=911};reread()
+local v=row(912,16);assert(v.direction=="gain" and v.told==S.text("effect.mine","2") and #v.list==1,v.told)
+worn={[16]=912};reread();v=row(911,16);assert(v.direction=="loss" and v.told==S.text("effect.only","2"))
+db.items[911].proc=4;v=row(911,16);assert(v.open=="effect" and v.told==S.text("effect.only","4"))
+local shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="effet ≈ 4/s" and shown.warnings[1]==shown.told)
+db.items[911].unrated=true;v=row(911,16);assert(not v.told and v.beyond==S.text("limit.new"))
+shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="+ un effet" and shown.told==v.beyond)
+db.items[911].proc,db.items[911].unrated=nil,nil;worn=held;reread();R.choose(role)
+db.items[912].proc=4;local w,one=W.weights();assert(math.abs(W.extra(912,16)-2*w.mh/one)<1e-9 and W.measure(912,nil,16)>W.measure(912,nil,17));db.items[912].proc=nil
+-- A one-handed weapon weighs what the hand gives it.
+assert(W.measure(914,nil,16)>2*W.measure(914,nil,17))
+-- What each hand is for. A tank who holds a two-hander sees what frees a hand for his shield, and what it costs.
+assert(R.shield(R.find("tank")) and not R.shield(R.find("arms")) and not R.shield(R.find("fury")) and R.blow(R.find("fury"),17) and not R.blow(R.find("arms"),17))
+worn={[16]=912};reread();R.choose("tank");local v=row(914,16)
+assert(v.hands and v.open=="mixed" and not v.direction and v.list[1].key=="freeHand" and S.facts.text(v.list[1])=="main gauche libre pour un bouclier" and S.facts.cell(v.list[1]).tone=="gain")
+local shown=S.verdict.of(item(914),{facts={level=45,rows={v}}},{method="facts"}).rows[1]
+assert(S.verdict.sides(shown)=="Libère une main pour un bouclier" and select(2,S.verdict.answer(shown))=="Compromis")
+assert(row(915,17).code=="hands");R.choose("arms");assert(not row(914,16).hands)
+for id=911,923 do db.items[id]=nil;DeltaSimArmor[id]=nil end
+-- Plate is worn at 40, a polearm at 20, and a class quest is given when it is given.
+for id,i in pairs(db.items) do local at=W.reach(id);assert(not at or DeltaSimHeavyArmor[id]~=4 or at>=40 or i.ilvl<=1,i.name);assert(not at or i.wt~="Polearm" or at>=20,i.name) end
+assert(W.reach(6976)==30 and W.reach(20521)==50 and W.reach(6970)==20)
+assert(R.pace({hand=4,speed=3.4})==3.4)
 -- Two weapons ask for Dual Wield. A bow only calls the enemy.
 canDual=false;assert(row(pick(17,42,1,2),17).code=="dual");canDual=true
 local bow=pick(18,42,1);local dps;for _,f in ipairs(row(bow,18).list) do if f.key=="dps" then dps=f end end;assert(dps and dps.neutral)
 ''',name="rules warrior")
-    print("Rules: schools, wand, healing once, sides, armor of a tank, claws, effects, sets, plate, two weapons OK")
+    print("Rules: schools, wand, ways to level and class quests of a Mage, healing once, sides, armor of a tank, claws, effects, sets, plate, hands, two weapons OK")
 
 def proficiencies():
     """What each class can hold, as the character creation of the game would say it."""
@@ -648,6 +886,9 @@ for _,b in ipairs(list) do
  H.choose(b);assert(R.now.key==b.role and R.why=="road",b.name)
  local road=H.road();assert(road and road.target.name==b.name)
  local steps=H.steps(b.talents,{});assert(#steps==51 and steps[51])
+ -- What the player climbs down a tree for comes the day it opens: the thirty-first point, at level 40.
+ local foot=0;for _,t in ipairs(DeltaSimData.talentTrees[steps[1].tree].talents) do foot=math.max(foot,t.row) end
+ for j,s in ipairs(steps) do if s.tree==steps[1].tree and s.talent.row==foot then assert(j==31,b.name.." "..s.talent.name.." "..j);break end end
  local now={};for _,s in ipairs(steps) do now[s.talent.key]=s.rank;assert(DeltaSimProfiles.validTalents(now),b.name) end
  E.lab("talents");screen("road "..b.name);S.workshop.rooms.talents.view="list";screen("destinations");S.workshop.rooms.talents.view="trees"
 end
@@ -699,7 +940,7 @@ S.state.talentString=points(1,30);S.read();assert(R.now.key=="retribution" and R
 S.state.talentString=points(3,51);S.read();assert(R.now.key=="retribution","Holy Shock is a way to fight")
 S.state.talentString=nil;S.read();assert(R.now.key=="retribution" and R.why=="first")
 -- The road says it too.
-for name,role in pairs({["Vindicte"]="retribution",["Vindicte, Horion sacré"]="retribution",["Sacré"]="holy",["Protection"]="tank"}) do
+for name,role in pairs({["Vindicte, pour monter de niveau"]="retribution",["Vindicte, Horion sacré"]="retribution",["Sacré, pour monter de niveau"]="holy",["Protection"]="tank"}) do
  local found;for _,b in ipairs(H.builds()) do if b.name==name then found=b end end
  assert(found and found.role==role,name);H.choose(found);assert(R.now.key==role and R.why=="road",name)
 end
@@ -798,6 +1039,217 @@ S.roles.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS")
     print("Paladin: role by his talents, his choice from the bar, the settings and the chat, fights for one role, statistics for two and before 60, points OK")
 
 # What a client may answer to a text of code: no such function, an error, nothing, or a text that does not run.
+def other():
+    """A choice that cannot be taken back, a reward or a roll, says when the piece serves a role that is not played today. So
+    do the bags, on their page and in the tooltip: that is where a piece is sold."""
+    vm=session("PRIEST",30)
+    vm.execute('''
+begin();R.choose("shadow");mockDrain(60000)
+worn={[16]=6691,[17]=273027,[5]=2292,[1]=7691};reread();S.frame:Hide()
+local Q=S.quests
+-- A staff of a healer, for somebody who kills: a trade-off for him, worth a look for his other role.
+turnIn({{id=6689},{id=118}})
+local e=Q.entries[1]
+assert(e.also=="heal" and e.direction~="gain" and has("Pour soigner, regarde aussi Wind Spirit Staff."),texts())
+assert(R.now.key=="shadow" and R.why=="chosen","asking changes nothing")
+leave()
+-- Nothing better today: the vendor price decides, but not when another role would wear one of them.
+worn[17]=nil;reread();S.frame:Hide()
+prices[2816],prices[6903],prices[1935]=9000,1,2
+turnIn({{id=2816},{id=1935}})
+local s=Q.state();assert(s.status=="none" and not s.sell and Q.entries[1].direction=="loss" and has("Pour soigner, regarde aussi Death Speaker Scepter.") and not has("À vendre"),texts());leave()
+turnIn({{id=1935},{id=118}});s=Q.state();assert(s.sell and has("À vendre"),texts());leave()
+-- What is better for him needs no second word.
+worn[16],worn[17]=5201,nil;reread();S.frame:Hide()
+turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.entries[1].also and has("Le choix se fait dans la fenêtre de quête."),texts());leave()
+-- The same on a roll, and nothing once he is a healer: that is what he plays.
+worn[16],worn[17]=6691,273027;reread();S.frame:Hide()
+local function roll(n,id) mockStart(n,mockItem(id),40);for i=1,400 do advance() end;local t=read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2]);mockEnd(n);S.loot.active=nil;return t end
+assert(roll(1,6689):find("Pour soigner, elle peut servir.",1,true))
+-- In the bags: on the page of the piece that is read, and in its tooltip. Not on what he should wear today.
+local E,word=S.essential,"Pour soigner, elle peut servir."
+mockBags[0]={mockItem(6689),mockItem(2549),mockItem(118)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
+local function read_(id)
+ SlashCmdList.DELTASIM("");S.frame:Show();E.navigate(1)
+ for _,e in ipairs(S.essentialModel().items) do if e.id==id then e.open() end end
+ S.Draw();assert(S.essentialModel().selected.id==id and not S.lastDrawError,S.lastDrawError)
+ local item=S.loot.parse(mockItem(id))
+ local shown=false;for _,c in pairs(S.layout()) do if type(c.text)=="string" and c.text:find(word,1,true) then shown=true end end
+ return shown,table.concat(S.verdict.lines(item,S.verdict.current(item)),string.char(10)):find(word,1,true)~=nil
+end
+local page,tip=read_(6689);assert(page and tip,tostring(page).." "..tostring(tip))
+page,tip=read_(2549);assert(not page and not tip,tostring(page).." "..tostring(tip))
+mockBags[0]={};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000);S.frame:Hide()
+R.choose("holy");mockDrain(60000);S.frame:Hide()
+assert(not roll(2,6689):find("elle peut servir",1,true))
+assert(engineCalls==0)
+''',name="other PRIEST")
+    # A Warrior who kills keeps the plate of a tank. Three ways to kill are one side only: a Mage has no other.
+    vm=session("WARRIOR",40)
+    vm.execute('''
+begin();R.choose("arms");mockDrain(60000);worn[5]=273035;reread()
+local tank=S.loot.parse(mockItem(274428));assert(R.other(tank)=="hold",tostring(R.other(tank)));assert(R.now.key=="arms")
+-- His two-handed weapon leaves no hand for a shield. It serves the tank all the same, with another weapon.
+worn[16]=2205;reread();local shield=S.loot.parse(mockItem(6970))
+assert(select(2,S.loot.swap(S.loot.baseline(),{id=6970,info=shield.info},17))=="hands" and R.other(shield)=="hold",tostring(R.other(shield)));assert(S.live.gear[16]==2205 and R.now.key=="arms");worn[16]=nil;reread()
+R.choose("tank");assert(R.other(tank)~="hold")
+''',name="other WARRIOR")
+    vm=session("MAGE",30)
+    vm.execute('begin();for id in pairs(DeltaSimCatalog.items) do if id%37==0 then local item=S.loot.parse(mockItem(id));assert(not (item and R.other(item))) end end',name="other MAGE")
+    # A Rogue and a Hunter have no role: the same two windows, without a word more and without an error.
+    for token in ("ROGUE","HUNTER"):
+        vm=session(token,27)
+        vm.execute('''
+start();dress(27);reread();turnIn({{id=4768},{id=2064},{id=720}})
+local n=0;for _,e in ipairs(S.quests.entries) do if e.asked then n=n+1;assert(S.roles.other(e.item)==nil) end;assert(not e.also) end
+assert(n>0 and not S.questError and has("Le choix se fait dans la fenêtre de quête."),n.." "..tostring(S.questError)..texts());leave()
+mockStart(1,mockItem(4768),40);for i=1,400 do advance() end
+assert(S.loot.active and not S.rollError and #read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2])>20)
+''',name="other "+token)
+    print("Another role: a reward and a roll say it, nothing is sold, nothing changes, one side for the three Mages, none for a Rogue OK")
+
+def hands():
+    """Beside a staff, a one-handed weapon leaves a hand free: with an object of the bags both are read together, without one the
+    answer stays open when the weapon is worth half of the staff. The weapon of a class quest is worth a weapon master. Quests
+    show their second reward of a place when it is worth half of the first one."""
+    vm=session("PRIEST",30)
+    vm.execute('''
+begin();R.choose("holy");mockDrain(60000)
+worn={[16]=6689,[5]=2292,[1]=7691};mockBags[0]={};reread();S.frame:Hide()
+local F,V=S.facts,S.verdict
+local function row(id) local item=S.loot.parse(mockItem(id));return F.plan(S.live,item).rows[1],item end
+local function said(r) local t={};for _,fact in ipairs(r.list) do t[#t+1]=F.text(fact) end;return table.concat(t,", ") end
+-- Nothing in the bags. A good weapon is no loss, one far behind is.
+local shank,item=row(6691)
+assert(shank.open=="mixed" and shank.hands=="object" and not shank.mate and said(shank):find("main gauche libre pour un objet",1,true),said(shank))
+local v=V.of(item,{facts=F.plan(S.live,item)});assert(V.label(v.rows[1])=="Libère ta main gauche pour un objet",V.label(v.rows[1]))
+assert(row(285212).direction=="loss" and not said(row(285212)):find("main gauche",1,true))
+local alone=S.auto.inputs()
+-- With an object: both, by name. The answer kept from before is no longer the right one.
+mockBags[0]={mockItem(273027),mockItem(6691)};mockEvent("BAG_UPDATE_DELAYED");mockDrain(60000)
+assert(F.company(S.live).id==273027 and not S.same(alone,S.auto.inputs()))
+shank=row(6691);assert(shank.mate.id==273027 and not shank.hands and said(shank):find("avec Raptor's Gaze en main gauche",1,true),said(shank))
+local before,after=F.total(S.live),{}
+for _,fact in ipairs(shank.list) do if fact.delta and not fact.parts then after[fact.key]=fact.delta end end
+local db=DeltaSimCatalog.items
+for _,word in ipairs({"int","sta","spi","heal"}) do
+ local d=(db[6691].stats[word] or 0)+(db[273027].stats[word] or 0)-(db[6689].stats[word] or 0)
+ assert((after[word] or 0)==d,word.." "..tostring(after[word]).." "..d)
+end
+-- On trial, both are on.
+SlashCmdList.DELTASIM("");S.frame:Show();S.essential.navigate(1)
+for _,e in ipairs(S.essentialModel().items) do if e.id==6691 then e.open() end end;S.Draw()
+S.essentialModel().action.run();mockDrain(60000);S.Draw();assert(not S.lastDrawError and S.sheet.gear[16]==6691 and S.sheet.gear[17]==273027,tostring(S.lastDrawError).." "..tostring(S.sheet.gear[17]))
+-- A two-handed weapon, and somebody who strikes, are read as before.
+S.workshop.reset();mockDrain(60000);S.frame:Hide()
+assert(F.company(S.live,S.loot.parse(mockItem(6689)))==nil)
+worn[16],worn[17]=2816,nil;reread();assert(F.company(S.live)==nil and not row(6691).mate)
+''',name="hands PRIEST")
+    vm=session("SHAMAN",30)
+    vm.execute('''
+-- He holds an axe and never learned maces.
+C_SkillInfo={GetSkillLineInfoByID=function(id) if id==44 or id==172 then return {name="Haches",rank=150,maxRank=150,modifier=0} end end}
+C_PlayerInfo={CanUseItem=function() return nil end}
+begin();R.choose("enhancement");mockDrain(60000)
+local axe;for id,i in pairs(DeltaSimCatalog.items) do if i.wt=="Axe" and i.hand==4 and S.path.reach(id)==20 and (not axe or id<axe) then axe=id end end
+worn={[16]=assert(axe),[5]=2292};mockBags[0]={};reread()
+local G=S.goals;SlashCmdList.DELTASIM("");S.essential.navigate(1);S.essential.pickSlot(16);S.Draw();mockDrain(60000);S.Draw()
+local found,other
+for _,one in ipairs(G.list(16)) do
+ if one.row.item.id==280604 then found=one elseif one.value.facts.untrained then other=one end
+end
+assert(found and found.value.facts.untrained and found.place.key=="quests" and not other,"the weapon of his quest, and no other mace")
+''',name="hands SHAMAN")
+    vm=session("WARRIOR",32)
+    vm.execute('''
+begin();R.choose("arms");mockDrain(60000);worn={[16]=1935,[5]=2041};mockBags[0]={};reread()
+SlashCmdList.DELTASIM("");S.essential.navigate(2);S.Draw();mockDrain(60000)
+local G=S.goals
+local pairs_,lonely,stages=0,0,0
+for _,slot in ipairs(DeltaSimProfiles.slots) do
+ local many={}
+ for _,one in ipairs(G.list(slot)) do
+  local f=one.value.facts
+  local key=one.place.key..(one.value.later and "/later" or "")
+  if not f.mate and not one.value.check then many[key]=many[key] or {};table.insert(many[key],one) end
+ end
+ for key,list in pairs(many) do
+  local place=key:match("^%w+")
+  local several=place=="quests" or place=="party" or place=="craft"
+  -- A dungeon says what its quest gives, then its boss, then its ordinary monsters, the less sure one only when it gives more.
+  assert(#list<=(several and 2 or list[1].place.zone and 3 or 1),slot.." "..key.." "..#list)
+  if not several then for j=2,#list do assert(list[j].value.gap>list[j-1].value.gap and not list[j-1].luck and list[j-1].row.key~=list[j].row.key,slot.." "..key);stages=stages+1 end end
+  local function quest(one) local n=one.src[1]==5 and one.src[5];return type(n)=="table" and n[1] or n end
+  if several and #list==2 then pairs_=pairs_+1;assert(not quest(list[1]) or quest(list[1])~=quest(list[2]),"one quest gives one piece");assert(list[2].value.gap>=.5*list[1].value.gap and list[1].value.gap>=list[2].value.gap and list[1].row.key~=list[2].row.key) else lonely=lonely+1 end
+ end
+end
+assert(pairs_>=4 and lonely>10 and stages>0,pairs_.." "..lonely.." "..stages)
+''',name="hands WARRIOR")
+    print("Hands: a weapon beside a staff with the object that goes with it, the errand of a class quest, a second reward OK")
+
+def caps():
+    """Points stop where a rating does: past 8% of hit no blow misses, past 17% no spell. The part that talents and a people
+    give counts, and what the lines of a comparison say adds up to its total. The proof that this part is read well: the
+    raid outfits of the reference stand right on these steps."""
+    import modules
+    for token in ("SHAMAN","PRIEST","DRUID","WARRIOR","PALADIN","HUNTER"):
+        vm=modules.load(token);g=vm.globals();g.token=token
+        vm.execute('''
+local M,class,S=DeltaSimProfiles,DeltaSimClasses.active,DeltaSim
+local ep,R=class.ep,S.roles
+local settings={target=M.copy(M.target),duration=180,durationVariation=5}
+local function close(a,b,why) assert(math.abs(a-b)<1e-6*math.max(1,math.abs(b)),why.." "..tostring(a).." "..tostring(b)) end
+said,hits={},{}
+local count=0
+for _,b in ipairs(class.builds) do for _,profile in ipairs(class.profiles) do if (not b.role or profile.role==b.role) and next(b.gear or {}) then
+ local talents=DeltaSimCharacter.ParseTalentString(b.code)
+ S.live={level=60,gear=b.gear,talents=talents};S.state={gearProfile=profile.key,role=b.role,useEP=true};S.ep=ep
+ if R.find then R.now=R.find(b.role) end
+ local z={gear=M.copy(b.gear),ench=M.copy(b.ench or {}),suffix={},talents=talents,race="Human",level=60,buffs={},consumes={},stones={},options={},poisons={}}
+ local p=M.build(z,settings)
+ local sum,plain,part=0,0,{}
+ for _,q in ipairs(ep.parts(p)) do sum=sum+q.value;part[q.key]=q end
+ for word,weight in pairs(profile.weights) do plain=plain+(p.stats[word] or 0)*weight end
+ close(sum,p.score,"the parts of a score");assert(p.score<=plain+1e-6)
+ for word,cap in pairs(profile.caps or {}) do
+  local q=assert(part[word],word);count=count+1
+  local under=q.now<=cap.steps[1][1]+1e-6
+  assert(under or q.value<q.amount*q.full,"past the cap at full price")
+  if under then close(q.value,q.amount*q.full,word) end
+  if word=="hr" and b.tier=="bis" and b.name:find(profile.key,1,true) then hits[#hits+1]={token.."."..profile.key,q.now,cap.steps[1][1]} end
+  -- One more point after another: never worth more than the first one, never less than nothing, and nothing at the end.
+  local before,last=p.score,q.full
+  for n=1,400 do
+   local more={stats=M.copy(p.stats),granted=p.granted};more.stats[word]=(more.stats[word] or 0)+n
+   local total=0;for _,r in ipairs(ep.parts(more)) do total=total+r.value end
+   local gain=total-before;assert(gain<=last+1e-6 and gain>=-1e-6,word.." "..n);before,last=total,gain
+  end
+  assert(last<1e-6,"a cap that never ends")
+  -- A talent and a Dwarf bring it nearer.
+  for talent,ranks in pairs(cap.from or {}) do
+   local other=M.copy(z);other.talents[talent]=nil;local bare=M.build(other,settings).granted[word]
+   other.talents[talent]=#ranks;close(M.build(other,settings).granted[word]-bare,ranks[#ranks],talent)
+  end
+  local dwarf=M.copy(z);dwarf.race="Dwarf";close(M.build(dwarf,settings).granted[word]-p.granted[word],word=="hr" and 1 or 0,"a Dwarf")
+ end
+ -- What the lines of a comparison say is what the total says.
+ for _,slot in ipairs(M.slots) do if b.gear[slot] and slot~=16 and slot~=17 then
+  local other=M.copy(z);other.gear[slot],other.ench[slot]=nil,nil
+  local after=M.build(other,settings);local old,moved={},0
+  for _,q in ipairs(ep.parts(p)) do old[q.key]=q.value end
+  for _,q in ipairs(ep.parts(after)) do moved=moved+q.value-old[q.key] end
+  close(moved,after.score-p.score,"slot "..slot)
+  assert(math.abs(moved)<.01 or #ep.explain(p,after)>0,"slot "..slot)
+ end end
+end end end
+assert(count>0,"no cap at all")
+counted=count
+''',name="caps "+token)
+        for name,now,cap in [tuple(x.values()) for x in g.hits.values()]:
+            # Within a piece or two of the step: what the reference chose with the same numbers.
+            if name in ("SHAMAN.enhancement","SHAMAN.elemental","WARRIOR.arms","WARRIOR.fury"):assert cap-.2<=now<=cap+.2,(name,now,cap)
+        print("Caps %s: %d counted, %s"%(token,g.counted,', '.join('%s %.1f%% of %g'%(n.split('.')[1],a,c) for n,a,c in [tuple(x.values()) for x in g.hits.values()])))
+
 REFUSALS={"missing":"loadstring=nil","forbidden":"loadstring=function() error('forbidden') end","empty":"loadstring=function() return nil,'refused' end",
  "broken":"local real=loadstring;loadstring=function() return real('error(\\'x\\')') end"}
 def refused():
@@ -845,8 +1297,149 @@ assert(n==m and n>2000 and not DeltaSimArmory.refused);start();dress(27);reread(
 ''',name="refused late")
     print("Pieces refused by the client: one sentence for the nine classes, no Lua error, the saved file untouched OK")
 
+def coats():
+    """What to put on a bare weapon, class by class: what its role counts, on a weapon that takes it, at a level that can use it.
+    The numbers and the levels are those of the reference (tools/gear.py)."""
+    WIZARD,LESSER,FULL,MANA,MORE=20744,20746,20750,20745,20747
+    SHARP,WEIGHT={5:2863,15:2871,25:7964,35:12404},{5:3240,15:3241,25:7965,35:12643}
+    staff,axe,mace,sword,single=6689,7717,2816,13042,10823
+    said=[]
+    for token,role,rows in (
+        ("MAGE","frost",((4,staff,0,0),(5,staff,0,WIZARD),(29,staff,0,WIZARD),(30,staff,0,LESSER),(40,staff,0,FULL),(60,staff,0,0))),
+        ("PRIEST","holy",((19,staff,0,WIZARD),(20,staff,0,MANA),(60,staff,0,(FULL,MORE)))),
+        ("DRUID","restoration",((21,staff,0,MANA),)),("DRUID","balance",((36,staff,0,LESSER),)),
+        # A paw strikes once a second: no oil is worth the stone to a cat, on a staff too.
+        ("DRUID","cat",((12,staff,0,WEIGHT[5]),(36,staff,0,WEIGHT[35]))),("DRUID","bear",((26,staff,0,WEIGHT[25]),)),
+        ("WARRIOR","arms",((16,axe,0,SHARP[15]),(49,sword,0,SHARP[35]))),("WARRIOR","fury",((26,axe,axe,(SHARP[25],"both")),(26,mace,mace,(WEIGHT[25],"both")))),
+        # A stone strikes, an oil serves his shield and his Consecration.
+        ("PALADIN","retribution",((36,sword,0,SHARP[35]),)),("PALADIN","tank",((36,mace,0,LESSER),)),
+        ("SHAMAN","enhancement",((30,axe,0,SHARP[25]),)),("SHAMAN","elemental",((30,staff,0,LESSER),)),("SHAMAN","restoration",((22,staff,0,MANA),(30,staff,0,(LESSER,MANA)))),
+        ("ROGUE",None,((15,mace,mace,(WEIGHT[15],"both")),(20,mace,mace,(WEIGHT[15],"both")),(28,mace,0,WEIGHT[25]),(36,mace,mace,(WEIGHT[35],"both")))),("HUNTER",None,((40,sword,0,0),)),
+        # Who shoots has no use for one. Who strikes with Survival has a stone on each blade, or on his staff, and never an oil.
+        ("HUNTER","sv_melee",((40,single,single,(SHARP[35],"both")),)),("HUNTER","sv_weave",((24,staff,0,WEIGHT[15]),(40,staff,0,WEIGHT[35])))):
+        for level,main,off,want in rows:
+            vm=session(token,level);g=vm.globals();g.token,g.role,g.main,g.off=token,role,main,off or None
+            vm.execute('''
+start()
+if role and token~="HUNTER" then S.roles.choose(role) end
+for _,b in ipairs(token=="HUNTER" and role and S.companion.builds() or {}) do if b.options and b.options.style==role then S.companion.choose(b);break end end
+worn={[16]=main,[17]=off};reread()
+coat=S.tips.coat();local rows=S.tips.rows()
+local shown;for _,e in ipairs(rows) do if e.key=="tip/coat" then shown=e end end
+assert((shown~=nil)==(coat~=nil));if coat then assert(shown.caption==coat.gain and coat.gain~="" and coat.level<=S.live.level,coat.gain) end
+''')
+            got=g.coat and (g.coat.id,"both") if g.coat and g.coat.both else (g.coat.id if g.coat else 0)
+            assert got==want or isinstance(want,tuple) and got in want,(token,role,level,got,want)
+            said.append(got)
+    # What a Warlock makes out of a shard has its place beside the oil: two answers, the oil first, the stone of his school
+    # next. For Affliction the fire is grey: the first Firestone is worth its critical strikes alone, and is not told at 28.
+    FIRE,SPELL={28:1254,36:13699,46:13700,56:13701},{36:5522,48:13602,60:13603}
+    pairs=((27,"destruction",WIZARD,0),(28,"destruction",WIZARD,FIRE[28]),(28,"affliction",WIZARD,0),(36,"affliction",LESSER,SPELL[36]),(40,"destruction",FULL,FIRE[36]),
+        (46,"destruction",FULL,FIRE[46]),(47,"demonology",FULL,SPELL[36]),(48,"demonology",FULL,SPELL[48]),(59,"affliction",FULL,SPELL[48]),(59,"destruction",FULL,FIRE[56]),(60,"affliction",FULL,SPELL[60]))
+    for level,role,oil,own in pairs:
+        vm=session("WARLOCK",level);g=vm.globals();g.role,g.main,g.oil,g.own=role,staff,oil,own or None
+        vm.execute('''
+start();S.roles.choose(role);worn={[16]=main};reread()
+local function said() local list={};for _,e in ipairs(S.tips.rows()) do if e.enchant and e.key~="tip/bare" then list[#list+1]=e.key..e.enchant.product end end;return table.concat(list," ") end
+local both="tip/coat"..oil..(own and " tip/own"..own or "")
+local a,b=S.tips.coat(),S.tips.coat(nil,true)
+assert(a.id==oil and (b and b.id)==own and said()==both,said())
+if b then assert(b.by=="own" and b.gain~="" and not b.both and b.level<=level or level==nil,b.gain) end
+-- The client may name one thing out of two: with anything on the weapon, neither is told. Refused, the stone alone leaves.
+function GetWeaponEnchantInfo() return true,60000,0,1823 end;assert(said()=="",said());GetWeaponEnchantInfo=nil
+if own then S.tips.refuse(own);assert(said()=="tip/coat"..oil,said()) end
+''')
+    # A Rogue reads his poisons first, from the day of the quest on, then the stone: a poison and a stone go together.
+    blades=((19,mace,mace,0,None),(20,mace,mace,6947,"both"),(28,mace,0,6949,None),(33,mace,mace,2892,"pair"),(54,mace,mace,8985,"pair"),(60,mace,mace,0,None))
+    for level,main,off,own,how in blades:
+        vm=session("ROGUE",level);g=vm.globals();g.main,g.off,g.own,g.how=main,off or None,own or None,how
+        vm.execute('''
+start();worn={[16]=main,[17]=off};reread()
+local one,rows=S.tips.coat(nil,true),S.tips.rows()
+assert((one and one.id)==own and (not one or one.by=="rogue" and one.level<=level or level==nil),tostring(one and one.id))
+if own then assert(rows[1].key=="tip/own" and rows[1].name==one.name and (one.both or false)==(how=="both") and (one.pair~=nil)==(how=="pair") and rows[2].key=="tip/coat",rows[1].key) end
+''')
+    vm=session("MAGE",40);vm.globals().main=staff
+    vm.execute('start();worn={[16]=main};reread();assert(S.tips.coat() and S.tips.coat(nil,true)==nil)')
+    print("Oils and stones: %d characters, the one that serves the role, none for who has his own, %d Warlocks with their stone beside it, %d Rogues with their poisons OK"%(len(said),len(pairs),len(blades)))
+
+def greens():
+    """The suffix to look for at the auction house, slot by slot: the one that this role wants most, on the pieces that carry the
+    most points at this level, with the numbers that the piece really has. An offer like another, never the advice: nobody
+    knows what is for sale today."""
+    said=[]
+    for token,role,level,gear in (("WARLOCK","affliction",40,"{[16]=6689,[5]=2292}"),("WARRIOR","arms",36,"{[16]=13042,[5]=2292}"),("DRUID","cat",28,"{[16]=6689,[5]=2292}"),("PRIEST","holy",22,"{}"),
+        ("PALADIN","tank",45,"{[16]=7717}"),("ROGUE",None,33,"{[16]=1935,[17]=14151}"),("HUNTER",None,52,"{}"),("SHAMAN","elemental",18,"{}")):
+        vm=session(token,level);g=vm.globals();g.role=role
+        vm.execute('''
+start();if role then S.roles.choose(role) end;worn=%s;reread()
+local G,W,F,I,M,db=S.goals,S.path,S.facts,S.insights,DeltaSimProfiles,DeltaSimCatalog
+SlashCmdList.DELTASIM("");E.pickPlace("auction");E.all=true;S.Draw();mockDrain(200000);S.Draw();assert(not S.lastDrawError and not G.error,S.lastDrawError or G.error)
+local p=assert(G.place("auction"));assert(#p.pieces>=5 and p.reach and p.gain>=5 and p.tier==1,#p.pieces)
+local base=S.loot.baseline()
+count=0
+for _,row in ipairs(p.rows) do
+ local id,sid,i=row.item.id,row.item.suffix,row.item.info
+ assert(sid and i.suffix and I.traded(id) and W.reach(id)<=S.live.level and (not i.faction or i.faction==W.faction()),i.name)
+ local mine=false;for _,n in ipairs(i.suffix) do mine=mine or n==sid end;assert(mine,"a suffix of another piece")
+ local slot=row.item.slots[1]
+ -- No other suffix is better, on no other piece of this slot that the auction house can have.
+ local v=W.measure(id,sid,slot)
+ for other,o in pairs(db.items) do if o.suffix and o.points and o.kind and (o.hand==4)==(i.hand==4) and I.traded(other) and (W.reach(other) or 99)<=S.live.level and (not o.faction or o.faction==W.faction()) then
+  local first;for _,q in ipairs(M.slots) do if M.fits(o,q) then first=q;break end end
+  if first==slot then for _,n in ipairs(o.suffix) do assert(W.measure(other,n,slot)<=v+1e-6,o.name.." "..n.." over "..i.name.." "..sid) end end
+ end end
+ for at,v in pairs(row.values) do
+  -- What the page tells is what the piece gives, against what is worn there.
+  -- A tank who holds a two-hander reads his shields against the empty hand that he would then have (Goals.lua).
+  local r=G.free and at>15 and v.facts or F.row(base,F.total(base),row.item,at)
+  assert(r.list and v.facts.list,i.name.." "..at.." "..tostring(r.error))
+  for _,fact in ipairs(v.facts.list) do for _,other in ipairs(r.list) do if fact.key==other.key and not v.facts.mate then assert(fact.delta==other.delta,fact.key) end end end
+  count=count+1
+ end
+end
+assert(count>=5,count)
+-- Never where to start, never the weak point, never the piece chosen for the player.
+assert(G.recommended~="auction");local weak=G.weakest();assert(not weak or weak.place.key~="auction")
+for _,slot in ipairs({1,3,7,8,10}) do
+ E.pickSlot(slot);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+ local c=S.essentialModel().chart
+ assert(not c.selected or not c.selected.item or not c.selected.item.suffix,slot)
+ for _,o in ipairs(c.options) do if o.place and o.place.key=="auction" then
+  assert(o.name:sub(1,3)=="…" and o.from:find("^Par exemple ") and o.luck and o.where=="Hôtel des ventes",o.name.." "..o.from)
+  -- Tried on, it comes with its suffix.
+  if not tried then tried=true;E.choice=o.key;S.Draw();local v=S.essentialModel();assert(v.chart.selected.key==o.key);v.action.run();S.Draw();assert(S.sheet.gear[slot]==o.id and S.sheet.suffix[slot]==o.item.suffix and not S.lastDrawError) end
+ end end
+end
+assert(tried)
+-- Followed, each line says the suffix too.
+E.pickPlace("auction");S.Draw();S.essentialModel().action.run();S.Draw();local goal=assert(G.tracked());assert(#goal.lines>0)
+for j,line in ipairs(goal.lines) do local found;for _,row in ipairs(p.pieces) do found=found or line.text==S.names.suffixed(row.item.id,row.item.suffix) end;assert(found,line.text) end
+'''%gear)
+        said.append(int(g.count))
+    print("Greens: %d offers for %d characters, the best suffix of each slot, with its own numbers, never the advice OK"%(sum(said),len(said)))
+
+def choice():
+    """Three rewards of one quest are not three goals: the page says that one is taken, on each of them and on nothing else."""
+    vm=session("MAGE",50)
+    vm.execute('''
+start();S.roles.choose("frost");worn={[16]=6689,[5]=2292};reread()
+SlashCmdList.DELTASIM("");E.pickPlace("quests");E.all=true;S.Draw();mockDrain(100000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+local function number(row) local n=row.where.quests[5];return type(n)=="table" and n[1] or n end
+local times,shared={},0
+local p=S.goals.place("quests");for _,row in ipairs(p.pieces) do local n=number(row);times[n]=(times[n] or 0)+1 end
+for _,o in ipairs(S.essentialModel().map.selected.pieces) do
+ local same=times[number(o.row)]>1
+ assert((o.choice=="une au choix")==same,o.name);if same then shared=shared+1 end
+end
+assert(times[8253]==2 and shared>=2 and shared<#p.pieces,shared)
+local lines=0;for _,c in ipairs(S.layout()) do if c.k=="label" and c.text:find("Une récompense au choix",1,true) then lines=lines+1 end end
+assert(lines>=2 and lines<=shared,lines)
+''')
+    print("Rewards of one quest: said to be a choice, on each of them OK")
+
 if __name__=="__main__":
-    jobs=[(n,()) for n in ("roles","rules","proficiencies","talents","both","refused")]+[("walk",(token,level)) for level in LEVELS for token in CLASSES]+[("known",(token,level)) for level in LEVELS[:-1] for token in KNOWN]
+    jobs=[(n,()) for n in ("roles","rules","other","hands","caps","coats","greens","choice","proficiencies","talents","both","refused")]+[("walk",(token,level)) for level in LEVELS for token in CLASSES]+[("known",(token,level)) for level in LEVELS[:-1] for token in KNOWN]
     wanted=[a for a in sys.argv[1:] if not a.startswith('-') and not a.endswith('.zip')]
     if wanted:jobs=[j for j in jobs if j[0] in wanted or any(str(a) in wanted for a in j[1])]
     import parallel

@@ -22,9 +22,11 @@
   "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
   "slot": 16,
   "must": [
+   7717,
    6830
   ],
-  "why": "Bonebiter, the reward of the Scarlet Monastery for the Alliance: slow, twenty Strength."
+  "top": 4,
+  "why": "Ravager, carried by Herod, whose effect adds seven damage a second, then Bonebiter, that a quest of the same monastery gives for certain: slow, twenty Strength."
  },
  {
   "role": "holy",
@@ -68,7 +70,7 @@
  },
  {
   "role": "tank",
-  "level": 39,
+  "level": 40,
   "worn": "1=3836,3=4705,15=281305,5=273035,10=4107,6=273023,7=274962,8=273042,11=1156,13=273298,16=13042",
   "slot": 5,
   "must": [
@@ -77,7 +79,7 @@
   "never": [
    9623
   ],
-  "why": "Dark Golem Breastplate: twice the armor of the worn shirt, and parry. Never a robe."
+  "why": "Dark Golem Breastplate, plate as soon as he can wear it: twice the armor of the worn shirt, and parry. Never a robe."
  },
  {
   "role": "tank",
@@ -98,5 +100,380 @@
    7724
   ],
   "why": "Gauntlets of Divinity: more Stamina, a hundred points of armor, and the attack power that keeps the enemies on him."
+ },
+ {
+  "role": "retribution",
+  "level": 10,
+  "worn": "1=23323,3=23324,15=9745,5=263401,9=2390,10=285254,6=6509,7=7280,8=2389,16=4932,17=3650",
+  "slot": 16,
+  "must": [
+   263407
+  ],
+  "later": [
+   279895
+  ],
+  "why": "Empyrean Greatsword ends the first region for both sides. The Ironforge Greathammer, from the first dungeon of the Alliance, asks for three more levels and is worth the wait."
+ },
+ {
+  "role": "retribution",
+  "level": 15,
+  "worn": "15=257943,5=2578,9=3645,10=6510,6=1845,7=263016,8=3469,11=286745,16=248005",
+  "slot": 16,
+  "must": [
+   279895
+  ],
+  "top": 1,
+  "why": "Ironforge Greathammer, a quest reward of the Hall of Thanes: sixteen damage a second when the others give thirteen."
+ },
+ {
+  "role": "retribution",
+  "level": 15,
+  "worn": "15=257943,5=2578,9=3645,10=6510,6=1845,7=263016,8=3469,11=286745,16=248005",
+  "slot": 8,
+  "must": [
+   270229
+  ],
+  "why": "Treads of the Protector Golem, same dungeon: Strength and fifty points of armor on mail."
+ },
+ {
+  "role": "retribution",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=10407,15=14724,5=252493,9=284320,10=14564,6=271210,7=4316,8=253889,11=286535,12=5622,16=2907",
+  "slot": 16,
+  "must": [
+   6953
+  ],
+  "never": [
+   6472,
+   273297,
+   6829
+  ],
+  "top": 1,
+  "why": "Verigan's Fist, the class quest of level 20: a quarter more damage a second than any dungeon gives at that level. Nobody goes back to a one-handed weapon for it."
+ },
+ {
+  "role": "retribution",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=10407,15=14724,5=252493,9=284320,10=14564,6=271210,7=4316,8=253889,11=286535,12=5622,16=2907",
+  "slot": 5,
+  "must": [
+   6627
+  ],
+  "why": "Mutant Scale Breastplate, from Mutanus: ten Strength on mail."
+ },
+ {
+  "role": "retribution",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=10407,15=14724,5=252493,9=284320,10=14564,6=271210,7=4316,8=253889,11=286535,12=5622,16=2907",
+  "slot": 7,
+  "must": [
+   6087
+  ],
+  "why": "Chausses of Westfall, the reward of the Defias Brotherhood."
+ },
+ {
+  "role": "retribution",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=10407,15=14724,5=252493,9=284320,10=14564,6=271210,7=4316,8=253889,11=286535,12=5622,16=2907",
+  "slot": 17,
+  "never": [
+   5443,
+   6630,
+   271213
+  ],
+  "why": "A two-hander fills both hands: no shield for who kills with it."
+ },
+ {
+  "role": "retribution",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=10407,15=14724,5=252493,9=284320,10=14564,6=271210,7=4316,8=253889,11=286535,12=5622,16=2907",
+  "slot": 18,
+  "never": [
+   249397
+  ],
+  "why": "Tenets of the Silver Hand binds to the enchanter who makes it."
+ },
+ {
+  "role": "retribution",
+  "level": 30,
+  "worn": "1=250531,2=281321,3=12998,15=279865,5=252434,9=9535,10=4247,6=6319,7=273647,8=3484,11=284715,12=6748,13=274152,14=21566,16=7230",
+  "slot": 16,
+  "must": [
+   6687
+  ],
+  "never": [
+   870,
+   7687,
+   7717
+  ],
+  "top": 2,
+  "why": "Corpsemaker, from Overlord Ramtusk: 3.8 seconds, the slowest of its level, for Seal of Command. The Fiery War Axe drops from anything in the world, and Ravager asks for level 37."
+ },
+ {
+  "role": "retribution",
+  "level": 30,
+  "worn": "1=250531,2=281321,3=12998,15=279865,5=252434,9=9535,10=4247,6=6319,7=273647,8=3484,11=284715,12=6748,13=274152,14=21566,16=7230",
+  "slot": 1,
+  "must": [
+   6686
+  ],
+  "why": "Tusken Helm, from the same boss: thirteen Strength and more armor than any helmet of this level."
+ },
+ {
+  "role": "retribution",
+  "level": 30,
+  "worn": "1=250531,2=281321,3=12998,15=279865,5=252434,9=9535,10=4247,6=6319,7=273647,8=3484,11=284715,12=6748,13=274152,14=21566,16=7230",
+  "slot": 5,
+  "must": [
+   273035,
+   1488
+  ],
+  "why": "Mana-Warped Chain Shirt, that a boss carries, beside Avenger's Armor, that any monster of Razorfen Kraul may drop."
+ },
+ {
+  "role": "retribution",
+  "level": 40,
+  "worn": "1=9492,2=285331,3=6388,15=281746,5=274941,9=3835,10=5966,6=279882,7=286997,8=273842,11=273806,12=281673,13=21119,14=271904,16=271802,17=7002",
+  "slot": 3,
+  "must": [
+   277236
+  ],
+  "why": "Pauldrons of Vindication, plate from a quest of the class the very day he learns to wear it: Strength, Stamina and critical strikes."
+ },
+ {
+  "role": "retribution",
+  "level": 40,
+  "worn": "1=9492,2=285331,3=6388,15=281746,5=274941,9=3835,10=5966,6=279882,7=286997,8=273842,11=273806,12=281673,13=21119,14=271904,16=271802,17=7002",
+  "slot": 16,
+  "must": [
+   7717
+  ],
+  "top": 4,
+  "why": "Ravager: slow, and its effect adds seven damage a second."
+ },
+ {
+  "role": "retribution",
+  "level": 50,
+  "worn": "1=10630,2=284708,3=287001,15=5965,5=10764,9=270080,10=281896,6=252522,7=3843,8=273025,11=19525,12=273031,13=21118,14=271905,16=274485",
+  "slot": 5,
+  "must": [
+   11633
+  ],
+  "why": "Spiderfang Carapace, from Blackrock Depths: Strength, Stamina, Intellect and spell damage, everything he uses, on plate."
+ },
+ {
+  "role": "retribution",
+  "level": 50,
+  "worn": "1=10630,2=284708,3=287001,15=5965,5=10764,9=270080,10=281896,6=252522,7=3843,8=273025,11=19525,12=273031,13=21118,14=271905,16=274485",
+  "slot": 3,
+  "must": [
+   11632
+  ],
+  "why": "Earthslag Shoulders, from Lord Roccor: the same four numbers."
+ },
+ {
+  "role": "retribution",
+  "level": 59,
+  "worn": "1=10033,2=7731,3=279829,15=19531,5=11926,9=252573,10=276733,6=254091,7=275721,8=16711,11=13178,12=9533,13=219345,14=276337,16=279480",
+  "slot": 18,
+  "must": [
+   22401
+  ],
+  "never": [
+   22400
+  ],
+  "why": "Libram of Hope: a seal cast one time less in eight. Cheaper cures do nothing for his blows."
+ },
+ {
+  "role": "retribution",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "1=4368,2=270227,3=276720,15=285228,5=283480,9=14723,10=270008,6=252429,7=257342,8=252444,11=1156,12=286535,16=3586",
+  "slot": 16,
+  "must": [
+   267369
+  ],
+  "never": [
+   6953
+  ],
+  "top": 1,
+  "why": "Wolfsbane is to the Horde what Verigan's Fist is to the Alliance: the quest is given at level 20."
+ },
+ {
+  "role": "retribution",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "1=7050,2=282653,3=3481,15=284383,5=10399,9=2868,10=9491,6=271201,7=252501,8=270047,11=1076,12=273031,13=274152,14=21566,16=12989",
+  "slot": 16,
+  "must": [
+   6687
+  ],
+  "top": 2,
+  "why": "Corpsemaker for this side too."
+ },
+ {
+  "role": "retribution",
+  "level": 25,
+  "faction": "Horde",
+  "worn": "1=253949,2=273088,3=270024,15=285329,5=253911,9=276722,10=253913,6=271210,7=250484,8=270229,11=285330,12=1491,13=273643,14=21568,16=926",
+  "slot": 10,
+  "must": [
+   16978
+  ],
+  "why": "Warsong Gauntlets, a quest reward of Ashenvale: ten Strength on mail."
+ },
+ {
+  "role": "holy",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=4314,15=2584,5=6709,9=14743,10=1945,6=250517,7=6659,8=253893,11=286535,12=286745,16=1893",
+  "slot": 16,
+  "must": [
+   5194,
+   271216
+  ],
+  "never": [
+   285332
+  ],
+  "why": "Taskmaster Axe and Scepter of the Abandoned: healing power first. Verigan's Fist, from his class quest, brings him some Intellect and Spirit too, but after them."
+ },
+ {
+  "role": "holy",
+  "level": 20,
+  "worn": "1=4368,2=270227,3=4314,15=2584,5=6709,9=14743,10=1945,6=250517,7=6659,8=253893,11=286535,12=286745,16=1893",
+  "slot": 7,
+  "must": [
+   273289
+  ],
+  "never": [
+   6087
+  ],
+  "why": "Ogre Loincloth, from Rhahk'Zor: eighteen healing. Strength on the legs is for who strikes."
+ },
+ {
+  "role": "holy",
+  "level": 40,
+  "worn": "1=8174,2=18442,3=17047,15=286994,5=4256,9=4796,10=254023,6=286993,7=2954,8=252449,11=277209,12=9538,13=274152,14=273643,16=1264",
+  "slot": 3,
+  "must": [
+   19507
+  ],
+  "why": "Inquisitor's Shawl: Intellect and healing, from the Cathedral."
+ },
+ {
+  "role": "holy",
+  "level": 40,
+  "worn": "1=8174,2=18442,3=17047,15=286994,5=4256,9=4796,10=254023,6=286993,7=2954,8=252449,11=277209,12=9538,13=274152,14=273643,16=1264",
+  "slot": 16,
+  "must": [
+   7721
+  ],
+  "never": [
+   9425,
+   7717,
+   6830
+  ],
+  "top": 1,
+  "why": "Hand of Righteousness, from High Inquisitor Whitemane: ninety-four healing."
+ },
+ {
+  "role": "holy",
+  "level": 40,
+  "worn": "1=8174,2=18442,3=17047,15=286994,5=4256,9=4796,10=254023,6=286993,7=2954,8=252449,11=277209,12=9538,13=274152,14=273643,16=1264",
+  "slot": 2,
+  "must": [
+   10769
+  ],
+  "why": "Glowing Eye of Mordresh, the necklace of healers until level 50."
+ },
+ {
+  "role": "holy",
+  "level": 55,
+  "worn": "1=8191,2=13084,3=252566,15=15804,5=8200,9=19583,10=14142,6=287032,7=6690,8=254115,11=282080,12=2917,13=271905,14=10659,16=11921",
+  "slot": 18,
+  "must": [
+   22400
+  ],
+  "never": [
+   249397,
+   272435
+  ],
+  "why": "Libram of Truth, from Magmus: his cures cost less. More damage to the undead heals nobody."
+ },
+ {
+  "role": "tank",
+  "level": 20,
+  "worn": "1=4368,2=273088,3=10407,15=14563,5=271205,9=15400,10=253917,6=252428,7=6659,8=5944,11=5622,12=286535,16=5626",
+  "slot": 17,
+  "must": [
+   5443,
+   271213
+  ],
+  "never": [
+   6447
+  ],
+  "why": "Gold-plated Buckler and Mirror of Rath'mael for the day he puts his two-hander down."
+ },
+ {
+  "role": "tank",
+  "level": 20,
+  "worn": "1=4368,2=273088,3=10407,15=14563,5=271205,9=15400,10=253917,6=252428,7=6659,8=5944,11=5622,12=286535,16=5626",
+  "slot": 16,
+  "must": [
+   273297
+  ],
+  "never": [
+   6953,
+   2205
+  ],
+  "why": "A one-handed weapon that leaves room for the shield, Goblin Hammer first. Never one more two-hander."
+ },
+ {
+  "role": "tank",
+  "level": 40,
+  "worn": "1=252512,2=15690,3=277043,15=19533,5=250521,9=9535,10=273824,6=252520,7=2277,8=3482,11=15689,12=2262,13=271905,14=21119,16=271766",
+  "slot": 17,
+  "must": [
+   7726
+  ],
+  "top": 2,
+  "why": "Aegis of the Scarlet Commander: the most armor, Strength and Stamina of its level."
+ },
+ {
+  "role": "tank",
+  "level": 40,
+  "worn": "1=252512,2=15690,3=277043,15=19533,5=250521,9=9535,10=273824,6=252520,7=2277,8=3482,11=15689,12=2262,13=271905,14=21119,16=271766",
+  "slot": 5,
+  "must": [
+   274428,
+   10775
+  ],
+  "never": [
+   9623
+  ],
+  "why": "Dark Golem Breastplate and Carapace of Tuten'kash: plate, twice the armor of mail."
+ },
+ {
+  "role": "tank",
+  "level": 50,
+  "worn": "1=5819,2=4743,3=277041,15=281746,5=279881,9=270091,10=252528,6=6788,7=9509,8=20101,11=271915,12=19524,13=21565,14=10418,16=250608",
+  "slot": 5,
+  "must": [
+   10845
+  ],
+  "why": "Warrior's Embrace: defense and dodge, that weigh more against his life at this level than at twenty."
+ },
+ {
+  "role": "retribution",
+  "level": 55,
+  "worn": "1=287011,2=11755,3=282704,15=19532,5=17777,9=250535,10=254095,6=252461,7=13865,8=12470,11=2262,12=2043,13=10659,14=219345,16=12772",
+  "slot": 10,
+  "must": [
+   12632,
+   13963
+  ],
+  "never": [
+   13255
+  ],
+  "why": "Storm Gauntlets and Voone's Vice Grips: hit for his blows. Trueaim Gauntlets only help a bow: three hundredths of ranged hit and one point of damage."
  }
 ]

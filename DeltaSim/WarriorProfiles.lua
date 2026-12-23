@@ -12,10 +12,6 @@ for id,steps in pairs(class.sets) do db.sets[id]=steps end
 local info=DeltaSimEffectInfo
 for id,e in pairs(class.effects) do I.items[id]=I.items[id] or e;info.tips[id]=class.tips[id] end
 for id,e in pairs(class.setEffects) do I.sets[id]=e end
-for id,fix in pairs(class.fixes) do for k,v in pairs(fix) do I.items[id].procs[1][k]=v end end
-for id,p in pairs(class.more) do local list=I.items[id].procs;list[#list+1]=p end
-for _,id in ipairs(class.idle) do I.items[id],info.out[id]=nil,true end
-for _,spell in ipairs(class.steady) do DeltaSimEngine.noTickCrit[spell]=true end
 for _,id in ipairs(class.harmless) do info.out[id]=true end
 for _,id in ipairs(class.unrated) do info.rate[id]=true end
 for id,text in pairs(class.missing) do info.missing[id]=text end

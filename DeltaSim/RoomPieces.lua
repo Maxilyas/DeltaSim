@@ -9,6 +9,10 @@ local hands={[16]="mh",[17]="oh"}
 local aspects={"item","enchant","suffix","poison","stone"}
 local filters={"all","easy","mine","wish",at={0,60,156,256},wide={56,92,96,78}}
 
+-- The best rank of a poison that a Rogue of this level can brew: the instant one comes at level 20, with the quest of his
+-- trainer, the deadly one at 30 (Tips.lua). Nil before.
+local function brewed(kind) return S.tips.vial(kind,S.live and S.live.level or 60) end
+local function brew(kind) local p=brewed(kind);return p and {kind=kind,rank=p.rank} end
 -- ---- the choices of one place
 local function fits(b,slot,aspect)
  local i=db.items[b.gear[slot]]
@@ -20,7 +24,7 @@ local function fits(b,slot,aspect)
   return false
  end
  if S.ep or not hands[slot] or not i.low then return false end
- if aspect=="poison" then return S.class.key=="ROGUE" end
+ if aspect=="poison" then return S.class.key=="ROGUE" and brewed("IP")~=nil end
  for _,stone in pairs(db.consumes) do if M.stoneFits(i,stone) then return true end end
  return false
 end
@@ -142,15 +146,26 @@ local function everywhere(b)
  end
  return rows
 end
+-- The level that each scope asks for (warcraft.wiki.gg, Scope). The last one is made at level 60.
+local scopes={[4405]=5,[4406]=10,[4407]=20,[10546]=30,[10548]=40}
 function builders.enchant(b,slot)
  if R.whole then return everywhere(b) end
  local rows,seen={},{}
  local i=db.items[b.gear[slot]]
  for _,e in ipairs(db.enchants) do
-  if not seen[e.id] and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),e.id) then
+  if not seen[e.id] and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),e.id)
+     and not (S.facts.low() and e.types[1]==14 and (scopes[e.product] or 60)>S.live.level) then
    seen[e.id]=true
-   -- For a role, what counts for it comes first.
-   local worth=S.engine and ((e.proc or e.flat or next(e.stats or {})) and 1 or 0) or P.priority({id=0,info={stats=e.stats or {}}},{},slot)
+   -- What counts for this character comes first: before level 60 in the order of the pieces (Path.lua), whose weights are
+   -- not those of a raid.
+   local worth
+   if S.facts.available() then
+    local role,list=S.roles.now,{}
+    if e.flat and i.speed and i.speed>0 and (not role or S.roles.blow(role,slot)) then list[1]={key="dps",slot=slot,delta=e.flat/i.speed} end
+    for word,n in pairs(e.stats or {}) do list[#list+1]={key=word,delta=n,neutral=not S.facts.counts(word) or nil} end
+    worth=(S.path.balance(list))
+   elseif S.engine then worth=(e.proc or e.flat or next(e.stats or {})) and 1 or 0
+   else worth=P.priority({id=0,info={stats=e.stats or {}}},{},slot) end
    rows[#rows+1]={key=slot.."e"..e.id,enchant=e,order=worth,apply=function(sheet) sheet.ench[slot]=e.id end}
   end
  end
@@ -197,7 +212,13 @@ local function together(b)
   rows[#rows+1]={key=key,couple={m or false,o or false},main=x,off=y,order=order,tell=told,shared=m and o and m.kind=="DP" and o.kind=="DP" or nil,
    apply=function(sheet) sheet.poisons.mh,sheet.poisons.oh=M.copy(m),M.copy(o) end}
  end
- for j,q in ipairs(couples) do add({kind=q[1],rank=q[2]},{kind=q[3],rank=q[4]},-j) end
+ if S.facts.low() then
+  -- Before level 60, what he can brew today, in the order of the fights of level 60 that last as long as a monster does.
+  for j,q in ipairs({{"DP","IP"},{"DP","DP"},{"IP","DP"},{"IP","IP"}}) do
+   local m,o=brew(q[1]),brew(q[2])
+   if m and o then add(m,o,-j) end
+  end
+ else for j,q in ipairs(couples) do add({kind=q[1],rank=q[2]},{kind=q[3],rank=q[4]},-j) end end
  add(b.poisons.mh,b.poisons.oh,-50)
  return rows
 end
@@ -206,7 +227,7 @@ function builders.poison(b,slot)
  local rows={}
  local hand=hands[slot]
  for j,p in ipairs(S.describe.poisons) do
-  if matches(p.name) then
+  if matches(p.name) and (not S.facts.low() or p.rank<=(brew(p.kind) or {rank=0}).rank) then
    rows[#rows+1]={key=slot.."p"..p.kind..p.rank,poison=p,order=-j,apply=function(sheet) sheet.poisons[hand]={kind=p.kind,rank=p.rank} end}
   end
  end
@@ -216,23 +237,30 @@ end
 -- The level that each stone and each oil asks for (tests/data_check.py reads it in the database).
 local asks={[2862]=5,[2863]=5,[2871]=15,[7964]=25,[12404]=35,[18262]=50,[3239]=5,[3240]=5,[3241]=15,[7965]=25,[12643]=35,[3824]=24,[3829]=30,[20744]=5,[20745]=20,[20746]=30,[20747]=40,[20750]=40}
 R.asks=asks
+-- Two oils only bring mana back. The data of the Rogue forget that word (tools/generate.py): they would look like the oils
+-- that have an effect.
+local dry=S.class and S.class.key=="ROGUE" and {[20745]=true,[20747]=true} or {}
 function builders.stone(b,slot)
  local rows={}
  local i=db.items[b.gear[slot]]
- local low=S.facts.low()
+ local low,facts,role=S.facts.low(),S.facts.available(),S.roles.now
  for id,stone in pairs(db.consumes) do
   -- A stone that sharpens a blade is nothing to a spell.
-  if M.stoneFits(i,stone) and not (low and (asks[id] or 60)>S.live.level) and not (S.mana and S.mana.drink and not S.mana.drink(id,stone)) and matches(stone.name,S.describe.name(id),id) then
+  if M.stoneFits(i,stone) and not dry[id] and not (low and (stone.level or asks[id] or 60)>S.live.level) and not (S.mana and S.mana.drink and not S.mana.drink(id,stone)) and matches(stone.name,S.describe.name(id),id) then
    local row={key=slot.."s"..id,id=id,stone=stone,order=stone.ilvl or 0,apply=function(sheet) sheet.stones[slot]=id end}
-   if S.facts.available() then
-    -- What it adds to this weapon, in the words of a piece.
+   -- Only what helps: a blade when this hand strikes, else a number that counts for this character.
+   local strikes=(not role or S.roles.blow(role,slot)) and (stone.flat~=nil or not next(stone.stats or {}))
+   local counts=strikes or not facts and not role
+   for word in pairs(stone.stats or {}) do counts=counts or S.facts.counts(word) end
+   if facts then
+    -- What it adds to this weapon, in the words of a piece, and in grey what this role does not use.
     local list={}
-    if stone.flat and i.speed and i.speed>0 then list[1]={key="dps",slot=slot,delta=stone.flat/i.speed} end
-    for word,n in pairs(stone.stats or {}) do list[#list+1]={key=word,delta=n} end
+    if stone.flat and i.speed and i.speed>0 then list[1]={key="dps",slot=slot,delta=stone.flat/S.roles.pace(i),neutral=not strikes or nil} end
+    for word,n in pairs(stone.stats or {}) do list[#list+1]={key=word,delta=n,neutral=not S.facts.counts(word) or nil} end
     table.sort(list,function(x,y) return x.key<y.key end)
     row.change={list=list};row.order=(S.path.balance(list))
    end
-   rows[#rows+1]=row
+   if counts then rows[#rows+1]=row end
   end
  end
  rows[#rows+1]={key=slot.."s0",none=true,order=-1,apply=function(sheet) sheet.stones[slot]=nil end}
@@ -254,15 +282,19 @@ local function current(b,row)
 end
 
 -- Below level 60: what each piece changes, and in which order it is worth looking at: what clearly brings more than it
--- takes, then the rest. The order never becomes a number.
+-- takes, then the rest. The order never becomes a number. For who holds a shield, a two-handed weapon comes last, and the
+-- shields that wait for a one-handed one are in the order of what they give.
 local function read(b)
  local before=S.facts.total(b)
+ local shield=S.roles.now and S.roles.shield(S.roles.now)
  for _,row in ipairs(R.rows) do
   local slot=row.slot or R.slot
   local r=S.facts.row(b,before,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}},slot)
   row.change=r
-  local up,down=S.path.balance(r.list)
-  row.rank,row.order=row.fixed and 0 or r.error and 6 or S.path.useful(r,slot) and 1 or 2,up-down
+  local up,down,more=S.path.balance(r.list)
+  local steps=slot==18 and S.path.relic(row.id,b.gear[slot])
+  row.rank=row.fixed and 0 or r.error and 6 or shield and row.info.hand==4 and 3 or (steps or r.hands or S.path.useful(r,slot)) and 1 or 2
+  row.order=steps or r.code=="hands" and S.path.measure(row.id,row.suffix,slot) or up-down+more+S.path.extra(row.id,slot,true)-S.path.extra(b.gear[slot],slot,true)
   -- Under this level or above it: the next ones are shown, and say so.
   local reach=S.facts.low() and S.path.reach(row.id)
   row.later=reach and reach>S.live.level and reach or nil
@@ -282,7 +314,7 @@ local function list()
  if R.filter=="mine" then for key in pairs(owned()) do bags=bags..key end end
  local wishes=0
  if R.filter=="wish" then for _ in pairs(S.state.wishes or {}) do wishes=wishes+1 end end
- local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",R.whole and "whole" or "",R.aspect=="poison" and ((R.alone or not armed(b)) and "alone" or pair(b.poisons.mh,b.poisons.oh)) or "",S.ep and S.ep.profile().key or "",S.live.level,#bags,wishes},"|")
+ local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",R.whole and "whole" or "",R.aspect=="poison" and ((R.alone or not armed(b)) and "alone" or pair(b.poisons.mh,b.poisons.oh)) or "",S.ep and S.ep.profile().key or "",S.roles.now and S.roles.now.key or "",S.live.level,#bags,wishes},"|")
  if R.id~=id then
   R.id,R.rows=id,(followed and builders.wish or builders[R.aspect])(b,R.slot)
   table.sort(R.rows,function(x,y) if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
@@ -423,21 +455,36 @@ local function title(row)
  if row.random then return row.name,S.describe.suffix(row.info,row.random) end
  if row.poison then return row.poison.name,"" end
  if row.couple then return M.slotNames[16]..": "..(row.main and row.main.name or T("aspect.none")).."\n"..M.slotNames[17]..": "..(row.off and row.off.name or T("aspect.none")),"" end
- if row.stone then return S.describe.name(row.id) or row.stone.name,S.describe.item(row.stone) end
+ if row.stone then return S.describe.name(row.id) or row.stone.name,row.stone.made and T("stone.made") or S.describe.item(row.stone) end
  local src=I.where(row.id)[1]
  -- A suffix has its own price, that nobody gives by the number of the piece.
  local price=not row.suffix and I.price(row.id)
  return row.suffix and S.names.suffixed(row.id,row.suffix) or S.describe.name(row.id),I.label(src)..(price and "   ·   "..I.gold(price) or "")
 end
--- Below level 60 a piece shows what it changes instead of a number.
+-- Below level 60 a piece shows what it changes instead of a number: what counts, else what changes all the same, in grey.
 local function changes(ui,row,x,y,w)
  local r=row.change
  local n=0
- for _,fact in ipairs(r and r.list or {}) do
-  local cell=S.facts.cell(fact)
-  if cell.tone~="neutral" and n<2 then F.text(ui,x,y+3+n*20,w,20,F.word(cell,12,w),cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT");n=n+1 end
+ for _,grey in ipairs({false,true}) do
+  local left=n==0 and 2 or grey and 0 or 2
+  for _,fact in ipairs(r and r.list or {}) do
+   local cell=S.facts.cell(fact)
+   if left>0 and fact.delta and (cell.tone=="neutral")==grey then
+    local text=F.word(cell,12,w)
+    F.text(ui,x,y+3+n*20,w,20,text,grey and F.dim or cell.tone=="gain" and F.tone.up or F.tone.down,12,"RIGHT")
+    -- What the effect of the weapon adds counts in the order of this list (Path.lua): it stands beside its damage.
+    local worth=n==0 and fact.key=="dps" and S.facts.effect(row.id)
+    local free=w-F.width(text,12)-12
+    local trait=worth and T("cell.effectOf",S.facts.number(worth))
+    if trait and F.width(trait,12)<=free then F.text(ui,x,y+3,free,20,trait,F.dim,12,"RIGHT") end
+    n,left=n+1,left-1
+   end
+  end
  end
- if n==0 then F.text(ui,x,y,w,LINE-4,F.fit(r and r.error or T("fact.none"),12,w),F.dim,12,"RIGHT") end
+ -- A piece that only has an effect says it (Path.lua).
+ local tells=n==0 and not (r and r.error) and S.texts["relic."..(row.id or 0)]
+ if tells then F.text(ui,x,y,w,LINE-4,F.lay(tells,11,w,2),F.dim,11,"RIGHT",2)
+ elseif n==0 then F.text(ui,x,y,w,LINE-4,F.fit(r and r.error or T(row.stone and "cell.effect" or "fact.none"),12,w),F.dim,12,"RIGHT") end
 end
 local function line(ui,row,x,y,w,full)
  local v=row.value
@@ -483,6 +530,7 @@ local function line(ui,row,x,y,w,full)
  local tip=name.."\n"..text
  if v and not on then tip=tip.."\n"..W.explain(v)
  elseif row.guess then tip=tip.."\n≈ "..W.number(row.guess.delta).." "..S.unit.."   ·   "..T("answer.guessNote") end
+ if row.id and S.texts["relic."..row.id] then tip=tip.."\n"..S.texts["relic."..row.id] end
  if row.shared then tip=tip.."\n"..T("poison.shared") end
  -- The piece takes the enchant of this place, when it can hold it.
  if R.aspect=="item" and not on and row.id then
@@ -531,7 +579,10 @@ function R.draw(ui,X,Y,w,h)
  local top=Y+38
  if R.aspect=="item" and R.filter~="wish" then top=top+own(ui,x,top,wide) end
  W.window(ui,R,rows,x,top,wide,Y+h-top,function(...) line(ui,...) end)
- -- What a player asks first about two Deadly Poisons.
- if rows[1] and rows[1].couple and #rows*LINE<Y+h-top-56 then F.text(ui,x+16,Y+h-52,wide-32,44,F.lay(T("poison.note"),12,wide-34,2),F.dim,12,nil,2) end
+ -- What a player asks first about two Deadly Poisons. Before level 60 no fight answers: what each vial does, at his rank.
+ if rows[1] and rows[1].couple and #rows*LINE<Y+h-top-56 then
+  local text=S.facts.low() and S.tips.vials(S.live.level) or T("poison.note")
+  F.text(ui,x+16,Y+h-52,wide-32,44,F.lay(text,12,wide-34,2),F.dim,12,nil,2)
+ end
  if B.blocked and not S.facts.available() then S.message=S.message or B.blocked end
 end

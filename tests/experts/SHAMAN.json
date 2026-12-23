@@ -1,0 +1,498 @@
+[
+ {
+  "role": "enhancement",
+  "level": 15,
+  "faction": "Horde",
+  "worn": "16=5345,17=1557",
+  "slot": 16,
+  "must": [
+   271203
+  ],
+  "never": [
+   279895
+  ],
+  "why": "Segmented Spider Leg, from the Ruins of Lordaeron: 17.5 damage per second at 3.6 seconds. Ironforge Greathammer belongs to a quest of the Alliance."
+ },
+ {
+  "role": "enhancement",
+  "level": 15,
+  "faction": "Alliance",
+  "worn": "16=5345",
+  "slot": 16,
+  "must": [
+   279895
+  ],
+  "never": [
+   15424
+  ],
+  "why": "Ironforge Greathammer, a quest under Ironforge: 16.0 damage per second when shops sell 9. Axe of Orgrimmar is a reward of the Horde."
+ },
+ {
+  "role": "enhancement",
+  "level": 20,
+  "faction": "Alliance",
+  "worn": "16=279895",
+  "slot": 16,
+  "must": [
+   7230
+  ],
+  "why": "Smite's Mighty Hammer, from the Deadmines: 19.7 damage per second, slow, 11 Strength and 4 Agility."
+ },
+ {
+  "role": "enhancement",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=271203",
+  "slot": 16,
+  "must": [
+   270018,
+   251533
+  ],
+  "why": "Hammerbone and Forsaken Greataxe, two quest rewards of the Horde of 20 damage per second."
+ },
+ {
+  "role": "enhancement",
+  "level": 27,
+  "faction": "Horde",
+  "worn": "16=270018",
+  "slot": 16,
+  "later": [
+   280604
+  ],
+  "why": "Rage of the Storm, the class quest of level 30, is the weapon to wait for."
+ },
+ {
+  "role": "enhancement",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6687,1=6686",
+  "slot": 16,
+  "must": [
+   280604
+  ],
+  "top": 1,
+  "why": "Rage of the Storm, the reward of the class quest, given at level 30: 35.6 damage per second, Strength, and a tenth more for Stormstrike."
+ },
+ {
+  "role": "enhancement",
+  "level": 30,
+  "faction": "Alliance",
+  "worn": "16=7230",
+  "slot": 16,
+  "must": [
+   280604,
+   6687
+  ],
+  "why": "The Alliance has the same quest. Corpsemaker, from Razorfen Kraul, is the best weapon of a dungeon at this level."
+ },
+ {
+  "role": "enhancement",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6687",
+  "slot": 17,
+  "never": [
+   1318,
+   7786,
+   274158
+  ],
+  "why": "A Shaman never strikes with the other hand, and his is taken by a two-hander."
+ },
+ {
+  "role": "enhancement",
+  "level": 30,
+  "faction": "Alliance",
+  "worn": "16=7786,17=6694",
+  "slot": 17,
+  "never": [
+   7786,
+   272998,
+   1936
+  ],
+  "why": "With an axe in the right hand, the left one takes a shield, never a second weapon."
+ },
+ {
+  "role": "enhancement",
+  "level": 35,
+  "faction": "Horde",
+  "worn": "16=280604",
+  "slot": 16,
+  "never": [
+   7786,
+   274952,
+   7730
+  ],
+  "why": "No one-handed weapon for who holds a slow two-hander: Stormstrike strikes with it."
+ },
+ {
+  "role": "enhancement",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "16=280604",
+  "slot": 16,
+  "must": [
+   9413
+  ],
+  "why": "The Rockpounder, from Uldaman: 42.8 damage per second at 3.7 seconds, and two hundredths of critical strikes."
+ },
+ {
+  "role": "enhancement",
+  "level": 55,
+  "faction": "Alliance",
+  "worn": "16=9413",
+  "slot": 16,
+  "must": [
+   280056
+  ],
+  "why": "Flameslash Crescent, from Blackmaw Hold: slow, with Strength, hit and critical strikes."
+ },
+ {
+  "role": "elemental",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=5776",
+  "slot": 16,
+  "must": [
+   271216
+  ],
+  "why": "Scepter of the Abandoned, 24 spell damage in one hand at level 17."
+ },
+ {
+  "role": "elemental",
+  "level": 27,
+  "faction": "Alliance",
+  "worn": "16=271216",
+  "slot": 16,
+  "later": [
+   280607
+  ],
+  "why": "Lightning's Grasp, the class quest of level 30: 46 spell damage in one hand."
+ },
+ {
+  "role": "elemental",
+  "level": 30,
+  "faction": "Alliance",
+  "worn": "16=6691,17=6630",
+  "slot": 16,
+  "must": [
+   280607
+  ],
+  "never": [
+   6687,
+   280604
+  ],
+  "top": 1,
+  "why": "Lightning's Grasp: more spell damage than any other one-handed weapon before level 37, and one hundredth more critical bolts."
+ },
+ {
+  "role": "elemental",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "16=280607,17=6694",
+  "slot": 16,
+  "must": [
+   274998
+  ],
+  "never": [
+   7723,
+   9413
+  ],
+  "why": "Shadowlight Athame, 52 spell damage in one hand, from Krol'dok Stronghold. The damage of a mace is nothing to a spell."
+ },
+ {
+  "role": "restoration",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=15443",
+  "slot": 16,
+  "must": [
+   6631
+  ],
+  "why": "Living Root, from the Wailing Caverns: 45 healing at level 18."
+ },
+ {
+  "role": "restoration",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6689",
+  "slot": 16,
+  "must": [
+   280605
+  ],
+  "top": 1,
+  "why": "Tidebringer's Claw, the class quest of level 30: 86 healing in one hand."
+ },
+ {
+  "role": "restoration",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "16=280605,17=6694",
+  "slot": 16,
+  "must": [
+   7721
+  ],
+  "never": [
+   7723,
+   7717,
+   9413
+  ],
+  "why": "Hand of Righteousness, from Whitemane: 94 healing in one hand and Spirit. Nothing for the damage of a two-hander."
+ },
+ {
+  "role": "restoration",
+  "level": 50,
+  "faction": "Alliance",
+  "worn": "16=7721,17=17508",
+  "slot": 16,
+  "must": [
+   17710
+  ],
+  "why": "Charstone Dirk, from Maraudon: 116 healing, Intellect and mana in one hand."
+ },
+ {
+  "role": "elemental",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6691,17=6630",
+  "slot": 17,
+  "must": [
+   274043
+  ],
+  "why": "Irradiated Shield: 14 damage to the spells of Nature, all his lightning, and a shield."
+ },
+ {
+  "role": "restoration",
+  "level": 30,
+  "faction": "Alliance",
+  "worn": "16=280605,17=6630",
+  "slot": 17,
+  "must": [
+   6694
+  ],
+  "why": "Heart of Agamaggan, from Razorfen Kraul: 15 healing and Stamina on a shield."
+ },
+ {
+  "role": "restoration",
+  "level": 50,
+  "faction": "Horde",
+  "worn": "16=17710,17=6694",
+  "slot": 17,
+  "must": [
+   17718
+  ],
+  "why": "Gizlock's Hypertech Buckler: healing, Intellect and mana every five seconds on a shield."
+ },
+ {
+  "role": "enhancement",
+  "level": 12,
+  "faction": "Horde",
+  "worn": "16=5345",
+  "slot": 18,
+  "must": [
+   263412
+  ],
+  "why": "Totem of Charged Flames, the reward of the quest that gives the Fire Totem, at level 10."
+ },
+ {
+  "role": "elemental",
+  "level": 12,
+  "faction": "Alliance",
+  "worn": "16=5776",
+  "slot": 18,
+  "must": [
+   263412
+  ],
+  "why": "The Alliance has the same quest and the same totem."
+ },
+ {
+  "role": "enhancement",
+  "level": 55,
+  "faction": "Horde",
+  "worn": "18=263412",
+  "slot": 18,
+  "must": [
+   22395
+  ],
+  "why": "Totem of Rage, from Blackrock Depths: two hundredths more for his shocks."
+ },
+ {
+  "role": "elemental",
+  "level": 55,
+  "faction": "Horde",
+  "worn": "18=263412",
+  "slot": 18,
+  "never": [
+   22395
+  ],
+  "why": "Two hundredths of a shock are less to him than five points of mana on every bolt: nobody can tell, so nothing is said."
+ },
+ {
+  "role": "restoration",
+  "level": 58,
+  "faction": "Alliance",
+  "worn": "18=263412",
+  "slot": 18,
+  "must": [
+   22345
+  ],
+  "never": [
+   22395
+  ],
+  "why": "Totem of Tides, from Dire Maul: Riptide costs a twentieth less."
+ },
+ {
+  "role": "enhancement",
+  "level": 40,
+  "faction": "Alliance",
+  "worn": "1=6686,16=280604",
+  "slot": 1,
+  "must": [
+   7719
+  ],
+  "why": "Raging Berserker's Helm, from Herod: the helmet of every mail wearer who strikes."
+ },
+ {
+  "role": "enhancement",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "7=6690,16=280604",
+  "slot": 7,
+  "must": [
+   10330
+  ],
+  "top": 1,
+  "why": "Scarlet Leggings, from Herod: 21 Strength and 10 Stamina on mail."
+ },
+ {
+  "role": "enhancement",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "10=286992,16=280604",
+  "slot": 10,
+  "must": [
+   10331
+  ],
+  "why": "Scarlet Gauntlets: Strength and Agility on mail, from the Scarlet Monastery."
+ },
+ {
+  "role": "elemental",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "9=271202,16=6691",
+  "slot": 9,
+  "must": [
+   9448
+  ],
+  "never": [
+   210781
+  ],
+  "why": "Spidertank Oilrag has spell damage and mana. Phoenix Bindings only help Flame Shock, one spell in ten."
+ },
+ {
+  "role": "elemental",
+  "level": 40,
+  "faction": "Alliance",
+  "worn": "1=7720,16=280607",
+  "slot": 1,
+  "must": [
+   9429
+  ],
+  "never": [
+   7719
+  ],
+  "why": "Miner's Hat of the Deep: Intellect and spell damage. The helmet of Herod is for who strikes."
+ },
+ {
+  "role": "elemental",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "7=286988,16=280607",
+  "slot": 7,
+  "must": [
+   9484
+  ],
+  "top": 1,
+  "why": "Spellshock Leggings, from Zul'Farrak: 23 spell damage and 10 Intellect."
+ },
+ {
+  "role": "elemental",
+  "level": 57,
+  "faction": "Horde",
+  "worn": "7=17754,16=274998",
+  "slot": 7,
+  "must": [
+   252486
+  ],
+  "top": 1,
+  "why": "Ironfeather Leggings: 38 spell damage, 18 Intellect and a critical strike, sold by leatherworkers. The reference wears them."
+ },
+ {
+  "role": "restoration",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "5=6682,16=280605",
+  "slot": 5,
+  "must": [
+   10764
+  ],
+  "why": "Deathchill Armor, from Razorfen Downs: healing, Intellect and Spirit on mail."
+ },
+ {
+  "role": "restoration",
+  "level": 35,
+  "faction": "Alliance",
+  "worn": "15=6901,16=280605",
+  "slot": 15,
+  "must": [
+   274613
+  ],
+  "top": 1,
+  "why": "Priestess Cloak, from the Drowned City: healing, Intellect and mana every five seconds."
+ },
+ {
+  "role": "restoration",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "3=7684,16=7721",
+  "slot": 3,
+  "must": [
+   274638
+  ],
+  "why": "Sandfury Pauldrons, from Zul'Farrak: healing, Intellect and Spirit on mail."
+ },
+ {
+  "role": "restoration",
+  "level": 57,
+  "faction": "Alliance",
+  "worn": "15=274613,16=17710",
+  "slot": 15,
+  "must": [
+   18510
+  ],
+  "top": 1,
+  "why": "Hide of the Wild, 42 healing on a cloak, sold by leatherworkers."
+ },
+ {
+  "role": "enhancement",
+  "level": 50,
+  "faction": "Horde",
+  "worn": "5=7759,16=9413",
+  "slot": 5,
+  "must": [
+   276739
+  ],
+  "why": "Cutthroat Chestguard, from Alcaz Prison: attack power, hit and Stamina on mail."
+ },
+ {
+  "role": "enhancement",
+  "level": 58,
+  "faction": "Horde",
+  "worn": "7=10330,16=280056",
+  "slot": 7,
+  "must": [
+   252606
+  ],
+  "top": 1,
+  "why": "Pristine Scorpid Leggings: Strength, spell damage and a critical strike, sold by leatherworkers. His shocks are spells."
+ }
+]

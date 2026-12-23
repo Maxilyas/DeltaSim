@@ -38,7 +38,24 @@ for b in builds:
 trees=read(src/'ui/sim/talents/trees/rogue.json')
 def talentKey(t):return t['fieldName'][0].upper()+t['fieldName'][1:]
 req={talentKey(t):next(talentKey(q) for q in tree['talents'] if q['location']==t['prereqLocation']) for tree in trees for t in tree['talents'] if 'prereqLocation' in t}
-output('Presets.lua',['DeltaSimPresets = {']+[lua(p)+',' for p in presets]+['}','DeltaSimPrereqs = '+lua(req)])
+# A way through the talents for who levels, like those of tools/gear_modules.py for the other classes: the builds above are
+# those of a raid. Each talent up to this rank, in this order, 51 points. What one point adds to the damage of a Rogue of
+# this level, alone against a creature (docs/VOLEUR-CHASSEUR-PALADIN.md): 3 % for Efficient Strikes, 4 for Aggression, 5 for
+# Dual Wield Specialization, about 1 for the others. Riposte comes at level 20, Aggression at 25, both weapons at 30, Flash of
+# Steel at 35, Adrenaline Rush at 40: each on the day it opens.
+ROADS=[('combatRoad','efficientStrikes=2 coupDeGrace=3 deflection=3 precision=2 riposte=1 precision=3 composure=2 endurance=1 aggression=3 flawlessExecution=1 '
+    'weaponExpertise=1 dualWieldSpecialization=2 bladeFlurry=1 weaponExpertise=2 endurance=2 flashOfSteel=5 adrenalineRush=1 malice=5 remorselessAttacks=2 '
+    'ruthlessness=3 lethality=2 hackAndSlash=5 vigor=2 improvedSliceAndDice=1')]
+def road(name,order):
+    known={t['fieldName']:t for tree in trees for t in tree['talents']};ranks={}
+    for step in order.split():
+        word,n=step.split('=');assert ranks.get(word,0)<int(n)<=known[word]['maxPoints'],(name,step)
+        ranks[word]=int(n)
+    assert sum(ranks.values())==51,(name,sum(ranks.values()))
+    return dict(name='ROGUE.'+name,order=' '.join(step[0].upper()+step[1:] for step in order.split()),
+        code='-'.join(''.join(str(ranks.get(t['fieldName'],0)) for t in tree['talents']).rstrip('0') for tree in trees).rstrip('-'))
+output('Presets.lua',['DeltaSimPresets = {']+[lua(p)+',' for p in presets]+['}','DeltaSimPrereqs = '+lua(req),
+    'if DeltaSimClasses then DeltaSimClasses.modules.ROGUE.roads='+lua([road(*r) for r in ROADS])+' end'])
 
 def rogue(i):
     return not i.get('classAllowlist') or 4 in i['classAllowlist']
@@ -103,6 +120,8 @@ def consumeData(i):
         for line in sp.splitlines():
             if 'E_SCHOOL_DAMAGE,' in line:
                 data.update(damage=field(line,'BasePoints'),spread=round(field(line,'Variance'),5),cast=field(sp,'CastTimeMs')/1000)
+                # A spell whose mechanic is a stun misses a boss whole, its damage included (shared_utils.go, SpellFlagStun).
+                if re.search(r'[ {]Mechanic: 12\b',sp.splitlines()[0]):data['stun']=True
                 break
     return data
 consumableIcons={q['id']:q.get('icon') for q in db['itemIcons']}
@@ -134,15 +153,17 @@ for item in items:
                  kind="damage",school=school,magic=True,canCrit=True,min=round(damage-width,3),max=round(damage+width,3))])
         elif use.get('cooldownMs',0)>0:
             dot=next((x for x in data.splitlines() if 'A_PERIODIC_DAMAGE,' in x),'')
-            rule=dict(name=name,onUse=dict(custom="damage",damage=damage,width=round(width,3),spell=sid,
+            rule=dict(name=name,onUse=dict(custom="damage",damage=damage,width=round(width,3),spell=sid,physical=field(data,"School")==1,
                 cd=use['cooldownMs']/1000,category=use.get('categoryId'),categoryCd=max(0,use.get('categoryCooldownMs',0))/1000,
-                dot=field(dot,"BasePoints"),period=field(dot,"PeriodMs")/1000,dur=field(data,"DurationMs")/1000))
+                dot=field(dot,"BasePoints"),period=field(dot,"PeriodMs")/1000,dur=field(data,"DurationMs")/1000,near=0<field(data,"MaxRange")<=10 or None))
         else:continue
         catalog.append(f'DeltaSimItems.items[{iid}] = DeltaSimItems.items[{iid}] or '+lua(rule))
 from effect_rules import build
 catalog+=build(items,spells,field,lua)
-# Match a known item and its individual trigger. Shared spells can have distinct rates.
-rates={i["id"]:{e["buffId"]:e["proc"]["ppm"] for e in i.get("itemEffects",[]) if e.get("proc",{}).get("ppm")} for i in items}
+# Match a known item and its individual trigger. Shared spells can have distinct rates. The table also describes the
+# two-handed weapons of the other classes: their rates come from the same database.
+known=set(map(int,re.findall(r'^    \[(\d+)\] = \{ name = ',(dest/'Items.lua').read_text(encoding='utf-8').replace('\r\n','\n').split('  enchants = {')[0],re.M)))
+rates={i["id"]:{e["buffId"]:e["proc"]["ppm"] for e in i.get("itemEffects",[]) if e.get("proc",{}).get("ppm")} for i in db['items'] if i in items or i['id'] in known}
 catalog.extend(["do","local rates="+lua({i:t for i,t in rates.items() if t}),
     "for id,spells in pairs(rates) do",
     " for _,proc in ipairs((DeltaSimItems.items[id] or {}).procs or {}) do",

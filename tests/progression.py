@@ -288,7 +288,10 @@ assert(S.live.level==59 and S.facts.available())
 assert(verdictOf(8250).method=="facts" and not next(S.sheet.buffs) and S.profile().error=="Niveau 60 requis.")
 SlashCmdList.DELTASIM("");mockDrain(60000)
 local v=S.essentialModel()
-assert(v.page==1 and v.value==nil and not v.contexts and v.action.run and #v.items==3)
+-- The three pieces of the bags, then the poisons and the stone that his bare weapons wait for.
+local bag,free=0,0
+for _,e in ipairs(v.items) do if e.free then free=free+1;assert(e.key=="tip/own" or e.key=="tip/coat",e.key) else bag=bag+1 end end
+assert(v.page==1 and v.value==nil and not v.contexts and v.action.run and bag==3 and free==2)
 assert(seen(S.texts["bar.facts"]) and not seen("—") and not S.lastDrawError)
 for _,e in ipairs(v.items) do
  for _,row in ipairs(e.rows) do assert(row.method=="facts" and row.unit==nil and (row.status=="partial" or row.status=="unusable")) end
@@ -408,7 +411,11 @@ for _,slot in ipairs(DeltaSimProfiles.slots) do
  assert(m==(v.hold.better[slot] and "up" or open) and (not open or amber[open]),slot.." "..tostring(m))
 end
 -- Every item shows the reading of its tooltip, or the level it asks for.
-for _,e in ipairs(v.items) do
+for _,e in ipairs(v.items) do if e.free then
+ -- What a bare weapon waits for: its name, what it brings and why, and no number of a fight.
+ e.open();mockDrain(60000);local now=model();honest()
+ assert(now.selected.key==e.key and (e.key=="tip/coat" or e.key=="tip/own") and shows(e.name) and e.caption~="" and e.note~="",e.key)
+else
  local r=e.focus
  local expected=r.cause=="level_item" and "Niveau "..e.verdict.required.." requis" or V.label(r)
  assert(r.view.label==expected,e.name.." "..r.view.label)
@@ -427,10 +434,10 @@ for _,e in ipairs(v.items) do
   assert(row==now.selected.focus)
   if #row.view.cells<=8 then for k,cell in ipairs(row.view.cells) do assert(shows(cell.text) or cell.brief and shows(cell.brief),cell.text.." not in the window") end end
  end
-end
+end end
 -- Trying a piece changes the simulated sheet only. The worn gear comes back in one click.
 v=model()
-for _,e in ipairs(v.items) do if e.focus.facts and e.id~=S.live.gear[e.focus.slot] then e.open();break end end
+for _,e in ipairs(v.items) do if e.focus and e.focus.facts and e.id~=S.live.gear[e.focus.slot] then e.open();break end end
 v=model()
 if v.selected.focus.facts then
  local slot=v.selected.focus.slot
@@ -502,6 +509,181 @@ for j=1,math.min(5,#fact.view.cells) do assert(all:find("\\n"..fact.view.cells[j
             if ui.FONTS:ui.draw(7,"jet-%s-%d"%(token.lower(),item),True,strict=True)
             vm.execute("mockEnd(roll);for i=1,40 do advance() end;assert(not DeltaSim.rollFrame:IsShown())")
     print("Group loot window below 60: reading, differences and level for the three classes, no fight OK")
+
+def hunter():
+    """A Hunter has no roles: his talents, or where he takes them, say whether he shoots or strikes, and what counts. Two of
+    them change what a number is worth. Attack power is said once, mail waits for level 40, what only luck gives is never
+    chosen, and the lists of enchants and oils are for him."""
+    vm=display.session("HUNTER",first=True,level=45)
+    vm.execute(SETUP)
+    vm.execute('''
+canDual=true
+-- Every type of weapon and of armor is learned.
+C_PlayerInfo={CanUseItem=function() return true end}
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="line "..id,rank=225,maxRank=225,modifier=0} end}
+worn={[16]=274431,[18]=17686,[10]=7359,[6]=3985}
+login()
+local S,M,C=DeltaSim,DeltaSimProfiles,DeltaSimCharacter
+local G,E,W,F=S.goals,S.essential,S.path,S.facts
+local read,learned=C.Read,nil
+function C.Read(...) local p=read(...);if learned then p.talents,p.sources.talents=C.ParseTalentString(learned),"code" end return p end
+local function wear(code) learned=code;S.read(true) end
+local function weight(word) return W.weights()[word] end
+-- Nothing to read, then Beast Mastery with its hawks, Marksmanship with Careful Aim, Survival with Predator's Edge.
+wear(nil);assert(not W.strikes() and weight("int")<.2 and weight("mh")<.5 and not F.counts("str"))
+wear("53200015011");assert(not W.strikes() and weight("mh")>1.5 and weight("int")<.2)
+wear("-005005");assert(math.abs(weight("int")-1.2)<1e-9 and weight("mh")<.5)
+wear("--50025003003");assert(W.strikes()=="sv_weave" and weight("mh")>weight("bow") and F.counts("str") and F.counts("er"))
+-- The destination comes before the talents learned, a pasted code included.
+S.companion.choose({name="code",code="502-0053552501520051-5"});assert(not W.strikes() and not F.counts("str"))
+wear("53200015011");S.companion.choose({name="code",code="53200005001-005005-5002302300500221"});assert(W.strikes()=="sv_melee")
+S.companion.choose(nil);wear(nil)
+-- The effect of a bow counts whole for the three ways. That of a weapon in his hand is nothing to who shoots, hawks included,
+-- and half to who strikes. Read beside the numbers or alone, it is the same.
+local bow,blade
+for id,i in pairs(DeltaSimCatalog.items) do if i.proc and not i.unrated and i.speed then
+ if i.ranged and (not bow or id<bow) then bow=id elseif not i.ranged and i.hand==1 and (not blade or id<blade) then blade=id end
+end end
+local function told(id,slot) local up=W.balance({effect={slot=slot,delta=DeltaSimCatalog.items[id].proc}});return up end
+for _,way in ipairs({{"53200015011",0},{"--50025003003",.5}}) do
+ wear(way[1]);local w,one=W.weights()
+ for id,at in pairs({[bow]={18,"bow",1},[blade]={16,"mh",way[2]}}) do
+  local worth=at[3]*DeltaSimCatalog.items[id].proc*w[at[2]]/one
+  assert(math.abs(told(id,at[1])-worth)<1e-9 and math.abs(W.extra(id,at[1])-W.extra(id,at[1],true)-worth)<1e-9,id)
+ end
+end
+wear(nil)
+-- "+22 attack power" is one line, and weighs what it brings to the shots.
+SlashCmdList.DELTASIM("");E.navigate(2);S.Draw();mockDrain(60000);assert(G.ready)
+local base=S.loot.baseline()
+local row=F.row(base,F.total(base),S.loot.parse("item:10823"),16)
+local power=0
+for _,fact in ipairs(row.list) do assert(fact.key~="rap");if fact.key=="ap" then power=power+1;assert(fact.delta==22 and fact.both=="rap" and not fact.neutral) end end
+assert(power==1 and W.balance({{key="ap",delta=22,both="rap"}})>W.balance({{key="ap",delta=22}}))
+-- Mail is learned at level 40, like the plate of others.
+assert(W.reach(7724)==40 and W.reach(271209)==40 and W.reach(6679)==24)
+-- Eyegouger drops from any creature of Zul'Farrak: in the list, never the piece chosen for him.
+local seen
+for _,one in ipairs(G.list(16)) do seen=seen or one.row.item.id==9480 and one.luck end
+assert(seen)
+local weak=G.weakest();assert(weak and weak.row.item.id~=9480)
+E.pickSlot(16);S.Draw();local chart=S.essentialModel().chart;assert(chart.selected and chart.selected.id~=9480 and not chart.selected.luck)
+-- One-handed weapons beside a staff are read with a second one, never themselves.
+local pairs_=0
+for _,p in ipairs(G.places) do for _,r in ipairs(p.rows) do local v=r.values[16];local mate=v and (v.facts and v.facts.mate or v.spare);if mate then pairs_=pairs_+1;assert(mate.id~=r.item.id) end end end
+assert(pairs_>3,pairs_)
+-- Two weapons against a staff: each number says its hand, in a sentence, in a cell and where there is no room. One weapon says
+-- none, nor does a staff against another.
+local both,single=0,0
+local function hand(fact) return fact.key=="dps" and fact.hand end
+for _,p in ipairs(G.places) do for _,r in ipairs(p.rows) do
+ local f=r.values[16] and r.values[16].facts
+ local right,left,plain
+ for _,fact in ipairs(f and f.list or {}) do if hand(fact)==16 then right=fact elseif hand(fact)==17 then left=fact elseif fact.key=="dps" then plain=fact end end
+ if right or left then
+  assert(left and f.mate and not plain,r.item.info.name);both=both+(right and 1 or 0)
+  assert(not right or F.text(right):find(S.texts["fact.dps16"],1,true))
+  assert(F.text(left):find(S.texts["fact.dps17"],1,true) and F.cell(left).text:find(S.texts["cell.dps17"],1,true) and F.cell(left).brief:find(S.texts["brief.dps17"],1,true))
+ elseif plain then assert(F.text(plain):find(S.texts["fact.dps"],1,true));single=single+1 end
+end end
+assert(both>3 and single>3,both.." "..single)
+-- Vanquisher's Sword hits like his staff: what he gains is all in the other hand, and is not said of the sword.
+local same,said=F.row(base,F.total(base),S.loot.parse("item:10823"),16,{id=7961}),0
+for _,fact in ipairs(same.list) do if fact.key=="dps" then said=said+1;assert(fact.slot==17 and F.text(fact):find(S.texts["fact.dps17"],1,true)) end end
+assert(said==1,said)
+-- The best scope that he can use comes first, and an oil for spells is not for him.
+E.lab("pieces",18);local R=S.workshop.rooms.pieces;R.pick(18,"enchant");S.Draw()
+assert(R.shown[1].enchant.name=="Sniper Scope" and R.shown[2].enchant.name=="Deadly Scope",R.shown[1].enchant.name)
+R.pick(16,"stone");S.Draw()
+for _,r in ipairs(R.shown) do assert(not (r.stone and r.stone.stats.sp),r.stone and r.stone.name) end
+assert(R.shown[1].stone.stats.mp5)
+assert(engineCalls==0)
+''')
+    print("Hunter below level 60: shoots or strikes, two talents, attack power once, mail at 40, luck never chosen, two weapons that say their hand, scopes and oils OK")
+
+def rogue():
+    """A Rogue has one row of weights, whatever is in his hands: what a dagger changes is said beside what a piece gives, never
+    counted. A talent makes his left hand worth more, a slow weapon goes in the right hand and a quick one in the left, a bow
+    is read for what it carries, and his poisons are those of his level."""
+    vm=display.session("ROGUE",first=True,level=30)
+    vm.execute(SETUP)
+    vm.execute('''
+-- Every weapon is learned, but swords later on.
+swords=true
+C_PlayerInfo={CanUseItem=function(id) local i=DeltaSimCatalog.items[tonumber(id) or tonumber(tostring(id):match("item:(%d+)"))];return swords or not i or i.wt~="Sword" end}
+C_SkillInfo={GetSkillLineInfoByID=function(id) return {name="line "..id,rank=150,maxRank=150,modifier=0} end}
+-- A sword in the right hand, a dagger in the left one, a bow.
+worn={[16]=13033,[17]=6448,[18]=4383,[5]=10399,[7]=10410,[10]=7348,[6]=6468}
+login()
+local S,M,C=DeltaSim,DeltaSimProfiles,DeltaSimCharacter
+local G,E,W,F,V,H=S.goals,S.essential,S.path,S.facts,S.verdict,S.companion
+local D=DeltaSimCatalog.items
+local read,learned=C.Read,nil
+function C.Read(...) local p=read(...);if learned then p.talents,p.sources.talents=C.ParseTalentString(learned),"code" end return p end
+local function wear(code,main) learned=code;if main then worn[16]=main end;S.read(true) end
+local function w(word) return W.weights()[word] end
+local function near(a,b) return math.abs(a-b)<1e-9 end
+local base
+local function row(id,slot) base=S.loot.baseline();return F.row(base,F.total(base),S.loot.parse("item:"..id),slot) end
+-- ---- the weights: Dual Wield Specialization alone moves one of them.
+wear(nil);local one,two=w("mh"),w("oh")
+wear("-3200330212012321551");local three=w("oh")
+assert(near(w("mh"),one) and near(three,two+1.2) and three<one/2,three.." "..two)
+wear(nil)
+-- Same damage per second: the slow one is worth more in the right hand, the quick one in the left hand.
+local function pace(id,slot) local i=D[id];return W.extra(id,slot,true)/((i.low+i.high)/2/i.speed) end
+assert(D[13033].speed==2.8 and D[6448].speed==1.8 and pace(13033,16)>pace(6448,16) and pace(13033,17)<pace(6448,17))
+-- Hack and Slash rewards a type once it is learned: a mace first, in either hand and once for both, then what cuts or pierces.
+local HACK="-3200330212012321551"
+local function gain(id,slot) wear(nil);local before=W.extra(id,slot,true);wear(HACK);local after=W.extra(id,slot,true)-before*(slot==17 and w("oh")/two or 1);return after*select(2,W.weights())/w("crit") end
+local mace,sword_,knife=7687,13033,6448
+assert(D[mace].wt=="Mace" and D[sword_].wt=="Sword" and D[knife].wt=="Dagger")
+assert(near(gain(mace,16),5) and near(gain(mace,17),5) and near(gain(sword_,16),1.75) and near(gain(sword_,17),1) and near(gain(knife,16),3.75) and near(gain(knife,17),.75),gain(mace,17).." "..gain(sword_,17))
+worn[17]=2848;assert(D[2848].wt=="Mace" and near(gain(mace,16),0) and near(gain(sword_,16),1.75));worn[17]=6448;wear(nil)
+-- ---- the dagger question. Neither the road, nor no talent at all, asks for a dagger. Backstab and Ambush do.
+local road=H.builds()[1]
+assert(road.name==S.texts["build.ROGUE.combatRoad"] and not W.dagger(),road.name)
+H.choose(road);assert(not W.dagger());H.choose(nil)
+wear("-320303");assert(W.dagger());wear("-320033021101131");assert(not W.dagger())
+H.choose({name="code",code="-320303"});assert(W.dagger());H.choose(nil);wear(nil);assert(not W.dagger())
+-- A sword to a better dagger, without these talents: a different weapon, not for him.
+local dagger,sword=12247,13033
+assert(D[dagger].wt=="Dagger" and D[sword].wt=="Sword")
+local r=row(dagger,16);assert(r.open=="type" and not r.swap)
+-- With them, what he wins is told, and stays his choice.
+wear("-320303");r=row(dagger,16);assert(r.swap=="dagger" and r.open=="mixed",tostring(r.swap).." "..tostring(r.open));wear(nil)
+-- The other way round, from a poor dagger.
+wear(nil,1935);assert(D[1935].wt=="Dagger")
+r=row(sword,16);assert(r.open=="mixed" and r.swap=="blade",tostring(r.open))
+SlashCmdList.DELTASIM("");E.navigate(2);S.Draw();mockDrain(60000);assert(G.ready)
+local shown,first=0,nil
+for _,one in ipairs(G.list(16)) do
+ first=first or one
+ if one.row.item.info.wt~="Dagger" then shown=shown+1;assert(one.value.facts.swap=="blade",one.row.item.name) end
+end
+assert(shown>3 and first.row.item.info.wt=="Dagger",first.row.item.name)
+local weak=G.weakest();assert(not weak or weak.slot~=16 or weak.row.item.info.wt=="Dagger")
+E.pickSlot(16);S.Draw();local chart=S.essentialModel().chart;assert(not chart.selected or not chart.selected.swap)
+wear(nil,13033)
+-- ---- a bow is worth what it carries: its damage is told in grey, its skill costs nothing.
+r=row(3567,18)
+for _,fact in ipairs(r.list) do if fact.key=="dps" or fact.key=="weaponSpeed" then assert(fact.neutral,fact.key) end;assert(fact.key~="unskilled") end
+-- ---- his class quests: the ring asks for level 23, the blade is offered even when swords are to learn.
+assert(W.reach(277210)==23 and W.reach(7298)==8,W.reach(277210).." "..W.reach(7298))
+swords=false;S.changed();S.read(true);G.survey(function() ready=true end);mockDrain(200000)
+local quest,plain
+for _,p in ipairs(G.places) do for _,one in ipairs(p.rows) do if one.item.id==277246 then quest=true elseif one.item.info.wt=="Sword" and F.trained(one.item.info)==false and not W.given(one.item.id) then plain=one.item.name end end end
+assert(quest and not plain,tostring(plain));swords=true
+-- ---- the poisons of his level in the workshop, and no oil that only brings mana back.
+local R=S.workshop.rooms.pieces
+local function poisons() E.lab("pieces",16);R.pick(16,"poison");S.Draw();local out={};for _,one in ipairs(R.shown) do if one.couple and one.couple[1] then out[#out+1]=one.couple[1].kind..one.couple[1].rank.."/"..one.couple[2].kind..one.couple[2].rank end end;return table.concat(out," ") end
+assert(poisons()=="DP1/IP2 DP1/DP1 IP2/DP1 IP2/IP2",poisons())
+mockLevel=27;S.read(true);assert(poisons()=="IP1/IP1",poisons())
+R.pick(16,"stone");S.Draw();for _,one in ipairs(R.shown) do assert(one.id~=20745 and one.id~=20747,one.id) end
+mockLevel=19;S.read(true);E.lab("pieces",16);assert(not R.fits(S.sheet,16,"poison") and R.fits(S.sheet,16,"stone"))
+assert(engineCalls==0 and not S.lastDrawError,S.lastDrawError)
+''')
+    print("Rogue below level 60: one row, the left hand of a talent, slow right and quick left, the dagger told and never chosen, bows, class quests and poisons of his level OK")
 
 def paladin():
     """The seals and the judgements of a Paladin are spells: spell damage is offered to him. What costs a little is offered
@@ -584,12 +766,78 @@ for _,p in ipairs(G.places) do for _,row in ipairs(p.pieces) do
   if n[f.key] then n[f.key]=n[f.key]+1 elseif f.key=="mp5" or f.key=="spi" then n.mana=n.mana+1 end
   use=use or f.key=="heal" or f.key=="int" or f.key=="mp5" or f.key=="spi" or f.key=="cr" or f.key=="haste"
  end end
- local up,down=W.balance(r.list);assert(use and up>=1.25*down,row.item.info.name)
+ -- Or anything that counts, for a place that holds nothing.
+ local up,down=W.balance(r.list);assert((use or r.bare) and up>=1.25*down,row.item.info.name)
 end end
 for what,count in pairs(n) do assert(count>=8,what.." "..count) end
 assert(not S.lastDrawError and engineCalls==0)
 ''')
     print("Paladin at level 39: spell damage, trade-offs that pay, next levels apart, far regions left out, workshop at his level, stones, the same one who heals OK")
+
+def casters():
+    """A wand is the weapon of a caster until level 40: without a statistic on it, it is offered all the same. A staff
+    leaves both hands: a one-handed weapon is read with the best object of the left hand, named beside it. Spirit alone is
+    enough for a Priest who kills. The oils go on a staff."""
+    def character(token,level,gear,role,bags="{}"):
+        vm=display.session(token,first=True,level=level)
+        vm.execute(SETUP)
+        vm.execute("""
+worn=%s;mockBags[0]=%s;login()
+S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources
+G,E,W,F=S.goals,S.essential,S.path,S.facts
+S.roles.choose("%s");SlashCmdList.DELTASIM("");E.navigate(2);S.Draw();mockDrain(60000);assert(G.ready and not S.lastDrawError)
+function offered(slot) local now,later={},{};for _,one in ipairs(G.list(slot)) do (one.value.later and later or now)[one.row.item.info.name]=one end;return now,later end
+"""%(gear,bags,role))
+        return vm
+    vm=character("PRIEST",20,"{[18]=8071,[2]=277203,[16]=2271}","shadow")
+    vm.execute('''
+-- Cookie's Stirring Rod has no statistic for a caster, and five more points of damage per second.
+local now,later=offered(18);assert(now["Cookie's Stirring Rod"] and now["Firebelcher"] and later["Gravestone Scepter"])
+assert(G.weakest().slot==18 and S.roles.names(S.roles.now,"kill")[1]==S.texts["role.wand"])
+-- What is made and sold is worn at the level it states: 5 and 13 for the two Magic Wands. A reward keeps its item level.
+assert(W.reach(11287)==5 and W.reach(11288)==13 and W.reach(8071)==18 and W.reach(271804)==37)
+-- Spirit alone, against three Stamina and two Spirit.
+assert(offered(2)["Ephemeral Choker"])
+-- What goes on a staff, and nothing that sharpens it.
+E.lab("pieces",16);S.workshop.rooms.pieces.pick(16,"stone");S.Draw()
+local n=0;for _,row in ipairs(S.workshop.rooms.pieces.shown) do if row.stone then n=n+1;assert(next(row.stone.stats) and row.order>0,row.stone.name) end end;assert(n==2,n)
+-- The enchants stand in the order of the pieces: Spirit counts for who levels, the weights of a raid leave it out.
+worn[8]=10578;mockEvent("PLAYER_EQUIPMENT_CHANGED",8);mockDrain(60000);S.read(true)
+E.lab("pieces",8);S.workshop.rooms.pieces.pick(8,"enchant");S.Draw()
+local at={};for j,row in ipairs(S.workshop.rooms.pieces.shown) do if row.enchant then at[row.enchant.name]=j end end
+assert(at["Enchant Boots - Spirit"]<at["Mystic Medium Armor Kit"] and at["Mystic Medium Armor Kit"]<at["Enchant Boots - Greater Agility"] and at["Mystic Rugged Armor Kit"]==1)
+''',name="casters 20")
+    for token,level,role,gear,bags in (("PRIEST",40,"shadow","{[16]=7713,[18]=273043}","{}"),("SHAMAN",42,"restoration","{[16]=6689}","{}"),("WARLOCK",36,"affliction","{[16]=7713}","{mockItem(7685)}")):
+        vm=character(token,level,gear,role,bags)
+        vm.execute('''
+local base=S.loot.baseline()
+local before,pairs_,alone=F.total(base),0,0
+for _,one in ipairs(G.list(16)) do
+ local v,i=one.value,one.row.item.info
+ local z=M.copy(base);assert(M.equip(z,16,one.row.item.id));z.suffix[16]=one.row.item.suffix
+ local mate=v.facts.mate
+ assert(not mate or i.hand~=4,i.name)
+ if mate then
+  local o=db.items[mate.id]
+  pairs_=pairs_+1
+  assert((o.wt=="OffHand" or o.wt=="Shield") and W.reach(mate.id)<=S.live.level and M.equip(z,17,mate.id),o.name)
+ else alone=alone+1 end
+ -- Every number of the list is the one of both pieces against the staff.
+ local list=F.diff(before,F.total(z))
+ local n=0;for _,f in ipairs(v.facts.list) do if f.delta then n=n+1;assert(f.key==list[n].key and math.abs(f.delta-list[n].delta)<1e-9,i.name.." "..f.key) end end;assert(n==#list,i.name)
+end
+assert(pairs_>1 and alone>0,pairs_.." "..alone)
+-- Its name is told where the numbers are, and a trial puts both on.
+E.navigate(1);E.pickSlot(16);S.Draw()
+local pick
+for _,o in ipairs(S.essentialModel().chart.options) do if o.mate then pick=pick or o;assert(o.from:find(db.items[o.mate.id].name,1,true) and o.verdict.view.cells[#o.verdict.view.cells].tip:find("en main gauche",1,true),o.name) end end
+E.choice=pick.key;S.Draw();S.essentialModel().action.run();S.Draw()
+assert(S.sheet.gear[16]==pick.id and S.sheet.gear[17]==pick.mate.id and not S.lastDrawError)
+S.essentialModel().action.run();assert(S.sheet.gear[16]==S.live.gear[16] and not S.sheet.gear[17] and engineCalls==0)
+''',name="pairs "+token)
+    # The object of the bags gives nearly as much as the best one of this level: it is the one.
+    assert vm.eval("(function() for _,one in ipairs(G.list(16)) do if one.value.facts.mate then return one.value.facts.mate.id==7685 end end end)()")
+    print("Casters below level 60: wands, crafted pieces at their own level, Spirit, a weapon with its object, oils on a staff OK")
 
 def suggestions():
     for token,level,faction in (("ROGUE",27,"Alliance"),("ROGUE",9,"Horde"),("HUNTER",27,"Horde"),("PALADIN",41,"Alliance")):
@@ -611,35 +859,43 @@ local before=F.total(base)
 local fights=({ROGUE={"agi","str","ap","cr","hr","er","haste","phys","crit","hit","speed"},HUNTER={"agi","ap","rap","cr","hr","haste","crit","hit","speed","rcrit","rhit","rspeed"},
  PALADIN={"str","agi","ap","sp","holy","pierce","arp","cr","hr","er","haste","crit","sc","hit","speed"}})[S.class.key]
 -- What a point is worth beside the first statistic of the class, on the safe side: a trade-off that is shown must hold
--- with these numbers too, written here and not read from the addon.
-local worth=({ROGUE={agi=1,str=.6,ap=.6,sta=.25,spi=.1},HUNTER={agi=1,ap=.1,rap=.45,str=.1,sta=.3,int=.15,spi=.1},
- PALADIN={str=1,agi=.4,ap=.45,sp=.55,holy=.5,sta=.3,int=.2,spi=.1,mp5=.6}})[S.class.key]
-local blow=({ROGUE=8.5,HUNTER=6,PALADIN=6.3})[S.class.key]
+-- with these numbers too, written here and not read from the addon. For the Paladin they stand under the weights that the
+-- reference publishes at level 60 (UnsealedWrathEpWeights): .81 for spell damage, .66 for Holy damage, .62 for Intellect.
+local worth=({ROGUE={agi=1,str=.6,ap=.6,sta=.25,spi=.1},HUNTER={agi=1,ap=.05,rap=.4,sta=.3,int=.1,spi=.1},
+ PALADIN={str=1,agi=.5,ap=.45,sp=.75,holy=.62,sta=.3,int=.45,spi=.1,mp5=.6}})[S.class.key]
+local blow=({ROGUE=5.5,HUNTER=6,PALADIN=6.3})[S.class.key]
 local count=0
 for _,p in ipairs(G.places) do
  for _,row in ipairs(p.pieces) do
   local i,v,id=row.item.info,row.value,row.item.id
   local where=row.item.name.." slot "..v.slot.." "..G.name(p)
   count=count+1
-  -- Within reach: neither the stated level nor item level minus five is above the window.
-  local need=math.max(DeltaSimLevels[id] or 0,i.ilvl-5)
-  assert(need==v.reach and need<=level+5 and (need>level)==v.later and not i.suffix,where.." "..need)
+  -- Within reach: neither the stated level nor item level minus five is above the window, and plate waits for level 40. A
+  -- craftsman's piece only has the level it states, the cloak of the Paladins and the ring of the Rogue that of their quest.
+  local need=math.max(DeltaSimLevels[id] or 0,id==277205 and 22 or id==277210 and 23 or i.ilvl-5)
+  for _,src in ipairs(D.items[id] or {}) do if src[1]==4 and (DeltaSimLevels[id] or 0)>1 then need=DeltaSimLevels[id] end end
+  -- A Hunter learns mail at that level too.
+  need=math.max(need,(DeltaSimHeavyArmor[id] or 0)>=(S.class.key=="HUNTER" and 3 or 4) and 40 or 0)
+  assert(need==v.reach and need<=level+5 and (need>level)==v.later and (i.suffix~=nil)==(row.item.suffix~=nil) and (not i.suffix or p.key=="auction"),where.." "..need)
   local src=row.where[p.key]
-  assert(({[1]=1,[3]=1,[4]=1,[5]=1,[6]=1})[src[1]] and (src[1]~=3 or src[2]~=0) and (src[4]==0 or src[4]==side),where)
+  assert(({[1]=1,[3]=1,[4]=1,[5]=1,[6]=1,[10]=i.suffix and 1})[src[1]] and (src[1]~=3 or src[2]~=0) and (src[4]==0 or src[4]==side),where)
   assert(not i.faction or i.faction==side,where)
   -- Recompute the numbers from the raw rows of the two items.
-  local z=M.copy(base);assert(M.equip(z,v.slot,id))
+  local z=M.copy(base);assert(M.equip(z,v.slot,id));z.suffix[v.slot]=row.item.suffix
+  if v.facts.mate then assert(M.equip(z,17,v.facts.mate.id));z.suffix[17]=v.facts.mate.suffix end
   local after=F.total(z)
   local useful,worse=false,false
   for _,key in ipairs(fights) do if (after.stats[key] or 0)>(before.stats[key] or 0)+1e-9 then useful=true end end
-  for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
+  -- Strength is nothing to a Hunter who shoots.
+  for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (key~="str" or S.class.key~="HUNTER") and (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
   local a,b=before.weapons[v.slot],after.weapons[v.slot]
   local harder=b and b.dps>(a and a.dps or 0)
-  if v.facts.direction=="gain" then assert(not worse and (useful or harder),where)
+  if v.facts.direction=="gain" then assert(not worse and (useful or harder or v.facts.bare and not before.weapons[v.slot]),where)
   else
    assert(v.facts.open=="mixed" and (useful or harder),where)
    local up,down=0,0
-   for key,w in pairs(worth) do local d=((after.stats[key] or 0)-(before.stats[key] or 0))*w;if d>0 then up=up+d else down=down-d end end
+   -- What the role does not count is written in grey: Spirit on the piece of a Paladin who strikes is no loss.
+   for key,w in pairs(worth) do local d=(not S.roles.now or S.roles.now.count[key]) and ((after.stats[key] or 0)-(before.stats[key] or 0))*w or 0;if d>0 then up=up+d else down=down-d end end
    for _,key in ipairs({"cr","hr","er","haste"}) do local d=((after.stats[key] or 0)-(before.stats[key] or 0))*.3;if d>0 then up=up+d else down=down-d end end
    if (v.slot==18)==(S.class.key=="HUNTER") or v.slot==16 and S.class.key~="HUNTER" then local d=((b and b.dps or 0)-(a and a.dps or 0))*blow;if d>0 then up=up+d else down=down-d end end
    assert(up>down,where.." "..up.." "..down)
@@ -743,6 +999,6 @@ for _,item in ipairs(S.loot.bags) do assert(not item.result or item.result.facts
 
 if __name__=="__main__":
     import parallel
-    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","old_file","classes","suggestions","paladin","rolls")]+
+    parallel.run("progression",[(name,()) for name in ("level_one","levels","details","level_up","to_sixty","old_file","classes","suggestions","hunter","rogue","paladin","casters","rolls")]+
         [("window",key) for key in GEAR])
     print("Below level 60 OK")

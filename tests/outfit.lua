@@ -278,6 +278,12 @@ else
  search(false)
  local n=0;for _,r in ipairs(O.results) do if r.base.gear[16]==one then n=n+1 end end
  assert(any(function(b) return b.gear[16]==one and not b.ench[16] end),"skipped "..P.skipped.." results "..#O.results.." one-handers "..n)
+ -- The list says it, and only for the piece that cannot hold it.
+ for index,r in ipairs(O.results) do
+  O.index=index;W.rooms.sets.line=1;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+  local gone=false;for _,s in ipairs(r.changes) do gone=gone or r.base.gear[s] and worn.ench[s] and not r.base.ench[s] end
+  if #r.changes<5 then assert((seen(T["best.lost"]) and true or false)==(gone and true or false),index) end
+ end
  assert(any(function(b) return b.gear[16]==two and b.ench[16]==twoHandOnly end))
 end
 

@@ -123,7 +123,7 @@ local function list()
  return rows
 end
 local function toggle(row)
- if row.debuff then W.fight(function(d) d.target[row.debuff]=not d.target[row.debuff] or nil end)
+ if row.debuff then W.fight(function(d) d.target[row.debuff]=not d.target[row.debuff] end)
  else W.change(row.run) end
 end
 R.toggle=toggle

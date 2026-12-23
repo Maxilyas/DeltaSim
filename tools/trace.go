@@ -64,6 +64,15 @@ func main() {
 	if set := os.Getenv("TRACE_GEARSET"); set != "" {
 		p.Equipment = core.GetGearSet(dir+"/gear_sets", set).GearSet
 	}
+	// TRACE_WEAR=12:22954,14:17705 puts other pieces on, by slot of the reference.
+	for _, w := range strings.FieldsFunc(os.Getenv("TRACE_WEAR"), func(r rune) bool { return r == ',' }) {
+		var slot int
+		var id int32
+		if n, err := fmt.Sscanf(w, "%d:%d", &slot, &id); n != 2 || err != nil {
+			panic("TRACE_WEAR " + w)
+		}
+		p.Equipment.Items[slot].Id = id
+	}
 	if pet := os.Getenv("TRACE_PET"); pet != "" && !pal {
 		family, ok := proto.HunterOptions_PetType_value[pet]
 		if !ok {

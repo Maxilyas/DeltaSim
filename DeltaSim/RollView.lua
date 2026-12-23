@@ -82,7 +82,10 @@ local function view(ui,roll)
   local tip=table.concat(tips,"\n")
   -- From level 50 on, the last line is for level 60.
   local ahead=verdict.ahead
-  local room=ahead and 2 or 3
+  -- What this role leaves can serve another one. Asked once for each answer: the clock draws this window all the time.
+  if roll.asked~=item.result then roll.asked,roll.also=item.result,row.status~="unusable" and row.direction~="gain" and S.roles.other(item) or nil end
+  local other=not ahead and roll.also
+  local room=(ahead or other) and 2 or 3
   local lines=math.min(room,math.max(row.direction=="equal" and 0 or 1,math.ceil(#row.facts/3)))
   local top=y+80+12*(room-lines)
   F.well(ui,X,y+74,WIDE,116)
@@ -92,6 +95,7 @@ local function view(ui,roll)
    F.text(ui,X+14,top+30+lines*24,WIDE-28,22,text,color,14)
    tip=tip.."\n"..text.."\n"..table.concat(V.supposed(ahead),"\n")
   end
+  if other then F.text(ui,X+14,top+30+lines*24,WIDE-28,22,T("roll.also",T("side."..other)),F.ink,14) end
   F.text(ui,X+14,top,WIDE-28,22,label,F.dim,14)
   if lines>0 then P.cells(ui,X+14,top+30,WIDE-28,row,room) end
   ui.hit(X+WIDE-140,y,140,62,nil,tip);ui.hit(X,y+74,WIDE,116,nil,tip)

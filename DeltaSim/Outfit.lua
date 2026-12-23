@@ -121,7 +121,7 @@ function O.search(work,pause)
   if p.error then P.skipped=P.skipped+1;return end
   -- The outfits kept are measured again on fights that did not serve to choose them.
   local delta,margin,a,d=trial(ref,p,n,not keep)
-  local row={base=b,key=k,delta=delta,margin=margin,old=a,dps=d,n=n,note=p.warnings[1] or ref.warnings[1],changes={}}
+  local row={base=b,from=base,key=k,delta=delta,margin=margin,old=a,dps=d,n=n,note=p.warnings[1] or ref.warnings[1],changes={}}
   for _,s in ipairs(M.slots) do if differs(base,b,s) then row.changes[#row.changes+1]=s end end
   if keep then
    seen[k]=row;P.candidates=P.candidates+1;P.done=P.done+1

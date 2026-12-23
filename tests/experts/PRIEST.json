@@ -1,0 +1,443 @@
+[
+ {
+  "role": "shadow",
+  "level": 13,
+  "worn": "16=15397,18=11287",
+  "slot": 18,
+  "must": [
+   279896,
+   11288
+  ],
+  "never": [
+   5069
+  ],
+  "why": "The wand is the weapon of a Priest until Shadowform: 18.5 and 17.5 damage a second at level 13 against 11.3 for the worn one. The Fire Wand does less."
+ },
+ {
+  "role": "shadow",
+  "level": 15,
+  "faction": "Horde",
+  "worn": "16=263937,18=11287",
+  "slot": 18,
+  "must": [
+   11288
+  ],
+  "top": 1,
+  "why": "Any enchanter makes the Greater Magic Wand for level 13: half as much damage again as the first one."
+ },
+ {
+  "role": "shadow",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=15444,18=11288",
+  "slot": 18,
+  "must": [
+   5243
+  ],
+  "never": [
+   5210,
+   5211
+  ],
+  "why": "Firebelcher, from Wailing Caverns: 23 damage a second. The wands of the vendors for this level do no better than the worn one."
+ },
+ {
+  "role": "shadow",
+  "level": 24,
+  "worn": "16=5201,18=5243",
+  "slot": 18,
+  "must": [
+   7001
+  ],
+  "top": 1,
+  "why": "Gravestone Scepter, from a quest of Blackfathom Deeps: 29 damage a second at level 24, with shadow damage and Spirit. Nothing comes near."
+ },
+ {
+  "role": "shadow",
+  "level": 33,
+  "faction": "Horde",
+  "worn": "16=6691,18=9489",
+  "slot": 18,
+  "must": [
+   9381,
+   7708
+  ],
+  "why": "Earthen Rod from Uldaman, then the Necrotic Wand from the Scarlet Monastery."
+ },
+ {
+  "role": "shadow",
+  "level": 47,
+  "worn": "18=274655",
+  "slot": 18,
+  "later": [
+   20082
+  ],
+  "top": 1,
+  "why": "Woestave, from the class quest of the green dragon Morphaz, given at level 50: the most damage of its level and eleven of shadow damage."
+ },
+ {
+  "role": "shadow",
+  "level": 58,
+  "faction": "Horde",
+  "worn": "18=20082",
+  "slot": 18,
+  "must": [
+   22408,
+   13938
+  ],
+  "top": 2,
+  "why": "The wands of Baron Rivendare and of Darkmaster Gandling: eleven of spell damage and the most damage of a wand before the raids."
+ },
+ {
+  "role": "shadow",
+  "level": 15,
+  "faction": "Horde",
+  "worn": "16=263937,18=11287",
+  "slot": 16,
+  "must": [
+   15444
+  ],
+  "never": [
+   271095,
+   270228,
+   15445
+  ],
+  "why": "Staff of Orgrimmar, the reward of Ragefire Chasm: 18 of spell damage. The Hall of Thanes is under the throne of Ironforge, and the Strength of the Hammer of Orgrimmar is nothing for a Priest."
+ },
+ {
+  "role": "shadow",
+  "level": 15,
+  "worn": "16=15397,18=11288",
+  "slot": 16,
+  "must": [
+   271095
+  ],
+  "never": [
+   15445
+  ],
+  "why": "Fang of Magmatus: 18 of spell damage and Intellect on a dagger at level 13."
+ },
+ {
+  "role": "shadow",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=15444,18=11288",
+  "slot": 16,
+  "must": [
+   2271,
+   6505
+  ],
+  "never": [
+   271215,
+   1935
+  ],
+  "why": "Crescent Staff and Staff of the Blessed Seer, 26 and 28 of spell damage with statistics. The Coldspire Staff only helps Frost, the Assassin's Blade only blows."
+ },
+ {
+  "role": "shadow",
+  "level": 24,
+  "worn": "16=5201,18=5243",
+  "slot": 16,
+  "must": [
+   2549
+  ],
+  "why": "Staff of the Shade: 37 of shadow damage, the only school that a Shadow Priest casts."
+ },
+ {
+  "role": "shadow",
+  "level": 27,
+  "worn": "16=1155,18=7001",
+  "slot": 16,
+  "must": [
+   281312
+  ],
+  "top": 1,
+  "why": "Fallen Dragon's Scepter: 36 of spell damage with eleven Intellect and thirteen Spirit, the best weapon of its level."
+ },
+ {
+  "role": "shadow",
+  "level": 34,
+  "faction": "Horde",
+  "worn": "16=2271,18=7708",
+  "slot": 16,
+  "must": [
+   7714,
+   6691
+  ],
+  "never": [
+   7710
+  ],
+  "why": "With a staff in hand, a dagger comes with an object for the other hand: Hypnotic Blade and Swinetusk Shank pass the staffs of their level. Loksey's Training Stick is for a Hunter."
+ },
+ {
+  "role": "shadow",
+  "level": 40,
+  "worn": "16=7713,18=10766",
+  "slot": 16,
+  "must": [
+   274998
+  ],
+  "top": 1,
+  "why": "Shadowlight Athame, 52 of spell damage, and an object in the other hand."
+ },
+ {
+  "role": "shadow",
+  "level": 30,
+  "worn": "16=6691,18=7708",
+  "slot": 17,
+  "must": [
+   273027
+  ],
+  "top": 1,
+  "why": "Raptor's Gaze is the first object for the off hand worth a trip, and nobody holds it without a one-handed weapon."
+ },
+ {
+  "role": "shadow",
+  "level": 36,
+  "faction": "Horde",
+  "worn": "16=7714,17=273027,18=9381",
+  "slot": 17,
+  "must": [
+   10770,
+   7685
+  ],
+  "why": "Mordresh's Lifeless Skull and the Orb of the Forgotten Seer: the two best off-hand objects up to level 45."
+ },
+ {
+  "role": "shadow",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=15444,18=11288,5=271206",
+  "slot": 5,
+  "must": [
+   2292
+  ],
+  "why": "Necrology Robes: fourteen of shadow damage at level 20."
+ },
+ {
+  "role": "shadow",
+  "level": 25,
+  "faction": "Horde",
+  "worn": "18=7001,7=10048",
+  "slot": 7,
+  "must": [
+   6903
+  ],
+  "never": [
+   270036
+  ],
+  "why": "Gaze Dreamer Pants, from the lord of Blackfathom Deeps. The pants of the Stockade are for the Alliance only."
+ },
+ {
+  "role": "shadow",
+  "level": 30,
+  "worn": "18=7001,7=6903",
+  "slot": 7,
+  "must": [
+   7709
+  ],
+  "top": 1,
+  "why": "Blighted Leggings: nineteen of shadow damage and fourteen of Spirit, kept for ten levels."
+ },
+ {
+  "role": "shadow",
+  "level": 44,
+  "faction": "Horde",
+  "worn": "18=274655,1=7691",
+  "slot": 1,
+  "must": [
+   10025,
+   9470
+  ],
+  "why": "Shadoweave Mask from a tailor and Bad Mojo Mask from Zul'Farrak: twenty of shadow damage and more on the head, with Intellect."
+ },
+ {
+  "role": "shadow",
+  "level": 40,
+  "worn": "18=10766,5=7728",
+  "slot": 5,
+  "must": [
+   10021
+  ],
+  "top": 1,
+  "why": "Dreamweave Vest, from a tailor: twice the spell damage of the robe of level 29, and more Spirit."
+ },
+ {
+  "role": "smite",
+  "level": 20,
+  "worn": "16=271095,18=11288",
+  "slot": 18,
+  "must": [
+   5243,
+   5198
+  ],
+  "why": "A Priest who strikes with Smite uses the wand as much as the others: Firebelcher and Cookie's Stirring Rod, 23 and 22 damage a second."
+ },
+ {
+  "role": "smite",
+  "level": 20,
+  "worn": "16=271095,18=11288",
+  "slot": 16,
+  "must": [
+   2271
+  ],
+  "never": [
+   1484,
+   271215
+  ],
+  "why": "Witching Stave only helps shadow spells, Coldspire Staff only Frost: neither is worth the dagger of Magmatus for Smite."
+ },
+ {
+  "role": "smite",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=2271,18=7001,7=10048",
+  "slot": 7,
+  "must": [
+   286988
+  ],
+  "top": 1,
+  "why": "Violet Sorcerer's Leggings: for Smite the nineteen of shadow damage of the Blighted Leggings count for little."
+ },
+ {
+  "role": "holy",
+  "level": 19,
+  "worn": "16=271095,18=11288",
+  "slot": 16,
+  "must": [
+   2042,
+   6631
+  ],
+  "never": [
+   1484
+  ],
+  "why": "Staff of Westfall and Living Root give 48 and 45 of healing. The shadow damage of Witching Stave heals nobody."
+ },
+ {
+  "role": "disc",
+  "level": 24,
+  "faction": "Horde",
+  "worn": "16=6631,18=11288",
+  "slot": 16,
+  "must": [
+   6318,
+   3415
+  ],
+  "never": [
+   2549,
+   1484
+  ],
+  "why": "Odo's Ley Staff and Staff of the Friar: 52 of healing and twelve of Spirit. Staff of the Shade is a trap, all its damage is shadow."
+ },
+ {
+  "role": "holy",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6318,18=7001",
+  "slot": 16,
+  "must": [
+   6689,
+   9457,
+   2816
+  ],
+  "never": [
+   2549
+  ],
+  "why": "The three weapons of a healer at this level, from Gnomeregan and Razorfen Kraul."
+ },
+ {
+  "role": "holy",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6318,18=7001,1=7048",
+  "slot": 1,
+  "must": [
+   7691
+  ],
+  "top": 1,
+  "why": "Embalmed Shroud: healing, Spirit and Stamina."
+ },
+ {
+  "role": "holy",
+  "level": 30,
+  "worn": "16=6318,18=7001,7=6903",
+  "slot": 7,
+  "never": [
+   7709
+  ],
+  "why": "Blighted Leggings are made for Shadow: a healer only gets their Spirit, not better than the worn pants."
+ },
+ {
+  "role": "disc",
+  "level": 39,
+  "worn": "16=6689,18=9381",
+  "slot": 16,
+  "must": [
+   7721
+  ],
+  "never": [
+   10761
+  ],
+  "top": 1,
+  "why": "Hand of Righteousness, from Whitemane, is the weapon of every healer who goes to the Scarlet Monastery: 94 of healing in one hand."
+ },
+ {
+  "role": "holy",
+  "level": 39,
+  "faction": "Horde",
+  "worn": "16=6689,18=9381,1=7691",
+  "slot": 1,
+  "must": [
+   9431,
+   7720
+  ],
+  "why": "Papal Fez and Whitemane's Chapeau: healing with a lot of Intellect and Spirit."
+ },
+ {
+  "role": "holy",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "16=7721,18=9381,5=10581",
+  "slot": 5,
+  "must": [
+   10020
+  ],
+  "never": [
+   10004
+  ],
+  "top": 1,
+  "why": "Stormcloth Vest gives 58 of healing on the chest. The Shadoweave Robe is for the other spells."
+ },
+ {
+  "role": "disc",
+  "level": 49,
+  "worn": "16=7721,17=7685,18=274655",
+  "slot": 16,
+  "must": [
+   17710
+  ],
+  "top": 1,
+  "why": "Charstone Dirk, from Princess Theradras: 116 of healing in one hand, with Intellect, beside the object of the other hand."
+ },
+ {
+  "role": "disc",
+  "level": 57,
+  "faction": "Horde",
+  "worn": "16=17710,17=12471,18=20082",
+  "slot": 16,
+  "must": [
+   18491
+  ],
+  "why": "Lorespinner, the reward of a quest of Dire Maul: 124 of healing in one hand."
+ },
+ {
+  "role": "holy",
+  "level": 48,
+  "worn": "16=7721,18=9381",
+  "slot": 18,
+  "must": [
+   11748,
+   276735
+  ],
+  "why": "The wand still counts for a healer: 52 damage a second in the dungeons of this level against 36. The shadow damage of Woestave is nothing for him."
+ }
+]

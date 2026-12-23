@@ -2,7 +2,7 @@
 enchants and oils, for three ways to play (tools/rogue_bench.go, tools/rogue_wear.py). tests/check.py holds his usual cases.
 
     python tests/rogue_check.py                       every change, 300 fights each
-    python tests/rogue_check.py 3000 --jit            more fights, faster
+    python tests/rogue_check.py 3000                  more fights
     python tests/rogue_check.py --only=hemo --id=17075,s184,e803,o3824
                                                       one way to play, some pieces, sets, enchants or oils
     python tests/rogue_check.py --detail ...          source by source, when .ref/rogue still holds the fights
@@ -10,9 +10,6 @@ enchants and oils, for three ways to play (tools/rogue_bench.go, tools/rogue_wea
 import json,re,statistics,sys
 from pathlib import Path
 import modules
-if "--jit" in sys.argv:
-    from lupa.luajit21 import LuaRuntime
-    modules.LuaRuntime=LuaRuntime
 from check import luck
 # What the reference calls each source.
 NAMES={"other_id:OtherActionAttack tag:14":"Main Hand","other_id:OtherActionAttack tag:15":"Off Hand","10610":"Windfury Totem","16511":"Hemorrhage","11290":"Garrote","11354":"Deadly Poison","11337":"Instant Poison",
@@ -37,11 +34,13 @@ def profile(vm,x):
     for key,want in zip(KEYS,x["Stats"]):
         have=p[key]
         if key=="crit" and p.mh.type in ("Dagger","Fist"):have+=p.talents.HackAndSlash or 0
+        # The sheet of the reference leaves out the attack power against one kind of creature.
+        if key=="ap" and x.get("Mob"):continue
         if abs(have-want)>1e-5:wrong[key]=(round(have,4),round(want,4))
     return p,wrong
 def label(vm,x):
     db=vm.globals().DeltaSimCatalog;E=vm.globals().DeltaSimItems
-    if "Set" in x:return "s%d"%x["Set"][0],"%s (%d)"%(E.sets[x["Set"][0]].name,x["Set"][1])
+    if "Set" in x:return "s%d"%x["Set"][0],"%s (%d)"%(db.setNames[x["Set"][0]],x["Set"][1])
     if "Wear" in x:
         slot,id=next(iter(x["Wear"].items()));return str(id),db["items"][id].name+{"14":" (MH)","15":" (OH)"}.get(slot,"")
     if "Enchant" in x:

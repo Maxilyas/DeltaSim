@@ -59,13 +59,21 @@ function D.fight(c,f,own,k)
   if not school or school=="Physical" then return physicalMult end
   return 1
  end
+ -- What a blow sets off comes 10 ms after it (aura_helpers.go, TriggerImmediately): first the buffs, then the strikes of the
+ -- seal, which have them, then the stack of Vengeance, which these strikes do not have yet (EV-0224).
+ local STRIKE,STACK=.010001,.010002
+ local due,waiting={},0
  if T.vengeance then
-  -- EV-0224: all child hits resolve against the prior Vengeance stacks.
-  own.onCrit=function() f.pending=(f.pending or 0)+1 end
-  own.after=function()
-   local t=now()
-   stacks=min(5,(t>=vengeanceUntil and 0 or stacks)+f.pending)
-   vengeanceUntil=t+30;f.pending=nil
+  local function add(t)
+   stacks=min(5,(t>=vengeanceUntil and 0 or stacks)+1)
+   vengeanceUntil=t+30
+   waiting=waiting-1
+   for i=1,waiting do due[i]=due[i+1] end
+   if waiting>0 then at(add,due[1],add) end
+  end
+  own.onCrit=function()
+   waiting=waiting+1;due[waiting]=now()+STACK
+   if waiting==1 then at(add,due[1],add) end
   end
  end
  local onCast
@@ -99,7 +107,7 @@ function D.fight(c,f,own,k)
    local u=roll(echo and "command echo" or chain and "command extra" or "command")
    if u>=commandChance or not echo and t<commandReady then return end
    if not echo then commandReady=t+1 end
-   if commandHit(t,.70*improved*(weapon(w,"Seal of Command damage")+.29*f.sp),nil,u/commandChance)>0 then mhSpecial(t,chain) end
+   if commandHit(t,.70*improved*(weapon(w,"Seal of Command damage")+.29*f.sp),nil,u/commandChance)>0 then mhSpecial(t,chain==true) end
   else
    -- Per-hit value of the top rank at level 60: 1786 base points plus the level gain (1880 in the reference).
    local damage=18.80*w.speed*handed+(w.two and .12 or .10)*(f.sp+(debuffUntil>t and crusaderPower or 0))
@@ -108,37 +116,43 @@ function D.fight(c,f,own,k)
    mhSeal(t,true)
   end
  end
- own.extra=function(name,bonus)
-  local hit,damageRoll=attack(name,"special"),name.." damage"
+ local moreSeal,moreFrom
+ local function more(t) sealHit(t,moreSeal,false,moreFrom) end
+ -- from: the effect of an item that grants a swing. Without one it is the strike of Windfury Totem, a special attack.
+ own.extra=function(name,bonus,from)
+  local hit,damageRoll=attack(name,from and "white" or "special"),name.." damage"
   return function(u)
    if hit(weapon(w,damageRoll,nil,bonus),nil,u)<=0 then return end
    local t=now()
    debuffUntil=t+40
    -- A Windfury Totem strike or an item's extra attack can trigger the active seal, but it neither
    -- stores nor uses an Echo (talents_retribution.go, EV-0136).
-   if sealUntil>t then sealHit(t,seal,false,true) end
-   mhSpecial(t,true)
+   if sealUntil>t then moreSeal,moreFrom=seal,from or true;at(more,t+STRIKE,more) end
+   if from then mhWhite(t,from) else mhSpecial(t,"wind") end
   end
  end
  mhWhite,mhSpecial,mhSeal=listener("mh",true),listener("mh",false),listener("mh",false,true)
  local late=0 -- when Hammer of Wrath opens
  local swingHit=attack("Main Hand","white")
+ local struck,echoed,saved
+ local function strikes(t)
+  for _=1,saved do sealHit(t,echoed,true,false) end
+  sealHit(t,struck,false,false)
+ end
  local function swing(t)
   if swingHit(weapon(w,"Main Hand damage"))>0 then
    if onCast then onCast() end
    debuffUntil=t+40
    if sealUntil>t then
     if echoUntil<=t then echoes=0 end
-    local saved=echoSeal~=seal and echoes or 0
-    local old=echoSeal
+    struck,echoed,saved=seal,echoSeal,echoSeal~=seal and echoes or 0
     if twist then
      -- The rotation reads the stacks a reaction time late: keep what it saw before this swing.
      seenSeal,seenEchoes,echoAt=echoSeal,echoes,t
      echoes=min(3,echoes-saved+1)
      echoSeal=seal;echoUntil=t+15
     end
-    sealHit(t,seal,false,false)
-    for _=1,saved do sealHit(t,old,true,false) end
+    at(strikes,t+STRIKE,strikes)
    end
    mhWhite(t,false)
   end
@@ -368,7 +382,7 @@ function D.fight(c,f,own,k)
   f.sp=f.sp+p.holy
   late=f.duration*.80
   seal,sealUntil,debuffUntil,groundUntil=nil,0,40,0
-  commandReady,echoes,echoUntil,echoSeal,stacks,vengeanceUntil=0,0,0,nil,0,0
+  commandReady,echoes,echoUntil,echoSeal,stacks,vengeanceUntil,waiting=0,0,0,nil,0,0,0
   seenEchoes,seenSeal,echoAt,judgedAt,downCommand,downRighteous=0,nil,-9,-9,-9,-9
   favor,favorUp,gcd,hammerReady,strikeReady,shockReady,groundReady,swiftReady=0,nil,0,0,0,0,0,0
   exorcismReady=(p.target.mob==8 or p.target.mob==2) and 0 or huge

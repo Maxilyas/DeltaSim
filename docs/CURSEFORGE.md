@@ -47,6 +47,22 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.28.0
+
+- For each class, the items suggested below level 60 were reviewed, then corrected. Every role now weighs stats its own way, level after level.
+- “Good to know”, on the Role and Combat pages: what no stat tells. Slow or fast weapon, wand, quiver, ammunition, poisons, what changes at a level.
+- Below level 60, the auction house is on the map: which suffix to look for, slot by slot. “… of the Tiger” or “… of Shadow Wrath” often beats what quests and dungeons give.
+- Below level 60, the Gear page names the oil, the stone or the poison that your weapon lacks, with its price when Auctionator knows it.
+- The card of each new level also tells what your trainer teaches that day, the oil or stone that opens, and your class quest when its reward is worth it.
+- The effect of a weapon has a number when its rate is known: “effect ≈ 7.7/s”. It can be the reason to suggest that weapon.
+- With a staff in hand, a one-hander is read together with an off-hand item. A tank sees one-handers with the shield they free.
+- Group, dungeon and raid quests stand apart from the quests you can do alone. Two rewards of one quest are marked “one to choose”.
+- Set bonuses made of stats count, at every level.
+- At level 60, stat points stop at the hit and expertise caps, and the page tells where you stand: “7 / 8%”.
+- Rogue, at level 60: 760 changes of item, enchant and set played one by one against WoWSims. Several rare effects were miscounted or ignored. They are fixed, and the average gap goes from 0.24% to 0.17%.
+- Hunter, at level 60: hawks strike with the melee weapon, shots no longer trigger items that wait for melee, and the Workshop offers the raid ammunition.
+- Fixed: a boss debuff that you had switched off came back after a reconnection.
+
 ## Changelog · 0.27.1
 
 - Fixed: at level 60, “On the map” could lose the Goals page until the next /reload.

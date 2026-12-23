@@ -8,10 +8,13 @@ local EP={}
 class.ep=EP
 local keys={}
 EP.labels=keys
+-- What a percentage says, its rating says better: left out of the lists of what is worth the most.
+EP.percent={crit=true,sc=true,hit=true,sh=true,rhit=true,holyHit=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true}
 S.language.follow(function()
  -- The words of a class that has roles are in Roles.lua.
  if class.roles then return end
  for _,k in ipairs({"str","agi","int","spi","ap","rap","sp","holy","pierce","cr","hr","er","haste","arp","mp5","mh","oh","bow","holyHit","rhit"}) do keys[k]=T("stat."..k) end
+ for _,k in ipairs({"hit","crit","speed","exp"}) do keys[k]=T("fact."..k) end
  for _,profile in ipairs(class.profiles) do
   profile.name,profile.description=T("profile."..class.key.."."..profile.key),T("profile."..class.key.."."..profile.key..".how")
  end
@@ -78,6 +81,18 @@ function M.equip(b,slot,id)
  M.follow(b,slot)
  return true
 end
+-- A class without an engine only has the tables of the Rogue: no oil goes on a staff there, and the two mana oils say nothing.
+-- The files of the engines say both for the other classes (ManaProfiles.lua, CasterProfiles.lua).
+if not class.engine then
+ function M.stoneFits(i,stone)
+  if not i or not i.speed or not stone or stone.kind~=6 then return false end
+  local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
+  return k and (not stone.mask or math.floor(stone.mask/2^k)%2==1)
+ end
+ for id,n in pairs({[20745]=5,[20747]=10}) do db.consumes[id].stats.mp5=n end
+ -- What the class makes for its own weapon: the stones of the Warlock.
+ for id,stone in pairs(class.consumes or {}) do db.consumes[id]=stone end
+end
 function M.rateKey() return nil end
 function M.partialItem(id) local i=db.items[id];return i and (i.effects or i.ranged==7) end
 function M.partialEnchant(e) return e and e.proc end
@@ -97,21 +112,72 @@ local function accumulate(t,i,suffix,e,slot)
   if suffix and suffix.caster and i.reduced then
    lo=i.reduced.weaponDamageMin or lo;hi=i.reduced.weaponDamageMax or hi
   end
-  t[k]=((lo+hi)*.5+(e and e.flat or 0))/i.speed
+  t[k]=(lo+hi)*.5/i.speed+(e and e.flat or 0)/DeltaSim.roles.pace(i)
  end
 end
-local function points(t,profile)
+-- A rating is worth its weight until nothing misses any more: past these percentages it is worth less, then nothing (caps,
+-- read from the reference by tools/gear_modules.py). Talents and a people bring a part of it, that no piece has to.
+local kin={hit="hr",sh="hr",exp="er"}
+local PER=10
+-- What the character has without a piece, in per cent.
+local function granted(b,profile)
+ local out={}
+ for word,cap in pairs(profile and profile.caps or {}) do
+  local n=word=="hr" and b.race=="Dwarf" and 1 or 0
+  for talent,ranks in pairs(cap.from or {}) do n=n+(ranks[(b.talents or {})[talent] or 0] or 0) end
+  out[word]=n
+ end
+ return out
+end
+-- The worth of a rating between two percentages.
+local function climb(cap,full,from,to)
+ local sum,low,rate=0,-math.huge,full
+ for j=1,#cap.steps+1 do
+  local step=cap.steps[j]
+  local high=step and step[1] or math.huge
+  sum=sum+math.max(0,math.min(to,high)-math.max(from,low))*PER*rate
+  low,rate=high,step and step[2]
+ end
+ return sum
+end
+-- Every statistic that has points: {key, amount, value}, the percentages of a capped rating counted with it. already is
+-- what the character has of it without a piece: without it nothing is capped, for a piece alone.
+local function worths(t,profile,already)
+ local out,capped={},{}
+ for k,weight in pairs(profile.weights) do
+  local word=kin[k] or k
+  local cap=already and profile.caps and profile.caps[word]
+  if cap then
+   -- In points of the rating itself.
+   capped[word]=(capped[word] or 0)+(t[k] or 0)*weight/profile.weights[word]
+  else out[#out+1]={key=k,amount=t[k] or 0,value=(t[k] or 0)*weight,weight=weight} end
+ end
+ for word,amount in pairs(capped) do
+  local cap,full,from=profile.caps[word],profile.weights[word],already[word] or 0
+  local now=from+amount/PER
+  local worth=full
+  for _,step in ipairs(cap.steps) do if now>=step[1] then worth=step[2] end end
+  out[#out+1]={key=word,amount=amount,value=climb(cap,full,from,now),weight=worth,full=full,now=now,cap=cap.steps[1][1],
+   -- What ten more points bring: the step can be in between.
+   ten=climb(cap,full,now,now+10/PER)}
+ end
+ return out
+end
+local function points(t,profile,already)
  local score=0
- for k,weight in pairs(profile.weights) do score=score+(t[k] or 0)*weight end
+ for _,q in ipairs(worths(t,profile,already)) do score=score+q.value end
  return score
 end
+-- For the pages: what each statistic of an outfit brings, and what more of it would (weight, or ten when it is capped).
+function EP.parts(p) return worths(p.stats,EP.profile(),p.granted) end
 function EP.priority(v,slot)
  local t={}
  accumulate(t,v.info,db.suffixes[v.suffix],nil,slot)
  if class.roles then t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[v.id] or 0) end
  return points(t,class.roles and {weights=DeltaSim.roles.priority()} or EP.profile())
 end
-function M.build(b)
+-- fought: this profile goes on to an engine, which adds what the sets give by itself.
+function M.build(b,_,fought)
  local profile=EP.profile()
  local p={equipment=b.gear,ench=b.ench,stats={},warnings={},sets=M.setCounts(b.gear),target={},key=profile and profile.key,partial={}}
  local t=p.stats
@@ -132,6 +198,7 @@ function M.build(b)
    if p.partial[slot] then p.warnings[#p.warnings+1]=M.slotNames[slot].."   ·   "..p.partial[slot] end
   end
  end
+ if not fought then for id,n in pairs(p.sets) do for count,stats in pairs(db.setGives[id] or {}) do if n>=count then add(t,stats) end end end end
  if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error=T("error.offHand") end
  if b.level and b.level~=60 then p.error=T("error.level") end
  if class.roles then
@@ -139,7 +206,8 @@ function M.build(b)
   for _,slot in ipairs(M.slots) do t.armorValue=(t.armorValue or 0)+(DeltaSimArmor[b.gear[slot]] or 0) end
   if not S.ep and not class.engine then p.error=T("reason.level") end
  end
- if profile then p.score=points(t,profile) end
+ p.granted=granted(b,profile)
+ if profile then p.score=points(t,profile,p.granted) end
  return p
 end
 -- The remark of a comparison, then the side it can only strengthen.
@@ -151,15 +219,18 @@ function EP.note(before,after)
    if note then return note end
   end
  end
- for id,n in pairs(before.sets) do if n~=(after.sets[id] or 0) and n>=2 then return T("part.set") end end
- for id,n in pairs(after.sets) do if n~=(before.sets[id] or 0) and n>=2 then return T("part.set") end end
+ for id,steps in pairs(db.setOpen) do
+  for n in pairs(steps) do if ((before.sets[id] or 0)>=n)~=((after.sets[id] or 0)>=n) then return T("part.set") end end
+ end
 end
 function EP.explain(before,after)
  local changes,lines={},{}
- for k,weight in pairs(EP.profile().weights) do
-  local diff=(after.stats[k] or 0)-(before.stats[k] or 0)
+ local old={}
+ for _,q in ipairs(EP.parts(before)) do old[q.key]=q end
+ for _,q in ipairs(EP.parts(after)) do
+  local diff=q.amount-old[q.key].amount
   if math.abs(diff)>.0001 then
-   changes[#changes+1]={amount=weight*diff,key=k,diff=diff}
+   changes[#changes+1]={amount=q.value-old[q.key].value,key=q.key,diff=diff,capped=q.cap and math.max(q.now,old[q.key].now)>q.cap or nil}
   end
  end
  table.sort(changes,function(a,b)return math.abs(a.amount)>math.abs(b.amount) end)
@@ -174,7 +245,7 @@ function EP.explain(before,after)
  end
  for i=1,math.min(5,#changes) do
   local q=changes[i]
-  lines[#lines+1]=class.roles and DeltaSim.roles.line(q) or string.format("%+.1f %s   ·   %+.1f EP",q.diff,keys[q.key],q.amount)
+  lines[#lines+1]=class.roles and DeltaSim.roles.line(q) or string.format("%+.1f %s   ·   %+.1f EP",q.diff,keys[q.key],q.amount)..(q.capped and "   ·   "..T("points.capped") or "")
  end
  if class.roles then lines[#lines+1]=DeltaSim.roles.unweighed(before,after) end
  return lines

@@ -1,0 +1,425 @@
+[
+ {
+  "role": "cat",
+  "level": 15,
+  "faction": "Alliance",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   279895
+  ],
+  "why": "Ironforge Greathammer, a quest under Ironforge: the claws strike with the damage per second of the weapon, 16.0 here against 11.9."
+ },
+ {
+  "role": "cat",
+  "level": 15,
+  "faction": "Horde",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   271203
+  ],
+  "never": [
+   279895
+  ],
+  "why": "Segmented Spider Leg has 17.5 damage per second at level 15. Ironforge Greathammer is the reward of a quest of the Alliance."
+ },
+ {
+  "role": "cat",
+  "level": 12,
+  "faction": "Alliance",
+  "worn": "x",
+  "slot": 16,
+  "never": [
+   1382
+  ],
+  "why": "Rock Mace falls in Scholomance, and has less damage than the staff of a beginner."
+ },
+ {
+  "role": "cat",
+  "level": 20,
+  "faction": "Alliance",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   7230
+  ],
+  "why": "Smite's Mighty Hammer, from the Deadmines: damage, Strength and Agility for the first day of the cat."
+ },
+ {
+  "role": "cat",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   270018
+  ],
+  "why": "Hammerbone, the reward of Leaders of the Fang: 20.4 damage per second from the dungeon of this level."
+ },
+ {
+  "role": "cat",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=2030",
+  "slot": 15,
+  "never": [
+   273084
+  ],
+  "why": "Cloak of Hermitic Bliss slows its owner by a quarter."
+ },
+ {
+  "role": "cat",
+  "level": 25,
+  "faction": "Horde",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   1976
+  ],
+  "why": "Slaghammer, from Razorfen Kraul: the most damage per second and the most Strength of this level."
+ },
+ {
+  "role": "cat",
+  "level": 30,
+  "faction": "Alliance",
+  "worn": "16=7230",
+  "slot": 16,
+  "must": [
+   9449
+  ],
+  "why": "Manual Crowd Pummeler, from Gnomeregan: 29 damage per second, 16 Strength, and half a minute of claws that strike half as fast again."
+ },
+ {
+  "role": "cat",
+  "level": 35,
+  "faction": "Horde",
+  "worn": "16=7230,7=10410",
+  "slot": 16,
+  "must": [
+   7758,
+   274601
+  ],
+  "why": "Ruthless Shiv and Harpoon of Command: ten more damage per second than a hammer of level 18, whatever the type of the weapon."
+ },
+ {
+  "role": "cat",
+  "level": 35,
+  "faction": "Horde",
+  "worn": "16=7230,7=10410",
+  "slot": 7,
+  "must": [
+   9624
+  ],
+  "why": "Triprunner Dungarees, the reward of the last boss of Gnomeregan for both sides: 18 Agility."
+ },
+ {
+  "role": "cat",
+  "level": 40,
+  "faction": "Alliance",
+  "worn": "16=1264",
+  "slot": 16,
+  "must": [
+   7723
+  ],
+  "never": [
+   276203
+  ],
+  "why": "Mograine's Might at 38.8 damage per second. The Primitive Fishing Pole asks for a reputation: it is no purchase of an afternoon."
+ },
+ {
+  "role": "cat",
+  "level": 45,
+  "faction": "Alliance",
+  "worn": "16=9449,3=2264",
+  "slot": 16,
+  "must": [
+   9480
+  ],
+  "why": "Eyegouger, from Zul'Farrak: 41.8 damage per second and 23 Agility."
+ },
+ {
+  "role": "cat",
+  "level": 45,
+  "faction": "Alliance",
+  "worn": "16=9449,3=2264",
+  "slot": 3,
+  "must": [
+   9647
+  ],
+  "why": "Failed Flying Experiment, from the robot chicken of Feralas: 10 Strength and 10 Agility for an escort."
+ },
+ {
+  "role": "cat",
+  "level": 50,
+  "faction": "Horde",
+  "worn": "16=9480,5=10583",
+  "slot": 16,
+  "must": [
+   276732
+  ],
+  "why": "Alcaz Willcrusher: 45 damage per second, 20 Strength and critical strike."
+ },
+ {
+  "role": "cat",
+  "level": 50,
+  "faction": "Horde",
+  "worn": "16=9480,5=10583",
+  "slot": 5,
+  "must": [
+   22274
+  ],
+  "why": "Grizzled Pelt, the reward of the class quest of level 50: 17 Strength and 16 Agility."
+ },
+ {
+  "role": "cat",
+  "level": 55,
+  "faction": "Alliance",
+  "worn": "16=9480",
+  "slot": 18,
+  "must": [
+   22397
+  ],
+  "why": "Idol of Ferocity, from Lord Roccor: Claw and Rake cost less energy. An idol has no statistic, and an empty place is worth less than any of them."
+ },
+ {
+  "role": "cat",
+  "level": 59,
+  "faction": "Alliance",
+  "worn": "16=9480",
+  "slot": 16,
+  "must": [
+   280018
+  ],
+  "why": "Hammer of Thundering Hooves: the most damage per second before level 60, with 24 Strength."
+ },
+ {
+  "role": "bear",
+  "level": 15,
+  "faction": "Horde",
+  "worn": "x",
+  "slot": 11,
+  "must": [
+   3235
+  ],
+  "why": "Ring of Scorn: four Stamina on a finger that has nothing."
+ },
+ {
+  "role": "bear",
+  "level": 25,
+  "faction": "Alliance",
+  "worn": "16=7230,1=252505",
+  "slot": 1,
+  "must": [
+   252512
+  ],
+  "why": "Brawler's Leather Helm: 13 Stamina and 10 Agility."
+ },
+ {
+  "role": "bear",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "11=2039,16=9449",
+  "slot": 11,
+  "must": [
+   9642
+  ],
+  "why": "Band of the Great Tortoise: 120 armor, that Dire Bear Form counts 4.6 times, for a quest of Tanaris."
+ },
+ {
+  "role": "bear",
+  "level": 59,
+  "faction": "Alliance",
+  "worn": "11=2039,15=6340,16=9480",
+  "slot": 11,
+  "must": [
+   15855
+  ],
+  "why": "Ring of Protection: 150 armor and 9 Stamina."
+ },
+ {
+  "role": "bear",
+  "level": 59,
+  "faction": "Alliance",
+  "worn": "11=2039,15=6340,16=9480",
+  "slot": 15,
+  "must": [
+   12551
+  ],
+  "why": "Stoneshield Cloak: 150 armor and 6 Stamina on the back of a bear."
+ },
+ {
+  "role": "bear",
+  "level": 59,
+  "faction": "Alliance",
+  "worn": "11=2039,15=6340,16=9480",
+  "slot": 16,
+  "must": [
+   18531
+  ],
+  "top": 1,
+  "why": "Unyielding Maul: 53 damage per second, 240 armor and defense, the weapon of every bear."
+ },
+ {
+  "role": "bear",
+  "level": 59,
+  "faction": "Horde",
+  "worn": "16=9480",
+  "slot": 16,
+  "must": [
+   18531,
+   281588
+  ],
+  "why": "Nature's Cull, a quest of Mount Hyjal for the Horde: 26 Stamina, 115 armor and 51.4 damage per second."
+ },
+ {
+  "role": "balance",
+  "level": 20,
+  "faction": "Alliance",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   5201
+  ],
+  "why": "Emberstone Staff, from Captain Greenskin: 24 spell damage at level 17."
+ },
+ {
+  "role": "balance",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=5201",
+  "slot": 16,
+  "must": [
+   6691
+  ],
+  "why": "Swinetusk Shank and an object in the other hand bring more spell damage than any staff of this level."
+ },
+ {
+  "role": "balance",
+  "level": 35,
+  "faction": "Alliance",
+  "worn": "16=7714",
+  "slot": 17,
+  "must": [
+   7685
+  ],
+  "top": 1,
+  "why": "Orb of the Forgotten Seer, from Bloodmage Thalnos: 14 spell damage for a hand that holds nothing."
+ },
+ {
+  "role": "balance",
+  "level": 45,
+  "faction": "Alliance",
+  "worn": "2=277203,7=253999",
+  "slot": 2,
+  "must": [
+   7673
+  ],
+  "never": [
+   7888
+  ],
+  "why": "Talvash's Enhancing Necklace. Jarkal's is the same one for the Horde."
+ },
+ {
+  "role": "balance",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "2=277203,7=253999",
+  "slot": 2,
+  "must": [
+   7888
+  ],
+  "never": [
+   7673
+  ],
+  "why": "Jarkal's Enhancing Necklace. Talvash's is the same one for the Alliance."
+ },
+ {
+  "role": "balance",
+  "level": 45,
+  "faction": "Horde",
+  "worn": "2=277203,7=253999",
+  "slot": 7,
+  "must": [
+   9484
+  ],
+  "why": "Spellshock Leggings, from Zul'Farrak: 23 spell damage, Intelligence and Stamina."
+ },
+ {
+  "role": "restoration",
+  "level": 20,
+  "faction": "Alliance",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   2042
+  ],
+  "why": "Staff of Westfall, the reward of the Deadmines: 48 healing."
+ },
+ {
+  "role": "restoration",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=2030",
+  "slot": 16,
+  "must": [
+   6631
+  ],
+  "why": "Living Root, from Wailing Caverns: 45 healing."
+ },
+ {
+  "role": "restoration",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=2030",
+  "slot": 18,
+  "must": [
+   263411
+  ],
+  "why": "Idol of Shifting Tides, the reward of the quest of Aquatic Form."
+ },
+ {
+  "role": "restoration",
+  "level": 30,
+  "faction": "Horde",
+  "worn": "16=6631",
+  "slot": 16,
+  "must": [
+   6689
+  ],
+  "why": "Wind Spirit Staff, from Razorfen Kraul: 71 healing and 16 Spirit."
+ },
+ {
+  "role": "restoration",
+  "level": 40,
+  "faction": "Alliance",
+  "worn": "16=6689",
+  "slot": 16,
+  "must": [
+   7721
+  ],
+  "why": "Hand of Righteousness, from Whitemane: with an object in the other hand it heals far more than a staff."
+ },
+ {
+  "role": "restoration",
+  "level": 50,
+  "faction": "Alliance",
+  "worn": "16=7721,17=7685,5=6682",
+  "slot": 5,
+  "must": [
+   22272
+  ],
+  "why": "Forest's Embrace, the reward of the class quest of level 50: 44 healing."
+ },
+ {
+  "role": "restoration",
+  "level": 50,
+  "faction": "Alliance",
+  "worn": "16=7721,17=7685,5=6682",
+  "slot": 16,
+  "must": [
+   17710
+  ],
+  "why": "Charstone Dirk, from Princess Theradras: 116 healing and 11 Intelligence."
+ }
+]

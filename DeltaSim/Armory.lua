@@ -13,7 +13,7 @@ DeltaSimArmory=A
 -- Required level, mail (3) or plate (4), and printed armor of each piece. Nil when the reference does not say.
 local function clear()
  DeltaSimLevels,DeltaSimHeavyArmor,DeltaSimArmor={},{},{}
- db.items,db.enchants,db.suffixes,db.setNames,db.setSteps={},{},{},{},{}
+ db.items,db.enchants,db.suffixes,db.setNames,db.setSteps,db.setGives,db.setOpen={},{},{},{},{},{},{}
  sources.items,sources.costs,sources.phase={},{},{}
 end
 clear()
@@ -91,7 +91,9 @@ function A.shrink(both)
 end
 
 -- ---- enchants, suffixes and sets. The numbers of the set bonuses were measured on a Rogue. The Paladin's fights have
--- always counted them (ManaProfiles.lua). The other classes only read at how many pieces a set gives something.
+-- always counted them (ManaProfiles.lua). Where nothing fights, what a set gives is read from the spells of its bonuses:
+-- setSteps, the numbers of pieces that give something; setGives, the statistics given there; setOpen, where it does
+-- something else, that no comparison counts.
 if not kept and key~="PALADIN" then db.sets={} end
 for _,row in ipairs(gear.enchants) do
  if row[1]:find(key,1,true) then
@@ -111,6 +113,10 @@ for id,s in pairs(gear.random) do
 end
 for _,i in pairs(db.items) do
  local set=i.set and gear.sets[i.set]
- if set then db.setNames[i.set],db.setSteps[i.set]=set[1],set[2] end
+ if set and not db.setNames[i.set] then
+  db.setNames[i.set],db.setSteps[i.set],db.setGives[i.set],db.setOpen[i.set]=set[1],set[2],set[3],{}
+  for _,n in ipairs(set[4]) do db.setOpen[i.set][n]=true end
+  if kept then for _,stats in pairs(set[3]) do trim(stats,kept) end end
+ end
 end
 gear.parts,gear.enchants,gear.random,gear.sets=nil,nil,nil,nil

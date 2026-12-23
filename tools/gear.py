@@ -89,25 +89,108 @@ def lua(x):
 # Honor gear of the newest vendors has no other mark of its side than the rank in its name.
 RANKS={1:('Grand Marshal','Field Marshal','Marshal','Lieutenant Commander','Knight-Champion','Knight-Captain','Knight-Lieutenant','Sergeant Major','Master Sergeant','Highlander','Sentinel'),
     2:('High Warlord','Warlord','General','Champion','Centurion','Legionnaire','Blood Guard','First Sergeant','Senior Sergeant','Outrider','Defiler','Scout')}
+# Rare creatures of the Alliance in the lands of the Horde: friends of the one, prey of the other alone. The reference names them
+# without their side (Warcraft Wiki): the four Alliance Outrunners of the Barrens, Captain Gerogg Hammertoe, Sentinel
+# Amarassan and Tamra Stormpike.
+PREY={5797:2,5798:2,5799:2,5800:2,5851:2,5916:2,14275:2}
 def side(i):
     """1 for the Alliance, 2 for the Horde, None when both sides can get it. A piece that binds when picked up belongs to the
-    side of every vendor and quest that gives it. The sets of the Paladin and of the Shaman are left alone: their quests date
+    side of every vendor and quest that gives it, and of who can strike the creature that carries it. The sets of the Paladin and of the Shaman are left alone: their quests date
     from when each class belonged to one side, and both have the two today."""
     if i.get('factionRestriction') or i.get('bindType')!=1:return i.get('factionRestriction')
     if i.get('classAllowlist') and set(i['classAllowlist'])<={2,7}:return None
     seen=set()
     for source in i.get('sources',[]):
         for kind,a in source.items():
-            if kind!='pvp':seen.add(a.get('faction') or 0)
+            if kind!='pvp':seen.add(a.get('faction') or PREY.get(a.get('npcId')) or 0)
     if seen:return seen.pop() if len(seen)==1 and seen<={1,2} else None
     if not i.get('sources'):return None
     name=i['name'].removeprefix('Premier ')
     for number,ranks in RANKS.items():
         if any(name.startswith(rank+"'s ") for rank in ranks):return number
+def spells():
+    """{spell: its text} of the generated table of the reference."""
+    text=(src/'sim/core/spelldata/spells_auto_gen.go').read_text(encoding='utf8')
+    return {int(q.split(',',1)[0]):q for q in text.split('\n\t{ID: ')[1:]}
+SPELLS=spells()
+def harm(id,blow,deep=0):
+    """What one cast of a spell deals by itself: its damage, its bleeding, and one blow for each it gives. The armor it lowers,
+    the stun or the strength it lends are not read."""
+    body=SPELLS.get(id,'')
+    def number(line,key):
+        m=re.search(r'\b'+key+r': (-?[\d.]+)',line)
+        return float(m[1]) if m else 0
+    out,lasts=0,number(body.split('Effects:')[0],'DurationMs')
+    for line in body.splitlines():
+        if 'SpellID: ' not in line:continue
+        kind=re.search(r'\bType: dbcenums\.(\w+)',line)[1]
+        aura=re.search(r'\bAura: dbcenums\.(\w+)',line)
+        aura,points,every=aura and aura[1],number(line,'BasePoints'),number(line,'PeriodMs')
+        if kind in ('E_SCHOOL_DAMAGE','E_HEALTH_LEECH'):out+=points
+        elif kind.startswith('E_WEAPON_DAMAGE'):out+=points+blow
+        elif kind=='E_ADD_EXTRA_ATTACKS':out+=points*blow
+        elif aura in ('A_PERIODIC_DAMAGE','A_PERIODIC_LEECH') and every:out+=points*lasts/every
+        elif deep<2 and (kind=='E_TRIGGER_SPELL' or aura=='A_PERIODIC_TRIGGER_SPELL' and every):
+            out+=harm(int(number(line,'TriggerID')),blow,deep+1)*(lasts/every if every else 1)
+    return out
+def proc(i,a):
+    """The damage a second that the effect of a weapon, of a bow or of a wand adds, when the reference says what it deals, and
+    whether its rate is missing there: once a minute then, one of the two usual rates, and the smaller. Below level 60 it tips
+    the order of a list (Path.lua), and the page tells the ones whose rate is known (Facts.lua), beside the numbers, never in
+    them."""
+    low,high,speed=a.get('weaponDamageMin'),a.get('weaponDamageMax'),i.get('weaponSpeed')
+    # A bow, a crossbow, a gun or a wand.
+    shoots=i['type']==14 and i.get('rangedWeaponType') in [RANGED[k] for k in ('Bow','Crossbow','Gun','Wand')]
+    if i['type']!=13 and not shoots or not low or not speed:return None,None
+    total,unrated=0,None
+    for e in i.get('itemEffects',[]):
+        if 'proc' not in e:continue
+        p=e['proc']
+        rate=p['ppm']/60 if p.get('ppm') else p['procChance']/speed if p.get('procChance') else 1/60
+        deals=harm(e['buffId'],(low+high)/2)
+        total+=rate*deals
+        if deals and not p.get('ppm') and not p.get('procChance'):unrated=True
+    return round(total,1) or None,round(total,1) and unrated or None
+# What an aura of a set bonus adds to the statistics, word by word. A resistance is a number that no piece is compared by.
+# Anything else is an effect: the page says that it is not counted.
+ATTRIBUTES={0:['str'],1:['agi'],2:['sta'],3:['int'],4:['spi'],-1:['str','agi','sta','int','spi']}
+SCHOOLS={1:['phys'],2:['holy'],4:['fire'],8:['nature'],16:['frost'],32:['shadow'],64:['arcane'],126:['sp']}
+GRANTS=dict(A_MOD_ATTACK_POWER=['ap'],A_MOD_HEALING_DONE=['heal'],A_MOD_HIT_CHANCE=['hit'],A_MOD_SPELL_HIT_CHANCE=['sh'],A_MOD_CRIT_PCT=['crit','sc'],A_MOD_WEAPON_CRIT_PERCENT=['crit'],
+    A_MOD_SPELL_CRIT_CHANCE=['sc'],A_MOD_POWER_REGEN=['mp5'],A_MOD_ARMOR_NO_MODS=['armorValue'],A_MOD_HEALTH_REGEN_IN_COMBAT=['hp5'],A_MOD_MELEE_RANGED_HASTE_2=['speed'],
+    A_MOD_CASTING_SPEED_NOT_STACK=['cast'],A_MOD_EXPERTISE=['exp'],A_MOD_BLOCK_PERCENT=['blockp'])
+def bonus(spell):
+    """({word: amount}, whether it does something else) of the spell of a set bonus."""
+    out,more={},False
+    lines=[l for l in SPELLS[spell].splitlines() if 'SpellID: ' in l]
+    assert lines,spell
+    def number(line,key):
+        m=re.search(r'\b'+key+r': (-?[\d.]+)',line)
+        return float(m[1]) if m else 0
+    attack=[number(l,'BasePoints') for l in lines if 'dbcenums.A_MOD_ATTACK_POWER,' in l]
+    for line in lines:
+        aura=re.search(r'\bAura: dbcenums\.(\w+)',line);aura=aura and aura[1];amount,misc=number(line,'BasePoints'),int(number(line,'Misc'))
+        if aura=='A_MOD_RANGED_ATTACK_POWER' and attack==[amount]:continue
+        words=GRANTS.get(aura) or aura=='A_MOD_STAT' and ATTRIBUTES[misc] or aura=='A_MOD_DAMAGE_DONE' and SCHOOLS.get(misc) or aura=='A_MOD_RANGED_ATTACK_POWER' and ['rap'] \
+            or aura=='A_MOD_RESISTANCE' and misc==1 and ['armorValue'] or aura=='A_MOD_SKILL' and misc==95 and ['def']
+        if words:
+            for w in words:out[w]=out.get(w,0)+amount
+        elif aura!='A_MOD_RESISTANCE':more=True
+    return out,more
+def outfit(steps):
+    """{number of pieces: statistics} and the numbers of pieces that give something else, for the bonuses of a set."""
+    given,open_={},set()
+    for n,spell in steps:
+        stats,more=bonus(spell)
+        if more:open_.add(n)
+        for w,v in stats.items():given.setdefault(n,{})[w]=given.get(n,{}).get(w,0)+v
+    return given,sorted(open_)
+# Effects that change nothing to a fight: stealth, and cooking faster with the rod of Cookie, the best wand of level 17.
+IDLE=('Stealth',"Cookie's Stirring Rod")
 def row(i,early):
     a=i['scalingOptions']['0']
     effects=i.get('itemEffects',[])
     kinds={}
+    worth,unrated=proc(i,a)
     for v in a.get('mobTypeStats',[]):
         for m in v['mobTypes']:
             assert m not in kinds,(i['id'],'two bonuses against one kind of creature')
@@ -115,9 +198,9 @@ def row(i,early):
     out=dict(name=i['name'],kind=i['type'],ilvl=a.get('ilvl'),q=i['quality'],phase=i['phase'],icon=i.get('icon'),
         stats=numbers(a.get('stats',{}),i.get('pseudoStats',{})),
         wt=WEAPONS.get(i.get('weaponType')),hand=i.get('handType'),ranged=i.get('rangedWeaponType'),speed=i.get('weaponSpeed'),
-        low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),reduced=a.get('reducedCasterWeaponDamage'),
+        low=a.get('weaponDamageMin'),high=a.get('weaponDamageMax'),proc=worth,unrated=unrated,reduced=a.get('reducedCasterWeaponDamage'),
         unique=i.get('unique'),limit=i.get('limitCategory'),quantity=i.get('limitQuantity'),faction=side(i))
-    stated=not any('Stealth' not in v.get('buffName','') for v in effects)
+    stated=not any(not any(word in v.get('buffName','') for word in IDLE) for v in effects)
     known=bool(effects or a.get('weaponSkills') or a.get('mobTypeStats') or a.get('areaStats'))
     if early:return out|dict(leveling=True,effects=known)
     return out|dict(set=i.get('setId'),skills={x['skill']:x['value'] for x in a.get('weaponSkills',[])} or None,mobs=kinds or None,areas=areas.stats(a),
@@ -150,9 +233,29 @@ def creatures():
          re.findall(r'^\t(\d+):\s*\{Health: ([\d.]+), Armor: ([\d.]+),',source,re.M)}
     assert sorted(out)==list(range(1,64)) and out[63][1]==3731,sorted(out)[-3:]
     return out
+def coats():
+    """What goes on a weapon for a while, beside its enchant: the stones of a smith, the oils of an enchanter and what a Warlock
+    makes out of a soul shard, with the level that each one asks for and the weapons that take it. Left out: the poisons, that
+    a trainer teaches; the scrolls of a Mage, that join the oil too (WeaponImbue, sim/core/database.go), because no source
+    says how he gets them; Shadow Oil and Frost Oil, that strike at their own hour and whose worth nobody gives below level 60."""
+    icons={q['id']:q.get('icon') for q in db['itemIcons']}
+    rows=[]
+    for i in db['consumables']:
+        put,who=i.get('temporaryEnchant'),i.get('classAllowlist')
+        if not put or who and who!=[CLASSES['WARLOCK']]:continue
+        u=put.get('unitStats') or {}
+        stats=numbers(u.get('stats',[]),u.get('pseudoStats',[]))
+        # Its two hundredths of critical strikes are a spell of the reference (consumables_imbues_auto_gen.go, 22755).
+        if i['id']==18262:stats={'crit':2}
+        if stats or put.get('weaponDamage'):
+            rows.append(dict(id=i['id'],level=i['lvl'],name=i['name'],icon=icons.get(i['id']),kind=6,mask=i.get('weaponSubclassMask'),flat=put.get('weaponDamage'),stats=stats,
+                by='own' if who else 'smith' if 'stone' in i['name'].lower() else 'enchanter'))
+    assert len(rows)==23 and all(r['level']<=60 and r['icon'] for r in rows),len(rows)
+    return sorted(rows,key=lambda r:(r['level'],r['id']))
 # The former generator took the number of a random suffix for an item and left this ring out for the three classes it
-# wrote. Their catalogue stays the one they had (docs/CLASSES.md); the six others have it.
-FORGOTTEN={12947:('ROGUE','HUNTER','PALADIN')}
+# wrote. Their catalogue stays the one they had (docs/CLASSES.md); the six others have it. The knife is the reward of a
+# quest of the Rogues, bound to who receives it: nobody else will ever hold it.
+FORGOTTEN={12947:('ROGUE','HUNTER','PALADIN'),20086:tuple(t for t in CLASSES if t!='ROGUE')}
 def build():
     rev=pinned()
     leftover=json.loads((src/'assets/database/leftover_db.json').read_text(encoding='utf8'))['items']
@@ -192,13 +295,15 @@ def build():
     lines+=['},','-- Random suffixes: amounts for ten thousand points of the piece, then what does not depend on it.','random={']
     for e in db['randomSuffixes']:
         lines.append('[%d]='%e['id']+lua(dict(name=e['name'],stats=numbers(e['unitStats']['stats']),extra=numbers([],e['unitStats'].get('pseudoStats',[])),caster=e.get('reducedCasterDps')))+',')
-    # The number of pieces at which a set gives something, from its tooltip in the reference.
+    # The number of pieces at which a set gives something, from its tooltip in the reference; the statistics that it gives
+    # there, from the spells of its bonuses; and where it does something else.
     bonuses=json.loads((src/'assets/database/tooltips.json').read_text(encoding='utf8'))['sets']
     names={i['setId']:i['setName'] for i in db['items'] if i.get('setId')}
-    lines+=['},','-- Sets: their name, then the numbers of pieces that give something.','sets={']
-    lines+=['[%d]={%s,%s},'%(k,lua(v),lua(sorted({n for n,_ in bonuses[str(k)]['b']}))) for k,v in sorted(names.items())]
+    lines+=['},','-- Sets: their name, the numbers of pieces that give something, the statistics given there, where an effect comes.','sets={']
+    lines+=['[%d]={%s,%s,%s,%s},'%(k,lua(v),lua(sorted({n for n,_ in bonuses[str(k)]['b']})),*map(lua,outfit(bonuses[str(k)]['b']))) for k,v in sorted(names.items())]
     lines+=['}}','-- Health and armor of a creature of each level (CreatureStatsByLevel).','DeltaSimCreatures={']
     lines+=['[%d]={health=%d,armor=%d},'%(k,*v) for k,v in sorted(creatures().items())]+['}']
+    lines+=['-- What goes on a weapon for a while, from the level it asks for: Tips.lua.','DeltaSimCoats={']+[lua(r)+',' for r in coats()]+['}']
     write(root/'DeltaSim/Gear.lua','\n'.join(lines)+'\n',crlf=False)
     print('Gear.lua',sum(map(len,parts.values())),'pieces in',len(parts),'texts,',len(places),'sources,',len(suffixes),'lists of suffixes')
     for t in CLASSES:print('  %-8s %d pieces, %d more below level 60'%(t,count[t,False],count[t,True]))

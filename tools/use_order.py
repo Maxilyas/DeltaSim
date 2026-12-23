@@ -104,7 +104,8 @@ local out={}
 local uses=DeltaSimCasters and DeltaSimCasters.uses or nil
 for id,i in pairs(uses or DeltaSimItems.items) do
  local c,use=DeltaSimCatalog.items[id],uses and i or i.onUse
- if c and use and use.category==1141 and id~=13966 then out[#out+1]=string.format("[%d,%q]",id,c.name or c.n) end
+ -- What is thrown from eight yards at least only serves a Hunter.
+ if c and use and use.category==1141 and id~=13966 and (not use.minRange or token=="HUNTER") then out[#out+1]=string.format("[%d,%q]",id,c.name or c.n) end
 end
 table.sort(out);return "["..table.concat(out,",").."]"'''))
     # The builds of the reference, in their pre-raid equipment. A role that the engine leaves out has no fight.

@@ -1,5 +1,6 @@
 -- What the character can do now with what it already has: the poisons in another order, the two weapons in the other
--- hands, the pieces that wait for an enchant, a talent point to place. The first two fight, like a piece of the bags:
+-- hands, the pieces that wait for an enchant, a talent point to place, and below level 60 what to put on a bare weapon.
+-- The first two fight, like a piece of the bags:
 -- the worn equipment against the same one with this change. Worth.lua plays these fights last, when the total, the bags
 -- and the goals are known. A gain is told once it is beyond its margin, never before.
 local S,M,L=DeltaSim,DeltaSimProfiles,DeltaSim.loot
@@ -106,6 +107,125 @@ local function answer(one,q)
  return {delta=v.delta,margin=v.margin,samples=v.n,base=v.base,unit="DPS",method="fight",status="gain",direction="gain",
   percent=v.base and v.base>0 and v.delta/v.base*100 or nil,causes=v.causes,reasons={},warnings={}}
 end
+-- ---- what goes on a weapon for a while. Below level 60 an oil is often worth more than a new piece, and nothing else says
+-- it. Weighed like a piece (Path.lua): the best of those that this level can use, on this weapon, for this role. Nothing
+-- is told to a Hunter who shoots, whose arrows take none. One who strikes with Survival reads the stone alone: its damage
+-- comes with every blow.
+-- The Firestone or the Spellstone of a Warlock and the poisons of a Rogue have a place of their own beside the oil or the
+-- stone (WeaponImbue and TempEnchant, sim/core/database.go): own asks for these, and each of the two is an answer. So has the
+-- spell that a Shaman puts on his weapon (sim/shaman/weapon_imbues.go): a stone or an oil joins it.
+local coats=DeltaSimCoats or {}
+DeltaSimCoats=nil
+local without={HUNTER=1}
+local function best(slot,level,own)
+ local id,role,strikes=S.live.gear[slot],S.roles.now,S.path.strikes()
+ if not light(id) or level>=(without[S.class.key] or 61) and not strikes then return end
+ local i,W=db.items[id],S.path
+ local w,one=W.weights()
+ local top,most
+ for _,c in ipairs(coats) do
+  if c.level<=level and (c.by=="own")==(own or false) and (c.flat or not strikes) and M.stoneFits(i,c) then
+   local v=0
+   -- What it gives to the spells is given once: the other hand of who strikes takes a stone.
+   if slot==16 then for word,n in pairs(c.stats) do if not role or role.count[word] then v=v+(w[word] or 0)*n end end end
+   if c.flat and (not role or S.roles.blow(role,slot)) then v=v+(w[slot==17 and "oh" or "mh"] or 0)*c.flat/S.roles.pace(i) end
+   if v>0 and (not top or v>=most) then top,most=c,v end
+  end
+ end
+ -- Less than a fiftieth of what the weapon is worth is not worth the trip.
+ return top and most/one>=math.max(1,.02*W.measure(id,S.live.suffix[slot],slot)) and top or nil
+end
+-- In full words, then in the short ones of a cell.
+local function gains(c)
+ local role,out,short=S.roles.now,{},{}
+ if c.flat then out[1]=S.text("coat.flat",c.flat);short[1]=out[1] end
+ for _,word in ipairs({"heal","sp","shadow","fire","crit","sc","cast","mp5"}) do
+  local n=c.stats[word]
+  -- An oil gives as much to every spell: who heals reads his word, the others theirs.
+  if n and (not role or role.count[word]) and not (word=="sp" and out[1]) then
+   local fact={key=word,delta=n}
+   out[#out+1],short[#short+1]=S.facts.text(fact),S.facts.cell(fact).text
+  end
+ end
+ return table.concat(out,", "),table.concat(short,", ")
+end
+-- ---- the poisons of a Rogue, from the day of his trainer's quest. From level 30 the deadly one goes in the main hand, that
+-- strikes most often, and the instant one in the other: first of the four pairs in the fights of level 60 that last as long as
+-- a monster does (docs/VOLEUR-CHASSEUR-PALADIN.md).
+local vials,QUEST={IP="InstantPoison",DP="DeadlyPoison"},20
+-- The last rank that a level can use, the level it opens at and the damage it does.
+function K.vial(kind,level)
+ local r,n=DeltaSimData.ranks[vials[kind]],0
+ while r and (r.lvl[n+1] or 99)<=level do n=n+1 end
+ if n>0 then return {kind=kind,rank=n,level=r.lvl[n],hurt=r.e[1][n]} end
+end
+-- What each one does, at the ranks of this level.
+function K.vials(level)
+ local ip,dp=K.vial("IP",level),K.vial("DP",level)
+ return S.text(dp and "poison.lowBoth" or "poison.low",ip.hurt,dp and dp.hurt)
+end
+local function vial(p,both,hand)
+ local one=S.describe.poison(p)
+ local info=db.consumes[one.id]
+ return {id=one.id,name=one.name,icon=info and info.icon,gain=S.text("coat."..p.kind,p.hurt),by="rogue",level=p.level,both=both,hand=hand,poison=true}
+end
+-- reached: the level of the card, that tells the rank that opened last. The first one comes with the quest, that has its own
+-- line (Companion.lua). main, other: what each blade carries already.
+local function brew(level,reached,main,other)
+ if level<QUEST then return end
+ local m,o=light(S.live.gear[16]),light(S.live.gear[17])
+ local ip,dp=K.vial("IP",level),K.vial("DP",level)
+ if reached then
+  local new=dp and dp.level>ip.level and dp or ip
+  return (m or o) and new.level>QUEST and vial(new) or nil
+ end
+ m,o=m and not main,o and not other
+ if m and o and dp then
+  local c=vial(dp)
+  c.name,c.gain,c.pair=S.text("coat.poisons"),S.text("tips.hands"),{dp,ip}
+  return c
+ end
+ if not m and not o then return end
+ -- One blade alone waits for its own. In the left hand the deadly one serves when the right hand has the instant one.
+ local right=(S.live.poisons or {}).mh
+ return vial(dp and (m or right and right.kind=="IP") and dp or ip,m and o,m and 16 or 17)
+end
+-- {id, name, icon, gain, short, by, level, both}: what to put on the weapon, nil when it carries something already: the client may
+-- name one thing out of two. level: the one that the character reaches, whatever is on its weapon today. own: what a Warlock
+-- or a Rogue makes himself. At level 60 the classes that fight have a room for it.
+function K.coat(level,own)
+ if not S.live or not S.class or S.live.level>=60 and S.engine then return end
+ local rogue=S.class.key=="ROGUE"
+ if own and not rogue and S.class.key~="WARLOCK" then return end
+ local main,other
+ if not level then main,other=DeltaSimCharacter.TemporaryEnchants() end
+ if own and rogue then return brew(level or S.live.level,level,main,other) end
+ level=level or S.live.level
+ local c=not main and best(16,level,own) or nil
+ local d=not other and best(17,level,own) or nil
+ local one=c or d
+ if not one then return end
+ S.names.ask(one.id)
+ local gain,short=gains(one)
+ return {id=one.id,name=S.names.item(one.id) or one.name,icon=one.icon,gain=gain,short=short,by=one.by,level=one.level,both=c and d and c.id==d.id or nil,hand=not c and 17 or 16}
+end
+function K.refused(id) return S.state and S.state.refused and S.state.refused["coat/"..id] or false end
+function K.refuse(id) if S.state then S.state.refused=S.state.refused or {};S.state.refused["coat/"..id]=true end end
+local function coat(own)
+ local c=K.coat(nil,own)
+ if not c or K.refused(c.id) then return end
+ local T=S.text
+ local price=not own and S.insights.price(c.id,true)
+ local note=T(c.both and "coat.both" or c.hand==17 and "coat.other" or "coat.one").." "..T("coat.why").." "..T("coat."..c.by)..(price and " "..T("coat.price",S.insights.gold(price)) or "")
+ local e={free=true,key=own and "tip/own" or "tip/coat",rows={},name=c.name,caption=c.gain,brief=c.short,note=note,enchant={icon=c.icon,product=c.id},
+  go=function() K.refuse(c.id);S.essential.tip=nil end,label=T(c.poison and "coat.hush" or "coat.refuse"),quiet=true}
+ if c.poison then
+  local lacks=c.both and "coat.dry" or c.hand==17 and "coat.dryLeft" or "coat.dryRight"
+  e.note=(c.pair and "" or T(lacks).." ")..K.vials(S.live.level).." "..T("coat.rogue").." "..T("coat.beside")
+  if c.pair then e.now,e.after={{},{}},{S.describe.poison(c.pair[1]),S.describe.poison(c.pair[2])} end
+ end
+ return e
+end
 local naked
 local function bare(b)
  if naked and naked.version==S.version and naked.live==b then return naked end
@@ -119,7 +239,13 @@ local function bare(b)
 end
 function K.rows()
  local out={}
- if not S.live or not S.sheet or S.live.level~=60 or S.stale then return out end
+ if not S.live or not S.sheet or S.stale then return out end
+ if S.live.level<60 then
+  -- A Rogue thinks of his poisons first, the others of what a craftsman sells.
+  local first=S.class.key=="ROGUE"
+  out[1]=coat(first);out[#out+1]=coat(not first)
+  return out
+ end
  local T=S.text
  local one=S.worth.record and S.worth.record()
  local best=one and one.tips and leaders(one) or {}
@@ -160,5 +286,6 @@ function K.rows()
     R.pick(slots[1],"enchant");R.whole=S.engine and not S.ep and #slots>1 or nil
    end}
  end
+ if not S.engine then out[#out+1]=coat();out[#out+1]=coat(true) end
  return out
 end

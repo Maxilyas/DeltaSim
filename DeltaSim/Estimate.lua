@@ -19,7 +19,7 @@ local capped={hit=true,rangedHit=true,expertise=true}
 local rates={hasteMult=true,rangedSpeed=true,castSpeed=true}
 local schools={arcane=60,fire=60,frost=60,holy=60,nature=60,shadow=60}
 -- Raw statistics that an engine reads beside the profile.
-local beside={rogue={sp=60},mana={phys=10,bow=10,holyHit=3}}
+local beside={rogue={sp=60},mana={phys=10,holyHit=3}}
 -- Already inside the others, or not read by a fight.
 local silent={strength=true,agility=true,agiCrit=true,maxHealth=true,stamina=true,score=true,level=true,primaryMult=true,key=true,cast=true}
 -- Compared piece by piece below, or only words.

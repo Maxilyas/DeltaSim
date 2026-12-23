@@ -183,6 +183,12 @@ local function way(ui,j,tr,x,y,w,h,have,goal,order)
  for _,v in ipairs(tr.talents) do n=n+(all>0 and math.min(have[v.key] or 0,goal[v.key] or 0) or have[v.key] or 0) end
  F.text(ui,x+w-80,y+4,70,24,all>0 and T("road.count",n,all) or T(S.many(n) and "talent.points" or "talent.point",n),F.dim,13,"RIGHT")
  local at=branches(ui,tr,next(goal) and goal or have,x,y,47)
+ -- The word under a point that leads elsewhere leaves its corner to the sign of the talent just below.
+ local function crowded(v)
+  for _,q in ipairs(tr.talents) do
+   if q.col==v.col and q.row==v.row+1 then return order[q.key]~=nil or (have[q.key] or 0)>0 and have[q.key]==goal[q.key] end
+  end
+ end
  for _,v in ipairs(tr.talents) do
   local p=at[v.key]
   local own,aim,turn=have[v.key] or 0,goal[v.key] or 0,order[v.key]
@@ -198,7 +204,7 @@ local function way(ui,j,tr,x,y,w,h,have,goal,order)
   if turn or right then
    F.stretch(ui,"skin6","disc",p[1]-8,p[2]-8,18,18,right and "4FD35C" or "FFD21A")
    F.text(ui,p[1]-8,p[2]-8,18,18,right and CHECK or turn,"1C1916",12,"CENTER").shadow=false
-  elseif lost then F.text(ui,p[1]-10,p[2]+ICON-1,ICON+20,13,T("road.away"),F.tone.same,10,"CENTER") end
+  elseif lost then F.text(ui,p[1]-10,p[2]+ICON-1,ICON+20,13,T("road.away"),F.tone.same,10,crowded(v) and "RIGHT" or "CENTER") end
   local name,need=label(v),DeltaSimPrereqs[v.key]
   local tip=name.."   "..own.."/"..v.max
   if turn==1 then tip=tip.."\n"..T("road.isNext") end
@@ -253,7 +259,9 @@ local function destinations(ui,X,Y,w,h,road)
   F.text(ui,x+14,y+2,wide-300,22,F.fit(b.name,15,wide-300),F.ink,15)
   local main,most=1,0
   for j=1,#trees do if M.points(b.talents,j)>most then main,most=j,M.points(b.talents,j) end end
-  local weapon=b.talents.Mutilate and T("road.daggers") or b.options and b.options.backstab and T("road.dagger")
+  -- What each way asks for. The pieces offered to a Hunter follow the one that he chose (Path.lua).
+  local style=b.options and b.options.style
+  local weapon=b.talents.Mutilate and T("road.daggers") or b.options and b.options.backstab and T("road.dagger") or (style=="sv_melee" or style=="sv_weave") and T("road.strikes")
   F.text(ui,x+14,y+23,wide-300,18,H.split(b.talents).."   ·   "..T("road.main",title(main))..(weapon and "   ·   "..weapon or ""),F.dim,12)
   F.text(ui,x+wide-290,y,276,W.LINE-4,b.on and T("road.chosen") or text,b.on and F.gold or b.common==spent and F.tone.up or F.dim,13,"RIGHT")
   ui.hit(x,y,wide,W.LINE-3,function() H.choose(b);R.view="trees";S.message=T("road.taken",b.name) end,b.name.."\n"..T("road.pick").."\n"..b.code)

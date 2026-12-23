@@ -68,7 +68,9 @@ end
 local barov=case(14022,13)
 assert(barov.partial[13] and not source(barov,14022))
 barov=case(14022,13,hunter and 15 or 10,{summon14022=1200})
-assert(barov.partial[13] and source(barov,14022).dmg==600)
+-- Twenty seconds of damage, cut by the end: the Hunter calls them after five seconds, the Paladin once he has walked there.
+local called=source(barov,14022).dmg
+assert(barov.partial[13] and (hunter and called==600 or not hunter and called>360 and called<410),called)
 local fists=case(10760,10)
 assert(not source(fists,10760))
 fists.target.family=7
@@ -79,6 +81,22 @@ eye.target.family=14
 assert(math.abs(source(eye,273840).dmg-4*ordinary.dmg)<1e-8 and ordinary.dmg>0)
 assert(source(case(274760,13),274760).dmg>0)
 assert(E.Prepare(case(13503,13)).manaPotion==.2)
+-- A damage over time that no blow opens lands by itself: it used to count for nothing.
+for _,id in ipairs({12621,13361}) do
+ if M.fits(db.items[id],16) then
+  local log=E.Run(case(id,16,120),20,774).abilities[I.items[id].procs[1].label or I.items[id].name]
+  assert(log and log.ticks>0 and log.dmg>0 and log.miss>0,id)
+ end
+end
+-- A slow is on the target. The character keeps his own speed.
+for _,e in ipairs(E.Prepare(case(12797,16)).effects) do assert(e~="Chilled") end
+-- Jom Gabbar: ten stacks of 65 one after the other, all gone twenty seconds after the first.
+do
+ local with,without=case(23570,13,hunter and 40 or 30),case(23570,13,hunter and 40 or 30)
+ without.equipment[13]=nil
+ local a,b=E.Run(with,40,774).dps,E.Run(without,40,774).dps
+ assert(a>b*1.03,a.." "..b)
+end
 if hunter then assert(source(case(2824,18),2824).dmg>0) end
 local seen=0
 for id,v in pairs(I.items) do

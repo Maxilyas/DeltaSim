@@ -71,8 +71,31 @@ E.mech = {
 	dualWieldMissPenalty = 0.19, -- spell_outcome.go: white swings only
 	auraCritSuppression = 0.018, -- target.go: against targets 3 or more levels above
 	missRefund = 0.8,           -- attributes.go: a miss or dodge refunds 80% where the spell is flagged
-	-- Spell (poison) miss by level difference (target.go spellMissChance).
+	-- Spell miss by level difference (target.go spellMissChance). Poisons and the spells of items take it whatever
+	-- the skill of the weapon that throws them.
 	spellMissByLevelDiff = { [0] = 0.04, [1] = 0.05, [2] = 0.06, [3] = 0.17 },
+}
+-- What sets some item effects apart, by spell. The Rogue and the Warrior read it (Abilities.lua, WarriorCombat.lua).
+E.wounds = {
+	-- Times deeper when the target has less than a quarter of its health (items_weapons.go, fatalWound).
+	fatal = { [10373] = 1.5, [18206] = 1.5, [18107] = 2, [16549] = 1.5, [1300185] = 1.75, [1305394] = 1.75 },
+	-- Thrown at the target: never dodged, and no strike of the weapon (spell data, ranged defense).
+	thrown = { [1295736] = true, [1293183] = true },
+	-- Debuffs that a weapon deals as a strike without damage: it can miss, and it is heard like a wound
+	-- (spell_data_debuff_proc.go, debuffStrikes). The others are put on the target at once.
+	strikes = { [17315] = true, [15280] = true, [10370] = true },
+	-- The share of the armor that a bleed still meets, the others ignore it (attributes.go).
+	meets = { [17407] = 1, [1306816] = 1, [1309967] = 1, [16406] = .1, [1299739] = .1 },
+	-- Ticks that never crit. The spell data flags all the others Periodic Can Crit.
+	steady = { [16413] = true, [1306816] = true, [1309967] = true, [16603] = true, [1294645] = true },
+}
+-- Oils, by consumable (consumables_imbues_auto_gen.go): an enchant of the weapon for a while. Their damage grows with
+-- each level above the one that first allows them, 17 and 12 at level 60, and with spell power.
+local OILS = {
+	[3824] = { spell = 350026, label = "Shadow Oil", hears = "weapon", kind = "damage", school = "Shadow", magic = true, canCrit = true,
+		chance = .15, icd = 10, min = 63.3, max = 71.3, power = .56 },
+	[3829] = { spell = 350025, label = "Frost Oil", hears = "weapon", kind = "damage", school = "Frost", magic = true, canCrit = true,
+		chance = .10, min = 39.4, max = 43.4, power = .269 },
 }
 
 local D -- DeltaSimData, bound in E.Prepare
@@ -112,9 +135,6 @@ local function attackTableHand(levelDiff, skillBonus)
 	h.glanceMin = clamp(1.3 - 0.05 * skillDiff, 0.01, 0.91)
 	h.glanceMax = clamp(1.2 - 0.03 * skillDiff, 0.2, 0.99)
 	if baseSkillDiff > 0 then h.critSupp = baseSkillDiff * 0.002 else h.critSupp = baseSkillDiff * 0.0004 end
-	local skillLevelDiff = levelDiff - skillBonus / 5
-	skillLevelDiff = skillLevelDiff >= 0 and floor(skillLevelDiff) or math.ceil(skillLevelDiff)
-	h.spellMiss = E.mech.spellMissByLevelDiff[clamp(skillLevelDiff, 0, 3)]
 	return h
 end
 
@@ -150,7 +170,9 @@ local function resolveItems(p, c)
 
 	local function addProc(def, hand, source)
 		if def.onlyFamily and (not p.target or def.onlyFamily~=p.target.family) then return end
-		if def.harmfulCast or def.hears=="rangedAuto" or def.kind=="mana" then return end
+		-- What waits for a harmful spell never starts here: a poison is a proc of the weapon, and only its ticks are heard
+		-- by an aura that cannot proc from procs (aura_helpers.go, canProcFrom).
+		if def.harmfulCast or def.hears=="spell" or def.hears=="rangedAuto" or def.kind=="mana" then return end
 		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target
 		if def.mob and (not p.target or p.target.mob~=def.mob) then return end
 		local ppm=def.ppm
@@ -165,7 +187,9 @@ local function resolveItems(p, c)
 			if not hand or (hand == "oh" and not c.dw) then return end
 			pr.mhWhite, pr.mhSpecial = hand == "mh", hand == "mh"
 			pr.ohWhite, pr.ohSpecial = hand == "oh", hand == "oh"
-			pr.hand = hand
+			-- pr.hand: a "chance on hit" of the weapon, its enchant, its oil. What an aura of the weapon does is none of
+			-- these (aura_helpers.go, IsWeaponProc): it only hears the blows that deal damage.
+			if not def.aura then pr.hand = hand end
 		else
 			local h = def.hears or {}
 			pr.mhWhite, pr.mhSpecial = h.mhWhite, h.mhSpecial
@@ -177,11 +201,6 @@ local function resolveItems(p, c)
 			pr.ohChance = c.dw and ppm * c.oh.speed / 60 or 0
 		else
 			pr.mhChance, pr.ohChance = def.chance or 0, def.chance or 0
-		end
-		if def.hears=="spell" or def.hears=="both" then
-			pr.spellChance=ppm and ppm*1.5/60 or def.chance
-			c.spellProcs=c.spellProcs or {}
-			c.spellProcs[#c.spellProcs+1]=pr
 		end
 		pr.icd = def.icd or 0
 		pr.whiteMiss = def.outcome == "whiteMiss"
@@ -207,7 +226,8 @@ local function resolveItems(p, c)
 		local it = DeltaSimProfiles.itemEffect(id, p.target)
 		if it then
 			for _, def in ipairs(it.procs or {}) do addProc(def, HAND_OF_SLOT[slot], it.name) end
-			if it.onUse and not usedOnUse[id] and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
+			-- What is thrown from eight yards at least never is in melee.
+			if it.onUse and not usedOnUse[id] and not it.onUse.minRange and (not it.onUse.observed or p.rates and p.rates["summon"..id]) then
 				usedOnUse[id] = true
 				c.onUse[#c.onUse + 1] = { id = id, def = it.onUse, label = it.name }
 				c.effects[#c.effects + 1] = it.name .. ": " .. (it.onUse.label or "") .. " (on use)"
@@ -220,6 +240,18 @@ local function resolveItems(p, c)
 		local e = I.enchants[eid]
 		if e and (eid~=912 or (p.target and p.target.mob==2)) then
 			for _, def in ipairs(e.procs) do addProc(def, hand, e.name) end
+		end
+	end
+	-- An oil on both weapons is one effect: one internal cooldown.
+	for _, id in ipairs({ 3824, 3829 }) do
+		local def = OILS[id]
+		local mh = p.stones and p.stones[16] == id
+		local oh = c.dw and p.stones and p.stones[17] == id
+		if mh or oh then
+			c.procs[#c.procs + 1] = { def = def, source = def.label, label = def.label, hand = "oil", mhWhite = mh, mhSpecial = mh, ohWhite = oh,
+				ohSpecial = oh, mhChance = def.chance, ohChance = def.chance, icd = def.icd or 0, key = tostring(def.spell),
+				id = tostring(def.spell), index = #c.procs + 1 }
+			c.effects[#c.effects + 1] = def.label
 		end
 	end
 	local worn = {}
@@ -244,7 +276,8 @@ end
 
 -- Sorts the procs by the kind of hit they listen to. A listener is a proc on one hand: its chance and its stream.
 local function listeners(c)
-	local lists = { mhWhite = {}, mhSpecial = {}, mhCounted = {}, ohWhite = {}, ohSpecial = {}, shank = {}, mhMiss = {}, ohMiss = {} }
+	local lists = { mhWhite = {}, mhSpecial = {}, mhCounted = {}, ohWhite = {}, ohSpecial = {}, shank = {}, mhMiss = {}, ohMiss = {},
+		mhOwn = {}, bled = {}, bared = {}, marked = {}, ticks = {} }
 	c.hears = lists
 	for _, pr in ipairs(c.procs) do
 		local mh = { pr = pr, chance = pr.mhChance, stream = pr.id .. " mh" }
@@ -258,10 +291,23 @@ local function listeners(c)
 			hear("mhSpecial", mh, pr.mhSpecial)
 			-- Windfury Totem's strike counts as a swing too: it rolls once for either kind of listener.
 			hear("mhCounted", mh, pr.mhSpecial or pr.mhWhite)
+			-- A technique of the main hand that deals nothing as it lands is a blow for what the weapon carries, for the
+			-- few that hear all that lands (def.lands), and for those that hear a damage over time as it starts (def.dots).
+			-- bled: Garrote, Rupture. bared: Expose Armor. marked: Death Mark, which carries Suppress Weapon Procs.
+			if pr.mhSpecial then
+				local dots, lands = pr.def.dots, pr.def.lands
+				hear("mhOwn", mh, pr.hand)
+				hear("bled", mh, pr.hand or dots or lands)
+				hear("bared", mh, pr.hand or lands)
+				hear("marked", mh, dots or lands)
+			end
+			-- def.ticks: the ticks are heard too, those of a poison, a technique or a weapon's wound. The other effects of
+			-- items carry no proc mask.
+			hear("ticks", { pr = pr, chance = pr.mhChance, stream = pr.id .. " ticks" }, pr.def.ticks)
 			hear("ohWhite", oh, pr.ohWhite)
 			hear("ohSpecial", oh, pr.ohSpecial)
 			-- The Torturing Poker counts Shank from the main hand only.
-			if pr.def.torture then hear("shank", oh, pr.hand == "mh") else hear("shank", oh, pr.ohSpecial) end
+			if pr.def.torture then hear("shank", oh, pr.mhSpecial) else hear("shank", oh, pr.ohSpecial) end
 		end
 	end
 end
@@ -385,7 +431,7 @@ function E.Prepare(profile)
 	end
 	c.mhCritBonus = weaponCrit(p.mh)
 	c.ohCritBonus = c.dw and weaponCrit(p.oh) or 0
-	c.spellMissBase = c.mhTable.spellMiss
+	c.spellMissBase = m.spellMissByLevelDiff[levelDiff]
 	c.spellHit = (p.spellHit or 0) / 100
 	c.spellCrit = (p.spellCrit or 0) / 100
 
@@ -406,8 +452,6 @@ function E.Prepare(profile)
 	c.armorPen = p.armorPen or 0
 	-- The raid's Sunder Armor lands a stack every 1.5 s from the pull, 450 armor each (drivers.go).
 	c.sunder = tgt.sunder and not tgt.exposeArmor
-	-- Gift of Arthas: +8 damage taken by direct physical hits, before armor (spell_result.go).
-	c.flatPhysical = (tgt.giftOfArthas and 8 or 0) + (p.flatPhysicalDamage or 0)
 	-- Curse of the Elements: magic damage taken, Nature included, +10%.
 	c.natureTaken = tgt.curseOfElements and 1.1 or 1
 	c.magicTaken = c.natureTaken

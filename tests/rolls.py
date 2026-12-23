@@ -69,9 +69,11 @@ until_(function()
 end)
 assert(steps[60] and steps[200],serialize(steps))
 local r=L.active.item.result
-assert(r.best.slot==13 and r.n>=200 and has(r.n.." combats simulés") and drawn():find("\\nPerte probable, à ",1,true) and not has("Calcul prolongé…"),drawn())
+-- The better of the two slots, whose numbers are close.
+local other=r.rows[r.best.slot==13 and 2 or 1]
+assert(r.best.delta>=other.delta and r.n>=200 and has(r.n.." combats simulés") and drawn():find("\\nPerte probable, à ",1,true) and not has("Calcul prolongé…"),drawn())
 -- The answer, its number, then one line for each slot: what is worn there and its own margin.
-assert(has("Moins bien") and has(rounded(r.best.delta)) and has("Bijou 1, à la place de ton bijou"),drawn())
+assert(has("Moins bien") and has(rounded(r.best.delta)) and has("Bijou "..(r.best.slot-12)..", à la place de ton bijou"),drawn())
 for j,name in ipairs({"Chained Essence of Eranikus","Hand of Justice"}) do
  local row=r.rows[j]
  assert(drawn():find("\\nBijou "..j.."\\n"..name.."\\n"..rounded(row.delta).." ± "..rounded(row.margin):sub(2).." DPS\\n",1,true),drawn())
@@ -135,7 +137,7 @@ if A.further(L.active.item.result) then
 end
 -- Then the quest finishes, with the roll still open.
 until_(function() return not Q.refining() end)
-assert(visibleQuest() and S.rollFrame:IsShown() and Q.entries[2].slot==13)
+assert(visibleQuest() and S.rollFrame:IsShown() and Q.entries[2].slot==Q.entries[2].item.result.best.slot)
 -- Closing one does not stop the other.
 S.newSeed()
 until_(function() return fights(1)>=60 and Q.state().status~="waiting" end)

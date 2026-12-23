@@ -71,9 +71,10 @@ Une réponse est une table. La fenêtre, les infobulles, les petites fenêtres e
 
 - La pièce portée est la référence, avec son enchantement, son suffixe et ses bonus d’ensemble. Un enchantement inconnu est retiré des deux côtés, et la ligne le dit.
 - « Mieux » et « Moins bien » demandent que tous les écarts qui comptent aillent dans le même sens. Sinon `open` dit pourquoi : `mixed` (compromis), `type` (autre type d’arme), `aside` (rien qui compte), `guard` (seule l’armure diffère), `effect` (un effet non lu pourrait tout changer), `armor`.
+- Deux exceptions pour les armes. Celle qui frappe un cinquième plus fort que la portée, ou qui dépasse d’un quart un effet que la référence connaît, reste « Mieux » ([pourquoi](PROGRESSION.md#quelles-pièces-proposer)). Pour un tank qui porte une arme à deux mains, une arme à une main est un compromis (`hands`) dont le premier écart est « main gauche libre pour un bouclier ».
 - `armor` : le niveau où une classe apprend les mailles ou les plaques n’est pas dans les données. La réponse reste « Armure à vérifier » tant qu’une pièce aussi lourde n’est pas portée, sauf si le client confirme ([sa réponse](RAPPELS.md#la-réponse-du-client)).
 - Le niveau requis vient de la base, puis du client pour les 2 272 pièces sur 11 484 qui n’en ont pas. S’il se tait, aucune restriction n’est affirmée.
-- Un bonus contre un type de créature et un effet spécial ne sont pas chiffrés. Les munitions, les sacs, les chemises et les tabards ne sont jamais comparés.
+- Un bonus contre un type de créature et un effet spécial ne sont pas chiffrés. Les munitions, les sacs, les chemises et les tabards n’ont pas d’emplacement à comparer. Avant le niveau 60, la page Combat dit à un Chasseur s’il lui manque [un carquois ou de meilleures munitions](VOLEUR-CHASSEUR-PALADIN.md#le-chasseur-avant-le-niveau-60).
 - L’équipement de départ, les objets blancs et les verts à suffixe rejoignent le catalogue sous le niveau 60 seulement (`F.sync`). Quatre de leurs suffixes, 12688 à 12691, n’ont pas de statistiques connues.
 
 **Le combat choisi** (`S.context`, `Modes.lua`). Solo, Donjon et Raid règlent la durée, le niveau et l’armure de la cible, et rien d’autre : jamais la préparation. Les réglages du joueur sont mis de côté (`DeltaSimDB.customContext`) et reviennent avec « Autre ».

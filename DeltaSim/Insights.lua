@@ -162,17 +162,22 @@ end
 function I.where(id) return D.items[id] or I.traded(id) and sold or unknown end
 -- What a piece costs at the auction house, in gold, as Auctionator last saw it. Nil without it, without a price, or when
 -- that was more than a week ago.
-function I.price(id)
+-- sold: nobody has to ask whether it is for sale.
+function I.price(id,sold)
  local a=Auctionator and Auctionator.API and Auctionator.API.v1
- if not a or not a.GetAuctionPriceByItemID or not I.traded(id) then return end
+ if not a or not a.GetAuctionPriceByItemID or not (sold or I.traded(id)) then return end
  local age=a.GetAuctionAgeByItemID and read(a.GetAuctionAgeByItemID,"DeltaSim",id)
  if type(age)=="number" and age>7 then return end
  local price=read(a.GetAuctionPriceByItemID,"DeltaSim",id)
  return type(price)=="number" and price>0 and price/10000 or nil
 end
 function I.gold(price) return T("slot.gold",S.comma(string.format(price<10 and "%.1f" or "%.0f",math.max(.1,price)))) end
--- Who has it. The database writes the trades and one more word in French, the rest is a name of the client.
-function I.who(src) return src[1]>=9 and I.sources[src[1]] or S.texts["craft."..src[3]] or S.names.giver(src) end
+-- Who has it. The database writes the trades and one more word in French, two more in English for what any monster of a
+-- place may drop, and the rest is a name of the client.
+function I.who(src)
+ if src[3]=="Trash" or src[3]=="Multiple NPCs" then return S.text("from.several") end
+ return src[1]>=9 and I.sources[src[1]] or S.texts["craft."..src[3]] or S.names.giver(src)
+end
 function I.label(src)
  if src[1]==5 then return S.text("from.quest",S.names.quest(src[5],src[3])) end
  if src[1]==7 then return S.text("from.pvp") end

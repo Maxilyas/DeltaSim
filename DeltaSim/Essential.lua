@@ -71,9 +71,10 @@ end
 function E.preview(item,row)
  if combat() then return end
  local b=M.copy(S.sheet)
- -- With the enchant that its number counts: the one of the piece it replaces.
+ -- With the enchant that its number counts: the one of the piece it replaces. The numbers of a pair ask for both on trial.
  local err=L.swap(b,item,row.slot,(L.enchant(S.live,item,row.slot)))
  if err then S.message=err;return end
+ if row.mate and M.equip(b,17,row.mate.id) then b.suffix[17]=row.mate.suffix end
  S.replace(b)
  S.message=T("essential.previewed",item.name)
 end
@@ -165,15 +166,16 @@ local function present(row,required,reach)
   local cell=S.facts.cell(fact)
   -- Alone between two white pieces, armor decides: it is not one of the greys of a role.
   if S.roles.now and row.open=="guard" and fact.key=="armorValue" then cell.tone=fact.delta>0 and "gain" or "loss" end
-  view.cells[#view.cells+1]=cell
+  -- A full weapon skill is no news on a page, where each line counts. The tooltip still says it.
+  if fact.key~="skill" or fact.rank<fact.max then view.cells[#view.cells+1]=cell end
  end
  view.reading=V.sides(row) or V.reading(row)
  view.parted=S.path.parted(row)~=nil or nil
  if row.cause=="level_item" then view.label,view.tone=T("view.required",required),"later"
  elseif reach then view.label,view.tone=T("view.reach",reach),"later"
  else view.label,view.tone=view.reading,row.direction or row.open=="aside" and "equal" or "mixed" end
- if row.open=="armor" or row.plain or row.open=="type" and #row.warnings>1 then view.note=row.warnings[1] elseif row.open=="untrained" then view.note=row.reasons[row.cause=="level_item" and 2 or 1] end
- if #view.cells==0 then view.note=T("fact.none") end
+ if row.open=="armor" or row.plain or row.swap or row.open=="type" and #row.warnings>1 then view.note=row.warnings[1] elseif row.open=="untrained" then view.note=row.reasons[row.cause=="level_item" and 2 or 1]..(row.learn and " "..T("reason.learn") or "") end
+ if #view.cells==0 then view.note=row.tells or T("fact.none") end
 end
 local function itemLevel(item,required)
  local parts={}
@@ -346,7 +348,7 @@ local function repair(v,profile)
  v.repair={label=T(talents and "action.talents" or "action.fix"),tip=profile.error,run=lab(talents and "talents" or "pieces")}
 end
 
-local function localized(item) return S.names.item(item.id) or item.name end
+local function localized(item) return S.names.item(item.id) or item.name or db.items[item.id].name end
 
 -- ---- page 1, the list: my bags, the loot of the session, the bank
 local function equipment(v)
@@ -372,11 +374,13 @@ local function equipment(v)
   v.empty=T(source==3 and not L.bankOpen and "essential.bankClosed" or source==2 and "essential.noLoot" or "essential.noItem")
  end
  local pick=v.selected
+ -- What this role leaves can serve another one: said on the piece that is read, before it is sold.
+ if pick and pick.item then pick.also=S.roles.also(pick.item,pick.verdict) end
  local row=pick and pick.focus
  -- The total of a trial is on its way: the button already says how to come back from it.
  if S.busy and S.comparing then v.action={label=T("action.stop"),run=stop}
  elseif pick and pick.free then
-  if pick.go then v.action={label=T("tips.go"),run=pick.go}
+  if pick.go then v.action={label=pick.label or T("tips.go"),run=pick.go,quiet=pick.quiet}
   else
    v.action={label=T("action.try"),tip=T("tips.tryTip"),run=function() S.workshop.change(pick.apply,T("essential.previewed",pick.name)) end}
    v.numbers=function() E.lab("pieces",16);S.workshop.rooms.pieces.pick(16,pick.key=="tip/poison" and "poison" or "item") end
@@ -426,6 +430,7 @@ local function equipment(v)
   v.advice={slot=weak.slot,old={id=id,name=id and S.names.of(id),quality=(db.items[id] or {}).q},id=weak.row.item.id,name=localized(weak.row.item),quality=weak.row.item.info.q,
    amount=weak.delta and G.amount(weak) or nil,from=E.origin(weak.row.where[weak.place.key] or G.from(weak.row.item.id,false,true) or {9}),place=G.name(weak.place),
    open=function() E.pickSlot(slot,key) end}
+  E.paired(v.advice,weak.mate)
   v.action={label=T("action.advice"),tip=T("action.adviceTip"),run=v.advice.open}
  end
  if weak then
@@ -450,7 +455,11 @@ local function origin(src)
  end
  if kind==3 then return T("from.boss",label) end
  if kind==4 then return T("from.craft",I.who(src)) end
- if kind==5 then return T("from.quest",S.names.quest(src[5],label)) end
+ if kind==5 then
+  local text=T("from.quest"..(S.names.task(src[5]) or ""),S.names.quest(src[5],label))
+  local level=S.names.questLevel(src[5])
+  return level and T("from.questLevel",text,level) or text
+ end
  if kind==6 then return T("from.vendor",label) end
  if kind==7 then return T("from.pvp") end
  -- A weak place kept from another level can hold a piece that this one does not look for.
@@ -460,6 +469,15 @@ local function origin(src)
  return who==I.sources[8] and who or T("from.reputation",who)
 end
 E.origin=origin
+-- A piece that is read with an object of the left hand (Goals.lua): both pictures, both names, and where the second one is.
+-- spare is the object for the hand that a weapon frees, when that weapon is better on its own already.
+local function paired(o,mate,spare)
+ if mate then o.mate={id=mate.id,name=localized(mate),quality=db.items[mate.id].q};o.origin,o.from=o.from,T("from.mate",o.from,localized(mate)) end
+ local one=mate or spare
+ if one then o.hand=T(mate and "view.with" or "view.free",localized(one),one.place and G.name(one.place) or T("from.own"):gsub("^%u",string.lower)) end
+ return o
+end
+E.paired=paired
 local function verdictOf(row,value,env)
  local out
  if value.facts then
@@ -474,8 +492,12 @@ local function piece(row,value,p,env)
  local src=row.where[p.key]
  local info=row.item.info
  local o={key=row.key,id=row.item.id,link=row.item.link,name=localized(row.item),quality=info.q,slot=value.slot,tier=p.tier,item=row.item,
-  verdict=verdictOf(row,value,env),value=value,row=row,place=p,from=origin(src),rough=G.rough(value) or nil,later=value.later and value.reach or nil}
+  verdict=verdictOf(row,value,env),value=value,row=row,place=p,from=origin(src),choice=G.shared(p,src) and T("from.choice") or nil,rough=G.rough(value) or nil,later=value.later and value.reach or nil}
  o.where=p.zone and G.name(p) or src[2] and src[2]>0 and I.zone(src[2]) or G.name(p)
+ -- A green counts by its suffix: another one of the same level does as well.
+ if row.item.suffix then o.name,o.from="… "..S.names.suffix(row.item.id,row.item.suffix),T("from.greens",S.names.of(row.item.id)) end
+ paired(o,value.facts and value.facts.mate,value.spare)
+ if o.verdict.swap then o.hand=T("fact.dagger") end
  o.accepted=src[1]==5 and G.accepted(src[5]) or nil
  o.near=value.near and not o.accepted or nil
  o.killed=p.seen and src[1]<=2 and S.kills.count(p.seen,src[3]) or nil
@@ -487,9 +509,9 @@ local function chart(v,env)
  for _,e in ipairs(v.hold.all) do
   for _,row in ipairs(e.rows) do
    local place=row.slot==slot and rank(row)
-   if place and (place==1 or place==2 and (row.facts or row.delta and row.delta>0)) then
+   if place and (place==1 or place==2 and (row.facts or row.delta and row.delta>0) or row.learn and S.path.useful({list=row.facts,once=row.learn},slot)) then
     c.options[#c.options+1]={key="own"..e.item.key,id=e.id,link=e.link,name=e.name,quality=e.quality,slot=slot,tier=0,item=e.item,verdict=row,entry=e,
-     where=e.origin,from=T("from.own"),value={delta=row.delta,margin=row.margin,n=row.samples,gap=e.gap}}
+     where=e.origin,from=T("from.own"),hand=row.swap and T("fact.dagger") or nil,value={delta=row.delta,margin=row.margin,n=row.samples,gap=e.gap}}
    end
   end
  end
@@ -497,6 +519,7 @@ local function chart(v,env)
  local future={}
  for _,one in ipairs(G.list(slot)) do
   local o=piece(one.row,one.value,one.place,env)
+  o.luck=one.luck
   if o.later then o.tier=4;future[#future+1]=o else c.options[#c.options+1]=o end
  end
  -- Seven at most: two owned, two easy, three medium and two hard ones at first, then the biggest
@@ -528,10 +551,11 @@ local function chart(v,env)
   return a.key<b.key
  end)
  for j=1,kept do c.options[#c.options+1]=future[j] end
- -- A trade-off of the bags that costs more than it brings is shown, never chosen for the player.
+ -- A trade-off of the bags that costs more than it brings is shown, never chosen for the player. Nor is what only luck gives,
+ -- nor a weapon that changes the techniques of a Rogue.
  local function pays(o)
   local r=o.verdict
-  return not o.later and (not (o.entry and r.facts) or r.direction=="gain" or S.path.useful({list=r.facts,direction=r.direction,open=r.open},slot))
+  return not o.later and not o.luck and not r.swap and (not (o.entry and r.facts) or r.direction=="gain" or S.path.useful({list=r.facts,direction=r.direction,open=r.open,once=r.learn},slot))
  end
  local best
  for _,o in ipairs(c.options) do
@@ -578,11 +602,18 @@ local function chart(v,env)
  end
  v.chart=c
  v.title=M.slotNames[slot]
- v.sub=T(c.facts and "page.slotFacts" or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
+ -- A tank who holds a two-hander: the page says why it offers less damage, and what a shield asks for (Goals.lua).
+ local free=c.facts and G.free and #c.options>1 and (slot==16 and "page.slotFree" or slot==17 and "page.slotShield")
+ v.sub=T(free or c.facts and "page.slotFacts" or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
  if #c.options==(c.own and 1 or 0) then
   -- Nothing is looked for in the hand that a two-handed weapon fills: a shield is not "nothing better".
-  local filled=slot==17 and (db.items[S.live.gear[16]] or {}).hand==4
-  v.empty=G.blocked or T(filled and "page.slotFilled" or (G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search")
+  local wide=(db.items[S.live.gear[16]] or {}).hand==4
+  local filled=slot==17 and wide and "page.slotFilled" or slot==16 and wide and S.roles.now and S.roles.shield(S.roles.now) and "page.slotGrip"
+  -- An idol, a libram or a totem only has an effect: "nothing better" would be a guess for a role that has no order of them
+  -- (Path.lua). The first libram that is not made by an enchanter for himself asks for level 52.
+  local relic=slot==18 and not S.engine and ({PALADIN=true,SHAMAN=true,DRUID=true})[S.class.key]
+   and (not S.path.ranked(worn) and "page.slotRelic" or S.class.key=="PALADIN" and not worn and S.live.level<52 and "page.slotLibram")
+  v.empty=G.blocked or T(filled or relic or (G.ready or c.facts and G.collected) and "page.slotBest" or G.waiting() and "page.goalsAsk" or "page.search")
  end
  -- Switched off, the pieces of the bags still answer. The rest of the game waits for a click.
  if not G.blocked and G.waiting() and #G.places==0 then v.second={label=T("action.seek"),tip=T("set.goalsText"),run=G.ask} end
@@ -597,9 +628,18 @@ local function reasons(p)
  local first,second
  local seen=p.seen and p.seen.bosses or 0
  if seen>0 then first=plural("why.seen",seen)
- elseif p.kind=="quests" then first=T("why.quests")
+ elseif p.kind=="quests" then
+  -- "Alone" is said once the client has confirmed it for every piece of the page.
+  local alone=true
+  for _,row in ipairs(p.pieces) do alone=alone and S.names.task(row.where[p.key][5])==false end
+  first=T(alone and "why.quests" or "why.questsSure")
+ elseif p.kind=="party" then first=T("why.party")
  elseif p.kind=="shop" then first=T("why.shop")
- elseif p.kind=="auction" then first=T("why.auction")
+ elseif p.kind=="auction" then
+  -- Prices are those of Auctionator. Without it, only the greens stand here.
+  local priced=false
+  for _,row in ipairs(p.pieces) do priced=priced or row.where.auction[6]~=nil end
+  first=T(priced and "why.auction" or "why.greens")
  elseif p.kind=="craft" then first=T("why.craft")
  elseif p.kind=="world" then first=T("why.world")
  elseif p.kind=="honor" then first=T("why.honor")

@@ -99,7 +99,7 @@ function G.renew(saved)
    r.label=again(r.label,{"review.session","review.manual","review.fight"},old)
    r.model,r.sd,r.n,r.predicted,r.reference,r.scenario,r.warn,r.advice=nil,nil,nil,nil,nil,nil,nil,nil
   end
-  if type(state.goal)=="table" then state.goal.name=again(state.goal.name,{"goal.quests","goal.shop","goal.world","goal.craft","goal.honor"},old) end
+  if type(state.goal)=="table" then state.goal.name=again(state.goal.name,{"goal.quests","goal.party","goal.shop","goal.auction","goal.world","goal.craft","goal.honor"},old) end
   local road=state.road
   if type(road)=="table" then
    road.name=again(road.name,{"road.own","road.mine"},old)

@@ -1,0 +1,427 @@
+[
+ {
+  "level": 15,
+  "worn": "15=2310,5=257344,9=283473,10=4768,6=3217,7=10047,8=277027,16=853,17=15906,18=286753",
+  "slot": 7,
+  "must": [
+   10400
+  ],
+  "top": 1,
+  "why": "Blackened Defias Leggings, six Strength and six Agility from the Deadmines: the legs of every Rogue of this level."
+ },
+ {
+  "level": 15,
+  "worn": "15=2310,5=257344,9=283473,10=4768,6=3217,7=10047,8=277027,16=853,17=15906,18=286753",
+  "slot": 10,
+  "must": [
+   10413
+  ],
+  "top": 2,
+  "why": "Gloves of the Fang fall from any creature of the Wailing Caverns: ten points of attack power and the critical strikes of six Agility."
+ },
+ {
+  "level": 20,
+  "worn": "2=273088,3=4314,15=14724,5=286536,9=283473,10=10401,6=5780,7=15202,8=283361,11=1156,12=5622,16=1951,17=284177,18=3567",
+  "slot": 16,
+  "must": [
+   5191
+  ],
+  "never": [
+   1935
+  ],
+  "top": 1,
+  "why": "Cruel Barb, Edwin VanCleef's sword: twelve attack power on a slow blade, for the whole blow of Sinister Strike. Assassin's Blade has the same damage a second, but no Backstab is worth it without the talents of a dagger."
+ },
+ {
+  "level": 20,
+  "worn": "2=273088,3=4314,15=14745,5=6465,9=7281,10=286533,6=5609,7=6480,8=2315,11=1156,12=284715,16=2089,17=2848,18=2903",
+  "slot": 16,
+  "must": [
+   5191,
+   1935
+  ],
+  "top": 4,
+  "why": "Who holds a dagger without the talents that want one is shown the better dagger and the swords together: the choice is his."
+ },
+ {
+  "level": 20,
+  "worn": "2=273088,3=4314,15=14745,5=6465,9=7281,10=286533,6=5609,7=6480,8=2315,11=1156,12=284715,16=2089,17=2848,18=2903",
+  "talents": "-320303",
+  "slot": 16,
+  "must": [
+   1935
+  ],
+  "never": [
+   5191,
+   1482,
+   6472
+  ],
+  "top": 1,
+  "why": "With Improved Backstab he lives on daggers: no sword, however good."
+ },
+ {
+  "level": 20,
+  "worn": "2=273088,3=4314,15=14724,5=286536,9=283473,10=10401,6=5780,7=15202,8=283361,11=1156,12=5622,16=1951,17=284177,18=3567",
+  "slot": 7,
+  "must": [
+   10410
+  ],
+  "top": 1,
+  "why": "Leggings of the Fang: nine Agility and five Strength from Lord Cobrahn, the legs that the guides name."
+ },
+ {
+  "level": 20,
+  "worn": "2=273088,3=4314,15=14724,5=286536,9=283473,10=10401,6=5780,7=15202,8=283361,11=1156,12=5622,16=1951,17=284177,18=3567",
+  "slot": 6,
+  "must": [
+   10403
+  ],
+  "top": 1,
+  "why": "Blackened Defias Belt: eighteen attack power at level 17, still the best belt at level 25."
+ },
+ {
+  "level": 20,
+  "worn": "2=273088,3=4314,15=14724,5=286536,9=283473,10=10401,6=5780,7=15202,8=283361,11=1156,12=5622,16=1951,17=284177,18=3567",
+  "slot": 11,
+  "later": [
+   277210
+  ],
+  "why": "The ring of the Rogues asks for level 23: its letter is there at 20, its errand is not."
+ },
+ {
+  "level": 25,
+  "worn": "2=273088,3=7352,15=5444,5=5781,9=3230,10=285351,6=14567,7=270260,8=270019,11=284715,12=273806,16=6633,17=3491,18=274092",
+  "slot": 11,
+  "must": [
+   277210
+  ],
+  "top": 1,
+  "why": "The Horn of Xelthos, done alone in Shadowfang Keep: four Agility, four Stamina and hit rating, the best ring of this level."
+ },
+ {
+  "level": 25,
+  "worn": "2=273088,3=7352,15=5444,5=5781,9=3230,10=285351,6=14567,7=270260,8=270019,11=284715,12=273806,16=6633,17=3491,18=274092",
+  "slot": 17,
+  "must": [
+   2941
+  ],
+  "never": [
+   285346
+  ],
+  "top": 1,
+  "why": "Prison Shank, from The Stockade: a quick blade with six Agility for the left hand. The Outrunner's sword falls from Thora Feathermoon, a friend of the Alliance."
+ },
+ {
+  "level": 25,
+  "worn": "2=273088,3=7352,15=5444,5=5781,9=3230,10=285351,6=14567,7=270260,8=270019,11=284715,12=273806,16=6633,17=3491,18=274092",
+  "slot": 16,
+  "must": [
+   273809
+  ],
+  "top": 3,
+  "why": "Hamhock's Cleaver, from The Stockade: 18.9 damage a second and eight attack power."
+ },
+ {
+  "level": 25,
+  "worn": "2=273088,3=7352,15=5444,5=5781,9=3230,10=285351,6=14567,7=270260,8=270019,11=284715,12=273806,16=6633,17=3491,18=274092",
+  "slot": 15,
+  "must": [
+   6314
+  ],
+  "top": 1,
+  "why": "Wolfmaster Cape, from Shadowfang Keep: ten attack power, more than any other cloak of this level."
+ },
+ {
+  "level": 25,
+  "worn": "2=273088,3=7352,15=5444,5=5781,9=3230,10=285351,6=14567,7=270260,8=270019,11=284715,12=273806,16=6633,17=3491,18=274092",
+  "slot": 8,
+  "must": [
+   10411
+  ],
+  "never": [
+   284403
+  ],
+  "top": 1,
+  "why": "Sentinel Amarassan is a friend of the Alliance: her boots are for the Horde."
+ },
+ {
+  "level": 25,
+  "faction": "Horde",
+  "worn": "2=285331,3=270023,15=5444,5=5781,9=279875,10=285351,6=16987,7=1929,8=4788,11=284715,12=1156,16=273456,17=16890,18=287064",
+  "slot": 8,
+  "must": [
+   284403
+  ],
+  "top": 1,
+  "why": "Shapeshifting Sentinel's Strides, on a night elf of Stonetalon Peak: eight Agility and sixteen attack power."
+ },
+ {
+  "level": 25,
+  "faction": "Horde",
+  "worn": "2=285331,3=270023,15=5444,5=5781,9=279875,10=285351,6=16987,7=1929,8=4788,11=284715,12=1156,16=273456,17=16890,18=287064",
+  "slot": 17,
+  "must": [
+   285346
+  ],
+  "never": [
+   2941
+  ],
+  "top": 1,
+  "why": "The sword of Thora Feathermoon, an Alliance Outrunner of the Barrens. The Stockade is in Stormwind: nobody of the Horde will go for Prison Shank."
+ },
+ {
+  "level": 25,
+  "faction": "Horde",
+  "worn": "2=285331,3=270023,15=5444,5=5781,9=279875,10=285351,6=16987,7=1929,8=4788,11=284715,12=1156,16=273456,17=16890,18=287064",
+  "slot": 16,
+  "must": [
+   284667
+  ],
+  "never": [
+   273809
+  ],
+  "top": 2,
+  "why": "Hamhock's Cleaver is in Stormwind too."
+ },
+ {
+  "level": 25,
+  "worn": "2=273088,3=7352,15=5444,5=5781,9=3230,10=285351,6=14567,7=270260,8=270019,11=284715,12=273806,16=6633,17=3491,18=274092",
+  "slot": 2,
+  "later": [
+   7731
+  ],
+  "why": "Ghostshard Talisman asks for level 30: announced, not offered."
+ },
+ {
+  "level": 30,
+  "worn": "1=252514,2=285331,3=7727,15=282658,5=10399,9=271202,10=7348,6=4257,7=279868,8=6998,11=6321,12=1156,16=250604,17=6448,18=4383",
+  "slot": 2,
+  "must": [
+   7731
+  ],
+  "top": 1,
+  "why": "Ghostshard Talisman, from the graveyard of the Scarlet Monastery: fourteen attack power and nine Stamina, the necklace of the thirties."
+ },
+ {
+  "level": 30,
+  "worn": "1=252514,2=285331,3=7727,15=282658,5=10399,9=271202,10=7348,6=4257,7=279868,8=6998,11=6321,12=1156,16=250604,17=6448,18=4383",
+  "slot": 10,
+  "must": [
+   7690
+  ],
+  "top": 2,
+  "why": "Ebon Vise, from the same graveyard: six Agility, four Strength and eight Stamina."
+ },
+ {
+  "level": 30,
+  "worn": "1=252514,2=285331,3=7727,15=282658,5=10399,9=271202,10=7348,6=4257,7=279868,8=6998,11=6321,12=1156,16=250604,17=6448,18=4383",
+  "slot": 16,
+  "must": [
+   7687
+  ],
+  "never": [
+   776,
+   9453
+  ],
+  "top": 1,
+  "why": "Ironspine's Fist: 22.9 damage a second. Vendetta and Toxic Revenger are daggers: not in his right hand."
+ },
+ {
+  "level": 30,
+  "worn": "1=252514,2=285331,3=7727,15=282658,5=10399,9=271202,10=7348,6=4257,7=279868,8=6998,11=6321,12=1156,16=250604,17=6448,18=4383",
+  "slot": 17,
+  "must": [
+   776
+  ],
+  "top": 3,
+  "why": "Vendetta: seven Agility on a very quick blade, for the left hand."
+ },
+ {
+  "level": 30,
+  "faction": "Horde",
+  "worn": "1=252515,2=282653,3=284399,15=5314,5=1489,9=271202,10=285351,6=14567,7=4830,8=10402,11=273032,12=5351,16=1935,17=3849,18=11306",
+  "talents": "-320303",
+  "slot": 16,
+  "must": [
+   9453,
+   6681
+  ],
+  "never": [
+   7687,
+   3850,
+   6692
+  ],
+  "top": 3,
+  "why": "With Improved Backstab: Toxic Revenger and Thornspike, more than twenty damage a second from level 27. No axe, no sword, no mace."
+ },
+ {
+  "level": 33,
+  "faction": "Horde",
+  "worn": "1=252514,2=285331,3=282717,15=16990,5=271212,9=6902,10=7348,6=5355,7=6480,8=2315,11=284715,12=2039,16=1292,17=285212,18=6739",
+  "slot": 16,
+  "must": [
+   277246
+  ],
+  "top": 4,
+  "why": "Ruby-Adorned Blade, 23.9 damage a second for a quest that only Rogues receive."
+ },
+ {
+  "level": 40,
+  "worn": "1=278567,2=274385,3=4252,15=9699,5=273038,9=274931,10=18238,6=4257,7=4830,8=10582,11=6321,12=276899,16=8225,17=9453,18=287069",
+  "slot": 17,
+  "must": [
+   10823,
+   9424
+  ],
+  "top": 3,
+  "why": "Vanquisher's Sword, for a quest of Razorfen Downs: thirty damage a second and twenty-two attack power. Ginn-su Sword is quicker."
+ },
+ {
+  "level": 40,
+  "worn": "1=278567,2=274385,3=4252,15=9699,5=273038,9=274931,10=18238,6=4257,7=4830,8=10582,11=6321,12=276899,16=8225,17=9453,18=287069",
+  "slot": 16,
+  "must": [
+   10823
+  ],
+  "top": 4,
+  "why": "The same sword in the right hand of who fights without a dagger, beside three slower maces of the same damage: Sinister Strike takes their whole blow."
+ },
+ {
+  "level": 45,
+  "faction": "Horde",
+  "worn": "1=277042,2=272184,3=277051,15=16658,5=274942,9=270100,10=273054,6=279846,7=274962,8=10653,11=10634,12=273032,13=275009,16=1602,17=9520,18=273033",
+  "slot": 17,
+  "must": [
+   9467
+  ],
+  "top": 3,
+  "why": "Gahz'rilla Fang: a quick dagger that shocks, for the left hand."
+ },
+ {
+  "level": 45,
+  "worn": "1=284712,2=272184,3=277043,15=271716,5=273038,9=4259,10=3754,6=3562,7=274962,8=274490,11=2933,12=2039,13=275009,16=7945,17=277246,18=273033",
+  "slot": 15,
+  "must": [
+   219343
+  ],
+  "top": 3,
+  "why": "Filcher's Cowl: eleven Agility for a quest that only Rogues receive."
+ },
+ {
+  "level": 45,
+  "faction": "Horde",
+  "worn": "1=277042,2=272184,3=277051,15=16658,5=274942,9=270100,10=273054,6=279846,7=274962,8=10653,11=10634,12=273032,13=275009,16=1602,17=9520,18=273033",
+  "talents": "-3200330212012321551",
+  "slot": 16,
+  "must": [
+   9639
+  ],
+  "top": 1,
+  "why": "With Hack and Slash learned, a mace ignores fifteen hundredths of the armor: The Hand of Antu'sul, from Zul'Farrak, before Ripsaw."
+ },
+ {
+  "level": 45,
+  "faction": "Horde",
+  "worn": "1=277042,2=272184,3=277051,15=16658,5=274942,9=270100,10=273054,6=279846,7=274962,8=10653,11=10634,12=273032,13=275009,16=1602,17=9520,18=273033",
+  "talents": "-3200330212012321551",
+  "slot": 17,
+  "must": [
+   279852,
+   281665
+  ],
+  "top": 2,
+  "why": "The same talent, for the left hand of who holds an axe in the right one: one mace is enough, in either hand."
+ },
+ {
+  "level": 47,
+  "faction": "Horde",
+  "worn": "1=277042,2=272184,3=277051,15=16658,5=274942,9=270100,10=273054,6=279846,7=274962,8=10653,11=10634,12=273032,13=275009,16=1602,17=9520,18=273033",
+  "slot": 1,
+  "later": [
+   19984
+  ],
+  "why": "Ebon Mask waits for level 50, with the quest of the Sunken Temple."
+ },
+ {
+  "level": 50,
+  "worn": "1=9420,2=272184,3=287001,15=286994,5=282557,9=4259,10=6727,6=274042,7=284843,8=285047,11=277208,12=270109,13=275009,14=270275,16=274995,17=274598,18=15691",
+  "slot": 1,
+  "must": [
+   19984
+  ],
+  "top": 1,
+  "why": "Ebon Mask, for The Azure Key: thirty-six attack power, one hundredth of critical strikes and fourteen Stamina. Nothing comes near before level 60."
+ },
+ {
+  "level": 50,
+  "worn": "1=9420,2=272184,3=287001,15=286994,5=282557,9=4259,10=6727,6=274042,7=284843,8=285047,11=277208,12=270109,13=275009,14=270275,16=274995,17=274598,18=15691",
+  "slot": 16,
+  "must": [
+   11702,
+   17705
+  ],
+  "top": 3,
+  "why": "Grizzle's Skinner from Blackrock Depths, or Thrash Blade for the quest of Maraudon."
+ },
+ {
+  "level": 50,
+  "worn": "1=9420,2=272184,3=287001,15=286994,5=282557,9=4259,10=6727,6=274042,7=284843,8=285047,11=277208,12=270109,13=275009,14=270275,16=274995,17=274598,18=15691",
+  "slot": 11,
+  "must": [
+   17713
+  ],
+  "top": 1,
+  "why": "Blackstone Ring, from Princess Theradras: twenty attack power and one hundredth of hit."
+ },
+ {
+  "level": 59,
+  "worn": "1=10741,2=274385,3=281676,15=12066,5=282094,9=286570,10=18238,6=275614,7=16719,8=8197,11=273800,12=281288,13=13382,14=13213,16=13286,17=9401,18=9426",
+  "slot": 10,
+  "must": [
+   15063
+  ],
+  "top": 2,
+  "why": "Devilsaur Gauntlets: twenty-eight attack power and one hundredth of critical strikes, worn long after level 60. Timbermaw Brawlers are worth as much."
+ },
+ {
+  "level": 59,
+  "worn": "1=10741,2=274385,3=281676,15=12066,5=282094,9=286570,10=18238,6=275614,7=16719,8=8197,11=273800,12=281288,13=13382,14=13213,16=13286,17=9401,18=9426",
+  "slot": 7,
+  "must": [
+   15062
+  ],
+  "top": 1,
+  "why": "Devilsaur Leggings, the other half of the pair."
+ },
+ {
+  "level": 59,
+  "worn": "1=10741,2=274385,3=281676,15=12066,5=282094,9=286570,10=18238,6=275614,7=16719,8=8197,11=273800,12=281288,13=13382,14=13213,16=13286,17=9401,18=9426",
+  "slot": 16,
+  "must": [
+   12940
+  ],
+  "top": 4,
+  "why": "Dal'Rend's Sacred Charge, slow and strong, among the four best of the right hand."
+ },
+ {
+  "level": 59,
+  "worn": "1=10741,2=274385,3=281676,15=12066,5=282094,9=286570,10=18238,6=275614,7=16719,8=8197,11=273800,12=281288,13=13382,14=13213,16=13286,17=9401,18=9426",
+  "slot": 3,
+  "must": [
+   12927
+  ],
+  "top": 1,
+  "why": "Truestrike Shoulders: hit rating and attack power that no other shoulders have."
+ },
+ {
+  "level": 59,
+  "faction": "Horde",
+  "worn": "1=11839,2=273049,3=287001,15=274035,5=282094,9=4259,10=12114,6=13962,7=274962,8=7390,11=7686,12=10780,13=13382,14=13213,16=13286,17=17738,18=274604",
+  "slot": 15,
+  "must": [
+   13340
+  ],
+  "top": 1,
+  "why": "Cape of the Black Baron, from Stratholme: fifteen Agility and twenty attack power."
+ }
+]

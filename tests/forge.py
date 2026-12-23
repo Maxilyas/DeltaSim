@@ -126,7 +126,7 @@ local function plan(delta,margin,note)
  return r
 end
 cases={{plan(1234.6,112.4),"C’est mieux","+1235"},{plan(5.2,.02),"C’est mieux","+5,2","Gain probable, à 0,1 DPS près"},{plan(-0.02,3),"Trop proche"},{plan(9.4,1,"Effet spécial non chiffré"),"À vérifier","+9,4"},{plan(12.3,14.2),"Trop proche","+12"},
- {{rows={},notes={},error="Statistiques seules",code="score"},"Pas de réponse","Statistiques seules. Effets spéciaux, bonus d’ensemble et plafonds exclus."}}
+ {{rows={},notes={},error="Statistiques seules",code="score"},"Pas de réponse","Statistiques seules, ensembles compris. Effets spéciaux exclus."}}
 function case(k) L.active.item.result=cases[k][1];local all=drawn();for j=2,4 do assert(not cases[k][j] or has(cases[k][j]),all) end;assert(not all:find("\\n[-+]?0\\n"),all) end
 ''')
     for k in range(1,7):

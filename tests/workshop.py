@@ -425,6 +425,31 @@ end
             display.checked_layout(vm,token+mode)
     print("Workshop: Hunter, Paladin and Warrior, DPS and EP, two-handed weapons OK")
 
+def ammunition():
+    """The ammunition of the raids, and the one that only an earlier version offered: kept, lit and named for who chose it."""
+    vm=display.session("HUNTER",first=True)
+    vm.globals().mode="DPS"
+    vm.execute(SETUP+CLASSES,name="workshop ammunition")
+    vm.execute('''
+login();S.replace(M.preset(1,true,S.sheet.race));enter()
+local function kinds() for _,o in ipairs(R.switches(S.sheet)) do if o.key=="ammo" then return o end end end
+R=W.rooms.target;W.enter("target");S.Draw();settle()
+assert(#kinds().values==4 and kinds().read(S.sheet)==17.5)
+for _,old in ipairs({{7.5,"7,5"},{0,"0"}}) do
+ local before=M.copy(S.sheet);W.change(function(b) b.options.ammo=old[1] end);settle()
+ local o=kinds();assert(#o.values==5 and o.values[5][1]==old[1] and o.values[5][2]==old[2] and o.read(S.sheet)==old[1])
+ -- Said by its number in both directions, whichever of the two outfits still has it.
+ for _,pair in ipairs({{before,S.sheet},{S.sheet,before}}) do
+  local said;for _,c in ipairs(R.compare(pair[1],pair[2])) do if c.name==o.name then said=c end end
+  assert(said and said.from~="?" and said.to~="?" and (said.from==old[2] or said.to==old[2]),old[2])
+ end
+ R.first=99;S.Draw();assert(seen(old[2]));W.change(function(b) b.options.ammo=nil end);settle();assert(#kinds().values==4)
+end
+''')
+    vm.execute("W.change(function(b) b.options.ammo=7.5 end);settle();R.first=99;S.Draw()")
+    picture(vm,"atelier-munitions")
+    print("Workshop: the ammunition of the raids, an old choice kept and named OK")
+
 def leveling():
     """Below level 60: what changes, piece by piece, and never a DPS."""
     vm=display.session(first=True,level=27)
@@ -755,7 +780,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,estimates,trials,undo_is_instant,interruptions,aspects,poisons,reading,classes,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
+ALL=[numbers,estimates,trials,undo_is_instant,interruptions,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

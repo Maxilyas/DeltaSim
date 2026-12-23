@@ -98,12 +98,26 @@ func main() {
 	if out := os.Getenv("RS_OUT"); out != "" {
 		filename = out
 	}
+	// RS_ONLY=unsealed_wrath keeps one build. RS_WEAR="14:12790;12:17111" replays its buffed pre-raid case with other
+	// pieces, one case for each semicolon: 14:12790 an item by slot of the reference, -14:803 the enchant of slot 14, +14:3824
+	// a stone or an oil. It needs RS_OUT.
+	only := os.Getenv("RS_ONLY")
+	wears := []string{""}
+	if w := os.Getenv("RS_WEAR"); w != "" {
+		if os.Getenv("RS_OUT") == "" {
+			panic("RS_WEAR needs RS_OUT")
+		}
+		wears = strings.Split(w, ";")
+	}
 	for _, b := range []struct{ name, gear, apl string }{
 		{"mm", "bis_turret", "turret"}, {"bm", "bis_turret", "turret_hawk"}, {"sv", "bis_turret", "turret"},
 		{"sv_melee", "bis_melee", "melee"}, {"sv_weave", "bis_weave", "default"},
 		{"unsealed_wrath", "p1_unsealed_wrath", "default"}, {"holy_shock", "", "holy_shock"},
 	} {
 		dir := "ui/specs/hunter/dps"
+		if only != "" && only != b.name {
+			continue
+		}
 		pal := b.name == "unsealed_wrath" || b.name == "holy_shock"
 		if pal {
 			dir = "ui/specs/paladin/retribution"
@@ -122,10 +136,11 @@ func main() {
 			if test == 2 && b.gear == "" {
 				continue
 			}
-			if multi && test != 1 || ready && test != 1 && test != 2 {
+			if multi && test != 1 || ready && test != 1 && test != 2 || os.Getenv("RS_WEAR") != "" && test != 1 {
 				continue
 			}
-			for _, count := range counts {
+			for turn := 0; turn < len(counts)*len(wears); turn++ {
+				count, wear := counts[turn%len(counts)], wears[turn/len(counts)]
 				f, err := siml.ReadFile(dir + "/builds/" + b.name + ".siml")
 				if err != nil {
 					panic(err)
@@ -185,6 +200,32 @@ func main() {
 				case 6:
 					gear = "no_chest"
 					p.Equipment.Items[4] = &proto.ItemSpec{}
+				}
+				if wear != "" {
+					gear = "wear " + wear
+				}
+				for _, w := range strings.FieldsFunc(wear, func(r rune) bool { return r == ',' }) {
+					place, piece, _ := strings.Cut(w, ":")
+					slot, err := strconv.Atoi(strings.TrimLeft(place, "+-"))
+					id, err2 := strconv.Atoi(piece)
+					if err != nil || err2 != nil {
+						panic("RS_WEAR")
+					}
+					switch place[0] {
+					case '-':
+						p.Equipment.Items[slot].Enchant = int32(id)
+					case '+':
+						if slot == 14 {
+							p.Consumables.MhImbueId = int32(id)
+						} else {
+							p.Consumables.OhImbueId = int32(id)
+						}
+					default:
+						if id == 0 {
+							p.Equipment.Items[slot] = &proto.ItemSpec{}
+						}
+						p.Equipment.Items[slot].Id = int32(id)
+					}
 				}
 				rb := &proto.RaidBuffs{}
 				if test > 0 {

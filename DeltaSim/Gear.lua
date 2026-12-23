@@ -5567,7 +5567,7 @@ i[284199]={name="Death Howl's Guise",kind=1,ilvl=51,q=2,phase=1,icon="inv_helmet
 i[284215]={name="Ancient Lichen Vestments",kind=5,ilvl=58,q=3,phase=1,icon="inv_chest_leather_05",stats={int=16,heal=20,sp=20,spi=18}}l[284215]=53 a[284215]=165 w[284215]={p[1347]}
 i[284268]={name="Furbolg Shaman's Girdle",kind=8,ilvl=61,q=2,phase=1,stats={str=14,mp5=5}}l[284268]=56 a[284268]=88 w[284268]={p[1357]}
 i[284272]={name="Chimaera Hide Legs",kind=9,ilvl=50,q=2,phase=1,icon="inv_pants_06",stats={resFire=14,resNature=14}}l[284272]=45 a[284272]=116 w[284272]={p[1358]}
-i[284403]={name="Shapeshifting Sentinel's Strides",kind=10,ilvl=29,q=3,phase=1,icon="inv_boots_chain_08",stats={agi=8,ap=16,rap=16}}l[284403]=24 a[284403]=70 w[284403]={p[1367]}
+i[284403]={name="Shapeshifting Sentinel's Strides",kind=10,ilvl=29,q=3,phase=1,icon="inv_boots_chain_08",stats={agi=8,ap=16,rap=16},faction=2}l[284403]=24 a[284403]=70 w[284403]={p[1367]}
 i[284843]={name="Sturdy Bearhide Legguards",kind=9,ilvl=45,q=2,phase=1,icon="inv_pants_12",stats={sta=15,er=5}}l[284843]=40 a[284843]=106 w[284843]={p[1374]}
 i[285047]={name="Yeti Hide Stompers",kind=10,ilvl=50,q=2,phase=1,stats={str=15,sta=4}}l[285047]=45 a[285047]=91 w[285047]={p[1380]}
 i[285093]={name="Ripscaled Cuffs",kind=6,ilvl=41,q=2,phase=1,stats={agi=6,sta=6}}l[285093]=36 a[285093]=49
@@ -5592,10 +5592,10 @@ i[287039]={name="Tattered Explorer's Cuffs",kind=6,ilvl=60,q=3,phase=1,icon="inv
 i[287040]={name="Dinosaur Hide Belt",kind=8,ilvl=61,q=3,phase=1,stats={agi=12,sta=18,armorValue=100}}l[287040]=56 a[287040]=97 w[287040]={p[1437]}
 ]==]},
 {"WARRIOR PALADIN HUNTER SHAMAN",[==[
-i[870]={name="Fiery War Axe",kind=13,ilvl=40,q=4,phase=1,icon="inv_axe_02",stats={str=15},wt="Axe",hand=4,speed=3.6,low=116,high=175,effects=true,special=true}l[870]=35 w[870]={p[11]}
+i[870]={name="Fiery War Axe",kind=13,ilvl=40,q=4,phase=1,icon="inv_axe_02",stats={str=15},wt="Axe",hand=4,speed=3.6,low=116,high=175,proc=5.1,effects=true,special=true}l[870]=35 w[870]={p[11]}
 i[872]={name="Rockslicer",kind=13,ilvl=23,q=3,phase=1,icon="inv_throwingaxe_01",stats={str=7,resNature=7},wt="Axe",hand=4,speed=3.3,low=52,high=78,unique=true}l[872]=18 w[872]={p[12]}
-i[1263]={name="Brain Hacker",kind=13,ilvl=60,q=4,phase=1,icon="inv_weapon_halberd_10",stats={sta=16,cr=14},wt="Axe",hand=4,speed=3.5,low=158,high=238,effects=true,special=true}l[1263]=55
-i[1318]={name="Night Reaver",kind=13,ilvl=23,q=3,phase=1,icon="inv_throwingaxe_06",stats={},wt="Axe",hand=4,speed=3.3,low=52,high=78,effects=true,special=true}l[1318]=18 w[1318]={p[20]}
+i[1263]={name="Brain Hacker",kind=13,ilvl=60,q=4,phase=1,icon="inv_weapon_halberd_10",stats={sta=16,cr=14},wt="Axe",hand=4,speed=3.5,low=158,high=238,proc=4,effects=true,special=true}l[1263]=55
+i[1318]={name="Night Reaver",kind=13,ilvl=23,q=3,phase=1,icon="inv_throwingaxe_06",stats={},wt="Axe",hand=4,speed=3.3,low=52,high=78,proc=2.7,effects=true,special=true}l[1318]=18 w[1318]={p[20]}
 i[1488]={name="Avenger's Armor",kind=5,ilvl=31,q=3,phase=1,icon="inv_chest_chain",stats={str=15,sta=6}}l[1488]=26 h[1488]=3 a[1488]=221 w[1488]={p[5]}
 i[1521]={name="Lumbering Ogre Axe",kind=13,ilvl=44,q=2,phase=1,icon="inv_axe_18",stats={str=15,sta=7},wt="Axe",hand=4,speed=3.9,low=105,high=158}l[1521]=39
 i[1624]={name="Skullsplitter Helm",kind=1,ilvl=43,q=2,phase=1,icon="inv_helmet_03",stats={agi=11,sta=12}}l[1624]=38 h[1624]=3 a[1624]=196
@@ -5608,8 +5608,8 @@ i[1715]={name="Polished Jazeraint Armor",kind=5,ilvl=44,q=3,phase=1,icon="inv_ch
 i[1717]={name="Double Link Tunic",kind=5,ilvl=30,q=3,phase=1,icon="inv_chest_chain",stats={def=9,armorValue=60}}l[1717]=25 h[1717]=3 a[1717]=218 w[1717]={p[27],p[28],p[29]}
 i[1981]={name="Icemail Jerkin",kind=5,ilvl=44,q=4,phase=1,icon="inv_chest_plate06",stats={agi=24,sta=15,hr=10,resFrost=5}}l[1981]=39 h[1981]=3 a[1981]=294 w[1981]={p[37]}
 i[2245]={name="Helm of Narv",kind=1,ilvl=59,q=4,phase=1,icon="inv_helmet_05",stats={agi=18,sta=32,ap=22,rap=22}}l[2245]=54 h[2245]=3 a[2245]=309
-i[2291]={name="Kang the Decapitator",kind=13,ilvl=49,q=4,phase=1,icon="inv_axe_15",stats={},wt="Axe",hand=4,speed=3.6,low=136,high=205,effects=true,special=true}l[2291]=44
-i[2299]={name="Burning War Axe",kind=13,ilvl=33,q=3,phase=1,icon="inv_axe_02",stats={},wt="Axe",hand=4,speed=3.3,low=73,high=110,effects=true,special=true}l[2299]=28
+i[2291]={name="Kang the Decapitator",kind=13,ilvl=49,q=4,phase=1,icon="inv_axe_15",stats={},wt="Axe",hand=4,speed=3.6,low=136,high=205,proc=8.3,effects=true,special=true}l[2291]=44
+i[2299]={name="Burning War Axe",kind=13,ilvl=33,q=3,phase=1,icon="inv_axe_02",stats={},wt="Axe",hand=4,speed=3.3,low=73,high=110,proc=1.8,effects=true,special=true}l[2299]=28
 i[2870]={name="Shining Silver Breastplate",kind=5,ilvl=29,q=3,phase=1,icon="inv_chest_plate15",stats={str=14,sta=6}}l[2870]=24 h[2870]=3 a[2870]=214 w[2870]={p[50]}
 i[3191]={name="Arced War Axe",kind=13,ilvl=26,q=3,phase=1,icon="inv_axe_06",stats={str=9,sta=9},wt="Axe",hand=4,speed=3.3,low=57,high=86}l[3191]=21 w[3191]={p[55]}
 i[3228]={name="Jimmied Handcuffs",kind=6,ilvl=28,q=3,phase=1,icon="inv_bracer_02",stats={str=3,sta=8}}l[3228]=23 h[3228]=3 a[3228]=92 w[3228]={p[54]}
@@ -5674,11 +5674,11 @@ i[7543]={name="Champion's Pauldrons",kind=3,ilvl=47,q=2,phase=1,icon="inv_should
 i[7545]={name="Champion's Bracers",kind=6,ilvl=45,q=2,phase=1,icon="inv_bracer_16",stats={},suffix=s[13],points=10}l[7545]=40 h[7545]=3 a[7545]=109 w[7545]={p[164]}
 i[7546]={name="Champion's Girdle",kind=8,ilvl=46,q=2,phase=1,icon="inv_belt_04",stats={},suffix=s[13],points=14}l[7546]=41 h[7546]=3 a[7546]=143 w[7546]={p[164]}
 i[7688]={name="Ironspine's Ribcage",kind=5,ilvl=35,q=3,phase=1,icon="inv_chest_plate15",stats={str=6,agi=3,sta=17}}l[7688]=30 h[7688]=3 a[7688]=235 w[7688]={p[169]}
-i[7717]={name="Ravager",kind=13,ilvl=42,q=3,phase=1,icon="inv_weapon_halberd_05",stats={},wt="Axe",hand=4,speed=3.5,low=104,high=157,effects=true,special=true}l[7717]=37 w[7717]={p[173]}
+i[7717]={name="Ravager",kind=13,ilvl=42,q=3,phase=1,icon="inv_weapon_halberd_05",stats={},wt="Axe",hand=4,speed=3.5,low=104,high=157,proc=6.8,effects=true,special=true}l[7717]=37 w[7717]={p[173]}
 i[7718]={name="Herod's Shoulder",kind=3,ilvl=42,q=3,phase=1,icon="inv_shoulder_01",stats={sta=15,ap=12,rap=12}}l[7718]=37 h[7718]=3 a[7718]=196 w[7718]={p[173]}
 i[7719]={name="Raging Berserker's Helm",kind=1,ilvl=42,q=3,phase=1,icon="inv_helmet_25",stats={str=13,sta=8,cr=14}}l[7719]=37 h[7719]=3 a[7719]=213 w[7719]={p[173]}
 i[7724]={name="Gauntlets of Divinity",kind=7,ilvl=44,q=3,phase=1,icon="inv_gauntlets_19",stats={sta=7,ap=32,rap=32}}l[7724]=39 h[7724]=3 a[7724]=168 w[7724]={p[174]}
-i[7753]={name="Bloodspiller",kind=13,ilvl=32,q=3,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=2.7,low=57,high=87,effects=true,special=true}l[7753]=27 w[7753]={p[38]}
+i[7753]={name="Bloodspiller",kind=13,ilvl=32,q=3,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=2.7,low=57,high=87,proc=3.8,effects=true,special=true}l[7753]=27 w[7753]={p[38]}
 i[7759]={name="Archon Chestpiece",kind=5,ilvl=38,q=3,phase=1,icon="inv_chest_chain_11",stats={str=12,sta=12,heal=9,sp=9}}l[7759]=33 h[7759]=3 a[7759]=245 w[7759]={p[38]}
 i[7920]={name="Mithril Plate Pants",kind=9,ilvl=42,q=2,phase=1,icon="inv_pants_04",stats={spi=11,dodge=12}}l[7920]=40 h[7920]=3 a[7920]=208 w[7920]={p[50]}
 i[7924]={name="Mithril Plate Bracers",kind=6,ilvl=43,q=2,phase=1,icon="inv_bracer_07",stats={sta=6,spi=7}}l[7924]=40 h[7924]=3 a[7924]=106 w[7924]={p[50]}
@@ -5732,14 +5732,14 @@ i[9396]={name="Legguards of the Vault",kind=9,ilvl=39,q=3,phase=1,icon="inv_pant
 i[9405]={name="Girdle of Golem Strength",kind=8,ilvl=33,q=3,phase=1,icon="inv_belt_27",stats={str=12,def=3}}l[9405]=28 h[9405]=3 a[9405]=128
 i[9409]={name="Ironaya's Bracers",kind=6,ilvl=42,q=3,phase=1,icon="inv_bracer_19",stats={armorValue=50},suffix=s[17],points=13}l[9409]=37 h[9409]=3 a[9409]=115 w[9409]={p[165]}
 i[9411]={name="Rockshard Pauldrons",kind=3,ilvl=46,q=3,phase=1,icon="inv_shoulder_02",stats={str=3,int=13,heal=12,sp=12,spi=6}}l[9411]=41 h[9411]=3 a[9411]=209 w[9411]={p[186]}
-i[9425]={name="Pendulum of Doom",kind=13,ilvl=44,q=3,phase=1,icon="inv_weapon_halberd_08",stats={},wt="Axe",hand=4,speed=4,low=124,high=187,effects=true,special=true}l[9425]=39 w[9425]={p[181]}
+i[9425]={name="Pendulum of Doom",kind=13,ilvl=44,q=3,phase=1,icon="inv_weapon_halberd_08",stats={},wt="Axe",hand=4,speed=4,low=124,high=187,proc=5.2,effects=true,special=true}l[9425]=39 w[9425]={p[181]}
 i[9430]={name="Spaulders of a Lost Age",kind=3,ilvl=45,q=3,phase=1,icon="inv_shoulder_18",stats={sta=10,heal=12,sp=12,hp5=15}}l[9430]=40 h[9430]=3 a[9430]=205 w[9430]={p[181]}
 i[9435]={name="Reticulated Bone Gauntlets",kind=7,ilvl=36,q=3,phase=1,icon="inv_gauntlets_11",stats={str=13,sta=5}}l[9435]=31 h[9435]=3 a[9435]=149
 i[9445]={name="Grubbis Paws",kind=7,ilvl=34,q=3,phase=1,icon="inv_gauntlets_17",stats={str=6,agi=5,spi=9}}l[9445]=29 h[9445]=3 a[9445]=144 w[9445]={p[188]}
 i[9459]={name="Thermaplugg's Left Arm",kind=13,ilvl=36,q=3,phase=1,icon="inv_axe_03",stats={str=17,sta=5,int=4},wt="Axe",hand=4,speed=2.7,low=67,high=102}l[9459]=31 w[9459]={p[193]}
 i[9469]={name="Gahz'rilla Scale Armor",kind=5,ilvl=48,q=3,phase=1,icon="inv_chest_chain_06",stats={sta=10,heal=33,sp=11,spi=16}}l[9469]=43 h[9469]=3 a[9469]=290 w[9469]={p[194]}
 i[9481]={name="The Minotaur",kind=13,ilvl=49,q=3,phase=1,icon="inv_axe_03",stats={str=8,sta=24,armorValue=50},wt="Axe",hand=4,speed=3.2,low=109,high=164}l[9481]=44 w[9481]={p[6]}
-i[9486]={name="Supercharger Battle Axe",kind=13,ilvl=28,q=3,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=4,speed=2.8,low=51,high=78,effects=true,special=true}l[9486]=23 w[9486]={p[197]}
+i[9486]={name="Supercharger Battle Axe",kind=13,ilvl=28,q=3,phase=1,icon="inv_axe_21",stats={},wt="Axe",hand=4,speed=2.8,low=51,high=78,proc=3.7,effects=true,special=true}l[9486]=23 w[9486]={p[197]}
 i[9510]={name="Caverndeep Trudgers",kind=10,ilvl=32,q=3,phase=1,icon="inv_boots_01",stats={str=4,sta=10,armorValue=40}}l[9510]=27 h[9510]=3 a[9510]=154 w[9510]={p[197]}
 i[9521]={name="Skullsplitter",kind=13,ilvl=41,q=2,phase=1,icon="inv_axe_06",stats={str=15,sta=4},wt="Axe",hand=4,speed=2.9,low=70,high=105,faction=2}w[9521]={p[198]}
 i[9625]={name="Dual Reinforced Leggings",kind=9,ilvl=37,q=3,phase=1,icon="inv_pants_03",stats={str=12,def=5,armorValue=120}}h[9625]=3 a[9625]=211 w[9625]={p[203],p[204]}
@@ -5857,7 +5857,7 @@ i[11749]={name="Searingscale Leggings",kind=9,ilvl=53,q=3,phase=1,icon="inv_pant
 i[11765]={name="Pyremail Wristguards",kind=6,ilvl=57,q=3,phase=1,icon="inv_bracer_18",stats={resFire=10},suffix=s[29],points=18}l[11765]=52 h[11765]=3 a[11765]=148 w[11765]={p[301]}
 i[11783]={name="Chillsteel Girdle",kind=8,ilvl=57,q=3,phase=1,icon="inv_belt_33",stats={int=16,heal=18,sp=6,spi=7,resFrost=10}}l[11783]=52 h[11783]=3 a[11783]=190 w[11783]={p[302]}
 i[11814]={name="Molten Fists",kind=7,ilvl=58,q=3,phase=1,icon="inv_gauntlets_04",stats={agi=10,sta=11,int=11,resFire=10}}l[11814]=53 h[11814]=3 a[11814]=215 w[11814]={p[305]}
-i[11816]={name="Angerforge's Battle Axe",kind=13,ilvl=56,q=3,phase=1,icon="inv_weapon_halberd_06",stats={str=22,sta=11},wt="Axe",hand=4,speed=2.6,low=100,high=150,effects=true,special=true}l[11816]=51 w[11816]={p[306]}
+i[11816]={name="Angerforge's Battle Axe",kind=13,ilvl=56,q=3,phase=1,icon="inv_weapon_halberd_06",stats={str=22,sta=11},wt="Axe",hand=4,speed=2.6,low=100,high=150,proc=3.6,effects=true,special=true}l[11816]=51 w[11816]={p[306]}
 i[11820]={name="Royal Decorated Armor",kind=5,ilvl=58,q=3,phase=1,icon="inv_chest_plate04",stats={str=9,agi=12,sta=26}}l[11820]=53 h[11820]=3 a[11820]=344 w[11820]={p[306]}
 i[11842]={name="Lead Surveyor's Mantle",kind=3,ilvl=55,q=3,phase=1,icon="inv_shoulder_15",stats={int=14,heal=15,sp=15,spi=9}}l[11842]=50 h[11842]=3 a[11842]=246 w[11842]={p[308]}
 i[11861]={name="Girdle of Reprisal",kind=8,ilvl=46,q=2,phase=1,icon="inv_belt_27",stats={str=12},effects=true,special=true}h[11861]=3 a[11861]=143 w[11861]={p[311]}
@@ -5906,7 +5906,7 @@ i[12994]={name="Thorbia's Gauntlets",kind=7,ilvl=23,q=3,phase=1,icon="inv_gauntl
 i[13003]={name="Lord Alexander's Battle Axe",kind=13,ilvl=56,q=3,phase=1,icon="inv_weapon_halberd_02",stats={str=16,agi=17,sta=16},wt="Axe",hand=4,speed=3.2,low=123,high=185}l[13003]=51
 i[13010]={name="Dreamsinger Legguards",kind=9,ilvl=26,q=3,phase=1,icon="inv_pants_03",stats={str=8,sta=8,spi=5}}l[13010]=21 h[13010]=3 a[13010]=179
 i[13012]={name="Yorgen Bracers",kind=6,ilvl=27,q=3,phase=1,icon="inv_bracer_02",stats={str=6,agi=3,sta=3}}l[13012]=22 h[13012]=3 a[13012]=91
-i[13016]={name="Killmaim",kind=13,ilvl=26,q=3,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=3.2,low=55,high=84,effects=true,special=true}l[13016]=21
+i[13016]={name="Killmaim",kind=13,ilvl=26,q=3,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=4,speed=3.2,low=55,high=84,proc=1.7,effects=true,special=true}l[13016]=21
 i[13017]={name="Hellslayer Battle Axe",kind=13,ilvl=40,q=3,phase=1,icon="inv_axe_24",stats={ap=34,rap=34},wt="Axe",hand=4,speed=2.9,low=82,high=124,mobs={[8]={ap=33,rap=33}},effects=true,stated=true}l[13017]=35
 i[13018]={name="Executioner's Cleaver",kind=13,ilvl=48,q=3,phase=1,icon="inv_axe_24",stats={str=23,hr=10},wt="Axe",hand=4,speed=3.8,low=127,high=191}l[13018]=43 w[13018]={p[14]}
 i[13090]={name="Breastplate of the Chosen",kind=5,ilvl=63,q=3,phase=1,icon="inv_chest_chain_16",stats={str=14,agi=14,sta=14,int=14,spi=14}}l[13090]=58 h[13090]=3 a[13090]=370
@@ -5930,7 +5930,7 @@ i[13244]={name="Gilded Gauntlets",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets
 i[13255]={name="Trueaim Gauntlets",kind=7,ilvl=59,q=3,phase=1,icon="inv_gauntlets_30",stats={phys=1,rhit=3}}l[13255]=54 h[13255]=3 a[13255]=218 w[13255]={p[368]}
 i[13260]={name="Wind Dancer Boots",kind=10,ilvl=61,q=3,phase=1,icon="inv_boots_01",stats={agi=12,spi=16,dodge=12}}l[13260]=56 h[13260]=3 a[13260]=247 w[13260]={p[397]}
 i[13284]={name="Swiftdart Battleboots",kind=10,ilvl=58,q=3,phase=1,icon="inv_boots_01",stats={agi=17,sta=11,int=10}}l[13284]=53 h[13284]=3 a[13284]=236 w[13284]={p[399]}
-i[13285]={name="The Blackrock Slicer",kind=13,ilvl=58,q=3,phase=1,icon="inv_weapon_halberd_11",stats={},wt="Axe",hand=4,speed=4,low=159,high=239,effects=true,special=true}l[13285]=53 w[13285]={p[399]}
+i[13285]={name="The Blackrock Slicer",kind=13,ilvl=58,q=3,phase=1,icon="inv_weapon_halberd_11",stats={},wt="Axe",hand=4,speed=4,low=159,high=239,proc=7.5,effects=true,special=true}l[13285]=53 w[13285]={p[399]}
 i[13344]={name="Dracorian Gauntlets",kind=7,ilvl=63,q=3,phase=1,icon="inv_gauntlets_31",stats={sta=10,int=11,heal=19,sp=19,spi=9}}l[13344]=58 h[13344]=3 a[13344]=231 w[13344]={p[401]}
 i[13359]={name="Crown of Tyranny",kind=1,ilvl=63,q=3,phase=1,icon="inv_helmet_03",stats={sta=25,ap=40,rap=40,cr=14}}l[13359]=58 h[13359]=3 a[13359]=301 w[13359]={p[343]}
 i[13383]={name="Woollies of the Prancing Minstrel",kind=9,ilvl=58,q=3,phase=1,icon="inv_pants_14",stats={sta=12,int=10,heal=15,sp=5,mp5=10}}l[13383]=53 h[13383]=3 a[13383]=301 w[13383]={p[1]}
@@ -5942,7 +5942,7 @@ i[13538]={name="Windshrieker Pauldrons",kind=3,ilvl=60,q=3,phase=1,icon="inv_sho
 i[13963]={name="Voone's Vice Grips",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets_15",stats={agi=9,sta=15,hr=15}}h[13963]=3 a[13963]=221 w[13963]={p[422],p[423]}
 i[13967]={name="Windreaver Greaves",kind=10,ilvl=61,q=3,phase=1,icon="inv_boots_plate_04",stats={agi=20,int=4,hr=10}}l[13967]=56 h[13967]=3 a[13967]=247 w[13967]={p[421]}
 i[13969]={name="Loomguard Armbraces",kind=6,ilvl=61,q=3,phase=1,icon="inv_bracer_16",stats={sta=6,int=7,heal=29,sp=10,mp5=3}}l[13969]=56 h[13969]=3 a[13969]=157 w[13969]={p[421]}
-i[13983]={name="Gravestone War Axe",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_halberd_09",stats={},wt="Axe",hand=4,speed=3.4,low=144,high=217,effects=true,special=true}l[13983]=57 w[13983]={p[421]}
+i[13983]={name="Gravestone War Axe",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_halberd_09",stats={},wt="Axe",hand=4,speed=3.4,low=144,high=217,proc=5.3,effects=true,special=true}l[13983]=57 w[13983]={p[421]}
 i[14147]={name="Cavedweller Bracers",kind=6,ilvl=18,q=3,phase=1,icon="inv_bracer_07",stats={str=2,spi=3}}l[14147]=13 h[14147]=3 a[14147]=78 w[14147]={p[431]}
 i[14522]={name="Maelstrom Leggings",kind=9,ilvl=62,q=3,phase=1,icon="inv_pants_04",stats={sta=20,int=20,heal=22,sp=8,spi=10}}l[14522]=57 h[14522]=3 a[14522]=320 w[14522]={p[400]}
 i[14536]={name="Bonebrace Hauberk",kind=5,ilvl=61,q=3,phase=1,icon="inv_chest_chain_14",stats={int=15,spi=4,ap=56,rap=56}}l[14536]=56 h[14536]=3 a[14536]=360 w[14536]={p[434]}
@@ -6124,7 +6124,7 @@ i[16988]={name="Fiery Chain Shoulders",kind=3,ilvl=62,q=4,phase=2,icon="inv_shou
 i[16989]={name="Fiery Chain Girdle",kind=8,ilvl=59,q=4,phase=2,icon="inv_belt_13",stats={sta=10,int=9,spi=8,resFire=24}}l[16989]=54 h[16989]=3 a[16989]=214 w[16989]={p[50]}
 i[17007]={name="Stonerender Gauntlets",kind=7,ilvl=51,q=4,phase=1,icon="inv_gauntlets_15",stats={str=20,sta=11,int=7,heal=9,sp=9}}l[17007]=46 h[17007]=3 a[17007]=209 w[17007]={p[501],p[266]}
 i[17714]={name="Bracers of the Stone Princess",kind=6,ilvl=54,q=3,phase=1,icon="inv_bracer_14",stats={sta=6,int=5,ap=28,rap=28}}l[17714]=49 h[17714]=3 a[17714]=141 w[17714]={p[446]}
-i[17730]={name="Gatorbite Axe",kind=13,ilvl=53,q=3,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=4,speed=3.2,low=117,high=176,effects=true,special=true}l[17730]=48 w[17730]={p[448]}
+i[17730]={name="Gatorbite Axe",kind=13,ilvl=53,q=3,phase=1,icon="inv_axe_04",stats={},wt="Axe",hand=4,speed=3.2,low=117,high=176,proc=4.2,effects=true,special=true}l[17730]=48 w[17730]={p[448]}
 i[17736]={name="Rockgrip Gauntlets",kind=7,ilvl=53,q=3,phase=1,icon="inv_gauntlets_28",stats={sta=10,int=11,ap=28,rap=28}}l[17736]=48 h[17736]=3 a[17736]=198 w[17736]={p[445]}
 i[17754]={name="Infernal Trickster Leggings",kind=9,ilvl=50,q=3,phase=1,icon="inv_pants_wolf",stats={agi=20,int=8,spi=10,rhit=1}}l[17754]=45 h[17754]=3 a[17754]=263 w[17754]={p[515]}
 i[17767]={name="Bloomsprout Headpiece",kind=1,ilvl=51,q=3,phase=1,icon="inv_helmet_17",stats={sta=15,ap=36,rap=36,resNature=10}}l[17767]=46 h[17767]=3 a[17767]=249 w[17767]={p[512]}
@@ -6136,7 +6136,7 @@ i[18304]={name="Greenroot Mail",kind=5,ilvl=58,q=2,phase=1,icon="inv_chest_plate
 i[18318]={name="Merciful Greaves",kind=10,ilvl=59,q=3,phase=1,icon="inv_boots_01",stats={sta=14,int=14,heal=20,sp=7}}l[18318]=54 h[18318]=3 a[18318]=240 w[18318]={p[542]}
 i[18319]={name="Fervent Helm",kind=1,ilvl=58,q=3,phase=1,icon="inv_helmet_38",stats={sta=14,parry=15,hp5=12},suffix=s[34],points=33}l[18319]=53 h[18319]=3 a[18319]=279 w[18319]={p[541]}
 i[18320]={name="Demondash Spaulders",kind=3,ilvl=58,q=3,phase=1,icon="inv_shoulder_23",stats={str=9,agi=14,sta=14}}l[18320]=53 h[18320]=3 a[18320]=258
-i[18324]={name="Waveslicer",kind=13,ilvl=58,q=3,phase=1,icon="inv_axe_17",stats={str=23,cr=14},wt="Axe",hand=4,speed=3.1,low=123,high=185,effects=true,special=true}l[18324]=53 w[18324]={p[540]}
+i[18324]={name="Waveslicer",kind=13,ilvl=58,q=3,phase=1,icon="inv_axe_17",stats={str=23,cr=14},wt="Axe",hand=4,speed=3.1,low=123,high=185,proc=2.3,effects=true,special=true}l[18324]=53 w[18324]={p[540]}
 i[18349]={name="Gauntlets of Accuracy",kind=7,ilvl=61,q=3,phase=1,icon="inv_gauntlets_12",stats={agi=15,spi=13,hr=10}}l[18349]=56 h[18349]=3 a[18349]=225 w[18349]={p[544]}
 i[18367]={name="Gordok's Gauntlets",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets_09",stats={sta=10,int=10,heal=11,sp=11,cr=14}}h[18367]=3 a[18367]=221 w[18367]={p[549]}
 i[18378]={name="Silvermoon Leggings",kind=9,ilvl=62,q=3,phase=1,icon="inv_pants_03",stats={agi=6,sta=16,int=16,heal=18,sp=18,pierce=2,spi=10}}l[18378]=57 h[18378]=3 a[18378]=320 w[18378]={p[551]}
@@ -6151,7 +6151,7 @@ i[18508]={name="Swift Flight Bracers",kind=6,ilvl=62,q=3,phase=1,icon="inv_brace
 i[18524]={name="Leggings of Destruction",kind=9,ilvl=63,q=3,phase=1,icon="inv_pants_03",stats={agi=14,sta=21,int=13,cr=14}}l[18524]=58 h[18524]=3 a[18524]=324 w[18524]={p[576]}
 i[18527]={name="Harmonious Gauntlets",kind=7,ilvl=63,q=3,phase=1,icon="inv_gauntlets_10",stats={sta=10,int=10,heal=33,sp=11,spi=10}}l[18527]=58 h[18527]=3 a[18527]=231 w[18527]={p[576]}
 i[18530]={name="Ogre Forged Hauberk",kind=5,ilvl=62,q=3,phase=1,icon="inv_chest_chain_12",stats={str=8,agi=20,sta=13,int=8,cr=14}}l[18530]=57 h[18530]=3 a[18530]=365 w[18530]={p[572]}
-i[18538]={name="Treant's Bane",kind=13,ilvl=63,q=4,phase=1,icon="inv_axe_10",stats={str=10,sta=9,cr=28},wt="Axe",hand=4,speed=2.7,low=128,high=193,effects=true,special=true}l[18538]=58 w[18538]={p[572]}
+i[18538]={name="Treant's Bane",kind=13,ilvl=63,q=4,phase=1,icon="inv_axe_10",stats={str=10,sta=9,cr=28},wt="Axe",hand=4,speed=2.7,low=128,high=193,proc=6,effects=true,special=true}l[18538]=58 w[18538]={p[572]}
 i[18676]={name="Sash of the Windreaver",kind=8,ilvl=62,q=3,phase=1,icon="inv_belt_31",stats={sta=6,int=7,nature=30,spi=7}}l[18676]=57 h[18676]=3 a[18676]=205 w[18676]={p[582]}
 i[18686]={name="Bone Golem Shoulders",kind=3,ilvl=62,q=3,phase=1,icon="inv_shoulder_03",stats={agi=19,sta=9,int=12}}l[18686]=57 h[18686]=3 a[18686]=274 w[18686]={p[433]}
 i[18694]={name="Shadowy Mail Greaves",kind=10,ilvl=62,q=3,phase=1,icon="inv_boots_01",stats={sta=20,ap=14,rap=14,resShadow=10},mobs={[6]={ap=18,rap=18}},effects=true,stated=true}l[18694]=57 h[18694]=3 a[18694]=251 w[18694]={p[400]}
@@ -6414,10 +6414,10 @@ i[273810]={name="Ogre Grips",kind=7,ilvl=30,q=3,phase=1,icon="inv_gauntlets_05",
 i[273842]={name="Treacherous Treads",kind=10,ilvl=28,q=3,phase=1,icon="inv_boots_02",stats={str=5,sta=7},effects=true,special=true}l[273842]=23 h[273842]=3 a[273842]=145 w[273842]={p[1064]}
 i[273846]={name="Twilight Lord Girdle",kind=8,ilvl=30,q=3,phase=1,icon="inv_belt_27",stats={str=8,blockv=6,resShadow=5}}l[273846]=25 h[273846]=3 a[273846]=123 w[273846]={p[16]}
 i[274161]={name="Quillord Mail Leggings",kind=9,ilvl=34,q=3,phase=1,icon="inv_pants_10",stats={sta=11,spi=8,block=10}}l[274161]=29 h[274161]=3 a[274161]=202 w[274161]={p[130]}
-i[274270]={name="Weed Whacker",kind=13,ilvl=57,q=2,phase=1,icon="inv_throwingaxe_06",stats={str=12},wt="Axe",hand=4,speed=3.1,low=109,high=165,effects=true,special=true}w[274270]={p[1080]}
+i[274270]={name="Weed Whacker",kind=13,ilvl=57,q=2,phase=1,icon="inv_throwingaxe_06",stats={str=12},wt="Axe",hand=4,speed=3.1,low=109,high=165,proc=2.3,effects=true,special=true}w[274270]={p[1080]}
 i[274291]={name="Polished Skullcap",kind=1,ilvl=36,q=3,phase=1,icon="inv_helmet_16",stats={str=7,sta=8,resShadow=14}}l[274291]=31 h[274291]=3 a[274291]=193 w[274291]={p[168]}
 i[274430]={name="Rock Sentinel Slicer",kind=13,ilvl=44,q=3,phase=1,icon="inv_axe_04",stats={int=12,heal=94,sp=31},wt="Axe",hand=4,speed=2.8,low=64,high=97,effects=true,special=true}l[274430]=39 w[274430]={p[1082]}
-i[274484]={name="Axe of Inevitable Ruin",kind=13,ilvl=42,q=3,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=4,speed=3,low=89,high=134,effects=true,special=true}l[274484]=37 w[274484]={p[165]}
+i[274484]={name="Axe of Inevitable Ruin",kind=13,ilvl=42,q=3,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=4,speed=3,low=89,high=134,proc=5.9,effects=true,special=true}l[274484]=37 w[274484]={p[165]}
 i[274485]={name="Axe of Lingering Dread",kind=13,ilvl=44,q=3,phase=1,icon="inv_axe_01",stats={dodge=12,parry=15},wt="Axe",hand=4,speed=3,low=93,high=140}l[274485]=39 w[274485]={p[1082]}
 i[274600]={name="Berserker Shackles",kind=6,ilvl=39,q=3,phase=1,stats={str=7,def=6}}l[274600]=34 h[274600]=3 a[274600]=109 w[274600]={p[1084]}
 i[274607]={name="Viscera Spaulders",kind=3,ilvl=41,q=3,phase=1,stats={str=9,sta=10,armorValue=70}}l[274607]=36 h[274607]=3 a[274607]=193 w[274607]={p[1087]}
@@ -6457,7 +6457,7 @@ i[277233]={name="Clinking Mail Legguards",kind=9,ilvl=45,q=2,phase=1,stats={sta=
 i[278205]={name="Longwatch Handguards",kind=7,ilvl=65,q=4,phase=1,icon="inv_gauntlets_26",stats={agi=27,int=13,cr=14}}l[278205]=60 h[278205]=3 a[278205]=260 w[278205]={p[535]}
 i[278206]={name="Dreamcaller's Visage",kind=1,ilvl=65,q=4,phase=1,icon="ability_creature_disease_04",stats={sta=27,int=13,heal=40,sp=13,mp5=8}}l[278206]=60 h[278206]=3 a[278206]=338 w[278206]={p[535]}
 i[278213]={name="Stormroot Bindings",kind=6,ilvl=65,q=4,phase=1,icon="inv_bracer_02",stats={sta=10,int=7,heal=21,sp=21,spi=6,resNature=7}}l[278213]=60 h[278213]=3 a[278213]=182 w[278213]={p[535]}
-i[278217]={name="Wyr'raendor, the Rotcleaver",kind=13,ilvl=70,q=4,phase=1,icon="inv_axe_2h_raidhyjalc60_d_01",stats={str=29,sta=24},wt="Axe",hand=4,speed=3.7,low=198,high=298,mobs={[4]={ap=30,rap=30}},effects=true,special=true}l[278217]=60 w[278217]={p[1184]}
+i[278217]={name="Wyr'raendor, the Rotcleaver",kind=13,ilvl=70,q=4,phase=1,icon="inv_axe_2h_raidhyjalc60_d_01",stats={str=29,sta=24},wt="Axe",hand=4,speed=3.7,low=198,high=298,proc=4.2,mobs={[4]={ap=30,rap=30}},effects=true,special=true}l[278217]=60 w[278217]={p[1184]}
 i[278238]={name="Thornrot Treads",kind=10,ilvl=65,q=4,phase=1,icon="inv_boots_04",stats={sta=8,int=18,heal=18,sp=6},effects=true,special=true}l[278238]=60 h[278238]=3 a[278238]=286 w[278238]={p[1184]}
 i[278251]={name="Blightbark Hauberk",kind=5,ilvl=65,q=4,phase=1,icon="inv_chest_chain_04",stats={sta=16,int=14,heal=27,sp=27,spi=14,hr=16},mobs={[4]={sp=16}},effects=true,stated=true}l[278251]=60 h[278251]=3 a[278251]=416 w[278251]={p[1184]}
 i[278256]={name="Belt of Endless Marches",kind=8,ilvl=68,q=4,phase=1,stats={agi=27,sta=8,int=15,spi=8}}l[278256]=60 h[278256]=3 a[278256]=244 w[278256]={p[1185]}
@@ -7795,7 +7795,7 @@ i[280962]={name="Spiritcaller Mantle",kind=3,ilvl=70,q=4,phase=1,stats={sta=17,i
 i[280963]={name="Spiritcaller Headdress",kind=1,ilvl=70,q=4,phase=1,stats={sta=22,int=13,heal=24,sp=24,pierce=5,hr=10,resNature=10},set=2111}l[280963]=60 h[280963]=3 a[280963]=362 w[280963]={p[504]}
 ]==]},
 {"PALADIN",[==[
-i[6953]={name="Verigan's Fist",kind=13,ilvl=31,q=3,phase=1,icon="inv_hammer_05",stats={sta=5,int=6,spi=10},wt="Mace",hand=4,speed=3.2,low=65,high=99,effects=true,special=true}w[6953]={p[152]}
+i[6953]={name="Verigan's Fist",kind=13,ilvl=31,q=3,phase=1,icon="inv_hammer_05",stats={sta=5,int=6,spi=10},wt="Mace",hand=4,speed=3.2,low=65,high=99,proc=1.8,effects=true,special=true}w[6953]={p[152]}
 i[16409]={name="Knight-Lieutenant's Lamellar Sabatons",kind=10,ilvl=63,q=3,phase=1,icon="inv_boots_plate_03",stats={str=15,agi=6,sta=16,int=7},unique=true}l[16409]=58 h[16409]=4 a[16409]=452 w[16409]={p[164]}
 i[16410]={name="Knight-Lieutenant's Lamellar Gauntlets",kind=7,ilvl=63,q=3,phase=1,icon="inv_gauntlets_29",stats={str=15,sta=16},unique=true,effects=true,special=true}l[16410]=58 h[16410]=4 a[16410]=410 w[16410]={p[164]}
 i[16411]={name="Knight-Captain's Lamellar Cinch",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_27",stats={str=9,sta=15,int=10,spi=9},unique=true}l[16411]=55 h[16411]=4 a[16411]=353 w[16411]={p[164]}
@@ -7885,7 +7885,7 @@ i[226992]={name="Soulforge Chestguards",kind=5,ilvl=60,q=4,phase=1,icon="inv_che
 i[228175]={name="Libram of Holy Alacrity",kind=14,ilvl=60,q=3,phase=1,icon="inv_relics_libramofhope",stats={},ranged=7,effects=true,special=true}l[228175]=55 w[228175]={p[307],p[997]}
 i[249397]={name="Tenets of the Silver Hand",kind=14,ilvl=25,q=3,phase=1,icon="inv_misc_book_13",stats={},ranged=7,effects=true,special=true}l[249397]=20 w[249397]={p[307]}
 i[249442]={name="Libram of Invocation",kind=14,ilvl=45,q=3,phase=1,icon="inv_relics_libramofhope",stats={},ranged=7,effects=true,special=true}l[249442]=40 w[249442]={p[307]}
-i[267369]={name="Wolfsbane",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_25",stats={sta=9,int=10},wt="Sword",hand=4,speed=3.4,low=69,high=105,effects=true,special=true}w[267369]={p[1021]}
+i[267369]={name="Wolfsbane",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_25",stats={sta=9,int=10},wt="Sword",hand=4,speed=3.4,low=69,high=105,proc=1.8,effects=true,special=true}w[267369]={p[1021]}
 i[272404]={name="Vindicator's Belt",kind=8,ilvl=60,q=4,phase=1,icon="inv_belt_07",stats={str=24,sta=11,heal=16,sp=16}}l[272404]=60 h[272404]=4 a[272404]=385 w[272404]={p[997]}
 i[272405]={name="Redeemer's Waistcord",kind=8,ilvl=60,q=4,phase=1,icon="inv_belt_11",stats={sta=24,heal=23,sp=8,cr=14}}l[272405]=60 h[272405]=4 a[272405]=385 w[272405]={p[997]}
 i[272434]={name="Sentinel's Libram",kind=14,ilvl=65,q=3,phase=1,icon="inv_misc_book_12",stats={},ranged=7,effects=true,special=true}l[272434]=60 w[272434]={p[997],p[164]}
@@ -8334,76 +8334,76 @@ i[281637]={name="Antique Bulwark",kind=13,ilvl=58,q=3,phase=1,stats={sta=13,def=
 i[281650]={name="Dragonscale Buckler",kind=13,ilvl=43,q=3,phase=1,icon="spell_shadow_grimward",stats={sta=9,def=3,blockv=23,resFire=7},wt="Shield",hand=3}l[281650]=38 a[281650]=1410 w[281650]={p[1273]}
 i[282555]={name="Shadowforge Shield",kind=13,ilvl=42,q=2,phase=1,icon="inv_shield_03",stats={sta=7,heal=8,sp=8,blockv=18},wt="Shield",hand=3}l[282555]=37 a[282555]=1148 w[282555]={p[1305]}
 i[284066]={name="Husk of the Husk",kind=13,ilvl=64,q=2,phase=1,icon="inv_shield_24",stats={heal=18,sp=6,spi=12,blockv=37},wt="Shield",hand=3}l[284066]=59 a[284066]=1946 w[284066]={p[1332]}
-i[285344]={name="Guard Captain's Barrier",kind=13,ilvl=29,q=3,phase=1,icon="inv_shield_04",stats={str=6,def=4,blockv=13},wt="Shield",hand=3,speed=2}l[285344]=24 a[285344]=642 w[285344]={p[1395]}
+i[285344]={name="Guard Captain's Barrier",kind=13,ilvl=29,q=3,phase=1,icon="inv_shield_04",stats={str=6,def=4,blockv=13},wt="Shield",hand=3,speed=2,faction=2}l[285344]=24 a[285344]=642 w[285344]={p[1395]}
 i[286609]={name="Krellack's Carapace",kind=13,ilvl=58,q=2,phase=1,icon="inv_shield_21",stats={spi=6,def=7,blockv=32},wt="Shield",hand=3}l[286609]=53 a[286609]=1776 w[286609]={p[1412]}
 i[286982]={name="Unearthed Barrier",kind=13,ilvl=32,q=3,phase=1,stats={sta=8,blockv=15},wt="Shield",hand=3,effects=true,special=true}l[286982]=27 a[286982]=699 w[286982]={p[14]}
 ]==]},
 {"WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID",[==[
 i[776]={name="Vendetta",kind=13,ilvl=31,q=3,phase=1,icon="inv_weapon_shortblade_02",stats={agi=7},wt="Dagger",hand=2,speed=1.3,low=17,high=33,unique=true}l[776]=26 w[776]={p[5]}
-i[899]={name="Venom Web Fang",kind=13,ilvl=19,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.5,low=10,high=19,effects=true,special=true}l[899]=14
+i[899]={name="Venom Web Fang",kind=13,ilvl=19,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.5,low=10,high=19,proc=0.2,effects=true,special=true}l[899]=14
 i[1935]={name="Assassin's Blade",kind=13,ilvl=24,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={str=3,agi=4},wt="Dagger",hand=2,speed=1.9,low=20,high=39}l[1935]=19 w[1935]={p[20]}
 i[1936]={name="Goblin Screwdriver",kind=13,ilvl=18,q=3,phase=1,icon="inv_weapon_shortblade_05",stats={agi=4},wt="Dagger",hand=2,speed=1.4,low=12,high=22}l[1936]=13 w[1936]={p[33]}
 i[2140]={name="Carving Knife",kind=13,ilvl=11,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.6,low=6,high=13,reduced={weaponDamageMin=4,weaponDamageMax=8,unroundedDps=4.01509},suffix=s[6],points=1}l[2140]=6
-i[2163]={name="Shadowblade",kind=13,ilvl=53,q=4,phase=1,icon="inv_sword_12",stats={agi=5,hr=10},wt="Dagger",hand=2,speed=1.8,low=49,high=91,unique=true,effects=true,special=true}l[2163]=48
-i[2164]={name="Gut Ripper",kind=13,ilvl=45,q=4,phase=1,icon="inv_sword_13",stats={},wt="Dagger",hand=2,speed=1.8,low=42,high=80,effects=true,special=true}l[2164]=40
+i[2163]={name="Shadowblade",kind=13,ilvl=53,q=4,phase=1,icon="inv_sword_12",stats={agi=5,hr=10},wt="Dagger",hand=2,speed=1.8,low=49,high=91,proc=2.1,unique=true,effects=true,special=true}l[2163]=48
+i[2164]={name="Gut Ripper",kind=13,ilvl=45,q=4,phase=1,icon="inv_sword_13",stats={},wt="Dagger",hand=2,speed=1.8,low=42,high=80,proc=2.6,effects=true,special=true}l[2164]=40
 i[2169]={name="Buzzer Blade",kind=13,ilvl=21,q=3,phase=1,icon="inv_weapon_shortblade_05",stats={heal=22,sp=22},wt="Dagger",hand=1,speed=1.5,low=9,high=18,mobs={[4]={sp=9}},effects=true,stated=true}l[2169]=16 w[2169]={p[34]}
 i[2236]={name="Blackfang",kind=13,ilvl=25,q=3,phase=1,icon="inv_weapon_shortblade_02",stats={spi=2,resShadow=5},wt="Dagger",hand=2,speed=1.5,low=17,high=32,unique=true}l[2236]=20
 i[2567]={name="Evocator's Blade",kind=13,ilvl=25,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={int=2,heal=28,sp=28,spi=5},wt="Dagger",hand=1,speed=1.6,low=12,high=23}l[2567]=20 w[2567]={p[22]}
-i[2912]={name="Claw of the Shadowmancer",kind=13,ilvl=32,q=3,phase=1,icon="inv_weapon_shortblade_16",stats={int=2},wt="Dagger",hand=2,speed=1.9,low=27,high=51,unique=true,effects=true,special=true}l[2912]=27
+i[2912]={name="Claw of the Shadowmancer",kind=13,ilvl=32,q=3,phase=1,icon="inv_weapon_shortblade_16",stats={int=2},wt="Dagger",hand=2,speed=1.9,low=27,high=51,proc=0.6,unique=true,effects=true,special=true}l[2912]=27
 i[2941]={name="Prison Shank",kind=13,ilvl=28,q=3,phase=1,icon="inv_weapon_shortblade_18",stats={agi=6,sta=2},wt="Dagger",hand=2,speed=1.8,low=22,high=42}l[2941]=23 w[2941]={p[54]}
 i[3187]={name="Sacrificial Kris",kind=13,ilvl=44,q=2,phase=1,icon="inv_weapon_shortblade_03",stats={},wt="Dagger",hand=2,speed=1.4,low=25,high=47,reduced={weaponDamageMin=16,weaponDamageMax=31,unroundedDps=17.28718},suffix=s[7],points=8}l[3187]=39
-i[3336]={name="Flesh Piercer",kind=13,ilvl=29,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=2,low=21,high=40,effects=true,special=true}l[3336]=24
+i[3336]={name="Flesh Piercer",kind=13,ilvl=29,q=2,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=2,low=21,high=40,proc=0.5,effects=true,special=true}l[3336]=24
 i[3413]={name="Doomspike",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_29",stats={str=3,sta=3},wt="Dagger",hand=2,speed=1.5,low=18,high=34}l[3413]=22 w[3413]={p[22]}
 i[4088]={name="Dreadblade",kind=13,ilvl=47,q=2,phase=1,icon="inv_sword_41",stats={},wt="Dagger",hand=2,speed=1.5,low=29,high=55,reduced={weaponDamageMin=19,weaponDamageMax=37,unroundedDps=18.752966},suffix=s[7],points=8}l[4088]=42
 i[4091]={name="Widowmaker",kind=13,ilvl=47,q=3,phase=1,icon="inv_weapon_shortblade_03",stats={str=7,agi=8},wt="Dagger",hand=2,speed=1.9,low=42,high=78,unique=true}l[4091]=42
-i[4446]={name="Blackvenom Blade",kind=13,ilvl=28,q=3,phase=1,icon="inv_weapon_shortblade_02",stats={agi=1},wt="Dagger",hand=2,speed=1.8,low=22,high=42,effects=true,special=true}l[4446]=23
-i[4449]={name="Naraxis' Fang",kind=13,ilvl=29,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.6,low=17,high=32,effects=true,special=true}l[4449]=24
+i[4446]={name="Blackvenom Blade",kind=13,ilvl=28,q=3,phase=1,icon="inv_weapon_shortblade_02",stats={agi=1},wt="Dagger",hand=2,speed=1.8,low=22,high=42,proc=1.6,effects=true,special=true}l[4446]=23
+i[4449]={name="Naraxis' Fang",kind=13,ilvl=29,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.6,low=17,high=32,proc=1.1,effects=true,special=true}l[4449]=24
 i[4454]={name="Talon of Vultros",kind=13,ilvl=28,q=3,phase=1,icon="inv_weapon_shortblade_16",stats={agi=6,spi=3},wt="Dagger",hand=2,speed=2,low=24,high=46,unique=true}l[4454]=23
 i[5267]={name="Scarlet Kris",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_shortblade_03",stats={agi=10,sta=10},wt="Dagger",hand=2,speed=1.5,low=43,high=81,unique=true}l[5267]=58
-i[5616]={name="Gutwrencher",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_31",stats={},wt="Dagger",hand=2,speed=1.6,low=35,high=66,unique=true,effects=true,special=true}l[5616]=42 w[5616]={p[6]}
-i[5752]={name="Wyvern Tailspike",kind=13,ilvl=27,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={},wt="Dagger",hand=2,speed=1.8,low=17,high=33,effects=true,special=true}l[5752]=22
-i[5756]={name="Sliverblade",kind=13,ilvl=37,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={},wt="Dagger",hand=2,speed=1.4,low=24,high=46,effects=true,special=true}l[5756]=32 w[5756]={p[38]}
-i[6220]={name="Meteor Shard",kind=13,ilvl=28,q=3,phase=1,icon="inv_weapon_shortblade_25",stats={resFire=3},wt="Dagger",hand=2,speed=1.8,low=22,high=42,unique=true,effects=true,special=true}l[6220]=23 w[6220]={p[116]}
+i[5616]={name="Gutwrencher",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_31",stats={},wt="Dagger",hand=2,speed=1.6,low=35,high=66,proc=2.6,unique=true,effects=true,special=true}l[5616]=42 w[5616]={p[6]}
+i[5752]={name="Wyvern Tailspike",kind=13,ilvl=27,q=2,phase=1,icon="inv_weapon_shortblade_16",stats={},wt="Dagger",hand=2,speed=1.8,low=17,high=33,proc=1,effects=true,special=true}l[5752]=22
+i[5756]={name="Sliverblade",kind=13,ilvl=37,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={},wt="Dagger",hand=2,speed=1.4,low=24,high=46,proc=2.1,effects=true,special=true}l[5756]=32 w[5756]={p[38]}
+i[6220]={name="Meteor Shard",kind=13,ilvl=28,q=3,phase=1,icon="inv_weapon_shortblade_25",stats={resFire=3},wt="Dagger",hand=2,speed=1.8,low=22,high=42,proc=1.1,unique=true,effects=true,special=true}l[6220]=23 w[6220]={p[116]}
 i[6331]={name="Howling Blade",kind=13,ilvl=38,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={agi=4},wt="Dagger",hand=2,speed=1.8,low=32,high=61,unique=true,effects=true,special=true}l[6331]=33
 i[6448]={name="Tail Spike",kind=13,ilvl=21,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={str=3,agi=3},wt="Dagger",hand=2,speed=1.8,low=17,high=33}l[6448]=16 w[6448]={p[122]}
 i[6660]={name="Julie's Dagger",kind=13,ilvl=55,q=3,phase=1,icon="inv_weapon_shortblade_07",stats={},wt="Dagger",hand=2,speed=1.3,low=33,high=62,effects=true,special=true}l[6660]=50
-i[6681]={name="Thornspike",kind=13,ilvl=32,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=1.7,low=24,high=46,effects=true,special=true}l[6681]=27 w[6681]={p[129]}
+i[6681]={name="Thornspike",kind=13,ilvl=32,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=1.7,low=24,high=46,proc=1.5,effects=true,special=true}l[6681]=27 w[6681]={p[129]}
 i[6691]={name="Swinetusk Shank",kind=13,ilvl=35,q=3,phase=1,icon="inv_misc_bone_06",stats={sta=6,heal=40,sp=40,spi=4},wt="Dagger",hand=1,speed=1.5,low=16,high=30}l[6691]=30 w[6691]={p[132]}
-i[6831]={name="Black Menace",kind=13,ilvl=44,q=3,phase=1,icon="inv_sword_13",stats={},wt="Dagger",hand=2,speed=1.5,low=31,high=58,faction=1,effects=true,special=true}w[6831]={p[144]}
-i[6904]={name="Bite of Serra'kis",kind=13,ilvl=28,q=3,phase=1,icon="inv_misc_monsterfang_01",stats={resNature=2},wt="Dagger",hand=2,speed=1.3,low=16,high=30,effects=true,special=true}l[6904]=23 w[6904]={p[148]}
+i[6831]={name="Black Menace",kind=13,ilvl=44,q=3,phase=1,icon="inv_sword_13",stats={},wt="Dagger",hand=2,speed=1.5,low=31,high=58,proc=2.6,faction=1,effects=true,special=true}w[6831]={p[144]}
+i[6904]={name="Bite of Serra'kis",kind=13,ilvl=28,q=3,phase=1,icon="inv_misc_monsterfang_01",stats={resNature=2},wt="Dagger",hand=2,speed=1.3,low=16,high=30,proc=1,effects=true,special=true}l[6904]=23 w[6904]={p[148]}
 i[7682]={name="Torturing Poker",kind=13,ilvl=34,q=3,phase=1,icon="inv_spear_01",stats={},wt="Dagger",hand=2,speed=1.7,low=22,high=45,unique=true,effects=true,special=true}l[7682]=29 w[7682]={p[167]}
 i[7714]={name="Hypnotic Blade",kind=13,ilvl=39,q=3,phase=1,icon="inv_weapon_shortblade_07",stats={int=8,heal=44,sp=44,spi=3},wt="Dagger",hand=1,speed=1.4,low=17,high=32}l[7714]=34 w[7714]={p[172]}
 i[7947]={name="Ebon Shiv",kind=13,ilvl=51,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={agi=9},wt="Dagger",hand=2,speed=1.7,low=36,high=67}l[7947]=46 w[7947]={p[50]}
-i[8006]={name="The Ziggler",kind=13,ilvl=39,q=3,phase=1,icon="inv_weapon_shortblade_25",stats={},wt="Dagger",hand=2,speed=1.7,low=31,high=59,effects=true,special=true}l[8006]=34
+i[8006]={name="The Ziggler",kind=13,ilvl=39,q=3,phase=1,icon="inv_weapon_shortblade_25",stats={},wt="Dagger",hand=2,speed=1.7,low=31,high=59,proc=0.9,effects=true,special=true}l[8006]=34
 i[9384]={name="Stonevault Shiv",kind=13,ilvl=36,q=3,phase=1,icon="inv_weapon_shortblade_18",stats={agi=7,sta=3},wt="Dagger",hand=2,speed=1.5,low=25,high=47,unique=true}l[9384]=31 w[9384]={p[181]}
-i[9453]={name="Toxic Revenger",kind=13,ilvl=32,q=3,phase=1,icon="inv_weapon_shortblade_02",stats={},wt="Dagger",hand=2,speed=1.9,low=27,high=51,unique=true,effects=true,special=true}l[9453]=27 w[9453]={p[191]}
-i[9467]={name="Gahz'rilla Fang",kind=13,ilvl=48,q=3,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.8,low=40,high=76,unique=true,effects=true,special=true}l[9467]=43 w[9467]={p[194]}
+i[9453]={name="Toxic Revenger",kind=13,ilvl=32,q=3,phase=1,icon="inv_weapon_shortblade_02",stats={},wt="Dagger",hand=2,speed=1.9,low=27,high=51,proc=1.7,unique=true,effects=true,special=true}l[9453]=27 w[9453]={p[191]}
+i[9467]={name="Gahz'rilla Fang",kind=13,ilvl=48,q=3,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.8,low=40,high=76,proc=2.9,unique=true,effects=true,special=true}l[9467]=43 w[9467]={p[194]}
 i[9520]={name="Silent Hunter",kind=13,ilvl=41,q=2,phase=1,icon="inv_weapon_shortblade_18",stats={agi=7},wt="Dagger",hand=2,speed=1.8,low=29,high=54,faction=2}w[9520]={p[198]}
 i[9680]={name="Tok'kar's Murloc Shanker",kind=13,ilvl=43,q=2,phase=1,icon="inv_weapon_shortblade_18",stats={agi=6,sta=3},wt="Dagger",hand=2,speed=1.6,low=28,high=52,faction=2}w[9680]={p[222]}
 i[10625]={name="Stealthblade",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_41",stats={},wt="Dagger",hand=1,speed=1.4,low=32,high=60,effects=true,stated=true,special=true}l[10625]=44 w[10625]={p[240]}
 i[10697]={name="Enchanted Azsharite Felbane Dagger",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_31",stats={ap=18,rap=18},wt="Dagger",hand=2,speed=1.5,low=37,high=70,mobs={[2]={ap=15,rap=15}},effects=true,stated=true}w[10697]={p[242]}
 i[10703]={name="Fiendish Skiv",kind=13,ilvl=45,q=2,phase=1,icon="inv_sword_21",stats={str=8},wt="Dagger",hand=2,speed=1.9,low=35,high=66,faction=2}w[10703]={p[245]}
 i[10750]={name="Lifeforce Dirk",kind=13,ilvl=54,q=3,phase=1,icon="inv_sword_21",stats={sta=11},wt="Dagger",hand=2,speed=1.6,low=40,high=75,effects=true,special=true}w[10750]={p[253]}
-i[10761]={name="Coldrage Dagger",kind=13,ilvl=43,q=3,phase=1,icon="inv_sword_34",stats={resFrost=3},wt="Dagger",hand=2,speed=1.5,low=30,high=57,effects=true,special=true}l[10761]=38 w[10761]={p[256]}
+i[10761]={name="Coldrage Dagger",kind=13,ilvl=43,q=3,phase=1,icon="inv_sword_34",stats={resFrost=3},wt="Dagger",hand=2,speed=1.5,low=30,high=57,proc=2.1,effects=true,special=true}l[10761]=38 w[10761]={p[256]}
 i[10828]={name="Dire Nail",kind=13,ilvl=56,q=3,phase=1,icon="inv_weapon_shortblade_16",stats={resShadow=5},wt="Dagger",hand=1,speed=1.5,low=38,high=72,reduced={weaponDamageMin=25,weaponDamageMax=48,unroundedDps=24.736048},suffix=s[27],points=14}l[10828]=51 w[10828]={p[227]}
-i[11635]={name="Hookfang Shanker",kind=13,ilvl=54,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=1.4,low=35,high=65,unique=true,effects=true,special=true}l[11635]=49 w[11635]={p[288]}
+i[11635]={name="Hookfang Shanker",kind=13,ilvl=54,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={},wt="Dagger",hand=2,speed=1.4,low=35,high=65,proc=3,unique=true,effects=true,special=true}l[11635]=49 w[11635]={p[288]}
 i[11856]={name="Ceremonial Elven Blade",kind=13,ilvl=45,q=2,phase=1,icon="inv_sword_13",stats={agi=6,sta=3},wt="Dagger",hand=2,speed=1.8,low=33,high=63,faction=1}w[11856]={p[309]}
 i[11922]={name="Blood-Etched Blade",kind=13,ilvl=57,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={sta=12,heal=66,sp=66,hp5=8},wt="Dagger",hand=1,speed=1.5,low=26,high=49}l[11922]=52 w[11922]={p[329]}
 i[12062]={name="Skilled Fighting Blade",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_21",stats={},wt="Dagger",hand=2,speed=1.4,low=35,high=65,faction=1,skills={[9]=1},effects=true,stated=true}w[12062]={p[340]}
-i[12531]={name="Searing Needle",kind=13,ilvl=51,q=3,phase=1,icon="inv_weapon_shortblade_03",stats={},wt="Dagger",hand=2,speed=1.8,low=42,high=80,unique=true,effects=true,special=true}l[12531]=46 w[12531]={p[356]}
-i[12582]={name="Keris of Zul'Serak",kind=13,ilvl=60,q=3,phase=1,icon="inv_weapon_shortblade_12",stats={},wt="Dagger",hand=2,speed=1.8,low=49,high=93,effects=true,special=true}l[12582]=55 w[12582]={p[360]}
+i[12531]={name="Searing Needle",kind=13,ilvl=51,q=3,phase=1,icon="inv_weapon_shortblade_03",stats={},wt="Dagger",hand=2,speed=1.8,low=42,high=80,proc=2.8,unique=true,effects=true,special=true}l[12531]=46 w[12531]={p[356]}
+i[12582]={name="Keris of Zul'Serak",kind=13,ilvl=60,q=3,phase=1,icon="inv_weapon_shortblade_12",stats={},wt="Dagger",hand=2,speed=1.8,low=49,high=93,proc=2.8,effects=true,special=true}l[12582]=55 w[12582]={p[360]}
 i[12590]={name="Felstriker",kind=13,ilvl=63,q=4,phase=1,icon="inv_weapon_shortblade_25",stats={},wt="Dagger",hand=2,speed=1.7,low=54,high=101,unique=true,effects=true,special=true}l[12590]=58 w[12590]={p[361]}
 i[12709]={name="Pip's Skinner",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_33",stats={ap=20,rap=20},wt="Dagger",hand=1,speed=1.3,low=37,high=70,mobs={[1]={ap=30,rap=30}},effects=true,stated=true}l[12709]=58 w[12709]={p[370]}
 i[12783]={name="Heartseeker",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_17",stats={agi=4,cr=14},wt="Dagger",hand=2,speed=1.9,low=55,high=102,unique=true}l[12783]=58 w[12783]={p[50]}
-i[12791]={name="Barman Shanker",kind=13,ilvl=55,q=3,phase=1,icon="inv_drink_10",stats={},wt="Dagger",hand=1,speed=2,low=51,high=95,effects=true,special=true}l[12791]=50 w[12791]={p[296]}
+i[12791]={name="Barman Shanker",kind=13,ilvl=55,q=3,phase=1,icon="inv_drink_10",stats={},wt="Dagger",hand=1,speed=2,low=51,high=95,proc=3.2,effects=true,special=true}l[12791]=50 w[12791]={p[296]}
 i[13218]={name="Fang of the Crystal Spider",kind=13,ilvl=61,q=3,phase=1,icon="inv_weapon_shortblade_16",stats={},wt="Dagger",hand=2,speed=1.6,low=45,high=84,unique=true,set=65,effects=true,special=true}l[13218]=56 w[13218]={p[389]}
 i[13360]={name="Gift of the Elven Magi",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={sta=6,int=10,heal=135,sp=45,spi=7},wt="Dagger",hand=1,speed=1.5,low=29,high=54}l[13360]=58 w[13360]={p[343]}
 i[13368]={name="Bonescraper",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_12",stats={ap=30,rap=30},wt="Dagger",hand=2,speed=1.4,low=40,high=74}l[13368]=57 w[13368]={p[401]}
 i[13964]={name="Witchblade",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_25",stats={int=8,heal=72,sp=72,pierce=4},wt="Dagger",hand=1,speed=1.6,low=30,high=57}l[13964]=57 w[13964]={p[410]}
-i[13984]={name="Darrowspike",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_shortblade_21",stats={},wt="Dagger",hand=2,speed=1.5,low=43,high=81,effects=true,special=true}w[13984]={p[426]}
+i[13984]={name="Darrowspike",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_shortblade_21",stats={},wt="Dagger",hand=2,speed=1.5,low=43,high=81,proc=3.5,effects=true,special=true}w[13984]={p[426]}
 i[14024]={name="Frightalon",kind=13,ilvl=61,q=3,phase=1,icon="inv_weapon_shortblade_16",stats={ap=20,rap=20},wt="Dagger",hand=2,speed=1.4,low=39,high=73,effects=true,special=true}l[14024]=56 w[14024]={p[421]}
 i[14151]={name="Chanting Blade",kind=13,ilvl=18,q=3,phase=1,icon="inv_weapon_shortblade_25",stats={agi=2,sta=3},wt="Dagger",hand=2,speed=1.5,low=12,high=24}l[14151]=13 w[14151]={p[431]}
-i[14555]={name="Alcor's Sunrazor",kind=13,ilvl=63,q=4,phase=1,icon="inv_sword_34",stats={resFire=10},wt="Dagger",hand=2,speed=1.3,low=41,high=77,effects=true,special=true}l[14555]=58
+i[14555]={name="Alcor's Sunrazor",kind=13,ilvl=63,q=4,phase=1,icon="inv_sword_34",stats={resFire=10},wt="Dagger",hand=2,speed=1.3,low=41,high=77,proc=3.4,effects=true,special=true}l[14555]=58
 i[15244]={name="Razor Blade",kind=13,ilvl=42,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={},wt="Dagger",hand=2,speed=1.7,low=28,high=53,reduced={weaponDamageMin=19,weaponDamageMax=36,unroundedDps=16.083418},suffix=s[7],points=7}l[15244]=37
 i[15245]={name="Vorpal Dagger",kind=13,ilvl=50,q=2,phase=1,icon="inv_weapon_shortblade_03",stats={},wt="Dagger",hand=2,speed=1.6,low=33,high=62,reduced={weaponDamageMin=22,weaponDamageMax=41,unroundedDps=19.935406},suffix=s[7],points=9}l[15245]=45
 i[15246]={name="Demon Blade",kind=13,ilvl=62,q=2,phase=1,icon="inv_weapon_shortblade_03",stats={},wt="Dagger",hand=2,speed=1.8,low=46,high=87,reduced={weaponDamageMin=31,weaponDamageMax=58,unroundedDps=24.736048},suffix=s[7],points=11}l[15246]=57
@@ -8413,17 +8413,17 @@ i[15706]={name="Hunt Tracker Blade",kind=13,ilvl=57,q=2,phase=1,icon="inv_weapon
 i[15783]={name="Beasthunter Dagger",kind=13,ilvl=60,q=2,phase=1,icon="inv_weapon_shortblade_14",stats={ap=18,rap=18},wt="Dagger",hand=2,speed=1.7,low=42,high=79,faction=2,mobs={[1]={ap=15,rap=15}},effects=true,stated=true}w[15783]={p[460]}
 i[17142]={name="Shard of the Defiler",kind=13,ilvl=70,q=5,phase=2,icon="inv_sword_01",stats={cr=210,haste=150},wt="Dagger",hand=2,speed=1.1,low=52,high=61,unique=true,effects=true,special=true}l[17142]=60
 i[17710]={name="Charstone Dirk",kind=13,ilvl=54,q=3,phase=1,icon="inv_weapon_shortblade_14",stats={int=11,heal=116,sp=38,mp5=2},wt="Dagger",hand=1,speed=1.6,low=26,high=50}l[17710]=49 w[17710]={p[446]}
-i[17752]={name="Satyr's Lash",kind=13,ilvl=50,q=3,phase=1,icon="inv_weapon_shortblade_09",stats={agi=5},wt="Dagger",hand=2,speed=1.7,low=39,high=74,unique=true,effects=true,special=true}l[17752]=45 w[17752]={p[515]}
-i[17780]={name="Blade of Eternal Darkness",kind=13,ilvl=54,q=4,phase=1,icon="inv_sword_09",stats={heal=62,sp=62},wt="Dagger",hand=1,speed=1.5,low=21,high=57,unique=true,effects=true,special=true}l[17780]=49 w[17780]={p[446]}
+i[17752]={name="Satyr's Lash",kind=13,ilvl=50,q=3,phase=1,icon="inv_weapon_shortblade_09",stats={agi=5},wt="Dagger",hand=2,speed=1.7,low=39,high=74,proc=2.3,unique=true,effects=true,special=true}l[17752]=45 w[17752]={p[515]}
+i[17780]={name="Blade of Eternal Darkness",kind=13,ilvl=54,q=4,phase=1,icon="inv_sword_09",stats={heal=62,sp=62},wt="Dagger",hand=1,speed=1.5,low=21,high=57,proc=1.9,unrated=true,unique=true,effects=true,special=true}l[17780]=49 w[17780]={p[446]}
 i[18372]={name="Blade of the New Moon",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_18",stats={sta=15,shadow=88},wt="Dagger",hand=1,speed=1.4,low=26,high=50}l[18372]=57 w[18372]={p[550]}
 i[18491]={name="Lorespinner",kind=13,ilvl=57,q=3,phase=1,icon="inv_weapon_shortblade_21",stats={sta=5,int=6,heal=124,sp=41,spi=5,mp5=3},wt="Dagger",hand=1,speed=1.5,low=26,high=49}w[18491]={p[573],p[574]}
 i[18758]={name="Specter's Blade",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_18",stats={ap=24,rap=24},wt="Dagger",hand=2,speed=1.8,low=51,high=96,mobs={[8]={ap=21,rap=21}},effects=true,stated=true}l[18758]=57 w[18758]={p[585]}
 i[18838]={name="Grand Marshal's Dirk",kind=13,ilvl=78,q=4,phase=2,icon="inv_weapon_shortblade_26",stats={sta=7,ap=28,rap=28,cr=14},wt="Dagger",hand=2,speed=2,low=95,high=143,faction=1}l[18838]=60 w[18838]={p[362],p[164]}
 i[18840]={name="High Warlord's Razor",kind=13,ilvl=78,q=4,phase=2,icon="inv_weapon_shortblade_13",stats={sta=7,ap=28,rap=28,cr=14},wt="Dagger",hand=2,speed=2,low=95,high=143,faction=2}l[18840]=60 w[18840]={p[486],p[164]}
-i[19099]={name="Glacial Blade",kind=13,ilvl=65,q=3,phase=1,icon="inv_weapon_shortblade_06",stats={agi=10},wt="Dagger",hand=2,speed=1.8,low=53,high=100,unique=true,faction=2,effects=true,special=true}l[19099]=60 w[19099]={p[595],p[596]}
-i[19100]={name="Electrified Dagger",kind=13,ilvl=65,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={agi=10},wt="Dagger",hand=2,speed=1.8,low=53,high=100,unique=true,faction=1,effects=true,special=true}l[19100]=60 w[19100]={p[597],p[598]}
+i[19099]={name="Glacial Blade",kind=13,ilvl=65,q=3,phase=1,icon="inv_weapon_shortblade_06",stats={agi=10},wt="Dagger",hand=2,speed=1.8,low=53,high=100,proc=1,unique=true,faction=2,effects=true,special=true}l[19099]=60 w[19099]={p[595],p[596]}
+i[19100]={name="Electrified Dagger",kind=13,ilvl=65,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={agi=10},wt="Dagger",hand=2,speed=1.8,low=53,high=100,proc=1,unique=true,faction=1,effects=true,special=true}l[19100]=60 w[19100]={p[597],p[598]}
 i[19166]={name="Black Amnesty",kind=13,ilvl=66,q=4,phase=2,icon="inv_weapon_shortblade_12",stats={},wt="Dagger",hand=2,speed=1.6,low=53,high=100,effects=true,special=true}l[19166]=60 w[19166]={p[50]}
-i[19324]={name="The Lobotomizer",kind=13,ilvl=60,q=4,phase=1,icon="inv_sword_29",stats={},wt="Dagger",hand=2,speed=1.8,low=54,high=102,unique=true,effects=true,special=true}l[19324]=55 w[19324]={p[597],p[598],p[595],p[596]}
+i[19324]={name="The Lobotomizer",kind=13,ilvl=60,q=4,phase=1,icon="inv_sword_29",stats={},wt="Dagger",hand=2,speed=1.8,low=54,high=102,proc=2.1,unique=true,effects=true,special=true}l[19324]=55 w[19324]={p[597],p[598],p[595],p[596]}
 i[19542]={name="Scout's Blade",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={agi=13,sta=5},wt="Dagger",hand=2,speed=1.7,low=49,high=92,unique=true,faction=2}l[19542]=58 w[19542]={p[632],p[164]}
 i[19543]={name="Scout's Blade",kind=13,ilvl=53,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={agi=11,sta=5},wt="Dagger",hand=2,speed=1.7,low=41,high=78,unique=true,faction=2}l[19543]=48 w[19543]={p[632],p[164]}
 i[19544]={name="Scout's Blade",kind=13,ilvl=43,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={agi=8,sta=3},wt="Dagger",hand=2,speed=1.7,low=34,high=65,unique=true,faction=2}l[19544]=38 w[19544]={p[632],p[164]}
@@ -8470,14 +8470,14 @@ i[272596]={name="Premier High Warlord's Razor",kind=13,ilvl=68,q=4,phase=1,icon=
 i[272683]={name="Premier High Warlord's Spellblade",kind=13,ilvl=68,q=4,phase=1,icon="inv_weapon_shortblade_26",stats={sta=14,int=11,heal=96,sp=96,cr=7},wt="Dagger",hand=1,speed=2,low=46,high=86,faction=2}l[272683]=60 w[272683]={p[164]}
 i[272843]={name="Premier Grand Marshal's Dirk",kind=13,ilvl=68,q=4,phase=1,icon="inv_weapon_shortblade_26",stats={sta=14,ap=21,rap=21,cr=7},wt="Dagger",hand=2,speed=2,low=79,high=120,faction=1}l[272843]=60 w[272843]={p[164]}
 i[272856]={name="Premier Grand Marshal's Mageblade",kind=13,ilvl=68,q=4,phase=1,icon="inv_weapon_shortblade_26",stats={sta=14,int=11,heal=96,sp=96,cr=7},wt="Dagger",hand=1,speed=2,low=46,high=86,faction=1}l[272856]=60 w[272856]={p[164]}
-i[273003]={name="Searing Dagger",kind=13,ilvl=18,q=3,phase=1,icon="inv_weapon_shortblade_03",stats={spi=4},wt="Dagger",hand=1,speed=1.6,low=9,high=17,effects=true,special=true}l[273003]=13 w[273003]={p[1048]}
+i[273003]={name="Searing Dagger",kind=13,ilvl=18,q=3,phase=1,icon="inv_weapon_shortblade_03",stats={spi=4},wt="Dagger",hand=1,speed=1.6,low=9,high=17,proc=0.1,unrated=true,effects=true,special=true}l[273003]=13 w[273003]={p[1048]}
 i[273053]={name="Tendonscraper Dagger",kind=13,ilvl=33,q=3,phase=1,icon="inv_misc_bone_06",stats={sta=5,heal=36,sp=36,hp5=8},wt="Dagger",hand=1,speed=1.6,low=16,high=30}l[273053]=28 w[273053]={p[1059]}
-i[274271]={name="Deadhead Blade",kind=13,ilvl=57,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=5},wt="Dagger",hand=2,speed=1.8,low=42,high=80,effects=true,special=true}w[274271]={p[1080]}
+i[274271]={name="Deadhead Blade",kind=13,ilvl=57,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=5},wt="Dagger",hand=2,speed=1.8,low=42,high=80,proc=2.1,effects=true,special=true}w[274271]={p[1080]}
 i[274383]={name="Kanai's Knife",kind=13,ilvl=58,q=2,phase=1,icon="inv_weapon_shortblade_15",stats={agi=9,ap=10,rap=10},wt="Dagger",hand=2,speed=1.7,low=41,high=77}w[274383]={p[1081]}
-i[274647]={name="Farraki Kris",kind=13,ilvl=47,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={heal=54,sp=54,pierce=2},wt="Dagger",hand=1,speed=1.6,low=23,high=44,effects=true,special=true}l[274647]=42 w[274647]={p[1090]}
+i[274647]={name="Farraki Kris",kind=13,ilvl=47,q=3,phase=1,icon="inv_weapon_shortblade_15",stats={heal=54,sp=54,pierce=2},wt="Dagger",hand=1,speed=1.6,low=23,high=44,proc=0.9,unrated=true,effects=true,special=true}l[274647]=42 w[274647]={p[1090]}
 i[274753]={name="Jhordy's Misplaced Screwdriver",kind=13,ilvl=45,q=3,phase=1,stats={str=6,agi=9},wt="Dagger",hand=2,speed=1.9,low=40,high=75,unique=true}l[274753]=40 w[274753]={p[1069],p[1070]}
 i[274948]={name="Bottle of Powderfuse Port",kind=13,ilvl=42,q=2,phase=1,icon="inv_drink_11",stats={int=7,heal=63,sp=21},wt="Dagger",hand=1,speed=1.8,low=20,high=38}w[274948]={p[1099]}
-i[274952]={name="Jom-jom's Gabbar",kind=13,ilvl=42,q=2,phase=1,icon="inv_weapon_shortblade_25",stats={},wt="Dagger",hand=2,speed=1.9,low=32,high=60,faction=2,effects=true,special=true}w[274952]={p[1100]}
+i[274952]={name="Jom-jom's Gabbar",kind=13,ilvl=42,q=2,phase=1,icon="inv_weapon_shortblade_25",stats={},wt="Dagger",hand=2,speed=1.9,low=32,high=60,proc=3.2,faction=2,effects=true,special=true}w[274952]={p[1100]}
 i[274998]={name="Shadowlight Athame",kind=13,ilvl=45,q=3,phase=1,stats={sta=9,int=5,heal=52,sp=52},wt="Dagger",hand=1,speed=1.8,low=25,high=48}l[274998]=40 w[274998]={p[1105]}
 i[275647]={name="Cleansed Ritual Kris",kind=13,ilvl=59,q=2,phase=1,icon="inv_weapon_shortblade_12",stats={heal=97,sp=32,spi=4},wt="Dagger",hand=1,speed=1.6,low=26,high=49,effects=true,special=true}w[275647]={p[1124]}
 i[275836]={name="Acolyte Blade",kind=13,ilvl=57,q=2,phase=1,icon="inv_weapon_shortblade_25",stats={sta=5,heal=50,sp=50,spi=8},wt="Dagger",hand=1,speed=1.8,low=28,high=53}w[275836]={p[1137]}
@@ -8486,7 +8486,7 @@ i[276903]={name="Shimmerwine Shanker",kind=13,ilvl=52,q=2,phase=1,stats={agi=7,s
 i[277248]={name="Notched Ritual Rib",kind=13,ilvl=45,q=3,phase=1,stats={sta=4,int=9,heal=52,sp=52},wt="Dagger",hand=1,speed=1.7,low=24,high=45}l[277248]=40
 i[278223]={name="Fang of the Forlorn",kind=13,ilvl=70,q=4,phase=1,icon="inv_weapon_shortblade_54",stats={sta=14,heal=184,sp=61,spi=13},wt="Dagger",hand=1,speed=1.7,low=40,high=76,areas={[3]={sp=6}},effects=true,stated=true}l[278223]=60 w[278223]={p[1187]}
 i[278454]={name="Astralthorn Dagger",kind=13,ilvl=70,q=4,phase=1,stats={sta=6,heal=98,sp=98,pierce=3},wt="Dagger",hand=1,speed=1.7,low=40,high=76,mobs={[4]={sp=28}},effects=true,stated=true}l[278454]=60 w[278454]={p[1192]}
-i[278461]={name="Secare'alas, Edge of Shattering Skies",kind=13,ilvl=70,q=4,phase=1,icon="inv_weapon_shortblade_39",stats={sta=8,hr=13},wt="Dagger",hand=2,speed=1.6,low=57,high=107,effects=true,special=true}l[278461]=60
+i[278461]={name="Secare'alas, Edge of Shattering Skies",kind=13,ilvl=70,q=4,phase=1,icon="inv_weapon_shortblade_39",stats={sta=8,hr=13},wt="Dagger",hand=2,speed=1.6,low=57,high=107,proc=2.9,effects=true,special=true}l[278461]=60
 i[278670]={name="Edge of Obsession",kind=13,ilvl=70,q=4,phase=1,stats={agi=14,sta=6},wt="Dagger",hand=2,speed=1.8,low=65,high=121,mobs={[2]={ap=33,rap=33}},effects=true,stated=true}l[278670]=60 w[278670]={p[1195]}
 i[279474]={name="Dustwallow Dirk",kind=13,ilvl=55,q=3,phase=1,stats={agi=6,sta=10},wt="Dagger",hand=2,speed=1.7,low=43,high=81}l[279474]=1 w[279474]={p[1204],p[1205]}
 i[279513]={name="Dream's Divide",kind=13,ilvl=62,q=4,phase=1,icon="inv_throwingknife_06",stats={sta=11,int=7,heal=90,sp=90,hr=10},wt="Dagger",hand=1,speed=1.8,low=37,high=70}l[279513]=57 w[279513]={p[1208]}
@@ -8495,12 +8495,12 @@ i[280021]={name="Tooth of the Matriarch",kind=13,ilvl=63,q=3,phase=1,icon="spell
 i[280085]={name="Tunnelweb Pincer",kind=13,ilvl=57,q=3,phase=1,stats={agi=7,sta=8,cr=6},wt="Dagger",hand=2,speed=1.6,low=42,high=78}l[280085]=52 w[280085]={p[1251]}
 i[281314]={name="Subdued Dragon's Fang",kind=13,ilvl=32,q=3,phase=1,stats={agi=7,sta=2},wt="Dagger",hand=2,speed=1.7,low=24,high=46,faction=1}w[281314]={p[1265]}
 i[282010]={name="Tusk of Grunter",kind=13,ilvl=52,q=2,phase=1,icon="inv_misc_bone_06",stats={str=7,agi=4},wt="Dagger",hand=2,speed=1.7,low=37,high=69,unique=true}l[282010]=47 w[282010]={p[1286]}
-i[282703]={name="Needletooth's Needletooth",kind=13,ilvl=37,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.7,low=23,high=44,effects=true,special=true}l[282703]=32 w[282703]={p[1316]}
+i[282703]={name="Needletooth's Needletooth",kind=13,ilvl=37,q=2,phase=1,icon="inv_misc_monsterfang_01",stats={},wt="Dagger",hand=2,speed=1.7,low=23,high=44,proc=1.4,effects=true,special=true}l[282703]=32 w[282703]={p[1316]}
 i[284046]={name="Witherheart's Stabber",kind=13,ilvl=47,q=2,phase=1,icon="inv_weapon_shortblade_01",stats={agi=7,spi=2},wt="Dagger",hand=2,speed=1.3,low=25,high=48}l[284046]=42 w[284046]={p[1326]}
 i[284283]={name="Horn of Antilos",kind=13,ilvl=52,q=2,phase=1,stats={sta=5,int=6,heal=44,sp=44},wt="Dagger",hand=2,speed=2.6,low=37,high=70}l[284283]=47 w[284283]={p[1360]}
-i[284386]={name="Whipfang's Skinsearer",kind=13,ilvl=24,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={},wt="Dagger",hand=2,speed=1.7,low=18,high=35,effects=true,special=true}l[284386]=19 w[284386]={p[1363]}
+i[284386]={name="Whipfang's Skinsearer",kind=13,ilvl=24,q=3,phase=1,icon="inv_weapon_shortblade_24",stats={},wt="Dagger",hand=2,speed=1.7,low=18,high=35,proc=1.2,effects=true,special=true}l[284386]=19 w[284386]={p[1363]}
 i[285043]={name="Snarling Fang",kind=13,ilvl=47,q=2,phase=1,stats={sta=6,ap=9,rap=9},wt="Dagger",hand=2,speed=1.8,low=35,high=66}l[285043]=42 w[285043]={p[1379]}
-i[285102]={name="Darkmist Dirk",kind=13,ilvl=42,q=2,phase=1,stats={sta=5,ap=8,rap=8},wt="Dagger",hand=2,speed=1.6,low=27,high=50,effects=true,special=true}l[285102]=37 w[285102]={p[1385]}
+i[285102]={name="Darkmist Dirk",kind=13,ilvl=42,q=2,phase=1,stats={sta=5,ap=8,rap=8},wt="Dagger",hand=2,speed=1.6,low=27,high=50,proc=1.6,effects=true,special=true}l[285102]=37 w[285102]={p[1385]}
 i[286613]={name="King Mosh's Tooth",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_10",stats={agi=11,ap=13,rap=13},wt="Dagger",hand=2,speed=1.6,low=45,high=85,mobs={[1]={ap=15,rap=15}},effects=true,stated=true}l[286613]=57 w[286613]={p[1414]}
 i[286649]={name="Tidebound Dagger",kind=13,ilvl=40,q=3,phase=1,icon="inv_weapon_shortblade_20",stats={int=7,frost=56,spi=6},wt="Dagger",hand=1,speed=1.7,low=21,high=40}l[286649]=35
 i[287034]={name="Grove Subjugator's Blade",kind=13,ilvl=60,q=3,phase=1,stats={sta=6,heal=68,sp=68,cr=14},wt="Dagger",hand=2,speed=1.8,low=33,high=62}l[287034]=55 w[287034]={p[14]}
@@ -8664,29 +8664,29 @@ i[280910]={name="Greathelm of Glory",kind=1,ilvl=70,q=4,phase=1,stats={str=17,st
 ]==]},
 {"WARRIOR HUNTER ROGUE",[==[
 i[2098]={name="Double-barreled Shotgun",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_rifle_08",stats={str=3,agi=3},ranged=3,speed=2.3,low=21,high=40}l[2098]=22
-i[2099]={name="Dwarven Hand Cannon",kind=14,ilvl=58,q=4,phase=1,icon="inv_weapon_rifle_09",stats={},ranged=3,speed=2.9,low=66,high=124,effects=true,special=true}l[2099]=53
+i[2099]={name="Dwarven Hand Cannon",kind=14,ilvl=58,q=4,phase=1,icon="inv_weapon_rifle_09",stats={},ranged=3,speed=2.9,low=66,high=124,proc=3.3,effects=true,special=true}l[2099]=53
 i[2100]={name="Precisely Calibrated Boomstick",kind=14,ilvl=48,q=4,phase=1,icon="inv_weapon_rifle_06",stats={agi=7,cr=7},ranged=3,speed=2.7,low=52,high=98}l[2100]=43
 i[2505]={name="Polished Shortbow",kind=14,ilvl=4,q=1,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=2,low=2,high=5}l[2505]=1 w[2505]={p[42],p[43],p[44],p[45],p[46],p[47]}
-i[2824]={name="Hurricane",kind=14,ilvl=53,q=4,phase=1,icon="inv_weapon_bow_12",stats={},ranged=1,speed=2.7,low=57,high=107,effects=true,special=true}l[2824]=48 w[2824]={p[2]}
-i[2825]={name="Bow of Searing Arrows",kind=14,ilvl=42,q=4,phase=1,icon="inv_weapon_bow_09",stats={},ranged=1,speed=2.7,low=47,high=88,effects=true,special=true}l[2825]=37
+i[2824]={name="Hurricane",kind=14,ilvl=53,q=4,phase=1,icon="inv_weapon_bow_12",stats={},ranged=1,speed=2.7,low=57,high=107,proc=0.1,unrated=true,effects=true,special=true}l[2824]=48 w[2824]={p[2]}
+i[2825]={name="Bow of Searing Arrows",kind=14,ilvl=42,q=4,phase=1,icon="inv_weapon_bow_09",stats={},ranged=1,speed=2.7,low=47,high=88,proc=2.3,effects=true,special=true}l[2825]=37
 i[3021]={name="Ranger Bow",kind=14,ilvl=25,q=3,phase=1,icon="inv_weapon_bow_11",stats={agi=1},ranged=1,speed=2.7,low=23,high=45}l[3021]=20
-i[3078]={name="Naga Heartpiercer",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_bow_04",stats={},ranged=1,speed=2.4,low=22,high=42,effects=true,special=true}l[3078]=22 w[3078]={p[13]}
+i[3078]={name="Naga Heartpiercer",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_bow_04",stats={},ranged=1,speed=2.4,low=22,high=42,proc=1.5,effects=true,special=true}l[3078]=22 w[3078]={p[13]}
 i[3430]={name="Sniper Rifle",kind=14,ilvl=44,q=2,phase=1,icon="inv_weapon_rifle_05",stats={},ranged=3,speed=3,low=42,high=79,suffix=s[9],points=6}l[3430]=39
 i[4087]={name="Trueshot Bow",kind=14,ilvl=41,q=2,phase=1,icon="inv_weapon_bow_10",stats={},ranged=1,speed=1.9,low=24,high=45,suffix=s[9],points=5}l[4087]=36
 i[4089]={name="Ricochet Blunderbuss",kind=14,ilvl=48,q=2,phase=1,icon="inv_weapon_rifle_03",stats={},ranged=3,speed=2.3,low=36,high=67,suffix=s[9],points=6}l[4089]=43
 i[4127]={name="Shrapnel Blaster",kind=14,ilvl=40,q=2,phase=1,icon="inv_weapon_rifle_02",stats={agi=4,int=3},ranged=3,speed=1.9,low=23,high=43,faction=1}w[4127]={p[75]}
-i[6469]={name="Venomstrike",kind=14,ilvl=24,q=3,phase=1,icon="inv_weapon_bow_10",stats={},ranged=1,speed=2.4,low=20,high=38,effects=true,special=true}l[6469]=19 w[6469]={p[115]}
+i[6469]={name="Venomstrike",kind=14,ilvl=24,q=3,phase=1,icon="inv_weapon_bow_10",stats={},ranged=1,speed=2.4,low=20,high=38,proc=0.9,effects=true,special=true}l[6469]=19 w[6469]={p[115]}
 i[6696]={name="Nightstalker Bow",kind=14,ilvl=34,q=3,phase=1,icon="inv_weapon_bow_12",stats={agi=3,resShadow=5},ranged=1,speed=1.7,low=20,high=38}l[6696]=29 w[6696]={p[134]}
 i[7729]={name="Chesterfall Musket",kind=14,ilvl=33,q=3,phase=1,icon="inv_weapon_rifle_06",stats={sta=6},ranged=3,speed=2.3,low=26,high=50}l[7729]=28 w[7729]={p[38]}
 i[9400]={name="Baelog's Shortbow",kind=14,ilvl=43,q=3,phase=1,icon="inv_weapon_bow_11",stats={str=5,sta=5},ranged=1,speed=2.3,low=36,high=68}l[9400]=38 w[9400]={p[184]}
-i[9412]={name="Galgann's Fireblaster",kind=14,ilvl=47,q=3,phase=1,icon="inv_weapon_rifle_07",stats={},ranged=3,speed=2.6,low=44,high=84,effects=true,special=true}l[9412]=42 w[9412]={p[63]}
+i[9412]={name="Galgann's Fireblaster",kind=14,ilvl=47,q=3,phase=1,icon="inv_weapon_rifle_07",stats={},ranged=3,speed=2.6,low=44,high=84,proc=1.9,effects=true,special=true}l[9412]=42 w[9412]={p[63]}
 i[9422]={name="Shadowforge Bushmaster",kind=14,ilvl=43,q=3,phase=1,icon="inv_musket_02",stats={resShadow=8},ranged=3,speed=2.9,low=46,high=86}l[9422]=38 w[9422]={p[181]}
 i[9426]={name="Monolithic Bow",kind=14,ilvl=41,q=3,phase=1,icon="inv_weapon_bow_01",stats={str=6,agi=3},ranged=1,speed=2.7,low=41,high=77}l[9426]=36 w[9426]={p[181]}
 i[9456]={name="Glass Shooter",kind=14,ilvl=35,q=3,phase=1,icon="inv_weapon_rifle_02",stats={ap=12,rap=12},ranged=3,speed=2.9,low=36,high=68}l[9456]=30 w[9456]={p[192]}
 i[9487]={name="Hi-Tech Supergun",kind=14,ilvl=29,q=3,phase=1,icon="inv_weapon_rifle_06",stats={def=3},ranged=3,speed=2.3,low=23,high=43}l[9487]=24 w[9487]={p[197]}
 i[10508]={name="Mithril Blunderbuss",kind=14,ilvl=41,q=2,phase=1,icon="inv_weapon_rifle_07",stats={agi=5},ranged=3,speed=2.9,low=36,high=68}l[10508]=36 w[10508]={p[159]}
 i[10510]={name="Mithril Heavy-bore Rifle",kind=14,ilvl=44,q=2,phase=1,icon="inv_weapon_rifle_07",stats={rap=14},ranged=3,speed=2.9,low=41,high=76}l[10510]=39 w[10510]={p[159]}
-i[10567]={name="Quillshooter",kind=14,ilvl=38,q=3,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.8,low=39,high=74,effects=true,special=true}l[10567]=33 w[10567]={p[239]}
+i[10567]={name="Quillshooter",kind=14,ilvl=38,q=3,phase=1,icon="inv_weapon_bow_01",stats={},ranged=1,speed=2.8,low=39,high=74,proc=1.6,effects=true,special=true}l[10567]=33 w[10567]={p[239]}
 i[10624]={name="Stinging Bow",kind=14,ilvl=47,q=3,phase=1,icon="inv_weapon_bow_08",stats={str=3,ap=14,rap=14},ranged=1,speed=2.1,low=36,high=67}l[10624]=42 w[10624]={p[240]}
 i[11307]={name="Massive Longbow",kind=14,ilvl=47,q=2,phase=1,icon="inv_weapon_bow_01",stats={blockv=9},ranged=1,speed=2.8,low=43,high=80}l[11307]=42 w[11307]={p[277],p[278],p[279]}
 i[11308]={name="Sylvan Shortbow",kind=14,ilvl=49,q=2,phase=1,icon="inv_weapon_bow_07",stats={resNature=6},ranged=1,speed=2,low=32,high=59}l[11308]=44 w[11308]={p[280],p[281],p[44],p[282]}
@@ -8704,14 +8704,14 @@ i[13023]={name="Eaglehorn Long Bow",kind=14,ilvl=63,q=3,phase=1,icon="inv_weapon
 i[13037]={name="Crystalpine Stinger",kind=14,ilvl=32,q=3,phase=1,icon="inv_weapon_crossbow_04",stats={agi=4,int=4},ranged=2,speed=2.8,low=35,high=54}l[13037]=27
 i[13038]={name="Swiftwind",kind=14,ilvl=40,q=3,phase=1,icon="inv_weapon_crossbow_04",stats={agi=7},ranged=2,speed=2,low=34,high=51}l[13038]=35
 i[13039]={name="Skull Splitting Crossbow",kind=14,ilvl=48,q=3,phase=1,icon="inv_weapon_crossbow_04",stats={str=3,ap=14,rap=14},ranged=2,speed=2.6,low=52,high=79}l[13039]=43
-i[13040]={name="Heartseeking Crossbow",kind=14,ilvl=56,q=3,phase=1,icon="inv_weapon_crossbow_04",stats={agi=9,sta=4},ranged=2,speed=3.1,low=71,high=108,effects=true,special=true}l[13040]=51
+i[13040]={name="Heartseeking Crossbow",kind=14,ilvl=56,q=3,phase=1,icon="inv_weapon_crossbow_04",stats={agi=9,sta=4},ranged=2,speed=3.1,low=71,high=108,proc=0.7,effects=true,special=true}l[13040]=51
 i[13136]={name="Lil Timmy's Peashooter",kind=14,ilvl=21,q=3,phase=1,icon="inv_weapon_rifle_08",stats={agi=4},ranged=3,speed=2.6,low=20,high=37}l[13136]=16
 i[13137]={name="Ironweaver",kind=14,ilvl=34,q=3,phase=1,icon="inv_weapon_rifle_08",stats={sta=4,def=3},ranged=3,speed=2.6,low=31,high=59}l[13137]=29 w[13137]={p[14]}
 i[13138]={name="The Silencer",kind=14,ilvl=42,q=3,phase=1,icon="inv_weapon_rifle_08",stats={ap=14,rap=14},ranged=3,speed=2.8,low=43,high=82}l[13138]=37
 i[13139]={name="Guttbuster",kind=14,ilvl=50,q=3,phase=1,icon="inv_weapon_rifle_08",stats={str=3,agi=8},ranged=3,speed=2.7,low=49,high=92}l[13139]=45
-i[13146]={name="Shell Launcher Shotgun",kind=14,ilvl=58,q=3,phase=1,icon="inv_weapon_rifle_08",stats={},ranged=3,speed=2.3,low=48,high=89,effects=true,special=true}l[13146]=53
+i[13146]={name="Shell Launcher Shotgun",kind=14,ilvl=58,q=3,phase=1,icon="inv_weapon_rifle_08",stats={},ranged=3,speed=2.3,low=48,high=89,proc=2.5,effects=true,special=true}l[13146]=53
 i[13380]={name="Willey's Portable Howitzer",kind=14,ilvl=61,q=3,phase=1,icon="inv_weapon_rifle_07",stats={sta=9,ap=10,rap=10},ranged=3,speed=2.9,low=63,high=118}l[13380]=56 w[13380]={p[405]}
-i[13399]={name="Gargoyle Shredder Talons",kind=13,ilvl=62,q=3,phase=1,icon="inv_gauntlets_11",stats={},wt="Fist",hand=3,speed=1.8,low=51,high=96,effects=true,special=true}l[13399]=57 w[13399]={p[409]}
+i[13399]={name="Gargoyle Shredder Talons",kind=13,ilvl=62,q=3,phase=1,icon="inv_gauntlets_11",stats={},wt="Fist",hand=3,speed=1.8,low=51,high=96,proc=4.7,effects=true,special=true}l[13399]=57 w[13399]={p[409]}
 i[13474]={name="Farmer Dalson's Shotgun",kind=14,ilvl=56,q=2,phase=1,icon="inv_weapon_rifle_04",stats={sta=8},ranged=3,speed=1.9,low=34,high=64}w[13474]={p[414]}
 i[15287]={name="Crusader Bow",kind=14,ilvl=45,q=2,phase=1,icon="inv_weapon_bow_02",stats={},ranged=1,speed=2.2,low=32,high=60,suffix=s[9],points=6}l[15287]=40
 i[15288]={name="Blasthorn Bow",kind=14,ilvl=61,q=2,phase=1,icon="inv_weapon_bow_07",stats={},ranged=1,speed=2.6,low=51,high=96,suffix=s[9],points=8}l[15288]=56
@@ -8724,7 +8724,7 @@ i[15323]={name="Percussion Shotgun",kind=14,ilvl=50,q=2,phase=1,icon="inv_weapon
 i[15324]={name="Burnside Rifle",kind=14,ilvl=56,q=2,phase=1,icon="inv_weapon_rifle_01",stats={},ranged=3,speed=2.5,low=45,high=85,suffix=s[9],points=8}l[15324]=51
 i[15325]={name="Sharpshooter Harquebus",kind=14,ilvl=60,q=2,phase=1,icon="inv_weapon_rifle_06",stats={},ranged=3,speed=2.2,low=43,high=80,suffix=s[9],points=8}l[15325]=55
 i[15995]={name="Thorium Rifle",kind=14,ilvl=52,q=2,phase=1,icon="inv_weapon_rifle_07",stats={rap=17},ranged=3,speed=2.5,low=42,high=79}l[15995]=47 w[15995]={p[159]}
-i[16004]={name="Dark Iron Rifle",kind=14,ilvl=55,q=3,phase=1,icon="inv_weapon_rifle_08",stats={},ranged=3,speed=2.7,low=53,high=100,effects=true,special=true}l[16004]=50 w[16004]={p[159]}
+i[16004]={name="Dark Iron Rifle",kind=14,ilvl=55,q=3,phase=1,icon="inv_weapon_rifle_08",stats={},ranged=3,speed=2.7,low=53,high=100,proc=2.1,effects=true,special=true}l[16004]=50 w[16004]={p[159]}
 i[16007]={name="Flawless Arcanite Rifle",kind=14,ilvl=61,q=3,phase=1,icon="inv_weapon_rifle_03",stats={sta=9,rap=10},ranged=3,speed=3,low=65,high=122}l[16007]=56 w[16007]={p[159]}
 i[16622]={name="Thornflinger",kind=14,ilvl=57,q=2,phase=1,icon="inv_weapon_bow_06",stats={agi=8},ranged=1,speed=2.8,low=52,high=97,faction=1}w[16622]={p[489]}
 i[16992]={name="Smokey's Explosive Launcher",kind=14,ilvl=60,q=2,phase=1,icon="inv_weapon_rifle_08",stats={resFire=8},ranged=3,speed=2.7,low=52,high=98}w[16992]={p[495]}
@@ -8732,19 +8732,19 @@ i[16996]={name="Gorewood Bow",kind=14,ilvl=62,q=3,phase=1,icon="inv_weapon_bow_0
 i[17686]={name="Master Hunter's Bow",kind=14,ilvl=43,q=2,phase=1,icon="inv_weapon_bow_11",stats={agi=6},ranged=1,speed=2.4,low=32,high=61}w[17686]={p[505]}
 i[17687]={name="Master Hunter's Rifle",kind=14,ilvl=43,q=2,phase=1,icon="inv_weapon_rifle_05",stats={str=4,agi=4},ranged=3,speed=2.6,low=35,high=66}w[17687]={p[505]}
 i[17717]={name="Megashot Rifle",kind=14,ilvl=53,q=3,phase=1,icon="inv_weapon_rifle_05",stats={rap=19,resArcane=5},ranged=3,speed=2.5,low=48,high=89}l[17717]=48 w[17717]={p[511]}
-i[17738]={name="Claw of Celebras",kind=13,ilvl=52,q=3,phase=1,icon="ability_whirlwind",stats={},wt="Fist",hand=3,speed=1.8,low=43,high=81,effects=true,special=true}l[17738]=47 w[17738]={p[432]}
-i[17753]={name="Verdant Keeper's Aim",kind=14,ilvl=53,q=3,phase=1,icon="inv_weapon_bow_03",stats={},ranged=1,speed=2.8,low=53,high=100,effects=true,special=true}w[17753]={p[509],p[510]}
-i[18202]={name="Eskhandar's Left Claw",kind=13,ilvl=70,q=4,phase=1,icon="inv_misc_monsterclaw_04",stats={str=7,agi=9},wt="Fist",hand=3,speed=1.5,low=54,high=101,set=261,effects=true,special=true}l[18202]=60 w[18202]={p[535]}
+i[17738]={name="Claw of Celebras",kind=13,ilvl=52,q=3,phase=1,icon="ability_whirlwind",stats={},wt="Fist",hand=3,speed=1.8,low=43,high=81,proc=3,effects=true,special=true}l[17738]=47 w[17738]={p[432]}
+i[17753]={name="Verdant Keeper's Aim",kind=14,ilvl=53,q=3,phase=1,icon="inv_weapon_bow_03",stats={},ranged=1,speed=2.8,low=53,high=100,proc=1.6,effects=true,special=true}w[17753]={p[509],p[510]}
+i[18202]={name="Eskhandar's Left Claw",kind=13,ilvl=70,q=4,phase=1,icon="inv_misc_monsterclaw_04",stats={str=7,agi=9},wt="Fist",hand=3,speed=1.5,low=54,high=101,proc=3.5,set=261,effects=true,special=true}l[18202]=60 w[18202]={p[535]}
 i[18282]={name="Core Marksman Rifle",kind=14,ilvl=65,q=4,phase=2,icon="inv_weapon_rifle_05",stats={rap=22,hr=10},ranged=3,speed=2.5,low=64,high=120}l[18282]=60 w[18282]={p[159]}
 i[18323]={name="Satyr's Bow",kind=14,ilvl=58,q=3,phase=1,icon="inv_weapon_bow_03",stats={ap=4,rap=4,hr=10},ranged=1,speed=2.4,low=50,high=93,mobs={[4]={ap=6,rap=6}},effects=true,stated=true}l[18323]=53 w[18323]={p[541]}
-i[18388]={name="Stoneshatter",kind=14,ilvl=62,q=3,phase=1,icon="inv_weapon_crossbow_08",stats={rhit=1},ranged=2,speed=2.9,low=73,high=111,effects=true,special=true}l[18388]=57 w[18388]={p[551]}
+i[18388]={name="Stoneshatter",kind=14,ilvl=62,q=3,phase=1,icon="inv_weapon_crossbow_08",stats={rhit=1},ranged=2,speed=2.9,low=73,high=111,proc=1.4,effects=true,special=true}l[18388]=57 w[18388]={p[551]}
 i[18392]={name="Distracting Dagger",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_05",stats={agi=3,er=5},wt="Dagger",hand=3,speed=1.3,low=37,high=69,skills={[9]=1},effects=true,stated=true}l[18392]=57 w[18392]={p[551]}
 i[18460]={name="Unsophisticated Hand Cannon",kind=14,ilvl=60,q=2,phase=1,icon="inv_weapon_rifle_07",stats={str=8},ranged=3,speed=2.5,low=48,high=91}l[18460]=55 w[18460]={p[560],p[561],p[562]}
 i[18482]={name="Ogre Toothpick Shooter",kind=14,ilvl=60,q=2,phase=1,icon="inv_weapon_bow_05",stats={agi=6,sta=5},ranged=1,speed=2.2,low=61,high=62}l[18482]=55 w[18482]={p[572]}
 i[18680]={name="Ancient Bone Bow",kind=14,ilvl=61,q=3,phase=1,icon="inv_weapon_bow_08",stats={agi=11},ranged=1,speed=2.8,low=61,high=114}l[18680]=56 w[18680]={p[438],p[439],p[440],p[441],p[442],p[443]}
 i[18729]={name="Screeching Bow",kind=14,ilvl=60,q=3,phase=1,icon="inv_weapon_bow_12",stats={sta=4,resShadow=10},ranged=1,speed=2.3,low=70,high=71}l[18729]=55 w[18729]={p[419]}
 i[18738]={name="Carapace Spine Crossbow",kind=14,ilvl=61,q=3,phase=1,icon="inv_weapon_crossbow_04",stats={agi=5,sta=9},ranged=2,speed=3.3,low=82,high=124}l[18738]=56 w[18738]={p[418]}
-i[18755]={name="Xorothian Firestick",kind=14,ilvl=62,q=3,phase=1,icon="inv_weapon_rifle_03",stats={agi=4,sta=4,resShadow=4},ranged=3,speed=2.6,low=57,high=108,effects=true,special=true}l[18755]=57 w[18755]={p[584]}
+i[18755]={name="Xorothian Firestick",kind=14,ilvl=62,q=3,phase=1,icon="inv_weapon_rifle_03",stats={agi=4,sta=4,resShadow=4},ranged=3,speed=2.6,low=57,high=108,proc=1.3,effects=true,special=true}l[18755]=57 w[18755]={p[584]}
 i[18833]={name="Grand Marshal's Bullseye",kind=14,ilvl=78,q=4,phase=2,icon="inv_weapon_bow_12",stats={sta=7,rap=36},ranged=1,speed=1.8,low=66,high=100,faction=1}l[18833]=60 w[18833]={p[362],p[164]}
 i[18835]={name="High Warlord's Recurve",kind=14,ilvl=78,q=4,phase=2,icon="inv_weapon_bow_08",stats={sta=7,rap=36},ranged=1,speed=1.8,low=66,high=100,faction=2}l[18835]=60 w[18835]={p[486],p[164]}
 i[18836]={name="Grand Marshal's Repeater",kind=14,ilvl=78,q=4,phase=2,icon="inv_weapon_crossbow_04",stats={sta=7,rap=36},ranged=2,speed=2.9,low=107,high=162,faction=1}l[18836]=60 w[18836]={p[362],p[164]}
@@ -8782,49 +8782,49 @@ i[272841]={name="Premier Grand Marshal's Bullseye",kind=14,ilvl=68,q=4,phase=1,i
 i[272842]={name="Premier Grand Marshal's Repeater",kind=14,ilvl=68,q=4,phase=1,icon="inv_weapon_crossbow_04",stats={sta=10,ap=20,rap=20},ranged=2,speed=2.9,low=90,high=135,faction=1}l[272842]=60 w[272842]={p[164]}
 i[272845]={name="Premier Grand Marshal's Left Hand Blade",kind=13,ilvl=68,q=4,phase=1,icon="ability_rogue_rupture",stats={sta=14,ap=21,rap=21,cr=7},wt="Fist",hand=3,speed=2.9,low=115,high=173,faction=1}l[272845]=60 w[272845]={p[164]}
 i[272846]={name="Premier Grand Marshal's Hand Cannon",kind=14,ilvl=68,q=4,phase=1,icon="inv_weapon_rifle_08",stats={sta=10,ap=20,rap=20},ranged=3,speed=2.9,low=90,high=135,faction=1}l[272846]=60 w[272846]={p[164]}
-i[272999]={name="Barbaric Crossbow",kind=14,ilvl=18,q=3,phase=1,icon="inv_weapon_crossbow_02",stats={},ranged=2,speed=2,low=15,high=23,effects=true,special=true}l[272999]=13 w[272999]={p[1047]}
+i[272999]={name="Barbaric Crossbow",kind=14,ilvl=18,q=3,phase=1,icon="inv_weapon_crossbow_02",stats={},ranged=2,speed=2,low=15,high=23,proc=0.7,effects=true,special=true}l[272999]=13 w[272999]={p[1047]}
 i[273029]={name="Golemsight Long Gun",kind=14,ilvl=33,q=3,phase=1,icon="inv_musket_02",stats={agi=6},ranged=3,speed=2.5,low=29,high=54}l[273029]=28 w[273029]={p[1051]}
 i[273033]={name="Gravespike Repeater",kind=14,ilvl=31,q=3,phase=1,icon="inv_weapon_crossbow_06",stats={ap=8,rap=8},ranged=2,speed=2.3,low=28,high=43,mobs={[6]={ap=9,rap=9}},effects=true,stated=true}l[273033]=26 w[273033]={p[1053]}
 i[273829]={name="Concealed Hand Crossbow",kind=14,ilvl=31,q=3,phase=1,icon="inv_weapon_crossbow_02",stats={rap=12},ranged=2,speed=2,low=24,high=37}l[273829]=26 w[273829]={p[1001]}
 i[273843]={name="Fallenroot Longbow",kind=14,ilvl=28,q=3,phase=1,icon="inv_weapon_bow_03",stats={agi=2,sta=4},ranged=1,speed=2.2,low=21,high=40}l[273843]=23 w[273843]={p[1064]}
 i[274084]={name="Quilboar Blaster",kind=14,ilvl=36,q=3,phase=1,icon="inv_weapon_rifle_05",stats={agi=4,spi=4},ranged=3,speed=2.8,low=36,high=68}w[274084]={p[83],p[84]}
-i[274293]={name="Spellsever Crossbow",kind=14,ilvl=39,q=3,phase=1,icon="inv_weapon_crossbow_07",stats={ap=8,rap=8},ranged=2,speed=2.4,low=40,high=60,effects=true,special=true}l[274293]=34 w[274293]={p[172]}
+i[274293]={name="Spellsever Crossbow",kind=14,ilvl=39,q=3,phase=1,icon="inv_weapon_crossbow_07",stats={ap=8,rap=8},ranged=2,speed=2.4,low=40,high=60,proc=0.6,effects=true,special=true}l[274293]=34 w[274293]={p[172]}
 i[274604]={name="Frosty Blunderbuss",kind=14,ilvl=40,q=3,phase=1,stats={sta=4,ap=10,rap=10},ranged=3,speed=2.8,low=41,high=78}l[274604]=35 w[274604]={p[1086]}
 i[274646]={name="Arch of the Covenant",kind=14,ilvl=47,q=3,phase=1,icon="inv_weapon_bow_15",stats={agi=5,resNature=6},ranged=1,speed=2.6,low=44,high=84}l[274646]=42 w[274646]={p[1090]}
 i[274748]={name="Booty Bay Bruiser's Buckshot",kind=14,ilvl=35,q=3,phase=1,stats={sta=3,ap=9,rap=9},ranged=3,speed=2.8,low=35,high=66}l[274748]=30 w[274748]={p[1067],p[1068]}
 i[275040]={name="Head-Harvest Crossbow",kind=14,ilvl=45,q=2,phase=1,icon="inv_weapon_crossbow_07",stats={agi=3,ap=6,rap=6},ranged=2,speed=2.7,low=45,high=68,faction=2,mobs={[6]={ap=6,rap=6}},effects=true,stated=true}w[275040]={p[1112]}
 i[275296]={name="Deadwood Boomstick",kind=14,ilvl=58,q=2,phase=1,icon="inv_weapon_rifle_04",stats={sta=6,ap=8,rap=8},ranged=3,speed=3,low=56,high=105,mobs={[1]={ap=6,rap=6}},effects=true,stated=true}w[275296]={p[1116]}
-i[275439]={name="Blunderflame Bone Bow",kind=14,ilvl=57,q=2,phase=1,icon="inv_weapon_bow_08",stats={},ranged=1,speed=2.8,low=52,high=97,faction=1,effects=true,special=true}w[275439]={p[1121]}
-i[275441]={name="Cremation Longbow",kind=14,ilvl=57,q=2,phase=1,icon="inv_weapon_bow_08",stats={},ranged=1,speed=2.8,low=52,high=97,faction=2,effects=true,special=true}w[275441]={p[1122]}
+i[275439]={name="Blunderflame Bone Bow",kind=14,ilvl=57,q=2,phase=1,icon="inv_weapon_bow_08",stats={},ranged=1,speed=2.8,low=52,high=97,proc=1.8,faction=1,effects=true,special=true}w[275439]={p[1121]}
+i[275441]={name="Cremation Longbow",kind=14,ilvl=57,q=2,phase=1,icon="inv_weapon_bow_08",stats={},ranged=1,speed=2.8,low=52,high=97,proc=2.1,faction=2,effects=true,special=true}w[275441]={p[1122]}
 i[276332]={name="Abigail's Hope",kind=14,ilvl=57,q=2,phase=1,icon="inv_weapon_crossbow_07",stats={str=5,sta=6},ranged=2,speed=2.7,low=57,high=86,faction=2}w[276332]={p[1145]}
 i[276902]={name="Youngster's First Bow",kind=14,ilvl=54,q=2,phase=1,stats={sta=5,ap=7,rap=7},ranged=1,speed=2.8,low=49,high=92,faction=1}l[276902]=1 w[276902]={p[1163]}
 i[277254]={name="Truthseeker's Bow",kind=14,ilvl=45,q=3,phase=1,stats={agi=7,sta=3},ranged=1,speed=2.8,low=46,high=87}l[277254]=40 w[277254]={p[1178]}
-i[278219]={name="Featherstorm Longbow",kind=14,ilvl=70,q=4,phase=1,icon="inv_bow_1h_raidhyjalc60_d_01",stats={},ranged=1,speed=2.9,low=81,high=152,effects=true,special=true}l[278219]=60 w[278219]={p[536]}
+i[278219]={name="Featherstorm Longbow",kind=14,ilvl=70,q=4,phase=1,icon="inv_bow_1h_raidhyjalc60_d_01",stats={},ranged=1,speed=2.9,low=81,high=152,proc=3.6,effects=true,special=true}l[278219]=60 w[278219]={p[536]}
 i[278666]={name="Crystalstring Hornbow",kind=14,ilvl=70,q=4,phase=1,stats={sta=6,ap=14,rap=14,hr=11},ranged=1,speed=2.7,low=76,high=141}l[278666]=60 w[278666]={p[537]}
-i[278957]={name="Buriza-Do Kyanon",kind=14,ilvl=70,q=4,phase=1,stats={agi=8},ranged=2,speed=3.1,low=99,high=150,effects=true,special=true}l[278957]=60 w[278957]={p[1023]}
+i[278957]={name="Buriza-Do Kyanon",kind=14,ilvl=70,q=4,phase=1,stats={agi=8},ranged=2,speed=3.1,low=99,high=150,proc=2.7,effects=true,special=true}l[278957]=60 w[278957]={p[1023]}
 i[279273]={name="Hyper Deluxe Sniper Rifle Mk XVII",kind=14,ilvl=65,q=4,phase=1,icon="inv_weapon_rifle_05",stats={sta=8,spi=6,rap=21},ranged=3,speed=2.5,low=64,high=120}l[279273]=60 w[279273]={p[159]}
 i[279894]={name="Calibrated Blunderbuss",kind=14,ilvl=18,q=3,phase=1,stats={sta=3},ranged=3,speed=2.3,low=15,high=29,faction=1}l[279894]=1 w[279894]={p[1224]}
 i[280020]={name="Deep Jungle Rifle",kind=14,ilvl=63,q=3,phase=1,stats={sta=5,ap=14,rap=14,hr=5},ranged=3,speed=3.1,low=70,high=130}l[280020]=58 w[280020]={p[1232]}
 i[280083]={name="Truesight Rifle",kind=14,ilvl=57,q=3,phase=1,stats={sta=4,ap=8,rap=8,cr=7},ranged=3,speed=2.8,low=57,high=107}l[280083]=52 w[280083]={p[1250]}
 i[282029]={name="Reaver's Repeater",kind=14,ilvl=58,q=2,phase=1,icon="inv_weapon_rifle_07",stats={sta=5,rap=13},ranged=3,speed=2.7,low=51,high=95}l[282029]=53 w[282029]={p[1293]}
-i[282561]={name="Siegebreaker's Blaster",kind=14,ilvl=42,q=3,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.6,low=40,high=76,effects=true,special=true}l[282561]=37 w[282561]={p[1309]}
-i[282710]={name="Dun Garok Rifle",kind=14,ilvl=30,q=3,phase=1,icon="inv_weapon_rifle_03",stats={agi=3,spi=3},ranged=3,speed=2.6,low=27,high=50}l[282710]=25 w[282710]={p[1320]}
-i[284050]={name="High Elf's Recurve",kind=14,ilvl=51,q=2,phase=1,icon="inv_weapon_bow_05",stats={agi=3},ranged=1,speed=2.5,low=41,high=77,effects=true,special=true}l[284050]=46 w[284050]={p[1327]}
+i[282561]={name="Siegebreaker's Blaster",kind=14,ilvl=42,q=3,phase=1,icon="inv_weapon_rifle_04",stats={},ranged=3,speed=2.6,low=40,high=76,proc=1.8,effects=true,special=true}l[282561]=37 w[282561]={p[1309]}
+i[282710]={name="Dun Garok Rifle",kind=14,ilvl=30,q=3,phase=1,icon="inv_weapon_rifle_03",stats={agi=3,spi=3},ranged=3,speed=2.6,low=27,high=50,faction=2}l[282710]=25 w[282710]={p[1320]}
+i[284050]={name="High Elf's Recurve",kind=14,ilvl=51,q=2,phase=1,icon="inv_weapon_bow_05",stats={agi=3},ranged=1,speed=2.5,low=41,high=77,proc=1.4,unrated=true,effects=true,special=true}l[284050]=46 w[284050]={p[1327]}
 i[284859]={name="Silithid Sinew Crossbow",kind=14,ilvl=49,q=2,phase=1,icon="inv_weapon_crossbow_04",stats={agi=3,sta=5},ranged=2,speed=2.7,low=49,high=74}l[284859]=44 w[284859]={p[1377]}
-i[285347]={name="Alliance Outrunner Bow",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_bow_05",stats={agi=4,spi=3},ranged=1,speed=2.4,low=22,high=42}l[285347]=22 w[285347]={p[1398]}
+i[285347]={name="Alliance Outrunner Bow",kind=14,ilvl=27,q=3,phase=1,icon="inv_weapon_bow_05",stats={agi=4,spi=3},ranged=1,speed=2.4,low=22,high=42,faction=2}l[285347]=22 w[285347]={p[1398]}
 i[287026]={name="Escape Plan",kind=14,ilvl=54,q=3,phase=1,stats={agi=11},ranged=3,speed=2.8,low=54,high=102,effects=true,special=true}l[287026]=49 w[287026]={p[1434]}
 i[290333]={name="Berdun's Trusty Rifle",kind=14,ilvl=48,q=2,phase=1,stats={str=6},ranged=3,speed=3,low=47,high=87}w[290333]={p[1441],p[1442]}
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE MAGE WARLOCK",[==[
-i[754]={name="Shortsword of Vengeance",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.4,low=53,high=99,effects=true,special=true}l[754]=42
-i[809]={name="Bloodrazor",kind=13,ilvl=50,q=4,phase=1,icon="inv_sword_28",stats={ap=20,rap=20},wt="Sword",hand=1,speed=2.7,low=70,high=130,effects=true,special=true}l[809]=45
+i[754]={name="Shortsword of Vengeance",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.4,low=53,high=99,proc=0.5,effects=true,special=true}l[754]=42
+i[809]={name="Bloodrazor",kind=13,ilvl=50,q=4,phase=1,icon="inv_sword_28",stats={ap=20,rap=20},wt="Sword",hand=1,speed=2.7,low=70,high=130,proc=2.6,effects=true,special=true}l[809]=45
 i[869]={name="Dazzling Longsword",kind=13,ilvl=41,q=4,phase=1,icon="inv_sword_25",stats={},wt="Sword",hand=1,speed=2.6,low=57,high=107,effects=true,special=true}l[869]=36
 i[935]={name="Night Watch Shortsword",kind=13,ilvl=20,q=3,phase=1,icon="inv_sword_26",stats={sta=4},wt="Sword",hand=2,speed=2.6,low=24,high=46}l[935]=15
-i[1265]={name="Scorpion Sting",kind=13,ilvl=39,q=3,phase=1,icon="inv_sword_12",stats={},wt="Sword",hand=2,speed=2.4,low=44,high=83,effects=true,special=true}l[1265]=34
-i[1482]={name="Shadowfang",kind=13,ilvl=24,q=3,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=1,speed=2.7,low=29,high=55,effects=true,special=true}l[1482]=19 w[1482]={p[20]}
+i[1265]={name="Scorpion Sting",kind=13,ilvl=39,q=3,phase=1,icon="inv_sword_12",stats={},wt="Sword",hand=2,speed=2.4,low=44,high=83,proc=1,effects=true,special=true}l[1265]=34
+i[1482]={name="Shadowfang",kind=13,ilvl=24,q=3,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=1,speed=2.7,low=29,high=55,proc=1.4,effects=true,special=true}l[1482]=19 w[1482]={p[20]}
 i[1493]={name="Heavy Marauder Scimitar",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_24",stats={str=4,sta=3},wt="Sword",hand=1,speed=2.4,low=28,high=54}l[1493]=22 w[1493]={p[25]}
 i[1727]={name="Sword of Decay",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=1,speed=2.7,low=33,high=62,effects=true,special=true}l[1727]=23 w[1727]={p[5]}
-i[1728]={name="Teebu's Blazing Longsword",kind=13,ilvl=65,q=4,phase=1,icon="inv_sword_22",stats={},wt="Sword",hand=1,speed=2.9,low=96,high=178,unique=true,effects=true,special=true}l[1728]=60
+i[1728]={name="Teebu's Blazing Longsword",kind=13,ilvl=65,q=4,phase=1,icon="inv_sword_22",stats={},wt="Sword",hand=1,speed=2.9,low=96,high=178,proc=4.4,unique=true,effects=true,special=true}l[1728]=60
 i[1937]={name="Buzz Saw",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_24",stats={agi=3,sta=3},wt="Sword",hand=2,speed=2.3,low=24,high=46}l[1937]=18 w[1937]={p[34]}
 i[1951]={name="Blackwater Cutlass",kind=13,ilvl=19,q=3,phase=1,icon="inv_sword_24",stats={agi=4},wt="Sword",hand=2,speed=1.9,low=17,high=32}l[1951]=14 w[1951]={p[35],p[36]}
 i[2011]={name="Twisted Sabre",kind=13,ilvl=26,q=3,phase=1,icon="inv_sword_24",stats={sta=2,spi=5},wt="Sword",hand=1,speed=1.8,low=21,high=39}l[2011]=21
@@ -8841,47 +8841,47 @@ i[6829]={name="Sword of Serenity",kind=13,ilvl=44,q=3,phase=1,icon="inv_sword_27
 i[7943]={name="Wicked Mithril Blade",kind=13,ilvl=45,q=2,phase=1,icon="inv_sword_10",stats={str=6,agi=4},wt="Sword",hand=2,speed=2.5,low=46,high=87}l[7943]=40 w[7943]={p[50]}
 i[7944]={name="Dazzling Mithril Rapier",kind=13,ilvl=48,q=2,phase=1,icon="inv_sword_30",stats={agi=8},wt="Sword",hand=2,speed=1.7,low=34,high=63}l[7944]=43 w[7944]={p[50]}
 i[7961]={name="Phantom Blade",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=2,speed=1.6,low=36,high=68,effects=true,special=true}l[7961]=44 w[7961]={p[50]}
-i[8190]={name="Hanzo Sword",kind=13,ilvl=55,q=3,phase=1,icon="inv_sword_10",stats={},wt="Sword",hand=2,speed=1.5,low=38,high=71,effects=true,special=true}l[8190]=50
+i[8190]={name="Hanzo Sword",kind=13,ilvl=55,q=3,phase=1,icon="inv_sword_10",stats={},wt="Sword",hand=2,speed=1.5,low=38,high=71,proc=1.2,effects=true,special=true}l[8190]=50
 i[8196]={name="Ebon Scimitar",kind=13,ilvl=43,q=2,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=2,speed=1.9,low=33,high=62,reduced={weaponDamageMin=22,weaponDamageMax=41,unroundedDps=16.702524},suffix=s[3],points=7}l[8196]=38
 i[8223]={name="Blade of the Basilisk",kind=13,ilvl=39,q=3,phase=1,icon="inv_sword_43",stats={},wt="Sword",hand=2,speed=1.9,low=35,high=66,unique=true,effects=true,special=true}l[8223]=34 w[8223]={p[179]}
-i[8225]={name="Tainted Pierce",kind=13,ilvl=36,q=3,phase=1,icon="inv_sword_30",stats={},wt="Sword",hand=2,speed=1.9,low=32,high=60,unique=true,effects=true,special=true}l[8225]=31 w[8225]={p[38]}
+i[8225]={name="Tainted Pierce",kind=13,ilvl=36,q=3,phase=1,icon="inv_sword_30",stats={},wt="Sword",hand=2,speed=1.9,low=32,high=60,proc=2.2,unique=true,effects=true,special=true}l[8225]=31 w[8225]={p[38]}
 i[8226]={name="The Butcher",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_18",stats={agi=5,sta=4},wt="Sword",hand=1,speed=2.8,low=38,high=72}l[8226]=26 w[8226]={p[38]}
 i[9379]={name="Sang'thraze the Deflector",kind=13,ilvl=50,q=3,phase=1,icon="inv_sword_45",stats={},wt="Sword",hand=2,speed=1.7,low=39,high=74,unique=true,effects=true,special=true}l[9379]=45 w[9379]={p[180]}
 i[9392]={name="Annealed Blade",kind=13,ilvl=40,q=3,phase=1,icon="inv_sword_26",stats={str=6,sta=6},wt="Sword",hand=2,speed=1.8,low=34,high=64}l[9392]=35 w[9392]={p[181]}
 i[9401]={name="Nordic Longshank",kind=13,ilvl=43,q=3,phase=1,icon="inv_sword_24",stats={agi=8,sta=5},wt="Sword",hand=2,speed=2.2,low=45,high=84}l[9401]=38 w[9401]={p[184]}
 i[9424]={name="Ginn-su Sword",kind=13,ilvl=41,q=3,phase=1,icon="inv_sword_42",stats={str=4,agi=8},wt="Sword",hand=2,speed=1.7,low=33,high=62}l[9424]=36 w[9424]={p[181]}
-i[9446]={name="Electrocutioner Leg",kind=13,ilvl=34,q=3,phase=1,icon="inv_sword_30",stats={},wt="Sword",hand=1,speed=1.7,low=26,high=49,effects=true,special=true}l[9446]=29 w[9446]={p[189]}
-i[9511]={name="Bloodletter Scalpel",kind=13,ilvl=46,q=3,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=2,speed=1.8,low=39,high=73,effects=true,special=true}l[9511]=41 w[9511]={p[6]}
+i[9446]={name="Electrocutioner Leg",kind=13,ilvl=34,q=3,phase=1,icon="inv_sword_30",stats={},wt="Sword",hand=1,speed=1.7,low=26,high=49,proc=1.8,effects=true,special=true}l[9446]=29 w[9446]={p[189]}
+i[9511]={name="Bloodletter Scalpel",kind=13,ilvl=46,q=3,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=2,speed=1.8,low=39,high=73,proc=1.3,unrated=true,effects=true,special=true}l[9511]=41 w[9511]={p[6]}
 i[9718]={name="Reforged Blade of Heroes",kind=13,ilvl=38,q=3,phase=1,icon="inv_sword_10",stats={str=3,sta=8},wt="Sword",hand=2,speed=2.2,low=39,high=74}l[9718]=33 w[9718]={p[50]}
 i[10696]={name="Enchanted Azsharite Felbane Sword",kind=13,ilvl=60,q=2,phase=1,icon="inv_weapon_shortblade_26",stats={ap=18,rap=18},wt="Sword",hand=1,speed=2,low=50,high=93,mobs={[2]={ap=15,rap=15}},effects=true,stated=true}w[10696]={p[242]}
-i[10797]={name="Firebreather",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_09",stats={},wt="Sword",hand=2,speed=2.2,low=54,high=101,effects=true,special=true}l[10797]=48 w[10797]={p[262],p[263],p[264],p[265]}
-i[10803]={name="Blade of the Wretched",kind=13,ilvl=54,q=3,phase=1,icon="inv_sword_38",stats={},wt="Sword",hand=1,speed=2.1,low=52,high=98,effects=true,special=true}l[10803]=49 w[10803]={p[268]}
+i[10797]={name="Firebreather",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_09",stats={},wt="Sword",hand=2,speed=2.2,low=54,high=101,proc=3.1,effects=true,special=true}l[10797]=48 w[10797]={p[262],p[263],p[264],p[265]}
+i[10803]={name="Blade of the Wretched",kind=13,ilvl=54,q=3,phase=1,icon="inv_sword_38",stats={},wt="Sword",hand=1,speed=2.1,low=52,high=98,proc=3,effects=true,special=true}l[10803]=49 w[10803]={p[268]}
 i[10823]={name="Vanquisher's Sword",kind=13,ilvl=44,q=3,phase=1,icon="inv_sword_35",stats={ap=22,rap=22},wt="Sword",hand=2,speed=2.2,low=46,high=86}w[10823]={p[269],p[270]}
 i[10847]={name="Dragon's Call",kind=13,ilvl=57,q=4,phase=1,icon="inv_sword_38",stats={},wt="Sword",hand=2,speed=2.5,low=72,high=135,effects=true,special=true}l[10847]=52 w[10847]={p[227]}
 i[11086]={name="Jang'thraze the Protector",kind=13,ilvl=50,q=3,phase=1,icon="inv_sword_43",stats={},wt="Sword",hand=1,speed=1.9,low=44,high=83,unique=true,effects=true,special=true}l[11086]=45 w[11086]={p[196]}
-i[11121]={name="Darkwater Talwar",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=1,speed=2.2,low=26,high=49,effects=true,special=true}l[11121]=22 w[11121]={p[13]}
+i[11121]={name="Darkwater Talwar",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=1,speed=2.2,low=26,high=49,proc=1.4,effects=true,special=true}l[11121]=22 w[11121]={p[13]}
 i[11784]={name="Arbiter's Blade",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_23",stats={sta=8,int=5,heal=60,sp=60,hr=7},wt="Sword",hand=1,speed=2.4,low=39,high=73}l[11784]=48 w[11784]={p[302]}
 i[11817]={name="Lord General's Sword",kind=13,ilvl=56,q=3,phase=1,icon="inv_sword_25",stats={},wt="Sword",hand=1,speed=2.6,low=67,high=125,effects=true,special=true}l[11817]=51 w[11817]={p[306]}
-i[11902]={name="Linken's Sword of Mastery",kind=13,ilvl=56,q=3,phase=1,icon="inv_sword_39",stats={},wt="Sword",hand=1,speed=1.8,low=46,high=87,effects=true,special=true}w[11902]={p[323]}
+i[11902]={name="Linken's Sword of Mastery",kind=13,ilvl=56,q=3,phase=1,icon="inv_sword_39",stats={},wt="Sword",hand=1,speed=1.8,low=46,high=87,proc=3.2,effects=true,special=true}w[11902]={p[323]}
 i[12061]={name="Blade of Reckoning",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_26",stats={sta=6,ap=15,rap=15},wt="Sword",hand=2,speed=2.4,low=60,high=112,faction=1,mobs={[3]={ap=12,rap=12}},effects=true,stated=true}w[12061]={p[340]}
 i[12535]={name="Doomforged Straightedge",kind=13,ilvl=54,q=3,phase=1,icon="inv_sword_41",stats={str=10,ap=14,rap=14},wt="Sword",hand=2,speed=1.9,low=47,high=89}l[12535]=49 w[12535]={p[356]}
 i[12584]={name="Grand Marshal's Longsword",kind=13,ilvl=78,q=4,phase=2,icon="inv_sword_11",stats={sta=7,ap=28,rap=28,cr=14},wt="Sword",hand=2,speed=2.9,low=138,high=207,faction=1}l[12584]=60 w[12584]={p[362],p[164]}
-i[12777]={name="Blazing Rapier",kind=13,ilvl=56,q=3,phase=1,icon="inv_sword_30",stats={},wt="Sword",hand=2,speed=2.4,low=62,high=116,effects=true,special=true}l[12777]=51 w[12777]={p[50]}
+i[12777]={name="Blazing Rapier",kind=13,ilvl=56,q=3,phase=1,icon="inv_sword_30",stats={},wt="Sword",hand=2,speed=2.4,low=62,high=116,proc=3.3,effects=true,special=true}l[12777]=51 w[12777]={p[50]}
 i[12797]={name="Frostguard",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_11",stats={},wt="Sword",hand=2,speed=2.8,low=81,high=151,unique=true,effects=true,special=true}l[12797]=58 w[12797]={p[50]}
 i[12940]={name="Dal'Rend's Sacred Charge",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_43",stats={str=4,cr=14},wt="Sword",hand=1,speed=2.8,low=81,high=151,set=41}l[12940]=58 w[12940]={p[361]}
-i[12974]={name="The Black Knight",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=1,speed=1.9,low=26,high=49,effects=true,special=true}l[12974]=26
+i[12974]={name="The Black Knight",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_13",stats={},wt="Sword",hand=1,speed=1.9,low=26,high=49,proc=0.4,effects=true,special=true}l[12974]=26
 i[12976]={name="Ironpatch Blade",kind=13,ilvl=20,q=3,phase=1,icon="inv_sword_26",stats={str=4,sta=2},wt="Sword",hand=2,speed=2.6,low=24,high=46}l[12976]=15
-i[13032]={name="Sword of Corruption",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=2,speed=2.1,low=25,high=47,effects=true,special=true}l[13032]=22
+i[13032]={name="Sword of Corruption",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=2,speed=2.1,low=25,high=47,proc=0.5,effects=true,special=true}l[13032]=22
 i[13033]={name="Zealot Blade",kind=13,ilvl=34,q=3,phase=1,icon="inv_sword_15",stats={int=5,spi=6},wt="Sword",hand=2,speed=2.8,low=43,high=81}l[13033]=29
 i[13034]={name="Speedsteel Rapier",kind=13,ilvl=41,q=3,phase=1,icon="inv_sword_30",stats={agi=8,sta=3},wt="Sword",hand=2,speed=1.8,low=35,high=66}l[13034]=36
-i[13035]={name="Serpent Slicer",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_33",stats={},wt="Sword",hand=2,speed=2.5,low=57,high=107,effects=true,special=true}l[13035]=44 w[13035]={p[382]}
+i[13035]={name="Serpent Slicer",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_33",stats={},wt="Sword",hand=2,speed=2.5,low=57,high=107,proc=1.3,effects=true,special=true}l[13035]=44 w[13035]={p[382]}
 i[13036]={name="Assassination Blade",kind=13,ilvl=57,q=3,phase=1,icon="inv_sword_42",stats={str=3,cr=14},wt="Sword",hand=2,speed=2.7,low=71,high=132}l[13036]=52
 i[13182]={name="Phase Blade",kind=13,ilvl=57,q=3,phase=1,icon="inv_sword_36",stats={str=7,sta=12},wt="Sword",hand=2,speed=2.1,low=55,high=103}l[13182]=52 w[13182]={p[387]}
 i[13246]={name="Argent Avenger",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_05",stats={ap=14,rap=14},wt="Sword",hand=2,speed=2.2,low=62,high=117,mobs={[8]={ap=12,rap=12}},effects=true,special=true}w[13246]={p[395]}
-i[13361]={name="Skullforge Reaver",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_12",stats={},wt="Sword",hand=2,speed=2.5,low=72,high=135,effects=true,special=true}l[13361]=58 w[13361]={p[401]}
+i[13361]={name="Skullforge Reaver",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_12",stats={},wt="Sword",hand=2,speed=2.5,low=72,high=135,proc=6.6,effects=true,special=true}l[13361]=58 w[13361]={p[401]}
 i[13953]={name="Silent Fang",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_41",stats={},wt="Sword",hand=1,speed=1.6,low=45,high=85,effects=true,special=true}l[13953]=57 w[13953]={p[410]}
 i[14145]={name="Cursed Felblade",kind=13,ilvl=18,q=3,phase=1,icon="inv_weapon_shortblade_12",stats={},wt="Sword",hand=1,speed=2.3,low=19,high=37,effects=true,special=true}l[14145]=13 w[14145]={p[429]}
-i[14576]={name="Ebon Hilt of Marduk",kind=13,ilvl=59,q=3,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=1,speed=2.7,low=73,high=137,effects=true,special=true}l[14576]=54 w[14576]={p[436]}
+i[14576]={name="Ebon Hilt of Marduk",kind=13,ilvl=59,q=3,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=1,speed=2.7,low=73,high=137,proc=2.7,effects=true,special=true}l[14576]=54 w[14576]={p[436]}
 i[15214]={name="Nobles Brand",kind=13,ilvl=40,q=2,phase=1,icon="inv_sword_20",stats={},wt="Sword",hand=2,speed=2.1,low=32,high=61,reduced={weaponDamageMin=21,weaponDamageMax=41,unroundedDps=14.875573},suffix=s[3],points=7}l[15214]=35
 i[15215]={name="Furious Falchion",kind=13,ilvl=45,q=2,phase=1,icon="inv_sword_16",stats={},wt="Sword",hand=1,speed=2.5,low=46,high=87,reduced={weaponDamageMin=31,weaponDamageMax=58,unroundedDps=17.822472},suffix=s[3],points=8}l[15215]=40
 i[15216]={name="Rune Sword",kind=13,ilvl=51,q=2,phase=1,icon="inv_sword_41",stats={},wt="Sword",hand=2,speed=1.6,low=34,high=63,reduced={weaponDamageMin=22,weaponDamageMax=42,unroundedDps=20.337036},suffix=s[3],points=9}l[15216]=46
@@ -8895,18 +8895,18 @@ i[15782]={name="Beaststalker Blade",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_
 i[15800]={name="Intrepid Shortsword",kind=13,ilvl=58,q=2,phase=1,icon="inv_sword_26",stats={sta=11},wt="Sword",hand=2,speed=2.1,low=50,high=95}w[15800]={p[465],p[466]}
 i[15801]={name="Valiant Shortsword",kind=13,ilvl=58,q=2,phase=1,icon="inv_sword_25",stats={int=11,heal=50,sp=50},wt="Sword",hand=1,speed=2.1,low=33,high=63}w[15801]={p[465],p[466]}
 i[15806]={name="Mirah's Song",kind=13,ilvl=61,q=3,phase=1,icon="inv_sword_34",stats={str=9,agi=9,hp5=8},wt="Sword",hand=2,speed=1.8,low=50,high=94}w[15806]={p[420]}
-i[15814]={name="Hameya's Slayer",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_34",stats={},wt="Sword",hand=2,speed=2,low=50,high=93,effects=true,special=true}w[15814]={p[470]}
+i[15814]={name="Hameya's Slayer",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_34",stats={},wt="Sword",hand=2,speed=2,low=50,high=93,proc=1.3,effects=true,special=true}w[15814]={p[470]}
 i[16345]={name="High Warlord's Blade",kind=13,ilvl=78,q=4,phase=2,icon="inv_sword_11",stats={sta=7,ap=28,rap=28,cr=14},wt="Sword",hand=2,speed=2.9,low=138,high=207,faction=2}l[16345]=60 w[16345]={p[486],p[164]}
 i[16886]={name="Outlaw Sabre",kind=13,ilvl=32,q=3,phase=1,icon="inv_sword_33",stats={ap=16,rap=16},wt="Sword",hand=2,speed=2.7,low=38,high=72,faction=2}w[16886]={p[493]}
 i[17015]={name="Dark Iron Reaver",kind=13,ilvl=65,q=3,phase=2,icon="inv_sword_48",stats={sta=10,resFire=6},wt="Sword",hand=2,speed=2.4,low=71,high=134}l[17015]=60 w[17015]={p[50]}
-i[17075]={name="Vis'kag the Bloodletter",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_18",stats={},wt="Sword",hand=2,speed=2.6,low=93,high=175,unique=true,effects=true,special=true}l[17075]=60 w[17075]={p[504]}
-i[17705]={name="Thrash Blade",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=2,speed=2.7,low=66,high=124,unique=true,effects=true,special=true}w[17705]={p[509],p[510]}
+i[17075]={name="Vis'kag the Bloodletter",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_18",stats={},wt="Sword",hand=2,speed=2.6,low=93,high=175,proc=3.7,unique=true,effects=true,special=true}l[17075]=60 w[17075]={p[504]}
+i[17705]={name="Thrash Blade",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_36",stats={},wt="Sword",hand=2,speed=2.7,low=66,high=124,proc=1.6,unique=true,effects=true,special=true}w[17705]={p[509],p[510]}
 i[17719]={name="Inventor's Focal Sword",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_14",stats={heal=60,sp=60,cr=14},wt="Sword",hand=1,speed=2.2,low=36,high=67}l[17719]=48 w[17719]={p[511]}
 i[18310]={name="Fiendish Machete",kind=13,ilvl=59,q=3,phase=1,icon="inv_sword_18",stats={agi=5,ap=18,rap=18},wt="Sword",hand=2,speed=2.4,low=65,high=121,mobs={[4]={ap=18,rap=18}},effects=true,stated=true}l[18310]=54 w[18310]={p[542]}
 i[18396]={name="Mind Carver",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_shortblade_22",stats={heal=72,sp=72},wt="Sword",hand=1,speed=2,low=38,high=71,effects=true,special=true}l[18396]=57 w[18396]={p[551]}
 i[18463]={name="Ogre Pocket Knife",kind=13,ilvl=60,q=2,phase=1,icon="inv_sword_04",stats={sta=5,ap=16,rap=16},wt="Sword",hand=2,speed=2.4,low=60,high=112,effects=true,special=true}l[18463]=55 w[18463]={p[560],p[561],p[562]}
 i[18484]={name="Cho'Rush's Blade",kind=13,ilvl=61,q=3,phase=1,icon="inv_weapon_shortblade_04",stats={ap=20,rap=20},wt="Sword",hand=2,speed=2.4,low=67,high=125,mobs={[6]={ap=30,rap=30}},effects=true,stated=true}l[18484]=56 w[18484]={p[572]}
-i[19019]={name="Thunderfury, Blessed Blade of the Windseeker",kind=13,ilvl=80,q=5,phase=2,icon="inv_sword_39",stats={agi=5,sta=8,resFire=8,resNature=9},wt="Sword",hand=2,speed=1.9,low=44,high=115,unique=true,effects=true,special=true}l[19019]=60 w[19019]={p[588]}
+i[19019]={name="Thunderfury, Blessed Blade of the Windseeker",kind=13,ilvl=80,q=5,phase=2,icon="inv_sword_39",stats={agi=5,sta=8,resFire=8,resNature=9},wt="Sword",hand=2,speed=1.9,low=44,high=115,proc=30,unique=true,effects=true,special=true}l[19019]=60 w[19019]={p[588]}
 i[19040]={name="Zorbin's Mega-Slicer",kind=13,ilvl=48,q=2,phase=1,icon="inv_sword_36",stats={agi=6,sta=5},wt="Sword",hand=2,speed=2.3,low=46,high=86}w[19040]={p[592]}
 i[19168]={name="Blackguard",kind=13,ilvl=70,q=4,phase=2,icon="inv_sword_39",stats={sta=12,parry=15},wt="Sword",hand=2,speed=1.8,low=65,high=121}l[19168]=60 w[19168]={p[50]}
 i[19550]={name="Legionnaire's Sword",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_31",stats={str=13,sta=5},wt="Sword",hand=2,speed=2.7,low=78,high=146,unique=true,faction=2}l[19550]=58 w[19550]={p[632],p[164]}
@@ -8944,7 +8944,7 @@ i[274920]={name="Twilight Carver",kind=13,ilvl=40,q=2,phase=1,icon="inv_sword_18
 i[276786]={name="Quel'Shalla, the Perfect Darkness",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_1h_raidbarrowc60_d_01",stats={ap=20,rap=20,cr=14},wt="Sword",hand=2,speed=2.5,low=90,high=168,effects=true,special=true}l[276786]=60
 i[278218]={name="Rumination",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_1h_raidhyjalc60_d_01",stats={ap=24,rap=24},wt="Sword",hand=2,speed=2.5,low=90,high=168,effects=true,special=true}l[278218]=60 w[278218]={p[1185]}
 i[278221]={name="Eventide Blade",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_1h_raidhyjalc60_d_01",stats={heal=98,sp=98,cr=14},wt="Sword",hand=1,speed=2.2,low=53,high=98,mobs={[8]={sp=26}},effects=true,stated=true}l[278221]=60 w[278221]={p[1186]}
-i[278224]={name="Yjn'raathma, Sword of the Still Wind",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_1h_raidhyjalc60_d_01",stats={agi=7,sta=6,hr=11},wt="Sword",hand=2,speed=2.6,low=93,high=175,effects=true,special=true}l[278224]=60 w[278224]={p[1188]}
+i[278224]={name="Yjn'raathma, Sword of the Still Wind",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_1h_raidhyjalc60_d_01",stats={agi=7,sta=6,hr=11},wt="Sword",hand=2,speed=2.6,low=93,high=175,proc=2.8,effects=true,special=true}l[278224]=60 w[278224]={p[1188]}
 i[278447]={name="Sacred Glade Talwar",kind=13,ilvl=70,q=4,phase=1,icon="inv_sword_37",stats={str=10,agi=9,sta=5},wt="Sword",hand=2,speed=2.2,low=79,high=148,skills={[5]=1},effects=true,stated=true}l[278447]=60 w[278447]={p[1192]}
 i[278985]={name="Felbrand",kind=13,ilvl=70,q=4,phase=1,stats={heal=184,sp=61,cr=14,haste=18},wt="Sword",hand=1,speed=2.4,low=57,high=107}l[278985]=60
 i[279259]={name="Ironwood Blade",kind=13,ilvl=65,q=4,phase=1,icon="inv_sword_07",stats={str=8,sta=12,hr=10},wt="Sword",hand=2,speed=2.4,low=79,high=148,unique=true}l[279259]=60 w[279259]={p[50]}
@@ -8957,8 +8957,8 @@ i[281587]={name="Greatflank Flayer",kind=13,ilvl=60,q=3,phase=1,stats={str=5,sta
 i[284042]={name="Eluvi'tor",kind=13,ilvl=52,q=4,phase=1,icon="trade_archaeology_engravedscimitarpommel",stats={spi=8},wt="Sword",hand=1,speed=1.5,low=32,high=67,unique=true,effects=true,special=true}l[284042]=55
 i[284101]={name="Blade of Senseless Slaughter",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_12",stats={str=11,agi=4,sta=5},wt="Sword",hand=1,speed=2.7,low=77,high=143,set=2130}l[284101]=57
 i[284157]={name="Ranger Lord's Longsword",kind=13,ilvl=62,q=2,phase=1,icon="inv_sword_26",stats={agi=9,sta=5},wt="Sword",hand=2,speed=2.5,low=64,high=121}l[284157]=57 w[284157]={p[1341]}
-i[284667]={name="Flame Seared Sword",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.6,low=32,high=60,effects=true,special=true}l[284667]=23 w[284667]={p[1372]}
-i[285346]={name="Alliance Outrunner's Sword",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={agi=5,ap=6,rap=6},wt="Sword",hand=2,speed=2.1,low=25,high=47}l[285346]=22 w[285346]={p[1397]}
+i[284667]={name="Flame Seared Sword",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=2,speed=2.6,low=32,high=60,proc=2.8,unrated=true,effects=true,special=true}l[284667]=23 w[284667]={p[1372]}
+i[285346]={name="Alliance Outrunner's Sword",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={agi=5,ap=6,rap=6},wt="Sword",hand=2,speed=2.1,low=25,high=47,faction=2}l[285346]=22 w[285346]={p[1397]}
 i[286996]={name="City Guard's Tarnished Blade",kind=13,ilvl=34,q=3,phase=1,icon="inv_sword_23",stats={sta=6,heal=5,sp=5},wt="Sword",hand=2,speed=2.5,low=39,high=73}l[286996]=29 w[286996]={p[1429]}
 ]==]},
 {"WARRIOR PALADIN ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID",[==[
@@ -9103,7 +9103,7 @@ i[281292]={name="Onu's Patience",kind=13,ilvl=21,q=3,phase=1,stats={sta=3,spi=5}
 i[282088]={name="Heart of Smoldar",kind=13,ilvl=52,q=2,phase=1,icon="inv_misc_orb_05",stats={sta=8,heal=16,sp=5},wt="OffHand",hand=3,speed=2}l[282088]=47 w[282088]={p[1301]}
 i[282706]={name="Rotting Meat",kind=13,ilvl=44,q=3,phase=1,icon="inv_misc_food_18",stats={sta=12,sp=8},wt="OffHand",hand=3}l[282706]=39 w[282706]={p[1319]}
 i[284228]={name="Vial of Vile Liquid",kind=13,ilvl=56,q=2,phase=1,icon="trade_archaeology_crackedcrystalvial",stats={int=13,cr=7},wt="OffHand",hand=3}l[284228]=51 w[284228]={p[1349]}
-i[285348]={name="Alliance Outrunner Healing Rod",kind=13,ilvl=26,q=3,phase=1,stats={heal=12,sp=4,hp5=8},wt="OffHand",hand=3}l[285348]=21 w[285348]={p[1399]}
+i[285348]={name="Alliance Outrunner Healing Rod",kind=13,ilvl=26,q=3,phase=1,stats={heal=12,sp=4,hp5=8},wt="OffHand",hand=3,faction=2}l[285348]=21 w[285348]={p[1399]}
 i[287016]={name="Shadow-Seer Orb",kind=13,ilvl=45,q=3,phase=1,stats={sta=9,shadow=13},wt="OffHand",hand=3}l[287016]=40 w[287016]={p[14]}
 ]==]},
 {"WARLOCK",[==[
@@ -9385,6 +9385,142 @@ i[280896]={name="Wildstalker's Breastplate",kind=5,ilvl=72,q=4,phase=1,stats={ag
 i[280897]={name="Wildstalker's Spaulders",kind=3,ilvl=70,q=4,phase=1,stats={agi=25,sta=12,int=11,cr=14,resNature=8},set=2101}l[280897]=60 h[280897]=3 a[280897]=335 w[280897]={p[1191]}
 i[280898]={name="Wildstalker's Helm",kind=1,ilvl=70,q=4,phase=1,stats={agi=22,sta=21,int=20,cr=15,resNature=10},set=2101}l[280898]=60 h[280898]=3 a[280898]=362 w[280898]={p[504]}
 ]==]},
+{"ROGUE",[==[
+i[7950]={name="Armor of Thero-shan",kind=5,ilvl=42,q=2,phase=1,icon="inv_chest_leather_03",stats={agi=7,hr=10},set=221}a[7950]=115
+i[7953]={name="Mask of Thero-shan",kind=1,ilvl=42,q=2,phase=1,icon="inv_helmet_41",stats={agi=14},set=221,effects=true,stated=true,special=true}a[7953]=93
+i[16392]={name="Knight-Lieutenant's Leather Boots",kind=10,ilvl=63,q=3,phase=1,icon="inv_boots_05",stats={agi=11,sta=18},unique=true,faction=1,effects=true,special=true}l[16392]=58 a[16392]=121 w[16392]={p[164]}
+i[16394]={name="Knight-Captain's Leather Bracers",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_02",stats={agi=15,sta=9},unique=true,faction=1}l[16394]=55 a[16394]=74 w[16394]={p[164]}
+i[16396]={name="Knight-Lieutenant's Leather Gauntlets",kind=7,ilvl=63,q=3,phase=1,icon="inv_gauntlets_15",stats={agi=10,sta=15,ap=32,rap=32},unique=true,faction=1}l[16396]=58 a[16396]=110 w[16396]={p[164]}
+i[16398]={name="Knight-Captain's Leather Belt",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_23",stats={str=9,agi=15,sta=14},unique=true,faction=1}l[16398]=55 a[16398]=95 w[16398]={p[164]}
+i[16417]={name="Knight-Captain's Leather Armor",kind=5,ilvl=63,q=3,phase=1,icon="inv_chest_leather_07",stats={agi=13,sta=25,cr=14},unique=true,faction=1}l[16417]=58 a[16417]=176 w[16417]={p[164]}
+i[16418]={name="Lieutenant Commander's Leather Veil",kind=1,ilvl=63,q=3,phase=1,icon="inv_helmet_42",stats={sta=26,ap=12,rap=12,hr=10,dodge=12},unique=true,faction=1}l[16418]=58 a[16418]=143 w[16418]={p[164]}
+i[16419]={name="Knight-Captain's Leather Legguards",kind=9,ilvl=63,q=3,phase=1,icon="inv_pants_11",stats={str=7,sta=13,cr=28},unique=true,faction=1}l[16419]=58 a[16419]=154 w[16419]={p[164]}
+i[16420]={name="Lieutenant Commander's Leather Spaulders",kind=3,ilvl=63,q=3,phase=1,icon="inv_shoulder_25",stats={agi=7,sta=23,ap=12,rap=12},unique=true,faction=1}l[16420]=58 a[16420]=132 w[16420]={p[164]}
+i[16446]={name="Marshal's Leather Footguards",kind=10,ilvl=71,q=4,phase=2,icon="inv_boots_08",stats={agi=22,sta=25,armorValue=40},unique=true,faction=1,effects=true,special=true}l[16446]=60 a[16446]=146 w[16446]={p[487],p[164]}
+i[16453]={name="Field Marshal's Leather Chestpiece",kind=5,ilvl=74,q=4,phase=2,icon="inv_chest_cloth_07",stats={agi=26,sta=31,hr=10,cr=14,armorValue=40},unique=true,faction=1}l[16453]=60 a[16453]=220 w[16453]={p[487],p[164]}
+i[16454]={name="Marshal's Leather Handgrips",kind=7,ilvl=71,q=4,phase=2,icon="inv_gauntlets_21",stats={agi=20,sta=23,cr=14,armorValue=60},unique=true,faction=1}l[16454]=60 a[16454]=133 w[16454]={p[487],p[164]}
+i[16455]={name="Field Marshal's Leather Mask",kind=1,ilvl=74,q=4,phase=2,icon="inv_helmet_41",stats={agi=27,sta=31,hr=10,cr=14,armorValue=50},unique=true,faction=1}l[16455]=60 a[16455]=179 w[16455]={p[487],p[164]}
+i[16456]={name="Marshal's Leather Leggings",kind=9,ilvl=71,q=4,phase=2,icon="inv_pants_06",stats={agi=27,sta=27,hr=20,cr=14,armorValue=50},unique=true,faction=1}l[16456]=60 a[16456]=186 w[16456]={p[487],p[164]}
+i[16457]={name="Field Marshal's Leather Epaulets",kind=3,ilvl=74,q=4,phase=2,icon="inv_shoulder_23",stats={agi=21,sta=27,hr=10,armorValue=50},unique=true,faction=1}l[16457]=60 a[16457]=165 w[16457]={p[487],p[164]}
+i[16458]={name="Marshal's Leather Cinch",kind=8,ilvl=65,q=4,phase=1,icon="inv_belt_23",stats={str=26,agi=15,sta=11},unique=true,faction=1}l[16458]=60 a[16458]=111 w[16458]={p[164]}
+i[16460]={name="Marshal's Leather Armsplints",kind=6,ilvl=65,q=4,phase=1,icon="inv_bracer_02",stats={str=10,agi=19,sta=10},unique=true,faction=1}l[16460]=60 a[16460]=86 w[16460]={p[164]}
+i[16497]={name="First Sergeant's Leather Armguards",kind=6,ilvl=63,q=3,phase=1,icon="inv_bracer_07",stats={agi=7,sta=17},unique=true,faction=2}l[16497]=58 a[16497]=77 w[16497]={p[451],p[164]}
+i[16500]={name="Legionnaire's Leather Girdle",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_06",stats={str=9,agi=15,sta=14},unique=true,faction=2}l[16500]=55 a[16500]=95 w[16500]={p[164]}
+i[16557]={name="General's Leather Girdle",kind=8,ilvl=65,q=4,phase=1,icon="inv_belt_06",stats={str=26,agi=15,sta=11},unique=true,faction=2}l[16557]=60 a[16557]=111 w[16557]={p[164]}
+i[16558]={name="General's Leather Treads",kind=10,ilvl=71,q=4,phase=2,icon="inv_boots_08",stats={agi=22,sta=25,armorValue=40},unique=true,faction=2,effects=true,special=true}l[16558]=60 a[16558]=146 w[16558]={p[488],p[164]}
+i[16559]={name="General's Leather Armsplints",kind=6,ilvl=65,q=4,phase=1,icon="inv_bracer_03",stats={str=10,agi=19,sta=10},unique=true,faction=2}l[16559]=60 a[16559]=86 w[16559]={p[164]}
+i[16560]={name="General's Leather Mitts",kind=7,ilvl=71,q=4,phase=2,icon="inv_gauntlets_25",stats={agi=20,sta=23,cr=14,armorValue=60},unique=true,faction=2}l[16560]=60 a[16560]=133 w[16560]={p[488],p[164]}
+i[16561]={name="Warlord's Leather Helm",kind=1,ilvl=74,q=4,phase=2,icon="inv_helmet_09",stats={agi=27,sta=31,hr=10,cr=14,armorValue=50},unique=true,faction=2}l[16561]=60 a[16561]=179 w[16561]={p[488],p[164]}
+i[16562]={name="Warlord's Leather Spaulders",kind=3,ilvl=74,q=4,phase=2,icon="inv_shoulder_07",stats={agi=21,sta=27,hr=10,armorValue=50},unique=true,faction=2}l[16562]=60 a[16562]=165 w[16562]={p[488],p[164]}
+i[16563]={name="Warlord's Leather Breastplate",kind=5,ilvl=74,q=4,phase=2,icon="inv_chest_chain_16",stats={agi=26,sta=31,hr=10,cr=14,armorValue=40},unique=true,faction=2}l[16563]=60 a[16563]=220 w[16563]={p[488],p[164]}
+i[16564]={name="General's Leather Legguards",kind=9,ilvl=71,q=4,phase=2,icon="inv_pants_06",stats={agi=27,sta=27,hr=20,cr=14,armorValue=50},unique=true,faction=2}l[16564]=60 a[16564]=186 w[16564]={p[488],p[164]}
+i[18435]={name="First Sergeant's Leather Armguards",kind=6,ilvl=50,q=3,phase=1,icon="inv_bracer_07",stats={agi=6,sta=14},unique=true,faction=2}l[18435]=45 a[18435]=64 w[18435]={p[451],p[164]}
+i[18452]={name="Sergeant Major's Leather Armsplints",kind=6,ilvl=63,q=3,phase=1,icon="inv_bracer_07",stats={agi=7,sta=17},unique=true}l[18452]=58 a[18452]=77 w[18452]={p[484],p[485],p[164]}
+i[18453]={name="Sergeant Major's Leather Armsplints",kind=6,ilvl=50,q=3,phase=1,icon="inv_bracer_07",stats={agi=6,sta=14},unique=true}l[18453]=45 a[18453]=64 w[18453]={p[484],p[485],p[164]}
+i[18465]={name="Royal Seal of Eldre'Thalas",kind=12,ilvl=62,q=3,phase=1,icon="inv_jewelry_talisman_10",stats={hr=10,resNature=15},unique=true,mobs={[6]={ap=45,rap=45}},effects=true,stated=true}w[18465]={p[563]}
+i[18849]={name="Insignia of the Horde",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_02",stats={},unique=true,faction=2,effects=true,special=true}w[18849]={p[451],p[164]}
+i[18857]={name="Insignia of the Alliance",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_01",stats={},unique=true,effects=true,special=true}w[18857]={p[484],p[485],p[164]}
+i[19342]={name="Venomous Totem",kind=12,ilvl=76,q=4,phase=2,icon="inv_misc_idol_03",stats={},unique=true,effects=true,special=true}l[19342]=60 w[19342]={p[620]}
+i[19614]={name="Zandalarian Shadow Talisman",kind=2,ilvl=60,q=2,phase=2,icon="inv_jewelry_necklace_23",stats={agi=12,sta=7},unique=true}w[19614]={p[662]}
+i[19615]={name="Zandalarian Shadow Talisman",kind=2,ilvl=60,q=3,phase=2,icon="inv_jewelry_necklace_24",stats={str=6,agi=12,sta=7},unique=true}w[19615]={p[663]}
+i[19616]={name="Zandalarian Shadow Talisman",kind=2,ilvl=68,q=3,phase=2,icon="inv_jewelry_necklace_25",stats={str=6,agi=15,sta=9},unique=true}w[19616]={p[664]}
+i[19617]={name="Zandalarian Shadow Mastery Talisman",kind=2,ilvl=65,q=4,phase=2,icon="inv_jewelry_necklace_26",stats={str=6,agi=15,sta=9},unique=true,set=478,effects=true,special=true}w[19617]={p[665]}
+i[19834]={name="Zandalar Madcap's Tunic",kind=5,ilvl=65,q=4,phase=2,icon="inv_chest_leather_10",stats={sta=19,ap=44,rap=44,cr=28},set=478}a[19834]=197 w[19834]={p[682]}
+i[19835]={name="Zandalar Madcap's Mantle",kind=3,ilvl=61,q=4,phase=2,icon="inv_shoulder_29",stats={str=12,agi=20,sta=12,hr=10},set=478}a[19835]=140 w[19835]={p[683]}
+i[19836]={name="Zandalar Madcap's Bracers",kind=6,ilvl=61,q=4,phase=2,icon="inv_bracer_14",stats={str=9,agi=14,sta=14},set=478}a[19836]=82 w[19836]={p[684]}
+i[19954]={name="Renataki's Charm of Trickery",kind=12,ilvl=65,q=4,phase=2,icon="inv_jewelry_necklace_19",stats={},unique=true,set=478,effects=true,special=true}l[19954]=60
+i[19982]={name="Duskbat Drape",kind=4,ilvl=52,q=3,phase=1,icon="inv_misc_cape_20",stats={agi=14},effects=true,special=true}a[19982]=37 w[19982]={p[700]}
+i[19984]={name="Ebon Mask",kind=1,ilvl=52,q=3,phase=1,icon="inv_helmet_30",stats={sta=14,ap=36,rap=36,cr=14}}a[19984]=122 w[19984]={p[700]}
+i[20086]={name="Dusksteel Throwing Knife",kind=14,ilvl=52,q=2,phase=1,icon="inv_throwingknife_03",stats={agi=7},ranged=4,speed=1.8,low=35,high=65}w[20086]={p[710]}
+i[20255]={name="Whisperwalk Boots",kind=10,ilvl=52,q=3,phase=1,icon="inv_boots_cloth_05",stats={agi=17,sta=4},effects=true,stated=true,special=true}a[20255]=104 w[20255]={p[700]}
+i[20703]={name="Cenarion Reservist's Leggings",kind=9,ilvl=63,q=3,phase=1,icon="inv_pants_leather_01",stats={sta=13,ap=26,rap=26,resNature=25}}a[20703]=154 w[20703]={p[731]}
+i[20715]={name="Dunestalker's Boots",kind=10,ilvl=63,q=3,phase=1,icon="inv_boots_08",stats={str=9,agi=19,sta=10}}a[20715]=121 w[20715]={p[731]}
+i[21359]={name="Deathdealer's Boots",kind=10,ilvl=78,q=4,phase=2,icon="inv_boots_08",stats={str=14,agi=26,sta=17,hr=10},set=497}l[21359]=60 a[21359]=158 w[21359]={p[793]}
+i[21360]={name="Deathdealer's Helm",kind=1,ilvl=81,q=4,phase=2,icon="inv_helmet_04",stats={str=25,agi=29,sta=27,hr=10,cr=14},set=497}l[21360]=60 a[21360]=192 w[21360]={p[794]}
+i[21361]={name="Deathdealer's Spaulders",kind=3,ilvl=78,q=4,phase=2,icon="inv_shoulder_03",stats={str=18,agi=27,sta=15,hr=10},set=497}l[21361]=60 a[21361]=172 w[21361]={p[795]}
+i[21362]={name="Deathdealer's Leggings",kind=9,ilvl=81,q=4,phase=2,icon="inv_pants_leather_07",stats={str=18,agi=38,sta=25,cr=14},set=497}l[21362]=60 a[21362]=207 w[21362]={p[796]}
+i[21364]={name="Deathdealer's Vest",kind=5,ilvl=88,q=4,phase=2,icon="inv_chest_leather_08",stats={str=19,agi=37,sta=28,hr=10,cr=14},set=497}l[21364]=60 a[21364]=253 w[21364]={p[797]}
+i[21404]={name="Dagger of Veiled Shadows",kind=13,ilvl=70,q=4,phase=2,icon="inv_weapon_shortblade_27",stats={str=7,agi=15,hr=10},wt="Dagger",hand=2,speed=1.8,low=65,high=121,unique=true,set=498}l[21404]=60 w[21404]={p[825]}
+i[21405]={name="Band of Veiled Shadows",kind=11,ilvl=65,q=4,phase=2,icon="inv_jewelry_ring_ahnqiraj_03",stats={str=11,agi=18,sta=8},unique=true,set=498}l[21405]=60 w[21405]={p[826]}
+i[21406]={name="Cloak of Veiled Shadows",kind=4,ilvl=67,q=4,phase=2,icon="inv_misc_cape_19",stats={agi=18,sta=11,hr=10},set=498}l[21406]=60 a[21406]=52 w[21406]={p[827]}
+i[22476]={name="Bonescythe Breastplate",kind=5,ilvl=92,q=4,phase=2,icon="inv_chest_plate02",stats={sta=29,ap=80,rap=80,hr=10,cr=28},set=524}l[22476]=60 a[22476]=262 w[22476]={p[902]}
+i[22477]={name="Bonescythe Legplates",kind=9,ilvl=88,q=4,phase=2,icon="inv_pants_plate_05",stats={str=31,agi=32,sta=25,hr=10,cr=14},set=524}l[22477]=60 a[22477]=221 w[22477]={p[903]}
+i[22478]={name="Bonescythe Helmet",kind=1,ilvl=88,q=4,phase=2,icon="inv_helmet_58",stats={str=18,agi=30,sta=29,hr=10,cr=28},set=524}l[22478]=60 a[22478]=205 w[22478]={p[904]}
+i[22479]={name="Bonescythe Pauldrons",kind=3,ilvl=86,q=4,phase=2,icon="inv_shoulder_29",stats={str=22,agi=22,sta=15,hr=10,cr=14},set=524}l[22479]=60 a[22479]=186 w[22479]={p[905]}
+i[22480]={name="Bonescythe Sabatons",kind=10,ilvl=86,q=4,phase=2,icon="inv_boots_plate_06",stats={sta=18,ap=64,rap=64,hr=10,cr=14},set=524}l[22480]=60 a[22480]=171 w[22480]={p[906]}
+i[22481]={name="Bonescythe Gauntlets",kind=7,ilvl=88,q=4,phase=2,icon="inv_gauntlets_28",stats={sta=20,ap=66,rap=66,hr=10,cr=14},set=524}l[22481]=60 a[22481]=158 w[22481]={p[907]}
+i[22482]={name="Bonescythe Waistguard",kind=8,ilvl=88,q=4,phase=2,icon="inv_belt_27",stats={str=23,agi=24,sta=20,cr=14},set=524}l[22482]=60 a[22482]=142 w[22482]={p[908]}
+i[22483]={name="Bonescythe Bracers",kind=6,ilvl=88,q=4,phase=2,icon="inv_bracer_15",stats={agi=26,sta=14,cr=14},set=524}l[22483]=60 a[22483]=111 w[22483]={p[909]}
+i[22856]={name="Blood Guard's Leather Walkers",kind=10,ilvl=66,q=3,phase=2,icon="inv_boots_05",stats={sta=18,ap=28,rap=28,armorValue=40},unique=true,faction=2,effects=true,special=true}l[22856]=60 a[22856]=126 w[22856]={p[488],p[164]}
+i[22864]={name="Blood Guard's Leather Grips",kind=7,ilvl=66,q=3,phase=2,icon="inv_gauntlets_15",stats={sta=18,ap=20,rap=20,cr=14,armorValue=40},unique=true,faction=2}l[22864]=60 a[22864]=115 w[22864]={p[488],p[164]}
+i[22879]={name="Legionnaire's Leather Chestpiece",kind=5,ilvl=68,q=3,phase=2,icon="inv_chest_leather_05",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=2}l[22879]=60 a[22879]=188 w[22879]={p[488],p[164]}
+i[22880]={name="Legionnaire's Leather Legguards",kind=9,ilvl=68,q=3,phase=2,icon="inv_pants_08",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=2}l[22880]=60 a[22880]=165 w[22880]={p[488],p[164]}
+i[23060]={name="Bonescythe Ring",kind=11,ilvl=92,q=4,phase=2,icon="inv_jewelry_ring_51naxxramas",stats={str=20,agi=20,sta=10,hr=10},unique=true,set=524}l[23060]=60 w[23060]={p[984]}
+i[23257]={name="Champion's Leather Helm",kind=1,ilvl=71,q=3,phase=2,icon="inv_helmet_09",stats={sta=23,ap=36,rap=36,hr=10,cr=14,armorValue=80},unique=true,faction=2}l[23257]=60 a[23257]=158 w[23257]={p[488],p[164]}
+i[23258]={name="Champion's Leather Shoulders",kind=3,ilvl=71,q=3,phase=2,icon="inv_shoulder_14",stats={sta=17,ap=22,rap=22,hr=10,cr=14,armorValue=50},unique=true,faction=2}l[23258]=60 a[23258]=146 w[23258]={p[488],p[164]}
+i[23284]={name="Knight-Lieutenant's Leather Grips",kind=7,ilvl=66,q=3,phase=2,icon="inv_gauntlets_15",stats={sta=18,ap=20,rap=20,cr=14,armorValue=40},unique=true,faction=1,set=548}l[23284]=60 a[23284]=115 w[23284]={p[487],p[164]}
+i[23285]={name="Knight-Lieutenant's Leather Walkers",kind=10,ilvl=66,q=3,phase=2,icon="inv_boots_05",stats={sta=18,ap=28,rap=28,armorValue=40},unique=true,faction=1,set=548,effects=true,special=true}l[23285]=60 a[23285]=126 w[23285]={p[487],p[164]}
+i[23298]={name="Knight-Captain's Leather Chestpiece",kind=5,ilvl=68,q=3,phase=2,icon="inv_chest_leather_05",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=1,set=548}l[23298]=60 a[23298]=188 w[23298]={p[487],p[164]}
+i[23299]={name="Knight-Captain's Leather Legguards",kind=9,ilvl=68,q=3,phase=2,icon="inv_pants_08",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=1,set=548}l[23299]=60 a[23299]=165 w[23299]={p[487],p[164]}
+i[23312]={name="Lieutenant Commander's Leather Helm",kind=1,ilvl=71,q=3,phase=2,icon="inv_helmet_09",stats={sta=23,ap=36,rap=36,hr=10,cr=14,armorValue=80},unique=true,faction=1,set=548}l[23312]=60 a[23312]=158 w[23312]={p[487],p[164]}
+i[23313]={name="Lieutenant Commander's Leather Shoulders",kind=3,ilvl=71,q=3,phase=2,icon="inv_shoulder_14",stats={sta=17,ap=22,rap=22,hr=10,cr=14,armorValue=50},unique=true,faction=1,set=548}l[23313]=60 a[23313]=146 w[23313]={p[487],p[164]}
+i[209612]={name="Insignia of the Alliance",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_01",stats={},unique=true,effects=true,special=true}w[209612]={p[164]}
+i[209622]={name="Insignia of the Horde",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_02",stats={},unique=true,effects=true,special=true}w[209622]={p[164]}
+i[219343]={name="Filcher's Cowl",kind=4,ilvl=50,q=3,phase=1,icon="inv_misc_cape_02",stats={agi=11,spi=7},effects=true,special=true}a[219343]=36 w[219343]={p[993]}
+i[226825]={name="Darkmantle Tunic",kind=5,ilvl=60,q=4,phase=1,icon="inv_chest_leather_07",stats={agi=31,sta=15,spi=10,hr=15},set=1676}a[226825]=185 w[226825]={p[995],p[996]}
+i[226826]={name="Darkmantle Spaulders",kind=3,ilvl=65,q=3,phase=1,icon="inv_shoulder_07",stats={agi=23,sta=10,hr=6},set=1676}a[226826]=136 w[226826]={p[995],p[996]}
+i[226827]={name="Darkmantle Pants",kind=9,ilvl=66,q=3,phase=1,icon="inv_pants_02",stats={agi=26,sta=14,spi=15,hr=5},set=1676}a[226827]=160 w[226827]={p[995],p[996]}
+i[226828]={name="Darkmantle Grips",kind=7,ilvl=55,q=4,phase=1,icon="inv_gauntlets_24",stats={str=9,agi=22,sta=9,spi=8},set=1676}a[226828]=108 w[226828]={p[995],p[996]}
+i[226829]={name="Darkmantle Cap",kind=1,ilvl=60,q=4,phase=1,icon="inv_helmet_41",stats={agi=25,sta=21,spi=10,cr=14},set=1676,effects=true,stated=true,special=true}a[226829]=150 w[226829]={p[995],p[996]}
+i[226830]={name="Darkmantle Bracers",kind=6,ilvl=65,q=3,phase=1,icon="inv_bracer_07",stats={agi=15,sta=10,spi=4,phys=1},set=1676}a[226830]=79 w[226830]={p[995],p[996]}
+i[226831]={name="Darkmantle Footpads",kind=10,ilvl=60,q=4,phase=1,icon="inv_boots_08",stats={agi=24,sta=15,hr=7},set=1676,effects=true,stated=true,special=true}a[226831]=127 w[226831]={p[995],p[996]}
+i[226832]={name="Darkmantle Belt",kind=8,ilvl=65,q=3,phase=1,icon="inv_belt_03",stats={str=10,agi=17,sta=13,spi=7},set=1676}a[226832]=102 w[226832]={p[995],p[996]}
+i[272395]={name="Assassin's Waistguard",kind=8,ilvl=60,q=4,phase=1,icon="inv_belt_26",stats={agi=21,sta=11,hr=20}}l[272395]=60 a[272395]=104 w[272395]={p[997]}
+i[272465]={name="Premier Shadowhide Armguards",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_07",stats={agi=9,sta=15}}l[272465]=55 a[272465]=74 w[272465]={p[164]}
+i[272467]={name="Premier Shadowhide Vices",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets_15",stats={sta=19,ap=24,rap=24,cr=7},set=522}l[272467]=55 a[272467]=106 w[272467]={p[164]}
+i[272468]={name="Premier Shadowhide Girdle",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_06",stats={str=7,agi=12,sta=19}}l[272468]=55 a[272468]=95 w[272468]={p[164]}
+i[272473]={name="Premier Shadowhide Hauberk",kind=5,ilvl=60,q=3,phase=1,icon="inv_chest_leather_05",stats={sta=26,ap=16,rap=16,cr=14},set=522}l[272473]=55 a[272473]=169 w[272473]={p[164]}
+i[272474]={name="Premier Shadowhide Headguard",kind=1,ilvl=60,q=3,phase=1,icon="inv_helmet_09",stats={sta=25,ap=14,rap=14,cr=14,dodge=6},set=522}l[272474]=55 a[272474]=137 w[272474]={p[164]}
+i[272475]={name="Premier Shadowhide Mantle",kind=3,ilvl=60,q=3,phase=1,icon="inv_shoulder_14",stats={sta=19,ap=24,rap=24,cr=7},set=522}l[272475]=55 a[272475]=127 w[272475]={p[164]}
+i[272476]={name="Premier Shadowhide Leggings",kind=9,ilvl=60,q=3,phase=1,icon="inv_pants_08",stats={agi=15,sta=26,dodge=6},set=522}l[272476]=55 a[272476]=148 w[272476]={p[164]}
+i[272522]={name="Premier Legionnaire's Shadowhide Girdle",kind=8,ilvl=68,q=4,phase=1,icon="inv_belt_06",stats={str=10,agi=17,sta=27},faction=2}l[272522]=60 a[272522]=115 w[272522]={p[164]}
+i[272523]={name="Premier Centurion's Shadowhide Treads",kind=10,ilvl=68,q=4,phase=1,icon="inv_boots_08",stats={agi=21,sta=27,armorValue=41},faction=2,set=393,effects=true,special=true}l[272523]=60 a[272523]=141 w[272523]={p[164]}
+i[272524]={name="Premier Legionnaire's Shadowhide Armsplints",kind=6,ilvl=68,q=4,phase=1,icon="inv_bracer_03",stats={agi=13,sta=22},faction=2}l[272524]=60 a[272524]=90 w[272524]={p[164]}
+i[272525]={name="Premier Champion's Shadowhide Mitts",kind=7,ilvl=68,q=4,phase=1,icon="inv_gauntlets_25",stats={sta=27,ap=29,rap=29,cr=14},faction=2,set=393}l[272525]=60 a[272525]=128 w[272525]={p[164]}
+i[272526]={name="Premier Warlord's Shadowhide Helm",kind=1,ilvl=68,q=4,phase=1,icon="inv_helmet_09",stats={sta=38,ap=16,rap=16,cr=14,dodge=12},faction=2,set=393}l[272526]=60 a[272526]=167 w[272526]={p[164]}
+i[272527]={name="Premier General's Shadowhide Spaulders",kind=3,ilvl=68,q=4,phase=1,icon="inv_shoulder_07",stats={sta=27,ap=29,rap=29,cr=14},faction=2,set=393}l[272527]=60 a[272527]=154 w[272527]={p[164]}
+i[272528]={name="Premier Warlord's Shadowhide Breastplate",kind=5,ilvl=70,q=4,phase=1,icon="inv_chest_chain_16",stats={sta=39,ap=33,rap=33,cr=15},faction=2,set=393}l[272528]=60 a[272528]=210 w[272528]={p[164]}
+i[272529]={name="Premier General's Shadowhide Legguards",kind=9,ilvl=70,q=4,phase=1,icon="inv_pants_06",stats={agi=18,sta=39,dodge=13},faction=2,set=393}l[272529]=60 a[272529]=184 w[272529]={p[164]}
+i[272608]={name="Premier Shadowhide Walkers",kind=10,ilvl=60,q=3,phase=1,icon="inv_boots_05",stats={agi=14,sta=19,armorValue=30},set=522,effects=true,special=true}l[272608]=55 a[272608]=116 w[272608]={p[164]}
+i[272704]={name="Premier Leather Boots",kind=10,ilvl=60,q=3,phase=1,icon="inv_boots_05",stats={agi=14,sta=19,armorValue=30},set=348,effects=true,special=true}l[272704]=55 a[272704]=116 w[272704]={p[164]}
+i[272706]={name="Premier Leather Bracers",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_02",stats={agi=9,sta=15}}l[272706]=55 a[272706]=74 w[272706]={p[164]}
+i[272708]={name="Premier Leather Gauntlets",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets_15",stats={sta=19,ap=24,rap=24,cr=7},set=348}l[272708]=55 a[272708]=106 w[272708]={p[164]}
+i[272710]={name="Premier Leather Belt",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_23",stats={str=7,agi=12,sta=19}}l[272710]=55 a[272710]=95 w[272710]={p[164]}
+i[272726]={name="Premier Leather Armor",kind=5,ilvl=60,q=3,phase=1,icon="inv_chest_leather_07",stats={sta=26,ap=16,rap=16,cr=14},set=348}l[272726]=55 a[272726]=169 w[272726]={p[164]}
+i[272727]={name="Premier Leather Veil",kind=1,ilvl=60,q=3,phase=1,icon="inv_helmet_42",stats={sta=25,ap=14,rap=14,cr=14,dodge=6},set=348}l[272727]=55 a[272727]=137 w[272727]={p[164]}
+i[272728]={name="Premier Leather Legguards",kind=9,ilvl=60,q=3,phase=1,icon="inv_pants_11",stats={agi=15,sta=26,dodge=6},set=348}l[272728]=55 a[272728]=148 w[272728]={p[164]}
+i[272729]={name="Premier Leather Spaulders",kind=3,ilvl=60,q=3,phase=1,icon="inv_shoulder_25",stats={sta=19,ap=24,rap=24,cr=7},set=348}l[272729]=55 a[272729]=127 w[272729]={p[164]}
+i[272755]={name="Premier Knight-Champion's Leather Footguards",kind=10,ilvl=68,q=4,phase=1,icon="inv_boots_08",stats={agi=21,sta=27,armorValue=41},faction=1,set=394,effects=true,special=true}l[272755]=60 a[272755]=141 w[272755]={p[164]}
+i[272762]={name="Premier Field Marshal's Leather Chestpiece",kind=5,ilvl=70,q=4,phase=1,icon="inv_chest_cloth_07",stats={sta=39,ap=33,rap=33,cr=15},faction=1,set=394}l[272762]=60 a[272762]=210 w[272762]={p[164]}
+i[272763]={name="Premier Lieutenant Commander's Leather Handgrips",kind=7,ilvl=68,q=4,phase=1,icon="inv_gauntlets_21",stats={sta=27,ap=29,rap=29,cr=14},faction=1,set=394}l[272763]=60 a[272763]=128 w[272763]={p[164]}
+i[272764]={name="Premier Field Marshal's Leather Mask",kind=1,ilvl=68,q=4,phase=1,icon="inv_helmet_41",stats={sta=38,ap=16,rap=16,cr=14,dodge=12},faction=1,set=394}l[272764]=60 a[272764]=167 w[272764]={p[164]}
+i[272765]={name="Premier Marshal's Leather Leggings",kind=9,ilvl=70,q=4,phase=1,icon="inv_pants_06",stats={agi=18,sta=39,dodge=13},faction=1,set=394}l[272765]=60 a[272765]=184 w[272765]={p[164]}
+i[272766]={name="Premier Marshal's Leather Epaulets",kind=3,ilvl=68,q=4,phase=1,icon="inv_shoulder_23",stats={sta=27,ap=29,rap=29,cr=14},faction=1,set=394}l[272766]=60 a[272766]=154 w[272766]={p[164]}
+i[272767]={name="Premier Knight-Captain's Leather Cinch",kind=8,ilvl=68,q=4,phase=1,icon="inv_belt_23",stats={str=10,agi=17,sta=27},faction=1}l[272767]=60 a[272767]=115 w[272767]={p[164]}
+i[272769]={name="Premier Knight-Captain's Leather Armsplints",kind=6,ilvl=68,q=4,phase=1,icon="inv_bracer_02",stats={agi=13,sta=22},faction=1}l[272769]=60 a[272769]=90 w[272769]={p[164]}
+i[273928]={name="Grimstitch Pants",kind=9,ilvl=60,q=4,phase=1,stats={str=16,agi=19,sta=19,hr=15,resNature=9},limit=708,quantity=2,set=2099}l[273928]=60 a[273928]=162 w[273928]={p[85]}
+i[273929]={name="Grimstitch Gloves",kind=7,ilvl=60,q=4,phase=1,stats={str=10,agi=13,sta=15,cr=14,resNature=7},limit=708,quantity=2,set=2099}l[273929]=60 a[273929]=115 w[273929]={p[85]}
+i[273930]={name="Grimstitch Spaulders",kind=3,ilvl=60,q=4,phase=1,stats={str=9,agi=16,sta=16,cr=14,resNature=7},limit=708,quantity=2,set=2099}l[273930]=60 a[273930]=138 w[273930]={p[85]}
+i[273931]={name="Grimstitch Boots",kind=10,ilvl=60,q=4,phase=1,stats={agi=21,sta=14,hr=11,resNature=7},limit=708,quantity=2,set=2099}l[273931]=60 a[273931]=127 w[273931]={p[85]}
+i[277210]={name="Pyrewood Signet Ring",kind=11,ilvl=25,q=3,phase=1,icon="inv_jewelry_ring_02",stats={agi=4,sta=4,hr=4}}w[277210]={p[1170]}
+i[277246]={name="Ruby-Adorned Blade",kind=13,ilvl=36,q=3,phase=1,stats={agi=3,sta=8},wt="Sword",hand=2,speed=2.3,low=38,high=72}w[277246]={p[1176]}
+i[280872]={name="Grimstitch Pants",kind=9,ilvl=72,q=4,phase=1,stats={str=19,agi=22,sta=23,hr=17,resNature=10},set=2099}l[280872]=60 a[280872]=188 w[280872]={p[1023]}
+i[280875]={name="Grimstitch Gloves",kind=7,ilvl=70,q=4,phase=1,stats={str=14,agi=16,sta=17,cr=14,resNature=8},set=2099}l[280875]=60 a[280875]=131 w[280875]={p[1252]}
+i[280876]={name="Grimstitch Spaulders",kind=3,ilvl=70,q=4,phase=1,stats={str=13,agi=19,sta=18,cr=14,resNature=8},set=2099}l[280876]=60 a[280876]=157 w[280876]={p[1191]}
+i[280877]={name="Grimstitch Mask",kind=1,ilvl=70,q=4,phase=1,stats={str=18,agi=21,sta=22,hr=17,resNature=10},set=2099}l[280877]=60 a[280877]=171 w[280877]={p[504]}
+i[280878]={name="Grimstitch Boots",kind=10,ilvl=70,q=4,phase=1,stats={agi=24,sta=16,hr=13,resNature=8},set=2099}l[280878]=60 a[280878]=144 w[280878]={p[1188]}
+i[280879]={name="Grimstitch Chestpiece",kind=5,ilvl=72,q=4,phase=1,stats={agi=29,sta=22,hr=16,cr=14,resNature=10},set=2099}l[280879]=60 a[280879]=215 w[280879]={p[1194]}
+]==]},
 {"MAGE",[==[
 i[7513]={name="Ragefire Wand",kind=14,ilvl=40,q=3,phase=1,icon="inv_wand_09",stats={int=3,fire=9},ranged=5,speed=1.4,low=36,high=68}w[7513]={p[161]}
 i[7514]={name="Icefury Wand",kind=14,ilvl=40,q=3,phase=1,icon="inv_wand_05",stats={int=3,frost=9},ranged=5,speed=1.6,low=41,high=78}w[7514]={p[161]}
@@ -9511,7 +9647,7 @@ i[273904]={name="Manaflare Pants",kind=9,ilvl=60,q=4,phase=1,stats={sta=16,int=1
 i[273905]={name="Manaflare Gloves",kind=7,ilvl=60,q=4,phase=1,stats={sta=12,int=14,heal=13,sp=13,spi=10,hr=9,resNature=7},limit=708,quantity=2,set=2098}l[273905]=60 a[273905]=58 w[273905]={p[86]}
 i[273906]={name="Manaflare Mantle",kind=3,ilvl=60,q=4,phase=1,stats={sta=14,int=12,heal=13,sp=13,pierce=4,hr=9,resNature=7},limit=708,quantity=2,set=2098}l[273906]=60 a[273906]=70 w[273906]={p[86]}
 i[273907]={name="Manaflare Boots",kind=10,ilvl=60,q=4,phase=1,stats={sta=14,int=11,heal=25,sp=25,resNature=7},limit=708,quantity=2,set=2098}l[273907]=60 a[273907]=64 w[273907]={p[86]}
-i[276631]={name="Coldflame Saber",kind=13,ilvl=29,q=3,phase=1,icon="inv_sword_05",stats={int=7,heal=32,sp=32},wt="Sword",hand=1,speed=2,low=17,high=32,effects=true,special=true}l[276631]=21
+i[276631]={name="Coldflame Saber",kind=13,ilvl=29,q=3,phase=1,icon="inv_sword_05",stats={int=7,heal=32,sp=32},wt="Sword",hand=1,speed=2,low=17,high=32,proc=1.6,unrated=true,effects=true,special=true}l[276631]=21
 i[276632]={name="Wit's Edge",kind=13,ilvl=65,q=3,phase=1,icon="inv_sword_11",stats={int=4,heal=74,sp=74,pierce=5},wt="Sword",hand=1,speed=2,low=39,high=74,effects=true,special=true}l[276632]=57
 i[280450]={name="Manaflare Robes",kind=5,ilvl=72,q=4,phase=1,stats={sta=23,int=16,heal=21,sp=21,hr=12,cr=15,resNature=10},set=2098}l[280450]=60 a[280450]=110 w[280450]={p[1194]}
 i[280451]={name="Manaflare Gloves",kind=7,ilvl=70,q=4,phase=1,stats={sta=14,int=16,heal=15,sp=15,spi=12,hr=11,resNature=8},set=2098}l[280451]=60 a[280451]=67 w[280451]={p[1252]}
@@ -9520,143 +9656,8 @@ i[280453]={name="Manaflare Pants",kind=9,ilvl=72,q=4,phase=1,stats={sta=18,int=2
 i[280454]={name="Manaflare Mantle",kind=3,ilvl=70,q=4,phase=1,stats={sta=16,int=14,heal=16,sp=16,pierce=4,hr=10,resNature=8},set=2098}l[280454]=60 a[280454]=80 w[280454]={p[1191]}
 i[280455]={name="Manaflare Crown",kind=1,ilvl=70,q=4,phase=1,stats={sta=19,int=22,heal=28,sp=28,cr=15,resNature=10},set=2098}l[280455]=60 a[280455]=87 w[280455]={p[504]}
 ]==]},
-{"ROGUE",[==[
-i[7950]={name="Armor of Thero-shan",kind=5,ilvl=42,q=2,phase=1,icon="inv_chest_leather_03",stats={agi=7,hr=10},set=221}a[7950]=115
-i[7953]={name="Mask of Thero-shan",kind=1,ilvl=42,q=2,phase=1,icon="inv_helmet_41",stats={agi=14},set=221,effects=true,stated=true,special=true}a[7953]=93
-i[16392]={name="Knight-Lieutenant's Leather Boots",kind=10,ilvl=63,q=3,phase=1,icon="inv_boots_05",stats={agi=11,sta=18},unique=true,faction=1,effects=true,special=true}l[16392]=58 a[16392]=121 w[16392]={p[164]}
-i[16394]={name="Knight-Captain's Leather Bracers",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_02",stats={agi=15,sta=9},unique=true,faction=1}l[16394]=55 a[16394]=74 w[16394]={p[164]}
-i[16396]={name="Knight-Lieutenant's Leather Gauntlets",kind=7,ilvl=63,q=3,phase=1,icon="inv_gauntlets_15",stats={agi=10,sta=15,ap=32,rap=32},unique=true,faction=1}l[16396]=58 a[16396]=110 w[16396]={p[164]}
-i[16398]={name="Knight-Captain's Leather Belt",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_23",stats={str=9,agi=15,sta=14},unique=true,faction=1}l[16398]=55 a[16398]=95 w[16398]={p[164]}
-i[16417]={name="Knight-Captain's Leather Armor",kind=5,ilvl=63,q=3,phase=1,icon="inv_chest_leather_07",stats={agi=13,sta=25,cr=14},unique=true,faction=1}l[16417]=58 a[16417]=176 w[16417]={p[164]}
-i[16418]={name="Lieutenant Commander's Leather Veil",kind=1,ilvl=63,q=3,phase=1,icon="inv_helmet_42",stats={sta=26,ap=12,rap=12,hr=10,dodge=12},unique=true,faction=1}l[16418]=58 a[16418]=143 w[16418]={p[164]}
-i[16419]={name="Knight-Captain's Leather Legguards",kind=9,ilvl=63,q=3,phase=1,icon="inv_pants_11",stats={str=7,sta=13,cr=28},unique=true,faction=1}l[16419]=58 a[16419]=154 w[16419]={p[164]}
-i[16420]={name="Lieutenant Commander's Leather Spaulders",kind=3,ilvl=63,q=3,phase=1,icon="inv_shoulder_25",stats={agi=7,sta=23,ap=12,rap=12},unique=true,faction=1}l[16420]=58 a[16420]=132 w[16420]={p[164]}
-i[16446]={name="Marshal's Leather Footguards",kind=10,ilvl=71,q=4,phase=2,icon="inv_boots_08",stats={agi=22,sta=25,armorValue=40},unique=true,faction=1,effects=true,special=true}l[16446]=60 a[16446]=146 w[16446]={p[487],p[164]}
-i[16453]={name="Field Marshal's Leather Chestpiece",kind=5,ilvl=74,q=4,phase=2,icon="inv_chest_cloth_07",stats={agi=26,sta=31,hr=10,cr=14,armorValue=40},unique=true,faction=1}l[16453]=60 a[16453]=220 w[16453]={p[487],p[164]}
-i[16454]={name="Marshal's Leather Handgrips",kind=7,ilvl=71,q=4,phase=2,icon="inv_gauntlets_21",stats={agi=20,sta=23,cr=14,armorValue=60},unique=true,faction=1}l[16454]=60 a[16454]=133 w[16454]={p[487],p[164]}
-i[16455]={name="Field Marshal's Leather Mask",kind=1,ilvl=74,q=4,phase=2,icon="inv_helmet_41",stats={agi=27,sta=31,hr=10,cr=14,armorValue=50},unique=true,faction=1}l[16455]=60 a[16455]=179 w[16455]={p[487],p[164]}
-i[16456]={name="Marshal's Leather Leggings",kind=9,ilvl=71,q=4,phase=2,icon="inv_pants_06",stats={agi=27,sta=27,hr=20,cr=14,armorValue=50},unique=true,faction=1}l[16456]=60 a[16456]=186 w[16456]={p[487],p[164]}
-i[16457]={name="Field Marshal's Leather Epaulets",kind=3,ilvl=74,q=4,phase=2,icon="inv_shoulder_23",stats={agi=21,sta=27,hr=10,armorValue=50},unique=true,faction=1}l[16457]=60 a[16457]=165 w[16457]={p[487],p[164]}
-i[16458]={name="Marshal's Leather Cinch",kind=8,ilvl=65,q=4,phase=1,icon="inv_belt_23",stats={str=26,agi=15,sta=11},unique=true,faction=1}l[16458]=60 a[16458]=111 w[16458]={p[164]}
-i[16460]={name="Marshal's Leather Armsplints",kind=6,ilvl=65,q=4,phase=1,icon="inv_bracer_02",stats={str=10,agi=19,sta=10},unique=true,faction=1}l[16460]=60 a[16460]=86 w[16460]={p[164]}
-i[16497]={name="First Sergeant's Leather Armguards",kind=6,ilvl=63,q=3,phase=1,icon="inv_bracer_07",stats={agi=7,sta=17},unique=true,faction=2}l[16497]=58 a[16497]=77 w[16497]={p[451],p[164]}
-i[16500]={name="Legionnaire's Leather Girdle",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_06",stats={str=9,agi=15,sta=14},unique=true,faction=2}l[16500]=55 a[16500]=95 w[16500]={p[164]}
-i[16557]={name="General's Leather Girdle",kind=8,ilvl=65,q=4,phase=1,icon="inv_belt_06",stats={str=26,agi=15,sta=11},unique=true,faction=2}l[16557]=60 a[16557]=111 w[16557]={p[164]}
-i[16558]={name="General's Leather Treads",kind=10,ilvl=71,q=4,phase=2,icon="inv_boots_08",stats={agi=22,sta=25,armorValue=40},unique=true,faction=2,effects=true,special=true}l[16558]=60 a[16558]=146 w[16558]={p[488],p[164]}
-i[16559]={name="General's Leather Armsplints",kind=6,ilvl=65,q=4,phase=1,icon="inv_bracer_03",stats={str=10,agi=19,sta=10},unique=true,faction=2}l[16559]=60 a[16559]=86 w[16559]={p[164]}
-i[16560]={name="General's Leather Mitts",kind=7,ilvl=71,q=4,phase=2,icon="inv_gauntlets_25",stats={agi=20,sta=23,cr=14,armorValue=60},unique=true,faction=2}l[16560]=60 a[16560]=133 w[16560]={p[488],p[164]}
-i[16561]={name="Warlord's Leather Helm",kind=1,ilvl=74,q=4,phase=2,icon="inv_helmet_09",stats={agi=27,sta=31,hr=10,cr=14,armorValue=50},unique=true,faction=2}l[16561]=60 a[16561]=179 w[16561]={p[488],p[164]}
-i[16562]={name="Warlord's Leather Spaulders",kind=3,ilvl=74,q=4,phase=2,icon="inv_shoulder_07",stats={agi=21,sta=27,hr=10,armorValue=50},unique=true,faction=2}l[16562]=60 a[16562]=165 w[16562]={p[488],p[164]}
-i[16563]={name="Warlord's Leather Breastplate",kind=5,ilvl=74,q=4,phase=2,icon="inv_chest_chain_16",stats={agi=26,sta=31,hr=10,cr=14,armorValue=40},unique=true,faction=2}l[16563]=60 a[16563]=220 w[16563]={p[488],p[164]}
-i[16564]={name="General's Leather Legguards",kind=9,ilvl=71,q=4,phase=2,icon="inv_pants_06",stats={agi=27,sta=27,hr=20,cr=14,armorValue=50},unique=true,faction=2}l[16564]=60 a[16564]=186 w[16564]={p[488],p[164]}
-i[18435]={name="First Sergeant's Leather Armguards",kind=6,ilvl=50,q=3,phase=1,icon="inv_bracer_07",stats={agi=6,sta=14},unique=true,faction=2}l[18435]=45 a[18435]=64 w[18435]={p[451],p[164]}
-i[18452]={name="Sergeant Major's Leather Armsplints",kind=6,ilvl=63,q=3,phase=1,icon="inv_bracer_07",stats={agi=7,sta=17},unique=true}l[18452]=58 a[18452]=77 w[18452]={p[484],p[485],p[164]}
-i[18453]={name="Sergeant Major's Leather Armsplints",kind=6,ilvl=50,q=3,phase=1,icon="inv_bracer_07",stats={agi=6,sta=14},unique=true}l[18453]=45 a[18453]=64 w[18453]={p[484],p[485],p[164]}
-i[18465]={name="Royal Seal of Eldre'Thalas",kind=12,ilvl=62,q=3,phase=1,icon="inv_jewelry_talisman_10",stats={hr=10,resNature=15},unique=true,mobs={[6]={ap=45,rap=45}},effects=true,stated=true}w[18465]={p[563]}
-i[18849]={name="Insignia of the Horde",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_02",stats={},unique=true,faction=2,effects=true,special=true}w[18849]={p[451],p[164]}
-i[18857]={name="Insignia of the Alliance",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_01",stats={},unique=true,effects=true,special=true}w[18857]={p[484],p[485],p[164]}
-i[19342]={name="Venomous Totem",kind=12,ilvl=76,q=4,phase=2,icon="inv_misc_idol_03",stats={},unique=true,effects=true,special=true}l[19342]=60 w[19342]={p[620]}
-i[19614]={name="Zandalarian Shadow Talisman",kind=2,ilvl=60,q=2,phase=2,icon="inv_jewelry_necklace_23",stats={agi=12,sta=7},unique=true}w[19614]={p[662]}
-i[19615]={name="Zandalarian Shadow Talisman",kind=2,ilvl=60,q=3,phase=2,icon="inv_jewelry_necklace_24",stats={str=6,agi=12,sta=7},unique=true}w[19615]={p[663]}
-i[19616]={name="Zandalarian Shadow Talisman",kind=2,ilvl=68,q=3,phase=2,icon="inv_jewelry_necklace_25",stats={str=6,agi=15,sta=9},unique=true}w[19616]={p[664]}
-i[19617]={name="Zandalarian Shadow Mastery Talisman",kind=2,ilvl=65,q=4,phase=2,icon="inv_jewelry_necklace_26",stats={str=6,agi=15,sta=9},unique=true,set=478,effects=true,special=true}w[19617]={p[665]}
-i[19834]={name="Zandalar Madcap's Tunic",kind=5,ilvl=65,q=4,phase=2,icon="inv_chest_leather_10",stats={sta=19,ap=44,rap=44,cr=28},set=478}a[19834]=197 w[19834]={p[682]}
-i[19835]={name="Zandalar Madcap's Mantle",kind=3,ilvl=61,q=4,phase=2,icon="inv_shoulder_29",stats={str=12,agi=20,sta=12,hr=10},set=478}a[19835]=140 w[19835]={p[683]}
-i[19836]={name="Zandalar Madcap's Bracers",kind=6,ilvl=61,q=4,phase=2,icon="inv_bracer_14",stats={str=9,agi=14,sta=14},set=478}a[19836]=82 w[19836]={p[684]}
-i[19954]={name="Renataki's Charm of Trickery",kind=12,ilvl=65,q=4,phase=2,icon="inv_jewelry_necklace_19",stats={},unique=true,set=478,effects=true,special=true}l[19954]=60
-i[19982]={name="Duskbat Drape",kind=4,ilvl=52,q=3,phase=1,icon="inv_misc_cape_20",stats={agi=14},effects=true,special=true}a[19982]=37 w[19982]={p[700]}
-i[19984]={name="Ebon Mask",kind=1,ilvl=52,q=3,phase=1,icon="inv_helmet_30",stats={sta=14,ap=36,rap=36,cr=14}}a[19984]=122 w[19984]={p[700]}
-i[20255]={name="Whisperwalk Boots",kind=10,ilvl=52,q=3,phase=1,icon="inv_boots_cloth_05",stats={agi=17,sta=4},effects=true,stated=true,special=true}a[20255]=104 w[20255]={p[700]}
-i[20703]={name="Cenarion Reservist's Leggings",kind=9,ilvl=63,q=3,phase=1,icon="inv_pants_leather_01",stats={sta=13,ap=26,rap=26,resNature=25}}a[20703]=154 w[20703]={p[731]}
-i[20715]={name="Dunestalker's Boots",kind=10,ilvl=63,q=3,phase=1,icon="inv_boots_08",stats={str=9,agi=19,sta=10}}a[20715]=121 w[20715]={p[731]}
-i[21359]={name="Deathdealer's Boots",kind=10,ilvl=78,q=4,phase=2,icon="inv_boots_08",stats={str=14,agi=26,sta=17,hr=10},set=497}l[21359]=60 a[21359]=158 w[21359]={p[793]}
-i[21360]={name="Deathdealer's Helm",kind=1,ilvl=81,q=4,phase=2,icon="inv_helmet_04",stats={str=25,agi=29,sta=27,hr=10,cr=14},set=497}l[21360]=60 a[21360]=192 w[21360]={p[794]}
-i[21361]={name="Deathdealer's Spaulders",kind=3,ilvl=78,q=4,phase=2,icon="inv_shoulder_03",stats={str=18,agi=27,sta=15,hr=10},set=497}l[21361]=60 a[21361]=172 w[21361]={p[795]}
-i[21362]={name="Deathdealer's Leggings",kind=9,ilvl=81,q=4,phase=2,icon="inv_pants_leather_07",stats={str=18,agi=38,sta=25,cr=14},set=497}l[21362]=60 a[21362]=207 w[21362]={p[796]}
-i[21364]={name="Deathdealer's Vest",kind=5,ilvl=88,q=4,phase=2,icon="inv_chest_leather_08",stats={str=19,agi=37,sta=28,hr=10,cr=14},set=497}l[21364]=60 a[21364]=253 w[21364]={p[797]}
-i[21404]={name="Dagger of Veiled Shadows",kind=13,ilvl=70,q=4,phase=2,icon="inv_weapon_shortblade_27",stats={str=7,agi=15,hr=10},wt="Dagger",hand=2,speed=1.8,low=65,high=121,unique=true,set=498}l[21404]=60 w[21404]={p[825]}
-i[21405]={name="Band of Veiled Shadows",kind=11,ilvl=65,q=4,phase=2,icon="inv_jewelry_ring_ahnqiraj_03",stats={str=11,agi=18,sta=8},unique=true,set=498}l[21405]=60 w[21405]={p[826]}
-i[21406]={name="Cloak of Veiled Shadows",kind=4,ilvl=67,q=4,phase=2,icon="inv_misc_cape_19",stats={agi=18,sta=11,hr=10},set=498}l[21406]=60 a[21406]=52 w[21406]={p[827]}
-i[22476]={name="Bonescythe Breastplate",kind=5,ilvl=92,q=4,phase=2,icon="inv_chest_plate02",stats={sta=29,ap=80,rap=80,hr=10,cr=28},set=524}l[22476]=60 a[22476]=262 w[22476]={p[902]}
-i[22477]={name="Bonescythe Legplates",kind=9,ilvl=88,q=4,phase=2,icon="inv_pants_plate_05",stats={str=31,agi=32,sta=25,hr=10,cr=14},set=524}l[22477]=60 a[22477]=221 w[22477]={p[903]}
-i[22478]={name="Bonescythe Helmet",kind=1,ilvl=88,q=4,phase=2,icon="inv_helmet_58",stats={str=18,agi=30,sta=29,hr=10,cr=28},set=524}l[22478]=60 a[22478]=205 w[22478]={p[904]}
-i[22479]={name="Bonescythe Pauldrons",kind=3,ilvl=86,q=4,phase=2,icon="inv_shoulder_29",stats={str=22,agi=22,sta=15,hr=10,cr=14},set=524}l[22479]=60 a[22479]=186 w[22479]={p[905]}
-i[22480]={name="Bonescythe Sabatons",kind=10,ilvl=86,q=4,phase=2,icon="inv_boots_plate_06",stats={sta=18,ap=64,rap=64,hr=10,cr=14},set=524}l[22480]=60 a[22480]=171 w[22480]={p[906]}
-i[22481]={name="Bonescythe Gauntlets",kind=7,ilvl=88,q=4,phase=2,icon="inv_gauntlets_28",stats={sta=20,ap=66,rap=66,hr=10,cr=14},set=524}l[22481]=60 a[22481]=158 w[22481]={p[907]}
-i[22482]={name="Bonescythe Waistguard",kind=8,ilvl=88,q=4,phase=2,icon="inv_belt_27",stats={str=23,agi=24,sta=20,cr=14},set=524}l[22482]=60 a[22482]=142 w[22482]={p[908]}
-i[22483]={name="Bonescythe Bracers",kind=6,ilvl=88,q=4,phase=2,icon="inv_bracer_15",stats={agi=26,sta=14,cr=14},set=524}l[22483]=60 a[22483]=111 w[22483]={p[909]}
-i[22856]={name="Blood Guard's Leather Walkers",kind=10,ilvl=66,q=3,phase=2,icon="inv_boots_05",stats={sta=18,ap=28,rap=28,armorValue=40},unique=true,faction=2,effects=true,special=true}l[22856]=60 a[22856]=126 w[22856]={p[488],p[164]}
-i[22864]={name="Blood Guard's Leather Grips",kind=7,ilvl=66,q=3,phase=2,icon="inv_gauntlets_15",stats={sta=18,ap=20,rap=20,cr=14,armorValue=40},unique=true,faction=2}l[22864]=60 a[22864]=115 w[22864]={p[488],p[164]}
-i[22879]={name="Legionnaire's Leather Chestpiece",kind=5,ilvl=68,q=3,phase=2,icon="inv_chest_leather_05",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=2}l[22879]=60 a[22879]=188 w[22879]={p[488],p[164]}
-i[22880]={name="Legionnaire's Leather Legguards",kind=9,ilvl=68,q=3,phase=2,icon="inv_pants_08",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=2}l[22880]=60 a[22880]=165 w[22880]={p[488],p[164]}
-i[23060]={name="Bonescythe Ring",kind=11,ilvl=92,q=4,phase=2,icon="inv_jewelry_ring_51naxxramas",stats={str=20,agi=20,sta=10,hr=10},unique=true,set=524}l[23060]=60 w[23060]={p[984]}
-i[23257]={name="Champion's Leather Helm",kind=1,ilvl=71,q=3,phase=2,icon="inv_helmet_09",stats={sta=23,ap=36,rap=36,hr=10,cr=14,armorValue=80},unique=true,faction=2}l[23257]=60 a[23257]=158 w[23257]={p[488],p[164]}
-i[23258]={name="Champion's Leather Shoulders",kind=3,ilvl=71,q=3,phase=2,icon="inv_shoulder_14",stats={sta=17,ap=22,rap=22,hr=10,cr=14,armorValue=50},unique=true,faction=2}l[23258]=60 a[23258]=146 w[23258]={p[488],p[164]}
-i[23284]={name="Knight-Lieutenant's Leather Grips",kind=7,ilvl=66,q=3,phase=2,icon="inv_gauntlets_15",stats={sta=18,ap=20,rap=20,cr=14,armorValue=40},unique=true,faction=1,set=548}l[23284]=60 a[23284]=115 w[23284]={p[487],p[164]}
-i[23285]={name="Knight-Lieutenant's Leather Walkers",kind=10,ilvl=66,q=3,phase=2,icon="inv_boots_05",stats={sta=18,ap=28,rap=28,armorValue=40},unique=true,faction=1,set=548,effects=true,special=true}l[23285]=60 a[23285]=126 w[23285]={p[487],p[164]}
-i[23298]={name="Knight-Captain's Leather Chestpiece",kind=5,ilvl=68,q=3,phase=2,icon="inv_chest_leather_05",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=1,set=548}l[23298]=60 a[23298]=188 w[23298]={p[487],p[164]}
-i[23299]={name="Knight-Captain's Leather Legguards",kind=9,ilvl=68,q=3,phase=2,icon="inv_pants_08",stats={sta=22,ap=34,rap=34,hr=10,cr=14,armorValue=60},unique=true,faction=1,set=548}l[23299]=60 a[23299]=165 w[23299]={p[487],p[164]}
-i[23312]={name="Lieutenant Commander's Leather Helm",kind=1,ilvl=71,q=3,phase=2,icon="inv_helmet_09",stats={sta=23,ap=36,rap=36,hr=10,cr=14,armorValue=80},unique=true,faction=1,set=548}l[23312]=60 a[23312]=158 w[23312]={p[487],p[164]}
-i[23313]={name="Lieutenant Commander's Leather Shoulders",kind=3,ilvl=71,q=3,phase=2,icon="inv_shoulder_14",stats={sta=17,ap=22,rap=22,hr=10,cr=14,armorValue=50},unique=true,faction=1,set=548}l[23313]=60 a[23313]=146 w[23313]={p[487],p[164]}
-i[209612]={name="Insignia of the Alliance",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_01",stats={},unique=true,effects=true,special=true}w[209612]={p[164]}
-i[209622]={name="Insignia of the Horde",kind=12,ilvl=1,q=3,phase=1,icon="inv_jewelry_trinketpvp_02",stats={},unique=true,effects=true,special=true}w[209622]={p[164]}
-i[219343]={name="Filcher's Cowl",kind=4,ilvl=50,q=3,phase=1,icon="inv_misc_cape_02",stats={agi=11,spi=7},effects=true,special=true}a[219343]=36 w[219343]={p[993]}
-i[226825]={name="Darkmantle Tunic",kind=5,ilvl=60,q=4,phase=1,icon="inv_chest_leather_07",stats={agi=31,sta=15,spi=10,hr=15},set=1676}a[226825]=185 w[226825]={p[995],p[996]}
-i[226826]={name="Darkmantle Spaulders",kind=3,ilvl=65,q=3,phase=1,icon="inv_shoulder_07",stats={agi=23,sta=10,hr=6},set=1676}a[226826]=136 w[226826]={p[995],p[996]}
-i[226827]={name="Darkmantle Pants",kind=9,ilvl=66,q=3,phase=1,icon="inv_pants_02",stats={agi=26,sta=14,spi=15,hr=5},set=1676}a[226827]=160 w[226827]={p[995],p[996]}
-i[226828]={name="Darkmantle Grips",kind=7,ilvl=55,q=4,phase=1,icon="inv_gauntlets_24",stats={str=9,agi=22,sta=9,spi=8},set=1676}a[226828]=108 w[226828]={p[995],p[996]}
-i[226829]={name="Darkmantle Cap",kind=1,ilvl=60,q=4,phase=1,icon="inv_helmet_41",stats={agi=25,sta=21,spi=10,cr=14},set=1676,effects=true,stated=true,special=true}a[226829]=150 w[226829]={p[995],p[996]}
-i[226830]={name="Darkmantle Bracers",kind=6,ilvl=65,q=3,phase=1,icon="inv_bracer_07",stats={agi=15,sta=10,spi=4,phys=1},set=1676}a[226830]=79 w[226830]={p[995],p[996]}
-i[226831]={name="Darkmantle Footpads",kind=10,ilvl=60,q=4,phase=1,icon="inv_boots_08",stats={agi=24,sta=15,hr=7},set=1676,effects=true,stated=true,special=true}a[226831]=127 w[226831]={p[995],p[996]}
-i[226832]={name="Darkmantle Belt",kind=8,ilvl=65,q=3,phase=1,icon="inv_belt_03",stats={str=10,agi=17,sta=13,spi=7},set=1676}a[226832]=102 w[226832]={p[995],p[996]}
-i[272395]={name="Assassin's Waistguard",kind=8,ilvl=60,q=4,phase=1,icon="inv_belt_26",stats={agi=21,sta=11,hr=20}}l[272395]=60 a[272395]=104 w[272395]={p[997]}
-i[272465]={name="Premier Shadowhide Armguards",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_07",stats={agi=9,sta=15}}l[272465]=55 a[272465]=74 w[272465]={p[164]}
-i[272467]={name="Premier Shadowhide Vices",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets_15",stats={sta=19,ap=24,rap=24,cr=7},set=522}l[272467]=55 a[272467]=106 w[272467]={p[164]}
-i[272468]={name="Premier Shadowhide Girdle",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_06",stats={str=7,agi=12,sta=19}}l[272468]=55 a[272468]=95 w[272468]={p[164]}
-i[272473]={name="Premier Shadowhide Hauberk",kind=5,ilvl=60,q=3,phase=1,icon="inv_chest_leather_05",stats={sta=26,ap=16,rap=16,cr=14},set=522}l[272473]=55 a[272473]=169 w[272473]={p[164]}
-i[272474]={name="Premier Shadowhide Headguard",kind=1,ilvl=60,q=3,phase=1,icon="inv_helmet_09",stats={sta=25,ap=14,rap=14,cr=14,dodge=6},set=522}l[272474]=55 a[272474]=137 w[272474]={p[164]}
-i[272475]={name="Premier Shadowhide Mantle",kind=3,ilvl=60,q=3,phase=1,icon="inv_shoulder_14",stats={sta=19,ap=24,rap=24,cr=7},set=522}l[272475]=55 a[272475]=127 w[272475]={p[164]}
-i[272476]={name="Premier Shadowhide Leggings",kind=9,ilvl=60,q=3,phase=1,icon="inv_pants_08",stats={agi=15,sta=26,dodge=6},set=522}l[272476]=55 a[272476]=148 w[272476]={p[164]}
-i[272522]={name="Premier Legionnaire's Shadowhide Girdle",kind=8,ilvl=68,q=4,phase=1,icon="inv_belt_06",stats={str=10,agi=17,sta=27},faction=2}l[272522]=60 a[272522]=115 w[272522]={p[164]}
-i[272523]={name="Premier Centurion's Shadowhide Treads",kind=10,ilvl=68,q=4,phase=1,icon="inv_boots_08",stats={agi=21,sta=27,armorValue=41},faction=2,set=393,effects=true,special=true}l[272523]=60 a[272523]=141 w[272523]={p[164]}
-i[272524]={name="Premier Legionnaire's Shadowhide Armsplints",kind=6,ilvl=68,q=4,phase=1,icon="inv_bracer_03",stats={agi=13,sta=22},faction=2}l[272524]=60 a[272524]=90 w[272524]={p[164]}
-i[272525]={name="Premier Champion's Shadowhide Mitts",kind=7,ilvl=68,q=4,phase=1,icon="inv_gauntlets_25",stats={sta=27,ap=29,rap=29,cr=14},faction=2,set=393}l[272525]=60 a[272525]=128 w[272525]={p[164]}
-i[272526]={name="Premier Warlord's Shadowhide Helm",kind=1,ilvl=68,q=4,phase=1,icon="inv_helmet_09",stats={sta=38,ap=16,rap=16,cr=14,dodge=12},faction=2,set=393}l[272526]=60 a[272526]=167 w[272526]={p[164]}
-i[272527]={name="Premier General's Shadowhide Spaulders",kind=3,ilvl=68,q=4,phase=1,icon="inv_shoulder_07",stats={sta=27,ap=29,rap=29,cr=14},faction=2,set=393}l[272527]=60 a[272527]=154 w[272527]={p[164]}
-i[272528]={name="Premier Warlord's Shadowhide Breastplate",kind=5,ilvl=70,q=4,phase=1,icon="inv_chest_chain_16",stats={sta=39,ap=33,rap=33,cr=15},faction=2,set=393}l[272528]=60 a[272528]=210 w[272528]={p[164]}
-i[272529]={name="Premier General's Shadowhide Legguards",kind=9,ilvl=70,q=4,phase=1,icon="inv_pants_06",stats={agi=18,sta=39,dodge=13},faction=2,set=393}l[272529]=60 a[272529]=184 w[272529]={p[164]}
-i[272608]={name="Premier Shadowhide Walkers",kind=10,ilvl=60,q=3,phase=1,icon="inv_boots_05",stats={agi=14,sta=19,armorValue=30},set=522,effects=true,special=true}l[272608]=55 a[272608]=116 w[272608]={p[164]}
-i[272704]={name="Premier Leather Boots",kind=10,ilvl=60,q=3,phase=1,icon="inv_boots_05",stats={agi=14,sta=19,armorValue=30},set=348,effects=true,special=true}l[272704]=55 a[272704]=116 w[272704]={p[164]}
-i[272706]={name="Premier Leather Bracers",kind=6,ilvl=60,q=3,phase=1,icon="inv_bracer_02",stats={agi=9,sta=15}}l[272706]=55 a[272706]=74 w[272706]={p[164]}
-i[272708]={name="Premier Leather Gauntlets",kind=7,ilvl=60,q=3,phase=1,icon="inv_gauntlets_15",stats={sta=19,ap=24,rap=24,cr=7},set=348}l[272708]=55 a[272708]=106 w[272708]={p[164]}
-i[272710]={name="Premier Leather Belt",kind=8,ilvl=60,q=3,phase=1,icon="inv_belt_23",stats={str=7,agi=12,sta=19}}l[272710]=55 a[272710]=95 w[272710]={p[164]}
-i[272726]={name="Premier Leather Armor",kind=5,ilvl=60,q=3,phase=1,icon="inv_chest_leather_07",stats={sta=26,ap=16,rap=16,cr=14},set=348}l[272726]=55 a[272726]=169 w[272726]={p[164]}
-i[272727]={name="Premier Leather Veil",kind=1,ilvl=60,q=3,phase=1,icon="inv_helmet_42",stats={sta=25,ap=14,rap=14,cr=14,dodge=6},set=348}l[272727]=55 a[272727]=137 w[272727]={p[164]}
-i[272728]={name="Premier Leather Legguards",kind=9,ilvl=60,q=3,phase=1,icon="inv_pants_11",stats={agi=15,sta=26,dodge=6},set=348}l[272728]=55 a[272728]=148 w[272728]={p[164]}
-i[272729]={name="Premier Leather Spaulders",kind=3,ilvl=60,q=3,phase=1,icon="inv_shoulder_25",stats={sta=19,ap=24,rap=24,cr=7},set=348}l[272729]=55 a[272729]=127 w[272729]={p[164]}
-i[272755]={name="Premier Knight-Champion's Leather Footguards",kind=10,ilvl=68,q=4,phase=1,icon="inv_boots_08",stats={agi=21,sta=27,armorValue=41},faction=1,set=394,effects=true,special=true}l[272755]=60 a[272755]=141 w[272755]={p[164]}
-i[272762]={name="Premier Field Marshal's Leather Chestpiece",kind=5,ilvl=70,q=4,phase=1,icon="inv_chest_cloth_07",stats={sta=39,ap=33,rap=33,cr=15},faction=1,set=394}l[272762]=60 a[272762]=210 w[272762]={p[164]}
-i[272763]={name="Premier Lieutenant Commander's Leather Handgrips",kind=7,ilvl=68,q=4,phase=1,icon="inv_gauntlets_21",stats={sta=27,ap=29,rap=29,cr=14},faction=1,set=394}l[272763]=60 a[272763]=128 w[272763]={p[164]}
-i[272764]={name="Premier Field Marshal's Leather Mask",kind=1,ilvl=68,q=4,phase=1,icon="inv_helmet_41",stats={sta=38,ap=16,rap=16,cr=14,dodge=12},faction=1,set=394}l[272764]=60 a[272764]=167 w[272764]={p[164]}
-i[272765]={name="Premier Marshal's Leather Leggings",kind=9,ilvl=70,q=4,phase=1,icon="inv_pants_06",stats={agi=18,sta=39,dodge=13},faction=1,set=394}l[272765]=60 a[272765]=184 w[272765]={p[164]}
-i[272766]={name="Premier Marshal's Leather Epaulets",kind=3,ilvl=68,q=4,phase=1,icon="inv_shoulder_23",stats={sta=27,ap=29,rap=29,cr=14},faction=1,set=394}l[272766]=60 a[272766]=154 w[272766]={p[164]}
-i[272767]={name="Premier Knight-Captain's Leather Cinch",kind=8,ilvl=68,q=4,phase=1,icon="inv_belt_23",stats={str=10,agi=17,sta=27},faction=1}l[272767]=60 a[272767]=115 w[272767]={p[164]}
-i[272769]={name="Premier Knight-Captain's Leather Armsplints",kind=6,ilvl=68,q=4,phase=1,icon="inv_bracer_02",stats={agi=13,sta=22},faction=1}l[272769]=60 a[272769]=90 w[272769]={p[164]}
-i[273928]={name="Grimstitch Pants",kind=9,ilvl=60,q=4,phase=1,stats={str=16,agi=19,sta=19,hr=15,resNature=9},limit=708,quantity=2,set=2099}l[273928]=60 a[273928]=162 w[273928]={p[85]}
-i[273929]={name="Grimstitch Gloves",kind=7,ilvl=60,q=4,phase=1,stats={str=10,agi=13,sta=15,cr=14,resNature=7},limit=708,quantity=2,set=2099}l[273929]=60 a[273929]=115 w[273929]={p[85]}
-i[273930]={name="Grimstitch Spaulders",kind=3,ilvl=60,q=4,phase=1,stats={str=9,agi=16,sta=16,cr=14,resNature=7},limit=708,quantity=2,set=2099}l[273930]=60 a[273930]=138 w[273930]={p[85]}
-i[273931]={name="Grimstitch Boots",kind=10,ilvl=60,q=4,phase=1,stats={agi=21,sta=14,hr=11,resNature=7},limit=708,quantity=2,set=2099}l[273931]=60 a[273931]=127 w[273931]={p[85]}
-i[277210]={name="Pyrewood Signet Ring",kind=11,ilvl=25,q=3,phase=1,icon="inv_jewelry_ring_02",stats={agi=4,sta=4,hr=4}}w[277210]={p[1170]}
-i[277246]={name="Ruby-Adorned Blade",kind=13,ilvl=36,q=3,phase=1,stats={agi=3,sta=8},wt="Sword",hand=2,speed=2.3,low=38,high=72}w[277246]={p[1176]}
-i[280872]={name="Grimstitch Pants",kind=9,ilvl=72,q=4,phase=1,stats={str=19,agi=22,sta=23,hr=17,resNature=10},set=2099}l[280872]=60 a[280872]=188 w[280872]={p[1023]}
-i[280875]={name="Grimstitch Gloves",kind=7,ilvl=70,q=4,phase=1,stats={str=14,agi=16,sta=17,cr=14,resNature=8},set=2099}l[280875]=60 a[280875]=131 w[280875]={p[1252]}
-i[280876]={name="Grimstitch Spaulders",kind=3,ilvl=70,q=4,phase=1,stats={str=13,agi=19,sta=18,cr=14,resNature=8},set=2099}l[280876]=60 a[280876]=157 w[280876]={p[1191]}
-i[280877]={name="Grimstitch Mask",kind=1,ilvl=70,q=4,phase=1,stats={str=18,agi=21,sta=22,hr=17,resNature=10},set=2099}l[280877]=60 a[280877]=171 w[280877]={p[504]}
-i[280878]={name="Grimstitch Boots",kind=10,ilvl=70,q=4,phase=1,stats={agi=24,sta=16,hr=13,resNature=8},set=2099}l[280878]=60 a[280878]=144 w[280878]={p[1188]}
-i[280879]={name="Grimstitch Chestpiece",kind=5,ilvl=72,q=4,phase=1,stats={agi=29,sta=22,hr=16,cr=14,resNature=10},set=2099}l[280879]=60 a[280879]=215 w[280879]={p[1194]}
-]==]},
 {"WARRIOR PALADIN ROGUE PRIEST SHAMAN DRUID",[==[
-i[810]={name="Hammer of the Northern Wind",kind=13,ilvl=54,q=4,phase=1,icon="inv_hammer_11",stats={},wt="Mace",hand=1,speed=2.1,low=58,high=108,effects=true,special=true}l[810]=49
+i[810]={name="Hammer of the Northern Wind",kind=13,ilvl=54,q=4,phase=1,icon="inv_hammer_11",stats={},wt="Mace",hand=1,speed=2.1,low=58,high=108,proc=3.9,effects=true,special=true}l[810]=49
 i[868]={name="Ardent Custodian",kind=13,ilvl=43,q=4,phase=1,icon="inv_mace_13",stats={def=5,armorValue=100},wt="Mace",hand=1,speed=2.1,low=48,high=90}l[868]=38
 i[936]={name="Midnight Mace",kind=13,ilvl=38,q=3,phase=1,icon="inv_misc_bone_elfskull_01",stats={resShadow=10},wt="Mace",hand=2,speed=2.5,low=45,high=84}l[936]=33
 i[1483]={name="Face Smasher",kind=13,ilvl=21,q=3,phase=1,icon="inv_hammer_08",stats={str=3,sta=3},wt="Mace",hand=2,speed=2.6,low=25,high=48}l[1483]=16 w[1483]={p[20]}
@@ -9664,14 +9665,14 @@ i[1608]={name="Skullcrusher Mace",kind=13,ilvl=47,q=2,phase=1,icon="inv_misc_bon
 i[1721]={name="Viking Warhammer",kind=13,ilvl=54,q=3,phase=1,icon="inv_hammer_09",stats={str=5,sta=11},wt="Mace",hand=1,speed=2.4,low=60,high=112}l[1721]=49
 i[2194]={name="Diamond Hammer",kind=13,ilvl=25,q=3,phase=1,icon="inv_hammer_06",stats={str=3,sta=4},wt="Mace",hand=2,speed=2.5,low=28,high=53,unique=true}l[2194]=20
 i[2243]={name="Hand of Edward the Odd",kind=13,ilvl=62,q=4,phase=1,icon="inv_mace_14",stats={int=13,heal=90,sp=90,spi=10},wt="Mace",hand=2,speed=1.6,low=33,high=62,unique=true,effects=true,special=true}l[2243]=57
-i[2256]={name="Skeletal Club",kind=13,ilvl=24,q=3,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="Mace",hand=1,speed=2.6,low=28,high=53,effects=true,special=true}l[2256]=19
+i[2256]={name="Skeletal Club",kind=13,ilvl=24,q=3,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="Mace",hand=1,speed=2.6,low=28,high=53,proc=0.5,effects=true,special=true}l[2256]=19
 i[2816]={name="Death Speaker Scepter",kind=13,ilvl=33,q=3,phase=1,icon="inv_mace_07",stats={heal=68,shadow=28,hp5=12},wt="Mace",hand=1,speed=2.8,low=28,high=52}l[2816]=28 w[2816]={p[48]}
 i[3414]={name="Crested Scepter",kind=13,ilvl=29,q=3,phase=1,icon="inv_mace_08",stats={sta=6,int=2,heal=32,sp=32},wt="Mace",hand=1,speed=2.6,low=22,high=41}l[3414]=24 w[3414]={p[22]}
 i[4090]={name="Mug O' Hurt",kind=13,ilvl=46,q=3,phase=1,icon="inv_drink_03",stats={},wt="Mace",hand=2,speed=1.7,low=37,high=69,effects=true,special=true}l[4090]=41
 i[4511]={name="Black Water Hammer",kind=13,ilvl=40,q=2,phase=1,icon="inv_hammer_07",stats={str=7},wt="Mace",hand=1,speed=2.7,low=42,high=78}w[4511]={p[90]}
 i[5197]={name="Cookie's Tenderizer",kind=13,ilvl=21,q=3,phase=1,icon="inv_fabric_silk_02",stats={spi=4},wt="Mace",hand=2,speed=2.8,low=27,high=51,effects=true,special=true}l[5197]=16 w[5197]={p[109]}
 i[6323]={name="Baron's Scepter",kind=13,ilvl=26,q=3,phase=1,icon="inv_mace_02",stats={str=2,sta=3,hp5=4},wt="Mace",hand=1,speed=2.4,low=28,high=52}l[6323]=21 w[6323]={p[118]}
-i[6472]={name="Stinging Viper",kind=13,ilvl=24,q=3,phase=1,icon="inv_wand_10",stats={},wt="Mace",hand=2,speed=2.8,low=30,high=57,effects=true,special=true}l[6472]=19 w[6472]={p[125]}
+i[6472]={name="Stinging Viper",kind=13,ilvl=24,q=3,phase=1,icon="inv_wand_10",stats={},wt="Mace",hand=2,speed=2.8,low=30,high=57,proc=0.8,effects=true,special=true}l[6472]=19 w[6472]={p[125]}
 i[7687]={name="Ironspine's Fist",kind=13,ilvl=35,q=3,phase=1,icon="inv_hammer_19",stats={str=7},wt="Mace",hand=2,speed=2.4,low=38,high=72}l[7687]=30 w[7687]={p[169]}
 i[7721]={name="Hand of Righteousness",kind=13,ilvl=44,q=3,phase=1,icon="inv_hammer_02",stats={sta=7,heal=94,sp=31,spi=8},wt="Mace",hand=1,speed=2.7,low=37,high=70}l[7721]=39 w[7721]={p[160]}
 i[7736]={name="Fight Club",kind=13,ilvl=39,q=3,phase=1,icon="inv_mace_11",stats={str=5,sta=4},wt="Mace",hand=2,speed=2.2,low=41,high=76,effects=true,special=true}l[7736]=34 w[7736]={p[38]}
@@ -9680,28 +9681,28 @@ i[7945]={name="Big Black Mace",kind=13,ilvl=46,q=2,phase=1,icon="inv_mace_15",st
 i[7946]={name="Runed Mithril Hammer",kind=13,ilvl=49,q=2,phase=1,icon="inv_hammer_17",stats={sta=7,def=4},wt="Mace",hand=2,speed=1.6,low=32,high=61}l[7946]=44 w[7946]={p[50]}
 i[7954]={name="The Shatterer",kind=13,ilvl=47,q=3,phase=1,icon="inv_hammer_18",stats={},wt="Mace",hand=2,speed=2.4,low=53,high=99,effects=true,special=true}l[7954]=42 w[7954]={p[50]}
 i[8194]={name="Goblin Nutcracker",kind=13,ilvl=43,q=2,phase=1,icon="inv_hammer_06",stats={},wt="Mace",hand=2,speed=2.2,low=38,high=72,reduced={weaponDamageMin=25,weaponDamageMax=48,unroundedDps=16.702524},suffix=s[3],points=7}l[8194]=38
-i[8708]={name="Hammer of Expertise",kind=13,ilvl=50,q=4,phase=1,icon="inv_hammer_24",stats={},wt="Mace",hand=1,speed=2.1,low=54,high=101,unique=true,effects=true,special=true}l[8708]=40
+i[8708]={name="Hammer of Expertise",kind=13,ilvl=50,q=4,phase=1,icon="inv_hammer_24",stats={},wt="Mace",hand=1,speed=2.1,low=54,high=101,proc=3.6,unique=true,effects=true,special=true}l[8708]=40
 i[9359]={name="Southsea Lamp",kind=13,ilvl=45,q=3,phase=1,icon="inv_misc_flute_01",stats={agi=9,sta=4},wt="Mace",hand=2,speed=2.3,low=49,high=91}l[9359]=40
-i[9386]={name="Excavator's Brand",kind=13,ilvl=36,q=3,phase=1,icon="inv_torch_lit",stats={},wt="Mace",hand=2,speed=2.6,low=43,high=82,unique=true,effects=true,special=true}l[9386]=31 w[9386]={p[181]}
-i[9419]={name="Galgann's Firehammer",kind=13,ilvl=47,q=3,phase=1,icon="inv_hammer_17",stats={heal=54,sp=54},wt="Mace",hand=1,speed=2.2,low=32,high=60,effects=true,special=true}l[9419]=42 w[9419]={p[63]}
+i[9386]={name="Excavator's Brand",kind=13,ilvl=36,q=3,phase=1,icon="inv_torch_lit",stats={},wt="Mace",hand=2,speed=2.6,low=43,high=82,proc=2.1,unique=true,effects=true,special=true}l[9386]=31 w[9386]={p[181]}
+i[9419]={name="Galgann's Firehammer",kind=13,ilvl=47,q=3,phase=1,icon="inv_hammer_17",stats={heal=54,sp=54},wt="Mace",hand=1,speed=2.2,low=32,high=60,proc=1.3,unrated=true,effects=true,special=true}l[9419]=42 w[9419]={p[63]}
 i[9427]={name="Stonevault Bonebreaker",kind=13,ilvl=42,q=3,phase=1,icon="inv_misc_bone_01",stats={str=8,agi=4},wt="Mace",hand=2,speed=2.7,low=54,high=101}l[9427]=37 w[9427]={p[181]}
 i[9457]={name="Royal Diplomatic Scepter",kind=13,ilvl=35,q=3,phase=1,icon="inv_mace_08",stats={sta=3,heal=75,sp=25,spi=7},wt="Mace",hand=1,speed=2.3,low=24,high=46}l[9457]=30 w[9457]={p[192]}
 i[9488]={name="Oscillating Power Hammer",kind=13,ilvl=28,q=3,phase=1,icon="inv_hammer_08",stats={str=5,sta=1},wt="Mace",hand=2,speed=2,low=24,high=46}l[9488]=23 w[9488]={p[197]}
-i[9639]={name="The Hand of Antu'sul",kind=13,ilvl=50,q=3,phase=1,icon="inv_mace_11",stats={},wt="Mace",hand=1,speed=2.7,low=63,high=117,effects=true,special=true}l[9639]=45 w[9639]={p[180]}
-i[9651]={name="Gryphon Rider's Stormhammer",kind=13,ilvl=53,q=2,phase=1,icon="inv_hammer_01",stats={},wt="Mace",hand=1,speed=2.7,low=59,high=111,faction=1,effects=true,special=true}w[9651]={p[215]}
+i[9639]={name="The Hand of Antu'sul",kind=13,ilvl=50,q=3,phase=1,icon="inv_mace_11",stats={},wt="Mace",hand=1,speed=2.7,low=63,high=117,proc=1.4,effects=true,special=true}l[9639]=45 w[9639]={p[180]}
+i[9651]={name="Gryphon Rider's Stormhammer",kind=13,ilvl=53,q=2,phase=1,icon="inv_hammer_01",stats={},wt="Mace",hand=1,speed=2.7,low=59,high=111,proc=2.9,faction=1,effects=true,special=true}w[9651]={p[215]}
 i[9686]={name="Spirit of the Faerie Dragon",kind=13,ilvl=51,q=2,phase=1,icon="inv_hammer_23",stats={sta=9},wt="Mace",hand=1,speed=2.6,low=55,high=103,faction=2}w[9686]={p[224]}
 i[10571]={name="Ebony Boneclub",kind=13,ilvl=37,q=3,phase=1,icon="inv_misc_bone_10",stats={str=6,resShadow=6},wt="Mace",hand=2,speed=1.8,low=31,high=59}l[10571]=32 w[10571]={p[239]}
-i[10804]={name="Fist of the Damned",kind=13,ilvl=54,q=3,phase=1,icon="inv_hammer_11",stats={def=2},wt="Mace",hand=2,speed=1.9,low=47,high=89,effects=true,special=true}l[10804]=49 w[10804]={p[268]}
+i[10804]={name="Fist of the Damned",kind=13,ilvl=54,q=3,phase=1,icon="inv_hammer_11",stats={def=2},wt="Mace",hand=2,speed=1.9,low=47,high=89,proc=2.8,effects=true,special=true}l[10804]=49 w[10804]={p[268]}
 i[10838]={name="Might of Hakkar",kind=13,ilvl=54,q=3,phase=1,icon="inv_mace_11",stats={sta=11,spi=3,hr=5},wt="Mace",hand=1,speed=2.4,low=60,high=112}l[10838]=49 w[10838]={p[272]}
 i[11120]={name="Belgrom's Hammer",kind=13,ilvl=55,q=2,phase=1,icon="inv_hammer_10",stats={str=10},wt="Mace",hand=1,speed=2.8,low=64,high=120,faction=2}w[11120]={p[248]}
-i[11684]={name="Ironfoe",kind=13,ilvl=60,q=4,phase=1,icon="spell_frost_frostbrand",stats={},wt="Mace",hand=1,speed=2.4,low=73,high=136,unique=true,effects=true,special=true}l[11684]=55 w[11684]={p[293]}
+i[11684]={name="Ironfoe",kind=13,ilvl=60,q=4,phase=1,icon="spell_frost_frostbrand",stats={},wt="Mace",hand=1,speed=2.4,low=73,high=136,proc=5.2,unique=true,effects=true,special=true}l[11684]=55 w[11684]={p[293]}
 i[11805]={name="Rubidium Hammer",kind=13,ilvl=56,q=3,phase=1,icon="inv_hammer_09",stats={str=5,armorValue=120},wt="Mace",hand=1,speed=2,low=51,high=96}l[11805]=51 w[11805]={p[304]}
 i[11906]={name="Beastsmasher",kind=13,ilvl=55,q=2,phase=1,icon="inv_hammer_23",stats={ap=16,rap=16},wt="Mace",hand=1,speed=2.1,low=48,high=90,mobs={[1]={ap=15,rap=15}},effects=true,stated=true}w[11906]={p[324]}
 i[11923]={name="The Hammer of Grace",kind=13,ilvl=57,q=3,phase=1,icon="inv_hammer_07",stats={heal=124,sp=41},wt="Mace",hand=1,speed=2.7,low=47,high=88,effects=true,special=true}l[11923]=52 w[11923]={p[330],p[329]}
 i[11964]={name="Swiftstrike Cudgel",kind=13,ilvl=55,q=2,phase=1,icon="inv_mace_08",stats={agi=5,hr=8},wt="Mace",hand=1,speed=1.6,low=36,high=68}w[11964]={p[331],p[332]}
 i[12781]={name="Serenity",kind=13,ilvl=57,q=3,phase=1,icon="inv_mace_02",stats={},wt="Mace",hand=2,speed=2.5,low=65,high=123,unique=true,effects=true,special=true}l[12781]=52 w[12781]={p[50]}
-i[12792]={name="Volcanic Hammer",kind=13,ilvl=58,q=2,phase=1,icon="inv_hammer_06",stats={},wt="Mace",hand=2,speed=2.5,low=60,high=113,effects=true,special=true}l[12792]=53 w[12792]={p[50]}
-i[12794]={name="Masterwork Stormhammer",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_04",stats={},wt="Mace",hand=2,speed=1.6,low=46,high=86,effects=true,special=true}l[12794]=57 w[12794]={p[50]}
+i[12792]={name="Volcanic Hammer",kind=13,ilvl=58,q=2,phase=1,icon="inv_hammer_06",stats={},wt="Mace",hand=2,speed=2.5,low=60,high=113,proc=2.2,effects=true,special=true}l[12792]=53 w[12792]={p[50]}
+i[12794]={name="Masterwork Stormhammer",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_04",stats={},wt="Mace",hand=2,speed=1.6,low=46,high=86,proc=2.1,effects=true,special=true}l[12794]=57 w[12794]={p[50]}
 i[13006]={name="Mass of McGowan",kind=13,ilvl=62,q=3,phase=1,icon="inv_hammer_17",stats={str=10,sta=10},wt="Mace",hand=1,speed=2.8,low=80,high=149}l[13006]=57
 i[13024]={name="Beazel's Basher",kind=13,ilvl=29,q=3,phase=1,icon="inv_hammer_04",stats={str=6,spi=2},wt="Mace",hand=1,speed=2.5,low=32,high=60}l[13024]=24
 i[13025]={name="Deadwood Sledge",kind=13,ilvl=37,q=3,phase=1,icon="inv_hammer_16",stats={sta=2,spi=7},wt="Mace",hand=1,speed=1.9,low=33,high=62}l[13025]=32
@@ -9709,11 +9710,11 @@ i[13026]={name="Heaven's Light",kind=13,ilvl=45,q=3,phase=1,icon="inv_hammer_04"
 i[13027]={name="Bonesnapper",kind=13,ilvl=53,q=3,phase=1,icon="inv_hammer_20",stats={str=11,sta=5},wt="Mace",hand=1,speed=2.7,low=66,high=124}l[13027]=48
 i[13028]={name="Bludstone Hammer",kind=13,ilvl=61,q=3,phase=1,icon="inv_hammer_19",stats={sta=5,spi=12},wt="Mace",hand=1,speed=2.1,low=59,high=110}l[13028]=56
 i[13048]={name="Looming Gavel",kind=13,ilvl=31,q=3,phase=1,icon="inv_hammer_04",stats={agi=3,sta=6},wt="Mace",hand=1,speed=2.4,low=33,high=62}l[13048]=26
-i[13183]={name="Venomspitter",kind=13,ilvl=60,q=3,phase=1,icon="inv_wand_10",stats={},wt="Mace",hand=2,speed=1.9,low=52,high=98,unique=true,set=65,effects=true,special=true}l[13183]=55 w[13183]={p[388]}
+i[13183]={name="Venomspitter",kind=13,ilvl=60,q=3,phase=1,icon="inv_wand_10",stats={},wt="Mace",hand=2,speed=1.9,low=52,high=98,proc=3,unique=true,set=65,effects=true,special=true}l[13183]=55 w[13183]={p[388]}
 i[13204]={name="Bashguuder",kind=13,ilvl=60,q=3,phase=1,icon="inv_mace_15",stats={str=9},wt="Mace",hand=2,speed=1.8,low=49,high=93,effects=true,special=true}l[13204]=55 w[13204]={p[390]}
 i[13349]={name="Scepter of the Unholy",kind=13,ilvl=63,q=3,phase=1,icon="inv_mace_07",stats={sta=5,shadow=88,resShadow=13},wt="Mace",hand=1,speed=2.4,low=46,high=86}l[13349]=58 w[13349]={p[401]}
-i[13401]={name="The Cruel Hand of Timmy",kind=13,ilvl=60,q=3,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="Mace",hand=2,speed=1.8,low=49,high=93,effects=true,special=true}l[13401]=55 w[13401]={p[411]}
-i[14487]={name="Bonechill Hammer",kind=13,ilvl=62,q=3,phase=1,icon="inv_hammer_13",stats={},wt="Mace",hand=2,speed=2.4,low=68,high=127,effects=true,special=true}l[14487]=57 w[14487]={p[400]}
+i[13401]={name="The Cruel Hand of Timmy",kind=13,ilvl=60,q=3,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="Mace",hand=2,speed=1.8,low=49,high=93,proc=2.9,effects=true,special=true}l[13401]=55 w[13401]={p[411]}
+i[14487]={name="Bonechill Hammer",kind=13,ilvl=62,q=3,phase=1,icon="inv_hammer_13",stats={},wt="Mace",hand=2,speed=2.4,low=68,high=127,proc=3.4,effects=true,special=true}l[14487]=57 w[14487]={p[400]}
 i[15227]={name="Diamond-Tip Bludgeon",kind=13,ilvl=49,q=2,phase=1,icon="inv_mace_15",stats={},wt="Mace",hand=2,speed=2.4,low=49,high=91,reduced={weaponDamageMin=32,weaponDamageMax=61,unroundedDps=19.53969},suffix=s[3],points=9}l[15227]=44
 i[15228]={name="Smashing Star",kind=13,ilvl=53,q=2,phase=1,icon="inv_misc_bone_elfskull_01",stats={},wt="Mace",hand=2,speed=2.8,low=62,high=115,reduced={weaponDamageMin=41,weaponDamageMax=77,unroundedDps=21.126778},suffix=s[3],points=9}l[15228]=48
 i[15229]={name="Blesswind Hammer",kind=13,ilvl=55,q=2,phase=1,icon="inv_hammer_02",stats={},wt="Mace",hand=2,speed=2.1,low=48,high=90,reduced={weaponDamageMin=32,weaponDamageMax=60,unroundedDps=21.919098},suffix=s[3],points=10}l[15229]=50
@@ -9727,12 +9728,12 @@ i[18044]={name="Hurley's Tankard",kind=13,ilvl=57,q=3,phase=1,icon="inv_drink_04
 i[18048]={name="Mastersmith's Hammer",kind=13,ilvl=60,q=3,phase=1,icon="inv_hammer_06",stats={sta=10,heal=68,sp=68,hr=10},wt="Mace",hand=1,speed=2.4,low=44,high=82}l[18048]=55 w[18048]={p[415]}
 i[18321]={name="Energetic Rod",kind=13,ilvl=59,q=3,phase=1,icon="inv_mace_13",stats={int=5,heal=68,sp=68},wt="Mace",hand=1,speed=2.3,low=41,high=78,effects=true,special=true}l[18321]=54 w[18321]={p[542]}
 i[18376]={name="Timeworn Mace",kind=13,ilvl=62,q=3,phase=1,icon="inv_mace_07",stats={str=7,sta=11,armorValue=50},wt="Mace",hand=2,speed=2.2,low=62,high=117}l[18376]=57 w[18376]={p[551]}
-i[18671]={name="Baron Charr's Sceptre",kind=13,ilvl=60,q=3,phase=1,icon="inv_mace_08",stats={str=5},wt="Mace",hand=1,speed=2.6,low=71,high=134,effects=true,special=true}l[18671]=55 w[18671]={p[580]}
+i[18671]={name="Baron Charr's Sceptre",kind=13,ilvl=60,q=3,phase=1,icon="inv_mace_08",stats={str=5},wt="Mace",hand=1,speed=2.6,low=71,high=134,proc=1.5,unrated=true,effects=true,special=true}l[18671]=55 w[18671]={p[580]}
 i[18683]={name="Hammer of the Vesper",kind=13,ilvl=61,q=3,phase=1,icon="inv_hammer_13",stats={str=8,sta=12},wt="Mace",hand=2,speed=2.5,low=70,high=131}l[18683]=56 w[18683]={p[438],p[439],p[440],p[441],p[442],p[443]}
 i[18865]={name="Grand Marshal's Punisher",kind=13,ilvl=78,q=4,phase=2,icon="inv_mace_13",stats={sta=7,ap=28,rap=28,cr=14},wt="Mace",hand=2,speed=2.9,low=138,high=207,faction=1}l[18865]=60 w[18865]={p[362],p[164]}
 i[18866]={name="High Warlord's Bludgeon",kind=13,ilvl=78,q=4,phase=2,icon="inv_hammer_20",stats={sta=7,ap=28,rap=28,cr=14},wt="Mace",hand=2,speed=2.9,low=138,high=207,faction=2}l[18866]=60 w[18866]={p[486],p[164]}
 i[19104]={name="Stormstrike Hammer",kind=13,ilvl=65,q=3,phase=1,icon="inv_hammer_21",stats={str=15},wt="Mace",hand=2,speed=2.7,low=80,high=150,unique=true,faction=1}l[19104]=60 w[19104]={p[597],p[598]}
-i[19170]={name="Ebon Hand",kind=13,ilvl=70,q=4,phase=2,icon="inv_hammer_19",stats={sta=9,resFire=7},wt="Mace",hand=2,speed=2.5,low=90,high=168,effects=true,special=true}l[19170]=60 w[19170]={p[50]}
+i[19170]={name="Ebon Hand",kind=13,ilvl=70,q=4,phase=2,icon="inv_hammer_19",stats={sta=9,resFire=7},wt="Mace",hand=2,speed=2.5,low=90,high=168,proc=1.5,effects=true,special=true}l[19170]=60 w[19170]={p[50]}
 i[19808]={name="Rockhide Strongfish",kind=13,ilvl=45,q=2,phase=1,icon="inv_misc_fish_27",stats={sta=8},wt="Mace",hand=2,speed=2.5,low=46,high=87}l[19808]=40
 i[20580]={name="Hammer of Bestial Fury",kind=13,ilvl=71,q=4,phase=2,icon="inv_mace_20",stats={str=13,sta=12,armorValue=90},wt="Mace",hand=1,speed=1.9,low=69,high=130,unique=true}l[20580]=60
 i[20648]={name="Cold Forged Hammer",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_22",stats={sta=5,int=9,mp5=3},wt="Mace",hand=1,speed=2.5,low=72,high=135,unique=true}w[20648]={p[601],p[602]}
@@ -9771,19 +9772,19 @@ i[275698]={name="Yaely's Mending Tool",kind=13,ilvl=58,q=2,phase=1,icon="inv_mis
 i[275700]={name="Glaive Thrower Muffler",kind=13,ilvl=58,q=2,phase=1,icon="inv_gizmo_pipe_04",stats={str=6,sta=7},wt="Mace",hand=2,speed=1.8,low=43,high=81,mobs={[7]={ap=15,rap=15}},effects=true,stated=true}w[275700]={p[1128]}
 i[276398]={name="Scarlet Malice",kind=13,ilvl=60,q=3,phase=1,icon="inv_hammer_11",stats={sta=10,ap=16,rap=16},wt="Mace",hand=2,speed=2.3,low=63,high=118,mobs={[8]={ap=15,rap=15}},effects=true,stated=true}l[276398]=55 w[276398]={p[1152]}
 i[276404]={name="Masterwork Crimson Hammer",kind=13,ilvl=60,q=3,phase=1,icon="inv_hammer_02",stats={sta=10,heal=127,sp=42,spi=10},wt="Mace",hand=1,speed=2.4,low=44,high=82}l[276404]=55 w[276404]={p[1153]}
-i[276419]={name="Lightcrest Hammer",kind=13,ilvl=60,q=3,phase=1,icon="inv_hammer_23",stats={},wt="Mace",hand=2,speed=2.4,low=66,high=123,effects=true,special=true}l[276419]=55 w[276419]={p[1153]}
+i[276419]={name="Lightcrest Hammer",kind=13,ilvl=60,q=3,phase=1,icon="inv_hammer_23",stats={},wt="Mace",hand=2,speed=2.4,low=66,high=123,proc=6.3,effects=true,special=true}l[276419]=55 w[276419]={p[1153]}
 i[277245]={name="Swampspine Crusher",kind=13,ilvl=45,q=3,phase=1,stats={agi=4,sta=9},wt="Mace",hand=2,speed=2.6,low=55,high=103}l[277245]=40
 i[277979]={name="Mauler's Mutton",kind=13,ilvl=44,q=2,phase=1,stats={sta=5,spi=6},wt="Mace",hand=2,speed=2.4,low=43,high=81}l[277979]=1 w[277979]={p[1182],p[1183]}
 i[278222]={name="Beastbreaker",kind=13,ilvl=70,q=4,phase=1,icon="inv_mace_1h_raidhyjalc60_d_01",stats={sta=7,ap=18,rap=18},wt="Mace",hand=2,speed=1.9,low=68,high=128,skills={[3]=1},mobs={[1]={ap=24,rap=24}},effects=true,stated=true}l[278222]=60 w[278222]={p[1187]}
 i[278551]={name="Matron's Call",kind=13,ilvl=70,q=4,phase=1,stats={sta=9,int=5,heal=184,sp=61,spi=11},wt="Mace",hand=1,speed=2.3,low=55,high=103,effects=true,special=true}l[278551]=60 w[278551]={p[504]}
 i[278555]={name="Deepscar Knucklebreaker",kind=13,ilvl=70,q=4,phase=1,stats={sta=5,ap=18,rap=18,cr=7},wt="Mace",hand=2,speed=2.7,low=97,high=181,unique=true,mobs={[6]={ap=42,rap=42}},effects=true,stated=true}l[278555]=60 w[278555]={p[537]}
 i[279261]={name="Greenhammer",kind=13,ilvl=65,q=4,phase=1,icon="inv_mace_1h_raidhyjalc60_d_01",stats={agi=8,sta=12,hr=10},wt="Mace",hand=2,speed=2.3,low=76,high=142,unique=true}l[279261]=60 w[279261]={p[50]}
-i[279852]={name="Rock on Stick",kind=13,ilvl=47,q=3,phase=1,stats={str=4},wt="Mace",hand=2,speed=2.6,low=57,high=107,effects=true,special=true}l[279852]=1 w[279852]={p[1206],p[1207]}
+i[279852]={name="Rock on Stick",kind=13,ilvl=47,q=3,phase=1,stats={str=4},wt="Mace",hand=2,speed=2.6,low=57,high=107,proc=2.2,effects=true,special=true}l[279852]=1 w[279852]={p[1206],p[1207]}
 i[281586]={name="Elderwild Construction Hammer",kind=13,ilvl=60,q=3,phase=1,stats={sta=8,int=10,heal=68,sp=68,spi=4},wt="Mace",hand=1,speed=2.4,low=44,high=82,faction=2}l[281586]=1 w[281586]={p[1268]}
-i[281665]={name="Twilight Forgehammer",kind=13,ilvl=46,q=3,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=2,speed=2.5,low=54,high=101,effects=true,special=true}l[281665]=41 w[281665]={p[1275]}
+i[281665]={name="Twilight Forgehammer",kind=13,ilvl=46,q=3,phase=1,icon="inv_hammer_20",stats={},wt="Mace",hand=2,speed=2.5,low=54,high=101,proc=2.5,effects=true,special=true}l[281665]=41 w[281665]={p[1275]}
 i[282550]={name="Combat Tuning Wrench",kind=13,ilvl=43,q=2,phase=1,icon="inv_misc_wrench_01",stats={str=5,agi=5},wt="Mace",hand=2,speed=2.3,low=40,high=75}l[282550]=38 w[282550]={p[1304]}
-i[286430]={name="Toofbreaker",kind=13,ilvl=45,q=3,phase=1,stats={str=7,sta=5},wt="Mace",hand=2,speed=1.9,low=40,high=75,effects=true,special=true}l[286430]=40
-i[286650]={name="Pyromancer's Baton",kind=13,ilvl=40,q=3,phase=1,icon="inv_torch_lit",stats={},wt="Mace",hand=2,speed=2.4,low=46,high=86,effects=true,special=true}l[286650]=35
+i[286430]={name="Toofbreaker",kind=13,ilvl=45,q=3,phase=1,stats={str=7,sta=5},wt="Mace",hand=2,speed=1.9,low=40,high=75,proc=1.4,effects=true,special=true}l[286430]=40
+i[286650]={name="Pyromancer's Baton",kind=13,ilvl=40,q=3,phase=1,icon="inv_torch_lit",stats={},wt="Mace",hand=2,speed=2.4,low=46,high=86,proc=2.9,effects=true,special=true}l[286650]=35
 ]==]},
 {"WARRIOR HUNTER PRIEST SHAMAN MAGE WARLOCK DRUID",[==[
 i[791]={name="Gnarled Ash Staff",kind=13,ilvl=31,q=3,phase=1,icon="inv_staff_02",stats={sta=6,spi=15},wt="Staff",hand=4,speed=3.2,low=65,high=99}l[791]=26
@@ -9791,7 +9792,7 @@ i[812]={name="Glowing Brightwood Staff",kind=13,ilvl=54,q=4,phase=1,icon="inv_st
 i[866]={name="Monk's Staff",kind=13,ilvl=42,q=2,phase=1,icon="inv_staff_08",stats={},wt="Staff",hand=4,speed=2.4,low=60,high=90,reduced={weaponDamageMin=44,weaponDamageMax=67,unroundedDps=23.320955},suffix=s[2],points=17}l[866]=37
 i[873]={name="Staff of Jordan",kind=13,ilvl=40,q=4,phase=1,icon="inv_staff_13",stats={int=20,heal=60,sp=60,spi=10,hr=15},wt="Staff",hand=4,speed=3.7,low=88,high=133}l[873]=35
 i[890]={name="Twisted Chanter's Staff",kind=13,ilvl=24,q=3,phase=1,icon="inv_staff_04",stats={sta=6,int=10},wt="Staff",hand=4,speed=3.4,low=55,high=84}l[890]=19
-i[937]={name="Black Duskwood Staff",kind=13,ilvl=38,q=3,phase=1,icon="inv_staff_13",stats={},wt="Staff",hand=4,speed=2.8,low=75,high=113,effects=true,special=true}l[937]=33
+i[937]={name="Black Duskwood Staff",kind=13,ilvl=38,q=3,phase=1,icon="inv_staff_13",stats={},wt="Staff",hand=4,speed=2.8,low=75,high=113,proc=2.2,effects=true,special=true}l[937]=33
 i[943]={name="Warden Staff",kind=13,ilvl=48,q=4,phase=1,icon="inv_staff_29",stats={sta=11,def=10,armorValue=260},wt="Staff",hand=4,speed=2.4,low=89,high=134}l[943]=43
 i[944]={name="Elemental Mage Staff",kind=13,ilvl=61,q=4,phase=1,icon="inv_staff_07",stats={int=26,fire=100,frost=100,pierce=8,resFire=10,resFrost=10},wt="Staff",hand=4,speed=3.2,low=109,high=164}l[944]=56
 i[1155]={name="Rod of the Sleepwalker",kind=13,ilvl=29,q=3,phase=1,icon="inv_staff_06",stats={heal=32,sp=32,spi=11},wt="Staff",hand=4,speed=2.8,low=39,high=60,effects=true,special=true}l[1155]=24 w[1155]={p[16]}
@@ -9811,20 +9812,20 @@ i[6318]={name="Odo's Ley Staff",kind=13,ilvl=26,q=3,phase=1,icon="inv_staff_27",
 i[6505]={name="Crescent Staff",kind=13,ilvl=24,q=3,phase=1,icon="inv_staff_04",stats={agi=7,sta=7,int=7,heal=26,sp=26},wt="Staff",hand=4,speed=2.9,low=35,high=53,faction=2}w[6505]={p[126]}
 i[6631]={name="Living Root",kind=13,ilvl=23,q=3,phase=1,icon="inv_staff_25",stats={sta=2,heal=45,sp=15,spi=5,resNature=9},wt="Staff",hand=4,speed=2.9,low=34,high=51}l[6631]=18 w[6631]={p[127]}
 i[6689]={name="Wind Spirit Staff",kind=13,ilvl=34,q=3,phase=1,icon="inv_staff_01",stats={sta=6,heal=71,sp=23,spi=16},wt="Staff",hand=4,speed=3.3,low=56,high=85}l[6689]=29 w[6689]={p[131]}
-i[7710]={name="Loksey's Training Stick",kind=13,ilvl=36,q=3,phase=1,icon="inv_staff_18",stats={ap=28,rap=28},wt="Staff",hand=4,speed=3.1,low=77,high=117,effects=true,special=true}l[7710]=31 w[7710]={p[57]}
+i[7710]={name="Loksey's Training Stick",kind=13,ilvl=36,q=3,phase=1,icon="inv_staff_18",stats={ap=28,rap=28},wt="Staff",hand=4,speed=3.1,low=77,high=117,proc=3,effects=true,special=true}l[7710]=31 w[7710]={p[57]}
 i[7713]={name="Illusionary Rod",kind=13,ilvl=39,q=3,phase=1,icon="inv_wand_04",stats={sta=10,int=6,heal=44,sp=44,spi=7,cr=14},wt="Staff",hand=4,speed=3.4,low=70,high=105}l[7713]=34 w[7713]={p[172]}
 i[7757]={name="Windweaver Staff",kind=13,ilvl=37,q=3,phase=1,icon="inv_wand_07",stats={sta=17,arcane=51,pierce=3},wt="Staff",hand=4,speed=3.1,low=60,high=90}l[7757]=32 w[7757]={p[38]}
 i[9408]={name="Ironshod Bludgeon",kind=13,ilvl=42,q=3,phase=1,icon="inv_staff_28",stats={str=8,sta=20},wt="Staff",hand=4,speed=2.5,low=74,high=112}l[9408]=37 w[9408]={p[165]}
 i[9452]={name="Hydrocane",kind=13,ilvl=32,q=3,phase=1,icon="inv_staff_15",stats={heal=36,sp=36,resFrost=15},wt="Staff",hand=4,speed=2.8,low=44,high=67,effects=true,special=true}l[9452]=27 w[9452]={p[191]}
-i[9477]={name="The Chief's Enforcer",kind=13,ilvl=50,q=3,phase=1,icon="inv_staff_goldfeathered_01",stats={},wt="Staff",hand=4,speed=3.4,low=118,high=178,effects=true,special=true}l[9477]=45 w[9477]={p[196]}
+i[9477]={name="The Chief's Enforcer",kind=13,ilvl=50,q=3,phase=1,icon="inv_staff_goldfeathered_01",stats={},wt="Staff",hand=4,speed=3.4,low=118,high=178,proc=4.9,effects=true,special=true}l[9477]=45 w[9477]={p[196]}
 i[9482]={name="Witch Doctor's Cane",kind=13,ilvl=47,q=3,phase=1,icon="inv_staff_31",stats={nature=66,spi=18,resNature=18},wt="Staff",hand=4,speed=2.3,low=56,high=85}l[9482]=42 w[9482]={p[6]}
 i[9527]={name="Spellshifter Rod",kind=13,ilvl=48,q=2,phase=1,icon="inv_wand_11",stats={sta=6,int=17,heal=40,sp=40},wt="Staff",hand=4,speed=2.7,low=59,high=90}w[9527]={p[199]}
 i[9683]={name="Strength of the Treant",kind=13,ilvl=50,q=2,phase=1,icon="inv_staff_25",stats={sta=7,int=18,heal=42,sp=42},wt="Staff",hand=4,speed=3.7,low=85,high=128,faction=2}w[9683]={p[224]}
-i[10627]={name="Bludgeon of the Grinning Dog",kind=13,ilvl=47,q=3,phase=1,icon="inv_staff_28",stats={},wt="Staff",hand=4,speed=3.4,low=112,high=168,effects=true,special=true}l[10627]=42 w[10627]={p[240]}
+i[10627]={name="Bludgeon of the Grinning Dog",kind=13,ilvl=47,q=3,phase=1,icon="inv_staff_28",stats={},wt="Staff",hand=4,speed=3.4,low=112,high=168,proc=6.2,effects=true,special=true}l[10627]=42 w[10627]={p[240]}
 i[10698]={name="Enchanted Azsharite Felbane Staff",kind=13,ilvl=60,q=2,phase=1,icon="inv_staff_13",stats={ap=40,rap=40},wt="Staff",hand=4,speed=2.8,low=104,high=157,mobs={[2]={ap=39,rap=39}},effects=true,stated=true}w[10698]={p[242]}
 i[10826]={name="Staff of Lore",kind=13,ilvl=48,q=2,phase=1,icon="inv_staff_27",stats={int=5,heal=40,sp=40,spi=18},wt="Staff",hand=4,speed=3.1,low=68,high=103}w[10826]={p[271]}
-i[10844]={name="Spire of Hakkar",kind=13,ilvl=54,q=3,phase=1,icon="inv_staff_32",stats={sta=16,heal=62,sp=62,spi=16},wt="Staff",hand=4,speed=3.4,low=94,high=142,effects=true,special=true}l[10844]=49 w[10844]={p[272]}
-i[11750]={name="Kindling Stave",kind=13,ilvl=53,q=3,phase=1,icon="inv_staff_18",stats={sta=10,int=12,heal=60,sp=60,cr=14,resFire=10},wt="Staff",hand=4,speed=2.9,low=79,high=119,effects=true,special=true}l[11750]=48 w[11750]={p[299]}
+i[10844]={name="Spire of Hakkar",kind=13,ilvl=54,q=3,phase=1,icon="inv_staff_32",stats={sta=16,heal=62,sp=62,spi=16},wt="Staff",hand=4,speed=3.4,low=94,high=142,proc=1.9,unrated=true,effects=true,special=true}l[10844]=49 w[10844]={p[272]}
+i[11750]={name="Kindling Stave",kind=13,ilvl=53,q=3,phase=1,icon="inv_staff_18",stats={sta=10,int=12,heal=60,sp=60,cr=14,resFire=10},wt="Staff",hand=4,speed=2.9,low=79,high=119,proc=1.2,unrated=true,effects=true,special=true}l[11750]=48 w[11750]={p[299]}
 i[11857]={name="Sanctimonial Rod",kind=13,ilvl=46,q=2,phase=1,icon="inv_staff_11",stats={sta=4,heal=38,sp=38,spi=17},wt="Staff",hand=4,speed=3.1,low=65,high=99,faction=1}w[11857]={p[309]}
 i[11932]={name="Guiding Stave of Wisdom",kind=13,ilvl=59,q=3,phase=1,icon="inv_staff_30",stats={sta=11,heal=127,sp=42,spi=10,mp5=6,resFrost=20},wt="Staff",hand=4,speed=3.3,low=99,high=149}l[11932]=54 w[11932]={p[293]}
 i[12532]={name="Spire of the Stoneshaper",kind=13,ilvl=56,q=3,phase=1,icon="inv_wand_07",stats={sta=20,int=17,heal=64,sp=64},wt="Staff",hand=4,speed=3.4,low=97,high=146,effects=true,special=true}l[12532]=51 w[12532]={p[356]}
@@ -9896,7 +9897,7 @@ i[275291]={name="Staff of the Deeproar",kind=13,ilvl=58,q=2,phase=1,icon="inv_st
 i[275648]={name="Purified Gnarlybark Staff",kind=13,ilvl=59,q=2,phase=1,icon="inv_staff_02",stats={heal=52,sp=52,spi=19,cr=14},wt="Staff",hand=4,speed=3.1,low=84,high=127}w[275648]={p[1124]}
 i[275701]={name="Copper Plated Pipe",kind=13,ilvl=58,q=2,phase=1,icon="inv_gizmo_pipe_02",stats={agi=20,int=12},wt="Staff",hand=4,speed=3.2,low=115,high=173}w[275701]={p[1128]}
 i[277253]={name="Staff of Brutal Cunning",kind=13,ilvl=43,q=2,phase=1,icon="inv_staff_11",stats={int=6,spi=15},wt="Staff",hand=4,speed=3.3,low=85,high=129,faction=1}w[277253]={p[1177]}
-i[278229]={name="Soulrip Staff",kind=13,ilvl=70,q=4,phase=1,icon="inv_staff_2h_raidhyjalc60_d_01",stats={sta=28,int=19,heal=98,sp=98,cr=28},wt="Staff",hand=4,speed=3.1,low=123,high=186,effects=true,special=true}l[278229]=60 w[278229]={p[1191]}
+i[278229]={name="Soulrip Staff",kind=13,ilvl=70,q=4,phase=1,icon="inv_staff_2h_raidhyjalc60_d_01",stats={sta=28,int=19,heal=98,sp=98,cr=28},wt="Staff",hand=4,speed=3.1,low=123,high=186,proc=1.6,unrated=true,effects=true,special=true}l[278229]=60 w[278229]={p[1191]}
 i[278477]={name="Sorlandris, Branch of a Thousand Shapes",kind=13,ilvl=70,q=4,phase=1,stats={str=17,agi=25,sta=19,int=16,feralSkill=1},wt="Staff",hand=4,speed=2.7,low=145,high=218}l[278477]=60 w[278477]={p[1194]}
 i[278664]={name="Gallowsbough",kind=13,ilvl=70,q=4,phase=1,stats={sta=24,int=32,heal=184,sp=61,cr=21},wt="Staff",hand=4,speed=3.3,low=131,high=198}l[278664]=60 w[278664]={p[1198]}
 i[278671]={name="Parallax",kind=13,ilvl=70,q=4,phase=1,icon="inv_staff_04",stats={sta=27,int=25,heal=98,sp=98,haste=20,mp5=4},wt="Staff",hand=4,speed=3.2,low=127,high=192}l[278671]=60
@@ -9907,9 +9908,9 @@ i[280082]={name="Staff of Sorrow",kind=13,ilvl=57,q=3,phase=1,stats={int=15,heal
 i[281312]={name="Fallen Dragon's Scepter",kind=13,ilvl=32,q=3,phase=1,stats={int=11,heal=36,sp=36,spi=13},wt="Staff",hand=4,speed=3.4,low=54,high=81,faction=1}w[281312]={p[1265]}
 i[282007]={name="Emerald Watcher's Dreamstaff",kind=13,ilvl=49,q=3,phase=1,icon="inv_staff_17",stats={int=19,heal=56,sp=56,spi=19},wt="Staff",hand=4,speed=3,low=76,high=114}l[282007]=44
 i[282014]={name="Twisted Shadow Staff",kind=13,ilvl=50,q=2,phase=1,icon="inv_staff_08",stats={sta=21,shadow=52},wt="Staff",hand=4,speed=2,low=46,high=69}l[282014]=45 w[282014]={p[1288]}
-i[282632]={name="Scalding Staff",kind=13,ilvl=51,q=2,phase=1,stats={str=14},wt="Staff",hand=4,speed=3.6,low=114,high=171,effects=true,special=true}l[282632]=46 w[282632]={p[1312]}
+i[282632]={name="Scalding Staff",kind=13,ilvl=51,q=2,phase=1,stats={str=14},wt="Staff",hand=4,speed=3.6,low=114,high=171,proc=1.2,unrated=true,effects=true,special=true}l[282632]=46 w[282632]={p[1312]}
 i[284850]={name="Naga Caster's Staff",kind=13,ilvl=48,q=2,phase=1,icon="inv_staff_18",stats={sta=15,int=10,heal=40,sp=40},wt="Staff",hand=4,speed=3.1,low=68,high=103}l[284850]=43 w[284850]={p[1376]}
-i[285350]={name="Alliance Outrunner Staff",kind=13,ilvl=26,q=3,phase=1,icon="inv_staff_11",stats={sta=9,heal=28,sp=28,spi=9},wt="Staff",hand=4,speed=2.5,low=32,high=49}l[285350]=21 w[285350]={p[1400]}
+i[285350]={name="Alliance Outrunner Staff",kind=13,ilvl=26,q=3,phase=1,icon="inv_staff_11",stats={sta=9,heal=28,sp=28,spi=9},wt="Staff",hand=4,speed=2.5,low=32,high=49,faction=2}l[285350]=21 w[285350]={p[1400]}
 i[287025]={name="Enchantresses' Spire",kind=13,ilvl=54,q=3,phase=1,stats={sta=21,int=21,heal=62,sp=62},wt="Staff",hand=4,speed=2.4,low=66,high=100,effects=true,special=true}l[287025]=49 w[287025]={p[1435]}
 i[287046]={name="Pylon Poker",kind=13,ilvl=61,q=3,phase=1,icon="inv_staff_20",stats={str=25,spi=16,hr=10},wt="Staff",hand=4,speed=3.4,low=142,high=213}l[287046]=56 w[287046]={p[1437]}
 ]==]},
@@ -9917,8 +9918,8 @@ i[287046]={name="Pylon Poker",kind=13,ilvl=61,q=3,phase=1,icon="inv_staff_20",st
 i[1264]={name="Headbasher",kind=13,ilvl=29,q=3,phase=1,icon="inv_mace_07",stats={str=9,sta=5,int=10},wt="Mace",hand=4,speed=2.3,low=43,high=66,faction=1}w[1264]={p[18]}
 i[1722]={name="Thornstone Sledgehammer",kind=13,ilvl=42,q=3,phase=1,icon="inv_hammer_04",stats={str=20,resNature=10},wt="Mace",hand=4,speed=3.2,low=95,high=143}l[1722]=37
 i[1976]={name="Slaghammer",kind=13,ilvl=29,q=3,phase=1,icon="inv_hammer_16",stats={str=11,sta=10},wt="Mace",hand=4,speed=2.8,low=53,high=80}l[1976]=24 w[1976]={p[5]}
-i[2915]={name="Taran Icebreaker",kind=13,ilvl=52,q=4,phase=1,icon="inv_hammer_02",stats={sta=14},wt="Mace",hand=4,speed=3.8,low=151,high=227,skills={[4]=1},effects=true,special=true}l[2915]=47
-i[3194]={name="Black Malice",kind=13,ilvl=21,q=3,phase=1,icon="inv_mace_01",stats={resShadow=2},wt="Mace",hand=4,speed=3.3,low=48,high=73,effects=true,special=true}l[3194]=16 w[3194]={p[20]}
+i[2915]={name="Taran Icebreaker",kind=13,ilvl=52,q=4,phase=1,icon="inv_hammer_02",stats={sta=14},wt="Mace",hand=4,speed=3.8,low=151,high=227,proc=6.7,skills={[4]=1},effects=true,special=true}l[2915]=47
+i[3194]={name="Black Malice",kind=13,ilvl=21,q=3,phase=1,icon="inv_mace_01",stats={resShadow=2},wt="Mace",hand=4,speed=3.3,low=48,high=73,proc=2.3,effects=true,special=true}l[3194]=16 w[3194]={p[20]}
 i[3203]={name="Dense Triangle Mace",kind=13,ilvl=28,q=3,phase=1,icon="inv_mace_13",stats={str=10,sta=10},wt="Mace",hand=4,speed=2.4,low=44,high=66}l[3203]=23
 i[3208]={name="Conk Hammer",kind=13,ilvl=48,q=2,phase=1,icon="inv_mace_04",stats={},wt="Mace",hand=4,speed=3.5,low=104,high=157,reduced={weaponDamageMin=77,weaponDamageMax=117,unroundedDps=27.762728},suffix=s[8],points=20}l[3208]=43
 i[4128]={name="Silver Spade",kind=13,ilvl=41,q=2,phase=1,icon="inv_misc_shovel_02",stats={sta=4,spi=15},wt="Mace",hand=4,speed=3.7,low=89,high=134}w[4128]={p[76]}
@@ -9928,7 +9929,7 @@ i[5187]={name="Rhahk'Zor's Hammer",kind=13,ilvl=21,q=3,phase=1,icon="inv_hammer_
 i[6327]={name="The Pacifier",kind=13,ilvl=41,q=3,phase=1,icon="inv_mace_09",stats={str=20,sta=8},wt="Mace",hand=4,speed=4,low=117,high=176}l[6327]=36
 i[7230]={name="Smite's Mighty Hammer",kind=13,ilvl=23,q=3,phase=1,icon="inv_hammer_09",stats={str=11,agi=4},wt="Mace",hand=4,speed=3.5,low=55,high=83}l[7230]=18 w[7230]={p[107]}
 i[7723]={name="Mograine's Might",kind=13,ilvl=44,q=3,phase=1,icon="inv_mace_13",stats={str=8,sta=14,int=16},wt="Mace",hand=4,speed=3.4,low=105,high=159}l[7723]=39 w[7723]={p[174]}
-i[7730]={name="Cobalt Crusher",kind=13,ilvl=34,q=3,phase=1,icon="inv_hammer_04",stats={},wt="Mace",hand=4,speed=3.2,low=74,high=111,effects=true,special=true}l[7730]=29 w[7730]={p[38]}
+i[7730]={name="Cobalt Crusher",kind=13,ilvl=34,q=3,phase=1,icon="inv_hammer_04",stats={},wt="Mace",hand=4,speed=3.2,low=74,high=111,proc=4.4,effects=true,special=true}l[7730]=29 w[7730]={p[38]}
 i[9413]={name="The Rockpounder",kind=13,ilvl=49,q=3,phase=1,icon="inv_hammer_12",stats={str=5,cr=28},wt="Mace",hand=4,speed=3.7,low=126,high=190}l[9413]=44 w[9413]={p[187]}
 i[9423]={name="The Jackhammer",kind=13,ilvl=45,q=3,phase=1,icon="inv_hammer_07",stats={},wt="Mace",hand=4,speed=2.5,low=79,high=119,effects=true,special=true}l[9423]=40 w[9423]={p[181]}
 i[9449]={name="Manual Crowd Pummeler",kind=13,ilvl=34,q=3,phase=1,icon="inv_mace_14",stats={str=16,agi=5},wt="Mace",hand=4,speed=2,low=46,high=70,unique=true,effects=true,special=true}l[9449]=29 w[9449]={p[190]}
@@ -9936,20 +9937,20 @@ i[9678]={name="Tok'kar's Murloc Basher",kind=13,ilvl=43,q=2,phase=1,icon="inv_ma
 i[10626]={name="Ragehammer",kind=13,ilvl=50,q=3,phase=1,icon="inv_hammer_06",stats={},wt="Mace",hand=4,speed=3.7,low=128,high=193,effects=true,special=true}l[10626]=45 w[10626]={p[240]}
 i[11265]={name="Cragwood Maul",kind=13,ilvl=42,q=3,phase=1,icon="inv_hammer_16",stats={sta=24},wt="Mace",hand=4,speed=2.8,low=83,high=125,faction=2}w[11265]={p[145]}
 i[11608]={name="Dark Iron Pulverizer",kind=13,ilvl=55,q=3,phase=1,icon="inv_hammer_09",stats={},wt="Mace",hand=4,speed=3.7,low=140,high=211,effects=true,special=true}l[11608]=50 w[11608]={p[50]}
-i[11803]={name="Force of Magma",kind=13,ilvl=56,q=3,phase=1,icon="inv_hammer_09",stats={str=14},wt="Mace",hand=4,speed=3.2,low=123,high=185,effects=true,special=true}l[11803]=51 w[11803]={p[304]}
+i[11803]={name="Force of Magma",kind=13,ilvl=56,q=3,phase=1,icon="inv_hammer_09",stats={str=14},wt="Mace",hand=4,speed=3.2,low=123,high=185,proc=6.1,effects=true,special=true}l[11803]=51 w[11803]={p[304]}
 i[11921]={name="Impervious Giant",kind=13,ilvl=57,q=3,phase=1,icon="inv_hammer_08",stats={sta=18,hr=10,cr=21,armorValue=30},wt="Mace",hand=4,speed=2.7,low=105,high=159}l[11921]=52 w[11921]={p[329]}
 i[12528]={name="The Judge's Gavel",kind=13,ilvl=52,q=3,phase=1,icon="inv_hammer_07",stats={},wt="Mace",hand=4,speed=3.4,low=122,high=184,effects=true,special=true}l[12528]=47 w[12528]={p[356]}
 i[12772]={name="Inlaid Thorium Hammer",kind=13,ilvl=54,q=2,phase=1,icon="inv_hammer_09",stats={str=23},wt="Mace",hand=4,speed=3,low=100,high=151}l[12772]=49 w[12772]={p[50]}
 i[12776]={name="Enchanted Battlehammer",kind=13,ilvl=56,q=3,phase=1,icon="inv_hammer_05",stats={hr=20,parry=21,resArcane=4},wt="Mace",hand=4,speed=3.5,low=135,high=203}l[12776]=51 w[12776]={p[50]}
 i[12796]={name="Hammer of the Titans",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_09",stats={str=15},wt="Mace",hand=4,speed=3.8,low=163,high=246,effects=true,special=true}l[12796]=58 w[12796]={p[50]}
-i[12969]={name="Seeping Willow",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_17",stats={},wt="Mace",hand=4,speed=3.6,low=155,high=233,effects=true,special=true}l[12969]=58 w[12969]={p[370]}
+i[12969]={name="Seeping Willow",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_17",stats={},wt="Mace",hand=4,speed=3.6,low=155,high=233,proc=8.9,effects=true,special=true}l[12969]=58 w[12969]={p[370]}
 i[12983]={name="Rakzur Club",kind=13,ilvl=21,q=3,phase=1,icon="inv_hammer_09",stats={str=4,sta=8,spi=5},wt="Mace",hand=4,speed=2.6,low=38,high=57}l[12983]=16
 i[13045]={name="Viscous Hammer",kind=13,ilvl=35,q=3,phase=1,icon="inv_mace_13",stats={str=3,sta=6,ap=34,rap=34},wt="Mace",hand=4,speed=2.9,low=70,high=105}l[13045]=30
 i[13046]={name="Blanchard's Stout",kind=13,ilvl=50,q=3,phase=1,icon="inv_hammer_04",stats={str=20,sta=15,resFire=5},wt="Mace",hand=4,speed=3.1,low=107,high=162}l[13046]=45
 i[13047]={name="Twig of the World Tree",kind=13,ilvl=58,q=3,phase=1,icon="inv_mace_13",stats={str=14,sta=21,spi=12},wt="Mace",hand=4,speed=3.7,low=147,high=221}l[13047]=53
 i[13167]={name="Fist of Omokk",kind=13,ilvl=60,q=3,phase=1,icon="inv_hammer_04",stats={str=29,sta=12},wt="Mace",hand=4,speed=3.3,low=135,high=204}l[13167]=55 w[13167]={p[384]}
 i[13393]={name="Malown's Slam",kind=13,ilvl=61,q=3,phase=1,icon="inv_mace_01",stats={},wt="Mace",hand=4,speed=3.8,low=158,high=238,effects=true,special=true}l[13393]=56 w[13393]={p[407]}
-i[14531]={name="Frightskull Shaft",kind=13,ilvl=59,q=3,phase=1,icon="inv_hammer_13",stats={},wt="Mace",hand=4,speed=3.4,low=137,high=206,effects=true,special=true}l[14531]=54 w[14531]={p[433]}
+i[14531]={name="Frightskull Shaft",kind=13,ilvl=59,q=3,phase=1,icon="inv_hammer_13",stats={},wt="Mace",hand=4,speed=3.4,low=137,high=206,proc=5.2,effects=true,special=true}l[14531]=54 w[14531]={p[433]}
 i[15261]={name="Sequoia Branch",kind=13,ilvl=40,q=2,phase=1,icon="inv_hammer_16",stats={},wt="Mace",hand=4,speed=3.8,low=88,high=132,reduced={weaponDamageMin=65,weaponDamageMax=98,unroundedDps=21.569582},suffix=s[8],points=16}l[15261]=35
 i[15262]={name="Greater Maul",kind=13,ilvl=46,q=2,phase=1,icon="inv_hammer_19",stats={},wt="Mace",hand=4,speed=3.4,low=97,high=146,reduced={weaponDamageMin=72,weaponDamageMax=108,unroundedDps=26.551973},suffix=s[8],points=19}l[15262]=41
 i[15263]={name="Royal Mallet",kind=13,ilvl=50,q=2,phase=1,icon="inv_hammer_11",stats={},wt="Mace",hand=4,speed=2.7,low=83,high=126,reduced={weaponDamageMin=62,weaponDamageMax=94,unroundedDps=28.90634},suffix=s[8],points=21}l[15263]=45
@@ -9957,11 +9958,11 @@ i[15264]={name="Backbreaker",kind=13,ilvl=56,q=2,phase=1,icon="inv_hammer_16",st
 i[15265]={name="Painbringer",kind=13,ilvl=58,q=2,phase=1,icon="inv_hammer_10",stats={},wt="Mace",hand=4,speed=2.8,low=100,high=151,reduced={weaponDamageMin=75,weaponDamageMax=113,unroundedDps=33.517567},suffix=s[8],points=25}l[15265]=53
 i[15266]={name="Fierce Mauler",kind=13,ilvl=61,q=2,phase=1,icon="inv_hammer_08",stats={},wt="Mace",hand=4,speed=3.3,low=125,high=188,reduced={weaponDamageMin=93,weaponDamageMax=140,unroundedDps=35.282703},suffix=s[8],points=27}l[15266]=56
 i[15267]={name="Brutehammer",kind=13,ilvl=63,q=2,phase=1,icon="inv_hammer_10",stats={},wt="Mace",hand=4,speed=3.4,low=133,high=200,reduced={weaponDamageMin=99,weaponDamageMax=149,unroundedDps=36.45233},suffix=s[8],points=28}l[15267]=58
-i[15418]={name="Shimmering Platinum Warhammer",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_07",stats={},wt="Mace",hand=4,speed=3.1,low=133,high=201,effects=true,special=true}w[15418]={p[452]}
+i[15418]={name="Shimmering Platinum Warhammer",kind=13,ilvl=63,q=3,phase=1,icon="inv_hammer_07",stats={},wt="Mace",hand=4,speed=3.1,low=133,high=201,proc=8.4,effects=true,special=true}w[15418]={p[452]}
 i[17073]={name="Earthshaker",kind=13,ilvl=66,q=4,phase=2,icon="inv_hammer_04",stats={ap=22,rap=22},wt="Mace",hand=4,speed=3.5,low=175,high=263,effects=true,special=true}l[17073]=60
-i[17182]={name="Sulfuras, Hand of Ragnaros",kind=13,ilvl=80,q=5,phase=2,icon="inv_hammer_unique_sulfuras",stats={str=12,sta=12,resFire=30},wt="Mace",hand=4,speed=3.7,low=223,high=372,unique=true,effects=true,special=true}l[17182]=60
-i[17193]={name="Sulfuron Hammer",kind=13,ilvl=67,q=4,phase=2,icon="inv_hammer_unique_sulfuras",stats={},wt="Mace",hand=4,speed=3.7,low=188,high=283,effects=true,special=true}l[17193]=60 w[17193]={p[50]}
-i[17766]={name="Princess Theradras' Scepter",kind=13,ilvl=54,q=3,phase=1,icon="inv_hammer_10",stats={},wt="Mace",hand=4,speed=3.4,low=126,high=190,effects=true,special=true}l[17766]=49 w[17766]={p[446]}
+i[17182]={name="Sulfuras, Hand of Ragnaros",kind=13,ilvl=80,q=5,phase=2,icon="inv_hammer_unique_sulfuras",stats={str=12,sta=12,resFire=30},wt="Mace",hand=4,speed=3.7,low=223,high=372,proc=4.4,unique=true,effects=true,special=true}l[17182]=60
+i[17193]={name="Sulfuron Hammer",kind=13,ilvl=67,q=4,phase=2,icon="inv_hammer_unique_sulfuras",stats={},wt="Mace",hand=4,speed=3.7,low=188,high=283,proc=1.8,effects=true,special=true}l[17193]=60 w[17193]={p[50]}
+i[17766]={name="Princess Theradras' Scepter",kind=13,ilvl=54,q=3,phase=1,icon="inv_hammer_10",stats={},wt="Mace",hand=4,speed=3.4,low=126,high=190,proc=5,effects=true,special=true}l[17766]=49 w[17766]={p[446]}
 i[18420]={name="Bonecrusher",kind=13,ilvl=63,q=3,phase=1,icon="inv_mace_02",stats={str=26,cr=14},wt="Mace",hand=4,speed=3,low=129,high=194,mobs={[8]={ap=30,rap=30}},effects=true,stated=true}w[18420]={p[557],p[558]}
 i[18481]={name="Skullcracking Mace",kind=13,ilvl=60,q=2,phase=1,icon="inv_mace_05",stats={str=22,agi=7},wt="Mace",hand=4,speed=3.2,low=119,high=179,mobs={[8]={ap=18,rap=18}},effects=true,stated=true}l[18481]=55 w[18481]={p[572]}
 i[18531]={name="Unyielding Maul",kind=13,ilvl=62,q=3,phase=1,icon="inv_hammer_22",stats={sta=15,def=11,armorValue=240},wt="Mace",hand=4,speed=3.2,low=135,high=204}l[18531]=57 w[18531]={p[572]}
@@ -9989,7 +9990,7 @@ i[272682]={name="Premier High Warlord's Destroyer",kind=13,ilvl=68,q=4,phase=1,i
 i[272848]={name="Premier Grand Marshal's Battle Hammer",kind=13,ilvl=68,q=4,phase=1,icon="inv_hammer_03",stats={str=19,sta=36,cr=14},wt="Mace",hand=4,speed=3.8,low=196,high=295,faction=1}l[272848]=60 w[272848]={p[164]}
 i[272858]={name="Premier Grand Marshal's Demolisher",kind=13,ilvl=68,q=4,phase=1,icon="inv_hammer_23",stats={str=14,sta=26,int=21,heal=25,sp=25},wt="Mace",hand=4,speed=3.8,low=196,high=295,faction=1}l[272858]=60 w[272858]={p[164]}
 i[273817]={name="Graverobber's Shovel",kind=13,ilvl=28,q=3,phase=1,icon="inv_misc_shovel_01",stats={sta=10,ap=12,rap=12},wt="Mace",hand=4,speed=3.7,low=68,high=102,unique=true,mobs={[8]={ap=12,rap=12}},effects=true,special=true}l[273817]=23 w[273817]={p[1063]}
-i[273841]={name="Twilight Maul",kind=13,ilvl=28,q=3,phase=1,icon="inv_hammer_09",stats={heal=12,sp=12},wt="Mace",hand=4,speed=3.3,low=60,high=91,effects=true,special=true}l[273841]=23 w[273841]={p[1064]}
+i[273841]={name="Twilight Maul",kind=13,ilvl=28,q=3,phase=1,icon="inv_hammer_09",stats={heal=12,sp=12},wt="Mace",hand=4,speed=3.3,low=60,high=91,proc=2.2,effects=true,special=true}l[273841]=23 w[273841]={p[1064]}
 i[275011]={name="Thud Hammer",kind=13,ilvl=46,q=2,phase=1,icon="inv_hammer_09",stats={str=13,sta=13},wt="Mace",hand=4,speed=3.5,low=99,high=150,faction=2}w[275011]={p[1108]}
 i[276069]={name="Gravetoll Gavel",kind=13,ilvl=59,q=3,phase=1,icon="inv_mace_14",stats={sta=16,int=21,heal=127,sp=42,spi=13},wt="Mace",hand=4,speed=3.3,low=99,high=149}l[276069]=54 w[276069]={p[436]}
 i[276397]={name="Hand of the Zealous",kind=13,ilvl=60,q=3,phase=1,icon="inv_mace_14",stats={sta=22,int=16,heal=68,sp=68,cr=14},wt="Mace",hand=4,speed=3.7,low=113,high=170}l[276397]=55 w[276397]={p[1152]}
@@ -9998,12 +9999,12 @@ i[276732]={name="Alcaz Willcrusher",kind=13,ilvl=52,q=3,phase=1,stats={str=20,cr
 i[277250]={name="The Skullcracker",kind=13,ilvl=45,q=3,phase=1,stats={spi=22,ap=18,rap=18},wt="Mace",hand=4,speed=3.3,low=104,high=157}l[277250]=40
 i[278427]={name="Worldspine Maul",kind=13,ilvl=70,q=4,phase=1,stats={str=22,sta=32,heal=20,sp=20,cr=14},wt="Mace",hand=4,speed=3.5,low=187,high=282}l[278427]=60 w[278427]={p[1194]}
 i[278991]={name="Ancient Verdict",kind=13,ilvl=62,q=4,phase=1,icon="inv_hammer_10",stats={str=20,sta=30,def=7,resNature=15},wt="Mace",hand=4,speed=3.4,low=159,high=239}l[278991]=60 w[278991]={p[1202]}
-i[279480]={name="Bigger Rock on Bigger Stick",kind=13,ilvl=47,q=3,phase=1,stats={str=14},wt="Mace",hand=4,speed=3.4,low=112,high=168,effects=true,special=true}l[279480]=1 w[279480]={p[1206],p[1207]}
+i[279480]={name="Bigger Rock on Bigger Stick",kind=13,ilvl=47,q=3,phase=1,stats={str=14},wt="Mace",hand=4,speed=3.4,low=112,high=168,proc=3.5,effects=true,special=true}l[279480]=1 w[279480]={p[1206],p[1207]}
 i[279841]={name="Defender of Dalaran",kind=13,ilvl=36,q=3,phase=1,stats={str=9,sta=13,int=9},wt="Mace",hand=4,speed=3.3,low=82,high=124,faction=1}l[279841]=1 w[279841]={p[1211]}
 i[279885]={name="Ceremonial Mallet",kind=13,ilvl=42,q=3,phase=1,stats={sta=15,ap=22,rap=22},wt="Mace",hand=4,speed=3.6,low=107,high=161,faction=2,mobs={[8]={ap=33,rap=33}},effects=true,stated=true}l[279885]=1 w[279885]={p[1220]}
-i[279895]={name="Ironforge Greathammer",kind=13,ilvl=18,q=3,phase=1,icon="inv_hammer_21",stats={},wt="Mace",hand=4,speed=3.1,low=39,high=60,faction=1,effects=true,special=true}l[279895]=1 w[279895]={p[1224]}
+i[279895]={name="Ironforge Greathammer",kind=13,ilvl=18,q=3,phase=1,icon="inv_hammer_21",stats={},wt="Mace",hand=4,speed=3.1,low=39,high=60,proc=2.1,faction=1,effects=true,special=true}l[279895]=1 w[279895]={p[1224]}
 i[280018]={name="Hammer of Thundering Hooves",kind=13,ilvl=63,q=3,phase=1,icon="inv_mace_02",stats={str=24,sta=17,cr=14},wt="Mace",hand=4,speed=3.3,low=142,high=214}l[280018]=58 w[280018]={p[1232]}
-i[280206]={name="Abysswalker Greathammer",kind=13,ilvl=70,q=4,phase=1,stats={str=27,sta=25},wt="Mace",hand=4,speed=3.6,low=193,high=290,mobs={[8]={ap=36,rap=36}},effects=true,special=true}l[280206]=60 w[280206]={p[1190]}
+i[280206]={name="Abysswalker Greathammer",kind=13,ilvl=70,q=4,phase=1,stats={str=27,sta=25},wt="Mace",hand=4,speed=3.6,low=193,high=290,proc=4.2,mobs={[8]={ap=36,rap=36}},effects=true,special=true}l[280206]=60 w[280206]={p[1190]}
 i[281648]={name="Gul'gash's Greathammer",kind=13,ilvl=49,q=3,phase=1,icon="inv_hammer_16",stats={str=19,sp=21},wt="Mace",hand=4,speed=3.6,low=123,high=185}l[281648]=44 w[281648]={p[1272]}
 i[282070]={name="Gruklash's Basher",kind=13,ilvl=61,q=2,phase=1,icon="inv_hammer_21",stats={str=18,sta=13,spi=11},wt="Mace",hand=4,speed=3.6,low=136,high=205}l[282070]=56 w[282070]={p[1296]}
 i[282702]={name="Molok's Masher",kind=13,ilvl=41,q=2,phase=1,icon="inv_hammer_09",stats={sta=17},wt="Mace",hand=4,speed=3.7,low=89,high=134}l[282702]=36 w[282702]={p[1315]}
@@ -10013,17 +10014,17 @@ i[288900]={name="Earthshaker",kind=13,ilvl=30,q=4,phase=1,icon="inv_hammer_04",s
 ]==]},
 {"PRIEST MAGE WARLOCK",[==[
 i[4547]={name="Gnomish Zapper",kind=14,ilvl=40,q=2,phase=1,icon="inv_wand_02",stats={sta=4,heal=3,sp=3},ranged=5,speed=1.3,low=29,high=56}w[4547]={p[92]}
-i[5198]={name="Cookie's Stirring Rod",kind=14,ilvl=22,q=3,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.3,low=20,high=38,effects=true,special=true}l[5198]=17 w[5198]={p[109]}
+i[5198]={name="Cookie's Stirring Rod",kind=14,ilvl=22,q=3,phase=1,icon="inv_staff_02",stats={},ranged=5,speed=1.3,low=20,high=38,effects=true,stated=true,special=true}l[5198]=17 w[5198]={p[109]}
 i[5215]={name="Ember Wand",kind=14,ilvl=41,q=2,phase=1,icon="inv_wand_11",stats={},ranged=5,speed=1.5,low=35,high=66,suffix=s[10],points=5}l[5215]=36
 i[5216]={name="Umbral Wand",kind=14,ilvl=45,q=2,phase=1,icon="inv_wand_06",stats={},ranged=5,speed=1.5,low=37,high=70,suffix=s[10],points=6}l[5216]=40
-i[5243]={name="Firebelcher",kind=14,ilvl=23,q=3,phase=1,icon="inv_wand_11",stats={},ranged=5,speed=1.7,low=27,high=52,effects=true,special=true}l[5243]=18 w[5243]={p[111]}
+i[5243]={name="Firebelcher",kind=14,ilvl=23,q=3,phase=1,icon="inv_wand_11",stats={},ranged=5,speed=1.7,low=27,high=52,proc=1.9,effects=true,special=true}l[5243]=18 w[5243]={p[111]}
 i[5247]={name="Rod of Sorrow",kind=14,ilvl=40,q=2,phase=1,icon="inv_staff_07",stats={sta=4,spi=3},ranged=5,speed=1.9,low=43,high=81,faction=1}w[5247]={p[96]}
 i[5249]={name="Burning Sliver",kind=14,ilvl=40,q=2,phase=1,icon="inv_wand_11",stats={heal=6,sp=6},ranged=5,speed=1.3,low=29,high=56,faction=1}w[5249]={p[59]}
 i[5253]={name="Goblin Igniter",kind=14,ilvl=40,q=2,phase=1,icon="inv_wand_11",stats={int=4,spi=3},ranged=5,speed=2,low=46,high=85}w[5253]={p[76]}
 i[7001]={name="Gravestone Scepter",kind=14,ilvl=29,q=3,phase=1,icon="inv_wand_04",stats={shadow=6,spi=3},ranged=5,speed=1.5,low=30,high=57}w[7001]={p[155],p[156]}
 i[7708]={name="Necrotic Wand",kind=14,ilvl=35,q=3,phase=1,icon="inv_wand_04",stats={heal=9,sp=3,resShadow=4},ranged=5,speed=1.4,low=32,high=61}l[7708]=30 w[7708]={p[171]}
 i[9381]={name="Earthen Rod",kind=14,ilvl=38,q=3,phase=1,icon="inv_staff_17",stats={heal=9,sp=3,resNature=5},ranged=5,speed=1.7,low=42,high=79}l[9381]=33 w[9381]={p[181]}
-i[9483]={name="Flaming Incinerator",kind=14,ilvl=49,q=3,phase=1,icon="inv_torch_lit",stats={resFire=6},ranged=5,speed=1.8,low=59,high=111,effects=true,special=true}l[9483]=44 w[9483]={p[6]}
+i[9483]={name="Flaming Incinerator",kind=14,ilvl=49,q=3,phase=1,icon="inv_torch_lit",stats={resFire=6},ranged=5,speed=1.8,low=59,high=111,proc=0.6,unrated=true,effects=true,special=true}l[9483]=44 w[9483]={p[6]}
 i[9489]={name="Gyromatic Icemaker",kind=14,ilvl=31,q=3,phase=1,icon="inv_wand_05",stats={resFrost=5},ranged=5,speed=1.4,low=29,high=56}l[9489]=26 w[9489]={p[197]}
 i[9654]={name="Cairnstone Sliver",kind=14,ilvl=50,q=2,phase=1,icon="inv_wand_07",stats={int=5,spi=5},ranged=5,speed=1.8,low=52,high=97,faction=1}w[9654]={p[216]}
 i[10704]={name="Chillnail Splinter",kind=14,ilvl=46,q=2,phase=1,icon="inv_wand_01",stats={spi=6},ranged=5,speed=1.4,low=36,high=68,faction=2}w[10704]={p[245]}
@@ -10102,48 +10103,48 @@ i[647]={name="Destiny",kind=13,ilvl=57,q=4,phase=1,icon="inv_sword_19",stats={st
 i[1604]={name="Chromatic Sword",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_22",stats={resArcane=10,resFire=10,resFrost=10,resNature=10,resShadow=10},wt="Sword",hand=4,speed=3.6,low=118,high=178}l[1604]=42
 i[1625]={name="Exquisite Flamberge",kind=13,ilvl=41,q=2,phase=1,icon="inv_sword_46",stats={},wt="Sword",hand=4,speed=3,low=72,high=109,reduced={weaponDamageMin=53,weaponDamageMax=81,unroundedDps=22.436865},suffix=s[4],points=17}l[1625]=36
 i[1975]={name="Pysan's Old Greatsword",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_25",stats={str=5,heal=29,sp=10},wt="Sword",hand=4,speed=3.3,low=60,high=91}l[1975]=23 w[1975]={p[5]}
-i[1982]={name="Nightblade",kind=13,ilvl=44,q=4,phase=1,icon="inv_sword_02",stats={},wt="Sword",hand=4,speed=3.5,low=121,high=183,effects=true,special=true}l[1982]=39
-i[1986]={name="Gutrender",kind=13,ilvl=41,q=2,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=4,speed=2.6,low=62,high=94,effects=true,special=true}l[1986]=36
-i[2205]={name="Duskbringer",kind=13,ilvl=25,q=3,phase=1,icon="inv_sword_41",stats={},wt="Sword",hand=4,speed=3.4,low=57,high=86,effects=true,special=true}l[2205]=20 w[2205]={p[20]}
+i[1982]={name="Nightblade",kind=13,ilvl=44,q=4,phase=1,icon="inv_sword_02",stats={},wt="Sword",hand=4,speed=3.5,low=121,high=183,proc=7.5,effects=true,special=true}l[1982]=39
+i[1986]={name="Gutrender",kind=13,ilvl=41,q=2,phase=1,icon="inv_sword_15",stats={},wt="Sword",hand=4,speed=2.6,low=62,high=94,proc=1.7,unrated=true,effects=true,special=true}l[1986]=36
+i[2205]={name="Duskbringer",kind=13,ilvl=25,q=3,phase=1,icon="inv_sword_41",stats={},wt="Sword",hand=4,speed=3.4,low=57,high=86,proc=1.6,unrated=true,effects=true,special=true}l[2205]=20 w[2205]={p[20]}
 i[2801]={name="Blade of Hanna",kind=13,ilvl=64,q=4,phase=1,icon="inv_sword_10",stats={},wt="Sword",hand=4,speed=2,low=96,high=145,effects=true,special=true}l[2801]=59
 i[2877]={name="Combatant Claymore",kind=13,ilvl=33,q=3,phase=1,icon="inv_sword_23",stats={sta=10,spi=15},wt="Sword",hand=4,speed=2.9,low=64,high=97}l[2877]=28
 i[3417]={name="Onyx Claymore",kind=13,ilvl=28,q=3,phase=1,icon="inv_sword_13",stats={str=10,sta=5,spi=6},wt="Sword",hand=4,speed=2.8,low=51,high=78}l[3417]=23 w[3417]={p[22]}
-i[3822]={name="Runic Darkblade",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_02",stats={},wt="Sword",hand=4,speed=3.3,low=57,high=86,faction=2,effects=true,special=true}w[3822]={p[61]}
-i[3854]={name="Frost Tiger Blade",kind=13,ilvl=40,q=2,phase=1,icon="inv_sword_05",stats={cr=14},wt="Sword",hand=4,speed=3.4,low=78,high=118,effects=true,special=true}l[3854]=35 w[3854]={p[50]}
+i[3822]={name="Runic Darkblade",kind=13,ilvl=32,q=2,phase=1,icon="inv_sword_02",stats={},wt="Sword",hand=4,speed=3.3,low=57,high=86,proc=1.2,faction=2,effects=true,special=true}w[3822]={p[61]}
+i[3854]={name="Frost Tiger Blade",kind=13,ilvl=40,q=2,phase=1,icon="inv_sword_05",stats={cr=14},wt="Sword",hand=4,speed=3.4,low=78,high=118,proc=0.8,unrated=true,effects=true,special=true}l[3854]=35 w[3854]={p[50]}
 i[6641]={name="Haunting Blade",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_17",stats={heal=33,sp=11},wt="Sword",hand=4,speed=3.8,low=68,high=102}l[6641]=22 w[6641]={p[128]}
-i[6909]={name="Strike of the Hydra",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_42",stats={},wt="Sword",hand=4,speed=3.3,low=67,high=102,effects=true,special=true}l[6909]=26 w[6909]={p[151]}
+i[6909]={name="Strike of the Hydra",kind=13,ilvl=31,q=3,phase=1,icon="inv_sword_42",stats={},wt="Sword",hand=4,speed=3.3,low=67,high=102,proc=0.9,effects=true,special=true}l[6909]=26 w[6909]={p[151]}
 i[7689]={name="Morbid Dawn",kind=13,ilvl=35,q=3,phase=1,icon="inv_sword_12",stats={str=10,sta=15},wt="Sword",hand=4,speed=2.9,low=70,high=105}l[7689]=30 w[7689]={p[170]}
 i[7960]={name="Truesilver Champion",kind=13,ilvl=52,q=3,phase=1,icon="inv_sword_19",stats={},wt="Sword",hand=4,speed=3.4,low=122,high=184,effects=true,special=true}l[7960]=47 w[7960]={p[50]}
 i[8199]={name="Battlefield Destroyer",kind=13,ilvl=47,q=2,phase=1,icon="inv_sword_26",stats={},wt="Sword",hand=4,speed=3.1,low=90,high=136,reduced={weaponDamageMin=67,weaponDamageMax=101,unroundedDps=27.191801},suffix=s[4],points=20}l[8199]=42
-i[9372]={name="Sul'thraze the Lasher",kind=13,ilvl=55,q=4,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=4,speed=2.6,low=108,high=163,unique=true,effects=true,special=true}l[9372]=50
+i[9372]={name="Sul'thraze the Lasher",kind=13,ilvl=55,q=4,phase=1,icon="inv_sword_40",stats={},wt="Sword",hand=4,speed=2.6,low=108,high=163,proc=7.7,unique=true,effects=true,special=true}l[9372]=50
 i[9385]={name="Archaic Defender",kind=13,ilvl=36,q=3,phase=1,icon="inv_sword_41",stats={def=10,armorValue=100},wt="Sword",hand=4,speed=3.1,low=77,high=117}l[9385]=31
-i[9418]={name="Stoneslayer",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=4,speed=3.9,low=133,high=200,effects=true,special=true}l[9418]=44 w[9418]={p[187]}
+i[9418]={name="Stoneslayer",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_47",stats={},wt="Sword",hand=4,speed=3.9,low=133,high=200,proc=6.4,effects=true,special=true}l[9418]=44 w[9418]={p[187]}
 i[9490]={name="Gizmotron Megachopper",kind=13,ilvl=29,q=3,phase=1,icon="inv_sword_37",stats={str=14,agi=5},wt="Sword",hand=4,speed=3.2,low=61,high=92}l[9490]=24 w[9490]={p[197]}
 i[10573]={name="Boneslasher",kind=13,ilvl=37,q=3,phase=1,icon="inv_sword_41",stats={str=16,sta=7},wt="Sword",hand=4,speed=2.7,low=70,high=106,mobs={[8]={ap=15,rap=15}},effects=true,stated=true}l[10573]=32 w[10573]={p[239]}
-i[10628]={name="Deathblow",kind=13,ilvl=48,q=3,phase=1,icon="inv_sword_31",stats={},wt="Sword",hand=4,speed=2.8,low=94,high=141,effects=true,special=true}l[10628]=43 w[10628]={p[240]}
-i[10758]={name="X'caliboar",kind=13,ilvl=42,q=3,phase=1,icon="inv_sword_45",stats={str=20,sta=7},wt="Sword",hand=4,speed=3.3,low=98,high=148,effects=true,special=true}l[10758]=37 w[10758]={p[254]}
+i[10628]={name="Deathblow",kind=13,ilvl=48,q=3,phase=1,icon="inv_sword_31",stats={},wt="Sword",hand=4,speed=2.8,low=94,high=141,proc=5.2,effects=true,special=true}l[10628]=43 w[10628]={p[240]}
+i[10758]={name="X'caliboar",kind=13,ilvl=42,q=3,phase=1,icon="inv_sword_45",stats={str=20,sta=7},wt="Sword",hand=4,speed=3.3,low=98,high=148,proc=1.4,effects=true,special=true}l[10758]=37 w[10758]={p[254]}
 i[11786]={name="Stone of the Earth",kind=13,ilvl=56,q=3,phase=1,icon="inv_sword_47",stats={sta=28,armorValue=120},wt="Sword",hand=4,speed=3.2,low=123,high=185}l[11786]=51 w[11786]={p[303]}
-i[12463]={name="Drakefang Butcher",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_19",stats={str=15},wt="Sword",hand=4,speed=2.7,low=99,high=149,effects=true,special=true}l[12463]=48 w[12463]={p[262],p[263],p[264],p[265]}
+i[12463]={name="Drakefang Butcher",kind=13,ilvl=53,q=3,phase=1,icon="inv_sword_19",stats={str=15},wt="Sword",hand=4,speed=2.7,low=99,high=149,proc=4,effects=true,special=true}l[12463]=48 w[12463]={p[262],p[263],p[264],p[265]}
 i[12469]={name="Mutilator",kind=13,ilvl=47,q=3,phase=1,icon="inv_sword_02",stats={parry=15},wt="Sword",hand=4,speed=2.5,low=82,high=124,effects=true,special=true}l[12469]=42
 i[12592]={name="Blackblade of Shahram",kind=13,ilvl=63,q=4,phase=1,icon="inv_sword_29",stats={},wt="Sword",hand=4,speed=3.5,low=166,high=250,effects=true,special=true}l[12592]=58 w[12592]={p[364]}
 i[12764]={name="Thorium Greatsword",kind=13,ilvl=52,q=2,phase=1,icon="inv_sword_22",stats={str=22},wt="Sword",hand=4,speed=3.6,low=116,high=175}l[12764]=47 w[12764]={p[50]}
 i[12782]={name="Corruption",kind=13,ilvl=58,q=3,phase=1,icon="inv_sword_07",stats={str=30,sta=30},wt="Sword",hand=4,speed=3.3,low=131,high=197}l[12782]=53 w[12782]={p[285]}
 i[12790]={name="Arcanite Champion",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_39",stats={},wt="Sword",hand=4,speed=3.4,low=146,high=220,effects=true,special=true}l[12790]=58 w[12790]={p[50]}
-i[12992]={name="Searing Blade",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_21",stats={},wt="Sword",hand=4,speed=2.5,low=39,high=59,effects=true,special=true}l[12992]=18 w[12992]={p[113]}
+i[12992]={name="Searing Blade",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_21",stats={},wt="Sword",hand=4,speed=2.5,low=39,high=59,proc=3.3,effects=true,special=true}l[12992]=18 w[12992]={p[113]}
 i[13041]={name="Guardian Blade",kind=13,ilvl=26,q=3,phase=1,icon="inv_sword_25",stats={def=9,armorValue=40},wt="Sword",hand=4,speed=2.9,low=50,high=76}l[13041]=21
 i[13042]={name="Sword of the Magistrate",kind=13,ilvl=41,q=3,phase=1,icon="inv_sword_41",stats={str=8,sta=15,spi=10},wt="Sword",hand=4,speed=3.3,low=96,high=145}l[13042]=36
 i[13043]={name="Blade of the Titans",kind=13,ilvl=49,q=3,phase=1,icon="inv_sword_07",stats={str=10,sta=24},wt="Sword",hand=4,speed=3.3,low=112,high=169}l[13043]=44
 i[13044]={name="Demonslayer",kind=13,ilvl=57,q=3,phase=1,icon="inv_sword_03",stats={ap=52,rap=52},wt="Sword",hand=4,speed=3.1,low=121,high=182,mobs={[2]={ap=48,rap=48}},effects=true,stated=true}l[13044]=52
 i[13049]={name="Deanship Claymore",kind=13,ilvl=29,q=3,phase=1,icon="inv_sword_46",stats={spi=4,def=10},wt="Sword",hand=4,speed=2.8,low=53,high=80}l[13049]=26
-i[13051]={name="Witchfury",kind=13,ilvl=44,q=3,phase=1,icon="inv_sword_35",stats={},wt="Sword",hand=4,speed=2.8,low=87,high=131,effects=true,special=true}l[13051]=39
+i[13051]={name="Witchfury",kind=13,ilvl=44,q=3,phase=1,icon="inv_sword_35",stats={},wt="Sword",hand=4,speed=2.8,low=87,high=131,proc=2.5,effects=true,special=true}l[13051]=39
 i[13052]={name="Warmonger",kind=13,ilvl=52,q=3,phase=1,icon="inv_sword_46",stats={str=3,hr=30},wt="Sword",hand=4,speed=3,low=108,high=162}l[13052]=47
-i[13053]={name="Doombringer",kind=13,ilvl=60,q=3,phase=1,icon="inv_sword_01",stats={},wt="Sword",hand=4,speed=2.8,low=115,high=173,effects=true,special=true}l[13053]=55
+i[13053]={name="Doombringer",kind=13,ilvl=60,q=3,phase=1,icon="inv_sword_01",stats={},wt="Sword",hand=4,speed=2.8,low=115,high=173,proc=3.7,effects=true,special=true}l[13053]=55
 i[13163]={name="Relentless Scythe",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_18",stats={str=20,agi=9,sta=11,er=10,parry=15},wt="Sword",hand=4,speed=3.3,low=140,high=210}l[13163]=57 w[13163]={p[383]}
-i[13262]={name="Ashbringer",kind=13,ilvl=76,q=5,phase=2,icon="inv_sword_48",stats={},wt="Sword",hand=4,speed=3,low=179,high=269,unique=true,effects=true,special=true}l[13262]=60
-i[13348]={name="Demonshear",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=4,speed=3.8,low=163,high=246,effects=true,special=true}l[13348]=58 w[13348]={p[343]}
+i[13262]={name="Ashbringer",kind=13,ilvl=76,q=5,phase=2,icon="inv_sword_48",stats={},wt="Sword",hand=4,speed=3,low=179,high=269,proc=11.7,unrated=true,unique=true,effects=true,special=true}l[13262]=60
+i[13348]={name="Demonshear",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_14",stats={},wt="Sword",hand=4,speed=3.8,low=163,high=246,proc=4.6,effects=true,special=true}l[13348]=58 w[13348]={p[343]}
 i[13505]={name="Runeblade of Baron Rivendare",kind=13,ilvl=63,q=4,phase=1,icon="inv_sword_17",stats={},wt="Sword",hand=4,speed=3.6,low=171,high=257,effects=true,special=true}l[13505]=58 w[13505]={p[401]}
-i[13982]={name="Warblade of Caer Darrow",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_39",stats={},wt="Sword",hand=4,speed=3.3,low=142,high=214,effects=true,special=true}w[13982]={p[426]}
-i[14541]={name="Barovian Family Sword",kind=13,ilvl=61,q=3,phase=1,icon="inv_sword_03",stats={},wt="Sword",hand=4,speed=2.1,low=87,high=132,effects=true,special=true}l[14541]=56 w[14541]={p[435]}
+i[13982]={name="Warblade of Caer Darrow",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_39",stats={},wt="Sword",hand=4,speed=3.3,low=142,high=214,proc=0.5,unrated=true,effects=true,special=true}w[13982]={p[426]}
+i[14541]={name="Barovian Family Sword",kind=13,ilvl=61,q=3,phase=1,icon="inv_sword_03",stats={},wt="Sword",hand=4,speed=2.1,low=87,high=132,proc=7.8,effects=true,special=true}l[14541]=56 w[14541]={p[435]}
 i[15251]={name="Headstriker Sword",kind=13,ilvl=43,q=2,phase=1,icon="inv_sword_42",stats={},wt="Sword",hand=4,speed=2.4,low=62,high=94,reduced={weaponDamageMin=46,weaponDamageMax=70,unroundedDps=24.21866},suffix=s[4],points=18}l[15251]=38
 i[15252]={name="Tusker Sword",kind=13,ilvl=49,q=2,phase=1,icon="inv_sword_45",stats={},wt="Sword",hand=4,speed=3.7,low=112,high=169,reduced={weaponDamageMin=83,weaponDamageMax=126,unroundedDps=28.332552},suffix=s[4],points=21}l[15252]=44
 i[15253]={name="Beheading Blade",kind=13,ilvl=52,q=2,phase=1,icon="inv_sword_29",stats={},wt="Sword",hand=4,speed=3.5,low=113,high=170,reduced={weaponDamageMin=84,weaponDamageMax=126,unroundedDps=30.064423},suffix=s[4],points=22}l[15253]=47
@@ -10158,7 +10159,7 @@ i[18520]={name="Barbarous Blade",kind=13,ilvl=63,q=3,phase=1,icon="inv_sword_11"
 i[18876]={name="Grand Marshal's Claymore",kind=13,ilvl=78,q=4,phase=2,icon="inv_sword_39",stats={str=26,sta=41,cr=14},wt="Sword",hand=4,speed=3.8,low=235,high=353,faction=1}l[18876]=60 w[18876]={p[362],p[164]}
 i[18877]={name="High Warlord's Greatsword",kind=13,ilvl=78,q=4,phase=2,icon="inv_sword_48",stats={str=26,sta=41,cr=14},wt="Sword",hand=4,speed=3.8,low=235,high=353,faction=2}l[18877]=60 w[18877]={p[486],p[164]}
 i[250610]={name="Mithril Claymore",kind=13,ilvl=45,q=2,phase=1,stats={str=9,sta=15},wt="Sword",hand=4,speed=3.8,low=105,high=158}l[250610]=40 w[250610]={p[50]}
-i[260186]={name="Darkblade",kind=13,ilvl=55,q=2,phase=1,stats={},wt="Sword",hand=4,speed=3.3,low=112,high=169,faction=2,effects=true,special=true}w[260186]={p[1007]}
+i[260186]={name="Darkblade",kind=13,ilvl=55,q=2,phase=1,stats={},wt="Sword",hand=4,speed=3.3,low=112,high=169,proc=2.3,unrated=true,faction=2,effects=true,special=true}w[260186]={p[1007]}
 i[270085]={name="Master Hunter's Spellsword",kind=13,ilvl=43,q=2,phase=1,icon="inv_sword_42",stats={str=12,heal=14,sp=14},wt="Sword",hand=4,speed=2.4,low=62,high=94}w[270085]={p[505]}
 i[272179]={name="Greatsword of Great Pasts",kind=13,ilvl=43,q=2,phase=1,stats={str=14,int=9},wt="Sword",hand=4,speed=2.6,low=67,high=102}l[272179]=1 w[272179]={p[1044]}
 i[272604]={name="Premier High Warlord's Greatsword",kind=13,ilvl=68,q=4,phase=1,icon="inv_sword_48",stats={str=19,sta=36,cr=14},wt="Sword",hand=4,speed=3.8,low=196,high=295,faction=2}l[272604]=60 w[272604]={p[164]}
@@ -10176,23 +10177,23 @@ i[282003]={name="Lost Chieftain's Greatsword",kind=13,ilvl=41,q=2,phase=1,icon="
 i[282085]={name="Dragonblood Greatsword",kind=13,ilvl=62,q=3,phase=1,icon="inv_sword_28",stats={str=14,sta=26},wt="Sword",hand=4,speed=3.5,low=148,high=223,mobs={[3]={ap=42,rap=42}},effects=true,stated=true}l[282085]=57 w[282085]={p[1300]}
 i[286540]={name="The Skyblade",kind=13,ilvl=27,q=3,phase=1,icon="inv_sword_20",stats={str=10,sta=8,heal=6,sp=6},wt="Sword",hand=4,speed=3.6,low=56,high=105}l[286540]=22 w[286540]={p[1402]}
 i[286977]={name="Sword of the Fallen",kind=13,ilvl=23,q=3,phase=1,icon="inv_sword_14",stats={str=6,int=9},wt="Sword",hand=4,speed=3.5,low=55,high=83}l[286977]=18 w[286977]={p[1421],p[1422],p[1423]}
-i[287005]={name="Sword of Dismemberment",kind=13,ilvl=42,q=3,phase=1,stats={},wt="Sword",hand=4,speed=3.7,low=110,high=166,effects=true,special=true}l[287005]=37 w[287005]={p[1036]}
+i[287005]={name="Sword of Dismemberment",kind=13,ilvl=42,q=3,phase=1,stats={},wt="Sword",hand=4,speed=3.7,low=110,high=166,proc=6.7,effects=true,special=true}l[287005]=37 w[287005]={p[1036]}
 i[287648]={name="Gilded Blademaster's Greatsword",kind=13,ilvl=1,q=3,phase=1,icon="unknown_8422168",stats={},wt="Sword",hand=4,speed=3.6,low=14,high=22}l[287648]=1
 ]==]},
 {"WARRIOR PALADIN HUNTER ROGUE SHAMAN",[==[
-i[811]={name="Axe of the Deep Woods",kind=13,ilvl=57,q=4,phase=1,icon="inv_axe_07",stats={},wt="Axe",hand=1,speed=2.7,low=78,high=146,effects=true,special=true}l[811]=52
-i[871]={name="Flurry Axe",kind=13,ilvl=47,q=4,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=2,speed=1.5,low=37,high=69,effects=true,special=true}l[871]=42
+i[811]={name="Axe of the Deep Woods",kind=13,ilvl=57,q=4,phase=1,icon="inv_axe_07",stats={},wt="Axe",hand=1,speed=2.7,low=78,high=146,proc=4,effects=true,special=true}l[811]=52
+i[871]={name="Flurry Axe",kind=13,ilvl=47,q=4,phase=1,icon="inv_axe_17",stats={},wt="Axe",hand=2,speed=1.5,low=37,high=69,proc=1.5,effects=true,special=true}l[871]=42
 i[934]={name="Stalvan's Reaper",kind=13,ilvl=37,q=3,phase=1,icon="inv_axe_14",stats={},wt="Axe",hand=2,speed=2.9,low=50,high=94,effects=true,special=true}l[934]=32
 i[1292]={name="Butcher's Cleaver",kind=13,ilvl=25,q=3,phase=1,icon="inv_axe_23",stats={str=5,agi=2},wt="Axe",hand=2,speed=1.7,low=19,high=36}l[1292]=20 w[1292]={p[19]}
 i[1454]={name="Axe of the Enforcer",kind=13,ilvl=29,q=3,phase=1,icon="inv_axe_21",stats={str=5,sta=4},wt="Axe",hand=2,speed=2.6,low=33,high=62}l[1454]=24 w[1454]={p[22]}
-i[1481]={name="Grimclaw",kind=13,ilvl=27,q=3,phase=1,icon="inv_axe_13",stats={},wt="Axe",hand=2,speed=2,low=24,high=45,effects=true,special=true}l[1481]=22 w[1481]={p[22]}
+i[1481]={name="Grimclaw",kind=13,ilvl=27,q=3,phase=1,icon="inv_axe_13",stats={},wt="Axe",hand=2,speed=2,low=24,high=45,proc=1.4,effects=true,special=true}l[1481]=22 w[1481]={p[22]}
 i[1602]={name="Sickle Axe",kind=13,ilvl=39,q=3,phase=1,icon="inv_axe_06",stats={str=6,agi=5,sta=3},wt="Axe",hand=2,speed=2.6,low=48,high=90}l[1602]=34 w[1602]={p[26]}
 i[1994]={name="Ebonclaw Reaver",kind=13,ilvl=46,q=2,phase=1,icon="inv_axe_16",stats={},wt="Axe",hand=2,speed=1.8,low=34,high=64,reduced={weaponDamageMin=23,weaponDamageMax=43,unroundedDps=18.311705},suffix=s[3],points=8}l[1994]=41
 i[2807]={name="Guillotine Axe",kind=13,ilvl=23,q=3,phase=1,icon="inv_axe_24",stats={str=3,agi=3},wt="Axe",hand=1,speed=2.7,low=28,high=53}l[2807]=18 w[2807]={p[20]}
 i[2815]={name="Curve-bladed Ripper",kind=13,ilvl=45,q=3,phase=1,icon="inv_axe_23",stats={str=8,sta=5},wt="Axe",hand=1,speed=1.9,low=40,high=75}l[2815]=40
 i[2878]={name="Bearded Boneaxe",kind=13,ilvl=30,q=3,phase=1,icon="inv_axe_14",stats={str=4,agi=4},wt="Axe",hand=1,speed=1.9,low=25,high=47}l[2878]=25
 i[5196]={name="Smite's Reaver",kind=13,ilvl=21,q=3,phase=1,icon="inv_axe_22",stats={str=3,spi=3},wt="Axe",hand=2,speed=1.9,low=18,high=35}l[5196]=17 w[5196]={p[107]}
-i[5426]={name="Serpent's Kiss",kind=13,ilvl=21,q=3,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2.5,low=24,high=46,effects=true,special=true}l[5426]=16
+i[5426]={name="Serpent's Kiss",kind=13,ilvl=21,q=3,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2.5,low=24,high=46,proc=0.8,unrated=true,effects=true,special=true}l[5426]=16
 i[6692]={name="Pronged Reaver",kind=13,ilvl=35,q=3,phase=1,icon="inv_axe_18",stats={str=5,spi=5},wt="Axe",hand=2,speed=2.4,low=38,high=72,unique=true}l[6692]=30 w[6692]={p[133]}
 i[7761]={name="Steelclaw Reaver",kind=13,ilvl=38,q=3,phase=1,icon="inv_axe_06",stats={agi=3,sta=8},wt="Axe",hand=1,speed=1.8,low=32,high=61}l[7761]=33 w[7761]={p[38]}
 i[7786]={name="Headsplitter",kind=13,ilvl=30,q=3,phase=1,icon="inv_axe_14",stats={str=3,sta=5},wt="Axe",hand=2,speed=2.3,low=30,high=57}l[7786]=25 w[7786]={p[38]}
@@ -10200,18 +10201,18 @@ i[7941]={name="Heavy Mithril Axe",kind=13,ilvl=42,q=2,phase=1,icon="inv_axe_14",
 i[7942]={name="Blue Glittering Axe",kind=13,ilvl=44,q=2,phase=1,icon="inv_axe_03",stats={agi=8},wt="Axe",hand=2,speed=2.4,low=43,high=81}l[7942]=39 w[7942]={p[50]}
 i[9378]={name="Shovelphlange's Mining Axe",kind=13,ilvl=40,q=3,phase=1,icon="inv_pick_02",stats={str=7,ap=11,rap=11},wt="Axe",hand=2,speed=2.8,low=53,high=100,unique=true}l[9378]=35
 i[9465]={name="Digmaster 5000",kind=13,ilvl=45,q=3,phase=1,icon="inv_pick_01",stats={agi=4},wt="Axe",hand=2,speed=1.8,low=38,high=71,unique=true,effects=true,special=true}l[9465]=40 w[9465]={p[181]}
-i[9478]={name="Ripsaw",kind=13,ilvl=50,q=3,phase=1,icon="inv_axe_07",stats={ap=10,rap=10},wt="Axe",hand=1,speed=2.7,low=63,high=117,effects=true,special=true}l[9478]=45 w[9478]={p[196]}
+i[9478]={name="Ripsaw",kind=13,ilvl=50,q=3,phase=1,icon="inv_axe_07",stats={ap=10,rap=10},wt="Axe",hand=1,speed=2.7,low=63,high=117,proc=2.3,effects=true,special=true}l[9478]=45 w[9478]={p[196]}
 i[9485]={name="Vibroblade",kind=13,ilvl=30,q=3,phase=1,icon="inv_axe_14",stats={},wt="Axe",hand=2,speed=1.6,low=21,high=40,effects=true,special=true}l[9485]=25 w[9485]={p[197]}
 i[9684]={name="Force of the Hippogryph",kind=13,ilvl=51,q=2,phase=1,icon="inv_axe_12",stats={agi=9},wt="Axe",hand=1,speed=2.4,low=51,high=95,faction=2}w[9684]={p[224]}
-i[10623]={name="Winter's Bite",kind=13,ilvl=48,q=3,phase=1,icon="inv_axe_07",stats={resFrost=4},wt="Axe",hand=1,speed=2.1,low=47,high=88,effects=true,special=true}l[10623]=43 w[10623]={p[240]}
+i[10623]={name="Winter's Bite",kind=13,ilvl=48,q=3,phase=1,icon="inv_axe_07",stats={resFrost=4},wt="Axe",hand=1,speed=2.1,low=47,high=88,proc=2.5,effects=true,special=true}l[10623]=43 w[10623]={p[240]}
 i[10744]={name="Axe of the Ebon Drake",kind=13,ilvl=51,q=2,phase=1,icon="inv_axe_12",stats={str=9},wt="Axe",hand=1,speed=1.9,low=40,high=75}w[10744]={p[250]}
-i[10772]={name="Glutton's Cleaver",kind=13,ilvl=42,q=3,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2,low=40,high=75,effects=true,special=true}l[10772]=37 w[10772]={p[258]}
-i[10805]={name="Eater of the Dead",kind=13,ilvl=54,q=3,phase=1,icon="inv_axe_12",stats={ap=16,rap=16},wt="Axe",hand=1,speed=2.2,low=55,high=103,mobs={[8]={ap=15,rap=15}},effects=true,special=true}l[10805]=49 w[10805]={p[268]}
+i[10772]={name="Glutton's Cleaver",kind=13,ilvl=42,q=3,phase=1,icon="inv_axe_23",stats={},wt="Axe",hand=2,speed=2,low=40,high=75,proc=2.3,effects=true,special=true}l[10772]=37 w[10772]={p[258]}
+i[10805]={name="Eater of the Dead",kind=13,ilvl=54,q=3,phase=1,icon="inv_axe_12",stats={ap=16,rap=16},wt="Axe",hand=1,speed=2.2,low=55,high=103,proc=0.6,mobs={[8]={ap=15,rap=15}},effects=true,special=true}l[10805]=49 w[10805]={p[268]}
 i[10837]={name="Tooth of Eranikus",kind=13,ilvl=56,q=3,phase=1,icon="inv_axe_07",stats={str=6,hr=10},wt="Axe",hand=1,speed=2.4,low=62,high=116,effects=true,special=true}l[10837]=51 w[10837]={p[227]}
 i[11702]={name="Grizzle's Skinner",kind=13,ilvl=55,q=3,phase=1,icon="inv_axe_12",stats={str=8,agi=6,sta=6},wt="Axe",hand=1,speed=2.4,low=61,high=114,unique=true,effects=true,special=true}l[11702]=50 w[11702]={p[294]}
-i[11920]={name="Wraith Scythe",kind=13,ilvl=56,q=3,phase=1,icon="inv_axe_13",stats={},wt="Axe",hand=1,speed=2.2,low=57,high=106,effects=true,special=true}l[11920]=51 w[11920]={p[329]}
+i[11920]={name="Wraith Scythe",kind=13,ilvl=56,q=3,phase=1,icon="inv_axe_13",stats={},wt="Axe",hand=1,speed=2.2,low=57,high=106,proc=3.1,effects=true,special=true}l[11920]=51 w[11920]={p[329]}
 i[12527]={name="Ribsplitter",kind=13,ilvl=53,q=3,phase=1,icon="inv_axe_13",stats={ap=10,rap=10},wt="Axe",hand=1,speed=2.7,low=66,high=124,suffix=s[25],points=13}l[12527]=48 w[12527]={p[356]}
-i[12621]={name="Demonfork",kind=13,ilvl=59,q=3,phase=1,icon="inv_weapon_halberd_11",stats={},wt="Axe",hand=1,speed=2.8,low=76,high=142,effects=true,special=true}l[12621]=54 w[12621]={p[367]}
+i[12621]={name="Demonfork",kind=13,ilvl=59,q=3,phase=1,icon="inv_weapon_halberd_11",stats={},wt="Axe",hand=1,speed=2.8,low=76,high=142,proc=3.2,effects=true,special=true}l[12621]=54 w[12621]={p[367]}
 i[12773]={name="Ornate Thorium Handaxe",kind=13,ilvl=55,q=2,phase=1,icon="inv_axe_12",stats={str=10},wt="Axe",hand=2,speed=1.9,low=43,high=81}l[12773]=50 w[12773]={p[285]}
 i[12774]={name="Dawn's Edge",kind=13,ilvl=55,q=3,phase=1,icon="inv_axe_05",stats={cr=14},wt="Axe",hand=2,speed=2.1,low=53,high=100}l[12774]=50 w[12774]={p[50]}
 i[12798]={name="Annihilator",kind=13,ilvl=63,q=3,phase=1,icon="inv_axe_12",stats={ap=14,rap=14},wt="Axe",hand=2,speed=2.4,low=69,high=129,unique=true,effects=true,special=true}l[12798]=58 w[12798]={p[50]}
@@ -10219,8 +10220,8 @@ i[12990]={name="Razor's Edge",kind=13,ilvl=23,q=3,phase=1,icon="inv_weapon_halbe
 i[13014]={name="Axe of Rin'ji",kind=13,ilvl=53,q=3,phase=1,icon="inv_axe_21",stats={agi=5,sta=11},wt="Axe",hand=2,speed=1.9,low=46,high=87}l[13014]=48
 i[13015]={name="Serathil",kind=13,ilvl=61,q=3,phase=1,icon="inv_axe_08",stats={str=9,armorValue=100},wt="Axe",hand=2,speed=1.9,low=53,high=99}l[13015]=56
 i[13286]={name="Rivenspike",kind=13,ilvl=58,q=3,phase=1,icon="inv_pick_05",stats={},wt="Axe",hand=2,speed=2.9,low=77,high=144,effects=true,special=true}l[13286]=53 w[13286]={p[366]}
-i[13408]={name="Soul Breaker",kind=13,ilvl=57,q=3,phase=1,icon="inv_weapon_halberd_05",stats={},wt="Axe",hand=1,speed=1.6,low=42,high=78,effects=true,special=true}l[13408]=52 w[13408]={p[412]}
-i[13952]={name="Iceblade Hacker",kind=13,ilvl=62,q=3,phase=1,icon="inv_axe_03",stats={},wt="Axe",hand=1,speed=2,low=16,high=65,effects=true,special=true}l[13952]=57 w[13952]={p[400]}
+i[13408]={name="Soul Breaker",kind=13,ilvl=57,q=3,phase=1,icon="inv_weapon_halberd_05",stats={},wt="Axe",hand=1,speed=1.6,low=42,high=78,proc=3.2,effects=true,special=true}l[13408]=52 w[13408]={p[412]}
+i[13952]={name="Iceblade Hacker",kind=13,ilvl=62,q=3,phase=1,icon="inv_axe_03",stats={},wt="Axe",hand=1,speed=2,low=16,high=65,proc=4.2,unrated=true,effects=true,special=true}l[13952]=57 w[13952]={p[400]}
 i[15234]={name="Greater Scythe",kind=13,ilvl=40,q=2,phase=1,icon="inv_axe_03",stats={},wt="Axe",hand=1,speed=2.8,low=43,high=81,reduced={weaponDamageMin=29,weaponDamageMax=54,unroundedDps=14.875573},suffix=s[3],points=7}l[15234]=35
 i[15235]={name="Crescent Edge",kind=13,ilvl=48,q=2,phase=1,icon="inv_axe_16",stats={},wt="Axe",hand=2,speed=2.1,low=42,high=78,reduced={weaponDamageMin=28,weaponDamageMax=52,unroundedDps=19.146708},suffix=s[3],points=8}l[15235]=43
 i[15236]={name="Moon Cleaver",kind=13,ilvl=52,q=2,phase=1,icon="inv_axe_16",stats={},wt="Axe",hand=2,speed=2.2,low=47,high=89,reduced={weaponDamageMin=31,weaponDamageMax=59,unroundedDps=20.734083},suffix=s[3],points=9}l[15236]=47
@@ -10228,13 +10229,13 @@ i[15237]={name="Corpse Harvester",kind=13,ilvl=55,q=2,phase=1,icon="inv_axe_16",
 i[15238]={name="Warlord's Axe",kind=13,ilvl=58,q=2,phase=1,icon="inv_axe_16",stats={},wt="Axe",hand=2,speed=2.3,low=55,high=104,reduced={weaponDamageMin=37,weaponDamageMax=69,unroundedDps=23.115564},suffix=s[3],points=11}l[15238]=53 w[15238]={p[164]}
 i[15239]={name="Felstone Reaver",kind=13,ilvl=61,q=2,phase=1,icon="inv_axe_10",stats={},wt="Axe",hand=2,speed=2,low=51,high=95,reduced={weaponDamageMin=34,weaponDamageMax=63,unroundedDps=24.3329},suffix=s[3],points=11}l[15239]=56
 i[15240]={name="Demon's Claw",kind=13,ilvl=64,q=2,phase=1,icon="inv_axe_16",stats={},wt="Axe",hand=2,speed=2.3,low=61,high=115,reduced={weaponDamageMin=41,weaponDamageMax=76,unroundedDps=25.544516},suffix=s[3],points=12}l[15240]=59
-i[15853]={name="Windreaper",kind=13,ilvl=60,q=3,phase=1,icon="inv_axe_08",stats={},wt="Axe",hand=2,speed=2.3,low=63,high=118,effects=true,special=true}w[15853]={p[474]}
+i[15853]={name="Windreaper",kind=13,ilvl=60,q=3,phase=1,icon="inv_axe_08",stats={},wt="Axe",hand=2,speed=2.3,low=63,high=118,proc=3.5,effects=true,special=true}w[15853]={p[474]}
 i[15862]={name="Blitzcleaver",kind=13,ilvl=54,q=2,phase=1,icon="inv_weapon_halberd_06",stats={ap=20,rap=20},wt="Axe",hand=2,speed=2.2,low=49,high=92}w[15862]={p[479]}
-i[17002]={name="Ichor Spitter",kind=13,ilvl=61,q=2,phase=1,icon="inv_weapon_halberd_05",stats={},wt="Axe",hand=2,speed=2.4,low=61,high=114,faction=2,effects=true,special=true}w[17002]={p[500]}
+i[17002]={name="Ichor Spitter",kind=13,ilvl=61,q=2,phase=1,icon="inv_weapon_halberd_05",stats={},wt="Axe",hand=2,speed=2.4,low=61,high=114,proc=1.4,faction=2,effects=true,special=true}w[17002]={p[500]}
 i[17016]={name="Dark Iron Destroyer",kind=13,ilvl=65,q=3,phase=2,icon="inv_axe_12",stats={str=10,resFire=6},wt="Axe",hand=2,speed=2.4,low=71,high=134}l[17016]=60 w[17016]={p[50]}
-i[17068]={name="Deathbringer",kind=13,ilvl=70,q=4,phase=1,icon="inv_axe_09",stats={},wt="Axe",hand=2,speed=2.9,low=104,high=195,effects=true,special=true}l[17068]=60 w[17068]={p[504]}
+i[17068]={name="Deathbringer",kind=13,ilvl=70,q=4,phase=1,icon="inv_axe_09",stats={},wt="Axe",hand=2,speed=2.9,low=104,high=195,proc=4.5,effects=true,special=true}l[17068]=60 w[17068]={p[504]}
 i[18347]={name="Well Balanced Axe",kind=13,ilvl=61,q=3,phase=1,icon="inv_axe_11",stats={agi=11,sta=9},wt="Axe",hand=2,speed=1.9,low=53,high=99}l[18347]=56 w[18347]={p[544]}
-i[18498]={name="Hedgecutter",kind=13,ilvl=60,q=3,phase=1,icon="inv_axe_11",stats={str=5,sta=11},wt="Axe",hand=2,speed=1.9,low=52,high=98,effects=true,special=true}l[18498]=55 w[18498]={p[560],p[562]}
+i[18498]={name="Hedgecutter",kind=13,ilvl=60,q=3,phase=1,icon="inv_axe_11",stats={str=5,sta=11},wt="Axe",hand=2,speed=1.9,low=52,high=98,proc=1.4,effects=true,special=true}l[18498]=55 w[18498]={p[560],p[562]}
 i[18737]={name="Bone Slicing Hatchet",kind=13,ilvl=62,q=3,phase=1,icon="inv_axe_11",stats={agi=13,sta=5},wt="Axe",hand=2,speed=1.7,low=48,high=90,mobs={[8]={ap=9,rap=9}},effects=true,stated=true}l[18737]=57 w[18737]={p[417]}
 i[18827]={name="Grand Marshal's Handaxe",kind=13,ilvl=78,q=4,phase=2,icon="inv_axe_24",stats={sta=7,ap=28,rap=28,cr=14},wt="Axe",hand=2,speed=2.9,low=138,high=207,faction=1}l[18827]=60 w[18827]={p[362],p[164]}
 i[18828]={name="High Warlord's Cleaver",kind=13,ilvl=78,q=4,phase=2,icon="inv_axe_02",stats={sta=7,ap=28,rap=28,cr=14},wt="Axe",hand=2,speed=2.9,low=138,high=207,faction=2}l[18828]=60 w[18828]={p[486],p[164]}
@@ -10245,44 +10246,44 @@ i[270256]={name="Durgen's Crescent Axe",kind=13,ilvl=18,q=3,phase=1,icon="inv_ax
 i[272592]={name="Premier High Warlord's Cleaver",kind=13,ilvl=68,q=4,phase=1,icon="inv_axe_02",stats={sta=14,ap=21,rap=21,cr=7},wt="Axe",hand=2,speed=2.9,low=115,high=173,faction=2}l[272592]=60 w[272592]={p[164]}
 i[272839]={name="Premier Grand Marshal's Handaxe",kind=13,ilvl=68,q=4,phase=1,icon="inv_axe_24",stats={sta=14,ap=21,rap=21,cr=7},wt="Axe",hand=2,speed=2.9,low=115,high=173,faction=1}l[272839]=60 w[272839]={p[164]}
 i[273809]={name="Hamhock's Cleaver",kind=13,ilvl=30,q=3,phase=1,icon="inv_axe_01",stats={str=4,ap=8,rap=8},wt="Axe",hand=1,speed=2.2,low=29,high=54,mobs={[6]={ap=9,rap=9}},effects=true,stated=true}l[273809]=25 w[273809]={p[1062]}
-i[274265]={name="Brush Cutter",kind=13,ilvl=57,q=2,phase=1,icon="inv_axe_14",stats={sta=5},wt="Axe",hand=2,speed=2.8,low=66,high=124,effects=true,special=true}w[274265]={p[1080]}
+i[274265]={name="Brush Cutter",kind=13,ilvl=57,q=2,phase=1,icon="inv_axe_14",stats={sta=5},wt="Axe",hand=2,speed=2.8,low=66,high=124,proc=2.1,effects=true,special=true}w[274265]={p[1080]}
 i[274598]={name="Bloodslash Axe",kind=13,ilvl=39,q=3,phase=1,icon="inv_axe_13",stats={str=5,sta=5,hp5=6},wt="Axe",hand=2,speed=2.5,low=46,high=87}l[274598]=34 w[274598]={p[1084]}
 i[274658]={name="Dune Hacker",kind=13,ilvl=47,q=3,phase=1,icon="inv_axe_13",stats={sta=10,heal=54,sp=54,resNature=10},wt="Axe",hand=1,speed=2.3,low=34,high=63}l[274658]=42 w[274658]={p[354]}
 i[277243]={name="Silverbane Slicer",kind=13,ilvl=45,q=3,phase=1,stats={str=9,spi=4},wt="Axe",hand=2,speed=2.5,low=53,high=99}l[277243]=40
 i[278227]={name="Dreadmire Hatchet",kind=13,ilvl=70,q=4,phase=1,icon="inv_axe_1h_raidhyjalc60_d_01",stats={str=12,sta=7},wt="Axe",hand=2,speed=2.7,low=97,high=181,mobs={[4]={ap=42,rap=42}},effects=true,stated=true}l[278227]=60 w[278227]={p[1189]}
-i[278665]={name="Riftbite",kind=13,ilvl=70,q=4,phase=1,stats={},wt="Axe",hand=2,speed=1.8,low=65,high=121,effects=true,special=true}l[278665]=60
+i[278665]={name="Riftbite",kind=13,ilvl=70,q=4,phase=1,stats={},wt="Axe",hand=2,speed=1.8,low=65,high=121,proc=4.9,effects=true,special=true}l[278665]=60
 i[279887]={name="I'lalai Flayer",kind=13,ilvl=42,q=3,phase=1,icon="inv_axe_06",stats={str=4,agi=3,sta=8},wt="Axe",hand=2,speed=2.6,low=52,high=97,faction=2}l[279887]=1 w[279887]={p[1220]}
 i[279908]={name="Crystal-Infused Cleaver",kind=13,ilvl=62,q=3,phase=1,icon="inv_axe_21",stats={str=6,spi=9,cr=7},wt="Axe",hand=2,speed=2.5,low=71,high=133,faction=1}l[279908]=1 w[279908]={p[1229]}
 i[280029]={name="Cinderedge Crescent",kind=13,ilvl=63,q=3,phase=1,stats={sta=10,ap=14,rap=14,cr=7},wt="Axe",hand=2,speed=2.4,low=69,high=129}l[280029]=58 w[280029]={p[1238],p[1237]}
-i[280207]={name="Amalgamation Splitter",kind=13,ilvl=70,q=4,phase=1,icon="spell_fire_enchantweapon",stats={agi=14,sta=9},wt="Axe",hand=2,speed=2,low=72,high=134,effects=true,special=true}l[280207]=60 w[280207]={p[1194]}
+i[280207]={name="Amalgamation Splitter",kind=13,ilvl=70,q=4,phase=1,icon="spell_fire_enchantweapon",stats={agi=14,sta=9},wt="Axe",hand=2,speed=2,low=72,high=134,proc=2.6,effects=true,special=true}l[280207]=60 w[280207]={p[1194]}
 i[282639]={name="Emogg's \"Crusher\"",kind=13,ilvl=21,q=3,phase=1,icon="inv_weapon_halberd_08",stats={str=4,sta=2},wt="Axe",hand=2,speed=2.6,low=25,high=48}l[282639]=16 w[282639]={p[1314]}
-i[282700]={name="Shadow Scalper",kind=13,ilvl=42,q=2,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=2,speed=2.6,low=43,high=82,effects=true,special=true}l[282700]=37
+i[282700]={name="Shadow Scalper",kind=13,ilvl=42,q=2,phase=1,icon="inv_axe_01",stats={},wt="Axe",hand=2,speed=2.6,low=43,high=82,proc=0.6,unrated=true,effects=true,special=true}l[282700]=37
 i[287006]={name="Resurged Axe",kind=13,ilvl=40,q=3,phase=1,stats={int=7,sp=4},wt="Axe",hand=2,speed=2.6,low=49,high=93,mobs={[6]={sp=7}},effects=true,stated=true}l[287006]=35 w[287006]={p[1036]}
 i[287045]={name="Ancient Mattock",kind=13,ilvl=61,q=3,phase=1,stats={sta=8,spi=8},wt="Axe",hand=2,speed=2.6,low=73,high=136,effects=true,special=true}l[287045]=56 w[287045]={p[1437]}
 ]==]},
 {"WARRIOR PALADIN HUNTER DRUID",[==[
-i[1726]={name="Poison-tipped Bone Spear",kind=13,ilvl=36,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=2.3,low=57,high=87,effects=true,special=true}l[1726]=31
+i[1726]={name="Poison-tipped Bone Spear",kind=13,ilvl=36,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=2.3,low=57,high=87,proc=2.1,effects=true,special=true}l[1726]=31
 i[5200]={name="Impaling Harpoon",kind=13,ilvl=22,q=3,phase=1,icon="inv_spear_07",stats={agi=9,int=5},wt="Polearm",hand=4,speed=2.4,low=36,high=55}l[5200]=17 w[5200]={p[110]}
 i[7758]={name="Ruthless Shiv",kind=13,ilvl=39,q=3,phase=1,icon="inv_spear_08",stats={sta=8,ap=38,rap=38},wt="Polearm",hand=4,speed=2.7,low=75,high=113}l[7758]=34 w[7758]={p[38]}
-i[7959]={name="Blight",kind=13,ilvl=50,q=3,phase=1,icon="inv_spear_07",stats={},wt="Polearm",hand=4,speed=3.7,low=128,high=193,effects=true,special=true}l[7959]=45 w[7959]={p[50]}
+i[7959]={name="Blight",kind=13,ilvl=50,q=3,phase=1,icon="inv_spear_07",stats={},wt="Polearm",hand=4,speed=3.7,low=128,high=193,proc=7.7,effects=true,special=true}l[7959]=45 w[7959]={p[50]}
 i[9416]={name="Grimlok's Charge",kind=13,ilvl=47,q=3,phase=1,icon="inv_spear_08",stats={str=10,agi=15,sta=15},wt="Polearm",hand=4,speed=2.7,low=88,high=133}l[9416]=42 w[9416]={p[178]}
-i[9475]={name="Diabolic Skiver",kind=13,ilvl=49,q=3,phase=1,icon="inv_spear_01",stats={},wt="Polearm",hand=4,speed=2.9,low=99,high=149,effects=true,special=true}l[9475]=44 w[9475]={p[195]}
+i[9475]={name="Diabolic Skiver",kind=13,ilvl=49,q=3,phase=1,icon="inv_spear_01",stats={},wt="Polearm",hand=4,speed=2.9,low=99,high=149,proc=5.4,effects=true,special=true}l[9475]=44 w[9475]={p[195]}
 i[9480]={name="Eyegouger",kind=13,ilvl=48,q=3,phase=1,icon="inv_spear_05",stats={str=10,agi=23},wt="Polearm",hand=4,speed=3,low=100,high=151}l[9480]=43 w[9480]={p[6]}
 i[10799]={name="Headspike",kind=13,ilvl=51,q=3,phase=1,icon="inv_spear_06",stats={str=15,sta=18,def=7},wt="Polearm",hand=4,speed=3,low=106,high=159}l[10799]=46 w[10799]={p[266]}
-i[11809]={name="Flame Wrath",kind=13,ilvl=56,q=3,phase=1,icon="inv_spear_01",stats={str=10,sta=17},wt="Polearm",hand=4,speed=3.3,low=127,high=191,effects=true,special=true}l[11809]=51 w[11809]={p[305]}
+i[11809]={name="Flame Wrath",kind=13,ilvl=56,q=3,phase=1,icon="inv_spear_01",stats={str=10,sta=17},wt="Polearm",hand=4,speed=3.3,low=127,high=191,proc=4.9,effects=true,special=true}l[11809]=51 w[11809]={p[305]}
 i[11864]={name="White Bone Spear",kind=13,ilvl=52,q=2,phase=1,icon="inv_spear_05",stats={sta=21,int=3},wt="Polearm",hand=4,speed=2.7,low=87,high=131,faction=2}w[11864]={p[312]}
-i[12243]={name="Smoldering Claw",kind=13,ilvl=54,q=3,phase=1,icon="inv_weapon_halberd_04",stats={resFire=10},wt="Polearm",hand=4,speed=2.9,low=108,high=162,effects=true,special=true}l[12243]=49 w[12243]={p[262],p[263],p[264],p[265]}
-i[12583]={name="Blackhand Doomsaw",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_halberd_04",stats={},wt="Polearm",hand=4,speed=3.5,low=151,high=227,effects=true,special=true}l[12583]=58 w[12583]={p[361]}
+i[12243]={name="Smoldering Claw",kind=13,ilvl=54,q=3,phase=1,icon="inv_weapon_halberd_04",stats={resFire=10},wt="Polearm",hand=4,speed=2.9,low=108,high=162,proc=5.7,effects=true,special=true}l[12243]=49 w[12243]={p[262],p[263],p[264],p[265]}
+i[12583]={name="Blackhand Doomsaw",kind=13,ilvl=63,q=3,phase=1,icon="inv_weapon_halberd_04",stats={},wt="Polearm",hand=4,speed=3.5,low=151,high=227,proc=7.5,effects=true,special=true}l[12583]=58 w[12583]={p[361]}
 i[12802]={name="Darkspear",kind=13,ilvl=60,q=3,phase=1,icon="inv_spear_08",stats={},wt="Polearm",hand=4,speed=3.2,low=131,high=197,effects=true,special=true}l[12802]=55 w[12802]={p[50]}
 i[12989]={name="Gargoyle's Bite",kind=13,ilvl=22,q=3,phase=1,icon="inv_spear_05",stats={str=10,armorValue=60},wt="Polearm",hand=4,speed=2.9,low=44,high=66}l[12989]=20 w[12989]={p[380]}
-i[13054]={name="Grim Reaper",kind=13,ilvl=40,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=3.1,low=88,high=133,effects=true,special=true}l[13054]=35 w[13054]={p[14]}
+i[13054]={name="Grim Reaper",kind=13,ilvl=40,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=3.1,low=88,high=133,proc=2.2,effects=true,special=true}l[13054]=35 w[13054]={p[14]}
 i[13055]={name="Bonechewer",kind=13,ilvl=48,q=3,phase=1,icon="inv_spear_06",stats={str=23,sta=10},wt="Polearm",hand=4,speed=2.8,low=94,high=141}l[13055]=43
 i[13056]={name="Frenzied Striker",kind=13,ilvl=56,q=3,phase=1,icon="inv_spear_07",stats={hr=20,parry=15},wt="Polearm",hand=4,speed=2.8,low=108,high=162,skills={[7]=1},effects=true,stated=true}l[13056]=51
-i[13057]={name="Bloodpike",kind=13,ilvl=28,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=3.2,low=59,high=89,effects=true,special=true}l[13057]=23 w[13057]={p[14]}
+i[13057]={name="Bloodpike",kind=13,ilvl=28,q=3,phase=1,icon="inv_spear_02",stats={},wt="Polearm",hand=4,speed=3.2,low=59,high=89,proc=1.5,effects=true,special=true}l[13057]=23 w[13057]={p[14]}
 i[13058]={name="Khoo's Point",kind=13,ilvl=44,q=3,phase=1,icon="inv_spear_02",stats={sta=20,spi=10},wt="Polearm",hand=4,speed=2.5,low=77,high=117}l[13058]=39
 i[13059]={name="Stoneraven",kind=13,ilvl=52,q=3,phase=1,icon="inv_spear_07",stats={str=13,agi=13,sta=15,spi=9},wt="Polearm",hand=4,speed=3.3,low=118,high=178}l[13059]=47
-i[13060]={name="The Needler",kind=13,ilvl=60,q=3,phase=1,icon="inv_spear_08",stats={},wt="Polearm",hand=4,speed=2.2,low=90,high=136,effects=true,special=true}l[13060]=55
-i[17223]={name="Thunderstrike",kind=13,ilvl=63,q=4,phase=1,icon="inv_spear_08",stats={},wt="Polearm",hand=4,speed=3.1,low=147,high=221,effects=true,special=true}l[17223]=58
+i[13060]={name="The Needler",kind=13,ilvl=60,q=3,phase=1,icon="inv_spear_08",stats={},wt="Polearm",hand=4,speed=2.2,low=90,high=136,proc=3.2,effects=true,special=true}l[13060]=55
+i[17223]={name="Thunderstrike",kind=13,ilvl=63,q=4,phase=1,icon="inv_spear_08",stats={},wt="Polearm",hand=4,speed=3.1,low=147,high=221,proc=5,effects=true,special=true}l[17223]=58
 i[18502]={name="Monstrous Glaive",kind=13,ilvl=62,q=3,phase=1,icon="inv_weapon_halberd_09",stats={sta=23,ap=24,rap=24,parry=15},wt="Polearm",hand=4,speed=2.9,low=123,high=185,mobs={[6]={ap=36,rap=36}},effects=true,stated=true}l[18502]=57 w[18502]={p[575]}
 i[18725]={name="Peacemaker",kind=13,ilvl=59,q=3,phase=1,icon="inv_spear_07",stats={ap=56,rap=56,cr=14},wt="Polearm",hand=4,speed=3.4,low=137,high=206}l[18725]=54 w[18725]={p[404]}
 i[18869]={name="Grand Marshal's Glaive",kind=13,ilvl=78,q=4,phase=2,icon="inv_spear_08",stats={str=26,sta=41,cr=14},wt="Polearm",hand=4,speed=3.8,low=235,high=353,faction=1}l[18869]=60 w[18869]={p[362],p[164]}
@@ -10297,12 +10298,12 @@ i[271800]={name="Scavenged Magram Armament",kind=13,ilvl=42,q=3,phase=1,stats={a
 i[272602]={name="Premier High Warlord's Pig Sticker",kind=13,ilvl=68,q=4,phase=1,icon="inv_spear_01",stats={str=19,sta=36,cr=14},wt="Polearm",hand=4,speed=3.8,low=196,high=295,faction=2}l[272602]=60 w[272602]={p[164]}
 i[272849]={name="Premier Grand Marshal's Glaive",kind=13,ilvl=68,q=4,phase=1,icon="inv_spear_08",stats={str=19,sta=36,cr=14},wt="Polearm",hand=4,speed=3.8,low=196,high=295,faction=1}l[272849]=60 w[272849]={p[164]}
 i[273037]={name="Felbough Arm",kind=13,ilvl=34,q=3,phase=1,stats={agi=10,hr=10,resNature=9},wt="Polearm",hand=4,speed=3,low=69,high=104}l[273037]=29 w[273037]={p[1054]}
-i[273819]={name="Boneslicer",kind=13,ilvl=28,q=3,phase=1,icon="inv_spear_05",stats={},wt="Polearm",hand=4,speed=2,low=36,high=55,effects=true,special=true}l[273819]=23 w[273819]={p[1063]}
+i[273819]={name="Boneslicer",kind=13,ilvl=28,q=3,phase=1,icon="inv_spear_05",stats={},wt="Polearm",hand=4,speed=2,low=36,high=55,proc=3.6,effects=true,special=true}l[273819]=23 w[273819]={p[1063]}
 i[274419]={name="Bear Poking Stick",kind=13,ilvl=58,q=3,phase=1,stats={agi=24,sta=9,ap=27,rap=27},wt="Polearm",hand=4,speed=3.2,low=127,high=191}l[274419]=53 w[274419]={p[1022]}
 i[274601]={name="Harpoon of Command",kind=13,ilvl=40,q=3,phase=1,stats={sta=15,hr=5,dodge=12},wt="Polearm",hand=4,speed=3.4,low=97,high=146}l[274601]=35 w[274601]={p[1085]}
 i[274940]={name="Unbalanced Fighting Stick",kind=13,ilvl=40,q=2,phase=1,icon="inv_spear_05",stats={str=13,sta=8},wt="Polearm",hand=4,speed=3,low=69,high=104,faction=1}w[274940]={p[1097]}
 i[274944]={name="Bloodsnout Striker",kind=13,ilvl=40,q=2,phase=1,icon="inv_spear_05",stats={sta=11,ap=18,rap=18},wt="Polearm",hand=4,speed=3.2,low=74,high=111,faction=2}w[274944]={p[1098]}
-i[274963]={name="Rot-Covered Harpoon",kind=13,ilvl=42,q=2,phase=1,icon="inv_spear_06",stats={},wt="Polearm",hand=4,speed=2.5,low=62,high=94,effects=true,special=true}w[274963]={p[1103]}
+i[274963]={name="Rot-Covered Harpoon",kind=13,ilvl=42,q=2,phase=1,icon="inv_spear_06",stats={},wt="Polearm",hand=4,speed=2.5,low=62,high=94,proc=4.1,effects=true,special=true}w[274963]={p[1103]}
 i[275645]={name="Reforged Spear",kind=13,ilvl=59,q=2,phase=1,icon="inv_spear_03",stats={str=14,sta=13},wt="Polearm",hand=4,speed=3.4,low=124,high=187,effects=true,special=true}w[275645]={p[1124]}
 i[275742]={name="Demonbane Blade",kind=13,ilvl=59,q=2,phase=1,icon="inv_sword_07",stats={ap=38,rap=38},wt="Polearm",hand=4,speed=3.4,low=124,high=187,faction=2,mobs={[2]={ap=45,rap=45}},effects=true,stated=true}w[275742]={p[1133]}
 i[276203]={name="Primitive Fishing Pole",kind=13,ilvl=45,q=3,phase=1,stats={str=7,agi=10,sta=20},wt="Polearm",hand=4,speed=3.3,low=104,high=157,unique=true}l[276203]=40 w[276203]={p[1142],p[1143]}
@@ -10313,15 +10314,15 @@ i[278678]={name="Drazhuul, Harvester of Empires",kind=13,ilvl=70,q=4,phase=1,sta
 i[279910]={name="Beastslayer's Trident",kind=13,ilvl=62,q=3,phase=1,stats={agi=26,hr=16},wt="Polearm",hand=4,speed=3.3,low=140,high=210,faction=1,mobs={[1]={ap=33,rap=33}},effects=true,stated=true}l[279910]=1 w[279910]={p[1229]}
 i[280059]={name="Tuskblade Halberd",kind=13,ilvl=60,q=3,phase=1,stats={agi=14,sta=18,er=20},wt="Polearm",hand=4,speed=3.6,low=148,high=222}l[280059]=55 w[280059]={p[1241]}
 i[281588]={name="Nature's Cull",kind=13,ilvl=60,q=3,phase=1,stats={sta=26,ap=23,rap=23,armorValue=115},wt="Polearm",hand=4,speed=3.3,low=135,high=204,faction=2}l[281588]=1 w[281588]={p[1268]}
-i[285332]={name="Puncturing Spear",kind=13,ilvl=24,q=3,phase=1,icon="inv_spear_07",stats={},wt="Polearm",hand=4,speed=3.1,low=50,high=76,effects=true,special=true}l[285332]=19 w[285332]={p[1393]}
+i[285332]={name="Puncturing Spear",kind=13,ilvl=24,q=3,phase=1,icon="inv_spear_07",stats={},wt="Polearm",hand=4,speed=3.1,low=50,high=76,proc=3.7,effects=true,special=true}l[285332]=19 w[285332]={p[1393]}
 i[286645]={name="Reforged Atal'ai Spear",kind=13,ilvl=50,q=3,phase=1,icon="inv_spear_08",stats={str=19,sta=14,cr=14},wt="Polearm",hand=4,speed=3.8,low=132,high=198}l[286645]=45
 ]==]},
 {"WARRIOR HUNTER ROGUE SHAMAN DRUID",[==[
-i[2942]={name="Iron Knuckles",kind=13,ilvl=28,q=3,phase=1,icon="inv_gauntlets_04",stats={},wt="Fist",hand=2,speed=1.7,low=21,high=39,effects=true,special=true}l[2942]=23 w[2942]={p[54]}
+i[2942]={name="Iron Knuckles",kind=13,ilvl=28,q=3,phase=1,icon="inv_gauntlets_04",stats={},wt="Fist",hand=2,speed=1.7,low=21,high=39,proc=0.8,effects=true,special=true}l[2942]=23 w[2942]={p[54]}
 i[7683]={name="Bloody Brass Knuckles",kind=13,ilvl=34,q=3,phase=1,icon="inv_gauntlets_11",stats={ap=12,rap=12},wt="Fist",hand=2,speed=1.6,low=24,high=46,mobs={[6]={ap=15,rap=15}},effects=true,stated=true}l[7683]=29 w[7683]={p[167]}
-i[11603]={name="Vilerend Slicer",kind=13,ilvl=51,q=3,phase=1,icon="ability_whirlwind",stats={},wt="Fist",hand=1,speed=1.4,low=33,high=62,effects=true,special=true}l[11603]=46
-i[11744]={name="Bloodfist",kind=13,ilvl=56,q=3,phase=1,icon="inv_gauntlets_11",stats={sta=6,ap=12,rap=12},wt="Fist",hand=2,speed=1.5,low=38,high=72,effects=true,special=true}l[11744]=51 w[11744]={p[297]}
-i[12795]={name="Blood Talon",kind=13,ilvl=60,q=3,phase=1,icon="inv_weapon_shortblade_27",stats={},wt="Fist",hand=1,speed=1.3,low=35,high=67,effects=true,special=true}l[12795]=55 w[12795]={p[285]}
+i[11603]={name="Vilerend Slicer",kind=13,ilvl=51,q=3,phase=1,icon="ability_whirlwind",stats={},wt="Fist",hand=1,speed=1.4,low=33,high=62,proc=3.8,unrated=true,effects=true,special=true}l[11603]=46
+i[11744]={name="Bloodfist",kind=13,ilvl=56,q=3,phase=1,icon="inv_gauntlets_11",stats={sta=6,ap=12,rap=12},wt="Fist",hand=2,speed=1.5,low=38,high=72,proc=1.9,effects=true,special=true}l[11744]=51 w[11744]={p[297]}
+i[12795]={name="Blood Talon",kind=13,ilvl=60,q=3,phase=1,icon="inv_weapon_shortblade_27",stats={},wt="Fist",hand=1,speed=1.3,low=35,high=67,proc=1.7,effects=true,special=true}l[12795]=55 w[12795]={p[285]}
 i[13198]={name="Hurd Smasher",kind=13,ilvl=60,q=3,phase=1,icon="inv_gauntlets_11",stats={},wt="Fist",hand=2,speed=1.8,low=49,high=93,effects=true,special=true}l[13198]=55 w[13198]={p[390]}
 i[18203]={name="Eskhandar's Right Claw",kind=13,ilvl=70,q=4,phase=1,icon="inv_misc_monsterclaw_04",stats={},wt="Fist",hand=1,speed=1.5,low=54,high=101,set=261,effects=true,special=true}l[18203]=60 w[18203]={p[536]}
 i[18462]={name="Jagged Bone Fist",kind=13,ilvl=60,q=2,phase=1,icon="inv_gauntlets_13",stats={str=8,sta=7},wt="Fist",hand=2,speed=1.8,low=45,high=84}l[18462]=55 w[18462]={p[560],p[561],p[562]}
@@ -10351,7 +10352,6 @@ i[284230]={name="Rage Paw",kind=13,ilvl=53,q=2,phase=1,icon="inv_gauntlets_07",s
 ]==]},
 {"WARRIOR ROGUE",[==[
 i[13173]={name="Flightblade Throwing Axe",kind=14,ilvl=60,q=3,phase=1,icon="inv_throwingaxe_06",stats={str=9,spi=6},ranged=4,speed=2.2,low=54,high=102}l[13173]=55 w[13173]={p[360]}
-i[20086]={name="Dusksteel Throwing Knife",kind=14,ilvl=52,q=2,phase=1,icon="inv_throwingknife_03",stats={agi=7},ranged=4,speed=1.8,low=35,high=65}w[20086]={p[710]}
 i[21135]={name="Assassin's Throwing Axe",kind=14,ilvl=63,q=3,phase=1,icon="inv_throwingaxe_06",stats={agi=11},ranged=4,speed=3,low=78,high=146}l[21135]=58
 i[228165]={name="Dragonslayer's Javelin",kind=14,ilvl=70,q=4,phase=1,icon="inv_spear_07",stats={sta=4,ap=12,rap=12,cr=7},ranged=4,speed=2.6,low=84,high=157,mobs={[3]={ap=27,rap=27}},effects=true,stated=true}l[228165]=60 w[228165]={p[504]}
 i[270106]={name="Vicious Throwing Stars",kind=14,ilvl=50,q=2,phase=1,icon="inv_throwingknife_03",stats={str=5,agi=5},ranged=4,speed=1.8,low=33,high=63,faction=2}w[270106]={p[605]}
@@ -14586,206 +14586,206 @@ random={
 [13783]={name="of Nature's Wrath",stats={nature=10714},extra={}},
 [13784]={name="of the Knight",stats={str=2669,sta=4723,heal=2421,sp=2421},extra={}},
 },
--- Sets: their name, then the numbers of pieces that give something.
+-- Sets: their name, the numbers of pieces that give something, the statistics given there, where an effect comes.
 sets={
-[1]={"The Gladiator",{2,3,4,5}},
-[41]={"Dal'Rend's Arms",{2}},
-[65]={"Spider's Kiss",{2}},
-[81]={"The Postmaster",{2,3,4,5}},
-[121]={"Cadaverous Garb",{3,4,5}},
-[122]={"Necropile Raiment",{2,3,4,5}},
-[123]={"Bloodmail Regalia",{2,3,4,5}},
-[124]={"Deathbone Guardian",{2,3,4,5}},
-[141]={"Volcanic Armor",{3}},
-[142]={"Stormshroud Armor",{2,3,4}},
-[143]={"Devilsaur Armor",{2}},
-[144]={"Ironfeather Armor",{2}},
-[161]={"Defias Leather",{2,3,4,5}},
-[162]={"Embrace of the Viper",{2,3,4,5}},
-[163]={"Chain of the Scarlet Crusade",{2,3,4,5,6}},
-[181]={"Magister's Regalia",{2,3,4,5,6}},
-[182]={"Vestments of the Devout",{2,3,4,5,6}},
-[183]={"Dreadmist Raiment",{2,3,4,5,6}},
-[184]={"Shadowcraft Armor",{2,3,4,5,6}},
-[185]={"Wildheart Raiment",{2,3,4,5,6}},
-[186]={"Beaststalker Armor",{2,3,4,5,6}},
-[187]={"The Elements",{2,3,4,5,6}},
-[188]={"Lightforge Armor",{2,3,4,5,6}},
-[189]={"Battlegear of Valor",{2,3,4,5,6}},
-[221]={"Garb of Thero-shan",{6}},
-[241]={"Scale of the Gods",{2}},
-[261]={"Spirit of Eskhandar",{2,3,4}},
-[281]={"Champion's Battlegear",{2,4,6}},
-[282]={"Lieutenant Commander's Battlegear",{2,4,6}},
-[301]={"Champion's Earthshaker",{2,4,6}},
-[321]={"Imperial Plate",{2,3,4,5,6}},
-[343]={"Lieutenant Commander's Regalia",{2,4,6}},
-[344]={"Lieutenant Commander's Raiment",{2,4,6}},
-[345]={"Champion's Threads",{2,4,6}},
-[346]={"Lieutenant Commander's Threads",{2,4,6}},
-[348]={"Lieutenant Commander's Vestments",{2,4,6}},
-[361]={"Champion's Pursuit",{2,4,6}},
-[362]={"Lieutenant Commander's Pursuit",{2,4,6}},
-[381]={"Lieutenant Commander's Sanctuary",{2,4,6}},
-[382]={"Champion's Sanctuary",{2,4,6}},
-[383]={"Warlord's Battlegear",{2,3,6}},
-[384]={"Field Marshal's Battlegear",{2,3,6}},
-[386]={"Warlord's Earthshaker",{2,3,6}},
-[387]={"Warlord's Regalia",{2,3,6}},
-[388]={"Field Marshal's Regalia",{2,3,6}},
-[389]={"Field Marshal's Raiment",{2,3,6}},
-[390]={"Warlord's Raiment",{2,3,6}},
-[391]={"Warlord's Threads",{2,3,6}},
-[392]={"Field Marshal's Threads",{2,3,6}},
-[393]={"Warlord's Vestments",{2,3,6}},
-[394]={"Field Marshal's Vestments",{2,3,6}},
-[395]={"Field Marshal's Pursuit",{2,3,6}},
-[396]={"Warlord's Pursuit",{2,3,6}},
-[397]={"Field Marshal's Sanctuary",{2,3,6}},
-[398]={"Warlord's Sanctuary",{2,3,6}},
-[401]={"Lieutenant Commander's Aegis",{2,4,6}},
-[402]={"Field Marshal's Aegis",{2,3,6}},
-[421]={"Bloodvine Garb",{3}},
-[441]={"Primal Batskin",{3}},
-[442]={"Blood Tiger Harness",{2}},
-[443]={"Bloodsoul Embrace",{3}},
-[444]={"The Darksoul",{3}},
-[467]={"The Highlander's Resolution",{2,3}},
-[468]={"The Highlander's Resolve",{2,3}},
-[469]={"The Highlander's Determination",{2,3}},
-[470]={"The Highlander's Fortitude",{2,3}},
-[471]={"The Highlander's Purpose",{2,3}},
-[472]={"The Highlander's Will",{2,3}},
-[473]={"The Highlander's Intent",{2,3}},
-[474]={"Vindicator's Battlegear",{2,3,5}},
-[475]={"Freethinker's Armor",{2,3,5}},
-[476]={"Augur's Regalia",{2,3,5}},
-[477]={"Predator's Armor",{2,3,5}},
-[478]={"Madcap's Outfit",{2,3,5}},
-[479]={"Haruspex's Garb",{2,3,5}},
-[480]={"Confessor's Raiment",{2,3,5}},
-[481]={"Demoniac's Threads",{2,3,5}},
-[482]={"Illusionist's Attire",{2,3,5}},
-[483]={"The Defiler's Determination",{2,3}},
-[484]={"The Defiler's Fortitude",{2,3}},
-[485]={"The Defiler's Intent",{2,3}},
-[486]={"The Defiler's Purpose",{2,3}},
-[487]={"The Defiler's Resolution",{2,3}},
-[488]={"The Defiler's Will",{2,3}},
-[489]={"Black Dragon Mail",{2,3}},
-[490]={"Green Dragon Mail",{2,3}},
-[491]={"Blue Dragon Mail",{2,3}},
-[492]={"Twilight Trappings",{3}},
-[493]={"Genesis Raiment",{3,5}},
-[494]={"Symbols of Unending Life",{3}},
-[495]={"Battlegear of Unyielding Strength",{3}},
-[496]={"Conqueror's Battlegear",{3,5}},
-[497]={"Deathdealer's Embrace",{3,5}},
-[498]={"Emblems of Veiled Shadows",{3}},
-[499]={"Doomcaller's Attire",{3,5}},
-[500]={"Implements of Unspoken Names",{3}},
-[501]={"Stormcaller's Garb",{3,5}},
-[502]={"Gift of the Gathering Storm",{3}},
-[503]={"Enigma Vestments",{3,5}},
-[504]={"Trappings of Vaulted Secrets",{3}},
-[505]={"Avenger's Battlegear",{3,5}},
-[506]={"Battlegear of Eternal Justice",{3}},
-[507]={"Garments of the Oracle",{3,5}},
-[508]={"Finery of Infinite Wisdom",{3}},
-[509]={"Striker's Garb",{3,5}},
-[510]={"Trappings of the Unseen Path",{3}},
-[520]={"Ironweave Battlesuit",{2,3,4,5,6}},
-[521]={"Dreamwalker Raiment",{2,4,6,8}},
-[522]={"Champion's Vestments",{2,4,6}},
-[523]={"Dreadnaught's Battlegear",{2,4,6,8}},
-[524]={"Bonescythe Armor",{2,4,6,8}},
-[525]={"Vestments of Faith",{2,4,6,8}},
-[526]={"Frostfire Regalia",{2,4,6,8}},
-[527]={"The Earthshatterer",{2,4,6,8}},
-[528]={"Redemption Armor",{2,4,6,8}},
-[529]={"Plagueheart Raiment",{2,4,6,8}},
-[530]={"Cryptstalker Armor",{2,4,6,8}},
-[533]={"Battlegear of Undead Slaying",{3}},
-[534]={"Undead Slayer's Armor",{3}},
-[535]={"Garb of the Undead Slayer",{3}},
-[536]={"Regalia of Undead Cleansing",{3}},
-[537]={"Champion's Battlearmor",{2,4,6}},
-[538]={"Champion's Stormcaller",{2,4,6}},
-[539]={"Champion's Refuge",{2,4,6}},
-[541]={"Champion's Dreadgear",{2,4,6}},
-[542]={"Champion's Arcanum",{2,4,6}},
-[543]={"Champion's Pursuance",{2,4,6}},
-[544]={"Lieutenant Commander's Redoubt",{2,4,6}},
-[545]={"Lieutenant Commander's Battlearmor",{2,4,6}},
-[546]={"Champion's Regalia",{2,4,6}},
-[547]={"Lieutenant Commander's Dreadgear",{2,4,6}},
-[548]={"Lieutenant Commander's Guard",{2,4,6}},
-[549]={"Champion's Raiment",{2,4,6}},
-[550]={"Lieutenant Commander's Pursuance",{2,4,6}},
-[551]={"Lieutenant Commander's Refuge",{2,4,6}},
-[1667]={"Feralheart Raiment",{2,3,4,5,6}},
-[1669]={"Beastmaster Armor",{2,3,4,5,6}},
-[1671]={"Sorcerer's Regalia",{2,3,4,5,6}},
-[1673]={"Soulforge Armor",{2,3,4,5,6}},
-[1675]={"Vestments of the Virtuous",{2,3,4,5,6}},
-[1676]={"Darkmantle Armor",{2,3,4,5,6}},
-[1679]={"The Five Thunders",{2,3,4,5,6}},
-[1681]={"Deathmist Raiment",{2,3,4,5,6}},
-[1778]={"Battlegear of Heroism",{2,3,4,5,6}},
-[1968]={"Blessed Plate",{2,3,4,5,6}},
-[1972]={"Stormcloth Regalia",{3,6}},
-[2071]={"Teachings of the Furbolgs",{2}},
-[2072]={"Champion's Investiture",{2,4,6}},
-[2073]={"Warlord's Investiture",{2,3,6}},
-[2074]={"Field Marshal's Investiture",{2,3,6}},
-[2075]={"Lieutenant Commander's Investiture",{2,4,6}},
-[2076]={"Warlord's Refuge",{2,3,6}},
-[2077]={"Field Marshal's Refuge",{2,3,6}},
-[2078]={"Field Marshal's Wildhide",{2,3,6}},
-[2079]={"Warlord's Wildhide",{2,3,6}},
-[2080]={"Champion's Wildhide",{2,4,6}},
-[2081]={"Lieutenant Commander's Wildhide",{2,4,6}},
-[2082]={"Champion's Aegis",{2,4,6}},
-[2083]={"Warlord's Aegis",{2,3,6}},
-[2084]={"Champion's Vindication",{2,4,6}},
-[2085]={"Warlord's Vindication",{2,3,6}},
-[2086]={"Lieutenant Commander's Vindication",{2,4,6}},
-[2087]={"Field Marshal's Vindication",{2,3,6}},
-[2088]={"Lieutenant Commander's Earthshaker",{2,4,6}},
-[2089]={"Field Marshal's Earthshaker",{2,3,6}},
-[2090]={"Champion's Wartide",{2,4,6}},
-[2091]={"Warlord's Wartide",{2,3,6}},
-[2092]={"Lieutenant Commander's Wartide",{2,4,6}},
-[2093]={"Field Marshal's Wartide",{2,3,6}},
-[2094]={"Champion's Thunderfist",{2,4,6}},
-[2095]={"Warlord's Thunderfist",{2,3,6}},
-[2096]={"Lieutenant Commander's Thunderfist",{2,4,6}},
-[2097]={"Field Marshal's Thunderfist",{2,3,6}},
-[2098]={"Manaflare Regalia",{2,3,4,5}},
-[2099]={"Grimstitch Armor",{2,3,4,5}},
-[2100]={"Demonheart Raiment",{2,3,4,5}},
-[2101]={"Wildstalker Armor",{2,3,4,5}},
-[2102]={"Battlegear of Glory",{2,3,4,5}},
-[2103]={"Battleplate of Glory",{2,3,4,5}},
-[2104]={"Vestments of Conviction",{2,3,4,5}},
-[2105]={"Raiments of Conviction",{2,3,4,5}},
-[2106]={"Justice Battlegear",{2,3,4,5}},
-[2107]={"Justice Armor",{2,3,4,5}},
-[2108]={"Justice Battleplate",{2,3,4,5}},
-[2109]={"The Spiritcaller",{2,3,4,5}},
-[2110]={"The Spiritcaller's Rage",{2,3,4,5}},
-[2111]={"The Spiritcaller's Storm",{2,3,4,5}},
-[2112]={"Grovekeeper Raiment",{2,3,4,5}},
-[2113]={"Grovekeeper Rage",{2,3,4,5}},
-[2114]={"Grovekeeper Eclipse",{2,3,4,5}},
-[2115]={"Grovekeeper Ferocity",{2,3,4,5}},
-[2130]={"Rider of the Plaguelands",{2,3}},
-[2131]={"Partners in Crime",{2}},
-[2132]={"Blessing of Kalimdor",{2}},
-[2133]={"Rotmender's Raiment",{2,3,4,5}},
-[2134]={"Violet Sorcerer's Vestments",{2,3,4,5}},
-[2135]={"Krol'dok Battlegear",{2,3,4,5}},
-[2136]={"Defias Enforcer's Garb",{2,3,4,5}},
+[1]={"The Gladiator",{2,3,4,5},{[3]={ap=20},[5]={crit=1,sc=1}},{2,4}},
+[41]={"Dal'Rend's Arms",{2},{[2]={ap=50}},{}},
+[65]={"Spider's Kiss",{2},{},{2}},
+[81]={"The Postmaster",{2,3,4,5},{[3]={sp=23,heal=23},[5]={hit=1,sh=1}},{2,4}},
+[121]={"Cadaverous Garb",{3,4,5},{[3]={ap=10},[5]={hit=2,sh=2}},{3}},
+[122]={"Necropile Raiment",{2,3,4,5},{[5]={sp=23,heal=23}},{2,3}},
+[123]={"Bloodmail Regalia",{2,3,4,5},{[2]={ap=10}},{3,5}},
+[124]={"Deathbone Guardian",{2,3,4,5},{[2]={def=3},[5]={exp=2}},{3}},
+[141]={"Volcanic Armor",{3},{},{3}},
+[142]={"Stormshroud Armor",{2,3,4},{[4]={ap=14}},{2,3}},
+[143]={"Devilsaur Armor",{2},{[2]={hit=2,sh=2}},{}},
+[144]={"Ironfeather Armor",{2},{[2]={sp=20,heal=20}},{}},
+[161]={"Defias Leather",{2,3,4,5},{},{3,4,5}},
+[162]={"Embrace of the Viper",{2,3,4,5},{[2]={int=10},[3]={ap=10}},{4,5}},
+[163]={"Chain of the Scarlet Crusade",{2,3,4,5,6},{[5]={hit=1,sh=1}},{3,4,6}},
+[181]={"Magister's Regalia",{2,3,4,5,6},{[3]={sp=18,heal=18},[6]={mp5=8}},{4,5}},
+[182]={"Vestments of the Devout",{2,3,4,5,6},{[3]={sp=18,heal=18},[6]={mp5=8}},{4,5}},
+[183]={"Dreadmist Raiment",{2,3,4,5,6},{[3]={sp=18,heal=18},[6]={mp5=8}},{4,5}},
+[184]={"Shadowcraft Armor",{2,3,4,5,6},{[3]={ap=30},[6]={hp5=15}},{4,5}},
+[185]={"Wildheart Raiment",{2,3,4,5,6},{[3]={sp=18,heal=18,ap=30},[6]={mp5=8}},{4,5}},
+[186]={"Beaststalker Armor",{2,3,4,5,6},{[3]={ap=30},[6]={mp5=8}},{4,5}},
+[187]={"The Elements",{2,3,4,5,6},{[3]={sp=18,heal=18},[6]={mp5=8}},{4,5}},
+[188]={"Lightforge Armor",{2,3,4,5,6},{[3]={sp=18,heal=18},[6]={mp5=8}},{4,5}},
+[189]={"Battlegear of Valor",{2,3,4,5,6},{[3]={str=15},[6]={hp5=15}},{4,5}},
+[221]={"Garb of Thero-shan",{6},{[6]={crit=1}},{}},
+[241]={"Scale of the Gods",{2},{},{2}},
+[261]={"Spirit of Eskhandar",{2,3,4},{[3]={crit=1,sc=1}},{2,4}},
+[281]={"Champion's Battlegear",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[282]={"Lieutenant Commander's Battlegear",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[301]={"Champion's Earthshaker",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[321]={"Imperial Plate",{2,3,4,5,6},{[2]={def=7},[3]={hit=1,sh=1},[5]={str=20},[6]={crit=1,sc=1}},{4}},
+[343]={"Lieutenant Commander's Regalia",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[344]={"Lieutenant Commander's Raiment",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[345]={"Champion's Threads",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[346]={"Lieutenant Commander's Threads",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[348]={"Lieutenant Commander's Vestments",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[361]={"Champion's Pursuit",{2,4,6},{[2]={agi=20},[6]={sta=20}},{4}},
+[362]={"Lieutenant Commander's Pursuit",{2,4,6},{[2]={agi=20},[6]={sta=20}},{4}},
+[381]={"Lieutenant Commander's Sanctuary",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[382]={"Champion's Sanctuary",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[383]={"Warlord's Battlegear",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[384]={"Field Marshal's Battlegear",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[386]={"Warlord's Earthshaker",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[387]={"Warlord's Regalia",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[388]={"Field Marshal's Regalia",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[389]={"Field Marshal's Raiment",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[390]={"Warlord's Raiment",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[391]={"Warlord's Threads",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[392]={"Field Marshal's Threads",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[393]={"Warlord's Vestments",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[394]={"Field Marshal's Vestments",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[395]={"Field Marshal's Pursuit",{2,3,6},{[2]={sta=20},[6]={agi=20}},{3}},
+[396]={"Warlord's Pursuit",{2,3,6},{[2]={sta=20},[6]={agi=20}},{3}},
+[397]={"Field Marshal's Sanctuary",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[398]={"Warlord's Sanctuary",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[401]={"Lieutenant Commander's Aegis",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[402]={"Field Marshal's Aegis",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[421]={"Bloodvine Garb",{3},{[3]={sc=2}},{}},
+[441]={"Primal Batskin",{3},{},{3}},
+[442]={"Blood Tiger Harness",{2},{[2]={crit=1,sc=1}},{}},
+[443]={"Bloodsoul Embrace",{3},{[3]={mp5=12}},{}},
+[444]={"The Darksoul",{3},{[3]={def=20}},{}},
+[467]={"The Highlander's Resolution",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[468]={"The Highlander's Resolve",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[469]={"The Highlander's Determination",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[470]={"The Highlander's Fortitude",{2,3},{[2]={sta=5},[3]={sc=1}},{}},
+[471]={"The Highlander's Purpose",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[472]={"The Highlander's Will",{2,3},{[2]={sta=5},[3]={sc=1}},{}},
+[473]={"The Highlander's Intent",{2,3},{[2]={sta=5},[3]={sc=1}},{}},
+[474]={"Vindicator's Battlegear",{2,3,5},{[2]={blockp=2}},{3,5}},
+[475]={"Freethinker's Armor",{2,3,5},{[2]={mp5=4}},{3,5}},
+[476]={"Augur's Regalia",{2,3,5},{[2]={mp5=4}},{3,5}},
+[477]={"Predator's Armor",{2,3,5},{[2]={ap=20}},{3,5}},
+[478]={"Madcap's Outfit",{2,3,5},{[2]={ap=20}},{3,5}},
+[479]={"Haruspex's Garb",{2,3,5},{[2]={mp5=4}},{3,5}},
+[480]={"Confessor's Raiment",{2,3,5},{[2]={heal=22}},{3,5}},
+[481]={"Demoniac's Threads",{2,3,5},{[2]={sp=12,heal=12}},{3,5}},
+[482]={"Illusionist's Attire",{2,3,5},{[2]={sp=12,heal=12}},{3,5}},
+[483]={"The Defiler's Determination",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[484]={"The Defiler's Fortitude",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[485]={"The Defiler's Intent",{2,3},{[2]={sta=5},[3]={sc=1}},{}},
+[486]={"The Defiler's Purpose",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[487]={"The Defiler's Resolution",{2,3},{[2]={sta=5},[3]={crit=1}},{}},
+[488]={"The Defiler's Will",{2,3},{[2]={sta=5},[3]={sc=1}},{}},
+[489]={"Black Dragon Mail",{2,3},{[2]={hit=1,sh=1},[3]={crit=2}},{}},
+[490]={"Green Dragon Mail",{2,3},{[2]={mp5=3}},{3}},
+[491]={"Blue Dragon Mail",{2,3},{[3]={sp=28,heal=28}},{}},
+[492]={"Twilight Trappings",{3},{},{3}},
+[493]={"Genesis Raiment",{3,5},{[3]={def=15,armorValue=150}},{5}},
+[494]={"Symbols of Unending Life",{3},{},{3}},
+[495]={"Battlegear of Unyielding Strength",{3},{},{3}},
+[496]={"Conqueror's Battlegear",{3,5},{},{3,5}},
+[497]={"Deathdealer's Embrace",{3,5},{},{3,5}},
+[498]={"Emblems of Veiled Shadows",{3},{},{3}},
+[499]={"Doomcaller's Attire",{3,5},{},{3,5}},
+[500]={"Implements of Unspoken Names",{3},{},{3}},
+[501]={"Stormcaller's Garb",{3,5},{},{3,5}},
+[502]={"Gift of the Gathering Storm",{3},{},{3}},
+[503]={"Enigma Vestments",{3,5},{},{3,5}},
+[504]={"Trappings of Vaulted Secrets",{3},{},{3}},
+[505]={"Avenger's Battlegear",{3,5},{[5]={sp=71,heal=71}},{3}},
+[506]={"Battlegear of Eternal Justice",{3},{},{3}},
+[507]={"Garments of the Oracle",{3,5},{},{3,5}},
+[508]={"Finery of Infinite Wisdom",{3},{},{3}},
+[509]={"Striker's Garb",{3,5},{},{3,5}},
+[510]={"Trappings of the Unseen Path",{3},{},{3}},
+[520]={"Ironweave Battlesuit",{2,3,4,5,6},{[2]={armorValue=200},[5]={sp=23,heal=23}},{3,4,6}},
+[521]={"Dreamwalker Raiment",{2,4,6,8},{},{2,4,6,8}},
+[522]={"Champion's Vestments",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[523]={"Dreadnaught's Battlegear",{2,4,6,8},{},{2,4,6,8}},
+[524]={"Bonescythe Armor",{2,4,6,8},{},{2,4,6,8}},
+[525]={"Vestments of Faith",{2,4,6,8},{},{2,4,6,8}},
+[526]={"Frostfire Regalia",{2,4,6,8},{},{2,4,6,8}},
+[527]={"The Earthshatterer",{2,4,6,8},{},{2,4,6,8}},
+[528]={"Redemption Armor",{2,4,6,8},{},{2,4,6,8}},
+[529]={"Plagueheart Raiment",{2,4,6,8},{},{2,4,6,8}},
+[530]={"Cryptstalker Armor",{2,4,6,8},{},{2,4,6,8}},
+[533]={"Battlegear of Undead Slaying",{3},{},{3}},
+[534]={"Undead Slayer's Armor",{3},{},{3}},
+[535]={"Garb of the Undead Slayer",{3},{},{3}},
+[536]={"Regalia of Undead Cleansing",{3},{},{3}},
+[537]={"Champion's Battlearmor",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[538]={"Champion's Stormcaller",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[539]={"Champion's Refuge",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[541]={"Champion's Dreadgear",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[542]={"Champion's Arcanum",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[543]={"Champion's Pursuance",{2,4,6},{[2]={agi=20},[6]={sta=20}},{4}},
+[544]={"Lieutenant Commander's Redoubt",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[545]={"Lieutenant Commander's Battlearmor",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[546]={"Champion's Regalia",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[547]={"Lieutenant Commander's Dreadgear",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[548]={"Lieutenant Commander's Guard",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[549]={"Champion's Raiment",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[550]={"Lieutenant Commander's Pursuance",{2,4,6},{[2]={agi=20},[6]={sta=20}},{4}},
+[551]={"Lieutenant Commander's Refuge",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[1667]={"Feralheart Raiment",{2,3,4,5,6},{[3]={mp5=8},[6]={sp=23,heal=23,ap=40}},{4,5}},
+[1669]={"Beastmaster Armor",{2,3,4,5,6},{[3]={mp5=8},[6]={ap=40}},{4,5}},
+[1671]={"Sorcerer's Regalia",{2,3,4,5,6},{[3]={mp5=8},[6]={sp=23,heal=23}},{4,5}},
+[1673]={"Soulforge Armor",{2,3,4,5,6},{[3]={mp5=8},[6]={sp=23,heal=23}},{4,5}},
+[1675]={"Vestments of the Virtuous",{2,3,4,5,6},{[3]={mp5=8},[6]={sp=23,heal=23}},{4,5}},
+[1676]={"Darkmantle Armor",{2,3,4,5,6},{[3]={hp5=15},[6]={ap=40}},{4,5}},
+[1679]={"The Five Thunders",{2,3,4,5,6},{[3]={mp5=8},[6]={sp=23,heal=23}},{4,5}},
+[1681]={"Deathmist Raiment",{2,3,4,5,6},{[3]={mp5=8},[6]={sp=23,heal=23}},{4,5}},
+[1778]={"Battlegear of Heroism",{2,3,4,5,6},{[3]={hp5=15},[6]={str=20}},{4,5}},
+[1968]={"Blessed Plate",{2,3,4,5,6},{[3]={str=20},[4]={hp5=20},[5]={hit=2,sh=2},[6]={holy=29}},{}},
+[1972]={"Stormcloth Regalia",{3,6},{[3]={spi=10},[6]={heal=22,sp=8}},{}},
+[2071]={"Teachings of the Furbolgs",{2},{},{2}},
+[2072]={"Champion's Investiture",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[2073]={"Warlord's Investiture",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2074]={"Field Marshal's Investiture",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2075]={"Lieutenant Commander's Investiture",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[2076]={"Warlord's Refuge",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2077]={"Field Marshal's Refuge",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2078]={"Field Marshal's Wildhide",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[2079]={"Warlord's Wildhide",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[2080]={"Champion's Wildhide",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[2081]={"Lieutenant Commander's Wildhide",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[2082]={"Champion's Aegis",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[2083]={"Warlord's Aegis",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2084]={"Champion's Vindication",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[2085]={"Warlord's Vindication",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[2086]={"Lieutenant Commander's Vindication",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[2087]={"Field Marshal's Vindication",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[2088]={"Lieutenant Commander's Earthshaker",{2,4,6},{[2]={ap=40},[6]={sta=20}},{4}},
+[2089]={"Field Marshal's Earthshaker",{2,3,6},{[2]={sta=20},[6]={ap=40}},{3}},
+[2090]={"Champion's Wartide",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[2091]={"Warlord's Wartide",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2092]={"Lieutenant Commander's Wartide",{2,4,6},{[2]={heal=44,sp=15},[6]={sta=20}},{4}},
+[2093]={"Field Marshal's Wartide",{2,3,6},{[2]={sta=20},[6]={heal=44,sp=15}},{3}},
+[2094]={"Champion's Thunderfist",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[2095]={"Warlord's Thunderfist",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[2096]={"Lieutenant Commander's Thunderfist",{2,4,6},{[2]={sp=23,heal=23},[6]={sta=20}},{4}},
+[2097]={"Field Marshal's Thunderfist",{2,3,6},{[2]={sta=20},[6]={sp=23,heal=23}},{3}},
+[2098]={"Manaflare Regalia",{2,3,4,5},{[2]={hit=1,sh=1},[4]={sp=14,heal=14}},{3,4,5}},
+[2099]={"Grimstitch Armor",{2,3,4,5},{[2]={hit=1,sh=1},[4]={ap=24}},{3,4,5}},
+[2100]={"Demonheart Raiment",{2,3,4,5},{[2]={hit=1,sh=1},[4]={sp=14,heal=14}},{3,4,5}},
+[2101]={"Wildstalker Armor",{2,3,4,5},{[2]={speed=1,cast=1},[4]={ap=24}},{3,4,5}},
+[2102]={"Battlegear of Glory",{2,3,4,5},{[2]={speed=1,cast=1},[4]={ap=24}},{3,4,5}},
+[2103]={"Battleplate of Glory",{2,3,4,5},{[2]={def=7}},{3,4,5}},
+[2104]={"Vestments of Conviction",{2,3,4,5},{[2]={spi=10},[4]={heal=26,sp=9}},{3,5}},
+[2105]={"Raiments of Conviction",{2,3,4,5},{[2]={hit=1,sh=1},[4]={sp=14,heal=14}},{3,4,5}},
+[2106]={"Justice Battlegear",{2,3,4,5},{[2]={speed=1,cast=1},[4]={ap=24}},{3,4,5}},
+[2107]={"Justice Armor",{2,3,4,5},{[2]={spi=10},[4]={heal=26,sp=9}},{3,5}},
+[2108]={"Justice Battleplate",{2,3,4,5},{[2]={def=7}},{3,4,5}},
+[2109]={"The Spiritcaller",{2,3,4,5},{[2]={spi=10},[4]={heal=26,sp=9}},{3,5}},
+[2110]={"The Spiritcaller's Rage",{2,3,4,5},{[2]={speed=1,cast=1},[4]={ap=24}},{3,4,5}},
+[2111]={"The Spiritcaller's Storm",{2,3,4,5},{[2]={hit=1,sh=1},[4]={sp=14,heal=14}},{3,4,5}},
+[2112]={"Grovekeeper Raiment",{2,3,4,5},{[2]={spi=10},[4]={heal=26,sp=9}},{3,5}},
+[2113]={"Grovekeeper Rage",{2,3,4,5},{[2]={def=7}},{3,4,5}},
+[2114]={"Grovekeeper Eclipse",{2,3,4,5},{[2]={hit=1,sh=1},[4]={sp=14,heal=14}},{3,4,5}},
+[2115]={"Grovekeeper Ferocity",{2,3,4,5},{[2]={speed=1,cast=1},[4]={ap=24}},{3,4,5}},
+[2130]={"Rider of the Plaguelands",{2,3},{},{2,3}},
+[2131]={"Partners in Crime",{2},{[2]={str=22}},{2}},
+[2132]={"Blessing of Kalimdor",{2},{},{2}},
+[2133]={"Rotmender's Raiment",{2,3,4,5},{[3]={int=10}},{4,5}},
+[2134]={"Violet Sorcerer's Vestments",{2,3,4,5},{[3]={spi=10}},{4,5}},
+[2135]={"Krol'dok Battlegear",{2,3,4,5},{[2]={armorValue=100},[3]={def=5}},{4,5}},
+[2136]={"Defias Enforcer's Garb",{2,3,4,5},{[3]={sta=15}},{4,5}},
 }}
 -- Health and armor of a creature of each level (CreatureStatsByLevel).
 DeltaSimCreatures={
@@ -14852,4 +14852,30 @@ DeltaSimCreatures={
 [61]={health=4496,armor=3622},
 [62]={health=4629,armor=3677},
 [63]={health=4763,armor=3731},
+}
+-- What goes on a weapon for a while, from the level it asks for: Tips.lua.
+DeltaSimCoats={
+{id=2862,level=5,name="Rough Sharpening Stone",icon="inv_stone_sharpeningstone_01",kind=6,mask=33219,flat=2,stats={},by="smith"},
+{id=2863,level=5,name="Coarse Sharpening Stone",icon="inv_stone_sharpeningstone_02",kind=6,mask=33219,flat=3,stats={},by="smith"},
+{id=3239,level=5,name="Rough Weightstone",icon="inv_stone_weightstone_01",kind=6,mask=9264,flat=2,stats={},by="smith"},
+{id=3240,level=5,name="Coarse Weightstone",icon="inv_stone_weightstone_02",kind=6,mask=9264,flat=3,stats={},by="smith"},
+{id=20744,level=5,name="Minor Wizard Oil",icon="inv_poison_mindnumbing",kind=6,stats={heal=8,sp=8},by="enchanter"},
+{id=2871,level=15,name="Heavy Sharpening Stone",icon="inv_stone_sharpeningstone_03",kind=6,mask=33219,flat=4,stats={},by="smith"},
+{id=3241,level=15,name="Heavy Weightstone",icon="inv_stone_weightstone_03",kind=6,mask=9264,flat=4,stats={},by="smith"},
+{id=20745,level=20,name="Minor Mana Oil",icon="inv_potion_98",kind=6,stats={heal=10,mp5=5},by="enchanter"},
+{id=7964,level=25,name="Solid Sharpening Stone",icon="inv_stone_sharpeningstone_04",kind=6,mask=33219,flat=6,stats={},by="smith"},
+{id=7965,level=25,name="Solid Weightstone",icon="inv_stone_weightstone_04",kind=6,mask=9264,flat=6,stats={},by="smith"},
+{id=1254,level=28,name="Lesser Firestone",icon="inv_misc_gem_bloodstone_02",kind=6,stats={fire=10,sc=1},by="own"},
+{id=20746,level=30,name="Lesser Wizard Oil",icon="inv_potion_103",kind=6,stats={heal=16,sp=16},by="enchanter"},
+{id=12404,level=35,name="Dense Sharpening Stone",icon="inv_stone_sharpeningstone_05",kind=6,mask=33219,flat=8,stats={},by="smith"},
+{id=12643,level=35,name="Dense Weightstone",icon="inv_stone_weightstone_05",kind=6,mask=9264,flat=8,stats={},by="smith"},
+{id=5522,level=36,name="Spellstone",icon="inv_misc_gem_sapphire_01",kind=6,stats={shadow=14,cast=1},by="own"},
+{id=13699,level=36,name="Firestone",icon="inv_misc_gem_bloodstone_02",kind=6,stats={fire=14,sc=1},by="own"},
+{id=20747,level=40,name="Lesser Mana Oil",icon="inv_potion_99",kind=6,stats={heal=20,mp5=10},by="enchanter"},
+{id=20750,level=40,name="Wizard Oil",icon="inv_potion_104",kind=6,stats={heal=24,sp=24},by="enchanter"},
+{id=13700,level=46,name="Greater Firestone",icon="inv_misc_gem_bloodstone_02",kind=6,stats={fire=17,sc=2},by="own"},
+{id=13602,level=48,name="Greater Spellstone",icon="inv_misc_gem_sapphire_01",kind=6,stats={shadow=17,cast=2},by="own"},
+{id=18262,level=50,name="Elemental Sharpening Stone",icon="inv_stone_02",kind=6,mask=42483,stats={crit=2},by="smith"},
+{id=13701,level=56,name="Major Firestone",icon="inv_misc_gem_bloodstone_02",kind=6,stats={fire=21,sc=2},by="own"},
+{id=13603,level=60,name="Major Spellstone",icon="inv_misc_gem_sapphire_01",kind=6,stats={shadow=21,cast=2},by="own"},
 }

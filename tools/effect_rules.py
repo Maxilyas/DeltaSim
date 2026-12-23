@@ -13,6 +13,9 @@ def build(items,spells,field,lua):
         e=byid[i]['itemEffects'][0];u=e['onUse']
         return dict(spell=e['buffId'],dur=e.get('effectDurationMs',0)/1000,cd=u['cooldownMs']/1000,category=u.get('categoryId'),categoryCd=max(0,u.get('categoryCooldownMs',0))/1000)|kw
     melee=dict(mhWhite=True,ohWhite=True,mhSpecial=True,ohSpecial=True)
+    # Three pieces hear the shots too, by the mask of their trigger (stat_bonus_procs_auto_gen.go): these two, and Heart of
+    # Wyrmthalak in Items.lua.
+    ranged=melee|dict(bowWhite=True,bowSpecial=True)
     school={1:"Physical",2:"Holy",4:"Fire",8:"Nature",16:"Frost",32:"Shadow",36:"Shadowflame",64:"Arcane"}
     # Only weapon-bound spells roll on their wielder's individual hand.
     manual={1728,5426,5616,9386,9511,11603,17002,18671,273003,274952,278665,280573,282700,284667,276786,9419,274647,278990}
@@ -28,7 +31,7 @@ def build(items,spells,field,lua):
             assert ppm>0 and 'ProcChancePPM' in spells[trigger]
         source='weapon'
         if i in (9419,274647,278990):source='spell'
-        if i==280573:source=melee
+        if i==280573:source=ranged
         rule=dict(spell=sid,label=row['name'],kind='damage',hears=source,ppm=ppm,icd=proc.get('icdMs',0)/1000)
         if not ppm:
             info['rate'][i]=True
@@ -86,19 +89,30 @@ def build(items,spells,field,lua):
                  family=9,multiplier=multiplier,label=label)
     add(10455,dict(onUse=cloud),label)
     for i,n,base,per in [(744,5,75,1),(14134,3,25,5),(219345,6,84,2)]:
-        add(i,dict(onUse=make_use(i,custom='periodic',period=per,ticks=n,damage=base)),f'{n} × {base} dégâts de feu')
+        # A spell cast again at each pulse rolls its hit and its critical each time; a damage over time lands once.
+        use=make_use(i,custom='periodic',period=per,ticks=n,damage=base)
+        use['pulses']='A_PERIODIC_TRIGGER_SPELL,' in spells[use['spell']]
+        # They burn what stands within ten yards of who wears them: nothing for who shoots from afar.
+        if i in (744,14134):use['near']=True
+        add(i,dict(onUse=use),f'{n} × {base} dégâts de feu'+(' · tout près de toi, donc jamais de loin' if use.get('near') else ''))
     for i,sid in [(10725,13166),(13353,17490),(17067,17490),(13382,6251),(16022,19804)]:
         dur=field(spells[sid],'DurationMs')/1000
         add(i,dict(onUse=make_use(i,custom='guardian',summon=sid,dur=dur)),f'Gardien temporaire · {dur:g} s (estimation)')
     add(10847,dict(procs=[dict(kind='whelp',hears='weapon',ppm=4.5,icd=45,spell=13049)]),'Dragonnet · 15 s, recharge 45 s (estimation)')
     add(278264,{},'+2 % toucher de la main gauche')
     add(278501,{},'+6 % critique sous 25 % de vie de la cible')
+    add(11905,dict(onUse=make_use(11905,custom='damage',damage=150,width=37,physical=True,minRange=8)),'113 à 187 dégâts · à 8 mètres au moins, donc jamais au corps à corps')
+    # One charge: the next blow spends it, 0.6 s later on average (spell_data_aura.go, AttachChargeSpender).
+    add(272438,{},'+5 % critique sur le prochain coup seulement · trop peu pour compter')
     add(867,{},'15 % par coup · 112 dégâts sacrés, triplés contre les morts-vivants · 20 s')
-    add(22268,{},'8 % sur poison · +35 puissance des sorts, doublée contre les draconiens')
-    add(21190,{},'5 % sur poison · +132 puissance des sorts')
+    # A poison is a proc: an aura hears it only when it can proc from procs, Wrath of Cenarius alone (Extras.lua).
+    add(22268,{},'8 % par sort hostile, pas par poison · +35 puissance des sorts, doublée contre les draconiens')
+    add(21190,{},'5 % par poison lancé · +132 puissance des sorts pendant 10 s')
     for i,ppm,damage,spread,both,icd in [(260205,2.95,75,6,True,0),(269741,1.6,105,21,True,0),(278304,2.8,154,31,False,.1),(17780,1.8,112,0,False,.1),(5028,2,56,0,False,0)]:
         rule=dict(hears='both' if both else 'spell',kind='damage',ppm=ppm,icd=icd,magic=True,canCrit=True,min=damage-spread,max=damage+spread,spell=byid[i]['itemEffects'][0]['buffId'])
-        add(i,dict(procs=[rule]),f'{damage} dégâts · {ppm:g} déclenchements/min')
+        # items_trinkets.go, furbolgs: the brooch only stings them, family 15.
+        if i==269741:rule['onlyFamily']=15
+        add(i,dict(procs=[rule]),f'{damage} dégâts · {ppm:g} déclenchements/min'+(' · contre les Furbolgs' if i==269741 else ''))
     # Use the actual damage row, including when the tooltip points to another item.
     def points(spell,kind='E_SCHOOL_DAMAGE'):
         return field(next(line for line in spells[spell].splitlines() if kind+',' in line),'BasePoints')
@@ -109,14 +123,14 @@ def build(items,spells,field,lua):
                   school=school[field(spells[sid],'School')],min=v,max=v,chance=1,canCrit=True)
         rule.update(opts)
         add(i,dict(procs=[rule]),tip)
-    hit(273840,1292675,melee,'2 Ombre par impact · ×4 contre les Murlocs',
+    hit(273840,1292675,ranged,'2 Ombre par impact · ×4 contre les Murlocs',
         family=14,multiplier=points(1292674,'E_APPLY_AURA'))
     hit(10760,1293782,melee,'4 Nature par impact contre les porcins',onlyFamily=7)
-    hit(274159,1293333,melee,'2 Nature par frappe sur la cible · retour sur soi exclu',meleeOnly=True)
+    hit(274159,1293333,melee,'2 Nature par frappe sur la cible · retour sur soi exclu')
     hit(7682,1293429,'weapon','Feu par frappe · +1 par cumul, 10 cumuls pendant 10 s',
-        torture=True,canCrit=False,stacks=field(spells[1293451],'MaxStack'),dur=field(spells[1293451],'DurationMs')/1000)
+        aura=True,torture=True,canCrit=False,stacks=field(spells[1293451],'MaxStack'),dur=field(spells[1293451],'DurationMs')/1000)
     eye=spells[1311505]
-    hit(280032,1315996,'both','15 % par impact · 3 s · 75 % sur la cible · ×3 sur dinosaure',
+    hit(280032,1315996,'both','15 % par dégât, périodiques compris · 3 s · 75 % sur la cible · ×3 sur dinosaure',ticks=True,
         chance=field(eye,'ProcChance')/100,icd=field(eye,'ICDMs')/1000,enemyChance=.75,family=17,
         multiplier=field(next(l for l in eye.splitlines() if ' Index: 1,' in l),'BasePoints'))
     bot=make_use(274760,custom='delivery',damage=points(1295633),travel=field(spells[1295633],'MinDuration'))
@@ -163,8 +177,48 @@ def build(items,spells,field,lua):
     trigger,crit=spells[1324684],spells[1324683]
     assert 'ProcChancePPM' in trigger and 'A_MOD_CRIT_PCT,' in crit
     out.append('DeltaSimItems.sets[2136]='+lua(dict(name="Defias Enforcer's Garb",shared=True,bonuses={5:dict(procs=[dict(spell=1324683,
-        label='Defias Juggernaut',hears=melee,ppm=field(trigger,'RPPM'),icd=field(trigger,'ICDMs')/1000,kind='buff',
+        label='Defias Juggernaut',hears=melee,lands=True,ppm=field(trigger,'RPPM'),icd=field(trigger,'ICDMs')/1000,kind='buff',
         stats=dict(crit=points(1324683,'A_MOD_CRIT_PCT')),dur=field(crit,'DurationMs')/1000)])})))
+    # Where the rows of Items.lua are not what the reference plays. aura: an aura of the weapon, which only hears blows
+    # that deal damage. dots: also hears a damage over time as it starts (spell data, RequireDamageComponent). lands: hears
+    # all that lands. now: starts with the blow instead of 10 ms later (items_weapons.go, Felstriker).
+    def fix(i,**v):out.append(f'for k,v in pairs({lua(v)}) do DeltaSimItems.items[{i}].procs[1][k]=v end')
+    fix(12791,dot=dict(tick=2*field(next(l for l in spells[1300787].splitlines() if 'A_PERIODIC_DAMAGE,' in l),'BasePoints'),period=1,dur=7)) # twice from behind
+    fix(11635,wears=dict(amount=-points(13526,'A_MOD_ARMOR_NO_MODS'),dur=field(spells[13526],'DurationMs')/1000)) # the poison takes armor too
+    # Weapons for two hands: a wound that takes armor too, a second blow five seconds later that a new one does not put off, a
+    # drain that never misses (items_weapons.go).
+    fix(17766,wears=dict(amount=100,dur=30))
+    fix(9372,dot=dict(tick=159,period=5,dur=5,keeps=True))
+    fix(14541,alwaysHits=True)
+    fix(12590,now=True,dur=field(spells[16551],'DurationMs')/1000+.01)
+    fix(274603,hears='weapon',aura=True)
+    for i in (17111,19289):fix(i,dots=True)
+    # Seal of Righteousness and Judgement of Righteousness wake these two as well, counted on whole fights of the Paladin.
+    for i in (13982,274159):fix(i,seal=True)
+    # Every blow of Iceblade Hacker chills, beside its bolt.
+    chill=points(1298414)
+    out.append('table.insert(DeltaSimItems.items[13952].procs,'+lua(dict(spell=1298414,label='Iceblade Hacker',hears='weapon',chance=1,
+        kind='damage',school='Frost',canCrit=True,alwaysHits=True,aura=True,min=chill,max=chill))+')')
+    # Ragged John's Neverending Cup only takes strength away: the reference never drinks it.
+    out.append('DeltaSimItems.items[15873]=nil')
+    # Set bonuses of items_sets.go that are no plain statistic. Wildheart Raiment's energy is one that the reference itself
+    # asks to see in the game on a Rogue.
+    white=dict(mhWhite=True,ohWhite=True)
+    def bonus(i,name,steps):
+        out.append(f'DeltaSimItems.sets[{i}]='+lua(dict(name=name,bonuses={n:dict(procs=[dict(spell=s,**v)]) for n,(s,v) in steps.items()})))
+    bonus(65,"Spider's Kiss",{2:(17333,dict(label="Spider's Kiss",hears=melee,chance=field(spells[17332],'ProcChance')/100,kind='armor',
+        amount=-points(17333,'A_MOD_ARMOR_NO_MODS'),stacks=1,dur=field(spells[17333],'DurationMs')/1000,category='item'))})
+    bonus(161,'Defias Leather',{4:(1292029,dict(label='Devious Strike',hears=white,chance=field(spells[1292028],'ProcChance')/100,kind='damage',
+        school='Physical',canCrit=True,dot=dict(tick=points(1292029,'A_PERIODIC_DAMAGE'),period=1,dur=field(spells[1292029],'DurationMs')/1000)))})
+    bonus(185,'Wildheart Raiment',{5:(27784,dict(label="Nature's Bounty",hears=white,ppm=field(spells[450608],'RPPM'),kind='energy',
+        amount=points(27784,'A_PERIODIC_ENERGIZE'),period=1,dur=field(spells[27784],'DurationMs')/1000))})
+    # sim/rogue/item_sets.go: a critical strike of one of three techniques gives energy, Eviscerate can make the next one
+    # critical, 5 % a point.
+    out.append('DeltaSimItems.sets[524]='+lua(dict(name='Bonescythe Armor',bonuses={
+        4:dict(procs=[],mods=[dict(kind='headRush',value=points(28813,'E_ENERGIZE'),spells=['Backstab','SinisterStrike','Hemorrhage'])]),
+        8:dict(procs=[],mods=[dict(kind='flaw',value=field(spells[28814],'PointsPerResource'),spells=['Backstab','SinisterStrike','Hemorrhage'])])})))
+    bonus(2071,'Teachings of the Furbolgs',{2:(1294071,dict(label='Ferocity of the Barkskin',hears=melee,chance=field(spells[1294087],'ProcChance')/100,
+        kind='buff',stats=dict(ap=points(1294071,'A_MOD_ATTACK_POWER')),dur=field(spells[1294071],'DurationMs')/1000))})
     # Only classes of effects with no offensive component under the modeled conditions.
     reasons={
       'Déplacement ou exploration': 'MOD_INCREASE_SPEED MOD_INCREASE_SWIM_SPEED MOD_SPEED_ALWAYS MOD_MOUNTED_SPEED_ALWAYS MOD_MOUNTED_SPEED_NOT_STACK SAFE_FALL MOD_WATER_BREATHING FEATHER_FALL UNTRACKABLE MOD_NO_AMMO MOD_STEALTH MOD_STEALTH_LEVEL MOD_DETECTED_RANGE MOD_INVISIBILITY_DETECT MOD_STEALTH_DETECT TELEPORT_UNITS TRANSFORM CREATE_ITEM ACTIVATE_OBJECT CREATE_LOOT',
@@ -192,7 +246,7 @@ def build(items,spells,field,lua):
     explicit.update({
         'Endurance du groupe, sans dégâts':[10030],
         'Défense du porteur pendant 5 s':[8223],
-        'Blessures ou mana du porteur, hors rotation':[4984,11808],
+        'Blessures ou mana du porteur, hors rotation':[4984,11808,15873],
         'Mobilité ou contrôle de la cible':[273084,275009,13198,284231,286556,278939],
         'Durée du repas, métier ou résurrection':[5199,7720,277950],
         'Soin, protection ou riposte sans coup reçu':[280065,219326,6629,273041],
@@ -203,6 +257,6 @@ def build(items,spells,field,lua):
     for reason,ids in explicit.items():
         for id in ids:info['out'][id]=reason
     info['enchOut']={44:'Absorption',63:'Absorption',8220:'Absorption',7223:'Riposte uniquement en cas de coup reçu',1899:'Réduit les dégâts de la cible',8216:'Bonus d’esprit',8217:'Aucune variante pour le Voleur',8721:'Soin après esquive ou parade',8726:'Liaison d’esprits, sans bonus offensif direct'}
-    info['enchTips']={7940:'+120 Force pendant 20 s · fréquence à renseigner',7942:'7 % sur poison · +70 puissance des sorts pendant 20 s',7210:'Dégâts de Nature contre les mécaniques · déclenchement partiel'}
+    info['enchTips']={7940:'+120 Force pendant 20 s · fréquence à renseigner',7942:'7 % par sort, pas par poison · +70 puissance des sorts pendant 20 s',7210:'Dégâts de Nature contre les mécaniques, par sort lancé, pas par poison'}
     out.append('DeltaSimEffectInfo='+lua(info))
     return out

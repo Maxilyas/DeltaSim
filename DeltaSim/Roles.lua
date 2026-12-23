@@ -13,8 +13,19 @@ R.list=list
 -- Two numbers that feed the same blows of this role count as one (R.join): a table of numbers, to weigh two pieces.
 function R.total(numbers)
  local pair=R.now and R.now.pair
+ if R.now and R.now.force and numbers.str then numbers.ap,numbers.str=(numbers.ap or 0)+2*numbers.str,nil end
  if pair and numbers[pair[1]] then numbers[pair[2]],numbers[pair[1]]=(numbers[pair[2]] or 0)+numbers[pair[1]],nil end
  return numbers
+end
+-- A class that has a single way to play has no other one to keep a piece for.
+function R.other() end
+function R.also() end
+-- The time between two blows that an enchant or a stone adds its damage to. A paw takes it at every blow, one second for a
+-- cat, two and a half for a bear, whatever the weapon (sim/druid/forms.go, imbue_test.go).
+function R.pace(i)
+ local role=R.now
+ if role and role.forms and i.hand then return role.side=="kill" and (S.live and S.live.level or 60)>=20 and 1 or 2.5 end
+ return i.speed
 end
 if not list then return end
 local key=class.key
@@ -41,8 +52,9 @@ for _,role in ipairs(list) do
  local job=role.side=="heal" and "heal" or "kill"
  for _,word in ipairs(order) do
   role.count[word]=count[word]
-  -- Agility makes a tank harder to hit. Intelligence is damage for a caster, only mana for the others.
-  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and not role.caster) and "mana" or hurts[word] and "kill" or job
+  -- Agility makes a tank harder to hit. Intelligence is damage for a caster, and for who turns it into attack power with a
+  -- talent (mind), only mana for the others.
+  role.sides[word]=(holds[word] or role.side=="hold" and word=="agi") and "hold" or (flows[word] or word=="int" and not role.caster and not role.mind) and "mana" or hurts[word] and "kill" or job
  end
  role.sides.dps="kill"
  -- What the role is there for comes first, then what else counts, then the rest in grey.
@@ -57,6 +69,9 @@ for _,role in ipairs(list) do
  local school
  for word in ("arcane fire frost holy nature shadow"):gmatch("%S+") do if count[word] then school=school==nil and word or false end end
  role.pair=school and count.sp and {"sp",school} or role.forms and count.ap and count.feral and {"ap","feral"} or nil
+ -- One point of Strength is two of attack power, and nothing else for who strikes without a shield (sim/warrior/warrior.go,
+ -- paladin.go, shaman.go, druid.go).
+ role.force=(role.forms or role.main and role.side=="kill") and count.str and count.ap or nil
  role.ways=role.side=="hold" and {"hold","kill","mana","rest"} or role.side=="heal" and {"heal","kill","hold","mana","rest"} or {"kill","hold","mana","rest"}
  role.profiles={}
  for _,profile in ipairs(class.profiles) do
@@ -78,13 +93,25 @@ function R.blow(role,slot)
  if slot==18 then return wands[key] and S.live~=nil and (S.live.level or 60)<60 end
  return role.main and (slot==16 or role.off) or false
 end
+-- A tank holds a shield in the other hand, unless he fights in a form.
+function R.shield(role) return role.side=="hold" and role.main and not role.forms or false end
 
 -- ---- which one
 -- The known build closest to these talents names the role. Before the tenth level there is nothing to read.
+-- Two talents of the Priest say nothing of his role, everybody levels with them: with his first points in the wand, he was
+-- a healer. Every Mage starts with the wand and the free missiles of the Arcane tree, whatever he casts. Three others only
+-- raise the damage of the Holy spells of a Priest: no healer takes them, whatever the tree they are in.
+local anybody={PRIEST={"wandSpecialization","spiritTap"},MAGE={"wandSpecialization","improvedChanneling","missileBarrage","arcaneConcentration"}}
+local striker={PRIEST={"smite","powerInLight","holyPrecision","searingLight"}}
 local function guess(talents)
+ if anybody[key] then talents=M.copy(talents or {});for _,word in ipairs(anybody[key]) do talents[word]=nil end end
  local tree,most
  for j=1,3 do local n=M.points(talents or {},j);if n>(most or 0) then tree,most=j,n end end
  if not tree then return end
+ local sign=striker[key]
+ if sign and tree~=R.find(class.first).tree then
+  for j=2,#sign do if (talents[sign[j]] or 0)>0 then return R.find(sign[1]) end end
+ end
  local best,near
  for _,role in ipairs(list) do
   if role.tree==tree then
@@ -141,13 +168,21 @@ end
 -- for level 60, the ones about fights are those of every class. When it leaves this role out, they say so. A sentence
 -- written for somebody who strikes has another one, ending with ".caster", for who fights with spells.
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
-function S.language.voice(key)
+local function said(key)
  if S.engine then return S.engine=="caster" and S.texts[key..".caster"] or nil end
  local words=S.texts
  if class.engine and R.fights() then return words["later."..key] or not usual[key] and words["plain."..key] or nil end
  local text=words["plain."..key]
  if not class.engine then return text end
  return text and text:gsub(words["role.ofClass"],words["role.ofRole"]) or key=="role.noFight" and words[key]:gsub(words["role.ofClass"],words["role.ofRole"]) or nil
+end
+-- A page asks for hundreds of sentences: each one is looked for once, until another role or another language speaks.
+local heard
+S.language.follow(function() heard={} end)
+function S.language.voice(key)
+ local text=heard[key]
+ if text==nil then text=said(key) or false;heard[key]=text end
+ return text or nil
 end
 local function renew(text)
  if S.planner then S.planner.stop() end
@@ -229,27 +264,40 @@ function R.names(role,side)
  for _,word in ipairs(role.order) do
   if word~="dps" and role.count[word] and role.sides[word]==side and not (twins[word] and role.count[twins[word]]) then out[#out+1]=T((rates[word] and "role.stat." or "fact.")..word) end
  end
- if side=="kill" and R.blow(role,18) then out[#out+1]=T("role.wand") end
+ -- Before level 40 the wand comes first, as long as a point of its damage outweighs one of spell damage in the order of the
+ -- pieces (Path.lua): not once a Warlock drains life instead.
+ if side=="kill" and R.blow(role,18) then table.insert(out,S.live.level<40 and (S.path.weights().bow or 0)>1 and 1 or #out+1,T("role.wand")) end
  return out
 end
 
--- What is lost on one side of such a pair and won on the other is one number: "-14 aux sorts, +21 Ombre" is seven more.
+-- What is lost on one side of such a pair and won on the other is one number: "-14 aux sorts, +21 Ombre" is seven more,
+-- "+11 Force, -12 PA" is ten.
+local function merge(list,a,b,rate)
+ local i,j
+ for n,fact in ipairs(list) do
+  if fact.delta and not fact.neutral and not fact.slot then if fact.key==a then i=n elseif fact.key==b then j=n end end
+ end
+ if not (i and j) or list[i].delta*list[j].delta>0 then return end
+ local parts,sum={},list[i].delta*rate+list[j].delta
+ for _,fact in ipairs({list[i],list[j]}) do
+  for _,q in ipairs(fact.parts or {{fact.key,fact.delta}}) do parts[#parts+1]=q end
+ end
+ -- force: Strength is in it. The order of the pieces still weighs each of its numbers (W.balance).
+ list[i]=math.abs(sum)>1e-9 and {key=b,delta=sum,parts=parts,force=rate>1 or list[i].force or list[j].force or nil} or false
+ table.remove(list,j)
+ for n=#list,1,-1 do if not list[n] then table.remove(list,n) end end
+ return true
+end
 function R.join(list)
- local pair=R.now.pair
- if not pair then return list end
- local at={}
- for j,fact in ipairs(list) do if fact.delta and not fact.neutral and not fact.slot then at[fact.key]=j end end
- local a,b=at[pair[1]],at[pair[2]]
- if not (a and b) or list[a].delta*list[b].delta>0 then return list end
- local one,two=list[a].delta,list[b].delta
- list[a]={key=pair[2],delta=one+two,parts={{pair[1],one},{pair[2],two}}}
- table.remove(list,b)
- if math.abs(one+two)<1e-9 then table.remove(list,a) end
+ local pair,force=R.now.pair,R.now.force
+ while pair and merge(list,pair[1],pair[2],1) or force and (merge(list,"str","ap",2) or merge(list,"str","feral",2)) do end
  return list
 end
 
 -- ---- what the numbers leave out. Nothing fights for these classes: an effect or the bonus of a set stays unread.
--- It can only help its owner, so it never weakens an answer that already goes its way.
+-- It can only help its owner, so it never weakens an answer that already goes its way. Two leathers take something back,
+-- a tenth more damage from fire and a quarter of the speed: theirs can go either way.
+local costly={[9509]=true,[273084]=true}
 local function silent(id)
  local i=db.items[id]
  return i and ((i.ranged or 0)>5 or i.effects and not (i.stated and not i.skills and not i.mobs)) or false
@@ -259,11 +307,14 @@ R.silent=silent
 function R.beyond(old,new)
  local more,less
  for _,slot in ipairs(M.slots) do
-  if old[slot]~=new[slot] then more=more or silent(new[slot]) and "limit.new";less=less or silent(old[slot]) and "limit.old" end
+  if old[slot]~=new[slot] then
+   more=more or silent(new[slot]) and "limit.new" or costly[old[slot]] and "limit.old" or nil
+   less=less or silent(old[slot]) and "limit.old" or costly[new[slot]] and "limit.new" or nil
+  end
  end
  local a,b=M.setCounts(old),M.setCounts(new)
- for set,steps in pairs(db.setSteps) do
-  for _,n in ipairs(steps) do
+ for set,steps in pairs(db.setOpen) do
+  for n in pairs(steps) do
    if (a[set] or 0)<n and (b[set] or 0)>=n then more=more or "limit.setNew" elseif (a[set] or 0)>=n and (b[set] or 0)<n then less=less or "limit.setOld" end
   end
  end
@@ -276,25 +327,52 @@ function R.note(before,after)
  -- The weights were measured with one way to hold the weapons.
  if R.now.main and not R.now.forms and old[16] and new[16] and two(old[16])~=two(new[16]) then return T("points.hands") end
  local more,less=R.beyond(old,new)
- if more and less then return T("limit.both") end
+ if more and less then return T(more~=less and "limit.both" or more) end
  if more then return T(more),"gain" end
  if less then return T(less),"loss" end
+end
+-- What an effect adds to a weapon: a tenth of its damage, 18 % at most, Thunderfury apart, for the 167 blades and wands whose
+-- rate and damage the reference gives. A weapon that strikes a fifth harder than the other is past it, whatever that one does. When the reference
+-- knows what it does, a quarter more than that is enough: techniques multiply the blows, not the effect.
+-- which: the side whose effect stands in the way, "old" for a gain, "new" for a loss. A wand (5) is a weapon like another here.
+local function past(row,old,new,which)
+ local id=which=="old" and old[row.slot] or new[row.slot]
+ local i,known=db.items[id],S.facts.effect(id)
+ if not i or not i.low or i.ranged and i.ranged~=5 or i.set then return false end
+ for _,fact in ipairs(row.list) do
+  if fact.key=="dps" and fact.slot==row.slot and not fact.neutral then
+   local ahead=which=="old" and fact.delta or -fact.delta
+   if ahead<(known and 1.25*known or .2*(i.low+i.high)/2/(i.speed or 1)) then return false end
+   local a,b=M.copy(old),M.copy(new)
+   a[row.slot],b[row.slot]=nil,nil
+   local more,less=R.beyond(a,b)
+   return not (which=="old" and less or which=="new" and more)
+  end
+ end
+ return false
 end
 -- The same for a comparison of statistics (Facts.lua): an answer that an unread effect could turn is left open.
 function R.settle(row,old,new)
  local more,less=R.beyond(old,new)
  if not (more or less) then return end
- row.beyond=T(more and less and "limit.both" or more or less)
- if row.open=="mixed" or row.open=="type" or row.open=="armor" or row.open=="untrained" then return end
+ row.beyond=T(more and less and more~=less and "limit.both" or more or less)
+ if row.open=="mixed" or row.open=="type" or row.open=="armor" then return end
  if row.direction=="gain" and not less or row.direction=="loss" and not more then row.least=true;return end
+ if row.direction=="gain" and past(row,old,new,"old") or row.direction=="loss" and past(row,old,new,"new") then return end
  -- seems: what the numbers alone would say, for the page of a slot.
  row.seems,row.direction,row.open=row.direction,nil,"effect"
 end
--- A tank counts armor, but a few points between two pieces are not a trade-off: a twentieth of the piece.
-function R.weigh(facts,old,new)
- if R.now.side~="hold" then return end
+-- A tank counts armor, but a few points between two pieces are not a trade-off: a twentieth of the piece. Below level 60
+-- a Warrior, a Paladin or a Shaman who strikes takes every blow himself: he counts it from a twentieth of all he wears,
+-- plate for mail.
+function R.weigh(facts,old,new,worn)
+ local hold=R.now.side=="hold"
+ if not hold and not (R.now.main and S.live and S.live.level<60 and S.path.minds("armorValue")) then return end
  for _,fact in ipairs(facts) do
-  if fact.key=="armorValue" and math.abs(fact.delta)<.05*math.max(DeltaSimArmor[old] or 0,DeltaSimArmor[new] or 0) then fact.neutral=true end
+  if fact.key=="armorValue" then
+   if hold and math.abs(fact.delta)<.05*math.max(DeltaSimArmor[old] or 0,DeltaSimArmor[new] or 0) then fact.neutral=true
+   elseif not hold and math.abs(fact.delta)>=.05*(worn.stats.armorValue or 0) then fact.neutral=nil end
+  end
  end
 end
 
@@ -306,31 +384,81 @@ local function raises(r)
  for _,fact in ipairs(r.list or {}) do
   if fact.delta and not fact.neutral and fact.key~="unskilled" and fact.delta>0 then
    local side=fact.key=="dps" and "kill" or role.sides[fact.key]
-   if side==first or side=="kill" and role.side=="hold" or side=="mana" and role.side=="heal" or fact.key=="dps" then return true end
+   -- Mana is what a healer heals with, and what these two kill with: Spirit Tap turns the Spirit of a Priest into the next
+   -- fight, and a Mage alone spends a fifth of his time drinking (docs/MAGE.md). Life Tap turns the life of a Warlock into
+   -- mana: whatever counts for him is a reason (docs/CLASSES.md).
+   if side==first or side=="kill" and role.side=="hold" or side=="mana" and (role.side=="heal" or key=="PRIEST" or key=="MAGE") or fact.key=="dps" or key=="WARLOCK" then return true end
   end
  end
  return false
 end
+-- What its numbers say of a weapon that a weapon master teaches first (Facts.lua), else its answer.
+local function told(r) if r.once then return r.once[1],r.once[2] end return r.direction,r.open end
 function R.useful(r)
- if r.direction~="gain" and r.open~="mixed" or not raises(r) then return false end
+ local direction,open=told(r)
+ if direction~="gain" and open~="mixed" or not raises(r) then return false end
  local up,down=S.path.balance(r.list)
  return up>=1.25*down
 end
+-- Who kills alone and heals in dungeons would sell a good staff if nobody said a word. For a choice that cannot be taken
+-- back, a quest reward or a roll: the first side that the player does not play today ("heal", "kill", "hold") for which
+-- this piece would be shown among those worth going for, and how much, to choose between two pieces. The page of that role
+-- has its numbers, one click away.
+-- A healer wants healing or mana on it: the critical strikes of a helmet of Strength are no reason to keep it for him.
+local feeds={heal=true,int=true,spi=true,mp5=true,mana=true}
+-- Who holds a two-handed weapon has no hand for the shield of his other role: it is read against the hand that he would free.
+local function serves(item,base,before)
+ local most
+ local both=R.shield(R.now) and two(base.gear[16])
+ for _,slot in ipairs(item.slots) do
+  local own,total=base,before
+  if both and slot==17 then own=M.copy(base);own.gear[16],own.ench[16],own.suffix[16]=nil,nil,nil;total=S.facts.total(own) end
+  local r=S.facts.row(own,total,item,slot)
+  local up,down=S.path.balance(r.list)
+  local least=math.max(1,(slot>15 and .05 or .1)*S.path.measure(base.gear[slot],base.suffix[slot]))
+  local fit=R.now.side~="heal"
+  for _,fact in ipairs(r.list or {}) do fit=fit or feeds[fact.key] and (fact.delta or 0)>0 end
+  if fit and not r.error and not r.untrained and up-down>=least and R.useful(r) then most=math.max(most or 0,up-down) end
+ end
+ return most
+end
+function R.other(item)
+ if #list<2 or not item or not S.facts.available() then return end
+ local own,base,seen=R.now,S.loot.baseline(),{[R.now.side]=true}
+ local before=S.facts.total(base)
+ for _,role in ipairs(list) do
+  if not seen[role.side] then
+   R.now=role
+   local ok,gain=pcall(serves,item,base,before)
+   R.now=own
+   if not ok then error(gain,0) end
+   if gain then return role.side,gain end
+  end
+ end
+end
+-- The same question for a tooltip and for the page of the bags: a piece that is no better today is not one to sell yet. The
+-- answer is kept until the character or his role changes, since both are drawn all the time.
+local also={}
+function R.also(item,verdict)
+ for _,row in ipairs(verdict and verdict.rows or {}) do if row.direction=="gain" or row.cause or not row.facts then return end end
+ if also.live~=S.live or also.role~=R.now then also={live=S.live,role=R.now} end
+ if also[item.key]==nil then also[item.key]=R.other(item) or false end
+ return also[item.key] or nil
+end
 -- It would be, if an effect that nobody reads did not stand in the way: something to check, never an advice.
-function R.check(r) return r.open=="effect" and r.seems=="gain" and raises(r) or false end
--- An order for the lists only, never a number on screen: the weights of the role, else what a caster looks at.
-local rough={kill={sp=1,int=.6,hr=1,sh=8,cr=.6,sc=8,haste=.8,cast=8,pierce=1,spi=.3,mp5=.8,mana=.03,sta=.2,arcane=.8,fire=.8,frost=.8,nature=.6,shadow=.8,holy=.8},
- heal={heal=1,int=.6,cr=.5,sc=6,haste=.4,cast=4,spi=.5,mp5=1,mana=.03,sta=.2}}
+function R.check(r) return select(2,told(r))=="effect" and r.seems=="gain" and raises(r) or false end
+-- An order for the lists only, never a number on screen: the weights that the reference publishes for the role, else those
+-- of the levels (Path.lua), which know its schools of magic.
 function R.priority()
  local profile=R.weights()
- return profile and profile.weights or rough[R.now.side] or rough.kill
+ return profile and profile.weights or (S.path.weights())
 end
 local ep=class.ep
 ep.labels=setmetatable({},{__index=function(_,word) return capital(S.texts["fact."..word] or word) end})
 -- "+15 Force   ·   +33 pts", in the unit of the answer above it.
 function R.line(q)
  local number=S.facts.number
- return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..S.unit
+ return S.count(number(q.diff,true),T("fact."..q.key)).."   ·   "..number(q.amount,true).." "..S.unit..(q.capped and "   ·   "..T("points.capped") or "")
 end
 -- What a comparison by points leaves aside: stamina for who kills, said rather than forgotten.
 function R.unweighed(before,after)
@@ -341,8 +469,6 @@ function R.unweighed(before,after)
  end
  if #out>0 then return T("points.aside",table.concat(out,", ")) end
 end
--- What a percentage says, its rating says better: left out of the lists of what is worth the most.
-R.percent={crit=true,sc=true,hit=true,sh=true,rhit=true,holyHit=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true}
 R.sync()
 
 -- ---- /dsim role, points, stats. What asks for a fight says that there is none.

@@ -91,8 +91,8 @@ def plain(token):
     left=json.loads(Path(".ref/forever/assets/database/leftover_db.json").read_text(encoding="utf-8"))
     def fits(i):
         kind=i.get('type',0)
-        # A ring that the first three classes never had (tools/gear.py, FORGOTTEN).
-        if token=='PALADIN' and i['id']==12947:return False
+        # A ring that the first three classes never had, and a knife that only Rogues receive (tools/gear.py, FORGOTTEN).
+        if token=='PALADIN' and i['id']==12947 or token!='ROGUE' and i['id']==20086:return False
         if i.get('reqLvl',0)>60 or i.get('armorType',0)>armor or i.get('classAllowlist') and number not in i['classAllowlist']:return False
         if kind==14:return i.get('rangedWeaponType') in ranged
         if kind==13:
@@ -147,9 +147,37 @@ def plain(token):
         for ids in (b.gear or {}).values() if b.gear else ():assert ids in {i['id'] for i in first},(b.name,ids)
     print(token,'verified',len(first),'+',len(more),'items,',len(seen),'sets of weights,',len(module.builds),'builds,',*(['%d rates of effects,'%rates] if rates else []),'against the reference')
 
+# What the tooltip of a bonus says for each statistic that is read from its spell.
+SAID={'ap':'attack power','int':'intellect','str':'strength','agi':'agility','sta':'stamina','spi':'spirit','sp':'damage','heal':'healing','hit':'hit','sh':'hit','crit':'critical strike','sc':'critical strike',
+ 'mp5':'mana','hp5':'health','def':'defense','armorValue':'armor','speed':'attack speed','cast':'casting speed','exp':'dodged','blockp':'block','fire':'fire','frost':'frost','shadow':'shadow','holy':'holy',
+ 'nature':'nature','arcane':'arcane','rap':'ranged attack power'}
+def bonuses():
+    """The statistics of the set bonuses come from the spells of the reference; its tooltips, written apart, say the same."""
+    texts=json.loads(Path(".ref/forever/assets/database/tooltips.json").read_text(encoding="utf-8"))
+    def words(d):
+        return d if isinstance(d,str) else ''.join(map(words,d)) if isinstance(d,list) else ' '
+    seen,counted,effects=set(),0,0
+    for token in ('ROGUE','HUNTER',*PLAIN):
+        db=load(token).globals().DeltaSimCatalog
+        kept=token in ('ROGUE','HUNTER')
+        for number,name in db.setNames.items():
+            set_=texts['sets'][str(number)]
+            assert set_['n']==name and sorted({n for n,_ in set_['b']})==list(db.setSteps[number].values()),name
+            for n in {n for n,_ in set_['b']}:
+                said=' / '.join(words(texts['spells'].get(str(spell),{}).get('d','')) for m,spell in set_['b'] if m==n).lower()
+                given=dict((db.setGives[number][n] or {}).items()) if db.setGives[number][n] else {}
+                numbers={float(v) for v in re.findall(r'\d+(?:\.\d+)?',said)}
+                for word,v in given.items():assert SAID[word] in said and v in numbers,(name,n,word,v,said)
+                # Nothing given and nothing left open: a resistance alone, or a number that this engine does not read.
+                if not given and not db.setOpen[number][n]:assert kept or 'resistance' in said,(name,n,said)
+                if (number,n) not in seen and not kept:seen.add((number,n));counted+=bool(given);effects+=bool(db.setOpen[number][n])
+    assert counted>90 and effects>90,(counted,effects)
+    print('Set bonuses: %d give statistics, as their tooltips say, %d have an effect that stays open OK'%(counted,effects))
+
 if __name__=="__main__":
     for key in ['HUNTER','PALADIN']:test(key)
     for key in PLAIN:plain(key)
+    bonuses()
     # A class that the game does not have yet is told so, without an error.
     vm=load('MONK')
     vm.execute("""

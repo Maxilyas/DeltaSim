@@ -118,19 +118,6 @@ def build():
     # Its direct damage, 42 of fire and 14 of frost, is only in the text of the piece (items_weapons.go).
     rules[6909]['procs'][0].update(min=56,max=56);tips[6909]='56 dégâts + '+tips[6909]
     return dict(effects=rules,tips=tips,unrated=unrated,harmless=harmless,missing=missing,hamstring=hamstring)
-# Where the table written for the Rogue (tools/effect_rules.py, tools/generate.py) is not what the reference plays for the
-# one who wears the piece: rates of its database, a bleed doubled from behind, armor lost with the wound, a brooch that
-# only stings Furbolgs (family 15), the lash that follows the rage of Sul'thraze, a drain that always lands,
-# and the Torturing Poker, which only hears the blows that deal damage.
-FIXES={12790:dict(ppm=.5),13053:dict(ppm=.95),12791:dict(dot=dict(tick=28,period=1,dur=7)),17766:dict(wears=dict(amount=100,dur=30)),
- 11635:dict(wears=dict(amount=50,dur=14)),269741:dict(onlyFamily=15),
- 9372:dict(dot=dict(tick=159,period=5,dur=5,keeps=True)),14541:dict(alwaysHits=True),7682:dict(aura=True)}
-# Every blow of Iceblade Hacker chills, beside its bolt (items_weapons.go).
-MORE={13952:dict(spell=1298414,label='Iceblade Hacker',hears='weapon',chance=1,kind='damage',school='Frost',magic=False,canCrit=True,alwaysHits=True,aura=True,min=40.7,max=40.7)}
-# Demonfork, Farraki Kris: the ticks of a leech never crit.
-STEADY=[16603,1294644]
-# Ragged John's Neverending Cup only takes strength away: the reference never drinks it.
-IDLE=[15873]
 ANY=dict(mhWhite=True,mhSpecial=True,ohWhite=True,ohSpecial=True)
 # Hand written in the reference (items_party.go, items_weapons.go): Darkspear, Claymore of Two Moons.
 SPECIAL={
@@ -142,28 +129,25 @@ WHITE=dict(mhWhite=True,ohWhite=True)
 # Sets, by number of pieces (sim/common/forever/items_sets.go, sim/warrior/items.go). `mods` change a technique.
 SETS={
  1:('The Gladiator',{4:dict(procs=[dict(spell=1301124,label='Roar of the Crowd',hears=ANY,chance=.072,kind='buff',stats=dict(haste=5),dur=10)])}),
- 65:("Spider's Kiss",{2:dict(procs=[dict(spell=17333,label="Spider's Kiss",hears=ANY,chance=.05,kind='armor',amount=100,stacks=1,dur=10,category='item')])}),
  123:('Bloodmail Regalia',{3:dict(procs=[dict(spell=1299739,label='Bloodmail',hears=WHITE,chance=.107,kind='damage',school='Physical',magic=False,canCrit=False,dot=dict(tick=7,period=1,dur=10))])}),
  189:('Battlegear of Valor',{5:dict(procs=[dict(spell=450589,label="Warrior's Resolve",hears=WHITE,ppm=1,kind='rage',amount=10)])}),
  1778:('Battlegear of Heroism',{4:dict(procs=[dict(spell=450589,label="Warrior's Resolve",hears=WHITE,ppm=1,kind='rage',amount=10)])}),
- 2071:('Teachings of the Furbolgs',{2:dict(procs=[dict(spell=1294071,label='Ferocity of the Barkskin',hears=ANY,chance=.1,kind='buff',stats=dict(ap=40),dur=15)])}),
- 2136:("Defias Enforcer's Garb",{5:dict(procs=[dict(spell=1324683,label='Defias Juggernaut',hears=ANY,ppm=1,icd=10,kind='buff',stats=dict(crit=2),dur=20)])}),
  474:("Vindicator's Battlegear",{5:dict(mods=[dict(kind='cost',value=-3,spells=['Whirlwind'])])}),
  496:("Conqueror's Battlegear",{3:dict(mods=[dict(kind='costPct',value=-35,spells=['BattleShout'])])}),
  523:("Dreadnaught's Battlegear",{6:dict(mods=[dict(kind='hit',value=5,spells=['HeroicStrike','SunderArmor'])])}),
  2102:('Battlegear of Glory',{5:dict(mods=[dict(kind='cooldown',value=-30,spells=['Bloodrage'])])}),
 }
 # Thresholds that count and that the engine leaves out, in words.
-SET_MISSING={161:{4:'Saignement à 5 % par coup non compté'},163:{4:'Dégâts du Sacré par coup non comptés'},261:{4:'Esprit d’Eskhandar non compté'}}
+SET_MISSING={163:{4:'Dégâts du Sacré par coup non comptés'},261:{4:'Esprit d’Eskhandar non compté'}}
 # Attack power against one kind of creature: Battlegear of Glory (sim/warrior/items.go), Defias Leather and Chain of the
 # Scarlet Crusade (items_sets.go). Humanoids are 6, the undead 8. Spirit of Eskhandar is in ManaProfiles.lua.
 SET_VERSUS={2102:{4:{6:36}},161:{3:{6:15}},163:{3:{8:30}}}
 # Two per cent more damage against the undead, from three pieces.
 SLAYER=[533,534,535,536]
 # Sets without any plain number, read one by one: modelled by the shared rules (Volcanic Armor, Rider of the
-# Plaguelands), or nothing that changes a Warrior's damage: speed on foot, defense, mana, resistances, Intercept, spells.
+# Plaguelands, Spider's Kiss, Defias Leather, Teachings of the Furbolgs, Defias Enforcer's Garb), or nothing that changes a Warrior's damage: speed on foot, defense, mana, resistances, Intercept, spells.
 # Two more only help a tailor or a leatherworker, which nobody can read from the outside: they stay named as not counted.
-SET_READ=[141,2130,241,441,443,444,490,492,495,2132,2133,2134,2135]
+SET_READ=[65,141,161,2071,2130,2136,241,441,443,444,490,492,495,2132,2133,2134,2135]
 SET_CRAFT=[421,442]
 def whole(stats,path):
     """The statistics of the sets, with an empty row for those that are known by another way. Without a row, the profile
@@ -176,4 +160,4 @@ def lines(lua):
     """The assignments of the class module (tools/gear_modules.py)."""
     found=build()
     sets={id:dict(name=name,bonuses={n:dict(procs=b.get('procs',[]),mods=b.get('mods',[])) for n,b in steps.items()}) for id,(name,steps) in SETS.items()}
-    return ['module.%s=%s'%(k,lua(v)) for k,v in dict(found,setEffects=sets,setMissing=SET_MISSING,setVersus=SET_VERSUS,slayer=SLAYER,fixes=FIXES,more=MORE,steady=STEADY,idle=IDLE).items()]
+    return ['module.%s=%s'%(k,lua(v)) for k,v in dict(found,setEffects=sets,setMissing=SET_MISSING,setVersus=SET_VERSUS,slayer=SLAYER).items()]

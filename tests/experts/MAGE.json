@@ -1,0 +1,493 @@
+[
+ {
+  "role": "frost",
+  "level": 8,
+  "worn": "18=263428",
+  "slot": 18,
+  "must": [
+   11287
+  ],
+  "top": 1,
+  "why": "The first purchase of a Mage: any enchanter makes the Lesser Magic Wand for level 5, 11.3 damage a second against 4.2."
+ },
+ {
+  "role": "frost",
+  "level": 13,
+  "faction": "Horde",
+  "worn": "18=11287",
+  "slot": 18,
+  "must": [
+   11288
+  ],
+  "never": [
+   5069
+  ],
+  "top": 1,
+  "why": "The Greater Magic Wand, for level 13: half as much damage again as the first one, with 2 of spell damage."
+ },
+ {
+  "role": "fire",
+  "level": 15,
+  "worn": "18=11287",
+  "slot": 18,
+  "must": [
+   279896,
+   11288
+  ],
+  "why": "Deepblaze, from a quest under Ironforge, or the Greater Magic Wand: 18.5 and 17.5 damage a second against 11.3."
+ },
+ {
+  "role": "frost",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "18=11288",
+  "slot": 18,
+  "must": [
+   5243,
+   5198
+  ],
+  "never": [
+   5210,
+   5211
+  ],
+  "why": "Firebelcher and Cookie's Stirring Rod: 23.2 and 22.3 damage a second. The wands of the vendors for this level do no better than the worn one."
+ },
+ {
+  "role": "arcane",
+  "level": 24,
+  "faction": "Horde",
+  "worn": "18=5243",
+  "slot": 18,
+  "must": [
+   7001
+  ],
+  "top": 1,
+  "why": "Gravestone Scepter, from a quest of Blackfathom Deeps: 29 damage a second. Nothing comes near at this level."
+ },
+ {
+  "role": "frost",
+  "level": 31,
+  "worn": "18=7001",
+  "slot": 18,
+  "later": [
+   7514
+  ],
+  "why": "The wand of the class chain asks for a book of the Scarlet Monastery library: announced for level 35, not offered before."
+ },
+ {
+  "role": "frost",
+  "level": 36,
+  "worn": "18=7001",
+  "slot": 18,
+  "must": [
+   7514
+  ],
+  "never": [
+   7513,
+   11263
+  ],
+  "why": "Icefury Wand: 37 damage a second and 9 of Frost damage, from the class chain."
+ },
+ {
+  "role": "fire",
+  "level": 36,
+  "faction": "Horde",
+  "worn": "18=7001",
+  "slot": 18,
+  "must": [
+   7513
+  ],
+  "never": [
+   7514,
+   11263
+  ],
+  "why": "The same quest lets him choose the wand of his school: Ragefire for Fire."
+ },
+ {
+  "role": "arcane",
+  "level": 36,
+  "faction": "Horde",
+  "worn": "18=7001",
+  "slot": 18,
+  "must": [
+   11263
+  ],
+  "never": [
+   7514,
+   7513
+  ],
+  "why": "And Nether Force for Arcane."
+ },
+ {
+  "role": "fire",
+  "level": 49,
+  "worn": "18=274655",
+  "slot": 18,
+  "must": [
+   11748
+  ],
+  "top": 1,
+  "why": "Pyric Caduceus, from Blackrock Depths: 52.5 damage a second and 13 of Fire damage."
+ },
+ {
+  "role": "frost",
+  "level": 49,
+  "faction": "Horde",
+  "worn": "18=274655",
+  "slot": 18,
+  "must": [
+   276735,
+   17745
+  ],
+  "why": "Tidesong Wand and Noxious Shooter: 51 and 50 damage a second. The Fire damage of Pyric Caduceus is nothing for Frost."
+ },
+ {
+  "role": "frost",
+  "level": 15,
+  "faction": "Horde",
+  "worn": "16=263937",
+  "slot": 16,
+  "must": [
+   15444
+  ],
+  "never": [
+   271095
+  ],
+  "top": 1,
+  "why": "Staff of Orgrimmar, from Ragefire Chasm: 18 of spell damage. The dagger of the Hall of Thanes is for the Alliance."
+ },
+ {
+  "role": "frost",
+  "level": 15,
+  "worn": "16=15397",
+  "slot": 16,
+  "must": [
+   271095
+  ],
+  "never": [
+   15445
+  ],
+  "top": 1,
+  "why": "Fang of Magmatus: 18 of spell damage and Intellect on a dagger at level 13."
+ },
+ {
+  "role": "frost",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=15444,18=11288",
+  "slot": 16,
+  "must": [
+   271215
+  ],
+  "never": [
+   1484
+  ],
+  "why": "Coldspire Staff: 32 of Frost damage, the staff of a Frost Mage at this level."
+ },
+ {
+  "role": "fire",
+  "level": 20,
+  "faction": "Horde",
+  "worn": "16=15444,18=11288",
+  "slot": 16,
+  "must": [
+   6505
+  ],
+  "never": [
+   271215,
+   1484
+  ],
+  "why": "The Frost damage of the Coldspire Staff is nothing for Fire."
+ },
+ {
+  "role": "frost",
+  "level": 30,
+  "worn": "16=1155,18=7001",
+  "slot": 16,
+  "must": [
+   6691
+  ],
+  "top": 1,
+  "why": "With a staff in hand, a dagger comes with an object for the other hand: Swinetusk Shank, 40 of spell damage in one hand."
+ },
+ {
+  "role": "arcane",
+  "level": 33,
+  "faction": "Horde",
+  "worn": "16=1155,18=7001",
+  "slot": 16,
+  "must": [
+   7757
+  ],
+  "why": "Windweaver Staff: 51 of Arcane damage, for the only role that uses it."
+ },
+ {
+  "role": "frost",
+  "level": 33,
+  "faction": "Horde",
+  "worn": "16=1155,18=7001",
+  "slot": 16,
+  "never": [
+   7757
+  ],
+  "why": "The same staff is worth nothing to Frost."
+ },
+ {
+  "role": "frost",
+  "level": 34,
+  "worn": "16=6691,17=273027,18=7001",
+  "slot": 16,
+  "must": [
+   7714
+  ],
+  "top": 1,
+  "why": "Hypnotic Blade, from Arcanist Doan: 44 of spell damage and 8 of Intellect in one hand."
+ },
+ {
+  "role": "frost",
+  "level": 40,
+  "worn": "16=7714,17=7685,18=7514",
+  "slot": 16,
+  "must": [
+   274381
+  ],
+  "why": "Coldbringer Spine, from the last boss of Razorfen Downs: 59 of Frost damage and 20 of Spirit."
+ },
+ {
+  "role": "fire",
+  "level": 40,
+  "worn": "16=7714,17=7685,18=7513",
+  "slot": 16,
+  "must": [
+   274998
+  ],
+  "never": [
+   274381
+  ],
+  "top": 1,
+  "why": "A staff of Frost damage is no weapon for Fire. Shadowlight Athame is: 52 of spell damage in one hand."
+ },
+ {
+  "role": "fire",
+  "level": 53,
+  "faction": "Horde",
+  "worn": "16=17719,17=7685,18=11748",
+  "slot": 16,
+  "must": [
+   22266
+  ],
+  "top": 1,
+  "why": "Flarethorn: 81 of Fire damage in one hand, from Blackrock Depths."
+ },
+ {
+  "role": "frost",
+  "level": 53,
+  "faction": "Horde",
+  "worn": "16=274998,17=7685,18=276735",
+  "slot": 16,
+  "must": [
+   20035
+  ],
+  "never": [
+   22266
+  ],
+  "top": 5,
+  "why": "Flarethorn only helps Fire. The Glacial Spike of his own class quest gives 60 of spell damage."
+ },
+ {
+  "role": "frost",
+  "level": 36,
+  "faction": "Horde",
+  "worn": "16=7714,17=273027,18=7514",
+  "slot": 17,
+  "must": [
+   7685
+  ],
+  "why": "Orb of the Forgotten Seer: 14 of spell damage for the left hand, kept for ten levels."
+ },
+ {
+  "role": "frost",
+  "level": 25,
+  "faction": "Horde",
+  "worn": "1=4368",
+  "slot": 1,
+  "must": [
+   7048
+  ],
+  "never": [
+   253977
+  ],
+  "why": "Azure Silk Hood: 10 of Frost damage and Stamina. The Filigreed Silky Circlet binds to the tailor who makes it."
+ },
+ {
+  "role": "fire",
+  "level": 25,
+  "faction": "Horde",
+  "worn": "1=4368",
+  "slot": 1,
+  "never": [
+   7048
+  ],
+  "why": "A hood of Frost damage is nothing for Fire."
+ },
+ {
+  "role": "fire",
+  "level": 25,
+  "worn": "9=1974",
+  "slot": 9,
+  "must": [
+   210781
+  ],
+  "top": 1,
+  "why": "Phoenix Bindings: 13 of Fire damage on the wrists, for ten levels."
+ },
+ {
+  "role": "fire",
+  "level": 20,
+  "worn": "10=4310",
+  "slot": 10,
+  "must": [
+   4331
+  ],
+  "top": 2,
+  "why": "Phoenix Gloves: 9 of Fire damage."
+ },
+ {
+  "role": "frost",
+  "level": 24,
+  "worn": "7=10048",
+  "slot": 7,
+  "must": [
+   6903,
+   7046
+  ],
+  "why": "Gaze Dreamer Pants, 12 of spell damage and 9 of Spirit, and Azure Silk Pants, 10 of Frost damage."
+ },
+ {
+  "role": "frost",
+  "level": 31,
+  "faction": "Horde",
+  "worn": "15=4311",
+  "slot": 15,
+  "must": [
+   7053
+  ],
+  "top": 2,
+  "why": "Azure Silk Cloak: 10 of Frost damage and Spirit."
+ },
+ {
+  "role": "frost",
+  "level": 35,
+  "worn": "3=3748",
+  "slot": 3,
+  "must": [
+   7060
+  ],
+  "why": "Azure Shoulders: 13 of Frost damage, more than what the bosses of this level give."
+ },
+ {
+  "role": "fire",
+  "level": 36,
+  "faction": "Horde",
+  "worn": "5=7728",
+  "slot": 5,
+  "must": [
+   2231
+  ],
+  "top": 1,
+  "why": "Inferno Robe, the reward for Baron Vardus: 23 of Fire damage on the chest."
+ },
+ {
+  "role": "fire",
+  "level": 35,
+  "worn": "5=7728",
+  "slot": 5,
+  "must": [
+   7711
+  ],
+  "never": [
+   2231
+  ],
+  "why": "Robe of Doan: 16 of Fire damage, for Fire only. The Inferno Robe is a quest of the Horde."
+ },
+ {
+  "role": "frost",
+  "level": 40,
+  "faction": "Horde",
+  "worn": "5=7728,10=4319",
+  "slot": 5,
+  "must": [
+   10021
+  ],
+  "top": 1,
+  "why": "Dreamweave Vest: 18 of spell damage with Intellect and Spirit, from a tailor."
+ },
+ {
+  "role": "fire",
+  "level": 44,
+  "worn": "8=20641",
+  "slot": 8,
+  "must": [
+   10044
+  ],
+  "top": 1,
+  "why": "Cindercloth Boots: 21 of Fire damage."
+ },
+ {
+  "role": "arcane",
+  "level": 45,
+  "worn": "1=9429",
+  "slot": 1,
+  "must": [
+   10041
+  ],
+  "top": 1,
+  "why": "Dreamweave Circlet: 21 of spell damage on the head, with Intellect and Spirit."
+ },
+ {
+  "role": "frost",
+  "level": 42,
+  "faction": "Horde",
+  "worn": "13=273643",
+  "slot": 13,
+  "must": [
+   274641
+  ],
+  "top": 1,
+  "why": "Theka's Last Breath: 6 mana every 5 seconds, when no trinket of this level gives spell damage."
+ },
+ {
+  "role": "fire",
+  "level": 50,
+  "faction": "Horde",
+  "worn": "13=274641",
+  "slot": 13,
+  "must": [
+   20036
+  ],
+  "top": 1,
+  "why": "Fire Ruby, from the class quest of the Sunken Temple: 14 of Fire damage."
+ },
+ {
+  "role": "frost",
+  "level": 50,
+  "worn": "2=7722",
+  "slot": 2,
+  "must": [
+   20037
+  ],
+  "top": 1,
+  "why": "The same quest offers the Arcane Crystal Pendant: 16 of spell damage and 6 of Intellect."
+ },
+ {
+  "role": "frost",
+  "level": 24,
+  "worn": "16=5201,18=5243",
+  "slot": 16,
+  "never": [
+   2549,
+   1484
+  ],
+  "why": "Staff of the Shade and Witching Stave only help Shadow spells."
+ }
+]

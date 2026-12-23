@@ -221,7 +221,7 @@ function N.search(work,pause)
   end
   if not best then return end
   current=best
-  if not O.best or best.gain>O.best.delta then O.best={base=best.base,delta=best.gain,margin=best.around,dps=best.dps,n=firm,changes=changes(best.base)} end
+  if not O.best or best.gain>O.best.delta then O.best={base=best.base,from=base,delta=best.gain,margin=best.around,dps=best.dps,n=firm,changes=changes(best.base)} end
   return true
  end
  -- The best piece of each slot, as they were measured one by one. known fills the places it can.
@@ -375,7 +375,7 @@ function N.search(work,pause)
  if current.profile~=ref then
   local res=race({ref,current.profile},n,true)
   local delta,margin=S.pairedDiff(res[1].samples,res[2].samples,n)
-  O.results[1]={base=current.base,delta=delta,margin=margin,old=res[1].dps,dps=res[2].dps,n=n,note=current.profile.warnings[1] or ref.warnings[1],changes=changes(current.base)}
+  O.results[1]={base=current.base,from=base,delta=delta,margin=margin,old=res[1].dps,dps=res[2].dps,n=n,note=current.profile.warnings[1] or ref.warnings[1],changes=changes(current.base)}
  else O.results[1]={base=base,delta=0,margin=0,old=0,dps=0,n=n,changes={}} end
  P.done=P.total
  O.best,O.complete,O.original=O.results[1],true,base
