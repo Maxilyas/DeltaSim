@@ -1004,8 +1004,8 @@ assert(v.cause=="hands" and v.status=="unusable" and S.verdict.label(v)=="Mains 
 start();R=S.roles;gear(50);S.state.talentString=S.class.builds[1].code;reread()
 assert(R.now.key=="retribution" and R.why=="talents" and R.fights() and not S.engine and not S.mana and S.facts.available() and S.unit=="",R.why)
 E.navigate(3);local text=all()
-assert(text:find("Avant le niveau 60, je ne simule pas de combat",1,true) and text:find("Au niveau 60, je simule tes combats",1,true) and not text:find("pour ta classe",1,true),text)
-assert(#S.essentialModel().contexts==3)
+assert(text:find("Pour ta classe, une bêta estime aussi ton DPS à ton niveau.",1,true) and text:find("Au niveau 60, je simule tes combats",1,true) and text:find("Ton vrai DPS se lit dans « Mes vrais combats ».",1,true),text)
+assert(#S.essentialModel().contexts==3 and S.essentialModel().offer)
 -- The answer for later: only for the role that will have its fights.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 H.choose(H.builds()[1]);settle();assert(R.why=="road" and H.applies() and H.now and H.now.ref and not H.now.ref.error,tostring(H.lastError))
