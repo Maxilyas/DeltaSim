@@ -1,0 +1,65 @@
+-- What a character is before level 60, for the fights that are played there (docs/AVANT-60.md). At level 60 every number is
+-- the one that the engines hold already, and none of them asks here.
+-- The statistics of a Human without a piece, those of the original game: at level 60 they are the ones of WoW Forever
+-- (sim/core/base_stats.go), and the Season of Discovery simulator of the same authors holds levels 25, 40 and 50 (wowsims/sod,
+-- sim/core/base_stats.go, MIT). Between two of them, a straight line: never more than a point away.
+local class=DeltaSimClasses.active
+if not class then return end
+local G={}
+DeltaSimGrowth=G
+local floor,max=math.floor,math.max
+-- Level, then Strength, Agility, Stamina, Intellect, Spirit, health and mana of the class, the critical strike of one point of
+-- Agility and of one point of Intellect, in percent.
+local rows=({
+ WARRIOR={{1,23,20,22,20,20,20,0},{25,54,39,50,23,28,274,0,.1111},{40,79,54,72,26,34,649,0,.0758},{50,98,66,90,28,39,1079,0,.0610},{60,120,80,110,30,45,1689,0,.05}},
+ PALADIN={{1,22,20,22,20,21,28,60},{25,48,34,47,36,38,266,552,.1075,.0357},{40,70,46,67,49,52,621,987,.0741,.0246},{50,86,55,82,59,63,966,1257,.0606,.02},{60,105,65,100,70,75,1381,1512,.0506,.0167}},
+ HUNTER={{1,20,23,21,20,21,46,65},{25,31,55,43,34,37,292,611,.0515,.0350},{40,40,81,61,46,49,667,1105,.0303,.0241},{50,47,102,74,55,59,1047,1420,.0234,.0197},{60,55,125,90,65,70,1467,1720,.0189,.0165}},
+ ROGUE={{1,21,23,21,20,20,45,0},{25,40,57,38,25,30,318,0,.0952},{40,55,84,52,29,37,703,0,.0556},{50,67,106,63,32,43,1068,0,.0427},{60,80,130,75,35,50,1523,0,.0345}},
+ PRIEST={{1,20,20,20,22,23,52,73},{25,25,26,30,53,55,302,497,.0769,.0457},{40,29,31,37,78,81,637,911,.0645,.0269},{50,32,35,43,98,102,972,1166,.0571,.0208},{60,35,40,50,120,125,1397,1376,.05,.0168}},
+ SHAMAN={{1,21,20,21,21,22,40,55},{25,41,31,45,43,47,257,505,.0971,.0422},{40,58,40,63,61,67,610,975,.0717,.0262},{50,70,47,78,74,82,947,1255,.06,.0208},{60,85,55,95,90,100,1280,1520,.0508,.0169}},
+ MAGE={{1,20,20,20,23,22,52,100},{25,23,25,28,55,53,315,481,.0720,.0475},{40,26,29,34,81,78,630,853,.0621,.0276},{50,28,32,39,102,98,955,1048,.0563,.0211},{60,30,35,45,125,120,1370,1213,.0514,.0168}},
+ WARLOCK={{1,20,20,21,22,22,43,90},{25,28,30,35,50,52,279,498,.0909,.0429},{40,34,37,46,72,75,634,923,.0698,.0262},{50,39,43,55,90,94,979,1163,.0588,.0204},{60,45,50,65,110,115,1414,1373,.05,.0165}},
+ DRUID={{1,21,20,20,22,22,44,60},{25,35,33,36,47,50,318,479,.1025,.0427},{40,46,43,49,67,72,683,854,.0719,.0260},{50,55,51,59,82,90,1038,1064,.0594,.0205},{60,65,60,70,100,110,1483,1244,.05,.0167}},
+})[class.key]
+-- Attack power that a level gives, before any Strength: so many for each, less the start. rap: the shots of a Hunter.
+local power=({WARRIOR={3,20},PALADIN={3,20},HUNTER={2,20,10},ROGUE={2,20},SHAMAN={2,20},DRUID={0,20}})[class.key] or {0,10}
+-- What a people adds to the Human of the same class, at every level: Strength, Agility, Stamina, Intellect, Spirit.
+local peoples={Human={0,0,0,0,0},Dwarf={2,-4,3,-1,-1},NightElf={-3,5,-1,0,0},Gnome={-5,3,-1,3,0},Orc={3,-3,2,-3,3},Undead={-1,-2,1,-2,5},Tauren={5,-5,2,-5,2},Troll={1,2,1,-4,1},
+ HighOrderSkyborne={-3,4,0,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
+local words={"str","agi","sta","int","spi","hp","mana"}
+local function around(level,k)
+ local a,b=rows[1],rows[2]
+ for i=2,#rows do a,b=rows[i-1],rows[i];if level<=b[1] then break end end
+ if k and not a[k] then a,b=rows[2],rows[3] end
+ return a,b,(level-a[1])/(b[1]-a[1])
+end
+-- Without a piece, a talent or a buff. The seven words above, and ap, rap.
+function G.bare(race,level)
+ local a,b,x=around(level)
+ local people,t=peoples[race] or peoples.Human,{}
+ for i,word in ipairs(words) do t[word]=floor(a[i+1]+(b[i+1]-a[i+1])*x+.5)+(people[i] or 0) end
+ t.ap=power[1]*level-power[2]
+ t.rap=power[3] and power[1]*level-power[3] or 0
+ return t
+end
+-- Percent of critical strikes for a point of Agility, of Intellect. What one per cent costs grows in a straight line.
+local function chance(level,k)
+ if (rows[#rows][k] or 0)==0 then return 0 end
+ local a,b,x=around(level,k)
+ return 1/(1/a[k]+(1/b[k]-1/a[k])*x)
+end
+function G.agility(level) return chance(level,9) end
+function G.intellect(level) return chance(level,10) end
+-- What armor takes away from the blows of an attacker of this level: armor/(armor+this) (sim/core/spell_resistances.go).
+function G.armor(level) return 400+85*level end
+-- The armor of a creature, by level (CreatureStatsByLevel, sim/core/base_stats_auto_gen.go: the game's own table).
+local creatures={20,21,46,82,126,180,245,322,412,518,545,580,615,650,685,721,756,791,826,861,897,932,967,1002,1037,1072,1108,1142,1177,1212,1247,1283,1317,1353,1387,1494,1607,1724,1849,1980,
+ 2117,2262,2414,2574,2742,2798,2853,2907,2963,3018,3072,3128,3183,3237,3292,3348,3402,3457,3512,3566,3622,3677,3731}
+function G.creature(level) return creatures[max(1,math.min(#creatures,floor(level)))] end
+-- The last rank that this level can learn, in a ladder that gives the level of each one. Nothing yet: 0. book: the ranks from
+-- there on come from a book of a raid.
+function G.known(levels,level,book)
+ local best=0
+ for i=1,math.min(#levels,(book or 99)-1) do if levels[i]<=level then best=i end end
+ return best
+end

@@ -35,6 +35,7 @@ Druid.lua
 Gear.lua
 Armory.lua
 Character.lua
+Growth.lua
 Profiles.lua
 Rotation.lua
 Engine.lua
