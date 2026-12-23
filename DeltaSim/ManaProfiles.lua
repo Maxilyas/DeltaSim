@@ -293,8 +293,16 @@ function M.build(b,settings)
   end
  end
  for id,n in pairs(p.sets) do
-  for qty,stats in pairs(db.sets[id] or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
-  if n>=2 and not db.sets[id] then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
+  -- Below level 60 the statistics of the other sets are read as where nothing fights, from the spells of their bonuses (Armory.lua):
+  -- only a bonus that does something else is left out, and said.
+  local gives,missed=db.sets[id],n>=2 and not db.sets[id]
+  if missed and bare and db.setGives[id] then
+   local played=I.sets[id] and I.sets[id].shared and I.sets[id].bonuses or {}
+   gives,missed=db.setGives[id],false
+   for qty in pairs(db.setOpen[id]) do missed=missed or n>=qty and not played[qty] end
+  end
+  for qty,stats in pairs(gives or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
+  if missed then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end
  if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36}) end

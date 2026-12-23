@@ -196,7 +196,6 @@ function D.fight(c,f,own,k)
   sealHit(t,struck,false,false)
  end
  local swingRate=1
- local weave -- what a swing changes for a hammer that takes time to throw, below
  -- What is left of the running swing stretches or shortens with the attack speed (core/attack.go, rescaleSwing).
  own.paced=function(t)
   local rate=p.hasteMult*f.speed
@@ -224,7 +223,6 @@ function D.fight(c,f,own,k)
   swingRate=p.hasteMult*f.speed
   at("main",t+w.speed/swingRate,swing)
   k.wake() -- the seal to keep up and the Echoes depend on the swing
-  if weave then weave(t) end
  end
 
  ------------------------------------------------------------------------------
@@ -339,16 +337,6 @@ function D.fight(c,f,own,k)
  local quick=max(1,1.5/p.castHaste)
  -- What a look queued: it goes as its cooldown ends, without another look at the list (core/spell_queueing.go).
  local queued,queuedAt=nil,0
- if heavy and not noHammer then
-  -- He goes on looking at his list through a global cooldown, every 150 to 350 ms, and what he picks in its last four tenths of a second
-  -- goes off as it ends, a judgement first (core/apl.go, core/spell_queueing.go).
-  weave=function(t)
-   local seen=t+(.15+.2*roll("weave"))*roll("weave")
-   if seen>=late and seen<t+.2 and gcd>seen and gcd-seen<=.4 and hammerReady<=gcd and (judgeReady<=seen or judgeReady-seen>.4) and not (useShock and (not noGround and groundReady<=gcd or strikeReady<=gcd or shockReady<=gcd)) then
-    queued,queuedAt="hammer",gcd
-   end
-  end
- end
  local function option(t,ready,price)
   if ready>t then
    if ready<cut then cut=ready end
@@ -435,7 +423,6 @@ function D.fight(c,f,own,k)
    wait=gcd-t
   elseif fires=="ground" and spend(groundCost) then ground(t)
   elseif fires=="strike" and spend(strikeCost) then strike(t);wait=1.5
-  elseif fires=="hammer" and spend(hammerCost) then hammer(t);wait=1
   elseif judgeReady>t and judgeReady<=window and sealUntil>judgeReady and mana>=judgeCost then idle=true
   elseif useShock and not noGround and groundReady<=window and mana>=groundCost then
    if t>=groundReady then spend(groundCost);ground(t) else idle=true end
@@ -486,6 +473,29 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])
  own.look=act
+ if heavy and not noHammer then
+  -- He goes on looking at his list through a global cooldown, every 150 to 350 ms, and what he picks in its last four tenths of a second
+  -- goes off as it ends, a judgement first (core/apl.go, core/spell_queueing.go).
+  local hit,thrown,struckAt=swing,huge,-9
+  swing=function(t)
+   hit(t);struckAt=t
+   local seen=t+(.15+.2*roll("weave"))*roll("weave")
+   local other=useShock and (not noGround and groundReady<=gcd or strikeReady<=gcd or shockReady<=gcd) or judgeReady>seen and judgeReady-seen<=.4
+   if seen>=late and seen<t+.2 and gcd>seen and gcd-seen<=.4 and hammerReady<=gcd and not other then thrown=gcd end
+  end
+  own.look=function(t)
+   local goes=t>=thrown and t>=gcd
+   thrown=huge
+   -- He looks once more just before it goes: with a swing older than two tenths the list passes over the hammer, and what it finds goes.
+   local old=goes and t>=struckAt+.2
+   if old then act(t);goes=gcd<=t elseif goes and t>=judgeReady then judgement(t) end
+   if goes and spend(hammerCost) then
+    hammer(t);gcd=t+1;k.wake()
+    return k.look(judgeReady>t and judgeReady<gcd and judgeReady or gcd)
+   end
+   if not old then act(t) end
+  end
+ end
  local arrival,reach=20/speed,15/speed
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  -- Below level 60 a Paladin who has no Seal of the Crusader, or leaves it out, judges the seal that he fights with on his way in, and
