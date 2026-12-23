@@ -4,7 +4,11 @@ local db,M=DeltaSimCatalog,DeltaSimProfiles
 local builds=token=="ROGUE" and DeltaSimPresets or DeltaSimClasses.active.builds
 local best for j=#builds,1,-1 do if next(builds[j].gear or {}) then best=builds[j] end end
 local ids,worn,enchant,suffix={},{},{},{}
-local function some() return ids[pick(#ids)] end
+-- The catalogue follows the level and the role: a piece that was there when the player dressed can be gone.
+local function some()
+ for _=1,200 do local id=ids[pick(#ids)];if db.items[id] then return id end end
+ return (next(db.items))
+end
 -- Any piece on any slot that takes it: an outfit that nobody would wear, and that some do.
 function dress()
  ids,worn,enchant,suffix={},{},{},{}
@@ -142,7 +146,32 @@ local rolls=0
 function roll(over) if over then if rolls>0 then mockEnd(rolls) end else rolls=rolls+1;mockStart(rolls,mockItem(some()),30) end end
 function hover() GameTooltip:hover(mockItem(some())) end
 function late() mockEvent("ITEM_DATA_LOAD_RESULT",some(),true) end
-function fight() mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");for i=1,3 do advance() end;mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED") end
+-- The meter of the game: what each fight dealt, sometimes without its spells, sometimes with nothing at all.
+local sessions,foe,number={},nil,0
+C_DamageMeter={IsDamageMeterAvailable=function() return chance(.95),"" end,
+ GetAvailableCombatSessions=function() if chance(.05) then return nil end;local out={};for _,s in ipairs(sessions) do out[#out+1]={sessionID=s.id,name="x",durationSeconds=chance(.9) and s.seconds or nil} end;return out end,
+ GetCombatSessionFromID=function(id) for _,s in ipairs(sessions) do if s.id==id and chance(.95) then return {combatSources={{isLocalPlayer=true,sourceGUID="Mock-1",totalAmount=s.total}},durationSeconds=s.seconds} end end end,
+ GetCombatSessionSourceFromID=function(id) for _,s in ipairs(sessions) do if s.id==id and chance(.9) then return {combatSpells=s.spells} end end end}
+local exists,player,named,guid=UnitExists,UnitIsPlayer,UnitName,UnitGUID
+function UnitExists(u) if u=="target" and foe then return true end return exists and exists(u) or nil end
+function UnitIsPlayer(u) if u=="target" and foe then return foe.player end return player and player(u) or nil end
+function UnitName(u) if u=="target" and foe then return foe.name end return named and named(u) or nil end
+function UnitGUID(u) if u=="target" and foe then return "Creature-0-1-0-1-"..foe.id.."-00001" end return guid and guid(u) or nil end
+function fight()
+ foe=chance(.9) and {player=chance(.1),name=chance(.9) and "Vieux sanglier" or nil,id=pick(9000)} or nil
+ mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
+ local spells,total={},0
+ for i=1,pick(4) do
+  local spell,dealt=({6603,1752,133,17253,75})[pick(5)],pick(3000)
+  spells[i]={spellID=chance(.95) and spell or nil,totalAmount=dealt,creatureName=chance(.2) and "Mina" or ""};total=total+dealt
+  if chance(.8) then mockEvent("UNIT_SPELLCAST_SUCCEEDED",chance(.8) and "player" or "pet","x",spell) end
+  if chance(.8) then mockEvent("PLAYER_SWING",2,pick(3)-1) end
+ end
+ for i=1,3 do advance() end
+ local seconds=2+pick(40);mockTime=mockTime+seconds
+ number=number+1;sessions[#sessions+1]={id=number,seconds=seconds,total=total,spells=spells};if #sessions>6 then table.remove(sessions,1) end
+ mockCombat=nil;mockEvent("PLAYER_REGEN_ENABLED");foe=nil
+end
 function grow() if mockLevel<60 then mockLevel=mockLevel+1;mockEvent("PLAYER_LEVEL_UP",mockLevel) end end
 function wait() arrive();for i=1,pick(60) do mockTime=mockTime+.017;advance() end end
 function scroll() local f=DeltaSim.frame;if f and f.shown and f.scripts.OnMouseWheel then f.scripts.OnMouseWheel(f,chance(.5) and 1 or -1) end end

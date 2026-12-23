@@ -1,4 +1,5 @@
--- Only the player's completed damage session is read. No CLEU, group history or network calls.
+-- The real fights of the player, at every level: only his own completed session of the meter is read. No CLEU, group
+-- history or network calls. Beside a simulation at level 60; alone everywhere else, because nothing is simulated there.
 local S,M,T=DeltaSim,DeltaSimProfiles,DeltaSim.text
 local R={page=1}
 S.review=R
@@ -33,8 +34,11 @@ end
 function R.choose(index)
  R.row=history()[index];R.error=nil;R.page=1;R.confirm=nil
 end
+-- Can this character fight in the simulation? Without it, a fight is shown for what it was.
+local function simulated() return S.engine and not S.ep and S.live and S.live.level==60 or false end
+R.simulated=simulated
 local function copyBase()
- if not S.live or not S.state or not S.sheet or S.stale then return end
+ if not S.live or not S.state or not S.sheet or S.stale or not simulated() then return end
  local b=S.loot.baseline()
  if not S.live.fallback and next(S.live.talents or {}) and not S.same(S.live.talents,b.talents) then
   b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options or {});b.needsTalents=nil
@@ -43,6 +47,8 @@ local function copyBase()
  return {sheet=b,target=M.copy(DeltaSimDB.target)}
 end
 local pending,serial,prior,latest=nil,0,{},nil
+-- The last spells used out of combat: the one that opens a fight leaves before it.
+local before={}
 local function makeRow(total,duration,label,manual)
  if not total or not duration or duration<1 or duration>86400 or total<=0 then return end
  return {at=time(),dps=total/duration,total=total,duration=duration,label=label or T("review.fight"),manual=manual,spells={}}
@@ -55,7 +61,11 @@ local function collect(source,details,seconds)
   if safe(s) then
    local id,total=number(s.spellID),number(s.totalAmount)
    if id==6603 then id=0 end
-   if id and total and total>0 then row.spells[id]=(row.spells[id] or 0)+total end
+   -- The blows of a pet are among those of its master, with the name of the creature beside (DamageMeterEntry.lua).
+   local creature=safe(s.creatureName)
+   local list=row.spells
+   if type(creature)=="string" and creature~="" then row.pet=row.pet or {};list=row.pet end
+   if id and total and total>0 then list[id]=(list[id] or 0)+total end
   end
  end
  return row
@@ -112,21 +122,22 @@ local function readMeter(manual)
     return nil,T("review.otherLength")
    end
    local ctx=not manual and pending
-   r.label=ctx and ctx.boss or T("review.session")
+   r.label=ctx and (ctx.boss or ctx.name) or T("review.session")
    r.snapshot=ctx and ctx.snapshot or nil
-   r.casts=ctx and ctx.casts or nil
+   r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
    r.boss=ctx and ctx.boss and true or nil
    r.source=signature
    latest=max(latest or 0,id)
-   store(r)
+   if manual or not S.state.noReview then store(r) end
+   R.fresh=r
    return r,hidden
   end
  end
  return nil,hidden or T("review.noDamage")
 end
 function R.import(manual)
- if not S.state or S.ep then return end
+ if not S.state then return end
  if blocked() then R.error=T("review.fighting");return end
  local ok,r,msg=pcall(readMeter,manual)
  if not ok then R.error=T("review.protected");return end
@@ -143,7 +154,7 @@ function R.manual()
  R.form=nil
 end
 -- White hits have no spell of their own: 0 stands for them on both sides.
-local aliases={["Main Hand"]=0,["Off Hand"]=0,["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
+local aliases={["Main Hand"]=0,["Off Hand"]=0,["Pet Attack"]="p0",["Demon Attack"]="p0",["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
  ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715,
  ["Deep Wounds"]=412609,["Sweeping Strikes"]=12723,["Extra Attack: Weaponmaster"]=0}
 local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}},
@@ -157,7 +168,7 @@ local function advice(r,p)
  end
 end
 function R.compare()
- if S.busy or blocked() then return end
+ if S.busy or blocked() or not simulated() then return end
  local r=current()
  if not r then R.error=T("review.none");return end
  if r.duration<10 or r.duration>1200 then R.error=T("review.length");return end
@@ -185,14 +196,31 @@ function R.compare()
  end)
 end
 local frame=CreateFrame("Frame")
-for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_SUCCEEDED","DAMAGE_METER_RESET"}) do pcall(frame.RegisterEvent,frame,e) end
+for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_START","ENCOUNTER_END","UNIT_SPELLCAST_SUCCEEDED","PLAYER_SWING","PLAYER_TARGET_CHANGED","DAMAGE_METER_RESET"}) do pcall(frame.RegisterEvent,frame,e) end
 local boss
+local book=function() return S.logbook end -- it comes after this file
+local OPENING=3
+-- What the player looks at, by its name in the list: a creature, never another player.
+local function facing()
+ if query(UnitExists,"target") and not query(UnitIsPlayer,"target") and query(UnitCanAttack,"player","target")~=false then
+  local name=query(UnitName,"target")
+  return type(name)=="string" and name~="" and name or nil
+ end
+end
 frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
  if event=="DAMAGE_METER_RESET" then latest=nil;return end
- if not S.state or S.state.noReview or S.ep then return end
+ if not S.state or S.state.noReview and not book().on() then return end
  if event=="PLAYER_REGEN_DISABLED" then
   serial=serial+1
-  pending={started=GetTime(),casts={},snapshot=copyBase(),boss=boss}
+  pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,name=facing()}
+  for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1 end end
+  before={}
+  book().open(pending)
+ elseif event=="PLAYER_SWING" then
+  local hand=safe(b)
+  if pending and not pending.elapsed and pending.swings[hand] then pending.swings[hand]=pending.swings[hand]+1 end
+ elseif event=="PLAYER_TARGET_CHANGED" then
+  if pending and not pending.elapsed then pending.name=pending.name or facing();book().target(pending) end
  elseif event=="ENCOUNTER_START" then
   boss=safe(b)
   if pending then pending.boss=boss end
@@ -200,17 +228,26 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   if pending then pending.outcome=number(e) end
   boss=nil
  elseif event=="UNIT_SPELLCAST_SUCCEEDED" then
-  if pending and not pending.elapsed and safe(a)=="player" then
-   local spell=number(c)
-   if spell then pending.casts[spell]=(pending.casts[spell] or 0)+1 end
+  local who=safe(a)
+  if pending and not pending.elapsed and (who=="player" or who=="pet") then
+   local spell,list=number(c),who=="pet" and pending.petCasts or pending.casts
+   if spell then list[spell]=(list[spell] or 0)+1 end
+  elseif who=="player" and number(c) then
+   -- The fight before may still wait for its meter.
+   before[#before+1]={number(c),GetTime()}
+   if #before>5 then table.remove(before,1) end
   end
  elseif event=="PLAYER_REGEN_ENABLED" and pending then
   pending.elapsed=GetTime()-pending.started
+  before={}
   local id=serial
   local function finish(retry)
-   if serial~=id or not pending or blocked() or S.state.noReview then return end
+   if serial~=id or not pending or blocked() or S.state.noReview and not book().on() then return end
+   R.fresh=nil
    local r=R.import(false)
    if not r and retry and C_Timer and C_Timer.After then C_Timer.After(1.5,function()finish(false)end);return end
+   -- A fight the meter had already given is in the book since then.
+   if r and R.fresh==r then book().add(r,pending) end
    pending=nil
    if S.frame and S.frame:IsShown() then S.Draw() end
   end
@@ -221,6 +258,9 @@ local function spellName(id)
  local name=C_Spell and query(C_Spell.GetSpellName,id)
  return name or query(GetSpellInfo,id) or (id==0 and T("review.swings") or T("review.spell",id))
 end
+-- What helps a Warlock is a demon, not a pet.
+local demon=S.class and S.class.key=="WARLOCK"
+local function called(v) return v.pet and T(demon and "real.ofDemon" or "real.ofPet",spellName(v.id)) or spellName(v.id) end
 -- ---- the real fights, beside the simulated ones. Drawn on the combat page.
 local LEFT=236
 local whole=S.whole
@@ -228,47 +268,93 @@ local function length(v)
  local s=math.floor(v+.5)
  return s<120 and T("fight.seconds",s) or s%60==0 and T("fight.minutes",s/60) or T("review.both",math.floor(s/60),s%60)
 end
+-- How often a spell was used, as far as the client tells: the blows of both hands for the white hits, and nothing for what
+-- goes off by itself.
+local function times(r,id)
+ local swings,casts=r.swings or {},r.casts or {}
+ local n=id==0 and (swings[0] or 0)+(swings[1] or 0) or casts[id] or id==75 and swings[2]
+ return n and n>0 and n or nil
+end
 -- One line per technique of either side: what was measured, what the simulation expects.
 local function techniques(r)
  local by,rows={},{}
- for id,total in pairs(r.spells or {}) do by[id]={id=id,real=total/r.duration} end
- for id,dps in pairs(r.predicted or {}) do by[id]=by[id] or {id=id};by[id].model=dps end
+ for id,total in pairs(r.spells or {}) do
+  local n=times(r,id)
+  if total>0 then by[id]={id=id,real=total/r.duration,times=n,each=n and total/n} end
+ end
+ -- A pet has its own lines: its plain blows, "p0", are none of those of its master.
+ for id,total in pairs(r.pet or {}) do
+  local n=r.petCasts and r.petCasts[id]
+  by["p"..id]={id=id,pet=true,real=total/r.duration,times=n,each=n and total/n}
+ end
+ for id,dps in pairs(r.predicted or {}) do
+  local key=id~="p0" and not by[id] and by["p"..id] and "p"..id or id
+  by[key]=by[key] or {id=id=="p0" and 0 or id,pet=id=="p0" or nil}
+  by[key].model=dps
+ end
  for _,row in pairs(by) do row.top=max(row.real or 0,row.model or 0);rows[#rows+1]=row end
- table.sort(rows,function(a,b) if a.top~=b.top then return a.top>b.top end return a.id<b.id end)
+ table.sort(rows,function(a,b) if a.top~=b.top then return a.top>b.top end if a.id~=b.id then return a.id<b.id end return not a.pet and b.pet or false end)
  return rows
 end
 R.techniques=techniques
+-- The fights kept at this level, as one row: the logbook adds them up.
+local function level()
+ local at=S.live and S.live.level
+ local sum=at and S.logbook.level(at)
+ if sum then sum.label=T("log.level",at) end
+ return sum
+end
+local BOOK,TOOLS=98,72
 local function recent(ui,F,T,X,Y,h)
- F.well(ui,X,Y,LEFT,h)
+ local tall=h-BOOK-TOOLS-16
+ F.well(ui,X,Y,LEFT,tall)
  local function flip() S.state.noReview=not S.state.noReview or nil;serial=serial+1;pending=nil end
  F.text(ui,X+14,Y+8,LEFT-88,34,T("real.after"),F.ink,13,nil,2)
  F.switch(ui,X+LEFT-72,Y+6,not S.state.noReview,flip,T("real.afterTip"))
  ui.hit(X+8,Y+6,LEFT-84,38,flip,T("real.afterTip"))
- local list=history()
- local chosen=current()
- if #list==0 then F.text(ui,X+18,Y+60,LEFT-36,80,T("real.empty"),F.dim,13,"CENTER",4) end
- local room=math.floor((h-168)/34)
- for j=1,min(#list,room) do
-  local z=list[j]
-  local y=Y+48+(j-1)*34
-  local on=z==chosen and not R.form
-  if on then F.well(ui,X+8,y,LEFT-16,31,true) end
-  F.text(ui,X+18,y,LEFT-100,31,F.fit(z.label or "",13,LEFT-102),on and F.gold or F.ink,13)
-  F.text(ui,X+LEFT-84,y,66,31,whole(z.dps),F.ink,14,"RIGHT")
-  ui.hit(X+8,y,LEFT-16,31,function() R.choose(j);R.form=nil end,(z.label or "").."\n"..T("real.line",whole(z.dps),length(z.duration)))
+ local list,rows=history(),{}
+ local sum=level()
+ if sum then rows[1]={row=sum,on=R.whole,run=function() R.whole,R.form,R.copy,R.page=true,nil,nil,1 end,tip=T("real.fights",sum.fights,length(sum.duration))} end
+ for j,z in ipairs(list) do rows[#rows+1]={row=z,on=not R.whole and z==current(),run=function() R.choose(j);R.whole,R.form,R.copy=nil end,tip=T("real.line",whole(z.dps),length(z.duration))} end
+ if #rows==0 then F.text(ui,X+18,Y+60,LEFT-36,80,T("real.empty"),F.dim,13,"CENTER",4) end
+ for j=1,min(#rows,math.floor((tall-52)/32)) do
+  local one=rows[j]
+  local z,y=one.row,Y+48+(j-1)*32
+  local on=one.on and not R.form and not R.copy
+  if on then F.well(ui,X+8,y,LEFT-16,30,true) end
+  F.text(ui,X+18,y,LEFT-100,30,F.fit(z.label or "",13,LEFT-102),(on or z.fights) and F.gold or F.ink,13)
+  F.text(ui,X+LEFT-84,y,66,30,whole(z.dps),F.ink,14,"RIGHT")
+  ui.hit(X+8,y,LEFT-16,30,one.run,(z.label or "").."\n"..one.tip)
  end
- local y=Y+h-110
- F.button(ui,X+10,y,LEFT-20,32,T("real.read"),function() R.form=nil;R.import(true) end,"red",T("real.readTip"),14)
- F.button(ui,X+10,y+38,LEFT-20,28,T("real.type"),function() R.form=not R.form or nil;R.error=nil;R.seconds=tostring(DeltaSimDB.duration) end,"dark",T("real.typeTip"),13)
- F.button(ui,X+10,y+72,LEFT-20,28,T(R.confirm and "real.sure" or "real.clear"),function()
-  if not R.confirm then R.confirm=true;return end
-  S.state.reviews={};R.row=nil;R.confirm=nil;R.error=nil;R.form=nil;prior={};pending=nil;serial=serial+1
- end,"dark",T("real.clearTip"),13)
+ -- The logbook keeps what this list forgets.
+ local book=S.logbook
+ local y,n=Y+tall+8,book.count()
+ F.well(ui,X,y,LEFT,BOOK)
+ local function keep() book.set(not book.on());serial=serial+1;pending=nil end
+ F.text(ui,X+14,y+7,LEFT-88,24,T("log.title"),F.gold,14)
+ F.switch(ui,X+LEFT-72,y+6,book.on(),keep,T("log.tip"))
+ ui.hit(X+8,y+6,LEFT-84,26,keep,T("log.tip"))
+ if n>0 then
+  F.text(ui,X+14,y+36,LEFT-28,20,T(n>1 and "log.many" or "log.one",n),F.dim,12)
+  F.button(ui,X+10,y+60,LEFT-20,28,T("log.copy"),function() R.copy=not R.copy or nil;R.form,R.confirm=nil end,R.copy and "red" or "dark",T("log.copyTip"),13)
+ else F.text(ui,X+14,y+34,LEFT-28,56,T(book.on() and "log.none" or "log.off"),F.dim,12,nil,3) end
+ y=y+BOOK+8
+ F.button(ui,X,y,LEFT,34,T("real.read"),function() R.form,R.copy,R.whole=nil;R.import(true) end,"red",T("real.readTip"),14)
+ local half=math.floor(LEFT/2)-3
+ if simulated() then F.button(ui,X,y+40,half,30,T("real.type"),function() R.form=not R.form or nil;R.copy,R.error=nil;R.seconds=tostring(DeltaSimDB.duration) end,"dark",T("real.typeTip"),12)
+ else half=LEFT end
+ F.button(ui,X+LEFT-half,y+40,half,30,T(R.confirm=="list" and "real.sure" or "real.clear"),function()
+  if R.confirm~="list" then R.confirm="list";return end
+  S.state.reviews={};R.row,R.confirm,R.error,R.form=nil;prior={};pending=nil;serial=serial+1
+ end,"dark",T("real.clearTip"),12)
 end
 local function form(ui,F,T,X,Y,w,h)
  F.well(ui,X,Y,w,h)
- F.text(ui,X+20,Y+14,w-40,28,T("real.title"),F.gold,18)
- for j=1,3 do F.text(ui,X+20,Y+50+(j-1)*26,w-40,24,T("real.how"..j),F.dim,13) end
+ -- Nothing to compare with: the meter alone, and no number to type.
+ local low=not simulated()
+ F.text(ui,X+20,Y+14,w-40,28,T(low and "real.view.real" or "real.title"),F.gold,18)
+ for j=1,3 do F.text(ui,X+20,Y+50+(j-1)*26,w-40,24,T("real.how"..j..(low and j<3 and "Low" or "")),F.dim,13) end
+ if low then return end
  F.text(ui,X+20,Y+150,200,22,T("real.dps"),F.ink,14)
  F.input(ui,X+20,Y+176,200,32,"realDps",R.dps or "",function(text) R.dps=text end,function(text) R.dps=text end)
  F.text(ui,X+236,Y+150,200,22,T("real.seconds"),F.ink,14)
@@ -305,7 +391,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   local at=y+j*30
   local limit=rows[1].top
   ui.icon(X+20,at+2,24,nil,v.id)
-  F.text(ui,X+52,at,160,27,F.fit(spellName(v.id),13,158),F.ink,13)
+  F.text(ui,X+52,at,160,27,F.fit(called(v),13,158),F.ink,13)
   if v.real then F.fill(ui,X+216,at+5,max(1,(w-420)*v.real/limit),8,"FFD94F") end
   if v.model then F.fill(ui,X+216,at+15,max(1,(w-420)*v.model/limit),8,"8FC7FF",.8) end
   F.text(ui,X+w-190,at,80,27,v.real and whole(v.real) or "–",F.ink,14,"RIGHT")
@@ -314,14 +400,90 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or T(S.class.key=="HUNTER" and r.source and "real.pet" or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or T(r.pet and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
+end
+-- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
+local function digits(v) return v<9.95 and S.comma(fmt("%.1f",v)) or whole(v) end
+R.digits,R.length=digits,length
+-- What each weapon of the right hand came to at this level: numbers side by side, and no verdict between them.
+local function weapons(ui,F,T,list,X,Y,w)
+ F.text(ui,X+20,Y,w-40,20,T("log.weapons"),F.gold,14)
+ for j=1,min(3,#list) do
+  local q,y=list[j],Y+24+(j-1)*30
+  local i=DeltaSimCatalog.items[q.id]
+  F.slot(ui,X+20,y,26,{id=q.id,icon=i and i.icon},i and ui.qcolor[i.q])
+  F.text(ui,X+54,y,w-330,26,F.fit(S.names.of(q.id) or "",13,w-334),i and ui.qcolor[i.q] or F.ink,13)
+  F.text(ui,X+w-270,y,110,26,T("log.fights",q.fights),F.dim,12,"RIGHT")
+  F.text(ui,X+w-150,y,130,26,T("log.near",digits(q.dps),digits(max(.1,q.margin or 0))),F.ink,14,"RIGHT")
+  ui.hit(X+16,y-1,w-32,28,nil,T("log.weaponTip"),q.id)
+ end
+end
+local function counted(ui,F,T,r,X,Y,w,h)
+ F.well(ui,X,Y,w,h)
+ local number=digits(r.dps)
+ local wide=math.ceil(F.width(number,32))+12
+ F.text(ui,X+20,Y+12,wide,46,number,F.gold,32)
+ F.text(ui,X+20+wide,Y+30,50,20,T("real.dpsHead"),F.dim,13)
+ local x=X+20+wide+56
+ F.text(ui,x,Y+12,w-(x-X)-104,24,F.fit(r.label or "",15,w-(x-X)-108),F.ink,15)
+ F.text(ui,x,Y+34,w-(x-X)-20,20,F.fit(r.fights and T("real.fights",r.fights,length(r.duration)) or length(r.duration),12,w-(x-X)-24),F.dim,12)
+ if r.fights and r.fights>1 then F.text(ui,X+20,Y+60,w-40,20,(r.margin and T("log.nearly",digits(max(.1,r.margin))).." " or "")..T("real.spread",digits(r.least),digits(r.most)),F.dim,12) end
+ S.share.button(ui,X+w-94,Y+12,function() return S.share.fight(r) end)
+ local rows=techniques(r)
+ local y=Y+88
+ F.text(ui,X+20,y,w-250,20,T("real.byAll"),F.gold,14)
+ for j,key in ipairs({"dpsHead","times","each"}) do F.text(ui,X+w-222+(j-1)*68,y,66,20,T("real."..key),F.dim,12,"RIGHT") end
+ ui.hit(X+w-156,y-2,140,24,nil,T("real.eachTip"))
+ y=y+24
+ local arms=r.weapons and #r.weapons>1 and r.weapons
+ local block=arms and 32+30*min(3,#arms) or 0
+ local shown=math.floor((h-176-block)/30)
+ R.page=max(1,min(R.page or 1,max(1,#rows-shown+1)))
+ for j=0,shown-1 do
+  local v=rows[R.page+j]
+  if not v then break end
+  local at=y+j*30
+  ui.icon(X+20,at+2,24,nil,v.id)
+  F.text(ui,X+52,at,160,27,F.fit(called(v),13,158),F.ink,13)
+  F.fill(ui,X+216,at+9,max(1,(w-450)*v.real/rows[1].top),9,"FFD94F")
+  F.text(ui,X+w-222,at,66,27,digits(v.real),F.ink,14,"RIGHT")
+  F.text(ui,X+w-154,at,66,27,v.times and whole(v.times) or "–",F.dim,14,"RIGHT")
+  F.text(ui,X+w-86,at,66,27,v.each and digits(v.each) or "–",F.ink,14,"RIGHT")
+  ui.hit(X+16,at,w-36,28,nil,T("real.eachTip"),nil,nil,v.id)
+ end
+ if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
+ F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
+ if arms then weapons(ui,F,T,arms,X,Y+h-60-block,w) end
+ F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(S.live.level<60 and "real.low" or "real.only"),12,w-44,2),F.dim,12,nil,2)
+end
+-- The measures as text. The client lets a player copy out of a box, and nothing leaves by itself.
+local function copying(ui,F,T,X,Y,w,h)
+ F.well(ui,X,Y,w,h)
+ local book=S.logbook
+ local text,n=book.text()
+ F.text(ui,X+20,Y+14,w-40,28,T("log.copyTitle"),F.gold,18)
+ local y=Y+50
+ for j=1,3 do F.text(ui,X+20,y,w-40,54,F.lay(T("log.copy"..j),13,w-44,3),j==1 and F.ink or F.dim,13,nil,3);y=y+58 end
+ F.input(ui,X+20,y,w-40,32,"exportLog",text,function() end)
+ F.text(ui,X+20,y+36,w-40,20,T("log.size",n or 0,math.ceil(#text/1000)),F.dim,12)
+ F.text(ui,X+20,y+72,w-40,22,T("log.where"),F.ink,14)
+ F.input(ui,X+20,y+96,w-40,32,"exportPlace",book.PLACE,function() end)
+ F.button(ui,X+w-206,Y+h-46,190,32,T(R.confirm=="book" and "real.sure" or "log.clear"),function()
+  if R.confirm~="book" then R.confirm="book";return end
+  book.clear();R.confirm,R.copy,R.whole=nil
+ end,"dark",T("log.clearTip"),13)
 end
 function R.draw(ui,X,Y,w,h)
  local F,T=S.native,S.text
- local r=current()
+ -- The sum of the level is there as long as the book has fights of it.
+ local r=R.whole and level() or current()
+ if S.logbook.count()==0 then R.copy=nil end
  recent(ui,F,T,X,Y,h)
  local x,wide=X+LEFT+8,w-LEFT-8
- if R.form or not r then form(ui,F,T,x,Y,wide,h) else report(ui,F,T,r,x,Y,wide,h) end
+ if R.copy then copying(ui,F,T,x,Y,wide,h)
+ elseif R.form or not r then form(ui,F,T,x,Y,wide,h)
+ elseif simulated() and not r.fights then report(ui,F,T,r,x,Y,wide,h)
+ else counted(ui,F,T,r,x,Y,wide,h) end
  if R.error then F.text(ui,x+20,Y+h-34,wide-240,24,F.fit(R.error,12,wide-244),F.tone.down,12);ui.hit(x+20,Y+h-34,wide-240,24,nil,R.error) end
 end

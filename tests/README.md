@@ -30,6 +30,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `english`, `names` | Aucun mot français en anglais, aucun texte hors de sa boîte. Les noms demandés au client |
 | `forge`, `explain`, `api` | Les textures, les explications d’une réponse, ce que lisent les autres addons |
 | `scenarios` | Ce que l’addon ne fait jamais, puis la recherche d’une tenue, les cibles multiples et les vrais combats |
+| `logbook` | Le vrai DPS à tous les niveaux, le carnet de combats : rien sans l’avoir demandé, aucun nom, les mêmes nombres relus par `tools/measures.py` |
 | **La progression** | |
 | `progression` | Les écarts de statistiques des niveaux 1 à 59, le passage au niveau 60, aucun combat simulé avant |
 | `leveling`, `reminders` | La carte de niveau, l’entrée d’un donjon, les compétences d’armes, la voie des talents, les pièces à porter |

@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.29.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf trois : le Druide Chat, le Chaman Amélioration et le Prêtre Châtiment. Eux, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.30.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf trois : le Druide Chat, le Chaman Amélioration et le Prêtre Châtiment. Eux, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -43,7 +43,7 @@ Aucun vrai combat n’a encore été comparé à la simulation.
 
 La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle-sur-le-client). Le plus utile d’abord :
 
-1. **Mes vrais combats.** `C_DamageMeter` a été relu contre sa documentation, jamais exécuté. Comparer ses dégâts au compteur du jeu, voir si ceux du familier y sont déjà, enchaîner deux combats, tomber sur une valeur cachée.
+1. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ?
 2. **Gagner un niveau** avec une pièce, un point de talent et une technique en attente ([ce qu’il faut regarder](docs/PROGRESSION.md#à-vérifier-en-jeu)). Rendre une quête à récompense unique. Voir un jet de butin.
 3. **Une autre classe.** Le rôle suit-il les talents ? Les pièces proposées peuvent-elles être portées ? Que veut dire un refus de `C_PlayerInfo.CanUseItem` sur des mailles ou des plaques ? Sans réponse, l’addon écrit « Armure à vérifier » ([pourquoi](docs/RAPPELS.md#la-réponse-du-client)). Un Chasseur avant le niveau 60 : la page Combat lit-elle ses munitions et son carquois ?
 4. **La fenêtre** : Échap, le clic droit sur une pièce essayée, une pièce glissée dessus, la fluidité pendant un calcul, les signes de la banque quand tu tournes une page (le client 1.60.2 change cette fenêtre), les images des lieux ([le reste](docs/FENETRE.md#à-confirmer-en-jeu)).
@@ -56,7 +56,7 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 
 DeltaSim garde ses statistiques. Un DPS viendra plus tard, en « bêta », et seulement là où de vrais combats le confirment.
 
-1. **Un carnet de combats d’abord.** Si le joueur le demande, l’addon note ses vrais combats dans ses propres fichiers : classe, niveau, tenue, talents, niveau de la cible, durée, dégâts de chaque technique. Aucun nom. Un bouton « Copier mes mesures » les donne à qui veut les partager. Un addon n’a pas accès à Internet : rien ne part tout seul. Le compteur du jeu, `C_DamageMeter`, est lu à tous les niveaux par « Mes vrais combats », mais n’est comparé à rien avant le niveau 60.
+1. **Un carnet de combats d’abord** : fait, depuis la 0.30 ([ce qu’il garde](docs/CARNET.md)). Il est éteint au départ, n’écrit aucun nom, et un bouton « Copier mes mesures » les donne à qui veut les partager. Un addon n’a pas accès à Internet : rien ne part tout seul. Il manque maintenant des mesures : personne n’en a encore envoyé.
 2. **Puis un DPS « bêta »**, une classe après l’autre, quand ces combats retrouvent le calcul à 10 % près : en mode expert, éteint au départ, à côté du DPS réel du joueur. Il ne décidera jamais « mieux » ni « moins bien ».
 
 [L’étude](docs/AVANT-60.md) montre que c’est possible, le Voleur en premier : un petit combat, hors de l’addon, retrouve WoWSims à 0,2 % près en moyenne aux niveaux 20 à 50, dans une copie qui accepte ces niveaux. Vers 3 % après une demi-heure de vrais combats, à deux niveaux. Le joueur y gagnerait un total, plus que de meilleurs choix : la première pièce que l’addon propose à un Voleur vaut déjà celle des combats à moins de 0,1 % près, en moyenne.
@@ -65,7 +65,7 @@ Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce va
 
 ## À faire dans le code
 
-- **Le carnet de combats**, première étape de la décision ci-dessus.
+- **Le moteur du Voleur à tout niveau**, à côté des combats du carnet : la deuxième étape de la décision ci-dessus ([le plan](docs/AVANT-60.md#le-plan)).
 - **Des moteurs** pour le Chaman Amélioration et le Druide Chat : [ce que demande un second moteur dans une classe](docs/CHAMAN.md#ce-qui-reste-à-faire). Le Prêtre Châtiment attend que WoWSims publie sa liste. Le Guerrier Protection demande la rage des coups reçus.
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).
 - **Les renforts et la pause** de l’adversaire suivent des règles que personne n’a pu comparer.

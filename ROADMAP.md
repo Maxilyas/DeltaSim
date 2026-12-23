@@ -4,17 +4,26 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.29 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.30 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Sortir sur CurseForge.** La fiche existe et GitHub y envoie chaque version, en bêta : CurseForge doit encore les approuver. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Un carnet de combats.** Garder ses vrais combats à tous les niveaux, si on le demande, et pouvoir les partager. Avec eux, un DPS « bêta » avant le niveau 60, classe par classe ([ce qui est décidé](ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)).
-4. **Des combats simulés pour le Chaman Amélioration et le Druide Chat**, comparés à WoWSims comme ceux des neuf classes. Pas de moteur sans cette mesure.
-5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+3. **Un DPS « bêta » avant le niveau 60**, classe par classe, quand les combats que gardent les joueurs le confirment ([ce qui est décidé](ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)). [Le carnet](docs/CARNET.md) les recueille depuis la 0.30.
+4. **Comparer nos combats du niveau 60 à de vrais combats de raid**, lus dans des journaux publics comme ceux de Warcraft Logs : même tenue, mêmes talents, même boss. Il faut d’abord lire leurs conditions d’utilisation, et obtenir une clé d’accès.
+5. **Des combats simulés pour le Chaman Amélioration et le Druide Chat**, comparés à WoWSims comme ceux des neuf classes. Pas de moteur sans cette mesure.
+6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.30.0 · 23 décembre 2026 · Ton vrai DPS, à tous les niveaux
+
+- **Mes vrais combats** s’ouvre à tous les niveaux et pour tous les rôles : ton DPS tel que le jeu l’a compté, technique par technique, combien de fois et combien par coup.
+- **Le carnet de combats**, éteint au départ, garde tes combats dans tes propres fichiers. Il montre la moyenne de ton niveau avec sa marge, et ce que donne chacune de tes armes.
+- **Ma progression** montre alors ton vrai DPS, niveau après niveau.
+- **Copier mes mesures** donne un texte sans aucun nom, à partager si tu veux aider à calculer un DPS avant le niveau 60 ([ce qu’il contient](docs/CARNET.md#ce-qui-est-gardé)).
+- Les coups d’un familier ont leurs propres lignes : ils étaient mêlés à ceux de son maître.
 
 ### 0.29.0 · 23 décembre 2026 · Les neuf classes se battent
 

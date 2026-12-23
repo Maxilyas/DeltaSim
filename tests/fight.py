@@ -462,6 +462,11 @@ C_Spell={GetSpellName=function(id) return "Attaque extraordinairement longue "..
     for word in ("Auto Shot","Pet Attack","Aimed Shot","Serpent Sting","Arcane Shot"):assert word not in text,word
     print("Missing, running, estimated and stopped results, live bars, notes, rules, names of the client OK")
 
+def told(vm):
+    """The page without the one sentence that may speak of a DPS below level 60: where to read the one of the real fights."""
+    text=text_of(vm).replace("\n"," ");where="Ton vrai DPS se lit dans « Mes vrais combats »."
+    assert where in text,text
+    return text.replace(where,"")
 def low_level(token):
     vm=display.session(token,first=True,level=27)
     vm.execute(progression.SETUP)
@@ -471,8 +476,8 @@ def low_level(token):
     if vm.eval("DeltaSim.roles.now~=nil"):
         # A class with several roles has its choice there, at every level (tests/classes.py checks that page).
         vm.execute('assert(not model().blocked and engineCalls==0);DeltaSim.essential.navigate(3);DeltaSim.Draw();assert(not DeltaSim.lastDrawError)')
-        text=text_of(vm)
-        assert "DPS" not in text and "Avant le niveau 60, je ne simule pas de combat" in text.replace("\n"," "),text
+        text=told(vm)
+        assert "DPS" not in text and "Avant le niveau 60, je ne simule pas de combat" in text,text
         print(token,": level 27 shows its roles, no number, no fight OK")
         return
     vm.execute('''
@@ -491,7 +496,7 @@ press("Mes pièces");press("Où trouver mieux ?");S.essential.navigate=navigate
 assert(#asked==2 and asked[1]==1 and asked[2]==2)
 ''')
     picture(vm)
-    text=text_of(vm)
+    text=told(vm)
     assert "DPS" not in text and "combats simulés," not in text and "Niveau 27 sur 60" in text,text
     print(token,": level 27 told what counts, how far the fights are, three ways forward, no number, no fight OK")
 

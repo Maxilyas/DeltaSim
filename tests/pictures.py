@@ -140,6 +140,31 @@ def others():
 for _,evening in ipairs({{2,{[15]=15421}},{1,{[16]=12590}},{3,{[3]=12082,[10]=15063}},{1,{[13]=13965}},{4,{[11]=18821,[8]=226831}},{2,{[15]=272414}},{6,{[16]=17068}}}) do wear(24*evening[1],evening[2]) end
 past()''');show(vm,"progression")
 
+# The real fights that a Rogue kept from level 14 to level 27: an example, whose sums are made by the addon.
+FOUGHT='''
+local S=DeltaSim;local L,named=S.logbook,C_Spell and C_Spell.GetSpellName
+C_Spell=C_Spell or {};C_Spell.GetSpellName=function(id) return ranks[id] or named and named(id) or nil end
+math.randomseed(27)
+local log={on=true,last=2,rows={},levels={},sheets={"27;;16=776;;;ap=120","27;;16=16886;;;ap=128"}}
+local function add(level,sheet,dps)
+ local seconds=11+math.random(0,15);local total=math.floor(seconds*dps*(.78+.44*math.random()))
+ local q=log.levels[level] or {0,0,0,0,0,0,1e9,0};log.levels[level]=q
+ q[1],q[2],q[3],q[4],q[5],q[6]=q[1]+1,q[2]+seconds,q[3]+total,q[4]+seconds^2,q[5]+total^2,q[6]+seconds*total
+ q[7],q[8]=math.min(q[7],total/seconds),math.max(q[8],total/seconds)
+ if level<27 then return end
+ local strikes,ends=math.floor(seconds/3.1),math.max(1,math.floor(seconds/11))
+ local white,strike,finish,poison=math.floor(total*.49),math.floor(total*.31),math.floor(total*.13),math.floor(total*.07)
+ log.rows[#log.rows+1]=table.concat({sheet,26,"normal",1190,1,1,seconds,total,"0="..white..",1759="..strike.."/"..strikes..",6761="..finish.."/"..ends..",8680="..poison,math.floor(seconds/2.1).."/"..math.floor(seconds/1.8).."/0"},";")
+end
+for level,q in ipairs({{21,24},{26,27},{31,28},{24,33},{29,37},{33,38},{35,44},{30,46},{38,50},{34,52},{36,57},{41,59},{37,62}}) do for _=1,q[1] do add(13+level,1,q[2]) end end
+for _=1,24 do add(27,1,64) end;for _=1,33 do add(27,2,73) end
+S.state.log=log;L.known=nil
+S.state.reviews={}
+for j,q in ipairs({{71,16},{66,21},{83,14},{69,19},{58,24}}) do S.state.reviews[j]={at=j,label=foes[j],dps=q[1],total=q[1]*q[2],duration=q[2],spells={}} end
+S.review.whole=true;S.essential.face("real")'''
+# Techniques and creatures of level 27, as each client names them.
+RANKS=('ranks={[1759]="Attaque pernicieuse",[6761]="Éviscération",[8680]="Poison instantané"};foes={"Vieux sanglier","Loup des collines","Brigand","Loup des collines","Araignée tisseuse"}',
+    'ranks={[1759]="Sinister Strike",[6761]="Eviscerate",[8680]="Instant Poison"};foes={"Old Boar","Hill Wolf","Brigand","Hill Wolf","Weaver Spider"}')
 def low():
     vm=display.session(first=True,level=27)
     gear,bags=progression.GEAR["ROGUE",27]
@@ -157,7 +182,10 @@ for _,q in ipairs({{14,6},{15,7,{[16]=14151}},{16,7},{17,8,{[10]=4768}},{18,10,{
  for slot,id in pairs(q[3] or {}) do worn[slot]=id end
  S.state.levels[q[1]]={i=q[2],o=S.exchange.pack({gear=worn,ench={},suffix={}})}
 end
-S.essential.face("past")''');show(vm,"niveau-27-progression");vm.execute("GetAverageItemLevel=nil")
+S.essential.face("past")''');show(vm,"niveau-27-progression")
+    vm.execute(said(*RANKS)+FOUGHT);show(vm,"niveau-27-vrais-combats")
+    vm.execute('DeltaSim.essential.face("past");DeltaSim.history.real=true');show(vm,"niveau-27-vrai-dps")
+    vm.execute("GetAverageItemLevel,DeltaSim.history.real,DeltaSim.state.log,DeltaSim.state.reviews=nil")
     vm.execute('local live=DeltaSim.live;live.fallback,live.unreadable=nil,nil;live.talents=DeltaSimCharacter.ParseTalentString("0053031-3201");DeltaSim.sheet.talents=live.talents;E.lab("talents");DeltaSim.companion.choose(DeltaSim.companion.builds()[1]);DeltaSim.workshop.rooms.talents.view="trees"');show(vm,"niveau-27-talents")
 
 def tour():
@@ -287,7 +315,7 @@ def run(names=()):
 # The pictures of the guide: their name in docs/media and the width they are kept at.
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
- "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
+ "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
  "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
 def publish(start):
     """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no

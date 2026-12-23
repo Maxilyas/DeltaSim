@@ -1,0 +1,265 @@
+"""The real fights at every level and the logbook: off until it is asked for, no name in it, the numbers of the meter to the
+letter, a player never written down, the text to copy read again by tools/measures.py. Add --zip <archive>."""
+import re,sys
+from pathlib import Path
+import classes,display,quests,ui
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+import measures
+
+# The meter of the client, its secret values and its target, as Blizzard's documentation describes them.
+CLIENT='''
+S,M,Rv,Log=DeltaSim,DeltaSimProfiles,DeltaSim.review,DeltaSim.logbook
+T=S.texts
+timers={}
+C_Timer={After=function(delay,fn) timers[#timers+1]={at=mockTime+delay,fn=fn} end}
+function wait(seconds)
+ mockTime=mockTime+seconds
+ local due=timers;timers={}
+ for _,t in ipairs(due) do if t.at<=mockTime then t.fn() else timers[#timers+1]=t end end
+end
+sessions={};calls=0
+Enum.DamageMeterType=Enum.DamageMeterType or {DamageDone=0}
+C_DamageMeter={
+ IsDamageMeterAvailable=function() return true,"" end,
+ GetAvailableCombatSessions=function() local out={};for _,s in ipairs(sessions) do out[#out+1]={sessionID=s.id,name="x",durationSeconds=s.duration} end;return out end,
+ GetCombatSessionFromID=function(id) assert(not mockCombat);calls=calls+1;for _,s in ipairs(sessions) do if s.id==id then return {combatSources=s.sources,durationSeconds=s.duration} end end end,
+ GetCombatSessionSourceFromID=function(id) for _,s in ipairs(sessions) do if s.id==id then return {combatSpells=s.spells,totalAmount=s.total} end end end,
+}
+-- Who is in front: nobody, a creature, or another player.
+target=nil
+function UnitExists(u) return u=="target" and target~=nil end
+function UnitIsPlayer(u) return u=="target" and target and target.player or false end
+function UnitPlayerControlled(u) return u=="target" and target and (target.player or target.pet) or false end
+function UnitCanAttack(a,u) return target~=nil and not target.friend end
+local level=UnitLevel
+function UnitLevel(u) if u=="target" then return target and target.level end return level(u) end
+function UnitClassification() return target and target.rank or "normal" end
+local name,guid=UnitName,UnitGUID
+function UnitName(u) if u=="target" then return target and target.name end return name(u) end
+function UnitGUID(u) if u=="target" then return target and (target.player and "Player-77-0BADF00D" or "Creature-0-1234-0-12-"..target.id.."-"..(target.copy or "000136DF91")) end return guid(u) end
+-- The character sheet of the client.
+function UnitStat(_,i) local v=({41,87,52,24,30})[i];return v-5,v,5,0 end
+function UnitAttackPower() return 180,22,-2 end
+function UnitRangedAttackPower() return 150,0,0 end
+function GetCritChance() return 12.3456 end
+function GetRangedCritChance() return 11 end
+function GetHitModifier() return 1 end
+function GetOffhandHitModifier() return 1 end
+function GetRangedHitModifier() return 0 end
+function GetSpellHitModifier() return 0 end
+function GetCombatRatingBonus(rating) return rating==6 and 2.5 or 0 end
+function GetExpertise() return 0 end
+function GetSpellBonusDamage(school) return school==3 and 14 or 0 end
+function GetSpellCritChance() return 4.5 end
+function UnitDamage() return 31.5,48.25,18,29,0,0,1 end
+function UnitAttackSpeed() return 2.4,1.7 end
+function UnitRangedDamage() return 0,0,0 end
+function UnitPowerMax() return 100 end
+function GetWeaponEnchantInfo() return true,1000,20,323,false end
+function GetShapeshiftFormID() return shape end
+function IsInGroup() return grouped or false end
+function GetNumGroupMembers() return 5 end
+number=0
+-- One fight: who is there, how long, what the meter says, what was used and how the weapons struck.
+function battle(f)
+ target=f.target
+ for _,id in ipairs(f.opener or {}) do mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",id) end
+ mockTime=mockTime+(f.gap or 0)
+ mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED")
+ for _,id in ipairs(f.casts or {}) do mockEvent("UNIT_SPELLCAST_SUCCEEDED","player","x",id) end
+ for _,id in ipairs(f.pet or {}) do mockEvent("UNIT_SPELLCAST_SUCCEEDED","pet","x",id) end
+ mockEvent("UNIT_SPELLCAST_SUCCEEDED","party1","x",116)
+ for hand,n in pairs(f.swings or {}) do for _=1,n do mockEvent("PLAYER_SWING",2.4,hand) end end
+ for _,other in ipairs(f.next or {}) do target=other;mockEvent("PLAYER_TARGET_CHANGED") end
+ number=number+1
+ local total=0;for _,s in ipairs(f.spells) do total=total+s.totalAmount end
+ sessions[#sessions+1]={id=number,duration=f.seconds,total=total,spells=f.spells,sources={
+  {isLocalPlayer=false,name="Coéquipière",totalAmount=99999},{isLocalPlayer=true,name="Moi",sourceGUID="Mock-1",totalAmount=total}}}
+ wait(f.seconds)
+ mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");wait(f.quick and .3 or .7)
+ target=nil
+end
+function dealt(list) local out={};for id,total in pairs(list) do out[#out+1]={spellID=id,totalAmount=total} end;table.sort(out,function(a,b) return a.spellID<b.spellID end);return out end
+boar={level=22,id=1190,name="Sanglier bleu"}
+function real() SlashCmdList.DELTASIM("bilan");mockDrain(2000);S.Draw();assert(S.essential.page==3 and S.essential.real and not S.lastDrawError,S.lastDrawError) end
+function texts() local t={};for _,c in pairs(S.layout()) do if c.text then t[#t+1]=c.text end;if c.value then t[#t+1]=tostring(c.value) end end;return table.concat(t,"\\n") end
+function button(label) for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn then for _,o in ipairs(S.layout()) do if o.text==label and o.x>=c.x-1 and o.x<c.x+c.w and o.y>=c.y-8 and o.y<c.y+c.h then return c end end end end end
+function press(label) local c=button(label);assert(c,"no button "..label);c.fn();S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
+'''
+def session(token,level,role=None):
+    vm=classes.session(token,level)
+    vm.execute(CLIENT,name="logbook client")
+    vm.execute("start()");vm.execute("dress(level);reread();open()")
+    if role:vm.execute('S.roles.choose("%s");mockDrain(100000)'%role)
+    return vm
+def drawn(vm,name):
+    commands=display.checked_layout(vm,name)
+    if ui.FONTS:
+        quests.bind(vm)
+        ui.draw(None,"carnet-"+name,strict=True,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry='--draw' not in sys.argv)
+def every(vm):return [str(v) for v in vm.eval('(function() local b=S.state.log or {};local t={};for _,v in pairs(b.sheets or {}) do t[#t+1]=v end;for _,v in ipairs(b.rows or {}) do t[#t+1]=v end;return t end)()').values()]
+
+def low():
+    """Level 23: the list of the last fights works, the logbook waits to be asked, and a DPS is only what the meter gave."""
+    for token,role in (("ROGUE",None),("DRUID","cat"),("PRIEST","holy"),("HUNTER",None)):
+        vm=session(token,23,role)
+        vm.execute('''
+real();assert(texts():find(T["real.view.real"],1,true) and texts():find(T["real.how1Low"],1,true) and not texts():find(T["real.dps"],1,true) and not Log.on() and Log.count()==0)
+battle{target=boar,seconds=20,casts={1752,1752,1752,2098},swings={[0]=8,[1]=11},spells=dealt{[6603]=400,[1752]=212.5,[2098]=90}}
+assert(#S.state.reviews==1 and not S.state.log and Log.count()==0,"nothing is kept before it is asked for")
+local r=S.state.reviews[1]
+assert(r.label=="Sanglier bleu" and math.abs(r.dps-702.5/20)<1e-9 and not r.snapshot and r.swings[0]==8 and r.casts[1752]==3)
+S.Draw();local rows=Rv.techniques(r)
+assert(#rows==3 and rows[1].id==0 and rows[1].times==19 and math.abs(rows[1].each-400/19)<1e-9 and rows[2].id==1752 and rows[2].times==3 and math.abs(rows[2].each-212.5/3)<1e-9)
+assert(texts():find("35",1,true) and texts():find(T["real.low"]:sub(1,40),1,true) and not texts():find(T["real.compare"],1,true))
+Rv.compare();assert(not S.busy and not r.model)''')
+        drawn(vm,"%s-un-combat"%token.lower())
+        vm.execute('''
+press(T["log.off"]:sub(1,0)=="" and T["log.title"] or "");assert(Log.on() and S.state.log.on)''')
+        drawn(vm,"%s-allume"%token.lower())
+        print(token,"level 23: one fight read, nothing kept before it is asked for, no simulation OK")
+
+def book():
+    """What a line holds, what it never holds, the sum of a level, and the same numbers read again out of the game."""
+    vm=session("ROGUE",23)
+    vm.execute('''
+real();Log.set(true)
+-- The stroke that opens the fight leaves before it. The one of the fight before does not count.
+battle{target=boar,opener={8676},gap=.4,seconds=20,casts={1752,1752,1752,2098,1784},swings={[0]=8,[1]=11},spells=dealt{[6603]=400,[1752]=212.5,[2098]=90,[8676]=120}}
+battle{target=boar,opener={1752},gap=9,seconds=10,casts={1752},swings={[0]=4,[1]=6},spells=dealt{[6603]=210,[1752]=61},next={{level=23,id=1190,copy="00FF",name="Sanglier bleu"},{level=24,id=1191,rank="elite",name="Vieux sanglier"}}}
+assert(Log.count()==2 and #S.state.reviews==2)
+local a,b=Log.read(S.state.log.rows[1]),Log.read(S.state.log.rows[2])
+assert(a.level==22 and a.rank=="normal" and a.creature==1190 and a.count==1 and a.group==1 and a.duration==20 and a.total==822.5)
+assert(a.spells[0]==400 and a.casts[1752]==3 and a.casts[8676]==1 and a.spells[8676]==120 and a.spells[1784]==0 and a.casts[1784]==1 and a.swings[0]==8 and a.swings[1]==11)
+assert(b.count==3 and b.casts[1752]==1 and a.sheet==b.sheet)
+local sheet=S.state.log.sheets[a.sheet]
+assert(sheet:find("^23;") and sheet:find("16=",1,true) and sheet:find("ap=200",1,true) and sheet:find("agi=87",1,true) and sheet:find("crit=12.35",1,true) and sheet:find("hit=3.5,ohit=3.5",1,true) and not sheet:find("sh=",1,true) and sheet:find("mh=31.5-48.25/2.4",1,true)
+ and sheet:find("oh=18-29/1.7",1,true) and sheet:find("sp=0/14/0/0/0/0",1,true) and sheet:find("323/",1,true) and not sheet:find("bow=",1,true),sheet)
+local sum=Log.level(23)
+assert(sum.fights==2 and sum.duration==30 and math.abs(sum.dps-(822.5+271)/30)<1e-9 and sum.spells[1752]==273.5 and sum.casts[1752]==4 and sum.swings[1]==17 and Log.level(22)==nil)
+real();press(T["log.level"]:format(23));assert(Rv.whole and texts():find("36",1,true) and texts():find(T["real.fights"]:format(2,"30 s"),1,true),texts())
+''')
+    drawn(vm,"niveau")
+    # A player is never written down, neither is a short fight; what is hidden by the client is left out.
+    vm.execute('''
+battle{target={player=true,level=23,name="Kaelis",id=0},seconds=15,casts={1752},swings={[0]=5},spells=dealt{[6603]=100,[1752]=60}}
+battle{target=boar,seconds=15,casts={1752},swings={[0]=5},spells=dealt{[6603]=100,[1752]=60},next={{player=true,level=23,name="Kaelis",id=0}}}
+battle{target={pet=true,level=23,name="Mina",id=12},seconds=15,casts={1752},swings={[0]=5},spells=dealt{[6603]=100,[1752]=60}}
+battle{target=boar,seconds=3,casts={1752},swings={[0]=1},spells=dealt{[6603]=30}}
+assert(Log.count()==2,"a player, the pet of one, three seconds")
+for _,r in ipairs(S.state.reviews) do assert(r.label~="Kaelis","a name in the list") end
+-- Two fights in a row: the stroke that opens the second leaves while the first still waits for its meter.
+battle{target=boar,seconds=9,casts={1752},swings={[0]=3},spells=dealt{[6603]=90,[1752]=60},quick=true}
+shape=17;battle{target=boar,opener={8676},gap=.1,seconds=11,casts={1752},swings={[0]=4},spells=dealt{[6603]=100,[1752]=60,[8676]=130}};shape=nil
+local last=Log.read(S.state.log.rows[#S.state.log.rows]);assert(last.casts[8676]==1 and last.casts[1752]==1 and last.total==290 and S.state.log.sheets[last.sheet]:find("form=17",1,true))
+S.state.log.rows[4],S.state.log.rows[3]=nil,nil;Log.known=nil
+-- The switch of the list and the one of the logbook are two questions.
+S.state.noReview=true;local before=#S.state.reviews
+grouped=true;battle{target=boar,seconds=12,casts={1752,1752},swings={[0]=5,[1]=7},spells=dealt{[6603]=180,[1752]=130}};grouped=nil
+assert(Log.count()==3 and #S.state.reviews==before and Log.read(S.state.log.rows[3]).group==5)
+S.state.noReview=nil;Log.set(false)
+battle{target=boar,seconds=12,casts={1752},swings={[0]=5},spells=dealt{[6603]=180}};assert(Log.count()==3 and not Log.lastError)
+Log.set(true)
+-- The meter puts the blows of a pet among those of its master: they are told apart, and its name is not kept.
+local own=dealt{[6603]=150,[1752]=90};own[3]={spellID=6603,totalAmount=70,creatureName="Mina"};own[4]={spellID=17253,totalAmount=44,creatureName="Mina"}
+battle{target=boar,seconds=10,casts={1752},swings={[0]=4,[1]=3},spells=own,pet={17253,17253}}
+local r=Log.read(S.state.log.rows[4]);assert(r.total==354 and r.spells[0]==150 and r.pet[0]==70 and r.pet[17253]==44 and r.petCasts[17253]==2 and not r.casts[17253],S.state.log.rows[4])
+local rows=Rv.techniques(S.state.reviews[1]);assert(#rows==4 and rows[1].times==7 and rows[3].pet and rows[3].id==0 and not rows[3].times and rows[4].each==22)
+real();assert(texts():find(T["real.ofPet"]:format(T["review.swings"]),1,true),texts())
+table.remove(S.state.log.rows);Log.known=nil
+''')
+    # Nobody's name, no realm, no identifier, no date.
+    held=" ".join(every(vm))+" "+vm.eval("(Log.text())")
+    for word in ("Mock","Moi","Kaelis","Mina","Sanglier","Player-","Creature-","Coéquip","00FF"):assert word not in held,word
+    assert not re.search(r"\d{9,}",held),held
+    # The tool reads the text to copy, and the saved file, to the same numbers.
+    text=vm.eval("(Log.text())")
+    assert "\n" not in text and text.startswith("DeltaSim-carnet-1;"),text[:80]
+    one=measures.parse(text)
+    assert one["class"]=="ROGUE" and len(one["fights"])==3 and one["fights"][0]["total"]==822.5 and one["fights"][0]["sheet"]["numbers"]["ap"]==200
+    saved=measures.saved(vm.eval('(function() local function w(v) if type(v)=="table" then local t={};for k,x in pairs(v) do t[#t+1]="["..(type(k)=="number" and k or string.format("%q",k)).."]="..w(x) end;return "{"..table.concat(t,",").."}" end;return type(v)=="string" and string.format("%q",v) or tostring(v) end;return "DeltaSimDB="..w(DeltaSimDB) end)()'))
+    assert len(saved)==1 and [f["total"] for f in saved[0]["fights"]]==[f["total"] for f in one["fights"]],saved
+    table=measures.spells(one["fights"])
+    assert abs(table[1752]["each"]-(212.5+61+130)/6)<1e-6 and table[1752]["casts"]==6 and table[0]["casts"]==19+10+12,table
+    print("Logbook: one line a fight, the opener, the sum of a level, no player, no name, the same numbers out of the game OK")
+
+def full():
+    """The oldest fights leave, their sheets too; the text holds in a request; a damaged file breaks nothing; one click empties."""
+    vm=session("ROGUE",23)
+    vm.execute('''
+real();Log.set(true)
+for i=1,Log.KEPT+30 do
+ if i%40==0 then local ap=UnitAttackPower;UnitAttackPower=function() return 180+i,0,0 end end
+ battle{target=boar,seconds=10+i%7,casts={1752,1752,2098},swings={[0]=4,[1]=6},spells=dealt{[6603]=200+i,[1752]=120,[2098]=70}}
+end
+assert(Log.count()==Log.KEPT and #S.state.reviews==10)
+local n=0;for _ in pairs(S.state.log.sheets) do n=n+1 end;assert(n<=12,n)
+for _,row in ipairs(S.state.log.rows) do local r=Log.read(row);assert(r and S.state.log.sheets[r.sheet]) end
+local text,kept=Log.text();assert(#text<=Log.LIMIT and kept==Log.KEPT,kept.." "..#text)
+Log.LIMIT=9000;text,kept=Log.text();assert(#text<=9000 and kept<Log.KEPT and kept>20);Log.LIMIT=60000
+real();press(T["log.copy"]);assert(Rv.copy and texts():find(T["log.where"],1,true) and texts():find(Log.PLACE,1,true))
+''')
+    drawn(vm,"copier")
+    vm.execute('''
+-- What a damaged file may hold.
+local broken=M.copy(S.state.log);broken.rows[5]="n'importe quoi";broken.rows[6]=12;broken.sheets[99]=false;broken.sheets.x="y";S.state.log=broken;Log.known=nil
+S.Draw();assert(not S.lastDrawError and Log.level(23) and Log.count()==Log.KEPT-2 and #(Log.text())>1000,S.lastDrawError)
+S.state.log={on=true,rows="x",sheets=3};Log.known=nil;S.Draw();assert(not S.lastDrawError and Log.count()==0 and Log.text()=="")
+battle{target=boar,seconds=10,casts={1752},swings={[0]=4},spells=dealt{[6603]=200,[1752]=120}};assert(Log.count()==1 and not Log.lastError,Log.lastError)
+real();press(T["log.copy"]);press(T["log.clear"]);assert(Log.count()==1);press(T["real.sure"]);assert(Log.count()==0 and Log.on() and not Rv.copy)
+''')
+    print("Logbook: full, cut to the size of a request, damaged, emptied OK")
+
+def way():
+    """The real DPS level after level and weapon by weapon: the sums of the fights themselves, a margin that holds, and
+    nothing claimed that a few fights cannot say."""
+    vm=session("ROGUE",23)
+    vm.execute('''
+-- Fights that wander around what a level brings. The same luck each time.
+math.randomseed(5)
+fought={}
+function many(level,n,dps,weapon)
+ mockLevel=level;S.live.level=level
+ if weapon then worn[16]=weapon;reread();S.live.level=level end
+ fought[level]=fought[level] or {}
+ for _=1,n do
+  local seconds=12+math.random(0,14);local total=math.floor(seconds*dps*(.7+.6*math.random()))
+  table.insert(fought[level],{seconds,total,worn[16]})
+  battle{target=boar,seconds=seconds,casts={1752,1752},swings={[0]=6,[1]=8},spells=dealt{[6603]=math.floor(total*.6),[1752]=total-math.floor(total*.6)}}
+ end
+end
+real();Log.set(true)
+assert(#Log.levels()==0 and not Log.here() and S.essentialModel().subtitle==T["bar.facts"])
+many(20,2,30);assert(not Log.here(),"two fights say nothing")
+many(20,14,30);many(21,3,33);many(22,12,34);many(23,9,36,2140);many(23,8,46,10823)
+S.Draw()''')
+    lua=vm.globals()
+    # The margins again, out of the addon: from the fights left out one after the other.
+    for level in (20,21,22,23):
+        rows=[(q[1],q[2]) for q in lua.fought[level].values()];n=len(rows)
+        dps=sum(t for _,t in rows)/sum(d for d,_ in rows)
+        left=[(sum(t for _,t in rows)-t)/(sum(d for d,_ in rows)-d) for d,t in rows];mean=sum(left)/n
+        margin=1.96*((n-1)/n*sum((x-mean)**2 for x in left))**.5
+        one=next(q for q in vm.eval("Log.levels()").values() if q.level==level)
+        assert one.fights==n and abs(one.dps-dps)<1e-9 and abs(one.margin-margin)<.06*margin,(level,n,one.margin,margin)
+    vm.execute('''
+local here=Log.here();assert(here.fights==17 and S.essentialModel().subtitle:find(Rv.digits(here.dps),1,true) and S.essentialModel().subtitle:find("17",1,true))
+local sum=Log.level(23);assert(#sum.weapons==2 and sum.weapons[1].id==10823 and sum.weapons[1].fights==8 and sum.weapons[2].id==2140 and sum.weapons[2].fights==9)
+real();Rv.whole=true;S.Draw();assert(texts():find(T["log.weapons"],1,true) and not S.lastDrawError,S.lastDrawError)''')
+    drawn(vm,"armes")
+    vm.execute('''
+assert(S.history.kind()=="level");SlashCmdList.DELTASIM("progression");mockDrain(2000)
+S.history.real=true;S.Draw();assert(S.essential.past and not S.lastDrawError,S.lastDrawError)
+assert(texts():find(T["history.dpsNow"]:format(23),1,true) and texts():find(T["history.dpsUnit"],1,true),texts())''')
+    drawn(vm,"chemin")
+    # The oldest fights leave, the way stays.
+    vm.execute('''
+Log.KEPT=10;many(23,3,40);assert(Log.count()==10 and #Log.levels()==4 and Log.levels()[1].fights==16 and Log.levels()[4].fights==20 and Log.level(20)==nil)
+S.Draw();assert(not S.lastDrawError)''')
+    print("Way: a DPS a level and a weapon, the margins again out of the addon, kept when the fights leave OK")
+
+PARTS=("low","book","full","way")
+if __name__=="__main__":
+    import parallel
+    parallel.run("logbook",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])
+    print("Real fights and logbook OK")

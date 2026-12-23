@@ -20,6 +20,8 @@ def play(token,level,seed,steps,wear):
     g.token,g.wear=token,wear
     g.mockGoals,g.mockTour=True,draw.random()<.3 or None
     vm.execute(ui.read('tests/clicks.lua'),name='tests/clicks.lua')
+    # Half of them keep their fights from the start; the others only when a click finds the switch.
+    if draw.random()<.5:vm.execute('DeltaSim.logbook.set(true)')
     done=[]
     for n in range(steps):
         r=draw.random()
@@ -31,7 +33,8 @@ def play(token,level,seed,steps,wear):
             wrong=vm.eval('wrong()')
         except Exception as e:wrong=str(e)
         assert not wrong,'%s %d, draw %d, step %d: %s\n   before: %s'%(token,level,seed,n,wrong,' | '.join(done[-8:]))
-    print('%s level %d, %s: %d steps, no page lost, no error OK'%(token,level,wear,steps))
+    kept=vm.eval('DeltaSim.logbook.count()')
+    print('%s level %d, %s: %d steps%s, no page lost, no error OK'%(token,level,wear,steps,', %d fights kept'%kept if kept else ''))
 
 CLASSES=("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 if __name__=="__main__":

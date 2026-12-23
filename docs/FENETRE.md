@@ -10,7 +10,7 @@ Une seule fenêtre et cinq pages, dans la matière du jeu. Ce document dit ce qu
 | --- | --- | --- |
 | Équipement | Qu’est-ce que je possède de mieux ? Et pour un emplacement, qu’est-ce qui existe ? | `Essential.lua` |
 | Objectifs | Où trouver mieux, du plus facile au plus dur ? | `Goals.lua`, [règles](OBJECTIFS.md) |
-| Combat | D’où viennent mes dégâts ? Que vaut chaque statistique ? Ai-je progressé ? | `Fight.lua`, `Review.lua`, `History.lua` |
+| Combat | D’où viennent mes dégâts ? Que vaut chaque statistique ? Ai-je progressé ? | `Fight.lua`, `Review.lua` et [`Logbook.lua`](CARNET.md), `History.lua` |
 | Rôle, à la place de Combat quand rien ne se bat pour le personnage | Comment est-ce que je joue, et qu’est-ce qui compte alors ? | `Roles.lua`, `Fight.lua`, [les neuf classes](CLASSES.md) |
 | Atelier | Et si je changeais ceci ? | `Workshop.lua`, [les cinq salles](ATELIER.md) |
 | Réglages | Quand et comment être prévenu ? | `Essential.lua` |

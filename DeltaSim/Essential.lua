@@ -277,7 +277,9 @@ end
 local function result(v,profile,blocked)
  local lines={}
  if blocked and S.facts.available() then
-  v.value=nil;v.subtitle=T("bar.facts");v.summaryTip=T("essential.levelTip");return
+  -- No fight is simulated there. What the player really did, when he keeps his fights, is no simulation.
+  local real=S.logbook.here()
+  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T("bar.facts");v.summaryTip=T("essential.levelTip");return
  end
  if blocked or profile.error then
   v.subtitle=blocked and blocked.text or profile.error
@@ -913,13 +915,13 @@ function E.model()
   if E.past and way then
    v.past=true;v.title,v.sub=T("history.title"),S.history.sub()
    v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
-  elseif E.real and both then
-   v.real=true;v.title,v.sub=T("real.view.real"),T("real.view.realTip")
-   v.back={label=T("real.view.sim"),run=function() E.face() end}
+  elseif E.real then
+   v.real=true;v.title,v.sub=T("real.view.real"),T(both and "real.view.realTip" or "real.view.low")
+   v.back={label=T(both and "real.view.sim" or "fight.title"),run=function() E.face() end}
   else
    v.fight=S.fight.model()
    v.title,v.sub=v.fight.title or T("page.fight"),v.fight.sub or ""
-   if both then v.back={label=T("real.view.real"),run=function() E.face("real") end} end
+   v.back={label=T("real.view.real"),tip=not both and T("real.view.low") or nil,run=function() E.face("real") end}
    if way then v.more={label=T("history.title"),tip=S.history.sub(),run=function() E.face("past") end} end
   end
  elseif v.page==5 then S.workshop.model(v)

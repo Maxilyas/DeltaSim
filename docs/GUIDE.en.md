@@ -1,4 +1,4 @@
-# DeltaSim 0.29.0 • Player guide
+# DeltaSim 0.30.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -127,6 +127,14 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. When your mana is almost empty before the end, the page says around what moment: a little mana then counts as much as damage. **My real fights** compares what you do in the game with what your gear allows.
 
+**At every level and for every role**, the same button shows your real DPS, read from the game’s own meter: each ability, how often you used it, and what one use dealt.
+
+![Your real DPS, ability by ability](media/en/vrais-combats.jpg)
+
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help work out a DPS below level 60. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
+
+![Your real DPS, level after level](media/en/vrai-dps.jpg)
+
 ![What each change of outfit brought](media/en/progression.jpg)
 
 **My progress** tells your way since level 60: one step for each outfit you wore, and what each of them brought you. Hover a step to read it, click it to see the items. Your old outfits fight again, with the same calculation, the same preparation and the fight chosen at the bottom: only your gear makes the line go up. DeltaSim notes an outfit once its total is calculated, one per hour at most.
@@ -194,7 +202,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | --- | --- |
 | `/dsim` | Open or close the window |
 | `/dsim goals`, `fight`, `workshop`, `talents`, `buffs`, `target`, `outfit`, `settings` | Go straight to a page or a room |
-| `/dsim review`, `progress` | Your real fights, your way |
+| `/dsim review`, `progress` | Your real fights and their log, your way |
 | `/dsim bags`, `bank`, `loot` | Open the matching list |
 | `/dsim loot` followed by a link | Compare an item you do not own |
 | `/dsim verdict` followed by a link | Write the whole comparison in your chat, for you alone |
