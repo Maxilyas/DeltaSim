@@ -1,0 +1,308 @@
+-- A DPS before level 60, in beta (docs/AVANT-60.md): the engine of the class plays at the level of the character, alone and face
+-- to face with a creature of that level. Nothing happens until the player asks for it (DeltaSimDB.beta).
+-- It does not replace the comparison of statistics, it completes it. Facts.lua hands every exchange to B.tell, and the balance of
+-- Path.lua takes what the fights say in the place of the weights of the class for all that kills. What helps to hold on, an effect
+-- that nobody reads and an hour of practice keep their part in it.
+-- An answer comes at once from the worth of each statistic (Estimate.lua), measured around the worn equipment. What does not add up,
+-- and what stays too close to call, fights for itself.
+local S,M,L=DeltaSim,DeltaSimProfiles,DeltaSim.loot
+local Q,G=S.guess,DeltaSimGrowth
+local B={}
+S.beta=B
+-- The first level where the fights of each class were checked.
+local from={PALADIN=10,ROGUE=10}
+B.from=from
+-- One creature, the time that it lasts.
+local LONG,AROUND=20,5
+-- Fights of a step, at first and at most, then those of an exchange. They are short: a thousand of them cost what sixty do in a raid.
+local FIRST,MOST=100,400
+local TRIES={200,600,1500}
+-- What the rules that nobody measured at these levels can still move, beside chance (docs/AVANT-60.md): a share of what a piece
+-- changes, and a share of all the damage for another weapon, whose speed decides how often everything happens.
+local DOUBT,ARMED=.15,.005
+local worker=CreateFrame("Frame")
+local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
+local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
+local function plain(v) return not (issecretvalue and issecretvalue(v)) end
+
+-- Can this class fight at the level of this character? Then: does his role?
+local function reached()
+ local level=S.live and S.live.level
+ local first=S.class and from[S.class.key]
+ return level~=nil and first~=nil and level>=first and level<60 and S.class.engine~=nil or false
+end
+function B.possible() return reached() and (not S.roles.now or S.roles.fights()) or false end
+local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
+function B.on() return wanted() and B.possible() end
+-- Before the role of the character is known (Roles.lua).
+function B.level() return wanted() and reached() end
+-- Level 60 or the beta: is there a DPS for the worn equipment?
+function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
+
+-- ---- what fights
+-- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
+-- technique: a client that answers no to everything says nothing.
+local ladders={}
+for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
+for word,rows in pairs(DeltaSimPaladinRanks or {}) do
+ if type(rows)=="table" and rows[1] then
+  -- Every Paladin is born with the first rank of this one, under another number.
+  local ladder=word=="righteous" and {ids={DeltaSimPaladinRanks.born},lvl={1}} or {ids={},lvl={}}
+  for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
+  ladders[#ladders+1]=ladder
+ end
+end
+local missing,seen
+local function unlearned()
+ if missing and seen==S.version then return missing end
+ missing,seen={},S.version
+ local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
+ if type(ask)~="function" then return missing end
+ for _,ladder in pairs(ladders) do
+  local none,any={},false
+  for i,id in ipairs(ladder.ids or {}) do
+   if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+    local ok,has=pcall(ask,id)
+    if ok and plain(has) and has==true then any=true elseif ok and plain(has) and has==false then none[#none+1]=id end
+   end
+  end
+  if any then for _,id in ipairs(none) do missing[id]=true end end
+ end
+ return missing
+end
+-- The points that the skill of a weapon in his hands still lacks. One of another line starts over: the balance says what that costs.
+local function lacking(b)
+ local out
+ for _,slot in ipairs({16,17}) do
+  local i=DeltaSimCatalog.items[b.gear[slot]]
+  local own=i and S.facts.skill(i)
+  local lack=own and 5*S.live.level-own.skill or 0
+  local worn=DeltaSimCatalog.items[S.live.gear[slot]]
+  if lack>0 and worn and i.wt==worn.wt and i.hand==worn.hand then out=out or {};out[slot]=lack end
+ end
+ return out
+end
+-- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
+function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned=nil,nil end end
+local fight={}
+function B.settings()
+ local level=S.live.level
+ if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target={level=level,armor=G.creature(level),front=true}} end
+ fight.rates=DeltaSimDB.rates
+ return fight
+end
+-- What few players do in front of one creature, read in the real fights of thirty-one Paladins from level 13 to level 55
+-- (docs/AVANT-60.md): the Judgement of the Crusader first, three per cent more in twenty seconds, and a Consecration, a tenth of the
+-- damage for a quarter of the mana. Each one with the spells that show it.
+local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"}})[S.class and S.class.key] or {}
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Review.lua).
+function B.played(p,casts,fights)
+ for key,word in pairs(habits) do
+  local n=0
+  for _,row in ipairs(DeltaSimPaladinRanks[word]) do n=n+(casts and casts[row[1]] or 0) end
+  p.options[key]=n<.5*(fights or 1)
+ end
+end
+-- The fight that the player chose is one of level 60: in its place, the one of his level.
+local build=M.build
+function M.build(b,settings)
+ if not b.at or b.at>=60 then return build(b,settings) end
+ if settings==DeltaSimDB then settings=B.settings() end
+ b.lack,b.unlearned=lacking(b),unlearned()
+ local p=build(b,settings)
+ for key in pairs(habits) do if p.options and p.options[key]==nil then p.options[key]=true end end
+ return p
+end
+-- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
+-- a creature of his level. An elite of a dungeon wears the armor of its level.
+local function ask(f,...)
+ if type(f)~="function" then return end
+ local ok,v=pcall(f,...)
+ if ok and plain(v) then return v end
+end
+function B.foe()
+ local own=S.live.level
+ local level=ask(UnitExists,"target") and not ask(UnitIsPlayer,"target") and ask(UnitCanAttack,"player","target")~=false and ask(UnitLevel,"target") or nil
+ local met=type(level)=="number" and level>0
+ level=met and math.min(63,level) or own
+ return {level=level,armor=G.creature(level),front=true},met
+end
+-- The same words as for a fight of level 60 (Modes.lua).
+function B.context()
+ local f=B.settings()
+ return {key="beta",duration=f.duration,variation=f.durationVariation,level=f.target.level,armor=f.target.armor,targets=1,warnings={},raidBuffs=false,raidDebuffs=false}
+end
+
+-- ---- the worth of each statistic, around what the character wears
+local base,model,version
+local function around(sheet)
+ if version==S.version and base==sheet then return model or nil end
+ local p=M.build(sheet,DeltaSimDB)
+ if p.error or sheet.needsTalents or S.live.unreadable then model=false
+ else
+  model=Q.model(p)
+  -- What one point of attack power is worth to this character: the measure that stands between the two halves of a balance.
+  local more=M.copy(p)
+  more.ap=more.ap+100
+  if more.rap then more.rap=more.rap+100 end
+  model.probe=Q.read(model,more)
+ end
+ base,version=sheet,S.version
+ return model or nil
+end
+-- One exchange: {delta,margin,n}, n fights of its own or none for an estimate. Nil until something is known of it.
+local known,order,waiting={},{},{}
+local wake
+local function sign(b)
+ local out={}
+ for _,slot in ipairs(M.slots) do out[#out+1]=(b.gear[slot] or 0)..":"..(b.ench[slot] or 0)..":"..(b.suffix[slot] or 0) end
+ for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
+ return table.concat(out,",")
+end
+local function blur(margin,size,armed) return math.sqrt(margin^2+(DOUBT*size)^2+armed^2) end
+-- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
+-- it is told on the page (Facts.lua), to half of itself.
+local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
+-- near: the key of a piece that the player looks at or carries. The hundreds of the goals do with their estimate, and with the
+-- weights of the class where no sum of steps can say.
+function B.tell(sheet,trial,slot,near)
+ if B.quiet==GetTime() or not B.on() then return end
+ local m=around(sheet)
+ if not m then return end
+ local key=near and sign(trial)
+ local one=key and known[key]
+ if not one or one.model~=m then
+  local p=M.build(trial,DeltaSimDB)
+  if p.error then return end
+  one={model=m,profile=p,item=near}
+  one.terms,one.blind=Q.read(m,p)
+  -- Another weapon, and not only an object in the other hand.
+  for _,hand in ipairs({"mh","oh"}) do if not S.same(p[hand],m.ref[hand]) then one.armed=true end end
+  if key then
+   known[key]=one;order[#order+1]=key
+   if #order>200 then known[table.remove(order,1)]=nil end
+  end
+ end
+ local dps,out=Q.dps(m),nil
+ local armed=one.armed and ARMED*dps or 0
+ local unit,sum=Q.value(m,m.probe),not one.blind and Q.value(m,one.terms) or nil
+ if not unit or not sum and not one.blind then wake()
+ elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,sum.size,armed),n=0} or nil
+ else
+  -- The sum of its statistics and its own fights: each counts for what it knows.
+  local delta,margin,size=one.delta,one.margin,math.abs(one.delta)
+  if sum and sum.margin>0 and margin>0 then
+   local a,b=1/margin^2,1/sum.margin^2
+   delta,margin,size=(a*delta+b*sum.delta)/(a+b),1/math.sqrt(a+b),math.max(size,sum.size)
+  end
+  out={delta=delta,margin=blur(margin,size,armed),n=one.n}
+ end
+ -- Its own fights, for what no sum can say and for what is too close to call.
+ if near then
+  local more
+  if one.n then
+   if math.abs(out.delta)<1.5*out.margin and one.margin>.004*dps then for _,n in ipairs(TRIES) do if n>one.n then more=n;break end end end
+  elseif one.blind or out and one.armed and (math.abs(out.delta)<1.5*out.margin or out.margin>.015*dps) then more=TRIES[1] end
+  if more and one.want~=more then one.want=more;waiting[#waiting+1]=one end
+  if more then wake() end
+ end
+ if not out or dps<=0 then return end
+ local more=silent(trial.gear[slot])-silent(sheet.gear[slot])
+ out.delta,out.margin=out.delta+more,out.margin+.5*math.abs(more)
+ out.key,out.slot,out.dps,out.rate="fights",slot,dps,S.path.rate(unit.delta/100)
+ return out
+end
+-- Do the fights of this level play what these two weapons do, or is there nothing to play?
+function B.plain(old,new)
+ if not B.on() then return false end
+ return silent(old)==0 and silent(new)==0
+end
+-- What the worn equipment does in this fight, from the fights that measured the rest: {dps,n}.
+function B.total() local m=B.on() and around(L.baseline());return m and (m.own.n or 0)>0 and Q.dps(m) or nil,m and m.own.n or 0 end
+
+-- ---- the work, a few milliseconds a frame while nobody else holds the engine (Auto.lua, Worth.lua)
+local running
+local function rest() running,B.holding,B.awake=nil,nil,nil;worker:SetScript("OnUpdate",nil) end
+function B.preempt() running,B.holding=nil,nil end
+local function held(other) return other and other.holding end
+local function next()
+ -- What an answer waits for goes first, the last question before the others.
+ local m=model
+ if not m then return end
+ local step,n=Q.next(m,FIRST,MOST,.02*math.max(1,Q.dps(m)))
+ if step and step.n<FIRST then return {step=step,n=n} end
+ while #waiting>0 do
+  local one=table.remove(waiting)
+  if one.model==m and one.want and (one.n or 0)<one.want then return {one=one,n=one.want} end
+ end
+ if step then return {step=step,n=n} end
+end
+local function play(job)
+ local m=model
+ if job.step then
+  Q.measure(m,job.step,job.n,function(jobs,n,kept)
+   local advance=S.makeSeries(jobs,n,nil,nil,nil,nil,kept)
+   while true do
+    local ok,res=advance(job.budget or 2)
+    if not ok then error(res,0) end
+    if res then return end
+    coroutine.yield()
+   end
+  end)
+ else
+  local one=job.one
+  one.acc=one.acc or {}
+  local jobs,kept={one.profile},{one.acc}
+  if (m.own.n or 0)<job.n then jobs[2],kept[2]=m.play,m.own end
+  local advance=S.makeSeries(jobs,job.n,nil,nil,nil,nil,kept)
+  while true do
+   local ok,res=advance(job.budget or 2)
+   if not ok then error(res,0) end
+   if res then break end
+   coroutine.yield()
+  end
+  one.delta,one.margin=S.pairedDiff(m.own.samples,one.acc.samples,job.n)
+  one.n=job.n
+ end
+end
+local told=0
+-- Changes with the worth of the statistics: every answer made before is read again (Auto.lua, Goals.lua).
+B.stamp=0
+local function tick()
+ if combat() or not B.on() or not S.supported() then rest();return end
+ if not S.live or S.stale then rest();return end
+ if S.engaged() or S.planner.running or held(S.goals) or held(S.bench) or held(S.worth) or not S.auto.idle() then running,B.holding=nil,nil;return end
+ -- Another calculation played between two frames: the series that it cut starts again from the fights that it kept.
+ if running and running.turn~=S.turn then running=nil end
+ if not running then
+  local job=next()
+  if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate() end
+  if not job then rest();return end
+  running={job=job,co=coroutine.create(play)};B.holding=true
+ end
+ running.job.budget=S.frame and S.frame:IsShown() and DeltaSimDB.budget or 2
+ local ok,why=coroutine.resume(running.co,running.job)
+ if not ok then B.lastError=tostring(why);rest();return end
+ running.turn=S.turn
+ if coroutine.status(running.co)=="dead" then
+  local job=running.job
+  running,B.holding=nil,nil
+  if job.step then told=told+1 else S.auto.renew(job.one.item) end
+ end
+end
+wake=function()
+ if combat() or not B.on() then return end
+ if not B.awake then B.awake=true;worker:SetScript("OnUpdate",tick) end
+end
+B.wake=function() wake() end
+function B.set(on)
+ DeltaSimDB.beta=on and true or false
+ known,order,waiting,base,model={},{},{},nil,nil
+ rest()
+ if S.live and not S.read() then return end
+ -- What the open window shows is another number now.
+ if S.frame and S.frame:IsShown() then S.total() end
+ if S.worth then S.worth.wake() end
+end
+for _,event in ipairs({"PLAYER_REGEN_ENABLED","PLAYER_REGEN_DISABLED"}) do worker:RegisterEvent(event) end
+worker:SetScript("OnEvent",function(_,event) if event=="PLAYER_REGEN_DISABLED" then rest() elseif DeltaSimDB then wake() end end)

@@ -463,9 +463,13 @@ C_Spell={GetSpellName=function(id) return "Attaque extraordinairement longue "..
     print("Missing, running, estimated and stopped results, live bars, notes, rules, names of the client OK")
 
 def told(vm):
-    """The page without the one sentence that may speak of a DPS below level 60: where to read the one of the real fights."""
+    """The page without what may speak of a DPS below level 60: where to read the one of the real fights, and for the classes that
+    have it the beta that nobody turned on yet (tests/beta.py)."""
     text=text_of(vm).replace("\n"," ");where="Ton vrai DPS se lit dans « Mes vrais combats »."
     assert where in text,text
+    if vm.eval("DeltaSim.beta.possible()"):
+        assert not vm.eval("DeltaSim.beta.on()")
+        for offer in ("une bêta estime aussi ton DPS à ton niveau.","Mon DPS (bêta)","Ton DPS estimé à ton niveau"):assert offer in text,text;text=text.replace(offer,"")
     return text.replace(where,"")
 def low_level(token):
     vm=display.session(token,first=True,level=27)
@@ -477,14 +481,16 @@ def low_level(token):
         # A class with several roles has its choice there, at every level (tests/classes.py checks that page).
         vm.execute('assert(not model().blocked and engineCalls==0);DeltaSim.essential.navigate(3);DeltaSim.Draw();assert(not DeltaSim.lastDrawError)')
         text=told(vm)
-        assert "DPS" not in text and "Avant le niveau 60, je ne simule pas de combat" in text,text
+        assert "DPS" not in text and ("Je compare tes statistiques." if vm.eval("DeltaSim.beta.possible()") else "Avant le niveau 60, je ne simule pas de combat") in text,text
         print(token,": level 27 shows its roles, no number, no fight OK")
         return
     vm.execute('''
 local m=model()
 -- No fight to choose and no number: how far they are, what counts meanwhile, and three ways forward.
 assert(not m.blocked and #m.contexts==0 and #m.rules==0 and #m.bars==0 and engineCalls==0)
-assert(m.band.part==27/60 and #m.known.text==3 and #m.known.actions==3 and #m.known.groups>=2)
+-- One more for who has the beta of the DPS at his level.
+local beta=S.beta.possible()
+assert(m.band.part==27/60 and #m.known.text==(beta and 2 or 3) and #m.known.actions==(beta and 4 or 3) and #m.known.groups>=2)
 local kill,hold=m.known.groups[1],m.known.groups[2]
 assert(kill.word=="Pour tuer" and kill.text:find("Agilité",1,true) and kill.text:find("toucher",1,true) and hold.word=="Pour tenir" and hold.text:find("Endurance",1,true),kill.text.." / "..hold.text)
 -- What the comparisons write in grey is not said to count.

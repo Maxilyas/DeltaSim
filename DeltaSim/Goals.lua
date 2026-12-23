@@ -1016,10 +1016,12 @@ local function prepare(work)
       -- A type to learn for a weapon that waits for a level too: two waits, nothing to do today.
       if r.error or r.errand and G.low and reach>S.live.level then return end
       local up,down,more=W.balance(r.list)
-      more=more+W.extra(row.item.id,slot,true)-W.extra(work.base.gear[slot],slot,true)-(slot==16 and i.hand==4 and W.extra(work.base.gear[17],17) or 0)
+      -- The fights of his level already play the speed and the effect of every weapon (Beta.lua).
+      local played=r.list.fights
+      if not played then more=more+W.extra(row.item.id,slot,true)-W.extra(work.base.gear[slot],slot,true)-(slot==16 and i.hand==4 and W.extra(work.base.gear[17],17) or 0) end
       -- What the second weapon does not say counts too. One that has to be found is a second trip: at equal worth, the
       -- two-handed one comes first.
-      if with and arms then more=more+W.extra(with.id,17)-(with.place and .25*with.v or 0) end
+      if with and arms then more=more+(played and 0 or W.extra(with.id,17))-(with.place and .25*with.v or 0) end
       if free and slot==17 then r.list[#r.list+1]={key="oneHand",neutral=true}
       elseif free and slot==16 then up,down,more=own,0,0 end
       -- A weapon whose type has to be learned first stands on its page, to be looked at: never the advice.

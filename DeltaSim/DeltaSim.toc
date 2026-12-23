@@ -37,6 +37,7 @@ Gear.lua
 Armory.lua
 Character.lua
 Growth.lua
+PaladinRanks.lua
 Profiles.lua
 Rotation.lua
 Engine.lua
@@ -76,6 +77,7 @@ Describe.lua
 Loot.lua
 Insights.lua
 Estimate.lua
+Beta.lua
 Emblems.lua
 Encounter.lua
 Biomes.lua

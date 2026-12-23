@@ -63,6 +63,7 @@ def build(sha):
     phase('tools/generate.py')
     phase('tools/sources.py')
     phase('tools/gear.py')
+    phase('tools/paladin_ranks.py')
     phase('tools/areas.py')
     phase('tools/releases.py')
     phase('tools/auras.py')

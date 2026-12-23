@@ -297,20 +297,44 @@ end
 -- Below level 60: what each piece changes, and in which order it is worth looking at: what clearly brings more than it
 -- takes, then the rest. The order never becomes a number. For who holds a shield, a two-handed weapon comes last, and the
 -- shields that wait for a one-handed one are in the order of what they give.
+local FIRST=60
 local function read(b)
  local before=S.facts.total(b)
  local shield=S.roles.now and S.roles.shield(S.roles.now)
- for _,row in ipairs(R.rows) do
+ local function one(row)
   local slot=row.slot or R.slot
   local r=S.facts.row(b,before,{id=row.id,info=row.info,suffix=row.suffix,key=row.key,slots={slot}},slot)
   row.change=r
   local up,down,more=S.path.balance(r.list)
   local steps=slot==18 and S.path.relic(row.id,b.gear[slot])
   row.rank=row.fixed and 0 or r.error and 6 or shield and row.info.hand==4 and 3 or (steps or r.hands or S.path.useful(r,slot)) and 1 or 2
-  row.order=steps or r.code=="hands" and S.path.measure(row.id,row.suffix,slot) or up-down+more+S.path.extra(row.id,slot,true)-S.path.extra(b.gear[slot],slot,true)
+  -- The fights of his level already play the speed and the effect of a weapon (Beta.lua).
+  if not (r.list and r.list.fights) then more=more+S.path.extra(row.id,slot,true)-S.path.extra(b.gear[slot],slot,true) end
+  row.order=steps or r.code=="hands" and S.path.measure(row.id,row.suffix,slot) or up-down+more
   -- Under this level or above it: the next ones are shown, and say so.
   local reach=S.facts.low() and S.path.reach(row.id)
   row.later=reach and reach>S.live.level and reach or nil
+ end
+ -- What the fights of his level say costs a third of a millisecond for each piece, and a hand has six hundred of them: the first ones
+ -- in the order of the statistics ask for it, the others when they are drawn.
+ S.beta.quiet=GetTime() -- for this frame at most, whatever happens
+ for _,row in ipairs(R.rows) do one(row) end
+ S.beta.quiet=nil
+ R.tell=nil
+ if not S.beta.on() then return end
+ local top={}
+ for j,row in ipairs(R.rows) do top[j]=row end
+ table.sort(top,function(x,y) if x.rank~=y.rank then return x.rank<y.rank end if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
+ for j=1,math.min(FIRST,#top) do one(top[j]) end
+ R.tell=function(row)
+  if row.told or not row.change or row.change.error or row.change.list.fights then return end
+  local rank,order=row.rank,row.order
+  -- A weapon that no sum of statistics can say plays its own fights, while it is on screen.
+  S.facts.near=row.asked and row.key or nil
+  one(row)
+  S.facts.near=nil
+  row.asked,row.rank,row.order=true,rank,order
+  row.told=row.change.list and row.change.list.fights~=nil
  end
 end
 -- ---- the list follows the place, the filter and the words. Its numbers follow the sheet.
@@ -479,10 +503,17 @@ local function title(row)
 end
 -- Below level 60 a piece shows what it changes instead of a number: what counts, else what changes all the same, in grey.
 local function changes(ui,row,x,y,w)
+ if R.tell then R.tell(row) end
  local r=row.change
  local n=0
+ -- His DPS at his level first, in the colour of the answer (Beta.lua).
+ local fights=r and r.list and r.list.fights
+ if fights then
+  F.text(ui,x,y+3,w,20,F.word(S.facts.cell(fights),12,w),r.direction=="gain" and F.tone.up or r.direction=="loss" and F.tone.down or F.tone.same,12,"RIGHT")
+  n=1
+ end
  for _,grey in ipairs({false,true}) do
-  local left=n==0 and 2 or grey and 0 or 2
+  local left=n==0 and 2 or grey and 0 or 2-n
   for _,fact in ipairs(r and r.list or {}) do
    local cell=S.facts.cell(fact)
    if left>0 and fact.delta and (cell.tone=="neutral")==grey then

@@ -19,12 +19,13 @@ local function length(seconds)
  return m==0 and T("fight.seconds",s) or s==0 and T("fight.minutes",m) or T("fight.both",m,s)
 end
 local function who(c)
- if c.key=="solo" then return T("fight.monster") end
+ if c.key=="solo" or c.key=="beta" then return T("fight.monster") end
  if c.key~="custom" then return T("fight.boss",c.level) end
  local boss=c.targets==1 and c.boss and DeltaSimSources.bosses[c.boss]
  return boss and boss[1] or c.targets>1 and T("fight.many",c.targets,c.level) or T("fight.one",c.level)
 end
 local function keys(current)
+ if current=="beta" then return {"beta"} end
  local list={"solo","dungeon","raid"}
  if current=="custom" or DeltaSimDB.customContext then list[4]="custom" end
  return list
@@ -91,7 +92,7 @@ local lacking
 local function rest() awake,lacking=nil,nil;worker:SetScript("OnUpdate",nil) end
 function F.hungry() return opened and awake and lacking or false end
 local function ready()
- if S.ep or not S.engine or not S.live or not S.sheet or S.stale or S.live.level~=60 then return end
+ if S.ep or not S.engine or not S.live or not S.sheet or S.stale or not S.beta.plays() then return end
  local p=S.profile()
  return not p.error and p or nil
 end
@@ -236,6 +237,11 @@ end
 local function again() asked,failed=nil,nil;if S.weighing then S.stop() end;wake();S.Draw() end
 local function lab(room) return function() S.essential.lab(room) end end
 local function rules(m)
+ -- At his own level, one fight only and nothing to prepare: his pieces, and the talents to come.
+ if S.beta.on() then
+  local go=F.ways()
+  m.rules={go.items,go.road};return
+ end
  for _,room in ipairs({"target","prep","talents","sets"}) do m.rules[#m.rules+1]={label=T("room."..room),tip=T("room."..room).."\n"..T("room."..room.."Tip"),run=lab(room)} end
 end
 -- Eight lines at most, the last one for everything else. The whole numbers written beside the bars
@@ -291,6 +297,8 @@ local function sources(r)
  return out
 end
 local function note(c)
+ -- What real players of his class did beside the same estimate (docs/AVANT-60.md).
+ if c.key=="beta" then local seen="beta.real."..S.class.key;return T("beta.note")..(S.texts[seen] and " "..T(seen) or "") end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
  local aside=S.sheet and S.sheet.options and S.sheet.options.place
@@ -322,7 +330,7 @@ end
 local function tile(key,c,current,r,why)
  local on=key==current
  local running=S.busy and not S.comparing and not S.weighing
- local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..(key=="custom" and "solo" or key),tint=key=="custom" and GREY or nil,
+ local t={key=key,label=T(key=="custom" and "context.own" or "context."..key),on=on,land="land_"..((key=="custom" or key=="beta") and "solo" or key),tint=key=="custom" and GREY or nil,
   lines={who(c),length(c.duration)..((c.raidBuffs or c.raidDebuffs) and key~="raid" and " · "..T("fight.helped") or "")}}
  if r then t.value,t.n,t.margin,t.rough=r.dps,r.n or r.iterations,1.96*r.stdev/math.sqrt(r.n or r.iterations),r.preview end
  if on and running and not r then t.busy,t.part=true,S.progress or 0
@@ -421,8 +429,11 @@ end
 local function ways()
  return {items={label=T("fight.levelItems"),tip=T("home.pickText"),run=function() S.essential.navigate(1) end},
   places={label=T("fight.levelPath"),tip=T("home.searchText"),run=function() S.essential.navigate(2) end},
-  road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")}}
+  road={label=T("room.talents"),tip=T("room.talentsRoadTip"),run=lab("talents")},
+  -- His class fights at his level, and he has not asked for it yet (Beta.lua).
+  dps=S.beta.possible() and not S.beta.on() and {label=T("beta.try"),tip=T("beta.tryTip"),run=function() S.beta.set(true) end} or nil}
 end
+F.ways=ways
 -- What a Hunter shoots with beside his bow brings more than most pieces: no quiver in his bags, or ammunition that the shops
 -- beat at his level. The rule itself when the client does not say, nothing when both are fine.
 local function shots()
@@ -442,7 +453,7 @@ local function early(m)
  m.sub=T("fight.levelSub")
  m.band={title=T("fight.levelTitle"),part=S.live.level/60,at=T("fight.levelAt",S.live.level),text=T("fight.levelThen")}
  local go=ways()
- local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T("fight.levelWhy"),T("fight.levelNow")},actions={go.items,go.places,go.road}}
+ local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T(go.dps and "beta.offer" or "fight.levelWhy"),not go.dps and T("fight.levelNow") or nil},actions={go.items,go.places,go.road,go.dps}}
  for _,side in ipairs(S.path.ways()) do
   local names=S.path.names(side)
   if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
@@ -524,7 +535,7 @@ local function played(m,p)
   if #m.rules>0 then m.rulesTitle=T("set.weights") else m.rules={road,places} end
   return
  end
- local known={title=T("role.counts",now.name),groups={},text={},actions={items,places,road}}
+ local known={title=T("role.counts",now.name),groups={},text={},actions={items,places,road,go.dps}}
  for _,side in ipairs(now.ways) do
   if side~="rest" then
    local names=R.names(now,side)
@@ -533,7 +544,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),T(go.dps and "beta.offer" or "role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()

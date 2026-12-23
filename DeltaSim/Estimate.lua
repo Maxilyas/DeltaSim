@@ -136,7 +136,9 @@ function Q.read(m,p)
   elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
-   local by=v>old and sided[k] or -sided[k]
+   -- Five hundred points of mana are more than half of what a character of level 20 has: a twelfth of it stays on the same slope.
+   local size=k=="mana" and ref.level and ref.level<60 and max(20,math.floor(old/12)) or sided[k]
+   local by=v>old and size or -size
    add(terms,step(m,k..(by>0 and "+" or "-"),shift(k,by)),(v-old)/by)
   elseif (capped[k] or k=="spellHit" and S.engine=="caster") and old then
    local by=v>old and 1 or -1
@@ -287,7 +289,8 @@ end
 -- The sum: {guess,delta,margin}. The margin has what the steps leave open, and what a sum leaves out: nearly nothing
 -- for statistics, a share of the damage for a weapon that changes the rhythm of the fight: the few blows of a
 -- two-hander fall in or out of a fight, those of two blades even out (docs/MOTEUR.md).
--- partly: with what is measured so far, for a piece whose effect is still to be seen.
+-- partly: with what is measured so far, for a piece whose effect is still to be seen. The half of a point that is always left is
+-- one of level 60: a leveling character has less of everything (Beta.lua). size: all that moves, added without its signs.
 local loose={rogue=.012,rage=.02,mana=.025}
 function Q.value(m,terms,partly)
  local delta,var,size=0,0,0
@@ -297,7 +300,8 @@ function Q.value(m,terms,partly)
   var=var+t.times^2*t.step.var
   size=size+abs(t.times*t.step.mean)
  end
- return {guess=true,n=0,delta=delta,margin=sqrt(4*var+(.5+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*Q.dps(m))^2)}
+ local low=m.ref.level and m.ref.level<60 and min(1,Q.dps(m)/600) or 1
+ return {guess=true,n=0,delta=delta,size=size,margin=sqrt(4*var+(.5*low+.06*size)^2+((terms.held and 2 or terms.loose and 1 or 0)*(loose[S.engine] or 0)*Q.dps(m))^2)}
 end
 -- The most that an effect unknown to the estimate was seen to bring, as a share of the damage: a piece used on
 -- cooldown fills a short fight (docs/MOTEUR.md).

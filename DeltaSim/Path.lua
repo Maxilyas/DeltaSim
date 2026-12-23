@@ -134,6 +134,8 @@ local rated={cr=14,hr=10,haste=10,er=10}
 local percent={hit="hr",rhit="hr",sh="hr",crit="cr",rcrit="cr",sc="cr",speed="haste",rspeed="haste",cast="haste",exp="er",dodgep="dodge",parryp="parry",blockp="block"}
 local hands={[16]="mh",[17]="oh",[18]="bow"}
 local known,scale,first
+-- The same weights before what a level or a talent makes of them: what a point of Intellect is worth as mana alone.
+local mere={}
 -- What this class does not count and still looks at while it levels, written in grey beside a piece: it only tips the order
 -- of a list.
 local quiet={}
@@ -182,6 +184,7 @@ function W.weights()
  local w,mark={},{rates={},quiet={},effect=.5,slow={.4,3.4},talents={},types={}}
  local function lay(row) for word,v in pairs(row) do if mark[word]~=nil then mark[word]=v elseif type(word)=="string" then w[word]=v end end end
  lay(row)
+ mere={int=w.int,spi=w.spi,mp5=w.mp5,mana=w.mana}
  for _,step in ipairs(row) do if level>=step[1] then lay(step) end end
  for talent,adds in pairs(mark.talents) do for word,v in pairs(adds) do w[word]=(w[word] or 0)+v*(learned[talent] or 0) end end
  -- A wand is a weapon until the last level, like in Roles.lua.
@@ -204,11 +207,13 @@ function W.minds(word) W.weights();return quiet[word] or false end
 -- What rises and what falls, each as so many points of the first statistic of the class. A weapon of a type that is not
 -- trained yet is trained within the hour: that cost is written, not weighed. The third number is for the order alone:
 -- what is written in grey and still helps this class. The effect of a weapon that the page tells counts too (Facts.lua).
+-- fights: what the fights of this level say of everything that kills (Beta.lua). They take the place of those weights.
 function W.balance(list)
  local w,one=W.weights()
  local up,down,more=0,0,0
+ local fights=list and list.fights
  for _,fact in ipairs(list or {}) do
-  if fact.delta and fact.key~="unskilled" then
+  if fact.delta and fact.key~="unskilled" and not (fights and not fact.neutral and W.side(fact)=="kill") then
    local v=0
    -- both: the same number for a second statistic, that the page writes once (Facts.lua).
    if fact.force then for _,q in ipairs(fact.parts) do v=v+q[2]*(w[q[1]] or .1*one)/one end
@@ -218,10 +223,8 @@ function W.balance(list)
   end
  end
  local told=list and list.effect
- if told then
-  local v=share(told.slot)*told.delta*(w[hands[told.slot]] or 0)/one
-  if v>0 then up=up+v else down=down-v end
- end
+ local v=fights and fights.delta/fights.rate or told and share(told.slot)*told.delta*(w[hands[told.slot]] or 0)/one or 0
+ if v>0 then up=up+v else down=down-v end
  return up,down,more
 end
 -- What the numbers of a weapon do not say, for the order alone: the damage a second that its effect adds, when the
@@ -309,6 +312,8 @@ local function half(base)
  end
  return heft.sum/7
 end
+-- One point of the first statistic in damage a second, when one of attack power brings so much (Beta.lua).
+function W.rate(power) local w,one=W.weights();return math.max(1e-6,power*one/math.max(.05,w.ap or w.rap or one)) end
 -- row is one of Facts.lua, id the new piece. gap: the balance. low and high: how far it goes when every weight is as wrong as it can
 -- be, on the same side. full: the half of the gauge. sure: "gain" or "loss" when the whole of it is on one side. told: the same
 -- before the effects that nobody reads.
@@ -317,8 +322,10 @@ function W.tilt(row,id,base)
  -- less and more: what can only lower the balance, or raise it. open: how wrong the weights can be. rest: what no statistic says.
  local gap,open,rest,less,more,stats=0,0,0,0,0,0
  local signs={}
+ local fights=row.list.fights
  local function put(word,delta,side,none)
-  local v=delta*(w[word] or none or .1*one)/one
+  -- The fights counted already what Intellect gives to the blows and to the spells: it is mana that is left.
+  local v=delta*(fights and side=="mana" and mere[word] or w[word] or none or .1*one)/one
   gap=gap+v;stats=stats+v;open=open+(v*doubt(word,side))^2
   return v
  end
@@ -335,23 +342,31 @@ function W.tilt(row,id,base)
    if fact.key=="dps" and fact.slot~=18 and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then aside(fact.delta*(w[hands[fact.slot]] or 0)/one) end
   elseif fact.delta then
    local side,v=W.side(fact),0
-   if fact.force then for _,q in ipairs(fact.parts) do v=v+put(q[1],q[2],side) end
+   if fights and side=="kill" then
+   elseif fact.force then for _,q in ipairs(fact.parts) do v=v+put(q[1],q[2],side) end
    elseif fact.both then v=put(fact.key,fact.delta,side,0)+put(fact.both,fact.delta,side,0)
    else v=put(fact.key=="dps" and hands[fact.slot] or fact.key,fact.delta,side) end
    fact.weight=v
    signs[v>0 and "up" or v<0 and "down" or "none"]=true
   end
  end
+ if fights then
+  -- Three thousandths of the damage more or less are no error: nobody would feel them, and no answer is called wrong for them
+  -- (tools/tilt.py).
+  local v=fights.delta/fights.rate
+  gap=gap+v;rest=rest+math.max(0,fights.margin-.003*fights.dps)/fights.rate;fights.weight=v
+  signs[v>0 and "up" or v<0 and "down" or "none"]=true
+ end
  local new,old=db.items[id],db.items[row.old]
  local slot=row.slot
  local hand=slot==18 and "bow" or slot==17 and "oh" or "mh"
  local function blows(i) return (i.low+i.high)/2/math.max(.1,i.speed or 1)*(w[hand] or 0)/one end
- local own=row.list.effect
+ local own=not fights and row.list.effect
  if own then
   local v=share(own.slot)*own.delta*(w[hands[own.slot]] or 0)/one
   gap=gap+v;rest=rest+math.abs(v)*.6
  end
- if slot>=16 and new and new.low then
+ if slot>=16 and new and new.low and not fights then
   local v=W.extra(id,slot,true)-W.extra(row.old,slot,true)
   gap=gap+v;rest=rest+math.abs(v)
   if old and old.low and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then

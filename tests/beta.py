@@ -1,0 +1,215 @@
+"""The DPS below level 60, in beta (Beta.lua): nothing changes until the player asks for it; then the worn equipment has a number,
+each piece has what it brings to it, and the two agree with fights of their own. Level 60 never sees any of it.
+Add --zip <archive>, or the names of functions to run."""
+import sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tools'))
+import advice
+
+WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933"}
+ROLE={'PALADIN':'retribution','ROGUE':None}
+# The points of the way that the addon advises, in its order: the offline client gives no talents.
+LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
+ 'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'}}
+LUA='''
+V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
+function lines(id,shift)
+ local item=S.loot.parse(mockItem(id))
+ return (table.concat(V.lines(item,V.of(item,S.loot.plan(item)),shift),"\\n"):gsub("|T[^|]*native.tga:10:[^|]*|t","#"):gsub("|T[^|]*|t",""):gsub("|c%x%x%x%x%x%x%x%x",""):gsub("|r",""))
+end
+-- Pieces that this character could wear, one after another, in any place.
+function pieces(most,salt)
+ local ids,out={},{}
+ for id,i in pairs(db.items) do local reach=W.reach(id);if i.kind and not i.suffix and reach and reach<=level+2 and reach>=level-15 then ids[#ids+1]=id end end
+ table.sort(ids)
+ for n=1,#ids do
+  local id=ids[(n*7919+salt)%#ids+1]
+  local item=S.loot.parse(mockItem(id))
+  local slot=item and item.slots[(n%#item.slots)+1]
+  if slot and L.trial(L.baseline(),item,slot) and F.trained(item.info)~=false then out[#out+1]={item=item,slot=slot};if #out==most then break end end
+ end
+ return out
+end
+function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.idle() then return end end error("the beta never rests") end
+'''
+def session(token,level,beta=True,worn=None):
+    vm=advice.session(token,ROLE[token],level,'Alliance',worn or WORN.get((token,level),''),talents=LEARNED.get(token,{}).get(level,''))
+    vm.execute(LUA,name='tests/beta.py')
+    if beta:vm.execute('B.set(true);assert(B.on());settle()')
+    return vm
+
+def switch():
+    """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
+    for token,level in (('PALADIN',38),('ROGUE',30)):
+        vm=session(token,level,False)
+        print(vm.execute('''
+assert(B.possible() and not B.on() and S.worth()==nil and S.sheet.at==nil)
+local list,before=pieces(12,5),{}
+for j,one in ipairs(list) do before[j]=lines(one.item.id,true);assert(not before[j]:find("DPS",1,true) or before[j]:find("DPS",1,true) and S.companion.applies(),before[j]) end
+local engine,unit=S.engine,S.unit
+B.set(true);settle()
+assert(B.on() and S.engine==S.class.engine and S.sheet.at==level and S.live.at==level and not S.profile().error,S.profile().error)
+local told=0
+for j,one in ipairs(list) do lines(one.item.id) end
+settle()
+for j,one in ipairs(list) do local text=lines(one.item.id,true);if text:find("DPS",1,true) then told=told+1;assert(text:find("êta",1,true),text) end end
+assert(told>=8,told.." of "..#list.." pieces have their DPS")
+B.set(false);pcall(mockDrain,2000)
+assert(not B.on() and S.engine==engine and S.unit==unit and S.sheet.at==nil and S.live.at==nil and S.worth()==nil)
+for j,one in ipairs(list) do local now=lines(one.item.id,true);assert(now==before[j],before[j].."\\n---\\n"..now) end
+return string.format("%s level %d: the same words before and after, %d pieces of %d with their DPS meanwhile OK",S.class.key,level,told,#list)'''))
+
+def honest(token,level):
+    """What the page tells of a piece, against fights that it never saw: nearly always inside its margin."""
+    vm=session(token,level)
+    print(vm.execute('''
+local base=L.baseline()
+local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front,tostring(ref.error))
+local list=pieces(26,11)
+-- Asked once from far, then as the piece that the player looks at.
+for near=1,2 do
+ for _,one in ipairs(list) do one.trial=L.trial(base,one.item,one.slot);one.told=B.tell(base,one.trial,one.slot,near==2 and one.item.key or nil) end
+ settle()
+ for _,one in ipairs(list) do one[near]=B.tell(base,one.trial,one.slot,near==2 and one.item.key or nil) end
+end
+local worn=DeltaSimEngine.Run(ref,1500,987654)
+local inside,all,far,sum,worth={0,0},0,"",0,0
+for _,one in ipairs(list) do
+ local p=M.build(one.trial,DeltaSimDB)
+ if not p.error and one[2] then
+  all=all+1
+  local delta,margin=S.pairedDiff(worn.samples,DeltaSimEngine.Run(p,1500,987654).samples,1500)
+  worth=worth+math.abs(delta)/worn.dps
+  for near=1,2 do
+   local g=one[near]
+   if g then
+    local gap=math.abs(g.delta-delta)
+    if gap<=math.sqrt(g.margin^2+margin^2) then inside[near]=inside[near]+1 elseif near==2 then far=far..string.format(" %s %+.2f and not %+.2f (within %.2f);",one.item.info.name,g.delta,delta,g.margin) end
+    if near==1 then sum=sum+gap/worn.dps end
+   else inside[near]=inside[near]+1 end
+  end
+ end
+end
+assert(all>=18,all);assert(inside[1]>=all-3 and inside[2]>=all-2,inside[1].." and "..inside[2].." of "..all..far)
+local dps,n=B.total()
+assert(math.abs(dps/worn.dps-1)<.04,dps.." and not "..worn.dps)
+return string.format("%s level %d: %.0f DPS; %d pieces, the estimate is %.2f %% of the DPS away, for pieces worth %.2f %%; inside its margin %d times, with fights of their own %d times OK",S.class.key,level,dps,all,100*sum/all,100*worth/all,inside[1],inside[2])'''))
+
+def bar():
+    """The bar, its number and its colour say the same thing, and the list is in the order of what it says."""
+    vm=session('PALADIN',38)
+    print(vm.execute('''
+local list,seen=pieces(60,3),{up=0,down=0,same=0}
+local base=L.baseline()
+for _,one in ipairs(list) do lines(one.item.id) end
+settle()
+for _,one in ipairs(list) do
+ F.near=one.item.key
+ local row=F.row(base,F.total(base),one.item,one.slot);F.near=nil
+ local v=V.of(one.item,{facts={level=level,rows={row}}},{method="facts"}).rows[1]
+ local gap,low,high,half=V.scale(v)
+ if gap then
+  assert(low<=gap+1e-9 and high>=gap-1e-9 and half>=math.abs(gap),one.item.info.name)
+  local face=V.tone(v);seen[face]=(seen[face] or 0)+1
+  assert(face~="up" or low>=0 and gap>0,one.item.info.name);assert(face~="down" or high<=0 and gap<0,one.item.info.name)
+  local fights=row.list.fights
+  if fights then
+   assert(V.lead(v)==fights and fights.margin>=0 and fights.dps>0)
+   -- When nothing helps to hold on, no answer is on the other side of its own number.
+   local hold=false;for _,fact in ipairs(row.list) do if fact.delta and not fact.neutral and W.side(fact)~="kill" then hold=true end end
+   if not hold and face=="up" then assert(fights.delta>0,one.item.info.name) elseif not hold and face=="down" then assert(fights.delta<0,one.item.info.name) end
+  end
+ end
+end
+assert(seen.up>=5 and seen.down>=5,seen.up.." "..seen.down)
+return string.format("The bar: %d pieces, %d better, %d worse, %d uncertain, each number on the side of its colour OK",#list,seen.up,seen.down,seen.same)'''))
+
+def sixty():
+    """The answer for level 60 that a character reads from level 50 on is the same with the beta. Level 60 ends the beta."""
+    vm=session('ROGUE',55,False)
+    vm.execute('''
+list=pieces(8,21);at60={}
+function ahead(item) local v=V.of(item,S.loot.plan(item));return v.ahead and string.format("%.17g %.17g",v.ahead.row.delta,v.ahead.row.margin) or "none" end
+mockBags[0]={};for j,one in ipairs(list) do mockBags[0][j]=mockItem(one.item.id) end
+DeltaSimDB.lootAuto=true;S.auto.set(true);mockEvent("BAG_UPDATE_DELAYED");pcall(mockDrain,60000)
+for j,one in ipairs(list) do at60[j]=ahead(one.item) end''')
+    print(vm.execute('''
+local some=0;for j=1,#list do if at60[j]~="none" then some=some+1 end end
+assert(some>=2,some)
+B.set(true);settle();mockEvent("BAG_UPDATE_DELAYED");pcall(mockDrain,60000)
+for j,one in ipairs(list) do assert(ahead(one.item)==at60[j],one.item.info.name.." "..ahead(one.item).." "..at60[j]) end
+-- One level after another until the last one: the sheet loses its level of fight, its number is that of level 60.
+function UnitLevel() return 60 end
+mockEvent("PLAYER_LEVEL_UP",60);pcall(mockDrain,60000);S.read()
+assert(S.live.level==60 and not B.on() and not B.possible() and S.sheet.at==nil and S.live.at==nil and S.profile().level==60 and S.context.current().key~="beta")
+return "Level 60: "..some.." answers for later are the same to the last digit with the beta, and nothing of it is left at level 60 OK"'''))
+
+def roles():
+    """A Paladin who heals or tanks has no fights: nothing of the beta is his. Neither is it of a class that waits for its turn."""
+    vm=session('PALADIN',38,False)
+    print(vm.execute('''
+-- Off, one button of the page offers it, and the page of the role says that it exists. A click, and the number is there.
+local E,T=S.essential,S.text
+local function view() E.navigate(1);S.Draw();pcall(mockDrain,20000);return E.model() end
+local v=view()
+assert(v.offer and v.offer.label==T("beta.try") and v.roles and #v.contexts==3 and v.unit~="DPS")
+local known=S.fight.model().known
+assert(known and #known.actions==4 and known.text[2]==T("beta.offer"))
+v.offer.run();settle()
+v=view()
+assert(B.on() and not v.offer and v.value and v.unit=="DPS" and v.roles and #v.contexts==3,"the beta keeps the choice of the role")
+assert(not S.fight.model().known)
+return "Offered in one click, and the roles stay at the bottom of the page OK"'''))
+    print(vm.execute('''
+DeltaSimDB.beta=true
+S.roles.choose("holy");pcall(mockDrain,20000)
+assert(not B.possible() and not B.on() and S.engine==nil and S.sheet.at==nil and S.worth()==nil)
+S.roles.choose("retribution");pcall(mockDrain,20000)
+assert(B.on() and S.engine=="mana" and S.sheet.at==level)
+return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
+    vm=advice.session('MAGE','frost',30,'Alliance','')
+    vm.execute('DeltaSimDB.beta=true;S.read()')
+    assert not vm.eval('S.beta.possible() or S.beta.on()') and vm.eval('S.engine')is None and vm.eval('S.fight.ways().dps')is None
+    print("A Mage waits for his turn OK")
+
+def learned():
+    """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
+    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760)):
+        vm=session(token,level)
+        print(vm.execute("""
+local rank,older=%d,%d
+local function dps(ask)
+ C_SpellBook={IsSpellKnown=ask};S.version=S.version+1;S.read(true)
+ local p=M.build(S.sheet,DeltaSimDB);assert(not p.error,p.error)
+ return DeltaSimEngine.Run(p,1500,3).dps,p.unlearned or {}
+end
+local all=dps(function() return true end)
+local less,missing=dps(function(id) return id~=rank end)
+assert(missing[rank] and not missing[older] and less<all,less.." "..all)
+local silent,none=dps(function() return false end)
+assert(not next(none) and silent==all)
+return string.format("%%s level %%d: %%.0f DPS, %%.0f without the last rank of one technique, and a client that knows none is not believed OK",S.class.key,level,all,less)"""%(rank,before)))
+
+def real():
+    """A real fight beside the estimate of the same fight: the same creature, the same length, the pieces that he wore."""
+    vm=session('PALADIN',38)
+    print(vm.execute('''
+UnitExists=function() return true end;UnitIsPlayer=function() return false end;UnitCanAttack=function() return true end
+UnitLevel=function(who) return who=="target" and 40 or 38 end
+local foe,met=B.foe();assert(met and foe.level==40 and foe.armor==DeltaSimGrowth.creature(40) and foe.front)
+local b=L.baseline();b.name,b.warnings=nil,nil
+S.state.reviews={{at=1,dps=100,total=1800,duration=18,label="Ogre",casts={},swings={},spells={[0]=1800},source="1/18/1800",snapshot={sheet=b,target=foe}}}
+S.review.choose(1);S.review.compare();settle();pcall(mockDrain,60000)
+local r=S.state.reviews[1]
+assert(r.model and r.model>0 and not S.review.error,S.review.error)
+local p=M.build(b,{duration=18,durationVariation=0,target=foe,rates=DeltaSimDB.rates})
+local same=DeltaSimEngine.Run(p,DeltaSimDB.iterations,S.seed)
+assert(same.dps==r.model,same.dps.." "..r.model)
+return string.format("A real fight of 18 s against a level 40 creature: 100 DPS counted, %.0f estimated, the engine alone says the same OK",r.model)'''))
+
+PARTS=("switch","honest","bar","sixty","roles","learned","real")
+if __name__=="__main__":
+    import parallel
+    names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
+    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE") for l in (20,40)] if name=="honest" else [()])])

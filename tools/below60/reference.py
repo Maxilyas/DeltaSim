@@ -157,8 +157,10 @@ def table(vm,d):
     return d
 def plain(v):return {str(k):plain(x) for k,x in v.items()} if hasattr(v,'items') else v
 def machine():
+    """The engine alone: Beta.lua would ask the client what a sheet says of itself here, the ranks and the skill that are missing."""
     import modules,ui
-    vm=modules.load('ROGUE');vm.globals().DeltaSimArmory.extend()
+    vm=modules.load('ROGUE',{'Profiles.lua':'lowBuild=DeltaSimProfiles.build'});vm.execute('DeltaSimProfiles.build=lowBuild')
+    vm.globals().DeltaSimArmory.extend()
     vm.execute(ui.read('tests/low_cases.lua'),name='low_cases')
     return vm
 def draw(vm,x):

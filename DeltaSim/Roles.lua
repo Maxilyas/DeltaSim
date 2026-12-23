@@ -157,7 +157,7 @@ function R.sync()
  local role,why=R.read()
  local state=S.state or {}
  local turned=DeltaSimStage.play(role.key)
- local engine=S.live and S.live.level==60 and R.fights(role) and class.engine or nil
+ local engine=S.live and (S.live.level==60 or S.beta.level()) and R.fights(role) and class.engine or nil
  -- Points are a choice beside a fight, and the first answer without one.
  local ep=R.scored(role) and (engine and state.useEP or not engine and not state.plain) and class.ep or nil
  local moved,voice=turned or R.now~=role or S.ep~=ep or S.engine~=engine,turned or S.engine~=engine or R.now==nil or R.fights(R.now)~=R.fights(role)

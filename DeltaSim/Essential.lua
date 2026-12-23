@@ -177,6 +177,8 @@ local function present(row,required,reach)
   return
  end
  local lead=V.lead(row,true)
+ -- What the fights of his level say comes first, before the statistics that make it.
+ if lead and lead.key=="fights" then view.main=S.facts.cell(lead);view.cells[1]=view.main end
  for _,fact in ipairs(row.facts) do
   local cell=S.facts.cell(fact)
   if fact==lead then view.main=cell end
@@ -351,8 +353,10 @@ local function contexts(v)
  if not S.engine or S.ep and S.roles.now then v.contexts,v.roles=S.roles.options(),true;return end
  local c=X.current()
  if not c then return end
- -- With both, the role stands before the fights: a click leads to the others, in the settings.
  local role=S.roles.now
+ -- At his own level there is one fight only (Beta.lua): the roles keep their place there.
+ if c.key=="beta" then if role then v.contexts,v.roles=S.roles.options(),true end;return end
+ -- With both, the role stands before the fights: a click leads to the others, in the settings.
  if role then v.role={label=role.name,tip=role.name.."\n"..T("role.side."..role.side).."\n"..T("role.change"),run=function() E.settings=2;E.navigate(4) end} end
  v.contexts={}
  local function choice(key,label,run)
@@ -639,7 +643,7 @@ local function chart(v,env)
     L.pick=pick.item;pick.item.result=pick.item.result or pick.entry.plan;L.tryOn(pick.verdict.plan)
    else
     E.preview(pick.item,pick.verdict)
-    if not S.ep and S.live.level==60 and not S.profile().error then S.simulate(false,true,true) end
+    if not S.ep and S.beta.plays() and not S.profile().error then S.simulate(false,true,true) end
    end
   end} end
   if pick.place then v.second={label=T("action.map"),tip=T("action.mapTip"),run=function() E.pickPlace(pick.place.key) end}
@@ -649,7 +653,7 @@ local function chart(v,env)
  v.title=M.slotNames[slot]
  -- A tank who holds a two-hander: the page says why it offers less damage, and what a shield asks for (Goals.lua).
  local free=c.facts and G.free and #c.options>1 and (slot==16 and "page.slotFree" or slot==17 and "page.slotShield")
- v.sub=T(free or c.facts and "page.slotFacts" or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
+ v.sub=T(free or c.facts and (S.beta.on() and "page.slotBeta" or "page.slotFacts") or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
  if #c.options==(c.own and 1 or 0) then
   -- Nothing is looked for in the hand that a two-handed weapon fills: a shield is not "nothing better".
   local wide=(db.items[S.live.gear[16]] or {}).hand==4
@@ -793,8 +797,10 @@ pages[2]=function(v)
  local list={}
  if S.roles.now then S.roles.settings(list) end
  if S.ep and S.engine then list[#list+1]={kind="note",key="score"}
- elseif S.engine and v.contexts then list[#list+1]={kind="choice",key="context",options=v.contexts}
+ elseif S.engine and v.contexts and not v.roles then list[#list+1]={kind="choice",key="context",options=v.contexts}
+ elseif S.beta.possible() then
  elseif S.engine then list[#list+1]={kind="note",key="low"} end
+ if S.beta.possible() then list[#list+1]={kind="switch",key="beta",on=S.beta.on(),run=function() S.beta.set(not S.beta.on()) end} end
  if S.live.level==60 then
   local state=S.state
   local function raids(value) return function() state.raids=value;G.settle() end end
@@ -941,6 +947,7 @@ function E.model()
  v.stop=S.busy and stop or nil
  result(v,profile,blocked)
  if not S.engine or not blocked and not v.missing then contexts(v) end
+ v.offer=S.fight.ways().dps
  if v.missing then repair(v,profile) end
  v.hold=owned()
  if v.page==1 and E.slot then chart(v,env) elseif v.page==1 then equipment(v) elseif v.page==2 then map(v,env)

@@ -276,6 +276,10 @@ function RS.read(reset)
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
+ if RS.beta then
+  RS.beta.dress(live);RS.beta.dress(state.sheet)
+  for _,v in ipairs(state.saved or {}) do RS.beta.dress(v) end
+ end
  RS.changed(reset and (RS.text(RS.ep and "ui.wornBack" or (live.level~=60 or not RS.engine) and "level.read" or "ui.readRaid")) or nil)
  if RS.history then RS.history.level() end
  if RS.dock then RS.dock.tag() end
@@ -297,7 +301,7 @@ end
 function RS.profile()
  local p=M.build(RS.sheet,DeltaSimDB)
  if RS.sheet.needsTalents and not next(RS.sheet.talents) then p.error=RS.text("error.talents") end
- if RS.sheet.level and RS.sheet.level~=60 then p.error=RS.text("error.level") end
+ if RS.sheet.level and RS.sheet.level~=60 and not RS.sheet.at then p.error=RS.text("error.level") end
  return p
 end
 -- Completed fights can be reused after undo or changing tabs.
@@ -642,7 +646,7 @@ SlashCmdList.DELTASIM=function(msg)
   end
   say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and RS.comma(string.format("%.2f",time)) or "?",RS.auto.total-RS.auto.done))
   -- Each part goes on without the one that failed, and says nothing: its error can be read here.
-  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Guess",RS.auto.lastGuessError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},
+  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Guess",RS.auto.lastGuessError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},{"Beta",RS.beta.lastError},
    {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
    {"Dock",RS.dockError},{"Inspect",RS.inspect.lastError},{"History",RS.history.lastError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
    if part[2] then say("|cffff948b"..part[1].."|r   "..tostring(part[2]):gsub("|","||")) end
