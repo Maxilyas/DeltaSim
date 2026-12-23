@@ -284,7 +284,8 @@ end
 -- The page of the role says what counts, and that nothing is simulated.
 E.navigate(3);screen("role")
 local all={};for _,c in ipairs(S.layout()) do if c.k=="label" then all[#all+1]=c.text end end;all=table.concat(all," ")
-assert(all:find("simule pas de combat",1,true) and all:find(role.name,1,true),all)
+-- Or the beta that this role offers (tests/beta.py).
+assert(all:find(S.beta.possible() and "une bêta estime aussi ton DPS" or "simule pas de combat",1,true) and all:find(role.name,1,true),all)
 -- The way of the character: the level of its pieces while it grows, and nothing at level 60, where the way is a DPS.
 local way=S.history.kind()
 assert(way==(level>=10 and level<60 and "level" or nil) and (S.essentialModel().more~=nil)==(way~=nil))
