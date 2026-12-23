@@ -9,11 +9,13 @@ class.ep=EP
 local keys={}
 EP.labels=keys
 -- What a percentage says, its rating says better: left out of the lists of what is worth the most.
-EP.percent={crit=true,sc=true,hit=true,sh=true,rhit=true,holyHit=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true}
+EP.percent={crit=true,sc=true,hit=true,sh=true,rhit=true,holyHit=true,exp=true,speed=true,cast=true,dodgep=true,parryp=true,blockp=true,feral=true,feralSkill=true,phys=true,
+ -- The blow and the speed of a weapon complete its damage a second: no piece is looked for by one of them alone.
+ mhHit=true,ohHit=true,bowHit=true,mhSpeed=true,ohSpeed=true,bowSpeed=true}
 S.language.follow(function()
  -- The words of a class that has roles are in Roles.lua.
  if class.roles then return end
- for _,k in ipairs({"str","agi","int","spi","ap","rap","sp","holy","pierce","cr","hr","er","haste","arp","mp5","mh","oh","bow","holyHit","rhit"}) do keys[k]=T("stat."..k) end
+ for _,k in ipairs({"str","agi","int","spi","ap","rap","sp","holy","pierce","cr","hr","er","haste","arp","mp5","mh","oh","bow","holyHit","rhit","mhHit","ohHit","bowHit","mhSpeed","ohSpeed","bowSpeed"}) do keys[k]=T("stat."..k) end
  for _,k in ipairs({"hit","crit","speed","exp"}) do keys[k]=T("fact."..k) end
  for _,profile in ipairs(class.profiles) do
   profile.name,profile.description=T("profile."..class.key.."."..profile.key),T("profile."..class.key.."."..profile.key..".how")
@@ -112,7 +114,10 @@ local function accumulate(t,i,suffix,e,slot)
   if suffix and suffix.caster and i.reduced then
    lo=i.reduced.weaponDamageMin or lo;hi=i.reduced.weaponDamageMax or hi
   end
-  t[k]=(lo+hi)*.5/i.speed+(e and e.flat or 0)/DeltaSim.roles.pace(i)
+  local flat=e and e.flat or 0
+  t[k]=(lo+hi)*.5/i.speed+flat/DeltaSim.roles.pace(i)
+  -- Some weights read the same weapon in three numbers: a slow one strikes harder with every technique.
+  t[k.."Hit"],t[k.."Speed"]=(lo+hi)*.5+flat,slot==18 and 1/i.speed or i.speed
  end
 end
 -- A rating is worth its weight until nothing misses any more: past these percentages it is worth less, then nothing (caps,

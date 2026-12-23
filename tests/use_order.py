@@ -84,7 +84,7 @@ return n''')
 def swap(token,preset,first,second,n=300):
     vm=modules.load(token);vm.execute(FIGHTS)
     # An active trinket, one that is never used, one of another cooldown.
-    one,passive,other=(18820,22268,11819) if token=="MAGE" else (21180,11815,14023)
+    one,passive,other=(18820,22268,11819) if token in ("MAGE","PRIEST","SHAMAN","DRUID","WARLOCK") else (21180,11815,14023)
     value,margin=vm.execute('''
 local preset,first,second,n,one,passive,other=%d,%d,%d,%d,%d,%d,%d
 for _,two in ipairs({{first,second},{23570,10455},{18820,21473},{13965,23041}}) do
@@ -107,8 +107,8 @@ return gain(slots,good,n)'''%(preset,first,second,n,one,passive,other))
 
 if __name__=="__main__":
     import parallel
-    # The Mage wears two trinkets of one cooldown in the presets of WoWSims: its references are compared in the order of
-    # the slots (tests/casters.py).
-    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",("MAGE",))]
-        +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180),("MAGE",1,18820,13968))])
+    # The classes that cast wear two trinkets of one cooldown in the presets of WoWSims, or in some changes of gear: their
+    # references are compared in the order of the slots (tests/casters.py).
+    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","WARLOCK")]
+        +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180),("MAGE",1,18820,13968),("SHAMAN",1,22678,13968),("DRUID",1,22678,19950),("WARLOCK",3,22678,18820))])
     print("Shared trinket cooldown OK")

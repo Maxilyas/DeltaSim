@@ -30,7 +30,7 @@ function legal(row,free,ranks)
    for _,v in ipairs(L.bags) do worn=worn or v.id==id end
    for _,old in pairs(S.live.gear) do worn=worn or old==id end
    if not worn then
-    local src=G.from(id,free,ranks)
+    local src=G.from(id,free,ranks) or S.insights.traded(id) and {10}
     assert(src or not DeltaSimSources.items[id],DeltaSimCatalog.items[id].name.." is out of reach")
     assert(uses[id]==1 or not DeltaSimCatalog.items[id].unique and src and src[1]~=5,"twice "..id)
    end
@@ -136,6 +136,22 @@ assert(r.delta>r.margin and #r.changes>=8,#r.changes)
 ''')
         print(token,"ideal outfit: legal, both hands, a clear gain OK")
 
+def auction():
+    # What drops anywhere and binds when it is worn has no place on the map: another player sells it.
+    vm=session("HUNTER",1)
+    print("Ideal outfit:",vm.execute('''
+room();N.choose("all");N.start()
+local n=0;while N.waiting and n<60000 do advance();n=n+1 end
+local sold,names=0,{}
+for _,q in ipairs(N.pool("all")) do
+ if q.origin==S.insights.sources[10] then
+  assert(S.insights.traded(q.id) and not G.from(q.id,false,N.ranks),q.id.." has a place of its own");sold=sold+1
+  names[q.id]=true
+ end
+end
+assert(names[1728],"Teebu's Blazing Longsword, in an outfit of WoWSims, can be bought")
+return sold'''),"pieces come from other players OK")
+
 def drawing():
     vm=session()
     vm.execute('''
@@ -148,7 +164,7 @@ room();N.choose("all");S.Draw()''')
     vm.execute('E.navigate(2);S.Draw();search();S.Draw()');look("ideal on the map")
     print("Drawing: every state of the search fits OK")
 
-PARTS=("rogue","target","interruptions","classes","drawing")
+PARTS=("rogue","target","interruptions","classes","auction","drawing")
 if __name__=="__main__":
     import parallel
     parallel.run("ideal",[(name,()) for name in [a for a in sys.argv[1:] if a in PARTS] or PARTS])

@@ -1,0 +1,2066 @@
+[
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "pre",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 656.6814431997889,
+  "go": 656.1872602633957,
+  "error": 0.07531126651174613,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.42840721616497
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    28.211583557957855
+   ],
+   "Moonfire burn": [
+    0,
+    77.00830398997962
+   ],
+   "Starfire": [
+    47.394,
+    374.89891774148197
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    93.13423069420405
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "starlightWrath=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 566.8327847294532,
+  "go": 566.4153225371058,
+  "error": 0.0737024892754512,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.138,
+    0
+   ],
+   "Insect Swarm": [
+    10.79,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    82.0201138340166
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.37,
+    27.798814121900136
+   ],
+   "Moonfire burn": [
+    0,
+    77.06579597595965
+   ],
+   "Starfire": [
+    38.387,
+    303.6955797067787
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    22.144,
+    76.25248109079823
+   ]
+  },
+  "delta": -89.84865847033564,
+  "reference": -89.77193772628993
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "starlightWrath=3",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 618.6436607526651,
+  "go": 618.4642499861006,
+  "error": 0.029009076364316932,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.402,
+    0
+   ],
+   "Insect Swarm": [
+    11.103,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.55210866189431
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.47,
+    27.99135528096524
+   ],
+   "Moonfire burn": [
+    0,
+    78.10065172359974
+   ],
+   "Starfire": [
+    43.477,
+    343.819351045343
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    24.684,
+    85.18019404086215
+   ]
+  },
+  "delta": -38.03778244712373,
+  "reference": -37.72301027729509
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "genesis=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 642.0962876355934,
+  "go": 641.613794317747,
+  "error": 0.07519996018157116,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    75.84400656015
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    28.211583557957855
+   ],
+   "Moonfire burn": [
+    0,
+    70.00754908180015
+   ],
+   "Starfire": [
+    47.394,
+    374.89891774148197
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    93.13423069420405
+   ]
+  },
+  "delta": -14.585155564195475,
+  "reference": -14.573465945648763
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "moonglow=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 654.3710935913314,
+  "go": 654.2383211519598,
+  "error": 0.020294200917159166,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    1,
+    0
+   ],
+   "Insect Swarm": [
+    11.09,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.40505099913915
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.429,
+    27.877750780570487
+   ],
+   "Moonfire burn": [
+    0,
+    76.95191761911462
+   ],
+   "Starfire": [
+    47.086,
+    372.4810085782191
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    27.172,
+    93.65536561428634
+   ]
+  },
+  "delta": -2.3103496084575,
+  "reference": -1.9489391114359478
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "moonAndStars=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 638.943270213314,
+  "go": 638.8522665249797,
+  "error": 0.014244872109370199,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.675,
+    0
+   ],
+   "Insect Swarm": [
+    11.084,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.35833856508758
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.603,
+    23.6747727401256
+   ],
+   "Moonfire burn": [
+    0,
+    64.55284614624995
+   ],
+   "Starfire": [
+    47.316,
+    374.3366821119835
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.938,
+    93.02063064986841
+   ]
+  },
+  "delta": -17.738172986474865,
+  "reference": -17.334993738416074
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "naturesMajesty=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 633.0192893788343,
+  "go": 633.2862968700055,
+  "error": -0.042162208860485606,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.66,
+    0
+   ],
+   "Insect Swarm": [
+    11.018,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    80.30818963053281
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.569,
+    27.274030379510315
+   ],
+   "Moonfire burn": [
+    0,
+    74.80260183555443
+   ],
+   "Starfire": [
+    47.191,
+    360.72935474079316
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.84,
+    89.90511279244211
+   ]
+  },
+  "delta": -23.662153820954586,
+  "reference": -22.90096339339027
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "naturesReach=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 629.8349213804119,
+  "go": 630.1380700629426,
+  "error": -0.04810829513925974,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.769,
+    0
+   ],
+   "Insect Swarm": [
+    11.451,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    82.96820323624921
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    14.081,
+    27.919243112988976
+   ],
+   "Moonfire burn": [
+    0,
+    76.80265957858961
+   ],
+   "Starfire": [
+    46.401,
+    351.15211616097633
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    27.566,
+    90.99269929160712
+   ]
+  },
+  "delta": -26.846521819377017,
+  "reference": -26.049190200453154
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "naturesSplendor=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 642.8208525030554,
+  "go": 642.6611606759642,
+  "error": 0.024848526231657786,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.857,
+    0
+   ],
+   "Insect Swarm": [
+    12.699,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    82.93187134309797
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    16.73,
+    34.90552923236582
+   ],
+   "Moonfire burn": [
+    0,
+    78.36489373608478
+   ],
+   "Starfire": [
+    45.266,
+    357.66647951231477
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    25.689,
+    88.95207867919291
+   ]
+  },
+  "delta": -13.860590696733425,
+  "reference": -13.526099587431531
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "insectSwarm=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 622.9650000013776,
+  "go": 622.3076964842664,
+  "error": 0.10562355581082983,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.696,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.533,
+    28.12513559672163
+   ],
+   "Moonfire burn": [
+    0,
+    78.36157689073977
+   ],
+   "Starfire": [
+    52.447,
+    414.22206988105887
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    29.549,
+    102.25621763285761
+   ]
+  },
+  "delta": -33.7164431984113,
+  "reference": -33.879563779129285
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "vengeance=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 595.1394344177589,
+  "go": 595.0256145501253,
+  "error": 0.019128566039916528,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    76.80562212173753
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    25.00537692002029
+   ],
+   "Moonfire burn": [
+    0,
+    68.33530622036156
+   ],
+   "Starfire": [
+    47.394,
+    344.75635426183516
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    80.23677489380303
+   ]
+  },
+  "delta": -61.54200878202994,
+  "reference": -61.161645713270445
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "vengeance=2",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 619.7562379305713,
+  "go": 619.4902728354327,
+  "error": 0.04293289286387836,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    79.45473615950814
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    26.28785957519533
+   ],
+   "Moonfire burn": [
+    0,
+    71.80450532820872
+   ],
+   "Starfire": [
+    47.394,
+    356.8133796536941
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    85.39575721396352
+   ]
+  },
+  "delta": -36.9252052692176,
+  "reference": -36.696987427962995
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "naturesGrace=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 640.469695915191,
+  "go": 640.335480858848,
+  "error": 0.020960115494927933,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.498,
+    0
+   ],
+   "Insect Swarm": [
+    10.792,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    82.09364266539411
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.414,
+    27.844415591226667
+   ],
+   "Moonfire burn": [
+    0,
+    78.89006091570981
+   ],
+   "Starfire": [
+    45.83,
+    362.3489032116948
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    25.847,
+    89.29267353116543
+   ]
+  },
+  "delta": -16.21174728459789,
+  "reference": -15.851779404547756
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "eclipse=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 597.1288522079619,
+  "go": 596.2263537394164,
+  "error": 0.15136842960483676,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.812,
+    0
+   ],
+   "Insect Swarm": [
+    10.946,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    82.86958809769578
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.16,
+    27.35170220953332
+   ],
+   "Moonfire burn": [
+    0,
+    74.75395477049443
+   ],
+   "Starfire": [
+    51.351,
+    406.1797504469748
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    2,
+    5.973856683263163
+   ]
+  },
+  "delta": -59.552590991826946,
+  "reference": -59.96090652397936
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "eclipse=1",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 606.4557560276439,
+  "go": 606.1001336442923,
+  "error": 0.058673866513325734,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.171,
+    0
+   ],
+   "Insect Swarm": [
+    11.239,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    84.25885048819353
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.499,
+    28.01960444848609
+   ],
+   "Moonfire burn": [
+    0,
+    77.8021356425497
+   ],
+   "Starfire": [
+    42.982,
+    339.8762741837275
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    24.462,
+    76.49889126468712
+   ]
+  },
+  "delta": -50.225687172144944,
+  "reference": -50.0871266191034
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "moonkinForm=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 595.5725290886397,
+  "go": 595.6315250667325,
+  "error": -0.009904777636837725,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.982,
+    0
+   ],
+   "Insect Swarm": [
+    11.093,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    75.83535610939965
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.626,
+    25.714307495469296
+   ],
+   "Moonfire burn": [
+    0,
+    69.99749803530018
+   ],
+   "Starfire": [
+    47.226,
+    339.62601159117503
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.895,
+    84.3993558572964
+   ]
+  },
+  "delta": -61.10891411114915,
+  "reference": -60.55573519666325
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "dreamstate=5",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 656.6814431997889,
+  "go": 656.1872602633957,
+  "error": 0.07531126651174613,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.42840721616497
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    28.211583557957855
+   ],
+   "Moonfire burn": [
+    0,
+    77.00830398997962
+   ],
+   "Starfire": [
+    47.394,
+    374.89891774148197
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    93.13423069420405
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "heartOfTheWild=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 652.6786685665179,
+  "go": 652.5903915383617,
+  "error": 0.013527172526717202,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.816,
+    0
+   ],
+   "Insect Swarm": [
+    11.074,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    82.95003728967363
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.573,
+    28.0597041822213
+   ],
+   "Moonfire burn": [
+    0,
+    76.7296889809996
+   ],
+   "Starfire": [
+    47.292,
+    372.3720124083413
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.933,
+    92.56722570528147
+   ]
+  },
+  "delta": -4.002774633270974,
+  "reference": -3.596868725034028
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "naturalist=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 596.9831301816263,
+  "go": 596.5338729667204,
+  "error": 0.07531126651225684,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    75.84400656015
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    25.646894143598015
+   ],
+   "Moonfire burn": [
+    0,
+    70.00754908180015
+   ],
+   "Starfire": [
+    47.394,
+    340.8171979468021
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    84.66748244927629
+   ]
+  },
+  "delta": -59.698313018162594,
+  "reference": -59.653387296675305
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "reflection=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 655.2113059580545,
+  "go": 654.0040995179753,
+  "error": 0.18458698362424641,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    1,
+    0
+   ],
+   "Insect Swarm": [
+    11.082,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.3661239707628
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.605,
+    28.265539476851725
+   ],
+   "Moonfire burn": [
+    0,
+    77.03373313762462
+   ],
+   "Starfire": [
+    47.235,
+    373.6838340374065
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.896,
+    92.86207533540671
+   ]
+  },
+  "delta": -1.4701372417343919,
+  "reference": -2.183160745420423
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "livingSpirit=3",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 657.8592505854848,
+  "go": 657.2838214246119,
+  "error": 0.0875465274081666,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.438,
+    0
+   ],
+   "Insect Swarm": [
+    11.095,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.40245586391408
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.564,
+    28.199750575509025
+   ],
+   "Moonfire burn": [
+    0,
+    77.02599383181963
+   ],
+   "Starfire": [
+    47.498,
+    375.7816674088528
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    27.058,
+    93.44938290538802
+   ]
+  },
+  "delta": 1.1778073856959281,
+  "reference": 1.0965611612161865
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "moonkinForm=0,naturesSwiftness=1",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 595.8313915287432,
+  "go": 595.1750496455008,
+  "error": 0.11027711656146355,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.985,
+    0
+   ],
+   "Insect Swarm": [
+    11.095,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    75.85816184319594
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.618,
+    25.710601670762202
+   ],
+   "Moonfire burn": [
+    0,
+    70.34626934885016
+   ],
+   "Nature's Swiftness": [
+    1,
+    0
+   ],
+   "Starfire": [
+    47.275,
+    339.62067184225515
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.795,
+    84.2956868236799
+   ]
+  },
+  "delta": -60.85005167104566,
+  "reference": -61.01221061789488
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "-9835",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 605.848616362608,
+  "go": 604.8834319040559,
+  "error": 0.15956536543146882,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.02,
+    0
+   ],
+   "Insect Swarm": [
+    11.118,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.58671046489538
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Starfire": [
+    52.997,
+    418.88821827920196
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    30.082,
+    103.37368761851022
+   ]
+  },
+  "delta": -50.832826837180846,
+  "reference": -51.30382835933983
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "-24977",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 622.9650000013776,
+  "go": 622.3076964842664,
+  "error": 0.10562355581082983,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.696,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.533,
+    28.12513559672163
+   ],
+   "Moonfire burn": [
+    0,
+    78.36157689073977
+   ],
+   "Starfire": [
+    52.447,
+    414.22206988105887
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    29.549,
+    102.25621763285761
+   ]
+  },
+  "delta": -33.7164431984113,
+  "reference": -33.879563779129285
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "-9876",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 576.8022193445192,
+  "go": 577.3321246632543,
+  "error": -0.09178517807996167,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Insect Swarm": [
+    11.657,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    85.96212424092708
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    14.016,
+    29.10257964088924
+   ],
+   "Moonfire burn": [
+    0,
+    78.50420124057477
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    110.418,
+    383.2333142221274
+   ]
+  },
+  "delta": -79.87922385526963,
+  "reference": -78.85513560014147
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "-29166",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 659.5623554395678,
+  "go": 658.7433280310631,
+  "error": 0.12433179565594088,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Insect Swarm": [
+    11.096,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.42321694571481
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.603,
+    28.252380075121795
+   ],
+   "Moonfire burn": [
+    0,
+    77.03594436785463
+   ],
+   "Starfire": [
+    47.668,
+    377.03595991152343
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    27.171,
+    93.81485413935218
+   ]
+  },
+  "delta": 2.8809122397789224,
+  "reference": 2.5560677676674004
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "-9835,-24977",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 571.7362476259777,
+  "go": 571.1829096645447,
+  "error": 0.0968757909367346,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.024,
+    0
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Starfire": [
+    58.042,
+    459.1390887764152
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    32.733,
+    112.59715884956223
+   ]
+  },
+  "delta": -84.94519557381113,
+  "reference": -85.00435059885103
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "9876>25298",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 677.0158564360809,
+  "go": 676.4348258924014,
+  "error": 0.08589601265915903,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.912,
+    0
+   ],
+   "Insect Swarm": [
+    11.086,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.38602000748857
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.578,
+    28.194680826897443
+   ],
+   "Moonfire burn": [
+    0,
+    77.02488821670462
+   ],
+   "Starfire": [
+    47.277,
+    395.4399224251874
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.931,
+    92.97034495980229
+   ]
+  },
+  "delta": 20.334413236291994,
+  "reference": 20.247565629005635
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "gift",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 656.6814431997889,
+  "go": 656.1872602633957,
+  "error": 0.07531126651174613,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.42840721616497
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    28.211583557957855
+   ],
+   "Moonfire burn": [
+    0,
+    77.00830398997962
+   ],
+   "Starfire": [
+    47.394,
+    374.89891774148197
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    93.13423069420405
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "gift,dreamstate=0",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 656.6755277552461,
+  "go": 656.1820435293995,
+  "error": 0.07520538404133248,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.098,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.42494703586486
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.579,
+    28.20111625679961
+   ],
+   "Moonfire burn": [
+    0,
+    77.01051522020963
+   ],
+   "Starfire": [
+    47.391,
+    374.883333283763
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.985,
+    93.15561595860862
+   ]
+  },
+  "delta": -0.005915444542779369,
+  "reference": -0.005216733996235234
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "gift,dreamstate=5",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 656.6814431997889,
+  "go": 656.1872602633957,
+  "error": 0.07531126651174613,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    83.42840721616497
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    28.211583557957855
+   ],
+   "Moonfire burn": [
+    0,
+    77.00830398997962
+   ],
+   "Starfire": [
+    47.394,
+    374.89891774148197
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    93.13423069420405
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "powerInfusions",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 666.8125551900081,
+  "go": 666.6561389055461,
+  "error": 0.023462813185637366,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    0.679,
+    0
+   ],
+   "Insect Swarm": [
+    11.099,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    84.66697875459232
+   ],
+   "Mana Tide Totem": [
+    1,
+    0
+   ],
+   "Moonfire": [
+    13.584,
+    28.681590232072477
+   ],
+   "Moonfire burn": [
+    0,
+    78.15084664982074
+   ],
+   "Power Infusion": [
+    1,
+    0
+   ],
+   "Starfire": [
+    47.394,
+    381.038666070144
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    26.976,
+    94.27447348337827
+   ]
+  },
+  "delta": 10.13111199021921,
+  "reference": 10.468878642150344
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "solo,300s",
+  "state": "solo",
+  "race": "WindshaperSkyborne",
+  "duration": 300,
+  "targets": 1,
+  "lua": 451.11993607636134,
+  "go": 451.70898987741214,
+  "error": -0.13040559613627378,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    1,
+    0
+   ],
+   "Insect Swarm": [
+    10.809,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    48.722625796958106
+   ],
+   "Moonfire": [
+    12.871,
+    15.903049399049854
+   ],
+   "Moonfire burn": [
+    0,
+    49.337411137806086
+   ],
+   "Starfire": [
+    33.624,
+    158.74694216337022
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    87.265,
+    178.409907579177
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "solo,300s,innervates",
+  "state": "solo",
+  "race": "WindshaperSkyborne",
+  "duration": 300,
+  "targets": 1,
+  "lua": 502.8643935384831,
+  "go": 503.8793388671056,
+  "error": -0.2014262642529574,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    2,
+    0
+   ],
+   "Insect Swarm": [
+    12.971,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    58.350058454993615
+   ],
+   "Moonfire": [
+    14.812,
+    18.23193090528729
+   ],
+   "Moonfire burn": [
+    0,
+    56.75719417457158
+   ],
+   "Starfire": [
+    45.248,
+    212.87300602724798
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    76.616,
+    156.65220397638362
+   ]
+  },
+  "delta": 51.74445746212177,
+  "reference": 52.17034898969348
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "solo,300s,innervates,-29166",
+  "state": "solo",
+  "race": "WindshaperSkyborne",
+  "duration": 300,
+  "targets": 1,
+  "lua": 452.7925987211225,
+  "go": 453.6392459023612,
+  "error": -0.1866344653568497,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    1,
+    0
+   ],
+   "Insect Swarm": [
+    10.812,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    48.67072309245632
+   ],
+   "Moonfire": [
+    12.842,
+    15.853682253645792
+   ],
+   "Moonfire burn": [
+    0,
+    49.17355897776307
+   ],
+   "Starfire": [
+    33.85,
+    159.89425821865999
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    87.655,
+    179.20037617859737
+   ]
+  },
+  "delta": 1.6726626447611466,
+  "reference": 1.930256024949074
+ },
+ {
+  "token": "DRUID",
+  "name": "balance",
+  "gear": "solo,300s,innervates,gift",
+  "state": "solo",
+  "race": "WindshaperSkyborne",
+  "duration": 300,
+  "targets": 1,
+  "lua": 472.2972559588656,
+  "go": 472.8666043876296,
+  "error": -0.12040360293603669,
+  "n": 1000,
+  "wowN": 4000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Eye of the Beast": [
+    1,
+    0
+   ],
+   "Innervate": [
+    2,
+    0
+   ],
+   "Insect Swarm": [
+    11.687,
+    0
+   ],
+   "Insect Swarm burn": [
+    0,
+    52.60183393142135
+   ],
+   "Moonfire": [
+    13.669,
+    16.86308776916775
+   ],
+   "Moonfire burn": [
+    0,
+    52.32721553178934
+   ],
+   "Starfire": [
+    38.39,
+    181.06782209147906
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Wrath": [
+    82.891,
+    169.4372966350077
+   ]
+  },
+  "delta": 21.177319882504264,
+  "reference": 21.157614510217456
+ }
+]

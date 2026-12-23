@@ -68,8 +68,8 @@ function E.NewFight(c)
  local armorEffects,ready,active,fades={},{},{},{}
  local delivery,ascend,unstable,casting,juju
  local shadowReady,windReady,tortureEnd,tortureStacks=0,0,0,0
- -- What the class adds: scale(school, mode) its damage multiplier, onCrit, onCast, extra (an extra main-hand
- -- attack), distance() to the target.
+ -- What the class adds: scale(school, mode, name) its damage multiplier, onCrit, onCast, extra (an extra main-hand
+ -- attack), distance() to the target, paced(t) when a buff changed the attack speed.
  local own={}
  local spellProcs
 
@@ -143,6 +143,7 @@ function E.NewFight(c)
  -- Mana and buffs
  ------------------------------------------------------------------------------
  local fullMana=p.mana
+ local scarce=.06*fullMana -- under it, the bar looks empty (c.dry, read by E.Run)
  local function gain(amount)
   local mana=f.mana+amount
   f.mana=mana<fullMana and mana or fullMana
@@ -151,7 +152,9 @@ function E.NewFight(c)
  spend=function(amount)
   local mana=f.mana
   if mana<amount then return false end
-  f.mana=mana-amount
+  mana=mana-amount
+  f.mana=mana
+  if mana<scarce and not c.dry then c.dry=t end
   if amount>0 then lastSpent=t;if own.onCast then own.onCast(amount) end end
   return true
  end
@@ -162,7 +165,17 @@ function E.NewFight(c)
    return plain(amount)
   end
  end
+ -- Spirit gives a quarter per second for the first fifty points, an eighth beyond.
+ local spirit,wits,soul=0,0,0
+ local function minds(int,spi)
+  wits,soul=wits+int,soul+spi
+  fullMana=p.mana+15*wits
+  f.full=fullMana -- the rotation counts its share of mana with it
+  local points=p.spirit+soul
+  spirit=min(points,50)/4+max(0,points-50)/8
+ end
  local function buff(st,n)
+  if st.int or st.spi then minds(n*(st.int or 0)*p.primaryMult,n*(st.spi or 0)*p.primaryMult) end
   local str=(st.str or 0)*p.primaryMult*(1+.02*(T.divineStrength or 0))
   local agi=(st.agi or 0)*p.primaryMult*(1+.03*(T.lightningReflexes or 0))
   f.ap=f.ap+n*((st.ap or 0)+(D.hunter and str+agi or 2*str))
@@ -174,8 +187,11 @@ function E.NewFight(c)
   hitBuff=hitBuff+n*(st.hit or 0)
   phys=phys+n*(st.phys or 0)
   spellHit=spellHit+n*(st.spellHit or 0)
-  f.speed=f.speed*(1+(st.haste or 0)/100+(st.speed or 0)/100)^n
   stats=stats+1;armorUntil=-1
+  if st.haste or st.speed then
+   f.speed=f.speed*(1+(st.haste or 0)/100+(st.speed or 0)/100)^n
+   own.paced(t)
+  end
  end
  -- Blackhand's Breadth marks the target for its wearer's own hits (forever/items_trinkets.go).
  local function marks(id,on)
@@ -251,7 +267,10 @@ function E.NewFight(c)
  -- One kind of attack. What its name, its mode and its school decide is settled here; it returns the function
  -- that plays one: hit(amount, extra crit, roll) gives the damage dealt and whether it was a critical strike.
  -- Modes: white, oh, pet (glancing blows); special, undodgeable, shot, petSkill; spell, pulse, petSpell (spell
- -- hit); tick, petTick (already landed); critOnly, always; bleed adds its amount untouched.
+ -- hit); tick, petTick (already landed); critOnly, always; plain, plainTick (an effect without a defense type in the
+ -- game's files: it always lands, and crits at the class's base chance alone); dart, dartTick (the effect of a bow that
+ -- rolls like a shot), aside (the same, that nothing strengthens as a shot); mixed (a spell that hits and crits like a
+ -- shot); bleed adds its amount untouched.
  -- An amount of nil only asks whether it lands. The effects of items (casting) do without the flat damage of the
  -- character's own blows.
  -- One draw decides everything: misses and dodges take the bottom of the roll, critical strikes the top.
@@ -260,9 +279,10 @@ function E.NewFight(c)
   local r=record(name)
   if mode=="bleed" then return function(amount) r.ticks=r.ticks+1;r.dmg=r.dmg+amount;return amount,false end end
   local pet=mode=="pet" or mode=="petSkill" or mode=="petSpell" or mode=="petTick"
-  local periodic=mode=="tick" or mode=="pulse" or mode=="petTick"
+  local plain=mode=="plain" or mode=="plainTick"
+  local periodic=mode=="tick" or mode=="pulse" or mode=="petTick" or mode=="plainTick" or mode=="dartTick"
   local white=mode=="white" or mode=="oh" or mode=="pet"
-  local shot=mode=="shot"
+  local shot=mode=="shot" or mode=="dart" or mode=="dartTick" or mode=="aside"
   local magic=mode=="petSpell" or mode=="spell" or mode=="pulse" or mode=="tick"
   local w=shot and p.bow or mode=="oh" and p.oh or p.mh
   local gap=diff*5-(not pet and w and w.skill or 0)
@@ -272,12 +292,12 @@ function E.NewFight(c)
   local meleeMiss=5+gap*(gap>10 and .2 or .1)+(white and p.oh and not pet and 19 or 0)
   local spellMiss=diff>=3 and 17 or 4+diff
   local holy=school=="Holy" and (p.stats.holyHit or 0)+4*(T.divinePrecision or 0) or 0
-  local mult=critMult or (magic and 1.5 or 2)
+  local mult=critMult or ((magic or mode=="plainTick" or mode=="mixed") and 1.5 or 2)
   local taken=not physical and (enc.curseOfElements and 1.10 or 1)
   local gift=physical and not periodic and enc.giftOfArthas and 8 or 0
   -- WoWSims calcDamageInternal: the target flat bonus follows the attacker's
   -- modifiers and precedes armor, glancing blows and critical strikes.
-  local scale=not pet and own.scale and own.scale(school,mode)
+  local scale=not pet and own.scale and own.scale(school,mode,name)
   local moving=type(scale)=="function" and scale
   local vsMob=not pet and p.race=="Troll" and enc.mob==1
   local glancing=white and 10+10*diff or 0
@@ -285,7 +305,8 @@ function E.NewFight(c)
   local span=min(.99,1.2-.03*gap)-low
   local glanceRoll=name.." glance"
   local spell=mode=="spell"
-  local resourceful=T.resourcefulness and (mode=="special" or shot and name~="Auto Shot") and .5*T.resourcefulness
+  -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
+  local resourceful=T.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot" and name~="Volley") and .5*T.resourcefulness
   local onCrit=direct and own.onCrit
   -- The table of the attack, in points: where misses, dodges and glancing blows end, the crit chance and the
   -- share of the rolls it applies to. A white crit is a share of all swings, any other crit of what lands.
@@ -297,6 +318,11 @@ function E.NewFight(c)
    elseif magic then
     if mode~="tick" then miss=max(0,spellMiss+(missMod or 0)-p.spellHit-hitBuff-spellHit-holy) end
     crit=p.spellCrit+f.crit
+   elseif plain then crit=p.baseSpellCrit
+   elseif mode=="mixed" then
+    miss=max(0,spellMiss-p.rangedHit-hitBuff)
+    crit=(p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
+   elseif mode=="dartTick" then crit=(p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
    elseif mode=="critOnly" then crit=p.crit+f.crit-diff-(diff==3 and 1.8 or 0)
    elseif mode~="always" then
     miss=max(0,meleeMiss+(missMod or 0)-base-hitBuff)
@@ -348,7 +374,7 @@ function E.NewFight(c)
     end
    end
    if critical then
-    if resourceful and roll("resourcefulness")<resourceful then resourceUntil=t+30 end
+    if resourceful and not casting and roll("resourcefulness")<resourceful then resourceUntil=t+30 end
     if onCrit then onCrit(school,mode) end
    end
    return amount,critical
@@ -381,7 +407,7 @@ function E.NewFight(c)
   local strike=a.hears=="weapon" and a.school=="Physical" and not thrown
   local fatal,share=wounds.fatal[a.spell],wounds.meets[a.spell]
   local direct=a.max and a.max>0
-  local hit=attack(q.name,a.alwaysHits and "always" or a.magic and "spell" or thrown and "undodgeable" or "special",a.school or (a.magic and "Fire"))
+  local hit=attack(q.name,a.plain and "plain" or a.alwaysHits and (a.canCrit and "critOnly" or "always") or a.mixed and "mixed" or a.magic and "spell" or a.ranged and (a.aside and "aside" or "dart") or thrown and "undodgeable" or "special",a.school or (a.magic and "Fire"))
   local low,span=a.min or 0,(a.max or a.min or 0)-(a.min or 0)
   local family=a.family and a.family==enc.family and a.multiplier
   local extra=a.canCrit and 0 or -200
@@ -389,7 +415,7 @@ function E.NewFight(c)
   local d,enemy=a.dot,a.enemyChance
   local bleeds=d and d.period and d.tick and d.dur
   -- Item damage over time rolls a crit on every tick (Periodic Can Crit), with three exceptions.
-  local steady=wounds.steady[a.spell]
+  local steady=wounds.steady[a.spell] or a.steady
   local tick
   if bleeds and a.school=="Physical" then
    local bleed=attack(q.name,"bleed",a.school)
@@ -406,10 +432,11 @@ function E.NewFight(c)
     bleed(dmg)
    end
   elseif bleeds then
-   local pulse=attack(q.name,"tick",a.school)
+   local pulse=attack(q.name,a.plain and "plainTick" or a.ranged and "dartTick" or "tick",a.school)
    tick=function() pulse(d.tick,steady and -200 or 0,roll(tickRoll)) end
   end
   if strike and not carried then carried=listener("mh",false,true) end
+  local others=a.strikes and q.id.." others"
   return function(u,_,white)
    if enemy then
     if u>=enemy then return end
@@ -424,6 +451,9 @@ function E.NewFight(c)
    local was=casting
    casting=true
    local dealt=hit(base or nil,extra,u)
+   if others and targets()>1 then
+    for _=2,a.strikes do hit(low+roll(damageRoll)*span,extra,roll(others)) end
+   end
    casting=was
    if dealt<=0 then return end
    if a.torture then tortureStacks=min(a.stacks,1+layers);tortureEnd=t+a.dur end
@@ -460,7 +490,8 @@ function E.NewFight(c)
  end
  -- Everything that listens to one kind of landed hit: a hand (mh, oh, bow, or spell), white or special.
  -- weaponOnly: the hit is itself a proc (Seal of Righteousness). Only the weapon's own "Chance on hit"
- -- effects, enchant and oil roll on it; talents, trinkets and Windfury Totem do not hear it.
+ -- effects, enchant and oil roll on it; talents, trinkets, Windfury Totem and what a weapon does at every blow (aura) do not
+ -- hear it.
  -- It returns heard(t, chain); chain says where the hit comes from: "wind" is Windfury Totem's strike, true a hit that this
  -- strike caused, a proc the swing that it granted.
  listener=function(hand,white,weaponOnly)
@@ -470,12 +501,11 @@ function E.NewFight(c)
   for _,q in ipairs(c.procs) do
    local a=q.def
    local h=a.hears
-   -- a.seal: what hears every blow hears the strike of a seal too.
-   local hears=(h=="weapon" and hand==q.hand) or a.seal and hand=="mh" or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and h[key])
+   local hears=(h=="weapon" and hand==q.hand and not (a.aura and weaponOnly)) or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and h[key])
    if h=="rangedAuto" then hears=hand=="bow" and white end
+   if hand=="tick" then hears=a.ticks end -- the damage over time of the character himself
    if a.onlyFamily and a.onlyFamily~=enc.family or a.mob and a.mob~=enc.mob then hears=false end
-   -- What an aura of the weapon does never hears the strike of the totem, which is a proc itself.
-   if hears then list[#list+1]={q=q,aura=a.aura,chance=a.chance or q.ppm*w.speed/60,stream=q.id.." "..hand,icd=a.icd or 0} end
+   if hears then list[#list+1]={q=q,chance=a.chance or q.ppm*w.speed/60,stream=q.id.." "..hand,icd=a.icd or 0} end
   end
   local melee=hand=="mh" or hand=="oh"
   local opens=white and hand=="mh"
@@ -493,7 +523,7 @@ function E.NewFight(c)
     local name=l.stream
     local s=R[name]*MUL%MOD;R[name]=s
     local u,chance=s/MOD,l.chance
-    if u<chance and now>=(ready[l.q] or 0) and not (l.aura and chain=="wind") then
+    if u<chance and now>=(ready[l.q] or 0) then
      ready[l.q]=now+l.icd
      -- Below its chance p, a roll over p is uniform again: it decides the outcome of the effect, so that one
      -- more or one less trigger never shifts the outcomes of the others.
@@ -505,14 +535,14 @@ function E.NewFight(c)
     if oil==3824 then
      if u<.15 and shadowReady<=now then
       shadowReady=now+10
-      oilHit(63.3+roll("oil damage")*8+.56*p.sp,nil,u/.15)
+      oilHit(63.3+roll("oil damage")*8,nil,u/.15)
      end
-    elseif u<.10 then oilHit(39.4+roll("oil damage")*4+.269*p.sp,nil,u/.10) end
+    elseif u<.10 then oilHit(39.4+roll("oil damage")*4,nil,u/.10) end
    end
    if flame then flame(13.63*w.speed) end
    if breath then
     local u=roll("chili")
-    if u<.05 then breath(65+p.sp,nil,u/.05) end
+    if u<.05 then breath(65,nil,u/.05) end
    end
    if wind and chain~=true and chain~="wind" then
     local u=roll("wind")
@@ -521,7 +551,7 @@ function E.NewFight(c)
      wind(u/.20)
     end
    end
-  end
+  end,#list
  end
 
  ------------------------------------------------------------------------------
@@ -568,7 +598,7 @@ function E.NewFight(c)
   elseif a.custom=="periodic" then
    -- A spell cast again at each pulse rolls its hit and its critical every time. A damage over time lands or misses once,
    -- then its ticks can be critical.
-   local r,pulse=record(name),attack(name,a.pulses and "pulse" or "tick","Fire")
+   local r,pulse=record(name),attack(name,a.plain and "plain" or a.pulses and "pulse" or "tick","Fire")
    local lands,again=not a.pulses and attack(name,"spell","Fire"),name.." pulse"
    local function beat() pulse(a.damage,0,roll(again)) end
    play=function()
@@ -576,12 +606,13 @@ function E.NewFight(c)
     dot(a,a.ticks,a.period,beat)
    end
   elseif a.custom=="eranikus" then
-   local r,pulse=record(name),attack(name,"pulse","Nature")
+   local r,pulse=record(name),attack(name,"plainTick","Nature")
    local base=a.damage*(a.family and a.family==enc.family and a.multiplier or 1)
+   local foes=1 -- the enemies of the moment it is used, none that comes later
    local function cloud()
-    for i=1,targets() do pulse(base,-200,roll(i>1 and name.." adds" or name)) end
+    for i=1,min(foes,targets()) do pulse(base,0,roll(i>1 and name.." adds" or name)) end
    end
-   play=function() r.casts=r.casts+1;dot(a,a.ticks,a.period,cloud) end
+   play=function() r.casts=r.casts+1;foes=targets();dot(a,a.ticks,a.period,cloud) end
   elseif a.custom=="damage" then
    local hit,tick=attack(name,a.physical and "undodgeable" or "spell",a.physical and "Physical" or "Fire"),attack(name,"tick","Fire")
    local function burn() tick(a.dot,0,roll(name.." tick")) end
@@ -615,7 +646,7 @@ function E.NewFight(c)
    hit=function() burst(a.damage) end
   elseif a.stats then hit=function() aura(a,a.stats,a.duration or 30) end end
   local function drink()
-   if mana and f.mana>p.mana-mana[1] then at("potion",t+2,drink);return end
+   if mana and f.mana>fullMana-mana[1] then at("potion",t+2,drink);return end
    if hit then hit() end
    at("potion",t+max(1,a.cd or 120),drink)
   end
@@ -623,13 +654,13 @@ function E.NewFight(c)
  end
  local function bombs()
   local a=p.bomb
-  local hit=attack(a.name,"spell","Fire")
+  local hit=attack(a.name,a.plain and "plain" or "spell","Fire")
   local others=a.name.." adds"
   local function bomb()
    for i=1,targets() do
     -- The other targets share a second stream: reinforcements never shift the rolls of the main one.
     local src=i>1 and others or a.name
-    hit(a.damage*(1+(a.spread or 0)*(roll(src.." damage")-.5)),nil,roll(src))
+    hit(a.damage*(1+(a.spread or 0)*(roll(src.." damage")-.5)),i>1 and not a.plain and -f.marked or nil,roll(src))
    end
    at("bomb",t+max(1,a.cd or 60)+(a.cast or 0),bomb)
   end
@@ -670,14 +701,14 @@ function E.NewFight(c)
   -- The oil casts its spell again every three seconds: each one rolls its hit and its critical.
   local pulse=attack("Oil of Immolation","pulse","Fire")
   immolation=function()
-   for i=1,targets() do pulse(50,0,i>1 and roll("Oil of Immolation adds") or nil) end
+   pulse(50,0)
+   for _=2,targets() do pulse(50,-f.marked,roll("Oil of Immolation adds")) end
   end
  end
 
  ------------------------------------------------------------------------------
  -- The clock
  ------------------------------------------------------------------------------
- local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  local mp5,castingRegen,recuperation=p.mp5,f.castingRegen or 0,f.recuperation or 0
  local pausing=p.target.pauseAt~=nil
  local function play()
@@ -703,12 +734,16 @@ function E.NewFight(c)
     local full=elapsed -- the seconds that count for Spirit
     if from>lastTick then
      full=tick>from and tick-from or 0
-     -- What casting lets through: talents, then the two windows.
+     -- What casting lets through: talents, then the two windows, each for the time it covers.
      local share=castingRegen
      if resourceUntil>t then share=share+.5 end
-     if recuperateUntil>t and t>=recuperateFrom then share=share+recuperation end
      if share>1 then share=1 end
-     full=full+(elapsed-full)*share
+     local busy=elapsed-full
+     full=full+busy*share
+     if recuperation>0 and share<1 then
+      local a,b=recuperateFrom>lastTick and recuperateFrom or lastTick,recuperateUntil<lastTick+busy and recuperateUntil or lastTick+busy
+      if b>a then full=full+(b-a)*(share+recuperation>1 and 1-share or recuperation) end
+     end
     end
     local mana=f.mana+(elapsed*mp5/5+full*spirit)
     f.mana=mana<fullMana and mana or fullMana
@@ -742,6 +777,8 @@ function E.NewFight(c)
   local n=p.duration+(p.durationVariation>0 and (roll("duration")*2-1)*p.durationVariation or 0)
   t=0
   f.duration,f.mana,f.ap,f.rap,f.sp,f.crit,f.speed,f.marked=n,p.mana,p.ap,p.rap,p.sp,0,1,0
+  c.dry=nil
+  wits,soul=0,0;minds(0,0)
   lastSpent,channelEnd,resourceUntil,recuperateFrom,recuperateUntil=-10,0,0,0,0
   hitBuff,exp,phys,spellHit,arp=0,0,p.stats.phys or 0,0,0
   stats=stats+1;armorUntil=-1

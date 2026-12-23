@@ -36,10 +36,17 @@ function N.pool(scope,pause)
   list[#list+1]=known[id]
   return known[id]
  end
+ -- What binds when it is worn and drops anywhere has no place of its own: another player sells it.
+ local sold={10,0,"",0}
+ local function from(id)
+  local src,key=G.from(id,free,ranks)
+  if src then return src,key end
+  if S.insights.traded(id) then return sold,"auction" end
+ end
  local measured,paper,sets={},{},{}
  for _,slot in ipairs(M.slots) do measured[slot],paper[slot]={},{} end
  for _,row in ipairs(G.rows) do
-  local src,key=G.from(row.item.id,free,ranks)
+  local src,key=from(row.item.id)
   for slot,v in pairs(src and row.values or {}) do if v.delta then table.insert(measured[slot],{id=row.item.id,order=v.delta,src=src,key=key}) end end
   if pause then pause() end
  end
@@ -47,7 +54,7 @@ function N.pool(scope,pause)
  local counts=M.setCounts(S.live.gear)
  for id,i in pairs(db.items) do
   if i.kind and i.ilvl and not i.suffix and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side) then
-   local src,key=G.from(id,free,ranks)
+   local src,key=from(id)
    if src then
     for _,slot in ipairs(M.slots) do
      if M.fits(i,slot) then table.insert(paper[slot],{id=id,order=P.priority({id=id,info=i},counts,slot),src=src,key=key}) end
@@ -74,7 +81,7 @@ function N.pool(scope,pause)
    for _,id in pairs(q.gear) do
     local i=db.items[id]
     if i and not i.suffix and P.fitsPhase(i,phase) and (not side or not i.faction or i.faction==side) then
-     local src,key=G.from(id,free,ranks)
+     local src,key=from(id)
      if src or not DeltaSimSources.items[id] then take(id,src,key) end
     end
    end
@@ -324,6 +331,8 @@ function N.search(work,pause)
     local steps={}
     for n in pairs(db.sets[id] or {}) do steps[n]=true end
     for n in pairs(DeltaSimItems.sets[id] and DeltaSimItems.sets[id].bonuses or {}) do steps[n]=true end
+    -- Those that change a spell, for a class that names them (DruidCombat.lua).
+    for n in pairs(S.mana and S.mana.setTexts and S.mana.setTexts[id] or {}) do steps[n]=true end
     for size=2,#list do
      if steps[size] and size<=3 then groups(size,1,{})
      elseif steps[size] then local chosen={};for j=1,size do chosen[j]=list[j] end;group(chosen) end

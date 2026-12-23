@@ -5,7 +5,7 @@
 //	../bin/weights_bench 3000 warlock aff_wrack sm_ruin demo_fire_brand demo_shadow_brand destro
 //
 // The builds are the files of ui/specs/<class>/dps/builds. Each number is against a point of spell damage, with its margin.
-// docs/CLASSES.md keeps those of the Warlock, DeltaSim/Path.lua orders his level 60 lists with them.
+// docs/DEMONISTE.md keeps those of the Warlock, DeltaSim/Path.lua orders his level 60 lists with them.
 package main
 
 import (

@@ -50,7 +50,7 @@ Avant le niveau 60, il n’y a pas de combat : un lieu montre le nombre de pièc
 
 ![La meilleure tenue hors raid](media/tenue-ideale.jpg)
 
-Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les affaires du joueur, tout ce qui existe hors raid, ou tout ce qui existe. Une case ajoute l’honneur, les réputations et les jetons.
+Dans l’Atelier, **Tenues**, puis **La meilleure tenue**, cherche parmi les affaires du joueur, tout ce qui existe hors raid, ou tout ce qui existe. Une case ajoute l’honneur, les réputations et les jetons. Une pièce qui se lie quand elle est équipée et qui tombe partout dans le monde n’a pas de lieu : elle vient de l’hôtel des ventes, sans prix si Auctionator ne le connaît pas.
 
 `Ideal.lua` procède ainsi :
 

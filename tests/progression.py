@@ -728,9 +728,9 @@ R.filter="all";S.Draw();assert(#R.shown>few)
 local high=0;for _,row in ipairs(R.shown) do if row.later then high=high+1;assert(row.later>39 and row.later<=44) end end;assert(high>0)
 -- What pays comes first, and the piece of the player is not repeated below itself.
 assert(W.useful(R.shown[1].change,1));for _,row in ipairs(R.shown) do assert(row.id~=3836) end
--- A blade without a known source can be bought; one that binds at once cannot.
+-- A blade that drops anywhere can be bought. Without a known source, one that binds at once cannot. A quest says its name.
 local I=S.insights
-assert(I.label(I.where(13042)[1])==S.texts["kind.10"] and I.where(8708)[1][1]==9)
+assert(I.label(I.where(13042)[1])==S.texts["kind.10"] and I.where(13262)[1][1]==9 and I.where(8708)[1][1]==5)
 -- The label of a trade-off says which way it leans, and its answer stays a trade-off.
 local V=S.verdict
 local tusken=now;now=offered(1);tusken=now["Tusken Helm"].value.facts

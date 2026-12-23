@@ -93,7 +93,7 @@ def main():
     errors={}
     for gear,p in (("pre",pre),("bis",bis)):
         x=refs[gear,180,True]
-        r=g.DeltaSimEngine.Run(p,600,12345)
+        r=g.DeltaSimEngine.Run(p,2400,12345) # chance alone moves one ability by 0.3 %, by 0.6 % at 600 fights
         errors[gear]=100*(r.dps/x["DPS"]-1)
         a=r.abilities["Judgement of Command"]
         wanted=x["Actions"]["20968"]
@@ -112,7 +112,7 @@ def main():
     assert abs(hammer.casts-2)<.05 and hammer.crits/hammer.casts<.20,("Hammer of Wrath's crit share, 16.5 % in the reference",hammer.crits/hammer.casts)
     report.append("45 s: %.2f Holy Strikes a fight, Hammer of Wrath crits %.1f %% of the time"%(strikes,100*hammer.crits/hammer.casts))
     for line in report:print(line)
-    print("gap to WoWSims at 600 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
+    print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")
 
 if __name__=="__main__":

@@ -385,7 +385,7 @@ DeltaSimItems = {
     [23041] = { name = "Slayer's Crest", onUse = { spell = 28777, label = "Slayer's Crest", stats = { ap = 260 }, dur = 20, cd = 120, category = 1141, categoryCd = 20 } },
     [23570] = { name = "Jom Gabbar", onUse = { spell = 29602, label = "Jom Gabbar", stats = { ap = 65 }, every = 2, maxStacks = 10, dur = 20, cd = 120, category = 1141, categoryCd = 20 } },
     [249470] = { name = "Molten Heart of the Mountain", onUse = { spell = 1249113, label = "Molten Heart of the Mountain", stats = { ap = 55 }, dur = 15, cd = 300, category = 1141, categoryCd = 15 } },
-    [270226] = { name = "Golden Banana", onUse = { spell = 1287571, label = "Golden Banana", stats = { agi = 16, str = 16 }, dur = 15, cd = 300, category = 1141, categoryCd = 15 } },
+    [270226] = { name = "Golden Banana", onUse = { spell = 1287571, label = "Golden Banana", stats = { agi = 16, str = 16, int = 16, spi = 16 }, dur = 15, cd = 300, category = 1141, categoryCd = 15 } },
     [272438] = { name = "Weakness Analyzer", onUse = { spell = 1291101, label = "Weakness Analyzer", stats = { crit = 5 }, dur = 20, cd = 360, category = 1141, categoryCd = 20 } },
     [274265] = { name = "Brush Cutter", procs = {
       { spell = 1293518, label = "Grass Killer", hears = "weapon", ppm = 2, icd = 0, kind = "damage", school = "Nature", magic = true, canCrit = true, alwaysHits = false, min = 50, max = 76 },

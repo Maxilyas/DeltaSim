@@ -123,7 +123,10 @@ near(travel("frostfire","Frostfire Bolt"),20/24,"Frostfire Bolt")
 ''',
 # ---- damage
 "plain hits":r'''
--- Base points, points of the levels, share of the spell power: the rows of each spell. Not one critical, no debuff yet.
+-- Base points, points of the levels, share of the spell power: the rows of each spell, that numbers() compares with the
+-- reference. Not one critical, no debuff yet.
+local rows=DeltaSimCasters.class.spells
+local function raw(key) return rows[key].base+rows[key].gain end
 local power=function(p) p.sp=400;p.pierce=0 end
 local function first(build,name,how,times)
  how.change=power;how.rich=true
@@ -132,14 +135,14 @@ local function first(build,name,how,times)
  assert(e,name.." never lands");return e.amount,p
 end
 local plain={arcaneInstability=false,firePower=false,iceBarrier=false,improvedConeOfCold=false,ignite=false}
-local a,p=first("frost","Frostbolt",{talents=plain});near(a,386+11.6+.814*400,"Frostbolt");near(a,hit("frostbolt",p),"Frostbolt")
-near((first("fire","Scorch",{talents=plain})),178+3.4+.429*400,"Scorch")
-near((first("fire","Fire Blast",{talents=plain,options={noScorch=true}})),438+15+.429*400,"Fire Blast")
-near((first("fire","Fireball",{talents=plain,options={noScorch=true,noBlast=true}})),451+400,"Fireball")
-near((first("frostfire","Frostfire Bolt",{talents=plain,options={noScorch=true}})),292+.814*400,"Frostfire Bolt")
+local a,p=first("frost","Frostbolt",{talents=plain});near(a,raw("frostbolt")+.814*400,"Frostbolt");near(a,hit("frostbolt",p),"Frostbolt")
+near((first("fire","Scorch",{talents=plain})),raw("scorch")+.429*400,"Scorch")
+near((first("fire","Fire Blast",{talents=plain,options={noScorch=true}})),raw("fireBlast")+.429*400,"Fire Blast")
+near((first("fire","Fireball",{talents=plain,options={noScorch=true,noBlast=true}})),raw("fireball")+400,"Fireball")
+near((first("frostfire","Frostfire Bolt",{talents=plain,options={noScorch=true}})),raw("frostfireBolt")+.814*400,"Frostfire Bolt")
 -- A twentieth of the mana joins the damage of Arcane Wrath, and Arcane Charges give 12 % of Intellect (arcane_wrath.go).
 local w,q=first("arcane","Arcane Wrath",{talents=plain})
-local n=(w-451-400-.05*q.mana)/(.12*q.intellect)
+local n=(w-raw("arcaneWrath")-400-.05*q.mana)/(.12*q.intellect)
 near(n,math.floor(n+.5),"Arcane Wrath with whole charges");assert(n<=4)
 ''',
 "critical strikes":r'''
@@ -304,7 +307,7 @@ for i,e in ipairs(casts) do
  near(e.cost,first*(1+n),"price "..i)
  if not from then from=e.t end
  n=math.min(4,n+1)
- near(lands[i].amount,236+.429*(400+.12*p.intellect*n),"Arcane Blast "..i)
+ near(lands[i].amount,DeltaSimCasters.class.spells.arcaneBlast.base+.429*(400+.12*p.intellect*n),"Arcane Blast "..i)
 end
 assert(#casts>30,#casts)
 ''',
@@ -429,6 +432,10 @@ for seed=1,20 do
  for _,e in ipairs(log.landed) do if e.critical then crits=crits+1 else hits=hits+1 end end
 end
 assert(math.abs(crits/hits-.08)<.012,crits/hits)
+-- Blizzard: each second is a spell of its own. It rolls the enchant on the first enemy that it lands on, and the next second
+-- strikes everybody critically, then the effect is gone: 8 seconds in 108 (OncePerCast, sim/common/forever/enchants.go).
+local r=E.Run(bare("frost",170,{rich=true,gear={[16]=944},ench={[16]=8217},talents={shatter=false},target={count=5},crit=true,change=function(p) p.spellCrit=0 end}),60,3).abilities.Blizzard
+assert(r.casts>5 and math.abs(r.crits/(r.crits+r.hits)-.08/1.08)<.008,r.crits/(r.crits+r.hits))
 ''',
 "Enigma":r'''
 -- Five pieces: each miss gives 5 % of hit for 20 s, four times. A Mage without hit misses 17 %, then less.
@@ -455,7 +462,7 @@ for _,n in pairs(cones) do assert(n==4,n) end
 -- The button puts on the drinks, the oil and the scroll of the page of WoWSims, whatever the build; nothing without it.
 for build,scroll in pairs({arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501}) do
  local b=M.preset(presetOf(build),false,"Human");M.prepareRaid(b,true)
- for _,id in ipairs({13512,13933,13454,250348,250341,13444,scroll}) do assert(b.consumes[id],build.." without "..id) end
+ for _,id in ipairs({13512,13933,13454,250348,250341,13444,277493,scroll}) do assert(b.consumes[id],build.." without "..id) end
  assert(b.buffs.moonkinAura and b.buffs.judgementOfWisdom and b.stones[16]==20750 and b.autoRaid)
  local p=M.build(b,{duration=30,durationVariation=0});assert(#p.warnings==0 and p.potion==13444,p.warnings[1])
  M.prepareRaid(b,false);assert(not next(b.consumes) and not next(b.stones) and b.buffs.arcaneIntellect and not b.buffs.moonkinAura)
@@ -685,10 +692,11 @@ def pages(role):
     again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="%s" and S.sheet and not S.sheet.fallback)'%role)
     print("Pages of a level 60 Mage,",role+": five pages, five rooms, every habit, the searches, a real fight, the next login OK")
 # A class that fights with spells and has a single one: what the shared part does by itself, and the smallest file that
-# a new class can start from.
-WARLOCK={"Warlock.lua":'DeltaSimClasses.active.engine="caster"',
+# a new class can start from. The Warlock has a file of his own (WarlockCombat.lua): it stays out while it is read.
+WARLOCK={"Warlock.lua":'DeltaSimClasses.active.engine="caster"',"MageCombat.lua":'DeltaSimClasses.active.key="nobody"',
  "Casters.lua":'DeltaSimCasters.class={talents={},auras={},spells={shadowBolt={id=11661,name="Shadow Bolt",school="shadow",base=251,gain=0,spread=.1081081,coef=.857,cost=370,cast=3,gcd=1.5,speed=20}}}',
- "MageCombat.lua":'''
+ "WarlockCombat.lua":'''
+DeltaSimClasses.active.key="WARLOCK"
 local D,X=DeltaSimClasses.active.combat,DeltaSimCasters.class
 function D.fight(c,f,own,k)
  local bolt=k.spell(X.spells.shadowBolt)

@@ -46,7 +46,11 @@ Reference $sha ready under .ref/forever.
     python3 tools/rogue_wear.py, from the root                 -> tests/rogue_wear_refs.json, the same for the Rogue
     RS_TRIALS=1000 ../bin/area_bench                          -> tests/area_refs.json
     RS_TRIALS=4000 ../bin/caster_bench mage                   -> tests/mage_refs.json (RS_VARIATION, RS_TARGETS and RS_SWAPS: the three others)
-    ../bin/weights_bench 3000 warlock aff_wrack sm_ruin demo_fire_brand demo_shadow_brand destro   -> the table of docs/CLASSES.md
+    RS_TRIALS=4000 ../bin/caster_bench shaman                 -> tests/shaman_refs.json, in the same way, RS_TRIALS=8000 with RS_SWAPS
+    RS_TRIALS=4000 ../bin/caster_bench druid                  -> tests/druid_refs.json, with RS_WAYS too for talents and habits, one by one
+    RS_TRIALS=10000 ../bin/caster_bench priest                -> tests/priest_refs.json, with RS_EDITS too (python tests/priest.py edits talents, or habits)
+    RS_TRIALS=4000 ../bin/caster_bench warlock                -> tests/warlock_refs.json
+    ../bin/weights_bench 3000 warlock aff_wrack sm_ruin demo_fire_brand demo_shadow_brand destro   -> the table of docs/DEMONISTE.md
     RS_N=1000 RS_RAID=_raid go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference\$' -count=1
     RS_N=4000 go test -tags=with_db ./sim/rogue -run '^TestDeltaSimPoisons\$' -count=1        -> tests/poison_refs.json
   One reference fight, line by line:

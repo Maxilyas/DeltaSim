@@ -166,10 +166,11 @@ function R.sync()
 end
 -- ---- the sentences of a class that nothing fights for start with "plain." (Texts.lua). When its engine only waits
 -- for level 60, the ones about fights are those of every class. When it leaves this role out, they say so. A sentence
--- written for somebody who strikes has another one, ending with ".caster", for who fights with spells.
+-- written for somebody who strikes has another one, ending with ".caster", for who fights with spells, or with the word of
+-- the class when it is true of this one alone.
 local usual={["fact.limit"]=true,["essential.levelTip"]=true,["reason.level"]=true,["reason.levelNext"]=true,["context.score"]=true,["context.blockedTip"]=true,["origin.facts"]=true,["history.howLevel"]=true,["help.1Low"]=true}
 local function said(key)
- if S.engine then return S.engine=="caster" and S.texts[key..".caster"] or nil end
+ if S.engine then return S.engine=="caster" and (S.texts[key.."."..class.key] or S.texts[key..".caster"]) or nil end
  local words=S.texts
  if class.engine and R.fights() then return words["later."..key] or not usual[key] and words["plain."..key] or nil end
  local text=words["plain."..key]

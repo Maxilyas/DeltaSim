@@ -246,7 +246,7 @@ function builders.stone(b,slot)
  local low,facts,role=S.facts.low(),S.facts.available(),S.roles.now
  for id,stone in pairs(db.consumes) do
   -- A stone that sharpens a blade is nothing to a spell.
-  if M.stoneFits(i,stone) and not dry[id] and not (low and (stone.level or asks[id] or 60)>S.live.level) and not (S.mana and S.mana.drink and not S.mana.drink(id,stone)) and matches(stone.name,S.describe.name(id),id) then
+  if M.stoneFits(i,stone) and not dry[id] and not (stone.made and S.mana) and not (low and (stone.level or asks[id] or 60)>S.live.level) and not (S.mana and S.mana.drink and not S.mana.drink(id,stone)) and matches(stone.name,S.describe.name(id),id) then
    local row={key=slot.."s"..id,id=id,stone=stone,order=stone.ilvl or 0,apply=function(sheet) sheet.stones[slot]=id end}
    -- Only what helps: a blade when this hand strikes, else a number that counts for this character.
    local strikes=(not role or S.roles.blow(role,slot)) and (stone.flat~=nil or not next(stone.stats or {}))

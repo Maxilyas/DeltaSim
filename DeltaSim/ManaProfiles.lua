@@ -267,12 +267,14 @@ function M.build(b,settings)
  p.sp=(t.sp or 0)+.12*(has.championOfTheLight or 0)*p.intellect
  p.holy=t.holy or 0
  local hit=(t.hr or 0)/10+(has.surefooted or has.precision or 0)+(b.race=="Dwarf" and 1 or 0)
- p.hit=hit+(t.hit or 0);p.spellHit=hit+(t.sh or 0);p.rangedHit=hit+(t.rhit or t.hit or 0)
+ -- A percentage of hit serves the blows and the shots (t.hit), or the shots alone (t.rhit).
+ p.hit=hit+(t.hit or 0);p.spellHit=hit+(t.sh or 0);p.rangedHit=p.hit+(t.rhit or 0)
  local cr=(t.cr or 0)/14+(has.lethalAttacks or 0)+2*(has.conviction or 0)+(b.race=="Human" and 1 or 0)
  p.agiCrit=p.agility*(hunter and .0189 or .0506)
  p.crit=cr+p.agiCrit+(hunter and 0 or .7)+(t.crit or 0)
  p.rangedCrit=p.crit-(t.crit or 0)+(t.rcrit or 0)
- p.spellCrit=cr+(t.sc or 0)+(hunter and (3.6+p.intellect*.0165) or (3.5+p.intellect*.0167))
+ p.baseSpellCrit=hunter and 3.6 or 3.5
+ p.spellCrit=cr+(t.sc or 0)+p.baseSpellCrit+p.intellect*(hunter and .0165 or .0167)
  p.expertise=(t.er or 0)/10+(t.exp or 0);p.armorPen=t.arp or 0
  p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end

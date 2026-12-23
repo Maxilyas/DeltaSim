@@ -11,7 +11,7 @@ env=dict(os.environ,GOROOT=str(ref/'go'),GOPATH=str(ref),GOCACHE=str(ref/'gobuil
 env['PATH']=os.pathsep.join([str(ref/'bin'),str(ref/'go/bin'),env['PATH']])
 env['PYTHONPATH']=os.pathsep.join([str(ref/'lib'),str(ref/'proto'),*filter(None,[os.getenv('PYTHONPATH')])])
 env.pop('PYTHONOPTIMIZE',None)
-for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS','RS_READY','RS_HABITS','RS_PIECES','RS_TALENTS','RS_SETS','RS_WEAR','RS_CASE','RS_TRACE','RS_OUT','RS_SWAPS','RS_EFFECTS'):
+for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS','RS_READY','RS_HABITS','RS_PIECES','RS_TALENTS','RS_SETS','RS_WEAR','RS_CASE','RS_TRACE','RS_OUT','RS_SWAPS','RS_WAYS','RS_EFFECTS'):
     env.pop(name,None)
 def run(*args,cwd=root,read=False,**options):
     return subprocess.run(args,cwd=cwd,env={**env,**options},check=True,encoding="utf-8",stdout=subprocess.PIPE if read else None,timeout=2400).stdout
@@ -73,8 +73,12 @@ def build(sha):
             RS_TRIALS='1000',RS_TARGETS=targets,RS_VARIATION=variation)
     sys.path.insert(0,str(root/'tests'));import casters
     for token,(name,_) in casters.CLASSES.items():
-        for more in ({},{'RS_VARIATION':'5'},{'RS_TARGETS':'1,2,3,4,5,8'},{'RS_SWAPS':casters.swaps(token)}):
-            run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/caster_bench.go',name,cwd=src,RS_TRIALS='4000',**more)
+        for more in ({},{'RS_VARIATION':'5'},{'RS_TARGETS':'1,2,3,4,5,8'},{'RS_SWAPS':casters.swaps(token)},*([{'RS_WAYS':casters.ways(token)}] if casters.ways(token) else [])):
+            run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/caster_bench.go',name,cwd=src,RS_TRIALS=str(casters.TRIALS[token]['RS_SWAPS' in more]),**more)
+    # The Priest's page with one talent or one habit changed.
+    import priest
+    for kind in ('talents','habits'):
+        run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/caster_bench.go','priest',cwd=src,RS_TRIALS='10000',RS_EDITS=priest.edits(kind),RS_OUT=str(root/('tests/priest_%s_refs.json'%kind)))
     # The Warrior: his cases, then the plain statistics of his sets, which his module reads.
     for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='1,2,3,4,5,8'),dict(RS_HABITS='1'),dict(RS_PIECES='1'),dict(RS_TALENTS='1'),dict(RS_SETS='1')):
         run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/warrior_bench.go',cwd=src,RS_TRIALS='5000',**settings)
@@ -130,7 +134,7 @@ def package():
 
 def release(local=False):
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied','mage','mage_varied','mage_multi','mage_gear','warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear'):
+    for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear'):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         if not rows or any(row['Revision']!=pinned() for row in rows):
             raise ValueError('Different WoWSims revision in '+name+'_refs.json')

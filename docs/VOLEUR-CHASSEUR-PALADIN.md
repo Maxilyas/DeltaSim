@@ -1,6 +1,6 @@
 # Le Voleur, le Chasseur et le Paladin Vindicte
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |
@@ -20,6 +20,8 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Don d’Arthas** ajoute 8 dégâts à un coup physique direct, après ce qui multiplie l’attaquant, avant le critique et l’armure. Rien sur un sort ni sur un saignement.
 - **Un saignement, un poison ou une brûlure de pièce** peut rater, et une nouvelle application remet ses battements à zéro. Chacun peut être critique, sauf ceux de cinq effets. Cinq saignements rencontrent l’armure, entière ou au dixième (`E.wounds`, dans `Engine.lua`).
 - **La blessure qu’ouvre une arme** compte comme une technique de la main droite : elle peut rater et être esquivée. Après un coup blanc de cette main, elle relance une fois tout ce que porte l’arme, enchantement et huile compris. Six armes en ouvrent de plus profondes sous 25 % de vie.
+- **Une hâte qui commence ou finit** raccourcit ou étire ce qui reste du coup d’arme déjà en route, celui de chaque main et celui du familier (`sim/core/attack.go`, `rescaleSwing`). Un tir ne bouge pas : seul son temps de visée change.
+- **Un effet qui touche toujours** peut quand même être critique, aux seules chances de la classe (`critOnly`, dans `ManaEngine.lua`).
 - **Une amélioration** commence 10 ms après le coup qui la donne. La frappe de Furie-des-vents du même instant n’en profite pas. Felstriker fait exception : tout de suite, et 3,01 s.
 - **Un sort d’objet** rate selon les niveaux seuls, 17 % contre un boss avant le toucher. La compétence d’arme n’y change rien.
 - **Les dégâts plats du personnage** prennent ses multiplicateurs, ceux que la cible subit en plus non. Aucun effet de pièce ne les reçoit.
@@ -39,8 +41,17 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 
 **Chasseur.**
 
+- **Ce qui marque la première cible ne sert que sur elle** : les 90 points de puissance de la Marque du chasseur, et le critique de Blackhand’s Breadth. Les autres cibles de Flèches multiples, de Salve, des morsures et du piège n’en profitent pas. Expose Prey non plus ne s’ouvre que sur la cible marquée (`sim/hunter/mongoose_bite.go`).
+- **Une vague de Salve** est un sort déclenché : ses critiques ne réveillent aucun talent, pas même Ingéniosité (`sim/hunter/volley.go`).
+- **Un battement de Morsure de serpent** se tire comme un tir : contre un boss, il perd 4,8 points de critique, dont 1,8 sur ce qui vient des pièces et des améliorations.
+- **Tir rapide** part au premier regard après cinq secondes, jamais au milieu d’une recharge globale ni d’une Salve.
+- **Il marche au début du combat** : la première morsure met 0,63 seconde à voler, une morsure de la deuxième seconde 0,51, les suivantes 0,3.
 - **Le tir suivant est chronométré avant que le tir en cours touche.** Une hâte qu’il déclenche ne sert qu’aux tirs d’après. Un projectile encore en vol à la fin du combat ne compte pas.
 - **Tir rapide** accélère aussi la mêlée, de 40 %.
+- **Chaque attaque supplémentaire** peut réveiller Quick Strikes chez celui qui se bat au corps à corps, la frappe du Totem Furie-des-vents comprise (`sim/hunter/aspects.go`, EV-0136). Sans elle, il lui manquait 0,6 % de dégâts.
+- **L’effet d’un arc, d’une arbalète ou d’un fusil** se tire à chaque tir, et quand la Morsure de serpent part, pas quand elle ronge.
+- **Un battement de Morsure de serpent ou de piège** réveille Bolt’s Charged Eyeball, comme pour le Voleur.
+- **L’Intelligence et l’Esprit d’un bijou à activer** changent sa mana le temps de l’effet : Golden Banana.
 - **Un tir ne réveille pas une pièce qui attend la mêlée**, comme Darkmoon Card: Maelstrom ou Blazefury Medallion. La référence le dit pour chaque pièce, avec le masque de son déclencheur : Heart of Wyrmthalak, Cursed Murloc Eye et Right Tusk of Umbrinoth entendent aussi l’arc (`bowWhite`, `bowSpecial`). **Ce qui brûle autour du porteur**, Everlook Pathcarver, Thunderbrew’s Boot Flask et Cloak of Fire, n’atteint personne de loin (`near`).
 - **Un piège** s’arme 0,8 à 1,6 seconde après avoir été posé. Ses battements peuvent être critiques.
 - **Le style hybride** marche vraiment : tir à 13,19 mètres, coup à 4,99, et le Tir automatique repart une vitesse d’arme après le coup.
@@ -57,7 +68,8 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Le Sceau de piété** laisse rouler les effets de l’arme, pas ceux des bijoux, des talents ni du totem. Warblade of Caer Darrow et Thorncursed Grips, qui réagissent à tout, l’entendent aussi.
 - **La frappe du totem et une attaque de plus** ne donnent ni ne prennent d’Écho (Courroux descellé). Une attaque de plus est un coup blanc, et tout coup peut l’accorder sauf elle-même.
 - **Ce qu’un coup déclenche vient 10 ms après lui** : les améliorations, puis les frappes du sceau, qui en profitent, puis la charge de Vengeance, dont elles ne profitent pas encore.
-- **Un saignement de pièce** prend les multiplicateurs du Paladin, Vengeance comprise.
+- **Un saignement de pièce** prend les multiplicateurs du Paladin, Vengeance comprise. Un effet physique qui touche toujours prend aussi le talent des armes à deux mains (`own.scale`).
+- **La frappe du Totem Furie-des-vents** réveille les effets que porte l’arme, comme un coup de cette main.
 - **Ses bijoux** attendent qu’il ait marché jusqu’à la cible, 3,6 secondes environ.
 - **Consécration**, relancée dès qu’elle est prête, garde le dernier battement de la précédente.
 - **Les sceaux et les Échos se lisent avec un temps de réaction**, 150 à 350 ms, comme le ferait un joueur.
@@ -99,7 +111,7 @@ En points de puissance d’attaque, avec une épée ou avec une dague :
 - **Seule la main gauche change**, et un talent le dit : Spécialisation Ambidextrie double ses coups. Elle passe de 2,4 à 3,6 quand ses deux points sont appris.
 - **À droite, une arme lente.** Attaque pernicieuse prend tout le coup de l’arme : à dégâts par seconde égaux, 2,8 secondes valent mieux que 1,8. À gauche, c’est l’inverse à partir du niveau 20 : une arme rapide pose son poison plus souvent.
 - **L’effet d’une arme** compte presque en entier à droite, et pour plus d’une fois et demie à gauche, comparé aux dégâts de la même main : l’armure n’arrête pas la plupart des effets. Ces nombres viennent de 2 163 essais d’armes dans ces combats.
-- **Le type d’arme compte avec un talent**, Hack and Slash. DeltaSim lit ses points appris (`types`, `Path.lua`). Ce que les cinq points apportent, en part des dégâts :
+- **Le type d’arme compte avec un talent**, Hack and Slash. DeltaSim lit ses points appris (`types`, `Path.lua`), et la page le dit sous les statistiques de l’arme : « Hack and Slash : une masse ignore 15 % de l’armure de l’ennemi » (`craft`). Ce que les cinq points apportent, en part des dégâts :
 
 | Arme | À droite | À gauche |
 | --- | ---: | ---: |
@@ -193,27 +205,26 @@ Qui tire, Maîtrise des bêtes et Précision ensemble, en points de puissance d�
 
 1 000 combats par cas, les séries enregistrées dans `tests/`.
 
-- **Chasseur hybride contre plusieurs cibles** : +1,5 % sur trois, +2,1 % sur cinq et sur huit. La cause n’est pas trouvée.
-- **Chasseur en mêlée contre une cible** : −0,13 à −0,87 %. Un peu de Morsure de la mangouste, des premiers tirs et des coups blancs, aucune technique à elle seule.
-- **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 55 % des combats, et dans 11 des 24 lus dans la référence. C’est trop peu pour conclure. La hâte pendant cette canalisation n’a pas été vérifiée.
-- **Familiers** : 0,18 % sur le total des dix-neuf familles. Les attaques de zone des familles n’ont pas été regardées à part.
-- **Faucons** : un coup est juste à 0,5 % près sur les quatorze cas enregistrés, leur nombre à 4 %. Sur 45 secondes, trois combats sur dix n’ont que cinq plongeons, la référence six : −0,55 % sur ce cas.
-- **Une pièce changée** : le sens est toujours le bon, l’ampleur moins. Chasseur Précision sans torse, −31 DPS contre −26 ; nouvelle arme en mêlée, +6,7 contre +9,3 ; Paladin à Horion sans bijou, −8,3 contre −6,2.
-- **Paladin sans aide de raid**, sur 180 secondes : −0,6 % avec Horion sacré comme avec Courroux descellé. Ce dernier, préparé, sur 45 secondes : +1,2 %, un cas sensible au hasard.
-- **Voleur à Marque de mort et Débiter, sans raid** : −0,7 et −0,5 %. Ses marques sont aussi nombreuses, mais chacune rend 0,8 % de moins : un peu moins de dégâts tombent dans ses six secondes.
+- **Paladin à Horion sacré, sans aide de raid** : −1,2 %. Il finit à court de mana, et quelques points y font basculer sa rotation (voir plus haut).
+- **Chasseur hybride, sans aide de raid** : +0,8 %, à court de mana lui aussi.
+- **Chasseur Précision contre plusieurs cibles** : jusqu’à −0,6 %. Chaque sort est lancé le même nombre de fois à un cinquième près.
+- **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 55 % des combats, et dans 11 des 24 lus dans la référence. C’est trop peu pour conclure.
+- **Familiers** : 0,19 % sur le total des dix-neuf familles, 0,44 % au pire. Les attaques de zone des familles n’ont pas été regardées à part.
+- **Une pièce changée** : le sens est toujours le bon, l’ampleur à 2,7 DPS près. Paladin à Horion sans torse, −12,2 contre −9,5 ; Chasseur en mêlée sans bijou, −14,6 contre −16,9.
+- **Voleur à Marque de mort et Débiter, sans raid** : −0,7 et −0,4 %. Ses marques sont aussi nombreuses, mais chacune rend 0,8 % de moins : un peu moins de dégâts tombent dans ses six secondes.
 - **Un petit gain** : Deathbringer en main gauche avec Croisé donne +1,1 ± 0,6 DPS sur 8 000 combats, et −0,3 ± 2,4 dans la référence sur 2 000. Elle ne tranche pas. `python tests/loot_reference.py --offhand` refait la mesure.
 
 ## Les effets qui ne sont pas comptés
 
-DeltaSim répond alors « À vérifier », ou « Au moins » quand l’effet ne peut qu’ajouter. Au niveau 60, cela concerne 25 pièces du Voleur, 142 du Chasseur et 199 du Paladin, et quelques enchantements, dont Grand Crusader.
+DeltaSim répond alors « À vérifier », ou « Au moins » quand l’effet ne peut qu’ajouter. Au niveau 60, cela concerne 26 pièces du Voleur, 144 du Chasseur et 201 du Paladin, et quelques enchantements, dont Grand Crusader.
 
-Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 391 effets, un par ligne, avec leur état :
+Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 392 effets, un par ligne, avec leur état :
 
 | État | Pièces | Ce qui manque |
 | --- | ---: | --- |
 | Fréquence à renseigner | 10, et Grand Crusader | La référence ne dit pas combien de fois l’effet se déclenche |
 | Dégâts à mesurer | 9, qui invoquent une créature | Ses dégâts |
-| Non simulé | 6 | La règle elle-même |
+| Non simulé | 7 | La règle elle-même |
 
 **Donner sa mesure.** Dans l’Atelier, salle **Pièces**, l’emplacement demande la fréquence ou les dégâts d’une invocation entière. Sans réponse, l’effet vaut zéro. Avec une réponse, la pièce reste « À vérifier », et l’hypothèse est écrite. Les dégâts d’une créature sont répartis sur sa durée, sans marche ni mort. Celle de Grand Crusader vaut pour les deux armes, chacune avec ses tirages. Aucun taux n’est déduit de Croisé.
 
@@ -257,22 +268,47 @@ Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièc
 
 ## Les pièces du Chasseur et du Paladin
 
-La même mesure, une pièce à la fois, en raid pendant 180 secondes, sans celles qu’annonce « À vérifier ». L’effet d’une pièce est ce qu’elle fait elle-même.
+Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 355 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même.
 
 | | Pièces | Combat entier, écart moyen | Au pire | Leur effet, écart moyen |
 | --- | ---: | ---: | ---: | ---: |
-| Paladin, Courroux descellé | 170 | 0,31 % | 1,06 % | 0,29 DPS |
-| Paladin, Horion sacré | 45 | 0,27 % | 1,34 % | 0,08 DPS |
-| Chasseur en mêlée | 101 | 0,28 % | 2,19 % | 0,30 DPS |
-| Chasseur Précision | 38 | 0,22 % | 0,91 % | 0,09 DPS |
+| Paladin Vindicte | 152 | 0,31 % | 1,11 % | 0,19 DPS |
+| Chasseur en mêlée | 114 | 0,48 % | 0,97 % | 0,08 DPS |
+| Chasseur hybride | 38 | 0,24 % | 0,53 % | 0,18 DPS |
+| Chasseur Précision | 51 | 0,14 % | 0,42 % | 0,06 DPS |
 
-**Ce qui reste faux**, et que la fenêtre n’annonce pas :
+Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jusqu’à la version 0.28.0, il était faux sans que la fenêtre prévienne.
 
-- **Iceblade Hacker** dans la main droite du Chasseur : 36 DPS au lieu de 48. Des coups qui le réveillent manquent.
-- **Thorncursed Grips** : 1,1 à 2,8 DPS trop bas chez les deux. Ils réagissent aussi aux impulsions de Consécration, et chez le Chasseur à autre chose qu’un coup de mêlée.
-- **Torturing Poker** du Chasseur, 8,0 DPS au lieu de 9,6, et **Everlook Pathcarver** du Paladin, 3,3 au lieu de 2,8 : la cause n’est pas cherchée.
+| Pièce | Pour qui | WoWSims | DeltaSim | La règle |
+| --- | --- | ---: | ---: | --- |
+| Iceblade Hacker | Chasseur en mêlée | 47,9 | 48,1 | Un coup qui touche toujours peut être critique, et la frappe du totem réveille l’arme |
+| Iceblade Hacker | Paladin Vindicte | 58,8 | 58,7 | Comme pour le Chasseur |
+| Warblade of Caer Darrow | Paladin Vindicte | 27,6 | 27,5 | Son talent des armes à deux mains compte aussi pour l’effet |
+| Torturing Poker | Chasseur en mêlée | 9,6 | 9,6 | La frappe du totem réveille l’arme |
+| Thorncursed Grips | Paladin Vindicte | 1,6 | 1,6 | Il réagit aussi aux battements de Consécration |
+| Bolt’s Charged Eyeball | Chasseur en mêlée | 6,9 | 6,9 | Il réagit aussi aux dégâts sur la durée |
+| Bolt’s Charged Eyeball | Chasseur Précision | 5,0 | 5,0 | Chaque battement d’une morsure peut le réveiller |
 
-Comme pour le Voleur, DeltaSim compte aussi l’effet d’armes de bas niveau que WoWSims ne joue pas, jusqu’à 6 DPS pour Excavator’s Brand.
+**Le gain d’une pièce** est à 2 DPS près chez le Paladin, à 1 DPS près chez le Chasseur. Le Paladin finit à court de mana : cinq gants à la place d’une pièce de son ensemble valent 5 DPS de trop.
+
+**Les arcs, les arbalètes et les fusils.** Leur effet n’était pas compté du tout. Les plus forts, avec le gain contre l’arc du profil :
+
+| Arme | WoWSims | DeltaSim | Son effet, WoWSims | DeltaSim |
+| --- | ---: | ---: | ---: | ---: |
+| Dwarven Hand Cannon | +4,8 | +6,0 | 9,8 | 9,8 |
+| Featherstorm Longbow | +18,7 | +19,4 | 8,7 | 8,7 |
+| Shell Launcher Shotgun | −0,3 | −1,1 | 7,1 | 7,0 |
+| Bow of Searing Arrows | −12,4 | −12,0 | 6,7 | 6,7 |
+| Buriza-Do Kyanon | +20,4 | +21,7 | 6,5 | 6,6 |
+| Cremation Longbow | −8,7 | −8,2 | 6,5 | 6,4 |
+| Dark Iron Rifle | −6,4 | −6,0 | 6,2 | 6,2 |
+| Blunderflame Bone Bow | −8,8 | −9,1 | 5,4 | 5,4 |
+| Galgann’s Fireblaster | −15,5 | −15,1 | 5,4 | 5,4 |
+| Hurricane | −3,7 | −2,9 | 5,3 | 5,3 |
+
+**Ce que WoWSims ne joue pas, et que DeltaSim compte** : l’effet d’armes de bas niveau, comme pour le Voleur, jusqu’à 6 DPS pour Excavator’s Brand. Rien ne le confirme.
+
+**Un bijou à activer qui rend de la mana** change ce que lance un personnage à court de mana. Le sens est le bon, l’ampleur à 2 DPS près : Golden Banana, +3,6 contre +5,2 pour le Chasseur Précision.
 
 ## Le Paladin avant le niveau 60
 
@@ -301,7 +337,7 @@ Aucun combat, aucun DPS avant le niveau 60 : la page compare des statistiques ([
 - **L’effet d’une arme compte entier**, quand les autres classes en comptent la moitié : les coups que donnent ses sceaux et sa Frappe sacrée tirent l’effet de nouveau (`sim/paladin/seal_of_righteousness.go`). Un dégât par seconde d’effet a valu 1,1 à 1,7 dégât par seconde de l’arme entre les niveaux 20 et 39.
 - **Une arme à une main et un bouclier** allongent son tour de 15 % à niveau égal. Une arme à deux mains tenue, DeltaSim ne lui en propose plus d’autre sorte à partir du niveau 20.
 
-**Sacré.** Une Lumière sacrée du niveau 30 rend 452 points de vie pour 275 de mana. Un point de soin l’améliore de 0,15 %, un Éclair lumineux de 0,5 %. Un point d’Intelligence fait quinze points de mana, presque 1 % de ce qu’il dépense avant de boire. En comptant la mana pour trois dixièmes et la force des soins pour sept, comme pour le [Druide](CLASSES.md#le-druide-avant-le-niveau-60), l’Intelligence vaut 0,75 soin au niveau 20, 0,85 à 30, 1 à 40, 1,5 à 59 : **1**. La tenue de soigneur de la référence, au niveau 60, penche dans le même sens. L’Esprit rend la moitié de cela, moins au-dessus de 50 points.
+**Sacré.** Une Lumière sacrée du niveau 30 rend 452 points de vie pour 275 de mana. Un point de soin l’améliore de 0,15 %, un Éclair lumineux de 0,5 %. Un point d’Intelligence fait quinze points de mana, presque 1 % de ce qu’il dépense avant de boire. En comptant la mana pour trois dixièmes et la force des soins pour sept, comme pour le [Druide](DRUIDE.md#avant-le-niveau-60), l’Intelligence vaut 0,75 soin au niveau 20, 0,85 à 30, 1 à 40, 1,5 à 59 : **1**. La tenue de soigneur de la référence, au niveau 60, penche dans le même sens. L’Esprit rend la moitié de cela, moins au-dessus de 50 points.
 
 **Protection**, en Endurance. Deux monstres d’élite de son niveau, un tiers pour la durée d’une vie sans soin, un tiers pour les soins qu’il demande, un tiers pour sa menace :
 
@@ -327,5 +363,4 @@ Un point d’Endurance vaut 1,8 % de sa vie au niveau 20 et 0,4 % à 59, un poin
 
 - **Sans référence** : le Chasseur hybride avec le faucon, avec le Tir de précision, avec deux armes ou sans arme à distance ; les renforts et la pause de l’adversaire. Les règles sont raisonnables, rien ne les confirme.
 - **La distance de tir** du Chasseur est estimée. Elle pèse sur les combats courts.
-- **Un combat qui finit sans mana** est plus sensible qu’un autre, et DeltaSim ne le dit pas au joueur.
-- **La prochaine révision de WoWSims** active l’effet de High Elf’s Recurve pour le Chasseur et sépare les coups sans dégâts pour Swine Fists et Cursed Murloc Eye ([changements](https://github.com/wowsims/forever/compare/a7ab36f97602f194a3e91378d6ad7e82f8ed7527...078a20c8a18bcd53e78900c87c0247fb923b713e)). À rejouer en changeant de référence.
+- **Un combat qui finit sans mana** est plus sensible qu’un autre. La page Combat dit vers quel moment elle est presque vide.

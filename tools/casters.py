@@ -221,7 +221,7 @@ def procs():
     """{item: [rules]}. items_trinkets.go, items_weapons.go and the generated registrations say what each one hears."""
     out={
         19288:[rule(23688,'cast',**grants(23684))],
-        21190:[rule(25906,'cast',**grants(25907))],
+        21190:[rule(25906,'hit',**grants(25907))],
         22268:[rule(1318931,'hit',**grants(1318930))],
         # One in two of each school. An area channel's landing rolls nothing.
         278304:[rule(1308128,'hit',now=True,area=0,kind='bolt',spell=1308132,bolts=[bolt(1308131),bolt(1308132)],versus=versus(1308128))],
@@ -323,7 +323,8 @@ def consumes():
         row={}
         if i.get('classAllowlist') and 4 not in i['classAllowlist']:
             if not stats:continue
-            row=dict(name=i['name'],kind=i.get('type',0),icon=icons.get(i['id']),only=who,mask=i.get('weaponSubclassMask'),group='Imbue' if i.get('weaponSubclassMask') else i.get('groupKey'),effect=tmp.get('effectId'))
+            row=dict(name=i['name'],kind=i.get('type',0),icon=icons.get(i['id']),only=who,mask=i.get('weaponSubclassMask'),group='Imbue' if i.get('weaponSubclassMask') else i.get('groupKey'),effect=tmp.get('effectId'),
+                apart=True if i.get('stacksWithElixirs') else None)
         elif not set(stats)-SHARED:continue
         out[i['id']]=dict(row,stats=stats)
     return out

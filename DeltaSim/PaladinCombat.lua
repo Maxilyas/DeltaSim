@@ -31,7 +31,6 @@ function D.fight(c,f,own,k)
  local groundCost,exorcismCost,hammerCost=565*conduit*cost,345*conduit*cost,425*conduit
  local strikeCost,judgeCost,shockCost=20*cost,91*cost,325*cost
  local noGround,noHammer,swift=O.noConsecration,O.noHammer,T.swiftJudgement
- local fullMana=p.mana
  f.castingRegen=.15*(T.reverence or 0)
 
  ------------------------------------------------------------------------------
@@ -54,10 +53,11 @@ function D.fight(c,f,own,k)
   if groundUntil>t then m=m*groundMult end
   return m
  end
- own.scale=function(school)
+ own.scale=function(school,mode)
   if school=="Holy" then return holyMult end
   if not school or school=="Physical" then return physicalMult end
-  return 1
+  -- What a weapon does at every blow is a blow too: the talent of two-handed weapons raises its frost (reference logs).
+  return mode=="critOnly" and weaponMult or 1
  end
  -- What a blow sets off comes 10 ms after it (aura_helpers.go, TriggerImmediately): first the buffs, then the strikes of the
  -- seal, which have them, then the stack of Vengeance, which these strikes do not have yet (EV-0224).
@@ -139,6 +139,14 @@ function D.fight(c,f,own,k)
   for _=1,saved do sealHit(t,echoed,true,false) end
   sealHit(t,struck,false,false)
  end
+ local swingRate=1
+ -- What is left of the running swing stretches or shortens with the attack speed (core/attack.go, rescaleSwing).
+ own.paced=function(t)
+  local rate=p.hasteMult*f.speed
+  local when=k.due("main") or huge
+  if when<huge and when>t then k.move("main",t+(when-t)*swingRate/rate);k.wake() end
+  swingRate=rate
+ end
  local function swing(t)
   if swingHit(weapon(w,"Main Hand damage"))>0 then
    if onCast then onCast() end
@@ -156,7 +164,8 @@ function D.fight(c,f,own,k)
    end
    mhWhite(t,false)
   end
-  at("main",t+w.speed/(p.hasteMult*f.speed),swing)
+  swingRate=p.hasteMult*f.speed
+  at("main",t+w.speed/swingRate,swing)
   k.wake() -- the seal to keep up and the Echoes depend on the swing
  end
 
@@ -191,10 +200,10 @@ function D.fight(c,f,own,k)
  local function groundPulse(t)
   for i=1,targets() do
    if i==1 then groundHit(t,39+.042*f.sp)
-   elseif i<=4 then groundOther(39+.042*f.sp,nil,roll("Consecration adds"))
+   elseif i<=4 then groundOther(39+.042*f.sp,-f.marked,roll("Consecration adds")) -- the mark of a trinket is on the first target
    else
     local before=groundUntil;groundUntil=0
-    groundOther(12,nil,roll("Consecration adds"))
+    groundOther(12,-f.marked,roll("Consecration adds"))
     groundUntil=before
    end
   end
@@ -340,9 +349,9 @@ function D.fight(c,f,own,k)
    -- Cast.
   elseif useShock and shockReady<=window and shockReady>t and f.mana>=shockCost then idle=true
   elseif finish and spend(hammerCost) then hammer(t);wait=1
-  elseif not useShock and not noGround and groundReady<=window and mana>=.10*fullMana and mana>=groundCost then
+  elseif not useShock and not noGround and groundReady<=window and mana>=.10*f.full and mana>=groundCost then
    if t>=groundReady then spend(groundCost);ground(t) else idle=true end
-  elseif exorcismReady<=t and f.mana>=.10*fullMana and spend(exorcismCost) then
+  elseif exorcismReady<=t and f.mana>=.10*f.full and spend(exorcismCost) then
    exorcismHit(t,475+54*roll("Exorcism damage")+.429*f.sp) -- 475 to 529 at level 60
    exorcismReady=t+exorcismCD
   -- Nothing affordable or ready: look again after a reaction time, as the reference rotation does.
@@ -397,6 +406,7 @@ function D.fight(c,f,own,k)
    judgeReady=(useShock and start or release)+judgementCD
   end
   change(0,primary)
+  swingRate=p.hasteMult*f.speed
   at("main",arrival,swing);k.look(O.noCrusader and arrival or start+1.5)
  end
 end

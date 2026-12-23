@@ -15,7 +15,8 @@ local p=M.build(b,opts)
 assert(not p.error and #p.warnings==0)
 local active=E.Run(p,60,12345)
 local a=assert(active.abilities[name])
-assert(a.casts==1 and a.ticks+a.miss==9 and a.miss>0 and a.miss<1 and a.crits==0)
+-- Nine ticks of 140: since the reference of December 23, its cloud always hits.
+assert(a.casts==1 and a.ticks==9 and a.miss==0 and a.crits==0)
 assert(math.abs(a.dps-(active.dps-empty.dps))<1e-8)
 -- Isolate the actual amount from all spell power, spell crit and target debuffs.
 p.spellHit=100;p.spellCrit=100;p.stats.sp=500
@@ -33,8 +34,8 @@ p.target.curseOfElements=true
 assert(math.abs(run(180).dmg-2772)<1e-7)
 p.target.curseOfElements=nil;p.target.family=nil
 p.spellHit=-100
-local failed=run(180)
-assert(failed.casts==1 and failed.dmg==0 and failed.miss==9 and failed.ticks==0)
+local sure=run(180)
+assert(sure.casts==1 and sure.dmg==1260 and sure.miss==0 and sure.ticks==9)
 p.spellHit=100
 assert(run(599).casts==1 and run(630).dmg==2520)
 -- If the automatic cooldown window is disabled, use it when ready.

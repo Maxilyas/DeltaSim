@@ -238,7 +238,8 @@ function D.fight(c,f,own,k)
   k.cast(missiles)
  end
  missiles.part=1/6
- spell("arcaneMissiles",{name="Arcane Missiles",channeled=true,price=function() return count(barrage)>0 and 0 or 1 end,
+ -- leaves: what follows a channel is damage over time for the reference, that Touch of the Grave hears as it starts.
+ spell("arcaneMissiles",{name="Arcane Missiles",channeled=true,leaves=true,price=function() return count(barrage)>0 and 0 or 1 end,
   act=function(paid)
    k.landed(S.arcaneMissiles,0,false,true)
    shooting=true
@@ -312,14 +313,11 @@ function D.fight(c,f,own,k)
    if critical then element(S.coneOfCold) end
    if main and count(chill)>0 then set(chill,0) end
   end})
- spell("blizzardTick",{name="Blizzard",scale=frost,harmful=false,land=function(_,critical)
-  if T.improvedBlizzard then chills() end
-  if critical and surely.on then soon(spent) end
- end})
- S.blizzardTick.proc=true
- spell("blizzard",{name="Blizzard",channeled=true,act=function(paid)
+ -- Each second is a spell of its own: Revelation, Insight and Wrath of Cenarius hear it, the other pieces do not (echo).
+ spell("blizzardTick",{name="Blizzard",scale=frost,harmful=false,proc=true,echo=true,sure=function() return surely.on and 100 or 0 end,land=function() if T.improvedBlizzard then chills() end end})
+ spell("blizzard",{name="Blizzard",channeled=true,leaves=true,act=function(paid)
   for i=1,k.targets() do k.landed(S.blizzard,0,false,i==1,1) end
-  k.start(S.blizzard,1,8,function() k.sweep(S.blizzardTick) end,nil,paid>0)
+  k.start(S.blizzard,1,8,function() if k.sweep(S.blizzardTick) and surely.on then spent() end end,nil,paid>0)
  end})
  if T.iceBarrier then
   spell("iceBarrier",{harmful=false,act=function() wear(shield);wear(frigid) end})
@@ -471,7 +469,7 @@ function D.fight(c,f,own,k)
   local pyro=S.pyroblast
   if left()<cost(pyro or S.fireball) then one,at=restore(mode);if one then return one,at end end
   if T.heatingUp and pyro and count(heat)==3 and running~=pyro then one,at=go(pyro,mode,2);if one then return one,at end end
-  if useBlast then one,at=go(S.fireBlast,mode,3);if one then return one,at end end
+  if useBlast and ready(S.fireBlast,.2) then one,at=go(S.fireBlast,mode,3);if one then return one,at end end
   if scorching(running) then one,at=go(S.scorch,mode,4);if one then return one,at end end
   if (mode==AFTER or mode==FREE) and ripe() and others() then return true end
   if mode==AFTER or mode==BUSY then return end

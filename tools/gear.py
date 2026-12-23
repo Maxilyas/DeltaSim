@@ -79,6 +79,11 @@ def numbers(stats,pseudo=()):
             if not v or names is STATS and int(k)==27:continue
             assert int(k) in names,(int(k),'a statistic without a name')
             out[names[int(k)]]=out.get(names[int(k)],0)+v
+    # The reference counts the hit of the blows and the hit of the shots apart. Here `hit` serves both, `rhit` the shots alone.
+    if out.get('hit') and out.get('rhit'):
+        out['rhit']-=out['hit']
+        assert out['rhit']>=0,out
+        if not out['rhit']:del out['rhit']
     return out
 def lua(x):
     if isinstance(x,dict):return '{'+','.join((k if isinstance(k,str) else '[%d]'%k)+'='+lua(v) for k,v in x.items() if v is not None and v is not False)+'}'

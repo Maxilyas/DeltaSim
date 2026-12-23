@@ -384,7 +384,9 @@ function GetInstanceInfo() return where end
 local french,asked={},0
 C_Item.GetItemNameByID=function(id) return french[id] end
 C_Item.RequestLoadItemDataByID=function(id) asked=asked+1;wanted=wanted or {};wanted[#wanted+1]=id end
-start();printed={};where="La Prison";mockEvent("ZONE_CHANGED_NEW_AREA");for i=1,60 do advance() end
+start();printed={};where="La Prison";mockEvent("ZONE_CHANGED_NEW_AREA")
+-- A slow machine needs more frames to find the pieces of the place. Once their names are asked for, the line waits.
+for i=1,6000 do if asked>0 then break end;advance() end;for i=1,10 do advance() end
 assert(#printed==0 and asked>0);for _,id in ipairs(wanted) do french[id]="Pièce "..id;mockEvent("ITEM_DATA_LOAD_RESULT",id,true) end
 settle();assert(said("ici : Pièce ")==1,table.concat(printed,"/"))
 french={};S.goals.places[1]=S.goals.places[1];where="Azeroth";mockEvent("ZONE_CHANGED_NEW_AREA");printed={};where="La Prison";mockEvent("ZONE_CHANGED_NEW_AREA");settle();assert(said("La Prison")==1,"a client without an answer does not hide the line")
@@ -417,13 +419,14 @@ local body=tooltip(mockItem(sword))
 assert(body:find("Compétence Épées 1/150",1,true) and body:find("-6 % de toucher et de critique au début",1,true),body)
 -- A Rogue leaves the dagger: what he loses is said beside what he wins, and nothing is chosen for him.
 assert(v.open=="mixed" and v.swap=="blade" and V.label(v)=="Sans Attaque sournoise ni Embuscade" and v.warnings[1]:find("dague en main droite",1,true),V.label(v))
--- A mace was never learned: said, and advised nowhere.
+-- A mace was never learned: said, and never an advice.
 v=verdictOf(mace);local row=v.rows[1]
 assert(v.status=="unusable" and v.cause=="untrained" and row.facts and V.answer(row)=="none",v.status)
 assert(tooltip(mockItem(mace)):find("Tu n’as pas appris à manier les masses à une main.",1,true))
 SlashCmdList.DELTASIM("oublis");settle();for _,e in ipairs(R.rows) do assert(e.id~=mace) end;R.close()
 G.survey(function() ready=true end);settle();assert(ready and #G.rows>0)
-for _,one in ipairs(G.rows) do if one.value and one.item.info.low then assert(S.facts.trained(one.item.info)~=false,one.item.name) end end
+-- Only one that brings much more than his own has a value: to be looked at on its page, never on the map.
+for _,one in ipairs(G.rows) do for _,value in pairs(one.values) do if one.item.info.low and S.facts.trained(one.item.info)==false then assert(value.facts.errand and value.check and not value.later,one.item.info.name) end end end
 -- Two known types in the off hand or for a Rogue without dagger: the cost counts as a loss, in clear words.
 skills[43]={"Épées",60};skills[44]={"Haches",5};worn[16]=sword;mockBags[0]={mockItem(axe)}
 mockEvent("SKILL_LINES_CHANGED");mockEvent("PLAYER_EQUIPMENT_CHANGED",16);mockEvent("BAG_UPDATE_DELAYED");settle()
@@ -871,9 +874,106 @@ mockBags[0]={mockItem(17068),mockItem(8250),mockItem(18821),mockItem(720)}
 start();H.choose(H.builds()[3]);settle()''')
     sheet("niveau-infobulles-56",[[shot(vm,17068),shot(vm,8250)],[shot(vm,17068,True)]])
 
+def lesson():
+    """A Rogue who only knows daggers, the state in which everyone starts: his page shows the best weapon whose type is worth a
+    trip to a weapon master, beside the daggers that he can hold today and never instead of them. It is not the advice, it says
+    where the type is taught, and the skill that starts from one is not repeated in its column."""
+    def rogue(level,skills,knives=False):
+        vm=session(level,'{}','{}',before='skills={%s}'%skills)
+        vm.globals().knives=knives
+        vm.execute('''
+local db=DeltaSimCatalog.items
+local best for id,i in pairs(db) do if i.wt=="Dagger" and not i.suffix and (DeltaSimLevels[id] or 99)<=mockLevel-3 and (i.ilvl or 0)<=mockLevel+2 and (i.q or 0)<=2 and (not best or (i.low+i.high)/i.speed>(db[best].low+db[best].high)/db[best].speed) then best=id end end
+worn={[16]=best}
+cannot=setmetatable({},{__index=function(_,id) local i=db[id];return i and i.low and S.facts.trained(i)==false or nil end})
+start()
+-- Where his talents go decides, before those that he has: Mutilate lives on two daggers.
+if knives then for _,b in ipairs(H.builds()) do if (b.talents.Mutilate or 0)>0 then H.choose(b);break end end;assert(S.path.dagger()) end
+open();E.navigate(1);E.pickSlot(16);S.Draw();mockDrain(200000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+function lessons()
+ local c,t=S.essentialModel().chart,{}
+ for _,o in ipairs(c.options) do if o.verdict and o.verdict.errand then t[#t+1]=o end end
+ return #t,t[1] and t[1].id or 0,#c.options,c.selected and c.selected.id or 0,t[1]
+end''')
+        return vm
+    daggers='[173]={"Dagues",%d},[176]={"Armes de jet",%d}'
+    vm=rogue(20,daggers%(100,100));g=vm.globals()
+    n,id,shown,chosen,_=g.lessons()
+    assert (n,id)==(1,5191) and chosen!=5191 and g.S.goals.top(16).row.item.id!=5191,(n,id,chosen) # Cruel Barb, the sword of Edwin VanCleef
+    window(vm,'lecon')
+    vm.execute('''
+local _,_,_,_,o=lessons();E.choice=o.key;S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+local where,cost,column=0,0,0
+for _,c in ipairs(S.layout()) do if c.k=="label" then
+ if c.text=="À apprendre chez un maître d’armes" then where=where+1 end
+ if c.text=="maîtrise 1/100" then cost=cost+1 end
+end end
+assert(where==1 and cost==1,where.." "..cost)
+local v=o.verdict;assert(v.cause=="untrained" and v.swap=="blade" and V.answer(v)=="none")
+''')
+    # With swords learned it is a piece like another, and the number of columns does not change.
+    vm=rogue(20,daggers%(100,100)+',[43]={"Épées",100}');m=vm.globals().lessons()
+    assert m[1]!=5191 and any(o.id==5191 and not o.verdict.errand for o in vm.eval('S.essentialModel().chart.options').values()),m[1]
+    assert abs(m[2]-shown)<=1,(m[2],shown)
+    # Talents that live on a dagger: no sword. Before level 10: nothing yet.
+    vm=rogue(20,daggers%(100,100),True);assert vm.globals().lessons()[0]==0
+    vm=rogue(9,daggers%(45,45));assert vm.globals().lessons()[0]==0
+    print("A type of weapon to learn: the best one, beside the others, where it is taught, never the advice, nothing before level 10 OK")
+
+def amount():
+    """Nothing better in the bags: the box names what to replace first and says how much it brings, in the numbers that the page
+    of the slot gives for the same piece. Three lines at most, the last one counts what is left."""
+    sys.path.insert(0,'tools')
+    import advice
+    counts=[]
+    for token,role,level in (('WARRIOR','arms',12),('PRIEST','holy',45),('ROGUE',None,27),('DRUID','bear',34),('PALADIN','holy',52)):
+        vm=advice.session(token,role,level,'Alliance','')
+        vm.execute('''
+if not S.frame then SlashCmdList.DELTASIM("") end;S.frame:Show();S.essential.navigate(1);S.Draw();mockDrain(200000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+local v=S.essentialModel();local a=assert(v.advice,"no advice");local weak=S.goals.weakest()
+assert(a.slot==weak.slot and a.id==weak.row.item.id and not a.amount)
+local want={};for _,cell in ipairs(a.verdict.view.cells) do if cell.tone=="gain" or cell.tone=="loss" then want[#want+1]=cell end end
+assert(#want>0)
+local texts={};for _,c in ipairs(S.layout()) do if c.k=="label" then texts[c.text]=true end end
+for j=1,math.min(#want,#want>3 and 2 or 3) do assert(texts[want[j].text] or texts[want[j].brief or ""] or texts[want[j].short or ""],want[j].text) end
+assert(#want<=3 or texts[S.text("view.more",#want-2)],#want)
+lines=#want
+-- The same piece on the page of its slot, one click away.
+a.open();S.Draw();local o=S.essentialModel().chart.selected;assert(o.id==a.id and #o.verdict.view.cells==#a.verdict.view.cells and not S.lastDrawError,o.name)
+for j,cell in ipairs(o.verdict.view.cells) do assert(cell.text==a.verdict.view.cells[j].text) end''')
+        counts.append(vm.globals().lines)
+    print("Weakest place: what it would win is said, %s numbers for %d characters, the same as on the page of the slot OK"%(counts,len(counts)))
+
+def craft():
+    """A Rogue whose talent rewards types of weapon: the page says what it makes of the new one, beside its numbers, when the
+    worn one is of another type. The mace opens the armor once, whatever the number of maces."""
+    sys.path.insert(0,'tools')
+    import advice
+    SWORD,MACE,OTHER,LEFT=10823,279852,9427,2912
+    def rogue(worn,talents):
+        vm=advice.session('ROGUE',None,45,'Alliance',worn,talents=talents)
+        vm.execute('''
+function said(slot,id)
+ local v=S.verdict.of(S.loot.parse(mockItem(id)),{facts=S.facts.plan(S.live,S.loot.parse(mockItem(id)))})
+ for _,r in ipairs(v.rows) do if r.slot==slot then return r.craft or "",table.concat(r.warnings,"\\n"),r.trait or "" end end
+end''')
+        return vm.globals()
+    for rank,pierced in ((5,15),(2,6)):
+        g=rogue('16=%d,17=%d'%(SWORD,LEFT),'003-3200332002012321%d'%rank)
+        craft,warnings,_=g.said(16,MACE)
+        assert craft=='Hack and Slash : une masse ignore %d %% de l’armure de l’ennemi.'%pierced and craft in warnings,craft
+        assert g.said(16,SWORD)[0]=='' and g.said(17,SWORD)[0]=='Hack and Slash : %d %% de tes coups d’épée frappent une fois de plus.'%rank,g.said(17,SWORD)[0]
+    # A mace in the right hand already opens the armor for both.
+    g=rogue('16=%d,17=%d'%(MACE,LEFT),'003-32003320020123215')
+    assert g.said(17,OTHER)[0]=='' and g.said(16,OTHER)[0]=='' and 'épée' in g.said(16,SWORD)[0]
+    # Without the talent, nothing to say.
+    g=rogue('16=%d,17=%d'%(SWORD,LEFT),'003-3200332002012321')
+    assert g.said(16,MACE)[0]=='' and g.said(17,SWORD)[0]==''
+    print("Types of weapon that a talent rewards: said beside the numbers, once for the armor, never without the talent OK")
+
 if __name__=="__main__":
     import parallel
-    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","steps","coats","moments","tour","names","entrance","weapons","road","sixty","safety","rewards","sides"]
+    jobs=[a for a in sys.argv[1:] if not a.startswith('-') and callable(globals().get(a))] or ["card","steps","coats","craft","lesson","amount","moments","tour","names","entrance","weapons","road","sixty","safety","rewards","sides"]
     if len(jobs)==1:globals()[jobs[0]]()
     else:parallel.run("leveling",[(n,()) for n in jobs])
     print("Leveling OK")

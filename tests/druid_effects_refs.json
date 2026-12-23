@@ -1,0 +1,482 @@
+{
+ "base": {
+  "intellect": 100,
+  "spirit": 110,
+  "stamina": 69,
+  "mana": 2464,
+  "mp5": 0,
+  "sp": 0,
+  "arcane": 0,
+  "nature": 0,
+  "pierce": 0,
+  "maxHealth": 2238,
+  "haste": 0,
+  "spellHit": 0,
+  "spellCrit": 3.4699999999999998,
+  "castSpeed": 1
+ },
+ "sets": {
+  "121 3": {},
+  "121 4": {},
+  "121 5": {
+   "spellHit": 2
+  },
+  "122 2": {
+   "spellHit": 0.5
+  },
+  "122 3": {
+   "spellHit": 0.5
+  },
+  "122 4": {
+   "spellHit": 0.5
+  },
+  "122 5": {
+   "sp": 23,
+   "spellHit": 0.5
+  },
+  "141 3": {},
+  "142 2": {},
+  "142 3": {},
+  "142 4": {},
+  "143 2": {
+   "spellHit": 2
+  },
+  "144 2": {
+   "sp": 20
+  },
+  "161 2": {},
+  "161 3": {},
+  "161 4": {},
+  "161 5": {},
+  "162 2": {
+   "intellect": 10,
+   "mana": 150,
+   "spellCrit": 0.167
+  },
+  "162 3": {
+   "intellect": 10,
+   "mana": 150,
+   "spellCrit": 0.167
+  },
+  "1667 2": {},
+  "1667 3": {
+   "mp5": 8
+  },
+  "1667 4": {
+   "mp5": 8
+  },
+  "1667 5": {
+   "mp5": 8
+  },
+  "1667 6": {
+   "mp5": 8,
+   "sp": 23
+  },
+  "181 3": {
+   "sp": 18
+  },
+  "181 5": {
+   "sp": 18
+  },
+  "181 6": {
+   "mp5": 8,
+   "sp": 18
+  },
+  "182 2": {},
+  "182 3": {
+   "sp": 18
+  },
+  "182 5": {
+   "sp": 18
+  },
+  "182 6": {
+   "mp5": 8,
+   "sp": 18
+  },
+  "183 2": {},
+  "183 3": {
+   "sp": 18
+  },
+  "183 5": {
+   "sp": 18
+  },
+  "183 6": {
+   "mp5": 8,
+   "sp": 18
+  },
+  "184 2": {},
+  "184 3": {},
+  "184 5": {},
+  "185 2": {},
+  "185 3": {
+   "sp": 18
+  },
+  "185 4": {
+   "sp": 18
+  },
+  "185 5": {
+   "sp": 18
+  },
+  "185 6": {
+   "mp5": 8,
+   "sp": 18
+  },
+  "1972 3": {
+   "spirit": 10
+  },
+  "1972 6": {
+   "spirit": 10,
+   "sp": 8
+  },
+  "2076 2": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "2076 6": {
+   "stamina": 20,
+   "sp": 15,
+   "maxHealth": 300
+  },
+  "2077 2": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "2077 6": {
+   "stamina": 20,
+   "sp": 15,
+   "maxHealth": 300
+  },
+  "2078 2": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "2078 6": {
+   "stamina": 20,
+   "sp": 23,
+   "maxHealth": 300
+  },
+  "2079 2": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "2079 6": {
+   "stamina": 20,
+   "sp": 23,
+   "maxHealth": 300
+  },
+  "2080 2": {
+   "sp": 23
+  },
+  "2080 6": {
+   "stamina": 20,
+   "sp": 23,
+   "maxHealth": 300
+  },
+  "2081 2": {
+   "sp": 23
+  },
+  "2081 6": {
+   "stamina": 20,
+   "sp": 23,
+   "maxHealth": 300
+  },
+  "2112 2": {
+   "spirit": 10
+  },
+  "2112 3": {
+   "spirit": 10
+  },
+  "2112 4": {
+   "spirit": 10,
+   "sp": 9
+  },
+  "2112 5": {
+   "spirit": 10,
+   "sp": 9
+  },
+  "2113 2": {},
+  "2113 3": {},
+  "2113 4": {},
+  "2113 5": {},
+  "2114 2": {
+   "spellHit": 1
+  },
+  "2114 3": {
+   "spellHit": 1
+  },
+  "2114 4": {
+   "sp": 14,
+   "spellHit": 1
+  },
+  "2114 5": {
+   "sp": 14,
+   "spellHit": 1
+  },
+  "2115 2": {
+   "castSpeed": 0.01
+  },
+  "2115 3": {
+   "castSpeed": 0.01
+  },
+  "2115 4": {
+   "castSpeed": 0.01
+  },
+  "2115 5": {
+   "castSpeed": 0.01
+  },
+  "2133 2": {},
+  "2133 3": {
+   "intellect": 10,
+   "mana": 150,
+   "spellCrit": 0.167
+  },
+  "2133 4": {
+   "intellect": 10,
+   "mana": 150,
+   "spellCrit": 0.167
+  },
+  "2134 2": {},
+  "2134 3": {
+   "spirit": 10
+  },
+  "2134 4": {
+   "spirit": 10
+  },
+  "2134 5": {
+   "spirit": 10
+  },
+  "2136 2": {},
+  "2136 3": {
+   "stamina": 15,
+   "maxHealth": 225
+  },
+  "2136 4": {
+   "stamina": 15,
+   "maxHealth": 225
+  },
+  "2136 5": {
+   "stamina": 15,
+   "maxHealth": 225
+  },
+  "261 2": {},
+  "261 3": {
+   "spellCrit": 1.0
+  },
+  "381 2": {},
+  "381 6": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "382 2": {},
+  "382 6": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "397 2": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "397 6": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "398 2": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "398 6": {
+   "stamina": 20,
+   "maxHealth": 300
+  },
+  "421 3": {
+   "spellCrit": 2.0
+  },
+  "442 2": {},
+  "471 2": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "471 3": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "472 2": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "472 3": {
+   "stamina": 5,
+   "maxHealth": 75,
+   "spellCrit": 1.0
+  },
+  "473 2": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "473 3": {
+   "stamina": 5,
+   "maxHealth": 75,
+   "spellCrit": 1.0
+  },
+  "479 2": {
+   "mp5": 4
+  },
+  "479 3": {
+   "mp5": 4
+  },
+  "479 5": {
+   "mp5": 4
+  },
+  "485 2": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "485 3": {
+   "stamina": 5,
+   "maxHealth": 75,
+   "spellCrit": 1.0
+  },
+  "486 2": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "486 3": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "488 2": {
+   "stamina": 5,
+   "maxHealth": 75
+  },
+  "488 3": {
+   "stamina": 5,
+   "maxHealth": 75,
+   "spellCrit": 1.0
+  },
+  "493 3": {},
+  "493 5": {},
+  "494 3": {},
+  "521 4": {},
+  "539 2": {
+   "sp": 15
+  },
+  "539 6": {
+   "stamina": 20,
+   "sp": 15,
+   "maxHealth": 300
+  },
+  "551 2": {
+   "sp": 15
+  },
+  "551 6": {
+   "stamina": 20,
+   "sp": 15,
+   "maxHealth": 300
+  },
+  "81 3": {
+   "sp": 23
+  },
+  "81 5": {
+   "sp": 23,
+   "spellHit": 1
+  }
+ },
+ "buffs": {
+  "admiralsHat": {
+   "stamina": 10,
+   "maxHealth": 150
+  },
+  "arcaneIntellect": {
+   "intellect": 31,
+   "mana": 465,
+   "spellCrit": 0.5177
+  },
+  "atieshDruid": {
+   "mp5": 11
+  },
+  "atieshMage": {
+   "spellCrit": 2.0
+  },
+  "atieshWarlock": {
+   "sp": 33
+  },
+  "bloodPact": {
+   "stamina": 54,
+   "maxHealth": 810
+  },
+  "campChair": {
+   "spellCrit": 2.0
+  },
+  "campEnchantedLute": {
+   "intellect": 13,
+   "spirit": 13,
+   "stamina": 13,
+   "mana": 195,
+   "maxHealth": 195,
+   "spellCrit": 0.2171
+  },
+  "campFactionBanner": {
+   "spirit": 32
+  },
+  "campFirstAidKit": {
+   "stamina": 56,
+   "maxHealth": 840
+  },
+  "campFishBowl": {
+   "intellect": 8,
+   "spirit": 8,
+   "stamina": 5,
+   "mana": 120,
+   "maxHealth": 75,
+   "spellCrit": 0.1336
+  },
+  "campIncenseCandle": {
+   "intellect": 25,
+   "mana": 375,
+   "spellCrit": 0.4175
+  },
+  "campManaWell": {
+   "mp5": 29
+  },
+  "greaterBlessingOfKings": {
+   "intellect": 10,
+   "spirit": 11,
+   "stamina": 6,
+   "mana": 150,
+   "maxHealth": 90,
+   "spellCrit": 0.167
+  },
+  "greaterBlessingOfWisdom": {
+   "mp5": 36
+  },
+  "headmastersCharge": {
+   "intellect": 20,
+   "mana": 300,
+   "spellCrit": 0.334
+  },
+  "leaderOfThePack": {
+   "spellCrit": 3.0
+  },
+  "manaSpringTotem": {
+   "mp5": 30
+  },
+  "markOfTheWild": {
+   "intellect": 16,
+   "spirit": 16,
+   "stamina": 16,
+   "mana": 240,
+   "maxHealth": 240,
+   "spellCrit": 0.2672
+  },
+  "moonkinAura": {
+   "spellCrit": 3.0
+  },
+  "powerWordFortitude": {
+   "stamina": 70,
+   "maxHealth": 1050
+  },
+  "prayerOfSpirit": {
+   "spirit": 40
+  }
+ }
+}

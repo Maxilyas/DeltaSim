@@ -1,4 +1,4 @@
--- Generated from wowsims/forever a7ab36f97602f194a3e91378d6ad7e82f8ed7527 (MIT), tools/rotation.py
+-- Generated from wowsims/forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT), tools/rotation.py
 function DeltaSimAPL(c,cast,sequence,price,cooldowns)
  local T,known = c.talents,c.known
  local c11198 = cast[11198]

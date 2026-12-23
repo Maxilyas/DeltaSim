@@ -69,10 +69,11 @@ function E.Extras(c,f)
    if n>0 then ev.t=E.snap(now()+period) end
   end)
  end
- -- A spell cast again at each pulse: every one rolls its own hit and critical.
- local function pulses(r,period,n,base,src)
+ -- A spell cast again at each pulse: every one rolls its own hit and critical. plain: no defense type in the game's files.
+ -- It always lands and crits at the class's base chance alone, zero for a Rogue and a Warrior.
+ local function pulses(r,period,n,base,src,plain)
   f.schedule(now()+period,function(ev)
-   f.spell(r,base,roll(src))
+   f.spell(r,base,roll(src),plain,plain)
    n=n-1
    if n>0 then ev.t=E.snap(now()+period) end
   end)
@@ -117,10 +118,11 @@ function E.Extras(c,f)
   elseif key=="guardian" then X.summon(def.summon,def.dur,r)
   elseif key=="eranikus" then
    local damage=def.damage*(def.family==c.family and def.multiplier or 1)
-   cloud={at=E.snap(t+def.period),period=def.period,left=def.ticks,damage=damage*c.natureTaken,record=r}
+   -- It holds the enemies of the moment it is used, none that comes later.
+   cloud={at=E.snap(t+def.period),period=def.period,left=def.ticks,damage=damage*c.natureTaken,record=r,foes=f.targets(t)}
    f.cloud(cloud.at)
   elseif key=="periodic" then
-   if def.pulses then pulses(r,def.period,def.ticks,def.damage,src.." pulse")
+   if def.pulses then pulses(r,def.period,def.ticks,def.damage,src.." pulse",def.plain)
    elseif f.missed(roll(src.." hit")) then r.miss=r.miss+1
    else periodic(r,def.period,def.period,def.ticks,def.damage,nil,nil,src.." tick") end
   elseif key=="energy" then f.gain(def.energy)
@@ -139,15 +141,12 @@ function E.Extras(c,f)
   end
  end
  -- Only one cloud can be active. It cannot proc other effects or change the rotation.
- -- Each pulse rolls hit at its own time. Base rogue spell crit is zero for this spell.
- -- The other targets share a second stream: reinforcements never shift the rolls of the main one.
+ -- Its pulses have no defense type: they always land, and the base spell crit of a Rogue and of a Warrior is zero.
  function X.pulse(limit)
   local r=cloud.record
   while cloud.at<=limit do
-   for j=1,f.targets(cloud.at) do
-    if f.missed(roll(j==1 and "cloud" or "cloud adds")) then r.miss=r.miss+1
-    else r.ticks=r.ticks+1;r.dmg=r.dmg+cloud.damage end
-   end
+   local n=min(cloud.foes,f.targets(cloud.at))
+   r.ticks=r.ticks+n;r.dmg=r.dmg+n*cloud.damage
    cloud.left=cloud.left-1
    if cloud.left==0 then cloud=nil;f.cloud(math.huge);return end
    cloud.at=E.snap(cloud.at+cloud.period)
@@ -197,7 +196,7 @@ function E.Extras(c,f)
    local function impact()
     for j=1,f.targets(now()) do
      local src=j==1 and "bomb" or "bomb adds"
-     f.spell(r,bomb.damage*(1+(bomb.spread or 0)*(roll(src.." damage")-.5)),roll(src))
+     f.spell(r,bomb.damage*(1+(bomb.spread or 0)*(roll(src.." damage")-.5)),roll(src),bomb.plain,bomb.plain)
     end
    end
    if bomb.cast then f.schedule(f.gcd(E.snap(t+bomb.cast)),impact);return true end
@@ -229,7 +228,7 @@ function E.Extras(c,f)
   local r=record(label);r.casts=r.casts+1
  end
  -- A poison is a proc of the weapon (spell data, no "Not a Proc"): no trinket, enchant or set hears it, except Wrath of
- -- Cenarius, which can proc from procs and rolls on each cast, landed or not (aura_helpers.go, canProcFrom).
+ -- Cenarius, which can proc from procs and rolls on each one that lands (aura_helpers.go, canProcFrom; proc_types.go).
  local cenarius={sp=132}
  function X.poison()
   if roll("cenarius")<.05 then named("cenarius",cenarius,10,"Wrath of Cenarius") end

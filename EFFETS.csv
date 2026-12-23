@@ -181,7 +181,7 @@ Objet;17744;Heart of Noxxion;Hors rotation;Protection ou soin
 Objet;13164;Heart of the Scale;Hors rotation;Protection ou soin
 Objet;13040;Heartseeking Crossbow;Hors rotation;Attaques à distance uniquement
 Objet;20636;Hibernation Crystal;Hors rotation;Protection ou soin
-Objet;284050;High Elf's Recurve;Hors rotation;Tir à distance hors rotation du Voleur
+Objet;284050;High Elf's Recurve;Hors rotation;Attaques à distance uniquement
 Objet;12556;High Priestess Boots;Hors rotation;Protection ou soin
 Objet;260205;Highborne Research Tablet;Modélisé;75 dégâts · 2.95 déclenchements/min
 Objet;20093;Highlander's Chain Greaves;Hors rotation;Déplacement ou exploration
@@ -201,7 +201,7 @@ Objet;20123;Highlander's Mail Greaves;Hors rotation;Déplacement ou exploration
 Objet;6331;Howling Blade;Hors rotation;Réduit les dégâts de la cible
 Objet;284262;Howling Hide;Hors rotation;Soins, protection ou riposte sans coup reçu
 Objet;13198;Hurd Smasher;Hors rotation;Mobilité ou contrôle de la cible
-Objet;2824;Hurricane;Hors rotation;Tir à distance hors rotation du Voleur
+Objet;2824;Hurricane;Hors rotation;Attaques à distance uniquement
 Objet;260308;Hyjal Postal Clasp;Hors rotation;Déplacement ou exploration
 Objet;18638;Hyper-Radiant Flame Reflector;Hors rotation;Protection ou soin
 Objet;17002;Ichor Spitter;Modélisé;8 dégâts toutes les 2 s pendant 20 s · 1.05 déclenchements/min
@@ -274,6 +274,7 @@ Objet;15867;Prismcharm;Hors rotation;Protection ou soin
 Objet;276786;Quel'Shalla, the Perfect Darkness;Fréquence à renseigner;+60 PA pendant 10 s, bonus doublé contre les démons
 Objet;10567;Quillshooter;Hors rotation;Attaques à distance uniquement
 Objet;13515;Ramstein's Lightning Bolts;Hors rotation;Contrôle ou menace
+Objet;286014;Ravenlock's War Horn;Non simulé;Invocation de Ravenlock · dégâts non documentés
 Objet;278665;Riftbite;Modélisé;70 dégâts · 4.2 déclenchements/min
 Objet;280573;Right Tusk of Umbrinoth;Fréquence à renseigner;392 dégâts contre les démons
 Objet;278506;Ring of Root and Star;Hors rotation;Protection ou soin
@@ -288,8 +289,8 @@ Objet;260820;SAF-T Emergency Ripper: Everlook;Hors rotation;Déplacement ou expl
 Objet;280081;Sad-Sack Sandals;Hors rotation;Protection ou soin
 Objet;286612;Sand-Covered Silk Sash;Hors rotation;Protection ou soin
 Objet;9379;Sang'thraze the Deflector;Hors rotation;Protection ou soin
-Objet;285278;Satchel of Dark Iron Bombs;Hors rotation;Tir à distance hors rotation du Voleur
-Objet;285277;Satchel of Iron Bombs;Hors rotation;Tir à distance hors rotation du Voleur
+Objet;285278;Satchel of Dark Iron Bombs;Hors rotation;Attaques à distance uniquement
+Objet;285277;Satchel of Iron Bombs;Hors rotation;Attaques à distance uniquement
 Objet;284231;Sayaad Charm;Hors rotation;Mobilité ou contrôle de la cible
 Objet;280074;Scalding Flamehoof;Hors rotation;Protection ou soin
 Objet;21625;Scarab Brooch;Hors rotation;Soins, protection ou riposte sans coup reçu
@@ -314,7 +315,7 @@ Objet;10776;Silky Spider Cape;Hors rotation;Protection ou soin
 Objet;6321;Silverlaine's Family Seal;Hors rotation;Déplacement ou exploration
 Objet;7734;Six Demon Bag;Non simulé;Sort aléatoire · probabilités inconnues
 Objet;4984;Skull of Impending Doom;Hors rotation;Blessures ou mana du porteur, hors rotation
-Objet;13361;Skullforge Reaver;Modélisé;21 dégâts toutes les 1 s pendant 10 s · 1.9 déclenchements/min
+Objet;13361;Skullforge Reaver;Modélisé;21 dégâts toutes les 1 s pendant 10 s · 2 déclenchements/min
 Objet;273137;Skum's Bucket;Hors rotation;Mana ou incantation
 Objet;278298;Skywarden Pendant;Hors rotation;Protection ou soin
 Objet;273089;Slither Cord;Hors rotation;Contrôle ou menace
@@ -383,7 +384,7 @@ Objet;7720;Whitemane's Chapeau;Hors rotation;Durée du repas, métier ou résurr
 Objet;286556;Winds of Tanaris;Hors rotation;Mobilité ou contrôle de la cible
 Objet;284266;Wintersaber Hide Lined Gloves;Hors rotation;Déplacement ou exploration
 Objet;273643;Worgenbane Talisman;Hors rotation;Contrôle ou menace
-Objet;21190;Wrath of Cenarius;Modélisé;5 % par poison lancé · +132 puissance des sorts pendant 10 s
+Objet;21190;Wrath of Cenarius;Modélisé;5 % par poison qui touche · +132 puissance des sorts pendant 10 s
 Objet;18755;Xorothian Firestick;Hors rotation;Attaques à distance uniquement
 Objet;282631;Xorothian Footwraps;Hors rotation;Déplacement ou exploration
 Objet;19948;Zandalarian Hero Badge;Hors rotation;Soins, protection ou riposte sans coup reçu

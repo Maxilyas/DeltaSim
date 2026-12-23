@@ -22,9 +22,11 @@ def src(s):
     return (code,zone,label,a.get('faction') or a.get('factionId') or 0)
 def where(item):
     """The places of an item, without repeats. A quest row ends with its number, or the list of
-    those that share its name. A craft row ends with true when the piece cannot change hands."""
+    those that share its name. A craft row ends with true when the piece cannot change hands.
+    "World Drop" is no place: what drops anywhere is sold at the auction house, which the addon says by itself (traded)."""
     rows={}
     for s in item.get('sources',[]):
+        if s.get('drop')=={'otherName':'World Drop'}:continue
         ids=rows.setdefault(src(s),[]);q=s.get('quest',{}).get('id')
         if q and q not in ids:ids.append(q)
     return [r+((ids[0] if len(ids)==1 else tuple(ids)),) if ids else r+(True,) if r[0]==4 and item.get('bindType')==1 else r for r,ids in rows.items()]

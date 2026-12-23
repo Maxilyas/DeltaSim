@@ -24,6 +24,9 @@ local races={Human={0,0,0},Orc={-3,3,2},Dwarf={-1,-1,3},NightElf={0,0,-1},Undead
 -- The mana that totems and blessings give comes by itself: an Innervate does not raise it.
 D.energizes={greaterBlessingOfWisdom=true,manaSpringTotem=true,campManaWell=true,atieshDruid=true}
 D.schools={"arcane","fire","frost","holy","nature","shadow"}
+-- Few blows, heavy ones: one spell that no longer misses moves all that follows it, and a few paired fights differ far more than
+-- the others. The margin of a comparison leaves room for two and a half of them, not one and a half (UI.lua, docs/MOTEUR.md).
+D.reserve=2.5
 
 -- ---- what the tables of the Rogue do not say of a caster
 for name,stats in pairs(X.buffs) do
@@ -53,6 +56,7 @@ for _,group in ipairs({{"greaterBlessingOfWisdom","campManaWell"},{"prayerOfSpir
 -- What the character casts on itself before a fight, with or without a group.
 D.own=class.key=="MAGE" and {arcaneIntellect=true} or {}
 M.food={[13512]=true,[13933]=true,[13454]=true,[250348]=true,[250341]=true,[13444]=true}
+if class.key=="MAGE" then M.food[277493]=true end -- the cat that he calls
 function M.stoneFits(i,stone)
  if not i or not i.speed or not stone or stone.kind~=6 then return false end
  local k=({Axe=i.hand==4 and 1 or 0,Mace=i.hand==4 and 5 or 4,Sword=i.hand==4 and 8 or 7,Polearm=6,Staff=10,Fist=13,Dagger=15})[i.wt]
@@ -71,12 +75,14 @@ end
 -- ---- which build
 -- "MAGE.arcaneFire" plays the list "arcaneFire".
 local function style(build) return build.name:match("%.(%w+)$") or build.name end
+-- A class can leave some of its roles aside (class.fights): their builds are none of these.
+local function fights(role) return not class.fights or class.fights[role]==true end
 -- The known build that shares the most points with these talents.
 local known
 function D.detect(talents)
  if not known then
   known={}
-  for j,build in ipairs(class.builds) do if build.tier~="bis" then known[#known+1]={j,C.ParseTalentString(build.code) or {}} end end
+  for j,build in ipairs(class.builds) do if build.tier~="bis" and fights(build.role) then known[#known+1]={j,C.ParseTalentString(build.code) or {}} end end
  end
  local best,most=1,-1
  for _,one in ipairs(known) do
@@ -120,7 +126,7 @@ function M.prepareRaid(b,enable)
 end
 function M.preset(j,raid,race)
  local build=class.builds[j]
- local b={gear=M.copy(build.gear or {}),ench=M.copy(build.ench or {}),suffix={},name=build.name,level=60,race=race or "Human"}
+ local b={gear=M.copy(build.gear or {}),ench=M.copy(build.ench or {}),suffix=M.copy(build.suffix or {}),name=build.name,level=60,race=race or "Human"}
  D.choose(b,j);M.raidMode(b,raid)
  return b
 end
@@ -130,11 +136,18 @@ function M.live(state)
  local talents=C.Talents(state)
  b.talents,b.unreadable=talents or {},not talents or nil
  b.dpsVersion=1
+ -- The mark of the stand-in that ManaProfiles.lua just put says nothing of a role without a fight.
+ if class.fights then b.fallback=nil end
  if next(b.talents) and M.validTalents(b.talents) then D.auto(b)
  elseif b.level==60 then
-  local first=1
-  for j,build in ipairs(class.builds) do if build.role==class.first and build.tier~="bis" then first=j;break end end
-  D.choose(b,first);b.fallback=true
+  -- Talents that nobody could read: a known build stands in, of the role that the player chose, else of the usual one. A role
+  -- without a fight has none.
+  local role=state and state.role or class.first
+  if fights(role) then
+   local first=1
+   for j,build in ipairs(class.builds) do if build.role==role and build.tier~="bis" then first=j;break end end
+   D.choose(b,first);b.fallback=true
+  end
  end
  for key,id in pairs(D.books or {}) do if knows(id) then b.options[key]=true end end
  return b
@@ -187,7 +200,7 @@ function D.priority(v)
  M.areaStats(v.info,M.areas(DeltaSimDB and DeltaSimDB.target),add)
  local suffix=db.suffixes[v.suffix]
  if suffix then add(suffix.stats,v.info.points);add(suffix.extra) end
- if X.uses[v.id] or X.procs[v.id] then score=score+30 end
+ if X.uses[v.id] or X.procs[v.id] or X.read[v.id] then score=score+30 end
  return score
 end
 -- ---- an effect in words, from the numbers that the engine plays
@@ -225,6 +238,7 @@ function D.tell(id,enchant)
  end
  local use=not enchant and X.uses[id]
  if use then list[#list+1]=told(use,wait(use.cd)) end
+ if use and use.reach then list[#list+1]=T("effect.reach",use.reach) end
  local late=not enchant and X.low[id]
  if late then list[#list+1]=T("effect.low",gains(late.stats),100*late.under) end
  return list[1] and concat(list,"   ·   ")
@@ -244,11 +258,13 @@ for _,name in ipairs(D.tips) do helps[name]=true end
 function D.help(name) return helps[name] or X.buffs[name]~=nil end
 -- The only one of the raid that opens an enemy to spells: the others lower armor.
 D.debuffs={curseOfElements=true}
+-- The schools that the class hurts with, all of them until it says so: an elixir of another one is not shown.
+D.hurts=class.key=="MAGE" and {arcane=true,fire=true,frost=true} or nil
 function D.drink(id,row)
  if D.potions[id] or row.damage then return true end
  for word in pairs(row.stats or {}) do
   if word~="sta" and rough[word] then return true end
-  for _,school in ipairs(D.schools) do if word==school then return class.key~="MAGE" or school=="arcane" or school=="fire" or school=="frost" end end
+  for _,school in ipairs(D.schools) do if word==school then return not D.hurts or D.hurts[school]==true end end
  end
  return row.mobs~=nil or row.zone~=nil
 end
@@ -263,7 +279,10 @@ D.weights={
   local n=50*p.intMult
   p.intellect=p.intellect+n;p.spellCrit=p.spellCrit+n*p.critPerInt;p.mana=p.mana+15*n*p.manaMult
  end},
- {label="Esprit",unit="Esp",delta=50,change=function(p) p.spirit=p.spirit+50*p.spiMult end},
+ {label="Esprit",unit="Esp",delta=50,change=function(p)
+  local n=50*p.spiMult
+  p.spirit=p.spirit+n;p.sp=p.sp+n*(p.guidance or 0) -- what a talent makes of it (Spiritual Guidance)
+ end},
  {label="Mana par 5 s",unit="mp5",delta=20,change=function(p) p.mp5=p.mp5+20 end},
 }
 -- What is left to gain against this target (Encounter.lua): misses, then what the character already has.
@@ -330,6 +349,7 @@ function M.build(b,settings)
  if b.gear[16]==22589 then add({sc=2}) end
  for name,on in pairs(p.buffs) do if on then add(db.buffs[name]) end end
  add(M.brews(p))
+ if D.brings then add(D.brings(p)) end -- the companion of the character
  for id in pairs(p.consumes) do
   local a=db.consumes[id]
   if a and not M.brew(id,a) then
@@ -353,14 +373,14 @@ function M.build(b,settings)
  -- One floor at the end: the multipliers of a statistic act on what is not rounded yet.
  local race=races[b.race] or races.Human
  local kings=p.buffs.greaterBlessingOfKings and 1.10 or p.buffs.campFishBowl and 1.08 or 1
- local v=D.value(V)
+ local v=D.value(V,b)
  p.intMult=kings*(1+(v.int or 0)/100)
  p.spiMult=kings*(1+(v.spi or 0)/100)*(b.race=="Human" and 1.1 or 1)*(p.buffs.darkInspiration and 1.15 or 1)
  local function stat(base,word,mult) return floor((base+(t[word] or 0))*mult+1e-8) end
  p.intellect=stat(bare[1]+race[1],"int",p.intMult)
  p.spirit=stat(bare[2]+race[2],"spi",p.spiMult)
- p.stamina=stat(bare[3]+race[3],"sta",kings)
- p.manaMult=b.race=="Gnome" and (class.key=="MAGE" or class.key=="PRIEST" or class.key=="WARLOCK") and 1.05 or 1
+ p.stamina=stat(bare[3]+race[3],"sta",kings*(1+(v.sta or 0)/100))
+ p.manaMult=(b.race=="Gnome" and (class.key=="MAGE" or class.key=="PRIEST" or class.key=="WARLOCK") and 1.05 or 1)*(1+(v.mana or 0)/100)
  p.baseMana=bare[4]
  p.mana=(bare[4]+20+(p.intellect-20)*15+(t.mana or 0))*p.manaMult
  p.maxHealth=(bare[5]+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
@@ -371,6 +391,7 @@ function M.build(b,settings)
  p.pierce=(t.pierce or 0)+(v.pierce or 0)
  p.spellHit=(t.hr or 0)/10+(t.sh or 0)+(v.hit or 0)
  p.critPerInt=bare[7]
+ p.baseSpellCrit=bare[6]
  p.spellCrit=bare[6]+p.intellect*bare[7]+(t.cr or 0)/14+(t.sc or 0)+(v.crit or 0)+(b.race=="Human" and 1 or 0)
  p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*(b.race:find("Skyborne") and 1.02 or 1)
  p.cast=100*(p.castSpeed-1)
@@ -378,8 +399,8 @@ function M.build(b,settings)
  if D.finish then D.finish(p,b,warn) end
  return p
 end
--- What the talents of the class give outside of a fight: int, spi, pierce, hit, crit in points, casting the share of the
--- Spirit that goes on while casting. MageCombat.lua fills it.
+-- What the talents of the class give outside of a fight: int, spi, sta, mana in per cent, pierce, hit, crit in points, casting
+-- the share of the Spirit that goes on while casting. The file of the class fills it.
 function D.value() return {} end
 -- The points of an effect of a talent at the rank learned, 0 without it (class.talents of Casters.lua).
 function D.V(T,name,effect)

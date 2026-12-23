@@ -72,8 +72,8 @@ def build(items,spells,field,lua):
         (23046,{'sp':130},'+130 puissance des sorts'),
         (249469,{'oilPower':29},'+29 dégâts de givre et d’ombre')]:
         add(i,dict(onUse=make_use(i,stats=st,elemental=i==280071)),tip)
-    # WoWSims items_trinkets.go: 12766 creates the area, 1300240 rolls spell hit per pulse.
-    # The final boundary is excluded. A rogue's base spell crit is zero for this effect.
+    # WoWSims items_trinkets.go: 12766 creates the area, 1300240 has no defense type: each pulse lands and crits at the
+    # class's base chance alone, zero for a Rogue. The final boundary is excluded.
     cloud=make_use(10455)
     aura=spells[1300240]
     tick=next(line for line in aura.splitlines() if 'A_PERIODIC_DAMAGE,' in line)
@@ -92,6 +92,8 @@ def build(items,spells,field,lua):
         # A spell cast again at each pulse rolls its hit and its critical each time; a damage over time lands once.
         use=make_use(i,custom='periodic',period=per,ticks=n,damage=base)
         use['pulses']='A_PERIODIC_TRIGGER_SPELL,' in spells[use['spell']]
+        # Without a defense type it always lands, and crits at the class's base chance alone (shared_utils.go, procDamageSpell).
+        if use['pulses'] and not field(spells[int(field(spells[use['spell']],'TriggerID'))].splitlines()[0],'DefenseType'):use['plain']=True
         # They burn what stands within ten yards of who wears them: nothing for who shoots from afar.
         if i in (744,14134):use['near']=True
         add(i,dict(onUse=use),f'{n} × {base} dégâts de feu'+(' · tout près de toi, donc jamais de loin' if use.get('near') else ''))
@@ -107,7 +109,7 @@ def build(items,spells,field,lua):
     add(867,{},'15 % par coup · 112 dégâts sacrés, triplés contre les morts-vivants · 20 s')
     # A poison is a proc: an aura hears it only when it can proc from procs, Wrath of Cenarius alone (Extras.lua).
     add(22268,{},'8 % par sort hostile, pas par poison · +35 puissance des sorts, doublée contre les draconiens')
-    add(21190,{},'5 % par poison lancé · +132 puissance des sorts pendant 10 s')
+    add(21190,{},'5 % par poison qui touche · +132 puissance des sorts pendant 10 s')
     for i,ppm,damage,spread,both,icd in [(260205,2.95,75,6,True,0),(269741,1.6,105,21,True,0),(278304,2.8,154,31,False,.1),(17780,1.8,112,0,False,.1),(5028,2,56,0,False,0)]:
         rule=dict(hears='both' if both else 'spell',kind='damage',ppm=ppm,icd=icd,magic=True,canCrit=True,min=damage-spread,max=damage+spread,spell=byid[i]['itemEffects'][0]['buffId'])
         # items_trinkets.go, furbolgs: the brooch only stings them, family 15.
@@ -125,7 +127,8 @@ def build(items,spells,field,lua):
         add(i,dict(procs=[rule]),tip)
     hit(273840,1292675,ranged,'2 Ombre par impact · ×4 contre les Murlocs',
         family=14,multiplier=points(1292674,'E_APPLY_AURA'))
-    hit(10760,1293782,melee,'4 Nature par impact contre les porcins',onlyFamily=7)
+    # They hear every landing, those that deal nothing included (items_armor.go, ZeroDamageLandings).
+    hit(10760,1293782,melee,'4 Nature par impact contre les porcins',onlyFamily=7,lands=True)
     hit(274159,1293333,melee,'2 Nature par frappe sur la cible · retour sur soi exclu')
     hit(7682,1293429,'weapon','Feu par frappe · +1 par cumul, 10 cumuls pendant 10 s',
         aura=True,torture=True,canCrit=False,stacks=field(spells[1293451],'MaxStack'),dur=field(spells[1293451],'DurationMs')/1000)
@@ -159,14 +162,51 @@ def build(items,spells,field,lua):
         277910:'Effet de la graine non documenté par la référence',
         12344:'Protection chromatique · déclenchement de quête non évalué',
         277844:'Double invoqué · dégâts non documentés',
+        286014:'Invocation de Ravenlock · dégâts non documentés',
     }
     # Keep ranged and mana rules for Hunter and Paladin without adding them to Rogue DPS.
     info['manaOnly']={}
+    # What a spell rolls on, by its defense type: 1 the spells' table, 2 the special attacks', 3 the shots' (shared_utils.go, damageOutcome).
+    def table(sid):
+        kind=int(field(spells[sid].splitlines()[0],'DefenseType'))
+        return dict(magic=True) if kind==1 else dict(magic=False,ranged=True) if kind==3 else dict(magic=False)
     for i,sid in [(2824,29502),(285277,1318068),(285278,1318121)]:
         base=points(sid)
         half=base*field(spells[sid],'Variance')/2
-        hit(i,sid,'rangedAuto','Tir automatique uniquement',min=base-half,max=base+half)
+        hit(i,sid,'rangedAuto','Tir automatique uniquement',min=base-half,max=base+half,**table(sid),**(dict(aside=True) if i==2824 else {}))
         info['manaOnly'][i]=True
+    # The effect of a bow, of a crossbow or of a gun: only a Hunter shoots in his fights. It starts with each shot that lands
+    # and with Serpent Sting, never with another effect (counted in the logs of the reference). The one of 13040 is an aura:
+    # it only hears what deals damage. `aside`: written by hand in the reference, no talent for shots strengthens it.
+    for i,row in sorted(byid.items()):
+        if row.get('rangedWeaponType') not in (1,2,3) or i in info['tips'] or i==278219:continue
+        for e in row.get('itemEffects',[]):
+            ppm=e.get('proc',{}).get('ppm')
+            if not ppm:continue
+            sid={13040:29640}.get(i,e['buffId']);data=spells[sid];head=data.splitlines()[0]
+            rule=dict(spell=sid,label=row['name'],kind='damage',hears=dict(bowWhite=True,bowSpecial=True) if i==13040 else 'weapon',ppm=ppm,
+                school=school[field(data,'School')],canCrit=True,**table(sid))
+            tip=[]
+            for line in data.splitlines():
+                base=field(line,'BasePoints')
+                if 'E_SCHOOL_DAMAGE,' in line:
+                    half=base*field(line,'Variance')/2
+                    rule.update(min=round(base-half,3),max=round(base+half,3));tip.append(f'{base:g} dégâts')
+                    # Up to three strikes, that come back to an enemy already struck: one alone takes a single one (EV-0314).
+                    if field(line,'ChainTargets')>1:rule['strikes']=int(field(line,'ChainTargets'))
+                if 'A_PERIODIC_DAMAGE,' in line:
+                    period,lasts=field(line,'PeriodMs')/1000,field(data,'DurationMs')/1000
+                    rule['dot']=dict(tick=base,period=period,dur=lasts);tip.append(f'{base:g} dégâts toutes les {period:g} s pendant {lasts:g} s')
+                    # Its ticks are critical only when the row says so (attributes.go, PeriodicCanCrit).
+                    if not int((re.search(r'\b8: (0x[0-9a-f]+)',head) or [0,'0x0'])[1],16)&0x200:rule['steady']=True
+            if not tip:continue
+            if i==13040:rule['aside']=True
+            if i==278957:rule['mixed']=True
+            family=re.search(r'VersusFamilies: \[\]int32\{(\d+)\}',head)
+            if family:
+                rule.update(family=int(family[1]),multiplier=field(next(l for l in data.splitlines() if ' Index: 1,' in l),'BasePoints'))
+            add(i,dict(procs=[rule]),' + '.join(tip)+f' · {ppm:g} déclenchements/min')
+            info['manaOnly'][i]=True
     add(17943,dict(procs=[dict(kind='mana',hears='weapon',ppm=byid[17943]['itemEffects'][0]['proc']['ppm'],
         amount=points(21951,'E_ENERGIZE'),spell=21951)]),'32 mana par effet · ×3 sur élémentaire de terre')
     add(13503,dict(manaPotion=field(spells[17619],'BasePoints')/100),'Potions de mana améliorées de 20 %')
@@ -189,12 +229,10 @@ def build(items,spells,field,lua):
     # drain that never misses (items_weapons.go).
     fix(17766,wears=dict(amount=100,dur=30))
     fix(9372,dot=dict(tick=159,period=5,dur=5,keeps=True))
-    fix(14541,alwaysHits=True)
+    fix(14541,alwaysHits=True,plain=True)
     fix(12590,now=True,dur=field(spells[16551],'DurationMs')/1000+.01)
     fix(274603,hears='weapon',aura=True)
     for i in (17111,19289):fix(i,dots=True)
-    # Seal of Righteousness and Judgement of Righteousness wake these two as well, counted on whole fights of the Paladin.
-    for i in (13982,274159):fix(i,seal=True)
     # Every blow of Iceblade Hacker chills, beside its bolt.
     chill=points(1298414)
     out.append('table.insert(DeltaSimItems.items[13952].procs,'+lua(dict(spell=1298414,label='Iceblade Hacker',hears='weapon',chance=1,

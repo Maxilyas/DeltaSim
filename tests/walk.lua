@@ -530,12 +530,15 @@ function walk(token,level,mode,parts)
   -- Small series: the walk looks at words, the other tests at numbers.
   S.bench.first,S.bench.firm,S.bench.last,S.bench.limit=2,3,4,8
   S.goals.firm,S.goals.tries=12,{weapon=1,other=1,offhand=1,ring=1,armor=1}
-  if not S.engine then d.talentString=level==60 and DeltaSimPresets[1].code or nil end
+  -- The talents of the role that is asked, when the class has them.
+  local learned=DeltaSimPresets[1].code
+  for _,b in ipairs(DeltaSimPresets) do if b.role==mode then learned=b.code;break end end
+  if not S.engine then d.talentString=level==60 and learned or nil end
   if token=="ROGUE" then d.talentString=level==60 and DeltaSimPresets[3].code or level>=27 and "0053-32" or nil end
   mockEvent("PLAYER_ENTERING_WORLD");settle();said("login")
   if level==60 and S.sheet.needsTalents and token~="ROGUE" then S.replace(DeltaSimProfiles.preset(1,true,S.sheet.race)) end
   if mode=="EP" and not S.ep then S.toggleMode(true) end
-  -- A role that the engine of the class leaves out: "holy", "tank".
+  -- A role that the engine of the class leaves out ("holy", "tank"), or the only one that has it ("balance").
   if S.roles.list and S.roles.find(mode) then S.roles.choose(mode);settle() end
   local on={};for _,p in ipairs(parts) do on[p]=true end
   SlashCmdList.DELTASIM("");main("first");settle();said("opening")

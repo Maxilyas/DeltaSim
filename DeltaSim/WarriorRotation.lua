@@ -1,4 +1,4 @@
--- Generated from wowsims/forever a7ab36f97602f194a3e91378d6ad7e82f8ed7527 (MIT), tools/warrior_rotation.py
+-- Generated from wowsims/forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT), tools/warrior_rotation.py
 -- lists[style](c) gives four functions: the list when the global cooldown is over or ends within 0.4 s, what is left
 -- of it while it runs, and the major cooldowns alone. Each returns a technique, or a stance and the technique that
 -- needs it, or nothing. 0 stands for worn pieces, racials and explosives, -1 for the potion. The fourth one says
@@ -204,7 +204,7 @@ function lists.arms(c)
   if battle and (opUntil > t) and (form == 1) and (opAt <= soon) and (rage >= cost[11585]) then return 11585 end
   if v4 and ((foes >= 4) or ((rage >= 25) and (rage <= 40))) and (gcd <= soon) and not berserk and (form ~= 3) and (stanceAt <= soon) then return 2458 end
   if v3 and (form == 3) and (wwAt <= soon) and (rage >= cost[1680]) then return 1680 end
-  if k11 and not execute and (slamAt <= soon) and (rage >= cost[11605]) then return 11605 end
+  if k11 and (slamAt <= soon) and (rage >= cost[11605]) then return 11605 end
   if k12 and (msAt <= soon) and (rage >= cost[21553]) then return 21553 end
   if execute and (form ~= 2) and (rage >= cost[20662]) then return 20662 end
   if v2 and (rendUntil-t <= 1.5) and (rage >= 10) and (form ~= 1) and (stanceAt <= soon) then return 2457,11574 end
@@ -213,7 +213,7 @@ function lists.arms(c)
   if k14 and battle and (form == 1) and (spearAt <= soon) then return 1310222 end
   if not battle and not v4 and (form ~= 1) and (stanceAt <= soon) then return 2457 end
   if k15 and not execute and not casting and (foes < 2) and (form ~= 2) and (rage >= cost[7373]) then return 7373 end
-  if (foes > 1) and (rage >= 40) and press and (rage >= cost[20569]) then return 20569 end
+  if (foes > 1) and (rage >= 30) and press and (rage >= cost[20569]) then return 20569 end
   if not execute and (rage >= 80) and press and (rage >= cost[11567]) then return 11567 end
   if v4 and (foes >= 2) and not berserk and (gcd <= soon) and (form ~= 3) and (stanceAt <= soon) then return 2458 end
   if k5 and (foes > 1) and (rage <= 15) and (gcd <= t) and (potAt <= soon) then return -1 end
@@ -226,7 +226,7 @@ function lists.arms(c)
   local v4 = (v3 and (wwAt <= soon)) -- Whirlwind Weave: Ready
   if v4 and ((foes >= 4) or ((rage >= 25) and (rage <= 40))) and (gcd <= soon) and not berserk and (form ~= 3) and (stanceAt <= soon) then return 2458 end
   if not battle and not v4 and (form ~= 1) and (stanceAt <= soon) then return 2457 end
-  if (foes > 1) and (rage >= 40) and press and (rage >= cost[20569]) then return 20569 end
+  if (foes > 1) and (rage >= 30) and press and (rage >= cost[20569]) then return 20569 end
   if not execute and (rage >= 80) and press and (rage >= cost[11567]) then return 11567 end
   if v4 and (foes >= 2) and not berserk and (gcd <= soon) and (form ~= 3) and (stanceAt <= soon) then return 2458 end
  end
@@ -242,7 +242,7 @@ function lists.arms(c)
   if (rage < 90) and (gcd <= t) and (bloodAt <= soon) then return 2687 end
  end
  local function may(rage,press,form,battle,foes,execute)
-  return (((foes >= 4) or ((rage >= 25) and (rage <= 40))) and (form ~= 3)) or (not battle and (form ~= 1)) or ((foes > 1) and (rage >= 40) and press and (rage >= cost[20569])) or (not execute and (rage >= 80) and press and (rage >= cost[11567])) or ((foes >= 2) and (form ~= 3))
+  return (((foes >= 4) or ((rage >= 25) and (rage <= 40))) and (form ~= 3)) or (not battle and (form ~= 1)) or ((foes > 1) and (rage >= 30) and press and (rage >= cost[20569])) or (not execute and (rage >= 80) and press and (rage >= cost[11567])) or ((foes >= 2) and (form ~= 3))
  end
  return free,locked,majors,may
 end

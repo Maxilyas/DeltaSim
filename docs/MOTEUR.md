@@ -40,13 +40,23 @@ Les moyennes n’ont pas bougé. Sur 54 profils et 300 combats de chaque côté,
 
 Le combat d’un profil est préparé une fois, puis rejoué. Son état tient dans des variables locales au lieu de tables. La rotation est générée par `tools/rotation.py`, sans les branches que le profil n’utilise pas.
 
-Temps médian d’un combat, en millisecondes, sur les profils de chaque classe (Lua 5.1, meilleure mesure sur quatre, machine partagée) :
+### Ce que coûte un combat
 
-| | 15 s | 45 s | 180 s | 180 s, 4 cibles | Gain le plus faible | Mémoire par combat |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Voleur | 0,48 → 0,22 (×2,2) | 1,67 → 0,63 (×2,7) | 4,80 → 2,41 (×2,0) | 4,92 → 2,32 (×2,1) | ×1,5 | 12 à 25 Ko → 0 |
-| Chasseur | 0,35 → 0,18 (×1,9) | 1,05 → 0,49 (×2,1) | 3,63 → 1,42 (×2,6) | 3,67 → 1,57 (×2,3) | ×1,7 | 13 à 77 Ko → 0 |
-| Paladin | 0,18 → 0,09 (×2,0) | 0,65 → 0,27 (×2,4) | 2,48 → 1,00 (×2,5) | 2,97 → 1,08 (×2,8) | ×1,8 | 11 à 190 Ko → 0 |
+En millisecondes, selon la façon de jouer : Lua 5.1, une machine au repos, la meilleure de plusieurs mesures le même jour (`tests/engine.py`).
+
+| | 15 s | 45 s | 180 s | 180 s, 4 cibles | Mémoire perdue |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Voleur | 0,21 à 0,23 | 0,61 à 0,70 | 2,00 à 2,60 | 1,99 à 3,42 | moins de 0,2 Ko |
+| Chasseur | 0,18 à 0,21 | 0,44 à 0,87 | 1,29 à 1,83 | 1,15 à 1,92 | rien |
+| Paladin Vindicte | 0,09 à 0,10 | 0,30 à 0,37 | 1,07 à 1,29 | 1,13 à 1,42 | rien |
+| Guerrier Armes, Fureur | 0,15 à 0,23 | 0,41 à 0,65 | 1,51 à 2,40 | 2,17 à 3,13 | moins de 0,2 Ko |
+| Mage | 0,10 à 0,18 | 0,27 à 0,58 | 0,75 à 2,04 | 1,38 à 1,98 | moins de 1 Ko |
+| Démoniste | 0,14 à 0,20 | 0,36 à 0,51 | 1,34 à 1,79 | 2,15 à 2,76 | rien |
+| Prêtre Ombre | 0,10 | 0,24 | 0,86 | 0,86 | rien |
+| Chaman Élémentaire | 0,14 | 0,35 à 0,36 | 1,22 à 1,23 | 1,52 à 1,56 | rien |
+| Druide Équilibre | 0,11 | 0,32 | 1,14 | 1,55 | moins de 1 Ko |
+
+Ces nombres servent à comparer les classes entre elles : le client du jeu a sa propre vitesse, et l’addon travaille quelques millisecondes par image. Avant la version 0.24, le Voleur demandait deux fois plus de temps et laissait 12 à 25 Ko derrière chaque combat.
 
 La réécriture n’a changé aucun résultat : 500 profils tirés au sort par classe donnaient les mêmes échantillons et les mêmes dégâts par technique, au dernier chiffre, que la version simple du moteur. Des règles ont été corrigées depuis.
 
@@ -70,6 +80,8 @@ Part de fausses annonces entre deux pièces égales, sur l’ensemble des lectur
 | Objectifs : 60, 200 | 1,7 % | 1,8 et 1,3 % | 1,6 % | 3,7 % |
 
 La limite visée de 5 % est tenue en moyenne, pas pour chaque pièce : quelques-unes la dépassent sur l’infobulle.
+
+**Une réserve plus grande pour les classes qui lancent des sorts** : deux combats et demi (`reserve`, `CasterProfiles.lua`). Leurs coups sont rares et lourds, et un sort qui ne rate plus déplace toute la suite du combat. Avec un combat et demi, quelques pièces étaient annoncées à tort jusqu’à 14 fois sur cent pour le Démoniste, 12 pour le Mage et le Prêtre, 9 pour le Druide. Avec deux et demi, aucune ne dépasse 8 fois sur cent, et la moyenne va de 2 à 3.
 
 Marge moyenne (quadratique) selon le nombre de combats, en DPS :
 
@@ -129,19 +141,19 @@ L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces hu
 
 Deux bijoux d’une même famille ne s’activent pas ensemble : le premier bloque l’autre pendant 10 à 30 secondes. WoWSims active d’abord celui de l’emplacement 1. Un joueur active d’abord le plus utile, et l’emplacement n’a alors aucune importance. DeltaSim s’écarte ici volontairement de sa référence.
 
-`tools/use_order.py` mesure ce que perd chaque bijou quand son premier usage attend 20 secondes, avec les mêmes combats des deux côtés, sur les profils pré-raid de la classe. Le plus pénalisé passe en premier. Certains gagnent au contraire à attendre, surtout chez le Paladin : ils passent en dernier. Une valeur n’est retenue que si elle dépasse deux fois sa marge et si aucun profil ne la contredit. Les valeurs sont dans `DeltaSim/UseOrder.lua`, de 0,3 à 5,2 DPS, et les mesures dans [`tests/use_order.json`](../tests/use_order.json).
+`tools/use_order.py` mesure ce que perd chaque bijou quand son premier usage attend 20 secondes, avec les mêmes combats des deux côtés, sur les profils pré-raid de la classe. Le plus pénalisé passe en premier. Certains gagnent au contraire à attendre, surtout chez le Paladin : ils passent en dernier. Une valeur n’est retenue que si elle dépasse deux fois sa marge et si aucun profil ne la contredit. Les valeurs sont dans `DeltaSim/UseOrder.lua`, de 0,3 à 5,8 DPS, et les mesures dans [`tests/use_order.json`](../tests/use_order.json).
 
-Un seul bijou à activer, ou deux recharges séparées : rien ne change. C’est le cas des profils comparés à WoWSims, sauf ceux du Mage : sa comparaison suit donc l’ordre des emplacements. `python tests/use_order.py` contrôle l’ordre.
+Un seul bijou à activer, ou deux recharges séparées : rien ne change. C’est le cas des profils comparés à WoWSims, sauf ceux des lanceurs de sorts : leur comparaison suit donc l’ordre des emplacements. `python tests/use_order.py` contrôle l’ordre.
 
 ## L’estimation
 
 Faire combattre chaque pièce coûte cher : 6 606 combats pour les Objectifs d’un Voleur en raid. L’équipement porté n’y comptait que pour 132 : le rejouer moins souvent n’aurait rien changé. `Estimate.lua` donne donc un nombre à chaque pièce avant ses combats, et les combats vont là où ce nombre ne suffit pas.
 
-**Un pas.** Le profil porté avec un seul changement : 100 points de puissance d’attaque, 1 ou 3 % de toucher, une arme plus lente à dégâts par seconde égaux, un effet de plus. Il joue contre le profil porté avec la même chance. Six combats de raid suffisent, vingt-quatre combats courts, et un tiers pour un effet, parce que le reste du combat ne bouge pas.
+**Un pas.** Le profil porté avec un seul changement : 100 points de puissance d’attaque, 1 ou 3 % de toucher, une arme plus lente à dégâts par seconde égaux, un effet de plus. Il joue contre le profil porté avec la même chance. Six combats de raid suffisent, vingt-quatre combats courts, et un tiers pour un effet, parce que le reste du combat ne bouge pas. Le toucher d’un lanceur de sorts en demande trois fois plus : un sort sur cent qui touche ou non ne se voit qu’une douzaine de fois en quarante-huit combats.
 
 **Une pièce** devient une somme de pas : la différence entre deux profils déjà construits. Les plafonds, les ensembles, les talents et les améliorations y sont donc comptés comme en combat. Un effet perdu avec la pièce portée est mesuré une fois pour toutes ses remplaçantes. Passer d’une à deux mains est un pas aussi.
 
-**Ce qui ne s’additionne pas** n’a pas d’estimation : d’autres talents, d’autres habitudes, une amélioration d’arme qui frappe. Ces profils combattent. Un nombre du profil que le fichier ne connaît pas n’est pas ignoré : il est mesuré tel quel.
+**Ce qui ne s’additionne pas** n’a pas d’estimation : d’autres talents, d’autres habitudes, une amélioration d’arme qui frappe. Ces profils combattent. Un nombre du profil que le fichier ne connaît pas n’est pas ignoré : il est mesuré tel quel. La pénétration des sorts aussi, quand elle passe la ligne sous laquelle elle ne rend rien (1 % des résistances, 5 points).
 
 **L’erreur.** L’estimation porte deux erreurs types de ses pas, une réserve de 0,5 DPS et de 6 % de la somme, et une part du DPS quand le rythme de l’arme change : 1,2 % pour le Voleur, 2 % pour le Guerrier, 2,5 % pour le Chasseur et le Paladin, le double pour un changement de prise. Elle s’écrit en gris, avec « ≈ ». Elle classe et elle annonce. Elle n’est jamais un verdict.
 
@@ -153,6 +165,9 @@ Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 s
 | Chasseur | 0,12 % du DPS | 2,5 % | 40 sur 40 |
 | Paladin | 0,63 % du DPS | 3,5 % | 39 sur 40 |
 | Mage | 0,05 % du DPS | 2,5 % | 40 sur 40 |
+| Prêtre Ombre | 0,12 % du DPS | 2,3 % | 40 sur 40 |
+| Chaman | 0,14 % du DPS | 4,1 % | 40 sur 40 |
+| Druide Équilibre | 0,08 % du DPS | 4,9 % | 40 sur 40 |
 | Guerrier | 0,18 % du DPS | 3,1 % | 40 sur 40 |
 
 Chez le Paladin, presque tout l’écart vient de trois armes à une main contre son arme à deux mains : l’estimation dit 248 à 326 DPS de moins, les combats 195 à 226. Elle se trompe sur la taille d’une perte, pas sur la réponse.
@@ -196,38 +211,19 @@ Un total que personne n’a demandé par un clic laisse passer les autres dès s
 
 ## Écart avec WoWSims
 
-Écart moyen absolu, 1 000 combats par cas. Les fichiers de `tests/` et `DeltaSim/Proof.lua` contiennent les valeurs « après ».
+L’écart de chaque classe est dans [VALIDATION.md](../VALIDATION.md#en-bref), cas par cas, et le petit « ? » de la fenêtre le dit au joueur (`DeltaSim/Proof.lua`). Les règles, les plus grands écarts et leurs causes sont dans la page de chaque classe.
 
-| | Cas | Avant | Après |
-| --- | ---: | ---: | ---: |
-| Voleur | 28 | 0,24 % | 0,24 % |
-| Chasseur | 35 | 0,32 % | 0,33 % |
-| Paladin | 13 | 0,38 % | 0,47 % |
-| Chasseur, préparations variées | 35 | 0,28 % | 0,31 % |
-| Paladin, préparations variées | 13 | 0,34 % | 0,36 % |
-| Voleur, plusieurs cibles | 14 | 0,18 % | 0,17 % |
-| Chasseur, plusieurs cibles | 25 | 0,76 % | 0,82 % |
-| Paladin, plusieurs cibles | 10 | 0,25 % | 0,30 % |
-
-Les règles de ces trois classes et leurs plus grands écarts ont [leur page](VOLEUR-CHASSEUR-PALADIN.md). Le Guerrier est venu ensuite, avec le même moteur de tirages : [ses règles et ses écarts](GUERRIER.md).
-
-Le Paladin paraît moins bon. C’est le tirage : trois autres graines donnent 0,40, 0,36 et 0,32 %, et le bruit seul produit environ 0,37 % sur ces 13 cas. La valeur enregistrée reste celle de la graine prévue, sans la choisir. Elle reste sous l’objectif de travail de 0,50 %, de peu.
-
-Le Mage est arrivé après ces mesures : 0,20 % en moyenne sur 72 cas à une cible, 0,20 % sur 30 cas à plusieurs cibles. Son moteur et ceux des classes qui se battent avec des sorts sont décrits dans [MAGE.md](MAGE.md).
-
-Le Chasseur contre plusieurs cibles garde un vrai écart de modèle, de 0,65 à 0,80 % quelle que soit la graine. Il existait avant et n’a pas été traité ici.
-
-Les tenues du guide et les ensembles du Voleur (`tests/planner_reference.py`, `tests/set_reference.py`) sont environ 0,3 % sous WoWSims. L’ancien moteur aussi : sur huit graines, −0,30 % avant et −0,36 % ± 0,05 après pour les tenues, −0,28 et −0,27 % pour les ensembles. Ces deux scripts jouent tous leurs cas avec une seule graine, si bien que leur écart enregistré (0,51 et 0,47 %, contre 0,32 et 0,30 % avant) dépend beaucoup d’elle.
-
-Deux profils joués avec une même graine partagent leur chance. Une seule graine pour tous les cas ferait monter ou descendre tous les écarts ensemble : chaque cas a donc la sienne, tirée de son nom (`luck` dans `tests/check.py`).
+- **Une graine par cas.** Deux profils joués avec une même graine partagent leur chance. Une seule graine pour tous les cas ferait monter ou descendre tous les écarts ensemble : chaque cas a donc la sienne, tirée de son nom (`luck`, dans `tests/check.py`).
+- **Le hasard pèse encore dans ces nombres.** Avec 1 000 combats de chaque côté, il explique à lui seul 0,1 à 0,4 % d’écart selon la classe. Pour savoir si un écart est vrai, rejouer le cas avec dix fois plus de combats des deux côtés et trois graines.
+- **Un écart se cherche technique par technique** : d’abord le nombre de lancers, puis l’instant de chacun, puis les dégâts d’un lancer. Une règle juste peut en cacher une fausse : trois erreurs du Chasseur se compensaient ([ses règles](VOLEUR-CHASSEUR-PALADIN.md#règles-à-ne-pas-reperdre)).
 
 ## Vérifier
 
 ~~~sh
-python tests/engine.py --class ROGUE     # puis HUNTER, PALADIN, MAGE
+python tests/engine.py --class ROGUE     # puis les huit autres
 python tests/engine.py --class ROGUE --margins
 python tests/engine.py --class ROGUE --since HEAD~1   # les combats changés, et l’effet que porte chacun
-python tests/estimate.py                 # les estimations, pour les cinq classes
+python tests/estimate.py                 # les estimations, pour les neuf classes
 ~~~
 
 Sont contrôlés : la qualité des suites et leur indépendance deux à deux, les suites partagées par accident, l’identité au bit près, la reprise d’une série, les fausses annonces, la vitesse et la mémoire. `--save` refait les empreintes de `tests/engine_prints.json` : à n’utiliser que pour un changement voulu du modèle, une fois lu ce que `--since` a trouvé.

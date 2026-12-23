@@ -6,8 +6,12 @@ local presets=class.builds or DeltaSimPresets
 -- The Paladin's prints are older than his roles: they start from the builds that his engine plays, the first ones.
 local known=#presets
 if class.key=="PALADIN" then while not presets[known].style do known=known-1 end end
+-- A class that casts with some of its roles only: their builds are the first ones too.
+if DeltaSimCasters and class.fights then while not class.fights[presets[known].role] do known=known-1 end end
 local rogue=class.key=="ROGUE"
 local X=DeltaSimCasters -- a class that casts keeps the effects of its pieces in a table of its own
+-- The builds of the roles that its engine does not play come last.
+if X and class.fights then while not class.fights[presets[known].role] do known=known-1 end end
 engineCases={}
 local C=engineCases
 local function moving(id,i) if X then return X.procs[id]~=nil or X.uses[id]~=nil end return not not i.effects end
@@ -104,7 +108,7 @@ table.sort(consumes)
 local buffs={}
 for name in pairs(db.buffs) do buffs[#buffs+1]=name end
 table.sort(buffs)
-local races=class.key=="WARRIOR" and M.races or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
+local races=class.key=="WARRIOR" and M.races or class.key=="DRUID" and {"NightElf","Tauren","HighOrderSkyborne","WindshaperSkyborne"} or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
 local families={}
 for name in pairs(class.families or {}) do families[#families+1]=name end
 table.sort(families)
@@ -168,6 +172,31 @@ function C.random(k)
  elseif class.key=="MAGE" then
   if maybe(.25) then o.style=pick(class.combat.lists(b.talents)) end
   for _,name in ipairs({"noScorch","noFireBlast","noBlast","noMind","noCone","noLance","noBarrier","noBlizzard","noEvocation","noGems","bookFire","bookFrost","bookMissiles"}) do if maybe(.1) then o[name]=true end end
+ elseif class.key=="PRIEST" then
+  for _,name in ipairs({"noDeath","noPlague","noFocus","embrace"}) do if maybe(.2) then o[name]=true end end
+  if maybe(.3) then o.flay=2 end
+  -- Talents of all kinds, as for the Warrior: a build with some points taken away, others added without a look at the tree.
+  b.loose=true
+  for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
+ elseif class.key=="SHAMAN" then
+  for _,name in ipairs({"noFlame","noChain","noMastery","noLowRank","noFireTotem","noNova","noSpring","noTide","noWater","noGroupTotems","bookFlame"}) do if maybe(.1) then o[name]=true end end
+ elseif class.key=="DRUID" then
+  for _,name in ipairs({"noMoonfire","noSwarm","noStarfire","noHurricane","bookStarfire"}) do if maybe(.1) then o[name]=true end end
+  if maybe(.3) then o.innervate=pick({"gift","never"}) end
+  -- Out of his form, without Eclipse, with a talent of another tree: some points moved without a look at the tree.
+  b.loose=true
+  for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
+ elseif class.key=="WARLOCK" then
+  if maybe(.25) then o.style=pick(class.combat.lists(b.talents)) end
+  if maybe(.25) then o.demon=pick({"Imp","Voidwalker","Succubus","Felhunter"}) end
+  if maybe(.25) then o.gift=pick({"Imp","Voidwalker","Succubus","none"}) end
+  for _,name in ipairs({"noCurse","noDoom","noAmplify","noCorruption","noSiphon","noImmolate","noBrand","noSoul","noConflagrate","noShadowburn","bookBolt","bookCorruption","bookImmolate"}) do if maybe(.1) then o[name]=true end end
+  -- One stone on his weapon beside the oil, and sometimes a build with holes in it.
+  if maybe(.4) then b.consumes[13603],b.consumes[13701]=nil,nil;b.consumes[pick({13603,13701})]=true end
+  if maybe(.3) then
+   b.loose=true
+   for _=1,range(1,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
+  end
  elseif class.key=="WARRIOR" then
   for _,name in ipairs({"overpower","rend","hamstring","dance"}) do if maybe(.12) then o[name]=false end end
   for _,name in ipairs({"recklessness","shoutRank7","heroicRank9"}) do if maybe(.25) then o[name]=true end end

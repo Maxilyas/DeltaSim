@@ -5,7 +5,7 @@ local F,T,B,W,D=S.native,S.text,S.bench,S.workshop,S.describe
 local R={part="group",kind="all",query="",first=1,needs="fights"}
 W.rooms.prep=R
 local parts={"group","drink","enemy"}
-local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,7,12,13}}
+local kinds={{"all"},{"potion",1},{"elixir",2,11},{"food",3},{"other",0,4,5,6,7,12,13}}
 local debuffs={{"sunder",7386},{"exposeArmor",8647},{"curseOfRecklessness",704},{"faerieFire",770},{"curseOfElements",1311680},{"giftOfArthas",11374}}
 -- The curse has a new spell in this client. Its picture comes from there, this one stands for it before it answers.
 DeltaSimSpellIcons[1311680]=DeltaSimSpellIcons[1311680] or "warlock_curse_shadow"
@@ -36,7 +36,8 @@ local function drinkRows()
   local kind=i.kind or 0
   local text=not (S.mana and S.mana.drink and not S.mana.drink(id,i)) and D.consume(id,i) or nil
   local name=D.name(id) or i.name
-  if kind~=6 and (kind~=13 or S.mana and S.mana.scrolls) and not (S.mana and kind==12 and not S.mana.potions[id]) and (not allowed or allowed[kind]) and (text or wanted~="")
+  -- A stone that a Warlock makes joins the oil of his weapon: it has its place here, as the scroll of a Mage does.
+  if (kind~=6 or i.made and S.mana) and (kind~=13 or S.mana and S.mana.scrolls) and not (S.mana and kind==12 and not S.mana.potions[id]) and (not allowed or allowed[kind]) and (text or wanted~="")
      and (wanted=="" or name:lower():find(wanted,1,true) or i.name:lower():find(wanted,1,true) or tostring(id):find(wanted,1,true)) then
    rows[#rows+1]={key="c"..id,id=id,icon=i.icon,name=name,text=text or T("prep.nothing"),
     order=(M.food[id] and 1000 or 0)+(i.stats.ap or 0)+2*(i.stats.agi or 0)+(i.stats.str or 0)+(i.stats.sp or 0)+(i.damage or 0)/10+(S.mana and S.mana.potions[id] and 200 or 0),

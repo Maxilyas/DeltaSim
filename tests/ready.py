@@ -138,4 +138,4 @@ if __name__=="__main__":
     n=int(os.getenv("RS_SAMPLES","600"))
     if names:
         for name in names:prepared("PALADIN" if name in ("unsealed_wrath","holy_shock") else "HUNTER",n,name)
-    else:parallel.run("ready",[("prepared",(t,n)) for t in ("HUNTER","PALADIN")]+[("warrior",(n,)),("poisons",(n,))]+[("elixirs",(t,)) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE")]+[("shelf",(t,)) for t in ("HUNTER","PALADIN")])
+    else:parallel.run("ready",[("prepared",(t,n)) for t in ("HUNTER","PALADIN")]+[("warrior",(n,)),("poisons",(n,))]+[("elixirs",(t,)) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","SHAMAN","DRUID","WARLOCK")]+[("shelf",(t,)) for t in ("HUNTER","PALADIN")])

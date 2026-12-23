@@ -174,7 +174,7 @@ G.tries={weapon=4,other=5,offhand=2,ring=2,armor=1}
 local function allowance(fam,other)
  local class,n=S.class and S.class.key,G.tries
  if G.facts then return 8 end
- if fam==13 or fam==18 and class=="PALADIN" then return 99 end
+ if fam==13 or fam==18 and (class=="PALADIN" or class=="SHAMAN") then return 99 end
  return fam==16 and (other and n.other or n.weapon) or fam==17 and n.offhand or fam==11 and n.ring or fam==18 and class=="HUNTER" and n.weapon or n.armor
 end
 function G.owned()
@@ -505,7 +505,7 @@ function G.list(slot)
    if v and not seen[row.key] and (clear(v) or check(v) or open(v) and v.delta>0) then
     local src=row.where[p.key]
     local rare=(p.zone or p.key=="auction") and chance(src)
-    local top,kind=tops[v.later and 2 or 1],v.facts and (check(v) and "check" or v.facts.mate and "mate" or v.facts.swap and "swap" or rare) or "plain"
+    local top,kind=tops[v.later and 2 or 1],v.facts and (v.facts.errand and "learn" or check(v) and "check" or v.facts.mate and "mate" or v.facts.swap and "swap" or rare) or "plain"
     local one={row=row,value=v,place=p,src=src,luck=kind=="luck" or kind=="swap" and rare=="luck" or nil}
     if not top[kind] or weight(v)>weight(top[kind].value) then one,top[kind]=top[kind],one end
     if many and one and kind=="plain" then top.rest=top.rest or {};table.insert(top.rest,one) end
@@ -513,7 +513,7 @@ function G.list(slot)
   end
   for when=1,2 do
    local more
-   for _,kind in ipairs({"quest","plain","luck","swap","mate","check"}) do
+   for _,kind in ipairs({"quest","plain","luck","swap","mate","check","learn"}) do
     local one=tops[when][kind]
     if one and (not more or (one.value.gap or 0)>more) then more=one.value.gap or 0;seen[one.row.key]=true;list[#list+1]=one end
    end
@@ -1013,7 +1013,8 @@ local function prepare(work)
      -- showing, what they weigh, and what makes them doubtful.
      local function read(with)
       local r=F.row(free and slot==17 and bare or work.base,free and slot==17 and empty or before,row.item,slot,with)
-      if r.error then return end
+      -- A type to learn for a weapon that waits for a level too: two waits, nothing to do today.
+      if r.error or r.errand and G.low and reach>S.live.level then return end
       local up,down,more=W.balance(r.list)
       more=more+W.extra(row.item.id,slot,true)-W.extra(work.base.gear[slot],slot,true)-(slot==16 and i.hand==4 and W.extra(work.base.gear[17],17) or 0)
       -- What the second weapon does not say counts too. One that has to be found is a second trip: at equal worth, the
@@ -1021,7 +1022,8 @@ local function prepare(work)
       if with and arms then more=more+W.extra(with.id,17)-(with.place and .25*with.v or 0) end
       if free and slot==17 then r.list[#r.list+1]={key="oneHand",neutral=true}
       elseif free and slot==16 then up,down,more=own,0,0 end
-      local doubt=S.roles.now and S.roles.check(r) or nil
+      -- A weapon whose type has to be learned first stands on its page, to be looked at: never the advice.
+      local doubt=S.roles.now and S.roles.check(r) or r.errand or nil
       return up-down>=least and (doubt or r.hands or W.useful(r,slot)) and r or nil,up-down+more,doubt
      end
      local r,gap,doubt=read()

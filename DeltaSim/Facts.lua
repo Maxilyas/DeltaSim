@@ -202,7 +202,8 @@ function F.cell(fact)
  else text=S.count(number(fact.delta,true),S.texts[key] and T(key) or T("fact."..fact.key)) end
  local brief=fact.key=="weaponSpeed" and T("cell.speedBrief",number(fact.to)) or fact.key=="weaponType" and T("weapon."..tostring(fact.to)) or fact.key=="offHand" and T("brief.offHand")
    or fact.key=="unskilled" and fact.rank and T("brief.unskilled",fact.rank,fact.max) or fact.delta and S.texts["brief."..fact.key..hand] and S.count(number(fact.delta,true),T("brief."..fact.key..hand)) or nil
- return {text=text,tip=F.text(fact),brief=brief,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
+ local rank=fact.key=="unskilled" and fact.rank or nil
+ return {text=text,tip=F.text(fact),brief=brief,short=rank and T("short.unskilled",rank) or nil,start=rank and true or nil,small=fact.key=="weaponSpeed" and T("small.speed",number(fact.to),number(fact.from)) or nil,side=S.path and S.path.side(fact),
   tone=fact.key=="freeHand" and "gain" or (fact.neutral or not fact.delta) and "neutral" or fact.delta>0 and "gain" or "loss"}
 end
 -- Minimum level of the item: the pinned database first, then the client for an item that
@@ -297,6 +298,12 @@ end
 -- defense of the target costs 0.04 of hit and 0.04 of critical strike. Compared to the weapon in the
 -- hand, or to a full skill when there is none. Under one percent it is written but does not count.
 local COST=.04
+-- A Rogue between a dagger and another weapon: his techniques change with it. Toward the one that his talents live on
+-- (Path.lua), it is a trade-off, named by the second value. The other way, no number answers.
+local function blades(old,new,slot)
+ if S.class.key~="ROGUE" or slot~=16 or not old or (old.wt=="Dagger")==(new.wt=="Dagger") then return end
+ return T("fact.dagger"),S.path.dagger()==(new.wt=="Dagger") and (new.wt=="Dagger" and "dagger" or "blade") or nil
+end
 local function schooling(list,old,new,slot)
  local id=school(new)
  local own=line(id)
@@ -306,14 +313,17 @@ local function schooling(list,old,new,slot)
  -- A full skill for an empty hand is no news.
  if old or cost>=.05 then list[#list+1]={key="skill",slot=slot,neutral=true,name=own.name,rank=own.rank,max=own.max} end
  if cost>=.05 then list[#list+1]={key="unskilled",slot=slot,delta=-cost,neutral=cost<.95 or nil,rank=own.rank,max=own.max} end
- -- Both types are learned and their skills are compared: the type itself hides nothing more, except for a Rogue between a
- -- dagger and another weapon, whose techniques change with it. Toward the one that his talents live on (Path.lua), it is a
- -- trade-off: the second value says which. The other way, no number answers.
+ -- Both types are learned and their skills are compared: the type itself hides nothing more, but the techniques of a Rogue.
  if old and not worn then return end
- local swap=S.class.key=="ROGUE" and slot==16 and old and (old.wt=="Dagger")~=(new.wt=="Dagger")
- if swap and S.path.dagger()~=(new.wt=="Dagger") then return T("fact.dagger") end
+ local text,swap=blades(old,new,slot)
+ if text and not swap then return text end
  for _,fact in ipairs(list) do if fact.key=="weaponType" and fact.slot==slot then fact.blocks=nil end end
- if swap then return T("fact.dagger"),new.wt=="Dagger" and "dagger" or "blade" end
+ return text,swap
+end
+-- The same for a type that he never learned: a weapon master teaches it, and it starts from one.
+local function novice(old)
+ local worn,full=line(school(old)),5*S.live.level
+ return {key="unskilled",slot=nil,delta=-((worn and worn.skill or full)-1)*COST,rank=1,max=full}
 end
 -- The client's own answer for this character, asked about gear in its bags. A "yes" covers the
 -- armor or weapon type. A "no" can also mean a level or an item still loading: never use it alone.
@@ -358,7 +368,8 @@ function F.row(base,before,item,slot,mate)
   -- Nothing is lost today, but nothing can be put there any more: who holds one weapon alone is told.
   elseif slot==16 and item.info.hand==4 and (db.items[base.gear[16]] or {hand=4}).hand~=4 and not base.gear[17] then row.list[#row.list+1]={key="bothHands",neutral=true} end
   if mate then row.list[#row.list+1]={key="mate",id=mate.id,neutral=true} end
-  if weapons[slot] and (not role and not idle[slot] or role and S.roles.blow(role,slot) and not role.caster and not role.forms) then row.techniques,row.swap=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
+  local strikes=weapons[slot] and (not role and not idle[slot] or role and S.roles.blow(role,slot) and not role.caster and not role.forms)
+  if strikes then row.techniques,row.swap=schooling(row.list,db.items[base.gear[slot]],item.info,slot) end
   row.direction,row.open=F.direction(row.list)
   -- Better numbers, and two techniques less or more: never a plain gain.
   if row.swap and row.direction=="gain" then row.direction,row.open=nil,"mixed" end
@@ -380,6 +391,8 @@ function F.row(base,before,item,slot,mate)
   if role then S.roles.settle(row,base.gear,trial.gear) end
   if weapons[slot] then
    row.told=effects(row.old,item.id)
+   local kind,talent,share=S.path.craft(item.id,row.old,slot)
+   if kind then row.craft=T("craft."..kind,S.names.spell(talent) or "Hack and Slash",share) end
    -- Told beside the numbers, and weighed with them (Path.lua): two weapons of the same damage are not worth the same when
    -- one of them adds seven points a second.
    local more=(F.effect(item.id) or 0)-(F.effect(row.old) or 0)
@@ -389,11 +402,20 @@ function F.row(base,before,item,slot,mate)
    -- Neither the claws of a Druid nor spells use the skill of a weapon: to them it is an errand to a weapon master, from
    -- level 20 for a polearm. The weapon that a class quest gives is worth the errand to everybody. once keeps what the
    -- numbers say, for the pieces worth going for (Roles.lua).
-   if (role and (role.caster or role.forms) or S.path.given(item.id)) and (item.info.wt~="Polearm" or S.live.level>=20) then
+   -- To who strikes with it, it is the trip and an hour of practice: worth them when it brings much more than his own.
+   local free=role and (role.caster or role.forms) or S.path.given(item.id)
+   local text,swap=blades(db.items[row.old],item.info,slot)
+   row.id=item.id
+   row.errand=not free and strikes and not (text and not swap) and S.path.errand(row,slot,base.suffix[slot]) or nil
+   if (free or row.errand) and (item.info.wt~="Polearm" or S.live.level>=20) then
     -- Its numbers, once the type is learned: the skill is all that kept them from answering.
     local rest={};for _,fact in ipairs(row.list) do if fact.key~="weaponType" then rest[#rest+1]=fact end end
     row.once=row.open=="type" and {F.direction(rest)} or {row.direction,row.open}
-   end
+    if row.errand then
+     local low=novice(db.items[row.old]);low.slot=slot;row.list[#row.list+1]=low
+     row.techniques,row.swap=text,swap
+    end
+   else row.errand=nil end
    row.untrained,row.direction,row.open=T("reason.untrained."..school(item.info)),nil,"untrained"
   end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)

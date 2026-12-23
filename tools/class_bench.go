@@ -30,7 +30,8 @@ type sample struct {
 	Targets                      int
 }
 
-func collect(x *proto.UnitMetrics, prefix string, r *sample) {
+// Adds up what each action deals to the first foes units, which are the targets: a shield breaker also hurts its wearer.
+func collect(x *proto.UnitMetrics, prefix string, foes int, r *sample) {
 	for _, a := range x.Actions {
 		for _, m := range a.Targets {
 			key := strconv.Itoa(int(a.Id.GetSpellId()))
@@ -38,7 +39,7 @@ func collect(x *proto.UnitMetrics, prefix string, r *sample) {
 				// protobuf deliberately varies the spacing of String() between builds.
 				key = strings.Join(strings.Fields(a.Id.String()), " ")
 			}
-			if m.Damage <= 0 {
+			if m.Damage <= 0 || int(m.UnitIndex) >= foes {
 				continue
 			}
 			v := r.Actions[prefix+key]
@@ -48,7 +49,7 @@ func collect(x *proto.UnitMetrics, prefix string, r *sample) {
 		}
 	}
 	for _, pet := range x.Pets {
-		collect(pet, pet.Name+"/", r)
+		collect(pet, pet.Name+"/", foes, r)
 	}
 }
 func main() {
@@ -101,6 +102,8 @@ func main() {
 	// RS_ONLY=unsealed_wrath keeps one build. RS_WEAR="14:12790;12:17111" replays its buffed pre-raid case with other
 	// pieces, one case for each semicolon: 14:12790 an item by slot of the reference, -14:803 the enchant of slot 14, +14:3824
 	// a stone or an oil. It needs RS_OUT.
+	// RS_TRACE=7 prints fight 7 of the first of these cases line by line instead: the lines that hold one of the words of the
+	// command line, all of them without a word.
 	only := os.Getenv("RS_ONLY")
 	wears := []string{""}
 	if w := os.Getenv("RS_WEAR"); w != "" {
@@ -244,6 +247,10 @@ func main() {
 				for len(enc.Targets) < count {
 					enc.Targets = append(enc.Targets, enc.Targets[0])
 				}
+				if seed, _ := strconv.ParseInt(os.Getenv("RS_TRACE"), 10, 64); seed > 0 {
+					show(raid, enc, seed)
+					return
+				}
 				stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: enc}).RaidStats.Parties[0].Players[0]
 				r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: int32(n), RandomSeed: 12345}})
 				if r.Error != nil {
@@ -251,7 +258,7 @@ func main() {
 				}
 				player := r.RaidMetrics.Parties[0].Players[0]
 				row := sample{b.name, p.TalentsString, gear, pet, strings.TrimSpace(string(hash)), p.Equipment, n, enc.Duration, test > 0, player.Dps.Avg, player.Dps.Stdev, stats.FinalStats.Stats, stats.FinalStats.PseudoStats, stats.Sets, map[string][2]float64{}, count}
-				collect(player, "", &row)
+				collect(player, "", len(enc.Targets), &row)
 				fmt.Printf("%s %d x%d %.1f\n", b.name, test, count, row.DPS)
 				output = append(output, row)
 			}
@@ -263,5 +270,22 @@ func main() {
 	}
 	if err = os.WriteFile(filename, raw, 0644); err != nil {
 		panic(err)
+	}
+}
+
+// One fight line by line.
+func show(raid *proto.Raid, enc *proto.Encounter, seed int64) {
+	r := core.RunRaidSim(&proto.RaidSimRequest{Raid: raid, Encounter: enc, SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: seed, Debug: true}})
+	if r.Error != nil {
+		panic(r.Error)
+	}
+	for _, line := range strings.Split(r.Logs, "\n") {
+		keep := len(os.Args) == 1
+		for _, w := range os.Args[1:] {
+			keep = keep || strings.Contains(line, w)
+		}
+		if keep {
+			fmt.Println(line)
+		}
 	}
 }

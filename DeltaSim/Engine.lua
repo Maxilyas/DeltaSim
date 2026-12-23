@@ -90,12 +90,12 @@ E.wounds = {
 	steady = { [16413] = true, [1306816] = true, [1309967] = true, [16603] = true, [1294645] = true },
 }
 -- Oils, by consumable (consumables_imbues_auto_gen.go): an enchant of the weapon for a while. Their damage grows with
--- each level above the one that first allows them, 17 and 12 at level 60, and with spell power.
+-- each level above the one that first allows them, 17 and 12 at level 60. Spell power adds nothing since 22 December 2026.
 local OILS = {
 	[3824] = { spell = 350026, label = "Shadow Oil", hears = "weapon", kind = "damage", school = "Shadow", magic = true, canCrit = true,
-		chance = .15, icd = 10, min = 63.3, max = 71.3, power = .56 },
+		chance = .15, icd = 10, min = 63.3, max = 71.3 },
 	[3829] = { spell = 350025, label = "Frost Oil", hears = "weapon", kind = "damage", school = "Frost", magic = true, canCrit = true,
-		chance = .10, min = 39.4, max = 43.4, power = .269 },
+		chance = .10, min = 39.4, max = 43.4 },
 }
 
 local D -- DeltaSimData, bound in E.Prepare
@@ -612,6 +612,8 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 	local samples = acc.samples or {}
 	local baseSeed = seed or 1
 	local more = c.vsMob and 1.05 or 1
+	-- c.dry: when the mana was first nearly gone, for the engines that pay with it.
+	local dried, dryAt = acc.dried or 0, acc.dryAt or 0
 	for i = (acc.n or 0)+1, n do
 		-- Fight i starts from the same streams in every run with this seed: resumable, independent of the
 		-- fights before it, and two profiles compared at one seed share the luck of all they have in common.
@@ -633,6 +635,7 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 		total = total + dps
 		sq = sq + dps * dps
 		totalDur = totalDur + d
+		if c.dry then dried, dryAt = dried + 1, dryAt + c.dry end
 		if onStep and chunk and i % chunk == 0 then onStep(i, n) end
 	end
 	-- Only what happened at least once. An abandoned series never touches the accumulator it resumed.
@@ -644,10 +647,13 @@ function E.Run(profile, n, seed, onStep, chunk, accumulator)
 		end
 	end
 	acc.total,acc.sq,acc.duration,acc.samples,acc.agg,acc.n=total,sq,totalDur,samples,agg,n
+	acc.dried,acc.dryAt=dried,dryAt
 	if accumulator then prepared[acc] = c end
 	local mean = total / n
 	local res = { dps = mean, stdev = math.sqrt(max(0, sq / n - mean * mean)), iterations = n, samples = samples, duration = totalDur / n,
 		abilities = {}, effects = c.effects }
+	-- Said when it happens in most fights, and well before the end: an empty bar as the enemy dies is mana well spent.
+	if dried * 2 >= n and dryAt / dried < .85 * totalDur / n then res.dry = dryAt / dried end
 	for name, a in pairs(agg) do
 		local r = {}
 		for k, v in pairs(a) do r[k] = v / n end

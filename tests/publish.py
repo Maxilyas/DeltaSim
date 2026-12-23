@@ -112,13 +112,15 @@ def the_page():
     # English comes first. Nothing that a version would date, no address of a person.
     assert 0<page.index('Need or pass?')<page.index('<h2>Français</h2>')<page.index('Besoin ou passer') and VERSION not in page and '@' not in page+fields
     # The classes that fight are those that were measured, within half a percent on one target.
-    names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior')
+    names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior',PRIEST='Shadow Priest',SHAMAN='Elemental Shaman',DRUID='Balance Druid',WARLOCK='Warlock')
     # A class of which only some roles fight says which: the lists of the modules are those of the page.
     fights={t:set(re.findall(r'\["(\w+)"\]=true',m[1])) for t in names for m in [re.search(r'fights=\{(.*?)\}',Path('DeltaSim/%s.lua'%t.capitalize()).read_text(encoding='utf-8')) if t!='ROGUE' else None] if m}
-    assert fights==dict(PALADIN={'retribution'},WARRIOR={'arms','fury'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
+    assert fights==dict(PALADIN={'retribution'},WARRIOR={'arms','fury'},PRIEST={'shadow'},SHAMAN={'elemental'},DRUID={'balance'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
     gaps={token:float(gap) for token,gap in re.findall(r'([A-Z]+)=\{cases=\d+,gap=([\d.]+)',proof.text())}
     assert proof.fresh() and max(gaps.values())<.5,gaps
-    assert re.search('<strong>'+', '.join(names.get(t,t) for t in gaps)+':</strong>',page),('docs/curseforge/page.html names the classes that fight, in both languages',list(gaps))
+    # Kinds of warriors share a name: commas part the classes.
+    said=re.search('<strong>(Rogue, .*?):</strong>',page)[1].split(', ')
+    assert sorted(said)==sorted(names[t] for t in gaps),('docs/curseforge/page.html names the classes that fight, in both languages',said,list(gaps))
     # The fields to copy.
     summary=re.search(r'\| Summary \| `(.*?)` \|',fields)[1];assert len(summary)<=150,len(summary)
     assert picture(root/'docs/media/deltasim.png')==(400,400)

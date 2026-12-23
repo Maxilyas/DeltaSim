@@ -35,7 +35,7 @@ def french(text):
     """What is French in a text, if anything."""
     plain=re.sub(r"\|c[0-9a-fA-F]{8}|\|r|\|T.*?\|t|\|H.*?\|h|\|h","",text)
     # A name cut by the width of its box, and a dish.
-    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's|Artisan's|Je'neu","",plain)
+    plain=re.sub(r"\S*…|Flank au Poivre|Bijou's|Artisan's|Je'neu|du'Paige","",plain)
     if plain.strip() in ("Français",):return None
     m=LETTERS.search(plain) or next((w for w in FRENCH.finditer(plain) if w[0] not in ENGLISH),None)
     return m and m[0]
@@ -186,6 +186,8 @@ WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR") for p
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
 # The Paladin who heals and the one who holds have no fight at level 60 either.
 WALKS+=[("PALADIN",60,role,LOW) for role in ("holy","tank")]
+# The Druid is the other way round: his usual role has none, Balance has them.
+WALKS+=[("DRUID",60,"balance",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60) if t!="WARRIOR" or l<60]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("PRIEST","DRUID")]

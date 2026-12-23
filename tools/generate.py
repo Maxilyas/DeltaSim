@@ -122,6 +122,8 @@ def consumeData(i):
                 data.update(damage=field(line,'BasePoints'),spread=round(field(line,'Variance'),5),cast=field(sp,'CastTimeMs')/1000)
                 # A spell whose mechanic is a stun misses a boss whole, its damage included (shared_utils.go, SpellFlagStun).
                 if re.search(r'[ {]Mechanic: 12\b',sp.splitlines()[0]):data['stun']=True
+                # Without a defense type it always lands, and crits at the class's base chance alone (procDamageSpell).
+                if not field(sp.splitlines()[0],'DefenseType'):data['plain']=True
                 break
     return data
 consumableIcons={q['id']:q.get('icon') for q in db['itemIcons']}

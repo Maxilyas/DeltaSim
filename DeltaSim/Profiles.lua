@@ -44,7 +44,7 @@ end
 function M.preset(index,raid,race)
  local x=DeltaSimPresets[index]
  local ip,dp={kind="IP",rank=6},{kind="DP",rank=4}
- local b={name=S.modelName(x.name),race=race or "Human",gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},talents=C.ParseTalentString(x.code),
+ local b={name=S.modelName(x.name),race=race or "Human",gear=M.copy(x.gear),ench=M.copy(x.ench),suffix=M.copy(x.suffix or {}),talents=C.ParseTalentString(x.code),
   options={backstab=x.backstab or false,useSnD=not x.noSlice},poisons={mh=x.flip and dp or ip,oh=x.flip and ip or dp}}
  M.raidMode(b,raid);b.autoRaid=raid;return b
 end
@@ -144,6 +144,18 @@ function M.setCounts(gear,replaceSlot,replacement)
  return counts
 end
 local effectInfo=DeltaSimEffectInfo
+-- The effect of a bow waits for its own shots: it does nothing for a class that never shoots in a fight.
+if not (DeltaSimClasses and DeltaSimClasses.active and DeltaSimClasses.active.key=="HUNTER") then
+ for id in pairs(effectInfo.tips) do
+  local item,rules=db.items[id],DeltaSimItems.items[id]
+  local shots=item and item.ranged and rules and rules.procs and #rules.procs>0
+  for _,proc in ipairs(shots and rules.procs or {}) do
+   local hears=proc.hears
+   shots=shots and (hears=="weapon" or hears=="rangedAuto" or type(hears)=="table" and hears.bowWhite and not hears.mhWhite)
+  end
+  if shots then effectInfo.tips[id]=nil;effectInfo.out[id]="Attaques à distance uniquement" end
+ end
+end
 function M.rateKey(id,enchant)
  if enchant then return id==7940 and "e7940" or nil end
  if effectInfo.observed[id] then return "summon"..id end
@@ -342,8 +354,9 @@ function M.toggleFood(b,id)
 end
 -- Elixirs, scrolls, Juju Power, Juju Might and Bogling Root: as many as wanted, but each statistic counts the strongest
 -- of them alone. Three buffs of the group already give more of theirs than any of them (ruling R-0054 of the reference).
+-- The cat of a Mage counts beside them all (`apart`, EV-0329).
 local beside={[12451]=true,[12460]=true,[5206]=true}
-function M.brew(id,x) return x.kind==11 or x.kind==4 or beside[id] or false end
+function M.brew(id,x) return x.kind==11 or x.kind==4 and not x.apart or beside[id] or false end
 function M.brews(b)
  local best,full={},{int=b.buffs.arcaneIntellect,spi=b.buffs.prayerOfSpirit,sta=b.buffs.powerWordFortitude}
  for id in pairs(b.consumes) do

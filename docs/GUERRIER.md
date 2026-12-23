@@ -2,7 +2,7 @@
 
 Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, et du Guerrier Armes. Le Guerrier Protection garde ses statistiques et ses points, comme tout Guerrier avant le niveau 60 ([les neuf classes](CLASSES.md)).
 
-Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/a7ab36f97602f194a3e91378d6ad7e82f8ed7527/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
+Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
 ## Écarts mesurés
 
@@ -91,6 +91,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - Un sort d’objet rate selon les niveaux seuls. La compétence de l’arme n’y change rien.
 - Les huiles d’ombre et de givre gagnent des dégâts à chaque niveau depuis le premier.
 - Don d’Arthas ajoute ses 8 dégâts après les multiplicateurs, avant l’armure.
+- La marque de Blackhand’s Breadth n’est que sur la première cible : les autres coups d’Enchaînement, de Tourbillon et d’Attaques circulaires n’en profitent pas (`rare.mark`).
 - Rien n’est lancé pendant la course du début, ni pendant l’incantation de Heurtoir.
 
 ## Limites
@@ -158,12 +159,6 @@ La valeur de blocage vaut moins qu’au niveau 60 : Heurt de bouclier, qui la co
 - Ce que la référence marque elle-même comme non vérifié : les frappes d’Attaques circulaires en main gauche et le critique de celles qui viennent d’Exécution.
 - Un combat réel de trois minutes dans « Mes vrais combats », pour chaque spécialisation.
 
-## Vitesse
-
-Un combat de trois minutes contre une cible demande, en milliers d’instructions Lua, 342 à deux armes, 220 à deux mains et 211 pour Armes. Le Voleur en demande 310 à 361 selon ses talents. En temps, meilleure mesure sur cinq : 2,0, 1,3 et 1,3 ms, contre 1,7 à 2,1 ms pour le Voleur.
-
-Contre quatre cibles, Fureur à deux armes coûte un quart de plus que le Voleur : 438 contre 312 à 362, et 2,6 ms contre 1,7 à 2,1. Tourbillon y frappe huit fois. Un combat ne garde rien en mémoire.
-
 ## Les fichiers
 
 | | |
@@ -179,7 +174,7 @@ Contre quatre cibles, Fureur à deux armes coûte un quart de plus que le Voleur
 python tests/warrior.py                        # chaque règle contre son nombre, et les 290 personnages
 python tests/warrior_check.py --strict         # habitudes, ensembles, talents, puis chaque pièce
 python tests/warrior_check.py refs 5000 --only=arms --case="bis raid 45" --detail
-python tests/combat_check.py                   # une cible, les quatre classes
+python tests/combat_check.py                   # une cible, toutes les classes sauf le Voleur
 ```
 
 Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/setup_reference.sh` donne les réglages. `RS_TRACE=1 RS_ONLY=arms RS_CASE="pre raid 180" warrior_bench Execute` écrit un combat ligne par ligne, et `RS_WEAR=12:21670` essaie une pièce.
@@ -187,5 +182,4 @@ Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/set
 ## Ce qui reste
 
 - Les mesures en jeu ci-dessus.
-- Donner ces règles au Voleur, au Chasseur et au Paladin, qui en gardent d’anciennes sur des effets rares ([la liste](VOLEUR-CHASSEUR-PALADIN.md#limites)).
 - La rage des dégâts subis, si le Guerrier Protection reçoit un jour son combat.

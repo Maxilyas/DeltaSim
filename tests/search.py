@@ -8,6 +8,8 @@ X=DeltaSimEngine
 -- bare: no help from a group, in a dungeon.
 function start(gear,build,seconds,bare)
  login()
+ -- The usual role of a Druid has no fight: the one of the build does.
+ if not S.engine and S.class.builds then S.roles.choose(S.class.builds[gear].role);mockDrain(60000) end
  local b=M.preset(gear,not bare,S.sheet.race);b.level=60
  local q=M.preset(build or gear,true,S.sheet.race);b.talents,b.options=q.talents,S.mana and q.options or {}
  S.replace(b);DeltaSimDB.duration=seconds or 15;DeltaSimDB.durationVariation=0
@@ -37,6 +39,12 @@ def session(token="ROGUE"):
     vm=display.session(token,first=True)
     vm.globals().mode="DPS";vm.globals().length=15
     vm.execute(SETUP+(workshop.CLASSES if token!="ROGUE" else ""),name="search setup")
+    # A class whose usual role has no fight: the first one that fights is chosen.
+    vm.execute('''
+local enter=login
+function login() enter()
+ if S.class.fights and not S.engine then for _,role in ipairs(S.class.roles) do if S.class.fights[role.key] then S.roles.choose(role.key);mockDrain(60000);break end end end
+end''',name="a role that fights")
     return vm
 
 def solver():
@@ -124,7 +132,7 @@ for j,a in ipairs(m.answers) do
 end
 gained=string.format("%.0f DPS, the best known build %.0f (%s), the sheet %.0f",found.dps,known.dps,name,fights(S.sheet,n,424242).dps)
 '''
-CASES=(("ROGUE",3,3,45),("ROGUE",1,1,15),("HUNTER",1,1,45),("HUNTER",7,7,15),("PALADIN",1,1,60),("PALADIN",3,3,15),("WARRIOR",3,3,45),("WARRIOR",1,1,45))
+CASES=(("ROGUE",3,3,45),("ROGUE",1,1,15),("HUNTER",1,1,45),("HUNTER",7,7,15),("PALADIN",1,1,60),("PALADIN",3,3,15),("WARRIOR",3,3,45),("WARRIOR",1,1,45),("DRUID",1,1,45))
 def better(token,gear,build,seconds):
     """At least as good as the best known build, legal, and the number of the engine alone."""
     vm=session(token);g=vm.globals();g.gear,g.build,g.seconds=gear,build,seconds
@@ -358,13 +366,13 @@ def drawing(token):
     vm.execute('habits()');look("habits before")
     vm.execute('Q.start("habits");for i=1,4 do advance() end;S.Draw()');look("habits running")
     vm.execute('while P.running do advance() end;S.Draw()');look("habits done")
-    vm.execute('''W.change(function(b) if S.class.key=="PALADIN" then b.options.seal,b.options.noHammer,b.options.noConsecration="righteous",true,true elseif S.class.key=="HUNTER" then b.options.noAimed,b.options.noRapid,b.options.noArcane,b.options.style=true,true,true,"sv_melee" elseif S.class.key=="WARRIOR" then b.options.overpower,b.options.rend,b.options.sunder=false,false,"keep" else b.options.useSnD,b.options.evisCP,b.options.ruptureMode=false,3,1 end end);settle();habits();seek("habits");S.Draw()''');look("habits to change")
+    vm.execute('''W.change(function(b) if S.class.key=="PALADIN" then b.options.seal,b.options.noHammer,b.options.noConsecration="righteous",true,true elseif S.class.key=="HUNTER" then b.options.noAimed,b.options.noRapid,b.options.noArcane,b.options.style=true,true,true,"sv_melee" elseif S.class.key=="WARRIOR" then b.options.overpower,b.options.rend,b.options.sunder=false,false,"keep" elseif S.class.key=="WARLOCK" then b.options.noCorruption,b.options.noDoom,b.options.demon=true,true,"Voidwalker" else b.options.useSnD,b.options.evisCP,b.options.ruptureMode=false,3,1 end end);settle();habits();seek("habits");S.Draw()''');look("habits to change")
     # Without a weapon there is no fight: the page says why.
     vm.execute('W.change(function(b) b.gear[16],b.gear[17],b.gear[18]=nil,nil,nil end);talents();Q.start("talents");S.Draw()');look("no weapon")
     print("Drawing:",token,"every state of both searches fits OK")
 
 JOBS=[("solver",())]+[("better",c) for c in CASES]+[("kept",()),("button",()),("interruptions",()),("tuning",()),("whole",()),("honest",("HUNTER",5)),("honest",("PALADIN",3)),
- ("drawing",("ROGUE",)),("drawing",("HUNTER",)),("drawing",("PALADIN",)),("drawing",("WARRIOR",)),("drawing",("MAGE",))]
+ *(("drawing",(t,)) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","SHAMAN","DRUID","WARLOCK"))]
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in {j[0] for j in JOBS}]

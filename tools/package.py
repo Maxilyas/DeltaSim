@@ -102,7 +102,7 @@ mana=json.loads(Path("tests/combat_results.json").read_text(encoding="utf-8"))
 # The references of the Warrior hold 5 000 fights a case, the others 1 000.
 def played(x):return x['n']==1000 and x['wowN']==(5000 if x['token']=='WARRIOR' else 1000)
 assert len(mana)==94 and all(x['revision']==rev and played(x) for x in mana)
-from status import BUILDS as labels,OUTFITS as tiers
+from status import BUILDS as labels,OUTFITS as tiers,CASTERS as caster_names
 pets=json.loads(Path("tests/pet_results.json").read_text(encoding="utf-8"))
 assert len(pets)==19 and all(x['revision']==rev and x['n']==x['wowN']==500 for x in pets)
 pet_rows="\n".join(f"| {x['name']} | {fr(x['pet'])} | {fr(x['ref'])} | {fr(x['petError'],True)} % | {fr(x['error'],True)} % |" for x in sorted(pets,key=lambda z:z['name']))
@@ -137,16 +137,41 @@ varied_text="\n".join(
     for key,label in classes[1:] for g in [[x for x in varied if x['token']==key]] for d in [[x for x in g if 'delta' in x]])
 # The classes that fight with spells: one target, changes of gear, several targets, lengths that vary (tests/casters.py).
 spells={k:json.loads(Path("tests/caster_%sresults.json"%k).read_text(encoding="utf-8")) for k in ("","gear_","multi_","varied_")}
-assert [len(v) for v in spells.values()]==[72,74,36,72] and all(x['revision']==rev and x['n']==1000 and x['wowN']==4000 and abs(x['error'])<2 for v in spells.values() for x in v)
-mage=dict(arcane='Arcanes',arcane_fire='Arcanes et Feu',fire='Feu',ffb='Givrefeu',frost='Givre',frost_med='Givre, économe en mana')
+ways=json.loads(Path("tests/caster_ways_results.json").read_text(encoding="utf-8")) # talents and habits, one by one
+assert len(ways)==36 and all(x['token']=='DRUID' and x['revision']==rev and x['n']==1000 and abs(x['error'])<2 for x in ways)
+# How many of each, then the page of their rules, their builds in the words of the report, and what the cases are.
+CASTERS=dict(
+    MAGE=([72,74,36,72],'MAGE.md',dict(arcane='Arcanes',arcane_fire='Arcanes et Feu',fire='Feu',ffb='Givrefeu',frost='Givre',frost_med='Givre, économe en mana'),
+        f"Avec le [moteur du Mage]({ref}/sim/mage) et ses listes de priorités : six spécialisations, six peuples."),
+    PRIEST=([35,64,6,35],'PRETRE.md',dict(shadow='Ombre'),
+        f"Avec le [moteur du Prêtre]({ref}/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`."),
+    SHAMAN=([28,73,12,28],'CHAMAN.md',dict(tide='Totem de vague de mana',focus='Focalisation chamanique'),
+        f"Avec le [moteur du Chaman]({ref}/sim/shaman) et la [liste de priorités]({code}/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples."),
+    DRUID=([23,61,6,23],'DRUIDE.md',dict(balance='Équilibre'),
+        f"Avec le [moteur du Druide]({ref}/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : {len(ways)} cas, {fr(mean(abs(x['error']) for x in ways))} % d’écart moyen."),
+    WARLOCK=([75,81,30,75],'DEMONISTE.md',dict(aff_wrack='Affliction, Wrack',sm_ruin='Affliction et Destruction',demo_fire_brand='Démonologie, Feu',demo_shadow_brand='Démonologie, Ombre',destro='Destruction'),
+        f"Avec le [moteur du Démoniste]({ref}/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction."))
+cast={t:{k:[x for x in v if x['token']==t] for k,v in spells.items()} for t in CASTERS}
+assert list(CASTERS)==list(caster_names) and all([len(v) for v in cast[t].values()]==one[0] for t,one in CASTERS.items()),{t:[len(v) for v in cast[t].values()] for t in CASTERS}
+assert all(x['token'] in CASTERS and x['revision']==rev and x['n']==1000 and 4000<=x['wowN']<=10000 and abs(x['error'])<2 for v in spells.values() for x in v)
 def gap(cases,top=mean):return top(abs(x['error']) for x in cases)
 def swaps_of(cases,top):
     gaps=[abs(x['delta']-x['reference']) for x in cases if x['delta'] or x['reference']]
     return fr(top(gaps))+' DPS' if gaps else '—'
-mage_text="\n".join(
-    f"| {label} | {fr(gap(a))} % | {fr(gap(a,max))} % | {swaps_of(b,mean)} | {swaps_of(b,max)} | {fr(gap(c))} % | {fr(gap(d))} % |"
-    for key,label in [(None,'**Toutes**'),*mage.items()] for a,b,c,d in [[[x for x in v if key in (None,x['name']) and (k!='multi_' or x['targets']>1)] for k,v in spells.items()]])
-goals=[("Mage",gap(spells['']),.50),("Voleur",mean(abs(delta(x)) for x in rows),.30),
+def by_build(token,names):
+    return "\n".join(
+        f"| {label} | {fr(gap(a))} % | {fr(gap(a,max))} % | {swaps_of(b,mean)} | {swaps_of(b,max)} | {fr(gap(c))} % | {fr(gap(d))} % |"
+        for key,label in [*([(None,'**Toutes**')] if len(names)>1 else []),*names.items()] for a,b,c,d in [[[x for x in v if key in (None,x['name']) and (k!='multi_' or x['targets']>1)] for k,v in cast[token].items()]])
+caster_rows="\n".join(f"| {label} | {len(a[''])} | {fr(gap(a['']))} % | 0,50 % | {len(b)} | {fr(gap(b))} % |" for t,label in caster_names.items() for a in [cast[t]] for b in [[x for x in a['multi_'] if x['targets']>1]])
+caster_text="\n\n".join(f"""## {caster_names[t]}
+
+{text}
+
+| Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+{by_build(t,names)}""" for t,(_,_,names,text) in CASTERS.items())
+caster_pages=", ".join(f"[{caster_names[t]}](docs/{page})" for t,(_,page,_,_) in CASTERS.items())
+goals=[*((label,gap(cast[t]['']),.50) for t,label in caster_names.items()),("Voleur",mean(abs(delta(x)) for x in rows),.30),
     ("Chasseur",mean(abs(x['error']) for x in mana if x['token']=='HUNTER'),.50),
     ("Paladin",mean(abs(x['error']) for x in mana if x['token']=='PALADIN'),.50),
     ("Guerrier",mean(abs(x['error']) for x in mana if x['token']=='WARRIOR'),.50)]
@@ -165,7 +190,7 @@ DeltaSim rejoue dans le jeu les règles de [WoWSims Forever]({ref}), le simulate
 | Voleur | {len(rows)} | {fr(mean(abs(delta(x)) for x in rows))} % | 0,30 % | {sum(x['token']=='ROGUE' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='ROGUE' and x['targets']>1))} % |
 | Chasseur | {sum(x['token']=='HUNTER' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='HUNTER'))} % | 0,50 % | {sum(x['token']=='HUNTER' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='HUNTER' and x['targets']>1))} % |
 | Paladin | {sum(x['token']=='PALADIN' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='PALADIN'))} % | 0,50 % | {sum(x['token']=='PALADIN' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='PALADIN' and x['targets']>1))} % |
-| Mage | {len(spells[''])} | {fr(gap(spells['']))} % | 0,50 % | {sum(x['targets']>1 for x in spells['multi_'])} | {fr(gap([x for x in spells['multi_'] if x['targets']>1]))} % |
+{caster_rows}
 | Guerrier | {sum(x['token']=='WARRIOR' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='WARRIOR'))} % | 0,50 % | {sum(x['token']=='WARRIOR' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='WARRIOR' and x['targets']>1))} % |
 
 {verdict} Une moyenne ne garantit pas un verdict : les cas défavorables, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
@@ -173,10 +198,10 @@ DeltaSim rejoue dans le jeu les règles de [WoWSims Forever]({ref}), le simulate
 **Comment lire ces nombres.**
 
 - Un écart est celui de DeltaSim, en part du résultat de WoWSims.
-- DeltaSim joue 1 000 combats par cas. WoWSims aussi, sauf pour le Mage (4 000) et le Guerrier (5 000). Le hasard seul explique 0,1 à 0,4 % d’écart.
+- DeltaSim joue 1 000 combats par cas. WoWSims aussi, sauf pour le Guerrier (5 000) et les classes qui lancent des sorts (4 000 à 10 000). Le hasard seul explique 0,1 à 0,4 % d’écart.
 - Chaque cas a sa propre graine, tirée de son nom. Une seule pour tous ferait bouger tous les écarts ensemble ([pourquoi](docs/MOTEUR.md#écart-avec-wowsims)).
 - « Pré-raid » et « Phase 1 » sont les tenues que publie WoWSims. « Buffs » : les améliorations d’un raid.
-- Les règles de chaque classe, et ce qui n’est pas expliqué : [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Mage](docs/MAGE.md), [Guerrier](docs/GUERRIER.md).
+- Les règles de chaque classe, et ce qui n’est pas expliqué : [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md), {caster_pages}.
 
 ### Les cas les moins bons
 
@@ -244,13 +269,11 @@ Maîtrise des bêtes pré-raid avec buffs, 180 secondes, 500 combats par moteur 
 | --- | ---: | ---: | ---: | ---: |
 {pet_rows}
 
-## Mage
+## Les classes qui lancent des sorts
 
-Avec le [moteur du Mage]({ref}/sim/mage) et ses listes de priorités : six spécialisations, tenue pré-raid et tenue de raid, seul, en raid ou avec tous les consommables, six peuples, 45, 180 et 300 secondes. Les changements remplacent une ou plusieurs pièces de la tenue pré-raid. Les deux bijoux d’un même temps de recharge partent ici dans l’ordre de leurs emplacements, comme dans WoWSims.
+Pour chacune : la tenue d’avant les raids et celle de raid, seul, en raid ou avec tous les consommables de sa page, 45, 180 et 300 secondes. Les changements remplacent une ou plusieurs pièces de la première tenue. Les deux bijoux d’un même temps de recharge partent ici dans l’ordre de leurs emplacements, comme dans WoWSims.
 
-| Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-{mage_text}
+{caster_text}
 
 ## Voleur
 
@@ -292,7 +315,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 |---|---|---:|---:|
 {capture_rows}
 
-**Le nuage de Chained Essence of Eranikus**, 1 000 combats de 180 secondes. Neuf pulsations de 140 dégâts de Nature, doublées contre un Troll ([modèle]({code}/sim/common/forever/items_trinkets.go#L408-L444)). Le DPS du nuage seul :
+**Le nuage de Chained Essence of Eranikus**, 1 000 combats de 180 secondes. Neuf pulsations de 140 dégâts de Nature, doublées contre un Troll ([modèle]({code}/sim/common/forever/items_trinkets.go#L408-L441)). Le DPS du nuage seul :
 
 | Cible | DeltaSim | WoWSims |
 |---|---:|---:|

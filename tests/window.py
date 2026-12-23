@@ -362,7 +362,7 @@ def pages(token,level,ep=False,docked=False):
     vm.execute("assert(not touched and (S.live.level==60 or engineCalls==0) and (not S.ep or engineCalls==0))")
     print(token,"level",level,"in points" if ep else "","beside the character window" if docked else "","·",n,"views, every text in its box, nothing over anything OK")
 
-JOBS=[("commands",()),("stream",())]+[("pages",a) for a in (("ROGUE",60),("HUNTER",60),("PALADIN",60),("WARRIOR",60),("MAGE",60),("HUNTER",60,True),("PALADIN",60,True),("WARRIOR",60,True),("ROGUE",60,False,True),("ROGUE",27),("HUNTER",27),("PALADIN",27),("ROGUE",1))]
+JOBS=[("commands",()),("stream",())]+[("pages",a) for a in (("ROGUE",60),("HUNTER",60),("PALADIN",60),("WARRIOR",60),("MAGE",60),("PRIEST",60),("SHAMAN",60),("DRUID",60),("WARLOCK",60),("HUNTER",60,True),("PALADIN",60,True),("WARRIOR",60,True),("ROGUE",60,False,True),("ROGUE",27),("HUNTER",27),("PALADIN",27),("ROGUE",1))]
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in {j[0] for j in JOBS}]

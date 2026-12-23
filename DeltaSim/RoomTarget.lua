@@ -508,8 +508,9 @@ local function play(ui,X0,Y,w,h)
      o.name.."   ·   "..v[2]..(row and row.value and "\n"..T("play.against",o.values[1][2],W.explain(row.value)) or "").."\n"..o.tip)
     local has=k>1 and text~=""
     -- A long word gets smaller letters before it loses its end.
-    local size=F.width(v[2],12)>wide-8 and 11 or 12
-    F.text(ui,x+2,y+(has and 5 or 3),wide-8,has and 16 or tall-10,F.fit(v[2],size,wide-8),now==v[1] and "FFE28A" or "EFE8DA",size,"CENTER")
+    local size=F.width(v[2],12)<=wide-8 and 12 or F.width(v[2],11)<=wide-8 and 11 or 10
+    local room=wide-(size==10 and 5 or 8)
+    F.text(ui,x+(wide-4-room)/2,y+(has and 5 or 3),room,has and 16 or tall-10,F.fit(v[2],size,room),now==v[1] and "FFE28A" or "EFE8DA",size,"CENTER")
     if has then F.text(ui,x+2,y+20,wide-8,16,text,color,12,"CENTER") end
    end
   else

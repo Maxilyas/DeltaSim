@@ -323,9 +323,7 @@ def fights(n,only=None):
         error=[100*(x/y-1) for x,y in zip(row['lua'],row['wow'])]
         print(f"{j:2d} {row['name']:24s} {str(row['gear']):42s} {row['delta']:+6.2f} vs {row['wowDelta']:+6.2f} (±{row['margin']:.1f})   {error[0]:+.2f}% {error[1]:+.2f}%",flush=True)
         # The biome itself: the two differences agree within the noise of four series.
-        # Golden Banana also gives Intellect and Spirit, which the engine of the mana classes leaves out of a
-        # temporary effect: the marksman, short of mana, misses them with or without the forest.
-        assert max(map(abs,error))<(3.2 if (row['name'],row['gear'])==('HUNTER mm',[270226]) else 2.5) and abs(row['delta']-row['wowDelta'])<1.5*row['margin'],row
+        assert max(map(abs,error))<1.5 and abs(row['delta']-row['wowDelta'])<1.5*row['margin'],row
         if out['Gear'].get('14')==278224:
             fire=here['Actions']['1306934'][1];frost=here['Actions']['1306933'][1]
             both=b.abilities["Yjn'raathma, Sword of the Still Wind"].dps
