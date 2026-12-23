@@ -53,6 +53,8 @@ function start()
  S=DeltaSim;H=S.companion;E=S.essential;M=DeltaSimProfiles;R=S.reminders;V=S.verdict;G=S.goals;L=S.loot;C=DeltaSimCharacter
 end
 function open() SlashCmdList.DELTASIM("");mockDrain(60000) end
+-- Closed by its button or by Escape: the client then calls the script of the window.
+function shut() S.frame:Hide();S.frame.scripts.OnHide(S.frame) end
 function room() E.lab("talents");S.Draw();assert(not S.lastDrawError,tostring(S.lastDrawError)) end
 '''
 GEAR="{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768,[11]=1156}"
@@ -114,7 +116,9 @@ levelUp(24);settle();assert(not shown(),"nothing new: silence")
 SlashCmdList.DELTASIM("oublis tout");settle();assert(not S.state.refused);R.close()
 free,taught[25]=2,{1784};spells[1784]={"Camouflage",""}
 levelUp(25);settle();assert(shown() and #R.rows==0 and has("2 points de talent") and has("1 technique") and has("Camouflage") and not has("À mettre"),texts())
-click("point");mockDrain(60000);assert(S.frame:IsShown() and E.page==5 and S.workshop.room=="talents");S.frame:Hide()
+click("point");mockDrain(60000);S.Draw();assert(S.frame:IsShown() and E.page==5 and S.workshop.room=="talents" and not shown() and not S.lastDrawError,S.lastDrawError)
+shut();assert(shown() and has("2 points de talent"),"the card waits for the window to close");R.close();assert(not shown())
+open();shut();assert(not shown(),"closed by the player, it stays closed")
 -- The place opens the goals page on itself.
 S.state.refused=nil;levelUp(26);settle();levelUp(27);settle()
 local at;for _,one in ipairs(R.lines) do if one.kind=="place" then at=G.place(one.key) end end
@@ -191,7 +195,11 @@ assert(has("Sur ton arme") and has("Lesser Wizard Oil") and has("+16 dégâts de
 ''')
     picture(vm,"30-huile")
     vm.execute('''
-click("Lesser Wizard Oil");mockDrain(60000);S.Draw();assert(S.frame:IsShown() and E.page==1 and E.tip=="tip/coat" and not S.lastDrawError,S.lastDrawError)
+-- The page was left on the loot of the session, a piece chosen there: the line still lands on the oil, with the bags.
+L.open(2,mockItem(2292));mockDrain(60000);S.Draw();assert(L.source==2 and L.pick,tostring(S.message));shut()
+assert(shown());click("Lesser Wizard Oil");mockDrain(60000);S.Draw();assert(S.frame:IsShown() and E.page==1 and E.tip=="tip/coat" and L.source==1 and not S.lastDrawError,S.lastDrawError)
+-- The card would hide the character: it steps aside, and comes back when the window closes.
+assert(not shown() and R.active);shut();assert(shown() and has("Lesser Wizard Oil"));click("Lesser Wizard Oil");mockDrain(60000);S.Draw();assert(not shown())
 local v=S.essentialModel();assert(v.selected.key=="tip/coat" and v.selected.caption=="+16 dégâts des sorts" and v.action.label=="Ne plus la proposer" and v.action.quiet)
 assert(v.selected.note:find("Ton arme n’a ni huile ni pierre.",1,true) and v.selected.note:find("Un enchanteur la fabrique",1,true) and not v.selected.note:find("Dernier prix",1,true))
 ''')
@@ -416,6 +424,8 @@ local fact={};for _,f in ipairs(v.facts) do fact[f.key]=f end
 -- The rule of the client's Skills panel: 0.04 % of hit and critical strike a point.
 assert(fact.skill.rank==1 and math.abs(fact.unskilled.delta+149*.04)<1e-9)
 local body=tooltip(mockItem(sword))
+assert(body:find("-6 % toucher et crit. au début",1,true) and not body:find("Compétence Épées 1/150",1,true),body)
+function IsShiftKeyDown() return true end;body=tooltip(mockItem(sword));IsShiftKeyDown=nil
 assert(body:find("Compétence Épées 1/150",1,true) and body:find("-6 % de toucher et de critique au début",1,true),body)
 -- A Rogue leaves the dagger: what he loses is said beside what he wins, and nothing is chosen for him.
 assert(v.open=="mixed" and v.swap=="blade" and V.label(v)=="Sans Attaque sournoise ni Embuscade" and v.warnings[1]:find("dague en main droite",1,true),V.label(v))
@@ -473,6 +483,7 @@ worn={[16]=2524};worn[16]=pick.Sword1;mockBags[0]={mockItem(pick.Mace1),mockItem
 start()
 local one=verdictOf(pick.Mace1).rows[1];assert(one.open~="type")
 for _,f in ipairs(one.facts) do assert(f.key~="unskilled") end
+function IsShiftKeyDown() return true end
 assert(tooltip(mockItem(pick.Mace1)):find("Compétence Masses 135/135",1,true))
 assert(verdictOf(pick.Mace2).rows[1].open~="type" and tooltip(mockItem(pick.Mace2)):find("-4,6 % de toucher et de critique au début",1,true))
 assert(verdictOf(pick.Polearm2).cause=="untrained")
@@ -574,6 +585,9 @@ local n=#H.builds();S.live.level=60;assert(#H.builds()==n-1)
     vm.execute('''
 start();open();room()
 assert(S.workshop.rooms.talents and seen("Où veux-tu arriver au niveau 60 ?") and seen("Tes 13 points y sont déjà") and seen("de tes 13 points y sont déjà"))
+-- Each line of the list has its button, and at most one is named the closest to the talents already learned.
+local function count(text) local n=0;for _,c in pairs(S.layout()) do if c.k=="label" and c.text==text then n=n+1 end end return n end
+assert(count("Choisir")>=5 and count("la plus proche de tes talents")<=1,count("Choisir").." "..count("la plus proche de tes talents"))
 ''')
     window(vm,"destinations")
     vm.execute('''
@@ -832,7 +846,7 @@ assert(read(f({"str",4},{"int",-9}))=="gain nil" and read({})=="nil nil")
 local function row(list) local way,open=S.facts.direction(list);return {facts=list,direction=way,open=open,slot=10,method="facts",status="partial",old={id=4768},reasons={},warnings={}} end
 local r=row(f({"str",4},{"sta",-3}));assert(V.phrase(r)=="Mieux pour tuer, moins bien pour tenir" and V.label(r)==V.phrase(r) and V.answer(r)=="same")
 r=row(f({"str",-4},{"sta",3}));assert(V.phrase(r)=="Mieux pour tenir, moins bien pour tuer")
-r=row(f({"str",4},{"agi",-3},{"sta",3}));assert(V.phrase(r)=="Compromis face à tes gants" and V.label(r)=="Compromis")
+r=row(f({"str",4},{"agi",-3},{"sta",3}));assert(V.phrase(r)=="Incertain face à tes gants" and V.label(r)=="Compromis")
 -- A clear gain or loss never becomes a trade-off, and its lines stay as they were.
 r=row(f({"str",4},{"sta",3},{"armorValue",-12}));assert(r.direction=="gain" and V.phrase(r)=="Mieux que tes gants" and not W.parted(r))
 -- Real pieces: every number of the comparison is written once, behind the word of its side.
@@ -843,13 +857,16 @@ for id,i in pairs(DeltaSimCatalog.items) do
   local groups=one.facts and W.parted(one)
   if groups then
    n=n+1;local seen=0 for _,g in ipairs(groups) do seen=seen+#g.facts end;assert(seen==#one.facts)
-   local body=table.concat(V.lines(item,v),"\\n")
+   -- With Shift. The short tooltip keeps the sides for who has to choose, and what counts for everybody.
+   local body,short=table.concat(V.lines(item,v,true),"\\n"),table.concat(V.lines(item,v),"\\n")
    assert(body:find("Pour tuer",1,true) and body:find("Pour tenir",1,true));for _,fact in ipairs(one.facts) do assert(body:find(S.facts.text(fact),1,true)) end
+   assert((short:find("Pour tuer",1,true)~=nil)==(one.open=="mixed"),short)
+   for _,fact in ipairs(one.facts) do if fact.delta and not fact.neutral then assert(short:find(S.facts.cell(fact).text,1,true),short) end end
    if V.sides(one) and not sample then sample=id end
   end
  end
 end
-assert(n>5 and sample,n);mockBags[0]={mockItem(sample)};mockEvent("BAG_UPDATE_DELAYED");settle();open();E.navigate(1);S.Draw();assert(seen("Pour tuer") and seen("Pour tenir") and seen("moins bien pour"))
+assert(n>5 and sample,n);mockBags[0]={mockItem(sample)};mockEvent("BAG_UPDATE_DELAYED");settle();open();E.navigate(1);S.Draw();assert(seen("Pour tuer") and seen("Pour tenir") and seen("moins bien pour"),i)
 ''')
     window(vm,"deux-cotes")
     print("Sides: pure, contradicted by nothing, every number kept OK")

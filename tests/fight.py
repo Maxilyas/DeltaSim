@@ -298,12 +298,12 @@ def giving_way():
 GAINS='''
 local S,M=DeltaSim,DeltaSimProfiles
 local F=S.fight
--- Every fight has a first number, then the weights come by themselves, before the numbers are refined.
+-- The chosen fight has its number, every other one a first idea, then the weights come by themselves, before the numbers are refined.
 DeltaSimDB.iterations=400;S.newSeed();F.open();S.Draw()
 -- Until then the block says that the measure comes, not that something changed.
 local first=F.model().weights;assert(first.busy and first.text==S.texts["fight.gainsNext"] and first.label=="Arrêter" and not first.old)
 local waited=0;while F.model().weights.text~=S.texts["fight.weighing"] do advance();waited=waited+1;assert(waited<400000) end
-for _,t in ipairs(F.model().contexts) do assert(t.value and t.rough and not t.busy,t.label) end
+for _,t in ipairs(F.model().contexts) do assert(t.value and (t.on or t.rough) and not t.busy,t.label) end
 local said,page=#printed,S.essential.page
 frames(2);local m=model()
 assert(m.weights.busy and m.weights.label=="Arrêter" and not S.weighing)

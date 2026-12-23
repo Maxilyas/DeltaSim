@@ -253,25 +253,39 @@ local function destinations(ui,X,Y,w,h,road)
  F.text(ui,X+4,Y,w-8,26,T("road.question"),F.gold,16)
  F.text(ui,X+4,Y+24,w-8,20,T("road.questionText"),F.dim,13)
  local spent=have and M.points(have) or 0
+ -- The one that keeps the most of the points already placed, when a single one does and none is chosen yet.
+ local near,twice
+ for _,b in ipairs(target and {} or list) do
+  if (b.common or 0)>0 and (not near or b.common>=near.common) then twice=near and near.common==b.common;near=b end
+ end
+ if twice then near=nil end
  W.window(ui,R,list,X,Y+50,w,h-90,function(b,x,y,wide)
   if b.on then F.well(ui,x,y,wide,W.LINE-3,true) end
+  local function take() H.choose(b);R.view="trees";S.message=T("road.taken",b.name) end
   local text=b.common and spent>0 and T(b.common==spent and (spent>1 and "road.all" or "road.allOne") or "road.common",b.common,spent) or ""
-  F.text(ui,x+14,y+2,wide-300,22,F.fit(b.name,15,wide-300),F.ink,15)
+  F.text(ui,x+14,y+2,wide-360,22,F.fit(b.name,15,wide-360),F.ink,15)
   local main,most=1,0
   for j=1,#trees do if M.points(b.talents,j)>most then main,most=j,M.points(b.talents,j) end end
   -- What each way asks for. The pieces offered to a Hunter follow the one that he chose (Path.lua).
   local style=b.options and b.options.style
   local weapon=b.talents.Mutilate and T("road.daggers") or b.options and b.options.backstab and T("road.dagger") or (style=="sv_melee" or style=="sv_weave") and T("road.strikes")
-  F.text(ui,x+14,y+23,wide-300,18,H.split(b.talents).."   ·   "..T("road.main",title(main))..(weapon and "   ·   "..weapon or ""),F.dim,12)
-  F.text(ui,x+wide-290,y,276,W.LINE-4,b.on and T("road.chosen") or text,b.on and F.gold or b.common==spent and F.tone.up or F.dim,13,"RIGHT")
-  ui.hit(x,y,wide,W.LINE-3,function() H.choose(b);R.view="trees";S.message=T("road.taken",b.name) end,b.name.."\n"..T("road.pick").."\n"..b.code)
+  F.text(ui,x+14,y+23,b==near and wide-300 or wide-118,18,H.split(b.talents).."   ·   "..T("road.main",title(main))..(weapon and "   ·   "..weapon or ""),F.dim,12)
+  local tip=b.name.."\n"..T("road.pick").."\n"..b.code
+  ui.hit(x,y,b.on and wide or wide-104,W.LINE-3,take,tip)
+  if b.on then F.text(ui,x+wide-290,y,276,W.LINE-4,T("road.chosen"),F.gold,13,"RIGHT")
+  else
+   local all=b.common and b.common==spent
+   F.text(ui,x+wide-338,y+3,228,20,text,(all or b==near) and F.tone.up or F.dim,13,"RIGHT")
+   if b==near then F.text(ui,x+wide-282,y+23,172,18,T("road.near"),F.tone.up,12,"RIGHT") end
+   F.button(ui,x+wide-98,y+8,88,28,T("road.take"),take,b==near and "red" or "dark",tip,13)
+  end
  end)
 end
 local function walk(ui,X,Y,w,h)
  local road=H.road()
  local listed=R.view=="list" or R.view==nil and not road
  local y=Y+h-32
- F.button(ui,X,y,168,30,T(listed and "talent.trees" or road and "road.change" or "road.open"),function() R.view,R.first=listed and "trees" or "list",1 end,(listed or not road) and "red" or "dark",T("road.openTip"),13)
+ F.button(ui,X,y,168,30,T(listed and "talent.trees" or road and "road.change" or "road.open"),function() R.view,R.first=listed and "trees" or "list",1 end,not listed and not road and "red" or "dark",T("road.openTip"),13)
  if road then F.button(ui,X+174,y,96,30,T("road.forget"),function() H.choose(nil);R.view="trees";S.message=nil end,"dark",T("road.forgetTip"),13) end
  F.input(ui,X+290,y,w-316,30,"road",road and road.target.code or "",function(text)
   if text=="" then H.choose(nil);return end

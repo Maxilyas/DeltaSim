@@ -89,6 +89,21 @@ E.wounds = {
 	-- Ticks that never crit. The spell data flags all the others Periodic Can Crit.
 	steady = { [16413] = true, [1306816] = true, [1309967] = true, [16603] = true, [1294645] = true },
 }
+-- What a piece throws at several enemies, by spell: `most` of them, or all without it. `keep` is what each jump of a chain keeps of the
+-- one before. A `split` amount is shared between them. `back`: the chain comes back to an enemy already struck, one enemy alone takes
+-- one strike all the same (shared_utils.go, calcMultiTargetDamageOnAll). tests/data_check.py compares it with the reference.
+E.reach = {
+	[21179] = { most = 3, keep = .7 }, [16921] = { most = 3, keep = .7 }, [1293183] = { most = 2, keep = .5 }, [1306622] = { most = 2 },
+	[1309005] = { most = 3, back = true }, [13532] = { most = 4 }, [11790] = { most = 3 }, [17196] = {}, [16559] = {}, [1314274] = {},
+	[1318068] = {}, [1318121] = {}, [17283] = {}, [6297] = {}, [26789] = { split = true }, [1295270] = { most = 5, split = true },
+	[12257] = {}, [18364] = {}, -- a breath and a fire around the one who wears it: each pulse is a spell of its own
+}
+-- How many it strikes when so many stand there.
+function E.reached(reach, enemies)
+	if not reach or enemies < 2 then return 1 end
+	if reach.back then return reach.most end
+	return reach.most and reach.most < enemies and reach.most or enemies
+end
 -- Oils, by consumable (consumables_imbues_auto_gen.go): an enchant of the weapon for a while. Their damage grows with
 -- each level above the one that first allows them, 17 and 12 at level 60. Spell power adds nothing since 22 December 2026.
 local OILS = {
@@ -172,7 +187,7 @@ local function resolveItems(p, c)
 		if def.onlyFamily and (not p.target or def.onlyFamily~=p.target.family) then return end
 		-- What waits for a harmful spell never starts here: a poison is a proc of the weapon, and only its ticks are heard
 		-- by an aura that cannot proc from procs (aura_helpers.go, canProcFrom).
-		if def.harmfulCast or def.hears=="spell" or def.hears=="rangedAuto" or def.kind=="mana" then return end
+		if def.harmfulCast or def.hears=="spell" or def.hears=="rangedAuto" or def.kind=="mana" and not c.mana then return end
 		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target
 		if def.mob and (not p.target or p.target.mob~=def.mob) then return end
 		local ppm=def.ppm
@@ -238,7 +253,7 @@ local function resolveItems(p, c)
 	for _, hand in ipairs({ "mh", "oh" }) do
 		local eid = p.enchants and p.enchants[hand]
 		local e = I.enchants[eid]
-		if e and (eid~=912 or (p.target and p.target.mob==2)) then
+		if e then
 			for _, def in ipairs(e.procs) do addProc(def, hand, e.name) end
 		end
 	end

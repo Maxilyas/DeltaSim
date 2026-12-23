@@ -48,6 +48,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 - **Une recharge** se termine un milliardième de seconde après l’heure prévue pour un sort qui l’attendait. Ce détail décide si un second sort passe avant.
 - **Révélation** se déclenche sur un coup simple, jamais sur un critique, une fois par sort, et part avec le sort suivant. Projectiles des Arcanes la garde jusqu’à un critique ou jusqu’à la fin. Chaque seconde de Blizzard est un sort de plus : elle peut la déclencher, sur le premier ennemi touché, et la suivante est alors critique sur tous.
 - **Givrefeu, six pièces** : 200 dégâts que rien du Mage ne multiplie, seulement ce que subit la cible.
+- **Legwraps of Gathering Flame** : leurs 15 points de dégâts des sorts comptent deux fois pour qui ne marche pas, du début à la fin du combat. De même pour les quatre autres classes qui lancent des sorts.
 - **Énigme, cinq pièces** : 5 % de toucher par sort raté, quatre fois.
 - **Charges des Arcanes** : la puissance vient de l’Intelligence du moment. Un bijou qui la baisse baisse aussi les charges déjà gagnées.
 - **Brûlures** : Explosion pyrotechnique et Givrefeu prennent la pénétration, Boule de feu non. Elles peuvent être critiques, Enflammer non.

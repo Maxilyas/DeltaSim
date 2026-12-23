@@ -4,14 +4,16 @@ from pathlib import Path
 import modules
 # A class that casts reads its trinkets in a table of its own (Casters.lua).
 USED='''
+local class=DeltaSimClasses.active
+local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil
 function used(id)
- if DeltaSimCasters then return DeltaSimCasters.uses[id] end
+ if X then return X.uses[id] end
  return DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
 end
 -- What is thrown from eight yards at least only serves a Hunter: the others never use it (tools/use_order.py).
 function shared()
  local list={}
- for id in pairs(DeltaSimCasters and DeltaSimCasters.uses or DeltaSimItems.items) do local u=used(id);if DeltaSimCatalog.items[id] and u and u.category==1141 and (not u.minRange or token=="HUNTER") then list[#list+1]=id end end
+ for id in pairs(X and X.uses or DeltaSimItems.items) do local u=used(id);if DeltaSimCatalog.items[id] and u and u.category==1141 and (not u.minRange or token=="HUNTER") then list[#list+1]=id end end
  return list
 end
 '''
@@ -54,7 +56,7 @@ assert(order(u(2),u(nil))=="2" and #{u(2),u(nil)}==2)
 def table(token):
     vm=modules.load(token);vm.execute(USED)
     proof=json.loads(Path("tests/use_order.json").read_text(encoding="utf-8"))[token]
-    delay=dict(vm.eval("DeltaSimUseOrder.delay[DeltaSimClasses.active.key]").items())
+    delay=dict(vm.eval("DeltaSimUseOrder.delay[DeltaSimClasses.active.combat and DeltaSimClasses.active.combat.key or DeltaSimClasses.active.key]").items())
     assert {r["id"]:r["kept"] for r in proof if r["kept"]}==delay and len(delay)>=2,token
     for r in proof:
         assert vm.eval("used(%d).category"%r["id"])==1141,r
@@ -109,6 +111,6 @@ if __name__=="__main__":
     import parallel
     # The classes that cast wear two trinkets of one cooldown in the presets of WoWSims, or in some changes of gear: their
     # references are compared in the order of the slots (tests/casters.py).
-    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","WARLOCK")]
-        +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180),("MAGE",1,18820,13968),("SHAMAN",1,22678,13968),("DRUID",1,22678,19950),("WARLOCK",3,22678,18820))])
+    parallel.run("use_order",[("rule",())]+[(f,(t,)) for f in ("table","references") for t in ("ROGUE","HUNTER","PALADIN","WARRIOR")]+[("table",(t,)) for t in ("MAGE","PRIEST","SHAMAN","DRUID","DRUID.cat","WARLOCK","SHAMAN.enhancement")]
+        +[("swap",a) for a in (("ROGUE",9,21180,13968,1200),("ROGUE",1,23041,18820),("HUNTER",1,21180,18820),("PALADIN",1,13965,21180,1200),("MAGE",1,18820,13968),("SHAMAN",1,22678,13968),("SHAMAN.enhancement",5,23570,13968,1200),("DRUID",1,22678,19950),("DRUID.cat",3,13171,23570,1200),("WARLOCK",3,22678,18820))])
     print("Shared trinket cooldown OK")

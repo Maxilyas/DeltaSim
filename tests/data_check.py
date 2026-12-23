@@ -184,3 +184,73 @@ for i in d["consumables"]:
         if row.plain:bold.append(i["id"])
         assert bool(row.plain)==bare(spell),(i["id"],row.name,spell)
 print("Effects without a defense type: %d of %d (%s) OK"%(len(bold),rolled,", ".join(map(str,sorted(bold)))))
+# How many enemies each thrown effect reaches (Engine.lua, E.reach), against the row of its spell: an area or a chain, its limit, what a
+# jump keeps, a shared amount (shared_utils.go, calcMultiTargetDamageOnAll). Every damage of our tables is asked, both ways.
+AREA={15,16,24,54,104,110,115,126,129,134} # resolve_spell.go, areaEnemyTargets
+named=re.search(r"var areaEnemyTargets = (.*?)\n\}\)",Path(".ref/forever/sim/core/spelldata/resolve_spell.go").read_text(encoding="utf-8"),re.S)[1]
+assert set(re.findall(r"TARGET_\w+",named))=={"TARGET_UNIT_SRC_AREA_ENEMY","TARGET_UNIT_DEST_AREA_ENEMY","TARGET_UNIT_SRC_AREA_FURTHEST_ENEMY","TARGET_UNIT_CASTER_AREA_ENEMY_CLUMP","TARGET_UNIT_RECT_CASTER_ENEMY","TARGET_UNIT_LINE_CASTER_TO_DEST_ENEMY"},"the targets that make an area changed"
+returning={int(n) for n in re.findall(r"ChainOrders\[(\d+)\]",Path(".ref/forever/sim/common/forever/items_weapons.go").read_text(encoding="utf-8"))}
+def reach(spell):
+    fired=re.search(r"TriggerID: (\d+)",heads[spell]) if "E_SCHOOL_DAMAGE," not in heads[spell] and "A_PERIODIC_DAMAGE," not in heads[spell] else None
+    head,_,body=heads[int(fired[1]) if fired else spell].partition("Effects:")
+    rows=re.findall(r"\{ID: \d+, SpellID: \d+.*",body)
+    hits=[r for r in rows if "E_SCHOOL_DAMAGE," in r] or [r for r in rows if "A_PERIODIC_DAMAGE," in r]
+    if not hits:return None
+    one=hits[0]
+    chain=int((re.search(r"ChainTargets: (\d+)",one) or [0,0])[1])
+    targets=re.search(r"ImplicitTarget\{(\d+), (\d+)\}",one)
+    if targets and AREA&{int(targets[1]),int(targets[2])}:
+        out={}
+        most=re.search(r"MaxTargets: (\d+)",head)
+        if most:out["most"]=int(most[1])
+        if "SplitsDamage: true" in head:out["split"]=True
+        return out
+    if chain<2:return None
+    keep=float(re.search(r"ChainAmp: ([\d.]+)",one)[1])
+    out={"most":chain}
+    if keep!=1:out["keep"]=keep
+    if spell in returning:out["back"]=True
+    return out
+thrown=set()
+for p in Path("DeltaSim").glob("*.lua"):
+    for m in re.finditer(r"\{[^{}]*\bkind\s*=\s*\"damage\"[^{}]*\}",p.read_text(encoding="utf-8")):thrown.add(int(re.search(r"\bspell\s*=\s*(\d+)",m[0])[1]))
+thrown|={i.onUse.spell for i in g.DeltaSimItems["items"].values() if i.onUse and i.onUse.pulses}
+ours={k:dict(v.items()) for k,v in g.DeltaSimEngine.reach.items()}
+wrong=["%d %s: %s, the reference says %s"%(k,re.search(r'Name: "([^"]*)"',heads[k])[1],ours.get(k),reach(k)) for k in sorted(thrown|set(ours)) if ours.get(k)!=reach(k)]
+assert not wrong,"\n"+"\n".join(wrong)
+print("Effects that reach several enemies: %d of %d, each as many as in the reference OK"%(len(ours),len(thrown|set(ours))))
+# The auras that a player carries (tools/auras.py): the file says what the reference says today.
+sys.path.insert(0,"tools")
+import auras,eol
+written,count=auras.text()
+assert eol.read("DeltaSim/Auras.lua")==written,"python tools/auras.py"
+print("Auras of a player: %s, as the reference has them OK"%count)
+# Nothing left unsaid: a piece or an enchant to which the reference gives a rule is counted, or its page says that it is not.
+import modules
+ruled,ruledEnch=set(),set()
+for f in Path(".ref/forever/sim").rglob("*.go"):
+    if f.name.endswith("_test.go") or "spelldata" in f.parts:continue
+    for a,b,c_,e,f_ in re.findall(r"NewItemEffect\((\d+)|\bItemID:\s*(\d+)|ForItem\((\d+)\)|NewEnchantEffect\((\d+)|EnchantID:\s*(\d+)",f.read_text(encoding="utf-8")):
+        if a or b or c_:ruled.add(int(a or b or c_))
+        if e or f_:ruledEnch.add(int(e or f_))
+# Threat and herbs change no fight. The spell damage of these leggings serves nobody who casts nothing.
+QUIET={2613,2621,8695};NOSPELL={"ROGUE","WARRIOR","DRUID.cat"}
+for token in ("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","WARLOCK","SHAMAN","DRUID","SHAMAN.enhancement","DRUID.cat"):
+    vm=modules.load(token);v=vm.globals();v.ids,v.eids=vm.table_from(sorted(ruled)),vm.table_from(sorted(ruledEnch))
+    silent=vm.execute('''
+local db,M,E,I,X=DeltaSimCatalog,DeltaSimProfiles,DeltaSimEffectInfo,DeltaSimItems,DeltaSimCasters
+local D,out=DeltaSimClasses.active.combat or {},{}
+for k=1,#ids do
+ local id=ids[k];local i,fits=db.items[id],false
+ if i then for _,s in ipairs(M.slots) do fits=fits or M.fits(i,s) end end
+ if fits and not (i.special or i.effects or i.set or i.mobs or i.area or i.areas or i.skills or i.petBonus or I.items[id] or X and (X.procs[id] or X.uses[id] or X.low[id] or X.idle[id])
+  or D.read and D.read[id] or E.tips[id] or E.out[id] or E.missing[id]) then out[#out+1]=id end
+end
+for k=1,#eids do
+ local id=eids[k];local e=M.enchants(id)[1]
+ if e and not (e.proc or e.mobs or e.flat or next(e.stats or {}) or E.enchTips[id] or E.enchOut[id] or I.enchants and I.enchants[id] or X and X.enchants[id]) then out[#out+1]=id end
+end
+return table.concat(out,",")''')
+    silent={int(n) for n in silent.split(",") if n}-QUIET-({278970} if token in NOSPELL else set())
+    assert not silent,(token,"has a rule and nobody says it",sorted(silent))
+print("Rules of the reference: %d pieces and %d enchants, each counted or told for the eleven engines OK"%(len(ruled),len(ruledEnch)))

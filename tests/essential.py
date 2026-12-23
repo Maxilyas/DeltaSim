@@ -108,8 +108,9 @@ assert(grey>1 and seen(S.texts["answer.guess"]) and seen(S.texts["answer.guessNo
 def advice():
     """Bags without anything to compare: the page names the most useful thing to look for, or what to do."""
     import goals
-    # The search ran before the window: the advice waits for nothing. Without that, the page says that it is looking.
-    vm=goals.rogue();vm.execute('login();SlashCmdList.DELTASIM("");S.Draw();local v=S.essentialModel();assert(#v.items==1 and v.items[1].free and v.advice)')
+    # The search ran before the window: the ten bare pieces are what this character can do today, and the page opens on them.
+    # Without that search, the page says that it is looking.
+    vm=goals.rogue();vm.execute('login();SlashCmdList.DELTASIM("");S.Draw();local v=S.essentialModel();assert(#v.items==1 and v.selected==v.items[1] and #v.selected.charms==10 and v.selected.focus.delta>30 and not v.advice)')
     vm=goals.rogue(goals=False)
     vm.execute('''
 login();DeltaSimDB.goalsAuto=nil;SlashCmdList.DELTASIM("");S.Draw()
@@ -230,9 +231,9 @@ W.undo();mockDrain(60000)
 press("Voir dans l’atelier");assert(E.page==5 and W.room=="pieces" and W.rooms.pieces.aspect=="poison")
 -- A click on a piece leaves the advice.
 E.navigate(1);press(S.loot.bags[1].name);assert(not S.essentialModel().selected.free)
--- Without an enchant, or with a talent point left: a door, no number.
-local bare=row("bare");assert(bare and not bare.focus and bare.go);E.tip="tip/bare";S.Draw();press("Voir")
-assert(W.rooms.pieces.aspect=="enchant" and not S.live.ench[W.rooms.pieces.slot] and not S.lastDrawError)
+-- Without an enchant: shoulders, whose enchants come with a later phase, and a bow that this Rogue never draws. No scope changes
+-- his damage: nothing is said.
+assert(#K.bare()==0 and not S.live.ench[3] and not S.live.ench[18] and not row("bare"))
 -- No poison on either blade: they last half an hour, nothing is said.
 mh,oh=nil,nil;S.read();assert(not S.live.poisons.mh and not row("poison"));rest();assert(not row("poison"))
 -- The best pair is on: nothing to say either.
@@ -269,6 +270,62 @@ assert(S.sheet.gear[16]==S.live.gear[17] and S.sheet.gear[17]==S.live.gear[16] a
 assert(S.same(S.sheet.poisons,S.loot.baseline().poisons),"a poison belongs to the hand")
 ''')
     print("Free advice: poisons, weapons swapped, enchants missing, same numbers as a direct simulation, tried and undone OK")
+
+def bare():
+    """The pieces without an enchant: the best one for each, measured with the window closed, then all of them at once. A place
+    that nothing improves is not told. The list of the workshop keeps to these pieces."""
+    LOGIN=display.ROGUE_LOGIN.replace("d.durationVariation=0","d.durationVariation=0;d.goalsAuto=false")
+    vm=display.session("ROGUE",first=True)
+    vm.globals().mockGoals=True
+    vm.execute('''
+local ench=DeltaSimPresets[3].ench
+was={[9]=ench[9],[10]=ench[10],[15]=ench[15]}
+assert(was[9] and was[10] and was[15]);ench[9],ench[10],ench[15]=nil,nil,nil
+Auctionator={API={v1={GetAuctionPriceByItemID=function() return 20000 end}}}
+C_TradeSkillUI={GetRecipeSchematic=function(id) return {reagentSlotSchematics={{required=true,quantityRequired=4,reagents={{itemID=10940}}}}} end}
+'''+LOGIN+'''
+S,M,E,W,K=DeltaSim,DeltaSimProfiles,DeltaSim.essential,DeltaSim.workshop,DeltaSim.tips
+function rest() S.worth.wake();mockDrain(600000);assert(not S.worth.lastError and not S.worth.awake and not S.lastDrawError,S.worth.lastError or S.lastDrawError) end
+function row() for _,e in ipairs(K.rows()) do if e.key=="tip/bare" then return e end end end
+-- Nothing is measured when the search is off: the pieces, and the way to their list.
+local e=assert(row());assert(not e.focus and e.go and #e.charms==5 and not e.charms[1].enchant and not e.charms[1].wait)
+SlashCmdList.DELTASIM("");E.navigate(1);E.tip=e.key;assert(seen("Voir") and seen(S.names.of(S.live.gear[9])))
+for _,c in ipairs(S.layout()) do assert(c.k~="label" or c.text~="…","a number that nobody measures") end
+S.frame:Hide();DeltaSimDB.goalsAuto=true;assert(row().charms[1].wait);rest()
+e=assert(row(),"no advice for three bare pieces")
+local r=e.focus
+-- The shoulders, whose enchants come with a later phase, and the bow that nobody draws left the list. The three others are there
+-- with their best enchant.
+assert(#e.charms==3 and r and r.delta>r.margin and r.samples==K.firm and e.name:find("^3 "))
+local base=S.loot.baseline();local other=M.copy(base);e.apply(other)
+for _,c in ipairs(e.charms) do assert(c.enchant and c.sure and c.price=="8,0 po" and other.ench[c.slot]==c.enchant.id and not base.ench[c.slot],c.slot) end
+local a,b=DeltaSimEngine.Run(M.build(base,DeltaSimDB),r.samples,S.seed),DeltaSimEngine.Run(M.build(other,DeltaSimDB),r.samples,S.seed)
+local delta,margin=S.pairedDiff(a.samples,b.samples,r.samples)
+assert(math.abs(delta-r.delta)<1e-9 and math.abs(margin-r.margin)<1e-9,"not the numbers of a direct simulation")
+-- As good as what this character had there, or better.
+local old=M.copy(base);for slot,id in pairs(was) do old.ench[slot]=id end
+local c=DeltaSimEngine.Run(M.build(old,DeltaSimDB),r.samples,S.seed)
+local gap,room=S.pairedDiff(c.samples,b.samples,r.samples);assert(gap>-room-.5,gap.." "..room)
+-- On the page: above the bags, each piece with its number, and the piece that was read at first stays.
+SlashCmdList.DELTASIM("");E.tip=nil;rest();E.navigate(1);S.Draw()
+local v=S.essentialModel();assert(v.items[1].key=="tip/bare" and not v.selected.free)
+press(e.name);display=S.layout()
+for _,c in ipairs(e.charms) do assert(seen(S.describe.enchant(c.enchant)),c.slot) end
+-- One click opens the list of a place, another one the list of the three places.
+press("Voir dans l’atelier")
+local R=W.rooms.pieces
+assert(E.page==5 and R.aspect=="enchant" and R.whole=="bare")
+local places={};for _,q in ipairs(R.shown) do places[q.slot]=true end
+assert(places[9] and places[10] and places[15] and not places[1] and not places[16] and seen("Manquants"))
+press("Partout");assert(R.whole==true);places={};for _,q in ipairs(R.shown) do places[q.slot]=true end;assert(places[1] and places[16])
+E.navigate(1);press("Essayer sans l’équiper");assert((S.message or ""):find("À l’essai : 3 enchantements",1,true),S.message);mockDrain(60000)
+for slot in pairs(was) do assert(S.sheet.ench[slot]==other.ench[slot] and not S.live.ench[slot]) end
+W.undo();mockDrain(60000)
+-- The numbers come back with the character, without a fight.
+local list=DeltaSimDB.characters;local saved=S.worth.record().tips;local n=0;for key in pairs(saved) do if key:find("^charm") then n=n+1 end end;assert(n>6)
+''')
+    display.checked_layout(vm,"bare")
+    print("Bare pieces: the best enchant of each, together as in a direct simulation, tried, and the list that keeps to them OK")
 
 def small_screen():
     """The native tooltips of both pieces, at a reduced scale, beside a real pooled click region."""
@@ -332,5 +389,5 @@ for _,cmd in ipairs({"atelier","boss","combat","reglages","sacs"}) do SlashCmdLi
 
 if __name__=="__main__":
     import parallel
-    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("drop",()),("free",()),("estimates",()),("small_screen",())])
+    parallel.run("essential",[("words",()),("advice",()),("tour",()),("together",()),("drop",()),("free",()),("bare",()),("estimates",()),("small_screen",())])
     print("Main window against its numbers OK")

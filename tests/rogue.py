@@ -175,6 +175,35 @@ def clocks():
     assert swings(.5)==72 and swings(.001)==73,("a sword of 2.5 seconds",swings(.5),swings(.001))
     print("The first swings OK")
 
+def order():
+    """While the global cooldown runs, only an explosive goes: what has none of its own waits for it (apl_actions_casting.go)."""
+    went=load().eval("""function(rounds)
+ local went,known={},setmetatable({},{__index=function() return true end})
+ local cast=setmetatable({},{__index=function(_,id) return function() went[#went+1]=id;return true end end})
+ local seed=7
+ local function draw(n) seed=seed*48271%2147483647;return seed%n end
+ local free,locked=0,0
+ for _=1,rounds do
+  local talents={}
+  for _,name in ipairs{"ColdBlood","Premeditation","Preparation","AdrenalineRush","BladeFlurry","GhostlyStrike","DeathMark","Hemorrhage","SerratedBlades"} do
+   if draw(2)==1 then talents[name]=draw(5)+1 end
+  end
+  local c={talents=talents,known=known,useSnD=draw(2)==1,useVanishGarrote=draw(2)==1,ruptureMode=draw(3)}
+  local go,hold=DeltaSimAPL(c,cast,function(a) went[#went+1]=a;return true end,function() return 30 end,function() return false end)
+  local s={10+draw(40),draw(101),draw(6),draw(150),draw(2)==1}
+  -- Eleven ends of effects, then nine cooldowns, about the present time.
+  for i=6,25 do s[i]=draw(80) end
+  for k in pairs(went) do went[k]=nil end
+  hold(unpack(s,1,25));locked=locked+#went
+  for k in pairs(went) do went[k]=nil end
+  go(unpack(s,1,25));free=free+#went
+ end
+ return free,locked
+end""")
+    free,locked=went(400)
+    assert free>200 and locked==0,("techniques of the list, free and while the global cooldown runs",free,locked)
+    print("The global cooldown holds the whole list OK")
+
 def worn(set,n):
     """n pieces of a set, one per slot."""
     f=load().eval("""function(id,n) local o,M={},DeltaSimProfiles
@@ -194,5 +223,5 @@ def sets():
     print("Set bonuses OK")
 
 if __name__=="__main__":
-    for name in [a for a in sys.argv[1:] if a in globals()] or ["poisons","wounds","buffs","uses","damage","clocks","sets"]:globals()[name]()
+    for name in [a for a in sys.argv[1:] if a in globals()] or ["poisons","wounds","buffs","uses","damage","clocks","order","sets"]:globals()[name]()
     print("Rogue OK")

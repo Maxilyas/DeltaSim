@@ -46,8 +46,24 @@ C_TradeSkillUI={GetRecipeSchematic=function(id) return {reagentSlotSchematics={{
 Auctionator={API={v1={GetAuctionPriceByItemID=function(caller,id) assert(caller=="DeltaSim");return id==14344 and 10000 or nil end}}}
 assert(I.cost(same[25080])==2 and not I.cost(same[23800]))
 Auctionator.API.v1.GetAuctionPriceByItemID=function(_,id) return id==14344 and 10000 or 30000 end
+do
+ -- A piece has the price of its own tooltip, asked by its link. By its number when the link is not there yet, or is not known.
+ local v1,items=Auctionator.API.v1,C_Item
+ local ask=v1.GetAuctionPriceByItemID
+ v1.GetAuctionPriceByItemID=function(_,id) return id==2244 and 980000 or ask(_,id) end
+ v1.GetAuctionPriceByItemLink=function(caller,link) assert(caller=="DeltaSim" and link:find("item:2244",1,true));return 858898 end
+ v1.GetAuctionAgeByItemLink=function() return 1 end
+ C_Item=setmetatable({GetItemInfo=function(id) if id==2244 then return "Krol Blade","|Hitem:2244::::::::60:::::|h[Krol Blade]|h" end end},{__index=items})
+ assert(math.abs(S.insights.price(2244,true)-85.8898)<1e-9 and S.insights.price(2245,true)==3)
+ v1.GetAuctionAgeByItemLink=function() return 9 end;assert(S.insights.price(2244,true)==nil)
+ v1.GetAuctionAgeByItemLink,v1.GetAuctionPriceByItemLink=nil,nil;assert(S.insights.price(2244,true)==98)
+ C_Item,v1.GetAuctionPriceByItemID=items,ask
+end
 assert(I.cost(same[25080])==2 and I.cost(same[23800])==6)
 Auctionator,C_TradeSkillUI=nil,nil
+-- A tooltip goes to the line between two facts, never after a point, and a color goes on with the next line.
+assert(S.parted("+27 DPS   ·   ± 3,3 à 95 %   ·   200 combats simulés\ncourt   ·   ici",14)=="+27 DPS   ·   ± 3,3 à 95 %\n200 combats simulés\ncourt   ·   ici")
+assert(S.parted("|cff9cb2caInactif   ·   à 3 pièces   ·   Chance de récupérer 20 points d’énergie|r",14)=="|cff9cb2caInactif   ·   à 3 pièces|r\n|cff9cb2caChance de récupérer 20 points d’énergie|r")
 -- The place of a followed piece is announced once, and the piece itself when it drops.
 I.toggle(17068);I.toggle(11815)
 local count=#printed

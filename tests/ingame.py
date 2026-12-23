@@ -188,7 +188,7 @@ function agree()
    local v=V.of(item,item.result)
    local r=v.rows[v.best or 1]
    local answer,word=V.answer(r)
-   if answer=="up" or answer=="same" and word~="Pareil" then want=({["À vérifier"]="check",["Compromis"]="mixed"})[word] or answer end
+   if answer=="up" or answer=="same" and word~="Pareil" then want=({["À vérifier"]="check",["Incertain"]="mixed"})[word] or answer end
    if r.delta and not r.settled then want="-" end
   end
   assert(face==want,where.." "..tostring(link).." : "..face.." instead of "..want);n=n+1
@@ -279,8 +279,8 @@ def leveling():
     vm=session(27)
     vm.execute(AGREE+"""
 worn={[16]=776,[17]=14151,[5]=2041,[8]=1121,[10]=1978,[11]=1156}
--- A trade-off, a clear loss, a gain on an empty slot, another weapon type, the piece worn, one for later, casters only.
-mockBags[0]={mockItem(720),mockItem(4768),mockItem(252447),mockItem(16886),mockItem(1156),mockItem(8250),mockItem(118)}
+-- An uncertain one, a clear loss, a gain on an empty slot, another weapon type, the piece worn, one for later, casters only.
+mockBags[0]={mockItem(273805),mockItem(4768),mockItem(252447),mockItem(16886),mockItem(1156),mockItem(8250),mockItem(118)}
 openBags();login()
 local S,V=DeltaSim,DeltaSim.verdict
 assert(row(0)=="mixed - up check - - -" and agree()==7 and engineCalls==0,row(0))
@@ -585,9 +585,9 @@ DeltaSim.insights.toggle(15063);assert(words(6)=="Aucun écart de DPS, avec tes 
     print("Tooltips: places held while waiting, only our own lines, numbers aligned on the gauge, tie, details and favourite OK")
 
 QUALITY={0:"#9D9D9D",1:"#FFFFFF",2:"#1EFF00",3:"#5CA4FF",4:"#C58BFF",5:"#FF8000"}
-def shot(vm,item,shift=False):
+def shot(vm,item,shift=False,suffix=0):
     """A piece of the bags, with the answer that was ready before the hover."""
-    g=vm.globals();g.link=vm.eval("mockItem(%d)"%item)
+    g=vm.globals();g.link=vm.eval("mockItem(%d,0,%d)"%(item,suffix) if suffix else "mockItem(%d)"%item)
     vm.execute("function IsShiftKeyDown()return %s end;GameTooltip:hover(link)"%str(shift).lower())
     v=vm.eval("DeltaSim.loot.parse(link)");slot=vm.eval("DeltaSimProfiles.slotNames")[v.slots[1]]
     lines=vm.eval("GameTooltip:body()").split("\n");vm.execute("GameTooltip:Hide()")

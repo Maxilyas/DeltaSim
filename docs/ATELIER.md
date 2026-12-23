@@ -22,13 +22,28 @@ La fiche (`S.sheet`) porte l’équipement, les enchantements, les talents et la
 
 | Salle | Contenu |
 | --- | --- |
-| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid (mon niveau, avant 60), mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or |
+| Pièces | Un emplacement, ce qu’il porte, et tout le catalogue de la classe. Objet, enchantement, suffixe, poison et pierre. Filtres : tout, hors raid (mon niveau, avant 60), mes affaires, suivies. « Tout le personnage » compare les enchantements de tous les emplacements, par gain ou par pièce d’or. Sans combat, chaque image porte le signe de sa réponse : flèche verte, flèche rouge ou « ± » ([la barre](PROGRESSION.md#la-barre-du-verdict)) |
 | Talents | Les trois arbres. Chaque talent montre ce qu’il rapporte ou ce que coûterait son retrait. [Mes meilleurs talents](#mes-meilleurs-talents), spécialisations connues, races, code WoWSims |
-| Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur |
+| Préparation | Améliorations du groupe, consommables, affaiblissements de l’ennemi, poisons et pierres, chacun avec sa valeur. [Comme en ce moment](#comme-en-ce-moment) lit ce que le joueur porte vraiment |
 | Adversaire | Six combats de départ et les lieux du moment, en images (`Emblems.lua`). Durée, niveau, armure, type ; derrière un bouton, nombre de cibles, renforts et pause. Chaque choix de la rotation montre ce qu’il change. [Régler ma façon de jouer](#régler-ma-façon-de-jouer) trouve la meilleure combinaison |
 | Tenues | Comparer des tenues entières en solo, en donjon et en raid, avec ce que rapporte chaque pièce. Lire [celle d’un autre joueur](#la-tenue-dun-autre-joueur). Chercher [la meilleure](OBJECTIFS.md#la-tenue-idéale), puis [les talents et les habitudes qui lui vont](#la-tenue-puis-les-talents-et-les-habitudes). Importer et exporter |
 
 Une salle ne s’affiche que si elle a un sens : pas de préparation en mode EP, pas d’adversaire avant le niveau 60.
+
+## Comme en ce moment
+
+Un bouton de la salle Préparation, au niveau 60 : la fiche prend les améliorations, l’élixir, le repas et la pierre que le joueur a sur lui à cet instant (`Present.lua`). **Annuler** revient à la préparation d’avant.
+
+- **Ce qui est lu** : les auras du joueur (`C_UnitAuras.GetBuffDataByIndex`) et l’enchantement temporaire de chaque arme. `Auras.lua` dit à quoi correspond chaque numéro. `tools/auras.py` l’écrit d’après WoWSims, tous les rangs compris, et `tests/data_check.py` vérifie qu’il est à jour.
+- **Un repas** laisse la même aura pour vingt plats : c’est le nombre qu’elle donne qui dit lequel. Sans ce nombre, aucun plat n’est supposé.
+- **Un rang plus faible** que celui du niveau 60 compte comme lui, et la page le dit.
+- **Ce que la classe lance elle-même** dans ses combats simulés, le Cri de guerre d’un Guerrier ou les totems d’un Chaman, n’est pas pris pour l’aide d’un autre. L’aura dit qui l’a donnée.
+- **Une potion, une rune ou un explosif** ne laissent pas d’aura : le bouton les retire, le joueur les remet s’il compte s’en servir.
+- **Le jeu peut cacher une aura**, en combat surtout (`UnitAuraDocumentation.lua`). Cachée parmi d’autres, elle manque ; si tout est caché, rien ne change et une phrase le dit.
+
+**Mes vrais combats** s’en sert aussi : ce que le joueur portait se lit au début du combat, ou à sa fin quand le jeu l’a caché, et les potions dans les sorts lancés. La simulation à côté joue alors avec cela, pas avec la préparation de l’Atelier. Les affaiblissements de l’ennemi, eux, restent ceux de la préparation : personne ne peut les lire pendant le combat.
+
+`tests/present.py` joue tout cela dans un client simulé. Rien n’a encore été vu en jeu.
 
 ## D’où viennent les nombres d’une liste
 
@@ -181,7 +196,7 @@ La fenêtre d’inspection n’est ni modifiée ni accrochée à une fonction. L
 
 ## Échanger une tenue
 
-`Exchange.lua` lit et écrit le format des addons d’export de WoWSims : un texte JSON avec la classe, la race, le niveau, les talents et les pièces. La race d’un texte importé n’est pas appliquée. Une pièce inconnue est comptée et signalée. La ligne pour Pawn reprend les poids mesurés par la page Combat, pour cette tenue et ce combat.
+`Exchange.lua` lit et écrit le format des addons d’export de WoWSims : un texte JSON avec la classe, la race, le niveau, les talents et les pièces. La race d’un texte importé n’est pas appliquée. Une pièce inconnue est comptée et signalée. **Tout le combat** (`X.fight`) ajoute la préparation, l’adversaire et les options de la page : de quoi retrouver le DPS de DeltaSim sur le site, par **Import**, **JSON**. C’est le texte dont se sert `tests/any_check.py`, qui le fait jouer à la référence. Les habitudes de jeu, le lieu et la pause n’y sont pas. La ligne pour Pawn reprend les poids mesurés par la page Combat, pour cette tenue et ce combat.
 
 ## Ajouter une salle
 

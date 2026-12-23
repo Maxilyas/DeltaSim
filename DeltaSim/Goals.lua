@@ -1208,6 +1208,13 @@ end
 function G.settled()
  return G.quiet and not G.blocked and not G.error and not G.facts and not S.ep and G.sign~=nil and S.same(G.sign,signature()) or false
 end
+-- Are the numbers of the places those of the sheet and of the fight of right now? Asked at each drawing: read once for each change.
+local asked,answer
+function G.current()
+ if not G.collected or not G.sign then return false end
+ if asked~=S.version or answer~=G.sign then asked,answer=S.version,S.same(G.sign.context,S.auto.inputs()) and G.sign or nil end
+ return answer==G.sign
+end
 -- The places are in points, in statistics or in damage. When the player changes it, or reaches level 60, they are of no use
 -- any more: a page that reads one kind as another one stops on an error. The search in progress leaves with them.
 function G.forget()

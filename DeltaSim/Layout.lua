@@ -31,7 +31,7 @@ function S.shorten(text,n)
 end
 -- The main window. recovering draws its frame alone, after a page that failed.
 function S.layout(recovering)
- S.wheel=nil
+ S.native.unroll()
  return S.compose(function(ui)
   local v=S.essentialModel(recovering)
   if v then

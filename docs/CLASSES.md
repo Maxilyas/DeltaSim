@@ -1,6 +1,6 @@
 # Les neuf classes
 
-Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour Armes et Fureur, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, le [Chaman](CHAMAN.md) pour Élémentaire, le [Druide](DRUIDE.md) pour Équilibre. Leurs autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
+Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : DeltaSim simule leurs combats au niveau 60. Les cinq autres classes en ont un pour une partie de leurs rôles : le [Guerrier](GUERRIER.md) pour Armes et Fureur, le Paladin pour Vindicte, le [Prêtre](PRETRE.md) pour Ombre, le [Chaman](CHAMAN.md) pour Élémentaire et Amélioration, le [Druide](DRUIDE.md) pour Équilibre et Chat. Leurs autres rôles sont comparés sans combat, par leurs statistiques, et au niveau 60 par les poids que publie WoWSims, quand il y en a. DeltaSim le leur dit sur la page **Rôle** et n’écrit jamais le mot DPS pour eux.
 
 | Classe | Rôles | Points au niveau 60 | Destinations de talents |
 | --- | --- | --- | ---: |
@@ -9,8 +9,8 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 | Mage | Arcanes, Feu, Givre | des combats | 6 |
 | Démoniste | Affliction, Démonologie, Destruction, simulées au niveau 60 | aucun poids publié | 5 |
 | Prêtre | Ombre, simulée au niveau 60 ; Châtiment, Discipline, Sacré | tous : une cible ou tout le raid pour les soins | 3 |
-| Chaman | Élémentaire, simulé au niveau 60 ; Amélioration, Restauration | les deux premiers | 4 |
-| Druide | Équilibre, simulé au niveau 60 ; Chat, Ours, Restauration | les trois premiers | 4 |
+| Chaman | Élémentaire et Amélioration, simulés au niveau 60 ; Restauration | les deux premiers | 4 |
+| Druide | Équilibre et Chat, simulés au niveau 60 ; Ours, Restauration | les trois premiers | 4 |
 
 **Le rôle.** `Roles.lua` retient, dans l’ordre : le choix du joueur, la destination de ses talents, ses talents (l’arbre qui a le plus de points, puis la destination la plus proche entre Chat et Ours), et sinon le rôle habituel de la classe. La page dit d’où il vient. Quelques talents du [Prêtre](PRETRE.md#son-rôle) ne comptent pas, d’autres désignent le Châtiment. Choisir une nouvelle destination remplace le choix : le dernier geste gagne. Au niveau 60, une classe qui se bat n’a plus de page pour sa destination : celle qu’elle gardait de ses niveaux ne compte plus, ses talents parlent. La barre du bas montre toujours le rôle : un clic en change avant le niveau 60, ou ouvre le choix dans les Réglages quand un combat répond.
 
@@ -30,12 +30,24 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 - Un fichier de profil, chargé pour ce moteur seulement, après `EquipmentPoints.lua` et avant `UI.lua`. `ManaProfiles.lua` sert de modèle. Il remplit `class.combat` (`auto`, `detect`, `choose`, `migrate`, `potions`), remplace `M.live`, `M.build`, `M.preset`, `M.prepareRaid`, `M.stoneFits`, `M.rateKey`, `M.partialItem` et `M.partialEnchant`, et met `class.mode="simulation"`. `M.build` rend les points tant que `S.ep` est là, et une phrase dans `p.error` plutôt qu’une erreur. Une classe de mêlée peut garder `ManaProfiles.lua`, qui additionne les pièces, et donner ses caractéristiques par `class.combat.sheet`, comme `WarriorProfiles.lua`.
 - Un rôle laissé de côté lit encore les pièces d’avant le niveau 60 : `Facts.sync` les garde pour lui et les retire quand un combat répond.
 - `db.sets`, vide pour une classe sans moteur, reçoit les bonus d’ensemble de la classe. Un effet qui manque à `Items.lua` s’ajoute dans `tools/effect_rules.py`. Ce qui n’est pas simulé doit rendre `M.partialItem` vrai : la pièce est alors annoncée « à vérifier ».
+- Les pièces que portent les classes qui frappent, armes à deux mains, bâtons, mailles, plaques et pièces de la classe, sont lues dans la référence par `tools/striker_effects.py`, avec les règles du Guerrier (`tools/warrior_effects.py`). Quatre listes par classe : ce que son fichier lit lui-même (`own`, puis `D.read`), ce qui ne change rien à ses combats (`asleep`), ce qui s’écrit à la main (`special`), ce que personne ne sait compter (`unread`). Une pièce que personne n’a rangée arrête la génération. `ManaProfiles.lua` charge ces lignes, `ManaEngine.lua` les joue, et `tools/class_wear.py` joue chacune dans la référence.
 - Un moteur : `E.Prepare(profil)`, puis `E.NewFight(c)` qui rend la fonction jouant un combat et rendant sa durée. `E.Run` joue les séries pour tous. Chaque décision a sa suite de hasard, nommée d’après ce qu’elle décide ([MOTEUR.md](MOTEUR.md)). `ManaEngine.lua` lit la classe par `class.combat.fight`. Pour un lanceur de sorts, `CasterEngine.lua` et `CasterProfiles.lua` font déjà tout ce qui n’est pas propre à la classe : suivre [MAGE.md](MAGE.md), puis [PRETRE.md](PRETRE.md) pour une classe dont un seul rôle se bat.
 - L’écran : les poids de `UI.lua`, les techniques de `Icons.lua`, les habitudes de `RoomTarget.lua`, dont se sert la recherche de `Search.lua`, les potions de `RoomPrep.lua`, le détail d’`Insights.lua`. Chercher `S.mana` : sans `hunter` ni `warrior`, ces endroits supposent un Paladin, sauf si la classe répond elle-même (`weights`, `lines`, `caps`, `habits`, `lists`, `priority`, `help`, `drink`, `icon`, `cooldowns` de `CasterProfiles.lua` et `MageCombat.lua`).
 
+**Deux moteurs dans une classe.** Un Chaman lance ou frappe, un Druide est un sélénien ou un félin : deux façons de se battre qui n’ont rien en commun. Dans `PLAIN`, `engines=dict(elemental='caster',enhancement='mana')` donne un moteur à chaque rôle qui se bat, `fights` les nomme tous, et `engine` est celui du premier rôle. Un seul est en place à la fois (`Stage.lua`) :
+
+- Au chargement, chaque moteur trouve la place comme elle était avant le premier. Ce que ses fichiers y changent est gardé à part : les fonctions de `DeltaSimProfiles` et de `DeltaSimEngine`, `class.combat`, les bonus d’ensemble, les améliorations, les consommables, les effets des pièces et leurs phrases. Un fichier peut donc être écrit comme si la classe n’avait que lui. Une table qui n’est pas dans la liste de `Stage.lua` reste commune aux deux.
+- Les fichiers d’un moteur se suivent dans `DeltaSim.toc`. Ceux d’une classe qui frappe vont entre `WarriorCombat.lua` et `Casters.lua`, et commencent par `if not class or class.key~="…" or class.engine~="mana" then return end`.
+- `R.sync` met en place le moteur du rôle à chaque lecture (`DeltaSimStage.play`). Un rôle sans moteur garde celui du premier rôle. `R.plays(rôle)` dit si celui qui est en place le joue ; `R.fights` si l’un des deux le peut.
+- `M.live(state,found)` reçoit en second le rôle qui vient d’être trouvé, quand son moteur prend la place : si personne ne peut lire les talents, c’est une destination de ce rôle qui les remplace, et jamais celle d’un autre.
+- `class.combat.key`, `"SHAMAN.enhancement"` par exemple, nomme le second moteur dans `UseOrder.lua` et `Proof.lua`. Les tests le demandent sous ce nom : `modules.load("SHAMAN.enhancement")`, `engine --class SHAMAN.enhancement`, `tools/use_order.py SHAMAN.enhancement --save`.
+- Une tenue gardée avec l’autre moteur donne ses pièces, ni ses talents ni ses habitudes (`R.foreign`).
+
+`tests/stage.py` vérifie le tout.
+
 **5. Les références.** Ajouter les destinations de la classe à `tools/class_bench.go`, qui joue la rotation d’origine de WoWSims, puis les cas à `tests/combat_refs.json`. Ou lui donner son propre banc, comme `tools/warrior_bench.go` : caractéristiques, tenues, plusieurs cibles, habitudes, pièces et talents un par un. `tests/combat_check.py` compare, `tools/proof.py` écrit l’écart que le petit « ? » montre au joueur. Pas de moteur sans cette mesure.
 
-`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py`, `tests/shaman.py` et `tests/druid.py` celles d’une classe dont un seul rôle se bat : ce sont les exemples à suivre.
+`tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py` celles d’une classe dont un seul rôle se bat, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
 ## Les autres classes avant le niveau 60
 
@@ -66,7 +78,7 @@ Lue comme du Lua ordinaire, la même table demanderait 19 Mo au sommet à chaque
 ## Ce qui s’écarte de la référence
 
 - Le Paladin Sacré compte aussi les dégâts des sorts, rangés **Pour tuer**. La référence ne les garde pas pour lui. Ses jugements s’en servent quand il avance seul, et ses pièces de soin en portent toutes un peu.
-- Six pièces du Paladin donnent 1 à 4 dégâts physiques et un enchantement donne 150 mana. Ses statistiques les comptent, ses combats ne les lisent pas encore.
+- **Lapidis Tankard of Tidesippe** est une boisson, qui demande de rester assis hors combat : elle ne compte pas. La référence la boit au milieu du combat, 2 490 points de mana.
 - Un poids négatif vaut 0 : les points du Prêtre Ombre donnent −0,09 à la hâte, et une statistique utile ne doit pas faire perdre de points.
 - Le poids d’un score vaut aussi pour son pourcentage. Quand un rôle frappe et lance des sorts, il est partagé entre les deux.
 - La puissance d’attaque en forme animale vaut la puissance d’attaque.

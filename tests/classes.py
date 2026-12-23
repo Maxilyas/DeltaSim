@@ -22,7 +22,7 @@ CLASSES={
  "DRUID":("Druide",("balance","cat","bear","restoration"),"Idole"),
 }
 # The roles that an engine plays at level 60.
-FIGHTS={"WARRIOR":("arms","fury"),"PALADIN":("retribution",),"PRIEST":("shadow",),"SHAMAN":("elemental",),"DRUID":("balance",),"WARLOCK":CLASSES["WARLOCK"][1]}
+FIGHTS={"WARRIOR":("arms","fury"),"PALADIN":("retribution",),"PRIEST":("shadow",),"SHAMAN":("elemental","enhancement"),"DRUID":("balance","cat"),"WARLOCK":CLASSES["WARLOCK"][1]}
 HEARD='function heard(text) return said(text)>0 end\n'
 CLIENT=leveling.CLIENT+quests.QUEST+HEARD+'''
 engineCalls=0
@@ -166,8 +166,8 @@ function expected(item,slot)
  return out
 end
 '''
-def session(token,level,saved=None):
-    vm=display.session(token,first=saved is None,level=level,saved=saved)
+def session(token,level,saved=None,after=None):
+    vm=display.session(token,first=saved is None,level=level,saved=saved,after=after)
     vm.execute(CLIENT.replace("local run=DeltaSimEngine.Run","local token=\"%s\"\nlocal run=DeltaSimEngine.Run"%token),name="classes client")
     vm.execute("level=%d"%level)
     return vm
@@ -241,11 +241,19 @@ for _,e in ipairs(v.items) do
      assert(seen[key] or not role.count[key] and twin and (role.count[twin] or key=="heal") and seen[twin],e.name.." forgets "..key)
     end
    end
-   -- Never more affirmative than the numbers, and an effect nobody counts leaves the question open.
+   -- Never more affirmative than the numbers: they all go the same way, or what rises clearly outweighs what falls (Path.lua). An
+   -- effect nobody counts leaves the question open.
    local up,down=false,false
    for _,fact in ipairs(row.facts) do if fact.delta and not fact.neutral then if fact.delta>0 then up=true else down=true end end end
    local face=V.answer(row)
-   if face=="up" then assert(up and not down or row.open=="guard",e.name) elseif face=="down" then assert(down and not up or row.open=="guard",e.name) end
+   local rises,falls=S.path.balance(row.facts)
+   local weapon=DeltaSimCatalog.items[item.id].low
+   if face=="up" then assert(up and not down or row.open=="guard" or row.weighed and (rises>=1.25*falls or weapon),e.name)
+   elseif face=="down" then assert(down and not up or row.open=="guard" or row.weighed and (falls>=1.25*rises or weapon),e.name) end
+   -- The bar never leaves the side of its answer, and is there for every answer that weighs something.
+   local gap,low,high,half=V.scale(row)
+   if gap then assert(half>0 and low<=gap+1e-9 and high>=gap-1e-9 and (face~="up" or low>=0 and gap>0) and (face~="down" or high<=0 and gap<0),e.name.." bar") end
+   assert(gap or row.direction=="equal" or row.cause,e.name.." has no bar")
    if R.silent(S.live.gear[row.slot]) and row.slot~=16 then assert(face~="up",e.name.." hides an effect of the worn piece") end
    if R.silent(item.id) then assert(face~="down",e.name.." hides an effect") end
   elseif row.delta then
@@ -486,11 +494,18 @@ for code,want in pairs({["02"]="shadow first",["02--005"]="shadow first",["025"]
 end
 for _,b in ipairs(S.class.builds) do assert(R.guess(DeltaSimCharacter.ParseTalentString(b.code)).key==b.role,b.name) end
 ''',name="priest")
-    # The levels: statistics, then points, in the same session.
+    # The levels: statistics, then points for a role without a fight, in the same session.
+    up=session("DRUID",59)
+    up.execute('''
+-- The cat, his first role, has fights played in advance from level 50 on; the bear has none, neither then nor at level 60.
+begin();R.choose("bear");settle();assert(not S.ep and S.facts.available() and R.now.key=="bear");local calls=engineCalls
+levelUp(60);settle();assert(S.live.level==60 and S.ep and not S.facts.available() and engineCalls==calls,engineCalls-calls)
+''',name="level 60")
+    # The Shaman who strikes, the first role of his class, has his fights there.
     up=session("SHAMAN",59)
     up.execute('''
 begin();assert(not S.ep and S.facts.available() and R.now.key==S.class.first)
-levelUp(60);settle();assert(S.live.level==60 and S.ep and not S.facts.available() and engineCalls==0,tostring(S.ep))
+levelUp(60);settle();assert(S.live.level==60 and S.engine=="mana" and S.unit=="DPS" and not S.ep and not S.facts.available(),tostring(S.engine))
 ''',name="level 60")
     up=session("WARRIOR",59)
     up.execute('''
@@ -837,7 +852,8 @@ local role,held=R.now.key,worn
 db.items[911].proc=2;R.choose("arms");worn={[16]=911};reread()
 local v=row(912,16);assert(v.direction=="gain" and v.told==S.text("effect.mine","2") and #v.list==1,v.told)
 worn={[16]=912};reread();v=row(911,16);assert(v.direction=="loss" and v.told==S.text("effect.only","2"))
-db.items[911].proc=4;v=row(911,16);assert(v.open=="effect" and v.told==S.text("effect.only","4"))
+-- Four points a second against two and a half less on the blows: its worth is known, for half or for all, and nothing prevails.
+db.items[911].proc=4;v=row(911,16);assert(v.open=="mixed" and v.tilt.low<0 and v.tilt.high>0 and v.told==S.text("effect.only","4"))
 local shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="effet ≈ 4/s" and shown.warnings[1]==shown.told)
 db.items[911].unrated=true;v=row(911,16);assert(not v.told and v.beyond==S.text("limit.new"))
 shown=S.verdict.of(item(911),{facts={level=45,rows={v}}},{method="facts"}).rows[1];assert(shown.trait=="+ un effet" and shown.told==v.beyond)
@@ -850,7 +866,7 @@ assert(R.shield(R.find("tank")) and not R.shield(R.find("arms")) and not R.shiel
 worn={[16]=912};reread();R.choose("tank");local v=row(914,16)
 assert(v.hands and v.open=="mixed" and not v.direction and v.list[1].key=="freeHand" and S.facts.text(v.list[1])=="main gauche libre pour un bouclier" and S.facts.cell(v.list[1]).tone=="gain")
 local shown=S.verdict.of(item(914),{facts={level=45,rows={v}}},{method="facts"}).rows[1]
-assert(S.verdict.sides(shown)=="Libère une main pour un bouclier" and select(2,S.verdict.answer(shown))=="Compromis")
+assert(S.verdict.sides(shown)=="Libère une main pour un bouclier" and select(2,S.verdict.answer(shown))=="Incertain")
 assert(row(915,17).code=="hands");R.choose("arms");assert(not row(914,16).hands)
 for id=911,923 do db.items[id]=nil;DeltaSimArmor[id]=nil end
 -- Plate is worn at 40, a polearm at 20, and a class quest is given when it is given.

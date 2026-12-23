@@ -120,6 +120,7 @@ for id,steps in pairs({
 [2111]={[2]={sh=1},[4]={sp=14}},
 [2136]={[3]={sta=15}},
 }) do X.sets[id]=steps end
+X.shocks={[301]=4,[538]=4,[2088]=4,[2090]=4,[2092]=4,[2094]=4,[2096]=4,[386]=3,[2089]=3,[2091]=3,[2093]=3,[2095]=3,[2097]=3}
 X.against[535]={[3]={mob=8,times=1.02}}
 X.against[2111]={[4]={mob=4,stats={sp=21}}}
 -- every: any spell with a price counts, a totem too.
@@ -295,6 +296,8 @@ function D.fight(c,f,own,k)
  local rage=relic==RELIC.rage and 1.02 or 1
  local FS=spell("flameShock",{sure=sure,land=function() flames[aim].start() end},burning)
  FS.mult=FS.mult*rage
+ -- What he wears in the arenas: his shocks strike critically 2 % more often, once whatever he wears (item_sets_auto_gen.go).
+ for id,step in pairs(X.shocks) do if points(id,step) then FS.critStatic=FS.critStatic+2;break end end
  if relic==RELIC.charged then cheaper(FS,5) end
  do
   local d=burning.dot

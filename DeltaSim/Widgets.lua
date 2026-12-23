@@ -32,9 +32,12 @@ local function settle(self)
  self:SetScript("OnUpdate",nil)
  if S.held then S.held=nil;S.Draw() end
 end
-function S.hovered() return hover~=nil and hover.row==true end
+-- The area under the mouse. A click closes its tooltip, and the mouse is still there: the lines stay where they are.
+local under
+function S.hovered() return under~=nil and under.row==true end
 function S.hold() S.held=true;settler:SetScript("OnUpdate",settle) end
 local function leaveTip(b)
+ if under==b then under=nil end
  if hover==b then closeTip() end
 end
 -- Use the native item renderer, but leave Blizzard's two comparison frames and
@@ -90,6 +93,38 @@ local function showItem(t,id,link)
  if t.SetItemByID then return t:SetItemByID(id) end
  if t.SetHyperlink then return t:SetHyperlink("item:"..id) end
 end
+-- The client breaks a line of a tooltip at about this width, in the letter of its title. A line of several facts goes to the next
+-- one between two of them: no point is left alone at its end.
+local ROOM,JOIN=220,"   ·   "
+-- The color that a text leaves open: the next line goes on with it.
+local function open(text)
+ local color,at=nil,1
+ while true do
+  local i=text:find("|",at,true)
+  if not i then return color end
+  local code=text:sub(i+1,i+1)
+  if code=="c" then color,at=text:sub(i,i+9),i+10 else if code=="r" then color=nil end;at=i+2 end
+ end
+end
+local function parted(text,size)
+ if not text:find(JOIN,1,true) then return text end
+ local out={}
+ local function long(line) return S.native.width(line,size)>ROOM end
+ for line in (text.."\n"):gmatch("(.-)\n") do
+  if not long(line) then out[#out+1]=line
+  else
+   local now,color
+   local function put() now=(color or "")..now;color=open(now);out[#out+1]=now..(color and "|r" or "") end
+   for part in (line..JOIN):gmatch("(.-)"..JOIN) do
+    local both=now and now..JOIN..part or part
+    if now and long(both) then put();now=part else now=both end
+   end
+   put()
+  end
+ end
+ return table.concat(out,"\n")
+end
+S.parted=parted
 -- A number never leaves its sign or its unit at the end of a line.
 local function bound(text) return (text:gsub("± (%d)","±\194\160%1"):gsub("(%d) ([%a%%])","%1\194\160%2")) end
 local function tooltip(b)
@@ -127,11 +162,11 @@ local function tooltip(b)
  elseif b.spellID and t.SetSpellByID then
   native=pcall(t.SetSpellByID,t,b.spellID) and (not t.NumLines or t:NumLines()>0)
  end
- if not native then t:SetText(bound(b.tip),1,1,1,1,true)
+ if not native then t:SetText(bound(parted(b.tip,14)),1,1,1,1,true)
  elseif t.AddLine and b.nativeTip~="" then
   local function ours()
    t:AddLine(" ")
-   for line in (b.nativeTip or b.tip):gmatch("[^\n]+") do t:AddLine(bound(line),.72,.84,.93,true) end
+   for line in parted(b.nativeTip or b.tip,12):gmatch("[^\n]+") do t:AddLine(bound(line),.72,.84,.93,true) end
   end
   ours()
   -- The client writes a spell or an item again when one of its details arrives: its own lines only, unless this
@@ -272,7 +307,7 @@ local function create(k,f)
  b.deltaSimButton,b.home=true,f
  b:RegisterForClicks("LeftButtonUp","RightButtonUp")
  local hi=b:CreateTexture(nil,"HIGHLIGHT");hi:SetAllPoints();hi:SetColorTexture(1,1,1,.09)
- b:SetScript("OnEnter",tooltip)
+ b:SetScript("OnEnter",function(self) under=self;tooltip(self) end)
  b:SetScript("OnLeave",leaveTip)
  b:SetScript("OnHide",leaveTip)
  -- New numbers can put another line under the mouse before the button is released: the one that was pressed answers.
@@ -390,6 +425,7 @@ function S.Draw()
  else S.goals.wake();S.bench.wake();S.paintTour() end
 end
 function S.open()
+ S.native.measure()
  if not S.frame then
   local f=CreateFrame("Frame","DeltaSimWindow",UIParent)
   S.frame=f;f:SetFrameStrata("DIALOG");f:SetSize(extent());f:SetPoint("CENTER");f:SetMovable(true);f:EnableMouse(true)
@@ -399,7 +435,7 @@ function S.open()
   f:SetScript("OnReceiveDrag",dropped);f:SetScript("OnMouseUp",dropped)
   f:EnableMouseWheel(true);f:SetScript("OnMouseWheel",function(_,d) if S.wheel then closeTip();S.wheel(d);S.Draw() end end)
   -- Hidden with the whole interface (Alt+Z), it is still open and still hangs.
-  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.planner.stop();if not self:IsShown() then S.dock.detach() end end)
+  f:SetScript("OnHide",function(self) closeTip();S.paintTour();S.planner.stop();if not self:IsShown() then S.dock.detach();S.reminders.back() end end)
   table.insert(UISpecialFrames,"DeltaSimWindow")
  end
  -- Closed while the interface was hidden, it sent no OnHide.

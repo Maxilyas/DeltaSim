@@ -14,7 +14,7 @@ python tests/window.py stream               # une partie d’une suite, par le n
 
 Chaque suite se lance aussi seule et accepte `--zip`. Sa première ligne dit ce qu’elle couvre et ses options. `tools/suites.py` tient la liste : un fichier Python de `tests/` qui n’y est pas doit s’y déclarer avec sa raison, sinon la commande s’arrête.
 
-Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`, `warlock`, `priest`, `shaman` et `druid` comparent en plus leurs nombres aux lignes de sorts quand elle est là.
+Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`, `warlock`, `priest`, `shaman`, `druid` et `enhancement` comparent en plus leurs nombres aux lignes de sorts quand elle est là.
 
 ## Ce que couvre chaque suite
 
@@ -30,6 +30,8 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `english`, `names` | Aucun mot français en anglais, aucun texte hors de sa boîte. Les noms demandés au client |
 | `forge`, `explain`, `api` | Les textures, les explications d’une réponse, ce que lisent les autres addons |
 | `scenarios` | Ce que l’addon ne fait jamais, puis la recherche d’une tenue, les cibles multiples et les vrais combats |
+| `stage` | Une classe à deux moteurs : un seul en place à la fois, chacun comme s’il était seul, et le rôle qui appelle le bon |
+| `present` | « Comme en ce moment » : les auras du joueur deviennent sa préparation, celles que le jeu cache aussi, et un vrai combat se compare avec ce qu’il portait |
 | `logbook` | Le vrai DPS à tous les niveaux, le carnet de combats : rien sans l’avoir demandé, aucun nom, les mêmes nombres relus par `tools/measures.py` |
 | **La progression** | |
 | `progression` | Les écarts de statistiques des niveaux 1 à 59, le passage au niveau 60, aucun combat simulé avant |
@@ -37,11 +39,12 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `quests`, `rolls` | Les récompenses de quête et les jets de butin |
 | `classes` | Les rôles sans combat, à cinq niveaux : aucun DPS, aucun mot d’une autre classe |
 | `experts` | Les conseils attendus pour chaque classe (`tests/experts/`) |
+| `bar` | Avant le niveau 60, la barre : l’échange montré par un joueur le 23 décembre, ce qui doit être net, ce qui doit rester incertain, et un échantillon contre les combats du niveau 60 (`tools/tilt.py`) |
 | **Les calculs** | |
-| `engine --class ROGUE`, puis les huit autres | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
+| `engine --class ROGUE`, puis les huit autres et `SHAMAN.enhancement` | Le hasard, les empreintes de `tests/engine_prints.json`, la reprise d’une série, les fausses annonces, la vitesse |
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
-| `mage`, `warlock`, `priest`, `shaman`, `druid`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
+| `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
 | `docs` | Les documents : liens, images, fichiers et commandes nommés, version |
@@ -61,9 +64,12 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 | `varied_check.py` | Les mêmes cas, durée tirée à ± 5 s |
 | `pets.py` | Les dix-neuf familles de familiers |
 | `warrior_check.py --strict` | Habitudes, races, talents et chaque pièce du Guerrier |
+| `enhancement_check.py all 3000 --save --strict` | Le Chaman Amélioration : ses cas, plusieurs cibles, la durée tirée, puis chaque changement de pièce, d’habitude et de talent. `wear` joue ses pièces à effet une par une, `--case="pre raid 180" --detail` montre un cas technique par technique |
 | `priest.py gaps` | Talents et choix de jeu du Prêtre, un par un. La suite `priest` le joue aussi |
 | `rogue_check.py --strict` | Chaque pièce, enchantement, huile et ensemble du Voleur, un par un, pour trois façons de jouer. `--only=hemo --id=17075,s184,e803,o3824` en choisit |
 | `class_check.py --strict` | Chaque pièce à effet du Chasseur et du Paladin, une par une. `--only=mm` choisit une façon de jouer, `--all` montre chaque ligne |
+| `any_check.py PALADIN 24` | Des personnages tirés au hasard : tenue, enchantements, groupe, consommables, race, niveau, adversaire. La référence les joue sur le moment. `--one=9` met un personnage source par source, `--only=race,level` ne tire que cela |
+| `cat_check.py --strict` | Le Druide Chat : ses statistiques au dernier chiffre, puis ses cas habituels, ses habitudes, ses talents et chaque pièce à effet. `--only=cat --case="page raid 180" --detail` montre un cas technique par technique, `--save 3000` écrit ses résultats |
 | `biomes.py 1000` | Trente combats dans et hors d’un lieu |
 | `planner_reference.py`, `loot_reference.py`, `set_reference.py`, `capture_reference.py`, `c3_reference.py` | Une pièce, un effet ou un ensemble à la fois, pour le Voleur |
 
@@ -107,9 +113,9 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | --- | --- |
 | `tools/generate.py`, `tools/rotation.py` | `Catalog.lua`, `Presets.lua`, `Rotation.lua` |
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
-| `tools/sources.py`, `tools/areas.py`, `tools/releases.py` | Les lieux et les noms, les bonus de lieu, la phase en cours |
+| `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
-| `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py` | Les pièces du Guerrier, du Voleur, puis du Chasseur et du Paladin jouées une par une dans la référence |
+| `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration et du Druide Chat, jouées une par une dans la référence |
 
 `Data.lua` et `Items.lua` viennent d’un premier outil qui n’est pas dans le dépôt : ils se corrigent à la main. Les effets écrits depuis sont dans `tools/effect_rules.py`. Un poids ou une phase que ces outils ne reconnaissent pas arrête la génération.
 

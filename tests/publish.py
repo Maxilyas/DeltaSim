@@ -112,11 +112,12 @@ def the_page():
     # English comes first. Nothing that a version would date, no address of a person.
     assert 0<page.index('Need or pass?')<page.index('<h2>Français</h2>')<page.index('Besoin ou passer') and VERSION not in page and '@' not in page+fields
     # The classes that fight are those that were measured, within half a percent on one target.
-    names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior',PRIEST='Shadow Priest',SHAMAN='Elemental Shaman',DRUID='Balance Druid',WARLOCK='Warlock')
+    # The second engine of a class goes by the name of its role.
+    names=dict(ROGUE='Rogue',HUNTER='Hunter',PALADIN='Retribution Paladin',MAGE='Mage',WARRIOR='Arms and Fury Warrior',PRIEST='Shadow Priest',SHAMAN='Elemental Shaman',DRUID='Balance Druid',WARLOCK='Warlock',**{'SHAMAN.enhancement':'Enhancement Shaman','DRUID.cat':'Cat Druid'})
     # A class of which only some roles fight says which: the lists of the modules are those of the page.
-    fights={t:set(re.findall(r'\["(\w+)"\]=true',m[1])) for t in names for m in [re.search(r'fights=\{(.*?)\}',Path('DeltaSim/%s.lua'%t.capitalize()).read_text(encoding='utf-8')) if t!='ROGUE' else None] if m}
-    assert fights==dict(PALADIN={'retribution'},WARRIOR={'arms','fury'},PRIEST={'shadow'},SHAMAN={'elemental'},DRUID={'balance'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
-    gaps={token:float(gap) for token,gap in re.findall(r'([A-Z]+)=\{cases=\d+,gap=([\d.]+)',proof.text())}
+    fights={t:set(re.findall(r'\["(\w+)"\]=true',m[1])) for t in names if '.' not in t for m in [re.search(r'fights=\{(.*?)\}',Path('DeltaSim/%s.lua'%t.capitalize()).read_text(encoding='utf-8')) if t!='ROGUE' else None] if m}
+    assert fights==dict(PALADIN={'retribution'},WARRIOR={'arms','fury'},PRIEST={'shadow'},SHAMAN={'elemental','enhancement'},DRUID={'balance','cat'}),('docs/curseforge/page.html names the roles that fight, in both languages',fights)
+    gaps={token:float(gap) for token,gap in re.findall(r'([A-Z]+(?:\.[a-z]+)?)(?:"\])?=\{cases=\d+,gap=([\d.]+)',proof.text())}
     assert proof.fresh() and max(gaps.values())<.5,gaps
     # Kinds of warriors share a name: commas part the classes.
     said=re.search('<strong>(Rogue, .*?):</strong>',page)[1].split(', ')
@@ -175,9 +176,11 @@ def uploads(path):
     parts={p.get_param('name',header='content-disposition'):p for p in message_from_bytes(b'Content-Type: '+calls[2][2].encode()+b'\r\n\r\n'+calls[2][3]).get_payload()}
     assert set(parts)=={'metadata','file'} and parts['file'].get_filename()==path.name and parts['file'].get_payload(decode=True)==path.read_bytes()
     sent=json.loads(parts['metadata'].get_payload(decode=True))
-    numbers=cf.interfaces(cf.read(path)[1])
+    manifest=cf.read(path)[1];tests=cf.interfaces(manifest)[1:]
     assert sent==dict(changelog=cf.notes(VERSION),changelogType='markdown',displayName='DeltaSim '+VERSION,releaseType='beta',gameVersions=[17053]),sent
-    if len(numbers)>1:assert 'ne propose pas encore' in said
+    # The version that everybody plays, alone. A test realm is said in the log, never to the site.
+    assert cf.online(manifest)==cf.interfaces(manifest)[:1] and cf.online('## Interface: 16002, 16001')==[16002]
+    if tests:assert 'royaume de test (%s)'%', '.join(map(cf.game,tests)) in said and 'version du jeu : %s'%cf.game(cf.online(manifest)[0]) in said
     # Nothing leaves without a key, without a project or during a rehearsal.
     for env in ({},dict(CF_PROJECT_ID='1234567'),dict(CF_API_KEY=KEY),dict(CF_API_KEY='  ',CF_PROJECT_ID='1234567')):
         for dry in (False,True):

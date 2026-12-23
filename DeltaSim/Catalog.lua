@@ -561,7 +561,7 @@ DeltaSimItems.items[272999]={name="Barbaric Crossbow",procs={{spell=1291551,labe
 DeltaSimItems.items[274293]={name="Spellsever Crossbow",procs={{spell=1293714,label="Spellsever Crossbow",kind="damage",hears="weapon",ppm=1,school="Physical",canCrit=true,ranged=true,min=36.0,max=36.0}}}
 DeltaSimItems.items[275439]={name="Blunderflame Bone Bow",procs={{spell=1296730,label="Blunderflame Bone Bow",kind="damage",hears="weapon",ppm=1.95,school="Fire",canCrit=true,ranged=true,min=1.4,max=110.6}}}
 DeltaSimItems.items[275441]={name="Cremation Longbow",procs={{spell=1297921,label="Cremation Longbow",kind="damage",hears="weapon",ppm=2.3,school="Fire",canCrit=true,ranged=true,min=56.0,max=56.0}}}
-DeltaSimItems.items[278957]={name="Buriza-Do Kyanon",procs={{spell=1309005,label="Buriza-Do Kyanon",kind="damage",hears="weapon",ppm=3,school="Frost",canCrit=true,magic=true,min=47.79,max=60.21,strikes=3,mixed=true}}}
+DeltaSimItems.items[278957]={name="Buriza-Do Kyanon",procs={{spell=1309005,label="Buriza-Do Kyanon",kind="damage",hears="weapon",ppm=3,school="Frost",canCrit=true,magic=true,min=47.79,max=60.21,mixed=true}}}
 DeltaSimItems.items[282561]={name="Siegebreaker's Blaster",procs={{spell=1314040,label="Siegebreaker's Blaster",kind="damage",hears="weapon",ppm=5.25,school="Fire",canCrit=true,ranged=true,dot={tick=7.0,period=3.0,dur=9.0},steady=true}}}
 DeltaSimItems.items[284050]={name="High Elf's Recurve",procs={{spell=1314888,label="High Elf's Recurve",kind="damage",hears="weapon",ppm=1.1,school="Nature",canCrit=true,magic=true,dot={tick=27.0,period=3.0,dur=9.0},steady=true}}}
 DeltaSimItems.items[17943]={name="Fist of Stone",procs={{kind="mana",hears="weapon",ppm=3.2,amount=32.0,spell=21951}}}

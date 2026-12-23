@@ -1,6 +1,6 @@
 # Accompagner de 1 à 60
 
-Ce que DeltaSim ajoute à la [carte de niveau](RAPPELS.md) pendant la progression : l’entrée dans un donjon, les compétences d’armes, la voie des talents, la lecture au niveau 60 et les deux côtés d’un compromis. Le code est dans `Companion.lua`, `Facts.lua` et `Path.lua`.
+Ce que DeltaSim ajoute à la [carte de niveau](RAPPELS.md) pendant la progression : l’entrée dans un donjon, les compétences d’armes, la voie des talents, la barre qui dit mieux ou moins bien, la lecture au niveau 60 et les deux côtés d’un compromis. Le code est dans `Companion.lua`, `Facts.lua` et `Path.lua`.
 
 ## Entrer dans un donjon
 
@@ -37,6 +37,7 @@ Avant le niveau 60, la recherche ne demande aucun combat : elle se fait à l’e
 
 Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur veut arriver : une spé connue, une tenue gardée, un code de WoWSims, ou une voie qu’il compose en cliquant sur les talents. Le choix est gardé pour ce personnage.
 
+- **Sans choix encore**, la page nomme la destination la plus proche des talents du joueur, et chacune porte un bouton « Choisir ». La ligne « À placer » de la carte de niveau arrive là.
 - **Coche verte** : ce talent est au bon rang. **1, 2, 3** : les prochains talents. **Ambre** : des points qui mènent ailleurs.
 - L’ordre suit les règles des arbres : l’arbre principal d’abord, de haut en bas, chaque étape étant un arbre permis. Le talent du pied de l’arbre passe devant dès qu’il s’ouvre, et celui qu’il demande avant lui : Attaques circulaires au niveau 30, Frappe mortelle au niveau 40. **L’ordre est une proposition, il n’est pas mesuré**, et la fenêtre l’écrit.
 - **Une voie faite pour monter de niveau** passe en premier avant le niveau 60 : les spés connues sont celles d’un raid. Le Prêtre en a une, « Ombre, pour monter de niveau » : la baguette, Spirit Tap, Fouet mental au niveau 22, la Forme d’Ombre au 42. Celle du Paladin finit sur les talents du raid et n’en change que l’ordre : le Sceau d’autorité au niveau 20 au lieu de 24. Elle prend alors la place de la spé de raid dans la liste. Le Chaman en a trois, une par rôle : Frappe-tempête au niveau 25 au lieu de 32. Le Mage aussi : la baguette et les projectiles gratuits d’abord ([pourquoi](MAGE.md#avant-le-niveau-60)). Le Chasseur en a une, « Maîtrise des bêtes, pour monter de niveau » : Summon Hawk au niveau 25 au lieu de 32. Le Voleur aussi, « Combat, pour monter de niveau » : Riposte au niveau 20, les deux armes au 30, Poussée d’adrénaline au 40 ([pourquoi](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60)). La sienne est dans `tools/generate.py`. Le Démoniste en a trois : Corruption instantanée au niveau 14, Conflagration au 25 ([pourquoi](DEMONISTE.md#avant-le-niveau-60)). Une voie est écrite à la main dans `tools/gear_modules.py` (`roads`), avec son ordre. Une autre classe en reçoit une de la même façon.
@@ -44,7 +45,7 @@ Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur v
 
 ## Quelles pièces proposer
 
-Aucun nombre ne résume une pièce avant le niveau 60 : la page montre ses écarts, statistique par statistique. Il faut pourtant choisir lesquelles montrer, et dans quel ordre. `W.balance` (`Path.lua`) pèse ce qui monte et ce qui descend. Ce poids trie et filtre, il ne s’affiche jamais.
+Aucun nombre ne résume une pièce avant le niveau 60 : la page montre ses écarts, statistique par statistique. Il faut pourtant choisir lesquelles montrer, et dans quel ordre. `W.balance` (`Path.lua`) pèse ce qui monte et ce qui descend. Ce poids trie, filtre et dessine [la barre](#la-barre-du-verdict), il ne s’écrit jamais.
 
 - **Une petite table par classe et par rôle** (`basis`), dont [le Guerrier](GUERRIER.md#avant-le-niveau-60), [le Druide](DRUIDE.md#avant-le-niveau-60), [le Paladin](VOLEUR-CHASSEUR-PALADIN.md#le-paladin-avant-le-niveau-60), [le Voleur](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60) et [le Chasseur](VOLEUR-CHASSEUR-PALADIN.md#le-chasseur-avant-le-niveau-60) disent d’où viennent les nombres : Force, Agilité, puissance d’attaque, dégâts de l’arme, dégâts des sorts, soins. Ces rapports ne dépendent du niveau que là où une table le dit. Un point de pourcentage, lui, vaut un centième de ce que le personnage fait déjà : son poids suit le niveau. Les poids de raid de WoWSims donnaient à un Paladin de niveau 39 des casques de toucher et de tissu.
 - **Un compromis est proposé** quand ce qu’il apporte vaut au moins 1,25 fois ce qu’il coûte. Avant la 0.27, une pièce qui perdait une seule statistique était écartée : ce Paladin lisait « Rien de mieux » pour la moitié de ses emplacements. Les dégâts des sorts et du Sacré comptent pour lui : ses sceaux et ses jugements sont des sorts.
@@ -91,9 +92,37 @@ Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50
 
 Page Combat, ou Rôle pour une classe sans moteur, **Ma progression**. Il n’existe aucun DPS avant le niveau 60 : la vue montre le niveau moyen des pièces portées, celui que le jeu écrit sur la fiche de personnage à partir du niveau 10, et les pièces arrivées à chaque niveau. C’est un repère et la page le dit : une pièce d’un niveau plus bas peut mieux convenir. Le nombre vient du client (`GetAverageItemLevel`), il est relu à chaque changement. [La même vue au niveau 60](FENETRE.md#ma-progression) suit le DPS.
 
+## La barre du verdict
+
+Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infobulle, la page Équipement, celle d’un emplacement, les quêtes et les jets de butin. Vert à droite, rouge à gauche, ambre quand DeltaSim ne peut pas trancher. À la place du DPS se lit l’écart qui pèse le plus, « -16,9 dégâts/s ». Aucun nombre ne résume la pièce, et aucun DPS n’est inventé.
+
+![Moins bien, mieux, incertain](media/barre-38.png)
+
+`W.tilt` (`Path.lua`) pèse chaque écart, puis demande de combien chaque poids peut se tromper. La réponse est nette quand la marge ne passe pas de l’autre côté.
+
+| Ce qui change | Marge de son poids |
+| --- | ---: |
+| Force, Agilité, puissance d’attaque, dégâts de l’arme, dégâts des sorts, soins | 20 % |
+| Dégâts d’une seule école | 30 % |
+| Critique, hâte, expertise | 40 % |
+| Intelligence, Esprit, mana | 60 % |
+| Toucher, qui ne sert plus passé un plafond | 80 % |
+| Endurance et armure de qui est là pour tuer : c’est à lui de dire ce qu’elles valent | 100 % |
+| Un tank, dont aucun combat ne mesure les poids | 40 % pour tenir, 60 % pour le reste |
+
+- **Les marges s’ajoutent** comme des erreurs indépendantes, et le total est élargi d’un quart. Quand tous les écarts vont dans le même sens, le poids de chacun ne change pas la réponse.
+- **Ce qu’aucune statistique ne dit** a sa propre marge : la vitesse de l’arme, un effet compté pour une partie, et tout ce que rapporterait un effet que personne ne lit.
+- **Une maîtrise qui repart de 1** ne peut que coûter : la barre dit « incertain » quand la première heure annule le gain.
+- **Lâcher une arme à deux mains** pour une arme à une main coûte aussi les talents et les coups qui la demandent, trois dixièmes de ce qu’elle frappe au plus.
+- **La moitié de la barre** vaut un septième du poids de toute la tenue, soit environ cinq centièmes de ce que fait le personnage : la même mesure que la barre du DPS.
+- **Une pièce pour plus tard** garde sa couleur : la jeter ou la garder se lit tout de suite.
+- **Plusieurs récompenses supérieures** : l’une est « Meilleur choix » quand elle apporte au moins plus que les autres au mieux, quel que soit leur emplacement.
+
+**Mesuré.** `tools/tilt.py` habille des personnages de niveau 59 au hasard, change une pièce, et rejoue l’échange dans les combats du niveau 60, seul contre une cible. Sur 3 908 échanges et dix-huit façons de se battre, la réponse est nette 56 fois sur cent, et les combats la contredisent 1,6 fois sur cent, de plus de 0,3 % du DPS. La plupart du temps, le personnage manque de mana à la fin d’un combat de quarante secondes. En vingt secondes, plus près d’une vraie montée de niveau, c’est 0,9 fois sur cent, sur 2 601 échanges. Rien de tel n’a été mesuré pour les tanks ni les soigneurs : leur marge est plus large.
+
 ## Pour tuer, pour tenir
 
-Un compromis s’écrit sur deux lignes, avec les signes de chaque écart. Si tous les écarts de dégâts vont dans un sens et tous ceux d’Endurance, de points de vie et d’armure dans l’autre, il porte son nom : « Mieux pour tuer, moins bien pour tenir ». Sinon il reste « Compromis ». Aucun poids n’est ajouté.
+Une réponse incertaine range ses écarts sur deux lignes, et dit pourquoi sous la barre. Si tous les écarts de dégâts vont dans un sens et tous ceux d’Endurance, de points de vie et d’armure dans l’autre, elle porte leur nom : « Mieux pour tuer, moins bien pour tenir ». Sinon c’est un « Compromis », plutôt favorable, plutôt défavorable, ou aucun des deux.
 
 ## Fonctions du client
 

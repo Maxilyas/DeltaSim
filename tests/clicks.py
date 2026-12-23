@@ -3,7 +3,8 @@
 frame calculates follows the machine, so two runs are not the same to the last click.
 
     python tests/clicks.py                       every class, a few hundred steps each
-    python tests/clicks.py ROGUE 60 12 3000 outfit   one character: level, draw, steps, what it wears"""
+    python tests/clicks.py ROGUE 60 12 3000 outfit   one character: level, draw, steps, what it wears
+    python tests/clicks.py DRUID 60 12 3000 outfit cat   the same in one role of its class"""
 import random,sys
 import display,ui
 
@@ -13,11 +14,11 @@ EVENTS=('dress();mockEvent("PLAYER_EQUIPMENT_CHANGED")','fill();mockEvent("BAG_U
     'mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")','mockEvent("QUEST_TURNED_IN",77,1,1)','mockEvent("ENCOUNTER_END",1,"General Drakkisath",1,5,1)','mockEvent("PLAYER_LOGOUT")','grow()')
 WORDS=("","up","combat","reglages","atelier","modeles","preparation","boss","tenues","tenue","enchants","favoris","progression","bilan","sacs","butin","banque","verdict","oublis","quete","perf",
     "contexte solo","contexte raid","run","fresh","debug","reset","read","role","stats","points","ep","dps","favori 17068","poison mh ip6","auto")
-def play(token,level,seed,steps,wear):
+def play(token,level,seed,steps,wear,role=None):
     vm=display.session(token,first=True,level=level);g=vm.globals()
     draw=random.Random(seed)
     g.chance,g.pick=lambda p:draw.random()<p,lambda n:draw.randint(1,n)
-    g.token,g.wear=token,wear
+    g.token,g.wear,g.mockRole=token,wear,role
     g.mockGoals,g.mockTour=True,draw.random()<.3 or None
     vm.execute(ui.read('tests/clicks.lua'),name='tests/clicks.lua')
     # Half of them keep their fights from the start; the others only when a click finds the switch.
@@ -34,14 +35,16 @@ def play(token,level,seed,steps,wear):
         except Exception as e:wrong=str(e)
         assert not wrong,'%s %d, draw %d, step %d: %s\n   before: %s'%(token,level,seed,n,wrong,' | '.join(done[-8:]))
     kept=vm.eval('DeltaSim.logbook.count()')
-    print('%s level %d, %s: %d steps%s, no page lost, no error OK'%(token,level,wear,steps,', %d fights kept'%kept if kept else ''))
+    print('%s level %d, %s: %d steps%s, no page lost, no error OK'%(token+(' '+role if role else ''),level,wear,steps,', %d fights kept'%kept if kept else ''))
 
 CLASSES=("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 if __name__=="__main__":
     if len(sys.argv)>1 and sys.argv[1] in CLASSES:
-        token,level,seed,steps,wear=sys.argv[1:6];play(token,int(level),int(seed),int(steps),wear)
+        token,level,seed,steps,wear=sys.argv[1:6];play(token,int(level),int(seed),int(steps),wear,*sys.argv[6:7])
     else:
         import parallel
         parallel.run("clicks",[("play",(token,60,j,300,("outfit","anything")[j%2])) for j,token in enumerate(CLASSES)]+
-            [("play",(token,9+6*j,100+j,300,("anything","little","unknown","nothing")[j%4])) for j,token in enumerate(CLASSES)])
+            [("play",(token,9+6*j,100+j,300,("anything","little","unknown","nothing")[j%4])) for j,token in enumerate(CLASSES)]+
+            # A role that has an engine of its own.
+            [("play",("DRUID",60,208,300,"outfit","cat"))])
     print("Clicks anywhere OK")

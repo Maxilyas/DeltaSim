@@ -6,7 +6,7 @@ local R={slot=16,aspect="item",filter="all",query="",first=1,rows={}}
 W.rooms.pieces=R
 local LEFT,LINE=236,W.LINE
 local hands={[16]="mh",[17]="oh"}
-local aspects={"item","enchant","suffix","poison","stone"}
+local aspects={"item","enchant","suffix","poison","imbue","stone"}
 local filters={"all","easy","mine","wish",at={0,60,156,256},wide={56,92,96,78}}
 
 -- The best rank of a poison that a Rogue of this level can brew: the instant one comes at level 20, with the quest of his
@@ -25,6 +25,8 @@ local function fits(b,slot,aspect)
  end
  if S.ep or not hands[slot] or not i.low then return false end
  if aspect=="poison" then return S.class.key=="ROGUE" and brewed("IP")~=nil end
+ -- What a Shaman puts on his own weapon (ShamanProfiles.lua): one of four, beside an oil.
+ if aspect=="imbue" then return S.mana~=nil and S.mana.imbues~=nil and slot==16 end
  for _,stone in pairs(db.consumes) do if M.stoneFits(i,stone) then return true end end
  return false
 end
@@ -46,6 +48,7 @@ local function held(b,slot,aspect)
   local one=p and S.describe.poison(p)
   return one and {id=one.id,name=one.name}
  end
+ if aspect=="imbue" then return S.mana and S.mana.imbued and S.mana.imbued(b) end
  local stone=db.consumes[b.stones[slot]]
  return stone and {id=b.stones[slot],icon=stone.icon,name=S.describe.name(b.stones[slot]) or stone.name,text=S.describe.item(stone)}
 end
@@ -123,16 +126,16 @@ function builders.item(b,slot)
  end
  return rows
 end
--- The three most promising enchants of each place, for the whole character. Statistics say nothing of an
--- effect that triggers: all of those are measured.
-local function everywhere(b)
+-- The three most promising enchants of each place, for the whole character or for the places of only. Statistics say nothing
+-- of an effect that triggers: all of those are measured. all: whatever the words of the search.
+local function everywhere(b,only,all)
  local rows={}
- for _,slot in ipairs(M.slots) do
+ for _,slot in ipairs(only or M.slots) do
   local i=db.items[b.gear[slot]]
   local list,seen={},{}
   for _,e in ipairs(i and db.enchants or {}) do
    local worth=S.mana and S.mana.charm and not S.mana.charm(e) and 0 or e.proc and 1000 or e.flat and 4*e.flat or P.priority({id=0,info={stats=e.stats}},{},slot)
-   if not seen[e.id] and worth>0 and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and matches(e.name,S.describe.enchant(e),M.slotNames[slot]) then
+   if not seen[e.id] and worth>0 and M.enchantFits(e,i) and P.fitsPhase(e,P.defaultPhase()) and (all or matches(e.name,S.describe.enchant(e),M.slotNames[slot])) then
     seen[e.id]=true
     list[#list+1]={key=slot.."e"..e.id,enchant=e,slot=slot,place=slot,order=worth,apply=function(sheet) sheet.ench[slot]=e.id end}
    end
@@ -146,10 +149,12 @@ local function everywhere(b)
  end
  return rows
 end
+-- The enchants worth a fight on one place, for the advice about the pieces that have none (Tips.lua).
+function R.charms(b,slot) return everywhere(b,{slot},true) end
 -- The level that each scope asks for (warcraft.wiki.gg, Scope). The last one is made at level 60.
 local scopes={[4405]=5,[4406]=10,[4407]=20,[10546]=30,[10548]=40}
 function builders.enchant(b,slot)
- if R.whole then return everywhere(b) end
+ if R.whole then return everywhere(b,R.whole=="bare" and S.tips.bare() or nil) end
  local rows,seen={},{}
  local i=db.items[b.gear[slot]]
  for _,e in ipairs(db.enchants) do
@@ -234,6 +239,13 @@ function builders.poison(b,slot)
  rows[#rows+1]={key=slot.."p0",none=true,order=-99,apply=function(sheet) sheet.poisons[hand]=nil end}
  return rows
 end
+function builders.imbue(b,slot)
+ local rows={}
+ for j,q in ipairs(S.mana.imbues()) do
+  if matches(q.name,q.text) then rows[#rows+1]={key=slot.."im"..(q.value or "usual"),imbue=q,spell=q.spell,order=-j,apply=function(sheet) sheet.options.imbue=q.value end} end
+ end
+ return rows
+end
 -- The level that each stone and each oil asks for (tests/data_check.py reads it in the database).
 local asks={[2862]=5,[2863]=5,[2871]=15,[7964]=25,[12404]=35,[18262]=50,[3239]=5,[3240]=5,[3241]=15,[7965]=25,[12643]=35,[3824]=24,[3829]=30,[20744]=5,[20745]=20,[20746]=30,[20747]=40,[20750]=40}
 R.asks=asks
@@ -273,6 +285,7 @@ local function current(b,row)
  if R.aspect=="enchant" then return b.ench[slot]==(row.enchant and row.enchant.id) end
  if R.aspect=="suffix" then return db.suffixes[b.suffix[slot]]==row.random end
  if R.aspect=="stone" then return b.stones[slot]==row.id end
+ if R.aspect=="imbue" then return b.options.imbue==row.imbue.value end
  if row.couple then
   local function same(p,q) return not p and not q or p and q and p.kind==q.kind and p.rank==q.rank or false end
   return same(b.poisons.mh,row.couple[1]) and same(b.poisons.oh,row.couple[2])
@@ -307,6 +320,8 @@ local function list()
  local low=S.facts.low()
  if R.low~=low then R.low,R.filter=low,low and R.filter=="all" and "easy" or not low and R.filter=="easy" and "all" or R.filter end
  if R.whole and (R.aspect~="enchant" or S.facts.available() or S.ep) then R.whole=nil end
+ -- Every piece has its enchant by now: the list opens to the whole character.
+ if R.whole=="bare" and #S.tips.bare()==0 then R.whole=true end
  if not R.whole and not fits(b,R.slot,R.aspect) then R.aspect="item" end
  -- Followed pieces are few: all of them are listed, whatever the place.
  local followed=R.aspect=="item" and R.filter=="wish"
@@ -314,7 +329,7 @@ local function list()
  if R.filter=="mine" then for key in pairs(owned()) do bags=bags..key end end
  local wishes=0
  if R.filter=="wish" then for _ in pairs(S.state.wishes or {}) do wishes=wishes+1 end end
- local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",R.whole and "whole" or "",R.aspect=="poison" and ((R.alone or not armed(b)) and "alone" or pair(b.poisons.mh,b.poisons.oh)) or "",S.ep and S.ep.profile().key or "",S.roles.now and S.roles.now.key or "",S.live.level,#bags,wishes},"|")
+ local id=table.concat({R.slot,R.aspect,R.aspect=="item" and R.filter or "",R.query,P.defaultPhase(),R.aspect~="item" and b.gear[R.slot] or "",R.whole=="bare" and "bare "..table.concat(S.tips.bare()," ") or R.whole and "whole" or "",R.aspect=="poison" and ((R.alone or not armed(b)) and "alone" or pair(b.poisons.mh,b.poisons.oh)) or "",S.ep and S.ep.profile().key or "",S.roles.now and S.roles.now.key or "",S.live.level,#bags,wishes},"|")
  if R.id~=id then
   R.id,R.rows=id,(followed and builders.wish or builders[R.aspect])(b,R.slot)
   table.sort(R.rows,function(x,y) if x.order~=y.order then return x.order>y.order end return x.key<y.key end)
@@ -359,7 +374,7 @@ end
 
 -- ---- drawing
 local function picture(ui,q,x,y,size,color)
- W.picture(ui,{id=q.id or q.poison and q.poison.id,icon=q.icon or q.info and q.info.icon or q.stone and q.stone.icon,enchant=q.enchant},x,y,size,color)
+ W.picture(ui,{spell=q.spell,id=q.id or q.poison and q.poison.id,icon=q.icon or q.info and q.info.icon or q.stone and q.stone.icon,enchant=q.enchant},x,y,size,color)
 end
 local function card(ui,X,Y,h)
  local b,slot=S.sheet,R.slot
@@ -408,7 +423,7 @@ local function card(ui,X,Y,h)
   for j=1,shown do
    local c=list[j]
    local line=y+26+(j-1)*25
-   if c.enchant then ui.icon(X+14,line+1,20,{icon=c.enchant.icon},c.enchant.apply)
+   if c.enchant then ui.icon(X+14,line+1,20,{icon=c.enchant.icon},c.enchant.apply).product=c.enchant.product
    elseif c.id then ui.icon(X+14,line+1,20,{id=c.id,icon=(db.items[c.id] or {}).icon})
    else ui.add("fill",X+14,line+1,20,20,{color="2A261F"}) end
    F.text(ui,X+40,line,LEFT-76,22,F.fit(c.name,12,LEFT-78),"9FD8FF",12)
@@ -455,6 +470,7 @@ local function title(row)
  if row.random then return row.name,S.describe.suffix(row.info,row.random) end
  if row.poison then return row.poison.name,"" end
  if row.couple then return M.slotNames[16]..": "..(row.main and row.main.name or T("aspect.none")).."\n"..M.slotNames[17]..": "..(row.off and row.off.name or T("aspect.none")),"" end
+ if row.imbue then return row.imbue.name,row.imbue.text end
  if row.stone then return S.describe.name(row.id) or row.stone.name,row.stone.made and T("stone.made") or S.describe.item(row.stone) end
  local src=I.where(row.id)[1]
  -- A suffix has its own price, that nobody gives by the number of the piece.
@@ -495,11 +511,12 @@ local function line(ui,row,x,y,w,full)
  -- The place and the price come first: an effect can be long, and its tooltip says it whole.
  local before={}
  if row.place then before[1]=M.slotNames[slot] end
- local price=row.enchant and I.cost(row.enchant)
- if price then before[#before+1]=T("slot.gold",S.comma(string.format(price<10 and "%.1f" or "%.0f",price))) end
+ before[#before+1]=row.enchant and I.priced(row.enchant)
  if row.later then before[#before+1]=T("view.level",row.later) end
  if text~="" then before[#before+1]=text end
  text=table.concat(before,"   ·   ")
+ -- A long line keeps its words rather than its spaces.
+ if F.width(text,12)>w-270 then text=text:gsub("   ·   "," · ") end
  local color=row.info and not row.random and ui.qcolor[row.info.q] or F.ink
  if row.couple then
   -- Two pictures, two lines: each hand, then what it throws.
@@ -512,6 +529,9 @@ local function line(ui,row,x,y,w,full)
    F.text(ui,x+78+label,y+3+(j-1)*19,free,20,F.fit(what,size,free),q and F.ink or F.dim,size)
   end
  else picture(ui,row,x+5,y+3,37,row.info and color or nil) end
+ -- Without a fight, the answer stands on the picture: better, worse or uncertain, like on the character.
+ local r=not on and R.aspect=="item" and S.facts.available() and row.change
+ if r and r.list and not r.untrained and r.direction~="equal" and r.open~="aside" then F.mark(ui,S.verdict.badge({facts=r.list,direction=r.direction,open=r.open}),x+40,y+7,16) end
  local star=R.aspect=="item"
  local right=x+w-(star and 32 or 8)
  local wide=w-270
@@ -559,16 +579,22 @@ function R.draw(ui,X,Y,w,h)
  R.shown=rows
  card(ui,X,Y,h)
  local x,wide=X+LEFT+10,w-LEFT-10
- F.input(ui,x,Y,190,30,"pieces",R.query,function(text) R.query=text;R.first=1 end,function(text) R.query=text;R.first=1 end,T("slot.search"))
+ local tabs=R.aspect=="enchant" and not S.ep and not S.facts.available() and (#S.tips.bare()>0 and {false,"bare",true} or {false,true})
+ local box=tabs and #tabs>2 and 150 or 190
+ F.input(ui,x,Y,box,30,"pieces",R.query,function(text) R.query=text;R.first=1 end,function(text) R.query=text;R.first=1 end,T("slot.search"))
  if R.aspect=="item" then
   for j,key in ipairs(filters) do
    local word="filter."..(key=="easy" and S.facts.low() and "now" or key)
    F.button(ui,x+198+filters.at[j],Y,filters.wide[j],30,T(word),function() R.filter,R.first=key,1 end,R.filter==key and "red" or "dark",T(word.."Tip"),13)
   end
- elseif R.aspect=="enchant" and not S.ep and not S.facts.available() then
-  for j,all in ipairs({false,true}) do
+ elseif tabs then
+  local at=x+box+6
+  for _,all in ipairs(tabs) do
    local on=(R.whole or false)==all
-   F.button(ui,x+198+(j-1)*112,Y,all and 148 or 108,30,all and T("slot.whole") or M.slotNames[R.slot],function() R.whole,R.first=all or nil,1 end,on and "red" or "dark",T(all and "slot.wholeTip" or "slot.oneTip"),13)
+   local label=all=="bare" and T("slot.bare") or all and T(#tabs>2 and "slot.everywhere" or "slot.whole") or M.slotNames[R.slot]
+   local long=math.min(148,math.ceil(F.width(label,13))+18)
+   F.button(ui,at,Y,long,30,label,function() R.whole,R.first=all or nil,1 end,on and "red" or "dark",T(all=="bare" and "slot.bareTip" or all and "slot.wholeTip" or "slot.oneTip"),13)
+   at=at+long+4
   end
   if R.whole and Auctionator then F.button(ui,x+wide-72,Y,72,30,T("slot.byGold"),function() R.gold,R.first=not R.gold or nil,1 end,R.gold and "red" or "dark",T("slot.byGoldTip"),13) end
  elseif R.aspect=="poison" and armed(S.sheet) then

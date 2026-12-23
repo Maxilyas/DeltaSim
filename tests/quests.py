@@ -180,25 +180,31 @@ def leveling():
 login()
 local S=DeltaSim
 local Q=S.quests
--- One superior pair of gloves, a trade-off, a potion: the piece to take is named before any click.
+-- Three superior pieces and a potion. One brings more at the least than the others at the most (W.tilt, Path.lua), whatever its
+-- place: it is named before any click. No fight, so no DPS.
 turnIn({{id=776},{id=720},{id=118},{id=1978}})
 assert(visibleQuest() and has("Quelle récompense choisir ?"))
 assert(#Q.entries==4 and engineCalls==0 and not S.frame)
 local s=Q.state()
-assert(s.status=="several" and s.count==2 and s.pick==nil,serialize(s))
-assert(has("2 pièces supérieures, à toi de choisir") and has("Pas un équipement") and has("Compromis") and has("C’est mieux"),texts())
--- A trade-off shows what it gains and what it costs before anything else. No fight, so no DPS.
-assert(texts():find("\\nCompromis\\n+3,7 dégâts/s\\n-3 Force\\n",1,true) and not texts():find("DPS",1,true),texts())
+assert(s.status=="best" and s.pick==1,serialize(s))
+assert(Q.entries[1].tilt.low>Q.entries[2].tilt.high and Q.entries[1].tilt.low>Q.entries[4].tilt.high)
+assert(has("Meilleur choix") and has("À prendre") and has("Pas un équipement") and not has("Compromis") and texts():find("\\nC’est mieux\\n+7,2 dégâts/s\\n+5 Agilité\\n",1,true) and not texts():find("DPS",1,true),texts())
+-- Two pairs too close to each other: the player chooses.
+leave();turnIn({{id=4253},{id=1978}});s=Q.state()
+assert(s.status=="several" and s.count==2 and s.pick==nil and has("2 pièces supérieures, à toi de choisir"),serialize(s))
+-- A pair that wins here and loses there, and nothing prevails: what it gains and what it costs stand first.
 leave();assert(not visibleQuest() and #Q.entries==0)
-turnIn({{id=776},{id=720},{id=118}})
+turnIn({{id=2167},{id=720},{id=118}})
 s=Q.state();assert(s.status=="only" and s.pick==2 and has("Seule pièce supérieure, 1 compromis à regarder") and has("À prendre") and has("+8 Force"),texts())
+local a,b=texts():match("\\nIncertain\\n([^\\n]+)\\n([^\\n]+)\\n");assert(a and (a:sub(1,1)=="+")~=(b:sub(1,1)=="+"),texts())
+leave();turnIn({{id=776},{id=720},{id=118},{id=1978}})
 ''')
     picture(vm,"quete-27")
     vm.execute('''
 local S,Q=DeltaSim,DeltaSim.quests
 -- Same reading as the tooltip, line by line.
 local e=Q.entries[2]
-local body=tooltip(e.link)
+function IsShiftKeyDown() return true end;local body=tooltip(e.link);IsShiftKeyDown=nil
 for _,fact in ipairs(e.row.facts) do assert(body:find(S.facts.text(fact),1,true),body) end
 -- The detail opens on that item. Nothing is chosen in the quest.
 local n=#S.loot.recent
@@ -437,7 +443,8 @@ one(nil,{{id=720}});assert(visibleQuest() and has("Mieux que tes gants") and Q.e
 one(nil,{{id=720}},"QUEST_DETAIL");assert(visibleQuest());leave()
 one(nil,{{id=1978},{id=118},{id=776}});assert(visibleQuest() and #Q.entries==2 and has("Tes récompenses"),texts());leave()
 -- Not better: said plainly, with what a merchant gives.
-one(nil,{{id=776}});assert(has("Un compromis") and has("Tu la reçois en rendant la quête. Prix au marchand : 15 pa 20 pc."),texts());leave()
+prices[2167]=1520;one(nil,{{id=2167}});assert(has("Incertain, des gains et des pertes") and has("Tu la reçois en rendant la quête. Prix au marchand : 15 pa 20 pc."),texts());leave()
+one(nil,{{id=776}});assert(has("Mieux que ta dague") and has("À porter") and texts():find("\\n+7,2 dégâts/s\\n+5 Agilité\\n",1,true),texts());leave()
 one(nil,{{id=8250,usable=false}});assert(has("Rien pour maintenant, niveau 47 requis") and has("Plus tard"),texts());leave()
 one(nil,{{id=99999}});assert(visibleQuest() and has("Absent du catalogue"),texts());leave()
 -- Another type of weapon: what there is to check is named, alone or among others.
@@ -538,7 +545,11 @@ turnIn({{id=118},{id=858}});assert(not visibleQuest(),"two potions");leave()
 -- A currency among the choices is not an item.
 turnIn({{id=720},{id=1,currency=true},{id=776}});assert(#Q.entries==2 and visibleQuest());leave()
 -- The offer shows the same choice, unless the game keeps the rewards hidden.
-turnIn({{id=720},{id=776}},"QUEST_DETAIL");assert(visibleQuest());leave()
+-- Offered, not finished: nothing says to take one of them now. The same rewards at the end ask the question.
+turnIn({{id=720},{id=776}},"QUEST_DETAIL");assert(visibleQuest())
+assert(has("Les récompenses de cette quête") and has("Rien à choisir maintenant : ce sera en rendant la quête.") and not has("À prendre") and not has("Quelle récompense choisir ?"),shownText and shownText() or "offer")
+leave()
+turnIn({{id=720},{id=776}});assert(visibleQuest() and has("Quelle récompense choisir ?") and not has("Les récompenses de cette quête"));leave()
 hidden=true;turnIn({{id=720},{id=776}},"QUEST_DETAIL");assert(not visibleQuest());leave()
 turnIn({{id=720},{id=776}});assert(visibleQuest(),"hidden rewards are shown at completion");leave();hidden=false
 -- Items still loading: the client is asked once and the list completes by itself.
@@ -546,7 +557,7 @@ offer={{id=720,slow=true},{id=776,slow=true}};QuestFrame:Show();mockEvent("QUEST
 for i=1,20 do advance() end
 assert(requested[720] and requested[776] and has("Chargement…") and Q.state().status=="waiting")
 offer[1].slow=nil;offer[2].slow=nil;mockEvent("QUEST_ITEM_UPDATE");settle()
-assert(not Q.loading and Q.state().status=="only" and not has("Chargement…"));leave()
+assert(not Q.loading and Q.state().status=="best" and not has("Chargement…"));leave()
 -- Beside the quest window, past the portrait the client may show there, until the player drags it.
 local where
 turnIn({{id=720},{id=776}})

@@ -722,15 +722,15 @@ for _,c in ipairs({"","sacs","banque","butin","objectifs","combat","bilan","atel
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
  for _,line in ipairs(printed) do for _,word in ipairs(never) do assert(c:find("poison") or not line:find(word),c..": "..line) end end
 end
--- The three roles that nothing fights for keep their statistics and their points, without a DPS anywhere, and the same number is
--- there when he comes back.
+-- The two roles that nothing fights for keep their statistics and their points, without a DPS anywhere, and the same number is
+-- there when he comes back. The cat has fights of his own (tests/cat.py).
 S.auto.set(false);S.seed=234;S.stop();S.simulate(false,true);mockDrain(200000);local dps=S.results.dps
-for name,points in pairs({cat=true,bear=true,restoration=false}) do
+for name,points in pairs({bear=true,restoration=false}) do
  R.choose(name);mockDrain(100000)
  assert(not S.engine and not S.mana and (S.ep~=nil)==points and S.unit==(points and "pts" or "") and not S.sheet.engine,name)
  for page=1,5 do
   E.navigate(page);mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
-  for _,c in ipairs(S.layout()) do for _,word in ipairs({c.text or "",c.tip or ""}) do assert(not word:find("DPS",1,true) or word:find("Équilibre",1,true),name.." "..page.." "..word) end end
+  for _,c in ipairs(S.layout()) do for _,word in ipairs({c.text or "",c.tip or ""}) do assert(not word:find("DPS",1,true) or word:find("Équilibre",1,true) or word:find("Chat",1,true),name.." "..page.." "..word) end end
  end
 end
 R.choose(nil);mockDrain(100000);assert(S.engine=="caster" and S.unit=="DPS" and S.sheet.engine=="caster" and S.sheet.autoRaid and R.now.key=="balance")
@@ -749,10 +749,11 @@ def pages():
     # The sheet comes back at the next login, with the fights.
     again=classes.session("DRUID",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="balance" and S.sheet and not S.sheet.fallback)')
-    # Talents that nobody can read name no fight: the usual role of the class. A Balance chosen by hand gets a known build.
+    # Talents that nobody can read name the usual role of the class, a cat with his usual build. A Balance chosen by hand gets a
+    # build of his own.
     blind=classes.session("DRUID",60)
     blind.execute('''
-start();R=S.roles;assert(not next(S.live.talents) and not S.live.fallback and R.now.key=="cat" and not S.engine,R.now.key)
+start();R=S.roles;assert(S.live.fallback and R.now.key=="cat" and S.engine=="mana" and S.class.builds[S.live.fallback].style=="cat",R.now.key)
 R.choose("balance");mockDrain(60000);S.read(true)
 assert(S.engine=="caster" and S.live.fallback and DeltaSimCharacter.TalentString(S.live.talents)==S.class.builds[1].code)
 local p=S.profile();local said;for _,w in ipairs(p.warnings) do said=said or w:find("Équilibre",1,true) end;assert(not p.error and said,"the stand-in is not said")''')
@@ -774,8 +775,8 @@ assert(later>0,"no answer for level 60");H.choose(nil)
 levelUp(60);settle();S.state.talentString=learn("balance",60);reread()
 assert(S.engine=="caster" and S.mana and S.unit=="DPS" and S.sheet.engine=="caster" and not S.facts.available(),tostring(S.engine))
 S.simulate(false,true,true);mockDrain(200000);assert(S.results and S.results.dps>100)
--- A Cat reaches level 60 with his points, as before.
-S.roles.choose("cat");mockDrain(60000);assert(not S.engine and S.ep and S.unit=="pts")
+-- A bear reaches level 60 with his points, as before.
+S.roles.choose("bear");mockDrain(60000);assert(not S.engine and S.ep and S.unit=="pts")
 ''',name="arrival")
     print("From level 59 to 60: answers for later, then the fights begin OK")
 

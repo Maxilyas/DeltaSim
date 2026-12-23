@@ -11,7 +11,7 @@ env=dict(os.environ,GOROOT=str(ref/'go'),GOPATH=str(ref),GOCACHE=str(ref/'gobuil
 env['PATH']=os.pathsep.join([str(ref/'bin'),str(ref/'go/bin'),env['PATH']])
 env['PYTHONPATH']=os.pathsep.join([str(ref/'lib'),str(ref/'proto'),*filter(None,[os.getenv('PYTHONPATH')])])
 env.pop('PYTHONOPTIMIZE',None)
-for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS','RS_READY','RS_HABITS','RS_PIECES','RS_TALENTS','RS_SETS','RS_WEAR','RS_CASE','RS_TRACE','RS_OUT','RS_SWAPS','RS_WAYS','RS_EFFECTS'):
+for name in ('RS_SAMPLES','RS_ONLY','RS_TARGETS','RS_VARIATION','RS_PETS','RS_DETAILS','RS_READY','RS_HABITS','RS_PIECES','RS_TALENTS','RS_SETS','RS_WEAR','RS_CASE','RS_TRACE','RS_OUT','RS_SWAPS','RS_WAYS','RS_EFFECTS','RS_KIND','RS_IN','RS_STATE'):
     env.pop(name,None)
 def run(*args,cwd=root,read=False,**options):
     return subprocess.run(args,cwd=cwd,env={**env,**options},check=True,encoding="utf-8",stdout=subprocess.PIPE if read else None,timeout=2400).stdout
@@ -65,6 +65,7 @@ def build(sha):
     phase('tools/gear.py')
     phase('tools/areas.py')
     phase('tools/releases.py')
+    phase('tools/auras.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
@@ -82,6 +83,9 @@ def build(sha):
     # The Warrior: his cases, then the plain statistics of his sets, which his module reads.
     for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='1,2,3,4,5,8'),dict(RS_HABITS='1'),dict(RS_PIECES='1'),dict(RS_TALENTS='1'),dict(RS_SETS='1')):
         run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/warrior_bench.go',cwd=src,RS_TRIALS='5000',**settings)
+    # The cat Druid: the same, with the sets that his module reads.
+    for settings in ({},dict(RS_VARIATION='5'),dict(RS_TARGETS='1,2,3,4,5,8'),dict(RS_HABITS='1'),dict(RS_TALENTS='1'),dict(RS_SETS='1')):
+        run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/cat_bench.go',cwd=src,RS_TRIALS='4000',**settings)
     phase('tools/warrior_rotation.py')
     phase('tools/gear_modules.py')
     # Then every piece that he can wear, one at a time, with a bench built once.
@@ -89,6 +93,16 @@ def build(sha):
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/warrior_bench.go',cwd=src)
     for old in (ref/'wear').glob('*.json'):old.unlink()
     env['WARRIOR_BENCH']=str(bench);phase('tools/warrior_wear.py')
+    # The Shaman who strikes: his cases, the statistics of his characters at random, then every piece one at a time.
+    bench=ref/'bin/enhancement_bench.exe'
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/enhancement_bench.go',cwd=src)
+    for settings in (dict(RS_TRIALS='10000'),dict(RS_VARIATION='5'),dict(RS_TARGETS='1,2,3,4,5,8'),*(dict(RS_KIND=kind) for kind in ('gear','habits','talents')),dict(RS_KIND='sheets',RS_IN='../../tests/enhancement_sheets.json'),dict(RS_KIND='any',RS_IN='../../tests/enhancement_any_refs.json',RS_TRIALS='4000')):
+        run(str(bench),cwd=src,**{'RS_TRIALS':'5000',**settings})
+    env['ENHANCEMENT_BENCH']=str(bench);phase('tools/enhancement_wear.py')
+    bench=ref/'bin/cat_bench.exe'
+    run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/cat_bench.go',cwd=src)
+    for old in (ref/'cat').glob('*.json'):old.unlink()
+    env['CAT_BENCH']=str(bench);phase('tools/cat_wear.py')
     # The same for the Rogue, who has only this bench: his usual cases are those of go('Reference') below.
     bench=ref/'bin/rogue_bench.exe'
     run(str(ref/'go/bin/go.exe'),'build','-tags=with_db','-o',str(bench),'../../tools/rogue_bench.go',cwd=src)
@@ -102,7 +116,7 @@ def build(sha):
     data={'revision':sha,'inputs':{str(x.relative_to(root)):digest(x) for x in inputs()}}
     (ref/'reference-check.json').write_text(json.dumps(data,indent=2),encoding='utf8')
 def inputs():
-    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','WarriorRotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tools/caster_bench.go',root/'tools/warrior_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
+    return [root/'DeltaSim'/f for f in ('Catalog.lua','Rotation.lua','WarriorRotation.lua','Presets.lua','Sources.lua','Gear.lua','Areas.lua')]+sorted((root/'tests').glob('reference*.json'))+sorted((root/'tests').glob('*_refs.json'))+[root/'tools/class_bench.go',root/'tools/caster_bench.go',root/'tools/warrior_bench.go',root/'tools/enhancement_bench.go',root/'tests/builds.json',root/'tools/reference_test.go',root/'tools/effects_test.go']
 def guard():
     data=json.loads((ref/'reference-check.json').read_text())
     if not git('rev-parse','HEAD')==pinned()==data['revision'] or data['inputs']!={str(x.relative_to(root)):digest(x) for x in inputs()}:
@@ -116,6 +130,7 @@ def validate():
 def package():
     guard()
     phase('tools/releases.py')
+    phase('tools/auras.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
@@ -128,13 +143,16 @@ def package():
     phase('tests/varied_check.py','--save')
     phase('tests/warrior_check.py','--strict')
     phase('tests/rogue_check.py','--strict')
+    phase('tests/enhancement_check.py','all','3000','--parallel','--save','--strict')
+    phase('tests/enhancement_check.py','wear','any','1000','--strict')
+    phase('tests/cat_check.py','--strict');phase('tests/cat_check.py','3000','--save')
     for path,sig in json.loads((ref/'model-check.json').read_text()).items():
         if digest(path)!=sig: raise ValueError('Revalidate model '+path)
     finish(local=True)
 
 def release(local=False):
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
-    for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear'):
+    for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')]):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
         if not rows or any(row['Revision']!=pinned() for row in rows):
             raise ValueError('Different WoWSims revision in '+name+'_refs.json')
@@ -144,7 +162,9 @@ def release(local=False):
     jobs=[('tests/check.py','1000','--parallel','--strict','--save')]
     jobs.extend(('tests/'+name+'.py','--save') for name in ('multi_check','combat_check','varied_check','pets'))
     jobs.append(('tests/biomes.py','1000','--save'))
-    jobs.extend(('tests/'+name+'_check.py','--strict') for name in ('warrior','rogue'))
+    jobs.extend(('tests/'+name+'_check.py','--strict') for name in ('warrior','rogue','cat'))
+    jobs.append(('tests/enhancement_check.py','all','3000','--parallel','--save','--strict'))
+    jobs.append(('tests/cat_check.py','3000','--save'))
     jobs.extend(('tests/'+name+'_reference.py',) for name in ('planner','loot','set','capture','c3'))
     with ThreadPoolExecutor(max_workers=min(6,os.cpu_count() or 1)) as workers:
         list(workers.map(lambda args:phase(*args),jobs))

@@ -30,6 +30,13 @@ function E.setupAbilities(c,p,val)
  c.garroteCost=c.garroteCost+v("DirtyDeeds")
  c.vanishCD=c.vanishCD+v("Elusiveness")/1000
  c.markMult=1+v("CoupDeGrace",2)/100
+ -- The ceiling of Death Mark reads the critical chance of the character. What a sharpening stone adds goes to the blows alone
+ -- (character_sheet.go, ScopedPercents).
+ c.markCrit=p.crit or 0
+ for _,id in pairs(p.stones or {}) do
+  local stats=DeltaSimCatalog.consumes[id].stats
+  c.markCrit=c.markCrit-(stats and stats.crit or 0)
+ end
  c.bsRank=o.backstabRank9 and 9 or 8
  c.bsCrit=v("PuncturingWounds");c.bsCP=v("PuncturingWounds",2)/100;c.mutiCrit=v("PuncturingWounds",3)
  c.ambushCrit=v("ImprovedAmbush")
@@ -284,7 +291,7 @@ function E.NewFight(c)
  end
  local function mark(dmg,bleed)
   local n=markCP
-  local cap=(156+245*n+0.04*n*power())*(1+(sheetCrit+buffCrit)/100)*c.markMult*1.5
+  local cap=(156+245*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
   if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
  end
  local hits
@@ -555,6 +562,39 @@ function E.NewFight(c)
   local d=dot and (dots[pr.key] or {untilT=0})
   if d then dots[pr.key]=d end
   local base=dot and dot.tick*(def.magic and magicTaken or 1)
+  -- The other enemies that it reaches have rolls of their own, and a damage over time that ends by itself.
+  local reach=E.reach[def.spell]
+  local others,burning=reach and pr.id.." others",reach and dot and {{},{},{},{},{},{},{}}
+  for i,one in ipairs(burning or {}) do dots[others..i]=one end
+  -- One of them: the outcome, then the damage if it has any.
+  local function another(kept,amount)
+   local u,result=roll(others),"hits"
+   local dmg=amount or direct and (low+span*roll(others.." damage"))*(family or 1)*kept
+   if outcome then
+    result=outcome(u)
+    if dmg then
+     if physical then if t>=armorUntil then setArmor() end;dmg=(dmg+c.gift)*armor else dmg=dmg*magicTaken end
+     if result=="crits" then dmg=dmg*2 end
+    end
+   else
+    if spellStats~=stats then spellTable() end
+    if not always and u<spellMiss then result="miss"
+    elseif dmg and canCrit and u>=(always and 1-spellCrit or spellTop) then result="crits";dmg=dmg*1.5 end
+    if dmg then dmg=dmg*magicTaken end
+   end
+   if result=="miss" or result=="dodge" then r[result]=r[result]+1;return false end
+   if dmg then r[result]=r[result]+1;r.dmg=r.dmg+dmg end
+   return true
+  end
+  local function burns(ev)
+   if targets(t)>1 then
+    if spellStats~=stats then spellTable() end
+    r.ticks=r.ticks+1
+    r.dmg=r.dmg+base*(not steady and roll(others.." tick")<spellCrit and 1.5 or 1)
+   end
+   ev.t=snap(t+dot.period)
+   if ev.t>ev.one.untilT+1e-9 then ev.t=huge;ev.one.ev=nil end
+  end
   local function tick(ev)
    local dmg=base
    if not steady then
@@ -578,9 +618,22 @@ function E.NewFight(c)
   return function(u,_,white)
    local result="hits"
    r.casts=r.casts+1
+   local n=reach and E.reached(reach,targets(t)) or 1
+   local part=n>1 and reach.split and (low+span*roll(damageRoll))/n
+   if n>1 then
+    local kept=1
+    for i=2,n do
+     kept=kept*(reach.keep or 1)
+     if another(kept,part) and burning then
+      local one=burning[i-1]
+      one.untilT=snap(t+dot.dur)
+      if one.ev then one.ev.t=snap(t+dot.period);eventsMoved=true else one.ev=schedule(t+dot.period,burns);one.ev.one=one end
+     end
+    end
+   end
    if direct then
     local s=R[damageRoll]*MUL%MOD;R[damageRoll]=s
-    local dmg=low+s/MOD*span
+    local dmg=part or low+s/MOD*span
     if family then dmg=dmg*family end
     if power then dmg=dmg+power*(c.sp+bonusSP) end
     if torture then dmg=dmg+(tortureEnd>t and tortureStacks or 0) end
@@ -722,6 +775,7 @@ function E.NewFight(c)
  -- A technique whose cooldown ends within 0.4 s is kept for that moment, and nothing below it in the list goes before
  -- (spell_queueing.go, MaxSpellQueueWindow): `kept` tells the pass to stop there.
  local able,cast,kept={},{},false
+ local held -- the second of a sequence, while it waits for its cooldown
  do
  -- One spell the character knows: ready() is when its cooldown ends, play(paid) what it does once paid for.
  local function spellbook(id,ready,play,allowed)
@@ -964,22 +1018,29 @@ function E.NewFight(c)
    landed(true,true,list,nil,nil,quiet)
   end)
  end
+ -- A bleeding ends with its last tick, and what ends at an instant goes before the rest of it, the oldest first (aura.go,
+ -- advance; dot.go, OnExpire): Death Mark still takes the last tick of a bleeding that ends with it.
+ local wound -- the next tick of Rupture
  debuffFinisher(11275,"Rupture",false,nil,function(n,r)
   local e=D.ranks.Rupture.e[1]
   ruptureUntil=snap(t+6+2*n+c.rupExtra)
   local expires=ruptureUntil
-  schedule(t+2,function(ev)
+  wound=schedule(t+2,function(ev)
    local dmg=(e[6]+e.ppr[6]*n+power()*.01*min(3,n)*1.175)*c.rupMult*bleeding()
    if roll("rupture tick")<meleeCrit(mhT,0) then dmg=dmg*2 end
    r.dmg=r.dmg+dmg;r.ticks=r.ticks+1
-   if markUntil>t then mark(dmg,true) end
+   if markUntil>t or markUntil==t and expires==t then mark(dmg,true) end
    if ticks[1] then hits(true,ticks) end
-   if snap(t+2)<=expires then ev.t=snap(t+2) end
+   if snap(t+2)<=expires then ev.t=snap(t+2) else wound=nil end
   end)
  end)
  debuffFinisher(1325758,"Death Mark",true,function() return markReady end,function(n,r)
   markUntil=snap(t+6);markCP=n;stored=0
   schedule(t+6,function()
+   if wound and wound.t==t and ruptureUntil==t then
+    local ev=wound
+    ev.fn(ev);ev.t=huge
+   end
    r.dmg=r.dmg+stored;r.ticks=r.ticks+1
    if ticks[1] and stored>0 then hits(true,ticks) end
   end)
@@ -1056,7 +1117,7 @@ function E.NewFight(c)
   if c.garroteTickCrit and roll("garrote tick")<meleeCrit(mhT,0) then dmg=dmg*2 end
   local r=record("Garrote")
   r.ticks=r.ticks+1
-  if markUntil>t then mark(dmg,true) end
+  if markUntil>t or markUntil==t and garroteUntil==t then mark(dmg,true) end
   r.dmg=r.dmg+dmg
   if ticks[1] then hits(true,ticks) end
  end
@@ -1131,9 +1192,14 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  local look
  do
+ -- Two techniques in a row (apl_actions_sequences.go). The first one starts it whatever the second costs: short of energy, the
+ -- second is lost. One whose cooldown is about to end is waited for, and nothing goes between the two.
  local function sequence(a,b)
-  if able[a]() and able[b]() then cast[a]();return cast[b]() end
+  if not able[a]() then return kept end
+  cast[a]()
+  if able[b]() then cast[b]() elseif kept then held=b end
   kept=false
+  return true
  end
  local free,locked=DeltaSimAPL(c,cast,sequence,price,cooldowns)
  -- The earliest cooldown still to come back that the rotation could use.
@@ -1216,6 +1282,9 @@ function E.NewFight(c)
  local dormant=not c.bloodFury and not c.berserking and race~="Gnome" and race~="NightElf" and #uses==0
  -- The APL issues an off-GCD ability and can immediately follow it with another.
  look=function()
+  -- Nothing starts at the very end. The reference is a nanosecond late by then: each technique that waited for its cooldown
+  -- adds one (apl_actions_sequences.go, spell_queueing.go).
+  if t>=duration then return end
   if c.itemsOnReady and t>=itemsAt then useItems() end
   -- A normal energy tick cannot affect this decision while all eligible abilities are locked.
   if dormant and t>0 and (gcdUntil>t or energy<10) and t<vanishReady and not (c.premed and premedReady<=t)
@@ -1227,7 +1296,11 @@ function E.NewFight(c)
   end
   for _=1,24 do
    needEnergy,kept=huge,false
-   if not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,sndUntil,bfUntil,markUntil,exposeUntil,garroteUntil,
+   if held then
+    if able[held]() then cast[held]() end
+    if not kept then held=nil end
+   end
+   if kept or not (gcdUntil>t and locked or free)(t,energy,cp,duration-t,coldBlood,sndUntil,bfUntil,markUntil,exposeUntil,garroteUntil,
      ruptureUntil,hemoUntil,ghostUntil,arUntil,eluneUntil,eurekaUntil,bfReady,arReady,bloodFuryReady,eluneReady,eurekaReady,shankReady,
      cbReady,premedReady,ghostReady) or kept then
     cooldownAt=nextCooldown();slowMoved=true
@@ -1280,7 +1353,7 @@ function E.NewFight(c)
      end
     end
    end
-   if evAt<at or evAt==at and kind~=9 and kind~=7 and kind~=8 then at,kind=evAt,11 end
+   if evAt<at or evAt==at and kind~=9 and kind~=7 and kind~=8 and not (kind==5 and garroteUntil==at) then at,kind=evAt,11 end
    -- Merge idle 100 ms ticks, without crossing a swing, a cost threshold or an
    -- aura boundary. A tick tied with an event keeps its original priority.
    local first=tickNext
@@ -1381,7 +1454,7 @@ function E.NewFight(c)
   dpNext,garroteNext,slowMoved,cooldownAt=huge,huge,true,0
   recheck,needEnergy=0,0
   flawed,rushReady=false,0
-  stealth=c.stealth
+  stealth,held=c.stealth,nil
  end
  X=E.Extras(c,{
   roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=gain,record=record,

@@ -54,7 +54,9 @@ En millisecondes, selon la façon de jouer : Lua 5.1, une machine au repos, la m
 | Démoniste | 0,14 à 0,20 | 0,36 à 0,51 | 1,34 à 1,79 | 2,15 à 2,76 | rien |
 | Prêtre Ombre | 0,10 | 0,24 | 0,86 | 0,86 | rien |
 | Chaman Élémentaire | 0,14 | 0,35 à 0,36 | 1,22 à 1,23 | 1,52 à 1,56 | rien |
+| Chaman Amélioration | 0,20 | 0,48 | 1,57 | 1,97 | rien |
 | Druide Équilibre | 0,11 | 0,32 | 1,14 | 1,55 | moins de 1 Ko |
+| Druide Chat | 0,12 à 0,13 | 0,39 à 0,40 | 1,49 à 1,53 | 1,36 à 1,51 | rien |
 
 Ces nombres servent à comparer les classes entre elles : le client du jeu a sa propre vitesse, et l’addon travaille quelques millisecondes par image. Avant la version 0.24, le Voleur demandait deux fois plus de temps et laissait 12 à 25 Ko derrière chaque combat.
 
@@ -155,7 +157,7 @@ Faire combattre chaque pièce coûte cher : 6 606 combats pour les Objectifs d�
 
 **Ce qui ne s’additionne pas** n’a pas d’estimation : d’autres talents, d’autres habitudes, une amélioration d’arme qui frappe. Ces profils combattent. Un nombre du profil que le fichier ne connaît pas n’est pas ignoré : il est mesuré tel quel. La pénétration des sorts aussi, quand elle passe la ligne sous laquelle elle ne rend rien (1 % des résistances, 5 points).
 
-**L’erreur.** L’estimation porte deux erreurs types de ses pas, une réserve de 0,5 DPS et de 6 % de la somme, et une part du DPS quand le rythme de l’arme change : 1,2 % pour le Voleur, 2 % pour le Guerrier, 2,5 % pour le Chasseur et le Paladin, le double pour un changement de prise. Elle s’écrit en gris, avec « ≈ ». Elle classe et elle annonce. Elle n’est jamais un verdict.
+**L’erreur.** L’estimation porte deux erreurs types de ses pas, une réserve de 0,5 DPS et de 6 % de la somme, et une part du DPS quand le rythme de l’arme change : 1,2 % pour le Voleur, 2 % pour le Guerrier, 2,5 % pour le Chasseur, le Paladin et le Chaman Amélioration, le double pour un changement de prise. Elle s’écrit en gris, avec « ≈ ». Elle classe et elle annonce. Elle n’est jamais un verdict.
 
 Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 secondes, contre 200 combats (`tests/estimate.py`) :
 
@@ -166,8 +168,10 @@ Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 s
 | Paladin | 0,63 % du DPS | 3,5 % | 39 sur 40 |
 | Mage | 0,05 % du DPS | 2,5 % | 40 sur 40 |
 | Prêtre Ombre | 0,12 % du DPS | 2,3 % | 40 sur 40 |
-| Chaman | 0,14 % du DPS | 4,1 % | 40 sur 40 |
+| Chaman Élémentaire | 0,14 % du DPS | 4,1 % | 40 sur 40 |
+| Chaman Amélioration | 0,16 % du DPS | 2,0 % | 40 sur 40 |
 | Druide Équilibre | 0,08 % du DPS | 4,9 % | 40 sur 40 |
+| Druide Chat | 0,15 % du DPS | 2,7 % | 40 sur 40 |
 | Guerrier | 0,18 % du DPS | 3,1 % | 40 sur 40 |
 
 Chez le Paladin, presque tout l’écart vient de trois armes à une main contre son arme à deux mains : l’estimation dit 248 à 326 DPS de moins, les combats 195 à 226. Elle se trompe sur la taille d’une perte, pas sur la réponse.
@@ -205,15 +209,15 @@ Pour le même Voleur, de la page ouverte à froid jusqu’à la fin :
 - **Il travaille fenêtre fermée.** Hors combat, quatre secondes après la connexion ou dès que l’équipement change, à 2 ms par image. Viennent ensuite les pièces des sacs, puis les Objectifs. Un combat dans le jeu arrête tout. Le réglage « Chercher où trouver mieux » le coupe.
 - **Le total de la fenêtre repart de ces combats** et rend les siens. Les huit derniers totaux finis ont leur propre mémoire : les recherches ne les chassent plus, et changer de page ne relance rien.
 
-- **Puis ce que le personnage peut faire sans nouvelle pièce** (`Tips.lua`), en tout dernier : les quatre paires de poisons face à celle qui est vraiment sur les lames, et les deux armes échangées. Un premier regard en 24 combats, puis 60 et 200 pour la meilleure de chaque question, tant qu’elle peut être un gain. Les deux côtés partagent leur hasard. Rien n’est dit avant que le gain dépasse sa marge. Les réponses sont gardées avec le total. Les poisons d’une fiche restent ceux d’un raid préparé : seul ce conseil lit ceux du jeu, et il se tait quand il n’y en a aucun.
+- **Puis ce que le personnage peut faire sans nouvelle pièce** (`Tips.lua`), en tout dernier : les quatre paires de poisons face à celle qui est vraiment sur les lames, les deux armes échangées, et pour chaque pièce sans enchantement ceux que liste l’Atelier. Un premier regard en 24 combats, un second en 60 pour ce qui pourrait être le meilleur, puis 200 pour le meilleur de chaque question, tant qu’il peut être un gain. Les meilleurs enchantements combattent enfin ensemble : leurs gains ne s’ajoutent pas. Une pièce qu’aucun n’améliore n’est pas citée. Les deux côtés partagent leur hasard. Rien n’est dit avant que le gain dépasse sa marge. Les réponses sont gardées avec le total. Les poisons d’une fiche restent ceux d’un raid préparé : seul ce conseil lit ceux du jeu, et il se tait quand il n’y en a aucun.
 
-Un total que personne n’a demandé par un clic laisse passer les autres dès son soixantième combat, entre deux combats, puis reprend. Un calcul demandé par le joueur garde le moteur jusqu’au bout.
+Un total que personne n’a demandé par un clic passe avant les listes pendant deux secondes et demie au plus, assez pour deux cents combats sur la plupart des ordinateurs. Ensuite il laisse passer les autres entre deux combats, puis reprend (`AHEAD`, dans `UI.lua`). Un calcul demandé par le joueur garde le moteur jusqu’au bout.
 
 ## Écart avec WoWSims
 
 L’écart de chaque classe est dans [VALIDATION.md](../VALIDATION.md#en-bref), cas par cas, et le petit « ? » de la fenêtre le dit au joueur (`DeltaSim/Proof.lua`). Les règles, les plus grands écarts et leurs causes sont dans la page de chaque classe.
 
-- **Une graine par cas.** Deux profils joués avec une même graine partagent leur chance. Une seule graine pour tous les cas ferait monter ou descendre tous les écarts ensemble : chaque cas a donc la sienne, tirée de son nom (`luck`, dans `tests/check.py`).
+- **Une graine par cas.** Deux profils joués avec une même graine partagent leur chance. Une seule graine pour tous les cas ferait monter ou descendre tous les écarts ensemble : chaque cas a donc la sienne, tirée de son nom (`luck`, dans `tests/check.py`). Les bancs de WoWSims, eux, jouent tous leurs cas avec une seule : la moyenne de cinquante cas garde sa chance, et un seul cas de 40 000 combats tranche mieux ([un exemple](DRUIDE.md#ses-écarts)).
 - **Le hasard pèse encore dans ces nombres.** Avec 1 000 combats de chaque côté, il explique à lui seul 0,1 à 0,4 % d’écart selon la classe. Pour savoir si un écart est vrai, rejouer le cas avec dix fois plus de combats des deux côtés et trois graines.
 - **Un écart se cherche technique par technique** : d’abord le nombre de lancers, puis l’instant de chacun, puis les dégâts d’un lancer. Une règle juste peut en cacher une fausse : trois erreurs du Chasseur se compensaient ([ses règles](VOLEUR-CHASSEUR-PALADIN.md#règles-à-ne-pas-reperdre)).
 
@@ -227,6 +231,10 @@ python tests/estimate.py                 # les estimations, pour les neuf classe
 ~~~
 
 Sont contrôlés : la qualité des suites et leur indépendance deux à deux, les suites partagées par accident, l’identité au bit près, la reprise d’une série, les fausses annonces, la vitesse et la mémoire. `--save` refait les empreintes de `tests/engine_prints.json` : à n’utiliser que pour un changement voulu du modèle, une fois lu ce que `--since` a trouvé.
+
+**Rien n’est passé sous silence.** `tests/data_check.py` relit la référence : chaque pièce et chaque enchantement auxquels elle donne une règle est compté, ou sa page dit qu’il ne l’est pas. 618 pièces et 35 enchantements y passent, pour les onze moteurs. Une seule pièce manquait, Legwraps of Gathering Flame.
+
+Trois vieux enchantements d’arme (249, 853 et 854) ajoutent 2 ou 6 points à chaque coup et à chaque sort contre les Bêtes ou les Élémentaires, une seule fois même aux deux mains (`M.hunt`, `Profiles.lua`).
 
 ## Limites
 

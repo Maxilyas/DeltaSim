@@ -2,14 +2,15 @@
 
 Une petite fenêtre compare les récompenses à côté du donneur de quête, une autre l’objet mis aux dés. Elles ne choisissent, n’acceptent et ne terminent rien, et ne lancent aucun jet. `tests/scenarios.py` interdit les fonctions correspondantes dans les sources, et le client simulé échoue si l’une d’elles est appelée.
 
-![Deux pièces supérieures et un compromis](media/quete-27.png)
+![Trois pièces supérieures, et la meilleure](media/quete-27.png)
 
 ## La fenêtre de quête
 
 La base de référence compte 1 239 quêtes qui donnent de l’équipement, dont 673 plusieurs pièces. Le choix est définitif.
 
 - **Plusieurs objets au choix** : ils sont côte à côte, avec un conseil quand il est défendable.
-- **Un seul objet**, au choix ou donné d’office : la fenêtre répond sur lui, « Mieux que tes gants », « Trop proche pour trancher » ou « Un compromis ». Elle ne conseille rien, puisqu’il n’y a pas de choix.
+- **Un seul objet**, au choix ou donné d’office : la fenêtre répond sur lui, « Mieux que tes gants », « Trop proche pour trancher » ou « Incertain, des gains et des pertes ». Elle ne conseille rien, puisqu’il n’y a pas de choix.
+- **Dès l’offre de la quête**, avant de l’accepter, pour savoir si elle vaut le détour. La fenêtre s’appelle alors « Les récompenses de cette quête », elle montre le « Meilleur choix » et rappelle qu’il n’y a rien à choisir maintenant. « Quelle récompense choisir ? » et « À prendre » attendent le moment de la rendre.
 - **Une potion, une monnaie ou de l’or** seuls n’ouvrent rien.
 - Elle se place à droite de la fenêtre du jeu, ou du portrait que le client affiche parfois au même endroit, et reste où le joueur la déplace.
 
@@ -34,7 +35,7 @@ Le client indique qu’une pièce est utilisable, type d’armure compris. « Ar
 | `status` | Règle |
 | --- | --- |
 | `only` | Une seule pièce utilisable dépasse la pièce portée |
-| `best` | Avant 60 : une pièce fait au moins aussi bien que toutes les autres sur chaque statistique, dans le même emplacement. À 60 : le bas de son intervalle dépasse le haut de tous les autres |
+| `best` | Avant 60 : une pièce fait au moins aussi bien que toutes les autres sur chaque statistique, dans le même emplacement, ou le bas de [sa barre](PROGRESSION.md#la-barre-du-verdict) dépasse le haut de toutes les autres. À 60 : le bas de son intervalle dépasse le haut de tous les autres |
 | `several` | Plusieurs pièces supérieures sans ordre défendable |
 | `lead` | À 60, la première est en tête mais les intervalles se touchent |
 | `trade`, `flat` | Des compromis avant 60, aucun gain net à 60 |
@@ -45,7 +46,7 @@ Le client indique qu’une pièce est utilisable, type d’armure compris. « Ar
 
 **Un autre rôle.** Avant le niveau 60, une pièce qui n’est pas un gain pour le rôle joué peut l’être pour un autre : le bâton de soigneur d’un Prêtre Ombre, la plaque d’un Guerrier Armes. Un choix ne se reprend pas : la fenêtre écrit alors « Pour soigner, regarde aussi … » à la place de sa dernière phrase, et `sell` reste vide. Le jet de butin le dit aussi. La règle est celle des pièces proposées (`R.other`, `Roles.lua`), et le rôle joué ne change pas.
 
-Un compromis est toujours compté à côté d’une pièce supérieure : une arme plus forte qui coûte une statistique peut valoir davantage que des gants sans défaut. DeltaSim ne tranche pas entre les deux.
+Une pièce incertaine est toujours comptée à côté d’une pièce supérieure : elle peut valoir davantage que des gants sans défaut. DeltaSim ne tranche pas entre les deux.
 
 ## La fenêtre de butin
 

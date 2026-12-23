@@ -8,9 +8,9 @@ python tests/engine.py --save          new prints of the reference fights, after
 import hashlib,json,math,random,re,statistics as st,subprocess,sys,time
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
-import ui
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK")
-ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat")
+import modules,ui
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK","SHAMAN.enhancement","DRUID.cat")
+ENGINE=("Rotation","Engine","Abilities","Extras","ManaEngine","HunterCombat","PaladinCombat","CasterEngine","MageCombat","PriestCombat","ShamanCombat","DruidCombat","WarlockCombat","WarriorRotation","WarriorCombat","ShamanProfiles","ShamanStrikes","DruidCatCombat")
 PRINTS=Path("tests/engine_prints.json")
 STAGES=(12,24,60,200,600,1000) # every length at which the addon can read one comparison
 
@@ -20,12 +20,14 @@ def source(name,commit=None):
     r=subprocess.run(["git","show",f"{commit}:{path}"],capture_output=True,check=True)
     return r.stdout.decode("utf-8-sig").replace("\r\n","\n")
 def load(token,commit=None):
-    """The addon of one class, from this folder or from a commit."""
+    """The addon of one class, from this folder or from a commit. "SHAMAN.enhancement": the second engine of the class."""
+    token,_,way=token.partition(".")
     vm=LuaRuntime(unpack_returned_tuples=True)
     vm.execute(ui.read("tests/mock.lua"));vm.globals().token=token
     vm.execute('function UnitClass()return "Localized",token end')
     for f in source("DeltaSim.toc",commit).splitlines():
         if f.endswith(".lua"):vm.execute(source(f,commit),name=f)
+    vm.execute(modules.PLACE%way)
     vm.execute("E,M,S=DeltaSimEngine,DeltaSimProfiles,DeltaSim")
     vm.execute(ui.read("tests/engine_cases.lua"),name="tests/engine_cases.lua")
     vm.execute(LUA,name="tests/engine.py")
@@ -254,8 +256,8 @@ def coverage(vm,token):
     print(f"{token} {len(seen)} streams read, each by one place of the code")
     # The same effect reads the same stream whatever else is worn, in another slot or another position of the lists.
     vm.execute("""
-    local C,X=engineCases,DeltaSimCasters
-    local worn,other=C.sheet(true,1),C.sheet(true,1)
+    local C,X=engineCases,engineCases.casts
+    local worn,other=C.sheet(true,C.first),C.sheet(true,C.first)
     local id=token=="ROGUE" and 11815 or X and 22268 or 21180
     M.equip(worn,13,id);M.equip(worn,14,nil)
     M.equip(other,13,nil);M.equip(other,14,id)
@@ -296,7 +298,9 @@ def since(vm,token,commit):
 CASES=dict(ROGUE=[(3,"Combat"),(5,"Backstab"),(1,"Mutilate")],HUNTER=[(1,"Precision"),(3,"Beasts"),(7,"Melee"),(9,"Weave")],PALADIN=[(1,"Retribution"),(3,"Holy Shock")],WARRIOR=[(3,"Fury"),(5,"Fury, two hands"),(1,"Arms")],
  MAGE=[(1,"Arcane"),(3,"Arcane and Fire"),(5,"Fire"),(7,"Frostfire"),(9,"Frost")],PRIEST=[(1,"Shadow")],
  SHAMAN=[(1,"Elemental"),(3,"Shamanistic Focus")],DRUID=[(1,"Balance")],
+ **{"SHAMAN.enhancement":[(5,"Enhancement")]},
  WARLOCK=[(1,"Wrack"),(3,"Shadow and Ruin"),(5,"Demonology, Fire"),(7,"Demonology, Shadow"),(9,"Destruction")])
+CASES["DRUID.cat"]=[(3,"Cat"),(4,"Hybrid")] # the second engine of a class, by its key
 def speed(vm,token):
     unit=vm.globals().yardstick()
     for index,label in CASES[token]:

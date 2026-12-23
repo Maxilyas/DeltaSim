@@ -48,9 +48,23 @@ end
 -- Is the main window on a page that shows goals, or on the list of the pieces of the player?
 function E.watching() return E.page==1 or E.page==2 or E.page==5 and S.ideal.waiting or false end
 function E.listing() return E.page==1 end
+-- What was just done stays written for eight seconds. Then each page says again what it is for.
+local said
+local function fades()
+ if S.message==said then return end
+ said=S.message
+ local mine=said
+ if mine and C_Timer and C_Timer.After then C_Timer.After(8,function() if S.message==mine then S.message=nil;S.Draw() end end) end
+end
 function E.setSource(i)
  E.first=1
  L.setSource(i)
+end
+-- One advice that needs no new piece (Tips.lua), from a line of the card of a level: it stands with the bags, whatever list
+-- was read last.
+function E.advise(key)
+ E.navigate(1);E.setSource(1)
+ E.tip=key
 end
 function E.scroll(step) E.first=math.max(1,math.min(E.first+step,math.max(1,E.count-E.rows+1))) end
 local function sourceOf(item)
@@ -162,8 +176,10 @@ local function present(row,required,reach)
   view.label,view.tone,view.note=V.label(row),"closed",row.reasons[1]
   return
  end
+ local lead=V.lead(row,true)
  for _,fact in ipairs(row.facts) do
   local cell=S.facts.cell(fact)
+  if fact==lead then view.main=cell end
   -- Alone between two white pieces, armor decides: it is not one of the greys of a role.
   if S.roles.now and row.open=="guard" and fact.key=="armorValue" then cell.tone=fact.delta>0 and "gain" or "loss" end
   -- A full weapon skill is no news on a page, where each line counts. The tooltip still says it.
@@ -296,7 +312,16 @@ local function result(v,profile,blocked)
   local running=S.busy and not S.comparing
   if r then
    v.value,v.gain,v.gainMargin,v.rough=r.dps,r.gain,r.gainMargin,r.preview or nil
-   v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
+   -- The worn equipment has one number wherever it stands, the one with the most fights: the character window shows it too. On
+   -- trial, the total is that number and the difference: 1 030 and +27 make 1 057.
+   local worn,trying=S.worth(),S.workshop.trying()
+   if worn and worn.n>=r.iterations and not trying then
+    v.value,v.rough=worn.dps,worn.rough
+    v.subtitle=T("essential.samples",worn.n,comma(string.format("%.1f",math.max(.1,worn.margin))))
+   else
+    if worn and r.gain and not worn.rough and trying then v.value=worn.dps+r.gain end
+    v.subtitle=r.preview and T("essential.preview",r.iterations) or precision(r)
+   end
    lines[1],lines[2]=T("fight.what.dps"),v.subtitle
   else
    -- The worn equipment can have its number already, from the fights played before the window opened (Worth.lua).
@@ -384,12 +409,13 @@ local function equipment(v)
  elseif pick and pick.free then
   if pick.go then v.action={label=pick.label or T("tips.go"),run=pick.go,quiet=pick.quiet}
   else
-   v.action={label=T("action.try"),tip=T("tips.tryTip"),run=function() S.workshop.change(pick.apply,T("essential.previewed",pick.name)) end}
-   v.numbers=function() E.lab("pieces",16);S.workshop.rooms.pieces.pick(16,pick.key=="tip/poison" and "poison" or "item") end
+   v.action={label=T("action.try"),tip=T("tips.tryTip"),run=function() S.workshop.change(pick.apply,T("essential.previewed",pick.trial or pick.name)) end}
+   v.numbers=pick.look or function() E.lab("pieces",16);S.workshop.rooms.pieces.pick(16,pick.key=="tip/poison" and "poison" or "item") end
   end
  elseif row and onTrial(row.slot,pick.item) then v.action=mine(row.slot)
  elseif not pick then
-  if source~=2 then v.action={label=T(source==3 and "action.refreshBank" or "action.refreshBags"),run=function() E.setSource(source) end} end
+  -- A bank can only be read again while it is open.
+  if source==1 or source==3 and L.bankOpen then v.action={label=T(source==3 and "action.refreshBank" or "action.refreshBags"),run=function() E.setSource(source) end} end
  elseif row and row.facts then
   v.action={label=T("action.try"),tip=T("action.tryTip"),run=function() E.preview(pick.item,row) end}
  elseif row and row.delta and row.plan and row.plan.index then
@@ -664,9 +690,18 @@ local function reasons(p)
  elseif p.kind=="honor" then first=T("why.honor")
  elseif not p.reach then first=G.low and T("why.level",p.at) or T(p.kind=="raid" and "why.raid" or "why.harder")
  elseif p.kind=="raid" then first=T("why.raidNow")
- elseif p.key==G.recommended then first=T("why.first")
+ elseif p.key==G.recommended then
+  first=T("why.first")
+  -- A craftsman, a seller or a rare monster can give as much with less effort. Nobody can promise it: said beside the advice.
+  if not G.facts and not p.rough then
+   for _,q in ipairs(G.places) do
+    if q~=p and q.reach and q.effort<p.effort and not q.rough and q.gain>=p.gain and (q.kind=="craft" or q.kind=="auction" or q.kind=="world") then
+     second=T("why.sooner",G.name(q),G.amount(q.best.value));break
+    end
+   end
+  end
  else first=T("why.near") end
- if not G.facts and p.gain>0 and not p.rough then
+ if not second and not G.facts and p.gain>0 and not p.rough then
   for _,near in ipairs({true,false}) do
    for _,q in ipairs(second and {} or G.places) do
     if q~=p and (q.reach or false)==near and q.effort>=p.effort and not q.rough and q.gain>=p.gain*1.15 and q.kind~="honor" then second=T("why.beyond",G.name(q),G.amount(q.best.value));break end
@@ -688,7 +723,7 @@ local function map(v,env)
   local place={key=p.key,icon=S.emblem.of(p.key) or "inv_misc_spyglass_01",index=j,name=G.name(p),tier=p.tier,effort=p.effort,reach=p.reach and not (G.facts and p.gain==0) or false,rough=p.rough,seen=p.seen,at=p.at,kind=p.kind,
    recommended=p.key==G.recommended or nil,followed=G.following(p.key) and true or nil,count=#p.pieces,gain=p.gain,
    -- A leader that more fights can still move says so. Without any piece yet, three dots.
-   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
+   amount=G.facts and tostring(p.gain>0 and p.gain or #p.pieces) or p.best and G.current() and (p.rough and "≈ " or "")..G.amount(p.best.value) or "…",p=p}
   -- Under the mouse, a pin says why it is for now or for later.
   place.tip=place.name.."\n"..reasons(p)
   place.open=function() E.place=p.key;E.first=1 end
@@ -710,7 +745,7 @@ local function map(v,env)
    o.open=function() E.pickSlot(row.value.slot,row.key) end
    pick.pieces[j]=o
   end
-  v.action={label=T(pick.followed and "action.unfollow" or "action.follow"),tip=T("action.followTip"),run=function() G.follow(pick.key) end}
+  v.action={label=T(pick.followed and "action.unfollow" or "action.follow"),tip=T(pick.followed and "action.unfollowTip" or "action.followTip"),run=function() G.follow(pick.key) end}
   if pick.count>2 or E.all then
    v.second={label=E.all and T("action.back2map") or T("action.all",pick.count),tip=T("action.allTip"),run=function() E.all=not E.all or nil;E.first=1 end}
   end
@@ -836,11 +871,12 @@ local function most(v,slot)
   for _,r in ipairs(e.rows) do if r.slot==slot and r.delta and r.direction=="gain" and not r.partial then top=math.max(top or 0,r.delta) end end
  end
  -- Just after level 60, the places still hold what they said in statistics.
- local one=not G.facts and G.top(slot) or nil
+ -- What the search found for another fight or another outfit waits for its new fights: three dots, not an old number.
+ local one=not G.facts and G.current() and G.top(slot) or nil
  if one and not G.rough(one.value) then top=math.max(top or 0,one.value.delta) end
  if top and top>=.05 then return {text=whole(top,true),sure=true} end
  if one and one.value.delta>=.05 then return {text="≈"..whole(one.value.delta,true),tip=T("page.slotGuess",whole(one.value.delta,true).." "..S.unit)} end
- if one or G.awake and not G.ready then return {text="…",tip=T("page.slotWait")} end
+ if one or G.awake and not G.ready or not G.facts and G.sign and not G.current() then return {text="…",tip=T("page.slotWait")} end
  -- Nothing better within reach is no equality: the page of the slot can still hold the piece of a raid.
  return G.ready and {text="0",tip=T("page.slotNone")} or nil
 end
@@ -939,6 +975,7 @@ function E.model()
   end
  end
  v.message=S.message
+ fades()
  marks(v)
  return v
 end

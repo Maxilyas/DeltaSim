@@ -22,7 +22,8 @@ local function view(ui,goal)
   local v=goal.lines[j]
   if v.done then line(CHECK..S.shorten(v.text or "",21).."  "..T("tracker.done"),GREY,13,18)
   else
-   line(S.shorten(v.text or "",v.amount and 26 or 30)..(v.amount and "  |cff"..(F.tone[v.tone] or F.dim)..v.amount.."|r" or ""),F.ink,13,18)
+   -- So many letters at most, and never wider than the line: some letters are twice as wide as others.
+   line(F.fit(S.shorten(v.text or "",v.amount and 26 or 30),13,W-(v.amount and F.width("  "..v.amount,13) or 0))..(v.amount and "  |cff"..(F.tone[v.tone] or F.dim)..v.amount.."|r" or ""),F.ink,13,18)
    if v.where then y=y-2;line(S.shorten(v.where,33),F.dim,11,15,8) end
   end
  end

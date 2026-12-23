@@ -5,6 +5,8 @@ local RS = DeltaSim or {}
 DeltaSim = RS
 -- The independent reference harness can also load the original combat module alone.
 RS.class=DeltaSimClasses and DeltaSimClasses.active
+-- A class with two engines starts with the one of its usual role (Stage.lua).
+if DeltaSimStage then DeltaSimStage.play() end
 RS.mana=RS.class and RS.class.combat
 -- What fights for this character. Nil when nothing does: no series starts, statistics and points answer. A class that
 -- has roles sets both again with each reading: its engine may leave some of them out, or wait for level 60 (Roles.lua).
@@ -62,11 +64,12 @@ local WEIGHTS = {
 }
 
 local M,db=DeltaSimProfiles,DeltaSimCatalog
-if RS.mana and RS.mana.weights then WEIGHTS=RS.mana.weights
-elseif RS.mana and RS.mana.warrior then
+local function weights() return RS.mana and RS.mana.weights or WEIGHTS end
+function RS.statistics() return #weights() end
+if RS.mana and RS.mana.warrior then
  -- Strength gives him two attack power, Agility only critical strikes.
  WEIGHTS[2]={label="Force",unit="For",delta=50,change=function(p) p.ap=p.ap+100*p.primaryMult end}
-elseif RS.mana then
+elseif RS.mana and not RS.mana.weights then
  local hunt=RS.mana.hunter
  WEIGHTS[1].change=function(p) p.ap=p.ap+100;if hunt then p.rap=p.rap+100 end end
  WEIGHTS[2].change=function(p)
@@ -84,13 +87,13 @@ end
 -- The same profile with a little more of one statistic, for each of them (Fight.lua).
 function RS.variants(p)
  local list={}
- for j,w in ipairs(WEIGHTS) do list[j]=M.copy(p);w.change(list[j]) end
+ for j,w in ipairs(weights()) do list[j]=M.copy(p);w.change(list[j]) end
  return list
 end
 -- What each one brings, from the samples of the profile and of its variants. n fights of each.
 function RS.weigh(base,others,n)
  local rows={n=n}
- for j,w in ipairs(WEIGHTS) do
+ for j,w in ipairs(weights()) do
   local mean,margin=RS.pairedDiff(base,others[j],n)
   rows[j]={name=w.label,unit=w.unit,value=mean/w.delta,margin=margin/w.delta}
  end
@@ -223,13 +226,19 @@ function RS.read(reset)
  end
  -- Leveling equipment joins the catalog before the worn links are read.
  if RS.facts then RS.facts.sync(math.max(UnitLevel("player") or 60,RS.knownLevel or 0)) end
- local live=M.live(state)
- -- PLAYER_LEVEL_UP can arrive before the unit reports its new level.
- if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
+ local function look(role)
+  local live=M.live(state,role)
+  -- PLAYER_LEVEL_UP can arrive before the unit reports its new level.
+  if RS.knownLevel and (live.level or 0)<RS.knownLevel then live.level=RS.knownLevel end
+  return live
+ end
+ local live=look()
  if RS.roles and RS.roles.now then
-  RS.live=live;RS.roles.sync()
-  -- The role was only known now: its pieces of the lower levels are read with the others.
-  if RS.facts and RS.facts.sync(math.max(live.level or 60,RS.knownLevel or 0)) then live=M.live(state);RS.live=live end
+  RS.live=live
+  local engine=RS.class.engine
+  RS.roles.sync()
+  -- The role was only known now: its pieces of the lower levels are read with the others, and its engine reads the character.
+  if RS.facts and RS.facts.sync(math.max(live.level or 60,RS.knownLevel or 0)) or RS.class.engine~=engine then live=look(RS.class.engine~=engine and RS.roles.now.key or nil);RS.live=live end
   -- A sheet made for statistics has nothing to fight with, and the other way round. One from before the roles of the
   -- Paladin does not say which it is (ManaProfiles.lua).
   local sheet,fights=state.sheet,RS.class.combat
@@ -446,7 +455,9 @@ local function wanted()
  local A,G,B,F=RS.auto,RS.goals,RS.bench,RS.fight
  return A and (A.focused() or not A.idle()) or G and G.awake and not G.later or B and B.awake or F and F.hungry and F.hungry() or false
 end
--- gentle: nobody asked for this number with a click. It shows a first one, then goes last.
+-- gentle: nobody asked for this number with a click. It settles before the lists, two hundred fights take about a second. Only the
+-- estimates of the page go between its first number and the last. A slow computer or a longer count leaves the engine after that.
+local AHEAD=2500
 function RS.runSeries(jobs,n,early,preview,complete,owner,gentle)
  -- Discard the unfinished background iteration before reseeding for a foreground job.
  if RS.planner then RS.planner.stop() end
@@ -455,12 +466,17 @@ function RS.runSeries(jobs,n,early,preview,complete,owner,gentle)
  if RS.goals then RS.goals.preempt() end
  if RS.worth then RS.worth.preempt() end
  local advance=RS.makeSeries(jobs,n,early,preview,owner)
+ local began=clock()
+ local function others()
+  if math.abs(clock()-began)>AHEAD then return wanted() end
+  return RS.essential.listing() and RS.auto.guessing()
+ end
  RS.busy=true;RS.gentle=gentle or nil;RS.comparing=owner;RS.progress=0;RS.message=nil
  redraw()
  runner:SetScript("OnUpdate",function()
   if combat() then RS.stop(RS.text("ui.fighting"));redraw();return end
-  if RS.paused then if wanted() then return end;RS.paused=nil end
-  local ok,res,progress,between=advance(DeltaSimDB.budget or 5,gentle and wanted or nil)
+  if RS.paused then if others() then return end;RS.paused=nil end
+  local ok,res,progress,between=advance(DeltaSimDB.budget or 5,gentle and others or nil)
   if between then RS.paused=true end
   if not ok then RS.stop(RS.text("ui.engine"));if owner then owner.result.error,owner.result.code=RS.message,"engine";RS.loot.draw() end;say(res);redraw();return end
   if not res then RS.progress=progress;if RS.updateProgress then RS.updateProgress(progress) end;return end

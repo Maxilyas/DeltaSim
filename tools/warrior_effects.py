@@ -1,4 +1,5 @@
 """What the Warrior's own pieces do beyond their statistics: two-handed weapons, plate, pieces of the class, sets.
+striker_effects.py reads those of the other classes that strike with the same rules.
 
 The Rogue's tables (DeltaSim/Items.lua, DeltaSim/Catalog.lua) already hold what both can wear. This file reads the rest in
 the pinned reference: the rates in its database, the numbers in its spells. A piece that is neither simulated, nor
@@ -33,7 +34,7 @@ QUIET_TYPES={'E_HEAL','E_DISPEL','E_DURABILITY_DAMAGE','E_CREATE_ITEM','E_POWER_
 HARMLESS={1168,1204,3416,7747,9458,11861,11750,10844,12628,13375,13937,18082,18168,18825,18826,20130,22194,22196,208222,272591,272838,274608,274651,276743,278216,278229,286982,19341,
  12344,5443,7726,13955,18047,22268,21190,278258,18834,18854,209616,209619}
 # Known and not counted: what the piece does is said instead.
-MISSING={2801:'Ses coups renforcent l’arme, puis frappe à 30 cumuls · effet non compté',7717:'Tourbillon de 9 s sans attaquer · effet non compté',12592:'Invocation de Shahram · effets non comptés',
+MISSING={7717:'Tourbillon de 9 s sans attaquer · effet non compté',
  19169:'Renforce les sorts du groupe · effet non compté',
  278452:'Poids du devoir · la référence ne le simule pas'}
 def damage(id):
@@ -64,16 +65,20 @@ def known():
     info=re.search(r'^DeltaSimEffectInfo=.*$',text,re.M)[0]
     for name in ('out','missing'):ids|=set(map(int,re.findall(r'\[(\d+)\]=',re.search(r'\b'+name+r'=\{(.*?)\}',info)[1])))
     return ids|set(map(int,re.findall(r'^items\[(\d+)\]=',(root/'DeltaSim/Extras.lua').read_text(encoding='utf8'),re.M)))
-def build():
+def build(who='WARRIOR',special=None,asleep=None,unread=None,quieter=None,own=()):
+    """The other classes give their own lists: special, the pieces read by hand; asleep, those that change nothing for them;
+    unread, those that are not counted; quieter(type, aura, line), what an effect must be to change nothing; own, the pieces
+    that the file of the class reads by their number."""
+    special,asleep,unread=special or SPECIAL,asleep or HARMLESS,unread or MISSING
     db=json.loads((src/'assets/database/db.json').read_text(encoding='utf8'))
     have=known()
     rules,tips,unrated,harmless,missing,hamstring={},{},[],[],{},{}
     def add(id,rule,tip):rules[id],tips[id]=rule,tip
     for i in sorted(db['items'],key=lambda i:i['id']):
         id,found=i['id'],i.get('itemEffects') or []
-        if not found or id in have or not wears(i,'WARRIOR'):continue
-        if id in MISSING:missing[id]=MISSING[id];continue
-        if id in SPECIAL:add(id,dict(name=i['name'],procs=SPECIAL[id][0]),SPECIAL[id][1]);continue
+        if not found or id in have or not wears(i,who) or id in own:continue
+        if id in unread:missing[id]=unread[id];continue
+        if id in special:add(id,dict(name=i['name'],**(special[id][0] if isinstance(special[id][0],dict) else dict(procs=special[id][0]))),special[id][1]);continue
         # Gloves and a necklace that make Hamstring cheaper: the engine reads the amount.
         if found[0]['buffId'] in (22778,24428):
             hamstring[id]=tidy(-value(effects(found[0]['buffId'])[0][2],'BasePoints')/10);harmless.append(id);continue
@@ -81,7 +86,7 @@ def build():
         procs,words=[],[]
         for e in found:
             spell=e['buffId']
-            if spell not in SPELLS or 'proc' not in e or not weapon or id in HARMLESS:continue
+            if spell not in SPELLS or 'proc' not in e or not weapon or id in asleep:continue
             taken=next((line for k,a,line in effects(spell) if a=='A_MOD_DAMAGE_TAKEN' and value(line,'BasePoints')>0),None)
             haste=next((line for k,a,line in effects(spell) if a=='A_MOD_MELEE_HASTE_3'),None)
             lasts=tidy(value(head(spell),'DurationMs')/1000)
@@ -90,16 +95,18 @@ def build():
             if hit and worn:hit[0]['wears']=dict(amount=worn[0]['amount'],dur=worn[0]['dur']);hit,worn=(hit[0],hit[1]+' + '+worn[1]),None
             here=[x for x in (hit,worn) if x]
             if taken:here.append((dict(kind='taken',amount=tidy(value(taken,'BasePoints')),stacks=int(value(head(spell),'MaxStack')) or 1,dur=lasts),'+1 dégât physique reçu par la cible et par cumul, 5 cumuls'))
-            if haste:here.append((dict(kind='buff',stats=dict(haste=tidy(value(haste,'BasePoints'))),dur=lasts),f"+{value(haste,'BasePoints'):g} % de vitesse d’attaque pendant {lasts:g} s"))
+            if haste:here.append((dict(kind='buff',stats={'haste' if who=='WARRIOR' else 'mhaste':tidy(value(haste,'BasePoints'))},dur=lasts),f"+{value(haste,'BasePoints'):g} % de vitesse d’attaque pendant {lasts:g} s"))
+            power=who!='WARRIOR' and next((line for k,a,line in effects(spell) if a=='A_MOD_DAMAGE_DONE' and value(line,'BasePoints')>0),None)
+            if power:here.append((dict(kind='buff',stats=dict(sp=tidy(value(power,'BasePoints'))),dur=lasts),f"+{value(power,'BasePoints'):g} dégâts des sorts pendant {lasts:g} s"))
             often=rate(e)
             for rule,text in here:
                 rule=dict(spell=spell,label=i['name'],hears='weapon',icd=tidy(e['proc'].get('icdMs',0)/1000) if e['proc'].get('icdMs',0)>50 else None,**(often[0] if often else dict(rateKey=id)),**rule)
                 procs.append({k:v for k,v in rule.items() if v is not None});words.append(text+(often[1] if often else ''))
             if here and not often:unrated.append(id)
         if procs:add(id,dict(name=i['name'],procs=procs),' + '.join(words));continue
-        quiet=all((a in QUIET or k in QUIET_TYPES or k in ('E_DUMMY','E_TRIGGER_SPELL','') or a=='A_DUMMY' or a=='A_MOD_DAMAGE_TAKEN' and value(l,'BasePoints')<0
+        quiet=all(quieter(k,a,l) for e in found if e['buffId'] in SPELLS for k,a,l in effects(e['buffId'])) if quieter else all((a in QUIET or k in QUIET_TYPES or k in ('E_DUMMY','E_TRIGGER_SPELL','') or a=='A_DUMMY' or a=='A_MOD_DAMAGE_TAKEN' and value(l,'BasePoints')<0
                    or a=='A_MOD_ARMOR_NO_MODS' and value(l,'BasePoints')>0 or k=='E_ENERGIZE' and value(l,'Misc')!=1) for e in found if e['buffId'] in SPELLS for k,a,l in effects(e['buffId']))
-        if id in HARMLESS or quiet:harmless.append(id);continue
+        if id in asleep or quiet:harmless.append(id);continue
         use=next((e for e in found if 'onUse' in e),None)
         if use:
             spell,u=use['buffId'],use['onUse']
@@ -114,16 +121,22 @@ def build():
                 use_=dict(custom='damage',damage=tidy((low+high)/2),width=tidy((high-low)/2),**data)
                 if 'dot' in rule:use_.update(dot=rule['dot']['tick'],period=rule['dot']['period'],dur=rule['dot']['dur'])
                 add(id,dict(name=i['name'],onUse=use_),text);continue
-        raise ValueError(('A piece of the Warrior to read',id,i['name'],[(e['buffId'],e.get('buffName')) for e in found]))
+        raise ValueError(('A piece to read',who,id,i['name'],[(e['buffId'],e.get('buffName')) for e in found]))
     # Its direct damage, 42 of fire and 14 of frost, is only in the text of the piece (items_weapons.go).
-    rules[6909]['procs'][0].update(min=56,max=56);tips[6909]='56 dégâts + '+tips[6909]
+    if 6909 in rules:rules[6909]['procs'][0].update(min=56,max=56);tips[6909]='56 dégâts + '+tips[6909]
     return dict(effects=rules,tips=tips,unrated=unrated,harmless=harmless,missing=missing,hamstring=hamstring)
 ANY=dict(mhWhite=True,mhSpecial=True,ohWhite=True,ohSpecial=True)
-# Hand written in the reference (items_party.go, items_weapons.go): Darkspear, Claymore of Two Moons.
+# Hand written in the reference (items_party.go, items_weapons.go, items_blackblade_of_shahram.go): Darkspear, Claymore of Two
+# Moons; Blade of Hanna, that counts the swings of the main hand, the avoided ones too; Blackblade of Shahram, whose spirit casts
+# one of six spells a second or two after the blow.
 SPECIAL={
  12802:([dict(spell=16939,label='Darkspear',hears=ANY,chance=.05,icd=60,kind='buff',stats=dict(crit=4),dur=20)],'+4 % critique pendant 20 s · 5 % par coup, recharge 60 s'),
  280080:([dict(spell=1319378,label='Waxing Moon',hears=ANY,ppm=.975,kind='damage',school='Arcane',magic=True,canCrit=True,min=189,max=189),
           dict(spell=1319382,label='Waning Moon',hears=ANY,ppm=.975,kind='buff',stats=dict(str=40),dur=10)],'189 dégâts des arcanes ou +40 Force pendant 10 s · 1.95 déclenchements/min'),
+ 2801:([dict(spell=1325508,label='Blade of Hanna',hears='weapon',chance=1,kind='form',stacks=30,damage=490,stats=dict(str=20,agi=20,int=20,spi=20),dur=20)],
+  'tous les 30 coups : 490 dégâts, puis +20 à toutes les caractéristiques pendant 20 s'),
+ 12592:([dict(spell=16602,label='Blackblade of Shahram',hears='weapon',ppm=1,kind='shahram')],
+  'un sort de Shahram au hasard, dont 125 dégâts de feu, +50 à toutes les caractéristiques 20 s ou +30 % de vitesse d’attaque 8 s · 1 déclenchements/min'),
 }
 WHITE=dict(mhWhite=True,ohWhite=True)
 # Sets, by number of pieces (sim/common/forever/items_sets.go, sim/warrior/items.go). `mods` change a technique.

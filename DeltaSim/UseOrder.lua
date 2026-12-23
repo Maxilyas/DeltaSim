@@ -4,19 +4,22 @@
 -- delay: DPS lost when a shared cooldown makes the first use wait 20 seconds, negative when the
 -- item gains by waiting. An item that is absent loses nothing measurable. Equal items follow their id: slots never decide.
 DeltaSimUseOrder={delay={
- ROGUE={[21670]=4.4,[21180]=2.1,[23041]=1.9,[19342]=1.6,[22954]=1.5,[13965]=0.8,[280071]=0.6,[270226]=0.5,[249470]=0.3,[274759]=-0.4},
- HUNTER={[270226]=1.2,[23570]=0.8,[21180]=0.7,[23041]=0.7,[280071]=0.3},
- PALADIN={[19343]=1.2,[13171]=0.4,[8348]=0.3,[21473]=-0.3,[274759]=-0.5,[14554]=-0.5,[23046]=-1.0,[21180]=-1.1,[23041]=-1.2,[19950]=-1.7},
+ ROGUE={[21180]=2.1,[23041]=1.9,[19342]=1.6,[22954]=1.5,[13965]=0.8,[280071]=0.6,[270226]=0.5,[249470]=0.3,[274759]=-0.4},
+ HUNTER={[270226]=1.3,[23570]=1.0,[21180]=0.7,[23041]=0.6,[13965]=0.4,[280071]=0.3,[272439]=-2.3},
+ PALADIN={[19343]=1.2,[13171]=0.4,[8348]=0.3,[274609]=0.3,[21473]=-0.3,[19949]=-0.4,[274759]=-0.5,[14554]=-0.5,[23046]=-1.0,[21180]=-1.1,[23041]=-1.2,[19950]=-1.7},
  MAGE={[22678]=5.2,[23046]=3.1,[21473]=2.6,[19950]=2.5,[18820]=1.9,[19959]=0.3,[272439]=-0.3},
  WARRIOR={[13171]=0.4,[19949]=-0.3,[274759]=-0.7,[6972]=-1.3,[7133]=-1.3,[22954]=-2.4},
  PRIEST={[22678]=1.1,[19950]=-1.0,[18820]=-1.0},
  SHAMAN={[22678]=5.6,[23046]=4.2,[21473]=4.0,[19344]=3.1,[18820]=1.2,[13968]=1.1,[13965]=0.9,[11905]=-0.8},
  DRUID={[22678]=2.3,[18820]=-0.4,[11905]=-0.6,[23046]=-0.7,[272438]=-0.8,[19950]=-2.4},
  WARLOCK={[22678]=3.5,[13968]=1.4,[272438]=0.3,[272439]=-0.4,[11905]=-0.5,[19337]=-1.3,[18820]=-5.6},
+ ["SHAMAN.enhancement"]={[23570]=2.6,[19344]=1.8,[22954]=1.7,[21180]=1.4,[13965]=1.4,[22678]=1.3,[23041]=1.3,[21473]=1.3,[13171]=0.6,[274759]=-0.7},
+ ["DRUID.cat"]={[13171]=0.3,[274759]=-0.5,[23570]=-0.5},
 }}
 function DeltaSimUseOrder.sort(uses)
  local class=DeltaSimClasses and DeltaSimClasses.active
- local delay=class and DeltaSimUseOrder.delay[class.key] or {}
+ -- The second engine of a class has its own name (Stage.lua).
+ local delay=class and DeltaSimUseOrder.delay[class.combat and class.combat.key or class.key] or {}
  local function before(a,b)
   local x,y=a.id and delay[a.id] or 0,b.id and delay[b.id] or 0
   if x~=y then return x>y end

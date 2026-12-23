@@ -262,10 +262,11 @@ local function group(e)
  if face=="none" and r.status~="pending" and r.status~="stopped" then return "none","items.none" end
  return face,groups[face]
 end
--- The first difference that counts, then a remark if there is none. good: what a trade-off brings, for a place that
--- advises it to a role.
+-- The difference that weighs the most, as in the tooltip; without one the first that counts, then a remark. good: what a
+-- trade-off brings, for a place that advises it to a role.
 local function leading(r,good)
  local first
+ if r.view and r.view.main and not (good and r.open=="mixed") then return r.view.main end
  for _,cell in ipairs(r.view and r.view.cells or {}) do
   if cell.tone=="gain" or cell.tone=="loss" and not (good and S.roles.now and r.open=="mixed") then return cell end
   first=first or cell
@@ -348,17 +349,17 @@ local function list(ui,v,x,top,limit)
  -- How to ask about any other piece, when the list leaves room for it.
  if last==1 and limit-y>=44 then F.text(ui,x+16,limit-38,LIST-32,32,lay(T("items.drop"),12,LIST-32,2),dim,12,"CENTER",2) end
  if last>1 and v.scroll then
-  S.wheel=function(step) v.scroll(-step) end
   local h=limit-top
+  F.wheel(x+LIST+3,top,h,v.scroll)
   ui.add("fill",x+LIST+3,top,4,h,{color="0B0A09"})
   ui.add("edge",x+LIST+3,top+math.floor((start-1)*h/#entries),4,math.max(16,math.floor(lines*h/#entries)),{color="A08A55"})
  end
 end
 -- The gauge and what its middle stands for.
 local function gauge(ui,r,x,y,w,rough)
- F.gauge(ui,x,y,w,14,rough and "none" or (V.answer(r)),r.delta,r.margin,V.span(r))
+ V.bar(ui,x,y,w,14,r,rough and "none" or nil)
  F.text(ui,x,y+20,w*.3,18,T("items.low"),dim,12)
- F.text(ui,x+w*.28,y+20,w*.44,18,capital(S.yours(r.slot,r.old and r.old.id)),dim,12,"CENTER")
+ F.text(ui,x+w*.28,y+20,w*.44,18,r.old and r.old.id and fit(capital(S.yours(r.slot,r.old.id)),12,w*.44) or T("items.bare"),dim,12,"CENTER")
  F.text(ui,x+w*.7,y+20,w*.3,18,T("items.high"),dim,12,"RIGHT")
 end
 -- What counts first, then the remarks: speed, type of weapon, armor.
@@ -378,7 +379,7 @@ local function cells(ui,r,x,y,w,rows)
  end
  -- A trade-off with two sides: what helps to kill, what helps to hold, each behind its word. Every side that counts
  -- gets a line: a Paladin who heals has four of them. What finds no room is counted at the end of the last one.
- if r.view.parted then
+ if r.view.parted and rows>2 then
   local groups={}
   for _,name in ipairs(S.path.ways()) do
    local list={}
@@ -413,6 +414,31 @@ local function cells(ui,r,x,y,w,rows)
   F.text(ui,x+(j-1)%2*(w/2),y+math.floor((j-1)/2)*26,w/2-8,24,fit(text,size,w/2-8),more and dim or shade(cell),size)
  end
  if #all==0 then F.text(ui,x,y,w,40,r.view.note or T("fact.none"),dim,13,nil,2) end
+end
+-- The pieces without an enchant: the best one for each, what it brings and its price. A click opens the list of its place.
+local TALLEST=386
+local function charms(ui,list,X,y,WI,bottom)
+ local rows=math.floor((bottom-y)/36)
+ local two=#list>rows
+ local wide=two and (WI-44)/2 or WI-28
+ local most=rows*(two and 2 or 1)
+ for j=1,math.min(#list,most) do
+  local c=list[j]
+  local x,top=X+14+(two and (j-1)%2*(wide+16) or 0),y+math.floor((j-1)/(two and 2 or 1))*36
+  if j==most and #list>most then F.text(ui,x+38,top,wide-38,32,T("work.trialsMore",#list-most+1),dim,13);break end
+  local e=c.enchant
+  local number=c.delta and (c.sure and "" or "≈ ")..short(c.delta) or c.wait and "…" or ""
+  local box=wide-40-(number=="" and 0 or math.ceil(long(number,two and 14 or 16))+8)
+  local what=e and S.describe.enchant(e) or S.names.of(c.id)
+  if e then ui.icon(x+2,top+3,28,{icon=e.icon},e.apply).product=e.product else icon(ui,{id=c.id},x+2,top+3,28) end
+  local size=long(what,13)<=box and 13 or long(what,12)<=box and 12 or 11
+  F.text(ui,x+38,top,box,20,fit(what,size,box),e and ink or quality(ui,{quality=(DeltaSimCatalog.items[c.id] or {}).q}),size)
+  F.text(ui,x+38,top+18,box,16,fit(M.slotNames[c.slot]..(c.price and (two and " · " or "   ·   ")..c.price or ""),11,box),dim,11)
+  if number~="" then F.text(ui,x+wide-66,top,62,34,number,c.sure and tone.up or dim,two and 14 or 16,"RIGHT") end
+  local tip=S.names.of(c.id)..(e and "\n"..what.."\n"..S.describe.bonus(e) or "")..(c.price and "\n"..c.price or "")..(number~="" and number~="…" and "\n"..number.." "..S.unit or "").."\n"..T("tips.bareTip")
+  ui.hit(x,top,wide,34,c.go,tip)
+ end
+ return y+math.min(rows,math.ceil(#list/(two and 2 or 1)))*36
 end
 -- What the character can do now with what it has: the answer, then what is in each hand today and what would be.
 local function gift(ui,pick,X,Y,WI)
@@ -457,9 +483,12 @@ local function gift(ui,pick,X,Y,WI)
   end
   y=y+112
  end
+ if pick.charms then y=charms(ui,pick.charms,X,y,WI,Y+TALLEST)+8 end
  -- Without a number above, the note has the room to say how it works.
  local small,rows=r and 12 or 14,r and 2 or 6
- if pick.note then F.text(ui,X+18,y,WI-36,r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
+ if pick.charms then
+  if y+36<=Y+TALLEST then F.text(ui,X+18,y,WI-36,34,lay(pick.note,12,WI-36,2),dim,12,nil,2) end
+ elseif pick.note then F.text(ui,X+18,y,WI-36,r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
 end
 local function answer(ui,v,pick,X,Y,WI,HE)
  F.well(ui,X,Y,WI,HE)
@@ -543,8 +572,14 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   F.text(ui,X+58+after,Y+88,free,32,lay(note or "",single and 13 or 12,free,single and 1 or 2),dim,single and 13 or 12,nil,not single and 2 or nil)
   local y=Y+134
   if r.view then
-   -- The answer for later and the one for the other place both take a box: the differences then give up a line.
-   local rows=pick.ahead and #(pick.rows or {})>1 and 3 or 4
+   -- The answer for later and the one for the other place both take a box: the differences then give up a line. So they do for the bar.
+   local two=#(pick.rows or {})>1
+   local rows=pick.ahead and two and 3 or 4
+   if r.tilt then
+    gauge(ui,r,X+18,y+2,WI-36);y=y+48
+    -- A piece that changes a lot keeps its four lines: what it replaces is already written under its name.
+    rows=rows-(pick.ahead and (two and 2 or 1) or #r.view.cells>6 and 0 or 1)
+   end
    cells(ui,r,X+20,y,WI-40,rows)
    F.help(ui,X+WI-38,Y+94,19,V.origin(r,pick.ahead))
    y=y+rows*26
@@ -573,7 +608,11 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    if told then S.share.button(ui,X+WI-122,y+50,tell) end
    F.help(ui,X+WI-38,y+51,19,V.origin(r))
    for _,text in ipairs({V.because(r) or false,r.least and T("tip.least") or false}) do
-    if text then F.text(ui,X+18,y+72,WI-36,22,fit(text,13,WI-36),ink,13);y=y+22 end
+    -- What counts most comes first; the rest goes under it rather than off the page.
+    if text then
+     local rows=long(text,13)>WI-36 and 2 or 1
+     F.text(ui,X+18,y+72,WI-36,rows*16+6,rows>1 and lay(text,12,WI-36,2) or text,ink,rows>1 and 12 or 13,nil,rows>1 and 2 or nil);y=y+rows*14+8
+    end
    end
    -- Both sides have the enchant of the player: said here, because a trial without it would prove nothing.
    if V.charm(r) then F.text(ui,X+18,y+71,WI-36,20,fit(V.charm(r),12,WI-36),r.lost and tone.same or dim,12);y=y+20 end
@@ -641,7 +680,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
    end
   end
  end
- local a,wide=v.action,v.numbers and 200 or 260
+ -- Alone, the button takes the whole width.
+ local a,wide=v.action,v.numbers and 200 or WI-28
  if a then F.button(ui,X+14,Y+HE-54,wide,40,fit(a.label,15,wide-8),a.run,a.run and not a.quiet and "red" or "dark",a.tip or a.label,15) end
  if v.numbers then F.button(ui,X+WI-200,Y+HE-54,186,40,T("items.numbers"),v.numbers,"dark",T("items.numbersTip"),14) end
 end
@@ -691,8 +731,9 @@ local function column(ui,v,o,cx,Y,w)
  for _,cell in ipairs(o.verdict.view and o.verdict.view.cells or {}) do if cell.tone~="neutral" and not (cell.start and o.verdict.errand) then list[#list+1]=cell end end
  if #list==0 and o.verdict.tells then F.text(ui,cx-w/2+4,Y+142,w-8,80,lay(o.verdict.tells,size,w-8,5),dim,size,"CENTER",5) end
  -- As many as the column holds. The last line counts the others. A pair names what goes in the other hand first.
- local top=o.mate and 161 or 142
- if o.mate then F.text(ui,cx-w/2+2,Y+142,w-4,19,fit("+ "..o.mate.name,11,w-4),"D9A441",11,"CENTER") end
+ local top=142
+ if V.scale(o.verdict) then V.bar(ui,cx-math.min(w-12,96)/2,Y+top+2,math.min(w-12,96),8,o.verdict,nil,v.chart.full);top=top+16 end
+ if o.mate then F.text(ui,cx-w/2+2,Y+top,w-4,19,fit("+ "..o.mate.name,11,w-4),"D9A441",11,"CENTER");top=top+19 end
  local most=math.floor((HIGH-40-top)/19)
  for j=1,math.min(most,#list) do
   local more=j==most and #list>most
@@ -705,6 +746,12 @@ local function column(ui,v,o,cx,Y,w)
 end
 local function chart(ui,v,X,Y)
  local c=v.chart
+ -- One half for the bars of all the columns: the longest is the best piece.
+ c.full=nil
+ for _,o in ipairs(c.facts and c.options or {}) do
+  local half=o.verdict and not o.verdict.delta and select(4,V.scale(o.verdict))
+  if half then c.full=math.max(c.full or 0,half) end
+ end
  local left,base=c.facts and 8 or 54,HIGH-36
  F.well(ui,X,Y,CHART,HIGH)
  local zones=columns(c.options,CHART-left-8,c.facts)
@@ -771,12 +818,13 @@ local function chart(ui,v,X,Y)
   local letter=w<92 and 11 or 12
   local lines=F.rows(label,letter,w,3)
   local tall=20+lines*14
-  local ty=y+24
-  if ty+tall>Y+base then ty=math.max(Y+4,y-24-tall) end
+  -- The golden frame of the chosen one goes seven points around its picture.
+  local ty=y+30
+  if ty+tall>Y+base then ty=math.max(Y+4,y-31-tall) end
   local text,color=gain(o)
   F.text(ui,cx-w/2,ty,w,22,text,color,o.rough and 15 or 17,"CENTER")
   F.text(ui,cx-w/2,ty+20,w,lines*14,lay(label,letter,w,lines),quality(ui,o),letter,"CENTER",lines)
-  local first,last=math.min(ty,y-24),math.max(ty+tall,y+24)
+  local first,last=math.min(ty,y-31),math.max(ty+tall,y+31)
   hover(ui,o,cx-w/2,first,w,last-first,o.open,o.from.."\n"..rowTip(o.verdict)).slot=o.slot
   end
  end
@@ -810,7 +858,9 @@ local function detail(ui,v,X,Y)
  elseif V.charm(r) then F.text(ui,X+88,Y+94,250,20,fit(V.charm(r),12,250),r.lost and tone.same or dim,12) end
  hover(ui,o,X+10,Y+8,330,112,nil,(o.from or "").."\n"..rowTip(r)).slot=o.slot
  if r.view then
-  cells(ui,r,X+354,Y+12,264,(o.later or r.learn or o.hand or r.told or r.craft) and 3 or 4)
+  local note=o.later or r.learn or o.hand or r.told or r.craft
+  if r.tilt then gauge(ui,r,X+354,Y+14,250);cells(ui,r,X+354,Y+54,264,note and 1 or 2)
+  else cells(ui,r,X+354,Y+12,264,note and 3 or 4) end
   if o.later then F.text(ui,X+354,Y+92,264,22,T("view.reachNote",o.later),dim,12)
   elseif o.hand then F.text(ui,X+354,Y+90,264,34,lay(o.hand,12,264,2),tone.same,12,nil,2)
   elseif r.errand then F.text(ui,X+354,Y+90,264,34,lay(T("view.errandNote"),12,264,2),tone.same,12,nil,2)
@@ -977,7 +1027,9 @@ local function everything(ui,v,X,Y)
   if o.choice then note=note~="" and note.."   ·   "..o.choice or T("from.choices") end
   F.text(ui,X+308,y+23,214,18,fit(note,12,214),(o.killed or o.accepted or o.near) and tier[1] or dim,12)
   if r.view then
-   for k=1,math.min(2,#r.view.cells) do F.text(ui,X+524,y+2+(k-1)*21,240,20,r.view.cells[k].text,shade(r.view.cells[k]),13,"RIGHT") end
+   local two={r.view.main}
+   for _,cell in ipairs(r.view.cells) do if #two<2 and cell~=two[1] then two[#two+1]=cell end end
+   for k,cell in ipairs(two) do F.text(ui,X+524,y+2+(k-1)*21,240,20,cell.text,shade(cell),13,"RIGHT") end
   elseif r.delta then
    F.gauge(ui,X+530,y+18,150,11,o.rough and "none" or (V.answer(r)),r.delta,r.margin,V.span(r))
    local text,color=gain(o)
@@ -987,7 +1039,7 @@ local function everything(ui,v,X,Y)
   if j>0 then ui.add("fill",X+10,y-1,CHART-20,1,{color="3A342A"}) end
  end
  if #list>8 and v.scroll then
-  S.wheel=function(step) v.scroll(-step) end
+  F.wheel(X+CHART-5,Y+2,382,v.scroll)
   ui.add("fill",X+CHART-5,Y+2,3,382,{color="0B0A09"})
   ui.add("edge",X+CHART-5,Y+2+math.floor((start-1)*382/#list),3,math.max(20,math.floor(8*382/#list)),{color="A08A55"})
  end
@@ -1005,7 +1057,7 @@ local function settings(ui,v,X,Y)
   local y=Y+68+(i-1)*52
   F.well(ui,X+18,y,176,44,i==set.index)
   F.text(ui,X+24,y,164,44,label,i==set.index and gold or ink,15,"CENTER")
-  ui.hit(X+18,y,176,44,function() set.pick(i) end,label)
+  ui.hit(X+18,y,176,44,function() set.pick(i) end,label).echo=true
  end
  local x,w=X+206,WIDE-224
  F.text(ui,x,Y+66,w,30,set.title,gold,18)

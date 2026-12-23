@@ -102,7 +102,7 @@ mana=json.loads(Path("tests/combat_results.json").read_text(encoding="utf-8"))
 # The references of the Warrior hold 5 000 fights a case, the others 1 000.
 def played(x):return x['n']==1000 and x['wowN']==(5000 if x['token']=='WARRIOR' else 1000)
 assert len(mana)==94 and all(x['revision']==rev and played(x) for x in mana)
-from status import BUILDS as labels,OUTFITS as tiers,CASTERS as caster_names
+from status import BUILDS as labels,OUTFITS as tiers,CASTERS as caster_names,SECOND,second
 pets=json.loads(Path("tests/pet_results.json").read_text(encoding="utf-8"))
 assert len(pets)==19 and all(x['revision']==rev and x['n']==x['wowN']==500 for x in pets)
 pet_rows="\n".join(f"| {x['name']} | {fr(x['pet'])} | {fr(x['ref'])} | {fr(x['petError'],True)} % | {fr(x['error'],True)} % |" for x in sorted(pets,key=lambda z:z['name']))
@@ -145,7 +145,7 @@ CASTERS=dict(
         f"Avec le [moteur du Mage]({ref}/sim/mage) et ses listes de priorités : six spécialisations, six peuples."),
     PRIEST=([35,64,6,35],'PRETRE.md',dict(shadow='Ombre'),
         f"Avec le [moteur du Prêtre]({ref}/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`."),
-    SHAMAN=([28,73,12,28],'CHAMAN.md',dict(tide='Totem de vague de mana',focus='Focalisation chamanique'),
+    SHAMAN=([28,75,12,28],'CHAMAN.md',dict(tide='Totem de vague de mana',focus='Focalisation chamanique'),
         f"Avec le [moteur du Chaman]({ref}/sim/shaman) et la [liste de priorités]({code}/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples."),
     DRUID=([23,61,6,23],'DRUIDE.md',dict(balance='Équilibre'),
         f"Avec le [moteur du Druide]({ref}/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : {len(ways)} cas, {fr(mean(abs(x['error']) for x in ways))} % d’écart moyen."),
@@ -170,8 +170,43 @@ caster_text="\n\n".join(f"""## {caster_names[t]}
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 {by_build(t,names)}""" for t,(_,_,names,text) in CASTERS.items())
+# The second engine of a class: its usual cases, then its changes one by one (tests/enhancement_check.py and tests/cat_check.py, --save).
+seconds={name:second(name) for name in SECOND}
+assert all(x['revision']==rev and x['n']==3000 and 4000<=x['wowN']<=10000 and abs(x['error'])<1.5 for v in seconds.values() for l in v.values() for x in l)
+second_rows="\n".join(f"| {label} | {len(a[''])} | {fr(gap(a['']))} % | 0,30 % | {len(b)} | {fr(gap(b))} % |" for name,(label,_) in SECOND.items() for a in [seconds[name]] for b in [[x for x in a['multi_'] if x['targets']>1]])
+LISTS=(('','refs','Une cible : tenues, durées, avec et sans raid, peuples, une pièce changée'),('varied_','varied','Durée tirée à ± 5 s'),('multi_','multi','Une à huit cibles'),
+    ('gear_','gear','Armes, bijoux, enchantements, huiles et ensembles, un par un'),('gear_','habits','Façon de jouer, groupe et adversaire, un changement à la fois'),('gear_','talents','Talents, un par un'))
+STATES=dict(solo='Seul',raid='En raid',full='En raid, tout préparé')
+def cases_text(name):
+    """Every case of an engine whose changes stand among its cases."""
+    a,b,c=(seconds[name][k] for k in ('','multi_','varied_'));d=[abs(x['delta']-x['reference']) for x in a if 'delta' in x];many=[x for x in b if x['targets']>1]
+    lines="\n".join(f"| {x['label']} | {STATES[x['state']]} | {x['duration']} s | {fr(x['dps'])} | {fr(x['wow'])} | {fr(x['error'],True)} % |" for x in a)
+    return f"""| Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| {fr(gap(a))} % | {fr(gap(a,max))} % | {fr(mean(d))} DPS | {fr(max(d))} DPS | {fr(gap(many))} % | {fr(gap(c))} % |
+
+| Cas | Combat | Durée | DeltaSim | WoWSims | Écart |
+| --- | --- | ---: | ---: | ---: | ---: |
+{lines}"""
+def second_text(name):
+    text=[]
+    for file,kind,label in LISTS:
+        group=[x for x in seconds[name][file] if x['list']==kind];swapped=[abs(x['delta']-x['reference']) for x in group if 'delta' in x]
+        text.append(f"| {label} | {len(group)} | {fr(gap(group))} % | {fr(gap(group,max))} % | {fr(mean(swapped))+' DPS' if swapped else '—'} |")
+    return "\n".join(text)
+KINDS="""| | Cas | Écart absolu moyen | Maximum | Erreur sur ce que rapporte le changement |
+| --- | ---: | ---: | ---: | ---: |
+"""
+INTRO=dict(enhancement='Avec la liste de priorités de sa page, sans le second jeu d’armes qu’elle garde de côté. 3 000 combats de DeltaSim par cas, 5 000 à 10 000 de WoWSims.',
+    cat='Avec la seule liste de priorités de sa page, qui suit les talents, l’idole et la durée du combat, pour ses deux jeux de talents. 3 000 combats de DeltaSim par cas, 4 000 de WoWSims.')
+second_texts="\n\n".join(f"""## {label}
+
+{INTRO[name]} Ses règles et ses limites : [{label}](docs/{page}).
+
+{KINDS+second_text(name) if 'gear_' in seconds[name] else cases_text(name)}""" for name,(label,page) in SECOND.items())
 caster_pages=", ".join(f"[{caster_names[t]}](docs/{page})" for t,(_,page,_,_) in CASTERS.items())
-goals=[*((label,gap(cast[t]['']),.50) for t,label in caster_names.items()),("Voleur",mean(abs(delta(x)) for x in rows),.30),
+caster_pages+="".join(f", [{label}](docs/{page})" for label,page in SECOND.values())
+goals=[*((label,gap(cast[t]['']),.50) for t,label in caster_names.items()),*((label,gap(seconds[name]['']),.30) for name,(label,_) in SECOND.items()),("Voleur",mean(abs(delta(x)) for x in rows),.30),
     ("Chasseur",mean(abs(x['error']) for x in mana if x['token']=='HUNTER'),.50),
     ("Paladin",mean(abs(x['error']) for x in mana if x['token']=='PALADIN'),.50),
     ("Guerrier",mean(abs(x['error']) for x in mana if x['token']=='WARRIOR'),.50)]
@@ -191,6 +226,7 @@ DeltaSim rejoue dans le jeu les règles de [WoWSims Forever]({ref}), le simulate
 | Chasseur | {sum(x['token']=='HUNTER' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='HUNTER'))} % | 0,50 % | {sum(x['token']=='HUNTER' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='HUNTER' and x['targets']>1))} % |
 | Paladin | {sum(x['token']=='PALADIN' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='PALADIN'))} % | 0,50 % | {sum(x['token']=='PALADIN' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='PALADIN' and x['targets']>1))} % |
 {caster_rows}
+{second_rows}
 | Guerrier | {sum(x['token']=='WARRIOR' for x in mana)} | {fr(mean(abs(x['error']) for x in mana if x['token']=='WARRIOR'))} % | 0,50 % | {sum(x['token']=='WARRIOR' and x['targets']>1 for x in multi)} | {fr(mean(abs(x['error']) for x in multi if x['token']=='WARRIOR' and x['targets']>1))} % |
 
 {verdict} Une moyenne ne garantit pas un verdict : les cas défavorables, les écarts entre pièces et les combats à plusieurs cibles comptent autant.
@@ -198,7 +234,7 @@ DeltaSim rejoue dans le jeu les règles de [WoWSims Forever]({ref}), le simulate
 **Comment lire ces nombres.**
 
 - Un écart est celui de DeltaSim, en part du résultat de WoWSims.
-- DeltaSim joue 1 000 combats par cas. WoWSims aussi, sauf pour le Guerrier (5 000) et les classes qui lancent des sorts (4 000 à 10 000). Le hasard seul explique 0,1 à 0,4 % d’écart.
+- DeltaSim joue 1 000 combats par cas. WoWSims aussi, sauf pour le Guerrier (5 000) et les classes qui lancent des sorts (4 000 à 10 000). Le Chaman Amélioration et le Druide Chat en ont 3 000, contre 4 000 à 10 000. Le hasard seul explique 0,1 à 0,4 % d’écart.
 - Chaque cas a sa propre graine, tirée de son nom. Une seule pour tous ferait bouger tous les écarts ensemble ([pourquoi](docs/MOTEUR.md#écart-avec-wowsims)).
 - « Pré-raid » et « Phase 1 » sont les tenues que publie WoWSims. « Buffs » : les améliorations d’un raid.
 - Les règles de chaque classe, et ce qui n’est pas expliqué : [Voleur, Chasseur, Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md), [Guerrier](docs/GUERRIER.md), {caster_pages}.
@@ -274,6 +310,8 @@ Maîtrise des bêtes pré-raid avec buffs, 180 secondes, 500 combats par moteur 
 Pour chacune : la tenue d’avant les raids et celle de raid, seul, en raid ou avec tous les consommables de sa page, 45, 180 et 300 secondes. Les changements remplacent une ou plusieurs pièces de la première tenue. Les deux bijoux d’un même temps de recharge partent ici dans l’ordre de leurs emplacements, comme dans WoWSims.
 
 {caster_text}
+
+{second_texts}
 
 ## Voleur
 

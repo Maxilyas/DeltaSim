@@ -3,7 +3,7 @@
 -- tools/casters.py. tests/mage.py compares spells, talents, auras and effects with the spell rows of that revision, and
 -- buffs, sets and drinks through the statistics of 254 sheets.
 local class=DeltaSimClasses and DeltaSimClasses.active
-if not class or class.engine~="caster" then return end
+if not class or not DeltaSimStage.enter("caster") then return end
 local S={}
 DeltaSimCasters=S
 -- What a buff of the group gives, measured on a bare character. Only what counts for a spell.
@@ -153,8 +153,10 @@ S.procs={
 }
 -- Pieces with an effect that changes no spell of a fight: the blow of a weapon or of a wand that nobody uses, attack
 -- power, Mana Shield, Counterspell, lost control, armor, running, breath, mana on a kill, the spells of the enemy.
+-- 4696 and 273137 are drinks: seated, out of combat (the first attribute of spells 1135 and 1291782 forbids them there). The
+-- reference drinks the tankard in the middle of a fight.
 S.idle={}
-for _,id in ipairs({937,1155,2042,2280,5243,7710,9452,9483,12344,12532,15873,16391,16440,16540,17064,18396,18483,18850,18859,19601,19949,21180,21670,22870,22954,23041,
+for _,id in ipairs({937,1155,2042,2280,4696,273137,5243,7710,9452,9483,12344,12532,15873,16391,16440,16540,17064,18396,18483,18850,18859,19601,19949,21180,21670,22870,22954,23041,
  23290,23570,209618,209623,249470,251534,272455,272505,272703,272749,274425,276631,276632,276743,280071,282632,287025}) do S.idle[id]=true end
 -- Pieces that the file of a class reads by their number: they change a fight and hold no rule above.
 S.read={}
@@ -166,7 +168,6 @@ S.low={
 -- takes, when nothing else is cast.
 S.uses={
 [744]={spell=12278,cd=300,reach=10,bolt={school="fire",min=75,max=75},every=1,count=5,versus={times=2,families={8}}},
-[4696]={spell=1135,dur=30,cd=600,stats={mp5=415}},
 [7515]={spell=9253,cd=1800,mana={400,1200}},
 [9397]={spell=1294025,cd=600,mana={300,340}},
 [11819]={spell=15604,cd=900,category=2554,categoryCd=10,mana={63,63},every=1,count=10,areas={[2]={times=2}}},

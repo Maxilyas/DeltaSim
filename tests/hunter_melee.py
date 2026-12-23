@@ -74,9 +74,9 @@ local function run(style,duration)
 end
 run("mm",20)
 local launch=last
-local before=run("mm",launch+25/40-.001)
+local before=run("mm",launch+12/40-.001)
 assert(last<launch)
-local after=run("mm",launch+25/40+.001)
+local after=run("mm",launch+12/40+.001)
 assert(last==launch and before.casts==after.casts)
 run("sv_weave",20)
 assert(armed-placed>=.8 and armed-placed<=1.6 and math.abs(tick-armed-3)<1e-6)

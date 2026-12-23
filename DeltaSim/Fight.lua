@@ -292,13 +292,15 @@ local function sources(r)
 end
 local function note(c)
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
+ -- A cat can say that he is not behind his target (DruidCat.lua).
+ local aside=S.sheet and S.sheet.options and S.sheet.options.place
  if c.key~="solo" then
-  local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or "fight.note")
+  local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or aside and "fight.noteAside" or "fight.note")
   text=c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
   -- What a class pays beside its mana, that no fight counts.
   return S.mana and S.mana.toll and text.." "..T(S.mana.toll(S.sheet,c.targets)) or text
  end
- local text=T(far and "fight.noteSoloFar" or "fight.noteSolo")
+ local text=T(far and "fight.noteSoloFar" or aside and "fight.noteSoloAside" or "fight.noteSolo")
  if not c.raidBuffs and not c.raidDebuffs then return text end
  return text.." "..T(not c.raidDebuffs and "fight.noteBuffs" or not c.raidBuffs and "fight.noteDebuffs" or "fight.noteBoth",(select(3,S.context.helped())))
 end
@@ -366,7 +368,7 @@ local function gains(m,p)
    return
   end
   g.old=before
-  g.text,g.label,g.tip=T(before and "fight.again" or "fight.first"),T(before and "fight.redo" or "fight.run"),T("fight.gainsTip",enough())
+  g.text,g.label,g.tip=T(before and "fight.again" or "fight.first"),T(before and "fight.redo" or "fight.run"),T("fight.gainsTip",S.statistics()+1,enough())
   g.run=again
   return
  end
@@ -380,7 +382,8 @@ local function gains(m,p)
   if v==0 and margin==0 then row.state,row.rank,row.text="zero",3,T("fight.zero")
   elseif math.abs(v)<=margin then row.state,row.rank,row.text="unsure",2,T("fight.unsure")
   else row.state,row.rank,row.text=v>0 and "up" or "down",v>0 and 1 or 4,math.abs(v)<.05 and T("fight.tiny") or number end
-  local what=S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
+  -- A sentence for the role whose engine is one of two, for the class, or for everybody.
+  local what=S.mana and S.mana.key and S.texts["fight.what."..w.name.."."..S.mana.key] or S.texts["fight.what."..w.name.."."..S.class.key] or S.texts["fight.what."..w.name]
   row.tip=row.name.."\n"..(what and what.."\n" or "")..(row.state=="zero" and T("fight.zeroTip") or T("fight.gainTip",row.name,number,within(margin)))
    ..(row.state=="unsure" and "\n"..T("fight.unsureTip") or "").."\n"..T("fight.gainFor",q.fights)
   all[j]=row
@@ -563,7 +566,7 @@ local function drawTile(ui,t,x,y,w,unit)
  if t.on then for _,side in ipairs({-1,1}) do N.stretch(ui,"skin6","dot",x+w/2+side*(letters(t.label)*5+17)-4,y+15,8,8,N.gold) end end
  if t.value then
   N.text(ui,x+8,y+29,w-16,40,whole(t.value),t.rough and N.dim or N.ink,30,"CENTER")
-  local side=N.width(whole(t.value),30)/2+4
+  local side=N.width(whole(t.value),30)/2+9
   N.text(ui,x+w/2+side,y+42,w/2-side-4,22,N.fit(unit,12,w/2-side-4),N.dim,12)
  elseif t.busy then N.timer(ui,x+w/2-70,y+43,140,12,t.part,true)
  else N.text(ui,x+8,y+34,w-16,28,t.locked or T("fight.wait"),N.dim,15,"CENTER") end

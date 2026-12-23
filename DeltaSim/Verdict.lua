@@ -109,6 +109,7 @@ local function factual(item,plan,required)
    v.enchant,v.enchantId,v.lost,v.sets,v.mobs=clean(row.enchantName),row.ench,clean(row.enchantLost),row.setChanges,row.mobNotes
    if locked then
     v.status,v.cause="unusable","level_item"
+    v.tilt,v.weighed=not row.untrained and row.direction~="equal" and row.tilt or nil,row.weighed
     add(v.reasons,T("reason.level_item",required,plan.level))
     add(v.reasons,row.untrained)
    elseif row.untrained then
@@ -118,6 +119,7 @@ local function factual(item,plan,required)
     add(v.reasons,row.untrained)
    else
     v.status,v.partial="partial",true
+    v.tilt,v.weighed=not row.untrained and row.direction~="equal" and row.tilt or nil,row.weighed
     if row.armor then add(v.warnings,T("fact.heavy"..row.armor)) end
     if row.techniques then add(v.warnings,row.techniques) end
     if row.beyond then v.least=row.least end
@@ -232,6 +234,8 @@ end
 -- verdict (S.path.balance), so the answer stays a trade-off.
 function V.lean(v)
  if v.open~="mixed" or v.hands or not (v.facts or v.list) then return end
+ local t=v.tilt
+ if t then local share=t.gap/math.max(1e-9,(t.high-t.low)/2);return share>=.3 and "for" or share<=-.3 and "against" or nil end
  local up,down=S.path.balance(v.facts or v.list)
  return up>=1.25*down and "for" or down>=1.25*up and "against" or nil
 end
@@ -240,6 +244,7 @@ local scored={gain=true,loss=true,equal=true,partial=true}
 -- What the numbers say on their own, whatever the level the piece asks for.
 function V.reading(v)
  if v.open=="guard" then return T("fact.guard."..v.direction) end
+ if v.weighed and v.direction then return T("fact.weighed."..v.direction) end
  local way=V.lean(v)
  if way then return T("fact.mixed."..way) end
  return T("fact."..(v.direction or v.open or "mixed"))
@@ -307,6 +312,42 @@ end
 function V.span(v)
  return math.max(1,.05*math.abs(v.base or 0),(math.abs(v.delta or 0)+(v.margin or 0))*1.06)
 end
+-- What a gauge draws: the gap, how far it can go on each side, and what its half stands for. A fight and points give it as a
+-- number. Without them it is the balance of the statistics (W.tilt, Path.lua), that no page writes. Nil without an answer.
+function V.scale(v)
+ if v.delta then return v.delta,v.delta-(v.margin or 0),v.delta+(v.margin or 0),V.span(v) end
+ local t=v.tilt
+ if not t then return end
+ -- An answer is never on the other side of its own bar.
+ return t.gap,v.direction=="gain" and math.max(t.low,0) or t.low,v.direction=="loss" and math.min(t.high,0) or t.high,t.full
+end
+-- Its colour is the one of the answer. A piece for later keeps the one of its numbers: worth keeping, or not.
+function V.tone(v)
+ if v.cause=="level_item" and v.tilt then return v.direction=="gain" and "up" or v.direction=="loss" and "down" or "same" end
+ return (V.answer(v))
+end
+-- The same bar on every page. kind: another colour than the one of the answer. full: one half for several bars side by side.
+function V.bar(ui,x,y,w,h,v,kind,full)
+ local gap,low,high,half=V.scale(v)
+ if not gap then return false end
+ S.native.gauge(ui,x,y,w,h,kind or V.tone(v),gap,nil,full or half,low,high)
+ return true
+end
+-- The number that weighs the most on the side of an answer without a fight: it stands where the DPS would.
+-- any: an uncertain answer has one too, on whichever side.
+function V.lead(v,any)
+ local way=v.tilt and v.facts and (v.direction=="gain" and 1 or v.direction=="loss" and -1 or any and v.open=="mixed" and 0)
+ local best,most=nil,0
+ for _,fact in ipairs(way and v.facts or {}) do
+  local n=fact.weight and (way==0 and math.abs(fact.weight) or fact.weight*way) or 0
+  if n>most then best,most=fact,n end
+ end
+ return best
+end
+-- Under a bar without a number: what makes an answer uncertain. Nothing under one that is sure.
+function V.unsure(v)
+ if v.open=="mixed" then return V.sides(v) or V.reading(v) end
+end
 function V.amount(v,digits)
  if not v.delta then return end
  local amount,color=S.deltaDisplay(v.delta,digits)
@@ -327,7 +368,7 @@ function V.origin(v,later)
  local function add(key,...) out[#out+1]=T("origin."..key,...) end
  -- The piece on trial has the enchant of the one it replaces.
  local function charm() if v.lost then add("enchantLost",v.lost) elseif v.enchant then add("enchant",v.enchant) end end
- if v.view or not v.delta then add("facts");charm()
+ if v.view or not v.delta then add("facts");if v.tilt then add("bar") end;charm()
  elseif S.ep then add("score");add("scoreWhy")
  else
   add("fights",v.samples or 0);charm()
@@ -339,7 +380,7 @@ function V.origin(v,later)
    local digits=v.margin<9.95 and "%+.1f" or "%+.0f"
    add("margin",comma(digits:format(v.delta-v.margin)),comma(digits:format(v.delta+v.margin)))
   end
-  local proof=DeltaSimProof and DeltaSimProof[S.class and S.class.key]
+  local proof=DeltaSimProof and S.class and DeltaSimProof[S.class.combat and S.class.combat.key or S.class.key]
   if proof then
    local several=c and c.targets>1
    add("proof",comma(string.format("%.2f",several and proof.severalGap or proof.gap)),several and proof.several or proof.cases)
@@ -360,7 +401,7 @@ function V.phrase(v,required)
  if v.cause=="untrained" then return v.reasons[1],face end
  if v.open=="type" then return T("tip.type"),face end
  if v.open=="aside" or v.open=="armor" or v.open=="effect" then return V.reading(v),face end
- if V.sides(v) then return V.sides(v),face end
+ if V.sides(v) and not v.tilt then return V.sides(v),face end
  if face=="none" then return v.delta and v.status~="stopped" and word or V.label(v),face end
  if v.status=="preview" and not v.settled then return T("tip.preview"),face end
  if v.partial and not v.facts then return word,face end
@@ -404,17 +445,19 @@ local lit={up="3FD14A",down="E5503C",same="F0A93A",none="8C857A"}
 -- v is nil while the fights are running.
 function V.gauge(v,width)
  local half=math.floor((width-9)/2)
- local delta,margin,full=0,0,1
- if v then delta,margin,full=v.delta,v.margin or 0,V.span(v) end
+ local delta,low,high,full=0,0,0,1
+ if v then delta,low,high,full=V.scale(v) end
  local bright,pale={},{}
  for i=1,3 do
-  bright[i]=tonumber(lit[v and V.answer(v) or "none"]:sub(i*2-1,i*2),16)
+  bright[i]=tonumber(lit[v and V.tone(v) or "none"]:sub(i*2-1,i*2),16)
   pale[i]=bright[i]*.38+7
  end
  local function reach(x) return math.floor(math.min(1,math.max(0,x)/full)*half+.5) end
  local function side(way)
   local a=reach(way*delta)
-  local b=math.max(a,reach(way*delta+margin))
+  -- A sure answer is always seen, however small.
+  if v and a<2 and way*delta>0 and V.tone(v)~="same" then a=2 end
+  local b=math.max(a,reach(way>0 and high or -low))
   return piece("bar",half-b,10,nil,.3,.7),piece("gloss",b-a,10,pale),piece("gloss",a,10,bright)
  end
  local rest,dim,light=side(-1)
@@ -474,14 +517,32 @@ function V.limit(text,id,old)
  return (text:gsub("^%l",string.upper))
 end
 local function letters(text) return select(2,text:gsub("[%z\1-\127\194-\244]","")) end
-local function factLines(out,v)
+-- What counts comes first. The greys, the type and the speed of a weapon wait for who asks for the details, unless there is
+-- nothing else to say.
+local function telling(v,said,expand)
+ local first,after={},{}
+ for _,fact in ipairs(v.facts) do
+  local grey=fact.neutral or not fact.delta
+  if fact~=said then
+   if not grey or fact.key=="freeHand" or fact.key=="spareHand" or fact.key=="offHand" or fact.key=="bothHands" or fact.key=="mate" then first[#first+1]=fact else after[#after+1]=fact end
+  end
+ end
+ if expand or #first==0 and not said then for _,fact in ipairs(after) do first[#first+1]=fact end end
+ return first
+end
+local function factLines(out,v,said,expand)
  local F=S.native
- -- A trade-off is written on two lines, what helps to kill then what helps to hold.
- for _,group in ipairs(S.path.parted(v) or {{facts=v.facts}}) do
+ local kept={}
+ for n,fact in ipairs(telling(v,said,expand)) do kept[n],kept[fact]=fact,true end
+ -- A trade-off is written on two lines, what helps to kill then what helps to hold. said: already beside the answer.
+ -- A clear answer needs no sides: they are for who has to choose, or asks for the details.
+ for _,group in ipairs((expand or v.open=="mixed") and S.path.parted(v) or {{facts=kept}}) do
   local line,used="",0
-  if group.name then line=ink(S.path.word(group.name),F.ink);used=letters(S.path.word(group.name)) end
-  for _,fact in ipairs(group.facts) do
-   local text=S.facts.text(fact)
+  local rest={}
+  for _,fact in ipairs(group.facts) do if kept[fact] then rest[#rest+1]=fact end end
+  if group.name and #rest>0 then line=ink(S.path.word(group.name),F.ink);used=letters(S.path.word(group.name)) end
+  for _,fact in ipairs(rest) do
+   local text=expand and S.facts.text(fact) or S.facts.cell(fact).text
    local n=letters(text)
    if used>0 and used+3+n>46 then out[#out+1]=line;line,used="",0 end
    line=line..(used>0 and "   " or "")..ink(text,(fact.neutral or not fact.delta) and F.dim or fact.delta>0 and F.tone.up or F.tone.down)
@@ -545,7 +606,7 @@ function V.lines(item,verdict,expand,plain)
  end
  local order={first}
  for _,v in ipairs(rows) do if v~=first then order[#order+1]=v end end
- local heads,width={},WIDE
+ local heads,width,leads={},WIDE,{}
  for j,v in ipairs(order) do
   local text,face=V.phrase(v,verdict.required)
   local left,right=ink(text,face=="none" and F.dim or F.gold)
@@ -554,6 +615,8 @@ function V.lines(item,verdict,expand,plain)
   if #rows>1 then left=ink(slots[v.slot],F.ink).."   "..left end
   if j==1 then left=head..left end
   if v.delta and v.status~="equal" then right=ink(expand and V.amount(v) or short(v),F.tone[face]) end
+  local lead=not plain and V.lead(v)
+  if lead then right,leads[v]=ink(S.facts.cell(lead).text,F.tone[V.tone(v)]),not expand and lead or nil end
   local a,b=measure(left),right and measure(right)
   if a then width=math.max(width,math.ceil(a+(b and b+GAP or 0))) end
   heads[j]={left,right}
@@ -562,15 +625,16 @@ function V.lines(item,verdict,expand,plain)
  local told={}
  for j,v in ipairs(order) do
   local left,right=heads[j][1],heads[j][2]
-  local gauged=j==1 and v.delta
+  local gauged=j==1 and (v.delta or v.tilt)
   out[#out+1]=join(left..(j==1 and not gauged and favorite or ""),right,not plain and width)
   if gauged then
    if not plain then out[#out+1]=V.gauge(v,width) end
-   out[#out+1]=ink(precision(v,verdict.context),F.dim)..favorite
+   local note=v.delta and precision(v,verdict.context) or V.unsure(v)
+   if note then out[#out+1]=ink(note,F.dim)..favorite elseif favorite~="" then out[#out+1]=favorite:gsub("^ +","") end
    if v.least then out[#out+1]=ink(T("tip.least"),F.dim) end
-   if v.partial then out[#out+1]=ink(T("tip.partial"),F.tone.same) end
+   if v.partial and v.delta then out[#out+1]=ink(T("tip.partial"),F.tone.same) end
   end
-  if v.facts then factLines(out,v) end
+  if v.facts then factLines(out,v,leads[v],expand or plain) end
   if expand and (v.delta or v.facts) then detail(out,v,#rows<2,told) end
  end
  local later=verdict.ahead

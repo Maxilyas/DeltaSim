@@ -14,6 +14,13 @@ SOURCE=Path(sys.argv[1] if len(sys.argv)>1 and not sys.argv[1].startswith('--') 
 # Read behind a type check, with another path when absent.
 OPTIONAL={'BankFrame','GetItemInfo','GetItemInfoInstant','GetContainerNumSlots','GetContainerItemLink','GetRealZoneText','GetInstanceInfo',
           'GetSpellTexture','GetTalentInfo','GetNumTalents','GetNumTalentTabs','GetTalentTabInfo','GetWeaponEnchantInfo','UnitCreatureFamily'}
+def online():
+    """The first number of the manifest, the one that CurseForge is told (tools/curseforge.py), is the version that is online."""
+    number=re.search(r'## Interface: (\d+)',ui.read('DeltaSim/DeltaSim.toc'))[1]
+    client=(SOURCE/'version.txt').read_text().strip()
+    a,b,c,_=map(int,client.split('.'))
+    assert int(number)==a*10000+b*100+c,('The game that is online is',client,'and the manifest starts with',number)
+    print('Online: %s, the first version of the manifest OK'%client)
 def used():
     functions,events={},{}
     for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
@@ -211,3 +218,4 @@ if __name__=='__main__':
     fields()
     window(words)
     social()
+    online()

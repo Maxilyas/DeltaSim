@@ -109,8 +109,13 @@ def keys():
         for text,said in vm.execute("""
 local out={}
 for _,steps in pairs(DeltaSim.class.setMissing or {}) do for _,text in pairs(steps) do out[text]=DeltaSim.note(text) end end
-for _,kind in ipairs({"tips","missing","enchTips"}) do for _,text in pairs(DeltaSimEffectInfo[kind]) do out[text]=DeltaSim.note(text) end end
+-- What gives mana back is told in the language of the window, from its numbers (ManaProfiles.lua).
+local spoken=DeltaSim.class.combat and DeltaSim.class.combat.springs or {}
+for _,kind in ipairs({"tips","missing","enchTips"}) do for id,text in pairs(DeltaSimEffectInfo[kind]) do out[text]=kind=="tips" and spoken[id] and "" or DeltaSim.note(text) end end
 return out""").items():
+            if said=="":assert not french(text),text;continue
+            # The file of a class writes some of them with the texts of the language, by their key.
+            if text in en.values():continue
             assert text!=said and not french(said),(text,said);notes.add(text)
     print("%d texts with the same places in both languages, %d written the same, %d notes of the data translated OK"%(len(fr),len(same),len(notes)))
 
@@ -186,8 +191,8 @@ WALKS+=[(t,60,"DPS",parts) for t in ("ROGUE","HUNTER","PALADIN","WARRIOR") for p
 WALKS+=[(t,60,"EP",parts) for t in ("HUNTER","PALADIN") for parts in (LOW,"content")]+[("ROGUE",27,"DPS","content")]
 # The Paladin who heals and the one who holds have no fight at level 60 either.
 WALKS+=[("PALADIN",60,role,LOW) for role in ("holy","tank")]
-# The Druid is the other way round: his usual role has none, Balance has them.
-WALKS+=[("DRUID",60,"balance",parts) for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
+# The Druid has two engines, for the cat, his usual role, and for Balance. The bear has no fight.
+WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]+[("DRUID",60,"bear",LOW)]
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60) if t!="WARRIOR" or l<60]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("PRIEST","DRUID")]

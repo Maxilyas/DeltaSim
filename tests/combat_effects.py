@@ -259,3 +259,32 @@ do
 end
 print(token,seen,"effect items,",count,"consumables, resource, swing and seed tests passed")
 """)
+# An enchant against one kind of creature adds to each blow and to each spell, once, and to nothing against the others. The leggings that
+# reward somebody who stands still give a caster fifteen more points of spell damage.
+for token in ("ROGUE","WARRIOR","HUNTER","PALADIN","MAGE","WARLOCK","SHAMAN","SHAMAN.enhancement","DRUID.cat"):
+    vm=modules.load(token)
+    vm.execute("""
+local M,db=DeltaSimProfiles,DeltaSimCatalog
+local class=DeltaSimClasses.active;local builds=class.builds or DeltaSimPresets
+local index;for j,x in ipairs(builds) do if not class.engines and (not class.fights or not x.role or class.fights[x.role]) or class.engines and class.engines[x.role]==class.engine then index=j break end end
+local function stats(mob,ench,legs)
+ local b=M.preset(index,false,({DRUID="Tauren",SHAMAN="Orc",HUNTER="Orc",WARLOCK="Orc"})[class.key] or "Human")
+ for _,s in ipairs({16,17}) do b.ench[s]=b.gear[s] and ench or nil end
+ if legs then b.gear[7],b.ench[7],b.suffix[7]=legs>0 and legs or nil,nil,nil end
+ local p=M.build(b,{duration=60,durationVariation=0,rates={},target={level=63,armor=3731,mob=mob}});assert(not p.error,p.error)
+ return p.stats.phys or 0,p.stats.sp or 0
+end
+for id,q in pairs({[249]={1,2},[853]={1,6},[854]={4,6}}) do
+ for mob=0,8 do
+  local phys,sp=stats(mob,id);local a,b=stats(mob,nil)
+  local want=mob==q[1] and q[2] or 0
+  assert(phys-a==want and sp-b==want,token.." "..id.." "..mob..": "..(phys-a).." "..(sp-b))
+ end
+ assert(DeltaSimEffectInfo.enchTips[id],"the enchant "..id.." says nothing")
+end
+if class.engine=="caster" then
+ local _,with=stats(nil,nil,278970);local _,bare=stats(nil,nil,0)
+ assert(DeltaSimEffectInfo.tips[278970] and with-bare==2*db.items[278970].stats.sp and with-bare==30,with.." "..bare)
+end
+""".replace("token",repr(token).replace("'",'"')))
+print("Against one kind of creature, and standing still: nine engines OK")

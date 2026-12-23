@@ -73,8 +73,7 @@ function P.piece(ui,x,y,w,item,name,color,place)
 end
 -- How far, then how sure. Without an answer the bar has no zero: an empty one would read as "Pareil".
 function P.gauge(ui,x,y,w,row,label,note)
- if row.delta then F.gauge(ui,x,y,w,14,(V.answer(row)),row.delta,row.margin,V.span(row))
- else F.nine(ui,"skin4","bar",x,y,w,14,{4,4},1) end
+ if not V.bar(ui,x,y,w,14,row) then F.nine(ui,"skin4","bar",x,y,w,14,{4,4},1) end
  local text=row.status=="pending" and T("small.soon") or P.sure(row,label)
  F.text(ui,x,y+21,w,20,text,F.dim,fit(text,w,14))
  if note then F.text(ui,x+w-160,y+21,160,20,note,F.dim,14,"RIGHT") end
@@ -83,8 +82,11 @@ local function ink(cell) return cell.tone=="gain" and F.tone.up or cell.tone=="l
 -- Below level 60 the statistics speak for the piece, three on a line.
 function P.cells(ui,x,y,w,row,lines)
  local room,wide=lines*3,math.floor(w/3)
+ -- What counts first: the speed and the type of a weapon wait behind.
+ local list={}
+ for pass=1,2 do for _,fact in ipairs(row.facts) do if ((fact.neutral or not fact.delta) and 2 or 1)==pass then list[#list+1]=fact end end end
  for j=1,math.min(room,#row.facts) do
-  local cell=S.facts.cell(row.facts[j])
+  local cell=S.facts.cell(list[j])
   local more=j==room and #row.facts>room
   local text=more and T("view.more",#row.facts-room+1) or cell.text
   F.text(ui,x+(j-1)%3*wide,y+math.floor((j-1)/3)*24,wide-8,22,text,more and F.dim or ink(cell),fit(text,wide-8,14))
@@ -93,12 +95,13 @@ function P.cells(ui,x,y,w,row,lines)
 end
 
 local heads={keep="up",best="up",only="up",lead="same",several="up",trade="same",flat="none",later="same",none="none",unread="none",waiting="none"}
--- The numbers that count first, then the others.
+-- The number that weighs the most, the others that count, then the rest.
 local function ordered(row)
- local list={}
+ local lead=V.lead(row)
+ local list={lead and S.facts.cell(lead)}
  for pass=1,2 do
   for _,fact in ipairs(row.facts) do
-   if ((fact.neutral or not fact.delta) and 2 or 1)==pass then list[#list+1]=S.facts.cell(fact) end
+   if fact~=lead and ((fact.neutral or not fact.delta) and 2 or 1)==pass then list[#list+1]=S.facts.cell(fact) end
   end
  end
  -- A trade-off shows its two sides at once, even where only two numbers fit.
@@ -110,7 +113,7 @@ local function ordered(row)
  return list
 end
 local function tip(e)
- local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T(Q.single and "quest.clickOne" or "quest.click")}
+ local lines={e.name or "",e.place and T("remind.where",e.item.origin or e.place) or T(Q.single and "quest.clickOne" or Q.offered and "quest.clickOffer" or "quest.click")}
  if e.verdict then
   for _,one in ipairs(e.verdict.rows) do
    local amount=P.exact(one)
@@ -188,12 +191,14 @@ local function card(ui,e,x,y,w,flag,hot,full)
   local cells=ordered(row)
   local reading=#cells==0 and T("fact.equal") or not e.later and telling[row.open] and V.reading(row)
   local ahead=e.ahead and V.ahead(e.ahead,nil,true)
-  local room=math.min((reading and 3 or 4)-(ahead and 1 or 0),#cells)
+  -- The bar takes the place of one number.
+  local under=V.bar(ui,x+14,y+183,w-28,11,row,nil,full) and 20 or 0
+  local room=math.min((reading and 3 or 4)-(ahead and 1 or 0)-(under>0 and 1 or 0),#cells)
   for j=1,room do
    local more=j==room and #cells>room
-   line(162+j*17,more and T("view.more",#cells-room+1) or cells[j].text,more and F.dim or ink(cells[j]))
+   line(162+under+j*17,more and T("view.more",#cells-room+1) or cells[j].text,more and F.dim or ink(cells[j]))
   end
-  if reading then line(179+room*17,reading) end
+  if reading then line(179+under+room*17,reading) end
   if ahead then line(231,ahead,F.tone[e.ahead.face],13) end
  else
   local number=P.number(row.delta)
@@ -237,10 +242,11 @@ local function lone(ui,e,x,y,w,flag)
  else
   P.result(ui,x+w-PAD-120,top,120,row,true)
   if row.facts then
-   P.cells(ui,x+PAD,top+74,inner,row,e.ahead and 1 or 2)
+   local under=V.bar(ui,x+PAD,top+70,inner,12,row) and 17 or 0
+   P.cells(ui,x+PAD,top+74+under,inner,row,(e.ahead or under>0 and flag) and 1 or 2)
    if e.ahead then
     local text,color=V.ahead(e.ahead,#e.verdict.rows>1)
-    F.text(ui,x+PAD,top+98,inner,22,text,color,fit(text,inner,14))
+    F.text(ui,x+PAD,top+98+math.min(under,LONE-(top-y)-120),inner,22,text,color,fit(text,inner,14))
    end
   else P.gauge(ui,x+PAD,top+76,inner,row,not row.delta and row.reasons[1] or V.label(row)) end
  end
@@ -252,7 +258,7 @@ local function quest(ui,entries)
  for j,e in ipairs(entries) do e.side=state.sides and state.sides[j] or nil end
  local w,h=Q.size(n)
  local X,wide=OUT+PAD,w-2*OUT-2*PAD
- F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or "quest.title"))
+ F.window(ui,OUT,OUT,w-2*OUT,h-2*OUT,T(Q.single and (n>1 and "quest.titleGiven" or "quest.titleOne") or Q.offered and "quest.titleOffer" or "quest.title"))
  F.button(ui,X+wide-24,OUT+12,24,24,"×",Q.dismiss,"red",T("quest.closeTip"))
  local head=T("quest."..(state.status=="trade" and state.check and "check" or state.status)..(state.status=="keep" and state.count>1 and "s" or ""),state.count or 0)
  local note=state.sell and T("quest.sell",Q.money(entries[state.sell].price))
@@ -271,13 +277,17 @@ local function quest(ui,entries)
   elseif state.status=="several" then note=nil end
  end
  F.text(ui,OUT+20,OUT+38,w-2*OUT-40,20,"|cff"..F.tone[tone]:lower()..head.."|r"..(note and ", "..note or ""),F.dim,14,"CENTER")
- local flags={keep="quest.keepFlag",best="quest.take",only="quest.take",lead="quest.first",later="quest.wait"}
+ local take=Q.offered and "quest.best" or "quest.take" -- nothing to take yet
+ local flags={keep="quest.keepFlag",best=take,only=take,lead="quest.first",later="quest.wait"}
  if Q.single then flags={keep="quest.keepFlag",best="quest.wear",only="quest.wear",lead="quest.wear",later="quest.wait"} end
  if n==1 then lone(ui,entries[1],X,OUT+TOP,wide,state.pick==1 and flags[state.status])
  else
   local cols,full=columns(n),1
   local broad=each(cols)
   for _,e in ipairs(entries) do if e.row and e.row.delta then full=math.max(full,V.span(e.row)) end end
+  local half
+  for _,e in ipairs(entries) do if e.row and e.row.tilt then half=math.max(half or 0,(select(4,V.scale(e.row)))) end end
+  full=half or full
   for j,e in ipairs(entries) do
    local line=math.floor((j-1)/cols)
    local count=math.min(cols,n-line*cols)
@@ -289,7 +299,7 @@ local function quest(ui,entries)
  local y=h-OUT-41
  local refining=Q.refining()
  local more=not Q.single and state.status=="lead" and not S.ep and Q.refinable() and not refining
- local foot=T(refining and "quest.refining" or Q.single and (n>1 and "quest.footGiven" or "quest.footOne") or "quest.foot")
+ local foot=T(refining and "quest.refining" or Q.single and (n>1 and "quest.footGiven" or "quest.footOne") or Q.offered and "quest.footOffer" or "quest.foot")
  local price=n==1 and tone~="up" and entries[1].price
  if price and price>0 then foot=foot.." "..T("quest.price",Q.money(price)).."." end
  local also
@@ -352,7 +362,7 @@ local function bring(ui,line,X,y,w,above)
  F.text(ui,x+60,y+2,room,26,F.fit(line.title,17,room),F.ink,17)
  -- The two gains of a stone are too long for one line: its short words then.
  F.text(ui,x+60,y+27,room,18,F.fit(line.brief and F.width(line.text,13)>room and line.brief or line.text,13,room),F.dim,13)
- ui.hit(x,y,w-KIND-(line.refuse and 38 or 0),ROW-6,line.run,line.title.."\n"..line.tip)
+ ui.hit(x,y,w-KIND-(line.refuse and 38 or 0),ROW-6,line.run and function() R.follow(line) end,line.title.."\n"..line.tip)
  if line.refuse then F.button(ui,X+w-32,y+14,22,22,"×",function() R.refuse(line) end,nil,T(line.kind=="place" and "card.refuseTip" or "card.refuseLine")) end
 end
 local function owned(ui,e,X,y,w,first)

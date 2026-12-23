@@ -13,7 +13,7 @@ local abs,sqrt,log,max,min=math.abs,math.sqrt,math.log,math.max,math.min
 
 -- ---- the statistics that a fight reads, with the step that measures them. Small enough to stay on the same slope,
 -- large enough to be seen in a few fights. A cap bends the slope of hit and expertise: measured at one and at three.
-local plain={ap=100,rap=100,sp=60,holy=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
+local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
 local sided={crit=3,rangedCrit=3,mana=500}
 local capped={hit=true,rangedHit=true,expertise=true}
 local rates={hasteMult=true,rangedSpeed=true,castSpeed=true}
@@ -59,7 +59,8 @@ local function add(terms,s,times)
  s.use,s.count=max(s.use,abs(times)),s.count+1
 end
 local function shift(k,d) return function(p) p[k]=p[k]+d end end
--- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer (CasterEngine.lua).
+-- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer (CasterEngine.lua,
+-- ShamanStrikes.lua).
 local function serves(points) return points/(points+499)>=.01 and points or 0 end
 -- Pieces that a class reads by their number (PaladinCombat.lua, WarriorCombat.lua), then the effects of its engine.
 local LIBRAM=23203
@@ -72,7 +73,8 @@ local function effectOf(p,slot)
   return (X.procs[id] or X.low[id] or X.read[id] or use and (not use.only or use.only==class) or not use and other and other.observed and p.rates["summon"..other.observed]) and id or nil
  end
  local less=S.engine=="rage" and (slot==2 or slot==10) and S.class.hamstring and S.class.hamstring[id]
- return (M.itemEffect(id,p.target)~=nil or S.engine=="mana" and slot==18 and id==LIBRAM or less) and id or nil
+ local read=S.mana and S.mana.read
+ return (M.itemEffect(id,p.target)~=nil or S.engine=="mana" and slot==18 and id==LIBRAM or less or read and read[id]) and id or nil
 end
 -- Does this enchant fight? Its statistics are in the profile already.
 local function charm(id) return id and (S.engine=="caster" and DeltaSimCasters or I).enchants[id]~=nil or false end
@@ -95,7 +97,7 @@ local written={[2101]={3,5},[2106]={5},[1673]={4},[188]={5},[2098]={5},[526]={2}
  -- those of the Warlock (WarlockCombat.lua)
  [345]={4},[346]={4},[391]={3},[392]={3},[541]={4},[547]={4},[481]={3,5},[499]={3,5},[500]={3},[529]={4},[2100]={5}}
 local function crossed(id,a,b)
- for _,k in ipairs(written[id] or {}) do if (a>=k)~=(b>=k) then return true end end
+ for _,k in ipairs(S.mana and S.mana.steps and S.mana.steps[id] or written[id] or {}) do if (a>=k)~=(b>=k) then return true end end
  return false
 end
 
@@ -117,6 +119,7 @@ end
 -- step can say: those profiles fight.
 function Q.read(m,p)
  local ref,terms,blind=m.ref,{},nil
+ local quiet=S.mana and S.mana.silent or silent -- a field that a class counts in others
  local function dark(why) blind=blind or {};blind[#blind+1]=why end
  local held=grip(ref,p)
  local empty=held and ref.oh and not p.oh
@@ -126,11 +129,11 @@ function Q.read(m,p)
  end
  for k,v in pairs(p) do
   local old=ref[k]
-  if apart[k] or silent[k] or old==v then
+  if apart[k] or silent[k] or quiet[k] or old==v then
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
    add(terms,step(m,k.."+",function(q) q[k],q.power[k]=q[k]+60,(q.power[k] or 0)+60 end),(v-old)/60)
-  elseif k=="pierce" and S.engine=="caster" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
+  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
    local by=v>old and sided[k] or -sided[k]
@@ -153,7 +156,7 @@ function Q.read(m,p)
   else add(terms,step(m,k.."="..tostring(v),function(q) q[k]=v end),1) end
  end
  for k,v in pairs(ref) do
-  if p[k]==nil and not apart[k] and not silent[k] then
+  if p[k]==nil and not apart[k] and not silent[k] and not quiet[k] then
    if type(v)=="table" then dark(k) else add(terms,step(m,k.."=nil",function(q) q[k]=nil end),1) end
   end
  end

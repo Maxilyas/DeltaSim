@@ -125,7 +125,7 @@ for _,name in ipairs({"holy","tank"}) do
  end
  local on;for _,c in ipairs(S.essentialModel().contexts) do if c.on then on=c.label end end;assert(on==heads[name],on)
  GameTooltip:hover(mockItem(cure));mockDrain(60000);local body=GameTooltip:body();GameTooltip:Hide()
- assert(not body:find("DPS",1,true) and body:find("|cff45E650%+%d+ dégâts des sorts") and (body:find("Pour soigner|r%s+|cff45E650%+%d+ soins")~=nil)==(name=="holy"),body:gsub("|","!"))
+ assert(not body:find("DPS",1,true) and body:find("|cff45E650%+%d+ aux sorts") and (body:find("|cff45E650%+%d+ soins")~=nil)==(name=="holy"),body:gsub("|","!"))
 end
 -- And back to the same number.
 S.auto.set(false);R.choose(nil);mockDrain(60000);assert(S.engine=="mana" and S.unit=="DPS" and S.sheet.engine=="mana" and S.sheet.autoRaid)

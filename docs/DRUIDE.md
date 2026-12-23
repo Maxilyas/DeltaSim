@@ -1,8 +1,10 @@
-# Le Druide Équilibre, qui se bat avec des sorts
+# Le Druide : Équilibre et Chat
 
-Au niveau 60, le Druide Équilibre a un moteur : Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes, sous la forme de sélénien, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid) à la révision épinglée. Chat, Ours et Restauration gardent leurs statistiques, et les deux premiers leurs points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun de ses quatre rôles ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
+Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun des quatre ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
 
-En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte la moitié de celui du Voleur, et l’horloge est celle du [Mage](MAGE.md).
+En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
+
+D’ici aux mesures à faire en jeu, tout parle d’Équilibre. Le Chat a les mêmes parties [plus bas](#le-chat).
 
 ## Les fichiers
 
@@ -10,7 +12,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 | --- | --- |
 | `DruidCombat.lua` | tout ce qui n’est qu’à lui : sorts, talents, idoles, ensembles, liste de priorités, habitudes, icônes, ce que sa page boit |
 | `CasterEngine.lua`, `CasterProfiles.lua`, `Casters.lua` | l’horloge, la fiche et les nombres que tous les lanceurs de sorts partagent |
-| `Druid.lua` | écrit par `tools/gear_modules.py` : rôles, talents, tenues, et `fights`, qui dit qu’Équilibre est le seul à se battre |
+| `Druid.lua` | écrit par `tools/gear_modules.py` : rôles, talents, tenues, puis `fights` et `engines`, qui disent quels rôles se battent et avec quel moteur |
 
 `tools/caster_bench.go` produit les références, `tests/casters.py` compare, `tests/druid.py` contrôle les règles et les pages.
 
@@ -80,6 +82,133 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/druid.py` les véri
 - Ce que vaut un point de pénétration, comme pour [le Mage](MAGE.md#à-mesurer-en-jeu).
 - Les noms des sorts dans le vrai client, le rang du livre, les icônes, et le rythme d’un vrai joueur, avec « Mes vrais combats ».
 
+## Le Chat
+
+Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
+
+En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % à plusieurs, presque tout du hasard. Un combat coûte les deux tiers de celui du Voleur.
+
+### Les fichiers du Chat
+
+| Fichier | Ce qu’il contient |
+| --- | --- |
+| `DruidCat.lua` | sa fiche en forme et hors d’elle, sa patte, ce que ses pièces font pour lui seul, ses habitudes, et ce qu’il répond aux pages |
+| `DruidCatCombat.lua` | un combat : énergie, mana, formes, techniques, saignements, liste de priorités |
+| `Druid.lua` | écrit par `tools/gear_modules.py` : la patte de chaque arme (`paws`), ce qu’aucune forme ne permet (`barred`), les ensembles (`sets`), d’après `tools/cat_rows.py` |
+| `ManaProfiles.lua`, `Engine.lua`, `Extras.lua` | la fiche commune, les suites de hasard, et les effets d’objets que d’autres classes partagent |
+
+`tools/cat_bench.go` et `tools/cat_wear.py` produisent les références, `tests/cat_check.py` compare, `tests/cat.py` contrôle les règles une par une et toutes ses pages.
+
+### Ce que ses combats simulent
+
+- **Sa liste de priorités**, la seule de sa page (`apls/adaptive.apl.siml`), dans le même ordre. Elle suit les talents, l’idole et la durée du combat : Déchirure à cinq points de combo dès qu’elle manque, à quatre quand l’énergie ne suffirait pas pour la suite, Griffure dès qu’elle manque, Morsure féroce quand Déchirure a encore du temps, Shifting Power dès que l’énergie baisse, puis Lambeau, ou Griffe sans le talent qui rend Lambeau moins cher.
+- **Le temps d’un joueur** : une réaction de 0,15 à 0,35 seconde tirée à chaque instant, une technique pressée pendant les 0,4 dernières secondes de la recharge globale, et la course jusqu’à la cible.
+- **L’énergie** : un point tous les dixièmes de seconde, à un moment tiré au sort. Quatre cinquièmes du prix reviennent quand une technique n’atteint pas sa cible.
+- **La mana** : Esprit, règle des cinq secondes, Reflection, totem, Jugement de sagesse, potions, runes, et quatre bijoux qui en rendent. Sous 1 400 points il quitte sa forme pour Innervation, puis la reprend.
+- **Les talents** : tous ceux qui changent ses dégâts, son énergie, sa mana ou sa course.
+- **Les pièces** : 162 ont un effet qui compte dans ses combats, dont six idoles, Wolfshead Helm et quatre bijoux de mana. S’y ajoutent les enchantements, les pierres, les huiles et les ensembles. Il reste 21 pièces [dont l’effet ne compte pas](#ses-limites). Aucune ne se tait : la fiche d’une pièce dit ce qu’elle fait à un chat, ou pourquoi elle ne lui fait rien.
+- **Ses habitudes**, dans la salle Adversaire : où il se tient, une cible qui saigne déjà ou qui ne peut pas saigner, Idées claires avant le combat, et Déchirure, Griffure, Shifting Power, Innervation, qui se coupent une par une. Lucioles n’apparaît que si personne d’autre ne baisse cette armure. Le sixième rang de Morsure féroce vient d’un livre : le client dit s’il est appris.
+- **Plusieurs cibles** : il frappe la première, comme dans WoWSims. La charge gobeline, le piment et quelques bijoux touchent les autres.
+- **La préparation** : le raid de sa page. « Raid complet » ajoute ce qu’elle boit, mange et lance, avec Mighty Rage et une potion de mana côte à côte, à deux minutes l’une de l’autre.
+
+### Ses écarts
+
+Un cas est un personnage complet, sa préparation et son combat. Chaque référence compte 4 000 combats, DeltaSim en joue 3 000 (2 000 pour les trois dernières lignes). Le hasard seul explique 0,1 % d’écart.
+
+| | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
+| --- | ---: | ---: | ---: | ---: |
+| Une cible : tenues, durées, avec et sans raid, une pièce changée | 50 | 0,08 % | 0,25 % | 0,3 DPS |
+| Durée tirée à ± 5 s | 50 | 0,05 % | 0,16 % | 0,3 DPS |
+| Une à huit cibles | 24 | 0,06 % | 0,15 % | — |
+| Habitudes, races, adversaire, préparation | 58 | 0,06 % | 0,31 % | 0,3 DPS |
+| Talents, un par un | 44 | 0,06 % | 0,16 % | 0,3 DPS |
+| Chaque pièce à effet, enchantement, pierre, ensemble, potion et bombe | 182 | 0,06 % | 0,16 % | 0,7 DPS |
+
+Chaque changement qui vaut au moins 5 DPS a le bon signe. Façon par façon, dans [VALIDATION.md](../VALIDATION.md#druide-chat).
+
+**Sans le hasard ou presque**, l’écart est de 0,03 % en moyenne et 0,09 % au pire : huit cas, les deux façons de jouer, seul, en raid et préparé, sur 32 000 à 60 000 combats de chaque côté. Chaque technique part autant de fois, à deux centièmes près par combat. Dégâts par technique, sur ces huit cas :
+
+| Technique | Chat | Chat et ours |
+| --- | ---: | ---: |
+| Coup de patte | +0,02 % | -0,02 % |
+| Lambeau | -0,07 % | +0,08 % |
+| Griffe | — | -0,05 % |
+| Griffure | +0,01 % | +0,03 % |
+| Déchirure | -0,01 % | +0,00 % |
+| Morsure féroce | +0,09 % | +0,23 % |
+| Totem Furie-des-vents | +0,05 % | -0,02 % |
+| Charge gobeline | +0,09 % | +0,43 % |
+| Piment | -0,30 % | +0,02 % |
+
+- **Une moyenne sur beaucoup de cas n’efface pas la chance de WoWSims** : son banc joue tous les cas avec la même graine. Un doute se tranche sur un seul cas, 40 000 combats de chaque côté, puis source par source : lancers, énergie, mana. Trois règles fines ont été trouvées ainsi, invisibles dans la moyenne : la mana regagnée jusqu’à l’instant du paiement, la chance d’Idées claires d’un coup donné hors de la forme, la dernière seconde de Feralheart.
+- **Les statistiques** de 134 fiches sont justes au dernier chiffre, quinze nombres chacune. Celles de 4 156 pièces, de 274 enchantements et de 121 paliers d’ensembles l’étaient aussi, essayés un à un (`RS_SHEETS`, `RS_SETS`).
+- **La recherche des talents**, partie de ceux de sa page, déplace le point de Feral Charge vers Nature’s Reach et annonce 9,6 DPS de plus sur 45 secondes. WoWSims, à qui on donne ces talents, en trouve 9,8.
+- **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu, en trouve une à 894 DPS sans aucun enchantement, contre 789 pour celle de sa page, sans les siens. Jouée dans WoWSims, elle donne le même nombre à 0,05 % près. Honneur, réputations et jetons étaient permis.
+
+Pour refaire ces nombres, `cat_bench` et `python tools/cat_wear.py` dans la référence (`tools/setup_reference.sh` donne les réglages), puis :
+
+~~~sh
+python tests/cat_check.py --save 3000          # une cible, durée tirée, plusieurs cibles
+python tests/cat_check.py habits talents wear 2000
+python tests/cat_check.py refs 2000 --only=cat --case="page raid 180" --detail
+~~~
+
+### Sa vitesse
+
+Un combat de 180 secondes coûte 1,5 ms, contre 2,1 à 2,6 pour le Voleur au même moment, et ne laisse aucune mémoire derrière lui ([le tableau](MOTEUR.md#ce-que-coûte-un-combat)).
+
+- **Ni l’énergie ni la mana n’ont d’horloge** : chacune se compte quand quelqu’un la lit.
+- **Pendant la recharge globale**, il ne relit sa liste que dans les 0,4 dernières secondes, les seules où une technique peut être pressée.
+- **Aucune table n’est créée à chaque coup** : un événement passé rend la sienne au suivant.
+
+### Ses règles à ne pas reperdre
+
+Chacune vient du code Go, dont le fichier est nommé. `tests/cat.py` les vérifie sur des combats dont la chance est fixée.
+
+| Règle | Où elle est écrite |
+| --- | --- |
+| **La patte** frappe avec les dégâts par seconde de l’arme, un cinquième de moins ou de plus, une fois par seconde, quelle que soit la vitesse de l’arme. Une pierre ou un enchantement ajoute son nombre tel quel. Sans arme, un point | `sim/druid/forms.go`, `sim/druid/imbue_test.go` |
+| **Les effets d’une arme en forme** (chance au toucher, enchantement, huile) ne partent que des coups de patte, jamais d’une technique ni du coup du totem. Un bijou ou des gants entendent tout | `sim/core/aura_helpers.go` |
+| **Ce qu’aucune forme ne permet** : neuf pièces, les dynamites, presque toutes les bombes et Juju Flurry. Les statistiques d’une pièce comptent, pas son effet. Une bombe interdite attend qu’Innervation l’ait fait quitter sa forme. La charge gobeline part | attribut `0x10000`, `sim/core/shapeshift.go` |
+| **Griffure** ignore l’armure, son coup comme ses battements, et ne prend pas les dégâts physiques fixes | `sim/druid/rake.go` |
+| **Déchirure** garde les points de son lancer et lit la puissance d’attaque à chaque battement, pour quatre points au plus. Elle ne peut être critique que par ses battements | `sim/druid/rip.go` |
+| **Morsure féroce** compte l’énergie qui reste. Sans Predatory Discipline, elle la vide | `sim/druid/ferocious_bite.go` |
+| **Natural Instinct** porte à 2,2 le critique des techniques et des battements. Un coup de patte ou le coup du totem reste à 2 | `sim/druid/talents_feral_combat.go` |
+| **Rend and Tear** demande un saignement, le sien ou celui d’un autre. Le dernier battement d’un saignement ne se voit plus lui-même | `sim/druid/feral.go` |
+| **Idées claires** vient deux fois par minute, une fois en dix secondes au plus : une chance par seconde de ce qui touche, donc une pour la patte, et trois ou quatre pour l’arme tenue hors de la forme. Elle part avec toute technique payante, même manquée. Lucioles, Shifting Power et les formes la laissent. Payer avec elle garde la remise de dix points de la première technique | `sim/druid/omen_of_clarity.go`, `sim/druid/poised.go` |
+| **Shifting Power** rend 40 points d’énergie, 45 avec Wolfshead Helm, pour 684 points de mana, toutes les huit secondes, jamais à 100 d’énergie | `sim/druid/shifting_power.go`, `sim/druid/items.go` |
+| **La règle des cinq secondes** commence au paiement même : la mana regagnée jusqu’à cet instant compte d’abord en entier | `sim/core/mana.go` |
+| **Innervation** fait quitter la forme. Le coup que la patte avait commencé tombe avec l’arme en main, et Forme de félin ne rend que la part d’énergie de Furor | `sim/core/cast.go`, `sim/druid/forms.go` |
+| **Lucioles** partage sa place avec la Malédiction de témérité. Gratuite en forme, elle part de loin avant la course, puis quand elle finit | `sim/druid/faerie_fire.go` |
+| **Idol of Primal Attraction** prolonge Griffure sans toucher au rythme de ses battements : une fin qui tombe entre deux en donne un entier | `sim/druid/item_idols.go`, `sim/core/dot.go` |
+| **Wildheart à cinq pièces, Feralheart à quatre** : quatre points d’énergie par seconde pendant cinq secondes, une fois par minute, sur un coup de patte ou celui du totem. Une nouvelle laisse payer la seconde qui s’achève au même instant. Hors de la forme, ils sont perdus | `sim/common/forever/items_sets.go` |
+| **La mana des pièces** : un bijou qui en rend attend que tout tienne dans la barre. Alchemist’s Stone ajoute un cinquième à une potion, rien à une rune | `sim/common/shared/spell_data_energize.go`, `sim/common/shared/consumable_potion.go` |
+| **Potions, runes et bijoux** partent entre deux techniques, un explosif pendant la recharge globale | `sim/core/major_cooldown.go` |
+| **Devant la cible**, elle pare 14 % des coups et en bloque 5 %. Un coup bloqué n’est jamais critique | `sim/core/target.go` |
+| **Un effet sans type de défense** (Cloak of Fire, Stratholme Holy Water, Fertile Bulb) touche toujours et n’a que le critique de base de la classe, 1,8 %. La charge gobeline peut rater. La marque de Blackhand’s Breadth ne compte que sur la première cible | `sim/core/spell_outcome.go` |
+
+### Ses limites
+
+- Il ne bouge pas, sauf pour la course du début, et ne frappe que la première cible. Fureur du tigre n’est pas dans la liste de sa page : il ne s’en sert pas.
+- **Manual Crowd Pummeler** : la page de WoWSims la garde dans une tenue de rechange, portée le temps de s’en servir. DeltaSim compare une seule tenue et n’en change pas en combat : cette rechange est vide des deux côtés. Portée comme arme, la masse compte avec son effet.
+- **« Un effet n’est pas compté »** s’affiche pour 21 pièces :
+  - neuf font venir quelqu’un, dont les dégâts comptent si le joueur les entre : Dog Whistle, les deux Barov Peasant Caller, Defender of the Timbermaw, Defender of the Barkskin, Vanquished Tentacle of C’Thun, Deceit, Parachute-Priest Pager et Zarla’s Snack Pouch ;
+  - six ont une fréquence que personne n’a mesurée : The Jackhammer, Vilerend Slicer, Baron Charr’s Sceptre, Searing Dagger, Scalding Staff et Right Tusk of Umbrinoth ;
+  - six ne sont pas simulées par WoWSims non plus : Six Demon Bag, Electromagnetic Gigaflux Reactivator, Seal of Ascension, Mirage Mirror, Mysticbloom Seed et Ravenlock’s War Horn.
+- **Trois ensembles** sont annoncés de même : Rotmender’s Raiment à quatre pièces, Blood Tiger Harness et Bloodvine Garb, dont le bonus demande un métier.
+- **Les pièces des lanceurs de sorts** : en félin, il n’a que Lucioles. Ce qui attend un sort nuisible lui vaut moins de 0,2 DPS, et la fiche de la pièce le dit.
+- **Barbaric Belt** : WoWSims l’active et y perd une seconde et demie de recharge globale, pour de la rage dont un chat n’a pas l’usage. DeltaSim la laisse, et lui donne 0,6 % de plus.
+- **Ce que WoWSims ne joue pas, et que DeltaSim compte** : l’effet de dix-neuf armes de bas niveau, comme pour les autres classes qui frappent, jusqu’à 4,5 DPS pour Cobalt Crusher. Rien ne le confirme.
+
+### Ce qu’il reste à mesurer en jeu pour le Chat
+
+- Que Griffure ignore bien l’armure, et que le critique d’un battement vaille 2,2.
+- La chance d’Idées claires d’un chat : deux fois par minute dans les fichiers, comptées pour un coup par seconde.
+- Les cinq points d’énergie de Wolfshead Helm : son infobulle ne dit pas tout.
+- Qu’une charge gobeline parte bien en félin, et pas une dynamite.
+- Le nom français de Shifting Power, de Predatory Discipline et des autres talents nouveaux.
+- Le rythme d’un vrai joueur, avec « Mes vrais combats ».
+
 ## Avant le niveau 60
 
 Ses quatre rôles ont chacun leur ligne dans `Path.lua` (`DRUID.cat`, `DRUID.bear`, `DRUID.balance`, `DRUID.restoration`). Les nombres viennent des rangs de sorts de la référence à chaque niveau et de ses mesures en jeu, avec une tenue de quêtes et de donjons. Ils trient les pièces et ne s’affichent jamais.
@@ -93,8 +222,3 @@ Ses quatre rôles ont chacun leur ligne dans `Path.lua` (`DRUID.cat`, `DRUID.bea
 | Restauration | 1 soin vaut 0,8 d’Intelligence ou de mana, 1 d’Esprit, 4 dégâts des sorts | Dans un donjon la mana manque avant le temps. L’Esprit rend de la mana et, avec le talent Bloom, soigne à la fin d’une Récupération (EV-0274) |
 
 Deux nombres sont supposés : le critique par point d’Agilité avant le niveau 60, une droite entre les deux bouts que donne Classic, et la part de la mana dans la valeur d’un soigneur, trois dixièmes. `tests/experts/DRUID.json` garde 37 choix attendus, des niveaux 12 à 59.
-
-## Ce qui reste à faire
-
-- **Le Chat.** Il frappe : il lui faut un second moteur, avec l’énergie et les points de combo. `class.engine` est un seul mot par classe, et `ManaProfiles.lua` comme `CasterProfiles.lua` remplacent les mêmes fonctions au chargement : il faudrait un mot par rôle, et choisir la fiche au changement de rôle.
-- **L’Ours et la Restauration** n’ont pas de DPS à donner : ils tiennent et soignent.

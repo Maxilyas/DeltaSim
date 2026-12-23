@@ -8,13 +8,9 @@ local D=class.combat
 local floor=math.floor
 D.warrior=true
 for id,steps in pairs(class.sets) do db.sets[id]=steps end
--- What his own pieces and sets do (tools/warrior_effects.py), beside the tables that the Rogue shares.
+-- What his sets do (tools/warrior_effects.py), beside the tables that the Rogue shares. His pieces: ManaProfiles.lua.
 local info=DeltaSimEffectInfo
-for id,e in pairs(class.effects) do I.items[id]=I.items[id] or e;info.tips[id]=class.tips[id] end
 for id,e in pairs(class.setEffects) do I.sets[id]=e end
-for _,id in ipairs(class.harmless) do info.out[id]=true end
-for _,id in ipairs(class.unrated) do info.rate[id]=true end
-for id,text in pairs(class.missing) do info.missing[id]=text end
 -- Potions that give rage: what they give, and the row of the catalogue.
 D.potions={}
 for id,x in pairs(class.consumes) do db.consumes[id]=x;D.potions[id]=x.rage end
@@ -102,7 +98,8 @@ function D.sheet(p,b)
  p.spellCrit=crit-(has.cruelty or 0)+(t.sc or 0) -- Cruelty only helps the weapons
  p.expertise=(t.er or 0)/10+(t.exp or 0)
  p.armorPen,p.flatPhysicalDamage=t.arp or 0,t.phys or 0
- p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)
+ -- Each piece quickens by one per cent, the counterweight of a two-handed weapon by three at once.
+ p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*(b.ench[16]==34 and 1.03/1.01^3 or 1)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
  if b.gear[10]==278264 then p.ohHit=p.hit+2 end
  for id,steps in pairs(class.setMissing) do for n,text in pairs(steps) do

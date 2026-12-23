@@ -4,11 +4,11 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.30 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
-2. **Sortir sur CurseForge.** La fiche existe et GitHub y envoie chaque version, en bêta : CurseForge doit encore les approuver. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
+1. **Confirmer la 0.31 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
 3. **Un DPS « bêta » avant le niveau 60**, classe par classe, quand les combats que gardent les joueurs le confirment ([ce qui est décidé](ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)). [Le carnet](docs/CARNET.md) les recueille depuis la 0.30.
 4. **Comparer nos combats du niveau 60 à de vrais combats de raid**, lus dans des journaux publics comme ceux de Warcraft Logs : même tenue, mêmes talents, même boss. Il faut d’abord lire leurs conditions d’utilisation, et obtenir une clé d’accès.
-5. **Des combats simulés pour le Chaman Amélioration et le Druide Chat**, comparés à WoWSims comme ceux des neuf classes. Pas de moteur sans cette mesure.
+5. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
@@ -16,6 +16,28 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.31.0 · 23 décembre 2026 · Une réponse claire à tous les niveaux
+
+- **Avant le niveau 60, la même barre que le DPS** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain, avec sa marge. Dans l’infobulle, la page Équipement, les quêtes, les jets de butin et la liste de l’Atelier. Un Paladin de niveau 40 lisait « compromis » pour une pièce sur deux, il en reste moins d’une sur quatre ([comment la réponse est pesée](docs/PROGRESSION.md#la-barre-du-verdict)).
+- **Une infobulle plus courte** : la réponse, l’écart qui pèse le plus, la barre, puis ce qui compte. Maj montre le reste.
+- **Quand on te propose une quête**, la fenêtre des récompenses dit qu’il n’y a encore rien à choisir : elle te conseille, le choix se fait en la rendant.
+- **La carte de niveau** se range pendant que tu suis une de ses lignes, et revient quand tu fermes la fenêtre. L’huile de ton arme ouvre la bonne page. Tes points de talents mènent au build le plus proche des tiens, avec un bouton « Choisir ».
+- Au niveau 60, des combats simulés pour le [Druide](docs/DRUIDE.md) Chat et le [Chaman](docs/CHAMAN.md) Amélioration, à 0,1 % de WoWSims en moyenne. Il ne reste qu’un rôle de dégâts sans combats, le Prêtre Châtiment.
+- **Des pièces sans enchantement ?** La page Équipement montre le meilleur de chacune, son gain, son prix, et ce qu’ils rapportent tous ensemble.
+- **Comme en ce moment**, dans la salle Préparation : un clic lit les améliorations, l’élixir, le repas et la pierre que tu as vraiment sur toi, et ton DPS suit ([ce qui est lu](docs/ATELIER.md#comme-en-ce-moment)).
+- **Mes vrais combats** compare ton combat à une simulation qui a ce que tu avais sur toi, plus à la préparation de l’Atelier.
+- **Tout le combat**, dans Tenues : ta tenue, tes talents, ta préparation et ton adversaire dans un seul texte, à coller sur wowsims.com pour y retrouver ton DPS.
+- **Une vidéo d’un joueur**, regardée image par image : dans **Tenues**, la liste défile toujours après un clic, et chaque liste suit la molette sous la souris. Le grand nombre se fixe en une seconde, il est le même sur ta fiche. Une liste garde ses lignes sous la souris pendant qu’elle recalcule. « Plus vite, si tu peux le payer » dit quand un artisan vaut un donjon. Vingt autres défauts de textes, d’icônes, de tris et de cases sont corrigés.
+- **Paladin et Chasseur** : 243 pièces répondaient « À vérifier » au niveau 60, il en reste 42. Armes à deux mains, bâtons, mailles, plaques, gants de joueur contre joueur, librams : chacune est jouée contre WoWSims ([le détail](docs/VOLEUR-CHASSEUR-PALADIN.md#les-pièces-du-chasseur-et-du-paladin)).
+- **Ce qui rend du mana compte enfin** pour ces deux classes. Second Wind, Mindtap Talisman, Earthen Sigil et Warmth of Forgiveness passaient pour sans effet. Le dernier vaut près de 50 DPS au Paladin le mieux équipé, en raid.
+- **Plus près de WoWSims** : l’écart moyen du Paladin passe de 0,38 à 0,29 %, celui du Voleur de 0,18 à 0,12 %, et leur pire cas de 1,2 à 0,5 % et de 0,7 à 0,35 %. Précision divine ne sert qu’aux sorts qu’elle nomme, la hâte raccourcit la recharge globale d’un sort, Marque de mort garde le dernier battement d’un saignement.
+- **Contre plusieurs ennemis**, sept familles de familiers ont enfin la technique qu’elles gardent pour ce moment-là, et les effets qui touchent tout le monde le font.
+- **Des personnages tirés au hasard**, puis joués ici et dans WoWSims, ont trouvé ce que les cas choisis cachaient : le moment d’une potion de mana, les pouvoirs de race du Chasseur et de l’Elfe de la nuit, un enchantement contre les démons qui frappait tout le monde, le piment du dragon qui soufflait trop souvent. Tout est corrigé.
+- Le prix d’une pièce est demandé à Auctionator par son lien, comme sur sa propre infobulle.
+- Mage, Démoniste, Prêtre, Chaman et Druide : Legwraps of Gathering Flame donnent aussi les 15 points de dégâts des sorts de qui ne bouge pas, environ 10 DPS. Pour tous, trois enchantements d’arme contre les Bêtes et les Élémentaires comptent.
+- Guerrier : Blackblade of Shahram et Blade of Hanna comptent aussi. Lapidis Tankard of Tidesippe est une boisson : elle ne compte plus en plein combat.
+- Corrigé : le familier du Chasseur profitait de l’armure que son maître ignore, le Hurlement furieux s’ajoutait au Cri de guerre, et les ensembles d’arène du Chaman Élémentaire oubliaient leurs 2 % de critique.
 
 ### 0.30.0 · 23 décembre 2026 · Ton vrai DPS, à tous les niveaux
 
