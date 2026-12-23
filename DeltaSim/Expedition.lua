@@ -122,7 +122,8 @@ local function frame(ui,v,X,Y)
  -- The signs of the page in a few lines, beside its name: what the guided tour says once, always at hand.
  -- A role that nothing fights for reads its own words (Roles.lua), and so does whoever compares by points.
  local at="help."..(v.page==1 and v.chart and "slot" or v.page)
- if S.facts.available() then at=S.texts[at.."Low"] and at.."Low" or at elseif S.ep then at="plain."..at end
+ if S.beta.on() and S.texts[at.."Beta"] then at=at.."Beta"
+ elseif S.facts.available() then at=S.texts[at.."Low"] and at.."Low" or at elseif S.ep then at="plain."..at end
  local help=S.texts[at] and not (v.past or v.real) and T(at)
  if help then
   local hx=X+WIDE/2+long(v.title,18)/2+10

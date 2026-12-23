@@ -90,6 +90,20 @@ function M.build(b,settings)
  end
  return build(b,settings)
 end
+-- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
+-- a creature of his level. An elite of a dungeon wears the armor of its level.
+local function ask(f,...)
+ if type(f)~="function" then return end
+ local ok,v=pcall(f,...)
+ if ok and plain(v) then return v end
+end
+function B.foe()
+ local own=S.live.level
+ local level=ask(UnitExists,"target") and not ask(UnitIsPlayer,"target") and ask(UnitCanAttack,"player","target")~=false and ask(UnitLevel,"target") or nil
+ local met=type(level)=="number" and level>0
+ level=met and math.min(63,level) or own
+ return {level=level,armor=G.creature(level),front=true},met
+end
 -- The same words as for a fight of level 60 (Modes.lua).
 function B.context()
  local f=B.settings()

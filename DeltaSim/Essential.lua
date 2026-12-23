@@ -651,7 +651,7 @@ local function chart(v,env)
  v.title=M.slotNames[slot]
  -- A tank who holds a two-hander: the page says why it offers less damage, and what a shield asks for (Goals.lua).
  local free=c.facts and G.free and #c.options>1 and (slot==16 and "page.slotFree" or slot==17 and "page.slotShield")
- v.sub=T(free or c.facts and "page.slotFacts" or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
+ v.sub=T(free or c.facts and (S.beta.on() and "page.slotBeta" or "page.slotFacts") or S.ep and "plain.page.slot" or "page.slot",S.yours(slot,c.worn))
  if #c.options==(c.own and 1 or 0) then
   -- Nothing is looked for in the hand that a two-handed weapon fills: a shield is not "nothing better".
   local wide=(db.items[S.live.gear[16]] or {}).hand==4
