@@ -41,8 +41,13 @@ function methods:Show()self.shown=true end
 function methods:Hide()self.shown=false end
 function methods:SetText(text) if self.kind~="EditBox" then mockWritten(text) end;self.text=text end
 function methods:GetText()return self.text end
--- mockWidth gives the width of a text to the tests that draw one.
-function methods:GetStringWidth()return mockWidth and mockWidth(self.text) or nil end
+-- mockWidth gives the width of a text to the tests that draw one, in letters of twelve units: those of a tooltip. A text that was given
+-- another size is as much wider, with the letters of the window: tests/ui.py checks a page with them (GAME, 1.16 against 1.06 there).
+function methods:SetFont(_,size)self.letters=size end
+function methods:GetStringWidth()
+ if not mockWidth then return nil end
+ return mockWidth(self.text)*(self.letters and self.letters/12*1.16/1.06 or 1)
+end
 function methods:HasFocus()return self.focus end
 function methods:ClearFocus()self.focus=false end
 function CreateFrame(kind,name)

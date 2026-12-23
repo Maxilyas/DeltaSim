@@ -50,10 +50,10 @@ function H.builds(fights)
   end
  end
  for _,p in ipairs(DeltaSimPresets) do
-  if not (fights and S.roles.now and p.role) or S.roles.fights({key=p.role}) then add(title(p),p.code,manner(p),p.role) end
+  if not (fights and S.roles.now and p.role) or S.roles.plays({key=p.role}) then add(title(p),p.code,manner(p),p.role) end
  end
  for _,saved in ipairs(S.state and S.state.saved or {}) do
-  if saved.talents and next(saved.talents) then add(saved.name or "?",C.TalentString(saved.talents),M.copy(saved.options)) end
+  if saved.talents and next(saved.talents) and not (fights and S.roles.foreign(saved)) then add(saved.name or "?",C.TalentString(saved.talents),M.copy(saved.options)) end
  end
  return list
 end
@@ -260,7 +260,7 @@ local function coat(from,to,own)
  local c=S.tips and S.tips.coat(to,own)
  if not c or c.level<=from or S.tips.refused(c.id) then return end
  return {kind="coat",title=c.name,text=c.poison and c.gain or T("card.coat",c.gain),brief=c.short,icon=c.icon,product=c.id,tip=T("card.coatTip").."\n"..T("coat."..c.by),
-  run=function() S.display.opening();S.essential.tip=own and "tip/own" or "tip/coat";S.essential.navigate(1);S.open() end,refuse=function() S.tips.refuse(c.id) end}
+  run=function() S.display.opening();S.essential.advise(own and "tip/own" or "tip/coat");S.open() end,refuse=function() S.tips.refuse(c.id) end}
 end
 -- The quest of the class that opens at these levels, when one of its rewards is better than what is worn today.
 local function errand(from,to)

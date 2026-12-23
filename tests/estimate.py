@@ -15,10 +15,14 @@ played=0
 function run(jobs,n,kept) for j,p in ipairs(jobs) do played=played+n-(kept[j].n or 0);X.Run(p,n,S.seed,nil,nil,kept[j]) end end
 function measure(cost) while true do local s,n=Q.next(model,Q.first(),cost or 2*Q.first());if not s then return end;Q.measure(model,s,n,run) end end
 '''
-CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","DRUID","WARLOCK")
+CLASSES=("ROGUE","HUNTER","PALADIN","MAGE","WARRIOR","PRIEST","SHAMAN","SHAMAN.enhancement","DRUID","DRUID.cat","WARLOCK")
+# The second engine of a class (DeltaSim/Stage.lua) speaks when its first build is worn, or when the player chooses its role.
+SECOND={"DRUID.cat":3}
 def session(token):
-    vm=display.session(token,first=True)
-    vm.execute(display.ROGUE_LOGIN if token=="ROGUE" else display.CLASS_LOGIN.replace("useEP=useEP or nil",""),name="login")
+    name,_,role=token.partition(".")
+    vm=display.session(name,first=True)
+    vm.execute(display.ROGUE_LOGIN if name=="ROGUE" else display.CLASS_LOGIN.replace("useEP=useEP or nil","").replace("builds[1]","builds[%d]"%SECOND.get(token,1)),name="login")
+    if role and token not in SECOND:vm.execute('DeltaSim.roles.choose("%s");mockDrain(60000)'%role)
     vm.execute(SHEET,name="sheet")
     return vm
 
@@ -101,7 +105,7 @@ for i=1,20000 do
  worth=worth or w and i
  local fought,guess,none=rows()
  if guess>0 and not first then
-  first=i;assert(w and w.n>=60 and w.rough,"the worn equipment goes first")
+  first=i;assert(w and w.n>=60 and w.rough,"the first number of the worn equipment goes first, its last one after the estimates")
   -- An idea for the page, and for nothing else.
   for _,e in ipairs(S.loot.bags) do
    if A.guess(e) then assert(not A.cached(e.key) and V.current(e).status=="pending" and V.answer(V.current(e))~="up") end

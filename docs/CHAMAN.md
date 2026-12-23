@@ -1,8 +1,10 @@
-# Le Chaman Élémentaire
+# Le Chaman qui fait des dégâts
 
-Au niveau 60, le rôle Élémentaire a un moteur : ses combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/shaman) à la révision épinglée. Amélioration et Restauration gardent leurs statistiques, et des points quand WoWSims en publie ([les neuf classes](CLASSES.md)). Avant le niveau 60, les trois rôles comparent des statistiques, avec [leurs propres poids](#avant-le-niveau-60).
+Au niveau 60, deux rôles ont chacun leur moteur : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/shaman) à la révision épinglée. Restauration garde ses statistiques, comme les autres soigneurs ([les neuf classes](CLASSES.md)). Avant le niveau 60, les trois rôles comparent des statistiques, avec [leurs propres poids](#avant-le-niveau-60).
 
-En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
+En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
+
+Les deux moteurs ne sont jamais en place ensemble ([comment](CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape)) : chacun a ses tables, et ses nombres viennent des mêmes lignes de sorts. Les six parties qui suivent parlent de l’Élémentaire.
 
 ## Les fichiers
 
@@ -107,6 +109,103 @@ Et, propre à DeltaSim :
 - Horion de flammes de rang 6, le livre : est-il en jeu ?
 - La distance, le temps de réaction et le rythme d’un vrai joueur se jugent avec « Mes vrais combats ».
 
+## Le Chaman Amélioration
+
+Il frappe d’une seule arme et lance ses sorts entre deux coups. Dans cette version du jeu, un Chaman ne se bat jamais à deux armes : la sienne se tient à deux mains, ou à une main avec un bouclier ou un objet tenu.
+
+### Ses fichiers
+
+| Fichier | Ce qu’il contient |
+| --- | --- |
+| `ShamanProfiles.lua` | sa fiche, ses pièces et ses ensembles, ses habitudes, la préparation de sa page, tout ce que demandent les pages de l’addon |
+| `ShamanStrikes.lua` | ses sorts et leurs nombres, puis le combat : coups, enchantements de l’arme, totems, mana, liste de priorités |
+| `ManaProfiles.lua`, `Extras.lua` | ce qu’il partage avec le Paladin et le Chasseur : l’addition des pièces, puis les effets rares |
+| `Shaman.lua` | les effets des armes et des bijoux que tous les combattants lisent, écrits par `tools/striker_effects.py` |
+
+`tools/enhancement_bench.go` et `tools/enhancement_wear.py` produisent ses références, `tests/enhancement_check.py` compare, `tests/enhancement.py` contrôle ses règles, ses nombres et ses pages.
+
+### Ce qui est simulé pour lui
+
+- **La liste de priorités** de sa page (`ui/specs/shaman/enhancement/defaults.siml`), telle quelle. D’abord la potion et la rune, un totem qui tombe, puis les bijoux et les pouvoirs. Sur une cible : Horion de flammes quand sa brûlure est finie, Frappe-tempête, Éclair à cinq charges d’Arme du Maelström, Horion de terre, Nova de feu. Sur plusieurs : Nova de feu, Horion de flammes sur trois ennemis, Frappe-tempête, Horion de terre, Éclair. Chaîne d’éclairs passe devant pour qui a les trois points du talent Elemental Alacrity : sa page ne les prend pas.
+- **Ses coups** : la main droite, Frappe-tempête et la marque qu’elle laisse, Rafale, Arme du Maelström, Dévastation élémentaire, Idées claires, les frappes de Furie-des-vents.
+- **Son arme** porte un des quatre enchantements qu’il pose lui-même : Furie-des-vents, Langue de feu, Arme de givre ou Croque-roc. L’Atelier les compare, comme les poisons d’un Voleur, et une huile ou une pierre s’y ajoute.
+- **Ses totems** : Furie-des-vents ou Grâce aérienne, Force de la terre, Fontaine de mana, Magma ou Incendiaire. Ils sont posés avant le combat, et de nouveau deux secondes avant de tomber. Celui d’un autre Chaman ne s’ajoute pas au sien : le plus fort compte.
+- **La mana** : l’Esprit et la règle des cinq secondes, Jugement de sagesse, Improved Stormstrike, Bouclier d’eau, Vague de mana, potions et runes. À court de mana, la liste passe à la ligne suivante.
+- **Ses habitudes** se changent une à une dans l’Atelier : l’arme, le totem d’air, celui de feu, le horion, puis chaque sort. Trois livres s’y ajoutent, que le client dit appris ou non.
+- **Les talents** des trois arbres qui touchent ses coups, ses sorts, ses totems ou sa mana.
+- **Les pièces** : 16 changent un de ses sorts, 149 ont un effet qui se déclenche, 44 s’activent. S’y ajoutent 13 enchantements d’arme et 40 ensembles dont un palier change le combat.
+- **Les cinq peuples** qu’un Chaman peut jouer, et les bonus contre un type de créature.
+- **La préparation** : le niveau 60 et le bouton « Raid complet » mettent les améliorations, les boissons, l’explosif et l’huile de sa page.
+
+### Ses écarts mesurés
+
+Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 pour les deux dernières ; DeltaSim en joue 3 000, 2 000 pour les pièces. Le hasard seul explique 0,1 à 0,2 % d’écart, le double dans un combat de 45 secondes.
+
+| | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
+| --- | ---: | ---: | ---: | ---: |
+| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,12 % | 0,48 % | 0,5 DPS |
+| Durée tirée à ± 5 s | 28 | 0,15 % | 0,40 % | — |
+| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,10 % | 0,24 % | — |
+| Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,08 % | 0,24 % | 0,6 DPS |
+| Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,06 % | 0,19 % | 0,5 DPS |
+| Talents, un par un | 31 | 0,04 % | 0,14 % | 0,3 DPS |
+| Chaque pièce qui a un effet, une par une | 181 | 0,10 % | 0,44 % | 0,8 DPS |
+| Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,11 % | 0,46 % | — |
+
+Chaque changement qui vaut au moins 5 DPS a le bon signe. Le pire cas à une cible, sa meilleure tenue, seul, 45 secondes, vient du hasard : avec 40 000 combats de chaque côté, les six cas de 45 secondes restent à 0,13 % au plus.
+
+- **Les statistiques** de ces 190 cas, et de 220 personnages tirés au hasard dans toutes les pièces, tous les talents et toutes les boissons, sont celles de WoWSims au dernier chiffre.
+- **Les personnages au hasard** ont montré plus de vingt erreurs que les cas fixes cachaient : 760 autres ont été joués pour les trouver.
+- **La vitesse** : un combat de 180 s coûte 1,6 ms, contre 2,0 à 2,5 pour celui du Voleur au même moment, et ne laisse rien en mémoire ([les autres classes](MOTEUR.md#ce-que-coûte-un-combat)).
+
+Pour refaire ces nombres : `python tests/enhancement_check.py all 3000 --parallel --save`. `--case="pre raid 180" --detail` montre un cas technique par technique.
+
+### Ses règles à ne pas reperdre
+
+Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en joue 31 groupes, événement par événement, et relit chaque nombre et chaque talent dans les lignes de sorts.
+
+- **Furie-des-vents sur l’arme** (`sim/shaman/weapon_imbues.go`) : un coup sur cinq en donne deux de plus, à 333 de puissance d’attaque, une fois par seconde et demie. Frappe-tempête la réveille aussi. Ses deux frappes donnent des charges de Maelström et lancent Rafale.
+- **Le totem Furie-des-vents** (`sim/core/buffs/drivers.go`) : une frappe de plus, à 246, une fois sur cinq. Elle ne donne aucune charge de Maelström. Le totem et l’enchantement s’ajoutent.
+- **L’enchantement et l’huile** (`sim/shaman/weapon_imbues.go`) : WoWSims les garde ensemble sur la même arme, et sa page joue avec les deux.
+- **Langue de feu** (`sim/shaman/weapon_imbues.go`) : 28,1 de feu pour chaque seconde de l’arme, à chaque coup. **Arme de givre** : neuf fois par minute.
+- **Arme du Maelström** (`sim/shaman/talents_enhancement.go`) : cinq charges par minute et une de plus par point de talent, comptées sur la vitesse de l’arme. Une blessure qu’ouvre l’arme (`sim/common/shared/shared_utils.go`) en donne aussi. Il voit la cinquième un dixième de seconde plus tard.
+- **Frappe-tempête** (`sim/shaman/stormstrike.go`) : la marque renforce d’un cinquième le prochain Éclair, Chaîne d’éclairs ou Horion de terre, pendant douze secondes. Ni Horion de givre ni Nova de feu.
+- **Idées claires** (`sim/shaman/talents_elemental.go`) : un sort sur dix la donne. L’Éclair à cinq charges ne l’use pas. La première Chaîne d’éclairs qui suit la cinquième charge non plus (Maelstrom Ready!, `sim/shaman/talents_enhancement.go`), ni celle dont la surcharge vient de la donner. Le sort qui part au même instant, lui, l’use.
+- **Chaîne d’éclairs** (`sim/core/spell_queueing.go`, `sim/core/gcd.go`) : elle ne part que si elle finit avant le coup suivant, jugé au moment où il la choisit. Ce choix se fait jusqu’à quatre dixièmes de seconde à l’avance, et sous Maîtrise de la foudre avant même que la précédente ne touche. Le coup suivant repart de zéro à la fin.
+- **À la fin d’une incantation plus longue que la recharge globale** (`sim/core/gcd.go`), il choisit le sort suivant avant qu’elle ne touche, avec la mana qui lui restera. Une potion ou un bijou passe encore devant, rien d’autre.
+- **Une potion et une rune** (`sim/core/apl_actions_casting.go`, `sim/core/spell_queueing.go`) attendent la fin de la recharge globale. Dans les quatre derniers dixièmes de leur propre recharge, elles sont gardées et aucun sort ne part avant elles.
+- **Un explosif** (`sim/core/major_cooldown.go`) part pendant la recharge globale. Celui de trois secondes retient le sort suivant, pas le coup.
+- **Totem de Vague de mana** passe avant Rapidité de la nature, qui attend sa recharge globale (`sim/shaman/talents_restoration.go`).
+- **La recharge des horions** est commune : six secondes, moins Réverbération. **Nova de feu** est un coup du Chaman et demande un totem de feu (`sim/shaman/fire_totems.go`).
+- **Un Totem de magma reposé** avant que l’ancien ne tombe garde son rythme (`sim/shaman/fire_totems.go`). Totem of Elders allonge la brûlure sans changer ses battements, et il ne lui reste jamais plus de douze secondes (`sim/shaman/item_totems.go`, `sim/core/dot.go`).
+- **Un totem à lui tombe** au bout de cinq minutes si la mana manque pour le suivant (`sim/shaman/totems.go`). Celui du groupe tient tout le combat.
+- **Ce qu’un sort réveille** (`sim/core/aura_helpers.go`) : chaque ennemi que touche une Chaîne d’éclairs compte pour un. Une surcharge, un totem et les coups de Nova de feu ne réveillent rien, mais Nova de feu est une incantation pour les pièces qui les écoutent.
+- **Le critique contre un boss** (`sim/core/spell_result.go`) : 1,8 point s’enlève de celui des pièces et des talents, jamais de celui de l’Agilité ni du 1,7 que tout Chaman a.
+- **La mana des pièces** (`sim/common/shared/spell_data_energize.go`) : une pièce qui en rend attend qu’il y ait la place pour tout.
+- **Une pièce qui s’incante** (`sim/core/attack.go`), comme Serpentbane Crown : le coup suivant repart de zéro à la fin.
+- **Un effet d’arme** qui touche plusieurs ennemis tire sa chance pour chacun, et certains comptent double ou triple contre un type de créature (`sim/common/shared/shared_utils.go`).
+- **Les bijoux** : deux bijoux d’une même recharge partent dans l’ordre des emplacements chez WoWSims, dans [le meilleur ordre](CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape) chez DeltaSim (`UseOrder.lua`). La comparaison suit celui de WoWSims.
+
+### Ses limites
+
+- **Un seul jeu d’armes.** La page de WoWSims garde Manual Crowd Pummeler dans une seconde tenue, et l’échange contre une autre arme au début du combat. DeltaSim compare une tenue portée : ce second jeu reste vide des deux côtés, et la masse se compare comme n’importe quelle arme.
+- Personne ne bouge, rien n’interrompt un sort et personne ne le frappe. Il est derrière sa cible. **Bouclier de foudre** ne sert donc à rien : il porte Bouclier d’eau quand il a le talent.
+- La cible n’a aucune résistance propre, comme celle de WoWSims.
+- Il ne pose ni Totem Langue de feu ni les totems qui ne changent aucun de ses dégâts.
+- « Un effet n’est pas compté » s’affiche pour Hand of Edward the Odd, Ravager, Spire of Hakkar, Enamored Water Spirit, Zum’rah’s Vexing Cane, Robes of Insight, Six Demon Bag, Burst of Knowledge, Major Recombobulator, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Ravenlock’s War Horn, Mysticbloom Seed, Seal of Ascension, pour les enchantements Insight et Revelation, et pour les derniers paliers de Rotmender’s Raiment, Violet Sorcerer’s Vestments et Partners in Crime.
+- **Ce que WoWSims ne chiffre pas** se demande au joueur : la fréquence de Grand Crusader, de Grand Inquisitor, de huit armes et de deux bijoux, les dégâts de neuf objets qui appellent une créature. L’effet compte dès que le nombre est entré.
+- L’eau et la nourriture qui demandent de s’asseoir ne servent pas en combat. Lapidis Tankard of Tidesippe et Skum’s Bucket sont des boissons : elles ne rendent rien, alors que WoWSims boit la première en plein combat.
+- Quatre explosifs ne partent jamais, comme chez WoWSims : Flash Bundle, Magic Candle et Brimstone lancent eux-mêmes la recharge globale, Explosive Runeshard se tire de quarante-cinq mètres.
+- **DeltaSim compte trois choses que WoWSims laisse de côté** : la mana d’Energy Cloak, la charge de plus que Totem of Sustaining donne à Bouclier d’eau, et l’effet de la plupart des armes d’avant le niveau 40.
+
+### Ce qu’il faut mesurer en jeu pour lui
+
+- **Son enchantement et une huile tiennent-ils ensemble** sur la même arme ? WoWSims le dit. Si le client enlève l’un en posant l’autre, il faudra en choisir un.
+- **Le totem Furie-des-vents et l’arme Furie-des-vents** s’ajoutent-ils ?
+- La fréquence des charges de Maelström, et des deux frappes de Furie-des-vents, avec une arme lente puis une rapide.
+- **Le nom français de Rage of the Farseer** : la page écrit le nom anglais tant que le client n’a pas donné le sien.
+- Les trois livres, Horion de flammes de rang 6, Force de la terre de rang 5 et Grâce aérienne de rang 3 : sont-ils en jeu ?
+
 ## Avant le niveau 60
 
 Ses trois rôles ont chacun leur ligne dans `Path.lua`. Les nombres viennent d’un petit calcul, qui n’est pas dans le dépôt : un Chaman habillé pour son niveau tue des monstres seul, ou soigne dans un donjon, avec les rangs de sorts, les talents, la mana et les créatures de la référence. La nourriture, l’eau, la marche entre deux monstres et la mana de base avant le niveau 60 y sont supposées. Ils trient les pièces et ne s’affichent jamais.
@@ -129,13 +228,3 @@ Ses trois rôles ont chacun leur ligne dans `Path.lua`. Les nombres viennent d�
 - **Vérifié contre une liste faite ailleurs** : l’outil de timesaver.gg nomme une pièce par emplacement, de 10 à 55, avec ses propres poids. Sans aucune pièce portée, la sienne est la première de DeltaSim 40 fois sur cent pour Amélioration (31 avant ces nombres), parmi les trois premières 60 fois sur cent.
 
 `tests/experts/SHAMAN.json` garde 41 choix attendus, des niveaux 12 à 58.
-
-## Ce qui reste à faire
-
-**Amélioration** frappe et lance des sorts : il lui faut le moteur des classes de mêlée, et une classe n’en a qu’un aujourd’hui. Ce que cela demanderait :
-
-- `class.engine` et `class.combat` deviennent ceux du rôle, plus ceux de la classe. `Roles.lua` les choisit déjà à chaque changement de rôle (`S.engine`, `S.mana`).
-- `CasterProfiles.lua` et `ManaProfiles.lua` remplacent les neuf mêmes fonctions en se chargeant (`M.live`, `M.build`, `M.preset`…) : le dernier gagne. Chacun devrait garder les siennes, et le changement de rôle poser les bonnes. De même pour `E.Prepare` et `E.NewFight`, de `CasterEngine.lua` et de `ManaEngine.lua`.
-- Les bonus d’ensemble (`db.sets`), l’estimation et la fiche gardée suivent aussi le moteur : une fiche d’Élémentaire ne se lit pas avec l’autre.
-
-**Restauration** garde ses statistiques, comme les autres soigneurs.

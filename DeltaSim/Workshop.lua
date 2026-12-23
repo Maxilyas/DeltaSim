@@ -229,7 +229,7 @@ function W.model(v)
  v.title=T("page.work")
  local names={}
  for i,key in ipairs(W.order) do
-  if W.useful(key) then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() W.enter(key) end} end
+  if W.useful(key) then names[#names+1]={key=key,label=T("room."..key),tip=T("room."..key.."Tip"),on=key==W.room,run=function() if key~=W.room then S.message=nil end;W.enter(key) end} end
  end
  v.rooms=names
  v.sub=S.message or here().hint and here().hint() or T("room."..W.room..(W.room=="talents" and W.rooms.talents.walking() and "Road" or "").."Tip")

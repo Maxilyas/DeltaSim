@@ -54,7 +54,7 @@ mockDrain(400000)''')
         draw('%sshow-%s'%(pictures.PREFIX,name));out[name]=Image.open('apercus/%sshow-%s.png'%(pictures.PREFIX,name)).convert('RGB')
     def page(name):
         def draw(file):
-            ui.bind(vm);vm.execute('S.message=nil;S.Draw();assert(not S.lastDrawError,S.lastDrawError)')
+            ui.bind(vm);vm.execute('S.message=nil;S.Draw();assert(not S.lastDrawError,tostring(S.lastDrawError))')
             ui.draw(None,file,commands=display.checked_layout(vm,file),dims=tuple(ui.s.extent()),scale=2)
         shot(name,draw)
     def roll(name,reached):

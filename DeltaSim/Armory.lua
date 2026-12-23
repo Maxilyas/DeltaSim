@@ -24,7 +24,7 @@ if not key then return end
 -- of its roles says which numbers are its own (Roles.lua).
 local function words(text) local t={};for word in text:gmatch("%S+") do t[word]=true end return t end
 local rates=" hit sh crit sc speed exp"
-local mana="str agi sta int sp holy pierce spi ap rap hr cr haste arp er mp5 holyHit rspeed rhit rcrit"..rates
+local mana="str agi sta int sp holy pierce spi mana ap rap hr cr haste arp er mp5 holyHit rspeed rhit rcrit"..rates
 local kept=({ROGUE=words("str agi sta int sp fire nature pierce ap hr cr haste arp er hp phys"..rates),HUNTER=words(mana)})[key]
 -- The Paladin's pieces carry more, for the roles that heal and hold. His fights read this and leave the rest aside
 -- (ManaProfiles.lua).

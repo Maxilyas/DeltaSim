@@ -85,10 +85,13 @@ local function view(ui,roll)
   -- What this role leaves can serve another one. Asked once for each answer: the clock draws this window all the time.
   if roll.asked~=item.result then roll.asked,roll.also=item.result,row.status~="unusable" and row.direction~="gain" and S.roles.other(item) or nil end
   local other=not ahead and roll.also
+  -- The bar of an answer without a fight stands where the one of a fight would, and takes a line of the numbers.
+  local under=V.bar(ui,X,y+74,WIDE,14,row) and 24 or 0
   local room=(ahead or other) and 2 or 3
+  if under>0 then room=room-1 end
   local lines=math.min(room,math.max(row.direction=="equal" and 0 or 1,math.ceil(#row.facts/3)))
-  local top=y+80+12*(room-lines)
-  F.well(ui,X,y+74,WIDE,116)
+  local top=y+80+under+12*(room-lines)
+  F.well(ui,X,y+74+under,WIDE,116-under)
   if label==select(2,V.answer(row)) then label=T("answer.mixedNote") end
   if ahead then
    local text,color=V.ahead(ahead,#verdict.rows>1)

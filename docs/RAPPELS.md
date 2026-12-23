@@ -7,7 +7,7 @@
 | Ligne | Quand elle paraît | Un clic |
 | --- | --- | --- |
 | **À mettre** | Une pièce des sacs ou de la banque vient d’être débloquée. Trois au plus, puis leur nombre | Sa comparaison |
-| **À placer** | Le client compte des points de talent libres. Le prochain talent est nommé si une destination est choisie ([voie](PROGRESSION.md#la-voie-des-talents)) | Les arbres de l’atelier |
+| **À placer** | Le client compte des points de talent libres. Le prochain talent est nommé si une destination est choisie ([voie](PROGRESSION.md#la-voie-des-talents)) | L’Atelier, pièce Talents : la liste des destinations, chacune avec son bouton « Choisir », puis les arbres |
 | **À apprendre** | Le client donne des techniques pour ces niveaux et le personnage ne les connaît pas. Leurs noms sont sur la ligne, leurs rangs dans l’infobulle | Rien |
 | **À apprendre**, chez l’entraîneur | Tenir deux armes (Voleur au niveau 10, Guerrier et Chasseur au 20), porter la maille ou les plaques (niveau 40), et les trois démons d’un Démoniste, que donnent les quêtes de sa classe aux niveaux 10, 20 et 30. Pour un Voleur, la quête de ses poisons (niveau 20). Jamais si le personnage le fait déjà, ou si le client l’a nommé ligne au-dessus | Rien |
 | **Sur ton arme** | Une huile ou une pierre plus forte s’ouvre à ces niveaux, pour l’arme en main et ce que le rôle compte. La pierre qu’un Démoniste crée lui-même a sa ligne, à côté de l’huile. Les poisons d’un Voleur aussi, chaque rang le jour où il s’ouvre. Rien pour un Chasseur qui tire. Un Chasseur qui frappe avec la Survie lit la pierre | La page Équipement, sur elle |
@@ -18,6 +18,7 @@
 - **La croix d’une ligne** écarte une pièce, une huile, un poison, une quête ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
 - **« Ne plus me le dire »**, en bas de la carte, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
 - **Pendant les cinq étapes** de la première ouverture, la carte attend son tour.
+- **Une ligne qui ouvre la fenêtre** écarte la carte : elle cacherait le personnage, là où la page montre ce qui change. Elle revient quand la fenêtre se ferme, avec les lignes qui restent.
 - **Une carte laissée ouverte** garde ses niveaux : la suivante les couvre aussi.
 - **Un point placé, une technique apprise** quittent la carte dès que le personnage est relu.
 - **Elle s’ouvre deux secondes après le niveau**, ou après le combat. Plusieurs niveaux donnent une seule carte.
@@ -31,7 +32,7 @@ Quand seules des pièces sont nouvelles, elle s’appelle « À porter maintenan
 ## Les pièces retenues
 
 - **Sacs**, et **banque** telle qu’elle était à sa dernière ouverture. Seuls les liens et les emplacements sont enregistrés, avant le niveau 60, dans la sauvegarde du personnage.
-- **Gain** au sens de l’infobulle : toutes les statistiques utiles égalent ou dépassent celles de la pièce portée.
+- **Gain** au sens de l’infobulle : « Mieux », barre verte ([la règle](PROGRESSION.md#la-barre-du-verdict)).
 - **Compromis** seulement s’il paie clairement ([la règle](PROGRESSION.md#quelles-pièces-proposer)), et seulement le jour où la pièce devient portable.
 - **Armure seule** : retenue si l’emplacement est vide. Autrement, chaque objet blanc deviendrait un rappel.
 - Une pièce dominée par une autre dans le même emplacement n’est pas listée.
@@ -51,6 +52,6 @@ Quand seules des pièces sont nouvelles, elle s’appelle « À porter maintenan
 
 ## Limites
 
-- La carte n’a pas encore été vue en jeu. Vérifier en premier la réponse de `CanUseItem` sur une pièce en mailles ou en plaques, puis les points de [PROGRESSION.md](PROGRESSION.md#à-vérifier-en-jeu).
+- La carte a été vue en jeu au niveau 40, par un Paladin : ses quatre lignes, et où mène chacune. Vérifier ensuite la réponse de `CanUseItem` sur une pièce en mailles ou en plaques, puis les points de [PROGRESSION.md](PROGRESSION.md#à-vérifier-en-jeu).
 - La banque mémorisée peut dater. L’emplacement affiché est le dernier connu.
 - Au niveau 60, le rappel demande la comparaison automatique et ne porte que sur les sacs et la banque ouverte.

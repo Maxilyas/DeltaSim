@@ -7,7 +7,7 @@
 La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour tous les rôles (`/dsim bilan`) :
 
 - son vrai DPS, technique par technique : combien de fois, et combien par coup, ratés compris ;
-- au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté ;
+- au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté, avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
 Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ».

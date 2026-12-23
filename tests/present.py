@@ -1,0 +1,179 @@
+"""« Comme en ce moment », in the preparation room: what the player carries becomes the preparation (Present.lua, Auras.lua).
+
+    python tests/present.py            everything, or the names of functions
+    python tests/present.py --draw     the room as well, in apercus/"""
+import sys
+import classes,display,logbook,modules,quests,ui
+
+TOKENS=("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","PRIEST","WARLOCK","SHAMAN","DRUID")
+CLIENT='''
+-- The auras of the player: { spell, amount, who gave it }. secret hides one of them, as the client can.
+auras,stones={},{}
+hiddenValue=setmetatable({},{__index=function() error("a hidden value was read") end})
+function issecretvalue(v) return v==hiddenValue end
+local function aura(j)
+ local a=auras[j]
+ if not a then return nil end
+ if a.secret then return hiddenValue end
+ return {spellId=a[1],points=a[2] and {a[2]} or {},sourceUnit=a[3] or "party1",name="?"}
+end
+C_UnitAuras={GetBuffDataByIndex=function(unit,j) assert(unit=="player");return aura(j) end}
+C_PaperDollInfo=C_PaperDollInfo or {}
+C_PaperDollInfo.GetTemporaryEnchantmentInfo=function(slot) return stones[slot] and {enchantID=stones[slot]} or nil end
+S,M,A=DeltaSim,DeltaSimProfiles,DeltaSimAuras
+W,B=S.workshop,S.bench
+function keys(t) local l={};for k,v in pairs(t or {}) do if v then l[#l+1]=tostring(k) end end;table.sort(l);return table.concat(l," ") end
+function button(label) for _,c in ipairs(S.layout()) do if c.k=="hit" and c.fn then for _,o in ipairs(S.layout()) do if o.text==label and o.x>=c.x-1 and o.x<c.x+c.w and o.y>=c.y-8 and o.y<c.y+c.h then return c end end end end end
+function press(label) local c=button(label);assert(c,"no button "..label);c.fn();S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
+function room() S.essential.lab("prep");S.Draw();mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError) end
+'''
+def session(token):
+    vm=classes.session(token,60)
+    vm.execute(CLIENT,name="present client")
+    vm.execute("start()");vm.execute("dress(level);reread();open();room()")
+    return vm
+def tables():
+    """Every number of Auras.lua means something for the class that reads it."""
+    for token in (*TOKENS,"DRUID.cat"):
+        vm=modules.load(token)
+        n=vm.execute('''
+local db,A=DeltaSimCatalog,DeltaSimAuras
+local buffs,dishes,stones=0,0,0
+for _,list in ipairs({A.buffs,A.weaker}) do for id,key in pairs(list) do assert(db.buffs[key],key);buffs=buffs+1 end end
+for id in pairs(A.buffs) do assert(not A.weaker[id],id) end
+for id,item in pairs(A.drinks) do if db.consumes[item] then dishes=dishes+1 end end
+for _,list in pairs(A.meals) do for j,q in ipairs(list) do assert(not list[j-1] or list[j-1][1]<=q[1]);if db.consumes[q[2]] then dishes=dishes+1 end end end
+for _,item in pairs(A.stones) do if db.consumes[item] then stones=stones+1 end end
+-- What the reference's page prepares can be read back on the player.
+local back={}
+for id,item in pairs(A.drinks) do back[item]=true end
+for _,list in pairs(A.meals) do for _,q in ipairs(list) do back[q[2]]=true end end
+local lost={}
+for item in pairs(DeltaSimProfiles.food or {}) do local x=db.consumes[item];if x and not back[item] and x.kind~=1 and x.kind~=5 and x.kind~=12 then lost[#lost+1]=x.name end end
+assert(#lost==0,table.concat(lost,", "))
+for key in pairs(DeltaSimProfiles.raid) do local found;for _,k in pairs(A.buffs) do found=found or k==key end;assert(found or key=="manaTideTotems" or key=="judgementOfWisdom",key) end
+return {buffs,dishes,stones}''')
+        assert n[1]>140 and n[2]>150 and n[3]>=18,(token,n[1],n[2],n[3])
+    print("The auras of nine classes: every number has its buff, its dish or its stone, and a whole raid can be read back OK")
+def rogue():
+    """A Rogue in his raid: the group, his bags, the poisons. One press, one step back, the same numbers as by hand."""
+    vm=session("ROGUE")
+    vm.execute('''
+local function now()
+ local seen=S.present.read()
+ local text,wears=S.present.say(seen)
+ local b=M.copy(S.sheet)
+ if wears then S.present.wear(b,seen) end
+ return b,text,wears,seen
+end
+-- Nobody helps him.
+local b,text,wears=now()
+assert(wears and keys(b.buffs)=="" and keys(b.consumes)=="" and text==S.text("prep.nowBare"),text)
+-- A raid before the pull. The Gift, the greater blessings, a totem, an elixir, a steak of 20, and a stranger's aura.
+auras={{21850,16},{25898,10},{25916,185},{10612},{25362,86},{17538,25},{1248420,20},{16329,40},{999999,5},{11551,115}}
+b,text,wears,seen=now()
+assert(keys(b.buffs)=="battleShout greaterBlessingOfKings greaterBlessingOfMight2 markOfTheWild strengthOfEarthTotem2 windfuryTotem",keys(b.buffs))
+assert(b.consumes[13452] and b.consumes[12460] and (b.consumes[250072] or b.consumes[250069]) and seen.help==6 and seen.drunk==3,keys(b.consumes))
+assert(text==S.text("prep.nowDone",6,3),text)
+-- The dish is the one of that amount: 5 points are not 20. Without its amount, no dish is supposed.
+auras={{1248420,5}};b=now();local only=next(b.consumes);assert(only and not next(b.consumes,only) and only~=250072 and only~=250069,only)
+auras={{1248420}};b,text=now();assert(keys(b.consumes)=="" and text==S.text("prep.nowBare"))
+-- A lower rank counts, and it is said.
+auras={{1126,2}};b,text=now();assert(b.buffs.markOfTheWild and text==S.text("prep.nowDone",1,0).." "..S.text("prep.nowWeaker"),text)
+-- The client hides: nothing changes, and a sentence says why. One hidden aura among others is left out.
+auras={{17538,25,secret=true}};b,text,wears=now();assert(not wears and text==S.text("prep.nowHidden") and keys(b.buffs)==keys(S.sheet.buffs),text)
+auras={{21850,16},{17538,25,secret=true}};b,text,wears=now();assert(wears and b.buffs.markOfTheWild and not next(b.consumes))
+local read=C_UnitAuras.GetBuffDataByIndex
+C_UnitAuras.GetBuffDataByIndex=function() error("forbidden") end;b,text,wears=now();assert(not wears and text==S.text("prep.nowHidden"))
+C_UnitAuras.GetBuffDataByIndex=nil;b,text,wears=now();assert(not wears and text==S.text("prep.nowNothing"))
+C_UnitAuras.GetBuffDataByIndex=read
+''',name="present rogue")
+    # The button itself, then the step back. In combat nothing is read.
+    vm.execute('''
+auras={{21850,16},{25898,10},{17538,25}}
+local before,past=S.exchange.sign(S.sheet)..keys(S.sheet.buffs)..keys(S.sheet.consumes),#S.past
+press(S.text("prep.now"))
+assert(keys(S.sheet.buffs)=="greaterBlessingOfKings markOfTheWild" and keys(S.sheet.consumes)=="13452" and #S.past==past+1,keys(S.sheet.buffs))
+local shown;for _,c in ipairs(S.layout()) do shown=shown or c.text==S.text("prep.nowDone",2,1) end;assert(shown,tostring(S.message))
+mockDrain(200000);S.Draw()
+W.undo();assert(S.exchange.sign(S.sheet)..keys(S.sheet.buffs)..keys(S.sheet.consumes)==before)
+C_UnitAuras.GetBuffDataByIndex=function() error("read in combat") end
+local lock=InCombatLockdown;InCombatLockdown=function() return true end
+press(S.text("prep.now"));assert(S.message==S.text("prep.nowFight"),S.message)
+InCombatLockdown=lock
+''',name="present button")
+    commands=display.checked_layout(vm,"present")
+    if ui.FONTS:
+        quests.bind(vm)
+        ui.draw(None,"en-ce-moment",strict=True,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry='--draw' not in sys.argv)
+    print("Rogue: the raid, the elixir and the dish of the right amount, a lower rank, a hidden aura, a silent client, the button and its step back OK")
+def others():
+    """What a class casts itself is no help from another. A stone, an oil and a scroll go where the class keeps them."""
+    for token,own,key,stone,item in (("WARRIOR",11551,"battleShout",2506,18262),("HUNTER",20906,"trueshotAura",1643,12404),("MAGE",23028,None,2627,20750),("WARLOCK",21850,None,1825,13701)):
+        vm=session(token)
+        vm.globals().own,vm.globals().key,vm.globals().stone,vm.globals().item=own,key,stone,item
+        vm.execute('''
+local function now() local seen=S.present.read();local b=M.copy(S.sheet);S.present.wear(b,seen);return b,seen end
+local name=key or A.buffs[own]
+auras={{own,20,"player"}};local mine=now()
+auras={{own,20,"raid7"}};local his=now()
+assert(his.buffs[name],name)
+assert(not key or not mine.buffs[name],name) -- his own cry is in his rotation already
+stones={[16]=stone};local b=now()
+if M.stoneFits(DeltaSimCatalog.items[b.gear[16]],DeltaSimCatalog.consumes[item]) then assert(b.stones[16]==item,tostring(b.stones[16])) else assert(not b.stones[16]) end
+-- The sheet still fights.
+local p=M.build(b,DeltaSimDB);assert(not p.error,p.error)
+''',name="present "+token)
+    print("Warrior, Hunter, Mage, Warlock: their own aura left out, somebody else's counted, the stone on the weapon OK")
+def fight():
+    """A real fight is played again with what he had on him, read at the start, or at the end when the client hid it."""
+    vm=logbook.session("ROGUE",60)
+    vm.execute(CLIENT,name="present client")
+    vm.execute('''
+boss={level=63,id=12017,name="Maître des éclairs"}
+-- This client gives no talents: the first usual ones that go with his weapons, as if he had chosen them.
+local style
+for j=1,#DeltaSimPresets do
+ local z,q=M.copy(S.sheet),M.preset(j,true)
+ z.talents,z.options,z.needsTalents,z.fallback=q.talents,q.options,nil,nil
+ if not style and not M.build(z,DeltaSimDB).error then style=q end
+end
+for _,b in ipairs({S.sheet,S.live}) do b.talents,b.options,b.needsTalents,b.fallback=M.copy(style.talents),M.copy(style.options),nil,nil end
+local usual=keys(S.sheet.buffs)
+local function last() return S.state.reviews[1] end
+auras={{21850,16},{17538,25}}
+-- He drinks Thistle Tea (its spell) and throws nothing.
+battle{target=boss,seconds=60,casts={1752,1752,9512},swings={[0]=20,[1]=20},spells=dealt{[6603]=20000,[1752]=9000}}
+local r=last()
+assert(r.snapshot and r.carried and r.carried[1]==1 and r.carried[2]==1)
+assert(keys(r.snapshot.sheet.buffs)=="markOfTheWild" and keys(r.snapshot.sheet.consumes)=="13452 7676",keys(r.snapshot.sheet.consumes))
+assert(keys(S.sheet.buffs)==usual,"the sheet of the player does not move")
+-- Hidden during the fight, open again after it.
+local read,locked=C_UnitAuras.GetBuffDataByIndex,true
+C_UnitAuras.GetBuffDataByIndex=function(unit,j) if mockCombat then return j==1 and hiddenValue or nil end return read(unit,j) end
+auras={{25898,10}}
+battle{target=boss,seconds=61,casts={1752},swings={[0]=20,[1]=20},spells=dealt{[6603]=20000,[1752]=9100}}
+r=last();assert(r.carried and keys(r.snapshot.sheet.buffs)=="greaterBlessingOfKings" and keys(r.snapshot.sheet.consumes)=="",keys(r.snapshot.sheet.buffs))
+-- Never readable: the preparation of the sheet, as before.
+C_UnitAuras.GetBuffDataByIndex=function() return hiddenValue end
+battle{target=boss,seconds=62,casts={1752},swings={[0]=20,[1]=20},spells=dealt{[6603]=20000,[1752]=9200}}
+r=last();assert(not r.carried and keys(r.snapshot.sheet.buffs)==usual,tostring(r.carried and r.carried[1]).." "..r.duration.." "..keys(r.snapshot.sheet.buffs).." | "..usual)
+C_UnitAuras.GetBuffDataByIndex=read
+-- The number beside his is the one of that preparation.
+auras={{21850,16},{17538,25}}
+battle{target=boss,seconds=63,casts={1752,1752},swings={[0]=20,[1]=20},spells=dealt{[6603]=20000,[1752]=9000}}
+real();press(T["real.compare"]);assert(S.busy,tostring(S.review.error));mockDrain(400000);S.Draw()
+r=last();assert(r.model and r.model>0,tostring(S.review.error))
+local d={duration=r.duration,durationVariation=0,target=M.copy(r.snapshot.target),rates=M.copy(DeltaSimDB.rates)}
+S.encounter.normalize(d)
+local z=DeltaSimEngine.Run(M.build(r.snapshot.sheet,d),r.n,S.seed)
+assert(math.abs(z.dps-r.model)<1e-6,z.dps.." "..r.model)
+local tip;for _,c in ipairs(S.layout()) do tip=tip or type(c.tip)=="string" and c.tip:find("1 du groupe, 1 de tes sacs",1,true) end;assert(tip,"the bars say it")
+r.advice,r.warn=nil,nil;S.Draw();assert(texts():find("1 du groupe, 1 de tes sacs",1,true),"the page says it")
+''',name="present fight")
+    logbook.drawn(vm,"en-ce-moment")
+    print("A real fight: what he carried at its start, or at its end when it was hidden, what he drank, the same number as by hand OK")
+if __name__=='__main__':
+    names=[a for a in sys.argv[1:] if a in globals()]
+    for test in [globals()[a] for a in names] or (tables,rogue,others,fight):test()
+    print("As I am right now OK")

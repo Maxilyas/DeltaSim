@@ -27,9 +27,12 @@ cp "$root/tools/effects_test.go" "$root/tools/reference_test.go" "$root/tools/tr
 (cd "$ref/forever" && go build -tags=with_db -o "$ref/bin/class_bench" "$root/tools/class_bench.go" \
   && go build -tags=with_db -o "$ref/bin/caster_bench" "$root/tools/caster_bench.go" \
   && go build -tags=with_db -o "$ref/bin/warrior_bench" "$root/tools/warrior_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/enhancement_bench" "$root/tools/enhancement_bench.go" \
   && go build -tags=with_db -o "$ref/bin/rogue_bench" "$root/tools/rogue_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/cat_bench" "$root/tools/cat_bench.go" \
   && go build -tags=with_db -o "$ref/bin/area_bench" "$root/tools/area_bench.go" \
   && go build -tags=with_db -o "$ref/bin/weights_bench" "$root/tools/weights_bench.go" \
+  && go build -tags=with_db -o "$ref/bin/any_bench" "$root/tools/any_bench.go" \
   && go build -tags=with_db -o "$ref/bin/trace" "$root/tools/trace.go")
 
 cat <<TXT
@@ -43,21 +46,30 @@ Reference $sha ready under .ref/forever.
     RS_TRIALS=5000 ../bin/warrior_bench                       -> tests/warrior_refs.json, with RS_TARGETS or RS_VARIATION
       as above (_multi, _varied), RS_HABITS=1 (_habits), RS_PIECES=1 (_pieces), RS_TALENTS=1 (_talents), RS_SETS=1 (warrior_sets)
     python3 tools/warrior_wear.py, from the root               -> tests/warrior_wear_refs.json, every piece one at a time
+    RS_TRIALS=5000 ../bin/enhancement_bench                   -> tests/enhancement_refs.json (stored with 10000), with RS_TARGETS or RS_VARIATION
+      as above (_multi, _varied), RS_KIND=gear, habits or talents (_gear, _habits, _talents)
+    RS_KIND=sheets RS_IN=../../tests/enhancement_sheets.json ../bin/enhancement_bench   -> the same file: statistics alone
+    python3 tools/enhancement_wear.py, from the root           -> tests/enhancement_wear_refs.json, every piece one at a time
     python3 tools/rogue_wear.py, from the root                 -> tests/rogue_wear_refs.json, the same for the Rogue
+    python3 tools/cat_wear.py, from the root                   -> tests/cat_wear_refs.json, the same for the cat Druid
     RS_TRIALS=1000 ../bin/area_bench                          -> tests/area_refs.json
     RS_TRIALS=4000 ../bin/caster_bench mage                   -> tests/mage_refs.json (RS_VARIATION, RS_TARGETS and RS_SWAPS: the three others)
     RS_TRIALS=4000 ../bin/caster_bench shaman                 -> tests/shaman_refs.json, in the same way, RS_TRIALS=8000 with RS_SWAPS
     RS_TRIALS=4000 ../bin/caster_bench druid                  -> tests/druid_refs.json, with RS_WAYS too for talents and habits, one by one
+    RS_TRIALS=4000 ../bin/cat_bench                           -> tests/cat_refs.json, with RS_TARGETS, RS_VARIATION, RS_HABITS or RS_TALENTS
     RS_TRIALS=10000 ../bin/caster_bench priest                -> tests/priest_refs.json, with RS_EDITS too (python tests/priest.py edits talents, or habits)
     RS_TRIALS=4000 ../bin/caster_bench warlock                -> tests/warlock_refs.json
     ../bin/weights_bench 3000 warlock aff_wrack sm_ruin demo_fire_brand demo_shadow_brand destro   -> the table of docs/DEMONISTE.md
     RS_N=1000 RS_RAID=_raid go test -tags=with_db ./sim/rogue -run '^TestDeltaSimReference\$' -count=1
     RS_N=4000 go test -tags=with_db ./sim/rogue -run '^TestDeltaSimPoisons\$' -count=1        -> tests/poison_refs.json
+    python3 tests/any_check.py HUNTER 24, from the root       -> nothing is written: characters drawn by lot, both engines side by side
   One reference fight, line by line:
     ../bin/trace holy_shock holy_shock Spent Casting
     TRACE_SEED=3 ../bin/caster_bench mage trace frost Frostbolt
     RS_TRACE=1 RS_ONLY=arms RS_CASE="pre raid 180" ../bin/warrior_bench Execute Rend
+    RS_TRACE=1 RS_CASE="pre solo 45" ../bin/enhancement_bench Stormstrike 17364
     RS_TRACE=1 RS_SEED=5 RS_ONE="hemo 14:19019" ../bin/rogue_bench Thunderfury 21992
+    RS_TRACE=1 RS_ONLY=cat RS_CASE="page raid 180" ../bin/cat_bench Shred Rip
     RS_TRACE=3 RS_TRACE_FILTER="Blade Flurry,22482" go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace\$' -count=1 -v
   Lua side: python tests/detail.py holy_shock pre 180 1    python tests/check.py 1000 3 --detail
     python tests/warrior_check.py refs 2000 --only=arms --case="pre raid 180" --detail

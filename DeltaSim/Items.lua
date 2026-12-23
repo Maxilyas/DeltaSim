@@ -465,7 +465,7 @@ DeltaSimItems = {
       { spell = 13897, label = "Fiery Weapon", hears = "weapon", ppm = 6, icd = 0, kind = "damage", school = "Fire", magic = true, canCrit = true, alwaysHits = false, min = 40, max = 40 },
     } },
     [912] = { name = "Enchant Weapon - Demonslaying", procs = {
-      { spell = 13907, label = "Smite Demon", hears = "weapon", ppm = 1.2, icd = 0, kind = "damage", school = "Holy", magic = true, canCrit = true, alwaysHits = false, min = 75, max = 125 },
+      { spell = 13907, label = "Smite Demon", hears = "weapon", mob = 2, ppm = 1.2, icd = 0, kind = "damage", school = "Holy", magic = true, canCrit = true, alwaysHits = false, min = 75, max = 125 },
     } },
     [1894] = { name = "Enchant Weapon - Icy Chill", procs = {
       { spell = 20005, label = "Chilled", hears = "weapon", ppm = 1, icd = 0, kind = "buff", stats = { haste = -25 }, dur = 5, stacks = 0 },

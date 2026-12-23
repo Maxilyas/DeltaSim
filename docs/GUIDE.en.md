@@ -1,13 +1,13 @@
-# DeltaSim 0.30.0 • Player guide
+# DeltaSim 0.31.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
-DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The roles that deal damage also have simulated fights at level 60, all but three: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
+DeltaSim answers one question: **does this item improve my character?** It follows the nine classes from level 1 to level 60. The roles that deal damage also have simulated fights at level 60, all but one, the Smite Priest: [your class and your role](#your-class-and-your-role). It never changes your character: nothing is equipped, bought, learned or rolled on for you.
 
 ## Install
 
 1. Close WoW.
-2. Unzip the archive into `Interface/AddOns`. Check that you have `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+2. Install DeltaSim with the CurseForge app ([its page](https://www.curseforge.com/wow/addons/deltasim)), or unzip the [archive](https://github.com/Maxilyas/DeltaSim/releases) into `Interface/AddOns`. Check that you have `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Start WoW, log in and type **`/dsim`** out of combat.
 
 After an update, restart the game completely: `/reload` does not load the new images. Your settings, your outfits and your favorites are kept.
@@ -39,7 +39,7 @@ Every alert can be turned off in **Settings**.
 | Red arrow | Worse | The loss is larger than its margin of error |
 | Amber “=” | Too close, Same | The gap is smaller than the margin. Both are worth the same, or it takes more fights |
 | Amber “?” | Check it | One effect of the item is not counted |
-| Amber “±” | Trade-off | The item wins on one side and loses on the other |
+| Amber “±” | Uncertain | The item wins on one side, loses on the other, and nothing clearly prevails |
 | Three dots | Later, Calculating | Your level is too low, or the answer is not ready yet |
 
 The middle of the bar is your item. The bright part shows the gap, the pale part its margin.
@@ -58,7 +58,11 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 DeltaSim compares the stats of both items and gives no DPS: the reference behind the calculation only covers level 60.
 
-- An item with higher or equal numbers on every useful stat is better. Otherwise it is a trade-off, sorted into **To kill** and **To survive**.
+- **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. On its right stands the difference that weighs the most, never a DPS.
+
+![The bar: worse, better, uncertain](media/en/barre-38.png)
+
+- An uncertain answer sorts its differences into **To kill** and **To survive**: that one is yours to make.
 - Another weapon type is pointed out, with your skill in it. A weapon you have not learned to use is named as such. If it is really worth the trip, the page of the slot shows it, marked “To learn”, from a weapon master.
 - **From level 50 on**, some items also carry an answer for later: “Keep this item for level 60”. That calculation assumes level 60, your current gear and the talents of your build.
 
@@ -70,7 +74,7 @@ In the Workshop, under **Talents**, choose **the build you want**. The trees sho
 
 ![The Role page of a level 27 Druid](media/en/role.jpg)
 
-At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the Arms or Fury **Warrior**, the Retribution **Paladin**, the Shadow **Priest**, the Elemental **Shaman** and the Balance **Druid**. For tanks, healers, the Cat Druid, the Enhancement Shaman and the Smite Priest, it compares items by their stats, at every level. It says so and gives no DPS.
+At level 60, DeltaSim simulates the fights of the **Rogue**, the **Hunter**, the **Mage** and the **Warlock**, the Arms or Fury **Warrior**, the Retribution **Paladin**, the Shadow **Priest**, the Elemental or Enhancement **Shaman** and the Balance or Cat **Druid**. For tanks, healers and the Smite Priest, it compares items by their stats, at every level. It says so and gives no DPS.
 
 Without simulated fights, a **Role** page takes the place of **Combat**. A Druid can be a cat, a bear, a caster or a healer, a Paladin can kill, heal or tank, and each of them looks at other stats.
 
@@ -78,11 +82,11 @@ Without simulated fights, a **Role** page takes the place of **Combat**. A Druid
 - **Green and red** show what counts for your role. Grey shows what does not.
 - **“Good to know”** says what no stat tells: a slow or a fast weapon, what changes at a level. Below level 60, a Rogue and a Hunter read the same on the Combat page. A Hunter also sees there when he has no quiver, or when the shops sell better ammunition.
 - **At level 60, with points**, the page tells how far you are from the cap: “7 / 8%” next to hit. Past it, one more point is worth less, or nothing.
-- **A trade-off** is sorted into **To kill**, **To survive** and **To heal**.
+- **An uncertain answer** sorts its differences into **To kill**, **To survive** and **To heal**.
 - **A set bonus** made of stats is counted with them. **A special effect** is not: when it could change the answer, the item is marked “Check it”.
 - **The Workshop** keeps the rooms **Items** and **Talents**, and **Outfits** when your role has points.
 
-**Points at level 60.** WoWSims publishes the weight of each stat for some roles: the Protection Warrior, every role of the Priest, the Enhancement Shaman, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
+**Points at level 60.** WoWSims publishes the weight of each stat for some roles: the Protection Warrior, every role of the Priest, the Balance, Cat and Bear Druid. DeltaSim uses them to sum up an item in one number. When the gap is under one point, it does not decide. **Settings**, then **Calculation**, goes back to the stats. The other roles have no published weights: they keep the stats.
 
 ## The window
 
@@ -107,7 +111,7 @@ The row at the top shows each item you wear and, below it, what you can gain the
 
 Below, the best of what you own, in your bags, your recent loot and your open bank.
 
-**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, items without an enchant, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item.
+**Without a new item.** At level 60, DeltaSim also tells what you can gain with what you already have: other poisons than those on your blades, your two weapons swapped, the best enchant for each item that has none, with its gain and its price, a talent point left behind. A gain is only told once it is larger than its margin. Below level 60, it is the oil, the stone or the poison that your weapon lacks: +16 spell damage at level 30, often more than a new item.
 
 Several items are better? Their gains do not always add up. **What if I wear them together?** looks for the best outfit among everything you own.
 
@@ -125,7 +129,7 @@ Places go from the easiest to the hardest, based on what you already defeated. T
 
 *For the roles that have simulated fights. The others find their [role](#your-class-and-your-role) here.*
 
-Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. When your mana is almost empty before the end, the page says around what moment: a little mana then counts as much as damage. **My real fights** compares what you do in the game with what your gear allows.
+Your damage by ability, the same character in solo play, in a dungeon and in a raid, and what each stat is worth. When your mana is almost empty before the end, the page says around what moment: a little mana then counts as much as damage. **My real fights** compares what you do in the game with what your gear allows, with the buffs that you really had on you.
 
 **At every level and for every role**, the same button shows your real DPS, read from the game’s own meter: each ability, how often you used it, and what one use dealt.
 
@@ -149,7 +153,7 @@ Put anything you want on your trial character. Every line shows what it brings b
 | --- | --- |
 | **Items** | Any item of the game, its enchant, its suffix, its poisons and its stones. **Whole character** sorts your enchants by gain or by gold. Poisons are compared as pairs, one hand with the other |
 | **Talents** | The three trees, with the value of each talent. **My best talents** says which points to move for your outfit and your fight. The known builds, or a WoWSims code |
-| **Preparation** | The buffs of your group, your potions, the debuffs on the enemy |
+| **Preparation** | The buffs of your group, your potions, the debuffs on the enemy. **As I am right now** reads what you have on you |
 | **Target** | A target or a place by its picture, the length, the level, the armor, the number of targets, and how you play. **Tune the way I play** finds the habits that bring the most |
 | **Outfits** | Compare whole outfits and what each item brings, read the one of another player, find the best one, then the talents that suit it, import and export |
 
@@ -192,7 +196,7 @@ What is not counted: your survival, healing, movement, weapon swaps, and a few r
 
 ## EP mode
 
-For the Hunter, the Retribution Paladin, the Warrior and the Elemental Shaman, **Settings**, then **Calculation**, offers a comparison by points: each stat is multiplied by a weight published by WoWSims. The result is immediate and simulates no fight. DPS mode is still the better choice.
+For the Hunter, the Retribution Paladin, the Warrior and the Elemental or Enhancement Shaman, **Settings**, then **Calculation**, offers a comparison by points: each stat is multiplied by a weight published by WoWSims. The result is immediate and simulates no fight. DPS mode is still the better choice.
 
 ## Commands
 

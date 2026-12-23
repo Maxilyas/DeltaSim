@@ -2,6 +2,7 @@
 -- remains an optional view. WarriorProfiles.lua adds what only the Warrior has.
 local class=DeltaSimClasses.active
 if not class or not class.engine or class.engine=="rogue" then return end
+if class.engines and not DeltaSimStage.enter("mana") then return end
 local M,C,db,I=DeltaSimProfiles,DeltaSimCharacter,DeltaSimCatalog,DeltaSimItems
 local S,T=DeltaSim,DeltaSim.text
 local hunter=class.key=="HUNTER"
@@ -43,6 +44,84 @@ db.sets[361]={[2]={agi=20}}
 db.sets[2101]={[2]={speed=1,rspeed=1},[4]={ap=24,rap=24}}
 db.sets[2106]={[2]={speed=1,rspeed=1},[4]={ap=24,rap=24}}
 db.sets[1673]={[3]={mp5=8},[6]={sp=23}}
+-- What two-handed weapons, staves, mail, plate and the pieces of the class do (tools/striker_effects.py, for the Warrior
+-- tools/warrior_effects.py), beside the tables of what a Rogue can wear too.
+-- Not for an engine of spells: it reads the pieces its own way (Casters.lua).
+local info=DeltaSimEffectInfo
+if class.engine~="caster" then
+ for id,e in pairs(class.effects or {}) do I.items[id]=I.items[id] or e;info.tips[id]=class.tips[id] end
+ for _,id in ipairs(class.harmless or {}) do info.out[id]=true end
+ for _,id in ipairs(class.unrated or {}) do info.rate[id]=true end
+ for id,text in pairs(class.missing or {}) do info.missing[id]=text end
+end
+if class.engine=="mana" then
+ -- Pieces that those tables only name: a Rogue has no spell to wake them, or the file of his fights reads them by their number.
+ -- A bolt of the gloves rolls like a shot (items_armor.go); both trinkets and the ring hear a spell that lands (items_trinkets.go).
+ for id,e in pairs({
+  [867]={name="Gloves of Holy Might",procs={{spell=1325229,label="Gloves of Holy Might",hears="both",chance=.15,icd=20,kind="damage",school="Holy",ranged=true,canCrit=true,min=100.8,max=123.2,versus={mob=8,times=3}}}},
+  [21190]={name="Wrath of Cenarius",procs={{spell=25907,label="Wrath of Cenarius",hears="spell",chance=.05,kind="buff",stats={sp=132},dur=10}}},
+  [22268]={name="Draconic Infused Emblem",procs={{spell=1318930,label="Draconic Infused Emblem",hears="spell",chance=.08,kind="buff",stats={sp=35},versusMob={mob=3,times=2},dur=10}}},
+  [272438]={name="Weakness Analyzer",onUse={spell=1291101,label="Weakness Analyzer",cd=360,category=1141,categoryCd=20,stats={crit=5},dur=20,spent="crit"}},
+  -- The cannon stands where its owner was and never walks: out of its reach for somebody who shoots, or who comes and goes.
+  [13382]={name="Cannonball Runner",onUse={spell=6251,custom="guardian",summon=6251,cd=300,dur=10,category=1141,categoryCd=10,near=true,planted=true}},
+ }) do I.items[id]=e end
+ -- What gives mana back, at once or a little every second. The Mindtap costs Intellect meanwhile.
+ local springs={
+  [9397]={name="Energy Cloak",onUse={spell=1294025,label="Energy Cloak",custom="mana",mana=320,spread=.125,cd=600}},
+  [11819]={name="Second Wind",onUse={spell=15604,label="Second Wind",custom="mana",mana=63,count=10,period=1,cd=900,category=2554,categoryCd=10}},
+  [18371]={name="Mindtap Talisman",onUse={spell=1302205,label="Mindtap Talisman",custom="mana",mana=125,count=10,period=1,stats={int=-60},dur=120,cd=420,category=2554,categoryCd=10}},
+  [20525]={name="Earthen Sigil",onUse={spell=24884,label="Earthen Sigil",custom="mana",mana=40,count=10,period=1,cd=180}},
+  [23027]={name="Warmth of Forgiveness",onUse={spell=28760,label="Warmth of Forgiveness",custom="mana",mana=500,cd=180}},
+  [272439]={name="Serenity Field",onUse={spell=1291103,label="Serenity Field",stats={spi=72},dur=15,cd=360,category=1141,categoryCd=15}},
+  [284042]={name="Eluvi'tor",onUse={spell=1321504,label="Eluvi'tor",stats={spi=25},dur=20,cd=180}},
+  -- One spell in twenty, those that go at once counted for a second and a half; and the card, on every spell that is over.
+  [18321]={name="Energetic Rod",procs={{spell=1302191,label="Energetic Rod",hears="spell",chance=.05125,kind="mana",amount=48}}},
+  [19288]={name="Darkmoon Card: Blue Dragon",procs={{spell=23684,label="Darkmoon Card: Blue Dragon",hears="spell",chance=.03,kind="buff",stats={spi=150},dur=15}}},
+ }
+ for id,e in pairs(springs) do I.items[id]=e end
+ D.springs=springs
+ -- What they do, in the words of the classes that cast (CasterProfiles.lua).
+ S.language.follow(function()
+  local function wait(s) return s<=90 and T("effect.seconds",s) or T("effect.minutes",s/60) end
+  local function gains(stats)
+   local l={}
+   for _,word in ipairs({"int","spi"}) do if stats[word] then l[#l+1]=S.count((stats[word]>0 and "+" or "")..stats[word],T("fact."..word)) end end
+   return table.concat(l,", ")
+  end
+  for id,e in pairs(springs) do
+   local use,proc=e.onUse,e.procs and e.procs[1]
+   local a=use or proc
+   local text=a.stats and gains(a.stats)
+   if use and not use.mana then text=T("effect.turn",text,use.dur,wait(use.cd))
+   else
+    if text then text=T("effect.during",text,a.dur) end
+    local mana=a.mana or a.amount
+    if mana then
+     local half=(a.spread or 0)*mana/2
+     mana=T("effect.mana",half>0 and T("effect.between",mana-half,mana+half) or mana)
+     if a.count then mana=T("effect.times",a.count,mana) end
+     text=text and mana..", "..text or mana
+    end
+    text=use and T("effect.use",text,wait(use.cd)) or T("effect.chance",math.floor(100*proc.chance+.5),text)
+   end
+   info.tips[id]=text
+  end
+ end)
+ -- Cheaper spells for a moment, and mana that comes with a cure: true in the game, no rule in the reference.
+ -- The Shaman counts them himself, and a paw has no use for spell damage.
+ if not class.engines then info.missing[278970]="+15 dégâts des sorts quand tu n’as pas bougé depuis 5 s · effet non compté" end
+ info.missing[940]="Sorts moins chers pendant 12 s · la référence ne le simule pas"
+ info.missing[11832]="Sorts moins chers pendant 10 s · la référence ne le simule pas"
+ info.missing[18637]="Rend aussi du mana · la référence ne le compte pas"
+ -- The enchants of a weapon that a spell wakes (common/forever/enchants.go). A Rogue casts none, so his table leaves them out.
+ -- Revelation goes with the spells that it touches (PaladinCombat.lua); no spell of a Hunter wakes it in the game.
+ for id,e in pairs({
+  [7941]={name="Grand Arcanist",procs={{spell=1231152,label="Grand Arcanist",hears="spell",chance=.07,icd=.1,kind="buff",stats={sp=140},dur=20,mana=400}}},
+  [7942]={name="Grand Sorcerer",procs={{spell=1231163,label="Grand Sorcerer",hears="spell",chance=.07,icd=.1,kind="buff",stats={sp=70},dur=20,mana=400}}},
+  [8216]={name="Insight",procs={{spell=1248758,label="Insight",hears="spell",chance=.35,icd=45,kind="buff",stats={spi=0},spirit=1,dur=10}}},
+  [8217]=not hunter and {name="Revelation",procs={}} or nil,
+ }) do I.enchants[id]=e;info.enchOut[id]=nil end
+end
 function M.raidMode(b,enable)
  b.buffs=M.copy(enable and M.raid or {})
  b.consumes={};b.stones={};b.poisons={};b.kept=nil;b.autoRaid=enable
@@ -122,34 +201,40 @@ if class.roles and class.engine=="mana" then function D.older(b) return b.autoRa
 function M.rateKey(id,enchant)
  if points() then return end
  if enchant then return id==7940 and "e7940" or nil end
- if DeltaSimEffectInfo.observed[id] then return "summon"..id end
- return DeltaSimEffectInfo.rate[id] and id or nil
+ if info.observed[id] then return "summon"..id end
+ return info.rate[id] and id or nil
 end
+-- What the engine plays (ManaEngine.lua). low: the boots that help against a target that is nearly dead.
+local plays={damage=true,extra=true,mana=true,armor=true,buff=true,taken=true,strike=true,whelp=true,shahram=true,form=true,frail=true}
+local uses={delivery=true,guardian=true,medallion=true,badge=true,mana=true,infused=true,refocus=true}
+D.low={[278501]={crit=6}}
+D.grip={[278264]=2} -- hit of the off hand
 local function known(x)
  if not x then return false end
  if x.bleedStrength or x.manaPotion then return true end
- if x.onUse and (x.onUse.custom=="delivery" or x.onUse.step) then return true end
+ if x.onUse and (uses[x.onUse.custom or 0] or x.onUse.step) then return true end
  if x.onUse and not x.onUse.stats and x.onUse.custom~="eranikus" and x.onUse.custom~="periodic" and x.onUse.custom~="damage" then return false end
  for _,a in ipairs(x.procs or {}) do
-  if a.rateKey or (a.kind~="damage" and a.kind~="extra" and a.kind~="mana" and a.kind~="armor" and a.kind~="buff") then return false end
+  if a.rateKey or not plays[a.kind] then return false end
  end
  return x.procs or x.onUse
 end
 function M.partialItem(id)
  if points() then return itemWarning(id) end
- if id==284050 then return hunter end
- if DeltaSimEffectInfo.observed[id] or DeltaSimEffectInfo.missing[id] then return true end
- return db.items[id] and db.items[id].special and id~=23203 and not known(I.items[id]) and not DeltaSimEffectInfo.out[id]
+ if info.observed[id] or info.missing[id] then return true end
+ if D.read and D.read[id] or D.low[id] or D.grip[id] then return false end
+ return db.items[id] and db.items[id].special and not known(I.items[id]) and not info.out[id]
 end
 function M.partialEnchant(e)
  if points() then return enchantWarning(e) end
- return enchantWarning(e) and not known(I.enchants[e.id]) and not DeltaSimEffectInfo.enchOut[e.id]
+ return enchantWarning(e) and not known(I.enchants[e.id]) and not info.enchOut[e.id]
 end
 function M.build(b,settings)
  local p=aggregate(b,settings,not points())
  if points() then return p end
  -- What only the other roles of a Paladin look at stays out of his fights.
- if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] then p.stats[word]=nil end end end
+ local vigor=p.stats.hp or 0
+ if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] and word~="phys" then p.stats[word]=nil end end end
  settings=settings or {}
  p.level=60;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
@@ -157,14 +242,17 @@ function M.build(b,settings)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
  p.stones=M.copy(b.stones);p.poisons={};p.enchants={};p.rates=M.copy(settings.rates or {})
- p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench);p.run=7
+ p.equipment=M.copy(b.gear);p.ench=M.copy(b.ench)
+ -- A Night Elf runs a fiftieth faster (core/racials.go).
+ local pace=b.race=="NightElf" and 7.14 or 7
+ p.run=pace
  local t,has=p.stats,p.talents
  local function warn(msg) p.warnings[#p.warnings+1]=msg end
  if b.fallback then warn(T("warn.model",S.modelName(class.builds[tonumber(b.fallback) or 1].name))) end
  local function add(stats)
   for k,v in pairs(stats or {}) do t[k]=(t[k] or 0)+v end
  end
- local skill,flat={},{}
+ local skill,flat,hunts={},{},{}
  for _,s in ipairs(M.slots) do
   local i=db.items[b.gear[s]]
   if M.fits(i,s) then
@@ -191,8 +279,8 @@ function M.build(b,settings)
    for k,v in pairs(i.skills or {}) do skill[k]=(skill[k] or 0)+v end
    local e=M.enchant(b,s)
    if e then
-    flat[s]=e.flat
-    if s==8 then p.run=7*(1+(runSpeed[e.id] or 0)) end
+    flat[s]=e.flat;add(M.hunt(e,p.target,hunts))
+    if s==8 then p.run=pace*(1+(runSpeed[e.id] or 0)) end
     if s>=16 then p.enchants[s==16 and "mh" or s==17 and "oh" or "bow"]=e.id end
    end
    local stone=db.consumes[b.stones[s]]
@@ -260,6 +348,8 @@ function M.build(b,settings)
  -- The Human Spirit: 10 % (core/racials.go).
  p.spirit=stat(hunter and 70 or 75,4,"spi",b.race=="Human" and .10 or 0)
  p.mana=(hunter and 1720 or 1512)+20+(p.intellect-20)*15+(t.mana or 0)
+ -- His health, for what an Undead takes from it (ManaEngine.lua).
+ if b.race=="Undead" then p.maxHealth=1381+20+(math.floor((101+(t.sta or 0))*mult+1e-8)-20)*15+vigor end
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and (100+p.strength+p.agility+aim) or (160+2*p.strength))
@@ -268,6 +358,7 @@ function M.build(b,settings)
  p.holy=t.holy or 0
  local hit=(t.hr or 0)/10+(has.surefooted or has.precision or 0)+(b.race=="Dwarf" and 1 or 0)
  -- A percentage of hit serves the blows and the shots (t.hit), or the shots alone (t.rhit).
+ p.grip=D.grip[b.gear[10]]
  p.hit=hit+(t.hit or 0);p.spellHit=hit+(t.sh or 0);p.rangedHit=p.hit+(t.rhit or 0)
  local cr=(t.cr or 0)/14+(has.lethalAttacks or 0)+2*(has.conviction or 0)+(b.race=="Human" and 1 or 0)
  p.agiCrit=p.agility*(hunter and .0189 or .0506)
@@ -276,8 +367,11 @@ function M.build(b,settings)
  p.baseSpellCrit=hunter and 3.6 or 3.5
  p.spellCrit=cr+(t.sc or 0)+p.baseSpellCrit+p.intellect*(hunter and .0165 or .0167)
  p.expertise=(t.er or 0)/10+(t.exp or 0);p.armorPen=t.arp or 0
- p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)
+ -- Each piece quickens by one per cent, the counterweight of a two-handed weapon by three at once.
+ p.hasteMult=(1+(t.haste or 0)/1000)*1.01^(t.speed or 0)*(b.ench[16]==34 and 1.03/1.01^3 or 1)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
+ -- The same pieces shorten the global cooldown of his spells. The counterweight only quickens the weapon.
+ p.castHaste=p.hasteMult/(b.ench[16]==34 and 1.03 or 1)
  p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(p.options.noQuiver and 1 or 1.15)
  return p
 end

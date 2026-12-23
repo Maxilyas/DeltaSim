@@ -3,8 +3,12 @@ import ui,json,re
 from pathlib import Path
 from lupa.lua51 import LuaRuntime
 
+# A class can have two engines (DeltaSim/Stage.lua): "SHAMAN" is the one that casts, "SHAMAN.enhancement" the one of this role.
+PLACE='''local class,way=DeltaSimClasses.active,"%s"
+for role,name in pairs(class and class.engines or {}) do if role==way or way=="" and name=="caster" then DeltaSimStage.play(role) end end'''
 def load(token,after=None):
     """after: more code for a file, {"Paladin.lua": "..."}, run as soon as this file is loaded."""
+    token,_,way=token.partition('.')
     vm=LuaRuntime(unpack_returned_tuples=True)
     vm.execute(ui.read('tests/mock.lua'))
     vm.globals().token=token
@@ -12,6 +16,7 @@ def load(token,after=None):
     for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
         if f.endswith(".lua"):vm.execute(ui.read("DeltaSim/"+f),name=f)
         if after and f in after:vm.execute(after[f],name="after "+f)
+    vm.execute(PLACE%way)
     for f in ["tests/loot_mock.lua","tests/auto_mock.lua"]:
         vm.execute(ui.read(f),name=f)
     return vm

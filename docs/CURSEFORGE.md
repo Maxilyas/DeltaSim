@@ -19,7 +19,7 @@ Tout ce que la fiche demande, prêt à copier. La marche à suivre, clic par cli
 | Issues | `https://github.com/Maxilyas/DeltaSim/issues` |
 | Allow comments | Oui. La fiche y renvoie les joueurs |
 | Experimental | Non, sinon l’addon n’apparaît pas dans l’application |
-| Game version | WoW Forever, 1.60.1 et 1.60.2 |
+| Game version | WoW Forever, 1.60.1, la seule en ligne |
 | Release type | Beta, jusqu’à décision contraire |
 
 Le résumé fait 135 caractères. Un autre projet Forever publié donne 150 comme limite ; CurseForge ne l’écrit nulle part.
@@ -46,6 +46,28 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 ## D’où viennent ces règles
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
+
+## Changelog · 0.31.0
+
+- Before level 60, the same bar as the DPS: green is better, red is worse, amber is uncertain, with its margin. In the tooltip, on the Gear page, for quests, loot rolls and in the list of the workshop. A level 40 Paladin used to read "trade-off" for one item in two; less than one in four is left.
+- A shorter tooltip: the answer, the difference that weighs the most, the bar, then what counts. Shift shows the rest.
+- When a quest is offered to you, the reward window says that there is nothing to choose yet: it gives its advice, and you choose when you turn the quest in.
+- The level card steps aside while you follow one of its lines, and comes back when you close the window. The oil for your weapon opens the right page. Your talent points lead to the build closest to yours, with a "Choose" button.
+- At level 60, simulated fights for the Cat Druid and the Enhancement Shaman, 0.1% away from WoWSims on average. Only one damage role is left without fights, the Smite Priest.
+- Items without an enchant? The Gear page shows the best one for each, its gain, its price, and what they bring all together.
+- As I am right now, in the Preparation room: one click reads the buffs, the elixir, the meal and the stone that you really have on you, and your DPS follows.
+- My real fights compares your fight with a simulation that has what you had on you, no longer with the preparation of the workshop.
+- The whole fight, in Outfits: your gear, talents, preparation and target in one text, to paste on wowsims.com and find your DPS again there.
+- A player's video, watched frame by frame: in Outfits, the list still scrolls after a click, and every list follows the wheel under the mouse. The big number settles within a second, and it is the same on your character sheet. A list keeps its lines under the mouse while it counts again. "Sooner, if you can buy it" tells when a craftsman is worth a dungeon. Twenty more flaws of texts, icons, orders and tick boxes are fixed.
+- Paladin and Hunter: 243 items answered "To check" at level 60, 42 are left. Two-handed weapons, staves, mail, plate, PvP gloves, librams: each one is played against WoWSims.
+- What gives mana back counts at last for these two classes. Second Wind, Mindtap Talisman, Earthen Sigil and Warmth of Forgiveness passed for useless. The last one is worth close to 50 DPS to the best geared Paladin, in a raid.
+- Closer to WoWSims: the mean gap of the Paladin goes from 0.38% to 0.29%, the Rogue's from 0.18% to 0.12%, and their worst cases from 1.2% to 0.5% and from 0.7% to 0.35%.
+- Against several enemies, seven pet families have at last the ability that they keep for that moment, and effects that reach everyone do so.
+- Characters drawn by lot, played here and in WoWSims, found what the chosen cases were hiding: the moment of a mana potion, the race powers of the Hunter and of the Night Elf, an enchant against demons that struck everybody, a dragonbreath chili that breathed too often. All fixed.
+- The price of an item is asked from Auctionator by its link, as on its own tooltip.
+- Mage, Warlock, Priest, Shaman and Druid: Legwraps of Gathering Flame also give the 15 spell damage of somebody who does not move, about 10 DPS. For everyone, three weapon enchants against Beasts and Elementals count.
+- Warrior: Blackblade of Shahram and Blade of Hanna count too. Lapidis Tankard of Tidesippe is a drink: it no longer counts in the middle of a fight.
+- Fixed: the pet of a Hunter profited from the armor that its master ignores, Furious Howl added up with Battle Shout, and the arena sets of the Elemental Shaman forgot their 2% crit.
 
 ## Changelog · 0.30.0
 

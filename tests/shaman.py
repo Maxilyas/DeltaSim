@@ -638,11 +638,10 @@ for page=1,4 do E.navigate(page);screen("points "..page) end
 says("points 1"," EP");E.pickSlot(18);screen("points relic")
 for _,room in ipairs({"pieces","talents","prep","target","sets"}) do E.lab(room,room=="pieces" and 16 or nil);screen("points "..room) end
 S.toggleMode(false);mockDrain(100000);assert(not S.ep and S.unit=="DPS" and S.engine=="caster")
--- The two other roles keep their statistics and their points: not a fight, not a DPS.
-for _,other in ipairs({"enhancement","restoration"}) do
- R.choose(other);mockDrain(100000);assert(R.now.key==other and not S.engine and not S.mana and S.unit~="DPS",other)
- E.navigate(1);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
-end
+-- The one who strikes has an engine of his own (tests/enhancement.py). The one who heals keeps statistics: not a fight, not a DPS.
+R.choose("enhancement");mockDrain(100000);assert(R.now.key=="enhancement" and S.engine=="mana" and not S.mana.caster and S.unit=="DPS")
+R.choose("restoration");mockDrain(100000);assert(R.now.key=="restoration" and not S.engine and not S.mana and S.unit~="DPS")
+E.navigate(1);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
 R.choose(nil);mockDrain(100000);assert(R.now.key==role and S.engine=="caster" and S.unit=="DPS")
 for _,c in ipairs({"","sacs","objectifs","combat","bilan","atelier","talents","preparation","boss","tenue","contexte solo","contexte donjon","verdict 17068","quetes","role","points","dps","debug","aide"}) do
  printed={};SlashCmdList.DELTASIM(c);mockDrain(100000)
@@ -658,7 +657,7 @@ def pages():
     # The sheet comes back at the next login, with the fights.
     again=classes.session("SHAMAN",60,vm.eval("serialize(DeltaSimDB)"))
     again.execute('start();assert(S.engine=="caster" and S.roles.now.key=="elemental" and S.sheet and not S.sheet.fallback)')
-    print("Pages of a level 60 Elemental: five pages, five rooms, every habit, the relics, the searches, a real fight, points on request, the two other roles without a fight, the next login OK")
+    print("Pages of a level 60 Elemental: five pages, five rooms, every habit, the relics, the searches, a real fight, points on request, the two other roles, the next login OK")
 def arrival():
     """From 59 to 60: statistics and the fights to come, then fights with the whole sheet. Talents that the client hides."""
     import classes

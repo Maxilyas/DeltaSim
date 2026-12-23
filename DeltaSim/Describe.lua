@@ -35,8 +35,18 @@ end
 -- Native set highlights reflect the player's equipment. Show the simulated thresholds separately.
 -- What a set gives is only known to an engine. The others say at how many pieces it gives something.
 local class=S.class
-local special=class and class.combat and class.combat.warrior and {[1]={4},[65]={2},[123]={3},[141]={3},[142]={2},[161]={3,4},[163]={3},[189]={5},[261]={2},[474]={5},[496]={3},[523]={6},[1778]={4},[2071]={2},[2102]={4,5},[2130]={3},[2136]={5}}
- or class and class.engine=="mana" and {[1673]={4},[2101]={3,5},[2106]={5}} or class and class.roles and {} or {[65]={2},[141]={3},[142]={2,3},[143]={2},[161]={3,4,5},[184]={5},[185]={5},[261]={2},[478]={5},[497]={5},[498]={3},[524]={4,8},[1676]={4},[2071]={2},[2099]={2,4,5},[2130]={3},[2136]={4,5}}
+-- What fights is asked each time: a class can have two engines, one of them in place (Stage.lua).
+local function own() return class and class.combat or nil end
+local none={}
+local rogue={[65]={2},[141]={3},[142]={2,3},[143]={2},[161]={3,4,5},[184]={5},[185]={5},[261]={2},[478]={5},[497]={5},[498]={3},[524]={4,8},[1676]={4},[2071]={2},[2099]={2,4,5},[2130]={3},[2136]={4,5}}
+local warrior={[1]={4},[65]={2},[123]={3},[141]={3},[142]={2},[161]={3,4},[163]={3},[189]={5},[261]={2},[474]={5},[496]={3},[523]={6},[1778]={4},[2071]={2},[2102]={4,5},[2130]={3},[2136]={5}}
+local striker={[1673]={4},[2101]={3,5},[2106]={5}}
+local function special()
+ local fights=own()
+ if not class then return rogue elseif fights and fights.warrior then return warrior end
+ if class.engine=="mana" and not fights.setTexts then return striker end
+ return (class.roles or fights) and none or rogue
+end
 -- setText: what an engine counts. steps: the numbers of pieces that give something, for the roles without one, with the
 -- statistics given there and a word for the effect beside them.
 local function gives(sid,n)
@@ -54,10 +64,10 @@ end
 local setText,steps
 -- A class that casts names what its sets change in a spell (setTexts). Its table only holds what a caster gains: a role that
 -- it leaves aside reads the steps, as before its engine.
-local casts=class and class.combat and class.combat.caster and class.combat
+local function named() local fights=own();return fights and (fights.caster or fights.setTexts) and fights or nil end
 S.language.follow(function()
  setText,steps={},{}
- for sid,list in pairs(special) do
+ for sid,list in pairs(special()) do
   setText[sid]={}
   for _,n in ipairs(list) do setText[sid][n]=T("bonus."..sid.."."..n) end
  end
@@ -72,7 +82,8 @@ S.language.follow(function()
    local what=gives(sid,n)
    steps[sid][n]=what and T("sets.gives",n,what) or T("sets.bonus",n)
   end
-  for n,key in pairs(casts and casts.setTexts and casts.setTexts[sid] or {}) do tiers[n]=T(key) end
+  local texts=named() and named().setTexts
+  for n,key in pairs(texts and texts[sid] or {}) do tiers[n]=T(key) end
   local model=S.engine=="rogue" and DeltaSimItems.sets[sid]
   if model then
    for n,bonus in pairs(model.bonuses) do
@@ -89,7 +100,7 @@ function W.sets(counts,id)
  local worn=counts[sid] or 0
  local lines={S.engine and T(worn==1 and "bonus.worn" or "bonus.worns",S.names.set(sid),worn) or T(worn>1 and "sets.counts" or "sets.count",S.names.set(sid),worn)}
  for n=1,9 do
-  local label=(S.engine or not (casts and class.fights)) and setText[sid][n] or not S.engine and steps[sid][n]
+  local label=(S.engine or not (named() and class.fights)) and setText[sid][n] or not S.engine and steps[sid][n]
   if label then
    lines[#lines+1]=(worn>=n and "|cff00ff00" or "|cff9cb2ca")..(S.engine and T("bonus.line",T(worn>=n and "bonus.on" or "bonus.off"),n,label) or label).."|r"
   end
@@ -163,26 +174,26 @@ S.language.follow(function() for j,q in ipairs({{"IP",6},{"DP",5},{"DP",4},{"IP"
  W.poisons[j]={kind=q[1],rank=q[2],id=one.id,name=one.name}
 end end)
 -- Raid and camp buffs: their names, what they do when no number says it, and a spell for the icon.
-W.buffs={}
-for j,k in ipairs({"markOfTheWild","greaterBlessingOfKings","greaterBlessingOfMight","battleShout","leaderOfThePack","moonkinAura","strengthOfEarthTotem","graceOfAirTotem",
- "windfuryTotem","powerWordFortitude","furiousHowl","atieshMage","campChair","campLodestone","campFishBowl","campSharpeningWheel","campEnchantedLute","darkInspiration"}) do W.buffs[j]={k} end
-W.buffTips={windfuryTotem="",flametongueTotem="",greaterBlessingOfKings="",campFishBowl=""}
--- Those of a class that casts are other ones (CasterProfiles.lua).
-local spells=class and class.combat and class.combat.caster and class.combat
-if spells then
- W.buffTips.windfuryTotem,W.buffTips.flametongueTotem=nil,nil
- for _,k in ipairs(spells.tips) do W.buffTips[k]="" end
-end
-local listed,extras={},{}
-for _,v in ipairs(W.buffs) do listed[v[1]]=true end
-for k in pairs(db.buffs) do if not listed[k] then extras[#extras+1]=k end end
-table.sort(extras,function(x,y)
- local function weight(k) return (W.buffTips[k] or k:find("2$")) and 1 or next(db.buffs[k]) and 2 or 3 end
- if weight(x)~=weight(y) then return weight(x)<weight(y) end
- return x<y
-end)
-for _,k in ipairs(extras) do W.buffs[#W.buffs+1]={k} end
+W.buffs,W.buffTips={},{}
+local usual={"markOfTheWild","greaterBlessingOfKings","greaterBlessingOfMight","battleShout","leaderOfThePack","moonkinAura","strengthOfEarthTotem","graceOfAirTotem",
+ "windfuryTotem","powerWordFortitude","furiousHowl","atieshMage","campChair","campLodestone","campFishBowl","campSharpeningWheel","campEnchantedLute","darkInspiration"}
 S.language.follow(function()
+ for j in pairs(W.buffs) do W.buffs[j]=nil end
+ for k in pairs(W.buffTips) do W.buffTips[k]=nil end
+ local fights=own()
+ for _,k in ipairs({"greaterBlessingOfKings","campFishBowl"}) do W.buffTips[k]="" end
+ -- Those of a class that casts are other ones (CasterProfiles.lua).
+ if not (fights and fights.caster) then W.buffTips.windfuryTotem,W.buffTips.flametongueTotem="","" end
+ for _,k in ipairs(fights and fights.tips or {}) do W.buffTips[k]="" end
+ local listed,extras={},{}
+ for j,k in ipairs(usual) do W.buffs[j]={k};listed[k]=true end
+ for k in pairs(db.buffs) do if not listed[k] then extras[#extras+1]=k end end
+ local function weight(k) return (W.buffTips[k] or k:find("2$")) and 1 or next(db.buffs[k]) and 2 or 3 end
+ table.sort(extras,function(x,y)
+  if weight(x)~=weight(y) then return weight(x)<weight(y) end
+  return x<y
+ end)
+ for _,k in ipairs(extras) do W.buffs[#W.buffs+1]={k} end
  for _,q in ipairs(W.buffs) do q[2]=S.texts["buff."..q[1]] or q[1]:gsub("(%u)"," %1"):gsub("^%l",string.upper) end
  for k in pairs(W.buffTips) do W.buffTips[k]=T("buff."..k..".tip") end
 end)
@@ -202,7 +213,8 @@ function W.consume(id,i)
   local more=W.item(i)
   return T("use.rage",mana[1],mana[2])..(more~="" and "   "..more or "")
  end
- if S.texts["use."..id] and not (S.mana and id==7676) then return T("use."..id) end
+ -- Thistle Tea is for who has energy: a class with mana says itself whether it drinks some.
+ if S.texts["use."..id] and not (S.mana and id==7676 and not (S.mana.drink and S.mana.drink(id,i))) then return T("use."..id) end
  if i.zone then return T("use.zone") end
  local text=W.item(i)
  if i.mobs and text=="" then return T("use.target") end
@@ -226,7 +238,7 @@ function W.bonus(e)
   local l=said(s)
   for j,text in ipairs(l) do l[j]=(text:find("^%-") and "" or "+")..text end
   if e.flat then table.insert(l,1,"+"..e.flat.." "..S.text("role.weapon")) end
-  return l[1] and table.concat(l,"   ") or S.mana and S.mana.tell and S.mana.tell(e.id,true) or S.text("limit.effect")
+  return l[1] and table.concat(l,"   ") or S.mana and S.mana.tell and S.mana.tell(e.id,true) or S.texts["enchant."..e.id] or S.text("limit.effect")
  end
  local l={}
  if e.flat then l[#l+1]=T("enchant.flat",e.flat) end
@@ -234,6 +246,11 @@ function W.bonus(e)
   local n=s[k]
   if n and n~=0 then l[#l+1]=count((n>0 and "+" or "")..value(n),T("enchant."..k)) end
  end
+ for _,k in ipairs({"speed","spi","mp5","mana","fire","nature","pierce"}) do
+  local n=s[k]
+  if n and n~=0 then l[#l+1]=count((n>0 and "+" or "")..value(n),T("short."..k)) end
+ end
  if #l>0 then return table.concat(l,"   ") end
- return S.texts["enchant."..e.id] or S.note(DeltaSimEffectInfo.enchTips[e.id]) or T(e.proc and "enchant.proc" or "enchant.see")
+ -- Armor, resistances, a trade: nothing that the fights of this class count.
+ return S.texts["enchant."..e.id] or S.note(DeltaSimEffectInfo.enchTips[e.id]) or T(e.proc and "enchant.proc" or "enchant.idle")
 end

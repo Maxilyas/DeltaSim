@@ -140,7 +140,8 @@ def letters(size):
 def game_width(text):
     """Width of a line in a tooltip of the game, for a client that is asked to measure it."""
     from PIL import Image,ImageDraw
-    return run_width(ImageDraw.Draw(Image.new('RGB',(1,1))),spans(text or '','#FFFFFF'),letters(127.2),10)/10
+    p=ImageDraw.Draw(Image.new('RGB',(1,1)))
+    return max(run_width(p,spans(line,'#FFFFFF'),letters(127.2),10) for line in (text or '').split('\n'))/10
 def tooltip(name,color,native,lines,scale=2):
     """A stand-in for a tooltip of the game: twelve units a letter, the lines of the item, then ours."""
     from PIL import Image,ImageDraw

@@ -50,7 +50,7 @@ is({status="gain",delta=9,margin=12,samples=60,unit="DPS",direction="gain"},"sam
 is({status="partial",partial=true,delta=90,margin=1,direction="gain"},"same","À vérifier")
 is({status="equal",delta=0,direction="equal"},"same","Pareil")
 is({status="unusable"},"none","Pas de réponse");is({status="missing"},"none","Pas de réponse")
-is({facts={},direction="gain"},"up","C’est mieux");is({facts={},open="mixed"},"same","Compromis")
+is({facts={},direction="gain"},"up","C’est mieux");is({facts={},open="mixed"},"same","Incertain")
 is({facts={},open="armor"},"same","À vérifier");is({facts={},direction="gain",cause="level_item"},"none","Plus tard")
 -- The gauge always holds the result and its margin.
 for _,v in ipairs({{base=1000,delta=3,margin=2},{base=1000,delta=-80,margin=30},{base=0,delta=0},{delta=4}}) do

@@ -124,6 +124,11 @@ local function readMeter(manual)
    local ctx=not manual and pending
    r.label=ctx and (ctx.boss or ctx.name) or T("review.session")
    r.snapshot=ctx and ctx.snapshot or nil
+   -- The same fight is played with what he had on him, not with the preparation of the workshop.
+   if r.snapshot and ctx.seen then
+    S.present.wear(r.snapshot.sheet,ctx.seen);S.present.used(r.snapshot.sheet,ctx.casts)
+    r.carried={ctx.seen.help,ctx.seen.drunk}
+   end
    r.casts,r.swings,r.petCasts=ctx and ctx.casts or nil,ctx and ctx.swings or nil,ctx and ctx.petCasts or nil
    r.outcome=ctx and ctx.outcome or nil
    r.boss=ctx and ctx.boss and true or nil
@@ -200,6 +205,12 @@ for _,e in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","ENCOUNTER_STA
 local boss
 local book=function() return S.logbook end -- it comes after this file
 local OPENING=3
+-- What he carries as the fight begins. The client can hide it while he fights: it is read again at the end then.
+local function carried(q)
+ if not q.snapshot or q.seen then return end
+ local seen=S.present.read()
+ if seen and not seen.hidden then q.seen=seen end
+end
 -- What the player looks at, by its name in the list: a creature, never another player.
 local function facing()
  if query(UnitExists,"target") and not query(UnitIsPlayer,"target") and query(UnitCanAttack,"player","target")~=false then
@@ -215,6 +226,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,name=facing()}
   for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1 end end
   before={}
+  carried(pending)
   book().open(pending)
  elseif event=="PLAYER_SWING" then
   local hand=safe(b)
@@ -239,6 +251,7 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   end
  elseif event=="PLAYER_REGEN_ENABLED" and pending then
   pending.elapsed=GetTime()-pending.started
+  carried(pending)
   before={}
   local id=serial
   local function finish(retry)
@@ -378,6 +391,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,v[3]) end
   F.text(ui,X+w-100,y,80,22,v[2] and whole(v[2]) or "?",F.ink,15,"RIGHT")
  end
+ if r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
  local rows=techniques(r)
  local y=Y+130
  F.text(ui,X+20,y,w-220,20,T("real.by"),F.gold,14)
@@ -400,7 +414,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or T(r.pet and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.

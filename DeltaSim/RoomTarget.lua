@@ -257,7 +257,7 @@ local function petRows()
  local list={}
  for key,pet in pairs(S.class.families) do
   local skills={}
-  for _,k in ipairs(pet.skills) do skills[#skills+1]=S.class.petSkills[k].name end
+  for _,k in ipairs(pet.skills) do local a=S.class.petSkills[k];skills[#skills+1]=S.names.spell(a.id) or S.texts["source."..a.name] or a.name end
   list[#list+1]={key="pet"..key,pet=key,name=T("pet."..key),text=S.percent(string.format("%+d",pet.bonus)).."   ·   "..table.concat(skills,", ")}
  end
  list[#list+1]={key="petPetNone",pet="PetNone",name=T("play.noPet"),text=T("play.noPetText")}

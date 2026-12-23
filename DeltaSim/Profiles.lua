@@ -29,7 +29,7 @@ M.buffGroups = {
  {"greaterBlessingOfKings","campFishBowl"},{"markOfTheWild","campEnchantedLute"},
  {"strengthOfEarthTotem","strengthOfEarthTotem2","campSharpeningWheel"},
  {"greaterBlessingOfMight","greaterBlessingOfMight2","campLodestone"},
- {"battleShout","battleShout2"},{"graceOfAirTotem","graceOfAirTotem2"},
+ {"battleShout","battleShout2","furiousHowl"},{"graceOfAirTotem","graceOfAirTotem2"},
  {"powerWordFortitude","campFirstAidKit"},{"arcaneIntellect","campIncenseCandle"}
 }
 function M.copy(t)
@@ -112,6 +112,7 @@ local function placed(effect,rule,here)
   if rule.amount then use.stats=times(use.stats,rule.amount) end
   if rule.dur then use.dur=use.dur*rule.dur end
  end
+ if use and use.mana and rule.amount then use.mana=use.mana*rule.amount end
  for _,a in ipairs(z.procs or {}) do if rule.amount and a.stats then a.stats=times(a.stats,rule.amount) end end
  -- WoWSims casts the second spell on the same proc. A roll of its own at the same rate has the same mean.
  if rule.extra then z.procs[#z.procs+1]=rule.extra end
@@ -187,6 +188,18 @@ end
 function M.enchant(b,s)
  local id=b.ench[s]
  if id then for _,e in ipairs(M.enchants(id)) do if M.enchantFits(e,db.items[b.gear[s]]) then return e end end end
+end
+-- Enchants that say nothing but against one kind of creature: so many points more on each blow and on each spell
+-- (enchants_auto_gen.go, A_MOD_DAMAGE_DONE_CREATURE). A second one of the same name adds nothing.
+for id,q in pairs({[249]={1,2,"+2 dégâts par coup et par sort contre les Bêtes"},[853]={1,6,"+6 dégâts par coup et par sort contre les Bêtes"},[854]={4,6,"+6 dégâts par coup et par sort contre les Élémentaires"}}) do
+ for _,e in ipairs(M.enchants(id)) do e.mobs={[q[1]]={phys=q[2],sp=q[2]}} end
+ if DeltaSimEffectInfo and DeltaSimEffectInfo.enchTips then DeltaSimEffectInfo.enchTips[id]=q[3] end
+end
+-- What an enchant adds against this target. seen: those of the other hand.
+function M.hunt(e,target,seen)
+ if not e.mobs or seen[e.id] then return end
+ seen[e.id]=true
+ return e.mobs[target.mob or 0]
 end
 -- The types of the game, with one hand when both exist. Staves and polearms take stones and oils too: no Rogue holds one.
 local subclasses={Axe=0,Mace=4,Polearm=6,Sword=7,Staff=10,Fist=13,Dagger=15}
@@ -394,7 +407,7 @@ function M.build(b,settings)
  local function add(st,scale)
   for k,v in pairs(st or {}) do s[k]=(s[k] or 0)+(scale and math.floor(v*scale/10000+0.5) or v) end
  end
- local skill,flat={},{}
+ local skill,flat,hunts={},{},{}
  for _,slot in ipairs(M.slots) do
   local id=b.gear[slot];local i=db.items[id]
   if i and M.fits(i,slot) then
@@ -410,7 +423,7 @@ function M.build(b,settings)
    if M.partialItem(id) then effect(M.rateKey(id),i.name,id) end
    local e=M.enchant(b,slot)
    if e then
-    add(e.stats);flat[slot]=e.flat
+    add(e.stats);add(M.hunt(e,p.target,hunts));flat[slot]=e.flat
     if slot==16 or slot==17 then p.enchants[slot==16 and "mh" or "oh"]=e.id end
     if M.partialEnchant(e) then effect(M.rateKey(e.id,true),e.name) end
    elseif b.ench[slot] then warn(T("warn.enchant",b.ench[slot],M.slotNames[slot])) end

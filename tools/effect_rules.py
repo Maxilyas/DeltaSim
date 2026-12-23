@@ -192,8 +192,6 @@ def build(items,spells,field,lua):
                 if 'E_SCHOOL_DAMAGE,' in line:
                     half=base*field(line,'Variance')/2
                     rule.update(min=round(base-half,3),max=round(base+half,3));tip.append(f'{base:g} dégâts')
-                    # Up to three strikes, that come back to an enemy already struck: one alone takes a single one (EV-0314).
-                    if field(line,'ChainTargets')>1:rule['strikes']=int(field(line,'ChainTargets'))
                 if 'A_PERIODIC_DAMAGE,' in line:
                     period,lasts=field(line,'PeriodMs')/1000,field(data,'DurationMs')/1000
                     rule['dot']=dict(tick=base,period=period,dur=lasts);tip.append(f'{base:g} dégâts toutes les {period:g} s pendant {lasts:g} s')

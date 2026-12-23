@@ -163,13 +163,22 @@ function I.where(id) return D.items[id] or I.traded(id) and sold or unknown end
 -- What a piece costs at the auction house, in gold, as Auctionator last saw it. Nil without it, without a price, or when
 -- that was more than a week ago.
 -- sold: nobody has to ask whether it is for sale.
+local function linked(id) local _,link=C_Item.GetItemInfo(id);return link end
+-- By the link of the piece, as its own tooltips are: the number alone can hold another price. By the number when the link is not
+-- there yet, or for a version that does not know links.
+local function quoted(a,what,id)
+ local link=a[what.."ByItemLink"] and C_Item and C_Item.GetItemInfo and read(linked,id)
+ local value=type(link)=="string" and read(a[what.."ByItemLink"],"DeltaSim",link)
+ if type(value)~="number" then value=a[what.."ByItemID"] and read(a[what.."ByItemID"],"DeltaSim",id) end
+ return type(value)=="number" and value or nil
+end
 function I.price(id,sold)
  local a=Auctionator and Auctionator.API and Auctionator.API.v1
- if not a or not a.GetAuctionPriceByItemID or not (sold or I.traded(id)) then return end
- local age=a.GetAuctionAgeByItemID and read(a.GetAuctionAgeByItemID,"DeltaSim",id)
- if type(age)=="number" and age>7 then return end
- local price=read(a.GetAuctionPriceByItemID,"DeltaSim",id)
- return type(price)=="number" and price>0 and price/10000 or nil
+ if not a or not (sold or I.traded(id)) then return end
+ local age=quoted(a,"GetAuctionAge",id)
+ if age and age>7 then return end
+ local price=quoted(a,"GetAuctionPrice",id)
+ return price and price>0 and price/10000 or nil
 end
 function I.gold(price) return T("slot.gold",S.comma(string.format(price<10 and "%.1f" or "%.0f",math.max(.1,price)))) end
 -- Who has it. The database writes the trades and one more word in French, two more in English for what any monster of a
@@ -220,6 +229,11 @@ function I.cost(e)
   lines[#lines+1]=T("cost.line",n,read(C_Item and C_Item.GetItemNameByID,id) or ("#"..id),n*price/10000)
  end
  return total/10000,table.concat(lines,"\n")
+end
+-- "8,4 po", for a line that has no room for the materials. Nil when it is unknown.
+function I.priced(e)
+ local cost=I.cost(e)
+ return cost and T("slot.gold",S.comma(string.format(cost<10 and "%.1f" or "%.0f",cost))) or nil
 end
 I.presets={{"raid",180,63,5},{"dungeon",45,62,0},{"trash",15,60,0},{"burst",30,63,0}}
 -- Write a scenario into a table of settings. The Combat page does it on a copy.

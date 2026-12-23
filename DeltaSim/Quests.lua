@@ -102,6 +102,16 @@ function Q.decide(entries)
    for _,j in ipairs(gains) do if i~=j and not dominates(entries[i],entries[j]) then all=false end end
    if all then out.pick=i;out.status="best";return out end
   end
+  -- No piece beats the others on every number: their balances do (W.tilt, Path.lua), when one brings more at the least than any other
+  -- at the most. They are all counted in the same points, whatever the place.
+  local best
+  for _,i in ipairs(gains) do
+   local t=entries[i].tilt
+   if not t then best=nil;break end
+   if not best or t.gap>entries[best].tilt.gap then best=i end
+  end
+  for _,i in ipairs(best and gains or {}) do if i~=best and best and entries[i].tilt.high>=entries[best].tilt.low then best=nil end end
+  if best then out.pick=best;out.status="best";return out end
   out.count=#gains;out.status="several"
   -- Two pieces for one place, one stronger, the other tougher: that is the choice to make.
   local a,b=entries[gains[1]],entries[gains[2]]
@@ -167,7 +177,7 @@ local function refresh(e)
  local v=V.of(item,r)
  local row=v.rows[v.best or 1]
  e.verdict,e.row=v,row
- e.slot,e.direction,e.open,e.partial=row.slot,row.direction,row.open,false
+ e.slot,e.direction,e.open,e.partial,e.tilt=row.slot,row.direction,row.open,false,row.tilt
  e.delta,e.margin,e.list,e.plain,e.later=row.delta,row.margin,row.facts,row.plain,row.cause=="level_item" or nil
  e.required=v.required
  e.ahead,e.keep,e.untrained=v.ahead,v.ahead and v.ahead.keep or nil,row.cause=="untrained" or nil
@@ -260,7 +270,7 @@ local function tick(self,dt)
 end
 local function wake() elapsed=.12;frame:SetScript("OnUpdate",tick) end
 function Q.close()
- Q.active,Q.closed,Q.loading,Q.single=nil,nil,nil,nil
+ Q.active,Q.closed,Q.loading,Q.single,Q.offered=nil,nil,nil,nil,nil
  for _,e in ipairs(Q.entries) do if e.item and S.comparing==e.item then S.stop() end end
  Q.entries={}
  S.auto.improve("quest",nil)
@@ -275,7 +285,8 @@ local function start(offer)
   local id=read(GetQuestID)
   if id and read(C_QuestLog.ShouldShowQuestRewards,id)==false then return end
  end
- Q.active=true;waited=0
+ -- offered: he has not accepted the quest yet. The rewards say whether it is worth doing, and the choice comes at its end.
+ Q.active,Q.offered=true,offer or nil;waited=0
  collect()
  if #Q.entries>1 or Q.gear or Q.loading then wake() end
  -- From level 50 on, the rewards also fight as if the character were level 60.

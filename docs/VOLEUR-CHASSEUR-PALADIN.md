@@ -27,6 +27,12 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Les dégâts plats du personnage** prennent ses multiplicateurs, ceux que la cible subit en plus non. Aucun effet de pièce ne les reçoit.
 - **Une bombe qui étourdit** ne fait rien à un boss, dégâts compris. La fenêtre le dit.
 - **Un objet lancé à 8 mètres au moins**, comme Linken’s Boomerang, ne sert à rien au corps à corps.
+- **Rumination frappe encore**, une fois sur deux, quand un coup blanc de sa main manque. Cette frappe-là ne réveille pas le Totem Furie-des-vents (`sim/common/forever/items_weapons.go`).
+- **Blade of Hanna compte chaque coup de la main droite**, évité ou non, et celui qu’une technique remplace, Frappe héroïque ou Attaque du raptor. Au trentième, 490 dégâts, puis 20 points de chaque caractéristique.
+- **Blackblade of Shahram** : son esprit lance un de ses six sorts, deux à trois secondes après le coup. Deux d’entre eux ne servent à rien ici (`sim/common/forever/items_blackblade_of_shahram.go`).
+- **Un effet qui frappe plusieurs ennemis** en touche autant que son sort le dit : une chaîne perd de sa force à chaque saut, une explosion partage ou non ses dégâts (`E.reach`, dans `Engine.lua`, que `tests/data_check.py` compare aux lignes de la référence).
+- **Deux objets à activer s’attendent s’ils partagent un temps de recharge**, et seulement alors. Eluvi’tor ou Shard of the Fallen Star partent avec le premier bijou.
+- **Une créature qu’appelle une pièce** frappe comme chez le Voleur (`Extras.lua`). Le cri du poulet de combat accélère les coups et le familier, jamais les tirs.
 
 **Voleur.**
 
@@ -36,7 +42,11 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Qui entend quoi.** Garrot et Rupture qui se posent réveillent aussi Blazefury Medallion, Darkmoon Card: Maelstrom et Badge of the Swarmguard. Le reste attend des dégâts.
 - **Les premiers coups** partent dans les 10 ms du temps de réaction. Une épée de 2,5 secondes frappe 72 fois en trois minutes, pas 73.
 - **Une technique qui revient dans moins de 0,4 seconde est gardée** pour cet instant : rien de moins urgent ne passe devant.
-- **Un bijou** attend la fin de la recharge globale. Seul un explosif part pendant.
+- **Ce qui n’a pas de recharge globale**, un bijou, Préméditation, Sang froid ou le pouvoir d’un peuple, attend quand même la fin de celle en cours. Seul un explosif part pendant (`sim/core/apl_actions_casting.go`, `majorCooldownWaits`).
+- **Deux techniques à la suite** : la première part quoi que coûte la seconde, qui est perdue sans énergie. Un Orc perd ainsi son Déluge de lames derrière Fureur sanguinaire. Si la seconde est encore en recharge pour moins de 0,4 seconde, elle est attendue, et rien ne passe entre les deux.
+- **Un saignement qui finit avec Marque de mort** lui donne encore son dernier battement. Les autres dégâts de cet instant n’y entrent pas (`sim/core/aura.go`, `advance`).
+- **Rien ne part au dernier instant** du combat.
+- **Lumière d’Élune** attend Poussée d’adrénaline. Sans ce talent, la référence oublie la condition et la lance dès qu’elle est prête : l’Elfe de la nuit y perdait 1,4 % (`tools/rotation.py`).
 - **Disparition** se lance quand la recharge globale est prête, après le Garrot que permet Frappe fantomatique. Plus tôt, elle est perdue.
 
 **Chasseur.**
@@ -48,15 +58,27 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Il marche au début du combat** : la première morsure met 0,63 seconde à voler, une morsure de la deuxième seconde 0,51, les suivantes 0,3.
 - **Le tir suivant est chronométré avant que le tir en cours touche.** Une hâte qu’il déclenche ne sert qu’aux tirs d’après. Un projectile encore en vol à la fin du combat ne compte pas.
 - **Tir rapide** accélère aussi la mêlée, de 40 %.
+- **Le piment du dragon** souffle une fois toutes les dix secondes au plus, sur chaque ennemi. Jusqu’à la 0.30, le Chasseur et le Paladin soufflaient à chaque chance, sur un seul.
 - **Chaque attaque supplémentaire** peut réveiller Quick Strikes chez celui qui se bat au corps à corps, la frappe du Totem Furie-des-vents comprise (`sim/hunter/aspects.go`, EV-0136). Sans elle, il lui manquait 0,6 % de dégâts.
 - **L’effet d’un arc, d’une arbalète ou d’un fusil** se tire à chaque tir, et quand la Morsure de serpent part, pas quand elle ronge.
 - **Un battement de Morsure de serpent ou de piège** réveille Bolt’s Charged Eyeball, comme pour le Voleur.
-- **L’Intelligence et l’Esprit d’un bijou à activer** changent sa mana le temps de l’effet : Golden Banana.
-- **Un tir ne réveille pas une pièce qui attend la mêlée**, comme Darkmoon Card: Maelstrom ou Blazefury Medallion. La référence le dit pour chaque pièce, avec le masque de son déclencheur : Heart of Wyrmthalak, Cursed Murloc Eye et Right Tusk of Umbrinoth entendent aussi l’arc (`bowWhite`, `bowSpecial`). **Ce qui brûle autour du porteur**, Everlook Pathcarver, Thunderbrew’s Boot Flask et Cloak of Fire, n’atteint personne de loin (`near`).
+- **Un tir ne réveille pas une pièce qui attend la mêlée**, comme Darkmoon Card: Maelstrom ou Blazefury Medallion. La référence le dit pour chaque pièce, avec le masque de son déclencheur : Heart of Wyrmthalak, Cursed Murloc Eye et Right Tusk of Umbrinoth entendent aussi l’arc (`bowWhite`, `bowSpecial`). **Ce qui brûle autour du porteur**, Everlook Pathcarver, Thunderbrew’s Boot Flask et Cloak of Fire, n’atteint personne de loin (`near`). Le canon de Cannonball Runner reste où il a été posé : hors de portée aussi pour qui va et vient (`planted`).
 - **Un piège** s’arme 0,8 à 1,6 seconde après avoir été posé. Ses battements peuvent être critiques.
+- **Le pouvoir de sa race** part avec les bijoux : Fureur sanguinaire, Berserker et Lumière d’Élune. Les dégâts de plus d’un Troll ou d’un Nain contre une bête, et d’un Skyborne contre un élémentaire, comptent aussi.
+- **Une machine ne se piste pas** : aucun talent de pistage ne sert contre elle.
+- **La potion de mana** attend que tout ce qu’elle peut rendre tienne dans la barre, avec cinq secondes de régénération. Elle part avec un regard sur la rotation, avant le sort choisi, sauf au milieu de la séquence des faucons. **Courroux bestial** sans mana attend aussi, au lieu de sauter deux minutes. Le Paladin boit la sienne selon la même règle.
+- **Une pièce qui rend du mana**, Second Wind, Earthen Sigil, Mindtap Talisman ou Warmth of Forgiveness, sert dès que tout ce qu’elle rend tient dans la barre, avec un regard sur la rotation. Jusqu’à la 0.30, DeltaSim les disait sans effet : un Paladin en raid y perdait jusqu’à 49 DPS.
+- **L’Intelligence et l’Esprit qui changent pendant le combat** prennent ses multiplicateurs, talents et race compris, et entraînent ce qui vient d’eux : la barre, la puissance et le critique des sorts, Careful Aim. Golden Banana, Mindtap Talisman.
+- **Le mana revient par dixièmes de seconde**, et jusqu’à l’instant où un sort se paie (`sim/core/mana.go`, `creditManaRegen`). Deux points perdus à chaque lancer retardaient un sceau de deux secondes au bord de la panne sèche, et tout le combat changeait. De même pour le Paladin.
+- **La hâte raccourcit la recharge globale d’un sort** : morsure de serpent, piège, marque, et tous les sorts du Paladin. Un tir, un coup ou une Frappe sacrée la gardent à une seconde et demie (`sim/core/cast.go`, `IgnoreHaste`).
 - **Le style hybride** marche vraiment : tir à 13,19 mètres, coup à 4,99, et le Tir automatique repart une vitesse d’arme après le coup.
 - **En mêlée contre cinq cibles ou plus**, Salve passe avant l’approche.
+- **L’armure que le Chasseur ignore, son familier la rencontre en entier** (`sim/core/spell_resistances.go`).
+- **L’Intelligence d’une amélioration** nourrit aussi Careful Aim, le temps qu’elle dure.
+- **Renataki’s Charm of Beasts** attend qu’un des quatre tirs qu’il remet à neuf soit en recharge.
 - **Le familier** part de la place du Chasseur, et chaque famille a son départ : le Sanglier charge, le Chien du Magma n’a pas de course.
+- **Contre plusieurs ennemis, sept familles ont une technique de plus**, qu’elles gardent pour ce moment-là (`MaxTargets`, `sim/hunter/pets.go`) : Déchirure sauvage du Raptor, Balayage de l’Ours sur trois ennemis, Pincement, Démembrement, Déchirure de tendon, « À moi ! » et Piétinement du Gorille sur quatre. Ce dernier n’en touche qu’un dans la référence : son code lit la zone dans la mauvaise colonne, alors que les fichiers du jeu et son propre commentaire en disent quatre. Le Souffle de lave en touche deux.
+- **Un tireur se tient à 12 mètres.** Une flèche, une balle et l’effet d’un arc volent jusqu’à la cible avant de la toucher.
 - **Un faucon** arrive une seconde après le lancer, frappe aussitôt et reste 18 secondes. Deux au plus : le troisième prend la place de celui qui partirait le premier (EV-0127). Il lit quatre cinquièmes de la puissance d’attaque à distance de la fiche, plus 14 points par dégât par seconde de la **main droite** (EV-0073). La Marque du chasseur n’y est pas : c’est la cible qui la porte, pour les tirs seulement.
 - **Son rythme** suit ce qui n’accélère que les tirs : le carquois, Quick Shots et Tir rapide. Ni le score de hâte ni la vitesse d’attaque ne l’atteignent (EV-0302).
 - **Son plongeon** ne rate jamais. Un rang d’Unleashed Fury y ajoute 3 points, un rang de Ferocity 2, sans rien changer à ses chances de critique. Mortal Shots ne le touche pas : ses critiques font le double.
@@ -71,10 +93,17 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Un saignement de pièce** prend les multiplicateurs du Paladin, Vengeance comprise. Un effet physique qui touche toujours prend aussi le talent des armes à deux mains (`own.scale`).
 - **La frappe du Totem Furie-des-vents** réveille les effets que porte l’arme, comme un coup de cette main.
 - **Ses bijoux** attendent qu’il ait marché jusqu’à la cible, 3,6 secondes environ.
+- **En chemin**, il regarde sa liste toutes les 150 à 350 ms : le premier regard à portée lance le Jugement, et le sceau suit une réaction plus tard, tout de suite avec l’Horion sacré.
+- **Un sort mis en file** part à la fin de son temps de recharge, sans que la liste soit relue : Consécration passe alors avant un sceau devenu possible entre-temps (`sim/core/spell_queueing.go`).
+- **Ses librams et ses gants de joueur contre joueur** changent un sceau, un jugement ou l’Horion sacré : `D.read`, dans `PaladinCombat.lua`, les nomme un par un.
+- **Précision divine** ne rend plus sûrs que les sorts qu’elle nomme : Frappe sacrée, Consécration, Horion sacré et Exorcisme. Ni un sceau, ni un jugement, ni le Marteau de courroux n’en profitent.
+- **Le tueur de démons**, l’enchantement (912), ne frappe que les démons.
+- **Révélation**, l’enchantement, rend sûr le critique du sort suivant ; **Perspicacité** double son Esprit dix secondes. Aucun sort de Chasseur ne réveille la première en jeu, la seconde lui sert.
+- **Le premier sceau** dure trente secondes à partir de son vrai lancer, avant le combat.
 - **Consécration**, relancée dès qu’elle est prête, garde le dernier battement de la précédente.
 - **Les sceaux et les Échos se lisent avec un temps de réaction**, 150 à 350 ms, comme le ferait un joueur.
 
-**À court de mana, une rotation bascule** pour quelques points. Le Paladin à Horion sacré fait 588 DPS avec 10 points de mana en moins au départ, 559 avec 10 en plus (1 000 combats). Avant de conclure sur un écart, décaler `p.mana` de quelques points.
+**À court de mana, une rotation bascule** pour quelques points. Le Paladin Vindicte le mieux équipé, en raid, fait 702 DPS, 715 avec 10 points de mana en moins au départ, 726 avec 40 en plus (700 combats). Au Chasseur Précision, c’est une incantation de plus ou de moins de Sniper Shot. Avant de conclure sur un écart, décaler `p.mana` de quelques points.
 
 ## Le Voleur avant le niveau 60
 
@@ -205,26 +234,26 @@ Qui tire, Maîtrise des bêtes et Précision ensemble, en points de puissance d�
 
 1 000 combats par cas, les séries enregistrées dans `tests/`.
 
-- **Paladin à Horion sacré, sans aide de raid** : −1,2 %. Il finit à court de mana, et quelques points y font basculer sa rotation (voir plus haut).
-- **Chasseur hybride, sans aide de raid** : +0,8 %, à court de mana lui aussi.
-- **Chasseur Précision contre plusieurs cibles** : jusqu’à −0,6 %. Chaque sort est lancé le même nombre de fois à un cinquième près.
-- **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 55 % des combats, et dans 11 des 24 lus dans la référence. C’est trop peu pour conclure.
-- **Familiers** : 0,19 % sur le total des dix-neuf familles, 0,44 % au pire. Les attaques de zone des familles n’ont pas été regardées à part.
-- **Une pièce changée** : le sens est toujours le bon, l’ampleur à 2,7 DPS près. Paladin à Horion sans torse, −12,2 contre −9,5 ; Chasseur en mêlée sans bijou, −14,6 contre −16,9.
-- **Voleur à Marque de mort et Débiter, sans raid** : −0,7 et −0,4 %. Ses marques sont aussi nombreuses, mais chacune rend 0,8 % de moins : un peu moins de dégâts tombent dans ses six secondes.
+- **Chasseur hybride** : +0,8 % sans aide de raid, à court de mana, et +0,6 % contre quatre ennemis, où il pose un piège de plus tous les quatre combats.
+- **Paladin à Horion sacré** : jusqu’à +0,5 % en raid. **Courroux descellé** contre quatre ennemis : +0,6 %.
+- **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 51 % des combats, et dans 58 % des 140 lus dans la référence.
+- **Familiers** : 0,19 % sur le total des dix-neuf familles, 0,44 % au pire. Contre trois ennemis, 0,16 % et 0,39 %, sans le Gorille, qui frappe exprès plus d’ennemis que dans la référence.
+- **Une pièce changée** : le sens est toujours le bon, l’ampleur à 2,3 DPS près. Chasseur en mêlée sans bijou, −14,6 contre −16,9 ; sans torse, −27,7 contre −29,6.
+- **Voleur** : 0,35 % au pire, les deux Combat en raid avec la meilleure tenue.
+- **Quarante personnages tirés au hasard**, pièces, enchantements, groupe, boissons et adversaire : 0,33 % en moyenne pour le Chasseur comme pour le Paladin. Deux Chasseurs dépassent 1 % : un hybride contre quatre ennemis, pour les pièges, et un Maîtrise des bêtes à court de mana, avec Golden Banana (`python tests/any_check.py HUNTER 40`).
 - **Un petit gain** : Deathbringer en main gauche avec Croisé donne +1,1 ± 0,6 DPS sur 8 000 combats, et −0,3 ± 2,4 dans la référence sur 2 000. Elle ne tranche pas. `python tests/loot_reference.py --offhand` refait la mesure.
 
 ## Les effets qui ne sont pas comptés
 
-DeltaSim répond alors « À vérifier », ou « Au moins » quand l’effet ne peut qu’ajouter. Au niveau 60, cela concerne 26 pièces du Voleur, 144 du Chasseur et 201 du Paladin, et quelques enchantements, dont Grand Crusader.
+DeltaSim répond alors « À vérifier », ou « Au moins » quand l’effet ne peut qu’ajouter. Au niveau 60, cela concerne 26 pièces du Voleur, 37 du Chasseur et 36 du Paladin, et quelques enchantements, dont Grand Crusader. WoWSims ne dit pas non plus ce qu’elles valent.
 
-Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 392 effets, un par ligne, avec leur état :
+| État | Voleur | Chasseur | Paladin | Ce qui manque |
+| --- | ---: | ---: | ---: | --- |
+| Fréquence à renseigner | 10, et Grand Crusader | 15 | 14 | La référence ne dit pas combien de fois l’effet se déclenche |
+| Dégâts à mesurer | 9 | 9 | 8 | Ceux de la créature qu’elle invoque |
+| Non simulé | 7 | 13 | 14 | La règle elle-même |
 
-| État | Pièces | Ce qui manque |
-| --- | ---: | --- |
-| Fréquence à renseigner | 10, et Grand Crusader | La référence ne dit pas combien de fois l’effet se déclenche |
-| Dégâts à mesurer | 9, qui invoquent une créature | Ses dégâts |
-| Non simulé | 7 | La règle elle-même |
+Pour le Voleur, [EFFETS.csv](../EFFETS.csv) passe en revue 392 effets, un par ligne, avec leur état.
 
 **Donner sa mesure.** Dans l’Atelier, salle **Pièces**, l’emplacement demande la fréquence ou les dégâts d’une invocation entière. Sans réponse, l’effet vaut zéro. Avec une réponse, la pièce reste « À vérifier », et l’hypothèse est écrite. Les dégâts d’une créature sont répartis sur sa durée, sans marche ni mort. Celle de Grand Crusader vaut pour les deux armes, chacune avec ses tirages. Aucun taux n’est déduit de Croisé.
 
@@ -268,14 +297,26 @@ Les ensembles qui changent un combat comptent tous, dont Defias Leather (4 pièc
 
 ## Les pièces du Chasseur et du Paladin
 
-Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 355 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même.
+Chaque pièce qui a un effet que le moteur joue, une à la fois, en raid pendant 180 secondes, à la place de ce que porte le profil : 461 changements. Un arc va au Chasseur qui tire, une arme à une main à celui qui se bat au corps à corps, une arme à deux mains à l’hybride. Le Paladin a son arme à deux mains. `tests/class_wear_refs.json` garde les nombres, `python tests/class_check.py --all` les rejoue, `tools/class_wear.py` les refait. L’effet d’une pièce est ce qu’elle fait elle-même.
 
 | | Pièces | Combat entier, écart moyen | Au pire | Leur effet, écart moyen |
 | --- | ---: | ---: | ---: | ---: |
-| Paladin Vindicte | 152 | 0,31 % | 1,11 % | 0,19 DPS |
-| Chasseur en mêlée | 114 | 0,48 % | 0,97 % | 0,08 DPS |
-| Chasseur hybride | 38 | 0,24 % | 0,53 % | 0,18 DPS |
-| Chasseur Précision | 51 | 0,14 % | 0,42 % | 0,06 DPS |
+| Paladin Vindicte | 189 | 0,34 % | 1,06 % | 0,15 DPS |
+| Chasseur en mêlée | 144 | 0,39 % | 0,90 % | 0,07 DPS |
+| Chasseur hybride | 48 | 0,12 % | 0,50 % | 0,15 DPS |
+| Chasseur Précision | 80 | 0,28 % | 1,27 % | 0,06 DPS |
+
+Celles qui valent le détour, avec leur gain contre la pièce du profil. Jusqu’à la version 0.30.0, la fenêtre répondait « À vérifier ».
+
+| Pièce | Pour qui | WoWSims | DeltaSim | Son effet |
+| --- | --- | ---: | ---: | --- |
+| Black Grasp of the Destroyer | Paladin Vindicte | +23,7 | +25,7 | 8 points de mana à chaque coup qui touche |
+| Gnomish Battle Chicken | Chasseur en mêlée | +20,9 | +22,1 | Le poulet frappe pour 15 DPS, et son cri accélère les coups |
+| Gnomish Battle Chicken | Paladin Vindicte | +17,7 | +16,9 | De même |
+| Rumination | Chasseur en mêlée | +16,2 | +16,7 | Frappe encore après un coup raté : 13 DPS |
+| Hexcalibur | Paladin Vindicte | +14,4 | +17,3 | 50 points de puissance des sorts pendant 10 s |
+| Nightfall | Paladin Vindicte | +7,7 | +6,7 | 15 % de dégâts des sorts en plus sur la cible, qui servent aussi au groupe |
+| Black Grasp of the Destroyer | Chasseur Précision | +3,6 | +2,0 | De la mana à chaque tir |
 
 Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jusqu’à la version 0.28.0, il était faux sans que la fenêtre prévienne.
 
@@ -289,7 +330,7 @@ Celles dont la règle surprend, et ce que leur effet fait lui-même, en DPS. Jus
 | Bolt’s Charged Eyeball | Chasseur en mêlée | 6,9 | 6,9 | Il réagit aussi aux dégâts sur la durée |
 | Bolt’s Charged Eyeball | Chasseur Précision | 5,0 | 5,0 | Chaque battement d’une morsure peut le réveiller |
 
-**Le gain d’une pièce** est à 2 DPS près chez le Paladin, à 1 DPS près chez le Chasseur. Le Paladin finit à court de mana : cinq gants à la place d’une pièce de son ensemble valent 5 DPS de trop.
+**Le gain d’une pièce** est à 3 DPS près en moyenne chez le Paladin, à 1 ou 2 DPS près chez le Chasseur. Le Paladin finit à court de mana : cinq gants à la place d’une pièce de son ensemble valent 5 DPS de trop.
 
 **Les arcs, les arbalètes et les fusils.** Leur effet n’était pas compté du tout. Les plus forts, avec le gain contre l’arc du profil :
 

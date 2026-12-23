@@ -12794,9 +12794,9 @@
   "race": "WindshaperSkyborne",
   "duration": 180,
   "targets": 1,
-  "lua": 621.5968460703356,
+  "lua": 622.7073001971912,
   "go": 623.2143616362322,
-  "error": -0.25954401333914134,
+  "error": -0.0813622840317274,
   "n": 1000,
   "wowN": 8000,
   "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
@@ -12811,15 +12811,15 @@
    ],
    "Flame Shock": [
     8.815,
-    23.33502890583327
+    23.71035925499996
    ],
    "Flame Shock burn": [
     0,
-    46.915852652777836
+    47.673756319444514
    ],
    "Lightning Bolt": [
     69.311,
-    348.6498021465812
+    348.62781157172634
    ],
    "Lightning Bolt (R8)": [
     0.177,
@@ -12843,7 +12843,7 @@
    ],
    "Searing Totem": [
     4,
-    29.427262389018537
+    29.426473074895785
    ],
    "Strength of Earth Totem": [
     1,
@@ -12858,7 +12858,7 @@
     0
    ]
   },
-  "delta": -53.57748904904258,
+  "delta": -52.46703492218694,
   "reference": -52.80863924821233
  },
  {
@@ -13759,6 +13759,156 @@
   },
   "delta": -3.431108631224788,
   "reference": -2.8367536526254753
+ },
+ {
+  "token": "SHAMAN",
+  "name": "tide",
+  "gear": "0=272486,4=272487,2=272648,6=272617",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 620.38416033393,
+  "go": 620.5876388121999,
+  "error": -0.032788032752206764,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Chain Lightning": [
+    19,
+    118.5320875626594
+   ],
+   "Chain Lightning overload": [
+    0,
+    5.404616476352711
+   ],
+   "Flame Shock": [
+    8.828,
+    23.533510146666732
+   ],
+   "Flame Shock burn": [
+    0,
+    47.486483611111105
+   ],
+   "Lightning Bolt": [
+    69.442,
+    348.309545993865
+   ],
+   "Lightning Bolt (R8)": [
+    0.027,
+    0.104738790399658
+   ],
+   "Lightning Bolt overload": [
+    0,
+    48.00863969449315
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1.992,
+    0
+   ],
+   "Mana Tide Totem": [
+    0.999,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    29.004538058382614
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -54.79017478544813,
+  "reference": -55.43536207224463
+ },
+ {
+  "token": "SHAMAN",
+  "name": "tide",
+  "gear": "0=272486,4=272487,2=272648",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 631.8784862493634,
+  "go": 632.7920874618895,
+  "error": -0.1443762067554588,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "actions": {
+   "Chain Lightning": [
+    18.997,
+    120.69703211921671
+   ],
+   "Chain Lightning overload": [
+    0,
+    5.582168484652072
+   ],
+   "Flame Shock": [
+    8.794,
+    23.459619318055502
+   ],
+   "Flame Shock burn": [
+    0,
+    47.446685305555576
+   ],
+   "Lightning Bolt": [
+    69.512,
+    355.65030220328873
+   ],
+   "Lightning Bolt (R8)": [
+    0.009,
+    0.030316095311951438
+   ],
+   "Lightning Bolt overload": [
+    0,
+    49.592850175702594
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1.986,
+    0
+   ],
+   "Mana Tide Totem": [
+    0.995,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    29.419512547580677
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -43.295848870014765,
+  "reference": -43.23091342255498
  },
  {
   "token": "DRUID",

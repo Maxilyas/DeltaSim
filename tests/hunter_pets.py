@@ -22,6 +22,12 @@ DeltaSim/Catalog.lua):
    (hunter/pets.go, spelldata/spell.go).
 6. Blackhand's Breadth marks the target for its wearer's own hits: the pet's crit chance is the same
    under the mark and after it (forever/items_trinkets.go).
+7. Seven families have a technique that they use against several enemies alone (MaxTargets, spellConfig): the
+   Raptor's Savage Rend, the Hyena's Tendon Rip, the Bear's Swipe on three of them, the Gorilla's
+   Thunderstomp on four, Pinch, Dismember and Mine! on one. Lava Breath reaches a second enemy (targetsOf).
+   Thunderstomp strikes one enemy alone in the reference: it reads the area in the wrong column of the row.
+8. A Dragonbreath Chili breathes once in ten seconds at most, on every enemy in front
+   (forever/consumables_dragonbreath_chili.go), for the Hunter and the Paladin as for the others.
 """
 import json,statistics,sys
 from pathlib import Path
@@ -140,9 +146,30 @@ def main():
     outside=[x[4] for f in bat for x in named(f,"Pet Attack") if x[1]>25 and x[3]>0]
     gap=statistics.mean(inside)-statistics.mean(outside)
     assert abs(gap)<.035,("the pet's crit share under Blackhand's Breadth and after it",gap)
-    # The 19 families against the reference, at the working tolerance of the task.
     M,E=g.DeltaSimProfiles,g.DeltaSimEngine
     vm.execute("DeltaSimEngine.trace=nil")
+    # 7. What a family does against several enemies. The figures are those of the reference, 500 fights against three enemies.
+    melee=next(i for i,x in module.builds.items() if x.style=="sv_melee")
+    def crowd(pet,count,fights=300,chili=False):
+        b=M.preset(melee if chili else 1,True,"Orc");b.options.pet=pet
+        if chili:b.consumes[12217]=True
+        target=dict(level=63,armor=3731,sunder=True,curseOfElements=True,curseOfRecklessness=True,giftOfArthas=True)
+        if count>1:target["count"]=count
+        r=E.Run(M.build(b,vm.table_from(dict(duration=180,durationVariation=0,target=vm.table_from(target)))),fights,7)
+        return {k:(v.casts/1,v.hits+v.crits,v.ticks,v.dps) for k,v in r.abilities.items()}
+    several={"Raptor":("Savage Rend",1.0,1.46),"Bear":("Swipe",24.8,13.17),"Crab":("Pinch",1.1,.66),"Crocilisk":("Dismember",12.0,4.99),"Hyena":("Tendon Rip",6.0,2.99),"BirdOfPrey":("Mine!",2.0,.71),
+     "Gorilla":("Thunderstomp",3.0,None)}
+    for pet,(name,casts,dps) in several.items():
+        assert name not in crowd(pet,1,20) or crowd(pet,1,20)[name][0]==0,(pet,"no",name,"on one enemy")
+        got=crowd(pet,3)[name]
+        assert abs(got[0]-casts)<.12*max(1,casts) and (dps is None or abs(got[3]-dps)<.05+.04*dps),(pet,name,got,casts,dps)
+    swipe,breath,stomp=crowd("Bear",3)["Swipe"],crowd("CoreHound",3)["Lava Breath"],crowd("Gorilla",5)["Thunderstomp"]
+    assert 2.7<swipe[1]/swipe[0]<=3 and 1.9<breath[1]/breath[0]<=2 and 3.2<stomp[1]/stomp[0]<=4,(swipe,breath,stomp)
+    # 8. The chili: an interval between two breaths, and one strike for each enemy.
+    alone,among=(crowd("Raptor",n,300,True)["Dragonbreath Chili"] for n in (1,3))
+    assert 6.5<alone[0]<11 and abs(among[0]/alone[0]-1)<.05 and .78<alone[1]/alone[0]<.96 and 2.9<among[1]/alone[1]<3.1,(alone,among)
+    print("Against several enemies: %s; Swipe %.1f enemies, Lava Breath %.1f, Thunderstomp %.1f"%(", ".join("%s %.1f"%(v[0],crowd(k,3,100)[v[0]][3]) for k,v in several.items()),swipe[1]/swipe[0],breath[1]/breath[0],stomp[1]/stomp[0]))
+    # The 19 families against the reference, at the working tolerance of the task.
     names={"Pet Attack"}|{a.name for a in module.petSkills.values()}
     rows={}
     for x in json.loads(Path("tests/pet_refs.json").read_text(encoding="utf-8")):

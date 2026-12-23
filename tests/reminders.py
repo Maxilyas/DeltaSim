@@ -98,9 +98,13 @@ assert(not ids():find("776") and not ids():find("8250") and not ids():find("118"
     picture(vm,"rappel-23")
     vm.execute('''
 local S,R=DeltaSim,DeltaSim.reminders
--- Same words as the tooltip.
+-- Same words as the tooltip: what counts at once, the greys for who holds Shift.
 local body=tooltip(R.rows[1].link)
+for _,fact in ipairs(R.rows[1].row.facts) do assert((body:find(S.facts.cell(fact).text,1,true)~=nil)==(not fact.neutral),S.facts.cell(fact).text..body) end
+function IsShiftKeyDown() return true end
+body=tooltip(R.rows[1].link)
 for _,fact in ipairs(R.rows[1].row.facts) do assert(body:find(S.facts.text(fact),1,true),body) end
+function IsShiftKeyDown() return false end
 -- Wearing the piece removes it from the list, and an empty list closes.
 local n=#R.rows
 worn[10]=720;mockBags[0][1]=mockItem(4768)
@@ -116,8 +120,8 @@ assert(not shown() and R.due.from==24 and R.due.to==26)
 mockCombat=false;mockLevel=26;mockEvent("PLAYER_REGEN_ENABLED");settle()
 assert(shown() and R.rows[1].id==776 and texts():find("\\nNiveau 26 : 1 nouvelle pièce",1,true),texts())
 -- Its two sides are on the line: what it gains, what it costs.
-assert(has("+3,7 dégâts/s") and has("-3 Force, 2 autres"),texts())
-assert(R.rows[1].row.open=="mixed" and S.verdict.answer(R.rows[1].row)=="same","a stronger weapon that costs a stat, the day it becomes possible")
+assert(has("+7,2 dégâts/s") and has("+5 Agilité, 2 autres"),texts())
+assert(R.rows[1].row.weighed and S.verdict.answer(R.rows[1].row)=="up","a stronger weapon that costs a stat, the day it becomes possible")
 -- A fight hides the list and brings it back.
 mockCombat=true;mockEvent("PLAYER_REGEN_DISABLED");assert(not shown())
 mockCombat=false;mockEvent("PLAYER_REGEN_ENABLED");settle();assert(shown())
@@ -131,7 +135,7 @@ R.close();levelUp(27);settle()
 assert(engineCalls==0)
 ''')
     saved=display.logout(vm)
-    again=session(27,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768}","{mockItem(720),mockItem(776)}",saved=saved)
+    again=session(27,"{[16]=1935,[17]=14151,[5]=2041,[8]=1121,[10]=4768}","{mockItem(720),mockItem(2167)}",saved=saved)
     again.execute('''
 login();settle()
 local S,R=DeltaSim,DeltaSim.reminders

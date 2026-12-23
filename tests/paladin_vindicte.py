@@ -17,6 +17,9 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
 4. Hammer of Wrath starts a global cooldown of 1 s (spell 24239) and, as a ranged hit, goes without
    Conviction's crit like Judgement of Righteousness (paladin/talents_retribution.go, EV-0249). With
    1.5 s after each of its two casts, a 45 s fight lost its fifth Holy Strike.
+5. Divine Precision helps the spells that its class mask names (1310904): Holy Strike lands like Consecration and Holy
+   Shock, the seals and the judgements get nothing. The published builds are at the hit cap and hid it.
+6. Smite Demon, of the Demonslaying enchant, strikes demons alone (spell 13907, TargetCreatureType).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -111,6 +114,20 @@ def main():
     assert strikes>4.7,("Holy Strikes in a 45 s fight, 4.89 in the reference",strikes)
     assert abs(hammer.casts-2)<.05 and hammer.crits/hammer.casts<.20,("Hammer of Wrath's crit share, 16.5 % in the reference",hammer.crits/hammer.casts)
     report.append("45 s: %.2f Holy Strikes a fight, Hammer of Wrath crits %.1f %% of the time"%(strikes,100*hammer.crits/hammer.casts))
+    # 5 and 6. A Paladin without a point of hit, with and without the talent, then the enchant against a demon and against another.
+    def bare(points,mob=0,enchant=None):
+        b=M.preset(presets["unsealed_wrath","pre"],True,"Human")
+        if enchant:b.ench[16]=enchant
+        p=M.build(b,vm.table_from(dict(duration=180,durationVariation=0,target=vm.table_from(dict(level=63,armor=3731,mob=mob)))))
+        assert not p.error,p.error
+        p.hit,p.spellHit,p.talents.divinePrecision=0,0,points
+        return g.DeltaSimEngine.Run(p,500,12345).abilities
+    without,talented=bare(0),bare(2)
+    for name,helped in (("Holy Strike",True),("Consecration",True),("Seal of Command",False),("Judgement of Command",False),("Main Hand",False)):
+        before,after=(x[name].miss/max(1,x[name].casts+x[name].ticks) for x in (without,talented))
+        assert before>.02 and (after<before-.03 if helped else abs(after-before)<.012),("Divine Precision",name,before,after)
+    demon,other=bare(0,2,912),bare(0,1,912)
+    assert demon["Smite Demon"].dps>1 and not other["Smite Demon"],"Demonslaying strikes demons alone"
     for line in report:print(line)
     print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")

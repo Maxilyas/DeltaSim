@@ -229,6 +229,10 @@ end
 -- The effect counts for half: techniques, talents and Strength multiply the blows, not what it deals (docs/GUERRIER.md). For
 -- a Paladin who strikes it counts whole: his seals and his Holy Strike roll it again (sim/paladin/seal_of_righteousness.go).
 -- rest: only what W.balance leaves out, an effect whose rate nobody gives and the speed.
+local function heavy(i,hand)
+ local row=slow[hand] or S.roles.now and S.roles.now.two and i.hand==4 and slow
+ return row and (row.early or (S.live and S.live.level or 60)>=20) and row or nil
+end
 function W.extra(id,slot,rest)
  local i,w,one=db.items[id],W.weights()
  if not i or not i.low or not i.speed or i.speed<=0 then return 0 end
@@ -238,8 +242,8 @@ function W.extra(id,slot,rest)
  -- (docs/GUERRIER.md). Seal of Command strikes seven times a minute for most of a blow, however long the blow takes. A Hunter
  -- has a number for each hand, below zero when a quick weapon is better: what it is worth, where it stops, beside which speed.
  -- A Rogue has his own, early: Sinister Strike is there from the first level on.
- local heavy=slow[hand] or S.roles.now and S.roles.now.two and i.hand==4 and slow
- if heavy and (heavy.early or (S.live and S.live.level or 60)>=20) then more=more+heavy[1]*(math.min(i.speed,heavy[2])/(heavy[3] or 3.4)-1)*(i.low+i.high)/2/i.speed end
+ local pace=heavy(i,hand)
+ if pace then more=more+pace[1]*(math.min(i.speed,pace[2])/(pace[3] or 3.4)-1)*(i.low+i.high)/2/i.speed end
  -- The type that a talent of this character rewards. What opens the armor does it once for both hands.
  local skill,other=types and not i.ranged and types.by[i.wt],S.live and db.items[S.live.gear[slot==17 and 16 or 17]]
  local talent=skill and not (skill.once and other and other.wt==i.wt) and types.rank*skill[hand]*(w.crit or 0) or 0
@@ -281,6 +285,100 @@ function W.measure(id,suffix,slot)
  if s then add(s.stats,(i.points or 0)/10000);add(s.extra) end
  if i.low and i.speed and i.speed>0 then v=v+(w[i.ranged and "bow" or (slot==17 or i.hand==3) and "oh" or "mh"] or 0)*(i.low+i.high)/2/i.speed end
  return v/one+W.extra(id,slot)
+end
+-- ---- the answer in one look: better, worse, or nobody can say. What rises and what falls is weighed as above, and each weight
+-- can be wrong by this share of itself. It was measured: 2 700 exchanges of pieces, played in the fights of level 60 for the
+-- eighteen ways to fight that have some (tools/tilt.py, docs/PROGRESSION.md). What helps to hold on is worth nothing or
+-- twice as much to who kills: that is for the player to say. Mana too depends on his fights. Hit stops counting at a cap.
+local doubts={str=.2,agi=.2,ap=.2,rap=.2,feral=.2,phys=.2,sp=.2,heal=.2,mh=.2,oh=.2,bow=.2,arcane=.3,fire=.3,frost=.3,holy=.3,nature=.3,shadow=.3,
+ cr=.4,crit=.4,rcrit=.4,sc=.4,er=.4,exp=.4,haste=.4,speed=.4,rspeed=.4,cast=.4,hr=.8,hit=.8,rhit=.8,sh=.8,int=.6,spi=.6,mp5=.6,mana=.6}
+local function doubt(word,side)
+ local goal=S.roles.now and S.roles.now.side or "kill"
+ -- Nothing fights for a tank: his numbers were never measured this way.
+ if goal=="hold" then return side=="hold" and .4 or .6 end
+ return side=="hold" and 1 or doubts[word] or 1
+end
+-- The half of the gauge: five hundredths of what a character does, a seventh of what his pieces weigh.
+local heft={}
+local function half(base)
+ local w,one=W.weights()
+ if heft.base~=base or heft.scale~=w then
+  local sum=0
+  for _,slot in ipairs(M.slots) do if base.gear[slot] then sum=sum+W.measure(base.gear[slot],base.suffix[slot],slot) end end
+  heft={base=base,scale=w,sum=math.max(sum,20/one)}
+ end
+ return heft.sum/7
+end
+-- row is one of Facts.lua, id the new piece. gap: the balance. low and high: how far it goes when every weight is as wrong as it can
+-- be, on the same side. full: the half of the gauge. sure: "gain" or "loss" when the whole of it is on one side. told: the same
+-- before the effects that nobody reads.
+function W.tilt(row,id,base)
+ local w,one=W.weights()
+ -- less and more: what can only lower the balance, or raise it. open: how wrong the weights can be. rest: what no statistic says.
+ local gap,open,rest,less,more,stats=0,0,0,0,0,0
+ local signs={}
+ local function put(word,delta,side,none)
+  local v=delta*(w[word] or none or .1*one)/one
+  gap=gap+v;stats=stats+v;open=open+(v*doubt(word,side))^2
+  return v
+ end
+ local function aside(v) if v<0 then less=less-v else more=more+v end end
+ for _,fact in ipairs(row.list) do
+  if fact.delta and fact.key=="unskilled" then
+   -- An hour of practice: the whole cost today, nothing once it is over.
+   less=less-fact.delta*((w.hit or 0)+(w.crit or 0))/one
+  elseif row.open=="guard" and fact.key=="armorValue" then
+   -- Alone between two white pieces, armor decides.
+   fact.weight=put("armorValue",fact.delta,"hold",.04*one);signs[fact.delta>0 and "up" or "down"]=true
+  elseif fact.delta and fact.neutral then
+   -- A hand that this role does not count still strikes for who holds a weapon in it.
+   if fact.key=="dps" and fact.slot~=18 and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then aside(fact.delta*(w[hands[fact.slot]] or 0)/one) end
+  elseif fact.delta then
+   local side,v=W.side(fact),0
+   if fact.force then for _,q in ipairs(fact.parts) do v=v+put(q[1],q[2],side) end
+   elseif fact.both then v=put(fact.key,fact.delta,side,0)+put(fact.both,fact.delta,side,0)
+   else v=put(fact.key=="dps" and hands[fact.slot] or fact.key,fact.delta,side) end
+   fact.weight=v
+   signs[v>0 and "up" or v<0 and "down" or "none"]=true
+  end
+ end
+ local new,old=db.items[id],db.items[row.old]
+ local slot=row.slot
+ local hand=slot==18 and "bow" or slot==17 and "oh" or "mh"
+ local function blows(i) return (i.low+i.high)/2/math.max(.1,i.speed or 1)*(w[hand] or 0)/one end
+ local own=row.list.effect
+ if own then
+  local v=share(own.slot)*own.delta*(w[hands[own.slot]] or 0)/one
+  gap=gap+v;rest=rest+math.abs(v)*.6
+ end
+ if slot>=16 and new and new.low then
+  local v=W.extra(id,slot,true)-W.extra(row.old,slot,true)
+  gap=gap+v;rest=rest+math.abs(v)
+  if old and old.low and not (S.roles.now and (S.roles.now.caster or S.roles.now.forms)) then
+   local most=math.max(blows(new),blows(old))
+   -- The speed of a weapon always matters to some technique, even where no rule was measured for it. Who leaves a two-handed
+   -- weapon for a single one also leaves the talents and the blows that asked for it, a quarter of what it strikes at most.
+   if not heavy(new,hand) and new.speed and old.speed then rest=rest+.4*math.abs(math.min(new.speed,3.4)-math.min(old.speed,3.4))/3.4*most end
+   if old.hand==4 and new.hand~=4 then less=less+.3*most elseif new.hand==4 and old.hand~=4 then more=more+.3*most end
+  end
+ end
+ -- One weight is too high when another is too low: together they go wrong by less than their sum.
+ open=1.25*math.sqrt(open)
+ -- When every number goes the same way, how much each is worth does not change the answer: a fifth of it stays, at the least.
+ if signs.up~=signs.down then open=math.min(open,.8*math.abs(stats)) end
+ local low,high=gap-open-rest-less,gap+open+rest+more
+ local function side() return low>1e-9 and "gain" or high<-1e-9 and "loss" or nil end
+ local told=side()
+ -- An effect that nobody reads only helps who wears it: a weapon as much as the strongest effect that the reference knows. That of
+ -- another piece can be worth anything: no balance is sure against it.
+ local function hidden(i)
+  if not i or not i.effects or i.stated or i.proc and not i.unrated then return 0 end
+  return i.low and .18*blows(i) or math.max(half(base),1.5*math.abs(gap))
+ end
+ low,high=low-hidden(old),high+hidden(new)
+ -- A sure answer fills its side with what it is, not with what it could be: the end of its dim part can leave the bar.
+ local sure=side()
+ return {gap=gap,low=low,high=high,full=math.max(half(base),1.25*math.abs(gap),sure and 0 or 1.06*math.max(math.abs(low),math.abs(high))),sure=sure,told=told}
 end
 -- What a random suffix is worth in W.measure: for each point of the piece that carries it, then what does not depend on them.
 -- Nil for one that the reference does not know.
@@ -355,7 +453,7 @@ function W.sides(list)
 end
 -- The facts of a trade-off that has both sides, what the player is there for first. Nil otherwise.
 function W.parted(row)
- if row.open~="mixed" or not row.facts then return end
+ if row.open~="mixed" and not row.weighed or not row.facts then return end
  local kill,hold=W.sides(row.facts)
  if not (kill and hold) then return end
  local groups={}

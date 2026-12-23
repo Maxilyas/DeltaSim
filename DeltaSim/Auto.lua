@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.30.0"
+A.build="0.31.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -454,6 +454,8 @@ function A.latest(item)
  return r,false
 end
 function A.focused() return enabled() and focus~=nil end
+-- Pieces of the bags still wait for their estimate, a matter of an instant.
+function A.guessing() return enabled() and awake and (vague or dirty) or false end
 local function work(dt)
  local planner=S.planner
  local goals=S.goals

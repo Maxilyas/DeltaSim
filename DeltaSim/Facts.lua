@@ -105,7 +105,8 @@ function F.diff(before,after)
   if a or b then
    local old,new=a and a.dps or 0,b and b.dps or 0
    local counts=not role and not idle[slot] or role and S.roles.blow(role,slot) or false
-   if math.abs(new-old)>1e-9 then
+   -- Under a twentieth, both read the same number on the pieces.
+   if math.abs(new-old)>=.05 then
     blows[#blows+1]={key="dps",slot=slot,delta=new-old,from=a and a.dps,to=b and b.dps,low=b and b.low,high=b and b.high,neutral=not counts or nil}
    end
    -- The staff of a caster and the claws of a Druid: neither its speed nor its type says anything.
@@ -388,7 +389,6 @@ function F.row(base,before,item,slot,mate)
   -- The level at which a class learns mail or plate is not in the data: no reading until one is worn.
   local heavy=DeltaSimHeavyArmor[item.id]
   if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
-  if role then S.roles.settle(row,base.gear,trial.gear) end
   if weapons[slot] then
    row.told=effects(row.old,item.id)
    local kind,talent,share=S.path.craft(item.id,row.old,slot)
@@ -398,6 +398,15 @@ function F.row(base,before,item,slot,mate)
    local more=(F.effect(item.id) or 0)-(F.effect(row.old) or 0)
    if more~=0 then row.list.effect={slot=slot,delta=more} end
   end
+  -- What rises weighed against what falls (Path.lua): a trade-off whose balance holds whatever the weights is no trade-off any
+  -- more, and a gain that the speed of the weapon or an hour of practice can turn is one.
+  row.tilt=S.path.tilt(row,item.id,base)
+  if not row.swap and not row.hands then
+   if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true
+   elseif row.direction and row.direction~="equal" and not row.open and row.tilt.told~=row.direction then row.direction,row.open=nil,"mixed" end
+  -- Between a dagger and another weapon the techniques change too: worse only when nothing can make up for it.
+  elseif row.swap and row.direction=="loss" and row.tilt.told~="loss" then row.direction,row.open=nil,"mixed" end
+  if role then S.roles.settle(row,base.gear,trial.gear) end
   if F.trained(item.info)==false and not item.proven and F.wearable(item)~=true then
    -- Neither the claws of a Druid nor spells use the skill of a weapon: to them it is an errand to a weapon master, from
    -- level 20 for a polearm. The weapon that a class quest gives is worth the errand to everybody. once keeps what the
@@ -416,7 +425,7 @@ function F.row(base,before,item,slot,mate)
      row.techniques,row.swap=text,swap
     end
    else row.errand=nil end
-   row.untrained,row.direction,row.open=T("reason.untrained."..school(item.info)),nil,"untrained"
+   row.untrained,row.direction,row.open,row.weighed=T("reason.untrained."..school(item.info)),nil,"untrained",nil
   end
   row.setChanges=S.setChanges(M.setCounts(base.gear),M.setCounts(trial.gear),row.old,item.id)
   -- No fight below level 60: what a biome adds is said, never added to the numbers above.

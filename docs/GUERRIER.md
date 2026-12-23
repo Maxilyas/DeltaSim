@@ -98,7 +98,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 
 - **Aucun coup reçu.** Ni rage des dégâts subis, ni Enrager, Folie sanguinaire et Gore Drinker, qui ne servent que quand on est frappé. Un Guerrier qui tient sa cible a plus de rage qu’ici.
 - **La référence joue ses listes, pas un joueur.** Elle réagit en 150 à 350 ms. Une autre façon de jouer peut faire mieux ou moins bien.
-- **Annoncés comme non comptés** : 38 pièces, dont Nightfall, Ravager, Blackblade of Shahram et Blade of Hanna ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
+- **Annoncés comme non comptés** : 36 pièces, dont Nightfall, qui sert aux sorts des autres, et Ravager ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
 - **Les créatures invoquées** par un bijou restent des estimations communes à toutes les classes. L’infobulle le dit.
 - **Un seul explosif à la fois**, sans la charge de sapeur.
 - **Effets des armes sous le niveau 40 environ.** La référence les connaît sans les jouer. DeltaSim les compte, jusqu’à 3 % de plus.

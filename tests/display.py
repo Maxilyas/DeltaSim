@@ -99,8 +99,10 @@ local calls=engineCalls
 SlashCmdList.DELTASIM("");mockDrain(60000)
 assert(S.frame:IsShown() and not S.lastDrawError and S.results and not S.busy)
 local v=assert(S.essentialModel())
-assert(v.page==1 and v.unit=="DPS" and v.value==S.results.dps and v.level==60 and v.class=="Voleur")
-assert(v.subtitle:find(DeltaSimDB.iterations.." combats",1,true),v.subtitle)
+-- The comparisons of the bags played this outfit more often than its total: the best known number stands here and on the character.
+local known=S.worth();assert(known.n>=DeltaSimDB.iterations and math.abs(known.dps-S.results.dps)<6)
+assert(v.page==1 and v.unit=="DPS" and v.value==known.dps and v.level==60 and v.class=="Voleur")
+assert(v.subtitle:find(known.n.." combats",1,true),v.subtitle)
 assert(#v.contexts>=3 and v.contexts[1].label=="Solo" and v.contexts[1].tip:find("niveau 60",1,true) and v.contexts[3].tip:find("niveau 63",1,true) and v.action and v.action.run and not v.reset)
 for _,slot in ipairs(DeltaSimProfiles.slots) do
  local data=v.slots[slot]
@@ -514,12 +516,14 @@ L.open(1);L.select(L.bags[1]);mockDrain(60000)
 -- A hover may refine a noisy comparison. Let it finish before the picture.
 for _,item in ipairs(L.bags) do GameTooltip:hover(item.link);mockDrain(60000) end;GameTooltip:Hide()
 local function picture() S.state.reviews=S.state.reviews or {};return {db=M.copy(DeltaSimDB),sheet=M.copy(S.sheet),live=M.copy(S.live),seed=S.seed,past=#S.past} end
+-- On trial the total is the one of the worn equipment and the difference.
 local before,results,bags=picture(),S.results,{}
+local total=S.essentialModel().value;assert(math.abs(total-(S.worth().dps+results.gain))<1e-9 and not S.worth().rough)
 for j,item in ipairs(L.bags) do bags[j]=item.result end
 for _,q in ipairs(visits()) do
  q[2]();S.Draw();assert(not S.lastDrawError,q[1]);for i=1,40 do advance() end
  local d=difference(before,picture());assert(not d,q[1]..": "..tostring(d))
- assert(S.results==results and S.essentialModel().value==results.dps,q[1])
+ assert(S.results==results and S.essentialModel().value==total,q[1])
 end
 mockDrain(60000)
 for j,item in ipairs(L.bags) do assert(item.result==bags[j],j) end

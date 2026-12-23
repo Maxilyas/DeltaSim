@@ -73,7 +73,7 @@ local seenKeys={}
 for _,f in ipairs(tunic.rows[1].facts) do seenKeys[f.key]=f end
 assert(seenKeys.agi.delta==11 and seenKeys.sta.delta==5 and seenKeys.armorValue.delta==DeltaSimArmor[2041] and seenKeys.armorValue.neutral)
 local body=tooltip(mockItem(2041))
-assert(body:find("Mieux qu’un emplacement vide",1,true) and body:find("+11 Agilité",1,true) and not body:find("native.tga:10:",1,true),body)
+assert(body:find("Mieux qu’un emplacement vide",1,true) and body:find("+11 Agilité",1,true) and body:find("native.tga:10:",1,true),body)
 assert(not body:find("DPS",1,true) and not body:find("±",1,true) and not body:find("combats",1,true),body)
 -- The worn starting dagger is read, so the level-13 dagger gets real numbers and its restriction.
 local blade=verdictOf(14151)
@@ -112,9 +112,9 @@ for _,item in ipairs(L.bags) do
  -- The plan still refuses the simulation, with its reason.
  assert(item.result.error=="Niveau 60 requis." and item.result.code=="level" and item.result.best==nil)
  for _,row in ipairs(v.rows) do
-  -- The first line says it about the piece worn. Neither a number that sums it up nor a gauge.
+  -- The first line says it about the piece worn. No number sums it up: a bar does, for the best place.
   if row.facts then assert(body:find((V.phrase(row,v.required)),1,true),body) end
-  assert(not body:find("native.tga:10:",1,true),body)
+  assert((body:find("native.tga:10:",1,true)~=nil)==(v.rows[v.best or 1].tilt~=nil),body)
   if row.facts then
    local locked=(need[item.id] or 0)>level
    assert(row.status==(locked and "unusable" or "partial") and row.partial==not locked,item.name.." "..row.status)
@@ -129,7 +129,11 @@ for _,item in ipairs(L.bags) do
    end
    -- Same reading in the bags, on the tooltip and after a click in the list.
    -- Without any difference the first line alone says it.
-   for _,fact in ipairs(row.facts) do assert(body:find(F.text(fact),1,true),F.text(fact).." missing in "..body) end
+   function IsShiftKeyDown() return true end;local whole=tooltip(item.link);IsShiftKeyDown=nil
+   for _,fact in ipairs(row.facts) do
+    assert(whole:find(F.text(fact),1,true),F.text(fact).." missing in "..whole)
+    assert(fact.neutral or not fact.delta or body:find(F.cell(fact).text,1,true),F.cell(fact).text.." missing in "..body)
+   end
   end
  end
  local before=serialize(v)
@@ -169,7 +173,7 @@ assert(M.enchant(S.live,10) and M.enchant(S.live,16),"fixture enchants")
 -- The worn enchant goes on the candidate, so it never shows up as a difference.
 local gloves=verdictOf(720)
 local row=gloves.rows[1]
-assert(row.enchantId==1887 and row.status=="partial" and row.open=="mixed" and row.direction==nil and V.label(row)=="Compromis plutôt défavorable")
+assert(row.enchantId==1887 and row.status=="partial" and row.open==nil and row.direction=="loss" and row.weighed and V.label(row)=="Ce qu’elle coûte l’emporte" and V.answer(row)=="down")
 local expected={str=8-5,agi=-6,sta=7-6,armorValue=DeltaSimArmor[720]-DeltaSimArmor[1978]}
 for _,fact in ipairs(row.facts) do assert(expected[fact.key]==fact.delta,fact.key);expected[fact.key]=nil end
 assert(not next(expected))
@@ -423,9 +427,14 @@ else
  local now=model();honest()
  assert(shows(expected) or shows((select(2,V.answer(r)))),e.name.." "..expected)
  assert(now.selected.id==e.id)
- local body=tooltip(e.link)
+ -- What counts is on the short tooltip, everything with Shift.
+ local short=tooltip(e.link)
+ function IsShiftKeyDown() return true end;local body=tooltip(e.link);IsShiftKeyDown=nil
  for _,row in ipairs(now.selected.rows) do
-  for j,cell in ipairs(row.view.cells) do assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body) end
+  for j,cell in ipairs(row.view.cells) do
+   assert(body:find(cell.tip,1,true),cell.tip.." not on the tooltip "..body)
+   assert(cell.tone=="neutral" or short:find(cell.text,1,true),cell.text.." not on the short tooltip "..short)
+  end
  end
  -- Each place in turn: the other hand, ring or trinket is one click away, and its answer is already on screen.
  for j=1,#now.selected.rows do
@@ -504,7 +513,8 @@ local all="\\n"..table.concat(texts,"\\n").."\\n"
 assert(not all:find("Niveau 60 requis.",1,true) and not all:find("DPS",1,true) and not all:find("EP\\n",1,true),all)
 local fact=S.essential.facts(S.loot.active.item)
 assert(all:find("\\n"..fact.view.label.."\\n",1,true),all)
-for j=1,math.min(5,#fact.view.cells) do assert(all:find("\\n"..fact.view.cells[j].text.."\\n",1,true),all) end
+-- What counts comes first, on the two lines that the bar leaves.
+local n=0;for _,cell in ipairs(fact.view.cells) do if cell.tone~="neutral" and n<5 then n=n+1;assert(all:find("\\n"..cell.text.."\\n",1,true),cell.text..all) end end
 ''')
             if ui.FONTS:ui.draw(7,"jet-%s-%d"%(token.lower(),item),True,strict=True)
             vm.execute("mockEnd(roll);for i=1,40 do advance() end;assert(not DeltaSim.rollFrame:IsShown())")
@@ -702,7 +712,7 @@ local function offered(slot) local now,later={},{} for _,one in ipairs(G.list(sl
 -- A helmet of the Scarlet Monastery against one that asks for five more levels.
 local now,later=offered(1);assert(now["Raging Berserker's Helm"] and later["Embrace of the Lycan"])
 -- Nine points of spell damage and four of Stamina against three points of mana; eight of Holy damage on a cloak.
-now=offered(5);assert(now["Archon Chestpiece"] and now["Archon Chestpiece"].value.facts.open=="mixed")
+now=offered(5);assert(now["Archon Chestpiece"] and now["Archon Chestpiece"].value.facts.weighed and now["Archon Chestpiece"].value.facts.direction=="gain")
 now=offered(15);assert(now["Cloak of the Divine Storm"])
 local spells=0
 for _,slot in ipairs(M.slots) do for _,one in ipairs(G.list(slot)) do for _,fact in ipairs(one.value.facts.list) do if (fact.key=="sp" or fact.key=="holy") and fact.delta>0 and not fact.neutral then spells=spells+1;break end end end end
@@ -734,7 +744,7 @@ assert(I.label(I.where(13042)[1])==S.texts["kind.10"] and I.where(13262)[1][1]==
 -- The label of a trade-off says which way it leans, and its answer stays a trade-off.
 local V=S.verdict
 local tusken=now;now=offered(1);tusken=now["Tusken Helm"].value.facts
-local view={open=tusken.open,facts=tusken.list,direction=tusken.direction}
+local view={open="mixed",facts=tusken.list}
 assert(V.lean(view)=="for" and V.reading(view)==S.texts["fact.mixed.for"] and select(2,V.answer(view))==S.texts["answer.mixed"])
 local turned={};for j,fact in ipairs(tusken.list) do turned[j]=M.copy(fact);turned[j].delta=fact.delta and -fact.delta end
 assert(V.lean({open="mixed",facts=turned})=="against" and V.lean({open="mixed",facts={{key="str",delta=3},{key="agi",delta=-8}}})==nil)
@@ -753,8 +763,8 @@ assert(S.roles.now.key=="retribution" and S.roles.why=="first")
 S.roles.choose("holy");SlashCmdList.DELTASIM("sacs");mockDrain(60000);S.Draw()
 -- Huntsman's Cap of Healing: both numbers, each of them good for him, on the tooltip and on the page.
 local cap=verdictOf(9889).rows[1];local by={};for _,f in ipairs(cap.facts) do by[f.key]=f end
-assert(by.heal.delta==35 and not by.heal.neutral and by.sp.delta==12 and not by.sp.neutral and by.str.neutral and cap.open=="mixed")
-local body=tooltip(mockItem(9889,0,12735));assert(body:find("+35 soins",1,true) and body:find("+12 dégâts des sorts",1,true) and body:find("-11 Endurance",1,true),body)
+assert(by.heal.delta==35 and not by.heal.neutral and by.sp.delta==12 and not by.sp.neutral and by.str.neutral and (cap.open=="mixed" or cap.weighed and cap.direction=="gain"))
+function IsShiftKeyDown() return true end;local body=tooltip(mockItem(9889,0,12735));IsShiftKeyDown=nil;assert(body:find("+35 soins",1,true) and body:find("+12 dégâts des sorts",1,true) and body:find("-11 Endurance",1,true),body)
 E.pickSlot(1);S.Draw();mockDrain(60000);S.Draw();assert(not S.lastDrawError,S.lastDrawError)
 local text="";for _,c in ipairs(S.layout()) do if c.k=="label" then text=text.."\\n"..c.text end end
 assert(text:find("+35 soins",1,true) and text:find("+12 aux sorts",1,true),text)
@@ -890,15 +900,16 @@ for _,p in ipairs(G.places) do
   for _,key in ipairs({"agi","str","ap","cr","hr","sta","hp"}) do if (key~="str" or S.class.key~="HUNTER") and (after.stats[key] or 0)<(before.stats[key] or 0)-1e-9 then worse=true end end
   local a,b=before.weapons[v.slot],after.weapons[v.slot]
   local harder=b and b.dps>(a and a.dps or 0)
-  if v.facts.direction=="gain" then assert(not worse and (useful or harder or v.facts.bare and not before.weapons[v.slot]),where)
+  if v.facts.direction=="gain" and not v.facts.weighed then assert(not worse and (useful or harder or v.facts.bare and not before.weapons[v.slot]),where)
   else
-   assert(v.facts.open=="mixed" and (useful or harder),where)
+   -- Weighed: it costs something, and what it brings clearly prevails.
+   assert((v.facts.open=="mixed" or v.facts.weighed) and (useful or harder),where)
    local up,down=0,0
    -- What the role does not count is written in grey: Spirit on the piece of a Paladin who strikes is no loss.
    for key,w in pairs(worth) do local d=(not S.roles.now or S.roles.now.count[key]) and ((after.stats[key] or 0)-(before.stats[key] or 0))*w or 0;if d>0 then up=up+d else down=down-d end end
    for _,key in ipairs({"cr","hr","er","haste"}) do local d=((after.stats[key] or 0)-(before.stats[key] or 0))*.3;if d>0 then up=up+d else down=down-d end end
    if (v.slot==18)==(S.class.key=="HUNTER") or v.slot==16 and S.class.key~="HUNTER" then local d=((b and b.dps or 0)-(a and a.dps or 0))*blow;if d>0 then up=up+d else down=down-d end end
-   assert(up>down,where.." "..up.." "..down)
+   assert(up>(v.facts.weighed and 1.1 or 1)*down,where.." "..up.." "..down)
   end
   if v.slot==17 and i.low then assert(CanDualWield(),where) end
  end

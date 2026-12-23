@@ -139,7 +139,7 @@ end
 -- Never over the five steps of the first opening (Tour.lua).
 local function visible()
  local touring=S.tour and S.tour.step and S.frame and S.frame:IsShown()
- return R.active and #R.rows+#R.lines>0 and wanted() and not combat() and not touring
+ return R.active and #R.rows+#R.lines>0 and wanted() and not combat() and not touring and not (R.aside and S.frame and S.frame:IsShown())
 end
 function R.draw() if S.paintReminder then S.paintReminder(visible() and R.rows or nil) end end
 function R.counts()
@@ -231,7 +231,15 @@ function R.idle()
  elseif R.refresh and R.active then R.refresh=nil;R.run("refresh",R.from)
  elseif not due and not R.greeted then R.greeted=true;R.run("login") end
 end
-function R.close() R.active=nil;R.draw() end
+function R.close() R.active,R.aside=nil,nil;R.draw() end
+-- A line that opens the window: the card would hide the character on which the page shows what changes. It steps aside, and
+-- comes back when the window closes, for its other lines.
+function R.follow(line)
+ if line.run then line.run() end
+ R.aside=S.frame and S.frame:IsShown() or nil
+ R.draw()
+end
+function R.back() if R.aside then R.aside=nil;R.draw() end end
 -- The small button of the card. The settings page brings it back.
 function R.silence() DeltaSimDB.reminders=false;R.active=nil;say(T("card.offSaid"));R.draw() end
 function R.refuse(line)
@@ -252,6 +260,8 @@ function R.open(e)
  if combat() then return end
  if e.where=="bank" and not L.bankOpen then L.record(e.item,e.item.origin or T("remind.bank"));L.open(2,nil,e.item)
  else L.open(e.where=="bank" and 3 or 1,nil,e.item) end
+ R.aside=S.frame and S.frame:IsShown() or nil
+ R.draw()
 end
 function R.command(arg)
  if arg=="on" or arg=="off" then

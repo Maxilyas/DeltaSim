@@ -722,6 +722,58 @@ O.complete,O.results,O.index=kept[1],kept[2],kept[3];S.Draw()
 ''')
     print("Workshop: saved outfits, models, three fights, best of the bags, locks, followed pieces OK")
 
+def two_lists():
+    """Two lists side by side: the wheel moves the one under the mouse. What is kept has a name of its own and is on screen."""
+    vm=rogue()
+    vm.execute('''
+login();enter()
+W.enter("sets");local sets=W.rooms.sets
+sets.models=true;S.Draw();settle()
+local f=S.frame
+f.GetEffectiveScale=function() return .8 end;f.GetLeft=function() return 300 end;f.GetTop=function() return 900 end
+local mx,my=0,0
+function GetCursorPosition() return mx,my end
+-- x and y in the measures of the window.
+local function point(x,y) mx,my=(300+x)*.8,(900-y)*.8 end
+assert(#sets.shown>8 and #sets.picked.parts>8,"both lists scroll")
+local X=S.paneX or 0
+local function turn(x,y,step) point(X+x,y);S.wheel(step);S.Draw() end
+assert(sets.first==1 and sets.line==1)
+-- After a click on a build, the wheel over the builds moves the builds (video of 23 December).
+turn(200,300,-1);assert(sets.first==2 and sets.line==1,sets.first.." "..sets.line)
+turn(200,300,-1);turn(200,300,1);assert(sets.first==2 and sets.line==1)
+turn(760,300,-1);turn(760,300,-1);assert(sets.first==2 and sets.line==3,sets.first.." "..sets.line)
+-- Over the tabs or the buttons below, the list of that side still answers.
+turn(200,40,-1);turn(760,640,1);assert(sets.first==3 and sets.line==2,sets.first.." "..sets.line)
+-- A click on the bar goes there: the bottom of it shows the end of the list.
+local function bar(share)
+ local found
+ for _,v in ipairs(S.layout()) do if v.k=="hit" and v.w==12 and v.h>200 and (not found or v.x<found.x) then found=v end end
+ assert(found,"no bar to click")
+ point(found.x+6,found.y+found.h*share);found.fn("LeftButton");S.Draw()
+end
+bar(.99);assert(sets.first>=#sets.shown-8,sets.first)
+bar(.01);assert(sets.first==1,sets.first)
+-- What is kept twice stays one outfit, another one takes a number, and the list goes to it.
+date=function() return "23/12" end
+local before=#S.state.saved
+sets.keep();S.Draw();settle()
+local name=S.state.saved[1].name
+assert(#S.state.saved==before+1 and sets.picked.name==name)
+local function visible() for j,row in ipairs(sets.shown) do if row==sets.picked then return j>=sets.first and j<sets.first+8 end end end
+assert(visible(),"the new outfit is under the scroll")
+sets.keep();S.Draw();settle();assert(#S.state.saved==before+1 and S.message==S.text("sets.already",name),tostring(S.message))
+assert(M.equip(S.sheet,1,nil));S.changed();settle()
+sets.keep();S.Draw();settle()
+assert(#S.state.saved==before+2 and S.state.saved[1].name==name.." (2)",S.state.saved[1].name)
+-- The message of the top fades, and does not follow the player to another room.
+S.message="fait";W.model({}) ;S.Draw()
+local tab for _,q in ipairs(S.essentialModel().rooms or {}) do if q.key=="talents" then tab=q end end
+if tab then tab.run();assert(S.message==nil) end
+''')
+    display.checked_layout(vm,"workshop two lists")
+    print("Workshop: two lists, one wheel each, and outfits with names of their own OK")
+
 def costs():
     """The reagents of an enchant come from the client, its price from Auctionator. Neither is invented."""
     vm=rogue()
@@ -764,6 +816,20 @@ for j=1,#DeltaSimPresets do
  assert(S.same(got.talents,b.talents) and got.unknown==0 and got.enchants==0);n=n+1
 end
 assert(n>=3)
+-- The whole fight: the outfit comes back from it as from the short text, beside the target and the page of the class.
+for j=1,#DeltaSimPresets do
+ local b=M.preset(j,true,"Orc");b.level=60
+ local text=T.fight(b,DeltaSimDB)
+ local all=assert(T.decode(text),text);local got=assert(T.import(text))
+ for _,slot in ipairs(M.slots) do assert(got.gear[slot]==b.gear[slot] and got.ench[slot]==b.ench[slot] and got.suffix[slot]==b.suffix[slot],"fight "..j.."/"..slot) end
+ assert(all.player.rotation.type=="TypeAuto" and all.player.race=="RaceOrc" and all.player.consumables and all.raidBuffs and all.debuffs and all.encounter.targets[1].level==DeltaSimDB.target.level and not text:find("nil",1,true))
+end
+local W=S.workshop
+SlashCmdList.DELTASIM("");S.essential.lab("sets");W.rooms.sets.view="trade";S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+W.change(function(b) local p=M.preset(1,true,"Orc");b.gear,b.ench,b.suffix,b.talents=p.gear,p.ench,p.suffix,p.talents end);assert(not S.profile().error,S.profile().error)
+press("Tout le combat");S.Draw()
+local field;for _,c in ipairs(S.layout()) do if c.k=="input" and c.key=="export" then field=c end end
+assert(field and field.text==T.fight(S.sheet,DeltaSimDB) and not S.lastDrawError);press("La tenue")
 -- The export of the site: other names, empty objects, an unknown piece, an enchant for another kind.
 local class=S.class.key:sub(1,1)..S.class.key:sub(2):lower()
 local b=M.preset(1,true,"Human")
@@ -780,7 +846,7 @@ assert(line:find('^%( Pawn: v1: "DeltaSim ') and line:find("Agility=1.250",1,tru
 ''')
     print("Outfits as text: both ways for every model, the export of the site, refusals, Pawn OK")
 
-ALL=[numbers,estimates,trials,undo_is_instant,interruptions,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,costs,idle,whole,places,texts,rooms]
+ALL=[numbers,estimates,trials,undo_is_instant,interruptions,aspects,poisons,reading,classes,ammunition,leveling,worth,outfits,two_lists,costs,idle,whole,places,texts,rooms]
 if __name__=="__main__":
     import parallel
     names=[f.__name__ for f in ALL]

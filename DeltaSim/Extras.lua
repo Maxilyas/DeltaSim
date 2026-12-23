@@ -3,7 +3,7 @@ local E=DeltaSimEngine
 local min,max,floor=math.min,math.max,math.floor
 local items=DeltaSimItems.items
 items[19949]={name="Zandalarian Hero Medallion",onUse={custom="medallion",cd=120,dur=20,category=1141,categoryCd=20}}
-items[21670]={name="Badge of the Swarmguard",onUse={custom="badge",cd=180,dur=30,category=1141,categoryCd=20}}
+items[21670]={name="Badge of the Swarmguard",onUse={custom="badge",cd=180,dur=30}} -- it shares no cooldown with the other trinkets
 
 items[19342]={name="Venomous Totem",onUse={custom="toxin",cd=300,dur=20,category=1141,categoryCd=20}}
 items[19954]={name="Renataki's Charm of Trickery",onUse={custom="energy",energy=60,cd=180,category=1141,categoryCd=10}}
@@ -51,7 +51,9 @@ DeltaSimItems.enchants[7210]={name="Dismantle",procs={}}
 function E.Extras(c,f)
  local X={}
  local roll,record,now=f.roll,f.record,f.now
+ -- own: what the wearer's talents add to everything he deals, his pieces included. A creature that he calls has none of it.
  local magicTaken=c.magicTaken
+ local own=magicTaken*(c.might or 1)
  -- On-use effects: hits that build or use up stacks, packages, clouds.
  local delivery,unstable,ascend,cloud,medallion,badge
  local graveReady,gloveReady,oilReady,jujuReady,bombReady
@@ -64,16 +66,16 @@ function E.Extras(c,f)
  local function periodic(r,delay,period,n,base,spread,src,crit)
   f.schedule(now()+delay,function(ev)
    r.ticks=r.ticks+1
-   r.dmg=r.dmg+base*magicTaken*(spread and 1+spread*(roll(src)-.5) or 1)*(crit and f.critical(roll(crit)) and 1.5 or 1)
+   r.dmg=r.dmg+base*own*(spread and 1+spread*(roll(src)-.5) or 1)*(crit and f.critical(roll(crit)) and 1.5 or 1)
    n=n-1
    if n>0 then ev.t=E.snap(now()+period) end
   end)
  end
  -- A spell cast again at each pulse: every one rolls its own hit and critical. plain: no defense type in the game's files.
  -- It always lands and crits at the class's base chance alone, zero for a Rogue and a Warrior.
- local function pulses(r,period,n,base,src,plain)
+ local function pulses(r,period,n,base,src,plain,reach)
   f.schedule(now()+period,function(ev)
-   f.spell(r,base,roll(src),plain,plain)
+   for j=1,E.reached(reach,f.targets(now())) do f.spell(r,base,roll(j>1 and src.." others" or src),plain,plain) end
    n=n-1
    if n>0 then ev.t=E.snap(now()+period) end
   end)
@@ -98,6 +100,8 @@ function E.Extras(c,f)
   if delivery then delivered() end
   if ascend and yellow then stack(ascend,1) end
  end
+ -- A spell is over: the Zandalarian Hero Charm loses one of its twelve parts. Only an engine whose spells it hears calls this.
+ function X.fade() if unstable then stack(unstable,-1) end end
  function X.use(def,r,src)
   local key,t=def.custom,now()
   if key=="observed" then
@@ -122,13 +126,21 @@ function E.Extras(c,f)
    cloud={at=E.snap(t+def.period),period=def.period,left=def.ticks,damage=damage*c.natureTaken,record=r,foes=f.targets(t)}
    f.cloud(cloud.at)
   elseif key=="periodic" then
-   if def.pulses then pulses(r,def.period,def.ticks,def.damage,src.." pulse",def.plain)
+   if def.pulses then pulses(r,def.period,def.ticks,def.damage,src.." pulse",def.plain,E.reach[def.spell])
    elseif f.missed(roll(src.." hit")) then r.miss=r.miss+1
    else periodic(r,def.period,def.period,def.ticks,def.damage,nil,nil,src.." tick") end
   elseif key=="energy" then f.gain(def.energy)
   elseif key=="toxin" then f.totem(t+def.dur)
   elseif key=="damage" then
-   local landed=f.spell(r,def.damage+(def.width or 0)*(2*roll(src.." damage")-1),roll(src.." hit"),false,false,def.physical)
+   -- What bursts reaches the others too, or shares its damage between them (Engine.lua, E.reach).
+   local reach=E.reach[def.spell]
+   local n=E.reached(reach,f.targets(t))
+   local share=reach and reach.split and n or 1
+   local amount=(def.damage+(def.width or 0)*(2*roll(src.." damage")-1))/share
+   for _=2,n do
+    f.spell(r,share>1 and amount or def.damage+(def.width or 0)*(2*roll(src.." others damage")-1),roll(src.." others"),false,false,def.physical)
+   end
+   local landed=f.spell(r,amount,roll(src.." hit"),false,false,def.physical)
    if landed and def.dot and def.period and def.dur then periodic(r,def.period,def.period,floor(def.dur/def.period),def.dot,nil,nil,src.." tick") end
   elseif key=="medallion" then
    f.listen()
@@ -188,7 +200,7 @@ function E.Extras(c,f)
   if c.immolation and oilReady<=t and not busy then
    oilReady=t+15
    local r=record("Oil of Immolation");r.casts=r.casts+1
-   pulses(r,3,5,50,"immolation")
+   pulses(r,3,5,50,"immolation",nil,{}) -- it burns everybody around him (spells_auto_gen.go, 11350)
   end
   if bomb and bombReady<=t and (not bomb.cast or f.gcd()<=t) then
    local r=record(bomb.name);r.casts=r.casts+1
@@ -220,7 +232,7 @@ function E.Extras(c,f)
   local outcome=gloves(u/.15)
   r[outcome]=r[outcome]+1
   if outcome~="miss" then
-   r.dmg=r.dmg+112*(.9+.2*roll("gloves damage"))*(outcome=="crits" and 2 or 1)*(c.mob==8 and 3 or 1)*magicTaken
+   r.dmg=r.dmg+112*(.9+.2*roll("gloves damage"))*(outcome=="crits" and 2 or 1)*(c.mob==8 and 3 or 1)*own
   end
  end
  local function named(key,st,dur,label)
@@ -290,9 +302,12 @@ function E.Extras(c,f)
    end)
   end
   if id==6251 then
+   -- Each ball strikes everybody there (items_cannonball_runner.go).
    loop(1+skill()*.8,function()
-    r.hits=r.hits+1
-    r.dmg=r.dmg+112*(.76+.48*skill())*(c.mob==8 and 2 or 1)*magicTaken
+    for _=1,f.targets(now()) do
+     r.hits=r.hits+1
+     r.dmg=r.dmg+112*(.76+.48*skill())*(c.mob==8 and 2 or 1)*magicTaken
+    end
     return 1.6+.04*skill()
    end)
   elseif id==13166 then
@@ -322,7 +337,8 @@ function E.Extras(c,f)
      else ends=f.schedule(now()+45,function() X.fire=0;ends=nil end) end
     end
    end)
-   casts(2+63*burst(),1.7,function() return 40+20*burst() end,function() lands(305+X.fire) end)
+   -- Its breath reaches every enemy, and only the first one bears what the buffet leaves.
+   casts(2+63*burst(),1.7,function() return 40+20*burst() end,function() lands(305+X.fire);for _=2,f.targets(now()) do lands(305) end end)
   end
  end
  function X.clear()

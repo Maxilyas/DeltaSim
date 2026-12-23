@@ -1,6 +1,7 @@
 -- An outfit as text: the format that wowsims.com reads (Import, Addon) and the one it writes
 -- (Export, JSON), plus a weight string for Pawn. Read from ui/features/import-export of WoWSims.
 local S,M,db,C=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimCharacter
+local max=math.max
 local X={}
 S.exchange=X
 -- The seventeen places in the order of the simulator.
@@ -90,6 +91,108 @@ function X.export(b)
  end
  return '{"class":'..quote(S.class.key:lower())..',"race":'..quote(races[b.race] or b.race)..',"level":'..(b.level or 60)..',"flavor":"forever","talents":'..quote(C.TalentString(b.talents))
   ..',"gear":{"items":['..table.concat(items,",").."]}}"
+end
+
+-- ---- the whole fight, as a page of the site writes it (Export, JSON): the outfit, what he drinks, who helps him, who he
+-- strikes and for how long. The names are those of its files (proto/buffs.proto, common.proto). A habit of the workshop has no
+-- word there, and the list of priorities stays the one of the page.
+local groups={
+ raidBuffs="arcaneIntellect prayerOfSpirit markOfTheWild powerWordFortitude shadowProtection fireResistanceAura frostResistanceAura shadowResistanceAura fireResistanceTotem frostResistanceTotem natureResistanceTotem strengthOfEarthTotem graceOfAirTotem windfuryTotem flametongueTotem battleShout trueshotAura furiousHowl aspectOfTheWild leaderOfThePack moonkinAura campLodestone campSharpeningWheel campFirstAidKit campIncenseCandle campFactionBanner campEnchantedLute campFishBowl campManaWell campChair",
+ partyBuffs="bloodPact devotionAura manaSpringTotem manaTideTotems retributionAura concentrationAura atieshMage atieshWarlock atieshDruid atieshPriest stoneskinTotem darkspear admiralsHat darkInspiration headmastersCharge",
+ buffs="greaterBlessingOfKings greaterBlessingOfMight greaterBlessingOfWisdom greaterBlessingOfSalvation greaterBlessingOfLight innervates powerInfusions thorns",
+ debuffs="judgementOfWisdom"}
+local part={}
+for key,names in pairs(groups) do for name in names:gmatch("%a+") do part[name]=key end end
+-- A rank, or how many cast it, where the others are a plain yes.
+local number={strengthOfEarthTotem=1,graceOfAirTotem=1,battleShout=1,greaterBlessingOfMight=1,greaterBlessingOfWisdom=1,manaTideTotems=1,darkInspiration=5,innervates=1,powerInfusions=1,
+ atieshMage=1,atieshWarlock=1,atieshDruid=1,atieshPriest=1,stoneskinTotem=1}
+local weakens={sunder="sunderArmor",exposeArmor="exposeArmor",curseOfRecklessness="curseOfRecklessness",faerieFire="faerieFire",curseOfElements="curseOfElements",giftOfArthas="giftOfArthas"}
+-- What the page of each class asks besides: its word for the class, the options, the distance and the reaction (presets.ts,
+-- defaults.siml, builds/*.siml).
+local pages={
+ ROGUE=function() return "rogue","{}",5 end,
+ HUNTER=function(o) return "hunter",'{"quiverBonus":18714,"ammo":18042,"petType":'..quote(o.pet and o.pet~="PetNone" and o.pet or "PetNone")..',"petUptime":'..(o.uptime or 1)..(o.cobra and ',"cobraReflexes":true' or "")..(o.style=="sv_weave" and ',"missedWeaves":0.1' or "").."}",(o.style=="sv_melee") and 5 or 12 end,
+ PALADIN=function() return "retributionPaladin","{}",25 end,
+ WARRIOR=function(o) return "dpsWarrior",'{"queueDelay":250,"startingRage":50,"useBattleShout":true,"defaultStance":"WarriorStanceBerserker","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",25 end,
+ MAGE=function() return "mage",'{"defaultMageArmor":"MageArmorMageArmor"}',20 end,
+ PRIEST=function() return "dpsPriest",'{"armor":"InnerFire","preShadowform":true}',20 end,
+ WARLOCK=function(o,b)
+  local D=S.class.combat
+  local demon,gift
+  if D and D.demons then demon,gift=D.demons(b.talents or {},D.style(b),o) end
+  return "warlock",'{"armor":"DemonArmor","soulShards":32,"summon":'..quote(demon or "NoSummon")..',"sacrificedDemon":'..quote(gift or "NoSummon")..',"curseOptions":'..quote(o.noCurse and "NoCurse" or "Elements").."}",20
+ end,
+ SHAMAN=function() return "elementalShaman","{}",20 end,
+ DRUID=function() return "balanceDruid","{}",20 end,
+ -- The second engine of a class has a page of its own (Stage.lua). Then come its reaction, the options that are not those of the
+ -- class, whether he stands in front, whether the enemy bleeds.
+ ["SHAMAN.enhancement"]=function(o)
+  local sits=({flametongue="FlametongueWeapon",frostbrand="FrostbrandWeapon",rockbiter="RockbiterWeapon",none="NoImbue"})[o.imbue or ""] or "WindfuryWeapon"
+  return "enhancementShaman",'{"imbueMh":'..quote(sits).."}",5,"100"
+ end,
+ ["DRUID.cat"]=function(o)
+  return "feralCatDruid","{}",25,nil,(o.place and ',"cannotShredTarget":true' or "")..(o.bleeding and not o.bloodless and ',"assumeBleedActive":true' or ""),o.place=="front",o.bloodless
+ end,
+}
+X.pages=pages
+local function object(t) local keys={};for k in pairs(t) do keys[#keys+1]=k end;table.sort(keys);for j,k in ipairs(keys) do keys[j]=quote(k)..":"..t[k] end;return "{"..table.concat(keys,",").."}" end
+function X.fight(b,d)
+ local D=S.class.combat
+ local t,sides=d.target,{raidBuffs={},partyBuffs={},buffs={},debuffs={}}
+ for name,on in pairs(b.buffs) do
+  local plain=name:gsub("2$","")
+  local side=on and part[plain]
+  if side then
+   local value=number[plain]
+   if value and plain~=name then value=2 end
+   -- The totem of a group that improved it gives a fifth more.
+   if plain=="manaSpringTotem" then value=(db.buffs[plain].mp5 or 0)>=30 and 2 or 1 end
+   sides[side][plain]=tostring(value or true)
+  end
+ end
+ for word,name in pairs(weakens) do if t[word] then sides.debuffs[name]="true" end end
+ -- ---- what he drinks and spreads: one place for each kind, a list for the elixirs and for the rest (ConsumesSpec).
+ local drinks,elixirs,rest={},{},{}
+ for id,on in pairs(b.consumes) do
+  local x=on and db.consumes[id]
+  local kind=x and x.kind
+  local place=kind==1 and ((x.mana or D and D.potions and D.potions[id]) and "resourcePotId" or "offensivePotId") or kind==2 and "flaskId" or kind==3 and id~=12217 and "foodId"
+   or kind==5 and id~=10646 and "explosiveId" or kind==12 and "conjuredId" or (kind==13 or kind==6) and "mhWeaponImbueId"
+  if kind==11 then elixirs[#elixirs+1]=id elseif place and not drinks[place] then drinks[place]=tostring(id) elseif x then rest[#rest+1]=id end
+ end
+ for slot,place in pairs({[16]="mhImbueId",[17]="ohImbueId"}) do if b.stones[slot] then drinks[place]=tostring(b.stones[slot]) end end
+ for hand,place in pairs({mh="mhWeaponImbueId",oh="ohWeaponImbueId"}) do
+  local poison=S.describe.poison(b.poisons[hand])
+  if poison then drinks[place]=tostring(poison.id) end
+ end
+ table.sort(elixirs);table.sort(rest)
+ if #elixirs>0 then drinks.elixirIds="["..table.concat(elixirs,",").."]" end
+ if #rest>0 then drinks.extraIds="["..table.concat(rest,",").."]" end
+ -- ---- the outfit
+ local items={}
+ for j,slot in ipairs(order) do
+  local id=b.gear[slot]
+  items[j]=id and object({id=tostring(id),enchant=b.ench[slot] and tostring(b.ench[slot]),randomSuffix=b.suffix[slot] and tostring(b.suffix[slot])}) or "{}"
+ end
+ -- ---- the enemy: the 28th number of the list is his armor, the 30th his health
+ local stats={}
+ for j=1,30 do stats[j]=0 end
+ stats[28],stats[30]=max(0,(t.armor or 3731)-(t.armorReduction or 0)),1428900
+ local page,options,away,reaction,more,front,bloodless=(D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
+ local one=object({level=tostring(t.level or 63),mobType=tostring(t.mob or 0),creatureFamily=tostring(t.family or 0),bleedImmune=bloodless and "true" or nil,stats="["..table.concat(stats,",").."]"})
+ local foes={}
+ for j=1,max(1,t.count or 1) do foes[j]=one end
+ local race=b.race or "Human"
+ return object({
+  player=object({name=quote("DeltaSim"),race=quote("Race"..race),class=quote("Class"..S.class.key:sub(1,1)..S.class.key:sub(2):lower()),talentsString=quote(C.TalentString(b.talents)),
+   equipment='{"items":['..table.concat(items,",").."]}",consumables=object(drinks),buffs=object(sides.buffs),
+   -- The list of priorities of the page, not the one that was left there.
+   rotation='{"type":"TypeAuto"}',[page]='{"options":{"classOptions":'..options..(more or "").."}}",inFrontOfTarget=front and "true" or nil,
+   -- The site reads the race and the options with these beside them only.
+   healingModel="{}",profession1=quote("Engineering"),profession2=(b.gear[13]==13503 or b.gear[14]==13503) and quote("Alchemy") or nil,reactionTimeMs=reaction or "150",reactionTimeMaxMs=reaction or "350",channelClipDelayMs="100",channelClipDelayMaxMs="250",distanceFromTarget=tostring(away)}),
+  raidBuffs=object(sides.raidBuffs),partyBuffs=object(sides.partyBuffs),debuffs=object(sides.debuffs),
+  encounter=object({duration=tostring(d.duration or 180),durationVariation=tostring(d.durationVariation or 0),executeProportion20="0.2",executeProportion35="0.35",targets="["..table.concat(foes,",").."]"}),
+ })
 end
 
 -- ---- in. Returns a sheet part and a report of what was read, or nothing and a reason.

@@ -2,7 +2,7 @@
 -- pick(n) draw from the numbers of the run; token, level and wear say who plays.
 local db,M=DeltaSimCatalog,DeltaSimProfiles
 local builds=token=="ROGUE" and DeltaSimPresets or DeltaSimClasses.active.builds
-local best for j=#builds,1,-1 do if next(builds[j].gear or {}) then best=builds[j] end end
+local best for j=#builds,1,-1 do if next(builds[j].gear or {}) and (not mockRole or builds[j].role==mockRole) then best=builds[j] end end
 local ids,worn,enchant,suffix={},{},{},{}
 -- The catalogue follows the level and the role: a piece that was there when the player dressed can be gone.
 local function some()
@@ -39,7 +39,10 @@ local loaded,asked={},{}
 local function number(x) return tonumber(x) or tonumber(tostring(x):match("item:(%d+)")) end
 local function ready(x) local id=number(x);if loaded[id]==nil and not warm then asked[id]=true;return false end;return id~=nil end
 function arrive()
- for id in pairs(asked) do if chance(.6) then asked[id]=nil;loaded[id]=true;mockEvent("ITEM_DATA_LOAD_RESULT",id,true);mockEvent("GET_ITEM_INFO_RECEIVED",id,true) end end
+ -- The list first: an answer can make the addon ask for another item, and a table is not walked while it grows.
+ local now={}
+ for id in pairs(asked) do now[#now+1]=id end;table.sort(now)
+ for _,id in ipairs(now) do if chance(.6) then asked[id]=nil;loaded[id]=true;mockEvent("ITEM_DATA_LOAD_RESULT",id,true);mockEvent("GET_ITEM_INFO_RECEIVED",id,true) end end
 end
 -- The other answers hang on the question and on the moment: the same one twice in a row, another one later.
 moment=0

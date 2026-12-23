@@ -1,6 +1,6 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [role] [mage] [priest] [shaman] [druid] [warlock]
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [bar] [role] [mage] [priest] [shaman] [druid] [warlock]
     python tests/pictures.py classes [MAGE ...] [27 ...]     three sheets for each class without fights and each level
 
 --english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
@@ -237,6 +237,18 @@ openBags(true)
     ingame.sheet(PREFIX+"infobulles-detail",[[ingame.shot(vm,17068,True)]]);print("apercus/"+PREFIX+"infobulles-detail.png")
     dock.picture(PREFIX+"fiche",before=client());print("apercus/"+PREFIX+"fiche.png")
 
+def bar():
+    """The bar of an answer without a fight, on a Paladin of level 40 who strikes: worse, better, uncertain."""
+    sys.path.insert(0,"tools")
+    import advice
+    advice.SETUP=client()+advice.SETUP
+    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,10=4833,11=2933",lang="en" if PREFIX else "fr")
+    vm.globals().mockWidth=ui.game_width
+    vm.execute("DeltaSimDB.lootAuto=true;C_SkillInfo={GetSkillLineInfoByID=function(id) local n=id==44 and 1 or 200;return {name=id==44 and '%s' or '%s',rank=n,maxRank=200,modifier=0} end};mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockDrain(60000)"%(said("Haches","Axes"),said("Armes","Weapons")))
+    pieces=(7721,870,10574)
+    for id in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(60000);GameTooltip:Hide()"%id)
+    ingame.sheet(PREFIX+"barre",[[ingame.shot(vm,id) for id in pieces]]);print("apercus/"+PREFIX+"barre.png")
+
 def role():
     """What takes the place of the fight for a class that has none."""
     import classes
@@ -244,7 +256,8 @@ def role():
     vm.execute(client()+"begin();E.navigate(3)");show(vm,"role")
 
 def caster(token,roles):
-    """A level 60 class that fights with spells, in each role that fights: the pages that it does not share with the others."""
+    """A level 60 class that fights with spells, in each role that fights: the pages that it does not share with the others. The
+    Shaman has one more that strikes: what he puts on his weapon."""
     import classes
     for role in roles:
         vm=classes.session(token,60)
@@ -252,12 +265,13 @@ def caster(token,roles):
 start();S.state.talentString=learn("%s",60);dress(60);reread();open()
 S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=200;W=S.workshop
 function calm() S.Draw();mockDrain(400000);S.Draw() end'''%role)
-        for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("preparation",'E.lab("prep")'),("habitudes",'E.lab("target")')):
+        for name,code in (("equipement","E.navigate(1)"),("combat","E.navigate(3)"),("preparation",'E.lab("prep")'),("habitudes",'E.lab("target")'),
+         *([("arme",'E.lab("pieces",16);W.rooms.pieces.pick(16,"imbue")')] if role=="enhancement" else [])):
             vm.execute(code+";calm()");show(vm,"%s-%s-%s"%(token.lower(),role,name))
 def mage():caster("MAGE",("frost","fire","arcane"))
 def priest():caster("PRIEST",("shadow",))
-def shaman():caster("SHAMAN",("elemental",))
-def druid():caster("DRUID",("balance",))
+def shaman():caster("SHAMAN",("elemental","enhancement"))
+def druid():caster("DRUID",("balance","cat"))
 def warlock():caster("WARLOCK",("affliction","demonology","destruction"))
 
 def of_class(token,level):
@@ -301,7 +315,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","role","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","role","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
@@ -316,7 +330,7 @@ def run(names=()):
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"role":("role.jpg",1260)}
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"barre":("barre-38.png",None),"role":("role.jpg",1260)}
 def publish(start):
     """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
     page shows stays in apercus."""

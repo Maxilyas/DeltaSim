@@ -82,7 +82,7 @@ function DeltaSimAPL(c,cast,sequence,price,cooldowns)
   if k15 and (arReady-t <= .4) and (bloodFuryReady-t <= .4) and (eluneReady-t <= .4) and (t < sndUntil) and sequence(20572,13750) then return true end
   if k16 and (t < sndUntil) and c13750() then return true end
   if k17 and (arReady-t <= .4) and (eluneReady-t <= .4) and (t < sndUntil) and sequence(1259799,13750) then return true end
-  if c1259799 and (arReady-t >= 114.0) and c1259799() then return true end
+  if c1259799 and (not c13750 or (arReady-t >= 114.0)) and c1259799() then return true end
   if c1259812 and v20 and c1259812() then return true end
   if cPotion and (not k10 or (t < bfUntil)) and cPotion() then return true end
   if c7676 and ((not k11 and (en <= 15)) or (c1259812 and (en <= 25)) or (k11 and (en <= 25) and (garroteUntil-t <= 5) and (ruptureUntil-t <= 5)) or ((left <= 20) and (en <= 25))) and (k11 or (t < eurekaUntil) or (cp < 5) or v16 or (left <= 20)) and c7676() then return true end
@@ -100,20 +100,11 @@ function DeltaSimAPL(c,cast,sequence,price,cooldowns)
   if k31 and v9 and (not v10 or ((en > (price(6774) + price(11294))) and not v10) or not v12 or v14 or v16) and v19 and c11294() then return true end
   return false
  end
- -- The same list while the global cooldown runs: the spells that ignore it.
+ -- What is left of it while the global cooldown runs: an explosive.
  local function locked(t,en,cp,left,coldBlood,sndUntil,bfUntil,markUntil,exposeUntil,garroteUntil,ruptureUntil,hemoUntil,ghostUntil,arUntil,eluneUntil,eurekaUntil,bfReady,arReady,bloodFuryReady,eluneReady,eurekaReady,shankReady,cbReady,premedReady,ghostReady)
-  local v10 = (k32 and (sndUntil-t <= 2)) -- SnD Fall Imminent
-  local v16 = (k33 and (not (t < exposeUntil) or (exposeUntil-t <= 16))) -- Expose - Low Duration
-  local v18 = (k33 and v16) -- Expose - Prevent Other Finishers
   local v20 = (c1259812 and (eurekaReady-t <= .4) and (not c13750 or (t < arUntil) or (arReady-t > 120) or (left < arReady-t))) -- Gnome Eureka - Should Cast
-  if c20572 and (not k10 or (t < bfUntil)) and c20572() then return true end
   if ((t < sndUntil) or (t < markUntil)) and cooldowns(true) then return true end
   if v20 and not (en >= 90) then return false end
-  if c1259799 and (arReady-t >= 114.0) and c1259799() then return true end
-  if c1259812 and v20 and c1259812() then return true end
-  if cPotion and (not k10 or (t < bfUntil)) and cPotion() then return true end
-  if c14183 and (cp <= 3) and c14183() then return true end
-  if c14177 and ((cp == 5) or (k22 and (cp >= 4))) and not v10 and (en >= price(11300)) and not v18 and not (t < eluneUntil) and c14177() then return true end
   return false
  end
  return free,locked

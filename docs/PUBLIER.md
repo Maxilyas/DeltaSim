@@ -36,6 +36,8 @@ Un modérateur regarde la fiche dès qu’elle a un fichier. GitHub l’envoie �
 
 **Ensuite.** Fusionne sur `main`. Nouveau numéro de version : la publication part seule. Même numéro : rien ne se passe.
 
+**La version du jeu.** La fiche n’annonce que celle que tout le monde joue : le premier numéro de la ligne `## Interface` du manifeste, 16001 pour la 1.60.1. Les suivants sont des royaumes de test : l’addon s’y charge, CurseForge n’en sait rien. Quand l’un d’eux passe en ligne, son numéro vient en premier. `python tests/client_api.py` compare ce premier numéro au [client en ligne](https://github.com/Gethe/wow-ui-source/tree/forever).
+
 La page du travail dit ce qui est parti. Le fichier attend alors la modération de CurseForge. Sans clé ou sans numéro, la version se crée sur GitHub, rien ne part chez CurseForge, et le travail reste vert. Chaque version a besoin de [son changelog](CURSEFORGE.md) : s’il manque, le travail s’arrête et le dit.
 
 ## 5. Les réglages facultatifs

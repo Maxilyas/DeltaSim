@@ -556,6 +556,7 @@ function E.NewFight(c)
   local seen,miss,dodge,glance,top
   return function(u)
    r.casts=r.casts+1
+   if main and rare.form then rare.form() end
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss+(dual and E.mech.dualWieldMissPenalty or 0)-tbl.hit-rare.hit/100)
@@ -683,6 +684,39 @@ function E.NewFight(c)
   if d then dots[pr.key]=d end
   -- plain: no defense type in the game's files. It lands without a roll and crits at the class's base chance alone, zero here.
   local steady,share=E.wounds.steady[def.spell] or def.plain,E.wounds.meets[def.spell]
+  -- The other enemies that it reaches have rolls of their own, and a damage over time that ends by itself.
+  local reach=E.reach[def.spell]
+  local others,burning=reach and pr.id.." others",reach and dot and {{},{},{},{},{},{},{}}
+  for i,one in ipairs(burning or {}) do dots[others..i]=one end
+  -- One of them: the outcome, then the damage if it has any.
+  local function another(kept,amount)
+   local u,result=roll(others),"hits"
+   local dmg=amount or direct and (low+span*roll(others.." damage"))*(family or 1)*kept
+   if outcome then
+    result=outcome(u)
+    if dmg then
+     if physical then if armorUntil<0 then setArmor() end;dmg=(dmg*might+thorn)*armor else dmg=dmg*other end
+     if result=="crits" then dmg=dmg*2 end
+    end
+   else
+    if spellStats~=stats then spellTable() end
+    if not always and u<spellMiss then result="miss"
+    elseif dmg and canCrit and u>=(always and 1-spellCrit or spellTop) then result="crits";dmg=dmg*1.5 end
+    if dmg then dmg=dmg*magicTaken end
+   end
+   if result=="miss" or result=="dodge" then r[result]=r[result]+1;return false end
+   if dmg then r[result]=r[result]+1;r.dmg=r.dmg+dmg end
+   return true
+  end
+  local function burns(ev)
+   if targets(t)>1 then
+    if spellStats~=stats then spellTable() end
+    r.ticks=r.ticks+1
+    r.dmg=r.dmg+dot.tick*magicTaken*(not steady and roll(others.." tick")<spellCrit and 1.5 or 1)
+   end
+   ev.t=snap(t+dot.period)
+   if ev.t>ev.one.untilT+1e-9 then ev.t=huge;ev.one.ev=nil end
+  end
   local function tick(ev)
    local dmg=dot.tick*(def.magic and magicTaken or physical and might or 1)
    if not steady then
@@ -703,9 +737,22 @@ function E.NewFight(c)
   end
   return function(u,_,white)
    local result="hits"
+   local n=reach and E.reached(reach,targets(t)) or 1
+   local part=n>1 and reach.split and (low+span*roll(damageRoll))/n
+   if n>1 then
+    local kept=1
+    for i=2,n do
+     kept=kept*(reach.keep or 1)
+     if another(kept,part) and burning then
+      local one=burning[i-1]
+      one.untilT=snap(t+dot.dur)
+      if one.ev then one.ev.t=snap(t+dot.period);eventsMoved=true else one.ev=schedule(t+dot.period,burns);one.ev.one=one end
+     end
+    end
+   end
    if direct then
     local s=R[damageRoll]*MUL%MOD;R[damageRoll]=s
-    local dmg=low+s/MOD*span
+    local dmg=part or low+s/MOD*span
     if family then dmg=dmg*family end
     if power then dmg=dmg+power*(c.sp+rare.sp) end
     if torture then dmg=dmg+(rare.tortureEnd>t and rare.tortureStacks or 0) end
@@ -812,7 +859,36 @@ function E.NewFight(c)
     if not d.ev then d.ev=schedule(d.untilT,heals) end
     r.casts=r.casts+1
    end
-  elseif kind=="strike" then return strikeEffect(pr,r) end
+  elseif kind=="strike" then return strikeEffect(pr,r)
+  elseif kind=="shahram" then
+   -- 34, 25 and 10 times in a hundred: flames, will, fist. The other three do nothing for him, or stun (ManaEngine.lua). Each will
+   -- fades at its own time, five at most.
+   local will,fist,turn={str=50,agi=50},{haste=30},0
+   local pickRoll,startRoll,damageRoll=pr.id.." pick",pr.id.." start",pr.id.." damage"
+   return function()
+    r.casts=r.casts+1
+    local pick,after=roll(pickRoll)*100,t+2.03+.8*roll(startRoll)
+    if pick<34 then
+     schedule(after,function() for i=1,targets() do spell(r,125*(.72+.56*roll(damageRoll)),roll(pr.id..(i>1 and " others" or " flames"))) end end)
+    elseif pick<59 then turn=turn%5+1;local key=pr.key..turn;schedule(after,function() buff(key,will,20,1) end)
+    elseif pick>=90 then schedule(after,function() buff(pr.key.."fist",fist,8,1) end) end
+   end
+  elseif kind=="form" then
+   -- Blade of Hanna counts the swings of the main hand, with those that are avoided and those that Heroic Strike replaces.
+   local count,lands=0,special(mhT,c.mhCritBonus,nil,true)
+   local function perfect()
+    r.casts=r.casts+1
+    local result=lands(roll(pr.id.." hit"))
+    r[result]=r[result]+1
+    if result~="miss" and result~="dodge" then
+     if armorUntil<0 then setArmor() end
+     r.dmg=r.dmg+(def.damage*might+thorn)*armor*(result=="crits" and 2 or 1)
+    end
+    buff(pr.key,def.stats,def.dur,1)
+   end
+   rare.form=function() count=count+1;if count>=def.stacks then count=0;schedule(t,perfect) end end
+   rare.formed=function() count=0 end
+  end
   return function() end
  end
  for _,pr in ipairs(c.procs) do
@@ -994,6 +1070,7 @@ function E.NewFight(c)
   heroic=function()
    rage=rage-cost[11567]
    r.casts=r.casts+1
+   if rare.form then rare.form() end
    local result=try()
    if result=="miss" or result=="dodge" then
     if flurryLeft>0 then raging(false,true) end
@@ -1014,6 +1091,7 @@ function E.NewFight(c)
   cleave=function()
    rage=rage-cost[20569]
    r.casts=r.casts+1
+   if rare.form then rare.form() end
    local base,hitOne=50+weapon(mhLow,mhSpan,mhSpeed,"cleave damage"),false
    for j=1,min(2,targets(t)) do
     local result=(j==1 and try or other)()
@@ -1478,6 +1556,7 @@ function E.NewFight(c)
  local function clearCombat()
   phys=c.flatPhysical
   buffAP,buffCrit,buffAgiCrit,rare.spellCrit,rare.hit,rare.expertise,rare.pen,rare.spellHit,rare.sp=0,0,0,0,0,0,0,0,0
+  if rare.formed then rare.formed() end
   rare.mark,rare.markUntil=0,0
   buffHaste=1
   rare.minor,rare.major,rare.item,rare.tortureEnd,rare.tortureStacks=0,0,0,0,0

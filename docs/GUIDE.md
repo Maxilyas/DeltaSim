@@ -1,13 +1,13 @@
-# DeltaSim 0.30.0 • Guide de jeu
+# DeltaSim 0.31.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
-DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne les neuf classes du niveau 1 au niveau 60. Les rôles qui font des dégâts ont en plus un combat simulé au niveau 60, sauf trois : [ta classe et ton rôle](#ta-classe-et-ton-rôle). Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
+DeltaSim répond à une question : **cette pièce améliore-t-elle mon personnage ?** Il accompagne les neuf classes du niveau 1 au niveau 60. Les rôles qui font des dégâts ont en plus un combat simulé au niveau 60, sauf un, le Prêtre Châtiment : [ta classe et ton rôle](#ta-classe-et-ton-rôle). Il ne modifie jamais ton personnage : rien n’est équipé, acheté, appris ni jeté aux dés à ta place.
 
 ## Installer
 
 1. Ferme WoW.
-2. Décompresse le ZIP dans `Interface/AddOns`. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+2. Installe DeltaSim avec l’application CurseForge ([sa fiche](https://www.curseforge.com/wow/addons/deltasim)), ou décompresse le [ZIP](https://github.com/Maxilyas/DeltaSim/releases) dans `Interface/AddOns`. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Lance WoW, connecte ton personnage et tape **`/dsim`** hors combat.
 
 Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pas les nouvelles images. Tes réglages, tes tenues et tes favoris sont gardés.
@@ -37,7 +37,7 @@ Chaque alerte se coupe dans **Réglages**.
 | Flèche rouge | Moins bien | La perte dépasse sa marge d’erreur |
 | « = » ambre | Trop proche, Pareil | L’écart est plus petit que la marge. Les deux se valent, ou il faut plus de combats |
 | « ? » ambre | À vérifier | Un effet de la pièce n’est pas compté |
-| « ± » ambre | Compromis | La pièce gagne d’un côté et perd de l’autre |
+| « ± » ambre | Incertain | La pièce gagne d’un côté et perd de l’autre, et rien ne l’emporte clairement |
 | Trois points | Plus tard, Calcul en cours | Niveau trop bas, ou réponse pas encore prête |
 
 Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie pâle sa marge.
@@ -56,7 +56,11 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 DeltaSim compare les statistiques des deux pièces et ne donne pas de DPS : la référence de calcul ne couvre que le niveau 60.
 
-- Une pièce supérieure sur toutes les statistiques utiles est « mieux ». Sinon c’est un compromis, rangé en **Pour tuer** et **Pour tenir**.
+- **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. À droite se lit l’écart qui pèse le plus, jamais un DPS.
+
+![La barre : moins bien, mieux, incertain](media/barre-38.png)
+
+- Une réponse incertaine range ses écarts en **Pour tuer** et **Pour tenir** : à toi de choisir.
 - Une arme d’un autre type est signalée, avec ta compétence dans ce type. Une arme que tu n’as pas appris à manier est nommée comme telle. Si elle vaut vraiment le détour, la page de l’emplacement la montre avec « À apprendre », chez un maître d’armes.
 - **Dès le niveau 50**, certaines pièces portent aussi une réponse pour plus tard : « Garde cette pièce pour le niveau 60 ». Ce calcul suppose le niveau 60, ton équipement actuel et les talents de ta destination.
 
@@ -68,7 +72,7 @@ Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres
 
 ![La page Rôle d’un Druide de niveau 27](media/role.jpg)
 
-Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier** Armes ou Fureur, du **Paladin** Vindicte, du **Prêtre** Ombre, du **Chaman** Élémentaire et du **Druide** Équilibre. Pour les tanks, les soigneurs, le Druide Chat, le Chaman Amélioration et le Prêtre Châtiment, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
+Au niveau 60, DeltaSim simule les combats du **Voleur**, du **Chasseur**, du **Mage** et du **Démoniste**, du **Guerrier** Armes ou Fureur, du **Paladin** Vindicte, du **Prêtre** Ombre, du **Chaman** Élémentaire ou Amélioration et du **Druide** Équilibre ou Chat. Pour les tanks, les soigneurs et le Prêtre Châtiment, il compare les pièces par leurs statistiques, à tous les niveaux. Il le dit et ne donne pas de DPS.
 
 Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide peut être un chat, un ours, un lanceur de sorts ou un soigneur, un Paladin peut tuer, soigner ou tenir, et chacun regarde d’autres statistiques.
 
@@ -76,11 +80,11 @@ Sans combat simulé, une page **Rôle** prend la place de **Combat**. Un Druide 
 - **En vert et en rouge**, ce qui compte pour ton rôle. En gris, ce qui ne compte pas.
 - **« À savoir »** dit ce qu’aucune statistique n’écrit : l’arme lente ou rapide, ce qui change à un niveau. Avant le niveau 60, un Voleur et un Chasseur lisent la même chose sur la page Combat. Un Chasseur y voit aussi s’il lui manque un carquois, ou de meilleures munitions chez les marchands.
 - **Au niveau 60, avec des points**, la page dit où tu en es du plafond : « 7 / 8 % » à côté du toucher. Au-delà, un point de plus vaut moins, ou rien.
-- **Un compromis** est rangé en **Pour tuer**, **Pour tenir** et **Pour soigner**.
+- **Une réponse incertaine** range ses écarts en **Pour tuer**, **Pour tenir** et **Pour soigner**.
 - **Un bonus d’ensemble** fait de statistiques est compté avec elles. **Un effet spécial** ne l’est pas : quand il peut changer la réponse, la pièce est « à vérifier ».
 - **L’Atelier** garde les salles **Pièces** et **Talents**, et **Tenues** quand ton rôle a des points.
 
-**Des points au niveau 60.** WoWSims publie le poids de chaque statistique pour certains rôles : le Guerrier Protection, tous ceux du Prêtre, le Chaman Amélioration, le Druide Équilibre, Chat et Ours. DeltaSim s’en sert pour résumer une pièce en un nombre. Sous un point d’écart, il ne tranche pas. **Réglages**, puis **Calcul**, permet de revenir aux statistiques. Les autres rôles n’ont pas de poids publié : ils gardent les statistiques.
+**Des points au niveau 60.** WoWSims publie le poids de chaque statistique pour certains rôles : le Guerrier Protection, tous ceux du Prêtre, le Druide Équilibre, Chat et Ours. DeltaSim s’en sert pour résumer une pièce en un nombre. Sous un point d’écart, il ne tranche pas. **Réglages**, puis **Calcul**, permet de revenir aux statistiques. Les autres rôles n’ont pas de poids publié : ils gardent les statistiques.
 
 ## La fenêtre
 
@@ -105,7 +109,7 @@ La rangée du haut montre chaque pièce que tu portes et, dessous, ce que tu peu
 
 En dessous, ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte.
 
-**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, des pièces sans enchantement, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce.
+**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
@@ -123,7 +127,7 @@ Les lieux vont du plus facile au plus dur, selon ce que tu as déjà vaincu. Le 
 
 *Pour les rôles qui ont un combat simulé. Les autres trouvent ici leur [rôle](#ta-classe-et-ton-rôle).*
 
-Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. Quand ton mana est presque vide avant la fin, la page dit vers quel moment : quelques points de mana comptent alors autant que des dégâts. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet.
+Tes dégâts par technique, le même personnage en solo, en donjon et en raid, et ce que vaut chaque statistique. Quand ton mana est presque vide avant la fin, la page dit vers quel moment : quelques points de mana comptent alors autant que des dégâts. **Mes vrais combats** compare ce que tu fais en jeu à ce que ta tenue permet, avec les améliorations que tu avais vraiment sur toi.
 
 **À tous les niveaux et pour tous les rôles**, le même bouton montre ton vrai DPS, lu dans le compteur du jeu : chaque technique, combien de fois elle a servi, et combien elle a fait par coup.
 
@@ -147,7 +151,7 @@ Mets ce que tu veux sur ton personnage d’essai. Chaque ligne montre ce qu’el
 | --- | --- |
 | **Pièces** | N’importe quel objet du jeu, son enchantement, son suffixe, ses poisons et ses pierres. **Tout le personnage** classe tes enchantements par gain ou par or. Les poisons se comparent par paire, une main avec l’autre |
 | **Talents** | Les trois arbres, avec la valeur de chaque talent. **Mes meilleurs talents** dit quels points déplacer pour ta tenue et ton combat. Les spécialisations connues, ou un code WoWSims |
-| **Préparation** | Les améliorations de ton groupe, tes potions, les affaiblissements de l’ennemi |
+| **Préparation** | Les améliorations de ton groupe, tes potions, les affaiblissements de l’ennemi. **Comme en ce moment** lit ce que tu as sur toi |
 | **Adversaire** | Une cible ou un lieu en image, la durée, le niveau, l’armure, le nombre de cibles, et tes habitudes de jeu. **Régler ma façon de jouer** trouve celles qui rapportent le plus |
 | **Tenues** | Comparer des tenues entières et ce que rapporte chaque pièce, lire celle d’un autre joueur, chercher la meilleure, puis les talents qui lui vont, importer et exporter |
 
@@ -190,7 +194,7 @@ Ce qui n’est pas compté : ta survie, les soins, les déplacements, les change
 
 ## Mode EP
 
-Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire, **Réglages**, puis **Calcul**, propose une comparaison par points : chaque statistique est multipliée par un poids publié par WoWSims. Le résultat est immédiat et ne simule aucun combat. Le mode DPS reste conseillé.
+Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou Amélioration, **Réglages**, puis **Calcul**, propose une comparaison par points : chaque statistique est multipliée par un poids publié par WoWSims. Le résultat est immédiat et ne simule aucun combat. Le mode DPS reste conseillé.
 
 ## Commandes
 

@@ -17,8 +17,8 @@ STATE=('t en cp left coldBlood sndUntil bfUntil markUntil exposeUntil garroteUnt
 OPTIONS=['useSnD','backstab','stealth','ambush','expose','useVanishGarrote','ambushGhost','ambushVanish','prioSlice']
 READY={13877:'bf',13750:'ar',20572:'bloodFury',1259799:'elune',1259812:'eureka',1329549:'shank',14177:'cb',14183:'premed',14278:'ghost'}
 AURA={6774:'snd',13877:'bf',1325758:'mark',11198:'expose',11290:'garrote',11275:'rupture',16511:'hemo',1329326:'ghost',13750:'ar',1259799:'elune',1259812:'eureka'}
-# Spells that can be used while the global cooldown runs. Vanish waits for it (Abilities.lua).
-FREE={20572,14177,1259799,1259812,14183,-1}
+# No spell of the list goes while the global cooldown runs: each one that has none is a major cooldown, and waits for it
+# (apl_actions_casting.go, majorCooldownWaits), but for the second of a sequence.
 OPS=dict(OpGe='>=',OpLe='<=',OpLt='<',OpGt='>',OpEq='==',OpAdd='+')
 
 class Node:
@@ -138,6 +138,10 @@ class Compiler:
         if 'castSpell' in a:
             spell=a['castSpell']['spellId']
             id=spell.get('spellId',spell.get('itemId',-1))
+            # A condition on a spell that the character does not know is dropped (newValueSpellTimeToReady): without Adrenaline Rush,
+            # Elune's Light goes as soon as it is ready.
+            alone=a.get('condition',{}).get('cmp',{}).get('lhs',{}).get('spellTimeToReady')
+            if alone:when=join('or',[Node(None,True,'not',[Node(f"known[{alone['spellId']['spellId']}]",True)]),when])
             # Optional player overrides keep the WoWSims rules when unset.
             if id==11300:when=self.finisher(when)
             if id==11275:
@@ -175,7 +179,7 @@ class Compiler:
         self.dynamic=set();out=[]
         for ids,when,cmd in lines:
             fixed,parts=[],when.parts if when and when.kind=='and' else [when] if when else []
-            if locked and ids and not (ids==[0] or len(ids)==1 and ids[0] in FREE):continue
+            if locked and ids and ids!=[0]:continue
             # A trinket waits for the end of the global cooldown, only an explosive goes while it runs (major_cooldown.go,
             # getFirstReadyMCD): the engine is told.
             if locked and ids==[0]:cmd='cooldowns(true)'
@@ -206,7 +210,7 @@ class Compiler:
         return ['function DeltaSimAPL(c,cast,sequence,price,cooldowns)',' local T,known = c.talents,c.known']+[
             ' local %s = cast[%d]'%x for x in self.casts]+[f[1:] for f in flags]+[
             ' -- One pass of the priority list. True after a cast: look again.',' local function free('+args+')']+free+[' end',
-            ' -- The same list while the global cooldown runs: the spells that ignore it.',' local function locked('+args+')']+locked+[
+            ' -- What is left of it while the global cooldown runs: an explosive.',' local function locked('+args+')']+locked+[
             ' end',' return free,locked','end']
 
 def build():

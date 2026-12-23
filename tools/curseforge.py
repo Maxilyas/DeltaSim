@@ -5,7 +5,8 @@
     python tools/curseforge.py upload <zip> [--dry-run] the archive and its changelog; --dry-run sends nothing
     python tools/curseforge.py note <tag> <file>        writes on the GitHub release that CurseForge has the archive
 
-The archive says everything about itself: its version and the versions of the game it is for (## Interface).
+The archive says everything about itself: its version and the version of the game it is for, the first number of ## Interface.
+The numbers after it are test realms: the addon loads there, and CurseForge is not told, for its players are elsewhere.
 The settings come from the environment, never from the command line, which a log or another process can show:
 
     CF_API_KEY         the key of the author. It goes to wow.curseforge.com alone and is never printed.
@@ -39,6 +40,9 @@ def field(manifest,name):
     found=re.search(r'(?m)^## '+re.escape(name)+r':[ \t]*(.*?)[ \t]*\r?$',manifest)
     return found[1] if found else None
 def interfaces(manifest):return [int(n) for n in re.findall(r'\d+',field(manifest,'Interface') or '')]
+def online(manifest):
+    """The version that everybody plays: the first one of the line."""
+    return interfaces(manifest)[:1]
 def game(number):
     """16001 is the version 1.60.1 of the game."""
     return '%d.%d.%d'%(number//10000,number//100%100,number%100)
@@ -129,7 +133,7 @@ def give(**values):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:f.write(lines)
 
 def upload(path,dry=False,env=os.environ,site=SITE):
-    version,manifest=read(path);changes=notes(version);numbers=interfaces(manifest)
+    version,manifest=read(path);changes=notes(version);numbers=online(manifest);tests=interfaces(manifest)[1:]
     key=(env.get('CF_API_KEY') or '').strip()
     kind=(env.get('CF_RELEASE_TYPE') or 'beta').strip().lower()
     if kind not in ('alpha','beta','release'):raise Stop('CF_RELEASE_TYPE vaut %r. Choix : beta, release, alpha.'%kind)
@@ -141,7 +145,8 @@ def upload(path,dry=False,env=os.environ,site=SITE):
     if (env.get('CF_MANUAL_RELEASE') or '').strip().lower()=='true':metadata['isMarkedForManualRelease']=True
     data=Path(path).read_bytes()
     say('**DeltaSim %s** · %s · %d octets · SHA-256 `%s`'%(version,kind,len(data),hashlib.sha256(data).hexdigest()),
-        'Projet CurseForge : %s · versions du jeu : %s'%(project or 'numéro absent',', '.join(map(game,numbers))))
+        'Projet CurseForge : %s · version du jeu : %s'%(project or 'numéro absent',', '.join(map(game,numbers)) or 'absente'),
+        *(['L’addon se charge aussi sur un royaume de test (%s) : CurseForge ne l’annonce pas.'%', '.join(map(game,tests))] if tests else []))
     missing=[text for text,there in (('le secret CF_API_KEY',key),('le numéro du projet (variable CF_PROJECT_ID)',project)) if not there]
     unknown=[]
     if key:

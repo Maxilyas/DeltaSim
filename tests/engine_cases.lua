@@ -7,12 +7,15 @@ local presets=class.builds or DeltaSimPresets
 local known=#presets
 if class.key=="PALADIN" then while not presets[known].style do known=known-1 end end
 -- A class that casts with some of its roles only: their builds are the first ones too.
-if DeltaSimCasters and class.fights then while not class.fights[presets[known].role] do known=known-1 end end
+if DeltaSimCasters and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
+-- One engine of two only plays the builds of its own roles, wherever they are in the list (DeltaSim/Stage.lua).
+local own={}
+for j=1,known do if not class.engines or class.engines[presets[j].role]==class.engine then own[#own+1]=j end end
 local rogue=class.key=="ROGUE"
-local X=DeltaSimCasters -- a class that casts keeps the effects of its pieces in a table of its own
+local X=(not class.engines or class.engine=="caster") and DeltaSimCasters or nil -- a class that casts keeps the effects of its pieces in a table of its own
 -- The builds of the roles that its engine does not play come last.
-if X and class.fights then while not class.fights[presets[known].role] do known=known-1 end end
-engineCases={}
+if X and class.fights and not class.engines then while not class.fights[presets[known].role] do known=known-1 end end
+engineCases={first=own[1],casts=X}
 local C=engineCases
 local function moving(id,i) if X then return X.procs[id]~=nil or X.uses[id]~=nil end return not not i.effects end
 -- Level 60 pieces of the released phase that fit a slot, best item level first.
@@ -40,7 +43,7 @@ function C.settings(f)
 end
 local base={ROGUE=3,HUNTER={mm=1},PALADIN=1}
 function C.sheet(raid,index)
- return M.preset(index or 1,raid,"Human")
+ return M.preset(index or own[1],raid,"Human")
 end
 -- About forty replacements of one piece on a preset sheet: {group, label, apply(sheet)}.
 function C.replacements(index)
@@ -108,7 +111,8 @@ table.sort(consumes)
 local buffs={}
 for name in pairs(db.buffs) do buffs[#buffs+1]=name end
 table.sort(buffs)
-local races=class.key=="WARRIOR" and M.races or class.key=="DRUID" and {"NightElf","Tauren","HighOrderSkyborne","WindshaperSkyborne"} or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
+local strikes=class.key=="SHAMAN" and class.engine=="mana" -- the second engine of the Shaman
+local races=(class.key=="WARRIOR" or strikes) and M.races or class.key=="DRUID" and {"NightElf","Tauren","HighOrderSkyborne","WindshaperSkyborne"} or {"Human","Dwarf","NightElf","Gnome","HighOrderSkyborne","Orc","Undead","Troll","WindshaperSkyborne"}
 local families={}
 for name in pairs(class.families or {}) do families[#families+1]=name end
 table.sort(families)
@@ -119,7 +123,7 @@ function C.random(k)
  local function pick(t) return t[math.floor(u()*#t)+1] end
  local function range(a,b) return a+math.floor(u()*(b-a+1)) end
  local function maybe(p) return u()<p or nil end
- local b=M.preset(range(1,known),u()<.6,pick(races))
+ local b=M.preset(own[range(1,#own)],u()<.6,pick(races))
  local o=b.options
  for _=1,range(0,6) do
   local id=pick(u()<.75 and effects or all)
@@ -178,8 +182,23 @@ function C.random(k)
   -- Talents of all kinds, as for the Warrior: a build with some points taken away, others added without a look at the tree.
   b.loose=true
   for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
+ elseif strikes then
+  if maybe(.4) then o.imbue=pick({"flametongue","frostbrand","rockbiter","none"}) end
+  if maybe(.25) then o.air=pick({"grace","none"}) end
+  if maybe(.25) then o.fire=pick({"searing","none"}) end
+  if maybe(.25) then o.shock=pick({"frost","none"}) end
+  for _,name in ipairs({"noFlame","noStorm","noBolt","noNova","noChain","noEarth","noSpring","noWater","noRage","bookFlame","bookStrength","bookGrace"}) do if maybe(.1) then o[name]=true end end
+  -- Talents of all kinds, as for the Warrior: lightning that takes time, no Stormstrike, no Flurry.
+  b.loose=true
+  for _=1,range(0,8) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="SHAMAN" then
   for _,name in ipairs({"noFlame","noChain","noMastery","noLowRank","noFireTotem","noNova","noSpring","noTide","noWater","noGroupTotems","bookFlame"}) do if maybe(.1) then o[name]=true end end
+ elseif class.key=="DRUID" and class.engine=="mana" then
+  -- The cat: where he stands, a target that bleeds or cannot, techniques left out, and points moved without a look at the tree.
+  for _,name in ipairs({"bleeding","bloodless","noRip","noRake","noShift","noInnervate","noFaerie","ready","bookBite"}) do if maybe(.12) then o[name]=true end end
+  if maybe(.3) then o.place=pick({"side","front"}) end
+  b.loose=true
+  for _=1,range(0,6) do local t=pick(pick(DeltaSimData.talentTrees).talents);b.talents[t.key]=range(0,t.max);if b.talents[t.key]==0 then b.talents[t.key]=nil end end
  elseif class.key=="DRUID" then
   for _,name in ipairs({"noMoonfire","noSwarm","noStarfire","noHurricane","bookStarfire"}) do if maybe(.1) then o[name]=true end end
   if maybe(.3) then o.innervate=pick({"gift","never"}) end

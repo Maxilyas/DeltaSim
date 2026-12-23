@@ -76,7 +76,13 @@ function B.show(id,rows,ground)
  B.memory=memory(ground or B.base)
  B.blocked=(S.live.level~=60 or S.facts.available()) and S.text("reason.level") or B.base.needsTalents and not next(B.base.talents) and S.text("reason.talents") or B.ref.error or nil
  B.guessed=nil
- for _,row in ipairs(rows) do row.value,row.guess=not row.fixed and B.memory.values[row.key] or row.fixed or nil,nil end
+ -- After a change of the sheet or of the fight, a line keeps its last number as an estimate until its new fights: grey, with the
+ -- sign of "about". The list stays readable and in its order.
+ for _,row in ipairs(rows) do
+  local old=row.value or row.guess
+  row.value,row.guess=not row.fixed and B.memory.values[row.key] or row.fixed or nil,nil
+  if not row.value and not S.ep and old and not old.same and old.delta and old.n~=0 then row.guess={delta=old.delta,margin=old.margin,old=true} end
+ end
  -- A list that was read on this very sheet has its estimates back at once, whatever happened in between.
  local read
  for _,one in ipairs(kept) do if one.memory==B.memory and one.id==id then read=one end end
@@ -106,7 +112,8 @@ end
 function B.count()
  local done,total=0,0
  for j,row in ipairs(B.rows) do
-  if j<=B.limit or row.value or row.guess then total=total+1;if row.value or row.error or row.guess then done=done+1 end end
+  local guess=row.guess and not row.guess.old
+  if j<=B.limit or row.value or guess then total=total+1;if row.value or row.error or guess then done=done+1 end end
  end
  B.done,B.total=done,total
 end
@@ -191,7 +198,7 @@ local function estimate(stage)
  end
  local news
  for _,one in ipairs(list) do
-  local v=not one.row.guess and Q.value(model,one.terms)
+  local v=(not one.row.guess or one.row.guess.old) and Q.value(model,one.terms)
   if v then one.row.guess,news={delta=v.delta,margin=v.margin},true end
  end
  B.guessed=stage
@@ -206,7 +213,7 @@ local function todo(quick)
  if quick then return end
  for j,row in ipairs(B.rows) do
   if j>B.limit then break end
-  if open(row,B.first) and not row.guess then return row,B.first end
+  if open(row,B.first) and (not row.guess or row.guess.old) then return row,B.first end
  end
  for _,row in ipairs(B.seen) do if open(row,B.firm) then return row,B.firm end end
  -- wanted: the lines whose numbers the player came for get the margin of a settled one.

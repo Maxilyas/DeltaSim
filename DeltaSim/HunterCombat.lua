@@ -12,6 +12,10 @@ local function normal(w) return w and (w.two and 3.3 or w.type=="Dagger" and 1.7
 -- Melee weave: the shooting spot, the melee stop, the edge of melee, the edge of shot range, the pull.
 local SPOT,CLOSE,EDGE,REACH,PULL=13.19,4.99,5,5+8-4/3,25
 local POLL=.25
+-- Pieces of the class that change one of his spells or his pet (sim/hunter/item_armor.go, item_sets.go, item_trinkets.go).
+D.read={[16403]="arcane",[16530]="arcane",[16463]="multi",[16571]="multi",[22862]="multi",[23279]="multi",[272495]="multi",[272536]="multi",[272715]="multi",[272772]="multi",
+ [18355]="collar",[226883]="claws",[278238]="effect.cheapSpells"}
+DeltaSim.language.follow(function() for id,word in pairs(D.read) do DeltaSimEffectInfo.tips[id]=DeltaSim.texts["relic."..id] or DeltaSim.texts[word] or DeltaSim.text("relic."..word) end end)
 function D.fight(c,f,own,k)
  local p=c.profile
  local T,O=p.talents,p.options
@@ -29,17 +33,25 @@ function D.fight(c,f,own,k)
  local pet=class.families[O.pet]
  local diff=max(0,min(3,(p.target.level or 63)-60))
  local cost,meleeCost=1-.03*(T.efficiency or 0),1-.30*(T.resourcefulness or 0)
+ -- Thornrot Treads: his spells of a school of magic. Aimed Shot, Multi-Shot, Sniper Shot, a hawk and a kick are physical.
+ local light=D.read[p.equipment[8] or 0] and .99 or 1
+ local magicCost=cost*light
  -- Resourcefulness lowers the cost of traps, Survivalist's Discipline their shared cooldown.
- local trapCost,trapCD=1-.30*(T.resourcefulness or 0),30*(1-.20*(T.survivalistsDiscipline or 0))-((p.sets[2101] or 0)>=3 and 3 or 0)
+ local trapCost,trapCD=light*(1-.30*(T.resourcefulness or 0)),30*(1-.20*(T.survivalistsDiscipline or 0))-((p.sets[2101] or 0)>=3 and 3 or 0)
  local edge,savage=.06*(T.predatorsEdge or 0),2*(T.savageStrikes or 0)
  local critShot=2+.06*(T.mortalShots or 0)
  local setCD=(p.sets[2101] or 0)>=5 and 1 or 0
+ local gloves=D.read[p.equipment[10] or 0]
+ local collar=(p.equipment[13]==18355 or p.equipment[14]==18355) and 1.02 or 1
+ local shotCost=(189-(gloves=="arcane" and 15 or 0))*magicCost
  local ammo=O.ammo or 17.5
  local expose=T.exposePrey and .05*T.exposePrey
  local deadly=T.deadlyAspects and .02*T.deadlyAspects
  local rapidCD=300-60*(T.rapidKilling or 0)
  local damage=(pet and 1+.01*(T.focusedFire or 0) or T.loneWolf and 1.15 or 1)
- if (p.target.mob or 0)>0 then damage=damage*(1+.01*(T.improvedTracking or 0)) end
+ -- Nobody tracks a machine (talents_survival.go).
+ local creature=p.target.mob or 0
+ if creature>0 and creature~=7 then damage=damage*(1+.01*(T.improvedTracking or 0)) end
  local rangedDamage=1+.01*(T.rangedWeaponSpecialization or 0)
  local noRapid,noTrap,noVolley,noSting,noArcane,noAimed,noMulti=O.noRapid,O.noTrap,O.noVolley,O.noSting,O.noArcane,O.noAimed,O.noMulti
  local hasHawk,hasKick,hasSniper=T.summonHawk,T.striderKick,T.sniperShot
@@ -48,7 +60,7 @@ function D.fight(c,f,own,k)
  f.mark=90
  f.castingRegen=.25*(T.bestialDiscipline or 0)
  f.recuperation=.25*(T.rapidRecuperation or 0)
- f.petCrit=max(p.crit,p.rangedCrit)+2*(T.ferocity or 0)
+ f.petCrit=max(p.crit,p.rangedCrit)+2*(T.ferocity or 0)+(gloves=="claws" and 2 or 0)
 
  ------------------------------------------------------------------------------
  -- What a fight changes
@@ -80,7 +92,7 @@ function D.fight(c,f,own,k)
  end
  -- Rapid Fire speeds melee swings as well as shots, on top of Quick Strikes (reference logs).
  local function meleeHaste(t)
-  return p.hasteMult*f.speed*(melee and t<quickUntil and 1.30 or 1)*(t<rapidUntil and 1.4 or 1)
+  return p.hasteMult*f.speed*f.swift*(melee and t<quickUntil and 1.30 or 1)*(t<rapidUntil and 1.4 or 1)
  end
 
  ------------------------------------------------------------------------------
@@ -121,13 +133,13 @@ function D.fight(c,f,own,k)
   local r,hit=record(name),attack(name,"shot",nil,critShot)
   local flight=name=="Multi-Shot" and 30 or name=="Sniper Shot" and 60 or 40
   local spread=name=="Multi-Shot"
-  local mult=spread and 1+.05*(T.barrage or 0) or 1
+  local mult=spread and (1+.05*(T.barrage or 0))*(gloves=="multi" and 1.04 or 1) or 1
   local damageRoll,others=name.." damage",name.." adds"
   local heard=normalized and bowSpecial or bowWhite
   return function(t)
    -- Damage is credited on impact. A shot still in flight at the end contributes nothing.
-   -- The hybrid stands at the shooting spot after the pull. Other ranged profiles use 25 yd.
-   local distance=dist or (melee and 12 or 25)
+   -- The hybrid stands at the shooting spot after the pull. Whoever shoots walks from 25 yards to 12 in the first two seconds.
+   local distance=dist or 12
    if t+distance/flight>f.duration then r.casts=r.casts+1;return end
    local base=bow.min+(bow.max-bow.min)*roll(damageRoll)+bow.speed*ammo+f.rap/14*(normalized and 2.8 or bow.speed)+bonus
    local n=spread and min(3,targets()) or 1
@@ -157,6 +169,9 @@ function D.fight(c,f,own,k)
   castShot,castCost=play,amount*cost
   at("cast",casting,landCast)
  end
+ -- Haste shortens the global cooldown of a spell: a sting, a trap, the mark. A shot or a blow always holds a second and a half
+ -- (core/cast.go, IgnoreHaste).
+ local quick,holds=max(1,1.5/p.castHaste),1.5
  local sting
  do
   local mult=1+({[0]=0,.06,.13,.20})[T.improvedStings or 0]
@@ -164,6 +179,9 @@ function D.fight(c,f,own,k)
   local extra=p.rangedCrit-p.spellCrit-diff-(diff==3 and 1.8 or 0)
   local stings={}
   -- One sting on target `index`, at the top rank or at rank 4 when mana is short.
+  -- The miss of a shot, as the target's level and the skill with the bow make it.
+  local gap=5*diff-(bow and bow.skill or 0)
+  local flies=5+gap*(gap>10 and .2 or .1)
   local function make(low,index)
    local name=low and "Serpent Sting (R4)" or "Serpent Sting"
    local r,tick=record(name),attack(name,"tick","Nature",critShot)
@@ -177,7 +195,7 @@ function D.fight(c,f,own,k)
    end
    return function(t)
     r.casts=r.casts+1
-    if roll(hitRoll)*100<max(0,5+diff-p.rangedHit) then r.miss=r.miss+1;return end
+    if roll(hitRoll)*100<max(0,flies-p.rangedHit-(k.bonuses())) then r.miss=r.miss+1;return end
     -- 40 yards/s. The hunter stands 25 yards away at the pull, walks in 0.8 s later, or once his opening Volley is over, and
     -- shoots from 12 yards after that, 13.19 for the weave. Rapid Recuperation starts when the sting lands and lasts 15 s,
     -- like the sting, which cannot be renewed before it ends.
@@ -191,6 +209,7 @@ function D.fight(c,f,own,k)
    end
   end
   sting=function(t,low,index)
+   holds=quick
    index=index or 1
    local key=low and -index or index
    local play=stings[key]
@@ -209,14 +228,15 @@ function D.fight(c,f,own,k)
   -- its owner's, kept from the summon (hunter/pets.go).
   local base=2*.7*72.5435
   local power=2*(.3*72.5435+.1*max(p.ap,p.rap)/14)
-  local family=(p.petBonus or 1)*1.25*(1+pet.bonus/100)*(1+.01*(T.focusedFire or 0))*(1+.03*(T.unleashedFury or 0))/(T.loneWolf and 1.15 or 1)
+  -- Command: the pet of an Orc deals a twentieth more, not his hawks (core/racials.go).
+  local family=(p.petBonus or 1)*(p.race=="Orc" and 1.05 or 1)*collar*1.25*(1+pet.bonus/100)*(1+.01*(T.focusedFire or 0))*(1+.03*(T.unleashedFury or 0))/(T.loneWolf and 1.15 or 1)
   -- Tamed Pet Passive raises physical damage alone (school mask 1): breaths and poisons go without it.
   local magicMult=family/(1+pet.bonus/100)
   local frenzyChance=.20*(T.frenzy or 0)
   -- The pet's attack speed: its own Frenzy and Trickster's Dance, and its owner's melee haste, which Rapid
   -- Fire raises for every style and Quick Strikes for the melee one (core/pet.go, dynamic melee speed).
   local function speed(t)
-   return p.hasteMult*catSpeed*f.speed*(frenzy>t and 1.30 or 1)*(dance>t and 1.30 or 1)*(rapidUntil>t and 1.4 or 1)*(melee and quickUntil>t and 1.3 or 1)
+   return p.hasteMult*catSpeed*f.speed*f.pack*(frenzy>t and 1.30 or 1)*(dance>t and 1.30 or 1)*(rapidUntil>t and 1.4 or 1)*(melee and quickUntil>t and 1.3 or 1)
   end
   -- A change of attack speed stretches or shortens what is left of the running swing (core/attack.go,
   -- rescaleSwing). Called when one of these effects starts; it wakes up again when the next one ends.
@@ -274,19 +294,21 @@ function D.fight(c,f,own,k)
     uses[key]=function(t) dust=t+a.dur;k.weaken(a.id,-a.base,"minor",a.dur) end
    elseif key=="TrickstersDance" then uses[key]=function(t) dance=t+a.dur;petPace(t) end
    elseif a.period>0 then
-    local poison=key=="ScorpidPoison"
-    local r,tick,tickRoll=record(a.name),attack(a.name,"petTick","Nature",2),a.name.." tick"
+    -- A wound is physical: the family's damage raises it, no armor stops it.
+    local poison,wound=key=="ScorpidPoison",a.school==1
+    local r,tick,tickRoll=record(a.name),wound and attack(a.name,"bleed") or attack(a.name,"petTick","Nature",2),a.name.." tick"
     -- Both poisons state Periodic Can Crit and are no magic defense: a tick rolls the pet's melee crit
     -- and doubles (spelldata/spell.go, TickOutcome). The family's damage is physical only. Scorpid
     -- Poison's tick reads the stacks, which are gone at the tick that falls with the poison's end.
     local function pulse(t)
      if poison and t>poisonEnd-.001 then return end
-     local crit=f.petCrit+f.crit-diff-(diff==3 and 1.8 or 0)-f.marked-2*(T.ferocity or 0)
-     tick(a.base*magicMult*(poison and poisonStacks or 1)*(wrath>t and 1.5 or 1),crit,roll(tickRoll))
+     local crit,u=f.petCrit+f.crit-diff-(diff==3 and 1.8 or 0)-f.marked,roll(tickRoll)
+     if wound then return tick(a.base*family*(wrath>t and 1.5 or 1)*(u*100<crit and 2 or 1)) end
+     tick(a.base*magicMult*(poison and poisonStacks or 1)*(wrath>t and 1.5 or 1),crit-2*(T.ferocity or 0),u)
     end
     uses[key]=function(t)
      r.casts=r.casts+1
-     if not applied(r,not poison,a.name) then return end
+     if not applied(r,not poison and not wound,a.name) then return end
      if poison then
       poisonStacks=min(5,1+(poisonEnd>t and poisonStacks or 0))
       poisonEnd=t+a.dur
@@ -297,20 +319,26 @@ function D.fight(c,f,own,k)
     local magic=a.school~=1
     local school=magic and (a.school==4 and "Fire" or "Nature") or nil
     local hit,damageRoll,range=attack(a.name,magic and "petSpell" or "petSkill",school),a.name.." damage",RANGE[key]
+    local from,wide=a.base*(1-(a.spread or .12)),2*a.base*(a.spread or .12)
+    if range then from,wide=range[1],range[2]-range[1] end
+    -- The others that it strikes have rolls of their own.
+    local r,others,othersDamage=record(a.name),a.name.." others",a.name.." others damage"
     uses[key]=function(t)
-     local u=roll(damageRoll)
-     local amount=(range and range[1]+(range[2]-range[1])*u or a.base*(.88+.24*u))*(magic and magicMult or family)*(wrath>t and 1.5 or 1)
-     local _,crit=hit(amount,not magic and -f.marked or nil)
-     if crit and roll("frenzy skill")<frenzyChance then frenzy=t+8;petPace(t) end
+     for i=1,a.hits and min(a.hits,targets()) or 1 do
+      local amount=(from+wide*roll(i>1 and othersDamage or damageRoll))*(magic and magicMult or family)*(wrath>t and 1.5 or 1)
+      local _,crit=hit(amount,not magic and -f.marked or nil,i>1 and roll(others) or nil)
+      if i>1 then r.casts=r.casts-1 end
+      if crit and roll("frenzy skill")<frenzyChance then frenzy=t+8;petPace(t) end
+     end
     end
    end
   end
-  local able,costs,cooldowns,plays={},{},{},{}
+  local able,costs,cooldowns,plays,several={},{},{},{},{}
   local cloud -- Dust Cloud waits until the last one has settled
   local skills=#pet.skills
   for i,key in ipairs(pet.skills) do
    local a=class.petSkills[key]
-   costs[i],cooldowns[i],plays[i]=a.cost,a.cd,uses[key]
+   costs[i],cooldowns[i],plays[i],several[i]=a.cost,a.cd,uses[key],a.several
    if key=="DustCloud" then cloud=i end
   end
   local focusRate=10*(1+.10*(T.bestialDiscipline or 0))
@@ -321,7 +349,7 @@ function D.fight(c,f,own,k)
    focus=min(100,focus+(t-focusTime)*rate);focusTime=t
    local n=0
    for i=1,skills do
-    if costs[i]<=focus and t>=petCD[i] and (i~=cloud or dust<=t) then n=n+1;able[n]=i end
+    if costs[i]<=focus and t>=petCD[i] and (i~=cloud or dust<=t) and (not several[i] or targets()>1) then n=n+1;able[n]=i end
    end
    -- One draw for every decision, among the skills that are ready.
    local u=roll("pet choice")
@@ -357,9 +385,11 @@ function D.fight(c,f,own,k)
   end
  end
  own.paced=pace
+ -- Without the mana for it, it waits for the first look that can pay it, as after a potion.
  local function bestial(t)
-  if spend(206) then wrath=t+18 end
-  at("wrath",t+120,bestial)
+  local paid=spend(206)
+  if paid then wrath=t+18 end
+  at("wrath",t+(paid and 120 or .25),bestial)
  end
  -- A hawk comes one second after the cast at any distance, strikes at once and stays 18 seconds. There are two: a third one
  -- takes the place of the one that would leave first (hunter/summon_hawk.go, EV-0127).
@@ -461,6 +491,7 @@ function D.fight(c,f,own,k)
    dot("blastArea",10,2,area)
   end
   explosive=function(t)
+   holds=quick
    r.casts=r.casts+1
    at("blast",t+armingDelay(),spring)
   end
@@ -471,10 +502,12 @@ function D.fight(c,f,own,k)
   end
   -- Both traps use the same arming clock. Roll the debuff only when it springs.
   local function armed()
-   if roll("Immolation Trap")*100<max(0,17-p.spellHit-8.5*(T.survivalTactics or 0)) then fire.miss=fire.miss+1;return end
+   if roll("Immolation Trap")*100<max(0,(diff==3 and 17 or 4+diff)-p.spellHit-8.5*(T.survivalTactics or 0)) then fire.miss=fire.miss+1;return end
+   k.lands()
    dot("trap",5,3,pulse)
   end
   immolate=function(t)
+   holds=quick
    fire.casts=fire.casts+1
    at("armImmolation",t+armingDelay(),armed)
   end
@@ -505,10 +538,20 @@ function D.fight(c,f,own,k)
   end
   clip=function(t) landed(t,clipHit(50,0),"prey mh",mhSpecial) end
   local arcaneHit=attack("Arcane Shot","shot","Arcane",critShot)
+  local infused,blast=0,nil
+  -- The gem waits ten seconds for an Arcane Shot, and bursts among the enemies around its target.
+  own.infuse=function(till) infused=till end
   arcaneShot=function(t)
    hawks=0;arcane=t+6-.3*(T.improvedArcaneShot or 0)
-   landed(t,arcaneHit(196+.105*f.rap,0),"prey bow",bowSpecial)
+   local amount=arcaneHit(196+.105*f.rap,0)
+   landed(t,amount,"prey bow",bowSpecial)
+   if infused>t and amount>0 then
+    infused=0
+    blast=blast or attack("Arcane Infused Gem","spell","Arcane")
+    for i=1,targets() do blast(200*(.925+.15*roll(i>1 and "gem damage adds" or "gem damage")),i>1 and -f.marked or 0,roll(i>1 and "gem adds" or "gem")) end
+   end
   end
+  own.calm=function() infused=0 end
  end
  local volley
  do
@@ -542,7 +585,7 @@ function D.fight(c,f,own,k)
   if covered>=yards then return yards/fast end
   return max(0,kickUp-from)+(yards-covered)/p.run
  end
- local function runSting(t) if spend(230*cost) then sting(t,false) end end
+ local function runSting(t) if spend(230*magicCost) then sting(t,false) end end
  -- melee.apl: with Strider Kick's run speed up, Serpent Sting down and over 30% mana, the hunter runs out
  -- past the dead zone (5 to 13.19 yards), takes the Auto Shot that is due, stings once the global cooldown
  -- allows and runs back in. The swings wait for the return.
@@ -559,7 +602,7 @@ function D.fight(c,f,own,k)
   move("swing",huge);move("off",huge)
   at("engage",back,engage)
   -- The rotation waits for the return, whichever look scheduled its next action.
-  resume=max(back,stingAt+1.5)
+  resume=max(back,stingAt+quick)
   if k.nextLook()<resume then nextLook(resume) end
   k.wake()
  end
@@ -574,9 +617,12 @@ function D.fight(c,f,own,k)
   local n=crowd==1 and 1 or targets()
   local soon=t+.4
   local mana=f.mana
-  if n>=2 and not noTrap and t>=trap and mana>=520*trapCost then
+  if n>=2 and not noTrap and trap<=soon and mana>=520*trapCost then
+   if trap>t then return trap-t end
    spend(520*trapCost);trap=t+trapCD;explosive(t)
-  elseif n>=5 and bow and not noVolley and t>=volleyReady and mana>=490*cost then spend(490*cost);volley(t)
+  elseif n>=5 and bow and not noVolley and volleyReady<=soon and mana>=490*magicCost then
+   if volleyReady>t then return volleyReady-t end
+   spend(490*magicCost);volley(t)
   elseif not noTrap and trap<=soon and mana>=245*trapCost then
    if trap>t then return trap-t end
    spend(245*trapCost);trap=t+trapCD;immolate(t)
@@ -695,16 +741,16 @@ function D.fight(c,f,own,k)
     if (not only or only==7) and (not hasKick or kick-t>1.5) and mana>=80*meleeCost then return 7,g end
    end
    if not far then return end
-   if (not only or only==3) and n>=5 and still and not noVolley and volleyReady<=soon and mana>=490*cost then return 3,max(g,volleyReady) end
+   if (not only or only==3) and n>=5 and still and not noVolley and volleyReady<=soon and mana>=490*magicCost then return 3,max(g,volleyReady) end
    if (not only or only==8) and n>=2 and still and not noMulti and multi<=soon and mana>=239*cost then return 8,max(g,multi) end
-   if mana>=230*cost and not noSting then
+   if mana>=230*magicCost and not noSting then
     if (not only or only==9) and stung<=t then return 9,g end
     if (not only or only==10) and n>1 and mana>.5*f.full then
      for i=2,min(n,3) do if (secondary[i] or 0)<=t then second=i;return 10,g end end
     end
    end
-   if mana>=189*cost and arcane<=soon then
-    if (not only or only==11) and hasHawk and hawks<2 then return 11,max(g,arcane) end
+   if mana>=shotCost and arcane<=soon then
+    if (not only or only==11) and hasHawk and hawks<2 and mana>=189*cost then return 11,max(g,arcane) end
     if (not only or only==12) and not noArcane then return 12,max(g,arcane) end
    end
    if not still then return end
@@ -716,20 +762,20 @@ function D.fight(c,f,own,k)
    if (not only or only==15) and spread then return 15,max(g,multi) end
   end
   local function press(t,line)
-   gcd=t+1.5
+   gcd=t+((line<=2 or line==6 or line==9 or line==10) and quick or 1.5)
    if line==1 then spend(60);markReady=t+120
    elseif line==2 then spend(520*trapCost);trap=t+trapCD;explosive(t)
    elseif line==3 then
-    spend(490*cost);volley(t)
+    spend(490*magicCost);volley(t)
     windEnd=0;pauseUntil=casting;aim(t)
    elseif line==4 then spend(100*meleeCost);striderKick(t)
    elseif line==5 then spend(65*meleeCost);bite(t)
    elseif line==6 then spend(245*trapCost);trap=t+trapCD;immolate(t)
    elseif line==7 then spend(80*meleeCost);clip(t)
-   elseif line==9 then spend(230*cost);sting(t,false)
-   elseif line==10 then spend(230*cost);sting(t,false,second)
+   elseif line==9 then spend(230*magicCost);sting(t,false)
+   elseif line==10 then spend(230*magicCost);sting(t,false,second)
    elseif line==11 then spend(189*cost);hawk(t);arcane=t+6;hawks=hawks+1
-   elseif line==12 then spend(189*cost);arcaneShot(t)
+   elseif line==12 then spend(shotCost);arcaneShot(t)
    elseif line==14 then cast(t,aimedShot,2,310);aimed=casting+6-setCD;multi=aimed
    else cast(t,multiShot,.5,239);multi=casting+6-setCD;aimed=multi end
   end
@@ -858,7 +904,7 @@ function D.fight(c,f,own,k)
   end
   return t,out
  end
- local stingCost,arcaneCost=230*cost,189*cost
+ local stingCost,arcaneCost=230*magicCost,189*cost
  -- After a look that found nothing: when the next one can find something, with how much mana. A cooldown ends the rest
  -- 0.4 s early: a spell can be chosen that long before it comes back (the queue of the client, SpellQueueWindow).
  local crowdFrom,crowdTo=p.target.addStart or 0,p.target.addEnd or huge
@@ -875,19 +921,19 @@ function D.fight(c,f,own,k)
   end
   if melee then
    if not noTrap then option(t,trap-early,245*trapCost);if n>1 then option(t,trap,520*trapCost) end end
-   if n>=5 and bow and not noVolley then option(t,volleyReady,490*cost) end
+   if n>=5 and bow and not noVolley then option(t,volleyReady,490*magicCost) end
    if prey>t then option(t,biteReady-early,65*meleeCost) end
    if hasKick then option(t,kick-early,100*meleeCost) end
    if hasHawk and bow then option(t,arcane-early,arcaneCost) end
    option(t,0,80*meleeCost)
   else
-   if n>=4 and not noVolley then option(t,volleyReady-early,490*cost) end
+   if n>=4 and not noVolley then option(t,volleyReady-early,490*magicCost) end
    if n>1 and not noMulti or O.multi then option(t,multi-early,239*cost) end
    if not noSting then
-    option(t,stung,80*cost)
+    option(t,stung,80*magicCost)
     if n>1 then option(t,secondary[2] or 0,stingCost);option(t,secondary[3] or 0,stingCost) end
    end
-   option(t,arcane-early,arcaneCost)
+   option(t,arcane-early,shotCost)
    option(t,aimed-early,75*cost)
    if hasSniper then option(t,sniper-early,365*cost) end
   end
@@ -895,6 +941,7 @@ function D.fight(c,f,own,k)
  end
  local function priority(t)
   local wait=1.5
+  holds=1.5
   local idle
   -- What comes back within 0.4 s is chosen now and goes as it comes back: nothing below it on the list goes first.
   local soon=t+.4
@@ -913,27 +960,27 @@ function D.fight(c,f,own,k)
   end
   if t>=markReady and mana>=60 then
    -- Hunter's Mark lasts two minutes and was cast 22 s before the pull: one global cooldown to renew it.
-   spend(60);markReady=t+120
+   spend(60);markReady=t+120;holds=quick
   elseif melee and t<arrival then
    -- Instants on the way in, while the target is still in shot range.
    if t<reach and not noSting and stung<=t and mana>=stingCost then spend(stingCost);sting(t,false)
    elseif other and mana>=stingCost then spend(stingCost);sting(t,false,other)
-   elseif t<reach and not noArcane and arcane<=t and mana>=arcaneCost then spend(arcaneCost);arcaneShot(t)
+   elseif t<reach and not noArcane and arcane<=t and mana>=shotCost then spend(shotCost);arcaneShot(t)
    else wait=min(POLL,arrival-t) end
   elseif melee then
    local done=closeSkill(t)
    if not done then wait,idle=POLL,true elseif done~=true then wait=done end
-  elseif n>=4 and not noVolley and volleyReady<=soon and mana>=490*cost then
-   if volleyReady>t then wait=volleyReady-t else spend(490*cost);volley(t) end
+  elseif n>=4 and not noVolley and volleyReady<=soon and mana>=490*magicCost then
+   if volleyReady>t then wait=volleyReady-t else spend(490*magicCost);volley(t) end
   elseif (n>1 and not noMulti or n==1 and O.multi) and multi<=soon and mana>=239*cost then
    if multi>t then wait=multi-t else cast(t,multiShot,.5,239);multi=casting+6-setCD;aimed=multi end
   elseif not noSting and stung<=t and mana>=stingCost then spend(stingCost);sting(t,false)
   elseif other and mana>=stingCost then spend(stingCost);sting(t,false,other)
-  elseif not noSting and stung<=t and mana>=80*cost then spend(80*cost);sting(t,true)
+  elseif not noSting and stung<=t and mana>=80*magicCost then spend(80*magicCost);sting(t,true)
   elseif hasHawk and arcane<=soon and hawks<2 and mana>=arcaneCost then
    if arcane>t then wait=arcane-t else spend(arcaneCost);hawk(t);arcane=t+6;hawks=hawks+1 end
-  elseif not noArcane and arcane<=soon and mana>=arcaneCost then
-   if arcane>t then wait=arcane-t else spend(arcaneCost);arcaneShot(t) end
+  elseif not noArcane and arcane<=soon and mana>=shotCost then
+   if arcane>t then wait=arcane-t else spend(shotCost);arcaneShot(t) end
   elseif not noAimed and aimed<=soon and not behind and mana>=310*cost then
    if aimed>t then wait=aimed-t else cast(t,aimedShot,2,310);aimed=casting+6-setCD;multi=aimed end
   elseif not noAimed and aimed<=soon and mana>=75*cost then
@@ -946,7 +993,7 @@ function D.fight(c,f,own,k)
    -- before the sting, and a fixed wait would find it there for a minute on end.
    wait,idle=reaction("look"),true
   end
-  if wait==1.5 then gcdAt=t+1.5 end
+  if wait==1.5 then wait=holds;gcdAt=t+holds end
   -- A sortie holds the rotation until the hunter is back in melee.
   local back=resume
   resume=0
@@ -982,6 +1029,21 @@ function D.fight(c,f,own,k)
   if T.bestialWrath then at("wrath",5,bestial) end
  end
  own.look=weave and look or priority
+ own.early=weave -- the list of the weave uses his cooldowns from the pull, the others after five seconds
+ -- A step of the hawks' sequence, chosen in the last 0.4 s of a wait, goes off before the list is read again: the mana potion comes
+ -- after it. Any other shot chosen that way lets the potion go first (apl.go, apl_actions_sequences.go).
+ if hasHawk and not weave and not melee then
+  own.first=function(t)
+   return arcane<=t+.4 and markReady>t and (noSting or stung>t) and (crowd==1 or multi>t+.4) and f.mana>=(hawks<2 and arcaneCost or shotCost)
+  end
+ end
+ -- Renataki's Charm: Aimed Shot, Multi-Shot, Volley and Arcane Shot are ready again. It waits until one of them is not.
+ own.refocus=function(t)
+  if max(aimed,multi,arcane,volleyReady)<=t then return false end
+  aimed,multi,arcane,volleyReady=0,0,0,0
+  k.wake()
+  return true
+ end
  return function()
   f.rap=f.rap+f.mark+(melee and 0 or 110)
   if melee then f.ap=f.ap+110 end
@@ -999,7 +1061,7 @@ function D.fight(c,f,own,k)
    if bow then
     -- Five or more targets: melee.apl opens with Volley from the pull range, then walks in.
     local from=0
-    if targets()>=5 and not noVolley and spend(490*cost) then volley(0);from=casting end
+    if targets()>=5 and not noVolley and spend(490*magicCost) then volley(0);from=casting end
     arrival,reach=approach(from)
    end
    at("engage",arrival,engage)

@@ -8,6 +8,8 @@ if not D then return end
 local E,I=DeltaSimEngine,DeltaSimItems
 local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local MOD,MUL=E.MOD,E.MUL
+-- Kinds of effect that need no number to be played.
+local played={extra=true,armor=true,taken=true,strike=true,whelp=true,shahram=true,mana=true,guardian=true,medallion=true,badge=true,infused=true,refocus=true,form=true,frail=true}
 function E.Prepare(p)
  local c={profile=p,procs={},uses={},effects={}}
  local copies={}
@@ -17,15 +19,16 @@ function E.Prepare(p)
   if data.manaPotion then c.manaPotion=data.manaPotion end
   -- What is thrown from eight yards at least never is in melee, and what burns around its wearer reaches nobody from afar.
   local style=D.hunter and p.options.style
-  if use and (use.minRange and (not style or style=="sv_melee") or use.near and style and style~="sv_melee" and style~="sv_weave") then use=nil end
-  if use and (use.stats and use.dur or use.damage and use.custom or use.step or use.observed and p.rates["summon"..use.observed]) then
+  if use and (use.minRange and (not style or style=="sv_melee") or use.near and style and style~="sv_melee" and (use.planted or style~="sv_weave")) then use=nil end
+  if use and (use.stats and use.dur or use.damage and use.custom or use.step or use.observed and p.rates["summon"..use.observed] or played[use.custom or 0]) then
    c.uses[#c.uses+1]={id=id,def=use,name=data.name or use.label or ("#"..use.spell)};c.effects[#c.effects+1]=use.label or data.name
+   if use.custom=="guardian" then c.calls=true end
   end
   for _,a in ipairs(data.procs or {}) do
    local ppm=a.ppm or (a.rateKey and p.rates[a.rateKey]) or 0
    local slow=a.stats and (a.stats.haste or 0)<0 -- on the target
-   if not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or a.kind=="extra" or a.kind=="armor") then
-    if a.hears=="spell" then c.spellProcs=true end
+   if not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or played[a.kind]) then
+    if a.hears=="spell" then c.spellProcs=true elseif a.kind=="whelp" then c.calls=true end
     local name=a.label or data.name or ("#"..a.spell)
     local hand=slot==18 and "bow" or slot==17 and "oh" or "mh"
     -- The streams follow the effect and the hand that holds it, wherever the piece stands in this list.
@@ -48,6 +51,14 @@ function E.Prepare(p)
   local bonuses=DeltaSimProfiles.setEffect(id,p.target).bonuses
   for pieces=1,p.sets[id] do if bonuses[pieces] then effect(bonuses[pieces],16) end end
  end
+ -- Touch of the Grave: a share of the health of the Undead, that nothing strengthens, on what he does himself and never on what
+ -- his weapon or a piece sets off (core/racials.go).
+ if p.race=="Undead" then
+  local harm=.04*p.maxHealth/(p.target.curseOfElements and 1.10 or 1)
+  local all={mhWhite=true,mhSpecial=true,ohWhite=true,ohSpecial=true,spellSpecial=true}
+  c.procs[#c.procs+1]={def={spell=1260189,kind="damage",school="Shadow",magic=true,hears=all,chance=.2,icd=15,min=harm,max=harm},ppm=0,hand="mh",name="Touch of the Grave",id="1260189"}
+  c.effects[#c.effects+1],c.spellProcs="Touch of the Grave",true
+ end
  if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
  return c
 end
@@ -58,13 +69,14 @@ function E.NewFight(c)
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.
- local f={duration=0,mana=0,ap=0,rap=0,sp=0,crit=0,speed=1,marked=0}
+ -- furor: what Blood Fury makes of the attack power and of the spell power, those that come while it lasts included.
+ local f={duration=0,mana=0,ap=0,rap=0,sp=0,crit=0,speed=1,swift=1,pack=1,marked=0,furor=1}
  local t=0
  -- Regeneration: the last mana spent, the end of a channel, Resourcefulness, Rapid Recuperation's window.
  local lastSpent,channelEnd,resourceUntil,recuperateFrom,recuperateUntil=-10,0,0,0,0
  local hitBuff,exp,phys,spellHit,arp=0,0,0,0,0
  -- `stats` changes with every buff: each attack keeps its table for one value of it.
- local stats,armor,armorUntil=0,1,-1
+ local stats,armor,armorUntil,bare,bite=0,1,-1,0,1 -- bite: the same multiplier for a pet
  local armorEffects,ready,active,fades={},{},{},{}
  local delivery,ascend,unstable,casting,juju
  local shadowReady,windReady,tortureEnd,tortureStacks=0,0,0,0
@@ -72,6 +84,13 @@ function E.NewFight(c)
  -- attack), distance() to the target, paced(t) when a buff changed the attack speed.
  local own={}
  local spellProcs
+ -- What the target takes more from every physical blow, what a buff adds to the critical strikes of spells, the two trinkets
+ -- that count hits, the trinket that waits for a critical strike, the blade that strikes again after a miss.
+ local thorn,keen,lone=0,0,0 -- lone: critical strikes that a pet does not share
+ local frail=1 -- what the target takes more from every spell
+ local medallion,badge,sharp,again,form
+ local X -- the creatures that a piece calls (Extras.lua)
+ local thirst,drinkAt=nil,0 -- the mana potion and the pieces that give mana back, and when the next one may be used
 
  ------------------------------------------------------------------------------
  -- Clocks. One slot per key, in the order of their first use in the fight: at one instant the first slot goes first.
@@ -148,11 +167,15 @@ function E.NewFight(c)
   local mana=f.mana+amount
   f.mana=mana<fullMana and mana or fullMana
  end
+ -- Mana comes back by tenths of a second, and up to the very moment when some is paid or when what brings it back changes
+ -- (core/mana.go, creditManaTicks and creditManaRegen).
+ local credit
+ local credited=0
  local spend
  spend=function(amount)
-  local mana=f.mana
-  if mana<amount then return false end
-  mana=mana-amount
+  if f.mana<amount then return false end
+  if amount>0 and t>credited then credit(t) end
+  local mana=f.mana-amount
   f.mana=mana
   if mana<scarce and not c.dry then c.dry=t end
   if amount>0 then lastSpent=t;if own.onCast then own.onCast(amount) end end
@@ -168,6 +191,7 @@ function E.NewFight(c)
  -- Spirit gives a quarter per second for the first fifty points, an eighth beyond.
  local spirit,wits,soul=0,0,0
  local function minds(int,spi)
+  if t>credited then credit(t) end
   wits,soul=wits+int,soul+spi
   fullMana=p.mana+15*wits
   f.full=fullMana -- the rotation counts its share of mana with it
@@ -175,21 +199,38 @@ function E.NewFight(c)
   spirit=min(points,50)/4+max(0,points-50)/8
  end
  local function buff(st,n)
-  if st.int or st.spi then minds(n*(st.int or 0)*p.primaryMult,n*(st.spi or 0)*p.primaryMult) end
+  if st.int or st.spi then
+   -- What raises his own Intellect and Spirit raises these too, and all that he draws from Intellect follows.
+   local int=n*(st.int or 0)*p.primaryMult*(1+.02*(T.divineIntellect or 0))
+   minds(int,n*(st.spi or 0)*p.primaryMult*(p.race=="Human" and 1.1 or 1))
+   if T.carefulAim then local aim=f.furor*.2*T.carefulAim*int;f.ap=f.ap+aim;f.rap=f.rap+aim end
+   f.sp=f.sp+f.furor*.12*(T.championOfTheLight or 0)*int
+   keen=keen+int*(D.hunter and .0165 or .0167)
+  end
+  if st.fury then
+   -- Not what a target gives to those who shoot at it: Hunter's Mark (f.mark).
+   local to=n>0 and 1+st.fury or 1
+   local by,mark=to/f.furor,f.mark or 0
+   f.ap,f.rap,f.sp,f.furor=f.ap*by,(f.rap-mark)*by+mark,f.sp*by,to
+  end
   local str=(st.str or 0)*p.primaryMult*(1+.02*(T.divineStrength or 0))
   local agi=(st.agi or 0)*p.primaryMult*(1+.03*(T.lightningReflexes or 0))
-  f.ap=f.ap+n*((st.ap or 0)+(D.hunter and str+agi or 2*str))
-  f.rap=f.rap+n*((st.rap or st.ap or 0)+2*agi)
-  f.sp=f.sp+n*(st.sp or 0)
+  f.ap=f.ap+f.furor*n*((st.ap or 0)+(D.hunter and str+agi or 2*str))
+  f.rap=f.rap+f.furor*n*((st.rap or st.ap or 0)+2*agi)
+  f.sp=f.sp+f.furor*n*(st.sp or 0)
   f.crit=f.crit+n*((st.crit or 0)+(st.cr or 0)/14+agi*(D.hunter and .0189 or .0506))
   arp=arp+n*(st.arp or 0)
   exp=exp+n*(st.exp or 0)
   hitBuff=hitBuff+n*(st.hit or 0)
   phys=phys+n*(st.phys or 0)
+  keen=keen+n*(st.sc or 0)
   spellHit=spellHit+n*(st.spellHit or 0)
   stats=stats+1;armorUntil=-1
-  if st.haste or st.speed then
-   f.speed=f.speed*(1+(st.haste or 0)/100+(st.speed or 0)/100)^n
+  if st.haste or st.speed or st.mhaste then
+   -- mhaste quickens the blows and leaves the shots alone, pack the pet too.
+   if st.pack then f.pack=f.pack*(1+st.pack/100)^n end
+   if st.mhaste and D.hunter then f.swift=f.swift*(1+st.mhaste/100)^n
+   else f.speed=f.speed*(1+(st.haste or st.mhaste or 0)/100+(st.speed or 0)/100)^n end
    own.paced(t)
   end
  end
@@ -209,7 +250,7 @@ function E.NewFight(c)
  end
  local function stack(one,change)
   local n=max(0,min(one.limit,one.count+change))
-  f.sp=f.sp+(n-one.count)*one.step
+  f.sp=f.sp+f.furor*(n-one.count)*one.step
   one.count=n
  end
  -- Damage multiplier of the target's armor until `armorUntil`.
@@ -228,8 +269,10 @@ function E.NewFight(c)
     if v.expires<till then till=v.expires end
    end
   end
-  local a=max(0,(enc.armor or 3731)-major-minor-(enc.armorReduction or 0)-p.armorPen-arp)
-  armor,armorUntil=max(.25,5500/(5500+a)),till
+  bare=max(0,(enc.armor or 3731)-major-minor-(enc.armorReduction or 0))
+  local a=max(0,bare-p.armorPen-arp)
+  -- What the character ignores of an armor, his pet does not (core/spell_resistances.go).
+  armor,armorUntil,bite=max(.25,5500/(5500+a)),till,max(.25,5500/(5500+bare))
  end
  -- An armor debuff on the target. Reapplied, it adds up to `most` while it lasts.
  local function weaken(id,amount,category,duration,most)
@@ -288,10 +331,12 @@ function E.NewFight(c)
   local gap=diff*5-(not pet and w and w.skill or 0)
   local physical=not school or school=="Physical"
   local direct=not pet and not periodic
-  local base=(shot or pet) and p.rangedHit or p.hit
+  local swings=mode=="white" or name=="Raptor Strike" -- it takes the place of the next swing
+  local base=(shot or pet) and p.rangedHit or mode=="oh" and p.hit+(p.grip or 0) or p.hit
   local meleeMiss=5+gap*(gap>10 and .2 or .1)+(white and p.oh and not pet and 19 or 0)
   local spellMiss=diff>=3 and 17 or 4+diff
-  local holy=school=="Holy" and (p.stats.holyHit or 0)+4*(T.divinePrecision or 0) or 0
+  local sure=own.sure and own.sure[name] or 0 -- a talent that names its spells
+  local holy=(school=="Holy" and p.stats.holyHit or 0)+sure
   local mult=critMult or ((magic or mode=="plainTick" or mode=="mixed") and 1.5 or 2)
   local taken=not physical and (enc.curseOfElements and 1.10 or 1)
   local gift=physical and not periodic and enc.giftOfArthas and 8 or 0
@@ -299,7 +344,9 @@ function E.NewFight(c)
   -- modifiers and precedes armor, glancing blows and critical strikes.
   local scale=not pet and own.scale and own.scale(school,mode,name)
   local moving=type(scale)=="function" and scale
-  local vsMob=not pet and p.race=="Troll" and enc.mob==1
+  -- A Dwarf or a Troll hurts Beasts by a twentieth more, a Skyborne Elementals (core/racials.go).
+  local race=not pet and p.race or ""
+  local vsMob=enc.mob==1 and (race=="Dwarf" or race=="Troll") or enc.mob==4 and race:find("Skyborne")
   local glancing=white and 10+10*diff or 0
   local low=max(.01,min(.91,1.3-.05*gap))
   local span=min(.99,1.2-.03*gap)-low
@@ -317,7 +364,7 @@ function E.NewFight(c)
     crit=2*(T.ferocity or 0)
    elseif magic then
     if mode~="tick" then miss=max(0,spellMiss+(missMod or 0)-p.spellHit-hitBuff-spellHit-holy) end
-    crit=p.spellCrit+f.crit
+    crit=p.spellCrit+f.crit+keen
    elseif plain then crit=p.baseSpellCrit
    elseif mode=="mixed" then
     miss=max(0,spellMiss-p.rangedHit-hitBuff)
@@ -325,10 +372,11 @@ function E.NewFight(c)
    elseif mode=="dartTick" then crit=(p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
    elseif mode=="critOnly" then crit=p.crit+f.crit-diff-(diff==3 and 1.8 or 0)
    elseif mode~="always" then
-    miss=max(0,meleeMiss+(missMod or 0)-base-hitBuff)
+    miss=max(0,meleeMiss+(missMod or 0)-base-hitBuff-sure)
     if not shot and mode~="undodgeable" then dodge=max(0,5+.1*gap-p.expertise-exp) end
     crit=(pet and f.petCrit or shot and p.rangedCrit or p.crit)+f.crit-diff-(diff==3 and 1.8 or 0)
    end
+   if lone>0 and not pet and not plain and mode~="always" then crit=crit+lone end
    local land=miss+dodge
    return miss,land,land+glancing,crit,white and 1 or 1-land/100
   end
@@ -340,18 +388,24 @@ function E.NewFight(c)
     miss,land,glance,crit,share=points()
    end
    if spell and unstable and not casting then stack(unstable,-1) end
+   if form and swings then form() end
    if not u then
     local s=R[name]*MUL%MOD;R[name]=s
     u=s/MOD
    end
    u=u*100
-   if u<miss then r.miss=r.miss+1;return 0,false end
+   if u<miss then
+    r.miss=r.miss+1
+    if again and white and not casting then again(mode) end
+    return 0,false
+   end
    if u<land then r.dodge=r.dodge+1;return 0,false end
    if not amount then return 1,false end
    if physical and direct and not casting then amount=amount+phys end
    if moving then amount=amount*moving(t) elseif scale then amount=amount*scale end
    if vsMob then amount=amount*1.05 end
    amount=amount+gift
+   if thorn>0 and physical and not periodic then amount=amount+thorn end
    local critical=false
    if u<glance then
     r.glance=r.glance+1
@@ -363,8 +417,8 @@ function E.NewFight(c)
    else r.hits=r.hits+1 end
    if physical then
     if t>=armorUntil then setArmor() end
-    amount=amount*armor
-   else amount=amount*taken end -- Spell 1311680 uses mask 126, including Holy.
+    amount=amount*(pet and bite or armor)
+   else amount=amount*taken*frail end -- Spell 1311680 uses mask 126, including Holy.
    r.dmg=r.dmg+amount
    if direct and not casting then
     if delivery then delivered() end
@@ -374,6 +428,7 @@ function E.NewFight(c)
     end
    end
    if critical then
+    if sharp and direct then sharp() end
     if resourceful and not casting and roll("resourcefulness")<resourceful then resourceUntil=t+30 end
     if onCrit then onCrit(school,mode) end
    end
@@ -409,7 +464,7 @@ function E.NewFight(c)
   local direct=a.max and a.max>0
   local hit=attack(q.name,a.plain and "plain" or a.alwaysHits and (a.canCrit and "critOnly" or "always") or a.mixed and "mixed" or a.magic and "spell" or a.ranged and (a.aside and "aside" or "dart") or thrown and "undodgeable" or "special",a.school or (a.magic and "Fire"))
   local low,span=a.min or 0,(a.max or a.min or 0)-(a.min or 0)
-  local family=a.family and a.family==enc.family and a.multiplier
+  local family=a.family and a.family==enc.family and a.multiplier or a.versus and a.versus.mob==enc.mob and a.versus.times
   local extra=a.canCrit and 0 or -200
   local damageRoll,tickRoll=q.id.." damage",q.id.." tick"
   local d,enemy=a.dot,a.enemyChance
@@ -436,7 +491,10 @@ function E.NewFight(c)
    tick=function() pulse(d.tick,steady and -200 or 0,roll(tickRoll)) end
   end
   if strike and not carried then carried=listener("mh",false,true) end
-  local others=a.strikes and q.id.." others"
+  -- The other enemies that it reaches have rolls of their own, and a damage over time that ends by itself.
+  local reach=E.reach[a.spell]
+  local others,log=reach and q.id.." others",reach and record(q.name)
+  local burning={{},{},{},{},{},{},{}}
   return function(u,_,white)
    if enemy then
     if u>=enemy then return end
@@ -446,13 +504,23 @@ function E.NewFight(c)
    if family and base then base=base*family end
    -- Deeper wounds under a quarter of the target's health, the last quarter of the fight.
    if fatal and t>=f.duration*.75 then base=base*fatal end
+   local n=reach and E.reached(reach,targets()) or 1
+   if n>1 and reach.split then base=base/n end
    local layers=a.torture and tortureEnd>t and tortureStacks or 0
    if layers>0 then base=base+layers end
    local was=casting
    casting=true
-   local dealt=hit(base or nil,extra,u)
-   if others and targets()>1 then
-    for _=2,a.strikes do hit(low+roll(damageRoll)*span,extra,roll(others)) end
+   local dealt,critical=hit(base or nil,extra,u)
+   if a.magic and own.reveal and not critical then own.reveal(t,dealt,a.spell) end
+   if n>1 then
+    local kept=1
+    for i=2,n do
+     kept=kept*(reach.keep or 1)
+     local amount=direct and (reach.split and base or (low+roll(others.." damage")*span)*(family or 1))
+     local landed=hit(amount and amount*kept or nil,extra-f.marked,roll(others))>0
+     log.casts=log.casts-1
+     if landed and bleeds and not direct then dot(burning[i-1],floor(d.dur/d.period),d.period,tick) end
+    end
    end
    casting=was
    if dealt<=0 then return end
@@ -474,7 +542,17 @@ function E.NewFight(c)
    return function() gain(amount) end
   elseif a.kind=="buff" then
    local st=a.versusDemon and enc.mob==2 and {ap=120} or a.stats
-   local function begins() aura(q,st,a.dur) end
+   if a.versusMob and a.versusMob.mob==enc.mob then
+    st={}
+    for word,n in pairs(a.stats) do st[word]=n*a.versusMob.times end
+   end
+   if a.spirit then st={spi=0} end
+   local function begins()
+    -- A share of all the Spirit that he has now, or mana that comes with it.
+    if a.spirit and not active[q] then st.spi=(p.spirit+soul)*a.spirit/p.primaryMult end
+    aura(q,st,a.dur)
+    if a.mana then gain(a.mana*(.875+.25*roll(q.id.." mana"))) end
+   end
    -- 10 ms after the blow (aura_helpers.go, TriggerImmediately): what the same instant still brings is without it.
    return a.now and begins or function() at(begins,t+.01,begins) end
   elseif a.kind=="extra" then
@@ -485,8 +563,78 @@ function E.NewFight(c)
     extra(u)
     for _=2,(a.count or 1) do extra() end
    end
+  elseif a.kind=="taken" then
+   -- Each stack adds to the physical damage that the target takes, until they fall together (Mutilator).
+   local lands,count=wounds.strikes[a.spell] and attack(q.name,"special"),0
+   local function heals() thorn=thorn-count*a.amount;count=0 end
+   q.clear=function() count=0 end
+   return function(u)
+    if lands and lands(nil,0,u)<=0 then return end
+    if count<a.stacks then count=count+1;thorn=thorn+a.amount end
+    at(heals,t+a.dur,heals)
+   end
+  elseif a.kind=="frail" then
+   -- Every school but the physical one (Nightfall). It never misses, and does not add up.
+   local function heals() frail=1 end
+   local function opens() frail=a.times;at(heals,t+a.dur,heals) end
+   return function() at(opens,t+.01,opens) end
+  elseif a.kind=="whelp" then
+   local r=record(q.name)
+   return function() r.casts=r.casts+1;X.summon(13049,15,r) end
+  elseif a.kind=="shahram" then
+   -- The spirit casts one of its six spells: 34, 25, 10, 10, 11 and 10 times in a hundred. Two do nothing here, a curse and a
+   -- stun (items_blackblade_of_shahram.go). Each Will fades at its own time, five at most.
+   local r=record(q.name)
+   local flames,will,fist=attack(q.name,"spell","Fire"),{str=50,agi=50,int=50,spi=50},{mhaste=30}
+   local wills,turn={{},{},{},{},{}},0
+   local function burn()
+    casting=true
+    for i=1,targets() do flames(125*(.72+.56*roll(q.id.." damage")),nil,roll(q.id..(i>1 and " others" or " flames"))) end
+    casting=nil
+   end
+   local function bless() gain(50) end
+   return function()
+    local pick,after=roll(q.id.." pick")*100,t+2.03+.8*roll(q.id.." start")
+    if pick<34 then at(burn,after,burn)
+    else
+     r.casts=r.casts+1
+     if pick<59 then turn=turn%5+1;local one=wills[turn];at(one,after,function() aura(one,will,20) end)
+     elseif pick<79 and pick>=69 then at(bless,after,function() dot(bless,4,5,bless) end)
+     elseif pick>=90 then at(fist,after,function() aura(fist,fist,8) end) end
+    end
+   end
   end
   return function() end
+ end
+ -- A white swing of the hand that holds it misses: one time in two the blade strikes again (items_weapons.go, Rumination).
+ -- Another one counts the swings of the main hand, those that are avoided too (Blade of Hanna).
+ local function rethink()
+  for _,q in ipairs(c.procs) do
+   if q.def.kind=="form" and q.hand=="mh" then
+    local a,count,hit=q.def,0,attack(q.name,"undodgeable")
+    local function perfect()
+     casting=true;hit(a.damage);casting=nil
+     aura(a,a.stats,a.dur)
+    end
+    q.clear=function() count=0 end
+    form=function() count=count+1;if count>=a.stacks then count=0;at(perfect,t+.001,perfect) end end
+   elseif q.def.kind=="strike" then
+    local a,main=q.def,q.hand=="mh"
+    local w,hit,roll_,damageRoll,heard=main and p.mh or p.oh,attack(q.name,"special"),q.id.." again",q.id.." damage"
+    local before=again
+    again=function(mode)
+     if (mode=="white")==main and mode~="pet" then
+      local u=roll(roll_)
+      if u<a.chance and t>=(ready[q] or 0) then
+       ready[q]=t+a.icd
+       heard=heard or listener(q.hand,false)
+       if hit(weapon(w,damageRoll)*(main and 1 or .5),nil,u/a.chance)>0 then heard(t,false) end
+      end
+     end
+     if before then before(mode) end
+    end
+   end
+  end
  end
  -- Everything that listens to one kind of landed hit: a hand (mh, oh, bow, or spell), white or special.
  -- weaponOnly: the hit is itself a proc (Seal of Righteousness). Only the weapon's own "Chance on hit"
@@ -504,7 +652,7 @@ function E.NewFight(c)
    local hears=(h=="weapon" and hand==q.hand and not (a.aura and weaponOnly)) or not weaponOnly and ((h=="spell" and hand=="spell") or (h=="both" and hand~="spell") or type(h)=="table" and h[key])
    if h=="rangedAuto" then hears=hand=="bow" and white end
    if hand=="tick" then hears=a.ticks end -- the damage over time of the character himself
-   if a.onlyFamily and a.onlyFamily~=enc.family or a.mob and a.mob~=enc.mob then hears=false end
+   if a.onlyFamily and a.onlyFamily~=enc.family or a.mob and a.mob~=enc.mob or a.kind=="strike" or a.kind=="form" then hears=false end
    if hears then list[#list+1]={q=q,chance=a.chance or q.ppm*w.speed/60,stream=q.id.." "..hand,icd=a.icd or 0} end
   end
   local melee=hand=="mh" or hand=="oh"
@@ -515,8 +663,16 @@ function E.NewFight(c)
   local oilRoll=melee and "oil "..hand
   local flame=p.buffs.flametongueTotem and hand=="mh" and white and attack("Flametongue Totem","spell","Fire")
   local breath=melee and p.consumes[12217] and not weaponOnly and attack("Dragonbreath Chili","spell","Fire")
+  local chili=breath and record("Dragonbreath Chili")
   local wind=hand=="mh" and not weaponOnly and own.extra and p.buffs.windfuryTotem and own.extra("Windfury",246)
+  local blow=hand~="spell" and hand~="tick" and not weaponOnly
+  local counts=blow and "badge "..hand
   return function(now,chain)
+   if blow then
+    -- Two points less for each hit that lands, one more hole in the armor ten times a minute.
+    if medallion and medallion>0 then medallion=medallion-2;phys=phys-2 end
+    if badge and badge<6 and roll(counts)<w.speed/6 then badge=badge+1;arp=arp+200;armorUntil=-1 end
+   end
    for i=1,#list do
     local l=list[i]
     -- Read the roll before the internal cooldown: hit k has the same luck in both profiles.
@@ -542,7 +698,12 @@ function E.NewFight(c)
    if flame then flame(13.63*w.speed) end
    if breath then
     local u=roll("chili")
-    if u<.05 then breath(65,nil,u/.05) end
+    if u<.05 and now>=(ready.chili or 0) then
+     ready.chili=now+10
+     breath(65,nil,u/.05)
+     -- A cone: each of the others has its own hit and its own critical strike.
+     for _=2,targets() do breath(65,-f.marked,roll("chili others"));chili.casts=chili.casts-1 end
+    end
    end
    if wind and chain~=true and chain~="wind" then
     local u=roll("wind")
@@ -558,6 +719,26 @@ function E.NewFight(c)
  -- On-use items and consumables, as the fight starts and each time they come back
  ------------------------------------------------------------------------------
  local starters={} -- { key, time, play } in the order of the fight's first appointments
+ -- What gives mana back goes with a look at the rotation, never while a spell holds the global cooldown, and not before all that it
+ -- can give has room in the bar (consumable_potion.go, spell_data_on_use.go). Two pieces of one family wait for each other.
+ local sources={}
+ local function source(wait,room,play,family,shared)
+  sources[#sources+1]={ready=0,wait=wait,room=room,play=play,family=family,shared=shared}
+  if thirst then return end
+  starters[#starters+1]={"potion",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
+  thirst=function()
+   drinkAt=huge
+   for i=1,#sources do
+    local one=sources[i]
+    if one.ready<=t and one.room() then
+     one.ready=t+one.wait
+     if one.family then for j=1,#sources do local other=sources[j];if other~=one and other.family==one.family then other.ready=max(other.ready,t+one.shared) end end end
+     one.play()
+    end
+    if one.ready<drinkAt then drinkAt=one.ready end
+   end
+  end
+ end
  local function item(entry,start)
   local a,name=entry.def,entry.name
   local key=entry
@@ -594,13 +775,36 @@ function E.NewFight(c)
     if count<a.maxStacks and t+a.every<ends-1e-6 then at(more,t+a.every,more) end
    end
    play=function() count,ends=0,t+a.dur;more() end
+  elseif a.custom=="mana" then
+   local spread,count=a.spread or 0,a.count or 1
+   local whole=a.mana*(1+spread/2)*count
+   local function give() gain(spread>0 and a.mana*(1+spread*(roll(name.." mana")-.5)) or a.mana) end
+   source(a.cd,function() return fullMana-f.mana>=whole end,function()
+    if count>1 then dot(give,count,a.period,give) else give() end
+    if a.stats then aura(a,a.stats,a.dur) end
+   end,a.category,a.categoryCd)
+   return
+  elseif a.custom=="infused" then local r=record(name);play=function() if own.infuse then r.casts=r.casts+1;own.infuse(t+a.dur) end end
+  elseif a.custom=="guardian" then local r=record(name);play=function() r.casts=r.casts+1;X.summon(a.summon,a.dur,r) end
+  elseif a.custom=="medallion" then
+   local function fades() phys=phys-medallion;medallion=nil end
+   play=function() medallion=40;phys=phys+40;at(a,t+a.dur,fades) end
+  elseif a.custom=="badge" then
+   local function fades() arp=arp-badge*200;badge=nil;armorUntil=-1 end
+   play=function() badge=0;at(a,t+a.dur,fades) end
+  elseif a.spent=="crit" then
+   -- The critical strike that it waited for ends it.
+   play=function() aura(a,a.stats,a.dur);sharp=function() sharp=nil;at(a,t+.01,fades[a]) end end
   elseif a.stats then play=function() aura(a,a.stats,a.dur) end
   elseif a.custom=="periodic" then
    -- A spell cast again at each pulse rolls its hit and its critical every time. A damage over time lands or misses once,
    -- then its ticks can be critical.
    local r,pulse=record(name),attack(name,a.plain and "plain" or a.pulses and "pulse" or "tick","Fire")
    local lands,again=not a.pulses and attack(name,"spell","Fire"),name.." pulse"
-   local function beat() pulse(a.damage,0,roll(again)) end
+   local reach=E.reach[a.spell]
+   local function beat()
+    for j=1,E.reached(reach,targets()) do pulse(a.damage,j>1 and -f.marked or 0,roll(j>1 and again.." others" or again)) end
+   end
    play=function()
     if lands then if lands()<=0 then return end else r.casts=r.casts+1 end
     dot(a,a.ticks,a.period,beat)
@@ -616,12 +820,21 @@ function E.NewFight(c)
   elseif a.custom=="damage" then
    local hit,tick=attack(name,a.physical and "undodgeable" or "spell",a.physical and "Physical" or "Fire"),attack(name,"tick","Fire")
    local function burn() tick(a.dot,0,roll(name.." tick")) end
+   local reach,log=E.reach[a.spell],record(name)
    play=function()
-    local dealt=hit(a.damage+(a.width or 0)*(2*roll(name.." damage")-1))
+    local n=E.reached(reach,targets())
+    local share=reach and reach.split and n or 1
+    local amount=(a.damage+(a.width or 0)*(2*roll(name.." damage")-1))/share
+    local dealt=hit(amount)
+    for _=2,n do
+     hit(share>1 and amount or a.damage+(a.width or 0)*(2*roll(name.." others damage")-1),-f.marked,roll(name.." others"))
+     log.casts=log.casts-1
+    end
     if dealt>0 and a.dot and a.period and a.dur then dot(a,floor(a.dur/a.period),a.period,burn) end
    end
   end
   local function use()
+   if a.custom=="refocus" and own.refocus and not own.refocus(t) then at(key,t+.1,use);return end
    if play then play() end
    if a.cd and a.cd>0 then at(key,t+a.cd,use) end
   end
@@ -645,8 +858,13 @@ function E.NewFight(c)
    local burst=attack(a.name,"spell","Fire")
    hit=function() burst(a.damage) end
   elseif a.stats then hit=function() aura(a,a.stats,a.duration or 30) end end
+  if mana then
+   -- The room for all that it can give, and for five seconds of what comes back while he casts (major_cooldown.go).
+   local most=mana[2]*(1+(c.manaPotion or 0))
+   source(max(1,a.cd or 120),function() return fullMana-f.mana-p.mp5-5*spirit*min(1,(f.castingRegen or 0)+(resourceUntil>t and .5 or 0))>=most end,hit)
+   return
+  end
   local function drink()
-   if mana and f.mana>fullMana-mana[1] then at("potion",t+2,drink);return end
    if hit then hit() end
    at("potion",t+max(1,a.cd or 120),drink)
   end
@@ -670,6 +888,8 @@ function E.NewFight(c)
   look=look,nextLook=function() return lookAt end,rest=rest,wake=wake,
   dot=dot,targets=targets,gain=gain,spend=spend,aura=aura,active=active,weaken=weaken,
   crowd=crowd,now=function() return t end,
+  -- A spell that lands without hurting, as a trap that burns, wakes what hears a spell.
+  lands=function() if spellProcs then casting=true;spellProcs(t,true);casting=nil end end,
   channel=function(till) if till then channelEnd=till end return channelEnd end,
   recuperate=function(from,till)
    if recuperateUntil<=t then recuperateFrom=from end
@@ -684,10 +904,41 @@ function E.NewFight(c)
    end
   end})
  for _,q in ipairs(c.procs) do q.play=effect(q) end
+ rethink()
+ -- Creatures fight as they do for the Rogue and the Warrior. The squawk of the chicken is the only buff that one gives.
+ if c.calls then
+  local squawk={mhaste=5,pack=5}
+  c.targetLevel,c.mob,c.gift=enc.level or 63,enc.mob,enc.giftOfArthas and 8 or 0
+  c.magicTaken=enc.curseOfElements and 1.10 or 1;c.natureTaken,c.stoneCrit=c.magicTaken,0
+  X=E.Extras(c,{roll=roll,record=record,targets=targets,now=function() return t end,special=function() end,
+   schedule=function(when,run)
+    local ev={t=when}
+    -- Never twice at one instant: a wait that a rounding makes empty would never end.
+    local function play() ev.t=huge;run(ev);if ev.t<huge then at(ev,max(ev.t,t+1e-9),play) end end
+    at(ev,when,play)
+    return ev
+   end,
+   move=function(ev,when) ev.t=when;move(ev,when) end,
+   bare=function() if t>=armorUntil then setArmor() end return bare end,
+   buff=function(key,_,dur) aura(key,squawk,dur) end})
+ end
  if c.spellProcs then spellProcs=listener("spell",false) end
  do
-  local first=D.hunter and 5 or 0
-  for _,entry in ipairs(c.uses) do item(entry,first);first=first+(entry.def.categoryCd or 0) end
+  local first=D.hunter and not own.early and 5 or 0
+  -- What his people gave him goes off with the trinkets, outside the global cooldown (core/racials.go).
+  local gift=D.hunter and ({Orc={120,{fury=.1}},Troll={180,{haste=10}},NightElf={180,{crit=10}}})[p.race]
+  if gift then
+   local function call() aura("gift",gift[2],15);at(gift,t+gift[1],call) end
+   starters[#starters+1]={gift,first,call}
+  end
+  -- Two pieces of one shared cooldown wait for each other, those of no family for nobody.
+  local turn={}
+  for _,entry in ipairs(c.uses) do
+   local family=entry.def.category or 0
+   local start=family~=0 and turn[family] or first
+   item(entry,start)
+   if family~=0 then turn[family]=start+(entry.def.categoryCd or 0) end
+  end
   if p.potion then drinks() end
   if p.bomb and p.bomb.damage then bombs() end
   if p.juju then
@@ -706,14 +957,39 @@ function E.NewFight(c)
   end
  end
 
+ local nearly=D.low[p.equipment[8]]
+ local function dying() lone=nearly.crit;stats=stats+1 end
+
  ------------------------------------------------------------------------------
  -- The clock
  ------------------------------------------------------------------------------
  local mp5,castingRegen,recuperation=p.mp5,f.castingRegen or 0,f.recuperation or 0
+ credit=function(till)
+  local from,elapsed=lastSpent+5,till-credited
+  if channelEnd>from then from=channelEnd end
+  local full=elapsed -- the seconds that count for Spirit, split at the end of the five-second rule
+  if from>credited then
+   full=till>from and till-from or 0
+   -- What casting lets through: talents, then the two windows, each for the time it covers.
+   local share=castingRegen
+   if resourceUntil>t then share=share+.5 end
+   if share>1 then share=1 end
+   local busy=elapsed-full
+   full=full+busy*share
+   if recuperation>0 and share<1 then
+    local a,b=recuperateFrom>credited and recuperateFrom or credited,recuperateUntil<credited+busy and recuperateUntil or credited+busy
+    if b>a then full=full+(b-a)*(share+recuperation>1 and 1-share or recuperation) end
+   end
+  end
+  local mana=f.mana+(elapsed*mp5/5+full*spirit)
+  f.mana=mana<fullMana and mana or fullMana
+  credited=till
+ end
  local pausing=p.target.pauseAt~=nil
  local function play()
   local last=f.duration+.000001
-  local steps,lastTick,most=0,0,500+150*f.duration
+  local steps,most=0,500+150*f.duration
+  credited=0
   local play,soon,first,yieldFrame=own.look,last,nil,c.yieldFrame
   while true do
    if moved then
@@ -726,33 +1002,15 @@ function E.NewFight(c)
    local when,i=soon,first
    if lookAt<when or lookAt==when and first and lookOrder<first then when=lookAt;i=0
    elseif not first then return end
-   -- Credit only full 100 ms ticks, splitting the five-second rule at its boundary.
+   -- Only full ticks of 100 ms between two payments.
    local tick=floor(when*10+1e-7)*.1
-   if tick~=lastTick then
-    local from,elapsed=lastSpent+5,tick-lastTick
-    if channelEnd>from then from=channelEnd end
-    local full=elapsed -- the seconds that count for Spirit
-    if from>lastTick then
-     full=tick>from and tick-from or 0
-     -- What casting lets through: talents, then the two windows, each for the time it covers.
-     local share=castingRegen
-     if resourceUntil>t then share=share+.5 end
-     if share>1 then share=1 end
-     local busy=elapsed-full
-     full=full+busy*share
-     if recuperation>0 and share<1 then
-      local a,b=recuperateFrom>lastTick and recuperateFrom or lastTick,recuperateUntil<lastTick+busy and recuperateUntil or lastTick+busy
-      if b>a then full=full+(b-a)*(share+recuperation>1 and 1-share or recuperation) end
-     end
-    end
-    local mana=f.mana+(elapsed*mp5/5+full*spirit)
-    f.mana=mana<fullMana and mana or fullMana
-    lastTick=tick
-   end
+   if tick>credited then credit(tick) end
    t=when
    local stopped=pausing and t>=pauseAt and t<pauseEnd
    if i==0 then
     lookAt=huge
+    -- First of the list, unless a spell chosen before the end of the global cooldown goes off without another look.
+    if thirst and drinkAt<=when and not stopped and not (own.first and own.first(when)) then thirst() end
     if stopped then lookAt=pauseEnd
     elseif resting and when<restUntil and f.mana<restMana then
      if restRoll then
@@ -776,11 +1034,15 @@ function E.NewFight(c)
   R=c.rng
   local n=p.duration+(p.durationVariation>0 and (roll("duration")*2-1)*p.durationVariation or 0)
   t=0
-  f.duration,f.mana,f.ap,f.rap,f.sp,f.crit,f.speed,f.marked=n,p.mana,p.ap,p.rap,p.sp,0,1,0
+  f.duration,f.mana,f.ap,f.rap,f.sp,f.crit,f.speed,f.swift,f.pack,f.marked,f.furor=n,p.mana,p.ap,p.rap,p.sp,0,1,1,1,0,1
   c.dry=nil
   wits,soul=0,0;minds(0,0)
   lastSpent,channelEnd,resourceUntil,recuperateFrom,recuperateUntil=-10,0,0,0,0
   hitBuff,exp,phys,spellHit,arp=0,0,p.stats.phys or 0,0,0
+  thorn,keen,lone,frail,medallion,badge,sharp=0,0,0,1,nil,nil,nil
+  for i=1,#c.procs do local q=c.procs[i];if q.clear then q.clear() end end
+  if X then X.clear() end
+  if own.calm then own.calm() end
   stats=stats+1;armorUntil=-1
   delivery,ascend,unstable,casting,juju=nil,nil,nil,nil,nil
   shadowReady,windReady,tortureEnd,tortureStacks=0,0,0,0
@@ -790,6 +1052,8 @@ function E.NewFight(c)
   for key in pairs(active) do active[key]=nil end
   for _,v in pairs(armorEffects) do v.expires,v.total=0,0 end
   if D.hunter then for i=1,#starters do local s=starters[i];at(s[1],s[2],s[3]) end end
+  -- Boots that help against a target under a quarter of its health.
+  if nearly then at(nearly,n*.75,dying) end
   if immolation then dot("oil",floor(n/3),3,immolation) end
   start()
   -- The Paladin walks to his target: nothing is used before his first look at the rotation.

@@ -75,8 +75,12 @@ end
 -- ---- which build
 -- "MAGE.arcaneFire" plays the list "arcaneFire".
 local function style(build) return build.name:match("%.(%w+)$") or build.name end
--- A class can leave some of its roles aside (class.fights): their builds are none of these.
-local function fights(role) return not class.fights or class.fights[role]==true end
+-- A class can leave some of its roles aside (class.fights), or have another engine for them (class.engines): their builds are
+-- none of these.
+local function fights(role)
+ if class.engines then return class.engines[role]=="caster" end
+ return not class.fights or class.fights[role]==true
+end
 -- The known build that shares the most points with these talents.
 local known
 function D.detect(talents)
@@ -130,7 +134,8 @@ function M.preset(j,raid,race)
  D.choose(b,j);M.raidMode(b,raid)
  return b
 end
-function M.live(state)
+-- found: the role that was just read, when the class has two engines and this one takes its place (UI.lua).
+function M.live(state,found)
  local b=plain.live(state)
  if b.race=="Scourge" then b.race="Undead" end
  local talents=C.Talents(state)
@@ -142,7 +147,7 @@ function M.live(state)
  elseif b.level==60 then
   -- Talents that nobody could read: a known build stands in, of the role that the player chose, else of the usual one. A role
   -- without a fight has none.
-  local role=state and state.role or class.first
+  local role=state and state.role or found or class.first
   if fights(role) then
    local first=1
    for j,build in ipairs(class.builds) do if build.role==role and build.tier~="bis" then first=j;break end end
@@ -246,6 +251,7 @@ end
 DeltaSim.language.follow(function()
  for _,list in ipairs({X.procs,X.uses,X.low}) do for id in pairs(list) do silent.tips[id]=D.tell(id) end end
  for id in pairs(X.enchants) do silent.enchTips[id]=D.tell(id,true) end
+ silent.tips[278970]=T("relic.278970")
 end)
 -- What a comparison says of two profiles: field, word of Texts.lua (diff.), percentage, and the field that says it already.
 D.lines={{"sp","sp"},{"arcane","fact.arcane"},{"fire","fact.fire"},{"frost","fact.frost"},{"holy","holy"},{"nature","fact.nature"},{"shadow","fact.shadow"},
@@ -309,6 +315,7 @@ function M.build(b,settings)
  local function add(stats,scale)
   for word,v in pairs(stats or {}) do t[word]=(t[word] or 0)+(scale and floor(v*scale/10000+.5) or v) end
  end
+ local hunts={}
  for _,slot in ipairs(M.slots) do
   local id=b.gear[slot]
   if id then
@@ -322,7 +329,7 @@ function M.build(b,settings)
     if suffix then add(suffix.stats,i.points);add(suffix.extra) end
     local e=M.enchant(b,slot)
     if e then
-     add(e.stats)
+     add(e.stats);add(M.hunt(e,p.target,hunts))
      if slot==16 then p.enchants.mh=e.id end
     end
     local stone=db.consumes[p.stones[slot]]
@@ -344,6 +351,8 @@ function M.build(b,settings)
   end
   for step in pairs(X.unread[id] or {}) do if n>=step then warn(T("warn.set",db.setNames[id] or T("warn.anySet")));break end end
  end
+ -- These leggings give their spell damage twice to somebody who does not walk, from before the pull (items_armor.go).
+ if b.gear[7]==278970 then add({sp=15}) end
  -- 13937 is used before every fight. Atiesh gives its wearer what it gives the group.
  if b.gear[16]==13937 then add(X.buffs.headmastersCharge) end
  if b.gear[16]==22589 then add({sc=2}) end

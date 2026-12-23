@@ -132,7 +132,7 @@ for j,a in ipairs(m.answers) do
 end
 gained=string.format("%.0f DPS, the best known build %.0f (%s), the sheet %.0f",found.dps,known.dps,name,fights(S.sheet,n,424242).dps)
 '''
-CASES=(("ROGUE",3,3,45),("ROGUE",1,1,15),("HUNTER",1,1,45),("HUNTER",7,7,15),("PALADIN",1,1,60),("PALADIN",3,3,15),("WARRIOR",3,3,45),("WARRIOR",1,1,45),("DRUID",1,1,45))
+CASES=(("ROGUE",3,3,45),("ROGUE",1,1,15),("HUNTER",1,1,45),("HUNTER",7,7,15),("PALADIN",1,1,60),("PALADIN",3,3,15),("WARRIOR",3,3,45),("WARRIOR",1,1,45),("DRUID",1,1,45),("DRUID",3,3,45))
 def better(token,gear,build,seconds):
     """At least as good as the best known build, legal, and the number of the engine alone."""
     vm=session(token);g=vm.globals();g.gear,g.build,g.seconds=gear,build,seconds
@@ -328,21 +328,23 @@ def honest(token,build):
     vm=session(token);g=vm.globals();g.build=build
     vm.execute('''
 start(1,build,15);talents()
-local sum,flat,wrong,count,known=0,0,0,0,{}
+local sum,flat,wrong,count,known,square=0,0,0,0,{},0
 for seed=1,8 do
  S.seed=seed*977;S.newSeed();local m=seek("talents")
  for _,a in ipairs(m.answers) do
   local key=DeltaSimCharacter.TalentString(a.talents)..serialize(a.options)
   known[key]=known[key] or {truth(a,4000)}
   local real,around=known[key][1],known[key][2]
-  count=count+1;sum=sum+a.delta-real
+  count=count+1;sum=sum+a.delta-real;square=square+a.margin^2+around^2
   if math.abs(a.delta-real)>a.margin+around then wrong=wrong+1 end
   -- The same answer read on the first fights of the search, the ones that chose it.
   local n=36
   flat=flat+S.pairedDiff(fights(S.sheet,n,S.seed).samples,fights(with(a),n,S.seed).samples,n)-real
  end
 end
-assert(count>=8 and wrong<=1 and math.abs(sum/count)<2.5,string.format("%d answers, %d wrong, %+.2f",count,wrong,sum/count))
+-- Two DPS and a half on average, or what chance allows with margins as wide as these.
+local chance=1.3*math.sqrt(square)/count
+assert(count>=8 and wrong<=1 and math.abs(sum/count)<math.max(2.5,chance),string.format("%d answers, %d wrong, %+.2f, chance alone %.2f",count,wrong,sum/count,chance))
 said=string.format("%d answers, %+.2f DPS from the truth on average, %+.2f on the fights that chose them",count,sum/count,flat/count)
 ''')
     print("Honest:",token,g.said,"OK")

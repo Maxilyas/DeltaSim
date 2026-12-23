@@ -42,6 +42,8 @@ local function borrowed(o,real)
  if o.miss[16] and (db.items[z.gear[16]] or {}).hand==4 then mine(17) end
  return z
 end
+-- One that was kept for the other way to play of a class with two engines leaves its talents there.
+local function pieces(o) return S.roles.foreign(o) and {gear=M.copy(o.gear),ench=M.copy(o.ench or {}),suffix=M.copy(o.suffix or {})} or o end
 -- "La tenue de Kaelis", "La tenue d’Élara".
 local vowels={}
 for c in ("AEIOUÀÁÂÃÄÅÆÈÉÊËÌÍÎÏÒÓÔÕÖØÙÚÛÜ"):gmatch("[%z\1-\127\194-\244][\128-\191]*") do vowels[c]=true end
@@ -72,7 +74,7 @@ local function rows()
  add("worn",T("sets.worn"),real,{fixed={n=0,delta=0,margin=0,same=true},worn=true})
  if W.trying() then add("trial",T("sets.trial"),M.copy(S.sheet),{trial=true}) end
  for _,o in ipairs(S.inspect.seen) do add("seen"..o.guid,belongs(o.name),borrowed(o,real),{seen=o,read=o}) end
- for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o.miss and borrowed(o,real) or o,{saved=j,read=o.other and o or nil}) end end
+ for j,o in ipairs(saved()) do if o.gear then add("saved"..j.."/"..(o.name or ""),o.name or "?",o.miss and borrowed(o,real) or pieces(o),{saved=j,read=o.other and o or nil}) end end
  if R.open() then
   for j,p in ipairs(DeltaSimPresets) do
    -- A class that has roles only sees the outfits of its own, and some of its builds come without one.
@@ -205,8 +207,10 @@ local function detail(ui,row,X0,Y,w,h)
  if not row then return end
  local told=S.share.ready(row.value) and not row.worn
  local free=w-28-(told and 84 or 0)
- local size=F.width(row.name,16)<=free and 16 or 13
- F.text(ui,X0+14,Y+6,free,24,F.fit(row.name,size,free),F.gold,size)
+ -- A long name takes two lines rather than losing its end.
+ local size=F.width(row.name,16)<=free and 16 or F.width(row.name,13)<=free and 13 or 12
+ local two=size==12 and F.width(row.name,12)>free
+ F.text(ui,X0+14,Y+(two and 3 or 6),free,two and 30 or 24,two and F.lay(row.name,12,free,2) or row.name,F.gold,size,nil,two and 2 or nil)
  if told then S.share.button(ui,X0+w-86,Y+8,function() return S.share.outfit(row) end) end
  local y=Y+34
  if row.worn then F.text(ui,X0+14,y,w-28,60,T("sets.wornHow"),F.dim,13,nil,3);return end
@@ -217,7 +221,7 @@ local function detail(ui,row,X0,Y,w,h)
    local v=q.value
    local x=X0+14+(j-1)*wide
    F.text(ui,x,y,wide-6,18,T("context."..q.where),F.dim,12,"CENTER")
-   F.text(ui,x,y+17,wide-6,24,v and W.number(v.delta) or "…",v and (v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,17,"CENTER")
+   F.text(ui,x,y+17,wide-6,24,v and (math.abs(v.delta)<.05 and "=" or W.number(v.delta)) or "…",v and (v.n<B.firm and F.dim or F.tone[B.face(v)]) or F.dim,17,"CENTER")
    ui.hit(x,y,wide-6,42,S.share.shift(function() return S.share.outfit(row,q) end),T("context."..q.where).."\n"..W.explain(v)..(S.share.ready(v) and "\n"..T("share.shift") or ""))
   end
   y=y+50
@@ -260,9 +264,26 @@ local function detail(ui,row,X0,Y,w,h)
   end
  end
 end
+-- Two outfits never share a name, and the same one is not kept twice under it.
 local function keep(o)
+ local wanted,n,twin,at=o.name,1
+ repeat
+  twin=nil
+  for j,q in ipairs(saved()) do if q.name==o.name then twin,at=q,j end end
+  if twin then
+   local same=true
+   for _,part in ipairs({"gear","ench","suffix","talents"}) do same=same and S.same(twin[part] or {},o[part] or {}) end
+   if same then
+    R.name,R.key,R.reveal=nil,"setsaved"..at.."/"..o.name,true
+    S.message=T("sets.already",o.name)
+    return
+   end
+   n=n+1;o.name=wanted.." ("..n..")"
+  end
+ until not twin
  table.insert(saved(),1,o)
- R.name,R.key,R.stamp=nil,"setsaved1/"..o.name,(R.stamp or 0)+1
+ -- The list goes to the line of the new one, wherever its number puts it.
+ R.name,R.key,R.stamp,R.reveal=nil,"setsaved1/"..o.name,(R.stamp or 0)+1,true
  S.message=T("sets.kept",o.name)
 end
 function R.keep(name)
@@ -272,7 +293,7 @@ function R.keep(name)
 end
 -- An outfit that was just read (Inspect.lua): the list opens on it.
 function R.meet(o)
- R.view,R.key,R.first,R.line,R.sure="list","setseen"..o.guid,1,1,nil
+ R.view,R.key,R.first,R.line,R.sure,R.reveal="list","setseen"..o.guid,1,1,nil,true
  R.stamp=(R.stamp or 0)+1
 end
 -- The player keeps the outfit of somebody else, as it was read: the places that nobody could read stay mine. From here
@@ -316,8 +337,13 @@ local function compare(ui,X0,Y,w,h)
  end
  local left=w-336
  F.input(ui,X0,Y,left-268,30,"setname",R.name or "",function(text) R.name=text end,function(text) R.name=text end,T("sets.name"))
- F.button(ui,X0+left-262,Y,128,30,T("sets.keepShort"),function() R.keep() end,"dark",T("sets.keepTip"),13)
+ local trial=W.trying()
+ F.button(ui,X0+left-262,Y,128,30,T(trial and "sets.keepShort" or "sets.keepMine"),function() R.keep() end,"dark",T(trial and "sets.keepTip" or "sets.keepMineTip"),13)
  F.button(ui,X0+left-128,Y,128,30,T("sets.models"),function() R.models=not R.open();R.first=1 end,R.open() and "red" or "dark",T("sets.modelsTip"),13)
+ if R.reveal then
+  for j,row in ipairs(shown) do if row==R.picked then R.first=j-2 end end
+  if R.picked.value then R.reveal=nil end
+ end
  W.window(ui,R,shown,X0,Y+38,left,h-44-STRIP,function(...) line(ui,...) end)
  strip(ui,X0,Y+h-STRIP,left)
  -- All the changes of the chosen outfit, on screen or under the scroll: the biggest ones have to be found.
@@ -445,9 +471,17 @@ end
 
 -- ---- text in, text out
 local function trade(ui,X0,Y,w,h)
- F.text(ui,X0+4,Y,w-8,24,T("trade.out"),F.gold,16)
- F.text(ui,X0+4,Y+24,w-8,20,T("trade.outText"),F.dim,13)
- local text=X.export(S.sheet)
+ F.text(ui,X0+4,Y,w-300,24,T("trade.out"),F.gold,16)
+ -- At level 60 the whole fight can leave too: what WoWSims needs to find this DPS again.
+ local all=S.engine and not S.ep and S.live.level==60 and not S.profile().error
+ if all then
+  for j,kind in ipairs({"outfit","fight"}) do
+   F.button(ui,X0+w-292+(j-1)*148,Y-3,144,27,T("trade."..kind),function() R.whole=kind=="fight" or nil end,(R.whole or false)==(kind=="fight") and "red" or "dark",T("trade."..kind.."Tip"),13)
+  end
+  all=R.whole
+ end
+ F.text(ui,X0+4,Y+24,w-8,20,T(all and "trade.fightText" or "trade.outText"),F.dim,13)
+ local text=all and X.fight(S.sheet,DeltaSimDB) or X.export(S.sheet)
  F.input(ui,X0,Y+50,w,32,"export",text,function() end)
  F.text(ui,X0+4,Y+104,w-8,24,T("trade.in"),F.gold,16)
  F.text(ui,X0+4,Y+128,w-8,20,T("trade.inText"),F.dim,13)

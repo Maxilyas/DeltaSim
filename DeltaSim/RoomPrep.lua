@@ -37,7 +37,7 @@ local function drinkRows()
   local text=not (S.mana and S.mana.drink and not S.mana.drink(id,i)) and D.consume(id,i) or nil
   local name=D.name(id) or i.name
   -- A stone that a Warlock makes joins the oil of his weapon: it has its place here, as the scroll of a Mage does.
-  if (kind~=6 or i.made and S.mana) and (kind~=13 or S.mana and S.mana.scrolls) and not (S.mana and kind==12 and not S.mana.potions[id]) and (not allowed or allowed[kind]) and (text or wanted~="")
+  if (kind~=6 or i.made and S.mana) and (kind~=13 or S.mana and S.mana.scrolls) and not (S.mana and kind==12 and not S.mana.potions[id] and not (S.mana.drink and S.mana.drink(id,i))) and (not allowed or allowed[kind]) and (text or wanted~="")
      and (wanted=="" or name:lower():find(wanted,1,true) or i.name:lower():find(wanted,1,true) or tostring(id):find(wanted,1,true)) then
    rows[#rows+1]={key="c"..id,id=id,icon=i.icon,name=name,text=text or T("prep.nothing"),
     order=(M.food[id] and 1000 or 0)+(i.stats.ap or 0)+2*(i.stats.agi or 0)+(i.stats.str or 0)+(i.stats.sp or 0)+(i.damage or 0)/10+(S.mana and S.mana.potions[id] and 200 or 0),
@@ -100,6 +100,23 @@ local function told(row)
  if not row.value then return "" end
  return names and "\n"..T("prep.instead",names,v and W.explain(v) or "…") or "\n"..T("prep.brings",W.explain(row.value))
 end
+-- What is on first, then from the biggest gain of a click to the biggest loss: the order of the numbers that are written. What
+-- waits for its number, or brings nothing, keeps its rank after the gains.
+local function sorted(rows)
+ local at={}
+ for j,row in ipairs(rows) do
+  local v=click(row)
+  local n=v and math.abs(v.delta)>=.05 and v.delta or 0
+  at[row]={on=active(row) and 1 or 0,n=n,j=j}
+ end
+ table.sort(rows,function(x,y)
+  local a,b=at[x],at[y]
+  if a.on~=b.on then return a.on>b.on end
+  if a.n~=b.n then return a.n>b.n end
+  return a.j<b.j
+ end)
+ return rows
+end
 local function list()
  local id="prep|"..R.part.."|"..(R.part=="drink" and R.kind.."|"..R.query or "")
  if R.id~=id then R.id,R.rows=id,(R.part=="group" and groupRows or R.part=="drink" and drinkRows or enemyRows)() end
@@ -112,14 +129,12 @@ local function list()
  if R.part=="drink" then
   rows={}
   for _,row in ipairs(R.rows) do if not row.error then rows[#rows+1]=row end end
-  table.sort(rows,function(x,y)
-   local u,v=x.value,y.value
-   if (u~=nil)~=(v~=nil) then return u~=nil end
-   if u and u.delta~=v.delta then return u.delta>v.delta end
-   if x.order~=y.order then return x.order>y.order end
-   return x.id<y.id
-  end)
-  W.steady(R,id,rows)
+  W.steady(R,id,sorted(rows))
+ elseif R.part=="group" and B.done==B.total then
+  -- The buffs take their order once all of them have their number: tiles that move while they count cannot be read.
+  rows={}
+  for j,row in ipairs(R.rows) do rows[j]=row end
+  W.steady(R,id,sorted(rows))
  end
  return rows
 end
@@ -183,10 +198,18 @@ local function hand(ui,slot,x,y,w)
  for _,id in ipairs({stone or false,poison and poison.id or false}) do if id then ui.icon(at,y+8,30,{id=id});at=at-34 end end
  ui.hit(x,y,w,46,function() W.enter("pieces");W.rooms.pieces.pick(slot,S.class.key=="ROGUE" and "poison" or "stone") end,T("prep.hand",M.slotNames[slot]))
 end
+-- What he carries right now, read once.
+local function now()
+ if InCombatLockdown and InCombatLockdown() then S.message=T("prep.nowFight");return end
+ local seen=S.present.read()
+ local text,wears=S.present.say(seen)
+ if wears then W.change(function(b) S.present.wear(b,seen) end,text) else S.message=text end
+end
 function R.draw(ui,X,Y,w,h)
  for j,key in ipairs(parts) do
-  F.button(ui,X+(j-1)*166,Y,160,30,T("prep."..key),function() R.part,R.first,R.query=key,1,"" end,R.part==key and "red" or "dark",T("prep."..key.."Tip"),13)
+  F.button(ui,X+(j-1)*118,Y,113,30,T("prep."..key),function() R.part,R.first,R.query=key,1,"" end,R.part==key and "red" or "dark",T("prep."..key.."Tip"),13)
  end
+ F.button(ui,X+w-419,Y,163,30,T("prep.now"),now,"dark",T("prep.nowTip"),13)
  F.button(ui,X+w-250,Y,122,30,T("prep.raid"),function() W.change(function(b) M.prepareRaid(b,true,S.state) end,T("prep.raidDone")) end,"dark",T("prep.raidTip"),13)
  F.button(ui,X+w-122,Y,122,30,T("prep.none"),function() W.change(function(b) M.prepareRaid(b,false) end,T("prep.noneDone")) end,"dark",T("prep.noneTip"),13)
  local rows=list()
