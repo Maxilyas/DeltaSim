@@ -62,7 +62,10 @@ function D.fight(c,f,own,k)
  local cost,conduit=light*(1-.02*(T.benediction or 0)),1-.2*(T.holyConduit or 0)
  local improved=1+.03*(T.improvedSeals or 0)
  local crusader=not O.noCrusader and known.judgement and known.crusader or nil
+ -- What a people adds against a kind of creature leaves out what the judgement adds to a blow. Level 60 never made the difference.
+ local race=p.level<60 and mob==1 and (p.race=="Dwarf" or p.race=="Troll") and 1.05 or 1
  local crusaderPower=not crusader and 0 or crusader.low+(libram=="fervor" and 33 or 0)+(D.read[p.equipment[10] or 0]=="crusader" and 20 or 0)
+ local crusaderTaken=crusaderPower/race
  local primary=T.sealOfCommand and known.command and O.seal~="righteous" and "command" or known.righteous and "righteous" or nil
  local twist=T.unsealedWrath and primary=="command" and known.righteous and not O.seal
  local useShock=T.holyShock and known.shock and not O.noShock
@@ -142,7 +145,7 @@ function D.fight(c,f,own,k)
  local function holy(name,coef,mode)
   local hit=attack(name,mode or "spell","Holy")
   return function(t,base,extra,u)
-   return hit(base+coef*(debuffUntil>t and crusaderPower or 0)/holyMult(t),extra,u)
+   return hit(base+coef*(debuffUntil>t and crusaderTaken or 0)/holyMult(t),extra,u)
   end
  end
 
@@ -292,7 +295,17 @@ function D.fight(c,f,own,k)
  -- A ranged hit: Conviction's crit misses it, as it does Judgement of Righteousness (talents_retribution.go, EV-0249).
  local hammerHit,hammerCast=holy("Hammer of Wrath",.429,"undodgeable"),max(0,1-.2*(T.championOfTheLight or 0))
  local hammerLow,hammerWidth=rank("hammer").low,rank("hammer").width
- local function hammerLands(t) hammerHit(t,hammerLow+hammerWidth*roll("Hammer of Wrath damage")+.429*f.sp,sure>t and 100 or conviction) end
+ -- Without the whole of Champion of the Light it takes time to throw, and the swing starts again after it (core/cast.go): the lists only
+ -- throw it in the two tenths of a second that follow a swing. At level 60 every build of the addon throws it at once.
+ local heavy=p.level<60 and hammerCast>0
+ if heavy then hammerCast=hammerCast/p.castHaste end
+ -- It flies five yards at 35 a second: below level 60 one thrown as the fight ends hurts nobody.
+ local flight=p.level<60 and 5/35 or 0
+ local function hammerLands(t)
+  if heavy then k.move("main",t+w.speed/swingRate) end
+  if t+flight>f.duration then return end
+  hammerHit(t,hammerLow+hammerWidth*roll("Hammer of Wrath damage")+.429*f.sp,sure>t and 100 or conviction)
+ end
  local function hammer(t)
   hammerReady=t+hammerCast+6
   at("execute",t+hammerCast,hammerLands)
@@ -399,7 +412,7 @@ function D.fight(c,f,own,k)
    need=false
   end
   local mana=f.mana
-  local finish=t>=late and t>=hammerReady and not noHammer
+  local finish=t>=late and t>=hammerReady and not noHammer and (not heavy or swingDue-w.speed/swingRate>t-.2)
   local wait=quick
   -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
   -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
@@ -460,6 +473,29 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])
  own.look=act
+ if heavy and not noHammer then
+  -- He goes on looking at his list through a global cooldown, every 150 to 350 ms, and what he picks in its last four tenths of a second
+  -- goes off as it ends, a judgement first (core/apl.go, core/spell_queueing.go).
+  local hit,thrown,struckAt=swing,huge,-9
+  swing=function(t)
+   hit(t);struckAt=t
+   local seen=t+(.15+.2*roll("weave"))*roll("weave")
+   local other=useShock and (not noGround and groundReady<=gcd or strikeReady<=gcd or shockReady<=gcd) or judgeReady>seen and judgeReady-seen<=.4
+   if seen>=late and seen<t+.2 and gcd>seen and gcd-seen<=.4 and hammerReady<=gcd and not other then thrown=gcd end
+  end
+  own.look=function(t)
+   local goes=t>=thrown and t>=gcd
+   thrown=huge
+   -- He looks once more just before it goes: with a swing older than two tenths the list passes over the hammer, and what it finds goes.
+   local old=goes and t>=struckAt+.2
+   if old then act(t);goes=gcd<=t elseif goes and t>=judgeReady then judgement(t) end
+   if goes and spend(hammerCost) then
+    hammer(t);gcd=t+1;k.wake()
+    return k.look(judgeReady>t and judgeReady<gcd and judgeReady or gcd)
+   end
+   if not old then act(t) end
+  end
+ end
  local arrival,reach=20/speed,15/speed
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  -- Below level 60 a Paladin who has no Seal of the Crusader, or leaves it out, judges the seal that he fights with on his way in, and

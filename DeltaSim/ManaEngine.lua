@@ -76,7 +76,7 @@ function E.NewFight(c)
  -- (core/target.go): at level 60 everybody has as much, lower down only what he has.
  local function dulled(behind) return behind>0 and behind/5 or behind/25 end
  local heavy=diff>=3 and 1.8 or 0
- local function heavier(crit,less) return level<60 and heavy>0 and max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) or heavy end
+ local eased=level<60 and heavy>0 and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.
@@ -360,9 +360,10 @@ function E.NewFight(c)
   -- A Dwarf or a Troll hurts Beasts by a twentieth more, a Skyborne Elementals (core/racials.go).
   local race=not pet and p.race or ""
   local vsMob=enc.mob==1 and (race=="Dwarf" or race=="Troll") or enc.mob==4 and race:find("Skyborne")
+  local odd=vsMob or gift~=0
   local glancing=white and max(0,10+2*behind) or 0
   local low=max(.01,min(.91,1.3-.05*gap))
-  local span=min(.99,1.2-.03*gap)-low
+  local span=max(.2,min(.99,1.2-.03*gap))-low
   local glanceRoll=name.." glance"
   local spell=mode=="spell"
   -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
@@ -389,29 +390,22 @@ function E.NewFight(c)
     miss=max(0,spellMiss-p.rangedHit-hitBuff)
     crit=(p.rangedCrit or p.crit)+f.crit-loss-heavy
    elseif mode=="dartTick" then crit=(p.rangedCrit or p.crit)+f.crit-loss-heavy
-   elseif mode=="critOnly" then crit=p.crit+f.crit;crit=crit-loss-heavier(crit)
+   elseif mode=="critOnly" then crit=p.crit+f.crit;crit=crit-loss-(eased and eased(crit) or heavy)
    elseif mode~="always" then
     miss=max(0,meleeMiss+(missMod or 0)-base-hitBuff-sure)
     if not shot and mode~="undodgeable" then
      dodge=max(0,5+.1*gap-p.expertise-exp)
      if faced then dodge=dodge+max(0,5+behind*(behind>10 and .6 or .1)-p.expertise-exp) end
     end
-    crit=(pet and f.petCrit or shot and p.rangedCrit or p.crit)+f.crit;crit=crit-loss-(pet and heavy or heavier(crit,lost))
+    crit=(pet and f.petCrit or shot and p.rangedCrit or p.crit)+f.crit
+    crit=crit-loss-(eased and not pet and eased(crit,lost) or heavy)
    end
    if lone>0 and not pet and not plain and mode~="always" then crit=crit+lone end
    local land=miss+dodge
    return miss,land,land+glancing,crit,white and 1 or 1-land/100
   end
   local seen,miss,land,glance,crit,share
-  -- The roll that decided the blow says whether the shield stopped it: right after the glancing blows for a white one, which is then
-  -- not critical, in the same part of the critical strikes and of the others for any other one.
-  local function blocked(amount,extra,u,critical)
-   local c=max(0,min(100,crit+(extra or 0)))
-   local from=critical and 100-share*c or white and glance or land
-   if critical and white or u<from or u>=from+shield*(white and 1 or critical and c/100 or 1-c/100) then return amount end
-   return max(.001,amount-stops) -- it lands all the same
-  end
-  return function(amount,extra,u)
+  local function hit(amount,extra,u)
    if periodic then r.ticks=r.ticks+1 else r.casts=r.casts+1 end
    if seen~=stats then
     seen=stats
@@ -433,8 +427,7 @@ function E.NewFight(c)
    if not amount then return 1,false end
    if physical and direct and not casting then amount=amount+phys end
    if moving then amount=amount*moving(t) elseif scale then amount=amount*scale end
-   if vsMob then amount=amount*1.05 end
-   amount=amount+gift
+   if odd then amount=(vsMob and amount*1.05 or amount)+gift end
    if thorn>0 and physical and not periodic then amount=amount+thorn end
    local critical=false
    if u<glance then
@@ -449,7 +442,6 @@ function E.NewFight(c)
     if t>=armorUntil then setArmor() end
     amount=amount*(pet and bite or armor)
    else amount=amount*taken*frail end -- Spell 1311680 uses mask 126, including Holy.
-   if shield then amount=blocked(amount,extra,u,critical) end
    r.dmg=r.dmg+amount
    if direct and not casting then
     if delivery then delivered() end
@@ -464,6 +456,21 @@ function E.NewFight(c)
     if onCrit then onCrit(school,mode) end
    end
    return amount,critical
+  end
+  if not shield then return hit end
+  -- The roll that decided the blow says whether the shield stopped it: right after the glancing blows for a white one, which is then
+  -- not critical, in the same part of the critical strikes and of the others for any other one.
+  return function(amount,extra,u)
+   if not u then u=roll(name) end
+   local dealt,critical=hit(amount,extra,u)
+   if not amount or dealt<=0 or critical and white then return dealt,critical end
+   local c=max(0,min(100,crit+(extra or 0)))
+   local from=critical and 100-share*c or white and glance or land
+   u=u*100
+   if u<from or u>=from+shield*(white and 1 or critical and c/100 or 1-c/100) then return dealt,critical end
+   local less=max(.001,dealt-stops) -- it lands all the same
+   r.dmg=r.dmg-dealt+less
+   return less,critical
   end
  end
  if trace and (trace.attack or trace.landed) then
