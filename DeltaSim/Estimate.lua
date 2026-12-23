@@ -136,7 +136,9 @@ function Q.read(m,p)
   elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
-   local by=v>old and sided[k] or -sided[k]
+   -- Five hundred points of mana are more than half of what a character of level 20 has: a twelfth of it stays on the same slope.
+   local size=k=="mana" and ref.level and ref.level<60 and max(20,math.floor(old/12)) or sided[k]
+   local by=v>old and size or -size
    add(terms,step(m,k..(by>0 and "+" or "-"),shift(k,by)),(v-old)/by)
   elseif (capped[k] or k=="spellHit" and S.engine=="caster") and old then
    local by=v>old and 1 or -1

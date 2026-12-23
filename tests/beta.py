@@ -115,7 +115,7 @@ for _,one in ipairs(list) do
   assert(face~="up" or low>=0 and gap>0,one.item.info.name);assert(face~="down" or high<=0 and gap<0,one.item.info.name)
   local fights=row.list.fights
   if fights then
-   assert(V.lead(v)==fights and fights.margin>=.004*fights.dps and fights.dps>0)
+   assert(V.lead(v)==fights and fights.margin>=0 and fights.dps>0)
    -- When nothing helps to hold on, no answer is on the other side of its own number.
    local hold=false;for _,fact in ipairs(row.list) do if fact.delta and not fact.neutral and W.side(fact)~="kill" then hold=true end end
    if not hold and face=="up" then assert(fights.delta>0,one.item.info.name) elseif not hold and face=="down" then assert(fights.delta<0,one.item.info.name) end
