@@ -1,6 +1,6 @@
 """Clean pictures of every page, every room and the small windows, for the documentation. Scale 2, in apercus/.
 
-    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [bar] [role] [mage] [priest] [shaman] [druid] [warlock]
+    python tests/pictures.py [--english] [--publish] [sixty] [others] [low] [tour] [small] [world] [bar] [beta] [role] [mage] [priest] [shaman] [druid] [warlock]
     python tests/pictures.py classes [MAGE ...] [27 ...]     three sheets for each class without fights and each level
 
 --english draws the same pictures of the English interface, under en-…, with the names of the catalogue.
@@ -249,6 +249,30 @@ def bar():
     for id in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(60000);GameTooltip:Hide()"%id)
     ingame.sheet(PREFIX+"barre",[[ingame.shot(vm,id) for id in pieces]]);print("apercus/"+PREFIX+"barre.png")
 
+def beta():
+    """The DPS below level 60, on the same Paladin: a tooltip, his equipment, his fight, a real fight beside the estimate."""
+    sys.path.insert(0,"tools")
+    import advice
+    advice.SETUP=client()+advice.SETUP
+    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933",lang="en" if PREFIX else "fr",talents="--05233011201301351")
+    vm.globals().mockWidth=ui.game_width
+    vm.execute("""DeltaSimDB.lootAuto=true;C_SkillInfo={GetSkillLineInfoByID=function(id) local n=id==44 and 1 or 200;return {name=id==44 and '%s' or '%s',rank=n,maxRank=200,modifier=0} end}
+mockBags[0]={mockItem(863),mockItem(870),mockItem(7721),mockItem(10574)}
+mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockEvent('BAG_UPDATE_DELAYED');mockDrain(60000);S.beta.set(true);mockDrain(90000);E=S.essential"""%(said("Haches","Axes"),said("Armes","Weapons")))
+    pieces=(7721,870,10574)
+    for id in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(60000);GameTooltip:Hide()"%id)
+    ingame.sheet(PREFIX+"beta-infobulles",[[ingame.shot(vm,id) for id in pieces]]);print("apercus/"+PREFIX+"beta-infobulles.png")
+    vm.execute("E.navigate(1);S.Draw();mockDrain(60000)");show(vm,"beta-equipement")
+    vm.execute("E.navigate(3);S.Draw();mockDrain(60000)");show(vm,"beta-combat")
+    # The same name for every rank, as in the client: his own spells and those of the estimate share a line.
+    names=said("Attaque auto|Sceau d’autorité|Jugement d’autorité|Frappe sacrée|Sceau de piété|Jugement de piété","Auto Attack|Seal of Command|Judgement of Command|Holy Strike|Seal of Righteousness|Judgement of Righteousness").split("|")
+    ids=(0,20424,20968,10333,25713,20286,20467,2495)
+    vm.execute("local n={%s};C_Spell={GetSpellName=function(id) return n[id] or 'Technique '..id end}"%",".join("[%d]='%s'"%(i,names[j]) for i,j in zip(ids,(0,1,2,3,4,5,2,3))))
+    vm.execute("""local b=S.loot.baseline();b.name,b.warnings=nil,nil
+S.state.reviews={{at=1,dps=88.4,total=1768,duration=20,label="%s",casts={[20918]=1,[20271]=2,[2495]=2},swings={[0]=7,[1]=0,[2]=0},spells={[0]=790,[20424]=402,[20467]=310,[2495]=266},source="1/20/1768",snapshot={sheet=b,target=(S.beta.foe())}}}
+E.navigate(3);E.face("real");S.review.choose(1);S.review.compare();mockDrain(60000);S.Draw()"""%said("Ogre des collines","Hill ogre"))
+    show(vm,"beta-vrais-combats")
+
 def role():
     """What takes the place of the fight for a class that has none."""
     import classes
@@ -315,7 +339,7 @@ def of_class(token,level):
     for p in parts:Path("apercus/%s.png"%p).unlink()
     print("apercus/%sfenetres.png"%name)
 
-PARTS=("sixty","others","low","tour","small","world","bar","role","mage","priest","shaman","druid","warlock")
+PARTS=("sixty","others","low","tour","small","world","bar","beta","role","mage","priest","shaman","druid","warlock")
 def run(names=()):
     if not ui.FONTS:raise SystemExit("The pictures need the fonts of tools/preview_fonts.sh")
     import parallel
