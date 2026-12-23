@@ -184,6 +184,10 @@ end
 
 -- Resolves the profile's equipment into c.procs (listeners on landed melee hits), c.onUse (stat cooldowns)
 -- and c.mods (rogue spell modifiers of set bonuses). c.effects lists what is simulated, for the window.
+-- What an effect does of its damage in front of the target, for the few that depend on the place: its own points here are those from
+-- behind. Barman Shanker's wound is half as deep, Toofbreaker hits twice as hard, Amalgamation Splitter three times, and four pieces
+-- of the Defias Leather open no wound at all (items_weapons.go, items_sets.go of sim/common/forever).
+local FACING = { [1300787] = 0.5, [1320269] = 2, [1308463] = 3, [1292029] = 0 }
 local function resolveItems(p, c)
 	c.procs, c.onUse, c.mods, c.effects = {}, {}, {}, {}
 	local I = DeltaSimItems
@@ -197,6 +201,13 @@ local function resolveItems(p, c)
 		if def.harmfulCast or def.hears=="spell" or def.hears=="rangedAuto" or def.kind=="mana" and not c.mana then return end
 		if def.stats and (def.stats.haste or 0)<0 then return end -- slow on the target
 		if def.mob and (not p.target or p.target.mob~=def.mob) then return end
+		local share = p.target and p.target.front and FACING[def.spell]
+		if share == 0 then return end
+		if share then
+			def = DeltaSimProfiles.copy(def)
+			def.min, def.max = def.min and def.min * share, def.max and def.max * share
+			if def.dot then def.dot.tick = def.dot.tick * share end
+		end
 		local ppm=def.ppm
 		if def.rateKey then
 			ppm=p.rates and p.rates[def.rateKey]
