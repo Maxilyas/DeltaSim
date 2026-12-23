@@ -45,6 +45,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
+| `low_paladin` | Le Paladin avant le niveau 60 : 133 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, les nombres mesurés en jeu, et le niveau 60 qui ne bouge pas |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
 | `docs` | Les documents : liens, images, fichiers et commandes nommés, version |
@@ -115,6 +116,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/gear.py`, `tools/gear_modules.py` | `Gear.lua`, puis le fichier de chaque classe |
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
+| `tools/paladin_ranks.py`, `tools/below60/paladin.py` | Les rangs des sorts du Paladin (`PaladinRanks.lua`), puis les combats de référence de `low_paladin` |
 | `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration et du Druide Chat, jouées une par une dans la référence |
 
 `Data.lua` et `Items.lua` viennent d’un premier outil qui n’est pas dans le dépôt : ils se corrigent à la main. Les effets écrits depuis sont dans `tools/effect_rules.py`. Un poids ou une phase que ces outils ne reconnaissent pas arrête la génération.
