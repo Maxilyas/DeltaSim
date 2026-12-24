@@ -272,7 +272,7 @@ function D.fight(c,f,own,k)
   if critical and more>0 and swarms then soon(extended) end
   if idol.mana and roll("idol")<idol.chance then soon(repaid) end
  end})
- local starfire=k.spell(spells[o.bookStarfire and "starfireBook" or "starfire"],{quickened=true,freed=true,sure=revealed,
+ local starfire=k.spell(spells[o.bookStarfire and not young and "starfireBook" or "starfire"],{quickened=true,freed=true,sure=revealed,
   done=function() local n=count(eclipse);if n>0 then set(eclipse,n-1) end end})
  wrath.critStatic=wrath.critStatic+(neck.crit or 0)
  starfire.critStatic=starfire.critStatic+(neck.crit or 0)+dressed("starfire")
@@ -360,11 +360,12 @@ function D.fight(c,f,own,k)
 
  -- ---- the list of priorities
  local useMoonfire,useSwarm,useStarfire,useInnervate,useStorm=not o.noMoonfire,swarm and not o.noSwarm,not o.noStarfire,o.innervate~="never",not o.noHurricane
- -- Below level 60, what real Druids cast at one creature (docs/AVANT-60.md): the same list, with Starfire for who has Eclipse only, no Moonfire
- -- in the last seconds, and nothing that comes back in minutes.
+ -- Below level 60, one creature after the other (docs/AVANT-60.md): the same list, Starfire all the time for who has no Eclipse. Half of the
+ -- real Druids without it give Starfire half of their casts' time, and a creature takes 6 to 10 % less time so. No Moonfire in the last
+ -- seconds, and nothing that comes back in minutes.
  local last=2.5
  if young then
-  useMoonfire,useSwarm,useStarfire=useMoonfire and known.moonfire,useSwarm and known.insectSwarm,useStarfire and known.starfire and given>0
+  useMoonfire,useSwarm,useStarfire=useMoonfire and known.moonfire,useSwarm and known.insectSwarm,useStarfire and known.starfire
   useInnervate,useStorm,last=D.quick(p,spells.innervate.cd),false,-1
  end
  local function bare(list)

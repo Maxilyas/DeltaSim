@@ -18,7 +18,9 @@ def rotation(ids,style,armed,finishing,talents,options,ranks,level):
     out=List(False,0);know=ids.get
     if know('moonfire') and not options.get('noMoonfire'):out.cast(know('moonfire'),every(no({'dotIsActive':spell(know('moonfire'))}),remains('OpGt',8)))
     if know('insectSwarm') and 'insectSwarm' in talents and not options.get('noSwarm'):out.cast(know('insectSwarm'),every(no({'dotIsActive':spell(know('insectSwarm'))}),remains('OpGt',8)))
-    if know('starfire') and 'eclipse' in talents and not options.get('noStarfire'):
+    # Without Eclipse there is nothing to wait for.
+    if know('starfire') and 'eclipse' not in talents and not options.get('noStarfire'):out.cast(know('starfire'))
+    elif know('starfire') and not options.get('noStarfire'):
         # Two charges and more while a Starfire is on its way, one otherwise; a Wrath under way that cannot miss will leave two.
         lit=dict(auraId={'spellId':ECLIPSE},includeReactionTime=True);running={'spellIsCasting':spell(know('starfire'))};sure=every({'spellIsHitCapped':spell(know('wrath'))},{'spellIsCasting':spell(know('wrath'))})
         out.cast(know('starfire'),either(every(running,compare('OpGe',{'auraNumStacks':lit},'2')),every(no(running),{'auraIsActive':lit}),sure))
