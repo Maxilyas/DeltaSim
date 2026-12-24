@@ -648,7 +648,9 @@ function E.NewFight(c)
   end
   if list[1] and quiet~="all" then hits(main,list,from,main and kind==1) end
   if holyGloves and not quiet then X.gloves() end
-  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,quiet) end
+  -- Touch of the Grave also hears a technique that lands without damage of its own but leaves some (aura_helpers.go,
+  -- RequireDamageComponent). At level 60 this engine leaves it out.
+  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,not solo and quiet) end
   if chili and not quiet then
    local s=R.chili*MUL%MOD;R.chili=s
    if s/MOD<.05 and t>=rare.chiliReady then breath(s/MOD/.05) end
@@ -672,6 +674,7 @@ function E.NewFight(c)
    sweeps=sweeps-1
    sweepLog.hits=sweepLog.hits+1;sweepLog.dmg=sweepLog.dmg+dmg*might/c.twoHand
    if hears.mhSpecial[1] then hits(true,hears.mhSpecial,nil,false,true) end
+   if solo and extraHits then X.hits(true,true) end
   end
  end
  -- One kind of white attack: a hand's swing, or the extra main-hand attack an effect grants. It returns the function
