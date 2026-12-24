@@ -32,7 +32,7 @@ NAMES={"other_id:OtherActionAttack tag:14":"Main Hand","439440":"Windfury Weapon
  "408484":"Chain Lightning overload","10414":"Earth Shock","10473":"Frost Shock","10448":"Flame Shock","29228":"Flame Shock","408345":"Fire Nova","408345/1":"Fire Nova","10587":"Magma Totem","10587/1":"Magma Totem",
  "10438":"Searing Totem","10436":"Searing Totem","10438/1":"Searing Totem","10614":"Windfury Totem","10442":"Strength of Earth Totem","25361":"Strength of Earth Totem","10627":"Grace of Air Totem","25359":"Grace of Air Totem",
  "10497":"Mana Spring Totem","1325256":"Mana Tide Totem","425336":"Rage of the Farseer","15851":"Dragonbreath Chili","20572":"Blood Fury","20554":"Berserking","16166":"Lightning Mastery","16188":"Nature's Swiftness",
- "10445":"Flametongue Weapon","10444":"Flametongue Weapon","16353":"Frostbrand Weapon","16352":"Frostbrand Weapon","27655":"Flame Lash","1306622":"Rotcleaver","1308131":"Prism of Duality","1308132":"Prism of Duality",
+ "10445":"Flametongue Weapon","10444":"Flametongue Weapon","16353":"Frostbrand Weapon","16352":"Frostbrand Weapon","27655":"Flame Lash","23687":"Lightning Strike","1306622":"Rotcleaver","1308131":"Prism of Duality","1308132":"Prism of Duality",
  "item_id:260814":"SAF-T Clever Dynamite","350026":"Shadow Oil","item_id:13444":"Major Mana Potion","item_id:12662":"Demonic Rune","item_id:13965":"Blackhand's Breadth","item_id:9449":"Manual Crowd Pummeler"}
 def fights():
     """WoWSims uses two trinkets of one cooldown in the order of their slots, DeltaSim in the best order (UseOrder.lua): here, his."""

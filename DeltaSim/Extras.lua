@@ -48,6 +48,8 @@ DeltaSimItems.enchants[7210]={name="Dismantle",procs={}}
 
 -- The effects of this file for one prepared profile. `f` reads and changes the running fight (Abilities.lua, E.NewFight):
 -- these effects are rare, a function call is cheap enough. clear() starts a fight.
+-- `restarts`, on a row, says that using it starts the swings again (tools/source_rows.py): f.restart() gives the main hand a whole
+-- swing to wait and the off hand half of one, as if they had just struck (core/attack.go, restartMeleeSwings; EV-0334).
 function E.Extras(c,f)
  local X={}
  local roll,record,now=f.roll,f.record,f.now
@@ -105,6 +107,7 @@ function E.Extras(c,f)
  function X.fade() if unstable then stack(unstable,-1) end end
  function X.use(def,r,src)
   local key,t=def.custom,now()
+  if def.restarts then f.restart() end
   if key=="observed" then
    local total=c.rates["summon"..def.observed]
    if total then r.dmg=r.dmg+total*min(1,f.left()/def.dur) end
@@ -203,13 +206,17 @@ function E.Extras(c,f)
   end
   if c.immolation and oilReady<=t and not busy then
    oilReady=t+15
+   f.restart()
    local r=record("Oil of Immolation");r.casts=r.casts+1
    pulses(r,3,5,50,"immolation",nil,{}) -- it burns everybody around him (spells_auto_gen.go, 11350)
   end
   if bomb and bombReady<=t and (not bomb.cast or f.gcd()<=t) then
    local r=record(bomb.name);r.casts=r.casts+1
    bombReady=t+(bomb.cast or 0)+(bomb.cd or 60)
+   -- No swing leaves during a cast that starts them again.
+   if bomb.restarts then f.restart(t+bomb.cast) end
    local function impact()
+    if bomb.restarts then f.restart() end
     for j=1,f.targets(now()) do
      local src=j==1 and "bomb" or "bomb adds"
      f.spell(r,bomb.damage*(1+(bomb.spread or 0)*(roll(src.." damage")-.5)),roll(src),bomb.plain,bomb.plain)

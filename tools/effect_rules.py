@@ -1,5 +1,6 @@
 """Translate resolved WoWSims spell rows. Keep missing trigger rates unset."""
 import re
+from source_rows import restarts
 def build(items,spells,field,lua):
     out=[]
     byid={i['id']:i for i in items}
@@ -11,7 +12,8 @@ def build(items,spells,field,lua):
         out.append(f'DeltaSimItems.items[{i}]='+lua(row))
     def make_use(i,**kw):
         e=byid[i]['itemEffects'][0];u=e['onUse']
-        return dict(spell=e['buffId'],dur=e.get('effectDurationMs',0)/1000,cd=u['cooldownMs']/1000,category=u.get('categoryId'),categoryCd=max(0,u.get('categoryCooldownMs',0))/1000)|kw
+        return dict(spell=e['buffId'],dur=e.get('effectDurationMs',0)/1000,cd=u['cooldownMs']/1000,category=u.get('categoryId'),categoryCd=max(0,u.get('categoryCooldownMs',0))/1000,
+                    restarts=restarts(spells[e['buffId']].splitlines()[0]) or None)|kw
     melee=dict(mhWhite=True,ohWhite=True,mhSpecial=True,ohSpecial=True)
     # Three pieces hear the shots too, by the mask of their trigger (stat_bonus_procs_auto_gen.go): these two, and Heart of
     # Wyrmthalak in Items.lua.

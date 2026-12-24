@@ -1,6 +1,6 @@
 # Le Druide : Équilibre et Chat
 
-Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun des quatre ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
+Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun des quatre ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
 
 En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
@@ -84,7 +84,7 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/druid.py` les véri
 
 ## Le Chat
 
-Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
+Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
 
 En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % à plusieurs, presque tout du hasard. Un combat coûte les deux tiers de celui du Voleur.
 
@@ -170,6 +170,7 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/cat.py` les vérifi
 | **La patte** frappe avec les dégâts par seconde de l’arme, un cinquième de moins ou de plus, une fois par seconde, quelle que soit la vitesse de l’arme. Une pierre ou un enchantement ajoute son nombre tel quel. Sans arme, un point | `sim/druid/forms.go`, `sim/druid/imbue_test.go` |
 | **Les effets d’une arme en forme** (chance au toucher, enchantement, huile) ne partent que des coups de patte, jamais d’une technique ni du coup du totem. Un bijou ou des gants entendent tout | `sim/core/aura_helpers.go` |
 | **Ce qu’aucune forme ne permet** : neuf pièces, les dynamites, presque toutes les bombes et Juju Flurry. Les statistiques d’une pièce comptent, pas son effet. Une bombe interdite attend qu’Innervation l’ait fait quitter sa forme. La charge gobeline part | attribut `0x10000`, `sim/core/shapeshift.go` |
+| **Un lancer relance la patte** : l’Huile d’immolation et le lasso d’Infernal Lasso, qui partent en forme, font repartir sa seconde de zéro. En raid, l’huile rapporte 14 DPS au lieu des 19 comptés jusqu’à la 0.32. Une potion ou la charge gobeline n’y touche pas | `sim/core/attack.go`, EV-0334 |
 | **Griffure** ignore l’armure, son coup comme ses battements, et ne prend pas les dégâts physiques fixes | `sim/druid/rake.go` |
 | **Déchirure** garde les points de son lancer et lit la puissance d’attaque à chaque battement, pour quatre points au plus. Elle ne peut être critique que par ses battements | `sim/druid/rip.go` |
 | **Morsure féroce** compte l’énergie qui reste. Sans Predatory Discipline, elle la vide | `sim/druid/ferocious_bite.go` |

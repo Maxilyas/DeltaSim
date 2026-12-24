@@ -112,10 +112,11 @@ func main() {
 		}
 		wears = strings.Split(w, ";")
 	}
-	for _, b := range []struct{ name, gear, apl string }{
-		{"mm", "bis_turret", "turret"}, {"bm", "bis_turret", "turret_hawk"}, {"sv", "bis_turret", "turret"},
-		{"sv_melee", "bis_melee", "melee"}, {"sv_weave", "bis_weave", "default"},
-		{"unsealed_wrath", "p1_unsealed_wrath", "default"}, {"holy_shock", "", "holy_shock"},
+	// pre: the outfit from before the raids. The file of a Paladin's build has worn the one of the raid since 23 December 2026.
+	for _, b := range []struct{ name, pre, gear, apl string }{
+		{"mm", "", "bis_turret", "turret"}, {"bm", "", "bis_turret", "turret_hawk"}, {"sv", "", "bis_turret", "turret"},
+		{"sv_melee", "", "bis_melee", "melee"}, {"sv_weave", "", "bis_weave", "default"},
+		{"unsealed_wrath", "default", "p1_unsealed_wrath", "default"}, {"holy_shock", "holy_shock", "p1_holy_shock", "holy_shock"},
 	} {
 		dir := "ui/specs/hunter/dps"
 		if only != "" && only != b.name {
@@ -136,9 +137,6 @@ func main() {
 			if pets && test == 0 {
 				continue
 			}
-			if test == 2 && b.gear == "" {
-				continue
-			}
 			if multi && test != 1 || ready && test != 1 && test != 2 || os.Getenv("RS_WEAR") != "" && test != 1 {
 				continue
 			}
@@ -153,7 +151,7 @@ func main() {
 				p.Race = proto.Race_RaceHuman
 				p.Consumables = &proto.ConsumesSpec{}
 				if ready && pal {
-					p.Consumables = &proto.ConsumesSpec{FlaskId: 13512, FoodId: 13933, ResourcePotId: 13444, MhImbueId: 3824,
+					p.Consumables = &proto.ConsumesSpec{FlaskId: 13512, FoodId: 13933, ResourcePotId: 13444, MhImbueId: 18262,
 						ElixirIds: []int32{21546, 13452, 13454, 250341}, ExtraIds: []int32{8410, 12460, 12451, 12217, 10646}}
 				} else if ready {
 					p.Consumables = &proto.ConsumesSpec{FlaskId: 274274, FoodId: 250072, ResourcePotId: 13444, MhImbueId: 20747,
@@ -182,6 +180,9 @@ func main() {
 					scenario = 1
 				}
 				gear := "pre"
+				if b.pre != "" {
+					p.Equipment = core.GetGearSet(dir+"/gear_sets", b.pre).GearSet
+				}
 				if scenario == 2 {
 					p.Equipment = core.GetGearSet(dir+"/gear_sets", b.gear).GearSet
 					gear = "bis"

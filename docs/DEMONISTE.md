@@ -1,6 +1,6 @@
 # Le Démoniste et son démon
 
-Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. Avant le niveau 60, il compare des statistiques, avec [ses propres poids](#avant-le-niveau-60).
+Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. Avant le niveau 60, il compare des statistiques, avec [ses propres poids](#avant-le-niveau-60).
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et l’horloge est celle du [Mage](MAGE.md). Sa vie n’est jamais comptée : Connexion suppose que quelqu’un le soigne, et la page Combat le dit.
 

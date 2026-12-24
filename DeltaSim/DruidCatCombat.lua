@@ -1405,6 +1405,7 @@ function E.NewFight(c)
   power=function(n) rare.sp=rare.sp+(n or 0);return rare.sp end,
   totem=function() end,juju=function() end,
   gcd=function(at) if at then gcdUntil=at end return gcdUntil end,
+  restart=function() mhNext=snap(t+speed/haste()) end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })

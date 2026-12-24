@@ -6,6 +6,7 @@
     python tools/below60/logs.py rules ROGUE                     armor, misses, dodges, parries, glancing and critical blows, by gap of levels
     python tools/below60/logs.py dps ROGUE                       alone on one creature: the real DPS beside the estimate of the same character
     python tools/below60/logs.py dps SHAMAN.enhancement          the same for one of the two roles of a class that also casts, or DRUID.cat
+    python tools/below60/logs.py dps HUNTER --kept               the same, he and his pet each on stretches of its own; --kept asks for nothing more
 
 The key: WCL_ID and WCL_SECRET in the environment, a client of https://www.warcraftlogs.com/api/clients/. It is written nowhere. An hour
 gives 1,000 points: a small report costs one of them, ten thousand blows too.
@@ -139,8 +140,9 @@ def held(e):
 TALENTED=5
 def level(p):
     """The same character at his true level: what armor takes away from his white blows or from his Auto Shots tells it. sure: whether they do.
-    Without enough of them, or when the gap has another size (something of his goes through armor), the level stays that of his talents."""
-    marks=[v for v in map(held,blows(p)) if v is not None]
+    Without enough of them, or when the gap has another size (something of his goes through armor), the level stays that of his talents.
+    A pet has a level of its own: five in a hundred and sixty are three to six under their master's."""
+    marks=[v for v in (held(e) for e in blows(p) if e['sourceID']==p['who']) if v is not None]
     gap=p['level']-int(st.median(marks)+.2) if len(marks)>=25 else None
     sure=gap is not None and -2<gap<=TALENTED # a level that he wins on the way counts below nothing
     return dict(p,sure=sure,level=p['level']-max(0,gap) if sure else p['level'])
@@ -167,6 +169,12 @@ def rules(a):
 # ---- the DPS
 FIGHT='''
 S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
+-- The skills that the pet of a Hunter used, at the rank where they were seen; no pet at all when none struck.
+if taught then
+ Enum.SpellBookSpellBank={Player=0,Pet=1}
+ C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id,bank) return not bank or taught[id]==true end
+ if not next(taught) then S.sheet.options.pet="PetNone" end
+end
 S.beta.set(true)
 if imbue then S.sheet.options=S.sheet.options or {};S.sheet.options.imbue=imbue end
 -- Those who level keep to Claw, from behind as well.
@@ -174,14 +182,29 @@ if clawed and behind then S.sheet.options=S.sheet.options or {};S.sheet.options.
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
 local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind,block=1}})
 if p.error then return p.error end
-if power then p.ap=power-(clawed and 7*(p.mh.min+p.mh.max) or 0) end
+-- The attack power that a Hunter's log gives is the one of his bow, his aspect counted.
+if DeltaSimClasses.active.key=="HUNTER" then
+ local aspect=S.class.combat.known(p).aspect
+ local more=power and power-(aspect and aspect.points or 0)-p.rap or 0
+ p.rap,p.ap=p.rap+more,p.ap+more
+ -- In a group nobody asks his pet to hold the creature.
+ if behind then p.options.growl=false end
+elseif power then p.ap=power-(clawed and 7*(p.mh.min+p.mh.max) or 0) end
 -- Whoever does not face the creature is in a group. What comes back in minutes is not played for each creature.
 if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
 -- The attack power of a log already holds the Warrior's shout.
 if DeltaSimClasses.active.key=="WARRIOR" then p.buffs=p.buffs or {};p.buffs.battleShout=true end
 -- What a talent makes of his Intellect is not in the spell power of a log.
 if spells and p.sp then p.sp=spells+(.12*(p.talents.championOfTheLight or 0)+(p.mind or 0))*(p.intellect or 0) end
-return DeltaSimEngine.Run(p,1500,5).dps'''
+local r,pet=DeltaSimEngine.Run(p,1500,5),0
+if taught then
+ for name,a in pairs(r.abilities) do
+  local hers=name=="Pet Attack"
+  for _,skill in pairs(DeltaSimClasses.active.petSkills) do hers=hers or name==skill.name end
+  if hers then pet=pet+a.dps end
+ end
+end
+return r.dps,pet'''
 # What others give, or a people: the estimate leaves it out.
 OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
 # The strikes of Windfury Totem are his own when a Shaman strikes. What sits on his weapon, by its hits.
@@ -197,6 +220,19 @@ def alone(list_):
         if not same:close();cur=[]
         cur.append(e)
     close();return out
+def span(runs):
+    """The seconds of these stretches. The first blow opens one: half a pause between two blows stands on each side."""
+    return sum((q[-1]['timestamp']-q[0]['timestamp'])*(1+1/(len(q)-1)) for q in runs)/1000
+def apart(p,list_):
+    """The blows of a Hunter, his hawks' among them, and those of his pet: of all that strikes white blows for him, the one that has a skill
+    too, or strikes most. A trap has a number of its own as well. He seldom starts and stops with his pet: each is measured on its own
+    stretches."""
+    does=collections.defaultdict(collections.Counter)
+    for e in list_:
+        if e['sourceID']!=p['who']:does[e['sourceID']][e['abilityGameID']]+=1
+    beasts={k:v for k,v in does.items() if v[1]}
+    pet={k for k,v in beasts.items() if len(v)>1} or set(sorted(beasts,key=lambda k:-beasts[k][1])[:1])
+    return [e for e in list_ if e['sourceID'] not in pet],[e for e in list_ if e['sourceID'] in pet]
 def faces(runs):
     """How much of the time the creature looks at him, as his own blows tell it: in front it parries and blocks one in ten, from behind none."""
     kinds=collections.Counter(e.get('hitType') for q in runs for e in q if not e.get('tick'))
@@ -213,11 +249,11 @@ def dps(a):
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
-        p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS or a.role=='enhancement' and e['abilityGameID'] in GUSTS];runs=alone(list_)
-        # The first blow opens the stretch: half a pause between two blows stands on each side.
-        total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
+        p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS or a.role=='enhancement' and e['abilityGameID'] in GUSTS];pets=[]
+        if a.kind=='HUNTER':his,hers=apart(p,list_);runs,pets=alone(his),alone(hers)
+        else:runs=alone(list_)
+        total=span(runs)
         if total<60:continue
-        total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         role=a.role or {'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:
@@ -247,16 +283,25 @@ def dps(a):
         g.poisoned=vm.table_from({h:rank for h in (('mh','oh') if share>.13 else ('oh',) if share>.04 else ())})
         near=foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near]
         g.seconds,g.foe=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level'])
-        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(runs)
+        # Nobody parries a shot: the blows of his pet say whether the creature looks at it.
+        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(pets if a.kind=='HUNTER' else runs)
+        g.taught=vm.table_from({e['abilityGameID']:True for e in hers}) if a.kind=='HUNTER' else None
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
         both=[]
         for behind,share_ in ((True,1-front),(False,front)):
             if share_>0:g.behind=behind;both.append((vm.execute(FIGHT),share_))
+        both=[(x if isinstance(x,str) else (x if isinstance(x,tuple) else (x,0)),y) for x,y in both]
         wrong=[x for x,_ in both if isinstance(x,str)]
         if wrong:print('%5d  %s'%(p['level'],wrong[0]));continue
-        mine=sum(x*y for x,y in both)
-        real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/total;shares.append(real/mine)
-        print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s'%(p['level'],g.foe,total,real,mine,real/mine,'' if p['sure'] else '   (the level of his talents)'))
+        mine,hers=(sum(x[k]*y for x,y in both) for k in (0,1))
+        def rate(runs,seconds):return sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/seconds
+        real=rate(runs,total);more=''
+        if hers:
+            seconds=span(pets)
+            if seconds<45:continue
+            pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
+        shares.append(real/mine)
+        print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s%s'%(p['level'],g.foe,total,real,mine,real/mine,more,'' if p['sure'] else '   (the level of his talents)'))
     if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)

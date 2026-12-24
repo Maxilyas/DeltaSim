@@ -870,9 +870,9 @@ local fights=({ROGUE={"agi","str","ap","cr","hr","er","haste","phys","crit","hit
  PALADIN={"str","agi","ap","sp","holy","pierce","arp","cr","hr","er","haste","crit","sc","hit","speed"}})[S.class.key]
 -- What a point is worth beside the first statistic of the class, on the safe side: a trade-off that is shown must hold
 -- with these numbers too, written here and not read from the addon. For the Paladin they stand under the weights that the
--- reference publishes at level 60 (UnsealedWrathEpWeights): .81 for spell damage, .66 for Holy damage, .62 for Intellect.
+-- reference publishes at level 60 (UnsealedWrathEpWeights): .61 for spell damage and for Holy damage, .46 for Intellect.
 local worth=({ROGUE={agi=1,str=.6,ap=.6,sta=.25,spi=.1},HUNTER={agi=1,ap=.05,rap=.4,sta=.3,int=.1,spi=.1},
- PALADIN={str=1,agi=.5,ap=.45,sp=.75,holy=.62,sta=.3,int=.45,spi=.1,mp5=.6}})[S.class.key]
+ PALADIN={str=1,agi=.5,ap=.4,sp=.6,holy=.6,sta=.3,int=.45,spi=.1,mp5=.6}})[S.class.key]
 local blow=({ROGUE=5.5,HUNTER=6,PALADIN=6.3})[S.class.key]
 local count=0
 for _,p in ipairs(G.places) do

@@ -1062,7 +1062,7 @@ S.state.talentString=code;S.read();S.Draw();assert(R.now.key=="retribution" and 
 -- With the points of its own weights beside the fights, the bar holds the roles again.
 S.toggleMode(true);mockDrain(100000);assert(S.ep and S.unit=="EP" and S.state.useEP and #S.fight.model().contexts==2 and bar()=="*Vindicte Sacré Protection",bar())
 -- A percentage is worth its rating, shared between the blows and the spells. The list of what pays most tells the rating alone.
-local w=R.weights().weights;assert(w.hr==7.76 and math.abs(w.hit+w.sh-77.6)<1e-9 and w.holyHit==5.1 and w.rhit==2.5)
+local w=R.weights().weights;assert(w.hr==6.726 and math.abs(w.hit+w.sh-67.26)<1e-9 and w.holyHit==3.93 and w.rhit==1.89)
 for _,row in ipairs(S.fight.model().weights.rows) do assert(not row.name:find("%%"),row.name) end
 E.navigate(3);text=all();assert(text:find("Tout dans l’arbre Vindicte.",1,true) and text:find("Avec le talent Horion sacré.",1,true));press("Horion");assert(R.weights().key=="HolyShock" and S.state.gearProfile=="HolyShock")
 E.enter(1);E.pickSlot(5);assert(all():find("Plus haut : plus de points",1,true))

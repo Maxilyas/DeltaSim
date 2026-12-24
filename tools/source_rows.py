@@ -30,6 +30,15 @@ def where(item):
         ids=rows.setdefault(src(s),[]);q=s.get('quest',{}).get('id')
         if q and q not in ids:ids.append(q)
     return [r+((ids[0] if len(ids)==1 else tuple(ids)),) if ids else r+(True,) if r[0]==4 and item.get('bindType')==1 else r for r,ids in rows.items()]
+def restarts(head):
+    """Does a cast of this spell start the swings of its caster again? Its row states the interrupt flag 0x8, and nothing that holds it
+    back (sim/core/spelldata/attributes.go, KeepsCombatTimers and InstantResetsCombatTimers; docs/evidence/EV-0334). head: the first
+    line of the row."""
+    def number(key):
+        m=re.search(r'\b'+key+r': (\d+)',head);return int(m[1]) if m else 0
+    words=dict((int(k),int(v,16)) for k,v in re.findall(r'(\d+): (0x[0-9a-fA-F]+)',(re.search(r'\bAttr: \[17\]uint32\{(.*?)\}',head) or [0,''])[1]))
+    if not number('InterruptFlags')&0x8 or words.get(2,0)&0x20000 or words.get(1,0)&0x44:return False
+    return number('CastTimeMs')>0 or not words.get(6,0)&0x2000000
 def lua(a):
     if isinstance(a,(list,tuple)):return "{"+",".join(lua(v) for v in a)+"}"
     if isinstance(a,dict):return "{"+",".join("["+lua(k)+"]="+lua(v) for k,v in a.items())+"}"

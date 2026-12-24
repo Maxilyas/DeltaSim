@@ -1,6 +1,6 @@
 -- The Warlock: affliction, demonology, destruction, and the demon that fights beside him. The clock is in
 -- CasterEngine.lua; the numbers are here, in the layout of Casters.lua, from the spell rows of WoWSims Forever
--- 55cd345487e2d4b3d993e616439817c986850e3b (MIT). The lists of priorities are those of ui/specs/warlock/dps/builds, with
+-- 4226019690c510b59e35680e867ee602dab5374a (MIT). The lists of priorities are those of ui/specs/warlock/dps/builds, with
 -- the choices of the player as conditions. docs/DEMONISTE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="WARLOCK" or not class.combat then return end
