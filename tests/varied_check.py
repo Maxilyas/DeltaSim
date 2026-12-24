@@ -1,4 +1,4 @@
-"""Same 94 cases with the fight length drawn within 5 s of the nominal one, from tests/varied_refs.json and
+"""Same 95 cases with the fight length drawn within 5 s of the nominal one, from tests/varied_refs.json and
 tests/warrior_varied_refs.json.
 A fixed length lets mana-starved rotations hinge on a few points of mana in either engine."""
 import json,os,statistics,sys
@@ -46,5 +46,5 @@ if __name__=="__main__":
         for r in rows:
             if r["name"]==os.getenv("RS_DETAILS"):print(r["gear"],r["duration"],r["buffed"],"%.1f vs %.1f %+.1f%%"%(r["lua"],r["go"],r["error"]),("delta %+.1f vs %+.1f"%(r["delta"],r["reference"])) if "delta" in r else "")
     if "--save" in sys.argv:
-        assert n==1000 and len(rows)==94 and all(r["wowN"]==(5000 if r["token"]=="WARRIOR" else 1000) for r in rows)
+        assert n==1000 and len(rows)==95 and all(r["wowN"]==(5000 if r["token"]=="WARRIOR" else 1000) for r in rows)
         Path("tests/varied_results.json").write_text(json.dumps(rows,indent=2),encoding="utf-8")
