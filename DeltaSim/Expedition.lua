@@ -245,14 +245,21 @@ local function bar(ui,v,X,Y)
   if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
   if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
-  -- The DPS of his level is one click away: its button stands between the sentence and the roles.
-  local free=v.contexts and (v.offer and 292 or 330) or v.offer and 580 or 770
+  -- The DPS of his level is one click away: its button stands between the sentence and the roles. A class with four of them leaves less
+  -- room: the first words of the sentence are enough there.
+  local button=v.offer and math.ceil(long(v.offer.label,13))+22 or 0
+  local free=v.offer and 580 or 770
+  if v.contexts then
+   local _,from=widths(v)
+   free=math.min(v.offer and 292 or 330,from-math.ceil(long(T(v.roles and "plain.home.play" or "home.play"),13))-44-button)
+  end
   local two=v.contexts or v.offer
-  F.text(ui,X+20,y,free,38,two and lay(v.subtitle or "",13,free,2) or fit(v.subtitle or "",13,free),dim,13,nil,two and 2 or nil)
+  local words=v.subtitle or ""
+  if two and F.rows(words,13,free)>2 then words=words:match("^(.-%.)%s") or words end
+  F.text(ui,X+20,y,free,38,two and lay(words,13,free,2) or fit(words,13,free),dim,13,nil,two and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and free+4 or math.min(700,free),38,nil,v.summaryTip) end
   if v.offer then
-   local w=math.ceil(long(v.offer.label,13))+22
-   F.button(ui,v.contexts and X+26+free or X+WIDE-18-w,y+2,w,34,v.offer.label,v.offer.run,"dark",v.offer.tip,13)
+   F.button(ui,v.contexts and X+26+free or X+WIDE-18-button,y+2,button,34,v.offer.label,v.offer.run,"dark",v.offer.tip,13)
   end
  end
  if v.contexts then choices(ui,v,X,y) end

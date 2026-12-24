@@ -41,8 +41,8 @@ function pieces(most,salt)
 end
 function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.idle() then return end end error("the beta never rests") end
 '''
-def session(name,level,beta=True,worn=None):
-    vm=advice.session(name.split('.')[0],ROLE[name],level,'Alliance',worn or WORN.get((name,level),''),talents=LEARNED.get(name,{}).get(level,''))
+def session(name,level,beta=True,worn=None,lang='fr'):
+    vm=advice.session(name.split('.')[0],ROLE[name],level,'Alliance',worn or WORN.get((name,level),''),lang=lang,talents=LEARNED.get(name,{}).get(level,''))
     vm.execute(LUA,name='tests/beta.py')
     if level in LEARNED.get(name,{}):vm.execute('assert(not S.live.unreadable and M.points(S.live.talents)==level-9,"these talents are not those of this level")')
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
@@ -248,6 +248,30 @@ local same=DeltaSimEngine.Run(p,DeltaSimDB.iterations,S.seed)
 assert(same.dps==r.model,same.dps.." "..r.model)
 return string.format("A real fight of 18 s against a level 40 creature: 100 DPS counted, %.0f estimated, the engine alone says the same OK",r.model)'''))
 
+def screens(name,lang):
+    """Its pages, off then on, in both languages: every text in its box, none over another, no sentence without its end."""
+    import display,ui
+    level=38 if name=='PALADIN' else 30
+    vm=session(name,level,False,lang=lang);ui.bind(vm)
+    if ui.FONTS:vm.globals().mockWidth=ui.game_width
+    seen=[]
+    def look(what):
+        commands=display.checked_layout(vm,what);seen.append(what);ui.CUT.clear()
+        if ui.FONTS:ui.draw(None,what,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry=True)
+        assert not ui.CUT,ui.CUT
+    vm.execute('SlashCmdList.DELTASIM("");E=S.essential;function turn(page) E.navigate(page);S.Draw();pcall(mockDrain,20000) end')
+    for page in (1,3,4):vm.execute('turn(%d)'%page);look('off, page %d'%page)
+    vm.execute('B.set(true);assert(B.on());settle()')
+    for page in (1,3,4):vm.execute('turn(%d)'%page);look('on, page %d'%page)
+    # One real fight, short then long: a minute of fights places him among the real players of his role, when they are enough.
+    for seconds in (20,90):
+        vm.execute("""
+local b=L.baseline();b.name,b.warnings=nil,nil
+S.state.reviews={{at=1,dps=50,total=1000,duration=%d,label="Ogre",casts={},swings={},spells={[0]=1000},source="1/%d/1000",snapshot={sheet=b,target=(B.foe())}}}
+E.navigate(3);E.face("real");S.review.choose(1);S.review.compare();settle();pcall(mockDrain,60000)
+local r=S.state.reviews[1];assert(r.model and not S.review.error,S.review.error);r.dps=.7*r.model;S.Draw()"""%(seconds,seconds));look('%d s'%seconds)
+    print("%s level %d, %s: %d pages, every text whole and in its box%s OK"%(name,level,lang,len(seen),'' if ui.FONTS else ' (without the fonts: only the clicks)'))
+
 def hunter():
     """What a Hunter does alone, what he carries for his bow, what his pet has learned, which weapons count: each goes from the client to
     his fights, and from his own fights to their estimate."""
@@ -299,9 +323,10 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","bar","sixty","roles","learned","early","real","hunter")
+PARTS=("switch","honest","bar","sixty","roles","learned","early","real","screens","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE])
+    each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
+     screens=[(name,lang) for name in ROLE for lang in ('fr','en')])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

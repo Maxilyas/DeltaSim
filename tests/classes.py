@@ -999,7 +999,7 @@ assert(seen.retribution:find("Pour tuer: Dégâts de l’arme, Force, Agilité, 
 -- A shield is no wrong piece for who holds a two-hander: it says what stands in its way.
 R.choose("tank");assert(DeltaSimCatalog.items[S.live.gear[16]].hand==4 and not S.live.gear[17])
 local shield=S.loot.parse(mockItem(7726));S.loot.calculate(shield,60);local v=S.verdict.current(shield)
-assert(v.cause=="hands" and v.status=="unusable" and S.verdict.label(v)=="Mains déjà prises" and v.reasons[1]=="Remplace d’abord l’arme à deux mains.",S.verdict.label(v))
+assert(v.cause=="hands" and v.status=="unusable" and S.verdict.label(v)=="Mains déjà prises" and v.reasons[1]=="Retire ta deux-mains d’abord.",S.verdict.label(v))
 ''',name="both, level 39")
     low=session(52)
     low.execute('''

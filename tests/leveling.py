@@ -424,7 +424,7 @@ local fact={};for _,f in ipairs(v.facts) do fact[f.key]=f end
 -- The rule of the client's Skills panel: 0.04 % of hit and critical strike a point.
 assert(fact.skill.rank==1 and math.abs(fact.unskilled.delta+149*.04)<1e-9)
 local body=tooltip(mockItem(sword))
-assert(body:find("-6 % toucher et crit. au début",1,true) and not body:find("Compétence Épées 1/150",1,true),body)
+assert(body:find("-6 % toucher/crit. au début",1,true) and not body:find("Compétence Épées 1/150",1,true),body)
 function IsShiftKeyDown() return true end;body=tooltip(mockItem(sword));IsShiftKeyDown=nil
 assert(body:find("Compétence Épées 1/150",1,true) and body:find("-6 % de toucher et de critique au début",1,true),body)
 -- A Rogue leaves the dagger: what he loses is said beside what he wins, and nothing is chosen for him.

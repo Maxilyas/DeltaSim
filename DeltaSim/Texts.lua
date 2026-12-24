@@ -32,7 +32,7 @@ local T={
  -- Why a sheet or a piece is refused.
  ["error.level"]="Niveau 60 requis.",["error.talents"]="Choisis tes talents ou charge un modèle.",
  ["error.slot"]="Emplacement incompatible.",["error.unique"]="Objet unique déjà équipé.",["error.limit"]="Limite de catégorie atteinte.",
- ["error.twoHands"]="Remplace d’abord l’arme à deux mains.",["error.offHand"]="Main gauche incompatible avec l’arme à deux mains.",
+ ["error.twoHands"]="Retire ta deux-mains d’abord.",["error.offHand"]="Main gauche incompatible avec l’arme à deux mains.",
  ["error.mainHand"]="Choisis une arme en main droite.",["error.ranged"]="Choisis une arme à distance.",
  ["error.daggers"]="Mutilate exige deux dagues.",["error.dagger"]="Attaque sournoise et Embuscade exigent une dague en main droite.",
  ["error.tree"]="Vérifie les points et les prérequis des talents.",["error.ranks"]="Vérifie les rangs et prérequis des talents.",
@@ -1463,7 +1463,7 @@ local T={
  ["goal.questTaken"]="Déjà dans ton journal : %s.",["goal.questsTaken"]="Déjà dans ton journal : %s.",
  -- Weapon skills.
  ["fact.skill"]="Compétence %s %d/%d",["cell.skill"]="%s %d/%d",
- ["fact.unskilled"]="% de toucher et de critique au début",["cell.unskilled"]="% toucher et crit. au début",["brief.unskilled"]="maîtrise %d/%d",["short.unskilled"]="maîtrise %d",
+ ["fact.unskilled"]="% de toucher et de critique au début",["cell.unskilled"]="% toucher/crit. au début",["brief.unskilled"]="maîtrise %d/%d",["short.unskilled"]="maîtrise %d",
  ["fact.dagger"]="Attaque sournoise et Embuscade demandent une dague en main droite.",
  ["fact.swap.blade"]="Sans Attaque sournoise ni Embuscade",["fact.swap.dagger"]="Pour Attaque sournoise et Embuscade",
  ["cell.swap.blade"]="sans dague",["cell.swap.dagger"]="une dague",
