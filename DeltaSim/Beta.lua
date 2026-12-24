@@ -363,6 +363,14 @@ end
 local told=0
 -- Changes with the worth of the statistics: every answer made before is read again (Auto.lua, Goals.lua).
 B.stamp=0
+-- An oil, a poison, two weapons to swap, the piece to look for: nobody else draws the open window when their fights are over. Not at each
+-- one of them, a drawing takes a frame.
+local fresh,drawn=nil,0
+local function show(last)
+ if not fresh or not last and math.abs(clock()-drawn)<400 then return end
+ fresh,drawn=nil,clock()
+ if S.frame and S.frame:IsShown() then S.Draw() end
+end
 local function tick()
  if combat() or not B.on() or not S.supported() then rest();return end
  if not S.live or S.stale then rest();return end
@@ -372,7 +380,7 @@ local function tick()
  if not running then
   local job=next()
   if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate() end
-  if not job then rest();return end
+  if not job then rest();show(true);return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end
  running.job.budget=S.frame and S.frame:IsShown() and DeltaSimDB.budget or 2
@@ -382,7 +390,7 @@ local function tick()
  if coroutine.status(running.co)=="dead" then
   local job=running.job
   running,B.holding=nil,nil
-  if job.step then told=told+1 else S.auto.renew(job.one.item) end
+  if job.step then told=told+1 else S.auto.renew(job.one.item);fresh=true;show() end
  end
 end
 wake=function()

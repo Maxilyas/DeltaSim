@@ -236,6 +236,23 @@ S.essentialModel().action.run();S.Draw();assert(S.sheet.gear[16]==19552 and S.sh
 return string.format("%+.1f DPS (%+.1f)",e.worth.delta,gain)""")
         if told:print('%s level 40, two weapons in the wrong hands: %s, tried in one click, and nothing once they are right OK'%(name,told))
 
+def drawn():
+    """The open window shows these numbers by itself: nobody clicks, nobody moves the mouse."""
+    vm=session('ROGUE',40,False)
+    print(vm.execute("""
+DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.navigate(1);for i=1,200 do advance() end
+-- What stands on the screen is what the last drawing put there.
+local screen,times,draw={},0,S.Draw
+S.Draw=function(...) draw(...);times=times+1;screen={};for _,c in ipairs(S.layout()) do if c.k=="label" then screen[c.text]=true end end end
+B.set(true)
+local function read() local row=S.tips.rows()[1];return row.worth and S.facts.cell(row.worth).text or nil end
+for i=1,12000 do advance() end
+local text=assert(read(),"no number yet")
+assert(screen[text],text.." is known and nobody drew it")
+assert(times<40,times.." drawings")
+return "ROGUE level 40: "..text.." on the open window, in "..times.." drawings, without a click OK" """))
+
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
     for name,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551),
@@ -402,7 +419,7 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","coats","hands","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("switch","honest","coats","hands","drawn","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
