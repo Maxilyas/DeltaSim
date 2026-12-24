@@ -539,5 +539,5 @@ function R.draw(ui,X,Y,w,h)
  elseif R.form or not r then form(ui,F,T,x,Y,wide,h)
  elseif simulated() and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
  else counted(ui,F,T,r,x,Y,wide,h) end
- if R.error then F.text(ui,x+20,Y+h-34,wide-240,24,F.fit(R.error,12,wide-244),F.tone.down,12);ui.hit(x+20,Y+h-34,wide-240,24,nil,R.error) end
+ if R.error then F.text(ui,x+20,Y+h-42,wide-240,34,F.lay(R.error,12,wide-244,2),F.tone.down,12,nil,2);ui.hit(x+20,Y+h-42,wide-240,34,nil,R.error) end
 end

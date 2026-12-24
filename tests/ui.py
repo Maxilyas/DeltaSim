@@ -218,7 +218,8 @@ def lost(text,said={},known={}):
     """The sentence of the addon whose end this text has lost (F.lay and F.fit, Native.lua). A name of the game can lose its own: the cut
     must fall among the words of the sentence, not in what fills its places."""
     import re
-    if not text.endswith('…') or s is None:return
+    # Statistics side by side can end on a whole one (F.fit): nothing is said by half.
+    if not text.endswith('…') or text.endswith('   …') or s is None:return
     key=s.language.key
     if (key,text) in known:return known[key,text]
     if key not in said:

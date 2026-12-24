@@ -1016,7 +1016,9 @@ local function chosen(ui,v,X,Y)
  end
  local text,color=tag(p)
  local all=p.together
- F.text(ui,X+16,Y+8,all and 110 or 250,18,all and fit(text,12,108) or text,color,12)
+ local size=12
+ if all then text,size=F.snug(text,12,108,10) end
+ F.text(ui,X+16,Y+8,all and 110 or 250,18,text,color,size)
  if all then
   F.text(ui,X+126,Y+8,168,18,T("goal.together",all.amount),tone.up,12)
   ui.hit(X+124,Y+6,170,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
