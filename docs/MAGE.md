@@ -1,6 +1,6 @@
 # Le Mage, première classe qui se bat avec des sorts
 
-Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques avec [ses propres poids](#avant-le-niveau-60), et la [bêta](AVANT-60.md) joue ses combats à son niveau.
+Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques avec [ses propres poids](#avant-le-niveau-60), et la [bêta](AVANT-60.md) joue ses combats à son niveau.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et presque tout ce qui a été écrit sert aux quatre autres lanceurs de sorts : [Démoniste](DEMONISTE.md), [Prêtre](PRETRE.md), [Chaman](CHAMAN.md), [Druide](DRUIDE.md).
 

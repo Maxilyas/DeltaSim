@@ -380,7 +380,8 @@ function E.NewFight(c)
   local spell=mode=="spell"
   -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
   local resourceful=T.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot" and name~="Volley") and .5*T.resourcefulness
-  local onCrit=direct and own.onCrit
+  -- A pulse of the oil is a spell of its own: a critical one feeds Vengeance, that of a Consecration does not (talents_retribution.go).
+  local onCrit=(direct or name=="Oil of Immolation") and own.onCrit
   local lost=own.lost and own.lost[name] -- critical strikes of a talent that this spell never gets
   -- Face to face the target also parries, fourteen times in a hundred when it is three levels above, and blocks one blow in twenty:
   -- its shield takes so much from what the armor left (core/spell_outcome.go): one point, in 6,571 of the 6,605 blocks of real fights
@@ -775,10 +776,10 @@ function E.NewFight(c)
  -- What gives mana back goes with a look at the rotation, never while a spell holds the global cooldown, and not before all that it
  -- can give has room in the bar (consumable_potion.go, spell_data_on_use.go). Two pieces of one family wait for each other.
  local sources={}
- local function source(wait,room,play,family,shared)
-  sources[#sources+1]={ready=0,wait=wait,room=room,play=play,family=family,shared=shared}
+ local function source(wait,room,play,family,shared,from)
+  sources[#sources+1]={ready=0,from=from or 0,wait=wait,room=room,play=play,family=family,shared=shared}
   if thirst then return end
-  starters[#starters+1]={"sources",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
+  starters[#starters+1]={"sources",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=sources[i].from end end}
   thirst=function()
    drinkAt=huge
    for i=1,#sources do
@@ -888,10 +889,15 @@ function E.NewFight(c)
   end
   local function use()
    if a.custom=="refocus" and own.refocus and not own.refocus(t) then at(key,t+.1,use);return end
-   if play then play() end
+   if a.restarts then own.restart(t) end
+   if a.cast and own.casts then
+    -- A piece that is cast goes just before a look, once the global cooldown is over, and holds the list until it lands.
+    local goes,when=own.casts(t,a.cast)
+    if goes then at(a,when,play) else at(key,when,use);return end
+   elseif play then play() end
    if a.cd and a.cd>0 then at(key,t+a.cd,use) end
   end
-  starters[#starters+1]={key,start,use}
+  starters[#starters+1]={key,start,use,a.cast and own.casts and 1e-9}
  end
  local function drinks()
   local a=p.potion
@@ -928,6 +934,7 @@ function E.NewFight(c)
   local hit=attack(a.name,a.plain and "plain" or "spell","Fire")
   local others=a.name.." adds"
   local function bomb()
+   if a.restarts then own.restart(t) end
    for i=1,targets() do
     -- The other targets share a second stream: reinforcements never shift the rolls of the main one.
     local src=i>1 and others or a.name
@@ -1000,14 +1007,18 @@ function E.NewFight(c)
    starters[#starters+1]={juju,0,juju}
   end
  end
- local immolation
- if p.consumes[8956] then
-  -- The oil casts its spell again every three seconds: each one rolls its hit and its critical.
+ if p.consumes[8956] and (not D.hunter or p.options.style=="sv_melee") then
+  -- The oil casts its spell again every three seconds, on all that stands within five yards: each one rolls its hit and its critical.
+  -- Another one goes with a look at the rotation once the last is burnt out (consumable_potion.go), and each starts the swings again:
+  -- own.restart, a whole swing for the main hand and half of one for the other (core/attack.go, restartMeleeSwings; EV-0334).
   local pulse=attack("Oil of Immolation","pulse","Fire")
-  immolation=function()
+  local function burns()
    pulse(50,0)
    for _=2,targets() do pulse(50,-f.marked,roll("Oil of Immolation adds")) end
   end
+  source(15,function() return true end,function() own.restart(t);dot(burns,5,3,burns) end,nil,nil,D.hunter and 5)
+  -- The first look of a Paladin comes before the sources wake up: his first oil goes with it all the same.
+  if not D.hunter then starters[#starters+1]={"oil",0,function() thirst() end} end
  end
 
  local nearly=D.low[p.equipment[8]]
@@ -1109,10 +1120,9 @@ function E.NewFight(c)
   if D.hunter then for i=1,#starters do local s=starters[i];at(s[1],s[2],s[3]) end end
   -- Boots that help against a target under a quarter of its health.
   if nearly then at(nearly,n*.75,dying) end
-  if immolation then dot("oil",floor(n/3),3,immolation) end
   start()
   -- The Paladin walks to his target: nothing is used before his first look at the rotation.
-  if not D.hunter then for i=1,#starters do local s=starters[i];at(s[1],max(s[2],lookAt),s[3]) end end
+  if not D.hunter then for i=1,#starters do local s=starters[i];at(s[1],max(s[2],lookAt)-(s[4] or 0),s[3]) end end
   play()
   return n
  end

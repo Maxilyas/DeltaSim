@@ -1560,6 +1560,11 @@ function E.NewFight(c)
   power=function(n) bonusSP=bonusSP+(n or 0);return bonusSP end,
   totem=function(at) totemUntil=at end,juju=function(at) jujuUntil=at end,
   gcd=function(at) if at then gcdUntil=at;slowMoved=true end return gcdUntil end,
+  restart=function(at)
+   local from,h=at or t,haste()
+   local main,off=snap(from+mhSpeed/h),dual and snap(from+ohSpeed/h/2) or huge
+   if savedMH then savedMH,savedOH=main,off else mhNext,ohNext=main,off end
+  end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })

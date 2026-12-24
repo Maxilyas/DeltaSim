@@ -4,6 +4,7 @@ from pathlib import Path
 import json,re,sys
 from eol import write
 from gear import enchants,revision,wears
+from source_rows import restarts
 root=Path(__file__).resolve().parents[1]
 src=root/'.ref/forever'
 dest=root/'DeltaSim'
@@ -125,6 +126,7 @@ def consumeData(i):
                 # Without a defense type it always lands, and crits at the class's base chance alone (procDamageSpell).
                 if not field(sp.splitlines()[0],'DefenseType'):data['plain']=True
                 break
+        if restarts(sp.splitlines()[0]):data['restarts']=True
     return data
 consumableIcons={q['id']:q.get('icon') for q in db['itemIcons']}
 for i in consumes:

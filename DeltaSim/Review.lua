@@ -159,9 +159,10 @@ function R.manual()
  R.form=nil
 end
 local level
--- White hits have no spell of their own: 0 stands for them on both sides.
+-- White hits have no spell of their own: 0 stands for them on both sides. The blow that Blade Flurry copies has one, 1230700 in
+-- the logs of the game (WoWSims, EV-0233).
 local aliases={["Main Hand"]=0,["Off Hand"]=0,["Pet Attack"]="p0",["Demon Attack"]="p0",["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
- ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715,
+ ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=1230700,["Volley"]=1279715,
  ["Deep Wounds"]=412609,["Sweeping Strikes"]=12723,["Extra Attack: Weaponmaster"]=0}
 local cooldowns={ROGUE={{13750,"AdrenalineRush"},{13877,"BladeFlurry"}},HUNTER={{3045},{19574,"bestialWrath"}},PALADIN={{20216,"divineFavor"}},
  WARRIOR={{12328,"deathWish"}}}

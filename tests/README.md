@@ -47,6 +47,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
+| `swings` | Ce qui relance le coup d’arme dans les six moteurs qui frappent, huile, lasso et Heurtoir : chaque attente, événement par événement |
 | `low_paladin` | Le Paladin à tout niveau : 167 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, les nombres mesurés en jeu. Au niveau 60, ce que les fiches publiées ne montrent pas : un arbre sans Champion de la Lumière complet, un Nain contre une bête, un départ sans Jugement du Croisé |
 | `low_warrior` | Le Guerrier qui tue, avant le niveau 60 : 134 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques, la rage mesurée dans de vrais combats, et le niveau 60 qui ne bouge pas |
 | `low_hunter` | Le Chasseur à tout niveau : 193 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, ses trois façons de se battre, dix-neuf familles de familiers, des groupes, des ensembles. Aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques et de son familier, les nombres de vrais combats, et le côté de la créature que chacun rencontre |
@@ -66,7 +67,7 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 | Script | Cas |
 | --- | --- |
 | `check.py 1000 --strict` | 28 profils du Voleur, une cible |
-| `combat_check.py` | 94 cas du Chasseur, du Paladin et du Guerrier, 233 des cinq classes qui lancent des sorts |
+| `combat_check.py` | 95 cas du Chasseur, du Paladin et du Guerrier, 233 des cinq classes qui lancent des sorts |
 | `multi_check.py` | Une à huit cibles |
 | `varied_check.py` | Les mêmes cas, durée tirée à ± 5 s |
 | `pets.py` | Les dix-neuf familles de familiers |
@@ -110,7 +111,7 @@ La base seule, assez pour toutes les suites, à la révision de `DeltaSim/Catalo
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/wowsims/forever.git .ref/forever
-git -C .ref/forever checkout 55cd345487e2d4b3d993e616439817c986850e3b
+git -C .ref/forever checkout 4226019690c510b59e35680e867ee602dab5374a
 ```
 
 Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les bancs d’essai et affiche toutes les commandes (Linux, macOS ou WSL, avec Git, Go et Python).

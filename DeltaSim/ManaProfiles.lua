@@ -122,6 +122,8 @@ if class.engine=="mana" then
   [8217]=not hunter and {name="Revelation",procs={}} or nil,
  }) do I.enchants[id]=e;info.enchOut[id]=nil end
 end
+-- The crown of Serpentbane is a spell of a second and a half.
+if I.items[274609] then I.items[274609].onUse.cast=1.5 end
 function M.raidMode(b,enable)
  b.buffs=M.copy(enable and M.raid or {})
  b.consumes={};b.stones={};b.poisons={};b.kept=nil;b.autoRaid=enable
@@ -139,10 +141,17 @@ if class.engine=="mana" then
  -- One potion a fight here: mana, which brings these two classes ten times what attack power does.
  M.food=hunter and {[274274]=true,[250072]=true,[13452]=true,[9206]=true,[250341]=true,[12460]=true,[8412]=true,[12217]=true,[10646]=true,[13444]=true}
   or {[13512]=true,[13933]=true,[13452]=true,[13454]=true,[21546]=true,[250341]=true,[12460]=true,[12451]=true,[8410]=true,[12217]=true,[10646]=true,[13444]=true}
- -- A Hunter who strikes sharpens his weapons, one who only shoots oils his for mana. The Paladin's oil strikes.
+ -- A Hunter who strikes sharpens his weapons, one who only shoots oils his for mana. The Paladin has the stone of critical strikes.
  function D.oil(b)
   local style=(b.options or {}).style
-  return not hunter and 3824 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
+  return not hunter and 18262 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
+ end
+ -- The Oil of Immolation burns what stands within five yards: nobody that a Hunter shoots at. One that he already has can still be put away.
+ if hunter then
+  function D.drink(id,row)
+   local b=S.sheet or {}
+   return (row.kind~=12 or D.potions[id]~=nil) and (id~=8956 or (b.options or {}).style=="sv_melee" or (b.consumes or {})[id]==true)
+  end
  end
 end
 function D.detect(t)

@@ -18,7 +18,9 @@ def prepared(token,n,only=None):
         b=M.preset(presets[x["Name"],x["GearName"]],True,"Human");M.prepareRaid(b,True)
         # Nothing of this preparation pushes another part of it away.
         for k in b.consumes.keys():assert len(M.rivals(b,k))==0,(x["Name"],k)
-        p=M.build(b,vm.table_from(dict(duration=x["Duration"],durationVariation=0)));assert not p.error and len(p.warnings)==0,(x["Name"],list(p.warnings.values()))
+        # A piece of the page that WoWSims does not simulate says so, one line each: Warplate of Burden since 23 December 2026.
+        untold=[i for i in b.gear.values() if g.DeltaSimClasses.active.missing[i]]
+        p=M.build(b,vm.table_from(dict(duration=x["Duration"],durationVariation=0)));assert not p.error and len(p.warnings)==len(untold),(x["Name"],list(p.warnings.values()))
         for z,fields in (("Stats",STATS),("Pseudo",PSEUDO)):
             for k,i in fields.items():assert abs((p[k] or 0)-x[z][i])<.01,(x["Name"],x["GearName"],k,p[k],x[z][i])
         r=E.Run(p,n,luck(x["Name"],x["GearName"],"ready"))

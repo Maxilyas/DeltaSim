@@ -187,7 +187,7 @@ def clocks():
         s=Fight("fury_2h",dict(bloodthirst=1,improvedTacticalMastery=rank),seconds=120,rolls=DODGED)
         kept=[(a,b) for _,i,a,b in s.presses if i in (2457,2458)]
         assert kept and all(abs(b-min(a,10+5*rank))<1e-6 for a,b in kept),(rank,kept[:3])
-    # Slam: half a second and five seconds less with its talent. Without it both hands wait, then start again.
+    # Slam: half a second and five seconds less with its talent. Without it both hands wait, then start again (tests/swings.py).
     assert 10-1e-6<=Fight("arms",dict(improvedSlam=2),seconds=120).gap(11605)<13,"Slam every 10 s"
     fast,slow=Fight("arms",dict(improvedSlam=2),seconds=120),Fight("arms",{},seconds=120)
     swings=lambda f:sum((f.r.abilities[n].casts if f.r.abilities[n] else 0) for n in ("Main Hand","Heroic Strike"))

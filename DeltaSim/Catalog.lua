@@ -1,4 +1,4 @@
--- Generated from wowsims/forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT), tools/generate.py
+-- Generated from wowsims/forever 4226019690c510b59e35680e867ee602dab5374a (MIT), tools/generate.py
 DeltaSimCatalog = {
 consumes = {
 [118]={name="Minor Healing Potion",kind=1,icon="inv_potion_49",stats={},category=4,cd=120.0},
@@ -18,9 +18,9 @@ consumes = {
 [1181]={name="Scroll of Spirit",kind=4,icon="inv_scroll_01",stats={},duration=1800.0,cd=1.0,group="scroll 29/4"},
 [1262]={name="Keg of Thunderbrew",kind=3,icon="inv_cask_02",stats={sta=3},category=59,duration=300.0,cd=1.0},
 [1322]={name="Fishliver Oil",kind=12,icon="inv_potion_12",stats={},category=1153,duration=30.0,cd=120.0},
-[1399]={name="Magic Candle",kind=5,icon="inv_misc_candle_02",stats={},category=24,duration=4.0,cd=60.0,damage=18.0,spread=0.44444,cast=1.5},
+[1399]={name="Magic Candle",kind=5,icon="inv_misc_candle_02",stats={},category=24,duration=4.0,cd=60.0,damage=18.0,spread=0.44444,cast=1.5,restarts=true},
 [1400]={name="Swiftfeather Token",kind=7,icon="inv_misc_rune_01",stats={},category=28,duration=30.0,cd=300.0},
-[1402]={name="Brimstone",kind=5,icon="inv_stone_04",stats={},category=24,duration=6.0,cd=60.0,damage=36.0,spread=0.36842,cast=2.0},
+[1402]={name="Brimstone",kind=5,icon="inv_stone_04",stats={},category=24,duration=6.0,cd=60.0,damage=36.0,spread=0.36842,cast=2.0,restarts=true},
 [1477]={name="Scroll of Agility II",kind=4,icon="inv_scroll_02",stats={agi=9},duration=1800.0,cd=1.0,group="scroll 29/1"},
 [1478]={name="Scroll of Protection II",kind=4,icon="inv_scroll_07",stats={},duration=1800.0,cd=1.0,group="scroll 674/1"},
 [1703]={name="Crystal Basilisk Spine",kind=12,icon="inv_misc_bone_03",stats={},category=1153,duration=60.0,cd=120.0},
@@ -154,7 +154,7 @@ consumes = {
 [8928]={name="Instant Poison VI",kind=13,icon="ability_poisons",stats={},effect=625,mask=173555},
 [8949]={name="Elixir of Agility",kind=11,icon="inv_potion_93",stats={agi=15},category=2593,duration=3600.0,cd=3.0,group="29/1"},
 [8951]={name="Elixir of Defense",kind=11,icon="inv_potion_65",stats={},category=2593,duration=3600.0,cd=3.0,group="674/1"},
-[8956]={name="Oil of Immolation",kind=7,icon="inv_potion_11",stats={},category=79,duration=15.0,cd=3.0},
+[8956]={name="Oil of Immolation",kind=7,icon="inv_potion_11",stats={},category=79,duration=15.0,cd=3.0,restarts=true},
 [8984]={name="Deadly Poison III",kind=13,icon="ability_rogue_dualweild",stats={},effect=626,mask=173555},
 [8985]={name="Deadly Poison IV",kind=13,icon="ability_rogue_dualweild",stats={},effect=627,mask=173555},
 [9036]={name="Magic Resistance Potion",kind=1,icon="inv_potion_120",stats={},category=4,duration=180.0,cd=120.0},
@@ -506,7 +506,7 @@ DeltaSimItems.items[249469]={name="Frozen Heart of the Mountain",onUse={spell=12
 DeltaSimItems.items[10455]={name="Chained Essence of Eranikus",onUse={spell=12766,dur=20.0,cd=600.0,category=1141,categoryCd=20.0,custom="eranikus",period=2.0,ticks=9,damage=140.0,family=9,multiplier=2.0,label="9 × 140 Nature · toutes les 2 s · ×2 contre les Trolls"}}
 DeltaSimItems.items[744]={name="Thunderbrew's Boot Flask",onUse={spell=12257,dur=5.0,cd=300.0,custom="periodic",period=1,ticks=5,damage=75,pulses=true,near=true}}
 DeltaSimItems.items[14134]={name="Cloak of Fire",onUse={spell=18364,dur=15.0,cd=120.0,custom="periodic",period=5,ticks=3,damage=25,pulses=true,plain=true,near=true}}
-DeltaSimItems.items[219345]={name="Infernal Lasso",onUse={spell=443265,dur=12.0,cd=300.0,category=1141,categoryCd=12.0,custom="periodic",period=2,ticks=6,damage=84}}
+DeltaSimItems.items[219345]={name="Infernal Lasso",onUse={spell=443265,dur=12.0,cd=300.0,category=1141,categoryCd=12.0,restarts=true,custom="periodic",period=2,ticks=6,damage=84}}
 DeltaSimItems.items[10725]={name="Gnomish Battle Chicken",onUse={spell=23133,dur=90.0,cd=1800.0,category=2267,categoryCd=1800.0,custom="guardian",summon=13166}}
 DeltaSimItems.items[13353]={name="Book of the Dead",onUse={spell=17490,dur=60.0,cd=900.0,category=94,categoryCd=60.0,custom="guardian",summon=17490}}
 DeltaSimItems.items[17067]={name="Ancient Cornerstone Grimoire",onUse={spell=17490,dur=60.0,cd=900.0,category=94,categoryCd=60.0,custom="guardian",summon=17490}}
@@ -515,7 +515,7 @@ DeltaSimItems.items[16022]={name="Arcanite Dragonling",onUse={spell=19804,dur=60
 DeltaSimItems.items[10847]={name="Dragon's Call",procs={{kind="whelp",hears="weapon",ppm=4.5,icd=45,spell=13049}}}
 DeltaSimItems.items[278264]={name="Vaelorian's Clutches"}
 DeltaSimItems.items[278501]={name="Blackthorne Boots"}
-DeltaSimItems.items[11905]={name="Linken's Boomerang",onUse={spell=15712,cd=180.0,category=1141,categoryCd=10.0,custom="damage",damage=150,width=37,physical=true,minRange=8}}
+DeltaSimItems.items[11905]={name="Linken's Boomerang",onUse={spell=15712,cd=180.0,category=1141,categoryCd=10.0,restarts=true,custom="damage",damage=150,width=37,physical=true,minRange=8}}
 DeltaSimItems.items[272438]={name="Weakness Analyzer"}
 DeltaSimItems.items[867]={name="Gloves of Holy Might"}
 DeltaSimItems.items[22268]={name="Draconic Infused Emblem"}

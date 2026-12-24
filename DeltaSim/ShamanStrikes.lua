@@ -373,6 +373,8 @@ function E.NewFight(c)
  end
  -- A haste change scales what is left of the swing by old / new speed (attack.go, UpdateSwingTimers).
  local function rescale(f) if mhNext>t then mhNext=snap(t+(mhNext-t)*f) end end
+ -- A cast that says so in its row starts the swing again: an oil, a lasso, Lightning Mastery (attack.go, restartMeleeSwings; EV-0334).
+ local function restart() mhNext=snap(t+speed/haste()) end
  local front=c.front
  -- The creature strikes every two seconds: a blow that he parries brings his next swing sooner.
  if c.parries then
@@ -1177,7 +1179,7 @@ function E.NewFight(c)
    local S=spells.rage
    major(S.name,S.cd,function() rescale(1/1.3);rare.farseerUntil,endsAt=snap(t+S.dur),-1 end)
   end
-  if T.lightningMastery then major("Lightning Mastery",c.mastery,function() rare.masteryUntil=t+15 end) end
+  if T.lightningMastery then major("Lightning Mastery",c.mastery,function() restart();rare.masteryUntil=t+15 end) end
   -- Mana Tide Totem goes before Nature's Swiftness, which waits for the end of its global cooldown (talents_restoration.go).
   if T.naturesSwiftness then major("Nature's Swiftness",180,function() rare.swift=true end);own[#own].after=T.manaTideTotem and spells.tide end
   local function readyAt(u)
@@ -1239,7 +1241,8 @@ function E.NewFight(c)
   end
   for i,u in ipairs(uses) do
    u.log=record(u.label);u.key="use"..i
-   if u.def.cast then u.spell={key=u.key,name=u.label,cost=0,clock={at=0},play=function() useItem(u,true) end} end
+   -- thrown: the swing goes on during the cast, whose spell does not start it again (spelldata/attributes.go, KeepsCombatTimers).
+   if u.def.cast then u.spell={key=u.key,name=u.label,cost=0,clock={at=0},thrown=not u.def.restarts,play=function() useItem(u,true) end} end
   end
   local other=c.potion and not c.drink and record(c.potion.name)
   -- Everything that is ready, then the moment of the next one. What gives mana waits until there is room for the whole of it:
@@ -1745,6 +1748,7 @@ function E.NewFight(c)
   power=function(n) sp=sp+(n or 0);return sp end,
   totem=function() end,juju=function(at) rare.jujuUntil=at end,
   gcd=function() return gcdUntil end,
+  restart=restart,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })

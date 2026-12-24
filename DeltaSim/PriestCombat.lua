@@ -1,5 +1,5 @@
 -- The Shadow Priest: its numbers, its talents and its list of priorities. The clock is in CasterEngine.lua, what every
--- caster shares in Casters.lua. The numbers are those of WoWSims Forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT);
+-- caster shares in Casters.lua. The numbers are those of WoWSims Forever 4226019690c510b59e35680e867ee602dab5374a (MIT);
 -- tests/priest.py compares them with the spell rows of that revision. docs/PRETRE.md
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="PRIEST" or not class.combat then return end
@@ -141,8 +141,14 @@ function D.fight(c,f,own,k)
  local thread,chance=A.shadowWeaving.e[1]/100,V(T,"shadowWeaving")/100
  local function weave() k.raise(weaving,1) end
  local function web() return 1+thread*count(weaving) end
- local function tie()
-  if chance>=1 or chance>0 and roll("shadow weaving")<chance then soon(weave) end
+ -- The other enemies that bear Shadow Word: Pain, five in all with the first one: each has its own web.
+ local aim,webs=1,{}
+ for i=2,min(5,k.crowd) do
+  local one=k.stack(A.shadowWeaving.stacks,A.shadowWeaving.dur)
+  webs[i]={weave=function() k.raise(one,1) end,web=function() return 1+thread*count(one) end}
+ end
+ local function tie(_,_,main)
+  if chance>=1 or chance>0 and roll("shadow weaving")<chance then soon(main==false and webs[aim].weave or weave) end
  end
  -- What an item throws in the school of the shadows takes the talents too, and in that of the Light, Searing Light.
  local dark,light=(1+V(T,"darkness")/100)*(1+V(T,"shadowform")/100),1+V(T,"searingLight")/100
@@ -182,20 +188,25 @@ function D.fight(c,f,own,k)
  spell("shadowWordDeath",{sure=ending,scale=web2,price=price,land=tie})
  local function wears(set) return (p.sets[set.id] or 0)>=set.pieces and set.e[1] or 0 end
  S.shadowWordDeath.cd=S.shadowWordDeath.cd+wears(C.sets.death)/1000
- -- Damage over time reads the power, the critical strikes and the web of each instant.
- local function leaves(key,longer,scale)
+ -- Damage over time reads the power, the critical strikes and the web of each instant. i: the enemy that bears it, the first by itself.
+ local function leaves(key,longer,scale,i)
   local one=S[key]
   local d=one.row.dot
   one.leaves=true
-  return k.burn(d.period,d.count+(longer or 0),{name=one.name,critMult=one.critMult,crit=function() return one.critStatic end,
-   tick=function() return (d.tick+d.coef*k.spellPower(one.school))*one.mult*k.ticks()*scale() end})
+  return k.burn(d.period,d.count+(longer or 0),{name=one.name,stream=i and one.name.." adds" or nil,critMult=one.critMult,crit=function() return one.critStatic end,
+   tick=function() return i and k.targets()<i and 0 or (d.tick+d.coef*k.spellPower(one.school))*one.mult*k.ticks()*scale() end})
  end
  local pain,plague
- spell("shadowWordPain",{land=tie,act=function()
-  if touch(S.shadowWordPain) then pain.start();landed(S.shadowWordPain,0,false,true) end
+ local pains={}
+ spell("shadowWordPain",{base=0,land=tie,act=function()
+  local one=S.shadowWordPain
+  if aim==1 then if touch(one) then pain.start();landed(one,0,false,true) end
+  elseif k.strike(one,one.adds) then pains[aim].start();landed(one,0,false,false)
+  else one.r.miss=one.r.miss+1 end
  end})
  S.shadowWordPain.mult=S.shadowWordPain.mult*(1+wears(C.sets.pain)/100)
  pain=leaves("shadowWordPain",V(T,"improvedShadowWordPain")/3000,web)
+ for i=2,min(5,k.crowd) do pains[i]=leaves("shadowWordPain",V(T,"improvedShadowWordPain")/3000,webs[i].web,i) end
  spell("devouringPlague",{land=tie,act=function()
   if touch(S.devouringPlague) then plague.start();landed(S.devouringPlague,0,false,true) end
  end})
@@ -302,8 +313,10 @@ function D.fight(c,f,own,k)
     return
    end
   end
-  if pain.left==0 then one,at=go(S.shadowWordPain);if one then return one,at end end
+  if pain.left==0 then one,at=go(S.shadowWordPain);if one then aim=1;return one,at end end
   if usePlague and plague.left==0 then one,at=go(S.devouringPlague);if one then return one,at end end
+  -- The pain of the others, one after the other (defaults.siml, multidot, since 23 December 2026).
+  for i=2,min(5,k.crowd>1 and k.targets() or 1) do if pains[i].left==0 then one,at=go(S.shadowWordPain);if one then aim=i;return one,at end end end
   one,at=go(S.mindBlast);if one then return one,at end
   if useDeath then one,at=go(S.shadowWordDeath);if one then return one,at end end
   if S.vampiricEmbrace then one,at=go(S.vampiricEmbrace);if one then return one,at end end
@@ -314,9 +327,12 @@ function D.fight(c,f,own,k)
   return go(S.mindFlay)
  end
 
+ -- The page drinks its potion of mana under a quarter of the bar, under half of it against several enemies (Mana Potion).
+ for _,m in ipairs(k.majors) do if m.key=="potion" then m.fits=function() return left()<=(k.targets()>1 and .5 or .25)*k.full() end end end
+
  -- ---- the start: a Mind Blast lands as the fight begins
  own.reset=function()
-  focused,follow,whole,grown,beats,bright,cheap=false,false,false,1,0,1,1
+  focused,follow,whole,grown,beats,bright,cheap,aim=false,false,false,1,0,1,1,1
   k.regen()
   k.open(S.mindBlast)
  end
