@@ -349,8 +349,6 @@ function M.build(b,settings)
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
- -- His shots and his pets only have the numbers of level 60.
- if hunter and bare then p.error=T("error.level") end
  local r=bare and {0,0,0,0} or races[b.race] or races.Human -- a bare character already has what his people adds
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
@@ -370,7 +368,9 @@ function M.build(b,settings)
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and ((bare and bare.ap or 100)+p.strength+p.agility+aim) or ((bare and bare.ap or 160)+2*p.strength))
- p.rap=(t.rap or 0)+(hunter and ((bare and bare.rap or 110)+2*p.agility+aim+(has.trueshotAura and 90 or 0)) or 0)
+ -- Trueshot Aura, at the rank of his level (HunterCombat.lua).
+ local aura=has.trueshotAura and (hunter and bare and D.known(p).trueshot.points or 90) or 0
+ p.rap=(t.rap or 0)+(hunter and ((bare and bare.rap or 110)+2*p.agility+aim+aura) or 0)
  p.sp=(t.sp or 0)+.12*(has.championOfTheLight or 0)*p.intellect
  p.holy=t.holy or 0
  local hit=(t.hr or 0)/10+(has.surefooted or has.precision or 0)+(b.race=="Dwarf" and 1 or 0)
@@ -393,6 +393,6 @@ function M.build(b,settings)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
  -- The same pieces shorten the global cooldown of his spells. The counterweight only quickens the weapon.
  p.castHaste=p.hasteMult/(b.ench[16]==34 and 1.03 or 1)
- p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(p.options.noQuiver and 1 or 1.15)
+ p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(level,p.options))/100 or p.options.noQuiver and 1 or 1.15)
  return p
 end

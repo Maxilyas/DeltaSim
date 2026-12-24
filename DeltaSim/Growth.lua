@@ -27,6 +27,9 @@ local power=({WARRIOR={3,20},PALADIN={3,20},HUNTER={2,20,10},ROGUE={2,20},SHAMAN
 local peoples={Human={0,0,0,0,0},Dwarf={2,-4,3,-1,-1},NightElf={-3,5,-1,0,0},Gnome={-5,3,-1,3,0},Orc={3,-3,2,-3,3},Undead={-1,-2,1,-2,5},Tauren={5,-5,2,-5,2},Troll={1,2,1,-4,1},
  HighOrderSkyborne={-3,4,0,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
 local words={"str","agi","sta","int","spi","hp","mana"}
+-- The mana of a Hunter from level 13 to level 24, as real ones pay it: an Arcane Shot costs 11 % of it, a Multi-Shot 13.9 % (docs/AVANT-60.md).
+-- The straight line from level 1 to level 25 gives him 5 to 15 % too much there, and is right from there on, to a point in a hundred.
+local early=class.key=="HUNTER" and {[13]=264,300,318,346,374,391,427,454,473,518,542,566} or {}
 local function around(level,k)
  local a,b=rows[1],rows[2]
  for i=2,#rows do a,b=rows[i-1],rows[i];if level<=b[1] then break end end
@@ -38,6 +41,7 @@ function G.bare(race,level)
  local a,b,x=around(level)
  local people,t=peoples[race] or peoples.Human,{}
  for i,word in ipairs(words) do t[word]=floor(a[i+1]+(b[i+1]-a[i+1])*x+.5)+(people[i] or 0) end
+ if early[13] and level<25 then t.mana=early[level] or floor(65+(early[13]-65)*(level-1)/12+.5) end
  t.ap=power[1]*level-power[2]
  t.rap=power[3] and power[1]*level-power[3] or 0
  return t

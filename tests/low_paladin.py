@@ -13,8 +13,7 @@ sixty thousand for each character. What this suite holds:
    show: a tree without the five points of Champion of the Light, a Dwarf against a beast, a pull without the Judgement of the Crusader.
 3. From level 1 to 59 no talents, no hands, no missing rank and no creature ever break a fight, and a fight is the same twice.
 4. The spells: the last rank that a level learns, or the one before when the client does not know it, nothing when there is none.
-5. What was measured in the game under level 60 (docs/evidence of WoWSims, tools/below60/evidence.json), played by the engine.
-6. The Hunter shares these files and does not fight under level 60 yet: he says so."""
+5. What was measured in the game under level 60 (docs/evidence of WoWSims, tools/below60/evidence.json), played by the engine."""
 import argparse,json,math,statistics as st,sys
 from pathlib import Path
 import modules
@@ -288,17 +287,11 @@ def measured(vm):
         assert judged>1 and abs(back/judged/seal-.2*points)<.01,(points,benediction,back,judged,seal)
     print('Spirit, Consecrated Ground, the Crusader under Vengeance, Seal of Command and Sanctified Judgement: as in the game')
 
-def hunter():
-    vm=modules.load('HUNTER');g=vm.globals()
-    vm.execute('b=DeltaSimProfiles.preset(1,true,"Human");b.at=40;b.level=40;why=DeltaSimProfiles.build(b,{duration=20,durationVariation=0,rates={},target={level=40,armor=2262}}).error')
-    assert g.why==g.DeltaSim.text('error.level'),g.why
-    print('Hunter below level 60: %s'%g.why)
-
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--zip');ap.add_argument('--detail',action='store_true');ap.add_argument('--jit',type=int)
     a=ap.parse_args()
     if a.jit:gaps(load(True),a.jit,True);sys.exit()
     vm=load()
-    ranks(vm);measured(vm);untouched(vm);storm(vm);hunter();gaps(vm,1200,a.detail)
+    ranks(vm);measured(vm);untouched(vm);storm(vm);gaps(vm,1200,a.detail)
     print('low_paladin OK')
