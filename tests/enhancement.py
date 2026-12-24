@@ -316,6 +316,9 @@ for i,want in ipairs({1.5,1.5,2,2,2}) do near(storms(2,true,dodged)[i],want,"eve
 near(storms(1,true,dodged,.49)[4],2,"one point, luck",1e-3);each(storms(1,true,dodged,.51),8,"one point, no luck")
 local function globes(front) return play({talents={waterShield=1},options=but(quiet,"noWater"),target={front=front},luck={["foe hit"]=landed,["foe start"]=.5},change=function(p) p.mana,p.spirit=20000,0 end}).mana end
 local l=globes(true);assert(#globes()==0 and #l>=6);for i=1,2 do near(l[i].n,400,"a globe");near(l[i+1].t-l[i].t,4,"the second blow after it",1e-3) end
+-- When it parries his swing, its next blow comes four tenths of its pause sooner, never under two tenths (core/attack.go, applyParryHaste).
+local function strikes(roll) return play({talents={waterShield=1},options=but(quiet,"noWater"),target={front=true},luck={["foe hit"]=landed,["foe start"]=.5,["mh hit"]=roll},change=function(p) p.mana,p.spirit=20000,0 end}).mana[1].t end
+near(strikes(.7),1.01,"its first blow",1e-3);near(strikes(.01),.41,"after a parry",1e-3)
 ''',
 "rage of the farseer":r'''
 -- 30 % of speed for 25 s, every three minutes (talents_enhancement.go). Berserking a tenth for 15 s, his casts too (core/racials.go).
