@@ -38,6 +38,7 @@ Armory.lua
 Character.lua
 Growth.lua
 PaladinRanks.lua
+MageRanks.lua
 Profiles.lua
 Rotation.lua
 Engine.lua

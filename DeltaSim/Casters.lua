@@ -270,6 +270,7 @@ masterOfElements={{10,20,30}},
 missileBarrage={{20,40}},
 precision={{2,4,6}},
 shatter={{17,33,50}},
+wandSpecialization={{13,25}},
 wintersChill={{5,5,5,5,5},{20,40,60,80,100}},
 }
 -- Auras: seconds, stacks, points of each effect.
