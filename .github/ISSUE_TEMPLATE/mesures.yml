@@ -1,5 +1,5 @@
 name: Mes mesures · My measures
-description: Les combats que ton addon a gardés, pour calculer un DPS avant le niveau 60. The fights your addon kept, to work out a DPS below level 60.
+description: Les combats que ton addon a gardés, pour vérifier le DPS bêta d’avant le niveau 60. The fights your addon kept, to check the beta DPS below level 60.
 title: "Mesures : "
 labels: ["mesures"]
 body:
@@ -12,7 +12,7 @@ body:
     id: mesures
     attributes:
       label: Le texte copié · The text you copied
-      placeholder: "DeltaSim-carnet-1;0.30.0;…"
+      placeholder: "DeltaSim-carnet-1;…"
       render: text
     validations:
       required: true
