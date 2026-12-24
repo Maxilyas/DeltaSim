@@ -122,7 +122,7 @@ function L.sheet(x)
   poisons=x.poisons or {},options=M.copy(x.options or {}),buffs={},consumes={},stones={}}
  if x.unlearned then b.unlearned={};for _,id in ipairs(x.unlearned) do b.unlearned[id]=true end end
  local f=x.fight
- return b,{duration=f.duration,durationVariation=f.variation,target={level=f.level,armor=f.armor,front=f.front,count=f.count},rates={}}
+ return b,{duration=f.duration,durationVariation=f.variation,target={level=f.level,armor=f.armor,front=f.front,strikes=false,count=f.count},rates={}} -- nobody strikes him there
 end
 function L.play(x,n,seed)
  local p=M.build(L.sheet(x))

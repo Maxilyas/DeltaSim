@@ -26,6 +26,7 @@ function E.setupAbilities(c,p,val)
  -- Facing the target (p.target.front), as who fights alone: it parries and blocks, Backstab and Ambush cannot be placed (backstab.go,
  -- ambush.go), and a Vanish would end the fight. Who opens from stealth has come from behind: it turns to him once he has struck.
  c.front=p.target and p.target.front
+ c.parries=c.front and p.target.strikes~=false and DeltaSimGrowth.parry(p,(p.target.level or 63)-(p.level or 60)) or nil
  if c.front or c.rank("Vanish")==0 then c.useVanishGarrote=false end
  if c.front then c.backstab,c.ambushVanish,c.ambushGhost=nil,nil,nil end
  if low then
@@ -217,6 +218,14 @@ function E.NewFight(c)
   local f=old/new
   if mhNext>t then mhNext=snap(t+(mhNext-t)*f) end
   if dual and ohNext>t then ohNext=snap(t+(ohNext-t)*f) end
+ end
+ -- The creature in front of him strikes back every two seconds: a blow that he parries brings his next swing sooner.
+ if c.parries then
+  local function struckBack(ev)
+   ev.t=snap(t+2)
+   if roll("foe hit")<c.parries and mhNext>t then mhNext=snap(t+DeltaSimGrowth.sooner(mhNext-t,mhSpeed/haste())) end
+  end
+  c.meet=function() schedule(roll("foe start")*2,struckBack) end
  end
  local function power()
   local ap=baseAP+buffAP
@@ -1563,6 +1572,7 @@ function E.NewFight(c)
    local r=record("Premeditation");r.casts=r.casts+1
   end
   if c.blackthorne then schedule(duration*.75,function() apply({crit=6},1) end) end
+  if c.meet then c.meet() end
   if pauseAt>0 or pauseEnd<=0 then look() end
   play()
   return duration

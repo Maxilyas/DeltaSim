@@ -380,11 +380,12 @@ function E.NewFight(c)
   local onCrit=direct and own.onCrit
   local lost=own.lost and own.lost[name] -- critical strikes of a talent that this spell never gets
   -- Face to face the target also parries, fourteen times in a hundred when it is three levels above, and blocks one blow in twenty:
-  -- its shield takes so much from what the armor left (core/spell_outcome.go). Neither happens to a judgement or a spell.
+  -- its shield takes so much from what the armor left (core/spell_outcome.go): one point, in 6,571 of the 6,605 blocks of real fights
+  -- (docs/AVANT-60.md). A raid boss of WoWSims has 54. Neither happens to a judgement or a spell.
   local faced=enc.front
   if archer then faced=faced and pet==bait and name~="Hawk" end
   local shield=faced and (white or mode=="special" or mode=="petSkill" or shot and not archer or own.blocked and own.blocked[name]) and max(0,min(5,5+.1*gap))
-  local stops=enc.block or floor(54*(enc.level or 63)/63+.5)
+  local stops=enc.block or 1
   -- The table of the attack, in points: where misses, dodges and glancing blows end, the crit chance and the
   -- share of the rolls it applies to. A white crit is a share of all swings, any other crit of what lands.
   local function points()
@@ -774,7 +775,7 @@ function E.NewFight(c)
  local function source(wait,room,play,family,shared)
   sources[#sources+1]={ready=0,wait=wait,room=room,play=play,family=family,shared=shared}
   if thirst then return end
-  starters[#starters+1]={"potion",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
+  starters[#starters+1]={"sources",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
   thirst=function()
    drinkAt=huge
    for i=1,#sources do
@@ -1056,7 +1057,9 @@ function E.NewFight(c)
    if tick>credited then credit(tick) end
    t=when
    local stopped=pausing and t>=pauseAt and t<pauseEnd
-   if i==0 then
+   -- What he would choose at the last instant waits a nanosecond for its cooldown (core/spell_queueing.go), out of the fight.
+   if i==0 and when>=f.duration then lookAt=huge
+   elseif i==0 then
     lookAt=huge
     -- First of the list, unless a spell chosen before the end of the global cooldown goes off without another look.
     if thirst and drinkAt<=when and not stopped and not (own.first and own.first(when)) then thirst() end

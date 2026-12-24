@@ -139,6 +139,15 @@ Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparava
 
 L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces huit cas, la première ligne d’une liste est flattée de 1,5 DPS en moyenne et de 4,3 au plus, contre 3,8 et 6,6 avant. La pièce choisie perd 0,5 DPS sur la meilleure, contre 1,3.
 
+## Des combats courts et une durée qui varie
+
+Les boutons Solo et Donjon jouent 15 et 45 secondes, à 5 près. Jusqu’à la 0.32, leur durée était exacte, et le dernier instant décidait : en quinze secondes pile, une arme de 3,6 s place un coup de plus qu’une arme de 3,2 s. Pour un Paladin en Solo, l’écart affiché entre deux armes se trompait de 3,1 % en moyenne et de 8,2 % au pire ; pour un Guerrier Armes, de 2,6 et 6,0 %, puis de 0,8 et 2,5 % en Donjon. Un réglage resté sur une de ces durées exactes passe à 5 secondes près, une seule fois (`d.lengths`, `UI.lua`). Le joueur peut toujours en choisir une.
+
+`python tests/short.py` compare chaque build publié de chaque classe à 20 000 combats de WoWSims, en Solo, en Donjon et dans les trente premières secondes d’un raid : 201 combats. Un combat court montre ce qu’un long cache.
+
+- **Un bijou qui ne donne que du toucher** ne sert à rien contre une créature de son niveau, que plus aucun sort ne rate. Un lanceur de sorts active alors l’autre bijou de la même famille : le Prêtre Ombre passe de -3,0 à -0,1 % de WoWSims.
+- **Rien ne se décide au tout dernier instant** : ce qui serait choisi là part hors du combat (`sim/core/spell_queueing.go`). Le Chasseur y gagnait un Tir des arcanes, 5 % en quinze secondes.
+
 ## Deux bijoux à activer
 
 Deux bijoux d’une même famille ne s’activent pas ensemble : le premier bloque l’autre pendant 10 à 30 secondes. WoWSims active d’abord celui de l’emplacement 1. Un joueur active d’abord le plus utile, et l’emplacement n’a alors aucune importance. DeltaSim s’écarte ici volontairement de sa référence.

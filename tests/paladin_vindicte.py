@@ -128,6 +128,15 @@ def main():
         assert before>.02 and (after<before-.03 if helped else abs(after-before)<.012),("Divine Precision",name,before,after)
     demon,other=bare(0,2,912),bare(0,1,912)
     assert demon["Smite Demon"].dps>1 and not other["Smite Demon"],"Demonslaying strikes demons alone"
+    # 7. A cloak that gives mana, worn with a potion that gives none, serves in every fight of a series and not in the first one alone.
+    b=M.preset(presets["unsealed_wrath","pre"],True,"Human");b.gear[15],b.ench[15]=9397,None;b.consumes[250953]=True
+    p=M.build(b,vm.table_from(dict(duration=90,durationVariation=0,target=vm.table_from(dict(level=63,armor=3731)))))
+    assert not p.error and p.potionID==250953 and p.potion,(p.error,p.potionID)
+    p.mana=900
+    ground=lambda n,seed:g.DeltaSimEngine.Run(p,n,seed).abilities["Consecration"].casts
+    alone,series=statistics.mean(ground(1,k) for k in range(1,61)),ground(60,1)
+    assert alone>1 and abs(series/alone-1)<.12,("Energy Cloak in every fight",series,alone)
+    report.append("Energy Cloak beside a Dragonfire Potion: %.2f Consecrations a fight alone, %.2f in a series"%(alone,series))
     for line in report:print(line)
     print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")
