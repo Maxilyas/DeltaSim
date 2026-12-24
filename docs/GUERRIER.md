@@ -2,7 +2,7 @@
 
 Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, et du Guerrier Armes. Le Guerrier Protection garde ses statistiques et ses points ([les neuf classes](CLASSES.md)). Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md).
 
-Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
+Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
 ## Écarts mesurés
 

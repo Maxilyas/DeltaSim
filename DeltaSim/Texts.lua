@@ -961,7 +961,7 @@ local T={
 ["target.kind"]="Créature",["target.kindTip"]="Certaines pièces ne servent que contre un type de créature.",
 ["target.count"]="Cibles",["target.countTip"]="Une à huit, toutes à portée de tes coups.",
 ["target.countTip.caster"]="Une à huit, toutes à portée de tes sorts.",
-["target.countTip.PRIEST"]="Une à huit. Tes sorts d’Ombre n’en frappent qu’une : les autres ne changent rien au calcul.",
+["target.countTip.PRIEST"]="Une à huit. Tu poses Mot de l’ombre : Douleur sur cinq au plus, tes autres sorts n’en frappent qu’une.",
 ["target.adds"]="Renforts",["target.addsTip"]="Moment où les autres cibles arrivent.",
 ["target.window"]="%d à %d s",
 ["target.alone"]="Ajoute des cibles pour choisir quand elles arrivent.",

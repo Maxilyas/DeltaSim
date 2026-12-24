@@ -12,14 +12,18 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
    melee table and is never dodged (paladin/seal_of_command.go). The pre-raid set has no expertise, so
    its swings are dodged and the judgement is not.
 3. A rotation with nothing it can pay for looks again after a reaction time drawn between 150 and 350 ms
-   (core/gcd.go), not on a fixed 250 ms grid. With the phase 1 set's Judgement every 7.5 s, the grid put
-   a seal's 30 s end at the very instant a Judgement came up and that Judgement was lost.
+   (core/gcd.go), not on a fixed 250 ms grid. With the five pieces that judge every 7.5 s, the outfit of
+   the page until 23 December 2026, the grid put a seal's 30 s end at the very instant a Judgement came up
+   and that Judgement was lost.
 4. Hammer of Wrath starts a global cooldown of 1 s (spell 24239) and, as a ranged hit, goes without
    Conviction's crit like Judgement of Righteousness (paladin/talents_retribution.go, EV-0249). With
    1.5 s after each of its two casts, a 45 s fight lost its fifth Holy Strike.
 5. Divine Precision helps the spells that its class mask names (1310904): Holy Strike lands like Consecration and Holy
    Shock, the seals and the judgements get nothing. The published builds are at the hit cap and hid it.
 6. Smite Demon, of the Demonslaying enchant, strikes demons alone (spell 13907, TargetCreatureType).
+7. A piece that gives mana serves in every fight of a series.
+8. Serpentbane Crown is a cast of a second and a half, less with haste. It goes at his first look, before anything else,
+   and nothing goes before its end, but the swings leave at their pace (core/attack.go, EV-0334).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -39,10 +43,14 @@ DeltaSimEngine.trace={
 """
 JUDGEMENT=81.9  # 91 mana with Benediction 5/5.
 
-def case(g,vm,gear):
+# The outfit of the page until then: five pieces of the set 2106, and what went with them.
+FAST={2:278475,3:280929,5:280928,6:278308,7:280927,8:280926,9:280211,10:280925,11:278311,12:278921,13:22321,14:270275,16:278217}
+
+def case(g,vm,gear,pieces={}):
     M=g.DeltaSimProfiles
     presets={(b.style,b.tier):i for i,b in g.DeltaSimClasses.active.builds.items()}
     b=M.preset(presets["unsealed_wrath",gear],True,"Human")
+    for slot,i in pieces.items():b.gear[slot]=i
     p=M.build(b,vm.table_from(dict(duration=180,durationVariation=0)))
     assert not p.error,p.error
     return p
@@ -59,12 +67,12 @@ def fights(vm,g,p,count):
 def main():
     vm=modules.load("PALADIN");g=vm.globals()
     vm.execute(HOOK)
-    pre,bis=case(g,vm,"pre"),case(g,vm,"bis")
+    pre,bis,fast=case(g,vm,"pre"),case(g,vm,"bis"),case(g,vm,"bis",FAST)
     assert pre.talents.improvedSeals==5 and pre.talents.sacredArbiter==1 and pre.talents.benediction==5
-    assert (bis.sets[2106] or 0)>=5,"the phase 1 set judges every 7.5 s"
+    assert (fast.sets[2106] or 0)>=5,"these pieces judge every 7.5 s"
     improved=1.15
     report=[]
-    for label,p in (("pre-raid",pre),("phase 1",bis)):
+    for label,p in (("pre-raid",pre),("phase 1",bis),("a Judgement every 7.5 s",fast)):
         log=fights(vm,g,p,60)
         rows=[x for f in log for x in f]
         # 1. Level 60 points.
@@ -137,6 +145,23 @@ def main():
     alone,series=statistics.mean(ground(1,k) for k in range(1,61)),ground(60,1)
     assert alone>1 and abs(series/alone-1)<.12,("Energy Cloak in every fight",series,alone)
     report.append("Energy Cloak beside a Dragonfire Potion: %.2f Consecrations a fight alone, %.2f in a series"%(alone,series))
+    # 8. The crown, its cast, and the swings that go on.
+    vm.execute(r"""
+CAST={}
+local plain=DeltaSimEngine.trace
+function crown(p,seed)
+ local out={swing={},paid={},crown={}}
+ DeltaSimEngine.trace={spend=function(t) out.paid[#out.paid+1]=t end,landed=function(t,name) local l=name=="Main Hand" and out.swing or name=="Serpentbane Crown" and out.crown;if l then l[#l+1]=t end end}
+ DeltaSimEngine.Run(p,1,seed);DeltaSimEngine.trace=plain
+ return out
+end""")
+    p=case(g,vm,"pre",{1:274609});length=1.5/p.castHaste;assert 1.3<length<1.5
+    for seed in range(1,13):
+        log=g.crown(p,seed);swing,paid,land=(sorted(log[k].values()) for k in ("swing","paid","crown"))
+        start=land[0]-length
+        assert not [t for t in paid if start-1e-6<t<land[0]-1e-6] and min(abs(t-land[0]) for t in paid)<1e-6,("nothing during the cast",start,paid[:6])
+        assert len([t for t in paid if t<start])<=2 and all(abs(b-a-p.mh.speed/p.hasteMult)<1e-6 for a,b in zip(swing,swing[1:])),("his swings",swing[:6])
+    report.append("Serpentbane Crown: a cast of %.2f s before the first spell of the list, the swings at their pace"%length)
     for line in report:print(line)
     print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")

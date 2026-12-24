@@ -656,7 +656,7 @@ E.lab("prep");for _,part in ipairs({"group","drink","enemy"}) do W.rooms.prep.pa
 says("prep group","Infusion de puissance","Jugement de sagesse","Aura de sélénien");says("prep drink","dégâts d’Ombre");says("prep enemy","Malédiction des éléments")
 for _,word in ipairs({"dégâts de Feu","dégâts de Givre","dégâts des Arcanes","Dense Dynamite"}) do assert(not seen["prep drink"]:find(word,1,true),word.." for a Shadow Priest") end
 E.lab("target");says("target","Ratés des sorts","Critique des sorts","Fouet mental","Entier","Coupé à 2","Mot de l’ombre : Mort","Peste dévorante","Focalisation améliorée","Étreinte vampirique")
-W.rooms.target.more=true;screen("several enemies");W.rooms.target.more=nil;says("several enemies","Tes sorts d’Ombre n’en frappent qu’une")
+W.rooms.target.more=true;screen("several enemies");W.rooms.target.more=nil;says("several enemies","Tu poses Mot de l’ombre : Douleur sur cinq au plus, tes autres sorts n’en frappent qu’une")
 -- What the talent gives is taken off the spells that miss.
 local miss=S.mana.caps(S.profile())[1][2];local bare=S.profile();bare.talents={};assert(math.abs(S.mana.caps(bare)[1][2]-miss-5)<1e-9 or miss==0,miss)
 -- Each habit can be changed and comes back.

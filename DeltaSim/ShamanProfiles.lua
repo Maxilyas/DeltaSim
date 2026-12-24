@@ -70,8 +70,6 @@ piece(17780,"112 dégâts d’ombre et 104 points de mana à un sort qui touche 
 piece(278229,"98 dégâts d’ombre à un sort qui touche, triplés contre les morts-vivants · 2 déclenchements/min","Soulrip Staff",{{spell=1307288,hears="spell",ppm=2,icd=1,school="Shadow",min=81.83,max=114.17,versus={mob=8,times=3}}})
 piece(278304,"154 dégâts à un sort qui touche, triplés contre les elfes · 2.6 déclenchements/min","Prism of Duality",{{spell=1308128,hears="spell",ppm=2.6,icd=.1,school="Arcane",min=123.2,max=184.8,family=19,multiplier=3}})
 piece(260205,"75 dégâts des arcanes · 2.95 déclenchements/min","Highborne Research Tablet",{{spell=1265634,hears="both",ppm=2.95,school="Arcane",min=69,max=81,versus={[1]=true,[2]=true,times=2}}})
--- The crown of Serpentbane is a spell of a second and a half.
-if I.items[274609] then I.items[274609].onUse.cast=1.5 end
 -- Two enchants of a weapon that a spell wakes. Two others are for somebody who lives on his spells, and four pieces do what the
 -- list of his page makes no use of, or what the reference leaves out: said, not counted.
 for id,q in pairs({[7941]={"Grand Arcanist",1231138,140},[7942]={"Grand Sorcerer",1231162,70}}) do

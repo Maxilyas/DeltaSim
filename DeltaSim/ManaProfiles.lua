@@ -122,6 +122,8 @@ if class.engine=="mana" then
   [8217]=not hunter and {name="Revelation",procs={}} or nil,
  }) do I.enchants[id]=e;info.enchOut[id]=nil end
 end
+-- The crown of Serpentbane is a spell of a second and a half.
+if I.items[274609] then I.items[274609].onUse.cast=1.5 end
 function M.raidMode(b,enable)
  b.buffs=M.copy(enable and M.raid or {})
  b.consumes={};b.stones={};b.poisons={};b.kept=nil;b.autoRaid=enable
@@ -143,6 +145,10 @@ if class.engine=="mana" then
  function D.oil(b)
   local style=(b.options or {}).style
   return not hunter and 18262 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
+ end
+ -- The Oil of Immolation burns what stands within five yards: nobody that a Hunter shoots at.
+ if hunter then
+  function D.drink(id,row) return (row.kind~=12 or D.potions[id]~=nil) and (id~=8956 or (S.sheet and S.sheet.options or {}).style=="sv_melee") end
  end
 end
 function D.detect(t)

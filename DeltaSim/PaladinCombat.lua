@@ -540,6 +540,16 @@ function D.fight(c,f,own,k)
   swingRate=p.hasteMult*f.speed
   k.move("main",max(arrival,t+w.speed/swingRate));k.wake()
  end
+ -- A piece that he casts: may it go now, and when, or until when it holds his list. His swings go on (core/cast.go, EV-0334).
+ -- Divine Favor asks for no global cooldown: at the end of the cast it goes before the spell that waits (core/spell_queueing.go).
+ local function bless(t) if favor<=t and shockReady<=t and spend(favorCost) then favor=t+120;favorUp=true end end
+ own.casts=function(t,seconds)
+  if gcd>t+1e-8 then return false,gcd-1e-9 end
+  gcd=t+seconds/p.castHaste
+  if judgeReady>t then judgeReady=max(judgeReady,gcd) end
+  if useShock and T.divineFavor then at("favor",gcd-1e-9,bless) end
+  return true,gcd
+ end
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  -- Without the Judgement of the Crusader he judges the seal that he fights with on his way in, and looks at his list again as he arrives
  -- (default.apl, move3). With Holy Shock the ground comes first, from its eight yards, and the list after it (holy_shock.apl, move to melee 2).

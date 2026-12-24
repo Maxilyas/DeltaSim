@@ -877,10 +877,14 @@ function E.NewFight(c)
   local function use()
    if a.custom=="refocus" and own.refocus and not own.refocus(t) then at(key,t+.1,use);return end
    if a.restarts then own.restart(t) end
-   if play then play() end
+   if a.cast and own.casts then
+    -- A piece that is cast goes just before a look, once the global cooldown is over, and holds the list until it lands.
+    local goes,when=own.casts(t,a.cast)
+    if goes then at(a,when,play) else at(key,when,use);return end
+   elseif play then play() end
    if a.cd and a.cd>0 then at(key,t+a.cd,use) end
   end
-  starters[#starters+1]={key,start,use}
+  starters[#starters+1]={key,start,use,a.cast and own.casts and 1e-9}
  end
  local function drinks()
   local a=p.potion
@@ -1105,7 +1109,7 @@ function E.NewFight(c)
   if nearly then at(nearly,n*.75,dying) end
   start()
   -- The Paladin walks to his target: nothing is used before his first look at the rotation.
-  if not D.hunter then for i=1,#starters do local s=starters[i];at(s[1],max(s[2],lookAt),s[3]) end end
+  if not D.hunter then for i=1,#starters do local s=starters[i];at(s[1],max(s[2],lookAt)-(s[4] or 0),s[3]) end end
   play()
   return n
  end

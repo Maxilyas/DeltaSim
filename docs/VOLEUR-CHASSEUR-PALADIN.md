@@ -1,6 +1,6 @@
 # Le Voleur, le Chasseur et le Paladin Vindicte
 
-Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
+Les trois premières classes dont DeltaSim simule les combats, au niveau 60. Leurs règles viennent de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim), à la révision épinglée. Aucun nombre n’a été ajusté pour rapprocher un résultat. Ce qui sert à toutes les classes est dans [MOTEUR.md](MOTEUR.md). Le [Mage](MAGE.md) et le [Guerrier](GUERRIER.md) ont leur page.
 
 | Fichier | Ce qu’il contient |
 | --- | --- |

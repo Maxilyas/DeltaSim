@@ -1,6 +1,6 @@
 # Le Druide : Équilibre et Chat
 
-Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun des quatre ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
+Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun des quatre ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
 
 En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
@@ -84,7 +84,7 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/druid.py` les véri
 
 ## Le Chat
 
-Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
+Au niveau 60, le Chat se bat avec l’énergie, les points de combo et la mana de ses formes : Lambeau ou Griffe, Griffure, Déchirure, Morsure féroce et Shifting Power, comme les joue la [page Chat de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid/feralcat). C’est le second moteur de la classe. Celui d’Équilibre et le sien ne sont jamais en place ensemble (`Stage.lua`) : l’un ne lit donc aucune table de l’autre.
 
 En bref : l’écart moyen avec WoWSims est de 0,08 % à une cible et de 0,06 % à plusieurs, presque tout du hasard. Un combat coûte les deux tiers de celui du Voleur.
 

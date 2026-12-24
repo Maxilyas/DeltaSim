@@ -119,6 +119,10 @@ def hunter():
     # Its fire reaches five yards: who shoots never uses it, here or in the reference.
     for style in ("mm","sv_weave"):
         for _,_,r in fights("HUNTER",consumes=(OIL,),gear={18:18713},options=dict(style=style,pet="PetNone"),race="Orc",n=1):assert not r.abilities["Oil of Immolation"],style
+    # The room of the preparation offers it to who strikes, and keeps every other drink for who shoots.
+    M=modules.load("HUNTER").globals();S,db=M.DeltaSim,M.DeltaSimCatalog
+    shown={style:{i for i,row in db.consumes.items() if (setattr(S,"sheet",M.DeltaSimProfiles.preset(style,True,"Orc")) or True) and S.mana.drink(i,row)} for style in (1,7)}
+    assert shown[7]-shown[1]=={OIL} and not shown[1]-shown[7] and {13444,12662,10646,12217}-shown[1]<={12662},shown[7]^shown[1]
     print("Hunter: %d waits after the oil and the Lasso, nothing from afar OK"%n)
 def shaman():
     long=dict(weapons=(990003,),race="Orc",options=dict(imbue="none",air="none",noRage=True))

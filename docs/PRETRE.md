@@ -1,6 +1,6 @@
 # Le Prêtre Ombre
 
-Au niveau 60, le rôle **Ombre** a un moteur. Il joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. Les trois autres rôles gardent leurs statistiques et leurs points. WoWSims publie des poids pour le Châtiment, mais aucune liste de sorts : rien ne dit comment il se bat. Avant le niveau 60, personne ne se bat ([ses poids à lui](#avant-le-niveau-60)).
+Au niveau 60, le rôle **Ombre** a un moteur. Il joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. Les trois autres rôles gardent leurs statistiques et leurs points. WoWSims publie des poids pour le Châtiment, mais aucune liste de sorts : rien ne dit comment il se bat. Avant le niveau 60, personne ne se bat ([ses poids à lui](#avant-le-niveau-60)).
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, chaque talent et chaque choix de jeu a été comparé seul, et un combat coûte moins de la moitié de celui du Voleur.
 
@@ -20,10 +20,11 @@ Il suit ses talents, comme pour [toutes les classes](CLASSES.md). Tout Prêtre p
 
 ## Ce qui est simulé
 
-- **La liste de priorités** : Dark Sacrifice d’un Mort-vivant à court de mana, bijoux, potions et pouvoirs de peuple, Mot de l’ombre : Douleur s’il est tombé, Peste dévorante si elle est tombée, Attaque mentale, Mot de l’ombre : Mort, Éclats stellaires s’ils valent mieux que Fouet mental, Focalisation améliorée puis Fouet mental, Fouet mental.
+- **La liste de priorités** : pouvoirs de peuple, dont Dark Sacrifice d’un Mort-vivant à court de mana, bijoux et potions, Mot de l’ombre : Douleur s’il est tombé, Peste dévorante si elle est tombée, Mot de l’ombre : Douleur sur les autres ennemis, Attaque mentale, Mot de l’ombre : Mort, Éclats stellaires s’ils valent mieux que Fouet mental, Focalisation améliorée puis Fouet mental, Fouet mental.
 - **Le temps** : une Attaque mentale touche à l’instant où le combat commence. Incantation, recharge globale, hâte, canalisation que la hâte ne raccourcit pas, temps de réaction, dixième à quart de seconde perdu après une canalisation.
 - **Les talents** : vingt changent les combats, chacun à son rang. Infusion de puissance part dès qu’elle est prête, en Forme d’Ombre aussi.
-- **Le mana** : l’Esprit et la règle des cinq secondes, Méditation, Sombre inspiration, Focalisation améliorée, potions, rune, Innervation, Jugement de sagesse, Dark Sacrifice.
+- **Plusieurs ennemis** : Mot de l’ombre : Douleur en ronge cinq au plus, un sort pour chacun. Les autres sorts n’en frappent qu’un. Avec la tenue pré-raid, en raid pendant 180 s : 731 DPS contre un ennemi, 810 contre deux, 847 contre trois, 870 contre quatre, 873 contre cinq ou plus. Jusqu’à la 0.32, DeltaSim et la page de WoWSims n’en rongeaient qu’un.
+- **Le mana** : l’Esprit et la règle des cinq secondes, Méditation, Sombre inspiration, Focalisation améliorée, une potion sous un quart de la barre, ou sous la moitié contre plusieurs ennemis, une rune, Innervation, Jugement de sagesse, Dark Sacrifice.
 - **Ses six peuples**, tous comparés à WoWSims.
 - **Les pièces** : tous les effets que lisent les lanceurs de sorts, plus les siens : onze ensembles de statistiques, deux ensembles qui changent un sort, deux qui se déclenchent, et le bonus contre les morts-vivants.
 - **La préparation** : l’Atelier et le bouton « Raid complet » mettent les améliorations, les boissons et l’huile de la page. Seul, il a la Prière d’esprit et Mot de pouvoir : Robustesse, qu’il lance lui-même.
@@ -46,7 +47,7 @@ Lu dans le code Go de la révision épinglée, puis vérifié sur ses traces.
 | Dégâts sur la durée | Mot de l’ombre : Douleur, huit coups avec son talent, Peste dévorante, huit. Chacun est relancé quand son dernier coup est tombé, jamais avant. Un coup lit la puissance et les critiques du moment, et peut être critique | `sim/priest/priest.go`, `shadow_word_pain.go`, `devouring_plague.go` |
 | Canalisation | Fouet mental, trois coups d’une seconde. Avec Fouet mental amélioré, chacun frappe 35 % plus fort que celui d’avant. Un raté ne coûte que la recharge globale | `sim/priest/mind_flay.go`, `sim/core/dot.go` |
 | Couper une canalisation | Au coup choisi, et seulement si un autre sort passe avant. Celui que paie Focalisation améliorée va au bout | `sim/core/apl.go`, `defaults.siml` |
-| Tissage de l’ombre | Chaque sort d’Ombre qui touche ajoute 3 % aux dégâts d’Ombre, cinq fois, 15 s, un centième de seconde plus tard. Un coup sur la durée n’en ajoute pas | `sim/priest/talents_shadow.go` |
+| Tissage de l’ombre | Chaque sort d’Ombre qui touche ajoute 3 % aux dégâts d’Ombre, cinq fois, 15 s, un centième de seconde plus tard. Un coup sur la durée n’en ajoute pas. Chaque ennemi a le sien | `sim/priest/talents_shadow.go` |
 | Forme d’Ombre | 10 % de dégâts d’Ombre, sorts d’Ombre à moitié prix, critiques qui doublent au lieu d’une moitié en plus. C’est une posture : les bombes et Infusion de puissance partent aussi | `sim/priest/talents_shadow.go`, `sim/core/shapeshift.go` |
 | Focalisation améliorée | Fouet mental gratuit et 25 % de critique en plus. Un raté la garde pour le sort suivant. Ses trois minutes repartent à la fin du canal | `sim/core/spelldata/charges.go`, `sim/priest/talents_discipline.go` |
 | Sombre inspiration | 15 % d’Esprit pendant 10 s, après Attaque mentale ou le dernier coup d’un Fouet mental. Elle ne s’ajoute pas à celle d’un autre Prêtre | `sim/priest/talents_shadow.go` |
@@ -82,7 +83,7 @@ Pour refaire ces nombres : `python tests/combat_check.py --casters --save`, puis
 
 ## Règles à ne pas reperdre
 
-Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `tests/priest.py` en vérifie vingt-six, chacune sur un combat joué événement par événement.
+Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `tests/priest.py` en vérifie vingt-huit, chacune sur un combat joué événement par événement.
 
 - **Eureka!** d’un Gnome renforce les sorts directs et le canal, pas les deux dégâts sur la durée, et baisse leur prix de même (`sim/core/racials.go`).
 - **Les coups sur la durée et la pénétration** : Fouet mental, Peste dévorante et Éclats stellaires la prennent, Mot de l’ombre : Douleur non.
@@ -104,7 +105,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 
 - **Personne ne bouge, ne se fait frapper ni ne meurt.** Mot de l’ombre : Mort enlève 30 % de la vie à chaque fois, et rien ne vérifie qu’elle revient. Les soins de l’Étreinte vampirique et de la Peste dévorante ne sont pas comptés.
 - **La baguette** ne sert jamais, comme dans la liste de WoWSims. Un Prêtre à court de mana attend. En solo, sans raid ni boisson, la tenue pré-raid est vide après une minute et demie : au-delà, un joueur qui tire à la baguette fait mieux que ce nombre.
-- **Plusieurs cibles** : les sorts n’en frappent qu’une, comme dans WoWSims. La page le dit. Poser Mot de l’ombre : Douleur sur chacune n’est pas simulé.
+- **Plusieurs cibles** : Peste dévorante reste sur la première, comme dans WoWSims. La salle Adversaire le dit.
 - **Le Châtiment** n’a pas de combat tant que WoWSims n’a pas de liste pour lui.
 - **« Un effet n’est pas compté »** s’affiche comme pour le Mage ([sa liste](MAGE.md#limites)), moins ce qui ne sert que les soins, et pour deux armes qui volent un peu de vie (Farraki Kris, Spire of Hakkar : moins de 2 DPS dans WoWSims).
 - Le mana, la vie et les sorts d’un joueur viennent des rangs du niveau 60 : aucun sort d’Ombre n’a de rang donné par un livre.

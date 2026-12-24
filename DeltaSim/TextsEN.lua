@@ -1028,7 +1028,7 @@ local T={
 ["target.kind"]="Creature",["target.kindTip"]="Some items only help against one type of creature.",
 ["target.count"]="Targets",["target.countTip"]="One to eight, all within reach of your attacks.",
 ["target.countTip.caster"]="One to eight, all within reach of your spells.",
-["target.countTip.PRIEST"]="One to eight. Your Shadow spells only hit one: the others change nothing here.",
+["target.countTip.PRIEST"]="One to eight. You keep Shadow Word: Pain on up to five, your other spells only hit one.",
 ["target.adds"]="Adds",["target.addsTip"]="When the other targets show up.",
 ["target.window"]="%d to %d sec",
 ["target.alone"]="Add targets to choose when they show up.",
