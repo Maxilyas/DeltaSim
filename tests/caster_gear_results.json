@@ -12,7 +12,7 @@
   "error": -0.2012192655643119,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.692,
@@ -75,7 +75,7 @@
   "error": -0.10556994362908023,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.692,
@@ -142,7 +142,7 @@
   "error": 0.10044114772254087,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.692,
@@ -209,7 +209,7 @@
   "error": -0.11280921257346144,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.692,
@@ -276,7 +276,7 @@
   "error": -0.043527537303311714,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     38.011,
@@ -343,7 +343,7 @@
   "error": -0.15931792538432799,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.707,
@@ -410,7 +410,7 @@
   "error": -0.1786328355159017,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.692,
@@ -477,7 +477,7 @@
   "error": -0.18541972374389593,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     36.674,
@@ -544,7 +544,7 @@
   "error": -0.16285262781619014,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     37.616,
@@ -607,7 +607,7 @@
   "error": 0.04399478969212556,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     35.474,
@@ -661,31 +661,31 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 755.6790387451977,
+  "lua": 755.9272636861868,
   "go": 755.6033026867377,
-  "error": 0.010023256673252767,
+  "error": 0.04287448166215846,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
-    36.468,
-    177.99162998648134
+    36.486,
+    178.11990551039466
    ],
    "Arcane Missiles": [
     14.633,
-    229.6585643083534
+    229.7029459073082
    ],
    "Arcane Power": [
     1,
     0
    ],
    "Arcane Wrath": [
-    18.491,
-    247.60041777751672
+    18.49,
+    247.6362593826926
    ],
    "Evocation": [
-    0.946,
+    0.945,
     0
    ],
    "Eye of the Beast": [
@@ -693,8 +693,8 @@
     0
    ],
    "Fire Blast": [
-    17.896,
-    100.42842667284634
+    17.895,
+    100.46815288579168
    ],
    "Mana Tide Totem": [
     1,
@@ -709,7 +709,7 @@
     0
    ]
   },
-  "delta": 41.72898582090738,
+  "delta": 41.97721076189657,
   "reference": 40.21374815489469
  },
  {
@@ -725,7 +725,7 @@
   "error": 0.03749936576158408,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Evocation": [
     1,
@@ -796,7 +796,7 @@
   "error": -0.034371705381197604,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Evocation": [
     1,
@@ -867,7 +867,7 @@
   "error": -0.10965845710407818,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Evocation": [
     1,
@@ -938,7 +938,7 @@
   "error": -0.08867914198712468,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Evocation": [
     1,
@@ -1009,7 +1009,7 @@
   "error": 0.09621085665438844,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Evocation": [
     1,
@@ -1084,7 +1084,7 @@
   "error": 0.07846102650692632,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Evocation": [
     1,
@@ -1151,7 +1151,7 @@
   "error": 0.06316107715869101,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.467,
@@ -1234,7 +1234,7 @@
   "error": 0.0359397662956118,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.461,
@@ -1317,7 +1317,7 @@
   "error": 0.09159453260281225,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.461,
@@ -1400,7 +1400,7 @@
   "error": 0.2552120226073651,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.461,
@@ -1483,7 +1483,7 @@
   "error": 0.0713897371705352,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.519,
@@ -1566,7 +1566,7 @@
   "error": 0.06905601315974064,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.461,
@@ -1649,7 +1649,7 @@
   "error": 0.06711778509995714,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.457,
@@ -1732,7 +1732,7 @@
   "error": -0.1524860730384936,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.448,
@@ -1819,7 +1819,7 @@
   "error": 0.10601539669632398,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.662,
@@ -1902,7 +1902,7 @@
   "error": 0.15669294713531734,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.461,
@@ -1981,7 +1981,7 @@
   "error": 0.349158286102047,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.359,
@@ -2055,27 +2055,27 @@
   "race": "Human",
   "duration": 180,
   "targets": 1,
-  "lua": 821.5355686659892,
+  "lua": 822.041087435602,
   "go": 819.7945200564718,
-  "error": 0.21237621951870622,
+  "error": 0.2740403020717208,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
-    8.404,
-    27.947453546658004
+    8.41,
+    27.97925656182074
    ],
    "Arcane Missiles": [
-    5.778,
-    63.80986528487903
+    5.786,
+    63.9093833536231
    ],
    "Combustion": [
     1,
     0
    ],
    "Evocation": [
-    0.859,
+    0.855,
     0
    ],
    "Eye of the Beast": [
@@ -2083,20 +2083,20 @@
     0
    ],
    "Fire Blast": [
-    28.113,
-    188.16051172505283
+    28.11,
+    188.24712796503533
    ],
    "Fireball": [
-    16.786,
-    155.26658144351563
+    16.782,
+    155.27678675938066
    ],
    "Fireball burn": [
     0,
-    6.189453714888899
+    6.189656237722232
    ],
    "Ignite": [
     0,
-    86.61070682244846
+    86.63318183208963
    ],
    "Mana Tide Totem": [
     1,
@@ -2107,23 +2107,23 @@
     0
    ],
    "Pyroblast": [
-    14.577,
-    150.3989780828353
+    14.578,
+    150.5198320380108
    ],
    "Pyroblast burn": [
     0,
-    59.688888415047415
+    59.75384981702321
    ],
    "Scorch": [
-    21.306,
-    83.46312963066383
+    21.314,
+    83.53201287089604
    ],
    "Weakness Analyzer": [
     1,
     0
    ]
   },
-  "delta": 45.07678143021246,
+  "delta": 45.58230019982523,
   "reference": 43.82584299554071
  },
  {
@@ -2139,7 +2139,7 @@
   "error": 0.31394802043034353,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Arcane Blast": [
     8.419,
@@ -2218,7 +2218,7 @@
   "error": -0.11434896704877184,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2285,7 +2285,7 @@
   "error": -0.14768095529834602,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2352,7 +2352,7 @@
   "error": -0.20167846158037905,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2419,7 +2419,7 @@
   "error": -0.45255177648593214,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2486,7 +2486,7 @@
   "error": -0.1346112717302228,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2553,7 +2553,7 @@
   "error": -0.12784427106460328,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2620,7 +2620,7 @@
   "error": 0.138060502479731,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2687,7 +2687,7 @@
   "error": -0.18213252551975145,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2750,7 +2750,7 @@
   "error": -0.18849082163774344,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2813,7 +2813,7 @@
   "error": -0.0987303257043326,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2880,7 +2880,7 @@
   "error": -0.03554022351736075,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -2947,7 +2947,7 @@
   "error": 0.01296138841566652,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3014,7 +3014,7 @@
   "error": 0.06272347734996853,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3081,7 +3081,7 @@
   "error": -0.1215036293290006,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3144,7 +3144,7 @@
   "error": -0.12249598749362045,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3211,7 +3211,7 @@
   "error": -0.13092108813947956,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3278,7 +3278,7 @@
   "error": -0.08641525687074214,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3345,7 +3345,7 @@
   "error": -0.5559670430329677,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3412,7 +3412,7 @@
   "error": -0.1317881845188218,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3479,7 +3479,7 @@
   "error": -0.1429904213010813,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3546,7 +3546,7 @@
   "error": -0.09777257258521965,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blackhand's Breadth": [
     1,
@@ -3613,7 +3613,7 @@
   "error": -0.1683561493964536,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3680,7 +3680,7 @@
   "error": -0.1347654160868128,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3747,7 +3747,7 @@
   "error": -0.10708950293230046,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3814,7 +3814,7 @@
   "error": -0.06117229630430154,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3881,7 +3881,7 @@
   "error": 0.22146321265965607,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -3952,7 +3952,7 @@
   "error": -0.09806144462898292,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4023,7 +4023,7 @@
   "error": -0.14947181272201293,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4090,7 +4090,7 @@
   "error": -0.2103859003984243,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4157,7 +4157,7 @@
   "error": -0.13785728522252017,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4224,7 +4224,7 @@
   "error": -0.1198787239214516,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4295,7 +4295,7 @@
   "error": -0.16612806192147778,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4366,7 +4366,7 @@
   "error": 0.06005088669134295,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blade of Eternal Darkness": [
     0,
@@ -4441,7 +4441,7 @@
   "error": -0.15942132992594615,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4516,7 +4516,7 @@
   "error": -0.1409611015199541,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4583,7 +4583,7 @@
   "error": -0.06766067856402991,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4650,7 +4650,7 @@
   "error": -0.06229481376024415,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4717,7 +4717,7 @@
   "error": 0.009342105771237286,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4784,7 +4784,7 @@
   "error": -0.19920992116850833,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blade of Eternal Darkness": [
     0,
@@ -4855,7 +4855,7 @@
   "error": -0.17328439582270372,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4922,7 +4922,7 @@
   "error": 0.08867212106984379,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -4985,7 +4985,7 @@
   "error": 0.03333425817801938,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -5048,7 +5048,7 @@
   "error": -0.20425663952282624,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -5111,7 +5111,7 @@
   "error": -0.03152686610400357,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blink": [
     1,
@@ -5174,7 +5174,7 @@
   "error": 0.08678594965876307,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -5225,7 +5225,7 @@
   "error": 0.07569266196687519,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5272,7 +5272,7 @@
   "error": 0.043594273003289,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5319,7 +5319,7 @@
   "error": 0.09595072161414642,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5370,7 +5370,7 @@
   "error": 0.15715788653742901,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.878,
@@ -5421,7 +5421,7 @@
   "error": 0.07438340052106085,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bolt's Charged Eyeball": [
     0,
@@ -5472,7 +5472,7 @@
   "error": 0.07302261953217037,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5519,7 +5519,7 @@
   "error": 0.07301952865210737,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5570,7 +5570,7 @@
   "error": 0.11984441361416742,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.785,
@@ -5621,7 +5621,7 @@
   "error": 0.07300455886209978,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5668,7 +5668,7 @@
   "error": 0.05792062290761457,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blackhand's Breadth": [
     1,
@@ -5719,7 +5719,7 @@
   "error": 0.11549521775857663,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5770,7 +5770,7 @@
   "error": 0.0673356193110708,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5821,7 +5821,7 @@
   "error": 0.06452024970509118,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5872,7 +5872,7 @@
   "error": 0.07302261953217037,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -5923,7 +5923,7 @@
   "error": 0.06150433450715642,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.845,
@@ -5974,7 +5974,7 @@
   "error": 0.09098931940263455,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6025,7 +6025,7 @@
   "error": 0.16532547614833693,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6076,7 +6076,7 @@
   "error": 0.07302261953217037,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6127,7 +6127,7 @@
   "error": 0.0724794354881153,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6178,7 +6178,7 @@
   "error": 0.08510673196946428,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6229,7 +6229,7 @@
   "error": 0.08949634535493356,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.869,
@@ -6280,7 +6280,7 @@
   "error": 0.07009500708206051,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6331,7 +6331,7 @@
   "error": 0.07295770953696934,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6378,11 +6378,11 @@
   "duration": 180,
   "targets": 1,
   "lua": 724.5130552345645,
-  "go": 717.8707657859327,
-  "error": 0.925276493375482,
+  "go": 717.8697413045318,
+  "error": 0.9254205251721936,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.913,
@@ -6414,7 +6414,7 @@
    ]
   },
   "delta": -7.233341762824921,
-  "reference": -13.241128810662872
+  "reference": -13.24215329206379
  },
  {
   "token": "PRIEST",
@@ -6429,7 +6429,7 @@
   "error": 0.0729976723805148,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6476,7 +6476,7 @@
   "error": 0.08073530445438237,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6519,7 +6519,7 @@
   "error": 0.1777006450487173,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.839,
@@ -6570,7 +6570,7 @@
   "error": 0.1273173630278901,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bolt's Charged Eyeball": [
     0,
@@ -6621,7 +6621,7 @@
   "error": 0.07467770832678688,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.869,
@@ -6672,7 +6672,7 @@
   "error": 0.08834601487868188,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.869,
@@ -6723,7 +6723,7 @@
   "error": 0.019171238685555814,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.842,
@@ -6778,7 +6778,7 @@
   "error": 0.019480771267610386,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.84,
@@ -6829,7 +6829,7 @@
   "error": 0.8819296879121419,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.907,
@@ -6880,7 +6880,7 @@
   "error": 0.11632306722533237,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -6931,7 +6931,7 @@
   "error": 0.9466021959265492,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.942,
@@ -6982,7 +6982,7 @@
   "error": 0.13689525683791004,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.865,
@@ -7037,7 +7037,7 @@
   "error": 0.059242239912982164,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7096,7 +7096,7 @@
   "error": 0.06189312928857049,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blade of Eternal Darkness": [
     0,
@@ -7155,7 +7155,7 @@
   "error": 0.06778209404250113,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7206,7 +7206,7 @@
   "error": 0.07014059134236028,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7257,7 +7257,7 @@
   "error": 0.13925863842609854,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7308,7 +7308,7 @@
   "error": 0.057468085233591815,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7359,7 +7359,7 @@
   "error": 0.1200604480523948,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7410,7 +7410,7 @@
   "error": 0.16498636550819068,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.871,
@@ -7461,7 +7461,7 @@
   "error": 0.010562804034530693,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.842,
@@ -7512,7 +7512,7 @@
   "error": 0.07800951849774584,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.87,
@@ -7563,7 +7563,7 @@
   "error": 0.08001739039267264,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.881,
@@ -7618,7 +7618,7 @@
   "error": 0.03150036226329256,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.856,
@@ -7673,7 +7673,7 @@
   "error": 0.08367799877544435,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.842,
@@ -7724,7 +7724,7 @@
   "error": 0.1321679136432552,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.821,
@@ -7775,7 +7775,7 @@
   "error": 0.06786403001484143,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.842,
@@ -7826,7 +7826,7 @@
   "error": 0.13990143699746938,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.855,
@@ -7877,7 +7877,7 @@
   "error": 0.13112105228161308,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.821,
@@ -7928,7 +7928,7 @@
   "error": 0.10631074302347443,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.821,
@@ -7979,7 +7979,7 @@
   "error": 0.1501789835992584,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.96,
@@ -8030,7 +8030,7 @@
   "error": 0.020096723783136206,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.84,
@@ -8081,7 +8081,7 @@
   "error": 0.09604158474616487,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.86,
@@ -8132,7 +8132,7 @@
   "error": 0.11413371487782875,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.821,
@@ -8183,7 +8183,7 @@
   "error": 0.07420150408092852,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.842,
@@ -8234,7 +8234,7 @@
   "error": 0.13098637061348395,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.919,
@@ -8285,7 +8285,7 @@
   "error": 0.12436597776839253,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.931,
@@ -8336,7 +8336,7 @@
   "error": 0.10603896678180735,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.36,
@@ -8387,7 +8387,7 @@
   "error": 0.04028354648621946,
   "n": 1000,
   "wowN": 10000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Devouring Plague": [
     7.842,
@@ -8438,7 +8438,7 @@
   "error": -0.125538001511194,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -8513,7 +8513,7 @@
   "error": -0.12609313151140666,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -8588,7 +8588,7 @@
   "error": -0.06007768290321458,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -8663,7 +8663,7 @@
   "error": -0.11123734642215499,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -8738,7 +8738,7 @@
   "error": -0.13441541466141516,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -8813,7 +8813,7 @@
   "error": -0.1326575763597737,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -8888,7 +8888,7 @@
   "error": -0.11064878090719654,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -8963,7 +8963,7 @@
   "error": -0.23965626147356422,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -9038,7 +9038,7 @@
   "error": -0.13544373047958969,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -9109,7 +9109,7 @@
   "error": -0.05101161762869344,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -9176,7 +9176,7 @@
   "error": -0.05739175817988107,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -9247,7 +9247,7 @@
   "error": -0.1963138762410388,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bolt's Charged Eyeball": [
     0,
@@ -9322,7 +9322,7 @@
   "error": -0.0454371408143972,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -9397,7 +9397,7 @@
   "error": -0.08975954090021387,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -9472,7 +9472,7 @@
   "error": -0.1107247884307827,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -9547,7 +9547,7 @@
   "error": -0.12997250011373973,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -9622,7 +9622,7 @@
   "error": -0.07313847046932498,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -9697,7 +9697,7 @@
   "error": -0.13895522225598755,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -9772,7 +9772,7 @@
   "error": -0.0805546686744707,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -9843,7 +9843,7 @@
   "error": -0.10425104082197878,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -9914,7 +9914,7 @@
   "error": -0.09316152204797978,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -9985,7 +9985,7 @@
   "error": -0.08885041292966411,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -10056,7 +10056,7 @@
   "error": -0.12712744650916763,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -10131,7 +10131,7 @@
   "error": -0.12774041290365412,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -10210,7 +10210,7 @@
   "error": -0.15627542552506535,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -10289,7 +10289,7 @@
   "error": -0.1359355082177549,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -10368,7 +10368,7 @@
   "error": -0.16118208514005472,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blade of Eternal Darkness": [
     0,
@@ -10443,7 +10443,7 @@
   "error": -0.12966061989884148,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -10514,7 +10514,7 @@
   "error": -0.11721720159986182,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -10589,7 +10589,7 @@
   "error": -0.06317483694986414,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -10668,7 +10668,7 @@
   "error": -0.32312877459813594,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -10743,7 +10743,7 @@
   "error": -0.20059392912310514,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -10818,7 +10818,7 @@
   "error": -0.17203725194050445,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -10893,7 +10893,7 @@
   "error": -0.1988886635754361,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -10972,7 +10972,7 @@
   "error": -0.12854029931032018,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -11051,7 +11051,7 @@
   "error": -0.12560806457782014,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -11126,7 +11126,7 @@
   "error": -0.1511490054521336,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -11201,7 +11201,7 @@
   "error": -0.1256084747029429,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -11276,7 +11276,7 @@
   "error": -0.040996297071815846,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -11347,7 +11347,7 @@
   "error": -0.08336041064244126,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -11418,7 +11418,7 @@
   "error": -0.07748326280569984,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -11489,7 +11489,7 @@
   "error": -0.12560806457782014,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -11564,7 +11564,7 @@
   "error": -0.14634665408522762,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -11639,7 +11639,7 @@
   "error": -0.07382852500064097,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -11714,7 +11714,7 @@
   "error": -0.07795744808333227,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.996,
@@ -11785,7 +11785,7 @@
   "error": -0.16275694339922264,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.859,
@@ -11856,7 +11856,7 @@
   "error": -0.051542719503627765,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -11927,7 +11927,7 @@
   "error": -0.022150938746956506,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -12002,7 +12002,7 @@
   "error": -0.07150433567776338,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.993,
@@ -12073,7 +12073,7 @@
   "error": -0.15796884018848267,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -12144,7 +12144,7 @@
   "error": -0.1527853512276689,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -12219,7 +12219,7 @@
   "error": -0.10474468137728898,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -12290,7 +12290,7 @@
   "error": -0.10779658246182766,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -12361,7 +12361,7 @@
   "error": -0.22814161796665955,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -12436,7 +12436,7 @@
   "error": -0.08854546307667244,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.996,
@@ -12507,7 +12507,7 @@
   "error": -0.10113007956390474,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.994,
@@ -12578,7 +12578,7 @@
   "error": -0.13744132041886292,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.998,
@@ -12645,7 +12645,7 @@
   "error": -0.13836814878500636,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.999,
@@ -12716,7 +12716,7 @@
   "error": -0.19189772171877006,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -12791,7 +12791,7 @@
   "error": -0.0813622840317274,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -12855,905 +12855,6 @@
  },
  {
   "token": "SHAMAN",
-  "name": "focus",
-  "gear": "pre",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 689.0475048255237,
-  "go": 688.6502285701719,
-  "error": 0.057689119798398636,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    129.70962139391807
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.35436840927294
-   ],
-   "Flame Shock": [
-    8.304,
-    23.74141493154908
-   ],
-   "Flame Shock burn": [
-    0,
-    49.71250762500002
-   ],
-   "Lightning Bolt": [
-    70.711,
-    392.4962417487046
-   ],
-   "Lightning Bolt (R8)": [
-    0.004,
-    0.015522787448336016
-   ],
-   "Lightning Bolt overload": [
-    0,
-    56.16725600300247
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.85057192662965
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": 0.0,
-  "reference": 0.0
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "12=18820",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 696.0333381198575,
-  "go": 695.6216037282433,
-  "error": 0.05918941985232351,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    129.61516856683724
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.356260511158158
-   ],
-   "Flame Shock": [
-    8.304,
-    23.741483541141374
-   ],
-   "Flame Shock burn": [
-    0,
-    50.12637416111102
-   ],
-   "Lightning Bolt": [
-    70.711,
-    398.3670253606673
-   ],
-   "Lightning Bolt (R8)": [
-    0.004,
-    0.01519237594054668
-   ],
-   "Lightning Bolt overload": [
-    0,
-    56.89350748913347
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.9183261138684
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Talisman of Ephemeral Power": [
-    2,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": 6.9858332943338155,
-  "reference": 6.971375158071396
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "12=272439",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 681.2360764032238,
-  "go": 680.8682787309393,
-  "error": 0.05401891728162855,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    128.31620227959058
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.28694464977046
-   ],
-   "Flame Shock": [
-    8.304,
-    23.47601846549328
-   ],
-   "Flame Shock burn": [
-    0,
-    49.180792986111136
-   ],
-   "Lightning Bolt": [
-    70.713,
-    387.77555014564103
-   ],
-   "Lightning Bolt (R8)": [
-    0.002,
-    0.007389794854588345
-   ],
-   "Lightning Bolt overload": [
-    0,
-    55.495926654827976
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.69725142693486
-   ],
-   "Serenity Field": [
-    1,
-    0
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -7.811428422299855,
-  "reference": -7.781949839232539
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "12=18371",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 672.6175012376964,
-  "go": 672.1323661580637,
-  "error": 0.07217850293472772,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    126.78940390874091
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.21385677131488
-   ],
-   "Flame Shock": [
-    8.304,
-    23.212074833150417
-   ],
-   "Flame Shock burn": [
-    0,
-    48.51947488055555
-   ],
-   "Lightning Bolt": [
-    70.715,
-    382.6798317391585
-   ],
-   "Lightning Bolt overload": [
-    0,
-    54.789974126682615
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Mindtap Talisman": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.41288497809301
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -16.430003587827287,
-  "reference": -16.517862412108116
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "12=23027",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 676.8878838771107,
-  "go": 676.5356759228227,
-  "error": 0.05206051459258898,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    127.58557012252112
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.251137318783172
-   ],
-   "Flame Shock": [
-    8.304,
-    23.37503094875414
-   ],
-   "Flame Shock burn": [
-    0,
-    48.86342978611109
-   ],
-   "Lightning Bolt": [
-    70.715,
-    385.073444607057
-   ],
-   "Lightning Bolt overload": [
-    0,
-    55.10897700128929
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.630294092595488
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Warmth of Forgiveness": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -12.159620948413021,
-  "reference": -12.114552647349115
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "14=278229/8217",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 688.9380567134425,
-  "go": 688.5280294246502,
-  "error": 0.05955128495420681,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    130.86552320452984
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.437752215344733
-   ],
-   "Flame Shock": [
-    8.304,
-    23.314855571945653
-   ],
-   "Flame Shock burn": [
-    0,
-    47.872545447222166
-   ],
-   "Lightning Bolt": [
-    70.641,
-    391.41339458346516
-   ],
-   "Lightning Bolt (R8)": [
-    0.074,
-    0.24238925131243802
-   ],
-   "Lightning Bolt overload": [
-    0,
-    54.41164459721163
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.814624768658398
-   ],
-   "Soulrip Staff": [
-    0,
-    3.5653270737514884
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -0.10944811208116789,
-  "reference": -0.12219914552167666
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "14=278209/7942,15=278658",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 702.3342273534225,
-  "go": 702.0090230524582,
-  "error": 0.046324803568786876,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    132.04531137567966
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.5586618269084465
-   ],
-   "Flame Shock": [
-    8.159,
-    23.684719315488348
-   ],
-   "Flame Shock burn": [
-    0,
-    49.92909178888892
-   ],
-   "Lightning Bolt": [
-    70.847,
-    400.0245372808896
-   ],
-   "Lightning Bolt overload": [
-    0,
-    58.62974584808488
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    31.46215991748291
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": 13.28672252789886,
-  "reference": 13.358794482286385
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "16=22395",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 672.2952708157048,
-  "go": 671.9303571701856,
-  "error": 0.0543082540660933,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    126.25864106211203
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.1852637173493035
-   ],
-   "Flame Shock": [
-    8.304,
-    24.216243230180236
-   ],
-   "Flame Shock burn": [
-    0,
-    50.70675777750001
-   ],
-   "Lightning Bolt": [
-    70.711,
-    379.72187345944315
-   ],
-   "Lightning Bolt (R8)": [
-    0.004,
-    0.014917033017388899
-   ],
-   "Lightning Bolt overload": [
-    0,
-    54.341002609472405
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.85057192662965
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -16.752234009818835,
-  "reference": -16.719871399986232
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "16=263412",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 670.8294366905246,
-  "go": 670.4653102361999,
-  "error": 0.05430951441713905,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    126.25864106211203
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.1852637173493035
-   ],
-   "Flame Shock": [
-    8.304,
-    23.74141493154908
-   ],
-   "Flame Shock burn": [
-    0,
-    49.71250762500002
-   ],
-   "Lightning Bolt": [
-    70.715,
-    379.7400348184131
-   ],
-   "Lightning Bolt overload": [
-    0,
-    54.341002609472405
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.85057192662965
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -18.218068134999044,
-  "reference": -18.18491833397195
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "16=249398",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 670.8294366905246,
-  "go": 670.4693953175288,
-  "error": 0.05369989674552933,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.999,
-    126.25864106211203
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.1852637173493035
-   ],
-   "Flame Shock": [
-    8.304,
-    23.74141493154908
-   ],
-   "Flame Shock burn": [
-    0,
-    49.71250762500002
-   ],
-   "Lightning Bolt": [
-    70.715,
-    379.7400348184131
-   ],
-   "Lightning Bolt overload": [
-    0,
-    54.341002609472405
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.85057192662965
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -18.218068134999044,
-  "reference": -18.180833252643083
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "0=280963,2=280962,4=280961,6=280958,8=280960,9=280959",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 683.6079448010049,
-  "go": 683.8213696419292,
-  "error": -0.031210612946486194,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.894,
-    127.51140875810279
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.250178831491133
-   ],
-   "Flame Shock": [
-    8.377,
-    23.715406678743044
-   ],
-   "Flame Shock burn": [
-    0,
-    48.903493741666814
-   ],
-   "Lightning Bolt": [
-    70.733,
-    391.3027076076081
-   ],
-   "Lightning Bolt (R8)": [
-    0.01,
-    0.03475313005294936
-   ],
-   "Lightning Bolt overload": [
-    0,
-    55.36380369479483
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.52619235854434
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -5.439560024518755,
-  "reference": -4.828858928242653
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "0=22466,2=22467,4=22464,5=22471,6=22469,7=22470,8=22465,9=22468,10=23065",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 530.2075980217231,
-  "go": 530.3057745862222,
-  "error": -0.018513199215253184,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.995,
-    102.20915951718955
-   ],
-   "Chain Lightning overload": [
-    0,
-    4.823030807205651
-   ],
-   "Flame Shock": [
-    8.685,
-    20.320855904555557
-   ],
-   "Flame Shock burn": [
-    0,
-    39.691578208333326
-   ],
-   "Lightning Bolt": [
-    70.406,
-    295.7316806196034
-   ],
-   "Lightning Bolt overload": [
-    0,
-    40.05115489790105
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    27.3801380669341
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -158.83990680380055,
-  "reference": -158.34445398394962
- },
- {
-  "token": "SHAMAN",
-  "name": "focus",
-  "gear": "0=21372,2=21376,4=21374,8=21375,9=21373",
-  "state": "raid",
-  "race": "WindshaperSkyborne",
-  "duration": 180,
-  "targets": 1,
-  "lua": 685.6163961942989,
-  "go": 685.8134749175464,
-  "error": -0.028736490380443236,
-  "n": 1000,
-  "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
-  "actions": {
-   "Chain Lightning": [
-    18.996,
-    129.26828130698215
-   ],
-   "Chain Lightning overload": [
-    0,
-    6.179909803694296
-   ],
-   "Flame Shock": [
-    8.541,
-    23.846610887278054
-   ],
-   "Flame Shock burn": [
-    0,
-    49.1511533333333
-   ],
-   "Lightning Bolt": [
-    70.512,
-    392.43534394766283
-   ],
-   "Lightning Bolt overload": [
-    0,
-    54.4432555473187
-   ],
-   "Lightning Mastery": [
-    2,
-    0
-   ],
-   "Mana Spring Totem": [
-    1,
-    0
-   ],
-   "Searing Totem": [
-    4,
-    30.29184136802891
-   ],
-   "Strength of Earth Totem": [
-    1,
-    0
-   ],
-   "Weakness Analyzer": [
-    1,
-    0
-   ],
-   "Windfury Totem": [
-    1,
-    0
-   ]
-  },
-  "delta": -3.431108631224788,
-  "reference": -2.8367536526254753
- },
- {
-  "token": "SHAMAN",
   "name": "tide",
   "gear": "0=272486,4=272487,2=272648,6=272617",
   "state": "raid",
@@ -13765,7 +12866,7 @@
   "error": -0.032788032752206764,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     19,
@@ -13840,7 +12941,7 @@
   "error": -0.1443762067554588,
   "n": 1000,
   "wowN": 8000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Chain Lightning": [
     18.997,
@@ -13903,6 +13004,905 @@
   "reference": -43.23091342255498
  },
  {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "pre",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 689.0475048255237,
+  "go": 688.6502285701719,
+  "error": 0.057689119798398636,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    129.70962139391807
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.35436840927294
+   ],
+   "Flame Shock": [
+    8.304,
+    23.74141493154908
+   ],
+   "Flame Shock burn": [
+    0,
+    49.71250762500002
+   ],
+   "Lightning Bolt": [
+    70.711,
+    392.4962417487046
+   ],
+   "Lightning Bolt (R8)": [
+    0.004,
+    0.015522787448336016
+   ],
+   "Lightning Bolt overload": [
+    0,
+    56.16725600300247
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.85057192662965
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": 0.0,
+  "reference": 0.0
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "12=18820",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 696.0333381198575,
+  "go": 695.6216037282433,
+  "error": 0.05918941985232351,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    129.61516856683724
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.356260511158158
+   ],
+   "Flame Shock": [
+    8.304,
+    23.741483541141374
+   ],
+   "Flame Shock burn": [
+    0,
+    50.12637416111102
+   ],
+   "Lightning Bolt": [
+    70.711,
+    398.3670253606673
+   ],
+   "Lightning Bolt (R8)": [
+    0.004,
+    0.01519237594054668
+   ],
+   "Lightning Bolt overload": [
+    0,
+    56.89350748913347
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.9183261138684
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Talisman of Ephemeral Power": [
+    2,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": 6.9858332943338155,
+  "reference": 6.971375158071396
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "12=272439",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 681.2360764032238,
+  "go": 680.8682787309393,
+  "error": 0.05401891728162855,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    128.31620227959058
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.28694464977046
+   ],
+   "Flame Shock": [
+    8.304,
+    23.47601846549328
+   ],
+   "Flame Shock burn": [
+    0,
+    49.180792986111136
+   ],
+   "Lightning Bolt": [
+    70.713,
+    387.77555014564103
+   ],
+   "Lightning Bolt (R8)": [
+    0.002,
+    0.007389794854588345
+   ],
+   "Lightning Bolt overload": [
+    0,
+    55.495926654827976
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.69725142693486
+   ],
+   "Serenity Field": [
+    1,
+    0
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -7.811428422299855,
+  "reference": -7.781949839232539
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "12=18371",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 672.6175012376964,
+  "go": 672.1323661580637,
+  "error": 0.07217850293472772,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    126.78940390874091
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.21385677131488
+   ],
+   "Flame Shock": [
+    8.304,
+    23.212074833150417
+   ],
+   "Flame Shock burn": [
+    0,
+    48.51947488055555
+   ],
+   "Lightning Bolt": [
+    70.715,
+    382.6798317391585
+   ],
+   "Lightning Bolt overload": [
+    0,
+    54.789974126682615
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Mindtap Talisman": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.41288497809301
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -16.430003587827287,
+  "reference": -16.517862412108116
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "12=23027",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 676.8878838771107,
+  "go": 676.5356759228227,
+  "error": 0.05206051459258898,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    127.58557012252112
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.251137318783172
+   ],
+   "Flame Shock": [
+    8.304,
+    23.37503094875414
+   ],
+   "Flame Shock burn": [
+    0,
+    48.86342978611109
+   ],
+   "Lightning Bolt": [
+    70.715,
+    385.073444607057
+   ],
+   "Lightning Bolt overload": [
+    0,
+    55.10897700128929
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.630294092595488
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Warmth of Forgiveness": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -12.159620948413021,
+  "reference": -12.114552647349115
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "14=278229/8217",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 688.9380567134425,
+  "go": 688.5280294246502,
+  "error": 0.05955128495420681,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    130.86552320452984
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.437752215344733
+   ],
+   "Flame Shock": [
+    8.304,
+    23.314855571945653
+   ],
+   "Flame Shock burn": [
+    0,
+    47.872545447222166
+   ],
+   "Lightning Bolt": [
+    70.641,
+    391.41339458346516
+   ],
+   "Lightning Bolt (R8)": [
+    0.074,
+    0.24238925131243802
+   ],
+   "Lightning Bolt overload": [
+    0,
+    54.41164459721163
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.814624768658398
+   ],
+   "Soulrip Staff": [
+    0,
+    3.5653270737514884
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -0.10944811208116789,
+  "reference": -0.12219914552167666
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "14=278209/7942,15=278658",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 702.3342273534225,
+  "go": 702.0090230524582,
+  "error": 0.046324803568786876,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    132.04531137567966
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.5586618269084465
+   ],
+   "Flame Shock": [
+    8.159,
+    23.684719315488348
+   ],
+   "Flame Shock burn": [
+    0,
+    49.92909178888892
+   ],
+   "Lightning Bolt": [
+    70.847,
+    400.0245372808896
+   ],
+   "Lightning Bolt overload": [
+    0,
+    58.62974584808488
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    31.46215991748291
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": 13.28672252789886,
+  "reference": 13.358794482286385
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "16=22395",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 672.2952708157048,
+  "go": 671.9303571701856,
+  "error": 0.0543082540660933,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    126.25864106211203
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.1852637173493035
+   ],
+   "Flame Shock": [
+    8.304,
+    24.216243230180236
+   ],
+   "Flame Shock burn": [
+    0,
+    50.70675777750001
+   ],
+   "Lightning Bolt": [
+    70.711,
+    379.72187345944315
+   ],
+   "Lightning Bolt (R8)": [
+    0.004,
+    0.014917033017388899
+   ],
+   "Lightning Bolt overload": [
+    0,
+    54.341002609472405
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.85057192662965
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -16.752234009818835,
+  "reference": -16.719871399986232
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "16=263412",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 670.8294366905246,
+  "go": 670.4653102361999,
+  "error": 0.05430951441713905,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    126.25864106211203
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.1852637173493035
+   ],
+   "Flame Shock": [
+    8.304,
+    23.74141493154908
+   ],
+   "Flame Shock burn": [
+    0,
+    49.71250762500002
+   ],
+   "Lightning Bolt": [
+    70.715,
+    379.7400348184131
+   ],
+   "Lightning Bolt overload": [
+    0,
+    54.341002609472405
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.85057192662965
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -18.218068134999044,
+  "reference": -18.18491833397195
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "16=249398",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 670.8294366905246,
+  "go": 670.4693953175288,
+  "error": 0.05369989674552933,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.999,
+    126.25864106211203
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.1852637173493035
+   ],
+   "Flame Shock": [
+    8.304,
+    23.74141493154908
+   ],
+   "Flame Shock burn": [
+    0,
+    49.71250762500002
+   ],
+   "Lightning Bolt": [
+    70.715,
+    379.7400348184131
+   ],
+   "Lightning Bolt overload": [
+    0,
+    54.341002609472405
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.85057192662965
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -18.218068134999044,
+  "reference": -18.180833252643083
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "0=280963,2=280962,4=280961,6=280958,8=280960,9=280959",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 683.6079448010049,
+  "go": 683.8213696419292,
+  "error": -0.031210612946486194,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.894,
+    127.51140875810279
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.250178831491133
+   ],
+   "Flame Shock": [
+    8.377,
+    23.715406678743044
+   ],
+   "Flame Shock burn": [
+    0,
+    48.903493741666814
+   ],
+   "Lightning Bolt": [
+    70.733,
+    391.3027076076081
+   ],
+   "Lightning Bolt (R8)": [
+    0.01,
+    0.03475313005294936
+   ],
+   "Lightning Bolt overload": [
+    0,
+    55.36380369479483
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.52619235854434
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -5.439560024518755,
+  "reference": -4.828858928242653
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "0=22466,2=22467,4=22464,5=22471,6=22469,7=22470,8=22465,9=22468,10=23065",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 530.2075980217231,
+  "go": 530.3057745862222,
+  "error": -0.018513199215253184,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.995,
+    102.20915951718955
+   ],
+   "Chain Lightning overload": [
+    0,
+    4.823030807205651
+   ],
+   "Flame Shock": [
+    8.685,
+    20.320855904555557
+   ],
+   "Flame Shock burn": [
+    0,
+    39.691578208333326
+   ],
+   "Lightning Bolt": [
+    70.406,
+    295.7316806196034
+   ],
+   "Lightning Bolt overload": [
+    0,
+    40.05115489790105
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    27.3801380669341
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -158.83990680380055,
+  "reference": -158.34445398394962
+ },
+ {
+  "token": "SHAMAN",
+  "name": "focus",
+  "gear": "0=21372,2=21376,4=21374,8=21375,9=21373",
+  "state": "raid",
+  "race": "WindshaperSkyborne",
+  "duration": 180,
+  "targets": 1,
+  "lua": 685.6163961942989,
+  "go": 685.8134749175464,
+  "error": -0.028736490380443236,
+  "n": 1000,
+  "wowN": 8000,
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
+  "actions": {
+   "Chain Lightning": [
+    18.996,
+    129.26828130698215
+   ],
+   "Chain Lightning overload": [
+    0,
+    6.179909803694296
+   ],
+   "Flame Shock": [
+    8.541,
+    23.846610887278054
+   ],
+   "Flame Shock burn": [
+    0,
+    49.1511533333333
+   ],
+   "Lightning Bolt": [
+    70.512,
+    392.43534394766283
+   ],
+   "Lightning Bolt overload": [
+    0,
+    54.4432555473187
+   ],
+   "Lightning Mastery": [
+    2,
+    0
+   ],
+   "Mana Spring Totem": [
+    1,
+    0
+   ],
+   "Searing Totem": [
+    4,
+    30.29184136802891
+   ],
+   "Strength of Earth Totem": [
+    1,
+    0
+   ],
+   "Weakness Analyzer": [
+    1,
+    0
+   ],
+   "Windfury Totem": [
+    1,
+    0
+   ]
+  },
+  "delta": -3.431108631224788,
+  "reference": -2.8367536526254753
+ },
+ {
   "token": "DRUID",
   "name": "balance",
   "gear": "pre",
@@ -13915,7 +13915,7 @@
   "error": 0.07531126651174613,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -13974,7 +13974,7 @@
   "error": 0.06460227798619211,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14033,7 +14033,7 @@
   "error": -0.03535924847164473,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14092,7 +14092,7 @@
   "error": -0.08770306695956576,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14151,7 +14151,7 @@
   "error": 0.0760465299819213,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of Moam": [
     1,
@@ -14210,7 +14210,7 @@
   "error": 0.058673386849927844,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14269,7 +14269,7 @@
   "error": 0.04152025603159082,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14324,7 +14324,7 @@
   "error": 0.10634668880169507,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14379,7 +14379,7 @@
   "error": 0.07145590657140488,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14438,7 +14438,7 @@
   "error": 0.12359352809596658,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14497,7 +14497,7 @@
   "error": 0.01678997484033662,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14556,7 +14556,7 @@
   "error": -0.0401454041674798,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14611,7 +14611,7 @@
   "error": 0.03362868074481273,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14670,7 +14670,7 @@
   "error": -0.06118585367570484,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14729,7 +14729,7 @@
   "error": 0.005127039525887334,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14788,7 +14788,7 @@
   "error": -0.0237346426919971,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14847,7 +14847,7 @@
   "error": -0.023515811867891312,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -14906,7 +14906,7 @@
   "error": -0.037859140386531376,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Earthen Sigil": [
     1,
@@ -14965,7 +14965,7 @@
   "error": -0.04059060935395209,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15024,7 +15024,7 @@
   "error": 0.08255801518586292,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blackhand's Breadth": [
     1,
@@ -15083,7 +15083,7 @@
   "error": 0.012979245841893139,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15142,7 +15142,7 @@
   "error": -0.06518553793151138,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bolt's Charged Eyeball": [
     0,
@@ -15201,7 +15201,7 @@
   "error": -0.05918934279174337,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15256,7 +15256,7 @@
   "error": -0.06336377456035436,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15315,7 +15315,7 @@
   "error": -0.037862192135518224,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Innervate": [
     0.69,
@@ -15366,7 +15366,7 @@
   "error": 0.016374141484276628,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Energy Cloak": [
     1,
@@ -15429,7 +15429,7 @@
   "error": 0.021757608719430444,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15488,7 +15488,7 @@
   "error": 0.06786209416176359,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15547,7 +15547,7 @@
   "error": -0.04250733243775784,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15606,7 +15606,7 @@
   "error": 0.014362141010026974,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15665,7 +15665,7 @@
   "error": 0.08227381397467592,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15728,7 +15728,7 @@
   "error": 0.11122030568817554,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15791,7 +15791,7 @@
   "error": 0.13700869487365264,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15854,7 +15854,7 @@
   "error": 0.09488520885838625,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15917,7 +15917,7 @@
   "error": -0.07091778314557429,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -15980,7 +15980,7 @@
   "error": 0.2494847301180103,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Blade of Eternal Darkness": [
     0,
@@ -16043,7 +16043,7 @@
   "error": -0.027091325735717486,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16106,7 +16106,7 @@
   "error": -0.0023539462453481264,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16169,7 +16169,7 @@
   "error": 0.04622736213020229,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16232,7 +16232,7 @@
   "error": -0.02405270671557158,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16291,7 +16291,7 @@
   "error": -0.03758550158463603,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16350,7 +16350,7 @@
   "error": -0.044454822134254446,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16409,7 +16409,7 @@
   "error": -0.02271068768212592,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16468,7 +16468,7 @@
   "error": -0.054137758234873434,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16527,7 +16527,7 @@
   "error": 0.03824926677731266,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16586,7 +16586,7 @@
   "error": 0.013667911122094978,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16641,7 +16641,7 @@
   "error": 0.12738672305494525,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16700,7 +16700,7 @@
   "error": 0.060340830164906656,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16759,7 +16759,7 @@
   "error": -0.025104980845325198,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16818,7 +16818,7 @@
   "error": 0.04741650716271195,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16877,7 +16877,7 @@
   "error": -0.0502365278044703,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16936,7 +16936,7 @@
   "error": -0.010318736301728748,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -16995,7 +16995,7 @@
   "error": 0.13679402876223268,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17054,7 +17054,7 @@
   "error": 0.1693819367336813,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17113,7 +17113,7 @@
   "error": 0.10598000433399424,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17172,7 +17172,7 @@
   "error": 0.0005805158018956647,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17231,7 +17231,7 @@
   "error": -0.0030861154942440905,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17290,7 +17290,7 @@
   "error": 0.02099217065789638,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17349,7 +17349,7 @@
   "error": -0.07909903570710863,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17408,7 +17408,7 @@
   "error": 0.05482848463709278,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17467,7 +17467,7 @@
   "error": -0.04264352956127038,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Eye of the Beast": [
     1,
@@ -17526,7 +17526,7 @@
   "error": 0.054375789228067184,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17597,7 +17597,7 @@
   "error": 0.029378592383255686,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17672,7 +17672,7 @@
   "error": 0.0786379057597264,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17747,7 +17747,7 @@
   "error": 0.1056330089575841,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17822,7 +17822,7 @@
   "error": 0.055143737417440164,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17897,7 +17897,7 @@
   "error": 0.08404295339523582,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -17972,7 +17972,7 @@
   "error": 0.08270615635963541,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18047,7 +18047,7 @@
   "error": 0.34904409174261186,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18118,7 +18118,7 @@
   "error": 0.1444928030940762,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18193,7 +18193,7 @@
   "error": 0.0765155336211576,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18268,7 +18268,7 @@
   "error": 0.001659065405479332,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18343,7 +18343,7 @@
   "error": 0.0777111740327685,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18414,7 +18414,7 @@
   "error": -0.09882864602417385,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18489,7 +18489,7 @@
   "error": -0.031984946234120404,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18564,7 +18564,7 @@
   "error": -0.016187629311625873,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18639,7 +18639,7 @@
   "error": -0.09994426067545525,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18710,7 +18710,7 @@
   "error": -0.2610293330232438,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18785,7 +18785,7 @@
   "error": 0.1355512198834452,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18856,7 +18856,7 @@
   "error": -0.08926736746679431,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18927,7 +18927,7 @@
   "error": -0.0028087507070728712,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -18998,7 +18998,7 @@
   "error": 0.025516486840038155,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19069,7 +19069,7 @@
   "error": 0.15070785724524693,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19144,7 +19144,7 @@
   "error": -0.008101473247645874,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19215,7 +19215,7 @@
   "error": 0.0839384338341409,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19282,7 +19282,7 @@
   "error": -0.06912264677325641,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19349,7 +19349,7 @@
   "error": -0.06293459260633405,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19416,7 +19416,7 @@
   "error": 0.02830185411484276,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     0.9,
@@ -19483,7 +19483,7 @@
   "error": -0.019255870557199906,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19542,7 +19542,7 @@
   "error": -0.04281329298062575,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19605,7 +19605,7 @@
   "error": 0.02404323494171745,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19668,7 +19668,7 @@
   "error": -0.033586096630522366,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19731,7 +19731,7 @@
   "error": -0.019255870557199906,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19790,7 +19790,7 @@
   "error": 0.06636619810382882,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19853,7 +19853,7 @@
   "error": 0.009004315279237396,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19912,7 +19912,7 @@
   "error": -0.011424999488507392,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -19971,7 +19971,7 @@
   "error": 0.03921838818290446,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20030,7 +20030,7 @@
   "error": 0.06646990967211774,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20089,7 +20089,7 @@
   "error": -0.03831473677852193,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20148,7 +20148,7 @@
   "error": -0.011061161338432601,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20207,7 +20207,7 @@
   "error": -0.15111439542119243,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20266,7 +20266,7 @@
   "error": 0.04601467332221443,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20333,7 +20333,7 @@
   "error": -0.008344061480691778,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20392,7 +20392,7 @@
   "error": -0.019255870556944554,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20451,7 +20451,7 @@
   "error": 0.026459871531825385,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -20506,7 +20506,7 @@
   "error": -0.1007530441865856,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.547,
@@ -20577,7 +20577,7 @@
   "error": -0.03378111239409343,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.758,
@@ -20652,7 +20652,7 @@
   "error": -0.103721840993376,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.547,
@@ -20727,7 +20727,7 @@
   "error": -0.06597027740787853,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.744,
@@ -20802,7 +20802,7 @@
   "error": -0.10161016311408533,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.547,
@@ -20873,7 +20873,7 @@
   "error": -0.12223449075072779,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.749,
@@ -20948,7 +20948,7 @@
   "error": -0.07416766358629978,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.545,
@@ -21019,7 +21019,7 @@
   "error": -0.21125217627963044,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.644,
@@ -21090,7 +21090,7 @@
   "error": -0.09027226374724862,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.744,
@@ -21161,7 +21161,7 @@
   "error": -0.09504130675757061,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.436,
@@ -21232,7 +21232,7 @@
   "error": 0.0032949442324792244,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.547,
@@ -21307,7 +21307,7 @@
   "error": -0.14982412594738426,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.547,
@@ -21378,7 +21378,7 @@
   "error": -0.27072719625990116,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.451,
@@ -21445,7 +21445,7 @@
   "error": -0.2085152202518925,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.627,
@@ -21512,7 +21512,7 @@
   "error": -0.27072719625990116,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.451,
@@ -21579,7 +21579,7 @@
   "error": -0.11856098114189084,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.617,
@@ -21646,7 +21646,7 @@
   "error": -0.28951206410694486,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.529,
@@ -21713,7 +21713,7 @@
   "error": -0.18752381924633799,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.621,
@@ -21780,7 +21780,7 @@
   "error": 0.01877178749216668,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.425,
@@ -21847,7 +21847,7 @@
   "error": -0.8511072241231155,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.472,
@@ -21918,7 +21918,7 @@
   "error": -0.3111479378063886,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.451,
@@ -21981,7 +21981,7 @@
   "error": -0.26467750986617355,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Bane of Agony": [
     2.451,
@@ -22048,7 +22048,7 @@
   "error": 0.18978807184479862,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22135,7 +22135,7 @@
   "error": -0.03917130672166369,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22222,7 +22222,7 @@
   "error": 0.06313121573136016,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22309,7 +22309,7 @@
   "error": 0.04151478510872053,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22396,7 +22396,7 @@
   "error": -0.07034236349892087,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22483,7 +22483,7 @@
   "error": -0.014236090653163558,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22570,7 +22570,7 @@
   "error": 0.23984040848610277,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22657,7 +22657,7 @@
   "error": 0.037127919505564044,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22748,7 +22748,7 @@
   "error": 0.2754022913314502,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22835,7 +22835,7 @@
   "error": 0.26642581267453114,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -22922,7 +22922,7 @@
   "error": 0.15323746481126221,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -23009,7 +23009,7 @@
   "error": 0.14012034669903528,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -23096,7 +23096,7 @@
   "error": 0.18480742220896573,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -23183,7 +23183,7 @@
   "error": 0.08187386914484396,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
@@ -23266,7 +23266,7 @@
   "error": 0.14935431740303873,
   "n": 1000,
   "wowN": 4000,
-  "revision": "55cd345487e2d4b3d993e616439817c986850e3b",
+  "revision": "4226019690c510b59e35680e867ee602dab5374a",
   "actions": {
    "Amplify Curse": [
     1,
