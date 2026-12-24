@@ -148,14 +148,16 @@ local function picture(e) return {id=e.id,icon=e.item and e.item.info.icon} end
 
 -- ---- quest rewards. One card for each choice, four side by side at most, one wide card for a
 -- reward that comes alone.
-local TALL,GAP,TOP,LONE,FOOT=286,9,66,170,54
+-- With five choices or more they stand in two rows: the picture gives its room, for a screen of 768 lines.
+local GAP,TOP,LONE,FOOT,LESS=9,66,170,54,22
+local function tall(n) return n>4 and 286-LESS or 286 end
 local function columns(n) return n<=4 and n or math.ceil(n/2) end
 local function each(cols) return cols==2 and 212 or cols==4 and 150 or 164 end
 function Q.size(n)
  if n==1 then return P.wide+2*OUT,TOP+LONE+FOOT+2*OUT end
  local cols=columns(n)
  local rows=math.ceil(n/cols)
- return cols*each(cols)+(cols-1)*GAP+2*PAD+2*OUT,TOP+rows*TALL+(rows-1)*GAP+FOOT+2*OUT
+ return cols*each(cols)+(cols-1)*GAP+2*PAD+2*OUT,TOP+rows*tall(n)+(rows-1)*GAP+FOOT+2*OUT
 end
 -- Why a reward has no comparison to show.
 local function silent(e)
@@ -178,11 +180,16 @@ end
 -- Readings that say more than the word above them.
 local telling={guard=true,aside=true,type=true,armor=true,effect=true}
 -- full: what half a gauge stands for, the same on every card so that the bars can be compared.
-local function card(ui,e,x,y,w,flag,hot,full)
+local function card(ui,e,x,y,w,h,flag,hot,full)
  local live,chosen=Q.selectable(e),Q.chosen(e)
- F.well(ui,x,y,w,TALL,hot)
+ local tight=h<286
+ local side=tight and 40 or 58
+ F.well(ui,x,y,w,h,hot)
  if flag or chosen then band(ui,x,y,w,flag,live,chosen) end
- F.slot(ui,x+(w-58)/2,y+34,58,picture(e),quality(ui,e))
+ F.slot(ui,x+(w-side)/2,y+(tight and 30 or 34),side,picture(e),quality(ui,e))
+ hover(ui,e,x,y,w,h-34,live and function() Q.choose(e) end or nil)
+ detail(ui,e,x+14,y+h-31,w-28,24)
+ if tight then y=y-LESS end
  local name=e.name or "…"
  local long=length(name)*6.6>w-6
  F.text(ui,x+3,y+93,w-6,42,S.shorten(name,54),quality(ui,e) or F.ink,long and 12 or 15,"CENTER",long and 3 or 2)
@@ -220,8 +227,6 @@ local function card(ui,e,x,y,w,flag,hot,full)
    if row.margin then line(226,T("small.within",P.margin(row.margin),row.unit),F.dim,12) end
   end
  end
- hover(ui,e,x,y,w,TALL-34,live and function() Q.choose(e) end or nil)
- detail(ui,e,x+14,y+TALL-31,w-28,24)
 end
 -- A reward that comes in any case: is it better than the piece worn?
 local function alone(e,state)
@@ -308,7 +313,7 @@ local function quest(ui,entries)
    local sold,picked=state.sell==j and not Q.single,state.pick==j
    -- Once a reward is chosen, it alone stands in gold: the advice keeps its word.
    local hot=chosen==e or not chosen and (sold or picked and state.status~="later")
-   card(ui,e,x,OUT+TOP+line*(TALL+GAP),broad,sold and "quest.sale" or picked and flags[state.status] or nil,hot,full)
+   card(ui,e,x,OUT+TOP+line*(tall(n)+GAP),broad,tall(n),sold and "quest.sale" or picked and flags[state.status] or nil,hot,full)
   end
  end
  local y=h-OUT-41
