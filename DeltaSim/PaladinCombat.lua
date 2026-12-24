@@ -364,6 +364,7 @@ function D.fight(c,f,own,k)
   option(t,exorcismReady,exorcismCost)
   if useShock then option(t,shockReady,T.divineFavor and favor<=t and favorCost or shockCost) end
   local till=cut
+  if strikeReady>t then till=min(till,strikeReady-.4) end -- a look can queue it from then on
   if useShock then
    if T.divineFavor and favor>t and favor<till then till=favor end
    if sealUntil-10>t then till=min(till,sealUntil-10-1e-9) else mana=min(mana,primaryCost) end
@@ -385,8 +386,10 @@ function D.fight(c,f,own,k)
   end
   k.rest(mana,till,cut,"look")
  end
+ -- Judgement goes first, but not before a queued spell that leaves by itself at this instant: the mana may only have come since.
+ local function sentence(t) if t>=judgeReady and not (queued and t>=queuedAt and t>=gcd) then judgement(t) end end
  local function act(t)
-  if t>=judgeReady then judgement(t) end
+  sentence(t)
   if swift and swiftReady<=t and judgement(t,true) then swiftReady=t+swiftCD end
   local swingDue=k.due("main")
   local need=sealUntil<=swingDue
@@ -435,7 +438,9 @@ function D.fight(c,f,own,k)
   if t<gcd then
    wait=gcd-t
   elseif fires=="ground" and spend(groundCost) then ground(t)
-  elseif fires=="strike" and spend(strikeCost) then strike(t);wait=1.5
+  elseif fires=="strike" and spend(strikeCost) then
+   strike(t);wait=1.5
+   if t>=judgeReady then judgement(t) end -- the list is read again at once
   elseif judgeReady>t and judgeReady<=window and sealUntil>judgeReady and mana>=judgeCost then idle=true
   elseif useShock and not noGround and groundReady<=window and mana>=groundCost then
    if t>=groundReady then spend(groundCost);ground(t) else idle=true end
@@ -510,7 +515,7 @@ function D.fight(c,f,own,k)
    if seen<k.nextLook() then k.look(seen) end
   end
   own.look=function(t)
-   if t>=judgeReady then judgement(t) end
+   sentence(t)
    if t>=thrown and t>=gcd then
     -- The end of a global cooldown brings one more look, just before the hammer: a judgement about to come takes its place, and with a
     -- swing older than two tenths what the list finds, now or in four tenths, goes instead.
