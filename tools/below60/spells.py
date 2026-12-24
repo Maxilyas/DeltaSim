@@ -13,6 +13,9 @@ CRIT={'22888':10,'15366':5,'22820':3,'24932':3,'24907':3}
 SHOT=5019
 # Talents that make a critical strike surer on a frozen target: these characters do not count for the rate of these schools.
 FROZEN={'MAGE':('shatter','frost')}
+# A buff that turns a share of the Intellect into spell power, for each of its stacks, that the spell power of the log leaves out: the number
+# of the Arcane Charge there, and the spell that gives itself one more.
+CHARGE={'MAGE':(1337226,.12,4,'arcaneBlast')}
 LUA=r'''
 local M,E,D,C,db=DeltaSimProfiles,DeltaSimEngine,DeltaSimClasses.active.combat,DeltaSimCharacter,DeltaSimCatalog
 local spells=DeltaSimCasters.class.spells
@@ -100,6 +103,14 @@ def casts(p):return sorted((e for e in logs.events(p['code'],p['fights'],'Casts'
 def people(a):
     """Who was read already: a question about the fights asks the site for nothing (logs.py read does it)."""
     return [(n,p) for n,p in enumerate(logs.people(a.kind,a.since)) if n%a.parts==a.part and p['level']>=10 and logs.kept(p)]
+def charged(kind,p):
+    """How many stacks of that buff he wears at a time."""
+    who,_,most,_=CHARGE.get(kind,(0,0,0,''));at,count,n=[],[],0
+    for e in sorted((e for e in logs.events(p['code'],p['fights'],'Buffs',p['who']) if e.get('abilityGameID')==who),key=lambda e:e['timestamp']):
+        n=dict(applybuff=1,applybuffstack=min(most,e.get('stack',n+1)),removebuff=0,removebuffstack=e.get('stack',n-1)).get(e['type'],n);at.append(e['timestamp']);count.append(n)
+    def held(t):
+        k=bisect.bisect_right(at,t)-1;return count[k] if k>=0 else 0
+    return held
 def crits(e):return sum(CRIT.get(b,0) for b in (e.get('buffs') or '').split('.'))
 
 def rules(a):
@@ -113,7 +124,7 @@ def rules(a):
         count+=1
         rows,power,best,crit0,perInt,base,mult,hit,pierce,shot,speed,_=got
         rows={q[0]:[q[1]]+list(map(float,q[2:])) for q in (r.split(',') for r in rows.split())};power={k:float(v) for k,v in (q.split(':') for q in power.split())}
-        list_=logs.blows(p);foe=logs.foes(list_,armor);taken=K.talents(p);before=None
+        list_=logs.blows(p);foe=logs.foes(list_,armor);taken=K.talents(p);held=charged(a.kind,p);_,part,most,itself=CHARGE.get(a.kind,(0,0,0,''))
         for e in list_:
             i,kind=e['abilityGameID'],e.get('hitType')
             if i==SHOT:
@@ -124,15 +135,16 @@ def rules(a):
             if not row:continue
             of,points,share,times,extra,more,binary=row
             k=bisect.bisect_right(T,e['timestamp']+30)-1
-            if e['targetID'] in foe:
-                g=max(-4,min(4,foe[e['targetID']]-p['level']));q=gaps[g];q[0]+=1;q[1]+=kind==0;q[2]+=max(0,(17 if g>=3 else 4+g)-hit-more-(pierce/6 if binary else 0))
+            g=max(-8,min(4,foe[e['targetID']]-p['level'])) if e['targetID'] in foe else None
+            if g is not None:q=gaps[g];q[0]+=1;q[1]+=kind==0;q[2]+=max(0,(17 if g>=3 else 4+g)-hit-more-(pierce/6 if binary else 0))
             if not kind or k<0:continue
             now=L[k]['classResources'][0].get('max') or 0
-            if now and not(taken.get(talent) and of==school):
-                q=crit[p['level']//10*10];q[0]+=1;q[1]+=kind==2;q[2]+=crit0-1+((now/mult-base-20)/15+20)*perInt+extra+crits(e)
+            if now and g is not None and not(taken.get(talent) and of==school):
+                q=crit[g];q[0]+=1;q[1]+=kind==2;q[2]+=crit0-1+((now/mult-base-20)/15+20)*perInt+extra+crits(e)
             # The spell power of the cast that sent it, at most six seconds before: that of his best school, less what this one lacks.
-            sp=next((L[j].get('spellPower') for j in range(k,max(-1,k-8),-1) if e['timestamp']-T[j]<=6000 and K.strikes.get(L[j]['abilityGameID'],(0,))[0]==word),None)
-            if sp is None or not e.get('unmitigatedAmount'):continue
+            j=next((j for j in range(k,max(-1,k-8),-1) if e['timestamp']-T[j]<=6000 and K.strikes.get(L[j]['abilityGameID'],(0,))[0]==word),None)
+            if j is None or not e.get('unmitigatedAmount'):continue
+            sp=(L[j].get('spellPower') or 0)+part*min(most,held(T[j]-20)+(word==itself))*((now/mult-base-20)/15+20)
             if word=='arcaneWrath':sp+=.05*now # a share of all his mana
             by[word][n].append(e['unmitigatedAmount']/((points+share*(sp-best+power.get(of,0)))*times))
         line=[e['timestamp'] for e in C if e['abilityGameID']==SHOT and e['type']=='cast']
@@ -143,11 +155,10 @@ def rules(a):
         m=[st.median(l) for l in d.values() if len(l)>=6]
         if len(m)>=2:
             q=st.quantiles(m,n=4) if len(m)>3 else (min(m),0,max(m));print('%-14s %7d  %10d  %13.3f   %.3f to %.3f'%(word,sum(map(len,d.values())),len(m),st.median(m),q[0],q[2]))
-    print('\ncreature   spells   missed  computed')
+    print('\ncreature   spells   missed  computed      hits  critical  computed')
     for g,(n,m,w) in sorted(gaps.items()):
-        if n>=100:print('%+8d %8d  %6.1f %% %6.1f %%'%(g,n,100*m/n,w/n))
-    print('\nlevels     hits   critical  computed')
-    for level,(n,m,w) in sorted(crit.items()):print('%d-%d %9d  %6.1f %% %6.1f %%'%(level,level+9,n,100*m/n,w/n))
+        c=crit[g]
+        if n>=100 and c[0]:print('%+8d %8d  %6.1f %% %6.1f %%  %8d  %6.1f %% %6.1f %%'%(g,n,100*m/n,w/n,c[0],100*c[1]/c[0],c[2]/c[0]))
     if wand:print('\nThe wand: %d shots, %.3f of its damage, %.1f %% missed%s'%(shots[0],st.median(wand),100*shots[1]/shots[0],', a shot every %.2f of its speed'%st.median(pace) if pace else ''))
 
 def alone(list_,pause=5000):
