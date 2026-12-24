@@ -12,7 +12,9 @@ again). What this suite holds:
 2. The gap to WoWSims, character by character, level by level and technique by technique, and the same sheets.
 3. From level 1 to 59 no talents, no hands, no missing rank and no creature ever break a fight, a fight is the same twice, nothing is
    played that he has not learned, and each stream of luck is read by one place of the code.
-4. The spells: the last rank that a level learns, or the one before when the client does not know it, nothing when there is none."""
+4. The spells: the last rank that a level learns, or the one before when the client does not know it, nothing when there is none. A talent
+   teaches its own at any level: an account can hold five points in advance (Legacy).
+5. What real Shamans did since 5 December 2026: the mean hit of each rank, the attack power of what sits on their weapon."""
 import argparse,json,math,re,statistics as st,sys
 from pathlib import Path
 import modules
@@ -51,8 +53,9 @@ local function u() seed=seed*16807%2147483647;return seed/2147483647 end
 local function pick(t) return t[math.floor(u()*#t)+1] end
 local talents={}
 for _,tree in ipairs(DeltaSimData.talentTrees) do for _,q in ipairs(tree.talents) do talents[#talents+1]={q.key,q.max} end end
+-- One account in three has the first talent point up to five levels early.
 local function build(level)
- local t,left,tries={},math.max(0,level-9),0
+ local t,left,tries={},math.min(51,math.max(0,level-9)+math.max(0,math.floor(u()*15)-9)),0
  while left>0 and tries<3000 do
   tries=tries+1
   local q=pick(talents)
@@ -158,6 +161,32 @@ function low.spells(level,missing)
  table.sort(out);return table.concat(out," ")
 end
 function low.row(level,word) return D.known({level=level})[word] end
+-- What a spell of this level deals on the average before anything reduces it: its hit, then a tick of its burn. The attack power of what
+-- sits on the weapon, the fire of a swing of so many seconds.
+function low.hit(word,level,talents,sp,speed)
+ local b=low.sheet(level,"Tauren","",level)
+ b.gear[16]=854 -- Quarter Staff
+ local p=M.build(b,low.settings(20,5,level,500))
+ p.talents,p.sp={},sp
+ for k,v in pairs(talents) do p.talents[k]=v end
+ local S=E.Prepare(p).spells[word]
+ return S.id,S.ap or (word=="flametongue" and S.base*speed or S.base+S.gain)*S.mult+(S.coef or 0)*sp*S.mult,((S.tick or 0)+(S.burn or 0)*sp)*S.mult
+end
+-- The ranks of level 60 say what the engine had written before it knew the other levels.
+function low.top()
+ local out={}
+ for word,row in pairs(D.known({level=60})) do for k,v in pairs(D.spells[word]) do
+  if type(v)=="number" and k~="id" and math.abs((row[k] or 0)-v)>1e-6 and not (k=="gain" and math.abs((row.base or 0)+(row.gain or 0)-(D.spells[word].base or 0)-v)<1e-6) and not (k=="base" and D.spells[word].gain) then out[#out+1]=word.."."..k.." "..tostring(row[k]).." "..v end
+ end end
+ table.sort(out);return table.concat(out,", ")
+end
+-- A talent that teaches a technique, with the points of an account that has them early: how often he plays it.
+function low.taught(level,code,word)
+ local b=low.sheet(level,"Tauren",code,level)
+ for id in pairs(db.items) do if M.fits(db.items[id],16) and db.items[id].hand==4 and db.items[id].low and (DeltaSimLevels[id] or 60)<=level and (not b.gear[16] or id<b.gear[16]) then b.gear[16]=id end end
+ local p=M.build(b,low.settings(40,5,level,DeltaSimGrowth.creature(level)));assert(not p.error,p.error)
+ local a=E.Run(p,100,3).abilities[word];return a and a.casts or 0
+end
 '''
 def load(jit=False):
     if jit:
@@ -249,6 +278,50 @@ end''')
     assert count>30 and seen.count(2)>.8*count,seen # in front, almost every fight changes
     print('Level 60, %d characters: the same digits with b.at, b.lack and b.unlearned that say nothing'%count)
 
+def ranks(vm):
+    g=vm.globals();table={w:[tuple(q.values()) for q in v.values()] for w,v in g.DeltaSimStrikeRanks.items()}
+    for level in range(1,61):
+        want=' '.join(sorted('%s:%d'%(w,[q[0] for q in l if q[1]<=level][-1]) for w,l in table.items() if any(q[1]<=level for q in l)))
+        assert g.low.spells(level)==want,(level,g.low.spells(level),want)
+    # The last rank of each one is not learned: the one before. None is: nothing.
+    last={l[-1][0]:True for l in table.values()}
+    assert g.low.spells(60,vm.table_from(last))==' '.join(sorted('%s:%d'%(w,l[-2][0]) for w,l in table.items() if len(l)>1))
+    assert g.low.spells(60,vm.table_from({q[0]:True for l in table.values() for q in l}))==''
+    assert g.low.top()=='',g.low.top()
+    # Sixteen points at level 20, five of them early: Stormstrike strikes.
+    assert g.low.taught(20,'-055030110001','Stormstrike')>2,g.low.taught(20,'-055030110001','Stormstrike')
+    print('Ranks: the last one of each level, the one before when it is not learned, those of level 60 as before, Stormstrike as soon as his talent')
+
+# The mean hit of a rank in real fights, before anything reduces it: his level, the talents that count, his spell power with what Mental
+# Quickness makes of his Intellect (a log leaves it out), the mean, how many hits. The outfit with the most hits of each rank, one of 47.
+HITS=(('bolt',529,12,{},83,79.4,8),('bolt',548,15,{},100,124.8,5),('bolt',915,20,{},14,82.7,9),
+ ('earth',8044,12,{},5,41.1,38),('earth',8045,21,{},82,102.6,95),('earth',8046,32,{},110,181.0,76),('earth',10412,45,{'concussion':5},24,271.4,119),('earth',10413,53,{},202,471.7,125),
+ ('flame',8050,15,{},82,46.5,51),('flame',8052,21,{},0,53.6,40),('flame',8053,36,{},112,124.0,99),('flame',10447,52,{'callOfFlame':3},120,227.8,39),
+ ('burn',8050,14,{},80,15.1,69),('burn',8052,21,{},0,11.6,97),('burn',8053,36,{},112,34.9,211),('burn',10447,52,{'callOfFlame':3},120,62.7,147),
+ ('nova',408341,18,{},2,35.4,147),('nova',408342,36,{},112,73.4,191),('nova',408343,32,{},110,146.4,142),('nova',408344,52,{},146,212.0,183),('nova',408345,53,{},202,269.2,72),
+ ('magma',8190,32,{},132,23.7,828),('magma',10585,47,{},33,36.1,742),('magma',10586,52,{},146,57.2,722),
+ ('searing',3599,18,{},2,9.7,292),('searing',6363,21,{},82,15.8,245),('searing',6365,45,{},133,32.0,159),('searing',10437,51,{},117,41.2,88),
+ ('shield',324,15,{},82,34.9,19),('shield',325,19,{},84,45.9,38),('shield',905,36,{},32,48.7,24),('shield',945,32,{},132,99.7,62),('shield',8134,44,{},22,102.9,39),('shield',10431,52,{},146,179.1,57))
+# Flametongue Weapon: his level, the speed of his weapon, his spell power, the mean.
+FIRE=((14,3.5,80,22.1),(15,3.1,82,21.2),(17,3.3,80,22.4),(19,3.1,84,21.6))
+# The attack power of Windfury Weapon, without the talent, and that of each rank of Windfury Totem, from the damage of their strikes.
+GALE=((31,52),(32,61),(34,78),(36,89),(37,96),(38,104),(41,127),(44,169),(45,183),(47,210),(48,217),(51,262),(52,268),(53,271))
+GUST=((32,100),(42,176),(52,241))
+def measured(vm):
+    low=vm.globals().low;off=[]
+    for word,spell,level,talents,sp,mean,n in HITS:
+        # A rank that he did not cast at his level any more is asked at the last level where it was the best.
+        at=level
+        while at>1 and int(low.hit('flame' if word=='burn' else word,at,vm.table_from(talents),sp)[0])!=spell:at-=1
+        got=low.hit('flame' if word=='burn' else word,at,vm.table_from(talents),sp)[2 if word=='burn' else 1]
+        off.append(mean/got-1);assert abs(off[-1])<.045,(word,spell,level,'real',mean,'here',got)
+    for level,speed,sp,mean in FIRE:
+        at=min(level,17);got=low.hit('flametongue',at,vm.table_from({}),sp,speed)[1];off.append(mean/got-1);assert abs(off[-1])<.03,('Flametongue Weapon',level,mean,got)
+    for level,ap in GALE:
+        got=low.row(level,'windfury').ap;assert abs(ap-got)<max(9,.06*got),('Windfury Weapon',level,'real',ap,'here',got)
+    for level,ap in GUST:assert abs(low.row(level,'wind').gust-ap)<6,('Windfury Totem',level,ap)
+    print('Real hits: %d ranks of spells and what sits on a weapon, %.1f %% apart on average, %.1f %% at most'%(len(HITS)+len(FIRE)+len(GALE)+len(GUST),100*st.mean(map(abs,off)),100*max(map(abs,off))))
+
 def storm(vm,each=16):
     said,fought=set(),0
     for level in range(1,60):
@@ -267,5 +340,5 @@ if __name__=='__main__':
     a=ap.parse_args()
     if a.jit:gaps(load(True),a.jit,True);sys.exit()
     vm=load()
-    untouched(vm);storm(vm);gaps(vm,1200,a.detail)
+    ranks(vm);measured(vm);untouched(vm);storm(vm);gaps(vm,1200,a.detail)
     print('low_enhancement OK')

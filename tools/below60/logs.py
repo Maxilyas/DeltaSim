@@ -169,10 +169,12 @@ FIGHT='''
 S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
 S.beta.set(true)
 if imbue then S.sheet.options=S.sheet.options or {};S.sheet.options.imbue=imbue end
+-- Those who level keep to Claw, from behind as well.
+if clawed and behind then S.sheet.options=S.sheet.options or {};S.sheet.options.place="side" end
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
 local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind,block=1}})
 if p.error then return p.error end
-if power then p.ap=power end
+if power then p.ap=power-(clawed and 7*(p.mh.min+p.mh.max) or 0) end
 -- Whoever does not face the creature is in a group. What comes back in minutes is not played for each creature.
 if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
 -- The attack power of a log already holds the Warrior's shout.
@@ -234,10 +236,10 @@ def dps(a):
             role='arms' if points[0]>=points[1] else 'fury'
         vm=advice.session(a.kind,role,p['level'],'Alliance',worn,talents=code)
         low,high,speed,two,kind=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.speed or 2,i.hand==4,i.wt or "" end)()')
-        casts=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('resourceActor')==1]
-        # The attack power of a log is that of the sheet, and what the weapon in his right hand is worth.
-        more=int(14*(low+high)/2/(3.3 if two else 1.7 if kind=='Dagger' else 2.4))
-        g=vm.globals();hits_=collections.Counter(e['abilityGameID'] for q in runs for e in q)
+        casts=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('resourceActor')==1 and (a.role!='cat' or e['abilityGameID'] in CLAWS)]
+        # The attack power of a log is that of the sheet, and what the weapon in his right hand is worth: the paw of a cat.
+        more=0 if a.role=='cat' else int(14*(low+high)/2/(3.3 if two else 1.7 if kind=='Dagger' else 2.4))
+        g=vm.globals();g.clawed=a.role=='cat';hits_=collections.Counter(e['abilityGameID'] for q in runs for e in q)
         g.imbue=next((w for w,ids in IMBUES.items() if a.role=='enhancement' and sum(hits_[i] for i in ids)>5),None)
         landed=sum(e['hitType'] in(1,2,4,6) and not e.get('tick') for e in list_)
         venom=[e['abilityGameID'] for e in list_ if e['abilityGameID'] in(8680,8685,8689,11335,11336,11337)]

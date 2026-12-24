@@ -10,9 +10,11 @@ again). What this suite holds:
 1. Level 60 is untouched: a sheet that says b.at=60 gives the fights of one that says nothing, digit for digit. tests/engine.py keeps
    the prints of those.
 2. The gap to WoWSims, character by character, level by level and technique by technique, and the same sheets.
-3. From the level of his form to 59 no talents, no hands, no missing rank and no creature ever break a fight, a fight is the same twice, nothing is
-   played that he has not learned, and each stream of luck is read by one place of the code.
-4. The techniques: the last rank that a level learns, or the one before when the client does not know it, nothing when there is none."""
+3. From the level of his form to 59 no talents, no hands, no missing rank and no creature ever break a fight, a fight is the same twice,
+   nothing is played that he has not learned, and each stream of luck is read by one place of the code.
+4. The techniques: the last rank that a level learns, or the one before when the client does not know it, nothing when there is none. A
+   talent teaches its own at any level: an account can hold five points in advance (Legacy). No form, no fight.
+5. What real Cats did since 5 December 2026: the mean hit of each technique at each rank."""
 import argparse,json,math,re,statistics as st,sys
 from pathlib import Path
 import modules
@@ -51,8 +53,9 @@ local function u() seed=seed*16807%2147483647;return seed/2147483647 end
 local function pick(t) return t[math.floor(u()*#t)+1] end
 local talents={}
 for _,tree in ipairs(DeltaSimData.talentTrees) do for _,q in ipairs(tree.talents) do talents[#talents+1]={q.key,q.max} end end
+-- One account in three has the first talent point up to five levels early.
 local function build(level)
- local t,left,tries={},math.max(0,level-9),0
+ local t,left,tries={},math.min(51,math.max(0,level-9)+math.max(0,math.floor(u()*15)-9)),0
  while left>0 and tries<3000 do
   tries=tries+1
   local q=pick(talents)
@@ -152,6 +155,30 @@ function low.techniques(level,missing)
  for word,row in pairs(D.known({level=level,unlearned=missing})) do out[#out+1]=word..":"..row[1] end
  table.sort(out);return table.concat(out," ")
 end
+-- What a technique deals on the average before any armor, with this paw, this attack power, so many combo points and so much energy left
+-- (DruidCatCombat.lua). The second value is its rank.
+function low.hit(word,level,talents,paw,ap,points,energy)
+ local b=low.sheet(level,"Tauren","",level)
+ b.gear[16]=854 -- Quarter Staff
+ local p=M.build(b,low.settings(20,5,level,500))
+ p.talents={}
+ for k,v in pairs(talents) do p.talents[k]=v end
+ local c=E.Prepare(p)
+ local blow,burn=paw+ap/14,.065*ap
+ local rank=c.known[word=="rake tick" and "rake" or word]
+ return word=="white" and blow*c.might or word=="claw" and (blow+c.claw)*1.4*c.fury or word=="shred" and (blow+c.shred)*2*c.fury or word=="ravage" and (blow+c.ravage)*4.35*c.might
+  or word=="rake" and (c.rake+burn)*c.fury or word=="rake tick" and (c.scratch+burn)*c.rend*c.fury*c.genesis or word=="rip" and (c.rip+c.tear*points+.0114*math.min(points,4)*ap)*c.rend*c.might*c.genesis
+  or word=="bite" and (c.bite+c.biteEach*points+energy*c.biteBurn+.037*points*ap)*c.might,rank and rank[1] or 0
+end
+-- A talent that teaches a technique, with the points of an account that has them early: how often he plays it. Then the sentence of who has
+-- no form.
+function low.taught(level,code,word)
+ local b=low.sheet(level,"Tauren",code,level)
+ b.gear[16]=854
+ local p=M.build(b,low.settings(40,5,level,DeltaSimGrowth.creature(level)))
+ if p.error then return p.error end
+ local a=E.Run(p,100,3).abilities[word];return a and a.casts or 0
+end
 '''
 def load(jit=False):
     if jit:
@@ -237,6 +264,39 @@ end''')
     assert count>30 and seen.count(2)>.5*count,seen # in front, most fights change: the others say where he stands
     print('Level 60, %d characters: the same digits with b.at, b.lack and b.unlearned that say nothing'%count)
 
+def ranks(vm):
+    g=vm.globals();table={w:[tuple(q.values()) for q in v.values()] for w,v in g.DeltaSimStrikeRanks.items() if w not in('paws','weaker')}
+    assert set(table)=={'form','claw','shred','ravage','rake','rip','bite','faerie','innervate','omen','poised'}
+    for level in range(1,61):
+        want=' '.join(sorted('%s:%d'%(w,[q[0] for q in l if q[1]<=level][-1]) for w,l in table.items() if any(q[1]<=level for q in l)))
+        assert g.low.techniques(level)==want,(level,g.low.techniques(level),want)
+    # The last rank of each one is not learned: the one before. None is: nothing.
+    last={l[-1][0]:True for l in table.values()}
+    assert g.low.techniques(60,vm.table_from(last))==' '.join(sorted('%s:%d'%(w,l[-2][0]) for w,l in table.items() if len(l)>1))
+    assert g.low.techniques(60,vm.table_from({q[0]:True for l in table.values() for q in l}))==''
+    # Thirty-one points at level 36, four of them early: Shifting Power gives its energy. Under the level of his form he does not fight.
+    code='-50230002123112125001'
+    assert g.low.taught(36,code,'Shifting Power')>1,g.low.taught(36,code,'Shifting Power')
+    assert g.DeltaSimClasses.active.combat.first==20 and isinstance(g.low.taught(19,'','Claw'),str) and g.low.taught(20,'','Claw')>2
+    print('Ranks: the last one of each level, the one before when it is not learned, no fight before the form of level 20, Shifting Power as soon as his talent')
+
+# The mean hit of a rank in real fights, before armor: his level, his talents that count, his paw, his attack power without the paw that a
+# log counts in it, combo points, the energy left, the mean, how many hits. One outfit for each rank, of the 30 that struck as a cat.
+HITS=(('white',0,34,{},29.4,489,0,0,62.6,815),
+ ('claw',1082,21,{'savageFury':1},8.9,291,0,0,82.2,231),('claw',3029,30,{},22.9,360,0,0,117.6,300),('claw',5201,44,{'savageFury':2},31.4,587,0,0,200.3,46),
+ ('shred',5221,20,{},13.9,289,0,0,112.3,87),('shred',6800,30,{'savageFury':2},27.8,480,0,0,206.2,20),('ravage',6785,34,{'savageFury':2},29.4,491,0,0,460.6,21),
+ ('rake',1822,29,{},20.4,322,0,0,47.8,145),('rake',1823,34,{'savageFury':2},29.4,501,0,0,78.4,79),('rake',1824,44,{'savageFury':2},31.4,585,0,0,99.5,35),
+ ('rake tick',1822,29,{'genesis':5},20.4,322,0,0,44.9,256),('rake tick',1823,35,{'savageFury':2,'rendAndTear':1},24.3,463,0,0,62.6,165),('rake tick',1824,50,{'naturalist':5,'savageFury':2,'rendAndTear':5},40.4,835,0,0,119.8,138),
+ ('rip',1079,21,{},8.9,278,1,0,12.3,138),('rip',9492,29,{'genesis':5},20.4,326,1,0,19.3,164),('rip',9493,42,{'rendAndTear':5},40.4,517,5,0,98.9,16),('rip',9752,50,{'naturalist':5,'rendAndTear':5},40.4,848,2,0,76.9,67),
+ ('bite',1328618,30,{},22.9,365,4,25,199.4,16),('bite',22568,34,{},29.4,446,4,8,282.7,16))
+def measured(vm):
+    off=[]
+    for word,spell,level,talents,paw,ap,points,energy,mean,n in HITS:
+        got,rank=vm.globals().low.hit(word,level,vm.table_from(talents),paw,ap,points,energy)
+        assert not spell or rank==spell,(word,level,rank,spell)
+        off.append(mean/got-1);assert abs(off[-1])<.06,(word,spell,level,'real',mean,'here',got)
+    print('Real hits: %d of them, %.1f %% apart on average, %.1f %% at most'%(len(off),100*st.mean(map(abs,off)),100*max(map(abs,off))))
+
 def storm(vm,each=16):
     said,fought=set(),0
     for level in range(20,60):
@@ -255,5 +315,5 @@ if __name__=='__main__':
     a=ap.parse_args()
     if a.jit:gaps(load(True),a.jit,True);sys.exit()
     vm=load()
-    untouched(vm);storm(vm);gaps(vm,1200,a.detail)
+    ranks(vm);measured(vm);untouched(vm);storm(vm);gaps(vm,1200,a.detail)
     print('low_cat OK')

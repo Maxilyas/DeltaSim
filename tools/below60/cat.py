@@ -70,7 +70,7 @@ def fights():
             add('behind',level,13,'staff','shred',front=False);add('behind',level,14,way='shred',front=False,above=2,seconds=40);add('behind',level,15,front=False)
     for level in (30,45):add('three',level,16,count=3);add('three',level,17,way='shred',front=False,count=3)
     # Other habits: a target that bleeds, one that cannot, no Rip, no Rake, no Faerie Fire, beside the creature.
-    for level,options in ((26,dict(bleeding=True)),(36,dict(bloodless=True)),(47,dict(bloodless=True)),(33,dict(noRip=True)),(44,dict(noRake=True)),(23,dict(noFaerie=True)),(51,dict(noFaerie=True)),(42,dict(noShift=True)),(35,dict(place='side')),(57,dict(place='side'))):add('habits',level,18,options=options)
+    for level,options in ((26,dict(bleeding=True)),(36,dict(bloodless=True)),(47,dict(bloodless=True)),(33,dict(noRip=True)),(44,dict(noRake=True)),(22,dict(noFaerie=False)),(27,dict(noFaerie=False)),(51,dict(noFaerie=True)),(42,dict(noShift=True)),(35,dict(place='side')),(57,dict(place='side'))):add('habits',level,18,options=options)
     add('weaker',40,3,above=-3);add('weaker',24,4,above=-2,seconds=40)
     add('unlearned',34,2,unlearned=(1823,22568,3029,778));add('unlearned',55,3,unlearned=(9830,9904,9894,22828,9849,9907))
     return out
@@ -96,7 +96,7 @@ def asked(vm,r,n,seed,trace=()):
     if not p.talents.shiftingPower:ids['1322605']=1
     # A line that he leaves out goes, and nothing else: the others still ask how long his bleeds last.
     drop=[] if c.long else ['autocastOtherCooldowns','1259799']
-    drop+=[word for option,word in (('noRip','Ripdue'),('noRake','Rakedue'),('noShift','ShiftingPowerready'),('noFaerie','"castSpell":{"spellId":{"spellId":%d'%ids[str(LAST['faerie'])])) if o.get(option)]
+    drop+=[word for option,word in (('noRip','Ripdue'),('noRake','Rakedue'),('noShift','ShiftingPowerready'),('noFaerie','"castSpell":{"spellId":{"spellId":%d'%ids[str(LAST['faerie'])])) if (c.noFaerie if option=='noFaerie' else o.get(option))]
     return dict(Text=g.DeltaSim.exchange.fight(b,d),Ids=ids,Drop=drop,Front=p.options.place=='front',N=n,Seed=seed,Trace=list(trace))
 def world(vm,r):
     G=vm.globals().DeltaSimGrowth;t=G.bare('Human',r['level']);level=r['level']

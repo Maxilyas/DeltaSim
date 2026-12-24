@@ -22,6 +22,20 @@ function D.known(p)
  return out
 end
 
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Beta.lua). Who strikes with Shred has the back of
+-- the creature.
+function D.played(p,casts,fights)
+ local o=p.options
+ local function often(word)
+  local n=0
+  for _,rank in ipairs(ladders[word]) do n=n+(casts[rank[1]] or 0) end
+  return n>=.5*fights
+ end
+ o.noRip,o.noRake,o.noFaerie=not often"rip",not often"rake",not often"faerie"
+ o.noShift=(casts[1322605] or 0)<.5*fights
+ if often"shred" and not often"claw" then o.place=nil end
+end
+
 function E.Prepare(p)
  local T,O,tgt=p.talents or {},p.options or {},p.target or {}
  local function t(name) return T[name] or 0 end
@@ -122,6 +136,10 @@ function E.Prepare(p)
  -- played, as for the Rogue (Abilities.lua).
  c.long=O.cooldowns
  if c.long==nil then c.long=not (low and O.place=="front") end
+ -- Below level 30 one Cat in six gives the global cooldown to Faerie Fire, from there on more than half of them do (docs/AVANT-60.md).
+ -- An option that says yes or no comes first.
+ c.noFaerie=O.noFaerie
+ if c.noFaerie==nil then c.noFaerie=level<30 end
  E.resolveItems(p,c)
  if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
  -- Left out: what no form allows, and a trinket that his next critical strike ends, too little to count.
@@ -1152,7 +1170,7 @@ function E.NewFight(c)
  local enough=bf==0 and 75 or bf==1 and 85 or 65
  local known,glow=c.known,c.glowMana
  -- What he has not learned is not in his list.
- local useFaerie=c.minorArmor==0 and not O.noFaerie and known.faerie
+ local useFaerie=c.minorArmor==0 and not c.noFaerie and known.faerie
  local useRip,useRake,useBite,useClaw=not O.noRip and not bloodless and known.rip,not O.noRake and not bloodless and known.rake,known.bite,known.claw
  local useShift,useInnervate=sp and not O.noShift,not O.noInnervate and c.innervate
  behind=behind and known.shred and true

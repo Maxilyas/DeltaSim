@@ -33,11 +33,13 @@ local function combat() return InCombatLockdown() or UnitAffectingCombat("player
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
--- Can this class fight at the level of this character? Then: does his role?
+-- Can this class fight at the level of this character? Then: does his role? One of them can need more levels than the other: a cat has no
+-- form before level 20 (DruidCat.lua).
 local function reached()
  local level=S.live and S.live.level
  local first=S.class and from[S.class.key]
- return level~=nil and first~=nil and level>=first and level<60 and S.class.engine~=nil or false
+ local own=first and S.class.combat and S.class.combat.first or 0
+ return level~=nil and first~=nil and level>=first and level>=own and level<60 and S.class.engine~=nil or false
 end
 function B.possible() return reached() and (not S.roles.now or S.roles.fights()) or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
@@ -53,14 +55,15 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 local ladders={}
 local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or {}
 for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
-for word,rows in pairs(ranks) do
+-- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
+for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
  if type(rows)=="table" and rows[1] then
   -- Every Paladin is born with the first rank of this one, under another number.
   local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
   for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
   ladders[#ladders+1]=ladder
  end
-end
+end end
 local missing,seen
 local function unlearned()
  if missing and seen==S.version then return missing end
