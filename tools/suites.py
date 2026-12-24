@@ -37,9 +37,9 @@ ASIDE={
 # others. Only the proportions matter, to give each machine of the release its share. A suite without a number counts for 60.
 COST={'window':267,'social':97,'mage':90,'workshop':68,'engine --class WARRIOR':60,'display':51,'engine --class HUNTER':43,'engine --class MAGE':40,'engine --class WARLOCK':60,'warlock':60,
  'ui --audit':40,'low_rogue':30,'engine --class PALADIN':36,'engine --class PRIEST':30,'priest':60,'engine --class SHAMAN':38,'shaman':34,'engine --class SHAMAN.enhancement':40,'enhancement':105,'engine --class DRUID':34,'druid':25,'engine --class DRUID.cat':45,'cat':60,'dock':25,'essential':18,'publish':3,'docs':1,
- 'english':350,'search':240,'ideal':150,'forge':100,'classes':90,'engine --class ROGUE':60,'progression':60,'fight':50,'goals':45,'quests':40,'rolls':35,
+ 'english':550,'search':240,'ideal':150,'forge':100,'classes':90,'engine --class ROGUE':60,'progression':60,'fight':50,'goals':45,'quests':40,'rolls':35,
  'scenarios':25,'leveling':15,'combat_ui':12,'ready':10,'use_order':9,'hunter_pets':8,'ingame':8,'explain':6,'reminders':6,'logbook':6,'present':30,'stage':20,
- 'clicks':60,'bar':40,'beta':90,'biomes':5,'names':5,'combat_effects':5,'hunter_melee':5,'warrior':5,'rogue':5,'swings':8,'paladin_vindicte':4,'low_paladin':34,'low_warrior':35,'low_hunter':25,'low_mage':25,'low_casters --class WARLOCK':36,'low_casters --class PRIEST':16,'low_casters --class SHAMAN':16,'low_casters --class DRUID':16,'low_enhancement':27,'low_cat':22,'short':110,'api':4}
+ 'clicks':60,'bar':40,'beta':240,'biomes':5,'names':5,'combat_effects':5,'hunter_melee':5,'warrior':5,'rogue':5,'swings':8,'paladin_vindicte':4,'low_paladin':34,'low_warrior':35,'low_hunter':25,'low_mage':25,'low_casters --class WARLOCK':36,'low_casters --class PRIEST':16,'low_casters --class SHAMAN':16,'low_casters --class DRUID':16,'low_enhancement':27,'low_cat':22,'short':110,'api':4}
 def share(i,n):
     """The i-th of n parts of the list, as even as these numbers allow. Each suite is in one part, once."""
     load=[0]*n;mine=[]
