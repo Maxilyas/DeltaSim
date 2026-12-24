@@ -56,7 +56,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-DeltaSim compares the stats of both items. The Retribution Paladin and the Rogue can also read [a DPS at their own level](#a-dps-at-your-level-in-beta).
+DeltaSim compares the stats of both items. Five classes can also read [a DPS at their own level](#a-dps-at-your-level-in-beta).
 
 - **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. On its right stands the difference that weighs the most, never a DPS.
 
@@ -68,11 +68,11 @@ DeltaSim compares the stats of both items. The Retribution Paladin and the Rogue
 
 ### A DPS at your level, in beta
 
-The **Retribution Paladin** and the **Rogue** have a DPS from level 10 on. Click **My DPS (beta)** at the bottom of the Gear page. Every item then says how much DPS it adds or takes away, on the same bar, and your total stands at the bottom of the window.
+The Retribution **Paladin**, the **Rogue**, the Arms or Fury **Warrior**, the **Mage** and the **Hunter** have a DPS from level 10 on. Click **My DPS (beta)** at the bottom of the Gear page. Every item then says how much DPS it adds or takes away, on the same bar, and your total stands at the bottom of the window.
 
 ![Worse, better, uncertain, in DPS](media/en/beta-infobulles.png)
 
-- **The fight**: you, alone and face to face with a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned.
+- **The fight**: you, alone against a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned. In melee, it faces you.
 - **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
 - **It is an estimate.** In real fights, half of the Paladins do 0.8 to 1.1 times that number, half of the Rogues 0.7 to 0.9 times, and half of the Warriors 0.7 to 1 times ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French). Compare it with yours: Combat page, **My real fights**.
 - **To turn it off**: Settings, **My fight**.
