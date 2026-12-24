@@ -258,10 +258,16 @@ def screens(name,lang):
     def look(what):
         commands=display.checked_layout(vm,what);seen.append(what)
         if ui.FONTS:ui.draw(None,what,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry=True)
-    vm.execute('SlashCmdList.DELTASIM("");E=S.essential;function turn(page) E.navigate(page);S.Draw();pcall(mockDrain,20000) end')
+        return [c.text for c in commands if c.k=='label']
+    # The window as a player has it: open, with the search of the goals that starts by itself.
+    vm.execute('DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end;assert(S.frame:IsShown());E=S.essential;function turn(page) E.navigate(page);S.Draw();pcall(mockDrain,20000) end')
     for page in (1,3,4):vm.execute('turn(%d)'%page);look('off, page %d'%page)
     vm.execute('B.set(true);assert(B.on());settle()')
     for page in (1,3,4):vm.execute('turn(%d)'%page);look('on, page %d'%page)
+    # What to look for first, when the bags hold nothing: its DPS stands before its statistics, too close to call or not.
+    vm.execute('turn(1);for i=1,20 do if S.goals.ready then break end;pcall(mockDrain,20000) end;assert(S.goals.ready);S.Draw()')
+    advised=vm.execute('local a=S.essentialModel().advice;return a and a.verdict.view.cells[1].text')
+    assert advised is None or advised.startswith('≈') and advised in look('advice'),advised
     # One real fight, short then long: a minute of fights places him among the real players of his role, when they are enough.
     for seconds in (20,90):
         vm.execute("""

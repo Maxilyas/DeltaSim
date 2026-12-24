@@ -468,7 +468,16 @@ local function equipment(v)
   -- Below level 60: what it changes, in the words of the page of its slot.
   local value=weak.row.values[slot]
   if value and value.facts then
-   v.advice.verdict=V.of(weak.row.item,{facts={level=S.live.level,rows={value.facts}}}).rows[1]
+   local facts=value.facts
+   -- One piece, in the first page that he sees: its DPS comes from fights of its own, like those that he carries (Beta.lua).
+   if S.beta.on() then
+    local base=S.loot.baseline()
+    S.facts.near=key
+    local own=S.facts.row(base,S.facts.total(base),weak.row.item,slot,weak.mate)
+    S.facts.near=nil
+    if not own.error then facts=own end
+   end
+   v.advice.verdict=V.of(weak.row.item,{facts={level=S.live.level,rows={facts}}}).rows[1]
    present(v.advice.verdict,S.facts.required(weak.row.item))
   end
   E.paired(v.advice,weak.mate)

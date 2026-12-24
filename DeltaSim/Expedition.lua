@@ -523,7 +523,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if a.old.id then hover(ui,a.old,X+24,Y+150,WI-48,52,nil,M.slotNames[a.slot]).inventory=a.slot end
   icon(ui,a,X+28,Y+230,44)
   local lines={}
-  for _,cell in ipairs(a.verdict and a.verdict.view and a.verdict.view.cells or {}) do if cell.tone=="gain" or cell.tone=="loss" then lines[#lines+1]=cell end end
+  -- His DPS first, even too close to call, then what has a colour.
+  for _,cell in ipairs(a.verdict and a.verdict.view and a.verdict.view.cells or {}) do if cell.tone~="neutral" then lines[#lines+1]=cell end end
   local wide=WI-120-(a.amount and 74 or lines[1] and 126 or 0)
   F.text(ui,X+82,Y+230,wide,24,fit(name(a),14,wide),quality(ui,a),14)
   F.text(ui,X+82,Y+254,wide,34,F.lay(a.from,12,wide,2),dim,12,nil,2)
