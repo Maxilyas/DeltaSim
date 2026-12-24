@@ -44,8 +44,13 @@ CHANGES={**{k:v for k,v in reference.CHANGES.items() if k in('sim/core/constants
 		attackPower = gust
 	}
 ''')],
- # Nine strikes a minute: the count is that of the last rank, the only one that the reference puts on a weapon.
- 'sim/shaman/weapon_imbues.go':[('float64(frostbrandWeaponAttack.RPPM)','9')]}
+ # Nine strikes a minute: the count is that of the last rank, the only one that the reference puts on a weapon. A fire of the second rank of
+ # Flametongue Weapon deals two points less than its row says: real fights show it (ShamanStrikes.lua, LESS).
+ 'sim/shaman/weapon_imbues.go':[('float64(frostbrandWeaponAttack.RPPM)','9'),('SwingSpeed/100 + damage.Roll(sim)\n','''SwingSpeed/100 + damage.Roll(sim)
+		if flametongueWeaponAttack.ID == 29470 {
+			baseDamage -= 2
+		}
+''')]}
 def copy(folder):
     for name in ('go.mod','go.sum','sim','assets','ui/specs/shaman'):
         x=ref/name;(folder/name).parent.mkdir(parents=True,exist_ok=True)

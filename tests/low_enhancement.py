@@ -170,7 +170,7 @@ function low.hit(word,level,talents,sp,speed)
  p.talents,p.sp={},sp
  for k,v in pairs(talents) do p.talents[k]=v end
  local S=E.Prepare(p).spells[word]
- return S.id,S.ap or (word=="flametongue" and S.base*speed or S.base+S.gain)*S.mult+(S.coef or 0)*sp*S.mult,((S.tick or 0)+(S.burn or 0)*sp)*S.mult
+ return S.id,S.ap or (word=="flametongue" and S.base*speed-(S.less or 0) or S.base+S.gain)*S.mult+(S.coef or 0)*sp*S.mult,((S.tick or 0)+(S.burn or 0)*sp)*S.mult
 end
 -- The ranks of level 60 say what the engine had written before it knew the other levels.
 function low.top()
@@ -302,8 +302,10 @@ HITS=(('bolt',529,12,{},83,79.4,8),('bolt',548,15,{},100,124.8,5),('bolt',915,20
  ('magma',8190,32,{},132,23.7,828),('magma',10585,47,{},33,36.1,742),('magma',10586,52,{},146,57.2,722),
  ('searing',3599,18,{},2,9.7,292),('searing',6363,21,{},82,15.8,245),('searing',6365,45,{},133,32.0,159),('searing',10437,51,{},117,41.2,88),
  ('shield',324,15,{},82,34.9,19),('shield',325,19,{},84,45.9,38),('shield',905,36,{},32,48.7,24),('shield',945,32,{},132,99.7,62),('shield',8134,44,{},22,102.9,39),('shield',10431,52,{},146,179.1,57))
-# Flametongue Weapon: his level, the speed of his weapon, his spell power, the mean.
-FIRE=((14,3.5,80,22.1),(15,3.1,82,21.2),(17,3.3,80,22.4),(19,3.1,84,21.6))
+# Flametongue Weapon: the rank, his level, the speed of his weapon, his spell power, Elemental Weapons, the mean on the creatures that hold
+# nothing back. The second rank deals two points less than its row says.
+FIRE=((8024,14,3.5,80,0,22.2),(8024,15,3.1,82,0,21.25),(8024,17,3.3,80,0,22.7),(8024,19,3.1,84,0,22.06),
+ (8027,19,3.1,2,0,13.75),(8027,19,3.6,2,0,16.15),(8027,20,2.4,10,3,13.73),(8027,21,3.3,80,0,24.75),(8027,21,3.3,82,1,26.2),(8027,21,3.1,0,3,17.93),(8027,24,3.0,108,3,32.7))
 # The attack power of Windfury Weapon, without the talent, and that of each rank of Windfury Totem, from the damage of their strikes.
 GALE=((31,52),(32,61),(34,78),(36,89),(37,96),(38,104),(41,127),(44,169),(45,183),(47,210),(48,217),(51,262),(52,268),(53,271))
 GUST=((32,100),(42,176),(52,241))
@@ -315,8 +317,9 @@ def measured(vm):
         while at>1 and int(low.hit('flame' if word=='burn' else word,at,vm.table_from(talents),sp)[0])!=spell:at-=1
         got=low.hit('flame' if word=='burn' else word,at,vm.table_from(talents),sp)[2 if word=='burn' else 1]
         off.append(mean/got-1);assert abs(off[-1])<.045,(word,spell,level,'real',mean,'here',got)
-    for level,speed,sp,mean in FIRE:
-        at=min(level,17);got=low.hit('flametongue',at,vm.table_from({}),sp,speed)[1];off.append(mean/got-1);assert abs(off[-1])<.03,('Flametongue Weapon',level,mean,got)
+    for spell,level,speed,sp,more,mean in FIRE:
+        rank,got,_=low.hit('flametongue',min(level,17) if spell==8024 else level,vm.table_from({'elementalWeapons':more}),sp,speed);off.append(mean/got-1)
+        assert rank==spell and abs(off[-1])<.025,('Flametongue Weapon',spell,level,'real',mean,'here',got)
     for level,ap in GALE:
         got=low.row(level,'windfury').ap;assert abs(ap-got)<max(9,.06*got),('Windfury Weapon',level,'real',ap,'here',got)
     for level,ap in GUST:assert abs(low.row(level,'wind').gust-ap)<6,('Windfury Totem',level,ap)

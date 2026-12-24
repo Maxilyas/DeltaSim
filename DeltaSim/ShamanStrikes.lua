@@ -55,6 +55,10 @@ local BLOW,POWER={"base","gain","spread","coef"},{"ap","gain"}
 local NUMBERS={bolt=BLOW,echo=BLOW,chain=BLOW,fork=BLOW,earth=BLOW,frost=BLOW,flame={"base","gain","coef","tick","burn"},nova={"base","gain","spread","coef","hit"},magma={"base","coef","hit"},
  searing={"base","spread","coef","dur","hit"},wind={"gust"},strength={"str"},grace={"agi"},spring={"drops"},tide={"drops"},shield={"base","hit"},windfury=POWER,rockbiter=POWER,flametongue={"base","gain"},frostbrand={"base","gain","hit"}}
 local BOOKS={flameBook=true,strengthBook=true,graceBook=true}
+-- What real fights take away from the row of a rank. Each fire of the second rank of Flametongue Weapon deals two points less, before the
+-- talent: 1,100 hits of seven Shamans, levels 19 to 24, weapons of 2.2 to 3.6 seconds, 0 to 108 spell power (tests/low_enhancement.py). The
+-- first rank has none of it; nobody has fought with the third one yet.
+local LESS={[8027]=2}
 local ladders=DeltaSimStrikeRanks
 function D.known(p)
  local level,missing,out=p.level or 60,p.unlearned or {},{}
@@ -68,7 +72,7 @@ function D.known(p)
    if S.gain then S.gain=S.gain*(min(level,rank[4])-rank[2]) end
    -- What sits on a weapon is told in whole points: its attack power, its fire for each second of the weapon (effect.go, AverageAt).
    if S.ap then S.ap,S.gain=floor(S.ap+S.gain+1e-6),nil
-   elseif key=="flametongue" then S.base,S.gain=floor(S.base+S.gain+1e-6)/100,0 end
+   elseif key=="flametongue" then S.base,S.gain,S.less=floor(S.base+S.gain+1e-6)/100,0,LESS[rank[1]] end
   elseif list or BOOKS[key] then S.none=true end
   out[key]=S
  end
@@ -691,7 +695,7 @@ function E.NewFight(c)
   local lick=(ways.imbue=="flametongue" or ways.imbue=="frostbrand") and named(spells[ways.imbue])
   local chance=1
   if lick then
-   if lick.ppm then chance=lick.ppm*speed/60 else lick.base=lick.base*speed end
+   if lick.ppm then chance=lick.ppm*speed/60 else lick.base=lick.base*speed-(lick.less or 0) end
   end
   local r=c.chili and record("Dragonbreath Chili")
   local function breath(u)
