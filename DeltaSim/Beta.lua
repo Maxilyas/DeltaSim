@@ -10,7 +10,7 @@ local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
 -- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10}
+local from={PALADIN=10,ROGUE=10,WARRIOR=10}
 B.from=from
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5
@@ -43,7 +43,7 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
 -- technique: a client that answers no to everything says nothing.
 local ladders={}
-local ranks=DeltaSimPaladinRanks or DeltaSimCasterRanks or {}
+local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or {}
 for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
 for word,rows in pairs(ranks) do
  if type(rows)=="table" and rows[1] then
@@ -86,22 +86,27 @@ local function lacking(b)
 end
 -- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
 function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned,b.role=nil,nil,nil end end
+-- The creature in front of him. It strikes back, and the logs of real fights say that a blow it blocks loses one point: the reference
+-- gives its raid bosses a shield (docs/AVANT-60.md).
+local function creature(level) return {level=level,armor=G.creature(level),front=true,strikes=true,block=1} end
 local fight={}
 function B.settings()
  local level=S.live.level
- if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target={level=level,armor=G.creature(level),front=true}} end
+ if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target=creature(level)} end
  fight.rates=DeltaSimDB.rates
  return fight
 end
 -- What few players do in front of one creature, read in the real fights of thirty-one Paladins from level 13 to level 55
 -- (docs/AVANT-60.md): the Judgement of the Crusader first, three per cent more in twenty seconds, and a Consecration, a tenth of the
--- damage for a quarter of the mana. Each one with the spells that show it.
-local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"}})[S.class and S.class.key] or {}
+-- damage for a quarter of the mana. Each one with the spells that show it. usual: one that most have, Rend for a Warrior in Battle
+-- Stance. Only a fight of his own can say that he goes without.
+local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"},WARRIOR={noRend="rend"}})[S.class and S.class.key] or {}
+local usual={noRend=true}
 -- In a fight of his own he does what he did there: casts, by spell, in so many fights (Review.lua).
 function B.played(p,casts,fights)
  for key,word in pairs(habits) do
   local n=0
-  for _,row in ipairs(DeltaSimPaladinRanks[word]) do n=n+(casts and casts[row[1]] or 0) end
+  for _,row in ipairs(ranks[word]) do n=n+(casts and casts[row[1]] or 0) end
   p.options[key]=n<.5*(fights or 1)
  end
  -- What only his class can read in them: how long the wand of a Mage was in his hand (MageCombat.lua).
@@ -117,7 +122,7 @@ function M.build(b,settings)
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
  b.lack,b.unlearned,b.role=lacking(b),unlearned(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
- for key in pairs(habits) do if p.options and p.options[key]==nil then p.options[key]=true end end
+ for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
  return p
 end
 -- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
@@ -132,7 +137,7 @@ function B.foe()
  local level=ask(UnitExists,"target") and not ask(UnitIsPlayer,"target") and ask(UnitCanAttack,"player","target")~=false and ask(UnitLevel,"target") or nil
  local met=type(level)=="number" and level>0
  level=met and math.min(63,level) or own
- return {level=level,armor=G.creature(level),front=true},met
+ return creature(level),met
 end
 -- The same words as for a fight of level 60 (Modes.lua).
 function B.context()

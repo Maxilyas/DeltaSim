@@ -74,6 +74,7 @@ function E.NewFight(c)
  local above=D.above(p)
  local resisted=above==3 and 17 or 4+above -- the points of misses before any hit
  local wall=8*p.level+19 -- what piercing is weighed against, 499 at level 60 (core/spell_resistances.go)
+ local wants=-99 -- the hit that his spells still lack before any buff, the one that lacks the most
  local crowd=enc.count and enc.count>=2 and min(8,floor(enc.count)) or 1
  local crowdFrom,crowdTo=enc.addStart or 0,enc.addEnd or huge
  local pauseAt=enc.pauseAt or huge
@@ -292,6 +293,7 @@ function E.NewFight(c)
   S.r=record(S.name)
   S.main={hit=S.name,roll=S.name.." damage"}
   S.adds={hit=S.name.." adds",roll=S.name.." adds damage"}
+  if S.harmful then wants=max(wants,resisted-p.spellHit-S.hitStatic) end
   return S
  end
  -- A partial resistance is worth its mean: the share that piercing takes back.
@@ -846,6 +848,8 @@ function E.NewFight(c)
    local st={}
    for word,v in pairs(a.stats) do st[word]=v*times end
    local one={stats=st,dur=a.dur}
+   -- What only gives hit stays aside while no spell can miss, as against a creature of his level: another one of its family goes instead.
+   if next(st)=="sh" and next(st,"sh")==nil then m.fits=function() return wants>hit end end
    if a.spell==1318944 then one.start=function() marked=st.sc end;one.fade=function() marked=0 end end
    if a.spent then
     local before=own.crit

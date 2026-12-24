@@ -8,10 +8,11 @@ sys.path.insert(0,str(root/'tools'))
 import advice
 
 WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933"}
-ROLE={'PALADIN':'retribution','ROGUE':None}
+ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury'}
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
- 'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'}}
+ 'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'},
+ 'WARRIOR':{20:'30320201',30:'-050530055',40:'-050530055102100031'}}
 LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
 function lines(id,shift)
@@ -41,7 +42,7 @@ def session(token,level,beta=True,worn=None):
 
 def switch():
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
-    for token,level in (('PALADIN',38),('ROGUE',30)):
+    for token,level in (('PALADIN',38),('ROGUE',30),('WARRIOR',30)):
         vm=session(token,level,False)
         print(vm.execute('''
 assert(B.possible() and not B.on() and S.worth()==nil and S.sheet.at==nil)
@@ -65,7 +66,7 @@ def honest(token,level):
     vm=session(token,level)
     print(vm.execute('''
 local base=L.baseline()
-local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front,tostring(ref.error))
+local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front and ref.target.strikes and ref.target.block==1,tostring(ref.error))
 local list=pieces(26,11)
 -- Asked once from far, then as the piece that the player looks at.
 for near=1,2 do
@@ -175,7 +176,7 @@ return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
 
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
-    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760)):
+    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564)):
         vm=session(token,level)
         print(vm.execute("""
 local rank,older=%d,%d
@@ -197,7 +198,7 @@ def real():
     print(vm.execute('''
 UnitExists=function() return true end;UnitIsPlayer=function() return false end;UnitCanAttack=function() return true end
 UnitLevel=function(who) return who=="target" and 40 or 38 end
-local foe,met=B.foe();assert(met and foe.level==40 and foe.armor==DeltaSimGrowth.creature(40) and foe.front)
+local foe,met=B.foe();assert(met and foe.level==40 and foe.armor==DeltaSimGrowth.creature(40) and foe.front and foe.strikes and foe.block==1)
 local b=L.baseline();b.name,b.warnings=nil,nil
 S.state.reviews={{at=1,dps=100,total=1800,duration=18,label="Ogre",casts={},swings={},spells={[0]=1800},source="1/18/1800",snapshot={sheet=b,target=foe}}}
 S.review.choose(1);S.review.compare();settle();pcall(mockDrain,60000)
@@ -212,4 +213,4 @@ PARTS=("switch","honest","bar","sixty","roles","learned","real")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE") for l in (20,40)] if name=="honest" else [()])])
+    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE","WARRIOR") for l in (20,40)] if name=="honest" else [()])])

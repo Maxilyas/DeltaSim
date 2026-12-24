@@ -224,6 +224,14 @@ function D.fight(c,f,own,k)
   at("main",t+w.speed/swingRate,swing)
   k.wake() -- the seal to keep up and the Echoes depend on the swing
  end
+ -- The creature in front of him strikes back every two seconds: a blow that he parries brings his next swing sooner.
+ local parries=p.target.strikes and DeltaSimGrowth.parry(p,(p.target.level or 63)-p.level) or 0
+ local function struckBack(t)
+  at("foe",t+2,struckBack)
+  if roll("foe hit")>=parries then return end
+  local when=k.due("main")
+  if when and when<huge and when>t then k.move("main",t+DeltaSimGrowth.sooner(when-t,w.speed/swingRate));k.wake() end
+ end
 
  ------------------------------------------------------------------------------
  -- Abilities
@@ -535,7 +543,7 @@ function D.fight(c,f,own,k)
  local function opening(t)
   if not useShock then judgement(t) elseif spend(groundCost) then ground(t) end
  end
- return function()
+ local function begin()
   f.sp=f.sp+p.holy
   late=f.duration*.80
   seal,sealUntil,debuffUntil,groundUntil=nil,0,40,0
@@ -573,4 +581,6 @@ function D.fight(c,f,own,k)
   end
   at("main",arrival,swing);k.look(look)
  end
+ if parries==0 then return begin end
+ return function() begin();at("foe",roll("foe start")*2,struckBack) end
 end

@@ -14,12 +14,13 @@ Depuis la 0.32, le **Paladin Vindicte** et le **Voleur** ont un DPS à leur nive
 
 ## Le combat joué
 
-Seul et de face contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle pare, elle porte l’armure de son niveau. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Ni amélioration de groupe, ni consommable.
+Seul et de face contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau, elle pare, elle bloque, et elle frappe toutes les deux secondes : un coup que le joueur pare fait partir le sien plus tôt. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Ni amélioration de groupe, ni consommable.
 
 | Classe | Ce qu’il joue | Ce qu’il laisse de côté |
 | --- | --- | --- |
 | Paladin | Sceau et Jugement d’autorité (de piété avant le niveau 20), Frappe sacrée, Marteau de courroux | Le Jugement du Croisé en ouverture, et la Consécration sur un seul ennemi |
-| Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, et ce qui revient en deux minutes ou plus |
+| Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, Riposte, et ce qui revient en deux minutes ou plus |
+| Guerrier | Charge, Frappe héroïque, Pourfendre, Fulgurance, Exécution et sa technique de talent. Fureur passe en posture berserker au niveau 36 et lance Sanguinaire avant Tourbillon | Fracasser armure, Coup de tonnerre, Ivresse de la victoire, Rage berserker, et ce qui revient en deux minutes ou plus |
 
 Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
 
@@ -37,10 +38,11 @@ Une copie de WoWSims accepte un autre niveau (`tools/below60/reference.py` et `p
 | --- | ---: | ---: | ---: | ---: |
 | Paladin | 138 | 10 à 58 | 0,08 % | 0,32 % |
 | Voleur | 112 | 1 à 59 | 0,09 % | 0,40 % |
+| Guerrier | 134 | 10 à 58 | 0,12 % | 0,66 % |
 
-Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py` et `python tests/low_rogue.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
+Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py` et `low_warrior.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
 
-**Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 6 % de son DPS, 7 à 8 % contre une créature de deux niveaux de plus. Un Voleur y perd Attaque sournoise et Embuscade.
+**Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 4 % de son DPS, un Voleur Attaque sournoise et Embuscade, un Guerrier d’Armes 2 à 3 % avant le niveau 58. Un Guerrier Fureur y gagne 5 % à partir du niveau 40 : les coups reçus déclenchent Enrager.
 
 ### Contre de vrais combats
 
@@ -66,10 +68,10 @@ Le 23 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcra
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin | 55 | 1,09 fois l’estimation | de 0,93 à 1,17 |
+| Paladin, depuis le 5 décembre | 81 | 0,99 fois l’estimation | de 0,83 à 1,10 |
 | Voleur, depuis le 5 décembre | 39 | 0,85 fois | de 0,77 à 0,88 |
 
-- **Un Paladin fait un peu mieux que l’estimation** : en donjon les combats s’enchaînent, et Vengeance est déjà là quand le suivant commence.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,00, 0,98, 0,97, 0,99 et 1,10 fois, par tranche de dix.
 - **Un Voleur fait un peu moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 

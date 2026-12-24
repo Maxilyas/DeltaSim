@@ -765,7 +765,7 @@ function E.NewFight(c)
  local function source(wait,room,play,family,shared)
   sources[#sources+1]={ready=0,wait=wait,room=room,play=play,family=family,shared=shared}
   if thirst then return end
-  starters[#starters+1]={"potion",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
+  starters[#starters+1]={"sources",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
   thirst=function()
    drinkAt=huge
    for i=1,#sources do
@@ -1047,7 +1047,9 @@ function E.NewFight(c)
    if tick>credited then credit(tick) end
    t=when
    local stopped=pausing and t>=pauseAt and t<pauseEnd
-   if i==0 then
+   -- What he would choose at the last instant waits a nanosecond for its cooldown (core/spell_queueing.go), out of the fight.
+   if i==0 and when>=f.duration then lookAt=huge
+   elseif i==0 then
     lookAt=huge
     -- First of the list, unless a spell chosen before the end of the global cooldown goes off without another look.
     if thirst and drinkAt<=when and not stopped and not (own.first and own.first(when)) then thirst() end
