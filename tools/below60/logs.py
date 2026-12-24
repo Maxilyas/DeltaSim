@@ -130,13 +130,20 @@ def held(e):
     """What armor/(armor+k) needs for k to take away what this white blow lost, in levels: 400+85*level."""
     if e['abilityGameID']!=1 or e.get('hitType')!=1 or not e.get('armor') or not e.get('mitigated') or e.get('unmitigatedAmount',0)<60 or e.get('overkill') or e.get('absorbed') or e.get('blocked'):return
     m=1-e['amount']/e['unmitigatedAmount'];return (e['armor']*(1/m-1)-400)/85 if .02<m<.9 else None
+def level(p):
+    """One player in three holds up to five talent points more than his level gives, and his talents then say a level that he does not have.
+    What armor takes away from his white blows tells it, once there are enough of them, and none of these players casts a rank above it."""
+    marks=[v for v in map(held,blows(p)) if v is not None]
+    own=int(st.median(marks)+.1) if len(marks)>=25 else p['level']
+    return own if own<p['level']-1 else p['level']
 def rules(a):
     armor={v:i+1 for i,v in enumerate(creatures())};table=collections.defaultdict(collections.Counter)
     print('level     blows   armor says')
     for p in people(a.kind,a.since):
+        if a.kept and not kept(p):continue
         list_=blows(p);marks=[(n,held(e)) for n,e in enumerate(list_)];marks=[m for m in marks if m[1] is not None]
         if len(marks)<40:continue
-        own=st.median(v for _,v in marks);print('%5d %9d %9.1f%s'%(p['level'],len(marks),own,'' if abs(own-p['level'])<2.5 else '   (a talent or a debuff goes through it)'))
+        p=dict(p,level=level(p));own=st.median(v for _,v in marks);print('%5d %9d %9.1f%s'%(p['level'],len(marks),own,'' if abs(own-p['level'])<2.5 else '   (a talent or a debuff goes through it)'))
         if not -.7<own-p['level']<2.6:continue
         foe=foes(list_,armor);at=[n for n,_ in marks]
         for n,e in enumerate(list_):
@@ -191,7 +198,7 @@ def dps(a):
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
-        list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];runs=alone(list_)
+        p=dict(p,level=level(p));list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];runs=alone(list_)
         # The first blow opens the stretch: half a pause between two blows stands on each side.
         total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
         if total<60:continue
