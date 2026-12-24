@@ -95,6 +95,7 @@ function low.any(level,k)
  if hands>.97 then b.gear[16],b.gear[17]=nil,nil end
  for _,o in ipairs({"rend","overpower","hamstring","dance","cooldowns"}) do if u()<.2 then b.options[o]=u()<.5 end end
  if u()<.1 then b.options.recklessness=true end
+ if u()<.1 then b.options.noRend=true end
  if u()<.1 then b.options.sunder=pick({"keep","none"}) end
  if u()<.1 then b.options.shoutRank7,b.options.heroicRank9=true,true end
  if u()<.1 then b.buffs.battleShout=true end
@@ -117,6 +118,7 @@ function low.storm(level,k)
  local known,c=D.known(p),E.Prepare(p)
  assert(c.heroic==(known.heroic and known.heroic[3] or 0) and c.shout<=115,"a rank of level 60 at level "..level)
  for name,a in pairs(r.abilities) do assert(a.casts==0 or not WORDS[name] or known[WORDS[name]],name.." is not learned at level "..level) end
+ assert(not b.options.noRend or not r.abilities.Rend or r.abilities.Rend.casts==0,"Rend is a habit that he does not have")
  return r.dps
 end
 -- Where each stream of luck is read (tests/engine.py, streams).

@@ -166,7 +166,7 @@ function E.Prepare(p)
  local habits={sunder=O.sunder~="none",sunderKeep=O.sunder=="keep"}
  for k,v in pairs(D.usual) do habits[k]=v;if O[k]~=nil then habits[k]=O[k] end end
  -- Whirlwind holds Fury in Berserker Stance, from the level that teaches it on.
- if low then habits.zerk,habits.recklessness=style~="arms" and ranks.berserker~=nil and ranks.whirlwind~=nil,false end
+ if low then habits.zerk,habits.recklessness,habits.rend=style~="arms" and ranks.berserker~=nil and ranks.whirlwind~=nil,false,habits.rend and not O.noRend end
  c.habits=habits
  -- The two ranks that a book teaches are for level 60.
  c.shout=not low and O.shoutRank7 and 139 or ranks.shout and floor(rank"shout"+rank("shout",4)*(min(level,rank("shout",5))-rank("shout",2))+1e-6) or 0
