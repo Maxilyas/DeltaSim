@@ -484,7 +484,7 @@ local T={
  ["miss.now"]="Techniques ratées %s : %s %% au lieu de %s %%",["miss.none"]="Plus aucune technique ratée %s",["miss.lost"]="Techniques de nouveau ratées %s : %s %%",
  ["fact.title"]="Écarts de statistiques",
  ["context.beta"]="À ton niveau",["tip.in.beta"]="à ton niveau",["dock.worthBeta"]="Ton DPS estimé par DeltaSim, seul contre une créature de ton niveau. Bêta : selon ta façon de jouer, tu feras un peu plus ou un peu moins.",
- ["beta.note"]="Bêta. Tu es seul, de face, contre une créature immobile de ton niveau.",["beta.noteCast"]="Bêta. Tu es seul contre une créature immobile de ton niveau, dont les coups ne retardent pas tes sorts.",["beta.notePet"]="Bêta. Tu es seul contre une créature immobile de ton niveau, que ton familier retient.",
+ ["beta.note"]="Bêta. Tu es seul, de face, contre une créature immobile de ton niveau.",["beta.noteCast"]="Bêta. Tu es seul contre une créature immobile de ton niveau. Aucun coup ne retarde tes sorts, et tes pauses pour boire ne comptent pas.",["beta.notePet"]="Bêta. Tu es seul contre une créature immobile de ton niveau, que ton familier retient.",
  
  ["beta.try"]="Mon DPS (bêta)",["beta.tryTip"]="Ton DPS estimé à ton niveau, et ce que chaque pièce y change.\nPour revenir aux statistiques seules : Réglages, « Mon combat ».",
  ["beta.offer"]="Je compare tes statistiques. Pour ta classe, une bêta estime aussi ton DPS à ton niveau. Ton vrai DPS se lit dans « Mes vrais combats ».",
