@@ -8,6 +8,8 @@ local S,T=DeltaSim,DeltaSim.text
 local D=class.combat
 local floor,max,min=math.floor,math.max,math.min
 D.key="DRUID.cat"
+D.levels=true -- his fights know every level from his form on (DruidCatCombat.lua)
+for id,paw in pairs(DeltaSimStrikeRanks.paws) do class.paws[id]=class.paws[id] or paw end
 for id,steps in pairs(class.sets) do db.sets[id]=steps end
 -- The Feralheart is the Wildheart again, one piece sooner (items_sets.go, wildheartEnergize).
 I.sets[1667]={name="Feralheart Raiment",bonuses={[4]=I.sets[185].bonuses[5]}}
@@ -108,15 +110,20 @@ end
 -- ---- his numbers, once the pieces, the buffs and the food are added up (ManaProfiles.lua).
 -- Strength, Agility, Stamina, Intelligence and Spirit beside a Human's (base_stats_auto_gen.go).
 local races={NightElf={-3,5,-1,0,0},Tauren={5,-5,2,-5,2},HighOrderSkyborne={-3,4,-1,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
+-- Below level 60 the bare character is the one of Growth.lua, which already has what his people adds.
+local function bare(p) return p.level<60 and DeltaSimGrowth.bare(p.race,p.level) or nil end
 -- What the pieces give before any multiplier, with the points of his race. The fight rounds a bonus with them.
 function D.raw(p)
- local r,t=races[p.race] or races.Tauren,p.stats
+ local r,t,low=races[p.race] or races.Tauren,p.stats,bare(p)
+ if low then return {str=low.str+(t.str or 0),agi=low.agi+(t.agi or 0),int=low.int+(t.int or 0)} end
  return {str=65+r[1]+(t.str or 0),agi=60+r[2]+(t.agi or 0),int=100+r[4]+(t.int or 0)}
 end
--- What his form adds: Heart of the Wild to his Strength, attack power and critical strikes (forms.go, talents_restoration.go).
+-- What his form adds: Heart of the Wild to his Strength, attack power and critical strikes (forms.go, talents_restoration.go). Two
+-- points of attack power for each level, half a point more for each rank of Predatory Strikes.
 function D.shape(p)
  local has,t=p.talents,p.stats
- return 1+.02*(has.heartOfTheWild or 0),120+30*(has.predatoryStrikes or 0)+(t.feral or 0),3*(has.sharpenedClaws or 0)
+ local level=p.level or 60
+ return 1+.02*(has.heartOfTheWild or 0),2*level+.5*level*(has.predatoryStrikes or 0)+(t.feral or 0),3*(has.sharpenedClaws or 0)
 end
 -- What several buffs give alike, and the strongest alone counts: his own aura is one of them.
 local crits={"leaderOfThePack","moonkinAura","campChair"}
@@ -128,16 +135,20 @@ function D.sheet(p,b)
  local wild,power,claws=D.shape(p)
  local function rank(name) return has[name] or 0 end
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
- local r=races[p.race] or races.Tauren
+ -- Before level 20 he has no form of a cat: nothing here says what he does there.
+ local G,low=p.level<60 and DeltaSimGrowth,bare(p)
+ if G and not D.known(p).form then p.error=T("error.level") end
+ local r=low and {0,0,0,0,0} or races[p.race] or races.Tauren
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
  -- One floor at the end: the multipliers of a statistic act on what is not rounded yet.
  local function whole(v,more) return floor(v*mult*(more or 1)+1e-8) end
- p.strength,p.agility,p.stamina=whole(raw.str,wild),whole(raw.agi),whole(70+r[3]+(t.sta or 0))
+ p.strength,p.agility,p.stamina=whole(raw.str,wild),whole(raw.agi),whole((low and low.sta or 70)+r[3]+(t.sta or 0))
  p.intellect=whole(raw.int,wild)
- p.spirit=whole(110+r[5]+(t.spi or 0),(1+.05*rank"livingSpirit")*(b.gear[18]==249396 and 1.05 or 1))
- p.maxHealth=(1483+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
- p.mana=1244+20+(p.intellect-20)*15+(t.mana or 0)
+ p.spirit=whole((low and low.spi or 110)+r[5]+(t.spi or 0),(1+.05*rank"livingSpirit")*(b.gear[18]==249396 and 1.05 or 1))
+ p.maxHealth=((low and low.hp or 1483)+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
+ p.baseMana=low and low.mana or 1244 -- what the level gives alone: his form costs a share of it
+ p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
  p.mp5=t.mp5 or 0
  -- Attack power: twice his Strength, and in his form his Agility and what the form adds (forms.go, spell 3025).
  local ap=t.ap or 0
@@ -153,10 +164,11 @@ function D.sheet(p,b)
   if buff then own,ownSpell=max(0,own-(buff.crit or 0)),max(0,ownSpell-(buff.sc or 0)) end
  end
  -- The class's own critical strikes go with those of Agility: a boss takes nothing from either (spell_result.go).
- p.agiCrit=.9+.05*p.agility
+ p.perAgility=G and G.agility(p.level) or nil -- critical strikes of a point of Agility, for the engine too: .05 at level 60
+ p.agiCrit=.9+(p.perAgility or .05)*p.agility
  p.crit=p.agiCrit+crit+own+(t.crit or 0)+claws
  p.baseSpellCrit=1.8
- p.spellCrit=p.baseSpellCrit+.0167*p.intellect+crit+ownSpell+(t.sc or 0)+claws
+ p.spellCrit=p.baseSpellCrit+(G and G.intellect(p.level) or .0167)*p.intellect+crit+ownSpell+(t.sc or 0)+claws
  p.expertise=(t.er or 0)/10+(t.exp or 0)
  p.armorPen,p.sp=t.arp or 0,t.sp or 0
  local sky=b.race and b.race:find("Skyborne") and 1.02 or 1
@@ -210,7 +222,8 @@ D.weights={
  end},
  {label="Agilité",unit="Agi",delta=50,change=function(p)
   local n=50*p.primaryMult
-  p.agility,p.ap,p.agiCrit,p.crit=p.agility+n,p.ap+n,p.agiCrit+.05*n,p.crit+.05*n
+  local per=p.perAgility or .05
+  p.agility,p.ap,p.agiCrit,p.crit=p.agility+n,p.ap+n,p.agiCrit+per*n,p.crit+per*n
  end},
  {label="Critique",unit="%",delta=2,change=function(p) p.crit,p.spellCrit=p.crit+2,p.spellCrit+2 end},
  {label="Toucher",unit="%",delta=2,change=function(p) p.hit,p.spellHit=p.hit+2,p.spellHit+2 end},
@@ -220,7 +233,7 @@ D.weights={
 -- What is left to gain against this target (Encounter.lua): his techniques that miss or are dodged, then the room for critical
 -- strikes among his blows, where four in ten glance off a boss.
 function D.caps(p)
- local gap=5*max(0,min(3,(p.target.level or 63)-60))
+ local gap=5*max(0,min(3,(p.target.level or 63)-(p.level or 60)))
  local short=gap-p.mh.skill
  local miss,dodge,parry=max(0,5+short*(short>10 and .2 or .1)-p.hit),max(0,5+.1*short-p.expertise),0
  local list={{T("caps.techniques"),miss},{T("caps.dodge"),dodge}}
