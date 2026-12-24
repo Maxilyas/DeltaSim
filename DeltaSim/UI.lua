@@ -280,7 +280,7 @@ function RS.read(reset)
   synchronize(state.sheet,state.imported,live)
  end
  state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents),
-  pet=live.beast or state.imported and state.imported.pet or live.options and live.options.pet or nil}
+  pet=RS.mana and RS.mana.beside and (live.beast or state.imported and state.imported.pet or live.options and live.options.pet) or nil}
  RS.company=company() or RS.company
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
  -- The single sheet belongs to the character and follows its level.
