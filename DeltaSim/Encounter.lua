@@ -29,7 +29,7 @@ function X.choose(index)
  local a=list[index];local boss=D.bosses[a[1]]
  t.boss=boss and a[1] or nil
  t.level=boss and boss[2] or 63;t.mob=boss and boss[3] or nil;t.armor=boss and boss[4] or 3731
- t.family=nil;t.addStart=nil;t.addEnd=nil;t.pauseAt=nil;t.pauseLen=nil;t.count=a[4]
+ t.family=nil;t.addStart=nil;t.addEnd=nil;t.pauseAt=nil;t.pauseLen=nil;t.front=nil;t.count=a[4]
  -- A preset encounter of WoWSims is in the zone of its first target. The first one is nowhere.
  S.biomes.place(t,DeltaSimAreas.bosses[a[1]])
  d.followTarget=false;d.duration=a[3];d.durationVariation=0
@@ -59,12 +59,15 @@ function X.caps(p)
  local dual=p.oh and 19 or 0
  local suppression=diff+(diff==3 and 1.8 or 0)
  local white=max(0,miss+dual-hit)
- local critCap=100-white-dodge-(10+10*diff)+suppression
+ -- In front of him it also parries, and what it blocks is no critical strike: expertise takes both the dodges and the parries away.
+ local front=a.front and not ranged and S.context.strikes()
+ local parry=front and max(0,5+5*diff*(diff>2 and .6 or .1)-(p.expertise or 0)) or 0
+ local critCap=100-white-dodge-parry-(front and max(0,min(5,5+.1*gap)) or 0)-(10+10*diff)+suppression
  local spell=(diff==3 and 17 or 4+diff)-(p.spellHit or 0)
  if S.class.key=="PALADIN" then spell=spell-4*(p.talents.divinePrecision or 0)-(p.stats.holyHit or 0) end
  -- white: with a weapon in each hand, the automatic blows go on missing long after the techniques stopped.
  return {{T(ranged and "caps.shots" or "caps.techniques"),max(0,miss-hit)},
- {T(ranged and "caps.rangedCrit" or "caps.dodge"),ranged and p.rangedCrit or dodge},
+ {T(ranged and "caps.rangedCrit" or front and "caps.avoid" or "caps.dodge"),ranged and p.rangedCrit or dodge+parry},
  {T("caps.room"),ranged and max(0,100+suppression-p.rangedCrit) or max(0,critCap-(p.crit or 0)-(p.stanceCrit or 0))},
  {T(S.class.key=="PALADIN" and "caps.holy" or "caps.spells"),max(0,spell)},white=p.oh and not ranged and white>.05 and white or nil}
 end

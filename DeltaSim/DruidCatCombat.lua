@@ -1,4 +1,5 @@
--- One fight of a Druid in cat form, level 60. E.Prepare and E.NewFight replace the Rogue's (Engine.lua, Abilities.lua) and are
+-- One fight of a Druid in cat form, at level 60 or, alone in front of a creature, from the level that teaches him this form (D.known,
+-- docs/AVANT-60.md). E.Prepare and E.NewFight replace the Rogue's (Engine.lua, Abilities.lua) and are
 -- built like the Warrior's: what a profile decides is settled once, everything a fight reads often is a local. The profile is
 -- DruidCat.lua, unusual effects of items are in Extras.lua. File names in the comments are those of the reference,
 -- github.com/wowsims/forever, the list of priorities its only one (ui/specs/druid/feralcat/apls/adaptive.apl.siml).
@@ -10,15 +11,45 @@ local MOD,MUL=E.MOD,E.MUL
 local snap=E.snap
 -- A press is remembered during the last 0.4 s of a cooldown (spell_queueing.go). A trigger acts 10 ms later (aura_helpers.go).
 local QUEUE,LATER=.4,.01
--- Mana that his class starts from: what his shapes and Innervate cost is a share of it (55 %, 5 %).
-local SHAPE,INNERVATE=684,62
+-- What his techniques say at the level of these fights: for each one the last rank that this level can learn and that the client does not
+-- call unknown (CatRanks.lua), nothing when there is none.
+local ladders=DeltaSimStrikeRanks
+function D.known(p)
+ local level,missing,out=p.level or 60,p.unlearned or {},{}
+ for word,list in pairs(ladders) do for j=#list,1,-1 do
+  if list[j][2]<=level and not missing[list[j][1]] then out[word]=list[j];break end
+ end end
+ return out
+end
+
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Beta.lua). Who strikes with Shred more than with
+-- Claw had the back of the creature.
+function D.played(p,casts,fights)
+ local o=p.options
+ local function count(word)
+  local n=0
+  for _,rank in ipairs(ladders[word]) do n=n+(casts[rank[1]] or 0) end
+  return n
+ end
+ o.noRip,o.noRake,o.noFaerie=count"rip"<.5*fights,count"rake"<.5*fights,count"faerie"<.5*fights
+ o.noShift=(casts[1322605] or 0)<.5*fights
+ if count"shred">count"claw" then o.place=nil end
+end
 
 function E.Prepare(p)
  local T,O,tgt=p.talents or {},p.options or {},p.target or {}
  local function t(name) return T[name] or 0 end
  local gear,sets=p.equipment or {},p.sets or {}
  local c={profile=p,encounter=tgt,talents=T,race=p.race}
- local diff=max(0,min(3,(tgt.level or 63)-60))
+ local level=p.level or 60
+ local low=level<60
+ c.level=level
+ -- A creature of a lower level is easier to strike (target.go). At level 60 the addon counts every enemy as one of his level at least.
+ local diff=min(3,(tgt.level or 63)-level)
+ if not low then diff=max(0,diff) end
+ local known=D.known(p)
+ c.known=known
+ local function rank(word,k) return known[word] and known[word][k or 3] or 0 end
  c.targetLevel=tgt.level or 63
  -- The paw is his main hand, and the skill of his form stands for that of a weapon (weapon_skill.go).
  c.mh,c.dw=p.mh,false
@@ -33,7 +64,9 @@ function E.Prepare(p)
  c.behind=not O.place -- where he stands: behind it, beside it, or in front of it
  c.auraCritSupp=diff>=3 and E.mech.auraCritSuppression or 0
  c.sheetCrit,c.agiCrit=p.crit,p.agiCrit
- c.spellMissBase,c.spellHit,c.spellCrit=E.mech.spellMissByLevelDiff[diff],(p.spellHit or 0)/100,(p.spellCrit or 0)/100
+ c.perAgility=p.perAgility or .05
+ c.armorConstant=400+85*level -- weighed against the level of who strikes (spell_resistances.go)
+ c.spellMissBase,c.spellHit,c.spellCrit=E.mech.spellMissByLevelDiff[diff] or max(0,.04+.01*diff),(p.spellHit or 0)/100,(p.spellCrit or 0)/100
  c.plainCrit=(p.baseSpellCrit or 0)/100
  -- The target.
  c.targetArmor,c.armorReduction=tgt.armor or 3731,tgt.armorReduction or 0
@@ -48,6 +81,12 @@ function E.Prepare(p)
  local idol=gear[18]
  local cheaper=t"ferocity"+(idol==22397 and 2 or 0)
  c.price={shred=60-6*t"shreddingAttacks",claw=45-cheaper,rake=40-cheaper,rip=30,bite=35,ravage=60}
+ -- Their numbers (claw.go, shred.go, ravage.go, rake.go, rip.go, ferocious_bite.go). The last rank of the bite comes from a book.
+ c.claw,c.shred,c.ravage,c.rake,c.scratch,c.rip,c.tear=rank"claw",rank"shred",rank"ravage",rank"rake",rank("rake",4),rank"rip",rank("rip",4)
+ c.bite,c.biteSpread,c.biteEach,c.biteBurn=rank"bite",rank("bite",4),rank("bite",5),rank("bite",6)
+ if O.bookBite and not low then c.bite,c.biteSpread,c.biteEach,c.biteBurn=102,.7317073,181,3.30 end
+ c.glow,c.glowMana=rank"faerie",rank("faerie",4)
+ c.poised=known.poised and 10 or 0
  c.might=1+.02*t"naturalist"
  -- The cloud of a trinket has no defense type: his class's own chance makes a tick half as strong again (spell_outcome.go).
  c.natureTaken=c.magicTaken*c.might*(1+.5*c.plainCrit)
@@ -59,7 +98,9 @@ function E.Prepare(p)
  c.keeps=t"predatoryDiscipline">0
  c.shiftEnergy=40+(gear[1]==8345 and 5 or 0)
  c.shiftCD=8-(idol==272427 and .5 or 0)-((sets[2115] or 0)>=5 and 1 or 0)
- c.shape=max(0,SHAPE-(idol==263411 and 40 or 0))*(1-.1*t"naturalShapeshifter")
+ -- What his shapes and Innervate cost is a share of the mana that his level gives: 684 and 62 at level 60.
+ c.shape=max(0,floor(.55*p.baseMana+.5)-(idol==263411 and 40 or 0))*(1-.1*t"naturalShapeshifter")
+ c.innervate=known.innervate and floor(.05*p.baseMana+.5)
  c.furor=.2*t"furor"
  c.ripTime=idol==220606 and 14 or 12
  c.longer=idol==278969 and (tgt.mob==2 and 3 or 1) or 0
@@ -82,6 +123,7 @@ function E.Prepare(p)
  c.standing=p.ap-p.agility-power-2*(c.str-floor(c.raw.str*kings+1e-8))
  -- Twenty yards to run: Dash makes him sixty per cent faster (forms.go, dash.go).
  c.arrival=floor(20/((p.run or 7)*1.6)*1000)/1000
+ if low then c.arrival=0 end -- alone, the creature is on him
  c.wind=buffs.windfuryTotem
  c.wisdom=buffs.judgementOfWisdom
  c.chili=p.consumes and p.consumes[12217]
@@ -90,7 +132,16 @@ function E.Prepare(p)
  c.moreMana=1+((gear[13]==13503 or gear[14]==13503) and DeltaSimItems.items[13503].manaPotion or 0)
  -- Unlike a Rogue he has a use for the mana that a blow gives back.
  c.mana=true
+ -- What comes back in two minutes or more: who fights one creature after the other seldom has it. options.cooldowns says whether it is
+ -- played, as for the Rogue (Abilities.lua).
+ c.long=O.cooldowns
+ if c.long==nil then c.long=not (low and O.place=="front") end
+ -- Below level 30 one Cat in six gives the global cooldown to Faerie Fire, from there on more than half of them do (docs/AVANT-60.md).
+ -- An option that says yes or no comes first.
+ c.noFaerie=O.noFaerie
+ if c.noFaerie==nil then c.noFaerie=level<30 end
  E.resolveItems(p,c)
+ if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
  -- Left out: what no form allows, and a trinket that his next critical strike ends, too little to count.
  for i=#c.onUse,1,-1 do if class.barred[c.onUse[i].id] or c.onUse[i].def.spent then table.remove(c.onUse,i) end end
  -- What a weapon carries (its own chance on hit, its enchant, its oil) goes off on the swings of the paw alone. Auras hear his
@@ -269,11 +320,11 @@ function E.NewFight(c)
    major=max(major,450*stacks)
    if stacks<5 then till=snap(stacks*1.5) end
   end
-  if faerieUntil>t then minor=max(minor,505);till=min(till,faerieUntil) end
+  if faerieUntil>t then minor=max(minor,c.glow);till=min(till,faerieUntil) end
   local a=max(0,c.targetArmor-c.armorReduction-minor-max(major,rare.major)-rare.item)
   rare.bare=a -- before his own penetration
   a=max(0,a-c.armorPen-rare.pen)
-  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+E.mech.armorConstant)),till
+  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+c.armorConstant)),till
  end
  -- A harmful spell: a miss chance, then a separate crit chance of what lands.
  local function spellTable()
@@ -321,7 +372,7 @@ function E.NewFight(c)
   end
   buffAP=plainAP+rare.strAP+rare.agi
   rare.crit=rare.crit+k*(st.crit or 0)
-  buffAgiCrit=.05*rare.agi
+  buffAgiCrit=c.perAgility*rare.agi
   buffCrit=rare.crit+buffAgiCrit
   rare.spellCrit=rare.spellCrit+k*(st.crit or 0)
   rare.hit=rare.hit+k*(st.hit or 0)
@@ -407,7 +458,7 @@ function E.NewFight(c)
  -- his weapon out of his form, one and a half for a spell (omen_of_clarity.go, omenSpeed).
  omen=function(seconds)
   local s=R.omen*MUL%MOD;R.omen=s
-  if s/MOD<seconds/30 and t>=omenAt then omenAt=snap(t+10);clearFrom,clearUntil=snap(t+LATER),snap(t+LATER+15) end
+  if s/MOD<seconds/30 and t>=omenAt and c.known.omen then omenAt=snap(t+10);clearFrom,clearUntil=snap(t+LATER),snap(t+LATER+15) end
  end
  -- kind: 1 a swing, 2 a technique, 3 one that lands without damage, 4 the strike of Windfury Totem.
  landed=function(kind,list,from)
@@ -786,13 +837,13 @@ function E.NewFight(c)
  local function extend()
   if rakeUntil>t then rakeUntil=min(rakeUntil+longer,snap(t+9));rakeNext=min(rare.rakeBeat,rakeUntil) end
  end
- shred=strike("Shred",price.shred,80,2,fury,nil,longer>0 and extend)
- claw=strike("Claw",price.claw,115,1.4,fury)
- ravage=strike("Ravage",price.ravage,98,4.35,might,true)
+ shred=strike("Shred",price.shred,c.shred,2,fury,nil,longer>0 and extend)
+ claw=strike("Claw",price.claw,c.claw,1.4,fury)
+ ravage=strike("Ravage",price.ravage,c.ravage,4.35,might,true)
  -- Rake: a blow that no armor stops, then three ticks that read the attack power of their moment (rake.go).
  do
   local r,outcome=record("Rake"),special(0)
-  local mult=fury*c.genesis
+  local mult,hurt,bleed=fury*c.genesis,c.rake,c.scratch
   rake=function()
    local n=spend(price.rake)
    if not n then return false end
@@ -800,7 +851,7 @@ function E.NewFight(c)
    local result=outcome(roll("Rake hit"))
    r[result]=r[result]+1
    if result=="miss" or result=="dodge" then back(n);return end
-   local dmg=(76+.065*(baseAP+buffAP))*(open() and rend or 1)*fury+thorn
+   local dmg=(hurt+.065*(baseAP+buffAP))*(open() and rend or 1)*fury+thorn
    local crit=result=="crits"
    if crit then dmg=dmg*critMult end
    r.dmg=r.dmg+dmg
@@ -809,7 +860,7 @@ function E.NewFight(c)
    landed(2,hears.mhSpecial)
   end
   tickRake=function()
-   local dmg=(42+.065*(baseAP+buffAP))*(open() and rend or 1)*mult
+   local dmg=(bleed+.065*(baseAP+buffAP))*(open() and rend or 1)*mult
    if roll("Rake tick")<meleeCrit(0) then dmg=dmg*critMult end
    r.ticks=r.ticks+1;r.dmg=r.dmg+dmg
    rare.rakeBeat=snap(t+3)
@@ -822,7 +873,7 @@ function E.NewFight(c)
  -- Rip: a tick every two seconds. The points settle its base, the attack power counts up to four of them (rip.go).
  do
   local r,outcome=record("Rip"),special(0,false)
-  local mult=might*c.genesis
+  local mult,first,each=might*c.genesis,c.rip,c.tear
   rip=function()
    if cp<1 then return false end
    local n=spend(price.rip)
@@ -830,7 +881,7 @@ function E.NewFight(c)
    r.casts=r.casts+1
    local result=outcome(roll("Rip hit"))
    if result~="hits" then r[result]=r[result]+1;back(n);unending();return end
-   ripBase,ripPoints=19+31.9*cp,min(cp,4)
+   ripBase,ripPoints=first+each*cp,min(cp,4)
    ripUntil,ripNext=snap(t+c.ripTime),snap(t+2)
    cp=0
    landed(3,hears.bled)
@@ -844,11 +895,9 @@ function E.NewFight(c)
   end
  end
  -- Ferocious Bite: more for each point and for the energy that is left, which Predatory Discipline keeps (ferocious_bite.go).
- -- The last rank comes from a book.
  do
   local r,outcome=record("Ferocious Bite"),special(0)
-  local least,wide,each,burn=87*(1-.7142857/2),87*.7142857,160,3.10
-  if O.bookBite then least,wide,each,burn=102*(1-.7317073/2),102*.7317073,181,3.30 end
+  local least,wide,each,burn=c.bite*(1-c.biteSpread/2),c.bite*c.biteSpread,c.biteEach,c.biteBurn
   bite=function()
    if cp<1 then return false end
    local n=spend(price.bite)
@@ -887,8 +936,8 @@ function E.NewFight(c)
    r=r or record("Faerie Fire")
    if not form then
     breathe()
-    if mana<115 then return false end
-    pay(115)
+    if mana<c.glowMana then return false end
+    pay(c.glowMana)
    end
    r.casts=r.casts+1
    gcdUntil,faerieAt=snap(t+(form and 1 or max(1,1.5/p.castSpeed))),form and snap(t+6) or t
@@ -915,12 +964,12 @@ function E.NewFight(c)
   local r,again=record("Innervate"),record("Cat Form")
   innervate=function()
    breathe()
-   if mana<INNERVATE then return false end
+   if mana<c.innervate then return false end
    credit()
    rare.stored,rare.leftAt=energy,t
    stand(false)
    breathe(true)
-   pay(INNERVATE)
+   pay(c.innervate)
    flowUntil=snap(t+20)
    rare.innervateAt=t+360
    gcdUntil=snap(t+max(1,1.5/p.castSpeed))
@@ -1074,7 +1123,7 @@ function E.NewFight(c)
  local bonus=rush and {ap=st.ap,agi=st.agi,str=st.str,crit=st.crit,haste=st.speed}
  local plain=rush and (rush.damage or not next(st))
  local rushLog,manaLog,runeLog=rush and record(rush.name),drinks and record(named[p.manaPotion].name),p.rune and record(named[p.rune].name)
- local elune=c.race=="NightElf" and record("Elune's Light")
+ local elune=c.race=="NightElf" and c.long and record("Elune's Light")
  local light={crit=10}
  -- Above the first Ferocious Bite of the list: a potion of mana under 1400 points, when all of it fits.
  early=function()
@@ -1119,8 +1168,12 @@ function E.NewFight(c)
  local ferocious=bf==0 and not sa and pd and sp and (p.equipment or {})[18]==22397
  local least=bf>0 and 4 or 5
  local enough=bf==0 and 75 or bf==1 and 85 or 65
- local useFaerie=c.minorArmor==0 and not O.noFaerie
- local useRip,useRake,useShift,useInnervate=not O.noRip and not bloodless,not O.noRake and not bloodless,sp and not O.noShift,not O.noInnervate
+ local known,glow=c.known,c.glowMana
+ -- What he has not learned is not in his list.
+ local useFaerie=c.minorArmor==0 and not c.noFaerie and known.faerie
+ local useRip,useRake,useBite,useClaw=not O.noRip and not bloodless and known.rip,not O.noRake and not bloodless and known.rake,known.bite,known.claw
+ local useShift,useInnervate=sp and not O.noShift,not O.noInnervate and c.innervate
+ behind=behind and known.shred and true
  local patient=bf>=2 and not sp -- Rip at four points, whatever comes next
  local spare,ceiling,pooling -- what the length of the fight decides
  settle=function()
@@ -1139,30 +1192,30 @@ function E.NewFight(c)
  local function pass()
   credit()
   local free,left=gcdUntil<=t,duration-t
-  if useFaerie and faerieUntil<=t and faerieAt<=t+QUEUE+1e-9 and (form or mana>=115) then return go(faerie,faerieAt) end
+  if useFaerie and faerieUntil<=t and faerieAt<=t+QUEUE+1e-9 and (form or mana>=glow) then return go(faerie,faerieAt) end
   if not form then
    breathe()
    if mana>=fare() then return go(shape,0) end
   end
   local clear=clearUntil>t and clearFrom<=t
   local biteCost=clear and 0 or price.bite-discount
-  if form and left<=1 and cp>=2 and energy>=biteCost then return go(bite,0) end
+  if form and left<=1 and cp>=2 and useBite and energy>=biteCost then return go(bite,0) end
   if free then early() end
   if not form then return end
   -- Ferocious Bite while Rip has time left, with enough energy to spare.
-  local window=pd and cp>=least and ripUntil-t>=spare
+  local window=pd and cp>=least and ripUntil-t>=spare and useBite
   local waits=false
   if window then
    if clear then waits=energy<45 else waits=energy<enough and (energy<60 or cp<5 and (bf<2 or sa)) end
    if not waits and energy>=biteCost then return go(bite,0) end
   end
-  if bloodless and cp>=5 and energy>=95 then return go(bite,0) end
+  if bloodless and cp>=5 and energy>=95 and useBite then return go(bite,0) end
   if useShift and energy<=ceiling and shiftAt<=t+QUEUE+1e-9 then
    breathe()
    if mana>=fare() then return go(shift,shiftAt) end
   end
   if free then later() end
-  if cp>=5 and left<8 and (pd or energy<=55) and energy>=biteCost then return go(bite,0) end
+  if cp>=5 and left<8 and useBite and (pd or energy<=55) and energy>=biteCost then return go(bite,0) end
   if clear and behind then return go(shred,0) end
   local less=clear and 100 or discount
   local ripCost,shredCost,clawCost=max(0,price.rip-less),max(0,price.shred-less),max(0,price.claw-less)
@@ -1174,14 +1227,14 @@ function E.NewFight(c)
    if not waits and (cp<4 or energy>=pooling) then
     if sa then
      if behind and energy>=shredCost then return go(shred,0) end
-    elseif energy>=clawCost then return go(claw,0) end
+    elseif energy>=clawCost and useClaw then return go(claw,0) end
    end
    -- Claw where Shred cannot land.
-   if not behind and energy>=shredCost and (clear or not waits) and energy>=clawCost then return go(claw,0) end
+   if not behind and useClaw and energy>=shredCost and (clear or not waits) and energy>=clawCost then return go(claw,0) end
   end
   if useInnervate and free and energy<=30 and not clear and left>=15 and rare.innervateAt<=t+QUEUE then
    breathe()
-   if mana<1400 and mana>=INNERVATE then return go(innervate,0) end
+   if mana<1400 and mana>=c.innervate then return go(innervate,0) end
   end
  end
  -- One look (apl.go, DoNextAction). During the global cooldown he keeps looking, a reaction after another: only what falls in the
@@ -1193,7 +1246,7 @@ function E.NewFight(c)
    -- With Clearcasting ready and somebody's Faerie Fire on the target, he came unseen and opens with Ravage.
    if rare.sneaks then
     rare.sneaks,mhNext=false,t
-    if behind then ravage() end
+    if behind and known.ravage then ravage() end
    end
    if gcdUntil-t<=QUEUE+1e-9 then pass() end
    if explode and gcdUntil>t then explode();if castUntil>t then lookAt=castUntil;return end end
@@ -1328,7 +1381,9 @@ function E.NewFight(c)
   rare.sneaks=O.ready and c.encounter.faerieFire
   rare.arrival=rare.sneaks and floor(c.arrival/.7*1000)/1000 or c.arrival
   mhNext=rare.sneaks and huge or c.arrival
-  clearFrom,clearUntil,omenAt,discount=0,0,0,10
+  -- Already there, the first swing leaves within a quarter of a second, the reaction of his page (attack.go, RandomizeMeleeTiming).
+  if mhNext==0 then mhNext=floor(roll("first swing")*250)/1000 end
+  clearFrom,clearUntil,omenAt,discount=0,0,0,c.poised
   -- Clearcasting got before the pull, a global cooldown earlier (feralcat.go).
   if O.ready then clearUntil,omenAt=13.5,8.5 end
   rakeNext,rakeUntil,ripNext,ripUntil=huge,-9,huge,-9
@@ -1350,6 +1405,7 @@ function E.NewFight(c)
   power=function(n) rare.sp=rare.sp+(n or 0);return rare.sp end,
   totem=function() end,juju=function() end,
   gcd=function(at) if at then gcdUntil=at end return gcdUntil end,
+  restart=function() mhNext=snap(t+speed/haste()) end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })

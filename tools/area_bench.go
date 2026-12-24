@@ -72,12 +72,16 @@ func rogueBuild() build {
 }
 
 // The buffed pre-raid case of tools/class_bench.go.
-func manaBuild(class, name, dir, apl string, id proto.Class) build {
+func manaBuild(class, name, dir, apl, pre string, id proto.Class) build {
 	f, err := siml.ReadFile(dir + "/builds/" + name + ".siml")
 	if err != nil {
 		panic(err)
 	}
 	p := f.Settings.Player
+	// The file of a Paladin's build wears the outfit of the raid.
+	if pre != "" {
+		p.Equipment = core.GetGearSet(dir+"/gear_sets", pre).GearSet
+	}
 	p.Name = name
 	p.Race = proto.Race_RaceHuman
 	p.Class = id
@@ -172,10 +176,10 @@ func main() {
 	}
 	hunters, paladins := "ui/specs/hunter/dps", "ui/specs/paladin/retribution"
 	builds := []build{rogueBuild(),
-		manaBuild("HUNTER", "sv_melee", hunters, "melee", proto.Class_ClassHunter),
-		manaBuild("HUNTER", "mm", hunters, "turret", proto.Class_ClassHunter),
-		manaBuild("PALADIN", "unsealed_wrath", paladins, "default", proto.Class_ClassPaladin),
-		manaBuild("PALADIN", "holy_shock", paladins, "holy_shock", proto.Class_ClassPaladin)}
+		manaBuild("HUNTER", "sv_melee", hunters, "melee", "", proto.Class_ClassHunter),
+		manaBuild("HUNTER", "mm", hunters, "turret", "", proto.Class_ClassHunter),
+		manaBuild("PALADIN", "unsealed_wrath", paladins, "default", "default", proto.Class_ClassPaladin),
+		manaBuild("PALADIN", "holy_shock", paladins, "holy_shock", "holy_shock", proto.Class_ClassPaladin)}
 	slot := map[proto.ItemType]int{1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10, 12: 12, 13: 14}
 	stats, fights := []row{}, []row{}
 	// Every item of the database that states area stats, outside and inside each of its areas.

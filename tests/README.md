@@ -47,7 +47,14 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `estimate` | Les estimations contre 200 combats, pour quarante pièces de chaque classe |
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
+| `swings` | Ce qui relance le coup d’arme dans les six moteurs qui frappent, huile, lasso et Heurtoir : chaque attente, événement par événement |
 | `low_paladin` | Le Paladin à tout niveau : 167 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, les nombres mesurés en jeu. Au niveau 60, ce que les fiches publiées ne montrent pas : un arbre sans Champion de la Lumière complet, un Nain contre une bête, un départ sans Jugement du Croisé |
+| `low_warrior` | Le Guerrier qui tue, avant le niveau 60 : 134 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques, la rage mesurée dans de vrais combats, et le niveau 60 qui ne bouge pas |
+| `low_hunter` | Le Chasseur à tout niveau : 193 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, ses trois façons de se battre, dix-neuf familles de familiers, des groupes, des ensembles. Aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques et de son familier, les nombres de vrais combats, et le côté de la créature que chacun rencontre |
+| `low_mage` | Le Mage avant le niveau 60, dans ses trois arbres : 144 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, avec leur fiche, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, sa baguette, les nombres mesurés en jeu. Le niveau 60 intact pour les cinq classes à sorts |
+| `low_enhancement` | Le Chaman qui frappe, avant le niveau 60 : 157 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, avec leur fiche, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, 62 moyennes de coups de vrais Chamans, et le niveau 60 qui ne bouge pas |
+| `low_cat` | Le Druide en félin, avant le niveau 60 : la même chose dès le niveau 20, qui apprend la forme, sur 109 personnages, avec 19 moyennes de coups de vrais félins |
+| `short` | Les combats des boutons Solo et Donjon, et l’ouverture d’un raid : chaque build publié de chaque classe contre 20 000 combats de WoWSims. `--refs` les refait, `--detail` montre chaque ligne |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
 | `docs` | Les documents : liens, images, fichiers et commandes nommés, version |
@@ -62,7 +69,7 @@ Les combats de la référence sont enregistrés. Ces scripts rejouent les mêmes
 | Script | Cas |
 | --- | --- |
 | `check.py 1000 --strict` | 28 profils du Voleur, une cible |
-| `combat_check.py` | 94 cas du Chasseur, du Paladin et du Guerrier, 233 des cinq classes qui lancent des sorts |
+| `combat_check.py` | 95 cas du Chasseur, du Paladin et du Guerrier, 233 des cinq classes qui lancent des sorts |
 | `multi_check.py` | Une à huit cibles |
 | `varied_check.py` | Les mêmes cas, durée tirée à ± 5 s |
 | `pets.py` | Les dix-neuf familles de familiers |
@@ -106,7 +113,7 @@ La base seule, assez pour toutes les suites, à la révision de `DeltaSim/Catalo
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/wowsims/forever.git .ref/forever
-git -C .ref/forever checkout 55cd345487e2d4b3d993e616439817c986850e3b
+git -C .ref/forever checkout 4226019690c510b59e35680e867ee602dab5374a
 ```
 
 Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les bancs d’essai et affiche toutes les commandes (Linux, macOS ou WSL, avec Git, Go et Python).
@@ -121,6 +128,10 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
 | `tools/paladin_ranks.py`, `tools/below60/paladin.py` | Les rangs des sorts du Paladin (`PaladinRanks.lua`), puis les combats de référence de `low_paladin` |
+| `tools/hunter_ranks.py`, `tools/below60/hunter.py` | Les rangs des techniques du Chasseur et de son familier, les carquois (`HunterRanks.lua`), puis les combats de référence de `low_hunter` |
+| `tools/warrior_ranks.py`, `tools/below60/warrior.py` | Les rangs des techniques du Guerrier (`WarriorRanks.lua`), puis les combats de référence de `low_warrior`. `warrior_ranks.py --check` relit aussi les coups des créatures (`Growth.lua`) |
+| `tools/caster_ranks.py`, `tools/below60/mage.py` | Les rangs des sorts du Mage et l’école de chaque baguette (`MageRanks.lua`), puis les combats de référence de `low_mage`. `caster_ranks.py` est fait pour les cinq classes à sorts : une ligne par classe. `tools/below60/spells.py` lit leurs vrais combats pour `logs.py` |
+| `tools/striker_ranks.py`, `tools/below60/enhancement.py`, `tools/below60/cat.py` | Les rangs des sorts du Chaman qui frappe (`ShamanStrikeRanks.lua`) et des techniques du félin (`CatRanks.lua`), puis les combats de référence de `low_enhancement` et de `low_cat` |
 | `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration et du Druide Chat, jouées une par une dans la référence |
 
 `Data.lua` et `Items.lua` viennent d’un premier outil qui n’est pas dans le dépôt : ils se corrigent à la main. Les effets écrits depuis sont dans `tools/effect_rules.py`. Un poids ou une phase que ces outils ne reconnaissent pas arrête la génération.

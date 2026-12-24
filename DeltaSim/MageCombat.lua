@@ -7,9 +7,41 @@ if not class or class.key~="MAGE" or not class.combat then return end
 local D,X=class.combat,DeltaSimCasters.class
 local min,max=math.min,math.max
 local A,spells,V=X.auras,X.spells,D.V
-function D.value(T)
+-- Below level 60 his spells have the last rank that he learned (MageRanks.lua). Mage Armor is taught at level 34: before it, a Mage wears
+-- one that gives no mana back.
+D.ranks=DeltaSimCasterRanks
+D.fires={arcaneMissiles="missile",blizzard="blizzardTick"}
+D.taught={arcaneBlast=true,arcaneWrath=true,pyroblast=true,iceLance=true,iceBarrier=true} -- the talents that teach a spell of their name
+function D.value(T,b,p)
  return {int=V(T,"arcaneMind",1),pierce=-V(T,"arcaneSubtlety",2),hit=V(T,"precision"),crit=V(T,"arcaneInstability",3),
-  casting=(V(T,"arcaneMeditation")+A.mageArmor.e[1])/100}
+  casting=(V(T,"arcaneMeditation")+(p.level>=60 and A.mageArmor.e[1] or D.known(p,spells).mageArmor and A.mageArmor.e[1] or 0))/100}
+end
+-- What he casts on himself before a fight gives what its rank says.
+function D.gives(p,name) local rank=name=="arcaneIntellect" and D.known(p,spells).arcaneIntellect;return rank and {int=rank.given} or nil end
+-- Below level 60 the list follows the role of the page (b.role, Beta.lua), else the tree that holds the most points, Frost when none does:
+-- half of the Mages who level are there (docs/AVANT-60.md).
+local follow=D.style
+function D.style(b)
+ if not b.at or b.at>=60 or b.options and b.options.style then return follow(b) end
+ if b.role then return b.role end
+ local best,most="frost",DeltaSimProfiles.points(b.talents or {},3)
+ for j,name in ipairs({"arcane","fire"}) do local n=DeltaSimProfiles.points(b.talents or {},j);if n>most then best,most=name,n end end
+ return best
+end
+-- The wand ends the creature: how many seconds of a fight, by level. A whole creature, with the walk to the next one, the water and the
+-- food, takes the least time when the wand has the last fifth of its life, where half of the real Mages hold it too, and its last half
+-- below level 20 (docs/AVANT-60.md).
+local function ending(level) return level<20 and 8 or level<40 and 5 or 4 end
+function D.finish(p) if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level)) or 0 end end
+-- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he does without.
+local shown={noFireBlast="fireBlast",noCone="coneOfCold",noLance="iceLance",noBarrier="iceBarrier"}
+function D.played(p,casts,fights)
+ if p.bow then p.options.finishing=(casts[5019] or 0)*p.bow.speed/p.castSpeed/fights end
+ for key,word in pairs(shown) do
+  local n=0
+  for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
+  p.options[key]=n<.5*fights
+ end
 end
 -- The scroll that the page of each build puts on its staff: Precision, Greater Flame, Greater Frost.
 D.imbues={arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501,frostMana=277501}
@@ -58,7 +90,7 @@ end
 -- (Review.lua).
 D.books={bookFire=25306,bookFrost=25304,bookMissiles=25345}
 local learned={Fireball="bookFire",["Fireball burn"]="bookFire",Frostbolt="bookFrost",["Arcane Missiles"]="bookMissiles"}
-local icons={["Arcane Blast"]=1239700,["Arcane Missiles"]=10212,["Arcane Wrath"]=1326082,["Fire Blast"]=10199,Fireball=10151,["Fireball burn"]=10151,Pyroblast=18809,["Pyroblast burn"]=18809,
+local icons={Shoot=5019,["Arcane Blast"]=1239700,["Arcane Missiles"]=10212,["Arcane Wrath"]=1326082,["Fire Blast"]=10199,Fireball=10151,["Fireball burn"]=10151,Pyroblast=18809,["Pyroblast burn"]=18809,
  Scorch=10207,Ignite=412538,["Frostfire Bolt"]=1237313,["Frostfire Bolt burn"]=1237313,Frostbolt=10181,["Cone of Cold"]=10161,["Ice Lance"]=1240047,Blizzard=10187,["Ice Barrier"]=13033,
  Blink=1953,Evocation=12051,["Arcane Power"]=12042,["Presence of Mind"]=12043,Combustion=11129,["Cold Snap"]=12472,["Read Leyline"]=1259705,["Mana gem"]=10058}
 function D.icon(name,b) return learned[name] and b.options[learned[name]] and D.books[learned[name]] or icons[name] end
@@ -69,6 +101,8 @@ D.cooldowns={{12042,"arcanePower"},{11129,"combustion"},{12043,"presenceOfMind"}
 function D.fight(c,f,own,k)
  local p=c.profile
  local T,o=p.talents,p.options
+ local rows=D.known(p,spells)
+ local low=p.level<60
  local BEFORE,AFTER,FREE,BUSY=D.BEFORE,D.AFTER,D.FREE,D.BUSY
  local style=o.style
  local roll,now,soon,record=k.roll,k.now,k.soon,k.record
@@ -221,9 +255,13 @@ function D.fight(c,f,own,k)
   if table.remove(known,1)==grants then set(fingers,max(0,count(fingers)-1)) end
  end
 
- -- ---- the spells
+ -- ---- the spells. Below level 60 one that no rank offers is not there.
  local S={}
- local function spell(key,how) S[key]=k.spell(spells[book[key] and key.."Book" or key],how);return S[key] end
+ local function spell(key,how)
+  local row=rows[not low and book[key] and key.."Book" or key]
+  S[key]=row and k.spell(row,how) or nil
+  return S[key]
+ end
  if T.arcaneBlast then
   spell("arcaneBlast",{before=charge,price=function() return 1+count(charges) end,sure=arcaneCrit,done=function() barrages(barrageChance) end})
  end
@@ -231,22 +269,23 @@ function D.fight(c,f,own,k)
   leave=function() if count(fingers)>0 then set(fingers,max(0,count(fingers)-1)) end end,
   land=function(_,critical) if critical and shooting and surely.on then soon(spent) end end})
  local missiles=S.missile
- local plainCrit=missiles.critMult
+ local plainCrit=missiles and missiles.critMult
  local function shoot()
   if potency>0 then missiles.critMult=plainCrit+.25 else missiles.critMult=plainCrit end
   k.send(missiles)
   k.cast(missiles)
  end
- missiles.part=1/6
+ local volley=missiles and rows.arcaneMissiles.dur/rows.arcaneMissiles.every -- three missiles at the first rank, four at the second
+ if missiles then missiles.part=1/6 end
  -- leaves: what follows a channel is damage over time for the reference, that Touch of the Grave hears as it starts.
  spell("arcaneMissiles",{name="Arcane Missiles",channeled=true,leaves=true,price=function() return count(barrage)>0 and 0 or 1 end,
   act=function(paid)
    k.landed(S.arcaneMissiles,0,false,true)
    shooting=true
-   k.start(S.arcaneMissiles,count(barrage)>0 and .5 or 1,5,shoot,function() shooting=false;if came and surely.on then shed(surely) end end,paid>0)
+   k.start(S.arcaneMissiles,count(barrage)>0 and .5 or 1,volley,shoot,function() shooting=false;if came and surely.on then shed(surely) end end,paid>0)
   end,
   done=function() if count(barrage)>0 then set(barrage,0) end end})
- S.arcaneMissiles.part=1/6
+ if missiles then S.arcaneMissiles.part=1/6 end
  if T.arcaneWrath then
   local share=A.arcaneWrath.e[1]/100*full
   spell("arcaneWrath",{sure=arcaneCrit,power=function() return share end,quick=function() return mindful and 0 or 1 end,
@@ -256,6 +295,7 @@ function D.fight(c,f,own,k)
  local cursed=p.target.curseOfElements and 1.10 or 1
  -- Damage over time of a fire spell: no spell power for Fireball nor Frostfire Bolt, and it can strike critically.
  local function trail(key,name,scale)
+  if not S[key] then return end
   local row,base=S[key].row,S[key]
   local d=row.dot
   local mult=1
@@ -284,7 +324,7 @@ function D.fight(c,f,own,k)
   ash=trail("pyroblast","Pyroblast burn",function() return k.ticks()*fire()*(1+k.pierced()) end)
  end
  if ignite then burning[#burning+1]=ignite end
- burning[#burning+1]=flames
+ if flames then burning[#burning+1]=flames end
  if ash then burning[#burning+1]=ash end
  spell("frostfireBolt",{sure=fireCrit,scale=function() return fire()*frost() end,weak=fire,quick=still,leave=function() bites(S.frostfireBolt) end,
   land=function(amount,critical)
@@ -328,10 +368,10 @@ function D.fight(c,f,own,k)
   own.hold=function() return left()>=.99*full end
   k.start(S.evocation,1,8,function() end,function() k.regen() end,false)
  end})
- if (p.sets[526] or 0)>=2 then S.evocation.cd=S.evocation.cd+A.evocationSet.e[1]/1000 end
+ if S.evocation and (p.sets[526] or 0)>=2 then S.evocation.cd=S.evocation.cd+A.evocationSet.e[1]/1000 end
  -- Read Leyline: half a second for half more mana back during fifteen. Innervate ends it and keeps it from coming.
  local energized={dur=15,start=function() k.boost(1.5) end,fade=function() k.boost(1/1.5) end}
- if p.race=="HighOrderSkyborne" then
+ if p.race=="HighOrderSkyborne" and D.quick(p,120) then
   S.leyline=k.spell({id=1259705,name="Read Leyline",school="arcane",cast=.5,gcd=1.5,cd=120},{harmful=false,act=function() wear(energized) end})
   own.innervated=function() shed(energized) end
  end
@@ -353,7 +393,8 @@ function D.fight(c,f,own,k)
 
  -- ---- the abilities beside the spells
  local category=k.clock(1151)
- if T.presenceOfMind then
+ local slow=D.quick(p,180) -- is what comes back in three minutes and more played?
+ if T.presenceOfMind and slow then
   own.mind={at=0,clock=category}
   if style~="arcane" and style~="arcaneFire" then
    k.major({name="Presence of Mind",category=1151,categoryCd=0,fits=function() return not mindful and own.mind.at<=now() end,play=function() mindful=true end})
@@ -361,21 +402,21 @@ function D.fight(c,f,own,k)
  end
  local function mindReady() local one=own.mind;return one and not o.noMind and not mindful and one.at<=now() and one.clock.at<=now() end
  local might={mods={direct=1.3,ticks=1.3,price=1.3},dur=A.arcanePower.dur}
- if T.arcanePower then k.major({name="Arcane Power",cd=A.arcanePower.cd+(manaflare and A.manaflare.e[1]/1000 or 0),play=function() wear(might) end}) end
- if T.combustion then
+ if T.arcanePower and slow then k.major({name="Arcane Power",cd=A.arcanePower.cd+(manaflare and A.manaflare.e[1]/1000 or 0),play=function() wear(might) end}) end
+ if T.combustion and slow then
   burnout=k.major({name="Combustion",category=1151,categoryCd=0,fits=function() return crits==0 end,play=function() crits,combustion=most,10 end})
   burnout.wait=A.combustion.cd
  end
  -- One gem of each kind, the best first.
  local gems,used={"ruby","citrine","jade","agate"},0
- if not o.noGems then
+ if not o.noGems and not low then
   for i,key in ipairs(gems) do
    local a=A[key]
    k.major({name="Mana gem",category=1153,categoryCd=120,fits=function() return used==i-1 and left()+a.mana[2]<=full end,
     play=function() used=i;k.gain(a.mana[1]+(a.mana[2]-a.mana[1])*roll("gem")) end})
   end
  end
- local snap={at=0,r=T.coldSnap and record("Cold Snap")}
+ local snap={at=0,r=T.coldSnap and slow and record("Cold Snap")}
  local function coldSnap()
   snap.at=now()+A.coldSnap.cd
   S.coneOfCold.clock.at=0
@@ -524,6 +565,64 @@ function D.fight(c,f,own,k)
  end
  own.list=lists[style=="arcaneFire" and "arcaneFire" or style=="arcane" and "arcane" or style=="fire" and "fire" or style=="frostfire" and "frostfire" or "frost"]
 
+ -- ---- below level 60: what real Mages cast at one creature (docs/AVANT-60.md), by the tree that holds the most talents. What a list does
+ -- without: anything that comes back in two minutes or more, Evocation, the gems. The wand goes on when the mana is short.
+ local opening
+ if low then
+  local wand=k.wand(1+V(T,"wandSpecialization")/100)
+  local finishing=wand and o.finishing or 0
+  local AB=S.arcaneBlast
+  local build=o.charges or 2 -- how many charges are gathered before the other spells
+  -- The spell between the others, then the one that leaves first. Arcane: a volley of missiles, that he pays for when no Missile Barrage
+  -- does: five or six a minute in the logs, and hardly a bolt. Fire: Scorch for who has Improved Scorch. Each one takes less time on a whole
+  -- creature than the bolt it replaces.
+  local bolt,ball=S.frostbolt or S.fireball,S.fireball or S.frostbolt
+  local main,first=bolt,bolt
+  if style=="arcane" or style=="arcaneFire" then main,first=S.arcaneMissiles or bolt,wrath or AB or bolt
+  elseif style~="frost" then main,first=V(T,"improvedScorch")>0 and S.scorch or ball,ball end
+  local function low60(own)
+   return function(mode)
+    if (mode==AFTER or mode==FREE) and others() then return true end
+    if mode==AFTER or mode==BUSY then return end
+    local one,at
+    if finishing>0 and f.duration-now()<=finishing then return go(wand,mode,1) end
+    if barrageChance>0 and S.arcaneMissiles and seenUp(barrage) then one,at=go(S.arcaneMissiles,mode,2);if one then return one,at end end
+    one,at=own(mode);if one then return one,at end
+    one,at=go(main,mode,8);if one then return one,at end
+    return go(wand,mode,9)
+   end
+  end
+  local early={}
+  -- A Mage of Frost sends an Ice Lance behind a Frostbolt that finds the target frozen, once a single charge is left. Until level 30 his
+  -- Fire Blast helps too: half of them cast it, and a creature takes up to six per cent less time.
+  early.frost=low60(function(mode)
+   local one,at
+   if useCone and S.coneOfCold and seen(chill)==5 then one,at=go(S.coneOfCold,mode,3);if one then return one,at end end
+   if useLance and S.iceLance and count(fingers)==1 and k.casting()==S.frostbolt then one,at=go(S.iceLance,mode,4);if one then return one,at end end
+   if S.iceBarrier and useBarrier and (not frigid.on or not shorter(3,frigid.till-now())) then one,at=go(S.iceBarrier,mode,5);if one then return one,at end end
+   if p.level<30 and useBlast and S.fireBlast and ready(S.fireBlast,.2) then return go(S.fireBlast,mode,6) end
+  end)
+  early.fire=low60(function(mode)
+   local one,at
+   local pyro=S.pyroblast
+   if T.heatingUp and pyro and count(heat)==3 and k.casting()~=pyro then one,at=go(pyro,mode,3);if one then return one,at end end
+   if useBlast and S.fireBlast and ready(S.fireBlast,.2) then return go(S.fireBlast,mode,4) end
+  end)
+  early.arcane=low60(function(mode)
+   local one,at
+   if AB and (count(charges)+(k.casting()==AB and 1 or 0)<build or count(charges)>0 and shorter(charging.till-now(),k.castTime(AB))) then one,at=go(AB,mode,3);if one then return one,at end end
+   one,at=go(wrath,mode,4);if one then return one,at end
+   if useBlast and S.fireBlast and ready(S.fireBlast,.2) then return go(S.fireBlast,mode,5) end
+  end)
+  own.list=early[style] or early[style=="frostfire" and "fire" or style=="arcaneFire" and "arcane" or "frost"]
+  -- The first long spell leaves as the fight begins. The creature runs to him: five yards away on the average of twenty seconds, slowed or
+  -- not, within the reach of Cone of Cold.
+  opening=function()
+   f.distance=5
+   if first then k.open(first) end
+  end
+ end
+
  -- ---- the start. The first long spell ends as the fight begins; a frost Mage is shielded, sends a Frostbolt and
  -- blinks to the enemy, where Cone of Cold reaches.
  own.reset=function()
@@ -535,7 +634,8 @@ function D.fight(c,f,own,k)
   if own.mind then own.mind.at=0 end
   for i=#known,1,-1 do known[i]=nil end
   k.regen()
-  if own.list==lists.frost then own.prologue()
+  if opening then opening()
+  elseif own.list==lists.frost then own.prologue()
   else k.open(own.list==lists.arcane and (wrath or S.frostbolt) or own.list==lists.arcaneFire and (wrath or S.scorch) or S.pyroblast or S.fireball) end
  end
  local bolt=S.frostbolt

@@ -107,11 +107,13 @@ for key,names in pairs(groups) do for name in names:gmatch("%a+") do part[name]=
 local number={strengthOfEarthTotem=1,graceOfAirTotem=1,battleShout=1,greaterBlessingOfMight=1,greaterBlessingOfWisdom=1,manaTideTotems=1,darkInspiration=5,innervates=1,powerInfusions=1,
  atieshMage=1,atieshWarlock=1,atieshDruid=1,atieshPriest=1,stoneskinTotem=1}
 local weakens={sunder="sunderArmor",exposeArmor="exposeArmor",curseOfRecklessness="curseOfRecklessness",faerieFire="faerieFire",curseOfElements="curseOfElements",giftOfArthas="giftOfArthas"}
+-- The cat of a Hunter, by its attack speed (ManaProfiles.lua).
+local tamed={[.74]="SlowerAttackIII",[.8]="SlowerAttackII",[1.17]="FasterAttackI",[1.25]="FasterAttackII",[1.33]="FasterAttackIII",[1.43]="FasterAttackIV",[1.54]="FasterAttackV",[1.67]="FasterAttackVI",[2]="FasterAttackVII"}
 -- What the page of each class asks besides: its word for the class, the options, the distance and the reaction (presets.ts,
 -- defaults.siml, builds/*.siml).
 local pages={
  ROGUE=function() return "rogue","{}",5 end,
- HUNTER=function(o) return "hunter",'{"quiverBonus":18714,"ammo":18042,"petType":'..quote(o.pet and o.pet~="PetNone" and o.pet or "PetNone")..',"petUptime":'..(o.uptime or 1)..(o.cobra and ',"cobraReflexes":true' or "")..(o.style=="sv_weave" and ',"missedWeaves":0.1' or "").."}",(o.style=="sv_melee") and 5 or 12 end,
+ HUNTER=function(o) return "hunter",'{"quiverBonus":18714,"ammo":18042,"petType":'..quote(o.pet and o.pet~="PetNone" and o.pet or "PetNone")..',"petUptime":'..(o.uptime or 1)..(o.cobra and ',"cobraReflexes":true' or "")..(o.pet=="Cat" and tamed[o.petSpeed or 1] and ',"petAttackSpeed":'..quote(tamed[o.petSpeed]) or "")..(o.style=="sv_weave" and ',"missedWeaves":0.1' or "").."}",(o.style=="sv_melee") and 5 or 12 end,
  PALADIN=function() return "retributionPaladin","{}",25 end,
  WARRIOR=function(o) return "dpsWarrior",'{"queueDelay":250,"startingRage":50,"useBattleShout":true,"defaultStance":"WarriorStanceBerserker","stanceSnapshot":true'..(o.shoutRank7 and ',"hasBattleShoutRank7":true' or "").."}",25 end,
  MAGE=function() return "mage",'{"defaultMageArmor":"MageArmorMageArmor"}',20 end,
@@ -179,6 +181,8 @@ function X.fight(b,d)
  for j=1,30 do stats[j]=0 end
  stats[28],stats[30]=max(0,(t.armor or 3731)-(t.armorReduction or 0)),1428900
  local page,options,away,reaction,more,front,bloodless=(D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
+ -- The creature looks at who is alone: whoever strikes from up close, but for the cat that stands beside it.
+ if t.front and S.context.strikes() and not (b.options or {}).place then front=true end
  local one=object({level=tostring(t.level or 63),mobType=tostring(t.mob or 0),creatureFamily=tostring(t.family or 0),bleedImmune=bloodless and "true" or nil,stats="["..table.concat(stats,",").."]"})
  local foes={}
  for j=1,max(1,t.count or 1) do foes[j]=one end

@@ -42,18 +42,18 @@ if hunter then
 else
  assert(#S.class.profiles==2 and first.key=="UnsealedWrath" and not db.items[18482] and not db.items[13000])
  assert(not M.fits(db.items[17068],17) and db.items[14624] and fits(1886,1168) and not fits(664,22401))
- near(first.weights.holy,1.59)
+ near(first.weights.holy,1.46)
 end
 local v=L.parse(mockItem(12082))
 L.calculate(v,60);finish()
 local result=v.result
 assert(result.best and result.best.score and not result.best.dps and not result.dps)
 -- Wyrmhide's shared attack power and 15 hit rating vs 4 Agility and 15 Intellect.
-local expected=hunter and (.34*12+15*1.32-4-15*.81) or (12+15*7.76-4*1.91-15*1.48)
+local expected=hunter and (.34*12+15*1.32-4-15*.81) or (12+15*6.726-4*1.79-15*1.11)
 near(result.best.delta,expected)
 GameTooltip:hover(mockItem(12082));finish()
 local text=GameTooltip:body()
-assert(text:find("+"..(hunter and "7,7" or "98,6").." EP",1,true) and not text:find("DPS"),text)
+assert(text:find("+"..(hunter and "7,7" or "89,1").." EP",1,true) and not text:find("DPS"),text)
 GameTooltip:Hide()
 local score=S.profile().score
 L.pick=v;L.tryOn(result.best);finish()
@@ -79,7 +79,7 @@ near(worth(12082,3),expected)
 SlashCmdList.DELTASIM("combat");press(S.class.profiles[2].name);finish()
 assert(EP.profile()==S.class.profiles[2] and S.state.gearProfile==EP.profile().key)
 local new=EP.profile()
-local delta=hunter and (.39*12+15*1.43-4-15*.44) or (12+15*7.23-4*1.91-15*1.77)
+local delta=hunter and (.39*12+15*1.43-4-15*.44) or (12+15*5.958-4*1.64-15*.97)
 near(worth(12082,3),delta)
 DeltaSimDB.detailed=true
 GameTooltip:hover(mockItem(12082));finish()
@@ -105,7 +105,7 @@ EP.select(first)
 gear[3]=12082
 mockEvent("PLAYER_EQUIPMENT_CHANGED",3,true);finish()
 GameTooltip:hover(mockItem(8250));finish()
-assert(GameTooltip:body():find("-"..(hunter and "7,7" or "98,6").." EP",1,true),GameTooltip:body())
+assert(GameTooltip:body():find("-"..(hunter and "7,7" or "89,1").." EP",1,true),GameTooltip:body())
 GameTooltip:Hide()
 gear[3]=8250;mockEvent("PLAYER_EQUIPMENT_CHANGED",3,true);finish()
 local proc=L.parse(mockItem(10455));L.calculate(proc,60);finish()

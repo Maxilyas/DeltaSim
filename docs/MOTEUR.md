@@ -139,6 +139,16 @@ Six combats choisissent maintenant au moins aussi bien que vingt-quatre auparava
 
 L’Atelier donne sa couleur au nombre dès 24 combats au lieu de 60. Sur ces huit cas, la première ligne d’une liste est flattée de 1,5 DPS en moyenne et de 4,3 au plus, contre 3,8 et 6,6 avant. La pièce choisie perd 0,5 DPS sur la meilleure, contre 1,3.
 
+## Des combats courts et une durée qui varie
+
+Les boutons Solo et Donjon jouent 15 et 45 secondes, à 5 près. Jusqu’à la 0.32, leur durée était exacte, et le dernier instant décidait : en quinze secondes pile, une arme de 3,6 s place un coup de plus qu’une arme de 3,2 s. Pour un Paladin en Solo, l’écart affiché entre deux armes se trompait de 3,1 % en moyenne et de 8,2 % au pire ; pour un Guerrier Armes, de 2,6 et 6,0 %, puis de 0,8 et 2,5 % en Donjon. Un réglage resté sur une de ces durées exactes passe à 5 secondes près, une seule fois (`d.lengths`, `UI.lua`). Le joueur peut toujours en choisir une.
+
+`python tests/short.py` compare chaque build publié de chaque classe à 20 000 combats de WoWSims, en Solo, en Donjon et dans les trente premières secondes d’un raid : 204 combats. Un combat court montre ce qu’un long cache.
+
+- **Seul, le monstre fait face.** En Solo, il pare, il bloque un point et il frappe toutes les deux secondes. Jusqu’à la 0.32, DeltaSim plaçait tout le monde dans son dos : un Voleur à l’Attaque sournoise y était surestimé de 14 à 15 %, à l’Hémorragie de 7 à 9 %, un Guerrier Armes sous-estimé de 3 à 11 %, faute de rage et de parades. En Donjon et en Raid, un autre tient la cible. La salle Adversaire laisse choisir. Un Chasseur laisse son familier devant : c’est lui qui est paré et bloqué, et le Chasseur y perd de 0,5 à 1,4 % en Solo. Sans familier, la créature le regarde : s’il frappe entre deux tirs, il y perd 1,9 %, et s’il ne fait que tirer, rien.
+- **Un bijou qui ne donne que du toucher** ne sert à rien contre une créature de son niveau, que plus aucun sort ne rate. Un lanceur de sorts active alors l’autre bijou de la même famille : le Prêtre Ombre passe de -3,0 à -0,1 % de WoWSims.
+- **Rien ne se décide au tout dernier instant** : ce qui serait choisi là part hors du combat (`sim/core/spell_queueing.go`). Le Chasseur y gagnait un Tir des arcanes, 5 % en quinze secondes.
+
 ## Deux bijoux à activer
 
 Deux bijoux d’une même famille ne s’activent pas ensemble : le premier bloque l’autre pendant 10 à 30 secondes. WoWSims active d’abord celui de l’emplacement 1. Un joueur active d’abord le plus utile, et l’emplacement n’a alors aucune importance. DeltaSim s’écarte ici volontairement de sa référence.
@@ -153,26 +163,26 @@ Faire combattre chaque pièce coûte cher : 6 606 combats pour les Objectifs d�
 
 **Un pas.** Le profil porté avec un seul changement : 100 points de puissance d’attaque, 1 ou 3 % de toucher, une arme plus lente à dégâts par seconde égaux, un effet de plus. Il joue contre le profil porté avec la même chance. Six combats de raid suffisent, vingt-quatre combats courts, et un tiers pour un effet, parce que le reste du combat ne bouge pas. Le toucher d’un lanceur de sorts en demande trois fois plus : un sort sur cent qui touche ou non ne se voit qu’une douzaine de fois en quarante-huit combats.
 
-**Une pièce** devient une somme de pas : la différence entre deux profils déjà construits. Les plafonds, les ensembles, les talents et les améliorations y sont donc comptés comme en combat. Un effet perdu avec la pièce portée est mesuré une fois pour toutes ses remplaçantes. Passer d’une à deux mains est un pas aussi.
+**Une pièce** devient une somme de pas : la différence entre deux profils déjà construits. Les plafonds, les ensembles, les talents et les améliorations y sont donc comptés comme en combat. Un effet perdu avec la pièce portée est mesuré une fois pour toutes ses remplaçantes. Passer d’une à deux mains est un pas aussi, un par type d’arme. Ce qui monte les deux critiques d’un Chasseur est un seul pas : son familier prend le plus grand des deux, et le compterait deux fois.
 
 **Ce qui ne s’additionne pas** n’a pas d’estimation : d’autres talents, d’autres habitudes, une amélioration d’arme qui frappe. Ces profils combattent. Un nombre du profil que le fichier ne connaît pas n’est pas ignoré : il est mesuré tel quel. La pénétration des sorts aussi, quand elle passe la ligne sous laquelle elle ne rend rien (1 % des résistances, 5 points).
 
-**L’erreur.** L’estimation porte deux erreurs types de ses pas, une réserve de 0,5 DPS et de 6 % de la somme, et une part du DPS quand le rythme de l’arme change : 1,2 % pour le Voleur, 2 % pour le Guerrier, 2,5 % pour le Chasseur, le Paladin et le Chaman Amélioration, le double pour un changement de prise. Elle s’écrit en gris, avec « ≈ ». Elle classe et elle annonce. Elle n’est jamais un verdict.
+**L’erreur.** L’estimation porte deux erreurs types de ses pas, une réserve de 0,5 DPS et de 6 % de la somme, et une part du DPS quand le rythme de l’arme change : 1,2 % pour le Voleur, 2 % pour le Guerrier, 2,5 % pour le Chasseur, le Paladin et le Chaman Amélioration, le double pour un changement de prise. L’arme qu’un Chasseur ne porte que pour ses statistiques n’a pas cette part : elle ne frappe pas. L’estimation s’écrit en gris, avec « ≈ ». Elle classe et elle annonce. Elle n’est jamais un verdict.
 
 Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 secondes, contre 200 combats (`tests/estimate.py`) :
 
 | | Écart moyen de l’estimation | Ce que valent ces pièces | Dans les marges |
 | --- | ---: | ---: | ---: |
-| Voleur | 0,22 % du DPS | 3,1 % | 40 sur 40 |
-| Chasseur | 0,12 % du DPS | 2,5 % | 40 sur 40 |
-| Paladin | 0,63 % du DPS | 3,5 % | 39 sur 40 |
-| Mage | 0,05 % du DPS | 2,5 % | 40 sur 40 |
-| Prêtre Ombre | 0,12 % du DPS | 2,3 % | 40 sur 40 |
-| Chaman Élémentaire | 0,14 % du DPS | 4,1 % | 40 sur 40 |
-| Chaman Amélioration | 0,16 % du DPS | 2,0 % | 40 sur 40 |
-| Druide Équilibre | 0,08 % du DPS | 4,9 % | 40 sur 40 |
-| Druide Chat | 0,15 % du DPS | 2,7 % | 40 sur 40 |
-| Guerrier | 0,18 % du DPS | 3,1 % | 40 sur 40 |
+| Voleur | 0,26 % du DPS | 4,0 % | 40 sur 40 |
+| Chasseur | 0,11 % du DPS | 2,0 % | 40 sur 40 |
+| Paladin | 1,00 % du DPS | 4,3 % | 37 sur 40 |
+| Mage | 0,08 % du DPS | 2,3 % | 40 sur 40 |
+| Prêtre Ombre | 0,11 % du DPS | 2,8 % | 37 sur 40 |
+| Chaman Élémentaire | 0,10 % du DPS | 3,8 % | 40 sur 40 |
+| Chaman Amélioration | 0,21 % du DPS | 2,0 % | 40 sur 40 |
+| Druide Équilibre | 0,17 % du DPS | 4,4 % | 40 sur 40 |
+| Druide Chat | 0,16 % du DPS | 2,7 % | 40 sur 40 |
+| Guerrier | 0,82 % du DPS | 4,9 % | 39 sur 40 |
 
 Chez le Paladin, presque tout l’écart vient de trois armes à une main contre son arme à deux mains : l’estimation dit 248 à 326 DPS de moins, les combats 195 à 226. Elle se trompe sur la taille d’une perte, pas sur la réponse.
 

@@ -110,7 +110,7 @@ dps=S.results.dps;assert(dps>400 and S.results.abilities["Holy Strike"])
 E.lab("talents");W.rooms.talents.models=true;S.Draw();finish()
 local t={};for _,q in ipairs(W.rooms.talents.rows) do t[#t+1]=q.name end;t=table.concat(t," | ");assert(t=="Tes talents | Vindicte | Vindicte, Horion sacré",t)
 E.lab("sets");W.rooms.sets.models=true;S.Draw();finish()
-local n=0;for _,q in ipairs(W.rooms.sets.rows) do if q.model then n=n+1;assert(q.name:find("Vindicte"),q.name) end end;assert(n==3,n)
+local n=0;for _,q in ipairs(W.rooms.sets.rows) do if q.model then n=n+1;assert(q.name:find("Vindicte"),q.name) end end;assert(n==4,n)
 -- Without a fight: statistics, on every page and in the tooltip of a helmet that heals. Its damage is all that a tank
 -- reads of it (Facts.lua).
 local cure;for id,i in pairs(DeltaSimCatalog.items) do if i.stats and i.stats.heal and M.fits(i,1) and not i.suffix and (not cure or id<cure) then cure=id end end

@@ -119,6 +119,9 @@ def plain(token):
     first=[i for i in raw['items'] if fits(i)]
     assert set(g.DeltaSimCatalog['items'].keys())=={i['id'] for i in first}
     compare(first,False)
+    # A piece counts toward its set for a class that can wear it alone (sim/core/item_sets.go, getSetBonuses).
+    def helmet(own):return next(i for i in raw['items'] if i.get('type')==1 and i.get('setId') and i.get('classAllowlist') and (number in i['classAllowlist'])==own)
+    assert [list(g.DeltaSimProfiles.setCounts(vm.table_from({1:helmet(own)['id']})).keys()) for own in (True,False)]==[[helmet(True)['setId']],[]],token
     # Statistics can read white pieces and random greens at any level, 60 included when nothing fights for the class.
     vm.execute('if DeltaSimClasses.active.engine then function UnitLevel() return 45 end end function GetInventoryItemID() end function GetInventoryItemLink() end mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()')
     # A class with fights plays the effects of its pieces at the rate of the database. The Paladin's are older: they share

@@ -18,6 +18,15 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
    stings a fight at two targets, two at one.
 5. Every extra attack rolls Quick Strikes, the strike of Windfury Totem too (hunter/aspects.go, EV-0136): without it the
    usual fight is 0.6 % short.
+6. Strider Kick has the cooldown that Aimed Shot and Multi-Shot share, category 2 of the game's file: eight seconds after a
+   kick, six after a shot. Real fights below level 60 say so too, 71 times out of 71 (docs/AVANT-60.md).
+7. On the way in, Multi-Shot follows the sting and the Arcane Shot when he stands: 0.5 s without a step (melee.apl).
+8. Barrage is worth 5 % a point to Aimed Shot, Multi-Shot and Volley (spell 19461, class mask 143360).
+9. Savage Strikes serves Strider Kick and Wing Clip as much as Raptor Strike and Mongoose Bite (spell 19159, class mask 66, 2097152). In
+   real fights below level 60 too: 19.1 % of 1,033 blows of the first two are critical, 17.6 % of 948 of the others.
+10. What a set gives to blows it gives to shots: the 50 of attack power of Dal'Rend's Arms.
+11. Hunter's Mark, cast 22 s before the pull, runs out at 98 s. Who has no mana for another one bites no more: Expose Prey asks for it
+   (talents_survival.go, registerExposePrey).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -82,8 +91,91 @@ run("sv_weave",20)
 assert(armed-placed>=.8 and armed-placed<=1.6 and math.abs(tick-armed-3)<1e-6)
 """)
 
+def talents():
+    """Rules 6 to 8: what each technique does and when, for builds that nobody publishes."""
+    vm=modules.load("HUNTER")
+    print(vm.execute("""
+local M,E,C=DeltaSimProfiles,DeltaSimEngine,DeltaSimCharacter
+local log
+E.trace={attack=function(t,name,_,amount) log[#log+1]={t,name,amount} end}
+local presets={}
+for i,b in ipairs(DeltaSimClasses.active.builds) do if b.tier=="pre" then presets[b.style]=i end end
+local function play(style,code,fights,duration)
+ local b=M.preset(presets[style],true,"Human");b.talents=C.ParseTalentString(code);assert(M.validTalents(b.talents)==true,code)
+ local p,out=M.build(b,{duration=duration,durationVariation=0,rates={},target=M.copy(M.target)}),{};assert(not p.error,p.error)
+ for seed=1,fights do log={};E.Run(p,1,seed);out[seed]=log end
+ return out
+end
+-- 6. A hybrid with the kick, and who strikes.
+local least,seen={kick=99,shot=99},0
+for _,q in ipairs({{"sv_weave","-00530501114-5002302300502201 51"},{"sv_melee","53200005001-005005-5002302300500221"}}) do
+ for _,fight in ipairs(play(q[1],(q[2]:gsub(" ","")),20,180)) do
+  local kick,shot
+  for _,a in ipairs(fight) do
+   if a[2]=="Strider Kick" then if shot then least.shot=math.min(least.shot,a[1]-shot);seen=seen+1 end;kick=a[1]
+   elseif a[2]=="Aimed Shot" or a[2]=="Multi-Shot" then if kick then least.kick=math.min(least.kick,a[1]-kick);seen=seen+1 end;shot=a[1] end
+  end
+ end
+end
+assert(seen>300 and least.shot>5.999 and least.shot<6.3 and least.kick>8 and least.kick<9.6,seen.." "..least.shot.." "..least.kick)
+-- 7. The walk in.
+local volleys,late=0,0
+for _,fight in ipairs(play("sv_melee","53200005001-005005-5002302300500221",60,12)) do
+ for _,a in ipairs(fight) do if a[2]=="Multi-Shot" then volleys=volleys+1;assert(a[1]>3.3,a[1]) end end
+end
+assert(volleys>0 and volleys<=60,volleys)
+-- 8. The same shot, with Barrage and without it.
+local with,without=play("mm","502-0053552201523051-5",20,60),play("mm","502-0053552201520051-5",20,60)
+local n=0
+for seed=1,20 do
+ local a,b={},{}
+ for _,x in ipairs(with[seed]) do if x[2]=="Aimed Shot" then a[#a+1]=x[3] end end
+ for _,x in ipairs(without[seed]) do if x[2]=="Aimed Shot" then b[#b+1]=x[3] end end
+ if a[1] and b[1] then assert(math.abs(a[1]/b[1]-1.15)<1e-9,a[1]/b[1]);n=n+1 end
+end
+assert(n>=15,n)
+E.trace=nil
+-- 9. The same fights with the talent and without it.
+local function critical(points)
+ local hits,crits={},{}
+ E.trace={landed=function(t,name,_,dealt,critical) if dealt and dealt>0 then hits[name]=(hits[name] or 0)+1;if critical then crits[name]=(crits[name] or 0)+1 end end end}
+ local b=M.preset(presets.sv_melee,true,"Human");b.talents=C.ParseTalentString("53200005001-005005-5002302300500221")
+ local p=M.build(b,{duration=180,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error)
+ p.talents.savageStrikes=points
+ E.Run(p,120,7);E.trace=nil
+ for name,n in pairs(hits) do hits[name]=100*(crits[name] or 0)/n end
+ return hits
+end
+local strong,plain=critical(2),critical(nil)
+for name,most in pairs({["Raptor Strike"]=2.6,["Mongoose Bite"]=3,["Strider Kick"]=2.6,["Wing Clip"]=1.4}) do
+ assert(math.abs(strong[name]-plain[name]-4)<most,name.." "..strong[name].." "..plain[name])
+end
+-- 10. The sheet with the two swords, and with one of them alone.
+local function wearing(...)
+ local b=M.preset(presets.mm,true,"Human")
+ for slot=1,17 do b.gear[slot],b.ench[slot],b.suffix[slot]=nil,nil,nil end
+ for j=1,select("#",...),2 do b.gear[select(j,...)]=select(j+1,...) end
+ local p=M.build(b,{duration=60,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error);return p
+end
+local pair,left,right,none=wearing(16,12940,17,12939),wearing(16,12940),wearing(17,12939),wearing()
+assert(pair.ap-left.ap-right.ap+none.ap==50 and pair.rap-left.rap-right.rap+none.rap==50,"Dal'Rend's Arms")
+-- 11. A purse that Wing Clip empties, 32 of mana at a time with Resourcefulness, before there is enough for the mark.
+local late,early,marks=0,0,0
+do
+ local b=M.preset(presets.sv_melee,true,"Human");b.talents=C.ParseTalentString("53200015--500230230250222151")
+ local p=M.build(b,{duration=180,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error)
+ p.mana,p.mp5,p.spirit=1200,0,20
+ E.trace={attack=function(t,name) if name=="Mongoose Bite" then if t>110 then late=late+1 else early=early+1 end end end,
+  spend=function(t,mana) if mana==60 then marks=marks+1 end end}
+ E.Run(p,40,3);E.trace=nil
+end
+assert(marks==0 and late==0 and early>120,marks.." "..late.." "..early)
+return string.format("Kick and shots, %d in a row: %.2f s at least after a shot, %.2f after a kick; Multi-Shot in %d walks in of 60; Barrage on an Aimed Shot x1.15",seen,least.shot,least.kick,volleys)
+"""))
+
 def main():
     impact_boundaries()
+    talents()
     vm=modules.load("HUNTER");g=vm.globals()
     vm.execute(HOOK)
     # 1 to 3. Eight targets.

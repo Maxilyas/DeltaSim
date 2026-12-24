@@ -1,4 +1,4 @@
-# DeltaSim 0.32.0 • Guide de jeu
+# DeltaSim 0.33.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -54,7 +54,7 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ![Un Voleur de niveau 27](media/niveau-27.jpg)
 
-DeltaSim compare les statistiques des deux pièces. Le Paladin Vindicte et le Voleur peuvent aussi lire [un DPS à leur niveau](#un-dps-à-ton-niveau-en-bêta).
+DeltaSim compare les statistiques des deux pièces. Cinq classes peuvent aussi lire [un DPS à leur niveau](#un-dps-à-ton-niveau-en-bêta).
 
 - **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. À droite se lit l’écart qui pèse le plus, jamais un DPS.
 
@@ -66,14 +66,17 @@ DeltaSim compare les statistiques des deux pièces. Le Paladin Vindicte et le Vo
 
 ### Un DPS à ton niveau, en bêta
 
-Le **Paladin Vindicte** et le **Voleur** ont un DPS dès le niveau 10. Clique sur **Mon DPS (bêta)**, en bas de la page Équipement. Chaque pièce dit alors combien de DPS elle t’ajoute ou te retire, avec la même barre, et ton total se lit en bas de la fenêtre.
+Le **Paladin** Vindicte, le **Voleur**, le **Guerrier** Armes ou Fureur, le **Mage** et le **Chasseur** ont un DPS dès le niveau 10. Clique sur **Mon DPS (bêta)**, en bas de la page Équipement. Chaque pièce dit alors combien de DPS elle t’ajoute ou te retire, avec la même barre, et ton total se lit en bas de la fenêtre.
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
-- **Le combat** : toi, seul et de face, contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris.
+- **Le combat** : toi, seul contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris. Au corps à corps, elle te fait face.
 - **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
-- **C’est une estimation.** Sur de vrais combats, la moitié des Paladins fait entre 0,9 et 1,2 fois ce nombre, et la moitié des Voleurs entre 0,8 et 0,9 fois ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)). Compare-la aux tiens : page Combat, **Mes vrais combats**.
+- **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,9 et 1,2 fois ce nombre en Paladin, 0,7 et 0,9 fois en Voleur, 0,7 et 1 fois en Guerrier, 0,6 et 0,8 fois en Mage, 0,8 et 1 fois en Chasseur ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
+- **Et toi ?** Page Combat, **Mes vrais combats** : ton DPS, l’estimation, et une barre verte pour la moitié du milieu des vrais joueurs de ta classe. Au bout d’une minute de combats, une phrase te situe parmi eux. Le carnet les additionne.
 - **Pour l’éteindre** : Réglages, **Mon combat**.
+
+![Ton DPS, l’estimation, et les vrais joueurs de ta classe](media/vrais-joueurs.jpg)
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
@@ -186,8 +189,8 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 
 | Choix | Combat simulé |
 | --- | --- |
-| Solo | Un monstre de ton niveau, 15 secondes |
-| Donjon | Un boss de niveau 62, 45 secondes |
+| Solo | Un monstre de ton niveau, seul et de face, une quinzaine de secondes |
+| Donjon | Un boss de niveau 62, environ 45 secondes |
 | Raid | Un boss de niveau 63, 3 minutes |
 | Autre | Tes propres réglages, faits dans **Adversaire** |
 

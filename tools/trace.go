@@ -61,6 +61,10 @@ func main() {
 		p.Class = proto.Class_ClassPaladin
 	}
 	p.Rotation = core.GetAplRotation(dir+"/apls", apl).Rotation
+	// The file of a Paladin's build wears the outfit of the raid: the cases start from the one before it.
+	if pal {
+		p.Equipment = core.GetGearSet(dir+"/gear_sets", map[string]string{"unsealed_wrath": "default", "holy_shock": "holy_shock"}[name]).GearSet
+	}
 	if set := os.Getenv("TRACE_GEARSET"); set != "" {
 		p.Equipment = core.GetGearSet(dir+"/gear_sets", set).GearSet
 	}

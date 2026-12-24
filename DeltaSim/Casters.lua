@@ -1,5 +1,5 @@
 -- What the classes that fight with spells read besides the shared tables: CasterProfiles.lua and CasterEngine.lua.
--- Numbers of WoWSims Forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT), written by hand in the layout of
+-- Numbers of WoWSims Forever 4226019690c510b59e35680e867ee602dab5374a (MIT), written by hand in the layout of
 -- tools/casters.py. tests/mage.py compares spells, talents, auras and effects with the spell rows of that revision, and
 -- buffs, sets and drinks through the statistics of 254 sheets.
 local class=DeltaSimClasses and DeltaSimClasses.active
@@ -270,6 +270,7 @@ masterOfElements={{10,20,30}},
 missileBarrage={{20,40}},
 precision={{2,4,6}},
 shatter={{17,33,50}},
+wandSpecialization={{13,25}},
 wintersChill={{5,5,5,5,5},{20,40,60,80,100}},
 }
 -- Auras: seconds, stacks, points of each effect.

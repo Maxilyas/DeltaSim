@@ -95,6 +95,11 @@ function F.fit(text,size,w)
  end
  return (out:gsub("[%s,:]+$","")).."…"
 end
+-- A name on one line: smaller when it is too long, and cut only when the smallest size does not hold it either.
+function F.snug(text,size,w,least)
+ while size>(least or 11) and F.width(text,size)>w do size=size-1 end
+ return F.fit(text,size,w),size
+end
 -- A statistic in its own words, or in its short ones when they do not fit.
 function F.word(cell,size,w)
  if not cell.brief or F.width(cell.text,size)<=w then return cell.text end
@@ -235,8 +240,9 @@ function F.check(ui,x,y,w,h,label,on,fn,tip,what,note,color)
  end
  if what then ui.icon(x+5,y+4,h-8,what.id and what or nil,what.spell,not on);left=x+h+4 end
  local right=note and note~="" and F.width(note,12)+10 or 0
- local size=F.width(label,13)<=x+w-left-right-8 and 13 or 12
- F.text(ui,left,y,x+w-left-right-6,h,F.fit(label,size,x+w-left-right-8),on and F.ink or F.dim,size)
+ local room=x+w-left-right-8
+ local size=F.width(label,13)<=room and 13 or F.width(label,12)<=room and 12 or 11
+ F.text(ui,left,y,x+w-left-right-6,h,F.fit(label,size,room),on and F.ink or F.dim,size)
  if right>0 then F.text(ui,x+w-right-4,y,right,h,note,color or F.dim,12,"RIGHT") end
  return ui.hit(x,y,w,h,fn,tip or label,what and what.id,nil,what and what.spell)
 end

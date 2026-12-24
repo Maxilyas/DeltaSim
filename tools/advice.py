@@ -31,6 +31,7 @@ if learned~="" then
  local C=DeltaSimCharacter
  local read=C.Read
  function C.Read(settings) local p=read(settings);p.talents=C.ParseTalentString(learned);p.sources.talents="code";return p end
+ function C.Talents() return C.ParseTalentString(learned) end -- a class that casts asks for them alone (CasterProfiles.lua)
 end
 mockEvent("ADDON_LOADED","DeltaSim");mockEvent("PLAYER_ENTERING_WORLD");mockDrain()
 S,M,db,D=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimSources

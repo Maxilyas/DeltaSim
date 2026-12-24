@@ -471,7 +471,7 @@ S.state.talentString=learn(role,60);dress(60);reread();open()
 assert(S.engine=="caster" and S.mana==S.class.combat and S.mana.caster and S.unit=="DPS" and not S.ep and not S.facts.available() and R.now.key==role,tostring(S.engine))
 S.context.write(DeltaSimDB,"dungeon");S.changed();DeltaSimDB.iterations=100
 -- What a sentence must never say to somebody who fights with spells, whatever the page. His demon is never called a familiar.
-local never={"dans le dos","de dos","coups blancs","coups automatiques","main droite et","poison","Voleur","le Chasseur","Chasseurs","Paladin","familier","Sceau","Débiter","Embuscade","combo","Attaque pernicieuse",
+local never={"dans le dos","de dos","te fait face","coups blancs","coups automatiques","main droite et","poison","Voleur","le Chasseur","Chasseurs","Paladin","familier","Sceau","Débiter","Embuscade","combo","Attaque pernicieuse",
  "Cri de guerre","Force de la terre","Grâce aérienne","Marque de mort","à la mêlée","Éclair de givre","%%[sd]","%f[%a]nil%f[%A]","%f[%a]nan%f[%A]"}
 local seen={}
 function screen(where)

@@ -304,6 +304,22 @@ local c,s=only(log.cast,"Water Shield"),only(log.cast,"Earth Shock")
 for i=1,3 do near(log.mana[i].n,400,"a globe");near(log.mana[i].t-s[i].t,.01,"a hundredth of a second later",1e-3) end
 assert(c[2].t>s[3].t and c[2].t<s[4].t+1.6,"the next shield");assert(#log.mana>=6)
 ''',
+"a creature that he faces":r'''
+-- It strikes every two seconds (core/target.go). A blow that he dodges ends the cooldown of Stormstrike, one time in two with a single
+-- point of Improved Stormstrike (talents_enhancement.go). One that lands takes a globe of Water Shield, 3.5 s apart (shields.go).
+local function storms(points,front,hit,again)
+ return gaps(play({rich=true,seconds=30,talents={stormstrike=1,improvedStormstrike=points},options=but(quiet,"noStorm"),target={front=front},luck={["foe hit"]=hit,["foe avoided"]=again,["foe start"]=.5}}),"Stormstrike")
+end
+local dodged,landed=.005,.5
+each(storms(2,nil,dodged),8,"somebody else has it in front of him");each(storms(2,true,landed),8,"every blow lands");each(storms(nil,true,dodged),8,"without the talent")
+for i,want in ipairs({1.5,1.5,2,2,2}) do near(storms(2,true,dodged)[i],want,"every blow is dodged, both points "..i,.1) end
+near(storms(1,true,dodged,.49)[4],2,"one point, luck",1e-3);each(storms(1,true,dodged,.51),8,"one point, no luck")
+local function globes(front) return play({talents={waterShield=1},options=but(quiet,"noWater"),target={front=front},luck={["foe hit"]=landed,["foe start"]=.5},change=function(p) p.mana,p.spirit=20000,0 end}).mana end
+local l=globes(true);assert(#globes()==0 and #l>=6);for i=1,2 do near(l[i].n,400,"a globe");near(l[i+1].t-l[i].t,4,"the second blow after it",1e-3) end
+-- When it parries his swing, its next blow comes four tenths of its pause sooner, never under two tenths (core/attack.go, applyParryHaste).
+local function strikes(roll) return play({talents={waterShield=1},options=but(quiet,"noWater"),target={front=true},luck={["foe hit"]=landed,["foe start"]=.5,["mh hit"]=roll},change=function(p) p.mana,p.spirit=20000,0 end}).mana[1].t end
+near(strikes(.7),1.01,"its first blow",1e-3);near(strikes(.01),.41,"after a parry",1e-3)
+''',
 "rage of the farseer":r'''
 -- 30 % of speed for 25 s, every three minutes (talents_enhancement.go). Berserking a tenth for 15 s, his casts too (core/racials.go).
 local l=only(play({talents={rageOfTheFarseer=1},options=but(quiet,"noRage")}).landed,"Main Hand");near(l[2].t-l[1].t,3/1.3,"quicker",1e-4);near(l[#l].t-l[#l-1].t,3,"then as before",1e-4)
@@ -390,8 +406,8 @@ log=play({rich=true,options=but(quiet,"shock","noFlame"),gear={[13]=19950},secon
 local function smoke(count) return play({gear={[13]=13171},target={count=count},seconds=20}).r.abilities["Smokey's Lighter"].dmg end;near(smoke(3),3*smoke(1),"three enemies",.2)
 -- Frozen Heart of the Mountain: Frost and Shadow alone.
 near(first(play({rich=true,options=but(quiet,"shock"),gear={[13]=249469}}),"Earth Shock"),685.4,"not Nature");near(first(play({rich=true,options=with(but(quiet,"shock"),{shock="frost"}),gear={[13]=249469}}),"Frost Shock")-first(play({rich=true,options=with(quiet,{shock="frost"})}),"Frost Shock"),.386*29,"Frost")
--- Serpentbane Crown is a cast of a second and a half: the swing starts again after it.
-log=play({gear={[1]=274609},luck={["first swing"]=.5}});near(only(log.landed,"Main Hand")[1].t,4.5,"the first swing")
+-- Serpentbane Crown is a cast of a second and a half that leaves the swing alone (core/spelldata/attributes.go, KeepsCombatTimers).
+log=play({gear={[1]=274609},luck={["first swing"]=.5}});l=only(log.landed,"Main Hand");near(l[1].t,.05,"the first swing",.002);near(l[2].t-l[1].t,3,"the second one")
 ''',
 "weapon effects":r'''
 -- An effect that reaches the enemy beside the first, stronger against some creatures. A wound is a blow for Maelstrom Weapon.
@@ -577,6 +593,7 @@ end''')
                     if f==family and want[key,field] is not None and any(b.get(w,0)&v for w,v in bits.items()):want[key,field]=done(want[key,field],value(k));links+=1
             # An imbue is an enchant: its attack power is in the order of the row (weapon_imbues.go). Mana Spring counts whole points.
             if name=="elementalWeapons":want["windfury","ap"]*=1+value(2)/100
+            want["shield","crit"]=bare["shield","crit"] # an orb of Lightning Shield never strikes critically (shields.go)
             if name=="restorativeTotems":want["spring","mp5"]=int(10*(1+value(0)/100)+1e-9)*2.5
             have=state(**{name:n})
             for q in want:same((name,n)+q,have[q],want[q])

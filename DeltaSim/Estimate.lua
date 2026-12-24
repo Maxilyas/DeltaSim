@@ -13,7 +13,7 @@ local abs,sqrt,log,max,min=math.abs,math.sqrt,math.log,math.max,math.min
 
 -- ---- the statistics that a fight reads, with the step that measures them. Small enough to stay on the same slope,
 -- large enough to be seen in a few fights. A cap bends the slope of hit and expertise: measured at one and at three.
-local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
+local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,wandHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
 local sided={crit=3,rangedCrit=3,mana=500}
 local capped={hit=true,rangedHit=true,expertise=true}
 local rates={hasteMult=true,rangedSpeed=true,castSpeed=true}
@@ -59,9 +59,9 @@ local function add(terms,s,times)
  s.use,s.count=max(s.use,abs(times)),s.count+1
 end
 local function shift(k,d) return function(p) p[k]=p[k]+d end end
--- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer (CasterEngine.lua,
+-- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer at level 60 (CasterEngine.lua,
 -- ShamanStrikes.lua).
-local function serves(points) return points/(points+499)>=.01 and points or 0 end
+local function serves(points,level) return points/(points+8*(level or 60)+19)>=.01 and points or 0 end
 -- Pieces that a class reads by their number (PaladinCombat.lua, WarriorCombat.lua), then the effects of its engine.
 local LIBRAM=23203
 local function effectOf(p,slot)
@@ -102,13 +102,14 @@ local function crossed(id,a,b)
 end
 
 -- From one hand to two, or back: the same weapon held the other way, without the off hand that it pushes out, with the
--- list of the class that follows the grip (WarriorProfiles.lua). Seen once for all the weapons of that kind.
+-- list of the class that follows the grip (WarriorProfiles.lua). Seen once for all the weapons of that type: a dagger has a pace of its
+-- own, that the other hand hides (normalized speeds).
 local function grip(ref,p)
  if not ref.mh or not p.mh or (ref.mh.two or false)==(p.mh.two or false) or p.oh and not ref.oh then return end
  for k,v in pairs(p.options) do if k~="style" and not same(v,ref.options[k]) then return end end
  for k in pairs(ref.options) do if k~="style" and p.options[k]==nil then return end end
  return function(q)
-  q.options.style,q.mh.two=p.options.style,p.mh.two
+  q.options.style,q.mh.two,q.mh.type=p.options.style,p.mh.two,p.mh.type
   if not p.oh then
    q.oh,q.equipment[17],q.enchants.oh=nil,p.equipment[17],nil
    if q.ench then q.ench[17]=nil end
@@ -121,19 +122,34 @@ function Q.read(m,p)
  local ref,terms,blind=m.ref,{},nil
  local quiet=S.mana and S.mana.silent or silent -- a field that a class counts in others
  local function dark(why) blind=blind or {};blind[#blind+1]=why end
+ -- Only a weapon that strikes or shoots in the fight changes its rhythm: the blade of who shoots is read by his hawk, and by nothing else.
+ local fights=S.class and S.class.combat
+ local arms=fights and fights.arms and table.concat(fights.arms(p)," ")
+ local function swings(h) return not arms or arms:find(h,1,true)~=nil end
  local held=grip(ref,p)
  local empty=held and ref.oh and not p.oh
  if held then
-  add(terms,step(m,"grip "..(p.mh.two and "two" or "one")..(empty and " alone" or ""),held),1)
-  terms.held=true
+  add(terms,step(m,"grip "..(p.mh.two and "two " or "one ")..tostring(p.mh.type)..(empty and " alone" or ""),held),1)
+  terms.held=swings("mh")
+ end
+ -- The pet of a Hunter takes the better of his two chances of a critical strike: what moves both counts once for it.
+ local both=0
+ if S.mana and S.mana.hunter and ref.crit and ref.rangedCrit then
+  local close,far=p.crit-ref.crit,p.rangedCrit-ref.rangedCrit
+  if close*far>0 then
+   both=close>0 and min(close,far) or max(close,far)
+   local by=both>0 and 3 or -3
+   add(terms,step(m,"crits"..(by>0 and "+" or "-"),function(q) q.crit,q.rangedCrit=q.crit+by,q.rangedCrit+by end),both/by)
+  end
  end
  for k,v in pairs(p) do
   local old=ref[k]
-  if apart[k] or silent[k] or quiet[k] or old==v then
+  if both~=0 and (k=="crit" or k=="rangedCrit") then old=old+both end
+  if apart[k] or silent[k] or quiet[k] or old==v or both~=0 and (k=="crit" or k=="rangedCrit") and abs(v-old)<1e-9 then
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
    add(terms,step(m,k.."+",function(q) q[k],q.power[k]=q[k]+60,(q.power[k] or 0)+60 end),(v-old)/60)
-  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
+  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v,ref.level)-serves(old,ref.level))/(serves(old+60,ref.level)-serves(old,ref.level)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
    -- Five hundred points of mana are more than half of what a character of level 20 has: a twelfth of it stays on the same slope.
@@ -167,23 +183,24 @@ function Q.read(m,p)
   if d~=0 then add(terms,step(m,"stats."..k,function(q) q.stats[k]=(q.stats[k] or 0)+by end),d/by) end
  end
  -- A weapon: the one in hand stretched to the new speed, its damage per second unchanged, then the damage that is
- -- missing. Half of a blow counts by swing and half by second.
+ -- missing. Half of a blow counts by swing and half by second. A wand only shoots: all of it counts by shot.
  for _,h in ipairs(hands) do
   local a,b=ref[h],p[h]
   if a and b then
    local ratio=b.speed/a.speed
-   if abs(ratio-1)>.02 or a.type~=b.type then terms.loose=true end
+   if (abs(ratio-1)>.02 or a.type~=b.type) and swings(h) then terms.loose=true end
    if abs(ratio-1)>1e-6 then
     local by=ratio>1 and 1.35 or .75
     add(terms,step(m,h..(ratio>1 and " slow" or " fast"),function(q) local w=q[h];w.speed,w.min,w.max=w.speed*by,w.min*by,w.max*by end),log(ratio)/log(by))
    end
    local missing=(b.min+b.max-(a.min+a.max)*ratio)/2
    if abs(missing)>1e-6 then
-    add(terms,step(m,h.." damage",function(q) local w=q[h];w.min,w.max=w.min+15,w.max+15 end),missing/15*(.5+.5/ratio))
+    add(terms,step(m,h.." damage",function(q) local w=q[h];w.min,w.max=w.min+15,w.max+15 end),missing/15*(a.type=="Wand" and 1/ratio or .5+.5/ratio))
    end
    local skill=(b.skill or 0)-(a.skill or 0)
    if skill~=0 then add(terms,step(m,h.." skill",function(q) q[h].skill=(q[h].skill or 0)+3 end),skill/3) end
-   if b.type~=a.type then local kind=b.type;add(terms,step(m,h.." type "..tostring(kind),function(q) q[h].type=kind end),1) end
+   if b.type~=a.type and not (held and h=="mh") then local kind=b.type;add(terms,step(m,h.." type "..tostring(kind),function(q) q[h].type=kind end),1) end
+   if b.school~=a.school then local kind=b.school;add(terms,step(m,h.." school "..tostring(kind),function(q) q[h].school=kind end),1) end -- a wand
    if (b.two or false)~=(a.two or false) and not held then dark(h.." two") end
   elseif (a or b) and not (h=="oh" and empty) then dark(h) end
  end

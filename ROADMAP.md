@@ -4,9 +4,9 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.32 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.33 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Le DPS « bêta » avant le niveau 60 pour les autres classes**, après le Paladin et le Voleur : le Guerrier, le Mage et le Chasseur d’abord ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
+3. **Le DPS « bêta » avant le niveau 60 pour les quatre classes qui restent** : le Démoniste, le Prêtre Ombre, le Chaman et le Druide ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
 4. **Allumer la bêta d’office**, quand elle aura servi en jeu sans surprise.
 5. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
@@ -16,6 +16,21 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.33.0 · 24 décembre 2026 · Cinq classes ont leur DPS, et tu te compares aux vrais joueurs
+
+- **Mon DPS (bêta) pour trois classes de plus** : le Guerrier Armes ou Fureur, le Mage et le Chasseur rejoignent le Paladin Vindicte et le Voleur, du niveau 10 au niveau 59 ([comment il est calculé](docs/AVANT-60.md)). L’écart moyen avec WoWSims est de 0,06 à 0,13 %.
+- **Où tu te situes** : dans « Mes vrais combats », une barre montre ce que fait la moitié du milieu des vrais joueurs de ta classe, et une phrase te place parmi eux au bout d’une minute de combats. 705 personnages en montée de niveau, 1,57 million de coups lus dans des rapports publics ([les mesures](docs/AVANT-60.md#ce-qui-le-prouve)).
+- **Des points de talents en avance** : l’Héritage de ton compte peut te les donner jusqu’à cinq niveaux plus tôt. Une technique apprise ainsi compte dès que tu l’as.
+- **Seul au niveau 60, le monstre te fait face.** Il pare, il bloque et il te frappe. DeltaSim te plaçait dans son dos : un Voleur à l’Attaque sournoise y était surestimé de 15 %, un Guerrier Armes sous-estimé de 3 à 11 %. Un Chaman Amélioration qui esquive ou qui pare retrouve sa Frappe-tempête. Dans la salle Adversaire, tu choisis où tu te tiens.
+- **Solo et Donjon ne durent plus un nombre exact de secondes** : cinq de plus ou de moins à chaque combat. Un dernier coup, juste avant la fin, faussait la comparaison de deux armes, jusqu’à 8 %. Les 68 builds publiés sont maintenant comparés à WoWSims dans ces combats courts aussi.
+- **L’Huile d’immolation fait repartir ton coup d’arme de zéro** : WoWSims l’a mesuré le 24 décembre. Elle passait pour rapporter 19 DPS à tout le monde. En raid, elle en rapporte 7 à un Voleur Estropier et 2 au Chasseur en mêlée, et elle en coûte 5 à un Voleur Combat, 1 à 11 au Paladin.
+- **Le butin d’Umbrinoth et de Nythus**, et les nouvelles tenues de WoWSims pour le Paladin, le Prêtre Ombre et le Chaman Amélioration.
+- **Chasseur de niveau 60** : Barrage renforce aussi Visée et Salve, Strider Kick partage leur recharge, la vitesse d’un félin se lit sur ton familier, et ce qu’un ensemble donne sert aussi tes tirs. Une arme que tu portes pour ses statistiques a une marge dix fois plus étroite.
+- **Lanceurs de sorts** : quand plus aucun sort ne rate, un bijou qui ne donne que du toucher laisse passer l’autre. Un Prêtre Ombre y gagne 3 % en Solo.
+- **Guerrier** : un bijou qui appelle une créature ou lance une bombe attend que rien d’autre ne puisse partir, comme dans WoWSims. En combat court, le Dragonnet d’arcanite passait pour rapporter quatre fois trop.
+- **Guerrier et Voleur morts-vivants** : leur pouvoir de race peut rater, et il entend les saignements.
+- **La bêta du Paladin et du Voleur** : une créature qui bloque retire un point de dégâts, et un coup que tu pares fait partir le tien plus tôt. Le Paladin monte de 2 %.
 
 ### 0.32.0 · 24 décembre 2026 · Ton DPS dès le niveau 10, en bêta
 

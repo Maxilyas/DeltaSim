@@ -291,21 +291,41 @@ D.weights={
  end},
  {label="Mana par 5 s",unit="mp5",delta=20,change=function(p) p.mp5=p.mp5+20 end},
 }
+-- What comes back in two minutes or more is not kept for one creature: below level 60 it is only played for who says so.
+function D.quick(p,cd) return p.level>=60 or cd<120 or p.options.cooldowns==true end
+-- The levels of the target above his. A spell misses four times in a hundred at the same level, one more for each level above, seventeen from
+-- the third on, one less for each level below (core/target.go, spellMissChance). At level 60 the addon offers no target below: they count as
+-- his own there.
+function D.above(p) return max((p.level or 60)<60 and -4 or 0,min(3,(p.target.level or 63)-(p.level or 60))) end
 -- What is left to gain against this target (Encounter.lua): misses, then what the character already has.
 function D.caps(p)
- local level=max(0,min(3,(p.target.level or 63)-60))
+ local level=D.above(p)
  local miss=(level==3 and 17 or 4+level)-p.spellHit
  local list={{T("caps.spells"),max(0,miss)},{T("caps.spellCrit"),p.spellCrit}}
  if p.castSpeed>1 then list[#list+1]={T("caps.cast"),100*(p.castSpeed-1)} end
- if p.pierce>0 then list[#list+1]={T("caps.pierce"),100*p.pierce/(p.pierce+499)} end
+ if p.pierce>0 then list[#list+1]={T("caps.pierce"),100*p.pierce/(p.pierce+8*(p.level or 60)+19)} end
  return list
 end
 
 -- ---- the profile
+-- What a wand shoots: one of the schools, or a blow that armor stops (tools/caster_ranks.py).
+local schools
+local function shoots(id)
+ if not schools then
+  schools={}
+  for school,list in pairs(D.ranks and D.ranks.wands or {}) do for _,wand in ipairs(list) do schools[wand]=school end end
+ end
+ return schools[id]
+end
+-- b.at: the level where the fights are played, 60 when it says nothing. Below it the bare character is the one of Growth.lua, every
+-- spell has the last rank that this level can learn (D.known), and the wand joins the fight. b.unlearned: the ranks that the client
+-- says he has not learned, by spell. b.lack[18]: the points of skill that he lacks with a wand.
 function M.build(b,settings)
  if points() then return plain.build(b,settings) end
  settings=settings or {}
- local p={level=60,key=class.key,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
+ local level=b.at or 60
+ local low=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
+ local p={level=level,unlearned=b.unlearned,key=class.key,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
   talents=M.copy(b.talents or {}),options=M.copy(b.options or {}),buffs=M.copy(b.buffs or {}),consumes=M.copy(b.consumes or {}),stones=M.copy(b.stones or {}),
   equipment=M.copy(b.gear),ench=M.copy(b.ench or {}),sets=M.setCounts(b.gear),enchants={},poisons={},partial={},warnings={},stats={},rates=M.copy(settings.rates or {})}
  local here=M.areas(p.target)
@@ -345,7 +365,15 @@ function M.build(b,settings)
  end
  p.options.style=D.style(b)
  for id,n in pairs(p.sets) do
-  for step,stats in pairs(X.sets[id] or {}) do if n>=step then add(M.setStats(id,step,stats,here)) end end
+  -- Below level 60 the statistics of the other sets are read from the spells of their bonuses, as where nothing fights (Armory.lua): only
+  -- a bonus that does something else is left out, and said.
+  local given,open=X.sets[id],false
+  if low and not given and db.setGives[id] then
+   given=db.setGives[id]
+   for step in pairs(db.setOpen[id]) do open=open or n>=step and not (X.bonuses[id] and X.bonuses[id][step]) end
+  end
+  for step,stats in pairs(given or {}) do if n>=step then add(M.setStats(id,step,stats,here)) end end
+  if open then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
   for step,row in pairs(X.against[id] or {}) do
    if n>=step and row.mob==p.target.mob then add(row.stats);p.steadyMult=(p.steadyMult or 1)*(row.times or 1) end
   end
@@ -356,7 +384,7 @@ function M.build(b,settings)
  -- 13937 is used before every fight. Atiesh gives its wearer what it gives the group.
  if b.gear[16]==13937 then add(X.buffs.headmastersCharge) end
  if b.gear[16]==22589 then add({sc=2}) end
- for name,on in pairs(p.buffs) do if on then add(db.buffs[name]) end end
+ for name,on in pairs(p.buffs) do if on then add(low and D.gives and D.gives(p,name) or db.buffs[name]) end end
  add(M.brews(p))
  if D.brings then add(D.brings(p)) end -- the companion of the character
  for id in pairs(p.consumes) do
@@ -376,37 +404,72 @@ function M.build(b,settings)
  if scroll then add(scroll.stats) end
  if b.fallback then warn(T("warn.model",DeltaSim.modelName(class.key.."."..(p.options.style or "")))) end
  if (db.items[b.gear[16]] or {}).hand==4 and b.gear[17] then p.error=T("error.offHand") end
- if b.level and b.level~=60 then p.error=T("error.level") end
+ if b.level and b.level~=60 and not b.at or low and not D.ranks then p.error=T("error.level") end
  if not b.loose and not M.validTalents(V) then p.error=T("error.ranks") end
 
  -- One floor at the end: the multipliers of a statistic act on what is not rounded yet.
  local race=races[b.race] or races.Human
  local kings=p.buffs.greaterBlessingOfKings and 1.10 or p.buffs.campFishBowl and 1.08 or 1
- local v=D.value(V,b)
+ local v=D.value(V,b,p)
  p.intMult=kings*(1+(v.int or 0)/100)
  p.spiMult=kings*(1+(v.spi or 0)/100)*(b.race=="Human" and 1.1 or 1)*(p.buffs.darkInspiration and 1.15 or 1)
  local function stat(base,word,mult) return floor((base+(t[word] or 0))*mult+1e-8) end
- p.intellect=stat(bare[1]+race[1],"int",p.intMult)
- p.spirit=stat(bare[2]+race[2],"spi",p.spiMult)
- p.stamina=stat(bare[3]+race[3],"sta",kings*(1+(v.sta or 0)/100))
+ p.intellect=stat(low and low.int or bare[1]+race[1],"int",p.intMult) -- a bare character already has what his people adds
+ p.spirit=stat(low and low.spi or bare[2]+race[2],"spi",p.spiMult)
+ p.stamina=stat(low and low.sta or bare[3]+race[3],"sta",kings*(1+(v.sta or 0)/100))
  p.manaMult=(b.race=="Gnome" and (class.key=="MAGE" or class.key=="PRIEST" or class.key=="WARLOCK") and 1.05 or 1)*(1+(v.mana or 0)/100)
- p.baseMana=bare[4]
- p.mana=(bare[4]+20+(p.intellect-20)*15+(t.mana or 0))*p.manaMult
- p.maxHealth=(bare[5]+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
+ p.baseMana=low and low.mana or bare[4]
+ p.mana=(p.baseMana+20+(p.intellect-20)*15+(t.mana or 0))*p.manaMult
+ p.maxHealth=((low and low.hp or bare[5])+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
  p.mp5=t.mp5 or 0
  p.sp=t.sp or 0
  p.power={}
  for _,school in ipairs(D.schools) do p.power[school]=t[school] or 0;p[school]=p.power[school] end
  p.pierce=(t.pierce or 0)+(v.pierce or 0)
  p.spellHit=(t.hr or 0)/10+(t.sh or 0)+(v.hit or 0)
- p.critPerInt=bare[7]
+ p.critPerInt=low and DeltaSimGrowth.intellect(max(10,level)) or bare[7] -- the line of Growth.lua means nothing for a caster below level 10
  p.baseSpellCrit=bare[6]
- p.spellCrit=bare[6]+p.intellect*bare[7]+(t.cr or 0)/14+(t.sc or 0)+(v.crit or 0)+(b.race=="Human" and 1 or 0)
+ p.spellCrit=bare[6]+p.intellect*p.critPerInt+(t.cr or 0)/14+(t.sc or 0)+(v.crit or 0)+(b.race=="Human" and 1 or 0)
  p.castSpeed=(1+(t.haste or 0)/1000)*1.01^(t.cast or 0)*(b.race:find("Skyborne") and 1.02 or 1)
  p.cast=100*(p.castSpeed-1)
  p.castingRegen=v.casting or 0
+ -- The wand: its shots miss as those of a bow do, hit of spells aside (core/spell_outcome.go, OutcomeRangedHitAndMagicCrit). At level 60
+ -- no list of the reference takes it in hand.
+ local wand=low and db.items[b.gear[18]]
+ if wand and wand.ranged==5 and M.fits(wand,18) and wand.low and (wand.speed or 0)>0 then
+  p.bow={type="Wand",speed=wand.speed,min=wand.low,max=wand.high,skill=-(b.lack and b.lack[18] or 0),school=shoots(b.gear[18])}
+  p.wandHit=(t.hr or 0)/10+(t.hit or 0)+(t.rhit or 0)
+ end
  if D.finish then D.finish(p,b,warn) end
  return p
+end
+-- The rows of the spells at the level of these fights: those of level 60 (Casters.lua), with the numbers of the last rank that this level
+-- can learn and that the client does not call unknown (MageRanks.lua, D.ranks). No row when there is none. A talent teaches the first rank of
+-- its spell whatever the level (D.taught): a talent of the account gives the points of a tree up to five levels early, and a rank under its
+-- level has its plain points. A channel gives its cost and its pace to its own row, and the points of a hit to the row of what it fires
+-- (D.fires).
+function D.known(p,spells)
+ if p.level>=60 then return spells end
+ local out,missing,taken={},p.unlearned or {},p.talents or {}
+ for word,list in pairs(D.ranks) do for j=#list,1,-1 do
+  local q,row=list[j],spells[word]
+  if (q[2]<=p.level or j==1 and D.taught and D.taught[word] and (taken[word] or 0)>0) and not missing[q[1]] then
+   local grown=max(0,min(p.level,q[4])-q[2])
+   local one={id=q[1],cost=q[3]>=0 and q[3] or false,share=q[3]<0 and -q[3] or nil}
+   local fired=D.fires and D.fires[word]
+   if fired then
+    one.every,one.dur=q[5],q[5]*q[6]
+    out[fired]=setmetatable({base=q[7],gain=grown*q[8],coef=q[9]},{__index=spells[fired]})
+   elseif q[9] then
+    one.cast,one.base,one.gain,one.spread,one.coef=row.cast and q[5],q[6],grown*q[7],q[8],q[9]
+    if q[12] then one.dot={tick=q[10],coef=q[11],period=row.dot.period,count=q[12]} end
+   end
+   one.given=q[5]
+   out[word]=row and setmetatable(one,{__index=row}) or one
+   break
+  end
+ end end
+ return out
 end
 -- What the talents of the class give outside of a fight: int, spi, sta, mana in per cent, pierce, hit, crit in points, casting
 -- the share of the Spirit that goes on while casting. The file of the class fills it.

@@ -26,7 +26,9 @@ function E.setupAbilities(c,p,val)
  -- Facing the target (p.target.front), as who fights alone: it parries and blocks, Backstab and Ambush cannot be placed (backstab.go,
  -- ambush.go), and a Vanish would end the fight. Who opens from stealth has come from behind: it turns to him once he has struck.
  c.front=p.target and p.target.front
- if c.front or c.rank("Vanish")==0 then c.useVanishGarrote=false end
+ c.parries=c.front and p.target.strikes~=false and DeltaSimGrowth.parry(p,(p.target.level or 63)-(p.level or 60)) or nil
+ -- Alone, who vanishes loses the creature. In front of one that somebody else holds, Dirty Deeds still finds its throat.
+ if c.front and (p.target.strikes~=false or (T.DirtyDeeds or 0)==0) or c.rank("Vanish")==0 then c.useVanishGarrote=false end
  if c.front then c.backstab,c.ambushVanish,c.ambushGhost=nil,nil,nil end
  if low then
   local daggers=c.mh.type=="Dagger" and c.dw and c.oh.type=="Dagger"
@@ -217,6 +219,14 @@ function E.NewFight(c)
   local f=old/new
   if mhNext>t then mhNext=snap(t+(mhNext-t)*f) end
   if dual and ohNext>t then ohNext=snap(t+(ohNext-t)*f) end
+ end
+ -- The creature in front of him strikes back every two seconds: a blow that he parries brings his next swing sooner.
+ if c.parries then
+  local function struckBack(ev)
+   ev.t=snap(t+2)
+   if roll("foe hit")<c.parries and mhNext>t then mhNext=snap(t+DeltaSimGrowth.sooner(mhNext-t,mhSpeed/haste())) end
+  end
+  c.meet=function() schedule(roll("foe start")*2,struckBack) end
  end
  local function power()
   local ap=baseAP+buffAP
@@ -1538,7 +1548,14 @@ function E.NewFight(c)
   front=c.front and not stealth
  end
  X=E.Extras(c,{
-  roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=gain,record=record,
+  -- What a piece deals of physical damage to the marked target feeds Death Mark like his own blows (death_mark.go).
+  spell=function(r,base,u,always,noCrit,physical)
+   local before=r.dmg
+   local landed=spell(r,base,u,always,noCrit,physical)
+   if landed and physical==true and markUntil>t then mark(r.dmg-before) end
+   return landed
+  end,
+  roll=roll,schedule=schedule,buff=buff,apply=apply,targets=targets,gain=gain,record=record,
   now=function() return t end,left=function() return duration-t end,
   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
   critical=function(u) if spellStats~=stats then spellTable() end return u<spellCrit end,
@@ -1550,6 +1567,11 @@ function E.NewFight(c)
   power=function(n) bonusSP=bonusSP+(n or 0);return bonusSP end,
   totem=function(at) totemUntil=at end,juju=function(at) jujuUntil=at end,
   gcd=function(at) if at then gcdUntil=at;slowMoved=true end return gcdUntil end,
+  restart=function(at)
+   local from,h=at or t,haste()
+   local main,off=snap(from+mhSpeed/h),dual and snap(from+ohSpeed/h/2) or huge
+   if savedMH then savedMH,savedOH=main,off else mhNext,ohNext=main,off end
+  end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })
@@ -1563,6 +1585,7 @@ function E.NewFight(c)
    local r=record("Premeditation");r.casts=r.casts+1
   end
   if c.blackthorne then schedule(duration*.75,function() apply({crit=6},1) end) end
+  if c.meet then c.meet() end
   if pauseAt>0 or pauseEnd<=0 then look() end
   play()
   return duration

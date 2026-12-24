@@ -1,20 +1,20 @@
-# DeltaSim 0.32.0 • Comparaisons avec WoWSims Forever
+# DeltaSim 0.33.0 • Comparaisons avec WoWSims Forever
 
-DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b), le simulateur de la communauté, à la révision `55cd345487e2d4b3d993e616439817c986850e3b`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
+DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a), le simulateur de la communauté, à la révision `4226019690c510b59e35680e867ee602dab5374a`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
 
 ## En bref
 
 | Classe | Cas à une cible | Écart absolu moyen | Objectif de travail | Cas à plusieurs cibles | Écart absolu moyen |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,12 % | 0,30 % | 14 | 0,14 % |
-| Chasseur | 35 | 0,19 % | 0,50 % | 25 | 0,21 % |
-| Paladin | 13 | 0,29 % | 0,50 % | 10 | 0,35 % |
+| Chasseur | 35 | 0,21 % | 0,50 % | 25 | 0,24 % |
+| Paladin | 14 | 0,20 % | 0,50 % | 10 | 0,31 % |
 | Mage | 72 | 0,18 % | 0,50 % | 30 | 0,17 % |
-| Prêtre Ombre | 35 | 0,13 % | 0,50 % | 5 | 0,11 % |
+| Prêtre Ombre | 35 | 0,13 % | 0,50 % | 5 | 0,04 % |
 | Chaman Élémentaire | 28 | 0,11 % | 0,50 % | 10 | 0,13 % |
 | Druide Équilibre | 23 | 0,12 % | 0,50 % | 5 | 0,08 % |
 | Démoniste | 75 | 0,13 % | 0,50 % | 25 | 0,13 % |
-| Chaman Amélioration | 28 | 0,12 % | 0,30 % | 20 | 0,10 % |
+| Chaman Amélioration | 28 | 0,12 % | 0,30 % | 20 | 0,09 % |
 | Druide Chat | 50 | 0,08 % | 0,30 % | 20 | 0,06 % |
 | Guerrier | 46 | 0,17 % | 0,50 % | 15 | 0,13 % |
 
@@ -34,33 +34,33 @@ Les objectifs de travail à une cible sont atteints, avec peu de marge. Une moye
 
 | Rotation | Équipement | Durée | Buffs | Écart |
 | --- | --- | ---: | --- | ---: |
-| Survie hybride | Pré-raid | 180 s | Non | +0,80 % |
-| Horion sacré | Arme remplacée | 180 s | Oui | +0,54 % |
-| Survie mêlée | Pré-raid | 45 s | Oui | +0,54 % |
+| Survie mêlée | Pré-raid | 45 s | Oui | +0,63 % |
+| Horion sacré | Pré-raid | 180 s | Non | -0,53 % |
 | Fureur, arme à deux mains | Pré-raid | 45 s | Oui | +0,53 % |
-| Horion sacré | Pré-raid | 180 s | Oui | +0,52 % |
-| Horion sacré | Bijou retiré | 180 s | Oui | +0,52 % |
 | Armes | Phase 1 | 45 s | Non | -0,49 % |
 | Vindicte | Arme remplacée | 180 s | Oui | -0,48 % |
+| Maîtrise des bêtes | Torse retiré | 180 s | Oui | -0,44 % |
+| Fureur, arme à deux mains | Pré-raid | 45 s | Non | -0,43 % |
+| Précision | Arme remplacée | 180 s | Oui | +0,42 % |
 
 Quand une seule pièce change :
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
 | Armes | Arme remplacée | +10,07 | +12,32 | -2,26 |
-| Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,21 |
+| Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,20 |
 | Fureur, deux armes | Arme gauche remplacée | +13,60 | +11,53 | +2,07 |
-| Survie mêlée | Torse retiré | -27,72 | -29,61 | +1,89 |
+| Survie mêlée | Torse retiré | -27,56 | -29,61 | +2,05 |
 | Vindicte | Arme remplacée | +20,05 | +21,76 | -1,70 |
 
 ### Durée variable
 
-Les mêmes 94 cas avec une durée tirée à ± 5 secondes, comme l’addon le fait par défaut (`tests/varied_check.py`).
+Les mêmes 95 cas avec une durée tirée à ± 5 secondes, comme l’addon le fait par défaut (`tests/varied_check.py`).
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les changements de pièce | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 0,18 % | 0,72 % | 0,85 DPS | 1,81 DPS |
-| Paladin | 13 | 0,28 % | 0,50 % | 0,84 DPS | 1,92 DPS |
+| Chasseur | 35 | 0,23 % | 0,44 % | 0,81 DPS | 1,64 DPS |
+| Paladin | 14 | 0,27 % | 1,18 % | 1,46 DPS | 2,38 DPS |
 | Guerrier | 46 | 0,19 % | 0,53 % | 1,07 DPS | 2,82 DPS |
 
 ## Combats à plusieurs cibles
@@ -70,9 +70,9 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur le gain |
 | --- | ---: | ---: | ---: | ---: |
 | Voleur | 14 | 0,14 % | 0,23 % | 1,19 DPS |
-| Chasseur | 25 | 0,21 % | 0,58 % | 1,30 DPS |
-| Paladin | 10 | 0,35 % | 0,56 % | 1,04 DPS |
-| Guerrier | 15 | 0,13 % | 0,31 % | 1,93 DPS |
+| Chasseur | 25 | 0,24 % | 0,57 % | 1,32 DPS |
+| Paladin | 10 | 0,31 % | 0,56 % | 1,25 DPS |
+| Guerrier | 15 | 0,13 % | 0,31 % | 2,01 DPS |
 
 | Profil | Cibles | DPS DeltaSim | DPS WoWSims | Écart | Gain DeltaSim | Gain WoWSims |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -97,48 +97,48 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Death Mark + SnD · Pré-raid | 1 | 1161,81 | 1158,61 | +0,28 % | +0,00 | +0,00 |
 | Death Mark + SnD · Pré-raid | 2 | 1165,18 | 1162,50 | +0,23 % | +3,37 | +3,88 |
 | Death Mark + SnD · Pré-raid | 4 | 1171,93 | 1169,23 | +0,23 % | +10,12 | +10,61 |
-| Précision | 1 | 644,34 | 642,74 | +0,25 % | +0,00 | +0,00 |
-| Précision | 2 | 674,55 | 673,37 | +0,17 % | +30,21 | +30,64 |
-| Précision | 3 | 710,25 | 711,09 | -0,12 % | +65,91 | +68,35 |
-| Précision | 4 | 719,58 | 721,79 | -0,31 % | +75,24 | +79,05 |
-| Précision | 5 | 735,90 | 737,43 | -0,21 % | +91,56 | +94,69 |
-| Précision | 8 | 785,06 | 787,47 | -0,30 % | +140,73 | +144,73 |
-| Maîtrise des bêtes | 1 | 707,44 | 708,95 | -0,21 % | +0,00 | +0,00 |
-| Maîtrise des bêtes | 2 | 721,42 | 723,57 | -0,30 % | +13,98 | +14,62 |
-| Maîtrise des bêtes | 3 | 755,62 | 754,69 | +0,12 % | +48,18 | +45,74 |
-| Maîtrise des bêtes | 4 | 759,68 | 761,67 | -0,26 % | +52,24 | +52,72 |
-| Maîtrise des bêtes | 5 | 775,15 | 776,09 | -0,12 % | +67,71 | +67,14 |
-| Maîtrise des bêtes | 8 | 821,53 | 821,85 | -0,04 % | +114,09 | +112,90 |
-| Survie distance | 1 | 528,41 | 527,37 | +0,20 % | +0,00 | +0,00 |
-| Survie distance | 2 | 553,84 | 553,51 | +0,06 % | +25,44 | +26,14 |
-| Survie distance | 3 | 589,60 | 587,37 | +0,38 % | +61,19 | +60,00 |
-| Survie distance | 4 | 606,87 | 605,97 | +0,15 % | +78,46 | +78,59 |
-| Survie distance | 5 | 624,67 | 622,93 | +0,28 % | +96,26 | +95,56 |
-| Survie distance | 8 | 678,39 | 676,72 | +0,25 % | +149,98 | +149,35 |
-| Survie mêlée | 1 | 604,59 | 604,89 | -0,05 % | +0,00 | +0,00 |
-| Survie mêlée | 2 | 605,13 | 607,23 | -0,34 % | +0,55 | +2,34 |
-| Survie mêlée | 3 | 619,10 | 619,50 | -0,07 % | +14,51 | +14,61 |
-| Survie mêlée | 4 | 630,92 | 630,76 | +0,03 % | +26,33 | +25,87 |
-| Survie mêlée | 5 | 663,06 | 664,53 | -0,22 % | +58,47 | +59,64 |
-| Survie mêlée | 8 | 729,72 | 728,31 | +0,19 % | +125,14 | +123,42 |
-| Survie hybride | 1 | 630,40 | 628,93 | +0,23 % | +0,00 | +0,00 |
-| Survie hybride | 2 | 669,51 | 667,80 | +0,26 % | +39,11 | +38,87 |
-| Survie hybride | 3 | 716,09 | 713,55 | +0,36 % | +85,69 | +84,61 |
-| Survie hybride | 4 | 730,54 | 726,31 | +0,58 % | +100,15 | +97,38 |
-| Survie hybride | 5 | 769,23 | 768,47 | +0,10 % | +138,83 | +139,54 |
-| Survie hybride | 8 | 866,57 | 865,21 | +0,16 % | +236,17 | +236,28 |
+| Précision | 1 | 644,05 | 642,74 | +0,20 % | +0,00 | +0,00 |
+| Précision | 2 | 674,24 | 673,37 | +0,13 % | +30,19 | +30,64 |
+| Précision | 3 | 710,07 | 711,09 | -0,14 % | +66,02 | +68,35 |
+| Précision | 4 | 719,42 | 721,79 | -0,33 % | +75,37 | +79,05 |
+| Précision | 5 | 735,75 | 737,43 | -0,23 % | +91,70 | +94,69 |
+| Précision | 8 | 784,91 | 787,47 | -0,32 % | +140,86 | +144,73 |
+| Maîtrise des bêtes | 1 | 705,79 | 708,95 | -0,45 % | +0,00 | +0,00 |
+| Maîtrise des bêtes | 2 | 719,46 | 723,57 | -0,57 % | +13,67 | +14,62 |
+| Maîtrise des bêtes | 3 | 753,88 | 754,69 | -0,11 % | +48,09 | +45,74 |
+| Maîtrise des bêtes | 4 | 757,72 | 761,67 | -0,52 % | +51,93 | +52,72 |
+| Maîtrise des bêtes | 5 | 773,19 | 776,09 | -0,37 % | +67,40 | +67,14 |
+| Maîtrise des bêtes | 8 | 819,57 | 821,85 | -0,28 % | +113,79 | +112,90 |
+| Survie distance | 1 | 528,27 | 527,37 | +0,17 % | +0,00 | +0,00 |
+| Survie distance | 2 | 553,68 | 553,51 | +0,03 % | +25,41 | +26,14 |
+| Survie distance | 3 | 589,48 | 587,37 | +0,36 % | +61,21 | +60,00 |
+| Survie distance | 4 | 606,74 | 605,97 | +0,13 % | +78,47 | +78,59 |
+| Survie distance | 5 | 624,54 | 622,93 | +0,26 % | +96,27 | +95,56 |
+| Survie distance | 8 | 678,26 | 676,72 | +0,23 % | +149,99 | +149,35 |
+| Survie mêlée | 1 | 604,28 | 604,89 | -0,10 % | +0,00 | +0,00 |
+| Survie mêlée | 2 | 605,55 | 607,23 | -0,28 % | +1,27 | +2,34 |
+| Survie mêlée | 3 | 619,40 | 619,50 | -0,02 % | +15,13 | +14,61 |
+| Survie mêlée | 4 | 631,21 | 630,76 | +0,07 % | +26,94 | +25,87 |
+| Survie mêlée | 5 | 663,05 | 664,53 | -0,22 % | +58,77 | +59,64 |
+| Survie mêlée | 8 | 729,73 | 728,31 | +0,19 % | +125,45 | +123,42 |
+| Survie hybride | 1 | 630,10 | 628,93 | +0,19 % | +0,00 | +0,00 |
+| Survie hybride | 2 | 669,22 | 667,80 | +0,21 % | +39,12 | +38,87 |
+| Survie hybride | 3 | 715,95 | 713,55 | +0,34 % | +85,85 | +84,61 |
+| Survie hybride | 4 | 730,40 | 726,31 | +0,56 % | +100,31 | +97,38 |
+| Survie hybride | 5 | 768,80 | 768,47 | +0,04 % | +138,70 | +139,54 |
+| Survie hybride | 8 | 866,14 | 865,21 | +0,11 % | +236,04 | +236,28 |
 | Vindicte | 1 | 635,48 | 633,61 | +0,30 % | +0,00 | +0,00 |
 | Vindicte | 2 | 668,40 | 665,62 | +0,42 % | +32,92 | +32,01 |
 | Vindicte | 3 | 701,39 | 698,67 | +0,39 % | +65,91 | +65,06 |
 | Vindicte | 4 | 734,40 | 730,31 | +0,56 % | +98,92 | +96,71 |
 | Vindicte | 5 | 741,78 | 740,40 | +0,19 % | +106,30 | +106,79 |
 | Vindicte | 8 | 763,66 | 760,12 | +0,47 % | +128,18 | +126,51 |
-| Horion sacré | 1 | 565,68 | 564,48 | +0,21 % | +0,00 | +0,00 |
-| Horion sacré | 2 | 595,82 | 595,04 | +0,13 % | +30,14 | +30,56 |
-| Horion sacré | 3 | 625,95 | 624,17 | +0,29 % | +60,27 | +59,68 |
-| Horion sacré | 4 | 656,11 | 653,07 | +0,46 % | +90,43 | +88,59 |
-| Horion sacré | 5 | 662,27 | 660,39 | +0,28 % | +96,59 | +95,91 |
-| Horion sacré | 8 | 680,66 | 678,78 | +0,28 % | +114,99 | +114,30 |
+| Horion sacré | 1 | 568,22 | 568,49 | -0,05 % | +0,00 | +0,00 |
+| Horion sacré | 2 | 599,99 | 600,99 | -0,17 % | +31,78 | +32,50 |
+| Horion sacré | 3 | 631,76 | 634,11 | -0,37 % | +63,54 | +65,61 |
+| Horion sacré | 4 | 663,55 | 665,28 | -0,26 % | +95,34 | +96,79 |
+| Horion sacré | 5 | 669,71 | 668,96 | +0,11 % | +101,49 | +100,46 |
+| Horion sacré | 8 | 688,11 | 689,44 | -0,19 % | +119,89 | +120,95 |
 | Fureur, deux armes | 1 | 823,92 | 824,81 | -0,11 % | +0,00 | +0,00 |
 | Fureur, deux armes | 2 | 1019,98 | 1020,86 | -0,09 % | +196,06 | +196,05 |
 | Fureur, deux armes | 3 | 1117,23 | 1117,34 | -0,01 % | +293,31 | +292,53 |
@@ -152,23 +152,23 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Fureur, arme à deux mains | 5 | 1183,08 | 1182,18 | +0,08 % | +351,57 | +353,74 |
 | Fureur, arme à deux mains | 8 | 1183,08 | 1182,63 | +0,04 % | +351,57 | +354,18 |
 | Armes | 1 | 891,59 | 893,31 | -0,19 % | +0,00 | +0,00 |
-| Armes | 2 | 1082,11 | 1081,17 | +0,09 % | +190,52 | +187,85 |
-| Armes | 3 | 1168,66 | 1165,35 | +0,28 % | +277,08 | +272,03 |
-| Armes | 4 | 1252,56 | 1251,53 | +0,08 % | +360,97 | +358,22 |
-| Armes | 5 | 1252,56 | 1249,75 | +0,23 % | +360,97 | +356,43 |
-| Armes | 8 | 1252,56 | 1251,98 | +0,05 % | +360,97 | +358,67 |
+| Armes | 2 | 1082,23 | 1081,17 | +0,10 % | +190,64 | +187,85 |
+| Armes | 3 | 1168,89 | 1165,35 | +0,30 % | +277,31 | +272,03 |
+| Armes | 4 | 1252,81 | 1251,53 | +0,10 % | +361,22 | +358,22 |
+| Armes | 5 | 1252,81 | 1249,75 | +0,25 % | +361,22 | +356,43 |
+| Armes | 8 | 1252,81 | 1251,98 | +0,07 % | +361,22 | +358,67 |
 
 ## Chasseur, Paladin et Guerrier
 
-Avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/hunter), [Paladin](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/paladin) et [Guerrier](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/warrior) et leurs rotations d’origine. Un humain de niveau 60 face à une cible de niveau 63, 3 731 d’armure, affaiblie par le raid, sans consommables. Durée fixe.
+Avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/hunter), [Paladin](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/paladin) et [Guerrier](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warrior) et leurs rotations d’origine. Un humain de niveau 60 face à une cible de niveau 63, 3 731 d’armure, affaiblie par le raid, sans consommables. Durée fixe.
 
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les changements de pièce |
 | --- | ---: | ---: | ---: | ---: |
-| Chasseur | 35 | 0,19 % | 0,80 % | 0,74 DPS |
-| Paladin | 13 | 0,29 % | 0,54 % | 0,63 DPS |
+| Chasseur | 35 | 0,21 % | 0,63 % | 0,80 DPS |
+| Paladin | 14 | 0,20 % | 0,53 % | 1,04 DPS |
 | Guerrier | 46 | 0,17 % | 0,53 % | 0,77 DPS |
 
-Les caractéristiques avant le combat sont les mêmes dans les 94 cas.
+Les caractéristiques avant le combat sont les mêmes dans les 95 cas.
 
 ### Une pièce changée
 
@@ -176,27 +176,27 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 
 | Rotation | Modification | Gain DeltaSim | Gain WoWSims | Différence en DPS |
 | --- | --- | ---: | ---: | ---: |
-| Précision | Arme remplacée | +19,57 | +18,12 | +1,45 |
+| Précision | Arme remplacée | +19,55 | +18,12 | +1,43 |
 | Précision | Bijou retiré | -10,60 | -10,93 | +0,33 |
-| Précision | Torse retiré | -28,91 | -27,90 | -1,02 |
-| Maîtrise des bêtes | Arme remplacée | +19,63 | +19,03 | +0,60 |
-| Maîtrise des bêtes | Bijou retiré | -9,90 | -10,18 | +0,27 |
-| Maîtrise des bêtes | Torse retiré | -40,08 | -40,02 | -0,06 |
-| Survie distance | Arme remplacée | +20,98 | +22,00 | -1,02 |
+| Précision | Torse retiré | -28,86 | -27,90 | -0,97 |
+| Maîtrise des bêtes | Arme remplacée | +19,63 | +19,03 | +0,59 |
+| Maîtrise des bêtes | Bijou retiré | -9,93 | -10,18 | +0,25 |
+| Maîtrise des bêtes | Torse retiré | -40,26 | -40,02 | -0,23 |
+| Survie distance | Arme remplacée | +20,97 | +22,00 | -1,03 |
 | Survie distance | Bijou retiré | -10,04 | -9,67 | -0,37 |
-| Survie distance | Torse retiré | -32,17 | -32,00 | -0,17 |
-| Survie mêlée | Arme remplacée | +6,98 | +7,23 | -0,25 |
-| Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,21 |
-| Survie mêlée | Torse retiré | -27,72 | -29,61 | +1,89 |
-| Survie hybride | Arme remplacée | +10,24 | +10,44 | -0,20 |
-| Survie hybride | Bijou retiré | -15,54 | -15,85 | +0,31 |
-| Survie hybride | Torse retiré | -38,67 | -37,78 | -0,89 |
+| Survie distance | Torse retiré | -32,16 | -32,00 | -0,16 |
+| Survie mêlée | Arme remplacée | +6,96 | +7,23 | -0,27 |
+| Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,20 |
+| Survie mêlée | Torse retiré | -27,56 | -29,61 | +2,05 |
+| Survie hybride | Arme remplacée | +9,97 | +10,44 | -0,47 |
+| Survie hybride | Bijou retiré | -15,56 | -15,85 | +0,28 |
+| Survie hybride | Torse retiré | -39,15 | -37,78 | -1,37 |
 | Vindicte | Arme remplacée | +20,05 | +21,76 | -1,70 |
 | Vindicte | Bijou retiré | -13,32 | -13,70 | +0,38 |
 | Vindicte | Torse retiré | -31,08 | -31,95 | +0,88 |
-| Horion sacré | Arme remplacée | +18,87 | +18,66 | +0,21 |
-| Horion sacré | Bijou retiré | -7,77 | -7,71 | -0,06 |
-| Horion sacré | Torse retiré | -10,08 | -9,53 | -0,55 |
+| Horion sacré | Arme remplacée | +20,52 | +22,12 | -1,60 |
+| Horion sacré | Bijou retiré | -7,59 | -8,17 | +0,58 |
+| Horion sacré | Torse retiré | -20,07 | -18,98 | -1,09 |
 | Fureur, deux armes | Arme remplacée | +27,24 | +25,90 | +1,34 |
 | Fureur, deux armes | Arme gauche remplacée | +13,60 | +11,53 | +2,07 |
 | Fureur, deux armes | Bijou retiré | -21,15 | -21,12 | -0,03 |
@@ -221,54 +221,55 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 
 | Rotation | Équipement | Durée | Buffs | DPS DeltaSim | DPS WoWSims | Écart |
 | --- | --- | ---: | --- | ---: | ---: | ---: |
-| Précision | Pré-raid | 180 s | Non | 507,63 | 506,06 | +0,31 % |
-| Précision | Pré-raid | 180 s | Oui | 644,36 | 642,74 | +0,25 % |
-| Précision | Phase 1 | 180 s | Oui | 783,87 | 786,11 | -0,29 % |
-| Précision | Pré-raid | 45 s | Oui | 907,67 | 906,11 | +0,17 % |
-| Précision | Arme remplacée | 180 s | Oui | 663,93 | 660,86 | +0,46 % |
-| Précision | Bijou retiré | 180 s | Oui | 633,76 | 631,81 | +0,31 % |
-| Précision | Torse retiré | 180 s | Oui | 615,45 | 614,84 | +0,10 % |
-| Maîtrise des bêtes | Pré-raid | 180 s | Non | 579,05 | 577,99 | +0,18 % |
-| Maîtrise des bêtes | Pré-raid | 180 s | Oui | 707,90 | 708,95 | -0,15 % |
-| Maîtrise des bêtes | Phase 1 | 180 s | Oui | 847,78 | 847,92 | -0,02 % |
-| Maîtrise des bêtes | Pré-raid | 45 s | Oui | 930,83 | 932,90 | -0,22 % |
-| Maîtrise des bêtes | Arme remplacée | 180 s | Oui | 727,54 | 727,98 | -0,06 % |
-| Maîtrise des bêtes | Bijou retiré | 180 s | Oui | 698,00 | 698,77 | -0,11 % |
-| Maîtrise des bêtes | Torse retiré | 180 s | Oui | 667,82 | 668,93 | -0,17 % |
-| Survie distance | Pré-raid | 180 s | Non | 403,62 | 403,43 | +0,05 % |
-| Survie distance | Pré-raid | 180 s | Oui | 527,40 | 527,37 | +0,01 % |
-| Survie distance | Phase 1 | 180 s | Oui | 657,66 | 657,68 | -0,00 % |
+| Précision | Pré-raid | 180 s | Non | 507,38 | 506,06 | +0,26 % |
+| Précision | Pré-raid | 180 s | Oui | 644,07 | 642,74 | +0,21 % |
+| Précision | Phase 1 | 180 s | Oui | 783,62 | 786,11 | -0,32 % |
+| Précision | Pré-raid | 45 s | Oui | 907,13 | 906,11 | +0,11 % |
+| Précision | Arme remplacée | 180 s | Oui | 663,62 | 660,86 | +0,42 % |
+| Précision | Bijou retiré | 180 s | Oui | 633,47 | 631,81 | +0,26 % |
+| Précision | Torse retiré | 180 s | Oui | 615,20 | 614,84 | +0,06 % |
+| Maîtrise des bêtes | Pré-raid | 180 s | Non | 577,11 | 577,99 | -0,15 % |
+| Maîtrise des bêtes | Pré-raid | 180 s | Oui | 706,23 | 708,95 | -0,38 % |
+| Maîtrise des bêtes | Phase 1 | 180 s | Oui | 845,92 | 847,92 | -0,24 % |
+| Maîtrise des bêtes | Pré-raid | 45 s | Oui | 929,71 | 932,90 | -0,34 % |
+| Maîtrise des bêtes | Arme remplacée | 180 s | Oui | 725,86 | 727,98 | -0,29 % |
+| Maîtrise des bêtes | Bijou retiré | 180 s | Oui | 696,30 | 698,77 | -0,35 % |
+| Maîtrise des bêtes | Torse retiré | 180 s | Oui | 665,97 | 668,93 | -0,44 % |
+| Survie distance | Pré-raid | 180 s | Non | 403,47 | 403,43 | +0,01 % |
+| Survie distance | Pré-raid | 180 s | Oui | 527,27 | 527,37 | -0,02 % |
+| Survie distance | Phase 1 | 180 s | Oui | 657,58 | 657,68 | -0,02 % |
 | Survie distance | Pré-raid | 45 s | Oui | 740,94 | 742,82 | -0,25 % |
-| Survie distance | Arme remplacée | 180 s | Oui | 548,38 | 549,37 | -0,18 % |
-| Survie distance | Bijou retiré | 180 s | Oui | 517,35 | 517,70 | -0,07 % |
-| Survie distance | Torse retiré | 180 s | Oui | 495,23 | 495,37 | -0,03 % |
-| Survie mêlée | Pré-raid | 180 s | Non | 430,12 | 431,51 | -0,32 % |
-| Survie mêlée | Pré-raid | 180 s | Oui | 603,75 | 604,89 | -0,19 % |
-| Survie mêlée | Phase 1 | 180 s | Oui | 702,89 | 702,13 | +0,11 % |
-| Survie mêlée | Pré-raid | 45 s | Oui | 867,94 | 863,31 | +0,54 % |
-| Survie mêlée | Arme remplacée | 180 s | Oui | 610,73 | 612,12 | -0,23 % |
-| Survie mêlée | Bijou retiré | 180 s | Oui | 589,10 | 588,04 | +0,18 % |
-| Survie mêlée | Torse retiré | 180 s | Oui | 576,03 | 575,28 | +0,13 % |
-| Survie hybride | Pré-raid | 180 s | Non | 423,96 | 420,59 | +0,80 % |
-| Survie hybride | Pré-raid | 180 s | Oui | 628,69 | 628,93 | -0,04 % |
-| Survie hybride | Phase 1 | 180 s | Oui | 800,07 | 797,42 | +0,33 % |
-| Survie hybride | Pré-raid | 45 s | Oui | 914,37 | 913,17 | +0,13 % |
-| Survie hybride | Arme remplacée | 180 s | Oui | 638,93 | 639,37 | -0,07 % |
-| Survie hybride | Bijou retiré | 180 s | Oui | 613,15 | 613,09 | +0,01 % |
-| Survie hybride | Torse retiré | 180 s | Oui | 590,02 | 591,15 | -0,19 % |
+| Survie distance | Arme remplacée | 180 s | Oui | 548,24 | 549,37 | -0,21 % |
+| Survie distance | Bijou retiré | 180 s | Oui | 517,23 | 517,70 | -0,09 % |
+| Survie distance | Torse retiré | 180 s | Oui | 495,11 | 495,37 | -0,05 % |
+| Survie mêlée | Pré-raid | 180 s | Non | 430,27 | 431,51 | -0,29 % |
+| Survie mêlée | Pré-raid | 180 s | Oui | 603,18 | 604,89 | -0,28 % |
+| Survie mêlée | Phase 1 | 180 s | Oui | 701,27 | 702,13 | -0,12 % |
+| Survie mêlée | Pré-raid | 45 s | Oui | 868,76 | 863,31 | +0,63 % |
+| Survie mêlée | Arme remplacée | 180 s | Oui | 610,13 | 612,12 | -0,32 % |
+| Survie mêlée | Bijou retiré | 180 s | Oui | 588,52 | 588,04 | +0,08 % |
+| Survie mêlée | Torse retiré | 180 s | Oui | 575,61 | 575,28 | +0,06 % |
+| Survie hybride | Pré-raid | 180 s | Non | 421,12 | 420,59 | +0,13 % |
+| Survie hybride | Pré-raid | 180 s | Oui | 628,36 | 628,93 | -0,09 % |
+| Survie hybride | Phase 1 | 180 s | Oui | 795,10 | 797,42 | -0,29 % |
+| Survie hybride | Pré-raid | 45 s | Oui | 914,07 | 913,17 | +0,10 % |
+| Survie hybride | Arme remplacée | 180 s | Oui | 638,33 | 639,37 | -0,16 % |
+| Survie hybride | Bijou retiré | 180 s | Oui | 612,80 | 613,09 | -0,05 % |
+| Survie hybride | Torse retiré | 180 s | Oui | 589,21 | 591,15 | -0,33 % |
 | Vindicte | Pré-raid | 180 s | Non | 392,23 | 392,04 | +0,05 % |
 | Vindicte | Pré-raid | 180 s | Oui | 632,19 | 633,61 | -0,22 % |
-| Vindicte | Phase 1 | 180 s | Oui | 701,19 | 702,77 | -0,22 % |
+| Vindicte | Phase 1 | 180 s | Oui | 724,49 | 724,55 | -0,01 % |
 | Vindicte | Pré-raid | 45 s | Oui | 761,10 | 758,82 | +0,30 % |
 | Vindicte | Arme remplacée | 180 s | Oui | 652,24 | 655,37 | -0,48 % |
 | Vindicte | Bijou retiré | 180 s | Oui | 618,87 | 619,91 | -0,17 % |
 | Vindicte | Torse retiré | 180 s | Oui | 601,11 | 601,66 | -0,09 % |
-| Horion sacré | Pré-raid | 180 s | Non | 361,87 | 361,04 | +0,23 % |
-| Horion sacré | Pré-raid | 180 s | Oui | 567,44 | 564,48 | +0,52 % |
-| Horion sacré | Pré-raid | 45 s | Oui | 685,22 | 685,35 | -0,02 % |
-| Horion sacré | Arme remplacée | 180 s | Oui | 586,31 | 583,15 | +0,54 % |
-| Horion sacré | Bijou retiré | 180 s | Oui | 559,66 | 556,77 | +0,52 % |
-| Horion sacré | Torse retiré | 180 s | Oui | 557,36 | 554,95 | +0,43 % |
+| Horion sacré | Pré-raid | 180 s | Non | 363,70 | 365,65 | -0,53 % |
+| Horion sacré | Pré-raid | 180 s | Oui | 569,92 | 568,49 | +0,25 % |
+| Horion sacré | Phase 1 | 180 s | Oui | 684,12 | 683,84 | +0,04 % |
+| Horion sacré | Pré-raid | 45 s | Oui | 690,60 | 692,17 | -0,23 % |
+| Horion sacré | Arme remplacée | 180 s | Oui | 590,45 | 590,62 | -0,03 % |
+| Horion sacré | Bijou retiré | 180 s | Oui | 562,33 | 560,32 | +0,36 % |
+| Horion sacré | Torse retiré | 180 s | Oui | 549,86 | 549,51 | +0,06 % |
 | Fureur, deux armes | Pré-raid | 180 s | Non | 525,89 | 526,32 | -0,08 % |
 | Fureur, deux armes | Pré-raid | 180 s | Oui | 823,07 | 824,81 | -0,21 % |
 | Fureur, deux armes | Phase 1 | 180 s | Non | 608,48 | 609,05 | -0,09 % |
@@ -318,29 +319,29 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 
 ### Les familiers du Chasseur
 
-Maîtrise des bêtes pré-raid avec buffs, 180 secondes, 500 combats par moteur et par famille. Les deux colonnes de DPS mesurent le familier seul, sans les faucons : 0,28 % d’écart en moyenne. Le total compte le Chasseur, le familier et les faucons.
+Maîtrise des bêtes pré-raid avec buffs, 180 secondes, 500 combats par moteur et par famille. Les deux colonnes de DPS mesurent le familier seul, sans les faucons : 0,31 % d’écart en moyenne. Le total compte le Chasseur, le familier et les faucons.
 
 | Famille | DPS du familier DeltaSim | DPS du familier WoWSims | Écart du familier | Écart du total |
 | --- | ---: | ---: | ---: | ---: |
-| Araignée | 165,03 | 164,09 | +0,58 % | -0,07 % |
-| Charognard | 190,10 | 190,52 | -0,22 % | -0,19 % |
-| Chauve-souris | 162,31 | 162,63 | -0,19 % | +0,15 % |
-| Chien du Magma | 204,59 | 203,67 | +0,45 % | +0,17 % |
-| Crabe | 181,18 | 181,72 | -0,30 % | +0,12 % |
-| Crocilisque | 152,06 | 152,36 | -0,20 % | -0,02 % |
-| Félin | 211,18 | 210,93 | +0,12 % | -0,03 % |
-| Gorille | 155,59 | 155,29 | +0,19 % | +0,28 % |
-| Haut-trotteur | 150,89 | 151,96 | -0,71 % | -0,21 % |
-| Hyène | 152,51 | 152,36 | +0,10 % | +0,10 % |
-| Loup | 161,85 | 160,25 | +1,00 % | +0,24 % |
-| Oiseau de proie | 202,94 | 203,46 | -0,26 % | -0,11 % |
-| Ours | 174,35 | 174,52 | -0,09 % | +0,04 % |
-| Raptor | 209,20 | 208,98 | +0,10 % | -0,30 % |
-| Renard | 156,33 | 155,91 | +0,27 % | +0,34 % |
-| Sanglier | 138,11 | 137,55 | +0,41 % | -0,18 % |
-| Scorpide | 176,92 | 176,82 | +0,06 % | +0,35 % |
-| Serpent des vents | 197,61 | 197,82 | -0,11 % | -0,34 % |
-| Tortue | 137,67 | 137,69 | -0,01 % | +0,36 % |
+| Araignée | 164,89 | 164,09 | +0,49 % | -0,09 % |
+| Charognard | 189,99 | 190,52 | -0,28 % | -0,21 % |
+| Chauve-souris | 162,16 | 162,63 | -0,28 % | +0,13 % |
+| Chien du Magma | 204,51 | 203,67 | +0,41 % | +0,16 % |
+| Crabe | 181,12 | 181,72 | -0,33 % | +0,11 % |
+| Crocilisque | 152,00 | 152,36 | -0,24 % | -0,03 % |
+| Félin | 209,27 | 210,93 | -0,79 % | -0,30 % |
+| Gorille | 155,54 | 155,29 | +0,16 % | +0,27 % |
+| Haut-trotteur | 150,87 | 151,96 | -0,72 % | -0,22 % |
+| Hyène | 152,41 | 152,36 | +0,03 % | +0,08 % |
+| Loup | 161,80 | 160,25 | +0,97 % | +0,23 % |
+| Oiseau de proie | 202,81 | 203,46 | -0,32 % | -0,13 % |
+| Ours | 174,24 | 174,52 | -0,16 % | +0,02 % |
+| Raptor | 208,99 | 208,98 | +0,01 % | -0,33 % |
+| Renard | 155,93 | 155,91 | +0,01 % | +0,28 % |
+| Sanglier | 138,01 | 137,55 | +0,34 % | -0,20 % |
+| Scorpide | 176,81 | 176,82 | -0,01 % | +0,33 % |
+| Serpent des vents | 197,40 | 197,82 | -0,21 % | -0,37 % |
+| Tortue | 137,60 | 137,69 | -0,07 % | +0,35 % |
 
 ## Les classes qui lancent des sorts
 
@@ -348,29 +349,29 @@ Pour chacune : la tenue d’avant les raids et celle de raid, seul, en raid ou a
 
 ## Mage
 
-Avec le [moteur du Mage](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/mage) et ses listes de priorités : six spécialisations, six peuples.
+Avec le [moteur du Mage](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/mage) et ses listes de priorités : six spécialisations, six peuples.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Toutes** | 0,18 % | 0,55 % | 0,69 DPS | 3,05 DPS | 0,17 % | 0,20 % |
-| Arcanes | 0,15 % | 0,27 % | 0,87 DPS | 2,18 DPS | 0,15 % | 0,19 % |
+| **Toutes** | 0,18 % | 0,55 % | 0,70 DPS | 3,05 DPS | 0,17 % | 0,20 % |
+| Arcanes | 0,15 % | 0,27 % | 0,90 DPS | 2,18 DPS | 0,15 % | 0,19 % |
 | Arcanes et Feu | 0,17 % | 0,31 % | — | — | 0,21 % | 0,15 % |
-| Feu | 0,15 % | 0,26 % | 0,89 DPS | 2,37 DPS | 0,17 % | 0,19 % |
-| Givrefeu | 0,20 % | 0,51 % | 0,63 DPS | 1,02 DPS | 0,12 % | 0,20 % |
-| Givre | 0,12 % | 0,23 % | 0,60 DPS | 3,05 DPS | 0,17 % | 0,16 % |
+| Feu | 0,14 % | 0,26 % | 0,93 DPS | 2,37 DPS | 0,17 % | 0,19 % |
+| Givrefeu | 0,17 % | 0,37 % | 0,63 DPS | 1,02 DPS | 0,12 % | 0,19 % |
+| Givre | 0,12 % | 0,21 % | 0,60 DPS | 3,05 DPS | 0,17 % | 0,16 % |
 | Givre, économe en mana | 0,32 % | 0,55 % | — | — | 0,21 % | 0,32 % |
 
 ## Prêtre Ombre
 
-Avec le [moteur du Prêtre](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`.
+Avec le [moteur du Prêtre](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/priest) et la seule liste que publie WoWSims, celle de l’Ombre : ses six peuples. Ses talents et ses choix de jeu, changés un par un, sont dans `tests/priest.py`.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ombre | 0,13 % | 0,40 % | 0,49 DPS | 6,32 DPS | 0,11 % | 0,11 % |
+| Ombre | 0,13 % | 0,40 % | 0,49 DPS | 6,32 DPS | 0,04 % | 0,12 % |
 
 ## Chaman Élémentaire
 
-Avec le [moteur du Chaman](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/shaman) et la [liste de priorités](https://github.com/wowsims/forever/blob/55cd345487e2d4b3d993e616439817c986850e3b/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples.
+Avec le [moteur du Chaman](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/shaman) et la [liste de priorités](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/ui/specs/shaman/elemental/defaults.siml) de sa page : ses deux jeux de talents, ses cinq peuples.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -380,7 +381,7 @@ Avec le [moteur du Chaman](https://github.com/wowsims/forever/tree/55cd345487e2d
 
 ## Druide Équilibre
 
-Avec le [moteur du Druide](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : 36 cas, 0,08 % d’écart moyen.
+Avec le [moteur du Druide](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) et la liste de priorités de la page Équilibre : ses quatre peuples. Ses talents et ses habitudes, changés un par un : 36 cas, 0,08 % d’écart moyen.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -388,7 +389,7 @@ Avec le [moteur du Druide](https://github.com/wowsims/forever/tree/55cd345487e2d
 
 ## Démoniste
 
-Avec le [moteur du Démoniste](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction.
+Avec le [moteur du Démoniste](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warlock) et les listes de priorités de sa page : cinq façons de jouer, cinq peuples. Un changement remplace aussi un démon, ou la malédiction.
 
 | Spécialisation | Une cible, écart moyen | Maximum | Changement de pièce, erreur moyenne | Maximum | Deux à huit cibles | Durée variable |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -405,12 +406,12 @@ Avec la liste de priorités de sa page, sans le second jeu d’armes qu’elle g
 
 | | Cas | Écart absolu moyen | Maximum | Erreur sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : tenues, durées, avec et sans raid, peuples, une pièce changée | 28 | 0,12 % | 0,48 % | 0,48 DPS |
-| Durée tirée à ± 5 s | 28 | 0,15 % | 0,40 % | — |
-| Une à huit cibles | 24 | 0,10 % | 0,24 % | — |
+| Une cible : tenues, durées, avec et sans raid, peuples, une pièce changée | 28 | 0,12 % | 0,37 % | 0,48 DPS |
+| Durée tirée à ± 5 s | 28 | 0,14 % | 0,44 % | — |
+| Une à huit cibles | 24 | 0,09 % | 0,25 % | — |
 | Armes, bijoux, enchantements, huiles et ensembles, un par un | 44 | 0,08 % | 0,24 % | 0,62 DPS |
 | Façon de jouer, groupe et adversaire, un changement à la fois | 35 | 0,06 % | 0,19 % | 0,49 DPS |
-| Talents, un par un | 31 | 0,04 % | 0,14 % | 0,34 DPS |
+| Talents, un par un | 31 | 0,05 % | 0,24 % | 0,40 DPS |
 
 ## Druide Chat
 
@@ -475,7 +476,7 @@ Avec la seule liste de priorités de sa page, qui suit les talents, l’idole et
 
 ## Voleur
 
-Avec le [moteur du Voleur](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/rogue) et sa [rotation par défaut](https://github.com/wowsims/forever/blob/55cd345487e2d4b3d993e616439817c986850e3b/ui/specs/rogue/dps/apls/default.apl.json). Sur 28 profils, l’écart absolu moyen est de **0,12 %**, le maximum de **0,35 %** et l’écart signé moyen de -0,00 %.
+Avec le [moteur du Voleur](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/rogue) et sa [rotation par défaut](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/ui/specs/rogue/dps/apls/default.apl.json). Sur 28 profils, l’écart absolu moyen est de **0,12 %**, le maximum de **0,35 %** et l’écart signé moyen de -0,00 %.
 
 | Profil | WoWSims sans raid | DeltaSim sans raid | Écart | WoWSims raid | DeltaSim raid | Écart |
 |---|---:|---:|---:|---:|---:|---:|
@@ -495,7 +496,7 @@ Avec le [moteur du Voleur](https://github.com/wowsims/forever/tree/55cd345487e2d
 | Death Mark + SnD · BiS | 784,16 | 782,80 | -0,17 % | 1273,27 | 1270,84 | -0,19 % |
 
 - Voleur humain de niveau 60, de dos face à une cible de niveau 63, 3 731 d’armure, 180 ± 5 secondes. Dans les deux séries, la cible subit Fracasser armure, Malédiction de témérité, Malédiction des éléments et Don d’Arthas, et les deux armes portent Poison instantané VI et Poison mortel IV, répartis selon le profil. La série « raid » ajoute les améliorations, les consommables et deux pierres à aiguiser.
-- Les douze premiers profils suivent les [ensembles publiés](https://github.com/wowsims/forever/blob/55cd345487e2d4b3d993e616439817c986850e3b/ui/specs/rogue/dps/presets.ts). Les deux variantes Death Mark + SnD associent les talents avec Débiter aux équipements Hemorrhage, et ont été jouées dans les deux moteurs.
+- Les douze premiers profils suivent les [ensembles publiés](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/ui/specs/rogue/dps/presets.ts). Les deux variantes Death Mark + SnD associent les talents avec Débiter aux équipements Hemorrhage, et ont été jouées dans les deux moteurs.
 - Onze caractéristiques sont vérifiées sur chaque profil, à 0,00001 près.
 
 ### Une pièce ou un ensemble à la fois
@@ -531,7 +532,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | Deathbringer + Felstriker | 1041,81 | 1045,64 | -0,37 % |
 | Thunderfury | 1027,80 | 1028,07 | -0,03 % |
 
-**Ensembles**, 1 000 combats. Deux pièces de Devilsaur donnent 2 % de toucher, quatre de Darkmantle rendent [20 points d’énergie](https://github.com/wowsims/forever/blob/55cd345487e2d4b3d993e616439817c986850e3b/sim/common/forever/items_sets.go#L530-L581), six ajoutent 40 de puissance d’attaque.
+**Ensembles**, 1 000 combats. Deux pièces de Devilsaur donnent 2 % de toucher, quatre de Darkmantle rendent [20 points d’énergie](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/sim/common/forever/items_sets.go#L530-L581), six ajoutent 40 de puissance d’attaque.
 
 | Pièces portées | Toucher | PA | Regains d’énergie DeltaSim | WoWSims | DPS DeltaSim | DPS WoWSims |
 |---|---:|---:|---:|---:|---:|---:|
@@ -550,7 +551,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | Imperial Red Mantle | Draconien | -17,18 | -16,89 |
 | Wanderer’s Cloak of Power | Générique | +2,20 | +2,20 |
 
-**Le nuage de Chained Essence of Eranikus**, 1 000 combats de 180 secondes. Neuf pulsations de 140 dégâts de Nature, doublées contre un Troll ([modèle](https://github.com/wowsims/forever/blob/55cd345487e2d4b3d993e616439817c986850e3b/sim/common/forever/items_trinkets.go#L408-L441)). Le DPS du nuage seul :
+**Le nuage de Chained Essence of Eranikus**, 1 000 combats de 180 secondes. Neuf pulsations de 140 dégâts de Nature, doublées contre un Troll ([modèle](https://github.com/wowsims/forever/blob/4226019690c510b59e35680e867ee602dab5374a/sim/common/forever/items_trinkets.go#L408-L441)). Le DPS du nuage seul :
 
 | Cible | DeltaSim | WoWSims |
 |---|---:|---:|

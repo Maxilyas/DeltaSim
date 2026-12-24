@@ -1,8 +1,8 @@
 # Le Guerrier qui fait des dégâts
 
-Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, et du Guerrier Armes. Le Guerrier Protection garde ses statistiques et ses points, comme tout Guerrier avant le niveau 60 ([les neuf classes](CLASSES.md)).
+Au niveau 60, DeltaSim simule les combats du Guerrier Fureur, à deux armes ou à une arme à deux mains, et du Guerrier Armes. Le Guerrier Protection garde ses statistiques et ses points ([les neuf classes](CLASSES.md)). Du niveau 10 au niveau 59, Armes et Fureur ont [un DPS à leur niveau, en bêta](AVANT-60.md).
 
-Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
+Toutes les règles viennent de la révision de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/warrior) dont se sert le reste de l’addon. Aucun nombre n’a été ajusté pour rapprocher un résultat.
 
 ## Écarts mesurés
 
@@ -93,6 +93,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - Don d’Arthas ajoute ses 8 dégâts après les multiplicateurs, avant l’armure.
 - La marque de Blackhand’s Breadth n’est que sur la première cible : les autres coups d’Enchaînement, de Tourbillon et d’Attaques circulaires n’en profitent pas (`rare.mark`).
 - Rien n’est lancé pendant la course du début, ni pendant l’incantation de Heurtoir.
+- Un lancer relance les coups d’arme (`sim/core/attack.go`, EV-0334) : l’Huile d’immolation, le lasso d’Infernal Lasso, et Heurtoir sans son talent. La main droite repart de zéro, la gauche de la moitié. La liste ne boit l’huile que quand rien d’autre ne part, deux à sept fois en trois minutes. En raid, avec la meilleure tenue, elle coûte 13 DPS à deux armes, 24 à deux mains, 22 pour Armes. Jusqu’à la 0.32, elle en rapportait 17.
 
 ## Limites
 
@@ -100,6 +101,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - **La référence joue ses listes, pas un joueur.** Elle réagit en 150 à 350 ms. Une autre façon de jouer peut faire mieux ou moins bien.
 - **Annoncés comme non comptés** : 36 pièces, dont Nightfall, qui sert aux sorts des autres, et Ravager ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
 - **Les créatures invoquées** par un bijou restent des estimations communes à toutes les classes. L’infobulle le dit.
+- **Une créature, une bombe ou une boisson de bijou** part avec la toute dernière ligne de la liste, quand rien d’autre ne peut partir. Ce qui donne des statistiques part d’abord. Jusqu’à la 0.32, tout partait à l’engagement : en 30 secondes, le Dragonnet d’arcanite passait pour rapporter 43 DPS à un Guerrier Fureur à deux mains, WoWSims en mesure 11.
 - **Un seul explosif à la fois**, sans la charge de sapeur.
 - **Effets des armes sous le niveau 40 environ.** La référence les connaît sans les jouer. DeltaSim les compte, jusqu’à 3 % de plus.
 - **Bijoux à recharge partagée.** La référence suit l’ordre des emplacements, DeltaSim celui qui rapporte le plus (`UseOrder.lua`) : jusqu’à 1 % de plus.
@@ -107,7 +109,9 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 
 ## Avant le niveau 60
 
-Aucun combat n’est joué avant le niveau 60, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+Sans [la bêta](AVANT-60.md), aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`). La bêta remplace ceux qui servent à tuer par ce que disent ses combats.
+
+**Avec la bêta**, chaque technique prend le dernier rang appris (`WarriorRanks.lua`, écrit par `tools/warrior_ranks.py`), et il joue une liste à lui (`tools/below60/warrior.apl.json`), compilée avec les trois autres. Elle vient de 62 tenues de vrais Guerriers qui tuent : pas de danse des postures, Sanguinaire avant Tourbillon, Frappe héroïque dès que possible avant le niveau 40, puis à partir de 45 de rage. Une créature le frappe toutes les deux secondes : la rage de ces coups dépend de ses dégâts avant armure et de son niveau, un dixième de plus en posture berserker. Il n’en vit pas : elle fait 1 à 3 % de son DPS, et l’esquive, l’armure ou la défense n’y changent presque rien. Une créature passe 12 % du combat sous 20 % de vie, et non 20 % : Exécution l’achève plus vite.
 
 **Comment ils ont été mesurés.** Un Guerrier seul tue des monstres de son niveau, l’un après l’autre : rage par vitesse d’arme, techniques et talents connus à ce niveau, coups reçus, repas quand la vie manque, marche entre deux monstres. On lui ajoute un peu d’une statistique, et on cherche combien de puissance d’attaque raccourcirait autant le tour complet. Ce petit modèle a servi une fois, il n’est pas dans le dépôt. Les combats de niveau 60 de DeltaSim, à qui la même question a été posée, donnent 2 pour la Force, 1,3 à 1,5 pour l’Agilité, 25 à 29 pour 1 % de critique, 14 pour un dégât par seconde d’Armes.
 
@@ -165,7 +169,8 @@ La valeur de blocage vaut moins qu’au niveau 60 : Heurt de bouclier, qui la co
 | --- | --- |
 | `Warrior.lua` | Poids, modèles, pièces, ensembles et consommables. Généré par `tools/gear_modules.py` avec `tools/warrior_effects.py` et `tests/warrior_sets.json` |
 | `WarriorProfiles.lua` | Ses caractéristiques, ses habitudes et ce qui n’est pas compté. `ManaProfiles.lua` additionne les pièces avant lui |
-| `WarriorRotation.lua` | Les trois listes, générées par `tools/warrior_rotation.py` |
+| `WarriorRanks.lua` | Ses rangs avant le niveau 60, générés par `tools/warrior_ranks.py` |
+| `WarriorRotation.lua` | Les quatre listes, générées par `tools/warrior_rotation.py` |
 | `WarriorCombat.lua` | Le combat. Les tables d’attaque viennent d’`Engine.lua`, les bijoux et les races d’`Extras.lua` |
 
 ## Refaire les mesures
@@ -175,6 +180,7 @@ python tests/warrior.py                        # chaque règle contre son nombre
 python tests/warrior_check.py --strict         # habitudes, ensembles, talents, puis chaque pièce
 python tests/warrior_check.py refs 5000 --only=arms --case="bis raid 45" --detail
 python tests/combat_check.py                   # une cible, toutes les classes sauf le Voleur
+python tests/low_warrior.py                    # avant le niveau 60, contre WoWSims
 ```
 
 Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/setup_reference.sh` donne les réglages. `RS_TRACE=1 RS_ONLY=arms RS_CASE="pre raid 180" warrior_bench Execute` écrit un combat ligne par ligne, et `RS_WEAR=12:21670` essaie une pièce.
@@ -182,4 +188,5 @@ Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/set
 ## Ce qui reste
 
 - Les mesures en jeu ci-dessus.
-- La rage des dégâts subis, si le Guerrier Protection reçoit un jour son combat.
+- Un combat pour le Guerrier Protection. La rage des coups reçus est connue : la bêta la joue.
+- Des rapports de Guerriers Armes entre les niveaux 24 et 50, et de n’importe quel Guerrier aux niveaux 58 et 59 : aucun n’a été lu.

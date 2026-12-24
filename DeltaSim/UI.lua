@@ -567,6 +567,12 @@ local function init()
  d.budget=d.budget==3 and 3 or d.budget==8 and 8 or 5
  d.iterations=math.max(10,math.min(10000,math.floor(tonumber(d.iterations) or 200)))
  d.duration=math.max(10,math.min(1200,tonumber(d.duration) or 180))
+ -- Until 0.32 the solo and dungeon fights lasted an exact number of seconds, and a creature met alone showed its back (Insights.lua).
+ if not d.lengths then
+  if d.durationVariation==0 and (d.duration==15 or d.duration==30 or d.duration==45) then d.durationVariation=5 end
+  if d.duration==15 and d.durationVariation==5 and d.target.level==60 and not d.target.boss then d.target.front=true end
+ end
+ d.lengths=true
  d.durationVariation=math.max(0,math.min(d.duration-1,tonumber(d.durationVariation) or 5))
  if RS.encounter then RS.encounter.normalize(d) end
 end

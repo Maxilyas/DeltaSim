@@ -10,8 +10,11 @@ local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local MOD,MUL=E.MOD,E.MUL
 -- Kinds of effect that need no number to be played.
 local played={extra=true,armor=true,taken=true,strike=true,whelp=true,shahram=true,mana=true,guardian=true,medallion=true,badge=true,infused=true,refocus=true,form=true,frail=true}
+-- Does his pet keep the creature busy? It looks at the pet then, and shows him its back or its side. Nobody has one before level 10.
+local function baits(p) return D.hunter and (p.level or 60)>=10 and class.families[p.options.pet]~=nil end
 function E.Prepare(p)
  local c={profile=p,procs={},uses={},effects={}}
+ local seen=baits(p) and {} or p.target -- the side of the creature that his own effects meet
  local copies={}
  local function effect(data,slot,id)
   if not data then return end
@@ -25,7 +28,7 @@ function E.Prepare(p)
    if use.custom=="guardian" then c.calls=true end
   end
   for _,own in ipairs(data.procs or {}) do
-   local a=E.faced(own,p.target)
+   local a=E.faced(own,seen)
    local ppm=a and (a.ppm or (a.rateKey and p.rates[a.rateKey])) or 0
    local slow=a and a.stats and (a.stats.haste or 0)<0 -- on the target
    if a and not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or played[a.kind]) then
@@ -74,10 +77,18 @@ function E.NewFight(c)
  local perAgility,perIntellect=p.perAgility or D.hunter and .0189 or .0506,p.perIntellect or D.hunter and .0165 or .0167
  -- What the levels, and the points of weapon skill that a hand lacks, take from its critical strikes: a fifth of a point each, a
  -- twenty-fifth back for each below. A target three levels above takes 1.8 more from what neither the class nor Agility gives
- -- (core/target.go): at level 60 everybody has as much, lower down only what he has.
+ -- (core/target.go): at level 60 nearly everybody has as much, but for a Hunter who strikes without a talent for it. Lower down, only what
+ -- he has.
  local function dulled(behind) return behind>0 and behind/5 or behind/25 end
  local heavy=diff>=3 and 1.8 or 0
- local eased=level<60 and heavy>0 and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
+ local eased=heavy>0 and (level<60 or D.hunter and min(p.crit,p.rangedCrit)-p.agiCrit-p.baseCrit<heavy) and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
+ -- The creature in front of a Hunter (p.target.front) looks at the pet that holds it, or at him when he has none. And it never blocks a
+ -- shot: none of 70,000 in real fights, where WoWSims has its bosses stop one in twenty (docs/AVANT-60.md).
+ local archer,bait=D.hunter,baits(p)
+ -- What comes back in two minutes or more, a talent, a power of his people or a trinket: who fights one creature after the other seldom has
+ -- it. options.cooldowns says whether a Hunter plays it. Before level 60, in front of the target, he does not unless it says so.
+ local long=not D.hunter or p.options.cooldowns
+ if long==nil then long=not (level<60 and p.target.front) end
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.
@@ -369,13 +380,17 @@ function E.NewFight(c)
   local spell=mode=="spell"
   -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
   local resourceful=T.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot" and name~="Volley") and .5*T.resourcefulness
-  local onCrit=direct and own.onCrit
+  -- A pulse of the oil or of a piece is a spell of its own: a critical one feeds Vengeance, that of a Consecration does not
+  -- (talents_retribution.go).
+  local onCrit=(direct or mode=="pulse" and name~="Consecration") and own.onCrit
   local lost=own.lost and own.lost[name] -- critical strikes of a talent that this spell never gets
   -- Face to face the target also parries, fourteen times in a hundred when it is three levels above, and blocks one blow in twenty:
-  -- its shield takes so much from what the armor left (core/spell_outcome.go). Neither happens to a judgement or a spell.
+  -- its shield takes so much from what the armor left (core/spell_outcome.go): one point, in 6,571 of the 6,605 blocks of real fights
+  -- (docs/AVANT-60.md). A raid boss of WoWSims has 54. Neither happens to a judgement or a spell.
   local faced=enc.front
-  local shield=faced and (white or mode=="special" or mode=="petSkill" or shot or own.blocked and own.blocked[name]) and max(0,min(5,5+.1*gap))
-  local stops=enc.block or floor(54*(enc.level or 63)/63+.5)
+  if archer then faced=faced and pet==bait and name~="Hawk" end
+  local shield=faced and (white or mode=="special" or mode=="petSkill" or shot and not archer or own.blocked and own.blocked[name]) and max(0,min(5,5+.1*gap))
+  local stops=enc.block or 1
   -- The table of the attack, in points: where misses, dodges and glancing blows end, the crit chance and the
   -- share of the rolls it applies to. A white crit is a share of all swings, any other crit of what lands.
   local function points()
@@ -762,10 +777,10 @@ function E.NewFight(c)
  -- What gives mana back goes with a look at the rotation, never while a spell holds the global cooldown, and not before all that it
  -- can give has room in the bar (consumable_potion.go, spell_data_on_use.go). Two pieces of one family wait for each other.
  local sources={}
- local function source(wait,room,play,family,shared)
-  sources[#sources+1]={ready=0,wait=wait,room=room,play=play,family=family,shared=shared}
+ local function source(wait,room,play,family,shared,from)
+  sources[#sources+1]={ready=0,from=from or 0,wait=wait,room=room,play=play,family=family,shared=shared}
   if thirst then return end
-  starters[#starters+1]={"potion",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=0 end end}
+  starters[#starters+1]={"sources",0,function() drinkAt=0;for i=1,#sources do sources[i].ready=sources[i].from end end}
   thirst=function()
    drinkAt=huge
    for i=1,#sources do
@@ -875,10 +890,15 @@ function E.NewFight(c)
   end
   local function use()
    if a.custom=="refocus" and own.refocus and not own.refocus(t) then at(key,t+.1,use);return end
-   if play then play() end
+   if a.restarts then own.restart(t) end
+   if a.cast and own.casts then
+    -- A piece that is cast goes just before a look, once the global cooldown is over, and holds the list until it lands.
+    local goes,when=own.casts(t,a.cast)
+    if goes then at(a,when,play) else at(key,when,use);return end
+   elseif play then play() end
    if a.cd and a.cd>0 then at(key,t+a.cd,use) end
   end
-  starters[#starters+1]={key,start,use}
+  starters[#starters+1]={key,start,use,a.cast and own.casts and 1e-9}
  end
  local function drinks()
   local a=p.potion
@@ -915,6 +935,7 @@ function E.NewFight(c)
   local hit=attack(a.name,a.plain and "plain" or "spell","Fire")
   local others=a.name.." adds"
   local function bomb()
+   if a.restarts then own.restart(t) end
    for i=1,targets() do
     -- The other targets share a second stream: reinforcements never shift the rolls of the main one.
     local src=i>1 and others or a.name
@@ -924,7 +945,7 @@ function E.NewFight(c)
   end
   starters[#starters+1]={"bomb",a.cast or 0,bomb}
  end
- local start=D.fight(c,f,own,{roll=roll,record=record,attack=attack,weapon=weapon,listener=listener,at=at,move=move,due=due,
+ local start=D.fight(c,f,own,{roll=roll,record=record,attack=attack,weapon=weapon,listener=listener,at=at,move=move,due=due,dulled=dulled,eased=eased,long=long,bait=bait,
   look=look,nextLook=function() return lookAt end,rest=rest,wake=wake,
   dot=dot,targets=targets,gain=gain,spend=spend,aura=aura,active=active,weaken=weaken,
   crowd=crowd,now=function() return t end,
@@ -966,19 +987,19 @@ function E.NewFight(c)
  do
   local first=D.hunter and not own.early and 5 or 0
   -- What his people gave him goes off with the trinkets, outside the global cooldown (core/racials.go).
-  local gift=D.hunter and ({Orc={120,{fury=.1}},Troll={180,{haste=10}},NightElf={180,{crit=10}}})[p.race]
+  local gift=D.hunter and long and ({Orc={120,{fury=.1}},Troll={180,{haste=10}},NightElf={180,{crit=10}}})[p.race]
   if gift then
    local function call() aura("gift",gift[2],15);at(gift,t+gift[1],call) end
    starters[#starters+1]={gift,first,call}
   end
   -- Two pieces of one shared cooldown wait for each other, those of no family for nobody.
   local turn={}
-  for _,entry in ipairs(c.uses) do
+  for _,entry in ipairs(c.uses) do if long or (entry.def.cd or 0)<120 then
    local family=entry.def.category or 0
    local start=family~=0 and turn[family] or first
    item(entry,start)
    if family~=0 then turn[family]=start+(entry.def.categoryCd or 0) end
-  end
+  end end
   if p.potion then drinks() end
   if p.bomb and p.bomb.damage then bombs() end
   if p.juju then
@@ -987,14 +1008,18 @@ function E.NewFight(c)
    starters[#starters+1]={juju,0,juju}
   end
  end
- local immolation
- if p.consumes[8956] then
-  -- The oil casts its spell again every three seconds: each one rolls its hit and its critical.
+ if p.consumes[8956] and (not D.hunter or p.options.style=="sv_melee") then
+  -- The oil casts its spell again every three seconds, on all that stands within five yards: each one rolls its hit and its critical.
+  -- Another one goes with a look at the rotation once the last is burnt out (consumable_potion.go), and each starts the swings again:
+  -- own.restart, a whole swing for the main hand and half of one for the other (core/attack.go, restartMeleeSwings; EV-0334).
   local pulse=attack("Oil of Immolation","pulse","Fire")
-  immolation=function()
+  local function burns()
    pulse(50,0)
    for _=2,targets() do pulse(50,-f.marked,roll("Oil of Immolation adds")) end
   end
+  source(15,function() return true end,function() own.restart(t);dot(burns,5,3,burns) end,nil,nil,D.hunter and 5)
+  -- The first look of a Paladin comes before the sources wake up: his first oil goes with it all the same.
+  if not D.hunter then starters[#starters+1]={"oil",0,function() thirst() end} end
  end
 
  local nearly=D.low[p.equipment[8]]
@@ -1047,7 +1072,9 @@ function E.NewFight(c)
    if tick>credited then credit(tick) end
    t=when
    local stopped=pausing and t>=pauseAt and t<pauseEnd
-   if i==0 then
+   -- What he would choose at the last instant waits a nanosecond for its cooldown (core/spell_queueing.go), out of the fight.
+   if i==0 and when>=f.duration then lookAt=huge
+   elseif i==0 then
     lookAt=huge
     -- First of the list, unless a spell chosen before the end of the global cooldown goes off without another look.
     if thirst and drinkAt<=when and not stopped and not (own.first and own.first(when)) then thirst() end
@@ -1094,10 +1121,9 @@ function E.NewFight(c)
   if D.hunter then for i=1,#starters do local s=starters[i];at(s[1],s[2],s[3]) end end
   -- Boots that help against a target under a quarter of its health.
   if nearly then at(nearly,n*.75,dying) end
-  if immolation then dot("oil",floor(n/3),3,immolation) end
   start()
   -- The Paladin walks to his target: nothing is used before his first look at the rotation.
-  if not D.hunter then for i=1,#starters do local s=starters[i];at(s[1],max(s[2],lookAt),s[3]) end end
+  if not D.hunter then for i=1,#starters do local s=starters[i];at(s[1],max(s[2],lookAt)-(s[4] or 0),s[3]) end end
   play()
   return n
  end

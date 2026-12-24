@@ -25,8 +25,11 @@ local rows=({
 local power=({WARRIOR={3,20},PALADIN={3,20},HUNTER={2,20,10},ROGUE={2,20},SHAMAN={2,20},DRUID={0,20}})[class.key] or {0,10}
 -- What a people adds to the Human of the same class, at every level: Strength, Agility, Stamina, Intellect, Spirit.
 local peoples={Human={0,0,0,0,0},Dwarf={2,-4,3,-1,-1},NightElf={-3,5,-1,0,0},Gnome={-5,3,-1,3,0},Orc={3,-3,2,-3,3},Undead={-1,-2,1,-2,5},Tauren={5,-5,2,-5,2},Troll={1,2,1,-4,1},
- HighOrderSkyborne={-3,4,0,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
+ HighOrderSkyborne={-3,4,-1,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
 local words={"str","agi","sta","int","spi","hp","mana"}
+-- The mana of a Hunter from level 13 to level 24, as real ones pay it: an Arcane Shot costs 11 % of it, a Multi-Shot 13.9 % (docs/AVANT-60.md).
+-- The straight line from level 1 to level 25 gives him 5 to 15 % too much there, and is right from there on, to a point in a hundred.
+local early=class.key=="HUNTER" and {[13]=264,[14]=300,[15]=318,[16]=346,[17]=374,[18]=391,[19]=427,[20]=454,[21]=473,[22]=518,[23]=542,[24]=566} or {}
 local function around(level,k)
  local a,b=rows[1],rows[2]
  for i=2,#rows do a,b=rows[i-1],rows[i];if level<=b[1] then break end end
@@ -38,6 +41,7 @@ function G.bare(race,level)
  local a,b,x=around(level)
  local people,t=peoples[race] or peoples.Human,{}
  for i,word in ipairs(words) do t[word]=floor(a[i+1]+(b[i+1]-a[i+1])*x+.5)+(people[i] or 0) end
+ if early[13] and level<25 then t.mana=early[level] or floor(65+(early[13]-65)*(level-1)/12+.5) end
  t.ap=power[1]*level-power[2]
  t.rap=power[3] and power[1]*level-power[3] or 0
  return t
@@ -56,6 +60,19 @@ function G.armor(level) return 400+85*level end
 local creatures={20,21,46,82,126,180,245,322,412,518,545,580,615,650,685,721,756,791,826,861,897,932,967,1002,1037,1072,1108,1142,1177,1212,1247,1283,1317,1353,1387,1494,1607,1724,1849,1980,
  2117,2262,2414,2574,2742,2798,2853,2907,2963,3018,3072,3128,3183,3237,3292,3348,3402,3457,3512,3566,3622,3677,3731}
 function G.creature(level) return creatures[max(1,math.min(#creatures,floor(level)))] end
+-- What it deals in a second before any armor, by level (the same table). It strikes every two seconds. tools/warrior_ranks.py --check
+-- reads it again.
+local blows={.92,1.39,1.95,2.7,3.61,4.8,6.22,7.23,8.29,9.14,10.32,11.8,12.86,14.17,15.43,16.3,17.48,18.3,19.42,20.52,21.29,22.32,23.07,24.06,
+ 24.99,25.78,26.82,27.6,28.59,29.63,30.38,31.3,32.09,33.01,33.91,34.73,35.82,36.75,37.91,39.1,40.97,43.54,46.45,50.3,52.79,
+ 53.87,55.23,56.32,57.64,59.04,60.19,61.66,62.84,64.28,65.62,66.92,68.33,69.64,71.06,72.54,73.84,75.3,76.63}
+function G.blows(level) return blows[max(1,math.min(#blows,floor(level)))] end
+-- A creature strikes the player who faces it (p.target.front, unless p.target.strikes is false): the chance that he parries, and what is left of his own swing after
+-- that, four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste). Real fights show it.
+function G.parry(p,gap)
+ local s,T=p.stats or {},p.talents or {}
+ return math.max(0,5-.2*gap+(T.deflection or T.Deflection or 0)+(s.parry or 0)/15+(s.parryp or 0)+.04*(s.def or 0))/100
+end
+function G.sooner(left,whole) return left>.2*whole and math.max(.2*whole,left-.4*whole) or left end
 -- The last rank that this level can learn, in a ladder that gives the level of each one. Nothing yet: 0. book: the ranks from
 -- there on come from a book of a raid.
 function G.known(levels,level,book)

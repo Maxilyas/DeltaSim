@@ -379,8 +379,11 @@ for _,k in ipairs({"sheet","saved","wishes","reviews","imported","talentString",
  local d=difference(state[k] or false,was[k] or false,k);assert(not d,d)
 end
 local gone={displayDefault=true,sanctuary=true}
+-- Since 0.33 a fight of 15, 30 or 45 seconds lasts five more or less (UI.lua), once.
+local exact=old.saved.durationVariation==0 and ({[15]=true,[30]=true,[45]=true})[old.saved.duration]
+if exact then assert(new.saved.durationVariation==5);gone.durationVariation=true end
 for k,v in pairs(old.saved) do if k~="characters" and not gone[k] then local d=difference(v,new.saved[k],k);assert(not d,d) end end
-for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto",k) end
+for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto" or k=="lengths",k) end
 assert(new.saved.window==24 and new.saved.displayDefault==nil and new.saved.sanctuary==nil)
 assert(state.display==nil and state.sanctuary==nil and state.plannerMemo==nil and S.state.wishes[8250])
 -- Said once: neither when the window opens again nor at the next login.
@@ -456,8 +459,12 @@ assert(S.workshop.trying() and S.sheet.gear[5]==7759 and S.state.saved[1].name==
 E=S.essential;for page=1,5 do E.navigate(page);S.Draw();assert(not S.lastDrawError and not seen(" DPS"),S.lastDrawError or page) end
 S.roles.choose("retribution");mockDrain(60000);assert(S.roles.why=="chosen" and S.state.saved[1].name=="HEAL" and S.sheet.gear[5]==7759)
 S.roles.choose(nil);assert(S.roles.now.key=="holy")
--- With a destination: the same build has a role now, and the name of today. The list knows it.
-S.state.road=DeltaSimProfiles.copy(DeltaSimDB.characters["Mock-1"].road);assert(S.state.road.name=="Horion sacré" and not S.state.road.role)
+-- With a destination: the page of WoWSims gave that build other talents on 23 December 2026. The one that he kept stays as it was, a
+-- destination of his own, and still says that he fights.
+local road=DeltaSimProfiles.copy(DeltaSimDB.characters["Mock-1"].road);S.state.road=road;assert(road.name=="Horion sacré" and not road.role)
+S.read();assert(S.roles.now.key=="retribution" and S.roles.why=="road" and S.companion.target().code==road.code and S.companion.target().name=="Horion sacré" and not road.role)
+-- With the talents of today: the same build has a role now, and the name of today. The list knows it.
+for _,p in ipairs(DeltaSimPresets) do if p.style=="holy_shock" then assert(p.code~=road.code);road=DeltaSimProfiles.copy(road);road.code=p.code;S.state.road=road;break end end
 S.read();assert(S.roles.now.key=="retribution" and S.roles.why=="road")
 SlashCmdList.DELTASIM("talents");S.workshop.rooms.talents.view="list";S.Draw()
 assert(S.state.road.role=="retribution" and S.state.road.name==S.texts["build.PALADIN.shock"])

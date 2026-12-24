@@ -7,6 +7,7 @@ local S,T=DeltaSim,DeltaSim.text
 local D=class.combat
 local floor=math.floor
 D.warrior=true
+D.levels=true -- his fights know every level (WarriorCombat.lua)
 for id,steps in pairs(class.sets) do db.sets[id]=steps end
 -- What his sets do (tools/warrior_effects.py), beside the tables that the Rogue shares. His pieces: ManaProfiles.lua.
 local info=DeltaSimEffectInfo
@@ -82,18 +83,22 @@ function D.sheet(p,b)
  local t,has=p.stats,p.talents
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if not p.mh then p.error=T("error.mainHand") end
- local r=races[b.race] or races.Human
+ -- Below level 60 the bare character is the one of Growth.lua, which already has what his people adds.
+ local G=p.level<60 and DeltaSimGrowth
+ local bare=G and G.bare(b.race,p.level)
+ local r=bare and {0,0,0} or races[b.race] or races.Human
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
  local function stat(base,index,key) return floor((base+r[index]+(t[key] or 0))*mult+1e-8) end
- p.strength,p.agility,p.stamina=stat(120,1,"str"),stat(80,2,"agi"),stat(110,3,"sta")
- p.maxHealth=(1689+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
- p.ap=160+2*p.strength+(t.ap or 0)
+ p.strength,p.agility,p.stamina=stat(bare and bare.str or 120,1,"str"),stat(bare and bare.agi or 80,2,"agi"),stat(bare and bare.sta or 110,3,"sta")
+ p.maxHealth=((bare and bare.hp or 1689)+20+(p.stamina-20)*15+(t.hp or 0))*(b.race=="Tauren" and 1.05 or 1)
+ p.ap=(bare and bare.ap or 160)+2*p.strength+(t.ap or 0)
  for id,steps in pairs(class.setVersus) do for n,mobs in pairs(steps) do if (p.sets[id] or 0)>=n then p.ap=p.ap+(mobs[p.target.mob] or 0) end end end
  local hit=(t.hr or 0)/10+(b.race=="Dwarf" and 1 or 0)
  p.hit,p.spellHit=hit+(t.hit or 0),hit+(t.sh or 0)
  local crit=(t.cr or 0)/14+(has.cruelty or 0)+(b.race=="Human" and 1 or 0)
- p.agiCrit=p.agility*.05
+ p.perAgility=G and G.agility(p.level) or nil -- critical strikes of a point of Agility, for the engine too: .05 at level 60
+ p.agiCrit=p.agility*(p.perAgility or .05)
  p.crit=crit+p.agiCrit+(t.crit or 0)
  p.spellCrit=crit-(has.cruelty or 0)+(t.sc or 0) -- Cruelty only helps the weapons
  p.expertise=(t.er or 0)/10+(t.exp or 0)

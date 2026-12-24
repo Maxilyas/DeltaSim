@@ -177,7 +177,9 @@ else
  big.talents={};big.options.seal="righteous"
 end
 local high=run(big,1200,1)
-assert(high.abilities["Oil of Immolation"].ticks==400 and high.abilities["Goblin Sapper Charge"].casts>=4)
+-- The oil burns five times in fifteen seconds and goes again at the next look.
+local burnt=high.abilities["Oil of Immolation"].ticks
+assert(burnt>370 and burnt<400 and high.abilities["Goblin Sapper Charge"].casts>=4)
 assert(high.abilities["Flametongue Totem"] and high.abilities["Shadow Oil"])
 local poor=M.preset(1,false,"Human")
 local rich=M.build(poor)

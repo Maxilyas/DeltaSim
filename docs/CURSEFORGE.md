@@ -47,6 +47,21 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.33.0
+
+- My DPS (beta) for three more classes: the Arms or Fury Warrior, the Mage and the Hunter join the Retribution Paladin and the Rogue, from level 10 to 59. On average 0.06 to 0.13% away from WoWSims.
+- Where you stand: in "My real fights", a bar shows what the half in the middle of the real players of your class does, and a sentence places you among them after one minute of fights. 705 leveling characters, 1.57 million blows read in public reports.
+- Early talent points: the Legacy of your account can give them up to five levels sooner. An ability learned that way counts as soon as you have it.
+- Alone at level 60, the monster faces you. It parries, it blocks and it strikes back. DeltaSim used to put you behind it: a Backstab Rogue was 15% too high there, an Arms Warrior 3 to 11% too low. An Enhancement Shaman who dodges or parries gets Stormstrike back. In the Target room, you choose where you stand.
+- Solo and dungeon fights no longer last an exact number of seconds: each one is up to five seconds shorter or longer. A last blow, just before the end, could bend the comparison of two weapons by up to 8%. The 68 published builds are now compared with WoWSims in these short fights too.
+- Oil of Immolation starts your weapon swing again: WoWSims measured it on December 24. It used to look like 19 DPS for everybody. In a raid, it brings 7 to a Mutilate Rogue and 2 to a melee Hunter, and it costs 5 to a Combat Rogue and 1 to 11 to a Paladin.
+- The loot of Umbrinoth and Nythus, and the new outfits of WoWSims for the Paladin, the Shadow Priest and the Enhancement Shaman.
+- Level 60 Hunter: Barrage also strengthens Aimed Shot and Volley, Strider Kick shares their cooldown, the speed of a cat is read from your own pet, and what a set gives also serves your shots. A weapon that you carry for its stats has a margin ten times narrower.
+- Casters: when no spell can miss any more, a trinket that only gives hit lets the other one go first. A Shadow Priest gains 3% solo.
+- Warrior: a trinket that calls a creature or throws a bomb waits until nothing else can go, as in WoWSims. In a short fight, the Arcanite Dragonling used to look four times too strong.
+- Undead Warriors and Rogues: their racial power can miss, and it hears bleeds.
+- The beta of the Paladin and the Rogue: a creature that blocks takes away one point of damage, and a blow that you parry brings your own sooner. The Paladin goes up by 2%.
+
 ## Changelog · 0.32.0
 
 - A DPS at your own level, in beta, for the Retribution Paladin and the Rogue, from level 10 to 59. Click "My DPS (beta)" at the bottom of the Gear page: every item says how much DPS it adds or takes away, in the tooltip, for quests, loot, goals and in the workshop. Off at first, and the stats stay.
