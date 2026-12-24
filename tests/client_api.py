@@ -24,7 +24,7 @@ def online():
 def used():
     functions,events={},{}
     for f in ui.read('DeltaSim/DeltaSim.toc').splitlines():
-        if not f.endswith('.lua') or f in ('Catalog.lua','Sources.lua','Gear.lua'):continue
+        if not f.endswith('.lua') or f in ('Catalog.lua','Sources.lua','Gear.lua','Checkup.lua'):continue # the last one holds the list of them all
         text=re.sub(r'--[^\n]*','',ui.read('DeltaSim/'+f))
         events.update((e,f) for e in re.findall(r'"([A-Z][A-Z]+(?:_[A-Z0-9]+)+)"',text) if not e.endswith(('SLOT','TOPLEFT')))
         code=re.sub(r'"(?:\\.|[^"\\\n])*"','""',text)

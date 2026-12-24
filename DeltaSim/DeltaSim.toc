@@ -127,6 +127,7 @@ RoomSets.lua
 History.lua
 Essential.lua
 Tour.lua
+Checkup.lua
 Expedition.lua
 QuestView.lua
 Layout.lua

@@ -10,7 +10,7 @@ from pathlib import Path
 from time import time
 root=Path(__file__).resolve().parents[1]
 
-SUITES=['ui --audit','engine --class ROGUE','low_rogue','window','engine --class HUNTER','engine --class PALADIN','engine --class MAGE','mage','engine --class WARRIOR','engine --class PRIEST','priest','engine --class SHAMAN','shaman','engine --class SHAMAN.enhancement','enhancement','engine --class DRUID','druid','engine --class DRUID.cat','cat','stage','engine --class WARLOCK','warlock','display','essential','dock','workshop','social','search','ideal','explain','goals','fight','leveling','progression','classes','quests','reminders','logbook','present',
+SUITES=['ui --audit','engine --class ROGUE','low_rogue','window','engine --class HUNTER','engine --class PALADIN','engine --class MAGE','mage','engine --class WARRIOR','engine --class PRIEST','priest','engine --class SHAMAN','shaman','engine --class SHAMAN.enhancement','enhancement','engine --class DRUID','druid','engine --class DRUID.cat','cat','stage','engine --class WARLOCK','warlock','display','essential','dock','workshop','social','search','ideal','explain','goals','fight','leveling','progression','classes','quests','reminders','logbook','checkup','present',
  'rolls','ingame','scenarios','combat_ui','combat_effects','ready','estimate','experts','bar','beta','use_order','hunter_melee','hunter_pets','paladin_vindicte','low_paladin','warrior','low_warrior','low_hunter','low_mage','low_casters --class WARLOCK','low_casters --class PRIEST','low_casters --class SHAMAN','low_casters --class DRUID','low_enhancement','low_cat','short','rogue','swings','biomes','names','english','clicks','api','forge','publish','docs']
 # What is not in that list, and why.
 ASIDE={

@@ -111,6 +111,20 @@ local function unlearned()
  untaught(ask,missing)
  return missing
 end
+-- For the diagnostic (Checkup.lua): how many ranks of this level the client says known, out of how many, and those that are not played.
+function B.ranks()
+ local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
+ local known,all,list=0,0,{}
+ if not S.live or type(ask)~="function" then return known,all,list end
+ for _,ladder in pairs(ladders) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+  all=all+1
+  local ok,has=pcall(ask,id)
+  if ok and plain(has) and has==true then known=known+1 end
+ end end end
+ for id in pairs(unlearned()) do list[#list+1]=id end
+ table.sort(list)
+ return known,all,list
+end
 -- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
 -- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).
 local function carried()

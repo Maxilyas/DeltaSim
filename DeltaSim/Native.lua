@@ -60,6 +60,7 @@ local function rule()
  glyphs[" "]=(take("i i i i i i i i i i i")-1.1*thin)/2
 end
 function F.measure() if not ruler or font~=STANDARD_TEXT_FONT then rule() end end
+function F.measured() F.measure();return ruler~=nil end
 local function glyph(c)
  local w=glyphs[c]
  if w==nil then

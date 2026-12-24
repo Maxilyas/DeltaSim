@@ -6,9 +6,8 @@ Un avis de joueur vaut autant qu’une ligne de code. Tout passe par les [demand
 
 Écris ce que tu as fait, ce que tu attendais et ce que tu as vu, avec :
 
-- la version, en bas de la fenêtre, ta classe, ton niveau et la langue du jeu ;
-- le message d’erreur : tape `/console scriptErrors 1`, puis recommence ;
-- pour un calcul trop long, la ligne que donne `/dsim perf` ;
+- [le diagnostic](docs/DIAGNOSTIC.md) : **Réglages**, puis **Un souci ?**, ou `/dsim diagnostic`. Une case à copier dit la version, ta classe, ton niveau, ce que le jeu répond et les erreurs gardées. Aucun nom n’y est écrit ;
+- le message d’erreur, si le jeu en montre un : tape `/console scriptErrors 1`, puis recommence ;
 - une capture, sans le nom d’un autre joueur.
 
 **Un conseil te paraît mauvais pour ta classe ?** Dis quelle pièce, à quel niveau, et pourquoi. C’est ce qui aide le plus. Les choix d’un joueur de la classe peuvent devenir un contrôle (`tests/experts.py`).

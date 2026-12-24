@@ -232,6 +232,7 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 | `/dsim points`, `stats` | Compare by points or by stats at level 60 (the same classes) |
 | `/dsim auto` | Turn the automatic comparisons on or off |
 | `/dsim perf` | Memory and calculation time used |
+| `/dsim diag` | What the game answers to DeltaSim, to copy when something is wrong |
 
 ## If something goes wrong
 
@@ -239,4 +240,4 @@ The French words of the [French guide](GUIDE.md#commandes) work too.
 - **Frames per second drop during a calculation**: Settings, Calculation, **Gentle** speed. Nothing runs in combat.
 - **An answer stays “Too close”**: open the item and click **Refine**. If the gap stays smaller than its margin, both items are worth the same in this fight.
 - **The window does not attach**: it opens alone when the screen is too narrow, when a quest, a vendor or the bank is open, or when your character window shows another page than your equipment.
-- **An error message, or advice that looks wrong to you**: write it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with the version written at the bottom of the window. `/console scriptErrors 1` shows the text of the errors.
+- **An error message, or advice that looks wrong to you**: **Settings**, then **A problem?**. The page says what the game does not give to DeltaSim, and a box holds a text to copy. Paste it in the [GitHub issues](https://github.com/Maxilyas/DeltaSim/issues), with a sentence: what you were doing, what you expected. No name is written in it. `/console scriptErrors 1` shows the text of the errors.

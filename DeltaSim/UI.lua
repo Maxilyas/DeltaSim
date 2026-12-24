@@ -668,12 +668,8 @@ SlashCmdList.DELTASIM=function(msg)
    time=read and type(value)=="number" and value or nil
   end
   say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and RS.comma(string.format("%.2f",time)) or "?",RS.auto.total-RS.auto.done))
-  -- Each part goes on without the one that failed, and says nothing: its error can be read here.
-  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Guess",RS.auto.lastGuessError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},{"Beta",RS.beta.lastError},
-   {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
-   {"Dock",RS.dockError},{"Inspect",RS.inspect.lastError},{"History",RS.history.lastError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
-   if part[2] then say("|cffff948b"..part[1].."|r   "..tostring(part[2]):gsub("|","||")) end
-  end
+  -- Each part goes on without the one that failed, and says nothing: its error can be read here, and in the diagnostic (Checkup.lua).
+  for _,one in ipairs(RS.checkup.errors()) do say("|cffff948b"..one[1].."|r   "..one[2]:gsub("|","||")) end
   return
  end
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end

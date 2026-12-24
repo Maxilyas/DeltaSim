@@ -1,0 +1,24 @@
+name: Un souci · A problem
+description: Une erreur, une page vide, un conseil qui te paraît faux. An error, an empty page, advice that looks wrong.
+title: "Souci : "
+labels: ["défaut"]
+body:
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Ce que tu faisais, ce que tu attendais, ce que tu as vu · What you did, expected and saw
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Dans le jeu : `/dsim diagnostic`, un clic dans la case, puis Ctrl+C. Le texte ne contient aucun nom.
+        In the game: `/dsim diag`, a click in the box, then Ctrl+C. The text holds no name.
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Le texte copié · The text you copied
+      placeholder: "DeltaSim-diag-1; …"
+      render: text
+    validations:
+      required: false

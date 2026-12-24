@@ -862,6 +862,8 @@ pages[4]=function()
  if fights then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
+-- What the client answers to DeltaSim, to copy (Checkup.lua): no row, a page of its own.
+pages[5]=function() return {} end
 local function settings(v)
  local index=type(E.settings)=="number" and E.settings or 1
  local set={index=index,title=T("set.title"..index),about=T("set.about"..index),names={},rows=pages[index](v),pick=function(i) E.settings=i end}

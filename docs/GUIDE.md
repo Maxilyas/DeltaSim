@@ -228,6 +228,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 | `/dsim points`, `stats` | Comparer par points ou par statistiques au niveau 60 (les mêmes classes) |
 | `/dsim auto` | Activer ou couper les comparaisons automatiques |
 | `/dsim perf` | Mémoire et temps de calcul utilisés |
+| `/dsim diagnostic` | Ce que le jeu répond à DeltaSim, à copier quand quelque chose ne va pas |
 
 ## Si quelque chose ne va pas
 
@@ -235,4 +236,4 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
-- **Un message d’erreur, ou un conseil qui te paraît faux** : écris-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec la version écrite en bas de la fenêtre. `/console scriptErrors 1` affiche le texte des erreurs.
+- **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim, et une case contient un texte à copier. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.

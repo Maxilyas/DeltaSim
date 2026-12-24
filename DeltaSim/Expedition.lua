@@ -1079,6 +1079,7 @@ local function settings(ui,v,X,Y)
   ui.hit(X+18,y,176,44,function() set.pick(i) end,label).echo=true
  end
  local x,w=X+206,WIDE-224
+ if set.index==5 then S.checkup.draw(ui,x,Y+66,w,508);return end
  F.text(ui,x,Y+66,w,30,set.title,gold,18)
  -- Six rows still end above the bar.
  local pitch=math.min(94,math.floor(474/math.max(1,#set.rows)))

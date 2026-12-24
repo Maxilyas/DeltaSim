@@ -1,0 +1,113 @@
+"""The text that a player copies when something is wrong (Checkup.lua): what the client answers, and nobody's name.
+Add --zip <archive>, or the names of functions to run. --names writes the list of the functions that the addon asks for."""
+import re,sys
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root/'tools'))
+import advice
+
+# What nobody must read in it: the player, his realm, his guild, another player, his own number.
+NAMES=("Zorglub","Hautroyaume","Les Gardiens","Quidam","Player-1234-0ABCDEF0")
+CLIENT='''
+function GetBuildInfo() return "1.60.1","71619","Dec 18 2026",16001 end
+function UnitName(who) return who=="player" and "Zorglub" or "Quidam","Hautroyaume" end
+function GetRealmName() return "Hautroyaume" end
+function GetGuildInfo() return "Les Gardiens" end
+local mine=UnitGUID
+function UnitGUID(who) if who=="player" then return "Player-1234-0ABCDEF0" elseif who=="pet" then return "Pet-0-1-1-1-1863-0000000001" end return mine(who) end
+C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id) return id%2==0 end
+C_DamageMeter={IsDamageMeterAvailable=function() return true end,GetAvailableCombatSessions=function() return {{sessionID=1,name="Quidam"}} end}
+C_EventUtils={IsEventValid=function(e) return e~="PLAYER_SWING" end}
+Enum=Enum or {};Enum.AddOnProfilerMetric={RecentAverageTime=1,PeakTime=2};C_AddOnProfiler={GetAddOnMetric=function(_,kind) return kind*.25 end}
+function GetPhysicalScreenSize() return 1920,1080 end
+C_AddOns={IsAddOnLoaded=function(name) return name=="Auctionator" end}
+'''
+def session(token='WARLOCK',role='affliction',level=30,lang='fr'):
+    vm=advice.session(token,role,level,'Alliance','',lang=lang)
+    vm.execute(CLIENT,name='client');vm.execute('S.read();mockDrain(60000)')
+    return vm
+def read(text):
+    assert text.startswith('DeltaSim-diag-1; ') and '\n' not in text,text[:200]
+    return dict(part.split('=',1) for part in text[len('DeltaSim-diag-1; '):].split('; '))
+
+def told():
+    """Every part has its number, and nobody is named, whatever was heard."""
+    vm=session()
+    vm.execute('''
+for i=1,3 do mockEvent("PLAYER_SWING",i,0,"Quidam") end
+mockEvent("INSPECT_READY","Player-1234-0ABCDEF0")
+mockEvent("ADDON_ACTION_BLOCKED","DeltaSim","Button:SetPoint()");mockEvent("ADDON_ACTION_BLOCKED","Autre","Zorglub")
+S.lastDrawError="Interface\\\\AddOns\\\\DeltaSim\\\\Widgets.lua:12: attempt to index a nil value; and more"
+S.state.reviews={{at=1,dps=71,total=1420,duration=20,label="Quidam",source="1",spells={[0]=700,[686]=720},casts={[686]=6},swings={[0]=9,[1]=0,[2]=0}}}
+''')
+    text=vm.eval('S.checkup.text()');said=read(text)
+    for name in NAMES:assert name not in text,(name,text)
+    assert said['client']=='1.60.1.71619 (16001)' and said['class'].startswith('WARLOCK 30 ') and said['role']=='affliction, engine -, beta off',said
+    assert re.match(r'\d+/\d+ missing \d',said['ranks']) and said['meter']=='yes, sessions list1',said
+    assert said['heard'].count('PLAYER_SWING 3(1,0,text6)')==1 and 'INSPECT_READY 1(text20)' in said['heard'],said['heard']
+    assert said['last']=='71 dps, 20 s, 2 sources, 6 casts, blows 9/0/0' and said['fights'].startswith('1, log '),said
+    assert said['blocked']=='Button:SetPoint() 1' and said['error Widgets']=='Widgets.lua:12: attempt to index a nil value, and more',said
+    assert 'PLAYER_SWING' in said['absent'] and said['beside']=='Auctionator' and said['screen'].startswith('1920x1080') and said['time']=='RecentAverageTime:0.25 PeakTime:0.50',said
+    assert re.search(r'pet=text\d+, family',text) and ', read ' in said['pet'] and len(text)<9000,(len(text),said['pet'])
+    # With the DPS of his level, the character that DeltaSim builds stands beside the one of the client.
+    vm.execute('S.beta.set(true);S.beta.total();mockDrain(60000)');said=read(vm.eval('S.checkup.text()'))
+    assert said['role']=='affliction, engine caster, beta on' and re.search(r'int:\d+/\d+',said['sheet']) and 'Succubus' in said['pet'],said
+    print('The text of a player: %d parts, %d signs, nobody named OK'%(len(said),len(text)))
+
+def silent():
+    """A client that has nothing, hides everything or refuses everything still gives a text, and the page stays up."""
+    for what,client in (('absent','C_DamageMeter,C_EventUtils,C_AddOnProfiler,C_AddOns,GetPhysicalScreenSize,GetBuildInfo,C_SpellBook,IsSpellKnown=nil'),
+        ('hidden','local secret={};issecretvalue=function(v) return v==secret end;for _,f in ipairs({"UnitAttackPower","UnitStat","GetCritChance","GetSpellBonusDamage","UnitPowerMax"}) do _G[f]=function() return secret,secret,secret end end;C_DamageMeter={IsDamageMeterAvailable=function() return secret end}'),
+        ('refused','for _,f in ipairs({"UnitAttackPower","UnitStat","GetCritChance","GetHitModifier"}) do _G[f]=function() error("Zorglub") end end;C_DamageMeter={IsDamageMeterAvailable=function() error("no") end}')):
+        vm=session('PALADIN','retribution',38);vm.execute('S.beta.set(true);mockDrain(60000)');vm.execute(client)
+        text=vm.eval('S.checkup.text()');said=read(text)
+        assert 'Zorglub' not in text and (what!='hidden' or 'hidden' in said['sheet'] and said['meter'].startswith('hidden')) and (what!='absent' or said['meter']=='absent, sessions absent'),said
+        vm.execute('S.essential.navigate(4);S.essential.settings=5;S.Draw();assert(not S.lastDrawError,S.lastDrawError);assert(not S.checkup.lastError,S.checkup.lastError)')
+        assert dict(vm.eval('S.checkup.marks()')[4]).get('good') is not True,what
+    # Even when the text itself breaks, the page says what broke.
+    vm=session();vm.execute('function S.facts.skills() error("broken on purpose") end;S.essential.navigate(4);S.essential.settings=5;S.Draw();assert(not S.lastDrawError,S.lastDrawError)')
+    assert 'broken on purpose' in vm.eval('S.checkup.lastError')
+    assert any('broken on purpose' in (c.text or '') for c in vm.eval('S.layout()').values() if c.k=='input')
+    print('A client without them, one that hides them, one that refuses, and a part that breaks: always a text OK')
+
+def page():
+    """One click in the settings or one word in the chat, in both languages, every sentence whole; the old command says the errors."""
+    import display,ui
+    for lang in ('fr','en'):
+        for token,role,level in (('WARLOCK','affliction',30),('ROGUE',None,7),('PALADIN','tank',45)):
+            vm=session(token,role,level,lang);ui.bind(vm)
+            if ui.FONTS:vm.globals().mockWidth=ui.game_width
+            for word in ('diagnostic','diag','checkup','bug'):
+                vm.execute('S.essential.settings=1;SlashCmdList.DELTASIM("%s");assert(S.essential.page==4 and S.essential.settings==5)'%word)
+            vm.execute('S.essential.settings=1;S.Draw()');vm.eval('S.essentialModel().settings.pick')(5);vm.execute('S.Draw()')
+            commands=display.checked_layout(vm,'checkup')
+            if ui.FONTS:ui.draw(None,'diagnostic-%s-%s'%(token.lower(),lang),commands=commands,dims=tuple(ui.s.extent()),scale=2,dry='--draw' not in sys.argv)
+            boxes=[c.text for c in commands if c.k=='input']
+            assert len(boxes)==2 and boxes[0].startswith('DeltaSim-diag-1; ') and boxes[1]==vm.eval('S.checkup.PLACE'),boxes
+    vm.execute('printed={};S.lastDrawError="one";SlashCmdList.DELTASIM("perf")')
+    assert any('Widgets' in line for line in vm.eval('printed').values())
+    print('The page: from the settings and from the chat, six characters, both languages OK')
+
+def names():
+    """The list of what the addon asks of the client is whole: a function that this client does not have is named in the text."""
+    import client_api,ui
+    functions,_=client_api.used();asked=sorted(set(functions)-client_api.OPTIONAL)
+    file=root/'DeltaSim'/'Checkup.lua'
+    if '--names' in sys.argv:
+        import eol
+        lines=['']
+        for n in asked:
+            if len(lines[-1])+len(n)>150:lines.append(n)
+            else:lines[-1]=(lines[-1]+' '+n).strip()
+        text=eol.read(file);i=text.index('K.names=[[');j=text.index(']]',i)
+        eol.write(file,text[:i]+'K.names=[['+'\n'.join(lines)+text[j:])
+    said=re.search(r'K\.names=\[\[(.*?)\]\]',ui.read('DeltaSim/Checkup.lua'),re.S)[1].split()
+    assert said==asked,('python tests/checkup.py names --names',set(said)^set(asked))
+    print('What the addon asks of the client: %d functions, all in the list OK'%len(said))
+
+PARTS=('told','silent','page','names')
+if __name__=='__main__':
+    import parallel
+    names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
+    parallel.run('checkup',[(name,()) for name in names])
+    print('Diagnostic OK')
