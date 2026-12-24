@@ -52,9 +52,12 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - My DPS (beta) for everybody: the Warlock, the Shadow Priest, the Elemental or Enhancement Shaman and the Balance or Cat Druid join the first five classes. From level 10 to 59, and from level 20 for a Cat, who learns his form there.
 - Checked twice: 760 more characters played against WoWSims, on average within 0.10% at most. And 2.47 million blows of 1,147 real characters, read in public reports.
 - Where you stand, for each role: an Enhancement Shaman is placed among Enhancement Shamans, a Cat among Cats. Only the Elemental waits for more players.
-- The demon at your side counts in the DPS of a Warlock. Change it, and the number changes.
+- Your demon or your pet is followed as your equipment is: change it, and the DPS changes. A Hunter's too, level 60 included, until he picks another one in the workshop.
 - The weapon enchants of a Shaman are compared at your level in the workshop, with the ranks that you have learned.
+- Beside your estimated DPS, the tooltip says what the players of your role really do: a caster does almost a third less, for want of casting without a pause.
 - Before level 10, DeltaSim says when your DPS will come, instead of sending you to level 60.
+- Sentences that were cut have their end back, mostly in French. A check now looks for them on every page.
+- Level 60 Holy Shock Paladin: with Consecrated Ground, his Holy Shock was counted a little too low, 0.8% DPS in a short fight.
 
 ## Changelog · 0.33.0
 

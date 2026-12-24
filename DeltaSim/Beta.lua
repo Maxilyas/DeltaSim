@@ -13,7 +13,7 @@ S.beta=B
 local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01},
+B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
  ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines.
 function B.who() return S.class and (S.class.combat and S.class.combat.key or S.class.key) end
@@ -23,6 +23,12 @@ function B.among() return B.real[B.who() or ""] end
 function B.place(ratio)
  local r=B.among()
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
+end
+-- The half in the middle, in one sentence for every place that gives the number of his level.
+function B.crowd()
+ local r=B.among()
+ local function times(v) return S.comma((string.format("%.1f",v):gsub("%.0$",""))) end
+ return r and S.text("beta.real",S.text("folk."..B.who()),times(r[2]),times(r[4])) or nil
 end
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5

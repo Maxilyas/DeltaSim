@@ -562,7 +562,7 @@ local T={
  ["cell.weaponSpeed"]="speed %s instead of %s",["miss.mh"]="in the Main Hand",["miss.oh"]="in the Off Hand",["miss.bow"]="at range",["miss.now"]="Ability misses %s: %s%% instead of %s%%",["miss.none"]="No more ability misses %s",["miss.lost"]="Abilities miss again %s: %s%%",
  ["fact.armorValue"]="armor",
  ["fact.title"]="Stat differences",
- ["context.beta"]="At your level",["tip.in.beta"]="at your level",["dock.worthBeta"]="Your DPS as DeltaSim estimates it, alone against a creature of your level. Beta: depending on how you play, you will do a little more or a little less.",
+ ["context.beta"]="At your level",["tip.in.beta"]="at your level",["dock.worthBeta"]="Your DPS as DeltaSim estimates it (beta): alone against a creature of your level, without a pause.",
  ["beta.note"]="Beta. You are alone, face to face with a creature of your level that stands still.",["beta.noteCast"]="Beta. You are alone against a creature of your level that stands still. No blow delays your spells, and your breaks to drink do not count.",["beta.notePet"]="Beta. You are alone against a creature of your level that stands still, held by your pet.",
  ["beta.try"]="My DPS (beta)",["beta.tryTip"]="Your estimated DPS at your level, and what each piece changes in it.\nTo go back to statistics alone: Settings, “My fight”.",
  ["beta.offer"]="DeltaSim compares your stats. A beta also estimates your DPS at your level. Your real DPS is in “My real fights”.",

@@ -21,9 +21,12 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **Mon DPS (bêta) pour tout le monde** : le Démoniste, le Prêtre Ombre, le Chaman Élémentaire ou Amélioration et le Druide Équilibre ou Chat rejoignent les cinq premières classes. Du niveau 10 au niveau 59, et dès le niveau 20 pour un Chat, qui y apprend sa forme ([ce que chacun joue](docs/AVANT-60.md#le-combat-joué)).
 - **Vérifié deux fois** : 760 personnages de plus rejoués contre WoWSims, à 0,10 % près en moyenne au plus. Et 2,47 millions de coups de 1 147 vrais personnages, lus dans des rapports publics ([les mesures](docs/AVANT-60.md#ce-qui-le-prouve)).
 - **Où tu te situes**, pour chaque rôle : un Chaman Amélioration se compare aux Chamans Amélioration, un Chat aux Chats. Seul l’Élémentaire attend plus de joueurs.
-- **Le démon qui t’accompagne** compte dans le DPS d’un Démoniste. Change-le, le nombre change.
+- **Ton démon ou ton familier est suivi comme ton équipement** : change-le, le DPS change. Un Chasseur aussi, au niveau 60 compris, tant qu’il n’en choisit pas un autre dans l’Atelier.
 - **Les enchantements d’arme du Chaman** se comparent à ton niveau dans l’Atelier, avec les rangs que tu as appris.
+- **À côté de ton DPS estimé**, l’infobulle dit ce que font vraiment les joueurs de ton rôle : un lanceur de sorts fait près d’un tiers de moins, faute de lancer sans arrêt.
 - **Avant le niveau 10**, DeltaSim dit quand ton DPS arrivera, au lieu de te renvoyer au niveau 60.
+- **Des phrases coupées** ont retrouvé leur fin, surtout en français. Un contrôle les cherche maintenant sur chaque page.
+- **Paladin Horion sacré de niveau 60** : avec Terre consacrée, son Horion sacré était compté un peu trop bas, 0,8 % de DPS en combat court.
 
 ### 0.33.0 · 24 décembre 2026 · Cinq classes ont leur DPS, et tu te compares aux vrais joueurs
 

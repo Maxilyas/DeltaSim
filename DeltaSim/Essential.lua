@@ -337,6 +337,7 @@ local function result(v,profile,blocked)
    else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
   end
  end
+ if v.value and S.beta.on() then lines[#lines+1]=S.beta.crowd() end
  for j=1,math.min(4,#(profile.warnings or {})) do
   if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
  end

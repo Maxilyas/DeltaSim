@@ -111,17 +111,23 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin Vindicte | 81 | 1,04 fois l’estimation | de 0,89 à 1,18 |
-| Voleur | 176 | 0,84 fois | de 0,74 à 0,94 |
-| Guerrier qui tue | 31 | 0,84 fois | de 0,74 à 0,99 |
-| Mage | 144 | 0,70 fois | de 0,61 à 0,80 |
-| Chasseur | 110 | 0,89 fois | de 0,78 à 1,01 |
+| Paladin Vindicte | 118 | 1,05 fois l’estimation | de 0,90 à 1,14 |
+| Chasseur | 161 | 0,86 fois | de 0,76 à 0,96 |
+| Guerrier qui tue | 33 | 0,84 fois | de 0,71 à 1,00 |
+| Voleur | 200 | 0,83 fois | de 0,74 à 0,93 |
+| Druide Chat | 23 | 0,73 fois | de 0,62 à 0,81 |
+| Chaman Amélioration | 43 | 0,72 fois | de 0,61 à 0,85 |
+| Démoniste | 111 | 0,71 fois | de 0,62 à 0,84 |
+| Prêtre Ombre | 23 | 0,71 fois | de 0,66 à 0,83 |
+| Druide Équilibre | 20 | 0,70 fois | de 0,62 à 0,81 |
+| Mage | 143 | 0,69 fois | de 0,61 à 0,80 |
+| Chaman Élémentaire | 7 | 0,67 fois | trop peu pour le dire |
 
-- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,07, 0,98, 1,06, 1,00 et 1,12 fois, par tranche de dix. Les meilleurs font mieux, portés par les améliorations de leur groupe.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,06, 0,97, 1,07, 1,00 et 1,04 fois, par tranche de dix. Les meilleurs font mieux, portés par les améliorations de leur groupe.
 - **Un Voleur fait un sixième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier aussi.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
 - **Un Mage fait près d’un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
-- **Un Chasseur fait un dixième de moins.** Son familier fait ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
+- **Un Chasseur fait un septième de moins.** Son familier fait ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
 - **Un Chaman Amélioration et un félin font un quart de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
 - **Les autres lanceurs de sorts font, comme le Mage, près d’un tiers de moins.** Leurs sorts frappent comme le calcul : ce qui manque, c’est surtout le temps où ils ne lancent rien, 11 à 61 % selon la classe et le niveau. Rejoués à leur façon, ils sont à 0,72 à 0,77 fois l’estimation.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
