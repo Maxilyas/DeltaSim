@@ -45,9 +45,10 @@ local function pool(slot,level,tree)
  pools[key]=list
  return list
 end
--- way: "road" for the talents of the addon, those of real Mages without it. bare: no piece but a wand. Gives the race, the talents, then
+-- way: "road" for the talents of the addon, those of real Mages without it. bare: no piece but a wand. ahead: the talent points that he has
+-- before his level gives them, five at most (a talent of the account). Gives the race, the talents, then
 -- slot, piece, suffix, one after the other.
-function L.draw(level,seed,tree,way,bare)
+function L.draw(level,seed,tree,way,bare,ahead)
  local s=(seed*1299709+level*15485863+17)%2147483647
  local function u() s=s*16807%2147483647;return s/2147483647 end
  for _=1,4 do u() end
@@ -72,5 +73,5 @@ function L.draw(level,seed,tree,way,bare)
   local i=id and db.items[id]
   if id then out[#out+1]=slot;out[#out+1]=id;out[#out+1]=i.suffix and pick(i.suffix) or 0 end
  end
- return race,C.TalentString(way=="road" and L.road(tree,level) or L.taken(tree,level)),unpack(out)
+ return race,C.TalentString(way=="road" and L.road(tree,level) or L.taken(tree,level+(ahead or 0))),unpack(out)
 end

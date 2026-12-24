@@ -444,15 +444,17 @@ function M.build(b,settings)
  return p
 end
 -- The rows of the spells at the level of these fights: those of level 60 (Casters.lua), with the numbers of the last rank that this level
--- can learn and that the client does not call unknown (MageRanks.lua, D.ranks). No row when there is none. A channel gives its cost and its
--- pace to its own row, and the points of a hit to the row of what it fires (D.fires).
+-- can learn and that the client does not call unknown (MageRanks.lua, D.ranks). No row when there is none. A talent teaches the first rank of
+-- its spell whatever the level (D.taught): a talent of the account gives the points of a tree up to five levels early, and a rank under its
+-- level has its plain points. A channel gives its cost and its pace to its own row, and the points of a hit to the row of what it fires
+-- (D.fires).
 function D.known(p,spells)
  if p.level>=60 then return spells end
- local out,missing={},p.unlearned or {}
+ local out,missing,taken={},p.unlearned or {},p.talents or {}
  for word,list in pairs(D.ranks) do for j=#list,1,-1 do
   local q,row=list[j],spells[word]
-  if q[2]<=p.level and not missing[q[1]] then
-   local grown=min(p.level,q[4])-q[2]
+  if (q[2]<=p.level or j==1 and D.taught and D.taught[word] and (taken[word] or 0)>0) and not missing[q[1]] then
+   local grown=max(0,min(p.level,q[4])-q[2])
    local one={id=q[1],cost=q[3]>=0 and q[3] or false,share=q[3]<0 and -q[3] or nil}
    local fired=D.fires and D.fires[word]
    if fired then

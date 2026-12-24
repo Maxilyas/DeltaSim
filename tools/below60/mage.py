@@ -126,11 +126,12 @@ def fights():
     for level in (36,48,56):add('plain',level,15,'frost',options=dict(noLance=True,noCone=True,noBarrier=True));add('plain',level,16,'fire',options=dict(noFireBlast=True))
     for above in (-5,-3,-1,1,2,3):add('creature',35,17+above,'frost',above=above);add('creature',25,27+above,'fire',above=above,seconds=40)
     add('ranks',34,40,'frost',missing=[8407,1240044]);add('ranks',50,41,'arcane',missing=[1239699,1326081,10211,10149,10197,6117,22782]);add('ranks',40,42,'fire',missing=[8402,12523,8413,8412])
-    # Level 60 itself, with these lists: nobody plays them there, the rules are the same.
+    # One player in three has his talents five levels early, and the first rank of the spells that they teach.
+    for level,tree in ((17,'fire'),(16,'arcane'),(17,'frost'),(22,'arcane'),(36,'frost'),(38,'frost')):add('ahead',level,44,tree,ahead=5)
     return out
 def draw(vm,q):
     """The character of a fight, as tests/low_mage_refs.json keeps it."""
-    race,talents,*gear=vm.globals().lowDraw.draw(q['level'],q['seed'],q['tree'],q['way'],q.pop('bare',None))
+    race,talents,*gear=vm.globals().lowDraw.draw(q['level'],q['seed'],q['tree'],q['way'],q.pop('bare',None),q.pop('ahead',None))
     q.pop('seed');q.pop('way')
     return dict(dict(race=race,talents=talents,gear=sorted(list(gear[j:j+3]) for j in range(0,len(gear),3))),**q)
 

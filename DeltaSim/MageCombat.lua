@@ -11,6 +11,7 @@ local A,spells,V=X.auras,X.spells,D.V
 -- one that gives no mana back.
 D.ranks=DeltaSimCasterRanks
 D.fires={arcaneMissiles="missile",blizzard="blizzardTick"}
+D.taught={arcaneBlast=true,arcaneWrath=true,pyroblast=true,iceLance=true,iceBarrier=true} -- the talents that teach a spell of their name
 function D.value(T,b,p)
  return {int=V(T,"arcaneMind",1),pierce=-V(T,"arcaneSubtlety",2),hit=V(T,"precision"),crit=V(T,"arcaneInstability",3),
   casting=(V(T,"arcaneMeditation")+(p.level>=60 and A.mageArmor.e[1] or D.known(p,spells).mageArmor and A.mageArmor.e[1] or 0))/100}
