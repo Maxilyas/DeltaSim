@@ -25,7 +25,7 @@ local rows=({
 local power=({WARRIOR={3,20},PALADIN={3,20},HUNTER={2,20,10},ROGUE={2,20},SHAMAN={2,20},DRUID={0,20}})[class.key] or {0,10}
 -- What a people adds to the Human of the same class, at every level: Strength, Agility, Stamina, Intellect, Spirit.
 local peoples={Human={0,0,0,0,0},Dwarf={2,-4,3,-1,-1},NightElf={-3,5,-1,0,0},Gnome={-5,3,-1,3,0},Orc={3,-3,2,-3,3},Undead={-1,-2,1,-2,5},Tauren={5,-5,2,-5,2},Troll={1,2,1,-4,1},
- HighOrderSkyborne={-3,4,0,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
+ HighOrderSkyborne={-3,4,-1,4,-3},WindshaperSkyborne={-4,3,0,-1,3}}
 local words={"str","agi","sta","int","spi","hp","mana"}
 local function around(level,k)
  local a,b=rows[1],rows[2]

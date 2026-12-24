@@ -10,7 +10,7 @@ La page **Combat**, bouton **Mes vrais combats**, à tous les niveaux et pour to
 - au niveau 60, pour les rôles qui ont des combats simulés, le même combat rejoué par la simulation, à côté, avec [ce que le joueur avait sur lui](ATELIER.md#comme-en-ce-moment) ;
 - avec le carnet, une ligne de plus : tout son niveau, en moyenne, avec le plus petit et le plus grand combat.
 
-Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ». Quand [la bêta](AVANT-60.md) est allumée, l’estimation du même combat se place à côté : même créature, même durée, mêmes pièces, et les techniques que le joueur y a vraiment lancées.
+Avant le niveau 60, ce DPS est mesuré, jamais calculé. Rien ne dit « mieux » ni « moins bien ». Quand [la bêta](AVANT-60.md) est allumée, l’estimation du même combat se place à côté : même créature, même durée, mêmes pièces, et les techniques que le joueur y a vraiment lancées. Une barre verte y montre où se situe la moitié du milieu des vrais joueurs de sa classe. Le total de tout un niveau l’y situe mieux qu’un seul combat.
 
 **Le carnet est éteint au départ.** Allumé, il garde les 400 derniers combats du personnage, d’au moins quatre secondes, dans les fichiers du joueur (`WTF/Account/…/SavedVariables/DeltaSim.lua`). **Copier mes mesures** ouvre une case où le texte se copie, et donne l’adresse d’une [demande GitHub](https://github.com/Maxilyas/DeltaSim/issues/new?template=mesures.yml). L’addon n’envoie rien : le jeu ne donne aucun accès à Internet.
 

@@ -13,7 +13,7 @@ local abs,sqrt,log,max,min=math.abs,math.sqrt,math.log,math.max,math.min
 
 -- ---- the statistics that a fight reads, with the step that measures them. Small enough to stay on the same slope,
 -- large enough to be seen in a few fights. A cap bends the slope of hit and expertise: measured at one and at three.
-local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
+local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,wandHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
 local sided={crit=3,rangedCrit=3,mana=500}
 local capped={hit=true,rangedHit=true,expertise=true}
 local rates={hasteMult=true,rangedSpeed=true,castSpeed=true}
@@ -59,9 +59,9 @@ local function add(terms,s,times)
  s.use,s.count=max(s.use,abs(times)),s.count+1
 end
 local function shift(k,d) return function(p) p[k]=p[k]+d end end
--- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer (CasterEngine.lua,
+-- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer at level 60 (CasterEngine.lua,
 -- ShamanStrikes.lua).
-local function serves(points) return points/(points+499)>=.01 and points or 0 end
+local function serves(points,level) return points/(points+8*(level or 60)+19)>=.01 and points or 0 end
 -- Pieces that a class reads by their number (PaladinCombat.lua, WarriorCombat.lua), then the effects of its engine.
 local LIBRAM=23203
 local function effectOf(p,slot)
@@ -133,7 +133,7 @@ function Q.read(m,p)
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
    add(terms,step(m,k.."+",function(q) q[k],q.power[k]=q[k]+60,(q.power[k] or 0)+60 end),(v-old)/60)
-  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
+  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v,ref.level)-serves(old,ref.level))/(serves(old+60,ref.level)-serves(old,ref.level)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
    -- Five hundred points of mana are more than half of what a character of level 20 has: a twelfth of it stays on the same slope.
@@ -167,7 +167,7 @@ function Q.read(m,p)
   if d~=0 then add(terms,step(m,"stats."..k,function(q) q.stats[k]=(q.stats[k] or 0)+by end),d/by) end
  end
  -- A weapon: the one in hand stretched to the new speed, its damage per second unchanged, then the damage that is
- -- missing. Half of a blow counts by swing and half by second.
+ -- missing. Half of a blow counts by swing and half by second. A wand only shoots: all of it counts by shot.
  for _,h in ipairs(hands) do
   local a,b=ref[h],p[h]
   if a and b then
@@ -179,11 +179,12 @@ function Q.read(m,p)
    end
    local missing=(b.min+b.max-(a.min+a.max)*ratio)/2
    if abs(missing)>1e-6 then
-    add(terms,step(m,h.." damage",function(q) local w=q[h];w.min,w.max=w.min+15,w.max+15 end),missing/15*(.5+.5/ratio))
+    add(terms,step(m,h.." damage",function(q) local w=q[h];w.min,w.max=w.min+15,w.max+15 end),missing/15*(a.type=="Wand" and 1/ratio or .5+.5/ratio))
    end
    local skill=(b.skill or 0)-(a.skill or 0)
    if skill~=0 then add(terms,step(m,h.." skill",function(q) q[h].skill=(q[h].skill or 0)+3 end),skill/3) end
    if b.type~=a.type then local kind=b.type;add(terms,step(m,h.." type "..tostring(kind),function(q) q[h].type=kind end),1) end
+   if b.school~=a.school then local kind=b.school;add(terms,step(m,h.." school "..tostring(kind),function(q) q[h].school=kind end),1) end -- a wand
    if (b.two or false)~=(a.two or false) and not held then dark(h.." two") end
   elseif (a or b) and not (h=="oh" and empty) then dark(h) end
  end

@@ -10,8 +10,16 @@ local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
 -- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10,WARRIOR=10}
+local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10}
 B.from=from
+-- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
+-- quarter of them does not reach, half of them, three quarters.
+B.real={PALADIN={81,.83,.98,1.10},ROGUE={176,.73,.81,.89},WARRIOR={31,.69,.81,.96},MAGE={144,.60,.68,.80}}
+-- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
+function B.place(ratio)
+ local r=S.class and B.real[S.class.key]
+ if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
+end
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5
 -- Fights of a step, at first and at most, then those of an exchange. They are short: a thousand of them cost what sixty do in a raid.
@@ -43,11 +51,12 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
 -- technique: a client that answers no to everything says nothing.
 local ladders={}
+local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or {}
 for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
-for word,rows in pairs(DeltaSimPaladinRanks or DeltaSimWarriorRanks or {}) do
+for word,rows in pairs(ranks) do
  if type(rows)=="table" and rows[1] then
   -- Every Paladin is born with the first rank of this one, under another number.
-  local ladder=word=="righteous" and {ids={DeltaSimPaladinRanks.born},lvl={1}} or {ids={},lvl={}}
+  local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
   for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
   ladders[#ladders+1]=ladder
  end
@@ -70,10 +79,11 @@ local function unlearned()
  end
  return missing
 end
--- The points that the skill of a weapon in his hands still lacks. One of another line starts over: the balance says what that costs.
+-- The points that the skill of a weapon in his hands still lacks, a wand included. One of another line starts over: the balance says what
+-- that costs.
 local function lacking(b)
  local out
- for _,slot in ipairs({16,17}) do
+ for _,slot in ipairs(S.class.engine=="caster" and {18} or {16,17}) do
   local i=DeltaSimCatalog.items[b.gear[slot]]
   local own=i and S.facts.skill(i)
   local lack=own and 5*S.live.level-own.skill or 0
@@ -83,7 +93,7 @@ local function lacking(b)
  return out
 end
 -- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
-function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned=nil,nil end end
+function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned,b.role=nil,nil,nil end end
 -- The creature in front of him: it parries, it blocks and it strikes back.
 local function creature(level) return {level=level,armor=G.creature(level),front=true} end
 local fight={}
@@ -103,9 +113,12 @@ local usual={noRend=true}
 function B.played(p,casts,fights)
  for key,word in pairs(habits) do
   local n=0
-  for _,row in ipairs((DeltaSimPaladinRanks or DeltaSimWarriorRanks)[word]) do n=n+(casts and casts[row[1]] or 0) end
+  for _,row in ipairs(ranks[word]) do n=n+(casts and casts[row[1]] or 0) end
   p.options[key]=n<.5*(fights or 1)
  end
+ -- What only his class can read in them: how long the wand of a Mage was in his hand (MageCombat.lua).
+ local class=S.class.combat
+ if class and class.played then class.played(p,casts or {},fights or 1) end
 end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
 local build=M.build
@@ -113,7 +126,8 @@ function M.build(b,settings)
  -- Without a character in front of it, a sheet says by itself what it lacks and how it plays (tests/low_paladin.py).
  if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
- b.lack,b.unlearned=lacking(b),unlearned()
+ -- role: the spells of a Mage follow the page that he reads, not only his talents.
+ b.lack,b.unlearned,b.role=lacking(b),unlearned(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
  return p
@@ -146,9 +160,11 @@ local function around(sheet)
  if p.error or sheet.needsTalents or S.live.unreadable then model=false
  else
   model=Q.model(p)
-  -- What one point of attack power is worth to this character: the measure that stands between the two halves of a balance.
+  -- What one point of attack power is worth to this character, or one of spell damage for who casts: the measure that stands between the
+  -- two halves of a balance.
   local more=M.copy(p)
-  more.ap=more.ap+100
+  local word=more.ap and "ap" or "sp"
+  more[word]=more[word]+100
   if more.rap then more.rap=more.rap+100 end
   model.probe=Q.read(model,more)
  end

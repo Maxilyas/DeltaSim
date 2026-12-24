@@ -1,6 +1,6 @@
 # Le Mage, première classe qui se bat avec des sorts
 
-Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques, comme les autres classes, avec [ses propres poids](#avant-le-niveau-60).
+Au niveau 60, le Mage a un moteur : Arcanes, Arcanes et Feu, Feu, Givrefeu et Givre, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/mage) à la révision épinglée. Avant le niveau 60, il compare des statistiques avec [ses propres poids](#avant-le-niveau-60), et la [bêta](AVANT-60.md) joue ses combats à son niveau.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et presque tout ce qui a été écrit sert aux quatre autres lanceurs de sorts : [Démoniste](DEMONISTE.md), [Prêtre](PRETRE.md), [Chaman](CHAMAN.md), [Druide](DRUIDE.md).
 
@@ -12,6 +12,7 @@ En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat c
 | `CasterProfiles.lua` | une fiche entre, un profil sort : statistiques, préparation, avertissements, effets en mots, ce que montrent les pages | tous |
 | `CasterEngine.lua` | le combat : mana, temps d’incantation, recharges, canalisations, projectiles, brûlures, résistances, effets des pièces, plusieurs cibles | tous |
 | `MageCombat.lua` | les sorts et les talents du Mage, ses cinq listes de priorités, ses habitudes, ses icônes | Mage |
+| `MageRanks.lua` | chaque rang de ses sorts avant le niveau 60, écrit par `tools/caster_ranks.py` | Mage |
 
 `tools/caster_bench.go` produit les références, `tests/casters.py` compare, `tests/mage.py` contrôle les règles.
 
@@ -58,7 +59,7 @@ Chacune a été trouvée dans le code Go ou dans ses traces, après un écart. `
 
 ## Limites
 
-- Personne ne bouge et rien n’interrompt un sort. La baguette n’est jamais utilisée, comme dans les listes de WoWSims.
+- Personne ne bouge et rien n’interrompt un sort. Au niveau 60, la baguette n’est jamais utilisée, comme dans les listes de WoWSims.
 - La cible n’a aucune résistance propre, comme celle de WoWSims : un boss qui résiste au feu n’est pas connu. Le gain de la pénétration vaut sa moyenne au lieu d’être tiré.
 - « Un effet n’est pas compté » s’affiche pour : Robes of Insight, Burst of Knowledge, Fire Ruby, Glacial Spike, Major Recombobulator, Skum’s Bucket, Six Demon Bag, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Mysticbloom Seed, Chained Essence of Eranikus, Everlook Pathcarver, Everlook Delivery Bot, Left Tusk of Umbrinoth, Scented Runewood Brooch, Farraki Kris, Spire of Hakkar, Cookie’s Stirring Rod, Zum’rah’s Vexing Cane, Blade of Necromancy, les pièces qui invoquent, et trois bonus d’ensemble (2133 à 4 pièces, 2134 à 4 et 5). Une invocation compte si le joueur entre ses dégâts.
 - D’autres effets sont ignorés sans avertissement, car ils ne changent aucun sort dans un combat : la liste `S.idle` de `Casters.lua` dit pourquoi.
@@ -75,7 +76,26 @@ Et, propre à DeltaSim : la distance de départ (20 mètres), le temps de réact
 
 ## Avant le niveau 60
 
-Aucun combat n’est joué avant le niveau 60, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+**Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort prend le dernier rang appris, et la liste est celle des vrais Mages de son arbre :
+
+- **Givre** : Éclair de givre, Javelot et Cône à leur moment, Barrière. Trait de feu jusqu’au niveau 30 : la moitié des Mages de Givre le lancent.
+- **Feu** : Boule de feu, ou Brûlure avec Brûlure améliorée, Trait de feu, et Explosion pyrotechnique à trois Échauffements.
+- **Arcanes** : deux charges, Courroux, Trait de feu. Entre deux, des Projectiles payés : c’est ce que font les vrais Mages, et c’est plus rapide qu’une Boule de feu. Chaque charge ajoute 12 % de l’Intelligence, vérifié sur plus de 14 000 coups réels.
+
+Le DPS d’un combat ne dit pas ce que vaut la mana. En dégâts des sorts, un point vaut, pour le DPS seul puis pour le temps par créature :
+
+| Un point de | Niveau 20 | Niveau 30 | Niveau 50 |
+| --- | ---: | ---: | ---: |
+| Intelligence, Givre | 0,08 et 0,14 | 0,07 et 0,11 | 0,09 et 0,18 |
+| Intelligence, Feu | 0,09 et 0,15 | 0,14 et 0,20 | 0,14 et 0,24 |
+| Intelligence, Arcanes | 0,05 et 0,12 | 0,50 et 0,53 | 0,62 et 0,63 |
+| Esprit, Givre | 0 et 0,22 | 0 et 0,19 | 0 et 0,81 |
+| Esprit, Feu | 0 et 0,27 | 0 et 0,43 | 0 et 0,69 |
+| Esprit, Arcanes | 0 et 0,31 | 0 et 0,65 | 0 et 1,17 |
+
+L’Intelligence et l’Esprit gardent donc leur poids à côté du DPS. Des poids qui suivent le niveau ont été essayés : 59 réponses nettes de moins sur 429 échanges, pour 6 petites erreurs évitées.
+
+**Sans la bêta**, aucun combat n’est joué avant le niveau 60, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres qui suivent choisissent quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
 
 **Comment ils ont été mesurés.** Un Mage seul tue des monstres de son niveau, l’un après l’autre : quelques sorts, la baguette pour finir, la marche, puis la boisson quand la mana manque. Les sorts, les talents, les monstres, la boisson et la régénération sont ceux de la référence. La mana de base, le critique par point d’Intelligence et la marche avant le niveau 60 sont supposés. Un second calcul le met dans un donjon : 45 secondes de combat sur 65, dix secondes pour boire. On lui ajoute un peu d’une statistique, et on cherche combien de dégâts des sorts auraient fait autant. Ce petit modèle a servi une fois, il n’est pas dans le dépôt.
 

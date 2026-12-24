@@ -7,12 +7,13 @@ root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'tools'))
 import advice
 
-WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933"}
-ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury'}
+WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933"}
+ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','MAGE':'frost'}
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
  'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'},
- 'WARRIOR':{20:'30320201',30:'-050530055',40:'-050530055102100031'}}
+ 'WARRIOR':{20:'-05051',30:'-0505300340001',40:'-050530035122100211'},
+ 'MAGE':{20:'2300002--04',30:'2300002--0520300301',40:'2300002--0532300301013012'}}
 LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
 function lines(id,shift)
@@ -37,12 +38,13 @@ function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.i
 def session(token,level,beta=True,worn=None):
     vm=advice.session(token,ROLE[token],level,'Alliance',worn or WORN.get((token,level),''),talents=LEARNED.get(token,{}).get(level,''))
     vm.execute(LUA,name='tests/beta.py')
+    if level in LEARNED.get(token,{}):vm.execute('assert(not S.live.unreadable and M.points(S.live.talents)==level-9,"these talents are not those of this level")')
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
     return vm
 
 def switch():
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
-    for token,level in (('PALADIN',38),('ROGUE',30),('WARRIOR',30)):
+    for token,level in (('PALADIN',38),('ROGUE',30),('WARRIOR',30),('MAGE',30)):
         vm=session(token,level,False)
         print(vm.execute('''
 assert(B.possible() and not B.on() and S.worth()==nil and S.sheet.at==nil)
@@ -169,14 +171,23 @@ assert(not B.possible() and not B.on() and S.engine==nil and S.sheet.at==nil and
 S.roles.choose("retribution");pcall(mockDrain,20000)
 assert(B.on() and S.engine=="mana" and S.sheet.at==level)
 return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
-    vm=advice.session('MAGE','frost',30,'Alliance','')
+    vm=advice.session('WARLOCK','affliction',30,'Alliance','')
     vm.execute('DeltaSimDB.beta=true;S.read()')
     assert not vm.eval('S.beta.possible() or S.beta.on()') and vm.eval('S.engine')is None and vm.eval('S.fight.ways().dps')is None
-    print("A Mage waits for his turn OK")
+    print("A Warlock waits for his turn OK")
+    # Where a real fight stands among those of real players: the words follow the table, and every class of the beta has one.
+    said=vm.execute('''
+local B,out=DeltaSim.beta,{}
+for key in pairs(B.from) do assert(B.real[key] and DeltaSim.texts["folk."..key],key);local r=B.real[key];assert(r[1]>=30 and r[2]<r[3] and r[3]<r[4],key);out[#out+1]=key end
+DeltaSim.class={key="PALADIN"}
+for ratio,word in pairs({[1.3]="top",[1.0]="high",[.9]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
+DeltaSim.class={key="PRIEST"};assert(B.place(1)==nil)
+table.sort(out);return table.concat(out,", ")''')
+    print("Where a real fight stands among real players: %s OK"%said)
 
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
-    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564)):
+    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407)):
         vm=session(token,level)
         print(vm.execute("""
 local rank,older=%d,%d
@@ -213,4 +224,4 @@ PARTS=("switch","honest","bar","sixty","roles","learned","real")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE","WARRIOR") for l in (20,40)] if name=="honest" else [()])])
+    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE","WARRIOR","MAGE") for l in (20,40)] if name=="honest" else [()])])
