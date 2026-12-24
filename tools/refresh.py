@@ -178,8 +178,9 @@ def finish(local):
     from install import addon,version as installed_version,write
     version=re.search(r'## Version: ([\d.]+)',(root/'DeltaSim/DeltaSim.toc').read_text(encoding='utf8'))[1]
     archive='DeltaSim-'+version+'.zip'
-    manifest=addon/'DeltaSim.toc'
-    if (local or (root/archive).exists()) and manifest.is_file() and installed_version(manifest.read_bytes())==version:
+    # Where no game is installed, there is no release to keep.
+    manifest=addon and addon/'DeltaSim.toc'
+    if manifest and (local or (root/archive).exists()) and manifest.is_file() and installed_version(manifest.read_bytes())==version:
         raise ValueError('Keep the installed release immutable. Increment the version first.')
     phase('tools/package.py')
     phase('tests/archive_checks.py')
