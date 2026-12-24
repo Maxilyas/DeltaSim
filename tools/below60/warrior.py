@@ -97,11 +97,17 @@ def fights():
     add('undead',40,6,mob=8,race='Undead');add('giant',44,6,mob=5)
     add('unlearned',34,2,unlearned=(11564,20658,6548,6192));add('unlearned',46,3,'dual',unlearned=(1680,2458))
     add('long cooldowns',50,2,'dual',seconds=40,options=dict(cooldowns=True),race='Orc');add('no Rend',30,3,options=dict(rend=False))
+    # Weapons that do something, one of them twice as much in front (Engine.lua, faced) and one half as much, then two enchants. The
+    # reference plays none under item level 40 (sim/core/item_effects.go).
+    for level,id,hand,front in ((40,286430,'shield',True),(40,286430,'shield',False),(50,12791,'dual',True),(36,869,'dual',True),(42,12469,'two',True),(42,871,'dual',True),(44,2291,'two',True),(45,9478,'dual',True),(45,10626,'two',True)):
+        add('weapon effect',level,18,hand,weapon=id,front=front)
+    add('enchants',30,19,'dual',ench={'16':803,'17':803});add('enchants',50,20,ench={'16':1900})
     return out
 def draw(vm,q):
     """The character of a fight, as tests/low_warrior_refs.json keeps it."""
     race,talents,*gear=vm.globals().lowDraw.draw(q['level'],q.pop('seed'),q.pop('hand'),q.pop('way'),q.pop('race',None))
-    gear=[list(gear[j:j+3]) for j in range(0,len(gear),3)]
+    gear=[list(gear[j:j+3]) for j in range(0,len(gear),3)];weapon=q.pop('weapon',None)
+    if weapon:gear=[g for g in gear if g[0]!=16]+[[16,weapon,0]]
     return dict(dict(race=race,talents=talents,gear=sorted(gear)),**q)
 
 # ---- what the reference calls them

@@ -48,7 +48,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `ideal`, `search`, `social` | La tenue idéale, les meilleurs talents et habitudes, la tenue d’un autre, le partage, la progression |
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
 | `low_paladin` | Le Paladin avant le niveau 60 : 133 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, les nombres mesurés en jeu, et le niveau 60 qui ne bouge pas |
-| `low_warrior` | Le Guerrier qui tue, avant le niveau 60 : 123 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques, la rage mesurée dans de vrais combats, et le niveau 60 qui ne bouge pas |
+| `low_warrior` | Le Guerrier qui tue, avant le niveau 60 : 134 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques, la rage mesurée dans de vrais combats, et le niveau 60 qui ne bouge pas |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
 | `docs` | Les documents : liens, images, fichiers et commandes nommés, version |

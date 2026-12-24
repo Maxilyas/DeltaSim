@@ -115,6 +115,7 @@ func play(a ask) (out map[string]any) {
 		whole.SwingSpeed, whole.DamageSpread, whole.MinBaseDamage = 2, 0.5, .8*a.Blow
 		s.Encounter.Targets[i] = whole
 	}
+	s.Encounter.ExecuteProportion_20 = .12 // an eighth of the time under a fifth of its health (WarriorCombat.lua, lowFrom)
 	raid := core.SinglePlayerRaidProto(p, s.PartyBuffs, s.RaidBuffs, s.Debuffs)
 	if a.Front && a.Blow > 0 {
 		raid.Tanks = []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}}

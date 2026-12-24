@@ -101,6 +101,7 @@
   "141297": "DualWieldSpecialization"
  },
  "WARRIOR": {
+  "130656": "improvedIntercept",
   "130657": "deathWish",
   "130658": "flurry",
   "130660": "bloodthirst",
@@ -134,6 +135,7 @@
   "130694": "improvedShieldWall",
   "130695": "concussionBlow",
   "130696": "vanguard",
+  "130697": "improvedDisarm",
   "130698": "improvedSunderArmor",
   "130699": "improvedRevenge",
   "130700": "lastStand",
@@ -142,7 +144,7 @@
   "130704": "improvedBloodrage",
   "130705": "anticipation",
   "130706": "shieldSpecialization",
-  "130707": "improvedIntercept",
+  "130707": "improvedWhirlwind",
   "130708": "improvedBerserkerRage",
   "137214": "bloodthrill",
   "137848": "defiance",

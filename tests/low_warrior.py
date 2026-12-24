@@ -190,6 +190,7 @@ def sheet(vm,r):
     for slot,id,suffix in r['gear']:
         b.gear[slot]=id
         if suffix:b.suffix[slot]=suffix
+    for slot,id in r.get('ench',{}).items():b.ench[int(slot)]=id
     for k,v in r.get('options',{}).items():b.options[k]=v
     if r.get('lack'):b.lack=vm.table_from({16:r['lack'][0],17:r['lack'][1]})
     if r.get('unlearned'):b.unlearned=vm.table_from({i:True for i in r['unlearned']})

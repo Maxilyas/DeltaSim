@@ -202,6 +202,9 @@ function E.Prepare(p)
  for _,m in ipairs(c.mods) do D.setBonus(c,m) end
  E.prepareExtras(c,p)
  c.duration,c.durationVariation=p.duration or 180,p.durationVariation or 0
+ -- When the target falls under a fifth of its health. At level 60 the last fifth of the fight, as the reference counts it. Below, an
+ -- eighth: whoever has Execute empties the end of a creature faster, and the logs count 12 % of 7,400 seconds there.
+ c.lowFrom=low and .88 or .8
  return c
 end
 -- What the sets of the class change in his techniques (tools/warrior_effects.py).
@@ -570,7 +573,7 @@ function E.NewFight(c)
    elseif u<at+crit+crush then damage=1.5*damage end
    if c.enrage>1 and (critical or roll("enrage")<.3) then enraging(critical) end
    -- What makes him take more damage gives him more rage: Berserker Stance, Death Wish.
-   gain(damage*foe.rage*(berserk and 1.1 or 1)*(wishUntil>t and 1.05 or 1)*(rare.zerkUntil>t and 2 or 1))
+   gain(damage*foe.rage*(berserk and 1.1 or 1)*(wishUntil>t and 1.05 or 1))
   end
   -- Each creature begins at its own point of its swing (attack.go, reset).
   c.meet=function()
@@ -1293,7 +1296,6 @@ function E.NewFight(c)
  end)
  simple(18499,"Berserker Rage",function() return zerkAt end,1.5,function() return form==3 end,function()
   zerkAt=snap(t+30)
-  rare.zerkUntil=snap(t+10) -- twice the rage of the blows received (berserker_rage.go)
   if c.berserkRage>0 then gain(c.berserkRage) end
  end)
  simple(1329555,"Reckless Swings",function() return swingsAt end,1.5,nil,function()
@@ -1716,7 +1718,7 @@ function E.NewFight(c)
   clearItems()
   lateHead,lateTail,thenCount=1,0,0
   rare.grantAt=-1
-  rare.windReady,rare.chiliReady,bloodFuryUntil,berserkingUntil,brightUntil,jujuUntil,rare.zerkUntil=0,0,0,0,0,0,0
+  rare.windReady,rare.chiliReady,bloodFuryUntil,berserkingUntil,brightUntil,jujuUntil=0,0,0,0,0,0
   woundNext,woundLeft,woundBank,rendNext,rendUntil=huge,0,0,huge,0
   sunders,rare.sundersBefore,rare.sunderAt,rare.sunderUntil=0,0,-9,0
   rare.rampAt=c.sunder and 0 or huge
@@ -1801,7 +1803,7 @@ function E.NewFight(c)
  return function()
   R=c.rng
   duration=c.duration+(c.durationVariation>0 and (roll("duration")*2-1)*c.durationVariation or 0)
-  lowAt=duration*.8
+  lowAt=duration*c.lowFrom
   clearCombat();clearRage();clearClocks();X.clear()
   if c.meet then c.meet() end
   if c.blackthorne then schedule(duration*.75,function() apply({crit=6},1) end) end

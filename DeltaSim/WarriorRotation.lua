@@ -253,56 +253,53 @@ function lists.solo(c)
  local k3 = known[12723]
  local k4 = O.overpower and known[11585]
  local k5 = known[20662]
- local k6 = known[1680]
- local k7 = known[21553]
- local k8 = known[23894]
+ local k6 = known[21553]
+ local k7 = known[23894]
+ local k8 = known[1680]
  local k9 = T.improvedSlam and known[11605]
  local k10 = known[1310222]
  local k11 = O.rend and known[11574]
  local k12 = known[1329555]
- local k13 = T.improvedBerserkerRage and known[18499]
- local k14 = known[2687]
- local k15 = known[20569]
- local k16 = known[11567]
- local k17 = known[11551]
- local k18 = not known[20662]
- local k19 = not (known[21553] or known[23894] or O.zerk)
+ local k13 = known[2687]
+ local k14 = known[20569]
+ local k15 = known[11567]
+ local k16 = known[11551]
+ local k17 = not known[20662]
+ local k18 = not (known[21553] or known[23894] or O.zerk)
  local function free(t,soon,gcd,rage,left,execute,foes,form,battle,berserk,berserkFrom,react,btAt,wwAt,msAt,opAt,slamAt,spearAt,stanceAt,wishAt,reckAt,sweepAt,bloodAt,zerkAt,swingsAt,cdsAt,potAt,shoutUntil,opFrom,opUntil,rendUntil,sunders,sunderUntil,press,mhNext,mhLast,ohNext,casting)
-  local v0 = ((k18 or not execute) and (k19 or (rage >= 45))) -- Rage To Spare
+  local v0 = ((k17 or not execute) and (k18 or (rage >= 45))) -- Rage To Spare
   if k1 and not berserk and (form ~= 3) and (stanceAt <= soon) then return 2458 end
   if cdsAt <= t and gcd <= t then return 0 end
   if k2 and (gcd <= t) and (wishAt <= soon) and (rage >= cost[12328]) then return 12328 end
   if k3 and (foes > 1) and (form == 1) and (gcd <= t) and (sweepAt <= soon) and (rage >= cost[12723]) then return 12723 end
   if k4 and (opUntil > t and t-opFrom >= react) and (opUntil > t) and (form == 1) and (opAt <= soon) and (rage >= cost[11585]) then return 11585 end
   if k5 and execute and (form ~= 2) and (rage >= cost[20662]) then return 20662 end
-  if k6 and (form == 3) and (wwAt <= soon) and (rage >= cost[1680]) then return 1680 end
-  if k7 and (msAt <= soon) and (rage >= cost[21553]) then return 21553 end
-  if k8 and (btAt <= soon) and (rage >= cost[23894]) then return 23894 end
+  if k6 and (msAt <= soon) and (rage >= cost[21553]) then return 21553 end
+  if k7 and (btAt <= soon) and (rage >= cost[23894]) then return 23894 end
+  if k8 and (form == 3) and (wwAt <= soon) and (rage >= cost[1680]) then return 1680 end
   if k9 and (slamAt <= soon) and (rage >= cost[11605]) then return 11605 end
   if k10 and (form == 1) and (spearAt <= soon) then return 1310222 end
   if k11 and not execute and not (rendUntil > t) and (form ~= 3) and (rage >= cost[11574]) then return 11574 end
   if k12 and (swingsAt <= soon) then return 1329555 end
-  if k13 and (form == 3) and (gcd <= t) and (zerkAt <= soon) then return 18499 end
-  if k14 and (rage < 60) and (gcd <= t) and (bloodAt <= soon) then return 2687 end
-  if k15 and (foes > 1) and v0 and press and (rage >= cost[20569]) then return 20569 end
-  if k16 and not (foes > 1) and v0 and press and (rage >= cost[11567]) then return 11567 end
-  if k17 and (shoutUntil-t <= 3) and (rage >= cost[11551]) then return 11551 end
+  if k13 and (rage < 60) and (gcd <= t) and (bloodAt <= soon) then return 2687 end
+  if k14 and (foes > 1) and v0 and press and (rage >= cost[20569]) then return 20569 end
+  if k15 and not (foes > 1) and v0 and press and (rage >= cost[11567]) then return 11567 end
+  if k16 and (shoutUntil-t <= 3) and (rage >= cost[11551]) then return 11551 end
  end
  local function locked(t,soon,gcd,rage,left,execute,foes,form,battle,berserk,berserkFrom,react,btAt,wwAt,msAt,opAt,slamAt,spearAt,stanceAt,wishAt,reckAt,sweepAt,bloodAt,zerkAt,swingsAt,cdsAt,potAt,shoutUntil,opFrom,opUntil,rendUntil,sunders,sunderUntil,press,mhNext,mhLast,ohNext,casting)
-  local v0 = ((k18 or not execute) and (k19 or (rage >= 45))) -- Rage To Spare
+  local v0 = ((k17 or not execute) and (k18 or (rage >= 45))) -- Rage To Spare
   if k1 and not berserk and (form ~= 3) and (stanceAt <= soon) then return 2458 end
-  if k15 and (foes > 1) and v0 and press and (rage >= cost[20569]) then return 20569 end
-  if k16 and not (foes > 1) and v0 and press and (rage >= cost[11567]) then return 11567 end
+  if k14 and (foes > 1) and v0 and press and (rage >= cost[20569]) then return 20569 end
+  if k15 and not (foes > 1) and v0 and press and (rage >= cost[11567]) then return 11567 end
  end
  local function majors(t,soon,gcd,rage,left,execute,foes,form,battle,berserk,berserkFrom,react,btAt,wwAt,msAt,opAt,slamAt,spearAt,stanceAt,wishAt,reckAt,sweepAt,bloodAt,zerkAt,swingsAt,cdsAt,potAt,shoutUntil,opFrom,opUntil,rendUntil,sunders,sunderUntil,press,mhNext,mhLast,ohNext,casting)
   if cdsAt <= t and gcd <= t then return 0 end
   if k2 and (gcd <= t) and (wishAt <= soon) and (rage >= cost[12328]) then return 12328 end
   if k3 and (foes > 1) and (form == 1) and (gcd <= t) and (sweepAt <= soon) and (rage >= cost[12723]) then return 12723 end
-  if k13 and (form == 3) and (gcd <= t) and (zerkAt <= soon) then return 18499 end
-  if k14 and (rage < 60) and (gcd <= t) and (bloodAt <= soon) then return 2687 end
+  if k13 and (rage < 60) and (gcd <= t) and (bloodAt <= soon) then return 2687 end
  end
  local function may(rage,press,form,battle,foes,execute)
-  return (k1 and (form ~= 3)) or (k15 and (foes > 1) and press and (rage >= cost[20569])) or (k16 and not (foes > 1) and press and (rage >= cost[11567]))
+  return (k1 and (form ~= 3)) or (k14 and (foes > 1) and press and (rage >= cost[20569])) or (k15 and not (foes > 1) and press and (rage >= cost[11567]))
  end
  return free,locked,majors,may
 end
