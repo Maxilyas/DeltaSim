@@ -134,9 +134,9 @@ function low.storm(level,k)
  return r.dps
 end
 -- ---- what he knows: the spell of each word and its numbers, points at this level, share, mana
-function low.known(level,missing)
+function low.known(level,missing,taken)
  local out={}
- for word,row in pairs(D.known({level=level,unlearned=missing,options={}},DeltaSimCasters.class.spells)) do
+ for word,row in pairs(D.known({level=level,unlearned=missing,options={},talents=taken},DeltaSimCasters.class.spells)) do
   if type(row)=="table" and row.name or DeltaSimCasterRanks[word] then out[#out+1]=string.format("%s %s %.6g %.6g %s %.6g",word,tostring(row.id),(row.base or 0)+(row.gain or 0),row.coef or 0,tostring(row.cost or row.share and "share"..row.share),row.cast or 0) end
  end
  table.sort(out);return table.concat(out,"\n")
@@ -250,6 +250,11 @@ def ranks(vm):
         rest=[q for q in l if q[1]<60];want=rest[-2][0] if l[-1][1]<60 and len(rest)>1 else rest[-1][0] if l[-1][1]==60 else None
         assert (int(last[w][0]) if w in last else None)==want,(w,last.get(w),want)
     assert not known(59,[q[0] for l in table.values() for q in l])
+    # A talent teaches the first rank of its spell under the level of that rank, with its plain points; a rank below stays unknown without it.
+    early=dict((q.split()[0],q.split()[1:]) for q in g.low.known(36,None,vm.table_from(dict(iceBarrier=1,pyroblast=1))).split('\n'))
+    assert early['iceBarrier'][0]=='11426' and 'iceBarrier' not in known(36)
+    early=dict((q.split()[0],q.split()[1:]) for q in g.low.known(16,None,vm.table_from(dict(pyroblast=1,iceLance=1))).split('\n'))
+    assert (early['pyroblast'][0],float(early['pyroblast'][1]))==('11366',122) and early['iceLance'][0]=='1312002' and 'pyroblast' not in known(16)
     # The rows of level 60, written by hand, are the last ranks: the points of one level less, the share, the mana.
     top=known(59);rows=g.DeltaSimCasters['class'].spells;same=0
     fired=dict(arcaneMissiles='missile',blizzard='blizzardTick')
