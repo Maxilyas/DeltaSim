@@ -572,20 +572,21 @@ function D.fight(c,f,own,k)
   local finishing=wand and o.finishing or 0
   local AB=S.arcaneBlast
   local build=o.charges or 2 -- how many charges are gathered before the other spells
-  -- The spell between the others, then the one that leaves first. Arcane: volleys that nothing pays for take the place of a bolt, five or
-  -- six a minute in the logs. Fire: Scorch for who has Improved Scorch. Each one takes less time on a whole creature than the bolt it replaces.
+  -- The spell between the others, then the one that leaves first. Arcane: a volley of missiles, that he pays for when no Missile Barrage
+  -- does: five or six a minute in the logs, and hardly a bolt. Fire: Scorch for who has Improved Scorch. Each one takes less time on a whole
+  -- creature than the bolt it replaces.
   local bolt,ball=S.frostbolt or S.fireball,S.fireball or S.frostbolt
   local main,first=bolt,bolt
   if style=="arcane" or style=="arcaneFire" then main,first=S.arcaneMissiles or bolt,wrath or AB or bolt
   elseif style~="frost" then main,first=V(T,"improvedScorch")>0 and S.scorch or ball,ball end
-  local function low60(first)
+  local function low60(own)
    return function(mode)
     if (mode==AFTER or mode==FREE) and others() then return true end
     if mode==AFTER or mode==BUSY then return end
     local one,at
     if finishing>0 and f.duration-now()<=finishing then return go(wand,mode,1) end
     if barrageChance>0 and S.arcaneMissiles and seenUp(barrage) then one,at=go(S.arcaneMissiles,mode,2);if one then return one,at end end
-    one,at=first(mode);if one then return one,at end
+    one,at=own(mode);if one then return one,at end
     one,at=go(main,mode,8);if one then return one,at end
     return go(wand,mode,9)
    end

@@ -16,6 +16,8 @@ FROZEN={'MAGE':('shatter','frost')}
 # A buff that turns a share of the Intellect into spell power, for each of its stacks, that the spell power of the log leaves out: the number
 # of the Arcane Charge there, and the spell that gives itself one more.
 CHARGE={'MAGE':(1337226,.12,4,'arcaneBlast')}
+# The talent that makes the shots of a wand stronger, and by how much for each rank.
+WAND={'MAGE':('wandSpecialization',(0,.13,.25))}
 LUA=r'''
 local M,E,D,C,db=DeltaSimProfiles,DeltaSimEngine,DeltaSimClasses.active.combat,DeltaSimCharacter,DeltaSimCatalog
 local spells=DeltaSimCasters.class.spells
@@ -116,12 +118,12 @@ def crits(e):return sum(CRIT.get(b,0) for b in (e.get('buffs') or '').split('.')
 def rules(a):
     K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
     by=collections.defaultdict(lambda:collections.defaultdict(list));gaps=collections.defaultdict(lambda:[0,0,0.]);crit=collections.defaultdict(lambda:[0,0,0.]);wand=[];pace=[];shots=[0,0]
-    talent,school=FROZEN.get(a.kind,('',''));count=0
+    talent,school=FROZEN.get(a.kind,('',''));gift,gifts=WAND.get(a.kind,('',(0,)));count=0;levels=set()
     for n,p in people(a):
         C=casts(p);L=[e for e in C if e['type']=='cast' and e.get('resourceActor')==1 and e.get('classResources')];T=[e['timestamp'] for e in L]
         got=K.real.numbers(K.sheet(p,C))
         if len(L)<20 or isinstance(got,str):continue
-        count+=1
+        count+=1;levels.add(p['level'])
         rows,power,best,crit0,perInt,base,mult,hit,pierce,shot,speed,_=got
         rows={q[0]:[q[1]]+list(map(float,q[2:])) for q in (r.split(',') for r in rows.split())};power={k:float(v) for k,v in (q.split(':') for q in power.split())}
         list_=logs.blows(p);foe=logs.foes(list_,armor);taken=K.talents(p);held=charged(a.kind,p);_,part,most,itself=CHARGE.get(a.kind,(0,0,0,''))
@@ -129,7 +131,7 @@ def rules(a):
             i,kind=e['abilityGameID'],e.get('hitType')
             if i==SHOT:
                 shots[0]+=1;shots[1]+=kind==0
-                if kind==1 and e.get('unmitigatedAmount') and shot:wand.append(e['unmitigatedAmount']/shot)
+                if kind==1 and e.get('unmitigatedAmount') and shot:wand.append(e['unmitigatedAmount']/shot/(1+gifts[taken.get(gift,0)]))
             if e.get('tick') or i not in K.strikes or kind not in(0,1,2):continue
             word,_=K.strikes[i];row=rows.get(K.fired.get(word,word))
             if not row:continue
@@ -150,7 +152,7 @@ def rules(a):
         line=[e['timestamp'] for e in C if e['abilityGameID']==SHOT and e['type']=='cast']
         near=[(y-x)/1000 for x,y in zip(line,line[1:]) if y-x<4000]
         if speed and len(near)>=8:pace.append(st.median(near)/speed)
-    print('%d characters\n\nspell             hits  characters  seen/computed, the median of each: middle, half of them'%count)
+    print('%d characters, levels %d to %d\n\nspell             hits  characters  seen/computed, the median of each: middle, half of them'%(count,min(levels),max(levels)))
     for word,d in sorted(by.items(),key=lambda q:-sum(map(len,q[1].values()))):
         m=[st.median(l) for l in d.values() if len(l)>=6]
         if len(m)>=2:
