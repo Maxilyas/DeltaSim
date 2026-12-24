@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.32.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Cinq classes peuvent y ajouter [un DPS à leur niveau](docs/AVANT-60.md), en bêta : le Paladin Vindicte, le Voleur, le Guerrier qui tue, le Mage et le Chasseur. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.33.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Cinq classes peuvent y ajouter [un DPS à leur niveau](docs/AVANT-60.md), en bêta : le Paladin Vindicte, le Voleur, le Guerrier qui tue, le Mage et le Chasseur. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 

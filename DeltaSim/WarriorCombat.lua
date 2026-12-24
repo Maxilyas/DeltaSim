@@ -654,8 +654,8 @@ function E.NewFight(c)
   if list[1] and quiet~="all" then hits(main,list,from,main and kind==1) end
   if holyGloves and not quiet then X.gloves() end
   -- Touch of the Grave also hears a technique that lands without damage of its own but leaves some (aura_helpers.go,
-  -- RequireDamageComponent). At level 60 this engine leaves it out.
-  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,not solo and quiet) end
+  -- RequireDamageComponent).
+  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,quiet) end
   if chili and not quiet then
    local s=R.chili*MUL%MOD;R.chili=s
    if s/MOD<.05 and t>=rare.chiliReady then breath(s/MOD/.05) end
@@ -679,7 +679,7 @@ function E.NewFight(c)
    sweeps=sweeps-1
    sweepLog.hits=sweepLog.hits+1;sweepLog.dmg=sweepLog.dmg+dmg*might/c.twoHand
    if hears.mhSpecial[1] then hits(true,hears.mhSpecial,nil,false,true) end
-   if solo and extraHits then X.hits(true,true) end
+   if extraHits then X.hits(true,true) end
   end
  end
  -- One kind of white attack: a hand's swing, or the extra main-hand attack an effect grants. It returns the function
@@ -736,7 +736,7 @@ function E.NewFight(c)
    elseif crit then r.crits=r.crits+1;dmg=dmg*2
    else r.hits=r.hits+1 end
    r.dmg=r.dmg+dmg
-   local paid=solo and sweeps==0 -- the swing whose rage pays for Sweeping Strikes is not one that it strikes again
+   local paid=sweeps==0 -- the swing whose rage pays for Sweeping Strikes is not one that it strikes again
    gain(crit and 2*given or given)
    if sweeps>0 and not paid then sweep(dmg) end
    landed(main,1,crit,list,from)
@@ -1336,9 +1336,14 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- Cooldowns outside the list: worn pieces, racials, consumables
  ------------------------------------------------------------------------------
- local cooldowns,clearUses
+ local cooldowns,lastLine,clearUses
  do
  local uses=c.onUse
+ -- The lists of the reference name the pieces that they press first: what gives statistics, and these. The others go with their very last
+ -- line, when nothing else can (autocastOtherCooldowns): a creature that a piece calls, a bomb, a brew. His list below level 60 presses
+ -- them all as they come.
+ local first={[10725]=true,[13965]=true,[21670]=true,[21891]=true,[274759]=true}
+ for _,u in ipairs(uses) do u.waits=not solo and u.def.custom~=nil and not first[u.id] end
  local shared={} -- the cooldown a category of items shares
  -- When something that lasts `lasts` can be used again: at once if it comes back before the end, otherwise with the
  -- end of the fight (apl_values_spell.go, Can use CD multiple times).
@@ -1417,6 +1422,13 @@ function E.NewFight(c)
   else buff(u.key,def.elemental and c.mob==4 and {agi=66} or def.stats,def.dur,1) end
  end
  for i,u in ipairs(uses) do u.log=record(u.label);u.key="use"..i end
+ -- Rage is only drunk when there is room for it.
+ local function ready(u) return readyAt(u)<=t and (u.def.custom~="rage" or rage+u.def.rage<=maxRage) end
+ -- The very last line: the oil and the juju, then the pieces that wait.
+ lastLine=function()
+  if c.extraCD then X.cooldowns() end
+  for i=1,#uses do local u=uses[i];if u.waits and ready(u) then useItem(u) end end
+ end
  -- Everything that is ready, then the moment of the next one.
  cooldowns=function()
   local busy=c.extraCD and X.cooldowns(not solo)
@@ -1426,11 +1438,10 @@ function E.NewFight(c)
   end
   for i=1,#uses do
    local u=uses[i]
-   -- Rage is only drunk when there is room for it.
-   if readyAt(u)<=t and (u.def.custom~="rage" or rage+u.def.rage<=maxRage) then useItem(u) end
+   if not u.waits and ready(u) then useItem(u) end
   end
   cdsAt=racial and racialAt or huge
-  for i=1,#uses do cdsAt=min(cdsAt,readyAt(uses[i])) end
+  for i=1,#uses do if not uses[i].waits then cdsAt=min(cdsAt,readyAt(uses[i])) end end
   if c.extraCD then cdsAt=min(X.wake(cdsAt),t<STILL and STILL or huge) end
   if cdsAt<=t then cdsAt=snap(t+.5) end
   return busy
@@ -1478,8 +1489,7 @@ function E.NewFight(c)
     local list=only and majors or gcdUntil-t<=QUEUE+1e-9 and free or locked
     if list==locked and not may(rage,not pressing and not nextSwing and t>=pressReady,form,battle,crowd==1 and 1 or targets(t),t>=lowAt) then break end
     local id,follower=ask(list,gcdUntil)
-    -- The last line of the three lists of the reference: the oil and the juju go when nothing else can.
-    if not id then if c.extraCD and gcdUntil<=t and not solo then X.cooldowns() end;break end
+    if not id then if gcdUntil<=t and not solo then lastLine() end;break end
     if id==0 then cooldowns()
     else
      if follower then holding=follower end
