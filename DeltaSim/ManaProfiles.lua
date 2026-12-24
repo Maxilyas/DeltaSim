@@ -146,9 +146,12 @@ if class.engine=="mana" then
   local style=(b.options or {}).style
   return not hunter and 18262 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
  end
- -- The Oil of Immolation burns what stands within five yards: nobody that a Hunter shoots at.
+ -- The Oil of Immolation burns what stands within five yards: nobody that a Hunter shoots at. One that he already has can still be put away.
  if hunter then
-  function D.drink(id,row) return (row.kind~=12 or D.potions[id]~=nil) and (id~=8956 or (S.sheet and S.sheet.options or {}).style=="sv_melee") end
+  function D.drink(id,row)
+   local b=S.sheet or {}
+   return (row.kind~=12 or D.potions[id]~=nil) and (id~=8956 or (b.options or {}).style=="sv_melee" or (b.consumes or {})[id]==true)
+  end
  end
 end
 function D.detect(t)
