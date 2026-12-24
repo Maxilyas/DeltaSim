@@ -57,7 +57,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Beside your estimated DPS, the tooltip says what the players of your role really do: a caster does almost a third less, for want of casting without a pause.
 - Before level 10, DeltaSim says when your DPS will come, instead of sending you to level 60.
 - Sentences that were cut have their end back, mostly in French. A check now looks for them on every page.
-- Level 60 Holy Shock Paladin: with Consecrated Ground, his Holy Shock was counted a little too low, 0.8% DPS in a short fight.
+- Level 60 Holy Shock Paladin: with Consecrated Ground, his Holy Shock was counted a little too low, and out of mana his seal came back a second too soon. Less than 1% DPS each time.
 
 ## Changelog · 0.33.0
 

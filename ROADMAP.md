@@ -26,7 +26,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **À côté de ton DPS estimé**, l’infobulle dit ce que font vraiment les joueurs de ton rôle : un lanceur de sorts fait près d’un tiers de moins, faute de lancer sans arrêt.
 - **Avant le niveau 10**, DeltaSim dit quand ton DPS arrivera, au lieu de te renvoyer au niveau 60.
 - **Des phrases coupées** ont retrouvé leur fin, surtout en français. Un contrôle les cherche maintenant sur chaque page.
-- **Paladin Horion sacré de niveau 60** : avec Terre consacrée, son Horion sacré était compté un peu trop bas, 0,8 % de DPS en combat court.
+- **Paladin Horion sacré de niveau 60** : avec Terre consacrée, son Horion sacré était compté un peu trop bas, et à court de mana son sceau revenait une seconde trop tôt. Moins de 1 % de DPS à chaque fois.
 
 ### 0.33.0 · 24 décembre 2026 · Cinq classes ont leur DPS, et tu te compares aux vrais joueurs
 
