@@ -235,7 +235,9 @@ function I.priced(e)
  local cost=I.cost(e)
  return cost and T("slot.gold",S.comma(string.format(cost<10 and "%.1f" or "%.0f",cost))) or nil
 end
-I.presets={{"raid",180,63,5},{"dungeon",45,62,0},{"trash",15,60,0},{"burst",30,63,0}}
+-- Name, seconds, level of the target, and how far the length goes on each side. An exact length would let one blow at the very end
+-- decide between two weapons: in fifteen seconds, five swings or four.
+I.presets={{"raid",180,63,5},{"dungeon",45,62,5},{"trash",15,60,5},{"burst",30,63,5}}
 -- Write a scenario into a table of settings. The Combat page does it on a copy.
 function I.scenario(d,n)
  local p=I.presets[n]
