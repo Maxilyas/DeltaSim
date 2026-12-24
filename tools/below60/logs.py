@@ -169,7 +169,6 @@ def rules(a):
 
 # ---- the DPS
 FIGHT='''
-S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
 -- The skills that the pet of a Hunter used, at the rank where they were seen; no pet at all when none struck.
 if taught then
  Enum.SpellBookSpellBank={Player=0,Pet=1}
