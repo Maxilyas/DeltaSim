@@ -224,7 +224,7 @@ H.lines(29,30,function(list) for _,one in ipairs(list) do if one.kind=="coat" th
 function GetTalentInfo() return nil end;C_Traits=nil
 C_SkillInfo=nil
 start();S.roles.choose("affliction");levelUp(36);settle(400)
-assert(shown() and has("Sur ton arme") and has("Spellstone") and has("+14 dégâts d’Ombre, +1 % hâte sorts") and not has("…") and not has("Lesser Wizard Oil"),texts())
+assert(shown() and has("Sur ton arme") and has("Spellstone") and has("+14 dégâts d’Ombre   +1 % hâte sorts") and not has("…") and not has("Lesser Wizard Oil"),texts())
 ''')
     picture(vm,"36-pierre")
     vm.execute('''
