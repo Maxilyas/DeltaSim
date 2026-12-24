@@ -75,8 +75,8 @@ function D.known(p)
  return out
 end
 -- How he plays there: what he has learned, as half at least of those who level do it alone on one creature (docs/AVANT-60.md). Flametongue
--- on his weapon until he learns Windfury, Searing Totem before level 30, Flame Shock before level 40, neither Fire Nova nor Lightning
--- Shield. An option that says yes or no comes first.
+-- on his weapon until he learns Windfury, Searing Totem and Flame Shock before level 30, Earth Shock at any level, neither Fire Nova nor
+-- Lightning Shield. An option that says yes or no comes first.
 local function solo(w,o,known,level)
  local function can(key) return not known[key].none end
  if not w.imbue or not can(w.imbue) then w.imbue=o.imbue~="none" and (can"windfury" and "windfury" or can"flametongue" and "flametongue" or can"rockbiter" and "rockbiter") or false end
@@ -87,7 +87,7 @@ local function solo(w,o,known,level)
  if w.fire=="magma" and not can"magma" then w.fire="searing" end
  if w.fire and not can(w.fire) then w.fire=false end
  w.earth,w.spring,w.bolt,w.chain=w.earth and can"strength",w.spring and can"spring",w.bolt and can"bolt",w.chain and can"chain"
- w.flame=w.flame and (o.noFlame==false or level<40) and can"flame"
+ w.flame=w.flame and (o.noFlame==false or level<30) and can"flame"
  if w.shock and not can(w.shock) then w.shock=can"earth" and "earth" or false end
  w.nova=o.noNova==false and can"nova"
  w.shield=o.noShield==false and can"shield"

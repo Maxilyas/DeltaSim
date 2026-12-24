@@ -77,8 +77,8 @@ def rotation(vm,c):
     before=[(-5.5,shield),(-4,air),(-3,spring),(-2,ground),(-1,fire)];out=[]
     def stands(i,kind):
         if i:out.append(cast(i,compare('OpLe',{'totemRemainingTime':{'totemType':kind}},'2s')))
-    # The blows that he receives empty his shield: he raises it again after the fight.
-    if water and not c.lands:out.append(cast(know('water'),{'not':{'val':{'auraIsActive':{'auraId':spell(408510)['spellId'],'includeReactionTime':True}}}}))
+    # Below level 60 the blows that he receives empty his shield, and he raises it again after the fight.
+    if water and not(c.lands and c.level<60):out.append(cast(know('water'),{'not':{'val':{'auraIsActive':{'auraId':spell(408510)['spellId'],'includeReactionTime':True}}}}))
     stands(air,'Air');stands(ground,'Earth');stands(spring,'Water');stands(fire,'Fire')
     flame=w.flame and [{'action':{'multidot':{**spell(know('flame')),'maxDots':3 if c.crowd else 1,'maxOverlap':const('0ms')}}}] or []
     strike=[cast(17364)] if T.stormstrike and w.storm else []
@@ -102,15 +102,19 @@ def fights():
             for above in (1,2,3):add('above',level,9+above,above=above)
             # In a group: the creature looks at somebody else.
             add('behind',level,13,front=False);add('behind',level,14,'shield','thunder',front=False,above=2)
-    for level in (30,40,50):add('three',level,15,count=3);add('three',level,16,'shield','thunder',count=3)
+    for level in (30,40,50):add('three',level,15,count=3);add('three',level,16,'shield','thunder',count=3,options=dict(fire='magma',noNova=False,noFlame=False))
     # His other habits: what sits on his weapon, which totems stand, which shock.
     for level,imbue in ((10,'rockbiter'),(22,'rockbiter'),(38,'rockbiter'),(55,'rockbiter'),(24,'frostbrand'),(40,'frostbrand'),(58,'frostbrand'),(35,'flametongue'),(48,'flametongue'),(20,'none')):add('imbue',level,17,options=dict(imbue=imbue))
-    for level,options in ((28,dict(fire='magma')),(47,dict(fire='magma',noNova=False)),(16,dict(noNova=False)),(36,dict(fire='none')),(44,dict(air='grace')),(57,dict(air='none')),(25,dict(shock='frost')),(50,dict(shock='frost',noFlame=True)),(33,dict(shock='none')),
-        (30,dict(noFlame=True)),(27,dict(noEarth=True,noSpring=True)),(45,dict(noStorm=True)),(43,dict(noBolt=True)),(21,dict(noShield=True))):add('habits',level,18,options=options)
+    for level,options in ((28,dict(fire='magma')),(47,dict(fire='magma',noNova=False)),(16,dict(noNova=False)),(24,dict(fire='none')),(36,dict(fire='searing')),(44,dict(air='grace')),(57,dict(air='none')),(25,dict(shock='frost')),(50,dict(shock='frost')),
+        (33,dict(shock='none',noFlame=False)),(22,dict(noFlame=True)),(34,dict(noFlame=False)),(46,dict(noFlame=False)),(58,dict(noFlame=False,fire='searing')),(27,dict(noEarth=True,noSpring=True)),(45,dict(noStorm=True)),(43,dict(noBolt=True)),
+        (12,dict(noShield=False)),(21,dict(noShield=False)),(38,dict(noShield=False)),(55,dict(noShield=False,noFlame=False,fire='searing',noNova=False))):add('habits',level,18,options=options)
     add('skill',40,1,lack=10);add('skill',40,2,'shield',above=3,lack=25);add('skill',20,3,lack=12)
     add('weaker',40,3,above=-3);add('weaker',20,4,above=-2,seconds=40)
     add('unlearned',34,2,unlearned=(6041,10412,8232,945,8512));add('unlearned',55,3,unlearned=(10448,10438,10437,10436,10435,16315,10414,10413,10614,15207))
     add('long cooldowns',50,2,seconds=40,options=dict(cooldowns=True),race='Troll');add('long cooldowns',55,3,seconds=40,options=dict(cooldowns=True),race='Tauren')
+    # Level 60 in front of a creature, which strikes there too. The reference spends a global cooldown on what a Dwarf does for himself.
+    add('level 60',60,1,seconds=40,race='Tauren');add('level 60',60,2,'shield','thunder',seconds=40,race='Troll');add('level 60',60,3,'staff',above=1,seconds=40,race='Tauren')
+    add('level 60',60,4,way='usual',above=2,seconds=20,race='WindshaperSkyborne',options=dict(noNova=True,fire='searing'));add('level 60',60,5,count=3,seconds=40,race='Tauren')
     return out
 def draw(vm,q):
     """The character of a fight, as tests/low_enhancement_refs.json keeps it."""
