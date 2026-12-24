@@ -397,7 +397,7 @@ for key,slots in pairs(expected.values) do
  for slot,v in pairs(slots) do
   local w=now[key] and now[key][slot]
   -- Failed a few times on a machine under load, never when asked to: the message says what to look at.
-  if w and w[1]==v[1] then assert(w[2]==v[2] and w[3]==v[3] and w[4]==v[4],key.." slot "..slot..": "..table.concat({tostring(v[1]),v[2],v[3],v[5]}," ").." without interruption, "..table.concat({tostring(w[1]),w[2],w[3],w[5]}," ").." with");checked=checked+1 end
+  if w and w[1]==v[1] then assert(w[2]==v[2] and w[3]==v[3] and w[4]==v[4],key.." slot "..slot..": "..table.concat({tostring(v[1]),v[2],v[3],v[4],v[5]}," ").." without interruption, "..table.concat({tostring(w[1]),w[2],w[3],w[4],w[5]}," ").." with");checked=checked+1 end
  end
 end
 assert(checked>250 and G.recommended==expected.best,checked)
