@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.31.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.32.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Le Paladin Vindicte et le Voleur peuvent y ajouter [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -37,40 +37,41 @@ Chaque cas est dans [VALIDATION.md](VALIDATION.md). Une bonne moyenne ne suffit 
 Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des captures et des vidéos du 21 au 23 décembre 2026 ont montré, toutes en anglais :
 
 - **un Voleur de niveau 60** : la fenêtre accrochée, ses cinq pages, les infobulles, un essai depuis un emplacement, la fenêtre de quête, les listes et les tenues de l’Atelier. Sa tenue vaut 1 024 DPS à l’écran et 1 021,7 hors jeu, et chaque technique tombe à 1 ou 2 DPS près ;
-- **un Paladin des niveaux 38 à 40**, avec la 0.30 : l’infobulle, la page d’un emplacement, l’Atelier, une récompense proposée avec sa quête, la carte du niveau 40 et les trois pages où elle mène.
+- **un Paladin des niveaux 38 à 41**, avec la 0.30 : l’infobulle, la page d’un emplacement, l’Atelier, les récompenses d’une quête proposée puis d’une quête à rendre, la carte du niveau 40 et les trois pages où elle mène.
 
-Ce que la 0.31 en a changé, la barre du verdict surtout, n’a encore été vu par personne.
+Ce que la 0.31 en a changé, la barre du verdict surtout, et toute la bêta de la 0.32 n’ont encore été vus par personne.
 
-Aucun vrai combat n’a encore été comparé à la simulation.
+De vrais combats de Paladins et de Voleurs, des niveaux 13 à 55, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
 
 ## À essayer en jeu
 
 La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle-sur-le-client). Le plus utile d’abord :
 
-1. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ?
-2. **La barre avant le niveau 60**, dans une infobulle, sur la page Équipement, un jet de butin et une récompense : la couleur arrive-t-elle au bon côté du repère, la phrase tient-elle sur une ligne ? Maj montre-t-elle le reste ? Cliquer sur une ligne de la carte de niveau, fermer la fenêtre : la carte revient-elle ?
-3. **Gagner un niveau** avec une pièce, un point de talent et une technique en attente ([ce qu’il faut regarder](docs/PROGRESSION.md#à-vérifier-en-jeu)). Rendre une quête à récompense unique. Voir un jet de butin.
-4. **Une autre classe.** Le rôle suit-il les talents ? Les pièces proposées peuvent-elles être portées ? Que veut dire un refus de `C_PlayerInfo.CanUseItem` sur des mailles ou des plaques ? Sans réponse, l’addon écrit « Armure à vérifier » ([pourquoi](docs/RAPPELS.md#la-réponse-du-client)). Un Chasseur avant le niveau 60 : la page Combat lit-elle ses munitions et son carquois ?
-5. **La fenêtre** : Échap, le clic droit sur une pièce essayée, une pièce glissée dessus, la fluidité pendant un calcul, les signes de la banque quand tu tournes une page (le client 1.60.2 change cette fenêtre), les images des lieux ([le reste](docs/FENETRE.md#à-confirmer-en-jeu)).
-6. **Un autre joueur** : lire sa tenue de près, de loin, avec la fenêtre d’inspection ouverte. Partager une réponse en groupe, puis taper une commande protégée comme `/cible`.
-7. **Les noms et les pièces** : les techniques en français ([Guerrier](docs/GUERRIER.md#à-mesurer-en-jeu), [Mage](docs/MAGE.md#à-mesurer-en-jeu), [Démoniste](docs/DEMONISTE.md#à-mesurer-en-jeu), [Prêtre](docs/PRETRE.md#à-mesurer-en-jeu), [Chaman](docs/CHAMAN.md#à-mesurer-en-jeu), [Druide Équilibre](docs/DRUIDE.md#à-mesurer-en-jeu), [Druide Chat](docs/DRUIDE.md#ce-quil-reste-à-mesurer-en-jeu-pour-le-chat)), les pièces « absentes du catalogue » avec leur identifiant, les verts à suffixe, l’arme en main gauche avant de savoir en manier deux. Le type et le niveau des quêtes, que le client donne : une quête de donjon doit quitter « Quêtes » pour « Quêtes à plusieurs ».
-8. **Le bonus d’un lieu** : l’infobulle de l’objet 19120 à Hyjal et ailleurs, l’ensemble d’Eskhandar de jour et de nuit, ce que comptent les sous-zones d’un raid.
-9. **Un plantage du jeu** a été signalé deux fois dans `Wow_loader.dll`, un fichier du client : le 22 décembre 2026, avant la 0.23.1, et le 23 avec la 0.30. Le second rapport montre un débordement de pile, dans un fil d’exécution du jeu qui n’exécute aucun addon. D’autres joueurs le décrivent sans addon ([sujet](https://eu.forums.blizzard.com/en/wow/t/wow-forever-%E2%80%93-frequent-error-132-accessviolation-crashes-%E2%80%93-wowloaderdll-%E2%80%93-extensive-troubleshooting-completed/642117)). Rien ne le relie donc à DeltaSim, mais l’essai avec et sans l’addon n’a pas été fait.
+1. **La bêta d’avant le niveau 60**, sur un Paladin Vindicte ou un Voleur : le bouton « Mon DPS (bêta) », puis l’infobulle d’une arme et d’une pièce. Combien de secondes avant le premier nombre ? Le jeu ralentit-il ? Tuer trois créatures seul, puis lire « Mes vrais combats » : à combien de pour cent de l’estimation ? L’éteindre dans les réglages : tout redevient-il comme avant ?
+2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ?
+3. **La barre avant le niveau 60**, dans une infobulle, sur la page Équipement, un jet de butin et une récompense : la couleur arrive-t-elle au bon côté du repère, la phrase tient-elle sur une ligne ? Maj montre-t-elle le reste ? Cliquer sur une ligne de la carte de niveau, fermer la fenêtre : la carte revient-elle ?
+4. **Gagner un niveau** avec une pièce, un point de talent et une technique en attente ([ce qu’il faut regarder](docs/PROGRESSION.md#à-vérifier-en-jeu)). Rendre une quête à récompense unique. Voir un jet de butin.
+5. **Choisir une récompense d’un clic sur sa carte** : est-elle cochée dans la fenêtre du jeu, et « Terminer la quête » la donne-t-il ? « Voir le détail », puis fermer la page : la fenêtre des récompenses revient-elle, entière ?
+6. **Une autre classe.** Le rôle suit-il les talents ? Les pièces proposées peuvent-elles être portées ? Que veut dire un refus de `C_PlayerInfo.CanUseItem` sur des mailles ou des plaques ? Sans réponse, l’addon écrit « Armure à vérifier » ([pourquoi](docs/RAPPELS.md#la-réponse-du-client)). Un Chasseur avant le niveau 60 : la page Combat lit-elle ses munitions et son carquois ?
+7. **La fenêtre** : Échap, le clic droit sur une pièce essayée, une pièce glissée dessus, la fluidité pendant un calcul, les signes de la banque quand tu tournes une page (le client 1.60.2 change cette fenêtre), les images des lieux ([le reste](docs/FENETRE.md#à-confirmer-en-jeu)).
+8. **Un autre joueur** : lire sa tenue de près, de loin, avec la fenêtre d’inspection ouverte. Partager une réponse en groupe, puis taper une commande protégée comme `/cible`.
+9. **Les noms et les pièces** : les techniques en français ([Guerrier](docs/GUERRIER.md#à-mesurer-en-jeu), [Mage](docs/MAGE.md#à-mesurer-en-jeu), [Démoniste](docs/DEMONISTE.md#à-mesurer-en-jeu), [Prêtre](docs/PRETRE.md#à-mesurer-en-jeu), [Chaman](docs/CHAMAN.md#à-mesurer-en-jeu), [Druide Équilibre](docs/DRUIDE.md#à-mesurer-en-jeu), [Druide Chat](docs/DRUIDE.md#ce-quil-reste-à-mesurer-en-jeu-pour-le-chat)), les pièces « absentes du catalogue » avec leur identifiant, les verts à suffixe, l’arme en main gauche avant de savoir en manier deux. Le type et le niveau des quêtes, que le client donne : une quête de donjon doit quitter « Quêtes » pour « Quêtes à plusieurs ».
+10. **Le bonus d’un lieu** : l’infobulle de l’objet 19120 à Hyjal et ailleurs, l’ensemble d’Eskhandar de jour et de nuit, ce que comptent les sous-zones d’un raid.
+11. **Un plantage du jeu** a été signalé deux fois dans `Wow_loader.dll`, un fichier du client : le 22 décembre 2026, avant la 0.23.1, et le 23 avec la 0.30. Le second rapport montre un débordement de pile, dans un fil d’exécution du jeu qui n’exécute aucun addon. D’autres joueurs le décrivent sans addon ([sujet](https://eu.forums.blizzard.com/en/wow/t/wow-forever-%E2%80%93-frequent-error-132-accessviolation-crashes-%E2%80%93-wowloaderdll-%E2%80%93-extensive-troubleshooting-completed/642117)). Rien ne le relie donc à DeltaSim, mais l’essai avec et sans l’addon n’a pas été fait.
 
-## Un DPS avant le niveau 60 : décidé le 23 décembre 2026
+## Un DPS avant le niveau 60, en bêta
 
-DeltaSim garde ses statistiques. Un DPS viendra plus tard, en « bêta », et seulement là où de vrais combats le confirment.
+Le Paladin Vindicte et le Voleur l’ont depuis la 0.32, éteint au départ : [ce qu’il joue, ce qui le prouve, ce qui reste incertain](docs/AVANT-60.md). La suite :
 
-1. **Un carnet de combats d’abord** : fait, depuis la 0.30 ([ce qu’il garde](docs/CARNET.md)). Il est éteint au départ, n’écrit aucun nom, et un bouton « Copier mes mesures » les donne à qui veut les partager. Un addon n’a pas accès à Internet : rien ne part tout seul. Il manque maintenant des mesures : personne n’en a encore envoyé.
-2. **Puis un DPS « bêta »**, une classe après l’autre, quand ces combats retrouvent le calcul à 10 % près : en mode expert, éteint au départ, à côté du DPS réel du joueur. Il ne décidera jamais « mieux » ni « moins bien ».
-
-[L’étude](docs/AVANT-60.md) montre que c’est possible, le Voleur en premier : un petit combat, hors de l’addon, retrouve WoWSims à 0,2 % près en moyenne aux niveaux 20 à 50, dans une copie qui accepte ces niveaux. Vers 3 % après une demi-heure de vrais combats, à deux niveaux. Le joueur y gagnerait un total, plus que de meilleurs choix : la première pièce que l’addon propose à un Voleur vaut déjà celle des combats à moins de 0,1 % près, en moyenne.
+1. **Le voir en jeu**, sur un Paladin d’abord : la première ligne de la liste ci-dessus.
+2. **Les autres classes**, une par une ([ce qu’il faut](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)). Le Guerrier demande la rage des coups reçus, le Chasseur son familier à tous les niveaux.
+3. **L’allumer d’office** pour ces deux classes, si rien de grave ne revient.
 
 Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce vaudra [au niveau 60](docs/PROGRESSION.md#au-niveau-60-dès-le-niveau-50).
 
 ## À faire dans le code
 
-- **Le moteur du Voleur à tout niveau**, à côté des combats du carnet : la deuxième étape de la décision ci-dessus ([le plan](docs/AVANT-60.md#le-plan)).
+- **La bêta d’une troisième classe** ([ce qu’il faut](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités, et le **Guerrier Protection** demande la rage des coups reçus. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).
 - **Les renforts et la pause** de l’adversaire suivent des règles que personne n’a pu comparer.

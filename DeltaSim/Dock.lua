@@ -320,12 +320,12 @@ local function tag()
  end
  worth:SetShown(v and true or false)
  if not v then return end
- local text=(v.rough and "≈ " or "")..S.whole(v.dps).." DPS"..(v.fight and "   ·   "..v.fight or "")
+ local text=((v.rough or v.beta) and "≈ " or "")..S.whole(v.dps).." DPS"..(v.fight and "   ·   "..v.fight or "")
  local wide=math.ceil(S.native.width(text,12))+30
  worth:SetSize(wide,18);worth.back:SetSize(wide,18)
  worth.word:SetText(text)
  if v.rough then worth.word:SetTextColor(.72,.68,.61) else worth.word:SetTextColor(1,1,1) end
- worth.tip=T("dock.worth")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
+ worth.tip=T(v.beta and "dock.worthBeta" or "dock.worth")..(v.margin and "\n"..T("tip.margin",S.comma(string.format("%.1f",math.max(.1,v.margin)))) or "")..(v.n and v.n>0 and "   ·   "..T("tip.samples",v.n) or "")
  worth.nativeTip=worth.tip
 end
 -- Nothing is made before the player opens the character window.
@@ -382,7 +382,6 @@ local function release()
   f:ClearAllPoints()
   if home[1] then f:SetPoint(home[1],home[2],home[3],home[4],home[5]) else f:SetPoint("CENTER") end
   f:SetFrameStrata("DIALOG")
-  if f.SetToplevel then f:SetToplevel(false) end
  end
  hear(false);listen(false);watch(lost)
 end

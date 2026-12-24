@@ -126,7 +126,7 @@ local function factual(item,plan,required)
     if v.craft then add(v.warnings,v.craft) end
     if v.told then add(v.warnings,v.told) end
     if row.plain then v.plain=true;add(v.warnings,T("fact.plain")) end
-    add(v.warnings,T("fact.limit"))
+    add(v.warnings,T(row.list.fights and "beta.limit" or "fact.limit"))
     if required==nil then add(v.warnings,T("fact.requiredUnknown")) end
    end
    for _,fact in ipairs(row.list) do add(v.reasons,S.facts.text(fact)) end
@@ -336,6 +336,7 @@ end
 -- The number that weighs the most on the side of an answer without a fight: it stands where the DPS would.
 -- any: an uncertain answer has one too, on whichever side.
 function V.lead(v,any)
+ if v.facts and v.facts.fights and v.tilt then return v.facts.fights end
  local way=v.tilt and v.facts and (v.direction=="gain" and 1 or v.direction=="loss" and -1 or any and v.open=="mixed" and 0)
  local best,most=nil,0
  for _,fact in ipairs(way and v.facts or {}) do
@@ -346,6 +347,11 @@ function V.lead(v,any)
 end
 -- Under a bar without a number: what makes an answer uncertain. Nothing under one that is sure.
 function V.unsure(v)
+ local fights=v.facts and v.facts.fights
+ if fights then
+  local text=T("beta.within",comma(string.format("%.1f",math.max(.1,fights.margin))))
+  return v.open=="mixed" and (V.sides(v) or V.reading(v)).."   ·   "..text or text
+ end
  if v.open=="mixed" then return V.sides(v) or V.reading(v) end
 end
 function V.amount(v,digits)
@@ -368,7 +374,7 @@ function V.origin(v,later)
  local function add(key,...) out[#out+1]=T("origin."..key,...) end
  -- The piece on trial has the enchant of the one it replaces.
  local function charm() if v.lost then add("enchantLost",v.lost) elseif v.enchant then add("enchant",v.enchant) end end
- if v.view or not v.delta then add("facts");if v.tilt then add("bar") end;charm()
+ if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add("beta") elseif v.tilt then add("bar") end;charm()
  elseif S.ep then add("score");add("scoreWhy")
  else
   add("fights",v.samples or 0);charm()

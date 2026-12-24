@@ -1,4 +1,4 @@
-# DeltaSim 0.31.0 • Comparaisons avec WoWSims Forever
+# DeltaSim 0.32.0 • Comparaisons avec WoWSims Forever
 
 DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/55cd345487e2d4b3d993e616439817c986850e3b), le simulateur de la communauté, à la révision `55cd345487e2d4b3d993e616439817c986850e3b`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
 
@@ -322,25 +322,25 @@ Maîtrise des bêtes pré-raid avec buffs, 180 secondes, 500 combats par moteur 
 
 | Famille | DPS du familier DeltaSim | DPS du familier WoWSims | Écart du familier | Écart du total |
 | --- | ---: | ---: | ---: | ---: |
-| Araignée | 165,03 | 164,09 | +0,58 % | -0,17 % |
-| Charognard | 190,10 | 190,52 | -0,22 % | -0,30 % |
-| Chauve-souris | 162,31 | 162,63 | -0,19 % | +0,06 % |
-| Chien du Magma | 204,59 | 203,67 | +0,45 % | +0,09 % |
-| Crabe | 181,18 | 181,72 | -0,30 % | +0,02 % |
-| Crocilisque | 152,06 | 152,36 | -0,20 % | -0,11 % |
-| Félin | 211,18 | 210,93 | +0,12 % | -0,12 % |
-| Gorille | 155,59 | 155,29 | +0,19 % | +0,18 % |
-| Haut-trotteur | 150,89 | 151,96 | -0,71 % | -0,29 % |
-| Hyène | 152,51 | 152,36 | +0,10 % | +0,01 % |
-| Loup | 161,85 | 160,25 | +1,00 % | +0,15 % |
-| Oiseau de proie | 202,94 | 203,46 | -0,26 % | -0,19 % |
-| Ours | 174,35 | 174,52 | -0,09 % | -0,05 % |
-| Raptor | 209,20 | 208,98 | +0,10 % | -0,38 % |
-| Renard | 156,33 | 155,91 | +0,27 % | +0,27 % |
-| Sanglier | 138,11 | 137,55 | +0,41 % | -0,27 % |
-| Scorpide | 176,92 | 176,82 | +0,06 % | +0,28 % |
-| Serpent des vents | 197,61 | 197,82 | -0,11 % | -0,44 % |
-| Tortue | 137,67 | 137,69 | -0,01 % | +0,27 % |
+| Araignée | 165,03 | 164,09 | +0,58 % | -0,07 % |
+| Charognard | 190,10 | 190,52 | -0,22 % | -0,19 % |
+| Chauve-souris | 162,31 | 162,63 | -0,19 % | +0,15 % |
+| Chien du Magma | 204,59 | 203,67 | +0,45 % | +0,17 % |
+| Crabe | 181,18 | 181,72 | -0,30 % | +0,12 % |
+| Crocilisque | 152,06 | 152,36 | -0,20 % | -0,02 % |
+| Félin | 211,18 | 210,93 | +0,12 % | -0,03 % |
+| Gorille | 155,59 | 155,29 | +0,19 % | +0,28 % |
+| Haut-trotteur | 150,89 | 151,96 | -0,71 % | -0,21 % |
+| Hyène | 152,51 | 152,36 | +0,10 % | +0,10 % |
+| Loup | 161,85 | 160,25 | +1,00 % | +0,24 % |
+| Oiseau de proie | 202,94 | 203,46 | -0,26 % | -0,11 % |
+| Ours | 174,35 | 174,52 | -0,09 % | +0,04 % |
+| Raptor | 209,20 | 208,98 | +0,10 % | -0,30 % |
+| Renard | 156,33 | 155,91 | +0,27 % | +0,34 % |
+| Sanglier | 138,11 | 137,55 | +0,41 % | -0,18 % |
+| Scorpide | 176,92 | 176,82 | +0,06 % | +0,35 % |
+| Serpent des vents | 197,61 | 197,82 | -0,11 % | -0,34 % |
+| Tortue | 137,67 | 137,69 | -0,01 % | +0,36 % |
 
 ## Les classes qui lancent des sorts
 
@@ -509,8 +509,8 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | Combat SS pré-raid | 1016,83 | 1017,77 | +0,00 | +0,00 ± 0,00 |
 | Deathbringer en main droite | 1029,94 | 1030,64 | +13,11 | +12,87 ± 0,99 |
 | Deathbringer en main gauche | 1008,13 | 1006,40 | -8,70 | -11,37 ± 1,29 |
-| Deathbringer avec Croisé en main droite | 1052,92 | 1052,73 | +36,09 | +34,96 ± 0,96 |
-| Deathbringer avec Croisé en main gauche | 1018,64 | 1018,35 | +1,81 | +0,59 ± 1,29 |
+| Deathbringer avec Croisé en main droite | 1052,92 | 1052,74 | +36,09 | +34,97 ± 0,96 |
+| Deathbringer avec Croisé en main gauche | 1018,64 | 1018,36 | +1,81 | +0,59 ± 1,29 |
 | Band of Fallen Ambition en anneau 1 | 1025,38 | 1024,38 | +8,55 | +6,61 ± 0,37 |
 | Band of Fallen Ambition en anneau 2 | 1029,09 | 1028,23 | +12,26 | +10,46 ± 0,31 |
 
@@ -522,7 +522,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | Donjon | 1293,11 | 1300,44 | -0,56 % |
 | Trash | 1525,51 | 1528,82 | -0,22 % |
 | Burst | 1315,19 | 1321,62 | -0,49 % |
-| Fiery Weapon | 1009,50 | 1010,84 | -0,13 % |
+| Fiery Weapon | 1009,51 | 1010,84 | -0,13 % |
 | Felstriker | 1009,10 | 1010,02 | -0,09 % |
 | Slayer's Crest | 1043,80 | 1043,89 | -0,01 % |
 | Earthstrike | 1021,33 | 1021,44 | -0,01 % |
@@ -538,7 +538,7 @@ Toutes ces séries partent du profil Combat pré-raid en conditions de raid.
 | 1 Devilsaur / 3 Darkmantle | 12,30 % | 1199 | 0,00 | 0,00 | 935,42 | 940,02 |
 | 2 Devilsaur / 3 Darkmantle | 14,30 % | 1238 | 0,00 | 0,00 | 972,47 | 974,01 |
 | 2 Devilsaur / 4 Darkmantle | 14,30 % | 1265 | 7,07 | 6,99 | 1016,69 | 1017,62 |
-| 2 Devilsaur / 5 Darkmantle | 14,80 % | 1258 | 7,13 | 7,05 | 1007,01 | 1008,00 |
+| 2 Devilsaur / 5 Darkmantle | 14,80 % | 1258 | 7,13 | 7,05 | 1007,02 | 1008,00 |
 | 2 Devilsaur / 6 Darkmantle | 12,80 % | 1305 | 6,92 | 6,92 | 1010,61 | 1014,27 |
 | 1 Devilsaur / 4 Darkmantle | 12,30 % | 1244 | 6,88 | 6,99 | 983,57 | 987,62 |
 

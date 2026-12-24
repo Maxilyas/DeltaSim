@@ -14,7 +14,7 @@ EVENTS=('dress();mockEvent("PLAYER_EQUIPMENT_CHANGED")','fill();mockEvent("BAG_U
     'mockEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")','mockEvent("QUEST_TURNED_IN",77,1,1)','mockEvent("ENCOUNTER_END",1,"General Drakkisath",1,5,1)','mockEvent("PLAYER_LOGOUT")','grow()')
 WORDS=("","up","combat","reglages","atelier","modeles","preparation","boss","tenues","tenue","enchants","favoris","progression","bilan","sacs","butin","banque","verdict","oublis","quete","perf",
     "contexte solo","contexte raid","run","fresh","debug","reset","read","role","stats","points","ep","dps","favori 17068","poison mh ip6","auto")
-def play(token,level,seed,steps,wear,role=None):
+def play(token,level,seed,steps,wear,role=None,beta=False):
     vm=display.session(token,first=True,level=level);g=vm.globals()
     draw=random.Random(seed)
     g.chance,g.pick=lambda p:draw.random()<p,lambda n:draw.randint(1,n)
@@ -23,6 +23,8 @@ def play(token,level,seed,steps,wear,role=None):
     vm.execute(ui.read('tests/clicks.lua'),name='tests/clicks.lua')
     # Half of them keep their fights from the start; the others only when a click finds the switch.
     if draw.random()<.5:vm.execute('DeltaSim.logbook.set(true)')
+    # The DPS below level 60, from the start (Beta.lua). A click can find its switch too.
+    if beta:vm.execute('DeltaSim.beta.set(true);assert(DeltaSim.beta.on())')
     done=[]
     for n in range(steps):
         r=draw.random()
@@ -35,7 +37,7 @@ def play(token,level,seed,steps,wear,role=None):
         except Exception as e:wrong=str(e)
         assert not wrong,'%s %d, draw %d, step %d: %s\n   before: %s'%(token,level,seed,n,wrong,' | '.join(done[-8:]))
     kept=vm.eval('DeltaSim.logbook.count()')
-    print('%s level %d, %s: %d steps%s, no page lost, no error OK'%(token+(' '+role if role else ''),level,wear,steps,', %d fights kept'%kept if kept else ''))
+    print('%s level %d%s, %s: %d steps%s, no page lost, no error OK'%(token+(' '+role if role else ''),level,' with the beta' if beta else '',wear,steps,', %d fights kept'%kept if kept else ''))
 
 CLASSES=("ROGUE","HUNTER","PALADIN","WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 if __name__=="__main__":

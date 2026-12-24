@@ -51,6 +51,7 @@ DeltaSimItems.enchants[7210]={name="Dismantle",procs={}}
 function E.Extras(c,f)
  local X={}
  local roll,record,now=f.roll,f.record,f.now
+ local low=(c.level or 60)<60
  -- own: what the wearer's talents add to everything he deals, his pieces included. A creature that he calls has none of it.
  local magicTaken=c.magicTaken
  local own=magicTaken*(c.might or 1)
@@ -176,7 +177,10 @@ function E.Extras(c,f)
   if c.grave and roll("grave")<.2 and graveReady<=t then
    graveReady=t+15
    local r=record("Touch of the Grave")
-   r.hits=r.hits+1;r.casts=r.casts+1;r.dmg=r.dmg+c.grave
+   r.casts=r.casts+1
+   -- A spell that can miss (racials.go, OutcomeMagicHit): below level 60 it is up to a tenth of all his damage. At level 60
+   -- this engine lets it land every time.
+   if low and f.missed(roll("grave hit")) then r.miss=r.miss+1 else r.hits=r.hits+1;r.dmg=r.dmg+c.grave end
   end
   if c.flame and main and not yellow then spell("Flametongue Totem",13.63*c.mh.speed,roll("flametongue")) end
  end
@@ -246,10 +250,11 @@ function E.Extras(c,f)
   if roll("cenarius")<.05 then named("cenarius",cenarius,10,"Wrath of Cenarius") end
  end
  -- Creatures that an item calls (sim/common/forever/item_guardians.go and its per-item files, measured in logs). Each
- -- fights on the table of its own level, without any hit, critical or expertise, at five yards from its target.
+ -- fights on the table of its own level, the one of its owner but for the whelp, without any hit, critical or expertise, at
+ -- five yards from its target.
  -- Each loop of a creature reads one stream: every pass uses the same number of rolls.
  function X.summon(id,duration,r)
-  local start,stop,level=now(),now()+duration,id==13049 and 57 or 60
+  local start,stop,level=now(),now()+duration,id==13049 and 57 or c.level or 60
   local function hit() return roll(id.." hit") end
   local function skill() return roll(id.." skill") end
   local function burst() return roll(id.." burst") end
@@ -321,24 +326,28 @@ function E.Extras(c,f)
     f.schedule(now()+10,function() fury=0;pace(.5) end)
     return 15+15*skill()
    end)
-  elseif id==17490 then swings(function() return 2*72.543495*(.86+.28*hit()) end)
+  elseif id==17490 then
+   -- What a creature of its level strikes for in a second (CreatureStatsByLevel). The book asks for level 58.
+   local dps=({[58]=69.637924,[59]=71.05822})[level] or 72.543495
+   swings(function() return 2*dps*(.86+.28*hit()) end)
   elseif id==13049 then
    swings(function() return 2*.73*68.327675*(.86+.28*hit()) end)
    casts(1.8*skill(),3,function() return .2+3.3*skill() end,function() lands(4.38523*68.327675*(1+.293*(skill()-.5))) end)
   elseif id==19804 then
    -- Each Flame Buffet that lands leaves 80 more damage for the fire spells that a bonus strengthens: its own, and the
    -- breath of a Dragonbreath Chili.
-   local ends
+   -- Its two spells grow with it, a point a level and five (spells 9658 and 8873): 80 and 305 at level 60.
+   local ends,buffet,flames=nil,20+level,5+5*level
    swings(function() return 115 end)
    casts(6+18*skill(),2.2,function() return 7+13*skill() end,function()
-    if lands(80*(.95+skill()*.1)+X.fire) then
-     X.fire=min(400,X.fire+80)
+    if lands(buffet*(.95+skill()*.1)+X.fire) then
+     X.fire=min(5*buffet,X.fire+buffet)
      if ends then f.move(ends,now()+45)
      else ends=f.schedule(now()+45,function() X.fire=0;ends=nil end) end
     end
    end)
    -- Its breath reaches every enemy, and only the first one bears what the buffet leaves.
-   casts(2+63*burst(),1.7,function() return 40+20*burst() end,function() lands(305+X.fire);for _=2,f.targets(now()) do lands(305) end end)
+   casts(2+63*burst(),1.7,function() return 40+20*burst() end,function() lands(flames+X.fire);for _=2,f.targets(now()) do lands(flames) end end)
   end
  end
  function X.clear()

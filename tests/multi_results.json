@@ -1,7 +1,7 @@
 [
   {
     "token": "ROGUE",
-    "name": "Mutilate \u00b7 Pr\u00e9-raid",
+    "name": "Mutilate · Pré-raid",
     "targets": 1,
     "lua": 1069.0347532807828,
     "go": 1068.9420534029343,
@@ -157,7 +157,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Mutilate \u00b7 Pr\u00e9-raid",
+    "name": "Mutilate · Pré-raid",
     "targets": 2,
     "lua": 1073.1671799250232,
     "go": 1070.8815419620985,
@@ -313,7 +313,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Mutilate \u00b7 Pr\u00e9-raid",
+    "name": "Mutilate · Pré-raid",
     "targets": 4,
     "lua": 1081.4547606913952,
     "go": 1080.0289169411108,
@@ -469,7 +469,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Combat SS \u00b7 Pr\u00e9-raid",
+    "name": "Combat SS · Pré-raid",
     "targets": 1,
     "lua": 1018.972568191218,
     "go": 1017.6222675946797,
@@ -633,7 +633,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Combat SS \u00b7 Pr\u00e9-raid",
+    "name": "Combat SS · Pré-raid",
     "targets": 2,
     "lua": 1173.5253236000622,
     "go": 1172.3427449151459,
@@ -801,7 +801,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Combat SS \u00b7 Pr\u00e9-raid",
+    "name": "Combat SS · Pré-raid",
     "targets": 4,
     "lua": 1181.058380622458,
     "go": 1179.6352087548796,
@@ -969,7 +969,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Backstab \u00b7 Pr\u00e9-raid",
+    "name": "Backstab · Pré-raid",
     "targets": 1,
     "lua": 956.2226957584224,
     "go": 957.736989485565,
@@ -1117,7 +1117,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Backstab \u00b7 Pr\u00e9-raid",
+    "name": "Backstab · Pré-raid",
     "targets": 2,
     "lua": 1091.4929882983333,
     "go": 1091.6663856982573,
@@ -1269,7 +1269,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Backstab \u00b7 Pr\u00e9-raid",
+    "name": "Backstab · Pré-raid",
     "targets": 4,
     "lua": 1099.6574795907575,
     "go": 1101.6088452613637,
@@ -1421,7 +1421,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Death Mark \u00b7 Pr\u00e9-raid",
+    "name": "Death Mark · Pré-raid",
     "targets": 1,
     "lua": 1160.5055020563998,
     "go": 1160.9859019299265,
@@ -1593,7 +1593,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Death Mark \u00b7 Pr\u00e9-raid",
+    "name": "Death Mark · Pré-raid",
     "targets": 2,
     "lua": 1163.7257324184166,
     "go": 1166.1739473604794,
@@ -1765,7 +1765,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Death Mark \u00b7 Pr\u00e9-raid",
+    "name": "Death Mark · Pré-raid",
     "targets": 4,
     "lua": 1170.1504720248556,
     "go": 1171.56761409704,
@@ -1937,7 +1937,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Combat Venom \u00b7 Pr\u00e9-raid",
+    "name": "Combat Venom · Pré-raid",
     "targets": 1,
     "lua": 1044.8957844874171,
     "go": 1048.364929118415,
@@ -2097,7 +2097,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Combat Venom \u00b7 Pr\u00e9-raid",
+    "name": "Combat Venom · Pré-raid",
     "targets": 2,
     "lua": 1192.0789969546454,
     "go": 1193.6769146053875,
@@ -2261,7 +2261,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Combat Venom \u00b7 Pr\u00e9-raid",
+    "name": "Combat Venom · Pré-raid",
     "targets": 4,
     "lua": 1199.5239130404077,
     "go": 1200.2334544848798,
@@ -2425,7 +2425,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Hemo Seal Fate \u00b7 Pr\u00e9-raid",
+    "name": "Hemo Seal Fate · Pré-raid",
     "targets": 1,
     "lua": 1103.627908979048,
     "go": 1103.793127865427,
@@ -2593,7 +2593,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Hemo Seal Fate \u00b7 Pr\u00e9-raid",
+    "name": "Hemo Seal Fate · Pré-raid",
     "targets": 2,
     "lua": 1107.1636285113932,
     "go": 1108.9165926823482,
@@ -2761,7 +2761,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Hemo Seal Fate \u00b7 Pr\u00e9-raid",
+    "name": "Hemo Seal Fate · Pré-raid",
     "targets": 4,
     "lua": 1114.2503931377337,
     "go": 1115.4174163298449,
@@ -2929,7 +2929,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Death Mark + SnD \u00b7 Pr\u00e9-raid",
+    "name": "Death Mark + SnD · Pré-raid",
     "targets": 1,
     "lua": 1161.8110310713698,
     "go": 1158.613147995644,
@@ -3105,7 +3105,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Death Mark + SnD \u00b7 Pr\u00e9-raid",
+    "name": "Death Mark + SnD · Pré-raid",
     "targets": 2,
     "lua": 1165.1835274763446,
     "go": 1162.4976189958065,
@@ -3281,7 +3281,7 @@
   },
   {
     "token": "ROGUE",
-    "name": "Death Mark + SnD \u00b7 Pr\u00e9-raid",
+    "name": "Death Mark + SnD · Pré-raid",
     "targets": 4,
     "lua": 1171.9267238424345,
     "go": 1169.2277962822654,

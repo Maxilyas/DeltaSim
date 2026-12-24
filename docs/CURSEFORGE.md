@@ -47,6 +47,18 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.32.0
+
+- A DPS at your own level, in beta, for the Retribution Paladin and the Rogue, from level 10 to 59. Click "My DPS (beta)" at the bottom of the Gear page: every item says how much DPS it adds or takes away, in the tooltip, for quests, loot, goals and in the workshop. Off at first, and the stats stay.
+- Checked against real fights: 108 leveling characters, 346,000 blows read in public reports. Armor and the damage of each ability are within 2%.
+- The same answer, only clearer: the DPS replaces the weight of everything that kills, while Stamina and armor keep theirs. An item that gains two DPS and loses a lot of health stays "uncertain".
+- My real fights puts the estimate of the same fight beside your DPS: same creature, same length, same items, and the abilities that you really used in it.
+- Ranks that your trainer still keeps do not count, nor do the skill points that your weapon lacks.
+- Quest rewards: a click on a card now chooses it in the quest window, and a small button opens the details. You still complete the quest yourself.
+- Two windows of DeltaSim no longer mix when one covers the other: the last one opened stands whole in front.
+- Level 60 Paladin: without the five points of Champion of the Light, Hammer of Wrath was counted too strong, by up to 14% DPS. The search for the best talents could recommend the wrong build because of it. It no longer does.
+- Level 60 Rogue, solo and dungeon: 0.31 made him miss the last ability of the fight. His total goes up by 0.3 to 4%.
+
 ## Changelog · 0.31.0
 
 - Before level 60, the same bar as the DPS: green is better, red is worse, amber is uncertain, with its margin. In the tooltip, on the Gear page, for quests, loot rolls and in the list of the workshop. A level 40 Paladin used to read "trade-off" for one item in two; less than one in four is left.

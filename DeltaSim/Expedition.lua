@@ -122,7 +122,8 @@ local function frame(ui,v,X,Y)
  -- The signs of the page in a few lines, beside its name: what the guided tour says once, always at hand.
  -- A role that nothing fights for reads its own words (Roles.lua), and so does whoever compares by points.
  local at="help."..(v.page==1 and v.chart and "slot" or v.page)
- if S.facts.available() then at=S.texts[at.."Low"] and at.."Low" or at elseif S.ep then at="plain."..at end
+ if S.beta.on() and S.texts[at.."Beta"] then at=at.."Beta"
+ elseif S.facts.available() then at=S.texts[at.."Low"] and at.."Low" or at elseif S.ep then at="plain."..at end
  local help=S.texts[at] and not (v.past or v.real) and T(at)
  if help then
   local hx=X+WIDE/2+long(v.title,18)/2+10
@@ -233,17 +234,24 @@ local function bar(ui,v,X,Y)
  elseif v.repair then
   F.button(ui,X+18,y+2,232,36,v.repair.label,v.repair.run,"red",v.repair.tip,15)
  elseif v.value then
-  local number=v.unit=="EP" and comma(fmt("%.0f",v.value)) or (v.rough and "≈ " or "")..digits(v.value)
+  local number=v.unit=="EP" and comma(fmt("%.0f",v.value)) or ((v.rough or S.beta.on()) and "≈ " or "")..digits(v.value)
   local w=math.ceil(long(number,27))+8
   F.text(ui,X+20,y,w,38,number,(v.stale or v.rough) and dim or ink,27)
-  local worn=T("bar.worn",v.unit)
+  local worn=T(S.beta.on() and "bar.wornBeta" or "bar.worn",v.unit)
   F.text(ui,X+22+w,y+8,240,24,worn,dim,14)
   ui.hit(X+16,y,w+10+math.ceil(long(worn,14)),38,nil,v.summaryTip or v.subtitle)
   if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
   if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
-  F.text(ui,X+20,y,v.contexts and 330 or 770,38,v.contexts and lay(v.subtitle or "",13,330,2) or fit(v.subtitle or "",13,770),dim,13,nil,v.contexts and 2 or nil)
-  if v.summaryTip then ui.hit(X+16,y,v.contexts and 334 or 700,38,nil,v.summaryTip) end
+  -- The DPS of his level is one click away: its button stands between the sentence and the roles.
+  local free=v.contexts and (v.offer and 292 or 330) or v.offer and 580 or 770
+  local two=v.contexts or v.offer
+  F.text(ui,X+20,y,free,38,two and lay(v.subtitle or "",13,free,2) or fit(v.subtitle or "",13,free),dim,13,nil,two and 2 or nil)
+  if v.summaryTip then ui.hit(X+16,y,v.contexts and free+4 or math.min(700,free),38,nil,v.summaryTip) end
+  if v.offer then
+   local w=math.ceil(long(v.offer.label,13))+22
+   F.button(ui,v.contexts and X+26+free or X+WIDE-18-w,y+2,w,34,v.offer.label,v.offer.run,"dark",v.offer.tip,13)
+  end
  end
  if v.contexts then choices(ui,v,X,y) end
 end
@@ -526,7 +534,9 @@ local function answer(ui,v,pick,X,Y,WI,HE)
  else
   local face,word=V.answer(r)
   local guess=not r.delta and not r.view and r.guess or nil
-  local number=amount(r) or guess and "≈ "..short(guess.delta)
+  -- Before level 60 what the fights of his level say is an estimate, whatever its colour (Beta.lua).
+  local fights=r.tilt and r.facts and r.facts.fights
+  local number=amount(r) or (guess or fights) and "≈ "..short((guess or fights).delta)
   local told=S.share.can(r)
   local function tell() return S.share.piece(r,pick) end
   icon(ui,pick,X+16,Y+16,56)
@@ -542,7 +552,7 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   F.text(ui,X+84,Y+44,wide,22,fit(place,letter,wide),dim,letter)
   hover(ui,pick,X+12,Y+10,WI-130,66,nil,rowTip(r)).slot=r.slot
   if number then
-   F.text(ui,X+WI-118,Y+10,102,38,number,guess and dim or tone[face],guess and 22 or 28,"RIGHT")
+   F.text(ui,X+WI-118,Y+10,102,38,number,guess and dim or tone[face],(guess or fights) and 22 or 28,"RIGHT")
    F.text(ui,X+WI-118,Y+46,102,20,r.unit or "DPS",dim,13,"RIGHT")
    ui.hit(X+WI-116,Y+10,104,58,told and S.share.shift(tell) or nil,rowTip(r)..(told and "\n"..T("share.shift") or ""))
   elseif told then S.share.button(ui,X+WI-90,Y+18,tell) end

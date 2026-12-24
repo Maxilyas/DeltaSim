@@ -63,9 +63,11 @@ def build(sha):
     phase('tools/generate.py')
     phase('tools/sources.py')
     phase('tools/gear.py')
+    phase('tools/paladin_ranks.py')
     phase('tools/areas.py')
     phase('tools/releases.py')
     phase('tools/auras.py')
+    phase('tools/rogue_ranks.py')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='1000',RS_PETS='')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='500',RS_PETS='1')
     run(str(ref/'go/bin/go.exe'),'run','-tags=with_db','../../tools/class_bench.go',cwd=src,RS_TRIALS='4000',RS_READY='1')
@@ -151,10 +153,12 @@ def package():
     finish(local=True)
 
 def release(local=False):
+    sys.path.insert(0,str(root/'tests'));import casters
     # Replay the stored Go samples against the current Lua, even when only a rotation changed.
     for name in ('combat','pet','multi','varied',*(p.name[:-10] for p in sorted((root/'tests').glob('*_refs.json')) if p.name.split('_')[0] in {n for n,_ in casters.CLASSES.values()}),'warrior',*['warrior_'+n for n in ('varied','multi','habits','pieces','talents','wear')],'rogue_wear',*['enhancement'+n for n in ('','_varied','_multi','_gear','_habits','_talents','_wear','_any')],'cat',*['cat_'+n for n in ('varied','multi','habits','talents','wear')]):
         rows=json.loads((root/'tests'/(name+'_refs.json')).read_text(encoding='utf8'))
-        if not rows or any(row['Revision']!=pinned() for row in rows):
+        # druid_effects_refs.json is one sheet and its changes: it names no revision.
+        if not rows or isinstance(rows,list) and any(row['Revision']!=pinned() for row in rows):
             raise ValueError('Different WoWSims revision in '+name+'_refs.json')
     if local:
         if git('rev-parse','HEAD')!=pinned():raise ValueError('Check the local WoWSims revision')
@@ -174,8 +178,9 @@ def finish(local):
     from install import addon,version as installed_version,write
     version=re.search(r'## Version: ([\d.]+)',(root/'DeltaSim/DeltaSim.toc').read_text(encoding='utf8'))[1]
     archive='DeltaSim-'+version+'.zip'
-    manifest=addon/'DeltaSim.toc'
-    if (local or (root/archive).exists()) and manifest.is_file() and installed_version(manifest.read_bytes())==version:
+    # Where no game is installed, there is no release to keep.
+    manifest=addon and addon/'DeltaSim.toc'
+    if manifest and (local or (root/archive).exists()) and manifest.is_file() and installed_version(manifest.read_bytes())==version:
         raise ValueError('Keep the installed release immutable. Increment the version first.')
     phase('tools/package.py')
     phase('tests/archive_checks.py')

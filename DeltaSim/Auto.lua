@@ -4,7 +4,7 @@ local I,M=DeltaSim.insights,DeltaSimProfiles
 local A={total=0,done=0}
 S.auto=A
 -- The version, also shown in the windows. An addon update forgets the memorized comparisons.
-A.build="0.31.0"
+A.build="0.32.0"
 local frame=CreateFrame("Frame")
 local update
 local cache,groups,queue,extra={},{},{},{}
@@ -174,6 +174,14 @@ function A.refresh()
   if not pcall(replace,t,w,r,false) then watching[t]=nil end
  end
 end
+-- One piece is read again, wherever it is shown (Beta.lua): its own fights are over.
+function A.renew(key)
+ if not enabled() or not cache[key] then return end
+ cache[key]=nil
+ for _,v in ipairs(groups[key] or {}) do v.result=nil end
+ for t,w in pairs(watching) do if w.item.key==key then focus={item=w.item,t=t,delay=0} end end
+ A.collect()
+end
 -- An equippable item that the catalog does not know is not worth zero. Say that it is unread.
 local unread={}
 local function unknown(t,link)
@@ -249,7 +257,7 @@ local function inputs()
  return {build=A.build,comparisonVersion=3,class=S.class and S.class.key,profile=S.ep and S.ep.profile().key,role=S.roles and S.roles.now and S.roles.now.key,base=L.baseline(),level=S.live.level,seed=S.seed,
   duration=d.duration,variation=d.durationVariation,
   target=DeltaSimProfiles.copy(d.target),rates=DeltaSimProfiles.copy(d.rates),skills=S.facts.available() and S.facts.skills() or nil,
-  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil}
+  company=S.facts.available() and (S.facts.company(S.live) or {}).id or nil,fights=S.beta.on() and S.beta.stamp or nil}
 end
 A.inputs=inputs
 -- Persist only compact completed comparisons. Never persist frames, profiles with

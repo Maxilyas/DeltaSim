@@ -1,4 +1,4 @@
-# DeltaSim 0.31.0 • Guide de jeu
+# DeltaSim 0.32.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -20,7 +20,7 @@ Après une mise à jour, redémarre le jeu entièrement : `/reload` ne charge pa
 | --- | --- |
 | Au survol d’un objet | « Mieux que ta hache », le gain et sa marge. **Maj** montre l’enchantement utilisé, les bonus d’ensemble et les limites |
 | Dans tes sacs et ta banque | Une flèche verte sur ce qui est mieux, un signe ambre sur ce qui mérite un regard |
-| Devant une récompense de quête | Les objets au choix, comparés côte à côte, ou le seul objet comparé au tien |
+| Devant une récompense de quête | Les objets au choix, comparés côte à côte, ou le seul objet comparé au tien. Un clic sur une carte la choisit dans la fenêtre du jeu, et tu termines la quête toi-même |
 | Pendant un jet de butin | L’objet, ta pièce, la réponse et le temps restant. Le jet se fait avec les boutons du jeu |
 | À la montée de niveau | Une petite carte : quoi mettre, quoi placer, quoi apprendre, l’huile, la pierre ou le poison de ton arme, la quête de ta classe et le nouveau donjon à ta portée |
 | À l’entrée d’un donjon | Une ligne dans le chat : ce qu’il peut encore améliorer |
@@ -54,7 +54,7 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ![Un Voleur de niveau 27](media/niveau-27.jpg)
 
-DeltaSim compare les statistiques des deux pièces et ne donne pas de DPS : la référence de calcul ne couvre que le niveau 60.
+DeltaSim compare les statistiques des deux pièces. Le Paladin Vindicte et le Voleur peuvent aussi lire [un DPS à leur niveau](#un-dps-à-ton-niveau-en-bêta).
 
 - **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. À droite se lit l’écart qui pèse le plus, jamais un DPS.
 
@@ -63,6 +63,17 @@ DeltaSim compare les statistiques des deux pièces et ne donne pas de DPS : la r
 - Une réponse incertaine range ses écarts en **Pour tuer** et **Pour tenir** : à toi de choisir.
 - Une arme d’un autre type est signalée, avec ta compétence dans ce type. Une arme que tu n’as pas appris à manier est nommée comme telle. Si elle vaut vraiment le détour, la page de l’emplacement la montre avec « À apprendre », chez un maître d’armes.
 - **Dès le niveau 50**, certaines pièces portent aussi une réponse pour plus tard : « Garde cette pièce pour le niveau 60 ». Ce calcul suppose le niveau 60, ton équipement actuel et les talents de ta destination.
+
+### Un DPS à ton niveau, en bêta
+
+Le **Paladin Vindicte** et le **Voleur** ont un DPS dès le niveau 10. Clique sur **Mon DPS (bêta)**, en bas de la page Équipement. Chaque pièce dit alors combien de DPS elle t’ajoute ou te retire, avec la même barre, et ton total se lit en bas de la fenêtre.
+
+![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
+
+- **Le combat** : toi, seul et de face, contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris.
+- **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
+- **C’est une estimation.** Sur de vrais combats, la moitié des Paladins fait entre 0,9 et 1,2 fois ce nombre, et la moitié des Voleurs entre 0,8 et 0,9 fois ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)). Compare-la aux tiens : page Combat, **Mes vrais combats**.
+- **Pour l’éteindre** : Réglages, **Mon combat**.
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
@@ -133,7 +144,7 @@ Tes dégâts par technique, le même personnage en solo, en donjon et en raid, e
 
 ![Ton vrai DPS, technique par technique](media/vrais-combats.jpg)
 
-**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider à calculer un DPS avant le niveau 60 ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider à donner un DPS aux autres classes avant le niveau 60 ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
 

@@ -45,7 +45,7 @@ Avant le niveau 60, la pièce **Talents** de l’atelier demande où le joueur v
 
 ## Quelles pièces proposer
 
-Aucun nombre ne résume une pièce avant le niveau 60 : la page montre ses écarts, statistique par statistique. Il faut pourtant choisir lesquelles montrer, et dans quel ordre. `W.balance` (`Path.lua`) pèse ce qui monte et ce qui descend. Ce poids trie, filtre et dessine [la barre](#la-barre-du-verdict), il ne s’écrit jamais.
+Aucun nombre ne résume une pièce avant le niveau 60, sauf dans [la bêta](AVANT-60.md) du Paladin et du Voleur : la page montre ses écarts, statistique par statistique. Il faut pourtant choisir lesquelles montrer, et dans quel ordre. `W.balance` (`Path.lua`) pèse ce qui monte et ce qui descend. Ce poids trie, filtre et dessine [la barre](#la-barre-du-verdict), il ne s’écrit jamais.
 
 - **Une petite table par classe et par rôle** (`basis`), dont [le Guerrier](GUERRIER.md#avant-le-niveau-60), [le Druide](DRUIDE.md#avant-le-niveau-60), [le Paladin](VOLEUR-CHASSEUR-PALADIN.md#le-paladin-avant-le-niveau-60), [le Voleur](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60) et [le Chasseur](VOLEUR-CHASSEUR-PALADIN.md#le-chasseur-avant-le-niveau-60) disent d’où viennent les nombres : Force, Agilité, puissance d’attaque, dégâts de l’arme, dégâts des sorts, soins. Ces rapports ne dépendent du niveau que là où une table le dit. Un point de pourcentage, lui, vaut un centième de ce que le personnage fait déjà : son poids suit le niveau. Les poids de raid de WoWSims donnaient à un Paladin de niveau 39 des casques de toucher et de tissu.
 - **Un compromis est proposé** quand ce qu’il apporte vaut au moins 1,25 fois ce qu’il coûte. Avant la 0.27, une pièce qui perdait une seule statistique était écartée : ce Paladin lisait « Rien de mieux » pour la moitié de ses emplacements. Les dégâts des sorts et du Sacré comptent pour lui : ses sceaux et ses jugements sont des sorts.
@@ -90,11 +90,11 @@ Beaucoup de joueurs craignent de vendre une bonne pièce. À partir du niveau 50
 
 ## Le niveau des pièces, niveau après niveau
 
-Page Combat, ou Rôle pour une classe sans moteur, **Ma progression**. Il n’existe aucun DPS avant le niveau 60 : la vue montre le niveau moyen des pièces portées, celui que le jeu écrit sur la fiche de personnage à partir du niveau 10, et les pièces arrivées à chaque niveau. C’est un repère et la page le dit : une pièce d’un niveau plus bas peut mieux convenir. Le nombre vient du client (`GetAverageItemLevel`), il est relu à chaque changement. [La même vue au niveau 60](FENETRE.md#ma-progression) suit le DPS.
+Page Combat, ou Rôle pour une classe sans moteur, **Ma progression**. Elle ne suit pas le DPS avant le niveau 60, même quand [la bêta](AVANT-60.md) en donne un : la vue montre le niveau moyen des pièces portées, celui que le jeu écrit sur la fiche de personnage à partir du niveau 10, et les pièces arrivées à chaque niveau. C’est un repère et la page le dit : une pièce d’un niveau plus bas peut mieux convenir. Le nombre vient du client (`GetAverageItemLevel`), il est relu à chaque changement. [La même vue au niveau 60](FENETRE.md#ma-progression) suit le DPS.
 
 ## La barre du verdict
 
-Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infobulle, la page Équipement, celle d’un emplacement, les quêtes et les jets de butin. Vert à droite, rouge à gauche, ambre quand DeltaSim ne peut pas trancher. À la place du DPS se lit l’écart qui pèse le plus, « -16,9 dégâts/s ». Aucun nombre ne résume la pièce, et aucun DPS n’est inventé.
+Sans combat simulé, une comparaison a la même barre que le DPS, dans l’infobulle, la page Équipement, celle d’un emplacement, les quêtes et les jets de butin. Vert à droite, rouge à gauche, ambre quand DeltaSim ne peut pas trancher. À la place du DPS se lit l’écart qui pèse le plus, « -16,9 dégâts/s ». Aucun nombre ne résume la pièce, et aucun DPS n’est inventé. Avec [la bêta](AVANT-60.md), le DPS estimé prend la place de cet écart, et le poids de tout ce qui sert à tuer.
 
 ![Moins bien, mieux, incertain](media/barre-38.png)
 

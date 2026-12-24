@@ -1,6 +1,6 @@
 # Récompenses de quête et jets de butin
 
-Une petite fenêtre compare les récompenses à côté du donneur de quête, une autre l’objet mis aux dés. Elles ne choisissent, n’acceptent et ne terminent rien, et ne lancent aucun jet. `tests/scenarios.py` interdit les fonctions correspondantes dans les sources, et le client simulé échoue si l’une d’elles est appelée.
+Une petite fenêtre compare les récompenses à côté du donneur de quête, une autre l’objet mis aux dés. Un clic du joueur sur une carte coche cette récompense dans la fenêtre du jeu. Rien n’est accepté, terminé ni pris à sa place, et aucun jet n’est lancé. `tests/scenarios.py` interdit les fonctions correspondantes dans les sources, et le client simulé échoue si l’une d’elles est appelée.
 
 ![Trois pièces supérieures, et la meilleure](media/quete-27.png)
 
@@ -12,6 +12,9 @@ La base de référence compte 1 239 quêtes qui donnent de l’équipement, dont
 - **Un seul objet**, au choix ou donné d’office : la fenêtre répond sur lui, « Mieux que tes gants », « Trop proche pour trancher » ou « Incertain, des gains et des pertes ». Elle ne conseille rien, puisqu’il n’y a pas de choix.
 - **Dès l’offre de la quête**, avant de l’accepter, pour savoir si elle vaut le détour. La fenêtre s’appelle alors « Les récompenses de cette quête », elle montre le « Meilleur choix » et rappelle qu’il n’y a rien à choisir maintenant. « Quelle récompense choisir ? » et « À prendre » attendent le moment de la rendre.
 - **Une potion, une monnaie ou de l’or** seuls n’ouvrent rien.
+- **Un clic sur une carte choisit la récompense** : la même est cochée dans la fenêtre du jeu, et un clic là-bas se voit aussi sur la carte. Elle s’écrit « Choisie », et le bas de la fenêtre rappelle le dernier geste, « Terminer la quête », qui reste au joueur. Ce qui n’est qu’un conseil a la forme d’un ruban, ce qui se clique celle d’un bouton.
+- **« Voir le détail »** ouvre la page de la pièce, avec les autres récompenses dans la liste « Butin ». Les deux fenêtres ne tiennent pas côte à côte : celle-ci s’écarte, et revient quand la page se ferme.
+- **Si le jeu refusait** de terminer après un choix fait ici, DeltaSim le dirait une fois et laisserait cette fenêtre au joueur (`DeltaSimDB.questClick`). Personne ne l’a encore vu.
 - Elle se place à droite de la fenêtre du jeu, ou du portrait que le client affiche parfois au même endroit, et reste où le joueur la déplace.
 
 ## Lecture du client
@@ -25,6 +28,8 @@ Les signatures viennent du code d’interface de Forever 1.60.1 (71542), famille
 | `GetQuestItemInfoLootType` | Écarter une monnaie parmi les choix |
 | `GetQuestItemInfo`, `GetQuestItemLink` | Nom, quantité, identifiant, lien, et si ce personnage peut utiliser l’objet |
 | `C_Item.GetItemInfo` | Prix au marchand |
+| `QuestInfoItem_OnClick` | Le clic du jeu sur une récompense, avec son propre bouton. Seulement quand le joueur clique une carte, et tant que `QuestFrameRewardPanel` attend un choix |
+| `QuestInfoFrame.itemChoice` | Celle qui est cochée |
 
 Le client indique qu’une pièce est utilisable, type d’armure compris. « Armure à vérifier » ne s’affiche donc plus pour une récompense qu’il confirme.
 
@@ -71,4 +76,4 @@ La carte de niveau garde 60 combats, avec leur marge. `python tests/quests.py` e
 - Le journal de quêtes n’ouvre pas la fenêtre. L’infobulle y donne la comparaison de chaque objet.
 - Devant un vrai choix, les objets donnés en plus ne sont pas dans la fenêtre.
 - La base ne distingue pas les objets au choix des objets donnés ensemble. Seul le client le sait.
-- Un addon qui remplace la fenêtre de quête peut changer l’endroit où la comparaison s’affiche.
+- Un addon qui remplace la fenêtre de quête peut changer l’endroit où la comparaison s’affiche. Un clic sur une carte ne coche alors rien : le choix se fait dans la fenêtre de cet addon.

@@ -998,7 +998,7 @@ assert(engineCalls==0)
             vm.execute(script,name=token+" facts")
             vm.execute('SlashCmdList.DELTASIM("");mockDrain(60000);DeltaSim.essential.navigate(1);mockDrain(60000)')
             cmds=display.checked_layout(vm,token+" level 27")
-            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and "calculera ton DPS" not in c.text),token
+            assert not any("DPS" in (c.text or "") or " EP" in (c.text or "") for c in cmds if c.k=="label" and "calculera ton DPS" not in c.text and c.text!="Mon DPS (bêta)"),token
             # Level 60 brings back the simulation or the score of the class.
             vm.execute('''
 mockLevel=60;mockEvent("PLAYER_LEVEL_UP",60);mockDrain(200000)

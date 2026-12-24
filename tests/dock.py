@@ -1141,6 +1141,41 @@ assert(S.dock.active());placed("joined")
 ''')
     print("The windows of the game keep their place OK")
 
+def layers():
+    """Two windows of the addon at one level of the screen mixed their pictures and their texts: a player's picture, 23 December
+    2026. The last one opened or clicked stands whole in front of the other."""
+    vm=client()
+    run(vm,'''
+DeltaSimDB.docked=false;dsim();free("free")
+local function levels(f)
+ local low,high=1e9,0
+ local function walk(q)
+  if mockState[q].region then return end
+  low,high=math.min(low,q:GetFrameLevel()),math.max(high,q:GetFrameLevel())
+  for _,c in ipairs(mockState[q].children) do walk(c) end
+ end
+ walk(f);return low,high
+end
+local function over(a,b,what)
+ local low,_=levels(a);local _,high=levels(b)
+ assert(a:GetFrameStrata()==b:GetFrameStrata() and low>high,what..": "..low.." and "..high)
+end
+local roll={item=S.loot.parse(mockItem(17068)),seconds=40};roll.item.origin="Butin"
+S.paintRoll(roll);local small=S.rollFrame
+assert(small and small:IsShown(),S.rollError);over(small,S.frame,"a small window opens over the page")
+-- A click on what is seen of the page brings it whole in front. The small one is drawn again every second: it stays behind.
+local l,r,b,t=mockRect(S.frame);tap(l+12,b+12,"LeftButton");over(S.frame,small,"the page was clicked")
+roll.seconds=39;S.paintRoll(roll);over(S.frame,small,"the seconds of a roll")
+S.paintRoll(nil);S.paintRoll(roll);over(small,S.frame,"another roll")
+-- What the player asks for comes in front, whatever stood there.
+S.open();over(S.frame,small,"the page was asked for")
+l,r,b,t=mockRect(small);tap(r-12,t-12,"LeftButton");over(small,S.frame,"the small window was clicked")
+-- Hanging beside the character it is among the windows of the game, under the small ones. Free again, the same rule.
+S.frame:Hide();DeltaSimDB.docked=nil;dsim();assert(S.dock.active() and small:GetFrameStrata()=="DIALOG" and S.frame:GetFrameStrata()~="DIALOG")
+S.frame:Hide();DeltaSimDB.docked=false;dsim();over(S.frame,small,"free again")
+''')
+    print("Layers: a window opened, clicked, drawn again or free again never mixes with another OK")
+
 def relog():
     vm=client()
     run(vm,'DeltaSimDB.docked=false;dsim();assert(not CharacterFrame:IsShown());free("not wanted");given={[16]={fn=function() end}};S.Draw();assert(visibleSigns()==0)')
@@ -1247,5 +1282,5 @@ placed("picture")
 
 if __name__=="__main__":
     import parallel
-    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","worth","reading","drawing","fighting","drawings","beside","relog","picture")])
+    parallel.run("dock",[("login",()),("ways_out",())]+[("geometry",s) for s in SIZES]+[(n,()) for n in ("moving","closing","pages","clicking","worth","reading","drawing","fighting","drawings","beside","layers","relog","picture")])
     print("Character window OK")

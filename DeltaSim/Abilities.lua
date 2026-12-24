@@ -1,4 +1,6 @@
--- One fight of a Rogue, level 60, from behind. The rotation is Rotation.lua, unusual effects are in Extras.lua.
+-- One fight of a Rogue, at any level, from behind or in front. The rotation is Rotation.lua, unusual effects are in Extras.lua.
+-- A technique keeps the number of its last rank everywhere, whatever the rank that this character has learned (c.rank): one that he
+-- has not learned is not in c.known, and the fight goes on without it.
 -- E.NewFight prepares a profile once and returns the function that plays a fight. Everything a fight reads often
 -- is a local of that function: plain Lua reaches a local or an upvalue about five times faster than a field.
 -- What a profile decides (weapons, talents, listeners) is settled there, what a fight changes starts in `begin`.
@@ -15,13 +17,46 @@ local unseen={[6774]=true,[13877]=true,[13750]=true,[14185]=true,[1857]=true} --
 E.offGCD=off
 E.finishers=finish
 function E.setupAbilities(c,p,val)
- local T,o=p.talents or {},p.options or {}
+ local T,o,low=p.talents or {},p.options or {},(p.level or 60)<60
  local function v(k,i) return val(k,i or 1,T[k]) end
  c.talents=T;c.primaryMult=p.primaryMult or 1
  c.evisCP=o.evisCP;c.ruptureMode=o.ruptureMode
  c.backstab=o.backstab;c.stealth=o.stealth;c.ambush=o.ambush;c.expose=o.expose;c.prioSlice=o.prioSlice
  c.ambushVanish=o.ambushVanish;c.ambushGhost=o.ambushGhost
+ -- Facing the target (p.target.front), as who fights alone: it parries and blocks, Backstab and Ambush cannot be placed (backstab.go,
+ -- ambush.go), and a Vanish would end the fight. Who opens from stealth has come from behind: it turns to him once he has struck.
+ c.front=p.target and p.target.front
+ if c.front or c.rank("Vanish")==0 then c.useVanishGarrote=false end
+ if c.front then c.backstab,c.ambushVanish,c.ambushGhost=nil,nil,nil end
+ if low then
+  local daggers=c.mh.type=="Dagger" and c.dw and c.oh.type=="Dagger"
+  T={}
+  for key,n in pairs(c.talents) do
+   -- Ghostly Strike opens the way to a Garrote: from the front it takes both points of Dirty Deeds, and the list leaves it out
+   -- without them. It is then as if he did not have it: Hemorrhage would wait for that Garrote. Mutilate takes two daggers.
+   if not (key=="GhostlyStrike" and c.front and (c.talents.DirtyDeeds or 0)<2 or key=="Mutilate" and not daggers) then T[key]=n end
+  end
+  c.talents=T
+  -- A habit chosen for level 60 that this level cannot follow would hold the whole list: what he has not learned is not one, nor is
+  -- Slice and Dice before everything for who does not play it.
+  if c.rank("Backstab")==0 then c.backstab=nil end
+  if c.rank("ExposeArmor")==0 then c.expose=nil end
+  if c.rank("Ambush")==0 then c.ambush,c.ambushVanish,c.ambushGhost=nil,nil,nil end
+  if c.sndRank==0 then c.useSnD=false end
+  if not c.useSnD then c.prioSlice=nil end
+ end
  c.hemo=T.Hemorrhage;c.ghost=T.GhostlyStrike;c.mark=T.DeathMark;c.premed=T.Premeditation
+ -- What comes back in two minutes or more, talents, powers of a people and worn pieces: who fights one creature after the other
+ -- seldom has it. options.cooldowns says whether it is played. Below level 60, in front of the target, it is not unless he says so.
+ local long=o.cooldowns
+ if long==nil then long=not (low and c.front) end
+ c.long=long
+ if not long then
+  c.hasBF,c.hasAR,c.hasCB,c.premed,c.bloodFury,c.berserking=false,false,false,nil,false,false
+  for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end
+ end
+ -- The list keeps the powers that are left for Slice and Dice or Death Mark: a fight without either would never use them.
+ c.openly=low and not c.useSnD and not c.mark
  c.boot=v("BootKnife")/100;c.initiative=v("Initiative")/100;c.opportunity=1+v("Opportunity")/100
  c.armorIgnore=c.armorIgnore+v("SerratedBlades")/100
  c.rupMult=1+v("SerratedBlades",2)/100
@@ -30,6 +65,12 @@ function E.setupAbilities(c,p,val)
  c.garroteCost=c.garroteCost+v("DirtyDeeds")
  c.vanishCD=c.vanishCD+v("Elusiveness")/1000
  c.markMult=1+v("CoupDeGrace",2)/100
+ -- The list keeps Eviscerate for a bleeding target when he has Serrated Blades, and gives Rupture to who has Blood Splatter or
+ -- Hemorrhage. On the way to level 60 many have the first without the others, or no Rupture yet: five points would wait for ever.
+ -- And a bleeding of 16 s beside Death Mark takes more points than a short fight gives: 2 to 6 % less damage in 20 s in this engine
+ -- from level 45 on, as much either way around 35 s, more beyond.
+ if low and (c.rank("Rupture")==0 or c.ruptureMode==nil and not T.FlawlessExecution and (T.DeathMark and c.duration<35
+  or T.SerratedBlades and not (T.BloodSplatter or T.Hemorrhage))) then c.ruptureMode=2 end
  -- The ceiling of Death Mark reads the critical chance of the character. What a sharpening stone adds goes to the blows alone
  -- (character_sheet.go, ScopedPercents).
  c.markCrit=p.crit or 0
@@ -37,24 +78,39 @@ function E.setupAbilities(c,p,val)
   local stats=DeltaSimCatalog.consumes[id].stats
   c.markCrit=c.markCrit-(stats and stats.crit or 0)
  end
- c.bsRank=o.backstabRank9 and 9 or 8
+ -- The ranks that he has learned. A talent gives the first one of its own technique.
+ local rank=c.rank
+ c.bsRank=o.backstabRank9 and 9 or rank("Backstab")
+ c.ambushRank,c.rupRank,c.exposeRank=rank("Ambush"),rank("Rupture"),rank("ExposeArmor")
+ c.mutiRank,c.markRank=T.Mutilate and max(1,rank("Mutilate")),T.DeathMark and max(1,rank("DeathMark"))
  c.bsCrit=v("PuncturingWounds");c.bsCP=v("PuncturingWounds",2)/100;c.mutiCrit=v("PuncturingWounds",3)
  c.ambushCrit=v("ImprovedAmbush")
  c.maxEnergy=c.maxEnergy*(p.race=="Gnome" and 1.05 or 1)
+ -- What Eureka! takes off a cost: the reference keeps the half points (spell.go, ApplyCostModifiers), level 60 rounds them down.
+ c.whole=low and function(n) return n end or floor
  c.wind=p.buffs and p.buffs.windfuryTotem
  c.chili=p.consumes and p.consumes[12217]
  c.potion=p.potion
  E.prepareExtras(c,p)
  c.tea=p.consumes and p.consumes[7676]
  local dagger=c.mh.type=="Dagger"
- c.known={[13877]=c.hasBF,[13750]=c.hasAR,[20572]=c.bloodFury,[14177]=c.hasCB,[1259799]=p.race=="NightElf",[1259812]=p.race=="Gnome",
-  [1329549]=true,[14183]=c.premed,[14278]=c.ghost,[14185]=T.Preparation,[16511]=c.hemo,[1241584]=T.Mutilate,
-  [11269]=dagger,[11281]=dagger,[1325758]=c.mark,[11275]=true,[11300]=true,[11294]=true,[6774]=true,[11198]=true,
-  [11290]=c.garroteRank>0,[1857]=c.useVanishGarrote,[7676]=c.tea,[-1]=c.potion}
+ c.known={[13877]=c.hasBF,[13750]=c.hasAR,[20572]=c.bloodFury,[14177]=c.hasCB,[1259799]=long and p.race=="NightElf",[1259812]=long and p.race=="Gnome",
+  [1329549]=c.shankKnown,[14183]=c.premed,[14278]=c.ghost,[14185]=long and T.Preparation,[16511]=c.hemo,[1241584]=T.Mutilate,
+  [11269]=dagger and c.ambushRank>0,[11281]=dagger and c.bsRank>0,[1325758]=c.mark,[11275]=c.rupRank>0,[11300]=c.evisRank>0,
+  [11294]=c.ssRank>0,[6774]=c.sndRank>0,[11198]=c.exposeRank>0,[11290]=c.garroteRank>0,[1857]=c.useVanishGarrote,
+  [7676]=c.tea,[-1]=c.potion}
  local R=D.ranks
- c.costs={[11269]=R.Ambush.cost[6],[11290]=c.garroteCost,[11281]=R.Backstab.cost[c.bsRank],[1241584]=R.Mutilate.cost[3],
-  [16511]=R.Hemorrhage.cost[1]+v("EfficientStrikes"),[14278]=R.GhostlyStrike.cost[1],[11198]=R.ExposeArmor.cost[5]+v("ImprovedExposeArmor"),
-  [1325758]=R.DeathMark.cost[4],[11275]=R.Rupture.cost[6],[11300]=c.evisCost,[11294]=c.ssCost,[6774]=c.sndCost,[13877]=c.bfCost,[1329549]=c.shankCost}
+ -- What a rank costs. One that he does not have costs like the last one: a set can still make it cheaper.
+ local function cost(name,n) local list=R[name].cost;return n and list[n] or list[#list] end
+ c.costs={[11269]=cost("Ambush",c.ambushRank),[11290]=c.garroteCost,[11281]=cost("Backstab",c.bsRank),[1241584]=cost("Mutilate",c.mutiRank),
+  [16511]=R.Hemorrhage.cost[1]+v("EfficientStrikes"),[14278]=R.GhostlyStrike.cost[1],[11198]=cost("ExposeArmor",c.exposeRank)+v("ImprovedExposeArmor"),
+  [1325758]=cost("DeathMark",c.markRank),[11275]=cost("Rupture",c.rupRank),[11300]=c.evisCost,[11294]=c.ssCost,[6774]=c.sndCost,[13877]=c.bfCost,[1329549]=c.shankCost}
+ -- What the text of Death Mark says of its ceiling, so many points and so many more for each combo point. Those of its first
+ -- ranks, and how far apart two Eviscerates of one rank are: RogueRanks.lua.
+ c.markCap=low and c.markRank and R.DeathMark.cap[c.markRank] or {156,245}
+ c.evisSpread=low and R.Eviscerate.spread[c.evisRank] or R.Eviscerate.e[1].var
+ c.exposeArmor=c.exposeRank>0 and -5*R.ExposeArmor.e[1].ppr[c.exposeRank] or 0 -- five points, as the reference (expose_armor.go)
+ c.mutiPoints=c.mutiRank and R.MutilateTriggered.e[1][({1,3,4})[c.mutiRank]] -- each hand
  for _,mod in ipairs(c.mods) do
   for _,spell in ipairs(mod.spells) do
    if spell=="Backstab" and mod.kind=="crit" then c.bsCrit=c.bsCrit+mod.value end
@@ -103,6 +159,7 @@ function E.NewFight(c)
  local prepReady,premedReady,sealReady,windReady,chiliReady,teaReady,potReady,eurekaReady,eluneReady
  local markCP,stored,itemsAt,cloudAt
  local flawed,rushReady -- Bonescythe Armor: a sure critical strike waits, when the next one can give energy
+ local front -- he faces the target, for one who has opened from stealth: from then on
  local buffAP,buffCrit,buffAgiCrit,buffSpellCrit,buffHit,buffExpertise,buffArmorPen,buffHaste,buffSpellHit,bonusSP,flat
  local minorDebuff,majorDebuff,armorDebuff,tortureEnd,tortureStacks
  local bareArmor -- what is left of the target's armor before the character's own penetration
@@ -184,17 +241,22 @@ function E.NewFight(c)
  -- Yellow special: miss > dodge, then a separate crit chance of what lands (spell_outcome.go). One draw serves
  -- both: once landed, it is uniform above the misses and dodges, and its top share is the crit chance.
  -- Spells the game files flag "no active defense" cannot be dodged. `sure` is Cold Blood.
- local function special(tbl,bonus,canCrit,noDefense)
-  local seen,miss,land,top
+ -- From the front, what the target parries counts with the dodges. blocks: a blow of the weapon that it blocks lands whole and
+ -- cannot be critical (OutcomeMeleeWeaponSpecialHitAndCrit). Eviscerate and the effects of items roll that apart.
+ local function special(tbl,bonus,canCrit,noDefense,blocks)
+  local seen,miss,land,room,top
   return function(u,sure)
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-buffHit/100)
     land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-buffExpertise/100)
-    top=canCrit==false and 2 or 1-(1-land)*meleeCrit(tbl,bonus)
+    if front and not noDefense then land=land+max(0,tbl.parry-tbl.expertise-buffExpertise/100) end
+    room=1-land
+    if front and blocks and not noDefense then room=room-tbl.block end
+    top=canCrit==false and 2 or 1-room*min(1,meleeCrit(tbl,bonus))
    end
    if u<miss then return "miss" elseif u<land then return "dodge" end
-   if u>=top or sure and canCrit~=false and u>=1-(1-land)*meleeCrit(tbl,bonus+100) then return "crits" end
+   if u>=top or sure and canCrit~=false and u>=1-room*min(1,meleeCrit(tbl,bonus+100)) then return "crits" end
    return "hits"
   end
  end
@@ -202,7 +264,7 @@ function E.NewFight(c)
  -- strongest debuff counts (debuffs_auto_gen.go); item debuffs of no category add.
  local function setArmor()
   local major,till=c.majorArmor,huge
-  if exposeUntil>t then major=max(2250,major);till=exposeUntil end
+  if exposeUntil>t then major=max(c.exposeArmor,major);till=exposeUntil end
   if c.sunder then
    -- One application every 1.5 s from the pull.
    local stacks=t<6 and min(5,floor(t/1.5)+1) or 5
@@ -214,7 +276,7 @@ function E.NewFight(c)
   bareArmor=a
   a=a*(1-c.armorIgnore)
   a=max(0,a-c.armorPen-buffArmorPen)
-  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+E.mech.armorConstant)),till
+  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+c.armorConstant)),till
  end
  -- A harmful spell: a miss chance, then a separate crit chance of what lands. One draw, as above.
  local function spellTable()
@@ -289,15 +351,20 @@ function E.NewFight(c)
  local function flurry(dmg)
   if bfUntil>t and targets(t)>1 then flurryLog.hits=flurryLog.hits+1;flurryLog.dmg=flurryLog.dmg+dmg end
  end
- local function mark(dmg,bleed)
-  local n=markCP
-  local cap=(156+245*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
-  if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+ local mark
+ do
+  local most,each=c.markCap[1],c.markCap[2]
+  mark=function(dmg,bleed)
+   local n=markCP
+   local cap=(most+each*n+0.04*n*power())*(1+(c.markCrit+buffCrit)/100)*c.markMult*1.5
+   if stored<cap then stored=min(cap,stored+dmg*.12*n*c.markMult*(bleed and 2 or 1)) end
+  end
  end
  local hits
  local ticks=c.hears.ticks -- who hears the ticks of any damage over time
  -- One kind of white attack: a hand's swing, or the extra main-hand attack an effect grants. It returns the
- -- function that plays one, given its roll. Miss > dodge > glance > hit > crit (from behind: no parry, no block).
+ -- function that plays one, given its roll. Miss > dodge > glance > hit > crit. In front, a parry comes after the dodge and a
+ -- block before the critical strikes: it takes the room of a plain hit.
  -- Off-hand damage is halved, then Dual Wield Specialization applies (attack.go).
  local gift=c.gift
  local function attack(label,main,src,from)
@@ -318,9 +385,11 @@ function E.NewFight(c)
     seen=stats
     miss=max(0,tbl.miss+E.mech.dualWieldMissPenalty*(dual and 1 or 0)-tbl.hit-buffHit/100)
     dodge=miss+max(0,tbl.dodge-tbl.expertise-buffExpertise/100)
+    if front then dodge=dodge+max(0,tbl.parry-tbl.expertise-buffExpertise/100) end
     glance=dodge+tbl.glance
     -- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
     top=1-meleeCrit(tbl,bonus)
+    if front then top=max(top,glance+tbl.block) end
    end
    if u<miss then
     r.miss=r.miss+1
@@ -416,7 +485,7 @@ function E.NewFight(c)
  do
  local hack=hackChance>0 and attack("Extra Attack: Hack and Slash",true,"hack")
  local chiliLog,windLog=chili and record("Dragonbreath Chili"),wind and record("Windfury Totem")
- local windRoll=special(mhT,c.mhCritBonus)
+ local windRoll=special(mhT,c.mhCritBonus,nil,nil,true)
  local function windfury(u)
   local r=windLog
   windReady=snap(t+.1);r.casts=r.casts+1
@@ -684,7 +753,7 @@ function E.NewFight(c)
  end
  -- Rumination: the strike with the hand's weapon, on the special table (items_weapons.go).
  local function strikeEffect(pr,r)
-  local mhRoll,ohRoll=special(mhT,c.mhCritBonus),dual and special(ohT,c.ohCritBonus)
+  local mhRoll,ohRoll=special(mhT,c.mhCritBonus,nil,nil,true),dual and special(ohT,c.ohCritBonus,nil,nil,true)
   local damageRoll=pr.id.." damage"
   return function(u,main)
    r.casts=r.casts+1
@@ -762,7 +831,7 @@ function E.NewFight(c)
   local n=costs[id] or 0
   if bootUntil>t and finish[id] then n=n-10 end
   if poised then n=n-poisedReduction end
-  if eurekaUntil>t and discounted[id] then n=floor(n*.9) end
+  if eurekaUntil>t and discounted[id] then n=c.whole(n*.9) end
   return n>0 and n or 0
  end
  -- A regen change grants the part of the tick elapsed so far and restarts the 100 ms grid (energy.go).
@@ -776,6 +845,7 @@ function E.NewFight(c)
  -- (spell_queueing.go, MaxSpellQueueWindow): `kept` tells the pass to stop there.
  local able,cast,kept={},{},false
  local held -- the second of a sequence, while it waits for its cooldown
+ local waited=-1 -- until when the last one was kept
  do
  -- One spell the character knows: ready() is when its cooldown ends, play(paid) what it does once paid for.
  local function spellbook(id,ready,play,allowed)
@@ -787,11 +857,12 @@ function E.NewFight(c)
    local n=base
    if ends and bootUntil>t then n=n-10 end
    if poised then n=n-poisedReduction end
-   if cheaper and eurekaUntil>t then n=floor(n*.9) end
+   if cheaper and eurekaUntil>t then n=c.whole(n*.9) end
    if n<0 then n=0 end
    cost=n
    if energy>=n then
     kept=at>t
+    if kept then waited=at end
     return not kept
    end
    if n<needEnergy then needEnergy=n end
@@ -802,6 +873,7 @@ function E.NewFight(c)
    if not can() then return kept end
    if stealth and not quiet then
     stealth=false
+    if c.front then front=true;stats=stats+1 end
     if savedMH then
      mhNext,ohNext=max(t,savedMH),max(t,savedOH)
      savedMH,savedOH=nil,nil
@@ -837,9 +909,9 @@ function E.NewFight(c)
   if c.headRush and t>=rushReady then rushReady=snap(t+.5);schedule(t+.01,rushes) end
  end
  -- The record of a main-hand technique and the function that rolls one cast.
- local function technique(name,src,bonus,canCrit,noDefense,cold,strike)
+ local function technique(name,src,bonus,canCrit,noDefense,cold,strike,blocks)
   local r=record(name)
-  local outcome=special(mhT,bonus,canCrit,noDefense)
+  local outcome=special(mhT,bonus,canCrit,noDefense,blocks)
   local hitRoll=src.." hit"
   return r,function()
    r.casts=r.casts+1
@@ -851,7 +923,7 @@ function E.NewFight(c)
   end
  end
  do
-  local r,try=technique("Sinister Strike","sinister",c.mhCritBonus+c.ssCritBonus,nil,nil,true,true)
+  local r,try=technique("Sinister Strike","sinister",c.mhCritBonus+c.ssCritBonus,nil,nil,true,true,true)
   local points0,ssMult,critMult,refund=D.ranks.SinisterStrike.e[1][c.ssRank],c.ssMult,c.ssCritMult,c.ssRefund
   spellbook(11294,nil,function(paid)
    energy=energy-paid;poised=false
@@ -874,7 +946,7 @@ function E.NewFight(c)
  do
   local r,try=technique("Eviscerate","eviscerate",c.mhCritBonus+c.evisCritBonus,nil,nil,true)
   local e=D.ranks.Eviscerate.e[1]
-  local b,spread,per,scale=e[c.evisRank],e.var,e.ppr[c.evisRank],D.measured.eviscerateApPerCP
+  local b,spread,per,scale=e[c.evisRank],c.evisSpread,e.ppr[c.evisRank],D.measured.eviscerateApPerCP
   spellbook(11300,nil,function(paid)
    local n=cp
    pay(paid);bootUntil=-1
@@ -984,7 +1056,8 @@ function E.NewFight(c)
    X.drink(r)
   end)
  end
- local function hidden() return stealth or ghostUntil>t end
+ -- What asks for stealth asks for the back of the target too.
+ local function hidden(anywhere) return (stealth or ghostUntil>t) and (anywhere or not front) end
  local function opens() if c.initiative>0 and roll("initiative")<c.initiative then points(1) end end
  -- Garrote lands as a main-hand special (garrote.go): poisons and weapon procs can follow.
  if known[11290] then
@@ -996,7 +1069,7 @@ function E.NewFight(c)
    garroteUntil=snap(t+c.garroteDur);garroteNext=snap(t+c.garrotePeriod);slowMoved=true
    points(1);opens()
    landed(true,true,hears.bled,nil,nil,"dot")
-  end,hidden)
+  end,c.front and c.talents.DirtyDeeds and function() return hidden(true) end or hidden) -- Dirty Deeds: from the front too (garrote.go)
  end
  -- Rupture, Expose Armor and Death Mark all land as main-hand specials (rupture.go, death_mark.go).
  -- Death Mark alone carries Suppress Weapon Procs in the spell data. A trinket that listens to Expose Armor hears no
@@ -1022,11 +1095,11 @@ function E.NewFight(c)
  -- advance; dot.go, OnExpire): Death Mark still takes the last tick of a bleeding that ends with it.
  local wound -- the next tick of Rupture
  debuffFinisher(11275,"Rupture",false,nil,function(n,r)
-  local e=D.ranks.Rupture.e[1]
+  local e,rank=D.ranks.Rupture.e[1],c.rupRank
   ruptureUntil=snap(t+6+2*n+c.rupExtra)
   local expires=ruptureUntil
   wound=schedule(t+2,function(ev)
-   local dmg=(e[6]+e.ppr[6]*n+power()*.01*min(3,n)*1.175)*c.rupMult*bleeding()
+   local dmg=(e[rank]+e.ppr[rank]*n+power()*.01*min(3,n)*1.175)*c.rupMult*bleeding()
    if roll("rupture tick")<meleeCrit(mhT,0) then dmg=dmg*2 end
    r.dmg=r.dmg+dmg;r.ticks=r.ticks+1
    if markUntil>t or markUntil==t and expires==t then mark(dmg,true) end
@@ -1051,7 +1124,7 @@ function E.NewFight(c)
  end)
  if known[1241584] then
   local r,try=technique("Mutilate","Mutilate",c.mhCritBonus,false)
-  local mh,oh=c.mh,c.oh or c.mh
+  local mh,oh,points0=c.mh,c.oh or c.mh,c.mutiPoints
   spellbook(1241584,nil,function(paid)
    pay(paid);lock(1)
    local result=try()
@@ -1062,8 +1135,8 @@ function E.NewFight(c)
    for k=1,2 do
     local main=k==1
     local w=main and mh or oh
-    local crit=roll(main and "mutilate mh hit" or "mutilate oh hit")<meleeCrit(main and mhT or ohT,(main and c.mhCritBonus or c.ohCritBonus)+c.mutiCrit+(coldBlood and 100 or 0))
-    local base=88+weapon(w.min,w.max-w.min,1.7,main and "mutilate mh damage" or "mutilate oh damage")*(main and 1 or .5)
+    local crit=roll(main and "mutilate mh hit" or "mutilate oh hit")<min(1,meleeCrit(main and mhT or ohT,(main and c.mhCritBonus or c.ohCritBonus)+c.mutiCrit+(coldBlood and 100 or 0)))*(front and 1-(main and mhT or ohT).block or 1)
+    local base=points0+weapon(w.min,w.max-w.min,1.7,main and "mutilate mh damage" or "mutilate oh damage")*(main and 1 or .5)
     if t>=armorUntil then setArmor() end
     local dmg=((base+flat)*mult*(main and 1 or ohMult)+gift)*armor
     if crit then dmg=dmg*c.ssCritMult;r.crits=r.crits+1;seal() else r.hits=r.hits+1 end
@@ -1078,7 +1151,7 @@ function E.NewFight(c)
  local function yellow(id,name,bonus,ready,base,allowed,noDefense,cold)
   if not known[id] then return end
   local ambush,strike,damageRoll=id==11269,id==11281 or id==16511,name.." damage"
-  local r,try=technique(name,name,bonus,nil,noDefense,cold,strike)
+  local r,try=technique(name,name,bonus,nil,noDefense,cold,strike,true)
   spellbook(id,ready,function(paid)
    pay(paid);lock(1)
    if ready then ghostReady=t+20 end
@@ -1109,7 +1182,7 @@ function E.NewFight(c)
  end,nil,nil,true)
  yellow(11269,"Ambush",c.mhCritBonus+c.ambushCrit,nil,function(d)
   opens()
-  return (d+D.ranks.Ambush.e[1][6])*2.5*c.opportunity
+  return (d+D.ranks.Ambush.e[1][c.ambushRank])*2.5*c.opportunity
  end,hidden,true,true)
  end
  local function garroteTick()
@@ -1202,6 +1275,13 @@ function E.NewFight(c)
   return true
  end
  local free,locked=DeltaSimAPL(c,cast,sequence,price,cooldowns)
+ -- Nothing to wait for: the powers go at once, Adrenaline Rush when there is room for its energy.
+ if c.openly then
+  local function open(list)
+   return function(t,en,cp,left,cold,snd,bf,_,...) return list(t,en,cp,left,cold,en<=50 and huge or snd,bf,huge,...) end
+  end
+  free,locked=open(free),open(locked)
+ end
  -- The earliest cooldown still to come back that the rotation could use.
  local hasShank,hasVanish=c.shankRank>0,c.useVanishGarrote
  local function nextCooldown()
@@ -1282,9 +1362,9 @@ function E.NewFight(c)
  local dormant=not c.bloodFury and not c.berserking and race~="Gnome" and race~="NightElf" and #uses==0
  -- The APL issues an off-GCD ability and can immediately follow it with another.
  look=function()
-  -- Nothing starts at the very end. The reference is a nanosecond late by then: each technique that waited for its cooldown
-  -- adds one (apl_actions_sequences.go, spell_queueing.go).
-  if t>=duration then return end
+  -- The last instant of a fight still takes a technique. What waited for its own cooldown goes a nanosecond after it
+  -- (spell_queueing.go, QueueSpell), too late by then.
+  if t>=duration and (t>duration or waited==t) then return end
   if c.itemsOnReady and t>=itemsAt then useItems() end
   -- A normal energy tick cannot affect this decision while all eligible abilities are locked.
   if dormant and t>0 and (gcdUntil>t or energy<10) and t<vanishReady and not (c.premed and premedReady<=t)
@@ -1454,7 +1534,8 @@ function E.NewFight(c)
   dpNext,garroteNext,slowMoved,cooldownAt=huge,huge,true,0
   recheck,needEnergy=0,0
   flawed,rushReady=false,0
-  stealth,held=c.stealth,nil
+  stealth,held,waited=c.stealth,nil,-1
+  front=c.front and not stealth
  end
  X=E.Extras(c,{
   roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=gain,record=record,

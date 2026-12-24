@@ -791,8 +791,8 @@ assert(S.state.levels[11].i==9 and S.state.levels[11].o:find("16=14151",1,true) 
 reach(13,8.1,{[5]=false});reach(14,12,{[5]=2041,[10]=4768,[11]=1156})
 S.Draw();local c=columns();assert(#c==4 and c[2].tip:find("^Niveau 11 : ") and c[2].tip:find(", 9 de moyenne, +3",1,true) and c[3].tip:find("sans ",1,true) and c[3].tip:find("8 de moyenne, -1",1,true),c[3].tip)
 assert(seen("12") and seen("Il était de 6 au niveau 10. Un repère, pas une note.") and seen("Niveau 14"))
--- A landmark is not an answer: no colour of a gain, no DPS.
-for _,q in ipairs(S.layout()) do if q.k=="label" and not q.text:find("Avant le niveau 60",1,true) then assert(not q.text:find("DPS",1,true) and q.color~=S.native.tone.up and q.color~=S.native.tone.down,q.text) end end
+-- A landmark is not an answer: no colour of a gain, no DPS but the offer of the beta.
+for _,q in ipairs(S.layout()) do if q.k=="label" and not q.text:find("Avant le niveau 60",1,true) and not q.text:find("bêta",1,true) then assert(not q.text:find("DPS",1,true) and q.color~=S.native.tone.up and q.color~=S.native.tone.down,q.text) end end
 assert(engineCalls==0)
 -- What the client hides or does not have writes nothing.
 local file=serialize(S.state.levels)

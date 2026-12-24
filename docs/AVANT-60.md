@@ -1,160 +1,132 @@
 # Un DPS avant le niveau 60
 
-Une étude, pas une fonction : avant le niveau 60, DeltaSim compare toujours les statistiques et ne donne aucun DPS. Un petit combat de Voleur, hors de l’addon (`tools/below60/`), dit si ce serait possible, avec quelle marge, et ce que le joueur y gagnerait.
+Depuis la 0.32, le **Paladin Vindicte** et le **Voleur** ont un DPS à leur niveau, du niveau 10 au niveau 59. C’est une **bêta**, éteinte au départ : le bouton « Mon DPS (bêta) », en bas de la page Équipement, l’allume ; **Réglages › Mon combat** l’éteint. Les autres classes comparent leurs statistiques, comme avant ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
-**Décidé le 23 décembre 2026** : les statistiques restent, de vrais combats seront d’abord enregistrés, et un DPS « bêta » suivra là où ils le confirment ([ETAT.md](../ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)).
+![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
-## La réponse
+## Ce que le joueur voit
 
-1. **Oui, c’est possible** : un combat au niveau 30 suit les règles du niveau 60 avec d’autres nombres, et presque toutes ces règles sont connues.
-2. **Le total serait donné à 10 % près**, parce que personne n’a encore mesuré un Voleur avant le niveau 60. Ce qu’une pièce apporte serait plus sûr, à un point de pourcentage près.
-3. **Le Voleur d’abord**, puis le Guerrier, le Paladin et le Mage. Le Chasseur en dernier, à cause de son familier.
-4. **Il manque une demi-heure de vrais combats, à deux niveaux**, pour compter les coups ratés avec deux armes et les poisons qui partent. La marge tomberait vers 3 %.
-5. **Le conseil changerait très peu.** Les statistiques, la vitesse et le type des armes choisissent déjà la même pièce que les combats, ou une autre à moins de 0,1 % du DPS en moyenne.
+- **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier. Sa marge est sous la barre.
+- **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
+- **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.
+- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer.
+- **Au niveau 60, rien n’en reste** : les combats simulés d’avant prennent la suite, au dernier chiffre près.
+
+## Le combat joué
+
+Seul et de face contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle pare, elle porte l’armure de son niveau. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Ni amélioration de groupe, ni consommable.
+
+| Classe | Ce qu’il joue | Ce qu’il laisse de côté |
+| --- | --- | --- |
+| Paladin | Sceau et Jugement d’autorité (de piété avant le niveau 20), Frappe sacrée, Marteau de courroux | Le Jugement du Croisé en ouverture, et la Consécration sur un seul ennemi |
+| Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, et ce qui revient en deux minutes ou plus |
+
+Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
+
+Un Voleur qui ouvre par un Garrot camouflé fait plus que son estimation : 14 à 21 % en vingt secondes entre les niveaux 18 et 30, 7 à 11 % ensuite. L’ordre de ses pièces reste le même calcul. Débiter lui ferait perdre 5 à 17 % avec les talents conseillés.
+
+**D’où vient le nombre d’une pièce.** Le DPS de chaque statistique est mesuré autour de la tenue portée, puis additionné (`Estimate.lua`) : la réponse arrive tout de suite. Une arme, un effet et ce qui reste trop proche jouent leurs propres combats, et les deux résultats se combinent selon leur précision. La marge ajoute au hasard 15 % de ce que la pièce change, pour ce qu’aucun calcul ne sait de la façon de jouer.
 
 ## Ce qui le prouve
 
-Le petit combat ne joue que ce qui compte à ces niveaux : les coups des deux armes, Attaque pernicieuse ou Attaque sournoise, Éviscération, Débiter, Shank et le Poison instantané. Il est comparé à trois choses.
+### Contre WoWSims
 
-| Comparé à | Combien | Écart |
-| --- | --- | --- |
-| Ce que WoWSims a relevé en jeu avant le niveau 60 | 126 nombres, 22 fiches | tous dans leur marge |
-| WoWSims lui-même, dans une copie qui accepte un autre niveau | 19 combats de Voleur, niveaux 20 à 50 | 0,21 % en moyenne, 1,15 % au plus |
-| Le moteur de DeltaSim, avec les mêmes règles simples | 15 combats, niveaux 20 à 60 | 0,11 % en moyenne, 0,27 % au plus |
+Une copie de WoWSims accepte un autre niveau (`tools/below60/reference.py` et `paladin.py`) : le personnage nu, les rangs et l’armure de ce niveau. Les deux programmes jouent les mêmes personnages, tirés au hasard, de 12 500 à 60 000 combats chacun.
 
-Les deux dernières lignes disent que trois programmes tirent le même nombre des mêmes règles. Elles ne disent rien du jeu. Seule la première vient du jeu, et **aucun de ses 126 nombres n’est celui d’un Voleur** : ce sont les règles qu’il partage avec les autres classes.
+| Classe | Personnages | Niveaux | Écart moyen | Au pire |
+| --- | ---: | ---: | ---: | ---: |
+| Paladin | 138 | 10 à 58 | 0,08 % | 0,32 % |
+| Voleur | 112 | 1 à 59 | 0,09 % | 0,40 % |
 
-| Règle mesurée avant le niveau 60 | Sur qui | Niveaux | Nombres | Écart |
-| --- | --- | ---: | ---: | --- |
-| Ce que frappe un sort, rang par rang et niveau par niveau | Paladin, un sceau | 13 à 48 | 51 | 0,47 % en moyenne, 1,67 % au plus |
-| La part de la puissance d’attaque, la même à tous les rangs | Guerrier, Druide | 4 à 59 | 37 | dans la précision de la mesure |
-| Le mana rendu par l’Esprit | sept classes | 10 à 60 | 12 | à l’arrondi près |
-| Les effets par minute, selon la vitesse de l’arme | Paladin, quatre armes | 30 à 60 | 8 | dans le hasard |
-| Les points d’un rang, et ce qu’un niveau y ajoute | quatre classes | 11 à 30 | 7 | 0,06 % au plus |
-| La résistance aux sorts | toutes | 20 à 50 | 5 | dans la marge |
-| Ce que l’armure retient | toutes | 20 à 57 | 2 | dans la marge |
-| La puissance d’attaque dans un coup | Druide | 27 | 2 | 0,5 % |
-| La rage d’un coup | Druide | 36 | 2 | à l’arrondi près |
+Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py` et `python tests/low_rogue.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
 
-- Huit de ces nombres viennent de relevés qui vont jusqu’au niveau 60 compris.
-- Une règle faussée exprès de 12 % est refusée par les 37 parts de puissance d’attaque, mais par un seul effet par minute sur quatre : trop peu de coups comptés.
-- Le plus grand écart avec WoWSims est au niveau 30 avec Débiter, où Éviscération fait un quart de dégâts en moins. La cause n’est pas trouvée.
+**Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 6 % de son DPS, 7 à 8 % contre une créature de deux niveaux de plus. Un Voleur y perd Attaque sournoise et Embuscade.
 
-## Ce que cela changerait pour un joueur
+### Contre de vrais combats
 
-Douze tenues plausibles par niveau. Un Voleur seul, face à une créature de son niveau, 15 à 25 secondes, avec les talents d’une voie que l’addon lit aussi. Pour chaque emplacement, la première pièce de l’addon (`W.balance` et `W.extra`) contre la meilleure des combats, parmi celles que la page propose. Les bijoux et l’arme à distance n’ont pas été joués.
+Le 23 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 108 personnages en montée de niveau, du niveau 9 au niveau 55, et 346 000 coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire.
 
-| Niveau | DPS | Autres emplacements : à moins de 0,5 % | Main droite : à moins de 0,5 % | Perdu en moyenne | Au pire | Main gauche : à moins de 0,5 % | Perdu en moyenne | Au pire |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 20 | 40 | 131 sur 132 | 12 sur 12 | 0,0 % | 0,0 % | 9 sur 12 | 0,4 % | 0,7 % |
-| 30 | 84 | 138 sur 144 | 12 sur 12 | 0,0 % | 0,0 % | 12 sur 12 | 0,1 % | 0,2 % |
-| 40 | 135 | 144 sur 144 | 11 sur 12 | 0,2 % | 0,5 % | 8 sur 12 | 0,3 % | 0,6 % |
-| 50 | 200 | 144 sur 144 | 4 sur 12 | 0,8 % | 3,3 % | 12 sur 12 | 0,0 % | 0,0 % |
+| Règle | Coups comptés | Mesuré | Calculé |
+| --- | ---: | ---: | ---: |
+| Ce que l’armure retient, 400 + 85 × niveau de qui frappe | 28 361 | à un demi-niveau près | |
+| Coups ratés avec deux armes, Précision comprise | 12 787 | 19,6 % | 20,5 % |
+| Coups ratés avec une arme, créature du même niveau, puis un et deux de plus | 2 801 | 5,2, 5,6 et 6,4 % | 5, 5,5 et 6 % |
+| Coups qui éraflent, créature du même niveau, puis un, deux et trois de plus | 5 753 | 13, 23, 28 et 40 % | 10, 20, 30 et 40 % |
+| Coup simple du Paladin | 15 310 | 1,00 fois | 1 |
+| Sceau d’autorité | 2 688 | 1,01 fois | 1 |
+| Jugement d’autorité | 2 959 | 0,99 fois | 1 |
+| Jugement de piété | 1 351 | 0,99 fois | 1 |
+| Frappe sacrée | 4 911 | 1,02 fois | 1 |
+| Attaque pernicieuse, avec son talent | 6 533 | 0,98 fois | 1 |
+| Éviscération, à chaque rang et chaque nombre de points | 1 006 | 0,99 fois | 1 |
+| Poison instantané sur les deux armes, chez dix-huit Voleurs | 19 465 | 18 %, de 16 à 23 % | 20 % |
+| Coups critiques, avant le niveau 40 | 10 377 | 10,4 % | 10,8 % |
 
-- **Tous emplacements réunis**, la première pièce est exactement la même 549 fois sur 660, et à moins de 0,5 % du DPS 637 fois. Deux pièces que les combats départagent sont dans le même ordre 95 fois sur 100.
-- **Au niveau 20, c’est la vitesse qui compte.** Cruel Barb (2,8 s) bat Butcher’s Cleaver (1,7 s) de 9 %, à dégâts par seconde presque égaux : Attaque pernicieuse frappe avec le coup entier. L’addon la lit pour la main droite d’un Voleur, dès le niveau 1.
-- **Aux niveaux 40 et 50, c’est surtout un talent.** Avec Hack and Slash (`HackAndSlash`), une masse ignore 15 % de l’armure, dans une main ou dans l’autre. L’addon le lit dès qu’il est appris ([ses nombres](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60)). Sans la vitesse ni ce talent, sa première arme perdait en moyenne 5,2 % à droite au niveau 20, et de 2 à 4 % dans chaque main aux niveaux 40 et 50.
-- **Peu d’armes en cause** : les mêmes dix paires environ reviennent d’une tenue à l’autre. Ces moyennes valent pour elles, pas pour toutes les armes. L’effet d’une arme est ajouté tel que l’addon le lit, sans être joué. Le pire cas, 3,3 %, est une arme à effet : Thrash Blade.
-- **Les poids de l’addon font aussi bien que ceux de ces combats.** Sur tous les emplacements, la perte moyenne est de 0,06, 0,04, 0,04 et 0,07 % aux niveaux 20, 30, 40 et 50. Avec les poids que ces combats donnent (`TUNED`, dans `study.py`), qui ne lisent pas le talent, elle est de 0,09, 0,01, 0,19 et 0,25 %.
+**Le DPS entier.** Chaque personnage est rejoué par la bêta avec ses pièces, ses talents et sa puissance d’attaque, puis comparé à ce qu’il a fait seul contre une créature, pendant douze secondes ou plus.
 
-## Les règles, une à une
+| Classe | Tenues | Au milieu | La moitié des joueurs |
+| --- | ---: | ---: | ---: |
+| Paladin | 55 | 1,09 fois l’estimation | de 0,93 à 1,17 |
+| Voleur, depuis le 5 décembre | 39 | 0,85 fois | de 0,77 à 0,88 |
 
-**Prouvées avant le niveau 60.** Les neuf du tableau plus haut. Et les points de toucher, de critique, de hâte et d’expertise pour un pour cent : les fichiers du jeu donnent les mêmes du niveau 1 au niveau 69.
+- **Un Paladin fait un peu mieux que l’estimation** : en donjon les combats s’enchaînent, et Vengeance est déjà là quand le suivant commence.
+- **Un Voleur fait un peu moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
+- **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
-**Lues dans le client, au niveau du joueur.** Il n’y a rien à supposer.
+## Ce qui reste incertain
 
-| Ce que dit le client | Où | L’addon le lit déjà |
-| --- | --- | --- |
-| Les attributs, la puissance d’attaque, les rangs connus, la compétence de l’arme | la fiche du personnage, le livre des sorts | oui |
-| Le critique d’un point d’Agilité ou d’Intelligence | `GetCritChanceFromStat` | oui |
-| Les coups qui éraflent, et ce qu’ils perdent | `GetGlancingBlowChance`, `GetGlancingBlowPenalty` | non |
-| Ce que l’armure retient face à un attaquant de ce niveau | `C_PaperDollInfo.GetArmorEffectiveness` | non |
-| L’énergie rendue par seconde, le mana rendu par l’Esprit | `GetPowerRegen`, `GetManaRegenFromSpirit` | non |
-| L’esquive et les sorts ratés, selon l’écart de niveau | `Blizzard_UIPanels_Game/Camelot/PaperDollFrameStats.lua` | non |
+- **La façon de jouer.** C’est le plus grand écart, et de loin : la moitié des joueurs s’éloigne de plus d’un dixième.
+- **Une créature n’est pas l’autre.** Une élite porte plus d’armure, un lanceur de sorts moitié moins : le total bouge de 10 à 20 %, l’ordre des pièces presque pas.
+- **La mana** ne manque jamais en vingt secondes. Elle garde donc le poids de sa statistique.
+- **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
 
-**Mesurées au niveau 60 seulement.** Rien n’y dépend du niveau, elles devraient donc tenir plus bas : 5 % de coups ratés contre une créature du même niveau, 19 % de plus avec deux armes, la parade de face, la part de la puissance d’attaque dans Éviscération et dans le poison.
+## Ce que cela change pour un joueur
 
-**Inconnues.**
+**Des réponses un peu plus nettes, jamais contredites.** Sur 180 échanges d’un Paladin aux niveaux 20, 30, 40 et 50, les statistiques seules tranchent 96 fois, la bêta 106 fois. Aucune de ces réponses n’est démentie par mille combats de la même tenue. Ce qui reste ouvert, une fois sur deux, oppose les dégâts à l’Endurance : c’est au joueur de choisir.
 
-- La fréquence du Poison instantané : 20 %, vérifiée en jeu par un contributeur de WoWSims qui n’a noté aucun compte (EV-0087).
-- Un point de compétence d’arme qui manque : 0,04 % pour la page du client, 0,1 % pour WoWSims.
-- Les coups ratés contre une créature d’un à trois niveaux de plus : 5,2, 5,4 et 9 % dans une table du client, 5,5, 6 et 8 % dans WoWSims.
-- Le familier du Chasseur : les dégâts des créatures ont monté d’un cinquième depuis les mesures.
+**Les pièces proposées restent presque les mêmes.** Une étude d’avant la bêta l’avait mesuré pour le Voleur, hors de l’addon (`tools/below60/study.py`), sur douze tenues par niveau : la première pièce des statistiques est à moins de 0,5 % du DPS de la meilleure 637 fois sur 660. La bêta apporte donc surtout deux choses : un total, et des réponses nettes là où une pièce gagne d’un côté et perd de l’autre.
 
-## Ce que pèse ce qui n’est pas mesuré
+| Niveau | Perdu en moyenne, main droite | Au pire | Main gauche | Au pire | Autres emplacements |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 20 | 0,0 % | 0,0 % | 0,4 % | 0,7 % | 0,0 % |
+| 30 | 0,0 % | 0,0 % | 0,1 % | 0,2 % | 0,0 % |
+| 40 | 0,2 % | 0,5 % | 0,3 % | 0,6 % | 0,0 % |
+| 50 | 0,8 % | 3,3 % | 0,0 % | 0,0 % | 0,0 % |
 
-Chaque règle poussée jusqu’où elle pourrait aller, sur trois tenues par niveau. La dernière colonne dit de combien bouge ce qu’apporte une pièce, en points de pourcentage du DPS, dix-neuf fois sur vingt.
+La même étude a poussé chaque règle encore inconnue jusqu’où elle pouvait aller : le total bougeait de 7 à 10 %, ce qu’apporte une pièce de moins d’un point, et la meilleure pièce restait la même dans les 165 emplacements.
 
-| Ce qui change | Total, niveau 20 | 30 | 40 | 50 | Une pièce |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Le poison part une fois sur trois, pas sur cinq | +4,9 % | +4,2 % | +4,1 % | +4,0 % | 0,3 à 0,8 |
-| Avec deux armes, 24 % de coups ratés en plus, pas 19 | −3,2 % | −2,6 % | −2,4 % | −2,0 % | 0,1 à 0,3 |
-| Éviscération n’utilise pas la puissance d’attaque | −2,5 % | −2,2 % | −2,2 % | −2,0 % | 0,1 à 0,3 |
-| Quatre éraflures sur dix coups, pas une | −0,8 % | −0,7 % | −0,6 % | −0,5 % | 0,0 à 0,1 |
-| **Toutes les règles au pire** | **−9,8 %** | **−8,1 %** | **−7,9 %** | **−7,0 %** | **0,3 à 0,9** |
-| **Toutes les règles au mieux** | **+7,7 %** | **+6,5 %** | **+6,3 %** | **+5,9 %** | **0,3 à 0,9** |
-| Au pire, une fois comptées en jeu | −2,9 % | −2,7 % | −2,6 % | −2,3 % | 0,1 à 0,3 |
-| Au mieux, une fois comptées en jeu | +3,3 % | +2,7 % | +2,6 % | +2,3 % | 0,1 à 0,2 |
-| Dix points de compétence manquent, selon le client | −3,7 % | −3,4 % | −3,6 % | −3,3 % | 0,2 |
-| Les mêmes, selon WoWSims | −6,2 % | −5,5 % | −5,7 % | −5,1 % | 0,2 à 0,3 |
-| Une créature qui lance des sorts, moitié moins d’armure | +15 % | +15 % | +18 % | +22 % | 0,2 à 0,3 |
-| Une élite, moitié plus d’armure | −11 % | −12 % | −13 % | −15 % | 0,2 à 0,3 |
-| Un combat de 10 secondes | +16 % | +16 % | +13 % | +9 % | 0,4 à 1,1 |
-| Un combat de 40 secondes | −8 % | −9 % | −7 % | −7 % | 0,2 à 0,5 |
+## Donner la bêta à une autre classe
 
-- **La meilleure pièce reste la même**, à 0,1 % près, dans les 165 emplacements, avec toutes les règles au pire comme au mieux.
-- **L’adversaire pèse plus que les règles.** Un DPS sans le nom de la créature et la durée du combat ne voudrait rien dire.
-- **Débiter ferait perdre 9 à 14 %** à un Voleur seul de ces niveaux : Éviscération emploie mieux ses points. C’est un résultat de ces combats, à vérifier en jeu.
+Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau 60. Elle porte en plus :
 
-## Ce qu’il faudrait enregistrer
+- `b.at` : le niveau où se jouent les combats. Absent, c’est 60. Jamais `b.level` : un personnage de niveau 52 lit aussi ce que sa pièce vaudra au niveau 60 ;
+- `b.lack` : `{[16]=n,[17]=n}`, les points de compétence qui manquent à chaque main ;
+- `b.unlearned` : `{[sort]=true}`, les rangs que le client dit inconnus ;
+- `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face.
 
-| Question | Quoi compter | Combien |
-| --- | --- | --- |
-| Les coups ratés avec deux armes | les coups des deux mains, ceux qui ratent | 600 coups, pour séparer 19 de 24 % |
-| La fréquence du poison | les coups qui touchent, les poisons | 1 600 coups, pour 2 points près |
-| Éviscération à un rang d’avant le niveau 60 | ses dégâts, les points de combo, la puissance d’attaque | 50 coups sans critique |
+Ce que la classe doit avoir :
 
-Une demi-heure passée à se battre donne à peu près les trois : une fois vers le niveau 20, une fois vers le niveau 40, avec `/combatlog`. Le fichier contient des noms, il ne va pas dans le dépôt.
+1. **Le personnage nu** à chaque niveau : `Growth.lua` l’a déjà pour les neuf classes, avec le critique d’un point d’Agilité et d’Intelligence.
+2. **Ses rangs**, écrits par un outil depuis la référence, comme `tools/paladin_ranks.py` et `tools/rogue_ranks.py` : le niveau qui les apprend, le coût, ce qu’un niveau y ajoute.
+3. **Au niveau 60, rien ne bouge** : `tests/engine.py` au dernier chiffre près.
+4. **L’écart avec WoWSims** aux niveaux 10 à 50, dans une copie qui accepte ces niveaux (`tools/below60/reference.py`), et une suite `tests/low_….py`.
+5. **De vrais combats** : `tools/below60/logs.py`, une fois ses talents reconnus dans `logs.json`.
+6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.from` (`Beta.lua`).
 
-**L’addon ne peut pas le faire seul.** Après un combat, `C_DamageMeter` donne les dégâts de chaque technique, la durée et les cibles, mais ni les coups, ni les ratés, ni les critiques. `PLAYER_SWING` compte les coups des deux mains, `UNIT_SPELLCAST_SUCCEEDED` les techniques. Le journal de combat est fermé aux addons. L’addon peut donc dire si un total est juste, pas quelle règle est fausse. Rien de cela n’a été essayé en jeu.
+Le Guerrier demande la rage des coups reçus : seul, il en vit. Le Mage passe plus de temps à boire qu’à lancer. Le Chasseur a besoin de son familier à tous les niveaux.
 
-## Classe par classe
-
-| Ordre | Classe | Déjà mesuré avant le niveau 60 | Ce qui manque |
-| ---: | --- | --- | --- |
-| 1 | Voleur | les règles communes | les trois comptes du tableau précédent |
-| 2 | Guerrier | trois techniques du niveau 4 au niveau 59, la rage d’un coup, celle des coups reçus | la rage des coups reçus dans son moteur : il en vit quand il est seul |
-| 3 | Paladin | un sceau du niveau 13 au niveau 48, ses effets par minute, le mana | ses autres sceaux et jugements à leurs premiers rangs |
-| 4 | Mage | le mana. Les premiers rangs gardent leur part de la puissance des sorts, mesurée au niveau 60 | la baguette, et le temps passé à boire, qui compte plus que le DPS |
-| 5 | Chasseur | ses tirs aux niveaux 34 et 36, avant un changement du jeu | son familier à tous les niveaux |
-
-Les cinq moteurs ont des nombres écrits pour le niveau 60. Celui du Voleur en a le moins : l’armure, le personnage nu, le dernier rang de six techniques, et aucune parade.
-
-## Le plan
-
-1. **Les armes du Voleur, sans DPS** : fait. L’addon compte la vitesse de la main droite et le type d’arme que ses talents récompensent. C’est l’essentiel de ce que le joueur gagnerait à choisir ses pièces en DPS.
-2. **Un carnet de combats** : fait, depuis la 0.30 ([sa page](CARNET.md)). Si le joueur le demande, l’addon note chacun de ses combats dans ses propres fichiers, à tous les niveaux et pour toutes les classes. `tools/measures.py` les compte hors du jeu.
-3. **Le moteur du Voleur à tout niveau.** Au niveau 60, il doit rendre les mêmes nombres au dernier chiffre. En dessous, il doit retrouver `reference.json`.
-4. **La page**, en « bêta » : en mode expert, éteinte au départ, « ≈ 85 DPS, à 10 % près, contre une créature de ton niveau », en gris, à côté du DPS réel du joueur. Une pièce s’écrit en part du DPS, jamais « mieux » ni « moins bien ».
-5. **Classe par classe**, quand les combats enregistrés retrouvent le calcul à 10 % près.
-6. **Les autres classes**, dans l’ordre du tableau, chacune avec sa copie de WoWSims et ses propres mesures.
-
-### Les risques
-
-- **Un nombre se croit plus qu’une phrase.** Un total faux de 10 % ferait douter de ceux du niveau 60, qui sont à moins de 0,5 % de WoWSims en moyenne.
-- **Un joueur qui monte de niveau ne joue pas comme le calcul** : il ouvre camouflé, étourdit, change de cible, s’enfuit. Le petit combat ne fait rien de tout cela. Le compteur du joueur dirait moins.
-- **WoWSims ne prend pas ces niveaux en charge.** La copie est à refaire à chaque révision, et une erreur commune aux deux programmes ne se verrait pas.
-- **Le jeu change encore.** Une mesure faite aujourd’hui peut être à refaire.
-- **Aucun vrai combat n’a encore été comparé**, même au niveau 60 ([ce qui reste à essayer](../ETAT.md#à-essayer-en-jeu)).
-
-## Refaire l’étude
+## Refaire les mesures
 
 ~~~sh
-python tools/below60/study.py evidence                                # les 126 nombres
-python tools/below60/study.py engine                                  # le moteur de DeltaSim
-python tools/below60/reference.py                                     # WoWSims, aux mêmes niveaux
-python tools/below60/study.py order 40 --outfits 12 --fights 500      # l’ordre de l’addon et celui des combats
-python tools/below60/study.py unknown 40 --outfits 3 --fights 250     # ce que pèse chaque inconnue
+python tests/beta.py                                                  # la bêta contre ses propres combats
+python tests/low_paladin.py                                           # les moteurs contre WoWSims, avant le niveau 60
+python tests/low_rogue.py
+python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
+python tools/below60/logs.py read ROGUE
+python tools/below60/logs.py rules ROGUE
+python tools/below60/logs.py dps ROGUE
 ~~~
 
-`evidence.json` garde chaque nombre avec sa fiche de WoWSims, et dit lesquelles sont laissées de côté. `fight.lua` est le petit combat, chaque règle avec sa source. `reference.py --make` refait la copie de WoWSims avec trois changements : le niveau, le dernier rang connu, le personnage nu. Il demande Go et la [référence installée](../tests/README.md#la-référence).
+La clé de Warcraft Logs se crée sur [leur site](https://www.warcraftlogs.com/api/clients/) et se donne par `WCL_ID` et `WCL_SECRET`. Elle n’est écrite nulle part, et ce qui est lu reste dans `.ref/logs`, hors du dépôt. Un joueur se dit par un numéro, jamais par son nom.
+
+L’étude du début se refait toujours : `evidence.json` garde les 126 nombres que WoWSims a relevés en jeu avant le niveau 60, `fight.lua` un petit combat de Voleur, `study.py` les compare, et `reference.py --make` refait la copie de WoWSims. Il demande Go et la [référence installée](../tests/README.md#la-référence).

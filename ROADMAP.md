@@ -4,10 +4,10 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.31 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.32 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Un DPS « bêta » avant le niveau 60**, classe par classe, quand les combats que gardent les joueurs le confirment ([ce qui est décidé](ETAT.md#un-dps-avant-le-niveau-60--décidé-le-23-décembre-2026)). [Le carnet](docs/CARNET.md) les recueille depuis la 0.30.
-4. **Comparer nos combats du niveau 60 à de vrais combats de raid**, lus dans des journaux publics comme ceux de Warcraft Logs : même tenue, mêmes talents, même boss. Il faut d’abord lire leurs conditions d’utilisation, et obtenir une clé d’accès.
+3. **Le DPS « bêta » avant le niveau 60 pour les autres classes**, après le Paladin et le Voleur : le Guerrier, le Mage et le Chasseur d’abord ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
+4. **Allumer la bêta d’office**, quand elle aura servi en jeu sans surprise.
 5. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
@@ -16,6 +16,18 @@ Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.32.0 · 24 décembre 2026 · Ton DPS dès le niveau 10, en bêta
+
+- **Un DPS à ton niveau** pour le Paladin Vindicte et le Voleur, du niveau 10 au niveau 59. Un clic sur **Mon DPS (bêta)**, en bas de la page Équipement : chaque pièce dit combien de DPS elle ajoute ou retire, dans l’infobulle, les quêtes, le butin, les objectifs et l’Atelier. Éteint au départ, et les statistiques restent ([comment il est calculé](docs/AVANT-60.md)).
+- **Vérifié sur de vrais combats** : 108 personnages en montée de niveau, 346 000 coups lus dans des rapports publics. L’armure et les dégâts de chaque technique tombent à 2 % près ([les mesures](docs/AVANT-60.md#ce-qui-le-prouve)).
+- **La même réponse, plus nette** : le DPS remplace le poids de tout ce qui sert à tuer, l’Endurance et l’armure gardent le leur. Une pièce qui gagne deux points de DPS et perd beaucoup de vie reste « incertaine ».
+- **Mes vrais combats** place l’estimation du même combat à côté de ton DPS : même créature, même durée, mêmes pièces, les techniques que tu y as lancées.
+- **Les rangs que ton maître de classe garde encore** ne sont pas comptés, ni les points de compétence qui manquent à ton arme.
+- **Devant une récompense de quête**, un clic sur une carte la choisit dans la fenêtre du jeu, et un petit bouton ouvre le détail. Tu termines toujours la quête toi-même.
+- **Deux fenêtres de DeltaSim ne se mélangent plus** : la dernière ouverte passe entière devant l’autre.
+- **Paladin de niveau 60** : sans les cinq points de Champion de la Lumière, son Marteau de courroux était compté trop fort, jusqu’à 14 % de DPS. La recherche des meilleurs talents pouvait conseiller un mauvais arbre pour cela, elle ne le fait plus.
+- **Voleur de niveau 60, en Solo et en Donjon** : la 0.31 lui faisait manquer la dernière technique du combat. Son total remonte de 0,3 à 4 %, et retrouve WoWSims à 0,4 % près en moyenne dans ces combats courts.
 
 ### 0.31.0 · 23 décembre 2026 · Une réponse claire à tous les niveaux
 

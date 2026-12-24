@@ -90,7 +90,9 @@ for _,key in ipairs({"role.noFight","plain.fact.limit","plain.essential.levelTip
 -- A class whose engine waits for level 60, or leaves a role out, says so.
 if DeltaSim.class.engine then
  for key,text in pairs(DeltaSim.texts) do if key:find("^later%.") then allowed[#allowed+1]=text end end
- for _,key in ipairs({"role.fightsLater","fact.limit","essential.levelTip","reason.level","reason.levelNext","context.score","context.blockedTip","origin.facts","history.howLevel","road.how","road.later","help.1Low"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
+ for _,key in ipairs({"role.fightsLater","fact.limit","essential.levelTip","reason.level","reason.levelNext","context.score","context.blockedTip","origin.facts","history.howLevel","road.how","road.later","help.1Low",
+  -- The beta that a class offers at the level of the character (tests/beta.py).
+  "beta.try","beta.tryTip","beta.offer","set.beta","set.betaText"}) do allowed[#allowed+1]=DeltaSim.texts[key] end
  for _,key in ipairs({"role.noFight","plain.fact.limit","plain.essential.levelTip","plain.reason.level","plain.origin.facts","plain.context.score","plain.fight.scoreNote"}) do
   allowed[#allowed+1]=(DeltaSim.texts[key]:gsub(DeltaSim.texts["role.ofClass"],DeltaSim.texts["role.ofRole"]))
  end
@@ -282,7 +284,8 @@ end
 -- The page of the role says what counts, and that nothing is simulated.
 E.navigate(3);screen("role")
 local all={};for _,c in ipairs(S.layout()) do if c.k=="label" then all[#all+1]=c.text end end;all=table.concat(all," ")
-assert(all:find("simule pas de combat",1,true) and all:find(role.name,1,true),all)
+-- Or the beta that this role offers (tests/beta.py).
+assert(all:find(S.beta.possible() and "une bêta estime aussi ton DPS" or "simule pas de combat",1,true) and all:find(role.name,1,true),all)
 -- The way of the character: the level of its pieces while it grows, and nothing at level 60, where the way is a DPS.
 local way=S.history.kind()
 assert(way==(level>=10 and level<60 and "level" or nil) and (S.essentialModel().more~=nil)==(way~=nil))
@@ -1002,8 +1005,8 @@ assert(v.cause=="hands" and v.status=="unusable" and S.verdict.label(v)=="Mains 
 start();R=S.roles;gear(50);S.state.talentString=S.class.builds[1].code;reread()
 assert(R.now.key=="retribution" and R.why=="talents" and R.fights() and not S.engine and not S.mana and S.facts.available() and S.unit=="",R.why)
 E.navigate(3);local text=all()
-assert(text:find("Avant le niveau 60, je ne simule pas de combat",1,true) and text:find("Au niveau 60, je simule tes combats",1,true) and not text:find("pour ta classe",1,true),text)
-assert(#S.essentialModel().contexts==3)
+assert(text:find("Pour ta classe, une bêta estime aussi ton DPS à ton niveau.",1,true) and text:find("Au niveau 60, je simule tes combats",1,true) and text:find("Ton vrai DPS se lit dans « Mes vrais combats ».",1,true),text)
+assert(#S.essentialModel().contexts==3 and S.essentialModel().offer)
 -- The answer for later: only for the role that will have its fights.
 DeltaSimDB.duration,DeltaSimDB.durationVariation=15,0
 H.choose(H.builds()[1]);settle();assert(R.why=="road" and H.applies() and H.now and H.now.ref and not H.now.ref.error,tostring(H.lastError))
@@ -1097,7 +1100,7 @@ local s=Q.state();assert(s.status=="none" and not s.sell and Q.entries[1].direct
 turnIn({{id=1935},{id=118}});s=Q.state();assert(s.sell and has("À vendre"),texts());leave()
 -- What is better for him needs no second word.
 worn[16],worn[17]=5201,nil;reread();S.frame:Hide()
-turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.entries[1].also and has("Le choix se fait dans la fenêtre de quête."),texts());leave()
+turnIn({{id=2549},{id=118}});assert(Q.entries[1].direction=="gain" and not Q.entries[1].also and has("Clique sur une récompense pour la choisir."),texts());leave()
 -- The same on a roll, and nothing once he is a healer: that is what he plays.
 worn[16],worn[17]=6691,273027;reread();S.frame:Hide()
 local function roll(n,id) mockStart(n,mockItem(id),40);for i=1,400 do advance() end;local t=read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2]);mockEnd(n);S.loot.active=nil;return t end
@@ -1138,7 +1141,7 @@ R.choose("tank");assert(R.other(tank)~="hold")
         vm.execute('''
 start();dress(27);reread();turnIn({{id=4768},{id=2064},{id=720}})
 local n=0;for _,e in ipairs(S.quests.entries) do if e.asked then n=n+1;assert(S.roles.other(e.item)==nil) end;assert(not e.also) end
-assert(n>0 and not S.questError and has("Le choix se fait dans la fenêtre de quête."),n.." "..tostring(S.questError)..texts());leave()
+assert(n>0 and not S.questError and has("Clique sur une récompense pour la choisir."),n.." "..tostring(S.questError)..texts());leave()
 mockStart(1,mockItem(4768),40);for i=1,400 do advance() end
 assert(S.loot.active and not S.rollError and #read(S.rollLayout(S.loot.active),S.rollSize[1],S.rollSize[2])>20)
 ''',name="other "+token)

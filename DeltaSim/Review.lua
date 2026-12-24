@@ -35,7 +35,7 @@ function R.choose(index)
  R.row=history()[index];R.error=nil;R.page=1;R.confirm=nil
 end
 -- Can this character fight in the simulation? Without it, a fight is shown for what it was.
-local function simulated() return S.engine and not S.ep and S.live and S.live.level==60 or false end
+local function simulated() return S.engine and not S.ep and S.beta.plays() or false end
 R.simulated=simulated
 local function copyBase()
  if not S.live or not S.state or not S.sheet or S.stale or not simulated() then return end
@@ -44,7 +44,7 @@ local function copyBase()
   b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options or {});b.needsTalents=nil
  end
  b.name=nil;b.warnings=nil
- return {sheet=b,target=M.copy(DeltaSimDB.target)}
+ return {sheet=b,target=S.beta.on() and S.beta.foe() or M.copy(DeltaSimDB.target)}
 end
 local pending,serial,prior,latest=nil,0,{},nil
 -- The last spells used out of combat: the one that opens a fight leaves before it.
@@ -158,6 +158,7 @@ function R.manual()
  store(makeRow(dps*seconds,seconds,T("review.manual"),true))
  R.form=nil
 end
+local level
 -- White hits have no spell of their own: 0 stands for them on both sides.
 local aliases={["Main Hand"]=0,["Off Hand"]=0,["Pet Attack"]="p0",["Demon Attack"]="p0",["Seal of Command"]=20424,["Seal of Righteousness"]=25713,["Judgement of Righteousness"]=20286,
  ["Holy Shock"]=25902,["Consecration"]=1280349,["Windfury"]=10610,["Blade Flurry"]=22482,["Volley"]=1279715,
@@ -174,15 +175,19 @@ local function advice(r,p)
 end
 function R.compare()
  if S.busy or blocked() or not simulated() then return end
- local r=current()
+ -- At his own level the sum of his fights says more than any of them: it is played like one of them.
+ local low=S.beta.on()
+ local r=low and R.whole and level() or current()
  if not r then R.error=T("review.none");return end
- if r.duration<10 or r.duration>1200 then R.error=T("review.length");return end
+ local seconds=r.fights and r.duration/r.fights or r.duration
+ if seconds<(low and 4 or 10) or seconds>1200 then R.error=T("review.length");return end
  local snap=r.snapshot or copyBase()
  if not snap then R.error=T("review.stale");return end
- local d={duration=r.duration,durationVariation=0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
- S.encounter.normalize(d)
+ local d={duration=seconds,durationVariation=r.fights and min(5,seconds/3) or 0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
+ if not snap.sheet.at then S.encounter.normalize(d) end
  local p=M.build(snap.sheet,d)
- if p.error or S.live.level~=60 or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
+ if snap.sheet.at and r.casts and not p.error then S.beta.played(p,r.casts,r.fights) end
+ if p.error or not S.beta.plays() or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
  R.error=nil
  local n=DeltaSimDB.iterations
  local icons=S.damageIcons(snap.sheet)
@@ -190,7 +195,7 @@ function R.compare()
   local z=results[1]
   r.model=z.dps;r.sd=z.stdev;r.n=n;r.predicted={}
   r.reference=T(r.snapshot and "review.then" or "review.now")
-  r.scenario=S.encounter.label(p.target)
+  r.scenario=snap.sheet.at and T("beta.foe",p.target.level) or S.encounter.label(p.target)
   r.warn=p.warnings[1] or snap.sheet.fallback and T("review.fallback") or nil
   for name,v in pairs(z.abilities) do
    local icon=icons(name)
@@ -211,6 +216,12 @@ local function carried(q)
  local seen=S.present.read()
  if seen and not seen.hidden then q.seen=seen end
 end
+-- The first creature that he looks at in this fight is the one that the simulation plays, below level 60 (Beta.lua).
+local function against(q)
+ if not q.snapshot or q.met or not q.snapshot.sheet.at then return end
+ local foe,met=S.beta.foe()
+ if met then q.met,q.snapshot.target=true,foe end
+end
 -- What the player looks at, by its name in the list: a creature, never another player.
 local function facing()
  if query(UnitExists,"target") and not query(UnitIsPlayer,"target") and query(UnitCanAttack,"player","target")~=false then
@@ -226,13 +237,13 @@ frame:SetScript("OnEvent",function(_,event,a,b,c,d,e)
   pending={started=GetTime(),casts={},petCasts={},swings={[0]=0,[1]=0,[2]=0},snapshot=copyBase(),boss=boss,name=facing()}
   for _,q in ipairs(before) do if GetTime()-q[2]<=OPENING then pending.casts[q[1]]=(pending.casts[q[1]] or 0)+1 end end
   before={}
-  carried(pending)
+  carried(pending);against(pending)
   book().open(pending)
  elseif event=="PLAYER_SWING" then
   local hand=safe(b)
   if pending and not pending.elapsed and pending.swings[hand] then pending.swings[hand]=pending.swings[hand]+1 end
  elseif event=="PLAYER_TARGET_CHANGED" then
-  if pending and not pending.elapsed then pending.name=pending.name or facing();book().target(pending) end
+  if pending and not pending.elapsed then pending.name=pending.name or facing();against(pending);book().target(pending) end
  elseif event=="ENCOUNTER_START" then
   boss=safe(b)
   if pending then pending.boss=boss end
@@ -302,6 +313,10 @@ local function techniques(r)
  end
  for id,dps in pairs(r.predicted or {}) do
   local key=id~="p0" and not by[id] and by["p"..id] and "p"..id or id
+  -- Another rank of the same technique has another number, and the same name.
+  if type(id)=="number" and id~=0 and not by[key] then
+   for other,row in pairs(by) do if not row.pet and row.id~=0 and not row.model and spellName(row.id)==spellName(id) then key=other end end
+  end
   by[key]=by[key] or {id=id=="p0" and 0 or id,pet=id=="p0" or nil}
   by[key].model=dps
  end
@@ -311,7 +326,7 @@ local function techniques(r)
 end
 R.techniques=techniques
 -- The fights kept at this level, as one row: the logbook adds them up.
-local function level()
+level=function()
  local at=S.live and S.live.level
  local sum=at and S.logbook.level(at)
  if sum then sum.label=T("log.level",at) end
@@ -378,13 +393,14 @@ local function report(ui,F,T,r,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  local ratio=r.model and r.model>0 and r.dps/r.model
  -- The sentence first, then the two numbers behind it.
- local text=ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ -- Before level 60 the estimate is on trial as much as the player.
+ local text=ratio and S.beta.on() and T("beta.ratio",math.floor(ratio*100+.5)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
  F.text(ui,X+20,Y+10,w-40,28,text,ratio and F.gold or F.ink,16)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(r.dps,r.model or 0,1)
  local wide=w-250
- for j,v in ipairs({{T("real.you"),r.dps,"FFD94F"},{T("real.model"),r.model,"8FC7FF"}}) do
+ for j,v in ipairs({{T("real.you"),r.dps,"FFD94F"},{T(S.beta.on() and "beta.model" or "real.model"),r.model,"8FC7FF"}}) do
   local y=Y+66+(j-1)*26
   F.text(ui,X+20,y,120,22,v[1],F.ink,13)
   F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
@@ -395,7 +411,7 @@ local function report(ui,F,T,r,X,Y,w,h)
  local rows=techniques(r)
  local y=Y+130
  F.text(ui,X+20,y,w-220,20,T("real.by"),F.gold,14)
- F.text(ui,X+w-190,y,80,20,T("real.you"),F.dim,12,"RIGHT");F.text(ui,X+w-100,y,80,20,T("real.model"),F.dim,12,"RIGHT")
+ F.text(ui,X+w-190,y,80,20,T("real.you"),F.dim,12,"RIGHT");F.text(ui,X+w-100,y,80,20,T(S.beta.on() and "beta.model" or "real.model"),F.dim,12,"RIGHT")
  y=y+24
  local shown=math.floor((h-240)/30)
  R.page=max(1,min(R.page or 1,max(1,#rows-shown+1)))
@@ -497,7 +513,7 @@ function R.draw(ui,X,Y,w,h)
  local x,wide=X+LEFT+8,w-LEFT-8
  if R.copy then copying(ui,F,T,x,Y,wide,h)
  elseif R.form or not r then form(ui,F,T,x,Y,wide,h)
- elseif simulated() and not r.fights then report(ui,F,T,r,x,Y,wide,h)
+ elseif simulated() and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
  else counted(ui,F,T,r,x,Y,wide,h) end
  if R.error then F.text(ui,x+20,Y+h-34,wide-240,24,F.fit(R.error,12,wide-244),F.tone.down,12);ui.hit(x+20,Y+h-34,wide-240,24,nil,R.error) end
 end

@@ -378,9 +378,13 @@ function M.brews(b)
  end
  return best
 end
+-- b.at: the level where the fights are played, 60 when it says nothing. Below it the bare character is the one of Growth.lua.
+-- b.lack: the points of weapon skill that each hand lacks. b.unlearned: the ranks that he has not learned, by spell.
 function M.build(b,settings)
  settings=settings or {}
- local p={level=60,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
+ local level=b.at or 60
+ local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
+ local p={level=level,unlearned=b.unlearned,race=b.race,target=M.copy(settings.target or M.target),duration=settings.duration or 180,durationVariation=settings.durationVariation or 5,
   talents=M.copy(b.talents),equipment=M.copy(b.gear),enchants={},poisons=M.copy(b.poisons),options=M.copy(b.options),warnings=M.copy(b.warnings or {}),
   buffs=M.copy(b.buffs),consumes=M.copy(b.consumes),sets=M.setCounts(b.gear),stats={},stones={}}
  local function warn(s) p.warnings[#p.warnings+1]=s end
@@ -404,6 +408,7 @@ function M.build(b,settings)
  local offset=offsets[b.race]
  if not offset then warn(T("warn.race"));offset={0,0} end
  s.str,s.agi,s.ap=80+offset[1],130+offset[2],100
+ if bare then s.str,s.agi,s.ap=bare.str,bare.agi,bare.ap end
  local function add(st,scale)
   for k,v in pairs(st or {}) do s[k]=(s[k] or 0)+(scale and math.floor(v*scale/10000+0.5) or v) end
  end
@@ -449,15 +454,18 @@ function M.build(b,settings)
   local mn,mx=i.low,i.high
   local suf=i.suffix and db.suffixes[b.suffix[slot]]
   if i.reduced and suf and suf.caster then mn=i.reduced.weaponDamageMin or mn;mx=i.reduced.weaponDamageMax or mx end
-  return {type=i.wt,speed=i.speed,min=mn+(flat[slot] or 0),max=mx+(flat[slot] or 0),skill=skill[skills[i.wt]] or 0}
+  return {type=i.wt,speed=i.speed,min=mn+(flat[slot] or 0),max=mx+(flat[slot] or 0),skill=(skill[skills[i.wt]] or 0)-(b.lack and b.lack[slot] or 0)}
  end
  p.mh,p.oh=weapon(16),weapon(17)
  if not p.oh then p.poisons.oh=nil end
  
  if not b.loose and not M.validTalents(t) then p.error=T("error.tree") end
  if not p.mh then p.error=T("error.mainHand") end
- if t.Mutilate and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error=T("error.daggers") end
- if p.options.backstab==nil then p.options.backstab=not t.Mutilate and not t.Hemorrhage and t.PuncturingWounds and p.mh and p.mh.type=="Dagger" or false end
+ -- Below level 60 a Rogue fights with what he has found: without two daggers, he does without Mutilate (Abilities.lua).
+ if t.Mutilate and not bare and (not p.mh or p.mh.type~="Dagger" or not p.oh or p.oh.type~="Dagger") then p.error=T("error.daggers") end
+ -- Backstab takes the back of the target. There, below level 60, a dagger serves it better than Sinister Strike until he has
+ -- Aggression or a better technique: 2 to 12 % more damage on average in this engine, from level 5 to level 50.
+ if p.options.backstab==nil then p.options.backstab=not p.target.front and not t.Mutilate and not t.Hemorrhage and (t.PuncturingWounds or bare and not t.Aggression) and p.mh and p.mh.type=="Dagger" or false end
  if (p.options.backstab or p.options.ambush or p.options.ambushVanish or p.options.ambushGhost) and (not p.mh or p.mh.type~="Dagger") then p.error=T("error.dagger") end
  for k,on in pairs(b.buffs) do if on then add(db.buffs[k]) end end
  add(M.brews(b))
@@ -481,11 +489,11 @@ function M.build(b,settings)
  p.strength=math.floor(s.str*p.primaryMult+1e-8);p.agility=math.floor(s.agi*p.primaryMult+1e-8)
  p.ap=s.ap+p.strength+p.agility
  if b.race=="Undead" then
-  p.maxHealth=1523+20+(math.floor((76+(s.sta or 0))*p.primaryMult+1e-8)-20)*15+(s.hp or 0)
+  p.maxHealth=(bare and bare.hp or 1523)+20+(math.floor(((bare and bare.sta or 76)+(s.sta or 0))*p.primaryMult+1e-8)-20)*15+(s.hp or 0)
  end
  local racial=b.race=="Human" and 1 or 0
  local crit=(s.cr or 0)/14+(t.Malice or 0)+racial
- p.agiCrit=p.agility*DeltaSimData.critPerAgi
+ p.agiCrit=p.agility*(bare and DeltaSimGrowth.agility(level) or DeltaSimData.critPerAgi)
  p.crit=crit+p.agiCrit+(s.crit or 0);p.spellCrit=crit+(s.sc or 0)
  local hit=(s.hr or 0)/10+(t.Precision or 0)+(b.race=="Dwarf" and 1 or 0)
  p.hit=hit+(s.hit or 0);p.spellHit=hit+(s.sh or 0)

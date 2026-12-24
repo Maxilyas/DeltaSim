@@ -166,15 +166,18 @@ F.number=number
 -- What the effect of a weapon adds, in damage a second, when the reference gives both its damage and its rate: told beside
 -- the numbers, never added to them. Neither the talents nor the Strength of the player are in it.
 function F.effect(id) local i=id and db.items[id];return i and i.proc and not i.unrated and i.proc or nil end
-local function effects(old,new)
+-- fights: the fights of his level played the effects of both already (Beta.lua).
+local function effects(old,new,fights)
  local a,b=F.effect(new),F.effect(old)
  if not a and not b then return end
+ if fights then return a and T("effect.played",number(a)) or nil end
  local x,y=db.items[new],db.items[old]
  if a and b then return T("effect.both",number(a),number(b)) end
  if a then return T(y and y.effects and not y.stated and "effect.new" or "effect.only",number(a)) end
  return T(x.effects and not x.stated and "effect.old" or "effect.mine",number(b))
 end
 function F.text(fact)
+ if fact.key=="fights" then return T("fact.fights",S.comma(string.format(math.abs(fact.delta)<9.95 and "%+.1f" or "%+.0f",fact.delta)),S.comma(string.format("%.1f",math.max(.1,fact.margin)))) end
  if fact.key=="weaponSpeed" then return T("fact.weaponSpeed",number(fact.to),number(fact.from)) end
  if fact.key=="offHand" or fact.key=="freeHand" or fact.key=="oneHand" or fact.key=="spareHand" or fact.key=="bothHands" then return T("fact."..fact.key) end
  if fact.key=="mate" then return T("fact.mate",S.names.item(fact.id) or db.items[fact.id].name) end
@@ -191,6 +194,11 @@ function F.text(fact)
 end
 -- Short text and tone for a cell of the window. The tooltip keeps the full words.
 function F.cell(fact)
+ -- What the fights of this level say (Beta.lua): never a colour of its own, the answer has one.
+ if fact.key=="fights" then
+  local text=T("cell.fights",S.comma(string.format(math.abs(fact.delta)<9.95 and "%+.1f" or "%+.0f",fact.delta)))
+  return {text=text,brief=text,tip=F.text(fact),side="kill",tone=math.abs(fact.delta)<=fact.margin and "close" or fact.delta>0 and "gain" or "loss"}
+ end
  local hand=fact.hand or ""
  local key="cell."..fact.key..hand
  local text
@@ -390,7 +398,7 @@ function F.row(base,before,item,slot,mate)
   local heavy=DeltaSimHeavyArmor[item.id]
   if heavy and not item.proven and not proven(base,heavy) and F.wearable(item)~=true then row.armor,row.direction,row.open=heavy,nil,"armor" end
   if weapons[slot] then
-   row.told=effects(row.old,item.id)
+   row.told=effects(row.old,item.id,S.beta.plain(row.old,item.id))
    local kind,talent,share=S.path.craft(item.id,row.old,slot)
    if kind then row.craft=T("craft."..kind,S.names.spell(talent) or "Hack and Slash",share) end
    -- Told beside the numbers, and weighed with them (Path.lua): two weapons of the same damage are not worth the same when
@@ -400,6 +408,7 @@ function F.row(base,before,item,slot,mate)
   end
   -- What rises weighed against what falls (Path.lua): a trade-off whose balance holds whatever the weights is no trade-off any
   -- more, and a gain that the speed of the weapon or an hour of practice can turn is one.
+  row.list.fights=S.beta.tell(base,trial,slot,F.near)
   row.tilt=S.path.tilt(row,item.id,base)
   if not row.swap and not row.hands then
    if row.open=="mixed" and row.tilt.sure then row.direction,row.open,row.weighed=row.tilt.sure,nil,true
@@ -452,6 +461,7 @@ end
 function F.plan(base,item)
  local plan={level=S.live.level,rows={}}
  local before=F.total(base)
+ F.near=item.key
  for _,slot in ipairs(item.slots) do
   local row=F.row(base,before,item,slot)
   -- Read together when that says more than the weapon alone, unless it is better on its own already.
@@ -463,6 +473,7 @@ function F.plan(base,item)
   end
   plan.rows[#plan.rows+1]=row
  end
+ F.near=nil
  return plan
 end
 -- Ready before the first bag scan, which runs ahead of the first reading of the character.

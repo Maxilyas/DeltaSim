@@ -353,6 +353,7 @@ local function draft()
   if b.gear[slot] and (not i or i.leveling) then b.gear[slot],b.ench[slot],b.suffix[slot]=nil,nil,nil;out=out+1 end
  end
  b.name,b.warnings,b.level,b.needsTalents,b.fallback=nil,nil,nil,nil,nil
+ b.at,b.lack,b.unlearned=nil,nil,nil
  M.prepareRaid(b,false)
  local function with(build)
   local z=M.copy(b)
