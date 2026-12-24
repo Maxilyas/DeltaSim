@@ -62,6 +62,13 @@ local blows={.92,1.39,1.95,2.7,3.61,4.8,6.22,7.23,8.29,9.14,10.32,11.8,12.86,14.
  24.99,25.78,26.82,27.6,28.59,29.63,30.38,31.3,32.09,33.01,33.91,34.73,35.82,36.75,37.91,39.1,40.97,43.54,46.45,50.3,52.79,
  53.87,55.23,56.32,57.64,59.04,60.19,61.66,62.84,64.28,65.62,66.92,68.33,69.64,71.06,72.54,73.84,75.3,76.63}
 function G.blows(level) return blows[max(1,math.min(#blows,floor(level)))] end
+-- A creature that strikes a player who faces it (p.target.strikes): the chance that he parries, and what is left of his own swing after
+-- that, four tenths of a whole one less, never under two tenths (attack.go, applyParryHaste). Real fights show it.
+function G.parry(p,gap)
+ local s,T=p.stats or {},p.talents or {}
+ return math.max(0,5-.2*gap+(T.deflection or T.Deflection or 0)+(s.parry or 0)/15+(s.parryp or 0)+.04*(s.def or 0))/100
+end
+function G.sooner(left,whole) return left>.2*whole and math.max(.2*whole,left-.4*whole) or left end
 -- The last rank that this level can learn, in a ladder that gives the level of each one. Nothing yet: 0. book: the ranks from
 -- there on come from a book of a raid.
 function G.known(levels,level,book)

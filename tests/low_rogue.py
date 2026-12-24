@@ -163,6 +163,17 @@ assert(back.abilities.Backstab and not face.abilities.Backstab and face.abilitie
 local function avoided(r) local h=r.abilities["Main Hand"];return h.dodge/h.casts end
 -- Five points in a hundred of parries more, and as many dodges as from behind.
 assert(math.abs(avoided(face)-avoided(back)-.05)<.012,avoided(face).." "..avoided(back))
+-- A creature that strikes back: he parries five blows in a hundred, one more for each point of Deflection. His next swing comes sooner,
+-- the off hand does not wait for it.
+local function struck(points,strikes)
+ local s=set(45,true);s.target.strikes=strikes;s.duration,s.durationVariation=60,5
+ local r,p=fight(sheet(45,{talents={Deflection=points}}),s,300,3)
+ return r.abilities["Main Hand"].casts,r.abilities["Off Hand"].casts,E.Prepare(p).parries
+end
+local calm,left=struck(3)
+local quick,same,chance=struck(3,true)
+near(chance,.08,"what he parries")
+assert(math.abs(quick/calm-1-.5*.08*.24*2.5)<.006 and math.abs(same/left-1)<.002,quick/calm.." "..same/left)
 -- What a few weapons do depends on the side (items_weapons.go), four pieces of the Defias Leather do nothing in front (items_sets.go).
 for id,x in pairs({[12791]={28,14},[286430]={42,84},[280207]={14,42}}) do
  for k=1,2 do local def=prepared(55,{mh=id,oh=false},k==2).procs[1].def;near(def.dot and def.dot.tick or def.max,x[k],"weapon "..id) end

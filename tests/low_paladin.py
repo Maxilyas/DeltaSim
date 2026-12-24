@@ -288,6 +288,25 @@ def measured(vm):
         assert judged>1 and abs(back/judged/seal-.2*points)<.01,(points,benediction,back,judged,seal)
     print('Spirit, Consecrated Ground, the Crusader under Vengeance, Seal of Command and Sanctified Judgement: as in the game')
 
+def faced(vm):
+    """What real fights say of a creature in front of him. It blocks for one point: 456 blocks of 456, from level 13 to level 57. It
+    strikes back every two seconds: what he parries brings his next swing sooner, by .24 of a swing on average."""
+    g=vm.globals();low=g.low
+    def fight(speed,points=0,**target):
+        b=low.sheet(40,'Human','',40);b.gear[16]=6214;b.options.noCrusader=b.options.noConsecration=True
+        q=g.DeltaSimProfiles.build(b,low.settings(60,5,40,g.DeltaSimGrowth.creature(40)));assert not q.error,q.error
+        q.mh.speed=speed;q.talents.deflection=points;q.target.front=True
+        for k,v in target.items():q.target[k]=v
+        return q
+    def swings(q,n=40):return [float(d) for t,name,d,c,m in (x.split('|') for x in low.watch(q,n,5).split('\n')) if name=='Main Hand']
+    a,b=swings(fight(3.5)),swings(fight(3.5,block=1));assert len(a)==len(b)>500
+    taken=[round(y-x,6) for x,y in zip(a,b) if y!=x];assert set(taken)=={34-1.},set(taken) # the shield of a raid boss: 54 at level 63
+    assert .03<len(taken)/len(a)<.075,len(taken)/len(a)
+    # Not a swing of two seconds: it would always meet the blows of the creature at the same point.
+    for speed,points in ((3.5,0),(3.5,5),(2.7,5)):
+        a,b=(len(swings(fight(speed,points,**more),240)) for more in ({},{'strikes':True}))
+        more=.5*(.05+.01*points)*.24*speed;assert abs(b/a-1-more)<.008,(speed,points,b/a-1,more)
+    print('A creature that blocks for one point, and whose blows he parries: his swings come sooner')
 def hunter():
     vm=modules.load('HUNTER');g=vm.globals()
     vm.execute('b=DeltaSimProfiles.preset(1,true,"Human");b.at=40;b.level=40;why=DeltaSimProfiles.build(b,{duration=20,durationVariation=0,rates={},target={level=40,armor=2262}}).error')
@@ -300,5 +319,5 @@ if __name__=='__main__':
     a=ap.parse_args()
     if a.jit:gaps(load(True),a.jit,True);sys.exit()
     vm=load()
-    ranks(vm);measured(vm);untouched(vm);storm(vm);hunter();gaps(vm,1200,a.detail)
+    ranks(vm);measured(vm);faced(vm);untouched(vm);storm(vm);hunter();gaps(vm,1200,a.detail)
     print('low_paladin OK')

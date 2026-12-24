@@ -84,10 +84,13 @@ local function lacking(b)
 end
 -- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
 function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned=nil,nil end end
+-- The creature in front of him. It strikes back, and the logs of real fights say that a blow it blocks loses one point: the reference
+-- gives its raid bosses a shield (docs/AVANT-60.md).
+local function creature(level) return {level=level,armor=G.creature(level),front=true,strikes=true,block=1} end
 local fight={}
 function B.settings()
  local level=S.live.level
- if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target={level=level,armor=G.creature(level),front=true}} end
+ if fight.level~=level then fight={level=level,duration=LONG,durationVariation=AROUND,target=creature(level)} end
  fight.rates=DeltaSimDB.rates
  return fight
 end
@@ -128,7 +131,7 @@ function B.foe()
  local level=ask(UnitExists,"target") and not ask(UnitIsPlayer,"target") and ask(UnitCanAttack,"player","target")~=false and ask(UnitLevel,"target") or nil
  local met=type(level)=="number" and level>0
  level=met and math.min(63,level) or own
- return {level=level,armor=G.creature(level),front=true},met
+ return creature(level),met
 end
 -- The same words as for a fight of level 60 (Modes.lua).
 function B.context()

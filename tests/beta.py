@@ -65,7 +65,7 @@ def honest(token,level):
     vm=session(token,level)
     print(vm.execute('''
 local base=L.baseline()
-local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front,tostring(ref.error))
+local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front and ref.target.strikes and ref.target.block==1,tostring(ref.error))
 local list=pieces(26,11)
 -- Asked once from far, then as the piece that the player looks at.
 for near=1,2 do
@@ -197,7 +197,7 @@ def real():
     print(vm.execute('''
 UnitExists=function() return true end;UnitIsPlayer=function() return false end;UnitCanAttack=function() return true end
 UnitLevel=function(who) return who=="target" and 40 or 38 end
-local foe,met=B.foe();assert(met and foe.level==40 and foe.armor==DeltaSimGrowth.creature(40) and foe.front)
+local foe,met=B.foe();assert(met and foe.level==40 and foe.armor==DeltaSimGrowth.creature(40) and foe.front and foe.strikes and foe.block==1)
 local b=L.baseline();b.name,b.warnings=nil,nil
 S.state.reviews={{at=1,dps=100,total=1800,duration=18,label="Ogre",casts={},swings={},spells={[0]=1800},source="1/18/1800",snapshot={sheet=b,target=foe}}}
 S.review.choose(1);S.review.compare();settle();pcall(mockDrain,60000)
