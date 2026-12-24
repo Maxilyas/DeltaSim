@@ -172,6 +172,7 @@ def gaps(vm,n,detail=False):
     for j,r in enumerate(rows):
         b,d=sheet(vm,r);few=max(100,round(n*20/r['seconds']));got=low.play(b,d,few,(j+1)*max(n,1000))
         assert not isinstance(got,str),(r['kind'],r['level'],got)
+        if n>2000:vm.execute('collectgarbage()') # LuaJIT falls behind in a long comparison
         dps,sd,names=got;mine={}
         for name,v,_ in (x.split('|') for x in names.split(';')):name=name.split(' (R')[0];mine[name]=mine.get(name,0)+float(v) # a low rank, at level 60
         gap=100*(dps/r['dps']-1);chance=100*math.hypot(sd/few**.5,r['sd']/data['fights']**.5)/r['dps']
@@ -249,7 +250,7 @@ def ranks(vm):
 
 # Real pets whose skills say their family: the level, the ranged attack power of the master when he summoned it, Unleashed Fury and Focused
 # Fire, the bonus of the family, the attack speed that it was tamed with, and its mean blow before the armor, from two hundred to a
-# thousand blows each. Sixty-nine pets, from level 17 to level 53, are 0.5 % under the formula, each one 2.4 % away.
+# thousand blows each. Sixty-seven pets, from level 17 to level 53, are 0.5 % under the formula in 28,000 blows, each one 2.4 % away.
 PETS=((19,340,0,0,-10,1,40.7),(20,289,0,0,7,1,52.3),(25,295,4,2,7,1,68.2),(30,268,3,2,7,1.54,49.9),(30,529,4,2,10,1.67,52.7),(31,484,0,0,-10,1,63.3),(32,526,5,2,-5,1,82.1),(33,383,5,2,10,1.54,61.8),(36,472,4,2,7,2,48.4),
  (39,380,5,2,7,1,105.0),(40,568,5,2,10,1.67,69.0),(42,684,0,0,2,1.54,66.9),(44,724,0,0,10,1.54,81.6),(45,881,4,2,-6,1.25,105.6),(47,713,3,2,10,1.33,114.1),(49,1092,5,2,10,1.33,130.2),(50,837,5,2,10,1.43,122.8))
 # What an Arcane Shot takes from the mana of real Hunters without Efficiency.
