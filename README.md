@@ -1,7 +1,7 @@
 [![DeltaSim, l’addon qui dit si une pièce améliore ton personnage](docs/media/deltasim.gif)](docs/GUIDE.md)
 
 <p align="center">
-  <strong>0.32.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
+  <strong>0.33.0</strong>　·　<a href="docs/GUIDE.md">Guide de jeu</a>　·　<a href="docs/GUIDE.en.md">English guide</a>　·　<a href="VALIDATION.md">Précision</a>　·　<a href="CONTRIBUTING.md">Contribuer</a>　·　<a href="LICENSE">MIT</a>
 </p>
 
 **DeltaSim** te dit dans WoW Forever si une pièce améliore ton personnage, où trouver mieux, et ce que donnerait n’importe quelle tenue. Les neuf classes, du niveau 1 au niveau 60.
@@ -31,7 +31,7 @@ DeltaSim n’équipe rien, n’achète rien et ne lance aucun jet de dés à ta 
 ### Premier essai
 
 1. Le plus simple : installe **DeltaSim** avec l’application CurseForge, depuis [sa fiche](https://www.curseforge.com/wow/addons/deltasim). Les versions suivantes arrivent toutes seules.
-2. À la main : ferme WoW, prends **DeltaSim-0.32.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
+2. À la main : ferme WoW, prends **DeltaSim-0.33.0.zip** dans les [versions publiées](https://github.com/Maxilyas/DeltaSim/releases) et décompresse-le dans `Interface/AddOns`, ou copie le [dossier DeltaSim](DeltaSim) depuis les sources. Vérifie le chemin `Interface/AddOns/DeltaSim/DeltaSim.toc`.
 3. Connecte ton personnage et tape **`/dsim`** hors combat. Cinq étapes te font visiter.
 
 | Tu veux… | Commande |
