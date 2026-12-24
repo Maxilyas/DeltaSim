@@ -167,7 +167,7 @@ function Q.read(m,p)
   if d~=0 then add(terms,step(m,"stats."..k,function(q) q.stats[k]=(q.stats[k] or 0)+by end),d/by) end
  end
  -- A weapon: the one in hand stretched to the new speed, its damage per second unchanged, then the damage that is
- -- missing. Half of a blow counts by swing and half by second.
+ -- missing. Half of a blow counts by swing and half by second. A wand only shoots: all of it counts by shot.
  for _,h in ipairs(hands) do
   local a,b=ref[h],p[h]
   if a and b then
@@ -179,7 +179,7 @@ function Q.read(m,p)
    end
    local missing=(b.min+b.max-(a.min+a.max)*ratio)/2
    if abs(missing)>1e-6 then
-    add(terms,step(m,h.." damage",function(q) local w=q[h];w.min,w.max=w.min+15,w.max+15 end),missing/15*(.5+.5/ratio))
+    add(terms,step(m,h.." damage",function(q) local w=q[h];w.min,w.max=w.min+15,w.max+15 end),missing/15*(a.type=="Wand" and 1/ratio or .5+.5/ratio))
    end
    local skill=(b.skill or 0)-(a.skill or 0)
    if skill~=0 then add(terms,step(m,h.." skill",function(q) q[h].skill=(q[h].skill or 0)+3 end),skill/3) end
