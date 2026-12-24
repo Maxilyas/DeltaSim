@@ -142,11 +142,12 @@ function D.fight(c,f,own,k)
   onCast=function() crusader(w.speed,"crusader swing") end
   own.onCast=function() crusader(1.5,"crusader spell") end
  end
- -- A Holy attack: Judgement of the Crusader adds its spell power after the attacker's multipliers.
+ -- A Holy attack: Judgement of the Crusader adds its spell power after the multipliers of the Paladin. Consecrated Ground is a mark on
+ -- the enemy (consecration.go): it raises that share too.
  local function holy(name,coef,mode)
   local hit=attack(name,mode or "spell","Holy")
   return function(t,base,extra,u)
-   return hit(base+coef*(debuffUntil>t and crusaderTaken or 0)/holyMult(t),extra,u)
+   return hit(base+coef*(debuffUntil>t and crusaderTaken or 0)/physicalMult(t),extra,u)
   end
  end
 
