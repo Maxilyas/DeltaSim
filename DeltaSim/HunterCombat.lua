@@ -143,6 +143,7 @@ function D.fight(c,f,own,k)
  end
  local edge,savage=.06*(T.predatorsEdge or 0),2*(T.savageStrikes or 0)
  local critShot=2+.06*(T.mortalShots or 0)
+ -- Barrage: Aimed Shot, Multi-Shot and Volley (spell 19461, class mask 143360). Real shots of nine Hunters who have it say so too.
  local broad=1+.05*(T.barrage or 0)
  local setCD=(p.sets[2101] or 0)>=5 and 1 or 0
  local ammo=low and D.supplies(p) or O.ammo or 17.5
@@ -254,7 +255,7 @@ function D.fight(c,f,own,k)
   local r,hit=record(name),attack(name,"shot",nil,critShot)
   local flight=name=="Multi-Shot" and 30 or name=="Sniper Shot" and 60 or 40
   local spread=name=="Multi-Shot"
-  local mult=spread and broad*(gloves=="multi" and 1.04 or 1) or low and (name=="Aimed Shot" or name=="Aimed Shot (R1)") and broad or 1
+  local mult=spread and broad*(gloves=="multi" and 1.04 or 1) or (name=="Aimed Shot" or name=="Aimed Shot (R1)") and broad or 1
   local damageRoll,others=name.." damage",name.." adds"
   local heard=normalized and bowSpecial or bowWhite
   return function(t)
@@ -398,11 +399,13 @@ function D.fight(c,f,own,k)
    local force=O.intimidation and T.intimidation and intimidate<=t and spend(K.intimidation)
    if force then intimidate=t+60 end
    local _,crit=swingHit(amount/catSpeed,(force and 100 or 0)-f.marked)
-   if crit and roll("frenzy swing")<frenzyChance then frenzy=t+8 end
+   local wild=crit and roll("frenzy swing")<frenzyChance
+   if wild then frenzy=t+8 end
    -- Timed after the hit: a Frenzy this attack starts already speeds the next one.
    petRate=speed(t);petNext=t+2/petRate
    at("pet",petNext,petSwing)
-   petPace(t)
+   -- What else quickens it came through petPace as it started, which wakes up when it ends.
+   if wild then petPace(t) end
   end
   -- A skill with no direct damage still rolls to land: a melee special for Scorpid Poison, a ranged one
   -- for Web (hunter/pets.go, hitOutcome).
@@ -589,14 +592,14 @@ function D.fight(c,f,own,k)
   -- Predator's Edge raises the critical damage of melee abilities (spell modifier 15), not of auto attacks.
   local offMult,claws=.5*(1+.10*(T.predatorsEdge or 0)),K.raptor and K.raptor.points
   strike=function(t,off)
-   -- The weave arms Raptor Strike at a look of its rotation; the next main-hand swing takes it. Below level 60 who strikes does too, at the
-   -- first look since it is ready again: with a weapon of three seconds, that is too late for the swing of that very instant.
+   -- The weave arms Raptor Strike at a look of its rotation; the next main-hand swing takes it. Who strikes does too, at the first look
+   -- since it is ready again: with a weapon of three seconds, that is too late for the swing of that very instant.
    local armed
    if weave then armed=raptorQueued else armed=t>=raptor+f.late end
    if not off then raptorQueued=false end
    if not off and armed and raptor<=t and spend(price.raptor) then
     raptor=t+6
-    if low then f.late=reaction("raptor look")*roll("raptor look") end
+    f.late=reaction("raptor look")*roll("raptor look")
     landed(t,raptorHit(weapon(mh,"Raptor Strike damage")+claws,savage),"prey mh",mhSpecial)
     return
    end
@@ -675,8 +678,7 @@ function D.fight(c,f,own,k)
  -- Aimed Shot and Multi-Shot share a cooldown, and Strider Kick has it too: six seconds after a shot, eight after a kick. The game's file
  -- gives the three of them category 2, and real Hunters never do better: 5.99 s in 44 kicks after a shot, 8.43 s in 27 shots after a kick.
  local function shoots()
-  aimed=casting+6-setCD;multi=aimed
-  if low then kick=aimed end
+  aimed=casting+6-setCD;multi,kick=aimed,aimed
  end
  local bite,striderKick,arcaneShot,clip
  do
@@ -702,7 +704,7 @@ function D.fight(c,f,own,k)
   striderKick=function(t)
    -- The kick's run speed lasts 3 s (aura 1317257).
    kick=t+8-setCD;kickUp=t+3
-   if low then aimed,multi=kick,kick end
+   aimed,multi=kick,kick
    landed(t,kickHit(weapon(mh,"Strider Kick damage",pace),0),"prey mh",mhSpecial)
   end
   clip=function(t) landed(t,clipHit(cut,0),"prey mh",mhSpecial) end
@@ -713,7 +715,7 @@ function D.fight(c,f,own,k)
   arcaneShot=function(t)
    hawks=0;arcane=t+6-.3*(T.improvedArcaneShot or 0)
    -- Still in flight as the fight ends.
-   if low and t+(dist or f.away)/40>f.duration then shots.casts=shots.casts+1;return end
+   if t+(dist or f.away)/40>f.duration then shots.casts=shots.casts+1;return end
    local amount=arcaneHit(force+.105*f.rap,0)
    landed(t,amount,"prey bow",bowSpecial)
    if infused>t and amount>0 then
@@ -726,8 +728,8 @@ function D.fight(c,f,own,k)
  end
  local volley
  do
-  local r,hit,wave,share=record("Volley"),attack("Volley","shot","Arcane",critShot),K.volley and K.volley.points or 0,.03
-  if low then wave,share=wave*broad,share*broad end
+  local r,hit,wave,share=record("Volley"),attack("Volley","shot","Arcane",critShot),K.volley and K.volley.points or 0,.03*broad
+  wave=wave*broad
   local delay=1/p.hasteMult
   local function rain(t)
    if DeltaSimEngine.ReturnAt(p.target,t) then k.channel(0);return end
@@ -1050,11 +1052,19 @@ function D.fight(c,f,own,k)
   local again=wound/fast
   local t,d,moving=from,PULL,false
   local windAt,release,last=from,from+wound,-9
-  local stops=low and {} or nil
-  f.stops=stops
+  -- After his stings, on three enemies at most, and his Arcane Shot, Multi-Shot goes as soon as it can if he stands then, else at the next look that finds him standing: it
+  -- takes him half a second without a step, and the bow winds up meanwhile.
+  local due=not noMulti and price.multi<huge and from+(noSting and 0 or quick*min(3,targets()))+(noArcane and 0 or 1.5) or huge
+  f.multiAt=huge
+  local function volleys(start)
+   f.multiAt,due=start,huge
+   t=start+.5/haste(0)
+   if not release and windAt<=t then release=max(windAt,start)+again end
+  end
   local out=0
   at("shoot",release,shoot)
   for _=1,200 do
+   if not moving and d>=REACH and t>=due then volleys(t) end
    local r=reaction("approach")
    if not moving then
     if not release and windAt<=t and d>=REACH then release=t+again end
@@ -1073,8 +1083,8 @@ function D.fight(c,f,own,k)
     if d>=REACH and d-way<REACH then out=t+(d-REACH)/run end
     if d-way<=EDGE then return t+(d-EDGE)/run,out end
     d=d-way
-   elseif stops then stops[#stops+1]=t;stops[#stops+1]=t+r end
-   t=t+r
+   end
+   if not moving and t+r>due then volleys(due) else t=t+r end
   end
   return t,out
  end
@@ -1112,10 +1122,6 @@ function D.fight(c,f,own,k)
   end
   k.rest(restMana,restUntil,nil,"look")
  end
- -- On the way in, a cast needs him to stand: he stops for each shot.
- local function stands(t)
-  for i=1,#f.stops,2 do if t>=f.stops[i] and t<f.stops[i+1] then return true end end
- end
  local function priority(t)
   if t>=f.tired then return end
   local wait=1.5
@@ -1144,8 +1150,9 @@ function D.fight(c,f,own,k)
    if t<reach and not noSting and stung<=t and mana>=price.sting then spend(price.sting);sting(t,false)
    elseif other and mana>=price.sting then spend(price.sting);sting(t,false,other)
    elseif t<reach and not noArcane and arcane<=t and mana>=price.arcane then spend(price.arcane);arcaneShot(t)
-   elseif low and t<reach and not noMulti and multi<=t and mana>=price.multi and stands(t) then cast(t,multiShot,.5,price.multi);shoots()
-   else wait=low and reaction("look") or min(POLL,arrival-t) end -- he finds out at a look that he is there
+   elseif t>=f.multiAt and multi<=t and mana>=price.multi then f.multiAt=huge;cast(t,multiShot,.5,price.multi);shoots()
+   elseif f.multiAt<huge then wait=f.multiAt-t
+   else wait=reaction("look") end -- he finds out at a look that he is there
   elseif melee then
    local done=closeSkill(t)
    if not done then wait,idle=POLL,true elseif done~=true then wait=done end

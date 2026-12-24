@@ -103,7 +103,7 @@ def asked(vm,r,n,seed):
     o,known,level=r['options'],g.DeltaSimClasses.active.combat.known(p),r['level'];T=p.talents
     # For each spell that the lists name, at its last rank, the rank of this level: 1, that nobody has, when there is none or when he goes without.
     ids={str(i):known[w].spell if known[w] else 1 for w,i in LAST.items()}
-    ids['13551']=ids['19434']=1 # the low ranks for the end of his mana
+    if level<60:ids['13551']=ids['19434']=1 # the low ranks for the end of his mana
     for key,words in HABITS.items():
         if o.get(key):ids.update({str(LAST[w]):1 for w in ((words,) if isinstance(words,str) else words)})
     for word,talent in (('kick',T.striderKick),('hawk',T.summonHawk),('sniper',T.sniperShot)):
