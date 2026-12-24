@@ -236,6 +236,40 @@ S.essentialModel().action.run();S.Draw();assert(S.sheet.gear[16]==19552 and S.sh
 return string.format("%+.1f DPS (%+.1f)",e.worth.delta,gain)""")
         if told:print('%s level 40, two weapons in the wrong hands: %s, tried in one click, and nothing once they are right OK'%(name,told))
 
+def points(name,level):
+    """In the trees of the way to 60, what the next point of a talent adds: the number that fights of its own give, and only where a point
+    can go today. Nothing without the beta."""
+    import display,ui
+    vm=session(name,level,False);ui.bind(vm)
+    if ui.FONTS:vm.globals().mockWidth=ui.game_width
+    vm.execute("""if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.lab("talents");R=S.workshop.rooms.talents;R.view="trees";S.Draw();trees=DeltaSimData.talentTrees
+function each(fn) for _,tr in ipairs(trees) do for _,v in ipairs(tr.talents) do fn(v) end end end
+each(function(v) assert(R.worth(v,S.live.talents)==nil,v.key) end)
+B.set(true);for i=1,12 do S.Draw();settle() end""")
+    told=vm.execute("""
+local base,n,most=L.baseline(),0,{}
+local alone=DeltaSimEngine.Run(M.build(base,DeltaSimDB),4000,11).dps
+each(function(v)
+ local gain,z=R.worth(v,S.live.talents),M.copy(base)
+ local free=M.rank(z,v,1)
+ assert((gain~=nil)==free,v.key.." has a number and no point to take, or the other way round")
+ if free then assert(gain,"nothing yet for "..v.key);n=n+1;most[#most+1]={v=v,z=z,gain=gain} end
+end)
+table.sort(most,function(a,b) return a.gain.delta>b.gain.delta end)
+local out={}
+for j=1,math.min(4,#most) do
+ local q=most[j]
+ local own=DeltaSimEngine.Run(M.build(q.z,DeltaSimDB),4000,11).dps-alone
+ assert(math.abs(own-q.gain.delta)<=q.gain.margin+.004*alone,string.format("%s: %.2f +- %.2f, and %.2f in fights of its own",q.v.key,q.gain.delta,q.gain.margin,own))
+ out[j]=string.format("%s %+.1f (%+.1f)",q.v.name,q.gain.delta,own)
+end
+S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+return n.." points to choose from, "..table.concat(out,", ")""")
+    commands=display.checked_layout(vm,'points')
+    if ui.FONTS:ui.draw(None,'points of '+name,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry=True)
+    print('%s level %d, the next talent point: %s OK'%(name,level,told))
+
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
     for name,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551),
@@ -402,11 +436,11 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","coats","hands","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("switch","honest","coats","hands","points","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
      screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
-     hands=[('ROGUE',),('WARRIOR',)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
+     hands=[('ROGUE',),('WARRIOR',)],points=[('ROGUE',20),('WARRIOR',30),('MAGE',40),('PRIEST',20),('DRUID.cat',40)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

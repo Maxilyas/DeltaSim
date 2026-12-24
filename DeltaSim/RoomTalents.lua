@@ -173,6 +173,22 @@ end
 -- ---- below level 60: where to arrive, and the next points on the way there
 local CHECK="|TInterface\\AddOns\\DeltaSim\\Art\\tick.tga:13:13:0:0:64:64:0:64:0:64:16:36:18|t"
 local NEXT=3
+-- With the beta on, what the next point of a talent adds to the DPS of his level, from fights of its own (Beta.lua). Every talent that can
+-- take a point today has its number, on the way or not: {delta, margin}, false until it is known, nil for those that wait.
+local opened
+local function worth(v,have)
+ if not S.beta.on() then return end
+ local key=S.version.."|"..C.TalentString(have)
+ if not opened or opened.key~=key then opened={key=key,list={}} end
+ local z=opened.list[v.key]
+ if z==nil then
+  z=M.copy(S.loot.baseline());z.talents=M.copy(have)
+  if not M.rank(z,v,1) then z=false end
+  opened.list[v.key]=z
+ end
+ return z and (S.beta.tell(S.loot.baseline(),z,16,"talent/"..v.key) or false) or nil
+end
+R.worth=worth
 -- Three signs in a tree: a check for what is right, a numbered light for what comes next, amber for the
 -- points that lead elsewhere. order gives the number of a talent.
 local function way(ui,j,tr,x,y,w,h,have,goal,order)
@@ -207,6 +223,17 @@ local function way(ui,j,tr,x,y,w,h,have,goal,order)
   elseif lost then F.text(ui,p[1]-10,p[2]+ICON-1,ICON+20,13,T("road.away"),F.tone.same,10,crowded(v) and "RIGHT" or "CENTER") end
   local name,need=label(v),DeltaSimPrereqs[v.key]
   local tip=name.."   "..own.."/"..v.max
+  local gain=worth(v,have)
+  if gain~=nil and not lost then
+   -- On the corner of its picture, away from the lights of the way. Nothing to add, nothing to read.
+   if not gain or math.abs(gain.delta)>=.05 then
+    local text,wide=gain and W.number(gain.delta) or "…",30
+    if gain and F.width(text,11)>27 then wide=math.ceil(F.width(text,11))+4 end
+    F.stretch(ui,"skin6","plate",p[1]+ICON+3-wide,p[2]-4,wide,14)
+    F.text(ui,p[1]+ICON+3-wide,p[2]-5,wide,15,text,gain and math.abs(gain.delta)>gain.margin and F.tone[gain.delta>0 and "up" or "down"] or F.dim,11,"CENTER")
+   end
+   if gain then tip=tip.."\n"..T("road.worth",S.facts.text(gain)) end
+  end
   if turn==1 then tip=tip.."\n"..T("road.isNext") end
   if aim>0 then tip=tip.."\n"..T(aim>1 and "road.aims" or "road.aim",aim) elseif lost then tip=tip.."\n"..T("road.isAway") end
   if need and own==0 then tip=tip.."\n"..T("talent.need",need) end
@@ -233,7 +260,7 @@ local function band(ui,X,y,w,road)
  elseif road.done then text=T("road.done")
  else text=T("road.next",table.concat(H.upcoming(road,8),", ")) end
  F.text(ui,X+14,y+26,room,18,F.fit(text,13,room),"E4DCCB",13)
- if road.have and not road.done then F.text(ui,X+14,y+44,room,18,T("road.order"),F.dim,12) end
+ if road.have and not road.done then F.text(ui,X+14,y+44,room,18,T(S.beta.on() and "road.points" or "road.order"),F.dim,12) end
 end
 local function destinations(ui,X,Y,w,h,road)
  local list,have=H.builds(),H.learned()

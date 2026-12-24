@@ -237,6 +237,7 @@ local function sign(b)
  for _,slot in ipairs(M.slots) do out[#out+1]=(b.gear[slot] or 0)..":"..(b.ench[slot] or 0)..":"..(b.suffix[slot] or 0) end
  for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
  for slot=16,17 do out[#out+1]=b.stones and b.stones[slot] or "" end
+ out[#out+1]=DeltaSimCharacter.TalentString(b.talents or {})
  return table.concat(out,",")
 end
 local function blur(margin,doubt,armed) return math.sqrt(margin^2+doubt^2+armed^2) end
