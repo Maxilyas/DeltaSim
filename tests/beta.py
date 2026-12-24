@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'tools'))
 import advice
 
-WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933"}
+WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933"}
 ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','MAGE':'frost'}
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},

@@ -242,7 +242,7 @@ def bar():
     sys.path.insert(0,"tools")
     import advice
     advice.SETUP=client()+advice.SETUP
-    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,10=4833,11=2933",lang="en" if PREFIX else "fr")
+    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,10=4833,11=2933",lang="en" if PREFIX else "fr")
     vm.globals().mockWidth=ui.game_width
     vm.execute("DeltaSimDB.lootAuto=true;C_SkillInfo={GetSkillLineInfoByID=function(id) local n=id==44 and 1 or 200;return {name=id==44 and '%s' or '%s',rank=n,maxRank=200,modifier=0} end};mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockDrain(60000)"%(said("Haches","Axes"),said("Armes","Weapons")))
     pieces=(7721,870,10574)
@@ -254,7 +254,7 @@ def beta():
     sys.path.insert(0,"tools")
     import advice
     advice.SETUP=client()+advice.SETUP
-    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933",lang="en" if PREFIX else "fr",talents="--05233011201301351")
+    vm=advice.session("PALADIN","retribution",40,"Alliance","16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933",lang="en" if PREFIX else "fr",talents="--05233011201301351")
     vm.globals().mockWidth=ui.game_width
     vm.execute("""DeltaSimDB.lootAuto=true;C_SkillInfo={GetSkillLineInfoByID=function(id) local n=id==44 and 1 or 200;return {name=id==44 and '%s' or '%s',rank=n,maxRank=200,modifier=0} end}
 mockBags[0]={mockItem(863),mockItem(870),mockItem(7721),mockItem(10574)}
