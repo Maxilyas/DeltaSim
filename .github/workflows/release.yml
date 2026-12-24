@@ -79,6 +79,7 @@ jobs:
     permissions:
       contents: read
     strategy:
+      fail-fast: false # a rehearsal tells everything that fails, not the first thing
       matrix:
         part: [1, 2, 3, 4]
     env:
