@@ -122,8 +122,17 @@ for _,q in ipairs({{"elemental","caster"},{"enhancement","mana"},{"elemental","c
  assert(later>0,"no answer for level 60: "..q[1])
 end
 R.choose("restoration");settle();assert(not H.applies())
+-- With the beta each of them fights at his level, a creature of that level in front of him: Beta.lua stands over the function of both.
+S.beta.from.SHAMAN=10;S.beta.set(true)
+for _,q in ipairs({{"enhancement","mana"},{"elemental","caster"},{"enhancement","mana"}}) do
+ S.state.talentString=learn(q[1],57);R.choose(q[1]);reread();settle()
+ local p=DeltaSimProfiles.build(S.sheet,DeltaSimDB)
+ assert(S.beta.on() and S.engine==q[2] and S.sheet.at==57,q[1])
+ if q[2]=="mana" or not p.error then assert(not p.error and p.level==57 and p.target.level==57 and p.target.front and p.duration==20,q[1]..": "..tostring(p.error)) end
+end
+S.beta.set(false);settle();assert(not S.engine and S.sheet.at==nil)
 ''',name="two engines before 60")
-    print("Two engines in one class: talents and the choice of the player call the right one, sheet, bags, pages, kept outfits, points, languages, the next login, levels before 60 OK")
+    print("Two engines in one class: talents and the choice of the player call the right one, sheet, bags, pages, kept outfits, points, languages, the next login, levels before 60, the beta OK")
 
 if __name__=="__main__":
     import parallel

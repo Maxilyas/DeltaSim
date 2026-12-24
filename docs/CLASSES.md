@@ -42,6 +42,8 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 - `M.live(state,found)` reçoit en second le rôle qui vient d’être trouvé, quand son moteur prend la place : si personne ne peut lire les talents, c’est une destination de ce rôle qui les remplace, et jamais celle d’un autre.
 - `class.combat.key`, `"SHAMAN.enhancement"` par exemple, nomme le second moteur dans `UseOrder.lua` et `Proof.lua`. Les tests le demandent sous ce nom : `modules.load("SHAMAN.enhancement")`, `engine --class SHAMAN.enhancement`, `tools/use_order.py SHAMAN.enhancement --save`.
 - Une tenue gardée avec l’autre moteur donne ses pièces, ni ses talents ni ses habitudes (`R.foreign`).
+- Un fichier chargé après les moteurs qui passe par-dessus une de leurs fonctions, comme `Beta.lua` avec `M.build`, le fait par `DeltaSimStage.over` : écrite à la main, sa version disparaîtrait dès que l’autre moteur reprend sa place.
+- Avant le niveau 60, `class.combat.first` dit à partir de quel niveau un rôle se bat quand sa classe commence plus tôt : 20 pour un félin, qui n’a pas sa forme avant.
 
 `tests/stage.py` vérifie le tout.
 

@@ -22,18 +22,18 @@ function D.known(p)
  return out
 end
 
--- In a fight of his own he does what he did there: casts, by spell, in so many fights (Beta.lua). Who strikes with Shred has the back of
--- the creature.
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Beta.lua). Who strikes with Shred more than with
+-- Claw had the back of the creature.
 function D.played(p,casts,fights)
  local o=p.options
- local function often(word)
+ local function count(word)
   local n=0
   for _,rank in ipairs(ladders[word]) do n=n+(casts[rank[1]] or 0) end
-  return n>=.5*fights
+  return n
  end
- o.noRip,o.noRake,o.noFaerie=not often"rip",not often"rake",not often"faerie"
+ o.noRip,o.noRake,o.noFaerie=count"rip"<.5*fights,count"rake"<.5*fights,count"faerie"<.5*fights
  o.noShift=(casts[1322605] or 0)<.5*fights
- if often"shred" and not often"claw" then o.place=nil end
+ if count"shred">count"claw" then o.place=nil end
 end
 
 function E.Prepare(p)

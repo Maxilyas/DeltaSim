@@ -10,6 +10,7 @@ DeltaSimStage=G
 if not class or not class.engines then
  function G.enter(name) return class~=nil and class.engine==name end
  function G.play() return false end
+ function G.over(t,word,make) t[word]=make(t[word]) end
  return
 end
 local S,M,db,I,info=DeltaSim,DeltaSimProfiles,DeltaSimCatalog,DeltaSimItems,DeltaSimEffectInfo
@@ -60,6 +61,14 @@ function G.enter(name)
  local follow=before[#owners].follow
  function S.language.follow(fn) follow(function() if on==name then fn() end end) end
  return true
+end
+-- A file that comes after the engines and puts something of its own over one of their functions (Beta.lua) puts it over that of each:
+-- make gets the function that was there and gives the one that takes its place.
+function G.over(t,word,make)
+ for j,owner in ipairs(owners) do if owner==t then
+  for _,own in pairs(kept) do if own[j][word] then own[j][word]=make(own[j][word]) end end
+ end end
+ t[word]=make(t[word])
 end
 -- The engine of this role takes its place, the usual one for a role that has none. True when it was another one.
 function G.play(role)

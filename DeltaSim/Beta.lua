@@ -124,8 +124,7 @@ function B.played(p,casts,fights)
  if class and class.played then class.played(p,casts or {},fights or 1) end
 end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
-local build=M.build
-function M.build(b,settings)
+DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  -- Without a character in front of it, a sheet says by itself what it lacks and how it plays (tests/low_paladin.py).
  if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
@@ -134,7 +133,7 @@ function M.build(b,settings)
  local p=build(b,settings)
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
  return p
-end
+end end)
 -- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
 -- a creature of his level. An elite of a dungeon wears the armor of its level.
 local function ask(f,...)
