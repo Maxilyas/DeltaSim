@@ -116,7 +116,7 @@ function D.fight(c,f,own,k)
  -- one point a level, and 1.8 more when the target is three levels above. At level 60 everybody has as much to lose, lower down only what
  -- neither the class nor Agility gives.
  local function loss(w,crit)
-  if not low then return diff+(diff==3 and 1.8 or 0) end
+  if not low then return diff+(k.eased and k.eased(crit) or diff==3 and 1.8 or 0) end
   return k.dulled(5*diff-min(0,w and w.skill or 0))+(k.eased and k.eased(crit) or 0)
  end
  local gloves=D.read[p.equipment[10] or 0]
@@ -141,7 +141,9 @@ function D.fight(c,f,own,k)
   price.leastSting,price.leastAimed=min(price.sting,price.weakSting),min(price.aimed,price.weakAimed)
   price.leastArcane=low and T.summonHawk and min(price.arcane,price.hawk) or price.arcane
  end
+ -- Savage Strikes: Raptor Strike, Mongoose Bite and its wound, Strider Kick and Wing Clip (spell 19159, class mask 66, 528384, 2097152).
  local edge,savage=.06*(T.predatorsEdge or 0),2*(T.savageStrikes or 0)
+ own.lost={["Raptor Strike"]=-savage,["Mongoose Bite"]=-savage,["Strider Kick"]=-savage,["Wing Clip"]=-savage} -- the target's level takes from it too
  local critShot=2+.06*(T.mortalShots or 0)
  -- Barrage: Aimed Shot, Multi-Shot and Volley (spell 19461, class mask 143360). Real shots of nine Hunters who have it say so too.
  local broad=1+.05*(T.barrage or 0)
@@ -687,9 +689,9 @@ function D.fight(c,f,own,k)
   local fangs,cut,force=K.mongoose and K.mongoose.points,K.clip and K.clip.points,K.arcane and K.arcane.points
   local wound
   -- The bleed's ticks can crit like the bite itself (reference log: 36 and 83 from one bite).
-  local lost=loss(mh,p.crit)
+  local lost=loss(mh,p.crit+savage)
   local function lacerate()
-   local crit=roll("Lacerating Strikes")*100<p.crit+f.crit-lost
+   local crit=roll("Lacerating Strikes")*100<p.crit+savage+f.crit-lost
    bleed(wound*.4/7*(crit and 2+edge or 1))
   end
   bite=function(t)
@@ -705,9 +707,9 @@ function D.fight(c,f,own,k)
    -- The kick's run speed lasts 3 s (aura 1317257).
    kick=t+8-setCD;kickUp=t+3
    aimed,multi=kick,kick
-   landed(t,kickHit(weapon(mh,"Strider Kick damage",pace),0),"prey mh",mhSpecial)
+   landed(t,kickHit(weapon(mh,"Strider Kick damage",pace),savage),"prey mh",mhSpecial)
   end
-  clip=function(t) landed(t,clipHit(cut,0),"prey mh",mhSpecial) end
+  clip=function(t) landed(t,clipHit(cut,savage),"prey mh",mhSpecial) end
   local shots,arcaneHit=record("Arcane Shot"),attack("Arcane Shot","shot","Arcane",critShot)
   local infused,blast=0,nil
   -- The gem waits ten seconds for an Arcane Shot, and bursts among the enemies around its target.

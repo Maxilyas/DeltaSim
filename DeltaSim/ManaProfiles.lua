@@ -308,6 +308,13 @@ function M.build(b,settings)
    if M.stoneFits(i,stone) then add(stone.stats);flat[s]=(flat[s] or 0)+(stone.flat or 0) end
   end
  end
+ -- What gives attack power or critical strikes gives as much to his shots, unless it says otherwise.
+ local function give(q)
+  add(q)
+  if q.crit and not q.rcrit then add({rcrit=q.crit}) end
+  if q.ap and not q.rap then add({rap=q.ap}) end
+ end
+ local both=hunter and give or add
  for id,n in pairs(p.sets) do
   -- Below level 60 the statistics of the other sets are read as where nothing fights, from the spells of their bonuses (Armory.lua):
   -- only a bonus that does something else is left out, and said.
@@ -317,21 +324,16 @@ function M.build(b,settings)
    gives,missed=db.setGives[id],false
    for qty in pairs(db.setOpen[id]) do missed=missed or n>=qty and not played[qty] end
   end
-  for qty,stats in pairs(gives or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
+  for qty,stats in pairs(gives or {}) do if n>=qty then both(M.setStats(id,qty,stats,here)) end end
   if missed then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end
  if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36}) end
- if (p.sets[261] or 0)>=2 and p.target.mob==6 then add({ap=30}) end
+ if (p.sets[261] or 0)>=2 and p.target.mob==6 then both({ap=30}) end
  for k,on in pairs(b.buffs) do if on then
   local a=db.buffs[k];if k~="trueshotAura" or not has.trueshotAura then add(a) end
   if a and a.crit then add({rcrit=a.crit}) end
  end end
- local function give(q)
-  add(q)
-  if q.crit and not q.rcrit then add({rcrit=q.crit}) end
-  if q.ap and not q.rap then add({rap=q.ap}) end
- end
  give(M.brews(b))
  for id in pairs(b.consumes) do
   local a=db.consumes[id]

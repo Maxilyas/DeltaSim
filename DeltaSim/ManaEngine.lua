@@ -77,10 +77,11 @@ function E.NewFight(c)
  local perAgility,perIntellect=p.perAgility or D.hunter and .0189 or .0506,p.perIntellect or D.hunter and .0165 or .0167
  -- What the levels, and the points of weapon skill that a hand lacks, take from its critical strikes: a fifth of a point each, a
  -- twenty-fifth back for each below. A target three levels above takes 1.8 more from what neither the class nor Agility gives
- -- (core/target.go): at level 60 everybody has as much, lower down only what he has.
+ -- (core/target.go): at level 60 nearly everybody has as much, but for a Hunter who strikes without a talent for it. Lower down, only what
+ -- he has.
  local function dulled(behind) return behind>0 and behind/5 or behind/25 end
  local heavy=diff>=3 and 1.8 or 0
- local eased=level<60 and heavy>0 and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
+ local eased=heavy>0 and (level<60 or D.hunter and min(p.crit,p.rangedCrit)-p.agiCrit-p.baseCrit<heavy) and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
  -- The creature in front of a Hunter (p.target.front) looks at the pet that holds it, or at him when he has none. And it never blocks a
  -- shot: none of 70,000 in real fights, where WoWSims has its bosses stop one in twenty (docs/AVANT-60.md).
  local archer,bait=D.hunter,baits(p)

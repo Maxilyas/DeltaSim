@@ -22,6 +22,9 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
    kick, six after a shot. Real fights below level 60 say so too, 71 times out of 71 (docs/AVANT-60.md).
 7. On the way in, Multi-Shot follows the sting and the Arcane Shot when he stands: 0.5 s without a step (melee.apl).
 8. Barrage is worth 5 % a point to Aimed Shot, Multi-Shot and Volley (spell 19461, class mask 143360).
+9. Savage Strikes serves Strider Kick and Wing Clip as much as Raptor Strike and Mongoose Bite (spell 19159, class mask 66, 2097152). In
+   real fights below level 60 too: 19.1 % of 1,033 blows of the first two are critical, 17.6 % of 948 of the others.
+10. What a set gives to blows it gives to shots: the 50 of attack power of Dal'Rend's Arms.
 """
 import json,statistics,sys
 from pathlib import Path
@@ -130,6 +133,30 @@ for seed=1,20 do
 end
 assert(n>=15,n)
 E.trace=nil
+-- 9. The same fights with the talent and without it.
+local function critical(points)
+ local hits,crits={},{}
+ E.trace={landed=function(t,name,_,dealt,critical) if dealt and dealt>0 then hits[name]=(hits[name] or 0)+1;if critical then crits[name]=(crits[name] or 0)+1 end end end}
+ local b=M.preset(presets.sv_melee,true,"Human");b.talents=C.ParseTalentString("53200005001-005005-5002302300500221")
+ local p=M.build(b,{duration=180,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error)
+ p.talents.savageStrikes=points
+ E.Run(p,120,7);E.trace=nil
+ for name,n in pairs(hits) do hits[name]=100*(crits[name] or 0)/n end
+ return hits
+end
+local strong,plain=critical(2),critical(nil)
+for name,most in pairs({["Raptor Strike"]=2.6,["Mongoose Bite"]=3,["Strider Kick"]=2.6,["Wing Clip"]=1.4}) do
+ assert(math.abs(strong[name]-plain[name]-4)<most,name.." "..strong[name].." "..plain[name])
+end
+-- 10. The sheet with the two swords, and with one of them alone.
+local function wearing(...)
+ local b=M.preset(presets.mm,true,"Human")
+ for slot=1,17 do b.gear[slot],b.ench[slot],b.suffix[slot]=nil,nil,nil end
+ for j=1,select("#",...),2 do b.gear[select(j,...)]=select(j+1,...) end
+ local p=M.build(b,{duration=60,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error);return p
+end
+local pair,left,right,none=wearing(16,12940,17,12939),wearing(16,12940),wearing(17,12939),wearing()
+assert(pair.ap-left.ap-right.ap+none.ap==50 and pair.rap-left.rap-right.rap+none.rap==50,"Dal'Rend's Arms")
 return string.format("Kick and shots, %d in a row: %.2f s at least after a shot, %.2f after a kick; Multi-Shot in %d walks in of 60; Barrage on an Aimed Shot x1.15",seen,least.shot,least.kick,volleys)
 """))
 
