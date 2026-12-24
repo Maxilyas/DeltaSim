@@ -942,7 +942,7 @@ local T={
 ["talent.points"]="%d points",
 ["talent.point"]="%d point",
 ["talent.spent"]="%d of %d",
-["talent.owned"]="At level %d, you have %d points. Prepare your level 60 tree here.",
+
 ["talent.worth"]="What this talent brings you   ·   %s",
 ["talent.next"]="With one point here   ·   %s",
 ["talent.need"]="Needs %s at its highest rank.",

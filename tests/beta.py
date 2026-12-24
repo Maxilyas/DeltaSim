@@ -203,6 +203,22 @@ local silent,none=dps(function() return false end)
 assert(not next(none) and silent==all)
 return string.format("%%s level %%d: %%.0f DPS, %%.0f without the last rank of one technique, and a client that knows none is not believed OK",S.class.key,level,all,less)"""%(rank,before)))
 
+def early():
+    """The Legacy of an account gives the points of talents up to five levels early (Talented): one player in three. What a talent teaches is
+    played as soon as it is taken, and the workshop counts the points that he really has."""
+    for token,role,level,code,word in (('PALADIN','retribution',15,'--05203001','Seal of Command'),('WARRIOR','fury',35,'-050530035122100211','Bloodthirst'),
+     ('WARRIOR','arms',35,'30303213132215101','Mortal Strike'),('MAGE','arcane',25,'230005203100311','Arcane Wrath')):
+        vm=advice.session(token,role,level,'Alliance','',talents=code);vm.globals().word=word
+        vm.execute(LUA,name='tests/beta.py');vm.execute('B.set(true);assert(B.on());settle()')
+        print(vm.execute('''
+local points=M.points(S.live.talents)
+assert(points==level-4 and not S.live.unreadable,points)
+local p=M.build(S.sheet,DeltaSimDB);assert(not p.error,p.error)
+local z=DeltaSimEngine.Run(p,600,3)
+assert(z.abilities[word] and z.abilities[word].dps>0,word)
+local road=S.companion.road();assert(not road or road.spent==points,road and road.spent)
+return string.format("%s level %d with %d points of talents: %s does %.0f of %.0f DPS OK",S.class.key,level,points,word,z.abilities[word].dps,z.dps)'''))
+
 def real():
     """A real fight beside the estimate of the same fight: the same creature, the same length, the pieces that he wore."""
     vm=session('PALADIN',38)
@@ -220,7 +236,7 @@ local same=DeltaSimEngine.Run(p,DeltaSimDB.iterations,S.seed)
 assert(same.dps==r.model,same.dps.." "..r.model)
 return string.format("A real fight of 18 s against a level 40 creature: 100 DPS counted, %.0f estimated, the engine alone says the same OK",r.model)'''))
 
-PARTS=("switch","honest","bar","sixty","roles","learned","real")
+PARTS=("switch","honest","bar","sixty","roles","learned","early","real")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

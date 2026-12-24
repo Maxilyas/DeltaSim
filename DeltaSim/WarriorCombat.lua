@@ -20,12 +20,13 @@ local BRIGHT={[23894]=true,[21553]=true,[1680]=true,[11567]=true,[20569]=true,[2
 -- renews it, "none" leaves it to others.
 D.usual={overpower=true,rend=true,hamstring=true,dance=true,recklessness=false}
 -- For each technique the last rank that this level can learn and that the client does not call unknown (WarriorRanks.lua), nothing
--- when there is none. A technique keeps the number of its last rank everywhere, whatever the one that he plays.
-local ladders=DeltaSimWarriorRanks
+-- when there is none. A technique keeps the number of its last rank everywhere, whatever the one that he plays. A talent teaches the first
+-- rank of its own technique whatever the level: one player in three has his points up to five levels early (docs/AVANT-60.md).
+local ladders,taught=DeltaSimWarriorRanks,{mortal="mortalStrike",thirst="bloodthirst"}
 function D.known(p)
- local level,missing,out=p.level or 60,p.unlearned or {},{}
+ local level,missing,taken,out=p.level or 60,p.unlearned or {},p.talents or {},{}
  for word,list in pairs(ladders) do for j=#list,1,-1 do
-  if list[j][2]<=level and not missing[list[j][1]] then out[word]=list[j];break end
+  if (list[j][2]<=level or j==1 and taught[word] and (taken[taught[word]] or 0)>0) and not missing[list[j][1]] then out[word]=list[j];break end
  end end
  return out
 end
