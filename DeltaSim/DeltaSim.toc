@@ -38,6 +38,7 @@ Armory.lua
 Character.lua
 Growth.lua
 PaladinRanks.lua
+HunterRanks.lua
 MageRanks.lua
 WarriorRanks.lua
 Profiles.lua

@@ -411,7 +411,7 @@ end
 
 -- What a Hunter shoots with beside his bow: the ammunition of slot 0, and whether one of his bags is a quiver or an
 -- ammunition pouch, told as the bag bar of the client tells it, by the class of its item (MainMenuBarBagButtons.lua).
--- A field is nil when the client does not say: no quiver is only told once every bag has answered.
+-- A field is nil when the client does not say: no quiver is only told once every bag has answered. bag is the quiver itself.
 local QUIVER = 11 -- Enum.ItemClass.Quiver
 function C.Shots()
 	local out = { ammo = num(call(GetInventoryItemID, "player", 0)) }
@@ -423,7 +423,7 @@ function C.Shots()
 		if id then
 			local _, _, _, _, _, class = call((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant, id)
 			if not num(class) then return out end
-			if class == QUIVER then out.quiver = true; return out end
+			if class == QUIVER then out.quiver, out.bag = true, id; return out end
 		-- Room for objects, and no name for the bag that holds them: it has not answered.
 		elseif (num(call(api.GetContainerNumSlots, bag)) or 0) > 0 then return out end
 	end

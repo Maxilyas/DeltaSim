@@ -60,7 +60,7 @@ function X.caps(p)
  local suppression=diff+(diff==3 and 1.8 or 0)
  local white=max(0,miss+dual-hit)
  -- In front of him it also parries, and what it blocks is no critical strike: expertise takes both the dodges and the parries away.
- local front=a.front and not ranged
+ local front=a.front and not ranged and S.context.strikes()
  local parry=front and max(0,5+5*diff*(diff>2 and .6 or .1)-(p.expertise or 0)) or 0
  local critCap=100-white-dodge-parry-(front and max(0,min(5,5+.1*gap)) or 0)-(10+10*diff)+suppression
  local spell=(diff==3 and 17 or 4+diff)-(p.spellHit or 0)

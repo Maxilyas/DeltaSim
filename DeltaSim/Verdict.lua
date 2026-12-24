@@ -333,23 +333,26 @@ function V.bar(ui,x,y,w,h,v,kind,full)
  S.native.gauge(ui,x,y,w,h,kind or V.tone(v),gap,nil,full or half,low,high)
  return true
 end
+-- A piece that moves no DPS below level 60 is told by what it does move.
+local function still(fights) return math.abs(fights.delta)<.05 end
 -- The number that weighs the most on the side of an answer without a fight: it stands where the DPS would.
 -- any: an uncertain answer has one too, on whichever side.
 function V.lead(v,any)
- if v.facts and v.facts.fights and v.tilt then return v.facts.fights end
+ local fights=v.tilt and v.facts and v.facts.fights
+ if fights and not still(fights) then return fights end
  local way=v.tilt and v.facts and (v.direction=="gain" and 1 or v.direction=="loss" and -1 or any and v.open=="mixed" and 0)
  local best,most=nil,0
  for _,fact in ipairs(way and v.facts or {}) do
   local n=fact.weight and (way==0 and math.abs(fact.weight) or fact.weight*way) or 0
   if n>most then best,most=fact,n end
  end
- return best
+ return best or fights or nil
 end
 -- Under a bar without a number: what makes an answer uncertain. Nothing under one that is sure.
 function V.unsure(v)
  local fights=v.facts and v.facts.fights
  if fights then
-  local text=T("beta.within",comma(string.format("%.1f",math.max(.1,fights.margin))))
+  local text=T(still(fights) and "beta.even" or "beta.within",comma(string.format("%.1f",math.max(.1,fights.margin))))
   return v.open=="mixed" and (V.sides(v) or V.reading(v)).."   ·   "..text or text
  end
  if v.open=="mixed" then return V.sides(v) or V.reading(v) end

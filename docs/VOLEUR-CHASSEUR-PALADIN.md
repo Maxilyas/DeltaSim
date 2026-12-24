@@ -20,7 +20,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Don d’Arthas** ajoute 8 dégâts à un coup physique direct, après ce qui multiplie l’attaquant, avant le critique et l’armure. Rien sur un sort ni sur un saignement.
 - **Un saignement, un poison ou une brûlure de pièce** peut rater, et une nouvelle application remet ses battements à zéro. Chacun peut être critique, sauf ceux de cinq effets. Cinq saignements rencontrent l’armure, entière ou au dixième (`E.wounds`, dans `Engine.lua`).
 - **La blessure qu’ouvre une arme** compte comme une technique de la main droite : elle peut rater et être esquivée. Après un coup blanc de cette main, elle relance une fois tout ce que porte l’arme, enchantement et huile compris. Six armes en ouvrent de plus profondes sous 25 % de vie.
-- **Une hâte qui commence ou finit** raccourcit ou étire ce qui reste du coup d’arme déjà en route, celui de chaque main et celui du familier (`sim/core/attack.go`, `rescaleSwing`). Un tir ne bouge pas : seul son temps de visée change.
+- **Une hâte qui commence ou finit** raccourcit ou étire ce qui reste du coup d’arme déjà en route, celui de chaque main et celui du familier (`sim/core/attack.go`, `rescaleSwing`). Un tir ne bouge pas : seul son temps de visée change. Le familier prend la hâte de son maître au battement suivant, un toutes les 5,25 secondes ; sa Frénésie l’accélère aussitôt.
 - **Un lancer peut relancer le coup d’arme** (`sim/core/attack.go`, EV-0334). L’Huile d’immolation et le lasso d’Infernal Lasso font repartir de zéro le coup de la main droite, et de la moitié celui de la gauche. Une potion de mana, une grenade, une dynamite et Serpentbane Crown n’y touchent pas : la ligne de chaque sort le dit (`restarts`). Jusqu’à la 0.32, l’huile valait 19 DPS à tout le monde. En raid, elle en rapporte 7 à un Voleur Estropier et 2 au Chasseur en mêlée, et elle en coûte 5 à un Voleur à deux armes, 1 à 11 au Paladin.
 - **Un effet qui touche toujours** peut quand même être critique, aux seules chances de la classe (`critOnly`, dans `ManaEngine.lua`).
 - **Une amélioration** commence 10 ms après le coup qui la donne. La frappe de Furie-des-vents du même instant n’en profite pas. Felstriker fait exception : tout de suite, et 3,01 s.
@@ -78,7 +78,10 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **L’armure que le Chasseur ignore, son familier la rencontre en entier** (`sim/core/spell_resistances.go`).
 - **L’Intelligence d’une amélioration** nourrit aussi Careful Aim, le temps qu’elle dure.
 - **Renataki’s Charm of Beasts** attend qu’un des quatre tirs qu’il remet à neuf soit en recharge.
-- **Le familier** part de la place du Chasseur, et chaque famille a son départ : le Sanglier charge, le Chien du Magma n’a pas de course.
+- **Le familier** part de la place du Chasseur, et chaque famille a son départ : le Sanglier charge, le Chien du Magma n’a pas de course. Un félin frappe toutes les deux secondes, ou plus vite selon la bête apprivoisée : DeltaSim lit sa vitesse hors combat (`petSpeed`). C’est lui que la créature regarde quand elle fait face, sinon le Chasseur sans familier.
+- **Barrage** renforce Visée, Flèches multiples et Salve. **Strider Kick** partage la recharge de Visée et de Flèches multiples : 71 fois sur 71 dans de vrais combats. **Frappes sauvages** sert aussi ce coup de pied et la Coupure d’ailes.
+- **La Marque du chasseur s’éteint** au bout de deux minutes quand il n’a plus de mana pour la relancer.
+- **Ce qu’un ensemble donne** en puissance d’attaque ou en critique sert aussi ses tirs.
 - **Contre plusieurs ennemis, sept familles ont une technique de plus**, qu’elles gardent pour ce moment-là (`MaxTargets`, `sim/hunter/pets.go`) : Déchirure sauvage du Raptor, Balayage de l’Ours sur trois ennemis, Pincement, Démembrement, Déchirure de tendon, « À moi ! » et Piétinement du Gorille sur quatre. Ce dernier n’en touche qu’un dans la référence : son code lit la zone dans la mauvaise colonne, alors que les fichiers du jeu et son propre commentaire en disent quatre. Le Souffle de lave en touche deux.
 - **Un tireur se tient à 12 mètres.** Une flèche, une balle et l’effet d’un arc volent jusqu’à la cible avant de la toucher.
 - **Un faucon** arrive une seconde après le lancer, frappe aussitôt et reste 18 secondes. Deux au plus : le troisième prend la place de celui qui partirait le premier (EV-0127). Il lit quatre cinquièmes de la puissance d’attaque à distance de la fiche, plus 14 points par dégât par seconde de la **main droite** (EV-0073). La Marque du chasseur n’y est pas : c’est la cible qui la porte, pour les tirs seulement.
@@ -187,7 +190,11 @@ Avec un rang plus ancien du Mortel, la première paire et la dernière se valent
 
 ## Le Chasseur avant le niveau 60
 
-Aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`).
+Sans [la bêta](AVANT-60.md), aucun combat, aucun DPS : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres d’ici choisissent seulement quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`). La bêta remplace ceux qui servent à tuer.
+
+**Avec la bêta**, chaque technique prend le dernier rang appris, les siennes et celles de son familier (`HunterRanks.lua`, écrit par `tools/hunter_ranks.py`). La façon de jouer est celle de 166 vrais Chasseurs (`D.solo`) : son mana part dans la première moitié du combat, et le familier paie Grondement. Il tire de 19 mètres, là où se tiennent les vrais. Ses flèches et son carquois sont lus dans ses sacs ; sans réponse du client, ce que vendent les marchands de son niveau. Celui qui a Strider Kick est joué en mêlée tant qu’il n’a pas choisi sa destination.
+
+WoWSims ajoute 9 points à Visée et à Flèches multiples, mesurés en novembre : ils ont disparu des vrais combats de décembre, la bêta ne les joue pas. Le niveau 60 les garde, comme la référence : environ 0,1 % du DPS.
 
 **Comment ils ont été mesurés.** Deux fois, de deux façons qui ne se connaissent pas.
 
@@ -231,7 +238,7 @@ Qui tire, Maîtrise des bêtes et Précision ensemble, en points de puissance d�
 - **La vitesse compte pour eux.** L’hybride entre pour un seul coup entre deux tirs : c’est le poids de ce coup qui compte, pas sa fréquence, et aucune paire d’armes ne lui est proposée. À dégâts égaux, une arme à deux mains de 2,8 secondes y perd deux cinquièmes de ses dégâts sur une de 3,8. En mêlée, moins d’un dixième. Un arc de 3 secondes laisse le temps d’aller et de revenir.
 - **Une arme rapide en main gauche.** Elle frappe aussi avec la puissance d’attaque, et ses coups ouvrent plus souvent Mongoose Bite. Dans les combats, à dégâts égaux, une arme de 1,5 seconde y vaut 54 points de plus qu’une de 2,4. Black Menace et Coldrage Dagger passent devant les épées de leur niveau. En mêlée, deux armes et une arme à deux mains se valent à peu près : de −3 à −62 points pour l’arme à deux mains, dans le modèle, avec un quart de dégâts par seconde de plus.
 
-**Ce qui est supposé** : le critique par point d’Agilité avant le niveau 60, une droite entre les deux bouts que donne Classic, 3,5 points pour 1 % au niveau 1 et 53 au niveau 60, et la part des coups de mêlée d’un Chasseur qui tire, un vingtième. Les combats ne connaissent que le niveau 60 : plus bas, seul le modèle parle.
+**Ce qui est supposé** : le critique par point d’Agilité avant le niveau 60, une droite entre les deux bouts que donne Classic, 3,5 points pour 1 % au niveau 1 et 53 au niveau 60, et la part des coups de mêlée d’un Chasseur qui tire, un vingtième. Plus bas, la bêta joue ses combats à chaque niveau.
 
 **Jugé par les combats**, sur quatre tenues à chacun des niveaux 45, 50, 55 et 59, une pièce à la fois et sans les bijoux : la première pièce proposée donne en moyenne 91 % de ce que donne la meilleure en Maîtrise des bêtes, 92 % en Précision, 92 % en mêlée, 90 % en hybride. Parmi les trois premières, 95 à 100 %. C’est une approximation : les formules sont celles du niveau 60.
 

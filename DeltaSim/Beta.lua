@@ -10,11 +10,11 @@ local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
 -- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10}
+local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10,HUNTER=10}
 B.from=from
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={81,.83,.98,1.10},ROGUE={176,.73,.81,.89},WARRIOR={31,.69,.81,.96},MAGE={144,.60,.68,.80}}
+B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01}}
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
 function B.place(ratio)
  local r=S.class and B.real[S.class.key]
@@ -51,15 +51,27 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- Ranks that this level allows and that the client does not know. It is believed only where it knows another rank of the same
 -- technique: a client that answers no to everything says nothing.
 local ladders={}
-local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or {}
+local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or DeltaSimHunterRanks or {}
 for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
 for word,rows in pairs(ranks) do
- if type(rows)=="table" and rows[1] then
+ if type(rows)=="table" and type(rows[1])=="table" then
   -- Every Paladin is born with the first rank of this one, under another number.
   local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
   for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
   ladders[#ladders+1]=ladder
  end
+end
+-- What the pet of a Hunter has learned, asked of its own book. Its master teaches it each skill, often late: a real pet is one or two
+-- ranks behind. As soon as it knows one skill of its class, those that it does not know are missing.
+local function untaught(ask,missing)
+ local bank=Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Pet
+ if not ranks.pet or not bank or ask==IsSpellKnown then return end
+ local none,any={},false
+ for _,rows in pairs(ranks.pet) do for _,row in ipairs(rows) do if row[2]<=S.live.level then
+  local ok,has=pcall(ask,row[1],bank)
+  if ok and plain(has) and has==true then any=true elseif ok and plain(has) and has==false then none[#none+1]=row[1] end
+ end end end
+ if any then for _,id in ipairs(none) do missing[id]=true end end
 end
 local missing,seen
 local function unlearned()
@@ -77,13 +89,22 @@ local function unlearned()
   end
   if any then for _,id in ipairs(none) do missing[id]=true end end
  end
+ untaught(ask,missing)
  return missing
 end
--- The points that the skill of a weapon in his hands still lacks, a wand included. One of another line starts over: the balance says what
--- that costs.
+-- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
+-- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).
+local function carried()
+ if not S.class.ammo then return end
+ local mine=DeltaSimCharacter.Shots()
+ local quiver=mine.quiver and ranks.quiver and ranks.quiver[mine.bag]
+ return {ammo=S.class.ammo[mine.ammo or 0],quiver=quiver or mine.quiver==false and 0 or nil}
+end
+-- The points that the skill of a weapon in his hands still lacks, a wand or a bow included. One of another line starts over: the balance
+-- says what that costs.
 local function lacking(b)
  local out
- for _,slot in ipairs(S.class.engine=="caster" and {18} or {16,17}) do
+ for _,slot in ipairs(S.class.engine=="caster" and {18} or ranks.aimed and {16,17,18} or {16,17}) do
   local i=DeltaSimCatalog.items[b.gear[slot]]
   local own=i and S.facts.skill(i)
   local lack=own and 5*S.live.level-own.skill or 0
@@ -93,7 +114,7 @@ local function lacking(b)
  return out
 end
 -- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
-function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned,b.role=nil,nil,nil end end
+function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned,b.shots,b.role=nil,nil,nil,nil end end
 -- The creature in front of him: it parries, it blocks and it strikes back.
 local function creature(level) return {level=level,armor=G.creature(level),front=true} end
 local fight={}
@@ -106,19 +127,19 @@ end
 -- What few players do in front of one creature, read in the real fights of thirty-one Paladins from level 13 to level 55
 -- (docs/AVANT-60.md): the Judgement of the Crusader first, three per cent more in twenty seconds, and a Consecration, a tenth of the
 -- damage for a quarter of the mana. Each one with the spells that show it. usual: one that most have, Rend for a Warrior in Battle
--- Stance. Only a fight of his own can say that he goes without.
-local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"},WARRIOR={noRend="rend"}})[S.class and S.class.key] or {}
+-- Stance. Only a fight of his own can say that he goes without. Those of a Hunter are in his own file (HunterCombat.lua, D.solo).
+local own=S.class and S.class.combat or {}
+local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"},WARRIOR={noRend="rend"}})[S.class and S.class.key] or own.solo or {}
 local usual={noRend=true}
 -- In a fight of his own he does what he did there: casts, by spell, in so many fights (Review.lua).
-function B.played(p,casts,fights)
+function B.played(p,casts,fights,pet)
+ -- What only his class can read in them: how long the wand of a Mage was in his hand (MageCombat.lua), what a Hunter and his pet did.
+ if own.played then return own.played(p,casts or {},fights or 1,pet or {}) end
  for key,word in pairs(habits) do
   local n=0
   for _,row in ipairs(ranks[word]) do n=n+(casts and casts[row[1]] or 0) end
   p.options[key]=n<.5*(fights or 1)
  end
- -- What only his class can read in them: how long the wand of a Mage was in his hand (MageCombat.lua).
- local class=S.class.combat
- if class and class.played then class.played(p,casts or {},fights or 1) end
 end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
 local build=M.build
@@ -127,7 +148,7 @@ function M.build(b,settings)
  if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
  -- role: the spells of a Mage follow the page that he reads, not only his talents.
- b.lack,b.unlearned,b.role=lacking(b),unlearned(),S.roles.now and S.roles.now.key or nil
+ b.lack,b.unlearned,b.shots,b.role=lacking(b),unlearned(),carried(),S.roles.now and S.roles.now.key or nil
  local p=build(b,settings)
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
  return p
@@ -197,8 +218,8 @@ function B.tell(sheet,trial,slot,near)
   if p.error then return end
   one={model=m,profile=p,item=near}
   one.terms,one.blind=Q.read(m,p)
-  -- Another weapon, and not only an object in the other hand.
-  for _,hand in ipairs({"mh","oh"}) do if not S.same(p[hand],m.ref[hand]) then one.armed=true end end
+  -- Another weapon, and not only an object in the other hand. Who shoots fights with his bow alone.
+  for _,hand in ipairs(own.arms and own.arms(p) or {"mh","oh"}) do if not S.same(p[hand],m.ref[hand]) then one.armed=true end end
   if key then
    known[key]=one;order[#order+1]=key
    if #order>200 then known[table.remove(order,1)]=nil end

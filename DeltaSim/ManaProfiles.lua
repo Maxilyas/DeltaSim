@@ -178,6 +178,21 @@ function M.preset(index,raid,race)
  local b={gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},name=S.modelName(x.name),level=60,race=race or "Human"}
  D.choose(b,index);M.raidMode(b,raid);return b
 end
+-- A cat strikes as fast as the beast that was tamed: Faster Attack I to VII, Slower Attack II and III (sim/hunter/pets.go). Its own speed
+-- says which one, once what quickens its owner is taken away, out of a fight. Nothing when the client does not say, or when no passive
+-- makes that speed: something else quickens it then.
+local PACES={.74,.8,1,1.17,1.25,1.33,1.43,1.54,1.67,2}
+local function pace(b)
+ local function speed(unit)
+  local ok,s=pcall(UnitAttackSpeed,unit)
+  return ok and not (issecretvalue and issecretvalue(s)) and type(s)=="number" and s>0 and s or nil
+ end
+ if type(UnitAttackSpeed)~="function" or InCombatLockdown and InCombatLockdown() then return end
+ local hers,his,mine=speed("pet"),speed("player"),db.items[b.gear[16]]
+ if not hers or not his then return end
+ local quick=2/hers/((mine and mine.speed or 2)/his)
+ for _,rate in ipairs(PACES) do if math.abs(quick/rate-1)<.012 then return rate~=1 and rate or nil end end
+end
 function M.live(state)
  local b=inventory()
  local r=C.Read(state)
@@ -194,6 +209,7 @@ function M.live(state)
    for k,v in pairs(class.families) do
     if name==v.name or name==k:gsub("(%l)(%u)","%1 %2") then b.options.pet=k end
    end
+   if b.options.pet=="Cat" then b.options.petSpeed=pace(b) end
   end
  end
  b.dpsVersion=1
@@ -250,10 +266,8 @@ function M.build(b,settings)
  settings=settings or {}
  local level=(not D.sheet or D.levels) and b.at or 60 -- D.levels: an engine that builds its sheet from here and knows every level
  local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
- p.level=level;p.unlearned=b.unlearned;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
+ p.level=level;p.unlearned=b.unlearned;p.shots=b.shots;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
- -- The pet of a Hunter keeps the creature busy: it looks at him.
- if hunter then p.target.front=nil end
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
@@ -303,6 +317,13 @@ function M.build(b,settings)
    if M.stoneFits(i,stone) then add(stone.stats);flat[s]=(flat[s] or 0)+(stone.flat or 0) end
   end
  end
+ -- What gives attack power or critical strikes gives as much to his shots, unless it says otherwise.
+ local function give(q)
+  add(q)
+  if q.crit and not q.rcrit then add({rcrit=q.crit}) end
+  if q.ap and not q.rap then add({rap=q.ap}) end
+ end
+ local both=hunter and give or add
  for id,n in pairs(p.sets) do
   -- Below level 60 the statistics of the other sets are read as where nothing fights, from the spells of their bonuses (Armory.lua):
   -- only a bonus that does something else is left out, and said.
@@ -312,21 +333,16 @@ function M.build(b,settings)
    gives,missed=db.setGives[id],false
    for qty in pairs(db.setOpen[id]) do missed=missed or n>=qty and not played[qty] end
   end
-  for qty,stats in pairs(gives or {}) do if n>=qty then add(M.setStats(id,qty,stats,here)) end end
+  for qty,stats in pairs(gives or {}) do if n>=qty then both(M.setStats(id,qty,stats,here)) end end
   if missed then warn(T("warn.set",db.setNames[id] or T("warn.anySet"))) end
  end
  if (p.sets[2101] or 0)>=4 and p.target.mob==1 then add({ap=36,rap=36}) end
  if (p.sets[2106] or 0)>=4 and p.target.mob==8 then add({ap=36}) end
- if (p.sets[261] or 0)>=2 and p.target.mob==6 then add({ap=30}) end
+ if (p.sets[261] or 0)>=2 and p.target.mob==6 then both({ap=30}) end
  for k,on in pairs(b.buffs) do if on then
   local a=db.buffs[k];if k~="trueshotAura" or not has.trueshotAura then add(a) end
   if a and a.crit then add({rcrit=a.crit}) end
  end end
- local function give(q)
-  add(q)
-  if q.crit and not q.rcrit then add({rcrit=q.crit}) end
-  if q.ap and not q.rap then add({rap=q.ap}) end
- end
  give(M.brews(b))
  for id in pairs(b.consumes) do
   local a=db.consumes[id]
@@ -360,8 +376,6 @@ function M.build(b,settings)
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if hunter and style~="sv_melee" and not p.bow then p.error=T("error.ranged") end
  if (not hunter or style=="sv_melee" or style=="sv_weave") and not p.mh then p.error=T("error.mainHand") end
- -- His shots and his pets only have the numbers of level 60.
- if hunter and bare then p.error=T("error.level") end
  local r=bare and {0,0,0,0} or races[b.race] or races.Human -- a bare character already has what his people adds
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult=mult
@@ -381,7 +395,9 @@ function M.build(b,settings)
  p.mp5=t.mp5 or 0
  local aim=.20*(has.carefulAim or 0)*p.intellect
  p.ap=(t.ap or 0)+(hunter and ((bare and bare.ap or 100)+p.strength+p.agility+aim) or ((bare and bare.ap or 160)+2*p.strength))
- p.rap=(t.rap or 0)+(hunter and ((bare and bare.rap or 110)+2*p.agility+aim+(has.trueshotAura and 90 or 0)) or 0)
+ -- Trueshot Aura, at the rank of his level (HunterCombat.lua).
+ local aura=has.trueshotAura and (hunter and bare and D.known(p).trueshot.points or 90) or 0
+ p.rap=(t.rap or 0)+(hunter and ((bare and bare.rap or 110)+2*p.agility+aim+aura) or 0)
  p.sp=(t.sp or 0)+.12*(has.championOfTheLight or 0)*p.intellect
  p.holy=t.holy or 0
  local hit=(t.hr or 0)/10+(has.surefooted or has.precision or 0)+(b.race=="Dwarf" and 1 or 0)
@@ -404,6 +420,6 @@ function M.build(b,settings)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
  -- The same pieces shorten the global cooldown of his spells. The counterweight only quickens the weapon.
  p.castHaste=p.hasteMult/(b.ench[16]==34 and 1.03 or 1)
- p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(p.options.noQuiver and 1 or 1.15)
+ p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(p))/100 or p.options.noQuiver and 1 or 1.15)
  return p
 end

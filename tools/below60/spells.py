@@ -4,6 +4,7 @@
     python tools/below60/logs.py dps MAGE --since 2026-12-05      alone on one creature: the real DPS beside the beta, then beside the same
                                                                   fight played as he plays it, and what he does with his time
 
+His level is not in a log: Class.level finds it, for one player in three has more talents than his own gives.
 The numbers of a spell are those of the addon, at the rank that he casts: a gap here is a gap of the addon. The log gives the rest, blow by
 blow: his spell power, his mana, the buffs that others gave him, how long his casts take."""
 import bisect,collections,statistics as st
@@ -71,6 +72,9 @@ function real.dps(b,a,casts)
  p.begins=a.begins
  return beta,E.Run(p,1500,5).dps
 end'''
+# How likely it is to have the talent points of so many levels more, none to five: what armor says of 532 players who strike (logs.py), and of the
+# demons of 41 Warlocks. Then how likely it is that somebody casts a rank and leaves the next one, that his level has, to the trainer.
+AHEAD,LATE=(.62,.02,.02,.02,.02,.30),.15
 class Class:
     """The addon of this class, and the names of its spells in a log: a channel strikes with another spell than the one that is cast."""
     def __init__(self,kind):
@@ -91,6 +95,24 @@ class Class:
                 hit=caster_ranks.hurts(q,'A_PERIODIC_TRIGGER_SPELL')['fires'] if numbers is caster_ranks.missiles else caster_ranks.ladder(dict(blizzard='BlizzardTriggered')[word])[j]
                 self.strikes[hit]=(word,j)
         self.fired=dict(self.vm.globals().DeltaSimClasses.active.combat.fires or {})
+        # Every spell of the class that has ranks, those of no fight included: each says which levels its caster can have.
+        self.rungs=[]
+        for name in caster_ranks.ladders:
+            l=[(i,int(caster_ranks.number('SpellLevel',caster_ranks.data[slice(*caster_ranks.place[i])].split('\n',1)[0]))) for i in caster_ranks.ladder(name) if i in caster_ranks.place]
+            if len(l)>1 and all(a[1]<b[1] for a,b in zip(l,l[1:])):self.rungs.append(l)
+    def level(self,p):
+        """His level. The talents say one that is up to five too high: a talent of the account gives their points sooner. What he wears and the
+        ranks that he casts set the least that it can be; a rank that he casts five times and more while the next one is never seen speaks
+        against each level that knows the next one."""
+        said=p['level'];seen=collections.Counter(e['abilityGameID'] for e in casts(p));need=self.vm.globals().DeltaSimLevels
+        least=max([need[g[0]] or 0 for g in p['gear'] if g[0]] or [0]);after=[]
+        for l in self.rungs:
+            used=[j for j,(i,_) in enumerate(l) if seen[i]]
+            if not used:continue
+            j=max(used);least=max(least,l[j][1])
+            if j+1<len(l) and sum(seen[i] for i,_ in l)>=5 and seen[l[j][0]]>=3:after.append(l[j+1][1])
+        worth=lambda k:AHEAD[k]*LATE**sum(n<=said-k for n in after) if said-k>=least else 0
+        return said-max(range(6),key=worth) if worth(0) or any(map(worth,range(6))) else said
     def talents(self,p):
         names=logs.NAMES[self.kind];return {names[str(i)]:r for i,r in p['talents'] if str(i) in names}
     def sheet(self,p,casts):
@@ -102,9 +124,10 @@ class Class:
             if used:missing+=l[max(used)+1:]
         return self.real.sheet(min(59,p['level']),code,','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18)),' '.join(map(str,missing)))
 def casts(p):return sorted((e for e in logs.events(p['code'],p['fights'],'Casts',p['who']) if e.get('sourceID')==p['who']),key=lambda e:e['timestamp'])
-def people(a):
-    """Who was read already: a question about the fights asks the site for nothing (logs.py read does it)."""
-    return [(n,p) for n,p in enumerate(logs.people(a.kind,a.since)) if n%a.parts==a.part and p['level']>=10 and logs.kept(p)]
+def people(a,K):
+    """Who was read already, at his own level: a question about the fights asks the site for nothing (logs.py read does it)."""
+    out=[(n,dict(p,level=K.level(p))) for n,p in enumerate(logs.people(a.kind,a.since)) if n%a.parts==a.part and logs.kept(p)]
+    return [(n,p) for n,p in out if p['level']>=10]
 def charged(kind,p):
     """How many stacks of that buff he wears at a time."""
     who,_,most,_=CHARGE.get(kind,(0,0,0,''));at,count,n=[],[],0
@@ -119,7 +142,7 @@ def rules(a):
     K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
     by=collections.defaultdict(lambda:collections.defaultdict(list));gaps=collections.defaultdict(lambda:[0,0,0.]);crit=collections.defaultdict(lambda:[0,0,0.]);wand=[];pace=[];shots=[0,0]
     talent,school=FROZEN.get(a.kind,('',''));gift,gifts=WAND.get(a.kind,('',(0,)));count=0;levels=set()
-    for n,p in people(a):
+    for n,p in people(a,K):
         C=casts(p);L=[e for e in C if e['type']=='cast' and e.get('resourceActor')==1 and e.get('classResources')];T=[e['timestamp'] for e in L]
         got=K.real.numbers(K.sheet(p,C))
         if len(L)<20 or isinstance(got,str):continue
@@ -206,7 +229,7 @@ def dps(a):
     K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
     K.quicker={w:[t for t in (dict(row.talents.cast.items()) if row.talents and row.talents.cast else {})] for w,row in K.vm.globals().DeltaSimCasters['class'].spells.items()}
     print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way');out=[]
-    for n,p in people(a):
+    for n,p in people(a,K):
         list_=[e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS];runs=alone(list_)
         total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
         if total<45:continue
