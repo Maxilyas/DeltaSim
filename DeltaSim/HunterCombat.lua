@@ -843,15 +843,18 @@ function D.fight(c,f,own,k)
  end
  local look
  if weave then
-  local loose
-  -- f.rush: a walk that starts under the kick's 30 % goes that fast until it ends.
+  local loose,rush -- rush: a walk that starts under the kick's 30 % goes that fast until it ends
   local function where(t)
    if t>=moveEnd then return dist end
-   if f.rush then
-    local gone=max(0,min(t,f.rush)-moveStart)*9.1+max(0,t-max(moveStart,f.rush))*p.run
+   return moveFrom+(dist-moveFrom)*(t-moveStart)/(moveEnd-moveStart)
+  end
+  if hasKick then
+   local steady=where
+   where=function(t)
+    if not rush or t>=moveEnd then return steady(t) end
+    local gone=max(0,min(t,rush)-moveStart)*9.1+max(0,t-max(moveStart,rush))*p.run
     return moveFrom+(dist>moveFrom and gone or -gone)
    end
-   return moveFrom+(dist-moveFrom)*(t-moveStart)/(moveEnd-moveStart)
   end
   local function wind(t)
    windEnd=t+.5/haste(t)
@@ -908,12 +911,12 @@ function D.fight(c,f,own,k)
   local function walk(t,to)
    local from=where(t)
    moveFrom,dist,moveStart=from,to,t
-   f.rush=kickUp>t and kickUp or nil
-   moveEnd=t+floor(trip(t,abs(to-from))*1000)/1000
+   rush=kickUp>t and kickUp or nil
+   moveEnd=t+floor((rush and trip(t,abs(to-from)) or abs(to-from)/p.run)*1000)/1000
    -- Moving cancels a running wind-up: the shot waits for the walk to end.
    windEnd=0;aim(t)
    at("stop",moveEnd,halt)
-   if to<=EDGE and from>EDGE then at("edge",t+trip(t,from-EDGE)+.000001,arrive) end
+   if to<=EDGE and from>EDGE then at("edge",t+(rush and trip(t,from-EDGE) or (from-EDGE)/p.run)+.000001,arrive) end
   end
   -- The line of default.apl the rotation would press now and when it can go off: now, or within the queue
   -- window. 'only' asks about one line, for the spell queued earlier.
@@ -986,7 +989,7 @@ function D.fight(c,f,own,k)
   local function restMoving(t)
    local line=dist>moveFrom and REACH or EDGE
    restMana=huge
-   restUntil=f.rush and moveStart+trip(moveStart,abs(line-moveFrom))-1e-6 or moveStart+(line-moveFrom)/(dist-moveFrom)*(moveEnd-moveStart)-1e-6
+   restUntil=rush and moveStart+trip(moveStart,abs(line-moveFrom))-1e-6 or moveStart+(line-moveFrom)/(dist-moveFrom)*(moveEnd-moveStart)-1e-6
    local cut=gcd>t and gcd or huge
    if cut<restUntil then restUntil=cut end
    option(t,markReady,price.mark)
@@ -1041,7 +1044,7 @@ function D.fight(c,f,own,k)
    if moving and not held and not line and d<REACH and d>EDGE then restMoving(t) end
   end
   own.pull=function()
-   dist,moveFrom,moveStart,moveEnd,f.rush=PULL,PULL,0,0,nil
+   dist,moveFrom,moveStart,moveEnd,rush=PULL,PULL,0,0,nil
    gcd,blocked,windEnd,natural,reactUntil,pauseUntil=0,0,0,0,0,0
    lastShot,lastMelee=-1,-2
    takeWindow=true
