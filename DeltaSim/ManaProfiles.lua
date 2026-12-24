@@ -169,6 +169,21 @@ function M.preset(index,raid,race)
  local b={gear=M.copy(x.gear),ench=M.copy(x.ench),suffix={},name=S.modelName(x.name),level=60,race=race or "Human"}
  D.choose(b,index);M.raidMode(b,raid);return b
 end
+-- A cat strikes as fast as the beast that was tamed: Faster Attack I to VII, Slower Attack II and III (sim/hunter/pets.go). Its own speed
+-- says which one, once what quickens its owner is taken away, out of a fight. Nothing when the client does not say, or when no passive
+-- makes that speed: something else quickens it then.
+local PACES={.74,.8,1,1.17,1.25,1.33,1.43,1.54,1.67,2}
+local function pace(b)
+ local function speed(unit)
+  local ok,s=pcall(UnitAttackSpeed,unit)
+  return ok and not (issecretvalue and issecretvalue(s)) and type(s)=="number" and s>0 and s or nil
+ end
+ if type(UnitAttackSpeed)~="function" or InCombatLockdown and InCombatLockdown() then return end
+ local hers,his,mine=speed("pet"),speed("player"),db.items[b.gear[16]]
+ if not hers or not his then return end
+ local quick=2/hers/((mine and mine.speed or 2)/his)
+ for _,rate in ipairs(PACES) do if math.abs(quick/rate-1)<.012 then return rate~=1 and rate or nil end end
+end
 function M.live(state)
  local b=inventory()
  local r=C.Read(state)
@@ -185,6 +200,7 @@ function M.live(state)
    for k,v in pairs(class.families) do
     if name==v.name or name==k:gsub("(%l)(%u)","%1 %2") then b.options.pet=k end
    end
+   if b.options.pet=="Cat" then b.options.petSpeed=pace(b) end
   end
  end
  b.dpsVersion=1

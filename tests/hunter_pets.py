@@ -28,6 +28,10 @@ DeltaSim/Catalog.lua):
    Thunderstomp strikes one enemy alone in the reference: it reads the area in the wrong column of the row.
 8. A Dragonbreath Chili breathes once in ten seconds at most, on every enemy in front
    (forever/consumables_dragonbreath_chili.go), for the Hunter and the Paladin as for the others.
+9. Every pet strikes each two seconds, a cat too unless it was tamed faster (hunter/pets.go, petAttackSpeeds). It
+   takes the melee haste of its owner at the next beat, one every 5.25 s (core/pet.go, PetUpdateInterval): the
+   fifteen seconds of Rapid Fire quicken it from one beat to another, two or three beats long. The pace of his own cat is read
+   from the client out of combat, beside what quickens him, and goes to wowsims.com with the rest.
 """
 import json,statistics,sys
 from pathlib import Path
@@ -118,7 +122,7 @@ def main():
         frenzy=-1
         for a,b in zip(attacks,attacks[1:]):
             gap=b[1]-a[1];total+=1
-            calm=not 3<a[1]<21.5  # Rapid Fire runs from 5 to 20 s.
+            calm=not 3<a[1]<27  # Rapid Fire runs from 5 to 20 s, and the pet keeps its haste until the next beat.
             if a[4] and calm and frenzy<=a[1]:after_crit.append(gap)
             if a[4]:frenzy=a[1]+8
             if calm and 1.56<gap<1.99:stretched+=1
@@ -168,6 +172,47 @@ def main():
     # 8. The chili: an interval between two breaths, and one strike for each enemy.
     alone,among=(crowd("Raptor",n,300,True)["Dragonbreath Chili"] for n in (1,3))
     assert 6.5<alone[0]<11 and abs(among[0]/alone[0]-1)<.05 and .78<alone[1]/alone[0]<.96 and 2.9<among[1]/alone[1]<3.1,(alone,among)
+    # 9. The moments when the running swing changes its pace, from the time of the blows around them.
+    vm.execute(HOOK)
+    lasts=[];starts=[]
+    for speed in (None,1.25):
+        b=M.preset(1,False,"Human");b.options.pet="Cat";b.options.petSpeed=speed
+        p=M.build(b,vm.table_from(dict(duration=60,durationVariation=0)));calm=2/(speed or 1)
+        for seed in range(1,41):
+            vm.execute("LOG={}");E.Run(p,1,seed)
+            blows=[float(l.split("|")[1]) for l in g.LOG.values() if l.startswith("Pet Attack|")];gaps=[b-a for a,b in zip(blows,blows[1:])]
+            quick=[i for i,x in enumerate(gaps) if x<calm-1e-3]
+            assert all(abs(x-calm)<2e-4 for i,x in enumerate(gaps) if not quick[0]<=i<=quick[-1]),(speed,gaps)
+            on=(1.4*blows[quick[0]+1]-blows[quick[0]]-calm)/.4;off=(calm+1.4*blows[quick[-1]]-blows[quick[-1]+1])/.4
+            starts.append(on);lasts.append(round((off-on)/5.25,2))
+    assert set(lasts)=={2.,3.} and lasts.count(3.)>.7*len(lasts),lasts # 15 s are 2.86 beats
+    assert min(starts)>5 and max(starts)<7+5.25 and max(starts)-min(starts)>4,(min(starts),max(starts))
+    vm.execute("DeltaSimEngine.trace=nil")
+    print(vm.execute("""
+    local M,L=DeltaSimProfiles,{family="Cat",pet=2,mine=nil,busy=false}
+    UnitCreatureFamily=function(unit) return unit=="pet" and L.family or nil end
+    local sheet=M.live(DeltaSimDB);local weapon=DeltaSimCatalog.items[sheet.gear[16] or 0]
+    local base=weapon and weapon.speed or 2
+    UnitAttackSpeed=function(unit) if unit=="pet" then return L.pet end return L.mine or base end
+    InCombatLockdown=function() return L.busy end
+    local function told() return M.live(DeltaSimDB).options.petSpeed end
+    local seen=0
+    for rate,name in pairs({[.74]="SlowerAttackIII",[.8]="SlowerAttackII",[1.17]="FasterAttackI",[1.25]="FasterAttackII",[1.33]="FasterAttackIII",[1.43]="FasterAttackIV",[1.54]="FasterAttackV",[1.67]="FasterAttackVI",[2]="FasterAttackVII"}) do
+     -- Alone, then under a haste of 15 % that its owner has too.
+     for _,quick in ipairs({1,1.15}) do L.pet,L.mine=2/rate/quick,base/quick;assert(told()==rate,rate) end
+     local b=M.preset(3,false,"Human");b.options.petSpeed=rate
+     assert(DeltaSim.exchange.fight(b,{target=M.target}):find('"petAttackSpeed":"'..name..'"',1,true),name);seen=seen+1
+    end
+    L.mine=nil
+    for _,pet in ipairs({2,1.1}) do L.pet=pet;assert(told()==nil,pet) end -- none, and a speed that no cat has
+    L.pet=1.6;L.busy=true;assert(told()==nil);L.busy=false
+    L.family="Boar";assert(told()==nil);L.family="Cat";assert(told()==1.25)
+    issecretvalue=function(v) return v==L.pet end;assert(told()==nil);issecretvalue=nil
+    UnitAttackSpeed=function() error("no pet") end;assert(told()==nil);UnitAttackSpeed=nil;assert(told()==nil)
+    assert(not DeltaSim.exchange.fight(M.preset(3,false,"Human"),{target=M.target}):find("petAttackSpeed",1,true))
+    return "The pace of his cat: "..seen.." of them read beside his own haste, and named for wowsims.com"
+    """))
+    print("Rapid Fire quickens the pet from beat to beat: %d times two of them, %d times three"%(lasts.count(2.),lasts.count(3.)))
     print("Against several enemies: %s; Swipe %.1f enemies, Lava Breath %.1f, Thunderstomp %.1f"%(", ".join("%s %.1f"%(v[0],crowd(k,3,100)[v[0]][3]) for k,v in several.items()),swipe[1]/swipe[0],breath[1]/breath[0],stomp[1]/stomp[0]))
     # The 19 families against the reference, at the working tolerance of the task.
     names={"Pet Attack"}|{a.name for a in module.petSkills.values()}

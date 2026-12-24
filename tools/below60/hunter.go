@@ -125,10 +125,6 @@ func play(a ask) (out map[string]any) {
 	p.Rotation = rotation(a)
 	p.InFrontOfTarget = a.Front
 	hunter.Held, hunter.Growls, hunter.AmmoDPS, hunter.QuiverHaste = a.Held, a.Growls, a.Ammo, a.Quiver
-	options := p.GetHunter().Options.ClassOptions
-	if options.PetType == proto.HunterOptions_Cat {
-		options.PetAttackSpeed = proto.HunterOptions_FasterAttackII
-	}
 	for skill := range proto.WeaponSkill_name {
 		lack := a.Lack[0]
 		if skill > 10 {

@@ -346,7 +346,10 @@ function D.fight(c,f,own,k)
  ------------------------------------------------------------------------------
  local petPace,petSwing,petSkill=nil,nil,nil
  local skills=0 -- how many things it can do with its focus
- local catSpeed=(O.pet=="Cat" and 1.25 or 1)*(O.cobra and 1.30 or 1)
+ -- Every pet strikes each two seconds, but for a cat that was tamed quicker or slower: Faster Attack I to VII, Slower Attack II and III
+ -- (hunter/pets.go, petAttackSpeeds). None of them unless the sheet says so: O.petSpeed, 1.25 for Faster Attack II.
+ local catSpeed=(O.petSpeed or 1)*(O.cobra and 1.30 or 1)
+ local lent,beatAt,pulse=1,0,0
  if pet then
   -- The swing before attack power, then two seconds of the pet's attack power: its own and a tenth of
   -- its owner's, kept from the summon (hunter/pets.go).
@@ -360,15 +363,18 @@ function D.fight(c,f,own,k)
   local magicMult=family/(1+pet.bonus/100)
   local lost=(low and k.dulled(5*diff) or diff)+(diff==3 and 1.8 or 0) -- from the critical strikes of a wound or a poison
   local frenzyChance=.20*(T.frenzy or 0)
-  -- The pet's attack speed: its own Frenzy and Trickster's Dance, and its owner's melee haste, which Rapid
-  -- Fire raises for every style and Quick Strikes for the melee one (core/pet.go, dynamic melee speed).
-  local function speed(t)
-   return p.hasteMult*catSpeed*f.speed*f.pack*(frenzy>t and 1.30 or 1)*(dance>t and 1.30 or 1)*(rapidUntil>t and 1.4 or 1)*(melee and quickUntil>t and 1.3 or 1)
-  end
+  -- Its owner lends it his melee haste, which Rapid Fire raises for every style and Quick Strikes for the melee one. It takes what he has at
+  -- the next beat, one every 5.25 s from an instant drawn with the fight, and keeps it until another one (core/pet.go,
+  -- TriggerDelayedPetInheritance). Its own Frenzy and Trickster's Dance quicken it at once.
+  local BEAT=5.25
+  local function lends(t) return p.hasteMult*f.speed*(rapidUntil>t and 1.4 or 1)*(melee and quickUntil>t and 1.3 or 1) end
+  local function speed(t) return lent*catSpeed*f.pack*(frenzy>t and 1.30 or 1)*(dance>t and 1.30 or 1) end
+  local function beat(t) beatAt=0;lent=lends(t);petPace(t) end
   -- A change of attack speed stretches or shortens what is left of the running swing (core/attack.go,
   -- rescaleSwing). Called when one of these effects starts; it wakes up again when the next one ends.
   petPace=function(t)
    if not petNext then return end
+   if beatAt==0 and lends(t)~=lent then beatAt=t+BEAT-(t-pulse)%BEAT;at("beat",beatAt,beat) end
    local rate=speed(t)
    if rate~=petRate then
     if petNext>t then petNext=t+(petNext-t)*petRate/rate;at("pet",petNext,petSwing) end
@@ -1197,6 +1203,7 @@ function D.fight(c,f,own,k)
   end
   local arrive=melee and .1 or 7/(8*(opener or 1+.3*(T.bestialSwiftness or 0)))
   frenzy,wrath,focusTime=0,0,0
+  lent,beatAt,pulse=p.hasteMult,0,5.25*roll("heartbeat")
   focus=opener==3.9 and 65 or opener and 80 or 100
   charge=opener==3.9 and rush/7 or 0
   local first=0
