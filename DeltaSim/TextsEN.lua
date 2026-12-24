@@ -565,7 +565,7 @@ local T={
  ["fact.title"]="Stat differences",
  ["context.beta"]="At your level",["tip.in.beta"]="at your level",["dock.worthBeta"]="Your DPS as DeltaSim estimates it, alone against a creature of your level. Beta: depending on how you play, you will do a little more or a little less.",
  ["beta.note"]="Beta. You are alone, face to face with a creature of your level that stands still.",
- ["beta.real.PALADIN"]="Real Paladins: half of them do 0.9 to 1.2 times this number.",["beta.real.ROGUE"]="Real Rogues: half of them do 0.8 to 0.9 times this number.",["beta.real.WARRIOR"]="Real Warriors, in dungeons: half of them do 0.7 to 1 times this number.",
+ ["beta.real.PALADIN"]="Real Paladins: half of them do 0.8 to 1.1 times this number.",["beta.real.ROGUE"]="Real Rogues: half of them do 0.8 to 0.9 times this number.",["beta.real.WARRIOR"]="Real Warriors, in dungeons: half of them do 0.7 to 1 times this number.",
  ["beta.try"]="My DPS (beta)",["beta.tryTip"]="Your estimated DPS at your level, and what each piece changes in it.\nTo go back to statistics alone: Settings, “My fight”.",
  ["beta.offer"]="I compare your stats. For your class, a beta also estimates your DPS at your level. Your real DPS is in “My real fights”.",
  ["beta.foe"]="level %d creature",

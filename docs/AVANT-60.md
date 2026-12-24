@@ -68,10 +68,10 @@ Le 23 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcra
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin | 55 | 1,09 fois l’estimation | de 0,93 à 1,17 |
+| Paladin, depuis le 5 décembre | 81 | 0,99 fois l’estimation | de 0,83 à 1,10 |
 | Voleur, depuis le 5 décembre | 39 | 0,85 fois | de 0,77 à 0,88 |
 
-- **Un Paladin fait un peu mieux que l’estimation** : en donjon les combats s’enchaînent, et Vengeance est déjà là quand le suivant commence.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,00, 0,98, 0,97, 0,99 et 1,10 fois, par tranche de dix.
 - **Un Voleur fait un peu moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
