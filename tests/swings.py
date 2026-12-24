@@ -3,8 +3,9 @@
     python tests/swings.py                 everything
     python tests/swings.py rogue cat       only these
 
-Using the Oil of Immolation or the Infernal Lasso, throwing a Magic Candle, a Slam without its talent: the main hand then waits
-for a whole swing and the off hand for half of one, from the end of the cast (core/attack.go, restartMeleeSwings). An explosive
+Using the Oil of Immolation or the Infernal Lasso, throwing a Magic Candle, a Slam without its talent, Lightning Mastery: the main
+hand then waits for a whole swing and the off hand for half of one, from the end of the cast (core/attack.go, restartMeleeSwings).
+No other spell that these engines play does it: every spell of the six classes was asked in the reference on 24 December 2026. An explosive
 and the crown of Serpentbane leave the swings alone. Several fights are drawn by lot and followed event by event: the weapons are
 made for the test, and nothing changes the speed of a swing but Slice and Dice and Flurry, whose share is known."""
 import sys
@@ -128,11 +129,15 @@ def shaman():
     long=dict(weapons=(990003,),race="Orc",options=dict(imbue="none",air="none",noRage=True))
     n=check("the oil of a Shaman",fights("SHAMAN.enhancement",consumes=(OIL,),**long),(3.6,0),least=40)
     n+=check("the Lasso of a Shaman",fights("SHAMAN.enhancement",gear={13:LASSO},**long),(3.6,0))
+    # Lightning Mastery restarts it too, though nothing is thrown (its row, 16166): pressed at the pull, it costs the first swing.
+    for talents,first in (({},lambda t:t<=.1),(dict(lightningMastery=1),lambda t:abs(t-3.6)<2e-3)):
+        for events,_,r in fights("SHAMAN.enhancement",talents,seconds=30,n=4,**long):
+            assert first(next(e[0] for e in events if e[1]=="main")) and (not talents or r.abilities["Lightning Mastery"].casts==1),events[:3]
     # The crown is a cast of a second and a half that states no flag: the swings go on at their pace.
     for events,_,r in fights("SHAMAN.enhancement",gear={1:CROWN},seconds=30,n=4,**long):
         times=[e[0] for e in events if e[1]=="main"]
         assert r.abilities["Serpentbane Crown"].casts==1 and all(abs(b-a-3.6)<2e-3 for a,b in zip(times,times[1:])),times
-    print("Shaman: %d waits after the oil and the Lasso, none after the crown OK"%n)
+    print("Shaman: %d waits after the oil and the Lasso, Lightning Mastery, none after the crown OK"%n)
 def cat():
     paw=dict(weapons=(990003,),race="Tauren")
     n=check("the oil of a cat",fights("DRUID.cat",consumes=(OIL,),**paw),(1,0),least=40)

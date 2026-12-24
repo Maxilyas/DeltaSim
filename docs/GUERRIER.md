@@ -93,6 +93,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - Don d’Arthas ajoute ses 8 dégâts après les multiplicateurs, avant l’armure.
 - La marque de Blackhand’s Breadth n’est que sur la première cible : les autres coups d’Enchaînement, de Tourbillon et d’Attaques circulaires n’en profitent pas (`rare.mark`).
 - Rien n’est lancé pendant la course du début, ni pendant l’incantation de Heurtoir.
+- Un lancer relance les coups d’arme (`sim/core/attack.go`, EV-0334) : l’Huile d’immolation, le lasso d’Infernal Lasso, et Heurtoir sans son talent. La main droite repart de zéro, la gauche de la moitié. La liste ne boit l’huile que quand rien d’autre ne part, deux à sept fois en trois minutes. En raid, avec la meilleure tenue, elle coûte 13 DPS à deux armes, 24 à deux mains, 22 pour Armes. Jusqu’à la 0.32, elle en rapportait 17.
 
 ## Limites
 

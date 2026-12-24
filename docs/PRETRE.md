@@ -77,7 +77,7 @@ Façon par façon, dans [VALIDATION.md](../VALIDATION.md#prêtre-ombre) : moins 
 - **Un talent ou un choix de jeu changé** : 26 cas, 0,1 % en moyenne, 0,3 % au pire (`python tests/priest.py gaps`).
 - **Une pièce changée** : 63 cas, 0,5 DPS d’erreur en moyenne, 6,3 au plus. Sans les trois pièces qui donnent de la hâte ([pourquoi](#écarts-voulus)), 0,2 et 0,7. Les 61 qui valent au moins 2 DPS vont dans le même sens dans les deux moteurs.
 - **Toutes les pièces à effet**, une seule fois : les 368 qu’un Prêtre peut porter et que cette tenue n’a pas déjà, 4 000 combats chacune. Hors hâte, seules s’écartent celles que DeltaSim annonce comme non comptées : quatre qui invoquent, Chained Essence of Eranikus, Farraki Kris.
-- **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 950 DPS contre 956 pour la tenue de raid de WoWSims, avec onze pièces en commun. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
+- **La recherche de la meilleure tenue**, partie d’une tenue de donjon et ouverte à tout le jeu : 951 DPS contre 954 pour la tenue de raid de WoWSims, avec quatorze pièces en commun. Sans enchantement, sur 1 500 combats, et sans honneur, réputations ni jetons, dont se sert celle de WoWSims.
 
 Pour refaire ces nombres : `python tests/combat_check.py --casters --save`, puis `multi_check.py` et `varied_check.py` avec les mêmes mots. `RS_DETAILS=all` montre le premier technique par technique.
 

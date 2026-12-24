@@ -21,6 +21,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Un saignement, un poison ou une brûlure de pièce** peut rater, et une nouvelle application remet ses battements à zéro. Chacun peut être critique, sauf ceux de cinq effets. Cinq saignements rencontrent l’armure, entière ou au dixième (`E.wounds`, dans `Engine.lua`).
 - **La blessure qu’ouvre une arme** compte comme une technique de la main droite : elle peut rater et être esquivée. Après un coup blanc de cette main, elle relance une fois tout ce que porte l’arme, enchantement et huile compris. Six armes en ouvrent de plus profondes sous 25 % de vie.
 - **Une hâte qui commence ou finit** raccourcit ou étire ce qui reste du coup d’arme déjà en route, celui de chaque main et celui du familier (`sim/core/attack.go`, `rescaleSwing`). Un tir ne bouge pas : seul son temps de visée change.
+- **Un lancer peut relancer le coup d’arme** (`sim/core/attack.go`, EV-0334). L’Huile d’immolation et le lasso d’Infernal Lasso font repartir de zéro le coup de la main droite, et de la moitié celui de la gauche. Une potion de mana, une grenade, une dynamite et Serpentbane Crown n’y touchent pas : la ligne de chaque sort le dit (`restarts`). Jusqu’à la 0.32, l’huile valait 19 DPS à tout le monde. En raid, elle en rapporte 7 à un Voleur Estropier et 2 au Chasseur en mêlée, et elle en coûte 5 à un Voleur à deux armes, 7 à 13 au Paladin.
 - **Un effet qui touche toujours** peut quand même être critique, aux seules chances de la classe (`critOnly`, dans `ManaEngine.lua`).
 - **Une amélioration** commence 10 ms après le coup qui la donne. La frappe de Furie-des-vents du même instant n’en profite pas. Felstriker fait exception : tout de suite, et 3,01 s.
 - **Un sort d’objet** rate selon les niveaux seuls, 17 % contre un boss avant le toucher. La compétence d’arme n’y change rien.
@@ -58,6 +59,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Il marche au début du combat** : la première morsure met 0,63 seconde à voler, une morsure de la deuxième seconde 0,51, les suivantes 0,3.
 - **Le tir suivant est chronométré avant que le tir en cours touche.** Une hâte qu’il déclenche ne sert qu’aux tirs d’après. Un projectile encore en vol à la fin du combat ne compte pas.
 - **Tir rapide** accélère aussi la mêlée, de 40 %.
+- **L’Huile d’immolation** brûle à 5 mètres : seul le Chasseur en mêlée s’en sert, et l’Atelier ne la propose qu’à lui. Jusqu’à la 0.32, qui tire en tirait 19 DPS.
 - **Le piment du dragon** souffle une fois toutes les dix secondes au plus, sur chaque ennemi. Jusqu’à la 0.30, le Chasseur et le Paladin soufflaient à chaque chance, sur un seul.
 - **Chaque attaque supplémentaire** peut réveiller Quick Strikes chez celui qui se bat au corps à corps, la frappe du Totem Furie-des-vents comprise (`sim/hunter/aspects.go`, EV-0136). Sans elle, il lui manquait 0,6 % de dégâts.
 - **L’effet d’un arc, d’une arbalète ou d’un fusil** se tire à chaque tir, et quand la Morsure de serpent part, pas quand elle ronge.
@@ -94,7 +96,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Ce qu’un coup déclenche vient 10 ms après lui** : les améliorations, puis les frappes du sceau, qui en profitent, puis la charge de Vengeance, dont elles ne profitent pas encore.
 - **Un saignement de pièce** prend les multiplicateurs du Paladin, Vengeance comprise. Un effet physique qui touche toujours prend aussi le talent des armes à deux mains (`own.scale`).
 - **La frappe du Totem Furie-des-vents** réveille les effets que porte l’arme, comme un coup de cette main.
-- **Ses bijoux** attendent qu’il ait marché jusqu’à la cible, 3,6 secondes environ.
+- **Ses bijoux** attendent qu’il ait marché jusqu’à la cible, 3,6 secondes environ. Serpentbane Crown s’incante une seconde et demie : elle passe avant tout le reste et retient sa liste, pas son arme (`own.casts`, dans `PaladinCombat.lua`).
 - **En chemin**, il regarde sa liste toutes les 150 à 350 ms : le premier regard à portée lance le Jugement, et le sceau suit une réaction plus tard, tout de suite avec l’Horion sacré.
 - **Un sort mis en file** part à la fin de son temps de recharge, sans que la liste soit relue : Consécration passe alors avant un sceau devenu possible entre-temps (`sim/core/spell_queueing.go`).
 - **Ses librams et ses gants de joueur contre joueur** changent un sceau, un jugement ou l’Horion sacré : `D.read`, dans `PaladinCombat.lua`, les nomme un par un.
@@ -105,7 +107,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **Consécration**, relancée dès qu’elle est prête, garde le dernier battement de la précédente.
 - **Les sceaux et les Échos se lisent avec un temps de réaction**, 150 à 350 ms, comme le ferait un joueur.
 
-**À court de mana, une rotation bascule** pour quelques points. Le Paladin Vindicte le mieux équipé, en raid, fait 702 DPS, 715 avec 10 points de mana en moins au départ, 726 avec 40 en plus (700 combats). Au Chasseur Précision, c’est une incantation de plus ou de moins de Sniper Shot. Avant de conclure sur un écart, décaler `p.mana` de quelques points.
+**À court de mana, une rotation bascule** pour quelques points. Le Paladin Vindicte le mieux équipé, en raid, fait 727 DPS, 735 avec 10 points de mana en moins au départ, 714 avec 40 en plus (700 combats). Au Chasseur Précision, c’est une incantation de plus ou de moins de Sniper Shot. Avant de conclure sur un écart, décaler `p.mana` de quelques points.
 
 ## Le Voleur avant le niveau 60
 
@@ -376,10 +378,10 @@ Sans [la bêta](AVANT-60.md), aucun combat, aucun DPS avant le niveau 60 : la pa
 | 1 % de toucher | 4 | 8 | 11 | 18 | 25 | 29 | 3 à 29 |
 | 1 dégât/s de l’arme | 14 | 14 | 14 | 14 | 14 | 14 | 14 |
 
-- **Les dégâts des sorts valent presque la Force.** Sceaux, jugements et Frappe sacrée sont du Sacré, qu’aucune armure n’arrête. Les poids que publie WoWSims pour le niveau 60 disent la même chose : 2,4 pour la Force, 1,95 pour les sorts, 1,48 pour l’Intelligence. DeltaSim comptait 1,2 pour les sorts.
+- **Les dégâts des sorts valent presque la Force.** Sceaux, jugements et Frappe sacrée sont du Sacré, qu’aucune armure n’arrête. Au niveau 60, avec sa tenue de raid, WoWSims publie 2,4 pour la Force, 1,46 pour les sorts, 1,11 pour l’Intelligence. DeltaSim comptait 1,2 pour les sorts.
 - **L’Intelligence** ne vaut que son mana jusqu’à Champion de la Lumière, pris aux niveaux 35 à 39 : cinq points en font 60 % de dégâts des sorts.
 - **La formule commune des pourcentages** était trop basse pour lui, sauf pour la hâte : 1,4 fois pour le critique, 2 pour le toucher, 2,8 pour l’expertise, qui évite deux parades et esquives à la fois.
-- **Le toucher à distance** ne sert qu’au Marteau de courroux et aux jugements de piété et de fureur : 1 % en vaut **2**, 0,3 Endurance pour qui tient. WoWSims publie 2,5 au niveau 60, contre 38,8 pour 1 % de toucher. Compté comme le toucher, il mettait Trueaim Gauntlets, des gants d’archer, en tête de ses conseils au niveau 55.
+- **Le toucher à distance** ne sert qu’au Marteau de courroux et aux jugements de piété et de fureur : 1 % en vaut **2**, 0,3 Endurance pour qui tient. WoWSims publie 1,9 au niveau 60, contre 33,6 pour 1 % de toucher. Compté comme le toucher, il mettait Trueaim Gauntlets, des gants d’archer, en tête de ses conseils au niveau 55.
 - **La vitesse d’une arme à deux mains** compte à partir du niveau 20. Le Sceau d’autorité frappe sept fois par minute pour 70 % d’un coup, si long que soit le coup. À dégâts par seconde égaux, une seconde de plus vaut 14 à 19 % des dégâts de l’arme : Corpsemaker (3,8) passe devant Morbid Dawn (2,9). Le Sceau de piété, lui, suit la vitesse.
 - **L’effet d’une arme compte entier**, quand les autres classes en comptent la moitié : les coups que donnent ses sceaux et sa Frappe sacrée tirent l’effet de nouveau (`sim/paladin/seal_of_righteousness.go`). Un dégât par seconde d’effet a valu 1,1 à 1,7 dégât par seconde de l’arme entre les niveaux 20 et 39.
 - **Une arme à une main et un bouclier** allongent son tour de 15 % à niveau égal. Une arme à deux mains tenue, DeltaSim ne lui en propose plus d’autre sorte à partir du niveau 20.
