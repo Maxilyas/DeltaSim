@@ -95,6 +95,11 @@ function F.fit(text,size,w)
  end
  return (out:gsub("[%s,:]+$","")).."…"
 end
+-- A name on one line: smaller when it is too long, and cut only when the smallest size does not hold it either.
+function F.snug(text,size,w,least)
+ while size>(least or 11) and F.width(text,size)>w do size=size-1 end
+ return F.fit(text,size,w),size
+end
 -- A statistic in its own words, or in its short ones when they do not fit.
 function F.word(cell,size,w)
  if not cell.brief or F.width(cell.text,size)<=w then return cell.text end

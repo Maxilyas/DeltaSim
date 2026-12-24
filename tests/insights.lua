@@ -76,8 +76,9 @@ assert(#printed>n and printed[n+1]:find("Pièce suivie dans le butin",1,true))
 mockEnd(561);mockDrain(60000)
 -- The four known fights set the length and the level of the target, and forget what was measured in another one.
 local before=S.auto.inputs()
-for _,q in ipairs({{2,45,62,0},{3,15,60,0},{4,30,63,0},{1,180,63,5}}) do
- I.preset(q[1]);assert(d.duration==q[2] and d.target.level==q[3] and d.durationVariation==q[4])
+-- Alone, the creature faces the player.
+for _,q in ipairs({{2,45,62},{3,15,60,true},{4,30,63},{1,180,63}}) do
+ I.preset(q[1]);assert(d.duration==q[2] and d.target.level==q[3] and d.durationVariation==5 and d.target.front==q[4])
  assert(not S.same(before,S.auto.inputs()));before=S.auto.inputs()
 end
 -- The target of the player: type and armor of a known boss, the armor chosen by the player for the others.

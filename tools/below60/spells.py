@@ -1,0 +1,234 @@
+"""Real fights of a class that casts, beside its engine: what logs.py answers to rules and dps for such a class (docs/AVANT-60.md).
+
+    python tools/below60/logs.py rules MAGE --since 2026-12-05    each spell against its formula, misses, critical strikes, the wand
+    python tools/below60/logs.py dps MAGE --since 2026-12-05      alone on one creature: the real DPS beside the beta, then beside the same
+                                                                  fight played as he plays it, and what he does with his time
+
+The numbers of a spell are those of the addon, at the rank that he casts: a gap here is a gap of the addon. The log gives the rest, blow by
+blow: his spell power, his mana, the buffs that others gave him, how long his casts take."""
+import bisect,collections,statistics as st
+import caster_ranks,logs,modules
+# What a buff of the group adds to the critical strikes of spells: Rallying Cry, Songflower, Slip'kik, Leader of the Pack, Moonkin.
+CRIT={'22888':10,'15366':5,'22820':3,'24932':3,'24907':3}
+SHOT=5019
+# Talents that make a critical strike surer on a frozen target: these characters do not count for the rate of these schools.
+FROZEN={'MAGE':('shatter','frost')}
+# A buff that turns a share of the Intellect into spell power, for each of its stacks, that the spell power of the log leaves out: the number
+# of the Arcane Charge there, and the spell that gives itself one more.
+CHARGE={'MAGE':(1337226,.12,4,'arcaneBlast')}
+# The talent that makes the shots of a wand stronger, and by how much for each rank.
+WAND={'MAGE':('wandSpecialization',(0,.13,.25))}
+LUA=r'''
+local M,E,D,C,db=DeltaSimProfiles,DeltaSimEngine,DeltaSimClasses.active.combat,DeltaSimCharacter,DeltaSimCatalog
+local spells=DeltaSimCasters.class.spells
+real={}
+function real.trees() local out={};for j,t in ipairs(DeltaSimData.talentTrees) do local q={};for i,v in ipairs(t.talents) do q[i]=v.key..":"..v.max end;out[j]=table.concat(q," ") end;return table.concat(out,"|") end
+function real.sheet(level,code,gear,missing)
+ local b={gear={},ench={},suffix={},talents=C.ParseTalentString(code) or {},buffs=M.copy(D.own or {}),consumes={},stones={},poisons={},options={},race="Human",level=level,at=level,warnings={},name="real",loose=true,unlearned={}}
+ for slot,id in gear:gmatch("(%d+)=(%d+)") do if db.items[tonumber(id)] then b.gear[tonumber(slot)]=tonumber(id) end end
+ for id in missing:gmatch("%d+") do b.unlearned[tonumber(id)]=true end
+ return b
+end
+local function settings(foe,seconds) return {duration=seconds,durationVariation=seconds*.35,rates={},target={level=foe,armor=DeltaSimGrowth.creature(foe),front=true}} end
+-- word, spell, school, points, share, what talents multiply, their critical strikes, hit in points: one line for each spell of the sheet.
+function real.numbers(b)
+ local p=M.build(b,settings(b.at,20))
+ if p.error then return p.error end
+ local out={}
+ local function talents(row,field,times)
+  local n=times and 1 or 0
+  for name,effect in pairs(row.talents and row.talents[field] or {}) do local v=D.V(p.talents,name,effect);n=times and n*(1+v/100) or n+v end
+  return n
+ end
+ local rows=D.known(p,spells)
+ for word,row in pairs(rows) do
+  if row.base and row.coef and row.school then
+   out[#out+1]=table.concat({word,row.school,row.base+(row.gain or 0),row.coef,talents(row,"direct",true),talents(row,"crit"),talents(row,"hit"),row.binary and 1 or 0},",")
+  end
+ end
+ local best=0
+ local power={}
+ for _,school in ipairs(D.schools) do best=math.max(best,p.power[school]);power[#power+1]=school..":"..p.power[school] end
+ local w=p.bow
+ return table.concat(out," "),table.concat(power," "),best,p.spellCrit-p.intellect*p.critPerInt,p.critPerInt,p.baseMana,p.manaMult,p.spellHit,p.pierce,w and (w.min+w.max)/2 or 0,w and w.speed or 0,p.wandHit or 0
+end
+-- The same character in the fight of the beta, then in his own: as much spell power, mana and haste as the log says, and his habits.
+function real.dps(b,a,casts)
+ local p=M.build(b,settings(a.foe,a.seconds))
+ if p.error then return p.error end
+ local best=0
+ for _,school in ipairs(D.schools) do best=math.max(best,p.power[school]) end
+ p.sp=math.max(0,a.power-best)
+ if a.mana then
+  local old=p.intellect
+  p.intellect=(a.mana/p.manaMult-p.baseMana-20)/15+20;p.mana=a.mana
+  p.spellCrit=p.spellCrit+(p.intellect-old)*p.critPerInt-1 -- the sheet is a Human's, who strikes critically once more in a hundred
+ end
+ p.spellCrit=p.spellCrit+a.crit
+ p.castSpeed=a.speed or p.castSpeed
+ local beta=E.Run(p,1500,5).dps
+ if D.played then D.played(p,casts,a.fights) end
+ p.begins=a.begins
+ return beta,E.Run(p,1500,5).dps
+end'''
+class Class:
+    """The addon of this class, and the names of its spells in a log: a channel strikes with another spell than the one that is cast."""
+    def __init__(self,kind):
+        try:
+            import lupa.luajit21 as J
+            modules.LuaRuntime=J.LuaRuntime
+        except ImportError:pass
+        self.kind,self.vm=kind,modules.load(kind);self.vm.execute('DeltaSimArmory.extend()');self.vm.execute(LUA,name='spells.py');self.real=self.vm.globals().real
+        self.trees=[[q.split(':') for q in t.split()] for t in self.real.trees().split('|')]
+        self.ranks={w:[q[1] for q in l.values()] for w,l in self.vm.globals().DeltaSimCasterRanks.items() if l[1]}
+        self.seconds={q[1]:q[5] for w,l in self.vm.globals().DeltaSimCasterRanks.items() if l[1] for q in l.values() if q[9] and (q[5] or 0)>=1.5 and q[6] and q[6]>8}
+        self.casts={i:(w,j) for w,l in self.ranks.items() for j,i in enumerate(l)};self.strikes=dict(self.casts)
+        caster_ranks.text(kind)
+        for word,_,numbers in caster_ranks.CLASSES[kind][2]:
+            if len(self.ranks.get(word,()))==0 or numbers in(caster_ranks.blow,caster_ranks.burn,caster_ranks.none,caster_ranks.gives):continue
+            for j,i in enumerate(self.ranks[word]):
+                q=caster_ranks.spell(i)
+                hit=caster_ranks.hurts(q,'A_PERIODIC_TRIGGER_SPELL')['fires'] if numbers is caster_ranks.missiles else caster_ranks.ladder(dict(blizzard='BlizzardTriggered')[word])[j]
+                self.strikes[hit]=(word,j)
+        self.fired=dict(self.vm.globals().DeltaSimClasses.active.combat.fires or {})
+    def talents(self,p):
+        names=logs.NAMES[self.kind];return {names[str(i)]:r for i,r in p['talents'] if str(i) in names}
+    def sheet(self,p,casts):
+        """His sheet, without the ranks that his level has and that he never casts though he casts another one of the same spell."""
+        got=self.talents(p);code='-'.join(''.join(str(min(int(m),got.get(k,0))) for k,m in t).rstrip('0') for t in self.trees)
+        seen=collections.Counter(self.strikes[e['abilityGameID']] for e in casts if e['abilityGameID'] in self.strikes);missing=[]
+        for word,l in self.ranks.items():
+            used=[j for (w,j) in seen if w==word]
+            if used:missing+=l[max(used)+1:]
+        return self.real.sheet(min(59,p['level']),code,','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18)),' '.join(map(str,missing)))
+def casts(p):return sorted((e for e in logs.events(p['code'],p['fights'],'Casts',p['who']) if e.get('sourceID')==p['who']),key=lambda e:e['timestamp'])
+def people(a):
+    """Who was read already: a question about the fights asks the site for nothing (logs.py read does it)."""
+    return [(n,p) for n,p in enumerate(logs.people(a.kind,a.since)) if n%a.parts==a.part and p['level']>=10 and logs.kept(p)]
+def charged(kind,p):
+    """How many stacks of that buff he wears at a time."""
+    who,_,most,_=CHARGE.get(kind,(0,0,0,''));at,count,n=[],[],0
+    for e in sorted((e for e in logs.events(p['code'],p['fights'],'Buffs',p['who']) if e.get('abilityGameID')==who),key=lambda e:e['timestamp']):
+        n=dict(applybuff=1,applybuffstack=min(most,e.get('stack',n+1)),removebuff=0,removebuffstack=e.get('stack',n-1)).get(e['type'],n);at.append(e['timestamp']);count.append(n)
+    def held(t):
+        k=bisect.bisect_right(at,t)-1;return count[k] if k>=0 else 0
+    return held
+def crits(e):return sum(CRIT.get(b,0) for b in (e.get('buffs') or '').split('.'))
+
+def rules(a):
+    K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
+    by=collections.defaultdict(lambda:collections.defaultdict(list));gaps=collections.defaultdict(lambda:[0,0,0.]);crit=collections.defaultdict(lambda:[0,0,0.]);wand=[];pace=[];shots=[0,0]
+    talent,school=FROZEN.get(a.kind,('',''));gift,gifts=WAND.get(a.kind,('',(0,)));count=0;levels=set()
+    for n,p in people(a):
+        C=casts(p);L=[e for e in C if e['type']=='cast' and e.get('resourceActor')==1 and e.get('classResources')];T=[e['timestamp'] for e in L]
+        got=K.real.numbers(K.sheet(p,C))
+        if len(L)<20 or isinstance(got,str):continue
+        count+=1;levels.add(p['level'])
+        rows,power,best,crit0,perInt,base,mult,hit,pierce,shot,speed,_=got
+        rows={q[0]:[q[1]]+list(map(float,q[2:])) for q in (r.split(',') for r in rows.split())};power={k:float(v) for k,v in (q.split(':') for q in power.split())}
+        list_=logs.blows(p);foe=logs.foes(list_,armor);taken=K.talents(p);held=charged(a.kind,p);_,part,most,itself=CHARGE.get(a.kind,(0,0,0,''))
+        for e in list_:
+            i,kind=e['abilityGameID'],e.get('hitType')
+            if i==SHOT:
+                shots[0]+=1;shots[1]+=kind==0
+                if kind==1 and e.get('unmitigatedAmount') and shot:wand.append(e['unmitigatedAmount']/shot/(1+gifts[taken.get(gift,0)]))
+            if e.get('tick') or i not in K.strikes or kind not in(0,1,2):continue
+            word,_=K.strikes[i];row=rows.get(K.fired.get(word,word))
+            if not row:continue
+            of,points,share,times,extra,more,binary=row
+            k=bisect.bisect_right(T,e['timestamp']+30)-1
+            g=max(-8,min(4,foe[e['targetID']]-p['level'])) if e['targetID'] in foe else None
+            if g is not None:q=gaps[g];q[0]+=1;q[1]+=kind==0;q[2]+=max(0,(17 if g>=3 else 4+g)-hit-more-(pierce/6 if binary else 0))
+            if not kind or k<0:continue
+            now=L[k]['classResources'][0].get('max') or 0
+            if now and g is not None and not(taken.get(talent) and of==school):
+                q=crit[g];q[0]+=1;q[1]+=kind==2;q[2]+=crit0-1+((now/mult-base-20)/15+20)*perInt+extra+crits(e)
+            # The spell power of the cast that sent it, at most six seconds before: that of his best school, less what this one lacks.
+            j=next((j for j in range(k,max(-1,k-8),-1) if e['timestamp']-T[j]<=6000 and K.strikes.get(L[j]['abilityGameID'],(0,))[0]==word),None)
+            if j is None or not e.get('unmitigatedAmount'):continue
+            sp=(L[j].get('spellPower') or 0)+part*min(most,held(T[j]-20)+(word==itself))*((now/mult-base-20)/15+20)
+            if word=='arcaneWrath':sp+=.05*now # a share of all his mana
+            by[word][n].append(e['unmitigatedAmount']/((points+share*(sp-best+power.get(of,0)))*times))
+        line=[e['timestamp'] for e in C if e['abilityGameID']==SHOT and e['type']=='cast']
+        near=[(y-x)/1000 for x,y in zip(line,line[1:]) if y-x<4000]
+        if speed and len(near)>=8:pace.append(st.median(near)/speed)
+    print('%d characters, levels %d to %d\n\nspell             hits  characters  seen/computed, the median of each: middle, half of them'%(count,min(levels),max(levels)))
+    for word,d in sorted(by.items(),key=lambda q:-sum(map(len,q[1].values()))):
+        m=[st.median(l) for l in d.values() if len(l)>=6]
+        if len(m)>=2:
+            q=st.quantiles(m,n=4) if len(m)>3 else (min(m),0,max(m));print('%-14s %7d  %10d  %13.3f   %.3f to %.3f'%(word,sum(map(len,d.values())),len(m),st.median(m),q[0],q[2]))
+    print('\ncreature   spells   missed  computed      hits  critical  computed')
+    for g,(n,m,w) in sorted(gaps.items()):
+        c=crit[g]
+        if n>=100 and c[0]:print('%+8d %8d  %6.1f %% %6.1f %%  %8d  %6.1f %% %6.1f %%'%(g,n,100*m/n,w/n,c[0],100*c[1]/c[0],c[2]/c[0]))
+    if wand:print('\nThe wand: %d shots, %.3f of its damage, %.1f %% missed%s'%(shots[0],st.median(wand),100*shots[1]/shots[0],', a shot every %.2f of its speed'%st.median(pace) if pace else ''))
+
+def alone(list_,pause=5000):
+    """Stretches of twelve seconds and more on one creature, without a pause of more than five: a long cast takes three and a half."""
+    out,cur=[],[]
+    def close():
+        if len(cur)>=4 and cur[-1]['timestamp']-cur[0]['timestamp']>=12000:out.append(list(cur))
+    for e in list_:
+        same=cur and (e['targetID'],e.get('targetInstance'),e['fight'])==(cur[0]['targetID'],cur[0].get('targetInstance'),cur[0]['fight']) and e['timestamp']-cur[-1]['timestamp']<=pause
+        if not same:close();cur=[]
+        cur.append(e)
+    close();return out
+def haste(K,C,taken):
+    """How much quicker than the row his casts are, when enough of them say it: a buff of the group, a people."""
+    begun,seen={},[]
+    for e in C:
+        i=e['abilityGameID']
+        if e['type']=='begincast':begun={i:e['timestamp']}
+        elif e['type']=='cast' and i in begun and i in K.seconds:
+            word=K.casts[i][0];want=K.seconds[i]-.1*max((taken.get(t,0) for t in K.quicker.get(word,())),default=0);took=(e['timestamp']-begun.pop(i))/1000
+            if .7<took/want<1.05:seen.append(want/took)
+    return st.median(seen) if len(seen)>=8 else None
+def time(K,runs,C,speed):
+    """What his time goes to on one creature: casts, the wand, nothing. A twentieth of a second at a time."""
+    T=[e['timestamp'] for e in C];out=collections.Counter()
+    for r in runs:
+        first,last=r[0]['timestamp']/1000,r[-1]['timestamp']/1000;used=[];begun=None
+        for e in C[bisect.bisect_left(T,first*1000-7000):bisect.bisect_right(T,last*1000+4000)]:
+            i,t=e['abilityGameID'],e['timestamp']/1000
+            if e['type']=='begincast':begun=(t,i)
+            elif i==SHOT:used.append((t-1.5,t,'wand'));begun=None
+            elif i in K.casts or i in K.strikes:
+                if begun and begun[1]==i:used.append((begun[0],max(t,begun[0]+1.5/speed),'casts'))
+                else:used.append((t,t+1.5/speed,'casts') if i in K.casts else (t-.75,t,'casts'))
+                begun=None
+        n=int((last-first)/.05);line=['nothing']*(n+1)
+        for x,y,what in used:
+            for k in range(max(0,int((x-first)/.05)),min(n,int((y-first)/.05))):
+                if line[k]!='casts':line[k]=what
+        for w in line:out[w]+=.05
+    return out
+def dps(a):
+    K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
+    K.quicker={w:[t for t in (dict(row.talents.cast.items()) if row.talents and row.talents.cast else {})] for w,row in K.vm.globals().DeltaSimCasters['class'].spells.items()}
+    print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way');out=[]
+    for n,p in people(a):
+        list_=[e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS];runs=alone(list_)
+        total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
+        if total<45:continue
+        total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000 # half a pause on each side
+        C=casts(p);L=[e for e in C if e['type']=='cast' and e.get('resourceActor')==1 and e.get('classResources')];T=[e['timestamp'] for e in L]
+        power,mana,first,used,crit=[],[],[],collections.Counter(),[]
+        for r in runs:
+            x,y=bisect.bisect_left(T,r[0]['timestamp']-1500),bisect.bisect_right(T,r[-1]['timestamp'])
+            for e in L[x:y]:power.append(e.get('spellPower') or 0);mana.append(e['classResources'][0].get('max') or 0);used[e['abilityGameID']]+=1
+            if x<y and mana[-1]:first.append(L[x]['classResources'][0]['amount']/max(1,L[x]['classResources'][0].get('max') or 1))
+            crit+=[crits(e) for e in r]
+        if not power:continue
+        near=logs.foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near];level=min(59,p['level']);speed=haste(K,C,K.talents(p))
+        b=dict(seconds=min(60,total/len(runs)),foe=min(63,round(st.mean(levels)) if levels else level),power=st.mean(power),mana=st.median([m for m in mana if m] or [0]) or None,crit=st.mean(crit),speed=speed,begins=min(1,st.mean(first)) if first else None,fights=len(runs))
+        got=K.real.dps(K.sheet(p,C),K.vm.table_from({k:v for k,v in b.items() if v is not None}),K.vm.table_from(dict(used)))
+        if isinstance(got,str):print('%5d  %s'%(p['level'],got));continue
+        real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/total;share=time(K,runs,C,speed or 1);s=sum(share.values())
+        out.append((p['level'],real/got[0],real/got[1],share['wand']/s,share['nothing']/s))
+        print('%5d %4d %8.0f %5.0f%% %7.0f%% %6.0f %6.0f %8.0f %11.2f %13.2f'%(p['level'],b['foe'],total,100*out[-1][3],100*out[-1][4],real,*got,*out[-1][1:3]))
+    def middle(l):
+        q=st.quantiles(l,n=4) if len(l)>3 else (min(l),0,max(l));return '%.2f in the middle, half of them between %.2f and %.2f'%(st.median(l),q[0],q[2])
+    if out:print('%d characters. Beside the beta: %s. Beside his own way: %s'%(len(out),middle([q[1] for q in out]),middle([q[2] for q in out])))
+    for low in range(10,60,10):
+        l=[q for q in out if low<=q[0]<low+10]
+        if l:print('levels %d-%d, %2d characters: the wand has %2.0f %% of the time in the middle, %2.0f %% on the average; nothing, %2.0f %%'%(low,low+9,len(l),100*st.median(q[3] for q in l),100*st.mean(q[3] for q in l),100*st.median(q[4] for q in l)))

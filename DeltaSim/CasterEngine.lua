@@ -41,7 +41,7 @@ function E.Prepare(p)
    local use=X.uses[id]
    local other=not use and DeltaSimItems.items[id] and DeltaSimItems.items[id].onUse
    if other and other.observed and p.rates["summon"..other.observed] then use={cd=other.cd,category=other.category,categoryCd=other.categoryCd,summon=p.rates["summon"..other.observed],dur=other.dur or 1} end
-   if use and (not use.only or use.only==class.key) then c.uses[#c.uses+1]={id=id,def=use,name=name};c.effects[#c.effects+1]=name end
+   if use and (not use.only or use.only==class.key) and D.quick(p,use.cd) then c.uses[#c.uses+1]={id=id,def=use,name=name};c.effects[#c.effects+1]=name end
   end
   local enchant=X.enchants[p.ench[slot]]
   if enchant then add(enchant,db.enchants and db.enchants[p.ench[slot]] and db.enchants[p.ench[slot]].name or tostring(p.ench[slot])) end
@@ -56,7 +56,7 @@ function E.Prepare(p)
  -- it off as well (core/racials.go, RequireDamageComponent).
  if p.race=="Undead" then
   local harm=.04*p.maxHealth
-  add({id=1260201,on="damage",dots=true,chance=.3,icd=15,kind="bolt",bare=true,bolts={{school="shadow",min=harm,max=harm}}},"Touch of the Grave")
+  add({id=1260201,on="damage",dots=true,shots=true,chance=.3,icd=15,kind="bolt",bare=true,bolts={{school="shadow",min=harm,max=harm}}},"Touch of the Grave")
  end
  if DeltaSimUseOrder then DeltaSimUseOrder.sort(c.uses) end
  local mob=p.target.mob
@@ -71,8 +71,9 @@ function E.NewFight(c)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  local enc=p.target
  local cursed=enc.curseOfElements and 1.10 or 1
- local level=max(0,min(3,(enc.level or 63)-60))
- local resisted=level==3 and 17 or 4+level -- the points of misses before any hit
+ local above=D.above(p)
+ local resisted=above==3 and 17 or 4+above -- the points of misses before any hit
+ local wall=8*p.level+19 -- what piercing is weighed against, 499 at level 60 (core/spell_resistances.go)
  local wants=-99 -- the hit that his spells still lack before any buff, the one that lacks the most
  local crowd=enc.count and enc.count>=2 and min(8,floor(enc.count)) or 1
  local crowdFrom,crowdTo=enc.addStart or 0,enc.addEnd or huge
@@ -298,7 +299,7 @@ function E.NewFight(c)
  -- A partial resistance is worth its mean: the share that piercing takes back.
  local function pierced()
   local points=p.pierce+pierce
-  local part=points/(points+499)
+  local part=points/(points+wall)
   return part>=.01 and part or 0,points
  end
  local function weigh(S)
@@ -712,7 +713,8 @@ function E.NewFight(c)
  local function armored(amount)
   local e=p.target
   local gone=max(e.exposeArmor and 2250 or 0,e.sunder and 450*min(5,1+floor(t/1.5)) or 0)+((e.faerieFire or e.curseOfRecklessness) and 505 or 0)+(e.armorReduction or 0)
-  return (amount+(e.giftOfArthas and 8 or 0))*max(.25,5500/(5500+max(0,(e.armor or 3731)-gone)))
+  local constant=400+85*p.level -- 5,500 at level 60
+  return (amount+(e.giftOfArthas and 8 or 0))*max(.25,constant/(constant+max(0,(e.armor or 3731)-gone)))
  end
  -- One blow of an item: no spell power, no talent. u is the rest of the roll that set it off.
  local function bolt(q,rule,b)
@@ -751,7 +753,7 @@ function E.NewFight(c)
  end
  local function effect(q)
   local rule=q.rule
-  local l={id=q.id,chance=rule.chance,rate=rule.ppm and rule.ppm/60,icd=rule.icd or 0,ready=0,area=rule.area,once=rule.once,noCrit=rule.noCrit,any=rule.any,levels=rule.levels}
+  local l={id=q.id,chance=rule.chance,rate=rule.ppm and rule.ppm/60,icd=rule.icd or 0,ready=0,area=rule.area,once=rule.once,noCrit=rule.noCrit,any=rule.any,levels=rule.levels,shots=rule.shots}
   local low,span=rule.mana and rule.mana[1] or 0,rule.mana and rule.mana[2]-rule.mana[1] or 0
   local play
   if rule.kind=="buff" then
@@ -869,7 +871,7 @@ function E.NewFight(c)
   elseif race=="Gnome" then f.racial=major({name="Eureka!",cd=120,play=function() wear(f.eureka) end});f.eureka={mods={direct=1.1,price=.9},dur=8}
   elseif race=="NightElf" then f.racial=major({name="Elune's Light",cd=180,play=function() wear(f.elune) end});f.elune={stats={sc=10},dur=15} end
  end
- racial()
+ if D.quick(p,120) then racial() end
  for _,entry in ipairs(c.uses) do use(entry) end
  for _,key in ipairs({"potion","rune"}) do
   local id=p[key]
@@ -934,10 +936,61 @@ function E.NewFight(c)
   end
  end
 
+ -- ---- the wand: a channel that costs no turn (core/wand.go, common/shared/wand_shoot.go). Its first shot leaves half a second later at the
+ -- soonest, and a whole pace after the last cast, channel or shot. Before each shot the list is asked again: anything else that it finds
+ -- takes the place. A shot has no spell power, pierces nothing and sets off what a blow would, not what a spell does; what the target takes more
+ -- of its school counts (own.bolt). mult: what the talents of the class make of it.
+ local function wand(mult)
+  local w=p.bow
+  if not w then return end
+  local gap=5*min(3,(enc.level or 63)-p.level)-(w.skill or 0)
+  local miss=max(0,5+gap*(gap>10 and .2 or .1)-p.wandHit)
+  local solid=w.school=="physical"
+  local heard -- the effects that a shot sets off too
+  local shot={name="Shoot",proc=true,r=record("Shoot")}
+  shot.land=function()
+   if not heard then heard={};for i=1,#onDamage do if onDamage[i].shots then heard[#heard+1]=onDamage[i] end end end
+   if #heard>0 then hear(heard,shot,nil,false) end
+  end
+  local low,span=w.min,w.max-w.min
+  local r,again=shot.r,-huge -- again: when its clock last started
+  mult=(solid and 1 or (mult or 1)*cursed)*always
+  local one
+  local function shoot()
+   again=t
+   r.casts=r.casts+1
+   if trace and trace.cast then trace.cast(t,"Shoot",0) end
+   local u=roll("wand")*100
+   if u<miss then r.miss=r.miss+1;return end
+   local amount=(low+span*roll("wand damage"))*mult
+   if solid then amount=armored(amount) elseif own.bolt then amount=amount*own.bolt(w.school) end
+   local critical=u>=100-(1-miss/100)*(p.spellCrit+crit)
+   flying=flying+1
+   arriveAt[flying],arriving[flying],arriveDamage[flying],arriveCrit[flying],sent[flying]=t+f.distance/20,shot,critical and amount*1.5 or amount,critical,t
+  end
+  one=spell({name="Shoot",school="arcane"},{harmful=false,act=function()
+   r.casts=r.casts-1 -- the shots are counted, not the hand that takes the wand
+   channel,beats,pace,onOver,paying=one,huge,hasted(w.speed),nil,false
+   beat=max(t+.5,again+pace)
+   onBeat=function()
+    local S
+    credit(t)
+    repeat S=list(FREE) until S~=true or casting
+    if casting or S and S~=one then channel=nil;lookAt=casting and castEnd or max(t,gcdAt) else shoot() end
+   end
+  end})
+  local finish,halt=complete,stop
+  complete=function(S) finish(S);if S~=one then again=t end end
+  stop=function() halt();again=t end
+  local reset=c.ready
+  c.ready=function() again=-huge;if reset then reset() end end
+  return one
+ end
+
  D.fight(c,f,own,{roll=roll,record=record,spell=spell,burn=burn,miss=function(S) if S.seen~=version then weigh(S) end return S.miss end,spellPower=spellPower,sweep=sweep,strike=strike,landed=landed,deal=deal,send=send,cast=cast,targets=targets,
   touch=touch,wave=wave,pulses=pulses,pay=pay,spirit=function() return spirit*doubled end,crit=function() return p.spellCrit+crit end,speed=function() return speed end,
   wear=wear,shed=shed,soon=soon,stack=stack,count=count,set=set,raise=raise,seen=seen,seenUp=seenUp,seenDown=seenDown,react=react,
-  ready=ready,usable=usable,cost=cost,castTime=castTime,begin=begin,start=start,hasted=hasted,major=major,take=take,others=others,room=room,gain=gain,clock=clock,buff=buff,
+  ready=ready,usable=usable,cost=cost,castTime=castTime,begin=begin,wand=wand,start=start,hasted=hasted,major=major,take=take,others=others,room=room,gain=gain,clock=clock,buff=buff,
   -- Whether a is shorter than b, two equal times aside.
   shorter=function(a,b) return a<b-SAME end,
   now=function() return t end,left=left,full=function() return full end,casting=function() return casting end,held=function() return pick end,
@@ -1043,12 +1096,13 @@ function E.NewFight(c)
   for i=1,#schools do power[schools[i]]=p.power[schools[i]] end
   direct,ticks,price=1,1,1
   full=p.mana
-  mana,steady,spirit,doubled,surge,share,boost=full,p.mp5/5,p.spirit,1,1,min(1,p.castingRegen),1
+  mana,steady,spirit,doubled,surge,share,boost=full*(p.begins or 1),p.mp5/5,p.spirit,1,1,min(1,p.castingRegen),1 -- begins: the part of his mana that he has as the fight starts, all of it unless a measure says otherwise
   guided=p.spirit
   flows()
   lastTick,paidAt,restAt=0,-10,-10
   fading,waiting,flying,reaction,drawn=huge,0,0,.25,-huge
   lookAt,gcdAt,casting,channel,pick,own.hold,c.dry=0,0,nil,nil,nil,nil,nil
+  if c.ready then c.ready() end
   own.reset()
   play()
   return n

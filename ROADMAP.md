@@ -4,9 +4,9 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.32 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.33 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Le DPS « bêta » avant le niveau 60 pour les autres classes**, après le Paladin et le Voleur : le Guerrier, le Mage et le Chasseur d’abord ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
+3. **Le DPS « bêta » avant le niveau 60 pour les quatre classes qui restent** : le Démoniste, le Prêtre Ombre, le Chaman et le Druide ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
 4. **Allumer la bêta d’office**, quand elle aura servi en jeu sans surprise.
 5. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
 6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.

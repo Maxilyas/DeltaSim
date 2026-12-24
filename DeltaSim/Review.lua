@@ -389,16 +389,23 @@ local function form(ui,F,T,X,Y,w,h)
  F.input(ui,X+236,Y+176,120,32,"realTime",R.seconds or tostring(DeltaSimDB.duration),function(text) R.seconds=text end,function(text) R.seconds=text end)
  F.button(ui,X+372,Y+176,140,32,T("real.save"),function() R.seconds=R.seconds or tostring(DeltaSimDB.duration);R.manual() end,"red",nil,14)
 end
+-- A technique that does next to nothing still does something.
+local function little(v) return not v and "–" or v>0 and v<.5 and "< 1" or whole(v) end
 local function report(ui,F,T,r,X,Y,w,h)
  F.well(ui,X,Y,w,h)
  local ratio=r.model and r.model>0 and r.dps/r.model
  -- The sentence first, then the two numbers behind it.
  -- Before level 60 the estimate is on trial as much as the player.
- local text=ratio and S.beta.on() and T("beta.ratio",math.floor(ratio*100+.5)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
- F.text(ui,X+20,Y+10,w-40,28,text,ratio and F.gold or F.ink,16)
+ local place,real
+ if ratio and S.beta.on() then place,real=S.beta.place(ratio) end
+ -- One short fight is luck for a good part: he has his place among them once a minute was counted.
+ local sure=place and r.duration>=60
+ local function hundred(v) return math.floor(v*100+.5) end
+ local text=sure and T("beta.ratio."..place,T("folk."..S.class.key),hundred(ratio)) or ratio and S.beta.on() and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ F.text(ui,X+20,Y+10,w-40,28,F.fit(text,16,w-40),ratio and F.gold or F.ink,16)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
- local top=max(r.dps,r.model or 0,1)
+ local top=max(r.dps,r.model or 0,place and real[4]*r.model or 0,1)
  local wide=w-250
  for j,v in ipairs({{T("real.you"),r.dps,"FFD94F"},{T(S.beta.on() and "beta.model" or "real.model"),r.model,"8FC7FF"}}) do
   local y=Y+66+(j-1)*26
@@ -407,13 +414,25 @@ local function report(ui,F,T,r,X,Y,w,h)
   if v[2] then F.fill(ui,X+141,y+5,(wide-2)*v[2]/top,12,v[3]) end
   F.text(ui,X+w-100,y,80,22,v[2] and whole(v[2]) or "?",F.ink,15,"RIGHT")
  end
+ -- Where the half in the middle of the real players of his class stands, beside the same estimate.
+ local lower=place and 26 or 0
+ if place then
+  local y,folk=Y+118,T("beta.folk",T("folk."..S.class.key))
+  local function at(j) return (wide-2)*real[j]*r.model/top end
+  F.text(ui,X+20,y,120,22,F.fit(folk,13,118),F.dim,13)
+  F.nine(ui,"skin4","bar",X+140,y+4,wide,14,{4,4},1)
+  F.fill(ui,X+141+at(2),y+5,at(4)-at(2),12,"5FA86B")
+  F.fill(ui,X+140+at(3),y+5,2,12,"FFFFFF")
+  F.text(ui,X+w-110,y,90,22,whole(real[2]*r.model).."–"..whole(real[4]*r.model),F.dim,13,"RIGHT")
+  ui.hit(X+16,y,w-36,24,nil,folk.."\n"..T("beta.among",real[1],T("folk."..S.class.key)))
+ end
  if r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
  local rows=techniques(r)
- local y=Y+130
+ local y=Y+130+lower
  F.text(ui,X+20,y,w-220,20,T("real.by"),F.gold,14)
  F.text(ui,X+w-190,y,80,20,T("real.you"),F.dim,12,"RIGHT");F.text(ui,X+w-100,y,80,20,T(S.beta.on() and "beta.model" or "real.model"),F.dim,12,"RIGHT")
  y=y+24
- local shown=math.floor((h-240)/30)
+ local shown=math.floor((h-240-lower)/30)
  R.page=max(1,min(R.page or 1,max(1,#rows-shown+1)))
  for j=0,shown-1 do
   local v=rows[R.page+j]
@@ -421,16 +440,17 @@ local function report(ui,F,T,r,X,Y,w,h)
   local at=y+j*30
   local limit=rows[1].top
   ui.icon(X+20,at+2,24,nil,v.id)
-  F.text(ui,X+52,at,160,27,F.fit(called(v),13,158),F.ink,13)
+  local name,size=F.snug(called(v),13,158)
+  F.text(ui,X+52,at,160,27,name,F.ink,size)
   if v.real then F.fill(ui,X+216,at+5,max(1,(w-420)*v.real/limit),8,"FFD94F") end
   if v.model then F.fill(ui,X+216,at+15,max(1,(w-420)*v.model/limit),8,"8FC7FF",.8) end
-  F.text(ui,X+w-190,at,80,27,v.real and whole(v.real) or "–",F.ink,14,"RIGHT")
-  F.text(ui,X+w-100,at,80,27,v.model and whole(v.model) or "–",F.dim,14,"RIGHT")
+  F.text(ui,X+w-190,at,80,27,little(v.real),F.ink,14,"RIGHT")
+  F.text(ui,X+w-100,at,80,27,little(v.model),F.dim,14,"RIGHT")
   ui.hit(X+16,at,w-36,28,nil,T("real.match"),nil,nil,v.id)
  end
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
- F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
+ F.text(ui,X+20,Y+h-78,w-240,40,F.lay(r.warn or r.advice or place and not sure and T("beta.short") or r.carried and T("real.carried",r.carried[1],r.carried[2]) or T(r.pet and next(r.pet) and (demon and "real.demon" or "real.pet") or r.source and (demon and "real.noDemon" or S.class.key=="HUNTER" and "real.noPet") or "real.check"),12,w-244,2),F.dim,12,nil,2)
  F.button(ui,X+w-206,Y+h-50,190,38,T(S.busy and "action.stop" or r.model and "real.again" or "real.compare"),function() if S.busy then S.stop() else R.compare() end end,S.busy and "dark" or "red",T("real.compareTip"),14)
 end
 -- A fight that nothing simulates: the number of the game, then each technique, how often it was used and what one use dealt.
@@ -475,7 +495,8 @@ local function counted(ui,F,T,r,X,Y,w,h)
   if not v then break end
   local at=y+j*30
   ui.icon(X+20,at+2,24,nil,v.id)
-  F.text(ui,X+52,at,160,27,F.fit(called(v),13,158),F.ink,13)
+  local name,size=F.snug(called(v),13,158)
+  F.text(ui,X+52,at,160,27,name,F.ink,size)
   F.fill(ui,X+216,at+9,max(1,(w-450)*v.real/rows[1].top),9,"FFD94F")
   F.text(ui,X+w-222,at,66,27,digits(v.real),F.ink,14,"RIGHT")
   F.text(ui,X+w-154,at,66,27,v.times and whole(v.times) or "–",F.dim,14,"RIGHT")
