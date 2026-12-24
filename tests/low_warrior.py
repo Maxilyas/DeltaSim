@@ -96,6 +96,7 @@ function low.any(level,k)
  for _,o in ipairs({"rend","overpower","hamstring","dance","cooldowns"}) do if u()<.2 then b.options[o]=u()<.5 end end
  if u()<.1 then b.options.recklessness=true end
  if u()<.1 then b.options.sunder=pick({"keep","none"}) end
+ if u()<.1 then b.options.shoutRank7,b.options.heroicRank9=true,true end
  if u()<.1 then b.buffs.battleShout=true end
  if u()<.4 then b.lack={[16]=math.floor(u()*5*level),[17]=math.floor(u()*5*level)} end
  if u()<.4 then b.unlearned={};for _,ranks in pairs(R) do for _,r in ipairs(ranks) do if u()<.4 then b.unlearned[r[1]]=true end end end end
@@ -113,7 +114,8 @@ function low.storm(level,k)
  local r,again=E.Run(p,3,k),E.Run(M.build(b,d),3,k)
  assert(r.dps==r.dps and r.dps>=0 and r.dps<1e5,"a strange number")
  for i=1,3 do assert(r.samples[i]==again.samples[i],"not the same twice") end
- local known=D.known(p)
+ local known,c=D.known(p),E.Prepare(p)
+ assert(c.heroic==(known.heroic and known.heroic[3] or 0) and c.shout<=115,"a rank of level 60 at level "..level)
  for name,a in pairs(r.abilities) do assert(a.casts==0 or not WORDS[name] or known[WORDS[name]],name.." is not learned at level "..level) end
  return r.dps
 end

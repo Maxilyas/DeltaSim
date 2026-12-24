@@ -43,8 +43,8 @@ CHANGES={**{k:v for k,v in reference.CHANGES.items() if k in('sim/core/constants
 		}
 	}
 '''),
-  # Once in half an hour: the addon never plays it below level 60, and the reference would as soon as it is there.
-  ('	warrior.registerRecklessness()\n',''),*learnt('BerserkerRage Bloodrage Charge Intercept Hamstring Rend SunderArmor Cleave Overpower Slam Whirlwind Execute ThunderClap')],
+  # The list leaves these two aside, and the reference would press them as soon as they are there.
+  ('	warrior.registerRecklessness()\n',''),('	warrior.registerBerserkerRage()\n',''),*learnt('Bloodrage Charge Intercept Hamstring Rend SunderArmor Cleave Overpower Slam Whirlwind Execute ThunderClap')],
  'sim/warrior/stances.go':[('spellData.TacticalMastery.ValueAt(1) +','core.TernaryFloat64(spellData.TacticalMastery.Learned(), spellData.TacticalMastery.ValueAt(1), 0) +')],
  'sim/warrior/charge.go':[('spellData.Charge.ByID(11578)','spellData.Charge.Highest()')],
  'sim/warrior/overpower.go':[('spellData.Overpower.ByID(11585)','spellData.Overpower.Highest()')],
@@ -96,7 +96,7 @@ def fights():
     add('weaker',40,3,above=-3);add('weaker',20,4,above=-2,seconds=40)
     add('undead',40,6,mob=8,race='Undead');add('giant',44,6,mob=5)
     add('unlearned',34,2,unlearned=(11564,20658,6548,6192));add('unlearned',46,3,'dual',unlearned=(1680,2458))
-    add('long cooldowns',50,2,'dual',seconds=40,options=dict(cooldowns=True),race='Orc');add('no Rend',30,3,options=dict(rend=False))
+    add('long cooldowns',50,2,'dual',seconds=40,options=dict(cooldowns=True),race='Troll');add('no Rend',30,3,options=dict(rend=False))
     # Weapons that do something, one of them twice as much in front (Engine.lua, faced) and one half as much, then two enchants. The
     # reference plays none under item level 40 (sim/core/item_effects.go).
     for level,id,hand,front in ((40,286430,'shield',True),(40,286430,'shield',False),(50,12791,'dual',True),(36,869,'dual',True),(42,12469,'two',True),(42,871,'dual',True),(44,2291,'two',True),(45,9478,'dual',True),(45,10626,'two',True)):

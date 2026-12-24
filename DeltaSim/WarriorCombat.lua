@@ -168,8 +168,9 @@ function E.Prepare(p)
  -- Whirlwind holds Fury in Berserker Stance, from the level that teaches it on.
  if low then habits.zerk,habits.recklessness=style~="arms" and ranks.berserker~=nil and ranks.whirlwind~=nil,false end
  c.habits=habits
- c.shout=O.shoutRank7 and 139 or ranks.shout and floor(rank"shout"+rank("shout",4)*(min(level,rank("shout",5))-rank("shout",2))+1e-6) or 0
- c.heroic=O.heroicRank9 and 157 or rank"heroic"
+ -- The two ranks that a book teaches are for level 60.
+ c.shout=not low and O.shoutRank7 and 139 or ranks.shout and floor(rank"shout"+rank("shout",4)*(min(level,rank("shout",5))-rank("shout",2))+1e-6) or 0
+ c.heroic=not low and O.heroicRank9 and 157 or rank"heroic"
  c.cleave,c.execute,c.executeRage,c.hamstring=rank"cleave",rank"execute",rank("execute",4),rank"hamstring"
  c.rend,c.rendLasts,c.overpower,c.slam,c.mortal,c.thirst,c.sunderArmor=rank"rend",rank("rend",4),rank"overpower",rank"slam",rank"mortal",rank"thirst",rank"sunder"
  -- What comes back in two minutes or more, talents, powers of a people and worn pieces: who fights one creature after the other
@@ -1340,6 +1341,7 @@ function E.NewFight(c)
  -- When something that lasts `lasts` can be used again: at once if it comes back before the end, otherwise with the
  -- end of the fight (apl_values_spell.go, Can use CD multiple times).
  local function worthIt(at,cd,lasts)
+  if solo then return at end -- his list below level 60 presses them as they come
   local left=duration-at
   if left>cd+lasts/2 or left<=lasts then return at end
   return duration-lasts
