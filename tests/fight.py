@@ -469,7 +469,7 @@ def told(vm):
     assert where in text,text
     if vm.eval("DeltaSim.beta.possible()"):
         assert not vm.eval("DeltaSim.beta.on()")
-        for offer in ("une bêta estime aussi ton DPS à ton niveau.","Mon DPS (bêta)","Ton DPS estimé à ton niveau"):assert offer in text,text;text=text.replace(offer,"")
+        for offer in ("Une bêta estime aussi ton DPS à ton niveau.","Mon DPS (bêta)","Ton DPS estimé à ton niveau"):assert offer in text,text;text=text.replace(offer,"")
     return text.replace(where,"")
 def low_level(token):
     vm=display.session(token,first=True,level=27)
@@ -481,7 +481,7 @@ def low_level(token):
         # A class with several roles has its choice there, at every level (tests/classes.py checks that page).
         vm.execute('assert(not model().blocked and engineCalls==0);DeltaSim.essential.navigate(3);DeltaSim.Draw();assert(not DeltaSim.lastDrawError)')
         text=told(vm)
-        assert "DPS" not in text and ("Je compare tes statistiques." if vm.eval("DeltaSim.beta.possible()") else "Avant le niveau 60, je ne simule pas de combat") in text,text
+        assert "DPS" not in text and "Je compare tes statistiques." in text,text
         print(token,": level 27 shows its roles, no number, no fight OK")
         return
     vm.execute('''

@@ -402,8 +402,9 @@ local function report(ui,F,T,r,X,Y,w,h)
  -- One short fight is luck for a good part: he has his place among them once a minute was counted.
  local sure=place and r.duration>=60
  local function hundred(v) return math.floor(v*100+.5) end
- local text=sure and T("beta.ratio."..place,T("folk."..S.class.key),hundred(ratio)) or ratio and S.beta.on() and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
- F.text(ui,X+20,Y+10,w-40,28,F.fit(text,16,w-40),ratio and F.gold or F.ink,16)
+ local text=sure and T("beta.ratio."..place,T("folk."..S.beta.who()),hundred(ratio)) or ratio and S.beta.on() and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ local line,size=F.snug(text,16,w-40,13)
+ F.text(ui,X+20,Y+10,w-40,28,line,ratio and F.gold or F.ink,size)
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(r.dps,r.model or 0,place and real[4]*r.model or 0,1)
@@ -425,7 +426,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   F.fill(ui,X+141+at(2),y+5,at(4)-at(2),12,"5FA86B")
   F.fill(ui,X+140+at(3),y+5,2,12,"FFFFFF")
   F.text(ui,X+w-110,y,90,22,whole(real[2]*r.model).."–"..whole(real[4]*r.model),F.dim,13,"RIGHT")
-  ui.hit(X+16,y,w-36,24,nil,folk.."\n"..T("beta.among",real[1],T("folk."..S.class.key)))
+  ui.hit(X+16,y,w-36,24,nil,folk.."\n"..T("beta.among",real[1],T("folk."..S.beta.who())))
  end
  if r.carried then ui.hit(X+16,Y+62,w-36,54,nil,T("real.carried",r.carried[1],r.carried[2]).."\n"..T("real.carriedTip")) end
  local rows=techniques(r)
@@ -441,7 +442,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   local at=y+j*30
   local limit=rows[1].top
   ui.icon(X+20,at+2,24,nil,v.id)
-  local name,size=F.snug(called(v),13,158)
+  local name,size=F.snug(called(v),13,158,10)
   F.text(ui,X+52,at,160,27,name,F.ink,size)
   if v.real then F.fill(ui,X+216,at+5,max(1,(w-420)*v.real/limit),8,"FFD94F") end
   if v.model then F.fill(ui,X+216,at+15,max(1,(w-420)*v.model/limit),8,"8FC7FF",.8) end
@@ -496,7 +497,7 @@ local function counted(ui,F,T,r,X,Y,w,h)
   if not v then break end
   local at=y+j*30
   ui.icon(X+20,at+2,24,nil,v.id)
-  local name,size=F.snug(called(v),13,158)
+  local name,size=F.snug(called(v),13,158,10)
   F.text(ui,X+52,at,160,27,name,F.ink,size)
   F.fill(ui,X+216,at+9,max(1,(w-450)*v.real/rows[1].top),9,"FFD94F")
   F.text(ui,X+w-222,at,66,27,digits(v.real),F.ink,14,"RIGHT")
@@ -507,7 +508,8 @@ local function counted(ui,F,T,r,X,Y,w,h)
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
  if arms then weapons(ui,F,T,arms,X,Y+h-60-block,w) end
- F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(S.live.level<60 and "real.low" or "real.only"),12,w-44,2),F.dim,12,nil,2)
+ local hint=S.beta.hint()
+ F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(S.live.level<60 and "real.low" or "real.only")..(hint and " "..hint or ""),12,w-44,2),F.dim,12,nil,2)
 end
 -- The measures as text. The client lets a player copy out of a box, and nothing leaves by itself.
 local function copying(ui,F,T,X,Y,w,h)
@@ -537,5 +539,5 @@ function R.draw(ui,X,Y,w,h)
  elseif R.form or not r then form(ui,F,T,x,Y,wide,h)
  elseif simulated() and (not r.fights or S.beta.on()) then report(ui,F,T,r,x,Y,wide,h)
  else counted(ui,F,T,r,x,Y,wide,h) end
- if R.error then F.text(ui,x+20,Y+h-34,wide-240,24,F.fit(R.error,12,wide-244),F.tone.down,12);ui.hit(x+20,Y+h-34,wide-240,24,nil,R.error) end
+ if R.error then F.text(ui,x+20,Y+h-42,wide-240,34,F.lay(R.error,12,wide-244,2),F.tone.down,12,nil,2);ui.hit(x+20,Y+h-42,wide-240,34,nil,R.error) end
 end

@@ -203,6 +203,9 @@ function M.hunt(e,target,seen)
 end
 -- The types of the game, with one hand when both exist. Staves and polearms take stones and oils too: no Rogue holds one.
 local subclasses={Axe=0,Mace=4,Polearm=6,Sword=7,Staff=10,Fist=13,Dagger=15}
+-- Those of the lower levels are in no preparation (Tips.lua): only the beta asks what one brings.
+M.coats={}
+function M.stone(id) return id and (db.consumes[id] or M.coats[id]) or nil end
 function M.stoneFits(i,stone)
  local n=i and subclasses[i.wt]
  return n and stone and stone.kind==6 and (not stone.mask or math.floor(stone.mask/2^n)%2==1)
@@ -432,7 +435,7 @@ function M.build(b,settings)
     if slot==16 or slot==17 then p.enchants[slot==16 and "mh" or "oh"]=e.id end
     if M.partialEnchant(e) then effect(M.rateKey(e.id,true),e.name) end
    elseif b.ench[slot] then warn(T("warn.enchant",b.ench[slot],M.slotNames[slot])) end
-   local stone=db.consumes[b.stones[slot]]
+   local stone=M.stone(b.stones[slot])
    if M.stoneFits(i,stone) then
     p.stones[slot]=b.stones[slot];add(stone.stats); flat[slot]=(flat[slot] or 0)+(stone.flat or 0)
    elseif stone then warn(T("warn.stone",stone.name,i.name)) end

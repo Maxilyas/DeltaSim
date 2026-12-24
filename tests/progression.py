@@ -405,7 +405,7 @@ for _,item in ipairs(S.loot.bags) do local r=V.current(item);if r.cause~="level_
 honest()
 -- A class that has roles holds them there: the sentence keeps the other half.
 if S.roles.now then assert(v.page==1 and v.value==nil and v.roles and #v.contexts==#S.roles.list and screen():find("Je compare les statistiques. En vert et en rouge",1,true))
-else assert(v.page==1 and v.value==nil and not v.contexts and shows("Avant le niveau 60, DeltaSim compare les statistiques des pièces. Au niveau 60, il calculera ton DPS.")) end
+else assert(v.page==1 and v.value==nil and not v.contexts and shows("DeltaSim compare les statistiques de tes pièces.")) end
 if up>0 then assert(v.sub:find("^"..up.." pièce") and v.selected.verdict.direction=="gain",v.sub) else assert(not v.sub:find("^%d+ pièces? que tu possèdes"),v.sub) end
 assert(#v.items>0)
 -- An amber sign on a slot of the character says which kind: never the dots of an answer that is not there.

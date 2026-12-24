@@ -6,7 +6,9 @@
     python tools/below60/logs.py rules ROGUE                     armor, misses, dodges, parries, glancing and critical blows, by gap of levels
     python tools/below60/logs.py dps ROGUE                       alone on one creature: the real DPS beside the estimate of the same character
     python tools/below60/logs.py dps SHAMAN.enhancement          the same for one of the two roles of a class that also casts, or DRUID.cat
+    python tools/below60/logs.py dps SHAMAN                      the same for those who cast, or DRUID; rules needs --spells to ask about them
     python tools/below60/logs.py dps HUNTER --kept               the same, he and his pet each on stretches of its own; --kept asks for nothing more
+    python tools/below60/logs.py schools WARLOCK                 for who casts: how much of his spells is Shadow, or Fire, beside the beta
 
 The key: WCL_ID and WCL_SECRET in the environment, a client of https://www.warcraftlogs.com/api/clients/. It is written nowhere. An hour
 gives 1,000 points: a small report costs one of them, ten thousand blows too.
@@ -168,7 +170,6 @@ def rules(a):
 
 # ---- the DPS
 FIGHT='''
-S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
 -- The skills that the pet of a Hunter used, at the rank where they were seen; no pet at all when none struck.
 if taught then
  Enum.SpellBookSpellBank={Player=0,Pet=1}
@@ -306,11 +307,12 @@ def dps(a):
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
     f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1);f.add_argument('--zone',type=int)
-    for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted([*(NAMES if w=='dps' else SPEC),*(STRIKERS if w=='dps' else ())]))
-    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing')
+    for w in ('read','rules','dps','schools'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=['DRUID','MAGE','PRIEST','SHAMAN','WARLOCK'] if w=='schools' else sorted([*(NAMES if w=='dps' else SPEC),*(STRIKERS if w=='dps' else ())]))
+    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing');q.add_argument('--spells',action='store_true',help='the Shamans and the Druids who cast, instead of those who strike')
     a=ap.parse_args();do={'find':find,'read':read,'rules':rules,'dps':dps};a.role=None
     if a.what=='dps' and a.kind in STRIKERS:a.kind,a.role=STRIKERS[a.kind]
     # A class that casts has its own questions: no armor, no white blow, a wand.
-    if a.what in('rules','dps') and a.kind in('MAGE',) and not a.role:
+    # Among the Shamans and the Druids, dps names those who strike: the others cast.
+    if a.what=='schools' or a.what in('rules','dps') and (a.kind in('MAGE','WARLOCK','PRIEST') or a.spells or a.what=='dps' and a.kind in('SHAMAN','DRUID')) and not a.role:
         sys.modules['logs']=sys.modules['__main__'];import spells;do=vars(spells)
     do[a.what](a)

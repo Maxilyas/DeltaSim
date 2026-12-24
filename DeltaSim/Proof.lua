@@ -2,7 +2,7 @@
 DeltaSimProof={fights=1000,
  ROGUE={cases=28,gap=0.12,worst=0.35,several=14,severalGap=0.14},
  HUNTER={cases=35,gap=0.21,worst=0.63,several=25,severalGap=0.24},
- PALADIN={cases=14,gap=0.20,worst=0.53,several=10,severalGap=0.31},
+ PALADIN={cases=14,gap=0.24,worst=0.50,several=10,severalGap=0.34},
  MAGE={cases=72,gap=0.18,worst=0.55,several=30,severalGap=0.17},
  WARRIOR={cases=46,gap=0.17,worst=0.53,several=15,severalGap=0.13},
  PRIEST={cases=35,gap=0.13,worst=0.40,several=5,severalGap=0.04},

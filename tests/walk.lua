@@ -242,7 +242,7 @@ end
 local function settings()
  local E=S.essential
  E.navigate(4)
- for j=1,4 do E.settings=j;main("settings "..j) end
+ for j=1,5 do E.settings=j;main("settings "..j) end
 end
 local function workshop(level)
  local E,W=S.essential,S.workshop

@@ -9,16 +9,26 @@ local S,M,L=DeltaSim,DeltaSimProfiles,DeltaSim.loot
 local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
--- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10,HUNTER=10}
-B.from=from
+-- The first level where the fights of the nine classes were checked.
+local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01}}
--- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
+B.real={PALADIN={118,.90,1.05,1.14},ROGUE={200,.74,.83,.93},WARRIOR={33,.71,.84,1},MAGE={143,.61,.69,.80},HUNTER={161,.76,.86,.96},
+ ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
+-- Their name in B.real and in the texts: the class, or the role of a class that has two engines.
+function B.who() return S.class and (S.class.combat and S.class.combat.key or S.class.key) end
+function B.among() return B.real[B.who() or ""] end
+-- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
+-- seven of them were read, which is no crowd.
 function B.place(ratio)
- local r=S.class and B.real[S.class.key]
+ local r=B.among()
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
+end
+-- The half in the middle, in one sentence for every place that gives the number of his level.
+function B.crowd()
+ local r=B.among()
+ local function times(v) return S.comma((string.format("%.1f",v):gsub("%.0$",""))) end
+ return r and S.text("beta.real",S.text("folk."..B.who()),times(r[2]),times(r[4])) or nil
 end
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5
@@ -28,24 +38,34 @@ local TRIES={200,600,1500}
 -- What the rules that nobody measured at these levels can still move, beside chance (docs/AVANT-60.md): a share of what a piece
 -- changes, and a share of all the damage for another weapon, whose speed decides how often everything happens.
 local DOUBT,ARMED=.15,.005
+-- How much of his spells is Shadow, or Fire: what separates this from 304 real players, told twice (docs/AVANT-60.md). The first number is
+-- for who mixes two schools, the second for who casts one alone. Nobody has a doubt there but a Druid: without Eclipse, some cast Wrath.
+local SCHOOL,OTHERS,ONLY={WARLOCK={.1,0},DRUID={.1,.9}},{.17,0},.97
+local magic={["arcane+"]=true,["fire+"]=true,["frost+"]=true,["holy+"]=true,["nature+"]=true,["shadow+"]=true}
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
--- Can this class fight at the level of this character? Then: does his role? One of them can need more levels than the other: a cat has no
--- form before level 20 (DruidCat.lua).
+-- Can he fight at his level? Then: does his role? One of them can need more levels than the other: a cat has no form before level 20
+-- (DruidCat.lua).
+local function first() return math.max(FROM,S.class.combat and S.class.combat.first or 0) end
 local function reached()
  local level=S.live and S.live.level
- local first=S.class and from[S.class.key]
- local own=first and S.class.combat and S.class.combat.first or 0
- return level~=nil and first~=nil and level>=first and level>=own and level<60 and S.class.engine~=nil or false
+ return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first() and level<60 or false
 end
-function B.possible() return reached() and (not S.roles.now or S.roles.fights()) or false end
+local function kills() return not S.roles.now or S.roles.fights() end
+function B.possible() return reached() and kills() or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
 function B.on() return wanted() and B.possible() end
 -- Before the role of the character is known (Roles.lua).
 function B.level() return wanted() and reached() end
+-- Why no DPS stands there, in one sentence: it waits for a click, or for a level. Nothing for a role that does not kill, nor once it is on.
+function B.hint()
+ local level=S.live and S.live.level
+ if not level or level>=60 or not S.class or not S.class.engine or not kills() or B.on() then return end
+ return level<first() and S.text("beta.soon",first()) or S.text("beta.hint")
+end
 -- Level 60 or the beta: is there a DPS for the worn equipment?
 function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 
@@ -94,6 +114,20 @@ local function unlearned()
  end
  untaught(ask,missing)
  return missing
+end
+-- For the diagnostic (Checkup.lua): how many ranks of this level the client says known, out of how many, and those that are not played.
+function B.ranks()
+ local ask=C_SpellBook and C_SpellBook.IsSpellKnown or IsSpellKnown
+ local known,all,list=0,0,{}
+ if not S.live or type(ask)~="function" then return known,all,list end
+ for _,ladder in pairs(ladders) do for i,id in ipairs(ladder.ids or {}) do if (ladder.lvl and ladder.lvl[i] or 0)<=S.live.level then
+  all=all+1
+  local ok,has=pcall(ask,id)
+  if ok and plain(has) and has==true then known=known+1 end
+ end end end
+ for id in pairs(unlearned()) do list[#list+1]=id end
+ table.sort(list)
+ return known,all,list
 end
 -- What a Hunter carries for his bow (Character.lua): the damage a second of his arrows, the haste of his quiver. What the client does not
 -- say stays open: the engine then takes what most have at his level (D.supplies, HunterCombat.lua).
@@ -190,7 +224,7 @@ local function around(sheet)
   local word=more.ap and "ap" or "sp"
   more[word]=more[word]+100
   if more.rap then more.rap=more.rap+100 end
-  model.probe=Q.read(model,more)
+  model.probe,model.casts=Q.read(model,more),word=="sp"
  end
  base,version=sheet,S.version
  return model or nil
@@ -202,9 +236,25 @@ local function sign(b)
  local out={}
  for _,slot in ipairs(M.slots) do out[#out+1]=(b.gear[slot] or 0)..":"..(b.ench[slot] or 0)..":"..(b.suffix[slot] or 0) end
  for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
+ for slot=16,17 do out[#out+1]=b.stones and b.stones[slot] or "" end
  return table.concat(out,",")
 end
-local function blur(margin,size,armed) return math.sqrt(margin^2+(DOUBT*size)^2+armed^2) end
+local function blur(margin,doubt,armed) return math.sqrt(margin^2+doubt^2+armed^2) end
+-- The doubt above on what these statistics change. The damage of every spell and the damage of one school do the same work: 17 points of
+-- Shadow for 14 of everything are three points more, and only the share of that school has a doubt of its own.
+-- point: what one point of every spell is worth to who casts, nil for the others.
+local function changed(terms,point)
+ local size,spell,school=0,0,0
+ for _,t in ipairs(terms) do
+  local v,word=t.times*t.step.mean,t.step.name
+  if word=="sp+" then spell=spell+v
+  elseif magic[word] then
+   spell=spell+v
+   if point then school=school+(SCHOOL[S.class.key] or OTHERS)[math.abs(t.step.mean)<ONLY*60*point and 1 or 2]*math.abs(v) end
+  else size=size+math.abs(v) end
+ end
+ return math.sqrt((DOUBT*(size+math.abs(spell)))^2+school^2)
+end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
@@ -232,15 +282,15 @@ function B.tell(sheet,trial,slot,near)
  local armed=one.armed and ARMED*dps or 0
  local unit,sum=Q.value(m,m.probe),not one.blind and Q.value(m,one.terms) or nil
  if not unit or not sum and not one.blind then wake()
- elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,sum.size,armed),n=0} or nil
+ elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,changed(one.terms,m.casts and unit.delta/100),armed),n=0} or nil
  else
   -- The sum of its statistics and its own fights: each counts for what it knows.
-  local delta,margin,size=one.delta,one.margin,math.abs(one.delta)
+  local delta,margin,doubt=one.delta,one.margin,DOUBT*math.abs(one.delta)
   if sum and sum.margin>0 and margin>0 then
    local a,b=1/margin^2,1/sum.margin^2
-   delta,margin,size=(a*delta+b*sum.delta)/(a+b),1/math.sqrt(a+b),math.max(size,sum.size)
+   delta,margin,doubt=(a*delta+b*sum.delta)/(a+b),1/math.sqrt(a+b),math.max(doubt,changed(one.terms,m.casts and unit.delta/100))
   end
-  out={delta=delta,margin=blur(margin,size,armed),n=one.n}
+  out={delta=delta,margin=blur(margin,doubt,armed),n=one.n}
  end
  -- Its own fights, for what no sum can say and for what is too close to call.
  if near then
@@ -313,6 +363,14 @@ end
 local told=0
 -- Changes with the worth of the statistics: every answer made before is read again (Auto.lua, Goals.lua).
 B.stamp=0
+-- An oil, a poison, two weapons to swap, the piece to look for: nobody else draws the open window when their fights are over. Not at each
+-- one of them, a drawing takes a frame.
+local fresh,drawn=nil,0
+local function show(last)
+ if not fresh or not last and math.abs(clock()-drawn)<400 then return end
+ fresh,drawn=nil,clock()
+ if S.frame and S.frame:IsShown() then S.Draw() end
+end
 local function tick()
  if combat() or not B.on() or not S.supported() then rest();return end
  if not S.live or S.stale then rest();return end
@@ -322,7 +380,7 @@ local function tick()
  if not running then
   local job=next()
   if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate() end
-  if not job then rest();return end
+  if not job then rest();show(true);return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end
  running.job.budget=S.frame and S.frame:IsShown() and DeltaSimDB.budget or 2
@@ -332,7 +390,7 @@ local function tick()
  if coroutine.status(running.co)=="dead" then
   local job=running.job
   running,B.holding=nil,nil
-  if job.step then told=told+1 else S.auto.renew(job.one.item) end
+  if job.step then told=told+1 else S.auto.renew(job.one.item);fresh=true;show() end
  end
 end
 wake=function()

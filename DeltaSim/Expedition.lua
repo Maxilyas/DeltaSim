@@ -126,6 +126,8 @@ local function frame(ui,v,X,Y)
  elseif S.facts.available() then at=S.texts[at.."Low"] and at.."Low" or at elseif S.ep then at="plain."..at end
  local help=S.texts[at] and not (v.past or v.real) and T(at)
  if help then
+  local hint=(v.page==1 or v.page==3) and S.beta.hint()
+  if hint then help=help.."\n"..hint end
   local hx=X+WIDE/2+long(v.title,18)/2+10
   F.help(ui,hx,Y+15,18,help)
  end
@@ -243,14 +245,21 @@ local function bar(ui,v,X,Y)
   if v.busy then ui.add("fill",X+20,y+38,math.max(1,188*(S.progress or 0)),2,{color="FFD94F"}).progressBar=188 end
   if v.undo then F.button(ui,X+318,y+4,80,30,T("work.undo"),v.undo,"dark",T("work.undoTip"),13) end
  else
-  -- The DPS of his level is one click away: its button stands between the sentence and the roles.
-  local free=v.contexts and (v.offer and 292 or 330) or v.offer and 580 or 770
+  -- The DPS of his level is one click away: its button stands between the sentence and the roles. A class with four of them leaves less
+  -- room: the first words of the sentence are enough there.
+  local button=v.offer and math.ceil(long(v.offer.label,13))+22 or 0
+  local free=v.offer and 580 or 770
+  if v.contexts then
+   local _,from=widths(v)
+   free=math.min(v.offer and 292 or 330,from-math.ceil(long(T(v.roles and "plain.home.play" or "home.play"),13))-44-button)
+  end
   local two=v.contexts or v.offer
-  F.text(ui,X+20,y,free,38,two and lay(v.subtitle or "",13,free,2) or fit(v.subtitle or "",13,free),dim,13,nil,two and 2 or nil)
+  local words=v.subtitle or ""
+  if two and F.rows(words,13,free)>2 then words=words:match("^(.-%.)%s") or words end
+  F.text(ui,X+20,y,free,38,two and lay(words,13,free,2) or fit(words,13,free),dim,13,nil,two and 2 or nil)
   if v.summaryTip then ui.hit(X+16,y,v.contexts and free+4 or math.min(700,free),38,nil,v.summaryTip) end
   if v.offer then
-   local w=math.ceil(long(v.offer.label,13))+22
-   F.button(ui,v.contexts and X+26+free or X+WIDE-18-w,y+2,w,34,v.offer.label,v.offer.run,"dark",v.offer.tip,13)
+   F.button(ui,v.contexts and X+26+free or X+WIDE-18-button,y+2,button,34,v.offer.label,v.offer.run,"dark",v.offer.tip,13)
   end
  end
  if v.contexts then choices(ui,v,X,y) end
@@ -340,14 +349,19 @@ local function list(ui,v,x,top,limit)
   local r=e.focus
   if on then F.well(ui,x+5,y,LIST-10,LINE-4,true) end
   if e.free then freely(ui,e,x+12,y+5,38) else icon(ui,e,x+12,y+5,38) end
-  local value=r and brief(r) or ""
+  -- An oil or a poison in the beta (Tips.lua): the same words as a piece.
+  local value=r and brief(r) or e.worth and S.facts.cell(e.worth).text or ""
   if key=="items.keep" then value=short(e.ahead.row.delta).." "..e.ahead.row.unit end
   local wide=long(value,16)>62
   -- Without a number on its right, a tip has the whole row.
   local box=e.free and value=="" and LIST-70 or wide and 158 or 186
   local size=long(name(e),13)<=box and 13 or 12
+  -- What an advice says is a sentence: it ends.
+  if e.free then size=select(2,F.snug(name(e),13,box,10)) end
   F.text(ui,x+58,y+3,box,22,fit(name(e),size,box),e.free and ink or quality(ui,e),size)
-  if e.free then F.text(ui,x+58,y+24,box,18,fit(e.brief and long(e.caption,12)>box and e.brief or e.caption,12,box),dim,12)
+  if e.free then
+   local words,letter=F.snug(e.brief and long(e.caption,12)>box and e.brief or e.caption,12,box,10)
+   F.text(ui,x+58,y+24,box,18,words,dim,letter)
   else F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[key=="items.keep" and e.ahead.row.slot or r.slot] or e.caption or "",12,158),dim,12) end
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   if e.free then ui.hit(x+5,y,LIST-10,LINE-4,e.open,e.name.."\n"..e.caption..(e.note and "\n"..e.note or ""))
@@ -450,16 +464,19 @@ local function charms(ui,list,X,y,WI,bottom)
 end
 -- What the character can do now with what it has: the answer, then what is in each hand today and what would be.
 local function gift(ui,pick,X,Y,WI)
- local r=pick.focus
+ -- beta: what the fights of his level say of an oil, a stone or a poison. An estimate, like the one of a piece (Beta.lua).
+ local beta=not pick.focus and pick.worth
+ local r=pick.focus or beta and {delta=beta.delta,margin=beta.margin,samples=2,base=beta.dps,unit="DPS",percent=beta.dps>0 and beta.delta/beta.dps*100 or nil}
  freely(ui,pick,X+16,Y+16,56)
  local box=r and WI-206 or WI-100
  local size=long(name(pick),17)<=box and 17 or 14
  F.text(ui,X+84,Y+14,box,30,fit(name(pick),size,box),ink,size)
- F.text(ui,X+84,Y+44,box,22,fit(pick.caption,13,box),dim,13)
+ local tight=long(pick.caption,13)>box
+ F.text(ui,X+84,Y+44,box,tight and 34 or 22,tight and lay(pick.caption,12,box,2) or pick.caption,dim,tight and 12 or 13,nil,tight and 2 or nil)
  local y=Y+92
  if r then
   local face,word=V.answer(r)
-  F.text(ui,X+WI-118,Y+10,102,38,short(r.delta),tone[face],28,"RIGHT")
+  F.text(ui,X+WI-118,Y+10,102,38,(beta and "≈ " or "")..short(r.delta),tone[face],beta and 22 or 28,"RIGHT")
   F.text(ui,X+WI-118,Y+46,102,20,r.unit,dim,13,"RIGHT")
   F.mark(ui,V.badge(r),X+32,Y+104,32)
   F.text(ui,X+58,Y+86,WI-74,34,word,tone[face],20)
@@ -471,11 +488,11 @@ local function gift(ui,pick,X,Y,WI)
   F.text(ui,X+18,Y+160,100,18,T("items.low"),dim,12)
   F.text(ui,X+118,Y+160,WI-236,18,T("tips.today"),dim,12,"CENTER")
   F.text(ui,X+WI-118,Y+160,100,18,T("items.high"),dim,12,"RIGHT")
-  F.text(ui,X+18,Y+184,WI-66,22,fit(T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples),13,WI-66),dim,13)
-  F.help(ui,X+WI-38,Y+185,19,V.origin(r))
+  F.text(ui,X+18,Y+184,WI-66,22,fit(beta and S.facts.text(beta) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples),13,WI-66),dim,13)
+  F.help(ui,X+WI-38,Y+185,19,beta and T("origin.title").."\n"..T("origin.beta") or V.origin(r))
   local why=V.because(r)
   if why then F.text(ui,X+18,Y+206,WI-36,22,fit(why,13,WI-36),ink,13) end
-  y=Y+240
+  y=beta and Y+214 or Y+240
  end
  if pick.after then
   local half=(WI-44)/2
@@ -493,10 +510,10 @@ local function gift(ui,pick,X,Y,WI)
  end
  if pick.charms then y=charms(ui,pick.charms,X,y,WI,Y+TALLEST)+8 end
  -- Without a number above, the note has the room to say how it works.
- local small,rows=r and 12 or 14,r and 2 or 6
+ local small,rows=r and 12 or 14,beta and 4 or r and 2 or 6
  if pick.charms then
   if y+36<=Y+TALLEST then F.text(ui,X+18,y,WI-36,34,lay(pick.note,12,WI-36,2),dim,12,nil,2) end
- elseif pick.note then F.text(ui,X+18,y,WI-36,r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
+ elseif pick.note then F.text(ui,X+18,y,WI-36,beta and 68 or r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
 end
 local function answer(ui,v,pick,X,Y,WI,HE)
  F.well(ui,X,Y,WI,HE)
@@ -514,7 +531,8 @@ local function answer(ui,v,pick,X,Y,WI,HE)
   if a.old.id then hover(ui,a.old,X+24,Y+150,WI-48,52,nil,M.slotNames[a.slot]).inventory=a.slot end
   icon(ui,a,X+28,Y+230,44)
   local lines={}
-  for _,cell in ipairs(a.verdict and a.verdict.view and a.verdict.view.cells or {}) do if cell.tone=="gain" or cell.tone=="loss" then lines[#lines+1]=cell end end
+  -- His DPS first, even too close to call, then what has a colour.
+  for _,cell in ipairs(a.verdict and a.verdict.view and a.verdict.view.cells or {}) do if cell.tone~="neutral" then lines[#lines+1]=cell end end
   local wide=WI-120-(a.amount and 74 or lines[1] and 126 or 0)
   F.text(ui,X+82,Y+230,wide,24,fit(name(a),14,wide),quality(ui,a),14)
   F.text(ui,X+82,Y+254,wide,34,F.lay(a.from,12,wide,2),dim,12,nil,2)
@@ -1007,7 +1025,9 @@ local function chosen(ui,v,X,Y)
  end
  local text,color=tag(p)
  local all=p.together
- F.text(ui,X+16,Y+8,all and 110 or 250,18,all and fit(text,12,108) or text,color,12)
+ local size=12
+ if all then text,size=F.snug(text,12,108,10) end
+ F.text(ui,X+16,Y+8,all and 110 or 250,18,text,color,size)
  if all then
   F.text(ui,X+126,Y+8,168,18,T("goal.together",all.amount),tone.up,12)
   ui.hit(X+124,Y+6,170,20,nil,T("goal.togetherTip",all.count,room(all.margin))..(all.left>0 and "\n"..T(all.left>1 and "goal.lefts" or "goal.left",all.left) or ""))
@@ -1070,6 +1090,7 @@ local function settings(ui,v,X,Y)
   ui.hit(X+18,y,176,44,function() set.pick(i) end,label).echo=true
  end
  local x,w=X+206,WIDE-224
+ if set.index==5 then S.checkup.draw(ui,x,Y+66,w,508);return end
  F.text(ui,x,Y+66,w,30,set.title,gold,18)
  -- Six rows still end above the bar.
  local pitch=math.min(94,math.floor(474/math.max(1,#set.rows)))

@@ -44,7 +44,7 @@ def table():
      "Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : "+fr(mean(abs(x["error"]) for x in pets))+".","",
      "Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : "+" ; ".join("%s · %d s, %s, %s"%(case(x),x["duration"],"en raid" if x["buffed"] else "seul",("%+.2f %%"%x["error"]).replace(".",",")) for x in worst)+".","",
      "Pires changements de pièce, DeltaSim contre WoWSims, en DPS : "+" ; ".join("%s, %s contre %s"%(case(x),("%+.1f"%x["delta"]).replace(".",","),("%+.1f"%x["reference"]).replace(".",",")) for x in swaps)+".",
-     "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, sauf les familles de familiers ("+str(pets[0]["n"])+"), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000) le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1."])
+     "","Révision de référence : `"+mana[0]["revision"]+"`. 1 000 combats par cas et par moteur, sauf les familles de familiers ("+str(pets[0]["n"])+"), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000), le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1."])
 if __name__=="__main__":
     path=root/"ETAT.md";block=table()
     text=path.read_bytes().decode("utf-8").replace("\r\n","\n")

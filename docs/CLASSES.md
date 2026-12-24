@@ -51,7 +51,7 @@ Voleur, Chasseur, [Mage](MAGE.md) et [Démoniste](DEMONISTE.md) ont un moteur : 
 
 `tests/classes.py` contrôle les cinq classes qui ont des rôles sans combat à cinq niveaux, et les quatre autres avant le niveau 60. Sa partie `both` suit le Paladin, dont un rôle se bat et deux non : talents, barre, réglages, commandes, points, changement de rôle. `tests/mage.py` et `tests/warlock.py` suivent les pages d’un lanceur de sorts au niveau 60, `tests/priest.py` celles d’une classe dont un seul rôle se bat, `tests/shaman.py` et `tests/enhancement.py`, `tests/druid.py` et `tests/cat.py` celles d’une classe à deux moteurs : ce sont les exemples à suivre.
 
-## Les autres classes avant le niveau 60
+## Les poids de chaque classe avant le niveau 60
 
 Les nombres du [Guerrier](GUERRIER.md#avant-le-niveau-60), du [Mage](MAGE.md#avant-le-niveau-60), du [Démoniste](DEMONISTE.md#avant-le-niveau-60), du [Prêtre](PRETRE.md#avant-le-niveau-60), du [Chaman](CHAMAN.md#avant-le-niveau-60), du [Druide](DRUIDE.md#avant-le-niveau-60), du [Voleur](VOLEUR-CHASSEUR-PALADIN.md#le-voleur-avant-le-niveau-60), du [Chasseur](VOLEUR-CHASSEUR-PALADIN.md#le-chasseur-avant-le-niveau-60) et du [Paladin](VOLEUR-CHASSEUR-PALADIN.md#le-paladin-avant-le-niveau-60) sont dans leur page.
 

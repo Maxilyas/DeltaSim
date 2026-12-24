@@ -1,6 +1,6 @@
 # Le Druide : Équilibre et Chat
 
-Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). Avant le niveau 60, aucun des quatre ne se bat : chacun a [ses propres poids](#avant-le-niveau-60).
+Deux de ses quatre rôles se battent au niveau 60, chacun avec son moteur, comme les joue [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/druid) à la révision épinglée. Équilibre lance Colère, Feu stellaire, Éclat lunaire et Essaim d’insectes sous la forme de sélénien. [Le Chat](#le-chat) frappe avec de l’énergie et des points de combo. Ours et Restauration n’ont pas de DPS à donner, ils tiennent et soignent : ils gardent leurs statistiques, et l’Ours ses points ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques de chacun ont leurs propres poids.
 
 En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible. Un combat d’Équilibre coûte la moitié de celui du Voleur, un combat du Chat les deux tiers. L’horloge d’Équilibre est celle du [Mage](MAGE.md), le Chat a la sienne.
 
@@ -211,6 +211,11 @@ De vrais félins en montée de niveau ont déjà répondu : Griffure ignore bien
 - Le rythme d’un vrai joueur, avec « Mes vrais combats ».
 
 ## Avant le niveau 60
+
+**Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort prend le dernier rang appris :
+
+- **Équilibre** : Éclat lunaire, Essaim d’insectes, puis Feu stellaire dès le niveau 20. Avec Éclipse, Colère la déclenche et Feu stellaire en profite. Sans elle, Feu stellaire tout le temps : une créature prend 6 à 10 % de temps en moins qu’avec Colère.
+- **Chat**, dès le niveau 20 qui lui apprend sa forme : Griffe, Griffure, Déchirure, Morsure féroce, Shifting Power, et Lucioles au niveau 30. Lambeau demande le dos de la créature : seul, il ne l’a pas.
 
 Ses quatre rôles ont chacun leur ligne dans `Path.lua` (`DRUID.cat`, `DRUID.bear`, `DRUID.balance`, `DRUID.restoration`). Les nombres viennent des rangs de sorts de la référence à chaque niveau et de ses mesures en jeu, avec une tenue de quêtes et de donjons. Ils trient les pièces et ne s’affichent jamais.
 

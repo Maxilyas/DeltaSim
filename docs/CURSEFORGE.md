@@ -47,6 +47,21 @@ Toutes sont dessinées hors jeu par `python tools/showcase.py animation gallery`
 
 Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/support/solutions/articles/9000197241), [guide de la fiche](https://support.curseforge.com/support/solutions/articles/9000199552), [modération](https://support.curseforge.com/support/solutions/articles/9000197279), [types de fichiers](https://support.curseforge.com/support/solutions/articles/9000197242), [contrôle des archives](https://support.curseforge.com/support/solutions/articles/9000210425), [API d’envoi](https://support.curseforge.com/support/solutions/articles/9000197321). Le format de la description, la largeur de la colonne (836 pixels) et les deux limites ci-dessus viennent des [notes de Polestar](https://polestar.guide/docs/contributors/releasing/curseforge), un addon Forever publié. La console des auteurs demande une connexion : ses écrans n’ont pas été vus.
 
+## Changelog · 0.34.0
+
+- My DPS (beta) for everybody: the Warlock, the Shadow Priest, the Elemental or Enhancement Shaman and the Balance or Cat Druid join the first five classes. From level 10 to 59, and from level 20 for a Cat, who learns his form there.
+- Checked twice: 760 more characters played against WoWSims, on average within 0.10% at most. And 2.47 million blows of 1,147 real characters, read in public reports.
+- Where you stand, for each role: an Enhancement Shaman is placed among Enhancement Shamans, a Cat among Cats. Only the Elemental waits for more players.
+- Your demon or your pet is followed as your equipment is: change it, and the DPS changes. A Hunter's too, level 60 included, until he picks another one in the workshop.
+- The weapon enchants of a Shaman are compared at your level in the workshop, with the ranks that you have learned.
+- Beside your estimated DPS, the tooltip says what the players of your role really do: a caster does almost a third less, for want of casting without a pause.
+- Without a new item: with the beta, the oil, the stone or the poisons that your weapon lacks say their DPS, and so do two weapons in the wrong hands. A level 40 Rogue who poisons his blades gains 13%.
+- Shadow damage or spell damage? Below level 60, a caster read "uncertain" as soon as an item traded one for the other. The answer is clear now, from what 304 real players cast.
+- A problem? One more page in the settings says what the game gives to DeltaSim and what it does not, with a text to copy into a comment. No name is written in it.
+- Before level 10, DeltaSim says when your DPS will come, instead of sending you to level 60.
+- Sentences that were cut have their end back, mostly in French. A check now looks for them on every page.
+- Level 60 Holy Shock Paladin: with Consecrated Ground, his Holy Shock was counted a little too low, and out of mana his seal came back a second too soon. Less than 1% DPS each time.
+
 ## Changelog · 0.33.0
 
 - My DPS (beta) for three more classes: the Arms or Fury Warrior, the Mage and the Hunter join the Retribution Paladin and the Rogue, from level 10 to 59. On average 0.06 to 0.13% away from WoWSims.

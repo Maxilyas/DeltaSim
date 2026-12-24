@@ -1,6 +1,6 @@
 # DeltaSim • état du projet
 
-La **0.33.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Cinq classes peuvent y ajouter [un DPS à leur niveau](docs/AVANT-60.md), en bêta : le Paladin Vindicte, le Voleur, le Guerrier qui tue, le Mage et le Chasseur. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
+La **0.34.0** accompagne les neuf classes du niveau 1 au niveau 60. Au niveau 60, elle simule les combats de tous les rôles qui font des dégâts, sauf un : le Prêtre Châtiment. Lui, les tanks et les soigneurs se comparent par leurs statistiques, comme tout le monde avant le niveau 60. Dès le niveau 10, les rôles qui se battent peuvent y ajouter [un DPS à leur niveau](docs/AVANT-60.md), en bêta. Ce que chaque version a apporté est dans [l’historique](ROADMAP.md#historique).
 
 ## Mesures
 
@@ -11,7 +11,7 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,12 % | 0,35 % | 0,30 % | — | 0,14 % | 0,23 % | — |
 | Chasseur | 35 | 0,21 % | 0,63 % | 0,50 % | 0,80 DPS | 0,24 % | 0,57 % | 0,23 % |
-| Paladin | 14 | 0,20 % | 0,53 % | 0,50 % | 1,04 DPS | 0,31 % | 0,56 % | 0,27 % |
+| Paladin | 14 | 0,24 % | 0,50 % | 0,50 % | 0,50 DPS | 0,34 % | 0,68 % | 0,19 % |
 | Guerrier | 46 | 0,17 % | 0,53 % | 0,50 % | 0,77 DPS | 0,13 % | 0,31 % | 0,19 % |
 | Mage | 72 | 0,18 % | 0,55 % | 0,50 % | 0,70 DPS | 0,17 % | 0,37 % | 0,20 % |
 | Prêtre Ombre | 35 | 0,13 % | 0,40 % | 0,50 % | 0,49 DPS | 0,04 % | 0,07 % | 0,12 % |
@@ -23,11 +23,11 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 
 Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : 0,20 %.
 
-Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie mêlée · pré-raid · 45 s, en raid, +0,63 % ; Horion sacré · pré-raid · 180 s, seul, -0,53 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Armes · phase 1 · 45 s, seul, -0,49 % ; Vindicte · arme remplacée · 180 s, en raid, -0,48 %.
+Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie mêlée · pré-raid · 45 s, en raid, +0,63 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Horion sacré · pré-raid · 45 s, en raid, +0,50 % ; Armes · phase 1 · 45 s, seul, -0,49 % ; Horion sacré · bijou retiré · 180 s, en raid, +0,48 %.
 
 Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme remplacée, +10,1 contre +12,3 ; Survie mêlée · bijou retiré, -14,7 contre -16,9 ; Fureur, deux armes · arme gauche remplacée, +13,6 contre +11,5 ; Survie mêlée · torse retiré, -27,6 contre -29,6.
 
-Révision de référence : `4226019690c510b59e35680e867ee602dab5374a`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000) le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
+Révision de référence : `4226019690c510b59e35680e867ee602dab5374a`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000), le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
 <!-- mesures:fin -->
 
 Chaque cas est dans [VALIDATION.md](VALIDATION.md). Une bonne moyenne ne suffit pas : les plus grands écarts, leurs causes connues et ce que personne n’a compris sont dans la page de chaque classe : [Voleur, Chasseur et Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#où-lécart-reste-le-plus-grand), [Guerrier](docs/GUERRIER.md#limites), [Mage](docs/MAGE.md#écarts-mesurés), [Démoniste](docs/DEMONISTE.md#écarts-mesurés), [Prêtre](docs/PRETRE.md#écarts-mesurés), [Chaman](docs/CHAMAN.md#écarts-mesurés), [Druide Équilibre](docs/DRUIDE.md#écarts-mesurés) et [Druide Chat](docs/DRUIDE.md#ses-écarts).
@@ -41,13 +41,17 @@ Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des 
 
 Ce que la 0.31 en a changé, la barre du verdict surtout, et toute la bêta n’ont encore été vus par personne.
 
-De vrais combats de cinq classes, des niveaux 12 à 56, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
+De vrais combats des neuf classes, des niveaux 10 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
 
 ## À essayer en jeu
 
-La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle-sur-le-client). Le plus utile d’abord :
+La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle-sur-le-client).
 
-1. **La bêta d’avant le niveau 60**, sur un Paladin Vindicte, un Voleur, un Guerrier, un Mage ou un Chasseur : le bouton « Mon DPS (bêta) », puis l’infobulle d’une arme et d’une pièce. Combien de secondes avant le premier nombre ? Le jeu ralentit-il ? Tuer trois créatures seul, puis lire « Mes vrais combats » : à combien de pour cent de l’estimation, et où, parmi les vrais joueurs de la classe ? L’éteindre dans les réglages : tout redevient-il comme avant ?
+**Le plus simple d’abord : [le diagnostic](docs/DIAGNOSTIC.md).** Tuer deux créatures, ouvrir **Réglages**, puis **Un souci ?**, copier le texte et l’envoyer. Il répond à lui seul à une bonne part de ce qui suit : le compteur, les événements, les rangs, la compétence d’arme, le familier, les munitions, le personnage nu, les largeurs de texte. Un texte par classe suffit.
+
+Puis, le plus utile :
+
+1. **La bêta d’avant le niveau 60**, dans n’importe quelle classe : le bouton « Mon DPS (bêta) », puis l’infobulle d’une arme et d’une pièce. Combien de secondes avant le premier nombre ? Le jeu ralentit-il ? Tuer trois créatures seul, puis lire « Mes vrais combats » : à combien de pour cent de l’estimation, et où, parmi les vrais joueurs de la classe ? L’éteindre dans les réglages : tout redevient-il comme avant ? Un Chaman ou un Druide qui change de rôle : le DPS suit-il ? Un Démoniste sans son démon, puis avec : lequel est joué ?
 2. **Mes vrais combats et le carnet.** `C_DamageMeter` et `PLAYER_SWING` ont été relus contre la documentation du client, jamais exécutés. Comparer le total au compteur du jeu, voir si les coups du familier ont leurs lignes, enchaîner deux combats, tomber sur une valeur cachée. Compter à la main les coups d’un combat, et les comparer à la colonne « Fois ». Copier les mesures : la case garde-t-elle tout le texte ?
 3. **La barre avant le niveau 60**, dans une infobulle, sur la page Équipement, un jet de butin et une récompense : la couleur arrive-t-elle au bon côté du repère, la phrase tient-elle sur une ligne ? Maj montre-t-elle le reste ? Cliquer sur une ligne de la carte de niveau, fermer la fenêtre : la carte revient-elle ?
 4. **Gagner un niveau** avec une pièce, un point de talent et une technique en attente ([ce qu’il faut regarder](docs/PROGRESSION.md#à-vérifier-en-jeu)). Rendre une quête à récompense unique. Voir un jet de butin.
@@ -61,18 +65,17 @@ La liste complète est dans [tests/README.md](tests/README.md#liste-de-contrôle
 
 ## Un DPS avant le niveau 60, en bêta
 
-Cinq classes l’ont, éteint au départ : [ce qu’il joue, ce qui le prouve, ce qui reste incertain](docs/AVANT-60.md). La suite :
+Les neuf classes l’ont, éteint au départ : [ce qu’il joue, ce qui le prouve, ce qui reste incertain](docs/AVANT-60.md). La suite :
 
 1. **Le voir en jeu**, sur un Paladin d’abord : la première ligne de la liste ci-dessus.
-2. **Les quatre autres classes** ([ce qu’il faut](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)) : le Démoniste, le Prêtre Ombre, le Chaman et le Druide. Le moteur des sorts joue déjà tous les niveaux.
-3. **L’allumer d’office**, si rien de grave ne revient.
+2. **L’allumer d’office**, si rien de grave ne revient.
 
 Dès le niveau 50, l’addon répond déjà pour plus tard : ce que la pièce vaudra [au niveau 60](docs/PROGRESSION.md#au-niveau-60-dès-le-niveau-50).
 
 ## À faire dans le code
 
-- **La bêta des quatre autres classes** ([ce qu’il faut](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
-- **Un sort retardé par les coups reçus**, dans la bêta : un Mage que la créature frappe perd 8 à 19 % de DPS, le calcul ne le dit pas.
+- **Un sort retardé par les coups reçus**, dans la bêta : un lanceur de sorts que la créature frappe tue 8 à 29 % moins vite, le calcul ne le dit pas.
+- **Les coups d’arme d’un Chaman Élémentaire** avant le niveau 30, un cinquième à deux cinquièmes de ses dégâts, et le **Bouclier de foudre** du Chaman Amélioration, 8 %.
 - **Le Prêtre Châtiment** attend que WoWSims publie sa liste de priorités. Le **Guerrier Protection** pourrait avoir ses combats : la rage des coups reçus est connue. Chacun aurait un second moteur dans sa classe : [ce qu’il faut](docs/CLASSES.md#ce-quil-faut-à-une-classe-étape-par-étape).
 - **Le Voleur, le Chasseur et le Paladin** : les pièces [dont l’effet n’est pas compté](docs/VOLEUR-CHASSEUR-PALADIN.md#les-effets-qui-ne-sont-pas-comptés).
 - **Les renforts et la pause** de l’adversaire suivent des règles que personne n’a pu comparer.

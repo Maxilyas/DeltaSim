@@ -52,26 +52,22 @@ def texts(step):
             v=c[key]
             if isinstance(v,str) and (key!="text" or c.k=="label"):out.append(v)
     return out
-def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,content,chat",draw=()):
-    """No French and nothing out of its box, on every screen of one character."""
+def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,bank,level,quests,rolls,answers,content,chat",draw=(),locale="enUS",saved=None):
+    """No French and nothing out of its box, on every screen of one character. In French, only the boxes. saved: what his settings were."""
     level=int(level)
-    vm=client(token,level=level)
+    vm=client(token,level=level,locale=locale,saved=saved)
     ui.bind(vm)
+    own=locale=="frFR"
     steps,found,wide=0,{},{}
-    said=[v for v in dict(vm.eval("DeltaSim.language.list.en")).values() if "%" not in v]
-    def cut(text):
-        """A sentence of the addon whose end is lost. A name can lose its own."""
-        head=re.sub(r"\|c[0-9a-fA-F]{8}|\|r","",text)
-        return head.endswith("…") and len(head)>9 and head not in said and any(v.startswith(head[:-1]) for v in said)
     walker=vm.globals().walk(token,level,mode,vm.table_from(parts.split(",")))
     while True:
         step=walker()
         if step is None:break
         name,kind,data=step[:3];steps+=1
         for text in texts(step):
-            word=french(text)
+            word=not own and french(text)
             if word:found.setdefault(text,(name,word))
-            if cut(text):wide.setdefault("cut: "+text,name)
+            if ui.lost(re.sub(r"\|c[0-9a-fA-F]{8}|\|r","",text)):wide.setdefault("cut: "+text,name)
         if kind=="window" and ui.FONTS:
             commands,dims=list(data.values()),(step[3],step[4])
             try:ui.draw(None,name,strict=True,commands=commands,dims=dims,scale=2,dry=True)
@@ -81,7 +77,8 @@ def walk(token,level,mode="DPS",parts="tips,gear,goals,fight,settings,workshop,b
                 except AssertionError:pass
     assert not found,"French left:\n"+"\n".join("%s: %r in %r"%(where,word,text[:200]) for text,(where,word) in list(found.items())[:60])+"\n%d texts"%len(found)
     assert not wide,"Out of its box:\n"+"\n".join("%s: %s"%(where,why[:260]) for why,where in list(wide.items())[:60])+"\n%d texts"%len(wide)
-    print("%s, level %d, %s: %d screens in English, every text in its box OK"%(token,level,mode,steps))
+    if saved:assert vm.eval("DeltaSim.beta.on() or DeltaSim.live.level==60"),"the beta went off on the way"
+    print("%s, level %d, %s: %d screens in %s%s, every text in its box OK"%(token,level,mode,steps,"French" if own else "English"," with the beta" if saved else ""))
 
 def keys():
     """The same keys with the same places for numbers and names, nothing French in the English table, every note of the
@@ -196,6 +193,11 @@ WALKS+=[("DRUID",60,role,parts) for role in ("balance","cat") for parts in ("wor
 # The classes that have roles, each at the beginning of its road and at its end, two of them in between. The Warrior ends above.
 PLAIN=("WARRIOR","MAGE","WARLOCK","PRIEST","SHAMAN","DRUID")
 WALKS+=[(t,l,"DPS",LOW) for t in PLAIN for l in (12,60) if t!="WARRIOR" or l<60]+[("MAGE",27,"DPS",LOW),("DRUID",45,"DPS",LOW),("SHAMAN",1,"DPS",LOW)]+[(t,60,"DPS","content") for t in ("PRIEST","DRUID")]
+# The same screens in French, whose words are longer: no text out of its box, no sentence without its end.
+WALKS+=[(t,l,"DPS",LOW,(),"frFR") for t,l in (("PRIEST",25),("PALADIN",38),("DRUID",45))]
+WALKS+=[("ROGUE",60,"DPS",parts,(),"frFR") for parts in ("workshop","tips,gear,goals,fight,settings","bank,quests,rolls,answers,chat")]
+# And with the DPS of his level (Beta.lua): four classes that fight four ways, in both languages.
+WALKS+=[(t,l,"DPS",LOW,(),locale,"{beta=true}") for t,l,locale in (("WARLOCK",45,"enUS"),("PRIEST",25,"frFR"),("DRUID",45,"enUS"),("PALADIN",38,"frFR"))]
 
 if __name__=="__main__":
     args=[a for a in sys.argv[1:] if not a.startswith("--") and not a.endswith(".zip")]

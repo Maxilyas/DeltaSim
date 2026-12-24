@@ -352,7 +352,7 @@ function M.build(b,settings)
      add(e.stats);add(M.hunt(e,p.target,hunts))
      if slot==16 then p.enchants.mh=e.id end
     end
-    local stone=db.consumes[p.stones[slot]]
+    local stone=M.stone(p.stones[slot])
     if M.stoneFits(i,stone) then add(stone.stats) else p.stones[slot]=nil end
     local key=M.rateKey(id)
     if i.suffix and not suffix then p.partial[slot]=T("part.suffix")
@@ -438,7 +438,7 @@ function M.build(b,settings)
  local wand=low and db.items[b.gear[18]]
  if wand and wand.ranged==5 and M.fits(wand,18) and wand.low and (wand.speed or 0)>0 then
   p.bow={type="Wand",speed=wand.speed,min=wand.low,max=wand.high,skill=-(b.lack and b.lack[18] or 0),school=shoots(b.gear[18])}
-  p.wandHit=(t.hr or 0)/10+(t.hit or 0)+(t.rhit or 0)
+  p.wandHit=(t.hr or 0)/10+(t.hit or 0)+(t.rhit or 0)+(v.arms or 0)
  end
  if D.finish then D.finish(p,b,warn) end
  return p
@@ -462,17 +462,16 @@ function D.known(p,spells)
     out[fired]=setmetatable({base=q[7],gain=grown*q[8],coef=q[9]},{__index=spells[fired]})
    elseif q[9] then
     one.cast,one.base,one.gain,one.spread,one.coef=row.cast and q[5],q[6],grown*q[7],q[8],q[9]
-    if q[12] then one.dot={tick=q[10],coef=q[11],period=row.dot.period,count=q[12]} end
-   end
-   one.given=q[5]
+    if q[12] then one.dot={tick=q[10]+(q[13] or 0)*grown,coef=q[11],period=row.dot.period,count=q[12]} end
+   else one.given=q[5] and q[5]+(q[6] or 0)*grown end
    out[word]=row and setmetatable(one,{__index=row}) or one
    break
   end
  end end
  return out
 end
--- What the talents of the class give outside of a fight: int, spi, sta, mana in per cent, pierce, hit, crit in points, casting
--- the share of the Spirit that goes on while casting. The file of the class fills it.
+-- What the talents of the class give outside of a fight: int, spi, sta, mana in per cent, pierce, hit, crit in points, arms the hit of
+-- weapons and wands, casting the share of the Spirit that goes on while casting. The file of the class fills it.
 function D.value() return {} end
 -- The points of an effect of a talent at the rank learned, 0 without it (class.talents of Casters.lua).
 function D.V(T,name,effect)

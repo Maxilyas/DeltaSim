@@ -1,6 +1,6 @@
 # Le carnet de combats
 
-`Review.lua` lit le compteur de dégâts du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60, et à l’étendre aux autres classes.
+`Review.lua` lit le compteur de dégâts du jeu après chaque combat et montre les dix derniers. `Logbook.lua` les garde tous, quand le joueur le demande. Ces mesures aident à vérifier [le DPS bêta](AVANT-60.md) d’avant le niveau 60.
 
 ## Ce que voit le joueur
 

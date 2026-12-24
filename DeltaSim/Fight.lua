@@ -299,9 +299,8 @@ end
 local function note(c)
  -- What real players of his class did beside the same estimate (docs/AVANT-60.md).
  if c.key=="beta" then
-  local real=S.beta.real[S.class.key]
-  local function times(v) return S.comma((string.format("%.1f",v):gsub("%.0$",""))) end
-  return T(S.mana and S.mana.caster and "beta.noteCast" or S.mana and S.mana.hunter and "beta.notePet" or "beta.note")..(real and " "..T("beta.real",T("folk."..S.class.key),times(real[2]),times(real[4])) or "")
+  local real=S.beta.crowd()
+  return T(S.mana and S.mana.caster and "beta.noteCast" or S.mana and S.mana.hunter and "beta.notePet" or "beta.note")..(real and " "..real or "")
  end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
@@ -457,7 +456,7 @@ local function early(m)
  m.sub=T("fight.levelSub")
  m.band={title=T("fight.levelTitle"),part=S.live.level/60,at=T("fight.levelAt",S.live.level),text=T("fight.levelThen")}
  local go=ways()
- local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T(go.dps and "beta.offer" or "fight.levelWhy"),not go.dps and T("fight.levelNow") or nil},actions={go.items,go.places,go.road,go.dps}}
+ local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),go.dps and T("beta.offer") or S.beta.hint() or T("fight.levelNow"),not go.dps and S.beta.hint() and T("fight.levelNow") or nil},actions={go.items,go.places,go.road,go.dps}}
  for _,side in ipairs(S.path.ways()) do
   local names=S.path.names(side)
   if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
@@ -548,7 +547,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),T(go.dps and "beta.offer" or "role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()
@@ -597,7 +596,7 @@ local function drawBars(ui,x,y,m)
   local at=y+30+(j-1)*ROW
   -- The picture of the spell, or of the weapon for its own blows. What is left over has none.
   if b.spell or b.item or b.icon then ui.icon(x,at+3,25,{id=b.item,icon=b.icon},b.spell) end
-  local name,size=N.snug(b.name,14,190-left)
+  local name,size=N.snug(b.name,14,190-left,10)
   N.text(ui,x+left,at,193-left,ROW,name,b.others and N.dim or N.ink,size)
   -- How far a rating is from its cap: what every player asks. The tooltip says what comes after.
   local room=190-left-N.width(b.name,size)

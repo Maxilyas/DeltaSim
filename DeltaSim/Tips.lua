@@ -214,6 +214,7 @@ end
 -- spell that a Shaman puts on his weapon (sim/shaman/weapon_imbues.go): a stone or an oil joins it.
 local coats=DeltaSimCoats or {}
 DeltaSimCoats=nil
+for _,c in ipairs(coats) do M.coats[c.id]=c end
 local without={HUNTER=1}
 local function best(slot,level,own)
  local id,role,strikes=S.live.gear[slot],S.roles.now,S.path.strikes()
@@ -245,7 +246,7 @@ local function gains(c)
    out[#out+1],short[#short+1]=S.facts.text(fact),S.facts.cell(fact).text
   end
  end
- return table.concat(out,", "),table.concat(short,", ")
+ return table.concat(out,", "),table.concat(short,"   ")
 end
 -- ---- the poisons of a Rogue, from the day of his trainer's quest. From level 30 the deadly one goes in the main hand, that
 -- strikes most often, and the instant one in the other: first of the four pairs in the fights of level 60 that last as long as
@@ -265,7 +266,7 @@ end
 local function vial(p,both,hand)
  local one=S.describe.poison(p)
  local info=db.consumes[one.id]
- return {id=one.id,name=one.name,icon=info and info.icon,gain=S.text("coat."..p.kind,p.hurt),by="rogue",level=p.level,both=both,hand=hand,poison=true}
+ return {id=one.id,name=one.name,icon=info and info.icon,gain=S.text("coat."..p.kind,p.hurt),by="rogue",level=p.level,both=both,hand=hand,poison=true,vial=p}
 end
 -- reached: the level of the card, that tells the rank that opened last. The first one comes with the quest, that has its own
 -- line (Companion.lua). main, other: what each blade carries already.
@@ -307,6 +308,19 @@ function K.coat(level,own)
  local gain,short=gains(one)
  return {id=one.id,name=S.names.item(one.id) or one.name,icon=one.icon,gain=gain,short=short,by=one.by,level=one.level,both=c and d and c.id==d.id or nil,hand=not c and 17 or 16}
 end
+-- With the beta on, what it brings to the DPS of his level (Beta.lua). Nil until something is known.
+local function put(c,z)
+ if c.pair then for j,hand in ipairs({"mh","oh"}) do z.poisons[hand]={kind=c.pair[j].kind,rank=c.pair[j].rank} end
+ elseif c.poison then
+  for _,slot in ipairs(c.both and {16,17} or {c.hand}) do z.poisons[slot==16 and "mh" or "oh"]={kind=c.vial.kind,rank=c.vial.rank} end
+ else for _,slot in ipairs(c.both and {16,17} or {c.hand}) do z.stones[slot]=c.id end end
+end
+local function worth(c)
+ if not S.beta.on() then return end
+ local b=L.baseline()
+ local z=M.copy(b);put(c,z)
+ return S.beta.tell(b,z,c.hand or 16,"coat/"..c.id)
+end
 function K.refused(id) return S.state and S.state.refused and S.state.refused["coat/"..id] or false end
 function K.refuse(id) if S.state then S.state.refused=S.state.refused or {};S.state.refused["coat/"..id]=true end end
 local function coat(own)
@@ -322,6 +336,20 @@ local function coat(own)
   e.note=(c.pair and "" or T(lacks).." ")..K.vials(S.live.level).." "..T("coat.rogue").." "..T("coat.beside")
   if c.pair then e.now,e.after={{},{}},{S.describe.poison(c.pair[1]),S.describe.poison(c.pair[2])} end
  end
+ e.worth,e.put=worth(c),function(z) put(c,z) end
+ return e
+end
+-- Two weapons in the wrong hands: statistics cannot say it, the fights of his level can. Told only when it is sure.
+local function turned()
+ if not S.beta.on() then return end
+ local b,list=L.baseline(),{}
+ hands(b,list)
+ if not list[1] or list[1].key~="hands" then return end
+ local z=M.copy(b);swapped(z)
+ local r=S.beta.tell(b,z,16,"tip/hands")
+ if not r or r.delta<=r.margin or r.delta<K.least then return end
+ local e={free=true,key="tip/hands",rows={},name=S.text("tips.swapHands"),caption=S.text("tips.hands"),worth=r,put=swapped,apply=swapped}
+ e.now={{id=b.gear[16]},{id=b.gear[17]}};e.after={e.now[2],e.now[1]}
  return e
 end
 function K.rows()
@@ -330,7 +358,7 @@ function K.rows()
  if S.live.level<60 then
   -- A Rogue thinks of his poisons first, the others of what a craftsman sells.
   local first=S.class.key=="ROGUE"
-  out[1]=coat(first);out[#out+1]=coat(not first)
+  out[1]=coat(first);out[#out+1]=turned();out[#out+1]=coat(not first)
   return out
  end
  local T=S.text

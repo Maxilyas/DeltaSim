@@ -109,7 +109,7 @@ La troisième vue de la page Combat. Une marche par tenue portée : le total à 
 - **Chaque marche** est mesurée contre la précédente, et le chemin entier contre la première tenue, sur les mêmes combats : les marches s’additionnent exactement. Une marche dans sa marge n’a pas d’étiquette et se dit « trop proche ».
 - **Une pièce sans données** ne compte pas : la dernière connue combat à sa place, et la suivante se mesure contre elle. Une tenue que les règles du jour refusent est laissée de côté.
 - **L’échelle** ne descend jamais sous 6 % du total : une différence de deux DPS n’a pas l’air d’un bond.
-- **Avant le niveau 60** il n’existe aucun DPS. La même vue montre, niveau après niveau, le niveau moyen des pièces que le jeu écrit sur la fiche de personnage (`Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua`, lignes 78 et 1378 à 1404), et les pièces arrivées à ce niveau (`state.levels`). C’est un repère, pas une réponse : ses écarts restent blancs, et la page l’écrit. Au niveau 60, un bouton permet d’y revenir.
+- **Avant le niveau 60** la même vue ne suit pas le DPS, même celui de la bêta. Elle montre, niveau après niveau, le niveau moyen des pièces que le jeu écrit sur la fiche de personnage (`Blizzard_UIPanels_Game/Camelot/PaperDollFrame.lua`, lignes 78 et 1378 à 1404), et les pièces arrivées à ce niveau (`state.levels`). C’est un repère, pas une réponse : ses écarts restent blancs, et la page l’écrit. Au niveau 60, un bouton permet d’y revenir.
 
 ## Dessiner une page
 

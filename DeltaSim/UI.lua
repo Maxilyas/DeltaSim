@@ -170,7 +170,7 @@ end
 local function characterSheet(live,state)
  local z=M.copy(live)
  z.warnings=nil;z.pendingLinks=nil;z.name=live.name
- z.unreadable=nil
+ z.unreadable,z.beast=nil,nil
  z.engine=RS.roles and RS.roles.now and RS.engine or nil
  if not RS.engine then return z end
  -- Raid preparation is the default of a level-60 sheet only. A leveling sheet keeps what was read.
@@ -191,6 +191,10 @@ local function synchronize(sheet,before,after)
    end
   end
  end
+ -- The beast at the side of a Hunter, until he chooses another one on the sheet.
+ if after.beast and sheet.options and (not before.pet or sheet.options.pet==before.pet) then
+  sheet.options.pet,sheet.options.petSpeed=after.beast,after.options.petSpeed
+ end
  if not after.unreadable and next(after.talents) and (sheet.needsTalents or same(before.talents,sheet.talents)) then
   if not after.fallback or sheet.fallback then
    sheet.talents=M.copy(after.talents);sheet.needsTalents=nil;sheet.fallback=after.fallback
@@ -207,6 +211,9 @@ function RS.unable()
  local names={};for j,key in ipairs(DeltaSimClasses.keys) do names[j]=RS.text("class."..key) end
  return RS.text("ui.noClass",table.concat(names,", "))
 end
+-- The beast or the demon that fights beside him (ManaProfiles.lua, WarlockCombat.lua). Nothing while it is away: the last one that was
+-- seen still counts.
+local function company() return RS.mana and RS.mana.beside and RS.mana.beside() or nil end
 function RS.read(reset)
  if combat() then RS.message=RS.text("ui.readLater");return false end
  if not RS.supported() then say(RS.unable());return false end
@@ -272,7 +279,9 @@ function RS.read(reset)
  elseif state.imported then
   synchronize(state.sheet,state.imported,live)
  end
- state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents)}
+ state.imported={gear=M.copy(live.gear),ench=M.copy(live.ench),suffix=M.copy(live.suffix),talents=M.copy(live.talents),
+  pet=RS.mana and RS.mana.beside and (live.beast or state.imported and state.imported.pet or live.options and live.options.pet) or nil}
+ RS.company=company() or RS.company
  RS.live=live; RS.stale=nil; RS.sheet=state.sheet
  -- The single sheet belongs to the character and follows its level.
  state.sheet.level=live.level
@@ -590,6 +599,7 @@ events:RegisterEvent("PLAYER_TALENT_UPDATE")
 -- A point placed in the trees of this client is confirmed by these two (Blizzard_ClassTalentsFrame.lua).
 for _,e in ipairs({"TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED"}) do pcall(events.RegisterEvent,events,e) end
 events:RegisterEvent("PLAYER_LEVEL_UP")
+pcall(events.RegisterEvent,events,"UNIT_PET")
 events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent",function(self,e,name)
@@ -606,6 +616,13 @@ events:SetScript("OnEvent",function(self,e,name)
   if not C.enchantsChanged(RS.live) then return end
   RS.read();renew();return
  end
+ -- Another one at his side does not fight the same way. The client knows it a moment after it says so; at the login it comes after him.
+ if e=="UNIT_PET" then
+  if issecretvalue and issecretvalue(name) or name~="player" then return end
+  local function look() if RS.live and not combat() and company() and company()~=RS.company then RS.read();renew() end end
+  if C_Timer and C_Timer.After then C_Timer.After(1,look) else look() end
+  return
+ end
  if e=="TRAIT_CONFIG_UPDATED" or e=="TRAIT_CONFIG_LIST_UPDATED" then
   if RS.live and not combat() and not RS.state.talentString and C.talentsChanged(RS.live) then RS.read();renew() end
   if RS.reminders then RS.reminders.update() end
@@ -621,7 +638,7 @@ events:SetScript("OnEvent",function(self,e,name)
  elseif e=="PLAYER_LEVEL_UP" then
   if type(name)=="number" and not (issecretvalue and issecretvalue(name)) then RS.knownLevel=name end
   if RS.live then RS.stale=true;RS.changed(RS.text("level.changed")) end
- elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or C.enchantsChanged(RS.live)) then RS.read();RS.stale=nil end
+ elseif e=="PLAYER_REGEN_ENABLED" and RS.live and (RS.stale or C.enchantsChanged(RS.live) or company() and company()~=RS.company) then RS.read();RS.stale=nil end
  local read=RS.stale and not combat()
  if read then RS.read();RS.stale=nil end
  -- The card of a level counts the points still to place.
@@ -651,12 +668,8 @@ SlashCmdList.DELTASIM=function(msg)
    time=read and type(value)=="number" and value or nil
   end
   say(RS.text("perf.line",ok and type(memory)=="number" and string.format("%.0f",memory/1024) or "?",time and RS.comma(string.format("%.2f",time)) or "?",RS.auto.total-RS.auto.done))
-  -- Each part goes on without the one that failed, and says nothing: its error can be read here.
-  for _,part in ipairs({{"Widgets",RS.lastDrawError},{"Auto",RS.auto.lastError},{"Tooltip",RS.auto.lastTipError},{"Guess",RS.auto.lastGuessError},{"Bags",RS.bags.lastError},{"Goals",RS.goals.error},{"Bench",RS.bench.error},{"Beta",RS.beta.lastError},
-   {"Outfit",RS.planner.lastError},{"Fight",RS.fight.lastError},{"Companion",RS.companion.lastError},{"Reminders",RS.reminders.error or RS.reminderError},{"Tracker",RS.tracker.lastError or RS.trackerError},
-   {"Dock",RS.dockError},{"Inspect",RS.inspect.lastError},{"History",RS.history.lastError},{"Quests",RS.questError},{"RollView",RS.rollError}}) do
-   if part[2] then say("|cffff948b"..part[1].."|r   "..tostring(part[2]):gsub("|","||")) end
-  end
+  -- Each part goes on without the one that failed, and says nothing: its error can be read here, and in the diagnostic (Checkup.lua).
+  for _,one in ipairs(RS.checkup.errors()) do say("|cffff948b"..one[1].."|r   "..one[2]:gsub("|","||")) end
   return
  end
  if cmd=="verdict" then RS.verdict.command((msg or ""):match("^%s*%S+%s+(.+)$"));return end

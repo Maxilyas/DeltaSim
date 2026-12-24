@@ -1,15 +1,16 @@
 # Un DPS avant le niveau 60
 
-Cinq classes ont un DPS à leur niveau, du niveau 10 au niveau 59 : le **Paladin Vindicte**, le **Voleur**, le **Guerrier** Armes ou Fureur, le **Mage** et le **Chasseur**. C’est une **bêta**, éteinte au départ : le bouton « Mon DPS (bêta) », en bas de la page Équipement, l’allume ; **Réglages › Mon combat** l’éteint. Les autres classes comparent leurs statistiques, comme avant ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaque rôle qui fait des dégâts. Deux exceptions : un Druide Chat attend le niveau 20, où il apprend sa forme, et le Prêtre Châtiment n’en a pas. C’est une **bêta**, éteinte au départ : le bouton « Mon DPS (bêta) », en bas de la page Équipement, l’allume ; **Réglages › Mon combat** l’éteint. Un tank, un soigneur et un personnage plus jeune comparent leurs statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
 ## Ce que le joueur voit
 
-- **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier. Sa marge est sous la barre.
+- **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier, et le conseil qui s’affiche quand les sacs n’ont rien de mieux. Sa marge est sous la barre.
+- **Sans nouvelle pièce non plus, il ne se tait pas** : l’huile, la pierre ou les poisons qui manquent à son arme, et deux armes dans la mauvaise main, disent ce qu’ils rapporteraient ([lesquels](PROGRESSION.md)). Un Voleur de niveau 40 aux lames nues y gagne 17 DPS sur 132.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
 - **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.
-- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer. Une barre verte y montre la moitié du milieu des vrais joueurs de la classe (`B.real`), et une phrase le situe parmi eux. Elle attend une minute de combats : un seul combat court, c’est surtout de la chance.
+- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer. Une barre verte y montre la moitié du milieu des vrais joueurs de la classe, ou du rôle quand elle en a deux (`B.real`), et une phrase le situe parmi eux. Un Chaman Élémentaire n’a pas cette barre : sept vrais joueurs ne disent pas assez. Elle attend une minute de combats : un seul combat court, c’est surtout de la chance.
 - **Au niveau 60, rien n’en reste** : les combats simulés d’avant prennent la suite, au dernier chiffre près.
 
 ## Le combat joué
@@ -22,19 +23,31 @@ Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`
 | Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, Riposte, et ce qui revient en deux minutes ou plus |
 | Guerrier | Charge, Frappe héroïque, Pourfendre, Fulgurance, Exécution et sa technique de talent. Fureur passe en posture berserker au niveau 36 et lance Sanguinaire avant Tourbillon | Fracasser armure, Coup de tonnerre, Ivresse de la victoire, Rage berserker, et ce qui revient en deux minutes ou plus |
 | Mage | L’école de ses talents : Éclair de givre et Javelot de glace ; Boule de feu ou Brûlure, Trait de feu et Explosion pyrotechnique ; deux charges des Arcanes, Projectiles et Courroux. Puis la baguette | Évocation, les gemmes, et ce qui revient en deux minutes ou plus |
+| Chaman Amélioration | Langue de feu, puis Furie-des-vents au niveau 30. Horion de terre, Frappe-tempête, Éclair à cinq charges, ses totems. Horion de flammes et Totem incendiaire avant le niveau 30 | Nova de feu, Bouclier de foudre, et ce qui revient en deux minutes ou plus |
+| Druide Chat | Griffe, Griffure, Déchirure, Morsure féroce, Shifting Power, Lucioles à partir du niveau 30 | Lambeau, qui demande le dos de la créature, l’ouverture camouflée, et ce qui revient en deux minutes ou plus |
+| Démoniste | Bane of Agony, Corruption, Siphon de vie, Immolation, puis Trait de l’ombre. Wrack remplace les deux derniers. Douleur brûlante avec la Marque démoniaque, Conflagration et Brûlure de l’ombre en Destruction. Puis la baguette, avant le niveau 40 | Les malédictions, Drain de vie, et ce qui revient en deux minutes ou plus |
+| Prêtre Ombre | Mot de l’ombre : Douleur, Attaque mentale, puis Fouet mental, ou Châtiment avant de l’apprendre. Peste dévorante avec son talent. Puis la baguette, sauf en Forme d’Ombre | Mot de l’ombre : Mort, Étreinte vampirique, et ce qui revient en deux minutes ou plus |
+| Chaman Élémentaire | Horion de flammes, Chaîne d’éclairs, Éclair. Avant le niveau 30, aussi Horion de terre et Totem incendiaire | Ses coups d’arme, ses autres totems, et ce qui revient en deux minutes ou plus |
+| Druide Équilibre | Éclat lunaire, Essaim d’insectes, puis Feu stellaire dès le niveau 20. Avec Éclipse, Colère la déclenche et Feu stellaire en profite | Lucioles, Ouragan, et ce qui revient en deux minutes ou plus |
 | Chasseur | Morsure de serpent, Tir des arcanes ou ses faucons, Visée, dans la première moitié du combat ; puis son arc et son familier. En mêlée avec Strider Kick, ses coups et ses pièges | Coupure d’ailes, Sniper Shot, et ce qui revient en deux minutes ou plus |
 
 Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
 
 Un Voleur qui ouvre par un Garrot camouflé fait plus que son estimation : 14 à 21 % en vingt secondes entre les niveaux 18 et 30, 7 à 11 % ensuite. L’ordre de ses pièces reste le même calcul. Débiter lui ferait perdre 5 à 17 % avec les talents conseillés.
 
-**La baguette finit la créature** : les huit dernières secondes d’un Mage avant le niveau 20, cinq jusqu’au niveau 39, quatre ensuite. C’est ce qui prend le moins de temps par créature, marche, eau et repas compris. S’en passer coûte 1 à 8 %.
+**La baguette finit la créature** : les huit dernières secondes d’un Mage avant le niveau 20, cinq jusqu’au niveau 39, quatre ensuite. Un Prêtre la garde huit secondes avant le niveau 30, cinq ensuite, et s’en passe en Forme d’Ombre ; un Démoniste, cinq secondes avant le niveau 40, sauf avec Wrack ou la Marque démoniaque. C’est ce qui prend le moins de temps par créature, marche, eau et repas compris. S’en passer coûte 1 à 8 % à un Mage.
+
+**Un Démoniste se bat avec le démon qui est à côté de lui**, un Diablotin quand il n’en a pas. Deux nombres viennent des vrais combats, parce que WoWSims ne les a pas : cinq points de critique de plus pour le démon, sur 27 000 coups, et 2,44 secondes entre deux traits du Diablotin.
+
+**Sans Éclipse, un Druide Équilibre lance Feu stellaire** tout le temps : une créature prend 6 à 10 % de temps en moins qu’avec Colère. Les vrais se partagent entre les deux. Qui joue Colère garde Colère dans l’estimation de ses propres combats.
 
 **Un Chasseur ne vide pas son mana.** Une morsure, deux tirs, une visée, puis l’arc et le familier finissent : c’est ce que font 166 vrais Chasseurs, et cette liste est à 0 à 6 % de la meilleure, marche et boisson comprises. La liste entière de WoWSims prend jusqu’à 14 % de temps en plus par créature. Ses flèches, son carquois, ce que sait son familier et la vitesse d’un félin se lisent dans le jeu.
 
 **Un talent qui apprend une technique** la donne dès qu’il est pris. Avec l’Héritage du compte, c’est jusqu’à cinq niveaux avant son premier rang, que le combat joue alors avec ses points de base.
 
 **D’où vient le nombre d’une pièce.** Le DPS de chaque statistique est mesuré autour de la tenue portée, puis additionné (`Estimate.lua`) : la réponse arrive tout de suite. Une arme, un effet et ce qui reste trop proche jouent leurs propres combats, et les deux résultats se combinent selon leur précision. La marge ajoute au hasard 15 % de ce que la pièce change, pour ce qu’aucun calcul ne sait de la façon de jouer.
+
+**L’Ombre et les dégâts des sorts font le même travail.** Une pièce qui donne 17 points de l’une et en reprend 14 des autres en change trois, pas trente et un. Ce qui garde un doute, c’est la part de cette école dans les sorts lancés. 304 vrais lanceurs de sorts l’ont dite : elle s’écarte du calcul de 5 % chez un Démoniste et un Druide, de 9 % chez un Mage et un Chaman, de rien chez qui ne lance qu’une école, comme le Prêtre Ombre. La marge compte le double. Une exception : sans Éclipse, certains Druides lancent Colère au lieu de Feu stellaire, et une pièce d’Arcanes ou de Nature y reste incertaine (`changed`, `Beta.lua`).
 
 ## Ce qui le prouve
 
@@ -49,14 +62,20 @@ Une copie de WoWSims accepte un autre niveau (`tools/below60/reference.py` et `p
 | Guerrier | 134 | 10 à 58 | 0,12 % | 0,66 % |
 | Mage | 144 | 10 à 58 | 0,06 % | 0,78 % |
 | Chasseur | 175 | 10 à 58 | 0,13 % | 1,28 % |
+| Chaman Amélioration | 157 | 10 à 60 | 0,10 % | 0,41 % |
+| Druide Chat | 109 | 20 à 58 | 0,05 % | 0,17 % |
+| Démoniste | 149 | 10 à 58 | 0,06 % | 0,38 % |
+| Prêtre Ombre | 122 | 10 à 58 | 0,05 % | 0,46 % |
+| Chaman Élémentaire | 111 | 5 à 58 | 0,04 % | 0,14 % |
+| Druide Équilibre | 112 | 5 à 58 | 0,04 % | 0,17 % |
 
-Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py`, `low_warrior.py`, `low_mage.py` et `low_hunter.py` rejouent ces personnages. Le pire cas du Chasseur est un hybride avec Strider Kick, que personne ne joue ; dans les combats de la bêta, c’est 0,45 %. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
+Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py`, `low_warrior.py`, `low_mage.py`, `low_hunter.py`, `low_enhancement.py`, `low_cat.py` et `low_casters.py` rejouent ces personnages. Le pire cas du Chasseur est un hybride avec Strider Kick, que personne ne joue ; dans les combats de la bêta, c’est 0,45 %. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
 
-**Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 4 % de son DPS, un Voleur Attaque sournoise et Embuscade, un Guerrier d’Armes 2 à 3 % avant le niveau 58. Un Guerrier Fureur y gagne 5 % à partir du niveau 40 : les coups reçus déclenchent Enrager.
+**Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 4 % de son DPS, un Voleur Attaque sournoise et Embuscade, un Guerrier d’Armes 2 à 3 % avant le niveau 58, un Chaman Amélioration 3 %, un félin 4 %. Un Guerrier Fureur y gagne 5 % à partir du niveau 40 : les coups reçus déclenchent Enrager.
 
 ### Contre de vrais combats
 
-Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 705 personnages en montée de niveau, du niveau 12 au niveau 56, des cinq premières classes, et 1,57 million de coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire. Les règles de cette table viennent de la première lecture, 108 personnages et 346 000 coups.
+Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 1 147 personnages en montée de niveau, des neuf classes, entre les niveaux 10 et 58, et 2,47 millions de coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire. Les premières règles de cette table viennent de la première lecture, 108 personnages et 346 000 coups.
 
 | Règle | Coups comptés | Mesuré | Calculé |
 | --- | ---: | ---: | ---: |
@@ -76,6 +95,13 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 | Chaque sort d’un Mage, chez 214 personnages | 116 000 | de 0,99 à 1,02 fois | 1 |
 | Un tir de baguette | 7 000 | 0,99 fois | 1 |
 | Critiques d’un Mage, créature du même niveau | | 10,9 % | 10,2 % |
+| Chaque sort d’un Démoniste et de son démon, chez 156 personnages | 107 000 | de 0,97 à 1,02 fois | 1 |
+| Chaque sort d’un Prêtre Ombre, chez 86 personnages | 32 000 | de 0,99 à 1,00 fois | 1 |
+| Chaque sort d’un Druide Équilibre, chez 53 personnages | 22 000 | de 0,99 à 1,00 fois | 1 |
+| Chaque sort d’un Chaman Élémentaire, chez 13 personnages | 3 800 | de 0,99 à 1,00 fois | 1 |
+| Furie-des-vents sur l’arme d’un Chaman, hors de sa pause | 13 461 | 20,6 % | 20 % |
+| Charges d’Arme du Maelström | 3 626 | 1,00 fois | 1 |
+| Griffure d’un félin, que l’armure ne retient pas | 3 383 | 0,98 fois | 1 |
 | Coup d’un familier, chez 67 Chasseurs | 28 188 | 0,995 fois | 1 |
 | Flèches multiples, à côté d’un tir blanc du même arc | 10 800 | un point de moins | 0 |
 | Tirs qu’une créature bloque | 70 000 | aucun | 0 |
@@ -88,17 +114,25 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin Vindicte | 81 | 1,04 fois l’estimation | de 0,89 à 1,18 |
-| Voleur | 176 | 0,84 fois | de 0,74 à 0,94 |
-| Guerrier qui tue | 31 | 0,84 fois | de 0,74 à 0,99 |
-| Mage | 144 | 0,70 fois | de 0,61 à 0,80 |
-| Chasseur | 110 | 0,89 fois | de 0,78 à 1,01 |
+| Paladin Vindicte | 118 | 1,05 fois l’estimation | de 0,90 à 1,14 |
+| Chasseur | 161 | 0,86 fois | de 0,76 à 0,96 |
+| Guerrier qui tue | 33 | 0,84 fois | de 0,71 à 1,00 |
+| Voleur | 200 | 0,83 fois | de 0,74 à 0,93 |
+| Druide Chat | 23 | 0,73 fois | de 0,62 à 0,81 |
+| Chaman Amélioration | 43 | 0,72 fois | de 0,61 à 0,85 |
+| Démoniste | 111 | 0,71 fois | de 0,62 à 0,84 |
+| Prêtre Ombre | 23 | 0,71 fois | de 0,66 à 0,83 |
+| Druide Équilibre | 20 | 0,70 fois | de 0,62 à 0,81 |
+| Mage | 143 | 0,69 fois | de 0,61 à 0,80 |
+| Chaman Élémentaire | 7 | 0,67 fois | trop peu pour le dire |
 
-- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,07, 0,98, 1,06, 1,00 et 1,12 fois, par tranche de dix. Les meilleurs font mieux, portés par les améliorations de leur groupe.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,06, 0,97, 1,07, 1,00 et 1,04 fois, par tranche de dix. Les meilleurs font mieux, portés par les améliorations de leur groupe.
 - **Un Voleur fait un sixième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier aussi.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
 - **Un Mage fait près d’un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
-- **Un Chasseur fait un dixième de moins.** Son familier fait ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
+- **Un Chasseur fait un septième de moins.** Son familier fait ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
+- **Un Chaman Amélioration et un félin font un quart de moins**, à tous les niveaux. Leurs coups frappent comme le calcul : c’est leur rythme qui est plus lent.
+- **Les autres lanceurs de sorts font, comme le Mage, près d’un tiers de moins.** Leurs sorts frappent comme le calcul : ce qui manque, c’est surtout le temps où ils ne lancent rien, 11 à 61 % selon la classe et le niveau. Rejoués à leur façon, ils sont à 0,72 à 0,77 fois l’estimation.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
 ## Ce qui reste incertain
@@ -106,8 +140,10 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 - **La façon de jouer.** C’est le plus grand écart, et de loin : la moitié des joueurs s’éloigne de plus d’un dixième.
 - **Une créature n’est pas l’autre.** Une élite porte plus d’armure, un lanceur de sorts moitié moins : le total bouge de 10 à 20 %, l’ordre des pièces presque pas.
 - **La mana** manque rarement en vingt secondes, et le DPS ne voit pas les pauses pour boire : seul, il se tromperait une fois sur quatre entre des dégâts et de la mana. Elle garde donc le poids de sa statistique. Sur 733 échanges d’un Mage, la page n’est contredite que 6 fois, de moins de 1 %.
-- **Les coups reçus retardent les sorts**, ce que la bêta ne joue pas : 8 à 19 % de moins pour un Mage si la créature reste au contact.
-- **Le niveau du familier** est supposé celui de son maître. Cinq Chasseurs sur 160 en ont un de 3 à 6 niveaux de moins.
+- **Les coups reçus retardent les sorts**, ce que la bêta ne joue pas. Si la créature reste au contact, tuer prend plus de temps : 8 à 19 % pour un Mage, 8 à 11 % pour un Démoniste, 8 à 21 % pour un Chaman Élémentaire, 19 à 21 % pour un Prêtre avant Fouet mental, 21 à 29 % pour un Druide Équilibre.
+- **Un Chaman Élémentaire frappe aussi avec son arme** : 42 % de ses dégâts au niveau 18, 20 % vers le niveau 25, 6 % vers le niveau 35. La bêta ne joue que ses sorts, et le sous-estime avant le niveau 30.
+- **Les sorts critiquent un peu plus en vrai** chez un Démoniste et un Prêtre : 14,1 % des battements au lieu de 12,4, et 11,6 au lieu de 9,5. L’aide du groupe en explique peut-être une part.
+- **Le niveau du familier** est supposé celui de son maître. Cinq Chasseurs sur 160 en ont un de 3 à 6 niveaux de moins. La mana d’un démon et les rangs qu’il a appris sont supposés aussi.
 - **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
 
 ## Ce que cela change pour un joueur
@@ -125,7 +161,7 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 La même étude a poussé chaque règle encore inconnue jusqu’où elle pouvait aller : le total bougeait de 7 à 10 %, ce qu’apporte une pièce de moins d’un point, et la meilleure pièce restait la même dans les 165 emplacements.
 
-## Donner la bêta à une autre classe
+## Ce qu’une classe donne à la bêta
 
 Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau 60. Elle porte en plus :
 
@@ -135,18 +171,18 @@ Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau
 - `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss ;
 - `b.shots` : `{ammo=dégâts par seconde, quiver=pour cent}`, ce qu’un Chasseur porte pour son arc. Absents, ce que vendent les marchands de son niveau, et un carquois de 10 %, 12 % au niveau 30, 13 % au niveau 40.
 
-Ce que la classe doit avoir :
+Ce que chaque classe a, et ce qu’il faudrait à un rôle de plus, le Prêtre Châtiment par exemple :
 
 1. **Le personnage nu** à chaque niveau : `Growth.lua` l’a déjà pour les neuf classes, avec le critique d’un point d’Agilité et d’Intelligence.
 2. **Ses rangs**, écrits par un outil depuis la référence, comme `tools/paladin_ranks.py` et `tools/rogue_ranks.py` : le niveau qui les apprend, le coût, ce qu’un niveau y ajoute.
 3. **Au niveau 60, rien ne bouge** : `tests/engine.py` au dernier chiffre près.
 4. **L’écart avec WoWSims** aux niveaux 10 à 50, dans une copie qui accepte ces niveaux (`tools/below60/reference.py`), et une suite `tests/low_….py`.
 5. **De vrais combats** : `tools/below60/logs.py`, une fois ses talents nommés dans `logs.json`. Leur numéro dans un journal est celui du talent dans l’arbre du client (`def`, `DeltaSimData.talentTrees`) moins 4 801, ou un autre écart fixe pour les plus récents : 1 472 arbres de vrais joueurs n’en contredisent aucun.
-6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.from` (`Beta.lua`).
+6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.real` (`Beta.lua`), dès une vingtaine de tenues.
 
-Pour une classe à sorts, presque tout est là : ses rangs s’écrivent avec `tools/caster_ranks.py`, `CasterEngine.lua` et `CasterProfiles.lua` jouent chaque niveau et la baguette, et `tools/below60/spells.py` compare ses vrais sorts à la formule. `b.role` dit la page que le joueur lit : la liste suit son rôle, pas seulement ses talents.
+Pour une classe à sorts, les rangs s’écrivent avec `tools/caster_ranks.py`, `CasterEngine.lua` et `CasterProfiles.lua` jouent chaque niveau et la baguette, et `tools/below60/spells.py` compare ses vrais sorts à la formule. `b.role` dit la page que le joueur lit : la liste suit son rôle, pas seulement ses talents.
 
-Une classe peut dire elle-même, dans son fichier de combat : `D.solo`, ses habitudes seul contre une créature ; `D.played(p,casts,fights,pet)`, ce qu’un vrai combat dit de sa façon de jouer ; `D.arms(p)`, les armes qui frappent, pour qu’une autre ne se juge qu’à ses statistiques.
+Une classe peut dire elle-même, dans son fichier de combat : `D.first`, le premier niveau d’un rôle qui en demande plus de dix ; `D.solo`, ses habitudes seul contre une créature ; `D.played(p,casts,fights,pet)`, ce qu’un vrai combat dit de sa façon de jouer ; `D.arms(p)`, les armes qui frappent, pour qu’une autre ne se juge qu’à ses statistiques.
 
 ## Refaire les mesures
 
@@ -157,10 +193,15 @@ python tests/low_rogue.py
 python tests/low_warrior.py
 python tests/low_mage.py
 python tests/low_hunter.py
+python tests/low_enhancement.py
+python tests/low_cat.py
+python tests/low_casters.py --class WARLOCK                            # puis PRIEST, SHAMAN et DRUID
 python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
 python tools/below60/logs.py read ROGUE
 python tools/below60/logs.py rules ROGUE
 python tools/below60/logs.py dps ROGUE
+python tools/below60/logs.py dps SHAMAN.enhancement                   # un des deux rôles d’une classe, ou DRUID.cat
+python tools/below60/logs.py schools WARLOCK                          # la part de chaque école dans les sorts d’un vrai joueur
 ~~~
 
 La clé de Warcraft Logs se crée sur [leur site](https://www.warcraftlogs.com/api/clients/) et se donne par `WCL_ID` et `WCL_SECRET`. Elle n’est écrite nulle part, et ce qui est lu reste dans `.ref/logs`, hors du dépôt. Un joueur se dit par un numéro, jamais par son nom.

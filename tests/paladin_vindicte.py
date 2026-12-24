@@ -26,6 +26,10 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
    and nothing goes before its end, but the swings leave at their pace (core/attack.go, EV-0334).
 9. A pulse of the Oil of Immolation is a spell of its own: a critical one feeds Vengeance, that of a Consecration does not
    (paladin/talents_retribution.go).
+10. Consecrated Ground is a mark on the enemy: it raises the whole of a Holy blow, the share of Judgement of the Crusader too
+   (paladin/consecration.go).
+11. Out of mana, he goes on looking at his list, and a look queues the Holy Strike that comes back within four tenths of a second. It
+   leaves by itself: a Judgement that the mana allows only since then comes after it (core/spell_queueing.go).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -187,6 +191,47 @@ end""")
         assert abs(dealt/bare-1-.03*n)<1e-6,("Vengeance on a swing",t,n,dealt/bare)
     assert {0,5}<=seen and len(seen)>=3,seen
     report.append("Vengeance: a stack for each critical pulse of the Oil of Immolation, %d swings"%len(fed["swing"]))
+    # 10. The same fight with and without the talent: a tenth more on every Holy blow that falls while the ground stands, nothing before.
+    vm.execute(r"""
+function holy(p,points)
+ local E,out=DeltaSimEngine,{}
+ local streams,plain=E.Streams,E.trace
+ E.Streams=function() return setmetatable({},{__index=function() return draws.plain end,__newindex=function() end}) end
+ E.trace={landed=function(t,name,_,dealt) out[#out+1]={t,name,dealt} end}
+ p.talents.consecratedGround=points;E.Run(p,1,1)
+ E.Streams,E.trace=streams,plain
+ return out
+end""")
+    b=M.preset(presets["holy_shock","pre"],True,"Human")
+    p=M.build(b,vm.table_from(dict(duration=45,durationVariation=0,target=vm.table_from(dict(level=63,armor=3731)))));assert not p.error,p.error
+    under,bare=([tuple(x.values()) for x in g.holy(p,points).values()] for points in (2,None))
+    first=next(t for t,name,_ in under if name=="Consecration")-1;seen=set()
+    for (t,name,dealt),(_,same,plain) in zip(under,bare):
+        assert name==same
+        if not plain or name not in ("Seal of Command","Judgement of Command","Holy Strike","Holy Shock","Hammer of Wrath","Consecration"):continue
+        assert abs(dealt/plain-(1.1 if t>first+1e-6 else 1))<1e-6,("Consecrated Ground",name,t,dealt/plain);seen.add(name)
+    assert {"Judgement of Command","Holy Strike","Holy Shock","Consecration"}<=seen,seen
+    report.append("Consecrated Ground: a tenth more on every Holy blow, Judgement of the Crusader included, %d kinds"%len(seen))
+    # 11. A Judgement and a Holy Strike of one instant: the mana was there at the look before, or the strike goes first.
+    late,first=vm.execute(r"""
+local M,E=DeltaSimProfiles,DeltaSimEngine
+local p=M.build(M.preset(3,true,"Human"),{duration=180,durationVariation=0});assert(not p.error and p.options.style=="holy_shock")
+local late,first,plain=0,0,E.trace
+for seed=1,200 do
+ local fight,list=nil,{}
+ E.trace={attack=function(_,_,_,_,f) fight=f end,spend=function(t,mana) list[#list+1]={t,mana,fight and fight.mana or 0} end}
+ E.Run(p,1,seed)
+ for i=1,#list do
+  local a,b=list[i],list[i+1]
+  local same=b and b[1]-a[1]<1e-6
+  if same and math.abs(a[2]-81.9)<.01 and math.abs(b[2]-18)<.01 and a[3]<84.4 then late=late+1 end
+  if math.abs(a[2]-18)<.01 and a[3]>=81.9 and a[3]<88 and not (i>1 and a[1]-list[i-1][1]<1e-6) then first=first+1 end
+ end
+end
+E.trace=plain
+return late,first""")
+    assert late==0 and first>80,("the queued Holy Strike goes first",late,first)
+    report.append("Out of mana, a queued Holy Strike went %d times before a Judgement that could be paid, never after it"%first)
     for line in report:print(line)
     print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")

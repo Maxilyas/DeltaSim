@@ -1,4 +1,4 @@
-# DeltaSim 0.33.0 • Guide de jeu
+# DeltaSim 0.34.0 • Guide de jeu
 
 [Accueil](../README.md) · [Précision](../VALIDATION.md) · [Contribuer](../CONTRIBUTING.md) · [English](GUIDE.en.md)
 
@@ -54,7 +54,7 @@ Le milieu de la barre est ta pièce. La partie vive montre l’écart, la partie
 
 ![Un Voleur de niveau 27](media/niveau-27.jpg)
 
-DeltaSim compare les statistiques des deux pièces. Cinq classes peuvent aussi lire [un DPS à leur niveau](#un-dps-à-ton-niveau-en-bêta).
+DeltaSim compare les statistiques des deux pièces. Dès le niveau 10, une bêta y ajoute [un DPS à ton niveau](#un-dps-à-ton-niveau-en-bêta).
 
 - **La barre répond d’un coup d’œil** : vert, c’est mieux ; rouge, c’est moins bien ; ambre, c’est incertain. Sa partie sombre montre la marge. À droite se lit l’écart qui pèse le plus, jamais un DPS.
 
@@ -66,13 +66,13 @@ DeltaSim compare les statistiques des deux pièces. Cinq classes peuvent aussi l
 
 ### Un DPS à ton niveau, en bêta
 
-Le **Paladin** Vindicte, le **Voleur**, le **Guerrier** Armes ou Fureur, le **Mage** et le **Chasseur** ont un DPS dès le niveau 10. Clique sur **Mon DPS (bêta)**, en bas de la page Équipement. Chaque pièce dit alors combien de DPS elle t’ajoute ou te retire, avec la même barre, et ton total se lit en bas de la fenêtre.
+Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des dégâts. Un Druide Chat attend le niveau 20, où il apprend sa forme, et un Prêtre Châtiment n’en a pas. Clique sur **Mon DPS (bêta)**, en bas de la page Équipement. Chaque pièce dit alors combien de DPS elle t’ajoute ou te retire, avec la même barre, et ton total se lit en bas de la fenêtre.
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
 - **Le combat** : toi, seul contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris. Au corps à corps, elle te fait face.
 - **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
-- **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,9 et 1,2 fois ce nombre en Paladin, 0,7 et 0,9 fois en Voleur, 0,7 et 1 fois en Guerrier, 0,6 et 0,8 fois en Mage, 0,8 et 1 fois en Chasseur ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
+- **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,9 et 1,1 fois ce nombre en Paladin, 0,8 et 1 fois en Chasseur, 0,7 et 1 fois en Guerrier, 0,7 et 0,9 fois en Voleur, 0,6 et 0,8 fois dans les autres classes ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
 - **Et toi ?** Page Combat, **Mes vrais combats** : ton DPS, l’estimation, et une barre verte pour la moitié du milieu des vrais joueurs de ta classe. Au bout d’une minute de combats, une phrase te situe parmi eux. Le carnet les additionne.
 - **Pour l’éteindre** : Réglages, **Mon combat**.
 
@@ -123,7 +123,7 @@ La rangée du haut montre chaque pièce que tu portes et, dessous, ce que tu peu
 
 En dessous, ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte.
 
-**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce.
+**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce. Avec **Mon DPS (bêta)**, chacun dit combien de DPS il rapporte, et DeltaSim te prévient quand tes deux armes sont dans la mauvaise main.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 
@@ -147,7 +147,7 @@ Tes dégâts par technique, le même personnage en solo, en donjon et en raid, e
 
 ![Ton vrai DPS, technique par technique](media/vrais-combats.jpg)
 
-**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider à donner un DPS aux autres classes avant le niveau 60 ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
+**Le carnet de combats** est éteint au départ. Allume-le pour garder tous tes combats dans tes propres fichiers, puis **Copier mes mesures** si tu veux aider la bêta ([ce qu’il garde](CARNET.md#ce-qui-est-gardé)). Aucun nom n’y est écrit, et rien ne part tout seul. Il montre aussi ce que donne chacune de tes armes, et ton DPS niveau après niveau, dans **Ma progression** :
 
 ![Ton vrai DPS, niveau après niveau](media/vrai-dps.jpg)
 
@@ -228,6 +228,7 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 | `/dsim points`, `stats` | Comparer par points ou par statistiques au niveau 60 (les mêmes classes) |
 | `/dsim auto` | Activer ou couper les comparaisons automatiques |
 | `/dsim perf` | Mémoire et temps de calcul utilisés |
+| `/dsim diagnostic` | Ce que le jeu répond à DeltaSim, à copier quand quelque chose ne va pas |
 
 ## Si quelque chose ne va pas
 
@@ -235,4 +236,4 @@ Pour le Chasseur, le Paladin Vindicte, le Guerrier et le Chaman Élémentaire ou
 - **Les images par seconde baissent pendant un calcul** : Réglages, Calcul, Vitesse **Douce**. Rien ne tourne en combat.
 - **Une réponse reste « Trop proche »** : ouvre la pièce et clique sur **Affiner**. Si l’écart reste plus petit que sa marge, les deux pièces se valent pour ce combat.
 - **La fenêtre ne s’accroche pas** : elle s’ouvre seule quand l’écran est trop étroit, qu’une quête, un marchand ou la banque est ouvert, ou que ton personnage montre une autre page que l’équipement.
-- **Un message d’erreur, ou un conseil qui te paraît faux** : écris-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec la version écrite en bas de la fenêtre. `/console scriptErrors 1` affiche le texte des erreurs.
+- **Un message d’erreur, ou un conseil qui te paraît faux** : **Réglages**, puis **Un souci ?**. La page dit ce que le jeu ne donne pas à DeltaSim, et une case contient un texte à copier. Colle-le dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues), avec une phrase : ce que tu faisais, ce que tu attendais. Aucun nom n’y est écrit. `/console scriptErrors 1` affiche le texte des erreurs.

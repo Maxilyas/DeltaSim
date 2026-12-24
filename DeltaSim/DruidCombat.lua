@@ -128,6 +128,22 @@ function D.value(T,b)
 end
 -- What he casts on himself before a fight.
 D.own={markOfTheWild=true}
+-- Below level 60 his spells and that blessing have the last rank that he learned (DruidRanks.lua).
+D.ranks=DeltaSimCasterRanks
+D.taught={insectSwarm=true} -- the talent that teaches a spell of its name
+function D.gives(p,name)
+ local rank=name=="markOfTheWild" and D.known(p,C.spells).markOfTheWild
+ return name=="markOfTheWild" and {int=rank and rank.given or 0,spi=rank and rank.given or 0,sta=rank and rank.given or 0} or nil
+end
+-- What his own fight shows (Beta.lua): the spells that he does without.
+local shown={noMoonfire="moonfire",noSwarm="insectSwarm",noStarfire="starfire"}
+function D.played(p,casts,fights)
+ for key,word in pairs(shown) do
+  local n=0
+  for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
+  p.options[key]=n<.5*fights
+ end
+end
 -- He casts his own Innervate, and the list drinks under a share of the mana.
 D.innervates=true
 D.thirst={potion=.8,rune=.7}
@@ -184,6 +200,10 @@ function D.fight(c,f,own,k)
  local wear,usable,ready,others,left=k.wear,k.usable,k.ready,k.others,k.left
  local full=k.full
  local crowd=k.crowd
+ -- A spell that he has not learned keeps its row of level 60 there: the list below level 60 only casts what he knows.
+ local young=p.level<60
+ local spells,known=spells,young and D.known(p,C.spells) or C.spells
+ if young then spells=setmetatable({},{__index=function(_,key) return known[key] or C.spells[key] end}) end
  local form=T.moonkinForm
  local cursed=p.target.curseOfElements and 1.10 or 1
  -- What an item deals on its own: Naturalist raises every school, the form two of them.
@@ -206,7 +226,7 @@ function D.fight(c,f,own,k)
  -- ---- Omen of Clarity: twice a minute for what the cast lasts without haste, an instant a second and a half, once in ten
  -- seconds; twice as often in his form. The next spell is free, Wrath and Innervate aside: they leave it (omen_of_clarity.go)
  local clear=k.stack(1,A.clearcasting.dur)
- local rate=A.omen.ppm/60*(form and 1+A.moonkinForm.e[1]/100 or 1)
+ local rate=p.level<20 and 0 or A.omen.ppm/60*(form and 1+A.moonkinForm.e[1]/100 or 1) -- it is taught at level 20
  local pause=A.omen.icd*(form and 1+A.moonkinForm.e[2]/100 or 1)
  local omenAt=0
  local function clearing() raise(clear,1) end
@@ -252,7 +272,7 @@ function D.fight(c,f,own,k)
   if critical and more>0 and swarms then soon(extended) end
   if idol.mana and roll("idol")<idol.chance then soon(repaid) end
  end})
- local starfire=k.spell(spells[o.bookStarfire and "starfireBook" or "starfire"],{quickened=true,freed=true,sure=revealed,
+ local starfire=k.spell(spells[o.bookStarfire and not young and "starfireBook" or "starfire"],{quickened=true,freed=true,sure=revealed,
   done=function() local n=count(eclipse);if n>0 then set(eclipse,n-1) end end})
  wrath.critStatic=wrath.critStatic+(neck.crit or 0)
  starfire.critStatic=starfire.critStatic+(neck.crit or 0)+dressed("starfire")
@@ -260,7 +280,7 @@ function D.fight(c,f,own,k)
  starfire.quick=function() return count(eclipse)>0 and (long-sooner)/long or 1 end
  wrath.seconds=function() return wrath.castTime end
  -- Nature's Swiftness, out of his form only: the next Wrath takes no time (natures_swiftness.go).
- if T.naturesSwiftness and not form then
+ if T.naturesSwiftness and not form and D.quick(p,A.naturesSwiftness.cd) then
   local swift={dur=math.huge}
   k.major({name="Nature's Swiftness",cd=A.naturesSwiftness.cd,play=function() wear(swift) end})
   wrath.quick=function() return swift.on and 0 or 1 end
@@ -340,6 +360,14 @@ function D.fight(c,f,own,k)
 
  -- ---- the list of priorities
  local useMoonfire,useSwarm,useStarfire,useInnervate,useStorm=not o.noMoonfire,swarm and not o.noSwarm,not o.noStarfire,o.innervate~="never",not o.noHurricane
+ -- Below level 60, one creature after the other (docs/AVANT-60.md): the same list, Starfire all the time for who has no Eclipse. Of nine real
+ -- Druids without it, six cast Starfire, four of them half of the time or more, and a creature takes 6 to 10 % less time so. No Moonfire in
+ -- the last seconds, and nothing that comes back in minutes.
+ local last=2.5
+ if young then
+  useMoonfire,useSwarm,useStarfire=useMoonfire and known.moonfire,useSwarm and known.insectSwarm,useStarfire and known.starfire
+  useInnervate,useStorm,last=D.quick(p,spells.innervate.cd),false,-1
+ end
  local function bare(list)
   local n=min(reach,k.targets())
   for i=1,n do if list[i].left==0 then return i end end
@@ -355,7 +383,7 @@ function D.fight(c,f,own,k)
   local rest=f.duration-now()
   local enemies=k.targets()
   if useStorm and (enemies>=5 or enemies==4 and useMoonfire and useSwarm and not bare(moonfires) and not bare(swarms)) then one,at=go(storm);if one then return one,at end end
-  if useMoonfire and rest<=2.5 then one,at=go(moonfire);if one then aim=1;return one,at end end
+  if useMoonfire and rest<=last then one,at=go(moonfire);if one then aim=1;return one,at end end
   if rest>8 then
    local on=useMoonfire and bare(moonfires)
    if on then one,at=go(moonfire);if one then aim=on;return one,at end end
@@ -385,7 +413,7 @@ function D.fight(c,f,own,k)
  own.reset=function()
   scene,omenAt,aim,later=0,0,1,0
   k.regen()
-  own.prologue()
+  if young then f.distance=5 else own.prologue() end -- the creature runs to him
  end
  own.prologue=function()
   scene=scene+1
@@ -397,4 +425,5 @@ function D.fight(c,f,own,k)
   elseif scene==3 then k.look(-lead)
   else k.begin(wrath) end
  end
+ if young then own.prologue=nil end
 end

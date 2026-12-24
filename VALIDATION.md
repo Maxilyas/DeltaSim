@@ -1,4 +1,4 @@
-# DeltaSim 0.33.0 • Comparaisons avec WoWSims Forever
+# DeltaSim 0.34.0 • Comparaisons avec WoWSims Forever
 
 DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a), le simulateur de la communauté, à la révision `4226019690c510b59e35680e867ee602dab5374a`. Ce rapport compare les deux moteurs sur les mêmes personnages et les mêmes combats. Il est écrit par `tools/package.py` à partir des fichiers de résultats de `tests/`. Tout est joué hors jeu, sous Lua 5.1 : aucune de ces valeurs n’est une mesure sur le client.
 
@@ -8,7 +8,7 @@ DeltaSim rejoue dans le jeu les règles de [WoWSims Forever](https://github.com/
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,12 % | 0,30 % | 14 | 0,14 % |
 | Chasseur | 35 | 0,21 % | 0,50 % | 25 | 0,24 % |
-| Paladin | 14 | 0,20 % | 0,50 % | 10 | 0,31 % |
+| Paladin | 14 | 0,24 % | 0,50 % | 10 | 0,34 % |
 | Mage | 72 | 0,18 % | 0,50 % | 30 | 0,17 % |
 | Prêtre Ombre | 35 | 0,13 % | 0,50 % | 5 | 0,04 % |
 | Chaman Élémentaire | 28 | 0,11 % | 0,50 % | 10 | 0,13 % |
@@ -35,10 +35,10 @@ Les objectifs de travail à une cible sont atteints, avec peu de marge. Une moye
 | Rotation | Équipement | Durée | Buffs | Écart |
 | --- | --- | ---: | --- | ---: |
 | Survie mêlée | Pré-raid | 45 s | Oui | +0,63 % |
-| Horion sacré | Pré-raid | 180 s | Non | -0,53 % |
 | Fureur, arme à deux mains | Pré-raid | 45 s | Oui | +0,53 % |
+| Horion sacré | Pré-raid | 45 s | Oui | +0,50 % |
 | Armes | Phase 1 | 45 s | Non | -0,49 % |
-| Vindicte | Arme remplacée | 180 s | Oui | -0,48 % |
+| Horion sacré | Bijou retiré | 180 s | Oui | +0,48 % |
 | Maîtrise des bêtes | Torse retiré | 180 s | Oui | -0,44 % |
 | Fureur, arme à deux mains | Pré-raid | 45 s | Non | -0,43 % |
 | Précision | Arme remplacée | 180 s | Oui | +0,42 % |
@@ -51,7 +51,7 @@ Quand une seule pièce change :
 | Survie mêlée | Bijou retiré | -14,65 | -16,85 | +2,20 |
 | Fureur, deux armes | Arme gauche remplacée | +13,60 | +11,53 | +2,07 |
 | Survie mêlée | Torse retiré | -27,56 | -29,61 | +2,05 |
-| Vindicte | Arme remplacée | +20,05 | +21,76 | -1,70 |
+| Fureur, arme à deux mains | Arme remplacée | +19,40 | +20,95 | -1,56 |
 
 ### Durée variable
 
@@ -60,7 +60,7 @@ Les mêmes 95 cas avec une durée tirée à ± 5 secondes, comme l’addon le fa
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les changements de pièce | Maximum |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Chasseur | 35 | 0,23 % | 0,44 % | 0,81 DPS | 1,64 DPS |
-| Paladin | 14 | 0,27 % | 1,18 % | 1,46 DPS | 2,38 DPS |
+| Paladin | 14 | 0,19 % | 0,60 % | 1,09 DPS | 1,74 DPS |
 | Guerrier | 46 | 0,19 % | 0,53 % | 1,07 DPS | 2,82 DPS |
 
 ## Combats à plusieurs cibles
@@ -71,7 +71,7 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | --- | ---: | ---: | ---: | ---: |
 | Voleur | 14 | 0,14 % | 0,23 % | 1,19 DPS |
 | Chasseur | 25 | 0,24 % | 0,57 % | 1,32 DPS |
-| Paladin | 10 | 0,31 % | 0,56 % | 1,25 DPS |
+| Paladin | 10 | 0,34 % | 0,68 % | 1,25 DPS |
 | Guerrier | 15 | 0,13 % | 0,31 % | 2,01 DPS |
 
 | Profil | Cibles | DPS DeltaSim | DPS WoWSims | Écart | Gain DeltaSim | Gain WoWSims |
@@ -127,18 +127,18 @@ Profils pré-raid avec buffs, 180 secondes, 1 à 8 cibles identiques présentes 
 | Survie hybride | 4 | 730,40 | 726,31 | +0,56 % | +100,31 | +97,38 |
 | Survie hybride | 5 | 768,80 | 768,47 | +0,04 % | +138,70 | +139,54 |
 | Survie hybride | 8 | 866,14 | 865,21 | +0,11 % | +236,04 | +236,28 |
-| Vindicte | 1 | 635,48 | 633,61 | +0,30 % | +0,00 | +0,00 |
-| Vindicte | 2 | 668,40 | 665,62 | +0,42 % | +32,92 | +32,01 |
-| Vindicte | 3 | 701,39 | 698,67 | +0,39 % | +65,91 | +65,06 |
-| Vindicte | 4 | 734,40 | 730,31 | +0,56 % | +98,92 | +96,71 |
-| Vindicte | 5 | 741,78 | 740,40 | +0,19 % | +106,30 | +106,79 |
-| Vindicte | 8 | 763,66 | 760,12 | +0,47 % | +128,18 | +126,51 |
-| Horion sacré | 1 | 568,22 | 568,49 | -0,05 % | +0,00 | +0,00 |
-| Horion sacré | 2 | 599,99 | 600,99 | -0,17 % | +31,78 | +32,50 |
-| Horion sacré | 3 | 631,76 | 634,11 | -0,37 % | +63,54 | +65,61 |
-| Horion sacré | 4 | 663,55 | 665,28 | -0,26 % | +95,34 | +96,79 |
-| Horion sacré | 5 | 669,71 | 668,96 | +0,11 % | +101,49 | +100,46 |
-| Horion sacré | 8 | 688,11 | 689,44 | -0,19 % | +119,89 | +120,95 |
+| Vindicte | 1 | 636,33 | 633,61 | +0,43 % | +0,00 | +0,00 |
+| Vindicte | 2 | 669,25 | 665,62 | +0,55 % | +32,92 | +32,01 |
+| Vindicte | 3 | 702,24 | 698,67 | +0,51 % | +65,91 | +65,06 |
+| Vindicte | 4 | 735,25 | 730,31 | +0,68 % | +98,92 | +96,71 |
+| Vindicte | 5 | 742,63 | 740,40 | +0,30 % | +106,30 | +106,79 |
+| Vindicte | 8 | 764,51 | 760,12 | +0,58 % | +128,18 | +126,51 |
+| Horion sacré | 1 | 568,95 | 568,49 | +0,08 % | +0,00 | +0,00 |
+| Horion sacré | 2 | 600,73 | 600,99 | -0,04 % | +31,78 | +32,50 |
+| Horion sacré | 3 | 632,49 | 634,11 | -0,25 % | +63,54 | +65,61 |
+| Horion sacré | 4 | 664,29 | 665,28 | -0,15 % | +95,34 | +96,79 |
+| Horion sacré | 5 | 670,44 | 668,96 | +0,22 % | +101,49 | +100,46 |
+| Horion sacré | 8 | 688,84 | 689,44 | -0,09 % | +119,89 | +120,95 |
 | Fureur, deux armes | 1 | 823,92 | 824,81 | -0,11 % | +0,00 | +0,00 |
 | Fureur, deux armes | 2 | 1019,98 | 1020,86 | -0,09 % | +196,06 | +196,05 |
 | Fureur, deux armes | 3 | 1117,23 | 1117,34 | -0,01 % | +293,31 | +292,53 |
@@ -165,7 +165,7 @@ Avec les moteurs [Chasseur](https://github.com/wowsims/forever/tree/4226019690c5
 | Classe | Cas | Écart absolu moyen | Maximum | Erreur moyenne sur les changements de pièce |
 | --- | ---: | ---: | ---: | ---: |
 | Chasseur | 35 | 0,21 % | 0,63 % | 0,80 DPS |
-| Paladin | 14 | 0,20 % | 0,53 % | 1,04 DPS |
+| Paladin | 14 | 0,24 % | 0,50 % | 0,50 DPS |
 | Guerrier | 46 | 0,17 % | 0,53 % | 0,77 DPS |
 
 Les caractéristiques avant le combat sont les mêmes dans les 95 cas.
@@ -191,12 +191,12 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 | Survie hybride | Arme remplacée | +9,97 | +10,44 | -0,47 |
 | Survie hybride | Bijou retiré | -15,56 | -15,85 | +0,28 |
 | Survie hybride | Torse retiré | -39,15 | -37,78 | -1,37 |
-| Vindicte | Arme remplacée | +20,05 | +21,76 | -1,70 |
-| Vindicte | Bijou retiré | -13,32 | -13,70 | +0,38 |
-| Vindicte | Torse retiré | -31,08 | -31,95 | +0,88 |
-| Horion sacré | Arme remplacée | +20,52 | +22,12 | -1,60 |
-| Horion sacré | Bijou retiré | -7,59 | -8,17 | +0,58 |
-| Horion sacré | Torse retiré | -20,07 | -18,98 | -1,09 |
+| Vindicte | Arme remplacée | +20,68 | +21,76 | -1,08 |
+| Vindicte | Bijou retiré | -13,34 | -13,70 | +0,36 |
+| Vindicte | Torse retiré | -31,74 | -31,95 | +0,21 |
+| Horion sacré | Arme remplacée | +21,25 | +22,12 | -0,87 |
+| Horion sacré | Bijou retiré | -7,80 | -8,17 | +0,37 |
+| Horion sacré | Torse retiré | -19,07 | -18,98 | -0,09 |
 | Fureur, deux armes | Arme remplacée | +27,24 | +25,90 | +1,34 |
 | Fureur, deux armes | Arme gauche remplacée | +13,60 | +11,53 | +2,07 |
 | Fureur, deux armes | Bijou retiré | -21,15 | -21,12 | -0,03 |
@@ -256,20 +256,20 @@ La tenue pré-raid avec buffs, sur 180 secondes. Une seule pièce change, et gar
 | Survie hybride | Arme remplacée | 180 s | Oui | 638,33 | 639,37 | -0,16 % |
 | Survie hybride | Bijou retiré | 180 s | Oui | 612,80 | 613,09 | -0,05 % |
 | Survie hybride | Torse retiré | 180 s | Oui | 589,21 | 591,15 | -0,33 % |
-| Vindicte | Pré-raid | 180 s | Non | 392,23 | 392,04 | +0,05 % |
-| Vindicte | Pré-raid | 180 s | Oui | 632,19 | 633,61 | -0,22 % |
+| Vindicte | Pré-raid | 180 s | Non | 392,20 | 392,04 | +0,04 % |
+| Vindicte | Pré-raid | 180 s | Oui | 633,04 | 633,61 | -0,09 % |
 | Vindicte | Phase 1 | 180 s | Oui | 724,49 | 724,55 | -0,01 % |
 | Vindicte | Pré-raid | 45 s | Oui | 761,10 | 758,82 | +0,30 % |
-| Vindicte | Arme remplacée | 180 s | Oui | 652,24 | 655,37 | -0,48 % |
-| Vindicte | Bijou retiré | 180 s | Oui | 618,87 | 619,91 | -0,17 % |
-| Vindicte | Torse retiré | 180 s | Oui | 601,11 | 601,66 | -0,09 % |
-| Horion sacré | Pré-raid | 180 s | Non | 363,70 | 365,65 | -0,53 % |
-| Horion sacré | Pré-raid | 180 s | Oui | 569,92 | 568,49 | +0,25 % |
-| Horion sacré | Phase 1 | 180 s | Oui | 684,12 | 683,84 | +0,04 % |
-| Horion sacré | Pré-raid | 45 s | Oui | 690,60 | 692,17 | -0,23 % |
-| Horion sacré | Arme remplacée | 180 s | Oui | 590,45 | 590,62 | -0,03 % |
-| Horion sacré | Bijou retiré | 180 s | Oui | 562,33 | 560,32 | +0,36 % |
-| Horion sacré | Torse retiré | 180 s | Oui | 549,86 | 549,51 | +0,06 % |
+| Vindicte | Arme remplacée | 180 s | Oui | 653,71 | 655,37 | -0,25 % |
+| Vindicte | Bijou retiré | 180 s | Oui | 619,70 | 619,91 | -0,03 % |
+| Vindicte | Torse retiré | 180 s | Oui | 601,30 | 601,66 | -0,06 % |
+| Horion sacré | Pré-raid | 180 s | Non | 365,18 | 365,65 | -0,13 % |
+| Horion sacré | Pré-raid | 180 s | Oui | 570,81 | 568,49 | +0,41 % |
+| Horion sacré | Phase 1 | 180 s | Oui | 686,24 | 683,84 | +0,35 % |
+| Horion sacré | Pré-raid | 45 s | Oui | 695,61 | 692,17 | +0,50 % |
+| Horion sacré | Arme remplacée | 180 s | Oui | 592,07 | 590,62 | +0,25 % |
+| Horion sacré | Bijou retiré | 180 s | Oui | 563,01 | 560,32 | +0,48 % |
+| Horion sacré | Torse retiré | 180 s | Oui | 551,75 | 549,51 | +0,41 % |
 | Fureur, deux armes | Pré-raid | 180 s | Non | 525,89 | 526,32 | -0,08 % |
 | Fureur, deux armes | Pré-raid | 180 s | Oui | 823,07 | 824,81 | -0,21 % |
 | Fureur, deux armes | Phase 1 | 180 s | Non | 608,48 | 609,05 | -0,09 % |

@@ -297,7 +297,9 @@ local function result(v,profile,blocked)
  if blocked and S.facts.available() then
   -- No fight is simulated there. What the player really did, when he keeps his fights, is no simulation.
   local real=S.logbook.here()
-  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T("bar.facts");v.summaryTip=T("essential.levelTip");return
+  local hint=S.beta.hint()
+  v.value=nil;v.subtitle=real and T("bar.measured",S.review.digits(real.dps),real.fights) or T("bar.facts")
+  v.summaryTip=T("essential.levelTip")..(hint and "\n"..hint or "");return
  end
  if blocked or profile.error then
   v.subtitle=blocked and blocked.text or profile.error
@@ -335,6 +337,7 @@ local function result(v,profile,blocked)
    else v.subtitle=T(running and "essential.busy" or "essential.noResult") end
   end
  end
+ if v.value and S.beta.on() then lines[#lines+1]=S.beta.crowd() end
  for j=1,math.min(4,#(profile.warnings or {})) do
   if profile.warnings[j]~=profile.error then lines[#lines+1]=profile.warnings[j] end
  end
@@ -465,7 +468,16 @@ local function equipment(v)
   -- Below level 60: what it changes, in the words of the page of its slot.
   local value=weak.row.values[slot]
   if value and value.facts then
-   v.advice.verdict=V.of(weak.row.item,{facts={level=S.live.level,rows={value.facts}}}).rows[1]
+   local facts=value.facts
+   -- One piece, in the first page that he sees: its DPS comes from fights of its own, like those that he carries (Beta.lua).
+   if S.beta.on() then
+    local base=S.loot.baseline()
+    S.facts.near=key
+    local own=S.facts.row(base,S.facts.total(base),weak.row.item,slot,weak.mate)
+    S.facts.near=nil
+    if not own.error then facts=own end
+   end
+   v.advice.verdict=V.of(weak.row.item,{facts={level=S.live.level,rows={facts}}}).rows[1]
    present(v.advice.verdict,S.facts.required(weak.row.item))
   end
   E.paired(v.advice,weak.mate)
@@ -859,6 +871,8 @@ pages[4]=function()
  if fights then list[#list+1]={kind="switch",key="goals",on=d.goalsAuto~=false,run=function() d.goalsAuto=d.goalsAuto==false end} end
  return list
 end
+-- What the client answers to DeltaSim, to copy (Checkup.lua): no row, a page of its own.
+pages[5]=function() return {} end
 local function settings(v)
  local index=type(E.settings)=="number" and E.settings or 1
  local set={index=index,title=T("set.title"..index),about=T("set.about"..index),names={},rows=pages[index](v),pick=function(i) E.settings=i end}

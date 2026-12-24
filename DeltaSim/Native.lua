@@ -60,6 +60,7 @@ local function rule()
  glyphs[" "]=(take("i i i i i i i i i i i")-1.1*thin)/2
 end
 function F.measure() if not ruler or font~=STANDARD_TEXT_FONT then rule() end end
+function F.measured() F.measure();return ruler~=nil end
 local function glyph(c)
  local w=glyphs[c]
  if w==nil then
@@ -93,6 +94,9 @@ function F.fit(text,size,w)
   if F.width(out..c.."…",size)>w then break end
   out=out..c
  end
+ -- Statistics side by side end on a whole one: what is left of the next would say something else.
+ local whole=not out:find("·",1,true) and out:match("^(.*%S)   ")
+ if whole then return whole.."   …" end
  return (out:gsub("[%s,:]+$","")).."…"
 end
 -- A name on one line: smaller when it is too long, and cut only when the smallest size does not hold it either.

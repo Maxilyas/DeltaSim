@@ -228,13 +228,25 @@ function D.oil() return 18262 end
 -- The four imbues, as the poisons of a Rogue: what each one is, for the workshop (RoomPieces.lua).
 local IMBUES={{nil,"windfury",16362},{"flametongue","flametongue",16342},{"frostbrand","frostbrand",16356},{"rockbiter","rockbiter",16316},{"none","bare"}}
 function D.imbues()
- local list,more={},S.sheet and S.sheet.talents and S.sheet.talents.elementalWeapons or 0
+ local list,sheet={},S.sheet or {}
+ local more=sheet.talents and sheet.talents.elementalWeapons or 0
+ -- Below level 60: those that he has learned, at their rank. The first one is what sits there unless he says otherwise (ShamanStrikes.lua).
+ local rows=sheet.at and sheet.at<60 and D.known({level=sheet.at,unlearned=sheet.unlearned})
+ local usual="windfury"
+ if rows then for _,word in ipairs({"rockbiter","flametongue","windfury"}) do if not rows[word].none then usual=word end end end
  -- The attack power of two of them, once Elemental Weapons is counted (weapon_imbues.go).
- local power={windfury=333*(1+(({.13,.27,.40})[more] or 0)),rockbiter=653*(1+(({.07,.13,.20})[more] or 0))}
- for j,q in ipairs(IMBUES) do list[j]={value=q[1],spell=q[3],name=T("imbue."..q[2]),text=T("imbue."..q[2]..".text",power[q[2]] and floor(power[q[2]]+.5))} end
+ local power={windfury=(rows and rows.windfury.ap or 333)*(1+(({.13,.27,.40})[more] or 0)),rockbiter=(rows and rows.rockbiter.ap or 653)*(1+(({.07,.13,.20})[more] or 0))}
+ local function add(word,value,spell)
+  list[#list+1]={value=value,spell=spell,name=T("imbue."..word),text=T("imbue."..word..".text",power[word] and floor(power[word]+.5))}
+ end
+ for _,q in ipairs(IMBUES) do if q[2]==usual then add(usual,nil,rows and rows[usual].id or q[3]) end end
+ for _,q in ipairs(IMBUES) do
+  local word=q[2]
+  if word~=usual and (not rows or word=="bare" or word~="windfury" and not rows[word].none) then add(word,q[1],rows and rows[word] and rows[word].id or q[3]) end
+ end
  return list
 end
-function D.imbued(b) for j,q in ipairs(IMBUES) do if (b.options or {}).imbue==q[1] then return D.imbues()[j] end end end
+function D.imbued(b) for _,q in ipairs(D.imbues()) do if (b.options or {}).imbue==q.value then return q end end end
 function D.habits(b,flag,words)
  local has,many,out=b.talents,(DeltaSimDB.target.count or 1)>1,{}
  local function list(key,...)

@@ -4,18 +4,32 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.33 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.34 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Le DPS « bêta » avant le niveau 60 pour les quatre classes qui restent** : le Démoniste, le Prêtre Ombre, le Chaman et le Druide ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
-4. **Allumer la bêta d’office**, quand elle aura servi en jeu sans surprise.
-5. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
-6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+3. **Allumer d’office la bêta d’avant le niveau 60**, quand elle aura servi en jeu sans surprise.
+4. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
+5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.34.0 · 24 décembre 2026 · Les neuf classes ont leur DPS dès le niveau 10
+
+- **Mon DPS (bêta) pour tout le monde** : le Démoniste, le Prêtre Ombre, le Chaman Élémentaire ou Amélioration et le Druide Équilibre ou Chat rejoignent les cinq premières classes. Du niveau 10 au niveau 59, et dès le niveau 20 pour un Chat, qui y apprend sa forme ([ce que chacun joue](docs/AVANT-60.md#le-combat-joué)).
+- **Vérifié deux fois** : 760 personnages de plus rejoués contre WoWSims, à 0,10 % près en moyenne au plus. Et 2,47 millions de coups de 1 147 vrais personnages, lus dans des rapports publics ([les mesures](docs/AVANT-60.md#ce-qui-le-prouve)).
+- **Où tu te situes**, pour chaque rôle : un Chaman Amélioration se compare aux Chamans Amélioration, un Chat aux Chats. Seul l’Élémentaire attend plus de joueurs.
+- **Ton démon ou ton familier est suivi comme ton équipement** : change-le, le DPS change. Un Chasseur aussi, au niveau 60 compris, tant qu’il n’en choisit pas un autre dans l’Atelier.
+- **Les enchantements d’arme du Chaman** se comparent à ton niveau dans l’Atelier, avec les rangs que tu as appris.
+- **À côté de ton DPS estimé**, l’infobulle dit ce que font vraiment les joueurs de ton rôle : un lanceur de sorts fait près d’un tiers de moins, faute de lancer sans arrêt.
+- **Sans nouvelle pièce** : avec la bêta, l’huile, la pierre ou les poisons qui manquent à ton arme disent leur DPS, et deux armes dans la mauvaise main aussi. Un Voleur de niveau 40 qui empoisonne ses lames gagne 13 %.
+- **Dégâts d’Ombre ou dégâts des sorts ?** Un lanceur de sorts avant le niveau 60 lisait « incertain » dès qu’une pièce échangeait les uns contre les autres. La réponse est nette, d’après ce que lancent 304 vrais joueurs.
+- **Un souci ?** Une page de plus dans les Réglages dit ce que le jeu donne à DeltaSim et ce qu’il ne donne pas, avec un texte à copier dans une demande. Aucun nom n’y est écrit ([ce qu’il dit](docs/DIAGNOSTIC.md)).
+- **Avant le niveau 10**, DeltaSim dit quand ton DPS arrivera, au lieu de te renvoyer au niveau 60.
+- **Des phrases coupées** ont retrouvé leur fin, surtout en français. Un contrôle les cherche maintenant sur chaque page.
+- **Paladin Horion sacré de niveau 60** : avec Terre consacrée, son Horion sacré était compté un peu trop bas, et à court de mana son sceau revenait une seconde trop tôt. Moins de 1 % de DPS à chaque fois.
 
 ### 0.33.0 · 24 décembre 2026 · Cinq classes ont leur DPS, et tu te compares aux vrais joueurs
 

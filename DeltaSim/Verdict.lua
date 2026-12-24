@@ -377,7 +377,7 @@ function V.origin(v,later)
  local function add(key,...) out[#out+1]=T("origin."..key,...) end
  -- The piece on trial has the enchant of the one it replaces.
  local function charm() if v.lost then add("enchantLost",v.lost) elseif v.enchant then add("enchant",v.enchant) end end
- if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add("beta") elseif v.tilt then add("bar") end;charm()
+ if v.view or not v.delta then add("facts");if v.facts and v.facts.fights then add("beta") else if v.tilt then add("bar") end;out[#out+1]=S.beta.hint() end;charm()
  elseif S.ep then add("score");add("scoreWhy")
  else
   add("fights",v.samples or 0);charm()

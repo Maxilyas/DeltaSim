@@ -193,6 +193,14 @@ local function pace(b)
  local quick=2/hers/((mine and mine.speed or 2)/his)
  for _,rate in ipairs(PACES) do if math.abs(quick/rate-1)<.012 then return rate~=1 and rate or nil end end
 end
+-- The beast at his side, by its family: what a Hunter hears of when he calls another one (UI.lua). Nothing while it is away.
+local function beast()
+ if not hunter or not UnitCreatureFamily then return end
+ local ok,name=pcall(UnitCreatureFamily,"pet")
+ if not ok or issecretvalue and issecretvalue(name) or not name then return end
+ for k,v in pairs(class.families) do if name==v.name or name==k:gsub("(%l)(%u)","%1 %2") then return k end end
+end
+if hunter then D.beside=beast end
 function M.live(state)
  local b=inventory()
  local r=C.Read(state)
@@ -203,14 +211,10 @@ function M.live(state)
  else
   D.choose(b,1);b.fallback=true
  end
- if hunter and UnitCreatureFamily then
-  local ok,name=pcall(UnitCreatureFamily,"pet")
-  if ok and not (issecretvalue and issecretvalue(name)) and name then
-   for k,v in pairs(class.families) do
-    if name==v.name or name==k:gsub("(%l)(%u)","%1 %2") then b.options.pet=k end
-   end
-   if b.options.pet=="Cat" then b.options.petSpeed=pace(b) end
-  end
+ b.beast=beast()
+ if b.beast then
+  b.options.pet=b.beast
+  if b.beast=="Cat" then b.options.petSpeed=pace(b) end
  end
  b.dpsVersion=1
  return b
@@ -313,7 +317,7 @@ function M.build(b,settings)
     if s==8 then p.run=pace*(1+(runSpeed[e.id] or 0)) end
     if s>=16 then p.enchants[s==16 and "mh" or s==17 and "oh" or "bow"]=e.id end
    end
-   local stone=db.consumes[b.stones[s]]
+   local stone=M.stone(b.stones[s])
    if M.stoneFits(i,stone) then add(stone.stats);flat[s]=(flat[s] or 0)+(stone.flat or 0) end
   end
  end
