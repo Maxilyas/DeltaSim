@@ -73,3 +73,13 @@ function L.draw(way,level,seed,hands)
  end
  return race,C.TalentString(L.talents(way,level)),unpack(out)
 end
+-- count pieces of a set, one for each slot, that this level wears.
+function L.set(set,count,level)
+ local ids,out,worn={},{},{}
+ for id,i in pairs(db.items) do if i.set==set and (DeltaSimLevels[id] or 60)<=level then ids[#ids+1]=id end end
+ table.sort(ids)
+ for _,id in ipairs(ids) do for _,slot in ipairs(M.slots) do
+  if #out<2*count and not worn[slot] and M.fits(db.items[id],slot) then worn[slot]=true;out[#out+1]=slot;out[#out+1]=id;break end
+ end end
+ return unpack(out)
+end

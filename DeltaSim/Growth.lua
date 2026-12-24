@@ -29,7 +29,7 @@ local peoples={Human={0,0,0,0,0},Dwarf={2,-4,3,-1,-1},NightElf={-3,5,-1,0,0},Gno
 local words={"str","agi","sta","int","spi","hp","mana"}
 -- The mana of a Hunter from level 13 to level 24, as real ones pay it: an Arcane Shot costs 11 % of it, a Multi-Shot 13.9 % (docs/AVANT-60.md).
 -- The straight line from level 1 to level 25 gives him 5 to 15 % too much there, and is right from there on, to a point in a hundred.
-local early=class.key=="HUNTER" and {[13]=264,300,318,346,374,391,427,454,473,518,542,566} or {}
+local early=class.key=="HUNTER" and {[13]=264,[14]=300,[15]=318,[16]=346,[17]=374,[18]=391,[19]=427,[20]=454,[21]=473,[22]=518,[23]=542,[24]=566} or {}
 local function around(level,k)
  local a,b=rows[1],rows[2]
  for i=2,#rows do a,b=rows[i-1],rows[i];if level<=b[1] then break end end

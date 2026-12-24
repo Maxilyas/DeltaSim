@@ -47,7 +47,7 @@ CHANGES={**{k:reference.CHANGES[k] for k in ('sim/core/constants.go','sim/core/s
   ('spelldata.MustFind(1265904)','spelldata.Ranked(1265899, 1265901, 1265902, 1265903, 1265904).Highest()')],
  'sim/core/buffs/buffs_auto_gen.go':[('spelldata.MustFind(20906)','spelldata.Ranked(1299346, 1299348, 19506, 20905, 20906).Highest()')],
  # Nothing blocks a shot.
- 'sim/core/spell_outcome.go':[('countHits bool) bool {\n	*chance += result.Target.GetTotalBlockChanceAsDefender','countHits bool) bool {\n	if CharacterLevel < 60 && spell.ProcMask.Matches(ProcMaskRanged) {\n		return false\n	}\n	*chance += result.Target.GetTotalBlockChanceAsDefender')],
+ 'sim/core/spell_outcome.go':[('countHits bool) bool {\n	*chance += result.Target.GetTotalBlockChanceAsDefender','countHits bool) bool {\n	if spell.ProcMask.Matches(ProcMaskRanged) {\n		return false\n	}\n	*chance += result.Target.GetTotalBlockChanceAsDefender')],
  'sim/hunter/hunter.go':[('const normalizedShotBonus = 9\n','var normalizedShotBonus = core.TernaryFloat64(core.CharacterLevel < 60, 0, 9)\n'),
   ('	hunter.PseudoStats.BonusRangedDps += ammo.DPS\n','	if core.CharacterLevel < 60 {\n		ammo.DPS = AmmoDPS\n	}\n	hunter.PseudoStats.BonusRangedDps += ammo.DPS\n'),
   ('core.SymmetricMultiplierFromPercent(quivers[hunterOptions.QuiverBonus.String()].Haste)','core.SymmetricMultiplierFromPercent(core.TernaryFloat64(core.CharacterLevel < 60, QuiverHaste, quivers[hunterOptions.QuiverBonus.String()].Haste))')],
@@ -87,13 +87,51 @@ def fights():
     out=[]
     def add(kind,way,level,seed,hands=None,above=0,seconds=20,front=True,pet=None,options={},**more):
         out.append(dict(kind=kind,way=way,level=level,seed=seed,hands=hands,foe=level+above,seconds=seconds,spread=5,front=front,pet=pet or PETS[(seed+level//10)%6],options=options,**more))
+    # The beta: one creature of his level, which his pet holds. Who has no pet has it in front of himself.
+    for level in (10,14,18,22,26,30,34,38,42,46,50,54,58):
+        for way in ('beast','shot'):
+            for seed in (1,2) if level%4==2 else (1,):add('alone',way,level,seed,options=ALONE)
+        if level>=18:add('alone','lone',level,3,options=ALONE)
+        add('alone','strike',level,4+level%3,options=ALONE)
+    # The whole list of a raid, from every side, against stronger creatures and weaker ones.
+    for level in (10,20,30,40,50):
+        for above,way in enumerate(('beast','shot','strike','shot')):add('list',way,level,5+above,above=above,seconds=40 if above%2 else 20)
+        for way in ('beast','lone','strike'):add('back',way,level,9,above=3,seconds=40,front=False,pet='Cat')
+    for level in (30,40,50):
+        for seconds in (20,40):add('weave','weave',level,1+seconds//20,seconds=seconds,front=seconds==20)
+    # Two crowds.
+    for level in (20,30,45,55):
+        for way in ('beast','shot','strike'):add('three',way,level,11,count=3,seconds=40,above=1,pet='Bear' if level%2 else 'Gorilla')
+    for level in (24,45):
+        for way in ('shot','strike'):add('six',way,level,12,count=6,seconds=40,above=1,pet='CoreHound' if level>40 else 'Bear')
+    # Every family, whose blows and skills are its own. A Fox dances every three minutes: with what comes back in two minutes or more.
+    for j,pet in enumerate(PETS):add('pet','shot',(12,26,34,46,56)[j%5],1+j%5,above=j%3,seconds=40 if j%2 else 20,front=j%3>0,pet=pet,options=dict(cooldowns=True))
+    # What his hands lack, who he is, what he fights, what he carries.
+    add('skill','shot',40,1,lack=[10,10,10]);add('skill','strike',40,2,lack=[25,25,25],above=3,seconds=40);add('skill','shot',20,3,lack=[30,30,60])
+    add('weaker','shot',40,3,above=-3);add('weaker','strike',20,4,above=-2);add('weaker','beast',55,4,above=-5)
+    for level,way,race,mob in ((40,'shot','Dwarf',1),(40,'beast','Troll',1),(50,'lone','WindshaperSkyborne',4),(50,'beast','Orc',7),(30,'strike','Orc',2)):add('kin',way,level,5,race=race,mob=mob,options=dict(cooldowns=True))
+    add('hands','shot',30,3,'bare');add('hands','strike',50,3,'one')
+    for id,count,level,way in ((161,5,20,'strike'),(162,5,20,'shot'),(163,6,42,'shot'),(489,3,58,'shot'),(186,8,58,'beast'),(186,8,58,'strike')):add('set',way,level,6,set=(id,count),options=ALONE)
+    for id,level in ((2291,50),(9372,50),(12243,55),(12583,58)):add('effect','strike',level,5,weapon=id,options=ALONE)
+    # Level 60: the creature that looks at the pet, and what no published build shows. The kick shares the cooldown of the shots, a walk in
+    # has its Multi-Shot, Barrage strengthens Aimed Shot and Volley, the mark runs out when he has no mana left for another one, and the
+    # attack power of a set serves his shots.
+    for way,hands in (('beast',None),('shot',None),('lone',None),('strike','dual'),('strike','two'),('weave','dual')):
+        add('sixty',way,60,3,hands);add('sixty',way,60,4,hands,above=3,seconds=180,front=False)
+    for count in (3,5):add('sixty','shot',60,5,above=3,seconds=60,front=False,count=count)
+    for way,id,count,mob in (('shot',41,2,None),('shot',184,3,None),('shot',261,2,6),('strike',184,3,None)):add('sixty',way,60,6,'two',above=3,seconds=60,front=False,set=(id,count),**({'mob':mob} if mob else {}))
     return out
 def draw(vm,q):
     """The character of a fight, as tests/low_hunter_refs.json keeps it."""
     lua=vm.globals().lowDraw;way=q.pop('way')
     race,talents,*gear=lua.draw(way,q['level'],q.pop('seed'),q.pop('hands'))
+    gear=[list(gear[j:j+3]) for j in range(0,len(gear),3)]
+    if 'set' in q:
+        worn=list(lua.set(*q.pop('set'),q['level']));worn=[[worn[j],worn[j+1],0] for j in range(0,len(worn),2)]
+        gear=[g for g in gear if g[0] not in {w[0] for w in worn}]+worn
+    if 'weapon' in q:gear=[g for g in gear if g[0] not in (16,17)]+[[16,q.pop('weapon'),0]]
     q['options']=dict(style=lua.styles[way],pet=q.pop('pet') if way!='lone' else 'PetNone',**q['options'])
-    return dict(dict(race=race,talents=talents,gear=sorted(list(gear[j:j+3]) for j in range(0,len(gear),3))),**q)
+    return dict(dict(race=race,talents=talents,gear=sorted(gear)),**q)
 
 # ---- what the reference calls them
 LAST=dict(sting=13555,arcane=14287,aimed=20904,multi=2643,sniper=1310786,volley=14295,mark=14325,aspect=14322,beast=1299447,rapid=3045,raptor=14266,mongoose=14271,clip=14268,kick=1317257,immolation=14305,explosive=14317,hawk=1293527)
@@ -108,7 +146,7 @@ def asked(vm,r,n,seed):
         if o.get(key):ids.update({str(LAST[w]):1 for w in ((words,) if isinstance(words,str) else words)})
     for word,talent in (('kick',T.striderKick),('hawk',T.summonHawk),('sniper',T.sniperShot)):
         if not talent:ids[str(LAST[word])]=1
-    long=bool(o.get('cooldowns',not r['front']))
+    long=bool(o.get('cooldowns',level>=60 or not r['front']))
     if not long:ids[str(LAST['rapid'])]=1
     has=lambda w:ids[str(LAST[w])]!=1
     lonely=has('multi') and (o.get('multi') or not known.aimed)
@@ -158,5 +196,23 @@ def called(vm):
         return 'Lacerating Strikes' if what in LACERATE else out.get(what,what)
     return name
 LACERATE=('1310536',)
+def make(folder,n,every=False):
+    folder.mkdir(parents=True,exist_ok=True)
+    if not (folder/'low').exists():copy(folder)
+    vm=low_hunter.load();vm.execute((here/'hunter.lua').read_text(encoding='utf8'),name='hunter.lua')
+    rows=[draw(vm,q) for q in fights()]
+    # A fight already played stays, unless --all asks for each of them again. Its place in the list gave it its luck.
+    old=json.loads(low_hunter.REFS.read_text(encoding='utf8')) if low_hunter.REFS.exists() and not every else dict(rows=[])
+    if old.get('fights')==n and REVISION in old['source']:
+        for r,q in zip(rows,old['rows']):
+            if {k:v for k,v in q.items() if k not in ('dps','sd','by')}==r:r.update(q)
+    play(vm,folder,rows,n)
+    head=dict(source='wowsims/forever %s, a copy that accepts another level (tools/below60/hunter.py)'%REVISION,fights=n)
+    text=json.dumps(head)[:-1]+',"rows":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n'
+    low_hunter.REFS.write_text(text,encoding='utf8',newline='\n');print(low_hunter.REFS,len(rows),'fights')
 if __name__=='__main__':
-    copy(Path(sys.argv[1]).resolve())
+    ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--make',type=Path);ap.add_argument('--fights',type=int,default=40000);ap.add_argument('--all',action='store_true')
+    a=ap.parse_args()
+    if a.make:make(a.make.resolve(),a.fights,a.all)
+    else:low_hunter.gaps(low_hunter.load(),1200,True)

@@ -49,6 +49,7 @@ Une suite, `ready`, lit la base de WoWSims ([la poser](#la-référence)). `mage`
 | `mage`, `warlock`, `priest`, `shaman`, `druid`, `enhancement`, `cat`, `warrior`, `rogue`, `hunter_melee`, `hunter_pets`, `paladin_vindicte` | Les règles de chaque classe, une par une, sur des combats lus événement par événement ou dont la chance est fixée |
 | `low_paladin` | Le Paladin à tout niveau : 167 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses sorts, les nombres mesurés en jeu. Au niveau 60, ce que les fiches publiées ne montrent pas : un arbre sans Champion de la Lumière complet, un Nain contre une bête, un départ sans Jugement du Croisé |
 | `low_warrior` | Le Guerrier qui tue, avant le niveau 60 : 134 personnages des niveaux 10 à 58 contre les mêmes combats dans WoWSims, aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques, la rage mesurée dans de vrais combats, et le niveau 60 qui ne bouge pas |
+| `low_hunter` | Le Chasseur à tout niveau : 193 personnages des niveaux 10 à 60 contre les mêmes combats dans WoWSims, ses trois façons de se battre, dix-neuf familles de familiers, des groupes, des ensembles. Aucune erreur du niveau 1 au niveau 59, les rangs de ses techniques et de son familier, les nombres de vrais combats, et le côté de la créature que chacun rencontre |
 | `short` | Les combats des boutons Solo et Donjon, et l’ouverture d’un raid : chaque build publié de chaque classe contre 20 000 combats de WoWSims. `--refs` les refait, `--detail` montre chaque ligne |
 | `combat_ui`, `combat_effects`, `ready`, `use_order`, `biomes` | Les pages en combat et en points, les effets, la préparation de raid, l’ordre de deux bijoux, les bonus de lieu |
 | **Les fichiers** | |
@@ -123,7 +124,7 @@ Pour refaire des combats de référence, `tools/setup_reference.sh` ajoute les b
 | `tools/sources.py`, `tools/areas.py`, `tools/releases.py`, `tools/auras.py` | Les lieux et les noms, les bonus de lieu, la phase en cours, les auras que porte un joueur |
 | `tools/warrior_rotation.py`, `tools/use_order.py`, `tools/proof.py` | Les listes du Guerrier, l’ordre des bijoux, l’écart que montre le « ? » |
 | `tools/paladin_ranks.py`, `tools/below60/paladin.py` | Les rangs des sorts du Paladin (`PaladinRanks.lua`), puis les combats de référence de `low_paladin` |
-| `tools/hunter_ranks.py` | Les rangs des techniques du Chasseur et de son familier, les carquois (`HunterRanks.lua`) |
+| `tools/hunter_ranks.py`, `tools/below60/hunter.py` | Les rangs des techniques du Chasseur et de son familier, les carquois (`HunterRanks.lua`), puis les combats de référence de `low_hunter` |
 | `tools/warrior_ranks.py`, `tools/below60/warrior.py` | Les rangs des techniques du Guerrier (`WarriorRanks.lua`), puis les combats de référence de `low_warrior`. `warrior_ranks.py --check` relit aussi les coups des créatures (`Growth.lua`) |
 | `tools/warrior_wear.py`, `tools/rogue_wear.py`, `tools/class_wear.py`, `tools/enhancement_wear.py`, `tools/cat_wear.py` | Les pièces du Guerrier, du Voleur, du Chasseur et du Paladin, puis du Chaman Amélioration et du Druide Chat, jouées une par une dans la référence |
 

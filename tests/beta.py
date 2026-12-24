@@ -8,11 +8,12 @@ sys.path.insert(0,str(root/'tools'))
 import advice
 
 WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=4832,11=2933"}
-ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury'}
+ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','HUNTER':None}
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
  'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'},
- 'WARRIOR':{20:'30320201',30:'-050530055',40:'-050530055102100031'}}
+ 'WARRIOR':{20:'30320201',30:'-050530055',40:'-050530055102100031'},
+ 'HUNTER':{20:'53200001',30:'53200015041',40:'5320001505101251'}}
 LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
 function lines(id,shift)
@@ -37,12 +38,14 @@ function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.i
 def session(token,level,beta=True,worn=None):
     vm=advice.session(token,ROLE[token],level,'Alliance',worn or WORN.get((token,level),''),talents=LEARNED.get(token,{}).get(level,''))
     vm.execute(LUA,name='tests/beta.py')
+    # The Hunter fights at every level (tests/low_hunter.py): this suite is ready for the day his beta is switched on.
+    if token=='HUNTER':vm.execute('B.from.HUNTER=B.from.HUNTER or 10')
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
     return vm
 
 def switch():
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
-    for token,level in (('PALADIN',38),('ROGUE',30),('WARRIOR',30)):
+    for token,level in (('PALADIN',38),('ROGUE',30),('WARRIOR',30),('HUNTER',30)):
         vm=session(token,level,False)
         print(vm.execute('''
 assert(B.possible() and not B.on() and S.worth()==nil and S.sheet.at==nil)
@@ -176,7 +179,7 @@ return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
 
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
-    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564)):
+    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('HUNTER',40,13552,13551)):
         vm=session(token,level)
         print(vm.execute("""
 local rank,older=%d,%d
@@ -209,8 +212,59 @@ local same=DeltaSimEngine.Run(p,DeltaSimDB.iterations,S.seed)
 assert(same.dps==r.model,same.dps.." "..r.model)
 return string.format("A real fight of 18 s against a level 40 creature: 100 DPS counted, %.0f estimated, the engine alone says the same OK",r.model)'''))
 
-PARTS=("switch","honest","bar","sixty","roles","learned","real")
+def hunter():
+    """What a Hunter does alone, what he carries for his bow, what his pet has learned, which weapons count: each goes from the client to
+    his fights, and from his own fights to their estimate."""
+    vm=session('HUNTER',40)
+    print(vm.execute('''
+local D,R=S.class.combat,DeltaSimHunterRanks
+local function now() S.version=S.version+1;S.read(true);local p=M.build(S.sheet,DeltaSimDB);assert(not p.error,p.error);return p end
+local function dps(p) return DeltaSimEngine.Run(p,1200,3).dps end
+-- His habits: the first half of the fight for his mana, neither Wing Clip nor Sniper Shot, and Growl for his pet.
+local p=now()
+for _,key in ipairs({"spares","noClip","noSniper","growl"}) do assert(p.options[key]==true,key) end
+assert(p.target.front and p.options.cooldowns==nil and p.options.pet~="PetNone")
+-- His bags: arrows of 3.5 and no quiver, then a quiver of 13 %, then a client that says nothing.
+local ammo,bags,class=nil,{},{[4496]=1,[8217]=11}
+local worn=GetInventoryItemID
+function GetInventoryItemID(unit,slot) if slot==0 then return ammo elseif slot>30 then return bags[slot-30] end return worn(unit,slot) end
+C_Item=C_Item or {};local instant=C_Item.GetItemInfoInstant
+C_Item.GetItemInfoInstant=function(id) if class[id] then return id,"","","",1,class[id],0 end if instant then return instant(id) end end
+local quiver=0
+for id,percent in pairs(R.quiver) do if percent==13 then bags[2],class[id]=id,11;quiver=percent;break end end
+assert(quiver==13)
+C_Container={ContainerIDToInventoryID=function(bag) return 30+bag end}
+ammo=2515;p=now();local good=dps(p);local a,q=D.supplies(p);assert(a==3.5 and q==13,a.." "..q)
+bags={4496};p=now();local bare=dps(p);a,q=D.supplies(p);assert(a==3.5 and q==0,a.." "..q)
+bags,ammo={},nil;C_Container=nil;p=now();a,q=D.supplies(p);assert(p.shots.ammo==nil and p.shots.quiver==nil and a==13 and q==13,a.." "..q)
+assert(bare<.97*good,bare.." "..good)
+-- What his pet knows is asked of its own book. One that knows no skill of its class is not believed.
+Enum=Enum or {};Enum.SpellBookSpellBank={Player=0,Pet=1}
+local behind={}
+for _,rows in pairs(R.pet) do for j,row in ipairs(rows) do if rows[j+1] and rows[j+1][2]>S.live.level or not rows[j+1] and row[2]<=S.live.level then behind[row[1]]=true end end end
+local whole=dps(now())
+C_SpellBook={IsSpellKnown=function(id,bank) if bank==1 then return not behind[id] end return true end}
+p=now();local young=dps(p)
+local missing=0;for id in pairs(p.unlearned) do assert(behind[id],id);missing=missing+1 end
+assert(missing>=5 and young<whole,missing.." "..young.." "..whole)
+C_SpellBook={IsSpellKnown=function(id,bank) return bank~=1 end};p=now()
+assert(next(p.unlearned)==nil and dps(p)==whole,"a pet that knows nothing is a client that says nothing")
+C_SpellBook=nil
+-- Who shoots fights with his bow alone: another blade is a handful of statistics. Who strikes, with everything he holds.
+assert(table.concat(D.arms(p),",")=="bow")
+p.options.style="sv_melee";assert(table.concat(D.arms(p),",")=="mh,oh,bow")
+-- In a fight of his own he does what he did there: no Arcane Shot, a Wing Clip every four seconds, a pet that nobody asked to growl.
+local mine=M.build(S.sheet,DeltaSimDB)
+mine.duration=30
+B.played(mine,{[13551]=2,[14267]=8,[20901]=3},1,{[16830]=9})
+local o=mine.options
+assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noMulti and o.noSniper and o.noTrap and o.noVolley and not o.growl and not o.cooldowns)
+-- Few spells for the time: he stopped halfway. Three times as many: he never stopped.
+assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
+return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
+
+PARTS=("switch","honest","bar","sixty","roles","learned","real","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE","WARRIOR") for l in (20,40)] if name=="honest" else [()])])
+    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE","WARRIOR","HUNTER") for l in (20,40)] if name=="honest" else [()])])

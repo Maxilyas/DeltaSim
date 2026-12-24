@@ -5,6 +5,7 @@
     python tools/below60/logs.py read ROGUE                      their blows, their casts and their buffs
     python tools/below60/logs.py rules ROGUE                     armor, misses, dodges, parries, glancing and critical blows, by gap of levels
     python tools/below60/logs.py dps ROGUE                       alone on one creature: the real DPS beside the estimate of the same character
+    python tools/below60/logs.py dps HUNTER --kept               the same, he and his pet each on stretches of its own; --kept asks for nothing more
 
 The key: WCL_ID and WCL_SECRET in the environment, a client of https://www.warcraftlogs.com/api/clients/. It is written nowhere. An hour
 gives 1,000 points: a small report costs one of them, ten thousand blows too.
@@ -175,7 +176,15 @@ if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
 -- The attack power of a log already holds the Warrior's shout.
 if DeltaSimClasses.active.key=="WARRIOR" then p.buffs=p.buffs or {};p.buffs.battleShout=true end
 if spells and p.sp then p.sp=spells+.12*(p.talents.championOfTheLight or 0)*(p.intellect or 0) end
-return DeltaSimEngine.Run(p,1500,5).dps'''
+local r,pet=DeltaSimEngine.Run(p,1500,5),0
+if taught then
+ for name,a in pairs(r.abilities) do
+  local hers=name=="Pet Attack"
+  for _,skill in pairs(DeltaSimClasses.active.petSkills) do hers=hers or name==skill.name end
+  if hers then pet=pet+a.dps end
+ end
+end
+return r.dps,pet'''
 # What others give, or a people: the estimate leaves it out.
 OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
 def alone(list_):
@@ -188,6 +197,19 @@ def alone(list_):
         if not same:close();cur=[]
         cur.append(e)
     close();return out
+def span(runs):
+    """The seconds of these stretches. The first blow opens one: half a pause between two blows stands on each side."""
+    return sum((q[-1]['timestamp']-q[0]['timestamp'])*(1+1/(len(q)-1)) for q in runs)/1000
+def apart(p,list_):
+    """The blows of a Hunter, his hawks' among them, and those of his pet: of all that strikes white blows for him, the one that has a skill
+    too, or strikes most. A trap has a number of its own as well. He seldom starts and stops with his pet: each is measured on its own
+    stretches."""
+    does=collections.defaultdict(collections.Counter)
+    for e in list_:
+        if e['sourceID']!=p['who']:does[e['sourceID']][e['abilityGameID']]+=1
+    beasts={k:v for k,v in does.items() if v[1]}
+    pet={k for k,v in beasts.items() if len(v)>1} or set(sorted(beasts,key=lambda k:-beasts[k][1])[:1])
+    return [e for e in list_ if e['sourceID'] not in pet],[e for e in list_ if e['sourceID'] in pet]
 def faces(runs):
     """How much of the time the creature looks at him, as his own blows tell it: in front it parries and blocks one in ten, from behind none."""
     kinds=collections.Counter(e.get('hitType') for q in runs for e in q if not e.get('tick'))
@@ -208,12 +230,12 @@ def dps(a):
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
-        list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];runs=alone(list_)
-        if a.kind=='HUNTER':p['level']=grown(p,list_)
-        # The first blow opens the stretch: half a pause between two blows stands on each side.
-        total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
+        list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];pets=[]
+        if a.kind=='HUNTER':
+            p['level']=grown(p,list_);his,hers=apart(p,list_);runs,pets=alone(his),alone(hers)
+        else:runs=alone(list_)
+        total=span(runs)
         if total<60:continue
-        total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
         role={'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:
@@ -238,18 +260,24 @@ def dps(a):
         near=foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near]
         g.seconds,g.foe=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level'])
         # Nobody parries a shot: the blows of his pet say whether the creature looks at it.
-        hers=[[e for e in q if e['sourceID']!=p['who']] for q in runs]
-        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(hers if a.kind=='HUNTER' else runs)
-        g.taught=vm.table_from({e['abilityGameID']:True for e in list_ if e['sourceID']!=p['who'] and e['abilityGameID']!=1}|({1:True} if any(map(any,hers)) else {})) if a.kind=='HUNTER' else None
+        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(pets if a.kind=='HUNTER' else runs)
+        g.taught=vm.table_from({e['abilityGameID']:True for e in hers}) if a.kind=='HUNTER' else None
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
         both=[]
         for behind,share_ in ((True,1-front),(False,front)):
             if share_>0:g.behind=behind;both.append((vm.execute(FIGHT),share_))
+        both=[(x if isinstance(x,str) else (x if isinstance(x,tuple) else (x,0)),y) for x,y in both]
         wrong=[x for x,_ in both if isinstance(x,str)]
         if wrong:print('%5d  %s'%(p['level'],wrong[0]));continue
-        mine=sum(x*y for x,y in both)
-        real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/total;shares.append(real/mine)
-        print('%5d %4d %8.0f %5.0f %9.0f %11.2f'%(p['level'],g.foe,total,real,mine,real/mine))
+        mine,hers=(sum(x[k]*y for x,y in both) for k in (0,1))
+        def rate(runs,seconds):return sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/seconds
+        real=rate(runs,total);more=''
+        if hers:
+            seconds=span(pets)
+            if seconds<45:continue
+            pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
+        shares.append(real/mine)
+        print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s'%(p['level'],g.foe,total,real,mine,real/mine,more))
     if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
