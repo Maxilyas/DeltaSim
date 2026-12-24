@@ -7,13 +7,16 @@ refs=json.loads(Path("tests/reference_planner.json").read_text(encoding="utf-8")
 def run(j):
     vm=runtime()
     g=vm.globals()
-    for name in ('tests/mock.lua','DeltaSim/UI.lua','DeltaSim/Texts.lua','DeltaSim/Modes.lua','DeltaSim/Loot.lua','DeltaSim/Insights.lua','DeltaSim/Encounter.lua','DeltaSim/Biomes.lua'):
+    for name in ('tests/mock.lua','DeltaSim/Growth.lua','DeltaSim/UI.lua','DeltaSim/Texts.lua','DeltaSim/Modes.lua','DeltaSim/Loot.lua','DeltaSim/Insights.lua','DeltaSim/Encounter.lua','DeltaSim/Biomes.lua'):
         vm.execute(Path(name).read_text(encoding='utf8'),name=name)
     g.mockEvent("ADDON_LOADED","DeltaSim")
     m=g.DeltaSimProfiles
     b=m.preset(3,True)
     if j<4:
         g.DeltaSim.insights.preset(j+1)
+        # In the addon a scenario lasts five seconds more or less, and a player alone has the monster in front of him. This reference
+        # knows neither: its fights last exactly so long, from behind. tests/short.py compares both sides with the rules of the addon.
+        if j:g.DeltaSimDB.durationVariation,g.DeltaSimDB.target.front=0,False
     if j==4:b.ench[16]=803
     swaps={5:{17:12590},6:{14:23041},7:{14:21180},8:{14:19954},9:{10:226828,7:226827},10:{16:17068,17:12590},11:{16:19019}}
     for slot,item in swaps.get(j,{}).items():
