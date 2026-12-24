@@ -1,4 +1,4 @@
-"""The Paladin who fights before level 60 (docs/AVANT-60.md): the same fights as WoWSims, no error at any level, the numbers of the game.
+"""The Paladin at every level (docs/AVANT-60.md): the same fights as WoWSims, no error at any level, the numbers of the game.
 
     python tests/low_paladin.py             every check, under a minute
     python tests/low_paladin.py --detail    each fight, then each technique, beside the reference
@@ -9,7 +9,8 @@ sixty thousand for each character. What this suite holds:
 
 1. Level 60 is untouched: a sheet that says b.at=60 gives the fights of one that says nothing, digit for digit. tests/engine.py keeps
    the prints of those.
-2. The gap to WoWSims, character by character, level by level and technique by technique.
+2. The gap to WoWSims, character by character, level by level and technique by technique. At level 60, what the published builds never
+   show: a tree without the five points of Champion of the Light, a Dwarf against a beast, a pull without the Judgement of the Crusader.
 3. From level 1 to 59 no talents, no hands, no missing rank and no creature ever break a fight, and a fight is the same twice.
 4. The spells: the last rank that a level learns, or the one before when the client does not know it, nothing when there is none.
 5. What was measured in the game under level 60 (docs/evidence of WoWSims, tools/below60/evidence.json), played by the engine.
@@ -181,7 +182,7 @@ def gaps(vm,n,detail=False):
         off,share=100*off/len(rows),100*share/len(rows)
         if detail:print('  %-28s %5.1f %% of the damage, %+.2f points apart'%(name,share,off))
         assert abs(off)<.25,(name,'points of the whole',off)
-    print('%d fights below level 60 beside WoWSims, %d here for each: OK'%(len(rows),n))
+    print('%d fights from level %d to level %d beside WoWSims, %d here for each: OK'%(len(rows),min(r['level'] for r in rows),max(r['level'] for r in rows),n))
 
 def untouched(vm):
     """b.at=60, no missing point and no missing rank, or none of the three words: the same digits."""

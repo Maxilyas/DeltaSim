@@ -4,7 +4,7 @@
 local class=DeltaSimClasses.active
 if not class or class.key~="PALADIN" then return end
 local D=class.combat
-local min,max,huge,abs,floor=math.min,math.max,math.huge,math.abs,math.floor
+local min,max,huge,abs,floor,sqrt=math.min,math.max,math.huge,math.abs,math.floor,math.sqrt
 -- Gloves and librams that change his spells (sim/paladin/item_armor.go, item_librams.go).
 D.read={[16410]="crusader",[16471]="crusader",[23274]="crusader",[23203]="fervor",[249397]="undead",[249442]="seals",[272434]="swift",[272435]="law",[278278]="beasts",[279248]="shock",[278238]="effect.cheapSpells"}
 DeltaSim.language.follow(function() for id,word in pairs(D.read) do DeltaSimEffectInfo.tips[id]=DeltaSim.texts["relic."..id] or DeltaSim.texts[word] or DeltaSim.text("relic."..word) end end)
@@ -62,8 +62,8 @@ function D.fight(c,f,own,k)
  local cost,conduit=light*(1-.02*(T.benediction or 0)),1-.2*(T.holyConduit or 0)
  local improved=1+.03*(T.improvedSeals or 0)
  local crusader=not O.noCrusader and known.judgement and known.crusader or nil
- -- What a people adds against a kind of creature leaves out what the judgement adds to a blow. Level 60 never made the difference.
- local race=p.level<60 and mob==1 and (p.race=="Dwarf" or p.race=="Troll") and 1.05 or 1
+ -- What a people adds against a kind of creature leaves out what the judgement adds to a blow (core/racials.go).
+ local race=mob==1 and (p.race=="Dwarf" or p.race=="Troll") and 1.05 or 1
  local crusaderPower=not crusader and 0 or crusader.low+(libram=="fervor" and 33 or 0)+(D.read[p.equipment[10] or 0]=="crusader" and 20 or 0)
  local crusaderTaken=crusaderPower/race
  local primary=T.sealOfCommand and known.command and O.seal~="righteous" and "command" or known.righteous and "righteous" or nil
@@ -295,12 +295,13 @@ function D.fight(c,f,own,k)
  -- A ranged hit: Conviction's crit misses it, as it does Judgement of Righteousness (talents_retribution.go, EV-0249).
  local hammerHit,hammerCast=holy("Hammer of Wrath",.429,"undodgeable"),max(0,1-.2*(T.championOfTheLight or 0))
  local hammerLow,hammerWidth=rank("hammer").low,rank("hammer").width
- -- Without the whole of Champion of the Light it takes time to throw, and the swing starts again after it (core/cast.go): the lists only
- -- throw it in the two tenths of a second that follow a swing. At level 60 every build of the addon throws it at once.
- local heavy=p.level<60 and hammerCast>0
+ -- Without the whole of Champion of the Light it takes time to throw. The swing waits, then starts again in full (core/cast.go, ResetsSwing):
+ -- the lists only throw it in the two tenths of a second that follow a swing.
+ local heavy=hammerCast>0
  if heavy then hammerCast=hammerCast/p.castHaste end
- -- It flies five yards at 35 a second: below level 60 one thrown as the fight ends hurts nobody.
- local flight=p.level<60 and 5/35 or 0
+ -- It flies five yards at 35 a second: one thrown as the fight ends hurts nobody. At level 60 the fights with the whole talent stay as
+ -- they were: they stand closer to the reference without that.
+ local flight=(heavy or p.level<60) and 5/35 or 0
  local function hammerLands(t)
   if heavy then k.move("main",t+w.speed/swingRate) end
   if t+flight>f.duration then return end
@@ -308,6 +309,7 @@ function D.fight(c,f,own,k)
  end
  local function hammer(t)
   hammerReady=t+hammerCast+6
+  if heavy then k.move("main",t+hammerCast+w.speed/swingRate) end
   at("execute",t+hammerCast,hammerLands)
  end
  -- holy_shock.apl: Divine Favor goes out as soon as Holy Shock is off cooldown, paid for or not,
@@ -337,6 +339,7 @@ function D.fight(c,f,own,k)
  local quick=max(1,1.5/p.castHaste)
  -- What a look queued: it goes as its cooldown ends, without another look at the list (core/spell_queueing.go).
  local queued,queuedAt=nil,0
+ local struckAt,thrown=-9,huge -- for a hammer that takes time to throw: the last swing, and when the one that waits goes
  local function option(t,ready,price)
   if ready>t then
    if ready<cut then cut=ready end
@@ -412,7 +415,7 @@ function D.fight(c,f,own,k)
    need=false
   end
   local mana=f.mana
-  local finish=t>=late and t>=hammerReady and not noHammer and (not heavy or swingDue-w.speed/swingRate>t-.2)
+  local finish=t>=late and t>=hammerReady and not noHammer and (not heavy or struckAt>t-.2)
   local wait=quick
   -- The spell queue of the reference: a spell that comes off cooldown within 400 ms and can be paid for is
   -- queued, and nothing below it in the priority list is cast in its place (core/spell_queueing.go).
@@ -474,41 +477,71 @@ function D.fight(c,f,own,k)
  local speed=7*(1+({[0]=0,.08,.15})[T.pursuitOfJustice or 0])
  own.look=act
  if heavy and not noHammer then
-  -- He goes on looking at his list through a global cooldown, every 150 to 350 ms, and what he picks in its last four tenths of a second
-  -- goes off as it ends, a judgement first (core/apl.go, core/spell_queueing.go).
-  local hit,thrown,struckAt=swing,huge,-9
+  -- The list passes over such a hammer but in the two tenths of a second that follow a swing (default.apl, holy_shock.apl).
+  -- A look picks what a cooldown still holds for four tenths of a second at most: it goes off as that cooldown ends, unless a later
+  -- look finds something else (core/spell_queueing.go). alone: its own cooldown held it, not the global one.
+  local hit,alone=swing,false
+  local function judged(t) return judgeReady>t and judgeReady-t<=.4 and sealUntil>judgeReady and f.mana>=judgeCost end
+  local function pick(t)
+   local when=max(gcd,hammerReady)
+   if t<late or struckAt<=t-.2 or when<=t or when-t>.4 or f.mana<hammerCost or judged(t) then return end
+   -- Holy Shock's list has more above it.
+   if useShock and (not noGround and groundReady-t<=.4 or strikeReady-t<=.4 or shockReady-t<=.4 or sealUntil-t<=10) then return end
+   thrown,alone=when,hammerReady>gcd
+   return true
+  end
+  -- He goes on looking through a global cooldown, every 150 to 350 ms (core/apl.go), and a swing brings a look a reaction later when
+  -- none comes before (core/gcd.go, ReactToEvent). It falls anywhere between two looks, more often in a long wait than in a short one.
   swing=function(t)
    hit(t);struckAt=t
-   local seen=t+(.15+.2*roll("weave"))*roll("weave")
-   local other=useShock and (not noGround and groundReady<=gcd or strikeReady<=gcd or shockReady<=gcd) or judgeReady>seen and judgeReady-seen<=.4
-   if seen>=late and seen<t+.2 and gcd>seen and gcd-seen<=.4 and hammerReady<=gcd and not other then thrown=gcd end
+   if t+.2<late or max(gcd,hammerReady)>t+.6 then return end
+   local seen=t+.15+.2*roll("weave")
+   if gcd>t then seen=min(seen,t+sqrt(.0225+.1*roll("weave"))*roll("weave")) end
+   if seen<k.nextLook() then k.look(seen) end
   end
   own.look=function(t)
-   local goes=t>=thrown and t>=gcd
-   thrown=huge
-   -- He looks once more just before it goes: with a swing older than two tenths the list passes over the hammer, and what it finds goes.
-   local old=goes and t>=struckAt+.2
-   if old then act(t);goes=gcd<=t elseif goes and t>=judgeReady then judgement(t) end
-   if goes and spend(hammerCost) then
-    hammer(t);gcd=t+1;k.wake()
-    return k.look(judgeReady>t and judgeReady<gcd and judgeReady or gcd)
+   if t>=judgeReady then judgement(t) end
+   if t>=thrown and t>=gcd then
+    -- The end of a global cooldown brings one more look, just before the hammer: a judgement about to come takes its place, and with a
+    -- swing older than two tenths what the list finds, now or in four tenths, goes instead.
+    local goes=alone or not judged(t)
+    local again=goes and not alone and t>=struckAt+.2
+    thrown=huge
+    if again then
+     act(t)
+     goes=gcd<=t and not queued and not (useShock and shockReady>t and shockReady-t<=.4)
+    end
+    if goes and spend(hammerCost) then
+     hammer(t);gcd=t+1;k.wake()
+     k.look(judgeReady>t and judgeReady<gcd and judgeReady or gcd)
+    elseif not again then act(t) end
+   elseif pick(t) then
+    k.wake() -- and nothing else goes in this look
+    local after=gcd>t and gcd or min(thrown,t+.15+.2*roll("look"))
+    k.look(judgeReady>t and judgeReady<after and judgeReady or after)
+   else
+    local held=gcd
+    act(t)
+    if gcd>held+1e-6 or queued or judged(t) then thrown=huge
+    elseif thrown<k.nextLook() then k.wake();k.look(thrown) end
    end
-   if not old then act(t) end
   end
  end
  local arrival,reach=20/speed,15/speed
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
- -- Below level 60 a Paladin who has no Seal of the Crusader, or leaves it out, judges the seal that he fights with on his way in, and
- -- looks at his list again as he arrives (default.apl, move3).
- local plain=p.level<60 and not crusader and not useShock
- local function opening(t) judgement(t) end
+ -- Without the Judgement of the Crusader he judges the seal that he fights with on his way in, and looks at his list again as he arrives
+ -- (default.apl, move3). With Holy Shock the ground comes first, from its eight yards, and the list after it (holy_shock.apl, move to melee 2).
+ local plain,distant=not crusader,useShock and not noGround
+ local function opening(t)
+  if not useShock then judgement(t) elseif spend(groundCost) then ground(t) end
+ end
  return function()
   f.sp=f.sp+p.holy
   late=f.duration*.80
   seal,sealUntil,debuffUntil,groundUntil=nil,0,40,0
   commandReady,echoes,echoUntil,echoSeal,stacks,vengeanceUntil,waiting=0,0,0,nil,0,0,0
-  seenEchoes,seenSeal,echoAt,judgedAt,downCommand,downRighteous=0,nil,-9,-9,-9,-9
-  favor,favorUp,gcd,hammerReady,strikeReady,shockReady,groundReady,swiftReady,sure=0,nil,0,0,known.strike and 0 or huge,0,known.ground and 0 or huge,0,0
+  seenEchoes,seenSeal,echoAt,judgedAt,downCommand,downRighteous,struckAt,thrown=0,nil,-9,-9,-9,-9,-9,huge
+  favor,favorUp,gcd,hammerReady,strikeReady,shockReady,groundReady,swiftReady,sure=0,nil,0,0,known.strike and 0 or huge,0,noGround and huge or 0,0,0
   exorcismReady,queued=(p.target.mob==8 or p.target.mob==2) and known.exorcism and 0 or huge,nil
   -- On his way in he looks at his list every 150 to 350 ms: the first look within reach casts the Judgement, and the seal
   -- follows a reaction later, at once with Holy Shock (default.apl and holy_shock.apl, Move to melee).
@@ -525,14 +558,18 @@ function D.fight(c,f,own,k)
    judgeReady=start+judgementCD
   end
   change(0,primary)
-  -- That seal lasts from the moment he casts it: on his way in, right after the judgement, or before the pull without one.
-  sealUntil=seal and (crusader and sealed or plain and seal=="command" and -3 or -1.5)+30 or 0
+  -- That seal lasts from the moment he casts it: on his way in, right after the judgement, or before the pull without one, and mana
+  -- regenerates until the fight starts.
+  local early=not useShock and seal=="command" and 3 or 1.5
+  sealUntil=seal and (crusader and sealed or -early)+30 or 0
+  if plain and seal then k.gain(early*(p.mp5/5+min(1,f.castingRegen)*spirit)) end
   swingRate=p.hasteMult*f.speed
   local look=crusader and sealed+quick or arrival
   if plain then
-   at("opening",start,opening)
+   local there=distant and 17/speed or arrival
    look=start
-   repeat look=look+.15+.2*roll("start") until look>=arrival
+   while look<there do look=look+.15+.2*roll("start") end
+   if distant then at("opening",look,opening);look=look+quick;gcd=look elseif not useShock then at("opening",start,opening) end
   end
   at("main",arrival,swing);k.look(look)
  end

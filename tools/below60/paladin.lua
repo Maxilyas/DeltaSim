@@ -22,6 +22,18 @@ function L.shock(level)
  end
  assert(M.validTalents(t));return t
 end
+-- The road with some of the five points of Champion of the Light elsewhere.
+function L.champion(level,points)
+ local t=L.road(level)
+ local left=5-points
+ t.championOfTheLight=points>0 and points or nil
+ local last=t.unsealedWrath;t.unsealedWrath=nil
+ for _,q in ipairs({{"vindication",3},{"unyieldingFaith",2},{"eyeForAnEye",2},{"deflection",5}}) do
+  while left>0 and (t[q[1]] or 0)<q[2] do t[q[1]]=(t[q[1]] or 0)+1;left=left-1 end
+ end
+ t.unsealedWrath=last
+ assert(M.validTalents(t) and M.points(t)==level-9);return t
+end
 local function score(i)
  local s=i.stats
  return 2*(s.str or 0)+1.2*(s.agi or 0)+.7*(s.sta or 0)+.5*(s.int or 0)+(s.ap or 0)+1.4*(s.sp or 0)+1.2*(s.holy or 0)+.8*(s.cr or 0)+(s.hr or 0)+.2*(s.spi or 0)+.6*(s.haste or 0)
@@ -42,7 +54,7 @@ local function pool(slot,level)
  return list
 end
 -- hand: "two", "one", or nil for either. Gives the race, the talents, then slot, piece, suffix, one after the other.
-function L.draw(level,seed,hand,shock)
+function L.draw(level,seed,hand,shock,champion)
  local s=(seed*1299709+level*15485863+17)%2147483647
  local function u() s=s*16807%2147483647;return s/2147483647 end
  for _=1,4 do u() end
@@ -67,7 +79,7 @@ function L.draw(level,seed,hand,shock)
   local i=id and db.items[id]
   if id then out[#out+1]=slot;out[#out+1]=id;out[#out+1]=i.suffix and pick(i.suffix) or 0 end
  end
- return race,C.TalentString(shock and L.shock(level) or L.road(level)),unpack(out)
+ return race,C.TalentString(shock and L.shock(level) or champion and L.champion(level,champion) or L.road(level)),unpack(out)
 end
 -- The pieces of a set in the place of what he wears there.
 function L.set(set,count,level)

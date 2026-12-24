@@ -1,11 +1,12 @@
-"""WoWSims Forever itself, asked for a Paladin below level 60: the fights that tests/low_paladin.py plays again.
+"""WoWSims Forever itself, asked for a Paladin of any level: the fights that tests/low_paladin.py plays again.
 
 The reference only knows level 60. A copy of it accepts another level with the three changes of reference.py: the level, the last rank
 that this level can learn, the bare character (DeltaSim/Growth.lua). The lists of priorities are its own, with the ranks of the level.
 This says that both programs draw the same number from the same rules, not that the game does.
 
     python tools/below60/paladin.py --make <empty folder>   tests/low_paladin_refs.json again: Go, the protocol already generated in
-                                                            .ref/forever (tools/setup_reference.sh), ten minutes on two cores
+                                                            .ref/forever (tools/setup_reference.sh). What was already played
+                                                            stays; --all plays everything, a quarter of an hour on two cores
     python tests/low_paladin.py --detail                    the same fights here, technique by technique
 
 DELTASIM_REFERENCE names another checkout of WoWSims. The characters are drawn by paladin.lua, paladin.go asks the reference."""
@@ -18,7 +19,7 @@ os.chdir(root);sys.path[:0]=[str(root/'tests'),str(root/'tools'),str(here)]
 import low_paladin,reference
 ref=Path(os.getenv('DELTASIM_REFERENCE') or root/'.ref/forever')
 REVISION='55cd345487e2d4b3d993e616439817c986850e3b'
-CHANGES={**{k:v for k,v in reference.CHANGES.items() if not k.endswith('base_stats.go')},
+CHANGES={**{k:reference.CHANGES[k] for k in ('sim/core/constants.go','sim/core/spelldata/ladder.go')},
  'sim/core/base_stats.go':[('import (\n','import (\n\t"os"\n\t"strconv"\n\n'),('func init() {\n\tfor class, races',"""func init() {
 	if CharacterLevel < 60 {
 		read := func(name string) float64 { v, _ := strconv.ParseFloat(os.Getenv(name), 64); return v }
@@ -68,11 +69,24 @@ def fights():
     add('slow hammer',50,3,'two',talents='--05233011200130');add('slow hammer',50,4,'two',options=ALONE,talents='--05233011200130')
     add('set',42,3,'two',options=ALONE,set=(163,5));add('set',58,4,'two',options=ALONE,set=(489,3))
     for weapon,level in ((2291,50),(9372,50),(12243,55),(12583,58)):add('effect',level,5,'two',options=ALONE,weapon=weapon)
+    # Level 60: a Hammer of Wrath that takes time to throw, for want of the five points of Champion of the Light, a Dwarf against a beast,
+    # and the pull without the Judgement of the Crusader. Alone in front of a creature of his level, then behind one of a raid.
+    for points in range(5):
+        for hand in ('two','one'):
+            add('hammer',60,1+points,hand,champion=points);add('hammer',60,6+points,hand,above=3,seconds=40,front=False,champion=points)
+    for options in ({},dict(noCrusader=True)):
+        add('beast',60,1,race='Dwarf',mob=1,options=options);add('beast',60,2,above=3,seconds=40,front=False,race='Dwarf',mob=1,options=options)
+    for seed,seconds in ((21,20),(25,45),(26,90)):add('pull',60,seed,'two',above=3*(seconds>20),seconds=seconds,front=seconds==20,options=dict(noCrusader=True))
+    # The same pull with Holy Shock, that the beta plays from level 30 on.
+    for level,seed in ((30,31),(40,32),(50,31),(50,32)):add('Holy Shock',level,seed,options=dict(ALONE,style='holy_shock'),shock=True)
+    add('Holy Shock',40,33,seconds=40,options=dict(style='holy_shock',noCrusader=True),shock=True)
+    for seed,options in ((32,ALONE),(33,dict(noCrusader=True))):
+        add('Holy Shock',60,seed,seconds=20*(seed-31),options=dict(options,style='holy_shock'),talents='05025210221001--0523330110130035')
     return out
 def draw(vm,q):
     """The character of a fight, as tests/low_paladin_refs.json keeps it."""
     lua=vm.globals().lowDraw
-    race,talents,*gear=lua.draw(q['level'],q['seed'],q['hand'],q.pop('shock',None))
+    race,talents,*gear=lua.draw(q['level'],q['seed'],q['hand'],q.pop('shock',None),q.get('champion'))
     gear=[list(gear[j:j+3]) for j in range(0,len(gear),3)]
     if 'set' in q:
         worn=list(lua.set(*q.pop('set'),q['level']));worn=[[worn[j],worn[j+1],0] for j in range(0,len(worn),2)]
@@ -109,7 +123,7 @@ def play(vm,folder,rows,n):
     """All the fights in the reference, a level at a time: its bare character is in the environment."""
     G=vm.globals().DeltaSimGrowth;jobs=[]
     for level in sorted({r['level'] for r in rows}):
-        t=G.bare('Human',level);own=[(j,r) for j,r in enumerate(rows) if r['level']==level]
+        t=G.bare('Human',level);own=[(j,r) for j,r in enumerate(rows) if r['level']==level and 'dps' not in r]
         env=dict(os.environ,RS_LEVEL=str(level),RS_STR=str(t.str),RS_AGI=str(t.agi),RS_STA=str(t.sta),RS_INT=str(t.int),RS_SPI=str(t.spi),RS_HP=str(t.hp),RS_MANA=str(t.mana),RS_AP=str(t.ap),
             RS_CRITAGI=repr(G.agility(level)),RS_CRITINT=repr(G.intellect(level)))
         for part in range(0,len(own),6):jobs.append((own[part:part+6],env,[asked(vm,r,n,1000+37*j) for j,r in own[part:part+6]]))
@@ -127,17 +141,23 @@ def play(vm,folder,rows,n):
             r.update(dps=round(x['dps'],3),sd=round(x['sd'],2),by={k:round(v,3) for k,v in sorted(by.items(),key=lambda q:-q[1])})
         print('level %d: %d fights of %d each'%(own[0][1]['level'],len(own),n),flush=True)
     with ThreadPoolExecutor(2) as pool:list(pool.map(one,sorted(jobs,key=lambda q:-len(q[0]))))
-def make(folder,n):
+def make(folder,n,every=False):
     folder.mkdir(parents=True,exist_ok=True)
     if not (folder/'low').exists():copy(folder)
     vm=low_paladin.load();vm.execute((here/'paladin.lua').read_text(encoding='utf8'),name='paladin.lua')
-    rows=[draw(vm,q) for q in fights()];play(vm,folder,rows,n)
+    rows=[draw(vm,q) for q in fights()]
+    # A fight already played stays, unless --all asks for each of them again. Its place in the list gave it its luck.
+    old=json.loads(low_paladin.REFS.read_text(encoding='utf8')) if low_paladin.REFS.exists() and not every else dict(rows=[])
+    if old.get('fights')==n and REVISION in old['source']:
+        for r,q in zip(rows,old['rows']):
+            if {k:v for k,v in q.items() if k not in ('dps','sd','by')}==r:r.update(q)
+    play(vm,folder,rows,n)
     head=dict(source='wowsims/forever %s, a copy that accepts another level (tools/below60/paladin.py)'%REVISION,fights=n)
     text=json.dumps(head)[:-1]+',"rows":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n'
     low_paladin.REFS.write_text(text,encoding='utf8',newline='\n');print(low_paladin.REFS,len(rows),'fights')
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--make',type=Path);ap.add_argument('--fights',type=int,default=60000)
+    ap.add_argument('--make',type=Path);ap.add_argument('--fights',type=int,default=60000);ap.add_argument('--all',action='store_true')
     a=ap.parse_args()
-    if a.make:make(a.make.resolve(),a.fights)
+    if a.make:make(a.make.resolve(),a.fights,a.all)
     else:low_paladin.gaps(low_paladin.load(),1200,True)
