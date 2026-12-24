@@ -499,7 +499,7 @@ local T={
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Voleurs",["folk.WARRIOR"]="Guerriers",["folk.MAGE"]="Mages",["folk.HUNTER"]="Chasseurs",
  ["beta.model"]="Estimation",
  ["beta.limit"]="Bêta : ce DPS vient de combats simulés à ton niveau, seul contre une créature.",
- ["fact.fights"]="≈ %s DPS à ton niveau, à %s près (bêta)",["cell.fights"]="≈ %s DPS",["beta.within"]="à %s DPS près   ·   bêta",
+ ["fact.fights"]="≈ %s DPS à ton niveau, à %s près (bêta)",["cell.fights"]="≈ %s DPS",["beta.within"]="à %s DPS près   ·   bêta",["beta.even"]="même DPS, à %s près   ·   bêta",
  ["origin.beta"]="Bêta : des combats simulés à ton niveau, seul et de face contre une créature du même niveau, une vingtaine de secondes. Ses règles ont été vérifiées sur plus de cent vrais personnages. Ta façon de jouer pèse plus que le calcul : la marge en tient compte.",
  ["fact.gain"]="Statistiques utiles supérieures",
  ["fact.loss"]="Statistiques utiles inférieures",

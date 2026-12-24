@@ -579,7 +579,7 @@ local T={
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Rogues",["folk.WARRIOR"]="Warriors",["folk.MAGE"]="Mages",["folk.HUNTER"]="Hunters",
  ["beta.model"]="Estimate",
  ["beta.limit"]="Beta: this DPS comes from fights simulated at your level, alone against a creature.",
- ["fact.fights"]="≈ %s DPS at your level, give or take %s (beta)",["cell.fights"]="≈ %s DPS",["beta.within"]="within %s DPS   ·   beta",
+ ["fact.fights"]="≈ %s DPS at your level, give or take %s (beta)",["cell.fights"]="≈ %s DPS",["beta.within"]="within %s DPS   ·   beta",["beta.even"]="same DPS, within %s   ·   beta",
  ["origin.beta"]="Beta: fights simulated at your level, alone and face to face with a creature of that level, for about twenty seconds. Its rules were checked against more than a hundred real characters. How you play weighs more than the calculation: the margin allows for it.",
  ["fact.gain"]="Higher useful stats",
  ["fact.loss"]="Lower useful stats",
