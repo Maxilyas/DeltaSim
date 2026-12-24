@@ -14,10 +14,14 @@ local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10,HUNTER=10}
 B.from=from
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01}}
+B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01},
+ ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81}}
+-- Their name in B.real and in the texts: the class, or the role of a class that has two engines.
+function B.who() return S.class and (S.class.combat and S.class.combat.key or S.class.key) end
+function B.among() return B.real[B.who() or ""] end
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
 function B.place(ratio)
- local r=S.class and B.real[S.class.key]
+ local r=B.among()
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
 end
 -- One creature, the time that it lasts.
