@@ -21,10 +21,13 @@ Seul et de face contre une créature du même niveau, une vingtaine de secondes 
 | Paladin | Sceau et Jugement d’autorité (de piété avant le niveau 20), Frappe sacrée, Marteau de courroux | Le Jugement du Croisé en ouverture, et la Consécration sur un seul ennemi |
 | Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, Riposte, et ce qui revient en deux minutes ou plus |
 | Guerrier | Charge, Frappe héroïque, Pourfendre, Fulgurance, Exécution et sa technique de talent. Fureur passe en posture berserker au niveau 36 et lance Sanguinaire avant Tourbillon | Fracasser armure, Coup de tonnerre, Ivresse de la victoire, Rage berserker, et ce qui revient en deux minutes ou plus |
+| Mage | L’école de ses talents : Éclair de givre et Javelot de glace ; Boule de feu ou Brûlure, Trait de feu et Explosion pyrotechnique ; deux charges des Arcanes, Projectiles et Courroux. Puis la baguette | Évocation, les gemmes, et ce qui revient en deux minutes ou plus |
 
 Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
 
 Un Voleur qui ouvre par un Garrot camouflé fait plus que son estimation : 14 à 21 % en vingt secondes entre les niveaux 18 et 30, 7 à 11 % ensuite. L’ordre de ses pièces reste le même calcul. Débiter lui ferait perdre 5 à 17 % avec les talents conseillés.
+
+**La baguette finit la créature** : les huit dernières secondes d’un Mage avant le niveau 20, cinq jusqu’au niveau 39, quatre ensuite. C’est ce qui prend le moins de temps par créature, marche, eau et repas compris. S’en passer coûte 1 à 8 %.
 
 **D’où vient le nombre d’une pièce.** Le DPS de chaque statistique est mesuré autour de la tenue portée, puis additionné (`Estimate.lua`) : la réponse arrive tout de suite. Une arme, un effet et ce qui reste trop proche jouent leurs propres combats, et les deux résultats se combinent selon leur précision. La marge ajoute au hasard 15 % de ce que la pièce change, pour ce qu’aucun calcul ne sait de la façon de jouer.
 
@@ -39,8 +42,9 @@ Une copie de WoWSims accepte un autre niveau (`tools/below60/reference.py` et `p
 | Paladin | 138 | 10 à 58 | 0,08 % | 0,32 % |
 | Voleur | 112 | 1 à 59 | 0,09 % | 0,40 % |
 | Guerrier | 134 | 10 à 58 | 0,12 % | 0,66 % |
+| Mage | 138 | 10 à 58 | 0,06 % | 0,78 % |
 
-Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py` et `low_warrior.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
+Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py`, `low_warrior.py` et `low_mage.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
 
 **Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 4 % de son DPS, un Voleur Attaque sournoise et Embuscade, un Guerrier d’Armes 2 à 3 % avant le niveau 58. Un Guerrier Fureur y gagne 5 % à partir du niveau 40 : les coups reçus déclenchent Enrager.
 
@@ -63,6 +67,9 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 | Éviscération, à chaque rang et chaque nombre de points | 1 006 | 0,99 fois | 1 |
 | Poison instantané sur les deux armes, chez dix-huit Voleurs | 19 465 | 18 %, de 16 à 23 % | 20 % |
 | Coups critiques, avant le niveau 40 | 10 377 | 10,4 % | 10,8 % |
+| Chaque sort d’un Mage, chez 214 personnages | 116 000 | de 0,99 à 1,02 fois | 1 |
+| Un tir de baguette | 7 000 | 0,99 fois | 1 |
+| Critiques d’un Mage, créature du même niveau | | 10,9 % | 10,2 % |
 | Ce que retire une créature qui bloque | 6 605 | 1 point, 995 fois sur 1 000 | 1 |
 | Ce qui reste du coup d’un Guerrier quand il en pare un | 416 | 76 % de l’attente | 74 % |
 
@@ -70,20 +77,23 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin Vindicte | 81 | 0,99 fois l’estimation | de 0,83 à 1,10 |
+| Paladin Vindicte | 81 | 0,98 fois l’estimation | de 0,83 à 1,10 |
 | Voleur | 176 | 0,81 fois | de 0,73 à 0,89 |
 | Guerrier qui tue | 31 | 0,81 fois | de 0,69 à 0,96 |
+| Mage | 144 | 0,68 fois | de 0,60 à 0,80 |
 
-- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,00, 0,98, 0,97, 0,99 et 1,10 fois, par tranche de dix.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,00, 0,98, 0,96, 0,98 et 1,10 fois, par tranche de dix.
 - **Un Voleur fait un cinquième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier aussi.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
+- **Un Mage fait un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est 0,87 fois. Ses sorts, eux, frappent comme le calcul.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
 ## Ce qui reste incertain
 
 - **La façon de jouer.** C’est le plus grand écart, et de loin : la moitié des joueurs s’éloigne de plus d’un dixième.
 - **Une créature n’est pas l’autre.** Une élite porte plus d’armure, un lanceur de sorts moitié moins : le total bouge de 10 à 20 %, l’ordre des pièces presque pas.
-- **La mana** ne manque jamais en vingt secondes. Elle garde donc le poids de sa statistique.
+- **La mana** manque rarement en vingt secondes, et le DPS ne voit pas les pauses pour boire : seul, il se tromperait une fois sur quatre entre des dégâts et de la mana. Elle garde donc le poids de sa statistique. Sur 733 échanges d’un Mage, la page n’est contredite que 6 fois, de moins de 1 %.
+- **Les coups reçus retardent les sorts**, ce que la bêta ne joue pas : 8 à 19 % de moins pour un Mage si la créature reste au contact.
 - **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
 
 ## Ce que cela change pour un joueur
@@ -119,7 +129,7 @@ Ce que la classe doit avoir :
 5. **De vrais combats** : `tools/below60/logs.py`, une fois ses talents nommés dans `logs.json`. Leur numéro dans un journal est celui du talent dans l’arbre du client (`def`, `DeltaSimData.talentTrees`) moins 4 801, ou un autre écart fixe pour les plus récents : 1 472 arbres de vrais joueurs n’en contredisent aucun.
 6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.from` (`Beta.lua`).
 
-Le Guerrier ne vit pas des coups reçus : ils font 1 à 3 % de son DPS. Le Mage passe plus de temps à boire qu’à lancer. Le Chasseur a besoin de son familier à tous les niveaux.
+Pour une classe à sorts, presque tout est là : ses rangs s’écrivent avec `tools/caster_ranks.py`, `CasterEngine.lua` et `CasterProfiles.lua` jouent chaque niveau et la baguette, et `tools/below60/spells.py` compare ses vrais sorts à la formule. `b.role` dit la page que le joueur lit : la liste suit son rôle, pas seulement ses talents.
 
 ## Refaire les mesures
 
@@ -127,6 +137,8 @@ Le Guerrier ne vit pas des coups reçus : ils font 1 à 3 % de son DPS. Le Mage 
 python tests/beta.py                                                  # la bêta contre ses propres combats
 python tests/low_paladin.py                                           # les moteurs contre WoWSims, avant le niveau 60
 python tests/low_rogue.py
+python tests/low_warrior.py
+python tests/low_mage.py
 python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
 python tools/below60/logs.py read ROGUE
 python tools/below60/logs.py rules ROGUE
