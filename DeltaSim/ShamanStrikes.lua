@@ -468,10 +468,11 @@ function E.NewFight(c)
  local function restart() mhNext=snap(t+speed/haste()) end
  local front=c.front
  -- Each creature strikes every two seconds: a blow that he parries brings his next swing sooner, one that he parries or dodges can end the
- -- cooldown of Stormstrike (talents_enhancement.go, Improved Stormstrike), one that lands uses his shield. Left out: its own blow comes
- -- sooner when it parries his, a Stormstrike more in a hundred.
- local struck -- defined with his shield
+ -- cooldown of Stormstrike (talents_enhancement.go, Improved Stormstrike), one that lands uses his shield. When his target parries one of
+ -- his, its next one comes sooner too (guarded).
+ local struck,guarded -- the first one is defined with his shield
  if c.lands then
+  local target
   local parries,avoids=c.parries or 0,(c.parries or 0)+c.dodges
   local lands,again=avoids+c.lands,({.5,1})[T.improvedStormstrike or 0]
   local function struckBack(ev)
@@ -481,7 +482,8 @@ function E.NewFight(c)
    if u>=avoids+buffAgiCrit/100 then if u<lands then struck() end
    elseif again and (again==1 or roll("foe avoided")<again) then storm.clock.at=t;wake(t) end
   end
-  c.meet=function() for _=1,crowd do schedule(roll("foe start")*2,struckBack) end end
+  guarded=function() target.t=snap(t+DeltaSimGrowth.sooner(target.t-t,2));eventsMoved=true end
+  c.meet=function() for j=1,crowd do local ev=schedule(roll("foe start")*2,struckBack);if j==1 then target=ev end end end
  end
  -- Damage of the weapon with so much more attack power, for one of its two factors. Blood Fury adds a tenth.
  local function weapon(name,extra,pace)
@@ -504,16 +506,20 @@ function E.NewFight(c)
  -- From the front, what the target parries counts with the dodges. blocks: a blow of the weapon that it blocks lands whole and
  -- cannot be critical (OutcomeMeleeWeaponSpecialHitAndCrit).
  local function special(tbl,bonus,canCrit,noDefense,surer,blocks)
-  local seen,miss,land,top
+  local seen,miss,land,top,guard
   return function(u)
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-(rare.hit+(surer or 0))/100)
     land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
+    guard=land -- the parries stand above the dodges
     if front and not noDefense then land=land+max(0,tbl.parry-tbl.expertise-rare.expertise/100) end
     top=canCrit==false and 2 or 1-(1-land-(front and blocks and not noDefense and tbl.block or 0))*meleeCrit(bonus)
    end
-   if u<miss then return "miss" elseif u<land then return "dodge" end
+   if u<miss then return "miss" elseif u<land then
+    if guarded and u>=guard then guarded() end
+    return "dodge"
+   end
    return u>=top and "crits" or "hits"
   end
  end
@@ -777,13 +783,14 @@ function E.NewFight(c)
   local glanceLow,glanceSpan=tbl.glanceMin,tbl.glanceMax-tbl.glanceMin
   local damageRoll,glanceRoll=src.." damage",src.." glance"
   local list,missed=hears.mhWhite,hears.mhMiss
-  local seen,miss,dodge,glance,top
+  local seen,miss,dodge,glance,top,guard
   return function(u)
    r.casts=r.casts+1
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-rare.hit/100)
     dodge=miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
+    guard=dodge
     if front then dodge=dodge+max(0,tbl.parry-tbl.expertise-rare.expertise/100) end
     glance=dodge+tbl.glance
     -- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
@@ -794,7 +801,10 @@ function E.NewFight(c)
     if u<miss then
      r.miss=r.miss+1
      if missed[1] then hits(missed,from) end
-    else r.dodge=r.dodge+1 end
+    else
+     r.dodge=r.dodge+1
+     if guarded and u>=guard then guarded() end
+    end
     if flurryLeft>0 then raging(false,true) end
     return
    end
