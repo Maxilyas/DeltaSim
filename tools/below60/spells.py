@@ -3,6 +3,7 @@
     python tools/below60/logs.py rules MAGE --since 2026-12-05    each spell against its formula, misses, critical strikes, the wand
     python tools/below60/logs.py dps MAGE --since 2026-12-05      alone on one creature: the real DPS beside the beta, then beside the same
                                                                   fight played as he plays it, and what he does with his time
+    python tools/below60/logs.py dps DRUID --spells               the Druids who cast, or the Shamans: the others strike (logs.py)
 
 His level is not in a log: Class.level finds it, for one player in three has more talents than his own gives.
 The numbers of a spell are those of the addon, at the rank that he casts: a gap here is a gap of the addon. What the creature adds or takes away,
@@ -22,8 +23,11 @@ CHARGE={'MAGE':(1337226,.12,4,'arcaneBlast')}
 WAND={k:('wandSpecialization',(0,.13,.25)) for k in ('MAGE','PRIEST')}
 # The seconds that a channel lasts, when nothing in a list of casts says it: the next cast cuts it.
 CHANNEL={'wrack':6,'mindFlay':3}
-# Who heals the others has another job, whatever his talents: more than one cast in eight, the wand aside, is one of these.
-HEALS={'PRIEST':('Renew','Heal','LesserHeal','FlashHeal','GreaterHeal','PrayerOfHealing','PrayerOfMending','PowerWordShield','Penance','HolyNova')}
+# The tree of who casts, in a class where the others strike: it holds the most points.
+CASTS={'SHAMAN':0,'DRUID':0}
+# Who heals the others has another job, whatever his talents: more than one cast in eight, the wand aside, is one of these and not on himself.
+HEALS={'PRIEST':('Renew','Heal','LesserHeal','FlashHeal','GreaterHeal','PrayerOfHealing','PrayerOfMending','PowerWordShield','Penance','HolyNova'),
+ 'DRUID':('Rejuvenation','Regrowth','HealingTouch','Swiftmend','WildGrowth','Tranquility'),'SHAMAN':('HealingWave','LesserHealingWave','ChainHeal','Riptide')}
 # What a demon casts: a tenth of its master's spell power, and all that it does is stronger with this talent, in hundredths for each rank.
 DEMON={'WARLOCK':({'firebolt':'Imp','lashOfPain':'Succubus'},'unholyPower',2)}
 # The points of a tick that are not the same all along, by its number: Bane of Agony grows by thirds. Then what grows whole: each tick of Mind
@@ -32,6 +36,10 @@ RAMP={'baneOfAgony':lambda j,count:.5 if j<=count/3 else 1 if j<=2*count/3 else 
 GROWS={'mindFlay':('improvedMindFlay',(0,.18,.35))}
 # A tick that other effects of his on the same creature make stronger: the talent, how much for each rank and each of them, which ones.
 SIPHON={'wrack':('soulSiphon',.04,('corruption','baneOfAgony','siphonLife'))}
+# A spell that another one sends, and the one that is cast. Then the one that jumps to the next creature, weaker: only the first one counts
+# here. (Its overload starts from any of them, and does half of what the cast does there: seen on 104 of them.)
+SENT={'overload':'lightningBolt'}
+JUMPS=('chainLightning',)
 LUA=r'''
 local M,E,D,C,db=DeltaSimProfiles,DeltaSimEngine,DeltaSimClasses.active.combat,DeltaSimCharacter,DeltaSimCatalog
 local spells=DeltaSimCasters.class.spells
@@ -89,8 +97,8 @@ function real.dps(b,a,casts)
  return beta,E.Run(p,1500,5).dps
 end'''
 def heals(kind,C):
-    mine={i for w in HEALS.get(kind,()) for i in caster_ranks.ladder(w)};l=[e['abilityGameID'] for e in C if e['type']=='cast' and e['abilityGameID']!=SHOT]
-    return bool(mine) and sum(i in mine for i in l)>len(l)/8
+    mine={i for w in HEALS.get(kind,()) for i in caster_ranks.ladder(w)};l=[e for e in C if e['type']=='cast' and e['abilityGameID']!=SHOT]
+    return bool(mine) and sum(e['abilityGameID'] in mine and e.get('targetID') not in(None,-1,e['sourceID']) for e in l)>len(l)/8
 # How likely it is to have the talent points of so many levels more, none to five: what armor says of 532 players who strike (logs.py), and of the
 # demons of 41 Warlocks. Then how likely it is that somebody casts a rank and leaves the next one, that his level has, to the trainer.
 AHEAD,LATE=(.62,.02,.02,.02,.02,.30),.15
@@ -108,7 +116,7 @@ class Class:
         self.casts={i:(w,j) for w,l in self.ranks.items() for j,i in enumerate(l)};self.strikes=dict(self.casts)
         caster_ranks.text(kind)
         for word,_,numbers in caster_ranks.CLASSES[kind][2]:
-            if len(self.ranks.get(word,()))==0 or numbers in(caster_ranks.blow,caster_ranks.burn,caster_ranks.lasts,caster_ranks.none,caster_ranks.gives):continue
+            if len(self.ranks.get(word,()))==0 or numbers.__code__.co_argcount<2:continue # only a channel strikes with another spell
             for j,i in enumerate(self.ranks[word]):
                 q=caster_ranks.spell(i)
                 hit=caster_ranks.hurts(q,'A_PERIODIC_TRIGGER_SPELL')['fires'] if numbers is caster_ranks.missiles else caster_ranks.ladder(dict(blizzard='BlizzardTriggered')[word])[j]
@@ -150,7 +158,9 @@ class Class:
 def casts(p):return sorted((e for e in logs.events(p['code'],p['fights'],'Casts',p['who']) if e.get('sourceID')==p['who']),key=lambda e:e['timestamp'])
 def people(a,K):
     """Who was read already, at his own level: a question about the fights asks the site for nothing (logs.py read does it)."""
-    out=[(n,dict(p,level=K.level(p))) for n,p in enumerate(logs.people(a.kind,a.since)) if n%a.parts==a.part and logs.kept(p)]
+    def mine(p):
+        got=K.talents(p);points=[sum(got.get(k,0) for k,_ in t) for t in K.trees];return a.kind not in CASTS or points[CASTS[a.kind]]==max(points)
+    out=[(n,dict(p,level=K.level(p))) for n,p in enumerate(logs.people(a.kind,a.since)) if n%a.parts==a.part and logs.kept(p) and mine(p)]
     return [(n,p) for n,p in out if p['level']>=10]
 def charged(kind,p):
     """How many stacks of that buff he wears at a time."""
@@ -211,8 +221,8 @@ def rules(a):
             if now and g is not None and not(taken.get(talent) and of==school):
                 q=crit[g];q[0]+=1;q[1]+=kind==2;q[2]+=crit0-1+((now/mult-base-20)/15+20)*perInt+extra+crits(e)
             # The spell power of the cast that sent it, at most six seconds before: that of his best school, less what this one lacks.
-            j=next((j for j in range(k,max(-1,k-8),-1) if e['timestamp']-T[j]<=6000 and K.strikes.get(L[j]['abilityGameID'],(0,))[0]==word),None)
-            if j is None or not e.get('unmitigatedAmount'):continue
+            j=next((j for j in range(k,max(-1,k-8),-1) if e['timestamp']-T[j]<=6000 and K.strikes.get(L[j]['abilityGameID'],(0,))[0]==SENT.get(word,word)),None)
+            if j is None or not e.get('unmitigatedAmount') or word in JUMPS and (L[j].get('targetID'),L[j].get('targetInstance'))!=(e['targetID'],e.get('targetInstance')):continue
             sp=(L[j].get('spellPower') or 0)+part*min(most,held(T[j]-20)+(word==itself))*((now/mult-base-20)/15+20)
             if word=='arcaneWrath':sp+=.05*now # a share of all his mana
             by[word][n].append(e['unmitigatedAmount']/((points+share*(sp-best+power.get(of,0)))*times))
