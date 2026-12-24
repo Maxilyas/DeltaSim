@@ -101,7 +101,7 @@ plan_rows="\n".join(f"| {q['name']} | {fr(q['lua'])} | {fr(q['go'])} | {fr(q['pc
 mana=json.loads(Path("tests/combat_results.json").read_text(encoding="utf-8"))
 # The references of the Warrior hold 5 000 fights a case, the others 1 000.
 def played(x):return x['n']==1000 and x['wowN']==(5000 if x['token']=='WARRIOR' else 1000)
-assert len(mana)==94 and all(x['revision']==rev and played(x) for x in mana)
+assert len(mana)==95 and all(x['revision']==rev and played(x) for x in mana)
 from status import BUILDS as labels,OUTFITS as tiers,CASTERS as caster_names,SECOND,second
 pets=json.loads(Path("tests/pet_results.json").read_text(encoding="utf-8"))
 assert len(pets)==19 and all(x['revision']==rev and x['n']==x['wowN']==500 for x in pets)
@@ -131,7 +131,7 @@ worst_swaps="\n".join(
     f"| {labels[x['name']]} | {tiers[x['gear']]} | {fr(x['delta'],True)} | {fr(x['reference'],True)} | {fr(x['delta']-x['reference'],True)} |"
     for x in sorted(swaps,key=lambda x:-abs(x['delta']-x['reference']))[:5])
 varied=json.loads(Path("tests/varied_results.json").read_text(encoding="utf-8"))
-assert len(varied)==94 and all(x['revision']==rev and played(x) for x in varied)
+assert len(varied)==95 and all(x['revision']==rev and played(x) for x in varied)
 varied_text="\n".join(
     f"| {label} | {len(g)} | {fr(mean(abs(x['error']) for x in g))} % | {fr(max(abs(x['error']) for x in g))} % | {fr(mean(abs(x['delta']-x['reference']) for x in d))} DPS | {fr(max(abs(x['delta']-x['reference']) for x in d))} DPS |"
     for key,label in classes[1:] for g in [[x for x in varied if x['token']==key]] for d in [[x for x in g if 'delta' in x]])

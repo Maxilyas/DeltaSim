@@ -33,11 +33,13 @@ local function combat() return InCombatLockdown() or UnitAffectingCombat("player
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
--- Can this class fight at the level of this character? Then: does his role?
+-- Can this class fight at the level of this character? Then: does his role? One of them can need more levels than the other: a cat has no
+-- form before level 20 (DruidCat.lua).
 local function reached()
  local level=S.live and S.live.level
  local first=S.class and from[S.class.key]
- return level~=nil and first~=nil and level>=first and level<60 and S.class.engine~=nil or false
+ local own=first and S.class.combat and S.class.combat.first or 0
+ return level~=nil and first~=nil and level>=first and level>=own and level<60 and S.class.engine~=nil or false
 end
 function B.possible() return reached() and (not S.roles.now or S.roles.fights()) or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
@@ -53,14 +55,15 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 local ladders={}
 local ranks=DeltaSimPaladinRanks or DeltaSimWarriorRanks or DeltaSimCasterRanks or DeltaSimHunterRanks or {}
 for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
-for word,rows in pairs(ranks) do
+-- A Shaman or a Druid has a second table: what he strikes with (tools/striker_ranks.py).
+for _,own in ipairs({ranks,DeltaSimStrikeRanks}) do for word,rows in pairs(own) do
  if type(rows)=="table" and type(rows[1])=="table" then
   -- Every Paladin is born with the first rank of this one, under another number.
   local ladder=word=="righteous" and {ids={ranks.born},lvl={1}} or {ids={},lvl={}}
   for _,row in ipairs(rows) do ladder.ids[#ladder.ids+1]=row[1];ladder.lvl[#ladder.lvl+1]=row[2] end
   ladders[#ladders+1]=ladder
  end
-end
+end end
 -- What the pet of a Hunter has learned, asked of its own book. Its master teaches it each skill, often late: a real pet is one or two
 -- ranks behind. As soon as it knows one skill of its class, those that it does not know are missing.
 local function untaught(ask,missing)
@@ -128,13 +131,14 @@ end
 -- (docs/AVANT-60.md): the Judgement of the Crusader first, three per cent more in twenty seconds, and a Consecration, a tenth of the
 -- damage for a quarter of the mana. Each one with the spells that show it. usual: one that most have, Rend for a Warrior in Battle
 -- Stance. Only a fight of his own can say that he goes without. Those of a Hunter are in his own file (HunterCombat.lua, D.solo).
-local own=S.class and S.class.combat or {}
-local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"},WARRIOR={noRend="rend"}})[S.class and S.class.key] or own.solo or {}
+-- What fights for him now: a Shaman or a Druid has two engines, one at a time (Stage.lua).
+local function own() return S.class and S.class.combat or {} end
+local habits=({PALADIN={noCrusader="crusader",noConsecration="ground"},WARRIOR={noRend="rend"}})[S.class and S.class.key] or own().solo or {}
 local usual={noRend=true}
 -- In a fight of his own he does what he did there: casts, by spell, in so many fights (Review.lua).
 function B.played(p,casts,fights,pet)
  -- What only his class can read in them: how long the wand of a Mage was in his hand (MageCombat.lua), what a Hunter and his pet did.
- if own.played then return own.played(p,casts or {},fights or 1,pet or {}) end
+ if own().played then return own().played(p,casts or {},fights or 1,pet or {}) end
  for key,word in pairs(habits) do
   local n=0
   for _,row in ipairs(ranks[word]) do n=n+(casts and casts[row[1]] or 0) end
@@ -142,8 +146,7 @@ function B.played(p,casts,fights,pet)
  end
 end
 -- The fight that the player chose is one of level 60: in its place, the one of his level.
-local build=M.build
-function M.build(b,settings)
+DeltaSimStage.over(M,"build",function(build) return function(b,settings)
  -- Without a character in front of it, a sheet says by itself what it lacks and how it plays (tests/low_paladin.py).
  if not b.at or b.at>=60 or not S.live then return build(b,settings) end
  if settings==DeltaSimDB then settings=B.settings() end
@@ -152,7 +155,7 @@ function M.build(b,settings)
  local p=build(b,settings)
  for key in pairs(habits) do if p.options and p.options[key]==nil and not usual[key] then p.options[key]=true end end
  return p
-end
+end end)
 -- The creature in front of him, for the fight that he really fights (Review.lua). The second value says that there was one: without it,
 -- a creature of his level. An elite of a dungeon wears the armor of its level.
 local function ask(f,...)
@@ -219,7 +222,7 @@ function B.tell(sheet,trial,slot,near)
   one={model=m,profile=p,item=near}
   one.terms,one.blind=Q.read(m,p)
   -- Another weapon, and not only an object in the other hand. Who shoots fights with his bow alone.
-  for _,hand in ipairs(own.arms and own.arms(p) or {"mh","oh"}) do if not S.same(p[hand],m.ref[hand]) then one.armed=true end end
+  for _,hand in ipairs(own().arms and own().arms(p) or {"mh","oh"}) do if not S.same(p[hand],m.ref[hand]) then one.armed=true end end
   if key then
    known[key]=one;order[#order+1]=key
    if #order>200 then known[table.remove(order,1)]=nil end

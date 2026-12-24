@@ -5,6 +5,8 @@
     python tools/below60/logs.py read ROGUE                      their blows, their casts and their buffs
     python tools/below60/logs.py rules ROGUE                     armor, misses, dodges, parries, glancing and critical blows, by gap of levels
     python tools/below60/logs.py dps ROGUE                       alone on one creature: the real DPS beside the estimate of the same character
+    python tools/below60/logs.py dps SHAMAN.enhancement          the same for one of the two roles of a class that also casts, or DRUID.cat
+    python tools/below60/logs.py dps SHAMAN                      the same for those who cast, or DRUID; rules needs --spells to ask about them
     python tools/below60/logs.py dps HUNTER --kept               the same, he and his pet each on stretches of its own; --kept asks for nothing more
 
 The key: WCL_ID and WCL_SECRET in the environment, a client of https://www.warcraftlogs.com/api/clients/. It is written nowhere. An hour
@@ -20,6 +22,9 @@ store=root/'.ref/logs'
 sys.path[:0]=[str(root/'tools'),str(root/'tests')]
 SPEC={'MAGE':1482,'DRUID':1484,'HUNTER':1485,'PALADIN':1486,'PRIEST':1487,'ROGUE':1488,'SHAMAN':1489,'WARLOCK':1490,'WARRIOR':1491}
 NAMES=json.loads((here/'logs.json').read_text(encoding='utf8'))
+# The role of a class that also casts: the tree where he has most of his points, and the techniques that show it.
+STRIKERS={'SHAMAN.ENHANCEMENT':('SHAMAN','enhancement'),'DRUID.CAT':('DRUID','cat')}
+CLAWS={1082,3029,5201,9849,9850,5221,6800,8992,9829,9830,1822,1823,1824,9904,1079,9492,9493,9752,9894,9896,1328618,22568,22827,22828,22829}
 HIT={0:'miss',1:'hit',2:'crit',4:'block',6:'glance',7:'dodge',8:'parry'}
 
 # ---- the questions
@@ -172,6 +177,9 @@ if taught then
  if not next(taught) then S.sheet.options.pet="PetNone" end
 end
 S.beta.set(true)
+if imbue then S.sheet.options=S.sheet.options or {};S.sheet.options.imbue=imbue end
+-- Those who level keep to Claw, from behind as well.
+if clawed and behind then S.sheet.options=S.sheet.options or {};S.sheet.options.place="side" end
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
 local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind,block=1}})
 if p.error then return p.error end
@@ -182,12 +190,13 @@ if DeltaSimClasses.active.key=="HUNTER" then
  p.rap,p.ap=p.rap+more,p.ap+more
  -- In a group nobody asks his pet to hold the creature.
  if behind then p.options.growl=false end
-elseif power then p.ap=power end
+elseif power then p.ap=power-(clawed and 7*(p.mh.min+p.mh.max) or 0) end
 -- Whoever does not face the creature is in a group. What comes back in minutes is not played for each creature.
 if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
 -- The attack power of a log already holds the Warrior's shout.
 if DeltaSimClasses.active.key=="WARRIOR" then p.buffs=p.buffs or {};p.buffs.battleShout=true end
-if spells and p.sp then p.sp=spells+.12*(p.talents.championOfTheLight or 0)*(p.intellect or 0) end
+-- What a talent makes of his Intellect is not in the spell power of a log.
+if spells and p.sp then p.sp=spells+(.12*(p.talents.championOfTheLight or 0)+(p.mind or 0))*(p.intellect or 0) end
 local r,pet=DeltaSimEngine.Run(p,1500,5),0
 if taught then
  for name,a in pairs(r.abilities) do
@@ -199,6 +208,9 @@ end
 return r.dps,pet'''
 # What others give, or a people: the estimate leaves it out.
 OTHERS={8516,10608,10610,16368,1260198,7294,10298,10299,10300,1075,8914,9756}
+# The strikes of Windfury Totem are his own when a Shaman strikes. What sits on his weapon, by its hits.
+GUSTS={8516,10608,10610}
+IMBUES={'flametongue':(10444,29469,29470),'frostbrand':(8034,8037,10458,16352,16353)}
 def alone(list_):
     """Stretches of twelve seconds and more on one creature, without a pause of more than three and a half."""
     out,cur=[],[]
@@ -238,18 +250,22 @@ def dps(a):
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
-        p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];pets=[]
+        p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS or a.role=='enhancement' and e['abilityGameID'] in GUSTS];pets=[]
         if a.kind=='HUNTER':his,hers=apart(p,list_);runs,pets=alone(his),alone(hers)
         else:runs=alone(list_)
         total=span(runs)
         if total<60:continue
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
-        role={'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
+        role=a.role or {'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:
             vm=advice.session(a.kind,role,p['level'],'Alliance',worn)
             trees=[[q.split(':') for q in t.split()] for t in vm.execute('local out={};for j,t in ipairs(DeltaSimData.talentTrees) do local q={};for i,v in ipairs(t.talents) do q[i]=v.key..":"..v.max end;out[j]=table.concat(q," ") end;return table.concat(out,"|")').split('|')]
         got={names[str(i)]:r for i,r in p['talents'] if str(i) in names}
         code='-'.join(''.join(str(min(int(m),got.get(k,0))) for k,m in t).rstrip('0') for t in trees)
+        if a.role:
+            points=[sum(map(int,t)) for t in code.split('-')];clawed=sum(e['abilityGameID'] in CLAWS for q in runs for e in q)
+            # A bear is another role, and so is who heals or casts.
+            if points[1]!=max(points) or a.role=='cat' and clawed<total/6:continue
         if a.kind=='WARRIOR':
             points=[sum(map(int,t)) for t in code.split('-')]
             # Who protects the others has another job: his talents say it, or Sunder Armor on every occasion.
@@ -257,10 +273,12 @@ def dps(a):
             role='arms' if points[0]>=points[1] else 'fury'
         vm=advice.session(a.kind,role,p['level'],'Alliance',worn,talents=code)
         low,high,speed,two,kind=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.speed or 2,i.hand==4,i.wt or "" end)()')
-        casts=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('resourceActor')==1]
-        # The attack power of a log is that of the sheet, and what the weapon in his right hand is worth.
-        more=int(14*(low+high)/2/(3.3 if two else 1.7 if kind=='Dagger' else 2.4))
-        g=vm.globals();landed=sum(e['hitType'] in(1,2,4,6) and not e.get('tick') for e in list_)
+        casts=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('resourceActor')==1 and (a.role!='cat' or e['abilityGameID'] in CLAWS)]
+        # The attack power of a log is that of the sheet, and what the weapon in his right hand is worth: the paw of a cat.
+        more=0 if a.role=='cat' else int(14*(low+high)/2/(3.3 if two else 1.7 if kind=='Dagger' else 2.4))
+        g=vm.globals();g.clawed=a.role=='cat';hits_=collections.Counter(e['abilityGameID'] for q in runs for e in q)
+        g.imbue=next((w for w,ids in IMBUES.items() if a.role=='enhancement' and sum(hits_[i] for i in ids)>5),None)
+        landed=sum(e['hitType'] in(1,2,4,6) and not e.get('tick') for e in list_)
         venom=[e['abilityGameID'] for e in list_ if e['abilityGameID'] in(8680,8685,8689,11335,11336,11337)]
         rank=[8680,8685,8689,11335,11336,11337].index(max(venom))+1 if venom else 0;share=len(venom)/max(1,landed)
         g.poisoned=vm.table_from({h:rank for h in (('mh','oh') if share>.13 else ('oh',) if share>.04 else ())})
@@ -289,10 +307,12 @@ def dps(a):
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
     f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1);f.add_argument('--zone',type=int)
-    for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted(NAMES if w=='dps' else SPEC))
+    for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted([*(NAMES if w=='dps' else SPEC),*(STRIKERS if w=='dps' else ())]))
     for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing');q.add_argument('--spells',action='store_true',help='the Shamans and the Druids who cast, instead of those who strike')
-    a=ap.parse_args();do={'find':find,'read':read,'rules':rules,'dps':dps}
+    a=ap.parse_args();do={'find':find,'read':read,'rules':rules,'dps':dps};a.role=None
+    if a.what=='dps' and a.kind in STRIKERS:a.kind,a.role=STRIKERS[a.kind]
     # A class that casts has its own questions: no armor, no white blow, a wand.
-    if a.what in('rules','dps') and (a.kind in('MAGE','WARLOCK','PRIEST') or a.spells):
+    # Among the Shamans and the Druids, dps names those who strike: the others cast.
+    if a.what in('rules','dps') and (a.kind in('MAGE','WARLOCK','PRIEST') or a.spells or a.what=='dps' and a.kind in('SHAMAN','DRUID')) and not a.role:
         sys.modules['logs']=sys.modules['__main__'];import spells;do=vars(spells)
     do[a.what](a)

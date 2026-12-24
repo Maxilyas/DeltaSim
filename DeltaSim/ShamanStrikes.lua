@@ -1,5 +1,6 @@
--- One fight of a Shaman who strikes, level 60, from behind: his swings, what sits on his weapon, Stormstrike, the shocks,
--- the lightning that Maelstrom Weapon makes instant, his totems and his mana. E.Prepare and E.NewFight replace the Rogue's
+-- One fight of a Shaman who strikes, from behind at level 60: his swings, what sits on his weapon, Stormstrike, the shocks,
+-- the lightning that Maelstrom Weapon makes instant, his totems and his mana. Below level 60 he plays what he has learned, alone in
+-- front of a creature that strikes him (D.known, solo; docs/AVANT-60.md). E.Prepare and E.NewFight replace the Rogue's
 -- (Engine.lua, Abilities.lua) and are built like the Warrior's: what a profile decides is settled once, everything a fight
 -- reads often is a local. His numbers and his preparation are in ShamanProfiles.lua, unusual effects in Extras.lua. File
 -- names in the comments are those of the reference, github.com/wowsims/forever. docs/CHAMAN.md
@@ -25,14 +26,15 @@ D.spells={
  magma={id=10587,hit=10581,name="Magma Totem",school="fire",base=73,gain=0,coef=.033,cost=650,dur=20},
  searing={id=10438,hit=10436,name="Searing Totem",school="fire",base=47,gain=0,spread=.2978723,coef=.017,cost=170,dur=55},
  storm={id=17364,name="Stormstrike",cost=122,cd=8},
- wind={id=10614,name="Windfury Totem",cost=250,dur=300},
+ wind={id=10614,name="Windfury Totem",cost=250,dur=300,gust=246},
  strength={id=10442,name="Strength of Earth Totem",cost=225,dur=300,str=42},
  strengthBook={id=25361,name="Strength of Earth Totem",cost=275,dur=300,str=53},
  grace={id=10627,name="Grace of Air Totem",cost=250,dur=300,agi=77},
  graceBook={id=25359,name="Grace of Air Totem",cost=310,dur=300,agi=89},
- spring={id=10497,name="Mana Spring Totem",cost=100,dur=300},
- tide={id=1325256,name="Mana Tide Totem",cost=60,dur=13,cd=300},
+ spring={id=10497,name="Mana Spring Totem",cost=100,dur=300,drops=10},
+ tide={id=1325256,name="Mana Tide Totem",cost=60,dur=13,cd=300,drops=363},
  water={id=408510,name="Water Shield",cost=0},
+ shield={id=10432,hit=26363,name="Lightning Shield",school="nature",base=178,gain=0,coef=.267,cost=370}, -- below level 60 alone
  rage={id=425336,name="Rage of the Farseer",dur=25,cd=180,haste=1.3},
  -- What sits on his weapon: attack power, fire for each second of the weapon, frost and its strikes a minute.
  windfury={id=439440,name="Windfury Weapon",ap=333},
@@ -45,13 +47,84 @@ local SPELLS=D.spells
 local FOCUS={bolt=true,chain=true,earth=true,frost=true,flame=true,flameBook=true,nova=true}
 local TOTEMS={"wind","strength","strengthBook","grace","graceBook","spring","tide","magma","searing"}
 
+-- ---- below level 60
+-- For each spell the last rank that this level can learn and that the client does not call unknown (ShamanStrikeRanks.lua). One of
+-- which he has no rank keeps its row and says "none": nobody casts it. The numbers of a rank come after its spell, its level, its mana
+-- and the last level that adds to it.
+local BLOW,POWER={"base","gain","spread","coef"},{"ap","gain"}
+local NUMBERS={bolt=BLOW,echo=BLOW,chain=BLOW,fork=BLOW,earth=BLOW,frost=BLOW,flame={"base","gain","coef","tick","burn"},nova={"base","gain","spread","coef","hit"},magma={"base","coef","hit"},
+ searing={"base","spread","coef","dur","hit"},wind={"gust"},strength={"str"},grace={"agi"},spring={"drops"},tide={"drops"},shield={"base","hit"},windfury=POWER,rockbiter=POWER,flametongue={"base","gain"},frostbrand={"base","gain","hit"}}
+local BOOKS={flameBook=true,strengthBook=true,graceBook=true}
+-- What real fights take away from the row of a rank. Each fire of the second rank of Flametongue Weapon deals two points less, before the
+-- talent: 1,100 hits of seven Shamans, levels 19 to 24, weapons of 2.2 to 3.6 seconds, 0 to 108 spell power (tests/low_enhancement.py). The
+-- first rank has none of it; nobody has fought with the third one yet.
+local LESS={[8027]=2}
+local ladders=DeltaSimStrikeRanks
+function D.known(p)
+ local level,missing,out=p.level or 60,p.unlearned or {},{}
+ for key,row in pairs(SPELLS) do
+  local S,list,rank={},ladders[key],nil
+  for word,v in pairs(row) do S[word]=v end
+  for j=list and #list or 0,1,-1 do if list[j][2]<=level and not missing[list[j][1]] then rank=list[j];break end end
+  if rank then
+   S.id,S.cost=rank[1],S.cost and rank[3]
+   for k,word in ipairs(NUMBERS[key]) do S[word]=rank[4+k] end
+   if S.gain then S.gain=S.gain*(min(level,rank[4])-rank[2]) end
+   -- What sits on a weapon is told in whole points: its attack power, its fire for each second of the weapon (effect.go, AverageAt).
+   if S.ap then S.ap,S.gain=floor(S.ap+S.gain+1e-6),nil
+   elseif key=="flametongue" then S.base,S.gain,S.less=floor(S.base+S.gain+1e-6)/100,0,LESS[rank[1]] end
+  elseif list or BOOKS[key] then S.none=true end
+  out[key]=S
+ end
+ return out
+end
+-- How he plays there: what he has learned, as half at least of those who level do it alone on one creature (docs/AVANT-60.md). Flametongue
+-- on his weapon until he learns Windfury, Searing Totem and Flame Shock before level 30, Earth Shock at any level, neither Fire Nova nor
+-- Lightning Shield. An option that says yes or no comes first.
+local function solo(w,o,known,level)
+ local function can(key) return not known[key].none end
+ if not w.imbue or not can(w.imbue) then w.imbue=o.imbue~="none" and (can"windfury" and "windfury" or can"flametongue" and "flametongue" or can"rockbiter" and "rockbiter") or false end
+ w.bookFlame,w.bookStrength,w.bookGrace=nil,nil,nil
+ if w.air=="grace" and not can"grace" then w.air="wind" end
+ if w.air=="wind" and not can"wind" then w.air=false end
+ if o.fire==nil then w.fire=level<30 and "searing" end
+ if w.fire=="magma" and not can"magma" then w.fire="searing" end
+ if w.fire and not can(w.fire) then w.fire=false end
+ w.earth,w.spring,w.bolt,w.chain=w.earth and can"strength",w.spring and can"spring",w.bolt and can"bolt",w.chain and can"chain"
+ w.flame=w.flame and (o.noFlame==false or level<30) and can"flame"
+ if w.shock and not can(w.shock) then w.shock=can"earth" and "earth" or false end
+ w.nova=o.noNova==false and can"nova"
+ w.shield=o.noShield==false and can"shield"
+end
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Beta.lua). A totem of five minutes, a shield of
+-- ten and what sits on his weapon were often there before it: nothing is said of them when nobody saw them.
+function D.played(p,casts,fights)
+ local o=p.options
+ local function often(...)
+  local n=0
+  for _,key in ipairs({...}) do for _,rank in ipairs(ladders[key]) do n=n+(casts[rank[1]] or 0) end end
+  return n>=.5*fights
+ end
+ o.noFlame,o.noNova=not often"flame",not often"nova"
+ o.shock=often"frost" and not often"earth" and "frost" or often"earth" and "earth" or "none"
+ o.fire=often"magma" and "magma" or often"searing" and "searing" or "none"
+ if often"shield" then o.noShield=false end
+ if p.talents.stormstrike then o.noStorm=(casts[17364] or 0)<.5*fights end
+end
+
 function E.Prepare(p)
  local T=p.talents or {}
  local function t(name) return T[name] or 0 end
  local tgt,gear,sets=p.target or {},p.equipment or {},p.sets or {}
  local c={profile=p,encounter=tgt,talents=T,race=p.race,mh=p.mh,dw=false}
  c.norm=p.mh.type=="Dagger" and 1.7 or p.mh.two and 3.3 or 2.4
- local diff=max(0,min(3,(tgt.level or 63)-60))
+ local level=p.level or 60
+ local low=level<60
+ local rows=low and D.known(p) or SPELLS
+ c.level=level
+ -- A creature of a lower level is easier to strike (target.go). At level 60 the addon counts every enemy as one of his level at least.
+ local diff=min(3,(tgt.level or 63)-level)
+ if not low then diff=max(0,diff) end
  c.targetLevel=tgt.level or 63
  c.mhTable=E.attackTable(diff,p.mh.skill or 0)
  c.mhTable.hit,c.mhTable.expertise=(p.hit or 0)/100,(p.expertise or 0)/100
@@ -59,17 +132,31 @@ function E.Prepare(p)
  -- A creature that he faces parries and blocks. It strikes him too, and Spirit Weapons lets him parry (talents_enhancement.go).
  c.front=tgt.front and true or false
  c.parries=c.front and tgt.strikes~=false and T.spiritWeapons and DeltaSimGrowth.parry(p,diff) or nil
+ -- Its blows count: one that he dodges can bring Stormstrike back, one that lands uses a charge of his shield. He dodges as often as his
+ -- Agility strikes critically, 1.7 % beside it (target.go; base_stats.go, ClassBaseDodge).
+ if c.front and tgt.strikes~=false then
+  local s,less=p.stats or {},.2*diff
+  local def=.04*(s.def or 0)
+  c.dodges=max(0,(p.agiCrit or 0)+1.7+2*(T.anticipation or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+def-less)/100
+  c.lands=1-max(0,5-less+def)/100-c.dodges-(c.parries or 0)
+ end
  -- What his Agility gives, and the 1.7 % that every Shaman has: a boss takes nothing from these (spell_result.go, physicalCritSuppression).
- c.sheetCrit,c.agiCrit=p.crit or 0,(p.agiCrit or 0)+1.7
- c.spellMissBase,c.spellHit,c.spellCrit=E.mech.spellMissByLevelDiff[diff],(p.spellHit or 0)/100,(p.spellCrit or 0)/100
+ c.sheetCrit,c.agiCrit,c.perAgility=p.crit or 0,(p.agiCrit or 0)+1.7,p.perAgility or .0508
+ c.spellMissBase,c.spellHit,c.spellCrit=E.mech.spellMissByLevelDiff[diff] or max(0,.04+.01*diff),(p.spellHit or 0)/100,(p.spellCrit or 0)/100
  local ways=D.ways(p.options)
+ if low then solo(ways,p.options or {},rows,level) end
+ -- What comes back in two minutes or more: who fights one creature after the other seldom has it. options.cooldowns says whether it is
+ -- played, as for the Rogue (Abilities.lua).
+ c.long=(p.options or {}).cooldowns
+ if c.long==nil then c.long=not (low and c.front) end
  c.ways=ways
  -- What sits on the weapon (weapon_imbues.go), and what Elemental Weapons adds to each.
  local more=t"elementalWeapons"
- c.windPower=SPELLS.windfury.ap*(1+(({.13,.27,.40})[more] or 0))
- c.ap=p.ap+(ways.imbue=="rockbiter" and SPELLS.rockbiter.ap*(1+(({.07,.13,.20})[more] or 0)) or 0)
+ c.windPower=rows.windfury.ap*(1+(({.13,.27,.40})[more] or 0))
+ c.ap=p.ap+(ways.imbue=="rockbiter" and rows.rockbiter.ap*(1+(({.07,.13,.20})[more] or 0)) or 0)
  -- The target.
  c.targetArmor,c.armorReduction=tgt.armor or 3731,tgt.armorReduction or 0
+ c.armorConstant=400+85*level -- weighed against the level of who strikes (spell_resistances.go)
  c.majorArmor=tgt.exposeArmor and 2250 or 0
  c.minorArmor=(tgt.curseOfRecklessness or tgt.faerieFire) and 505 or 0
  c.sunder=tgt.sunder and not tgt.exposeArmor
@@ -87,7 +174,7 @@ function E.Prepare(p)
  local function worn(id) for _,slot in ipairs(M.slots) do if gear[slot]==id then return true end end end
  local spells={}
  c.spells=spells
- for key,row in pairs(SPELLS) do
+ for key,row in pairs(rows) do
   local S={key=key,focus=FOCUS[key],crit=0,bonus=1.5+.1*t"elementalFury",mult=c.magicTaken,spread=0,gcd=1.5}
   for word,v in pairs(row) do S[word]=v end
   spells[key]=S
@@ -115,6 +202,8 @@ function E.Prepare(p)
  for _,key in ipairs({"bolt","chain"}) do spells[key].cost=spells[key].cost*(1-.5*t"callOfThunder") end
  for _,key in ipairs({"bolt","chain","earth","frost","flame","flameBook"}) do spells[key].cost=spells[key].cost*(1-.02*t"convection") end
  spells.chain.cast=2.5-(({.17,.33,.5})[t"elementalAlacrity"] or 0)
+ spells.shield.mult,spells.shield.cost=spells.shield.mult*(1+.05*t"improvedLightningShield"),spells.shield.cost*(t"shamanisticFocus">0 and .55 or 1)
+ if low then spells.storm.cost=floor(.08*p.baseMana+.5) end -- a share of the mana that his level gives, 122 at level 60 (core/mana.go)
  spells.storm.cd=8-(points(2110,5) and .5 or 0)
  spells.storm.mult=worn(280604) and 1.1 or 1
  spells.spring.cost=spells.spring.cost-(worn(19609) and 20 or 0)
@@ -130,9 +219,10 @@ function E.Prepare(p)
  for _,key in ipairs({"strength","strengthBook"}) do local S=spells[key];S.gives={str=max(0,S.str-given)} end
  for _,key in ipairs({"grace","graceBook"}) do local S=spells[key];S.gives={agi=max(0,S.agi-graced)} end
  -- Mana Spring: ten points every two seconds, rounded down with its talent and its set.
- local spring=floor(10*(1+.05*t"restorativeTotems")*(points(527,4) and 1.25 or 1)+1e-9)*2.5
+ local spring=floor(spells.spring.drops*(1+.05*t"restorativeTotems")*(points(527,4) and 1.25 or 1)+1e-9)*2.5
  spells.spring.gives={mp5=max(0,spring-(buffs.manaSpringTotem and 30 or 0))}
- spells.tide.gives={mp5=363*5/3}
+ spells.tide.gives={mp5=spells.tide.drops*5/3}
+ c.tide=T.manaTideTotem and c.long and not spells.tide.none and spells.tide
  c.windGiven=buffs.windfuryTotem
  c.wind=c.windGiven or ways.air=="wind"
  c.wisdom=buffs.judgementOfWisdom
@@ -145,6 +235,7 @@ function E.Prepare(p)
  c.chili=p.consumes and p.consumes[12217]
  c.potion,c.drink,c.rune=p.potion,D.potions[p.potionID],p.rune and D.potions[p.rune]
  E.resolveItems(p,c)
+ if not c.long then for i=#c.onUse,1,-1 do if (c.onUse[i].def.cd or 0)>=120 then table.remove(c.onUse,i) end end end
  D.hearing(p,c)
  E.listeners(c)
  -- What a strike of Windfury Weapon wakes: the same as an ability, and the bleed of Bloodmail, which counts the swings.
@@ -376,13 +467,23 @@ function E.NewFight(c)
  -- A cast that says so in its row starts the swing again: an oil, a lasso, Lightning Mastery (attack.go, restartMeleeSwings; EV-0334).
  local function restart() mhNext=snap(t+speed/haste()) end
  local front=c.front
- -- The creature strikes every two seconds: a blow that he parries brings his next swing sooner.
- if c.parries then
+ -- Each creature strikes every two seconds: a blow that he parries brings his next swing sooner, one that he parries or dodges can end the
+ -- cooldown of Stormstrike (talents_enhancement.go, Improved Stormstrike), one that lands uses his shield. When his target parries one of
+ -- his, its next one comes sooner too (guarded).
+ local struck,guarded -- the first one is defined with his shield
+ if c.lands then
+  local target
+  local parries,avoids=c.parries or 0,(c.parries or 0)+c.dodges
+  local lands,again=avoids+c.lands,({.5,1})[T.improvedStormstrike or 0]
   local function struckBack(ev)
    ev.t=snap(t+2)
-   if roll("foe hit")<c.parries and mhNext>t then mhNext=snap(t+DeltaSimGrowth.sooner(mhNext-t,speed/haste())) end
+   local u=roll("foe hit")
+   if u<parries and mhNext>t then mhNext=snap(t+DeltaSimGrowth.sooner(mhNext-t,speed/haste())) end
+   if u>=avoids+buffAgiCrit/100 then if u<lands then struck() end
+   elseif again and (again==1 or roll("foe avoided")<again) then storm.clock.at=t;wake(t) end
   end
-  c.meet=function() schedule(roll("foe start")*2,struckBack) end
+  guarded=function() target.t=snap(t+DeltaSimGrowth.sooner(target.t-t,2));eventsMoved=true end
+  c.meet=function() for j=1,crowd do local ev=schedule(roll("foe start")*2,struckBack);if j==1 then target=ev end end end
  end
  -- Damage of the weapon with so much more attack power, for one of its two factors. Blood Fury adds a tenth.
  local function weapon(name,extra,pace)
@@ -405,16 +506,20 @@ function E.NewFight(c)
  -- From the front, what the target parries counts with the dodges. blocks: a blow of the weapon that it blocks lands whole and
  -- cannot be critical (OutcomeMeleeWeaponSpecialHitAndCrit).
  local function special(tbl,bonus,canCrit,noDefense,surer,blocks)
-  local seen,miss,land,top
+  local seen,miss,land,top,guard
   return function(u)
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-(rare.hit+(surer or 0))/100)
     land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
+    guard=land -- the parries stand above the dodges
     if front and not noDefense then land=land+max(0,tbl.parry-tbl.expertise-rare.expertise/100) end
     top=canCrit==false and 2 or 1-(1-land-(front and blocks and not noDefense and tbl.block or 0))*meleeCrit(bonus)
    end
-   if u<miss then return "miss" elseif u<land then return "dodge" end
+   if u<miss then return "miss" elseif u<land then
+    if guarded and u>=guard then guarded() end
+    return "dodge"
+   end
    return u>=top and "crits" or "hits"
   end
  end
@@ -425,7 +530,7 @@ function E.NewFight(c)
   local a=max(0,c.targetArmor-c.armorReduction-max(c.minorArmor,rare.minor)-max(major,rare.major)-rare.item)
   rare.bare=a -- before his own penetration
   a=max(0,a-c.armorPen-rare.pen)
-  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+E.mech.armorConstant)),huge
+  armor,armorUntil=max(E.mech.minArmorMult,1-a/(a+c.armorConstant)),huge
  end
  -- A harmful spell: a miss chance, then a separate crit chance of what lands. Spell Piercing beyond the target's resistance
  -- pays out as damage, and helps a spell that does more than hurt to land (spell_resistances.go).
@@ -507,7 +612,7 @@ function E.NewFight(c)
   rare.pierce=rare.pierce+k*(st.pierce or 0)
   phys=phys+k*(st.phys or 0)
   buffAP=buffAP+k*((st.ap or 0)+2*(st.str or 0)*primary)
-  local crit,rating=(st.agi or 0)*primary*.0508,(st.cr or 0)/14
+  local crit,rating=(st.agi or 0)*primary*c.perAgility,(st.cr or 0)/14
   buffCrit,buffAgiCrit=buffCrit+k*((st.crit or 0)+rating+crit),buffAgiCrit+k*crit
   rare.spellCrit=rare.spellCrit+k*((st.crit or 0)+(st.sc or 0)+rating)
   rare.hit,rare.spellHit=rare.hit+k*((st.hit or 0)+(st.hr or 0)/10),rare.spellHit+k*((st.spellHit or 0)+(st.sh or 0))
@@ -598,7 +703,7 @@ function E.NewFight(c)
   local lick=(ways.imbue=="flametongue" or ways.imbue=="frostbrand") and named(spells[ways.imbue])
   local chance=1
   if lick then
-   if lick.ppm then chance=lick.ppm*speed/60 else lick.base=lick.base*speed end
+   if lick.ppm then chance=lick.ppm*speed/60 else lick.base=lick.base*speed-(lick.less or 0) end
   end
   local r=c.chili and record("Dragonbreath Chili")
   local function breath(u)
@@ -678,13 +783,14 @@ function E.NewFight(c)
   local glanceLow,glanceSpan=tbl.glanceMin,tbl.glanceMax-tbl.glanceMin
   local damageRoll,glanceRoll=src.." damage",src.." glance"
   local list,missed=hears.mhWhite,hears.mhMiss
-  local seen,miss,dodge,glance,top
+  local seen,miss,dodge,glance,top,guard
   return function(u)
    r.casts=r.casts+1
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-rare.hit/100)
     dodge=miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
+    guard=dodge
     if front then dodge=dodge+max(0,tbl.parry-tbl.expertise-rare.expertise/100) end
     glance=dodge+tbl.glance
     -- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
@@ -695,7 +801,10 @@ function E.NewFight(c)
     if u<miss then
      r.miss=r.miss+1
      if missed[1] then hits(missed,from) end
-    else r.dodge=r.dodge+1 end
+    else
+     r.dodge=r.dodge+1
+     if guarded and u>=guard then guarded() end
+    end
     if flurryLeft>0 then raging(false,true) end
     return
    end
@@ -740,7 +849,7 @@ function E.NewFight(c)
    return true
   end
  end
- local gust=c.wind and strike("Windfury Totem","wind",4,246,speed,1,hears.mhCounted)
+ local gust=c.wind and strike("Windfury Totem","wind",4,spells.wind.none and 0 or spells.wind.gust,speed,1,hears.mhCounted)
  local gale=ways.imbue=="windfury" and strike("Windfury Weapon","imbue",3,c.windPower,speed,1,c.gale)
 
  ------------------------------------------------------------------------------
@@ -1115,6 +1224,8 @@ function E.NewFight(c)
    S.mult=S.mult/versus
    local magma=S==spells.magma
    local first,period=magma and 2 or 2.2,magma and 2 or 2.425
+   -- Its bolt flies five yards at 19 yards a second: below level 60, one that is still on its way as the fight ends hurts nobody.
+   local flight=c.level<60 and not magma and 5/19 or 0
    local fires -- its next pulse
    local function pulse(ev)
     -- Magma Totem strikes once more as it goes. Until it has fallen the beat runs on, for the one that may take its place.
@@ -1123,7 +1234,7 @@ function E.NewFight(c)
      for j=1,magma and targets(t) or 1 do
       S.r.ticks=S.r.ticks+1
       local amount,crit=throw(S,j>1,true)
-      if amount then
+      if amount and t+flight<=duration then
        S.r.dmg=S.r.dmg+amount
        if trace and trace.landed then trace.landed(t,S.name,amount,crit) end
       end
@@ -1159,7 +1270,19 @@ function E.NewFight(c)
   totem(spells.spring,"water");totem(spells.tide,"water")
   spells.wind.play=function() stood.air=snap(t+spells.wind.dur) end
   spells.water.r=record(spells.water.name)
-  spells.water.play=function() rare.globes=3+(c.relic==23200 and 1 or 0) end
+  spells.water.play=function() rare.globes,rare.charges=3+(c.relic==23200 and 1 or 0),0 end
+  -- Lightning Shield: three charges, one for a blow that lands on him, three and a half seconds apart, and an orb never strikes
+  -- critically (shields.go). One shield at a time.
+  local S=ways.shield and named(spells.shield)
+  spells.shield.play=function() rare.charges,rare.globes=3,0 end
+  struck=function()
+   if rare.globes>0 then later(7)
+   elseif rare.charges>0 and t>=rare.chargeAt then
+    rare.charges,rare.chargeAt=rare.charges-1,t+3.5
+    local amount,crit=throw(S)
+    if amount then deal(S.r,crit and amount/S.bonus or amount,false) else S.r.miss=S.r.miss+1 end
+   end
+  end
  end
 
  ------------------------------------------------------------------------------
@@ -1170,7 +1293,7 @@ function E.NewFight(c)
   local uses=c.onUse
   local shared={} -- the cooldown a category of items shares
   local own={} -- { ready, cd, play, r }
-  local function major(name,cd,play) own[#own+1]={ready=0,cd=cd,play=play,r=record(name)} end
+  local function major(name,cd,play) if c.long then own[#own+1]={ready=0,cd=cd,play=play,r=record(name)} end end
   if c.race=="Orc" then major("Blood Fury",120,function() rare.furyUntil=snap(t+15) end)
   elseif c.race=="Troll" then
    major("Berserking",180,function() rescale(1/1.1);rare.berserkingUntil,endsAt=snap(t+15),-1;rare.cast=rare.cast*1.1 end)
@@ -1181,7 +1304,7 @@ function E.NewFight(c)
   end
   if T.lightningMastery then major("Lightning Mastery",c.mastery,function() restart();rare.masteryUntil=t+15 end) end
   -- Mana Tide Totem goes before Nature's Swiftness, which waits for the end of its global cooldown (talents_restoration.go).
-  if T.naturesSwiftness then major("Nature's Swiftness",180,function() rare.swift=true end);own[#own].after=T.manaTideTotem and spells.tide end
+  if T.naturesSwiftness and c.long then major("Nature's Swiftness",180,function() rare.swift=true end);own[#own].after=c.tide end
   local function readyAt(u)
    local def=u.def
    local at=u.ready
@@ -1391,11 +1514,13 @@ function E.NewFight(c)
   local air=ways.air=="wind" and spells.wind or ways.air and (ways.bookGrace and spells.graceBook or spells.grace)
   local ground=ways.earth and (ways.bookStrength and spells.strengthBook or spells.strength)
   local magma,searing=spells.magma,spells.searing
-  add(first,T.waterShield and ways.water and line(spells.water,function() return rare.globes==0 or nil end),air and line(air,gone("air")),
+  -- Below level 60 the blows empty his shield, and he raises it again after the fight, as those who level do.
+  add(first,T.waterShield and ways.water and not (c.lands and c.level<60) and line(spells.water,function() return rare.globes==0 or nil end),air and line(air,gone("air")),
    ground and line(ground,gone("earth")),ways.spring and line(spells.spring,gone("water")))
   if ways.fire=="magma" then add(first,line(magma,gone("fire")))
   elseif ways.fire then
-   local one,many=line(searing,gone("fire")),line(magma,gone("fire"))
+   local one=line(searing,gone("fire"))
+   local many=magma.none and one or line(magma,gone("fire"))
    add(first,function() if targets(t)>1 then return many() end return one() end)
   end
   -- The enemies without Flame Shock, the first ones alone.
@@ -1433,7 +1558,7 @@ function E.NewFight(c)
   add(several,chain,nova,ways.flame and line(spells.flame,bare(3)),strikes,shock,thunder)
   -- ---- what costs no time: a mana potion and a rune when the global cooldown is over (apl_actions_casting.go, majorCooldownWaits),
   -- an explosive while it runs
-  local drink,rune,bomb,tide=c.drink,c.rune,c.throw,T.manaTideTotem and spells.tide
+  local drink,rune,bomb,tide=c.drink,c.rune,c.throw,c.tide
   local potions,runes=drink and record(c.potion.name),rune and record(D.runeName(p.rune))
   -- In the last instants of its cooldown it is kept like a spell, and nothing else of the list leaves before it: every look keeps
   -- it again (spell_queueing.go, heldByQueuedSpell). It answers whether one is drunk, or "kept".
@@ -1557,10 +1682,10 @@ function E.NewFight(c)
   end
   -- Before the fight: Water Shield, then a totem each second from the fourth one before it.
   prologue=function(at)
-   if at==-5.5 then return T.waterShield and ways.water and spells.water
+   if at==-5.5 then return T.waterShield and ways.water and spells.water or ways.shield and spells.shield
    elseif at==-4 then return air elseif at==-3 then return ways.spring and spells.spring
    elseif at==-2 then return ground
-   else return ways.fire and ((ways.fire=="magma" or targets(0)>1) and magma or searing) end
+   else return ways.fire and ((ways.fire=="magma" or targets(0)>1 and not magma.none) and magma or searing) end
   end
   opens=function(ev) finish(ev.data,ev.data.cost);ev.t=huge end
  end
@@ -1703,7 +1828,7 @@ function E.NewFight(c)
  -- A new fight
  ------------------------------------------------------------------------------
  local zeros={"spellCrit","hit","expertise","pen","spellHit","pierce","spirit","mp5","minor","major","item","tortureEnd","tortureStacks","mark","markUntil","windReady","imbueReady","chiliReady",
-  "furyUntil","berserkingUntil","farseerUntil","jujuUntil","masteryUntil","regenUntil","devastated","globes","globeAt","potAt","runeAt","bombAt"}
+  "furyUntil","berserkingUntil","farseerUntil","jujuUntil","masteryUntil","regenUntil","devastated","globes","globeAt","charges","chargeAt","potAt","runeAt","bombAt"}
  local function clearCombat()
   for i=1,#zeros do rare[zeros[i]]=0 end
   rare.cast,rare.aim,rare.swift,rare.devastation,rare.spent,rare.frail,rare.forked,rare.picked=1,1,false,3*(T.elementalDevastation or 0),nil,nil,nil,nil

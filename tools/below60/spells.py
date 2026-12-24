@@ -3,7 +3,7 @@
     python tools/below60/logs.py rules MAGE --since 2026-12-05    each spell against its formula, misses, critical strikes, the wand
     python tools/below60/logs.py dps MAGE --since 2026-12-05      alone on one creature: the real DPS beside the beta, then beside the same
                                                                   fight played as he plays it, and what he does with his time
-    python tools/below60/logs.py dps DRUID --spells               the Druids who cast, or the Shamans: the others strike (logs.py)
+    python tools/below60/logs.py rules DRUID --spells             the Druids who cast, or the Shamans: without it, those who strike count too
 
 His level is not in a log: Class.level finds it, for one player in three has more talents than his own gives.
 The numbers of a spell are those of the addon, at the rank that he casts: a gap here is a gap of the addon. What the creature adds or takes away,

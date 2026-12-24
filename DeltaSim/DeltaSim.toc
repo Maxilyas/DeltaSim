@@ -45,6 +45,8 @@ PriestRanks.lua
 ShamanRanks.lua
 DruidRanks.lua
 WarriorRanks.lua
+ShamanStrikeRanks.lua
+CatRanks.lua
 Profiles.lua
 Rotation.lua
 Engine.lua

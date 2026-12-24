@@ -8,6 +8,7 @@ local S,T=DeltaSim,DeltaSim.text
 local D=class.combat
 local floor,min,max=math.floor,math.min,math.max
 D.key="SHAMAN.enhancement"
+D.levels=true -- his fights know every level (ShamanStrikes.lua)
 
 -- ---- what the shared tables do not say of him
 -- What each step of a set gives (Gear.lua). Two of them give a rating, which the reading of their spells leaves out.
@@ -123,26 +124,31 @@ function D.sheet(p,b)
  end end
  if not b.loose and not M.validTalents(has) then p.error=T("error.ranks") end
  if not p.mh then p.error=T("error.mainHand") end
- local r=peoples[b.race] or peoples.Orc
+ -- Below level 60 the bare character is the one of Growth.lua, which already has what his people adds.
+ local G=p.level<60 and DeltaSimGrowth
+ local low=G and G.bare(b.race,p.level)
+ local own,r=low and {low.str,low.agi,low.int,low.spi} or bare,low and {0,0,0,0} or peoples[b.race] or peoples.Orc
  local mult=b.buffs.greaterBlessingOfKings and 1.10 or b.buffs.campFishBowl and 1.08 or 1
  p.primaryMult,p.intMult=mult,mult*(1+.02*(has.ancestralKnowledge or 0))
- local function stat(j,word,k) return floor((bare[j]+r[j]+(t[word] or 0))*k+1e-8) end
+ local function stat(j,word,k) return floor((own[j]+r[j]+(t[word] or 0))*k+1e-8) end
  p.strength,p.agility=stat(1,"str",mult),stat(2,"agi",mult)
  p.intellect,p.spirit=stat(3,"int",p.intMult),stat(4,"spi",mult)
- p.mana=1520+20+(p.intellect-20)*15+(t.mana or 0)
+ p.baseMana=low and low.mana or 1520 -- what the level gives alone: Stormstrike costs a share of it
+ p.mana=p.baseMana+20+(p.intellect-20)*15+(t.mana or 0)
  p.mp5=t.mp5 or 0
  -- Mental Dexterity and Mental Quickness: a share of Intellect.
  p.wit,p.mind=rank(has,"mentalDexterity")/100,rank(has,"mentalQuickness")/100
- p.ap=100+2*p.strength+p.wit*p.intellect+(t.ap or 0)
+ p.ap=(low and low.ap or 100)+2*p.strength+p.wit*p.intellect+(t.ap or 0)
  p.sp=(t.sp or 0)+p.mind*p.intellect
  p.fire,p.nature,p.frost,p.pierce=t.fire or 0,t.nature or 0,t.frost or 0,t.pierce or 0
  local hit=(t.hr or 0)/10+(has.tidalFocus or 0)+(b.race=="Dwarf" and 1 or 0)
  p.hit,p.spellHit=hit+(t.hit or 0),hit+(t.sh or 0)+rank(has,"maelstromWeapon")
  local crit=(t.cr or 0)/14+(has.thunderingStrikes or 0)
- p.agiCrit=p.agility*.0508
+ p.perAgility=G and G.agility(p.level) or nil -- critical strikes of a point of Agility, for the engine too: .0508 at level 60
+ p.agiCrit=p.agility*(p.perAgility or .0508)
  p.crit=1.7+crit+p.agiCrit+(t.crit or 0)
- p.critPerInt,p.baseSpellCrit=.0169,2.3
- p.spellCrit=2.3+crit+p.intellect*.0169+(t.sc or 0)
+ p.critPerInt,p.baseSpellCrit=G and G.intellect(p.level) or .0169,2.3
+ p.spellCrit=2.3+crit+p.intellect*p.critPerInt+(t.sc or 0)
  p.expertise=(t.er or 0)/10+(t.exp or 0)
  p.armorPen=t.arp or 0
  local wind=b.race=="WindshaperSkyborne" and 1.02 or 1
@@ -262,7 +268,7 @@ end
 local function wits(p,n) p.ap=p.ap+n*p.wit;p.sp=p.sp+n*p.mind;p.spellCrit=p.spellCrit+n*p.critPerInt;p.mana=p.mana+15*n end
 D.weights={
  {label="Force",unit="For",delta=50,change=function(p) p.ap=p.ap+100*p.primaryMult end},
- {label="Agilité",unit="Agi",delta=50,change=function(p) local n=50*p.primaryMult*.0508;p.crit,p.agiCrit=p.crit+n,p.agiCrit+n end},
+ {label="Agilité",unit="Agi",delta=50,change=function(p) local n=50*p.primaryMult*(p.perAgility or .0508);p.crit,p.agiCrit=p.crit+n,p.agiCrit+n end},
  {label="Intelligence",unit="Int",delta=50,change=function(p) wits(p,50*p.intMult) end},
  {label="Puissance d'attaque",unit="PA",delta=100,change=function(p) p.ap=p.ap+100 end},
  {label="Puissance des sorts",unit="PS",delta=50,change=function(p) p.sp=p.sp+50 end},
@@ -278,7 +284,7 @@ D.lines={{"ap","power"},{"sp","sp"},{"fire","fact.fire"},{"nature","fact.nature"
 D.silent={intellect=true}
 -- What is left to gain against this target: the blows from behind, then the spells.
 function D.caps(p)
- local level=max(0,min(3,(p.target.level or 63)-60))
+ local level=max(0,min(3,(p.target.level or 63)-(p.level or 60)))
  local gap=5*level-(p.mh and p.mh.skill or 0)
  return {{T("caps.techniques"),max(0,5+gap*(gap>10 and .2 or .1)-p.hit)},{T(p.target.front and "caps.avoid" or "caps.dodge"),max(0,5+.1*gap-p.expertise)+(p.target.front and max(0,5+5*level*(level>2 and .6 or .1)-p.expertise) or 0)},{T("caps.spells"),max(0,(level==3 and 17 or 4+level)-p.spellHit)},{T("caps.spellCrit"),p.spellCrit}}
 end
