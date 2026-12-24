@@ -1113,8 +1113,9 @@ function E.NewFight(c)
  strike(1310222,"Spearing Strike",function() return spearAt end,1.5,0,function() return form==1 end,function()
   return .75*double*weapon(mhLow,mhSpan,mhNorm,"spearing damage")
  end,nil,function() spearAt=snap(t+15);gain(15) end)
- -- Slam: 1.5 s of casting, less with its talent, which also keeps the swings running. Without it both hands wait for
- -- the end of the cast, then start a full swing (attack.go, StopMeleeUntil). A blow received never sets it back (attributes.go).
+ -- Slam: 1.5 s of casting, less with its talent, which also keeps the swings running. Without it both hands wait for the end of the
+ -- cast, then the main one starts a full swing and the off hand half of one (attack.go, restartMeleeSwings; EV-0334). A blow received
+ -- never sets it back (attributes.go).
  do
   local r,try=technique("Slam","Slam",mhT,c.mhCritBonus)
   local added=c.slam
@@ -1128,7 +1129,7 @@ function E.NewFight(c)
    if c.slamCast==1.5 then
     local h=haste()
     mhNext=snap(t+mhSpeed/h)
-    if dual then ohNext=snap(t+ohSpeed/h) end
+    if dual then ohNext=snap(t+ohSpeed/h/2) end
    end
    r.casts=r.casts+1
    local result=try()
@@ -1417,7 +1418,7 @@ function E.NewFight(c)
  for i,u in ipairs(uses) do u.log=record(u.label);u.key="use"..i end
  -- Everything that is ready, then the moment of the next one.
  cooldowns=function()
-  local busy=c.extraCD and X.cooldowns()
+  local busy=c.extraCD and X.cooldowns(not solo)
   if racial and racialAt<=t then
    racial[2]();racial[3].casts=racial[3].casts+1
    racialAt=racialTime(snap(t+racial[1]))
@@ -1476,7 +1477,8 @@ function E.NewFight(c)
     local list=only and majors or gcdUntil-t<=QUEUE+1e-9 and free or locked
     if list==locked and not may(rage,not pressing and not nextSwing and t>=pressReady,form,battle,crowd==1 and 1 or targets(t),t>=lowAt) then break end
     local id,follower=ask(list,gcdUntil)
-    if not id then break end
+    -- The last line of the three lists of the reference: the oil and the juju go when nothing else can.
+    if not id then if c.extraCD and gcdUntil<=t and not solo then X.cooldowns() end;break end
     if id==0 then cooldowns()
     else
      if follower then holding=follower end
@@ -1671,14 +1673,16 @@ function E.NewFight(c)
    if kind==4 then
     if back then mhNext=back
     else
-     -- The rotation can still press something before the swing leaves (attack.go).
+     -- The rotation can still press something before the swing leaves (attack.go). What starts the swings again keeps this one.
      stir(false)
-     mhLast,mhNext=t,floor((t+mhSpeed/haste())*1e6+.5)/1e6
-     if not replaced() then
-      local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
-      swing(s/MOD)
+     if mhNext<=t then
+      mhLast,mhNext=t,floor((t+mhSpeed/haste())*1e6+.5)/1e6
+      if not replaced() then
+       local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
+       swing(s/MOD)
+      end
+      if stirred~=t then stir(true) end
      end
-     if stirred~=t then stir(true) end
     end
    elseif kind==5 then
     if back then ohNext=back
@@ -1786,6 +1790,11 @@ function E.NewFight(c)
   gcd=function(at)
    if at then gcdUntil,lookAt=at,at;nextSwing,pressing=nil,nil;pressReady=max(pressReady,at) end
    return t<STILL and huge or gcdUntil
+  end,
+  restart=function(at)
+   local from,h=at or t,haste()
+   mhNext=snap(from+mhSpeed/h)
+   if dual then ohNext=snap(from+ohSpeed/h/2) end
   end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,

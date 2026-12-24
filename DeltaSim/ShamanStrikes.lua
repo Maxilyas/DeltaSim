@@ -1222,7 +1222,8 @@ function E.NewFight(c)
   end
   for i,u in ipairs(uses) do
    u.log=record(u.label);u.key="use"..i
-   if u.def.cast then u.spell={key=u.key,name=u.label,cost=0,clock={at=0},play=function() useItem(u,true) end} end
+   -- thrown: the swing goes on during the cast, whose spell does not start it again (spelldata/attributes.go, KeepsCombatTimers).
+   if u.def.cast then u.spell={key=u.key,name=u.label,cost=0,clock={at=0},thrown=not u.def.restarts,play=function() useItem(u,true) end} end
   end
   local other=c.potion and not c.drink and record(c.potion.name)
   -- Everything that is ready, then the moment of the next one. What gives mana waits until there is room for the whole of it:
@@ -1728,6 +1729,7 @@ function E.NewFight(c)
   power=function(n) sp=sp+(n or 0);return sp end,
   totem=function() end,juju=function(at) rare.jujuUntil=at end,
   gcd=function() return gcdUntil end,
+  restart=function() mhNext=snap(t+speed/haste()) end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,
  })

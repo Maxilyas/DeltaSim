@@ -390,8 +390,8 @@ log=play({rich=true,options=but(quiet,"shock","noFlame"),gear={[13]=19950},secon
 local function smoke(count) return play({gear={[13]=13171},target={count=count},seconds=20}).r.abilities["Smokey's Lighter"].dmg end;near(smoke(3),3*smoke(1),"three enemies",.2)
 -- Frozen Heart of the Mountain: Frost and Shadow alone.
 near(first(play({rich=true,options=but(quiet,"shock"),gear={[13]=249469}}),"Earth Shock"),685.4,"not Nature");near(first(play({rich=true,options=with(but(quiet,"shock"),{shock="frost"}),gear={[13]=249469}}),"Frost Shock")-first(play({rich=true,options=with(quiet,{shock="frost"})}),"Frost Shock"),.386*29,"Frost")
--- Serpentbane Crown is a cast of a second and a half: the swing starts again after it.
-log=play({gear={[1]=274609},luck={["first swing"]=.5}});near(only(log.landed,"Main Hand")[1].t,4.5,"the first swing")
+-- Serpentbane Crown is a cast of a second and a half that leaves the swing alone (core/spelldata/attributes.go, KeepsCombatTimers).
+log=play({gear={[1]=274609},luck={["first swing"]=.5}});l=only(log.landed,"Main Hand");near(l[1].t,.05,"the first swing",.002);near(l[2].t-l[1].t,3,"the second one")
 ''',
 "weapon effects":r'''
 -- An effect that reaches the enemy beside the first, stronger against some creatures. A wound is a blow for Maelstrom Weapon.

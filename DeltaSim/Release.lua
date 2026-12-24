@@ -1,2 +1,2 @@
--- Generated from WoWSims Forever 55cd345487e2d4b3d993e616439817c986850e3b by tools/releases.py
+-- Generated from WoWSims Forever 4226019690c510b59e35680e867ee602dab5374a by tools/releases.py
 DeltaSimSources.release={current=1,unknown=2,phases={[1]=true}}

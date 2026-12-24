@@ -184,6 +184,11 @@ for i in d["consumables"]:
         if row.plain:bold.append(i["id"])
         assert bool(row.plain)==bare(spell),(i["id"],row.name,spell)
 print("Effects without a defense type: %d of %d (%s) OK"%(len(bold),rolled,", ".join(map(str,sorted(bold)))))
+# What starts the swings again when it is used (tests/swings.py): `restarts` marks the drinks that burn, the explosives and, for each engine
+# further down, the pieces, as the row of their spell says it.
+from source_rows import restarts
+again=[i["id"] for i in d["consumables"] if i.get("damages") and i.get("itemEffects") and restarts(heads[i["itemEffects"][0]["buffId"]].split("\n")[0]) and c.consumes[i["id"]]]
+assert sorted(again)==sorted(k for k,row in c.consumes.items() if row.restarts)==[1399,1402,8956],again
 # How many enemies each thrown effect reaches (Engine.lua, E.reach), against the row of its spell: an area or a chain, its limit, what a
 # jump keeps, a shared amount (shared_utils.go, calcMultiTargetDamageOnAll). Every damage of our tables is asked, both ways.
 AREA={15,16,24,54,104,110,115,126,129,134} # resolve_spell.go, areaEnemyTargets
@@ -251,6 +256,9 @@ for k=1,#eids do
  if e and not (e.proc or e.mobs or e.flat or next(e.stats or {}) or E.enchTips[id] or E.enchOut[id] or I.enchants and I.enchants[id] or X and X.enchants[id]) then out[#out+1]=id end
 end
 return table.concat(out,",")''')
+    used={k:i.onUse for k,i in v.DeltaSimItems["items"].items() if i.onUse and i.onUse.spell in heads}
+    wrong=[k for k,u in used.items() if bool(u.restarts)!=restarts(heads[u.spell].split("\n")[0])]
+    assert not wrong,(token,"starts the swings again, or not",wrong)
     silent={int(n) for n in silent.split(",") if n}-QUIET-({278970} if token in NOSPELL else set())
     assert not silent,(token,"has a rule and nobody says it",sorted(silent))
-print("Rules of the reference: %d pieces and %d enchants, each counted or told for the eleven engines OK"%(len(ruled),len(ruledEnch)))
+print("Rules of the reference: %d pieces and %d enchants, each counted or told for the eleven engines, and what starts the swings again OK"%(len(ruled),len(ruledEnch)))

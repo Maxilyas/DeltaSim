@@ -385,6 +385,11 @@ function D.fight(c,f,own,k)
   end
  end
  own.paced=pace
+ own.restart=function(t)
+  local rate=meleeHaste(t)
+  if mh then mhAt=t+mh.speed/rate;if (due("swing") or huge)<huge then move("swing",mhAt) end end
+  if oh then ohAt=t+oh.speed/rate/2;if (due("off") or huge)<huge then move("off",ohAt) end end
+ end
  -- Without the mana for it, it waits for the first look that can pay it, as after a potion.
  local function bestial(t)
   local paid=spend(206)

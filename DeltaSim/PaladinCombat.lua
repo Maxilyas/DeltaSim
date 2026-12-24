@@ -536,6 +536,10 @@ function D.fight(c,f,own,k)
   end
  end
  local arrival,reach=20/speed,15/speed
+ own.restart=function(t)
+  swingRate=p.hasteMult*f.speed
+  k.move("main",max(arrival,t+w.speed/swingRate));k.wake()
+ end
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  -- Without the Judgement of the Crusader he judges the seal that he fights with on his way in, and looks at his list again as he arrives
  -- (default.apl, move3). With Holy Shock the ground comes first, from its eight yards, and the list after it (holy_shock.apl, move to melee 2).
