@@ -143,12 +143,12 @@ Chaque référence compte 5 000 combats, 10 000 pour la première ligne, 4 000 p
 
 | | Cas | Écart moyen | Pire cas | Écart sur ce que rapporte le changement |
 | --- | ---: | ---: | ---: | ---: |
-| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,12 % | 0,48 % | 0,5 DPS |
-| Durée tirée à ± 5 s | 28 | 0,15 % | 0,40 % | — |
-| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,10 % | 0,24 % | — |
+| Une cible : seul, en raid, tout préparé, 45, 180 et 300 s, deux tenues, cinq peuples, une pièce changée | 28 | 0,12 % | 0,37 % | 0,5 DPS |
+| Durée tirée à ± 5 s | 28 | 0,14 % | 0,44 % | — |
+| Une à huit cibles, avec ou sans Chaîne d’éclairs | 24 | 0,09 % | 0,25 % | — |
 | Armes, bijoux, reliques, enchantements et ensembles, un par un | 44 | 0,08 % | 0,24 % | 0,6 DPS |
 | Habitudes, enchantement de l’arme, créatures, un par un | 35 | 0,06 % | 0,19 % | 0,5 DPS |
-| Talents, un par un | 31 | 0,04 % | 0,14 % | 0,3 DPS |
+| Talents, un par un | 31 | 0,05 % | 0,24 % | 0,4 DPS |
 | Chaque pièce qui a un effet, une par une | 181 | 0,10 % | 0,44 % | 0,8 DPS |
 | Des personnages tirés au hasard : pièces, talents, préparation, créature, nombre d’ennemis | 100 | 0,11 % | 0,46 % | — |
 

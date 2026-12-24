@@ -10,24 +10,24 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 | Classe | Cas à une cible | Écart absolu moyen | Maximum | Objectif | Erreur sur les changements de pièce | Plusieurs cibles | Maximum | Durée 180 ± 5 s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,12 % | 0,35 % | 0,30 % | — | 0,14 % | 0,23 % | — |
-| Chasseur | 35 | 0,19 % | 0,80 % | 0,50 % | 0,74 DPS | 0,21 % | 0,58 % | 0,18 % |
-| Paladin | 13 | 0,29 % | 0,54 % | 0,50 % | 0,63 DPS | 0,35 % | 0,56 % | 0,28 % |
+| Chasseur | 35 | 0,21 % | 0,63 % | 0,50 % | 0,80 DPS | 0,24 % | 0,57 % | 0,23 % |
+| Paladin | 14 | 0,20 % | 0,53 % | 0,50 % | 1,04 DPS | 0,31 % | 0,56 % | 0,27 % |
 | Guerrier | 46 | 0,17 % | 0,53 % | 0,50 % | 0,77 DPS | 0,13 % | 0,31 % | 0,19 % |
-| Mage | 72 | 0,18 % | 0,55 % | 0,50 % | 0,69 DPS | 0,17 % | 0,37 % | 0,20 % |
-| Prêtre Ombre | 35 | 0,13 % | 0,40 % | 0,50 % | 0,49 DPS | 0,11 % | 0,16 % | 0,11 % |
+| Mage | 72 | 0,18 % | 0,55 % | 0,50 % | 0,70 DPS | 0,17 % | 0,37 % | 0,20 % |
+| Prêtre Ombre | 35 | 0,13 % | 0,40 % | 0,50 % | 0,49 DPS | 0,04 % | 0,07 % | 0,12 % |
 | Chaman Élémentaire | 28 | 0,11 % | 0,35 % | 0,50 % | 0,25 DPS | 0,13 % | 0,17 % | 0,13 % |
 | Druide Équilibre | 23 | 0,12 % | 0,49 % | 0,50 % | 0,49 DPS | 0,08 % | 0,16 % | 0,12 % |
 | Démoniste | 75 | 0,13 % | 0,51 % | 0,50 % | 0,51 DPS | 0,13 % | 0,49 % | 0,13 % |
-| Chaman Amélioration | 28 | 0,12 % | 0,48 % | 0,30 % | 0,50 DPS | 0,10 % | 0,24 % | 0,15 % |
+| Chaman Amélioration | 28 | 0,12 % | 0,37 % | 0,30 % | 0,52 DPS | 0,09 % | 0,25 % | 0,14 % |
 | Druide Chat | 50 | 0,08 % | 0,25 % | 0,30 % | 0,30 DPS | 0,06 % | 0,15 % | 0,05 % |
 
-Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : 0,19 %.
+Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : 0,20 %.
 
-Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie hybride · pré-raid · 180 s, seul, +0,80 % ; Horion sacré · arme remplacée · 180 s, en raid, +0,54 % ; Survie mêlée · pré-raid · 45 s, en raid, +0,54 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Horion sacré · pré-raid · 180 s, en raid, +0,52 %.
+Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie mêlée · pré-raid · 45 s, en raid, +0,63 % ; Horion sacré · pré-raid · 180 s, seul, -0,53 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Armes · phase 1 · 45 s, seul, -0,49 % ; Vindicte · arme remplacée · 180 s, en raid, -0,48 %.
 
-Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme remplacée, +10,1 contre +12,3 ; Survie mêlée · bijou retiré, -14,6 contre -16,9 ; Fureur, deux armes · arme gauche remplacée, +13,6 contre +11,5 ; Survie mêlée · torse retiré, -27,7 contre -29,6.
+Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme remplacée, +10,1 contre +12,3 ; Survie mêlée · bijou retiré, -14,7 contre -16,9 ; Fureur, deux armes · arme gauche remplacée, +13,6 contre +11,5 ; Survie mêlée · torse retiré, -27,6 contre -29,6.
 
-Révision de référence : `55cd345487e2d4b3d993e616439817c986850e3b`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000) le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
+Révision de référence : `4226019690c510b59e35680e867ee602dab5374a`. 1 000 combats par cas et par moteur, sauf les familles de familiers (500), les références du Guerrier (5 000), celles des classes qui lancent des sorts (4 000 à 10 000) le Chaman Amélioration (3 000, et 5 000 à 10 000 pour ses références) et le Druide Chat (3 000, et 4 000). Hors jeu, sous Lua 5.1.
 <!-- mesures:fin -->
 
 Chaque cas est dans [VALIDATION.md](VALIDATION.md). Une bonne moyenne ne suffit pas : les plus grands écarts, leurs causes connues et ce que personne n’a compris sont dans la page de chaque classe : [Voleur, Chasseur et Paladin](docs/VOLEUR-CHASSEUR-PALADIN.md#où-lécart-reste-le-plus-grand), [Guerrier](docs/GUERRIER.md#limites), [Mage](docs/MAGE.md#écarts-mesurés), [Démoniste](docs/DEMONISTE.md#écarts-mesurés), [Prêtre](docs/PRETRE.md#écarts-mesurés), [Chaman](docs/CHAMAN.md#écarts-mesurés), [Druide Équilibre](docs/DRUIDE.md#écarts-mesurés) et [Druide Chat](docs/DRUIDE.md#ses-écarts).
