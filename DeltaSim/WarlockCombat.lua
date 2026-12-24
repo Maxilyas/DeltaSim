@@ -405,7 +405,7 @@ function D.companion(c,f,own,k,his)
 
  if model.swing then
   local r=record("Demon Attack")
-  local low,span=model.swing[1],model.swing[2]-model.swing[1]
+  local least,span=model.swing[1],model.swing[2]-model.swing[1]
   -- Below level 60 a demon strikes critically five times in a hundred by itself, besides what it takes of its master: 27,000 blows of real ones
   -- (tools/below60/spells.py). The reference gives it none, and the fights of level 60 follow it.
   local claws=low and 5 or 0
@@ -432,7 +432,7 @@ function D.companion(c,f,own,k,his)
    if u<m then r.miss=r.miss+1
    elseif u<m+dodge then r.dodge=r.dodge+1
    else
-    local amount=((low+span*roll("Demon Attack damage")+power/7)*.83*flesh*doubled+gift)*armor()
+    local amount=((least+span*roll("Demon Attack damage")+power/7)*.83*flesh*doubled+gift)*armor()
     if u<m+dodge+glance then
      r.glance=r.glance+1;r.hits=r.hits-1
      land(r,"Demon Attack",amount*(dull+dim*roll("Demon Attack glance")),false)
