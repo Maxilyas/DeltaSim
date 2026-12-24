@@ -49,8 +49,9 @@ def magma(q,_):
 def searing(q,j):
     hit=of(q,spell(ladder('SearingTotemTriggered')[j]));e=steady(hurts(hit));assert hit['cast']==2.2;return 99,e['points'],e['width'],e['share'],q['lasts'],hit['id']
 def wind(q,j):
-    # The first two ranks say an attack power that nothing gives: the logs read none (docs/evidence/EV-0002, buffs/drivers.go).
-    row=spell(ladder('WindfuryTotemTriggered')[j]);return 99,row['effects'][1]['points'] if j==2 else 0
+    # The reference gives none to the first two ranks, as its first logs read (docs/evidence/EV-0002). Since the changes of 5 December 2026 they
+    # add what their rows say: 100 and 176 measured on 747 strikes of Shamans who level, 95 and 179 here (docs/AVANT-60.md).
+    return 99,spell(ladder('WindfuryTotemTriggered')[j])['effects'][1]['points']
 def gives(name,kind,aura,times=1):
     def read(q,j):
         row=spell(ladder(name)[j]);assert row['level']==q['level'];return 99,steady(only(row,kind,aura))['points']*times

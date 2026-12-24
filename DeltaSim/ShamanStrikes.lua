@@ -74,20 +74,38 @@ function D.known(p)
  end
  return out
 end
--- How he plays there: what he has learned, as those who level do it alone on one creature (docs/AVANT-60.md).
+-- How he plays there: what he has learned, as half at least of those who level do it alone on one creature (docs/AVANT-60.md). Flametongue
+-- on his weapon until he learns Windfury, Searing Totem before level 30, Flame Shock before level 40, neither Fire Nova nor Lightning
+-- Shield. An option that says yes or no comes first.
 local function solo(w,o,known,level)
  local function can(key) return not known[key].none end
  if not w.imbue or not can(w.imbue) then w.imbue=o.imbue~="none" and (can"windfury" and "windfury" or can"flametongue" and "flametongue" or can"rockbiter" and "rockbiter") or false end
  w.bookFlame,w.bookStrength,w.bookGrace=nil,nil,nil
  if w.air=="grace" and not can"grace" then w.air="wind" end
  if w.air=="wind" and not can"wind" then w.air=false end
- if o.fire==nil then w.fire="searing" end
+ if o.fire==nil then w.fire=level<30 and "searing" end
  if w.fire=="magma" and not can"magma" then w.fire="searing" end
- if w.fire and not can"searing" then w.fire=false end
- w.earth,w.spring,w.flame,w.bolt,w.chain=w.earth and can"strength",w.spring and can"spring",w.flame and can"flame",w.bolt and can"bolt",w.chain and can"chain"
+ if w.fire and not can(w.fire) then w.fire=false end
+ w.earth,w.spring,w.bolt,w.chain=w.earth and can"strength",w.spring and can"spring",w.bolt and can"bolt",w.chain and can"chain"
+ w.flame=w.flame and (o.noFlame==false or level<40) and can"flame"
  if w.shock and not can(w.shock) then w.shock=can"earth" and "earth" or false end
  w.nova=o.noNova==false and can"nova"
- w.shield=not o.noShield and can"shield"
+ w.shield=o.noShield==false and can"shield"
+end
+-- In a fight of his own he does what he did there: casts, by spell, in so many fights (Beta.lua). A totem of five minutes, a shield of
+-- ten and what sits on his weapon were often there before it: nothing is said of them when nobody saw them.
+function D.played(p,casts,fights)
+ local o=p.options
+ local function often(...)
+  local n=0
+  for _,key in ipairs({...}) do for _,rank in ipairs(ladders[key]) do n=n+(casts[rank[1]] or 0) end end
+  return n>=.5*fights
+ end
+ o.noFlame,o.noNova=not often"flame",not often"nova"
+ o.shock=often"frost" and not often"earth" and "frost" or often"earth" and "earth" or "none"
+ o.fire=often"magma" and "magma" or often"searing" and "searing" or "none"
+ if often"shield" then o.noShield=false end
+ if p.talents.stormstrike then o.noStorm=(casts[17364] or 0)<.5*fights end
 end
 
 function E.Prepare(p)

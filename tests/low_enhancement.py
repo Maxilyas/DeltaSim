@@ -235,7 +235,8 @@ def untouched(vm):
  local M=DeltaSimProfiles
  local b,d=low.any(60,k)
  b.lack,b.unlearned,b.at,d.target.front=nil,nil,nil,nil
- if DeltaSimPresets[k] then b=M.preset(k,k%2==0,"Orc") end
+ local known=DeltaSimClasses.active.builds[k]
+ if known and known.role=="enhancement" and known.gear then b=M.preset(k,k%2==0,"Orc") end
  if M.build(b,d).error then return 0 end
  local plain=low.print(b,d,3,k)
  b.at=60;assert(low.print(b,d,3,k)==plain,"b.at=60 changes a fight of level 60")
