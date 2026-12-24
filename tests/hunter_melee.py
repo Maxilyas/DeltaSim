@@ -25,6 +25,8 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
 9. Savage Strikes serves Strider Kick and Wing Clip as much as Raptor Strike and Mongoose Bite (spell 19159, class mask 66, 2097152). In
    real fights below level 60 too: 19.1 % of 1,033 blows of the first two are critical, 17.6 % of 948 of the others.
 10. What a set gives to blows it gives to shots: the 50 of attack power of Dal'Rend's Arms.
+11. Hunter's Mark, cast 22 s before the pull, runs out at 98 s. Who has no mana for another one bites no more: Expose Prey asks for it
+   (talents_survival.go, registerExposePrey).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -157,6 +159,17 @@ local function wearing(...)
 end
 local pair,left,right,none=wearing(16,12940,17,12939),wearing(16,12940),wearing(17,12939),wearing()
 assert(pair.ap-left.ap-right.ap+none.ap==50 and pair.rap-left.rap-right.rap+none.rap==50,"Dal'Rend's Arms")
+-- 11. A purse that Wing Clip empties, 32 of mana at a time with Resourcefulness, before there is enough for the mark.
+local late,early,marks=0,0,0
+do
+ local b=M.preset(presets.sv_melee,true,"Human");b.talents=C.ParseTalentString("53200015--500230230250222151")
+ local p=M.build(b,{duration=180,durationVariation=0,rates={},target=M.copy(M.target)});assert(not p.error,p.error)
+ p.mana,p.mp5,p.spirit=1200,0,20
+ E.trace={attack=function(t,name) if name=="Mongoose Bite" then if t>110 then late=late+1 else early=early+1 end end end,
+  spend=function(t,mana) if mana==60 then marks=marks+1 end end}
+ E.Run(p,40,3);E.trace=nil
+end
+assert(marks==0 and late==0 and early>120,marks.." "..late.." "..early)
 return string.format("Kick and shots, %d in a row: %.2f s at least after a shot, %.2f after a kick; Multi-Shot in %d walks in of 60; Barrage on an Aimed Shot x1.15",seen,least.shot,least.kick,volleys)
 """))
 

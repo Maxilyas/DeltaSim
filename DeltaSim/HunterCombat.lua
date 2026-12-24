@@ -195,6 +195,14 @@ function D.fight(c,f,own,k)
  local castShot,castCost
  -- When the weapon of each hand is next ready, and the melee haste these times were counted with.
  local mhAt,ohAt,swingRate=0,0,1
+ -- The mark lasts two minutes. When it runs out and he cannot pay for another one, neither its attack power nor Expose Prey is left until
+ -- he can (hunter/talents_survival.go, registerExposePrey, asks for it).
+ f.fade=function() f.rap,f.mark,expose=f.rap-f.mark,0,nil end
+ f.show=function() f.mark,expose=K.mark and K.mark.points or 0,T.exposePrey and .05*T.exposePrey;f.rap=f.rap+f.mark end
+ f.renew=function(t)
+  spend(price.mark);markReady=t+120
+  if f.mark==0 then f.show() end
+ end
  -- The weave: where the hunter stands, what it waits for.
  local dist,moveFrom,moveStart,moveEnd,gcd,blocked,windEnd,natural,reactUntil,pauseUntil
  local takeWindow,swung,raptorQueued,queue,second
@@ -908,7 +916,9 @@ function D.fight(c,f,own,k)
    local near,far,still=d<=EDGE,d>=REACH,t>=moveEnd
    local n=crowd==1 and 1 or targets()
    local mana=f.mana
-   if (not only or only==1) and t>=markReady and mana>=price.mark then return 1,g end
+   if (not only or only==1) and t>=markReady then
+    if mana>=price.mark then return 1,g elseif f.mark>0 then f.fade() end
+   end
    if near then
     if (not only or only==2) and n>=2 and not noTrap and trap<=soon and mana>=price.blast then return 2,max(g,trap) end
     if (not only or only==4) and hasKick and kick<=soon and mana>=price.kick then return 4,max(g,kick) end
@@ -939,7 +949,7 @@ function D.fight(c,f,own,k)
   end
   local function press(t,line)
    gcd=t+((line<=2 or line==6 or line==9 or line==10) and quick or 1.5)
-   if line==1 then spend(price.mark);markReady=t+120
+   if line==1 then f.renew(t)
    elseif line==2 then spend(price.blast);trap=t+trapCD;explosive(t)
    elseif line==3 then
     spend(price.volley);volley(t)
@@ -1144,9 +1154,10 @@ function D.fight(c,f,own,k)
    rapidUntil=t+15;rapidAt=t+rapidCD;pace(t)
    mana=f.mana
   end
+  if t>=markReady and mana<price.mark and f.mark>0 then f.fade() end
   if t>=markReady and mana>=price.mark then
-   -- Hunter's Mark lasts two minutes and was cast 22 s before the pull: one global cooldown to renew it.
-   spend(price.mark);markReady=t+120;holds=quick
+   -- Hunter's Mark was cast 22 s before the pull: one global cooldown to renew it.
+   f.renew(t);holds=quick
   elseif melee and t<arrival then
    -- Instants on the way in, while the target is still in shot range.
    if t<reach and not noSting and stung<=t and mana>=price.sting then spend(price.sting);sting(t,false)
@@ -1241,7 +1252,8 @@ function D.fight(c,f,own,k)
   return true
  end
  return function()
-  f.rap=f.rap+f.mark+f.hawkPower
+  f.show()
+  f.rap=f.rap+f.hawkPower
   f.ap=f.ap+f.beastPower
   f.tired,f.late,f.multiAt=f.duration*f.spares,0,huge
   rapidUntil,quickUntil,casting,stung,hawks,flown,f.opened=0,0,0,0,0,0,0
