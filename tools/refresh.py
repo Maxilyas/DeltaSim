@@ -67,6 +67,7 @@ def build(sha):
     phase('tools/hunter_ranks.py')
     phase('tools/warrior_ranks.py')
     phase('tools/caster_ranks.py')
+    phase('tools/striker_ranks.py')
     phase('tools/areas.py')
     phase('tools/releases.py')
     phase('tools/auras.py')

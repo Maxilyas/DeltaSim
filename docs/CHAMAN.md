@@ -164,11 +164,11 @@ Pour refaire ces nombres : `python tests/enhancement_check.py all 3000 --paralle
 
 Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en joue 31 groupes, événement par événement, et relit chaque nombre et chaque talent dans les lignes de sorts.
 
-- **Furie-des-vents sur l’arme** (`sim/shaman/weapon_imbues.go`) : un coup sur cinq en donne deux de plus, à 333 de puissance d’attaque, une fois par seconde et demie. Frappe-tempête la réveille aussi. Ses deux frappes donnent des charges de Maelström et lancent Rafale.
+- **Furie-des-vents sur l’arme** (`sim/shaman/weapon_imbues.go`) : un coup sur cinq en donne deux de plus, à 333 de puissance d’attaque, une fois par seconde et demie. Frappe-tempête la réveille aussi. Ses deux frappes donnent des charges de Maelström et lancent Rafale. De vrais Chamans en montée de niveau le confirment : 20,6 % de 13 461 coups.
 - **Le totem Furie-des-vents** (`sim/core/buffs/drivers.go`) : une frappe de plus, à 246, une fois sur cinq. Elle ne donne aucune charge de Maelström. Le totem et l’enchantement s’ajoutent.
 - **L’enchantement et l’huile** (`sim/shaman/weapon_imbues.go`) : WoWSims les garde ensemble sur la même arme, et sa page joue avec les deux.
 - **Langue de feu** (`sim/shaman/weapon_imbues.go`) : 28,1 de feu pour chaque seconde de l’arme, à chaque coup. **Arme de givre** : neuf fois par minute.
-- **Arme du Maelström** (`sim/shaman/talents_enhancement.go`) : cinq charges par minute et une de plus par point de talent, comptées sur la vitesse de l’arme. Une blessure qu’ouvre l’arme (`sim/common/shared/shared_utils.go`) en donne aussi. Il voit la cinquième un dixième de seconde plus tard.
+- **Arme du Maelström** (`sim/shaman/talents_enhancement.go`) : cinq charges par minute et une de plus par point de talent, comptées sur la vitesse de l’arme : 3 626 charges lues chez de vrais Chamans, 3 610 attendues. Une blessure qu’ouvre l’arme (`sim/common/shared/shared_utils.go`) en donne aussi. Il voit la cinquième un dixième de seconde plus tard.
 - **Frappe-tempête** (`sim/shaman/stormstrike.go`) : la marque renforce d’un cinquième le prochain Éclair, Chaîne d’éclairs ou Horion de terre, pendant douze secondes. Ni Horion de givre ni Nova de feu.
 - **Idées claires** (`sim/shaman/talents_elemental.go`) : un sort sur dix la donne. L’Éclair à cinq charges ne l’use pas. La première Chaîne d’éclairs qui suit la cinquième charge non plus (Maelstrom Ready!, `sim/shaman/talents_enhancement.go`), ni celle dont la surcharge vient de la donner. Le sort qui part au même instant, lui, l’use.
 - **Chaîne d’éclairs** (`sim/core/spell_queueing.go`, `sim/core/gcd.go`) : elle ne part que si elle finit avant le coup suivant, jugé au moment où il la choisit. Ce choix se fait jusqu’à quatre dixièmes de seconde à l’avance, et sous Maîtrise de la foudre avant même que la précédente ne touche. Le coup suivant repart de zéro à la fin.
@@ -189,7 +189,7 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 ### Ses limites
 
 - **Un seul jeu d’armes.** La page de WoWSims garde Manual Crowd Pummeler dans une seconde tenue, et l’échange contre une autre arme au début du combat. DeltaSim compare une tenue portée : ce second jeu reste vide des deux côtés, et la masse se compare comme n’importe quelle arme.
-- Personne ne bouge et rien n’interrompt un sort. En groupe, il est derrière sa cible et personne ne le frappe ; [seul, elle lui fait face](MOTEUR.md#des-combats-courts-et-une-durée-qui-varie). **Bouclier de foudre**, qui répond aux coups reçus, n’est pas compté : il porte Bouclier d’eau quand il a le talent.
+- Personne ne bouge et rien n’interrompt un sort. En groupe, il est derrière sa cible et personne ne le frappe ; [seul, elle lui fait face](MOTEUR.md#des-combats-courts-et-une-durée-qui-varie) et frappe toutes les deux secondes : un coup esquivé ou paré ramène Frappe-tempête, et quand c’est elle qui pare, elle frappe plus tôt. **Bouclier de foudre**, qui répond aux coups reçus, n’est pas compté : il porte Bouclier d’eau quand il a le talent.
 - La cible n’a aucune résistance propre, comme celle de WoWSims.
 - Il ne pose ni Totem Langue de feu ni les totems qui ne changent aucun de ses dégâts.
 - « Un effet n’est pas compté » s’affiche pour Hand of Edward the Odd, Ravager, Spire of Hakkar, Enamored Water Spirit, Zum’rah’s Vexing Cane, Robes of Insight, Six Demon Bag, Burst of Knowledge, Major Recombobulator, Electromagnetic Gigaflux Reactivator, Mirage Mirror, Ravenlock’s War Horn, Mysticbloom Seed, Seal of Ascension, pour les enchantements Insight et Revelation, et pour les derniers paliers de Rotmender’s Raiment, Violet Sorcerer’s Vestments et Partners in Crime.
@@ -202,7 +202,6 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 
 - **Son enchantement et une huile tiennent-ils ensemble** sur la même arme ? WoWSims le dit. Si le client enlève l’un en posant l’autre, il faudra en choisir un.
 - **Le totem Furie-des-vents et l’arme Furie-des-vents** s’ajoutent-ils ?
-- La fréquence des charges de Maelström, et des deux frappes de Furie-des-vents, avec une arme lente puis une rapide.
 - **Le nom français de Rage of the Farseer** : la page écrit le nom anglais tant que le client n’a pas donné le sien.
 - Les trois livres, Horion de flammes de rang 6, Force de la terre de rang 5 et Grâce aérienne de rang 3 : sont-ils en jeu ?
 

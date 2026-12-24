@@ -41,6 +41,8 @@ PaladinRanks.lua
 HunterRanks.lua
 MageRanks.lua
 WarriorRanks.lua
+ShamanStrikeRanks.lua
+CatRanks.lua
 Profiles.lua
 Rotation.lua
 Engine.lua
