@@ -11,7 +11,7 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Voleur | 28 | 0,12 % | 0,35 % | 0,30 % | — | 0,14 % | 0,23 % | — |
 | Chasseur | 35 | 0,21 % | 0,63 % | 0,50 % | 0,80 DPS | 0,24 % | 0,57 % | 0,23 % |
-| Paladin | 14 | 0,20 % | 0,53 % | 0,50 % | 1,04 DPS | 0,31 % | 0,56 % | 0,27 % |
+| Paladin | 14 | 0,31 % | 0,71 % | 0,50 % | 1,05 DPS | 0,28 % | 0,56 % | 0,21 % |
 | Guerrier | 46 | 0,17 % | 0,53 % | 0,50 % | 0,77 DPS | 0,13 % | 0,31 % | 0,19 % |
 | Mage | 72 | 0,18 % | 0,55 % | 0,50 % | 0,70 DPS | 0,17 % | 0,37 % | 0,20 % |
 | Prêtre Ombre | 35 | 0,13 % | 0,40 % | 0,50 % | 0,49 DPS | 0,04 % | 0,07 % | 0,12 % |
@@ -23,7 +23,7 @@ L’écart avec [WoWSims Forever](https://github.com/wowsims/forever), sur les m
 
 Familiers du Chasseur, écart moyen sur le total de dix-neuf familles : 0,20 %.
 
-Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Survie mêlée · pré-raid · 45 s, en raid, +0,63 % ; Horion sacré · pré-raid · 180 s, seul, -0,53 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Armes · phase 1 · 45 s, seul, -0,49 % ; Vindicte · arme remplacée · 180 s, en raid, -0,48 %.
+Pires cas à une cible, pour le Chasseur, le Paladin et le Guerrier : Horion sacré · bijou retiré · 180 s, en raid, +0,71 % ; Survie mêlée · pré-raid · 45 s, en raid, +0,63 % ; Horion sacré · pré-raid · 180 s, en raid, +0,60 % ; Fureur, arme à deux mains · pré-raid · 45 s, en raid, +0,53 % ; Horion sacré · pré-raid · 45 s, en raid, +0,50 %.
 
 Pires changements de pièce, DeltaSim contre WoWSims, en DPS : Armes · arme remplacée, +10,1 contre +12,3 ; Survie mêlée · bijou retiré, -14,7 contre -16,9 ; Fureur, deux armes · arme gauche remplacée, +13,6 contre +11,5 ; Survie mêlée · torse retiré, -27,6 contre -29,6.
 
