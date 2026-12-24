@@ -53,7 +53,6 @@ DeltaSimItems.enchants[7210]={name="Dismantle",procs={}}
 function E.Extras(c,f)
  local X={}
  local roll,record,now=f.roll,f.record,f.now
- local low=(c.level or 60)<60
  -- own: what the wearer's talents add to everything he deals, his pieces included. A creature that he calls has none of it.
  local magicTaken=c.magicTaken
  local own=magicTaken*(c.might or 1)
@@ -169,21 +168,21 @@ function E.Extras(c,f)
   end
   f.cloud(cloud.at)
  end
- -- quiet: a technique that only leaves damage over time as it lands (Abilities.lua, landed). The badge alone hears it.
+ -- quiet: a technique without damage of its own as it lands (Abilities.lua, landed). The badge hears it, and Touch of the Grave when it
+ -- leaves damage over time (aura_helpers.go, RequireDamageComponent).
  function X.hits(main,yellow,quiet)
   local t=now()
   if medallion and medallion>0 and not quiet then medallion=medallion-2;f.flat(-2) end
   if badge and badge<6 and roll(main and "badge mh" or "badge oh")<(main and c.mh or c.oh).speed/6 then
    badge=badge+1;f.pierce(200)
   end
-  if quiet then return end
+  if quiet and quiet~="dot" then return end
   if c.grave and roll("grave")<.2 and graveReady<=t then
    graveReady=t+15
    local r=record("Touch of the Grave")
    r.casts=r.casts+1
-   -- A spell that can miss (racials.go, OutcomeMagicHit): below level 60 it is up to a tenth of all his damage. At level 60
-   -- this engine lets it land every time.
-   if low and f.missed(roll("grave hit")) then r.miss=r.miss+1 else r.hits=r.hits+1;r.dmg=r.dmg+c.grave end
+   -- A spell that can miss (racials.go, OutcomeMagicHit): one in six against a boss.
+   if f.missed(roll("grave hit")) then r.miss=r.miss+1 else r.hits=r.hits+1;r.dmg=r.dmg+c.grave end
   end
   if c.flame and main and not yellow then spell("Flametongue Totem",13.63*c.mh.speed,roll("flametongue")) end
  end

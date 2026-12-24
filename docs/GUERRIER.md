@@ -101,6 +101,7 @@ Chacune a été lue dans le code de la référence après un écart. À regarder
 - **La référence joue ses listes, pas un joueur.** Elle réagit en 150 à 350 ms. Une autre façon de jouer peut faire mieux ou moins bien.
 - **Annoncés comme non comptés** : 36 pièces, dont Nightfall, qui sert aux sorts des autres, et Ravager ; le bonus de quatre pièces de Chain of the Scarlet Crusade et de Spirit of Eskhandar ; Bloodvine Garb et Blood Tiger Harness, qui demandent un métier. La réponse reste alors « à vérifier ».
 - **Les créatures invoquées** par un bijou restent des estimations communes à toutes les classes. L’infobulle le dit.
+- **Une créature, une bombe ou une boisson de bijou** part avec la toute dernière ligne de la liste, quand rien d’autre ne peut partir. Ce qui donne des statistiques part d’abord. Jusqu’à la 0.32, tout partait à l’engagement : en 30 secondes, le Dragonnet d’arcanite passait pour rapporter 43 DPS à un Guerrier Fureur à deux mains, WoWSims en mesure 11.
 - **Un seul explosif à la fois**, sans la charge de sapeur.
 - **Effets des armes sous le niveau 40 environ.** La référence les connaît sans les jouer. DeltaSim les compte, jusqu’à 3 % de plus.
 - **Bijoux à recharge partagée.** La référence suit l’ordre des emplacements, DeltaSim celui qui rapporte le plus (`UseOrder.lua`) : jusqu’à 1 % de plus.
@@ -189,4 +190,3 @@ Les références se refont dans `.ref/forever` avec `warrior_bench` ; `tools/set
 - Les mesures en jeu ci-dessus.
 - Un combat pour le Guerrier Protection. La rage des coups reçus est connue : la bêta la joue.
 - Des rapports de Guerriers Armes entre les niveaux 24 et 50, et de n’importe quel Guerrier aux niveaux 58 et 59 : aucun n’a été lu.
-- Deux écarts avec WoWSims au niveau 60, vus en écrivant la bêta : le coup blanc qui paie Attaques circulaires est recopié ici et pas là-bas ; le Toucher de la tombe n’entend ici ni Pourfendre ni ces copies.
