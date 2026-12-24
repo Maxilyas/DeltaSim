@@ -239,7 +239,7 @@ function M.build(b,settings)
  local vigor=p.stats.hp or 0
  if class.key=="PALADIN" then for word in pairs(p.stats) do if not DeltaSimArmory.fights[word] and word~="phys" then p.stats[word]=nil end end end
  settings=settings or {}
- local level=not D.sheet and b.at or 60 -- the other engines that build their sheet from here only know level 60
+ local level=(not D.sheet or D.levels) and b.at or 60 -- D.levels: an engine that builds its sheet from here and knows every level
  local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
  p.level=level;p.unlearned=b.unlearned;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)

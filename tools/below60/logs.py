@@ -106,7 +106,8 @@ def people(kind,since=None):
 def read(a):
     n=0
     for p in people(a.kind,a.since):
-        for what in ('DamageDone','Casts','Buffs'):n+=len(events(p['code'],p['fights'],what,p['who']))
+        # The blows that a Warrior receives give him rage.
+        for what in ('DamageDone','Casts','Buffs')+(('DamageTaken',) if a.kind=='WARRIOR' else ()):n+=len(events(p['code'],p['fights'],what,p['who']))
         if spent>a.limit:break
     print(n,'events kept,',round(spent),'points spent this hour')
 
@@ -146,6 +147,7 @@ def rules(a):
 
 # ---- the DPS
 FIGHT='''
+S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
 S.beta.set(true)
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
 local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind}})
@@ -153,6 +155,8 @@ if p.error then return p.error end
 if power then p.ap=power end
 -- A Rogue in a group stands behind; what comes back in minutes is not played for each creature.
 if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
+-- The attack power of a log already holds the Warrior's shout.
+if DeltaSimClasses.active.key=="WARRIOR" then p.buffs=p.buffs or {};p.buffs.battleShout=true end
 if spells and p.sp then p.sp=spells+.12*(p.talents.championOfTheLight or 0)*(p.intellect or 0) end
 return DeltaSimEngine.Run(p,1500,5).dps'''
 # What others give, or a people: the estimate leaves it out.
@@ -167,6 +171,11 @@ def alone(list_):
         if not same:close();cur=[]
         cur.append(e)
     close();return out
+SUNDER={7386,7405,8380,11596,11597}
+def struck(p,runs):
+    """Whether the creature looks at him: a blow in five seconds at least, when it strikes every two."""
+    taken=[e for e in events(p['code'],p['fights'],'DamageTaken',p['who']) if e['type']=='damage' and e['abilityGameID']==1 and e.get('targetID')==p['who']]
+    return sum(q[0]['timestamp']<=e['timestamp']<=q[-1]['timestamp'] and e.get('sourceID')==q[0]['targetID'] for q in runs for e in taken)>=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/5000
 def dps(a):
     import advice
     names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
@@ -180,12 +189,17 @@ def dps(a):
         if total<60:continue
         total+=sum((q[-1]['timestamp']-q[0]['timestamp'])/(len(q)-1) for q in runs)/1000
         worn=','.join('%d=%d'%(i+1,g[0]) for i,g in enumerate(p['gear']) if g[0] and i not in(3,18))
-        role='retribution' if a.kind=='PALADIN' else None
+        role={'PALADIN':'retribution','WARRIOR':'fury'}.get(a.kind)
         if not trees:
             vm=advice.session(a.kind,role,p['level'],'Alliance',worn)
             trees=[[q.split(':') for q in t.split()] for t in vm.execute('local out={};for j,t in ipairs(DeltaSimData.talentTrees) do local q={};for i,v in ipairs(t.talents) do q[i]=v.key..":"..v.max end;out[j]=table.concat(q," ") end;return table.concat(out,"|")').split('|')]
         got={names[str(i)]:r for i,r in p['talents'] if str(i) in names}
         code='-'.join(''.join(str(min(int(m),got.get(k,0))) for k,m in t).rstrip('0') for t in trees)
+        if a.kind=='WARRIOR':
+            points=[sum(map(int,t)) for t in code.split('-')]
+            # Who protects the others has another job: his talents say it, or Sunder Armor on every occasion.
+            if points[2]==max(points) or sum(e['type']=='cast' and e['abilityGameID'] in SUNDER and any(q[0]['timestamp']<=e['timestamp']<=q[-1]['timestamp'] for q in runs) for e in events(p['code'],p['fights'],'Casts',p['who']))>total/8:continue
+            role='arms' if points[0]>=points[1] else 'fury'
         vm=advice.session(a.kind,role,p['level'],'Alliance',worn,talents=code)
         low,high,speed,two,kind=vm.eval('(function() local i=DeltaSimCatalog.items[S.live.gear[16]] or {};return i.low or 1,i.high or 2,i.speed or 2,i.hand==4,i.wt or "" end)()')
         casts=[e for e in events(p['code'],p['fights'],'Casts',p['who']) if e['type']=='cast' and e.get('resourceActor')==1]
@@ -196,7 +210,7 @@ def dps(a):
         rank=[8680,8685,8689,11335,11336,11337].index(max(venom))+1 if venom else 0;share=len(venom)/max(1,landed)
         g.poisoned=vm.table_from({h:rank for h in (('mh','oh') if share>.13 else ('oh',) if share>.04 else ())})
         near=foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near]
-        g.seconds,g.foe,g.behind=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level']),a.kind=='ROGUE'
+        g.seconds,g.foe,g.behind=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level']),a.kind=='ROGUE' or a.kind=='WARRIOR' and not struck(p,runs)
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
         mine=vm.execute(FIGHT)
         if isinstance(mine,str):print('%5d  %s'%(p['level'],mine));continue
