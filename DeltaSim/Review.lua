@@ -442,7 +442,7 @@ local function report(ui,F,T,r,X,Y,w,h)
   local at=y+j*30
   local limit=rows[1].top
   ui.icon(X+20,at+2,24,nil,v.id)
-  local name,size=F.snug(called(v),13,158)
+  local name,size=F.snug(called(v),13,158,10)
   F.text(ui,X+52,at,160,27,name,F.ink,size)
   if v.real then F.fill(ui,X+216,at+5,max(1,(w-420)*v.real/limit),8,"FFD94F") end
   if v.model then F.fill(ui,X+216,at+15,max(1,(w-420)*v.model/limit),8,"8FC7FF",.8) end
@@ -497,7 +497,7 @@ local function counted(ui,F,T,r,X,Y,w,h)
   if not v then break end
   local at=y+j*30
   ui.icon(X+20,at+2,24,nil,v.id)
-  local name,size=F.snug(called(v),13,158)
+  local name,size=F.snug(called(v),13,158,10)
   F.text(ui,X+52,at,160,27,name,F.ink,size)
   F.fill(ui,X+216,at+9,max(1,(w-450)*v.real/rows[1].top),9,"FFD94F")
   F.text(ui,X+w-222,at,66,27,digits(v.real),F.ink,14,"RIGHT")
