@@ -128,12 +128,12 @@ function E.Prepare(p)
  -- A creature that he faces parries and blocks. It strikes him too, and Spirit Weapons lets him parry (talents_enhancement.go).
  c.front=tgt.front and true or false
  c.parries=c.front and tgt.strikes~=false and T.spiritWeapons and DeltaSimGrowth.parry(p,diff) or nil
- -- Below level 60 its blows count: one that he dodges can bring Stormstrike back, one that lands uses a charge of his shield. He dodges as
- -- often as his Agility strikes critically, 1.7 % beside it (target.go; base_stats.go, ClassBaseDodge).
- if low and c.front and tgt.strikes~=false then
+ -- Its blows count: one that he dodges can bring Stormstrike back, one that lands uses a charge of his shield. He dodges as often as his
+ -- Agility strikes critically, 1.7 % beside it (target.go; base_stats.go, ClassBaseDodge).
+ if c.front and tgt.strikes~=false then
   local s,less=p.stats or {},.2*diff
   local def=.04*(s.def or 0)
-  c.dodges=max(0,(p.agiCrit or 0)+1.7+(T.anticipation or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+def-less)/100
+  c.dodges=max(0,(p.agiCrit or 0)+1.7+2*(T.anticipation or 0)+(s.dodge or 0)/12+(s.dodgep or 0)+def-less)/100
   c.lands=1-max(0,5-less+def)/100-c.dodges-(c.parries or 0)
  end
  -- What his Agility gives, and the 1.7 % that every Shaman has: a boss takes nothing from these (spell_result.go, physicalCritSuppression).
@@ -461,21 +461,21 @@ function E.NewFight(c)
  -- A haste change scales what is left of the swing by old / new speed (attack.go, UpdateSwingTimers).
  local function rescale(f) if mhNext>t then mhNext=snap(t+(mhNext-t)*f) end end
  local front=c.front
- -- The creature strikes every two seconds: a blow that he parries brings his next swing sooner. Below level 60 one that he parries or
- -- dodges can end the cooldown of Stormstrike (talents_enhancement.go, Improved Stormstrike), one that lands uses his shield.
+ -- Each creature strikes every two seconds: a blow that he parries brings his next swing sooner, one that he parries or dodges can end the
+ -- cooldown of Stormstrike (talents_enhancement.go, Improved Stormstrike), one that lands uses his shield. Left out: its own blow comes
+ -- sooner when it parries his, a Stormstrike more in a hundred.
  local struck -- defined with his shield
- if c.parries or c.lands then
-  local parries,avoids=c.parries or 0,(c.parries or 0)+(c.dodges or 0)
-  local lands,again=avoids+(c.lands or 0),c.lands and ({.5,1})[T.improvedStormstrike or 0]
+ if c.lands then
+  local parries,avoids=c.parries or 0,(c.parries or 0)+c.dodges
+  local lands,again=avoids+c.lands,({.5,1})[T.improvedStormstrike or 0]
   local function struckBack(ev)
    ev.t=snap(t+2)
    local u=roll("foe hit")
    if u<parries and mhNext>t then mhNext=snap(t+DeltaSimGrowth.sooner(mhNext-t,speed/haste())) end
-   if u>=avoids then if u<lands then struck() end
+   if u>=avoids+buffAgiCrit/100 then if u<lands then struck() end
    elseif again and (again==1 or roll("foe avoided")<again) then storm.clock.at=t;wake(t) end
   end
-  -- Below level 60 each creature strikes him.
-  c.meet=function() for _=1,c.lands and crowd or 1 do schedule(roll("foe start")*2,struckBack) end end
+  c.meet=function() for _=1,crowd do schedule(roll("foe start")*2,struckBack) end end
  end
  -- Damage of the weapon with so much more attack power, for one of its two factors. Blood Fury adds a tenth.
  local function weapon(name,extra,pace)
@@ -1257,7 +1257,7 @@ function E.NewFight(c)
   spells.water.play=function() rare.globes,rare.charges=3+(c.relic==23200 and 1 or 0),0 end
   -- Lightning Shield: three charges, one for a blow that lands on him, three and a half seconds apart, and an orb never strikes
   -- critically (shields.go). One shield at a time.
-  local S=c.lands and named(spells.shield)
+  local S=ways.shield and named(spells.shield)
   spells.shield.play=function() rare.charges,rare.globes=3,0 end
   struck=function()
    if rare.globes>0 then later(7)
@@ -1497,7 +1497,8 @@ function E.NewFight(c)
   local air=ways.air=="wind" and spells.wind or ways.air and (ways.bookGrace and spells.graceBook or spells.grace)
   local ground=ways.earth and (ways.bookStrength and spells.strengthBook or spells.strength)
   local magma,searing=spells.magma,spells.searing
-  add(first,T.waterShield and ways.water and not c.lands and line(spells.water,function() return rare.globes==0 or nil end),air and line(air,gone("air")),
+  -- Below level 60 the blows empty his shield, and he raises it again after the fight, as those who level do.
+  add(first,T.waterShield and ways.water and not (c.lands and c.level<60) and line(spells.water,function() return rare.globes==0 or nil end),air and line(air,gone("air")),
    ground and line(ground,gone("earth")),ways.spring and line(spells.spring,gone("water")))
   if ways.fire=="magma" then add(first,line(magma,gone("fire")))
   elseif ways.fire then
