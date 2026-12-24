@@ -74,8 +74,11 @@ The Retribution **Paladin**, the **Rogue**, the Arms or Fury **Warrior**, the **
 
 - **The fight**: you, alone against a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned. In melee, it faces you.
 - **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
-- **It is an estimate.** In real fights, half of the Paladins do 0.8 to 1.1 times that number, half of the Rogues 0.7 to 0.9 times, and half of the Warriors 0.7 to 1 times ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French). Compare it with yours: Combat page, **My real fights**.
+- **It is an estimate**, the one of a fight without a pause. Real players were played again: half of them do 0.8 to 1.1 times that number as a Paladin, 0.7 to 0.9 times as a Rogue, 0.7 to 1 times as a Warrior, 0.6 to 0.8 times as a Mage ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French).
+- **And you?** Combat page, **My real fights**: your DPS, the estimate, and a green bar for the half in the middle of the real players of your class. After one minute of fights, a sentence places you among them. The fight log adds them up.
 - **To turn it off**: Settings, **My fight**.
+
+![Your DPS, the estimate, and the real players of your class](media/en/vrais-joueurs.jpg)
 
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 

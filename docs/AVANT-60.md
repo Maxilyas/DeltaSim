@@ -9,7 +9,7 @@ Depuis la 0.32, le **Paladin Vindicte** et le **Voleur** ont un DPS à leur nive
 - **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier. Sa marge est sous la barre.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
 - **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.
-- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer.
+- **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer. Une barre verte y montre la moitié du milieu des vrais joueurs de la classe (`B.real`), et une phrase le situe parmi eux. Elle attend une minute de combats : un seul combat court, c’est surtout de la chance.
 - **Au niveau 60, rien n’en reste** : les combats simulés d’avant prennent la suite, au dernier chiffre près.
 
 ## Le combat joué
