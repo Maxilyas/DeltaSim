@@ -352,7 +352,7 @@ function M.build(b,settings)
      add(e.stats);add(M.hunt(e,p.target,hunts))
      if slot==16 then p.enchants.mh=e.id end
     end
-    local stone=db.consumes[p.stones[slot]]
+    local stone=M.stone(p.stones[slot])
     if M.stoneFits(i,stone) then add(stone.stats) else p.stones[slot]=nil end
     local key=M.rateKey(id)
     if i.suffix and not suffix then p.partial[slot]=T("part.suffix")

@@ -349,14 +349,19 @@ local function list(ui,v,x,top,limit)
   local r=e.focus
   if on then F.well(ui,x+5,y,LIST-10,LINE-4,true) end
   if e.free then freely(ui,e,x+12,y+5,38) else icon(ui,e,x+12,y+5,38) end
-  local value=r and brief(r) or ""
+  -- An oil or a poison in the beta (Tips.lua): the same words as a piece.
+  local value=r and brief(r) or e.worth and S.facts.cell(e.worth).text or ""
   if key=="items.keep" then value=short(e.ahead.row.delta).." "..e.ahead.row.unit end
   local wide=long(value,16)>62
   -- Without a number on its right, a tip has the whole row.
   local box=e.free and value=="" and LIST-70 or wide and 158 or 186
   local size=long(name(e),13)<=box and 13 or 12
+  -- What an advice says is a sentence: it ends.
+  if e.free then size=select(2,F.snug(name(e),13,box,10)) end
   F.text(ui,x+58,y+3,box,22,fit(name(e),size,box),e.free and ink or quality(ui,e),size)
-  if e.free then F.text(ui,x+58,y+24,box,18,fit(e.brief and long(e.caption,12)>box and e.brief or e.caption,12,box),dim,12)
+  if e.free then
+   local words,letter=F.snug(e.brief and long(e.caption,12)>box and e.brief or e.caption,12,box,10)
+   F.text(ui,x+58,y+24,box,18,words,dim,letter)
   else F.text(ui,x+58,y+24,158,18,fit(r and e.rows and #e.rows>1 and M.slotNames[key=="items.keep" and e.ahead.row.slot or r.slot] or e.caption or "",12,158),dim,12) end
   F.text(ui,x+(wide and 216 or 246),y,wide and 92 or 62,LINE-4,fit(value,wide and 11 or 16,wide and 92 or 64),tone[face],wide and 11 or 16,"RIGHT")
   if e.free then ui.hit(x+5,y,LIST-10,LINE-4,e.open,e.name.."\n"..e.caption..(e.note and "\n"..e.note or ""))
@@ -459,16 +464,19 @@ local function charms(ui,list,X,y,WI,bottom)
 end
 -- What the character can do now with what it has: the answer, then what is in each hand today and what would be.
 local function gift(ui,pick,X,Y,WI)
- local r=pick.focus
+ -- beta: what the fights of his level say of an oil, a stone or a poison. An estimate, like the one of a piece (Beta.lua).
+ local beta=not pick.focus and pick.worth
+ local r=pick.focus or beta and {delta=beta.delta,margin=beta.margin,samples=2,base=beta.dps,unit="DPS",percent=beta.dps>0 and beta.delta/beta.dps*100 or nil}
  freely(ui,pick,X+16,Y+16,56)
  local box=r and WI-206 or WI-100
  local size=long(name(pick),17)<=box and 17 or 14
  F.text(ui,X+84,Y+14,box,30,fit(name(pick),size,box),ink,size)
- F.text(ui,X+84,Y+44,box,22,fit(pick.caption,13,box),dim,13)
+ local tight=long(pick.caption,13)>box
+ F.text(ui,X+84,Y+44,box,tight and 34 or 22,tight and lay(pick.caption,12,box,2) or pick.caption,dim,tight and 12 or 13,nil,tight and 2 or nil)
  local y=Y+92
  if r then
   local face,word=V.answer(r)
-  F.text(ui,X+WI-118,Y+10,102,38,short(r.delta),tone[face],28,"RIGHT")
+  F.text(ui,X+WI-118,Y+10,102,38,(beta and "≈ " or "")..short(r.delta),tone[face],beta and 22 or 28,"RIGHT")
   F.text(ui,X+WI-118,Y+46,102,20,r.unit,dim,13,"RIGHT")
   F.mark(ui,V.badge(r),X+32,Y+104,32)
   F.text(ui,X+58,Y+86,WI-74,34,word,tone[face],20)
@@ -480,11 +488,11 @@ local function gift(ui,pick,X,Y,WI)
   F.text(ui,X+18,Y+160,100,18,T("items.low"),dim,12)
   F.text(ui,X+118,Y+160,WI-236,18,T("tips.today"),dim,12,"CENTER")
   F.text(ui,X+WI-118,Y+160,100,18,T("items.high"),dim,12,"RIGHT")
-  F.text(ui,X+18,Y+184,WI-66,22,fit(T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples),13,WI-66),dim,13)
-  F.help(ui,X+WI-38,Y+185,19,V.origin(r))
+  F.text(ui,X+18,Y+184,WI-66,22,fit(beta and S.facts.text(beta) or T("items.precise",short(r.delta).." "..r.unit,room(r.margin),r.samples),13,WI-66),dim,13)
+  F.help(ui,X+WI-38,Y+185,19,beta and T("origin.title").."\n"..T("origin.beta") or V.origin(r))
   local why=V.because(r)
   if why then F.text(ui,X+18,Y+206,WI-36,22,fit(why,13,WI-36),ink,13) end
-  y=Y+240
+  y=beta and Y+214 or Y+240
  end
  if pick.after then
   local half=(WI-44)/2
@@ -502,10 +510,10 @@ local function gift(ui,pick,X,Y,WI)
  end
  if pick.charms then y=charms(ui,pick.charms,X,y,WI,Y+TALLEST)+8 end
  -- Without a number above, the note has the room to say how it works.
- local small,rows=r and 12 or 14,r and 2 or 6
+ local small,rows=r and 12 or 14,beta and 4 or r and 2 or 6
  if pick.charms then
   if y+36<=Y+TALLEST then F.text(ui,X+18,y,WI-36,34,lay(pick.note,12,WI-36,2),dim,12,nil,2) end
- elseif pick.note then F.text(ui,X+18,y,WI-36,r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
+ elseif pick.note then F.text(ui,X+18,y,WI-36,beta and 68 or r and 34 or 128,lay(pick.note,small,WI-36,rows),r and dim or ink,small,nil,rows) end
 end
 local function answer(ui,v,pick,X,Y,WI,HE)
  F.well(ui,X,Y,WI,HE)

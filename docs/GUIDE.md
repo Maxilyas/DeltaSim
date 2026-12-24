@@ -123,7 +123,7 @@ La rangée du haut montre chaque pièce que tu portes et, dessous, ce que tu peu
 
 En dessous, ce que tu possèdes de mieux, dans tes sacs, ton butin récent et ta banque ouverte.
 
-**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce.
+**Sans nouvelle pièce.** Au niveau 60, DeltaSim dit aussi ce que tu peux gagner avec ce que tu as déjà : d’autres poisons que ceux posés sur tes lames, tes deux armes échangées de main, le meilleur enchantement de chaque pièce qui n’en a pas, avec son gain et son prix, un point de talent oublié. Un gain n’est annoncé qu’une fois plus grand que sa marge. Avant le niveau 60, c’est l’huile, la pierre ou le poison qui manque sur ton arme : +16 dégâts des sorts au niveau 30, souvent plus qu’une nouvelle pièce. Avec **Mon DPS (bêta)**, chacun dit combien de DPS il rapporte, et DeltaSim te prévient quand tes deux armes sont dans la mauvaise main.
 
 Plusieurs pièces sont mieux ? Leurs gains ne s’additionnent pas toujours. **Et si je les mets ensemble ?** cherche la meilleure tenue parmi tout ce que tu possèdes.
 

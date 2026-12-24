@@ -55,6 +55,8 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Your demon or your pet is followed as your equipment is: change it, and the DPS changes. A Hunter's too, level 60 included, until he picks another one in the workshop.
 - The weapon enchants of a Shaman are compared at your level in the workshop, with the ranks that you have learned.
 - Beside your estimated DPS, the tooltip says what the players of your role really do: a caster does almost a third less, for want of casting without a pause.
+- Without a new item: with the beta, the oil, the stone or the poisons that your weapon lacks say their DPS, and so do two weapons in the wrong hands. A level 40 Rogue who poisons his blades gains 13%.
+- Shadow damage or spell damage? Below level 60, a caster read "uncertain" as soon as an item traded one for the other. The answer is clear now, from what 304 real players cast.
 - A problem? One more page in the settings says what the game gives to DeltaSim and what it does not, with a text to copy into a comment. No name is written in it.
 - Before level 10, DeltaSim says when your DPS will come, instead of sending you to level 60.
 - Sentences that were cut have their end back, mostly in French. A check now looks for them on every page.

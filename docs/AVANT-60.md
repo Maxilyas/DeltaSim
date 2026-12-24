@@ -7,6 +7,7 @@ Les neuf classes ont un DPS à leur niveau, du niveau 10 au niveau 59, dans chaq
 ## Ce que le joueur voit
 
 - **Chaque pièce porte son DPS**, « ≈ +4,2 DPS », avant ses statistiques : infobulle, page Équipement, quêtes, butin, Objectifs, Atelier, et le conseil qui s’affiche quand les sacs n’ont rien de mieux. Sa marge est sous la barre.
+- **Sans nouvelle pièce non plus, il ne se tait pas** : l’huile, la pierre ou les poisons qui manquent à son arme, et deux armes dans la mauvaise main, disent ce qu’ils rapporteraient ([lesquels](PROGRESSION.md)). Un Voleur de niveau 40 aux lames nues y gagne 17 DPS sur 132.
 - **La réponse ne vient pas que de lui.** Le DPS remplace le poids de tout ce qui sert à tuer. L’Endurance, l’armure et la mana gardent le leur : une pièce peut gagner 2 DPS et rester un compromis ([la barre](PROGRESSION.md#la-barre-du-verdict)).
 - **Son total est en bas de la fenêtre**, « ≈ 93 DPS à ton niveau (bêta) », et la page Combat le détaille technique par technique.
 - **Mes vrais combats** place le DPS mesuré par le jeu à côté de l’estimation du même combat : même créature, même durée, mêmes pièces, et la même façon de jouer. Une barre verte y montre la moitié du milieu des vrais joueurs de la classe, ou du rôle quand elle en a deux (`B.real`), et une phrase le situe parmi eux. Un Chaman Élémentaire n’a pas cette barre : sept vrais joueurs ne disent pas assez. Elle attend une minute de combats : un seul combat court, c’est surtout de la chance.
@@ -45,6 +46,8 @@ Un Voleur qui ouvre par un Garrot camouflé fait plus que son estimation : 14 à
 **Un talent qui apprend une technique** la donne dès qu’il est pris. Avec l’Héritage du compte, c’est jusqu’à cinq niveaux avant son premier rang, que le combat joue alors avec ses points de base.
 
 **D’où vient le nombre d’une pièce.** Le DPS de chaque statistique est mesuré autour de la tenue portée, puis additionné (`Estimate.lua`) : la réponse arrive tout de suite. Une arme, un effet et ce qui reste trop proche jouent leurs propres combats, et les deux résultats se combinent selon leur précision. La marge ajoute au hasard 15 % de ce que la pièce change, pour ce qu’aucun calcul ne sait de la façon de jouer.
+
+**L’Ombre et les dégâts des sorts font le même travail.** Une pièce qui donne 17 points de l’une et en reprend 14 des autres en change trois, pas trente et un. Ce qui garde un doute, c’est la part de cette école dans les sorts lancés. 304 vrais lanceurs de sorts l’ont dite : elle s’écarte du calcul de 5 % chez un Démoniste et un Druide, de 9 % chez un Mage et un Chaman, de rien chez qui ne lance qu’une école, comme le Prêtre Ombre. La marge compte le double. Une exception : sans Éclipse, certains Druides lancent Colère au lieu de Feu stellaire, et une pièce d’Arcanes ou de Nature y reste incertaine (`changed`, `Beta.lua`).
 
 ## Ce qui le prouve
 

@@ -317,7 +317,7 @@ function M.build(b,settings)
     if s==8 then p.run=pace*(1+(runSpeed[e.id] or 0)) end
     if s>=16 then p.enchants[s==16 and "mh" or s==17 and "oh" or "bow"]=e.id end
    end
-   local stone=db.consumes[b.stones[s]]
+   local stone=M.stone(b.stones[s])
    if M.stoneFits(i,stone) then add(stone.stats);flat[s]=(flat[s] or 0)+(stone.flat or 0) end
   end
  end

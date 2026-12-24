@@ -195,6 +195,47 @@ DeltaSim.class={key="SHAMAN",combat={}};assert(B.who()=="SHAMAN" and B.place(.9)
 table.sort(out);assert(#out==10);return table.concat(out,", ")..", "..crowd.." outfits"''')
     print("Where a real fight stands among real players: %s OK"%said)
 
+def coats(name,level):
+    """An oil, a stone or a poison has its DPS, the one that fights of their own give. Without the beta, its statistics only."""
+    vm=session(name,level,False)
+    print(vm.execute("""
+for _,e in ipairs(S.tips.rows()) do assert(e.worth==nil,e.name) end
+B.set(true);settle()
+for i=1,3 do S.tips.rows();settle() end
+local base,out=L.baseline(),{}
+local alone=DeltaSimEngine.Run(M.build(base,DeltaSimDB),4000,11).dps
+for _,e in ipairs(S.tips.rows()) do
+ local w=assert(e.worth,e.name)
+ local z=M.copy(base);e.put(z)
+ local p=M.build(z,DeltaSimDB);assert(not p.error,p.error)
+ local gain=DeltaSimEngine.Run(p,4000,11).dps-alone
+ assert(w.delta>0 and math.abs(gain-w.delta)<=w.margin,string.format("%s: %.2f +- %.2f, and %.2f in fights of its own",e.name,w.delta,w.margin,gain))
+ out[#out+1]=string.format("%s %+.1f (%+.1f)",e.name,w.delta,gain)
+end
+assert(#out>0);return S.class.key.." level "..level.." on "..string.format("%.0f",alone).." DPS: "..table.concat(out,", ").." OK" """))
+
+def hands(name):
+    """Two weapons in the wrong hands: said with what the change brings, tried in one click, and never once they are right."""
+    for worn,wrong in (('16=3849,17=19552,5=2870',True),('16=19552,17=3849,5=2870',False)):
+        vm=session(name,40,worn=worn)
+        vm.globals().wrong=wrong
+        told=vm.execute("""
+local function find() for _,e in ipairs(S.tips.rows()) do if e.key=="tip/hands" then return e end end end
+for i=1,3 do find();settle() end
+local e=find()
+if not wrong then assert(not e,"they are right already");return end
+assert(e and e.worth.delta>e.worth.margin,"nobody said it")
+local base=L.baseline();local z=M.copy(base);e.put(z)
+assert(z.gear[16]==19552 and z.gear[17]==3849)
+local gain=DeltaSimEngine.Run(M.build(z,DeltaSimDB),4000,11).dps-DeltaSimEngine.Run(M.build(base,DeltaSimDB),4000,11).dps
+assert(math.abs(gain-e.worth.delta)<=e.worth.margin,gain.." and "..e.worth.delta)
+-- Tried on the sheet, in one click, from the page of the equipment.
+DeltaSimDB.goalsAuto=true;if not S.frame:IsShown() then SlashCmdList.DELTASIM("") end
+S.essential.advise("tip/hands");S.Draw();assert(not S.lastDrawError,S.lastDrawError)
+S.essentialModel().action.run();S.Draw();assert(S.sheet.gear[16]==19552 and S.sheet.gear[17]==3849 and S.live.gear[16]==3849)
+return string.format("%+.1f DPS (%+.1f)",e.worth.delta,gain)""")
+        if told:print('%s level 40, two weapons in the wrong hands: %s, tried in one click, and nothing once they are right OK'%(name,told))
+
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
     for name,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551),
@@ -361,10 +402,11 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("switch","honest","coats","hands","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
     each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE],
-     screens=[(name,lang) for name in ROLE for lang in ('fr','en')])
+     screens=[(name,lang) for name in ROLE for lang in ('fr','en')],
+     hands=[('ROGUE',),('WARRIOR',)],coats=[('WARLOCK',30),('WARLOCK',40),('ROGUE',20),('ROGUE',40),('WARRIOR',30),('PALADIN',38),('MAGE',40),('PRIEST',30),('SHAMAN',30),('SHAMAN.enhancement',30),('DRUID',40),('DRUID.cat',40)])
     parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

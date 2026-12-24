@@ -38,6 +38,10 @@ local TRIES={200,600,1500}
 -- What the rules that nobody measured at these levels can still move, beside chance (docs/AVANT-60.md): a share of what a piece
 -- changes, and a share of all the damage for another weapon, whose speed decides how often everything happens.
 local DOUBT,ARMED=.15,.005
+-- How much of his spells is Shadow, or Fire: what separates this from 304 real players, told twice (docs/AVANT-60.md). The first number is
+-- for who mixes two schools, the second for who casts one alone. Nobody has a doubt there but a Druid: without Eclipse, some cast Wrath.
+local SCHOOL,OTHERS,ONLY={WARLOCK={.1,0},DRUID={.1,.9}},{.17,0},.97
+local magic={["arcane+"]=true,["fire+"]=true,["frost+"]=true,["holy+"]=true,["nature+"]=true,["shadow+"]=true}
 local worker=CreateFrame("Frame")
 local function combat() return InCombatLockdown() or UnitAffectingCombat("player") end
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
@@ -220,7 +224,7 @@ local function around(sheet)
   local word=more.ap and "ap" or "sp"
   more[word]=more[word]+100
   if more.rap then more.rap=more.rap+100 end
-  model.probe=Q.read(model,more)
+  model.probe,model.casts=Q.read(model,more),word=="sp"
  end
  base,version=sheet,S.version
  return model or nil
@@ -232,9 +236,25 @@ local function sign(b)
  local out={}
  for _,slot in ipairs(M.slots) do out[#out+1]=(b.gear[slot] or 0)..":"..(b.ench[slot] or 0)..":"..(b.suffix[slot] or 0) end
  for _,hand in ipairs({"mh","oh"}) do local q=b.poisons and b.poisons[hand];out[#out+1]=q and q.kind..q.rank or "" end
+ for slot=16,17 do out[#out+1]=b.stones and b.stones[slot] or "" end
  return table.concat(out,",")
 end
-local function blur(margin,size,armed) return math.sqrt(margin^2+(DOUBT*size)^2+armed^2) end
+local function blur(margin,doubt,armed) return math.sqrt(margin^2+doubt^2+armed^2) end
+-- The doubt above on what these statistics change. The damage of every spell and the damage of one school do the same work: 17 points of
+-- Shadow for 14 of everything are three points more, and only the share of that school has a doubt of its own.
+-- point: what one point of every spell is worth to who casts, nil for the others.
+local function changed(terms,point)
+ local size,spell,school=0,0,0
+ for _,t in ipairs(terms) do
+  local v,word=t.times*t.step.mean,t.step.name
+  if word=="sp+" then spell=spell+v
+  elseif magic[word] then
+   spell=spell+v
+   if point then school=school+(SCHOOL[S.class.key] or OTHERS)[math.abs(t.step.mean)<ONLY*60*point and 1 or 2]*math.abs(v) end
+  else size=size+math.abs(v) end
+ end
+ return math.sqrt((DOUBT*(size+math.abs(spell)))^2+school^2)
+end
 -- Three weapons do something that no engine plays, with a rate and a damage that the reference knows: their damage a second counts as
 -- it is told on the page (Facts.lua), to half of itself.
 local function silent(id) return id and S.facts.effect(id) and not DeltaSimItems.items[id] and S.facts.effect(id) or 0 end
@@ -262,15 +282,15 @@ function B.tell(sheet,trial,slot,near)
  local armed=one.armed and ARMED*dps or 0
  local unit,sum=Q.value(m,m.probe),not one.blind and Q.value(m,one.terms) or nil
  if not unit or not sum and not one.blind then wake()
- elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,sum.size,armed),n=0} or nil
+ elseif not one.n then out=sum and {delta=sum.delta,margin=blur(sum.margin,changed(one.terms,m.casts and unit.delta/100),armed),n=0} or nil
  else
   -- The sum of its statistics and its own fights: each counts for what it knows.
-  local delta,margin,size=one.delta,one.margin,math.abs(one.delta)
+  local delta,margin,doubt=one.delta,one.margin,DOUBT*math.abs(one.delta)
   if sum and sum.margin>0 and margin>0 then
    local a,b=1/margin^2,1/sum.margin^2
-   delta,margin,size=(a*delta+b*sum.delta)/(a+b),1/math.sqrt(a+b),math.max(size,sum.size)
+   delta,margin,doubt=(a*delta+b*sum.delta)/(a+b),1/math.sqrt(a+b),math.max(doubt,changed(one.terms,m.casts and unit.delta/100))
   end
-  out={delta=delta,margin=blur(margin,size,armed),n=one.n}
+  out={delta=delta,margin=blur(margin,doubt,armed),n=one.n}
  end
  -- Its own fights, for what no sum can say and for what is too close to call.
  if near then
