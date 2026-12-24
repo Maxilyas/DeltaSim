@@ -20,7 +20,7 @@ PRIEST={
   "darkInspiration",2,"darkness",5,"shadowform",1,"improvedMindBlast",3,"shadowFocus",3,"twinDisciplines",5,"mentalStrength",5,"mentalAgility",3}},
 SHAMAN={
  elemental={"concussion",5,"elementalAlacrity",3,"callOfFlame",2,"elementalFocus",1,"convection",4,"eyeOfTheStorm",3,"trialByFire",2,"callOfThunder",1,"lightningOverload",3,"convection",1,"elementalFury",5,"lightningMastery",1,"callOfFlame",1,
-  "reverberation",3,"tidalFocus",5,"ancestralKnowledge",5}},
+  "reverberation",3,"tidalFocus",5,"ancestralKnowledge",5,"reverberation",2,"mindfulness",3}},
 DRUID={
  balance={"starlightWrath",5,"naturesMajesty",2,"moonglow",3,"naturesSplendor",1,"moonAndStars",2,"genesis",2,"insectSwarm",1,"vengeance",4,"eclipse",3,"naturesGrace",1,"vengeance",1,"naturesReach",2,"genesis",3,"moonkinForm",1,"naturesFocus",5,
   "heartOfTheWild",5,"reflection",3,"naturalist",5}},
