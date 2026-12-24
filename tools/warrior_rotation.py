@@ -1,4 +1,6 @@
-"""Compile the three priority lists of the Warrior who deals damage (fury, fury_2h, arms) to DeltaSim/WarriorRotation.lua.
+"""Compile the three priority lists of the Warrior who deals damage (fury, fury_2h, arms) to DeltaSim/WarriorRotation.lua, and the
+one of a Warrior alone in front of a creature, before level 60 (tools/below60/warrior.apl.json, written in the same words: a copy of
+WoWSims plays it too, tools/below60/warrior.py).
 
 Same method as tools/rotation.py: ordinary Lua expressions, what the profile decides is computed once (locals k1, k2...),
 what changes during a fight comes as arguments. A pass gives back the technique to press: one number, or a stance and
@@ -33,16 +35,19 @@ SPELLS={
 TRAINED={1680,11585,20662,11605,11574,7373,11597,11551,1719,2687,18499,2457,2458,11567,20569}
 # The switches of the reference: a group that the list names or hides. The player's habits of play (c.habits).
 HABITS={'Recklessness ON/OFF':'recklessness','Rend Weave ON/OFF':'rend','Hamstring Weave ON/OFF':'hamstring','Stance Dance ON/OFF':'dance',
-        'Overpower Weaving':'overpower','Sunder Armor':'sunder','Sunder Armor: Refresh':'sunderKeep'}
+        'Overpower Weaving':'overpower','Sunder Armor':'sunder','Sunder Armor: Refresh':'sunderKeep',
+        'Berserker Stance ON/OFF':'zerk','Rend ON/OFF':'rend','Overpower ON/OFF':'overpower'}
 # How long a cooldown takes and what it gives lasts, for "Can use CD multiple times".
 LASTS={12328:(180,30),1719:(1800,15)}
 # Pieces, racials and explosives, which the engine uses together at the first of these lines.
 OTHER={'Engineering','CD: Trinkets','CD: Racials'}
 
 class Compiler:
-    def __init__(self,name):
-        apl=json.loads((src/'ui/specs/warrior/dps/apls'/(name+'.apl.json')).read_text(encoding='utf-8'))
+    def __init__(self,name,path=None):
+        """path: a list of our own, for a level that may not have learned any of these techniques yet."""
+        apl=json.loads((path or src/'ui/specs/warrior/dps/apls'/(name+'.apl.json')).read_text(encoding='utf-8'))
         self.name,self.apl,self.hoisted=name,apl,{}
+        self.trained=set() if path else TRAINED
         self.groups={g['name']:g for g in apl['groups']}
         self.talent={}
         for tree in json.loads((src/'ui/sim/talents/trees/warrior.json').read_text(encoding='utf-8')):
@@ -53,7 +58,7 @@ class Compiler:
     def id(self,x):
         if x.get('itemId') or x.get('otherId'):return -1 if x.get('otherId') else x['itemId']
         return x['spellId']
-    def known(self,id):return None if id in TRAINED else Node('known[%d]'%id,True)
+    def known(self,id):return None if id in self.trained else Node('known[%d]'%id,True)
     # A time against a bound, without max(0, ...): every bound here is above zero or compared from below.
     def time(self,x):
         """The moment that a duration of the list counts to, or None."""
@@ -242,5 +247,6 @@ def build():
      'local class=DeltaSimClasses.active','if not class or class.key~="WARRIOR" then return end',
      'local min=math.min','local lists={}','class.combat.rotation=lists']
     for name in ('fury','fury_2h','arms'):out+=Compiler(name).lua()
+    out+=Compiler('solo',root/'tools/below60/warrior.apl.json').lua()
     eol.write(root/'DeltaSim/WarriorRotation.lua','\n'.join(out)+'\n')
 if __name__=='__main__':build()

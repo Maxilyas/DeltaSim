@@ -1,0 +1,32 @@
+{"type":"TypeAPL",
+"prepullActions":[
+ {"action":{"castSpell":{"spellId":{"spellId":11551}}},"doAtValue":{"const":{"val":"-3s"}}},
+ {"action":{"castSpell":{"spellId":{"spellId":11578,"rank":3}}},"doAtValue":{"const":{"val":"-0.9s"}}}],
+"priorityList":[
+ {"action":{"groupReference":{"groupName":"Berserker Stance ON/OFF"}}},
+ {"action":{"groupReference":{"groupName":"Rend ON/OFF"}}},
+ {"action":{"groupReference":{"groupName":"Overpower ON/OFF"}}},
+ {"action":{"condition":{"and":{"vals":[{"actionGroupUsed":{"name":"Berserker Stance ON/OFF"}},{"auraIsInactive":{"auraId":{"spellId":2458}}}]}},"castSpell":{"spellId":{"spellId":2458}}}},
+ {"action":{"autocastOtherCooldowns":{}}},
+ {"action":{"castSpell":{"spellId":{"spellId":12328}}}},
+ {"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}},"castSpell":{"spellId":{"spellId":12723}}}},
+ {"action":{"condition":{"and":{"vals":[{"actionGroupUsed":{"name":"Overpower ON/OFF"}},{"auraIsActive":{"auraId":{"spellId":1282733},"includeReactionTime":true}}]}},"castSpell":{"spellId":{"spellId":11585}}}},
+ {"action":{"condition":{"isExecutePhase":{"threshold":"E20"}},"castSpell":{"spellId":{"spellId":20662}}}},
+ {"action":{"castSpell":{"spellId":{"spellId":1680,"tag":14}}}},
+ {"action":{"castSpell":{"spellId":{"spellId":21553}}}},
+ {"action":{"castSpell":{"spellId":{"spellId":23894}}}},
+ {"action":{"condition":{"talentIsKnown":{"talentId":{"spellId":12862,"rank":1}}},"castSpell":{"spellId":{"spellId":11605}}}},
+ {"action":{"castSpell":{"spellId":{"spellId":1310222}}}},
+ {"action":{"condition":{"and":{"vals":[{"actionGroupUsed":{"name":"Rend ON/OFF"}},{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"not":{"val":{"dotIsActive":{"spellId":{"spellId":11574}}}}}]}},"castSpell":{"spellId":{"spellId":11574}}}},
+ {"action":{"castSpell":{"spellId":{"spellId":1329555}}}},
+ {"action":{"condition":{"talentIsKnown":{"talentId":{"spellId":20500,"rank":1}}},"castSpell":{"spellId":{"spellId":18499}}}},
+ {"action":{"condition":{"cmp":{"op":"OpLt","lhs":{"currentRage":{}},"rhs":{"const":{"val":"60"}}}},"castSpell":{"spellId":{"spellId":2687}}}},
+ {"action":{"condition":{"and":{"vals":[{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}},{"variableRef":{"name":"Rage To Spare"}}]}},"castSpell":{"spellId":{"spellId":20569,"tag":1}}}},
+ {"action":{"condition":{"and":{"vals":[{"not":{"val":{"cmp":{"op":"OpGt","lhs":{"numberTargets":{}},"rhs":{"const":{"val":"1"}}}}}},{"variableRef":{"name":"Rage To Spare"}}]}},"castSpell":{"spellId":{"spellId":11567,"tag":1}}}},
+ {"action":{"condition":{"cmp":{"op":"OpLe","lhs":{"auraRemainingTime":{"auraId":{"spellId":11551}}},"rhs":{"const":{"val":"3s"}}}},"castSpell":{"spellId":{"spellId":11551}}}}],
+"groups":[
+ {"name":"Berserker Stance ON/OFF","actions":[{"action":{}}]},
+ {"name":"Rend ON/OFF","actions":[{"action":{}}]},
+ {"name":"Overpower ON/OFF","actions":[{"action":{}}]}],
+"valueVariables":[
+ {"name":"Rage To Spare","value":{"and":{"vals":[{"or":{"vals":[{"not":{"val":{"isExecutePhase":{"threshold":"E20"}}}},{"not":{"val":{"spellIsKnown":{"spellId":{"spellId":20662}}}}}]}},{"or":{"vals":[{"cmp":{"op":"OpGe","lhs":{"currentRage":{}},"rhs":{"const":{"val":"45"}}}},{"not":{"val":{"or":{"vals":[{"spellIsKnown":{"spellId":{"spellId":21553}}},{"spellIsKnown":{"spellId":{"spellId":23894}}},{"actionGroupUsed":{"name":"Berserker Stance ON/OFF"}}]}}}}]}}]}}}]}

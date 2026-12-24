@@ -44,7 +44,7 @@ function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 -- technique: a client that answers no to everything says nothing.
 local ladders={}
 for _,ladder in pairs(DeltaSimData and DeltaSimData.ranks or {}) do ladders[#ladders+1]=ladder end
-for word,rows in pairs(DeltaSimPaladinRanks or {}) do
+for word,rows in pairs(DeltaSimPaladinRanks or DeltaSimWarriorRanks or {}) do
  if type(rows)=="table" and rows[1] then
   -- Every Paladin is born with the first rank of this one, under another number.
   local ladder=word=="righteous" and {ids={DeltaSimPaladinRanks.born},lvl={1}} or {ids={},lvl={}}
