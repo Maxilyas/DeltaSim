@@ -1,6 +1,6 @@
 # Le Chaman qui fait des dégâts
 
-Au niveau 60, deux rôles ont chacun leur moteur : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/shaman) à la révision épinglée. Restauration garde ses statistiques, comme les autres soigneurs ([les neuf classes](CLASSES.md)). Avant le niveau 60, les trois rôles comparent des statistiques, avec [leurs propres poids](#avant-le-niveau-60).
+Au niveau 60, deux rôles ont chacun leur moteur : Élémentaire lance ses sorts, [Amélioration](#le-chaman-amélioration) frappe et en lance aussi. Leurs combats sont ceux de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/sim/shaman) à la révision épinglée. Restauration garde ses statistiques, comme les autres soigneurs ([les neuf classes](CLASSES.md)). [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats des deux premiers à leur niveau, et les statistiques ont leurs propres poids.
 
 En bref : pour les deux, l’écart moyen avec WoWSims est sous 0,2 % à une cible, et un combat coûte moins cher que celui du Voleur. Aucun écart plus grand que le hasard ne reste sans explication.
 
@@ -206,6 +206,13 @@ Chacune vient du code Go de la révision épinglée. `tests/enhancement.py` en j
 - Les trois livres, Horion de flammes de rang 6, Force de la terre de rang 5 et Grâce aérienne de rang 3 : sont-ils en jeu ?
 
 ## Avant le niveau 60
+
+**Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort prend le dernier rang appris, et la liste est celle des vrais Chamans :
+
+- **Amélioration** : Langue de feu sur l’arme, puis Furie-des-vents au niveau 30. Horion de terre, Frappe-tempête, Éclair à cinq charges, ses totems. Horion de flammes et Totem incendiaire avant le niveau 30 seulement. L’Atelier compare les enchantements d’arme qu’il a appris, à leur rang.
+- **Élémentaire** : Horion de flammes, Chaîne d’éclairs, Éclair. Avant le niveau 30, aussi Horion de terre et Totem incendiaire. Ses coups d’arme comptent alors en jeu et pas dans la bêta : elle le sous-estime.
+
+Langue de feu, rang 2, fait deux points de moins par coup que sa ligne dans le jeu ne le dit : DeltaSim suit les vrais coups.
 
 Ses trois rôles ont chacun leur ligne dans `Path.lua`. Les nombres viennent d’un petit calcul, qui n’est pas dans le dépôt : un Chaman habillé pour son niveau tue des monstres seul, ou soigne dans un donjon, avec les rangs de sorts, les talents, la mana et les créatures de la référence. La nourriture, l’eau, la marche entre deux monstres et la mana de base avant le niveau 60 y sont supposées. Ils trient les pièces et ne s’affichent jamais.
 

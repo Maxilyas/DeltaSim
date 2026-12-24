@@ -8,13 +8,17 @@ sys.path.insert(0,str(root/'tools'))
 import advice
 
 WORN={('PALADIN',38):"16=13042,1=3836,3=4835,5=2870,7=4831,8=8160,11=2933"}
-ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','MAGE':'frost','HUNTER':None,'SHAMAN':'enhancement','DRUID':'cat'}
+# One name for each engine: its class, then its role when the class has two. The role is the page that the player reads.
+ROLE={'PALADIN':'retribution','ROGUE':None,'WARRIOR':'fury','MAGE':'frost','HUNTER':None,'PRIEST':'shadow','WARLOCK':'affliction',
+ 'SHAMAN':'elemental','SHAMAN.enhancement':'enhancement','DRUID':'balance','DRUID.cat':'cat'}
 # The points of the way that the addon advises, in its order: the offline client gives no talents.
 LEARNED={'ROGUE':{20:'-320032001',30:'-320033011201131',40:'-3200330212012321051',55:'025300002-3200330212012321351'},
  'PALADIN':{20:'--05203001',38:'--0523301120130134',40:'--05233011201301351'},
  'WARRIOR':{20:'-05051',30:'-0505300340001',40:'-050530035122100211'},
  'HUNTER':{20:'53200001',30:'53200015041',40:'5320001505101251'},
- 'SHAMAN':{20:'-0520301',30:'-0530303100312',40:'-05303031003121225'},'DRUID':{20:'-50230001',30:'-502300021230021',40:'-50230002123112125001'},
+ 'PRIEST':{20:'02--00522',30:'02--005520012013',40:'02--5055210120130004'},'WARLOCK':{20:'155',30:'25500303000201',40:'25500313000201351'},
+ 'SHAMAN':{20:'2500301',30:'3500331023001',40:'3500331023101351'},'DRUID':{20:'551',30:'553222011',40:'5532220115001301'},
+ 'SHAMAN.enhancement':{20:'-0520301',30:'-0530303100312',40:'-05303031003121225'},'DRUID.cat':{20:'-50230001',30:'-502300021230021',40:'-50230002123112125001'},
  'MAGE':{20:'2300002--04',30:'2300002--0520300301',40:'2300002--0532300301013012'}}
 LUA='''
 V,B,Q,L=S.verdict,S.beta,S.guess,S.loot
@@ -37,24 +41,23 @@ function pieces(most,salt)
 end
 function settle() for i=1,40 do pcall(mockDrain,300);if not B.awake and S.auto.idle() then return end end error("the beta never rests") end
 '''
-def session(token,level,beta=True,worn=None):
-    vm=advice.session(token,ROLE[token],level,'Alliance',worn or WORN.get((token,level),''),talents=LEARNED.get(token,{}).get(level,''))
+def session(name,level,beta=True,worn=None):
+    vm=advice.session(name.split('.')[0],ROLE[name],level,'Alliance',worn or WORN.get((name,level),''),talents=LEARNED.get(name,{}).get(level,''))
     vm.execute(LUA,name='tests/beta.py')
-    if level in LEARNED.get(token,{}):vm.execute('assert(not S.live.unreadable and M.points(S.live.talents)==level-9,"these talents are not those of this level")')
+    if level in LEARNED.get(name,{}):vm.execute('assert(not S.live.unreadable and M.points(S.live.talents)==level-9,"these talents are not those of this level")')
     if beta:vm.execute('B.set(true);assert(B.on());settle()')
     return vm
 
-def switch():
+def switch(name,level):
     """Off, the addon says what it said before, word for word. On, then off again: the same words are back."""
-    for token,level in (('PALADIN',38),('ROGUE',30),('WARRIOR',30),('MAGE',30),('HUNTER',30)):
-        vm=session(token,level,False)
-        print(vm.execute('''
-assert(B.possible() and not B.on() and S.worth()==nil and S.sheet.at==nil)
+    vm=session(name,level,False)
+    print(vm.execute('''
+assert(B.possible() and not B.on() and S.worth()==nil and S.sheet.at==nil and B.hint()==S.text("beta.hint"))
 local list,before=pieces(12,5),{}
 for j,one in ipairs(list) do before[j]=lines(one.item.id,true);assert(not before[j]:find("DPS",1,true) or before[j]:find("DPS",1,true) and S.companion.applies(),before[j]) end
 local engine,unit=S.engine,S.unit
 B.set(true);settle()
-assert(B.on() and S.engine==S.class.engine and S.sheet.at==level and S.live.at==level and not S.profile().error,S.profile().error)
+assert(B.on() and B.hint()==nil and S.engine==S.class.engine and S.sheet.at==level and S.live.at==level and not S.profile().error,S.profile().error)
 local told=0
 for j,one in ipairs(list) do lines(one.item.id) end
 settle()
@@ -63,11 +66,11 @@ assert(told>=8,told.." of "..#list.." pieces have their DPS")
 B.set(false);pcall(mockDrain,2000)
 assert(not B.on() and S.engine==engine and S.unit==unit and S.sheet.at==nil and S.live.at==nil and S.worth()==nil)
 for j,one in ipairs(list) do local now=lines(one.item.id,true);assert(now==before[j],before[j].."\\n---\\n"..now) end
-return string.format("%s level %d: the same words before and after, %d pieces of %d with their DPS meanwhile OK",S.class.key,level,told,#list)'''))
+return string.format("%s level %d: the same words before and after, %d pieces of %d with their DPS meanwhile OK",B.who(),level,told,#list)'''))
 
-def honest(token,level):
+def honest(name,level):
     """What the page tells of a piece, against fights that it never saw: nearly always inside its margin."""
-    vm=session(token,level)
+    vm=session(name,level)
     print(vm.execute('''
 local base=L.baseline()
 local ref=M.build(base,DeltaSimDB);assert(not ref.error and ref.level==level and ref.target.level==level and ref.target.front,tostring(ref.error))
@@ -99,7 +102,7 @@ end
 assert(all>=18,all);assert(inside[1]>=all-3 and inside[2]>=all-2,inside[1].." and "..inside[2].." of "..all..far)
 local dps,n=B.total()
 assert(math.abs(dps/worn.dps-1)<.04,dps.." and not "..worn.dps)
-return string.format("%s level %d: %.0f DPS; %d pieces, the estimate is %.2f %% of the DPS away, for pieces worth %.2f %%; inside its margin %d times, with fights of their own %d times OK",S.class.key,level,dps,all,100*sum/all,100*worth/all,inside[1],inside[2])'''))
+return string.format("%s level %d: %.0f DPS; %d pieces, the estimate is %.2f %% of the DPS away, for pieces worth %.2f %%; inside its margin %d times, with fights of their own %d times OK",B.who(),level,dps,all,100*sum/all,100*worth/all,inside[1],inside[2])'''))
 
 def bar():
     """The bar, its number and its colour say the same thing, and the list is in the order of what it says."""
@@ -151,7 +154,7 @@ assert(S.live.level==60 and not B.on() and not B.possible() and S.sheet.at==nil 
 return "Level 60: "..some.." answers for later are the same to the last digit with the beta, and nothing of it is left at level 60 OK"'''))
 
 def roles():
-    """A Paladin who heals or tanks has no fights: nothing of the beta is his. Neither is it of a class that waits for its turn."""
+    """A Paladin who heals or tanks has no fights: nothing of the beta is his. Neither is it of a character who is not there yet."""
     vm=session('PALADIN',38,False)
     print(vm.execute('''
 -- Off, one button of the page offers it, and the page of the role says that it exists. A click, and the number is there.
@@ -169,28 +172,34 @@ return "Offered in one click, and the roles stay at the bottom of the page OK"''
     print(vm.execute('''
 DeltaSimDB.beta=true
 S.roles.choose("holy");pcall(mockDrain,20000)
-assert(not B.possible() and not B.on() and S.engine==nil and S.sheet.at==nil and S.worth()==nil)
+assert(not B.possible() and not B.on() and S.engine==nil and S.sheet.at==nil and S.worth()==nil and B.hint()==nil)
 S.roles.choose("retribution");pcall(mockDrain,20000)
 assert(B.on() and S.engine=="mana" and S.sheet.at==level)
 return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
-    vm=advice.session('WARLOCK','affliction',30,'Alliance','')
-    vm.execute('DeltaSimDB.beta=true;S.read()')
-    assert not vm.eval('S.beta.possible() or S.beta.on()') and vm.eval('S.engine')is None and vm.eval('S.fight.ways().dps')is None
-    print("A Warlock waits for his turn OK")
-    # Where a real fight stands among those of real players: the words follow the table, and every class of the beta has one.
+    # Before the first level of the beta, the page says which one it is: ten, or the one that teaches a Druid to be a cat.
+    for name,level,first in (('WARLOCK',9,10),('DRUID.cat',19,20),('DRUID',19,None),('WARLOCK',10,None)):
+        vm=advice.session(name.split('.')[0],ROLE[name],level,'Alliance','')
+        vm.execute('DeltaSimDB.beta=true;S.read();mockDrain(20000)')
+        on,hint=vm.eval('S.beta.on()'),vm.eval('S.beta.hint()')
+        assert on==(first is None) and hint==(None if on else vm.eval('S.text')('beta.soon',first)),(name,level,on,hint)
+        assert on or vm.eval('S.engine')is None and vm.eval('S.fight.ways().dps')is None
+    print("Level 10 opens it, and level 20 for a cat OK")
+    # Where a real fight stands among those of real players: the words follow the table. Seven Elemental Shamans are no crowd.
     said=vm.execute('''
-local B,out=DeltaSim.beta,{}
-for key in pairs(B.from) do assert(B.real[key] and DeltaSim.texts["folk."..key],key);local r=B.real[key];assert(r[1]>=30 and r[2]<r[3] and r[3]<r[4],key);out[#out+1]=key end
+local B,out,crowd=DeltaSim.beta,{},0
+for key,r in pairs(B.real) do assert(DeltaSim.texts["folk."..key],key);assert(r[1]>=20 and r[2]<r[3] and r[3]<r[4],key);out[#out+1]=key;crowd=crowd+r[1] end
 DeltaSim.class={key="PALADIN"}
 for ratio,word in pairs({[1.3]="top",[1.1]="high",[.95]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
-DeltaSim.class={key="PRIEST"};assert(B.place(1)==nil)
-table.sort(out);return table.concat(out,", ")''')
+DeltaSim.class={key="SHAMAN",combat={key="SHAMAN.enhancement"}};assert(B.who()=="SHAMAN.enhancement" and B.place(.9)=="top")
+DeltaSim.class={key="SHAMAN",combat={}};assert(B.who()=="SHAMAN" and B.place(.9)==nil)
+table.sort(out);assert(#out==10);return table.concat(out,", ")..", "..crowd.." outfits"''')
     print("Where a real fight stands among real players: %s OK"%said)
 
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
-    for token,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551)):
-        vm=session(token,level)
+    for name,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551),
+     ('PRIEST',40,8106,8105),('WARLOCK',40,7641,1106),('SHAMAN',40,10391,6041),('SHAMAN.enhancement',40,10412,8046),('DRUID',40,8950,8949),('DRUID.cat',40,5201,3029)):
+        vm=session(name,level)
         print(vm.execute("""
 local rank,older=%d,%d
 local function dps(ask)
@@ -203,13 +212,14 @@ local less,missing=dps(function(id) return id~=rank end)
 assert(missing[rank] and not missing[older] and less<all,less.." "..all)
 local silent,none=dps(function() return false end)
 assert(not next(none) and silent==all)
-return string.format("%%s level %%d: %%.0f DPS, %%.0f without the last rank of one technique, and a client that knows none is not believed OK",S.class.key,level,all,less)"""%(rank,before)))
+return string.format("%%s level %%d: %%.0f DPS, %%.0f without the last rank of one technique, and a client that knows none is not believed OK",B.who(),level,all,less)"""%(rank,before)))
 
 def early():
     """The Legacy of an account gives the points of talents up to five levels early (Talented): one player in three. What a talent teaches is
     played as soon as it is taken, and the workshop counts the points that he really has."""
     for token,role,level,code,word in (('PALADIN','retribution',15,'--05203001','Seal of Command'),('WARRIOR','fury',35,'-050530035122100211','Bloodthirst'),
-     ('WARRIOR','arms',35,'30303213132215101','Mortal Strike'),('MAGE','arcane',25,'230005203100311','Arcane Wrath')):
+     ('WARRIOR','arms',35,'30303213132215101','Mortal Strike'),('MAGE','arcane',25,'230005203100311','Arcane Wrath'),
+     ('SHAMAN','enhancement',20,'-055030110001','Stormstrike')):
         vm=advice.session(token,role,level,'Alliance','',talents=code);vm.globals().word=word
         vm.execute(LUA,name='tests/beta.py');vm.execute('B.set(true);assert(B.on());settle()')
         print(vm.execute('''
@@ -293,4 +303,5 @@ PARTS=("switch","honest","bar","sixty","roles","learned","early","real","hunter"
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS
-    parallel.run("beta",[(name,args) for name in names for args in ([(t,l) for t in ("PALADIN","ROGUE","WARRIOR","MAGE","HUNTER") for l in (20,40)] if name=="honest" else [()])])
+    each=dict(honest=[(name,level) for name in ROLE for level in (20,40)],switch=[(name,38 if name=="PALADIN" else 30) for name in ROLE])
+    parallel.run("beta",[(name,args) for name in names for args in each.get(name,[()])])

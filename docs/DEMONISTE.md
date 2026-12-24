@@ -1,6 +1,6 @@
 # Le Démoniste et son démon
 
-Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. Avant le niveau 60, il compare des statistiques, avec [ses propres poids](#avant-le-niveau-60).
+Au niveau 60, l’Affliction, la Démonologie et la Destruction se battent : cinq façons de jouer, celles de la [page de WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/warlock/dps), avec leurs talents, leurs tenues et leurs priorités, à la révision épinglée. Affliction et Destruction en est partie le 21 décembre 2026 : `tools/kept` garde sa liste et sa tenue de raid. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue ses combats à son niveau, et ses statistiques ont leurs propres poids.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, un combat coûte moins cher que celui du Voleur, et l’horloge est celle du [Mage](MAGE.md). Sa vie n’est jamais comptée : Connexion suppose que quelqu’un le soigne, et la page Combat le dit.
 
@@ -126,7 +126,16 @@ La page de la référence ne publie aucun poids, mais son simulateur les donne :
 
 ## Avant le niveau 60
 
-Aucun combat n’est joué avant le niveau 60, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Le moteur n’y a rien changé.
+**Avec la bêta** ([AVANT-60.md](AVANT-60.md)), chaque sort et chaque démon prend le dernier rang appris, et la liste est celle des vrais Démonistes :
+
+- **Ses maux d’abord** : Bane of Agony, Corruption, Siphon de vie, Immolation, puis Trait de l’ombre. Avec Wrack, lui, sans Immolation.
+- **Douleur brûlante** avec la Marque démoniaque. En Destruction, Conflagration et Brûlure de l’ombre en plus.
+- **La baguette** finit les cinq dernières secondes avant le niveau 40, sauf avec Wrack ou la Marque.
+- **Le démon qui est à côté de lui**, un Diablotin sinon. Sur 160 vrais Démonistes, 84 ont un Diablotin et 55 une Succube.
+
+Deux nombres viennent des vrais combats, parce que WoWSims ne les a pas : le démon a cinq points de critique de plus, et le Diablotin lance un trait toutes les 2,44 secondes. Sa mana avant le niveau 60 et les rangs qu’il a appris sont supposés.
+
+Sans la bêta, la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 Ses trois rôles ont chacun leur ligne dans `Path.lua`. Les nombres viennent d’un petit calcul, qui n’est pas dans le dépôt : un Démoniste habillé pour son niveau tue des monstres seul, l’un après l’autre, puis entre dans un donjon, avec les rangs de sorts, les talents, les démons, les créatures, la nourriture et l’eau de la référence. La vie et la mana de base avant le niveau 60, la marche entre deux monstres et la part des coups que prend son démon y sont supposées. Ils trient les pièces et ne s’affichent jamais.
 

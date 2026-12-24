@@ -4,18 +4,26 @@
 
 Sans date. L’ordre peut changer avec les retours des joueurs.
 
-1. **Confirmer la 0.33 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
+1. **Confirmer la 0.34 en jeu.** Presque tout a été vérifié dans un client simulé : [ce qui reste à voir](ETAT.md#à-essayer-en-jeu).
 2. **Passer de bêta à stable sur [CurseForge](https://www.curseforge.com/wow/addons/deltasim).** La fiche est publique et GitHub y envoie chaque version, en bêta. Le passage à stable vient après l’essai en jeu ([le réglage](docs/PUBLIER.md#5-les-réglages-facultatifs)).
-3. **Le DPS « bêta » avant le niveau 60 pour les quatre classes qui restent** : le Démoniste, le Prêtre Ombre, le Chaman et le Druide ([ce qu’il faut à une classe](docs/AVANT-60.md#donner-la-bêta-à-une-autre-classe)).
-4. **Allumer la bêta d’office**, quand elle aura servi en jeu sans surprise.
-5. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
-6. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
+3. **Allumer d’office la bêta d’avant le niveau 60**, quand elle aura servi en jeu sans surprise.
+4. **Le Prêtre Châtiment**, dès que WoWSims publie sa liste de priorités : c’est le dernier rôle qui fait des dégâts sans combats simulés. Pas de moteur sans cette mesure.
+5. **La 1.0**, quand l’addon aura servi à d’autres joueurs sans surprise.
 
 Le reste du travail est dans [ETAT.md](ETAT.md#à-faire-dans-le-code). Une idée ou un défaut se signale dans les [demandes GitHub](https://github.com/Maxilyas/DeltaSim/issues).
 
 ## Historique
 
 Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge](docs/CURSEFORGE.md).
+
+### 0.34.0 · 24 décembre 2026 · Les neuf classes ont leur DPS dès le niveau 10
+
+- **Mon DPS (bêta) pour tout le monde** : le Démoniste, le Prêtre Ombre, le Chaman Élémentaire ou Amélioration et le Druide Équilibre ou Chat rejoignent les cinq premières classes. Du niveau 10 au niveau 59, et dès le niveau 20 pour un Chat, qui y apprend sa forme ([ce que chacun joue](docs/AVANT-60.md#le-combat-joué)).
+- **Vérifié deux fois** : 760 personnages de plus rejoués contre WoWSims, à 0,10 % près en moyenne au plus. Et 2,47 millions de coups de 1 147 vrais personnages, lus dans des rapports publics ([les mesures](docs/AVANT-60.md#ce-qui-le-prouve)).
+- **Où tu te situes**, pour chaque rôle : un Chaman Amélioration se compare aux Chamans Amélioration, un Chat aux Chats. Seul l’Élémentaire attend plus de joueurs.
+- **Le démon qui t’accompagne** compte dans le DPS d’un Démoniste. Change-le, le nombre change.
+- **Les enchantements d’arme du Chaman** se comparent à ton niveau dans l’Atelier, avec les rangs que tu as appris.
+- **Avant le niveau 10**, DeltaSim dit quand ton DPS arrivera, au lieu de te renvoyer au niveau 60.
 
 ### 0.33.0 · 24 décembre 2026 · Cinq classes ont leur DPS, et tu te compares aux vrais joueurs
 

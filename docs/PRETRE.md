@@ -1,6 +1,6 @@
 # Le Prêtre Ombre
 
-Au niveau 60, le rôle **Ombre** a un moteur. Il joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. Les trois autres rôles gardent leurs statistiques et leurs points. WoWSims publie des poids pour le Châtiment, mais aucune liste de sorts : rien ne dit comment il se bat. Avant le niveau 60, personne ne se bat ([ses poids à lui](#avant-le-niveau-60)).
+Au niveau 60, le rôle **Ombre** a un moteur. Il joue la page du Prêtre de [WoWSims Forever](https://github.com/wowsims/forever/tree/4226019690c510b59e35680e867ee602dab5374a/ui/specs/priest/dps) à la révision épinglée : ses talents, sa liste de priorités, sa tenue de raid. Les trois autres rôles gardent leurs statistiques et leurs points. WoWSims publie des poids pour le Châtiment, mais aucune liste de sorts : rien ne dit comment il se bat. [Avant le niveau 60](#avant-le-niveau-60), une bêta joue les combats de l’Ombre à son niveau, et les statistiques ont leurs propres poids.
 
 En bref : l’écart moyen avec WoWSims est sous 0,2 % à une cible, chaque talent et chaque choix de jeu a été comparé seul, et un combat coûte moins de la moitié de celui du Voleur.
 
@@ -122,7 +122,9 @@ Et, propre à DeltaSim : la distance de 20 mètres, le temps de réaction, le qu
 
 ## Avant le niveau 60
 
-Aucun combat n’est joué, aucun DPS n’est montré : la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Le moteur n’y change rien. Les nombres du Prêtre choisissent quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`) :
+**Avec la bêta** ([AVANT-60.md](AVANT-60.md)), l’Ombre se bat à son niveau, chaque sort au dernier rang appris : Mot de l’ombre : Douleur, Attaque mentale, puis Fouet mental, ou Châtiment avant de l’apprendre. Peste dévorante seulement avec Devouring Contagion. La baguette finit la créature jusqu’à la Forme d’Ombre, qui s’en passe : les huit dernières secondes avant le niveau 30, cinq ensuite. Mot de l’ombre : Mort et Étreinte vampirique sont laissés de côté, alors que 30 à 50 % et 31 à 94 % des vrais en Forme d’Ombre les lancent.
+
+Sans la bêta, la page compare des statistiques ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)). Les nombres du Prêtre choisissent quelles pièces sont proposées et dans quel ordre (`basis`, dans `Path.lua`) :
 
 | Rôle | Ce qui pèse, en dégâts des sorts ou en soins |
 | --- | --- |

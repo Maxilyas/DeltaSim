@@ -457,7 +457,7 @@ local function early(m)
  m.sub=T("fight.levelSub")
  m.band={title=T("fight.levelTitle"),part=S.live.level/60,at=T("fight.levelAt",S.live.level),text=T("fight.levelThen")}
  local go=ways()
- local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),T(go.dps and "beta.offer" or "fight.levelWhy"),not go.dps and T("fight.levelNow") or nil},actions={go.items,go.places,go.road,go.dps}}
+ local known={title=T("fight.counts"),groups={},how=T("role.how"),text={T("fight.colors"),go.dps and T("beta.offer") or S.beta.hint() or T("fight.levelNow"),not go.dps and S.beta.hint() and T("fight.levelNow") or nil},actions={go.items,go.places,go.road,go.dps}}
  for _,side in ipairs(S.path.ways()) do
   local names=S.path.names(side)
   if #names>0 then known.groups[#known.groups+1]={word=S.path.word(side),text=(table.concat(names,", "):gsub("^%l",string.upper))} end
@@ -548,7 +548,7 @@ local function played(m,p)
  end
  advised(known.groups,"role."..S.class.key.."."..now.key)
  known.how=T("role.how")
- known.text={T("role.colors"),T(go.dps and "beta.offer" or "role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
+ known.text={T("role.colors"),go.dps and T("beta.offer") or S.beta.hint() or T("role.noFight"),T(R.fights(now) and "role.fightsLater" or S.live.level==60 and (#now.profiles>0 and "role.pointsOff" or "role.noPoints") or #now.profiles>0 and "role.pointsLater" or "role.noPointsLater")}
  m.known=known
 end
 function F.model()

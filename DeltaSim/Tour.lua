@@ -71,6 +71,8 @@ function Z.words()
   -- Under each piece of a role that nothing fights for stands its item level too.
   local early=low() or s.key=="sheet" and S.facts.available()
   local text=T("tour."..s.key..(early and S.texts["tour."..s.key.."Low"] and "Low" or "Text"))
+  local hint=s.key=="answer" and S.beta.hint()
+  if hint then text=text.."\n"..hint end
   -- One block for each idea, from the top.
   local at=out+72
   for part in text:gmatch("[^\n]+") do

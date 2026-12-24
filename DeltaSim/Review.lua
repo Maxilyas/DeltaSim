@@ -508,7 +508,8 @@ local function counted(ui,F,T,r,X,Y,w,h)
  if #rows==0 then F.text(ui,X+20,y+10,w-40,40,T("real.noDetail"),F.dim,13,nil,2) end
  F.scroll(ui,X+w-9,y,shown*30-4,R.page,shown,#rows,function(step) R.page=(R.page or 1)+step end)
  if arms then weapons(ui,F,T,arms,X,Y+h-60-block,w) end
- F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(S.live.level<60 and "real.low" or "real.only"),12,w-44,2),F.dim,12,nil,2)
+ local hint=S.beta.hint()
+ F.text(ui,X+20,Y+h-54,w-40,40,F.lay(T(S.live.level<60 and "real.low" or "real.only")..(hint and " "..hint or ""),12,w-44,2),F.dim,12,nil,2)
 end
 -- The measures as text. The client lets a player copy out of a box, and nothing leaves by itself.
 local function copying(ui,F,T,X,Y,w,h)

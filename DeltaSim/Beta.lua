@@ -9,17 +9,17 @@ local S,M,L=DeltaSim,DeltaSimProfiles,DeltaSim.loot
 local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
--- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10,HUNTER=10}
-B.from=from
+-- The first level where the fights of the nine classes were checked.
+local FROM=10
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
 B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01},
- ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81}}
+ ["SHAMAN.enhancement"]={43,.61,.72,.85},["DRUID.cat"]={23,.62,.73,.81},PRIEST={23,.66,.71,.83},DRUID={20,.62,.70,.81},WARLOCK={111,.62,.71,.84}}
 -- Their name in B.real and in the texts: the class, or the role of a class that has two engines.
 function B.who() return S.class and (S.class.combat and S.class.combat.key or S.class.key) end
 function B.among() return B.real[B.who() or ""] end
--- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
+-- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for an Elemental Shaman: only
+-- seven of them were read, which is no crowd.
 function B.place(ratio)
  local r=B.among()
  if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
@@ -37,19 +37,25 @@ local function combat() return InCombatLockdown() or UnitAffectingCombat("player
 local function clock() return debugprofilestop and debugprofilestop() or GetTime()*1000 end
 local function plain(v) return not (issecretvalue and issecretvalue(v)) end
 
--- Can this class fight at the level of this character? Then: does his role? One of them can need more levels than the other: a cat has no
--- form before level 20 (DruidCat.lua).
+-- Can he fight at his level? Then: does his role? One of them can need more levels than the other: a cat has no form before level 20
+-- (DruidCat.lua).
+local function first() return math.max(FROM,S.class.combat and S.class.combat.first or 0) end
 local function reached()
  local level=S.live and S.live.level
- local first=S.class and from[S.class.key]
- local own=first and S.class.combat and S.class.combat.first or 0
- return level~=nil and first~=nil and level>=first and level>=own and level<60 and S.class.engine~=nil or false
+ return level~=nil and S.class~=nil and S.class.engine~=nil and level>=first() and level<60 or false
 end
-function B.possible() return reached() and (not S.roles.now or S.roles.fights()) or false end
+local function kills() return not S.roles.now or S.roles.fights() end
+function B.possible() return reached() and kills() or false end
 local function wanted() return DeltaSimDB~=nil and DeltaSimDB.beta==true end
 function B.on() return wanted() and B.possible() end
 -- Before the role of the character is known (Roles.lua).
 function B.level() return wanted() and reached() end
+-- Why no DPS stands there, in one sentence: it waits for a click, or for a level. Nothing for a role that does not kill, nor once it is on.
+function B.hint()
+ local level=S.live and S.live.level
+ if not level or level>=60 or not S.class or not S.class.engine or not kills() or B.on() then return end
+ return level<first() and S.text("beta.soon",first()) or S.text("beta.hint")
+end
 -- Level 60 or the beta: is there a DPS for the worn equipment?
 function B.plays() return S.live~=nil and (S.live.level==60 or B.on()) end
 

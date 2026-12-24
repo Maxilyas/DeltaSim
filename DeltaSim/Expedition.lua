@@ -126,6 +126,8 @@ local function frame(ui,v,X,Y)
  elseif S.facts.available() then at=S.texts[at.."Low"] and at.."Low" or at elseif S.ep then at="plain."..at end
  local help=S.texts[at] and not (v.past or v.real) and T(at)
  if help then
+  local hint=(v.page==1 or v.page==3) and S.beta.hint()
+  if hint then help=help.."\n"..hint end
   local hx=X+WIDE/2+long(v.title,18)/2+10
   F.help(ui,hx,Y+15,18,help)
  end

@@ -1,4 +1,4 @@
-# DeltaSim 0.33.0 • Player guide
+# DeltaSim 0.34.0 • Player guide
 
 [Home](../README.md) · [Accuracy](../VALIDATION.md) · [Contributing](../CONTRIBUTING.md) · [Français](GUIDE.md)
 
@@ -56,7 +56,7 @@ The middle of the bar is your item. The bright part shows the gap, the pale part
 
 ![A level 27 Rogue](media/en/niveau-27.jpg)
 
-DeltaSim compares the stats of both items. Five classes can also read [a DPS at their own level](#a-dps-at-your-level-in-beta).
+DeltaSim compares the stats of both items. From level 10 on, a beta adds [a DPS at your level](#a-dps-at-your-level-in-beta).
 
 - **The bar answers at a glance**: green is better, red is worse, amber is uncertain. Its dark part shows the margin. On its right stands the difference that weighs the most, never a DPS.
 
@@ -68,13 +68,13 @@ DeltaSim compares the stats of both items. Five classes can also read [a DPS at 
 
 ### A DPS at your level, in beta
 
-The Retribution **Paladin**, the **Rogue**, the Arms or Fury **Warrior**, the **Mage** and the **Hunter** have a DPS from level 10 on. Click **My DPS (beta)** at the bottom of the Gear page. Every item then says how much DPS it adds or takes away, on the same bar, and your total stands at the bottom of the window.
+All nine classes have a DPS from level 10 on, in every role that deals damage. A Cat Druid waits for level 20, where he learns his form, and a Smite Priest has none. Click **My DPS (beta)** at the bottom of the Gear page. Every item then says how much DPS it adds or takes away, on the same bar, and your total stands at the bottom of the window.
 
 ![Worse, better, uncertain, in DPS](media/en/beta-infobulles.png)
 
 - **The fight**: you, alone against a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned. In melee, it faces you.
 - **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
-- **It is an estimate**, the one of a fight played alone, without a pause. Real players were played again: half of them do 0.9 to 1.2 times that number as a Paladin, 0.7 to 0.9 times as a Rogue, 0.7 to 1 times as a Warrior, 0.6 to 0.8 times as a Mage, 0.8 to 1 times as a Hunter ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French).
+- **It is an estimate**, the one of a fight played alone, without a pause. Real players were played again: half of them do 0.9 to 1.2 times that number as a Paladin, 0.8 to 1 times as a Hunter, 0.7 to 1 times as a Warrior, 0.7 to 0.9 times as a Rogue, 0.6 to 0.8 times in the other classes ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French).
 - **And you?** Combat page, **My real fights**: your DPS, the estimate, and a green bar for the half in the middle of the real players of your class. After one minute of fights, a sentence places you among them. The fight log adds them up.
 - **To turn it off**: Settings, **My fight**.
 
@@ -149,7 +149,7 @@ Your damage by ability, the same character in solo play, in a dungeon and in a r
 
 ![Your real DPS, ability by ability](media/en/vrais-combats.jpg)
 
-**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help give the other classes a DPS below level 60. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
+**The fight log** is off at first. Turn it on to keep all your fights in your own files, then **Copy my measures** if you want to help the beta. No name is written in it, and nothing leaves by itself. It also shows what each of your weapons gave, and your DPS level after level, in **My progress**:
 
 ![Your real DPS, level after level](media/en/vrai-dps.jpg)
 
