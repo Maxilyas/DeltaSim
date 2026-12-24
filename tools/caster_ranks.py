@@ -7,8 +7,9 @@ Two files of the reference say everything: sim/<class>/spell_data_auto_gen.go na
 sim/core/spelldata/spells_auto_gen.go their rows. A rank that a book of a raid teaches (book_ranks.go) is left out: nobody below
 level 60 has it. What all the ranks of a spell share, its school, its range, its cooldown and the talents that change it, stays in the
 row of level 60 (Casters.lua): this tool stops if a rank says otherwise. DELTASIM_REFERENCE names another checkout.
+The school of each wand comes from its database, assets/database: what a debuff adds to a school, it adds to these shots.
 Read by DeltaSim/CasterProfiles.lua (D.known). To add a class: its line in CLASSES, its file in DeltaSim.toc."""
-import re,subprocess,sys
+import json,re,subprocess,sys
 import eol
 import paladin_ranks as rows
 root,ref,data,place,number=rows.root,rows.ref,rows.data,rows.place,rows.number
@@ -46,6 +47,13 @@ CLASSES={'MAGE':('Mage','sim/mage',[
  ('iceBarrier','IceBarrier',none),('blink','Blink',none),('mageArmor','MageArmor',none),('arcaneIntellect','ArcaneIntellect',gives)])}
 SAYS={blow:'the seconds of its cast, its points, what a level adds, how far it rolls, its share of the spell power',burn:'the same, then a tick of what it leaves: its points, its share, how many',
  missiles:'a channel: the seconds between two hits, how many, then the points of one, what a level adds, its share',none:'nothing more',gives:'what it gives'}
+SCHOOLS=dict(enumerate(('arcane','fire','frost','holy','nature','shadow'),1)) # proto/common.proto, SpellSchool; none is a blow
+def wands():
+    by={}
+    for name in ('db','leftover_db'):
+        for i in json.loads((ref/('assets/database/%s.json'%name)).read_text(encoding='utf8'))['items']:
+            if i.get('rangedWeaponType')==5:by.setdefault(SCHOOLS.get(i.get('spellSchool'),'physical'),set()).add(i['id'])
+    return 'wands={'+',\n'.join('%s={%s}'%(school,','.join(map(str,sorted(ids)))) for school,ids in sorted(by.items()))+'},'
 ladders={}
 def ladder(name):return [i for i in map(int,ladders[name].split(',')) if i not in rows.books]
 def show(v):return '%d'%v if v==int(v) else ('%.7f'%v).strip('0')
@@ -70,7 +78,7 @@ def text(key):
         what=SAYS.get(numbers) or SAYS[missiles]
         if what!=said:out.append('-- '+what);said=what
         out.append(word+'={'+','.join(r for _,r in ranks)+'},')
-    return '\n'.join(out)+'\n}\n'
+    return '\n'.join(out+['-- the school of each wand',wands()])+'\n}\n'
 if __name__=='__main__':
     wrong=0
     for key,(name,_,_) in CLASSES.items():

@@ -938,7 +938,8 @@ function E.NewFight(c)
 
  -- ---- the wand: a channel that costs no turn (core/wand.go, common/shared/wand_shoot.go). Its first shot leaves half a second later at the
  -- soonest, and a whole pace after the last cast, channel or shot. Before each shot the list is asked again: anything else that it finds
- -- takes the place. A shot has no spell power, pierces nothing and sets off what a blow would, not what a spell does. mult: what the talents of the class make of it.
+ -- takes the place. A shot has no spell power, pierces nothing and sets off what a blow would, not what a spell does; what the target takes more
+ -- of its school counts (own.bolt). mult: what the talents of the class make of it.
  local function wand(mult)
   local w=p.bow
   if not w then return end
@@ -962,7 +963,7 @@ function E.NewFight(c)
    local u=roll("wand")*100
    if u<miss then r.miss=r.miss+1;return end
    local amount=(low+span*roll("wand damage"))*mult
-   if solid then amount=armored(amount) end
+   if solid then amount=armored(amount) elseif own.bolt then amount=amount*own.bolt(w.school) end
    local critical=u>=100-(1-miss/100)*(p.spellCrit+crit)
    flying=flying+1
    arriveAt[flying],arriving[flying],arriveDamage[flying],arriveCrit[flying],sent[flying]=t+f.distance/20,shot,critical and amount*1.5 or amount,critical,t

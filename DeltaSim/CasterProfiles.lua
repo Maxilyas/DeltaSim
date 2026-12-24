@@ -308,8 +308,15 @@ function D.caps(p)
 end
 
 -- ---- the profile
--- The two wands whose shots are blows, that armor stops (SpellSchool of the reference's database).
-local solid={[287004]=true,[287036]=true}
+-- What a wand shoots: one of the schools, or a blow that armor stops (tools/caster_ranks.py).
+local schools
+local function shoots(id)
+ if not schools then
+  schools={}
+  for school,list in pairs(D.ranks and D.ranks.wands or {}) do for _,wand in ipairs(list) do schools[wand]=school end end
+ end
+ return schools[id]
+end
 -- b.at: the level where the fights are played, 60 when it says nothing. Below it the bare character is the one of Growth.lua, every
 -- spell has the last rank that this level can learn (D.known), and the wand joins the fight. b.unlearned: the ranks that the client
 -- says he has not learned, by spell. b.lack[18]: the points of skill that he lacks with a wand.
@@ -430,7 +437,7 @@ function M.build(b,settings)
  -- no list of the reference takes it in hand.
  local wand=low and db.items[b.gear[18]]
  if wand and wand.ranged==5 and M.fits(wand,18) and wand.low and (wand.speed or 0)>0 then
-  p.bow={type="Wand",speed=wand.speed,min=wand.low,max=wand.high,skill=-(b.lack and b.lack[18] or 0),school=solid[b.gear[18]] and "physical" or nil}
+  p.bow={type="Wand",speed=wand.speed,min=wand.low,max=wand.high,skill=-(b.lack and b.lack[18] or 0),school=shoots(b.gear[18])}
   p.wandHit=(t.hr or 0)/10+(t.hit or 0)+(t.rhit or 0)
  end
  if D.finish then D.finish(p,b,warn) end

@@ -28,11 +28,12 @@ function D.style(b)
  return best
 end
 -- The wand ends the creature: how many seconds of a fight, by level. A whole creature, with the walk to the next one, the water and the
--- food, takes the least time when the wand has the last half of its life below level 20, then its last fifth (docs/AVANT-60.md).
-local function ending(level) return level<20 and 8 or level<30 and 5 or level<40 and 4 or 3 end
+-- food, takes the least time when the wand has the last fifth of its life, where half of the real Mages hold it too, and its last half
+-- below level 20 (docs/AVANT-60.md).
+local function ending(level) return level<20 and 8 or level<40 and 5 or 4 end
 function D.finish(p) if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level)) or 0 end end
 -- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he does without.
-local shown={noFireBlast="fireBlast",noCone="coneOfCold",noLance="iceLance"}
+local shown={noFireBlast="fireBlast",noCone="coneOfCold",noLance="iceLance",noBarrier="iceBarrier"}
 function D.played(p,casts,fights)
  if p.bow then p.options.finishing=(casts[5019] or 0)*p.bow.speed/p.castSpeed/fights end
  for key,word in pairs(shown) do
@@ -565,23 +566,18 @@ function D.fight(c,f,own,k)
 
  -- ---- below level 60: what real Mages cast at one creature (docs/AVANT-60.md), by the tree that holds the most talents. What a list does
  -- without: anything that comes back in two minutes or more, Evocation, the gems. The wand goes on when the mana is short.
- local main,opening
+ local opening
  if low then
   local wand=k.wand(1+V(T,"wandSpecialization")/100)
   local finishing=wand and o.finishing or 0
-  local bolt,ball=S.frostbolt or S.fireball,S.fireball or S.frostbolt
   local AB=S.arcaneBlast
   local build=o.charges or 2 -- how many charges are gathered before the other spells
-  -- What a second of this spell deals, what it leaves on the enemy included.
-  local function pace(one)
-   local d=one.row.dot
-   return (k.expect(one)*(1-k.miss(one)/100)+(d and d.tick*d.count or 0))/max(1.5,k.castTime(one))
-  end
-  local function chosen()
-   if style=="frost" or not (S.frostbolt and S.fireball) then return bolt end
-   if style=="fire" or style=="frostfire" then return ball end
-   return pace(ball)>pace(bolt) and ball or bolt
-  end
+  -- The spell between the others, then the one that leaves first. Arcane: volleys that nothing pays for take the place of a bolt, five or
+  -- six a minute in the logs. Fire: Scorch for who has Improved Scorch. Each one takes less time on a whole creature than the bolt it replaces.
+  local bolt,ball=S.frostbolt or S.fireball,S.fireball or S.frostbolt
+  local main,first=bolt,bolt
+  if style=="arcane" or style=="arcaneFire" then main,first=S.arcaneMissiles or bolt,wrath or AB or bolt
+  elseif style~="frost" then main,first=V(T,"improvedScorch")>0 and S.scorch or ball,ball end
   local function low60(first)
    return function(mode)
     if (mode==AFTER or mode==FREE) and others() then return true end
@@ -595,12 +591,14 @@ function D.fight(c,f,own,k)
    end
   end
   local early={}
-  -- A Mage of Frost sends an Ice Lance behind a Frostbolt that finds the target frozen, once a single charge is left.
+  -- A Mage of Frost sends an Ice Lance behind a Frostbolt that finds the target frozen, once a single charge is left. Until level 30 his
+  -- Fire Blast helps too: half of them cast it, and a creature takes up to six per cent less time.
   early.frost=low60(function(mode)
    local one,at
    if useCone and S.coneOfCold and seen(chill)==5 then one,at=go(S.coneOfCold,mode,3);if one then return one,at end end
    if useLance and S.iceLance and count(fingers)==1 and k.casting()==S.frostbolt then one,at=go(S.iceLance,mode,4);if one then return one,at end end
    if S.iceBarrier and useBarrier and (not frigid.on or not shorter(3,frigid.till-now())) then one,at=go(S.iceBarrier,mode,5);if one then return one,at end end
+   if p.level<30 and useBlast and S.fireBlast and ready(S.fireBlast,.2) then return go(S.fireBlast,mode,6) end
   end)
   early.fire=low60(function(mode)
    local one,at
@@ -619,9 +617,7 @@ function D.fight(c,f,own,k)
   -- not, within the reach of Cone of Cold.
   opening=function()
    f.distance=5
-   main=main or chosen()
-   local one=own.list==early.arcane and wrath or main
-   if one then k.open(one) end
+   if first then k.open(first) end
   end
  end
 

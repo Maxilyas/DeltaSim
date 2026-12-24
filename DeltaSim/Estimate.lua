@@ -184,6 +184,7 @@ function Q.read(m,p)
    local skill=(b.skill or 0)-(a.skill or 0)
    if skill~=0 then add(terms,step(m,h.." skill",function(q) q[h].skill=(q[h].skill or 0)+3 end),skill/3) end
    if b.type~=a.type then local kind=b.type;add(terms,step(m,h.." type "..tostring(kind),function(q) q[h].type=kind end),1) end
+   if b.school~=a.school then local kind=b.school;add(terms,step(m,h.." school "..tostring(kind),function(q) q[h].school=kind end),1) end -- a wand
    if (b.two or false)~=(a.two or false) and not held then dark(h.." two") end
   elseif (a or b) and not (h=="oh" and empty) then dark(h) end
  end
