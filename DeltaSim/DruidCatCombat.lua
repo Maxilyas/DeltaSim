@@ -458,7 +458,7 @@ function E.NewFight(c)
  -- his weapon out of his form, one and a half for a spell (omen_of_clarity.go, omenSpeed).
  omen=function(seconds)
   local s=R.omen*MUL%MOD;R.omen=s
-  if c.known.omen and s/MOD<seconds/30 and t>=omenAt then omenAt=snap(t+10);clearFrom,clearUntil=snap(t+LATER),snap(t+LATER+15) end
+  if s/MOD<seconds/30 and t>=omenAt and c.known.omen then omenAt=snap(t+10);clearFrom,clearUntil=snap(t+LATER),snap(t+LATER+15) end
  end
  -- kind: 1 a swing, 2 a technique, 3 one that lands without damage, 4 the strike of Windfury Totem.
  landed=function(kind,list,from)
@@ -1199,23 +1199,23 @@ function E.NewFight(c)
   end
   local clear=clearUntil>t and clearFrom<=t
   local biteCost=clear and 0 or price.bite-discount
-  if useBite and form and left<=1 and cp>=2 and energy>=biteCost then return go(bite,0) end
+  if form and left<=1 and cp>=2 and useBite and energy>=biteCost then return go(bite,0) end
   if free then early() end
   if not form then return end
   -- Ferocious Bite while Rip has time left, with enough energy to spare.
-  local window=useBite and pd and cp>=least and ripUntil-t>=spare
+  local window=pd and cp>=least and ripUntil-t>=spare and useBite
   local waits=false
   if window then
    if clear then waits=energy<45 else waits=energy<enough and (energy<60 or cp<5 and (bf<2 or sa)) end
    if not waits and energy>=biteCost then return go(bite,0) end
   end
-  if useBite and bloodless and cp>=5 and energy>=95 then return go(bite,0) end
+  if bloodless and cp>=5 and energy>=95 and useBite then return go(bite,0) end
   if useShift and energy<=ceiling and shiftAt<=t+QUEUE+1e-9 then
    breathe()
    if mana>=fare() then return go(shift,shiftAt) end
   end
   if free then later() end
-  if useBite and cp>=5 and left<8 and (pd or energy<=55) and energy>=biteCost then return go(bite,0) end
+  if cp>=5 and left<8 and useBite and (pd or energy<=55) and energy>=biteCost then return go(bite,0) end
   if clear and behind then return go(shred,0) end
   local less=clear and 100 or discount
   local ripCost,shredCost,clawCost=max(0,price.rip-less),max(0,price.shred-less),max(0,price.claw-less)
@@ -1227,10 +1227,10 @@ function E.NewFight(c)
    if not waits and (cp<4 or energy>=pooling) then
     if sa then
      if behind and energy>=shredCost then return go(shred,0) end
-    elseif useClaw and energy>=clawCost then return go(claw,0) end
+    elseif energy>=clawCost and useClaw then return go(claw,0) end
    end
    -- Claw where Shred cannot land.
-   if useClaw and not behind and energy>=shredCost and (clear or not waits) and energy>=clawCost then return go(claw,0) end
+   if not behind and useClaw and energy>=shredCost and (clear or not waits) and energy>=clawCost then return go(claw,0) end
   end
   if useInnervate and free and energy<=30 and not clear and left>=15 and rare.innervateAt<=t+QUEUE then
    breathe()
