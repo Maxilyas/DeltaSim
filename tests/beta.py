@@ -180,7 +180,7 @@ return "Roles: only the one who strikes has a DPS below level 60 OK"'''))
 local B,out=DeltaSim.beta,{}
 for key in pairs(B.from) do assert(B.real[key] and DeltaSim.texts["folk."..key],key);local r=B.real[key];assert(r[1]>=30 and r[2]<r[3] and r[3]<r[4],key);out[#out+1]=key end
 DeltaSim.class={key="PALADIN"}
-for ratio,word in pairs({[1.3]="top",[1.0]="high",[.9]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
+for ratio,word in pairs({[1.3]="top",[1.1]="high",[.95]="mid",[.5]="low"}) do assert(B.place(ratio)==word,ratio) end
 DeltaSim.class={key="PRIEST"};assert(B.place(1)==nil)
 table.sort(out);return table.concat(out,", ")''')
     print("Where a real fight stands among real players: %s OK"%said)

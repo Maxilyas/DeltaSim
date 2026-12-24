@@ -41,7 +41,7 @@ Presque tout est joué dans un client simulé. Dans le vrai client, 1.60.1, des 
 
 Ce que la 0.31 en a changé, la barre du verdict surtout, et toute la bêta n’ont encore été vus par personne.
 
-De vrais combats de cinq classes, des niveaux 12 à 58, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
+De vrais combats de cinq classes, des niveaux 12 à 56, ont été comparés à [la bêta](docs/AVANT-60.md#ce-qui-le-prouve). Au niveau 60, aucun ne l’a été : WoWSims s’appuie déjà sur ces journaux.
 
 ## À essayer en jeu
 
