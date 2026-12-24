@@ -72,7 +72,7 @@ Le **Paladin** Vindicte, le **Voleur**, le **Guerrier** Armes ou Fureur, le **Ma
 
 - **Le combat** : toi, seul contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris. Au corps à corps, elle te fait face.
 - **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
-- **C’est une estimation**, celle d’un combat sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,8 et 1,1 fois ce nombre en Paladin, 0,7 et 0,9 fois en Voleur, 0,7 et 1 fois en Guerrier, 0,6 et 0,8 fois en Mage ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
+- **C’est une estimation**, celle d’un combat joué seul, sans temps mort. De vrais joueurs ont été rejoués : la moitié d’entre eux fait entre 0,9 et 1,2 fois ce nombre en Paladin, 0,7 et 0,9 fois en Voleur, 0,7 et 1 fois en Guerrier, 0,6 et 0,8 fois en Mage ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)).
 - **Et toi ?** Page Combat, **Mes vrais combats** : ton DPS, l’estimation, et une barre verte pour la moitié du milieu des vrais joueurs de ta classe. Au bout d’une minute de combats, une phrase te situe parmi eux. Le carnet les additionne.
 - **Pour l’éteindre** : Réglages, **Mon combat**.
 

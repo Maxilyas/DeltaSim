@@ -50,7 +50,7 @@ Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py
 
 ### Contre de vrais combats
 
-Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 705 personnages en montée de niveau, du niveau 12 au niveau 58, des cinq premières classes, et 1,57 million de coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire. Les règles de cette table viennent de la première lecture, 108 personnages et 346 000 coups.
+Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 705 personnages en montée de niveau, du niveau 12 au niveau 56, des cinq premières classes, et 1,57 million de coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire. Les règles de cette table viennent de la première lecture, 108 personnages et 346 000 coups.
 
 | Règle | Coups comptés | Mesuré | Calculé |
 | --- | ---: | ---: | ---: |
@@ -75,17 +75,19 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 
 **Le DPS entier.** Chaque personnage est rejoué par la bêta avec ses pièces, ses talents et sa puissance d’attaque, puis comparé à ce qu’il a fait contre une seule créature, pendant douze secondes ou plus. En groupe, il n’est de face qu’une partie du temps : ses propres coups parés ou bloqués disent laquelle.
 
+**Son niveau n’est pas dans un journal.** Il se déduit de ses points de talents, mais un joueur sur trois en a de un à cinq d’avance : l’Héritage de son compte les lui donne plus tôt (« Talented »). Ce que l’armure retient à ses coups blancs et à ses tirs dit alors le vrai ; pour un lanceur de sorts, les rangs qu’il lance et ce que ses pièces exigent (`logs.level`, `spells.py`). C’est le seul talent d’Héritage qui touche au combat.
+
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin Vindicte | 81 | 0,98 fois l’estimation | de 0,83 à 1,10 |
-| Voleur | 176 | 0,81 fois | de 0,73 à 0,89 |
-| Guerrier qui tue | 31 | 0,81 fois | de 0,69 à 0,96 |
-| Mage | 144 | 0,68 fois | de 0,60 à 0,80 |
+| Paladin Vindicte | 81 | 1,04 fois l’estimation | de 0,89 à 1,18 |
+| Voleur | 176 | 0,84 fois | de 0,74 à 0,94 |
+| Guerrier qui tue | 31 | 0,84 fois | de 0,74 à 0,99 |
+| Mage | 144 | 0,70 fois | de 0,61 à 0,80 |
 
-- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,00, 0,98, 0,96, 0,98 et 1,10 fois, par tranche de dix.
-- **Un Voleur fait un cinquième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
+- **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,07, 0,98, 1,06, 1,00 et 1,12 fois, par tranche de dix. Les meilleurs font mieux, portés par les améliorations de leur groupe.
+- **Un Voleur fait un sixième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier aussi.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
-- **Un Mage fait un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est 0,87 fois. Ses sorts, eux, frappent comme le calcul.
+- **Un Mage fait près d’un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
 ## Ce qui reste incertain

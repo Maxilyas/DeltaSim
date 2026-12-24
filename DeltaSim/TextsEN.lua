@@ -574,7 +574,7 @@ local T={
  ["beta.ratio.mid"]="Like many %s: %d%% of the estimate",
  ["beta.ratio.low"]="3 %s out of 4 do better: %d%% of the estimate",
  ["beta.short"]="One short fight says little: luck weighs in it. With the fight log, one minute of fights is enough to place you.",
- ["beta.folk"]="Real %s",["beta.among"]="%d outfits of real leveling %s, in dungeons, read in public reports.\nThe green zone is the half in the middle, the white line the middle. Nobody plays without a pause: the estimate would be a perfect fight.",
+ ["beta.folk"]="Real %s",["beta.among"]="%d outfits of real leveling %s, in dungeons, read in public reports.\nThe green zone is the half in the middle, the white line the middle. In a group, the buffs of others help them, and their pauses cost them.",
  ["beta.real"]="Real %s, in dungeons: half of them do %s to %s times this number.",
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Rogues",["folk.WARRIOR"]="Warriors",["folk.MAGE"]="Mages",["folk.HUNTER"]="Hunters",
  ["beta.model"]="Estimate",

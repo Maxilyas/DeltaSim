@@ -14,7 +14,7 @@ local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10}
 B.from=from
 -- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
 -- quarter of them does not reach, half of them, three quarters.
-B.real={PALADIN={81,.83,.98,1.10},ROGUE={176,.73,.81,.89},WARRIOR={31,.69,.81,.96},MAGE={144,.60,.68,.80},HUNTER={110,.78,.89,1.01}}
+B.real={PALADIN={81,.89,1.04,1.18},ROGUE={176,.74,.84,.94},WARRIOR={31,.74,.84,.99},MAGE={144,.61,.70,.80},HUNTER={110,.78,.89,1.01}}
 -- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
 function B.place(ratio)
  local r=S.class and B.real[S.class.key]
