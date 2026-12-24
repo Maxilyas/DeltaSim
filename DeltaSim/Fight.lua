@@ -298,7 +298,11 @@ local function sources(r)
 end
 local function note(c)
  -- What real players of his class did beside the same estimate (docs/AVANT-60.md).
- if c.key=="beta" then local seen="beta.real."..S.class.key;return T("beta.note")..(S.texts[seen] and " "..T(seen) or "") end
+ if c.key=="beta" then
+  local real=S.beta.real[S.class.key]
+  local function times(v) return S.comma((string.format("%.1f",v):gsub("%.0$",""))) end
+  return T(S.mana and S.mana.caster and "beta.noteCast" or S.mana and S.mana.hunter and "beta.notePet" or "beta.note")..(real and " "..T("beta.real",T("folk."..S.class.key),times(real[2]),times(real[4])) or "")
+ end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
  local aside=S.sheet and S.sheet.options and S.sheet.options.place or c.key~="solo" and c.front

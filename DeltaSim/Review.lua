@@ -394,8 +394,12 @@ local function report(ui,F,T,r,X,Y,w,h)
  local ratio=r.model and r.model>0 and r.dps/r.model
  -- The sentence first, then the two numbers behind it.
  -- Before level 60 the estimate is on trial as much as the player.
- local text=ratio and S.beta.on() and T("beta.ratio",math.floor(ratio*100+.5)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
- F.text(ui,X+20,Y+10,w-40,28,text,ratio and F.gold or F.ink,16)
+ local place,real
+ if ratio and S.beta.on() then place,real=S.beta.place(ratio) end
+ local function hundred(v) return math.floor(v*100+.5) end
+ local text=place and T("beta.ratio."..place,hundred(ratio),T("folk."..S.class.key),hundred(real[2]),hundred(real[4])) or ratio and S.beta.on() and T("beta.ratio",hundred(ratio)) or ratio and T(ratio>=1.05 and "real.above" or ratio>=.95 and "real.even" or "real.part",math.floor(ratio*100+.5)) or T("real.ask")
+ F.text(ui,X+20,Y+10,w-40,28,F.fit(text,16,w-40),ratio and F.gold or F.ink,16)
+ if place then ui.hit(X+16,Y+10,w-36,26,nil,text.."\n"..T("beta.among",real[1],T("folk."..S.class.key))) end
  F.text(ui,X+20,Y+38,w-126,20,F.fit(T("real.where",r.label or "",length(r.duration),r.scenario or T("real.sheet")),12,w-126),F.dim,12)
  S.share.button(ui,X+w-94,Y+37,function() return S.share.fight(r) end)
  local top=max(r.dps,r.model or 0,1)

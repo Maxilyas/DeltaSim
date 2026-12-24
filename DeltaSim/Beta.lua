@@ -10,8 +10,16 @@ local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
 -- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10,WARRIOR=10}
+local from={PALADIN=10,ROGUE=10,WARRIOR=10,MAGE=10}
 B.from=from
+-- What real players did beside the same estimate, in dungeons (docs/AVANT-60.md): how many outfits, then the share of the estimate that a
+-- quarter of them does not reach, half of them, three quarters.
+B.real={PALADIN={81,.83,.98,1.10},ROGUE={176,.73,.81,.89},WARRIOR={31,.69,.81,.96},MAGE={144,.60,.68,.80}}
+-- Where a share of the estimate stands among them: "top", "high", "mid" or "low", with their table. Nothing for a class without one.
+function B.place(ratio)
+ local r=S.class and B.real[S.class.key]
+ if r then return ratio>=r[4] and "top" or ratio>=r[3] and "high" or ratio>=r[2] and "mid" or "low",r end
+end
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5
 -- Fights of a step, at first and at most, then those of an exchange. They are short: a thousand of them cost what sixty do in a raid.
