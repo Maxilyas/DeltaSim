@@ -28,6 +28,8 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
    (paladin/talents_retribution.go).
 10. Consecrated Ground is a mark on the enemy: it raises the whole of a Holy blow, the share of Judgement of the Crusader too
    (paladin/consecration.go).
+11. Out of mana, he goes on looking at his list, and a look queues the Holy Strike that comes back within four tenths of a second. It
+   leaves by itself: a Judgement that the mana allows only since then comes after it (core/spell_queueing.go).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -210,6 +212,26 @@ end""")
         assert abs(dealt/plain-(1.1 if t>first+1e-6 else 1))<1e-6,("Consecrated Ground",name,t,dealt/plain);seen.add(name)
     assert {"Judgement of Command","Holy Strike","Holy Shock","Consecration"}<=seen,seen
     report.append("Consecrated Ground: a tenth more on every Holy blow, Judgement of the Crusader included, %d kinds"%len(seen))
+    # 11. A Judgement and a Holy Strike of one instant: the mana was there at the look before, or the strike goes first.
+    late,first=vm.execute(r"""
+local M,E=DeltaSimProfiles,DeltaSimEngine
+local p=M.build(M.preset(3,true,"Human"),{duration=180,durationVariation=0});assert(not p.error and p.options.style=="holy_shock")
+local late,first,plain=0,0,E.trace
+for seed=1,200 do
+ local fight,list=nil,{}
+ E.trace={attack=function(_,_,_,_,f) fight=f end,spend=function(t,mana) list[#list+1]={t,mana,fight and fight.mana or 0} end}
+ E.Run(p,1,seed)
+ for i=1,#list do
+  local a,b=list[i],list[i+1]
+  local same=b and b[1]-a[1]<1e-6
+  if same and math.abs(a[2]-81.9)<.01 and math.abs(b[2]-18)<.01 and a[3]<84.4 then late=late+1 end
+  if math.abs(a[2]-18)<.01 and a[3]>=81.9 and a[3]<88 and not (i>1 and a[1]-list[i-1][1]<1e-6) then first=first+1 end
+ end
+end
+E.trace=plain
+return late,first""")
+    assert late==0 and first>80,("the queued Holy Strike goes first",late,first)
+    report.append("Out of mana, a queued Holy Strike went %d times before a Judgement that could be paid, never after it"%first)
     for line in report:print(line)
     print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")

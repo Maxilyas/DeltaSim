@@ -103,7 +103,7 @@ Chacune a été trouvée dans le code ou les combats de la référence, après u
 - **La frappe du Totem Furie-des-vents** réveille les effets que porte l’arme, comme un coup de cette main.
 - **Ses bijoux** attendent qu’il ait marché jusqu’à la cible, 3,6 secondes environ. Serpentbane Crown s’incante une seconde et demie : elle passe avant tout le reste et retient sa liste, pas son arme (`own.casts`, dans `PaladinCombat.lua`).
 - **En chemin**, il regarde sa liste toutes les 150 à 350 ms : le premier regard à portée lance le Jugement, et le sceau suit une réaction plus tard, tout de suite avec l’Horion sacré.
-- **Un sort mis en file** part à la fin de son temps de recharge, sans que la liste soit relue : Consécration passe alors avant un sceau devenu possible entre-temps (`sim/core/spell_queueing.go`).
+- **Un sort mis en file** part à la fin de son temps de recharge, sans que la liste soit relue : Consécration passe alors avant un sceau devenu possible entre-temps, et la Frappe sacrée avant un jugement que la mana permet à peine (`sim/core/spell_queueing.go`). À court de mana, il lit sa liste aussi pendant ces quatre dixièmes de seconde : sans cela, le jugement passait d’abord et rendait plus de mana qu’il n’en coûte, le Sceau d’autorité revenait une seconde plus tôt et partait 1,4 % trop souvent.
 - **Ses librams et ses gants de joueur contre joueur** changent un sceau, un jugement ou l’Horion sacré : `D.read`, dans `PaladinCombat.lua`, les nomme un par un.
 - **Précision divine** ne rend plus sûrs que les sorts qu’elle nomme : Frappe sacrée, Consécration, Horion sacré et Exorcisme. Ni un sceau, ni un jugement, ni le Marteau de courroux n’en profitent.
 - **Le tueur de démons**, l’enchantement (912), ne frappe que les démons.
@@ -250,7 +250,7 @@ Qui tire, Maîtrise des bêtes et Précision ensemble, en points de puissance d�
 1 000 combats par cas, les séries enregistrées dans `tests/`.
 
 - **Chasseur hybride** : +0,8 % sans aide de raid, à court de mana, et +0,6 % contre quatre ennemis, où il pose un piège de plus tous les quatre combats.
-- **Paladin à Horion sacré** : jusqu’à +0,7 % en raid, pendant trois minutes. Chaque coup a le bon nombre ; le Sceau d’autorité part 1,4 % plus souvent que dans la référence. **Courroux descellé** contre quatre ennemis : +0,6 %.
+- **Paladin à Horion sacré** : jusqu’à +0,5 % en raid. **Courroux descellé** contre quatre ennemis : +0,7 %.
 - **Chasseur en mêlée contre huit cibles** : la seconde Salve part dans 51 % des combats, et dans 58 % des 140 lus dans la référence.
 - **Familiers** : 0,19 % sur le total des dix-neuf familles, 0,44 % au pire. Contre trois ennemis, 0,16 % et 0,39 %, sans le Gorille, qui frappe exprès plus d’ennemis que dans la référence.
 - **Une pièce changée** : le sens est toujours le bon, l’ampleur à 2,3 DPS près. Chasseur en mêlée sans bijou, −14,6 contre −16,9 ; sans torse, −27,7 contre −29,6.
