@@ -24,6 +24,8 @@ the place in the reference each rule comes from (revision in DeltaSim/Catalog.lu
 7. A piece that gives mana serves in every fight of a series.
 8. Serpentbane Crown is a cast of a second and a half, less with haste. It goes at his first look, before anything else,
    and nothing goes before its end, but the swings leave at their pace (core/attack.go, EV-0334).
+9. A pulse of the Oil of Immolation is a spell of its own: a critical one feeds Vengeance, that of a Consecration does not
+   (paladin/talents_retribution.go).
 """
 import json,statistics,sys
 from pathlib import Path
@@ -162,6 +164,29 @@ end""")
         assert not [t for t in paid if start-1e-6<t<land[0]-1e-6] and min(abs(t-land[0]) for t in paid)<1e-6,("nothing during the cast",start,paid[:6])
         assert len([t for t in paid if t<start])<=2 and all(abs(b-a-p.mh.speed/p.hasteMult)<1e-6 for a,b in zip(swing,swing[1:])),("his swings",swing[:6])
     report.append("Serpentbane Crown: a cast of %.2f s before the first spell of the list, the swings at their pace"%length)
+    # 9. Every draw is a middle one, so that nothing is critical, but those of the oil: 3 % more on the swings that follow each of its
+    # first five pulses.
+    mod,mul=int(g.DeltaSimEngine.MOD),int(g.DeltaSimEngine.MUL);back=pow(mul,-1,mod)
+    g.draws=vm.table_from({k:int(v*mod)*back%mod for k,v in dict(plain=.5,oil=.999).items()})
+    vm.execute(r"""
+function vengeance(p,points)
+ local E,out=DeltaSimEngine,{swing={},pulse={}}
+ local streams,plain=E.Streams,E.trace
+ E.Streams=function() return setmetatable({},{__index=function(_,name) return (name=="Oil of Immolation" or name:find("Consecration")) and draws.oil or draws.plain end,__newindex=function() end}) end
+ E.trace={landed=function(t,name,_,dealt) local l=name=="Main Hand" and out.swing or name=="Oil of Immolation" and out.pulse;if l then l[#l+1]={t,dealt} end end}
+ p.talents.vengeance=points;E.Run(p,1,1)
+ E.Streams,E.trace=streams,plain
+ return out
+end""")
+    b=M.preset(presets["unsealed_wrath","pre"],True,"Human");b.consumes[8956]=True
+    p=M.build(b,vm.table_from(dict(duration=60,durationVariation=0,target=vm.table_from(dict(level=63,armor=3731)))));assert not p.error,p.error
+    fed,flat=({k:[(x[1],x[2]) for x in l.values()] for k,l in g.vengeance(p,points).items()} for points in (3,None))
+    seen=set()
+    for (t,dealt),(_,bare) in zip(fed["swing"],flat["swing"]):
+        n=min(5,sum(1 for at,_ in fed["pulse"] if at<t-.01));seen.add(n)
+        assert abs(dealt/bare-1-.03*n)<1e-6,("Vengeance on a swing",t,n,dealt/bare)
+    assert {0,5}<=seen and len(seen)>=3,seen
+    report.append("Vengeance: a stack for each critical pulse of the Oil of Immolation, %d swings"%len(fed["swing"]))
     for line in report:print(line)
     print("gap to WoWSims at 2,400 fights: pre-raid %+.2f %%, phase 1 %+.2f %%"%(errors["pre"],errors["bis"]))
     print("Retribution judgements, Holy Strike, Hammer of Wrath and out-of-mana looks OK")

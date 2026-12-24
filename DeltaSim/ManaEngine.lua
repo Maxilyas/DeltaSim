@@ -369,7 +369,8 @@ function E.NewFight(c)
   local spell=mode=="spell"
   -- A wave of Volley is a triggered spell: its critical strikes wake no talent (hunter/volley.go).
   local resourceful=T.resourcefulness and (mode=="special" or mode=="shot" and name~="Auto Shot" and name~="Volley") and .5*T.resourcefulness
-  local onCrit=direct and own.onCrit
+  -- A pulse of the oil is a spell of its own: a critical one feeds Vengeance, that of a Consecration does not (talents_retribution.go).
+  local onCrit=(direct or name=="Oil of Immolation") and own.onCrit
   local lost=own.lost and own.lost[name] -- critical strikes of a talent that this spell never gets
   -- Face to face the target also parries, fourteen times in a hundred when it is three levels above, and blocks one blow in twenty:
   -- its shield takes so much from what the armor left (core/spell_outcome.go): one point, in 6,571 of the 6,605 blocks of real fights
