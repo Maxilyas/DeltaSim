@@ -126,18 +126,22 @@ def ladder(name):
 def show(v):return '%d'%v if v==int(v) else ('%.7f'%v).strip('0')
 def paws():
     """The weapons whose tooltip does not tell the paw to the point (DruidCat.lua, D.sheet): lowest*1000+highest, from the damage a second that the
-    tables of the game give them before any rounding (tools/cat_rows.py). Those of level 60 are all in Druid.lua."""
+    tables of the game give them before any rounding (tools/cat_rows.py), then the few that a suffix for casters makes weaker. Those of
+    level 60 are all in Druid.lua."""
     import cat_rows,gear
-    seen,out={},{}
+    seen,out,weaker={},{},{}
     for name in ('db','leftover_db'):
         for i in json.loads((ref/('assets/database/%s.json'%name)).read_text(encoding='utf8'))['items']:seen.setdefault(i['id'],i)
     held=set(map(int,re.findall(r'\[(\d+)\]=',re.search(r'^module\.paws=\{(.*?)\}',eol.read(root/'DeltaSim/Druid.lua'),re.M|re.S)[1])))
     for id,i in sorted(seen.items()):
-        one=i['scalingOptions']['0']
-        if id in held or i.get('type')!=13 or not gear.wears(i,'DRUID') or not one.get('unroundedDps') or not i.get('weaponSpeed') or not one.get('weaponDamageMin'):continue
-        mean=(one['weaponDamageMin']+one['weaponDamageMax'])/2/i['weaponSpeed'];low,high=cat_rows.paw(one['unroundedDps'])
-        if (low,high)!=(max(1,math.floor(mean*.8)),max(1,math.floor(mean*1.2+.5))):out[id]=low*1000+high
-    return '-- the paw of the weapons whose tooltip does not tell it to the point: its lowest blow times a thousand, and its highest\npaws={'+','.join('[%d]=%d'%q for q in out.items())+'},'
+        if id in held or i.get('type')!=13 or not gear.wears(i,'DRUID') or not i.get('weaponSpeed'):continue
+        row=i['scalingOptions']['0']
+        for to,one in ((out,row),(weaker,row.get('reducedCasterWeaponDamage') or {})):
+            if not one.get('unroundedDps') or not one.get('weaponDamageMin'):continue
+            mean=(one['weaponDamageMin']+one['weaponDamageMax'])/2/i['weaponSpeed'];low,high=cat_rows.paw(one['unroundedDps'])
+            if (low,high)!=(max(1,math.floor(mean*.8)),max(1,math.floor(mean*1.2+.5))):to[id]=low*1000+high
+    def rows_(t):return ','.join('[%d]=%d'%q for q in t.items())
+    return '-- the paw of the weapons whose tooltip does not tell it to the point, then with a suffix for casters: its lowest blow times a\n-- thousand, and its highest\npaws={'+rows_(out)+'},\nweaker={'+rows_(weaker)+'},'
 def text(key,folder,about,spells):
     ladders.clear();ladders.update(re.findall(r'^\t(\w+):\s+spelldata\.Ranked\(([\d, ]+)\)',(ref/folder/'spell_data_auto_gen.go').read_text(encoding='utf8'),re.M))
     sha=subprocess.run(['git','rev-parse','HEAD'],cwd=ref,capture_output=True,text=True,check=True).stdout.strip()

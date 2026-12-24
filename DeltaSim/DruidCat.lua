@@ -10,6 +10,7 @@ local floor,max,min=math.floor,math.max,math.min
 D.key="DRUID.cat"
 D.levels=true -- his fights know every level from his form on (DruidCatCombat.lua)
 for id,paw in pairs(DeltaSimStrikeRanks.paws) do class.paws[id]=class.paws[id] or paw end
+for id,paw in pairs(DeltaSimStrikeRanks.weaker) do class.casterPaws[id]=class.casterPaws[id] or paw end
 for id,steps in pairs(class.sets) do db.sets[id]=steps end
 -- The Feralheart is the Wildheart again, one piece sooner (items_sets.go, wildheartEnergize).
 I.sets[1667]={name="Feralheart Raiment",bonuses={[4]=I.sets[185].bonuses[5]}}
@@ -185,11 +186,11 @@ function D.sheet(p,b)
   local weaker=i.reduced and suf and suf.caster
   local printed=weaker and i.reduced.weaponDamageMin or i.low
   flat=p.mh.min-printed
-  local paw=weaker and class.casterPaws[b.gear[16]] or class.paws[b.gear[16]]
+  local paw=(weaker and class.casterPaws or class.paws)[b.gear[16]]
   if paw then low,high=floor(paw/1000),paw%1000
   else
    -- A weapon that the files do not know: what its tooltip prints.
-   local mean=(i.low+i.high)/2/i.speed
+   local mean=(printed+(weaker and i.reduced.weaponDamageMax or i.high))/2/i.speed
    low,high=max(1,floor(mean*.8)),max(1,floor(mean*1.2+.5))
   end
  end
