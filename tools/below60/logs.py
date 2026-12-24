@@ -128,16 +128,28 @@ def foes(list_,armor):
         if e.get('resourceActor')==2 and e.get('armor') in armor:seen[e['targetID']].add(armor[e['armor']])
     return {k:max(v) for k,v in seen.items()}
 def held(e):
-    """What armor/(armor+k) needs for k to take away what this white blow lost, in levels: 400+85*level."""
-    if e['abilityGameID']!=1 or e.get('hitType')!=1 or not e.get('armor') or not e.get('mitigated') or e.get('unmitigatedAmount',0)<60 or e.get('overkill') or e.get('absorbed') or e.get('blocked'):return
+    """What armor/(armor+k) needs for k to take away what this white blow or this Auto Shot lost, in levels: 400+85*level."""
+    if e['abilityGameID'] not in(1,75) or e.get('hitType')!=1 or not e.get('armor') or not e.get('mitigated') or e.get('unmitigatedAmount',0)<60 or e.get('overkill') or e.get('absorbed') or e.get('blocked'):return
     m=1-e['amount']/e['unmitigatedAmount'];return (e['armor']*(1/m-1)-400)/85 if .02<m<.9 else None
+# An account can hold a talent of Legacy, Talented: each of its five ranks gives the first talent point a level sooner, and one player in three
+# has them all. Nine levels and his points then say up to five levels too many.
+TALENTED=5
+def level(p):
+    """The same character at his true level: what armor takes away from his white blows or from his Auto Shots tells it. sure: whether they do.
+    Without enough of them, or when the gap has another size (something of his goes through armor), the level stays that of his talents.
+    A pet has a level of its own: five in a hundred and sixty are three to six under their master's."""
+    marks=[v for v in (held(e) for e in blows(p) if e['sourceID']==p['who']) if v is not None]
+    gap=p['level']-int(st.median(marks)+.2) if len(marks)>=25 else None
+    sure=gap is not None and -2<gap<=TALENTED # a level that he wins on the way counts below nothing
+    return dict(p,sure=sure,level=p['level']-max(0,gap) if sure else p['level'])
 def rules(a):
     armor={v:i+1 for i,v in enumerate(creatures())};table=collections.defaultdict(collections.Counter)
     print('level     blows   armor says')
     for p in people(a.kind,a.since):
+        if a.kept and not kept(p):continue
         list_=blows(p);marks=[(n,held(e)) for n,e in enumerate(list_)];marks=[m for m in marks if m[1] is not None]
         if len(marks)<40:continue
-        own=st.median(v for _,v in marks);print('%5d %9d %9.1f%s'%(p['level'],len(marks),own,'' if abs(own-p['level'])<2.5 else '   (a talent or a debuff goes through it)'))
+        p=level(p);own=st.median(v for _,v in marks);print('%5d %9d %9.1f%s'%(p['level'],len(marks),own,'' if abs(own-p['level'])<2.5 else '   (a talent or a debuff goes through it)'))
         if not -.7<own-p['level']<2.6:continue
         foe=foes(list_,armor);at=[n for n,_ in marks]
         for n,e in enumerate(list_):
@@ -219,10 +231,6 @@ def struck(p,runs):
     """Whether the creature looks at him: a blow in five seconds at least, when it strikes every two."""
     taken=[e for e in events(p['code'],p['fights'],'DamageTaken',p['who']) if e['type']=='damage' and e['abilityGameID']==1 and e.get('targetID')==p['who']]
     return sum(q[0]['timestamp']<=e['timestamp']<=q[-1]['timestamp'] and e.get('sourceID')==q[0]['targetID'] for q in runs for e in taken)>=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/5000
-def grown(p,list_):
-    """The level of a Hunter. One in six has five talent points more than his level gives: what armor takes from his own shots tells."""
-    own=[v for e in list_ if e['sourceID']==p['who'] for v in [held(dict(e,abilityGameID=1))] if e['abilityGameID'] in (75,2643) and v is not None]
-    return p['level']-5 if len(own)>=25 and st.median(own)-p['level']<-3 else p['level']
 def dps(a):
     import advice
     names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
@@ -230,9 +238,8 @@ def dps(a):
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
-        list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];pets=[]
-        if a.kind=='HUNTER':
-            p['level']=grown(p,list_);his,hers=apart(p,list_);runs,pets=alone(his),alone(hers)
+        p=level(p);list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];pets=[]
+        if a.kind=='HUNTER':his,hers=apart(p,list_);runs,pets=alone(his),alone(hers)
         else:runs=alone(list_)
         total=span(runs)
         if total<60:continue
@@ -277,7 +284,7 @@ def dps(a):
             if seconds<45:continue
             pet=rate(pets,seconds);more='   he %.2f, his pet %.2f'%(real/(mine-hers),pet/hers);real+=pet
         shares.append(real/mine)
-        print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s'%(p['level'],g.foe,total,real,mine,real/mine,more))
+        print('%5d %4d %8.0f %5.0f %9.0f %11.2f%s%s'%(p['level'],g.foe,total,real,mine,real/mine,more,'' if p['sure'] else '   (the level of his talents)'))
     if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
