@@ -26,6 +26,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **Les rangs que ton maître de classe garde encore** ne sont pas comptés, ni les points de compétence qui manquent à ton arme.
 - **Devant une récompense de quête**, un clic sur une carte la choisit dans la fenêtre du jeu, et un petit bouton ouvre le détail. Tu termines toujours la quête toi-même.
 - **Deux fenêtres de DeltaSim ne se mélangent plus** : la dernière ouverte passe entière devant l’autre.
+- **Voleur de niveau 60, en Solo et en Donjon** : la 0.31 lui faisait manquer la dernière technique du combat. Son total remonte de 0,3 à 4 %, et retrouve WoWSims à 0,4 % près en moyenne dans ces combats courts.
 
 ### 0.31.0 · 23 décembre 2026 · Une réponse claire à tous les niveaux
 

@@ -56,6 +56,7 @@ Lu le 22 décembre 2026 : [créer un projet](https://support.curseforge.com/supp
 - Ranks that your trainer still keeps do not count, nor do the skill points that your weapon lacks.
 - Quest rewards: a click on a card now chooses it in the quest window, and a small button opens the details. You still complete the quest yourself.
 - Two windows of DeltaSim no longer mix when one covers the other: the last one opened stands whole in front.
+- Level 60 Rogue, solo and dungeon: 0.31 made him miss the last ability of the fight. His total goes up by 0.3 to 4%.
 
 ## Changelog · 0.31.0
 

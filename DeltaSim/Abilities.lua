@@ -845,6 +845,7 @@ function E.NewFight(c)
  -- (spell_queueing.go, MaxSpellQueueWindow): `kept` tells the pass to stop there.
  local able,cast,kept={},{},false
  local held -- the second of a sequence, while it waits for its cooldown
+ local waited=-1 -- until when the last one was kept
  do
  -- One spell the character knows: ready() is when its cooldown ends, play(paid) what it does once paid for.
  local function spellbook(id,ready,play,allowed)
@@ -861,6 +862,7 @@ function E.NewFight(c)
    cost=n
    if energy>=n then
     kept=at>t
+    if kept then waited=at end
     return not kept
    end
    if n<needEnergy then needEnergy=n end
@@ -1360,9 +1362,9 @@ function E.NewFight(c)
  local dormant=not c.bloodFury and not c.berserking and race~="Gnome" and race~="NightElf" and #uses==0
  -- The APL issues an off-GCD ability and can immediately follow it with another.
  look=function()
-  -- Nothing starts at the very end. The reference is a nanosecond late by then: each technique that waited for its cooldown
-  -- adds one (apl_actions_sequences.go, spell_queueing.go).
-  if t>=duration then return end
+  -- The last instant of a fight still takes a technique. What waited for its own cooldown goes a nanosecond after it
+  -- (spell_queueing.go, QueueSpell), too late by then.
+  if t>=duration and (t>duration or waited==t) then return end
   if c.itemsOnReady and t>=itemsAt then useItems() end
   -- A normal energy tick cannot affect this decision while all eligible abilities are locked.
   if dormant and t>0 and (gcdUntil>t or energy<10) and t<vanishReady and not (c.premed and premedReady<=t)
@@ -1532,7 +1534,7 @@ function E.NewFight(c)
   dpNext,garroteNext,slowMoved,cooldownAt=huge,huge,true,0
   recheck,needEnergy=0,0
   flawed,rushReady=false,0
-  stealth,held=c.stealth,nil
+  stealth,held,waited=c.stealth,nil,-1
   front=c.front and not stealth
  end
  X=E.Extras(c,{
