@@ -256,9 +256,8 @@ def screens(name,lang):
     if ui.FONTS:vm.globals().mockWidth=ui.game_width
     seen=[]
     def look(what):
-        commands=display.checked_layout(vm,what);seen.append(what);ui.CUT.clear()
+        commands=display.checked_layout(vm,what);seen.append(what)
         if ui.FONTS:ui.draw(None,what,commands=commands,dims=tuple(ui.s.extent()),scale=2,dry=True)
-        assert not ui.CUT,ui.CUT
     vm.execute('SlashCmdList.DELTASIM("");E=S.essential;function turn(page) E.navigate(page);S.Draw();pcall(mockDrain,20000) end')
     for page in (1,3,4):vm.execute('turn(%d)'%page);look('off, page %d'%page)
     vm.execute('B.set(true);assert(B.on());settle()')

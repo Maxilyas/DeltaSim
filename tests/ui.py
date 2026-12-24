@@ -214,7 +214,6 @@ def stacking():
     found=[(ranks[layer],int(sub),k) for k,layer,sub in re.findall(r'(\w+)=\{"([A-Z]+)",(-?\d+)\}',table)]
     assert len(found)==16 and len({f[:2] for f in found})==16,found
     return [k for _,_,k in sorted(found)]
-CUT=[]
 def lost(text,said={},known={}):
     """The sentence of the addon whose end this text has lost (F.lay and F.fit, Native.lua). A name of the game can lose its own: the cut
     must fall among the words of the sentence, not in what fills its places."""
@@ -223,8 +222,9 @@ def lost(text,said={},known={}):
     key=s.language.key
     if (key,text) in known:return known[key,text]
     if key not in said:
-        words=[v for v in dict(s.texts).values() if isinstance(v,str) and len(v)>9]
-        said[key]=set(words),[(v,[q.replace('\0','%') for q in re.split(r'%[-+0-9.]*[a-zA-Z]',v.replace('%%','\0'))]) for v in words]
+        # What a totem or an idol does can be longer than its line: the tooltip has the rest.
+        words=[v for k,v in dict(s.texts).items() if isinstance(v,str) and len(v)>9 and not k.startswith('relic.') and not v.endswith('…')]
+        said[key]=set(dict(s.texts).values()),[(v,[q.replace('\0','%') for q in re.split(r'%[-+0-9.]*[a-zA-Z]',v.replace('%%','\0'))]) for v in words]
     head,found=text[:-1].strip(),None
     for v,parts in said[key][1] if len(head)>8 and text not in said[key][0] else ():
         # Where the words of this sentence stand in the text: the first of them at its beginning, the others after what fills a place.
@@ -232,10 +232,11 @@ def lost(text,said={},known={}):
         for n,part in enumerate(parts):
             left=head[at:]
             whole=0 if left.startswith(part) else -1
-            if n and part:whole=left.find(part,1)
+            # A line that puts several things side by side starts with the ones that must be read: what comes last can be cut.
+            if n and part:whole=left.find(part,1);whole=-1 if '·' in left[:max(whole,0)] else whole
             if whole<0:
                 # Not there in full: the end of the text is the beginning of these words, or this is another sentence.
-                if any(left.endswith(part[:k].rstrip()) and (n or left==part[:k].rstrip()) for k in range(len(part)-1,11 if n else 5,-1)):found=v
+                if '·' not in left and any(left.endswith(part[:k].rstrip()) and (n or left==part[:k].rstrip()) for k in range(len(part)-1,11 if n else 5,-1)):found=v
                 break
             at+=whole+len(part)
         if found:break
@@ -263,7 +264,7 @@ def draw(_,filename,roll=False,strict=True,commands=None,dims=None,scale=1,dry=F
             font=measure(round(size))
             lines=wrapped(p,plain,font,w) if v.lines else [plain]
             assert len(lines)<=(v.lines or 1),(filename,plain,lines)
-            if lost(plain):CUT.append((filename,plain,lost(plain)))
+            assert not lost(plain),(filename,'a sentence without its end',plain,lost(plain))
             signs=sum(q.w for q,_ in parts if isinstance(q,Inline))
             wide=max(p.textlength(q,font=font) for q in lines)*GAME+signs
             assert wide<=w+.5,(filename,plain,round(wide),w)
