@@ -1381,8 +1381,8 @@ function E.NewFight(c)
   rare.sneaks=O.ready and c.encounter.faerieFire
   rare.arrival=rare.sneaks and floor(c.arrival/.7*1000)/1000 or c.arrival
   mhNext=rare.sneaks and huge or c.arrival
-  -- Already there, the first swing leaves within a tenth of a second (attack.go, RandomizeMeleeTiming).
-  if mhNext==0 then mhNext=floor(roll("first swing")*100)/1000 end
+  -- Already there, the first swing leaves within a quarter of a second, the reaction of his page (attack.go, RandomizeMeleeTiming).
+  if mhNext==0 then mhNext=floor(roll("first swing")*250)/1000 end
   clearFrom,clearUntil,omenAt,discount=0,0,0,c.poised
   -- Clearcasting got before the pull, a global cooldown earlier (feralcat.go).
   if O.ready then clearUntil,omenAt=13.5,8.5 end
