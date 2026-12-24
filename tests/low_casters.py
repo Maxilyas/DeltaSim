@@ -158,7 +158,42 @@ def priest(vm):
     D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(36,deep,20);D.played(q,vm.table_from({5019:6,2767:2,8105:4,17312:7,15286:2,1309595:2}),2)
     assert abs(q.options.finishing-3*q.bow.speed/q.castSpeed)<1e-9 and main(q)=={'Shadow Word: Pain','Mind Blast','Mind Flay','Shadow Word: Death','Vampiric Embrace','Shoot'},main(q)
     print('The spells of his talents, the share of the wand, what a real fight shows: as asked')
-OWN=dict(WARLOCK=(warlock,13),PRIEST=(priest,6))
+def shaman(vm):
+    """What the game says of an elemental Shaman under level 60: two logs of the reference (EV-0137), then real fights (tools/below60/spells.py)."""
+    x=Table(vm);main=lambda q:{k for k,v in x.casts(q).items() if v>.4}
+    # An overload does half of what its bolt does, and three ranks overload three bolts in ten: 273 of 894 there.
+    q=x.fight(43,dict(lightningOverload=3),60,wand=None,sp=100,spellCrit=-99,mana=1e5,**SURE);got=x.E.Run(q,400,5).abilities
+    bolt,over=got['Lightning Bolt'],got['Lightning Bolt overload'];assert abs(over.dmg/over.hits/(bolt.dmg/bolt.hits)-.5)<.01 and .27<over.hits/bolt.hits<.34,(over.dmg/over.hits,bolt.dmg/bolt.hits,over.hits/bolt.hits)
+    # Flame Shock burns four times in twelve seconds. The shocks share six seconds, one less with Reverberation: Earth Shock never makes the
+    # next Flame Shock wait.
+    for talents,least in (({},6),(dict(reverberation=5),5)):
+        rows=[(t,n) for t,w,n,_,_ in x.watch(x.fight(22,talents,60,wand=None,sp=0,mana=1e5,**SURE)) if w=='hit' and n in('Flame Shock','Earth Shock')]
+        gaps_=[b[0]-a[0] for a,b in zip(rows,rows[1:])];flames=[t for t,n in rows if n=='Flame Shock'];assert min(gaps_)>=least-1e-6 and max(b-a for a,b in zip(flames,flames[1:]))<15,(talents,rows)
+    burn=[t for t,w,n,_,_ in x.watch(x.fight(35,{},30,dict(noChain=True),wand=None,sp=0,**SURE)) if w=='hit' and n=='Flame Shock burn'];assert [round(b-a,3) for a,b in zip(burn[:4],burn[1:4])]==[3,3,3] and burn[4]-burn[3]>3,burn
+    print('Overloads, the ticks of Flame Shock, what the shocks share: as in the game')
+    assert main(x.fight(3,{},20,wand=None))=={'Lightning Bolt'} and main(x.fight(8,{},20,wand=None))=={'Lightning Bolt','Earth Shock'}
+    for level in (12,20,29):assert main(x.fight(level,{},20,wand=None))=={'Lightning Bolt','Earth Shock','Flame Shock','Searing Totem'},main(x.fight(level,{},20,wand=None))
+    assert main(x.fight(30,{},20,wand=None))=={'Lightning Bolt','Flame Shock'} and main(x.fight(45,dict(lightningOverload=3,elementalFocus=1),20,wand=None))=={'Lightning Bolt','Flame Shock','Chain Lightning'}
+    D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(24,{},20,wand=None);D.played(q,vm.table_from({943:9,8052:2}),2)
+    assert main(q)=={'Lightning Bolt','Flame Shock'},main(q)
+    print('The spells of his level, what a real fight shows: as asked')
+def druid(vm):
+    """What the game says of a balance Druid under level 60: real fights (tools/below60/spells.py)."""
+    x=Table(vm);main=lambda q:{k for k,v in x.casts(q).items() if v>.4}
+    # Moonfire burns three times at its first rank, then four, every three seconds; Insect Swarm six times, every two. Nature's Splendor
+    # gives one more to each.
+    for level,talents,name,every,count in ((5,{},'Moonfire burn',3,3),(12,{},'Moonfire burn',3,4),(12,dict(naturesSplendor=1),'Moonfire burn',3,5),(25,dict(insectSwarm=1),'Insect Swarm burn',2,6),(25,dict(insectSwarm=1,naturesSplendor=1),'Insect Swarm burn',2,7)):
+        q=x.fight(level,talents,20,wand=None,sp=0,mana=1e5,**SURE);got=[t for t,w,n,_,_ in x.watch(q) if w=='hit' and n==name]
+        assert len(got)>=count and all(abs(b-a-every)<1e-6 for a,b in zip(got[:count],got[1:count])) and (len(got)==count or level==5 or got[count]-got[count-1]>every+.05),(level,talents,got)
+    print('The ticks of Moonfire and of Insect Swarm: as in the game')
+    whole=dict(starlightWrath=5,insectSwarm=1,eclipse=3,naturesGrace=1);assert main(x.fight(3,{},20,wand=None))=={'Wrath'} and main(x.fight(19,{},20,wand=None))=={'Wrath','Moonfire'}
+    assert main(x.fight(20,dict(starlightWrath=5),20,wand=None))=={'Starfire','Moonfire'}
+    for level in (35,50):
+        q=x.fight(level,whole,20,wand=None);assert main(q)=={'Starfire','Wrath','Moonfire','Insect Swarm'} and x.casts(q)['Starfire']>=x.casts(q)['Wrath']>2,x.casts(q)
+    D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(24,dict(insectSwarm=1),20,wand=None);D.played(q,vm.table_from({5179:14,8925:2,8926:1}),2)
+    assert main(q)=={'Wrath','Moonfire'},main(q)
+    print('The spells of his level, what a real fight shows: as asked')
+OWN=dict(WARLOCK=(warlock,13),PRIEST=(priest,6),SHAMAN=(shaman,7),DRUID=(druid,4))
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)

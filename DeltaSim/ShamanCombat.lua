@@ -324,7 +324,7 @@ function D.fight(c,f,own,k)
  -- ---- Flame Shock: a blow, then a burn that reads the spell power at each tick and can strike critically
  local flames={}
  local aim=1
- local burning=o.bookFlame and rows.flameShockBook or rows.flameShock
+ local burning=o.bookFlame and not young and rows.flameShockBook or rows.flameShock
  local rage=relic==RELIC.rage and 1.02 or 1
  local FS=spell("flameShock",{sure=sure,land=function() flames[aim].start() end},burning)
  FS.mult=FS.mult*rage
