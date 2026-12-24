@@ -235,4 +235,8 @@ if __name__=='__main__':
     f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1);f.add_argument('--zone',type=int)
     for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted(NAMES if w=='dps' else SPEC))
     for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing')
-    a=ap.parse_args();{'find':find,'read':read,'rules':rules,'dps':dps}[a.what](a)
+    a=ap.parse_args();do={'find':find,'read':read,'rules':rules,'dps':dps}
+    # A class that casts has its own questions: no armor, no white blow, a wand.
+    if a.what in('rules','dps') and a.kind in('MAGE',):
+        sys.modules['logs']=sys.modules['__main__'];import spells;do=vars(spells)
+    do[a.what](a)
