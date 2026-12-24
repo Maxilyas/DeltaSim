@@ -82,7 +82,7 @@ All nine classes have a DPS from level 10 on, in every role that deals damage. A
 
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
 
-In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them.
+In the Workshop, under **Talents**, choose **the build you want**. The trees show the next points, in a suggested order, and the level card reminds you of them. With **My DPS (beta)**, each talent that can take a point says what this point adds to your DPS.
 
 ## Your class and your role
 

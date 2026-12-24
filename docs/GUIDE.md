@@ -80,7 +80,7 @@ Les neuf classes ont un DPS dès le niveau 10, dans chaque rôle qui fait des d�
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
 
-Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle.
+Dans l’Atelier, salle **Talents**, choisis **où tu veux arriver**. Les arbres montrent les prochains points, dans un ordre proposé, et la carte de niveau les rappelle. Avec **Mon DPS (bêta)**, chaque talent où un point peut aller dit ce que ce point ajoute à ton DPS.
 
 ## Ta classe et ton rôle
 

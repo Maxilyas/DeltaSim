@@ -71,7 +71,8 @@ python tools/suites.py dock rolls     # deux contrôles, pour voir que tout marc
 1. Le numéro change ensemble dans `DeltaSim/DeltaSim.toc`, `A.build` (`DeltaSim/Auto.lua`), le [README](README.md), les deux guides et [ETAT.md](ETAT.md). L’addon oublie alors les comparaisons gardées en mémoire.
 2. Une entrée dans [l’historique](ROADMAP.md#historique), en français, et un changelog dans [CURSEFORGE.md](docs/CURSEFORGE.md), en anglais.
 3. `python tools/refresh.py release` rejoue les combats enregistrés, refait [VALIDATION.md](VALIDATION.md), [EFFETS.csv](EFFETS.csv) et le tableau d’[ETAT.md](ETAT.md), construit l’archive et joue toutes les suites dessus. Il lui faut `.ref/forever`. S’il demande `tools/proof.py`, c’est que l’écart montré par le « ? » a changé : lance-le, puis recommence. `python tools/package.py --report` ne refait que les rapports.
-4. Après la fusion sur `main`, [GitHub](.github/workflows/release.yml) refait l’archive, la contrôle et la publie ([marche à suivre](docs/PUBLIER.md)).
+4. Avant la fusion, GitHub joue tout sur quatre machines, en un quart d’heure : **Actions**, **Publier DeltaSim**, **Run workflow**, la branche, **Répétition** cochée. Rien n’est publié. En une commande : `gh api -X POST repos/Maxilyas/DeltaSim/actions/workflows/release.yml/dispatches -f ref=LA_BRANCHE -f "inputs[repetition]=true"`.
+5. Après la fusion sur `main`, [GitHub](.github/workflows/release.yml) refait l’archive, la contrôle et la publie ([marche à suivre](docs/PUBLIER.md)).
 
 Une version publiée ne change plus. Une correction prend un nouveau numéro.
 
