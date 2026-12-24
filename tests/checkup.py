@@ -37,7 +37,7 @@ def told():
 for i=1,3 do mockEvent("PLAYER_SWING",i,0,"Quidam") end
 mockEvent("INSPECT_READY","Player-1234-0ABCDEF0")
 mockEvent("ADDON_ACTION_BLOCKED","DeltaSim","Button:SetPoint()");mockEvent("ADDON_ACTION_BLOCKED","Autre","Zorglub")
-S.lastDrawError="Interface\\\\AddOns\\\\DeltaSim\\\\Widgets.lua:12: attempt to index a nil value; and more"
+S.lastDrawError="Interface\\\\AddOns\\\\DeltaSim\\\\Widgets.lua:12: attempt to index a nil value; and more";S.bags.lastError="no field Zorglub of Player-1234-0ABCDEF0, realm Hautroyaume"
 S.state.reviews={{at=1,dps=71,total=1420,duration=20,label="Quidam",source="1",spells={[0]=700,[686]=720},casts={[686]=6},swings={[0]=9,[1]=0,[2]=0}}}
 ''')
     text=vm.eval('S.checkup.text()');said=read(text)
@@ -46,7 +46,7 @@ S.state.reviews={{at=1,dps=71,total=1420,duration=20,label="Quidam",source="1",s
     assert re.match(r'\d+/\d+ missing \d',said['ranks']) and said['meter']=='yes, sessions list1',said
     assert said['heard'].count('PLAYER_SWING 3(1,0,text6)')==1 and 'INSPECT_READY 1(text20)' in said['heard'],said['heard']
     assert said['last']=='71 dps, 20 s, 2 sources, 6 casts, blows 9/0/0' and said['fights'].startswith('1, log '),said
-    assert said['blocked']=='Button:SetPoint() 1' and said['error Widgets']=='Widgets.lua:12: attempt to index a nil value, and more',said
+    assert said['blocked']=='Button:SetPoint() 1' and said['error Widgets']=='Widgets.lua:12: attempt to index a nil value, and more' and said['error Bags']=='no field * of *, realm *',said
     assert 'PLAYER_SWING' in said['absent'] and said['beside']=='Auctionator' and said['screen'].startswith('1920x1080') and said['time']=='RecentAverageTime:0.25 PeakTime:0.50',said
     assert re.search(r'pet=text\d+, family',text) and ', read ' in said['pet'] and len(text)<9000,(len(text),said['pet'])
     # With the DPS of his level, the character that DeltaSim builds stands beside the one of the client.
@@ -84,6 +84,9 @@ def page():
             if ui.FONTS:ui.draw(None,'diagnostic-%s-%s'%(token.lower(),lang),commands=commands,dims=tuple(ui.s.extent()),scale=2,dry='--draw' not in sys.argv)
             boxes=[c.text for c in commands if c.k=='input']
             assert len(boxes)==2 and boxes[0].startswith('DeltaSim-diag-1; ') and boxes[1]==vm.eval('S.checkup.PLACE'),boxes
+            # Drawn again and again, it asks once; a moment later it asks again.
+            vm.execute('asked=0;local text=S.checkup.text;S.checkup.text=function() asked=asked+1;return text() end;for i=1,20 do S.Draw() end;assert(asked<=1,asked)')
+            vm.execute('local now=GetTime;GetTime=function() return now()+6 end;S.Draw();assert(asked>=1,"not again");GetTime=now')
     vm.execute('printed={};S.lastDrawError="one";SlashCmdList.DELTASIM("perf")')
     assert any('Widgets' in line for line in vm.eval('printed').values())
     print('The page: from the settings and from the chat, six characters, both languages OK')

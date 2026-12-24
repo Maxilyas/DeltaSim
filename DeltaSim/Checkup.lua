@@ -55,6 +55,14 @@ ears:SetScript("OnEvent",function(_,e,...)
 end)
 
 -- ---- the parts of the text
+-- The words of an error can carry a value: neither the player, nor his realm, nor his guild, nor a number of somebody.
+local function nameless(text)
+ for _,q in ipairs({{UnitName,"player"},{GetRealmName},{GetGuildInfo,"player"}}) do
+  local ok,v=pcall(q[1] or function() end,q[2])
+  if ok and not hidden(v) and type(v)=="string" and #v>2 then text=text:gsub((v:gsub("%p","%%%0")),"*") end
+ end
+ return (text:gsub("%a+%-%d+%-%x[%x%-]*","*"))
+end
 local function errors()
  local out={}
  for _,part in ipairs({{"Widgets",S.lastDrawError},{"Auto",S.auto.lastError},{"Tooltip",S.auto.lastTipError},{"Guess",S.auto.lastGuessError},{"Bags",S.bags.lastError},{"Goals",S.goals.error},{"Bench",S.bench.error},{"Beta",S.beta.lastError},
@@ -162,7 +170,7 @@ function K.text()
  -- Numbers and time.
  local worth=S.worth()
  add("dps",worth and ("%.1f ± %.1f, %d fights"):format(worth.dps,worth.margin or 0,worth.n or 0))
- if UpdateAddOnMemoryUsage then pcall(UpdateAddOnMemoryUsage) end
+ if UpdateAddOnMemoryUsage and GetTime()>=(K.weighed or 0) then K.weighed=GetTime()+60;pcall(UpdateAddOnMemoryUsage) end -- slow with many addons
  local ok,memory=pcall(GetAddOnMemoryUsage or function() end,"DeltaSim")
  add("memory",ok and type(memory)=="number" and ("%.1f MB"):format(memory/1024) or nil)
  local metrics={}
@@ -186,7 +194,7 @@ function K.text()
  -- What went wrong. A path says nothing of the player once the folder of the game is taken away.
  local names={};for what,n in pairs(blocked) do names[#names+1]=what.." "..n end
  table.sort(names);add("blocked",table.concat(names,", "))
- for _,one in ipairs(errors()) do add("error "..one[1],(one[2]:gsub("[^%s\"']*AddOns[\\/]+DeltaSim[\\/]+",""):sub(1,300))) end
+ for _,one in ipairs(errors()) do add("error "..one[1],nameless((one[2]:gsub("[^%s\"']*AddOns[\\/]+DeltaSim[\\/]+",""))):sub(1,300)) end
  return "DeltaSim-diag-1; "..table.concat(out,"; ")
 end
 
@@ -212,6 +220,7 @@ function K.marks()
  if wrong>0 then mark("errors",false,wrong) else mark("errors",true) end
  return list
 end
+local kept,renew
 function K.draw(ui,x,y,w,h)
  local F,T=S.native,S.text
  F.text(ui,x,y,w,30,T("check.title"),F.gold,18)
@@ -224,9 +233,14 @@ function K.draw(ui,x,y,w,h)
   F.text(ui,x+44,at,w-60,24,F.fit(q.text,13,w-64),q.good==false and F.ink or F.dim,13)
  end
  y=y+26+#marks*24
- local ok,text=pcall(K.text)
- K.lastError=not ok and text or nil
- if not ok then text="DeltaSim-diag-1; addon="..S.auto.build.."; error Checkup="..tostring(text):gsub("[;\n\r]",","):sub(1,300) end
+ -- A window that is drawn again and again does not ask the client again each time.
+ local text=kept
+ if not text or GetTime()>=renew then
+  local ok,now=pcall(K.text)
+  K.lastError=not ok and now or nil
+  text=ok and now or "DeltaSim-diag-1; addon="..S.auto.build.."; error Checkup="..nameless(tostring(now)):gsub("[;\n\r]",","):sub(1,300)
+  kept,renew=text,GetTime()+5
+ end
  F.text(ui,x,y,w,20,T("check.copy"),F.ink,14)
  F.input(ui,x,y+24,w,32,"exportCheckup",text,function() end)
  F.text(ui,x,y+68,w,20,T("check.paste"),F.ink,14)
