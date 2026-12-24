@@ -26,7 +26,7 @@ function E.setupAbilities(c,p,val)
  -- Facing the target (p.target.front), as who fights alone: it parries and blocks, Backstab and Ambush cannot be placed (backstab.go,
  -- ambush.go), and a Vanish would end the fight. Who opens from stealth has come from behind: it turns to him once he has struck.
  c.front=p.target and p.target.front
- c.parries=p.target and p.target.strikes and DeltaSimGrowth.parry(p,(p.target.level or 63)-(p.level or 60)) or nil
+ c.parries=c.front and p.target.strikes~=false and DeltaSimGrowth.parry(p,(p.target.level or 63)-(p.level or 60)) or nil
  if c.front or c.rank("Vanish")==0 then c.useVanishGarrote=false end
  if c.front then c.backstab,c.ambushVanish,c.ambushGhost=nil,nil,nil end
  if low then

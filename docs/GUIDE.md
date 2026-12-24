@@ -72,7 +72,7 @@ Le **Paladin Vindicte** et le **Voleur** ont un DPS dès le niveau 10. Clique su
 
 - **Le combat** : toi, seul et de face, contre une créature de ton niveau, une vingtaine de secondes, avec tes pièces, tes talents et les rangs que tu as appris.
 - **La réponse compte aussi ce qui t’aide à tenir** : une pièce qui gagne un peu de DPS et perd beaucoup d’Endurance reste « incertaine ».
-- **C’est une estimation.** Sur de vrais combats, la moitié des Paladins fait entre 0,9 et 1,2 fois ce nombre, et la moitié des Voleurs entre 0,8 et 0,9 fois ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)). Compare-la aux tiens : page Combat, **Mes vrais combats**.
+- **C’est une estimation.** Sur de vrais combats, la moitié des Paladins fait entre 0,8 et 1,1 fois ce nombre, et la moitié des Voleurs entre 0,8 et 0,9 fois ([ce qui a été vérifié](AVANT-60.md#ce-qui-le-prouve)). Compare-la aux tiens : page Combat, **Mes vrais combats**.
 - **Pour l’éteindre** : Réglages, **Mon combat**.
 
 Page Combat, ou Rôle selon ta classe, **Ma progression** montre niveau après niveau le niveau moyen de tes pièces, celui de ta fiche de personnage, et ce que tu as trouvé à chaque étape. C’est un repère, pas une note.
