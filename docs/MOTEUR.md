@@ -145,6 +145,7 @@ Les boutons Solo et Donjon jouent 15 et 45 secondes, à 5 près. Jusqu’à la 0
 
 `python tests/short.py` compare chaque build publié de chaque classe à 20 000 combats de WoWSims, en Solo, en Donjon et dans les trente premières secondes d’un raid : 201 combats. Un combat court montre ce qu’un long cache.
 
+- **Seul, le monstre fait face.** En Solo, il pare, il bloque un point et il frappe toutes les deux secondes. Jusqu’à la 0.32, DeltaSim plaçait tout le monde dans son dos : un Voleur à l’Attaque sournoise y était surestimé de 14 à 15 %, à l’Hémorragie de 7 à 9 %, un Guerrier Armes sous-estimé de 3 à 11 %, faute de rage et de parades. En Donjon et en Raid, un autre tient la cible. La salle Adversaire laisse choisir. Un Chasseur laisse son familier devant.
 - **Un bijou qui ne donne que du toucher** ne sert à rien contre une créature de son niveau, que plus aucun sort ne rate. Un lanceur de sorts active alors l’autre bijou de la même famille : le Prêtre Ombre passe de -3,0 à -0,1 % de WoWSims.
 - **Rien ne se décide au tout dernier instant** : ce qui serait choisi là part hors du combat (`sim/core/spell_queueing.go`). Le Chasseur y gagnait un Tir des arcanes, 5 % en quinze secondes.
 

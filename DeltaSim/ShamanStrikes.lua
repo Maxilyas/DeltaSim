@@ -56,6 +56,9 @@ function E.Prepare(p)
  c.mhTable=E.attackTable(diff,p.mh.skill or 0)
  c.mhTable.hit,c.mhTable.expertise=(p.hit or 0)/100,(p.expertise or 0)/100
  c.auraCritSupp=diff>=3 and E.mech.auraCritSuppression or 0
+ -- A creature that he faces parries and blocks. It strikes him too, and Spirit Weapons lets him parry (talents_enhancement.go).
+ c.front=tgt.front and true or false
+ c.parries=c.front and tgt.strikes~=false and T.spiritWeapons and DeltaSimGrowth.parry(p,diff) or nil
  -- What his Agility gives, and the 1.7 % that every Shaman has: a boss takes nothing from these (spell_result.go, physicalCritSuppression).
  c.sheetCrit,c.agiCrit=p.crit or 0,(p.agiCrit or 0)+1.7
  c.spellMissBase,c.spellHit,c.spellCrit=E.mech.spellMissByLevelDiff[diff],(p.spellHit or 0)/100,(p.spellCrit or 0)/100
@@ -370,6 +373,15 @@ function E.NewFight(c)
  end
  -- A haste change scales what is left of the swing by old / new speed (attack.go, UpdateSwingTimers).
  local function rescale(f) if mhNext>t then mhNext=snap(t+(mhNext-t)*f) end end
+ local front=c.front
+ -- The creature strikes every two seconds: a blow that he parries brings his next swing sooner.
+ if c.parries then
+  local function struckBack(ev)
+   ev.t=snap(t+2)
+   if roll("foe hit")<c.parries and mhNext>t then mhNext=snap(t+DeltaSimGrowth.sooner(mhNext-t,speed/haste())) end
+  end
+  c.meet=function() schedule(roll("foe start")*2,struckBack) end
+ end
  -- Damage of the weapon with so much more attack power, for one of its two factors. Blood Fury adds a tenth.
  local function weapon(name,extra,pace)
   local s=R[name]*MUL%MOD;R[name]=s
@@ -388,14 +400,17 @@ function E.NewFight(c)
  end
  -- Yellow special: miss > dodge, then a separate crit chance of what lands (spell_outcome.go). One draw serves both: once
  -- landed, it is uniform above the misses and dodges, and its top share is the crit chance.
- local function special(tbl,bonus,canCrit,noDefense,surer)
+ -- From the front, what the target parries counts with the dodges. blocks: a blow of the weapon that it blocks lands whole and
+ -- cannot be critical (OutcomeMeleeWeaponSpecialHitAndCrit).
+ local function special(tbl,bonus,canCrit,noDefense,surer,blocks)
   local seen,miss,land,top
   return function(u)
    if seen~=stats then
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-(rare.hit+(surer or 0))/100)
     land=noDefense and miss or miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
-    top=canCrit==false and 2 or 1-(1-land)*meleeCrit(bonus)
+    if front and not noDefense then land=land+max(0,tbl.parry-tbl.expertise-rare.expertise/100) end
+    top=canCrit==false and 2 or 1-(1-land-(front and blocks and not noDefense and tbl.block or 0))*meleeCrit(bonus)
    end
    if u<miss then return "miss" elseif u<land then return "dodge" end
    return u>=top and "crits" or "hits"
@@ -654,8 +669,8 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- Swings and the strikes of the weapon
  ------------------------------------------------------------------------------
- -- One kind of white attack: the swing, or the one more that an effect grants. Miss > dodge > glance > hit > crit (from
- -- behind: no parry, no block).
+ -- One kind of white attack: the swing, or the one more that an effect grants. Miss > dodge > glance > hit > crit. In front, a
+ -- parry counts with the dodges and a blocked blow is no critical strike.
  local function attack(label,src,from)
   local r=record(label)
   local glanceLow,glanceSpan=tbl.glanceMin,tbl.glanceMax-tbl.glanceMin
@@ -668,9 +683,11 @@ function E.NewFight(c)
     seen=stats
     miss=max(0,tbl.miss-tbl.hit-rare.hit/100)
     dodge=miss+max(0,tbl.dodge-tbl.expertise-rare.expertise/100)
+    if front then dodge=dodge+max(0,tbl.parry-tbl.expertise-rare.expertise/100) end
     glance=dodge+tbl.glance
     -- Crits take the top of the roll: a change of hit chance never turns one into another outcome.
     top=1-meleeCrit(0)
+    if front then top=max(top,glance+tbl.block) end
    end
    if u<dodge then
     if u<miss then
@@ -699,7 +716,7 @@ function E.NewFight(c)
  -- landed.
  local function strike(label,src,kind,extra,pace,mult,list)
   local r=record(label)
-  local outcome=special(tbl,0)
+  local outcome=special(tbl,0,nil,nil,nil,true)
   local hitRoll,damageRoll=src.." hit",src.." damage"
   return function()
    if kind>2 then r.casts=r.casts+1 end
@@ -1745,6 +1762,7 @@ function E.NewFight(c)
   end
   -- The first swing leaves within a tenth of a second (attack.go, RandomizeMeleeTiming).
   lookAt,mhNext=0,floor(roll("first swing")*100)/1000
+  if c.meet then c.meet() end
   play()
   return duration
  end

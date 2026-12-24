@@ -57,18 +57,23 @@ S.context=X
 local aliases={solo="solo",donjon="dungeon",dungeon="dungeon",raid="raid"}
 local debuffs={"sunder","exposeArmor","curseOfRecklessness","faerieFire","curseOfElements","giftOfArthas"}
 local function preset(def) return def.preset and S.insights.presets[def.preset] end
+-- Whoever strikes from up close meets what the creature does in front of him. The pet of a Hunter keeps it busy.
+function X.strikes()
+ local own=S.mana or S.class and S.class.combat
+ return not (own and (own.caster or own.hunter))
+end
 -- Pure reading of the settings. Target levels are offsets from the player's level.
 function X.describe(saved,sheet,level)
  local t=saved.target
  local follow=saved.followTarget
  local c={key="custom",duration=saved.duration,variation=saved.durationVariation,level=t.level,armor=t.armor,
-  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,follow=follow or nil,warnings={},
+  targets=t.count or 1,boss=t.boss,mob=t.mob,pause=t.pauseLen,front=t.front or nil,follow=follow or nil,warnings={},
   biomes=S.biomes.label(t)}
  -- Solo, dungeon and raid are no place in particular. A fight with a biome is the player's own, and says it.
  if not follow and not t.boss and not t.mob and not t.family and not t.count and not t.pauseLen and not c.biomes then
   for _,def in ipairs(X.list) do
    local p=preset(def)
-   if p and saved.duration==p[2] and saved.durationVariation==p[4] and t.level==(level or 60)+p[3]-60 then c.key=def.key end
+   if p and saved.duration==p[2] and saved.durationVariation==p[4] and t.level==(level or 60)+p[3]-60 and (t.front or nil)==p[5] then c.key=def.key end
   end
  end
  -- What the character casts on itself is no help from a group.
@@ -99,6 +104,7 @@ function X.label(c,full)
  if full then
   if c.biomes then text=text.."   ·   "..T("biome.context",c.biomes) end
   if c.targets>1 then text=text.."   ·   "..T("context.targets",c.targets) end
+  if c.front and c.key=="custom" and X.strikes() then text=text.."   ·   "..T("context.front") end
   if c.follow then text=text.."   ·   "..T("context.follow") end
  end
  return text
@@ -107,6 +113,7 @@ function X.tip(c)
  local lines={T("context."..c.key),T("context.target",c.level,c.armor),length(c)}
  if c.targets>1 then lines[#lines+1]=T("context.targets",c.targets) end
  if c.pause then lines[#lines+1]=T("context.pause",c.pause) end
+ if c.front and X.strikes() then lines[#lines+1]=T("context.frontTip") end
  if c.follow then lines[#lines+1]=T("context.follow") end
  lines[#lines+1]=c.biomes and T("biome.context",c.biomes) or T("biome.none")
  lines[#lines+1]=T(c.raidBuffs and "context.withBuffs" or "context.noBuffs")
@@ -179,7 +186,7 @@ function X.fight(name,fight)
   if p then
    local t=fight.target
    local creature=DeltaSimCreatures and DeltaSimCreatures[p[3]]
-   fight.duration,fight.durationVariation,t.level=p[2],p[4],p[3]
+   fight.duration,fight.durationVariation,t.level,t.front=p[2],p[4],p[3],p[5]
    if creature then t.armor=creature.armor end
    t.mob,t.family,t.boss,t.count,t.pauseLen,t.pauseAt,t.addStart,t.addEnd=nil,nil,nil,nil,nil,nil,nil,nil
    S.biomes.clear(t)

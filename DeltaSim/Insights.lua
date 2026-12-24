@@ -236,12 +236,13 @@ function I.priced(e)
  return cost and T("slot.gold",S.comma(string.format(cost<10 and "%.1f" or "%.0f",cost))) or nil
 end
 -- Name, seconds, level of the target, and how far the length goes on each side. An exact length would let one blow at the very end
--- decide between two weapons: in fifteen seconds, five swings or four.
-I.presets={{"raid",180,63,5},{"dungeon",45,62,5},{"trash",15,60,5},{"burst",30,63,5}}
+-- decide between two weapons: in fifteen seconds, five swings or four. The last word: a player alone has the creature in front of him.
+-- It parries, it blocks, it strikes, and nobody stabs it in the back. In a group it looks at somebody else.
+I.presets={{"raid",180,63,5},{"dungeon",45,62,5},{"trash",15,60,5,true},{"burst",30,63,5}}
 -- Write a scenario into a table of settings. The Combat page does it on a copy.
 function I.scenario(d,n)
  local p=I.presets[n]
- d.duration,d.durationVariation,d.target.level=p[2],p[4],p[3]
+ d.duration,d.durationVariation,d.target.level,d.target.front=p[2],p[4],p[3],p[5]
  d.followTarget=false
  d.target.mob,d.target.family=nil,nil
  -- A scenario is no place in particular: no bonus of a biome or of a zone comes with it.

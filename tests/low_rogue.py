@@ -170,8 +170,8 @@ local function struck(points,strikes)
  local r,p=fight(sheet(45,{talents={Deflection=points}}),s,300,3)
  return r.abilities["Main Hand"].casts,r.abilities["Off Hand"].casts,E.Prepare(p).parries
 end
-local calm,left=struck(3)
-local quick,same,chance=struck(3,true)
+local calm,left=struck(3,false)
+local quick,same,chance=struck(3)
 near(chance,.08,"what he parries")
 assert(math.abs(quick/calm-1-.5*.08*.24*2.5)<.006 and math.abs(same/left-1)<.002,quick/calm.." "..same/left)
 -- What a few weapons do depends on the side (items_weapons.go), four pieces of the Defias Leather do nothing in front (items_sets.go).
