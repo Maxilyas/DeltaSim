@@ -35,7 +35,7 @@ Une copie de WoWSims accepte un autre niveau (`tools/below60/reference.py` et `p
 
 | Classe | Personnages | Niveaux | Écart moyen | Au pire |
 | --- | ---: | ---: | ---: | ---: |
-| Paladin | 133 | 10 à 58 | 0,09 % | 0,54 % |
+| Paladin | 138 | 10 à 58 | 0,08 % | 0,32 % |
 | Voleur | 112 | 1 à 59 | 0,09 % | 0,40 % |
 
 Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py` et `python tests/low_rogue.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
