@@ -8,7 +8,7 @@ Two files of the reference say everything: sim/warrior/spell_data_auto_gen.go na
 sim/core/spelldata/spells_auto_gen.go their rows. A rank that a book of a raid teaches (book_ranks.go) is left out: nobody
 below level 60 has it. What a rank never changes stays in the engine: the cost, the cooldown, the duration of the window that a
 dodge opens. One that did change would stop everything here. DELTASIM_REFERENCE names another checkout. Read by
-DeltaSim/WarriorCombat.lua (D.ranks)."""
+DeltaSim/WarriorCombat.lua (D.known)."""
 import os,re,subprocess,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))

@@ -1,9 +1,9 @@
 """WoWSims Forever itself, asked for a Warrior below level 60: the fights that tests/low_warrior.py plays again.
 
-The reference only knows level 60. A copy of it accepts another level with the changes of reference.py, the level, the last rank that
-this level can learn, the bare character (DeltaSim/Growth.lua), and four of its own, written below. Both programs play one list, that of
-a Warrior alone in front of a creature that strikes him (warrior.apl.json). This says that both draw the same number from the same
-rules, not that the game does: the logs do (tools/below60/logs.py).
+The reference only knows level 60. A copy of it accepts another level with two changes of reference.py, the level and the last rank
+that this level can learn, then the bare character (DeltaSim/Growth.lua) and what the Warrior asks for, written below. Both programs
+play one list, that of a Warrior alone in front of a creature that strikes him (warrior.apl.json). This says that both draw the same
+number from the same rules, not that the game does: the logs do (tools/below60/logs.py).
 
     python tools/below60/warrior.py --make <empty folder>   tests/low_warrior_refs.json again: Go, the protocol already generated in
                                                             .ref/forever (tools/setup_reference.sh), ten minutes on two cores
