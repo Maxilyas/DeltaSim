@@ -41,6 +41,8 @@ PaladinRanks.lua
 MageRanks.lua
 WarlockRanks.lua
 PriestRanks.lua
+ShamanRanks.lua
+DruidRanks.lua
 WarriorRanks.lua
 Profiles.lua
 Rotation.lua

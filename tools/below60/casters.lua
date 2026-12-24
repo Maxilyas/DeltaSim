@@ -18,6 +18,12 @@ WARLOCK={
 PRIEST={
  shadow={"spiritTap",5,"improvedShadowWordPain",2,"wandSpecialization",2,"shadowReach",2,"shadowFocus",1,"mindFlay",1,"improvedMindFlay",2,"improvedMindBlast",2,"vampiricEmbrace",1,"shadowWeaving",3,"shadowFocus",1,"devouringContagion",2,"silence",1,
   "darkInspiration",2,"darkness",5,"shadowform",1,"improvedMindBlast",3,"shadowFocus",3,"twinDisciplines",5,"mentalStrength",5,"mentalAgility",3}},
+SHAMAN={
+ elemental={"concussion",5,"elementalAlacrity",3,"callOfFlame",2,"elementalFocus",1,"convection",4,"eyeOfTheStorm",3,"trialByFire",2,"callOfThunder",1,"lightningOverload",3,"convection",1,"elementalFury",5,"lightningMastery",1,"callOfFlame",1,
+  "reverberation",3,"tidalFocus",5,"ancestralKnowledge",5}},
+DRUID={
+ balance={"starlightWrath",5,"naturesMajesty",2,"moonglow",3,"naturesSplendor",1,"moonAndStars",2,"genesis",2,"insectSwarm",1,"vengeance",4,"eclipse",3,"naturesGrace",1,"vengeance",1,"naturesReach",2,"genesis",3,"moonkinForm",1,"naturesFocus",5,
+  "heartOfTheWild",5,"reflection",3,"naturalist",5}},
 })[class.key]
 function L.taken(tree,level)
  local t,left={},level-9
@@ -56,9 +62,10 @@ local function pool(slot,level,tree)
  pools[key]=list
  return list
 end
--- way: "road" for the talents of the addon, those of real Mages without it. bare: no piece but a wand. Gives the race, the talents, then
+-- way: "road" for the talents of the addon, those of real players without it. bare: no piece but a wand. ahead: the talent points that he has
+-- before his level gives them, five at most (a talent of the account). Gives the race, the talents, then
 -- slot, piece, suffix, one after the other.
-function L.draw(level,seed,tree,way,bare)
+function L.draw(level,seed,tree,way,bare,ahead)
  local s=(seed*1299709+level*15485863+17)%2147483647
  local function u() s=s*16807%2147483647;return s/2147483647 end
  for _=1,4 do u() end
@@ -83,5 +90,5 @@ function L.draw(level,seed,tree,way,bare)
   local i=id and db.items[id]
   if id then out[#out+1]=slot;out[#out+1]=id;out[#out+1]=i.suffix and pick(i.suffix) or 0 end
  end
- return race,C.TalentString(way=="road" and L.road(tree,level) or L.taken(tree,level)),unpack(out)
+ return race,C.TalentString(way=="road" and L.road(tree,level) or L.taken(tree,level+(ahead or 0))),unpack(out)
 end

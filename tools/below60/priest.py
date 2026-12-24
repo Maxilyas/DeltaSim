@@ -42,6 +42,8 @@ def fights():
         for seed in (7,8):add('long',level,seed,seconds=40,above=1+(level//10+seed)%3)
     for level in (12,15,18,23,26,34,36,38,42,44,47,54,58):
         for j in range(2):add('alone',level,9+j,above=(level+j)%4-1 if level%2 else 0)
+    # One player in three has his talents five levels early.
+    for level in (22,35,37,38):add('ahead',level,44,ahead=5)
     # The road that the addon advises.
     for level in (16,24,33,42,52):
         for seed in (11,12):add('road',level,seed,way='road')

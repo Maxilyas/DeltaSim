@@ -47,7 +47,7 @@ function low.ranks(b,d)
  local out={}
  for word,row in pairs(D.known(p,DeltaSimCasters.class.spells)) do if row.id then out[#out+1]=word..":"..row.id end end
  local taken={}
- for word,n in pairs(p.talents) do if n>0 then taken[#taken+1]=word end end
+ for word,n in pairs(p.talents) do if n>0 then taken[#taken+1]=word..":"..n end end
  return table.concat(out," "),p.options.style,p.options.finishing,p.bow~=nil,table.concat(taken," ")
 end
 function low.print(b,d,n,seed)
@@ -136,9 +136,9 @@ function low.storm(level,k)
  return r.dps
 end
 -- ---- what he knows: the spell of each word and its numbers, points at this level, share, mana
-function low.known(level,missing)
+function low.known(level,missing,taken)
  local out={}
- for word,row in pairs(D.known({level=level,unlearned=missing,options={}},DeltaSimCasters.class.spells)) do
+ for word,row in pairs(D.known({level=level,unlearned=missing,options={},talents=taken},DeltaSimCasters.class.spells)) do
   if type(row)=="table" and row.name or DeltaSimCasterRanks[word] then out[#out+1]=string.format("%s %s %.6g %.6g %s %.6g",word,tostring(row.id),(row.base or 0)+(row.gain or 0),row.coef or 0,tostring(row.cost or row.share and "share"..row.share),row.cast or 0) end
  end
  table.sort(out);return table.concat(out,"\n")

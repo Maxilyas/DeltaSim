@@ -146,7 +146,7 @@ def asked(vm,r,n,seed):
     low=vm.globals().low;b,d=low_mage.sheet(vm,r)
     ids,style,finishing,armed,talents=low.ranks(b,d);ids={k:int(v) for k,v in (q.split(':') for q in ids.split())}
     ranks={w:1+[q[1] for q in l.values()].index(ids[w]) for w,l in vm.globals().DeltaSimCasterRanks.items() if w in ids}
-    return dict(Text=vm.globals().DeltaSim.exchange.fight(b,d),Rotation=rotation(ids,style,armed,finishing,talents.split(),r['options'],ranks,r['level']),Armor='MageArmorMageArmor' if 'mageArmor' in ids else 'MageArmorFrostArmor',Lack=r.get('lack',0),N=n,Seed=seed)
+    return dict(Text=vm.globals().DeltaSim.exchange.fight(b,d),Rotation=rotation(ids,style,armed,finishing,[t.split(':')[0] for t in talents.split()],r['options'],ranks,r['level']),Armor='MageArmorMageArmor' if 'mageArmor' in ids else 'MageArmorFrostArmor',Lack=r.get('lack',0),N=n,Seed=seed)
 def world(vm,r):
     G=vm.globals().DeltaSimGrowth;level=r['level'];t=G.bare('Human',level)
     return dict(os.environ,RS_LEVEL=str(level),RS_STR=str(t.str),RS_AGI=str(t.agi),RS_STA=str(t.sta),RS_INT=str(t.int),RS_SPI=str(t.spi),RS_HP=str(t.hp),RS_MANA=str(t.mana),RS_AP=str(t.ap),

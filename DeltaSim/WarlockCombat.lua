@@ -140,6 +140,7 @@ DeltaSimCatalog.consumes[9264].stats.shadow=40
 local A,spells,V=C.auras,C.spells,D.V
 -- Below level 60 his spells and those of his demon have the last rank that he learned (WarlockRanks.lua).
 D.ranks=DeltaSimCasterRanks
+D.taught={siphonLife=true,wrack=true,conflagrate=true,shadowburn=true,incinerate=true} -- the talents that teach a spell of their name
 function D.value(T) return {hit=V(T,"suppression"),arms=V(T,"suppression"),sta=V(T,"demonicEmbrace"),mana=V(T,"felVitality",2)} end
 -- One list serves the three trees there: the logs show the same spells in each of them (docs/AVANT-60.md).
 local follow=D.style
@@ -194,7 +195,7 @@ end
 function D.brings(p)
  local out=D.demons(p.talents,p.options.style,p.options)
  local pact=out=="Imp" and not p.buffs.bloodPact and (p.level>=60 and DeltaSimCatalog.buffs.bloodPact.sta or (D.known(p,spells).bloodPact or {}).given)
- return {sta=pact or nil,sp=out and p.level/100*V(p.talents,"demonicKnowledge") or nil}
+ return {sta=pact and floor(pact+1e-9) or nil,sp=out and p.level/100*V(p.talents,"demonicKnowledge") or nil}
 end
 -- ---- what the player can decide (RoomTarget.lua): the list, the demons, the curse, then the spells that he may do without
 local needs={wrack=function(T) return T.wrack end,ruin=function() return true end,demoFire=function(T) return T.demonicBrand end,
@@ -273,10 +274,10 @@ D.hurts={shadow=true,fire=true}
 local drink=D.drink
 function D.drink(id,row) if row.made then return id==13603 or id==13701 end return drink(id,row) end
 
--- The wand ends the creature until level 40: how many seconds of a fight. Half of the real Warlocks hold it four seconds in twenty and more
--- there, one in four eight seconds; a whole creature, with the walk to the next one, the water and the food, takes the least time with
--- twelve. After that they have Wrack and their own life for mana, and one in ten still shoots (docs/AVANT-60.md).
-local function ending(level) return level<40 and 6 or 0 end
+-- The wand ends the creature until level 40: how many seconds of a fight. The real Warlock in the middle holds it two to four seconds in twenty
+-- there, one in four from four to eight; a whole creature, with the walk to the next one, the water and the food, takes the least time with
+-- twelve. Those who have Wrack or Demonic Brand cast to the end, whatever their level (docs/AVANT-60.md).
+local function ending(level,T) return level<40 and not T.wrack and not T.demonicBrand and 5 or 0 end
 -- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he does without.
 local shown={noAgony="baneOfAgony",noCorruption="corruption",noImmolate="immolate",noSiphon="siphonLife"}
 function D.played(p,casts,fights)
@@ -289,7 +290,7 @@ function D.played(p,casts,fights)
 end
 function D.finish(p,b)
  local T=p.talents
- if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level)) or 0 end
+ if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level,T)) or 0 end
  p.demon,p.gift=D.demons(T,p.options.style,p.options)
  -- A stone quickens the spells by two hundredths at once, where two pieces give one hundredth each.
  local stone=D.imbue(b)
@@ -1369,8 +1370,8 @@ function D.fight(c,f,own,k)
 
  -- ---- below level 60: what real Warlocks cast at one creature (docs/AVANT-60.md). Bane of Agony and Corruption open nine fights out of ten,
  -- then Siphon Life for who has it and Immolate; Shadow Bolts follow, and the wand ends it. An effect that has no time left to pay for its
- -- cast is not renewed. Three talents change what comes between: Wrack, at level 40, leaves Immolate aside; Demonic Brand is kept by Searing
- -- Pain, that takes the place of Shadow Bolt; Conflagrate and Shadowburn go off as soon as they can.
+ -- cast is not renewed. Talents change what comes between: Wrack leaves Immolate aside; Demonic Brand is kept by Searing Pain, that takes the
+ -- place of Shadow Bolt; Conflagrate and Shadowburn go off as soon as they can.
  local opening
  if low then
   local wand=k.wand(1)
@@ -1393,8 +1394,8 @@ function D.fight(c,f,own,k)
    if S.conflagrate and burn.left>0 then one,when=go(S.conflagrate,mode);if one then return one,when end end
    if S.shadowburn and shards>0 then one,when=go(S.shadowburn,mode);if one then return one,when end end
    one,when=go(main,mode);if one then return one,when end
-   -- Out of mana: the wand until level 40, his own life then.
-   if wand and (p.level<40 or not S.lifeTap) then return go(wand,mode) end
+   -- Out of mana: the wand until level 40, his own life then or with Wrack.
+   if wand and (not S.lifeTap or p.level<40 and not S.wrack) then return go(wand,mode) end
    return go(S.lifeTap,mode)
   end
   opening=function() f.distance=5 end -- the creature runs to him

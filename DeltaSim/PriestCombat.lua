@@ -88,15 +88,16 @@ for _,id in ipairs({14154,17596,17608,17620,18608,19345,19594,19958,19990,23288,
 -- Below level 60 his spells have the last rank that he learned (PriestRanks.lua), and so has what he casts on himself before a fight: the
 -- prayers of level 60 are a blessing of one person each there.
 D.ranks=DeltaSimCasterRanks
+D.taught={mindFlay=true,vampiricEmbrace=true} -- the talents that teach a spell of their name
 function D.gives(p,name)
  local known=D.known(p,C.spells)
  local one=name=="powerWordFortitude" and known.powerWordFortitude or name=="prayerOfSpirit" and known.divineSpirit
  if name=="powerWordFortitude" or name=="prayerOfSpirit" then return one and {[name=="prayerOfSpirit" and "spi" or "sta"]=one.given} or {} end
 end
--- The wand ends the creature until level 40: how many seconds of a fight. The real ones who fight hold it eight seconds in twenty from level 20
--- to 29, two or three until level 40, and hardly then, when Shadowform halves the price of their spells. A whole creature, with the walk to
--- the next one, the water and the food, takes the least time with eight to twelve until level 40, with none after (docs/AVANT-60.md).
-local function ending(level) return level<30 and 8 or level<40 and 5 or 0 end
+-- The wand ends the creature until Shadowform halves the price of his spells: how many seconds of a fight. The real ones who fight hold it seven
+-- to eleven seconds in twenty before level 30, three then, and hardly in that form. A whole creature, with the walk to the next one, the
+-- water and the food, takes the least time with eight to twelve, and with none in the form (docs/AVANT-60.md).
+local function ending(level,T) return T.shadowform and 0 or level<30 and 8 or 5 end
 -- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he casts or does without.
 local shown={noPain="shadowWordPain",noPlague="devouringPlague",noBlast="mindBlast",noDeath="shadowWordDeath",embrace="vampiricEmbrace"}
 function D.played(p,casts,fights)
@@ -114,7 +115,7 @@ end
 -- fight too.
 function D.finish(p,b)
  if p.level<60 then
-  p.options.finishing=p.bow and (p.options.finishing or ending(p.level)) or 0
+  p.options.finishing=p.bow and (p.options.finishing or ending(p.level,p.talents)) or 0
   -- One in three casts Shadow Word: Death at one creature, that wounds him too. Devouring Plague costs as much as two other spells until
   -- Devouring Contagion halves its price: half of those who have it cast it, one in four of the others.
   if p.options.noDeath==nil then p.options.noDeath=true end

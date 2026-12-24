@@ -87,14 +87,14 @@ class List:
 # ---- the fights
 def draw(vm,q):
     """The character of a fight, as the stored fights keep it."""
-    race,talents,*gear=vm.globals().lowDraw.draw(q['level'],q['seed'],q['tree'],q['way'],q.pop('bare',None))
+    race,talents,*gear=vm.globals().lowDraw.draw(q['level'],q['seed'],q['tree'],q['way'],q.pop('bare',None),q.pop('ahead',None))
     q.pop('seed');q.pop('way')
     return dict(dict(race=race,talents=talents,gear=sorted(list(gear[j:j+3]) for j in range(0,len(gear),3))),**q)
 def asked(vm,own,r,n,seed):
     low=vm.globals().low;b,d=low_casters.sheet(vm,r)
     ids,style,finishing,armed,talents=low.ranks(b,d);ids={k:int(v) for k,v in (q.split(':') for q in ids.split())}
     ranks={w:1+[q[1] for q in l.values()].index(ids[w]) for w,l in vm.globals().DeltaSimCasterRanks.items() if w in ids and w!='wands'}
-    text=own.rotation(ids=ids,style=style,armed=armed,finishing=finishing,talents=talents.split(),options=r['options'],ranks=ranks,level=r['level'])
+    text=own.rotation(ids=ids,style=style,armed=armed,finishing=finishing,talents={w:int(n) for w,n in (q.split(':') for q in talents.split())},options=r['options'],ranks=ranks,level=r['level'])
     said=vm.globals().DeltaSim.exchange.fight(b,d)
     if hasattr(own,'said'):said=own.said(said,ids)
     return dict(Text=said,Rotation=text,Lack=r.get('lack',0),N=n,Seed=seed,**own.extra(ids))

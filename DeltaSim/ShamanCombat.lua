@@ -5,7 +5,7 @@
 local class=DeltaSimClasses and DeltaSimClasses.active
 if not class or class.key~="SHAMAN" or not class.combat then return end
 local M,D,X=DeltaSimProfiles,class.combat,DeltaSimCasters
-local min,floor,huge=math.min,math.floor,math.huge
+local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local C={}
 X.class=C
 -- Rows of WoWSims Forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT): tests/shaman.py compares them.
@@ -14,6 +14,8 @@ chainLightning={id=10605,name="Chain Lightning",school="nature",base=510,gain=13
  talents={direct={concussion=1},crit={callOfThunder=1},bonus={elementalFury=1},cast={elementalAlacrity=1},cost={callOfThunder=2,convection=1}}},
 chainOverload={id=408484,name="Chain Lightning",school="nature",base=255,gain=6.6,spread=.1149425,coef=.357,
  talents={direct={concussion=1},crit={callOfThunder=1},bonus={elementalFury=1}}},
+earthShock={id=10414,name="Earth Shock",school="nature",base=531,gain=0,spread=.0527307,coef=.386,cost=450,gcd=1.5,cd=6,category=19,
+ talents={direct={concussion=1},bonus={elementalFury=1},cost={convection=1,shamanisticFocus=1},cd={reverberation=1}}},
 fireNova={id=408345,name="Fire Nova",school="fire",cost=375,gcd=1.5,cd=10,category=35,talents={cd={trialByFire=2}}},
 fireNovaBlast={id=408428,name="Fire Nova",school="fire",base=239,gain=6.5,spread=.1097852,coef=.143,
  talents={direct={callOfFlame=1,trialByFire=1},bonus={elementalFury=1}}},
@@ -166,6 +168,32 @@ function D.finish(p,b,warn)
   p.partial[18]=DeltaSim.text("part.effect");warn(M.slotNames[18].."   ·   "..p.partial[18])
  end
 end
+-- Below level 60 his spells have the last rank that he learned (ShamanRanks.lua), an overload that of the bolt that it doubles.
+D.ranks=DeltaSimCasterRanks
+local twins={lightningBolt="overload",chainLightning="chainOverload"}
+local function learned(p)
+ local known=D.known(p,C.spells)
+ for word,copy in pairs(twins) do
+  known[copy]=nil
+  for j,q in ipairs(D.ranks[word]) do
+   if known[word] and known[word].id==q[1] then
+    local r=D.ranks[copy][j]
+    known[copy]=setmetatable({id=r[1],base=r[6],gain=max(0,min(p.level,r[4])-r[2])*r[7],spread=r[8],coef=r[9]},{__index=C.spells[copy]})
+   end
+  end
+ end
+ if known.searingTotem then known.searingTotem.dur=known.searingTotem.given end
+ return known
+end
+-- What his own fight shows (Beta.lua): the spells that he does without.
+local shown={noFlame="flameShock",noChain="chainLightning",noEarth="earthShock",noFireTotem="searingTotem"}
+function D.played(p,casts,fights)
+ for key,word in pairs(shown) do
+  local n=0
+  for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
+  p.options[key]=n<.5*fights
+ end
+end
 -- ---- what the pages ask. One list of priorities, whatever the talents.
 function D.style() return "elemental" end
 function D.lists() return {"elemental"} end
@@ -187,7 +215,7 @@ function D.habits(b,flag)
  add("bookFlame",false,29228,true)
  return out
 end
-local icons={["Lightning Bolt"]=15208,["Lightning Bolt (R8)"]=10392,["Lightning Bolt overload"]=408438,["Chain Lightning"]=10605,["Chain Lightning overload"]=408438,["Flame Shock"]=10448,["Flame Shock burn"]=10448,
+local icons={["Earth Shock"]=10414,["Lightning Bolt"]=15208,["Lightning Bolt (R8)"]=10392,["Lightning Bolt overload"]=408438,["Chain Lightning"]=10605,["Chain Lightning overload"]=408438,["Flame Shock"]=10448,["Flame Shock burn"]=10448,
  ["Fire Nova"]=408345,["Searing Totem"]=10438,["Magma Totem"]=10587,["Strength of Earth Totem"]=10442,["Windfury Totem"]=10614,["Mana Spring Totem"]=10497,["Mana Tide Totem"]=1325256,
  ["Lightning Mastery"]=16166,["Nature's Swiftness"]=16188,["Blood Fury"]=20572,Berserking=20554}
 function D.icon(name,b)
@@ -202,6 +230,10 @@ function D.fight(c,f,own,k)
  local roll,now,soon,react=k.roll,k.now,k.soon,k.react
  local wear,shed,usable,ready,others,left,full,targets=k.wear,k.shed,k.usable,k.ready,k.others,k.left,k.full,k.targets
  local A,rows=C.auras,C.spells
+ -- A spell that he has not learned keeps its row of level 60 there: the list below level 60 only casts what he knows.
+ local young=p.level<60
+ local known=young and learned(p) or nil
+ if young then rows=setmetatable({},{__index=function(_,key) return known[key] or C.spells[key] end}) end
  local relic,sets=p.equipment[18],p.sets
  local function has(id) for _,slot in ipairs(M.slots) do if p.equipment[slot]==id then return true end end end
  local function points(id,step) return (sets[id] or 0)>=step end
@@ -390,7 +422,7 @@ function D.fight(c,f,own,k)
   end
  end
  local racial=line(k.take("bloodFury") or k.take("berserking"))
- if T.naturesSwiftness then k.major({name="Nature's Swiftness",cd=A.naturesSwiftness.cd,play=function() swift=true end}) end
+ if T.naturesSwiftness and D.quick(p,A.naturesSwiftness.cd) then k.major({name="Nature's Swiftness",cd=A.naturesSwiftness.cd,play=function() swift=true end}) end
 
  -- ---- the list of priorities (defaults.siml)
  -- A line that names a cooldown goes ahead of the spell in waiting. Less than .4 s before it is back, it is waited for.
@@ -449,13 +481,36 @@ function D.fight(c,f,own,k)
   return go(LB)
  end
 
+ -- ---- below level 60: what the few real elemental Shamans of the reports cast at one creature (docs/AVANT-60.md). Flame Shock opens, then
+ -- Chain Lightning and Lightning Bolt; until level 30 Earth Shock comes between two Flame Shocks and Searing Totem stands beside them.
+ if young then
+  local ES=spell("earthShock",{sure=sure})
+  local function mine(word,one) return known[word] and one or nil end
+  local bolt_,chain_,flame,earth_,fire=mine("lightningBolt",LB),useChain and mine("chainLightning",CL),useShock and mine("flameShock",FS),not o.noEarth and p.level<30 and mine("earthShock",ES),useFire and p.level<30 and mine("searingTotem",searing)
+  own.list=function(mode)
+   if mode==BUSY then return end
+   if mode~=BEFORE then
+    if others() then return true end
+    if mode==AFTER then return end
+   end
+   local one,at
+   local remain=f.duration-now()
+   if flame and flames[1].left==0 and remain>6 then one,at=go(flame);if one then aim=1;return one,at end end
+   if fire and gone("fire") and remain>8 then one,at=go(fire);if one then return one,at end end
+   -- An Earth Shock would hold the next Flame Shock back: it waits until the burn lasts longer than their cooldown.
+   if earth_ and (not flame or flames[1].left>0 and flames[1].ends()-now()>=earth_.cd or remain<=6) then one,at=go(earth_);if one then return one,at end end
+   if chain_ then one,at=go(chain_);if one then return one,at end end
+   if bolt_ then return go(bolt_) end
+  end
+ end
+
  -- ---- the start: Water Shield, then a totem each second from the fourth one before the fight. The first blow leaves at zero.
  local scene=0
  own.reset=function()
   scene,swift,fresh,aim,stormAt,globes,globeAt=0,false,false,1,-huge,0,-huge
   stood.earth,stood.air,stood.fire,stood.water=-huge,-huge,-huge,-huge
   k.regen()
-  k.from(-5.5)
+  if young then f.distance=5 else k.from(-5.5) end -- the creature runs to him
  end
  own.prologue=function()
   scene=scene+1
@@ -469,4 +524,5 @@ function D.fight(c,f,own,k)
   end
   k.look(min(0,scene-5))
  end
+ if young then own.prologue=nil end
 end

@@ -52,7 +52,7 @@ def rotation(ids,style,armed,finishing,talents,options,ranks,level):
         ended=lambda word:every(compare('OpGe',{'spellChanneledTicks':spell(wrack)},'2'),{'auraIsInactive':dict(sourceUnit={'type':'Target'},**aura(know(word),True))})
         out.channel(wrack,either(ended('corruption'),ended('baneOfAgony')))
     else:out.cast(bolt)
-    tap=level>=40 and know('lifeTap') or None if armed else know('lifeTap')
+    tap=know('lifeTap') if not armed or wrack or level>=40 else None # out of mana: the wand until level 40, his own life then or with Wrack
     out.wand(ends=bool(tap));out.cast(tap)
     return out.text()
 
@@ -68,6 +68,8 @@ def fights():
             add('long',level,3,tree,seconds=40,above=1+(level//10)%3)
     for level in (12,15,18,23,26,34,36,38,44,47,54,58):
         for j,tree in enumerate(trees):add('alone',level,4+j,tree,above=(level+j)%4-1 if level%2 else 0)
+    # One player in three has his talents five levels early.
+    for level,tree in ((20,'demonology'),(35,'affliction'),(36,'affliction'),(36,'destruction'),(38,'demonology')):add('ahead',level,44,tree,ahead=5)
     # The road that the addon advises.
     for level in (16,24,33,42,52):
         for tree in trees:add('road',level,7,tree,'road')

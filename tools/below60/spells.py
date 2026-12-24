@@ -198,7 +198,7 @@ def rules(a):
                 since=round((e['timestamp']-l[j])/1000/period) if j>=0 else 0
                 if not 1<=since<=number:continue
                 talent_,step,beside=SIPHON.get(word,('',0,()))
-                there=sum(any(0<e['timestamp']-t<1000*rows[w][10]*rows[w][11]+100 for t in put[w,e['targetID'],e.get('targetInstance')]) for w in beside if w in rows);boost=1+step*taken.get(talent_,0)*there
+                there=sum(any(0<e['timestamp']-t<1000*rows[w][9]*rows[w][10]+100 for t in put[w,e['targetID'],e.get('targetInstance')]) for w in beside if w in rows);boost=1+step*taken.get(talent_,0)*there
                 if word in GROWS:boost*=(1+GROWS[word][1][taken.get(GROWS[word][0],0)])**(since-1)
                 now=L[k]['classResources'][0].get('max') or 0;q=late;q[0]+=1;q[1]+=kind==2;q[2]+=crit0-1+((now/mult-base-20)/15+20)*perInt+extra+crits(e)
                 by[word+' tick'][n].append(e['unmitigatedAmount']/((tick*RAMP.get(word,lambda j,count:1)(since,number)+each*((L[k].get('spellPower') or 0)-best+power.get(of,0)))*stronger*boost))

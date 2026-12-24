@@ -13,11 +13,13 @@ import argparse,json,statistics as st,sys
 from pathlib import Path
 import low_mage,modules
 from low_mage import sheet
-CLASSES=('WARLOCK','PRIEST')
+CLASSES=('WARLOCK','PRIEST','SHAMAN','DRUID')
 def refs(token):return Path('tests/low_%s_refs.json'%token.lower())
 WORDS=dict(
  WARLOCK=dict(styles=('wrack','ruin','demoFire','demoShadow','destruction','early'),roles=('affliction','demonology','destruction'),flags=('noAgony','noCorruption','noImmolate','noSiphon','noConflagrate','noShadowburn','noBrand','noCurse','noDoom','noAmplify','cooldowns')),
- PRIEST=dict(styles=('shadow',),roles=('shadow',),flags=('noPain','noPlague','noBlast','noDeath','embrace','noFocus','cooldowns')))
+ PRIEST=dict(styles=('shadow',),roles=('shadow',),flags=('noPain','noPlague','noBlast','noDeath','embrace','noFocus','cooldowns')),
+ SHAMAN=dict(styles=('elemental',),roles=('elemental',),flags=('noFlame','noChain','noEarth','noFireTotem','noSpring','noGroupTotems','noLowRank','noMastery','noNova','noWater','noTide','cooldowns')),
+ DRUID=dict(styles=('balance',),roles=('balance',),flags=('noMoonfire','noSwarm','noStarfire','noHurricane','cooldowns')))
 def load(token,jit=False):
     vm=low_mage.load(jit,token)
     if token in WORDS:
@@ -37,6 +39,12 @@ def ranks(vm,least):
         rest=[q for q in l if q[1]<60];want=(rest[-2][0] if l[-1][1]<60 and len(rest)>1 else rest[-1][0] if l[-1][1]==60 else None) if rest else None
         assert (int(last[w][0]) if w in last else None)==want,(w,last.get(w),want)
     assert not known(59,[q[0] for l in table.values() for q in l])
+    # A talent teaches the first rank of its spell under the level of that rank, with its plain points; without it that rank stays unknown.
+    taught=[w for w,on in (g.DeltaSimClasses.active.combat.taught or vm.table_from({})).items() if on]
+    for w in taught:
+        first=table[w][0];level=first[1]-3;early=dict((q.split()[0],q.split()[1:]) for q in g.low.known(level,None,vm.table_from({w:1})).split('\n'))
+        assert int(early[w][0])==first[0] and w not in known(level),(w,early.get(w))
+        if len(first)>8 and first[5]:assert abs(float(early[w][1])-first[5])<1e-3,(w,early[w],first)
     # The rows of level 60, written by hand, are the last ranks: the points, the share, the mana, then a tick, its share, how many.
     rows=g.DeltaSimCasters['class'].spells;same=0
     fired=dict((g.DeltaSimClasses.active.combat.fires or vm.table_from({})).items())
@@ -110,10 +118,10 @@ def warlock(vm):
     # ---- the beta: what the talents change, what a real fight shows, the demon beside him
     main=lambda q:{k for k,v in x.casts(q).items() if v>.4}
     assert main(x.fight(25,{},20))=={'Bane of Agony','Corruption','Immolate','Shadow Bolt','Shoot','Firebolt'},main(x.fight(25,{},20))
-    assert main(x.fight(45,dict(wrack=1,siphonLife=1),20))=={'Bane of Agony','Corruption','Siphon Life','Wrack','Firebolt'},main(x.fight(45,dict(wrack=1,siphonLife=1),20))
+    for level in (36,45):assert main(x.fight(level,dict(wrack=1,siphonLife=1),20))=={'Bane of Agony','Corruption','Siphon Life','Wrack','Firebolt'},main(x.fight(level,dict(wrack=1,siphonLife=1),20))
     assert {'Searing Pain'}<=main(x.fight(35,dict(demonicBrand=3),20)) and 'Shadow Bolt' not in main(x.fight(35,dict(demonicBrand=3),20))
     assert {'Conflagrate','Shadowburn'}<=main(x.fight(35,dict(conflagrate=1,shadowburn=1),20))
-    assert [x.fight(l,{},20).options.finishing for l in (12,39,40,50)]==[6,6,0,0] and x.fight(30,{},20,wand=None).options.finishing==0
+    assert [x.fight(l,t,20).options.finishing for l,t in ((12,{}),(39,{}),(40,{}),(50,{}),(36,dict(wrack=1)),(25,dict(demonicBrand=1)))]==[5,5,0,0,0,0] and x.fight(30,{},20,wand=None).options.finishing==0
     D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(30,{},20);D.played(q,vm.table_from({5019:8,6223:2,6217:2,1106:9}),2)
     assert abs(q.options.finishing-4*q.bow.speed/q.castSpeed)<1e-9 and q.options.noImmolate and not q.options.noAgony and not q.options.noCorruption and main(q)=={'Bane of Agony','Corruption','Shadow Bolt','Shoot','Firebolt'},main(q)
     S=vm.globals().DeltaSim;said=[]
@@ -124,7 +132,33 @@ def warlock(vm):
     assert x.fight(30,{},20,dict(demon='Imp')).demon=='Imp'
     vm.globals().beside='Pet-0-4372-0-14-416-0A04B7A7EF';S.version=S.version+1;assert x.fight(30,{},20).demon=='Imp' # the next checks want him
     print('The spells of his talents, the share of the wand, what a real fight shows, the demon beside him: as asked')
-OWN=dict(WARLOCK=(warlock,13))
+def priest(vm):
+    """What the game says of a Shadow Priest under level 60: sheets of the reference, then real fights (tools/below60/spells.py)."""
+    x=Table(vm)
+    # Each tick of Mind Flay is .18 or .35 stronger than the one before: 1, 1.35 and 1.82 in 10,500 of them.
+    for rank,ramp in ((0,1),(1,1.18),(2,1.35)):
+        got=x.plain(x.watch(x.fight(30,dict(mindFlay=1,improvedMindFlay=rank),30,dict(finishing=0,noPain=True,noBlast=True),sp=0,spellCrit=-99,mana=1e5,**SURE)),'Mind Flay')
+        assert len(got)>=9 and all(abs(got[j+k]/got[j]-ramp**k)<1e-6 for j in range(0,9,3) for k in (1,2)),(rank,got[:6])
+    # Shadow Word: Pain keeps its six ticks from its first rank, two more with its talent. The wand of a specialist: a quarter more, and Darkness and
+    # Shadowform for one that shoots shadow.
+    for talents,count in (({},6),(dict(improvedShadowWordPain=2),8)):
+        got=[t for t,w,n,_,_ in x.watch(x.fight(14,talents,40,dict(finishing=0,noBlast=True),sp=0,**SURE)) if w=='hit' and n=='Shadow Word: Pain'];assert abs(got[count-1]-got[0]-3*(count-1))<1e-6 and (len(got)==count or got[count]-got[count-1]>3.0),(talents,got)
+    for talents,times in (({},1),(dict(wandSpecialization=1),1.13),(dict(wandSpecialization=2),1.25),(dict(wandSpecialization=2,darkness=5),1.25*1.1)):
+        got={round(n,4) for _,w,n_,n,c in x.watch(x.fight(30,talents,30,dict(finishing=99),low=40,high=40,spellCrit=-99,**SURE)) if w=='hit' and n_=='Shoot'};assert got=={round(40*times,4)},(talents,got)
+    # Smite hurts more a creature under Shadow Word: Pain, for who has Power in Light.
+    plain=lambda **o:x.plain(x.watch(x.fight(19,dict(powerInLight=5),14,dict(finishing=0,noBlast=True,**o),sp=0,spellCrit=-99,mana=1e5,**SURE)),'Smite')
+    assert 1.05<st.mean(plain())/st.mean(plain(noPain=True))<1.15,(plain(),plain(noPain=True))
+    print('Mind Flay, Shadow Word: Pain, the wand and Smite: as in the game')
+    main=lambda q:{k for k,v in x.casts(q).items() if v>.4}
+    assert main(x.fight(15,{},20))=={'Shadow Word: Pain','Mind Blast','Smite','Shoot'},main(x.fight(15,{},20))
+    assert main(x.fight(28,dict(mindFlay=1),20))=={'Shadow Word: Pain','Mind Blast','Mind Flay','Shoot'},main(x.fight(28,dict(mindFlay=1),20))
+    deep=dict(mindFlay=1,devouringContagion=2,shadowform=1,vampiricEmbrace=1)
+    for level in (36,45):assert main(x.fight(level,deep,20))=={'Shadow Word: Pain','Devouring Plague','Mind Blast','Mind Flay'},main(x.fight(level,deep,20))
+    assert [x.fight(l,t,20).options.finishing for l,t in ((12,{}),(29,{}),(30,{}),(45,{}),(36,deep))]==[8,8,5,5,0] and x.fight(20,{},20,wand=None).options.finishing==0
+    D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(36,deep,20);D.played(q,vm.table_from({5019:6,2767:2,8105:4,17312:7,15286:2,1309595:2}),2)
+    assert abs(q.options.finishing-3*q.bow.speed/q.castSpeed)<1e-9 and main(q)=={'Shadow Word: Pain','Mind Blast','Mind Flay','Shadow Word: Death','Vampiric Embrace','Shoot'},main(q)
+    print('The spells of his talents, the share of the wand, what a real fight shows: as asked')
+OWN=dict(WARLOCK=(warlock,13),PRIEST=(priest,6))
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
