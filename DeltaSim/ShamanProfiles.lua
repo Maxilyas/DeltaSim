@@ -216,9 +216,9 @@ function M.live(state,found)
  b.options.imbue=ok and sits[enchant or 0] or nil
  return b
 end
--- The preparation of his page: what he drinks, eats and throws, and an oil beside his own enchant.
+-- The preparation of his page: what he drinks, eats and throws, and a stone beside his own enchant.
 M.food={[13512]=true,[250067]=true,[12662]=true,[260814]=true,[13444]=true,[250341]=true,[250343]=true,[13454]=true,[13452]=true,[9088]=true,[6373]=true,[12217]=true,[12460]=true,[8410]=true,[12451]=true}
-function D.oil() return 3824 end
+function D.oil() return 18262 end
 
 -- ---- what the pages ask
 -- The four imbues, as the poisons of a Rogue: what each one is, for the workshop (RoomPieces.lua).

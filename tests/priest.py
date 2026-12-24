@@ -209,6 +209,29 @@ for name,count in pairs({[SWP]=8,[DP]=8}) do
  assert(#casts>=5,#casts)
 end
 ''',
+"the pain of the others":r'''
+-- Shadow Word: Pain on the first five enemies, one after the other, after Devouring Plague and before Mind Blast (defaults.siml,
+-- multidot). Each has its own eight ticks and its own web, that only this spell weaves: 3 % for the fifteen seconds that follow.
+local p=bare(60,{rich=true,talents={darkInspiration=false},target={count=8},change=function(p) p.sp=400 end})
+local log=play(p)
+local casts=only(log.cast,SWP)
+assert(log.cast[2].name==SWP and log.cast[3].name==DP);for i=4,7 do assert(log.cast[i].name==SWP,log.cast[i].name) end
+assert(log.cast[8].name==MB or log.cast[8].name==SWD,log.cast[8].name)
+for i=1,5 do
+ near(casts[i].t,({0,3,4.5,6,7.5})[i],"cast "..i)
+ local wait=casts[i+5].t-casts[i].t;assert(wait>=24-1e-6 and wait<=28,"cast again after "..wait) -- once a Mind Flay is over
+end
+-- The third and the fifth enemy suffer at the same half seconds, together from the fourth tick on.
+for k=0,5 do
+ local at,have,want=7.5+3*k,{},{}
+ for _,e in ipairs(only(log.landed,SWP)) do if math.abs(e.t-at)<1e-6 then have[#have+1]=e.amount end end
+ for _,i in ipairs({3,5}) do if at>casts[i].t+1 then want[#want+1]=hit(SWP,p,at-casts[i].t<=15.01 and 1.03 or 1) end end
+ table.sort(have);table.sort(want);assert(#have==#want,at..": "..#have)
+ for i,amount in ipairs(want) do near(have[i],amount,"a tick at "..at) end
+end
+-- Two enemies: the second alone is added. One enemy, or while the others are away: nothing changes.
+assert(#only(play(bare(23,{rich=true,target={count=2}})).cast,SWP)==2 and #only(play(bare(23,{rich=true})).cast,SWP)==1)
+''',
 "Shadow Weaving":r'''
 -- Each shadow spell that lands weaves 3 % more, five times at most, from the hundredth of a second that follows. A tick weaves nothing
 -- but reads the web. Fifteen seconds after the last spell it falls (talents_shadow.go).
@@ -304,6 +327,18 @@ local p=bare(300,{talents={darkInspiration=false,innerFocus=false,mindFlay=false
 local list,flow=between(p);local n=0
 for i=3,#list do local a,b,c=list[i-2],list[i-1],list[i];if b.t-a.t>5.2 and c.t-b.t>5.2 then near(c.left+c.amount-b.left,(c.t-b.t-5)*flow,"mana of a rest",1e-6);n=n+1 end end
 assert(n>=3,n)
+''',
+"the potion of mana":r'''
+-- Major Mana Potion under a quarter of the bar against one enemy, under half of it against several (defaults.siml, Mana Potion).
+for count,share in pairs({[1]=.25,[2]=.5,[5]=.5}) do
+ local p=bare(400,{consumes={[13444]=true},target={count=count},change=function(p) p.mana=6000;p.mp5=0;p.spirit=60 end})
+ local log=play(p)
+ local drunk=only(log.major,"Major Mana Potion")[1];assert(drunk,"no potion against "..count)
+ local had
+ for _,e in ipairs(log.gain) do if e.amount>1000 then had=had or e.left-e.amount end end
+ -- One spell takes the bar under its share, never two.
+ assert(had<=6000*share+1e-6 and had>6000*share-250,count..": "..had)
+end
 ''',
 "Judgement of Wisdom":r'''
 -- 59 mana, one time in two, for each spell that lands. A tick gives none.

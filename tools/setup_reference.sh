@@ -70,7 +70,7 @@ Reference $sha ready under .ref/forever.
     RS_TRACE=1 RS_CASE="pre solo 45" ../bin/enhancement_bench Stormstrike 17364
     RS_TRACE=1 RS_SEED=5 RS_ONE="hemo 14:19019" ../bin/rogue_bench Thunderfury 21992
     RS_TRACE=1 RS_ONLY=cat RS_CASE="page raid 180" ../bin/cat_bench Shred Rip
-    RS_TRACE=3 RS_TRACE_FILTER="Blade Flurry,22482" go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace\$' -count=1 -v
+    RS_TRACE=3 RS_TRACE_FILTER="Blade Flurry,1230700" go test -tags=with_db ./sim/rogue -run '^TestDeltaSimTrace\$' -count=1 -v
   Lua side: python tests/detail.py holy_shock pre 180 1    python tests/check.py 1000 3 --detail
     python tests/warrior_check.py refs 2000 --only=arms --case="pre raid 180" --detail
 TXT

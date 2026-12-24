@@ -139,10 +139,10 @@ if class.engine=="mana" then
  -- One potion a fight here: mana, which brings these two classes ten times what attack power does.
  M.food=hunter and {[274274]=true,[250072]=true,[13452]=true,[9206]=true,[250341]=true,[12460]=true,[8412]=true,[12217]=true,[10646]=true,[13444]=true}
   or {[13512]=true,[13933]=true,[13452]=true,[13454]=true,[21546]=true,[250341]=true,[12460]=true,[12451]=true,[8410]=true,[12217]=true,[10646]=true,[13444]=true}
- -- A Hunter who strikes sharpens his weapons, one who only shoots oils his for mana. The Paladin's oil strikes.
+ -- A Hunter who strikes sharpens his weapons, one who only shoots oils his for mana. The Paladin has the stone of critical strikes.
  function D.oil(b)
   local style=(b.options or {}).style
-  return not hunter and 3824 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
+  return not hunter and 18262 or (style=="sv_melee" or style=="sv_weave") and 12404 or 20747
  end
 end
 function D.detect(t)
