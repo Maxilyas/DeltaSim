@@ -492,7 +492,7 @@ local T={
  ["beta.ratio.high"]="Mieux que la moitié des %s : %d %% de l’estimation",
  ["beta.ratio.mid"]="Comme beaucoup de %s : %d %% de l’estimation",
  ["beta.ratio.low"]="3 %s sur 4 font mieux : %d %% de l’estimation",
- ["beta.short"]="Un combat court dit peu : le hasard y pèse. Avec le carnet, une minute de combats suffit à te situer.",
+ ["beta.short"]="Un combat court dit peu. Avec le carnet, une minute de combats suffit à te situer.",
  ["beta.folk"]="Vrais %s",["beta.among"]="%d tenues de vrais %s en montée de niveau, en donjon, lues dans des rapports publics.\nLa zone verte est la moitié du milieu, le trait blanc le milieu. En groupe, les améliorations des autres les aident, et leurs temps morts leur coûtent.",
  ["beta.real"]="De vrais %s, en donjon : la moitié fait entre %s et %s fois ce nombre.",
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Voleurs",["folk.WARRIOR"]="Guerriers",["folk.MAGE"]="Mages",["folk.HUNTER"]="Chasseurs",["folk.SHAMAN"]="Chamans",["folk.DRUID"]="Druides",["folk.PRIEST"]="Prêtres",["folk.WARLOCK"]="Démonistes",
