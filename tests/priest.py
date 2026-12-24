@@ -541,7 +541,7 @@ def gaps():
 # ---- the numbers of PriestCombat.lua, written by hand, against the spell rows of the pinned revision
 FOREVER=Path(".ref/forever")
 SCHOOLS=dict(holy=2,fire=4,nature=8,frost=16,shadow=32,arcane=64)
-OPS=dict(DAMAGE="direct",DOT="direct",RESIST_MISS_CHANCE="hit",CRIT_DAMAGE_BONUS="bonus",COOLDOWN="cd",COST="cost")
+OPS=dict(DAMAGE="direct",DOT="direct",RESIST_MISS_CHANCE="hit",CRIT_DAMAGE_BONUS="bonus",COOLDOWN="cd",COST="cost",CASTING_TIME="cast",CRITICAL_CHANCE="crit")
 def numbers():
     """Damage, prices, clocks, talents, auras, sets: each number is the one of its row, each talent touches the spells that its row
     names. The trinkets and the enchants that every caster shares are in tests/mage.py."""

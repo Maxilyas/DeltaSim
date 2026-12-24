@@ -40,6 +40,10 @@ Growth.lua
 PaladinRanks.lua
 HunterRanks.lua
 MageRanks.lua
+WarlockRanks.lua
+PriestRanks.lua
+ShamanRanks.lua
+DruidRanks.lua
 WarriorRanks.lua
 ShamanStrikeRanks.lua
 CatRanks.lua

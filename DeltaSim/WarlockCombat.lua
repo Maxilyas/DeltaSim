@@ -138,7 +138,13 @@ for id,stone in pairs(class.consumes or {}) do stone.group="Stone";DeltaSimCatal
 DeltaSimCatalog.consumes[9264].stats.shadow=40
 
 local A,spells,V=C.auras,C.spells,D.V
-function D.value(T) return {hit=V(T,"suppression"),sta=V(T,"demonicEmbrace"),mana=V(T,"felVitality",2)} end
+-- Below level 60 his spells and those of his demon have the last rank that he learned (WarlockRanks.lua).
+D.ranks=DeltaSimCasterRanks
+D.taught={siphonLife=true,wrack=true,conflagrate=true,shadowburn=true,incinerate=true} -- the talents that teach a spell of their name
+function D.value(T) return {hit=V(T,"suppression"),arms=V(T,"suppression"),sta=V(T,"demonicEmbrace"),mana=V(T,"felVitality",2)} end
+-- One list serves the three trees there: the logs show the same spells in each of them (docs/AVANT-60.md).
+local follow=D.style
+function D.style(b) if b.at and b.at<60 and not b.fallback and not (b.options and b.options.style) then return "early" end return follow(b) end
 
 -- ---- what the character has with him. By list: the demon that is out, the one that he sacrificed when he can, the stone
 -- on his weapon, and the share of the damage that each school makes: what a piece for one school is worth (docs/DEMONISTE.md).
@@ -148,13 +154,27 @@ local company={
  ruin={demon="Succubus",gift="Imp",stone=13603,shadow=.91,fire=.09},
  demoFire={demon="Imp",gift="Succubus",stone=13701,shadow=.26,fire=.80},
  demoShadow={demon="Succubus",gift="Imp",stone=13603,shadow=.91,fire=.10},
- destruction={demon="Succubus",gift="Succubus",stone=13701,shadow=.35,fire=.67}}
+ destruction={demon="Succubus",gift="Succubus",stone=13701,shadow=.35,fire=.67},
+ early={demon="Imp",gift="none",stone=13603,shadow=.8,fire=.3}}
 D.uses,D.imbues={},{}
 for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.imbues[name]=one.stone end
+-- The demon that he leads, by the number of its creature, read again with the rest of his sheet: whoever just sent it away calls it back.
+local creatures={[416]="Imp",[1860]="Voidwalker",[1863]="Succubus",[417]="Felhunter"}
+local led,version
+local function beside()
+ if version~=DeltaSim.version then
+  version=DeltaSim.version
+  local ok,id=pcall(UnitGUID,"pet")
+  if ok and not (issecretvalue and issecretvalue(id)) and type(id)=="string" then led=creatures[tonumber(id:match("^Pet%-%d+%-%d+%-%d+%-%d+%-(%d+)") or 0)] or led end
+ end
+ return led
+end
 -- The demon out and the demon gone (warlock.go, resolveSacrifice): the talent alone leaves him alone, Demonic Pact lets him call
 -- another one.
 function D.demons(T,style,o)
  local one=company[style] or company.ruin
+ -- Below level 60 the one that is with him, else the Imp, that half of the real Warlocks lead; nobody is sacrificed by itself (docs/AVANT-60.md).
+ if style=="early" then one={demon=beside() or company.early.demon,gift=company.early.gift} end
  local out,gift=o.demon or one.demon,T.demonicSacrifice and (o.gift or one.gift) or nil
  if gift=="none" then gift=nil end
  if gift and not T.demonicPact then out=nil elseif gift==out then gift=nil end
@@ -174,7 +194,8 @@ end
 -- What his demon gives him before the first blow: the Stamina of Blood Pact, the spell damage of Demonic Knowledge.
 function D.brings(p)
  local out=D.demons(p.talents,p.options.style,p.options)
- return {sta=out=="Imp" and not p.buffs.bloodPact and DeltaSimCatalog.buffs.bloodPact.sta or nil,sp=out and .6*V(p.talents,"demonicKnowledge") or nil}
+ local pact=out=="Imp" and not p.buffs.bloodPact and (p.level>=60 and DeltaSimCatalog.buffs.bloodPact.sta or (D.known(p,spells).bloodPact or {}).given)
+ return {sta=pact and floor(pact+1e-9) or nil,sp=out and p.level/100*V(p.talents,"demonicKnowledge") or nil}
 end
 -- ---- what the player can decide (RoomTarget.lua): the list, the demons, the curse, then the spells that he may do without
 local needs={wrack=function(T) return T.wrack end,ruin=function() return true end,demoFire=function(T) return T.demonicBrand end,
@@ -253,8 +274,23 @@ D.hurts={shadow=true,fire=true}
 local drink=D.drink
 function D.drink(id,row) if row.made then return id==13603 or id==13701 end return drink(id,row) end
 
+-- The wand ends the creature until level 40: how many seconds of a fight. The real Warlock in the middle holds it two to four seconds in twenty
+-- there, one in four from four to eight; a whole creature, with the walk to the next one, the water and the food, takes the least time with
+-- twelve. Those who have Wrack or Demonic Brand cast to the end, whatever their level (docs/AVANT-60.md).
+local function ending(level,T) return level<40 and not T.wrack and not T.demonicBrand and 5 or 0 end
+-- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he does without.
+local shown={noAgony="baneOfAgony",noCorruption="corruption",noImmolate="immolate",noSiphon="siphonLife"}
+function D.played(p,casts,fights)
+ if p.bow then p.options.finishing=(casts[5019] or 0)*p.bow.speed/p.castSpeed/fights end
+ for key,word in pairs(shown) do
+  local n=0
+  for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
+  p.options[key]=n<.5*fights
+ end
+end
 function D.finish(p,b)
  local T=p.talents
+ if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level,T)) or 0 end
  p.demon,p.gift=D.demons(T,p.options.style,p.options)
  -- A stone quickens the spells by two hundredths at once, where two pieces give one hundredth each.
  local stone=D.imbue(b)
@@ -263,11 +299,19 @@ function D.finish(p,b)
   p.castSpeed=p.castSpeed/1.01^quick*(1+quick/100)
   p.cast=100*(p.castSpeed-1)
  end
- -- His own curse takes the place of the one that the raid would keep (warlock.go, NewWarlock).
- p.hexes=not p.options.noCurse
+ -- His own curse takes the place of the one that the raid would keep (warlock.go, NewWarlock). Nobody curses one creature of his level.
+ p.hexes=not p.options.noCurse and p.level>=60
  if p.hexes then p.target.curseOfElements=nil end
 end
 
+-- The same demon at a level below 60. Its weapon is the same share of the damage of a creature of its level, and its attack power three
+-- points a level and six more: read in the game at levels 20 and 30 (EV-0075, EV-0076). Nobody read its mana: a sixtieth of the last one for
+-- each level. A fight of twenty seconds never ends it, and an Imp of level 20 to 24 still throws as fast after a minute in the logs.
+local function young(name,model,level)
+ local worth=DeltaSimGrowth.blows(level)/72.54349517822266
+ return setmetatable({mana=model.mana*level/60,power=name=="Felhunter" and model.power*level/60 or 3*level+6,
+  swing=model.swing and {model.swing[1]*worth,model.swing[2]*worth}},{__index=model})
+end
 -- ---- the demon that is out (sim/warlock/pets.go, sim/core/pet.go). It strikes and casts by itself, with a mana of its own. What
 -- it takes of the Warlock is read again every 5.25 seconds only: a tenth of his spell damage, his chances to hit and to
 -- strike critically, the speed of his casts. his: what the fight of the Warlock keeps for it.
@@ -278,13 +322,15 @@ function D.companion(c,f,own,k,his)
  local T,enc=p.talents,p.target
  local name=his.out
  local model=C.demons[name]
+ local low=p.level<60
+ if low then model=young(name,model,p.level) end
  local roll,now,soon,record,date,times,since,sheet=k.roll,k.now,k.soon,k.record,k.date,k.times,k.since,k.sheet
  local trace=E.trace and E.trace.landed
- local level=max(0,min(3,(enc.level or 63)-60))
+ local level=max(0,D.above(p))
  -- What multiplies all that the demon does: Unholy Power, the link, its own share, an Orc for a master, a set.
  local flesh=(1+V(T,"unholyPower")/100)*his.link*model.damage*(p.race=="Orc" and 1.05 or 1)*((p.sets[500] or 0)>=3 and 1.05 or 1)
  local magic=flesh*(1+his.tie)
- local knowledge=60*V(T,"demonicKnowledge")/100
+ local knowledge=p.level*V(T,"demonicKnowledge")/100
  local full=model.mana*(1+V(T,"felVitality")/100)
  local wise=p.buffs.judgementOfWisdom and X.wisdom
  local held=enc.curseOfElements and 1.10 or 1 -- the curse, when somebody else keeps it
@@ -325,7 +371,7 @@ function D.companion(c,f,own,k,his)
  local function sear()
   if brand.n==0 or now()>=brand.till then return end
   brand.n=brand.n-1
-  local amount=(34*1.5+14+3*roll("Demonic Brand damage")+.078*k.spellPower(school))*magic*doubled*held*his.hex()
+  local amount=((p.level-26)*1.5+14+3*roll("Demonic Brand damage")+.078*k.spellPower(school))*magic*doubled*held*his.hex()
   local critical=roll("Demonic Brand")*100>=100-crit
   if critical then scorch.crits=scorch.crits+1;amount=amount*1.5 else scorch.hits=scorch.hits+1 end
   scorch.dmg=scorch.dmg+amount
@@ -340,7 +386,7 @@ function D.companion(c,f,own,k,his)
   sear()
  end
  -- A spell of the demon, settled as it leaves: one draw for the hit and the critical strike, as for its master.
- local landing=level==3 and 17 or 4+level
+ local landing=level==3 and 17 or 4+D.above(p)
  local function settle(S)
   local u=roll(S.name)*100
   local miss=max(0,landing-hit)
@@ -351,26 +397,31 @@ function D.companion(c,f,own,k,his)
   return amount,false
  end
  local function spell(key)
-  local S=k.spell(spells[key])
+  local S=his.rows[key] and k.spell(his.rows[key])
+  if not S then return end
   S.each=S.mult/(p.steadyMult or 1)*magic
   return S
  end
 
  if model.swing then
   local r=record("Demon Attack")
-  local low,span=model.swing[1],model.swing[2]-model.swing[1]
-  local gap=5*level
+  local least,span=model.swing[1],model.swing[2]-model.swing[1]
+  -- Below level 60 a demon strikes critically five times in a hundred by itself, besides what it takes of its master: 27,000 blows of real ones
+  -- (tools/below60/spells.py). The reference gives it none, and the fights of level 60 follow it.
+  local claws=low and 5 or 0
+  local gap=5*D.above(p)
   local miss,dodge=5+gap*(gap>10 and .2 or .1),5+.1*gap
-  local glance=10+10*level
+  local glance=max(0,10+2*gap)
   local dull=max(.01,min(.91,1.3-.05*gap))
   local dim=min(.99,1.2-.03*gap)-dull
   local gift=enc.giftOfArthas and 8 or 0
   -- The armor of the target, without what the raid takes off it at once. Sunder Armor comes five times, one each second and a half.
   local worn=(enc.armor or 3731)-max(enc.faerieFire and 505 or 0,enc.curseOfRecklessness and 505 or 0)-(enc.armorReduction or 0)
+  local constant=400+85*p.level -- 5,500 at level 60
   local function armor()
    local major=enc.exposeArmor and 2250 or 0
    if enc.sunder then major=max(major,450*min(5,1+floor(now()/1.5+1e-9))) end
-   return max(.25,5500/(5500+max(0,worn-major)))
+   return max(.25,constant/(constant+max(0,worn-major)))
   end
   swing=date(function()
    local t=now()
@@ -381,11 +432,11 @@ function D.companion(c,f,own,k,his)
    if u<m then r.miss=r.miss+1
    elseif u<m+dodge then r.dodge=r.dodge+1
    else
-    local amount=((low+span*roll("Demon Attack damage")+power/7)*.83*flesh*doubled+gift)*armor()
+    local amount=((least+span*roll("Demon Attack damage")+power/7)*.83*flesh*doubled+gift)*armor()
     if u<m+dodge+glance then
      r.glance=r.glance+1;r.hits=r.hits-1
      land(r,"Demon Attack",amount*(dull+dim*roll("Demon Attack glance")),false)
-    elseif u>=100-(crit-level-(level==3 and 1.8 or 0)) then land(r,"Demon Attack",2*amount,true)
+    elseif u>=100-(crit+claws-gap*(gap>0 and .2 or .04)-(level==3 and 1.8 or 0)) then land(r,"Demon Attack",2*amount,true)
     else land(r,"Demon Attack",amount,false) end
    end
    -- Short of mana, it looks again a moment after each blow (core/gcd.go, ReactToEvent).
@@ -413,7 +464,10 @@ function D.companion(c,f,own,k,his)
    end
   end)
  elseif bolt then
-  local cost,busy=bolt.cost,false
+  -- Real Imps leave .44 seconds between two bolts: 2.44 from one to the next, over ten thousand of them from level 15 to 34. The reference, that
+  -- the fights of level 60 follow, sends them without a pause.
+  local pause=p.level<60 and .44 or 0
+  local cost,busy,begun=bolt.cost,false,false
   local flying,at,harm,crits=0,{},{},{}
   local fly
   fly=date(function()
@@ -438,10 +492,10 @@ function D.companion(c,f,own,k,his)
      if flying==1 then times[fly],since[fly]=at[1],t end
     end
    end
-   if mana>=cost then busy=true;times[act]=t+floor(bolt.castTime/speed*1000+.5)/1000
+   if mana>=cost then times[act]=t+floor(bolt.castTime/speed*1000+.5)/1000+(begun and pause or 0);busy,begun=true,true
    else times[act]=t+max((cost-mana)/flow,.1) end
   end)
-  bolt.clear=function() busy,flying=false,0 end
+  bolt.clear=function() busy,begun,flying=false,false,0 end
  end
 
  -- What Life Tap gives it, and The Black Book.
@@ -455,7 +509,8 @@ function D.companion(c,f,own,k,his)
   inherit()
   times[beat],since[beat]=BEAT*roll("heartbeat"),0
   there,back=from+(f.distance-4)/8,0
-  if swing then times[swing],since[swing]=from+(f.distance-5)/8,-2 end
+  -- Beside the target already, it strikes a moment after the first look at it.
+  if swing then times[swing],since[swing]=from+(f.distance-5)/8+(low and .2*roll("demon start") or 0),-2 end
   if act then
    if bolt then bolt.clear() end
    times[act],since[act]=from,0
@@ -470,6 +525,8 @@ function D.fight(c,f,own,k)
  local T,o=p.talents,p.options
  local BEFORE,AFTER,FREE,BUSY=D.BEFORE,D.AFTER,D.FREE,D.BUSY
  local style=o.style
+ local rows=D.known(p,spells)
+ local low=p.level<60
  local roll,now,soon,record=k.roll,k.now,k.soon,k.record
  local wear,shed,usable,ready,others,left,shorter=k.wear,k.shed,k.usable,k.ready,k.others,k.left,k.shorter
  local date,times,since,sheet,moment=k.date,k.times,k.since,k.sheet,k.moment
@@ -524,7 +581,7 @@ function D.fight(c,f,own,k)
  -- What the player does without.
  local doomed,rotten,burning,souls=not o.noDoom,not o.noCorruption,not o.noImmolate,not o.noSoul
  local havoc -- the enemy that holds Bane of Havoc
- local mirrored=crowd>1 and T.baneOfHavoc and record("Bane of Havoc")
+ local mirrored=crowd>1 and T.baneOfHavoc and rows.baneOfHavoc and record("Bane of Havoc")
  local copied=V(T,"baneOfHavoc")/100
  -- A share of what wounds the others wounds that one as well (bane_of_havoc.go).
  local function echo(amount)
@@ -534,7 +591,8 @@ function D.fight(c,f,own,k)
  end
  if mirrored then own.landed=function(_,amount) echo(amount) end end
  local function spell(key,how)
-  local row=spells[book[key] and key.."Book" or key]
+  local row=rows[book[key] and key.."Book" or key] or rows[key]
+  if not row then return {} end -- a spell that he has not learned: no list finds it
   if row.base and how.act==nil then how.sure=row.talents.bonus and key~="incinerate" and surer or certain end
   if crowd>1 and row.speed then
    -- Spells of one kind land in the order they left.
@@ -572,6 +630,12 @@ function D.fight(c,f,own,k)
  local kinds={}
  -- how: ramp (what the base of a tick is multiplied by), night (whether it can bring Shadow Trance), name (its own line).
  local function dot(one,how)
+  if not one then
+   -- Nothing of the kind lasts on anybody.
+   local none={left=0,gone=-huge,ends=0,count=0,period=1,start=function() end,stop=function() end,hurry=function() end,calm=function() end,clear=function() end}
+   for i=1,crowd do none[i]=none end
+   return none
+  end
   local row=one.row
   local d=row.dot
   local r,stream=how.name and record(how.name) or one.r,(how.name or one.name).." tick"
@@ -667,7 +731,7 @@ function D.fight(c,f,own,k)
   end
  end
  local agony,doom,siphon,burn,rot
- local slow=T.wrack and true
+ local slow=T.wrack and rows.wrack and true
  spell("curseOfElements",{base=0,harmful=false,act=function() if lands(S.curseOfElements) then cursedTo[at]=now()+spells.curseOfElements.dur end end})
  -- One Bane at a time on an enemy: the last one takes the place of the other.
  local function lone(i,q)
@@ -701,10 +765,10 @@ function D.fight(c,f,own,k)
  end
  local doomcaller=(p.sets[499] or 0)
  spell("immolate",{scale=fire,land=function() burn.start(at) end})
- if doomcaller>=3 then S.immolate.mult=S.immolate.mult*1.05 end
+ if doomcaller>=3 and S.immolate then S.immolate.mult=S.immolate.mult*1.05 end
  -- A fifth of a second less for the cast and what follows it, with four pieces of a set of the battlegrounds or three of the last.
  for id,step in pairs(swift) do
-  if (p.sets[id] or 0)>=step then S.immolate.castTime,S.immolate.gcd=S.immolate.castTime-.2,S.immolate.gcd-.2;break end
+  if (p.sets[id] or 0)>=step and S.immolate then S.immolate.castTime,S.immolate.gcd=S.immolate.castTime-.2,S.immolate.gcd-.2;break end
  end
  burn=dot(S.immolate,{name="Immolate burn",sure=charmed,mult=doomcaller>=3 and 1.05 or 1})
 
@@ -721,7 +785,7 @@ function D.fight(c,f,own,k)
  spell("shadowBolt",{scale=shadow,quick=function() return trance.on and 0 or 1 end,leave=decimate,
   land=function(_,critical) if critical and points>1 then struck=at;soon(weaken) end end,
   done=function() if trance.on and not hard then shed(trance) end;hard=false end})
- if doomcaller>=5 then S.shadowBolt.cost=S.shadowBolt.cost*.85 end
+ if doomcaller>=5 and S.shadowBolt then S.shadowBolt.cost=S.shadowBolt.cost*.85 end
  local charges=V(T,"demonicBrand",2)
  spell("searingPain",{scale=fire,leave=decimate,land=function()
   if charges>0 and at==1 then
@@ -732,9 +796,9 @@ function D.fight(c,f,own,k)
  end})
  -- A Soul Shard each, unless Decimation waives it (soul_shards.go).
  spell("soulFire",{scale=fire,quick=function() return decimated.on and 1+V(T,"decimation")/100 or 1 end,before=function() if not decimated.on then shards=shards-1 end end})
- S.soulFire.cd=S.soulFire.cd*(1+V(T,"decimation",2)/100)
+ if S.soulFire then S.soulFire.cd=S.soulFire.cd*(1+V(T,"decimation",2)/100) end
  spell("deathCoil",{scale=shadow})
- if (p.sets[481] or 0)>=5 then S.deathCoil.cd=S.deathCoil.cd*.85 end
+ if (p.sets[481] or 0)>=5 and S.deathCoil then S.deathCoil.cd=S.deathCoil.cd*.85 end
  if T.incinerate then
   spell("incinerate",{scale=function() return fire()*(burn[at].left>0 and 1.25 or 1)*(eureka and eureka.on and 1/1.1 or 1) end,price=apart})
  end
@@ -757,17 +821,18 @@ function D.fight(c,f,own,k)
  -- Health becomes as much mana, a point for each point of Spirit more. The talent and the set raise the mana alone (lifetap.go).
  local tap=1+V(T,"improvedLifeTap")/100+((p.sets[2100] or 0)>=5 and .20 or 0)
  local feed -- what the demon receives of it
+ local worth=rows.lifeTap and rows.lifeTap.given or spells.lifeTap.base
  spell("lifeTap",{harmful=false,act=function()
   local _,_,_,_,spirit=sheet()
-  local mana=(S.lifeTap.base+spirit)*tap
+  local mana=(worth+spirit)*tap
   k.gain(mana)
   if feed then feed(mana) end
  end})
  -- Wrack: a channel of six seconds that doubles the pace of the three effects above.
  local seconds
  local hold
- if T.wrack then
-  local row=spells.wrack.dot
+ if T.wrack and rows.wrack then
+  local row=rows.wrack.dot
   local one=spell("wrack",{base=0,channeled=true,act=function(paid)
    if not lands(S.wrack) then return end
    k.landed(S.wrack,0,false,true);k.applied(S.wrack)
@@ -799,7 +864,7 @@ function D.fight(c,f,own,k)
   one.over=function() for i=1,#dots do dots[i].calm() end end
  end
  -- Hellfire: each second for fifteen, everything within reach burns, himself too: his health is never counted (hellfire.go).
- if crowd>2 then
+ if crowd>2 and rows.hellfire then
   -- Each second is a spell of its own: Revelation, Insight and Wrath of Cenarius hear it, the other pieces do not (echo).
   local ash=spell("hellfireTick",{scale=fire,proc=true,echo=true})
   spell("hellfire",{base=0,act=function(paid)
@@ -817,7 +882,7 @@ function D.fight(c,f,own,k)
 
  -- ---- the demon
  local arise,double
- if out then feed,arise,double=D.companion(c,f,own,k,{out=out,link=link,tie=tie,brand=brand,hex=function() return now()<cursedTo[1] and 1.10 or 1 end}) end
+ if out then feed,arise,double=D.companion(c,f,own,k,{out=out,rows=rows,link=link,tie=tie,brand=brand,hex=function() return now()<cursedTo[1] and 1.10 or 1 end}) end
  -- The Voidwalker that is gone gives back mana every four seconds.
  local energy
  if gift=="Voidwalker" then
@@ -857,7 +922,7 @@ function D.fight(c,f,own,k)
  for _,m in ipairs(k.majors) do if m.name==items[19337].name and not out then m.fits=function() return false end end end
 
  -- ---- Amplify Curse, never by itself
- local loud={at=0,r=T.amplifyCurse and not o.noAmplify and record("Amplify Curse")}
+ local loud={at=0,r=T.amplifyCurse and not o.noAmplify and D.quick(p,A.amplifyCurse.cd) and record("Amplify Curse")}
  local function amplify()
   if not loud.r or loud.at>now() or amplified.on then return false end
   loud.at=now()+A.amplifyCurse.cd
@@ -1303,8 +1368,41 @@ function D.fight(c,f,own,k)
   destruction={"immolate",burn,"corruption",rot,amplified=true,havoc=mirrored and true,extra=heart,main=filler,thirst=.35}}
  for name,how in pairs(ways) do packs[name]=function(mode) return pack(mode,how) end end
 
- local single,several=lists[style] or lists.ruin,packs[style] or packs.ruin
- own.list=crowd==1 and single or function(mode)
+ -- ---- below level 60: what real Warlocks cast at one creature (docs/AVANT-60.md). Bane of Agony and Corruption open nine fights out of ten,
+ -- then Siphon Life for who has it and Immolate; Shadow Bolts follow, and the wand ends it. An effect that has no time left to pay for its
+ -- cast is not renewed. Talents change what comes between: Wrack leaves Immolate aside; Demonic Brand is kept by Searing Pain, that takes the
+ -- place of Shadow Bolt; Conflagrate and Shadowburn go off as soon as they can.
+ local opening
+ if low then
+  local wand=k.wand(1)
+  local finishing=wand and o.finishing or 0
+  local least={agony=10,rot=8,siphon=15,burn=6}
+  local main=S.wrack or charges>0 and not o.noBrand and S.searingPain or S.incinerate or S.shadowBolt
+  -- The effect is neither there nor on its way, and there is time for it.
+  local function wanted(q,one,room) return one and not up(q,one) and f.duration-now()>room end
+  function lists.early(mode)
+   if (mode==AFTER or mode==FREE) and not peeking and others() then return true end
+   if mode==AFTER or mode==BUSY then return end
+   look(mode)
+   local one,when
+   if finishing>0 and f.duration-now()<=finishing then return go(wand,mode) end
+   if seenOn(trance) then one,when=go(S.shadowBolt,mode);if one then return one,when end end
+   if not o.noAgony and wanted(agony,S.baneOfAgony,least.agony) then one,when=go(S.baneOfAgony,mode);if one then return one,when end end
+   if rotten and wanted(rot,S.corruption,least.rot) then one,when=go(S.corruption,mode);if one then return one,when end end
+   if siphon and wanted(siphon,S.siphonLife,least.siphon) then one,when=go(S.siphonLife,mode);if one then return one,when end end
+   if burning and not S.wrack and wanted(burn,S.immolate,least.burn) then one,when=go(S.immolate,mode);if one then return one,when end end
+   if S.conflagrate and burn.left>0 then one,when=go(S.conflagrate,mode);if one then return one,when end end
+   if S.shadowburn and shards>0 then one,when=go(S.shadowburn,mode);if one then return one,when end end
+   one,when=go(main,mode);if one then return one,when end
+   -- Out of mana: the wand until level 40, his own life then or with Wrack.
+   if wand and (not S.lifeTap or p.level<40 and not S.wrack) then return go(wand,mode) end
+   return go(S.lifeTap,mode)
+  end
+  opening=function() f.distance=5 end -- the creature runs to him
+ end
+
+ local single,several=low and lists.early or lists[style] or lists.ruin,packs[style] or packs.ruin
+ own.list=(crowd==1 or low) and single or function(mode)
   local n=targets()
   if n==1 then aim,havoc,round.one=1,nil,nil;return single(mode) end
   if aim>n then aim=1 end
@@ -1319,16 +1417,17 @@ function D.fight(c,f,own,k)
   peeking=false
   return turning or one~=nil and one~=S.wrack and when<=now()
  end
- if style=="wrack" then keep(BLOOD,analyzer,bottle,LUNG,heart)
- elseif style~="ruin" then keep(BLOOD,ROAR,LUNG,bottle,style=="demoFire" and ephemeral or style=="demoShadow" and analyzer or heart) end
+ if style=="wrack" and not low then keep(BLOOD,analyzer,bottle,LUNG,heart)
+ elseif style~="ruin" and not low then keep(BLOOD,ROAR,LUNG,bottle,style=="demoFire" and ephemeral or style=="demoShadow" and analyzer or heart) end
 
  -- ---- the start. All but one list begin with a long spell that lands with the first second, a second one right after, and send
  -- the demon a second ahead (prepullActions of the builds).
- local first=(style=="wrack" or style=="demoShadow") and S.shadowBolt or style~="ruin" and S.soulFire or nil
+ local first=not low and ((style=="wrack" or style=="demoShadow") and S.shadowBolt or style~="ruin" and S.soulFire) or nil
  local second=style=="demoShadow" and S.corruption or (style=="demoFire" or style=="destruction") and S.immolate or nil
  local scene
  own.reset=function()
   k.regen()
+  if opening then opening() end
   for i=1,crowd do cursedTo[i],weakTo[i],weakFrom[i]=-huge,-huge,-huge end
   for i=1,#kinds do kinds[i].clear() end
   for _,one in pairs(S) do one.aim,one.want,one.mark=1,1,nil;if one.clear then one.clear() end end
