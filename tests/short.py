@@ -23,6 +23,9 @@ function short(i,k)
  local creature=DeltaSimCreatures and DeltaSimCreatures[d.target.level]
  if creature then d.target.armor=creature.armor end
  if d.target.front then d.target.strikes,d.target.block=false,0 end
+ -- The creature looks at the pet of a Hunter. The text has no word for that, and WoWSims plays his pet from behind (tests/low_hunter.py has it
+ -- in front).
+ if not S.context.strikes() then d.target.front=nil end
  local b=M.preset(i,true,C.races[1])
  local p=M.build(b,d);assert(not p.error,p.error)
  return p,b,d

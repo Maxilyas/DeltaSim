@@ -10,8 +10,11 @@ local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local MOD,MUL=E.MOD,E.MUL
 -- Kinds of effect that need no number to be played.
 local played={extra=true,armor=true,taken=true,strike=true,whelp=true,shahram=true,mana=true,guardian=true,medallion=true,badge=true,infused=true,refocus=true,form=true,frail=true}
+-- Does his pet keep the creature busy? It looks at the pet then, and shows him its back or its side. Nobody has one before level 10.
+local function baits(p) return D.hunter and (p.level or 60)>=10 and class.families[p.options.pet]~=nil end
 function E.Prepare(p)
  local c={profile=p,procs={},uses={},effects={}}
+ local seen=baits(p) and {} or p.target -- the side of the creature that his own effects meet
  local copies={}
  local function effect(data,slot,id)
   if not data then return end
@@ -25,7 +28,7 @@ function E.Prepare(p)
    if use.custom=="guardian" then c.calls=true end
   end
   for _,own in ipairs(data.procs or {}) do
-   local a=E.faced(own,p.target)
+   local a=E.faced(own,seen)
    local ppm=a and (a.ppm or (a.rateKey and p.rates[a.rateKey])) or 0
    local slow=a and a.stats and (a.stats.haste or 0)<0 -- on the target
    if a and not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or played[a.kind]) then
@@ -74,10 +77,18 @@ function E.NewFight(c)
  local perAgility,perIntellect=p.perAgility or D.hunter and .0189 or .0506,p.perIntellect or D.hunter and .0165 or .0167
  -- What the levels, and the points of weapon skill that a hand lacks, take from its critical strikes: a fifth of a point each, a
  -- twenty-fifth back for each below. A target three levels above takes 1.8 more from what neither the class nor Agility gives
- -- (core/target.go): at level 60 everybody has as much, lower down only what he has.
+ -- (core/target.go): at level 60 nearly everybody has as much, but for a Hunter who strikes without a talent for it. Lower down, only what
+ -- he has.
  local function dulled(behind) return behind>0 and behind/5 or behind/25 end
  local heavy=diff>=3 and 1.8 or 0
- local eased=level<60 and heavy>0 and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
+ local eased=heavy>0 and (level<60 or D.hunter and min(p.crit,p.rangedCrit)-p.agiCrit-p.baseCrit<heavy) and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
+ -- The creature in front of a Hunter (p.target.front) looks at the pet that holds it, or at him when he has none. And it never blocks a
+ -- shot: none of 70,000 in real fights, where WoWSims has its bosses stop one in twenty (docs/AVANT-60.md).
+ local archer,bait=D.hunter,baits(p)
+ -- What comes back in two minutes or more, a talent, a power of his people or a trinket: who fights one creature after the other seldom has
+ -- it. options.cooldowns says whether a Hunter plays it. Before level 60, in front of the target, he does not unless it says so.
+ local long=not D.hunter or p.options.cooldowns
+ if long==nil then long=not (level<60 and p.target.front) end
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.
@@ -375,7 +386,8 @@ function E.NewFight(c)
   -- its shield takes so much from what the armor left (core/spell_outcome.go): one point, in 6,571 of the 6,605 blocks of real fights
   -- (docs/AVANT-60.md). A raid boss of WoWSims has 54. Neither happens to a judgement or a spell.
   local faced=enc.front
-  local shield=faced and (white or mode=="special" or mode=="petSkill" or shot or own.blocked and own.blocked[name]) and max(0,min(5,5+.1*gap))
+  if archer then faced=faced and pet==bait and name~="Hawk" end
+  local shield=faced and (white or mode=="special" or mode=="petSkill" or shot and not archer or own.blocked and own.blocked[name]) and max(0,min(5,5+.1*gap))
   local stops=enc.block or 1
   -- The table of the attack, in points: where misses, dodges and glancing blows end, the crit chance and the
   -- share of the rolls it applies to. A white crit is a share of all swings, any other crit of what lands.
@@ -925,7 +937,7 @@ function E.NewFight(c)
   end
   starters[#starters+1]={"bomb",a.cast or 0,bomb}
  end
- local start=D.fight(c,f,own,{roll=roll,record=record,attack=attack,weapon=weapon,listener=listener,at=at,move=move,due=due,
+ local start=D.fight(c,f,own,{roll=roll,record=record,attack=attack,weapon=weapon,listener=listener,at=at,move=move,due=due,dulled=dulled,eased=eased,long=long,bait=bait,
   look=look,nextLook=function() return lookAt end,rest=rest,wake=wake,
   dot=dot,targets=targets,gain=gain,spend=spend,aura=aura,active=active,weaken=weaken,
   crowd=crowd,now=function() return t end,
@@ -967,19 +979,19 @@ function E.NewFight(c)
  do
   local first=D.hunter and not own.early and 5 or 0
   -- What his people gave him goes off with the trinkets, outside the global cooldown (core/racials.go).
-  local gift=D.hunter and ({Orc={120,{fury=.1}},Troll={180,{haste=10}},NightElf={180,{crit=10}}})[p.race]
+  local gift=D.hunter and long and ({Orc={120,{fury=.1}},Troll={180,{haste=10}},NightElf={180,{crit=10}}})[p.race]
   if gift then
    local function call() aura("gift",gift[2],15);at(gift,t+gift[1],call) end
    starters[#starters+1]={gift,first,call}
   end
   -- Two pieces of one shared cooldown wait for each other, those of no family for nobody.
   local turn={}
-  for _,entry in ipairs(c.uses) do
+  for _,entry in ipairs(c.uses) do if long or (entry.def.cd or 0)<120 then
    local family=entry.def.category or 0
    local start=family~=0 and turn[family] or first
    item(entry,start)
    if family~=0 then turn[family]=start+(entry.def.categoryCd or 0) end
-  end
+  end end
   if p.potion then drinks() end
   if p.bomb and p.bomb.damage then bombs() end
   if p.juju then
