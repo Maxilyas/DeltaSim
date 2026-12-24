@@ -10,7 +10,7 @@ local Q,G=S.guess,DeltaSimGrowth
 local B={}
 S.beta=B
 -- The first level where the fights of each class were checked.
-local from={PALADIN=10,ROGUE=10}
+local from={PALADIN=10,ROGUE=10,WARRIOR=10}
 B.from=from
 -- One creature, the time that it lasts.
 local LONG,AROUND=20,5
