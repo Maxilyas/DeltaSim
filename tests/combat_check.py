@@ -54,7 +54,7 @@ def compare(n=200,verbose=False):
             results.append((label,r.dps,x['DPS'],error,token))
     errors=[abs(a[3]) for a in results]
     print(f'Mean absolute error {statistics.mean(errors):.2f}%  max {max(errors):.2f}%')
-    assert only or len(results)==94
+    assert only or len(results)==95
     for tok in TOKENS:
         selected=[a for a in report if a["token"]==tok]
         if not selected:continue
