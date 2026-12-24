@@ -173,16 +173,16 @@ Quarante pièces du catalogue tirées au sort par classe, combat de raid de 45 s
 
 | | Écart moyen de l’estimation | Ce que valent ces pièces | Dans les marges |
 | --- | ---: | ---: | ---: |
-| Voleur | 0,22 % du DPS | 3,1 % | 40 sur 40 |
-| Chasseur | 0,12 % du DPS | 2,5 % | 40 sur 40 |
-| Paladin | 0,63 % du DPS | 3,5 % | 39 sur 40 |
-| Mage | 0,05 % du DPS | 2,5 % | 40 sur 40 |
-| Prêtre Ombre | 0,12 % du DPS | 2,3 % | 40 sur 40 |
-| Chaman Élémentaire | 0,14 % du DPS | 4,1 % | 40 sur 40 |
-| Chaman Amélioration | 0,16 % du DPS | 2,0 % | 40 sur 40 |
-| Druide Équilibre | 0,08 % du DPS | 4,9 % | 40 sur 40 |
-| Druide Chat | 0,15 % du DPS | 2,7 % | 40 sur 40 |
-| Guerrier | 0,18 % du DPS | 3,1 % | 40 sur 40 |
+| Voleur | 0,26 % du DPS | 4,0 % | 40 sur 40 |
+| Chasseur | 0,11 % du DPS | 2,0 % | 40 sur 40 |
+| Paladin | 1,00 % du DPS | 4,3 % | 37 sur 40 |
+| Mage | 0,08 % du DPS | 2,3 % | 40 sur 40 |
+| Prêtre Ombre | 0,11 % du DPS | 2,8 % | 37 sur 40 |
+| Chaman Élémentaire | 0,10 % du DPS | 3,8 % | 40 sur 40 |
+| Chaman Amélioration | 0,21 % du DPS | 2,0 % | 40 sur 40 |
+| Druide Équilibre | 0,17 % du DPS | 4,4 % | 40 sur 40 |
+| Druide Chat | 0,16 % du DPS | 2,7 % | 40 sur 40 |
+| Guerrier | 0,82 % du DPS | 4,9 % | 39 sur 40 |
 
 Chez le Paladin, presque tout l’écart vient de trois armes à une main contre son arme à deux mains : l’estimation dit 248 à 326 DPS de moins, les combats 195 à 226. Elle se trompe sur la taille d’une perte, pas sur la réponse.
 
