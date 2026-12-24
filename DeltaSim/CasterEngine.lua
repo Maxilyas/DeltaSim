@@ -82,7 +82,9 @@ function E.NewFight(c)
  local trace=E.trace
  local own={}
  -- Shared with the class: the length of the fight and the distance to the target.
- local f={duration=0,distance=20}
+ -- after: below level 60 nothing starts before the fight, so ticks and casts share their instants all along. What was planned in one instant
+ -- goes in the order of the reference: the tick, then the next look at the list.
+ local f={duration=0,distance=20,after=p.level<60 and 1e-8 or 0}
  local t=0
 
  ------------------------------------------------------------------------------
@@ -1055,7 +1057,7 @@ function E.NewFight(c)
    if when>=fading then expire(when) end
    t=when
    if what==0 then
-    lookFrom=t
+    lookFrom=t+f.after
     turn()
     if lit and lit.at<=t and not casting and not channel and gcdAt>t and t>=0 then lit.play() end
    elseif what==-1 then
