@@ -203,8 +203,8 @@ Chacune vient du code Go, dont le fichier est nommé. `tests/cat.py` les vérifi
 
 ### Ce qu’il reste à mesurer en jeu pour le Chat
 
-- Que Griffure ignore bien l’armure, et que le critique d’un battement vaille 2,2.
-- La chance d’Idées claires d’un chat : deux fois par minute dans les fichiers, comptées pour un coup par seconde.
+De vrais félins en montée de niveau ont déjà répondu : Griffure ignore bien l’armure (3 383 coups, 0,98 fois le calcul), un battement critique vaut 2,21 fois avec deux points de Natural Instinct (583 coups), et Idées claires vient 1,8 fois par minute de coups.
+
 - Les cinq points d’énergie de Wolfshead Helm : son infobulle ne dit pas tout.
 - Qu’une charge gobeline parte bien en félin, et pas une dynamite.
 - Le nom français de Shifting Power, de Predatory Discipline et des autres talents nouveaux.
