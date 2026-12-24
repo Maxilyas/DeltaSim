@@ -12,7 +12,8 @@ CHANGES=changes(NAME,{
  'sim/warlock/lifetap.go':[('spellData.LifeTap.ByID(11689)','spellData.LifeTap.Highest()')],
  'sim/core/buffs/buffs_auto_gen.go':[('var bloodPactSpell = spelldata.MustFind(11767)','var bloodPactSpell = spelldata.Ranked(6307, 7804, 7805, 11766, 11767).Highest()')],
  'sim/warlock/pets.go':[('spellData.Firebolt.ByID(11763)','spellData.Firebolt.Highest()'),('spellData.LashOfPain.ByID(11780)','spellData.LashOfPain.Highest()'),
-  # What it writes for level 60: the attack power is the line of EV-0075, the mana one sixtieth for each level (nobody read it).
+  # What it writes for level 60: the attack power is the line of EV-0075, the mana one sixtieth for each level (nobody read it). Real demons
+  # strike critically five times in a hundred more than it says (tools/below60/spells.py).
   ('// The Voidwalker, Succubus and Felhunter share their level 60 stats','''func init() {
 	if core.CharacterLevel < 60 {
 		part := float64(core.CharacterLevel) / 60
@@ -23,6 +24,7 @@ CHANGES=changes(NAME,{
 			if m.baseStats[stats.AttackPower] > 0 {
 				m.baseStats[stats.AttackPower] = float64(3*core.CharacterLevel + 6)
 			}
+			m.baseStats[stats.PhysicalCritPercent] += 5
 			petModels[summon] = m
 		}
 	}
@@ -32,24 +34,26 @@ CHANGES=changes(NAME,{
   # Real Imps leave .44 seconds between two bolts (tools/below60/spells.py).
   ('	config.ClassSpellMask = WarlockSpellImpFireBolt\n','	config.ClassSpellMask = WarlockSpellImpFireBolt\n	if core.CharacterLevel < 60 {\n		config.Cast.DefaultCast.GCD = 2440 * time.Millisecond\n	}\n')]})
 GIVEN=dict(siphonLife='siphonLife',conflagrate='conflagrate',shadowburn='shadowburn',incinerate='incinerate',wrack='wrack') # the talent that teaches each
-TRANCE,BRAND=17941,1293696
+TRANCE=17941
 def extra(ids):return {}
 def rotation(ids,style,armed,finishing,talents,options,ranks,level):
     """The list of WarlockCombat.lua below level 60. ids: the spell of each word at its last rank. A line that asks for the aura of a talent he
     does not have is left out: the reference would read it as a yes."""
     def know(word):return ids.get(word) if word not in GIVEN or GIVEN[word] in talents else None
-    out=List(armed,finishing)
-    bolt=know('incinerate') or know('shadowBolt')
+    out=List(armed,finishing);wrack=know('wrack')
+    bolt=know('searingPain') if 'demonicBrand' in talents and not options.get('noBrand') and know('searingPain') else know('incinerate') or know('shadowBolt')
     if 'nightfall' in talents:out.cast(know('shadowBolt'),{'auraIsActive':aura(TRANCE,True)})
     for word,least,flag in (('baneOfAgony',10,'noAgony'),('corruption',8,'noCorruption'),('siphonLife',15,'noSiphon'),('immolate',6,'noImmolate')):
-        if know(word) and not options.get(flag):out.cast(know(word),every(no({'dotIsActive':spell(know(word))}),remains('OpGt',least)))
+        if know(word) and not options.get(flag) and not(word=='immolate' and wrack):out.cast(know(word),every(no({'dotIsActive':spell(know(word))}),remains('OpGt',least)))
     if know('conflagrate') and not options.get('noConflagrate'):out.cast(know('conflagrate'),{'dotIsActive':spell(know('immolate') or 348)})
-    if 'demonicBrand' in talents and know('searingPain') and not options.get('noBrand'):
-        # Demonic Brand is kept on the target.
-        mark=dict(sourceUnit={'type':'CurrentTarget'},**aura(BRAND,True))
-        out.cast(know('searingPain'),every(no({'spellIsCasting':spell(know('searingPain'))}),either(no({'auraIsActive':mark}),compare('OpLt',{'auraRemainingTime':dict(sourceUnit={'type':'CurrentTarget'},**aura(BRAND))},'2.5s'))))
-    out.cast(bolt);out.wand()
-    if not armed:out.cast(know('lifeTap'))
+    if know('shadowburn') and not options.get('noShadowburn'):out.cast(know('shadowburn'))
+    if wrack:
+        # Cut after two seconds when Corruption or Bane of Agony has ended (ui/specs/warlock/dps/builds/aff_wrack.build.json).
+        ended=lambda word:every(compare('OpGe',{'spellChanneledTicks':spell(wrack)},'2'),{'auraIsInactive':dict(sourceUnit={'type':'Target'},**aura(know(word),True))})
+        out.channel(wrack,either(ended('corruption'),ended('baneOfAgony')))
+    else:out.cast(bolt)
+    tap=level>=40 and know('lifeTap') or None if armed else know('lifeTap')
+    out.wand(ends=bool(tap));out.cast(tap)
     return out.text()
 
 def fights():

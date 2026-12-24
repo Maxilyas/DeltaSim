@@ -237,6 +237,6 @@ if __name__=='__main__':
     for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing')
     a=ap.parse_args();do={'find':find,'read':read,'rules':rules,'dps':dps}
     # A class that casts has its own questions: no armor, no white blow, a wand.
-    if a.what in('rules','dps') and a.kind in('MAGE',):
+    if a.what in('rules','dps') and a.kind in('MAGE','WARLOCK','PRIEST','SHAMAN','DRUID'):
         sys.modules['logs']=sys.modules['__main__'];import spells;do=vars(spells)
     do[a.what](a)

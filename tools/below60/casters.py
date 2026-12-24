@@ -69,13 +69,16 @@ class List:
         # The wand is never queued behind a cast (core/spell_queueing.go): when it ends the creature, everything else has to stop.
         when=every(self.late,when) if self.late or when else None
         if i:self.lines.append({'action':{**({'condition':when} if when else {}),'castSpell':spell(i)}})
-    def channel(self,i,when=None):self.cast(i,when)
-    def wand(self,waits=()):
+    def channel(self,i,cut):
+        self.lines.append({'action':{**({'condition':self.late} if self.late else {}),'channelSpell':{**spell(i),'interruptIf':cut}}})
+    def wand(self,waits=(),ends=False):
+        """ends: it ends the creature and does nothing before, even without mana."""
         # It costs no turn: without a condition the reference would take it in hand behind every instant and in the middle of a channel. It
         # would also go on shooting through a long spell queued for the end of its cooldown.
-        if not self.armed:return
+        if not self.armed or ends and not self.late:return
         alone=[either(compare('OpGt',{'spellTimeToReady':spell(i)},'400ms'),compare('OpLt',{'currentMana':{}},{'spellCurrentCost':spell(i)})) for i in waits if i]
         if alone and self.late:alone=[either(no(self.late),every(*alone))]
+        if ends:alone.append(no(self.late))
         self.lines.append({'action':{'condition':every({'gcdIsReady':{}},*alone),'channelSpell':{**spell(5019),'interruptIf':const('true')}}})
     def text(self,first=None):
         before=[{'action':{'castSpell':spell(first)},'doAtValue':{'math':{'op':'OpMul','lhs':{'spellCastTime':spell(first)},'rhs':const('-1')}}}] if first else []

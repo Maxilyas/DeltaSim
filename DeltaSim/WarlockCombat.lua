@@ -157,12 +157,23 @@ local company={
  early={demon="Imp",gift="none",stone=13603,shadow=.8,fire=.3}}
 D.uses,D.imbues={},{}
 for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.imbues[name]=one.stone end
+-- The demon that he leads, by the number of its creature, read again with the rest of his sheet: whoever just sent it away calls it back.
+local creatures={[416]="Imp",[1860]="Voidwalker",[1863]="Succubus",[417]="Felhunter"}
+local led,version
+local function beside()
+ if version~=DeltaSim.version then
+  version=DeltaSim.version
+  local ok,id=pcall(UnitGUID,"pet")
+  if ok and not (issecretvalue and issecretvalue(id)) and type(id)=="string" then led=creatures[tonumber(id:match("^Pet%-%d+%-%d+%-%d+%-%d+%-(%d+)") or 0)] or led end
+ end
+ return led
+end
 -- The demon out and the demon gone (warlock.go, resolveSacrifice): the talent alone leaves him alone, Demonic Pact lets him call
 -- another one.
 function D.demons(T,style,o)
  local one=company[style] or company.ruin
- -- Below level 60 the Imp, that seven real Warlocks out of ten have with them, and nobody is sacrificed by itself (docs/DEMONISTE.md).
- if style=="early" then one=company.early end
+ -- Below level 60 the one that is with him, else the Imp, that half of the real Warlocks lead; nobody is sacrificed by itself (docs/AVANT-60.md).
+ if style=="early" then one={demon=beside() or company.early.demon,gift=company.early.gift} end
  local out,gift=o.demon or one.demon,T.demonicSacrifice and (o.gift or one.gift) or nil
  if gift=="none" then gift=nil end
  if gift and not T.demonicPact then out=nil elseif gift==out then gift=nil end
@@ -262,8 +273,10 @@ D.hurts={shadow=true,fire=true}
 local drink=D.drink
 function D.drink(id,row) if row.made then return id==13603 or id==13701 end return drink(id,row) end
 
--- The wand ends the creature: how many seconds of a fight, by level (docs/AVANT-60.md).
-local function ending(level) return 5 end
+-- The wand ends the creature until level 40: how many seconds of a fight. Half of the real Warlocks hold it four seconds in twenty and more
+-- there, one in four eight seconds; a whole creature, with the walk to the next one, the water and the food, takes the least time with
+-- twelve. After that they have Wrack and their own life for mana, and one in ten still shoots (docs/AVANT-60.md).
+local function ending(level) return level<40 and 6 or 0 end
 -- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he does without.
 local shown={noAgony="baneOfAgony",noCorruption="corruption",noImmolate="immolate",noSiphon="siphonLife"}
 function D.played(p,casts,fights)
@@ -392,6 +405,9 @@ function D.companion(c,f,own,k,his)
  if model.swing then
   local r=record("Demon Attack")
   local low,span=model.swing[1],model.swing[2]-model.swing[1]
+  -- Below level 60 a demon strikes critically five times in a hundred by itself, besides what it takes of its master: 27,000 blows of real ones
+  -- (tools/below60/spells.py). The reference gives it none, and the fights of level 60 follow it.
+  local claws=low and 5 or 0
   local gap=5*D.above(p)
   local miss,dodge=5+gap*(gap>10 and .2 or .1),5+.1*gap
   local glance=max(0,10+2*gap)
@@ -419,7 +435,7 @@ function D.companion(c,f,own,k,his)
     if u<m+dodge+glance then
      r.glance=r.glance+1;r.hits=r.hits-1
      land(r,"Demon Attack",amount*(dull+dim*roll("Demon Attack glance")),false)
-    elseif u>=100-(crit-gap*(gap>0 and .2 or .04)-(level==3 and 1.8 or 0)) then land(r,"Demon Attack",2*amount,true)
+    elseif u>=100-(crit+claws-gap*(gap>0 and .2 or .04)-(level==3 and 1.8 or 0)) then land(r,"Demon Attack",2*amount,true)
     else land(r,"Demon Attack",amount,false) end
    end
    -- Short of mana, it looks again a moment after each blow (core/gcd.go, ReactToEvent).
@@ -1352,16 +1368,19 @@ function D.fight(c,f,own,k)
  for name,how in pairs(ways) do packs[name]=function(mode) return pack(mode,how) end end
 
  -- ---- below level 60: what real Warlocks cast at one creature (docs/AVANT-60.md). Bane of Agony and Corruption open nine fights out of ten,
- -- then Immolate; Shadow Bolts follow, and the wand ends it. An effect that has no time left to pay for its cast is not renewed.
+ -- then Siphon Life for who has it and Immolate; Shadow Bolts follow, and the wand ends it. An effect that has no time left to pay for its
+ -- cast is not renewed. Three talents change what comes between: Wrack, at level 40, leaves Immolate aside; Demonic Brand is kept by Searing
+ -- Pain, that takes the place of Shadow Bolt; Conflagrate and Shadowburn go off as soon as they can.
  local opening
  if low then
   local wand=k.wand(1)
   local finishing=wand and o.finishing or 0
-  local least=o.least or {agony=10,rot=8,siphon=15,burn=6}
+  local least={agony=10,rot=8,siphon=15,burn=6}
+  local main=S.wrack or charges>0 and not o.noBrand and S.searingPain or S.incinerate or S.shadowBolt
   -- The effect is neither there nor on its way, and there is time for it.
   local function wanted(q,one,room) return one and not up(q,one) and f.duration-now()>room end
   function lists.early(mode)
-   if (mode==AFTER or mode==FREE) and others() then return true end
+   if (mode==AFTER or mode==FREE) and not peeking and others() then return true end
    if mode==AFTER or mode==BUSY then return end
    look(mode)
    local one,when
@@ -1370,11 +1389,12 @@ function D.fight(c,f,own,k)
    if not o.noAgony and wanted(agony,S.baneOfAgony,least.agony) then one,when=go(S.baneOfAgony,mode);if one then return one,when end end
    if rotten and wanted(rot,S.corruption,least.rot) then one,when=go(S.corruption,mode);if one then return one,when end end
    if siphon and wanted(siphon,S.siphonLife,least.siphon) then one,when=go(S.siphonLife,mode);if one then return one,when end end
-   if burning and wanted(burn,S.immolate,least.burn) then one,when=go(S.immolate,mode);if one then return one,when end end
+   if burning and not S.wrack and wanted(burn,S.immolate,least.burn) then one,when=go(S.immolate,mode);if one then return one,when end end
    if S.conflagrate and burn.left>0 then one,when=go(S.conflagrate,mode);if one then return one,when end end
-   if brands() and S.searingPain then one,when=go(S.searingPain,mode);if one then return one,when end end
-   one,when=go(S.incinerate or S.shadowBolt,mode);if one then return one,when end
-   if wand then return go(wand,mode) end
+   if S.shadowburn and shards>0 then one,when=go(S.shadowburn,mode);if one then return one,when end end
+   one,when=go(main,mode);if one then return one,when end
+   -- Out of mana: the wand until level 40, his own life then.
+   if wand and (p.level<40 or not S.lifeTap) then return go(wand,mode) end
    return go(S.lifeTap,mode)
   end
   opening=function() f.distance=5 end -- the creature runs to him
