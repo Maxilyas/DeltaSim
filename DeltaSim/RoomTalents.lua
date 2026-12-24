@@ -448,10 +448,8 @@ function R.draw(ui,X,Y,w,h)
  F.button(ui,X,y,112,30,T("talent.back"),function() W.change(function(b) b.talents=M.copy(S.live.talents);b.options=M.copy(S.live.options);auto(b);b.needsTalents=S.live.unreadable end) end,"dark",T("talent.backTip"),13)
  F.button(ui,X+118,y,72,30,T("talent.clear"),function() W.change(function(b) b.talents={};auto(b) end) end,"dark",nil,13)
  local spent=M.points(S.sheet.talents)
- -- One point a level from the tenth on: a leveling character prepares its last tree.
- local owned=math.max(0,S.live.level-9)
  F.text(ui,X+196,y,96,30,T("talent.spent",spent,MAX),spent==MAX and F.ink or F.tone.same,13,"CENTER")
- ui.hit(X+196,y,96,30,nil,T(owned<MAX and "talent.owned" or "talent.how",S.live.level,owned))
+ ui.hit(X+196,y,96,30,nil,T("talent.how"))
  code(ui,X+298,y,w-324)
  if listed then
   local sorted={}

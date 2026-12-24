@@ -112,7 +112,6 @@ function H.learned()
  if free and free>0 and free>=(live.level or 60)-9 or (live.level or 60)<10 then return {} end
 end
 -- From the points learned to the destination, one after the other: the main tree first, each tree from
--- From the points learned to the destination, one after the other: the main tree first, each tree from
 -- its top, every step a legal tree. What the player climbs down for, the talent at the foot, comes the day it opens, at
 -- level 40 for who never strayed, and what it needs just before: Mortal Strike and Bloodthirst waited behind the talents
 -- above them. Pure. extra counts the points that are not part of it. first is the order of a way made for who levels,

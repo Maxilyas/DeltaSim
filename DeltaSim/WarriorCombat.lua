@@ -20,12 +20,13 @@ local BRIGHT={[23894]=true,[21553]=true,[1680]=true,[11567]=true,[20569]=true,[2
 -- renews it, "none" leaves it to others.
 D.usual={overpower=true,rend=true,hamstring=true,dance=true,recklessness=false}
 -- For each technique the last rank that this level can learn and that the client does not call unknown (WarriorRanks.lua), nothing
--- when there is none. A technique keeps the number of its last rank everywhere, whatever the one that he plays.
-local ladders=DeltaSimWarriorRanks
+-- when there is none. A technique keeps the number of its last rank everywhere, whatever the one that he plays. A talent teaches the first
+-- rank of its own technique whatever the level: one player in three has his points up to five levels early (docs/AVANT-60.md).
+local ladders,taught=DeltaSimWarriorRanks,{mortal="mortalStrike",thirst="bloodthirst"}
 function D.known(p)
- local level,missing,out=p.level or 60,p.unlearned or {},{}
+ local level,missing,taken,out=p.level or 60,p.unlearned or {},p.talents or {},{}
  for word,list in pairs(ladders) do for j=#list,1,-1 do
-  if list[j][2]<=level and not missing[list[j][1]] then out[word]=list[j];break end
+  if (list[j][2]<=level or j==1 and taught[word] and (taken[taught[word]] or 0)>0) and not missing[list[j][1]] then out[word]=list[j];break end
  end end
  return out
 end
@@ -653,8 +654,8 @@ function E.NewFight(c)
   if list[1] and quiet~="all" then hits(main,list,from,main and kind==1) end
   if holyGloves and not quiet then X.gloves() end
   -- Touch of the Grave also hears a technique that lands without damage of its own but leaves some (aura_helpers.go,
-  -- RequireDamageComponent). At level 60 this engine leaves it out.
-  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,not solo and quiet) end
+  -- RequireDamageComponent).
+  if extraHits and (not quiet or quiet=="dot") then X.hits(main,kind~=1,quiet) end
   if chili and not quiet then
    local s=R.chili*MUL%MOD;R.chili=s
    if s/MOD<.05 and t>=rare.chiliReady then breath(s/MOD/.05) end
@@ -678,7 +679,7 @@ function E.NewFight(c)
    sweeps=sweeps-1
    sweepLog.hits=sweepLog.hits+1;sweepLog.dmg=sweepLog.dmg+dmg*might/c.twoHand
    if hears.mhSpecial[1] then hits(true,hears.mhSpecial,nil,false,true) end
-   if solo and extraHits then X.hits(true,true) end
+   if extraHits then X.hits(true,true) end
   end
  end
  -- One kind of white attack: a hand's swing, or the extra main-hand attack an effect grants. It returns the function
@@ -735,7 +736,7 @@ function E.NewFight(c)
    elseif crit then r.crits=r.crits+1;dmg=dmg*2
    else r.hits=r.hits+1 end
    r.dmg=r.dmg+dmg
-   local paid=solo and sweeps==0 -- the swing whose rage pays for Sweeping Strikes is not one that it strikes again
+   local paid=sweeps==0 -- the swing whose rage pays for Sweeping Strikes is not one that it strikes again
    gain(crit and 2*given or given)
    if sweeps>0 and not paid then sweep(dmg) end
    landed(main,1,crit,list,from)
@@ -1113,8 +1114,9 @@ function E.NewFight(c)
  strike(1310222,"Spearing Strike",function() return spearAt end,1.5,0,function() return form==1 end,function()
   return .75*double*weapon(mhLow,mhSpan,mhNorm,"spearing damage")
  end,nil,function() spearAt=snap(t+15);gain(15) end)
- -- Slam: 1.5 s of casting, less with its talent, which also keeps the swings running. Without it both hands wait for
- -- the end of the cast, then start a full swing (attack.go, StopMeleeUntil). A blow received never sets it back (attributes.go).
+ -- Slam: 1.5 s of casting, less with its talent, which also keeps the swings running. Without it both hands wait for the end of the
+ -- cast, then the main one starts a full swing and the off hand half of one (attack.go, restartMeleeSwings; EV-0334). A blow received
+ -- never sets it back (attributes.go).
  do
   local r,try=technique("Slam","Slam",mhT,c.mhCritBonus)
   local added=c.slam
@@ -1128,7 +1130,7 @@ function E.NewFight(c)
    if c.slamCast==1.5 then
     local h=haste()
     mhNext=snap(t+mhSpeed/h)
-    if dual then ohNext=snap(t+ohSpeed/h) end
+    if dual then ohNext=snap(t+ohSpeed/h/2) end
    end
    r.casts=r.casts+1
    local result=try()
@@ -1334,9 +1336,14 @@ function E.NewFight(c)
  ------------------------------------------------------------------------------
  -- Cooldowns outside the list: worn pieces, racials, consumables
  ------------------------------------------------------------------------------
- local cooldowns,clearUses
+ local cooldowns,lastLine,clearUses
  do
  local uses=c.onUse
+ -- The lists of the reference name the pieces that they press first: what gives statistics, and these. The others go with their very last
+ -- line, when nothing else can (autocastOtherCooldowns): a creature that a piece calls, a bomb, a brew. His list below level 60 presses
+ -- them all as they come.
+ local first={[10725]=true,[13965]=true,[21670]=true,[21891]=true,[274759]=true}
+ for _,u in ipairs(uses) do u.waits=not solo and u.def.custom~=nil and not first[u.id] end
  local shared={} -- the cooldown a category of items shares
  -- When something that lasts `lasts` can be used again: at once if it comes back before the end, otherwise with the
  -- end of the fight (apl_values_spell.go, Can use CD multiple times).
@@ -1415,20 +1422,26 @@ function E.NewFight(c)
   else buff(u.key,def.elemental and c.mob==4 and {agi=66} or def.stats,def.dur,1) end
  end
  for i,u in ipairs(uses) do u.log=record(u.label);u.key="use"..i end
+ -- Rage is only drunk when there is room for it.
+ local function ready(u) return readyAt(u)<=t and (u.def.custom~="rage" or rage+u.def.rage<=maxRage) end
+ -- The very last line: the oil and the juju, then the pieces that wait.
+ lastLine=function()
+  if c.extraCD then X.cooldowns() end
+  for i=1,#uses do local u=uses[i];if u.waits and ready(u) then useItem(u) end end
+ end
  -- Everything that is ready, then the moment of the next one.
  cooldowns=function()
-  local busy=c.extraCD and X.cooldowns()
+  local busy=c.extraCD and X.cooldowns(not solo)
   if racial and racialAt<=t then
    racial[2]();racial[3].casts=racial[3].casts+1
    racialAt=racialTime(snap(t+racial[1]))
   end
   for i=1,#uses do
    local u=uses[i]
-   -- Rage is only drunk when there is room for it.
-   if readyAt(u)<=t and (u.def.custom~="rage" or rage+u.def.rage<=maxRage) then useItem(u) end
+   if not u.waits and ready(u) then useItem(u) end
   end
   cdsAt=racial and racialAt or huge
-  for i=1,#uses do cdsAt=min(cdsAt,readyAt(uses[i])) end
+  for i=1,#uses do if not uses[i].waits then cdsAt=min(cdsAt,readyAt(uses[i])) end end
   if c.extraCD then cdsAt=min(X.wake(cdsAt),t<STILL and STILL or huge) end
   if cdsAt<=t then cdsAt=snap(t+.5) end
   return busy
@@ -1476,7 +1489,7 @@ function E.NewFight(c)
     local list=only and majors or gcdUntil-t<=QUEUE+1e-9 and free or locked
     if list==locked and not may(rage,not pressing and not nextSwing and t>=pressReady,form,battle,crowd==1 and 1 or targets(t),t>=lowAt) then break end
     local id,follower=ask(list,gcdUntil)
-    if not id then break end
+    if not id then if gcdUntil<=t and not solo then lastLine() end;break end
     if id==0 then cooldowns()
     else
      if follower then holding=follower end
@@ -1671,14 +1684,16 @@ function E.NewFight(c)
    if kind==4 then
     if back then mhNext=back
     else
-     -- The rotation can still press something before the swing leaves (attack.go).
+     -- The rotation can still press something before the swing leaves (attack.go). What starts the swings again keeps this one.
      stir(false)
-     mhLast,mhNext=t,floor((t+mhSpeed/haste())*1e6+.5)/1e6
-     if not replaced() then
-      local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
-      swing(s/MOD)
+     if mhNext<=t then
+      mhLast,mhNext=t,floor((t+mhSpeed/haste())*1e6+.5)/1e6
+      if not replaced() then
+       local s=R["mh hit"]*MUL%MOD;R["mh hit"]=s
+       swing(s/MOD)
+      end
+      if stirred~=t then stir(true) end
      end
-     if stirred~=t then stir(true) end
     end
    elseif kind==5 then
     if back then ohNext=back
@@ -1786,6 +1801,11 @@ function E.NewFight(c)
   gcd=function(at)
    if at then gcdUntil,lookAt=at,at;nextSwing,pressing=nil,nil;pressReady=max(pressReady,at) end
    return t<STILL and huge or gcdUntil
+  end,
+  restart=function(at)
+   local from,h=at or t,haste()
+   mhNext=snap(from+mhSpeed/h)
+   if dual then ohNext=snap(from+ohSpeed/h/2) end
   end,
   cloud=function(at) cloudAt=at end,
   watch=function(on) watch=on end,listen=function() extraHits=true end,

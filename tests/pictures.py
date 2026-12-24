@@ -249,6 +249,22 @@ def bar():
     for id in pieces:vm.execute("GameTooltip:hover(mockItem(%d));mockDrain(60000);GameTooltip:Hide()"%id)
     ingame.sheet(PREFIX+"barre",[[ingame.shot(vm,id) for id in pieces]]);print("apercus/"+PREFIX+"barre.png")
 
+LEVEL40='''
+math.randomseed(40)
+local L=S.logbook
+local log={on=true,last=1,rows={},levels={},sheets={"40;;16=13042;;;ap=276"}}
+local q={0,0,0,0,0,0,1e9,0};log.levels[40]=q
+for _=1,19 do
+ local seconds=12+math.random(0,13);local total=math.floor(seconds*94*(.8+.4*math.random()))
+ q[1],q[2],q[3],q[4],q[5],q[6]=q[1]+1,q[2]+seconds,q[3]+total,q[4]+seconds^2,q[5]+total^2,q[6]+seconds*total
+ q[7],q[8]=math.min(q[7],total/seconds),math.max(q[8],total/seconds)
+ local judged,struck=math.floor(seconds/9)+1,math.floor(seconds/8)
+ local seal,judgement,strike=math.floor(total*.22),math.floor(total*.2),math.floor(total*.14)
+ log.rows[#log.rows+1]=table.concat({1,40,"normal",1890,1,1,seconds,total,"0="..(total-seal-judgement-strike)..",20424="..seal..",20467="..judgement.."/"..judged..",2495="..strike.."/"..struck,math.floor(seconds/3.4).."/0/0"},";")
+end
+S.state.log=log;L.known=nil
+S.state.reviews={}
+for j,row in ipairs({{101,16,"%(ogre)s"},{88,21,"%(wolf)s"},{97,14,"%(brigand)s"},{79,19,"%(ogre)s"}}) do S.state.reviews[j]={at=j,label=row[3],dps=row[1],total=row[1]*row[2],duration=row[2],spells={}} end'''
 def beta():
     """The DPS below level 60, on the same Paladin: a tooltip, his equipment, his fight, a real fight beside the estimate."""
     sys.path.insert(0,"tools")
@@ -268,9 +284,9 @@ mockEvent('SKILL_LINES_CHANGED');mockEvent('PLAYER_REGEN_ENABLED');mockEvent('BA
     names=said("Attaque auto|Sceau d’autorité|Jugement d’autorité|Frappe sacrée|Sceau de piété|Jugement de piété","Auto Attack|Seal of Command|Judgement of Command|Holy Strike|Seal of Righteousness|Judgement of Righteousness").split("|")
     ids=(0,20424,20968,10333,25713,20286,20467,2495)
     vm.execute("local n={%s};C_Spell={GetSpellName=function(id) return n[id] or 'Technique '..id end}"%",".join("[%d]='%s'"%(i,names[j]) for i,j in zip(ids,(0,1,2,3,4,5,2,3))))
-    vm.execute("""local b=S.loot.baseline();b.name,b.warnings=nil,nil
-S.state.reviews={{at=1,dps=88.4,total=1768,duration=20,label="%s",casts={[20918]=1,[20271]=2,[2495]=2},swings={[0]=7,[1]=0,[2]=0},spells={[0]=790,[20424]=402,[20467]=310,[2495]=266},source="1/20/1768",snapshot={sheet=b,target=(S.beta.foe())}}}
-E.navigate(3);E.face("real");S.review.choose(1);S.review.compare();mockDrain(60000);S.Draw()"""%said("Ogre des collines","Hill ogre"))
+    # A level of his: the fight log adds up what he killed, and one minute is enough to place him among the real Paladins.
+    vm.execute(LEVEL40%dict(zip(("ogre","wolf","brigand"),said("Ogre des collines|Loup des collines|Brigand","Hill Ogre|Hill Wolf|Brigand").split("|"))),name="level 40")
+    vm.execute("S.review.whole=true;E.navigate(3);E.face('real');S.review.compare();mockDrain(60000);S.Draw()")
     show(vm,"beta-vrais-combats")
 
 def role():
@@ -354,7 +370,7 @@ def run(names=()):
 MEDIA={"equipement":("equipement.jpg",1260),"emplacement":("emplacement.jpg",1260),"essai":("essai.jpg",1260),"objectifs":("objectifs.jpg",1260),"atelier-pieces":("atelier-pieces.jpg",1260),
  "atelier-talents":("atelier-talents.jpg",1260),"atelier-meilleurs-talents":("meilleurs-talents.jpg",1260),"atelier-preparation":("atelier-preparation.jpg",1260),"tenue-ideale":("tenue-ideale.jpg",1260),"combat":("combat.jpg",1260),"tenue-d-un-autre":("tenue-d-un-autre.jpg",1260),"progression":("progression.jpg",1260),
  "niveau-27-equipement":("niveau-27.jpg",1260),"niveau-27-talents":("voie-talents.jpg",1260),"niveau-27-vrais-combats":("vrais-combats.jpg",1260),"niveau-27-vrai-dps":("vrai-dps.jpg",1260),"carte-de-niveau":("carte-23.png",None),"a-porter":("rappel-23.png",None),
- "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"barre":("barre-38.png",None),"beta-infobulles":("beta-infobulles.png",None),"role":("role.jpg",1260)}
+ "recompense-de-quete":("quete-27.png",None),"jet-de-butin":("jet-de-butin.png",None),"infobulles":("infobulles.png",None),"barre":("barre-38.png",None),"beta-infobulles":("beta-infobulles.png",None),"beta-vrais-combats":("vrais-joueurs.jpg",1260),"role":("role.jpg",1260)}
 def publish(start):
     """Copies the pictures of the guide that were just drawn to docs/media, the English ones to docs/media/en. One that no
     page shows stays in apercus."""

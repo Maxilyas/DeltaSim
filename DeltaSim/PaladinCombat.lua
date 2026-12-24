@@ -13,15 +13,16 @@ local mute={}
 for id in ("7712 7714 9057 9796 13519 13527 13897 13907 16400 16614 16898 18077 18081 20004 1265634 1291570 1292152 1292675 1292679 1293333 1293429 1293782 1294940 1302247 1306765 1306933 1312176 1312330 1315996 1316039 1317583 1318068 1318121 1318324 1319378 1320925 1322295"):gmatch("%d+") do mute[tonumber(id)]=true end
 -- What his spells say at the level of these fights: for each one the last rank that this level can learn and that the client does not
 -- call unknown (PaladinRanks.lua), nothing when there is none. A level above the one that teaches it adds its points to both ends of the
--- roll, until the last level that counts (sim/core/spelldata/effect.go).
-local ladders=DeltaSimPaladinRanks
+-- roll, until the last level that counts (sim/core/spelldata/effect.go). A talent teaches the first rank of its own spell whatever the
+-- level: one player in three has his points up to five levels early, from the Legacy of his account (docs/AVANT-60.md).
+local ladders,taught=DeltaSimPaladinRanks,{command="sealOfCommand",shock="holyShock"}
 function D.known(p)
- local level,missing,out=p.level,p.unlearned or {},{}
+ local level,missing,taken,out=p.level,p.unlearned or {},p.talents or {},{}
  for word,list in pairs(ladders) do for j=type(list)=="table" and #list or 0,1,-1 do
   local q=list[j]
   -- Every Paladin is born with the first seal, under another number.
-  if q[2]<=level and (not missing[q[1]] or word=="righteous" and j==1 and not missing[ladders.born]) then
-   local more=min(level,q[4])-q[2]
+  if (q[2]<=level or j==1 and taught[word] and (taken[taught[word]] or 0)>0) and (not missing[q[1]] or word=="righteous" and j==1 and not missing[ladders.born]) then
+   local more=max(0,min(level,q[4])-q[2])
    out[word]={spell=q[1],mana=q[3],low=q[5]+more*(q[7] or 0),width=q[6]}
    if word=="righteous" then out[word].hit=(q[8]+more*q[9])/100
    elseif word=="strike" then out[word].share=q[8]/100
@@ -536,6 +537,20 @@ function D.fight(c,f,own,k)
   end
  end
  local arrival,reach=20/speed,15/speed
+ own.restart=function(t)
+  swingRate=p.hasteMult*f.speed
+  k.move("main",max(arrival,t+w.speed/swingRate));k.wake()
+ end
+ -- A piece that he casts: may it go now, and when, or until when it holds his list. His swings go on (core/cast.go, EV-0334).
+ -- Divine Favor asks for no global cooldown: at the end of the cast it goes before the spell that waits (core/spell_queueing.go).
+ local function bless(t) if favor<=t and shockReady<=t and spend(favorCost) then favor=t+120;favorUp=true end end
+ own.casts=function(t,seconds)
+  if gcd>t+1e-8 then return false,gcd-1e-9 end
+  gcd=t+seconds/p.castHaste
+  if judgeReady>t then judgeReady=max(judgeReady,gcd) end
+  if useShock and T.divineFavor then at("favor",gcd-1e-9,bless) end
+  return true,gcd
+ end
  local spirit=min(p.spirit,50)/4+max(0,p.spirit-50)/8
  -- Without the Judgement of the Crusader he judges the seal that he fights with on his way in, and looks at his list again as he arrives
  -- (default.apl, move3). With Holy Shock the ground comes first, from its eight yards, and the list after it (holy_shock.apl, move to melee 2).

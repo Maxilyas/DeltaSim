@@ -1,4 +1,4 @@
--- Generated from wowsims/forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT), tools/warrior_rotation.py
+-- Generated from wowsims/forever 4226019690c510b59e35680e867ee602dab5374a (MIT), tools/warrior_rotation.py
 -- lists[style](c) gives four functions: the list when the global cooldown is over or ends within 0.4 s, what is left
 -- of it while it runs, and the major cooldowns alone. Each returns a technique, or a stance and the technique that
 -- needs it, or nothing. 0 stands for worn pieces, racials and explosives, -1 for the potion. The fourth one says

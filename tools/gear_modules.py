@@ -140,12 +140,13 @@ def read(path):
     p=SPECS/path
     return (p if p.exists() else root/'tools/kept'/p.name).read_text(encoding='utf8')
 # The numbers of the reference in the words of Gear.lua. A role also reads the percentages that a rating gives: the
-# melee ones, the spell ones, or both.
+# melee ones, the spell ones, or both. The Paladin's page also weighs a point of skill with the weapon in his hand: no spec
+# lists it (epPseudoStats), so no role keeps it, and a piece that adds one says that this part is not counted.
 COUNT=dict(Strength=['str'],Agility=['agi'],Stamina=['sta'],Intellect=['int'],Spirit=['spi'],HealingPower=['heal'],SpellDamage=['sp'],
     ArcaneDamage=['arcane'],FireDamage=['fire'],FrostDamage=['frost'],HolyDamage=['holy'],NatureDamage=['nature'],ShadowDamage=['shadow'],SpellPiercing=['pierce'],
     AttackPower=['ap'],ArmorPenetration=['arp'],PhysicalDamage=['phys'],DefenseRating=['def'],BlockRating=['block','blockp'],BlockValue=['blockv'],
     DodgeRating=['dodge','dodgep'],ParryRating=['parry','parryp'],Armor=['armorValue'],BonusArmor=['armorValue'],ArmorNoMods=['armorValue'],Mana=['mana'],MP5=['mp5'],HP5=['hp5'],
-    FeralCombatSkill=['feralSkill'],MainHandDps=['mh'],OffHandDps=['oh'],RangedHitPercent=['rhit'],SchoolHitPercentHoly=['holyHit'])
+    FeralCombatSkill=['feralSkill'],MainHandWeaponSkill=['mhSkill'],MainHandDps=['mh'],OffHandDps=['oh'],RangedHitPercent=['rhit'],SchoolHitPercentHoly=['holyHit'])
 RATING=dict(HitRating=('hr',dict(melee='hit',spell='sh')),CritRating=('cr',dict(melee='crit',spell='sc')),HasteRating=('haste',dict(melee='speed',spell='cast')),ExpertiseRating=('er',dict(melee='exp')))
 SCHOOLS={'arcane','fire','frost','holy','nature','shadow'}
 constants=(repo/'ui/sim/constants/mechanics.ts').read_text(encoding='utf8')
@@ -278,12 +279,12 @@ PLAIN={
   dict(key='tank',spec='warrior/protection',tree=3,weights=[('balanced','warrior/protection/presets.ts','PreBiSBalancedEpWeights'),('threat','warrior/protection/presets.ts','PreBiSOffensiveEpWeights')],
    builds=[('balanced',('warrior/protection/presets.ts','BalancedTalents'),dict(pre='warrior/protection/gear_sets/prebis_balanced.gear.json',bis='warrior/protection/gear_sets/bis_balanced.gear.json')),
     ('threat',('warrior/protection/presets.ts','OffensiveTalents'),dict(pre='warrior/protection/gear_sets/prebis_offensive.gear.json',bis='warrior/protection/gear_sets/bis_offensive.gear.json'))])]),
- # The three outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
+ # The four outfits of the first role are those of the fights stored with the tests (tests/combat_refs.json). They stay
  # first and in this order: ManaProfiles.lua finds his two rotations by their place.
  'Paladin':dict(color='F7A1CA',first='retribution',engine='mana',fights=('retribution',),styles=dict(retribution='unsealed_wrath',shock='holy_shock'),pet='PetNone',roles=[
   dict(key='retribution',spec='paladin/retribution',tree=3,two=True,weights=[('UnsealedWrath','paladin/retribution/presets.ts','UnsealedWrathEpWeights'),('HolyShock','paladin/retribution/presets.ts','HolyShockEpWeights')],
    builds=[('retribution',('paladin/retribution/builds/unsealed_wrath.siml',),dict(pre='paladin/retribution/gear_sets/default.gear.siml',bis='paladin/retribution/gear_sets/p1_unsealed_wrath.gear.siml')),
-    ('shock',('paladin/retribution/builds/holy_shock.siml',),dict(pre='paladin/retribution/gear_sets/holy_shock.gear.siml'))]),
+    ('shock',('paladin/retribution/builds/holy_shock.siml',),dict(pre='paladin/retribution/gear_sets/holy_shock.gear.siml',bis='paladin/retribution/gear_sets/p1_holy_shock.gear.siml'))]),
   dict(key='holy',spec='paladin/holy',tree=1,also=['SpellDamage','HolyDamage'],weights=[],
    builds=[('holy',('paladin/holy/presets.ts','HolyTalents'),dict(pre='paladin/holy/gear_sets/default.gear.json'))]),
   dict(key='tank',spec='paladin/protection',tree=2,weights=[],

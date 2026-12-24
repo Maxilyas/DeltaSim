@@ -8,7 +8,7 @@ local M,D,X=DeltaSimProfiles,class.combat,DeltaSimCasters
 local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local C={}
 X.class=C
--- Rows of WoWSims Forever 55cd345487e2d4b3d993e616439817c986850e3b (MIT): tests/shaman.py compares them.
+-- Rows of WoWSims Forever 4226019690c510b59e35680e867ee602dab5374a (MIT): tests/shaman.py compares them.
 C.spells={
 chainLightning={id=10605,name="Chain Lightning",school="nature",base=510,gain=13.2,spread=.1111111,coef=.714,cost=495,cast=2.5,gcd=1.5,cd=6,category=85,
  talents={direct={concussion=1},crit={callOfThunder=1},bonus={elementalFury=1},cast={elementalAlacrity=1},cost={callOfThunder=2,convection=1}}},

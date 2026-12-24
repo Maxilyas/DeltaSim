@@ -597,9 +597,8 @@ local function drawBars(ui,x,y,m)
   local at=y+30+(j-1)*ROW
   -- The picture of the spell, or of the weapon for its own blows. What is left over has none.
   if b.spell or b.item or b.icon then ui.icon(x,at+3,25,{id=b.item,icon=b.icon},b.spell) end
-  local size=14
-  while size>11 and N.width(b.name,size)>190-left do size=size-1 end
-  N.text(ui,x+left,at,193-left,ROW,N.fit(b.name,size,190-left),b.others and N.dim or N.ink,size)
+  local name,size=N.snug(b.name,14,190-left)
+  N.text(ui,x+left,at,193-left,ROW,name,b.others and N.dim or N.ink,size)
   -- How far a rating is from its cap: what every player asks. The tooltip says what comes after.
   local room=190-left-N.width(b.name,size)
   local small=b.mark and (N.width(b.mark,12)<=room and 12 or N.width(b.mark,11)<=room and 11)
