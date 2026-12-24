@@ -1,6 +1,6 @@
 # Un DPS avant le niveau 60
 
-Depuis la 0.32, le **Paladin Vindicte** et le **Voleur** ont un DPS à leur niveau, du niveau 10 au niveau 59. C’est une **bêta**, éteinte au départ : le bouton « Mon DPS (bêta) », en bas de la page Équipement, l’allume ; **Réglages › Mon combat** l’éteint. Les autres classes comparent leurs statistiques, comme avant ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
+Cinq classes ont un DPS à leur niveau, du niveau 10 au niveau 59 : le **Paladin Vindicte**, le **Voleur**, le **Guerrier** Armes ou Fureur, le **Mage** et le **Chasseur**. C’est une **bêta**, éteinte au départ : le bouton « Mon DPS (bêta) », en bas de la page Équipement, l’allume ; **Réglages › Mon combat** l’éteint. Les autres classes comparent leurs statistiques, comme avant ([PROGRESSION.md](PROGRESSION.md#quelles-pièces-proposer)).
 
 ![Moins bien, mieux, incertain, en DPS](media/beta-infobulles.png)
 
@@ -14,7 +14,7 @@ Depuis la 0.32, le **Paladin Vindicte** et le **Voleur** ont un DPS à leur nive
 
 ## Le combat joué
 
-Seul et de face contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau, elle pare, elle bloque, et elle frappe toutes les deux secondes : un coup que le joueur pare fait partir le sien plus tôt. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Ni amélioration de groupe, ni consommable.
+Seul contre une créature du même niveau, une vingtaine de secondes (`Beta.lua`). Elle porte l’armure de son niveau. Qui frappe l’a de face : elle pare, elle bloque, et elle frappe toutes les deux secondes ; un coup que le joueur pare fait partir le sien plus tôt. Le familier d’un Chasseur la retient. Ses pièces, ses talents, les rangs qu’il a appris, la compétence qui manque à ses armes. Ni amélioration de groupe, ni consommable.
 
 | Classe | Ce qu’il joue | Ce qu’il laisse de côté |
 | --- | --- | --- |
@@ -22,12 +22,17 @@ Seul et de face contre une créature du même niveau, une vingtaine de secondes 
 | Voleur | Attaque pernicieuse ou sa technique de talent, Éviscération, Shank, ses poisons | L’ouverture camouflée, Débiter avant le niveau 42, Riposte, et ce qui revient en deux minutes ou plus |
 | Guerrier | Charge, Frappe héroïque, Pourfendre, Fulgurance, Exécution et sa technique de talent. Fureur passe en posture berserker au niveau 36 et lance Sanguinaire avant Tourbillon | Fracasser armure, Coup de tonnerre, Ivresse de la victoire, Rage berserker, et ce qui revient en deux minutes ou plus |
 | Mage | L’école de ses talents : Éclair de givre et Javelot de glace ; Boule de feu ou Brûlure, Trait de feu et Explosion pyrotechnique ; deux charges des Arcanes, Projectiles et Courroux. Puis la baguette | Évocation, les gemmes, et ce qui revient en deux minutes ou plus |
+| Chasseur | Morsure de serpent, Tir des arcanes ou ses faucons, Visée, dans la première moitié du combat ; puis son arc et son familier. En mêlée avec Strider Kick, ses coups et ses pièges | Coupure d’ailes, Sniper Shot, et ce qui revient en deux minutes ou plus |
 
 Ces choix sont ceux de vrais joueurs : seuls contre une créature, la moitié des Paladins n’ont mis que 0,3 % de leurs dégâts, ou moins, dans la Consécration. Ils ont raison : elle et le Croisé ajoutent 13 à 15 % de DPS en vingt secondes, mais la mana y passe. Sans eux, une créature prend 13 à 17 % de temps en moins, marche et boisson comprises. À partir de trois créatures, la Consécration vaut sa mana. Si le joueur la lance dans un de ses propres combats, l’estimation de ce combat-là la lance aussi (`B.played`).
 
 Un Voleur qui ouvre par un Garrot camouflé fait plus que son estimation : 14 à 21 % en vingt secondes entre les niveaux 18 et 30, 7 à 11 % ensuite. L’ordre de ses pièces reste le même calcul. Débiter lui ferait perdre 5 à 17 % avec les talents conseillés.
 
 **La baguette finit la créature** : les huit dernières secondes d’un Mage avant le niveau 20, cinq jusqu’au niveau 39, quatre ensuite. C’est ce qui prend le moins de temps par créature, marche, eau et repas compris. S’en passer coûte 1 à 8 %.
+
+**Un Chasseur ne vide pas son mana.** Une morsure, deux tirs, une visée, puis l’arc et le familier finissent : c’est ce que font 166 vrais Chasseurs, et cette liste est à 0 à 6 % de la meilleure, marche et boisson comprises. La liste entière de WoWSims prend jusqu’à 14 % de temps en plus par créature. Ses flèches, son carquois, ce que sait son familier et la vitesse d’un félin se lisent dans le jeu.
+
+**Un talent qui apprend une technique** la donne dès qu’il est pris. Avec l’Héritage du compte, c’est jusqu’à cinq niveaux avant son premier rang, que le combat joue alors avec ses points de base.
 
 **D’où vient le nombre d’une pièce.** Le DPS de chaque statistique est mesuré autour de la tenue portée, puis additionné (`Estimate.lua`) : la réponse arrive tout de suite. Une arme, un effet et ce qui reste trop proche jouent leurs propres combats, et les deux résultats se combinent selon leur précision. La marge ajoute au hasard 15 % de ce que la pièce change, pour ce qu’aucun calcul ne sait de la façon de jouer.
 
@@ -42,9 +47,10 @@ Une copie de WoWSims accepte un autre niveau (`tools/below60/reference.py` et `p
 | Paladin | 138 | 10 à 58 | 0,08 % | 0,32 % |
 | Voleur | 112 | 1 à 59 | 0,09 % | 0,40 % |
 | Guerrier | 134 | 10 à 58 | 0,12 % | 0,66 % |
-| Mage | 138 | 10 à 58 | 0,06 % | 0,78 % |
+| Mage | 144 | 10 à 58 | 0,06 % | 0,78 % |
+| Chasseur | 175 | 10 à 58 | 0,13 % | 1,28 % |
 
-Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py`, `low_warrior.py` et `low_mage.py` rejouent ces personnages. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
+Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py`, `low_warrior.py`, `low_mage.py` et `low_hunter.py` rejouent ces personnages. Le pire cas du Chasseur est un hybride avec Strider Kick, que personne ne joue ; dans les combats de la bêta, c’est 0,45 %. Ce que WoWSims a mesuré en jeu avant le niveau 60 tient aussi : 51 nombres du Sceau de piété, des niveaux 13 à 48, à 0,46 % près en moyenne.
 
 **Ce que coûte la face.** Un joueur seul a la créature devant lui : elle pare et elle bloque. Un Paladin y perd environ 4 % de son DPS, un Voleur Attaque sournoise et Embuscade, un Guerrier d’Armes 2 à 3 % avant le niveau 58. Un Guerrier Fureur y gagne 5 % à partir du niveau 40 : les coups reçus déclenchent Enrager.
 
@@ -70,6 +76,9 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 | Chaque sort d’un Mage, chez 214 personnages | 116 000 | de 0,99 à 1,02 fois | 1 |
 | Un tir de baguette | 7 000 | 0,99 fois | 1 |
 | Critiques d’un Mage, créature du même niveau | | 10,9 % | 10,2 % |
+| Coup d’un familier, chez 67 Chasseurs | 28 188 | 0,995 fois | 1 |
+| Flèches multiples, à côté d’un tir blanc du même arc | 10 800 | un point de moins | 0 |
+| Tirs qu’une créature bloque | 70 000 | aucun | 0 |
 | Ce que retire une créature qui bloque | 6 605 | 1 point, 995 fois sur 1 000 | 1 |
 | Ce qui reste du coup d’un Guerrier quand il en pare un | 416 | 76 % de l’attente | 74 % |
 
@@ -83,11 +92,13 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 | Voleur | 176 | 0,84 fois | de 0,74 à 0,94 |
 | Guerrier qui tue | 31 | 0,84 fois | de 0,74 à 0,99 |
 | Mage | 144 | 0,70 fois | de 0,61 à 0,80 |
+| Chasseur | 110 | 0,89 fois | de 0,78 à 1,01 |
 
 - **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,07, 0,98, 1,06, 1,00 et 1,12 fois, par tranche de dix. Les meilleurs font mieux, portés par les améliorations de leur groupe.
 - **Un Voleur fait un sixième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
 - **Un Guerrier aussi.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
 - **Un Mage fait près d’un tiers de moins.** Il ne lance rien pendant un cinquième du temps : pendant qu’il agit, c’est près de 0,9 fois. Ses sorts, eux, frappent comme le calcul.
+- **Un Chasseur fait un dixième de moins.** Son familier fait ce qui est calculé ; lui marche, et tire huit fois en vingt secondes au lieu de dix.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
 ## Ce qui reste incertain
@@ -96,6 +107,7 @@ Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www
 - **Une créature n’est pas l’autre.** Une élite porte plus d’armure, un lanceur de sorts moitié moins : le total bouge de 10 à 20 %, l’ordre des pièces presque pas.
 - **La mana** manque rarement en vingt secondes, et le DPS ne voit pas les pauses pour boire : seul, il se tromperait une fois sur quatre entre des dégâts et de la mana. Elle garde donc le poids de sa statistique. Sur 733 échanges d’un Mage, la page n’est contredite que 6 fois, de moins de 1 %.
 - **Les coups reçus retardent les sorts**, ce que la bêta ne joue pas : 8 à 19 % de moins pour un Mage si la créature reste au contact.
+- **Le niveau du familier** est supposé celui de son maître. Cinq Chasseurs sur 160 en ont un de 3 à 6 niveaux de moins.
 - **Un point de compétence d’arme qui manque** : 0,04 % pour la page du client, 0,1 % pour WoWSims, que DeltaSim suit.
 
 ## Ce que cela change pour un joueur
@@ -120,7 +132,8 @@ Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau
 - `b.at` : le niveau où se jouent les combats. Absent, c’est 60. Jamais `b.level` : un personnage de niveau 52 lit aussi ce que sa pièce vaudra au niveau 60 ;
 - `b.lack` : `{[16]=n,[17]=n}`, les points de compétence qui manquent à chaque main ;
 - `b.unlearned` : `{[sort]=true}`, les rangs que le client dit inconnus ;
-- `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss.
+- `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss ;
+- `b.shots` : `{ammo=dégâts par seconde, quiver=pour cent}`, ce qu’un Chasseur porte pour son arc. Absents, ce que vendent les marchands de son niveau, et un carquois de 10 %, 12 % au niveau 30, 13 % au niveau 40.
 
 Ce que la classe doit avoir :
 
@@ -133,6 +146,8 @@ Ce que la classe doit avoir :
 
 Pour une classe à sorts, presque tout est là : ses rangs s’écrivent avec `tools/caster_ranks.py`, `CasterEngine.lua` et `CasterProfiles.lua` jouent chaque niveau et la baguette, et `tools/below60/spells.py` compare ses vrais sorts à la formule. `b.role` dit la page que le joueur lit : la liste suit son rôle, pas seulement ses talents.
 
+Une classe peut dire elle-même, dans son fichier de combat : `D.solo`, ses habitudes seul contre une créature ; `D.played(p,casts,fights,pet)`, ce qu’un vrai combat dit de sa façon de jouer ; `D.arms(p)`, les armes qui frappent, pour qu’une autre ne se juge qu’à ses statistiques.
+
 ## Refaire les mesures
 
 ~~~sh
@@ -141,6 +156,7 @@ python tests/low_paladin.py                                           # les mote
 python tests/low_rogue.py
 python tests/low_warrior.py
 python tests/low_mage.py
+python tests/low_hunter.py
 python tools/below60/logs.py find 100 --since 2026-12-05              # de vrais combats, avec ta clé Warcraft Logs
 python tools/below60/logs.py read ROGUE
 python tools/below60/logs.py rules ROGUE
