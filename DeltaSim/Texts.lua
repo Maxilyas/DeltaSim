@@ -493,6 +493,7 @@ local T={
  ["beta.ratio.high"]="Mieux que la moitié des %s : %d %% de l’estimation",
  ["beta.ratio.mid"]="Comme beaucoup de %s : %d %% de l’estimation",
  ["beta.ratio.low"]="3 %s sur 4 font mieux : %d %% de l’estimation",
+ ["beta.short"]="Un combat court dit peu : le hasard y pèse. Avec le carnet, une minute de combats suffit à te situer.",
  ["beta.folk"]="Vrais %s",["beta.among"]="%d tenues de vrais %s en montée de niveau, en donjon, lues dans des rapports publics.\nLa zone verte est la moitié du milieu, le trait blanc le milieu. Personne ne joue sans temps mort : l’estimation serait un combat parfait.",
  ["beta.real"]="De vrais %s, en donjon : la moitié fait entre %s et %s fois ce nombre.",
  ["folk.PALADIN"]="Paladins",["folk.ROGUE"]="Voleurs",["folk.WARRIOR"]="Guerriers",["folk.MAGE"]="Mages",["folk.HUNTER"]="Chasseurs",
