@@ -271,6 +271,39 @@ E.navigate(3);E.face("real");S.review.choose(1);S.review.compare();settle();pcal
 local r=S.state.reviews[1];assert(r.model and not S.review.error,S.review.error);r.dps=.7*r.model;S.Draw()"""%(seconds,seconds));look('%d s'%seconds)
     print("%s level %d, %s: %d pages, every text whole and in its box%s OK"%(name,level,lang,len(seen),'' if ui.FONTS else ' (without the fonts: only the clicks)'))
 
+def company():
+    """Who fights beside him is followed as his equipment is: the demon of a Warlock, the beast of a Hunter. One that is away stays the last
+    one known, and a beast chosen on the sheet stays there."""
+    vm=session('WARLOCK',30)
+    print(vm.execute('''
+local who
+local player=UnitGUID
+function UnitGUID(unit) if unit=="pet" then return who and "Pet-0-1-1-1-"..who.."-0000000001" or nil end return player(unit) end
+local function fights() local p=M.build(S.sheet,DeltaSimDB);assert(not p.error,p.error);return DeltaSimEngine.Run(p,600,3) end
+local first=fights();assert(first.abilities.Firebolt and not first.abilities["Lash of Pain"],"an Imp when he has none")
+who=1863;mockEvent("UNIT_PET","player")
+local hers=fights();assert(hers.abilities["Lash of Pain"] and not hers.abilities.Firebolt and hers.dps~=first.dps)
+-- On a mount it goes away and comes back: nothing is read again for that, and a new reading meanwhile keeps it.
+local version=S.version
+who=nil;mockEvent("UNIT_PET","player");who=1863;mockEvent("UNIT_PET","player");mockEvent("UNIT_PET","party1");assert(S.version==version)
+who=nil;S.read();assert(fights().dps==hers.dps)
+-- Called during a fight, it is read when the fight ends.
+mockCombat=true;who=416;mockEvent("UNIT_PET","player");mockCombat=nil;assert(fights().dps==hers.dps)
+mockEvent("PLAYER_REGEN_ENABLED");assert(fights().dps==first.dps)
+return string.format("WARLOCK level %d: %.0f DPS with an Imp, %.0f with a Succubus; away, late or in a fight OK",level,first.dps,hers.dps)'''))
+    vm=session('HUNTER',40)
+    print(vm.execute('''
+local family
+function UnitCreatureFamily(unit) return unit=="pet" and family or nil end
+local function pet(name) family=name;mockEvent("UNIT_PET","player");return S.sheet.options.pet end
+local before=S.sheet.options.pet
+local one,two=before=="Boar" and "Bear" or "Boar",before=="Cat" and "Wolf" or "Cat"
+assert(pet(nil)==before and pet(one)==one and pet(nil)==one and pet(two)==two)
+S.sheet.options.pet="Raptor";S.changed();assert(pet(one)=="Raptor","he chose it")
+S.sheet.options.pet=one;S.changed();assert(pet(two)==two,"he is back to the one that he leads")
+S.read(true);assert(S.sheet.options.pet==two and S.sheet.beast==nil)
+return "HUNTER: the beast at his side, until he chooses another one OK"'''))
+
 def hunter():
     """What a Hunter does alone, what he carries for his bow, what his pet has learned, which weapons count: each goes from the client to
     his fights, and from his own fights to their estimate."""
@@ -322,7 +355,7 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","bar","sixty","roles","learned","early","real","screens","hunter")
+PARTS=("switch","honest","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

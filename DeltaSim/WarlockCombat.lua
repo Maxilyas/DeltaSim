@@ -158,15 +158,16 @@ local company={
  early={demon="Imp",gift="none",stone=13603,shadow=.8,fire=.3}}
 D.uses,D.imbues={},{}
 for name,one in pairs(company) do D.uses[name]={shadow=one.shadow,fire=one.fire};D.imbues[name]=one.stone end
--- The demon that he leads, by the number of its creature, read again with the rest of his sheet: whoever just sent it away calls it back.
+-- The demon that he leads, by the number of its creature. Nothing while none is out (UI.lua).
 local creatures={[416]="Imp",[1860]="Voidwalker",[1863]="Succubus",[417]="Felhunter"}
+function D.beside()
+ local ok,id=pcall(UnitGUID,"pet")
+ if ok and not (issecretvalue and issecretvalue(id)) and type(id)=="string" then return creatures[tonumber(id:match("^Pet%-%d+%-%d+%-%d+%-%d+%-(%d+)") or 0)] end
+end
+-- The last one that was seen, read again with the rest of his sheet: whoever just sent it away calls it back.
 local led,version
 local function beside()
- if version~=DeltaSim.version then
-  version=DeltaSim.version
-  local ok,id=pcall(UnitGUID,"pet")
-  if ok and not (issecretvalue and issecretvalue(id)) and type(id)=="string" then led=creatures[tonumber(id:match("^Pet%-%d+%-%d+%-%d+%-%d+%-(%d+)") or 0)] or led end
- end
+ if version~=DeltaSim.version then version=DeltaSim.version;led=D.beside() or led end
  return led
 end
 -- The demon out and the demon gone (warlock.go, resolveSacrifice): the talent alone leaves him alone, Demonic Pact lets him call
