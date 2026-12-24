@@ -81,6 +81,10 @@ local function fight(ui,X0,Y,w,h)
   dial(ui,x,y+68,wide,T("target.pause"),t.pauseLen and T("target.pauseAt",t.pauseLen,t.pauseAt or 0) or T("target.noPause"),
    set(function(q) q.target.pauseLen=math.max(0,(q.target.pauseLen or 0)-5) end),
    set(function(q) q.target.pauseLen=math.min(q.duration-1,(q.target.pauseLen or 0)+5);q.target.pauseAt=q.target.pauseAt or math.floor((q.duration-q.target.pauseLen)/2) end),T("target.pauseTip"))
+  if S.context.strikes() then
+   local turn=set(function(q) q.target.front=not q.target.front or nil end)
+   dial(ui,x,y+102,wide,T("play.place"),T(t.front and "play.place.front" or "play.place.back"),turn,turn,T("target.frontTip"))
+  end
  else
   dial(ui,x,y,wide,T("target.length"),T("context.duration",d.duration),set(function(q) q.duration=nearest(seconds,q.duration,-1);q.durationVariation=math.min(q.durationVariation,q.duration-1) end),
    set(function(q) q.duration=nearest(seconds,q.duration,1) end),T("target.lengthTip"))
@@ -94,6 +98,7 @@ local function fight(ui,X0,Y,w,h)
  local told={}
  if t.count then told[1]=T("context.targets",t.count) end
  if t.pauseLen then told[#told+1]=T("encounter.pause",t.pauseLen) end
+ if t.front and S.context.strikes() then told[#told+1]=T("context.front") end
  F.button(ui,X0+10,y+138,w-20,28,R.more and T("target.less") or #told>0 and table.concat(told,"   ·   ") or T("target.more"),function() R.more=not R.more or nil end,not R.more and #told>0 and "red" or "dark",T(R.more and "target.lessTip" or "target.moreTip"),13)
  -- What the character suffers, and the creature it looks at.
  local row=y+172
@@ -208,11 +213,15 @@ local function switches(sheet)
  -- Refreshing early a buff that is never cast only saves energy for nothing.
  list[#list].needs=function(b) if not list[1].on(b) then return "play.needsSlice" end end
  option("backstab",11281,function(b) return M.build(b,DeltaSimDB).options.backstab and true or false end)
- option("useVanishGarrote",1857,function() return true end)
+ option("useVanishGarrote",1857,function() return not DeltaSimDB.target.front end)
  option("stealth",1787,no);option("ambush",11269,no,function(b) b.options.stealth=true end)
  option("ambushVanish",1857,no);option("ambushGhost",14278,no);option("expose",11198,no);list[#list].shared=true
  for _,o in ipairs(list) do
-  if o.key=="backstab" or o.key:find("^ambush") then o.needs=function(b) local i=db.items[b.gear[16]];if not i or i.wt~="Dagger" then return "play.needsDagger" end end end
+  if o.key=="backstab" or o.key:find("^ambush") then o.needs=function(b)
+   -- In front of the target, only what opens from stealth still finds its back.
+   if o.key~="ambush" and DeltaSimDB.target.front then return "play.needsBack" end
+   local i=db.items[b.gear[16]];if not i or i.wt~="Dagger" then return "play.needsDagger" end
+  end elseif o.key=="useVanishGarrote" then o.needs=function() if DeltaSimDB.target.front then return "play.needsBack" end end end
  end
  list[#list+1]={key="evisCP",spell=11300,name=T("play.evisCP"),tip=T("play.evisCPTip"),values={{nil,T("play.auto")},{3,"3"},{4,"4"},{5,"5"}},read=function(b) return b.options.evisCP end,write=function(b,v) b.options.evisCP=v end}
  list[#list+1]={key="ruptureMode",spell=11275,name=T("play.ruptureMode"),tip=T("play.ruptureModeTip"),values={{nil,T("play.auto")},{1,T("play.first")},{2,T("play.never")}},read=function(b) return b.options.ruptureMode end,write=function(b,v) b.options.ruptureMode=v end}

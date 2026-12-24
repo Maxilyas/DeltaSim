@@ -3,10 +3,12 @@
     python tests/short.py                    every class, a minute and a half
     python tests/short.py PRIEST DRUID.cat   only these
     python tests/short.py --refs             plays them again in WoWSims (.ref/bin/any_bench) and writes tests/short_refs.json
+    python tests/short.py --refs ROGUE       only those of this class
 
 The long fight of a raid has its own comparisons (check, casters, warrior_check). A short one shows what they hide: what is ready at the
 pull, what runs out before the end, the creature of his own level that no spell misses. WoWSims uses two trinkets of one cooldown in the
-order of their slots: here too (UseOrder.lua)."""
+order of their slots: here too (UseOrder.lua). Alone, a creature looks at who strikes it: WoWSims puts him in front of a target that
+parries and blocks, but that never strikes him and whose shield takes nothing. Here too: tests/low_warrior.py plays its blows."""
 import json,math,statistics as st,sys
 from pathlib import Path
 import any_check,parallel
@@ -20,6 +22,10 @@ function short(i,k)
  S.insights.scenario(d,k)
  local creature=DeltaSimCreatures and DeltaSimCreatures[d.target.level]
  if creature then d.target.armor=creature.armor end
+ if d.target.front then d.target.strikes,d.target.block=false,0 end
+ -- The creature looks at the pet of a Hunter. The text has no word for that, and WoWSims plays his pet from behind (tests/low_hunter.py has it
+ -- in front).
+ if not S.context.strikes() then d.target.front=nil end
  local b=M.preset(i,true,C.races[1])
  local p=M.build(b,d);assert(not p.error,p.error)
  return p,b,d
@@ -29,9 +35,9 @@ function play(i,k,n) local r=DeltaSimEngine.Run(short(i,k),n,77);return r.dps,r.
 '''
 def load(token):
     vm=any_check.load(token);vm.execute(LUA,name='tests/short.py');return vm
-def refs(fights=20000):
-    rows,texts=[],[]
-    for token in any_check.CLASSES:
+def refs(only,fights=20000):
+    rows,texts=[],[];order=any_check.CLASSES
+    for token in only or order:
         vm=load(token);g=vm.globals()
         for i in g.anyCases.builds.values():
             for fight,(k,_) in FIGHTS.items():
@@ -40,6 +46,9 @@ def refs(fights=20000):
         assert not x['Error'],(row,x['Error'][:200])
         row.update(dps=round(x['DPS'],3),sd=round(x['SD'],2))
     revision=__import__('subprocess').run(['git','rev-parse','HEAD'],cwd='.ref/forever',capture_output=True,text=True).stdout.strip()
+    if only:
+        old=json.loads(REFS.read_text(encoding='utf-8'));assert old['fights']==fights and revision in old['source'],'every class: another revision'
+        rows=sorted(rows+[r for r in old['rows'] if r['token'] not in only],key=lambda r:order.index(r['token']))
     REFS.write_text('{"source":"WoWSims Forever %s (MIT)","fights":%d,"rows":[\n%s\n]}\n'%(revision,fights,',\n'.join(json.dumps(r) for r in rows)),encoding='utf-8')
     print(len(rows),'fights written')
 def compare(token,detail=False):
@@ -59,6 +68,6 @@ def compare(token,detail=False):
         said.append('%s %+.2f %% (%.2f at most)'%(fight,mean,max(abs(x) for x,_ in l)))
     print('%s, %d builds: %s OK'%(token,len(by['solo']),', '.join(said)))
 if __name__=='__main__':
-    if '--refs' in sys.argv:refs();sys.exit()
-    detail='--detail' in sys.argv
-    parallel.run('short',[('compare',(t,detail)) for t in ([a for a in sys.argv[1:] if a in any_check.CLASSES] or any_check.CLASSES)])
+    only=[a for a in sys.argv[1:] if a in any_check.CLASSES]
+    if '--refs' in sys.argv:refs(only);sys.exit()
+    parallel.run('short',[('compare',(t,'--detail' in sys.argv)) for t in only or any_check.CLASSES])

@@ -118,7 +118,7 @@ function E.Prepare(p)
  -- The target. Its armor is weighed against the level of who strikes (spell_resistances.go).
  c.targetArmor=tgt.armor or 3731
  c.armorConstant=400+85*level
- c.creature=tgt.front and creature(p,level,tgt.level or 63,gap) or nil
+ c.creature=tgt.front and tgt.strikes~=false and creature(p,level,tgt.level or 63,gap) or nil
  c.enrage,c.enrageCrit=1+.02*t"enrage",1+.05*t"enrage"
  c.armorReduction=tgt.armorReduction or 0
  c.exposed=tgt.exposeArmor and true or false

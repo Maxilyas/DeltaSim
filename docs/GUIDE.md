@@ -186,7 +186,7 @@ Ce choix, en bas de la fenêtre, règle la durée du combat et la cible. Une pi�
 
 | Choix | Combat simulé |
 | --- | --- |
-| Solo | Un monstre de ton niveau, une quinzaine de secondes |
+| Solo | Un monstre de ton niveau, seul et de face, une quinzaine de secondes |
 | Donjon | Un boss de niveau 62, environ 45 secondes |
 | Raid | Un boss de niveau 63, 3 minutes |
 | Autre | Tes propres réglages, faits dans **Adversaire** |

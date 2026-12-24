@@ -74,7 +74,7 @@ function C.draw(k,change)
  return b,d,p
 end
 local function style(b,p)
- if class.key=="ROGUE" then local o=b.options or {};return (o.useSnD and "slice" or "plain")..(o.backstab and "backstab" or "") end
+ if class.key=="ROGUE" then local o=b.options or {};return (o.useSnD and "slice" or "plain")..(o.backstab and not (p and p.target.front) and "backstab" or "") end
  if class.combat and class.combat.key and class.combat.key:find("%.") then return class.combat.key:match("%.(.*)") end
  -- A list that follows the talents and the weapon is settled in the profile.
  return p.options and p.options.style or D and D.style and D.style(b)

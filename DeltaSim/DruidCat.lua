@@ -122,6 +122,8 @@ end
 local crits={"leaderOfThePack","moonkinAura","campChair"}
 function D.sheet(p,b)
  local t,has=p.stats,p.talents
+ -- Alone, the creature looks at him, unless he says that he stands beside it.
+ if p.target.front then p.options.place=p.options.place or "front" end
  local raw=D.raw(p)
  local wild,power,claws=D.shape(p)
  local function rank(name) return has[name] or 0 end
@@ -266,7 +268,8 @@ end
 function D.habits(b,flag,words)
  local t,o,out=b.talents,b.options,{}
  local function add(...) out[#out+1]=flag(...) end
- out[1]=words("place",{{nil,T("play.place.back")},{"side",T("play.place.side")},{"front",T("play.place.front")}},nil,nil,true)
+ local alone=DeltaSimDB.target.front
+ out[1]=words("place",alone and {{nil,T("play.place.front")},{"side",T("play.place.side")}} or {{nil,T("play.place.back")},{"side",T("play.place.side")},{"front",T("play.place.front")}},alone and function(z) return z.options.place~="front" and z.options.place or nil end or nil,nil,true)
  if t.rendAndTear and not o.bloodless then add("bleeding",false,12162,true) end
  add("bloodless",false,9896,true)
  if not o.bloodless then add("noRip",true,9896);add("noRake",true,9904) end

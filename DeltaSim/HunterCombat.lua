@@ -1241,7 +1241,7 @@ function D.fight(c,f,own,k)
  return function()
   f.rap=f.rap+f.mark+f.hawkPower
   f.ap=f.ap+f.beastPower
-  f.tired,f.late=f.duration*f.spares,0
+  f.tired,f.late,f.multiAt=f.duration*f.spares,0,huge
   rapidUntil,quickUntil,casting,stung,hawks,flown,f.opened=0,0,0,0,0,0,0
   aimed,multi,arcane,raptor,prey,kick,biteReady,trap,volleyReady,markReady,sniper=0,0,0,0,0,0,0,0,0,98,huge
   lastMelee,lastShot,rapidAt,arrival,reach,kickUp,gcdAt,resume=-1,0,0,0,0,0,0,0

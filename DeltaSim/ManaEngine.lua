@@ -10,8 +10,11 @@ local min,max,floor,huge=math.min,math.max,math.floor,math.huge
 local MOD,MUL=E.MOD,E.MUL
 -- Kinds of effect that need no number to be played.
 local played={extra=true,armor=true,taken=true,strike=true,whelp=true,shahram=true,mana=true,guardian=true,medallion=true,badge=true,infused=true,refocus=true,form=true,frail=true}
+-- Does his pet keep the creature busy? It looks at the pet then, and shows him its back or its side. Nobody has one before level 10.
+local function baits(p) return D.hunter and (p.level or 60)>=10 and class.families[p.options.pet]~=nil end
 function E.Prepare(p)
  local c={profile=p,procs={},uses={},effects={}}
+ local seen=baits(p) and {} or p.target -- the side of the creature that his own effects meet
  local copies={}
  local function effect(data,slot,id)
   if not data then return end
@@ -25,7 +28,7 @@ function E.Prepare(p)
    if use.custom=="guardian" then c.calls=true end
   end
   for _,own in ipairs(data.procs or {}) do
-   local a=E.faced(own,p.target)
+   local a=E.faced(own,seen)
    local ppm=a and (a.ppm or (a.rateKey and p.rates[a.rateKey])) or 0
    local slow=a and a.stats and (a.stats.haste or 0)<0 -- on the target
    if a and not slow and (ppm>0 or a.chance) and ((a.kind=="damage" and (a.min or a.dot)) or a.kind=="mana" or (a.kind=="buff" and a.stats and a.dur) or played[a.kind]) then
@@ -78,14 +81,13 @@ function E.NewFight(c)
  local function dulled(behind) return behind>0 and behind/5 or behind/25 end
  local heavy=diff>=3 and 1.8 or 0
  local eased=level<60 and heavy>0 and function(crit,less) return max(0,min(heavy,crit-p.agiCrit-p.baseCrit-(less or 0))) end
- -- A Hunter before level 60. The creature in front (p.target.front) looks at the pet that holds it, or at him when he has none. And it
- -- never blocks a shot: none of 70,000 in real fights, where WoWSims has its bosses stop one in twenty (docs/AVANT-60.md).
- local archer=D.hunter and level<60
- local bait=archer and level>=10 and class.families[p.options.pet]~=nil
+ -- The creature in front of a Hunter (p.target.front) looks at the pet that holds it, or at him when he has none. And it never blocks a
+ -- shot: none of 70,000 in real fights, where WoWSims has its bosses stop one in twenty (docs/AVANT-60.md).
+ local archer,bait=D.hunter,baits(p)
  -- What comes back in two minutes or more, a talent, a power of his people or a trinket: who fights one creature after the other seldom has
  -- it. options.cooldowns says whether a Hunter plays it. Before level 60, in front of the target, he does not unless it says so.
  local long=not D.hunter or p.options.cooldowns
- if long==nil then long=not (archer and p.target.front) end
+ if long==nil then long=not (level<60 and p.target.front) end
  local R -- the streams of the running fight (Engine.lua)
  local function roll(name) local s=R[name]*MUL%MOD;R[name]=s;return s/MOD end
  -- Shared with the class: mana and stat bonuses of the moment, what its rotation tells the engine.

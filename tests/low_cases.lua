@@ -122,6 +122,8 @@ function L.sheet(x)
   poisons=x.poisons or {},options=M.copy(x.options or {}),buffs={},consumes={},stones={}}
  if x.unlearned then b.unlearned={};for _,id in ipairs(x.unlearned) do b.unlearned[id]=true end end
  local f=x.fight
+ -- Those fights were played without a Vanish in front (tools/below60/reference.py).
+ if f.front then b.options.useVanishGarrote=false end
  return b,{duration=f.duration,durationVariation=f.variation,target={level=f.level,armor=f.armor,front=f.front,strikes=false,count=f.count},rates={}} -- nobody strikes him there
 end
 function L.play(x,n,seed)

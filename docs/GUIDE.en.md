@@ -188,7 +188,7 @@ This choice, at the bottom of the window, sets the length of the fight and its t
 
 | Choice | Simulated fight |
 | --- | --- |
-| Solo | A monster of your level, about 15 seconds |
+| Solo | A monster of your level, alone and facing you, about 15 seconds |
 | Dungeon | A level 62 boss, about 45 seconds |
 | Raid | A level 63 boss, 3 minutes |
 | Custom | Your own settings, made in **Target** |
