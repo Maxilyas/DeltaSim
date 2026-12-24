@@ -582,7 +582,8 @@ local function run(jobs,n,kept,fresh)
  return res
 end
 -- n fights of a profile against the worn one: the mean gap, its margin and both results. own holds the worn side: its
--- damage by technique is kept at each length, so that both sides of a comparison have the same fights.
+-- damage by technique is kept at each length, so that both sides of a comparison have the same fights. A series cut between the two sides
+-- leaves the worn one with its fights and without that note: its number comes from the same fights all the same.
 local function against(work,own,p,held,n,fresh)
  local jobs,kept={},{}
  if (own.n or 0)<n then jobs[1],kept[1]=work.model.play,own end
@@ -590,11 +591,19 @@ local function against(work,own,p,held,n,fresh)
  if #jobs>0 then
   local res=run(jobs,n,kept,fresh)
   own.at=own.at or {}
-  if jobs[1]==work.model.play then own.at[n]={dps=res[1].dps,abilities=res[1].abilities} end
+  if jobs[1]==work.model.play then own.at[n]={abilities=res[1].abilities} end
   if jobs[#jobs]==p then held.last=res[#jobs] end
  end
+ own.at=own.at or {}
+ local at=own.at[n] or {}
+ own.at[n]=at
+ if not at.dps then
+  local sum=0
+  for i=1,n do sum=sum+own.samples[i] end
+  at.dps=sum/n
+ end
  local delta,margin=S.pairedDiff(own.samples,held.samples,n)
- return delta,margin,own.at and own.at[n],held.last
+ return delta,margin,at,held.last
 end
 local function quick() return math.max(6,math.min(12,math.floor(270/math.max(10,DeltaSimDB.duration)+.5))) end
 -- One standard error of a number, whatever it comes from.
@@ -636,10 +645,10 @@ local function measure(work,row,slot,n,fresh)
  local delta,margin,ref,own=against(work,fresh and work.new or work.model.own,p,held[slot],n,fresh)
  local limit=row.limit[slot]
  local v={slot=slot,n=n,note=limit[1],floor=limit[2]}
- local base=ref and ref.dps or Q.dps(work.model)
+ local base=ref.dps
  if fresh then
   v.fresh,v.delta,v.margin=true,delta,margin
-  v.causes=ref and own and L.causes(ref,own)
+  v.causes=ref.abilities and own and L.causes(ref,own)
  else
   local g=guessed(work,row,slot)
   if row.blind[slot] then
@@ -682,7 +691,7 @@ local function bundle(work,p)
  if count>1 and not built.error then
   work.new=work.new or {}
   local delta,margin,ref=against(work,work.new,built,{},G.firm,true)
-  value={n=G.firm,delta=delta,margin=margin,base=ref and ref.dps or Q.dps(work.model),count=count,left=left}
+  value={n=G.firm,delta=delta,margin=margin,base=ref.dps,count=count,left=left}
  end
  work.memory.bundles=work.memory.bundles or {}
  work.memory.bundles[bundleKey(p)]=value
@@ -723,7 +732,7 @@ local function reckon(work,t)
  if not built.error then
   work.new=work.new or {}
   local delta,margin,ref=against(work,work.new,built,{},G.firm,true)
-  local worn=ref and ref.dps or Q.dps(work.model)
+  local worn=ref.dps
   value={n=G.firm,delta=delta,margin=margin,base=worn,dps=worn+delta}
  end
  work.memory.bundles=work.memory.bundles or {}
