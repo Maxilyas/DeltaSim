@@ -113,7 +113,7 @@ def asked(vm,r,n,seed):
     has=lambda w:ids[str(LAST[w])]!=1
     lonely=has('multi') and (o.get('multi') or not known.aimed)
     say=lambda v:'true' if v else 'false'
-    ammo,quiver=g.DeltaSimClasses.active.combat.supplies(level,p.options);held=o.get('pet','PetNone')!='PetNone' and level>=10
+    ammo,quiver=g.DeltaSimClasses.active.combat.supplies(p);held=o.get('pet','PetNone')!='PetNone' and level>=10
     apl={'sv_melee':'melee','sv_weave':'default'}.get(o['style'],'turret')
     return dict(Text=g.DeltaSim.exchange.fight(b,d),Apl=apl,Ids=ids,Ammo=ammo,Quiver=quiver,Lack=r.get('lack') or [0,0,0],
         Vars={'Use Aimed Shot':say(has('aimed')),'Use Multi-Shot':say(has('multi') if apl=='default' else lonely),'Use Arcane Shot':say(has('arcane')),'Use Sniper Shot':say(T.sniperShot and has('sniper')),'Use Summon Hawk':say(T.summonHawk and has('hawk')),

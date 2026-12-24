@@ -152,11 +152,24 @@ def rules(a):
 # ---- the DPS
 FIGHT='''
 S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
+-- The skills that the pet of a Hunter used, at the rank where they were seen; no pet at all when none struck.
+if taught then
+ Enum.SpellBookSpellBank={Player=0,Pet=1}
+ C_SpellBook=C_SpellBook or {};C_SpellBook.IsSpellKnown=function(id,bank) return not bank or taught[id]==true end
+ if not next(taught) then S.sheet.options.pet="PetNone" end
+end
 S.beta.set(true)
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
 local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind,block=1}})
 if p.error then return p.error end
-if power then p.ap=power end
+-- The attack power that a Hunter's log gives is the one of his bow, his aspect counted.
+if DeltaSimClasses.active.key=="HUNTER" then
+ local aspect=S.class.combat.known(p).aspect
+ local more=power and power-(aspect and aspect.points or 0)-p.rap or 0
+ p.rap,p.ap=p.rap+more,p.ap+more
+ -- In a group nobody asks his pet to hold the creature.
+ if behind then p.options.growl=false end
+elseif power then p.ap=power end
 -- Whoever does not face the creature is in a group. What comes back in minutes is not played for each creature.
 if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
 -- The attack power of a log already holds the Warrior's shout.
@@ -184,6 +197,10 @@ def struck(p,runs):
     """Whether the creature looks at him: a blow in five seconds at least, when it strikes every two."""
     taken=[e for e in events(p['code'],p['fights'],'DamageTaken',p['who']) if e['type']=='damage' and e['abilityGameID']==1 and e.get('targetID')==p['who']]
     return sum(q[0]['timestamp']<=e['timestamp']<=q[-1]['timestamp'] and e.get('sourceID')==q[0]['targetID'] for q in runs for e in taken)>=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/5000
+def grown(p,list_):
+    """The level of a Hunter. One in six has five talent points more than his level gives: what armor takes from his own shots tells."""
+    own=[v for e in list_ if e['sourceID']==p['who'] for v in [held(dict(e,abilityGameID=1))] if e['abilityGameID'] in (75,2643) and v is not None]
+    return p['level']-5 if len(own)>=25 and st.median(own)-p['level']<-3 else p['level']
 def dps(a):
     import advice
     names,armor,trees=NAMES[a.kind],{v:i+1 for i,v in enumerate(creatures())},None
@@ -192,6 +209,7 @@ def dps(a):
     for n,p in enumerate(people(a.kind,a.since)):
         if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
         list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];runs=alone(list_)
+        if a.kind=='HUNTER':p['level']=grown(p,list_)
         # The first blow opens the stretch: half a pause between two blows stands on each side.
         total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
         if total<60:continue
@@ -219,7 +237,10 @@ def dps(a):
         g.poisoned=vm.table_from({h:rank for h in (('mh','oh') if share>.13 else ('oh',) if share>.04 else ())})
         near=foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near]
         g.seconds,g.foe=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level'])
-        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(runs)
+        # Nobody parries a shot: the blows of his pet say whether the creature looks at it.
+        hers=[[e for e in q if e['sourceID']!=p['who']] for q in runs]
+        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(hers if a.kind=='HUNTER' else runs)
+        g.taught=vm.table_from({e['abilityGameID']:True for e in list_ if e['sourceID']!=p['who'] and e['abilityGameID']!=1}|({1:True} if any(map(any,hers)) else {})) if a.kind=='HUNTER' else None
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
         both=[]
         for behind,share_ in ((True,1-front),(False,front)):

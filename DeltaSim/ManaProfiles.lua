@@ -241,7 +241,7 @@ function M.build(b,settings)
  settings=settings or {}
  local level=(not D.sheet or D.levels) and b.at or 60 -- D.levels: an engine that builds its sheet from here and knows every level
  local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
- p.level=level;p.unlearned=b.unlearned;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
+ p.level=level;p.unlearned=b.unlearned;p.shots=b.shots;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
@@ -393,6 +393,6 @@ function M.build(b,settings)
  if b.race:find("Skyborne") then p.hasteMult=p.hasteMult*1.02 end
  -- The same pieces shorten the global cooldown of his spells. The counterweight only quickens the weapon.
  p.castHaste=p.hasteMult/(b.ench[16]==34 and 1.03 or 1)
- p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(level,p.options))/100 or p.options.noQuiver and 1 or 1.15)
+ p.rangedSpeed=(b.race:find("Skyborne") and 1.02 or 1)*(1+(t.haste or 0)/1000)*1.01^(t.rspeed or 0)*(hunter and bare and 1+select(2,D.supplies(p))/100 or p.options.noQuiver and 1 or 1.15)
  return p
 end

@@ -47,14 +47,43 @@ function D.known(p)
  end
  return out
 end
--- What a shop sells to this level, in damage a second, and the haste of its quiver: real Hunters carry the first one at every level, and
--- three in four of them the second (docs/AVANT-60.md). Neither counts when the sheet says what he has.
+-- What he shoots with beside his bow, in damage a second, and the haste of his quiver in per cent. b.shots says what he carries (Beta.lua),
+-- the options what a sheet asks for. Without them, what real Hunters of his level have (docs/AVANT-60.md): the arrows that a shop sells
+-- them, and a quiver of 10 %, of 12 % from level 30 on, of 13 % from level 40 on.
 local quivers={{40,13},{30,12},{1,10}}
-function D.supplies(level,options)
- local ammo,quiver=options.ammo,options.quiver
- for _,row in ipairs(class.shop) do if not options.ammo and row[1]<=level then ammo=row[2] end end
- for j=#quivers,1,-1 do if not options.quiver and quivers[j][1]<=level then quiver=quivers[j][2] end end
- return ammo or 0,options.noQuiver and 0 or quiver
+function D.supplies(p)
+ local mine,o=p.shots or {},p.options
+ local ammo,quiver=mine.ammo or o.ammo,mine.quiver or o.noQuiver and 0 or o.quiver
+ if not ammo then for _,row in ipairs(class.shop) do if row[1]<=p.level then ammo=row[2] end end end
+ if not quiver then for j=#quivers,1,-1 do if quivers[j][1]<=p.level then quiver=quivers[j][2] end end end
+ return ammo or 0,quiver
+end
+-- The weapons that a change of equipment can count for: who shoots strikes with nothing else.
+function D.arms(p) return p.options.style=="sv_melee" and p.bow and {"mh","oh","bow"} or p.options.style=="sv_melee" and {"mh","oh"} or p.options.style=="sv_weave" and {"mh","oh","bow"} or {"bow"} end
+-- What most do against one creature (Beta.lua): 1,396 fights of 166 outfits, from level 13 to level 54 (docs/AVANT-60.md). Their mana goes
+-- in the first half of its life, one sting, two shots of the Arcane or hawks, one aimed shot. Neither Wing Clip, for its five points of
+-- damage, nor Sniper Shot, which one in four of those who have it cast. And the pet holds the creature: Growl is on.
+D.solo={spares=true,noClip=true,noSniper=true,growl=true}
+-- In a fight of his own he does what he did there: casts and pet, by spell, in so many fights (Review.lua).
+local GROWL={2649,14916,14917,14918,14919,14920,14921}
+function D.played(p,casts,fights,pet)
+ local o=p.options
+ local function count(...)
+  local n=0
+  for _,word in ipairs({...}) do for _,row in ipairs(ladders[word]) do n=n+(casts[row[1]] or 0) end end
+  return n
+ end
+ for key,words in pairs({noSting={"sting"},noArcane={"arcane"},noAimed={"aimed"},noClip={"clip"},noSniper={"sniper"},noTrap={"immolation","explosive"},noVolley={"volley"},noRapid={"rapid"},noMulti={"multi"}}) do
+  o[key]=count(unpack(words))<.5*fights
+ end
+ o.multi=not o.noMulti
+ o.intimidation=(casts[19577] or 0)>=.5*fights
+ o.cooldowns=not o.noRapid or (casts[19574] or 0)>=.5*fights
+ -- The list that stops halfway casts a spell every five seconds, the whole one every three.
+ o.spares=count("sting","arcane","aimed","multi","hawk","sniper")<.27*p.duration*fights
+ local growls=0
+ for _,id in ipairs(GROWL) do growls=growls+(pet[id] or 0) end
+ o.growl=growls>0
 end
 local function normal(w) return w and (w.two and 3.3 or w.type=="Dagger" and 1.7) or 2.4 end
 -- Melee weave: the shooting spot, the melee stop, the edge of melee, the edge of shot range, the pull.
@@ -116,7 +145,7 @@ function D.fight(c,f,own,k)
  local critShot=2+.06*(T.mortalShots or 0)
  local broad=1+.05*(T.barrage or 0)
  local setCD=(p.sets[2101] or 0)>=5 and 1 or 0
- local ammo=low and D.supplies(p.level,O) or O.ammo or 17.5
+ local ammo=low and D.supplies(p) or O.ammo or 17.5
  local expose=T.exposePrey and .05*T.exposePrey
  local deadly=T.deadlyAspects and (melee and K.beast or not melee and K.aspect) and .02*T.deadlyAspects or nil
  local rapidCD=300-60*(T.rapidKilling or 0)
@@ -524,7 +553,7 @@ function D.fight(c,f,own,k)
   if low and mh then blade=floor(14*(mh.min+mh.max)/2/normal(mh)) end
   -- It strikes at the pace of what speeds up shots alone: the quiver, an enchant, Quick Shots, which a melee Hunter does not
   -- have, and Rapid Fire. Neither haste rating nor attack speed reaches it (core/pet.go, EV-0302).
-  local pace=2.5/((low and 1+select(2,D.supplies(p.level,O))/100 or O.noQuiver and 1 or 1.15)*1.01^(p.stats.rspeed or 0))
+  local pace=2.5/((low and 1+select(2,D.supplies(p))/100 or O.noQuiver and 1 or 1.15)*1.01^(p.stats.rspeed or 0))
   local swing=.125*K.creature
   local stops,pecks={0,0},{}
   for i=1,2 do

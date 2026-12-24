@@ -186,7 +186,7 @@ function R.compare()
  local d={duration=seconds,durationVariation=r.fights and min(5,seconds/3) or 0,target=M.copy(snap.target),rates=M.copy(DeltaSimDB.rates)}
  if not snap.sheet.at then S.encounter.normalize(d) end
  local p=M.build(snap.sheet,d)
- if snap.sheet.at and r.casts and not p.error then S.beta.played(p,r.casts,r.fights) end
+ if snap.sheet.at and r.casts and not p.error then S.beta.played(p,r.casts,r.fights,r.petCasts) end
  if p.error or not S.beta.plays() or snap.sheet.needsTalents then R.error=p.error or T("review.sheet");return end
  R.error=nil
  local n=DeltaSimDB.iterations
