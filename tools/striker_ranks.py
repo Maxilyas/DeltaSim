@@ -1,0 +1,117 @@
+"""Every rank of the spells of the Shaman who strikes, for the levels below 60: DeltaSim/ShamanStrikeRanks.lua.
+
+    python tools/striker_ranks.py            write it again from .ref/forever
+    python tools/striker_ranks.py --check    say whether the file is the one of that revision
+
+Two files of the reference say everything: sim/shaman/spell_data_auto_gen.go names the ranks of each spell, and
+sim/core/spelldata/spells_auto_gen.go their rows. A rank that a book of a raid teaches (book_ranks.go) is left out: nobody below
+level 60 has it. What all the ranks of a spell share, its school, its cooldown, how long a totem stands, stays in the row of level 60
+(ShamanStrikes.lua, D.spells): this tool stops if a rank says otherwise. DELTASIM_REFERENCE names another checkout.
+Read by DeltaSim/ShamanStrikes.lua (D.known). The spells of the Shaman who casts are in tools/caster_ranks.py."""
+import re,subprocess,sys
+import eol
+import paladin_ranks as rows
+root,ref,data,place,number=rows.root,rows.ref,rows.data,rows.place,rows.number
+
+def spell(i):
+    """The row of a spell: what its first line says, then its effects in their order."""
+    text=data[slice(*place[i])];head=text.split('\n',1)[0];power=re.search(r'Powers: \[\]Power\{\{(.*?)\}\}',text)
+    effects=[dict(kind=re.search(r'Type: dbcenums\.(\w+)',e)[1],aura=(re.search(r'Aura: dbcenums\.(\w+)',e) or [0,''])[1],points=number('BasePoints',e),gain=round(number('PPL',e),4),width=round(number('Variance',e),7),
+        share=round(number('SPCoef',e),4),every=number('PeriodMs',e)/1000) for e in re.findall(r'\{ID: \d+, SpellID: \d+,(.*)\},',text) if 'Type: ' in e]
+    refs=re.search(r'RefIDs: \[\]int32\{([\d, ]*)\}',head)
+    return dict(id=i,level=int(number('SpellLevel',head)),first=int(number('BaseLevel',head)),last=int(number('MaxLevel',head)) or 99,mana=number('Cost',power[1]) if power else 0,effects=effects,refs=[int(n) for n in refs[1].split(',')] if refs else [],
+        charges=number('ProcCharges',head),pause=number('ICDMs',head)/1000,cast=number('CastTimeMs',head)/1000,lasts=number('DurationMs',head)/1000,wait=(number('CooldownMs',head) or number('CategoryCooldownMs',head))/1000,speed=number('Speed',head),rate=number('RPPM',head))
+def only(q,kind,aura=''):
+    found=[e for e in q['effects'] if e['kind']==kind and (not aura or e['aura']==aura)]
+    assert len(found)==1,(q['id'],kind,aura,found);return found[0]
+def hurts(q):return only(q,'E_SCHOOL_DAMAGE')
+def steady(e):assert e['gain']==0,e;return e
+# ---- the numbers of a rank, after its spell, its level, its mana and the last level that adds to it. A row that another spell carries,
+# the blow of a totem or the strike that sits on a weapon, says from which level it grows: that of its rank.
+def of(q,hit):
+    assert hit['level']==hit['first']==q['level'],(q['id'],hit['id'],'grows from another level than the one that teaches it');return hit
+def blow(q,_=None):
+    e=hurts(of(q,q));return q['last'],e['points'],e['gain'],e['width'],e['share']
+def copy(ids):
+    """The copy of an overload: no table of the game names it (electric_spell.go)."""
+    def read(q,j):
+        hit=of(q,spell(ids[j]));e=hurts(hit);assert hit['last']==q['last'];return hit['last'],e['points'],e['gain'],e['width'],e['share']
+    return read
+def burn(q,_):
+    e,tick=hurts(of(q,q)),steady(only(q,'E_APPLY_AURA','A_PERIODIC_DAMAGE'));assert (q['lasts'],tick['every'],e['width'])==(12,3,0),q['id']
+    return q['last'],e['points'],e['gain'],e['share'],tick['points'],tick['share']
+def nova(q,j):
+    hit=of(q,spell(ladder('FireNovaTriggered')[j]));e=hurts(hit);return hit['last'],e['points'],e['gain'],e['width'],e['share'],hit['id']
+def magma(q,_):
+    # The totem's first word is its pulse, its second the aura that casts it every two seconds (fire_totems.go).
+    hit=of(q,spell(q['refs'][0]));e=steady(hurts(hit));tick=only(spell(q['refs'][1]),'E_APPLY_AURA')
+    assert (e['width'],tick['every'])==(0,2),q['id'];return 99,e['points'],e['share'],hit['id']
+def searing(q,j):
+    hit=of(q,spell(ladder('SearingTotemTriggered')[j]));e=steady(hurts(hit));assert hit['cast']==2.2;return 99,e['points'],e['width'],e['share'],q['lasts'],hit['id']
+def wind(q,j):
+    # The first two ranks say an attack power that nothing gives: the logs read none (docs/evidence/EV-0002, buffs/drivers.go).
+    row=spell(ladder('WindfuryTotemTriggered')[j]);return 99,row['effects'][1]['points'] if j==2 else 0
+def gives(name,kind,aura,times=1):
+    def read(q,j):
+        row=spell(ladder(name)[j]);assert row['level']==q['level'];return 99,steady(only(row,kind,aura))['points']*times
+    return read
+def sits(kind,aura=''):
+    """What it puts on the weapon: the attack power, the fire in a hundred seconds of the weapon, the frost of a strike."""
+    def read(q,_):
+        hit=of(q,spell(q['refs'][0]));e=only(hit,kind,aura);return hit['last'],e['points'],e['gain']
+    return read
+def tide(q,_):
+    e=steady(only(spell(q['refs'][0]),'E_APPLY_AREA_AURA_PARTY','A_PERIODIC_ENERGIZE'));assert (e['every'],q['lasts'])==(3,13),q['id'];return 99,e['points']
+def orb(q,_):
+    # Three charges, one for a blow that lands on him, at most one in three seconds and a half (shields.go).
+    hit=of(q,spell(q['refs'][0]));e=steady(hurts(hit));assert (e['share'],e['width'],q['charges'],q['pause'])==(.267,0,3,3.5),q['id'];return 99,e['points'],hit['id']
+def frost(q,_):
+    # Nine strikes a minute: a count of the last rank (spells_auto_gen.go), and the game gives no rate to the others.
+    hit=spell(q['refs'][0]);e=hurts(hit);assert (hit['level'],hit['first'],e['share'],e['width'])==(q['level'],q['level'],.1,0) and hit['rate'] in (0,9),q['id'];return hit['last'],e['points'],e['gain'],hit['id']
+BLOW='its points, what a level adds, how far it rolls, its share of the spell power'
+POWER='its attack power, what a level adds'
+SPELLS=[('bolt','LightningBolt',lambda q,j:(*blow(q),q['cast']),BLOW+', then the seconds of its cast'),
+ ('echo','LightningBolt',copy((408439,408440,408441,408442,408443,408472,408473,408474,408475,408477)),'the copy of its overload: '+BLOW),
+ ('chain','ChainLightning',blow,BLOW),('fork','ChainLightning',copy((408479,408481,408482,408484)),'the copy of its overload: '+BLOW),
+ ('earth','EarthShock',blow,BLOW),('frost','FrostShock',blow,BLOW),
+ ('flame','FlameShock',burn,'its points, what a level adds, its share of the spell power, then a tick of its burn and the share of a tick'),
+ ('nova','FireNova',nova,BLOW+', then the spell of its hits'),
+ ('magma','MagmaTotem',magma,'a pulse, its share of the spell power, the spell of its pulses'),
+ ('searing','SearingTotem',searing,'a hit, how far it rolls, its share of the spell power, how long it stands, the spell of its hits'),
+ ('wind','WindfuryTotem',wind,'the attack power of its strike'),
+ ('strength','StrengthOfEarthTotem',gives('StrengthOfEarthTotemTriggered','E_APPLY_AREA_AURA_RAID','A_MOD_STAT'),'its Strength'),
+ ('grace','GraceOfAirTotem',gives('GraceOfAirTotemTriggered','E_APPLY_AREA_AURA_RAID','A_MOD_STAT'),'its Agility'),
+ ('spring','ManaSpringTotem',gives('ManaSpringTotemTriggered','E_APPLY_AREA_AURA_PARTY','A_PERIODIC_ENERGIZE'),'its mana every two seconds'),
+ ('tide','ManaTideTotem',tide,'its mana every three seconds'),('shield','LightningShield',orb,'one of its three orbs, the spell that it is'),
+ ('windfury','WindfuryWeapon',sits('E_APPLY_AURA','A_MOD_ATTACK_POWER'),POWER),('rockbiter','RockbiterWeapon',sits('E_APPLY_AURA','A_MOD_ATTACK_POWER'),POWER),
+ ('flametongue','FlametongueWeapon',sits('E_DUMMY'),'its fire in a hundred seconds of the weapon, what a level adds'),
+ ('frostbrand','FrostbrandWeapon',frost,'its frost, what a level adds, the spell of its strikes')]
+ladders=dict(re.findall(r'^\t(\w+):\s+spelldata\.Ranked\(([\d, ]+)\)',(ref/'sim/shaman/spell_data_auto_gen.go').read_text(encoding='utf8'),re.M))
+def ladder(name):
+    found=[i for i in map(int,ladders[name].split(',')) if i not in rows.books]
+    # A row beside the ranks: what a totem of another kind, or of a raid, shares the name of.
+    return [i for i in found if not name.endswith('Triggered') or spell(i)['effects'] and (spell(i)['level']==spell(i)['first'] or name=='WindfuryTotemTriggered')]
+def show(v):return '%d'%v if v==int(v) else ('%.7f'%v).strip('0')
+def text():
+    sha=subprocess.run(['git','rev-parse','HEAD'],cwd=ref,capture_output=True,text=True,check=True).stdout.strip()
+    out=['-- Generated by tools/striker_ranks.py from WoWSims Forever %s (MIT)'%sha,
+     '-- The ranks of the spells of the Shaman who strikes, the first one first. A rank: its spell, the level that teaches it, its mana, the',
+     '-- last level that adds to it, then its numbers.',
+     'if not DeltaSimClasses.active or DeltaSimClasses.active.key~="SHAMAN" then return end','DeltaSimStrikeRanks={']
+    for word,name,numbers,what in SPELLS:
+        ranks,before=[],None
+        for j,i in enumerate(ladder(name)):
+            q=spell(i)
+            # A cooldown, the pace of a projectile: the same for every rank, or the row of level 60 would lie.
+            assert before in (None,(q['speed'],q['wait'])),(name,i);before=(q['speed'],q['wait'])
+            last,*more=numbers(q,j)
+            ranks.append((q['level'],'{'+','.join(map(show,(i,q['level'],q['mana'],last,*more)))+'}'))
+        assert [l for l,_ in ranks]==sorted(l for l,_ in ranks),(name,'ranks out of order')
+        out+=['-- '+what,word+'={'+','.join(r for _,r in ranks)+'},']
+    return '\n'.join(out)+'\n}\n'
+if __name__=='__main__':
+    out,new=root/'DeltaSim/ShamanStrikeRanks.lua',text()
+    if '--check' in sys.argv:
+        same=out.exists() and eol.read(out)==new
+        print(out.name,'is up to date' if same else 'is not the one of '+str(ref.name));sys.exit(0 if same else 1)
+    eol.write(out,new,crlf=False);print(out.name,len(new),'characters')

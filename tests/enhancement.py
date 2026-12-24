@@ -577,6 +577,7 @@ end''')
                     if f==family and want[key,field] is not None and any(b.get(w,0)&v for w,v in bits.items()):want[key,field]=done(want[key,field],value(k));links+=1
             # An imbue is an enchant: its attack power is in the order of the row (weapon_imbues.go). Mana Spring counts whole points.
             if name=="elementalWeapons":want["windfury","ap"]*=1+value(2)/100
+            want["shield","crit"]=bare["shield","crit"] # an orb of Lightning Shield never strikes critically (shields.go)
             if name=="restorativeTotems":want["spring","mp5"]=int(10*(1+value(0)/100)+1e-9)*2.5
             have=state(**{name:n})
             for q in want:same((name,n)+q,have[q],want[q])
