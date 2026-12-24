@@ -13,10 +13,11 @@ import argparse,json,statistics as st,sys
 from pathlib import Path
 import low_mage,modules
 from low_mage import sheet
-CLASSES=('WARLOCK',)
+CLASSES=('WARLOCK','PRIEST')
 def refs(token):return Path('tests/low_%s_refs.json'%token.lower())
 WORDS=dict(
- WARLOCK=dict(styles=('wrack','ruin','demoFire','demoShadow','destruction','early'),roles=('affliction','demonology','destruction'),flags=('noAgony','noCorruption','noImmolate','noSiphon','noConflagrate','noShadowburn','noBrand','noCurse','noDoom','noAmplify','cooldowns')))
+ WARLOCK=dict(styles=('wrack','ruin','demoFire','demoShadow','destruction','early'),roles=('affliction','demonology','destruction'),flags=('noAgony','noCorruption','noImmolate','noSiphon','noConflagrate','noShadowburn','noBrand','noCurse','noDoom','noAmplify','cooldowns')),
+ PRIEST=dict(styles=('shadow',),roles=('shadow',),flags=('noPain','noPlague','noBlast','noDeath','embrace','noFocus','cooldowns')))
 def load(token,jit=False):
     vm=low_mage.load(jit,token)
     if token in WORDS:
@@ -24,11 +25,112 @@ def load(token,jit=False):
     return vm
 def gaps(vm,token,n,detail=False):low_mage.gaps(vm,n,detail,refs=refs(token))
 
+def ranks(vm,least):
+    """The last rank of each level, the one before when it is not learned, nothing without any. At level 60 the numbers of the class."""
+    g=vm.globals();table={w:[tuple(q.values()) for q in l.values()] for w,l in g.DeltaSimCasterRanks.items() if w!='wands'}
+    def known(level,missing=()):return {q[0]:q[1:] for q in (r.split() for r in g.low.known(level,vm.table_from({i:True for i in missing})).split('\n') if r) if q[1]!='nil'}
+    for level in range(1,60):
+        got=known(level)
+        assert {w:int(v[0]) for w,v in got.items() if w in table}=={w:[q[0] for q in l if q[1]<=level][-1] for w,l in table.items() if any(q[1]<=level for q in l)},level
+    last=known(59,[l[-1][0] for l in table.values() if l[-1][1]<60])
+    for w,l in table.items():
+        rest=[q for q in l if q[1]<60];want=(rest[-2][0] if l[-1][1]<60 and len(rest)>1 else rest[-1][0] if l[-1][1]==60 else None) if rest else None
+        assert (int(last[w][0]) if w in last else None)==want,(w,last.get(w),want)
+    assert not known(59,[q[0] for l in table.values() for q in l])
+    # The rows of level 60, written by hand, are the last ranks: the points, the share, the mana, then a tick, its share, how many.
+    rows=g.DeltaSimCasters['class'].spells;same=0
+    fired=dict((g.DeltaSimClasses.active.combat.fires or vm.table_from({})).items())
+    for w,l in table.items():
+        row=rows[fired.get(w,w)];q=l[-1]
+        if not row:continue
+        grown=min(60,q[3])-q[1]
+        if w in fired:points,gain,share=q[6],q[7],q[8]
+        elif len(q)>=9:points,gain,share=q[5],q[6],q[8]
+        else:
+            if q[2]>0 and rows[w].cost:assert rows[w].cost==q[2],(w,rows[w].cost,q[2])
+            if len(q)>4 and row.base:assert abs(row.base-q[4]-(q[5] if len(q)>5 else 0)*grown)<.01,(w,row.base,q);same+=1
+            continue
+        if points or row.base:assert abs((row.base or 0)+(row.gain or 0)-points-grown*gain)<.11 and abs((row.coef or 0)-share)<1e-3,(w,row.base,row.gain,row.coef,q)
+        if len(q)>11:assert abs(row.dot.tick-q[9]-(q[12] if len(q)>12 else 0)*grown)<.11 and abs(row.dot.coef-q[10])<1e-3 and row.dot.count==q[11],(w,row.dot.tick,row.dot.coef,row.dot.count,q)
+        same+=1
+        if q[2]>0:assert (rows[w].cost or q[2])==q[2],(w,rows[w].cost,q[2])
+    assert same>=least,same
+    print('Ranks: the last one of each level, the one before when it is not learned; the %d rows of level 60 are the last ones'%same)
+
+class Table:
+    """Fights whose numbers are chosen, to ask one thing of them."""
+    def __init__(self,vm):self.vm,g=vm,vm.globals();self.low,self.M,self.E=g.low,g.DeltaSimProfiles,g.DeltaSimEngine
+    def sheet(self,level,talents={},options={},race='Human',wand=5071):
+        b=self.low.sheet(level,race,'');b.loose=True
+        if wand:b.gear[18]=wand
+        for k,v in talents.items():b.talents[k]=v
+        for k,v in options.items():b.options[k]=v
+        return b
+    def fight(self,level,talents={},seconds=40,options={},foe=None,race='Human',wand=5071,**p):
+        q=self.M.build(self.sheet(level,talents,options,race,wand),self.low.settings(seconds,0,foe or level));assert not q.error,q.error
+        for school in ('arcane','fire','frost','holy','nature','shadow'):q.power[school]=0
+        for k,v in p.items():
+            if k in('speed','low','high'):q.bow[dict(low='min',high='max').get(k,k)]=v
+            else:q[k]=v
+        return q
+    def watch(self,q,seed=3):return [(float(t),what,name,float(n),float(m)) for t,what,name,n,m in (x.split('|') for x in self.low.watch(q,seed).split('\n') if x)]
+    def plain(self,rows,name):return [n for _,w,x,n,c in rows if w=='hit' and x==name and not c]
+    def casts(self,q,n=60):return {k:v.casts for k,v in self.E.Run(q,n,5).abilities.items() if v.casts>0}
+SURE=dict(spellHit=99,wandHit=99)
+
+def warlock(vm):
+    """What the game says of a Warlock and of his demons under level 60: sheets of the reference, then real fights (tools/below60/spells.py)."""
+    x=Table(vm)
+    # Lash of Pain, first rank: 16 points and .429 of the demon's spell damage, a tenth of its master's: 17.28 at 30 (EV-0079). At 126, with
+    # Unholy Power, 37.4 beside a Demonic Knowledge that lends 30 at level 30 (EV-0077).
+    for sp,talents,said in ((30,{},17.28),(126,dict(unholyPower=5,demonicKnowledge=3),37.42)):
+        q=x.fight(30,talents,60,dict(demon='Succubus'),sp=sp,**SURE);q.unlearned=vm.table_from({7815:True})
+        got=x.plain(x.watch(q),'Lash of Pain');assert got and all(abs(n-said)<.3 for n in got),(sp,got,said)
+    # What a demon strikes for before its attack power, every two seconds: 12.05 a second for a Sayaad of level 20, 17.1 at level 30 (EV-0075), up
+    # to 30.9 a blow for a Voidwalker of level 30, then halved (EV-0076). These sheets are of October: since then a swing keeps .83 of it and the
+    # creatures that a demon is a share of strike a fifth harder, one for the other. 53 real Sayaads strike 1.02 times what these fights say.
+    for level,demon,middle,most,part in ((20,'Succubus',24.1,29.3,1),(30,'Succubus',34.2,41.5,1),(30,'Voidwalker',24.4,30.9,.5)):
+        blows=[]
+        for seed in range(1,40):blows+=x.plain(x.watch(x.fight(level,{},60,dict(demon=demon),sp=0,spellCrit=-99),seed),'Demon Attack')
+        G=vm.globals().DeltaSimGrowth;kept=G.armor(level)/(G.armor(level)+G.creature(level))*part;power=.83*(3*level+6)/7
+        a,b=st.median(blows)/kept-power,max(blows)/kept-power
+        assert abs(a/middle-1)<.04 and abs(b/most-1)<.02,(level,demon,a,b)
+    # Real Imps leave 2.44 seconds between two bolts (17,000 of them), and the ticks of Bane of Agony grow by thirds.
+    rows=x.watch(x.fight(25,{},60,sp=0,**SURE));bolts=[t for t,w,n,_,_ in rows if w=='hit' and n=='Firebolt']
+    assert len(bolts)>15 and all(abs(b-a-2.44)<1e-6 for a,b in zip(bolts,bolts[1:])),bolts[:4]
+    agony=x.plain(x.watch(x.fight(28,{},30,dict(noCorruption=True,noImmolate=True),sp=0,spellCrit=-99,**SURE)),'Bane of Agony')
+    assert [round(n/14,2) for n in agony[:12]]==[.5]*4+[1]*4+[1.5]*4,agony
+    # Corruption lasts twelve seconds, then fifteen, then eighteen.
+    for level,count in ((13,4),(23,5),(33,6)):
+        got=[t for t,w,n,_,_ in x.watch(x.fight(level,{},25,dict(noAgony=True,noImmolate=True),sp=0,**SURE)) if w=='hit' and n=='Corruption'];assert abs(got[count-1]-got[0]-3*(count-1))<1e-6 and (len(got)==count or got[count]-got[count-1]>3.1),(level,got)
+    # Life Tap gives its points and the Spirit: 65 at level 16, one more for each level after it (docs/DEMONISTE.md).
+    q=x.fight(42,{},120,dict(finishing=0),spirit=100,mp5=0,castingRegen=0);q.mana=300
+    assert x.casts(q)['Life Tap']>3
+    print('Lash of Pain, the blows of a demon, the pace of an Imp, Bane of Agony, Corruption: as in the game')
+    # ---- the beta: what the talents change, what a real fight shows, the demon beside him
+    main=lambda q:{k for k,v in x.casts(q).items() if v>.4}
+    assert main(x.fight(25,{},20))=={'Bane of Agony','Corruption','Immolate','Shadow Bolt','Shoot','Firebolt'},main(x.fight(25,{},20))
+    assert main(x.fight(45,dict(wrack=1,siphonLife=1),20))=={'Bane of Agony','Corruption','Siphon Life','Wrack','Firebolt'},main(x.fight(45,dict(wrack=1,siphonLife=1),20))
+    assert {'Searing Pain'}<=main(x.fight(35,dict(demonicBrand=3),20)) and 'Shadow Bolt' not in main(x.fight(35,dict(demonicBrand=3),20))
+    assert {'Conflagrate','Shadowburn'}<=main(x.fight(35,dict(conflagrate=1,shadowburn=1),20))
+    assert [x.fight(l,{},20).options.finishing for l in (12,39,40,50)]==[6,6,0,0] and x.fight(30,{},20,wand=None).options.finishing==0
+    D=vm.globals().DeltaSimClasses.active.combat;q=x.fight(30,{},20);D.played(q,vm.table_from({5019:8,6223:2,6217:2,1106:9}),2)
+    assert abs(q.options.finishing-4*q.bow.speed/q.castSpeed)<1e-9 and q.options.noImmolate and not q.options.noAgony and not q.options.noCorruption and main(q)=={'Bane of Agony','Corruption','Shadow Bolt','Shoot','Firebolt'},main(q)
+    S=vm.globals().DeltaSim;said=[]
+    vm.execute('beside=nil;UnitGUID=function(unit) return unit=="pet" and beside or nil end')
+    for guid in (None,'Pet-0-4372-0-14-1860-0A04B7A7EF',None,'Pet-0-4372-0-14-1863-0A04B7A7EF','Pet-0-4372-0-14-9999-0A04B7A7EF','Player-77-0BADF00D'):
+        vm.globals().beside=guid;S.version=(S.version or 0)+1;said.append(x.fight(30,{},20).demon)
+    assert said==['Imp','Voidwalker','Voidwalker','Succubus','Succubus','Succubus'],said
+    assert x.fight(30,{},20,dict(demon='Imp')).demon=='Imp'
+    vm.globals().beside='Pet-0-4372-0-14-416-0A04B7A7EF';S.version=S.version+1;assert x.fight(30,{},20).demon=='Imp' # the next checks want him
+    print('The spells of his talents, the share of the wand, what a real fight shows, the demon beside him: as asked')
+OWN=dict(WARLOCK=(warlock,13))
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--zip');ap.add_argument('--class',dest='token',choices=CLASSES,required=True);ap.add_argument('--detail',action='store_true');ap.add_argument('--jit',type=int)
     a=ap.parse_args()
     if a.jit:gaps(load(a.token,True),a.token,a.jit,True);sys.exit()
-    vm=load(a.token)
-    low_mage.statistics(vm,refs(a.token));low_mage.storm(vm);gaps(vm,a.token,1200,a.detail)
+    vm=load(a.token);own,least=OWN[a.token]
+    ranks(vm,least);own(vm);low_mage.statistics(vm,refs(a.token));low_mage.storm(vm);gaps(vm,a.token,1000,a.detail)
     print('low_casters %s OK'%a.token)

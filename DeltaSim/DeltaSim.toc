@@ -40,6 +40,7 @@ Growth.lua
 PaladinRanks.lua
 MageRanks.lua
 WarlockRanks.lua
+PriestRanks.lua
 WarriorRanks.lua
 Profiles.lua
 Rotation.lua

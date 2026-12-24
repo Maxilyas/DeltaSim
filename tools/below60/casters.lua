@@ -15,6 +15,9 @@ WARLOCK={
  affliction={"improvedCorruption",5,"suppression",3,"improvedDrains",2,"improvedBaneOfAgony",2,"pandemic",3,"malevolence",5,"siphonLife",1,"soulSiphon",3,"nightfall",1,"shadowMastery",5,"wrack",1,"suppression",2,"amplifyCurse",1,"nightfall",1,"demonicEmbrace",5,"unholyPower",5,"felVitality",3},
  demonology={"unholyPower",5,"felVitality",3,"demonicEnergies",2,"masterSummoner",2,"improvedImp",3,"demonicBrand",3,"demonicSacrifice",1,"demonicEmbrace",1,"demonicKnowledge",3,"soulLink",1,"demonicEmbrace",1,"masterDemonologist",5,"demonicPact",1,"improvedCorruption",5,"suppression",5,"improvedLifeTap",2,"improvedBaneOfAgony",2,"pandemic",3,"demonicEmbrace",3},
  destruction={"bane",5,"aftermath",5,"ruin",5,"shadowburn",1,"conflagrate",1,"agonizingFlames",3,"fireAndBrimstone",3,"baneOfHavoc",1,"cataclysm",1,"shadowAndFlame",5,"incinerate",1,"improvedCorruption",5,"suppression",5,"improvedLifeTap",2,"improvedShadowBolt",5}},
+PRIEST={
+ shadow={"spiritTap",5,"improvedShadowWordPain",2,"wandSpecialization",2,"shadowReach",2,"shadowFocus",1,"mindFlay",1,"improvedMindFlay",2,"improvedMindBlast",2,"vampiricEmbrace",1,"shadowWeaving",3,"shadowFocus",1,"devouringContagion",2,"silence",1,
+  "darkInspiration",2,"darkness",5,"shadowform",1,"improvedMindBlast",3,"shadowFocus",3,"twinDisciplines",5,"mentalStrength",5,"mentalAgility",3}},
 })[class.key]
 function L.taken(tree,level)
  local t,left={},level-9

@@ -53,7 +53,10 @@ CLASSES={'MAGE':('Mage','sim/mage',[
  'WARLOCK':('Warlock','sim/warlock',[
  ('shadowBolt','ShadowBolt',blow),('searingPain','SearingPain',blow),('incinerate','Incinerate',blow),('conflagrate','Conflagrate',blow),('shadowburn','Shadowburn',blow),
  ('firebolt','Firebolt',blow),('lashOfPain','LashOfPain',blow),('immolate','Immolate',burn),('corruption','Corruption',lasts),('baneOfAgony','BaneOfAgony',lasts),('siphonLife','SiphonLife',lasts),('wrack','Wrack',lasts),
- ('lifeTap','LifeTap',gives),('bloodPact','BloodPact',gives)])}
+ ('lifeTap','LifeTap',gives),('bloodPact','BloodPact',gives)]),
+ 'PRIEST':('Priest','sim/priest',[
+ ('mindBlast','MindBlast',blow),('shadowWordDeath','ShadowWordDeath',blow),('smite','Smite',blow),('shadowWordPain','ShadowWordPain',lasts),('devouringPlague','DevouringPlague',lasts),('mindFlay','MindFlay',lasts),
+ ('vampiricEmbrace','VampiricEmbrace',none),('powerWordFortitude','PowerWordFortitude',gives),('divineSpirit','DivineSpirit',gives)])}
 SAYS={lasts:'what only leaves something: the same, nothing for the hit, and what a level adds to a tick when it adds any',blow:'the seconds of its cast, its points, what a level adds, how far it rolls, its share of the spell power',burn:'the same, then a tick of what it leaves: its points, its share, how many',
  missiles:'a channel: the seconds between two hits, how many, then the points of one, what a level adds, its share',none:'nothing more',gives:'what it gives, and what a level adds to that when it adds any'}
 SCHOOLS=dict(enumerate(('arcane','fire','frost','holy','nature','shadow'),1)) # proto/common.proto, SpellSchool; none is a blow

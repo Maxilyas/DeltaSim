@@ -4,7 +4,8 @@
     python tools/below60/logs.py dps MAGE --since 2026-12-05      alone on one creature: the real DPS beside the beta, then beside the same
                                                                   fight played as he plays it, and what he does with his time
 
-The numbers of a spell are those of the addon, at the rank that he casts: a gap here is a gap of the addon. The log gives the rest, blow by
+The numbers of a spell are those of the addon, at the rank that he casts: a gap here is a gap of the addon. What the creature adds or takes away,
+Shadow Weaving or a curse, is not in the amount that these rules compare. The log gives the rest, blow by
 blow: his spell power, his mana, the buffs that others gave him, how long his casts take."""
 import bisect,collections,statistics as st
 import caster_ranks,logs,modules
@@ -17,13 +18,17 @@ FROZEN={'MAGE':('shatter','frost')}
 # of the Arcane Charge there, and the spell that gives itself one more.
 CHARGE={'MAGE':(1337226,.12,4,'arcaneBlast')}
 # The talent that makes the shots of a wand stronger, and by how much for each rank.
-WAND={'MAGE':('wandSpecialization',(0,.13,.25))}
+WAND={k:('wandSpecialization',(0,.13,.25)) for k in ('MAGE','PRIEST')}
 # The seconds that a channel lasts, when nothing in a list of casts says it: the next cast cuts it.
 CHANNEL={'wrack':6,'mindFlay':3}
+# Who heals the others has another job, whatever his talents: more than one cast in eight, the wand aside, is one of these.
+HEALS={'PRIEST':('Renew','Heal','LesserHeal','FlashHeal','GreaterHeal','PrayerOfHealing','PrayerOfMending','PowerWordShield','Penance','HolyNova')}
 # What a demon casts: a tenth of its master's spell power, and all that it does is stronger with this talent, in hundredths for each rank.
 DEMON={'WARLOCK':({'firebolt':'Imp','lashOfPain':'Succubus'},'unholyPower',2)}
-# The points of a tick that are not the same all along, by its number: Bane of Agony grows by thirds.
+# The points of a tick that are not the same all along, by its number: Bane of Agony grows by thirds. Then what grows whole: each tick of Mind
+# Flay is stronger than the one before.
 RAMP={'baneOfAgony':lambda j,count:.5 if j<=count/3 else 1 if j<=2*count/3 else 1.5}
+GROWS={'mindFlay':('improvedMindFlay',(0,.18,.35))}
 # A tick that other effects of his on the same creature make stronger: the talent, how much for each rank and each of them, which ones.
 SIPHON={'wrack':('soulSiphon',.04,('corruption','baneOfAgony','siphonLife'))}
 LUA=r'''
@@ -53,7 +58,7 @@ function real.numbers(b)
  for word,row in pairs(rows) do
   if row.base and row.coef and row.school then
    local d=row.dot or {tick=0,coef=0,period=0,count=0}
-   out[#out+1]=table.concat({word,row.school,row.base+(row.gain or 0),row.coef,talents(row,"direct",true),talents(row,"crit"),talents(row,"hit"),row.binary and 1 or 0,d.tick,d.coef,d.period,d.count,talents(row,"ticks",true)},",")
+   out[#out+1]=table.concat({word,row.school,row.base+(row.gain or 0),row.coef,talents(row,"direct",true),talents(row,"crit"),talents(row,"hit"),row.binary and 1 or 0,d.tick,d.coef,d.period,d.count,talents(row,row.base==0 and not (row.talents or {}).ticks and "direct" or "ticks",true)},",")
   end
  end
  local best=0
@@ -82,6 +87,9 @@ function real.dps(b,a,casts)
  p.begins=a.begins
  return beta,E.Run(p,1500,5).dps
 end'''
+def heals(kind,C):
+    mine={i for w in HEALS.get(kind,()) for i in caster_ranks.ladder(w)};l=[e['abilityGameID'] for e in C if e['type']=='cast' and e['abilityGameID']!=SHOT]
+    return bool(mine) and sum(i in mine for i in l)>len(l)/8
 class Class:
     """The addon of this class, and the names of its spells in a log: a channel strikes with another spell than the one that is cast."""
     def __init__(self,kind):
@@ -168,6 +176,7 @@ def rules(a):
                 if not 1<=since<=number:continue
                 talent_,step,beside=SIPHON.get(word,('',0,()))
                 there=sum(any(0<e['timestamp']-t<1000*rows[w][10]*rows[w][11]+100 for t in put[w,e['targetID'],e.get('targetInstance')]) for w in beside if w in rows);boost=1+step*taken.get(talent_,0)*there
+                if word in GROWS:boost*=(1+GROWS[word][1][taken.get(GROWS[word][0],0)])**(since-1)
                 now=L[k]['classResources'][0].get('max') or 0;q=late;q[0]+=1;q[1]+=kind==2;q[2]+=crit0-1+((now/mult-base-20)/15+20)*perInt+extra+crits(e)
                 by[word+' tick'][n].append(e['unmitigatedAmount']/((tick*RAMP.get(word,lambda j,count:1)(since,number)+each*((L[k].get('spellPower') or 0)-best+power.get(of,0)))*stronger*boost))
                 continue
@@ -244,8 +253,9 @@ def time(K,runs,C,speed):
 def dps(a):
     K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
     K.quicker={w:[t for t in (dict(row.talents.cast.items()) if row.talents and row.talents.cast else {})] for w,row in K.vm.globals().DeltaSimCasters['class'].spells.items()}
-    print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way');out=[];bare=0
+    print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way');out=[];bare=nurses=0
     for n,p in people(a):
+        if heals(a.kind,casts(p)):nurses+=1;continue
         both=[e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS];list_=[e for e in both if e['sourceID']==p['who']];runs=alone(list_)
         # What his demon does to that creature meanwhile is his. Nobody beside him: that character is left out, the beta always has a demon.
         theirs=[e for e in both if e['sourceID']!=p['who']];at=[e['timestamp'] for e in theirs];demon=K.demon(p,theirs)
@@ -271,6 +281,7 @@ def dps(a):
         print('%5d %4d %8.0f %5.0f%% %7.0f%% %6.0f %6.0f %8.0f %11.2f %13.2f'%(p['level'],b['foe'],total,100*out[-1][3],100*out[-1][4],real,*got,*out[-1][1:3]))
     def middle(l):
         q=st.quantiles(l,n=4) if len(l)>3 else (min(l),0,max(l));return '%.2f in the middle, half of them between %.2f and %.2f'%(st.median(l),q[0],q[2])
+    if nurses:print('%d characters left out: they heal the others'%nurses)
     if bare:print('%d characters left out: nobody fights beside them'%bare)
     if out:print('%d characters. Beside the beta: %s. Beside his own way: %s'%(len(out),middle([q[1] for q in out]),middle([q[2] for q in out])))
     for low in range(10,60,10):

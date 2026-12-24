@@ -69,8 +69,8 @@ class List:
         # The wand is never queued behind a cast (core/spell_queueing.go): when it ends the creature, everything else has to stop.
         when=every(self.late,when) if self.late or when else None
         if i:self.lines.append({'action':{**({'condition':when} if when else {}),'castSpell':spell(i)}})
-    def channel(self,i,cut):
-        self.lines.append({'action':{**({'condition':self.late} if self.late else {}),'channelSpell':{**spell(i),'interruptIf':cut}}})
+    def channel(self,i,cut=None):
+        self.lines.append({'action':{**({'condition':self.late} if self.late else {}),'channelSpell':{**spell(i),**({'interruptIf':cut} if cut else {})}}})
     def wand(self,waits=(),ends=False):
         """ends: it ends the creature and does nothing before, even without mana."""
         # It costs no turn: without a condition the reference would take it in hand behind every instant and in the middle of a channel. It
@@ -95,7 +95,9 @@ def asked(vm,own,r,n,seed):
     ids,style,finishing,armed,talents=low.ranks(b,d);ids={k:int(v) for k,v in (q.split(':') for q in ids.split())}
     ranks={w:1+[q[1] for q in l.values()].index(ids[w]) for w,l in vm.globals().DeltaSimCasterRanks.items() if w in ids and w!='wands'}
     text=own.rotation(ids=ids,style=style,armed=armed,finishing=finishing,talents=talents.split(),options=r['options'],ranks=ranks,level=r['level'])
-    return dict(Text=vm.globals().DeltaSim.exchange.fight(b,d),Rotation=text,Lack=r.get('lack',0),N=n,Seed=seed,**own.extra(ids))
+    said=vm.globals().DeltaSim.exchange.fight(b,d)
+    if hasattr(own,'said'):said=own.said(said,ids)
+    return dict(Text=said,Rotation=text,Lack=r.get('lack',0),N=n,Seed=seed,**own.extra(ids))
 def world(vm,r):
     G=vm.globals().DeltaSimGrowth;level=r['level'];t=G.bare('Human',level)
     return dict(os.environ,RS_LEVEL=str(level),RS_STR=str(t.str),RS_AGI=str(t.agi),RS_STA=str(t.sta),RS_INT=str(t.int),RS_SPI=str(t.spi),RS_HP=str(t.hp),RS_MANA=str(t.mana),RS_AP=str(t.ap),
