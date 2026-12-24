@@ -287,6 +287,29 @@ assert(screen[text],text.." is known and nobody drew it")
 assert(times<40,times.." drawings")
 return "ROGUE level 40: "..text.." on the open window, in "..times.." drawings, without a click OK" """))
 
+def card():
+    """The card of a level tells the same numbers, once they are known: the point to place and the oil that opens. A talent whose use the
+    fights leave out keeps its name alone."""
+    for name,code,shown,silent in (('WARLOCK','2550031300020135',2,None),('ROGUE','-320033021201232105',0,'AdrenalineRush')):
+        LEARNED[name][39]=code
+        vm=session(name,39);LEARNED[name].pop(39)
+        vm.globals().shown,vm.globals().silent=shown,silent
+        print(vm.execute("""
+free=1;C_ClassTalents={HasUnspentTalentPoints=function() return free>0,free,0 end}
+for _,b in ipairs(S.companion.builds()) do if not S.roles.now or b.role==S.roles.now.key then S.companion.choose(b);break end end
+S.frame:Hide();for i=1,200 do advance() end
+mockLevel=40;mockEvent("PLAYER_LEVEL_UP",40);for i=1,4000 do advance() end
+local out,n={},0
+for _,line in ipairs(S.reminders.lines) do
+ if line.kind=="talent" or line.kind=="coat" then out[#out+1]=line.title..": "..line.text end
+ local told=line.text and line.text:match("≈ %+([%d,]+) DPS")
+ if told then n=n+1;assert(told~="0,0",line.text) end
+end
+local first=S.companion.road().steps[1].talent.key
+assert(n==shown,n.." numbers: "..table.concat(out," / "))
+assert(silent==nil or first==silent,first)
+return S.class.key.." level 40, on the card: "..table.concat(out," / ").." OK" """))
+
 def learned():
     """A rank that the trainer still keeps is not played. A client that knows nothing of a technique is not believed."""
     for name,level,rank,before in (('PALADIN',40,20918,20915),('ROGUE',38,8621,1760),('WARRIOR',40,11565,11564),('MAGE',40,8408,8407),('HUNTER',40,13552,13551),
@@ -453,7 +476,7 @@ assert(o.noArcane and not o.noClip and not o.noAimed and not o.noSting and o.noM
 assert(o.spares);B.played(mine,{[13551]=6,[14284]=12},1,{[2649]=6});assert(not o.spares and o.growl and not o.noArcane and o.noClip and o.noAimed)
 return string.format("HUNTER level 40: %.0f DPS with what his bags say, %.0f without a quiver, %.0f when his pet is a rank behind (%.0f when it is not); his habits and his own fights OK",good,bare,young,whole)'''))
 
-PARTS=("switch","honest","coats","hands","drawn","points","bar","sixty","roles","learned","early","real","screens","company","hunter")
+PARTS=("switch","honest","coats","hands","drawn","points","card","bar","sixty","roles","learned","early","real","screens","company","hunter")
 if __name__=="__main__":
     import parallel
     names=[a for a in sys.argv[1:] if a in PARTS] or PARTS

@@ -15,6 +15,7 @@
 | **Nouveau lieu** | Un donjon entre à portée : jamais visité, avec au moins une pièce utile. Un seul, celui qui en donne le plus | La page Objectifs, sur ce lieu |
 
 - **Silence** quand rien n’est nouveau. Une ligne disparaît aussi quand le client ne répond pas.
+- **Avec [la bêta](AVANT-60.md)**, le point à placer et ce qui se met sur l’arme disent leur DPS : « ≈ +29 DPS · Wrack ». Le nombre arrive quelques secondes après la carte, et seulement quand le gain est net : un talent que les combats laissent de côté garde son nom seul.
 - **La croix d’une ligne** écarte une pièce, une huile, un poison, une quête ou un lieu pour ce personnage. `/dsim oublis tout` les fait revenir.
 - **« Ne plus me le dire »**, en bas de la carte, l’éteint. Elle revient avec `/dsim oublis on` ou Réglages, Alertes.
 - **Pendant les cinq étapes** de la première ouverture, la carte attend son tour.

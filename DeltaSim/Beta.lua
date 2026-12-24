@@ -371,6 +371,7 @@ local function show(last)
  if not fresh or not last and math.abs(clock()-drawn)<400 then return end
  fresh,drawn=nil,clock()
  if S.frame and S.frame:IsShown() then S.Draw() end
+ if S.reminders then S.reminders.update() end -- the card of a level tells the same numbers
 end
 local function tick()
  if combat() or not B.on() or not S.supported() then rest();return end
@@ -380,7 +381,7 @@ local function tick()
  if running and running.turn~=S.turn then running=nil end
  if not running then
   local job=next()
-  if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate() end
+  if told>0 and not (job and job.step) then told=0;B.stamp=B.stamp+1;S.loot.invalidate();if S.reminders then S.reminders.update() end end
   if not job then rest();show(true);return end
   running={job=job,co=coroutine.create(play)};B.holding=true
  end

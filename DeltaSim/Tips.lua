@@ -316,11 +316,13 @@ local function put(c,z)
  else for _,slot in ipairs(c.both and {16,17} or {c.hand}) do z.stones[slot]=c.id end end
 end
 local function worth(c)
- if not S.beta.on() then return end
+ -- The rank of a poison that a level opens belongs to no hand yet.
+ if not S.beta.on() or c.poison and not (c.pair or c.hand or c.both) then return end
  local b=L.baseline()
  local z=M.copy(b);put(c,z)
  return S.beta.tell(b,z,c.hand or 16,"coat/"..c.id)
 end
+K.worth=worth
 function K.refused(id) return S.state and S.state.refused and S.state.refused["coat/"..id] or false end
 function K.refuse(id) if S.state then S.state.refused=S.state.refused or {};S.state.refused["coat/"..id]=true end end
 local function coat(own)
