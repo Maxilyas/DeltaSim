@@ -1091,7 +1091,7 @@ function E.NewFight(c)
   for i=1,#schools do power[schools[i]]=p.power[schools[i]] end
   direct,ticks,price=1,1,1
   full=p.mana
-  mana,steady,spirit,doubled,surge,share,boost=full,p.mp5/5,p.spirit,1,1,min(1,p.castingRegen),1
+  mana,steady,spirit,doubled,surge,share,boost=full*(p.begins or 1),p.mp5/5,p.spirit,1,1,min(1,p.castingRegen),1 -- begins: the part of his mana that he has as the fight starts, all of it unless a measure says otherwise
   guided=p.spirit
   flows()
   lastTick,paidAt,restAt=0,-10,-10

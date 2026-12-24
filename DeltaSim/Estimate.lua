@@ -13,7 +13,7 @@ local abs,sqrt,log,max,min=math.abs,math.sqrt,math.log,math.max,math.min
 
 -- ---- the statistics that a fight reads, with the step that measures them. Small enough to stay on the same slope,
 -- large enough to be seen in a few fights. A cap bends the slope of hit and expertise: measured at one and at three.
-local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
+local plain={ap=100,rap=100,sp=60,holy=60,fire=60,nature=60,frost=60,mp5=15,spirit=60,intellect=60,spellCrit=3,spellHit=3,wandHit=3,armorPen=300,flatPhysicalDamage=10,pierce=60,run=.56}
 local sided={crit=3,rangedCrit=3,mana=500}
 local capped={hit=true,rangedHit=true,expertise=true}
 local rates={hasteMult=true,rangedSpeed=true,castSpeed=true}
@@ -59,9 +59,9 @@ local function add(terms,s,times)
  s.use,s.count=max(s.use,abs(times)),s.count+1
 end
 local function shift(k,d) return function(p) p[k]=p[k]+d end end
--- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer (CasterEngine.lua,
+-- Piercing that takes back less than one per cent of a resistance takes nothing back: five points or fewer at level 60 (CasterEngine.lua,
 -- ShamanStrikes.lua).
-local function serves(points) return points/(points+499)>=.01 and points or 0 end
+local function serves(points,level) return points/(points+8*(level or 60)+19)>=.01 and points or 0 end
 -- Pieces that a class reads by their number (PaladinCombat.lua, WarriorCombat.lua), then the effects of its engine.
 local LIBRAM=23203
 local function effectOf(p,slot)
@@ -133,7 +133,7 @@ function Q.read(m,p)
   elseif schools[k] and p.power and old then
    -- The engine of the spells reads its schools in a table of their own.
    add(terms,step(m,k.."+",function(q) q[k],q.power[k]=q[k]+60,(q.power[k] or 0)+60 end),(v-old)/60)
-  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v)-serves(old))/(serves(old+60)-serves(old)))
+  elseif k=="pierce" and old then add(terms,step(m,k.."+",shift(k,60)),(serves(v,ref.level)-serves(old,ref.level))/(serves(old+60,ref.level)-serves(old,ref.level)))
   elseif plain[k] and old and not (k=="spellHit" and S.engine=="caster") then add(terms,step(m,k.."+",shift(k,plain[k])),(v-old)/plain[k])
   elseif sided[k] and old then
    -- Five hundred points of mana are more than half of what a character of level 20 has: a twelfth of it stays on the same slope.

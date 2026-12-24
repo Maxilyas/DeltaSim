@@ -27,6 +27,20 @@ function D.style(b)
  for j,name in ipairs({"arcane","fire"}) do local n=DeltaSimProfiles.points(b.talents or {},j);if n>most then best,most=name,n end end
  return best
 end
+-- The wand ends the creature: how many seconds of a fight, by level. A whole creature, with the walk to the next one, the water and the
+-- food, takes the least time when the wand has the last half of its life below level 20, then its last fifth (docs/AVANT-60.md).
+local function ending(level) return level<20 and 8 or level<30 and 5 or level<40 and 4 or 3 end
+function D.finish(p) if p.level<60 then p.options.finishing=p.bow and (p.options.finishing or ending(p.level)) or 0 end end
+-- What his own fight shows (Beta.lua): the seconds that his wand shot, and the spells that he does without.
+local shown={noFireBlast="fireBlast",noCone="coneOfCold",noLance="iceLance"}
+function D.played(p,casts,fights)
+ if p.bow then p.options.finishing=(casts[5019] or 0)*p.bow.speed/p.castSpeed/fights end
+ for key,word in pairs(shown) do
+  local n=0
+  for _,row in ipairs(D.ranks[word]) do n=n+(casts[row[1]] or 0) end
+  p.options[key]=n<.5*fights
+ end
+end
 -- The scroll that the page of each build puts on its staff: Precision, Greater Flame, Greater Frost.
 D.imbues={arcane=277502,arcaneFire=277502,fire=277500,frostfire=277500,frost=277501,frostMana=277501}
 -- A Mage empties its mana fast: an Innervate comes at forty percent.
@@ -554,7 +568,7 @@ function D.fight(c,f,own,k)
  local main,opening
  if low then
   local wand=k.wand(1+V(T,"wandSpecialization")/100)
-  local finishing=wand and o.finishing or 0 -- the last seconds of a creature, that the wand ends
+  local finishing=wand and o.finishing or 0
   local bolt,ball=S.frostbolt or S.fireball,S.fireball or S.frostbolt
   local AB=S.arcaneBlast
   local build=o.charges or 2 -- how many charges are gathered before the other spells
