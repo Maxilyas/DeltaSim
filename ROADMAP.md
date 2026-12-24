@@ -24,6 +24,7 @@ Les mêmes notes en anglais, version par version, sont dans [la fiche CurseForge
 - **Ton démon ou ton familier est suivi comme ton équipement** : change-le, le DPS change. Un Chasseur aussi, au niveau 60 compris, tant qu’il n’en choisit pas un autre dans l’Atelier.
 - **Les enchantements d’arme du Chaman** se comparent à ton niveau dans l’Atelier, avec les rangs que tu as appris.
 - **À côté de ton DPS estimé**, l’infobulle dit ce que font vraiment les joueurs de ton rôle : un lanceur de sorts fait près d’un tiers de moins, faute de lancer sans arrêt.
+- **Un souci ?** Une page de plus dans les Réglages dit ce que le jeu donne à DeltaSim et ce qu’il ne donne pas, avec un texte à copier dans une demande. Aucun nom n’y est écrit ([ce qu’il dit](docs/DIAGNOSTIC.md)).
 - **Avant le niveau 10**, DeltaSim dit quand ton DPS arrivera, au lieu de te renvoyer au niveau 60.
 - **Des phrases coupées** ont retrouvé leur fin, surtout en français. Un contrôle les cherche maintenant sur chaque page.
 - **Paladin Horion sacré de niveau 60** : avec Terre consacrée, son Horion sacré était compté un peu trop bas, et à court de mana son sceau revenait une seconde trop tôt. Moins de 1 % de DPS à chaque fois.
