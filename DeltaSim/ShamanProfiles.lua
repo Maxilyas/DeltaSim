@@ -282,7 +282,7 @@ D.silent={intellect=true}
 function D.caps(p)
  local level=max(0,min(3,(p.target.level or 63)-60))
  local gap=5*level-(p.mh and p.mh.skill or 0)
- return {{T("caps.techniques"),max(0,5+gap*(gap>10 and .2 or .1)-p.hit)},{T("caps.dodge"),max(0,5+.1*gap-p.expertise)},{T("caps.spells"),max(0,(level==3 and 17 or 4+level)-p.spellHit)},{T("caps.spellCrit"),p.spellCrit}}
+ return {{T("caps.techniques"),max(0,5+gap*(gap>10 and .2 or .1)-p.hit)},{T(p.target.front and "caps.avoid" or "caps.dodge"),max(0,5+.1*gap-p.expertise)+(p.target.front and max(0,5+5*level*(level>2 and .6 or .1)-p.expertise) or 0)},{T("caps.spells"),max(0,(level==3 and 17 or 4+level)-p.spellHit)},{T("caps.spellCrit"),p.spellCrit}}
 end
 -- The room of the preparation: what changes something for him.
 local counts={ap=true,str=true,agi=true,int=true,spi=true,mp5=true,sp=true,fire=true,nature=true,frost=true,crit=true,sc=true,hit=true,sh=true,hr=true,cr=true,er=true,haste=true,speed=true,cast=true,arp=true,pierce=true,phys=true,mana=true}

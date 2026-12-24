@@ -179,6 +179,8 @@ function X.fight(b,d)
  for j=1,30 do stats[j]=0 end
  stats[28],stats[30]=max(0,(t.armor or 3731)-(t.armorReduction or 0)),1428900
  local page,options,away,reaction,more,front,bloodless=(D and pages[D.key or ""] or pages[S.class.key])(b.options or {},b)
+ -- The creature looks at who is alone: whoever strikes from up close, but for the cat that stands beside it.
+ if t.front and S.context.strikes() and not (b.options or {}).place then front=true end
  local one=object({level=tostring(t.level or 63),mobType=tostring(t.mob or 0),creatureFamily=tostring(t.family or 0),bleedImmune=bloodless and "true" or nil,stats="["..table.concat(stats,",").."]"})
  local foes={}
  for j=1,max(1,t.count or 1) do foes[j]=one end

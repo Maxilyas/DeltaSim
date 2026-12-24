@@ -84,9 +84,8 @@ local function lacking(b)
 end
 -- Every sheet of the character says at which level it fights (S.read): what is made from it, a trial or an outfit, fights there too.
 function B.dress(b) b.at=B.on() and S.live.level or nil;if not b.at then b.lack,b.unlearned=nil,nil end end
--- The creature in front of him. It strikes back, and the logs of real fights say that a blow it blocks loses one point: the reference
--- gives its raid bosses a shield (docs/AVANT-60.md).
-local function creature(level) return {level=level,armor=G.creature(level),front=true,strikes=true,block=1} end
+-- The creature in front of him: it parries, it blocks and it strikes back.
+local function creature(level) return {level=level,armor=G.creature(level),front=true} end
 local fight={}
 function B.settings()
  local level=S.live.level

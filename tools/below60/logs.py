@@ -43,8 +43,12 @@ def ask(query,**variables):
     return data
 def load(name):return json.loads((store/name).read_text()) if (store/name).exists() else {}
 def save(name,what):store.mkdir(parents=True,exist_ok=True);(store/name).write_text(json.dumps(what))
+def page(code,fights,kind,source):return hashlib.sha1(json.dumps([code,fights,kind,source]).encode()).hexdigest()[:20]+'.json'
+def kept(p):
+    """Were his blows, his casts and his buffs read already?"""
+    return all((store/page(p['code'],p['fights'],what,p['who'])).exists() for what in ('DamageDone','Casts','Buffs'))
 def events(code,fights,kind,source):
-    name=hashlib.sha1(json.dumps([code,fights,kind,source]).encode()).hexdigest()[:20]+'.json'
+    name=page(code,fights,kind,source)
     if (store/name).exists():return load(name)
     out,start=[],None
     while True:
@@ -150,10 +154,10 @@ FIGHT='''
 S.beta.from[S.class.key]=S.beta.from[S.class.key] or 10 -- a class whose fights are still being checked
 S.beta.set(true)
 for hand,rank in pairs(poisoned) do S.sheet.poisons=S.sheet.poisons or {};S.sheet.poisons[hand]={kind="IP",rank=rank} end
-local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind}})
+local p=M.build(S.sheet,{duration=seconds,durationVariation=seconds*.35,target={level=foe,armor=DeltaSimGrowth.creature(foe),front=not behind,block=1}})
 if p.error then return p.error end
 if power then p.ap=power end
--- A Rogue in a group stands behind; what comes back in minutes is not played for each creature.
+-- Whoever does not face the creature is in a group. What comes back in minutes is not played for each creature.
 if behind then p.options.cooldowns,p.options.useVanishGarrote=false,false end
 -- The attack power of a log already holds the Warrior's shout.
 if DeltaSimClasses.active.key=="WARRIOR" then p.buffs=p.buffs or {};p.buffs.battleShout=true end
@@ -171,6 +175,10 @@ def alone(list_):
         if not same:close();cur=[]
         cur.append(e)
     close();return out
+def faces(runs):
+    """How much of the time the creature looks at him, as his own blows tell it: in front it parries and blocks one in ten, from behind none."""
+    kinds=collections.Counter(e.get('hitType') for q in runs for e in q if not e.get('tick'))
+    return min(1,10*(kinds[4]+kinds[8])/max(1,sum(kinds[k] for k in (1,2,4,6,7,8))))
 SUNDER={7386,7405,8380,11596,11597}
 def struck(p,runs):
     """Whether the creature looks at him: a blow in five seconds at least, when it strikes every two."""
@@ -182,7 +190,7 @@ def dps(a):
     shares=[]
     print('level  foe  seconds  real  estimate  real/estimate')
     for n,p in enumerate(people(a.kind,a.since)):
-        if n%a.parts!=a.part or p['level']<10:continue
+        if n%a.parts!=a.part or p['level']<10 or a.kept and not kept(p):continue
         list_=[e for e in blows(p) if e['abilityGameID'] not in OTHERS];runs=alone(list_)
         # The first blow opens the stretch: half a pause between two blows stands on each side.
         total=sum(q[-1]['timestamp']-q[0]['timestamp'] for q in runs)/1000
@@ -210,10 +218,15 @@ def dps(a):
         rank=[8680,8685,8689,11335,11336,11337].index(max(venom))+1 if venom else 0;share=len(venom)/max(1,landed)
         g.poisoned=vm.table_from({h:rank for h in (('mh','oh') if share>.13 else ('oh',) if share>.04 else ())})
         near=foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near]
-        g.seconds,g.foe,g.behind=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level']),a.kind=='ROGUE' or a.kind=='WARRIOR' and not struck(p,runs)
+        g.seconds,g.foe=min(120,total/len(runs)),min(63,round(st.mean(levels)) if levels else p['level'])
+        front=float(struck(p,runs)) if a.kind=='WARRIOR' else faces(runs)
         g.power=st.mean(e['attackPower'] for e in casts)-more if casts else None;g.spells=st.mean(e['spellPower'] for e in casts) if casts else None
-        mine=vm.execute(FIGHT)
-        if isinstance(mine,str):print('%5d  %s'%(p['level'],mine));continue
+        both=[]
+        for behind,share_ in ((True,1-front),(False,front)):
+            if share_>0:g.behind=behind;both.append((vm.execute(FIGHT),share_))
+        wrong=[x for x,_ in both if isinstance(x,str)]
+        if wrong:print('%5d  %s'%(p['level'],wrong[0]));continue
+        mine=sum(x*y for x,y in both)
         real=sum(e['amount']+e.get('absorbed',0) for q in runs for e in q)/total;shares.append(real/mine)
         print('%5d %4d %8.0f %5.0f %9.0f %11.2f'%(p['level'],g.foe,total,real,mine,real/mine))
     if len(shares)>3:q=st.quantiles(shares,n=4);print('%d characters, %.2f in the middle, half of them between %.2f and %.2f'%(len(shares),st.median(shares),q[0],q[2]))
@@ -221,5 +234,5 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);sub=ap.add_subparsers(dest='what',required=True)
     f=sub.add_parser('find');f.add_argument('n',type=int);f.add_argument('--seed',type=int,default=1);f.add_argument('--zone',type=int)
     for w in ('read','rules','dps'):sub.add_parser(w).add_argument('kind',type=str.upper,choices=sorted(NAMES if w=='dps' else SPEC))
-    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1)
+    for q in sub.choices.values():q.add_argument('--since');q.add_argument('--limit',type=float,default=900);q.add_argument('--part',type=int,default=0);q.add_argument('--parts',type=int,default=1);q.add_argument('--kept',action='store_true',help='only what was read already: asks for nothing')
     a=ap.parse_args();{'find':find,'read':read,'rules':rules,'dps':dps}[a.what](a)

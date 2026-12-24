@@ -421,11 +421,11 @@ set.SetWidth=old
 -- Notes: true for the fight and the preparation.
 local function note(key) S.context.write(DeltaSimDB,key);S.changed();return F.model().note end
 assert(note("raid")=="Le calcul suppose une seule cible immobile, que tu frappes dans le dos sans t’arrêter.")
-assert(note("solo")=="En solo, prends le chiffre comme un ordre d’idée : le calcul te place dans le dos d’un seul monstre immobile. Il compte aussi 9 améliorations de groupe et les affaiblissements de raid.",note("solo"))
+assert(note("solo")=="Le monstre est seul et te fait face : il pare, il bloque et il te frappe. Le calcul suppose qu’il ne bouge pas. Il compte aussi 9 améliorations de groupe et les affaiblissements de raid.",note("solo"))
 S.sheet.buffs={battleShout=true};assert(note("solo"):find("Il compte aussi 1 amélioration de groupe et les",1,true),note("solo"))
-S.sheet.buffs={};assert(note("solo"):find("immobile. Il compte aussi les affaiblissements de raid.",1,true))
+S.sheet.buffs={};assert(note("solo"):find("ne bouge pas. Il compte aussi les affaiblissements de raid.",1,true))
 for _,k in ipairs({"sunder","curseOfRecklessness","curseOfElements","giftOfArthas"}) do DeltaSimDB.target[k]=nil end
-assert(note("solo"):find("monstre immobile.$"))
+assert(note("solo"):find("ne bouge pas.$"))
 -- The four rules lead to their rooms of the workshop.
 for _,room in ipairs({"target","prep","talents","sets"}) do
  S.essential.navigate(3);S.Draw();press(S.texts["room."..room]);assert(S.essential.page==5 and S.workshop.room==room and not S.lastDrawError,room)
@@ -634,6 +634,43 @@ for _,t in ipairs(model().contexts) do assert(t.value,t.label) end
     picture(vm)
     print("Incomplete sheet: what is missing, where to fix it, no fight, numbers once it is fixed OK")
 
+def alone():
+    """Alone, a player has the creature in front of him; in a group it looks at somebody else. Who casts, or has a pet, does not care."""
+    for token,strikes in (("ROGUE",True),("WARRIOR",True),("PALADIN",True),("HUNTER",False),("MAGE",False)):
+        vm=session(token,fight="solo");vm.globals().strikes=strikes
+        vm.execute('''
+local C,d,M=DeltaSim.context,DeltaSimDB,DeltaSimProfiles
+local function told() return DeltaSim.exchange.fight(DeltaSim.sheet,d):find('"inFrontOfTarget":true',1,true)~=nil end
+assert(C.strikes()==strikes and d.target.front and C.current().key=="solo" and told()==strikes)
+assert((C.tip(C.current()):find(DeltaSim.text("context.frontTip"),1,true)~=nil)==strikes)
+C.apply("dungeon");assert(not d.target.front and C.current().key=="dungeon" and not told())
+C.apply("solo");assert(d.target.front)
+-- A creature that turns its back is a fight of the player's own, and so is a boss that looks at him.
+d.target.front=nil;DeltaSim.changed();assert(C.current().key=="custom")
+C.apply("raid");d.target.front=true;DeltaSim.changed();assert(C.current().key=="custom" and told()==strikes)
+''')
+        if token=="ROGUE":
+            vm.execute('''
+local C,d,M=DeltaSim.context,DeltaSimDB,DeltaSimProfiles
+local i;for n,x in ipairs(DeltaSimPresets) do if x.name:find("Backstab",1,true) then i=i or n end end
+local function styled() local p=M.build(M.preset(i,true,"Human"),d);assert(not p.error,p.error);return p end
+C.apply("dungeon");assert(styled().options.backstab)
+local function stabs(p) local r=DeltaSimEngine.Run(p,40,3).abilities;return r.Backstab~=nil,r["Sinister Strike"]~=nil end
+local back,plain=stabs(styled());assert(back and not plain)
+C.apply("solo");back,plain=stabs(styled());assert(plain and not back,"nobody stabs in the back a creature that looks at him")
+for _,o in ipairs(DeltaSim.workshop.rooms.target.switches()) do
+ local need=({backstab=true,useVanishGarrote=true,ambushVanish=true,ambushGhost=true})[o.key]
+ assert(not need or o.needs(DeltaSim.sheet)=="play.needsBack" and not o.on(DeltaSim.sheet),o.key)
+end
+''')
+    # The settings of an earlier version: an exact length, a creature that turned its back. A fight that the player made stays his.
+    for before,front,spread in (("duration=15,durationVariation=0,target={level=60,armor=3731}",True,5),("duration=45,durationVariation=0,target={level=62,armor=3731}",False,5),("duration=33,durationVariation=0,target={level=60,armor=3731}",False,0)):
+        vm=display.session("ROGUE",saved="{iterations=60,%s}"%before)
+        vm.execute(display.ROGUE_LOGIN.replace("d.durationVariation=0","local _=0").replace("duration=45","iterations=60"),name="login")
+        got=vm.eval("(function() local d=DeltaSimDB;return (d.target.front or false),d.durationVariation,d.lengths end)()")
+        assert tuple(got)==(front,spread,True),(before,tuple(got))
+    print("Alone, the creature faces whoever strikes: five classes, the ways of a Rogue, and the settings of an earlier version OK")
+
 def pictures():
     """The states a player meets, drawn at scale 2 in apercus/combat-*.png."""
     vm=session("ROGUE",fight="dungeon")
@@ -653,7 +690,7 @@ if __name__=="__main__":
     import parallel
     classes=("ROGUE","HUNTER","PALADIN")
     jobs=[(name,(token,)) for name in ("numbers","twin","low_level") for token in classes]
-    jobs+=[("points",(token,)) for token in classes[1:]]+[(name,()) for name in ("ways","giving_way","gains","states","incomplete")]
+    jobs+=[("points",(token,)) for token in classes[1:]]+[(name,()) for name in ("ways","giving_way","gains","states","incomplete","alone")]
     if "--pictures" in sys.argv:jobs+=[("pictures",())]
     parallel.run("fight",jobs)
     print("Combat page OK")

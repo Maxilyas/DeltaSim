@@ -379,8 +379,11 @@ for _,k in ipairs({"sheet","saved","wishes","reviews","imported","talentString",
  local d=difference(state[k] or false,was[k] or false,k);assert(not d,d)
 end
 local gone={displayDefault=true,sanctuary=true}
+-- Since 0.33 a fight of 15, 30 or 45 seconds lasts five more or less (UI.lua), once.
+local exact=old.saved.durationVariation==0 and ({[15]=true,[30]=true,[45]=true})[old.saved.duration]
+if exact then assert(new.saved.durationVariation==5);gone.durationVariation=true end
 for k,v in pairs(old.saved) do if k~="characters" and not gone[k] then local d=difference(v,new.saved[k],k);assert(not d,d) end end
-for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto",k) end
+for k in pairs(new.saved) do assert(old.saved[k]~=nil or k=="window" or k=="goalsAuto" or k=="lengths",k) end
 assert(new.saved.window==24 and new.saved.displayDefault==nil and new.saved.sanctuary==nil)
 assert(state.display==nil and state.sanctuary==nil and state.plannerMemo==nil and S.state.wishes[8250])
 -- Said once: neither when the window opens again nor at the next login.

@@ -152,6 +152,8 @@ def sheet(vm,r):
     if r.get('lack'):b.lack=vm.table_from({16:r['lack']})
     d=low.settings(r['seconds'],r['spread'],r['foe'],vm.globals().DeltaSimGrowth.creature(r['foe']))
     d.target.front=r['front'] or None
+    # The creature of those fights has the shield of a raid boss, and never strikes him (tools/below60/paladin.py).
+    if r['front']:d.target.block,d.target.strikes=int(54*r['foe']/63+.5),False
     if r.get('mob'):d.target.mob=r['mob']
     if r.get('count'):d.target.count=r['count']
     return b,d
@@ -299,12 +301,12 @@ def faced(vm):
         for k,v in target.items():q.target[k]=v
         return q
     def swings(q,n=40):return [float(d) for t,name,d,c,m in (x.split('|') for x in low.watch(q,n,5).split('\n')) if name=='Main Hand']
-    a,b=swings(fight(3.5)),swings(fight(3.5,block=1));assert len(a)==len(b)>500
-    taken=[round(y-x,6) for x,y in zip(a,b) if y!=x];assert set(taken)=={34-1.},set(taken) # the shield of a raid boss: 54 at level 63
+    a,b=swings(fight(3.5,block=34)),swings(fight(3.5));assert len(a)==len(b)>500
+    taken=[round(y-x,6) for x,y in zip(a,b) if y!=x];assert set(taken)=={34-1.},set(taken) # beside the shield of a raid boss, 54 at level 63
     assert .03<len(taken)/len(a)<.075,len(taken)/len(a)
     # Not a swing of two seconds: it would always meet the blows of the creature at the same point.
     for speed,points in ((3.5,0),(3.5,5),(2.7,5)):
-        a,b=(len(swings(fight(speed,points,**more),240)) for more in ({},{'strikes':True}))
+        a,b=(len(swings(fight(speed,points,**more),240)) for more in ({'strikes':False},{}))
         more=.5*(.05+.01*points)*.24*speed;assert abs(b/a-1-more)<.008,(speed,points,b/a-1,more)
     print('A creature that blocks for one point, and whose blows he parries: his swings come sooner')
 def hunter():

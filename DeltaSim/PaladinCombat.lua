@@ -225,7 +225,7 @@ function D.fight(c,f,own,k)
   k.wake() -- the seal to keep up and the Echoes depend on the swing
  end
  -- The creature in front of him strikes back every two seconds: a blow that he parries brings his next swing sooner.
- local parries=p.target.strikes and DeltaSimGrowth.parry(p,(p.target.level or 63)-p.level) or 0
+ local parries=p.target.front and p.target.strikes~=false and DeltaSimGrowth.parry(p,(p.target.level or 63)-(p.level or 60)) or 0
  local function struckBack(t)
   at("foe",t+2,struckBack)
   if roll("foe hit")>=parries then return end

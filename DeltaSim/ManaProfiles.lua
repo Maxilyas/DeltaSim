@@ -243,6 +243,8 @@ function M.build(b,settings)
  local bare=level<60 and DeltaSimGrowth.bare(b.race,level) or nil
  p.level=level;p.unlearned=b.unlearned;p.race=b.race;p.duration=settings.duration or 180;p.durationVariation=settings.durationVariation or 5
  p.target=M.copy(settings.target or M.target)
+ -- The pet of a Hunter keeps the creature busy: it looks at him.
+ if hunter then p.target.front=nil end
  local here=M.areas(p.target)
  p.target.biomes=next(here) and here or nil;p.target.snowy=here[3]
  p.talents=M.copy(b.talents);p.options=M.copy(b.options);p.buffs=M.copy(b.buffs);p.consumes=M.copy(b.consumes)
