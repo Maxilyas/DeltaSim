@@ -301,7 +301,7 @@ local function note(c)
  if c.key=="beta" then local seen="beta.real."..S.class.key;return T("beta.note")..(S.texts[seen] and " "..T(seen) or "") end
  local far=S.mana and (S.mana.caster or S.mana.hunter and S.sheet.options.style~="sv_melee")
  -- A cat can say that he is not behind his target (DruidCat.lua).
- local aside=S.sheet and S.sheet.options and S.sheet.options.place
+ local aside=S.sheet and S.sheet.options and S.sheet.options.place or c.key~="solo" and c.front
  if c.key~="solo" then
   local text=c.targets>1 and T("fight.noteMany",c.targets) or T(far and "fight.noteFar" or aside and "fight.noteAside" or "fight.note")
   text=c.pause and T("fight.notePause",text,c.pause) or T("fight.noteNonstop",text)
