@@ -46,7 +46,7 @@ Le hasard seul donne environ 0,1 %. `python tests/low_paladin.py`, `low_rogue.py
 
 ### Contre de vrais combats
 
-Le 23 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 108 personnages en montée de niveau, du niveau 9 au niveau 55, et 346 000 coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire.
+Les 23 et 24 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcraftlogs.com) ont été lus avec `tools/below60/logs.py` : 705 personnages en montée de niveau, du niveau 12 au niveau 58, des cinq premières classes, et 1,57 million de coups, avec l’équipement, les talents et la puissance d’attaque de chaque instant. Aucun nom n’a été demandé, et rien de ces rapports n’est dans le dépôt : seulement ce qu’on en tire. Les règles de cette table viennent de la première lecture, 108 personnages et 346 000 coups.
 
 | Règle | Coups comptés | Mesuré | Calculé |
 | --- | ---: | ---: | ---: |
@@ -63,16 +63,20 @@ Le 23 décembre 2026, des rapports publics de [Warcraft Logs](https://www.warcra
 | Éviscération, à chaque rang et chaque nombre de points | 1 006 | 0,99 fois | 1 |
 | Poison instantané sur les deux armes, chez dix-huit Voleurs | 19 465 | 18 %, de 16 à 23 % | 20 % |
 | Coups critiques, avant le niveau 40 | 10 377 | 10,4 % | 10,8 % |
+| Ce que retire une créature qui bloque | 6 605 | 1 point, 995 fois sur 1 000 | 1 |
+| Ce qui reste du coup d’un Guerrier quand il en pare un | 416 | 76 % de l’attente | 74 % |
 
-**Le DPS entier.** Chaque personnage est rejoué par la bêta avec ses pièces, ses talents et sa puissance d’attaque, puis comparé à ce qu’il a fait seul contre une créature, pendant douze secondes ou plus.
+**Le DPS entier.** Chaque personnage est rejoué par la bêta avec ses pièces, ses talents et sa puissance d’attaque, puis comparé à ce qu’il a fait contre une seule créature, pendant douze secondes ou plus. En groupe, il n’est de face qu’une partie du temps : ses propres coups parés ou bloqués disent laquelle.
 
 | Classe | Tenues | Au milieu | La moitié des joueurs |
 | --- | ---: | ---: | ---: |
-| Paladin, depuis le 5 décembre | 81 | 0,99 fois l’estimation | de 0,83 à 1,10 |
-| Voleur, depuis le 5 décembre | 39 | 0,85 fois | de 0,77 à 0,88 |
+| Paladin Vindicte | 81 | 0,99 fois l’estimation | de 0,83 à 1,10 |
+| Voleur | 176 | 0,81 fois | de 0,73 à 0,89 |
+| Guerrier qui tue | 31 | 0,81 fois | de 0,69 à 0,96 |
 
 - **Un Paladin fait ce que dit l’estimation**, à tous les niveaux : 1,00, 0,98, 0,97, 0,99 et 1,10 fois, par tranche de dix.
-- **Un Voleur fait un peu moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
+- **Un Voleur fait un cinquième de moins** : la créature meurt souvent avant ses cinq points, et il éviscère deux fois moins que le calcul.
+- **Un Guerrier aussi.** Il gagne la rage prévue et frappe aussi fort que prévu, mais il lance douze techniques par minute quand la liste en lance dix-neuf, et en groupe cinq de plus vont à autre chose qu’aux dégâts.
 - **Le jeu a changé le 5 décembre 2026.** Le Voleur frappe plus fort depuis, de la main gauche, avec Éviscération et Attaque pernicieuse. DeltaSim a les nombres d’aujourd’hui : un combat de novembre donne moins.
 
 ## Ce qui reste incertain
@@ -104,7 +108,7 @@ Une feuille `b` passe dans `DeltaSimProfiles.build(b,settings)`, comme au niveau
 - `b.at` : le niveau où se jouent les combats. Absent, c’est 60. Jamais `b.level` : un personnage de niveau 52 lit aussi ce que sa pièce vaudra au niveau 60 ;
 - `b.lack` : `{[16]=n,[17]=n}`, les points de compétence qui manquent à chaque main ;
 - `b.unlearned` : `{[sort]=true}`, les rangs que le client dit inconnus ;
-- `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face.
+- `settings.target` : le niveau de la créature, son armure (`DeltaSimGrowth.creature(niveau)`), et `front`, quand elle fait face. Elle pare, bloque un point et frappe alors toutes les deux secondes. Pour jouer le combat de WoWSims, qui ne frappe pas : `strikes=false`, et `block`, 54 pour un boss.
 
 Ce que la classe doit avoir :
 
@@ -112,10 +116,10 @@ Ce que la classe doit avoir :
 2. **Ses rangs**, écrits par un outil depuis la référence, comme `tools/paladin_ranks.py` et `tools/rogue_ranks.py` : le niveau qui les apprend, le coût, ce qu’un niveau y ajoute.
 3. **Au niveau 60, rien ne bouge** : `tests/engine.py` au dernier chiffre près.
 4. **L’écart avec WoWSims** aux niveaux 10 à 50, dans une copie qui accepte ces niveaux (`tools/below60/reference.py`), et une suite `tests/low_….py`.
-5. **De vrais combats** : `tools/below60/logs.py`, une fois ses talents reconnus dans `logs.json`.
+5. **De vrais combats** : `tools/below60/logs.py`, une fois ses talents nommés dans `logs.json`. Leur numéro dans un journal est celui du talent dans l’arbre du client (`def`, `DeltaSimData.talentTrees`) moins 4 801, ou un autre écart fixe pour les plus récents : 1 472 arbres de vrais joueurs n’en contredisent aucun.
 6. **Une façon de jouer qui est celle des joueurs**, puis sa ligne dans `B.from` (`Beta.lua`).
 
-Le Guerrier demande la rage des coups reçus : seul, il en vit. Le Mage passe plus de temps à boire qu’à lancer. Le Chasseur a besoin de son familier à tous les niveaux.
+Le Guerrier ne vit pas des coups reçus : ils font 1 à 3 % de son DPS. Le Mage passe plus de temps à boire qu’à lancer. Le Chasseur a besoin de son familier à tous les niveaux.
 
 ## Refaire les mesures
 

@@ -74,7 +74,7 @@ The **Retribution Paladin** and the **Rogue** have a DPS from level 10 on. Click
 
 - **The fight**: you, alone and face to face with a creature of your level, for about twenty seconds, with your items, your talents and the ranks you have learned.
 - **The answer also counts what helps you survive**: an item that gains a little DPS and loses a lot of Stamina stays “uncertain”.
-- **It is an estimate.** In real fights, half of the Paladins do 0.8 to 1.1 times that number, and half of the Rogues 0.8 to 0.9 times ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French). Compare it with yours: Combat page, **My real fights**.
+- **It is an estimate.** In real fights, half of the Paladins do 0.8 to 1.1 times that number, half of the Rogues 0.7 to 0.9 times, and half of the Warriors 0.7 to 1 times ([what was checked](AVANT-60.md#ce-qui-le-prouve), in French). Compare it with yours: Combat page, **My real fights**.
 - **To turn it off**: Settings, **My fight**.
 
 On the Combat page, or the Role page of your class, **My progress** shows, level after level, the average level of your items, the one of your character sheet, and what you found at each step. It is a landmark, not a grade.
