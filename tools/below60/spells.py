@@ -283,10 +283,12 @@ def time(K,runs,C,speed):
                 if line[k]!='casts':line[k]=what
         for w in line:out[w]+=.05
     return out
-def dps(a):
+def dps(a,each=None):
+    """each: what to do with a character, his fight and his casts, in place of the table."""
     K=Class(a.kind);armor={v:i+1 for i,v in enumerate(logs.creatures())}
     K.quicker={w:[t for t in (dict(row.talents.cast.items()) if row.talents and row.talents.cast else {})] for w,row in K.vm.globals().DeltaSimCasters['class'].spells.items()}
-    print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way');out=[];bare=nurses=0
+    if not each:print('level  foe  seconds   wand  nothing   real   beta  his way   real/beta  real/his way')
+    out=[];bare=nurses=0
     for n,p in people(a,K):
         if heals(a.kind,casts(p)):nurses+=1;continue
         both=[e for e in logs.blows(p) if e['abilityGameID'] not in logs.OTHERS];list_=[e for e in both if e['sourceID']==p['who']];runs=alone(list_)
@@ -306,6 +308,7 @@ def dps(a):
         if not power:continue
         near=logs.foes(list_,armor);levels=[near[q[0]['targetID']] for q in runs if q[0]['targetID'] in near];level=min(59,p['level']);speed=haste(K,C,K.talents(p))
         b=dict(demon=demon,seconds=min(60,total/len(runs)),foe=min(63,round(st.mean(levels)) if levels else level),power=st.mean(power),mana=st.median([m for m in mana if m] or [0]) or None,crit=st.mean(crit),speed=speed,begins=min(1,st.mean(first)) if first else None,fights=len(runs))
+        if each:each(K,p,K.sheet(p,C+theirs),K.vm.table_from({k:v for k,v in b.items() if v is not None}),K.vm.table_from(dict(used)));continue
         got=K.real.dps(K.sheet(p,C+theirs),K.vm.table_from({k:v for k,v in b.items() if v is not None}),K.vm.table_from(dict(used)))
         if isinstance(got,str):print('%5d  %s'%(p['level'],got));continue
         beside=[e for q in runs for e in theirs[bisect.bisect_left(at,q[0]['timestamp']-1000):bisect.bisect_right(at,q[-1]['timestamp']+1000)] if (e['targetID'],e.get('targetInstance'))==(q[0]['targetID'],q[0].get('targetInstance'))]
@@ -320,3 +323,35 @@ def dps(a):
     for low in range(10,60,10):
         l=[q for q in out if low<=q[0]<low+10]
         if l:print('levels %d-%d, %2d characters: the wand has %2.0f %% of the time in the middle, %2.0f %% on the average; nothing, %2.0f %%'%(low,low+9,len(l),100*st.median(q[3] for q in l),100*st.mean(q[3] for q in l),100*st.median(q[4] for q in l)))
+
+SHARES=r'''
+-- What one point of a school is worth beside one point of every spell, in the fight of the beta then in his own.
+function real.shares(b,a,casts)
+ local E,D,run,at=DeltaSimEngine,DeltaSimClasses.active.combat,DeltaSimEngine.Run,{}
+ E.Run=function(p,n,seed)
+  local base=run(p,700,5).dps
+  local function more(change) local q=DeltaSimProfiles.copy(p);change(q);return run(q,700,5).dps-base end
+  local all,out=more(function(q) q.sp=q.sp+60 end),{}
+  for _,s in ipairs(D.schools) do out[#out+1]=s..":"..string.format("%.3f",more(function(q) q[s]=(q[s] or 0)+60;q.power[s]=(q.power[s] or 0)+60 end)/all) end
+  at[#at+1]=table.concat(out," ")
+  return run(p,1,seed)
+ end
+ local ok,why=pcall(real.dps,b,a,casts)
+ E.Run=run
+ return ok and at[2] and at[1].."|"..at[2] or nil
+end'''
+def schools(a):
+    """How much of his spells is Shadow, or Fire: the margin of a piece that gives one school (Beta.lua, changed)."""
+    gaps={'alone':[],'mixed':[]};n=[0]
+    def one(K,p,sheet,fight,casts):
+        if not K.real.shares:K.vm.execute(SHARES)
+        got=K.real.shares(sheet,fight,casts)
+        if not got:return
+        n[0]+=1
+        beta,his=({q.split(':')[0]:float(q.split(':')[1]) for q in part.split()} for part in got.split('|'))
+        for s in beta:
+            if max(beta[s],his[s])>.001 and beta[s]>.03:gaps['alone' if beta[s]>=.97 else 'mixed'].append(his[s]-beta[s])
+    dps(a,one)
+    print('%s: %d real players'%(a.kind,n[0]))
+    for w,l in gaps.items():
+        if l:print('  %s: %3d schools, his casts are %.3f away from the beta (root mean square), %.2f at worst'%('who casts one alone  ' if w=='alone' else 'who mixes two schools',len(l),st.mean(x*x for x in l)**.5,max(l,key=abs)))

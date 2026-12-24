@@ -201,6 +201,7 @@ python tools/below60/logs.py read ROGUE
 python tools/below60/logs.py rules ROGUE
 python tools/below60/logs.py dps ROGUE
 python tools/below60/logs.py dps SHAMAN.enhancement                   # un des deux rôles d’une classe, ou DRUID.cat
+python tools/below60/logs.py schools WARLOCK                          # la part de chaque école dans les sorts d’un vrai joueur
 ~~~
 
 La clé de Warcraft Logs se crée sur [leur site](https://www.warcraftlogs.com/api/clients/) et se donne par `WCL_ID` et `WCL_SECRET`. Elle n’est écrite nulle part, et ce qui est lu reste dans `.ref/logs`, hors du dépôt. Un joueur se dit par un numéro, jamais par son nom.
