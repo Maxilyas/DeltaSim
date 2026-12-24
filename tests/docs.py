@@ -117,6 +117,8 @@ def the_version():
     for page in ('README.md','ETAT.md','docs/GUIDE.md','docs/GUIDE.en.md'):
         assert re.search(r'(?<![\d.])'+re.escape(version)+r'(?![\d.])',text(page)[:900]),(page,'does not begin with the version',version)
     assert '\n### '+version+' · ' in text('ROADMAP.md'),('ROADMAP.md has no entry for',version)
+    # What the window shows, and what tells the saved numbers of an older version from those of this one.
+    assert 'A.build="%s"'%version in text('DeltaSim/Auto.lua'),('DeltaSim/Auto.lua has another version than',version)
     old={(page,v) for page in PAGES for v in re.findall(r'DeltaSim-(\d+\.\d+\.\d+)\.zip',text(page)) if v!=version}
     assert not old,('Older archives',old)
     print('Version:',version,'on the front page, in the state of the project, the history and both guides OK')

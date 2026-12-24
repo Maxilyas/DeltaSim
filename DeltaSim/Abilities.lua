@@ -1548,7 +1548,14 @@ function E.NewFight(c)
   front=c.front and not stealth
  end
  X=E.Extras(c,{
-  roll=roll,schedule=schedule,spell=spell,buff=buff,apply=apply,targets=targets,gain=gain,record=record,
+  -- What a piece deals of physical damage to the marked target feeds Death Mark like his own blows (death_mark.go).
+  spell=function(r,base,u,always,noCrit,physical)
+   local before=r.dmg
+   local landed=spell(r,base,u,always,noCrit,physical)
+   if landed and physical==true and markUntil>t then mark(r.dmg-before) end
+   return landed
+  end,
+  roll=roll,schedule=schedule,buff=buff,apply=apply,targets=targets,gain=gain,record=record,
   now=function() return t end,left=function() return duration-t end,
   missed=function(u) if spellStats~=stats then spellTable() end return u<spellMiss end,
   critical=function(u) if spellStats~=stats then spellTable() end return u<spellCrit end,

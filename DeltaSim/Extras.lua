@@ -141,7 +141,7 @@ function E.Extras(c,f)
    local share=reach and reach.split and n or 1
    local amount=(def.damage+(def.width or 0)*(2*roll(src.." damage")-1))/share
    for _=2,n do
-    f.spell(r,share>1 and amount or def.damage+(def.width or 0)*(2*roll(src.." others damage")-1),roll(src.." others"),false,false,def.physical)
+    f.spell(r,share>1 and amount or def.damage+(def.width or 0)*(2*roll(src.." others damage")-1),roll(src.." others"),false,false,def.physical and "others")
    end
    local landed=f.spell(r,amount,roll(src.." hit"),false,false,def.physical)
    if landed and def.dot and def.period and def.dur then periodic(r,def.period,def.period,floor(def.dur/def.period),def.dot,nil,nil,src.." tick") end
