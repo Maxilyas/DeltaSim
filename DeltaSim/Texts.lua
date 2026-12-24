@@ -485,7 +485,7 @@ local T={
  ["fact.title"]="Écarts de statistiques",
  ["context.beta"]="À ton niveau",["tip.in.beta"]="à ton niveau",["dock.worthBeta"]="Ton DPS estimé par DeltaSim, seul contre une créature de ton niveau. Bêta : selon ta façon de jouer, tu feras un peu plus ou un peu moins.",
  ["beta.note"]="Bêta. Tu es seul, de face, contre une créature immobile de ton niveau.",
- ["beta.real.PALADIN"]="De vrais Paladins : la moitié fait entre 0,8 et 1,1 fois ce nombre.",["beta.real.ROGUE"]="De vrais Voleurs : la moitié fait entre 0,8 et 0,9 fois ce nombre.",["beta.real.WARRIOR"]="De vrais Guerriers, en donjon : la moitié fait entre 0,7 et 1 fois ce nombre.",
+ ["beta.real.PALADIN"]="De vrais Paladins : la moitié fait entre 0,8 et 1,1 fois ce nombre.",["beta.real.ROGUE"]="De vrais Voleurs, en donjon : la moitié fait entre 0,7 et 0,9 fois ce nombre.",["beta.real.WARRIOR"]="De vrais Guerriers, en donjon : la moitié fait entre 0,7 et 1 fois ce nombre.",
  ["beta.try"]="Mon DPS (bêta)",["beta.tryTip"]="Ton DPS estimé à ton niveau, et ce que chaque pièce y change.\nPour revenir aux statistiques seules : Réglages, « Mon combat ».",
  ["beta.offer"]="Je compare tes statistiques. Pour ta classe, une bêta estime aussi ton DPS à ton niveau. Ton vrai DPS se lit dans « Mes vrais combats ».",
  ["beta.foe"]="créature de niveau %d",
